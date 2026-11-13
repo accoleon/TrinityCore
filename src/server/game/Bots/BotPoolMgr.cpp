@@ -192,8 +192,8 @@ void BotPoolMgr::ReloadPoolConfig()
     if (min == _min && max == _max)
         return;
 
-    TC_LOG_INFO("bots", "Bot pool resized: Bot.AutoLogin.Min {} -> {}, Max {} -> {}",
-        _min, min, _max, max);
+    BotEvent("Pool", "roster", "resized").By("framework").UInt("min_from", _min).UInt("min_to", min)
+        .UInt("max_from", _max).UInt("max_to", max).Emit();
     _min = min;
     _max = max;
     _active = _min > 0 || _max > 0;
@@ -201,8 +201,7 @@ void BotPoolMgr::ReloadPoolConfig()
     // `Min` is only acted on where the pool creates bots (startup); a larger Min
     // reached by a config reload is reported instead of silently ignored.
     if (_active && _min > CountEnabled())
-        TC_LOG_INFO("bots", "Bot pool is {} enabled bot(s) short of Bot.AutoLogin.Min = {}; the missing bots are created at the next startup",
-            _min - CountEnabled(), _min);
+        BotEvent("Pool", "roster", "short").By("framework").UInt("short", _min - CountEnabled()).UInt("min", _min).Emit();
 }
 
 void BotPoolMgr::LoadRoster()
@@ -363,8 +362,8 @@ void BotPoolMgr::EnsureMinimumRoster()
             }
             if (name.empty())
             {
-                TC_LOG_ERROR("bots", "Bot pool cannot cover race {} class {}: no free random name for gender {}",
-                    pair.first, pair.second, gender);
+                BotEvent("Pool", "roster", "create_failed").By("framework").Str("reason", "no_free_name").UInt("race", pair.first)
+                    .UInt("class", pair.second).UInt("gender", gender).Str("source", "cover").Emit();
                 continue;
             }
 
@@ -372,19 +371,18 @@ void BotPoolMgr::EnsureMinimumRoster()
             BotCreationResult result = sBotMgr->CreateBot(name, pair.first, pair.second, gender, useNPE, error);
             if (!result.Ok())
             {
-                TC_LOG_ERROR("bots", "Bot pool could not create bot '{}' (race {} class {}): {}", name, pair.first, pair.second, error);
+                BotEvent("Pool", "roster", "create_failed").By("framework").Str("reason", "create_bot").Str("name", name)
+                    .UInt("race", pair.first).UInt("class", pair.second).UInt("gender", gender).Str("result", error).Str("source", "cover").Emit();
                 continue;
             }
 
             ++created;
-            TC_LOG_INFO("bots", "Bot pool created bot '{}' (guid {}, account {}) for race {} class {} gender {} (Bot.AutoLogin.CoverCombinations)",
-                name, result.Guid.ToString(), result.GameAccountName, pair.first, pair.second, gender);
-            BotEvent("Pool", "roster", "created").Guid(result.Guid).By("framework").Str("name", name)
+            BotEvent("Pool", "roster", "created").Guid(result.Guid).By("framework").Str("name", name).Str("account", result.GameAccountName)
                 .UInt("race", pair.first).UInt("class", pair.second).UInt("gender", gender).Str("source", "cover").Emit();
         }
 
         BotPoolCoverage const coverage = GetCoverage();
-        TC_LOG_INFO("bots", "Bot pool covers {}/{} Alliance race/class combination(s)", coverage.Covered, coverage.Total);
+        BotEvent("Pool", "roster", "coverage").By("framework").UInt("covered", coverage.Covered).UInt("total", coverage.Total).Emit();
     }
 
     // Overflow (item 600): spread over every Alliance (race, gender). Each new bot takes the class
@@ -427,8 +425,8 @@ void BotPoolMgr::EnsureMinimumRoster()
 
         if (!charClass)
         {
-            TC_LOG_ERROR("bots", "Bot pool cannot reach Bot.AutoLogin.Min = {}: no free random name for any Alliance race/gender",
-                _min);
+            BotEvent("Pool", "roster", "create_failed").By("framework").Str("reason", "no_free_name_any").UInt("min", _min)
+                .Str("source", "min").Emit();
             stopped = true;
             break;
         }
@@ -474,7 +472,6 @@ void BotPoolMgr::EnsureMinimumRoster()
         {
             // Two consecutive empty draws: GenerateBotName is random, one empty can be false.
             exhausted.insert({ race, gender });
-            TC_LOG_INFO("bots", "Bot pool: race {} gender {} has no free NameGen name left", race, gender);
             BotEvent("Pool", "roster", "exhausted").By("framework").UInt("race", race).UInt("gender", gender).Emit();
             continue;
         }
@@ -483,23 +480,21 @@ void BotPoolMgr::EnsureMinimumRoster()
         BotCreationResult result = sBotMgr->CreateBot(name, race, charClass, gender, useNPE, error);
         if (!result.Ok())
         {
-            TC_LOG_ERROR("bots", "Bot pool could not create bot '{}' (Bot.AutoLogin.Min = {}): {}", name, _min, error);
+            BotEvent("Pool", "roster", "create_failed").By("framework").Str("reason", "create_bot").Str("name", name)
+                .UInt("race", race).UInt("class", charClass).UInt("gender", gender).Str("result", error).UInt("min", _min)
+                .Str("source", "min").Emit();
             break;
         }
 
         ++census[charClass];
         ++count;
         ++created;
-        TC_LOG_INFO("bots", "Bot pool created bot '{}' (guid {}, account {}) race {} class {} gender {} to reach Bot.AutoLogin.Min = {}",
-            name, result.Guid.ToString(), result.GameAccountName, race, charClass, gender, _min);
-        BotEvent("Pool", "roster", "created").Guid(result.Guid).By("framework").Str("name", name)
+        BotEvent("Pool", "roster", "created").Guid(result.Guid).By("framework").Str("name", name).Str("account", result.GameAccountName)
             .UInt("race", race).UInt("class", charClass).UInt("gender", gender).Str("source", "min").Emit();
     }
 
     uint64 const ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
     uint32 const enabled = CountEnabled();
-    TC_LOG_INFO("bots", "Bot pool roster filled in {} ms: created {} bot(s), {} enabled, Bot.AutoLogin.Min = {}, stopped {}",
-        ms, created, enabled, _min, stopped ? "yes" : "no");
     BotEvent("Pool", "roster", "filled").By("framework").UInt("ms", ms).UInt("created", created)
         .UInt("enabled", enabled).UInt("min", _min).Bool("stopped", stopped).Emit();
 }
@@ -627,9 +622,7 @@ bool BotPoolMgr::AttemptLogin(BotRosterEntry const& entry)
     std::string bnetEmail;
     if (!ResolveAccountIds(entry.GameAccountId, bnetAccountId, bnetEmail))
     {
-        TC_LOG_ERROR("bots", "Bot '{}' uses game account {} which is not linked to a Battle.net account; parking it",
-            BotName(entry.Guid), entry.GameAccountId);
-        ParkBot(entry.Guid, "no Battle.net account");
+        ParkBot(entry.Guid, "no_bnet_account", "game account not linked to a Battle.net account", 0, entry.GameAccountId);
         return false;
     }
 
@@ -659,9 +652,8 @@ void BotPoolMgr::RecordLoginFailure(ObjectGuid guid, LoginState& state, std::str
 
     if (state.Failures >= MAX_LOGIN_FAILURES)
     {
-        TC_LOG_ERROR("bots", "Bot '{}' could not be brought online in {} attempt(s) ({}); parking it",
-            BotName(guid), state.Failures, reason);
-        ParkBot(guid, reason);
+        auto roster = _roster.find(guid);
+        ParkBot(guid, "login_failed", reason, state.Failures, roster != _roster.end() ? roster->second.GameAccountId : 0);
         return;
     }
 
@@ -669,14 +661,15 @@ void BotPoolMgr::RecordLoginFailure(ObjectGuid guid, LoginState& state, std::str
         .UInt("retry_s", state.RetryIn / 1000).Emit();
 }
 
-void BotPoolMgr::ParkBot(ObjectGuid guid, std::string const& reason)
+void BotPoolMgr::ParkBot(ObjectGuid guid, std::string const& reason, std::string const& detail, uint32 attempts, uint32 account)
 {
     auto itr = _roster.find(guid);
     if (itr == _roster.end())
         return;
 
-    TC_LOG_INFO("bots", "Bot '{}' parked, the pool will not log it in again: {}", BotName(guid), reason);
-    SetBotEnabled(guid, itr->second.GameAccountId, false);
+    BotEvent("Pool", "park", "parked").Guid(guid).By("framework").Str("kind", "roster").Str("reason", reason)
+        .Str("detail", detail).UInt("attempts", attempts).UInt("account", account).Emit();
+    SetBotEnabled(guid, itr->second.GameAccountId, false, "framework", {});   // the park.parked event is the record
 }
 
 void BotPoolMgr::RegisterBot(ObjectGuid guid, uint32 gameAccountId)
@@ -697,11 +690,13 @@ void BotPoolMgr::RegisterBot(ObjectGuid guid, uint32 gameAccountId)
     WriteRosterRow(itr->second);
 }
 
-void BotPoolMgr::SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabled)
+void BotPoolMgr::SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabled, char const* by, std::string_view why)
 {
+    bool changed = false;
     auto itr = _roster.find(guid);
     if (itr == _roster.end())
     {
+        changed = true;
         BotRosterEntry entry;
         entry.Guid = guid;
         entry.GameAccountId = gameAccountId;
@@ -713,8 +708,13 @@ void BotPoolMgr::SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabl
         if (gameAccountId)
             itr->second.GameAccountId = gameAccountId;
 
+        changed = itr->second.Enabled != enabled;
         itr->second.Enabled = enabled;
     }
+
+    if (changed && !why.empty())
+        BotEvent("Pool", "roster", enabled ? "enabled" : "disabled").Guid(guid).By(by).Str("why", why)
+            .UInt("account", itr->second.GameAccountId).Emit();
 
     if (enabled)
         _logins[guid] = LoginState{};   // a fresh, immediate attempt

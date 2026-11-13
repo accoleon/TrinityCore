@@ -424,10 +424,10 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
         if (!bot->IsInFlight() && (liveSpline || motion != MAX_MOTION_TYPE))
         {
             G3D::Vector3 const fin = liveSpline ? bot->movespline->FinalDestination() : G3D::Vector3::zero();
-            TC_LOG_INFO("bots", "Bot '{}' drops movement planned before its teleport: at ({:.1f}, {:.1f}, {:.1f}), motion {}, {}; the teleport lands at ({:.1f}, {:.1f}, {:.1f})",
-                bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), uint32(motion),
-                liveSpline ? Trinity::StringFormat("a walk started during the wait, spline to ({:.1f}, {:.1f}, {:.1f})", fin.x, fin.y, fin.z) : std::string("no live spline"),
-                bot->GetTeleportDest().Location.GetPositionX(), bot->GetTeleportDest().Location.GetPositionY(), bot->GetTeleportDest().Location.GetPositionZ());
+            BotEvent("Travel", "teleport", "movement_dropped").Bot(bot).By("framework").UInt("motion", uint32(motion))
+                .Bool("live_spline", liveSpline).Real("spline_x", fin.x).Real("spline_y", fin.y).Real("spline_z", fin.z)
+                .Real("to_x", bot->GetTeleportDest().Location.GetPositionX()).Real("to_y", bot->GetTeleportDest().Location.GetPositionY())
+                .Real("to_z", bot->GetTeleportDest().Location.GetPositionZ()).Emit();
             if (liveSpline)
             {
                 bot->SetUnitMovementFlags(bot->GetUnitMovementFlags() & MOVEMENTFLAG_MASK_HAS_PLAYER_STATUS_OPCODE);
@@ -1044,30 +1044,32 @@ void BotMgr::Shutdown()
     sBotEventLog->Stop();
 }
 
-uint32 BotMgr::EnsureBattlenetAccount(std::string const& email, std::string const& password)
+uint32 BotMgr::EnsureBattlenetAccount(std::string const& email, std::string const& password, char const* by)
 {
     uint32 bnetAccountId = Battlenet::AccountMgr::GetId(email);
     if (bnetAccountId)
         return bnetAccountId;
 
-    TC_LOG_INFO("bots", "Creating Battle.net account '{}'", email);
     std::string firstGameAccountName;
     AccountOpResult result = Battlenet::AccountMgr::CreateBattlenetAccount(email, password, true, &firstGameAccountName);
     if (result != AccountOpResult::AOR_OK)
     {
-        TC_LOG_ERROR("bots", "Failed to create Battle.net account '{}' (result {})", email, uint32(result));
+        BotEvent("Pool", "roster", "create_failed").By(by).Str("reason", "bnet_account").Str("email", email).UInt("result", uint32(result)).Emit();
         return 0;
     }
 
     bnetAccountId = Battlenet::AccountMgr::GetId(email);
     if (!bnetAccountId)
-        TC_LOG_ERROR("bots", "Battle.net account '{}' was created but cannot be looked up", email);
+        BotEvent("Pool", "roster", "create_failed").By(by).Str("reason", "bnet_lookup").Str("email", email).Emit();
+    else
+        BotEvent("Pool", "roster", "account_created").By(by).Str("kind", "bnet").Str("email", email)
+            .UInt("account", bnetAccountId).Str("first_game_account", firstGameAccountName).Emit();
 
     return bnetAccountId;
 }
 
 uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& email, std::string const& password,
-    std::string const& botName, std::string& gameAccountName)
+    std::string const& botName, std::string& gameAccountName, char const* by)
 {
     // 1) The character already exists: its game account is authoritative.
     if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(botName))
@@ -1101,13 +1103,16 @@ uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& ema
     AccountOpResult createResult = sAccountMgr->CreateAccount(gameAccountName, gameAccountPassword, email, bnetAccountId, index);
     if (createResult != AccountOpResult::AOR_OK)
     {
-        TC_LOG_ERROR("bots", "Failed to create game account '{}' for bot '{}' (result {})",
-            gameAccountName, botName, uint32(createResult));
+        BotEvent("Pool", "roster", "create_failed").By(by).Str("reason", "game_account").Str("name", botName)
+            .Str("account_name", gameAccountName).UInt("result", uint32(createResult)).Emit();
         gameAccountName.clear();
         return 0;
     }
 
-    return AccountMgr::GetId(gameAccountName);
+    uint32 const newAccountId = AccountMgr::GetId(gameAccountName);
+    BotEvent("Pool", "roster", "account_created").By(by).Str("kind", "game").Str("name", botName)
+        .UInt("account", newAccountId).UInt("bnet_account", bnetAccountId).Emit();
+    return newAccountId;
 }
 
 std::string BotMgr::GenerateBotName(uint8 race, uint8 gender)
@@ -1141,7 +1146,7 @@ std::string BotMgr::GenerateBotName(uint8 race, uint8 gender)
 }
 
 BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE,
-    std::string& error)
+    std::string& error, char const* by)
 {
     BotCreationResult result;
 
@@ -1168,7 +1173,7 @@ BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 c
         return result;
     }
 
-    uint32 bnetAccountId = EnsureBattlenetAccount(email, password);
+    uint32 bnetAccountId = EnsureBattlenetAccount(email, password, by);
     if (!bnetAccountId)
     {
         error = "Could not create or find the shared bot Battle.net account.";
@@ -1189,14 +1194,14 @@ BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 c
     }
 
     std::string gameAccountName;
-    uint32 gameAccountId = EnsureBotGameAccount(bnetAccountId, email, password, normalizedName, gameAccountName);
+    uint32 gameAccountId = EnsureBotGameAccount(bnetAccountId, email, password, normalizedName, gameAccountName, by);
     if (!gameAccountId)
     {
         error = "Could not allocate a game account for the bot.";
         return result;
     }
 
-    ObjectGuid guid = EnsureCharacter(gameAccountId, bnetAccountId, email, normalizedName, race, charClass, gender, useNPE);
+    ObjectGuid guid = EnsureCharacter(gameAccountId, bnetAccountId, email, normalizedName, race, charClass, gender, useNPE, by);
     if (guid.IsEmpty())
     {
         error = "Character creation failed (see the server log).";
@@ -1266,7 +1271,7 @@ struct BotPendingCharacter
 };
 
 ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail,
-    std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE)
+    std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE, char const* by)
 {
     // The create path that waits, deliberately: this runs from `.bots create` and
     // from the pool's startup creation, where the login that follows immediately
@@ -1278,6 +1283,7 @@ ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, s
     creation.GameAccountId = gameAccountId;
     creation.BnetAccountId = bnetAccountId;
     creation.Name = name;
+    creation.By = by;
     BeginCharacterCreation(creation, gameAccountId, bnetAccountId, bnetEmail, name, race, charClass, gender, useNPE);
 
     if (!creation.Error.empty())
@@ -1296,9 +1302,10 @@ ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, s
     return creation.Guid;
 }
 
-BotCharacterCreation BotMgr::BeginBotCreation(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE)
+BotCharacterCreation BotMgr::BeginBotCreation(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE, char const* by)
 {
     BotCharacterCreation creation;
+    creation.By = by;
 
     std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
     std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
@@ -1312,14 +1319,14 @@ BotCharacterCreation BotMgr::BeginBotCreation(std::string const& name, uint8 rac
 
     creation.Name = normalizedName;
 
-    creation.BnetAccountId = EnsureBattlenetAccount(email, password);
+    creation.BnetAccountId = EnsureBattlenetAccount(email, password, by);
     if (!creation.BnetAccountId)
     {
         creation.Error = "Could not create or find the shared bot Battle.net account.";
         return creation;
     }
 
-    creation.GameAccountId = EnsureBotGameAccount(creation.BnetAccountId, email, password, normalizedName, creation.GameAccountName);
+    creation.GameAccountId = EnsureBotGameAccount(creation.BnetAccountId, email, password, normalizedName, creation.GameAccountName, by);
     if (!creation.GameAccountId)
     {
         creation.Error = "Could not allocate a game account for the bot.";
@@ -1356,9 +1363,9 @@ void BotMgr::FinishCharacterCreation(BotCharacterCreation& creation)
     // against; the polling path does, and a failed commit is exactly the case where
     // the caller's login would fail with no explanation otherwise.
     if (!pending->CharacterCommit.m_future.get())
-        TC_LOG_ERROR("bots", "The character database commit of '{}' failed; its row may be missing", creation.Name);
+        BotEvent("Pool", "roster", "create_failed").By(creation.By).Str("reason", "character_commit").Str("name", creation.Name).Emit();
     if (!pending->LoginCommit.m_future.get())
-        TC_LOG_ERROR("bots", "The login database commit of '{}' failed; it may not be listed on its account", creation.Name);
+        BotEvent("Pool", "roster", "create_failed").By(creation.By).Str("reason", "login_commit").Str("name", creation.Name).Emit();
 
     creation.Guid = pending->NewChar->GetGUID();
     sCharacterCache->AddCharacterCacheEntry(creation.Guid, creation.GameAccountId, pending->NewChar->GetName(),
@@ -1366,9 +1373,9 @@ void BotMgr::FinishCharacterCreation(BotCharacterCreation& creation)
         pending->NewChar->GetLevel(), false);
     creation.Ready = true;
 
-    TC_LOG_INFO("bots", "Created character '{}' ({}) on account {} (create mode {})",
-        pending->NewChar->GetName(), creation.Guid.ToString(), creation.GameAccountId,
-        pending->Npe ? "NPE" : "Normal/racial start");
+    BotEvent("Pool", "roster", "character_created").Guid(creation.Guid).By(creation.By).Str("name", pending->NewChar->GetName())
+        .UInt("race", pending->NewChar->GetRace()).UInt("class", pending->NewChar->GetClass())
+        .UInt("account", creation.GameAccountId).Str("mode", pending->Npe ? "npe" : "normal").Emit();
 
     // The player and its throwaway session were only ever the vehicle for the row
     // (the bot's own session is created by `LoginBot`), so release them in the order
@@ -1385,13 +1392,14 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
     {
         if (entry->AccountId != gameAccountId)
         {
-            TC_LOG_ERROR("bots", "Character '{}' already exists but belongs to account {}, not {}",
-                name, entry->AccountId, gameAccountId);
+            BotEvent("Pool", "roster", "create_failed").Guid(entry->Guid).By(creation.By).Str("reason", "owned_by_other_account")
+                .Str("name", name).UInt("account", entry->AccountId).UInt("wanted_account", gameAccountId).Emit();
             creation.Error = "a character of that name already exists on another account";
             return;
         }
 
-        TC_LOG_INFO("bots", "Character '{}' already exists ({})", name, entry->Guid.ToString());
+        BotEvent("Pool", "roster", "character_exists").Guid(entry->Guid).By(creation.By).Str("name", name)
+            .UInt("account", gameAccountId).Emit();
         creation.Guid = entry->Guid;
         creation.Ready = true;
         creation.Existing = true;
@@ -1400,7 +1408,8 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
 
     if (!sObjectMgr->GetPlayerInfo(race, charClass))
     {
-        TC_LOG_ERROR("bots", "No player create info for race {} class {}, cannot create '{}'", race, charClass, name);
+        BotEvent("Pool", "roster", "create_failed").By(creation.By).Str("reason", "no_create_info").Str("name", name)
+            .UInt("race", race).UInt("class", charClass).Emit();
         creation.Error = Trinity::StringFormat("no player create info for race {} class {}", race, charClass);
         return;
     }
@@ -1409,7 +1418,8 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
     // otherwise the character is created but LoadFromDB refuses it at login.
     if (ResponseCodes nameResult = ObjectMgr::CheckPlayerName(name, sWorld->GetDefaultDbcLocale(), true); nameResult != CHAR_NAME_SUCCESS)
     {
-        TC_LOG_ERROR("bots", "Invalid bot character name '{}' (result {}). Names must be alphabetic, 2-12 characters.", name, uint32(nameResult));
+        BotEvent("Pool", "roster", "create_failed").By(creation.By).Str("reason", "invalid_name").Str("name", name)
+            .UInt("race", race).UInt("class", charClass).UInt("result", uint32(nameResult)).Emit();
         creation.Error = "the character name is not a valid player name";
         return;
     }
@@ -1417,7 +1427,8 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
     std::string gameAccountName;
     if (!AccountMgr::GetName(gameAccountId, gameAccountName))
     {
-        TC_LOG_ERROR("bots", "Cannot resolve name for game account {}", gameAccountId);
+        BotEvent("Pool", "roster", "create_failed").By(creation.By).Str("reason", "no_account_name").Str("name", name)
+            .UInt("account", gameAccountId).Emit();
         creation.Error = "the game account has no name";
         return;
     }
@@ -1443,7 +1454,8 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
     newChar->GetMotionMaster()->Initialize();
     if (!newChar->Create(sObjectMgr->GetGenerator<HighGuid::Player>().Generate(), &createInfo))
     {
-        TC_LOG_ERROR("bots", "Player::Create failed for '{}' (race {} class {})", name, race, charClass);
+        BotEvent("Pool", "roster", "create_failed").By(creation.By).Str("reason", "player_create").Str("name", name)
+            .UInt("race", race).UInt("class", charClass).Emit();
         creation.Error = "Player::Create failed (see the server log)";
         delete session;
         return;
@@ -1492,7 +1504,7 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     ItemTemplate const* bagTemplate = sObjectMgr->GetItemTemplate(bagItemId);
     if (!bagTemplate)
     {
-        TC_LOG_ERROR("bots", "Bot.Bags.ItemId {} is not an item of this client; no bot gets bags", bagItemId);
+        BotEvent("Debug", "startup", "bags").By("framework").Str("problem", "not_an_item").UInt("item", bagItemId).Emit();
         return 0;
     }
 
@@ -1500,15 +1512,15 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     // loudly, instead of failing silently once per bot.
     if (bagTemplate->GetClass() != ITEM_CLASS_CONTAINER || bagTemplate->GetSubClass() != ITEM_SUBCLASS_CONTAINER)
     {
-        TC_LOG_ERROR("bots", "Bot.Bags.ItemId {} is not an inventory bag (class {} subclass {}); no bot gets bags",
-            bagItemId, bagTemplate->GetClass(), bagTemplate->GetSubClass());
+        BotEvent("Debug", "startup", "bags").By("framework").Str("problem", "not_a_bag").UInt("item", bagItemId)
+            .UInt("class", bagTemplate->GetClass()).UInt("subclass", bagTemplate->GetSubClass()).Emit();
         return 0;
     }
 
     uint8 const bagSize = uint8(bagTemplate->GetContainerSlots());
     if (!bagSize)
     {
-        TC_LOG_ERROR("bots", "Bot.Bags.ItemId {} holds 0 slots; no bot gets bags", bagItemId);
+        BotEvent("Debug", "startup", "bags").By("framework").Str("problem", "no_slots").UInt("item", bagItemId).Emit();
         return 0;
     }
 
@@ -1726,7 +1738,7 @@ bool BotMgr::LoginBotByName(std::string const& name, std::string& error)
     // `.bots login` is how an operator adds a bot to the pool: the character
     // joins the persisted roster (enabled), which is also what makes the pool
     // bring it back after an unexpected session loss.
-    sBotPoolMgr->SetBotEnabled(entry->Guid, gameAccountId, true);
+    sBotPoolMgr->SetBotEnabled(entry->Guid, gameAccountId, true, "gm", "gm_login");
 
     if (!LoginBot(gameAccountId, bnetAccountId, bnetEmail, entry->Guid, "gm_login", "gm"))
     {
@@ -1762,7 +1774,7 @@ bool BotMgr::LogoutBotByName(std::string const& name, std::string& error, bool* 
             return false;
         }
 
-        sBotPoolMgr->SetBotEnabled(entry->Guid, entry->AccountId, false);
+        sBotPoolMgr->SetBotEnabled(entry->Guid, entry->AccountId, false, "gm", "gm_logout");
         if (wasOffline)
             *wasOffline = true;
         return true;
@@ -1770,7 +1782,7 @@ bool BotMgr::LogoutBotByName(std::string const& name, std::string& error, bool* 
 
     // An explicit logout parks the bot: the roster entry is disabled so the
     // auto-login pool does not log it straight back in.
-    sBotPoolMgr->SetBotEnabled(entry->Guid, entry->AccountId, false);
+    sBotPoolMgr->SetBotEnabled(entry->Guid, entry->AccountId, false, "gm", "gm_logout");
 
     LogoutBot(entry->Guid, "parked", "gm");
     return true;
@@ -1843,8 +1855,7 @@ void BotMgr::EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name
     CharacterDatabase.CommitTransaction(trans);
 
     sBotPoolMgr->ForgetBot(guid);
-    TC_LOG_INFO("bots", "Bot '{}' ({}) deleted (.bots delete): character, bot state and history erased, game account {} kept",
-        name, guid.ToString(), accountId);
+    BotEvent("Pool", "roster", "deleted").Guid(guid).By("gm").Str("name", name).UInt("account", accountId).Emit();
 }
 
 namespace
@@ -1852,12 +1863,15 @@ namespace
     /// Item 833: the `Group.invite.invite` row of a bot's answer to a group invite: `inviter` (the inviting group's
     /// leader, read before the answer), `result` (accepted / ignored), with the join key of the group the bot is in
     /// after it (an invite with no group yet forms one only when it is accepted, so the guid is read afterwards).
+    /// Who the invite being answered came from: `.bots invite` sets it to "gm" around the core's invite handler.
+    thread_local char const* inviteBy = "bot";
+
     void EmitInvite(Player* invited, ObjectGuid const& inviterGuid, char const* result)
     {
         Player const* inviter = inviterGuid.IsEmpty() ? nullptr : ObjectAccessor::FindConnectedPlayer(inviterGuid);
         Group const* group = invited->GetGroup();
         BotEvent ev("Group", "invite", "invite");
-        ev.Bot(invited);
+        ev.Bot(invited).By(inviteBy);
         GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(invited));
         ev.Str("inviter", inviter ? inviter->GetName() : std::string())
             .Str("inviter_guid", inviterGuid.IsEmpty() ? std::string() : inviterGuid.ToString()).Str("result", result).Emit();
@@ -1941,7 +1955,9 @@ bool BotMgr::InviteBotToGroup(Player* inviter, std::string const& name, std::str
     // accept on the bot's behalf.
     WorldPackets::Party::PartyInviteClient packet((WorldPacket(CMSG_PARTY_INVITE)));
     packet.TargetName = bot->GetName();
+    inviteBy = "gm";
     inviter->GetSession()->HandlePartyInviteOpcode(packet);
+    inviteBy = "bot";
 
     if (bot->GetGroup() == inviter->GetGroup())
         return true;
@@ -1991,15 +2007,18 @@ bool BotMgr::SetBotGoalByName(std::string const& name, BotGoal goal, std::string
         return false;
     }
 
+    std::string fromGoal = "default";
     {
         std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        if (auto prev = _botGoals.find(entry->Guid); prev != _botGoals.end())
+            fromGoal = GetBotGoalName(prev->second);
         _botGoals[entry->Guid] = goal;
     }
     SaveBotGoal(entry->Guid, goal);
     if (goal != BotGoal::Questing)
         sBotQuestMgr->OnGoalChange(entry->Guid);
 
-    TC_LOG_INFO("bots", "Bot '{}' goal set to '{}'", entry->Name, GetBotGoalName(goal));
+    BotEvent("Guide", "selection", "goal_set").Guid(entry->Guid).By("gm").Str("from", fromGoal).Str("to", GetBotGoalName(goal)).Emit();
     return true;
 }
 
@@ -2356,7 +2375,7 @@ bool BotMgr::MarkQuestProblemFixed(uint32 questId, std::string const& reason, st
     std::erase_if(_botProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
     std::erase_if(_closedProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
 
-    TC_LOG_INFO("bots", "Quest defect (quest {}, reason '{}') marked fixed", questId, reason);
+    BotEvent("Guide", "quest", "problem_marked").By("gm").UInt("quest", questId).Str("reason", reason).Str("status", "fixed").Emit();
     return true;
 }
 
@@ -2441,7 +2460,7 @@ bool BotMgr::SetQuestProblemDecision(uint32 questId, std::string const& reason,
     // an operator concluded, not whether the defect has been seen before.
     CharacterDatabase.DirectExecute(update);
 
-    TC_LOG_INFO("bots", "Quest defect (quest {}, reason '{}') is now '{}'", questId, reason, canonical);
+    BotEvent("Guide", "quest", "problem_marked").By("gm").UInt("quest", questId).Str("reason", reason).Str("status", canonical).Emit();
     return true;
 }
 
@@ -2552,7 +2571,7 @@ bool BotMgr::GetBotLocation(std::string const& name, BotLocation& location, std:
     return true;
 }
 
-bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float y, float z, std::string& error)
+bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float y, float z, std::string& error, char const* source)
 {
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
@@ -2590,8 +2609,8 @@ bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float
                 return false;
             }
 
-            TC_LOG_INFO("bots", "Bot '{}' teleported to ({:.1f}, {:.1f}, {:.1f}) map {}",
-                entry->Name, x, y, z, mapId);
+            BotEvent("Travel", "teleport", "teleported").Bot(bot).By("gm").Str("source", source).UInt("to_map", mapId)
+                .Real("to_x", x).Real("to_y", y).Real("to_z", z).Bool("offline", false).Emit();
             return true;
         }
     }
@@ -2606,8 +2625,8 @@ bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float
     stmt->setUInt64(4, entry->Guid.GetCounter());
     CharacterDatabase.DirectExecute(stmt);
 
-    TC_LOG_INFO("bots", "Bot '{}' is parked; position ({:.1f}, {:.1f}, {:.1f}) map {} written for its next login",
-        entry->Name, x, y, z, mapId);
+    BotEvent("Travel", "teleport", "teleported").Guid(entry->Guid).By("gm").Str("source", source).UInt("to_map", mapId)
+        .Real("to_x", x).Real("to_y", y).Real("to_z", z).Bool("offline", true).Emit();
     return true;
 }
 
@@ -2783,8 +2802,7 @@ bool BotMgr::SetBotChromieTime(std::string const& name, int32 expansionId, std::
         {
             bot->CastChromieTimeSpell(expansionId);
             bot->OfferChromieTimeIntroQuest(expansionId);
-            TC_LOG_INFO("bots", "Bot '{}' is now in Chromie Time {} ({})", entry->Name, expansionId,
-                Player::GetChromieTimeEraName(expansionId > 0 ? uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(uint32(expansionId))->ExpansionMask) : 0));
+            BotEvent("Guide", "selection", "chromie_time").Bot(bot).By("gm").Int("expansion", expansionId).Bool("offline", false).Emit();
             return true;
         }
     }
@@ -2795,7 +2813,7 @@ bool BotMgr::SetBotChromieTime(std::string const& name, int32 expansionId, std::
     stmt->setUInt64(1, entry->Guid.GetCounter());
     CharacterDatabase.DirectExecute(stmt);
 
-    TC_LOG_INFO("bots", "Bot '{}' is parked; Chromie Time {} written for its next login", entry->Name, expansionId);
+    BotEvent("Guide", "selection", "chromie_time").Guid(entry->Guid).By("gm").Int("expansion", expansionId).Bool("offline", true).Emit();
     return true;
 }
 

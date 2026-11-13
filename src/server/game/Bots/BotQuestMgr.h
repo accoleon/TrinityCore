@@ -230,8 +230,8 @@ public:
     bool IsStepStopped(ObjectGuid guid) const;
     /// `.bots resume`: delete the stop row(s); the bot is auto-loginable again and retries the
     /// same step with a fresh budget. Returns how many stops were cleared.
-    uint32 ResumeStopped(ObjectGuid guid);
-    uint32 ResumeAllStopped(std::vector<ObjectGuid>* cleared = nullptr);
+    uint32 ResumeStopped(ObjectGuid guid, char const* why);
+    uint32 ResumeAllStopped(std::vector<ObjectGuid>* cleared = nullptr, char const* why = "gm_resume");
     /// A teleport of \a guid completed (`BotMgr::AcknowledgeTeleport`, world thread). The bot's next routed-trip tick
     /// (`BotTravelMgr::UpdateTrip`) reads it: a teleport the trip did not plan ends the trip as `teleported`.
     void NoteTeleport(ObjectGuid guid);
@@ -278,7 +278,8 @@ public:
     /// `EnterRoute` does, and persist the cursor through `SaveRouteCursor`. Returns false with
     /// \a error set when the bot has no quest state, no such route or no such step. \a index is
     /// the resulting step index.
-    bool StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey);
+    bool StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey,
+        bool clearedStop = false, bool restage = false);
     /// Item 934: a `.bots quest <bot> add|complete|reward|remove` within BOT_RESTAGE_WINDOW_MS of a `.bots guide stage`
     /// applies that stage again, so the staging lines' order never lets the skip pass carry the cursor past the
     /// staged step. False when there is no recent stage. \a note says where the cursor went.

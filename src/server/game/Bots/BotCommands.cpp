@@ -108,7 +108,7 @@ namespace
             Tick(_bot, _pctPerSec);
             if (--_ticks == 0)
             {
-                TC_LOG_INFO("bots", "Bot '{}' hurt: done ({:.0f}% hp)", _bot->GetName(), _bot->GetHealthPct());
+                BotEvent("Debug", "test", "hurt").Bot(_bot).By("gm").Str("phase", "done").Real("hp_pct", _bot->GetHealthPct()).Emit();
                 return true;
             }
             _bot->m_Events.AddEventAtOffset(this, Milliseconds(BotHealPredict::BUCKET_MS));
@@ -769,7 +769,7 @@ public:
         }
 
         std::string error;
-        BotCreationResult result = sBotMgr->CreateBot(name, race, charClass, gender, useNPE, error);
+        BotCreationResult result = sBotMgr->CreateBot(name, race, charClass, gender, useNPE, error, "gm");
         if (!result.Ok())
         {
             handler->SendSysMessage(error);
@@ -962,7 +962,9 @@ public:
                 bot->GetName(), victim->GetName(), victim->GetEntry(), victim->GetGUID().ToString(), bot->GetDistance(victim), bot->IsInCombat() ? 1 : 0,
                 wasMounted ? 1 : 0);
             handler->SendSysMessage(said);
-            TC_LOG_INFO("bots", "{} (console staging)", said);
+            BotEvent("Debug", "test", "target").Bot(bot).By("gm").UInt("victim_entry", victim->GetEntry())
+                .Str("victim_guid", victim->GetGUID().ToString()).Real("distance", bot->GetDistance(victim))
+                .Bool("in_combat", bot->IsInCombat()).Bool("dismounted", wasMounted).Emit();
             if (withRest)
             {
                 uint32 const wanted = std::clamp<uint32>(*restSeconds, 1, 600);
@@ -989,7 +991,6 @@ public:
         while (std::getline(lines, line))
         {
             handler->SendSysMessage(Trinity::StringFormat("target '{}': {}", bot->GetName(), line));
-            TC_LOG_INFO("bots", "target '{}': {}", bot->GetName(), line);
         }
         return true;
     }
@@ -1261,6 +1262,8 @@ public:
         std::string auras;
         for (auto const& [id, aura] : bot->GetOwnedAuras())
             auras += Trinity::StringFormat("{} ", aura->GetSpellInfo()->Id);
+        BotEvent("Debug", "test", "cast").Bot(bot).By("gm").UInt("spell", spellId).Str("target", target->GetName())
+            .UInt("result", uint32(result)).Bool("staged", stageHpPct.has_value()).Str("auras", auras).Emit();
         handler->SendSysMessage(Trinity::StringFormat("cast {} on {}: result {} | before: {} | after: {}",
             spellId, target->GetName(), uint32(result), before, DescribeStagedBot(bot)));
         handler->SendSysMessage(Trinity::StringFormat("auras: {}", auras));
@@ -1302,8 +1305,8 @@ public:
         }
 
         uint32 const ticks = seconds * 1000 / BotHealPredict::BUCKET_MS;
-        TC_LOG_INFO("bots", "Bot '{}' hurt: {:.1f}%/s for {} s ({} ticks of {} ms) from {:.0f}% hp",
-            bot->GetName(), pctPerSec, seconds, ticks, BotHealPredict::BUCKET_MS, bot->GetHealthPct());
+        BotEvent("Debug", "test", "hurt").Bot(bot).By("gm").Str("phase", "start").Real("pct_per_s", pctPerSec).UInt("seconds", seconds)
+            .UInt("ticks", ticks).UInt("tick_ms", BotHealPredict::BUCKET_MS).Real("hp_pct", bot->GetHealthPct()).Emit();
         BotHurtEvent::Tick(bot, pctPerSec);
         if (ticks > 1)
             bot->m_Events.AddEventAtOffset(new BotHurtEvent(bot, pctPerSec, ticks - 1), Milliseconds(BotHealPredict::BUCKET_MS));
@@ -1358,10 +1361,9 @@ public:
         else
             summon->Attack(bot, true);
 
-        TC_LOG_INFO("bots", "Bot '{}' enemycast: '{}' (entry {}, guid {}, level {}, health {}) {} at '{}' ({:.0f}% hp): result {}",
-            bot->GetName(), summon->GetName(), entry, summon->GetGUID().GetCounter(), uint32(summon->GetLevel()),
-            summon->GetMaxHealth(), spellId ? Trinity::StringFormat("casts {}", spellId) : std::string("melees"),
-            bot->GetName(), bot->GetHealthPct(), uint32(result));
+        BotEvent("Debug", "test", "enemycast").Bot(bot).By("gm").UInt("entry", entry).UInt("summon_guid", summon->GetGUID().GetCounter())
+            .UInt("level", summon->GetLevel()).UInt("health", summon->GetMaxHealth()).UInt("spell", spellId)
+            .Real("hp_pct", bot->GetHealthPct()).UInt("result", uint32(result)).Emit();
         handler->SendSysMessage(Trinity::StringFormat("enemycast {} entry {} spell {}: result {} | {}", bot->GetName(), entry,
             spellId, uint32(result), DescribeStagedBot(bot)));
         return true;
@@ -1393,7 +1395,7 @@ public:
     static void ReportQuestStatus(ChatHandler* handler, Player* bot, uint32 questId, std::string_view verb)
     {
         QuestStatus const st = bot->GetQuestStatus(questId);
-        TC_LOG_INFO("bots", "Bot '{}' quest {} staged ({}): status {}", bot->GetName(), questId, verb, uint32(st));
+        BotEvent("Guide", "quest", "staged").Bot(bot).By("gm").UInt("quest", questId).Str("verb", verb).UInt("status", uint32(st)).Emit();
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' quest {} {}: status {} ({})", bot->GetName(), questId, verb,
             uint32(st), st == QUEST_STATUS_NONE ? "none" : st == QUEST_STATUS_COMPLETE ? "complete"
                 : st == QUEST_STATUS_INCOMPLETE ? "incomplete" : st == QUEST_STATUS_REWARDED ? "rewarded" : "failed"));
@@ -1556,8 +1558,8 @@ public:
         uint32 index = 0;
         // A bot in the stopped set runs no step (UpdateBot returns on IsStepStopped): the stage clears the stop first
         // (`.bots resume`'s path), then stages, so ResumeStopped's state reset never undoes the staged step.
-        bool const clearedStop = sBotQuestMgr->IsStepStopped(bot->GetGUID()) && sBotQuestMgr->ResumeStopped(bot->GetGUID()) != 0;
-        if (!sBotQuestMgr->StageAtStep(bot, std::string(key), stepOrder, error, index, usedKey))
+        bool const clearedStop = sBotQuestMgr->IsStepStopped(bot->GetGUID()) && sBotQuestMgr->ResumeStopped(bot->GetGUID(), "gm_stage") != 0;
+        if (!sBotQuestMgr->StageAtStep(bot, std::string(key), stepOrder, error, index, usedKey, clearedStop))
         {
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' not staged: {}", botName, error));
             handler->SetSentErrorMessage(true);
@@ -1589,6 +1591,7 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
+        BotEvent("Debug", "test", "set").Bot(bot).By("gm").Str("what", what).UInt("a", a).Int("b", b ? int64(*b) : -1).Emit();
         handler->SendSysMessage(Trinity::StringFormat("set {} {}: {}", what, a, DescribeStagedBot(bot)));
         return true;
     }
@@ -2215,7 +2218,7 @@ public:
                 return;
             }
 
-            TC_LOG_INFO("bots", "Bot '{}' summon despawned: hp {:.0f}%, reason {}", bot->GetName(), bot->GetHealthPct(), reason);
+            BotEvent("Debug", "test", "summon").Bot(bot).By("gm").Str("phase", "despawned").Real("hp_pct", bot->GetHealthPct()).Str("reason", reason).Emit();
             if (creature)
             {
                 creature->AttackStop();
@@ -2263,7 +2266,8 @@ public:
                 return false;
             }
             target->SetReactState(REACT_PASSIVE);
-            TC_LOG_INFO("bots", "Bot '{}' summon: entry {} guid {} (passive target)", bot->GetName(), creatureEntry, target->GetGUID().ToString());
+            BotEvent("Debug", "test", "summon").Bot(bot).By("gm").Str("phase", "summoned").UInt("entry", creatureEntry)
+                .Str("summon_guid", target->GetGUID().ToString()).Str("mode", "passive").Emit();
             handler->PSendSysMessage("Summoned passive %u (%s) near '%s'.", creatureEntry, target->GetName().c_str(), bot->GetName().c_str());
             return true;
         }
@@ -2285,7 +2289,8 @@ public:
         if (summon->AI())
             summon->AI()->AttackStart(bot);
 
-        TC_LOG_INFO("bots", "Bot '{}' summon: entry {} guid {}", bot->GetName(), creatureEntry, summon->GetGUID().ToString());
+        BotEvent("Debug", "test", "summon").Bot(bot).By("gm").Str("phase", "summoned").UInt("entry", creatureEntry)
+            .Str("summon_guid", summon->GetGUID().ToString()).Str("mode", "attack").Emit();
         SummonWatch(bot, summon->GetGUID(), hpPct.value_or(50), 0);
         handler->PSendSysMessage("Summoned %u (%s) on '%s', despawns at <= %u%% hp.", creatureEntry, summon->GetName().c_str(), bot->GetName().c_str(), hpPct.value_or(50));
         return true;
@@ -2309,6 +2314,7 @@ public:
         float z = 0.0f;
         bool haveZ = false;
         std::string source;
+        char const* sourceKind = "coords";
 
         if (StringEqualI(args[0], "quest"))
         {
@@ -2343,6 +2349,7 @@ public:
             z = blob.Points.front().Z;
             haveZ = true;
             source = Trinity::StringFormat("the point of interest of quest {}", *questId);
+            sourceKind = "quest";
         }
         else if (StringEqualI(args[0], "creature"))
         {
@@ -2410,6 +2417,7 @@ public:
             z = best->spawnPoint.GetPositionZ();
             haveZ = true;
             source = Trinity::StringFormat("creature entry {} (spawn {})", *entry, bestSpawnId);
+            sourceKind = "creature";
         }
         else if (Optional<float> const parsedX = ParseFloatArgument(args[0]))
         {
@@ -2479,6 +2487,7 @@ public:
             z = tele->position_z;
             haveZ = true;
             source = Trinity::StringFormat("game_tele '{}'", tele->name);
+            sourceKind = "tele";
         }
 
         if (!haveZ)
@@ -2491,7 +2500,7 @@ public:
         bool const known = sBotMgr->GetBotLocation(botName, before, locationError);
 
         std::string error;
-        if (!sBotMgr->TeleportBotTo(botName, mapId, x, y, z, error))
+        if (!sBotMgr->TeleportBotTo(botName, mapId, x, y, z, error, sourceKind))
         {
             handler->SendSysMessage(error);
             handler->SetSentErrorMessage(true);
@@ -2601,7 +2610,7 @@ public:
             return false;
         }
         bot->SendNewItem(item, stored, true, false);
-        TC_LOG_INFO("bots", "Bot '{}' give: item {} x{}", bot->GetName(), itemId, stored);
+        BotEvent("Items", "bags", "given").Bot(bot).By("gm").UInt("item", itemId).UInt("n", stored).Emit();
         handler->PSendSysMessage("Gave %u x item %u to '%s'.", stored, itemId, normalized.c_str());
         return true;
     }
@@ -2822,15 +2831,12 @@ public:
             bot->GetMapId(), x1, y1, z1, x2, y2, z2, kind ? std::string(*kind) : std::string("walk"), BotWalkValidator::ReasonName(r.Why),
             r.Validated ? 1 : 0, r.Segment, r.X, r.Y, r.GroundZ, r.LineZ, r.Detail, r.Steps, r.Probes, r.Rays, r.MaxBelow, r.MaxAbove,
             r.HitX, r.HitY, r.HitZ, r.HitGo ? "go" : "", r.Slides, double(r.Ns) / 1000.0, loaded ? 1 : 0);
-        TC_LOG_INFO("bots", "Bot '{}' {}", bot->GetName(), line);
-        for (std::string_view rest = trace; !rest.empty();)
-        {
-            size_t const nl = rest.find('\n');
-            TC_LOG_INFO("bots", "Bot '{}' walktrace {}", bot->GetName(), rest.substr(0, nl));
-            rest = nl == std::string_view::npos ? std::string_view() : rest.substr(nl + 1);
-        }
         if (sBotEventLog->Enabled())
-            BotEvent("Travel", "steer", "walk_check").Bot(bot).Str("reason", BotWalkValidator::ReasonName(r.Why)).Bool("validated", r.Validated)
+            BotEvent("Travel", "steer", "walk_check").Bot(bot).By("gm").Str("kind", kind ? std::string(*kind) : std::string("walk"))
+                .UInt("map", bot->GetMapId()).Bool("grids_loaded", loaded).UInt("probes", r.Probes).UInt("rays", r.Rays)
+                .Real("max_below", r.MaxBelow).Real("max_above", r.MaxAbove).Real("hit_x", r.HitX).Real("hit_y", r.HitY).Real("hit_z", r.HitZ)
+                .Bool("hit_go", r.HitGo).UInt("slides", r.Slides).Str("trace", trace)
+                .Str("reason", BotWalkValidator::ReasonName(r.Why)).Bool("validated", r.Validated)
                 .Real("from_x", x1).Real("from_y", y1).Real("from_z", z1).Real("to_x", x2).Real("to_y", y2).Real("to_z", z2)
                 .UInt("segment", r.Segment).Real("at_x", r.X).Real("at_y", r.Y).Real("ground_z", r.GroundZ).Real("line_z", r.LineZ)
                 .Real("detail", r.Detail).UInt("steps", r.Steps).Real("walk_us", double(r.Ns) / 1000.0).Emit();
@@ -2863,7 +2869,10 @@ public:
         std::string const line = Trinity::StringFormat("walkprobe map {} ({:.2f},{:.2f},{:.2f}): grid={:.2f} vmap={:.2f} go_floor={:.2f} height={:.2f} height_novmap={:.2f} go_floor_doors_open={:.2f} height_doors_open={:.2f}",
             map->GetId(), x, y, z, map->GetGridHeight(phase, x, y), vmapH, goFloor,
             map->GetHeight(phase, x, y, z, true, 60.0f), map->GetHeight(phase, x, y, z, false, 60.0f), goFloorDoorsOpen, heightDoorsOpen);
-        TC_LOG_INFO("bots", "Bot '{}' {}", bot->GetName(), line);
+        BotEvent("Travel", "steer", "walk_probe").Bot(bot).By("gm").UInt("map", map->GetId()).Real("x", x).Real("y", y).Real("z", z)
+            .Real("grid", map->GetGridHeight(phase, x, y)).Real("vmap", vmapH).Real("go_floor", goFloor)
+            .Real("height", map->GetHeight(phase, x, y, z, true, 60.0f)).Real("height_novmap", map->GetHeight(phase, x, y, z, false, 60.0f))
+            .Real("go_floor_doors_open", goFloorDoorsOpen).Real("height_doors_open", heightDoorsOpen).Emit();
         handler->SendSysMessage(line);
         return true;
     }
@@ -2884,7 +2893,6 @@ public:
             st.TotalUs, st.TotalUs / (secs * 1e6) * 100.0,
             st.Legs ? double(st.Steps) / double(st.Legs) : 0.0, st.Legs ? double(st.Probes) / double(st.Legs) : 0.0,
             st.Legs ? double(st.Rays) / double(st.Legs) : 0.0, reasons.empty() ? "-" : reasons, doReset ? " (reset)" : "");
-        TC_LOG_INFO("bots", "{}", line);
         handler->SendSysMessage(line);
         return true;
     }
@@ -2908,6 +2916,8 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
+        BotEvent("Travel", "steer", "moveto").Bot(bot).By("gm").Real("x", x).Real("y", y).Real("z", z)
+            .UInt("timeout_s", timeoutSec.value_or(300)).Str("mode", m.empty() ? std::string_view("fly") : m).Emit();
         handler->PSendSysMessage("Bot '%s' moveto (%.2f, %.2f, %.2f) started (%s).", std::string(botName).c_str(), x, y, z, m.empty() ? "fly" : std::string(m).c_str());
         return true;
     }
@@ -2946,7 +2956,7 @@ public:
         if (StringEqualI(targetArg, "clear"))
         {
             group->SetTargetIcon(uint8(icon), ObjectGuid::Empty, issuer);
-            TC_LOG_INFO("bots", "GM mark: group of '{}': {} mark cleared", botName, iconNames[icon]);
+            BotEvent("Combat", "target", "mark").Bot(bot).By("gm").UInt("icon", icon).Bool("cleared", true).Emit();
             handler->PSendSysMessage("Group of '%s': %s mark cleared.", std::string(botName).c_str(), iconNames[icon]);
             return true;
         }
@@ -2957,8 +2967,8 @@ public:
             return refuse("Creature spawn '" + std::string(targetArg) + "' not found on map " + std::to_string(bot->GetMapId()) + ".");
 
         group->SetTargetIcon(uint8(icon), creature->GetGUID(), issuer);
-        TC_LOG_INFO("bots", "GM mark: group of '{}': {} mark set on '{}' (entry {}, spawn {})", botName, iconNames[icon],
-            creature->GetName(), creature->GetEntry(), targetArg);
+        BotEvent("Combat", "target", "mark").Bot(bot).By("gm").UInt("icon", icon).Bool("cleared", false)
+            .UInt("entry", creature->GetEntry()).Str("spawn", targetArg).Emit();
         handler->PSendSysMessage("Group of '%s': %s mark set on '%s' (entry %u, spawn %s).", std::string(botName).c_str(),
             iconNames[icon], creature->GetName().c_str(), creature->GetEntry(), std::string(targetArg).c_str());
         return true;
@@ -2975,7 +2985,7 @@ public:
         }
 
         std::string error;
-        if (!sBotMgr->TeleportBotTo(std::string(botName), mapId, x, y, z, error))
+        if (!sBotMgr->TeleportBotTo(std::string(botName), mapId, x, y, z, error, "place"))
         {
             handler->SendSysMessage(error);
             handler->SetSentErrorMessage(true);
@@ -3535,7 +3545,7 @@ public:
                 return false;
             }
             sBotPoolMgr->SetBotStaged(guid, *mode == "staged");
-            TC_LOG_INFO("bots", "Bot '{}' mode set to {} by a GM", name, *mode);
+            BotEvent("Pool", "roster", "mode").Guid(guid).By("gm").Str("mode", *mode).Emit();
         }
 
         handler->PSendSysMessage("Bot '%s' mode: %s.", name.c_str(), sBotPoolMgr->IsBotStaged(guid) ? "staged" : "auto");
@@ -3549,14 +3559,7 @@ public:
     {
         if (target == "all")
         {
-            std::vector<ObjectGuid> cleared;
-            uint32 const count = sBotQuestMgr->ResumeAllStopped(&cleared);
-            for (ObjectGuid const& guid : cleared)
-            {
-                std::string name;
-                sCharacterCache->GetCharacterNameByGuid(guid, name);
-                TC_LOG_INFO("bots", "Bot '{}' resumed by a GM (.bots resume all): stop cleared", name);
-            }
+            uint32 const count = sBotQuestMgr->ResumeAllStopped(nullptr, "gm_resume");
             handler->PSendSysMessage("%u stopped bot(s) resumed.", count);
             return true;
         }
@@ -3575,13 +3578,12 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
-        if (!sBotQuestMgr->ResumeStopped(guid))
+        if (!sBotQuestMgr->ResumeStopped(guid, "gm_resume"))
         {
             handler->PSendSysMessage("Bot '%s' is not stopped.", name.c_str());
             handler->SetSentErrorMessage(true);
             return false;
         }
-        TC_LOG_INFO("bots", "Bot '{}' resumed by a GM (.bots resume): stop cleared", name);
         handler->PSendSysMessage("Bot '%s' resumed: its stop is cleared and it retries the same step.", name.c_str());
         return true;
     }
