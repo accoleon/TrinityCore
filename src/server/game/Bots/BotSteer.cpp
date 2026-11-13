@@ -339,8 +339,8 @@ namespace
 
     // `stalled`: the caller's walked candidates were all refused. Without it the mesh's own path to the target is
     // asked first, and a link is considered only when that path is not NORMAL and its navmesh end lies no closer to
-    // the target than the bot (the bot stands at its island's edge). Item 958: for a target on another floor the path
-    // also has to end nearer the target's height, NORMAL or not.
+    // the target than the bot (the bot stands at its island's edge). Item 958: a path with a near-vertical step is no
+    // progress, NORMAL or not, and for a target on another floor the path also has to end nearer the target's height.
     bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused, bool stalled)
     {
         // Item 944: the open world only, and only `walk` links. An instance's links (climb/jump/drop) are crossed by
@@ -379,17 +379,18 @@ namespace
         {
             PathGenerator direct(bot);
             direct.CalculatePath(x, y, z, false);
-            // Item 958: a path is progress when it has no near-vertical step and is NORMAL or its end is nearer in 3D, and, for a target on another
-            // floor, its end is also nearer the target's height (a path ending on the deck right above the target,
-            // NORMAL because the target snaps to that deck, is not).
-            // A path whose consecutive points drop a floor in a near-vertical step (the mesh seam under a deck) does not
-            // reach its end by walking.
+            // Item 958: the path is progress when (1) it has no near-vertical step - two consecutive points a floor
+            // apart in height and steeper than 45 degrees, the line the mesh draws from the deck down past the seam,
+            // which no walk follows; (2) it is NORMAL or its end lies nearer the target in 3D; and (3) for a target on
+            // another floor, its end also lies nearer the target's height - a path to a point under the raised deck
+            // ends on the deck right above it, NORMAL when the target snaps to that deck.
             bool vertical = false;
             Movement::PointsArray const& pts = direct.GetPath();
-            for (size_t i = 1; i < pts.size(); ++i)
-                if (std::fabs(pts[i].z - pts[i - 1].z) > NAV_LINK_FLOOR_YD
-                    && std::fabs(pts[i].z - pts[i - 1].z) > std::hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y))
-                    vertical = true;
+            for (size_t i = 1; i < pts.size() && !vertical; ++i)
+            {
+                float const dz = std::fabs(pts[i].z - pts[i - 1].z);
+                vertical = dz > NAV_LINK_FLOOR_YD && dz > std::hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+            }
             bool const reaches = !vertical && (direct.GetPathType() == PATHFIND_NORMAL || PathGap(direct, x, y, z) < botGap - NAV_LINK_GAIN_YD);
             bool const sameFloor = std::fabs(bz - z) <= NAV_LINK_FLOOR_YD
                 || std::fabs(direct.GetActualEndPosition().z - z) < std::fabs(bz - z) - NAV_LINK_GAIN_YD;
