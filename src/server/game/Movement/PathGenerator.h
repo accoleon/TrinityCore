@@ -89,6 +89,8 @@ class TC_GAME_API PathGenerator
         float GetPathLength() const;
 
         PathType GetPathType() const { return _type; }
+        // The polygon corridor's length: MAX_PATH_LENGTH when Detour cut a longer corridor to its first polygons.
+        uint32 GetPolyLength() const { return _polyLength; }
         // Which check made the last CalculatePath a shortcut (PATHFIND_NOT_USING_PATH):
         // "none", "no_navmesh", "ignore_pathfinding", "start_tile" or "dest_tile".
         char const* GetShortcutCause() const { return _shortcutCause; }

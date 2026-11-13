@@ -370,6 +370,7 @@ namespace
         float FarGap = 0.0f;
         uint32 Points = 0;
         float PathLen = 0.0f;
+        bool Capped = false;            // the approach walks a corridor cut at the polygon cap, to its end
         std::string Kind;
     };
 
@@ -501,9 +502,21 @@ namespace
                 // The walk to the near mouth: on the bot's own mesh island.
                 PathGenerator toMouth(bot);
                 toMouth.CalculatePath(m.Nx, m.Ny, m.Nz, false);
-                if (toMouth.GetPathType() != PATHFIND_NORMAL)
+                // Item 967: a corridor longer than PathGenerator's polygon cap comes back INCOMPLETE, cut to its first
+                // MAX_PATH_LENGTH polygons (the ramp beside the Stormwind flight master's stair: the street's way round to
+                // the stair foot's mouth is 69 points and more). Its end is the first stretch of that walk: the approach
+                // walks there when it is nearer the mouth than the bot, and the next call plans from it.
+                G3D::Vector3 const& toMouthEnd = toMouth.GetActualEndPosition();
+                bool const capped = toMouth.GetPathType() == PATHFIND_INCOMPLETE && toMouth.GetPolyLength() >= MAX_PATH_LENGTH
+                    && !StraightTail(toMouth)
+                    && (toMouthEnd - G3D::Vector3(m.Nx, m.Ny, m.Nz)).length() < bot->GetExactDist(m.Nx, m.Ny, m.Nz) - NAV_LINK_GAIN_YD;
+                if (toMouth.GetPathType() != PATHFIND_NORMAL && !capped)
                 {
-                    refused += Trinity::StringFormat("{}link{}:mouth:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(toMouth.GetPathType()));
+                    // Where the mesh's walk toward the mouth ends, its points and its polygons: an island apart from the
+                    // mouth's, or a corridor cut at PathGenerator's polygon cap.
+                    G3D::Vector3 const& end = toMouth.GetActualEndPosition();
+                    refused += Trinity::StringFormat("{}link{}:mouth:{}@({:.1f},{:.1f},{:.1f})/{}/{}", refused.empty() ? "" : " ", m.Link->Id,
+                        uint32(toMouth.GetPathType()), end.x, end.y, end.z, toMouth.GetPath().size(), toMouth.GetPolyLength());
                     continue;
                 }
                 if (BotWalkValidator::CurrentMode() == BotWalkValidator::Mode::Enforce && BotWalkValidator::AppliesTo(bot))
@@ -516,9 +529,10 @@ namespace
                         continue;
                     }
                 }
-                candidate.X = m.Nx;
-                candidate.Y = m.Ny;
-                candidate.Z = m.Nz;
+                candidate.X = capped ? toMouthEnd.x : m.Nx;
+                candidate.Y = capped ? toMouthEnd.y : m.Ny;
+                candidate.Z = capped ? toMouthEnd.z : m.Nz;
+                candidate.Capped = capped;
                 candidate.Points = uint32(toMouth.GetPath().size());
                 candidate.PathLen = PathLength(toMouth.GetPath());
             }
@@ -1066,7 +1080,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
                 .Real("leg_x", plan.X).Real("leg_y", plan.Y).Real("leg_z", plan.Z)
                 .Real("far_x", plan.FarX).Real("far_y", plan.FarY).Real("far_z", plan.FarZ)
-                .Real("bot_gap", plan.BotGap).Real("far_gap", plan.FarGap)
+                .Real("bot_gap", plan.BotGap).Real("far_gap", plan.FarGap).Bool("capped", plan.Capped)
                 .Str("tries", triesSoFar).Str("refused", refused).Emit();
             BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
