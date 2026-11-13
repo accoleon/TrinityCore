@@ -1,0 +1,4 @@
+# Item 964: Charge 100 and Steady Shot 56641 read when their effect has landed; a cast-end failure names the core's result.
+log Bots.log "rotation cast verified: spell 100 landed" >= 3
+log Bots.log "rotation cast verified: spell 56641 landed" >= 10
+log Bots.log "verification: spell (100|56641) .*applied nothing measurable" == 0
