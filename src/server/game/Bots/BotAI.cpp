@@ -3272,10 +3272,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
             if (Unit* const sourceUnit = threat->Source->ToUnit())
             {
-                ObjectGuid target = spell->m_targets.GetUnitTargetGUID();
-                if (target.IsEmpty() && slot == CURRENT_CHANNELED_SPELL)
-                    target = me->GetChannelObjectGuid();
-                if (target == sourceUnit->GetGUID())
+                bool const targeted = spell->m_targets.GetUnitTargetGUID() == sourceUnit->GetGUID()
+                    || (slot == CURRENT_CHANNELED_SPELL && me->m_unitData->ChannelObjects.FindIndex(sourceUnit->GetGUID()) >= 0);
+                if (targeted)
                 {
                     targetHp = sourceUnit->GetHealthPct();
                     if (!why && targetHp <= HAZARD_SOURCE_LOW_HP_PCT)
