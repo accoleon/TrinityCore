@@ -339,6 +339,12 @@ private:
     /// Nullptr when no member of the party has engaged the enemy at all.
     Player* ResolveThreatReference(Unit* target);
 
+    /// Item 998: the threat ceiling's reference for a non-tank in an instance - the party's living
+    /// tank on this map (with two, the one with more threat on `target`). Nullptr outside an
+    /// instance, for a tank, or with no living party tank on the map; `ResolveThreatReference`
+    /// is the reference then.
+    Player* ResolveInstanceTank(Unit* target) const;
+
     /// Roadmap item 96 rank 2: the threat ceiling. A follower may not
     /// out-threaten the member the enemy must keep - the party's tank, which is
     /// what `ResolveThreatReference` resolves - and it does not open on that
@@ -346,9 +352,12 @@ private:
     ///
     /// It is a hold on top of the target rule, never a target rule of its own:
     /// the enemy stays the assist's enemy (so the bot does not re-decide it
-    /// every tick), the bot just stops swinging at it. The member that holds the
-    /// enemy's threat is never held itself (roadmap item 131: the live run had
-    /// the enemy's own threat holder told to stop swinging), an enemy only the
+    /// every tick), the bot just stops swinging at it. In an instance with a
+    /// living party tank (`ResolveInstanceTank`) the reference is that tank and
+    /// a non-tank on top of a mob the tank holds is held as well; elsewhere the
+    /// member that holds the enemy's threat is never held itself (roadmap item
+    /// 131: the live run had the enemy's own threat holder told to stop
+    /// swinging), an enemy only the
     /// bot fights (its own self-defence) is never held back, and a party with
     /// nobody engaged with the enemy keeps the wait-for-attack grace it had.
     /// @return true while the bot must hold its swing on `target`.

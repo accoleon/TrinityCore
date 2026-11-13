@@ -1986,6 +1986,37 @@ Player* BotAI::ResolveThreatReference(Unit* target)
     return best;
 }
 
+Player* BotAI::ResolveInstanceTank(Unit* target) const
+{
+    // Only a non-tank in an instance has the party tank as its ceiling reference.
+    if (!target || !me->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(me))
+        return nullptr;
+
+    Group* const group = me->GetGroup();
+    if (!group)
+        return nullptr;
+
+    // A living party tank on this map; with two, the one with more threat on the enemy.
+    Player* best = nullptr;
+    float bestThreat = -1.0f;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!IsPartyMate(member) || !sBotLfgMgr->IsPartyTank(member))
+            continue;
+
+        float const memberThreat = ThreatManager::CanHaveThreatList(target)
+            ? target->GetThreatManager().GetThreat(member) : 0.0f;
+        if (memberThreat > bestThreat)
+        {
+            best = member;
+            bestThreat = memberThreat;
+        }
+    }
+
+    return best;
+}
+
 bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
 {
     // Roadmap item 221: the threat discipline is the *strategy's* now, cached
@@ -2029,8 +2060,19 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
     // swing: the live run had the enemy's own threat holder (Trailbot, 3521
     // threat to the level-16 human's 742) told to stop swinging, which is what
     // this removes - the tank is the last one that may be left standing still.
-    Player* reference = readable ? ResolveThreatReference(target) : nullptr;
-    bool const mineIsTheFight = (reference == me);
+    //
+    // Item 998: in an instance with a living party tank on the map, a non-tank's reference is that
+    // tank, not the enemy's top threat (item 217's rule, `ResolveThreatReference`, which stays the
+    // reference everywhere else). A damage dealer on top of a mob the tank holds is held under the
+    // tank's threat too - there is no `mineIsTheFight` bypass in this case: a damage dealer that keeps
+    // swinging because it already out-threatens the tank takes the mob back the moment the tank's
+    // taunt ends (slice-i998: 'Rowdy Troublemaker' with the damage dealer at 7661 threat against the
+    // tank's 410). The tank's wait-for-attack window and the "the mob is held by the tank" test
+    // (`heldByReference`) below are unchanged, so a mob on the healer or on the damage dealer itself
+    // is still not held against the tank's threat.
+    Player* const instanceTank = readable ? ResolveInstanceTank(target) : nullptr;
+    Player* reference = instanceTank ? instanceTank : (readable ? ResolveThreatReference(target) : nullptr);
+    bool const mineIsTheFight = !instanceTank && reference == me;
     if (mineIsTheFight)
         reference = nullptr;
 
