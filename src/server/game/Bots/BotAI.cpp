@@ -539,7 +539,7 @@ void BotAI::UpdateAI(uint32 diff)
         // so this teardown must not clear the pick it just made - it would
         // re-log one pick per tick and never hold a fight.
         if (!openWorldAssist && !_questAssistStartMs)
-            StopPartyAssist();
+            StopPartyAssist("it is outside an instance with no open-world assist");
 
         // Roadmap item 49: outside an instance this call is only the bot's own
         // exit from a run it was part of (the finder's teardown, a teleport out,
@@ -1224,7 +1224,7 @@ void BotAI::UpdateInstanceParty()
     // wipe lasts, and it is the *entrance* the party walks to, not the tank.
     if (sBotDungeonMgr->IsWipeRecovery(me))
     {
-        StopPartyAssist();
+        StopPartyAssist("the run is in wipe recovery");
         StopFollow();
         return;
     }
@@ -1538,7 +1538,7 @@ void BotAI::TankPlaceSkull(Unit* target)
         .UInt("entry", target->GetEntry()).Str("target", target->GetName()).Str("icon_name", AssistIconNames[SKULL]).Emit();
 }
 
-BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
+BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
 {
     AssistPick pick;
 
@@ -1559,118 +1559,13 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
         pick.Reason = reason;
     };
 
-
-    // A tank answers incoming aggro before joining an ally's chosen target - and it answers it by
-    // *coverage*: its next enemy is one that is attacking the party and that it has no threat on
-    // yet, so its threat ends up on every mob of the pull instead of on one. That is the pattern
-    // mod-playerbots' tank picker implements (`TankTargetValue.cpp`'s
-    // `FindTankTargetSmartStrategy::GetIntervalLevel`: "no aggro on it" > "in melee range" > the
-    // rest), and the 2026-09-29 Stockade run is what happens without it: the tank taunted the mob on
-    // its healer, it died, and the tank parked on whatever attacked it next while `'Furybot' has no
-    // threat on it yet` stood in the log beside the mob that killed the healer.
-    //
-    // Covered mobs fall through to the old order (healer attackers first, then every other party
-    // member, then the tank's own - its current pull must not distract it from a mob threatening the
-    // group), which is how the tank joins a fight it has already answered.
+    // Item 998: the in-instance party tank picks from its threat view. TrinityCore's threat lists
+    // say which mob is hitting whom: the tank stays on its target until that target hits the tank,
+    // then takes the next mob that does not (`ResolveTankThreatPick`). The old coverage sweep
+    // counted a mob as covered once the tank had any threat on it, so one Shield Slam sent the tank
+    // to the next mob 30 yd away and the healer's peel pulled it straight back.
     if (sBotLfgMgr->IsPartyTank(me))
-    {
-        struct Uncovered
-        {
-            Unit* Target;
-            Player* Aided;
-            char const* Reason;
-            bool OnHealer;
-            float Distance;
-        };
-        Uncovered best{ nullptr, nullptr, nullptr, false, 0.0f };
-
-        auto considerUncovered = [&](Player* member, char const* reason, bool onHealer)
-        {
-            if (!member || !member->IsAlive() || member->GetMap() != me->GetMap())
-                return;
-
-            for (Unit* attacker : member->getAttackers())
-            {
-                if (!IsAssistTargetInReach(attacker))
-                    continue;
-
-                // The tank already holds it - by threat or as its victim: covered.
-                if (attacker->GetThreatManager().GetThreat(me) > 0.0f || attacker->GetVictim() == me)
-                    continue;
-
-                float const distance = me->GetDistance(attacker);
-                if (!best.Target || (onHealer && !best.OnHealer)
-                    || (onHealer == best.OnHealer && distance < best.Distance))
-                    best = Uncovered{ attacker, member, reason, onHealer, distance };
-            }
-        };
-
-        for (GroupReference const& reference : group->GetMembers())
-        {
-            Player* const member = reference.GetSource();
-            if (IsPartyMate(member) && sBotRotationMgr->IsPartyHealer(member))
-                considerUncovered(member, "it is attacking the party healer and no tank holds it yet", true);
-        }
-
-        for (GroupReference const& reference : group->GetMembers())
-        {
-            Player* const member = reference.GetSource();
-            if (IsPartyMate(member) && !sBotRotationMgr->IsPartyHealer(member))
-                considerUncovered(member, "it is attacking a party member and no tank holds it yet", false);
-        }
-
-        considerUncovered(me, "it is attacking the tank itself and no tank holds it yet", false);
-
-        if (best.Target)
-        {
-            pick.Target = best.Target;
-            pick.Aided = best.Aided;
-            pick.Reason = best.Reason;
-        }
-        else
-        {
-            auto considerAttacker = [&](Player* member, char const* reason)
-            {
-                if (pick.Target || !member || !member->IsAlive() || member->GetMap() != me->GetMap())
-                    return;
-
-                for (Unit* attacker : member->getAttackers())
-                    if (IsAssistTargetInReach(attacker))
-                    {
-                        pick.Target = attacker;
-                        pick.Aided = member;
-                        pick.Reason = reason;
-                        return;
-                    }
-            };
-
-            for (GroupReference const& reference : group->GetMembers())
-            {
-                Player* const member = reference.GetSource();
-                if (IsPartyMate(member) && sBotRotationMgr->IsPartyHealer(member))
-                    considerAttacker(member, "it is attacking the party healer");
-            }
-
-            // Item 768: the tank's mark step follows the healer peel, so a Skull it placed itself never keeps
-            // it off an enemy that is hitting the healer.
-            if (!pick.Target)
-                if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
-                {
-                    pick.Target = marked;
-                    pick.Aided = anchor ? anchor : me;
-                    pick.Reason = AssistIconReasons[markIcon];
-                }
-
-            for (GroupReference const& reference : group->GetMembers())
-            {
-                Player* const member = reference.GetSource();
-                if (IsPartyMate(member) && !sBotRotationMgr->IsPartyHealer(member))
-                    considerAttacker(member, "it is attacking a party member");
-            }
-
-            considerAttacker(me, "it is attacking the tank itself");
-        }
-    }
+        pick = ResolveTankThreatPick(anchor, current);
 
     // Item 768: a non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
     if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
@@ -1752,6 +1647,248 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
     }
 
     return pick;
+}
+
+Unit* BotAI::ThreatVictimOf(Unit* mob)
+{
+    if (!mob)
+        return nullptr;
+    if (ThreatManager::CanHaveThreatList(mob))
+        if (Unit* const victim = mob->GetThreatManager().GetCurrentVictim())
+            return victim;
+    return mob->GetVictim();
+}
+
+Player* BotAI::LooseVictim(Player* bot, Unit* mob)
+{
+    if (!bot || !mob || !mob->IsAlive())
+        return nullptr;
+
+    Unit* const victim = ThreatVictimOf(mob);
+    Player* const member = victim ? victim->ToPlayer() : nullptr;
+    if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap())
+        return nullptr;
+
+    Group* const group = bot->GetGroup();
+    if (!group || member->GetGroup() != group)
+        return nullptr;
+
+    // Another party tank holding the mob is the party's tanking, not a loose mob.
+    if (sBotLfgMgr->IsPartyTank(member))
+        return nullptr;
+
+    return member;
+}
+
+std::vector<Unit*> BotAI::PartyFightEnemies(Player* bot)
+{
+    std::vector<Unit*> enemies;
+    Group* const group = bot ? bot->GetGroup() : nullptr;
+    if (!group)
+        return enemies;
+
+    // The same set `BotCombatMetrics` reads: every creature that has a party member on its threat
+    // list. Collected first, so a later `GetCurrentVictim` cannot touch a list being walked.
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMap() != bot->GetMap())
+            continue;
+
+        for (auto const& entry : member->GetThreatManager().GetThreatenedByMeList())
+        {
+            Unit* const enemy = entry.second->GetOwner();
+            if (!enemy || !enemy->IsAlive() || !enemy->IsInWorld() || enemy->GetMap() != bot->GetMap())
+                continue;
+            if (std::find(enemies.begin(), enemies.end(), enemy) == enemies.end())
+                enemies.push_back(enemy);
+        }
+    }
+
+    return enemies;
+}
+
+BotAI::TankThreatEntry BotAI::ClassifyForTank(Unit* mob)
+{
+    TankThreatEntry entry;
+    entry.Mob = mob;
+    entry.Distance = me->GetDistance(mob);
+
+    if (ThreatManager::CanHaveThreatList(mob))
+    {
+        ThreatManager& threat = mob->GetThreatManager();
+        entry.MyThreat = threat.GetThreat(me);
+        for (ThreatReference const* ref : threat.GetUnsortedThreatList())
+        {
+            float const amount = ref->GetThreat();
+            Unit* const who = ref->GetVictim();
+            if (amount > entry.TopThreat)
+            {
+                entry.TopThreat = amount;
+                entry.TopHolder = who;
+            }
+            if (who != me && IsPartyFighter(who) && amount > entry.OtherTop)
+                entry.OtherTop = amount;
+        }
+    }
+
+    if (Player* const on = LooseVictim(me, mob))
+    {
+        entry.Hold = TankHold::Loose;
+        entry.LooseOn = on;
+        entry.OnHealer = sBotRotationMgr->IsPartyHealer(on);
+    }
+    else if (ThreatVictimOf(mob) == me && entry.OtherTop > 0.0f && entry.OtherTop >= 0.9f * entry.MyThreat)
+        entry.Hold = TankHold::Slipping;
+    else
+        entry.Hold = TankHold::Held;
+
+    return entry;
+}
+
+std::vector<BotAI::TankThreatEntry> BotAI::BuildTankThreatView()
+{
+    std::vector<TankThreatEntry> view;
+    for (Unit* mob : PartyFightEnemies(me))
+    {
+        if (!IsAssistTargetInReach(mob) || CarriesNoDamageMark(mob))
+            continue;
+        view.push_back(ClassifyForTank(mob));
+    }
+    return view;
+}
+
+std::string BotAI::TankThreatRead(TankThreatEntry const& entry) const
+{
+    if (entry.TopThreat <= 0.0f)
+        return Trinity::StringFormat("tank threat {:.0f}, no threat list read", entry.MyThreat);
+
+    return Trinity::StringFormat("tank threat {:.0f} of top {:.0f} ('{}', {:.0f}%)", entry.MyThreat, entry.TopThreat,
+        entry.TopHolder ? entry.TopHolder->GetName() : std::string("?"), 100.0f * entry.MyThreat / entry.TopThreat);
+}
+
+BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
+{
+    AssistPick pick;
+    std::vector<TankThreatEntry> const view = BuildTankThreatView();
+
+    TankThreatEntry currentEntry;
+    TankThreatEntry const* cur = nullptr;
+    if (current)
+    {
+        auto const it = std::find_if(view.begin(), view.end(), [&](TankThreatEntry const& e) { return e.Mob == current; });
+        if (it != view.end())
+            cur = &*it;
+        else if (IsAssistTargetInReach(current))
+        {
+            currentEntry = ClassifyForTank(current);
+            cur = &currentEntry;
+        }
+    }
+
+    auto take = [&](TankThreatEntry const& entry, Player* aided, std::string const& reason)
+    {
+        pick.Target = entry.Mob;
+        pick.Aided = aided ? aided : me;
+        pick.Reason = reason + "; " + TankThreatRead(entry);
+    };
+
+    auto nearestLoose = [&](bool onHealer) -> TankThreatEntry const*
+    {
+        TankThreatEntry const* best = nullptr;
+        for (TankThreatEntry const& entry : view)
+            if (entry.Hold == TankHold::Loose && entry.OnHealer == onHealer && (!best || entry.Distance < best->Distance))
+                best = &entry;
+        return best;
+    };
+
+    TankThreatEntry const* const healerLoose = nearestLoose(true);
+
+    // The stay rule: a current target that is not hitting the tank keeps it. The one exception is a
+    // target loose on a damage dealer while another mob is loose on the healer.
+    if (cur && cur->Hold == TankHold::Loose)
+    {
+        if (!cur->OnHealer && healerLoose && healerLoose->Mob != cur->Mob)
+            take(*healerLoose, healerLoose->LooseOn, Trinity::StringFormat(
+                "it is hitting the party healer '{}' (loose), over the current target loose on '{}'",
+                healerLoose->LooseOn->GetName(), cur->LooseOn->GetName()));
+        else
+            take(*cur, cur->LooseOn, Trinity::StringFormat("it is still hitting '{}' (loose)", cur->LooseOn->GetName()));
+        return pick;
+    }
+
+    // The current target hits the tank (held or slipping), or there is none: the next pick.
+    if (healerLoose)
+    {
+        take(*healerLoose, healerLoose->LooseOn, Trinity::StringFormat("it is hitting the party healer '{}' (loose)",
+            healerLoose->LooseOn->GetName()));
+        return pick;
+    }
+
+    if (TankThreatEntry const* const otherLoose = nearestLoose(false))
+    {
+        take(*otherLoose, otherLoose->LooseOn, Trinity::StringFormat("it is hitting party member '{}' (loose)",
+            otherLoose->LooseOn->GetName()));
+        return pick;
+    }
+
+    // Slipping: the current target first when it is itself slipping (the tank is already building
+    // threat on it), else the one with the smallest margin - another member's top threat as the
+    // largest share of the tank's.
+    auto share = [](TankThreatEntry const& entry)
+    {
+        return entry.MyThreat > 0.0f ? entry.OtherTop / entry.MyThreat : 99.99f;
+    };
+    TankThreatEntry const* slipping = cur && cur->Hold == TankHold::Slipping ? cur : nullptr;
+    if (!slipping)
+        for (TankThreatEntry const& entry : view)
+            if (entry.Hold == TankHold::Slipping && (!slipping || share(entry) > share(*slipping)))
+                slipping = &entry;
+    if (slipping)
+    {
+        take(*slipping, me, Trinity::StringFormat("it is hitting the tank but slipping (another member holds {:.0f}% of the tank's threat)",
+            100.0f * share(*slipping)));
+        return pick;
+    }
+
+    if (cur && cur->Hold == TankHold::Held)
+    {
+        take(*cur, me, "it is hitting the tank (held)");
+        return pick;
+    }
+
+    if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
+    {
+        auto const it = std::find_if(view.begin(), view.end(), [&](TankThreatEntry const& e) { return e.Mob == marked; });
+        TankThreatEntry const entry = it != view.end() ? *it : ClassifyForTank(marked);
+        take(entry, anchor, AssistIconReasons[markIcon]);
+        return pick;
+    }
+
+    // The nearest attacker: a mob hitting the tank first, then the nearest mob of the party's fight.
+    TankThreatEntry const* nearest = nullptr;
+    TankThreatEntry const* nearestOnMe = nullptr;
+    for (TankThreatEntry const& entry : view)
+    {
+        if (!nearest || entry.Distance < nearest->Distance)
+            nearest = &entry;
+        if (ThreatVictimOf(entry.Mob) == me && (!nearestOnMe || entry.Distance < nearestOnMe->Distance))
+            nearestOnMe = &entry;
+    }
+    if (nearestOnMe)
+        take(*nearestOnMe, me, "it is attacking the tank itself (held)");
+    else if (nearest)
+        take(*nearest, me, "it is the nearest enemy of the party's fight");
+
+    return pick;
+}
+
+Unit* BotAI::TankThreatPick(Player* bot)
+{
+    BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    if (!ai || !sBotLfgMgr->IsPartyTank(bot))
+        return nullptr;
+    return ai->ResolveTankThreatPick(nullptr, nullptr).Target;
 }
 
 Player* BotAI::ResolveThreatReference(Unit* target)
@@ -2065,10 +2202,17 @@ void BotAI::StopAssistAttack()
             me->AttackStop();
 }
 
-void BotAI::StopPartyAssist()
+void BotAI::StopPartyAssist(char const* why)
 {
     if (_assistTarget.IsEmpty())
         return;
+
+    // Item 998: a drop ends the held pick in the log, so a read of the pick lines knows which casts
+    // happened while a pick was held.
+    Unit* const held = ObjectAccessor::GetUnit(*me, _assistTarget);
+    TC_LOG_INFO("bots", "Bot '{}' drops its assist target '{}' (entry {}): {}", me->GetName(),
+        held ? held->GetName() : std::string("(gone)"), held ? held->GetEntry() : _assistTarget.GetEntry(),
+        why ? why : "no reason given");
 
     StopAssistAttack();
     _assistTarget.Clear();
@@ -2084,13 +2228,13 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
 {
     if (!me->IsAlive())
     {
-        StopPartyAssist();
+        StopPartyAssist("the bot is dead");
         return false;
     }
 
     if (!sConfigMgr->GetBoolDefault("Bot.Assist.Enabled", true))
     {
-        StopPartyAssist();
+        StopPartyAssist("Bot.Assist.Enabled is off");
         return false;
     }
 
@@ -2102,62 +2246,45 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     Group* const group = me->GetGroup();
     if (!group || !HasPartyMate())
     {
-        StopPartyAssist();
+        StopPartyAssist("the bot has no party mate on its map");
         return false;
     }
 
     // A non-tank keeps its chosen fight unless a higher-ranked marked enemy is a
-    // candidate. A tank only switches when a *higher* priority enemy is attacking a
-    // party member (healer over damage dealer, either over its own victim), or to a
-    // higher-ranked mark that does not leave a higher peel; equal-priority mobs do
-    // not make it oscillate.
+    // candidate. The tank's switch rule is its threat view's (item 998,
+    // `ResolveTankThreatPick`): it stays on its target until that target hits the
+    // tank, so it cannot return to a mob before that mob is held.
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
-    if (target && (!IsAssistTargetInReach(target) || !IsPartyFighting(target) || CarriesNoDamageMark(target)))
+    if (!target)
+        StopPartyAssist("it is gone from the map");
+    else if (!IsAssistTargetInReach(target) || !IsPartyFighting(target) || CarriesNoDamageMark(target))
     {
-        StopPartyAssist();
+        StopPartyAssist(!target->IsAlive() ? "it died"
+            : !IsAssistTargetInReach(target) ? "it left the assist's reach (leash, map or no longer attackable)"
+            : !IsPartyFighting(target) ? "the party no longer fights it"
+            : "it carries a no-damage mark");
         target = nullptr;
     }
 
+    bool const isTank = sBotLfgMgr->IsPartyTank(me);
+
     // Item 768: a non-tank also re-picks while it holds a target, to switch to a higher-ranked marked enemy.
-    if (!target || sBotLfgMgr->IsPartyTank(me) || !AssistMarkList().empty())
+    if (!target || isTank || !AssistMarkList().empty())
     {
-        AssistPick const pick = ResolvePartyAssistTarget(anchor);
+        AssistPick const pick = ResolvePartyAssistTarget(anchor, target);
         if (!target && !pick.Target)
-        {
-            StopPartyAssist();
             return false;
-        }
 
-        auto peelPriority = [&](Unit* enemy)
+        // Item 768: a non-tank's marked pick whose icon ranks above the current target's (unmarked =
+        // lowest). Equal ranks never switch. The tank's mark step is inside its threat view's order.
+        bool const markBetter = !isTank && pick.Target && target && pick.Target != target
+            && AssistMarkRank(pick.Target) < AssistMarkRank(target);
+
+        if (pick.Target && (!target || (isTank && pick.Target != target) || markBetter))
         {
-            Player* const victim = enemy && enemy->GetVictim()
-                ? enemy->GetVictim()->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
-            if (!victim || !IsPartyMate(victim))
-                return 0;
-            return sBotRotationMgr->IsPartyHealer(victim) ? 2 : 1;
-        };
-
-        // Coverage outranks the peel order for a tank: an enemy it holds nothing on is the one its
-        // threat is missing from, whatever the mob it is on is doing (the same interval order the
-        // pick uses - mod-playerbots' `FindTankTargetSmartStrategy`), so the switch cannot be left
-        // to `peelPriority` alone.
-        auto uncoveredForMe = [&](Unit* enemy)
-        {
-            return enemy && enemy->GetThreatManager().GetThreat(me) <= 0.0f && enemy->GetVictim() != me;
-        };
-        bool const betterCoverage = pick.Target && target && uncoveredForMe(pick.Target) && !uncoveredForMe(target);
-
-        // Item 768: a marked pick whose icon ranks above the current target's (unmarked = lowest). Equal
-        // ranks never switch. A tank never leaves an enemy of a higher peel priority for a mark.
-        bool const isTank = sBotLfgMgr->IsPartyTank(me);
-        bool const markBetter = pick.Target && target && pick.Target != target
-            && AssistMarkRank(pick.Target) < AssistMarkRank(target)
-            && (!isTank || peelPriority(pick.Target) >= peelPriority(target));
-
-        if (pick.Target && (!target || (isTank && (betterCoverage
-            || (pick.Target != target && peelPriority(pick.Target) > peelPriority(target)))) || markBetter))
-        {
-            StopPartyAssist();
+            if (target)
+                StopPartyAssist(Trinity::StringFormat("it switches to '{}' (entry {})", pick.Target->GetName(),
+                    pick.Target->GetEntry()).c_str());
             target = pick.Target;
             _assistTarget = target->GetGUID();
             _assistTargetSinceMs = getMSTime();
@@ -2232,14 +2359,14 @@ bool BotAI::UpdatePartyAssistOpenWorld()
 {
     if (!me->IsAlive())
     {
-        StopPartyAssist();
+        StopPartyAssist("the bot is dead");
         return false;
     }
 
     Group* const group = me->GetGroup();
     if (!group || !HasPartyMate())
     {
-        StopPartyAssist();
+        StopPartyAssist("the bot has no party mate on its map");
         return false;
     }
 
@@ -2249,20 +2376,20 @@ bool BotAI::UpdatePartyAssistOpenWorld()
     Player* const anchor = ResolveFollowTarget();
     if (!anchor || !IsRealPlayer(anchor))
     {
-        StopPartyAssist();
+        StopPartyAssist("it follows no real player");
         return false;
     }
 
     Unit* const wanted = anchor->GetVictim();
     if (!IsAssistTargetInReach(wanted))
     {
-        StopPartyAssist();
+        StopPartyAssist("the followed player has no victim in reach");
         return false;
     }
 
     if (_assistTarget != wanted->GetGUID())
     {
-        StopPartyAssist();
+        StopPartyAssist("the followed player changed victim");
         _assistTarget = wanted->GetGUID();
         _assistTargetSinceMs = getMSTime();
         BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", anchor->GetName())
@@ -2307,7 +2434,7 @@ void BotAI::UpdateQuestingAssist(bool enabled)
             BotEvent("Combat", "target", "assist").Bot(me).Str("what", "quest_cap_expired").UInt("cap_s", BOT_QUEST_ASSIST_CAP_MS / 1000).Emit();
         }
         BotEvent("Combat", "target", "assist").Bot(me).Str("what", "quest_ends").UInt("ms", now - _questAssistStartMs).Str("reason", reason).Emit();
-        StopPartyAssist();
+        StopPartyAssist("the questing assist ended");
         sBotQuestMgr->ReleaseRoute(me, now);
         _questAssistStartMs = 0;
         _questAssistVictim.Clear();
@@ -2349,7 +2476,7 @@ void BotAI::UpdateQuestingAssist(bool enabled)
     _questAssistVictim = wanted->GetGUID();
     if (!UpdatePartyAssistOpenWorld() && _assistTarget.IsEmpty())
     {
-        StopPartyAssist();
+        StopPartyAssist("the questing assist could not engage");
         sBotQuestMgr->ReleaseRoute(me, now);
         _questAssistStartMs = 0;
         _questAssistVictim.Clear();
