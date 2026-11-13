@@ -1,0 +1,27 @@
+# phase B (slice/i580 45cfc29700 = fix e6faf20c68 + evidence), worldserver started 15:11:03 PST after clean-start.sql, 'bots resume all' at boot and every 5th sample; PartiesPerDungeon=25, DungeonId 2362 2361 1193 1206; fields: PST time | map: instances, players, populated | online players, update diff ms | resume answer
+15:11:13   
+15:12:13 map 2520: 9 inst 43 pl 9 pop|map 2521: 9 inst 41 pl 9 pop|map 1477: 9 inst 40 pl 9 pop|map 1458: 9 inst 42 pl 9 pop| Online players: 391 Update time diff: 1  
+15:13:15 map 2520: 17 inst 80 pl 17 pop|map 2521: 18 inst 82 pl 18 pop|map 1477: 18 inst 80 pl 18 pop|map 1458: 17 inst 78 pl 17 pop| Online players: 330 Update time diff: 1  
+15:14:18 map 2520: 17 inst 80 pl 17 pop|map 2521: 18 inst 81 pl 18 pop|map 1477: 18 inst 79 pl 18 pop|map 1458: 17 inst 78 pl 17 pop| Online players: 326 Update time diff: 1  
+15:15:20 map 2520: 17 inst 80 pl 17 pop|map 2521: 18 inst 81 pl 18 pop|map 1477: 18 inst 75 pl 17 pop|map 1458: 18 inst 83 pl 18 pop| Online players: 326 Update time diff: 1  | 176 stopped bot(s) resumed.
+15:16:24 map 2520: 22 inst 101 pl 22 pop|map 2521: 22 inst 98 pl 22 pop|map 1477: 22 inst 61 pl 14 pop|map 1458: 23 inst 104 pl 23 pop| Online players: 386 Update time diff: 2  
+15:17:26 map 2520: 23 inst 103 pl 23 pop|map 2521: 24 inst 105 pl 24 pop|map 1477: 24 inst 52 pl 12 pop|map 1458: 24 inst 109 pl 24 pop| Online players: 381 Update time diff: 1  
+15:18:28 map 2520: 23 inst 103 pl 23 pop|map 2521: 24 inst 105 pl 24 pop|map 1477: 25 inst 45 pl 11 pop|map 1458: 25 inst 106 pl 25 pop| Online players: 378 Update time diff: 1  
+15:19:31 map 2520: 23 inst 103 pl 23 pop|map 2521: 25 inst 109 pl 25 pop|map 1477: 26 inst 45 pl 11 pop|map 1458: 25 inst 107 pl 25 pop| Online players: 373 Update time diff: 1  
+15:20:33 map 2520: 24 inst 105 pl 24 pop|map 2521: 25 inst 108 pl 25 pop|map 1477: 26 inst 27 pl 7 pop|map 1458: 25 inst 111 pl 25 pop| Online players: 367 Update time diff: 10  | 135 stopped bot(s) resumed.
+15:21:37 map 2520: 25 inst 110 pl 25 pop|map 2521: 25 inst 109 pl 25 pop|map 1477: 27 inst 27 pl 7 pop|map 1458: 26 inst 114 pl 26 pop| Online players: 369 Update time diff: 1  
+15:22:39 map 2520: 25 inst 110 pl 25 pop|map 2521: 25 inst 96 pl 22 pop|map 1477: 27 inst 19 pl 5 pop|map 1458: 26 inst 111 pl 26 pop| Online players: 362 Update time diff: 1  
+15:23:42 map 2520: 27 inst 119 pl 27 pop|map 2521: 27 inst 71 pl 17 pop|map 1477: 29 inst 21 pl 5 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 352 Update time diff: 1  
+15:24:44 map 2520: 27 inst 119 pl 27 pop|map 2521: 31 inst 64 pl 17 pop|map 1477: 31 inst 21 pl 6 pop|map 1458: 26 inst 114 pl 26 pop| Online players: 343 Update time diff: 2  
+15:25:46 map 2520: 27 inst 119 pl 27 pop|map 2521: 33 inst 60 pl 17 pop|map 1477: 31 inst 21 pl 6 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 339 Update time diff: 2  | 163 stopped bot(s) resumed.
+15:26:50 map 2520: 27 inst 119 pl 27 pop|map 2521: 40 inst 57 pl 19 pop|map 1477: 39 inst 45 pl 14 pop|map 1458: 26 inst 114 pl 26 pop| Online players: 366 Update time diff: 1  
+15:27:52 map 2520: 27 inst 119 pl 27 pop|map 2521: 42 inst 64 pl 21 pop|map 1477: 39 inst 39 pl 13 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 360 Update time diff: 9  
+15:28:55 map 2520: 27 inst 119 pl 27 pop|map 2521: 42 inst 64 pl 21 pop|map 1477: 39 inst 36 pl 12 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 355 Update time diff: 1  
+15:29:57 map 2520: 27 inst 119 pl 27 pop|map 2521: 42 inst 56 pl 19 pop|map 1477: 39 inst 32 pl 11 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 351 Update time diff: 1  
+15:30:59 map 2520: 27 inst 119 pl 27 pop|map 2521: 42 inst 56 pl 19 pop|map 1477: 39 inst 32 pl 11 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 343 Update time diff: 1  | 159 stopped bot(s) resumed.
+15:32:03 map 2520: 27 inst 119 pl 27 pop|map 2521: 44 inst 65 pl 21 pop|map 1477: 41 inst 39 pl 12 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 359 Update time diff: 1  
+15:33:05 map 2520: 27 inst 119 pl 27 pop|map 2521: 44 inst 65 pl 21 pop|map 1477: 41 inst 36 pl 11 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 355 Update time diff: 1  
+15:34:08 map 2520: 27 inst 119 pl 27 pop|map 2521: 44 inst 65 pl 21 pop|map 1477: 41 inst 36 pl 11 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 350 Update time diff: 1  
+15:35:10 map 2520: 27 inst 119 pl 27 pop|map 2521: 45 inst 57 pl 18 pop|map 1477: 44 inst 38 pl 11 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 349 Update time diff: 1  
+15:36:13 map 2520: 27 inst 119 pl 27 pop|map 2521: 45 inst 57 pl 18 pop|map 1477: 44 inst 38 pl 11 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 347 Update time diff: 1  | 155 stopped bot(s) resumed.
+15:37:16 map 2520: 27 inst 119 pl 27 pop|map 2521: 47 inst 64 pl 19 pop|map 1477: 45 inst 43 pl 12 pop|map 1458: 26 inst 115 pl 26 pop| Online players: 358 Update time diff: 1  

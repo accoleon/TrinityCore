@@ -1,0 +1,126 @@
+# phase B (slice/i580 45cfc29700, fix e6faf20c68), run_id 5 of bots-events.sqlite; finder.queue result=queued per dungeon per minute (PST), then every result, then surplus candidates
+# cmd: queued-per-minute.sh bots-events.sqlite 5
+min_pst  q2362  q2361  q1193  q1206
+-------  -----  -----  -----  -----
+15:11       30     30     30     30
+15:12       58     60     60     59
+15:13        0      0      3      1
+15:15       25     24     19     23
+15:16        2      6     10      9
+15:17        6      5      7      5
+15:18        0      2      6      4
+15:19        0      4      1      0
+15:20       11      9      5     10
+15:21        2      2      1      6
+15:22        6      4      4      3
+15:23       10     18     17      4
+15:24        0     12      6      4
+15:25        1     13     10      1
+15:26        3     38     35      3
+15:27        2      5      1      0
+15:28        2      1      2      2
+15:29        2      4      5      1
+15:30        1      0      0      0
+15:31        0     13     13      3
+15:32        2      2      0      2
+15:34        1      6     10      1
+15:35        1      2      4      0
+15:36        1     10      5      2
+15:37        0      3      1      3
+15:38        3      0      6      0
+dungeon  result   n
+-------  ------  ---
+   1193  kept    329
+   1193  left    225
+   1193  queued  261
+   1193  short   110
+   1206  kept    219
+   1206  left     52
+   1206  queued  176
+   1206  short    63
+   2361  kept    341
+   2361  left     54
+   2361  queued  273
+   2361  short   109
+   2362  kept    214
+   2362  left     11
+   2362  queued  169
+   2362  short    64
+dungeon  verdict    reason      n
+-------  -------  -----------  ---
+   1193  surplus  attempt_cap  556
+   1206  surplus  attempt_cap  498
+   1206  surplus  party_full    67
+   2361  surplus  attempt_cap  566
+   2362  surplus  attempt_cap  510
+   2362  surplus  party_full    86
+
+# queued rows after ramp (>= 15:16:24 PST) per dungeon
+1193 143
+1206 60
+2361 157
+2362 56
+
+# finder.queue short rows per dungeon after ramp: rows, rows with candidates>0, mean seated
+1193 80 74 37.6
+1206 37 37 119.4
+2361 83 82 80.9
+2362 38 36 117.8
+
+# Group.run enter/end/wipe per soak map (ended_by)
+1458 enter  235
+1477 end wipe_policy 35
+1477 enter  368
+1477 wipe  179
+2520 enter  227
+2521 end wipe_policy 28
+2521 enter  364
+2521 wipe  55
+
+# finder.queue result=left per dungeon, why (first 45 chars)
+1193 the run stood down on its wipe policy: 3 of 5 69
+1193 the run stood down on its wipe policy: 3 of 4 44
+1193 it is in no LFG state, no group and no queue  39
+1193 it is logging out 32
+1193 the run stood down on its wipe policy: 2 of 3 9
+1193 the run stood down on its wipe policy: 2 of 4 8
+1193 the run stood down on its wipe policy: 3 of 3 6
+1193 the run stood down on its wipe policy: 1 of 5 5
+1193 the run stood down on its wipe policy: 1 of 4 4
+1193 the run stood down on its wipe policy: 1 of 3 3
+1193 not_in_finder 3
+1193 it is no longer in the finder 3
+1206 it is logging out 36
+1206 it is in no LFG state, no group and no queue  14
+1206 not_in_finder 1
+1206 it is no longer in the finder 1
+2361 not_in_finder 54
+2362 not_in_finder 11
+
+# Pool logout/park rows (reason)
+logout logout route_stopped 221
+logout logout step_relog 651
+logout logout step_stopped 714
+park parked home_no_innkeeper 3
+park parked hop_failed 136
+park parked interaction_no_credit 472
+park parked no_drop_source 3
+park parked no_route 85
+park parked not_takeable 231
+park parked objective_no_credit 4
+park parked step_timeout 1
+park released gm_resume 791
+
+# the last short rows (time PST, dungeon, seated, of, candidates, can_tank, can_heal, can_damage, online)
+15:38:23 1193 39 125 6 3 2 6 355
+15:38:18 2362 123 125 4 3 3 4 355
+15:38:08 2362 124 125 5 3 4 5 356
+15:38:03 2361 65 125 4 2 2 4 356
+15:38:03 1193 42 125 4 3 2 4 356
+15:37:58 2361 66 125 5 3 3 5 356
+15:37:43 2362 121 125 2 0 2 2 356
+15:37:43 1193 44 125 1 1 0 1 356
+15:37:38 1206 124 125 9 3 3 9 356
+15:37:23 2361 67 125 6 4 4 6 358
+15:37:18 2361 70 125 6 4 4 6 358
+15:37:13 2361 67 125 3 3 2 3 358
