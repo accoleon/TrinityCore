@@ -1,0 +1,7 @@
+PASS  4  log  0 == 0  Spell effect info correction specified for non-existing effe
+PASS  6  log  25 >= 15  DEBUGElrond cast 162794 -> 201427
+PASS  8  log  25 >= 15  spellhit: Elrond guid 45 spell 227518 -> Webwood Spider amou
+PASS  9  log  24 >= 15  spellhit: Elrond guid 45 spell 201428 -> Webwood Spider amou
+PASS  11  log  28 >= 15  rotation cast spell 344859 on
+PASS  12  log  28 >= 15  spellhit: Elrond guid 45 spell 162243 -> Webwood Spider amou
+check: 6 passed, 0 failed
