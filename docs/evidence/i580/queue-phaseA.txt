@@ -1,0 +1,79 @@
+# phase A (bots tip 558e1cc455), run_id 2 of bots-events.sqlite; finder.queue result=queued per dungeon per minute (PST), then every result, then surplus candidates
+# cmd: queued-per-minute.sh bots-events.sqlite 2
+min_pst  q2362  q2361  q1193  q1206
+-------  -----  -----  -----  -----
+14:56      126    131    125    125
+14:58        1      0      0      0
+14:59        0      6      0      0
+15:00        0     28     19      0
+15:01        1     12      8      0
+15:02        3      6     11      0
+15:03        0      5      0      0
+15:04        0      1      0      0
+15:05        0      1      0      0
+15:06        0     10      0      0
+15:07        0     47      0      0
+dungeon  result   n
+-------  ------  ---
+   1193  kept    159
+   1193  left    156
+   1193  queued  163
+   1193  short    36
+   1206  kept    124
+   1206  left      1
+   1206  queued  125
+   1206  short     2
+   2361  kept    347
+   2361  left     12
+   2361  queued  247
+   2361  short    56
+   2362  kept    255
+   2362  left      1
+   2362  queued  131
+   2362  short     2
+dungeon  verdict    reason     n
+-------  -------  ----------  ---
+   1193  surplus  party_full  127
+   1206  surplus  party_full    2
+   2361  surplus  party_full  289
+   2362  surplus  party_full  518
+
+# the last finder.queue result=short rows (time PST, dungeon, seated, of, candidates, can_tank, can_heal, can_damage, online)
+15:07:37 2361 104 125 23 9 7 23 370
+15:07:32 2361 112 125 32 10 11 32 376
+15:07:27 2361 106 125 27 8 9 27 377
+15:07:22 2361 117 125 24 7 9 24 373
+15:07:17 2361 115 125 24 7 9 24 375
+15:07:12 2361 117 125 22 6 8 22 377
+15:07:07 2361 123 125 24 7 9 24 379
+15:07:02 2361 124 125 25 8 10 25 380
+15:06:52 1193 7 125 2 2 2 2 381
+15:06:52 2361 122 125 23 7 9 23 381
+15:06:27 2361 120 125 21 7 9 21 381
+15:06:22 2361 119 125 20 7 8 20 380
+
+# Group.run end/leave rows per map (ended_by)
+ leave  39
+0 leave  27
+530 leave  1
+609 leave  1
+1220 leave  14
+1477 end wipe_policy 25
+1477 leave  123
+1477 wipe  127
+1643 leave  10
+2444 leave  28
+2521 end wipe_policy 14
+2521 leave  65
+2521 wipe  38
+
+# Pool logout/park rows (reason)
+logout logout route_stopped 80
+logout logout step_relog 71
+logout logout step_stopped 45
+park parked hop_failed 51
+park parked interaction_no_credit 37
+park parked no_route 29
+park parked not_takeable 5
+park parked objective_no_credit 3
+park released gm_resume 283
