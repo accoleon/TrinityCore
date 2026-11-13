@@ -1027,7 +1027,6 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     if (group && map && sLFGMgr->inLfgDungeonMap(guid, map->GetId(), map->GetDifficultyID()))
     {
         _staleDungeonSinceMs.erase(guid);
-        _staleReturnTried.erase(guid);
         return;
     }
 
@@ -1070,15 +1069,19 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     // the run's dungeon map - the run is live and the group is not this manager's to break.
     // The off-map member goes back in the way a player does, through the finder's own
     // teleport into the dungeon (what the client's "teleport into dungeon" sends), once per
-    // off-map stretch; a member that cannot (dead, refused, already sent once) leaves the run
-    // on its own below, and the others keep their run.
+    // run (per LFG group): a return that lands in an instance the core does not accept for
+    // the bot (a member's leftover instance, `LFGMgr::TeleportPlayer` copies its id) ends in
+    // the homebind ejection, and a second return would only repeat it. A member that cannot
+    // go back (dead, refused, already sent back once in this run) leaves the run on its own
+    // below, and the others keep their run.
     std::string const liveMember = group && group->isLFGGroup() ? MemberOnRunMap(group, guid) : std::string();
     if (!liveMember.empty())
     {
         char const* why = nullptr;
         if (!bot->IsAlive())
             why = "dead";
-        else if (_staleReturnTried.count(guid))
+        else if (std::map<ObjectGuid, ObjectGuid>::const_iterator tried = _staleReturnTried.find(guid);
+            tried != _staleReturnTried.end() && tried->second == group->GetGUID())
             why = "return_failed";
         else if (bot->GetTeleportState() != TeleportState::NotTeleporting)
             why = "teleport_pending";
@@ -1095,7 +1098,7 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
         }
         else
         {
-            _staleReturnTried.insert(guid);
+            _staleReturnTried[guid] = group->GetGUID();
             sLFGMgr->TeleportPlayer(bot, false);
             if (bot->IsBeingTeleportedFar() || bot->GetTeleportState() != TeleportState::NotTeleporting)
             {
