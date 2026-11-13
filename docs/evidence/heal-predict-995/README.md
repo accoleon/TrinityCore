@@ -94,3 +94,5 @@ The root copy's `dsl_vocab.py` / `dslcheck.py` (`--check-engine`: vocabulary agr
   windows (`fight_end result=died`), so the gaps include casts cut by interrupts and the dead time. `run2-idle.py` is the reader.
 - **G (PASS).** `predict-on.check` 11/11 (`run2-predict-on.check.out`); `wow-sql-migration check --tree ... --stack slice-i995` verdict ok.
 - **Prune.** `19:26:09 DEBUG heal prediction: pruned 5 damage window(s) idle for over 5000 ms, 4 kept` (every 10 s).
+- **tsan.** `tools/tsan/tsan gate --rev 889c161bb58a --seconds 420 --bots 8` (the last source commit; later commits are evidence only):
+  `tsan: 260 report(s), 10 distinct: 0 in the bot framework, 0 suppressed, 10 upstream only` (`run2-tsan-gate.out` in the archive).
