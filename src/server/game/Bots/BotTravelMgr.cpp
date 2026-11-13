@@ -263,6 +263,20 @@ float BotTravelMgr::HorizontalDistance(WorldObject const* obj, Position const& p
     return Dist2D(obj->GetPositionX(), obj->GetPositionY(), pos.GetPositionX(), pos.GetPositionY());
 }
 
+bool BotTravelMgr::OnTargetFloor(Unit const* bot, float x, float y, float z)
+{
+    // Item 958: a building's floors lie at least ~4 yd apart.
+    constexpr float ARRIVE_FLOOR_YD = 3.0f;
+    if (!bot || !bot->GetMap() || bot->IsFlying() || bot->IsInWater() || bot->GetTransport() || bot->GetVehicle())
+        return true;
+    if (std::fabs(bot->GetPositionZ() - z) <= ARRIVE_FLOOR_YD)
+        return true;
+    float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z, true, 100.0f);
+    if (floor <= INVALID_HEIGHT)
+        return true;
+    return std::fabs(bot->GetPositionZ() - floor) <= ARRIVE_FLOOR_YD;
+}
+
 bool BotTravelMgr::GetLivePortalPosition(Player* bot, uint32 entry, WorldLocation& pos) const
 {
     if (!bot || !bot->GetMap())

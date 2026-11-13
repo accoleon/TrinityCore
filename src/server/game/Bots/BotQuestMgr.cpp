@@ -4980,7 +4980,7 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
         if (job.Steer)
         {
             // The control: BotSteer::MoveTo directly, no mount and no TryFlyTo (the bot is already in the air).
-            if (d2 <= 5.0f)
+            if (d2 <= 5.0f && BotTravelMgr::OnTargetFloor(bot, job.X, job.Y, job.Z))
                 outcome = "arrived";
             else if (BotSteer::MoveTo(bot, job.X, job.Y, job.Z, "moveto"))
             {
@@ -8803,7 +8803,8 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     float const distance = metric == BotArriveMetric::Horizontal
         ? BotTravelMgr::HorizontalDistance(bot, Position(x, y, z))
         : bot->GetDistance(x, y, z);
-    if (distance <= arrivalRange)
+    // Item 958: a horizontal arrival also needs the bot on the target's floor (BotTravelMgr::OnTargetFloor).
+    if (distance <= arrivalRange && (metric != BotArriveMetric::Horizontal || BotTravelMgr::OnTargetFloor(bot, x, y, z)))
     {
         sBotTravelMgr->NoteArrival(bot);
         return BotMoveOutcome::Arrived;

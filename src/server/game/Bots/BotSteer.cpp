@@ -273,6 +273,7 @@ namespace
     // A link's mouths are two on-mesh points either side of such a seam; the bot walks the mesh to the near mouth,
     // then crosses to the far one along a straight line the walk validator accepts.
     constexpr float NAV_LINK_CONSIDER_YD = 40.0f;   // a mouth this close (3D) to the bot is a candidate
+    constexpr float NAV_LINK_FLOOR_YD = 3.0f;       // Item 958: a target this far above/below the bot is on another floor
     constexpr float NAV_LINK_GAIN_YD = 2.0f;        // the far side's path must end this much closer to the target
     constexpr uint32 NAV_LINK_COOLDOWN_MS = 10000;  // a crossed link is not crossed back within this
 
@@ -338,7 +339,7 @@ namespace
 
     // `stalled`: the caller's walked candidates were all refused. Without it the mesh's own path to the target is
     // asked first, and a link is considered only when that path is not NORMAL and its navmesh end lies no closer to
-    // the target than the bot (the bot stands at its island's edge).
+    // the target than the bot (Item 958: for a target on another floor, no closer in height either) (the bot stands at its island's edge).
     bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused, bool stalled)
     {
         // Item 944: the open world only, and only `walk` links. An instance's links (climb/jump/drop) are crossed by
@@ -377,7 +378,14 @@ namespace
         {
             PathGenerator direct(bot);
             direct.CalculatePath(x, y, z, false);
-            if (direct.GetPathType() == PATHFIND_NORMAL || PathGap(direct, x, y, z) < botGap - NAV_LINK_GAIN_YD)
+            if (direct.GetPathType() == PATHFIND_NORMAL)
+                return false;
+            // Item 958: the path is progress only when its end is nearer in 3D and, for a target on another floor,
+            // also nearer the target's height (a path ending on the deck right above the target is not).
+            bool const nearer = PathGap(direct, x, y, z) < botGap - NAV_LINK_GAIN_YD;
+            bool const sameFloor = std::fabs(bz - z) <= NAV_LINK_FLOOR_YD
+                || std::fabs(direct.GetActualEndPosition().z - z) < std::fabs(bz - z) - NAV_LINK_GAIN_YD;
+            if (nearer && sameFloor)
                 return false;
         }
 
