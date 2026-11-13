@@ -1,0 +1,5 @@
+# Item 967 run 3: fresh Stormwarb (guid 51) and Stormmagb (guid 52) from Goldshire step 8 through 26394 to Dungar Longdrink 352.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest = 26394 AND guid IN (51, 52)" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest = 26395 AND guid IN (51, 52)" == 2
+log Bots.log "route stop" == 0
+log Bots.log "walk_escape" == 0
