@@ -7102,7 +7102,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // off the guard before the member is picked. A rule with no band is "no band" (100), never
         // the band an earlier rule of the walk left in the context (item 995: the bandless Power Word:
         // Shield row read Pain Suppression's 30).
-        if (action.Target == BotRotationDsl::TargetKind::PartyMember)
+        if (action.Target == BotRotationDsl::TargetKind::PartyMember
+            || (action.TargetExpr && BotRotationDsl::TargetPicksOnIncoming(*action.TargetExpr)))
         {
             ctx.HealBandPct = 100;
             if (rule.Guard)
