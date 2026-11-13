@@ -1742,7 +1742,7 @@ BotAI::TankThreatEntry BotAI::ClassifyForTank(Unit* mob)
         entry.LooseOn = on;
         entry.OnHealer = sBotRotationMgr->IsPartyHealer(on);
     }
-    else if (ThreatVictimOf(mob) == me && entry.OtherTop > 0.0f && entry.OtherTop >= 0.9f * entry.MyThreat)
+    else if (ThreatVictimOf(mob) == me && (entry.MyThreat <= 0.0f || entry.OtherTop >= 0.9f * entry.MyThreat))
         entry.Hold = TankHold::Slipping;
     else
         entry.Hold = TankHold::Held;
@@ -1821,7 +1821,27 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         return pick;
     }
 
-    // The current target hits the tank (held or slipping), or there is none: the next pick.
+    // A slipping current target is not secured yet either: a taunt forces it onto the tank with no
+    // threat lead, and leaving it then hands it straight back to the member it came from, which the
+    // tank re-picks a second later (live: 'Vicious Thug' taunted, left for a 'Riverpaw Poacher',
+    // re-picked 1 s later). It keeps the tank until it is held; only a mob loose on the healer
+    // takes the tank off it.
+    if (cur && cur->Hold == TankHold::Slipping)
+    {
+        auto share = [](TankThreatEntry const& entry)
+        {
+            return entry.MyThreat > 0.0f ? entry.OtherTop / entry.MyThreat : 99.99f;
+        };
+        if (healerLoose)
+            take(*healerLoose, healerLoose->LooseOn, Trinity::StringFormat(
+                "it is hitting the party healer '{}' (loose), over the current target slipping", healerLoose->LooseOn->GetName()));
+        else
+            take(*cur, me, Trinity::StringFormat("it is hitting the tank but still slipping (another member holds {:.0f}% of the tank's threat)",
+                100.0f * share(*cur)));
+        return pick;
+    }
+
+    // The current target hits the tank (held), or there is none: the next pick.
     if (healerLoose)
     {
         take(*healerLoose, healerLoose->LooseOn, Trinity::StringFormat("it is hitting the party healer '{}' (loose)",
