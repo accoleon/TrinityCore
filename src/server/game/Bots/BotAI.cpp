@@ -1727,7 +1727,11 @@ BotAI::TankThreatEntry BotAI::ClassifyForTank(Unit* mob)
                 entry.TopThreat = amount;
                 entry.TopHolder = who;
             }
-            if (who != me && IsPartyFighter(who) && amount > entry.OtherTop)
+            // Another party tank taking the mob is the party's tanking (the loose rule's own
+            // exception), so its threat does not make the mob slip.
+            Player const* const whoPlayer = who ? who->ToPlayer() : nullptr;
+            if (who != me && IsPartyFighter(who) && !(whoPlayer && sBotLfgMgr->IsPartyTank(whoPlayer))
+                && amount > entry.OtherTop)
                 entry.OtherTop = amount;
         }
     }
