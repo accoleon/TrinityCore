@@ -1,0 +1,4 @@
+# item 958 acceptance (slice-i958, since boot of the final build).
+# This branch logs no "[nav_link] ... hops link" line; the hops are the events-DB rows `navlink cross` (link 4 x4, link 3 x1, see events.txt).
+log Bots.log "Bot 'Halsey' moveto arrived" >= 6
+log Bots.log "Bot 'Halsey' moveto (timeout|blocked)" == 0
