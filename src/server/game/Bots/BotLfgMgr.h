@@ -661,12 +661,18 @@ private:
     /// `Bot.Dungeon.StuckSeconds` grace has passed. A bot-only group in that state is
     /// disbanded through the core's own path; a bot in a group this manager must not
     /// touch (one with a real member in it) is only `LeaveLfg`ed. Both put the bot
-    /// back into the candidate pool a fill picks from.
+    /// back into the candidate pool a fill picks from. While another member still stands
+    /// on the run's dungeon map the run is live: the bot is sent back in through
+    /// `LFGMgr::TeleportPlayer` (once per off-map stretch), and a bot that cannot go back
+    /// is only `LeaveLfg`ed - the group is never disbanded under a live run.
     /// The ungated era-restore step, and the handshake steps (stuck check, role check, proposal,
     /// queued role spec) - both per bot, both called only from WorldTick.
     void UpdateBot(Player* bot);
     void UpdateBotHandshakes(Player* bot);
     void CheckStuckDungeonState(Player* bot);
+    /// Item 979: the name of a member of `group` other than `except` that stands on the
+    /// group's LFG dungeon map (empty: none - an offline or unloaded member counts as off it).
+    std::string MemberOnRunMap(Group const* group, ObjectGuid except) const;
     /// Re-send the finder's teleport into the run to a bot `LFGMgr::TeleportPlayer` refused while
     /// the bot's own teleport was pending (`OnLfgTeleportRefusedWhilePending`), once that teleport
     /// has settled. Runs before `CheckStuckDungeonState`, at most `LFG_TELEPORT_RETRIES` times,
@@ -828,6 +834,9 @@ private:
     /// When the watchdog first saw a bot's dungeon claim contradicted by its own map
     /// (`CheckStuckDungeonState`); absent while the claim and the map agree.
     std::map<ObjectGuid, uint32> _staleDungeonSinceMs;
+    /// Item 979: off-map members of a live run `CheckStuckDungeonState` already sent back in
+    /// once in this off-map stretch; a second stale reading makes the member leave the run alone.
+    std::set<ObjectGuid> _staleReturnTried;
     /// Bots whose teleport into a run was refused while their own teleport was pending, and
     /// where the re-send stands (`RetryRefusedLfgTeleport`).
     struct RefusedLfgTeleport

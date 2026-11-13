@@ -715,6 +715,24 @@ bool BotDungeonMgr::IsDrivingGroup(ObjectGuid group) const
     return !group.IsEmpty() && _runs.find(group) != _runs.end();
 }
 
+bool BotDungeonMgr::HoldsRunOnMap(Player* bot) const
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    if (!bot || !bot->IsInWorld())
+        return false;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return false;
+
+    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(group->GetGUID());
+    if (run == _runs.end() || run->second.MapId != bot->GetMapId())
+        return false;
+
+    Map const* const map = bot->GetMap();
+    return map && sLFGMgr->inLfgDungeonMap(bot->GetGUID(), map->GetId(), map->GetDifficultyID());
+}
+
 uint32 BotDungeonMgr::GetRunInstanceId(ObjectGuid group) const
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);

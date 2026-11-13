@@ -855,7 +855,19 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
                 presence.Inside.erase(std::remove(presence.Inside.begin(), presence.Inside.end(), *unsent), presence.Inside.end());
             break;
         }
-        bool const teleportTrigger = sObjectMgr->GetAreaTrigger(id) != nullptr;
+        AreaTriggerTeleport const* const teleport = sObjectMgr->GetAreaTrigger(id);
+        bool const teleportTrigger = teleport != nullptr;
+        // Item 979: a bot of a live dungeon run leaves the run only through the run's own
+        // departure (`BotLfgMgr::QueueLeaveDungeonRun`); the instance's exit trigger would put it
+        // on its LFG return point mid-run and split the party. The enter is not sent and the
+        // trigger stays in `Inside`, so the refusal is said once per entry.
+        if (teleportTrigger && teleport->Loc.GetMapId() != mapId && sBotDungeonMgr->HoldsRunOnMap(bot))
+        {
+            TC_LOG_INFO("bots", "Bot '{}' does not take teleport trigger {} (map {}): its group holds a live dungeon run on this map and the trigger would send it to map {} ({:.1f}, {:.1f}, {:.1f}); it stays at ({:.1f}, {:.1f}, {:.1f})",
+                bot->GetName(), id, mapId, teleport->Loc.GetMapId(), teleport->Loc.GetPositionX(), teleport->Loc.GetPositionY(),
+                teleport->Loc.GetPositionZ(), x, y, bot->GetPositionZ());
+            continue;
+        }
         TC_LOG_INFO("bots", "Bot '{}' enters area trigger {} (map {})", bot->GetName(), id, mapId);
         if (teleportTrigger && presence.LastTeleportTrigger == id && getMSTimeDiff(presence.LastTeleportMs, now) < AREA_TRIGGER_TELEPORT_LOOP_MS)
             TC_LOG_INFO("bots", "Bot '{}' re-enters teleport trigger {} within 10 s", bot->GetName(), id);
