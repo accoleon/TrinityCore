@@ -96,3 +96,14 @@ The root copy's `dsl_vocab.py` / `dslcheck.py` (`--check-engine`: vocabulary agr
 - **Prune.** `19:26:09 DEBUG heal prediction: pruned 5 damage window(s) idle for over 5000 ms, 4 kept` (every 10 s).
 - **tsan.** `tools/tsan/tsan gate --rev 889c161bb58a --seconds 420 --bots 8` (the last source commit; later commits are evidence only):
   `tsan: 260 report(s), 10 distinct: 0 in the bot framework, 0 suppressed, 10 upstream only` (`run2-tsan-gate.out` in the archive).
+
+# Run 3 (rebased onto bots 59a8fa07f8, events)
+
+The Bots.log heal/enemy-timer text is gone; the rows are `bots-events.sqlite` events (read with
+`tools/telemetry/telemetry <slice> timeline <bot>` or `sqlite3 -readonly`). `Combat.heal.cast` gained `loss_pct`,
+`rate_loss_pct`, `damage_rate_pct_per_sec`, `look_ahead_s`, `due_pct`, `heal_rate_pct_per_sec`, `predicted`;
+`Combat.heal.enemy_timer` (Bot.Rotation.Debug), `Debug.heal.incoming_largest` / `prune` / `learned_flush`,
+`Debug.startup.heal_incoming` / `heal_learned_load` are new; `SCHEMA_VERSION` 4. `predict-events.sh on|off <sqlite>`
+is the event half of `predict-on.check` / `predict-off.check`. Rows for `docs/bot-events.md`: `root-docs.patch`.
+(a) the Rayna pre-shield: `Combat.heal.cast` id 6459, spell 17, `now_pct` 87.1, `band_pct` 100, `incoming` with two
+12739 casts, followed by two 12739 `spellhit` rows (6496, 6497) on Rayna 2 s later.
