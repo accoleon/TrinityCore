@@ -87,9 +87,14 @@ void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, ui
     int32 sp = (type[0] == 'h')
         ? caster->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)
         : caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY);
-    TC_LOG_INFO("bots", "spellhit: {} guid {} spell {} -> {} amount {} absorbed {} resisted {} blocked {} crit {} sp {} type {}",
-        caster->GetName(), caster->GetGUID().GetCounter(), spellId, victim->GetName(), amount, absorbed,
-        resisted, blocked, crit ? 1 : 0, sp, type);
+    BotEvent ev("Combat", "metrics", "spellhit");
+    if (Player const* const casterPlayer = caster->ToPlayer())
+        ev.Bot(casterPlayer);
+    else
+        ev.Guid(caster->GetGUID());
+    ev.Str("caster", caster->GetName()).UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spellId)
+        .Str("victim", victim->GetName()).UInt("amount", amount).UInt("absorbed", absorbed).UInt("resisted", resisted)
+        .UInt("blocked", blocked).Bool("crit", crit).Int("sp", sp).Str("kind", type).Emit();
 }
 
 ObjectGuid BotCombatMetrics::TrackedBot(Unit* unit)
@@ -319,11 +324,12 @@ void BotCombatMetrics::EmitThreat(Group* group, RunMetrics& run)
         if (list.empty())
             list = "nobody has threat on it";
 
-        TC_LOG_INFO("bots", "combatmetrics threat: enemy '{}' (entry {}, guid {}) holder '{}' (guid {}) [{}]; totals: {}",
-            named.Name, named.Entry, entry.first.GetCounter(),
-            holder ? holder->GetName() : "nobody",
-            holder ? holder->GetGUID().GetCounter() : 0,
-            StrategyOf(holder), list);
+        BotEvent ev("Combat", "metrics", "threat");
+        if (holder)
+            ev.Bot(holder->ToPlayer());
+        ev.Str("enemy", named.Name).UInt("entry", named.Entry).UInt("enemy_guid", entry.first.GetCounter())
+            .Str("holder", holder ? holder->GetName() : "nobody").UInt("holder_guid", holder ? holder->GetGUID().GetCounter() : 0)
+            .Str("strategy", StrategyOf(holder)).Str("totals", list).Emit();
     }
 }
 
@@ -348,13 +354,13 @@ void BotCombatMetrics::PrintSplit(RunMetrics& run, char const* direction, std::s
         NamedUnit const& named = Named(run, order[i].second);
         Counter const& counter = split.find(order[i].second)->second;
 
-        TC_LOG_INFO("bots", "combatmetrics split: '{}' [{}] {} '{}' (entry {}): {} ({} hit(s))",
-            bot, strategy, direction, named.Name, named.Entry, counter.Damage, counter.Hits);
+        BotEvent("Combat", "metrics", "split").Str("bot", bot).Str("strategy", strategy).Str("direction", direction)
+            .Str("counterpart", named.Name).UInt("entry", named.Entry).UInt("damage", counter.Damage).UInt("hits", counter.Hits).Emit();
     }
 
     if (order.size() > shown)
-        TC_LOG_INFO("bots", "combatmetrics split: '{}' [{}] {} {} more counterpart(s)",
-            bot, strategy, direction, order.size() - shown);
+        BotEvent("Combat", "metrics", "split").Str("bot", bot).Str("strategy", strategy).Str("direction", direction)
+            .UInt("more_counterparts", order.size() - shown).Emit();
 }
 
 void BotCombatMetrics::EndRun(ObjectGuid group, uint32 mapId, uint32 dungeonId, uint32 pulls,
@@ -374,18 +380,17 @@ void BotCombatMetrics::EndRun(ObjectGuid group, uint32 mapId, uint32 dungeonId, 
     // The run's own numbers (its counters, its pulls, its clock) and then each
     // member's - `Bots` is a map keyed by guid, so the lines come out in the
     // roster's own order.
-    TC_LOG_INFO("bots", "combatmetrics run: group {} map {} (LFG dungeon {}): {} pull(s), {} kill(s), {} death(s) in {} s; {}",
-        group.ToString(), mapId, dungeonId, pulls, kills, deaths, seconds, why);
+    BotEvent("Combat", "metrics", "run").Str("group", group.ToString()).UInt("map", mapId).UInt("dungeon_id", dungeonId)
+        .UInt("pulls", pulls).UInt("kills", kills).UInt("deaths", deaths).UInt("seconds", seconds).Str("why", why).Emit();
 
     for (std::pair<ObjectGuid const, BotTotals> const& entry : run.Bots)
     {
         BotTotals const& totals = entry.second;
 
-        TC_LOG_INFO("bots", "combatmetrics bot: '{}' guid {} [{}] dealt {} ({} hit(s)) to {} victim(s), taken {} ({} hit(s)) from {} attacker(s), deaths {}",
-            totals.Name, entry.first.GetCounter(), totals.Strategy,
-            totals.Dealt.Damage, totals.Dealt.Hits, totals.DealtTo.size(),
-            totals.Taken.Damage, totals.Taken.Hits, totals.TakenFrom.size(),
-            totals.Deaths);
+        BotEvent("Combat", "metrics", "bot").Guid(entry.first).Str("name", totals.Name).Str("strategy", totals.Strategy)
+            .UInt("dealt", totals.Dealt.Damage).UInt("dealt_hits", totals.Dealt.Hits).UInt("victims", totals.DealtTo.size())
+            .UInt("taken", totals.Taken.Damage).UInt("taken_hits", totals.Taken.Hits).UInt("attackers", totals.TakenFrom.size())
+            .UInt("deaths", totals.Deaths).Emit();
 
         PrintSplit(run, "dealt to", totals.Name, totals.Strategy, totals.DealtTo);
         PrintSplit(run, "took from", totals.Name, totals.Strategy, totals.TakenFrom);

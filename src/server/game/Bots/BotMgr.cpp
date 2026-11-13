@@ -887,18 +887,11 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
     // "the answer landed" is this transition - and it is the line that says *where*.
     if (bot->IsAlive())
     {
-        bool answered;
+        // Item 1029: the stand-up is the `Combat.death.revived` row (how=resurrected_by_player) carrying the
+        // resurrecter and the position; `TakeResurrectInfo` hands it over.
         {
             std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
-            answered = _resurrectAnswered.erase(bot->GetGUID()) != 0;
-        }
-        if (answered)
-        {
-            ObjectGuid const casterGuid = bot->GetResurrectRequestCasterGUID();
-            Player* const caster = casterGuid.IsEmpty() ? nullptr : ObjectAccessor::GetPlayer(*bot, casterGuid);
-            TC_LOG_INFO("bots", "Bot '{}' stands up by the resurrection of '{}' at ({:.1f}, {:.1f}, {:.1f}) map {}: in place, at the resurrecter's spot (not the dungeon entrance)",
-                bot->GetName(), caster ? caster->GetName() : casterGuid.ToString(),
-                bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
+            _resurrectAnswered.erase(bot->GetGUID());
         }
         return;
     }
@@ -941,17 +934,17 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
         if (InstanceScript* instance = caster->GetInstanceScript())
             if (instance->IsEncounterInProgress() && !instance->GetCombatResurrectionCharges())
             {
-                TC_LOG_INFO("bots", "Bot '{}' declines the resurrection of '{}' ({}): the encounter has spent its combat-resurrection charge",
-                    bot->GetName(), casterName, casterGuid.ToString());
+                BotEvent("Combat", "death", "resurrection_answer").Bot(bot).Str("what", "declined").Str("resurrecter", casterName)
+                    .Str("resurrecter_guid", casterGuid.ToString()).Str("reason", "combat_resurrection_charge_spent").Emit();
                 bot->ClearResurrectRequestData();
                 return;
             }
 
     // Whether this was a battle res is the *resurrecter's* state: a dead player
     // leaves combat on death, so the bot's own flag cannot tell the two apart.
-    TC_LOG_INFO("bots", "Bot '{}' accepts the resurrection of '{}' ({}): the resurrecter was {}",
-        bot->GetName(), casterName, casterGuid.ToString(),
-        caster && caster->IsInCombat() ? "in combat (a battle res)" : "out of combat");
+    bool const battleRes = caster && caster->IsInCombat();
+    BotEvent("Combat", "death", "resurrection_answer").Bot(bot).Str("what", "accepted").Str("resurrecter", casterName)
+        .Str("resurrecter_guid", casterGuid.ToString()).Bool("battle_res", battleRes).Emit();
 
     // The core's own answer path, on the bot's own session: it re-checks the
     // guards (the player must be dead, the request must be by *this* resurrecter),
@@ -963,6 +956,23 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
 
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _resurrectAnswered.insert(bot->GetGUID());
+    _resurrectInfo[bot->GetGUID()] = { casterName, battleRes, getMSTime() };
+}
+
+bool BotMgr::TakeResurrectInfo(Player const* bot, std::string& resurrecter, bool& battleRes)
+{
+    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+    auto const itr = _resurrectInfo.find(bot->GetGUID());
+    if (itr == _resurrectInfo.end())
+        return false;
+    bool const fresh = getMSTimeDiff(itr->second.Ms, getMSTime()) < 60000;
+    if (fresh)
+    {
+        resurrecter = itr->second.Resurrecter;
+        battleRes = itr->second.BattleRes;
+    }
+    _resurrectInfo.erase(itr);
+    return fresh;
 }
 
 void BotMgr::ContinueTaxiAtMapBoundary(Player* bot)

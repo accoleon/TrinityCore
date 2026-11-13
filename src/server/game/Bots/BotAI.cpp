@@ -446,8 +446,7 @@ void BotAI::UpdateAI(uint32 diff)
         if (pet->HasReactState(REACT_PASSIVE) && !me->IsMounted() && !me->IsInFlight())
         {
             pet->SetReactState(REACT_DEFENSIVE);
-            TC_LOG_DEBUG("bots", "Bot '{}' set its pet '{}' (entry {}) from passive to defensive",
-                me->GetName(), pet->GetName(), pet->GetEntry());
+            BotEvent("Combat", "rotation", "pet_stance").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry()).Emit();
         }
     }
 
@@ -737,11 +736,19 @@ void BotAI::NoteEnvironmental(Player* bot, uint32 type, uint32 damage)
 void BotAI::WriteRevived(char const* how, float offsetYd, uint32 now)
 {
     auto const ctx = sBotQuestMgr->GetCombatContext(me);
-    BotEvent("Combat", "death", "revived").Bot(me).Span(ctx.Attempt, ctx.Trip)
+    BotEvent ev("Combat", "death", "revived");
+    ev.Bot(me).Span(ctx.Attempt, ctx.Trip)
         .Str("how", how).UInt("dead_ms", _evDeadSinceMs ? now - _evDeadSinceMs : 0)
         .Real("offset_yd", offsetYd).Int("step", ctx.Step).UInt("deaths_at_step", ctx.DeathsAtStep)
         .UInt("offset_tried", _evOffsetTried).UInt("offset_not_clear", _evOffsetNotClear)
-        .UInt("offset_no_floor", _evOffsetNoFloor).UInt("offset_no_walk", _evOffsetNoWalk).Emit();
+        .UInt("offset_no_floor", _evOffsetNoFloor).UInt("offset_no_walk", _evOffsetNoWalk);
+    // Item 1029: a revive by a player's resurrection names the resurrecter and where the bot stood up.
+    std::string resurrecter;
+    bool battleRes = false;
+    if (std::string_view(how) == "resurrected_by_player" && sBotMgr->TakeResurrectInfo(me, resurrecter, battleRes))
+        ev.Str("resurrecter", resurrecter).Bool("battle_res", battleRes).Real("x", me->GetPositionX())
+            .Real("y", me->GetPositionY()).Real("z", me->GetPositionZ()).UInt("map", me->GetMapId());
+    ev.Emit();
     _evOffsetTried = _evOffsetNotClear = _evOffsetNoFloor = _evOffsetNoWalk = 0;
     _evWasDead = false;
     _evKill = EvKill();
@@ -1535,8 +1542,8 @@ void BotAI::TankPlaceSkull(Unit* target)
         return;
 
     group->SetTargetIcon(SKULL, target->GetGUID(), me->GetGUID());
-    TC_LOG_INFO("bots", "Bot '{}' marks '{}' (entry {}) with {}", me->GetName(), target->GetName(), target->GetEntry(),
-        AssistIconNames[SKULL]);
+    BotEvent("Combat", "target", "mark").Bot(me).By("bot").UInt("icon", SKULL).Bool("cleared", false)
+        .UInt("entry", target->GetEntry()).Str("target", target->GetName()).Str("icon_name", AssistIconNames[SKULL]).Emit();
 }
 
 BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
@@ -2034,23 +2041,23 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             : (anchor ? anchor->GetName() : std::string("nobody"));
 
         if (mineIsTheFight)
-            TC_LOG_INFO("bots", "Bot '{}' resumes attacking '{}' (entry {}): this bot is the one holding the enemy; threat holder: '{}'",
-                me->GetName(), target->GetName(), target->GetEntry(), who);
+            BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "resume_holding_enemy").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).Str("holder", who).Emit();
         else if (waiting)
-            TC_LOG_INFO("bots", "Bot '{}' holds its swing on '{}' (entry {}): '{}' has no threat on it yet (its own threat {}), waiting up to {} ms; threat holder: '{}'",
-                me->GetName(), target->GetName(), target->GetEntry(), against, mine,
-                sConfigMgr->GetIntDefault("Bot.Assist.WaitForAttack", BOT_ASSIST_WAIT_FOR_ATTACK_MS), who);
+            BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "hold_no_threat").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).Str("against", against).Real("mine", mine)
+                .Int("wait_ms", sConfigMgr->GetIntDefault("Bot.Assist.WaitForAttack", BOT_ASSIST_WAIT_FOR_ATTACK_MS)).Str("holder", who).Emit();
         else if (hold)
-            TC_LOG_INFO("bots", "Bot '{}' holds its swing on '{}' (entry {}): its threat {:.1f} is {:.0f}% of '{}'s {:.1f} (ceiling {:.0f}%, {} enem(y/ies) in the party's fight); threat holder: '{}'",
-                me->GetName(), target->GetName(), target->GetEntry(), mine, share * 100.0f,
-                against, hers, ceiling * 100.0f, enemies, who);
+            BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "hold_ceiling").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).Real("mine", mine).Real("share_pct", share * 100.0f).Str("against", against)
+                .Real("hers", hers).Real("ceiling_pct", ceiling * 100.0f).UInt("enemies", enemies).Str("holder", who).Emit();
         else if (hers > 0.0f)
-            TC_LOG_INFO("bots", "Bot '{}' resumes attacking '{}' (entry {}): its threat {:.1f} is {:.0f}% of '{}'s {:.1f} (ceiling {:.0f}%), back under the line; threat holder: '{}'",
-                me->GetName(), target->GetName(), target->GetEntry(), mine, share * 100.0f,
-                against, hers, ceiling * 100.0f, who);
+            BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "resume_under_line").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).Real("mine", mine).Real("share_pct", share * 100.0f).Str("against", against)
+                .Real("hers", hers).Real("ceiling_pct", ceiling * 100.0f).Str("holder", who).Emit();
         else
-            TC_LOG_INFO("bots", "Bot '{}' resumes attacking '{}' (entry {}): the wait-for-attack window for '{}' is over; threat holder: '{}'",
-                me->GetName(), target->GetName(), target->GetEntry(), against, who);
+            BotEvent("Combat", "target", "threat_hold").Bot(me).Str("what", "resume_window_over").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).Str("against", against).Str("holder", who).Emit();
     }
 
     return hold;
@@ -2162,8 +2169,8 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
             target = pick.Target;
             _assistTarget = target->GetGUID();
             _assistTargetSinceMs = getMSTime();
-            TC_LOG_INFO("bots", "Bot '{}' assists '{}': attacking '{}' (entry {}) - {}",
-                me->GetName(), pick.Aided->GetName(), target->GetName(), target->GetEntry(), pick.Reason);
+            BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", pick.Aided->GetName())
+                .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", pick.Reason).Emit();
         }
     }
 
@@ -2197,8 +2204,8 @@ bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
         if (me->IsMounted() || me->HasAuraType(SPELL_AURA_MOUNTED))
         {
             BotTravelMgr::Dismount(me);
-            TC_LOG_INFO("bots", "Bot '{}' dismounted to assist '{}' (entry {})",
-                me->GetName(), target->GetName(), target->GetEntry());
+            BotEvent("Combat", "target", "assist").Bot(me).Str("what", "dismounted").Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).Emit();
         }
 
         me->Attack(target, !StealthHoldsMelee(me, target));
@@ -2266,8 +2273,8 @@ bool BotAI::UpdatePartyAssistOpenWorld()
         StopPartyAssist();
         _assistTarget = wanted->GetGUID();
         _assistTargetSinceMs = getMSTime();
-        TC_LOG_INFO("bots", "Bot '{}' assists '{}': attacking '{}' (entry {}) - the followed player's victim",
-            me->GetName(), anchor->GetName(), wanted->GetName(), wanted->GetEntry());
+        BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", anchor->GetName())
+            .Str("target", wanted->GetName()).UInt("entry", wanted->GetEntry()).Str("reason", "the followed player's victim").Emit();
     }
 
     return AssistEngageTarget(wanted, anchor);
@@ -2305,10 +2312,9 @@ void BotAI::UpdateQuestingAssist(bool enabled)
         if (capped)
         {
             _questAssistCapped = _questAssistVictim;
-            TC_LOG_INFO("bots", "Bot '{}' questing assist: the {} s cap expired on its victim, releasing the route and not re-taking it for that victim",
-                me->GetName(), BOT_QUEST_ASSIST_CAP_MS / 1000);
+            BotEvent("Combat", "target", "assist").Bot(me).Str("what", "quest_cap_expired").UInt("cap_s", BOT_QUEST_ASSIST_CAP_MS / 1000).Emit();
         }
-        TC_LOG_INFO("bots", "Bot '{}' questing assist ends after {} ms: {}", me->GetName(), now - _questAssistStartMs, reason);
+        BotEvent("Combat", "target", "assist").Bot(me).Str("what", "quest_ends").UInt("ms", now - _questAssistStartMs).Str("reason", reason).Emit();
         StopPartyAssist();
         sBotQuestMgr->ReleaseRoute(me, now);
         _questAssistStartMs = 0;
@@ -2514,8 +2520,8 @@ bool BotAI::HoldsEngageForStealth(Player* bot, Unit* target)
         if (cooldownMs > int64(HOLD_MS - 500))
             return decline();
         holds[bot->GetGUID()] = { target->GetGUID(), now };
-        TC_LOG_INFO("bots", "Bot '{}' holds the engage on '{}' (entry {}) at {:.1f} yd for Stealth (out of combat, stealth cooldown {} ms, up to {} ms)",
-            bot->GetName(), target->GetName(), target->GetEntry(), bot->GetDistance(target), cooldownMs, HOLD_MS);
+        BotEvent("Combat", "target", "stealth_hold").Bot(bot).Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Real("distance", bot->GetDistance(target)).Int("cooldown_ms", cooldownMs).UInt("hold_ms", HOLD_MS).Emit();
         return true;
     }
     return getMSTimeDiff(it->second.second, now) < HOLD_MS;
@@ -2662,8 +2668,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     if (wantBehind)
                     {
                         if (!installedBehind)
-                            TC_LOG_INFO("bots", "Bot '{}' takes the spot behind '{}' (entry {}): its victim is '{}'",
-                                me->GetName(), target->GetName(), target->GetEntry(), targetVictim->GetName());
+                            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "take_spot_behind").Str("target", target->GetName())
+                                .UInt("entry", target->GetEntry()).Str("victim", targetVictim->GetName()).Emit();
                         motion->MoveChase(target, {}, ChaseAngle(float(M_PI), BOT_MELEE_BEHIND_TOLERANCE));
                     }
                     else
@@ -2748,12 +2754,12 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     float const threat = ThreatManager::CanHaveThreatList(target) ? target->GetThreatManager().GetThreat(me) : 0.0f;
 
     if (posture == CombatPosture::Melee && tankBehind >= 0)
-        TC_LOG_INFO("bots", "Bot '{}' is in melee range of '{}' (entry {}): {:.1f} yd (its melee reach {:.1f}), threat {:.1f}, {:.0f} deg off its facing, {} of {} attackers behind",
-            me->GetName(), target->GetName(), target->GetEntry(), range, me->GetMeleeRange(target), threat,
-            offFacingDeg, tankBehind, tankAttackers);
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "melee").Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Real("distance", range).Real("melee_reach", me->GetMeleeRange(target)).Real("threat", threat).Real("off_facing_deg", offFacingDeg)
+            .Int("behind", tankBehind).Int("attackers", tankAttackers).Emit();
     else if (posture == CombatPosture::Melee)
-        TC_LOG_INFO("bots", "Bot '{}' is in melee range of '{}' (entry {}): {:.1f} yd (its melee reach {:.1f}), threat {:.1f}, {:.0f} deg off its facing",
-            me->GetName(), target->GetName(), target->GetEntry(), range, me->GetMeleeRange(target), threat, offFacingDeg);
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "melee").Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Real("distance", range).Real("melee_reach", me->GetMeleeRange(target)).Real("threat", threat).Real("off_facing_deg", offFacingDeg).Emit();
 
     // Item 767: the raw positions behind the degrees and the count, so a reader can recompute them
     // from coordinates instead of trusting the line (no console command reads a creature's position).
@@ -2766,15 +2772,14 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     attacker->GetGUID().GetCounter(), attacker->GetPositionX(), attacker->GetPositionY(),
                     attacker->IsWithinMeleeRange(me) ? "in reach" : "out of reach",
                     me->HasInArc(float(M_PI), attacker) ? ", in front" : ", behind");
-        TC_LOG_DEBUG("bots", "Bot '{}' posture geometry: bot ({:.2f}, {:.2f}) facing {:.2f}; '{}' {} ({:.2f}, {:.2f}) facing {:.2f}, its victim '{}'{}{}",
-            me->GetName(), me->GetPositionX(), me->GetPositionY(), me->GetOrientation(),
-            target->GetName(), target->GetGUID().GetCounter(), target->GetPositionX(), target->GetPositionY(), target->GetOrientation(),
-            target->GetVictim() ? target->GetVictim()->GetName() : std::string("none"),
-            attackers.empty() ? "" : "; attackers:", attackers);
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "geometry").Real("x", me->GetPositionX()).Real("y", me->GetPositionY())
+            .Real("facing", me->GetOrientation()).Str("target", target->GetName()).UInt("target_guid", target->GetGUID().GetCounter())
+            .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY()).Real("target_facing", target->GetOrientation())
+            .Str("victim", target->GetVictim() ? target->GetVictim()->GetName() : std::string("none")).Str("attackers", attackers).Emit();
     }
     else
-        TC_LOG_INFO("bots", "Bot '{}' fights '{}' (entry {}) from range ({:.1f}-{:.1f} yd): {:.1f} yd, threat {:.1f}",
-            me->GetName(), target->GetName(), target->GetEntry(), minRange, maxRange, range, threat);
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "ranged").Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Real("min_yd", minRange).Real("max_yd", maxRange).Real("distance", range).Real("threat", threat).Emit();
 }
 
 uint32 BotAI::CountTankAttackersBehind() const
@@ -2842,8 +2847,8 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     me->GetMotionMaster()->MovePoint(0, x, y, z, true, face);
     _tankStepActive = true;
 
-    TC_LOG_INFO("bots", "Bot '{}' steps back from '{}' (entry {}): {} of {} attackers outside its front arc, {:.1f} yd",
-        me->GetName(), target->GetName(), target->GetEntry(), behind, attackers, stepYd);
+    BotEvent("Combat", "spacing", "step_back").Bot(me).Str("what", "step").Str("target", target->GetName()).UInt("entry", target->GetEntry())
+        .Int("outside_arc", behind).Int("attackers", attackers).Real("step_yd", stepYd).Emit();
     return true;
 }
 
@@ -2913,11 +2918,9 @@ namespace
 
             std::string const source = BotHazard::GetSourceName(hazard);
             std::string const spell = BotHazard::GetSpellName(hazard.SpellId);
-            TC_LOG_INFO("bots", "Bot '{}' keeps attacking '{}' (entry {}): the escape from '{}' ('{}', radius {:.1f} yd) "
-                "would leave it {:.1f} yd away from its victim, past the {:.1f} yd it fights at ({}) - the hazard is "
-                "not left, the assist keeps the tick",
-                bot->GetName(), victim->GetName(), victim->GetEntry(), source.c_str(), spell.c_str(), hazard.Radius,
-                escaped, limit, inMelee ? "it is in melee range" : "it fights from range");
+            BotEvent("Combat", "spacing", "step_back").Bot(bot).Str("what", "escape_too_far").Str("target", victim->GetName())
+                .UInt("entry", victim->GetEntry()).Str("source", source).Str("spell", spell).Real("radius", hazard.Radius)
+                .Real("away_yd", escaped).Real("limit_yd", limit).Bool("in_melee", inMelee).Emit();
         }
 
         return false;
@@ -3010,8 +3013,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             _hazardAvoidActive = false;
             _hazardSource.Clear();
             _hazardHasMove = false;
-            TC_LOG_INFO("bots", "Bot '{}' is clear of the hazard; the assist takes the movement back",
-                me->GetName());
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "clear").Emit();
         }
         return false;
     }
@@ -3028,12 +3030,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
         std::string const source = BotHazard::GetSourceName(*threat);
         std::string const spell = BotHazard::GetSpellName(threat->SpellId);
         if (threat->Frontal)
-            TC_LOG_INFO("bots", "Bot '{}' steps out of '{}''s front arc ('{}', {:.0f} deg, {:.1f} yd) - the mechanic pre-empts the assist",
-                me->GetName(), source.c_str(), spell.c_str(),
-                threat->HalfAngle * 2.0f * (180.0f / float(M_PI)), threat->Radius);
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "front_arc").Str("source", source).Str("spell", spell)
+                .Real("arc_deg", threat->HalfAngle * 2.0f * (180.0f / float(M_PI))).Real("radius", threat->Radius).Emit();
         else
-            TC_LOG_INFO("bots", "Bot '{}' steps out of ground hazard '{}' ('{}', radius {:.1f} yd) - the mechanic pre-empts the assist",
-                me->GetName(), source.c_str(), spell.c_str(), threat->Radius);
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "ground").Str("source", source).Str("spell", spell)
+                .Real("radius", threat->Radius).Emit();
     }
 
     float const z = me->GetPositionZ();

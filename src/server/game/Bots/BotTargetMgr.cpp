@@ -1049,8 +1049,9 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         else if (now - state.UnhitSinceMs >= uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.UnreachableMs", 8000))))
         {
             state.Excluded.insert(t->GetGUID());
-            TC_LOG_INFO("bots", "Bot '{}' drops unreachable target '{}' (entry {}, guid {}): no line of sight and no progress for {} ms (closest {:.1f} yd, now {:.1f} yd)",
-                bot->GetName(), t->GetName(), t->GetEntry(), t->GetSpawnId(), now - state.UnhitSinceMs, state.UnhitBestDistance, dist);
+            BotEvent("Combat", "target", "unreachable").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).Str("name", t->GetName())
+                .UInt("entry", t->GetEntry()).UInt("spawn", t->GetSpawnId()).UInt("ms", now - state.UnhitSinceMs)
+                .Real("closest_yd", state.UnhitBestDistance).Real("distance", dist).Emit();
             state.UnhitTarget.Clear();
             state.Target.Clear();
             state.TargetRule = 0;

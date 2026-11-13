@@ -928,9 +928,9 @@ namespace
             float const y = line.Y;
             float const z = line.Z;
             bool const open = line.Reach >= distance * 0.5f;
-            TC_LOG_DEBUG("bots", "Bot '{}' retreat line ({:.2f}, {:.2f}) from ({:.1f}, {:.1f}, {:.1f}): old z {:.1f}, {} z {:.1f} at ({:.1f}, {:.1f}), reach {:.1f} yd, {} us",
-                bot->GetName(), dirX, dirY, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), line.OldZ,
-                line.Traced ? "traced" : "untraced", z, x, y, line.Reach, line.Us);
+            BotEvent("Combat", "retreat", "line").Bot(bot).Real("dir_x", dirX).Real("dir_y", dirY).Real("from_x", bot->GetPositionX())
+                .Real("from_y", bot->GetPositionY()).Real("from_z", bot->GetPositionZ()).Real("old_z", line.OldZ).Bool("traced", line.Traced)
+                .Real("z", z).Real("x", x).Real("y", y).Real("reach", line.Reach).UInt("us", line.Us).Emit();
 
             uint32 const score = CountNewHostiles(bot, x, y, safeRadius);
 
@@ -6977,9 +6977,9 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
             state.GrindY = bot->GetPositionY();
             state.GrindZ = bot->GetPositionZ();
         }
-        TC_LOG_INFO("bots", "Bot '{}' step {} ({}): level {} is below the gate ({}); grinding mobs within {:.0f} yd of ({:.0f}, {:.0f}) for up to {} min",
-            bot->GetName(), state.Step, ActionName(step.Action), uint32(bot->GetLevel()), gate, radius,
-            state.GrindX, state.GrindY, budgetMin);
+        BotEvent("Combat", "target", "grind").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("what", "start")
+            .UInt("step", state.Step).Str("action", ActionName(step.Action)).UInt("level", uint32(bot->GetLevel())).Str("gate", gate)
+            .Real("radius", radius).Real("x", state.GrindX).Real("y", state.GrindY).UInt("budget_min", budgetMin).Emit();
     }
 
     float const minutes = float(now - state.GrindStartMs) / float(MINUTE * IN_MILLISECONDS);
@@ -6993,8 +6993,9 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
     {
         std::string const detail = describe("");
         RecordProblem(bot, state, questId, PROBLEM_LEVEL_GRIND, detail);
-        TC_LOG_INFO("bots", "Bot '{}' step {} ({}): level grind done ({}); the step resumes",
-            bot->GetName(), state.Step, ActionName(step.Action), detail);
+        BotEvent("Combat", "target", "grind").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("what", "done")
+            .UInt("step", state.Step).Str("action", ActionName(step.Action)).UInt("start_level", uint32(state.GrindStartLevel))
+            .UInt("level", uint32(bot->GetLevel())).Real("minutes", minutes).UInt("kills", state.GrindKills).Str("gate", gate).Emit();
         state.GrindStep = UINT32_MAX;
         RefreshStepBudget(state, now);
         return false;
@@ -12979,12 +12980,14 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         LiquidData liquid;
         ZLiquidStatus const liquidStatus = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
             bot->GetPositionZ(), {}, &liquid, bot->GetCollisionHeight());
-        TC_LOG_DEBUG("bots", "Bot '{}' rest spot: harm {} at ({:.1f}, {:.1f}, {:.1f}) map {}, liquid status {} level {:.2f} entry {} flags {}, in_water {} under_water {} immune {} breath_timer {} collision {:.2f}",
-            bot->GetName(), RestHarmName(harm), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(), uint32(liquidStatus),
-            liquidStatus != LIQUID_MAP_NO_WATER ? liquid.level : 0.0f, liquidStatus != LIQUID_MAP_NO_WATER ? liquid.entry : 0u,
-            liquidStatus != LIQUID_MAP_NO_WATER ? uint32(liquid.type_flags.AsUnderlyingType()) : 0u, bot->IsInWater() ? 1 : 0,
-            bot->IsUnderWater() ? 1 : 0, bot->IsImmuneToEnvironmentalDamage() ? 1 : 0, bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH) ? 1 : 0,
-            bot->GetCollisionHeight());
+        BotEvent("Combat", "rest", "spot").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("harm", RestHarmName(harm))
+            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).UInt("map", bot->GetMapId())
+            .UInt("liquid_status", uint32(liquidStatus)).Real("liquid_level", liquidStatus != LIQUID_MAP_NO_WATER ? liquid.level : 0.0f)
+            .UInt("liquid_entry", liquidStatus != LIQUID_MAP_NO_WATER ? liquid.entry : 0u)
+            .UInt("liquid_flags", liquidStatus != LIQUID_MAP_NO_WATER ? uint32(liquid.type_flags.AsUnderlyingType()) : 0u)
+            .Bool("in_water", bot->IsInWater()).Bool("under_water", bot->IsUnderWater())
+            .Bool("immune", bot->IsImmuneToEnvironmentalDamage()).Bool("breath_timer", bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH))
+            .Real("collision", bot->GetCollisionHeight()).Emit();
     }
     // Item 874: a victim the bot is not in combat with (a pull refused for line of sight, a target picked but never
     // hit) keeps the rotation's `in_combat` gate true, so every `not in_combat` recovery rung (food, drink,
@@ -12997,8 +13000,9 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
             std::string const victimGuid = victim->GetGUID().ToString();
             float const victimDist = bot->GetDistance(victim);
             bot->AttackStop();
-            TC_LOG_INFO("bots", "Bot '{}' rest drops victim '{}' (entry {}, guid {}, {:.1f} yd): not in combat, rest id {}/{}",
-                bot->GetName(), victimName, victimEntry, victimGuid, victimDist, state.RestId, state.RestSeg);
+            BotEvent("Combat", "rest", "drops_victim").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("victim", victimName)
+                .UInt("entry", victimEntry).Str("guid", victimGuid).Real("distance", victimDist)
+                .UInt("rest_id", state.RestId).UInt("seg", state.RestSeg).Emit();
         }
     state.RestHeldMs = now;
     state.RestLine = line;
@@ -13121,11 +13125,15 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         uint32 const botLevelForTarget = uint32(target->GetLevelForTarget(bot));
 
         if (isKillObjective)
-            TC_LOG_INFO("bots", "Bot '{}' attacking '{}' (entry {}, guid {}, level {} (for this bot {}), bot level {}, bot hp {:.0f}%)",
-                bot->GetName(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(), spawnLevel, botLevelForTarget, uint32(bot->GetLevel()), bot->GetHealthPct());
+            BotEvent("Combat", "target", "attack").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("name", target->GetName())
+                .UInt("entry", target->GetEntry()).Str("guid", target->GetGUID().ToString()).UInt("level", spawnLevel)
+                .UInt("level_for_bot", botLevelForTarget).UInt("bot_level", uint32(bot->GetLevel())).Real("bot_hp", bot->GetHealthPct())
+                .Bool("objective", true).Emit();
         else
-            TC_LOG_INFO("bots", "Bot '{}' attacking '{}' (entry {}, guid {}, level {} (for this bot {}), bot level {}) for item {} of quest {}, bot hp {:.0f}%",
-                bot->GetName(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(), spawnLevel, botLevelForTarget, uint32(bot->GetLevel()), itemId, questId, bot->GetHealthPct());
+            BotEvent("Combat", "target", "attack").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("name", target->GetName())
+                .UInt("entry", target->GetEntry()).Str("guid", target->GetGUID().ToString()).UInt("level", spawnLevel)
+                .UInt("level_for_bot", botLevelForTarget).UInt("bot_level", uint32(bot->GetLevel())).Real("bot_hp", bot->GetHealthPct())
+                .Bool("objective", false).UInt("item", itemId).UInt("quest", questId).Emit();
 
         // A mounted player cannot start an attack at all: `Unit::Attack` returns
         // false while `IsMounted()` ("player cannot attack in mount state"), and
@@ -17696,7 +17704,7 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
         {
             state.HazardAvoidActive = false;
             state.HazardSource.Clear();
-            TC_LOG_INFO("bots", "Bot '{}' is clear of ground hazards", bot->GetName());
+            BotEvent("Combat", "avoid", "hazard").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("what", "clear").Emit();
         }
         return false;
     }
@@ -17713,8 +17721,8 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
         Spell const* spell = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
         if (!spell)
             spell = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-        TC_LOG_INFO("bots", "Bot '{}' cancels its cast of {} (spell id) to leave ground hazard '{}'",
-            bot->GetName(), spell ? spell->GetSpellInfo()->Id : 0u, BotHazard::GetSourceName(*threat).c_str());
+        BotEvent("Combat", "avoid", "hazard").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("what", "cancel_cast")
+            .UInt("spell", spell ? spell->GetSpellInfo()->Id : 0u).Str("source", BotHazard::GetSourceName(*threat)).Emit();
         bot->InterruptNonMeleeSpells(false);
     }
 
@@ -17723,8 +17731,8 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
         state.HazardAvoidActive = true;
         state.HazardSource = threat->Source->GetGUID();
         ++state.HazardAvoidCount;
-        TC_LOG_INFO("bots", "Bot '{}' avoiding ground hazard '{}' (radius {:.1f})",
-            bot->GetName(), BotHazard::GetSourceName(*threat).c_str(), threat->Radius);
+        BotEvent("Combat", "avoid", "hazard").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("what", "avoiding")
+            .Str("source", BotHazard::GetSourceName(*threat)).Real("radius", threat->Radius).Emit();
 
         // Do not run into the effect while chasing: break off for now. The
         // next DoKill tick re-engages once we are clear.
@@ -18260,7 +18268,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         bot->RemoveAurasByType(SPELL_AURA_FEIGN_DEATH);
         bot->SetStandState(UNIT_STAND_STATE_STAND);
         state.HasMoveTarget = false;
-        TC_LOG_INFO("bots", "Bot '{}' stands up from Feign Death: no attacker is left on it", bot->GetName());
+        BotEvent("Combat", "retreat", "feign_death_end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Emit();
     }
 
     // The creature the layer engaged has died: its corpse joins the loot queue, the kill is the
@@ -18288,8 +18296,9 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
                 if (state.GrindStep == state.Step)
                 {
                     ++state.GrindKills;
-                    TC_LOG_INFO("bots", "Bot '{}' grind kill {}: '{}' (entry {}), bot level {}",
-                        bot->GetName(), state.GrindKills, previous->GetName(), previous->GetEntry(), uint32(bot->GetLevel()));
+                    BotEvent("Combat", "target", "grind").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("what", "kill")
+                        .UInt("kills", state.GrindKills).Str("name", previous->GetName()).UInt("entry", previous->GetEntry())
+                        .UInt("level", uint32(bot->GetLevel())).Emit();
                 }
             }
             if (state.AttackTarget == state.Layer.Target)
@@ -18576,10 +18585,11 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                 // own - the working ones are cheap and repetitive, and the cycle's
                 // own start line already names the chosen line and its score.
                 if (!moved)
-                    TC_LOG_INFO("bots", "Bot '{}' retreat at step {}: the line is blocked (at ({:.1f}, {:.1f}, {:.1f}), hp {:.1f}%, {} attacker(s) - moved less than {:.0f} yd since the last re-aim); re-chosen to ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd away, which adds {} hostile(s), {:.1f} s in",
-                        bot->GetName(), state.Step, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-                        healthPct, attackers, progressYd, x, y, z, bot->GetExactDist2d(x, y),
-                        newHostiles, float(now - state.RetreatStartMs) / 1000.0f);
+                    BotEvent("Combat", "retreat", "blocked").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("step", state.Step)
+                        .Real("at_x", bot->GetPositionX()).Real("at_y", bot->GetPositionY()).Real("at_z", bot->GetPositionZ())
+                        .Real("hp", healthPct).UInt("attackers", attackers).Real("progress_yd", progressYd)
+                        .Real("to_x", x).Real("to_y", y).Real("to_z", z).Real("away_yd", bot->GetExactDist2d(x, y))
+                        .UInt("new_hostiles", newHostiles).Real("in_s", float(now - state.RetreatStartMs) / 1000.0f).Emit();
 
                 state.RetreatDirX = dirX;
                 state.RetreatDirY = dirY;
@@ -18601,9 +18611,8 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             // Out of the fight but not recovered: the regroup proper. Logged on
             // a timer because it is a wait, and the wait is the evidence.
             state.RetreatLogMs = now + BOT_RETREAT_HOLD_LOG_MS;
-            TC_LOG_INFO("bots", "Bot '{}' regrouped at guide step {} ({}): clear of the fight, health {:.1f}% and recovering to {:.0f}% before the step re-approaches",
-                bot->GetName(), state.Step, action, healthPct,
-                recoverPct);
+            BotEvent("Combat", "retreat", "regroup").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("step", state.Step)
+                .Str("action", action).Real("hp", healthPct).Real("recover_pct", recoverPct).Emit();
         }
 
         // The step does not run while the bot is breaking off: that is what

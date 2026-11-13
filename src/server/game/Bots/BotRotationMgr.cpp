@@ -62,6 +62,16 @@
 #include <unordered_map>
 #include <set>
 
+namespace
+{
+    /// Item 1029: the fight a rotation row belongs to (the guide-step attempt and routed trip, 0 = none).
+    BotEvent& FightSpan(BotEvent& ev, Player const* bot)
+    {
+        auto const ctx = sBotQuestMgr->GetCombatContext(bot);
+        return ev.Span(ctx.Attempt, ctx.Trip);
+    }
+}
+
 // Roadmap item 323, part 3 - **core file:line citations**. Every rotation refusal and every
 // post-cast verification line carries the `file:line` it was emitted from, so "the bot cast
 // nothing and the log says nothing" is diagnosable from `Bots.log` alone, without a rebuild and
@@ -481,8 +491,8 @@ namespace
         // and the window that rank allowed. It is the acceptance measurement: every kick's
         // remaining time has to sit inside its rank's window, and the windows differ by rank.
         if (scheduled && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
-            TC_LOG_DEBUG("bots", "interrupt-band probe: victim {} bot '{}' remaining {} ms rank {} window {} ms",
-                victim->GetEntry(), bot->GetName(), remainingMs, uint32(rank), maxRemainingMs);
+            BotEvent("Combat", "rotation", "interrupt").Bot(bot->ToPlayer()).Str("what", "band_probe").UInt("victim_entry", victim->GetEntry())
+                .UInt("remaining_ms", remainingMs).UInt("rank", uint32(rank)).UInt("window_ms", maxRemainingMs).Emit();
         return true;
     }
 
@@ -3268,8 +3278,8 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
         {
             // The reset drops the pending checks; each says so rather than leaving its cast line open.
             for (PendingCast const& pending : state->PendingCasts)
-                TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} dropped unchecked - the bot was stopped; site {}",
-                    player->GetName(), pending.SpellId, pending.Site);
+                BotEvent("Combat", "rotation", "cast_unverified").Bot(player).UInt("spell", pending.SpellId).Str("site", pending.Site)
+                    .Str("why", "dropped_unchecked_bot_stopped").Emit();
             state->Reset();
         }
 
@@ -3482,8 +3492,9 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
 
     auto release = [&](char const* reason)
     {
-        TC_LOG_INFO("bots", "interrupt-claim-release: victim {}/{} cast {} holder '{}' reason {}",
-            claim.VictimEntry, claim.VictimGuidCounter, claim.CastId.GetCounter(), claim.HolderName, reason);
+        BotEvent("Combat", "rotation", "interrupt").Str("what", "claim_release").UInt("victim_entry", claim.VictimEntry)
+            .UInt("victim_guid", claim.VictimGuidCounter).UInt("cast_id", claim.CastId.GetCounter()).Str("holder", claim.HolderName)
+            .Str("reason", reason).Emit();
         _interruptClaims.erase(itr);
     };
 
@@ -3506,8 +3517,8 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
         // This asker yields the stale claim exactly as it would a live one, so the skip is logged
         // (it is the asker's own `interrupt-claim-skip`) before the release that follows it.
         if (claim.SkipLogged.insert(asker->GetGUID()).second)
-            TC_LOG_INFO("bots", "interrupt-claim-skip: victim {}/{} cast {} bot '{}' holder '{}'",
-                claim.VictimEntry, claim.VictimGuidCounter, claim.CastId.GetCounter(), asker->GetName(), claim.HolderName);
+            BotEvent("Combat", "rotation", "interrupt").Bot(asker->ToPlayer()).Str("what", "claim_skip").UInt("victim_entry", claim.VictimEntry)
+                .UInt("victim_guid", claim.VictimGuidCounter).UInt("cast_id", claim.CastId.GetCounter()).Str("holder", claim.HolderName).Emit();
         release("kick-missed");
         return false;
     }
@@ -3534,8 +3545,8 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
     // One line per (claim, bot): the predicate is evaluated every tick, and the interesting
     // fact is that this bot yielded, not how many ticks it kept yielding.
     if (claim.SkipLogged.insert(asker->GetGUID()).second)
-        TC_LOG_INFO("bots", "interrupt-claim-skip: victim {}/{} cast {} bot '{}' holder '{}'",
-            claim.VictimEntry, claim.VictimGuidCounter, claim.CastId.GetCounter(), asker->GetName(), claim.HolderName);
+        BotEvent("Combat", "rotation", "interrupt").Bot(asker->ToPlayer()).Str("what", "claim_skip").UInt("victim_entry", claim.VictimEntry)
+            .UInt("victim_guid", claim.VictimGuidCounter).UInt("cast_id", claim.CastId.GetCounter()).Str("holder", claim.HolderName).Emit();
 
     return true;
 }
@@ -3550,8 +3561,9 @@ void BotRotationMgr::ReleaseInterruptClaim(Unit* victim, char const* reason)
     if (itr == _interruptClaims.end())
         return;
 
-    TC_LOG_INFO("bots", "interrupt-claim-release: victim {}/{} cast {} holder '{}' reason {}",
-        itr->second.VictimEntry, itr->second.VictimGuidCounter, itr->second.CastId.GetCounter(), itr->second.HolderName, reason);
+    BotEvent("Combat", "rotation", "interrupt").Str("what", "claim_release").UInt("victim_entry", itr->second.VictimEntry)
+        .UInt("victim_guid", itr->second.VictimGuidCounter).UInt("cast_id", itr->second.CastId.GetCounter())
+        .Str("holder", itr->second.HolderName).Str("reason", reason).Emit();
     _interruptClaims.erase(itr);
 }
 
@@ -3566,8 +3578,9 @@ void BotRotationMgr::ReleaseStaleInterruptClaims()
             continue;
         }
 
-        TC_LOG_INFO("bots", "interrupt-claim-release: victim {}/{} cast {} holder '{}' reason expired",
-            itr->second.VictimEntry, itr->second.VictimGuidCounter, itr->second.CastId.GetCounter(), itr->second.HolderName);
+        BotEvent("Combat", "rotation", "interrupt").Str("what", "claim_release").UInt("victim_entry", itr->second.VictimEntry)
+            .UInt("victim_guid", itr->second.VictimGuidCounter).UInt("cast_id", itr->second.CastId.GetCounter())
+            .Str("holder", itr->second.HolderName).Str("reason", "expired").Emit();
         itr = _interruptClaims.erase(itr);
     }
 
@@ -3834,9 +3847,9 @@ void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
 
         MeleePosture const& posture = *book;
         if (posture.LastMs && posture.CombatMs)
-            TC_LOG_INFO("bots", "Bot '{}' [{}] was out of melee for {:.1f} s of {:.1f} s in combat ({} close(s) on '{}')",
-                bot->GetName(), GetStrategyName(bot), posture.OutMs / 1000.0f, posture.CombatMs / 1000.0f,
-                posture.Closes, posture.EnemyName.empty() ? "the enemy" : posture.EnemyName);
+            BotEvent("Combat", "spacing", "out_of_melee").Bot(bot).Str("what", "summary").Str("strategy", GetStrategyName(bot))
+                .Real("out_s", posture.OutMs / 1000.0f).Real("combat_s", posture.CombatMs / 1000.0f).UInt("closes", posture.Closes)
+                .Str("enemy", posture.EnemyName.empty() ? "the enemy" : posture.EnemyName).Emit();
 
         book.reset();
         return;
@@ -3850,9 +3863,9 @@ void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
         {
             MeleePosture const& previous = *book;
             if (previous.LastMs && previous.CombatMs)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] was out of melee for {:.1f} s of {:.1f} s in combat ({} close(s) on '{}')",
-                    bot->GetName(), GetStrategyName(bot), previous.OutMs / 1000.0f, previous.CombatMs / 1000.0f,
-                    previous.Closes, previous.EnemyName.empty() ? "the enemy" : previous.EnemyName);
+                BotEvent("Combat", "spacing", "out_of_melee").Bot(bot).Str("what", "summary").Str("strategy", GetStrategyName(bot))
+                    .Real("out_s", previous.OutMs / 1000.0f).Real("combat_s", previous.CombatMs / 1000.0f).UInt("closes", previous.Closes)
+                    .Str("enemy", previous.EnemyName.empty() ? "the enemy" : previous.EnemyName).Emit();
             *book = MeleePosture{};
         }
         else
@@ -3877,17 +3890,17 @@ void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
     if (!out && posture.WasOut)
     {
         ++posture.Closes;
-        TC_LOG_INFO("bots", "Bot '{}' [{}] closed on '{}' (entry {}): out of melee for {:.1f} s of this fight's {:.1f} s",
-            bot->GetName(), GetStrategyName(bot), victim->GetName(), victim->GetEntry(),
-            posture.OutMs / 1000.0f, posture.CombatMs / 1000.0f);
+        BotEvent("Combat", "spacing", "out_of_melee").Bot(bot).Str("what", "closed").Str("strategy", GetStrategyName(bot))
+            .Str("enemy", victim->GetName()).UInt("entry", victim->GetEntry())
+            .Real("out_s", posture.OutMs / 1000.0f).Real("combat_s", posture.CombatMs / 1000.0f).Emit();
         posture.LastLogMs = now;
     }
     else if (out && (!posture.WasOut || getMSTimeDiff(posture.LastLogMs, now) >= MELEE_POSTURE_RELOG_MS))
     {
         posture.LastLogMs = now;
-        TC_LOG_INFO("bots", "Bot '{}' [{}] is out of melee with '{}' (entry {}): {:.1f} yd, {:.1f} s of this fight's {:.1f} s",
-            bot->GetName(), GetStrategyName(bot), victim->GetName(), victim->GetEntry(),
-            bot->GetDistance(victim), posture.OutMs / 1000.0f, posture.CombatMs / 1000.0f);
+        BotEvent("Combat", "spacing", "out_of_melee").Bot(bot).Str("what", "out").Str("strategy", GetStrategyName(bot))
+            .Str("enemy", victim->GetName()).UInt("entry", victim->GetEntry()).Real("distance", bot->GetDistance(victim))
+            .Real("out_s", posture.OutMs / 1000.0f).Real("combat_s", posture.CombatMs / 1000.0f).Emit();
     }
 
     posture.WasOut = out;
@@ -4051,7 +4064,7 @@ bool BotRotationMgr::CancelChannel(Player* bot)
     if (!sitAuras.empty() && !bot->IsStandState())
         bot->SetStandState(UNIT_STAND_STATE_STAND);
 
-    TC_LOG_INFO("bots", "Bot '{}' channel cancelled: spell {} at hp {:.0f}% mana {:.0f}%", bot->GetName(), named, hp, mana);
+    BotEvent("Combat", "rotation", "channel_cancel").Bot(bot).UInt("spell", named).Real("hp", hp).Real("mana", mana).Emit();
     return true;
 }
 
@@ -4297,8 +4310,8 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole, uint32* previou
             // role assignment is re-checked every tick.
             ObjectGuid const guid = bot->GetGUID();
             if (SkipLogOnce(bot, 0xF0000010u))
-                TC_LOG_INFO("bots", "Bot '{}' keeps its pinned rotation '{}' (spec stays '{}'); the LFG role '{}' does not respec it.",
-                    bot->GetName(), GetSpecName(GetStoredBotRotation(guid)), GetSpecName(current), GetSpecName(specId));
+                BotEvent("Combat", "spec", "pinned_rotation").Bot(bot).Str("pinned", GetSpecName(GetStoredBotRotation(guid)))
+                    .Str("spec", GetSpecName(current)).Str("lfg_role_spec", GetSpecName(specId)).Emit();
             return current == specId ? specId : 0;
         }
 
@@ -4309,8 +4322,7 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole, uint32* previou
         {
             // One line per (bot, level): the assignment is retried every tick.
             if (SkipLogOnce(bot, 0xF0000011u))
-                TC_LOG_DEBUG("bots", "Bot '{}' defers its LFG role's specialization '{}' until it leaves combat.",
-                    bot->GetName(), GetSpecName(specId));
+                BotEvent("Combat", "spec", "deferred_in_combat").Bot(bot).Str("lfg_role_spec", GetSpecName(specId)).Emit();
             return 0;
         }
 
@@ -4453,13 +4465,12 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
         std::string strategy = (*result)[1].GetString();
         if (!strategy.empty() && _strategies.find(strategy) == _strategies.end())
         {
-            TC_LOG_ERROR("bots", "Bot {} has strategy override '{}', which bot_rotation_strategies does not carry - it plays the config default instead",
-                guid.ToString(), strategy);
+            BotEvent("Combat", "spec", "strategy_override").Guid(guid).Str("what", "unknown").Str("strategy", strategy).Emit();
             strategy.clear();
         }
         _storedStrategy[guid] = strategy;
         if (!strategy.empty())
-            TC_LOG_INFO("bots", "Bot {} logs in on strategy '{}' (per-bot override)", guid.ToString(), strategy);
+            BotEvent("Combat", "spec", "strategy_override").Guid(guid).Str("what", "login").Str("strategy", strategy).Emit();
         return;
     }
 
@@ -5103,9 +5114,9 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
         // which half held, once per bot (the skip log's throttle, like the rest of
         // the manager's diagnostics), behind the same `Bot.Rotation.Debug` switch.
         if (debug && SkipLogOnce(bot, 0xF0000050u))
-            TC_LOG_DEBUG("bots", "Bot '{}' heal swap: it casts heal {} at '{}' ({:.0f}%), but no member is {} point(s) or more below that ({} not that far down, {} out of range, {} already covered) - the cast is kept",
-                bot->GetName(), cast->m_spellInfo->Id, from->GetName(), fromPct, uint32(delta),
-                notFarEnough, outOfRange, covered);
+            BotEvent("Combat", "heal", "swap_declined").Bot(bot).UInt("spell", cast->m_spellInfo->Id).Str("target", from->GetName())
+                .Real("target_hp", fromPct).UInt("delta", uint32(delta)).UInt("not_far_enough", notFarEnough)
+                .UInt("out_of_range", outOfRange).UInt("covered", covered).Emit();
         return false;
     }
 
@@ -5145,8 +5156,8 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
             else
                 why = "no rule of its rotation can reach it";
 
-            TC_LOG_DEBUG("bots", "Bot '{}' heal swap: '{}' ({:.0f}%) is far enough below '{}' ({:.0f}%), but {} - the in-flight {} is kept",
-                bot->GetName(), to->GetName(), to->GetHealthPct(), from->GetName(), fromPct, why, cast->m_spellInfo->Id);
+            BotEvent("Combat", "heal", "swap_kept").Bot(bot).Str("to", to->GetName()).Real("to_hp", to->GetHealthPct())
+                .Str("from", from->GetName()).Real("from_hp", fromPct).Str("why", why).UInt("spell", cast->m_spellInfo->Id).Emit();
         }
         return false;
     }
@@ -5179,14 +5190,10 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     // The tail of the line names the clock clause when it is what fired: the rule was on the global
     // cooldown the in-flight cast owns, and it was taken anyway because that cooldown ends before
     // the cast would have landed. A rule that was simply ready reads exactly as it did before.
-    TC_LOG_INFO("bots", "Bot '{}' swaps its heal mid-cast (cast {}): '{}' at {:.0f}% is at least {}% below '{}' at {:.0f}%, so it cancels spell {} with {:.1f} s left and re-aims with instant spell {}{} ({} ms since its last cancel)",
-        bot->GetName(), castId.ToString(), to->GetName(), to->GetHealthPct(), uint32(delta), from->GetName(), fromPct,
-        cancelledId, float(remainingMs) / 1000.0f, replacement->Id,
-        replacementGcdLeftMs
-            ? fmt::format(", whose own global cooldown still has {} ms to run - it ends {} ms before the {} ms cast would have landed",
-                replacementGcdLeftMs, uint32(remainingMs) - replacementGcdLeftMs, uint32(remainingMs))
-            : std::string(),
-        sinceLastMs);
+    BotEvent("Combat", "heal", "swap").Bot(bot).Str("cast_id", castId.ToString()).Str("to", to->GetName()).Real("to_hp", to->GetHealthPct())
+        .UInt("delta", uint32(delta)).Str("from", from->GetName()).Real("from_hp", fromPct).UInt("cancelled_spell", cancelledId)
+        .Real("left_s", float(remainingMs) / 1000.0f).UInt("replacement_spell", replacement->Id)
+        .UInt("replacement_gcd_left_ms", replacementGcdLeftMs).UInt("remaining_ms", uint32(remainingMs)).UInt("since_last_ms", sinceLastMs).Emit();
 
     return true;
 }
@@ -5343,8 +5350,7 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
     // per-class matrix provable from the log without a single fight.
     if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
         && SkipLogOnce(bot, 0xF0000030u | uint8(spell)))
-        TC_LOG_INFO("bots", "bot {} resolves derived spell {} -> {}",
-            bot->GetName(), DerivedSpellName(spell), resolved);
+        BotEvent("Combat", "rotation", "derived_spell").Bot(bot).Str("derived", DerivedSpellName(spell)).UInt("resolved", resolved).Emit();
 
     return resolved;
 }
@@ -5399,8 +5405,8 @@ BotRotationMgr::ResurrectSpells BotRotationMgr::GetResurrectSpells(Player* bot)
             slot = spellId;
     }
 
-    TC_LOG_DEBUG("bots", "'{}' resurrects with, out of its {} known spell(s): out of combat {} (0 = none), battle res {} (0 = none)",
-        bot->GetName(), bot->GetSpellMap().size(), known.OutOfCombat, known.BattleRes);
+    BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "known").UInt("known_spells", bot->GetSpellMap().size())
+        .UInt("out_of_combat", known.OutOfCombat).UInt("battle_res", known.BattleRes).Emit();
 
     {
         std::lock_guard<std::mutex> lock(_resurrectMutex);
@@ -5478,8 +5484,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
     if (!spells.OutOfCombat && !spells.BattleRes)
     {
         if (SkipLogOnce(bot, 0xF0000040u))
-            TC_LOG_INFO("bots", "Bot '{}' has dead groupmate '{}' but knows no resurrecting spell: no spell it has learned carries a resurrect effect",
-                bot->GetName(), target->GetName());
+            BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "no_spell").Str("target", target->GetName()).Emit();
         return false;
     }
 
@@ -5512,10 +5517,8 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(target), spellId);
         if (result == SPELL_CAST_OK)
         {
-            TC_LOG_INFO("bots", "Bot '{}' raises '{}' with spell {} ({}; {:.1f} yd away, map {})",
-                bot->GetName(), target->GetName(), spellId,
-                inCombat ? "a battle res, in combat" : "out of combat",
-                bot->GetDistance(target), bot->GetMapId());
+            BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "raised").Str("target", target->GetName()).UInt("spell", spellId)
+                .Bool("in_combat", inCombat).Real("distance", bot->GetDistance(target)).UInt("map", bot->GetMapId()).Emit();
             return true;
         }
 
@@ -5524,8 +5527,8 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         // ones to see once (out of the spell's own reach, or an encounter whose
         // battle-res charge is spent - SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED).
         if (SkipLogOnce(bot, spellId))
-            TC_LOG_INFO("bots", "Bot '{}' could not raise '{}' with spell {}: cast result {}",
-                bot->GetName(), target->GetName(), spellId, uint32(result));
+            BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "refused").Str("target", target->GetName()).UInt("spell", spellId)
+                .UInt("result", uint32(result)).Emit();
     }
 
     return false;
@@ -5622,10 +5625,10 @@ namespace
                 continue;
             Spell* const own = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL) ? bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)
                 : bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
-            TC_LOG_INFO("bots", "interrupt-missed-casting: victim {}/{} cast {} spell {} bot '{}' rank {} remaining {} own-spell {}",
-                unit->GetEntry(), unit->GetGUID().GetCounter(), cast->m_castId.GetCounter(),
-                cast->m_spellInfo ? cast->m_spellInfo->Id : 0, bot->GetName(), uint32(rank), remaining,
-                own && own->m_spellInfo ? own->m_spellInfo->Id : 0);
+            BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "missed_casting").UInt("victim_entry", unit->GetEntry())
+                .UInt("victim_guid", unit->GetGUID().GetCounter()).UInt("cast_id", cast->m_castId.GetCounter())
+                .UInt("spell", cast->m_spellInfo ? cast->m_spellInfo->Id : 0).UInt("rank", uint32(rank)).UInt("remaining_ms", remaining)
+                .UInt("own_spell", own && own->m_spellInfo ? own->m_spellInfo->Id : 0).Emit();
         }
     }
 
@@ -5731,8 +5734,9 @@ namespace
             return first;
         Player* const picked = firstTank ? firstTank : (firstHealer ? firstHealer : first);
         if (picked && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
-            TC_LOG_INFO("bots", "Bot '{}' dead_member_priority picks '{}' (tank '{}', healer '{}', first '{}', dead in reach: {})", bot->GetName(), picked->GetName(),
-                firstTank ? firstTank->GetName() : "-", firstHealer ? firstHealer->GetName() : "-", first ? first->GetName() : "-", deadList);
+            BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "dead_member_priority").Str("picked", picked->GetName())
+                .Str("tank", firstTank ? firstTank->GetName() : "-").Str("healer", firstHealer ? firstHealer->GetName() : "-")
+                .Str("first", first ? first->GetName() : "-").Str("dead_in_reach", deadList).Emit();
         return picked;
     }
 
@@ -6047,8 +6051,8 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
         skipReason = "no observable effect (no aura, damage or heal effect)";
     if (skipReason)
     {
-        TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} not verified - {}; site {}",
-            bot->GetName(), spellId, skipReason, site);
+        BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+            .UInt("spell", spellId).Str("site", site).Str("why", skipReason).Emit();
         return;
     }
 
@@ -6073,8 +6077,8 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     if (queue.size() >= 16)
     {
         // The oldest pending check is discarded to make room; it says so instead of vanishing.
-        TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} dropped unchecked - the pending queue is full (16); site {}",
-            bot->GetName(), queue.front().SpellId, queue.front().Site);
+        BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+            .UInt("spell", queue.front().SpellId).Str("site", queue.front().Site).Str("why", "dropped_unchecked_queue_full").Emit();
         queue.pop_front();
     }
 
@@ -6154,11 +6158,9 @@ void BotRotationMgr::NoteSpellCancel(Spell const* spell, SpellCastResult result)
         BotCastCancelScope::CurrentBySpell(), bot->isMoving(), getMSTime(), !bot->IsAlive() };
 
     if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) && record.CastMs > 0)
-        TC_LOG_INFO("bots", "Bot '{}' cast of spell {} cancelled by the core: {} result {} with {} of {} ms left; moving {}{}",
-            bot->GetName(), record.SpellId, BotCastCancelSiteName(record.Site),
-            SpellCastResultName(result) ? SpellCastResultName(result) : std::to_string(uint32(result)).c_str(),
-            record.LeftMs, record.CastMs, record.Moving ? 1 : 0,
-            record.BySpell ? Trinity::StringFormat(", by spell {}", record.BySpell) : std::string());
+        BotEvent("Combat", "rotation", "cast_cancelled").Bot(bot).UInt("spell", record.SpellId).Str("cancel_site", BotCastCancelSiteName(record.Site))
+            .Str("result", SpellCastResultName(result) ? std::string(SpellCastResultName(result)) : std::to_string(uint32(result)))
+            .UInt("left_ms", record.LeftMs).UInt("cast_ms", record.CastMs).Bool("moving", record.Moving).UInt("by_spell", record.BySpell).Emit();
 
     std::lock_guard<std::mutex> lock(state->ObservedMissLock);
     if (state->ObservedCancels.size() >= BOT_CAST_MISS_QUEUE_MAX)
@@ -6188,8 +6190,8 @@ void BotRotationMgr::NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint3
     if (sBotCombatMetrics->IsSpellHitsEnabled())
     {
         Unit const* const victim = ObjectAccessor::GetUnit(*bot, target);
-        TC_LOG_INFO("bots", "spellmiss: {} guid {} spell {} -> {} result {}", bot->GetName(), bot->GetGUID().GetCounter(),
-            spellId, victim ? victim->GetName() : target.ToString(), SpellMissInfoName(miss));
+        BotEvent("Combat", "rotation", "cast_miss").Bot(bot).UInt("spell", spellId)
+            .Str("target", victim ? victim->GetName() : target.ToString()).Str("result", SpellMissInfoName(miss)).Emit();
     }
 
     std::lock_guard<std::mutex> missLock(state->ObservedMissLock);
@@ -6310,27 +6312,26 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             if (BotCastCancelSite(cancel->Site) == BotCastCancelSite::CastEnd)
             {
                 Unit const* const target = ObjectAccessor::GetUnit(*bot, pending.Target);
-                TC_LOG_INFO("bots", "Bot '{}' rotation cast verification: spell {} FAILED the core's cast-end check - {} result {} after a {} ms cast, moving {}, {:.1f} yd from the target (cast at {:.1f} yd){}; site {}",
-                    bot->GetName(), pending.SpellId, BotCastCancelSiteName(cancel->Site),
-                    rn ? std::string(rn) : std::to_string(uint32(cancel->Result)), cancel->CastMs,
-                    cancel->Moving ? 1 : 0, target ? bot->GetDistance(target) : -1.0f, pending.CastDistance,
-                    cancel->CasterDead ? ", the caster died" : "", pending.Site);
+                BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+                    .UInt("spell", pending.SpellId).Str("site", pending.Site).Str("why", "failed_cast_end")
+                    .Str("cancel_site", BotCastCancelSiteName(cancel->Site)).Str("result", rn ? std::string(rn) : std::to_string(uint32(cancel->Result)))
+                    .UInt("cast_ms", cancel->CastMs).Bool("moving", cancel->Moving).Real("distance", target ? bot->GetDistance(target) : -1.0f)
+                    .Real("cast_distance", pending.CastDistance).Bool("caster_dead", cancel->CasterDead).Emit();
                 continue;
             }
-            TC_LOG_INFO("bots", "Bot '{}' rotation cast verification: spell {} was CANCELLED by the core before it finished - {} result {} with {} of {} ms left, moving {}{}{}; site {}",
-                bot->GetName(), pending.SpellId, BotCastCancelSiteName(cancel->Site),
-                rn ? std::string(rn) : std::to_string(uint32(cancel->Result)), cancel->LeftMs, cancel->CastMs,
-                cancel->Moving ? 1 : 0,
-                cancel->BySpell ? Trinity::StringFormat(", by spell {}", cancel->BySpell) : std::string(),
-                cancel->CasterDead ? ", the caster died" : "", pending.Site);
+            BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+                .UInt("spell", pending.SpellId).Str("site", pending.Site).Str("why", "cancelled_by_core")
+                .Str("cancel_site", BotCastCancelSiteName(cancel->Site)).Str("result", rn ? std::string(rn) : std::to_string(uint32(cancel->Result)))
+                .UInt("left_ms", cancel->LeftMs).UInt("cast_ms", cancel->CastMs).Bool("moving", cancel->Moving)
+                .UInt("by_spell", cancel->BySpell).Bool("caster_dead", cancel->CasterDead).Emit();
             continue;
         }
 
         Unit* const target = ObjectAccessor::GetUnit(*bot, pending.Target);
         if (!target)
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} target gone before the check; site {}",
-                bot->GetName(), pending.SpellId, pending.Site);
+            BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+                .UInt("spell", pending.SpellId).Str("site", pending.Site).Str("why", "target_gone").Emit();
             continue;
         }
 
@@ -6345,10 +6346,12 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             // so leaving it queued lets the next check for the same (target, spellId) read it back
             // as this later cast's reason. The record is per cast, so both branches resolve it.
             TakeObservedMiss(state, pending.Target, pending.SpellId);
-            TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verified: spell {} landed on '{}' (hp {} -> {}{}); site {}; cast at {:.1f} yd{}",
-                bot->GetName(), pending.SpellId, target->GetName(), pending.HealthBefore, healthAfter,
-                auraLanded ? ", aura applied" : "", pending.Site, pending.CastDistance,
-                pending.Deferrals ? Trinity::StringFormat("; read after {} deferral(s) for {}, {} ms after the cast", pending.Deferrals, pending.DeferredBy ? pending.DeferredBy : "the cast's end", getMSTimeDiff(pending.EnqueueMs, now)) : std::string());
+            BotEvent("Combat", "rotation", "cast_verified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+                .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("target", target->GetName())
+                .UInt("hp_from", pending.HealthBefore).UInt("hp_to", healthAfter).Bool("aura", auraLanded).Str("site", pending.Site)
+                .Real("cast_distance", pending.CastDistance).UInt("deferrals", pending.Deferrals)
+                .Str("deferred_by", pending.Deferrals ? (pending.DeferredBy ? pending.DeferredBy : "the cast's end") : "")
+                .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now)).Emit();
             continue;
         }
 
@@ -6441,8 +6444,8 @@ namespace
             if (now > watch.Before[i])
             {
                 risen = true;
-                TC_LOG_INFO("bots", "Bot '{}' conjured: spell {} -> item {} x{}", bot->GetName(), watch.Spell,
-                    watch.Items[i], now - watch.Before[i]);
+                BotEvent("Items", "gear", "conjured").Bot(bot).UInt("spell", watch.Spell).UInt("item", watch.Items[i])
+                    .UInt("count", now - watch.Before[i]).Emit();
             }
         }
 
@@ -6527,8 +6530,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // Roadmap item 795: the posture's engage (dismount, attack, chase).
             BotAI::EngageTarget(bot, target);
             if (debug)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation start_attack on '{}' (rotation line {})",
-                    bot->GetName(), strategyName, target->GetName(), rule.Line);
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "start_attack").Str("strategy", strategyName)
+                    .Str("target", target->GetName()).UInt("line", rule.Line).Emit();
             return true;
         }
 
@@ -6579,9 +6582,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (bot->GetVehicle() && castInfo->CheckVehicle(bot) != SPELL_CAST_OK)
         {
             if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 6u).second)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: the vehicle seat refuses it (SpellInfo::CheckVehicle, seated on entry {}); site {}",
-                    bot->GetName(), strategyName, gateSpell, bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0,
-                    BOT_ROTATION_SITE);
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "vehicle_seat")
+                    .Str("strategy", strategyName).Str("spell", gateSpell)
+                    .UInt("vehicle_entry", bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0).Str("site", BOT_ROTATION_SITE).Emit();
             continue;
         }
 
@@ -6629,8 +6632,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     log.SpellId = spellId;
                     log.Target.Clear();
                     log.Reason = pick.Reason;
-                    TC_LOG_INFO("bots", "Bot '{}' heals nothing: {} (rotation spell {}, band {}%)",
-                        bot->GetName(), pick.Reason, spellId, uint32(ctx.HealBandPct));
+                    FightSpan(BotEvent("Combat", "heal", "nothing").Bot(bot), bot).Str("reason", pick.Reason).UInt("spell", spellId)
+                        .UInt("band_pct", uint32(ctx.HealBandPct)).Emit();
                 }
             }
             continue;
@@ -6667,22 +6670,22 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if ((castInfo->IsChanneled() || castInfo->CalcCastTime() > 0) && sBotQuestMgr->IsRetreating(bot))
         {
             if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 5u).second)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: the pack retreat is active and the spell is channelled or has a cast time; site {}",
-                    bot->GetName(), strategyName, gateSpell, BOT_ROTATION_SITE);
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "retreat_cast_time")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             continue;
         }
         if (!bot->GetSpellHistory()->IsReady(castInfo))
         {
             if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 1u).second)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: gate 'ready' refused it (the core's SpellHistory::IsReady said the spell's own cooldown is running); site {}",
-                    bot->GetName(), strategyName, gateSpell, BOT_ROTATION_SITE);
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "ready")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             continue;
         }
         if (bot->GetSpellHistory()->HasGlobalCooldown(castInfo))
         {
             if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 2u).second)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: gate 'gcd' refused it (SpellHistory::HasGlobalCooldown); site {}",
-                    bot->GetName(), strategyName, gateSpell, BOT_ROTATION_SITE);
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "gcd")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             continue;
         }
 
@@ -6737,9 +6740,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             && sBotRotationMgr->InterruptInjectMiss(interruptCastId, interruptRemainingMs))
         {
             sBotRotationMgr->MarkInterruptClaimKicked(castTarget);
-            TC_LOG_INFO("bots", "interrupt-claim-inject: victim {}/{} cast {} spell {} bot '{}' rank {} remaining {} simulated miss (no kick cast)",
-                castTarget->GetEntry(), castTarget->GetGUID().GetCounter(), interruptCastId.GetCounter(), interruptSpellId,
-                bot->GetName(), uint32(interruptRank), interruptRemainingMs);
+            BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "claim_inject").UInt("victim_entry", castTarget->GetEntry())
+                .UInt("victim_guid", castTarget->GetGUID().GetCounter()).UInt("cast_id", interruptCastId.GetCounter())
+                .UInt("spell", interruptSpellId).UInt("rank", uint32(interruptRank)).UInt("remaining_ms", interruptRemainingMs).Emit();
             continue;
         }
 
@@ -6768,20 +6771,20 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
 
         if (castId != spellId)
-            TC_LOG_DEBUG("bots", "{} cast {} -> {}", bot->GetName(), spellId, castId);
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "override").UInt("spell", spellId).UInt("cast_id", castId).Emit();
         SpellCastResult const result = castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
             : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));
         if (spellId == 34428 && result == SPELL_CAST_OK) // Victory Rush: its AfterCast heals the caster 10% (118779)
-            TC_LOG_INFO("bots", "Bot '{}' Victory Rush heal: caster hp {} -> {} of {} (+{}, 10% of max = {})",
-                bot->GetName(), casterHealthBefore, bot->GetHealth(), bot->GetMaxHealth(),
-                int64(bot->GetHealth()) - int64(casterHealthBefore), bot->CountPctFromMaxHealth(10));
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "victory_rush_heal").UInt("hp_from", casterHealthBefore)
+                .UInt("hp_to", bot->GetHealth()).UInt("max_hp", bot->GetMaxHealth())
+                .Int("gain", int64(bot->GetHealth()) - int64(casterHealthBefore)).UInt("ten_pct", bot->CountPctFromMaxHealth(10)).Emit();
         if (spellId == 1231411) // item 471: per-cast classification of the Recuperate rule (P1)
         {
             char const* const rn = SpellCastResultName(result);
-            TC_LOG_INFO("bots", "Bot '{}' recuperate cast: result {}, mounted {}, resting {}, hp {:.0f}%",
-                bot->GetName(), result == SPELL_CAST_OK ? "success" : (rn ? rn : std::to_string(uint32(result))), bot->IsMounted() ? 1 : 0,
-                sBotQuestMgr->IsResting(bot) ? 1 : 0, bot->GetHealthPct());
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "recuperate")
+                .Str("result", result == SPELL_CAST_OK ? std::string("success") : (rn ? std::string(rn) : std::to_string(uint32(result))))
+                .Bool("mounted", bot->IsMounted()).Bool("resting", sBotQuestMgr->IsResting(bot)).Real("hp", bot->GetHealthPct()).Emit();
         }
         if (result == SPELL_CAST_OK)
             NoteConjureCast(bot, spellId);   // item 668
@@ -6803,10 +6806,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // cast with the claim feature disabled.
             if (interruptCast)
             {
-                TC_LOG_INFO("bots", "interrupt-kick: victim {}/{} cast {} spell {} bot '{}' rank {} remaining {} claim {}",
-                    castTarget->GetEntry(), castTarget->GetGUID().GetCounter(), interruptCastId.GetCounter(), interruptSpellId,
-                    bot->GetName(), uint32(interruptRank), interruptRemainingMs,
-                    interruptClaimEnabled ? "claimed" : "off");
+                BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "kick").UInt("victim_entry", castTarget->GetEntry())
+                    .UInt("victim_guid", castTarget->GetGUID().GetCounter()).UInt("cast_id", interruptCastId.GetCounter())
+                    .UInt("spell", interruptSpellId).UInt("rank", uint32(interruptRank)).UInt("remaining_ms", interruptRemainingMs)
+                    .Str("claim", interruptClaimEnabled ? "claimed" : "off").Emit();
                 // Roadmap item 355 (miss release): stamp the accepted kick so a cast still running
                 // after the grace is released as `kick-missed` and a backup can take over.
                 sBotRotationMgr->MarkInterruptClaimKicked(castTarget);
@@ -6827,30 +6830,33 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 // can recompute the rate), each enemy cast landing inside the look-ahead, and the
                 // melee swings due. The terms are omitted with the key at 0 (projected = now).
                 HealProjection const& p = healProjection;
-                std::string terms;
-                if (sBotHealPredict->IsEnabled())
+                bool const predicting = sBotHealPredict->IsEnabled();
+                std::string incoming;
+                if (predicting)
                 {
-                    terms = Trinity::StringFormat(": net {:.1f}%/s ({} hits, {:.1f}% taken, {:.1f}% healed in {:.1f} s)",
-                        p.NetPctPerSec, p.WindowHits, p.WindowDamagePct, p.WindowHealPct, p.WindowSeconds);
-                    std::string incoming;
                     for (HealProjection::Cast const& cast : p.Casts)
                         incoming += Trinity::StringFormat("{}{:.0f}% spell {} from '{}' in {:.1f} s",
                             incoming.empty() ? "" : " + ", cast.Pct, cast.SpellId, cast.Caster, cast.InSeconds);
                     if (p.Swings)
                         incoming += Trinity::StringFormat("{}swing {:.0f}% ({} swings)", incoming.empty() ? "" : " + ",
                             p.SwingPct, p.Swings);
-                    if (!incoming.empty())
-                        terms += ", incoming " + incoming;
                 }
-                TC_LOG_INFO("bots", "Bot '{}' heals '{}' with rotation spell {} (band {}%; '{}' at {:.0f}%, projected {:.0f}%{})",
-                    bot->GetName(), castTarget->GetName(), spellId, uint32(ctx.HealBandPct),
-                    castTarget->GetName(), p.NowPct, p.ProjectedPct, terms);
+                {
+                    BotEvent ev("Combat", "heal", "cast");
+                    FightSpan(ev.Bot(bot), bot).Str("target", castTarget->GetName()).UInt("spell", spellId).UInt("band_pct", uint32(ctx.HealBandPct))
+                        .Real("now_pct", p.NowPct).Real("projected_pct", p.ProjectedPct);
+                    if (predicting)
+                        ev.Real("net_pct_per_sec", p.NetPctPerSec).UInt("window_hits", p.WindowHits).Real("window_damage_pct", p.WindowDamagePct)
+                            .Real("window_heal_pct", p.WindowHealPct).Real("window_s", p.WindowSeconds).Str("incoming", incoming);
+                    ev.Emit();
+                }
 
                 // The projection changed the pick: the health now alone would have healed another member.
                 if (debug && healPick.Target == castTarget && healPick.NowPick && healPick.NowPick != castTarget)
-                    TC_LOG_INFO("bots", "Bot '{}' heal predict: '{}' ({:.0f}% now, projected {:.0f}%) over '{}' ({:.0f}% now, projected {:.0f}%) - the projection changed the pick",
-                        bot->GetName(), castTarget->GetName(), healPick.TargetNowPct, healPick.TargetProjectedPct,
-                        healPick.NowPick->GetName(), healPick.NowPickNowPct, healPick.NowPickProjectedPct);
+                    FightSpan(BotEvent("Combat", "heal", "predict").Bot(bot), bot).Str("target", castTarget->GetName())
+                        .Real("now_pct", healPick.TargetNowPct).Real("projected_pct", healPick.TargetProjectedPct)
+                        .Str("over", healPick.NowPick->GetName()).Real("over_now_pct", healPick.NowPickNowPct)
+                        .Real("over_projected_pct", healPick.NowPickProjectedPct).Emit();
             }
 
             // The peel chain gets its own line (roadmap item 221): a `Taunt` on the enemy that is
@@ -6858,15 +6864,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // what the strategy A/B counts.
             if ((action.Target == BotRotationDsl::TargetKind::Untaunted
                  || action.Target == BotRotationDsl::TargetKind::LowestAlly) && castTarget)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] peels with rotation spell {}: '{}' (entry {}) at {:.0f}% hp{}",
-                    bot->GetName(), strategyName, spellId, castTarget->GetName(), castTarget->GetEntry(),
-                    castTarget->GetHealthPct(),
-                    action.Target == BotRotationDsl::TargetKind::Untaunted && castTarget->GetVictim()
-                        ? Trinity::StringFormat(", it is on '{}'", castTarget->GetVictim()->GetName()) : std::string());
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "peel").Str("strategy", strategyName)
+                    .UInt("spell", spellId).Str("target", castTarget->GetName()).UInt("target_entry", castTarget->GetEntry())
+                    .Real("target_hp", castTarget->GetHealthPct())
+                    .Str("on", action.Target == BotRotationDsl::TargetKind::Untaunted && castTarget->GetVictim()
+                        ? castTarget->GetVictim()->GetName() : std::string()).Emit();
 
             if (debug)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation cast spell {} on '{}' (rotation line {})",
-                    bot->GetName(), strategyName, spellId, castTarget->GetName(), rule.Line);
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "cast").Str("strategy", strategyName)
+                    .UInt("spell", spellId).Str("target", castTarget->GetName()).UInt("line", rule.Line).Emit();
 
             // A summon-pet cast logs the pet state the rotation's `has_pet`/`pet_is_summon_of`
             // gates read on this tick (`summon-of` is the gate's answer for this spell): a
@@ -6882,11 +6888,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     if (effect.IsEffect(SPELL_EFFECT_SUMMON_PET))
                         summonEntry = uint32(effect.MiscValue);
                 marks += Trinity::StringFormat(" summon-of={}", pet && summonEntry && pet->GetEntry() == summonEntry ? 1 : 0);
-                TC_LOG_INFO("bots", "Bot '{}' [{}] pet probe at summon {} (rotation line {}): pet guid {} resolved {} entry {} alive {} in world {} loading {} spells {}{}",
-                    bot->GetName(), strategyName, spellId, rule.Line, bot->GetPetGUID().ToString(),
-                    pet ? 1 : 0, pet ? pet->GetEntry() : 0, pet && pet->IsAlive() ? 1 : 0,
-                    pet && pet->IsInWorld() ? 1 : 0, pet && pet->IsLoading() ? 1 : 0,
-                    pet ? uint32(pet->m_spells.size()) : 0, marks);
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "pet_probe").Str("strategy", strategyName)
+                    .UInt("spell", spellId).UInt("line", rule.Line).Str("pet_guid", bot->GetPetGUID().ToString())
+                    .Bool("resolved", pet != nullptr).UInt("pet_entry", pet ? pet->GetEntry() : 0).Bool("alive", pet && pet->IsAlive())
+                    .Bool("in_world", pet && pet->IsInWorld()).Bool("loading", pet && pet->IsLoading())
+                    .UInt("pet_spells", pet ? uint32(pet->m_spells.size()) : 0).Str("marks", marks).Emit();
             }
 
             // Roadmap item 323, part 1: queue the ground-truth check for this accepted cast.
@@ -6919,12 +6925,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (logRefusal)
         {
             char const* const resultName = SpellCastResultName(result);
-            std::string powerInfo;
+            BotEvent refused("Combat", "rotation", "cast_refused");
+            FightSpan(refused.Bot(bot), bot).Str("strategy", strategyName).Str("spell", gateSpell)
+                .Str("result", resultName ? resultName : "unmapped result").UInt("result_id", uint32(result))
+                .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line);
             if (result == SPELL_FAILED_NO_POWER)
             {
                 // Item 515: which power is short, and by how much.
                 Powers const pt = bot->GetPowerType();
-                powerInfo = Trinity::StringFormat(" power {} {}/{}", int(pt), bot->GetPower(pt), bot->GetMaxPower(pt));
+                refused.Int("power", int(pt)).UInt("power_now", bot->GetPower(pt)).UInt("power_max", bot->GetMaxPower(pt));
                 int p2 = -1;
                 for (uint32 p = 0; p < MAX_POWERS; ++p)
                     if (Powers(p) != pt && bot->GetPowerIndex(Powers(p)) < MAX_POWERS_PER_CLASS && bot->GetMaxPower(Powers(p)) > 0)
@@ -6933,26 +6942,24 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                         break;
                     }
                 if (p2 >= 0)
-                    powerInfo += Trinity::StringFormat(" power2 {} {}/{}", p2, bot->GetPower(Powers(p2)), bot->GetMaxPower(Powers(p2)));
+                    refused.Int("power2", p2).UInt("power2_now", bot->GetPower(Powers(p2))).UInt("power2_max", bot->GetMaxPower(Powers(p2)));
                 else
-                    powerInfo += " power2 -1 0/0";
-                powerInfo += " cost {";
+                    refused.Int("power2", -1).UInt("power2_now", 0).UInt("power2_max", 0);
+                std::string cost;
                 for (SpellPowerCost const& c : castInfo->CalcPowerCost(bot, castInfo->GetSchoolMask()))
-                    powerInfo += Trinity::StringFormat(" {}:{}", int(c.Power), c.Amount);
-                powerInfo += " }";
+                    cost += Trinity::StringFormat("{}{}:{}", cost.empty() ? "" : " ", int(c.Power), c.Amount);
+                refused.Str("cost", cost);
             }
-            TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} REFUSED by the core: {} ({}) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site {} (rotation line {}){}",
-                bot->GetName(), strategyName, gateSpell, resultName ? resultName : "unmapped result", uint32(result),
-                BOT_ROTATION_SITE, rule.Line, powerInfo);
+            refused.Emit();
         }
         else if (castId != spellId)
         {
             // An override cast prints its pre-cast line on every attempt; its refusal is closed the
             // same way when the one-per-spell REFUSED line was written earlier.
             char const* const resultName = SpellCastResultName(result);
-            TC_LOG_DEBUG("bots", "Bot '{}' [{}] rotation spell {} refused again: {} ({}) at site {} (rotation line {}); the first refusal line was logged earlier",
-                bot->GetName(), strategyName, gateSpell, resultName ? resultName : "unmapped result", uint32(result),
-                BOT_ROTATION_SITE, rule.Line);
+            FightSpan(BotEvent("Combat", "rotation", "cast_refused").Bot(bot), bot).Bool("again", true).Str("strategy", strategyName)
+                .Str("spell", gateSpell).Str("result", resultName ? resultName : "unmapped result").UInt("result_id", uint32(result))
+                .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
         }
     }
 
@@ -6970,7 +6977,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     {
         if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) &&
             SkipLogOnce(bot, 0xF0000000u | code))
-            TC_LOG_DEBUG("bots", "Bot '{}' rotation idle: {}", bot->GetName(), why);
+            FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "idle").Str("why", why).Emit();
     };
 
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
@@ -7034,8 +7041,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             ? bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) : bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
         if (running && running->m_spellInfo && (running->m_spellInfo->IsChanneled() || running->GetCastTime() > 0))
         {
-            TC_LOG_INFO("bots", "Bot '{}' retreat: interrupting spell {} (channelled or cast time); site {}",
-                bot->GetName(), running->m_spellInfo->Id, BOT_ROTATION_SITE);
+            FightSpan(BotEvent("Combat", "rotation", "interrupt").Bot(bot), bot).Str("what", "retreat_interrupt")
+                .UInt("spell", running->m_spellInfo->Id).Str("site", BOT_ROTATION_SITE).Emit();
             bot->InterruptNonMeleeSpells(false);
         }
     }
@@ -7044,7 +7051,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         ProbeInterruptMissedWhileCasting(bot);
         if (CastingKickException(bot))
         {
-            TC_LOG_INFO("bots", "interrupt-casting-cancel: bot '{}' drops its own cast for a kick", bot->GetName());
+            BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "casting_cancel").Emit();
             bot->InterruptNonMeleeSpells(false);
         }
         else
@@ -7088,8 +7095,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (strategy && rotationOwner != strategy
         && SkipLogOnce(bot, 0xF0000020u))
-        TC_LOG_INFO("bots", "Bot '{}' plays spec '{}' under strategy '{}', which compiles no rotation for it: the '{}' rotation of the config default is used instead",
-            bot->GetName(), GetSpecName(spec), strategy->Name, rotationOwner ? rotationOwner->Name : _defaultStrategy);
+        BotEvent("Combat", "spec", "rotation_fallback").Bot(bot).Str("spec", GetSpecName(spec)).Str("strategy", strategy->Name)
+            .Str("used", rotationOwner ? rotationOwner->Name : _defaultStrategy).Emit();
 
     uint32& nextAction = StateFor(bot).NextActionMs;
     if (now < nextAction)
@@ -7123,9 +7130,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (victim && bot->GetClass() == CLASS_ROGUE && !bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING)
         && !BotAI::StealthHoldsMelee(bot, victim))
     {
-        TC_LOG_INFO("bots", "Bot '{}' starts melee on '{}' ({}) at {:.1f} yd, bot in combat {}, victim targets bot {}", bot->GetName(), victim->GetName(),
-            bot->HasAuraType(SPELL_AURA_MOD_STEALTH) ? "stealth hold lapsed, opener did not fire" : "stealth gone",
-            bot->GetDistance(victim), bot->IsInCombat(), victim->GetVictim() == bot);
+        FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "starts_melee").Str("target", victim->GetName())
+            .Str("why", bot->HasAuraType(SPELL_AURA_MOD_STEALTH) ? "stealth hold lapsed, opener did not fire" : "stealth gone")
+            .Real("distance", bot->GetDistance(victim)).Bool("in_combat", bot->IsInCombat()).Bool("victim_targets_bot", victim->GetVictim() == bot).Emit();
         bot->Attack(victim, true);
     }
 
