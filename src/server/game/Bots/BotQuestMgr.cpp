@@ -58,8 +58,6 @@
 #include "Log.h"
 #include <chrono>
 #include "Loot.h"
-#include <fstream>
-#include <sstream>
 #include "LootMgr.h"
 #include "Map.h"
 #include "MotionMaster.h"
@@ -18755,29 +18753,4 @@ namespace BotWorldIndex
     SpawnSummary const& GameObject(uint32 entry) { return Find(s_gameObjects, entry, s_noSpawns); }
     std::vector<SpawnPos> const& GameObjectSpawns(uint32 entry) { return Find(s_gameObjectSpawns, entry, s_noSpawnPos); }
     std::vector<uint32> const& QuestAreaTriggers(uint32 questId) { return Find(s_questAreaTriggers, questId, s_noTriggers); }
-}
-
-// ---- item 467 TEMPORARY probe (removed before the final commit) ----
-void Item467Probe(std::string const& idFile, std::string const& outFile)
-{
-    std::ifstream in(idFile);
-    std::ofstream out(outFile);
-    std::string line;
-    while (std::getline(in, line))
-    {
-        if (line.empty() || line[0] == '#')
-            continue;
-        std::istringstream ss(line);
-        std::string cat;
-        uint32 id = 0;
-        ss >> cat >> id;
-        for (int wq = 0; wq < 2; ++wq)
-        {
-            std::vector<uint32> v = GetItemSourceCreatures(id, wq != 0);
-            out << id << ' ' << wq << ' ' << v.size() << ' ';
-            for (size_t i = 0; i < v.size(); ++i)
-                out << (i ? "," : "") << v[i];
-            out << '\n';
-        }
-    }
 }
