@@ -1,0 +1,17 @@
+# Item 992: Retribution Hammer of Wrath during wings (Radiant Glory bot Retglory, level 90, Harvest Golem 36 waves)
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_pal_hammer_of_wrath_wings' AND spell_id IN (31884,231895,454351,454373)" == 4
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_pal_hammer_of_wrath' AND spell_id=24275" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_13_01_world_pal_hammer_of_wrath_wings.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_13_01_characters_bot_rotation_ret_hammer_of_wrath.sql'" == 1
+log Bots.log "Bot rotation manager loaded 2 strategy" == 1
+# (a) one applied per Radiant Glory wings apply, one removed per wings drop
+log Server.log "Radiant Glory 458359: caster Retglory Wake of Ashes -> Avenging Wrath 454351" >= 2
+log Server.log "caster Retglory wings 454351 -> override 1241410 applied" >= 2
+log Server.log "caster Retglory wings 454351 -> override 1241410 removed" >= 2
+log Server.log "Hammer of Wrath 1241288: caster Retglory wings .* no talent" == 0
+# (b) Judgment resolves to Hammer of Wrath inside the windows; one cast above 20% target hp
+log Bots.log "Retglory cast (20271|275773) -> 24275" >= 1
+log Server.log "Hammer of Wrath 24275 cast: caster Retglory target .* hp ([2-9][0-9]|100)\.[0-9]%" >= 1
+# (d) no Hammer of Wrath refusal; (e) no Avenging Wrath -> Radiant Glory passive cast (item 990)
+log Bots.log "Retglory.*24275.*(REFUSED|failed)|Retglory.*(REFUSED|failed).*24275" == 0
+log Bots.log "Retglory cast 31884 -> 462048" == 0
