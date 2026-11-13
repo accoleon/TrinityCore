@@ -615,6 +615,8 @@ public:
             // Item 766: the projected-health heal's staging - a damage rate, an enemy cast bar, a melee.
             { "hurt", HandleBotsHurtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "enemycast", HandleBotsEnemyCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            // Item 995: the console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
+            { "enemyhp", HandleBotsEnemyHpCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
             { "wedge", HandleBotsWedgeCommand, rbac::RBAC_PERM_COMMAND_BOTS_WEDGE, Console::Yes },
@@ -1366,6 +1368,32 @@ public:
             .Real("hp_pct", bot->GetHealthPct()).UInt("result", uint32(result)).Emit();
         handler->SendSysMessage(Trinity::StringFormat("enemycast {} entry {} spell {}: result {} | {}", bot->GetName(), entry,
             spellId, uint32(result), DescribeStagedBot(bot)));
+        return true;
+    }
+
+    // .bots enemyhp <bot> <creatureEntry> <pct> (item 995): the nearest alive creature of <creatureEntry>
+    // within 100 yd of the bot is set to <pct> of its health - the console has no selection for
+    // `.damage`. The health is set, not dealt, so the creature's drain rate is the party's own damage.
+    static bool HandleBotsEnemyHpCommand(ChatHandler* handler, std::string_view botName, uint32 entry, float pct)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Creature* const creature = bot->FindNearestCreature(entry, 100.0f, true);
+        if (!creature || pct <= 0.0f || pct > 100.0f)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No alive creature {} within 100 yd of '{}' (or pct {} not 1..100).", entry, bot->GetName(), pct));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        creature->SetHealth(std::max<uint64>(1, uint64(double(creature->GetMaxHealth()) * pct / 100.0)));
+        TC_LOG_INFO("bots", "Bot '{}' enemyhp: '{}' (entry {}, guid {}) set to {:.2f}% ({} of {})", bot->GetName(), creature->GetName(),
+            entry, creature->GetSpawnId(), creature->GetHealthPct(), creature->GetHealth(), creature->GetMaxHealth());
+        handler->SendSysMessage(Trinity::StringFormat("enemyhp '{}' entry {} -> {:.2f}%", creature->GetName(), entry, creature->GetHealthPct()));
         return true;
     }
 

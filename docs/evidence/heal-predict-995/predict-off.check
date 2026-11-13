@@ -1,0 +1,8 @@
+log Bots.log "Bot heal prediction: Bot.Heal.IncomingPredict = 0" == 1
+log Bots.log "DSL rotation\(s\) of [0-9]+ rule\(s\) and 0 refused" == 1
+log Bots.log "enemy timer:" == 0
+log Bots.log "heals '[^']+' with rotation spell .*predicted [0-9]+% spell" == 0
+log Bots.log "heals '[^']+' with rotation spell .*, loss [0-9.]+% = max" == 0
+log Bots.log "heals 'Phillip' .*incoming [0-9]+% spell 13322 from 'Rogue Wizard' in [0-9.]+ s\)$" >= 1
+log Bots.log "heals 'Phillip' .*projected [0-9]+%: net -[0-9.]+%/s \(1 hits" >= 1
+log Server.log "ASSERT|Crash" == 0

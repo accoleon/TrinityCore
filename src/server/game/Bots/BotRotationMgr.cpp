@@ -4803,7 +4803,8 @@ namespace
     }
 }
 
-float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out) const
+float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out,
+    uint32 sumWithinMs) const
 {
     if (!member || !member->IsAlive())
         return 0.0f;
@@ -4889,7 +4890,8 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
                 continue;
 
             float const pct = damage * 100.0f / maxHealth;
-            total += pct;
+            if (uint32(remainingMs) <= sumWithinMs)
+                total += pct;
             if (out)
             {
                 HealProjection::Cast cast;
@@ -4929,7 +4931,8 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
             if (halved)
                 damage *= 0.5f;
             float const pct = damage * 100.0f / maxHealth;
-            total += pct;
+            if (p.LandMs <= sumWithinMs)
+                total += pct;
             if (out)
             {
                 HealProjection::Cast cast;
@@ -4993,7 +4996,7 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
         : smartTarget == SMART_TARGET_HOSTILE_RANDOM_NOT_TOP ? "random hostile not top"
         : "area";
     std::string const health = std::string_view(source) == "health_pct"
-        ? Trinity::StringFormat(" (health {:.0f}%, band <= {}%, drain {:.1f}%/s)", hpPct, bandPct, drainPctPerSec) : std::string();
+        ? Trinity::StringFormat(" (health {:.2f}%, band <= {}%, drain {:.3f}%/s)", hpPct, bandPct, drainPctPerSec) : std::string();
     TC_LOG_INFO("bots", "Bot '{}' enemy timer: '{}' (entry {}) {} event {} spell {}{} - cast in {:.1f} s, lands in {:.1f} s; {} -> {}{}",
         bot->GetName(), caster->GetName(), caster->GetEntry(), source, eventId, spellId, health,
         float(dueMs) / 1000.0f, float(landMs) / 1000.0f, how,
@@ -5028,14 +5031,18 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
     float const netPctPerSec = (healPct - damagePct) / windowS;
 
     // (a) cast bars and (c) predicted casts landing within the look-ahead.
+    // The heal line (\a out) lists the predicted casts of the longest lead time too (item 995); the
+    // projection counts the look-ahead's.
     std::vector<HealProjection::Cast>* const casts = out ? &out->Casts : nullptr;
-    float const incomingPct = IncomingCastPct(bot, member, lookAheadMs, casts);
+    uint32 const listMs = out && predict ? std::max({ lookAheadMs, sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Absorb),
+        sBotHealPredict->GetLeadMs(BotHealPredict::Lead::External), sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Heal) }) : lookAheadMs;
+    float const incomingPct = IncomingCastPct(bot, member, listMs, casts, lookAheadMs);
 
     // (b) The melee swings due within the look-ahead from an attacker on the member, inside its
     // reach: the first when the attack timer runs out, then one per attack speed. Each is the
     // attacker's average weapon damage after the member's armor.
     float swingPct = 0.0f;
-    uint32 swings = 0;
+    float swings = 0.0f;
     for (Unit* enemy : member->getAttackers())
     {
         if (!enemy || !enemy->IsAlive() || enemy->GetMap() != member->GetMap())
@@ -5047,7 +5054,11 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         uint32 const speed = std::max<uint32>(1, enemy->GetBaseAttackTime(BASE_ATTACK));
         if (timer > lookAheadMs)
             continue;
-        uint32 const count = 1 + (lookAheadMs - timer) / speed;
+        // Item 997: with the predicted casts on, the first swing due and then the attacker's swing
+        // rate - max(1, look-ahead / speed) - so a look-ahead that happens to straddle two swings
+        // does not read as twice the melee rate; item 766 (key off) counts every swing due.
+        float const count = predict ? std::max(1.0f, float(lookAheadMs) / float(speed))
+            : float(1 + (lookAheadMs - timer) / speed);
         float const levelScale = enemy->GetDamageMultiplierForTarget(member);
         float const average = (float(*enemy->m_unitData->MinDamage) + float(*enemy->m_unitData->MaxDamage)) / 2.0f * levelScale;
         uint32 const reduced = Unit::IsDamageReducedByArmor(SPELL_SCHOOL_MASK_NORMAL)
@@ -7046,9 +7057,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         //
         // `party_member` is the one kind whose *selection* needs the rule's own band
         // (`target_hp_pct <= N`, native's healer rules carry theirs there), so the band is read
-        // off the guard before the member is picked.
-        if (action.Target == BotRotationDsl::TargetKind::PartyMember && rule.Guard)
-            BotRotationDsl::FindHealBand(*rule.Guard, ctx.HealBandPct);
+        // off the guard before the member is picked. A rule with no band is "no band" (100), never
+        // the band an earlier rule of the walk left in the context (item 995: the bandless Power Word:
+        // Shield row read Pain Suppression's 30).
+        if (action.Target == BotRotationDsl::TargetKind::PartyMember)
+        {
+            ctx.HealBandPct = 100;
+            if (rule.Guard)
+                BotRotationDsl::FindHealBand(*rule.Guard, ctx.HealBandPct);
+        }
 
         // A generic `at <pointer-gate>` / `at first(...)` target carries its gate expression on the
         // action; a named target resolves through the cached `UnitFor`.
@@ -7298,8 +7315,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                                 cast.SplitOver > 1 ? Trinity::StringFormat(" split over {}", cast.SplitOver) : std::string(),
                                 cast.Learned ? " learned" : "", cast.Halved ? " halved" : "");
                     }
-                    if (p.Swings)
-                        incoming += Trinity::StringFormat("{}swing {:.0f}% ({} swings)", incoming.empty() ? "" : " + ",
+                    if (p.Swings > 0.0f)
+                        incoming += Trinity::StringFormat("{}swing {:.0f}% ({:.4g} swings)", incoming.empty() ? "" : " + ",
                             p.SwingPct, p.Swings);
                 }
                 {
