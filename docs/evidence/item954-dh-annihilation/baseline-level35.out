@@ -1,0 +1,49 @@
+window 2026-11-13_04:38:49 .. 2026-11-13_04:48:02 UTC (2088 lines)
+| cast | casts | strike spellhit <=1s | avoided (core miss record) | no-op | 2nd strike landed | miss records |
+|---|---|---|---|---|---|---|
+| Annihilation 162794->201427 | 19 | 0 | 0 | 19 | 0 | 0 |
+| Chaos Strike 162794 (no override) | 21 | 21 | 0 | 0 | 20 | 0 |
+
+verifier (window): 201427: verified 6 / unverified 13, 162794: verified 20 / unverified 1, 162243: verified 0 / unverified 0
+unverified by reason: 162794 nothing measurable=1, 201427 nothing measurable=13, 232893 nothing measurable=5
+
+2026-11-13_04:40:19 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:40:25 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:42:42 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:42:50 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:42:59 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:43:02 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:43:09 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:43:28 162794 on 'Webwood Spider': 222031=112, 199547=84
+2026-11-13_04:43:29 162794 on 'Webwood Spider': 222031=110, 199547=85
+2026-11-13_04:43:32 162794 on 'Webwood Spider': 222031=109, 199547=83
+2026-11-13_04:43:51 162794 on 'Webwood Spider': 222031=226, 199547=88
+2026-11-13_04:43:58 162794 on 'Webwood Spider': 222031=112
+2026-11-13_04:44:03 162794 on 'Webwood Spider': 222031=77, 199547=166
+2026-11-13_04:44:12 162794 on 'Webwood Spider': 222031=110, 199547=86
+2026-11-13_04:44:29 162794 on 'Webwood Spider': 222031=110, 199547=170
+2026-11-13_04:44:36 162794 on 'Webwood Spider': 222031=113, 199547=89
+2026-11-13_04:44:43 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:44:58 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:45:01 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:45:03 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:45:04 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:45:06 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:45:43 162794 on 'Webwood Spider': 222031=226, 199547=88
+2026-11-13_04:45:47 162794 on 'Webwood Spider': 222031=80, 199547=88
+2026-11-13_04:45:48 162794 on 'Webwood Spider': 222031=112, 199547=87
+2026-11-13_04:46:00 162794 on 'Webwood Spider': 222031=112, 199547=85
+2026-11-13_04:46:05 162794 on 'Webwood Spider': 222031=110, 199547=84
+2026-11-13_04:46:10 162794 on 'Webwood Spider': 222031=108, 199547=85
+2026-11-13_04:46:16 162794 on 'Webwood Spider': 222031=110, 199547=86
+2026-11-13_04:46:35 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:46:50 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:46:53 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:46:57 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:47:08 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:47:11 201427 on 'Webwood Spider': no spellhit
+2026-11-13_04:47:18 162794 on 'Webwood Spider': 222031=111, 199547=85
+2026-11-13_04:47:20 162794 on 'Webwood Spider': 222031=112, 199547=170
+2026-11-13_04:47:27 162794 on 'Webwood Spider': 222031=112, 199547=176
+2026-11-13_04:47:30 162794 on 'Webwood Spider': 222031=115, 199547=174
+2026-11-13_04:47:41 162794 on 'Webwood Spider': 222031=112, 199547=84

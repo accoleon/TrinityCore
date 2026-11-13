@@ -1,0 +1,12 @@
+# Item 954 acceptance (after the fix, this boot; run with --since-boot). The per-cast ratio (>= 90% of
+# casts with a strike spellhit within 1 s) is count.py's table: after-level35.out / after-level24.out.
+# the correction loaded for an existing effect index
+log "Spell effect info correction specified for non-existing effect \d+ of spell 201427" == 0
+# Annihilation casts (Chaos Strike 162794 overridden while Metamorphosis applies)
+log Bots.log "DEBUGElrond cast 162794 -> 201427" >= 15
+# the main-hand strike 227518 and the off-hand strike 201428 deal damage to the target
+log Bots.log "spellhit: Elrond guid 45 spell 227518 -> Webwood Spider amount [1-9]" >= 15
+log Bots.log "spellhit: Elrond guid 45 spell 201428 -> Webwood Spider amount [1-9]" >= 15
+# Demon's Bite 344859 -> 162243 accepted casts and its damage lines
+log Bots.log "rotation cast spell 344859 on" >= 15
+log Bots.log "spellhit: Elrond guid 45 spell 162243 -> Webwood Spider amount [1-9]" >= 15
