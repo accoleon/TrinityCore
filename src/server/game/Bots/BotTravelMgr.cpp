@@ -1370,6 +1370,10 @@ namespace
     /// A walk hop that does not get this much closer within ROUTED_WALK_STALL_MS (out of combat) is stuck.
     constexpr float ROUTED_WALK_PROGRESS_YD = 3.0f;
     constexpr uint32 ROUTED_WALK_STALL_MS = 45000;
+    // Item 967: within one walk hop, the nav link watchdog rule (progress = moving, a nav link leg restarts the watchdog)
+    // holds this long from the hop's first nav link leg; past it, the distance rule and ROUTED_WALK_STALL_MS stop a bot
+    // that keeps planning link legs or circles wider than ROUTED_WALK_PROGRESS_YD.
+    constexpr uint32 ROUTED_NAV_LINK_WINDOW_MS = 120000;
     /// A walk tick this long after the previous one means another layer drove the bot meanwhile (a retreat, a rest,
     /// the step's objective): the watchdog restarts from where the bot is now (item 814).
     constexpr uint32 ROUTED_WALK_GAP_MS = 3000;
@@ -1446,6 +1450,7 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.WalkBestMs = 0;
     trip.WalkTickMs = 0;
     trip.WalkNavLink = false;
+    trip.WalkNavLinkSinceMs = 0;
     trip.WalkHeld = false;
 }
 
@@ -1557,6 +1562,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         trip.WalkBest = 0.0f;
         trip.WalkTickMs = 0;
         trip.WalkNavLink = false;
+        trip.WalkNavLinkSinceMs = 0;
         trip.WalkHeld = false;
         trip.ActionDone = false;
         trip.ActionMs = 0;
@@ -1589,6 +1595,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         trip.WalkBest = 0.0f;
         trip.WalkTickMs = 0;
         trip.WalkNavLink = false;
+        trip.WalkNavLinkSinceMs = 0;
         trip.WalkHeld = false;
         trip.ActionDone = false;
         trip.ActionMs = 0;
@@ -1785,13 +1792,20 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         // Item 967: a nav link's legs lead to its mouth, which can lie away from the hop's point (the Trade District street's
         // way round to the Stormwind flight master's stair foot, then the climb: 45 s and more without nearing Dungar
         // Longdrink 352). While such a leg runs, progress is the bot moving ROUTED_WALK_PROGRESS_YD from where it last
-        // progressed (a bot standing or circling in place still stalls); a nav link leg issued, or the first plain leg
-        // after one, restarts the watchdog from where the bot is.
+        // progressed (a bot standing in place still stalls); a nav link leg issued, or the first plain leg after one,
+        // restarts the watchdog from where the bot is. Both hold for ROUTED_NAV_LINK_WINDOW_MS from the hop's first nav
+        // link leg, so a bot that keeps planning link legs or circles is still stopped.
         bool navLinkRebase = false;
         if (steer.Issued && (steer.NavLink || trip.WalkNavLink))
         {
-            navLinkRebase = true;
-            trip.WalkNavLink = steer.NavLink;
+            if (!trip.WalkNavLinkSinceMs)
+                trip.WalkNavLinkSinceMs = now;
+            bool const inWindow = getMSTimeDiff(trip.WalkNavLinkSinceMs, now) <= ROUTED_NAV_LINK_WINDOW_MS;
+            navLinkRebase = inWindow;
+            trip.WalkNavLink = steer.NavLink && inWindow;
+        }
+        if (navLinkRebase)
+        {
             BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
                 .Str("change", "rebase").Str("why", steer.NavLink ? "nav_link_leg" : "nav_link_done").UInt("gap_ms", gap)
                 .Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs).Emit();

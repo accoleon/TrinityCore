@@ -335,6 +335,7 @@ struct BotTravelTrip
     bool WalkHeld = false;                  // combat or a cast held the watchdog on the last tick
     bool WalkNavLink = false;               // item 967: the last issued leg was a nav link's approach or hop
     float WalkAnchorX = 0.0f, WalkAnchorY = 0.0f;   // item 967: where the bot stood when the watchdog last saw progress
+    uint32 WalkNavLinkSinceMs = 0;          // item 967: the hop's first nav link leg (ROUTED_NAV_LINK_WINDOW_MS runs from it)
     uint32 MountMs = 0;                     // the walk executor's last mount attempt (TryStartMount)
     BotTravelMgr::PlanHop EdgeHop;
     // Item 825: what the event log last wrote for this trip - the trip_open (closed by CloseTrip), its hop and the walk
