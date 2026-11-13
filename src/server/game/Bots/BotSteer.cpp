@@ -332,6 +332,22 @@ namespace
     };
     std::unordered_map<ObjectGuid, NavLinkPending> NavLinkPendingHops;   // under StateLock
 
+    // Item 967: a link approach the bot is walking, for one target. The street's way round to the Stormwind flight
+    // master's stair foot leads away from Dungar Longdrink 352 (a corridor of more than the 74-polygon cap): part way,
+    // the mesh's own INCOMPLETE path back to the ramp under the platform ends nearer the target than the bot stands,
+    // and the direct check would turn the bot back there. While the approach holds (same map, the target within
+    // NAV_LINK_APPROACH_TARGET_YD, until UntilMs), PlanNavLink asks the mouths without that check; a hop, a refusal
+    // of every mouth or another target ends it.
+    constexpr uint32 NAV_LINK_APPROACH_MS = 120000;
+    constexpr float NAV_LINK_APPROACH_TARGET_YD = 2.0f;
+    struct NavLinkApproach
+    {
+        uint32 MapId = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        uint32 UntilMs = 0;
+    };
+    std::unordered_map<ObjectGuid, NavLinkApproach> NavLinkApproaches;   // under StateLock
+
     BotEvent NavLinkCrossRow(Player const* bot, NavLinkPending const& p, char const* result, float distance)
     {
         BotEvent ev("Travel", "navlink", "cross");
@@ -371,6 +387,7 @@ namespace
         uint32 Points = 0;
         float PathLen = 0.0f;
         bool Capped = false;            // the approach walks a corridor cut at the polygon cap, to its end
+        bool Approaching = false;       // an earlier approach to this target held: the direct check was not asked
         std::string Kind;
     };
 
@@ -412,7 +429,21 @@ namespace
 
         // A link helps when its far side's path ends closer to the target than the bot stands now.
         float const botGap = bot->GetExactDist(x, y, z);
-        if (!stalled)
+        bool approaching = false;
+        {
+            std::lock_guard<std::mutex> lock(StateLock);
+            auto const it = NavLinkApproaches.find(bot->GetGUID());
+            if (it != NavLinkApproaches.end())
+            {
+                NavLinkApproach const& a = it->second;
+                approaching = a.MapId == bot->GetMapId() && now < a.UntilMs
+                    && std::fabs(a.X - x) <= NAV_LINK_APPROACH_TARGET_YD && std::fabs(a.Y - y) <= NAV_LINK_APPROACH_TARGET_YD
+                    && std::fabs(a.Z - z) <= NAV_LINK_APPROACH_TARGET_YD;
+                if (!approaching)
+                    NavLinkApproaches.erase(it);
+            }
+        }
+        if (!stalled && !approaching)
         {
             PathGenerator direct(bot);
             direct.CalculatePath(x, y, z, false);
@@ -539,6 +570,18 @@ namespace
             plan = candidate;
             found = true;
         }
+        {
+            std::lock_guard<std::mutex> lock(StateLock);
+            if (found && !plan.Hop)
+            {
+                // The deadline is set by the first approach to this target, not pushed on by each call.
+                if (!approaching)
+                    NavLinkApproaches[bot->GetGUID()] = { bot->GetMapId(), x, y, z, now + NAV_LINK_APPROACH_MS };
+            }
+            else
+                NavLinkApproaches.erase(bot->GetGUID());
+        }
+        plan.Approaching = approaching;
         return found;
     }
 }
@@ -1081,6 +1124,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 .Real("leg_x", plan.X).Real("leg_y", plan.Y).Real("leg_z", plan.Z)
                 .Real("far_x", plan.FarX).Real("far_y", plan.FarY).Real("far_z", plan.FarZ)
                 .Real("bot_gap", plan.BotGap).Real("far_gap", plan.FarGap).Bool("capped", plan.Capped)
+                .Bool("approaching", plan.Approaching)
                 .Str("tries", triesSoFar).Str("refused", refused).Emit();
             BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
@@ -1674,6 +1718,7 @@ void BotSteer::Forget(ObjectGuid guid)
     States.erase(guid);
     BlockedRuns.erase(guid);
     NavLinkPendingHops.erase(guid);
+    NavLinkApproaches.erase(guid);
 }
 
 bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)
