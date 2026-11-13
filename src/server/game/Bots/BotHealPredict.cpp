@@ -169,7 +169,7 @@ void BotHealPredict::Update(uint32 diff)
                 kept = _entries.size();
             }
             if (pruned)
-                TC_LOG_DEBUG("bots", "Bot heal prediction: pruned {} damage window(s) idle for over {} ms, {} kept", pruned, uint32(WINDOW_MS), kept);
+                BotEvent("Debug", "heal", "prune").By("framework").UInt("pruned", pruned).UInt("idle_ms", uint32(WINDOW_MS)).UInt("kept", kept).Emit();
         }
     }
 

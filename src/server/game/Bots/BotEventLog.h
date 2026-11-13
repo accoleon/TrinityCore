@@ -77,7 +77,7 @@ class TC_GAME_API BotEventLog
 {
 public:
     /// Bump with every change to the tables or to an event's fields.
-    static constexpr int32 SCHEMA_VERSION = 3;
+    static constexpr int32 SCHEMA_VERSION = 4;
 
     /// One bound value of a span statement. `Run` binds the current run id.
     struct SqlVal

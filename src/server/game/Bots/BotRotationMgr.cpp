@@ -2161,7 +2161,7 @@ namespace BotRotationDsl
             while (pct > seen && !largest.compare_exchange_weak(seen, pct, std::memory_order_relaxed))
             { }
             if (pct > seen)
-                TC_LOG_DEBUG("bots", "Bot '{}' incoming_pct: new largest {}% on '{}' within {} ms", bot->GetName(), pct, unit->GetName(), ms);
+                BotEvent("Debug", "heal", "incoming_largest").Bot(bot).UInt("pct", uint64(pct)).Str("unit", unit->GetName()).UInt("within_ms", uint64(ms)).Emit();
             return pct;
         }
 
@@ -4950,7 +4950,7 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
                 ? float(e.target.hostilRandom.maxDist) : 0.0f;
             uint32 splitOver = 1;
             float const share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, int32(e.GetTargetType()), maxDist, splitOver);
-            if (bot)
+            if (bot && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
                 LogPredictedCast(bot, enemy, p.Info->Id, p.Source, e.event_id, int32(e.GetTargetType()), p.DueMs, p.LandMs,
                     p.HpPct, uint32(e.event.minMaxRepeat.max), p.DrainPctPerSec, group, maxDist);
             if (share <= 0.0f)
@@ -5037,14 +5037,14 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
         : smartTarget == SMART_TARGET_HOSTILE_RANDOM ? "random hostile"
         : smartTarget == SMART_TARGET_HOSTILE_RANDOM_NOT_TOP ? "random hostile not top"
         : "area";
-    std::string const health = std::string_view(source) == "health_pct"
-        ? Trinity::StringFormat(" (health {:.2f}%, band <= {}%, drain {:.3f}%/s)", hpPct, bandPct, drainPctPerSec) : std::string();
-    TC_LOG_DEBUG("bots", "Bot '{}' enemy timer: '{}' (entry {}) {} event {} spell {}{} - cast in {:.1f} s, lands in {:.1f} s; {} -> {}{}",
-        bot->GetName(), caster->GetName(), caster->GetEntry(), source, eventId, spellId, health,
-        float(dueMs) / 1000.0f, float(landMs) / 1000.0f, how,
-        count > 1 && (smartTarget == SMART_TARGET_HOSTILE_RANDOM || smartTarget == SMART_TARGET_HOSTILE_RANDOM_NOT_TOP)
-            ? Trinity::StringFormat("split over {}: ", count) : std::string(),
-        victims.empty() ? "nobody in the party" : victims);
+    BotEvent ev("Combat", "heal", "enemy_timer");
+    ev.Bot(bot).Str("caster", caster->GetName()).UInt("entry", caster->GetEntry()).Str("source", source).UInt("event", eventId)
+        .UInt("spell", spellId).UInt("cast_ms", dueMs).UInt("land_ms", landMs).Str("target_kind", how);
+    if (std::string_view(source) == "health_pct")
+        ev.Real("health_pct", hpPct).UInt("band_pct", bandPct).Real("drain_pct_per_sec", drainPctPerSec);
+    if (count > 1 && (smartTarget == SMART_TARGET_HOSTILE_RANDOM || smartTarget == SMART_TARGET_HOSTILE_RANDOM_NOT_TOP))
+        ev.UInt("split_over", count);
+    ev.UInt("victim_count", count).Str("victims", victims.empty() ? std::string("nobody in the party") : victims).Emit();
 }
 
 float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out) const
