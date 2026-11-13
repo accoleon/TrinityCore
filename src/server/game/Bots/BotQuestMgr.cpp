@@ -15240,7 +15240,27 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
 
         bool const aimed = (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
         float const castReach = std::max(spellInfo->GetMaxRange(false), 50.0f);
+        // An area spell (Throw Torch: TARGET_UNIT_DEST_AREA_ENTRY, 5 yd) hits every listed creature around its point: the
+        // attacker whose area covers the most attackers is aimed at, the nearest of those first.
+        float areaRadius = 0.0f;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA)
+                areaRadius = std::max(areaRadius, effect.CalcRadius(vehicle, SpellTargetIndex::TargetA).Max);
+            if (effect.TargetB.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA)
+                areaRadius = std::max(areaRadius, effect.CalcRadius(vehicle, SpellTargetIndex::TargetB).Max);
+        }
+        auto covered = [&](Unit const* center)
+        {
+            uint32 n = 0;
+            for (Unit const* other : attackers)
+                if (std::find(entries.begin(), entries.end(), other->GetEntry()) != entries.end()
+                    && (other == center || (areaRadius > 0.0f && center->GetExactDist(other) <= areaRadius)))
+                    ++n;
+            return n;
+        };
         Unit* target = nullptr;
+        uint32 targetCovers = 0;
         for (Unit* const attacker : attackers)
         {
             if (std::find(entries.begin(), entries.end(), attacker->GetEntry()) == entries.end())
@@ -15252,8 +15272,15 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
                 continue;
             bool const inRange = aimed ? InServerSpellRange(vehicle, attacker, spellInfo)
                                        : IsInSpellReach(vehicle, attacker, spellInfo, castReach);
-            if (inRange && (!target || vehicle->GetExactDistSq(attacker) < vehicle->GetExactDistSq(target)))
+            if (!inRange)
+                continue;
+            uint32 const covers = covered(attacker);
+            if (!target || covers > targetCovers
+                || (covers == targetCovers && vehicle->GetExactDistSq(attacker) < vehicle->GetExactDistSq(target)))
+            {
                 target = attacker;
+                targetCovers = covers;
+            }
         }
         if (!target || vehicle->GetSpellHistory()->HasCooldown(spellInfo))
             continue;
@@ -15263,10 +15290,11 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
             continue;
         if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
             state.VehicleTargetSkip[target->GetGUID()] = nowMs;
-        TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at its attacker '{}' (entry {}, on the {}, exact {:.1f} yd; rider attackers {}, vehicle attackers {}) for quest {} ({}): {}",
+        TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at its attacker '{}' (entry {}, {}, on the {}, exact {:.1f} yd, area covers {}; rider attackers {}, vehicle attackers {}, rider hp {:.0f}%) for quest {} ({}): {}",
             bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(),
-            target->GetVictim() == vehicle ? "vehicle" : target->GetVictim() == bot ? "rider" : "ride",
-            vehicle->GetExactDist(target), uint32(bot->getAttackers().size()), uint32(vehicle->getAttackers().size()), questId,
+            target->GetGUID().ToString(), target->GetVictim() == vehicle ? "vehicle" : target->GetVictim() == bot ? "rider" : "ride",
+            vehicle->GetExactDist(target), targetCovers, uint32(bot->getAttackers().size()), uint32(vehicle->getAttackers().size()),
+            bot->GetHealthPct(), questId,
             !quest ? "no quest" : bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE ? "open" : "done",
             result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
         if (result == SPELL_CAST_OK)
@@ -15378,8 +15406,8 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // Hit or refused (out of range, out of sight), the target is not aimed at again for a while.
             if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
                 state.VehicleTargetSkip[target->GetGUID()] = nowMs;
-            TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at '{}' (entry {}, {:.1f} yd, exact {:.1f} yd) from ({:.1f}, {:.1f}, {:.1f}) for quest {}: {}",
-                bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(),
+            TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at '{}' (entry {}, {}, {:.1f} yd, exact {:.1f} yd) from ({:.1f}, {:.1f}, {:.1f}) for quest {}: {}",
+                bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(),
                 vehicle->GetDistance(target), vehicle->GetExactDist(target), vehicle->GetPositionX(), vehicle->GetPositionY(),
                 vehicle->GetPositionZ(), questId, result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
             if (result == SPELL_CAST_OK)
