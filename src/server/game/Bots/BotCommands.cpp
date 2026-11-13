@@ -1234,8 +1234,19 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
-        Player* target = bot;
-        if (targetName && *targetName != "self")
+        Unit* target = bot;
+        if (targetName && targetName->starts_with("creature:"))
+        {
+            // creature:<entry>: the nearest alive creature of that entry within 40 yd of the bot.
+            target = bot->FindNearestCreature(uint32(std::strtoul(std::string(targetName->substr(9)).c_str(), nullptr, 10)), 40.0f, true);
+            if (!target)
+            {
+                handler->SendSysMessage(Trinity::StringFormat("No creature '{}' near '{}'.", *targetName, botName));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+        }
+        else if (targetName && *targetName != "self")
         {
             target = ObjectAccessor::FindConnectedPlayerByName(*targetName);
             if (!target)
@@ -1252,7 +1263,7 @@ public:
             bot->SetHealth(std::max<uint64>(1, CalculatePct(bot->GetMaxHealth(), *stageHpPct)));
             bot->SetPower(POWER_MANA, bot->GetMaxPower(POWER_MANA));
             bot->SetPower(POWER_HOLY_POWER, 3);
-            if (target != bot && target->GetMapId() == bot->GetMapId())
+            if (target != bot && target->GetTypeId() == TYPEID_PLAYER && target->GetMapId() == bot->GetMapId())
                 target->UpdatePosition(bot->GetPositionX() + 2.0f, bot->GetPositionY(), bot->GetPositionZ() + 0.5f, bot->GetOrientation(), true);
             bot->RemoveAurasDueToSpell(384376); bot->RemoveAurasDueToSpell(31884); // Avenging Wrath adds healing; strip so the base is stable
             bot->InterruptNonMeleeSpells(true);
