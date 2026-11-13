@@ -2154,7 +2154,15 @@ namespace BotRotationDsl
                 ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Heal);
             if (ms <= 0)
                 return 0;
-            return int64(sBotRotationMgr->IncomingCastPct(bot, unit, uint32(ms)));
+            int64 const pct = int64(sBotRotationMgr->IncomingCastPct(bot, unit, uint32(ms)));
+            // The largest value the gate has answered since boot, for reading how close a pull came to a threshold.
+            static std::atomic<int64> largest{ 0 };
+            int64 seen = largest.load(std::memory_order_relaxed);
+            while (pct > seen && !largest.compare_exchange_weak(seen, pct, std::memory_order_relaxed))
+            { }
+            if (pct > seen)
+                TC_LOG_DEBUG("bots", "Bot '{}' incoming_pct: new largest {}% on '{}' within {} ms", bot->GetName(), pct, unit->GetName(), ms);
+            return pct;
         }
 
         /// One gate. The mapping of each name onto an engine fact is the table above; the pointer
