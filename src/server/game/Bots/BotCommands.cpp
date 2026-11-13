@@ -82,7 +82,6 @@ EndScriptData */
 #include "Util.h"
 #include "World.h"
 #include "WorldSession.h"
-void Item467Probe(std::string const&, std::string const&);
 #include <algorithm>
 #include <charconv>
 #include <cstring>
@@ -601,7 +600,6 @@ public:
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
             { "delete", HandleBotsDeleteCommand, rbac::RBAC_PERM_COMMAND_BOTS_DELETE, Console::Yes },
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::Yes },
-            { "itemsrc467", HandleBotsItemSrc467Command, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "stuck", HandleBotsStuckCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "target", HandleBotsTargetCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
@@ -864,13 +862,6 @@ public:
         handler->PSendSysMessage("Bot pool covers %u/%u Alliance race/class combination(s).", coverage.Covered, coverage.Total);
         for (std::pair<uint8, uint8> const& pair : coverage.Missing)
             handler->PSendSysMessage("Missing: race %u class %u", uint32(pair.first), uint32(pair.second));
-        return true;
-    }
-
-    static bool HandleBotsItemSrc467Command(ChatHandler* handler, std::string idFile, std::string outFile)
-    {
-        Item467Probe(idFile, outFile);
-        handler->PSendSysMessage("itemsrc467 probe done");
         return true;
     }
 
