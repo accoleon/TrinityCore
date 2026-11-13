@@ -1,0 +1,5 @@
+# item 968: a Troll hunter staged at Troll Starter step_order 78 (index 183) reaches Kijara 37969 and turns in 24622.
+# Run with --since-boot on the fixed binary (0859d68048): 2 arm A + 2 arm B fresh-bot runs.
+log Bots.log "Trohunt.*route stop: hop_failed" == 0
+log Bots.log "Trohunt.*kill step 189 \(step_order 80" >= 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Trohunt' AND r.quest = 24622" == 1
