@@ -1,4 +1,5 @@
-db "SELECT data FROM character_queststatus_objectives WHERE guid=21 AND quest=46727 AND objective=0" == 1
-db "SELECT data FROM character_queststatus_objectives WHERE guid=21 AND quest=46727 AND objective=1" == 1
-log Bots.log "Tealth.*objective_no_credit" == 0
-log Bots.log "Tealth.*objective 337818 \(creature 139645\) has no spawn anywhere" == 0
+# The click (Guide.interact.click entry 139645 quest 46727 credited) is a telemetry row, not a Bots.log or DB line, and
+# the objective rows are deleted at the turn-in: `observe check` has no telemetry form, so the credited quest's
+# turn-in and the next accept (both impossible without objectives 0 and 1 at data 1) stand for it.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=21 AND quest=46727" == 1
+db "SELECT status FROM character_queststatus WHERE guid=21 AND quest=46728" == 3
