@@ -573,6 +573,7 @@ private:
     ObjectGuid _hazardRefusedSource;
     bool _hazardAvoidActive = false;
     bool _hazardHasMove = false;
+    ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish
     float _hazardMoveX = 0.0f;
     float _hazardMoveY = 0.0f;
     /// Start of the current death/ghost recovery, 0 when alive.
