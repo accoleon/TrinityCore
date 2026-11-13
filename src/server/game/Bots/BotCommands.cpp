@@ -2017,7 +2017,7 @@ public:
         }
 
         if (StringEqualI(subcommand, "reload"))
-            sBotDungeonMgr->LoadNavLinks();
+            sBotDungeonMgr->LoadNavLinks(true);
 
         std::vector<uint32> const maps = sBotDungeonMgr->GetNavLinkMaps();
         if (maps.empty())

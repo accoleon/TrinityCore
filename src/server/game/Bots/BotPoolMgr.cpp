@@ -89,12 +89,11 @@ void BotPoolMgr::Initialize()
 
     if (!_active)
     {
-        TC_LOG_INFO("bots", "Bot pool inactive (Bot.AutoLogin.Min = 0, Max = 0); roster holds {} bot(s)", _roster.size());
+        BotEvent("Debug", "startup", "pool").Bool("active", false).UInt("roster", _roster.size()).Emit();
         return;
     }
 
-    TC_LOG_INFO("bots", "Bot pool enabled (Bot.AutoLogin.Min = {}, Max = {}); roster holds {} bot(s)",
-        _min, _max, _roster.size());
+    BotEvent("Debug", "startup", "pool").Bool("active", true).UInt("min", _min).UInt("max", _max).UInt("roster", _roster.size()).Emit();
 
     EnsureMinimumRoster();
     StartPool();
@@ -268,7 +267,7 @@ void BotPoolMgr::AdoptExistingBots()
     } while (accounts->NextRow());
 
     if (adopted)
-        TC_LOG_INFO("bots", "Bot pool adopted {} existing bot character(s) from '{}' into the roster", adopted, email);
+        BotEvent("Debug", "startup", "pool_adopted").UInt("adopted", adopted).Str("email", email).Emit();
 }
 
 void BotPoolMgr::AdoptAccount(uint32 gameAccountId, uint32& adopted)
@@ -528,7 +527,7 @@ void BotPoolMgr::StartPool()
             ++started;
     }
 
-    TC_LOG_INFO("bots", "Bot pool brought {} of {} bot(s) online at startup", started, target);
+    BotEvent("Debug", "startup", "pool_online").UInt("started", started).UInt("target", target).Emit();
 }
 
 void BotPoolMgr::Reconcile()
@@ -543,7 +542,6 @@ void BotPoolMgr::Reconcile()
         // releases it, and dropping the hold is what parks it again here.
         if (!entry.Enabled && !entry.Staged && !IsBotHeld(entry.Guid) && sBotMgr->IsBotLoggedIn(entry.Guid))
         {
-            TC_LOG_INFO("bots", "Bot '{}' is disabled in the roster but online; logging it out", BotName(entry.Guid));
             sBotMgr->LogoutBot(entry.Guid, "roster_disabled", "framework");
         }
     }
@@ -618,8 +616,6 @@ void BotPoolMgr::Reconcile()
         {
             // Max is a hard cap: a bot beyond it is logged out (Max was lowered,
             // or an operator logged in a higher-guid bot by hand).
-            TC_LOG_INFO("bots", "Bot '{}' is online beyond Bot.AutoLogin.Max = {}; logging it out",
-                BotName(guid), _max);
             sBotMgr->LogoutBot(guid, "over_max", "framework");
         }
     }
@@ -669,8 +665,8 @@ void BotPoolMgr::RecordLoginFailure(ObjectGuid guid, LoginState& state, std::str
         return;
     }
 
-    TC_LOG_ERROR("bots", "Bot '{}' login attempt {} failed ({}); retrying in {} s",
-        BotName(guid), state.Failures, reason, state.RetryIn / 1000);
+    BotEvent("Pool", "login", "failed").Guid(guid).By("framework").Str("reason", reason).UInt("attempt", state.Failures)
+        .UInt("retry_s", state.RetryIn / 1000).Emit();
 }
 
 void BotPoolMgr::ParkBot(ObjectGuid guid, std::string const& reason)

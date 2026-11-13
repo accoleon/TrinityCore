@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEventLog.h"
 #include "Spell.h"
 #include "AzeriteEmpoweredItem.h"
 #include "Battlefield.h"
@@ -4382,15 +4383,17 @@ void Spell::update(uint32 difftime)
                 if (CanReleaseEmpowerSpell())
                 {
                     if (Player const* releasePlayer = m_caster->ToPlayer())
-                        TC_LOG_INFO("bots", "empower-release: bot '{}' spell {} cast {} rank {}/{} stage {} by {} elapsed={}ms diff={}ms stages={}/{}/{} min={}ms", releasePlayer->GetName(),
-                            m_spellInfo->Id, m_castId.GetCounter(), m_empower->WantedRank ? uint32(m_empower->WantedRank) : uint32(m_spellInfo->EmpowerStageThresholds.size()),
-                            m_spellInfo->EmpowerStageThresholds.size(), m_empower->CompletedStages,
-                            m_empower->IsReleasedByClient ? "early" : "channel-end",
-                            (m_channelDuration - m_timer), difftime,
-                            m_empower->StageDurations.size() > 0 ? m_empower->StageDurations[0].count() : 0,
-                            m_empower->StageDurations.size() > 1 ? m_empower->StageDurations[1].count() : 0,
-                            m_empower->StageDurations.size() > 2 ? m_empower->StageDurations[2].count() : 0,
-                            m_empower->MinHoldTime.count());
+                        if (releasePlayer->GetSession() && releasePlayer->GetSession()->IsBotSession())
+                            BotEvent("Combat", "rotation", "empower").Bot(releasePlayer).Str("what", "release").UInt("spell", m_spellInfo->Id)
+                                .UInt("cast", m_castId.GetCounter())
+                                .UInt("rank", m_empower->WantedRank ? uint32(m_empower->WantedRank) : uint32(m_spellInfo->EmpowerStageThresholds.size()))
+                                .UInt("ranks", m_spellInfo->EmpowerStageThresholds.size()).UInt("stage", m_empower->CompletedStages)
+                                .Str("by", m_empower->IsReleasedByClient ? "early" : "channel-end")
+                                .Int("elapsed_ms", m_channelDuration - m_timer).Int("diff_ms", difftime)
+                                .Int("stage1_ms", m_empower->StageDurations.size() > 0 ? m_empower->StageDurations[0].count() : 0)
+                                .Int("stage2_ms", m_empower->StageDurations.size() > 1 ? m_empower->StageDurations[1].count() : 0)
+                                .Int("stage3_ms", m_empower->StageDurations.size() > 2 ? m_empower->StageDurations[2].count() : 0)
+                                .Int("min_ms", m_empower->MinHoldTime.count()).Emit();
                     m_empower->IsReleased = true;
                     m_timer = 0;
                     CallScriptEmpowerCompletedHandlers(m_empower->CompletedStages);

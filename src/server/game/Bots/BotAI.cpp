@@ -3382,11 +3382,9 @@ bool BotAI::HandleDungeonDeath(uint32 now)
             auto const ctx = sBotQuestMgr->GetCombatContext(me);
             BotEvent("Combat", "death", "held").Bot(me).Span(ctx.Attempt, ctx.Trip)
                 .Str("rule", "WipeRecovery").Str("reason", "the run this corpse is in is wiping: the cascade goes to the entrance anyway")
-                .UInt("held_ms", elapsedMs).UInt("hold_ms", _dungeonDeathWipeHoldMs).Emit();
+                .UInt("held_ms", elapsedMs).UInt("hold_ms", _dungeonDeathWipeHoldMs).UInt("own_hold_ms", _dungeonDeathHoldMs).Emit();
         }
 
-        TC_LOG_INFO("bots", "Bot '{}': the run it is in is wiping, so the corpse releases in {:.1f} s instead of sitting out the {:.1f} s hold its own death decision set - the wipe's cascade goes to the entrance anyway (roadmap item 251, Bot.Dungeon.WipeDeaths)",
-            me->GetName(), _dungeonDeathWipeHoldMs / 1000.0f, _dungeonDeathHoldMs / 1000.0f);
     }
 
     uint32 const sinceMs = _dungeonDeathWipeMs ? _dungeonDeathWipeMs : _dungeonDeathSinceMs;

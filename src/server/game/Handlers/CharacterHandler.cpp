@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEventLog.h"
 #include "WorldSession.h"
 #include "AccountMgr.h"
 #include "ArenaTeam.h"
@@ -1520,17 +1521,18 @@ void WorldSession::HandleBotPlayerLogin(ObjectGuid guid)
     std::shared_ptr<LoginQueryHolder> holder = std::make_shared<LoginQueryHolder>(GetAccountId(), GetBattlenetAccountId(), guid);
     if (!holder->Initialize())
     {
-        TC_LOG_ERROR("bots", "Bot login: failed to initialize login query holder for {} (account {})", guid.ToString(), GetAccountId());
+        BotEvent("Pool", "login", "holder_failed").Guid(guid).By("framework").UInt("account", GetAccountId()).Emit();
         return;
     }
 
     AddQueryHolderCallback(CharacterDatabase.DelayQueryHolder(holder)).AfterComplete([this](SQLQueryHolderBase const& holder)
     {
-        TC_LOG_INFO("bots", "Bot login holder ready for account {} ({})", GetAccountId(), GetPlayerInfo());
+        BotEvent("Pool", "login", "holder_ready").Guid(static_cast<LoginQueryHolder const&>(holder).GetGuid()).By("framework")
+            .UInt("account", GetAccountId()).Emit();
         HandlePlayerLogin(static_cast<LoginQueryHolder const&>(holder));
     });
 
-    TC_LOG_INFO("bots", "Bot login holder queued for {} (account {})", guid.ToString(), GetAccountId());
+    BotEvent("Pool", "login", "holder_queued").Guid(guid).By("framework").UInt("account", GetAccountId()).Emit();
 }
 
 void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
@@ -1786,7 +1788,8 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
         {
             SpellCastResult const castResult = pCurrChar->CastSpell(pCurrChar, spellId, true);
             if (castResult != SPELL_CAST_OK && IsBotSession())
-                TC_LOG_INFO("bots", "Bot '{}' first login: create spell {} failed: cast result {} (in world {})", pCurrChar->GetName(), spellId, uint32(castResult), pCurrChar->IsInWorld());
+                BotEvent("Pool", "login", "create_spell_failed").Bot(pCurrChar).By("framework").UInt("spell", spellId)
+                    .UInt("result", uint32(castResult)).Bool("in_world", pCurrChar->IsInWorld()).Emit();
         }
 
         // start with every map explored

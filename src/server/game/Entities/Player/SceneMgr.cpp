@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEventLog.h"
 #include "SceneMgr.h"
 #include "BotMgr.h"
 #include "Log.h"
@@ -177,8 +178,7 @@ void SceneMgr::Update()
         if (!HasScene(scene.SceneInstanceID) || !GetPlayer()->IsInWorld())
             continue;
 
-        TC_LOG_INFO("bots", "SceneMgr: bot '{}' completes scene instance {} server-side (no client)",
-            GetPlayer()->GetName(), scene.SceneInstanceID);
+        BotEvent("Guide", "interact", "scene_completed").Bot(GetPlayer()).UInt("scene", scene.SceneInstanceID).Emit();
         OnSceneComplete(scene.SceneInstanceID);
     }
 

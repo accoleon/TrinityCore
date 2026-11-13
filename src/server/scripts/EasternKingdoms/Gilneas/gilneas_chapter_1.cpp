@@ -15,6 +15,7 @@
 * with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "BotEventLog.h"
 #include "ScriptMgr.h"
 #include "CreatureAIImpl.h"
 #include "GameObject.h"
@@ -795,6 +796,24 @@ namespace Exodus
     static constexpr uint32 NpcStagecoachHarness = 43336;
 }
 
+// The Stagecoach lines are Guide.interact.vehicle events about a bot rider; a human rider writes nothing.
+static bool StagecoachBot(WorldObject const* unit)
+{
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    return player && player->GetSession() && player->GetSession()->IsBotSession();
+}
+
+// The bot riding `vehicle` in any seat, or nullptr.
+static Player* StagecoachBotRider(Unit* vehicle)
+{
+    if (Vehicle* kit = vehicle->GetVehicleKit())
+        for (int8 seat = 0; seat < 8; ++seat)
+            if (Unit* passenger = kit->GetPassenger(seat))
+                if (StagecoachBot(passenger))
+                    return passenger->ToPlayer();
+    return nullptr;
+}
+
 // Item 942 gate: the rider is sampled once per second for 45 s after the set-down - who moves it (the exit spline, a
 // leftover transport, the bot's own walk). It runs on the rider's own event queue, so it outlives the harness.
 class StagecoachRiderWatch : public BasicEvent
@@ -807,13 +826,15 @@ public:
         Player* const r = _rider;
         MovementGenerator const* top = r->GetMotionMaster()->GetCurrentMovementGenerator();
         G3D::Vector3 const dest = r->movespline->Finalized() ? G3D::Vector3::zero() : r->movespline->FinalDestination();
-        TC_LOG_INFO("bots", "Stagecoach rider '{}' watch t+{}s at ({:.1f}, {:.1f}, {:.1f}) mm_type {} mm_slot {} mm_prio {} spline_final {} spline_id {} spline_dest ({:.1f}, {:.1f}, {:.1f}) vehicle {} vehicle_base {} trans {} trans_pos ({:.1f}, {:.1f}, {:.1f}) state_move {} movinfo_transport {}",
-            r->GetName(), _sample, r->GetPositionX(), r->GetPositionY(), r->GetPositionZ(),
-            uint32(r->GetMotionMaster()->GetCurrentMovementGeneratorType()), uint32(r->GetMotionMaster()->GetCurrentSlot()),
-            top ? uint32(top->Priority) : 0u, r->movespline->Finalized() ? 1 : 0, r->movespline->GetId(), dest.x, dest.y, dest.z,
-            r->GetVehicle() ? 1 : 0, r->GetVehicleBase() ? r->GetVehicleBase()->GetEntry() : 0u, r->GetTransGUID().ToString(),
-            r->m_movementInfo.transport.pos.GetPositionX(), r->m_movementInfo.transport.pos.GetPositionY(), r->m_movementInfo.transport.pos.GetPositionZ(),
-            r->HasUnitState(UNIT_STATE_MOVE) ? 1 : 0, r->m_movementInfo.transport.guid.IsEmpty() ? 0 : 1);
+        if (StagecoachBot(r))
+            BotEvent("Guide", "interact", "vehicle").Bot(r).Str("what", "rider_watch").UInt("sample_s", _sample)
+                .Int("mm_type", int32(r->GetMotionMaster()->GetCurrentMovementGeneratorType())).Int("mm_slot", int32(r->GetMotionMaster()->GetCurrentSlot()))
+                .UInt("mm_prio", top ? uint32(top->Priority) : 0u).Bool("spline_final", r->movespline->Finalized()).Int("spline_id", r->movespline->GetId())
+                .Real("spline_dest_x", dest.x).Real("spline_dest_y", dest.y).Real("spline_dest_z", dest.z)
+                .Bool("in_vehicle", r->GetVehicle() != nullptr).UInt("vehicle_base", r->GetVehicleBase() ? r->GetVehicleBase()->GetEntry() : 0u)
+                .Str("trans", r->GetTransGUID().ToString()).Real("trans_x", r->m_movementInfo.transport.pos.GetPositionX())
+                .Real("trans_y", r->m_movementInfo.transport.pos.GetPositionY()).Real("trans_z", r->m_movementInfo.transport.pos.GetPositionZ())
+                .Bool("state_move", r->HasUnitState(UNIT_STATE_MOVE)).Bool("movinfo_transport", !r->m_movementInfo.transport.guid.IsEmpty()).Emit();
         if (_sample < 45)
             r->m_Events.AddEventAtOffset(new StagecoachRiderWatch(r, _sample + 1), 1s);
         return true;
@@ -839,8 +860,9 @@ struct npc_stagecoach_harness : public ScriptedAI
         if (GameObject* gate = me->FindNearestGameObject(GoFirstGate, 80.0f))
             gate->UseDoorOrButton(0, false, me);
 
-        TC_LOG_INFO("bots", "Stagecoach harness {} summoned by '{}' at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
-            summoner->GetName(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+        if (StagecoachBot(summoner))
+            BotEvent("Guide", "interact", "vehicle").Bot(summoner->ToPlayer()).Str("what", "harness_summoned")
+                .Str("harness", me->GetGUID().ToString()).Emit();
 
         // The accessories (horses, the caravan and its passengers) board on the next updates; the rider is seated in the
         // caravan once it is on the harness, then the road starts.
@@ -884,8 +906,9 @@ struct npc_stagecoach_harness : public ScriptedAI
             return false;
         if (rider->GetVehicleBase() == caravan)
         {
-            TC_LOG_INFO("bots", "Stagecoach harness {}: '{}' seated in the caravan {} (entry {}) seat {}", me->GetGUID().ToString(),
-                rider->GetName(), caravan->GetGUID().ToString(), caravan->GetEntry(), int32(Exodus::SeatRider));
+            if (StagecoachBot(rider))
+                BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "rider_seated").Str("harness", me->GetGUID().ToString())
+                    .Str("caravan", caravan->GetGUID().ToString()).UInt("caravan_entry", caravan->GetEntry()).Int("seat", Exodus::SeatRider).Emit();
             return true;
         }
         rider->EnterVehicle(caravan, Exodus::SeatRider);
@@ -900,13 +923,13 @@ struct npc_stagecoach_harness : public ScriptedAI
 
         Player* rider = RiderInCaravan();
         Unit* const caravan = Caravan();
-        TC_LOG_INFO("bots", "Stagecoach harness {} node {} at ({:.1f}, {:.1f}, {:.1f}) rider '{}' {} rider_at ({:.1f}, {:.1f}) caravan_at ({:.1f}, {:.1f}) caravan_charmer {} caravan_mover {}",
-            me->GetGUID().ToString(), nodeId, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(),
-            rider ? rider->GetName() : std::string("-"), rider ? "seated" : "not seated",
-            rider ? rider->GetPositionX() : 0.0f, rider ? rider->GetPositionY() : 0.0f,
-            caravan ? caravan->GetPositionX() : 0.0f, caravan ? caravan->GetPositionY() : 0.0f,
-            caravan ? caravan->GetCharmerGUID().ToString() : std::string("-"),
-            caravan && caravan->GetPlayerMovingMe() ? caravan->GetPlayerMovingMe()->GetName() : std::string("-"));
+        if (Player* const owner = ObjectAccessor::GetPlayer(*me, _riderGUID); StagecoachBot(owner))
+            BotEvent("Guide", "interact", "vehicle").Bot(owner).Str("what", "node").Str("harness", me->GetGUID().ToString())
+                .UInt("node", nodeId).Real("harness_x", me->GetPositionX()).Real("harness_y", me->GetPositionY())
+                .Real("harness_z", me->GetPositionZ()).Bool("seated", rider != nullptr)
+                .Real("caravan_x", caravan ? caravan->GetPositionX() : 0.0f).Real("caravan_y", caravan ? caravan->GetPositionY() : 0.0f)
+                .Str("caravan_charmer", caravan ? caravan->GetCharmerGUID().ToString() : std::string("-"))
+                .Str("caravan_mover", caravan && caravan->GetPlayerMovingMe() ? caravan->GetPlayerMovingMe()->GetName() : std::string("-")).Emit();
 
         switch (nodeId)
         {
@@ -925,15 +948,16 @@ struct npc_stagecoach_harness : public ScriptedAI
                 if (rider)
                 {
                     rider->ExitVehicle();
-                    TC_LOG_INFO("bots", "Stagecoach harness {}: '{}' set down at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
-                        rider->GetName(), rider->GetPositionX(), rider->GetPositionY(), rider->GetPositionZ());
+                    BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "set_down").Str("harness", me->GetGUID().ToString()).Emit();
                     StagecoachRiderWatch(rider, 0).Execute(0, 0);
                 }
                 // The road past Liam is ~190 yd (about 20 s): a harness that has not ended its path by then is removed.
                 _scheduler.Schedule(45s, [this](TaskContext /*fallback*/)
                 {
-                    TC_LOG_INFO("bots", "Stagecoach harness {} did not end path {} 45 s after the set-down; despawning at ({:.1f}, {:.1f}, {:.1f})",
-                        me->GetGUID().ToString(), Exodus::PathStagecoach, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+                    if (Player* rider = ObjectAccessor::GetPlayer(*me, _riderGUID); StagecoachBot(rider))
+                        BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "path_timeout").Str("harness", me->GetGUID().ToString())
+                            .UInt("path", Exodus::PathStagecoach).Real("harness_x", me->GetPositionX()).Real("harness_y", me->GetPositionY())
+                            .Real("harness_z", me->GetPositionZ()).Emit();
                     me->DespawnOrUnsummon();
                 });
                 break;
@@ -946,7 +970,9 @@ struct npc_stagecoach_harness : public ScriptedAI
     {
         if (pathId != Exodus::PathStagecoach)
             return;
-        TC_LOG_INFO("bots", "Stagecoach harness {} ended path {}; despawning", me->GetGUID().ToString(), pathId);
+        if (Player* rider = ObjectAccessor::GetPlayer(*me, _riderGUID); StagecoachBot(rider))
+            BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "path_ended").Str("harness", me->GetGUID().ToString())
+                .UInt("path", pathId).Emit();
         _scheduler.CancelAll();
         me->DespawnOrUnsummon(1s);
     }
@@ -959,23 +985,25 @@ struct npc_stagecoach_harness : public ScriptedAI
     // Item 942 player-rider lines: what ends a ride before node 30 (a death, a despawn, a passenger leaving a seat).
     void JustDied(Unit* killer) override
     {
-        TC_LOG_INFO("bots", "Stagecoach {} (entry {}) died at ({:.1f}, {:.1f}, {:.1f}) killer {}", me->GetGUID().ToString(), me->GetEntry(),
-            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), killer ? killer->GetName() : std::string("-"));
+        if (Player* rider = StagecoachBotRider(me))
+            BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "died").Str("vehicle", me->GetGUID().ToString())
+                .UInt("vehicle_entry", me->GetEntry()).Str("killer", killer ? killer->GetName() : std::string("-")).Emit();
     }
 
     void OnDespawn() override
     {
-        TC_LOG_INFO("bots", "Stagecoach {} (entry {}) despawns at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(), me->GetEntry(),
-            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+        if (Player* rider = StagecoachBotRider(me))
+            BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "despawn").Str("vehicle", me->GetGUID().ToString())
+                .UInt("vehicle_entry", me->GetEntry()).Emit();
     }
 
     void PassengerBoarded(Unit* passenger, int8 seatId, bool apply) override
     {
         if (apply || !passenger)
             return;
-        TC_LOG_INFO("bots", "Stagecoach {} (entry {}): passenger '{}' (entry {}) left seat {} at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
-            me->GetEntry(), passenger->GetName(), passenger->GetEntry(), int32(seatId), passenger->GetPositionX(), passenger->GetPositionY(),
-            passenger->GetPositionZ());
+        if (StagecoachBot(passenger))
+            BotEvent("Guide", "interact", "vehicle").Bot(passenger->ToPlayer()).Str("what", "passenger_left").Str("vehicle", me->GetGUID().ToString())
+                .UInt("vehicle_entry", me->GetEntry()).Int("seat", seatId).Emit();
     }
 
     void UpdateAI(uint32 diff) override
@@ -1009,23 +1037,25 @@ struct npc_stagecoach_carriage_exodus : public NullCreatureAI
     // Item 942 player-rider lines: what ends a ride before node 30 (a death, a despawn, a passenger leaving a seat).
     void JustDied(Unit* killer) override
     {
-        TC_LOG_INFO("bots", "Stagecoach {} (entry {}) died at ({:.1f}, {:.1f}, {:.1f}) killer {}", me->GetGUID().ToString(), me->GetEntry(),
-            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), killer ? killer->GetName() : std::string("-"));
+        if (Player* rider = StagecoachBotRider(me))
+            BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "died").Str("vehicle", me->GetGUID().ToString())
+                .UInt("vehicle_entry", me->GetEntry()).Str("killer", killer ? killer->GetName() : std::string("-")).Emit();
     }
 
     void OnDespawn() override
     {
-        TC_LOG_INFO("bots", "Stagecoach {} (entry {}) despawns at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(), me->GetEntry(),
-            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+        if (Player* rider = StagecoachBotRider(me))
+            BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "despawn").Str("vehicle", me->GetGUID().ToString())
+                .UInt("vehicle_entry", me->GetEntry()).Emit();
     }
 
     void PassengerBoarded(Unit* passenger, int8 seatId, bool apply) override
     {
         if (apply || !passenger)
             return;
-        TC_LOG_INFO("bots", "Stagecoach {} (entry {}): passenger '{}' (entry {}) left seat {} at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
-            me->GetEntry(), passenger->GetName(), passenger->GetEntry(), int32(seatId), passenger->GetPositionX(), passenger->GetPositionY(),
-            passenger->GetPositionZ());
+        if (StagecoachBot(passenger))
+            BotEvent("Guide", "interact", "vehicle").Bot(passenger->ToPlayer()).Str("what", "passenger_left").Str("vehicle", me->GetGUID().ToString())
+                .UInt("vehicle_entry", me->GetEntry()).Int("seat", seatId).Emit();
     }
 };
 

@@ -582,8 +582,8 @@ namespace
             for (CreatureData const* data : all)
                 built[data->mapId].push_back({ data->spawnId, data->id, data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY() });
 
-            TC_LOG_INFO("bots.perf", "Bot map spawn index built: {} spawns, {} maps in {} us", all.size(), built.size(),
-                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            BotEvent("Debug", "startup", "map_spawn_index").UInt("spawns", all.size()).UInt("maps", built.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
 
@@ -1980,8 +1980,7 @@ void BotDungeonMgr::LoadEventSummoned()
     QueryResult result = WorldDatabase.Query("SELECT map, entry, source_script FROM instance_event_summoned");
     if (!result)
     {
-        TC_LOG_INFO("bots", "world.instance_event_summoned is empty (or not there): no map excludes a boss from a run's full "
-            "clear, so a run completes on every boss encounter its instance script knows (roadmap items 205/210)");
+        BotEvent("Debug", "startup", "event_summoned").UInt("rows", 0).UInt("maps", 0).Emit();
         return;
     }
 
@@ -1999,16 +1998,14 @@ void BotDungeonMgr::LoadEventSummoned()
         ++rows;
     } while (result->NextRow());
 
-    TC_LOG_INFO("bots", "Loaded {} event-summoned boss row(s) over {} instance map(s) from world.instance_event_summoned: a boss "
-        "whose creature the instance script summons (no static spawn a clientless party could reach), excluded from a run's "
-        "full clear (roadmap items 205/210, decision r8)", rows, uint32(_eventSummoned.size()));
+    BotEvent("Debug", "startup", "event_summoned").UInt("rows", rows).UInt("maps", _eventSummoned.size()).Emit();
 
     for (std::pair<uint32 const, std::vector<EventSummonedBoss>> const& map : _eventSummoned)
-        TC_LOG_INFO("bots", "  map {}: {} boss(es) excluded from a full clear - {}",
-            map.first, uint32(map.second.size()), EventSummonedText(map.first));
+        BotEvent("Debug", "startup", "event_summoned_map").UInt("map", map.first).UInt("bosses", map.second.size())
+            .Str("text", EventSummonedText(map.first)).Emit();
 }
 
-void BotDungeonMgr::LoadNavLinks()
+void BotDungeonMgr::LoadNavLinks(bool reload)
 {
     // Build into a fresh table and swap it in (roadmap item 367): one swap, no
     // window where the table is empty, so a `.bots navlinks reload` can never be
@@ -2052,7 +2049,13 @@ void BotDungeonMgr::LoadNavLinks()
         _navLinks.swap(fresh);
     }
 
-    TC_LOG_INFO("bots", "[NavLinks] loaded {} verified traversal link(s) over {} map(s)", count, uint32(_navLinks.size()));
+    {
+        BotEvent ev("Debug", "startup", "navlinks");
+        ev.Str("phase", reload ? "reload" : "startup").UInt("links", count).UInt("maps", _navLinks.size());
+        if (reload)
+            ev.By("gm");
+        ev.Emit();
+    }
 }
 
 std::vector<BotDungeonMgr::NavLink> const& BotDungeonMgr::GetNavLinks(uint32 mapId) const

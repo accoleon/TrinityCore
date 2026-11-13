@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEventLog.h"
 #include "Spell.h"
 #include "AccountMgr.h"
 #include "AreaTrigger.h"
@@ -3102,10 +3103,9 @@ void Spell::EffectInterruptCast()
     }
 
     if (botKicker)
-        TC_LOG_INFO("bots", "interrupt-outcome: kicker '{}' victim {}/{} cast {} spell {} result {}",
-            botKicker->GetName(), unitTarget->GetEntry(), unitTarget->GetGUID().GetCounter(),
-            enemyCastId.GetCounter(), enemySpellId,
-            interrupted ? "interrupted" : (sawCast ? "not-interruptible" : "not-casting"));
+        BotEvent("Combat", "rotation", "interrupt_outcome").Bot(botKicker).UInt("victim_entry", unitTarget->GetEntry())
+            .UInt("victim_guid", unitTarget->GetGUID().GetCounter()).UInt("cast", enemyCastId.GetCounter()).UInt("spell", enemySpellId)
+            .Str("result", interrupted ? "interrupted" : (sawCast ? "not-interruptible" : "not-casting")).Emit();
 }
 
 void Spell::EffectSummonObjectWild()
@@ -4995,10 +4995,12 @@ void Spell::EffectQuestStart()
             if (player->CanAddQuest(quest, false))
             {
                 player->AddQuestAndCheckCompletion(quest, player);
-                TC_LOG_INFO("bots", "Bot '{}' accepted quest {} offered by spell {}", player->GetName(), quest->GetQuestId(), m_spellInfo->Id);
+                BotEvent("Guide", "quest", "spell_offer").Bot(player).Str("result", "accepted").UInt("quest", quest->GetQuestId())
+                    .UInt("spell", m_spellInfo->Id).Emit();
             }
             else
-                TC_LOG_INFO("bots", "Bot '{}' cannot take quest {} offered by spell {}", player->GetName(), quest->GetQuestId(), m_spellInfo->Id);
+                BotEvent("Guide", "quest", "spell_offer").Bot(player).Str("result", "cannot_take").UInt("quest", quest->GetQuestId())
+                    .UInt("spell", m_spellInfo->Id).Emit();
         }
         else
             player->PlayerTalkClass->SendQuestGiverQuestDetails(quest, player->GetGUID(), true, false);

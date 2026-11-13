@@ -16,6 +16,7 @@
  */
 
 
+#include "BotEventLog.h"
 #include "BotGuideCondition.h"
 #include "AchievementMgr.h"
 #include "ConditionMgr.h"
@@ -330,11 +331,12 @@ void LoadBotConditions()
         } while (r->NextRow());
     }
     for (auto const& [kind, n] : unknownKinds)
-        TC_LOG_WARN("bots", "Bot conditions: unknown condition kind '{}' on {} row(s); it evaluates unknown", kind, n);
+        BotEvent("Debug", "startup", "conditions").Str("problem", "unknown_kind").Str("kind", kind).UInt("rows", n).Emit();
     for (auto const& [owner, n] : unknownOwners)
-        TC_LOG_WARN("bots", "Bot conditions: unknown owner '{}' on {} row(s) skipped", owner, n);
-    TC_LOG_INFO("bots", "Bot conditions: loaded {} row(s) for owner guide ({} condition(s)), {} row(s) for owner travel ({} condition(s)), {} unknown kind(s) in {} ms",
-        rows[0], ConditionStore[0].size(), rows[1], ConditionStore[1].size(), unknownKinds.size(), getMSTimeDiff(t0, getMSTime()));
+        BotEvent("Debug", "startup", "conditions").Str("problem", "unknown_owner").Str("owner", owner).UInt("rows", n).Emit();
+    BotEvent("Debug", "startup", "conditions").UInt("guide_rows", rows[0]).UInt("guide_conditions", ConditionStore[0].size())
+        .UInt("travel_rows", rows[1]).UInt("travel_conditions", ConditionStore[1].size()).UInt("unknown_kinds", unknownKinds.size())
+        .UInt("ms", getMSTimeDiff(t0, getMSTime())).Emit();
 }
 
 BotConditionRows const* FindBotCondition(BotConditionOwner owner, uint32 condId)
@@ -539,5 +541,5 @@ void BotGuideCondMaybeLogCounters()
     uint64 n = RowsSinceLog.load(std::memory_order_relaxed);
     if (n < 500 || !RowsSinceLog.compare_exchange_strong(n, 0))
         return;
-    TC_LOG_INFO("bots", "Guide conditions (kind=true/false/unknown): {}", BotGuideCondCounterSummary());
+    BotEvent("Debug", "perf", "guide_conditions").Str("counts", BotGuideCondCounterSummary()).Emit();
 }

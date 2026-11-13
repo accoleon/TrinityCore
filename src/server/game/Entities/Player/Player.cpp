@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEventLog.h"
 #include "Player.h"
 #include "BotAI.h"
 #include "AreaTrigger.h"
@@ -1217,12 +1218,12 @@ bool Player::TeleportTo(TeleportLocation const& teleportLocation, TeleportToOpti
     if (GetSession() && GetSession()->IsBotSession() && teleportLocation.Location.GetMapId() != GetMapId())
     {
         TransportBase* const transport = GetTransport();
-        TC_LOG_INFO("bots", "Bot '{}' MAP CHANGE {} ({:.0f},{:.0f},{:.0f}) -> {} ({:.0f},{:.0f},{:.0f}) options 0x{:X} spell {} alive {} transport {} casting {}",
-            GetName(), GetMapId(), GetPositionX(), GetPositionY(), GetPositionZ(),
-            teleportLocation.Location.GetMapId(), teleportLocation.Location.GetPositionX(), teleportLocation.Location.GetPositionY(),
-            teleportLocation.Location.GetPositionZ(), uint32(options), teleportSpellId, IsAlive(),
-            transport ? transport->GetTransportGUID().ToString() : std::string("none"),
-            GetCurrentSpell(CURRENT_GENERIC_SPELL) ? GetCurrentSpell(CURRENT_GENERIC_SPELL)->GetSpellInfo()->Id : 0u);
+        BotEvent("Travel", "executor", "map_change").Bot(this).UInt("from_map", GetMapId())
+            .UInt("to_map", teleportLocation.Location.GetMapId()).Real("to_x", teleportLocation.Location.GetPositionX())
+            .Real("to_y", teleportLocation.Location.GetPositionY()).Real("to_z", teleportLocation.Location.GetPositionZ())
+            .UInt("options", uint32(options)).UInt("spell", teleportSpellId).Bool("alive", IsAlive())
+            .Str("transport", transport ? transport->GetTransportGUID().ToString() : std::string("none"))
+            .UInt("casting", GetCurrentSpell(CURRENT_GENERIC_SPELL) ? GetCurrentSpell(CURRENT_GENERIC_SPELL)->GetSpellInfo()->Id : 0u).Emit();
     }
 
     if (!MapManager::IsValidMapCoord(teleportLocation.Location))
@@ -33805,8 +33806,9 @@ namespace
             if (!retired && !leftBehind)
                 continue;
 
-            TC_LOG_INFO("bots", "Chromie Time: removing the {} {} intro quest {} from the log (player {})",
-                retired ? "retired" : "incomplete", intro.ExpansionId, questId, player->GetName());
+            if (player->GetSession() && player->GetSession()->IsBotSession())
+                BotEvent("Guide", "selection", "chromie").Bot(player).Str("what", "intro_quest_removed")
+                    .Str("state", retired ? "retired" : "incomplete").Int("expansion", intro.ExpansionId).UInt("quest", questId).Emit();
 
             // The core's own abandon path takes the quest's provided source item back with the row
             // (`WorldSession::HandleQuestLogRemoveQuest` calls `TakeQuestSourceItem`); a bare
@@ -33856,8 +33858,9 @@ void Player::OfferChromieTimeIntroQuest(int32 expansionId)
         if (GetQuestStatus(questId) != QUEST_STATUS_NONE || !CanTakeQuest(quest, false))
             return;
 
-        TC_LOG_INFO("bots", "Chromie Time: offering the era's intro quest {} '{}' (player {})",
-            questId, quest->GetLogTitle(), GetName());
+        if (GetSession() && GetSession()->IsBotSession())
+            BotEvent("Guide", "selection", "chromie").Bot(this).Str("what", "intro_quest_offered")
+                .UInt("quest", questId).Str("title", quest->GetLogTitle()).Emit();
         AddQuestAndCheckCompletion(quest, nullptr);
         return;
     }
@@ -33889,7 +33892,7 @@ void Player::CastChromieTimeSpell(int32 expansionId)
             if (SpellEffectEntry const* effect = sSpellEffectStore.LookupEntry(i))
                 if (effect->Effect == SPELL_EFFECT_SET_CHROMIE_TIME && !spells.count(effect->EffectMiscValue[0]))
                     spells[effect->EffectMiscValue[0]] = effect->ID;
-        TC_LOG_INFO("bots", "Chromie Time: {} timeline selection spell(s) indexed from the client data", spells.size());
+        BotEvent("Debug", "startup", "chromie_spells").UInt("indexed", spells.size()).Emit();
         return spells;
     }();
 
@@ -33902,8 +33905,9 @@ void Player::CastChromieTimeSpell(int32 expansionId)
         return;
     }
 
-    TC_LOG_INFO("bots", "Chromie Time: casting selection spell {} for record {} (player {})",
-        itr->second, expansionId, GetName());
+    if (GetSession() && GetSession()->IsBotSession())
+        BotEvent("Guide", "selection", "chromie").Bot(this).Str("what", "selection_spell")
+            .UInt("spell", itr->second).Int("record", expansionId).Emit();
     CastSpell(this, itr->second, true);
 
     // The timeline's *own* spell is the client-visible half of the selection: every
@@ -33914,16 +33918,18 @@ void Player::CastChromieTimeSpell(int32 expansionId)
     if (UIChromieTimeExpansionInfoEntry const* entry = sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId)))
         if (entry->SpellID > 0)
         {
-            TC_LOG_INFO("bots", "Chromie Time: casting the timeline's visual spell {} (record {}, player {})",
-                entry->SpellID, expansionId, GetName());
+            if (GetSession() && GetSession()->IsBotSession())
+                BotEvent("Guide", "selection", "chromie").Bot(this).Str("what", "timeline_visual")
+                    .Int("spell", entry->SpellID).Int("record", expansionId).Emit();
             CastSpell(this, uint32(entry->SpellID), true);
         }
 
     // The way back has no record to read a spell from, so its animation is the one fixed id above.
     if (expansionId <= 0 && sSpellMgr->GetSpellInfo(CHROMIE_PRESENT_VISUAL_SPELL, DIFFICULTY_NONE))
     {
-        TC_LOG_INFO("bots", "Chromie Time: casting the 'return to the present' visual spell {} (player {})",
-            CHROMIE_PRESENT_VISUAL_SPELL, GetName());
+        if (GetSession() && GetSession()->IsBotSession())
+            BotEvent("Guide", "selection", "chromie").Bot(this).Str("what", "present_visual")
+                .UInt("spell", CHROMIE_PRESENT_VISUAL_SPELL).Emit();
         CastSpell(this, CHROMIE_PRESENT_VISUAL_SPELL, true);
     }
 

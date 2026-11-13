@@ -242,14 +242,14 @@ void BotMgr::Initialize()
 
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {
-        TC_LOG_INFO("bots", "Bot framework disabled (Bot.Enabled = 0)");
+        BotEvent("Debug", "startup", "framework").Bool("enabled", false).Emit();
         return;
     }
 
     if (sBotPoolMgr->IsActive())
         return;
 
-    TC_LOG_INFO("bots", "Bot framework enabled, spawning test bot...");
+    BotEvent("Debug", "startup", "framework").Bool("enabled", true).Bool("test_bot", true).Emit();
     SpawnTestBot();
 }
 
@@ -1587,14 +1587,14 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
 
     if (IsBotLoggedIn(guid))
     {
-        TC_LOG_INFO("bots", "Bot '{}' is already logged in", guid.ToString());
+        BotEvent("Pool", "login", "refused").Guid(guid).By(by).Str("reason", "already_logged_in").UInt("account", gameAccountId).Emit();
         return true;
     }
 
     std::string gameAccountName;
     if (!AccountMgr::GetName(gameAccountId, gameAccountName))
     {
-        TC_LOG_ERROR("bots", "Cannot resolve name for game account {}", gameAccountId);
+        BotEvent("Pool", "login", "refused").Guid(guid).By(by).Str("reason", "no_account_name").UInt("account", gameAccountId).Emit();
         return false;
     }
 
@@ -2218,8 +2218,7 @@ void BotMgr::LoadBotProblems()
         } while (result->NextRow());
     }
 
-    TC_LOG_INFO("bots", "Bot problem ledger loaded {} known quest defect(s) ({} closed by a fix)",
-        uint32(_botProblems.size()), uint32(_closedProblems.size()));
+    BotEvent("Debug", "startup", "problem_ledger").UInt("known", _botProblems.size()).UInt("closed", _closedProblems.size()).Emit();
 }
 
 bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::string const& detail,
@@ -2244,13 +2243,7 @@ bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::
         {
             if (quest->IsAutoPush())
             {
-                // Say it once per quest: the answer cannot change while the server
-                // runs, and the caller may retry its step every tick.
-                static std::set<uint32> reported;
-                if (reported.insert(questId).second)
-                    TC_LOG_INFO("bots", "Not recording a quest defect for {} ('{}'): the core auto-pushes it at login "
-                        "(FlagsEx AUTO_PUSH), so no guide runs it and it has nothing to be turned in at",
-                        questId, quest->GetLogTitle());
+                // The caller's Guide.quest.problem event says it (recorded = false).
                 return false;
             }
         }
@@ -2259,17 +2252,14 @@ bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::
     if (!sConfigMgr->GetBoolDefault("Bot.Questing.LogProblems", true))
     {
         // Persistence off (a noisy investigation): the defect is still visible in
-        // the log, only the ledger rows are suppressed - and nothing is remembered
+        // the event (recorded = false), only the ledger rows are suppressed - and nothing is remembered
         // as known, so HasQuestProblem stays an honest answer.
-        TC_LOG_ERROR("bots", "Quest defect (quest {}, reason {}, kind {}, race {}, class {}, guide '{}' step {}): {}",
-            questId, reason, problemType, uint32(race), uint32(botClass), guideKey, stepIndex, detail);
         return false;
     }
 
-    bool firstSighting;
     {
         std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
-        firstSighting = _botProblems.insert(MakeProblemKey(questId, reason, race, botClass)).second;
+        _botProblems.insert(MakeProblemKey(questId, reason, race, botClass));
     }
 
     // One statement for both cases: the insert creates the row (occurrences = 1),
@@ -2286,13 +2276,6 @@ bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::
     stmt->setUInt32(6, stepIndex);
     stmt->setString(7, problemType);
     CharacterDatabase.Execute(stmt);
-
-    if (firstSighting)
-        TC_LOG_ERROR("bots", "Quest defect (quest {}, reason {}, kind {}, race {}, class {}, guide '{}' step {}): {}",
-            questId, reason, problemType, uint32(race), uint32(botClass), guideKey, stepIndex, detail);
-    else
-        TC_LOG_DEBUG("bots", "Known quest defect hit again (quest {}, reason {}, race {}, class {}): {}",
-            questId, reason, uint32(race), uint32(botClass), detail);
 
     return true;
 }
@@ -2485,13 +2468,13 @@ void BotMgr::HandleGroupChat(Player* sender, Group* group, std::string const& ms
         {
             BotGoal const goal = GetBotGoal(member);
             reply = Trinity::StringFormat("My current goal is {}.", GetBotGoalName(goal));
-            TC_LOG_INFO("bots", "Bot '{}' answered 'state goal' in group chat with '{}'", member->GetName(), GetBotGoalName(goal));
+            BotEvent("Debug", "test", "chat_state").Bot(member).Str("asked", "goal").Str("answer", GetBotGoalName(goal)).Emit();
         }
         else
         {
             std::string const rotation = sBotRotationMgr->GetRotationName(member);
             reply = Trinity::StringFormat("My current rotation is {}.", rotation);
-            TC_LOG_INFO("bots", "Bot '{}' answered 'state rotation' in group chat with '{}'", member->GetName(), rotation);
+            BotEvent("Debug", "test", "chat_state").Bot(member).Str("asked", "rotation").Str("answer", rotation).Emit();
         }
 
         // Speak in the same channel the command arrived on, as the bot.
@@ -2687,14 +2670,20 @@ void BotMgr::ResolveChromieTimePolicy()
     _chromieTimeExpansion = resolved;
     _chromieTimeSetting = setting;
 
+    // The first resolution is the boot's; a later one is a config reload.
+    static bool s_chromieResolved = false;
+    BotEvent ev("Debug", "startup", "chromie_policy");
+    ev.Str("phase", s_chromieResolved ? "reload" : "startup").Str("setting", setting);
+    s_chromieResolved = true;
     if (!valid)
-        TC_LOG_ERROR("bots", "Bot.ChromieTime.Expansion '{}' is not a timeline of this client; bots stay out of Chromie Time", setting);
+        ev.Str("problem", "not_a_timeline");
     else if (resolved)
-        TC_LOG_INFO("bots", "Bot Chromie Time: timeline {} ({}) for every bot from level {} up", resolved,
-            Player::GetChromieTimeEraName(uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(uint32(resolved))->ExpansionMask)),
-            uint32(Player::ChromieTimeMinLevel));
+        ev.Int("timeline", resolved)
+            .Str("era", Player::GetChromieTimeEraName(uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(uint32(resolved))->ExpansionMask)))
+            .UInt("min_level", uint32(Player::ChromieTimeMinLevel));
     else
-        TC_LOG_INFO("bots", "Bot Chromie Time: disabled (Bot.ChromieTime.Expansion = '{}')", setting);
+        ev.Bool("disabled", true);
+    ev.Emit();
 }
 
 void BotMgr::EnsureChromieTime(Player* bot)
@@ -2818,7 +2807,7 @@ void BotMgr::SpawnTestBot()
     BotCreationResult result = CreateBot(name, race, charClass, gender, useNPE, error);
     if (!result.Ok())
     {
-        TC_LOG_ERROR("bots", "Test bot '{}' could not be created: {}", name, error);
+        BotEvent("Debug", "startup", "test_bot").Str("problem", "create_failed").Str("name", name).Str("error", error).Emit();
         return;
     }
 

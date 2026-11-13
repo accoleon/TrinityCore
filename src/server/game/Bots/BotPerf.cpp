@@ -16,6 +16,7 @@
  */
 
 #include "BotPerf.h"
+#include "BotEventLog.h"
 #include "Config.h"
 #include "Log.h"
 #include "StringFormat.h"
@@ -112,6 +113,18 @@ std::string FormatLine(char const* name, uint32_t online, uint32_t windowSeconds
         s.MaxNs / 1000, corePct);
 }
 
+// One BOTPERF window of one timer as a Debug.perf.window event: the fields FormatLine prints.
+void EmitWindow(char const* name, uint32_t online, uint32_t windowSeconds, double elapsedSeconds, Snapshot const& s)
+{
+    double const totalUs = static_cast<double>(s.TotalNs) / 1000.0;
+    double const meanUs = s.Calls ? totalUs / static_cast<double>(s.Calls) : 0.0;
+    double const corePct = elapsedSeconds > 0.0 ? totalUs / (elapsedSeconds * 1e6) * 100.0 : 0.0;
+    BotEvent("Debug", "perf", "window").Str("timer", name).UInt("bots", online).UInt("window_s", windowSeconds)
+        .UInt("calls", s.Calls).UInt("acted", s.Acted).UInt("total_us", s.TotalNs / 1000).Real("mean_us", meanUs)
+        .UInt("p50_us", PercentileUpperUs(s, 0.50)).UInt("p95_us", PercentileUpperUs(s, 0.95))
+        .UInt("p99_us", PercentileUpperUs(s, 0.99)).UInt("max_us", s.MaxNs / 1000).Real("core_pct", corePct).Emit();
+}
+
 void ReloadConfig()
 {
     bool const enable = sConfigMgr->GetBoolDefault("Bot.Perf.Enable", false, true);
@@ -122,6 +135,11 @@ void ReloadConfig()
         window = MAX_WINDOW_S;
     s_windowSeconds.store(window, std::memory_order_relaxed);
 
+    // The first config read is the boot's; a later one is a reload.
+    static bool s_configRead = false;
+    char const* const phase = s_configRead ? "reload" : "startup";
+    s_configRead = true;
+
     if (enable == IsEnabled())
         return;
 
@@ -130,7 +148,7 @@ void ReloadConfig()
         ResetTimers();
         s_windowOpen = false;           // Update opens the first window on its next call
         g_enabled.store(true, std::memory_order_relaxed);
-        TC_LOG_INFO("bots.perf", "BotPerf enabled (Bot.Perf.WindowSeconds = {})", window);
+        BotEvent("Debug", "startup", "perf").Str("phase", phase).Bool("enabled", true).UInt("window_s", window).Emit();
     }
     else
     {
@@ -138,7 +156,7 @@ void ReloadConfig()
         s_windowOpen = false;
         std::lock_guard<std::mutex> lock(s_lastMutex);
         s_lastLines.clear();
-        TC_LOG_INFO("bots.perf", "BotPerf disabled");
+        BotEvent("Debug", "startup", "perf").Str("phase", phase).Bool("enabled", false).Emit();
     }
 }
 
@@ -176,10 +194,8 @@ void Update(uint32_t onlineBots)
         if (!snap.Calls)
             continue;
         lines.push_back(FormatLine(Name(static_cast<Id>(i)), onlineBots, window, elapsedS, snap));
+        EmitWindow(Name(static_cast<Id>(i)), onlineBots, window, elapsedS, snap);
     }
-
-    for (std::string const& line : lines)
-        TC_LOG_INFO("bots.perf", "{}", line);
 
     std::lock_guard<std::mutex> lock(s_lastMutex);
     s_lastLines = std::move(lines);

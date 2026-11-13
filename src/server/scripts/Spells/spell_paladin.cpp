@@ -21,6 +21,7 @@
  * Scriptnames of files in this file should be prefixed with "spell_pal_".
  */
 
+#include "BotEventLog.h"
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
@@ -2937,8 +2938,9 @@ class spell_pal_divine_toll : public SpellScript
     void CastAt(Player* caster, uint32 spellId, Unit* target)
     {
         caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-        TC_LOG_DEBUG("bots", "divine-toll-cast caster={} src={} spell={} target={}",
-            caster->GetName(), GetSpellInfo()->Id, spellId, target->GetGUID().ToString());
+        if (caster->GetSession() && caster->GetSession()->IsBotSession())
+            BotEvent("Combat", "rotation", "divine_toll").Bot(caster).Str("what", "cast").UInt("source_spell", GetSpellInfo()->Id)
+            .UInt("spell", spellId).Str("target", target->GetGUID().ToString()).Emit();
     }
 
     void DispatchToll(Player* caster)
@@ -2966,9 +2968,9 @@ class spell_pal_divine_toll : public SpellScript
             if (holyPower > 0)
                 caster->ModifyPower(POWER_HOLY_POWER, holyPower);
         }
-        if (holyPower > 0)
-            TC_LOG_DEBUG("bots", "divine-toll-power caster={} targets={} holypower={}->{}",
-                caster->GetName(), targets.size(), powerBefore, caster->GetPower(POWER_HOLY_POWER));
+        if (holyPower > 0 && caster->GetSession() && caster->GetSession()->IsBotSession())
+            BotEvent("Combat", "rotation", "divine_toll").Bot(caster).Str("what", "power").UInt("targets", targets.size())
+                .Int("holy_power_from", powerBefore).Int("holy_power_to", caster->GetPower(POWER_HOLY_POWER)).Emit();
     }
 
     void DispatchPulse(Player* caster)

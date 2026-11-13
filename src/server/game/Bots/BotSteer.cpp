@@ -1659,11 +1659,6 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
         ? (bot->NearTeleportTo(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), bot->GetOrientation()), true)
         : bot->TeleportTo(to);
 
-    TC_LOG_INFO("bots", "Bot '{}' Travel.underworld.recovered trigger={} map={} from={:.1f},{:.1f},{:.1f} ground_z={:.2f} floor_below={:.2f} "
-        "nearest_poly_dist={:.1f} method={} to={:.1f},{:.1f},{:.1f} to_map={}{}",
-        bot->GetName(), trigger, mapId, fx, fy, fz, probe.GroundZ, probe.FloorBelow,
-        probe.Nearest.Found ? probe.Nearest.Dist : -1.0f, method, to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(),
-        to.GetMapId(), ok ? "" : " (the core refused the teleport)");
     BotEvent("Travel", "underworld", "recovered").Bot(bot).Str("trigger", trigger).UInt("map", mapId)
         .Str("from", Trinity::StringFormat("{:.1f},{:.1f},{:.1f}", fx, fy, fz))
         .Real("ground_z", probe.GroundZ).Real("floor_below", probe.FloorBelow)

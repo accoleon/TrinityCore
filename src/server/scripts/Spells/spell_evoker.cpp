@@ -21,6 +21,7 @@
  * Scriptnames of files in this file should be prefixed with "spell_evo_".
  */
 
+#include "BotEventLog.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "BotCombatMetrics.h"
@@ -385,8 +386,10 @@ public:
         if (sBotCombatMetrics->IsEmpowerDebug() && GetCaster()->IsPlayer())
         {
             Aura const* hot = GetCaster()->GetAura(SPELL_EVOKER_DREAM_BREATH_HEAL);
-            TC_LOG_INFO("bots", "empower-payload: cast {} spell {} rank {} pct {} caster-aura-duration {}ms",
-                GetSpell()->m_castId.GetCounter(), GetSpellInfo()->Id, completedStageCount, durationPct, hot ? hot->GetMaxDuration() : -1);
+            if (GetCaster()->ToPlayer()->GetSession()->IsBotSession())
+                BotEvent("Combat", "rotation", "empower").Bot(GetCaster()->ToPlayer()).Str("what", "dream_breath_payload")
+                    .UInt("cast", GetSpell()->m_castId.GetCounter()).UInt("spell", GetSpellInfo()->Id).Int("rank", completedStageCount)
+                    .Int("pct", durationPct).Int("caster_aura_ms", hot ? hot->GetMaxDuration() : -1).Emit();
         }
     }
 
@@ -438,8 +441,10 @@ public:
         for (Unit* ally : allies)
             caster->CastSpell(ally, SPELL_EVOKER_SPIRITBLOOM_BOUNCE_HEAL, args);
         if (sBotCombatMetrics->IsEmpowerDebug() && caster->IsPlayer())
-            TC_LOG_INFO("bots", "empower-payload: cast {} spell {} rank {} targets-healed {}",
-                GetSpell()->m_castId.GetCounter(), GetSpellInfo()->Id, completedStageCount, 1 + allies.size());
+            if (caster->ToPlayer()->GetSession()->IsBotSession())
+                BotEvent("Combat", "rotation", "empower").Bot(caster->ToPlayer()).Str("what", "spiritbloom_payload")
+                    .UInt("cast", GetSpell()->m_castId.GetCounter()).UInt("spell", GetSpellInfo()->Id).Int("rank", completedStageCount)
+                    .UInt("targets_healed", 1 + allies.size()).Emit();
     }
 
     void Register() override
@@ -499,8 +504,10 @@ class spell_evo_eternity_surge_damage : public SpellScript
     {
         spell_evo_eternity_surge::data const* params = std::any_cast<spell_evo_eternity_surge::data>(&GetSpell()->m_customArg);
         if (sBotCombatMetrics->IsEmpowerDebug() && params && GetCaster()->IsPlayer() && GetHitUnit())
-            TC_LOG_INFO("bots", "empower-payload: cast {} spell {} rank {} hit {}", params->CastSeq, GetSpellInfo()->Id,
-                params->EmpowerLevel, GetHitUnit()->GetGUID().ToString());
+            if (GetCaster()->ToPlayer()->GetSession()->IsBotSession())
+                BotEvent("Combat", "rotation", "empower").Bot(GetCaster()->ToPlayer()).Str("what", "eternity_surge_hit")
+                    .UInt("cast", params->CastSeq).UInt("spell", GetSpellInfo()->Id).Int("rank", params->EmpowerLevel)
+                    .Str("hit", GetHitUnit()->GetGUID().ToString()).Emit();
     }
 
     void Register() override
@@ -537,8 +544,10 @@ public:
             .AddSpellMod(SPELLVALUE_DURATION_PCT, 100 * dotTicks)
             .SetCustomArg(data{ .EmpowerLevel = completedStageCount }));
         if (sBotCombatMetrics->IsEmpowerDebug() && GetCaster()->IsPlayer())
-            TC_LOG_INFO("bots", "empower-payload: cast {} spell {} rank {} dot-ticks {}",
-                GetSpell()->m_castId.GetCounter(), GetSpellInfo()->Id, completedStageCount, int32(dotTicks));
+            if (GetCaster()->ToPlayer()->GetSession()->IsBotSession())
+                BotEvent("Combat", "rotation", "empower").Bot(GetCaster()->ToPlayer()).Str("what", "fire_breath_payload")
+                    .UInt("cast", GetSpell()->m_castId.GetCounter()).UInt("spell", GetSpellInfo()->Id).Int("rank", completedStageCount)
+                    .Int("dot_ticks", int32(dotTicks)).Emit();
     }
 
     void Register() override

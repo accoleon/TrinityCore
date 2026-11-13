@@ -114,7 +114,8 @@ void BotVendorMgr::Load()
         } while (result->NextRow());
     }
 
-    TC_LOG_INFO("bots", "Bot vendor index: {} vendors ({} repair, {} patrolling) on {} maps", total, repair, moving, _byMap.size());
+    BotEvent("Debug", "startup", "vendor_index").UInt("vendors", total).UInt("repair", repair).UInt("patrolling", moving)
+        .UInt("maps", _byMap.size()).Emit();
 }
 
 BotVendorMgr::Spawn const* BotVendorMgr::FindNearest(Player const* bot, bool wantRepair, float* distance,

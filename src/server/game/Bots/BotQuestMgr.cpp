@@ -564,8 +564,8 @@ namespace
                 built[data->id].push_back({ data->mapId, data->spawnPoint.GetPositionX(),
                     data->spawnPoint.GetPositionY(), data->spawnPoint.GetPositionZ() });
 
-            TC_LOG_INFO("bots.perf", "Bot creature spawn index built: {} spawns, {} entries in {} us", all.size(), built.size(),
-                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            BotEvent("Debug", "startup", "creature_spawn_index").UInt("spawns", all.size()).UInt("entries", built.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
         return index;
@@ -2622,8 +2622,8 @@ namespace
         {
             auto const start = std::chrono::steady_clock::now();
             BotLootStoreIndex built = BuildBotLootStoreIndex(LootTemplates_Creature);
-            TC_LOG_INFO("bots.perf", "Bot creature loot index built: {} items, {} references in {} us", built.Direct.size(),
-                built.ViaRef.size(), std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            BotEvent("Debug", "startup", "creature_loot_index").UInt("items", built.Direct.size()).UInt("references", built.ViaRef.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
         return index;
@@ -2635,8 +2635,8 @@ namespace
         {
             auto const start = std::chrono::steady_clock::now();
             BotLootStoreIndex built = BuildBotLootStoreIndex(LootTemplates_Gameobject);
-            TC_LOG_INFO("bots.perf", "Bot gameobject loot index built: {} items, {} references in {} us", built.Direct.size(),
-                built.ViaRef.size(), std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            BotEvent("Debug", "startup", "gameobject_loot_index").UInt("items", built.Direct.size()).UInt("references", built.ViaRef.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
         return index;
@@ -2668,8 +2668,8 @@ namespace
             for (auto* map : { &built.ItemToRefs, &built.RefToRefs })
                 for (auto& pair : *map)
                     SortUnique(pair.second);
-            TC_LOG_INFO("bots.perf", "Bot reference loot index built: {} items, {} references in {} us", built.ItemToRefs.size(),
-                built.RefToRefs.size(), std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            BotEvent("Debug", "startup", "reference_loot_index").UInt("items", built.ItemToRefs.size()).UInt("references", built.RefToRefs.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
         return index;
@@ -2736,8 +2736,8 @@ namespace
             std::unordered_set<uint32> built;
             for (auto const& pair : *sObjectMgr->GetGameObjectQuestItemMap())
                 built.insert(pair.second.begin(), pair.second.end());
-            TC_LOG_INFO("bots.perf", "Bot gameobject quest item index built: {} items in {} us", built.size(),
-                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            BotEvent("Debug", "startup", "gameobject_quest_item_index").UInt("items", built.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
         return items.contains(itemId);
@@ -2764,8 +2764,8 @@ namespace
                     built[item].push_back(key.first);
             for (auto& pair : built)
                 SortUnique(pair.second);
-            TC_LOG_INFO("bots.perf", "Bot creature quest item index built: {} items in {} us", built.size(),
-                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            BotEvent("Debug", "startup", "creature_quest_item_index").UInt("items", built.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
 
@@ -3471,8 +3471,8 @@ namespace
                     built[diffPair.second.LootID].push_back(entry);
             for (auto& pair : built)
                 SortUnique(pair.second);
-            TC_LOG_INFO("bots.perf", "Bot creature loot id index built: {} loot ids in {} us", built.size(),
-                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            BotEvent("Debug", "startup", "creature_loot_id_index").UInt("loot_ids", built.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
         return index;
@@ -3700,8 +3700,8 @@ namespace
                         built[credit].push_back(entry);
             for (auto& pair : built)
                 SortUnique(pair.second);
-            TC_LOG_INFO("bots.perf", "Bot kill credit index built: {} credit entries in {} us", built.size(),
-                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            BotEvent("Debug", "startup", "kill_credit_index").UInt("credit_entries", built.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
         return index;
@@ -4371,7 +4371,7 @@ namespace
                 e.WaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault(prefix + "WaitSeconds", 0))) * IN_MILLISECONDS;
                 if (e.Maps.empty() || e.Quests.empty())
                 {
-                    TC_LOG_ERROR("bots", "Bot start fast-forward: start '{}' has no Maps or no Quests; ignored", e.Name);
+                    BotEvent("Debug", "startup", "start_fast_forward").Str("problem", "no_maps_or_quests").Str("start", e.Name).Emit();
                     continue;
                 }
                 c.Starts.push_back(std::move(e));
@@ -4383,9 +4383,9 @@ namespace
                 std::string maps;
                 for (uint32 m : e.Maps)
                     maps += (maps.empty() ? "" : " ") + std::to_string(m);
-                TC_LOG_INFO("bots", "Bot start fast-forward: start '{}' map(s) {} -> {} quest(s), intro wait {} s, Alliance dest {}, Horde dest {}",
-                    e.Name, maps, e.Quests.size(), e.WaitMs / IN_MILLISECONDS,
-                    c.HasDest[0] ? c.Dest[0].ToString() : "<none>", c.HasDest[1] ? c.Dest[1].ToString() : "<none>");
+                BotEvent("Debug", "startup", "start_fast_forward").Str("start", e.Name).Str("maps", maps).UInt("quests", e.Quests.size())
+                    .UInt("intro_wait_s", e.WaitMs / IN_MILLISECONDS).Str("alliance_dest", c.HasDest[0] ? c.Dest[0].ToString() : "<none>")
+                    .Str("horde_dest", c.HasDest[1] ? c.Dest[1].ToString() : "<none>").Emit();
             }
             return c;
         }();
@@ -4754,8 +4754,6 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         // (item 497).
         state.RouteTravelActive = true;
         state.RouteTravelLogMs = 0;
-        TC_LOG_INFO("bots", "Bot '{}' resumed guide '{}' on map {}; travelling there first",
-            bot->GetName(), route->Key, resumeMap);
     }
 
     {
@@ -4771,7 +4769,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         BotEvent("Guide", "cursor", "resumed").Bot(bot).Str("guide", route->Key)
             .UInt("step", step).UInt("steps", route->Steps.size())
             .UInt("zygor_step", at ? at->Order : 0u).Str("action", at ? ActionName(at->Action) : "-")
-            .UInt("quest_id", at ? at->QuestId : 0u)
+            .UInt("quest_id", at ? at->QuestId : 0u).UInt("step_map", StepTargetMap(route, step))
             .Str("cursor", !cursor || cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE ? "raw_index"
                 : cursor->StepOrder == BOT_ROUTE_STEP_ORDER_END ? "route_end" : "step_order")
             .Emit();
@@ -5093,10 +5091,6 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
         .UInt("water", job.Water).UInt("cast_ticks", job.CastTicks).UInt("overhang", job.Overhang).UInt("solid_hit", job.SolidHit)
         .UInt("fly_calls", job.Flying).UInt("walk_calls", job.Walking).UInt("hold_calls", job.Holding)
         .UInt("ms", now - job.StartMs).Bool("mounted", bot->IsMounted()).Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying()).Emit();
-    TC_LOG_INFO("bots", "Bot '{}' moveto {}: d2 left {:.1f}, legs {} (path 81: {}, grounded {}, dry {}), below_ground {} (on 81: {}), water {}, solid_hit {}, {} ms",
-        bot->GetName(), outcome, std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y),
-        haveLegs ? legs.Legs : 0, haveLegs ? legs.Legs81 : 0, haveLegs ? legs.Legs81Ground : 0, haveLegs ? legs.Legs81Dry : 0,
-        job.BelowGround, job.BelowGround81, job.Water, job.SolidHit, now - job.StartMs);
     std::lock_guard<std::mutex> lock(_moveToMutex);
     _moveTo.erase(bot->GetGUID());
     return true;
@@ -5723,15 +5717,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             BotGuideStepDefect const* defect = DeadStepDefect(*state.Route, state.Step, viaGiver);
             if (!defect)
                 break;
-            if (viaGiver)
-                TC_LOG_INFO("bots", "Bot '{}' guide '{}' step {} talk to npc {} goes with the dead row of quest {} in the same step; skipped before any travel or search",
-                    bot->GetName(), state.Route->Key, step.Order, step.NpcId, defect->QuestId);
-            else
-                TC_LOG_INFO("bots", "Bot '{}' guide '{}' step {} quest {} is dead ({}: {}); skipped before any travel or search",
-                    bot->GetName(), state.Route->Key, step.Order, step.QuestId, defect->Kind, defect->Detail);
             BotEvent ev("Guide", "step", "skipped");
             ev.Bot(bot).Str("guide", state.Route->Key).UInt("step", state.Step).UInt("zygor_step", step.Order)
-                .Str("action", ActionName(step.Action)).UInt("quest", viaGiver ? defect->QuestId : step.QuestId).Str("kind", defect->Kind);
+                .Str("action", ActionName(step.Action)).UInt("quest", viaGiver ? defect->QuestId : step.QuestId).Str("kind", defect->Kind)
+                .Str("detail", defect->Detail).Bool("via_giver", viaGiver);
             if (viaGiver)
                 ev.UInt("giver", step.NpcId);
             ev.Emit();
@@ -6805,8 +6794,7 @@ void BotQuestMgr::LoadStoppedBots()
     if (stale)
         CharacterDatabase.DirectExecute(Trinity::StringFormat(
             "DELETE FROM bot_stopped WHERE build <> '{}'", escaped).c_str());
-    TC_LOG_INFO("bots", "Bot stops: deleted {} bot_stopped row(s) written by another build (this build {})",
-        stale, build);
+    BotEvent("Debug", "startup", "stops_cleanup").UInt("deleted", stale).Str("build", build).Emit();
 
     std::lock_guard<std::mutex> lock(_stopMutex);
     _stopped.clear();
@@ -6816,12 +6804,11 @@ void BotQuestMgr::LoadStoppedBots()
         {
             Field* f = result->Fetch();
             _stopped.insert(ObjectGuid::Create<HighGuid::Player>(f[0].GetUInt64()));
-            TC_LOG_INFO("bots", "Bot stops: guid {} stays stopped at {} step {} ({})",
-                f[0].GetUInt64(), f[1].GetString(), f[2].GetUInt32(), f[3].GetString());
+            BotEvent("Debug", "startup", "stops_row").UInt("bot_guid", f[0].GetUInt64()).Str("guide", f[1].GetString())
+                .UInt("step", f[2].GetUInt32()).Str("reason", f[3].GetString()).Emit();
         } while (result->NextRow());
     }
-    TC_LOG_INFO("bots", "Bot stops: {} bot(s) stopped; the pool does not log them in until `.bots resume`",
-        uint32(_stopped.size()));
+    BotEvent("Debug", "startup", "stops").UInt("stopped", _stopped.size()).Emit();
 }
 
 bool BotQuestMgr::IsStepStopped(ObjectGuid guid) const
@@ -8206,7 +8193,7 @@ void BotQuestMgr::ConvertRouteCursors()
         "JOIN characters c ON c.guid = r.guid WHERE r.step_order IS NULL AND r.guide_key <> ''");
     if (!result)
     {
-        TC_LOG_INFO("bots", "Bot route cursors: none without a step_order (nothing to convert)");
+        BotEvent("Debug", "startup", "route_cursors").UInt("converted", 0).UInt("unknown_route", 0).UInt("past_end", 0).Emit();
         return;
     }
 
@@ -8227,15 +8214,15 @@ void BotQuestMgr::ConvertRouteCursors()
         if (!route)
         {
             ++unknownRoute;
-            TC_LOG_INFO("bots", "Bot route cursor: '{}' (guid {}) guide '{}' is not loaded; its index {} stays the fallback",
-                name, guid, key, index);
+            BotEvent("Debug", "startup", "route_cursors").Str("problem", "guide_not_loaded").Str("name", name).UInt("bot_guid", guid)
+                .Str("guide", key).UInt("index", index).Emit();
             continue;
         }
         if (index > route->Steps.size())
         {
             ++pastEnd;
-            TC_LOG_INFO("bots", "Bot route cursor: '{}' (guid {}) index {} is past the end of '{}' ({} rows); left as is",
-                name, guid, index, key, uint32(route->Steps.size()));
+            BotEvent("Debug", "startup", "route_cursors").Str("problem", "index_past_end").Str("name", name).UInt("bot_guid", guid)
+                .Str("guide", key).UInt("index", index).UInt("rows", route->Steps.size()).Emit();
             continue;
         }
 
@@ -8246,15 +8233,17 @@ void BotQuestMgr::ConvertRouteCursors()
         if (index < route->Steps.size())
         {
             BotGuideStep const& at = route->Steps[index];
-            TC_LOG_INFO("bots", "Bot route cursor: '{}' (guid {}) '{}' index {} -> Zygor step {} ({} quest {}, row id {})",
-                name, guid, key, index, order, ActionName(at.Action), at.QuestId, at.StepId);
+            BotEvent("Debug", "startup", "route_cursor").Str("name", name).UInt("bot_guid", guid).Str("guide", key).UInt("index", index)
+                .UInt("zygor_step", order).Str("action", ActionName(at.Action)).UInt("quest", at.QuestId).UInt("row_id", at.StepId).Emit();
         }
         else
-            TC_LOG_INFO("bots", "Bot route cursor: '{}' (guid {}) '{}' index {} -> route end", name, guid, key, index);
+        {
+            BotEvent("Debug", "startup", "route_cursor").Str("name", name).UInt("bot_guid", guid).Str("guide", key).UInt("index", index)
+                .Str("to", "route_end").Emit();
+        }
     } while (result->NextRow());
 
-    TC_LOG_INFO("bots", "Bot route cursors: {} converted from a raw index to a Zygor step, {} on a guide not loaded, {} past a guide's end",
-        converted, unknownRoute, pastEnd);
+    BotEvent("Debug", "startup", "route_cursors").UInt("converted", converted).UInt("unknown_route", unknownRoute).UInt("past_end", pastEnd).Emit();
 }
 
 uint32 BotQuestMgr::ApplyStepJumps(Player* bot, State& state)
@@ -8316,14 +8305,9 @@ void BotQuestMgr::TakeStepJump(Player* bot, State& state, BotGuideStepJump const
     uint32 const from = state.Step;
     uint32 const target = jump.HasTargetOrder ? route->IndexOfOrder(jump.TargetOrder) : uint32(route->Steps.size());
     ++state.JumpCount;
-    TC_LOG_INFO("bots", "Bot '{}' guide '{}' Zygor step {} jump {} ({}{}{}) to {}",
-        bot->GetName(), route->Key, fromOrder, jump.Ord, why, detail.empty() ? "" : ": ", detail,
-        !jump.HasTargetOrder ? "guide '" + jump.TargetGuide + "'"
-            : target >= route->Steps.size() ? std::string("the guide's end")
-            : Trinity::StringFormat("Zygor step {} '{}' (row {})", route->Steps[target].Order, jump.Label, target));
     BotEvent("Guide", "step", "jump").Bot(bot).Str("guide", route->Key).UInt("zygor_step", fromOrder).UInt("ord", jump.Ord)
         .Str("why", why).Str("label", jump.Label).UInt("from_step", from).UInt("to_step", target)
-        .Str("target_guide", jump.TargetGuide).Emit();
+        .Str("target_guide", jump.TargetGuide).Str("detail", detail).Emit();
 
     state.EvWhy = "jump";
     state.JumpGuide = jump.HasTargetOrder ? std::string() : jump.TargetGuide;
@@ -10348,10 +10332,6 @@ uint32 BotQuestMgr::SweepUnwantedLogQuests(Player* bot, State& state)
                 + std::to_string(victim.Objectives) + " credited objective(s), "
                 + std::to_string(unwanted.size()) + " such quests: Bot.Questing.AbandonUnwantedQuests)"))
             ++dropped;
-
-    if (dropped)
-        TC_LOG_INFO("bots", "Bot '{}' swept {} quest(s) no step of its current route names off its quest log ({} of {} slots now used)",
-            bot->GetName(), dropped, LogOccupancy(bot), MAX_QUEST_LOG_SIZE);
 
     return dropped;
 }
@@ -12885,8 +12865,6 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
     RestHarm const harm = RestSpotHarm(bot);
     auto const refuse = [&](char const* harmName, char const* reason, RestSafePoint const* search)
     {
-        TC_LOG_INFO("bots", "Bot '{}' rest refused: {}, no safe point at ({:.1f}, {:.1f}, {:.1f})",
-            bot->GetName(), harmName, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         BotEvent ev("Combat", "rest", "refused");
         ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId);
         ev.Str("harm", harmName).Str("reason", reason).UInt("rest_id", state.RestActive ? state.RestId : 0)
@@ -13027,8 +13005,6 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         state.RestMoveZ = moveTo->Z;
         state.RestMoveBestDist = distance;
         state.RestMoveProgressMs = now;
-        TC_LOG_INFO("bots", "Bot '{}' rest moved: {} from ({:.1f}, {:.1f}, {:.1f}) to ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd",
-            bot->GetName(), state.RestMoveHarm, fromX, fromY, fromZ, moveTo->X, moveTo->Y, moveTo->Z, distance);
         BotEvent ev("Combat", "rest", "moved");
         ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId);
         ev.Str("harm", state.RestMoveHarm).UInt("rest_id", state.RestId).UInt("map", bot->GetMapId())
@@ -14680,8 +14656,6 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     {
         InteractEv("ride", bot, state, state.CarriedRideEntry, state.CarriedRideSeat, rideQuest, "set_down")
             .UInt("root_entry", state.CarriedRideRootEntry).Emit();
-        TC_LOG_INFO("bots", "Bot '{}' set down from entry {} (carried by entry {}) at ({:.1f}, {:.1f}, {:.1f})", bot->GetName(),
-            state.CarriedRideEntry, state.CarriedRideRootEntry, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         state.CarriedRideSeat.Clear();
         state.CarriedRideEntry = 0;
         state.CarriedRideRootEntry = 0;
@@ -14943,8 +14917,6 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         std::string const detail = "vehicle '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry()) + ") spell "
             + std::to_string(bestSpell) + ": " + std::to_string(state.RideClickCount) + " ride clicks left the bot unseated; last click "
             + state.RideClickOutcome;
-        TC_LOG_INFO("bots", "Bot '{}' gives up quest vehicle '{}' (entry {}) at step {} for quest {}: {}",
-            bot->GetName(), best->GetName(), best->GetEntry(), state.Step, questId, detail);
         state.RideClickCount = 0;
         state.RideClickMs = 0;
         FailStep(bot, state, questId, PROBLEM_VEHICLE_NOT_SEATED, detail);
@@ -15063,12 +15035,10 @@ void BotQuestMgr::TrackPetActionCredits(Player* bot, State& state)
             if (CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(uint32(objective.ObjectID)))
                 name = tmpl->Name;
         Unit* const charm = GetPossessedUnit(bot);
-        TC_LOG_INFO("bots", "Bot '{}' quest {} objective {} ('{}', entry {}) credited {}/{} after pet-bar slot {} (spell {}) of {} (quest {})",
-            bot->GetName(), questId, i + 1, name, objective.ObjectID, data, objective.Amount, state.PetActionSlot,
-            state.PetActionSpell, charm ? ("possessed '" + charm->GetName() + "' (entry " + std::to_string(charm->GetEntry()) + ")") : std::string("the possessed unit"),
-            status == QUEST_STATUS_COMPLETE ? "complete" : "incomplete");
         BotEvent("Guide", "pet_action", "credited").Bot(bot).UInt("quest_id", questId).UInt("objective", uint32(i + 1))
-            .Int("object_id", objective.ObjectID).Int("count", data).UInt("spell", state.PetActionSpell).Emit();
+            .Int("object_id", objective.ObjectID).Int("count", data).UInt("spell", state.PetActionSpell)
+            .Str("name", name).UInt("amount", objective.Amount).UInt("slot", state.PetActionSlot)
+            .UInt("charm_entry", charm ? charm->GetEntry() : 0u).Bool("complete", status == QUEST_STATUS_COMPLETE).Emit();
     }
 }
 
@@ -16204,10 +16174,9 @@ bool BotQuestMgr::UseSummonItemNear(Player* bot, State& state, uint32 questId, u
         BotTravelMgr::Dismount(bot);
     bot->SetInFront(target);
     bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
-    TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) next to '{}' (entry {}, {:.1f} yd) for quest {}: its summon {} acts on that entry within {:.0f} yd",
-        bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), distance, questId, reach.Summoned, reach.Range);
     InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "summon_near")
-        .UInt("item", guideItemId).UInt("spell", spellId).UInt("summon", reach.Summoned).Emit();
+        .UInt("item", guideItemId).UInt("spell", spellId).UInt("summon", reach.Summoned)
+        .Real("distance", distance).Real("range", reach.Range).Emit();
     RefreshStepBudget(state, now);
     return true;
 }
@@ -18334,7 +18303,6 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             std::string const detail = Trinity::StringFormat("broke off {} time(s) at this grab_and_go step ({}): an attacker "
                 "above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max level diff {}",
                 state.Layer.BreakOffs, ActionName(step->Action), state.Layer.LeaveMaxLevelDiff);
-            TC_LOG_INFO("bots", "Bot '{}' step {} ({}) fails: {}", bot->GetName(), state.Step, ActionName(step->Action), detail);
             state.Layer.BreakOffs = 0;
             state.Layer.BreakOffStep = UINT32_MAX;
             if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)

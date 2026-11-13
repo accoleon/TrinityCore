@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEventLog.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "Containers.h"
@@ -99,7 +100,8 @@ class spell_dracthyr_login : public SpellScript
         if (roomCast != SPELL_CAST_OK)
             if (Player* player = GetHitUnit()->ToPlayer())
                 if (player->GetSession()->IsBotSession())
-                    TC_LOG_INFO("bots", "Bot '{}' dracthyr login: room spell {} failed: cast result {}", player->GetName(), room.MovieSpellId, uint32(roomCast));
+                    BotEvent("Pool", "login", "room_spell_failed").Bot(player).By("framework").UInt("spell", room.MovieSpellId)
+                        .UInt("result", uint32(roomCast)).Emit();
 
         // relocate questgiver to new random room
         if (GetSpellInfo()->Id == SPELL_AWAKEN_DRACTYHR_QUEST_ABANDON)

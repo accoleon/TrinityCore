@@ -513,7 +513,10 @@ void BotTargetMgr::Load()
         auto program = std::make_shared<BotRotationDsl::Program>();
         std::string error;
         if (!BotRotationDsl::Parse(builtinText[i], *program, error, BotRotationDsl::ParseMode::Targeting))
-            TC_LOG_ERROR("bots", "Bot target layer: the built-in {} block does not parse: {}", SITUATION_NAMES[i], error);
+        {
+            BotEvent("Debug", "startup", "target_layer").Str("problem", "builtin_block_does_not_parse").Str("situation", SITUATION_NAMES[i])
+                .Str("error", error).Emit();
+        }
         _builtin[i] = Block{ builtinName[i], std::move(program) };
     }
 
@@ -536,8 +539,8 @@ void BotTargetMgr::Load()
                     situation = i;
             if (situation == uint8(BotSituation::Count))
             {
-                TC_LOG_ERROR("bots", "Bot target layer: strategy '{}' spec {} maps unknown situation '{}' - row refused",
-                    strategy, spec, situationName);
+                BotEvent("Debug", "startup", "target_layer").Str("problem", "unknown_situation").Str("strategy", strategy)
+                    .UInt("spec", spec).Str("situation", situationName).Emit();
                 ++refused;
                 continue;
             }
@@ -546,8 +549,8 @@ void BotTargetMgr::Load()
             std::string error;
             if (!BotRotationDsl::Parse(rules, *program, error, BotRotationDsl::ParseMode::Targeting))
             {
-                TC_LOG_ERROR("bots", "Bot target layer: block '{}' (strategy '{}' spec {} situation {}) refused: {}",
-                    blockName, strategy, spec, situationName, error);
+                BotEvent("Debug", "startup", "target_layer").Str("problem", "block_refused").Str("block", blockName).Str("strategy", strategy)
+                    .UInt("spec", spec).Str("situation", situationName).Str("error", error).Emit();
                 ++refused;
                 continue;
             }
@@ -850,9 +853,6 @@ void BotTargetMgr::StartLeaving(Player* bot, BotTargetState& state, BotTargetHin
     state.TargetRule = 0;
     state.TargetPickMs = 0;
     state.TargetIsObjective = false;
-    TC_LOG_INFO("bots", "Bot '{}' leaving ({}) step {}: {} attacker(s), max level diff {}",
-        bot->GetName(), reason, state.LeaveStep == UINT32_MAX ? -1 : int64(state.LeaveStep), state.LeaveAttackers,
-        state.LeaveMaxLevelDiff);
     (void)hints;
 }
 
@@ -863,10 +863,7 @@ void BotTargetMgr::EndLeaving(Player* bot, BotTargetState& state, BotTargetHints
         .Int("step", state.LeaveStep == UINT32_MAX ? -1 : int64(state.LeaveStep)).Str("reason", state.LeaveReason)
         .Str("ended_by", endedBy).UInt("ms", now - state.LeaveSinceMs).Real("yards", yards)
         .UInt("attackers", state.LeaveAttackers).Int("max_level_diff", state.LeaveMaxLevelDiff)
-        .UInt("break_offs", state.LeaveReason == "break_off" ? state.BreakOffs : 0).Emit();
-    TC_LOG_INFO("bots", "Bot '{}' left ({}) step {}: ended by {} after {} ms, {:.1f} yd from the grab point, {} attacker(s) now",
-        bot->GetName(), state.LeaveReason, state.LeaveStep == UINT32_MAX ? -1 : int64(state.LeaveStep), endedBy,
-        now - state.LeaveSinceMs, yards, LiveAttackers(bot));
+        .UInt("break_offs", state.LeaveReason == "break_off" ? state.BreakOffs : 0).UInt("attackers_now", LiveAttackers(bot)).Emit();
     state.Leaving = false;
     state.LeaveMeleeSinceMs = 0;
     state.LeaveOutrunSinceMs = 0;

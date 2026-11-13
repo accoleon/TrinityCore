@@ -194,8 +194,8 @@ void BotSpecMgr::Load()
         } while (result->NextRow());
     }
 
-    TC_LOG_INFO("bots", "Bot spec manager loaded {} roster bot(s); roles T {} / H {} / D {}.",
-        uint32(_bots.size()), roles.Tank, roles.Heal, roles.Dps);
+    BotEvent("Debug", "startup", "spec_manager").UInt("roster_bots", _bots.size()).UInt("tanks", roles.Tank)
+        .UInt("healers", roles.Heal).UInt("dps", roles.Dps).Emit();
 }
 
 bool BotSpecMgr::IsInitialSpec(Player const* bot)
@@ -697,8 +697,6 @@ void BotSpecMgr::Rebalance(bool apply, std::vector<std::string>& out)
     out.push_back(Trinity::StringFormat("Rebalance applied {} of {} planned change(s), {} skipped.", applied, uint32(plans.size()), skipped));
     out.push_back(Trinity::StringFormat("online roles before: {} of {} (initial {}); after: {}{}",
         DescribeShortRoles(before), n, initial, DescribeShortRoles(after), describeUnfilled(short_)));
-    TC_LOG_INFO("bots", "Bot spec rebalance applied {} of {} change(s), {} skipped; online roles before {} of {}, after {}.",
-        applied, uint32(plans.size()), skipped, DescribeShortRoles(before), n, DescribeShortRoles(after));
 }
 
 void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)

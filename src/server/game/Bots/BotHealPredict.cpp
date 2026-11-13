@@ -15,6 +15,7 @@
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEventLog.h"
 #include "BotHealPredict.h"
 #include "Config.h"
 #include "GameTime.h"
@@ -32,8 +33,7 @@ void BotHealPredict::Load()
 {
     int32 const value = sConfigMgr->GetIntDefault("Bot.Heal.PredictMs", 2500);
     _predictMs = value > 0 ? uint32(value) : 0;
-    TC_LOG_INFO("bots", "Bot heal prediction: Bot.Heal.PredictMs = {} ({})", _predictMs,
-        _predictMs ? "the party heal ranks on the projected health" : "off, the party heal ranks on the health now");
+    BotEvent("Debug", "startup", "heal_predict").UInt("predict_ms", _predictMs).Bool("on", _predictMs != 0).Emit();
 }
 
 void BotHealPredict::OnDamage(Unit const* victim, uint64 damage)

@@ -143,9 +143,8 @@ void BotTravelMgr::Load()
     _loaded = true;
 
     // BotRouter plans every trip; this manager runs its hops (ExecutePlanHop) and the bot's mount and flight.
-    TC_LOG_INFO("bots", "BotTravelMgr: hop executor ready; mount x{} from level {} (+{} s mount-up), flight {}",
-        MOUNT_SPEED_MULTIPLIER, MOUNT_MIN_LEVEL, MOUNT_UP_SECONDS,
-        sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true) ? "enabled" : "disabled");
+    BotEvent("Debug", "startup", "travel_executor").Real("mount_speed_multiplier", MOUNT_SPEED_MULTIPLIER).UInt("mount_min_level", MOUNT_MIN_LEVEL)
+        .UInt("mount_up_s", MOUNT_UP_SECONDS).Bool("flight", sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true)).Emit();
 
     // The Travel keys follow Bot.Travel.<Feature>.<Key> (docs/structured-log-design.md, 'Naming'). The code reads only
     // the new names, so an old name still in the config is ignored: said once per key at boot.
@@ -1681,10 +1680,8 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         {
             uint32 const hopNo = trip.HopIndex + 1, hops = uint32(trip.Hops.size());
             std::string const kind = th.Kind;
-            TC_LOG_INFO("bots", "Bot '{}' route dropped: teleported mid-trip (hop {}/{} {}) to map {} ({:.0f}, {:.0f}, {:.0f}); replanning from here",
-                bot->GetName(), hopNo, hops, kind, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
             BotEvent("Travel", "executor", "teleported").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", hopNo).UInt("hops", hops)
-                .Str("kind", kind).UInt("edge_id", th.EdgeId).UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
+                .Str("kind", kind).UInt("edge_id", th.EdgeId).UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Emit();
             CloseTrip(bot, trip, host, "teleported", Trinity::StringFormat("hop {}/{} {} to {}", hopNo, hops, kind, where()));
             ClearTrip(trip, host);
             // The step's one plan was this trip: without the reset its travel check never asks the router again, and
@@ -1832,9 +1829,13 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             WorldLocation landing;
             if (host.FindExitObject(trip.Dest, exit, landing))
             {
-                TC_LOG_INFO("bots", "Bot '{}' walk hop stalled ({}): takes teleport object '{}' (entry {}) at ({:.0f}, {:.0f}, {:.0f}), landing at map {} ({:.0f}, {:.0f}, {:.0f})",
-                    bot->GetName(), stall, exit->GetName(), exit->GetEntry(), exit->GetPositionX(), exit->GetPositionY(), exit->GetPositionZ(),
-                    landing.GetMapId(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
+                BotEvent("Travel", "executor", "hop_action")
+                    .Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1).UInt("hops", k)
+                        .UInt("edge_id", h.EdgeId).Str("title", h.Title).Str("summary", "exit_object").Str("stall", stall)
+                        .Str("object", exit->GetName()).UInt("object_entry", exit->GetEntry())
+                        .Real("object_x", exit->GetPositionX()).Real("object_y", exit->GetPositionY()).Real("object_z", exit->GetPositionZ())
+                        .UInt("landing_map", landing.GetMapId()).Real("landing_x", landing.GetPositionX())
+                        .Real("landing_y", landing.GetPositionY()).Real("landing_z", landing.GetPositionZ()).Emit();
                 CloseTrip(bot, trip, host, "exit_object", stall);
                 ClearTrip(trip, host);
                 host.TakeExitObject(exit);
