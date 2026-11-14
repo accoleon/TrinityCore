@@ -3121,8 +3121,10 @@ namespace
         hold.Victim = victim;
         hold.InMelee = bot->IsWithinMeleeRange(victim);
         // Inside melee: the hold is the melee band and nothing wider. At range: the hold is the distance the
-        // bot is already fighting at.
-        hold.Limit = hold.InMelee ? meleeBand : std::max(bot->GetDistance(victim), meleeBand);
+        // bot is already fighting at. Both are centre distances - what a spot is measured with (the melee band
+        // is one already: `IsWithinMeleeRange` measures centres) - never `GetDistance`, which takes both combat
+        // reaches off and so would hold a ranged bot ~3 yd closer than it stands.
+        hold.Limit = hold.InMelee ? meleeBand : std::max(bot->GetExactDist2d(victim), meleeBand);
         return hold;
     }
 
@@ -3220,7 +3222,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
     std::vector<BotHazard::Hazard> candidates;
     candidates.reserve(hazards.size());
     uint32 const nowMs = getMSTime();
-    bool const reentryHold = !_hazardClearedSource.IsEmpty()
+    // Only between episodes: inside one, its own release margin (COMBAT_RELEASE_MARGIN) decides when it ends.
+    bool const reentryHold = !_hazardAvoidActive && !_hazardClearedSource.IsEmpty()
         && getMSTimeDiff(_hazardClearedMs, nowMs) < BOT_HAZARD_REENTRY_HOLD_MS;
     for (BotHazard::Hazard const& hazard : hazards)
     {
@@ -3330,15 +3333,25 @@ bool BotAI::UpdateCombatHazardAvoidance()
         // The destination already ordered for this very hazard stays while it is still a spot that is out of
         // every shape and keeps the victim: the bot is walking there, and a fresh choice from each new
         // position would re-issue the path every tick.
-        if (_hazardAvoidActive && _hazardHasMove && _hazardSource == source
-            && BotHazard::IsEscapeSpotSafe(query, _hazardMoveX, _hazardMoveY))
+        // The hold is the one the spot was chosen under: the bot walking towards a spot nearer its victim
+        // shrinks the current hold, which would otherwise disown the spot it is walking to and pick another
+        // on every tick.
+        BotHazard::EscapeQuery keptQuery;
+        bool keepSpot = false;
+        if (_hazardAvoidActive && _hazardHasMove && _hazardSource == source)
+        {
+            keptQuery = query;
+            keptQuery.HoldLimit = std::max(query.HoldLimit, _hazardHoldLimit);
+            keepSpot = BotHazard::IsEscapeSpotSafe(keptQuery, _hazardMoveX, _hazardMoveY);
+        }
+        if (keepSpot)
         {
             threat = candidate;
             x = _hazardMoveX;
             y = _hazardMoveY;
             chosenKind = _hazardKind;
             chosenVictimYd = hold.Has ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
-            chosenKeepsPosture = BotHazard::KeepsEscapePosture(query, x, y);
+            chosenKeepsPosture = BotHazard::KeepsEscapePosture(keptQuery, x, y);
             break;
         }
 
@@ -3376,6 +3389,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             chosenSafe = uint32(choice.Safe.size());
             chosenVictimYd = picked->VictimYd;
             chosenKeepsPosture = picked->KeepsPosture;
+            _hazardHoldLimit = query.HoldLimit;
             break;
         }
 
@@ -3411,6 +3425,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     {
         _hazardAvoidActive = true;
         _hazardSource = threat->Source->GetGUID();
+        _hazardClearedSource.Clear();
         _hazardHasMove = false;
 
         std::string const source = BotHazard::GetSourceName(*threat);

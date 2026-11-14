@@ -582,6 +582,8 @@ private:
     /// re-triggers only from inside its own radius for a moment after.
     ObjectGuid _hazardClearedSource;
     uint32 _hazardClearedMs = 0;
+    /// Roadmap item 770: the victim hold the ordered spot was chosen under.
+    float _hazardHoldLimit = 0.0f;
     bool _hazardAvoidActive = false;
     bool _hazardHasMove = false;
     ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish
