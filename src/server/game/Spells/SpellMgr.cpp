@@ -5233,7 +5233,7 @@ void SpellMgr::LoadSpellInfoCorrections()
     // Hammer of Light area hammer (Templar): spell_pal_hammer_of_light casts it 600 ms after the 427453 hit at the primary
     // target, which the hammer may have killed; the cleave still lands around it (spell_pal_hammer_of_light_cleave drops the
     // primary and dead units from the area)
-    ApplySpellFix({ 429826 }, [](SpellInfo* spellInfo)
+    ApplySpellFix({ 429826, 1269175 }, [](SpellInfo* spellInfo)
     {
         spellInfo->AttributesEx2 |= SPELL_ATTR2_ALLOW_DEAD_TARGET;
     });
