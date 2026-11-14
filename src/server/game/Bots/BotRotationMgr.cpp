@@ -3110,6 +3110,7 @@ void BotRotationMgr::Load()
             do
                 BotRotationDsl::DoNotDispelAuras.insert(skipResult->Fetch()[0].GetUInt32());
             while (skipResult->NextRow());
+        TC_LOG_INFO("server.loading", ">> Loaded {} bot_dispel_skip rows", BotRotationDsl::DoNotDispelAuras.size());
         BotEvent("Debug", "startup", "dispel_skip").By("framework").UInt("rows", uint32(BotRotationDsl::DoNotDispelAuras.size())).Emit();
     }
 
@@ -7268,7 +7269,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                         {
                             SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
                             if (BotRotationDsl::DoNotDispelAuras.count(entry.first) && info && info->Dispel != DISPEL_NONE
-                                && (SpellInfo::GetDispelMask(DispelType(effect.MiscValue)) & SpellInfo::GetDispelMask(info->Dispel)))
+                                && (SpellInfo::GetDispelMask(DispelType(effect.MiscValue)) & SpellInfo::GetDispelMask(DispelType(info->Dispel))))
                                 listed = entry.first;
                         }
                         (void)found;
