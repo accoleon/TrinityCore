@@ -1,0 +1,5 @@
+# item 1023: the off-mesh bots (Hvoffc, Hvoffd) and the start-position bot (Hvstart) on build cba339dd15 have no route stop
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE c.name IN ('Hvoffc','Hvoffd','Hvstart')" == 0
+db "SELECT COUNT(*) FROM characters WHERE name IN ('Hvoffc','Hvoffd','Hvstart')" == 3
+# the two bots of the earlier arms (Hvoffa on the unpatched build de397f745b, Hvoffb on 5856a09d31) stopped on the island
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE s.kind = 'route' AND c.name IN ('Hvoffa','Hvoffb')" >= 1
