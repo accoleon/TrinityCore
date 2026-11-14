@@ -998,6 +998,17 @@ int32 SpellHistory::GetCharges(uint32 chargeCategoryId) const
     return banked > 0 ? banked : 0;
 }
 
+int32 SpellHistory::GetChargeRecoveryRemaining(uint32 chargeCategoryId) const
+{
+    auto const itr = _categoryCharges.find(chargeCategoryId);
+    if (itr == _categoryCharges.end() || itr->second.empty())
+        return 0;
+
+    TimePoint now = time_point_cast<Duration>(GameTime::GetTime<Clock>());
+    Duration left = itr->second.front().RechargeEnd - now;
+    return left.count() > 0 ? int32(left.count()) : 0;
+}
+
 int32 SpellHistory::GetChargeRecoveryTime(uint32 chargeCategoryId) const
 {
     SpellCategoryEntry const* chargeCategoryEntry = sSpellCategoryStore.LookupEntry(chargeCategoryId);

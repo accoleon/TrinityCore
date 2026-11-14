@@ -136,6 +136,17 @@ public:
         }
     }
 
+    /// true when a not-on-hold, still running spell cooldown entry satisfies \a predicate
+    template <Trinity::invocable_r<bool, CooldownEntry const&> Predicate>
+    bool HasCooldownMatching(Predicate&& predicate) const
+    {
+        TimePoint now = time_point_cast<Duration>(GameTime::GetTime<Clock>());
+        for (auto const& [spellId, entry] : _spellCooldowns)
+            if (!entry.OnHold && entry.CooldownEnd > now && predicate(entry))
+                return true;
+        return false;
+    }
+
     template <Trinity::invocable_r<bool, CooldownEntry const&> Predicate>
     void UpdateCooldownRecoveryRate(Predicate&& predicate, float modChange, bool apply)
     {
@@ -192,6 +203,8 @@ public:
     /// a count); 0 when the category is not charge-limited.
     int32 GetCharges(uint32 chargeCategoryId) const;
     int32 GetChargeRecoveryTime(uint32 chargeCategoryId) const;
+    /// ms left until the next charge of \a chargeCategoryId is back; 0 when no charge is recovering.
+    int32 GetChargeRecoveryRemaining(uint32 chargeCategoryId) const;
 
     // Global cooldown
     bool HasGlobalCooldown(SpellInfo const* spellInfo) const;
