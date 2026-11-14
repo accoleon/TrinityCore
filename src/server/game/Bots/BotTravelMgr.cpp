@@ -2038,9 +2038,12 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
     bool const portedOnTheWalk = areaTriggerHop && !trip.ActionDone && !bot->IsBeingTeleported() && hop.HasSrc
         && hop.Dst.GetMapId() == bot->GetMapId() && hop.Src.GetMapId() == hop.Dst.GetMapId() && hop.Src.GetExactDist2d(hop.Dst) > 50.0f
         && bot->GetExactDist2d(hop.Dst) <= 25.0f;
-    if ((bot->GetMapId() != trip.ActionMap && !bot->IsBeingTeleported()) || taxiLanded || jumped || portedOnTheWalk
+    // While a taxi runs no arm fires: the final approach passes within 25 yd of Dst and a cross-map path changes the
+    // map before it lands, so only taxiLanded may close a flight hop.
+    bool const taxiRiding = hop.Kind == 11 && (bot->IsInFlight() || !bot->m_taxi.empty());
+    if (!taxiRiding && ((bot->GetMapId() != trip.ActionMap && !bot->IsBeingTeleported()) || taxiLanded || jumped || portedOnTheWalk
         || (trip.ActionDone && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
-            && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f))
+            && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f)))
     {
         BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1).UInt("hops", k)
             .Str("kind", h.Kind).UInt("edge_id", hop.EdgeId).UInt("edge_kind", hop.Kind).UInt("ms", now - trip.EvHopOpenMs)
