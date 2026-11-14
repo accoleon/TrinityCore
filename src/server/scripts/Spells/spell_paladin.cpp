@@ -50,6 +50,7 @@ enum PaladinSpells
     SPELL_PALADIN_ART_OF_WAR_TRIGGERED           = 231843,
     SPELL_PALADIN_AVENGERS_SHIELD                = 31935,
     SPELL_PALADIN_AVENGING_WRATH                 = 31884,
+    SPELL_PALADIN_LAY_ON_HANDS                   = 633,
     SPELL_PALADIN_SENTINEL                       = 389539,
     SPELL_PALADIN_GLORY_OF_THE_VANGUARD          = 1267203,
     SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BUFF     = 1268810,
@@ -1018,6 +1019,46 @@ class spell_pal_fist_of_justice : public AuraScript
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_fist_of_justice::CheckEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_pal_fist_of_justice::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
+};
+
+// 392928 - Tirion's Devotion
+// Lay on Hands' cooldown is reduced by the aura amount (ms) per Holy Power actually paid (a free spender pays 0)
+class spell_pal_tirions_devotion : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_LAY_ON_HANDS });
+    }
+
+    bool CheckEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        _spent = 0;
+        if (Spell const* procSpell = eventInfo.GetProcSpell())
+            _spent = procSpell->GetPowerTypeCostAmount(POWER_HOLY_POWER).value_or(0);
+
+        return _spent > 0;
+    }
+
+    void HandleEffectProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        Unit* target = GetTarget();
+        SpellInfo const* layOnHands = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_LAY_ON_HANDS, DIFFICULTY_NONE);
+        int64 before = target->GetSpellHistory()->GetRemainingCooldown(layOnHands).count();
+
+        target->GetSpellHistory()->ModifyCooldown(layOnHands, Milliseconds(-aurEff->GetAmount() * _spent));
+
+        int64 after = target->GetSpellHistory()->GetRemainingCooldown(layOnHands).count();
+        TC_LOG_DEBUG("spells.paladin", "Tirion's Devotion 392928: caster {} spell {} spent {} Holy Power, Lay on Hands 633 cooldown {} -> {} ms",
+            target->GetName(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, _spent, before, after);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_tirions_devotion::CheckEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_tirions_devotion::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    int32 _spent = 0;
 };
 
 // Grand Crusader (85043): 15% (eff0 amount) to reset Avenger's Shield and apply the 85416 glow buff
@@ -3357,6 +3398,7 @@ private:
 void AddSC_paladin_spell_scripts()
 {
     RegisterSpellScript(spell_pal_a_just_reward);
+    RegisterSpellScript(spell_pal_tirions_devotion);
     RegisterSpellScript(spell_pal_divine_toll);
     RegisterSpellScript(spell_pal_ardent_defender);
     RegisterSpellScript(spell_pal_art_of_war);
