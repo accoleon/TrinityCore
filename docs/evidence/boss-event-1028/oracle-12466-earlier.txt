@@ -1,0 +1,21 @@
+spell 12466
+hit_t victim amount absorbed | pred_t cast_ms land_ms hit_ms dist_yd | err_pred_hit_ms err_land_only_ms
+1794698943039 Halsey 385 0 | no prediction in the 6 s before
+1794698947050 Halsey 133 764 | 1794698946188 644 3644 3852 1.0 | +2990 +2782
+1794698950053 Halsey 617 0 | 1794698946188 644 3644 3852 1.0 | -13 -221
+1794698955062 Halsey 638 0 | 1794698954119 731 3731 3939 1.0 | +2996 +2788
+1794698961147 Korban 738 0 | no prediction in the 6 s before
+1794699076335 Halsey 611 0 | no prediction in the 6 s before
+1794699259162 Halsey 680 0 | no prediction in the 6 s before
+1794699304438 Halsey 559 0 | no prediction in the 6 s before
+1794699307450 Halsey 719 0 | no prediction in the 6 s before
+1794699310454 Halsey 693 0 | no prediction in the 6 s before
+1794699313452 Halsey 595 0 | no prediction in the 6 s before
+1794699377464 Halsey 458 0 | 1794699373382 215 3215 3423 0.0 | -659 -867
+1794699390306 Halsey 620 50 | no prediction in the 6 s before
+1794699393310 Halsey 768 0 | no prediction in the 6 s before
+1794699398321 Korban 677 0 | no prediction in the 6 s before
+1794699525824 Halsey 487 0 | 1794699522546 64 3064 3272 0.0 | -6 -214
+1794699542865 Halsey 524 0 | 1794699542555 102 3102 3310 0.0 | +3000 +2792
+1794699545864 Halsey 693 0 | 1794699544781 883 3883 4091 0.0 | +3008 +2800
+1794699557518 Halsey 604 0 | 1794699556340 974 3974 4182 0.9 | +3004 +2796

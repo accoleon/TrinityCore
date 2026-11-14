@@ -1,0 +1,10 @@
+spell 12739
+hit_t victim amount absorbed | pred_t cast_ms land_ms hit_ms dist_yd | err_pred_hit_ms err_land_only_ms
+1794699658720 Korban 852 762 | no prediction in the 6 s before
+1794699661720 Korban 1678 0 | no prediction in the 6 s before
+1794699664797 Korban 879 0 | no prediction in the 6 s before
+1794699667889 Korban 459 844 | 1794699667276 249 3249 3585 6.6 | +2972 +2636
+1794699670920 Korban 1610 0 | 1794699667276 249 3249 3585 6.6 | -59 -395
+1794699673738 Korban 868 844 | no prediction in the 6 s before
+1794699677490 Korban 1259 0 | no prediction in the 6 s before
+1794699681367 Korban 1022 844 | 1794699680662 1 3001 5119 49.3 | +4414 +2296
