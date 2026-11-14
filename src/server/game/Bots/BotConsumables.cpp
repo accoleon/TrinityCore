@@ -16,6 +16,7 @@
  */
 
 #include "BotConsumables.h"
+#include "BotEventLog.h"
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "Log.h"
@@ -207,8 +208,8 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
     {
         UseResult const why = anyCooldown ? UseResult::Cooldown : anyAura ? UseResult::AuraUp : UseResult::Empty;
         if (NoneDue(bot, category))
-            TC_LOG_INFO("bots", "Bot '{}' consumable none: {} ({})", bot->GetName(), Name(category),
-                why == UseResult::Cooldown ? "cooldown" : why == UseResult::AuraUp ? "aura up" : anySeat ? "the vehicle seat refuses it" : "empty");
+            BotEvent("Items", "consumable", "none").Bot(bot).Str("category", Name(category))
+                .Str("why", why == UseResult::Cooldown ? "cooldown" : why == UseResult::AuraUp ? "aura_up" : anySeat ? "vehicle_seat" : "empty").Emit();
         return why;
     }
 
@@ -220,9 +221,9 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
     if (bot->IsMounted())
         bot->Dismount();
     bot->CastItemUseSpell(best, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
-    TC_LOG_INFO("bots", "Bot '{}' consumable used: {} item {} '{}', hp {:.0f}%, mana {:.0f}%, in combat {}, recuperate {}",
-        bot->GetName(), Name(category), itemEntry, best->GetTemplate()->GetName(DEFAULT_LOCALE),
-        hpBefore, manaBefore, inCombat ? 1 : 0, HasRecuperateHeal(bot) ? 1 : 0);
+    BotEvent("Items", "consumable", "used").Bot(bot).Str("category", Name(category)).UInt("item", itemEntry)
+        .Str("name", best->GetTemplate()->GetName(DEFAULT_LOCALE)).Real("hp", hpBefore).Real("mana", manaBefore)
+        .Bool("in_combat", inCombat).Bool("recuperate", HasRecuperateHeal(bot)).Emit();
     return UseResult::Used;
 }
 

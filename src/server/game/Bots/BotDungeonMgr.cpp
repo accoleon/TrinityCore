@@ -1212,10 +1212,11 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
                     BotWalkValidator::Result const verdict = BotWalkValidator::Validate(bot, walkPath.GetPath());
                     if (!verdict.Ok())
                     {
-                        TC_LOG_INFO("bots", "Bot '{}' walk validator {} the conjure-take leg to {} ({:.1f},{:.1f},{:.1f}): {} at point {} ({:.1f},{:.1f}) ground {:.1f} line {:.1f}",
-                            bot->GetName(), walkMode == BotWalkValidator::Mode::Enforce ? "refused" : "would refuse", go->GetEntry(),
-                            go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), BotWalkValidator::ReasonName(verdict.Why),
-                            verdict.Segment, verdict.X, verdict.Y, verdict.GroundZ, verdict.LineZ);
+                        BotEvent("Group", "run", "conjure").Bot(bot).Str("result", "walk_checked")
+                            .Str("verdict", walkMode == BotWalkValidator::Mode::Enforce ? "refused" : "would_refuse").UInt("go", go->GetEntry())
+                            .Real("go_x", go->GetPositionX()).Real("go_y", go->GetPositionY()).Real("go_z", go->GetPositionZ())
+                            .Str("why", BotWalkValidator::ReasonName(verdict.Why)).UInt("segment", verdict.Segment)
+                            .Real("at_x", verdict.X).Real("at_y", verdict.Y).Real("ground_z", verdict.GroundZ).Real("line_z", verdict.LineZ).Emit();
                         if (walkMode == BotWalkValidator::Mode::Enforce)
                             return true;
                     }
@@ -1521,8 +1522,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
             // `BotAI::HandleCorpseRecovery`'s own. The run may pull again once the
             // last recovering member is up.
             run.RecoveringSinceMs.erase(member->GetGUID());
-            TC_LOG_DEBUG("bots", "Bot '{}' is alive again in the dungeon run of group {}",
-                member->GetName(), run.Group.ToString());
+            BotEvent("Group", "run", "sync").Bot(member).Str("result", "alive_again").Str("group", run.Group.ToString()).Emit();
         }
 
         wasAlive = alive;
