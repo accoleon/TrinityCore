@@ -80,10 +80,12 @@ public:
     /// Item 813: `.bots target <name> leave` - the target layer's leaving phase, started by hand.
     bool ForceLeave(Player* bot, std::string& error);
 
-    /// The quest \a quest is blocked on for \a bot - its unsatisfied `PrevQuestID`
-    /// or breadcrumb target - or 0 when neither is unsatisfied. Shared with
-    /// `BotGuideMgr::OpeningPrerequisiteBlock` (item 790).
-    static uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest);
+    /// The quest \a quest is blocked on for \a bot - its unsatisfied `PrevQuestID`,
+    /// breadcrumb target or dependent previous quest (`NextQuestID`) - or 0 when none is
+    /// unsatisfied. Among the dependent previous quests, one with a step of \a route below
+    /// \a beforeStep is preferred. Shared with `BotGuideMgr::OpeningPrerequisiteBlock` (item 790).
+    static uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest, BotGuideRoute const* route = nullptr,
+        uint32 beforeStep = UINT32_MAX);
 
     /// The quest on \a quest's unsatisfied `PrevQuestID` chain that \a bot can never be
     /// offered (its race/class mask excludes the bot), or 0. A quest behind one is another

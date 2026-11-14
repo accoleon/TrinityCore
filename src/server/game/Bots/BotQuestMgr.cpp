@@ -1534,12 +1534,30 @@ namespace
         return DependentSetNeverOfferedHead(bot, quest);
     }
 
+    /// True when \a route has a step of \a questId at an index below \a beforeStep.
+    bool RouteHasStepOf(BotGuideRoute const* route, uint32 questId, uint32 beforeStep)
+    {
+        if (!route)
+            return false;
+
+        uint32 const end = std::min<uint32>(beforeStep, uint32(route->Steps.size()));
+        for (uint32 i = 0; i < end; ++i)
+            if (route->Steps[i].QuestId == questId)
+                return true;
+
+        return false;
+    }
+
     /// The member of \a quest's `DependentPreviousQuests` that blocks it for \a bot, or 0 when the set is
     /// satisfied or no member can ever be offered. The core wants one member rewarded and, for a member in
     /// a negative (each-from-all) exclusive group, every member of that group rewarded. Returns the first
     /// unrewarded member of an incomplete group (one on the log preferred); otherwise the best candidate
-    /// the bot can be offered: COMPLETE, INCOMPLETE, a NONE one it can take now, then any other.
-    uint32 GetBlockingDependentPrevious(Player* bot, Quest const* quest)
+    /// the bot can be offered: COMPLETE, INCOMPLETE, a NONE one it can take now, then any other. With a
+    /// \a route, a member that has a step of the route below \a beforeStep ranks above every member that
+    /// has none: any one member opens the quest, and only a member with such a step is one the route can
+    /// walk back to (`RewindToPrerequisite`) or walks the bot through (`OpeningPrerequisiteBlock`).
+    uint32 GetBlockingDependentPrevious(Player* bot, Quest const* quest, BotGuideRoute const* route = nullptr,
+        uint32 beforeStep = UINT32_MAX)
     {
         if (quest->DependentPreviousQuests.empty() || bot->SatisfyQuestDependentPreviousQuests(quest, false))
             return 0;
@@ -1586,6 +1604,8 @@ namespace
                 r = 2;
             else if (status == QUEST_STATUS_NONE && bot->CanTakeQuest(member, false))
                 r = 1;
+            if (RouteHasStepOf(route, memberId, beforeStep))
+                r += 4;
             if (r > rank)
             {
                 rank = r;
@@ -2080,8 +2100,10 @@ namespace
     /// The quest \a quest is blocked on - its `PrevQuestID`, the breadcrumb target or a dependent
     /// previous quest (`NextQuestID`, `GetBlockingDependentPrevious`) that is not
     /// satisfied for \a bot - or 0 when none blocks it. Used both to classify an accept failure
-    /// and to cascade a give-up to the successors of a quest this route abandoned.
-    uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest)
+    /// and to cascade a give-up to the successors of a quest this route abandoned. \a route and
+    /// \a beforeStep pick among the dependent previous quests (`GetBlockingDependentPrevious`).
+    uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest, BotGuideRoute const* route = nullptr,
+        uint32 beforeStep = UINT32_MAX)
     {
         if (int32 const prev = quest->GetPrevQuestId())
         {
@@ -2101,7 +2123,7 @@ namespace
                 return targetId;
         }
 
-        return GetBlockingDependentPrevious(bot, quest);
+        return GetBlockingDependentPrevious(bot, quest, route, beforeStep);
     }
 
     TakeQuestFailure ClassifyTakeQuestFailure(Player* bot, Quest const* quest)
@@ -8077,9 +8099,9 @@ BotGuideRoute const* BotQuestMgr::SelectRouteFor(Player* bot, State& state, std:
     return exclude.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &exclude);
 }
 
-uint32 BotQuestMgr::GetBlockingPrerequisite(Player* bot, Quest const* quest)
+uint32 BotQuestMgr::GetBlockingPrerequisite(Player* bot, Quest const* quest, BotGuideRoute const* route, uint32 beforeStep)
 {
-    return ::GetBlockingPrerequisite(bot, quest);
+    return ::GetBlockingPrerequisite(bot, quest, route, beforeStep);
 }
 
 uint32 BotQuestMgr::NeverOfferedPrerequisiteHead(Player* bot, Quest const* quest)
@@ -10655,7 +10677,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 break;
             case TakeQuestFailure::Prerequisite:
             {
-                uint32 const blocking = GetBlockingPrerequisite(bot, quest);
+                uint32 const blocking = GetBlockingPrerequisite(bot, quest, state.Route, state.Step);
 
                 // The other branch of a split the bot already took: this quest and a sibling lead to the same next
                 // quest, each behind its own prerequisite, and the bot holds the sibling's (Fel Secrets' spec

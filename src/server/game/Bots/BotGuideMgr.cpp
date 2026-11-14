@@ -1603,7 +1603,7 @@ uint32 BotGuideMgr::OpeningPrerequisiteBlock(Player* bot, BotGuideRoute const& r
         if (openingQuest)
             *openingQuest = step.QuestId;
 
-        uint32 const blocking = BotQuestMgr::GetBlockingPrerequisite(bot, quest);
+        uint32 const blocking = BotQuestMgr::GetBlockingPrerequisite(bot, quest, &route);
         if (!blocking)
             return 0;
 
