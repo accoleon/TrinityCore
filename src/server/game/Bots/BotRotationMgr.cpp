@@ -57,6 +57,7 @@
 #include "ThreatManager.h"
 #include "Timer.h"
 #include "Util.h"
+#include <unordered_set>
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -1921,9 +1922,32 @@ namespace BotRotationDsl
             return FindAura(unit, spellId) != nullptr;
         }
 
+        /// Item 769: `bot_dispel_skip` - harmful auras whose dispel backfires on the dispeller or the
+        /// group. Filled once in `BotRotationMgr::Load`, read-only afterwards (no write on the tick path).
+        std::unordered_set<uint32> DoNotDispelAuras;
+
+        /// The one gate filter every dispel gate shares: the first listed aura \a unit carries whose dispel
+        /// type is \a type (`DISPEL_NONE` = any type), or 0. A cure removes every aura of its type, so a
+        /// unit carrying a listed aura of type T is not a type-T dispel target at all.
+        uint32 DoNotDispelAuraOn(Unit const* unit, DispelType type)
+        {
+            if (!unit || DoNotDispelAuras.empty())
+                return 0;
+
+            for (auto const& entry : unit->GetAppliedAuras())
+            {
+                if (!DoNotDispelAuras.count(entry.first))
+                    continue;
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+                if (info && info->Dispel != DISPEL_NONE && (type == DISPEL_NONE || info->Dispel == type))
+                    return entry.first;
+            }
+            return 0;
+        }
+
         bool HasDispellableDebuff(Unit* unit)
         {
-            if (!unit)
+            if (!unit || DoNotDispelAuraOn(unit, DISPEL_NONE))
                 return false;
 
             for (auto const& entry : unit->GetAppliedAuras())
@@ -1964,7 +1988,7 @@ namespace BotRotationDsl
         /// step of a dispel walk).
         bool HasDebuffOfType(Unit* unit, DispelType type)
         {
-            if (!unit)
+            if (!unit || DoNotDispelAuraOn(unit, type))
                 return false;
 
             for (auto const& entry : unit->GetAppliedAuras())
@@ -2832,7 +2856,7 @@ namespace BotRotationDsl
                     if (element && element->Aura)
                     {
                         SpellInfo const* const info = element->Aura->GetSpellInfo();
-                        return Value::Num(info && !info->IsPositive() && uint32(info->Dispel) == type ? 1 : 0);
+                        return Value::Num(info && !info->IsPositive() && uint32(info->Dispel) == type && !DoNotDispelAuras.count(info->Id) ? 1 : 0);
                     }
                     Unit* const holder = (element && element->Unit) ? element->Unit : bot;
                     return Value::Num(HasDebuffOfType(holder, DispelType(type)) ? 1 : 0);
@@ -3077,6 +3101,16 @@ void BotRotationMgr::Load()
             Field* f = specResult->Fetch();
             _classDefaultSpec[f[0].GetUInt8()] = f[1].GetUInt32();
         } while (specResult->NextRow());
+    }
+
+    // Item 769: `bot_dispel_skip`, the harmful auras the dispel gates and the cast guard never dispel.
+    {
+        BotRotationDsl::DoNotDispelAuras.clear();
+        if (PreparedQueryResult skipResult = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DISPEL_SKIP)))
+            do
+                BotRotationDsl::DoNotDispelAuras.insert(skipResult->Fetch()[0].GetUInt32());
+            while (skipResult->NextRow());
+        BotEvent("Debug", "startup", "dispel_skip").By("framework").UInt("rows", uint32(BotRotationDsl::DoNotDispelAuras.size())).Emit();
     }
 
     // The strategies and their rotations (roadmap item 267): `bot_rotation_strategies` carries one
@@ -7219,6 +7253,35 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
 
+        // Item 769: a dispel cure removes every aura of its type, so a target (or the bot itself)
+        // carrying a listed do-not-dispel aura of a type this spell covers is not cast on; the rule
+        // falls through like any other gate-false.
+        if (castTarget && castInfo->HasEffect(SPELL_EFFECT_DISPEL))
+        {
+            uint32 listed = 0;
+            for (SpellEffectInfo const& effect : castInfo->GetEffects())
+                if (effect.IsEffect(SPELL_EFFECT_DISPEL))
+                    if (uint32 const found = BotRotationDsl::DoNotDispelAuraOn(castTarget, DISPEL_NONE))
+                    {
+                        // the listed aura's own type must be covered by this effect's mask
+                        for (auto const& entry : castTarget->GetAppliedAuras())
+                        {
+                            SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+                            if (BotRotationDsl::DoNotDispelAuras.count(entry.first) && info && info->Dispel != DISPEL_NONE
+                                && (SpellInfo::GetDispelMask(DispelType(effect.MiscValue)) & SpellInfo::GetDispelMask(info->Dispel)))
+                                listed = entry.first;
+                        }
+                        (void)found;
+                    }
+            if (listed)
+            {
+                if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 9u).second)
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "do_not_dispel")
+                        .Str("strategy", strategyName).Str("spell", gateSpell).Str("target", castTarget->GetName()).UInt("aura", listed)
+                        .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+                continue;
+            }
+        }
         if (castTarget != bot)
         {
             bot->SetInFront(castTarget);
