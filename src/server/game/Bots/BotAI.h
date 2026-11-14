@@ -20,6 +20,7 @@
 
 #include "ObjectGuid.h"
 #include "BotFightMgr.h"
+#include "BotHazardMgr.h"
 #include <memory>
 #include "PlayerAI.h"
 #include <memory>
@@ -580,6 +581,7 @@ private:
     bool _hazardAvoidActive = false;
     bool _hazardHasMove = false;
     ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish
+    BotHazard::EscapeKind _hazardKind = BotHazard::EscapeKind::Refused;  // item 770: how the ordered spot was chosen
     float _hazardMoveX = 0.0f;
     float _hazardMoveY = 0.0f;
     /// Start of the current death/ghost recovery, 0 when alive.
