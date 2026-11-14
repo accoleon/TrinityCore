@@ -3246,13 +3246,15 @@ bool BotAI::UpdateCombatHazardAvoidance()
         BotHazard::Hazard const* candidate = BotHazard::Worst(me, candidates, BotHazard::COMBAT_TRIGGER_MARGIN, clearance);
 
         // A manoeuvre already under way is ended by its own cause, not by the
-        // bot's current position (see above).
+        // bot's current position (see above): a ground effect holds it until the bot is outside radius +
+        // COMBAT_SPOT_CLEARANCE, the bound a chosen spot honours, while it only *starts* inside radius +
+        // COMBAT_TRIGGER_MARGIN - so a bot on the edge cannot flicker between "clear" and a new episode.
         if (!candidate && _hazardAvoidActive && !_hazardSource.IsEmpty())
         {
             for (BotHazard::Hazard const& hazard : candidates)
             {
                 if (hazard.Source->GetGUID() == _hazardSource
-                    && BotHazard::StillThreatens(me, hazard, BotHazard::COMBAT_TRIGGER_MARGIN))
+                    && BotHazard::StillThreatens(me, hazard, BotHazard::COMBAT_SPOT_CLEARANCE))
                 {
                     candidate = &hazard;
                     break;
