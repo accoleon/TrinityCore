@@ -149,6 +149,9 @@ enum PaladinSpells
     SPELL_PALADIN_RIGHTEOUS_VERDICT_AURA         = 267611,
     SPELL_PALADIN_SEAL_OF_RIGHTEOUSNESS          = 25742,
     SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS_ARMOR  = 132403,
+    SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS        = 53600,
+    SPELL_PALADIN_WORD_OF_GLORY                  = 85673,
+    SPELL_PALADIN_FAITHS_ARMOR_BUFF              = 379017,
     SPELL_PALADIN_SHIELD_OF_VENGEANCE_DAMAGE     = 184689,
     SPELL_PALADIN_TEMPLAR_VERDICT_DAMAGE         = 224266,
     SPELL_PALADIN_T30_2P_HEARTFIRE_DAMAGE        = 408399,
@@ -1018,6 +1021,51 @@ class spell_pal_fist_of_justice : public AuraScript
     {
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_fist_of_justice::CheckEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_pal_fist_of_justice::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 406101 - Faith's Armor
+// Tooltip: "Shield of the Righteous (Protection) / Word of Glory (other specs) grants 20% bonus armor for 4.5 sec."
+// Reference: SimulationCraft midnight holy_power_consumer (buffs.faiths_armor on the paladin itself).
+// The aura is SPELL_AURA_DUMMY with no triggered spell; the buff 379017 is cast on the paladin, also when Word of Glory heals another.
+class spell_pal_faiths_armor : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS, SPELL_PALADIN_WORD_OF_GLORY, SPELL_PALADIN_FAITHS_ARMOR_BUFF });
+    }
+
+    bool CheckEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        if (!procSpell)
+            return false;
+
+        Player const* player = GetTarget()->ToPlayer();
+        bool const protection = player && player->GetPrimarySpecialization() == ChrSpecialization::PaladinProtection;
+        return procSpell->Id == (protection ? SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS : SPELL_PALADIN_WORD_OF_GLORY);
+    }
+
+    void HandleEffectProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* target = GetTarget();
+        uint32 armorBefore = target->GetArmor();
+        target->CastSpell(target, SPELL_PALADIN_FAITHS_ARMOR_BUFF, CastSpellExtraArgs(aurEff).SetTriggeringSpell(eventInfo.GetProcSpell()));
+
+        Player const* player = target->ToPlayer();
+        TC_LOG_DEBUG("spells.paladin", "Faith's Armor 406101: caster {} spec {} proc spell {} armor {} -> {}, buff 379017 on caster: {} (amount {}, base amount {})",
+            target->GetName(), player ? uint32(player->GetPrimarySpecialization()) : 0, eventInfo.GetSpellInfo()->Id,
+            armorBefore, target->GetArmor(), target->HasAura(SPELL_PALADIN_FAITHS_ARMOR_BUFF),
+            target->GetAuraEffect(SPELL_PALADIN_FAITHS_ARMOR_BUFF, EFFECT_0) ? target->GetAuraEffect(SPELL_PALADIN_FAITHS_ARMOR_BUFF, EFFECT_0)->GetAmount() : 0,
+            target->GetAuraEffect(SPELL_PALADIN_FAITHS_ARMOR_BUFF, EFFECT_0) ? target->GetAuraEffect(SPELL_PALADIN_FAITHS_ARMOR_BUFF, EFFECT_0)->GetBaseAmount() : 0);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_faiths_armor::CheckEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_faiths_armor::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -3529,6 +3577,7 @@ void AddSC_paladin_spell_scripts()
 {
     RegisterSpellScript(spell_pal_a_just_reward);
     RegisterSpellScript(spell_pal_tirions_devotion);
+    RegisterSpellScript(spell_pal_faiths_armor);
     RegisterSpellScript(spell_pal_divine_toll);
     RegisterSpellScript(spell_pal_ardent_defender);
     RegisterSpellScript(spell_pal_art_of_war);
