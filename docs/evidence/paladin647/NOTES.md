@@ -13,18 +13,30 @@ Everything is staged at (-11131.5, 552, 51) map 0.
 - `SpellHistory::GetChargeRecoveryRemaining` and `HasCooldownMatching` (read accessors).
 
 ## Finding: which spell procs
-The aura (ProcCategoryRecovery 300 ms, and the proc cooldown also starts when a proc check fails) procs first on the race steed spell
-(221883 for a human) that spell_pal_divine_steed casts triggered from 190784's OnCast, before 190784's own cast proc. That triggered cast is
-NOT blocked by the triggered gate in Aura::GetProcEffectMask, and with 221883 rejected in the script 190784 never proc'd (the cooldown from
-the failed check swallowed it). The script therefore accepts 190784 and the race steed spell ids; exactly one proc line per cast, logged with
-proc spell 221883. Other spells (Judgment, Flash of Light, Consecration, Blessing of Freedom, Cleanse Toxins, Hand of Reckoning, Hammer of
-Justice, Rebuke, ...) produce no line.
+469780 has SPELL_ATTR3_CAN_PROC_FROM_PROCS, so the triggered-proc gate does not apply to it. The race steed spell (221883 for a human) that
+spell_pal_divine_steed casts triggered from 190784's OnCast procs first, and ProcCategoryRecovery 300 ms covers the same Divine Steed's own 190784
+event. The script accepts 190784 and the race steed ids; one proc line per cast, logged with proc spell 221883. Other spells give no line.
+(A script that rejected 221883 produced no line at all for that cast; why 190784's own event gave none was not traced further.)
 
-## Results
-See `lead_the_charge.check` (8 passed). Divine Steed cast from the client (cast-sample): one line, `candidates 0`, all four in-range members
-rejected with "no movement cooldown" (correct: nothing was on cooldown).
+## Core bug found and fixed
+`SpellHistory::ModifyCoooldowns` did not advance its iterator after `ModifySpellCooldown` unless the entry was erased, so it re-applied the
+modifier to the same entry until the cooldown ended (Sprint 38978 -> 0 in 13 lines instead of -3000 ms once). Fixed in SpellHistory.h (step past a
+modified entry). Its other callers (SpellEffects.cpp 6293/6312) get the same fix.
 
-## Not done (blocker)
-The allies' cooldowns could not be started: `.cast target <spell>` (cs_cast.cpp HandleCastTargetCommad) works on a selected *creature* with a
-victim only (`getSelectedCreature`), so it cannot make a bot player cast Blink/Sprint. Acceptance A (3000 ms drops), E, F, G with real
-cooldowns, and the 12-yd far-member case with cooldown are therefore unverified. `.bots cast` exists but is not in the staging list.
+## Staging (final run)
+Andra (human Retribution, level 90, knows 469780) at (-11131.5, 552, 51) map 0. Bots cast their own abilities with `.bots cast <bot> <spell> self`
+(result 0): Wgmage Blink 1953 (category 1446), Phillip Sprint 2983, Kevyn Aspect of the Cheetah 186257. Divine Steed 190784 from the client
+(`cast-sample`, bar slot 1). Fanley, Elrond and Waylen answered `.bots cast` with result 88 (not castable) and Korban's Angelic Feather 121536
+(result 0) left no cooldown the script counts, so they were ready/rejected.
+
+## Results (log lines in lead_the_charge_lines.txt, `lead_the_charge.check` 14 passed)
+- A: `candidates 2 [Phillip(9.2yd,group) Wgmage(3.6yd,non-group)] ... chosen 2`: Phillip Sprint 111332 -> 108333 ms, Wgmage Blink recovery
+  12513 -> 9513 ms (-3000 each). Elrond (party, 30 yd) is not listed.
+- G: Fanley (party, 4.0 yd, nothing on cooldown) rejected `no movement cooldown`; Phillip (9.2 yd, Sprint on cooldown) chosen.
+- E: `candidates 3 [Kevyn(5.8yd,group) Phillip(9.2yd,group) Wgmage(3.6yd,non-group)]`: the non-group Wgmage, the closest, is ordered last.
+  Only 3 valid candidates were reachable, so the cut at 4 was not exercised.
+- F: not in a group: `candidates 3 [Wgmage(3.6yd,non-group) Kevyn(5.8yd,non-group) Phillip(9.2yd,non-group)]` nearest first, all three chosen with -3000 ms.
+- B: 12 non-Divine-Steed casts (Judgment x2, Flash of Light x3, Consecration x2, Blessing of Freedom, Cleanse Toxins, Hand of Reckoning,
+  Hammer of Justice, Rebuke), zero proc lines.
+- C: run speed 7.49 (1.07 x base), 469780 is a passive with no listable aura; the +3% is not separated from other speed bonuses.
+- D: no `nospell` or DBErrors line for 469780.

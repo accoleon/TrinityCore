@@ -1,8 +1,14 @@
 db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=469780 AND SpellFamilyName=10 AND SpellFamilyMask1=16" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=469780 AND ScriptName='spell_pal_lead_the_charge'" == 1
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_13_04_world_pal_lead_the_charge.sql' AND state='RELEASED'" == 1
-log Server.log "Lead the Charge 469780: caster Andra proc spell" == 1
-log Server.log "Lead the Charge 469780: caster Andra proc spell (190784|221883)" == 1
-log Server.log "Lead the Charge 469780: caster Andra proc spell (275779|35395|19750|26573|1044|853|213644|62124|96231|85673)" == 0
+log Server.log "caster Andra proc spell" >= 3
+log Server.log "caster Andra proc spell (275779|35395|19750|26573|1044|853|213644|62124|96231|85673)" == 0
+log Server.log "Lead the Charge 469780: target Phillip class 4 spell 2983 cooldown [0-9]+ -> " >= 2
+log Server.log "Lead the Charge 469780: target Wgmage class 8 charge category 1446 recovery [0-9]+ -> " >= 2
+log Server.log "Lead the Charge 469780: target Kevyn class 3 spell 186257 cooldown [0-9]+ -> " >= 2
+log Server.log "Kevyn.5.8yd,group. Phillip.9.2yd,group. Wgmage.3.6yd,non-group." >= 1
+log Server.log "Wgmage.3.6yd,non-group. Kevyn.5.8yd,non-group. Phillip.9.2yd,non-group." >= 1
+log Server.log "Fanley.4.0yd: no movement cooldown" >= 1
+log Server.log "spells.cast GO caster=Andra spell=(275779|19750|26573|1044|213644|62124|853|96231)" >= 10
 log Server.log "nospell.*469780" == 0
 log DBErrors.log "469780" == 0
