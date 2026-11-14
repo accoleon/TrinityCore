@@ -736,6 +736,9 @@ private:
         /// still levelling, and the first of them.
         BotGuideCandidate const* FirstSide = nullptr;
         uint32 SideCount = 0;
+        /// Item 1001: same-map candidates the router cannot reach from the bot, and the first.
+        BotGuideCandidate const* FirstUnreachable = nullptr;
+        uint32 UnreachableCount = 0;
         /// Item 743: guides refused because the bot fails their `condition_valid` (each key once per pass).
         uint32 InvalidCount = 0;
         std::set<std::string> InvalidKeys;
@@ -747,6 +750,11 @@ private:
     /// steps (bounded by MAX_CHAIN_WALK hops).
     BotGuideRoute const* FindChainedRouteOnMap(Player* bot, std::string const& key, uint32 mapId, uint8 faction,
         std::vector<std::string> const* exclude, RouteRefusals& refusals);
+
+    /// Item 1001: false when the guide \a key has a located start point on \a map and the router
+    /// finds no route to it from \a bot; true when it does or the guide has no start point to ask about.
+    /// \a memo (per selection pass) answers a repeated key without a second Reach.
+    bool SameMapStartReachable(Player* bot, std::string const& key, uint32 map, std::unordered_map<std::string, bool>& memo);
 
     /// Item 790: true (and counted/logged once in \a refusals) when \a route's
     /// opening is prerequisite-blocked for \a bot (`OpeningPrerequisiteBlock`).

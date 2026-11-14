@@ -1223,8 +1223,11 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
 BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet)
 {
     RouteRefusals refusals;
-    if (BotGuideRoute const* route = SelectRouteInternal(bot, kind, refusals, exclude))
-        return route;
+    BotGuideRoute const* selected = SelectRouteInternal(bot, kind, refusals, exclude);
+    if (refusals.UnreachableCount)
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", refusals.FirstUnreachable ? refusals.FirstUnreachable->Key : std::string()).Str("reason", "router_unreachable").UInt("level", bot->GetLevel()).UInt("count", refusals.UnreachableCount).UInt("from_map", bot->GetMapId()).UInt("from_zone", bot->GetZoneId()).Emit();
+    if (selected)
+        return selected;
 
     if (refusals.SideCount && !quiet)
         BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", refusals.FirstSide ? refusals.FirstSide->Key : std::string()).Str("reason", "side_guides").UInt("level", bot->GetLevel()).UInt("count", refusals.SideCount).Emit();
@@ -1234,7 +1237,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind ki
     if (refusals.ContentAboveCount)
         BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", refusals.FirstContentAbove ? refusals.FirstContentAbove->Key : std::string()).Str("reason", "content_above_level").UInt("level", bot->GetLevel()).UInt("count", refusals.ContentAboveCount).UInt("content_min", refusals.FirstContentAboveMin).Emit();
     else
-        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", std::string()).Str("reason", "no_guide_for_race_class").UInt("level", bot->GetLevel()).UInt("race", uint32(bot->GetRace())).UInt("class", uint32(bot->GetClass())).Emit();
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", std::string()).Str("reason", "no_guide_for_race_class").UInt("level", bot->GetLevel()).UInt("skipped_unreachable", refusals.UnreachableCount).UInt("race", uint32(bot->GetRace())).UInt("class", uint32(bot->GetClass())).Emit();
     if (refusals.PrerequisiteCount)
         BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", std::string()).Str("reason", "opening_quest_prereq_blocked").UInt("level", bot->GetLevel()).UInt("count", refusals.PrerequisiteCount).Emit();
     return nullptr;
@@ -1250,6 +1253,17 @@ void BotGuideMgr::ClearRefusedMaps(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> lock(_refusedMapsMutex);
     _refusedMaps.erase(guid);
+}
+
+bool BotGuideMgr::SameMapStartReachable(Player* bot, std::string const& key, uint32 map, std::unordered_map<std::string, bool>& memo)
+{
+    if (auto const m = memo.find(key); m != memo.end())
+        return m->second;
+    bool found = true;
+    if (auto const point = _guideStartPoints.find(key); point != _guideStartPoints.end() && point->second.Map == map)
+        found = sBotRouter->Reach(bot, map, point->second.X, point->second.Y, 0.0f, point->second.UiMap).Found;
+    memo.emplace(key, found);
+    return found;
 }
 
 BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind kind, RouteRefusals& refusals, std::vector<std::string> const* exclude)
@@ -1286,6 +1300,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
     // whose opening is not prerequisite-blocked is the last resort below.
     std::vector<BotGuideCandidate const*> fallbacks;
     std::unordered_map<uint32, bool> routerReach;      // item 751: map -> the router reaches it (this pass)
+    std::unordered_map<std::string, bool> sameMapReach; // item 1001: guide key -> the router reaches its start from here
     for (uint32 pass = 0; pass < 2; ++pass)
     {
         for (BotGuideCandidate const& candidate : _guideCandidates)
@@ -1364,11 +1379,23 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             // passengers spawn on: a guide that starts aboard (the Horde NPE ship's steps are
             // located in its transport-local frame on that map) is a guide the bot is on.
             bool const onBotMap = candidateMap == mapId || (transportMap >= 0 && candidateMap == uint32(transportMap));
+            // Item 1001: standing on the guide's map is not reaching its start (Stormwind and
+            // Silvermoon are both map 0). Only the bot's own map is judged here; a guide aboard
+            // the bot's transport is unchecked.
+            bool const aboard = !(candidateMap == mapId) && onBotMap;
+            bool sameMapOk = true;
+            if (pass == 0 && onBotMap && !aboard && !SameMapStartReachable(bot, candidate.Key, candidateMap, sameMapReach))
+            {
+                sameMapOk = false;
+                ++refusals.UnreachableCount;
+                if (!refusals.FirstUnreachable)
+                    refusals.FirstUnreachable = &candidate;
+            }
             if (pass == 0 && !refusedMaps.count(candidateMap)
-                && (candidateMap == BotGuideRoute::MAP_UNKNOWN || onBotMap
-                    || routerReaches()))
+                && (candidateMap == BotGuideRoute::MAP_UNKNOWN || (onBotMap && sameMapOk)
+                    || (!onBotMap && routerReaches())))
                 fallbacks.push_back(&candidate);
-            bool const wanted = (pass == 0) ? onBotMap
+            bool const wanted = (pass == 0) ? (onBotMap && sameMapOk)
                                             : candidateMap == BotGuideRoute::MAP_UNKNOWN;
             if (!wanted)
                 continue;
@@ -1384,7 +1411,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
                 BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).UInt("steps", uint32(route->Steps.size())).Str("via", "level_match")
                     .UInt("level", level).UInt("map", route->MapId).UInt("content_min", contentMin).UInt("band_min", candidate.MinLevel)
                     .UInt("band_max", candidate.MaxLevel).UInt("skipped_content_above", refusals.ContentAboveCount)
-                    .UInt("skipped_prereq", refusals.PrerequisiteCount).Emit();
+                    .UInt("skipped_prereq", refusals.PrerequisiteCount).UInt("skipped_unreachable", refusals.UnreachableCount).Emit();
                 return route;
             }
         }
@@ -1426,7 +1453,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
 
         BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).UInt("steps", uint32(route->Steps.size())).Str("via", "off_map")
             .UInt("level", level).UInt("map", route->MapId).UInt("content_min", GetGuideContentMinLevel(fallback->Key))
-            .UInt("skipped_content_above", refusals.ContentAboveCount).UInt("skipped_prereq", refusals.PrerequisiteCount).Emit();
+            .UInt("skipped_content_above", refusals.ContentAboveCount).UInt("skipped_prereq", refusals.PrerequisiteCount).UInt("skipped_unreachable", refusals.UnreachableCount).Emit();
         return route;
     }
 
@@ -1439,6 +1466,7 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(Player* bot, std::string
     uint8 const botClass = bot->GetClass();
     uint16 const botLevel = bot->GetLevel();
     std::string current = key;
+    std::unordered_map<std::string, bool> sameMapReach;     // item 1001
     for (uint32 hop = 0; hop < MAX_CHAIN_WALK; ++hop)
     {
         auto itr = _nextGuide.find(current);
@@ -1456,6 +1484,18 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(Player* bot, std::string
 
         if (exclude && std::find(exclude->begin(), exclude->end(), current) != exclude->end())
             continue;
+
+        // Item 1001: a successor on the bot's map is not thereby reachable from where it stands.
+        auto const startItr = _guideStartMaps.find(current);
+        uint32 const startMap = startItr != _guideStartMaps.end() ? startItr->second : mapItr->second;
+        if (startMap == mapId && !SameMapStartReachable(bot, current, startMap, sameMapReach))
+        {
+            ++refusals.UnreachableCount;
+            if (!refusals.FirstUnreachable)
+                for (BotGuideCandidate const& cand : _guideCandidates)
+                    if (cand.Key == current) { refusals.FirstUnreachable = &cand; break; }
+            continue;
+        }
 
         // The successor's *content* must be open to the bot too: a chain is
         // Zygor's own zone order, and the order assumes a level the bot may not
