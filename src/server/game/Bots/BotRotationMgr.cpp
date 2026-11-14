@@ -7256,24 +7256,20 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 
         // Item 769: a dispel cure removes every aura of its type, so a target (or the bot itself)
         // carrying a listed do-not-dispel aura of a type this spell covers is not cast on; the rule
-        // falls through like any other gate-false.
-        if (castTarget && castInfo->HasEffect(SPELL_EFFECT_DISPEL))
+        // falls through like any other gate-false. Only an effect that removes something counts: its
+        // value with the caster's spell mods is the count `Spell::EffectDispel` removes, so a 0-point
+        // effect (Purify 527's disease effect without the talent) does not refuse the cure's live type.
+        if (castTarget && castInfo->HasEffect(SPELL_EFFECT_DISPEL) && BotRotationDsl::DoNotDispelAuraOn(castTarget, DISPEL_NONE))
         {
-            uint32 listed = 0;
+            uint32 covered = 0;
             for (SpellEffectInfo const& effect : castInfo->GetEffects())
-                if (effect.IsEffect(SPELL_EFFECT_DISPEL))
-                    if (uint32 const found = BotRotationDsl::DoNotDispelAuraOn(castTarget, DISPEL_NONE))
-                    {
-                        // the listed aura's own type must be covered by this effect's mask
-                        for (auto const& entry : castTarget->GetAppliedAuras())
-                        {
-                            SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
-                            if (BotRotationDsl::DoNotDispelAuras.count(entry.first) && info && info->Dispel != DISPEL_NONE
-                                && (SpellInfo::GetDispelMask(DispelType(effect.MiscValue)) & SpellInfo::GetDispelMask(DispelType(info->Dispel))))
-                                listed = entry.first;
-                        }
-                        (void)found;
-                    }
+                if (effect.IsEffect(SPELL_EFFECT_DISPEL)
+                    && bot->ApplyEffectModifiers(castInfo, effect.EffectIndex, effect.CalcValue(bot, nullptr, castTarget)) > 0.0)
+                    covered |= SpellInfo::GetDispelMask(DispelType(effect.MiscValue));
+            uint32 listed = 0;
+            for (uint32 type = DISPEL_MAGIC; !listed && type < DISPEL_MAX; ++type)
+                if (covered & (1u << type))
+                    listed = BotRotationDsl::DoNotDispelAuraOn(castTarget, DispelType(type));
             if (listed)
             {
                 if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 9u).second)
