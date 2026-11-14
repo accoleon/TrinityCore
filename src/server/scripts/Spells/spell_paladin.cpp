@@ -2976,6 +2976,113 @@ class spell_pal_shield_of_vengeance : public AuraScript
     SpellEffectValue _initialAmount = 0;
 };
 
+// Charge categories shared with Blessing of the Bronze (381732..381758, SPELL_AURA_CHARGE_RECOVERY_MULTIPLIER)
+constexpr uint32 LeadTheChargeChargeCategories[] = { 1941, 1545, 1553, 2448, 1948, 1446, 1632, 1365, 1662, 2308, 1211 };
+// SpellLabel of the plain-cooldown major movement abilities (Blessing of the Bronze aura 218 MiscValueB)
+constexpr uint32 LEAD_THE_CHARGE_LABEL = 1381;
+
+// 469780 - Lead the Charge
+// Divine Steed (spell_proc mask) reduces the movement cooldowns of the eff0 nearest valid players within eff2 yards (the paladin's raid first) by eff1 ms
+class spell_pal_lead_the_charge : public AuraScript
+{
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo) const
+    {
+        Unit* paladin = GetTarget();
+        Player* player = paladin->ToPlayer();
+        if (!player)
+            return;
+
+        uint32 maxTargets = uint32(GetEffect(EFFECT_0)->GetAmountAsInt());
+        int32 reductionMs = GetEffect(EFFECT_1)->GetAmountAsInt();
+        float radius = float(GetEffect(EFFECT_2)->GetAmountAsInt());
+
+        std::vector<Player*> nearby;
+        player->GetPlayerListInGrid(nearby, radius, true);
+        std::string rejected;
+        std::vector<Player*> candidates;
+        for (Player* member : nearby)
+        {
+            if (!member || member == player || !member->IsAlive() || !member->IsInMap(player) || !player->IsValidAssistTarget(member))
+                continue;
+
+            SpellHistory const* memberHistory = member->GetSpellHistory();
+            bool onCooldown = memberHistory->HasCooldownMatching([](SpellHistory::CooldownEntry const& entry)
+            {
+                SpellInfo const* info = sSpellMgr->GetSpellInfo(entry.SpellId, DIFFICULTY_NONE);
+                return info && info->HasLabel(LEAD_THE_CHARGE_LABEL);
+            });
+            for (uint32 category : LeadTheChargeChargeCategories)
+                if (!onCooldown && memberHistory->GetChargeRecoveryRemaining(category) > 0)
+                    onCooldown = true;
+
+            if (!onCooldown)
+            {
+                rejected += Trinity::StringFormat("{}({:.1f}yd: no movement cooldown) ", member->GetName(), player->GetExactDist(member));
+                continue;
+            }
+            candidates.push_back(member);
+        }
+
+        // the paladin's group/raid first, then everyone else, nearest first within each
+        std::sort(candidates.begin(), candidates.end(), [player](Player* l, Player* r)
+        {
+            bool lg = player->IsInSameRaidWith(l), rg = player->IsInSameRaidWith(r);
+            if (lg != rg)
+                return lg;
+            return player->GetExactDistSq(l) < player->GetExactDistSq(r);
+        });
+
+        std::string list;
+        for (Player* t : candidates)
+            list += Trinity::StringFormat("{}({:.1f}yd,{}) ", t->GetName(), player->GetExactDist(t), player->IsInSameRaidWith(t) ? "group" : "non-group");
+        uint32 candidateCount = candidates.size();
+        if (candidates.size() > maxTargets)
+            candidates.resize(maxTargets);
+        std::string chosen;
+        for (Player* t : candidates)
+            chosen += t->GetName() + " ";
+        TC_LOG_DEBUG("spells.paladin", "Lead the Charge 469780: caster {} proc spell {} candidates {} [{}] rejected [{}] chosen {} ({})",
+            paladin->GetName(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, candidateCount, list, rejected, candidates.size(), chosen);
+
+        for (Player* target : candidates)
+        {
+            SpellHistory* history = target->GetSpellHistory();
+            Milliseconds const mod(reductionMs);
+
+            std::vector<std::pair<uint32, int64>> cooldownsBefore;
+            history->ModifyCoooldowns([&](SpellHistory::CooldownEntry const& entry)
+            {
+                SpellInfo const* info = sSpellMgr->GetSpellInfo(entry.SpellId, DIFFICULTY_NONE);
+                if (!info || !info->HasLabel(LEAD_THE_CHARGE_LABEL))
+                    return false;
+                cooldownsBefore.emplace_back(entry.SpellId, std::chrono::duration_cast<Milliseconds>(entry.CooldownEnd - GameTime::GetTime<std::chrono::system_clock>()).count());
+                return true;
+            }, mod);
+            for (auto const& [spellId, before] : cooldownsBefore)
+            {
+                int64 after = history->GetRemainingCooldown(sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE)).count();
+                TC_LOG_DEBUG("spells.paladin", "Lead the Charge 469780: target {} class {} spell {} cooldown {} -> {} ms",
+                    target->GetName(), uint32(target->GetClass()), spellId, before, after);
+            }
+
+            for (uint32 category : LeadTheChargeChargeCategories)
+            {
+                int32 before = history->GetChargeRecoveryRemaining(category);
+                if (!before)
+                    continue;
+                history->ModifyChargeRecoveryTime(category, mod);
+                TC_LOG_DEBUG("spells.paladin", "Lead the Charge 469780: target {} class {} charge category {} recovery {} -> {} ms",
+                    target->GetName(), uint32(target->GetClass()), category, before, history->GetChargeRecoveryRemaining(category));
+            }
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_pal_lead_the_charge::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 469304 - Steed of Liberty
 class spell_pal_steed_of_liberty : public AuraScript
 {
@@ -3473,6 +3580,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_shield_of_the_righteous);
     RegisterSpellScript(spell_pal_shield_of_vengeance);
     RegisterSpellScript(spell_pal_steed_of_liberty);
+    RegisterSpellScript(spell_pal_lead_the_charge);
     RegisterSpellScript(spell_pal_templar_s_verdict);
     RegisterSpellScript(spell_pal_t3_6p_bonus);
     RegisterSpellScript(spell_pal_t8_2p_bonus);
