@@ -249,6 +249,19 @@ namespace
         return true;
     }
 
+    /// `.bots sim hazscan` - the shared hazard scan's counters (roadmap item 770): scans run vs reused. With a
+    /// party in an instance the combat layer asks once per bot per tick and the scan runs about once per party
+    /// per tick; the rest are reuses.
+    bool HandleBotsSimHazScanCommand(ChatHandler* handler)
+    {
+        BotHazard::ScanStats const stats = BotHazard::GetScanStats();
+        uint64 const asks = stats.Run + stats.Reused;
+        handler->PSendSysMessage("Shared hazard scan: %llu run, %llu reused (%llu asks, %.1f%% reused), %llu member scans for itself (too far from the cache centre).",
+            (unsigned long long)stats.Run, (unsigned long long)stats.Reused, (unsigned long long)asks,
+            asks ? 100.0 * double(stats.Reused) / double(asks) : 0.0, (unsigned long long)stats.OwnFallback);
+        return true;
+    }
+
     /// `.bots sim turnin <botname> <questId>` - stage a quest turn-in through the real bot path.
     bool HandleBotsSimTurnInCommand(ChatHandler* handler, std::string_view botName, uint32 questId)
     {
@@ -567,6 +580,7 @@ public:
         static ChatCommandTable botsSimCommandTable =
         {
             { "hazspell", HandleBotsSimHazSpellCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "hazscan", HandleBotsSimHazScanCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "hazat", HandleBotsSimHazAtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "turnin", HandleBotsSimTurnInCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };

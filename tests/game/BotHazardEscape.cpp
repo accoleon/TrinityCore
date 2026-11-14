@@ -1,0 +1,190 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "tc_catch2.h"
+#include "BotHazardMgr.h"
+#include <cmath>
+
+using namespace BotHazard;
+
+namespace
+{
+    EscapeShape Ground(float x, float y, float radius)
+    {
+        EscapeShape shape;
+        shape.X = x;
+        shape.Y = y;
+        shape.Radius = radius;
+        return shape;
+    }
+
+    // A ranged bot 2.5 yd from the centre of a 5 yd circle, on the side AWAY from its victim.
+    // Victim at the origin, centre at (25, 0), bot at (27.5, 0): today's straight-away point is farther out.
+    EscapeQuery RangedBehindFire()
+    {
+        EscapeQuery query;
+        query.BotX = 27.5f;
+        query.BotY = 0.0f;
+        query.HasVictim = true;
+        query.VictimX = 0.0f;
+        query.VictimY = 0.0f;
+        query.HoldLimit = 27.5f;                 // the distance it already fights at
+        query.Shapes.push_back(Ground(25.0f, 0.0f, 5.0f));
+        // today's straight-away point: radius + MARGIN + BUFFER from the centre, away from it
+        query.HasPrimary = true;
+        query.PrimaryKind = EscapeKind::Straight;
+        query.PrimaryX = 25.0f + 5.0f + MARGIN + BUFFER;
+        query.PrimaryY = 0.0f;
+        return query;
+    }
+}
+
+TEST_CASE("Escape chooser: a ranged bot behind the fire gets a ring spot within the hold limit", "[bothazard]")
+{
+    EscapeQuery const query = RangedBehindFire();
+
+    // The straight-away point is 40 yd from the victim: the hold refuses it.
+    CHECK_FALSE(IsEscapeSpotSafe(query, query.PrimaryX, query.PrimaryY));
+
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    CHECK(choice.Best() == EscapeKind::Ring);
+    EscapeSpot const& spot = choice.Safe.front();
+    CHECK(spot.VictimYd <= query.HoldLimit);
+    CHECK(std::hypot(spot.X - 25.0f, spot.Y) > 5.0f + COMBAT_SPOT_CLEARANCE);
+    // The nearest ring spot is a short step, not a sprint.
+    CHECK(spot.Travel < 12.0f);
+    CHECK(choice.Candidates > RING_ANGLES);
+}
+
+TEST_CASE("Escape chooser: a spot inside a second shape is rejected", "[bothazard]")
+{
+    EscapeQuery query = RangedBehindFire();
+    EscapeChoice const alone = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(alone.Safe.empty());
+    EscapeSpot const first = alone.Safe.front();
+
+    // A second circle right on the best spot.
+    query.Shapes.push_back(Ground(first.X, first.Y, 3.0f));
+    CHECK_FALSE(IsEscapeSpotSafe(query, first.X, first.Y));
+
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    for (EscapeSpot const& spot : choice.Safe)
+        CHECK(std::hypot(spot.X - first.X, spot.Y - first.Y) > 3.0f + COMBAT_SPOT_CLEARANCE);
+}
+
+TEST_CASE("Escape chooser: nothing feasible means refuse", "[bothazard]")
+{
+    EscapeQuery query = RangedBehindFire();
+    // The circle covers every spot within the hold limit of the victim.
+    query.Shapes.push_back(Ground(0.0f, 0.0f, 40.0f));
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    CHECK(choice.Safe.empty());
+    CHECK(choice.Best() == EscapeKind::Refused);
+    CHECK(GetEscapeKindName(choice.Best()) == std::string("refused"));
+    CHECK(choice.Candidates > 0);
+}
+
+TEST_CASE("Escape chooser: a cone gives the sideways spot", "[bothazard]")
+{
+    // Caster at the origin facing +x with a 90 degree arc (half 45) and 20 yd radius; the bot 8 yd straight
+    // ahead inside the arc, no victim. Today's point: the arc's near edge plus CONE_MARGIN, at the bot's distance.
+    float const half = float(M_PI) * 0.25f;
+    EscapeShape cone;
+    cone.X = 0.0f;
+    cone.Y = 0.0f;
+    cone.Radius = 20.0f;
+    cone.Frontal = true;
+    cone.HalfAngle = half;
+    cone.Facing = 0.0f;
+
+    EscapeQuery query;
+    query.BotX = 8.0f;
+    query.BotY = 0.5f;          // a touch to the +y side, so the sideways escape goes that way
+    query.Shapes.push_back(cone);
+    query.HasPrimary = true;
+    query.PrimaryKind = EscapeKind::Cone;
+    float const angle = half + CONE_MARGIN;
+    float const distance = std::hypot(query.BotX, query.BotY);
+    query.PrimaryX = std::cos(angle) * distance;
+    query.PrimaryY = std::sin(angle) * distance;
+
+    CHECK_FALSE(IsEscapeSpotSafe(query, query.BotX, query.BotY));   // the bot is in the arc
+    CHECK(IsEscapeSpotSafe(query, query.PrimaryX, query.PrimaryY));
+
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    CHECK(choice.Best() == EscapeKind::Cone);
+    CHECK(choice.Safe.front().X == Catch::Approx(query.PrimaryX));
+    CHECK(choice.Safe.front().Y == Catch::Approx(query.PrimaryY));
+    // It stays inside the radius (next to the fight), only the angle changed.
+    CHECK(std::hypot(choice.Safe.front().X, choice.Safe.front().Y) < cone.Radius);
+}
+
+TEST_CASE("Escape chooser: a melee bot gets a spot inside the melee band", "[bothazard]")
+{
+    // Victim at the origin, melee band 5.5 yd. A 5 yd circle centred 4 yd on the bot's side of the victim
+    // covers the bot at (3, 0); the escape is on the other side of the victim, still in the band.
+    EscapeQuery query;
+    query.BotX = 3.0f;
+    query.BotY = 0.0f;
+    query.HasVictim = true;
+    query.VictimX = 0.0f;
+    query.VictimY = 0.0f;
+    query.HoldLimit = 5.5f;
+    query.Shapes.push_back(Ground(4.0f, 0.0f, 3.0f));
+    query.HasPrimary = true;
+    query.PrimaryKind = EscapeKind::Straight;
+    query.PrimaryX = -5.0f;     // straight away, a sprint beyond the band
+    query.PrimaryY = 0.0f;
+    query.PrimaryX = 4.0f - (3.0f + MARGIN + BUFFER);
+
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    for (EscapeSpot const& spot : choice.Safe)
+    {
+        CHECK(spot.VictimYd <= 5.5f);
+        CHECK(std::hypot(spot.X - 4.0f, spot.Y) > 3.0f + COMBAT_SPOT_CLEARANCE);
+    }
+}
+
+TEST_CASE("Escape chooser: a chosen spot is not inside by the radius + 1 trigger rule", "[bothazard]")
+{
+    // The distance metric: `Worst` measures WorldObject::GetDistance, centre distance less both combat
+    // reaches, so the chooser's radius is radius + both reaches. A bot of reach 0.6 and a source of reach
+    // 1.5 around a 5 yd effect: effective radius 7.1.
+    float const radius = 5.0f + 0.6f + 1.5f;
+
+    EscapeQuery query;
+    query.BotX = 4.0f;
+    query.BotY = 0.0f;
+    query.Shapes.push_back(Ground(0.0f, 0.0f, radius));
+
+    CHECK(InsideTrigger(4.0f, radius, COMBAT_TRIGGER_MARGIN));      // the bot counts as threatened
+
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    for (EscapeSpot const& spot : choice.Safe)
+    {
+        float const centreDistance = std::hypot(spot.X, spot.Y);
+        CHECK_FALSE(InsideTrigger(centreDistance, radius, COMBAT_TRIGGER_MARGIN));
+        // the same value `GetDistance` would report, compared to radius + 1
+        float const getDistance = centreDistance - 0.6f - 1.5f;
+        CHECK(getDistance > 5.0f + COMBAT_TRIGGER_MARGIN);
+    }
+}

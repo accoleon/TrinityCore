@@ -88,6 +88,8 @@ namespace BotHazard
         float HalfAngle = 0.0f;         // front arc's half width, radians
         float Facing = 0.0f;            // the arc's centre bearing (Frontal)
         uint32 SpellId = 0;             // for the caller's log line
+        bool Inside = true;             // an area trigger the bot is NOT inside is only a shape to avoid
+                                        // (`CollectShared`); `Collect` never reports one
     };
 
     /// A persistent area aura (dynamic object) is dangerous when its spell is
@@ -146,6 +148,10 @@ namespace BotHazard
     /// own line.
     AreaTriggerVerdict ClassifyAreaTrigger(AreaTrigger* areaTrigger, Player* bot, float& radius, uint32& harmfulSpellId);
 
+    /// The harm + hostility half of `ClassifyAreaTrigger`, the part that is the same for every party bot
+    /// (never `NotInside`). `reference` is the unit the caster's hostility is asked about.
+    AreaTriggerVerdict ClassifyAreaTriggerHarm(AreaTrigger* areaTrigger, Unit* reference, float& radius, uint32& harmfulSpellId);
+
     /// A spell the unit is casting or channelling *right now* whose targets are
     /// a cone: dangerous only inside its front arc at \a radius. The arc's angle
     /// is the spell's own `ConeAngle` (a client-data field, defaulted by the
@@ -179,6 +185,107 @@ namespace BotHazard
     /// fight instead of kiting it out of range - a cone is an angle, not a
     /// radius, so staying inside the radius but outside the arc is safe).
     bool GetEscapePoint(Player* bot, Hazard const& hazard, float margin, float buffer, float& x, float& y);
+
+    // ---- Combat layer thresholds (roadmap item 770) -------------------------------------------
+    // A ground hazard counts for the combat layer while the bot is within radius + COMBAT_TRIGGER_MARGIN;
+    // a spot the bot is sent to must be outside radius + COMBAT_SPOT_CLEARANCE, so a chosen spot never
+    // re-triggers the next tick. The quest layer keeps MARGIN / BUFFER.
+    constexpr float COMBAT_TRIGGER_MARGIN = 1.0f;
+    constexpr float COMBAT_SPOT_CLEARANCE = 2.0f;
+    // How far the shared scan reaches past a bot's own search range around the first asker, so the whole
+    // party (spread over a room) reads one scan.
+    constexpr float SHARED_SCAN_SPREAD = 30.0f;
+    // How many yards a primary (straight-away / sideways) escape may cost over a ring spot and still win.
+    constexpr float PRIMARY_PREFERENCE_YD = 3.0f;
+    // Rings: angles per ring, and the ring radii as fractions of the hold limit (or yards around the bot).
+    constexpr uint32 RING_ANGLES = 24;
+
+    /// The point a distance rule counts: a hazard counts for a bot whose centre-to-centre distance is within
+    /// `effectiveRadius + margin`. `effectiveRadius` is the hazard's radius plus the bot's and the source's
+    /// combat reach, which is exactly what `WorldObject::GetDistance` (what `Worst` measures) takes off.
+    inline bool InsideTrigger(float centreDistance, float effectiveRadius, float margin)
+    {
+        return centreDistance <= effectiveRadius + margin;
+    }
+
+    /// One shape the escape chooser must stay out of: a plain circle (or front arc) - no WorldObject.
+    struct EscapeShape
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;            // EFFECTIVE radius (see InsideTrigger)
+        bool Frontal = false;
+        float HalfAngle = 0.0f;
+        float Facing = 0.0f;
+    };
+
+    enum class EscapeKind : uint8
+    {
+        Refused,    // no safe spot that keeps the victim
+        Straight,   // today's straight-away point
+        Cone,       // today's sideways-out-of-the-arc point
+        Ring        // a ring spot around the victim (or the bot)
+    };
+
+    char const* GetEscapeKindName(EscapeKind kind);
+
+    struct EscapeQuery
+    {
+        float BotX = 0.0f;
+        float BotY = 0.0f;
+        bool HasVictim = false;
+        float VictimX = 0.0f;
+        float VictimY = 0.0f;
+        float HoldLimit = 0.0f;         // the farthest from the victim a spot may be (HasVictim)
+        float Clearance = COMBAT_SPOT_CLEARANCE;
+        bool HasPrimary = false;        // today's point, offered as the first candidate
+        EscapeKind PrimaryKind = EscapeKind::Straight;
+        float PrimaryX = 0.0f;
+        float PrimaryY = 0.0f;
+        std::vector<EscapeShape> Shapes;
+    };
+
+    struct EscapeSpot
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        EscapeKind Kind = EscapeKind::Refused;
+        float Travel = 0.0f;            // straight-line yards from the bot
+        float VictimYd = 0.0f;          // distance to the victim (0 without one)
+    };
+
+    struct EscapeChoice
+    {
+        std::vector<EscapeSpot> Safe;   // geometry-safe spots that keep the victim, best first
+        uint32 Candidates = 0;          // candidates generated
+        EscapeKind Best() const { return Safe.empty() ? EscapeKind::Refused : Safe.front().Kind; }
+    };
+
+    /// Whether a spot is outside effective radius + clearance of every ground shape and outside every front
+    /// arc (a front arc also counts the caster's own body: inside CONE_MIN_DISTANCE is never safe), and keeps
+    /// the victim (within HoldLimit of it).
+    bool IsEscapeSpotSafe(EscapeQuery const& query, float x, float y);
+
+    /// The candidate spots, geometry only, best first: today's point (when safe, preferred within
+    /// PRIMARY_PREFERENCE_YD), then rings around the victim - or the bot when it has none - shortest travel
+    /// first. An empty `Safe` means refuse.
+    EscapeChoice ChooseEscapeSpot(EscapeQuery const& query);
+
+    /// Shared per-party scan counters (roadmap item 770): scans run vs reused.
+    struct ScanStats
+    {
+        uint64 Run = 0;
+        uint64 Reused = 0;
+        uint64 OwnFallback = 0;     // a member too far from the cache centre scanned for itself
+    };
+    ScanStats GetScanStats();
+
+    /// `Collect` for the combat layer: the hazards that are the same for every party bot (dynamic objects,
+    /// hazard-aura creatures, hostile harmful area triggers whether or not the bot is inside - flagged by
+    /// `Hazard::Inside`) come from a scan done once per group, per map instance, per world tick, centred on
+    /// the first asker; the per-bot parts (cones cast at it, ground auras on it, the inside test) are added
+    /// here. Pointers in the result are valid for the tick only.
+    std::vector<Hazard> CollectShared(Player* bot, float searchRange);
 
     /// The client's English name of `spellId`, or an empty string - for the
     /// caller's own log line.

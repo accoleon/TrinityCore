@@ -29,8 +29,12 @@
 #include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "GameTime.h"
+#include "Group.h"
+#include "Map.h"
 #include "Util.h"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <limits>
 
@@ -233,9 +237,21 @@ BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTrigger(AreaTrigger* areaTr
     // scale and morph) and then filters by the template's conditions, the
     // action-set flags and the unit's state - so this one membership test
     // replaces every shape and every filter, and re-deriving any of it here
-    // would only be a second, worse approximation.
+    // would only be a second, worse approximation. It is the one per-bot half;
+    // the rest is `ClassifyAreaTriggerHarm`, the same for every party bot.
     if (!areaTrigger->GetInsideUnits().contains(bot->GetGUID()))
         return AreaTriggerVerdict::NotInside;
+
+    return ClassifyAreaTriggerHarm(areaTrigger, bot, radius, harmfulSpellId);
+}
+
+BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTriggerHarm(AreaTrigger* areaTrigger, Unit* reference, float& radius, uint32& harmfulSpellId)
+{
+    radius = 0.0f;
+    harmfulSpellId = 0;
+
+    if (!areaTrigger || !reference)
+        return AreaTriggerVerdict::NotHarmful;
 
     // A trigger its caster may not attack the bot with is not a hazard however
     // harmful its spell reads: a party paladin's Consecration damages enemies and
@@ -243,7 +259,7 @@ BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTrigger(AreaTrigger* areaTr
     // tests `caster->IsValidAttackTarget(unit, spellOf(action))`, so the spell is
     // passed here too - it decides the `UNIT_FLAG_IMMUNE_TO_PC` /
     // `SPELL_ATTR8_CAN_ATTACK_IMMUNE_PC` pair, and a trigger whose own action
-    // would not fire on this bot (Leymor's Ley-Line Sprout is `IMMUNE_TO_PC`, and
+    // would not fire on the reference unit (Leymor's Ley-Line Sprout is `IMMUNE_TO_PC`, and
     // its 'Stinging Sap' carries no such attribute, so the action is refused for
     // every player) must not be fled either: there is nothing there to hurt the
     // bot. A static spawn has no caster to ask, so only its spell/actions can
@@ -252,7 +268,7 @@ BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTrigger(AreaTrigger* areaTr
 
     harmfulSpellId = GetHarmfulAreaTriggerSpell(areaTrigger->GetSpellId(), areaTrigger->GetTemplate());
 
-    if (caster && !caster->IsValidAttackTarget(bot, harmfulSpellId
+    if (caster && !caster->IsValidAttackTarget(reference, harmfulSpellId
         ? sSpellMgr->GetSpellInfo(harmfulSpellId, DIFFICULTY_NONE)
         : sSpellMgr->GetSpellInfo(areaTrigger->GetSpellId(), DIFFICULTY_NONE)))
         return AreaTriggerVerdict::FriendlyCaster;
@@ -333,101 +349,272 @@ bool BotHazard::GetUnitConeGeometry(Unit* caster, float& radius, float& halfAngl
     return false;
 }
 
+namespace
+{
+    /// The area-trigger half of the scan that is the same for every party bot: the trigger itself, its
+    /// bounding radius and the spell that makes it harmful. Whether a bot is inside is asked per bot.
+    struct SharedTrigger
+    {
+        AreaTrigger* Trigger = nullptr;
+        float Radius = 0.0f;
+        uint32 SpellId = 0;
+    };
+
+    struct SharedCreatureHazard
+    {
+        Creature* Source = nullptr;
+        float Radius = 0.0f;
+    };
+
+    /// A creature casting a front-arc spell right now; whether it is hostile to a bot and in reach of it is
+    /// asked per bot.
+    struct SharedCone
+    {
+        Creature* Caster = nullptr;
+        float Radius = 0.0f;
+        float HalfAngle = 0.0f;
+        uint32 SpellId = 0;
+    };
+
+    struct SharedScan
+    {
+        std::vector<BotHazard::Hazard> Objects;     // dynamic objects: the same for everybody
+        std::vector<SharedTrigger> Triggers;
+        std::vector<SharedCreatureHazard> Creatures;
+        std::vector<SharedCone> Cones;
+
+        void Clear()
+        {
+            Objects.clear();
+            Triggers.clear();
+            Creatures.clear();
+            Cones.clear();
+        }
+    };
+
+    /// The three grid visits, centred on `centre`, with every bot-independent judgement made once. The
+    /// hostility of a trigger's caster is asked of `reference` (the first asker: a party's members are
+    /// hostile to the same things).
+    void ScanWorld(WorldObject* centre, Unit* reference, float range, SharedScan& scan)
+    {
+        scan.Clear();
+
+        // 1) Persistent area auras (dynamic objects): burning ground, Flamestrike, Blizzard, ...
+        std::vector<WorldObject*> objects;
+        DynamicObjectCheck check;
+        Trinity::WorldObjectListSearcher searcher(centre, objects, check);
+        Cell::VisitGridObjects(centre, searcher, range);
+
+        for (WorldObject* object : objects)
+        {
+            DynamicObject* dynObject = object->ToDynObject();
+            if (dynObject && BotHazard::IsHarmfulGroundSpell(dynObject->GetSpellInfo()))
+                scan.Objects.push_back({ dynObject, std::max(dynObject->GetRadius(), BotHazard::MIN_RADIUS), false, 0.0f, 0.0f,
+                    dynObject->GetSpellId() });
+        }
+
+        // 2) Area triggers: the modern ground effect (Consecration, Leymor's Ley-Line Sprouts, ...), created
+        //    by SPELL_EFFECT_CREATE_AREATRIGGER / SPELL_AURA_AREA_TRIGGER, which neither scan can see.
+        std::vector<WorldObject*> triggers;
+        AreaTriggerCheck triggerCheck;
+        Trinity::WorldObjectListSearcher triggerSearcher(centre, triggers, triggerCheck);
+        Cell::VisitGridObjects(centre, triggerSearcher, range);
+
+        for (WorldObject* object : triggers)
+        {
+            AreaTrigger* areaTrigger = object->ToAreaTrigger();
+            if (!areaTrigger)
+                continue;
+
+            float radius = 0.0f;
+            uint32 harmfulSpellId = 0;
+            BotHazard::AreaTriggerVerdict const verdict = BotHazard::ClassifyAreaTriggerHarm(areaTrigger, reference, radius, harmfulSpellId);
+            if (verdict == BotHazard::AreaTriggerVerdict::Hazard || verdict == BotHazard::AreaTriggerVerdict::ScriptedHazard)
+                scan.Triggers.push_back({ areaTrigger, radius, harmfulSpellId });
+        }
+
+        // 3) Creatures carrying a harmful periodic-trigger aura (a fire that is a creature rather than a
+        //    dynamic object), and the creatures casting a front-arc spell right now.
+        std::vector<Creature*> creatures;
+        AnyCreatureCheck creatureCheck;
+        Trinity::CreatureListSearcher creatureSearcher(centre, creatures, creatureCheck);
+        Cell::VisitGridObjects(centre, creatureSearcher, range);
+
+        for (Creature* creature : creatures)
+        {
+            if (!creature->IsAlive())
+                continue;
+
+            float radius = 0.0f;
+            if (BotHazard::GetCreatureHazardRadius(creature, radius))
+                scan.Creatures.push_back({ creature, radius });
+
+            float coneRadius = 0.0f;
+            float halfAngle = 0.0f;
+            if (!BotHazard::GetUnitConeGeometry(creature, coneRadius, halfAngle))
+                continue;
+
+            Spell const* const coneSpell = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+                ? creature->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+                : creature->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+            scan.Cones.push_back({ creature, coneRadius, halfAngle,
+                coneSpell && coneSpell->GetSpellInfo() ? coneSpell->GetSpellInfo()->Id : 0 });
+        }
+    }
+
+    /// The per-bot half: what the shared scan means for this bot, plus the ground auras on it.
+    /// `range` > 0 keeps only what lies within it of the bot (the shared scan reaches farther).
+    /// `outsideTriggers` keeps a trigger the bot is not inside, flagged, as a shape to avoid.
+    void ApplyToBot(Player* bot, SharedScan const& scan, float range, bool outsideTriggers, std::vector<BotHazard::Hazard>& hazards)
+    {
+        auto near = [bot, range](WorldObject const* object) { return range <= 0.0f || bot->GetExactDist2d(object) <= range; };
+
+        for (BotHazard::Hazard const& hazard : scan.Objects)
+            if (near(hazard.Source))
+                hazards.push_back(hazard);
+
+        for (SharedTrigger const& trigger : scan.Triggers)
+        {
+            if (!near(trigger.Trigger))
+                continue;
+
+            bool const inside = trigger.Trigger->GetInsideUnits().contains(bot->GetGUID());
+            if (!inside && !outsideTriggers)
+                continue;
+
+            BotHazard::Hazard hazard{ trigger.Trigger, trigger.Radius, false, 0.0f, 0.0f, trigger.SpellId };
+            hazard.Inside = inside;
+            hazards.push_back(hazard);
+        }
+
+        for (SharedCreatureHazard const& creature : scan.Creatures)
+            if (near(creature.Source) && !creature.Source->IsFriendlyTo(bot))
+                hazards.push_back({ creature.Source, creature.Radius, false, 0.0f, 0.0f, 0 });
+
+        // A front arc the caster is *holding* on us: the spell is in flight (a 0 s cast has no window, a
+        // cast time has), so the bot can still leave the arc before it lands. Collected whenever the bot is
+        // within reach of the arc - not only while it is inside, so an escape already under way is not
+        // mistaken for the arc ending.
+        for (SharedCone const& cone : scan.Cones)
+        {
+            if (!near(cone.Caster) || cone.Caster->IsFriendlyTo(bot))
+                continue;
+            if (bot->GetDistance(cone.Caster) > cone.Radius + BotHazard::MARGIN)
+                continue;
+
+            BotHazard::Hazard hazard{ cone.Caster, cone.Radius, true, cone.HalfAngle, cone.Caster->GetOrientation() };
+            hazard.SpellId = cone.SpellId;
+            hazards.push_back(hazard);
+        }
+
+        // A harmful ground aura already on us: flee its owner even if the scans did not classify it.
+        for (AuraEffect* auraEffect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+        {
+            Aura* aura = auraEffect->GetBase();
+            if (aura->GetType() != DYNOBJ_AURA_TYPE)
+                continue;
+
+            if (DynamicObject* dynObject = aura->GetDynobjOwner())
+                hazards.push_back({ dynObject, std::max(dynObject->GetRadius(), BotHazard::MIN_RADIUS), false, 0.0f, 0.0f,
+                    dynObject->GetSpellId() });
+        }
+    }
+
+    std::atomic<uint64> g_scansRun{ 0 };
+    std::atomic<uint64> g_scansReused{ 0 };
+    std::atomic<uint64> g_scansOwn{ 0 };
+
+    /// One party's shared scan for one map instance and one world tick. Maps update on different threads, so
+    /// the cache is per thread; an entry from an older tick is dropped before any lookup, with its pointers.
+    struct ScanCacheEntry
+    {
+        uint32 MapId = 0;
+        uint32 InstanceId = 0;
+        ObjectGuid Group;
+        int64 TickMs = 0;
+        float CentreX = 0.0f;
+        float CentreY = 0.0f;
+        float Range = 0.0f;
+        SharedScan Scan;
+    };
+
+    thread_local std::vector<ScanCacheEntry> t_scanCache;
+}
+
 std::vector<BotHazard::Hazard> BotHazard::Collect(Player* bot, float searchRange)
 {
     std::vector<Hazard> hazards;
+    SharedScan scan;
+    ScanWorld(bot, bot, searchRange, scan);
+    ApplyToBot(bot, scan, 0.0f, false, hazards);
+    return hazards;
+}
 
-    // 1) Persistent area auras (dynamic objects): burning ground, Flamestrike,
-    //    Blizzard, ...
-    std::vector<WorldObject*> objects;
-    DynamicObjectCheck check;
-    Trinity::WorldObjectListSearcher searcher(bot, objects, check);
-    Cell::VisitGridObjects(bot, searcher, searchRange);
+BotHazard::ScanStats BotHazard::GetScanStats()
+{
+    return { g_scansRun.load(), g_scansReused.load(), g_scansOwn.load() };
+}
 
-    for (WorldObject* object : objects)
+std::vector<BotHazard::Hazard> BotHazard::CollectShared(Player* bot, float searchRange)
+{
+    std::vector<Hazard> hazards;
+
+    Group const* const group = bot->GetGroup();
+    Map const* const map = bot->GetMap();
+    if (!group || !map)
     {
-        DynamicObject* dynObject = object->ToDynObject();
-        if (dynObject && IsHarmfulGroundSpell(dynObject->GetSpellInfo()))
-            hazards.push_back({ dynObject, std::max(dynObject->GetRadius(), MIN_RADIUS), false, 0.0f, 0.0f,
-                dynObject->GetSpellId() });
+        SharedScan scan;
+        ScanWorld(bot, bot, searchRange, scan);
+        g_scansRun.fetch_add(1, std::memory_order_relaxed);
+        ApplyToBot(bot, scan, 0.0f, true, hazards);
+        return hazards;
     }
 
-    // 2) Area triggers: the modern ground effect. Consecration (26573), Leymor's
-    //    Ley-Line Sprouts (374161 -> the 'Stinging Sap' damage aura) and his
-    //    Wild Eruption / Frozen Ground are created by
-    //    SPELL_EFFECT_CREATE_AREATRIGGER (179) or SPELL_AURA_AREA_TRIGGER (395),
-    //    not by a dynamic object and not by a creature's aura, so neither scan
-    //    above nor below can see them - which is why item 139's ground half
-    //    never fired in a dungeon.
-    std::vector<WorldObject*> triggers;
-    AreaTriggerCheck triggerCheck;
-    Trinity::WorldObjectListSearcher triggerSearcher(bot, triggers, triggerCheck);
-    Cell::VisitGridObjects(bot, triggerSearcher, searchRange);
+    int64 const now = GameTime::GetGameTimeMS();
+    std::erase_if(t_scanCache, [now](ScanCacheEntry const& entry) { return entry.TickMs != now; });
 
-    for (WorldObject* object : triggers)
+    ObjectGuid const groupGuid = group->GetGUID();
+    ScanCacheEntry* entry = nullptr;
+    for (ScanCacheEntry& candidate : t_scanCache)
+        if (candidate.MapId == map->GetId() && candidate.InstanceId == map->GetInstanceId() && candidate.Group == groupGuid)
+        {
+            entry = &candidate;
+            break;
+        }
+
+    float const reach = searchRange + SHARED_SCAN_SPREAD;
+    if (!entry)
     {
-        AreaTrigger* areaTrigger = object->ToAreaTrigger();
-        if (!areaTrigger)
-            continue;
-
-        float radius = 0.0f;
-        uint32 harmfulSpellId = 0;
-        AreaTriggerVerdict const verdict = ClassifyAreaTrigger(areaTrigger, bot, radius, harmfulSpellId);
-        if (verdict == AreaTriggerVerdict::Hazard || verdict == AreaTriggerVerdict::ScriptedHazard)
-            hazards.push_back({ areaTrigger, radius, false, 0.0f, 0.0f, harmfulSpellId });
+        ScanCacheEntry fresh;
+        fresh.MapId = map->GetId();
+        fresh.InstanceId = map->GetInstanceId();
+        fresh.Group = groupGuid;
+        fresh.TickMs = now;
+        fresh.CentreX = bot->GetPositionX();
+        fresh.CentreY = bot->GetPositionY();
+        fresh.Range = reach;
+        ScanWorld(bot, bot, reach, fresh.Scan);
+        g_scansRun.fetch_add(1, std::memory_order_relaxed);
+        t_scanCache.push_back(std::move(fresh));
+        ApplyToBot(bot, t_scanCache.back().Scan, searchRange, true, hazards);
+        return hazards;
     }
 
-    // 3) Creatures carrying a harmful periodic-trigger aura (a fire that is a
-    //    creature rather than a dynamic object), and, on the same visit, the
-    //    hostile creatures casting a front-arc spell right now.
-    std::vector<Creature*> creatures;
-    AnyCreatureCheck creatureCheck;
-    Trinity::CreatureListSearcher creatureSearcher(bot, creatures, creatureCheck);
-    Cell::VisitGridObjects(bot, creatureSearcher, searchRange);
-
-    for (Creature* creature : creatures)
+    float const dx = bot->GetPositionX() - entry->CentreX;
+    float const dy = bot->GetPositionY() - entry->CentreY;
+    if (entry->Range >= reach && dx * dx + dy * dy <= SHARED_SCAN_SPREAD * SHARED_SCAN_SPREAD)
     {
-        if (!creature->IsAlive() || creature->IsFriendlyTo(bot))
-            continue;
-
-        float radius = 0.0f;
-        if (GetCreatureHazardRadius(creature, radius))
-            hazards.push_back({ creature, radius, false, 0.0f, 0.0f, 0 });
-
-        // 4) A front arc the caster is *holding* on us: the spell is in flight
-        //    (a 0 s cast has no window, a cast time has), so the bot can still
-        //    leave the arc before it lands. Collected whenever the bot is within
-        //    reach of the arc - not only while the bot is inside it, so an
-        //    escape already under way is not mistaken for the arc ending.
-        float coneRadius = 0.0f;
-        float halfAngle = 0.0f;
-        if (!GetUnitConeGeometry(creature, coneRadius, halfAngle))
-            continue;
-
-        if (bot->GetDistance(creature) > coneRadius + MARGIN)
-            continue;
-
-        Hazard cone{ creature, coneRadius, true, halfAngle, creature->GetOrientation() };
-        Spell const* const coneSpell = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL)
-            ? creature->GetCurrentSpell(CURRENT_GENERIC_SPELL)
-            : creature->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
-        cone.SpellId = coneSpell && coneSpell->GetSpellInfo() ? coneSpell->GetSpellInfo()->Id : 0;
-        hazards.push_back(cone);
+        g_scansReused.fetch_add(1, std::memory_order_relaxed);
+        ApplyToBot(bot, entry->Scan, searchRange, true, hazards);
+        return hazards;
     }
 
-    // 5) A harmful ground aura already on us: flee its owner even if the scans
-    //    above did not classify it.
-    for (AuraEffect* auraEffect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
-    {
-        Aura* aura = auraEffect->GetBase();
-        if (aura->GetType() != DYNOBJ_AURA_TYPE)
-            continue;
-
-        if (DynamicObject* dynObject = aura->GetDynobjOwner())
-            hazards.push_back({ dynObject, std::max(dynObject->GetRadius(), MIN_RADIUS), false, 0.0f, 0.0f,
-                dynObject->GetSpellId() });
-    }
-
+    // Too far from the cache's centre: this member scans for itself.
+    SharedScan own;
+    ScanWorld(bot, bot, searchRange, own);
+    g_scansRun.fetch_add(1, std::memory_order_relaxed);
+    g_scansOwn.fetch_add(1, std::memory_order_relaxed);
+    ApplyToBot(bot, own, 0.0f, true, hazards);
     return hazards;
 }
 
@@ -441,8 +628,9 @@ BotHazard::Hazard const* BotHazard::Worst(Player* bot, std::vector<Hazard> const
         if (!hazard.Source || !IsInsideHazard(bot, hazard))
             continue;
 
+        // A front arc keeps its own reach (MARGIN) whatever tighter margin a ground effect gets.
         float const distance = bot->GetDistance(hazard.Source);
-        if (distance > hazard.Radius + margin)
+        if (distance > hazard.Radius + (hazard.Frontal ? std::max(margin, MARGIN) : margin))
             continue;
 
         float const thisClearance = distance - hazard.Radius;
@@ -522,6 +710,117 @@ bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, 
     x = sourceX + dx / distance * safeDistance;
     y = sourceY + dy / distance * safeDistance;
     return true;
+}
+
+char const* BotHazard::GetEscapeKindName(EscapeKind kind)
+{
+    switch (kind)
+    {
+        case EscapeKind::Straight: return "straight";
+        case EscapeKind::Cone: return "cone";
+        case EscapeKind::Ring: return "ring";
+        default: break;
+    }
+    return "refused";
+}
+
+namespace
+{
+    float WrapAngle(float angle)
+    {
+        while (angle > float(M_PI))
+            angle -= float(2.0 * M_PI);
+        while (angle < -float(M_PI))
+            angle += float(2.0 * M_PI);
+        return angle;
+    }
+}
+
+bool BotHazard::IsEscapeSpotSafe(EscapeQuery const& query, float x, float y)
+{
+    if (query.HasVictim && std::hypot(x - query.VictimX, y - query.VictimY) > query.HoldLimit)
+        return false;
+
+    for (EscapeShape const& shape : query.Shapes)
+    {
+        float const dx = x - shape.X;
+        float const dy = y - shape.Y;
+        float const distance = std::sqrt(dx * dx + dy * dy);
+
+        if (!shape.Frontal)
+        {
+            if (distance <= shape.Radius + query.Clearance)
+                return false;
+            continue;
+        }
+
+        // A front arc is dangerous only inside its radius and its angle; the caster's own body counts
+        // whatever the bearing.
+        if (distance > shape.Radius)
+            continue;
+        if (distance < CONE_MIN_DISTANCE)
+            return false;
+        if (std::fabs(WrapAngle(std::atan2(dy, dx) - shape.Facing)) <= shape.HalfAngle)
+            return false;
+    }
+
+    return true;
+}
+
+BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
+{
+    EscapeChoice choice;
+    std::vector<std::pair<float, EscapeSpot>> ranked;   // (sort key, spot)
+
+    auto consider = [&](float x, float y, EscapeKind kind, float bonus)
+    {
+        ++choice.Candidates;
+        if (!IsEscapeSpotSafe(query, x, y))
+            return;
+
+        EscapeSpot spot;
+        spot.X = x;
+        spot.Y = y;
+        spot.Kind = kind;
+        spot.Travel = std::hypot(x - query.BotX, y - query.BotY);
+        spot.VictimYd = query.HasVictim ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
+        ranked.push_back({ spot.Travel - bonus, spot });
+    };
+
+    // Today's point first: its direction is the one the manoeuvre has always used.
+    if (query.HasPrimary)
+        consider(query.PrimaryX, query.PrimaryY, query.PrimaryKind, PRIMARY_PREFERENCE_YD);
+
+    // Rings: around the victim (several radii up to the hold limit), or around the bot without one.
+    float cx = query.BotX;
+    float cy = query.BotY;
+    std::vector<float> radii;
+    if (query.HasVictim)
+    {
+        cx = query.VictimX;
+        cy = query.VictimY;
+        // A hair inside the limit, so rounding cannot make a ring spot fail the hold it was built for.
+        for (float const fraction : { 0.98f, 0.85f, 0.70f, 0.55f, 0.40f, 0.25f })
+        {
+            float const radius = query.HoldLimit * fraction;
+            if (radius >= 1.0f)
+                radii.push_back(radius);
+        }
+    }
+    else
+        radii = { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f };
+
+    for (float const radius : radii)
+        for (uint32 i = 0; i < RING_ANGLES; ++i)
+        {
+            float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);
+            consider(cx + std::cos(angle) * radius, cy + std::sin(angle) * radius, EscapeKind::Ring, 0.0f);
+        }
+
+    std::stable_sort(ranked.begin(), ranked.end(), [](auto const& left, auto const& right) { return left.first < right.first; });
+    for (auto const& entry : ranked)
+        choice.Safe.push_back(entry.second);
+    return choice;
 }
 
 std::string BotHazard::GetSourceName(Hazard const& hazard)
