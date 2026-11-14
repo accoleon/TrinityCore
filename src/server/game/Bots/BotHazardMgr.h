@@ -192,6 +192,11 @@ namespace BotHazard
     // re-triggers the next tick. The quest layer keeps MARGIN / BUFFER.
     constexpr float COMBAT_TRIGGER_MARGIN = 1.0f;
     constexpr float COMBAT_SPOT_CLEARANCE = 2.0f;
+    // A manoeuvre already under way ends once the bot is outside radius + COMBAT_RELEASE_MARGIN: past the
+    // trigger edge, so a bot on the edge cannot flicker between "clear" and a new episode, and short of the
+    // spot edge, so a bot that arrives a little short of its chosen spot (the path's end on the navmesh)
+    // still ends it.
+    constexpr float COMBAT_RELEASE_MARGIN = 1.5f;
     // How far the shared scan reaches past a bot's own search range around the first asker, so the whole
     // party (spread over a room) reads one scan.
     constexpr float SHARED_SCAN_SPREAD = 30.0f;
