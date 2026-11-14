@@ -4828,7 +4828,7 @@ namespace
     /// event waits for the cast in progress (\a busyMs). The table's target kind becomes a PredictTarget:
     /// victim, random (split over the members in range), aoe and self (the spell's own area; no area
     /// damage effect, no prediction), spellinfo as `UnitAI::DoCast(spell)` resolves it from the spell's
-    /// AISpellInfo, other is skipped. A spell with no hit-damage effect (a buff, a pure aura) is skipped.
+    /// AISpellInfo, other is skipped. A positive spell or one with no hit-damage effect or periodic damage aura (a buff, a pure aura) is skipped.
     void CollectBossEventCasts(Creature* creature, EventMap const& events, uint32 busyMs, uint32 horizonMs,
         std::vector<PredictedCast>& out)
     {
@@ -4847,10 +4847,14 @@ namespace
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(boss.SpellId, creature->GetMap()->GetDifficultyID());
                 if (!info)
                     continue;
+                // Harmful and damaging: a hit-damage effect, or a periodic damage aura (a ground area such as
+                // Rain of Fire included). Buffs (positive spells) and pure auras are skipped.
                 bool damages = false;
                 for (SpellEffectInfo const& effect : info->GetEffects())
-                    damages = damages || IsHitDamageEffect(effect);
-                if (!damages)
+                    damages = damages || IsHitDamageEffect(effect)
+                        || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE
+                            || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH));
+                if (!damages || info->IsPositive())
                     continue;
                 if (creature->IsSilenced(info->GetSchoolMask()) && info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE)
                     continue;
