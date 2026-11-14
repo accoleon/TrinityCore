@@ -129,8 +129,14 @@ public:
     {
         for (auto itr = _spellCooldowns.begin(); itr != _spellCooldowns.end();)
         {
-            if (!itr->second.OnHold && std::forward<Predicate>(predicate)(itr->second))
+            if (!itr->second.OnHold && predicate(itr->second))
+            {
+                uint32 modifiedSpellId = itr->first;
                 ModifySpellCooldown(itr, cooldownMod, withoutCategoryCooldown);
+                // ModifySpellCooldown moves itr on only when it erased the entry; step past a modified one so it is changed once
+                if (itr != _spellCooldowns.end() && itr->first == modifiedSpellId)
+                    ++itr;
+            }
             else
                 ++itr;
         }
