@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM bot_boss_event_cast" == 2034
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_hogger' AND event_id=1 AND spell_id=86604" == 1
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_lord_overheat'" == 3
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_14_02_characters_bot_boss_event_cast.sql'" == 1
+log Bots.log "loaded 2034 boss event cast rows" >= 1
