@@ -341,6 +341,8 @@ struct BotTravelTrip
     uint32 WalkZHop = UINT32_MAX;           // the hop index WalkZ belongs to (UINT32_MAX = no floor chosen)
     float WalkZ = 0.0f;
     uint32 WalkZTryMs = 0;                  // the hop's last FindMeshFloor attempt
+    uint32 WalkZTries = 0;                  // the hop's FindMeshFloor attempts (capped at ROUTED_WALK_MESH_Z_TRIES)
+    char const* WalkZSource = "mesh";      // the rule that chose WalkZ: mesh (a normal path from the bot) or mesh_route
     BotTravelMgr::PlanHop EdgeHop;
     // Item 825: what the event log last wrote for this trip - the trip_open (closed by CloseTrip), its hop and the walk
     // watchdog state; item 828: the trip and hop span rows open for it (0 = none).
