@@ -2671,8 +2671,15 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 if (IsCrossing(bot))
                     return false;
 
+                // Only a refusal that ends by itself holds the walk (the puller's
+                // health, the creatures already fighting the party), and while
+                // it holds the party is fighting or healing, not stuck: the
+                // walk's progress clock is kept, as it is for a pack in hand. A
+                // crowded cluster (`max_nearby`) stays crowded, so it is not
+                // counted and the walk goes on as it did before the walk clear.
                 if (refusedOnTheWay)
                 {
+                    run.GuideProgressMs = now;
                     HoldAnchor(bot, movementOverridden);
                     EmitPullHeld("density", "walk_clear", walkClearRange);
                     return false;
@@ -3374,7 +3381,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         if (std::string const why = density.Refusal(bot, creature); !why.empty())
         {
             LogPullRefusal(bot, creature, why);
-            if (densityRefused)
+            if (densityRefused && std::string_view(PullRefusalKey(why)) != "max_nearby")
                 ++*densityRefused;
             continue;
         }
