@@ -2654,7 +2654,8 @@ public:
         return true;
     }
 
-    /// `.bots aura <botname> <spellId>` - read one aura on an online bot (item 662).
+    /// `.bots aura <botname> <spellId> [add|remove]` - read one aura on an online bot (item 662); `add`
+    /// applies it with the bot as caster and `remove` strips it, for staging (item 769).
     static bool HandleBotsAuraCommand(ChatHandler* handler, std::string_view botName, uint32 spellId, Optional<std::string_view> action)
     {
         std::string normalized(botName);
