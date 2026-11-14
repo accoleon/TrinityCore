@@ -1045,7 +1045,7 @@ class spell_pal_tirions_devotion : public AuraScript
         SpellInfo const* layOnHands = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_LAY_ON_HANDS, DIFFICULTY_NONE);
         int64 before = target->GetSpellHistory()->GetRemainingCooldown(layOnHands).count();
 
-        target->GetSpellHistory()->ModifyCooldown(layOnHands, Milliseconds(-aurEff->GetAmount() * _spent));
+        target->GetSpellHistory()->ModifyCooldown(layOnHands, Milliseconds(-aurEff->GetAmountAsInt() * _spent));
 
         int64 after = target->GetSpellHistory()->GetRemainingCooldown(layOnHands).count();
         TC_LOG_DEBUG("spells.paladin", "Tirion's Devotion 392928: caster {} spell {} spent {} Holy Power, Lay on Hands 633 cooldown {} -> {} ms",
