@@ -26,11 +26,13 @@
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "CommonPredicates.h"
+#include "CellImpl.h"
 #include "Containers.h"
 #include "DB2Stores.h"
 #include "GameTime.h"
 #include "Log.h"
 #include "Group.h"
+#include "GridNotifiersImpl.h"
 #include "ListUtils.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -48,6 +50,14 @@ enum PaladinSpells
     SPELL_PALADIN_ART_OF_WAR_TRIGGERED           = 231843,
     SPELL_PALADIN_AVENGERS_SHIELD                = 31935,
     SPELL_PALADIN_AVENGING_WRATH                 = 31884,
+    SPELL_PALADIN_GLORY_OF_THE_VANGUARD          = 1267203,
+    SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BUFF     = 1268810,
+    SPELL_PALADIN_GLORY_OF_THE_VANGUARD_HOLY_POWER_TALENT = 1267211,
+    SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR_TALENT = 1267215,
+    SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BOLT     = 1269175,
+    SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR    = 1269179,
+    SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BLAZE    = 1269224,
+    SPELL_PALADIN_GLORY_OF_THE_VANGUARD_ENERGIZE = 1307639,
     SPELL_PALADIN_GRAND_CRUSADER                 = 85043,
     SPELL_PALADIN_GRAND_CRUSADER_BUFF            = 85416,
     SPELL_PALADIN_BEACON_OF_LIGHT                = 53563,
@@ -2551,6 +2561,226 @@ class spell_pal_sanctification : public AuraScript
     }
 };
 
+// 1267203 - Glory of the Vanguard (Protection apex talent, rank 1)
+// Both effects are DUMMY with no class mask, and DB2 procs the aura on every successful cast (ProcTypeMask2 4). The spell_proc
+// row (family 10, SpellFamilyMask0 0x00080000 = only the Judgment spells 20271/275773/275779/406957; AttributesMask 0x2 lets the
+// triggered Divine Toll Judgments proc, as Sanctification does) limits it to Judgment. Each Judgment has a 20% chance (the
+// number is not in the spell data) to give a stack of Glory of the Vanguard 1268810 (CumulativeAura 5).
+static constexpr uint32 GloryOfTheVanguardProcChance = 20;
+static constexpr Milliseconds GloryOfTheVanguardBoltDelay = 300ms;
+static constexpr float GloryOfTheVanguardLineHalfWidth = 2.5f;
+static constexpr int32 GloryOfTheVanguardSecondaryPct = 50;
+
+class spell_pal_glory_of_the_vanguard : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BUFF });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        if (aurEff->GetEffIndex() != EFFECT_0)
+            return;
+
+        Unit* caster = GetTarget();
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        uint32 const roll = urand(1, 100);
+        bool const granted = roll <= GloryOfTheVanguardProcChance;
+        if (granted)
+            caster->CastSpell(caster, SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(eventInfo.GetProcSpell()));
+
+        Aura const* buff = caster->GetAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BUFF);
+        TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard proc: caster {} spell {} roll {} (needs <= {}) granted {} stacks {}",
+            caster->GetName(), procSpell ? procSpell->Id : 0, roll, GloryOfTheVanguardProcChance, granted, buff ? buff->GetStackAmount() : 0);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_pal_glory_of_the_vanguard::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_glory_of_the_vanguard::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// The Prot bot's wings: Avenging Wrath 31884 (Rank 4 only)
+static bool GloryOfTheVanguardWings(Unit const* caster)
+{
+    return caster->HasAura(SPELL_PALADIN_AVENGING_WRATH);
+}
+
+// 300 ms after Avenger's Shield hit its primary target: the bolt 1269175 at the primary with floor(eff0 % of the shield's
+// damage), and at every other living enemy inside the 5 yd wide line between the paladin and the primary with half of that;
+// then the Holy Power of 1267211 and the Valor 1269179 of 1267215.
+static void ScheduleGloryOfTheVanguardBolt(Unit* caster, Unit* primary, int32 shieldDamage, bool wings, bool consumed)
+{
+    int32 const pct = caster->GetAuraEffect(SPELL_PALADIN_GLORY_OF_THE_VANGUARD, EFFECT_0)->GetAmountAsInt();
+    int32 const primaryAmount = CalculatePct(shieldDamage, pct);
+    TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard bolt scheduled: caster {} primary {} shield damage {} pct {} primary bolt amount {} wings {} consumed {} stacks left {}",
+        caster->GetName(), primary->GetGUID().ToString(), shieldDamage, pct, primaryAmount, wings, consumed,
+        caster->GetAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BUFF) ? caster->GetAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BUFF)->GetStackAmount() : 0);
+
+    ObjectGuid const primaryGuid = primary->GetGUID();
+    caster->m_Events.AddEventAtOffset([caster, primaryGuid, primaryAmount]()
+    {
+        if (!caster->IsInWorld())
+            return;
+
+        Unit* primary = ObjectAccessor::GetUnit(*caster, primaryGuid);
+        if (!primary || !primary->IsInWorld())
+        {
+            TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard bolt: caster {} primary {} gone, not cast", caster->GetName(), primaryGuid.ToString());
+            return;
+        }
+
+        SpellCastResult const result = caster->CastSpell(primary, SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BOLT,
+            CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(primaryAmount));
+        TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard bolt: caster {} primary {} amount {} result {}", caster->GetName(),
+            primaryGuid.ToString(), primaryAmount, uint32(result));
+
+        // the enemies in the line between the paladin and the primary
+        int32 const secondaryAmount = CalculatePct(primaryAmount, GloryOfTheVanguardSecondaryPct);
+        float const dx = primary->GetPositionX() - caster->GetPositionX();
+        float const dy = primary->GetPositionY() - caster->GetPositionY();
+        float const length = std::sqrt(dx * dx + dy * dy);
+        if (length > 0.01f)
+        {
+            struct LineCandidates
+            {
+                Unit const* Caster; Unit const* Primary; float Range;
+                bool operator()(Unit const* candidate) const
+                {
+                    return candidate != Primary && candidate->IsAlive() && candidate->IsWithinDist(Caster, Range, true) && Caster->IsValidAttackTarget(candidate);
+                }
+            } check{ caster, primary, length + 10.0f };
+            std::vector<Unit*> candidates;
+            Trinity::UnitListSearcher searcher(caster, candidates, check);
+            Cell::VisitAllObjects(caster, searcher, check.Range);
+
+            for (Unit* candidate : candidates)
+            {
+                float const cx = candidate->GetPositionX() - caster->GetPositionX();
+                float const cy = candidate->GetPositionY() - caster->GetPositionY();
+                float const along = (cx * dx + cy * dy) / length;
+                float const perpendicular = std::fabs(cx * dy - cy * dx) / length;
+                float const limit = GloryOfTheVanguardLineHalfWidth + candidate->GetCombatReach();
+                bool const inLine = along > 0.0f && along < length && perpendicular <= limit;
+                SpellCastResult secondaryResult = SPELL_FAILED_DONT_REPORT;
+                if (inLine)
+                    secondaryResult = caster->CastSpell(candidate, SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BOLT,
+                        CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(secondaryAmount));
+                TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard line: caster {} candidate {} (entry {}) along {:.2f} of {:.2f} perpendicular {:.2f} limit {:.2f} {} amount {} result {}",
+                    caster->GetName(), candidate->GetGUID().ToString(), candidate->GetEntry(), along, length, perpendicular, limit,
+                    inLine ? "IN" : "OUT", inLine ? secondaryAmount : 0, inLine ? uint32(secondaryResult) : 0);
+            }
+        }
+
+        if (AuraEffect const* holyPower = caster->GetAuraEffect(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_HOLY_POWER_TALENT, EFFECT_1))
+        {
+            int32 const gain = holyPower->GetAmountAsInt();
+            int32 const before = caster->GetPower(POWER_HOLY_POWER);
+            caster->CastSpell(caster, SPELL_PALADIN_GLORY_OF_THE_VANGUARD_ENERGIZE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(gain));
+            TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard holy power: caster {} gain {} (1267211 eff1 amount {}, stacks {}) holypower {}->{}",
+                caster->GetName(), gain, gain, holyPower->GetBase()->GetStackAmount(), before, caster->GetPower(POWER_HOLY_POWER));
+        }
+
+        if (caster->HasAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR_TALENT))
+        {
+            caster->CastSpell(caster, SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR, TRIGGERED_FULL_MASK);
+            TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard valor: caster {} Valor 1269179 applied {}", caster->GetName(),
+                caster->HasAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR));
+        }
+    }, GloryOfTheVanguardBoltDelay);
+}
+
+// 31935 - Avenger's Shield
+// Hit on the primary (explicit) target only, not the chain jumps. With Glory of the Vanguard and a stack of 1268810 (or Rank 4
+// and Avenging Wrath, which needs and consumes no stack) the bolt follows 300 ms later.
+class spell_pal_avengers_shield_glory : public SpellScript
+{
+    void HandleHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target != GetExplTargetUnit() || !caster->HasAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD))
+            return;
+
+        Aura* buff = caster->GetAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BUFF);
+        bool const wings = caster->HasAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR_TALENT) && GloryOfTheVanguardWings(caster);
+        if (!buff && !wings)
+            return;
+
+        int32 const damage = GetHitDamage();
+        bool consumed = false;
+        if (!wings && buff)
+        {
+            buff->ModStackAmount(-1);
+            consumed = true;
+        }
+        ScheduleGloryOfTheVanguardBolt(caster, target, damage, wings, consumed);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pal_avengers_shield_glory::HandleHit);
+    }
+};
+
+// 1269175 - Glory of the Vanguard bolt (the damage the target took, for the log)
+class spell_pal_glory_of_the_vanguard_bolt : public SpellScript
+{
+    void LogHit()
+    {
+        Unit* target = GetHitUnit();
+        TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard bolt 1269175 hit: caster {} target {} {} damage {}", GetCaster()->GetName(),
+            target ? target->GetName() : "none", target ? target->GetGUID().ToString() : "", GetHitDamage());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pal_glory_of_the_vanguard_bolt::LogHit);
+    }
+};
+
+// 1269224 - Blaze of Glory: the primary is dropped and at most 1267215 eff0 (4) other enemies, nearest to the primary, are hit
+class spell_pal_glory_of_the_vanguard_blaze : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        WorldObject* primary = GetExplTargetUnit();
+        std::erase_if(targets, [primary](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return target == primary || !unit || !unit->IsAlive();
+        });
+
+        AuraEffect const* cap = GetCaster()->GetAuraEffect(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR_TALENT, EFFECT_0);
+        int32 const max = cap ? cap->GetAmountAsInt() : 4;
+        if (targets.size() <= size_t(max))
+            return;
+
+        WorldObject const* center = primary ? primary : GetCaster();
+        targets.sort([center](WorldObject const* a, WorldObject const* b) { return center->GetExactDistSq(a) < center->GetExactDistSq(b); });
+        targets.resize(max);
+    }
+
+    void LogHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* target = GetHitUnit();
+        TC_LOG_DEBUG("spells.paladin", "Blaze of Glory 1269224 hit: caster {} target {} {} primary {} damage {}", GetCaster()->GetName(),
+            target ? target->GetName() : "none", target ? target->GetGUID().ToString() : "",
+            target && target == GetExplTargetUnit(), GetHitDamage());
+        if (std::shared_ptr<uint32> const* counter = std::any_cast<std::shared_ptr<uint32>>(&GetSpell()->m_customArg))
+            ++**counter;
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_glory_of_the_vanguard_blaze::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_pal_glory_of_the_vanguard_blaze::LogHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 // 85804 - Selfless Healer
 class spell_pal_selfless_healer : public AuraScript
 {
@@ -2569,20 +2799,67 @@ class spell_pal_selfless_healer : public AuraScript
 };
 
 // 53600 - Shield of the Righteous
+// Valor 1269179 (Glory of the Vanguard rank 4): +eff0 % damage to the primary (explicit) target, then Blaze of Glory 1269224
+// on up to 4 other enemies around it, and the aura is removed.
 class spell_pal_shield_of_the_righteous : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS_ARMOR });
+        return ValidateSpellInfo({ SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS_ARMOR, SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR,
+            SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BLAZE });
+    }
+
+    void CalcValor(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32 const& damage, int32 const& flatMod, float& pctMod)
+    {
+        AuraEffect const* valor = GetCaster()->GetAuraEffect(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR, EFFECT_0);
+        if (!valor || victim != GetExplTargetUnit())
+            return;
+
+        float const before = pctMod;
+        pctMod *= 1.0f + float(valor->GetAmountAsInt()) / 100.0f;
+        _valorUsed = true;
+        TC_LOG_DEBUG("spells.paladin", "Shield of the Righteous 53600 valor: caster {} primary {} base {} flat {} without {:.0f} with {:.0f} (bonus {}%)",
+            GetCaster()->GetName(), victim->GetGUID().ToString(), damage, flatMod, float(damage + flatMod) * before,
+            float(damage + flatMod) * pctMod, valor->GetAmountAsInt());
+    }
+
+    void LogHit()
+    {
+        Unit* target = GetHitUnit();
+        if (!target || target != GetExplTargetUnit())
+            return;
+
+        _primaryHit = true;
+        TC_LOG_DEBUG("spells.paladin", "Shield of the Righteous 53600 hit: caster {} primary {} damage {} valor {}", GetCaster()->GetName(),
+            target->GetGUID().ToString(), GetHitDamage(), _valorUsed);
     }
 
     void HandleArmor()
     {
-        GetCaster()->CastSpell(GetCaster(), SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS_ARMOR, true);
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS_ARMOR, true);
+
+        if (!_valorUsed || !_primaryHit)
+            return;
+
+        if (Unit* primary = GetExplTargetUnit())
+        {
+            std::shared_ptr<uint32> counter = std::make_shared<uint32>(0);
+            SpellCastResult const result = caster->CastSpell(primary, SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BLAZE,
+                CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(counter));
+            TC_LOG_DEBUG("spells.paladin", "Blaze of Glory 1269224 cast: caster {} primary {} hits {} result {}", caster->GetName(),
+                primary->GetGUID().ToString(), *counter, uint32(result));
+        }
+        caster->RemoveAurasDueToSpell(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR);
     }
+
+    bool _valorUsed = false;
+    bool _primaryHit = false;
 
     void Register() override
     {
+        CalcDamage += SpellCalcDamageFn(spell_pal_shield_of_the_righteous::CalcValor);
+        AfterHit += SpellHitFn(spell_pal_shield_of_the_righteous::LogHit);
         AfterCast += SpellCastFn(spell_pal_shield_of_the_righteous::HandleArmor);
     }
 };
@@ -3103,6 +3380,10 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_righteous_protector);
     RegisterSpellScript(spell_pal_righteous_verdict);
     RegisterSpellScript(spell_pal_sanctification);
+    RegisterSpellScript(spell_pal_glory_of_the_vanguard);
+    RegisterSpellScript(spell_pal_avengers_shield_glory);
+    RegisterSpellScript(spell_pal_glory_of_the_vanguard_bolt);
+    RegisterSpellScript(spell_pal_glory_of_the_vanguard_blaze);
     RegisterSpellScript(spell_pal_sanctification_buff);
     RegisterSpellScript(spell_pal_selfless_healer);
     RegisterSpellScript(spell_pal_shield_of_the_righteous);
