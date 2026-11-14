@@ -1028,6 +1028,7 @@ class spell_pal_fist_of_justice : public AuraScript
 // Tooltip: "Shield of the Righteous (Protection) / Word of Glory (other specs) grants 20% bonus armor for 4.5 sec."
 // Reference: SimulationCraft midnight holy_power_consumer (buffs.faiths_armor on the paladin itself).
 // The aura is SPELL_AURA_DUMMY with no triggered spell; the buff 379017 is cast on the paladin, also when Word of Glory heals another.
+// Protection gets 5%: the Protection Paladin spec aura 137028 effect 14 (flat -15 to PointsIndex0, label 2603) lowers 379017's 20.
 class spell_pal_faiths_armor : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1055,11 +1056,10 @@ class spell_pal_faiths_armor : public AuraScript
         target->CastSpell(target, SPELL_PALADIN_FAITHS_ARMOR_BUFF, CastSpellExtraArgs(aurEff).SetTriggeringSpell(eventInfo.GetProcSpell()));
 
         Player const* player = target->ToPlayer();
+        AuraEffect const* buff = target->GetAuraEffect(SPELL_PALADIN_FAITHS_ARMOR_BUFF, EFFECT_0);
         TC_LOG_DEBUG("spells.paladin", "Faith's Armor 406101: caster {} spec {} proc spell {} armor {} -> {}, buff 379017 on caster: {} (amount {}, base amount {})",
             target->GetName(), player ? uint32(player->GetPrimarySpecialization()) : 0, eventInfo.GetSpellInfo()->Id,
-            armorBefore, target->GetArmor(), target->HasAura(SPELL_PALADIN_FAITHS_ARMOR_BUFF),
-            target->GetAuraEffect(SPELL_PALADIN_FAITHS_ARMOR_BUFF, EFFECT_0) ? target->GetAuraEffect(SPELL_PALADIN_FAITHS_ARMOR_BUFF, EFFECT_0)->GetAmount() : 0,
-            target->GetAuraEffect(SPELL_PALADIN_FAITHS_ARMOR_BUFF, EFFECT_0) ? target->GetAuraEffect(SPELL_PALADIN_FAITHS_ARMOR_BUFF, EFFECT_0)->GetBaseAmount() : 0);
+            armorBefore, target->GetArmor(), buff != nullptr, buff ? buff->GetAmount() : 0, buff ? buff->GetBaseAmount() : 0);
     }
 
     void Register() override
