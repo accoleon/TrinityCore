@@ -1,0 +1,25 @@
+# bots-events.sqlite of slice-i1031, run 1 (Archaeology and the Furybot consumable.none rows: bot Furybot guid 47; the first consumable.none, the consumable.used and the dismounted and areatrigger rows are pool bots). Columns: time UTC | subsystem.feature.type | map x y | payload
+# row counts per event name:
+#   Archaeology.dig.survey 3
+#   Archaeology.site.death 7
+#   Archaeology.site.heading 4
+#   Archaeology.site.left 3
+#   Archaeology.state.gated 18
+#   Archaeology.state.stopped 8
+#   Archaeology.walk.progress 8
+#   Items.consumable.none 28
+#   Items.consumable.used 2
+#   Travel.executor.mount 26
+#   Travel.navlink.areatrigger 10
+
+2026-11-14 06:45:01 | Archaeology.site.heading | 0 -8915.0 -134.0 | {"site":154,"dist_yd":4511.7451171875}
+2026-11-14 06:45:01 | Archaeology.walk.progress | 0 -8915.0 -134.0 | {"site":154,"target_x":-10901.6669921875,"target_y":-4184.5,"dist_yd":4511.7451171875,"best_yd":4511.7451171875,"path_found":true,"path_type":17,"points":2,"no_progress_s":0}
+2026-11-14 06:45:30 | Archaeology.state.gated | 0 -9005.0 -315.0 | {"why":"in combat","static_ticks":0}
+2026-11-14 06:46:24 | Archaeology.dig.survey | 0 -10860.0 -4170.0 | {"survey_n":1,"site":154,"result":0}
+2026-11-14 06:46:40 | Archaeology.site.death | 0 -10880.0 -4186.0 | {"deaths":1,"site":154}
+2026-11-14 06:46:50 | Archaeology.site.left | 0 -10863.0 -4185.0 | {"site":154,"deaths":2,"combat_s":55,"skip_min":30}
+2026-11-14 06:44:01 | Items.consumable.none | 0 -11126.0 580.0 | {"category":"healthstone","why":"empty"}
+2026-11-14 06:54:46 | Items.consumable.used | 0 -9888.0 1451.0 | {"category":"food","item":4537,"name":"Tel'Abim Banana","hp":68.88714599609375,"mana":100,"in_combat":false,"recuperate":false}
+2026-11-14 06:45:11 | Travel.executor.mount | 0 -11115.0 576.0 | {"what":"dismounted","spell":130092}
+2026-11-14 06:49:16 | Travel.executor.mount | 0 -10854.0 -4180.0 | {"what":"skyriding_learned","spell":376777,"known":true,"spellinfo":true}
+2026-11-14 06:51:12 | Travel.navlink.areatrigger | 0 -9848.0 919.0 | {"what":"enter","trigger":5983,"map":0,"teleport_trigger":false}
