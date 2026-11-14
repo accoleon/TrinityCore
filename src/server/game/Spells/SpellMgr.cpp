@@ -5359,6 +5359,13 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx &= ~SPELL_ATTR1_IS_CHANNELLED;
     });
 
+    // Verdant Embrace jump and arrival: keep the ally the jump is aimed at as the explicit target,
+    // so the arrival spell 396557 casts the heal 361195 at it instead of the caster's selection
+    ApplySpellFix({ 373514, 396557 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Targets |= TARGET_FLAG_UNIT_ALLY;
+    });
+
     for (SpellInfo const& s : mSpellInfoMap)
     {
         SpellInfo* spellInfo = &const_cast<SpellInfo&>(s);

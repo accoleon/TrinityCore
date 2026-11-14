@@ -992,6 +992,7 @@ void Spell::EffectJumpDest()
 
     JumpArrivalCastArgs arrivalCast;
     arrivalCast.SpellId = effectInfo->TriggerSpell;
+    arrivalCast.Target = m_targets.GetUnitTargetGUID();
     unitCaster->GetMotionMaster()->MoveJump(EVENT_JUMP, *destTarget, speed, minHeight, maxHeight,
         facing, m_spellInfo->HasAttribute(SPELL_ATTR9_JUMPCHARGE__NO_FACING_CONTROL),
         false, speedMultiplier, &arrivalCast);
