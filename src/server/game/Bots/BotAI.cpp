@@ -3062,6 +3062,10 @@ namespace
     constexpr float BOT_HAZARD_SPOT_PATH_RATIO = 1.6f;
     constexpr float BOT_HAZARD_SPOT_PATH_SLACK = 3.0f;
     constexpr uint32 BOT_HAZARD_SPOT_QUERIES = 6;
+    // Roadmap item 770: for this long after a ground manoeuvre ends, the hazard it left starts a new one only
+    // once the bot stands inside the effect's own radius - not at the trigger margin, which another mover
+    // (the posture's chase) can cross by half a yard and back on every tick.
+    constexpr uint32 BOT_HAZARD_REENTRY_HOLD_MS = 1000;
 
     /// Roadmap item 195: whether a hazard's escape point still leaves the bot able
     /// to attack the victim it already holds.
@@ -3123,14 +3127,20 @@ namespace
     }
 
     /// One refusal line per refused source - `escape_too_far` with a victim, `Combat.avoid.hazard what=no_spot`
-    /// without one: a bot standing in a mechanic it must not (or cannot) leave says so once.
+    /// without one: a bot standing in a mechanic it must not (or cannot) leave says so once per streak.
+    /// \a loggedBefore holds the sources refused on the previous tick (already logged), \a refusedNow
+    /// collects this tick's; a source that stops being refused and is refused again logs again.
     void LogEscapeRefused(Player* bot, BotHazard::Hazard const& hazard, VictimHold const& hold, uint32 candidates,
-        uint32 safe, ObjectGuid& loggedSource)
+        uint32 safe, GuidSet const& loggedBefore, GuidSet& refusedNow)
     {
-        if (!hazard.Source || loggedSource == hazard.Source->GetGUID())
+        if (!hazard.Source)
             return;
 
-        loggedSource = hazard.Source->GetGUID();
+        ObjectGuid const guid = hazard.Source->GetGUID();
+        bool const logged = loggedBefore.contains(guid) || refusedNow.contains(guid);
+        refusedNow.insert(guid);
+        if (logged)
+            return;
 
         std::string const source = BotHazard::GetSourceName(hazard);
         std::string const spell = BotHazard::GetSpellName(hazard.SpellId);
@@ -3209,9 +3219,22 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // bot cannot honour.
     std::vector<BotHazard::Hazard> candidates;
     candidates.reserve(hazards.size());
+    uint32 const nowMs = getMSTime();
+    bool const reentryHold = !_hazardClearedSource.IsEmpty()
+        && getMSTimeDiff(_hazardClearedMs, nowMs) < BOT_HAZARD_REENTRY_HOLD_MS;
     for (BotHazard::Hazard const& hazard : hazards)
-        if (hazard.Source && hazard.Inside)
-            candidates.push_back(hazard);
+    {
+        if (!hazard.Source || !hazard.Inside)
+            continue;
+
+        // The ground effect a manoeuvre has just left counts again only from inside its own radius for a
+        // moment (BOT_HAZARD_REENTRY_HOLD_MS): it is still a shape below, so no spot is chosen inside it.
+        if (reentryHold && !hazard.Frontal && hazard.Source->GetGUID() == _hazardClearedSource
+            && me->GetDistance(hazard.Source) > hazard.Radius)
+            continue;
+
+        candidates.push_back(hazard);
+    }
 
     // Every effect in reach is a shape the escape spot must stay out of (roadmap item 770), in the same
     // distance metric `Worst` measures: the radius plus both combat reaches is what `GetDistance` takes off.
@@ -3225,6 +3248,25 @@ bool BotAI::UpdateCombatHazardAvoidance()
         query.VictimX = hold.Victim->GetPositionX();
         query.VictimY = hold.Victim->GetPositionY();
         query.HoldLimit = hold.Limit;
+
+        // Where `UpdateCombatPosture` keeps this bot, so the spot is not one the posture walks it straight
+        // back from: the ranged / healer band's inner edge (`GetDistance` there, a centre distance here), or
+        // for a melee damage dealer whose target fights someone else, the spot behind the target.
+        CombatPosture const posture = ResolveCombatPosture(me);
+        if (posture != CombatPosture::Melee)
+        {
+            float const maxRange = posture == CombatPosture::Healer
+                ? sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f)
+                : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+            query.PreferMin = maxRange * BOT_COMBAT_BAND_MIN + me->GetCombatReach() + hold.Victim->GetCombatReach();
+        }
+        else if (!sBotLfgMgr->IsPartyTank(me) && hold.Victim->GetVictim() && hold.Victim->GetVictim() != me
+            && sConfigMgr->GetBoolDefault("Bot.Combat.MeleeBehind", true, true))
+        {
+            query.HasPreferArc = true;
+            query.PreferBearing = hold.Victim->GetOrientation() + float(M_PI);
+            query.PreferHalfArc = BOT_MELEE_BEHIND_TOLERANCE;
+        }
     }
     for (BotHazard::Hazard const& hazard : hazards)
     {
@@ -3254,7 +3296,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
     uint32 chosenCandidates = 0;
     uint32 chosenSafe = 0;
     float chosenVictimYd = 0.0f;
-    ObjectGuid refusedSource;
+    bool chosenKeepsPosture = true;
+    GuidSet refusedNow;
 
     while (!candidates.empty())
     {
@@ -3295,6 +3338,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             y = _hazardMoveY;
             chosenKind = _hazardKind;
             chosenVictimYd = hold.Has ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
+            chosenKeepsPosture = BotHazard::KeepsEscapePosture(query, x, y);
             break;
         }
 
@@ -3331,23 +3375,26 @@ bool BotAI::UpdateCombatHazardAvoidance()
             chosenCandidates = choice.Candidates;
             chosenSafe = uint32(choice.Safe.size());
             chosenVictimYd = picked->VictimYd;
+            chosenKeepsPosture = picked->KeepsPosture;
             break;
         }
 
         // This one cannot be left: drop it and ask the next candidate.
-        LogEscapeRefused(me, *candidate, hold, choice.Candidates, uint32(choice.Safe.size()), refusedSource);
+        LogEscapeRefused(me, *candidate, hold, choice.Candidates, uint32(choice.Safe.size()), _hazardRefusedLogged, refusedNow);
         candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
             [source](BotHazard::Hazard const& hazard) { return hazard.Source->GetGUID() == source; }),
             candidates.end());
     }
 
-    _hazardRefusedSource = refusedSource;
+    _hazardRefusedLogged = std::move(refusedNow);
 
     if (!threat)
     {
         if (_hazardAvoidActive)
         {
             _hazardAvoidActive = false;
+            _hazardClearedSource = _hazardSource;
+            _hazardClearedMs = nowMs;
             _hazardSource.Clear();
             _hazardHasMove = false;
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "clear").Emit();
@@ -3372,12 +3419,14 @@ bool BotAI::UpdateCombatHazardAvoidance()
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "front_arc").Str("source", source).Str("spell", spell)
                 .Real("arc_deg", threat->HalfAngle * 2.0f * (180.0f / float(M_PI))).Real("radius", threat->Radius)
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
-                .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f).Emit();
+                .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
+                .Bool("keeps_posture", chosenKeepsPosture).Emit();
         else
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "ground").Str("source", source).Str("spell", spell)
                 .Real("radius", threat->Radius)
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
-                .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f).Emit();
+                .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
+                .Bool("keeps_posture", chosenKeepsPosture).Emit();
     }
 
     // A cast that holds the bot in place (PointMovementGenerator.cpp:66/:153 refuse to launch

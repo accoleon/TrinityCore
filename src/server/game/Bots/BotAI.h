@@ -574,10 +574,14 @@ private:
     /// hazard's own source is recorded so a *different* hazard makes the bot
     /// log (and re-decide) even while the previous one is still up.
     ObjectGuid _hazardSource;
-    /// Roadmap item 195: the hazard source one "keeps attacking" line has already
-    /// named for this bot, so a bot that refuses the same mechanic on every tick
-    /// logs the refusal once instead of thousands of times.
-    ObjectGuid _hazardRefusedSource;
+    /// Roadmap item 195: the hazard sources the refusal line has already named for
+    /// this bot (refused on the previous tick), so a bot that refuses the same
+    /// mechanic on every tick logs the refusal once per streak instead of on every tick.
+    GuidSet _hazardRefusedLogged;
+    /// Roadmap item 770: the ground effect the last manoeuvre left, and when - it
+    /// re-triggers only from inside its own radius for a moment after.
+    ObjectGuid _hazardClearedSource;
+    uint32 _hazardClearedMs = 0;
     bool _hazardAvoidActive = false;
     bool _hazardHasMove = false;
     ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish

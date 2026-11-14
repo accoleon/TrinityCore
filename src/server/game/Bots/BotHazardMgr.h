@@ -242,6 +242,14 @@ namespace BotHazard
         float VictimX = 0.0f;
         float VictimY = 0.0f;
         float HoldLimit = 0.0f;         // the farthest from the victim a spot may be (HasVictim)
+        // Where the combat posture keeps the bot (HasVictim): a spot outside it is still an escape, but the
+        // posture walks the bot straight back from it - often into the effect it left - so a spot inside it
+        // ranks first. PreferMin: the ranged band's inner edge, as a centre distance from the victim.
+        // PreferArc: the bearing from the victim a melee damage dealer is chased to (behind the victim).
+        float PreferMin = 0.0f;
+        bool HasPreferArc = false;
+        float PreferBearing = 0.0f;
+        float PreferHalfArc = 0.0f;
         float Clearance = COMBAT_SPOT_CLEARANCE;
         bool HasPrimary = false;        // today's point, offered as the first candidate
         EscapeKind PrimaryKind = EscapeKind::Straight;
@@ -257,6 +265,7 @@ namespace BotHazard
         EscapeKind Kind = EscapeKind::Refused;
         float Travel = 0.0f;            // straight-line yards from the bot
         float VictimYd = 0.0f;          // distance to the victim (0 without one)
+        bool KeepsPosture = true;       // inside PreferMin / PreferArc (see EscapeQuery)
     };
 
     struct EscapeChoice
@@ -271,9 +280,13 @@ namespace BotHazard
     /// the victim (within HoldLimit of it).
     bool IsEscapeSpotSafe(EscapeQuery const& query, float x, float y);
 
-    /// The candidate spots, geometry only, best first: today's point (when safe, preferred within
-    /// PRIMARY_PREFERENCE_YD), then rings around the victim - or the bot when it has none - shortest travel
-    /// first. An empty `Safe` means refuse.
+    /// Whether a spot is where the combat posture keeps the bot (EscapeQuery::PreferMin / PreferArc).
+    bool KeepsEscapePosture(EscapeQuery const& query, float x, float y);
+
+    /// The candidate spots, geometry only, best first: the spots that keep the posture before those that
+    /// do not, and within each, today's point (when safe, preferred within PRIMARY_PREFERENCE_YD), then
+    /// rings around the victim - or the bot when it has none - shortest travel first. An empty `Safe` means
+    /// refuse.
     EscapeChoice ChooseEscapeSpot(EscapeQuery const& query);
 
     /// Shared per-party scan counters (roadmap item 770): scans run vs reused.
