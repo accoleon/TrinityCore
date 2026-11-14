@@ -4822,6 +4822,26 @@ namespace
         float DrainPctPerSec = 0.0f;
     };
 
+    /// Item 1028: ms from a cast's end to its hit on \a member, as `Spell::AddUnitTarget` computes it: the spell's
+    /// LaunchDelay, plus max(Speed, MinDuration) seconds when SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC, else
+    /// max(max(distance, 5 yd) / Speed, MinDuration) when the spell has a speed. The distance runs from the caster's
+    /// position now to the member, or to \a dest for an area spell with a destination. None for a self cast.
+    uint32 SpellHitDelayMs(Unit const* caster, SpellInfo const* info, Unit const* member, Position const* dest)
+    {
+        if (!caster || !member || caster == member)
+            return 0;
+        float delay = info->LaunchDelay;
+        if (info->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC))
+            delay += std::max(info->Speed, info->MinDuration);
+        else if (info->Speed > 0.0f)
+        {
+            float const distance = dest ? caster->GetDistance(dest->GetPositionX(), dest->GetPositionY(), dest->GetPositionZ())
+                : caster->GetDistance(member->GetPositionX(), member->GetPositionY(), member->GetPositionZ());
+            delay += std::max(std::max(distance, 5.0f) / info->Speed, info->MinDuration);
+        }
+        return uint32(std::floor(delay * 1000.0f));
+    }
+
     /// Item 1028: the casts a BossAI/WorldBossAI script's EventMap will start within \a horizonMs: each
     /// pending phase-active event of the creature's ScriptName with rows in `bot_boss_event_cast`, one
     /// prediction per damaging spell. `BossAI::UpdateAI` runs nothing while the boss is casting, so an event
@@ -5103,11 +5123,12 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
             if (state != SPELL_STATE_PREPARING && state != SPELL_STATE_CHANNELING)
                 continue;
             int32 const remainingMs = std::max<int32>(0, spell->GetTimer());
-            if (uint32(remainingMs) > horizonMs)
-                continue;
-
             SpellInfo const* const info = spell->GetSpellInfo();
             WorldLocation const* const dest = spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr;
+            // The hit on the member is the cast's end plus the missile's flight to it.
+            uint32 const hitMs = uint32(remainingMs) + SpellHitDelayMs(enemy, info, member, dest);
+            if (hitMs > horizonMs)
+                continue;
             uint32 splitOver = 1;
             float const share = IncomingShare(enemy, info, member, group, spell->m_targets.GetUnitTargetGUID(), dest, -1, 0.0f, splitOver);
             if (share <= 0.0f)
@@ -5121,7 +5142,7 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
                 continue;
 
             float const pct = damage * 100.0f / maxHealth;
-            if (uint32(remainingMs) <= sumWithinMs)
+            if (hitMs <= sumWithinMs)
                 total += pct;
             if (out)
             {
@@ -5130,7 +5151,7 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
                 cast.Caster = enemy->GetName();
                 cast.Pct = pct;
                 cast.InSeconds = float(remainingMs) / 1000.0f;
-                cast.LandsInSeconds = cast.InSeconds;
+                cast.LandsInSeconds = float(hitMs) / 1000.0f;
                 cast.Learned = learned;
                 cast.Halved = halved;
                 out->push_back(std::move(cast));
@@ -5159,7 +5180,10 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
             if (halved)
                 damage *= 0.5f;
             float const pct = damage * 100.0f / maxHealth;
-            if (p.LandMs <= sumWithinMs)
+            uint32 const hitMs = p.LandMs + SpellHitDelayMs(enemy, p.Info, member, nullptr);
+            if (hitMs > horizonMs)
+                continue;
+            if (hitMs <= sumWithinMs)
                 total += pct;
             if (out)
             {
@@ -5168,7 +5192,7 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
                 cast.Caster = enemy->GetName();
                 cast.Pct = pct;
                 cast.InSeconds = float(p.DueMs) / 1000.0f;
-                cast.LandsInSeconds = float(p.LandMs) / 1000.0f;
+                cast.LandsInSeconds = float(hitMs) / 1000.0f;
                 cast.Source = p.Source;
                 cast.SplitOver = splitOver;
                 cast.Learned = learned;
@@ -5201,6 +5225,7 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, caster->GetMap()->GetDifficultyID());
     std::string victims;
     uint32 count = 0;
+    uint32 hitMs = 0;   // the first victim's hit when the missile's flight puts it after the cast's end
     float const maxHealthScale = 100.0f;
     if (group && info)
     {
@@ -5227,6 +5252,13 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
                 victims.empty() ? "" : ", ", partyMember->GetName(),
                 damage * maxHealthScale / float(std::max<uint64>(1, partyMember->GetMaxHealth())), learned ? " learned" : "",
                 damage, seen ? Trinity::StringFormat("avg {:.0f} over {} hits", average, hits) : std::string("empty"), estimate * share);
+            uint32 const delayMs = SpellHitDelayMs(caster, info, partyMember, nullptr);
+            if (delayMs)
+            {
+                victims += Trinity::StringFormat(" [hit_ms {}; distance {:.1f}]", landMs + delayMs, caster->GetDistance(partyMember));
+                if (!hitMs)
+                    hitMs = landMs + delayMs;
+            }
             ++count;
         }
     }
@@ -5237,6 +5269,8 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
     BotEvent ev("Combat", "heal", "enemy_timer");
     ev.Bot(bot).Str("caster", caster->GetName()).UInt("entry", caster->GetEntry()).Str("source", source).UInt("event", eventId)
         .UInt("spell", spellId).UInt("cast_ms", dueMs).UInt("land_ms", landMs).Str("target_kind", how);
+    if (hitMs)
+        ev.UInt("hit_ms", hitMs);
     if (std::string_view(source) == "health_pct")
         ev.Real("health_pct", hpPct).UInt("band_pct", bandPct).Real("drain_pct_per_sec", drainPctPerSec);
     if (count > 1 && (smartTarget == PT_RANDOM || smartTarget == PT_RANDOM_NOT_TOP))
@@ -7564,8 +7598,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     for (HealProjection::Cast const& cast : p.Casts)
                     {
                         if (!cast.Source)
-                            incoming += Trinity::StringFormat("{}{:.0f}% spell {} from '{}' in {:.1f} s{}{}",
+                            incoming += Trinity::StringFormat("{}{:.0f}% spell {} from '{}' in {:.1f} s{}{}{}",
                                 incoming.empty() ? "" : " + ", cast.Pct, cast.SpellId, cast.Caster, cast.InSeconds,
+                                cast.LandsInSeconds > cast.InSeconds + 0.05f
+                                    ? Trinity::StringFormat(", hit in {:.1f} s", cast.LandsInSeconds) : std::string(),
                                 cast.Learned ? " learned" : "", cast.Halved ? " halved" : "");
                         else
                             predicted += Trinity::StringFormat("{}{:.0f}% spell {} from '{}' ({}) on '{}' in {:.1f} s, hit in {:.1f} s{}{}{}",

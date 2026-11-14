@@ -759,7 +759,7 @@ public:
             float InSeconds = 0.0f;         // a cast bar: to its end; a predicted cast: to its start
             // Item 995: a predicted cast (a SmartAI timer of an engaged enemy), not a cast bar.
             char const* Source = nullptr;   // "update_ic" / "health_pct"; null = a cast bar
-            float LandsInSeconds = 0.0f;    // a predicted cast: its start plus its own cast time
+            float LandsInSeconds = 0.0f;    // a cast bar or predicted cast: its end plus the missile flight to the member
             uint32 SplitOver = 1;           // a random-hostile pick: the members the damage is split over
             bool Learned = false;           // the amount is the learned store's, not the SpellInfo estimate
             bool Halved = false;            // a party interrupt is ready for it
