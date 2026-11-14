@@ -871,8 +871,9 @@ private:
     /// puller's line of sight counts, the pack's members included - a creature
     /// behind a cell wall is not on the way and would not aggro on the walk.
     /// \a densityRefused, when given, is raised once per candidate the density
-    /// gate refused, so the caller can tell "nothing on the way" from "the gate
-    /// passed over all of it". A null return with `IsCrossing(bot)` true means a
+    /// gate refused on the puller's health or on the creatures already fighting
+    /// the party (not on `max_nearby`, which does not end by itself), so the
+    /// caller can tell "nothing on the way" from "wait, then pull". A null return with `IsCrossing(bot)` true means a
     /// navigation-link hop took the tick.
     Creature* PickNextPack(Player* bot, Run& run, PullDensity const& density,
         std::vector<ObjectGuid>& outPack, float range, bool onTheWay = false, uint32* densityRefused = nullptr);
