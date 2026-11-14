@@ -60,6 +60,7 @@
 #include <algorithm>
 #include <utility>
 #include <cmath>
+#include <limits>
 #include <list>
 #include <mutex>
 #include <numeric>
@@ -1380,6 +1381,53 @@ namespace
     constexpr uint32 ROUTED_WALK_GAP_MS = 3000;
     /// How often a walk/fly hop retries the mount while the bot is not riding (a dismount by combat, a refused cast).
     constexpr uint32 ROUTED_MOUNT_RETRY_MS = 10000;
+    /// Item 1023: a z-less walk hop asks the navmesh for its floor (FindMeshFloor) within this (2D) of its point - the
+    /// path generator's capped path does not reach farther - and again this often while no floor is chosen.
+    constexpr float ROUTED_WALK_MESH_Z_YD = 400.0f;
+    constexpr uint32 ROUTED_WALK_MESH_Z_RETRY_MS = 5000;
+
+    /// Item 1023: the floor at (x, y) the navmesh walks \a bot to from where it stands. The floors are every height there
+    /// (top-down probes, as the guide's ProbeFloors, and the terrain); of those a PATHFIND_NORMAL path from the bot ends
+    /// on, the shortest walk. False when the navmesh reaches none (the bot off the mesh, a floor only a lift or a
+    /// teleporter reaches, a walk longer than the path generator completes).
+    bool FindMeshFloor(Player* bot, float x, float y, float& floorZ)
+    {
+        Map* map = bot->GetMap();
+        std::vector<float> floors;
+        float from = MAX_HEIGHT;
+        float previous = std::numeric_limits<float>::infinity();
+        for (uint32 i = 0; i < 12; ++i)
+        {
+            float const h = map->GetHeight(bot->GetPhaseShift(), x, y, from, true, i ? 500.0f : 2.0f * MAX_HEIGHT);
+            if (!std::isfinite(h) || h <= INVALID_HEIGHT || h > previous - 0.5f)
+                break;
+            previous = h;
+            from = h - 0.5f;
+            floors.push_back(h);
+        }
+        float const ground = map->GetGridHeight(bot->GetPhaseShift(), x, y);
+        if (ground > INVALID_HEIGHT && std::none_of(floors.begin(), floors.end(), [ground](float f) { return std::fabs(f - ground) < 0.5f; }))
+            floors.push_back(ground);
+
+        float best = std::numeric_limits<float>::infinity();
+        for (float const h : floors)
+        {
+            PathGenerator path(bot);
+            path.CalculatePath(x, y, h, false);
+            Movement::PointsArray const& pts = path.GetPath();
+            if (path.GetPathType() != PATHFIND_NORMAL || pts.empty() || (pts.back() - G3D::Vector3(x, y, h)).length() > 3.0f)
+                continue;
+            float len = 0.0f;
+            for (size_t i = 1; i < pts.size(); ++i)
+                len += (pts[i] - pts[i - 1]).length();
+            if (len < best)
+            {
+                best = len;
+                floorZ = h;
+            }
+        }
+        return std::isfinite(best);
+    }
 }
 
 void BotTravelMgr::OpenHopSpan(BotTravelTrip& trip, BotTravelHost& host, BotRouterHop const& h)
@@ -1453,6 +1501,8 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.WalkNavLink = false;
     trip.WalkNavLinkSinceMs = 0;
     trip.WalkHeld = false;
+    trip.WalkZHop = UINT32_MAX;
+    trip.WalkZTryMs = 0;
 }
 
 void BotTravelMgr::StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host, char const* site, WorldLocation const& dest,
@@ -1711,16 +1761,47 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
 
         float x = h.Dst.X, y = h.Dst.Y, z = h.Dst.Z;
         char const* zSource = "given";
+        bool const hopOpening = trip.EvHopOpen != trip.HopIndex;
+        if (hopOpening)
+        {
+            trip.WalkZHop = UINT32_MAX;
+            trip.WalkZTryMs = 0;
+        }
         if (z == 0.0f)
         {
-            // No z (a guide step's world point, a node whose source row has none): the floor near the bot's own height
-            // first (vmaps: a crypt or a building), else the terrain.
-            float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 5.0f, true, 100.0f);
-            float const ground = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), x, y);
-            z = floor > INVALID_HEIGHT ? floor : (ground > INVALID_HEIGHT ? ground : bot->GetPositionZ());
-            zSource = floor > INVALID_HEIGHT ? "vmap" : (ground > INVALID_HEIGHT ? "grid" : "bot");
+            // No z (a guide step's world point, a node whose source row has none). Item 1023: the floor there the navmesh
+            // walks the bot to, chosen once and kept for the hop - a point over two floors (the Shadowglen exit: the
+            // walkway at 1361 and a disconnected ledge at 1383) must not follow the bot's height to the floor it cannot
+            // reach. Asked at the hop's open and, while none is chosen, every ROUTED_WALK_MESH_Z_RETRY_MS within
+            // ROUTED_WALK_MESH_Z_YD of the point.
+            if (trip.WalkZHop != trip.HopIndex && h.Kind == "walk" && !bot->IsFlying()
+                && (hopOpening || getMSTimeDiff(trip.WalkZTryMs, now) >= ROUTED_WALK_MESH_Z_RETRY_MS)
+                && std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y) <= ROUTED_WALK_MESH_Z_YD)
+            {
+                trip.WalkZTryMs = now;
+                float meshZ = 0.0f;
+                if (FindMeshFloor(bot, x, y, meshZ))
+                {
+                    trip.WalkZHop = trip.HopIndex;
+                    trip.WalkZ = meshZ;
+                }
+            }
+            if (trip.WalkZHop == trip.HopIndex)
+            {
+                z = trip.WalkZ;
+                zSource = "mesh";
+            }
+            else
+            {
+                // No floor the navmesh reaches yet: the floor near the bot's own height first (vmaps: a crypt or a
+                // building), else the terrain, read each tick.
+                float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 5.0f, true, 100.0f);
+                float const ground = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), x, y);
+                z = floor > INVALID_HEIGHT ? floor : (ground > INVALID_HEIGHT ? ground : bot->GetPositionZ());
+                zSource = floor > INVALID_HEIGHT ? "vmap" : (ground > INVALID_HEIGHT ? "grid" : "bot");
+            }
         }
-        if (trip.EvHopOpen != trip.HopIndex)
+        if (hopOpening)
         {
             trip.EvHopOpen = trip.HopIndex;
             trip.EvHopOpenMs = now;
@@ -1774,7 +1855,8 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             BotEvent("Travel", "executor", "move").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
                 .Real("d2", d2).Bool("path_found", found).UInt("path_type", uint32(path.GetPathType())).UInt("points", pts.size())
                 .Real("path_len", len).Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
-                .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Bool("leg", steer.Leg).Str("dst_shortcut", steer.DstShortcut).Emit();
+                .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Bool("leg", steer.Leg).Str("dst_shortcut", steer.DstShortcut)
+                .Real("dst_z", z).Str("z_source", zSource).Real("steer_z", steer.Z).Emit();
         }
         // Progress watchdog: a walk the movement cannot make (no path, a z under the floor) is a stuck hop, reported.
         // Item 814: it judges only the time this executor drove the bot. Combat or a cast holds it; when the hold ends,

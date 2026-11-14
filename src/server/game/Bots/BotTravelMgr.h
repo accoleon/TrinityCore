@@ -337,6 +337,10 @@ struct BotTravelTrip
     float WalkAnchorX = 0.0f, WalkAnchorY = 0.0f;   // item 967: where the bot stood when the watchdog last saw progress
     uint32 WalkNavLinkSinceMs = 0;          // item 967: the hop's first nav link leg (ROUTED_NAV_LINK_WINDOW_MS runs from it)
     uint32 MountMs = 0;                     // the walk executor's last mount attempt (TryStartMount)
+    // Item 1023: a z-less walk hop's floor, chosen by the navmesh (FindMeshFloor) and kept for the rest of the hop.
+    uint32 WalkZHop = UINT32_MAX;           // the hop index WalkZ belongs to (UINT32_MAX = no floor chosen)
+    float WalkZ = 0.0f;
+    uint32 WalkZTryMs = 0;                  // the hop's last FindMeshFloor attempt
     BotTravelMgr::PlanHop EdgeHop;
     // Item 825: what the event log last wrote for this trip - the trip_open (closed by CloseTrip), its hop and the walk
     // watchdog state; item 828: the trip and hop span rows open for it (0 = none).
