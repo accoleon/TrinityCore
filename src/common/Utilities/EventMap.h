@@ -56,6 +56,14 @@ class TC_COMMON_API EventMap
     using EventSeriesStore = std::map<Event, std::vector<Milliseconds>>;
 
 public:
+    /// One scheduled event, read-only (the bot healer's predicted-cast term).
+    struct PendingEvent
+    {
+        uint16 Id;
+        Milliseconds Due;   // until the event is due, from the map's own time (0 once due)
+        uint8 Phase;        // the event's phase mask (0 = every phase)
+    };
+
     EventMap() : _time(TimePoint::min()), _phaseMask(0) { }
     EventMap(EventMap const& other);
     EventMap(EventMap&& other) noexcept = default;
@@ -292,6 +300,20 @@ public:
     * @param timeSeries specifying the times the event should be automatically scheduled after each trigger (first value is initial schedule)
     */
     void ScheduleEventSeries(EventId eventId, std::initializer_list<Milliseconds> timeSeries);
+
+    /// Every pending event in due order with the time until it is due. `ExecuteEvent` drops an event
+    /// whose phase mask is not active (`IsPhaseActive`): the caller skips those as well.
+    std::vector<PendingEvent> GetPendingEvents() const
+    {
+        std::vector<PendingEvent> pending;
+        pending.reserve(_eventMap.size());
+        for (auto const& [due, event] : _eventMap)
+            pending.push_back({ event._id, due > _time ? std::chrono::duration_cast<Milliseconds>(due - _time) : Milliseconds(0), event._phaseMask });
+        return pending;
+    }
+
+    /// Whether `ExecuteEvent` runs an event with \a phase (its phase mask) under the active phase mask.
+    bool IsPhaseActive(uint8 phase) const { return !_phaseMask || !phase || (phase & _phaseMask); }
 
 private:
     /**

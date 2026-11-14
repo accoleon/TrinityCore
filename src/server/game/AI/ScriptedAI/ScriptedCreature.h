@@ -341,6 +341,9 @@ class TC_GAME_API BossAI : public ScriptedAI
 
         uint32 GetBossId() const { return _bossId; }
 
+        /// The scheduled casts, read-only (the bot healer's predicted-cast term).
+        EventMap const& GetBossEvents() const { return events; }
+
     protected:
         void _Reset();
         void _JustEngagedWith(Unit* who);
@@ -378,6 +381,9 @@ class TC_GAME_API WorldBossAI : public ScriptedAI
         void Reset() override { _Reset(); }
         void JustEngagedWith(Unit* /*who*/) override { _JustEngagedWith(); }
         void JustDied(Unit* /*killer*/) override { _JustDied(); }
+
+        /// The scheduled casts, read-only (the bot healer's predicted-cast term).
+        EventMap const& GetBossEvents() const { return events; }
 
     protected:
         void _Reset();

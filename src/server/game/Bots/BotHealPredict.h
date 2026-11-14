@@ -24,8 +24,10 @@
 #include <map>
 #include <mutex>
 #include <shared_mutex>
+#include <string>
 #include <tuple>
 #include <unordered_map>
+#include <vector>
 
 class SpellInfo;
 class Unit;
@@ -107,6 +109,18 @@ public:
     void LoadLearned();
     /// Write every changed row (periodic from `BotMgr::Update`, and at shutdown with \a direct).
     void FlushLearned(bool direct);
+    /// Item 1028: `characters.bot_boss_event_cast`, the spells a BossAI/WorldBossAI script casts at one of its
+    /// EventMap event ids. `TargetKind` is the table's enum in its order.
+    enum class BossTarget : uint8 { Victim = 0, Random, Aoe, Self, SpellInfo, Other };
+    struct BossCast
+    {
+        uint32 SpellId;
+        BossTarget Target;
+    };
+    /// Read the table (boot); logs the row count.
+    void LoadBossEvents();
+    /// The casts of \a scriptName's event \a eventId; null when the script or the event has none.
+    std::vector<BossCast> const* BossEventCasts(std::string const& scriptName, uint32 eventId) const;
     /// The periodic flush clock (`BotMgr::Update`, world thread).
     void Update(uint32 diff);
 
@@ -147,6 +161,10 @@ private:
     uint32 _pruneTimer = 0;
     mutable std::shared_mutex _learnedLock;
     std::map<LearnedKey, LearnedRow> _learned;
+
+    // Item 1028: written at boot, read by the rotation ticks.
+    mutable std::shared_mutex _bossLock;
+    std::unordered_map<std::string, std::unordered_map<uint32, std::vector<BossCast>>> _bossEvents;
 };
 
 #define sBotHealPredict BotHealPredict::instance()
