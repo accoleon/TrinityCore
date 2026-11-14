@@ -13,7 +13,7 @@ DELETE FROM `spell_target_position` WHERE `ID` IN (433012, 433017, 433021, 43302
   444643, 433037, 444644, 444654, 433055, 444655, 444662, 433174, 444663, 444656, 433910, 444658);
 INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `MapID`, `PositionX`, `PositionY`, `PositionZ`, `Orientation`, `VerifiedBuild`) VALUES
 -- hub -> world (Orientation = DB2 EffectPosFacing)
-(433012, 0, 0,    -9041.00,  917.59, 153.4, 5.338089, 0), -- Stormwind, mage tower top floor (vmap 153.22, navmesh 153.4)
+(433012, 0, 0,    -9041.00,  917.70,  66.7, 5.338089, 0), -- Stormwind mage tower portal room (the landing of 121857, 123071, 332487, 370477)
 (433017, 0, 1,     5534.17, -3624.85, 1567.2, 5.390450, 0), -- Mount Hyjal (vmap 1567.01)
 (433021, 0, 1,     7413.85, -449.64,    0.9, 3.389604, 0), -- Darkshore (vmap 0.74)
 (433022, 0, 1,     7413.85, -449.64,    0.9, 3.122569, 0),
