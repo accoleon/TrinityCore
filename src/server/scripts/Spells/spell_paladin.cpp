@@ -2687,14 +2687,10 @@ static void ScheduleGloryOfTheVanguardBolt(Unit* caster, Unit* primary, int32 sh
 
         if (caster->HasAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR_TALENT))
         {
-            // DB2 gives Valor CumulativeAura 5, whose amount grows with the stack: it is one +100% bonus, so a Valor that is
-            // already up is refreshed, not stacked
-            Aura* valor = caster->GetAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR);
-            if (valor)
-                valor->RefreshDuration();
-            else
-                caster->CastSpell(caster, SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR, TRIGGERED_FULL_MASK);
-            valor = caster->GetAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR);
+            // each bolt adds a stack of Valor (DB2 CumulativeAura 5; the tooltip's $s1~% and simc's effectN(1) x stack()):
+            // the next Shield of the Righteous gets eff0 % per stack, the aura amount already scaled by the stacks
+            caster->CastSpell(caster, SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR, TRIGGERED_FULL_MASK);
+            Aura const* valor = caster->GetAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR);
             TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard valor: caster {} Valor 1269179 applied {} stacks {}", caster->GetName(),
                 valor != nullptr, valor ? valor->GetStackAmount() : 0);
         }
@@ -2703,7 +2699,8 @@ static void ScheduleGloryOfTheVanguardBolt(Unit* caster, Unit* primary, int32 sh
 
 // 31935 - Avenger's Shield
 // Hit on the primary (explicit) target only, not the chain jumps. With Glory of the Vanguard and a stack of 1268810 (or Rank 4
-// and Avenging Wrath, which needs and consumes no stack) the bolt follows 300 ms later.
+// and Avenging Wrath, which needs and consumes no stack) the bolt follows 300 ms later. A shield from the Divine Resonance
+// pulse 386731 neither fires the bolt nor consumes a stack; a Divine Toll 375576 shield does.
 class spell_pal_avengers_shield_glory : public SpellScript
 {
     void HandleHit()
@@ -2712,6 +2709,12 @@ class spell_pal_avengers_shield_glory : public SpellScript
         Unit* target = GetHitUnit();
         if (!target || target != GetExplTargetUnit() || !caster->HasAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD))
             return;
+
+        if (uint32 const* source = std::any_cast<uint32>(&GetSpell()->m_customArg); source && *source == SPELL_PALADIN_DIVINE_RESONANCE_PULSE)
+        {
+            TC_LOG_DEBUG("spells.paladin", "Glory of the Vanguard: caster {} Avenger's Shield from Divine Resonance 386731, no bolt", caster->GetName());
+            return;
+        }
 
         Aura* buff = caster->GetAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_BUFF);
         bool const wings = caster->HasAura(SPELL_PALADIN_GLORY_OF_THE_VANGUARD_VALOR_TALENT) && GloryOfTheVanguardWings(caster);
@@ -3254,7 +3257,10 @@ class spell_pal_divine_toll : public SpellScript
 
     void CastAt(Player* caster, uint32 spellId, Unit* target)
     {
-        SpellCastResult const result = caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        // the source spell id rides on the cast so spell_pal_avengers_shield_glory can tell a Divine Resonance shield
+        // (no Glory of the Vanguard bolt) from a Divine Toll one
+        SpellCastResult const result = caster->CastSpell(target, spellId,
+            CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(GetSpellInfo()->Id));
         if (caster->GetSession() && caster->GetSession()->IsBotSession())
             BotEvent("Combat", "rotation", "divine_toll").Bot(caster).Str("what", "cast").UInt("source_spell", GetSpellInfo()->Id)
             .UInt("spell", spellId).Str("target", target->GetGUID().ToString()).UInt("result", uint32(result)).Emit();
