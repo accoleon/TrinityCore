@@ -2980,11 +2980,33 @@ class spell_pal_shield_of_vengeance : public AuraScript
 constexpr uint32 LeadTheChargeChargeCategories[] = { 1941, 1545, 1553, 2448, 1948, 1446, 1632, 1365, 1662, 2308, 1211 };
 // SpellLabel of the plain-cooldown major movement abilities (Blessing of the Bronze aura 218 MiscValueB)
 constexpr uint32 LEAD_THE_CHARGE_LABEL = 1381;
+// 190784 Divine Steed and its race variants
+constexpr uint32 LeadTheChargeSteedSpells[] =
+{
+    190784, SPELL_PALADIN_DIVINE_STEED_HUMAN, SPELL_PALADIN_DIVINE_STEED_DWARF, SPELL_PALADIN_DIVINE_STEED_DRAENEI,
+    SPELL_PALADIN_DIVINE_STEED_DARK_IRON_DWARF, SPELL_PALADIN_DIVINE_STEED_BLOODELF, SPELL_PALADIN_DIVINE_STEED_TAUREN,
+    SPELL_PALADIN_DIVINE_STEED_ZANDALARI_TROLL, SPELL_PALADIN_DIVINE_STEED_LF_DRAENEI
+};
 
 // 469780 - Lead the Charge
 // Divine Steed (spell_proc mask) reduces the movement cooldowns of the eff0 nearest valid players within eff2 yards (the paladin's raid first) by eff1 ms
 class spell_pal_lead_the_charge : public AuraScript
 {
+    // Divine Steed 190784 casts its race steed spell (221883 etc., the same class mask) triggered from spell_pal_divine_steed's
+    // OnCast, before 190784's own proc runs; that triggered cast takes the proc (ProcCategoryRecovery then swallows 190784's own),
+    // so the race steed spells count as the Divine Steed proc and nothing else does
+    bool CheckEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+
+        for (uint32 steedSpellId : LeadTheChargeSteedSpells)
+            if (spellInfo->Id == steedSpellId)
+                return true;
+        return false;
+    }
+
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo const& eventInfo) const
     {
         Unit* paladin = GetTarget();
@@ -3079,6 +3101,7 @@ class spell_pal_lead_the_charge : public AuraScript
 
     void Register() override
     {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_lead_the_charge::CheckEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_pal_lead_the_charge::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };

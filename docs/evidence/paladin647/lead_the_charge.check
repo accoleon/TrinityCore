@@ -1,0 +1,8 @@
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=469780 AND SpellFamilyName=10 AND SpellFamilyMask1=16" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=469780 AND ScriptName='spell_pal_lead_the_charge'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_13_04_world_pal_lead_the_charge.sql' AND state='RELEASED'" == 1
+log Server.log "Lead the Charge 469780: caster Andra proc spell" == 1
+log Server.log "Lead the Charge 469780: caster Andra proc spell (190784|221883)" == 1
+log Server.log "Lead the Charge 469780: caster Andra proc spell (275779|35395|19750|26573|1044|853|213644|62124|96231|85673)" == 0
+log Server.log "nospell.*469780" == 0
+log DBErrors.log "469780" == 0
