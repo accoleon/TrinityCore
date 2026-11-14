@@ -426,11 +426,11 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, Ho
         // Name the state the core refused for: `SPELL_FAILED_PREVENTED_BY_MECHANIC`
         // is the *masked* result of a silence/pacify/fear/confuse on the caster, and
         // a number in a log line is not a reason.
-        TC_LOG_DEBUG("bots", "Bot '{}' portal cast refused (result {}): silenced {}, pacified {}, fleeing {}, confused {}, stunned {}, rooted {}",
-            bot->GetName(), uint32(result),
-            bot->IsSilenced(SPELL_SCHOOL_MASK_ALL), bot->HasUnitFlag(UNIT_FLAG_PACIFIED),
-            bot->HasUnitFlag(UNIT_FLAG_FLEEING), bot->HasUnitFlag(UNIT_FLAG_CONFUSED),
-            bot->HasUnitState(UNIT_STATE_STUNNED), bot->HasUnitState(UNIT_STATE_ROOT));
+        BotEvent("Travel", "executor", "hop_action").Bot(bot).Str("what", "portal_refused").UInt("entry", entry).UInt("spell", spellId)
+            .UInt("result", uint32(result)).Bool("silenced", bot->IsSilenced(SPELL_SCHOOL_MASK_ALL))
+            .Bool("pacified", bot->HasUnitFlag(UNIT_FLAG_PACIFIED)).Bool("fleeing", bot->HasUnitFlag(UNIT_FLAG_FLEEING))
+            .Bool("confused", bot->HasUnitFlag(UNIT_FLAG_CONFUSED)).Bool("stunned", bot->HasUnitState(UNIT_STATE_STUNNED))
+            .Bool("rooted", bot->HasUnitState(UNIT_STATE_ROOT)).Emit();
 
         summary = "the portal (entry " + std::to_string(entry) + ", spell " + std::to_string(spellId)
             + ") did not start a teleport (cast result " + std::to_string(uint32(result)) + ")";
@@ -476,8 +476,8 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     if (riding < targetRiding)
     {
         bot->SetSkill(SKILL_RIDING, targetRiding > MOUNT_RIDING_SKILL ? 2 : 1, targetRiding, targetRiding);
-        TC_LOG_INFO("bots", "Bot '{}' granted riding (SKILL_RIDING {} -> {})",
-            bot->GetName(), riding, bot->GetSkillValue(SKILL_RIDING));
+        BotEvent("Travel", "executor", "mount").Bot(bot).Str("what", "riding_granted").UInt("skill_from", riding)
+            .UInt("skill_to", bot->GetSkillValue(SKILL_RIDING)).Emit();
     }
 
     // Item 472: Skyriding Basics is taught by the 12.x client at level 10 (SpellLevels
@@ -487,8 +487,9 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     if (sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true) && !bot->HasSpell(SKYRIDING_BASICS_SPELL))
     {
         bot->LearnSpell(SKYRIDING_BASICS_SPELL, false);
-        TC_LOG_INFO("bots", "Bot '{}' learned skyriding (spell {}, known now {}, spellinfo {})", bot->GetName(),
-            SKYRIDING_BASICS_SPELL, bot->HasSpell(SKYRIDING_BASICS_SPELL), sSpellMgr->GetSpellInfo(SKYRIDING_BASICS_SPELL, DIFFICULTY_NONE) != nullptr);
+        BotEvent("Travel", "executor", "mount").Bot(bot).Str("what", "skyriding_learned").UInt("spell", SKYRIDING_BASICS_SPELL)
+            .Bool("known", bot->HasSpell(SKYRIDING_BASICS_SPELL))
+            .Bool("spellinfo", sSpellMgr->GetSpellInfo(SKYRIDING_BASICS_SPELL, DIFFICULTY_NONE) != nullptr).Emit();
     }
 
     // Item 474 (user 2026-10-13): "grant the bot account a one-time flying mount (that awards it
@@ -507,7 +508,7 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
                 // records the mount), so the verdict is the collection, not the return value.
                 collection->AddMount(BOT_MOUNT_SPELL, MOUNT_STATUS_NONE);
                 if (collection->GetAccountMounts().contains(BOT_MOUNT_SPELL))
-                    TC_LOG_INFO("bots", "Bot '{}' granted warband mount {} (Red Flying Cloud)", bot->GetName(), BOT_MOUNT_SPELL);
+                    BotEvent("Travel", "executor", "mount").Bot(bot).Str("what", "warband_mount_granted").UInt("spell", BOT_MOUNT_SPELL).Emit();
             }
     if (!bot->HasSpell(BOT_MOUNT_SPELL))
         bot->LearnSpell(BOT_MOUNT_SPELL, false);
@@ -524,7 +525,8 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
         if (foreign)
         {
             bot->RemoveAurasDueToSpell(foreign);
-            TC_LOG_INFO("bots", "Bot '{}' dismounted from spell {} (the bots use warband mount {})", bot->GetName(), foreign, BOT_MOUNT_SPELL);
+            BotEvent("Travel", "executor", "mount").Bot(bot).Str("what", "foreign_dismounted").UInt("spell", foreign)
+                .UInt("warband_spell", BOT_MOUNT_SPELL).Emit();
         }
     }
 
@@ -806,7 +808,7 @@ void BotTravelMgr::Dismount(Player* bot)
         bot->Dismount();
     bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
 
-    TC_LOG_DEBUG("bots", "Bot '{}' dismount: mount aura {} removed", bot->GetName(), removedSpell);
+    BotEvent("Travel", "executor", "mount").Bot(bot).Str("what", "dismounted").UInt("spell", removedSpell).Emit();
 }
 
 bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary)

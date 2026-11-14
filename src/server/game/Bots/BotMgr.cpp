@@ -813,16 +813,17 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
         {
             if (presence.PortRetries >= AREA_TRIGGER_PORT_RETRIES)
             {
-                TC_LOG_INFO("bots", "Bot '{}' stays in teleport trigger {} (map {}) after {} re-sent enters: its port never started; no more re-sends until it leaves",
-                    bot->GetName(), pending, mapId, presence.PortRetries);
+                BotEvent("Travel", "navlink", "areatrigger").Bot(bot).Str("what", "stays").UInt("trigger", pending).UInt("map", mapId)
+                    .UInt("retries", presence.PortRetries).Emit();
                 presence.PortPendingTrigger = 0;
                 presence.PortRetries = 0;
             }
             else
             {
                 ++presence.PortRetries;
-                TC_LOG_INFO("bots", "Bot '{}' re-sends its enter of teleport trigger {} (map {}, retry {}/{}): still inside at ({:.1f}, {:.1f}, {:.1f}), not teleported",
-                    bot->GetName(), pending, mapId, presence.PortRetries, AREA_TRIGGER_PORT_RETRIES, x, y, bot->GetPositionZ());
+                BotEvent("Travel", "navlink", "areatrigger").Bot(bot).Str("what", "resend").UInt("trigger", pending).UInt("map", mapId)
+                    .UInt("retry", presence.PortRetries).UInt("retries_max", AREA_TRIGGER_PORT_RETRIES).Real("x", x).Real("y", y)
+                    .Real("z", bot->GetPositionZ()).Emit();
                 sendAreaTrigger(pending, true);
                 notePort(pending);
                 if (!bot->IsInWorld() || bot->GetTeleportState() != TeleportState::NotTeleporting || bot->GetMapId() != mapId)
@@ -842,7 +843,7 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
 
     for (uint32 id : left)
     {
-        TC_LOG_INFO("bots", "Bot '{}' leaves area trigger {} (map {})", bot->GetName(), id, mapId);
+        BotEvent("Travel", "navlink", "areatrigger").Bot(bot).Str("what", "leave").UInt("trigger", id).UInt("map", mapId).Emit();
         sendAreaTrigger(id, false);
     }
 
@@ -866,14 +867,15 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
         // trigger stays in `Inside`, so the refusal is said once per entry.
         if (teleportTrigger && teleport->Loc.GetMapId() != mapId && sBotDungeonMgr->HoldsRunOnMap(bot))
         {
-            TC_LOG_INFO("bots", "Bot '{}' does not take teleport trigger {} (map {}): its group holds a live dungeon run on this map and the trigger would send it to map {} ({:.1f}, {:.1f}, {:.1f}); it stays at ({:.1f}, {:.1f}, {:.1f})",
-                bot->GetName(), id, mapId, teleport->Loc.GetMapId(), teleport->Loc.GetPositionX(), teleport->Loc.GetPositionY(),
-                teleport->Loc.GetPositionZ(), x, y, bot->GetPositionZ());
+            BotEvent("Travel", "navlink", "areatrigger").Bot(bot).Str("what", "refused_run").UInt("trigger", id).UInt("map", mapId)
+                .UInt("to_map", teleport->Loc.GetMapId()).Real("to_x", teleport->Loc.GetPositionX()).Real("to_y", teleport->Loc.GetPositionY())
+                .Real("to_z", teleport->Loc.GetPositionZ()).Real("x", x).Real("y", y).Real("z", bot->GetPositionZ()).Emit();
             continue;
         }
-        TC_LOG_INFO("bots", "Bot '{}' enters area trigger {} (map {})", bot->GetName(), id, mapId);
+        BotEvent("Travel", "navlink", "areatrigger").Bot(bot).Str("what", "enter").UInt("trigger", id).UInt("map", mapId)
+            .Bool("teleport_trigger", teleportTrigger).Emit();
         if (teleportTrigger && presence.LastTeleportTrigger == id && getMSTimeDiff(presence.LastTeleportMs, now) < AREA_TRIGGER_TELEPORT_LOOP_MS)
-            TC_LOG_INFO("bots", "Bot '{}' re-enters teleport trigger {} within 10 s", bot->GetName(), id);
+            BotEvent("Travel", "navlink", "areatrigger").Bot(bot).Str("what", "reenter").UInt("trigger", id).UInt("map", mapId).Emit();
         sendAreaTrigger(id, true);
         if (teleportTrigger)
         {

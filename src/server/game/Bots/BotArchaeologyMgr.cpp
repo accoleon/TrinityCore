@@ -16,6 +16,7 @@
  */
 
 #include "BotArchaeologyMgr.h"
+#include "BotEventLog.h"
 #include "ArchaeologyMgr.h"
 #include "BotLootMgr.h"
 #include "BotQuestMgr.h"
@@ -95,7 +96,7 @@ void BotArchaeologyMgr::StopBot(ObjectGuid guid)
         std::lock_guard<std::mutex> lock(_stateMutex);
         erased = _states.erase(guid) != 0;
     }
-    TC_LOG_INFO("bots", "Bot {} archaeology: StopBot, State entry {}", guid.ToString(), erased ? "erased" : "was not present");
+    BotEvent("Archaeology", "state", "stopped").Guid(guid).Bool("erased", erased).Emit();
 }
 
 bool BotArchaeologyMgr::HasState(ObjectGuid guid)
@@ -113,8 +114,7 @@ void BotArchaeologyMgr::OnBotResurrected(Player* bot)
     if (itr == _states.end() || !itr->second.LogSiteId)
         return;
     ++itr->second.SiteDeaths;
-    TC_LOG_INFO("bots", "Bot '{}' archaeology: death #{} at dig site {}",
-        bot->GetName(), itr->second.SiteDeaths, itr->second.LogSiteId);
+    BotEvent("Archaeology", "site", "death").Bot(bot).UInt("deaths", itr->second.SiteDeaths).UInt("site", itr->second.LogSiteId).Emit();
 }
 
 bool BotArchaeologyMgr::IsSiteBlacklisted(State const& state, uint32 siteId, uint32 now)
@@ -138,8 +138,8 @@ bool BotArchaeologyMgr::LeaveHostileSite(Player* bot, State& state, uint32 now)
         return false;
 
     uint32 const cooldownMinutes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteBlacklistMinutes", 30, true)));
-    TC_LOG_INFO("bots", "Bot '{}' archaeology: leaving site {} after {} death(s) and {} s in combat there; skipping it for {} min",
-        bot->GetName(), state.LogSiteId, state.SiteDeaths, state.SiteCombatMs / IN_MILLISECONDS, cooldownMinutes);
+    BotEvent("Archaeology", "site", "left").Bot(bot).UInt("site", state.LogSiteId).UInt("deaths", state.SiteDeaths)
+        .UInt("combat_s", state.SiteCombatMs / IN_MILLISECONDS).UInt("skip_min", cooldownMinutes).Emit();
     if (cooldownMinutes)
         state.SiteBlacklistUntilMs[state.LogSiteId] = (now + cooldownMinutes * MINUTE * IN_MILLISECONDS) | 1;
     state.LogSiteId = 0;
@@ -165,8 +165,8 @@ bool BotArchaeologyMgr::TrySolve(Player* bot)
 
             uint32 const before = bot->GetCurrencyQuantity(plan.FragmentCurrencyID);
             SpellCastResult const result = bot->CastSpell(bot, project->SpellID);
-            TC_LOG_INFO("bots", "Bot '{}' archaeology: solving project {} (spell {}), fragments {} {} -> cast result {}",
-                bot->GetName(), project->ID, project->SpellID, plan.FragmentCurrencyID, before, uint32(result));
+            BotEvent("Archaeology", "solve", "cast").Bot(bot).UInt("project", project->ID).UInt("spell", project->SpellID)
+                .UInt("currency", plan.FragmentCurrencyID).UInt("fragments", before).UInt("result", uint32(result)).Emit();
             return result == SPELL_CAST_OK;
         }
     }
@@ -199,8 +199,7 @@ bool BotArchaeologyMgr::ChooseCrossMapSite(Player* bot, State& state)
             BotRouterResult const r = sBotRouter->Reach(bot, mapId, x, y, 0.0f);
             if (!r.Found)
             {
-                TC_LOG_INFO("bots", "Bot '{}' archaeology: site {} on map {} is unreachable (the router finds no route)",
-                    bot->GetName(), siteId, mapId);
+                BotEvent("Archaeology", "site", "unreachable").Bot(bot).Str("why", "no_route").UInt("site", siteId).UInt("map", mapId).Emit();
                 break;
             }
             float const seconds = float(r.TotalS);
@@ -223,8 +222,8 @@ bool BotArchaeologyMgr::ChooseCrossMapSite(Player* bot, State& state)
     state.TravelSite = bestSite;
     state.TravelX = bestX;
     state.TravelY = bestY;
-    TC_LOG_INFO("bots", "Bot '{}' archaeology: no site on map {}; choosing own site {} on map {} ({:.0f},{:.0f}), estimated {:.0f} s",
-        bot->GetName(), bot->GetMapId(), bestSite, bestMap, bestX, bestY, bestSeconds);
+    BotEvent("Archaeology", "site", "chosen").Bot(bot).UInt("from_map", bot->GetMapId()).UInt("site", bestSite).UInt("map", bestMap)
+        .Real("x", bestX).Real("y", bestY).Real("est_s", bestSeconds).Emit();
     return true;
 }
 
@@ -253,7 +252,7 @@ void BotArchaeologyMgr::UpdateBot(Player* bot, uint32 diff)
         if (itr != _states.end())
             itr->second = state;
         else
-            TC_LOG_DEBUG("bots", "Bot '{}' archaeology: stopped during a tick, State not written back", bot->GetName());
+            BotEvent("Archaeology", "state", "stopped_in_tick").Bot(bot).Emit();
     }
 }
 
@@ -272,8 +271,7 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         if (!state.GateLogMs || now - state.GateLogMs > 30000)
         {
             state.GateLogMs = now ? now : 1;
-            TC_LOG_INFO("bots", "Bot '{}' archaeology: tick gated: {} (pos {:.0f},{:.0f}, static ticks {})",
-                bot->GetName(), reason, bot->GetPositionX(), bot->GetPositionY(), state.StaticTicks);
+            BotEvent("Archaeology", "state", "gated").Bot(bot).Str("why", reason).UInt("static_ticks", state.StaticTicks).Emit();
         }
     };
 
@@ -305,14 +303,13 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
                 Gate("cross-map travel in progress");
                 return;
             case BotQuestMgr::CrossMapTravel::Failed:
-                TC_LOG_INFO("bots", "Bot '{}' archaeology: cross-map travel to map {} (site {}) failed; retrying in {} s",
-                    bot->GetName(), state.TravelMap, state.TravelSite, TRAVEL_RETRY_MS / 1000);
+                BotEvent("Archaeology", "travel", "failed").Bot(bot).UInt("map", state.TravelMap).UInt("site", state.TravelSite)
+                    .UInt("retry_s", TRAVEL_RETRY_MS / 1000).Emit();
                 state.TravelMap = 0;
                 state.TravelFailMs = now ? now : 1;
                 return;
             case BotQuestMgr::CrossMapTravel::Arrived:
-                TC_LOG_INFO("bots", "Bot '{}' archaeology: arrived on map {} for site {}; resuming the dig loop",
-                    bot->GetName(), state.TravelMap, state.TravelSite);
+                BotEvent("Archaeology", "travel", "arrived").Bot(bot).UInt("map", state.TravelMap).UInt("site", state.TravelSite).Emit();
                 state.TravelMap = 0;
                 break;
         }
@@ -328,8 +325,7 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
     }
     if (state.StaticTicks >= 10 && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
     {
-        TC_LOG_INFO("bots", "Bot '{}' archaeology: stuck {} ticks at ({:.0f}, {:.0f}) in a point move, clearing it",
-            bot->GetName(), state.StaticTicks, bot->GetPositionX(), bot->GetPositionY());
+        BotEvent("Archaeology", "walk", "stuck").Bot(bot).UInt("static_ticks", state.StaticTicks).Emit();
         bot->GetMotionMaster()->Clear();
         bot->StopMoving();
         state.StaticTicks = 0;
@@ -358,10 +354,10 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
             ++state.Finds;
         for (auto const& [currencyId, was] : before)
             if (uint32 const after = bot->GetCurrencyQuantity(currencyId); after != was)
-                TC_LOG_INFO("bots", "Bot '{}' archaeology: find looted (#{}), currency {} {} -> {}",
-                    bot->GetName(), state.Finds, currencyId, was, after);
+                BotEvent("Archaeology", "dig", "find_looted").Bot(bot).UInt("find_n", state.Finds).UInt("currency", currencyId)
+                    .UInt("from", was).UInt("to", after).Emit();
         if (!looted)
-            TC_LOG_INFO("bots", "Bot '{}' archaeology: find loot attempt returned nothing", bot->GetName());
+            BotEvent("Archaeology", "dig", "find_empty").Bot(bot).UInt("find_n", state.Finds).Emit();
         return;
     }
 
@@ -401,8 +397,7 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         if (!state.NoSiteLogMs || now - state.NoSiteLogMs > 60000)
         {
             state.NoSiteLogMs = now ? now : 1;
-            TC_LOG_INFO("bots", "Bot '{}' archaeology: no active dig site with finds left on map {}",
-                bot->GetName(), bot->GetMapId());
+            BotEvent("Archaeology", "site", "none").Bot(bot).UInt("map", bot->GetMapId()).Emit();
         }
         return;
     }
@@ -415,8 +410,7 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         state.WalkBestDist = 0.0f;
         state.WalkProgressMs = 0;
         state.WalkLogMs = 0;
-        TC_LOG_INFO("bots", "Bot '{}' archaeology: heading to dig site {} (nearest of its own, {:.0f} yd away)",
-            bot->GetName(), bestSite, bestDist);
+        BotEvent("Archaeology", "site", "heading").Bot(bot).UInt("site", bestSite).Real("dist_yd", bestDist).Emit();
     }
 
     // 4. Not inside the site yet: travel.
@@ -436,16 +430,16 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
             PathGenerator path(bot);
             bool const found = path.CalculatePath(bestX, bestY, bot->GetMap()->GetHeight(bot->GetPhaseShift(), bestX, bestY, MAX_HEIGHT, true, MAX_FALL_DISTANCE), false);
             uint32 const type = path.GetPathType();
-            TC_LOG_INFO("bots", "Bot '{}' archaeology: walking to site {} target ({:.0f},{:.0f}) {:.0f} yd away (best {:.0f}), pos ({:.0f},{:.0f},z {:.0f}), path {} type 0x{:x} points {}, no progress for {} s",
-                bot->GetName(), bestSite, bestX, bestY, bestDist, state.WalkBestDist, bot->GetPositionX(), bot->GetPositionY(),
-                bot->GetPositionZ(), found ? "found" : "FAILED", type, path.GetPath().size(), (now - state.WalkProgressMs) / IN_MILLISECONDS);
+            BotEvent("Archaeology", "walk", "progress").Bot(bot).UInt("site", bestSite).Real("target_x", bestX).Real("target_y", bestY)
+                .Real("dist_yd", bestDist).Real("best_yd", state.WalkBestDist).Bool("path_found", found).UInt("path_type", type)
+                .UInt("points", path.GetPath().size()).UInt("no_progress_s", (now - state.WalkProgressMs) / IN_MILLISECONDS).Emit();
         }
         if (giveUpSec && now - state.WalkProgressMs >= giveUpSec * IN_MILLISECONDS)
         {
             uint32 const cooldownMinutes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteBlacklistMinutes", 30, true)));
-            TC_LOG_INFO("bots", "Bot '{}' archaeology: site {} unreachable (closest {:.0f} yd, now {:.0f} yd, no {:.0f} yd of progress in {} s at pos ({:.0f},{:.0f},z {:.0f})); skipping it for {} min",
-                bot->GetName(), bestSite, state.WalkBestDist, bestDist, WALK_PROGRESS_YD, giveUpSec,
-                bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), cooldownMinutes);
+            BotEvent("Archaeology", "site", "unreachable").Bot(bot).Str("why", "no_progress").UInt("site", bestSite)
+                .Real("closest_yd", state.WalkBestDist).Real("dist_yd", bestDist).Real("progress_yd", WALK_PROGRESS_YD)
+                .UInt("give_up_s", giveUpSec).UInt("skip_min", cooldownMinutes).Emit();
             if (cooldownMinutes)
                 state.SiteBlacklistUntilMs[bestSite] = (now + cooldownMinutes * MINUTE * IN_MILLISECONDS) | 1;
             state.LogSiteId = 0;
@@ -488,7 +482,6 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
     bot->StopMoving();
     SpellCastResult const result = bot->CastSpell(bot, ArchaeologyMgr::ARCHAEOLOGY_SURVEY_SPELL);
     ++state.Surveys;
-    TC_LOG_INFO("bots", "Bot '{}' archaeology: survey #{} in site {} at ({:.0f}, {:.0f}), cast result {}",
-        bot->GetName(), state.Surveys, bestSite, bot->GetPositionX(), bot->GetPositionY(), uint32(result));
+    BotEvent("Archaeology", "dig", "survey").Bot(bot).UInt("survey_n", state.Surveys).UInt("site", bestSite).UInt("result", uint32(result)).Emit();
     state.CastWaitUntilMs = now + CAST_WAIT_MS;
 }

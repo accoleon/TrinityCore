@@ -2215,7 +2215,7 @@ void BotLfgMgr::QueueParty()
     std::vector<uint32> const dungeonIds = ConfiguredDungeonIds();
     if (dungeonIds.empty())
     {
-        TC_LOG_ERROR("bots", "Bot.Dungeon.DungeonId is not set; the bot dungeon queue has nowhere to queue for.");
+        BotEvent("Group", "finder", "queue").By("framework").Str("result", "config").Str("why", "dungeon_id_not_set").Emit();
         return;
     }
 
@@ -2270,9 +2270,9 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
         ? uint32(std::clamp(configuredSize, 1, int32(composition.Size()))) : composition.Size();
     uint32 const partySize = groupSize * parties;
     if (groupSize != composition.Size())
-        TC_LOG_WARN("bots", "Bot.Dungeon.PartySize = {}: the dungeon finder forms {}-member groups for dungeon {} "
-            "({} tank, {} healer, {} damage), so this party cannot resolve.", configuredSize, composition.Size(), dungeonId,
-            composition.Tanks, composition.Healers, composition.Damage);
+        BotEvent("Group", "finder", "queue").By("framework").Str("result", "config").Str("why", "party_size").Int("configured", configuredSize)
+            .UInt("dungeon_size", composition.Size()).UInt("dungeon", dungeonId).UInt("tanks", composition.Tanks)
+            .UInt("healers", composition.Healers).UInt("damage", composition.Damage).Emit();
 
     // The pinned dungeon's own entry, which is what the finder's lock map is keyed
     // by, and its expansion, which is what the era test in that map is about.
@@ -4260,7 +4260,7 @@ void BotLfgMgr::SyncPoolHolds()
         if (_heldBots.find(guid) == _heldBots.end())
         {
             sBotPoolMgr->SetBotHeld(guid, true);
-            TC_LOG_DEBUG("bots", "Holding bot '{}' online beyond Bot.AutoLogin.Max while it serves the wait it was seated in.", guid.ToString());
+            BotEvent("Pool", "park", "held").Guid(guid).By("framework").Str("why", "serving_wait_beyond_max").Emit();
         }
 
     _heldBots = std::move(held);
