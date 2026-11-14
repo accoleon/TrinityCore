@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99307650 AND 99307652 AND id IN (420914,420920,420983)" == 3
+db world "SELECT COUNT(*) FROM spell_target_position WHERE ID IN (433012,433017,433021,433022,433020,433024,433171,444643,433037,444644,444654,433055,444655,444662,433174,444663,444656,433910,444658,444649,444646,433050)" == 23
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_belameth_portal_network'" == 6
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName='spell_hyjal_portal_to_belameth'" == 0
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE src_line IN ('data_transit.lua:611','data_transit.lua:613','data_transit.lua:615','data_transit.lua:617','data_transit.lua:619','data_transit.lua:621','data_transit.lua:623','data_transit.lua:625','data_transit.lua:627','data_transit.lua:629')" == 10
+log Bots.log "did not start a teleport" == 0
+log Bots.log "cast result 129" == 0
