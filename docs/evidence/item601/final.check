@@ -1,0 +1,3 @@
+log Server.log "TMP601" == 0
+log Server.log "(?i)crash|assert" == 0
+log DBErrors.log "37351[4]|396557" == 0
