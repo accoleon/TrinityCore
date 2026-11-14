@@ -2628,6 +2628,10 @@ namespace
     /// \a sentChoiceItemId receives the reward choice the packet carried (0 = none),
     /// which is what `DescribeRewardRejection` needs to replay the handler's gates
     /// against the exact packet that was refused.
+    /// `Guide.quest.reward_picked` is written once the core has rewarded the quest
+    /// (before the equip pass, so the event order is pick, equip, the caller's
+    /// `turned_in`); a call the core refuses writes none, so a refused turn-in that
+    /// is retried every tick does not log a pick per tick.
     /// @return true when the core rewarded the quest.
     bool SendQuestReward(Player* bot, ObjectGuid sourceGuid, uint32 questId, uint32* sentChoiceItemId = nullptr, EvSpan span = EvSpan())
     {
@@ -2636,38 +2640,47 @@ namespace
         packet.QuestID = int32(questId);
 
         uint32 choiceItemId = 0;
-        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        BotRewardPick pick;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (quest)
         {
             // A socket-less bot never sees the reward list, so the gear advisor
             // picks Zygor's way: the biggest upgrade, else the choice that sells
             // for the most money (see `PickBestQuestReward`). The reason is logged
             // with the pick so a taken reward says *why* it was taken.
-            BotRewardPick const pick = sBotGearMgr->PickBestQuestReward(bot, questId);
+            pick = sBotGearMgr->PickBestQuestReward(bot, questId);
             if (pick.ItemId)
             {
                 packet.Choice.LootItemType = pick.ItemType;
                 packet.Choice.Item.ItemID = int32(pick.ItemId);
                 choiceItemId = pick.ItemId;
-                {
-                    BotEvent ev("Guide", "quest", "reward_picked");
-                    ev.Bot(bot).Span(span.Attempt, span.Trip)
-                        .Int("step", span.Step)
-                        .UInt("quest", questId).UInt("item", pick.ItemId).Int("choice", pick.PackageId ? -1 : int64(pick.Index))
-                        .UInt("of", quest->GetRewChoiceItemsCount()).UInt("package", pick.PackageId).Str("why", pick.Reason).Emit();
-                }
             }
         }
 
         if (sentChoiceItemId)
             *sentChoiceItemId = choiceItemId;
 
+        // Written only once the core has rewarded the quest, before the equip pass.
+        auto const rewarded = [&]()
+        {
+            if (quest && pick.ItemId)
+            {
+                BotEvent ev("Guide", "quest", "reward_picked");
+                ev.Bot(bot).Span(span.Attempt, span.Trip)
+                    .Int("step", span.Step)
+                    .UInt("quest", questId).UInt("item", pick.ItemId).Int("choice", pick.PackageId ? -1 : int64(pick.Index))
+                    .UInt("of", quest->GetRewChoiceItemsCount()).UInt("package", pick.PackageId).Str("why", pick.Reason).Emit();
+            }
+            sBotGearMgr->TryEquipUpgrades(bot);
+            return true;
+        };
+
         bot->GetSession()->HandleQuestgiverChooseRewardOpcode(packet);
         if (bot->GetQuestStatus(questId) == QUEST_STATUS_REWARDED)
         {
             // Only loot ticks ran the equip pass, so a reward upgrade sat in the bags until some later
             // drop (item 511 staging: Furybot kept the picked 55948 unequipped).
-            sBotGearMgr->TryEquipUpgrades(bot);
-            return true;
+            return rewarded();
         }
 
         // A reward the core will not hand out because the bags are full is the
@@ -2681,7 +2694,6 @@ namespace
         // `slice-precheck` with a full bag). Only *room* can be made this way: a
         // unique copy the bot already carries, or an item the item store does not
         // have, is not what a vendor sale frees - those stay in the ledger, named.
-        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (quest && bot->CanRewardQuest(quest, false))
         {
             RewardStorageFailure const failure = FindRewardStorageFailure(bot, quest, choiceItemId);
@@ -2697,8 +2709,7 @@ namespace
         if (bot->GetQuestStatus(questId) != QUEST_STATUS_REWARDED)
             return false;
 
-        sBotGearMgr->TryEquipUpgrades(bot);
-        return true;
+        return rewarded();
     }
 
     // ---- item 464: in-memory reverse indexes over the loaded loot stores ----------
