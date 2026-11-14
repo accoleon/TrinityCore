@@ -1382,15 +1382,14 @@ namespace
     /// How often a walk/fly hop retries the mount while the bot is not riding (a dismount by combat, a refused cast).
     constexpr uint32 ROUTED_MOUNT_RETRY_MS = 10000;
     /// Item 1023: a z-less walk hop asks the navmesh for its floor (FindMeshFloor) within this (2D) of its point - the
-    /// path generator's capped path does not reach farther - and again this often while no floor is chosen.
+    /// path generator's capped path does not reach farther - and again this often while no floor is chosen, at most
+    /// ROUTED_WALK_MESH_Z_TRIES times per hop (each ask is a path per floor, twice when the bot is off the mesh).
     constexpr float ROUTED_WALK_MESH_Z_YD = 400.0f;
     constexpr uint32 ROUTED_WALK_MESH_Z_RETRY_MS = 5000;
+    constexpr uint32 ROUTED_WALK_MESH_Z_TRIES = 8;
 
-    /// Item 1023: the floor at (x, y) the navmesh walks \a bot to from where it stands. The floors are every height there
-    /// (top-down probes, as the guide's ProbeFloors, and the terrain); of those a PATHFIND_NORMAL path from the bot ends
-    /// on, the shortest walk. False when the navmesh reaches none (the bot off the mesh, a floor only a lift or a
-    /// teleporter reaches, a walk longer than the path generator completes).
-    bool FindMeshFloor(Player* bot, float x, float y, float& floorZ)
+    /// Item 1023: every floor at (x, y), top down (vmap probes, as the guide's ProbeFloors, and the terrain).
+    std::vector<float> ProbeMeshFloors(Player* bot, float x, float y)
     {
         Map* map = bot->GetMap();
         std::vector<float> floors;
@@ -1408,7 +1407,28 @@ namespace
         float const ground = map->GetGridHeight(bot->GetPhaseShift(), x, y);
         if (ground > INVALID_HEIGHT && std::none_of(floors.begin(), floors.end(), [ground](float f) { return std::fabs(f - ground) < 0.5f; }))
             floors.push_back(ground);
+        return floors;
+    }
 
+    float PathLength(Movement::PointsArray const& pts)
+    {
+        float len = 0.0f;
+        for (size_t i = 1; i < pts.size(); ++i)
+            len += (pts[i] - pts[i - 1]).length();
+        return len;
+    }
+
+    /// Item 1023: the floor at (x, y) a z-less walk hop targets. \a how says which rule chose it.
+    /// "mesh": a PATHFIND_NORMAL path from the bot ends on it (the shortest walk of those).
+    /// "mesh_route": no floor passes that test - the bot stands off the mesh (a relogin or a teleport onto a ledge the
+    /// navmesh does not cover; the path generator then snaps the start to the nearest polygon, which may be a
+    /// disconnected island) - and the next hop is a walk on this map: the floor whose own polygon has a path that ends
+    /// closest (2D) to the next hop's point, i.e. the floor the route goes on from. A floor off the mesh itself
+    /// (FARFROMPOLY_START from it) or with no path is not a candidate.
+    /// False when neither rule chooses a floor (the caller keeps its per-tick floor near the bot's height).
+    bool FindMeshFloor(Player* bot, float x, float y, BotRouterHop const* next, float& floorZ, char const*& how)
+    {
+        std::vector<float> const floors = ProbeMeshFloors(bot, x, y);
         float best = std::numeric_limits<float>::infinity();
         for (float const h : floors)
         {
@@ -1417,16 +1437,47 @@ namespace
             Movement::PointsArray const& pts = path.GetPath();
             if (path.GetPathType() != PATHFIND_NORMAL || pts.empty() || (pts.back() - G3D::Vector3(x, y, h)).length() > 3.0f)
                 continue;
-            float len = 0.0f;
-            for (size_t i = 1; i < pts.size(); ++i)
-                len += (pts[i] - pts[i - 1]).length();
+            float const len = PathLength(pts);
             if (len < best)
             {
                 best = len;
                 floorZ = h;
+                how = "mesh";
             }
         }
-        return std::isfinite(best);
+        if (std::isfinite(best) || !next || next->Kind != "walk" || next->Dst.Map != bot->GetMapId() || floors.size() < 2)
+            return std::isfinite(best);
+
+        float bestGap = std::numeric_limits<float>::infinity();
+        float bestLen = std::numeric_limits<float>::infinity();
+        for (float const h : floors)
+        {
+            float nz = next->Dst.Z;
+            if (nz == 0.0f)
+            {
+                // The next hop's floor near this floor's height (the per-tick rule of the walk branch, from this floor).
+                float const nf = bot->GetMap()->GetHeight(bot->GetPhaseShift(), next->Dst.X, next->Dst.Y, h + 5.0f, true, 100.0f);
+                float const ng = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), next->Dst.X, next->Dst.Y);
+                nz = nf > INVALID_HEIGHT ? nf : (ng > INVALID_HEIGHT ? ng : h);
+            }
+            PathGenerator path(bot);
+            path.CalculatePath(x, y, h, next->Dst.X, next->Dst.Y, nz, false);
+            Movement::PointsArray const& pts = path.GetPath();
+            uint32 const type = uint32(path.GetPathType());
+            if (pts.size() < 2 || (type & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY_START | PATHFIND_NOT_USING_PATH | PATHFIND_SHORTCUT)))
+                continue;
+            float const gap = std::hypot(pts.back().x - next->Dst.X, pts.back().y - next->Dst.Y);
+            float const len = PathLength(pts);
+            // The closest end wins; within 3 yd of each other, the shorter path.
+            if (gap < bestGap - 3.0f || (gap < bestGap + 3.0f && len < bestLen))
+            {
+                bestGap = std::min(gap, bestGap);
+                bestLen = len;
+                floorZ = h;
+                how = "mesh_route";
+            }
+        }
+        return std::isfinite(bestGap);
     }
 }
 
@@ -1503,6 +1554,7 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.WalkHeld = false;
     trip.WalkZHop = UINT32_MAX;
     trip.WalkZTryMs = 0;
+    trip.WalkZTries = 0;
 }
 
 void BotTravelMgr::StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host, char const* site, WorldLocation const& dest,
@@ -1766,6 +1818,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         {
             trip.WalkZHop = UINT32_MAX;
             trip.WalkZTryMs = 0;
+            trip.WalkZTries = 0;
         }
         if (z == 0.0f)
         {
@@ -1774,22 +1827,26 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             // walkway at 1361 and a disconnected ledge at 1383) must not follow the bot's height to the floor it cannot
             // reach. Asked at the hop's open and, while none is chosen, every ROUTED_WALK_MESH_Z_RETRY_MS within
             // ROUTED_WALK_MESH_Z_YD of the point.
-            if (trip.WalkZHop != trip.HopIndex && h.Kind == "walk" && !bot->IsFlying()
+            if (trip.WalkZHop != trip.HopIndex && h.Kind == "walk" && !bot->IsFlying() && trip.WalkZTries < ROUTED_WALK_MESH_Z_TRIES
                 && (hopOpening || getMSTimeDiff(trip.WalkZTryMs, now) >= ROUTED_WALK_MESH_Z_RETRY_MS)
                 && std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y) <= ROUTED_WALK_MESH_Z_YD)
             {
                 trip.WalkZTryMs = now;
+                ++trip.WalkZTries;
                 float meshZ = 0.0f;
-                if (FindMeshFloor(bot, x, y, meshZ))
+                char const* how = "mesh";
+                BotRouterHop const* next = trip.HopIndex + 1 < trip.Hops.size() ? &trip.Hops[trip.HopIndex + 1] : nullptr;
+                if (FindMeshFloor(bot, x, y, next, meshZ, how))
                 {
                     trip.WalkZHop = trip.HopIndex;
                     trip.WalkZ = meshZ;
+                    trip.WalkZSource = how;
                 }
             }
             if (trip.WalkZHop == trip.HopIndex)
             {
                 z = trip.WalkZ;
-                zSource = "mesh";
+                zSource = trip.WalkZSource;
             }
             else
             {
