@@ -26,6 +26,7 @@
 #include "StringFormat.h"
 #include "Unit.h"
 #include <algorithm>
+#include <string_view>
 #include <vector>
 
 namespace
@@ -111,6 +112,42 @@ void BotHealPredict::LoadLearned()
         }
     }
     BotEvent("Debug", "startup", "heal_learned_load").By("framework").UInt("rows", count).Emit();
+}
+
+void BotHealPredict::LoadBossEvents()
+{
+    uint32 count = 0;
+    {
+        std::unique_lock<std::shared_mutex> lock(_bossLock);
+        _bossEvents.clear();
+        if (QueryResult result = CharacterDatabase.Query("SELECT script_name, event_id, spell_id, CAST(target_kind AS CHAR) FROM bot_boss_event_cast"))
+        {
+            do
+            {
+                Field* const fields = result->Fetch();
+                std::string const kindName = fields[3].GetString();
+                static constexpr std::array<std::string_view, 6> kinds = { "victim", "random", "aoe", "self", "spellinfo", "other" };
+                auto const kind = std::find(kinds.begin(), kinds.end(), kindName);
+                if (kind == kinds.end())
+                    continue;
+                _bossEvents[fields[0].GetString()][fields[1].GetUInt32()].push_back({ fields[2].GetUInt32(), BossTarget(kind - kinds.begin()) });
+                ++count;
+            } while (result->NextRow());
+        }
+    }
+    TC_LOG_INFO("bots", "Bot heal prediction: loaded {} boss event cast rows (bot_boss_event_cast)", count);
+    BotEvent("Debug", "startup", "boss_event_load").By("framework").UInt("rows", count).Emit();
+}
+
+std::vector<BotHealPredict::BossCast> const* BotHealPredict::BossEventCasts(std::string const& scriptName, uint32 eventId) const
+{
+    // The table is replaced only at boot, before any rotation tick.
+    std::shared_lock<std::shared_mutex> lock(_bossLock);
+    auto const script = _bossEvents.find(scriptName);
+    if (script == _bossEvents.end())
+        return nullptr;
+    auto const event = script->second.find(eventId);
+    return event == script->second.end() ? nullptr : &event->second;
 }
 
 void BotHealPredict::FlushLearned(bool direct)

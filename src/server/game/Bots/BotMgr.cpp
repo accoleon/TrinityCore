@@ -198,6 +198,8 @@ void BotMgr::Initialize()
     sBotHealPredict->Load();
     // Item 995: the learned enemy spell damage the predicted-cast term reads.
     sBotHealPredict->LoadLearned();
+    // Item 1028: the (ScriptName, EventMap event id) -> spell table of the boss-script prediction.
+    sBotHealPredict->LoadBossEvents();
     sBotFightMgr->ReloadConfig();
 
     // Load the persisted bot roster and start the auto-login pool. The pool owns

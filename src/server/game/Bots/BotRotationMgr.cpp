@@ -43,6 +43,8 @@
 #include "ObjectAccessor.h"
 #include "ObjectGuid.h"
 #include "Player.h"
+#include "CreatureAIImpl.h"
+#include "ScriptedCreature.h"
 #include "SmartAI.h"
 #include "SmartScript.h"
 #include "GameTime.h"
@@ -4698,12 +4700,18 @@ namespace
         return std::max(0.0f, damage);
     }
 
+    /// Item 995, 1028: how a predicted cast picks its target, whichever script predicts it (a SmartAI
+    /// target type or a boss script's cast call): the one input of the victim classifier below.
+    /// PT_CAST_BAR: the cast in progress (its own unit target). PT_AREA: no single target (an area
+    /// effect or a caster-centred spell).
+    enum PredictTarget : int32 { PT_CAST_BAR = -1, PT_VICTIM = 0, PT_RANDOM, PT_RANDOM_NOT_TOP, PT_AREA };
+
     /// Item 995: the one victim classifier of the cast-bar term and the predicted-cast term - the
     /// share of the cast's damage that lands on \a member. An area effect (around the caster, its
     /// destination or its target, a cone included) hits every member inside its radius in full; a
     /// single target is the cast bar's unit target, or, before the cast, the SmartAI target: the
-    /// caster's victim (SMART_TARGET_VICTIM) in full, a random hostile (SMART_TARGET_HOSTILE_RANDOM,
-    /// _NOT_TOP) split over the members in range. \a smartTarget < 0 is a cast bar. \a splitOver
+    /// caster's victim (PT_VICTIM) in full, a random hostile (PT_RANDOM,
+    /// _NOT_TOP) split over the members in range. \a smartTarget == PT_CAST_BAR is a cast bar. \a splitOver
     /// receives the split's member count.
     float IncomingShare(Unit* caster, SpellInfo const* info, Unit* member, Group const* group,
         ObjectGuid unitTarget, WorldLocation const* dest, int32 smartTarget, float smartMaxDist, uint32& splitOver)
@@ -4736,13 +4744,13 @@ namespace
                     case TARGET_REFERENCE_TYPE_DEST:
                         if (dest)
                             centre = dest;
-                        else if (smartTarget == SMART_TARGET_VICTIM)
+                        else if (smartTarget == PT_VICTIM)
                             centreUnit = caster->GetVictim();
                         break;
                     case TARGET_REFERENCE_TYPE_TARGET:
-                        if (smartTarget < 0)
+                        if (smartTarget == PT_CAST_BAR)
                             centreUnit = unitTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*caster, unitTarget);
-                        else if (smartTarget == SMART_TARGET_VICTIM)
+                        else if (smartTarget == PT_VICTIM)
                             centreUnit = caster->GetVictim();
                         break;
                     default:
@@ -4759,15 +4767,15 @@ namespace
         if (area)
             return 0.0f;
 
-        if (smartTarget < 0)
+        if (smartTarget == PT_CAST_BAR)
             return !unitTarget.IsEmpty() && unitTarget == member->GetGUID() ? 1.0f : 0.0f;
 
         switch (smartTarget)
         {
-            case SMART_TARGET_VICTIM:
+            case PT_VICTIM:
                 return caster->GetVictim() == member ? 1.0f : 0.0f;
-            case SMART_TARGET_HOSTILE_RANDOM:
-            case SMART_TARGET_HOSTILE_RANDOM_NOT_TOP:
+            case PT_RANDOM:
+            case PT_RANDOM_NOT_TOP:
             {
                 float const range = smartMaxDist > 0.0f ? smartMaxDist : std::max(5.0f, info->GetMaxRange(false, caster));
                 std::vector<Unit const*> inRange;
@@ -4785,7 +4793,7 @@ namespace
                 else
                     consider(member);
                 // _NOT_TOP leaves the top of the threat list out while anyone else is there.
-                if (smartTarget == SMART_TARGET_HOSTILE_RANDOM_NOT_TOP && inRange.size() > 1)
+                if (smartTarget == PT_RANDOM_NOT_TOP && inRange.size() > 1)
                     std::erase(inRange, caster->GetVictim());
                 if (std::find(inRange.begin(), inRange.end(), member) == inRange.end())
                     return 0.0f;
@@ -4797,11 +4805,15 @@ namespace
         }
     }
 
-    /// Item 995: one cast an engaged enemy's SmartAI will start - the event, its spell, its SmartAI
-    /// target and the time to its start.
+    /// Item 995, 1028: one cast an engaged enemy's script will start - the event id, its spell, how it
+    /// picks its target (a PredictTarget, filled by SmartAI or a boss script alike) and the time to its start.
     struct PredictedCast
     {
-        SmartScriptHolder const* Event = nullptr;
+        uint32 EventId = 0;
+        int32 Target = PT_AREA;
+        float MaxDist = 0.0f;       // a random target's range (0: the spell's)
+        uint32 BandPct = 0;         // HEALTH_PCT: the event's upper band
+        uint32 Chance = 100;        // the event's own chance, %
         SpellInfo const* Info = nullptr;
         uint32 DueMs = 0;           // to the cast's start
         uint32 LandMs = 0;          // the start plus the spell's own cast time
@@ -4809,6 +4821,91 @@ namespace
         float HpPct = 0.0f;         // HEALTH_PCT: the caster's health now
         float DrainPctPerSec = 0.0f;
     };
+
+    /// Item 1028: the casts a BossAI/WorldBossAI script's EventMap will start within \a horizonMs: each
+    /// pending phase-active event of the creature's ScriptName with rows in `bot_boss_event_cast`, one
+    /// prediction per damaging spell. `BossAI::UpdateAI` runs nothing while the boss is casting, so a due
+    /// event waits for the cast in progress (\a busyMs). The table's target kind becomes a PredictTarget:
+    /// victim, random (split over the members in range), aoe and self (the spell's own area; no area
+    /// damage effect, no prediction), spellinfo as `UnitAI::DoCast(spell)` resolves it from the spell's
+    /// AISpellInfo, other is skipped. A spell with no hit-damage effect (a buff, a pure aura) is skipped.
+    void CollectBossEventCasts(Creature* creature, EventMap const& events, uint32 busyMs, uint32 horizonMs,
+        std::vector<PredictedCast>& out)
+    {
+        std::string const scriptName = creature->GetScriptName();
+        if (scriptName.empty())
+            return;
+        for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
+        {
+            if (!events.IsPhaseActive(pending.Phase))
+                continue;
+            auto const* const casts = sBotHealPredict->BossEventCasts(scriptName, pending.Id);
+            if (!casts)
+                continue;
+            for (BotHealPredict::BossCast const& boss : *casts)
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(boss.SpellId, creature->GetMap()->GetDifficultyID());
+                if (!info)
+                    continue;
+                bool damages = false;
+                for (SpellEffectInfo const& effect : info->GetEffects())
+                    damages = damages || IsHitDamageEffect(effect);
+                if (!damages)
+                    continue;
+                if (creature->IsSilenced(info->GetSchoolMask()) && info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE)
+                    continue;
+
+                int32 target = PT_AREA;
+                switch (boss.Target)
+                {
+                    case BotHealPredict::BossTarget::Victim:
+                        target = PT_VICTIM;
+                        break;
+                    case BotHealPredict::BossTarget::Random:
+                        target = PT_RANDOM;
+                        break;
+                    case BotHealPredict::BossTarget::Aoe:
+                    case BotHealPredict::BossTarget::Self:
+                        target = PT_AREA;
+                        break;
+                    case BotHealPredict::BossTarget::SpellInfo:
+                    {
+                        AISpellInfoType const* const aiInfo = GetAISpellInfo(boss.SpellId, creature->GetMap()->GetDifficultyID());
+                        switch (aiInfo ? aiInfo->target : AITARGET_SELF)
+                        {
+                            case AITARGET_VICTIM:
+                                target = PT_VICTIM;
+                                break;
+                            case AITARGET_ENEMY:
+                                target = PT_RANDOM;
+                                break;
+                            case AITARGET_DEBUFF:
+                                // The victim unless it carries the aura already, then a random enemy without it.
+                                target = creature->GetVictim() && !creature->GetVictim()->HasAura(boss.SpellId) ? PT_VICTIM : PT_RANDOM;
+                                break;
+                            default:
+                                target = PT_AREA;
+                                break;
+                        }
+                        break;
+                    }
+                    case BotHealPredict::BossTarget::Other:
+                        continue;
+                }
+
+                PredictedCast cast;
+                cast.EventId = pending.Id;
+                cast.Target = target;
+                cast.Info = info;
+                cast.Source = "boss_event";
+                cast.DueMs = std::max<uint32>(uint32(pending.Due.count()), busyMs);
+                cast.LandMs = cast.DueMs + info->CalcCastTime();
+                if (cast.LandMs > horizonMs)
+                    continue;
+                out.push_back(cast);
+            }
+        }
+    }
 
     /// Item 995: the casts \a enemy's SmartAI timers will start within \a horizonMs (to the hit).
     /// SMART_EVENT_UPDATE_IC: the event's own timer (it only counts down while engaged); a due
@@ -4824,17 +4921,28 @@ namespace
             return;
         if (creature->HasUnitState(UNIT_STATE_STUNNED) || creature->HasUnitFlag(UNIT_FLAG_PACIFIED))
             return;
-        SmartAI* const ai = dynamic_cast<SmartAI*>(creature->AI());
-        if (!ai)
-            return;
-        SmartScript* const script = ai->GetScript();
-
         // The caster's own cast in progress: a due timer waits for it.
         uint32 busyMs = 0;
         for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
             if (Spell* const current = creature->GetCurrentSpell(type))
                 if (current->getState() == SPELL_STATE_PREPARING || current->getState() == SPELL_STATE_CHANNELING)
                     busyMs = std::max<uint32>(busyMs, uint32(std::max<int32>(0, current->GetTimer())));
+
+        CreatureAI* const creatureAI = creature->AI();
+        if (BossAI* const boss = dynamic_cast<BossAI*>(creatureAI))
+        {
+            CollectBossEventCasts(creature, boss->GetBossEvents(), busyMs, horizonMs, out);
+            return;
+        }
+        if (WorldBossAI* const boss = dynamic_cast<WorldBossAI*>(creatureAI))
+        {
+            CollectBossEventCasts(creature, boss->GetBossEvents(), busyMs, horizonMs, out);
+            return;
+        }
+        SmartAI* const ai = dynamic_cast<SmartAI*>(creatureAI);
+        if (!ai)
+            return;
+        SmartScript* const script = ai->GetScript();
 
         for (SmartScriptHolder const& e : script->GetEvents())
         {
@@ -4852,8 +4960,27 @@ namespace
                 continue;
 
             PredictedCast cast;
-            cast.Event = &e;
+            cast.EventId = e.event_id;
             cast.Info = info;
+            switch (e.GetTargetType())
+            {
+                case SMART_TARGET_VICTIM:
+                    cast.Target = PT_VICTIM;
+                    break;
+                case SMART_TARGET_HOSTILE_RANDOM:
+                    cast.Target = PT_RANDOM;
+                    cast.MaxDist = float(e.target.hostilRandom.maxDist);
+                    break;
+                case SMART_TARGET_HOSTILE_RANDOM_NOT_TOP:
+                    cast.Target = PT_RANDOM_NOT_TOP;
+                    cast.MaxDist = float(e.target.hostilRandom.maxDist);
+                    break;
+                default:
+                    cast.Target = PT_AREA;
+                    break;
+            }
+            cast.BandPct = e.event.minMaxRepeat.max;
+            cast.Chance = e.event.event_chance && e.event.event_chance < 100 ? e.event.event_chance : 100;
             if (e.GetEventType() == SMART_EVENT_UPDATE_IC)
             {
                 cast.Source = "update_ic";
@@ -5007,20 +5134,17 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
         CollectPredictedCasts(enemy, horizonMs, predicted);
         for (PredictedCast const& p : predicted)
         {
-            SmartScriptHolder const& e = *p.Event;
-            float const maxDist = (e.GetTargetType() == SMART_TARGET_HOSTILE_RANDOM || e.GetTargetType() == SMART_TARGET_HOSTILE_RANDOM_NOT_TOP)
-                ? float(e.target.hostilRandom.maxDist) : 0.0f;
             uint32 splitOver = 1;
-            float const share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, int32(e.GetTargetType()), maxDist, splitOver);
+            float const share = IncomingShare(enemy, p.Info, member, group, ObjectGuid::Empty, nullptr, p.Target, p.MaxDist, splitOver);
             if (bot && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
-                LogPredictedCast(bot, enemy, p.Info->Id, p.Source, e.event_id, int32(e.GetTargetType()), p.DueMs, p.LandMs,
-                    p.HpPct, uint32(e.event.minMaxRepeat.max), p.DrainPctPerSec, group, maxDist);
+                LogPredictedCast(bot, enemy, p.Info->Id, p.Source, p.EventId, p.Target, p.DueMs, p.LandMs,
+                    p.HpPct, p.BandPct, p.DrainPctPerSec, group, p.MaxDist);
             if (share <= 0.0f)
                 continue;
             bool learned = false;
             float damage = EstimateHitDamage(enemy, p.Info, member, nullptr, learned) * share;
-            if (e.event.event_chance && e.event.event_chance < 100)
-                damage *= float(e.event.event_chance) / 100.0f;
+            if (p.Chance < 100)
+                damage *= float(p.Chance) / 100.0f;
             bool const halved = halve(enemy, p.Info);
             if (halved)
                 damage *= 0.5f;
@@ -5052,7 +5176,8 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
 {
     // One line per prediction: the caster, its event and the second the cast is due.
     uint32 const nowMs = GameTime::GetGameTimeMS();
-    uint64 const key = (uint64(caster->GetGUID().GetCounter()) << 24) ^ (uint64(eventId) << 16) ^ uint64((nowMs + dueMs) / 1000);
+    uint64 const key = (uint64(caster->GetGUID().GetCounter()) << 24) ^ (uint64(eventId) << 16) ^ uint64((nowMs + dueMs) / 1000)
+        ^ (uint64(spellId) << 40);
     {
         std::lock_guard<std::mutex> lock(_predictLogMutex);
         auto& logged = _predictLogged[bot->GetGUID()];
@@ -5095,16 +5220,16 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
             ++count;
         }
     }
-    char const* const how = smartTarget == SMART_TARGET_VICTIM ? "victim"
-        : smartTarget == SMART_TARGET_HOSTILE_RANDOM ? "random hostile"
-        : smartTarget == SMART_TARGET_HOSTILE_RANDOM_NOT_TOP ? "random hostile not top"
+    char const* const how = smartTarget == PT_VICTIM ? "victim"
+        : smartTarget == PT_RANDOM ? "random hostile"
+        : smartTarget == PT_RANDOM_NOT_TOP ? "random hostile not top"
         : "area";
     BotEvent ev("Combat", "heal", "enemy_timer");
     ev.Bot(bot).Str("caster", caster->GetName()).UInt("entry", caster->GetEntry()).Str("source", source).UInt("event", eventId)
         .UInt("spell", spellId).UInt("cast_ms", dueMs).UInt("land_ms", landMs).Str("target_kind", how);
     if (std::string_view(source) == "health_pct")
         ev.Real("health_pct", hpPct).UInt("band_pct", bandPct).Real("drain_pct_per_sec", drainPctPerSec);
-    if (count > 1 && (smartTarget == SMART_TARGET_HOSTILE_RANDOM || smartTarget == SMART_TARGET_HOSTILE_RANDOM_NOT_TOP))
+    if (count > 1 && (smartTarget == PT_RANDOM || smartTarget == PT_RANDOM_NOT_TOP))
         ev.UInt("split_over", count);
     ev.UInt("victim_count", count).Str("victims", victims.empty() ? std::string("nobody in the party") : victims).Emit();
 }
