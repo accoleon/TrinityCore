@@ -4764,7 +4764,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     {
         // The router query runs only when the debug level is on, as the text line's arguments did.
         if (sLog->ShouldLog("bots", LOG_LEVEL_DEBUG))
-            BotEvent("Travel", "plan", "planned").Bot(bot).Str("what", "step_on_other_map").Str("guide", route->Key).UInt("step", step)
+            BotEvent("Travel", "plan", "step_off_map").Bot(bot).Str("guide", route->Key).UInt("step", step)
                 .UInt("to_map", resumeMap).UInt("from_map", bot->GetMapId())
                 .Bool("found", RouterReachesRouteMap(bot, route, step, resumeMap)).Emit();
 
@@ -5390,7 +5390,7 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
             if (state.Trip.Mode && state.Trip.ForRoute)
                 ClearTravelPlan(state);
             state.CrossMapActive = false;
-            BotEvent("Travel", "executor", "trip_close").Bot(bot).Str("outcome", "arrived").Str("what", "cross_map").UInt("map", dest.GetMapId()).Emit();
+            BotEvent("Travel", "executor", "map_arrived").Bot(bot).Str("via", "cross_map").UInt("map", dest.GetMapId()).Emit();
         }
         return CrossMapTravel::Arrived;
     }
@@ -9548,8 +9548,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         if (!state.RouteTravelLogMs || now - state.RouteTravelLogMs > TRAVEL_PLAN_LOG_INTERVAL_MS)
         {
             state.RouteTravelLogMs = now;
-            BotEvent("Travel", "executor", "trip_close").Bot(bot).Str("outcome", "no_travel_mode").Str("what", "guide").UInt("map", tgtMap)
-                .Str("guide", state.Route->Key).Str("detail", why).Emit();
+            BotEvent("Travel", "plan", "no_travel_mode").Bot(bot).UInt("map", tgtMap)
+                .Str("guide", state.Route->Key).Str("why", why).Emit();
             RecordProblem(bot, state, 0, PROBLEM_NO_TRAVEL_MODE, why);
         }
 
@@ -9639,7 +9639,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         state.RouteTravelFailures = 0;
         RefreshStepBudget(state, now);
         state.TravelCheckStep = UINT32_MAX;      // check the route's first step from here
-        BotEvent("Travel", "executor", "trip_close").Bot(bot).Str("outcome", "arrived").Str("what", "guide").UInt("map", tgtMap)
+        BotEvent("Travel", "executor", "map_arrived").Bot(bot).Str("via", "guide").UInt("map", tgtMap)
             .Str("guide", state.Route->Key).Emit();
         return false;
     }
@@ -9793,7 +9793,7 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
         // The use's teleport moved the bot: the step's travel plans again from the landing.
         if (!go || bot->GetMapId() != go->GetMapId() || bot->GetExactDist(go) > EXIT_MOVED_YD)
         {
-            BotEvent("Travel", "executor", "hop_action").Bot(bot).Str("what", "exit_object_took").UInt("map", bot->GetMapId())
+            BotEvent("Travel", "executor", "exit_object").Bot(bot).Str("what", "took").UInt("map", bot->GetMapId())
                 .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).UInt("area", bot->GetAreaId()).Emit();
             state.ExitObject.Clear();
             state.TravelStartedStep = UINT32_MAX;
@@ -9802,7 +9802,7 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
         }
         if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported() || getMSTimeDiff(state.ExitObjectUsedMs, getMSTime()) < EXIT_USE_WAIT_MS)
             return true;
-        BotEvent("Travel", "executor", "hop_action").Bot(bot).Str("what", "exit_object_not_moved").Str("object", go->GetName()).UInt("entry", go->GetEntry()).Emit();
+        BotEvent("Travel", "executor", "exit_object").Bot(bot).Str("what", "not_moved").Str("object", go->GetName()).UInt("entry", go->GetEntry()).Emit();
         state.ExitObject.Clear();
         state.TravelCheckStep = UINT32_MAX;
         return false;    // the next travel check stops the step with no_route (one exit per step)
@@ -9818,7 +9818,7 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
         // The walk to the object is bounded: one that does not arrive gives the step back to its own travel.
         if (getMSTimeDiff(state.ExitObjectChosenMs, getMSTime()) > EXIT_WALK_MAX_MS)
         {
-            BotEvent("Travel", "executor", "hop_action").Bot(bot).Str("what", "exit_object_not_reached").Str("object", go->GetName())
+            BotEvent("Travel", "executor", "exit_object").Bot(bot).Str("what", "not_reached").Str("object", go->GetName())
                 .UInt("entry", go->GetEntry()).UInt("after_s", EXIT_WALK_MAX_MS / IN_MILLISECONDS).Real("left_yd", bot->GetExactDist(go)).Emit();
             state.ExitObject.Clear();
             state.HasMoveTarget = false;
@@ -9833,7 +9833,7 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
         return true;
 
     state.ExitObjectUsedMs = getMSTime();
-    BotEvent("Travel", "executor", "hop_action").Bot(bot).Str("what", "exit_object_use").Str("object", go->GetName()).UInt("entry", go->GetEntry())
+    BotEvent("Travel", "executor", "exit_object").Bot(bot).Str("what", "use").Str("object", go->GetName()).UInt("entry", go->GetEntry())
         .Real("x", go->GetPositionX()).Real("y", go->GetPositionY()).Real("z", go->GetPositionZ()).Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
@@ -10026,7 +10026,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
             state.ExitObjectUsedMs = 0;
             state.ExitObjectChosenMs = getMSTime();
             state.TravelStartedStep = UINT32_MAX;
-            BotEvent("Travel", "plan", "planned").Bot(bot).Str("what", "no_route_takes_object").UInt("from_map", bot->GetMapId())
+            BotEvent("Travel", "plan", "exit_object").Bot(bot).Str("why", "no_route").UInt("from_map", bot->GetMapId())
                 .Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY()).Real("from_z", bot->GetPositionZ())
                 .Real("to_x", x).Real("to_y", y).Real("to_z", z).UInt("step", state.Step).Str("object", exit->GetName())
                 .UInt("entry", exit->GetEntry()).Real("object_x", exit->GetPositionX()).Real("object_y", exit->GetPositionY())
@@ -10055,7 +10055,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
             state.ExitObjectUsedMs = 0;
             state.ExitObjectChosenMs = getMSTime();
             state.TravelStartedStep = UINT32_MAX;
-            BotEvent("Travel", "plan", "planned").Bot(bot).Str("what", "cannot_walk_out_takes_object").UInt("from_map", bot->GetMapId())
+            BotEvent("Travel", "plan", "exit_object").Bot(bot).Str("why", "cannot_walk_out").UInt("from_map", bot->GetMapId())
                 .Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY()).Real("from_z", bot->GetPositionZ())
                 .Real("to_x", x).Real("to_y", y).Real("to_z", z).UInt("step", state.Step).Str("object", exit->GetName())
                 .UInt("entry", exit->GetEntry()).Real("object_x", exit->GetPositionX()).Real("object_y", exit->GetPositionY())
