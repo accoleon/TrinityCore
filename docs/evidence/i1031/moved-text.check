@@ -1,0 +1,31 @@
+log Bots.log "cross-map travel: arrived on map" == 0
+log Bots.log "cannot travel to map" == 0
+log Bots.log "continuing the route there" == 0
+log Bots.log "took the teleport object out" == 0
+log Bots.log "was not moved" == 0
+log Bots.log "did not reach teleport object" == 0
+log Bots.log "uses teleport object" == 0
+log Bots.log "the router reaches it" == 0
+log Bots.log "takes teleport object" == 0
+log Bots.log "cannot walk out of map" == 0
+log Bots.log "edited within" == 0
+log Bots.log "granted riding" == 0
+log Bots.log "learned skyriding" == 0
+log Bots.log "granted warband mount" == 0
+log Bots.log "dismounted from spell" == 0
+log Bots.log "dismount: mount aura" == 0
+log Bots.log "portal cast refused" == 0
+log Bots.log "stays in teleport trigger" == 0
+log Bots.log "re-sends its enter" == 0
+log Bots.log "leaves area trigger" == 0
+log Bots.log "does not take teleport trigger" == 0
+log Bots.log "enters area trigger" == 0
+log Bots.log "re-enters teleport trigger" == 0
+log Bots.log "consumable none" == 0
+log Bots.log "consumable used" == 0
+log Bots.log "the conjure-take leg" == 0
+log Bots.log "is alive again in the dungeon run" == 0
+log Bots.log "Bot.Dungeon.DungeonId is not set" == 0
+log Bots.log "Bot.Dungeon.PartySize =" == 0
+log Bots.log "online beyond Bot.AutoLogin.Max while" == 0
+log Bots.log "archaeology: " == 0
