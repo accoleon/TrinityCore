@@ -1,0 +1,34 @@
+import re, subprocess, sqlite3, json, math, time, sys
+O="tools/observe/observe"; S="slice-i770"
+F="stacks/active/slice-i770/logs/worldserver/bots-events.sqlite"
+def con(c):
+    return subprocess.run([O,S,"console",c],capture_output=True,text=True).stdout
+def q(sql):
+    db=sqlite3.connect("file:%s?mode=ro"%F,uri=True); r=db.execute(sql).fetchall(); db.close(); return r
+guid=q("select guid from bot where name='Yves'")[0][0]
+hg=q("select guid from bot where name='Halsey'")[0][0]
+lastid=q("select coalesce(max(id),0) from event")[0][0]
+print(con("bots place Halsey 36 -44.2 -370.7 55.4").strip()); print(con("bots place Yves 36 -63.2 -372.0 55.1").strip()); time.sleep(2)
+print(con("bots enemycast Halsey 634 0").strip().splitlines()[-1]); time.sleep(3)
+time.sleep(4); print(con("bots position Yves").splitlines()[0]); print(con("bots position Halsey").splitlines()[0])
+lastid=q("select coalesce(max(id),0) from event")[0][0]
+C=None
+for attempt in range(7):
+    print("Yves", con("bots position Yves").splitlines()[0])
+    r=con("bots enemycast Yves 4289 20296").strip().splitlines()[-1]; print(r)
+    t0=time.time()
+    while time.time()-t0<5.5:
+        r=q("select id,x,y,z,payload from event where id>%d and guid=%d and (feature='avoid' and payload like '%%Flamestrike%%' or payload like '%%escape_too_far%%') order by id limit 1"%(lastid,guid))
+        if not r: r=q("select id,x,y,z,payload from event where id>%d and guid=%d and feature='avoid' and payload like '%%ground%%' order by id limit 1"%(lastid,guid))
+        if r: C=r[0]; break
+        time.sleep(0.15)
+    if C: break
+if not C: print("no flamestrike seen"); sys.exit(1)
+m=re.search(r"\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)",con("bots position Halsey")); vx,vy=float(m.group(1)),float(m.group(2))
+cx,cy,cz=C[1],C[2],C[3]
+dx,dy=cx-vx,cy-vy; d=math.hypot(dx,dy)
+px,py=cx+dx/d*2.5, cy+dy/d*2.5
+print("centre~(%.1f,%.1f) victim(%.1f,%.1f) dist_c_v %.1f -> place (%.1f,%.1f)"%(cx,cy,vx,vy,d,px,py))
+print(con("bots place Yves 36 %.2f %.2f %.2f"%(px,py,cz)).strip())
+time.sleep(1.5)
+print(con("bots position Yves").splitlines()[0])
