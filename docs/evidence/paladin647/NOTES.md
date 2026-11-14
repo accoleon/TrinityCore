@@ -30,8 +30,9 @@ Andra (human Retribution, level 90, knows 469780) at (-11131.5, 552, 51) map 0. 
 (result 0) left no cooldown the script counts, so they were ready/rejected.
 
 ## Results (log lines in lead_the_charge_lines.txt, `lead_the_charge.check` 14 passed)
-- A: `candidates 2 [Phillip(9.2yd,group) Wgmage(3.6yd,non-group)] ... chosen 2`: Phillip Sprint 111332 -> 108333 ms, Wgmage Blink recovery
-  12513 -> 9513 ms (-3000 each). Elrond (party, 30 yd) is not listed.
+- A (first proc of the archived boot): `candidates 3 [Kevyn(5.8yd,group) Phillip(9.2yd,group) Wgmage(3.6yd,non-group) ] ... chosen 3`:
+  Kevyn Aspect of the Cheetah 186257 84342 -> 81343 ms, Phillip Sprint 2983 111277 -> 108278 ms, Wgmage Blink charge category 1446
+  recovery 7733 -> 4733 ms (-3000 each, +-1 ms read timing). Elrond (party, 30 yd) is not listed.
 - G: Fanley (party, 4.0 yd, nothing on cooldown) rejected `no movement cooldown`; Phillip (9.2 yd, Sprint on cooldown) chosen.
 - E: `candidates 3 [Kevyn(5.8yd,group) Phillip(9.2yd,group) Wgmage(3.6yd,non-group)]`: the non-group Wgmage, the closest, is ordered last.
   Only 3 valid candidates were reachable, so the cut at 4 was not exercised.
