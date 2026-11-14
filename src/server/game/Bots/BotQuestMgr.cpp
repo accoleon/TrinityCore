@@ -1472,7 +1472,7 @@ namespace
     /// a satisfied link ends it (0), so does a link the bot can be offered whose own chain is clear.
     /// Quest 27184 waits on 27183, which waits on the Horde-only 27182: for an Alliance bot 27184 is
     /// as much another side's variant as 27183 is.
-    uint32 NeverOfferedPrerequisiteHead(Player* bot, Quest const* quest)
+    uint32 NeverOfferedPrevChainHead(Player* bot, Quest const* quest)
     {
         std::set<uint32> seen;
         for (Quest const* link = quest; link; )
@@ -1495,6 +1495,105 @@ namespace
         }
 
         return 0;
+    }
+
+    /// True when \a memberId, a quest of some dependent previous quest set, can never be offered to
+    /// \a bot: its own race/class mask excludes the bot or its `PrevQuestID` chain reaches such a quest.
+    bool DependentMemberNeverOffered(Player* bot, uint32 memberId)
+    {
+        if (PrerequisiteNeverOfferedToBot(bot, memberId))
+            return true;
+
+        Quest const* member = sObjectMgr->GetQuestTemplate(memberId);
+        return member && NeverOfferedPrevChainHead(bot, member) != 0;
+    }
+
+    /// The first member of \a quest's unsatisfied `DependentPreviousQuests` set (the quests whose
+    /// `NextQuestID` is \a quest) when every member can never be offered to \a bot, or 0 (set
+    /// satisfied, empty, or some member reachable). Such a quest is another race's or class's variant.
+    uint32 DependentSetNeverOfferedHead(Player* bot, Quest const* quest)
+    {
+        if (quest->DependentPreviousQuests.empty() || bot->SatisfyQuestDependentPreviousQuests(quest, false))
+            return 0;
+
+        for (uint32 memberId : quest->DependentPreviousQuests)
+            if (!DependentMemberNeverOffered(bot, memberId))
+                return 0;
+
+        return quest->DependentPreviousQuests.front();
+    }
+
+    /// The quest on \a quest's `PrevQuestID` chain that \a bot can never be offered, or, when that
+    /// walk finds none, the first member of its dependent previous quest set when every member is
+    /// never offered (`DependentSetNeverOfferedHead`), or 0.
+    uint32 NeverOfferedPrerequisiteHead(Player* bot, Quest const* quest)
+    {
+        if (uint32 const head = NeverOfferedPrevChainHead(bot, quest))
+            return head;
+
+        return DependentSetNeverOfferedHead(bot, quest);
+    }
+
+    /// The member of \a quest's `DependentPreviousQuests` that blocks it for \a bot, or 0 when the set is
+    /// satisfied or no member can ever be offered. The core wants one member rewarded and, for a member in
+    /// a negative (each-from-all) exclusive group, every member of that group rewarded. Returns the first
+    /// unrewarded member of an incomplete group (one on the log preferred); otherwise the best candidate
+    /// the bot can be offered: COMPLETE, INCOMPLETE, a NONE one it can take now, then any other.
+    uint32 GetBlockingDependentPrevious(Player* bot, Quest const* quest)
+    {
+        if (quest->DependentPreviousQuests.empty() || bot->SatisfyQuestDependentPreviousQuests(quest, false))
+            return 0;
+
+        for (uint32 memberId : quest->DependentPreviousQuests)
+        {
+            if (!bot->IsQuestRewarded(memberId))
+                continue;
+            Quest const* member = sObjectMgr->GetQuestTemplate(memberId);
+            if (!member || member->GetExclusiveGroup() >= 0)
+                continue;
+
+            uint32 firstUnrewarded = 0;
+            auto bounds = sObjectMgr->GetExclusiveQuestGroupBounds(member->GetExclusiveGroup());
+            for (auto itr = bounds.first; itr != bounds.second; ++itr)
+            {
+                uint32 const other = itr->second;
+                if (other == memberId || bot->IsQuestRewarded(other))
+                    continue;
+                if (bot->GetQuestStatus(other) != QUEST_STATUS_NONE)
+                    return other;
+                if (!firstUnrewarded)
+                    firstUnrewarded = other;
+            }
+            if (firstUnrewarded)
+                return firstUnrewarded;
+        }
+
+        uint32 best = 0;
+        int rank = -1;
+        for (uint32 memberId : quest->DependentPreviousQuests)
+        {
+            if (DependentMemberNeverOffered(bot, memberId))
+                continue;
+            Quest const* member = sObjectMgr->GetQuestTemplate(memberId);
+            if (!member)
+                continue;
+
+            QuestStatus const status = bot->GetQuestStatus(memberId);
+            int r = 0;
+            if (status == QUEST_STATUS_COMPLETE)
+                r = 3;
+            else if (status == QUEST_STATUS_INCOMPLETE)
+                r = 2;
+            else if (status == QUEST_STATUS_NONE && bot->CanTakeQuest(member, false))
+                r = 1;
+            if (r > rank)
+            {
+                rank = r;
+                best = memberId;
+            }
+        }
+
+        return best;
     }
 
     /// Which gates of `Player::CanTakeQuest(quest, false)` reject \a quest for
@@ -1972,14 +2071,15 @@ namespace
     enum class TakeQuestFailure
     {
         Variant,        // correct skip: not this bot's class, race or level band
-        Prerequisite,   // a PrevQuestID / breadcrumb target the bot cannot take
+        Prerequisite,   // a PrevQuestID / breadcrumb target / dependent previous quest (NextQuestID) the bot lacks
         Structural,     // correct skip: a failing positive exclusive group (whatever else fails), or every
-                        // inspected gate passes and the core still refuses it (a cooldown, a dependent quest)
+                        // inspected gate passes and the core still refuses it (a cooldown)
         Other           // reputation, skill, condition, disables, ... - a defect
     };
 
-    /// The quest \a quest is blocked on - its `PrevQuestID` (or the breadcrumb target) that is not
-    /// satisfied for \a bot - or 0 when neither blocks it. Used both to classify an accept failure
+    /// The quest \a quest is blocked on - its `PrevQuestID`, the breadcrumb target or a dependent
+    /// previous quest (`NextQuestID`, `GetBlockingDependentPrevious`) that is not
+    /// satisfied for \a bot - or 0 when none blocks it. Used both to classify an accept failure
     /// and to cascade a give-up to the successors of a quest this route abandoned.
     uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest)
     {
@@ -2001,7 +2101,7 @@ namespace
                 return targetId;
         }
 
-        return 0;
+        return GetBlockingDependentPrevious(bot, quest);
     }
 
     TakeQuestFailure ClassifyTakeQuestFailure(Player* bot, Quest const* quest)
@@ -2041,8 +2141,15 @@ namespace
                 return TakeQuestFailure::Prerequisite;
         }
 
+        // A dependent previous quest (a quest whose NextQuestID is this one) the bot lacks: a prerequisite
+        // the route can walk back to, or - when every member is one the bot can never be offered - another
+        // race's or class's variant, as for a PrevQuestID chain.
+        if (!bot->SatisfyQuestDependentPreviousQuests(quest, false))
+            return GetBlockingDependentPrevious(bot, quest) ? TakeQuestFailure::Prerequisite
+                                                            : TakeQuestFailure::Variant;
+
         // Nothing this function inspects is failing, so the core's refusal - if there is one - is
-        // structural (an exclusive group, a cooldown, a dependent quest) and a bot is right to skip
+        // structural (an exclusive group, a cooldown) and a bot is right to skip
         // the quest rather than to treat it as broken data.
         bool noGateFailed = false;
         DescribeTakeQuestGates(bot, quest, &noGateFailed);
@@ -10601,8 +10708,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
             case TakeQuestFailure::Structural:
-                // Every named gate passes and the core still refuses: a mutually exclusive group,
-                // a daily/weekly cooldown or a dependent quest. Not a data defect and not something
+                // Every named gate passes and the core still refuses: a mutually exclusive group
+                // or a daily/weekly cooldown. Not a data defect and not something
                 // a bot can influence, so the quest is skipped as a unit - it used to be retried
                 // step by step (852 ledger hits in one session) and only ever advanced the cursor
                 // one step at a time.
