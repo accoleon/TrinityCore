@@ -1,0 +1,4 @@
+# item 1023: no bot of the Shadowglen-exit runs (unpatched Hvhun, Hvhunc, Hvhund; patched Hvhune, Hvhunf) stopped on its route
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE s.kind = 'route' AND c.name IN ('Hvhun','Hvhunc','Hvhund','Hvhune','Hvhunf')" == 0
+# the five bots exist (Bot.AutoLogin.Max logs extra bots out; a logout is not a route stop)
+db "SELECT COUNT(*) FROM characters WHERE name IN ('Hvhun','Hvhunc','Hvhund','Hvhune','Hvhunf')" == 5
