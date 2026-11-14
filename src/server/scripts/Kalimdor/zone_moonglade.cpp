@@ -22,9 +22,10 @@
 #include "ScriptedCreature.h"
 #include "SpellInfo.h"
 
-// 444649 - Hyjal Portal to Bel'ameth (cast by gameobject 420918 through spell 433049)
-// Effect 0's basepoints hold the teleport spell (444646); cast it on the user.
-class spell_hyjal_portal_to_belameth : public SpellScript
+// 444649, 444644, 444655, 444663, 444658 - <zone> Portal to Bel'ameth (cast by the world gameobjects 420918, 420914,
+// 420920, 420983 and 620476/421496 through their click spells); 433020 - Amirdrassil Portal to Darkshore (cast by 420912)
+// Effect 0's basepoints hold the teleport spell (Effect 15, spell_target_position); cast it on the user.
+class spell_belameth_portal_network : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
     {
@@ -39,11 +40,11 @@ class spell_hyjal_portal_to_belameth : public SpellScript
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_hyjal_portal_to_belameth::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+        OnEffectHit += SpellEffectFn(spell_belameth_portal_network::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
 void AddSC_moonglade()
 {
-    RegisterSpellScript(spell_hyjal_portal_to_belameth);
+    RegisterSpellScript(spell_belameth_portal_network);
 }

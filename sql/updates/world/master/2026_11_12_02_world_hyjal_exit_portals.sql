@@ -1,6 +1,6 @@
 -- Item 898: Mount Hyjal's exit portals. Spells 84505/84506 (gameobjects 209080/209081, Deepholm return
 -- portals) are in no DB2 or serverside_spell; 420918 "Portal to Bel'ameth" has no spawn and 444649's
--- dummy effect has no script (spell script spell_hyjal_portal_to_belameth, zone_moonglade.cpp).
+-- dummy effect has no script (spell script spell_belameth_portal_network, zone_moonglade.cpp).
 -- Teleport shape = DB2 spell 94565 (Effect 252, ImplicitTarget 25/17).
 
 SET @GGUID := 99307620; -- above the block max (99307612) and item 858's 99307613..14
@@ -26,7 +26,7 @@ INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `MapID`, `PositionX`, 
 (433050, 0, 2444, -1940.67, 6875.31, @BZ, 0, 0);
 
 DELETE FROM `spell_script_names` WHERE `spell_id` = 444649;
-INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (444649, 'spell_hyjal_portal_to_belameth');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (444649, 'spell_belameth_portal_network');
 
 DELETE FROM `gameobject` WHERE `guid` = @GGUID;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
