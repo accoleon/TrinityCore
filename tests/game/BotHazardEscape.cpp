@@ -186,5 +186,11 @@ TEST_CASE("Escape chooser: a chosen spot is not inside by the radius + 1 trigger
         // the same value `GetDistance` would report, compared to radius + 1
         float const getDistance = centreDistance - 0.6f - 1.5f;
         CHECK(getDistance > 5.0f + COMBAT_TRIGGER_MARGIN);
+        // and the manoeuvre ends there, with slack for a bot that stops a little short of the spot
+        CHECK_FALSE(InsideTrigger(centreDistance - (COMBAT_SPOT_CLEARANCE - COMBAT_RELEASE_MARGIN) * 0.9f, radius,
+            COMBAT_RELEASE_MARGIN));
     }
+
+    static_assert(COMBAT_TRIGGER_MARGIN < COMBAT_RELEASE_MARGIN);
+    static_assert(COMBAT_RELEASE_MARGIN < COMBAT_SPOT_CLEARANCE);
 }

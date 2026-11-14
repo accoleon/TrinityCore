@@ -3122,17 +3122,27 @@ namespace
         return hold;
     }
 
-    /// One `escape_too_far` line per refused source: a bot standing in a mechanic it must not leave says so once.
+    /// One refusal line per refused source - `escape_too_far` with a victim, `Combat.avoid.hazard what=no_spot`
+    /// without one: a bot standing in a mechanic it must not (or cannot) leave says so once.
     void LogEscapeRefused(Player* bot, BotHazard::Hazard const& hazard, VictimHold const& hold, uint32 candidates,
         uint32 safe, ObjectGuid& loggedSource)
     {
-        if (!hold.Has || !hazard.Source || loggedSource == hazard.Source->GetGUID())
+        if (!hazard.Source || loggedSource == hazard.Source->GetGUID())
             return;
 
         loggedSource = hazard.Source->GetGUID();
 
         std::string const source = BotHazard::GetSourceName(hazard);
         std::string const spell = BotHazard::GetSpellName(hazard.SpellId);
+
+        // No victim to keep: no geometry-safe, reachable spot was found at all.
+        if (!hold.Has)
+        {
+            BotEvent("Combat", "avoid", "hazard").Bot(bot).Str("what", "no_spot").Str("source", source).Str("spell", spell)
+                .Real("radius", hazard.Radius).UInt("candidates", candidates).UInt("safe", safe).Emit();
+            return;
+        }
+
         BotEvent("Combat", "spacing", "step_back").Bot(bot).Str("what", "escape_too_far").Str("target", hold.Victim->GetName())
             .UInt("entry", hold.Victim->GetEntry()).Str("source", source).Str("spell", spell).Real("radius", hazard.Radius)
             .Real("limit_yd", hold.Limit).Bool("in_melee", hold.InMelee).Str("chosen", "refused")
@@ -3221,6 +3231,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
         if (!hazard.Source)
             continue;
 
+        // A ground hazard carried by the victim itself (a creature's periodic-trigger aura) is not a shape:
+        // every spot that keeps a melee bot on its victim is inside it, and item 195 already refuses to
+        // leave it - as a shape it would refuse every *other* escape too, leaving the bot in the fire.
+        if (hold.Has && !hazard.Frontal && hazard.Source == hold.Victim)
+            continue;
+
         BotHazard::EscapeShape shape;
         shape.X = hazard.Source->GetPositionX();
         shape.Y = hazard.Source->GetPositionY();
@@ -3247,14 +3263,15 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         // A manoeuvre already under way is ended by its own cause, not by the
         // bot's current position (see above): a ground effect holds it until the bot is outside radius +
-        // COMBAT_SPOT_CLEARANCE, the bound a chosen spot honours, while it only *starts* inside radius +
-        // COMBAT_TRIGGER_MARGIN - so a bot on the edge cannot flicker between "clear" and a new episode.
+        // COMBAT_RELEASE_MARGIN, between the edge it *starts* at (radius + COMBAT_TRIGGER_MARGIN) and the
+        // edge a chosen spot honours (radius + COMBAT_SPOT_CLEARANCE) - so a bot on the edge cannot flicker
+        // between "clear" and a new episode, and a bot that arrives a little short of its spot still ends it.
         if (!candidate && _hazardAvoidActive && !_hazardSource.IsEmpty())
         {
             for (BotHazard::Hazard const& hazard : candidates)
             {
                 if (hazard.Source->GetGUID() == _hazardSource
-                    && BotHazard::StillThreatens(me, hazard, BotHazard::COMBAT_SPOT_CLEARANCE))
+                    && BotHazard::StillThreatens(me, hazard, BotHazard::COMBAT_RELEASE_MARGIN))
                 {
                     candidate = &hazard;
                     break;
