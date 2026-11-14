@@ -767,6 +767,21 @@ bool BotHazard::IsEscapeSpotSafe(EscapeQuery const& query, float x, float y)
     return true;
 }
 
+bool BotHazard::KeepsEscapePosture(EscapeQuery const& query, float x, float y)
+{
+    if (!query.HasVictim)
+        return true;
+
+    if (query.PreferMin > 0.0f && std::hypot(x - query.VictimX, y - query.VictimY) < query.PreferMin)
+        return false;
+
+    if (query.HasPreferArc
+        && std::fabs(WrapAngle(std::atan2(y - query.VictimY, x - query.VictimX) - query.PreferBearing)) > query.PreferHalfArc)
+        return false;
+
+    return true;
+}
+
 BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
 {
     EscapeChoice choice;
@@ -784,7 +799,10 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
         spot.Kind = kind;
         spot.Travel = std::hypot(x - query.BotX, y - query.BotY);
         spot.VictimYd = query.HasVictim ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
-        ranked.push_back({ spot.Travel - bonus, spot });
+        spot.KeepsPosture = KeepsEscapePosture(query, x, y);
+        // A spot the posture keeps outranks every spot it does not, whatever the travel.
+        float const postureRank = spot.KeepsPosture ? 0.0f : 10000.0f;
+        ranked.push_back({ postureRank + spot.Travel - bonus, spot });
     };
 
     // Today's point first: its direction is the one the manoeuvre has always used.
@@ -806,6 +824,12 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
             if (radius >= 1.0f)
                 radii.push_back(radius);
         }
+
+        // Rings inside the posture's band too, which the fractions above can step over (a 20-25 yd band
+        // under a 20.5 yd hold has only the 0.98 ring in it).
+        if (query.PreferMin > 0.0f && query.PreferMin < query.HoldLimit)
+            for (float const fraction : { 0.15f, 0.55f })
+                radii.push_back(query.PreferMin + (query.HoldLimit - query.PreferMin) * fraction);
     }
     else
         radii = { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f };

@@ -194,3 +194,51 @@ TEST_CASE("Escape chooser: a chosen spot is not inside by the radius + 1 trigger
     static_assert(COMBAT_TRIGGER_MARGIN < COMBAT_RELEASE_MARGIN);
     static_assert(COMBAT_RELEASE_MARGIN < COMBAT_SPOT_CLEARANCE);
 }
+
+TEST_CASE("Escape chooser: a ranged bot's spot stays outside its posture band's inner edge", "[bothazard]")
+{
+    // The live case: the nearest ring spot was 14 yd from the victim, inside the 20 yd band, and the
+    // posture's chase walked the bot straight back into the fire.
+    EscapeQuery query = RangedBehindFire();
+    query.HoldLimit = 21.0f;
+    query.BotX = 21.0f;
+    query.Shapes.front() = Ground(21.0f, 0.0f, 5.0f);
+    query.HasPrimary = false;
+    query.PreferMin = 20.0f;
+
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    EscapeSpot const& spot = choice.Safe.front();
+    CHECK(spot.KeepsPosture);
+    CHECK(spot.VictimYd >= query.PreferMin);
+    CHECK(spot.VictimYd <= query.HoldLimit);
+    CHECK(std::hypot(spot.X - 21.0f, spot.Y) > 5.0f + COMBAT_SPOT_CLEARANCE);
+
+    // Without the preference the nearest spot is the one the posture would undo.
+    query.PreferMin = 0.0f;
+    EscapeChoice const plain = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(plain.Safe.empty());
+    CHECK(plain.Safe.front().VictimYd < 20.0f);
+}
+
+TEST_CASE("Escape chooser: a melee damage dealer's spot is behind its target", "[bothazard]")
+{
+    // Victim at the origin facing +x (towards its tank); the fire under the bot at its side.
+    EscapeQuery query;
+    query.BotX = 0.0f;
+    query.BotY = 4.0f;
+    query.HasVictim = true;
+    query.HoldLimit = 5.5f;
+    query.Shapes.push_back(Ground(0.0f, 5.0f, 3.0f));
+    query.HasPreferArc = true;
+    query.PreferBearing = float(M_PI);          // behind a victim facing 0
+    query.PreferHalfArc = float(M_PI_4);
+
+    EscapeChoice const choice = ChooseEscapeSpot(query);
+    REQUIRE_FALSE(choice.Safe.empty());
+    EscapeSpot const& spot = choice.Safe.front();
+    CHECK(spot.KeepsPosture);
+    CHECK(spot.X < 0.0f);
+    CHECK(std::fabs(std::atan2(spot.Y, spot.X)) >= float(M_PI) - float(M_PI_4) - 0.001f);
+    CHECK(std::hypot(spot.X, spot.Y - 5.0f) > 3.0f + COMBAT_SPOT_CLEARANCE);
+}
