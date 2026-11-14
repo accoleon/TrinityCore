@@ -820,6 +820,7 @@ enum CharacterDatabaseStatements : uint32
     // tables (roadmap item 267).
     CHAR_SEL_BOT_ROTATION_STRATEGIES,
     CHAR_SEL_BOT_ROTATION_SPEC,
+    CHAR_SEL_BOT_DISPEL_SKIP,
     CHAR_SEL_CHARACTER_BOT_ROTATION,
     CHAR_REP_CHARACTER_BOT_ROTATION,
     // Bots (local): ordered, per-rank combat talent purchases.

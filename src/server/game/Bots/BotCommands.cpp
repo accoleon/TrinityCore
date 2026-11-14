@@ -2655,7 +2655,7 @@ public:
     }
 
     /// `.bots aura <botname> <spellId>` - read one aura on an online bot (item 662).
-    static bool HandleBotsAuraCommand(ChatHandler* handler, std::string_view botName, uint32 spellId)
+    static bool HandleBotsAuraCommand(ChatHandler* handler, std::string_view botName, uint32 spellId, Optional<std::string_view> action)
     {
         std::string normalized(botName);
         if (!normalizePlayerName(normalized))
@@ -2672,6 +2672,27 @@ public:
             handler->PSendSysMessage("Bot '%s' is not online.", normalized.c_str());
             handler->SetSentErrorMessage(true);
             return false;
+        }
+        if (action)
+        {
+            if (*action == "add")
+            {
+                if (!sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
+                {
+                    handler->PSendSysMessage("aura %u: no such spell", spellId);
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+                bot->AddAura(spellId, bot);
+            }
+            else if (*action == "remove")
+                bot->RemoveAurasDueToSpell(spellId);
+            else
+            {
+                handler->SendSysMessage("Usage: .bots aura <botname> <spellId> [add|remove]");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
         }
         Aura const* aura = bot->GetAura(spellId);
         if (!aura)
