@@ -62,6 +62,15 @@ namespace
 {
     /// How far from the run's search point the puller looks for the next pack.
     constexpr float BOT_DUNGEON_PULL_RANGE = 60.0f;
+    /// Roadmap item 1026, the guided walk's clear-the-way reach
+    /// (`Bot.Dungeon.WalkClearRange`): while the party walks to a guide step's
+    /// point, a fightable hostile this close to the puller and in its line of
+    /// sight - what would aggro on the party as it walks past - is pulled before
+    /// the walk goes on. The Stockade's main hall is the measured case: its
+    /// prisoners line the corridor the guide's first step walks through, and the
+    /// party marched into them unpulled and wiped 25-35 s after the start.
+    /// 0 is the old walk (nothing on the way is pulled).
+    constexpr float BOT_DUNGEON_WALK_CLEAR_RANGE = 30.0f;
     /// How close other living creatures have to stand to count as *one* pack
     /// with the candidate - the cluster the pull drags in (social aggro and the
     /// party's own AoE spread over about this much).
@@ -2408,10 +2417,19 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     if (run.Wipe)
         return false;
 
-    uint32 const pullRange = uint32(std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE)));
+    float const pullRangeYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
+    uint32 const pullRange = uint32(pullRangeYards);
 
     if (!run.Pack.empty())
     {
+        // Roadmap item 1026: a pack being fought or looted is not a stuck walk.
+        // The guide's give-up watchdog (`Bot.Dungeon.GuideWalkTimeoutSeconds`)
+        // measures the walk's progress, and a guided walk now stops to clear
+        // what stands on its way - the time those pulls take must not read as a
+        // point the party cannot get closer to.
+        if (run.Guided)
+            run.GuideProgressMs = now;
+
         // A pack is being fought or looted. `run.PackClearedLogged` says the
         // loot window is on: the puller holds where it is.
         if (run.PackClearedLogged)
@@ -2483,12 +2501,39 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // No pack: pick the next one.
     std::vector<ObjectGuid> pack;
     Creature* target = nullptr;
+    // Which pull path chose `target` (the pull row's `picker`): the guide's own
+    // target, the guided walk's clear-the-way pick, or the proximity finder.
+    char const* picker = "";
 
     // Roadmap item 226: the density gate's own measurement, taken once per pull
     // decision. Both paths below (the guide's target and the proximity finder)
     // ask the same `PullDensity` about their own candidate, so the run has one
     // pass-over rule whatever picked the candidate.
     PullDensity const density = MeasurePullDensity(bot, run);
+
+    // The run's throttled "held" row, shared by the proximity finder's hold and
+    // the guided walk's density hold (roadmap item 1026).
+    auto const EmitPullHeld = [&](char const* why, char const* heldBy, float range)
+    {
+        if (run.NoPackLogMs && getMSTimeDiff(run.NoPackLogMs, now) < BOT_DUNGEON_HOLD_RELOG_MS)
+            return;
+
+        run.NoPackLogMs = now;
+
+        // Roadmap item 226: "no fightable creature in range" is no longer the
+        // only way to hold. When the candidates were there and the *density
+        // gate* refused them all, the line says so - otherwise a run that is
+        // simply too hurt, or already fighting three things, would read as an
+        // empty room.
+        // Item 833: the `passes over` refusals counted since the last pull row go on this one.
+        RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held")
+            .Str("why", why).Str("picker", heldBy).Real("range", range)
+            .UInt("engaged", density.Engaged).Real("puller_hp_pct", density.HealthPct)
+            .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
+        run.PullRefused.clear();
+    };
+
+    float const walkClearRange = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkClearRange", BOT_DUNGEON_WALK_CLEAR_RANGE));
 
     // Roadmap item 49's guide slice: a guided run takes its next step - and then
     // its next target - from the compiled dungeon guide. The party walks to the
@@ -2599,16 +2644,57 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                     return true;
             }
 
+            // Roadmap item 1026: a guided walk clears its way. While the step's
+            // point is still ahead, what stands on the way - a fightable hostile
+            // within `Bot.Dungeon.WalkClearRange` of the puller and in its line
+            // of sight, i.e. what aggros on a party walking past it - is pulled
+            // first, through the same pull path as any other pack (the gather
+            // hold, the pull row, `OpenOn`). Candidates the density gate refused
+            // all of hold the walk where it stands instead of marching the party
+            // on into them; with nothing on the way the walk goes on as before.
+            if (walkClearRange > 0.0f && !IsCrossing(bot) && GuideStepAhead(bot, run, *step))
+            {
+                uint32 refusedOnTheWay = 0;
+                target = PickNextPack(bot, run, density, pack, walkClearRange, /*onTheWay=*/true, &refusedOnTheWay);
+
+                if (target)
+                {
+                    // The walk's point move is still in flight from earlier
+                    // ticks: stop it here, so the gather hold below waits with
+                    // the puller standing in front of the pack, not walking in.
+                    HoldAnchor(bot, movementOverridden);
+                    picker = "walk_clear";
+                    break;
+                }
+
+                // A navigation-link hop took the tick.
+                if (IsCrossing(bot))
+                    return false;
+
+                if (refusedOnTheWay)
+                {
+                    HoldAnchor(bot, movementOverridden);
+                    EmitPullHeld("density", "walk_clear", walkClearRange);
+                    return false;
+                }
+            }
+
             if (WalkToGuideStep(bot, run, *step, now, movementOverridden))
                 return false;
 
             target = PickGuideTarget(bot, *step, density, pack);
+            if (target)
+                picker = "guide";
             break;
         }
     }
 
     if (!target)
-        target = PickNextPack(bot, run, density, pack);
+    {
+        target = PickNextPack(bot, run, density, pack, pullRangeYards);
+        if (target)
+            picker = "proximity";
+    }
 
     // Roadmap item 49's route fallback (F1): with no compiled guide order left -
     // the guide is exhausted, or the map has none - and no fightable creature
@@ -2626,23 +2712,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
     if (!target)
     {
-        if (!run.NoPackLogMs || getMSTimeDiff(run.NoPackLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
-        {
-            run.NoPackLogMs = now;
-
-            // Roadmap item 226: "no fightable creature in range" is no longer the
-            // only way to hold. When the candidates were there and the *density
-            // gate* refused them all, the line says so - otherwise a run that is
-            // simply too hurt, or already fighting three things, would read as an
-            // empty room.
-            // Item 833: the `passes over` refusals counted since the last pull row go on this one.
-            RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held")
-                .Str("why", density.Refused ? "density" : "no_candidate").Real("range", pullRange)
-                .UInt("engaged", density.Engaged).Real("puller_hp_pct", density.HealthPct)
-                .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
-            run.PullRefused.clear();
-        }
-
+        EmitPullHeld(density.Refused ? "density" : "no_candidate", "proximity", float(pullRange));
         return false;
     }
 
@@ -2675,7 +2745,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.PackClearedMs = 0;
     run.PackStartedMs = now;
 
-    RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").UInt("entry", target->GetEntry())
+    RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").Str("picker", picker).UInt("entry", target->GetEntry())
         .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("pull_n", run.Pulls)
         .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY())
         .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
@@ -3176,9 +3246,8 @@ void BotDungeonMgr::LogPullRefusal(Player* bot, Creature const* creature, std::s
 }
 
 Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& density,
-    std::vector<ObjectGuid>& outPack)
+    std::vector<ObjectGuid>& outPack, float range, bool onTheWay, uint32* densityRefused)
 {
-    float const range = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
     if (range <= 0.0f)
         return nullptr;
 
@@ -3187,11 +3256,13 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
 
     // Where the pull is searched from: a human in the party is the centre of it -
     // the puller must not drag the party away from her - and otherwise it is the
-    // puller itself, which is where the party has gathered.
+    // puller itself, which is where the party has gathered. The walk's own
+    // search (`onTheWay`) is always the puller's: it is the puller that walks
+    // into whatever stands on the way.
     float searchX = bot->GetPositionX();
     float searchY = bot->GetPositionY();
 
-    if (Group* const group = bot->GetGroup())
+    if (Group* const group = onTheWay ? nullptr : bot->GetGroup())
         for (GroupReference const& reference : group->GetMembers())
         {
             Player* const member = reference.GetSource();
@@ -3228,6 +3299,13 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     std::vector<Unit*> candidates;
     Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), candidates, check);
     Cell::VisitAllObjects(searchX, searchY, bot->GetMap(), searcher, range);
+
+    // Roadmap item 1026: on the walk, only what the puller can *see* is on the
+    // way - the creature that aggros on a party walking past it. A prisoner
+    // behind its cell wall is not, and neither joins a pack nor heads one.
+    if (onTheWay)
+        candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
+            [bot](Unit const* unit) { return !bot->IsWithinLOSInMap(unit); }), candidates.end());
 
     // The cluster a candidate is the head of: the fightable creatures standing
     // within `Bot.Dungeon.PackRadius`. The pack is what the pull actually draws
@@ -3296,6 +3374,8 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         if (std::string const why = density.Refusal(bot, creature); !why.empty())
         {
             LogPullRefusal(bot, creature, why);
+            if (densityRefused)
+                ++*densityRefused;
             continue;
         }
 
@@ -3638,6 +3718,17 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, BotGuideStep const& step, 
     }
 
     return best;
+}
+
+bool BotDungeonMgr::GuideStepAhead(Player* bot, Run const& run, BotGuideStep const& step) const
+{
+    if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
+        return false;
+
+    float const arrive = std::max(step.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
+    float const dx = bot->GetPositionX() - step.WorldX;
+    float const dy = bot->GetPositionY() - step.WorldY;
+    return dx * dx + dy * dy > arrive * arrive;
 }
 
 bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now,

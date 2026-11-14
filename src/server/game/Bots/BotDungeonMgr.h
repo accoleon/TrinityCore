@@ -860,12 +860,22 @@ private:
 
     /// The nearest creature of the instance the party can fight: alive,
     /// attackable for `bot`, not a critter/totem/non-combat pet, within
-    /// `Bot.Dungeon.PullRange` of the run's search point, the head of a cluster
-    /// whose *un-engaged* density the gate allows, and one the pathfinder
-    /// reaches. The cluster's living members - the nearest
-    /// `Bot.Dungeon.MaxPackSize` of them - are returned in \a outPack.
+    /// \a range of the run's search point, the head of a cluster whose
+    /// *un-engaged* density the gate allows, and one the pathfinder reaches.
+    /// The cluster's living members - the nearest `Bot.Dungeon.MaxPackSize` of
+    /// them - are returned in \a outPack.
+    ///
+    /// \a onTheWay is the guided walk's own question (`Bot.Dungeon.WalkClearRange`):
+    /// the search point is the puller itself (never the human - it is the puller
+    /// that walks into what stands on the way), and only a creature in the
+    /// puller's line of sight counts, the pack's members included - a creature
+    /// behind a cell wall is not on the way and would not aggro on the walk.
+    /// \a densityRefused, when given, is raised once per candidate the density
+    /// gate refused, so the caller can tell "nothing on the way" from "the gate
+    /// passed over all of it". A null return with `IsCrossing(bot)` true means a
+    /// navigation-link hop took the tick.
     Creature* PickNextPack(Player* bot, Run& run, PullDensity const& density,
-        std::vector<ObjectGuid>& outPack);
+        std::vector<ObjectGuid>& outPack, float range, bool onTheWay = false, uint32* densityRefused = nullptr);
 
     // --- the compiled dungeon guide (roadmap item 49's guide slice) ---------
 
@@ -891,6 +901,11 @@ private:
     /// compiled world point. Returns true while the bot still has to walk, in
     /// which case the tick's pull is skipped.
     bool WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now, bool movementOverridden);
+
+    /// The step's point is on this instance map and the puller is still beyond
+    /// its arrive radius - the walk `WalkToGuideStep` would make this tick
+    /// (roadmap item 1026: what the walk's clear-the-way pick is asked for).
+    bool GuideStepAhead(Player* bot, Run const& run, BotGuideStep const& step) const;
 
     // --- the instance-route fallback (roadmap item 49, F1) ----------------
 
