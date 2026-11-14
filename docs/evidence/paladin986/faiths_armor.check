@@ -1,0 +1,4 @@
+log Server.log "Spell 406101 \[EffectIndex" == 0
+log Server.log "Faith's Armor 406101: caster Andra spec 66 proc spell 53600 .*buff 379017 on caster: true" >= 3
+log Server.log "Faith's Armor 406101: caster .* proc spell 85673" == 0
+log DBErrors.log "406101|379017" == 0
