@@ -4290,12 +4290,20 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
     // The arc is centred on the target's current position, starts at the bot's angle around it and
     // its current distance, and turns inward by `BOT_FACE_HOLD_ARC_BIAS_DEG` (the radius shrinks along
     // the path, never below the hitboxes plus CONTACT_DISTANCE, nor below where it starts).
-    float const r0 = target->GetExactDist2d(me);
+    // The arc starts where `MoveSplineInit::Launch` will start it: the position the running spline
+    // computes now (it can be a few centimetres ahead of the unit's last update), else the unit's.
+    Position start = me->GetPosition();
+    if (me->movespline->Initialized() && !me->movespline->Finalized() && !me->movespline->onTransport)
+    {
+        Movement::Location const loc = me->movespline->ComputePosition();
+        start.Relocate(loc.x, loc.y, loc.z);
+    }
+    float const r0 = target->GetExactDist2d(&start);
     if (length < BOT_FACE_HOLD_MIN_SEGMENT || r0 < BOT_FACE_HOLD_ARC_MIN_RADIUS)
         return false;
     float const floor = std::max(BOT_FACE_HOLD_ARC_MIN_RADIUS,
         std::min(r0, me->GetCombatReach() + target->GetCombatReach() + CONTACT_DISTANCE));
-    float const theta0 = target->GetAbsoluteAngle(me);
+    float const theta0 = target->GetAbsoluteAngle(&start);
     float const cx = target->GetPositionX(), cy = target->GetPositionY();
     // Points 2-4 degrees apart around the target. A straight segment between two
     // points at one radius ends heading Δθ/2 outward, so each point's radius is the previous one's
@@ -4314,8 +4322,8 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
     auto build = [&](int8 side, Movement::PointsArray& path) -> bool
     {
         path.clear();
-        path.emplace_back(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
-        Position prev = me->GetPosition();
+        path.emplace_back(start.GetPositionX(), start.GetPositionY(), start.GetPositionZ());
+        Position prev = start;
         float theta = theta0, r = r0, walked = 0.0f;
         while (walked < length && path.size() < BOT_FACE_HOLD_ARC_MAX_POINTS)
         {
