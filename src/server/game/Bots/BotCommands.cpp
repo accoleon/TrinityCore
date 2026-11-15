@@ -642,6 +642,9 @@ public:
             { "teleport", HandleBotsTeleportCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
             { "summon", HandleBotsSummonCommand, rbac::RBAC_PERM_COMMAND_BOTS_SUMMON, Console::Yes },
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
+            // Item 1059: the surfaces at a point, top-down, with what the core reads on each (read-only).
+            { "floors", HandleBotsFloorsCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
+            { "wmoscan", HandleBotsWmoScanCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             // Item 827: the under-the-world scan of the roster (read-only) and the exact-point staging teleport.
             { "underworld", HandleBotsUnderworldCommand, rbac::RBAC_PERM_COMMAND_BOTS_UNDERWORLD, Console::Yes },
             // Item 913: staging - drive the routed hop's mount + MoveToArriving to a point, with a collision sample.
@@ -3135,6 +3138,92 @@ public:
         return true;
     }
 
+    /// Item 1059: the surfaces at (x, y) on a loaded world map, top-down. Each probe starts SURFACE_EPS_YD under the last
+    /// hit, so the underside of a floor slab is listed under its top face. Per surface: what the core reads there
+    /// (GetFullTerrainStatusForPosition: area, outdoors, WMO root/group), its standing room (BotSteer::HasHeadroom) and
+    /// the gap to the surface above.
+    static void ListFloors(Map* map, float x, float y, std::vector<std::pair<float, PositionFullTerrainStatus>>& out)
+    {
+        PhaseShift const& ps = PhasingHandler::GetEmptyPhaseShift();
+        float from = MAX_HEIGHT;
+        for (uint32 i = 0; i < 32; ++i)
+        {
+            float const h = map->GetHeight(ps, x, y, from, true, i ? 500.0f : 2.0f * MAX_HEIGHT);
+            if (!std::isfinite(h) || h <= INVALID_HEIGHT || h >= from)
+                break;
+            PositionFullTerrainStatus status;
+            map->GetFullTerrainStatusForPosition(ps, x, y, h, status);
+            out.emplace_back(h, status);
+            from = h - BotSteer::SURFACE_EPS_YD;
+        }
+    }
+
+    static bool HandleBotsFloorsCommand(ChatHandler* handler, uint32 mapId, float x, float y)
+    {
+        Map* map = sMapMgr->FindMap(mapId, 0);
+        if (!map || !MapManager::IsValidMapCoord(mapId, x, y))
+        {
+            handler->PSendSysMessage("Map %u has no loaded instance-0 map, or (%.1f, %.1f) is off it.", mapId, x, y);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::vector<std::pair<float, PositionFullTerrainStatus>> floors;
+        ListFloors(map, x, y, floors);
+        handler->PSendSysMessage("Surfaces at (%.2f, %.2f) map %u, top-down (grid height %.2f):", x, y, mapId,
+            map->GetGridHeight(PhasingHandler::GetEmptyPhaseShift(), x, y));
+        float above = MAX_HEIGHT;
+        for (auto const& [h, st] : floors)
+        {
+            PositionFullTerrainStatus raw;
+            map->GetFullTerrainStatusForPosition(PhasingHandler::GetEmptyPhaseShift(), x, y, h - Z_OFFSET_FIND_HEIGHT, raw);
+            handler->PSendSysMessage("  z %.2f gap_above %.2f headroom %u | area %u outdoors %u wmo root %d group %d | at z-%.1f: area %u outdoors %u group %d",
+                h, above - h, uint32(BotSteer::HasHeadroom(map, PhasingHandler::GetEmptyPhaseShift(), x, y, h)),
+                st.areaId, uint32(st.outdoors), st.wmoLocation ? st.wmoLocation->RootId : -1, st.wmoLocation ? st.wmoLocation->GroupId : -1,
+                Z_OFFSET_FIND_HEIGHT, raw.areaId, uint32(raw.outdoors), raw.wmoLocation ? raw.wmoLocation->GroupId : -1);
+            above = h;
+        }
+        return true;
+    }
+
+    /// Item 1059: every WMO group the surfaces of a grid of points over a box read (ListFloors at each point), with the
+    /// points' 2D bounds and z range per root/group and whether the core reads it outdoors.
+    static bool HandleBotsWmoScanCommand(ChatHandler* handler, uint32 mapId, float x0, float y0, float x1, float y1, float step)
+    {
+        Map* map = sMapMgr->FindMap(mapId, 0);
+        if (!map || step < 0.5f || std::fabs(x1 - x0) / step * std::fabs(y1 - y0) / step > 40000.0f)
+        {
+            handler->SendSysMessage("Usage: .bots wmoscan <map> <x0> <y0> <x1> <y1> <step >= 0.5>, at most 40000 points, on a loaded map.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        struct Box { float MinX, MaxX, MinY, MaxY, MinZ, MaxZ; uint32 Points; bool Out, In; uint32 Area; };
+        std::map<std::pair<int32, int32>, Box> boxes;
+        for (float x = std::min(x0, x1); x <= std::max(x0, x1); x += step)
+            for (float y = std::min(y0, y1); y <= std::max(y0, y1); y += step)
+            {
+                std::vector<std::pair<float, PositionFullTerrainStatus>> floors;
+                ListFloors(map, x, y, floors);
+                for (auto const& [h, st] : floors)
+                {
+                    if (!st.wmoLocation)
+                        continue;
+                    auto [it, fresh] = boxes.try_emplace({ st.wmoLocation->RootId, st.wmoLocation->GroupId }, Box{ x, x, y, y, h, h, 0, false, false, st.areaId });
+                    Box& b = it->second;
+                    b.MinX = std::min(b.MinX, x); b.MaxX = std::max(b.MaxX, x);
+                    b.MinY = std::min(b.MinY, y); b.MaxY = std::max(b.MaxY, y);
+                    b.MinZ = std::min(b.MinZ, h); b.MaxZ = std::max(b.MaxZ, h);
+                    ++b.Points;
+                    (st.outdoors ? b.Out : b.In) = true;
+                }
+            }
+        handler->PSendSysMessage("WMO groups over (%.1f, %.1f)-(%.1f, %.1f) step %.1f map %u: %u", x0, y0, x1, y1, step, mapId, uint32(boxes.size()));
+        for (auto const& [key, b] : boxes)
+            handler->PSendSysMessage("  root %d group %d area %u: x %.1f..%.1f y %.1f..%.1f z %.2f..%.2f points %u outdoors %s",
+                key.first, key.second, b.Area, b.MinX, b.MaxX, b.MinY, b.MaxY, b.MinZ, b.MaxZ, b.Points,
+                b.Out && b.In ? "mixed" : b.Out ? "yes" : "no");
+        return true;
+    }
+
     /// `.bots position <botname>` - where the bot is *now*. An online bot answers
     /// from the world object; a parked one from its character row, which is what
     /// its next login will load. Needed because the `characters` row is only a
@@ -3187,6 +3276,12 @@ public:
             }
             else
                 handler->PSendSysMessage("  navmesh (map %u): no query (mmaps not loaded)", meshMapId);
+
+            // Item 1059: the surface the position stands in, and what the core reads there.
+            BotSteer::SurfaceRead const surface = BotSteer::ReadSurface(map, bot->GetPhaseShift(), x, y, z);
+            handler->PSendSysMessage("  surface: %.2f (under by %.2f, headroom %u), floor below %.2f; outdoors %u, wmo group %d",
+                surface.Surface, surface.Depth, uint32(surface.Headroom), surface.FloorBelow, uint32(bot->IsOutdoors()),
+                bot->GetCurrentWmo() ? bot->GetCurrentWmo()->GroupId : -1);
 
             // Item 827: the under-the-world detector's verdict on the same spot.
             BotSteer::UnderworldProbe const probe = BotSteer::ProbeUnderworld(bot);
