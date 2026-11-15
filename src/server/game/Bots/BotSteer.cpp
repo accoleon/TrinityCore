@@ -18,6 +18,7 @@
 #include "BotSteer.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
+#include "BotPerf.h"
 #include "BotTravelMgr.h"
 #include "BotWalkValidator.h"
 #include "DetourCommon.h"
@@ -1985,6 +1986,7 @@ namespace
 
 void BotSteer::KeepOnSurface(Player* bot)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::KeepOnSurface);
     if (OpenSurfaceWindows.load(std::memory_order_relaxed))
     {
         std::lock_guard<std::mutex> lock(SurfaceLock);
@@ -2020,7 +2022,10 @@ void BotSteer::KeepOnSurface(Player* bot)
         groupRaw = raw.wmoLocation ? raw.wmoLocation->GroupId : -1;
     }
     if (snap)
+    {
         map->PlayerRelocation(bot, x, y, read.Surface, bot->GetOrientation());
+        BotPerf::CountActed(BotPerf::Id::KeepOnSurface);
+    }
     if (!events)
         return;
 

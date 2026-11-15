@@ -287,9 +287,9 @@ private:
     /// X/Y/Z: the target the caller asked for (the same-target key); EndX/EndY/EndZ: where the leg is flown to - the
     /// target, or (item 1059) the outdoor end of the walk into the building the target is inside.
     struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0; };
-    /// Item 1059: the outdoor point a walk into a building starts from - the navmesh path from the bot to (x, y, z), the
-    /// last sample before its first indoor one, ENTRANCE_BACK_YD back along the path. False (with \a why) when the path
-    /// does not reach the target or never goes indoors.
+    /// Item 1059: the outdoor point a walk into a building starts from - a navmesh walk from the indoor target (x, y, z)
+    /// out to open ground on the bot's side (rings of 40/60/80 yd), the first outdoor sample after the indoor ones, a
+    /// few yards on. False (with \a why) when no such walk is found.
     bool FindEntrance(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const;
     std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
 

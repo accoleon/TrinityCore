@@ -68,6 +68,7 @@ namespace BotPerf
         AreaTriggerScan,        // BotMgr::ReportAreaTriggers, one bot's scan pass (world thread)
         BotActivity,            // BotQuestMgr::UpdateActivity: the per-update classifier + segment bookkeeping (map threads)
         WalkValidate,           // BotWalkValidator::Validate, one leg (map threads); acted = the leg was rejected
+        KeepOnSurface,          // BotSteer::KeepOnSurface, one bot update (map threads); acted = the bot was put on its surface
         COUNT
     };
 
