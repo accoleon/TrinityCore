@@ -1,23 +1,23 @@
 cast-end UNIT_NOT_INFRONT, any spell (cast_unverified)|0
 cast start UNIT_NOT_INFRONT, any spell (cast_refused)|0
-face_hold 56641|53
-face_hold 56641 moving=1 distance<=5|44
-... and cast_verified within 3 s of the cast end|40
-... and cast_verified within 3 s of the cast start|32
-face_hold 56641 strafe=1|43
-strafe=1 with the bot's own radial move >= -1 yd|38
-strafe=1 with distance_end >= distance - 1 yd|39
+face_hold 56641|111
+face_hold 56641 moving=1 distance<=5|94
+... and cast_verified within 3 s of the cast end|85
+... and cast_verified within 3 s of the cast start|59
+face_hold 56641 strafe=1|90
+strafe=1 with the bot's own radial move >= -1 yd|86
+strafe=1 with distance_end >= distance - 1 yd|76
 strafe=1 arcs (segments): max|3
-strafe=1 arcs (segments): average|1.28
+strafe=1 arcs (segments): average|1.18
 strafe=1 self_approach_yd: max|0.81
-strafe=1 max_heading_deg: max|102.37
-strafe=1 max_centre_heading_deg: max|91.71
+strafe=1 max_heading_deg: max|103.47
+strafe=1 max_centre_heading_deg: max|91.5
 strafe=1 casts with segments > 3|0
 strafe=1 casts with self_approach_yd >= 1.0|0
-collision probes per launch: average|15.42
+collision probes per launch: average|16.87
 collision probes per launch: max|21
-face_hold_end jumped=1|5
+face_hold_end jumped=1|9
 face_hold_end jumped=1 with strafe still 1|0
 face_hold_backward_move events|0
 face_hold_end outcome stale|0
-strafe_for_cast posture events|44
+strafe_for_cast posture events|94
