@@ -12588,10 +12588,13 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
 
     // The open MONSTER objectives, the step's own (objective_index is 1-based in the guide) first.
     std::vector<QuestObjective const*> open;
+    // The guide's index is the objective's position in GetObjectives() (loaded in Order), not its StorageIndex.
+    QuestObjective const* stepObjective = step.ObjectiveIndex > 0 && step.ObjectiveIndex <= quest->GetObjectives().size()
+        ? &quest->GetObjectives()[step.ObjectiveIndex - 1] : nullptr;
     for (QuestObjective const& objective : quest->Objectives)
         if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0 && !bot->IsQuestObjectiveComplete(slot, quest, objective))
         {
-            if (step.ObjectiveIndex > 0 && objective.StorageIndex == int32(step.ObjectiveIndex) - 1)
+            if (&objective == stepObjective)
                 open.insert(open.begin(), &objective);
             else
                 open.push_back(&objective);
