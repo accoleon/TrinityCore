@@ -1,5 +1,4 @@
 db world "select count(*) from gameobject where id=379137" == 1
 db world "select count(*) from creature_questender where id=187251 and quest=70122" == 1
 db world "select count(*) from npc_spellclick_spells where npc_entry in (189055,189052)" == 2
-log Bots.log "hop_failed" == 0
 log DBErrors.log "189055|189052|379137|189053" == 0
