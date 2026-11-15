@@ -662,7 +662,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true) || !bot->IsMounted())
         return false;
-    if (bot->IsInFlight())   // item 1011: a taxi rider is mounted but is not ours to fly
+    if (bot->IsInFlight())   // item 1011: a taxi ride (not IsFlying): the rider is mounted but the taxi moves it
         return false;
 
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
