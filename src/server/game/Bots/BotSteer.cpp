@@ -944,8 +944,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         char const* legCause = tryAir(ex, ey, ez, groundTarget, far, tries, minClear, path);
 
         // Item 1010: a ground target under a model (a roof, a porch, a canopy) is refused on its last stretch both ways.
-        // Land in the open near it and walk in: rings of candidates, the bot's side first, each open from above, with a
-        // NORMAL walk to the target, then flown the same two ways.
+        // Land in the open near it and walk in: rings of candidates, the bot's side first, each open from above at the
+        // target's level, with a NORMAL walk to the target (or an INCOMPLETE one ending within NEAR_LAND_GAP_YD of it),
+        // then flown the same two ways.
         NearLanding near;
         if (!legCause && !far && groundTarget)
         {
@@ -1132,7 +1133,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->X = end.x;
             issue->Y = end.y;
             issue->Z = end.z;
-            issue->Leg = far;
+            issue->Leg = far || near.Found;   // a landing point near the target is a leg point, not the target
         }
 
         std::lock_guard<std::mutex> lock(StateLock);
