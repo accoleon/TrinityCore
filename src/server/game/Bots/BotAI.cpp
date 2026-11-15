@@ -42,6 +42,7 @@
 #include "AbstractFollower.h"
 #include "ChaseMovementGenerator.h"
 #include "MoveSpline.h"
+#include "MoveSplineInit.h"
 #include "Spell.h"
 #include "SpellDefines.h"
 #include "GridNotifiersImpl.h"
@@ -4199,8 +4200,14 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
 namespace
 {
     constexpr uint32 BOT_FACE_HOLD_STRAFE_POINT = 0x46484C44;  // the strafe's point-move id
-    constexpr float BOT_FACE_HOLD_STRAFE_DEG = 87.0f;          // off the facing: a forward-diagonal strafe
-    constexpr float BOT_FACE_HOLD_REAIM_DEG = 88.5f;           // re-aimed once the turn carries it past this
+    constexpr float BOT_FACE_HOLD_ARC_STEP_RAD = float(M_PI) / 90.0f;  // 2 degrees around the target per point
+    constexpr size_t BOT_FACE_HOLD_ARC_MAX_POINTS = 250;      // one spline's path; a longer arc is re-launched
+    constexpr float BOT_FACE_HOLD_ARC_MIN_STEP = 0.15f;        // yd: the shortest segment of the arc's path
+    // yd from the target's centre: closer, the 4-degree step would fall under `BOT_FACE_HOLD_ARC_MIN_STEP`
+    // and the bot stands for the cast instead.
+    constexpr float BOT_FACE_HOLD_ARC_MIN_RADIUS = 0.15f / (float(M_PI) / 45.0f);
+    constexpr float BOT_FACE_HOLD_ARC_RECENTRE = 1.0f;
+    constexpr float BOT_FACE_HOLD_BACKWARD_DEG = 90.0f;        // a move further off the facing is a backpedal         // yd the target may move off the arc's centre
     constexpr float BOT_FACE_HOLD_MIN_SEGMENT = 1.0f;          // yd
 
     float AngleOffDeg(float a, float b)
@@ -4274,69 +4281,106 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
 
     Spell const* const spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
     int32 const leftMs = spell ? std::max(spell->GetTimer(), 0) : 0;
-    float const length = std::max(BOT_FACE_HOLD_MIN_SEGMENT, me->GetSpeed(MOVE_RUN) * float(leftMs) / 1000.0f);
-    float const bearing = me->GetAbsoluteAngle(target);
-    float const offset = BOT_FACE_HOLD_STRAFE_DEG * float(M_PI) / 180.0f;
+    float const length = me->GetSpeed(MOVE_RUN) * float(leftMs) / 1000.0f;
+    // The arc is centred on the target's current position, starts at the bot's angle around it and
+    // its current distance, and turns inward by `BOT_FACE_HOLD_ARC_BIAS_DEG` (the radius shrinks along
+    // the path, never below the hitboxes plus CONTACT_DISTANCE, nor below where it starts).
+    float const r0 = target->GetExactDist2d(me);
+    if (length < BOT_FACE_HOLD_MIN_SEGMENT || r0 < BOT_FACE_HOLD_ARC_MIN_RADIUS)
+        return false;
+    float const floor = std::max(BOT_FACE_HOLD_ARC_MIN_RADIUS,
+        std::min(r0, me->GetCombatReach() + target->GetCombatReach() + CONTACT_DISTANCE));
+    float const theta0 = target->GetAbsoluteAngle(me);
+    float const cx = target->GetPositionX(), cy = target->GetPositionY();
+    // Points 2-4 degrees apart around the target. A straight segment between two
+    // points at one radius ends heading Δθ/2 outward, so each point's radius is the previous one's
+    // times cos(Δθ) (less a hair): every segment then ends at or just under 90 degrees off the bearing
+    // to the centre and starts Δθ/2 (1 degree) inward - the arc's whole inward bias. The radius never
+    // drops below the hitboxes plus CONTACT_DISTANCE (nor below where it starts).
+    // Δθ per point: 2 degrees, widened so a segment stays at least `BOT_FACE_HOLD_ARC_MIN_STEP` long
+    // (`MoveSplineInitArgs::_checkPathLengths` refuses a path with a segment under 0.1 yd), at most
+    // 4 degrees - so the inward bias Δθ/2 never exceeds 2 degrees.
+    auto stepFor = [](float r) { return std::clamp(BOT_FACE_HOLD_ARC_MIN_STEP / std::max(r, 0.1f), BOT_FACE_HOLD_ARC_STEP_RAD, 2.0f * BOT_FACE_HOLD_ARC_STEP_RAD); };
 
-    // A side is clear when the collision walk (`MovePositionToFirstCollision`: the vmap ray and the
-    // ground under it) reaches at least three quarters of the strafe.
-    auto probe = [&](int8 side, Position& out) -> bool
+    // The path for one side, clipped at the first point the collision walk
+    // (`MovePositionToFirstCollision`: the vmap ray and the ground under it) cannot reach from the
+    // previous one. Side +1 is the bot's left with the target in front: its angle around the target
+    // falls (clockwise); side -1 turns it counter-clockwise.
+    auto build = [&](int8 side, Movement::PointsArray& path) -> bool
     {
-        out = me->GetPosition();
-        float const absolute = Position::NormalizeOrientation(bearing + float(side) * offset);
-        me->MovePositionToFirstCollision(out, length, absolute - me->GetOrientation());
-        return me->GetExactDist2d(&out) >= 0.75f * length;
+        path.clear();
+        path.emplace_back(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+        Position prev = me->GetPosition();
+        float theta = theta0, r = r0, walked = 0.0f;
+        while (walked < length && path.size() < BOT_FACE_HOLD_ARC_MAX_POINTS)
+        {
+            float const dTheta = stepFor(r);
+            float const rNext = std::max(floor, r * std::cos(dTheta) * (1.0f - 0.0002f));
+            theta -= float(side) * dTheta;
+            float const x = cx + rNext * std::cos(theta), y = cy + rNext * std::sin(theta);
+            float const segment = prev.GetExactDist2d(x, y);
+            Position reached = prev;
+            me->MovePositionToFirstCollision(reached, segment, prev.GetAbsoluteAngle(x, y) - me->GetOrientation());
+            if (reached.GetExactDist2d(x, y) > 0.1f * segment + 0.05f)
+            {
+                _faceHold.ArcClipped = true;
+                break;
+            }
+            // The planned point, at the ground height the walk found.
+            path.emplace_back(x, y, reached.GetPositionZ());
+            prev.Relocate(x, y, reached.GetPositionZ());
+            walked += segment;
+            r = rNext;
+        }
+        return path.size() >= 2;
     };
 
-    Position point;
+    Movement::PointsArray path;
+    _faceHold.ArcClipped = false;
     int8 side = _faceHold.Side;
-    if (side == 0 || !probe(side, point))
-    {
-        side = 0;
-        int8 const first = _faceHold.Side ? int8(-_faceHold.Side) : int8(1);
-        if (_faceHold.Side == 0)
-        {
-            // The party slot's side of the target first (`ResolveFollowSlot`'s angle, re-centred on
-            // the enemy as `UpdateCombatPosture` does), else the side with the longer clear walk.
-            if (Group* const group = me->GetGroup())
-            {
-                // Side +1 heads `offset` counter-clockwise of the bearing - the bot's left - which
-                // walks it clockwise around the target (its angle seen from the target falls);
-                // side -1 walks it counter-clockwise. Toward the slot is the sign of the turn left.
-                Player* const leader = ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID());
-                FollowSlot const slot = ResolveFollowSlot(me, leader && leader != me ? leader : nullptr);
-                float d = Position::NormalizeOrientation(target->ToAbsoluteAngle(slot.Angle) - target->GetAbsoluteAngle(me));
-                if (d > float(M_PI))
-                    d -= 2.0f * float(M_PI);
-                int8 const towardSlot = d > 0.0f ? int8(-1) : int8(1);
-                Position toward, away;
-                if (probe(towardSlot, toward))
-                    side = towardSlot, point = toward;
-                else if (probe(int8(-towardSlot), away))
-                    side = int8(-towardSlot), point = away;
-            }
-            else
-            {
-                Position left, right;
-                bool const leftOk = probe(1, left), rightOk = probe(-1, right);
-                if (leftOk && (!rightOk || me->GetExactDist2d(&left) >= me->GetExactDist2d(&right)))
-                    side = 1, point = left;
-                else if (rightOk)
-                    side = -1, point = right;
-            }
-        }
-        else if (probe(first, point))
-            side = first;
-    }
-
     if (side == 0)
-        return false;
+    {
+        // The party slot's side of the target first (`ResolveFollowSlot`'s angle re-centred on the
+        // enemy, as `UpdateCombatPosture` uses it), else the side whose first step is clear, left first.
+        side = 1;
+        if (Group* const group = me->GetGroup())
+        {
+            Player* const leader = ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID());
+            FollowSlot const slot = ResolveFollowSlot(me, leader && leader != me ? leader : nullptr);
+            float d = Position::NormalizeOrientation(target->ToAbsoluteAngle(slot.Angle) - theta0);
+            if (d > float(M_PI))
+                d -= 2.0f * float(M_PI);
+            side = d > 0.0f ? int8(-1) : int8(1);
+        }
+    }
+    if (!build(side, path))
+    {
+        side = int8(-side);
+        if (!build(side, path))
+            return false;
+    }
 
     _faceHold.Side = side;
     ++_faceHold.Segments;
-    // A straight point move (no path): the collision walk above already clipped it, and a path
-    // around an obstacle would change the heading the strafe exists for.
-    me->GetMotionMaster()->MovePoint(BOT_FACE_HOLD_STRAFE_POINT, point, false);
+    _faceHold.ArcCenterX = cx;
+    _faceHold.ArcCenterY = cy;
+    // One spline per arc, launched with the face-the-target flag so watching clients see the
+    // bot strafe with its target in front (`MONSTER_MOVE_FACING_TARGET`, `MovementPackets.cpp`'s
+    // `MovementSpline` writer); the server keeps the facing through `UNIT_STATE_FOCUSING`.
+    ObjectGuid const targetGuid = target->GetGUID();
+    Player* const bot = me;
+    me->GetMotionMaster()->LaunchMoveSpline([path = std::move(path), targetGuid, bot](Movement::MoveSplineInit& init)
+    {
+        // Linear (no `SetSmooth`): a Catmull-Rom spline's first virtual point lies a full yard along
+        // the bot's facing (`SplineBase::InitCatmullRom`), and against points this close it loops the
+        // first segments outward; the dense straight segments above already bound the heading.
+        init.MovebyPath(path);
+        // Full-precision points: the packed path is quantised to 0.25 yd, coarser than the arc's step.
+        init.SetUncompressed();
+        init.SetWalk(false);
+        if (Unit* const facing = ObjectAccessor::GetUnit(*bot, targetGuid))
+            init.SetFacing(facing);
+    }, BOT_FACE_HOLD_STRAFE_POINT, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
     return true;
 }
 
@@ -4560,12 +4604,20 @@ void BotAI::UpdateFaceHold()
             float const heading = FaceHoldHeadingDeg(target);
             if (heading > _faceHold.MaxHeadingDeg)
                 _faceHold.MaxHeadingDeg = heading;
-            if (heading > 90.0f && !_faceHold.WarnedBackward)
+            if (heading > BOT_FACE_HOLD_BACKWARD_DEG && !_faceHold.WarnedBackward)
             {
                 _faceHold.WarnedBackward = true;
                 MovementGeneratorType const type = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
-                TC_LOG_WARN("bots", "Bot '{}' face_hold backward_move: spell {} target '{}' heading_deg {:.0f} distance {:.1f} motion {} strafe {}",
-                    me->GetName(), _faceHold.SpellId, target->GetName(), heading, me->GetDistance(target), uint32(type), _faceHold.Strafe ? 1 : 0);
+                // The same spline direction against the bearing to the arc's centre (where the target
+                // stood when the arc was launched) and the target's drift off that centre.
+                float centreHeading = -1.0f;
+                if (_faceHold.Strafe && !me->movespline->Finalized())
+                    centreHeading = AngleOffDeg(me->movespline->ComputePosition().orientation,
+                        me->GetAbsoluteAngle(_faceHold.ArcCenterX, _faceHold.ArcCenterY));
+                TC_LOG_WARN("bots", "Bot '{}' face_hold backward_move: spell {} target '{}' heading_deg {:.0f} centre_heading_deg {:.0f} target_drift_yd {:.2f} centre_r {:.2f} distance {:.1f} motion {} strafe {}",
+                    me->GetName(), _faceHold.SpellId, target->GetName(), heading, centreHeading,
+                    target->GetExactDist2d(_faceHold.ArcCenterX, _faceHold.ArcCenterY), me->GetExactDist2d(_faceHold.ArcCenterX, _faceHold.ArcCenterY),
+                    me->GetDistance(target), uint32(type), _faceHold.Strafe ? 1 : 0);
                 BotEvent("Combat", "rotation", "cast").Bot(me).Str("what", "face_hold_backward_move").UInt("spell", _faceHold.SpellId)
                     .Str("target", target->GetName()).Real("heading_deg", heading).Real("distance", me->GetDistance(target))
                     .UInt("motion", uint32(type)).Bool("strafe", _faceHold.Strafe).Emit();
@@ -4573,14 +4625,14 @@ void BotAI::UpdateFaceHold()
 
             me->SetOrientation(me->GetAbsoluteAngle(target));
 
-            // Re-aim the strafe once the turn toward the target has carried it past
-            // `BOT_FACE_HOLD_REAIM_DEG` off the new facing (it starts at `BOT_FACE_HOLD_STRAFE_DEG`;
-            // the gap is the forward bias that keeps the per-tick sample at or under 90 degrees, and
-            // what the bot walks toward its target with), or when it ran out.
-            if (_faceHold.Strafe && (FaceHoldHeadingDeg(target) < 0.0f || FaceHoldHeadingDeg(target) > BOT_FACE_HOLD_REAIM_DEG
-                || me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE))
+            // Re-launch the arc only when the target has moved more than a yard off its centre, or
+            // the arc ended (it ran out, or a collision clipped it) or was replaced before the cast.
+            if (_faceHold.Strafe)
             {
-                if (!IssueFaceHoldStrafe(target))
+                bool const ended = me->movespline->Finalized()
+                    || me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE;
+                bool const recentre = target->GetExactDist2d(_faceHold.ArcCenterX, _faceHold.ArcCenterY) > BOT_FACE_HOLD_ARC_RECENTRE;
+                if ((ended || recentre) && !IssueFaceHoldStrafe(target))
                 {
                     _faceHold.Strafe = false;
                     _faceHold.StandStill = true;
