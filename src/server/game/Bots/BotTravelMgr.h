@@ -344,6 +344,26 @@ struct BotTravelTrip
     uint32 WalkZTries = 0;                  // the hop's FindMeshFloor attempts (capped at ROUTED_WALK_MESH_Z_TRIES)
     char const* WalkZSource = "mesh";      // the rule that chose WalkZ: mesh (a normal path from the bot) or mesh_route
     BotTravelMgr::PlanHop EdgeHop;
+    // Item 1006: a walk hop stalled on a navmesh island the hop's destination is not on; the recovery in flight. Phase 0
+    // none, 1 the Hearthstone cast (the trip holds the bot still until it lands), 2 a graveyard/homebind teleport settling.
+    struct IslandRecovery
+    {
+        uint8 Phase = 0;
+        uint32 StartMs = 0;                 // the phase's start
+        uint32 CastEndMs = 0;               // phase 1: the first tick the cast was over and nothing had landed
+        int32 Searched = 0;                 // the island test: search nodes, reached, out_of_nodes, its cost
+        bool Reached = false;
+        bool OutOfNodes = false;
+        uint32 Us = 0;
+        uint32 HomeUs = 0;                  // the homebind test's cost (0 = not run)
+        char const* Method = "none";        // hearth | graveyard | homebind | none
+        char const* HearthSkip = "";        // why the Hearthstone was not the way: no_item | cooldown | home_on_island | cast_failed
+        uint32 CastResult = 0;              // the Hearthstone cast's SpellCastResult (SPELL_CAST_OK when it started)
+        WorldLocation From;                 // where the bot stood at the stall
+        WorldLocation To;                   // the homebind (hearth) or the teleport's spot
+        WorldLocation HopDst;               // the stalled hop's point
+        std::string Stall;                  // the stall text the trip would have closed with
+    } Island;
     // Item 825: what the event log last wrote for this trip - the trip_open (closed by CloseTrip), its hop and the walk
     // watchdog state; item 828: the trip and hop span rows open for it (0 = none).
     uint64 EvGuid = 0;

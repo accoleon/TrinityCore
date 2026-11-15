@@ -107,6 +107,27 @@ class TC_GAME_API PathGenerator
         // the production query's 1024-node pool.
         std::string DescribeLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys, uint32 corners) const;
 
+        // Item 1006: DescribeLongPath's search as a result. Fail names why no search ran (no_navmesh, query_init_failed,
+        // no_poly: no polygon near the start or the end). Searched is the node pool's count; a search that ran without
+        // OutOfNodes (and without BufferTooSmall) and did not reach the end's polygon searched the start's whole navmesh
+        // island, so the end lies off it. \a describe, when given, receives DescribeLongPath's text.
+        struct LongPathResult
+        {
+            char const* Fail = nullptr;
+            bool Ran = false;
+            bool Ok = false;
+            bool Partial = false;
+            bool OutOfNodes = false;
+            bool BufferTooSmall = false;
+            bool Reached = false;
+            int Searched = 0;
+            int Polys = 0;
+            // The end lies off the start's island: the search ran to completion and never reached the end's polygon.
+            bool OffIsland() const { return Ran && Ok && !Reached && !OutOfNodes && !BufferTooSmall; }
+        };
+        LongPathResult SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
+            std::string* describe = nullptr, uint32 corners = 0) const;
+
         // shortens the path until the destination is the specified distance from the target point
         void ShortenPathUntilDist(G3D::Vector3 const& target, float dist);
 

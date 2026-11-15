@@ -144,6 +144,13 @@ namespace BotSteer
     TC_GAME_API UnderworldProbe ProbeUnderworldAt(uint32 mapId, float x, float y, float z);
     /// Moves an under-the-world bot out (ground / graveyard / homebind) and emits Travel.underworld.recovered.
     TC_GAME_API bool RecoverUnderworld(Player* bot, char const* trigger, UnderworldProbe const& probe);
+    /// The spot a bot the walk cannot get out of is put on: the nearest graveyard for its team (TrinityCore's own
+    /// choice), else its homebind. \a method receives "graveyard" or "homebind". Shared by RecoverUnderworld and the
+    /// travel executor's island recovery (item 1006).
+    TC_GAME_API WorldLocation SafeSpot(Player* bot, char const*& method);
+    /// Teleports the bot to \a to (a near teleport on its own map) and, when it took, drops the steering state (target,
+    /// leg, blocked back-off) so the walk re-plans from the new position.
+    TC_GAME_API bool TeleportToSafeSpot(Player* bot, WorldLocation const& to);
     /// ProbeUnderworld + RecoverUnderworld when it says under the world.
     TC_GAME_API bool CheckUnderworld(Player* bot, char const* trigger);
     /// Item 829: the PathGenerator result (PathType) of the last leg MoveTo issued for \a guid, when that leg's point
