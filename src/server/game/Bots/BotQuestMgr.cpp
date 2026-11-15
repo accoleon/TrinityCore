@@ -9133,9 +9133,19 @@ bool BotQuestMgr::HoldForLanding(Player* bot, State& state)
     if (bot->IsFlying() && !bot->IsInFlight() && bot->movespline->Finalized())
     {
         float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
-            bot->GetPositionZ(), true, 200.0f);
+            bot->GetPositionZ() + 0.5f, true, 200.0f);
         if (ground > INVALID_HEIGHT)
+        {
+            // Landed: a flight that ended on the ground leaves MOVEMENTFLAG_FLYING set, and nothing else clears it.
+            if (std::fabs(bot->GetPositionZ() - ground) <= 0.5f)
+            {
+                bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+                BotEvent("Travel", "executor", "landed_flag_cleared").Bot(bot).Real("x", bot->GetPositionX())
+                    .Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Real("ground_z", ground).Emit();
+                return false;
+            }
             MoveToArriving(bot, state, bot->GetPositionX(), bot->GetPositionY(), ground, BOT_ARRIVE_RANGE, /*allowFly*/ false, "land");
+        }
     }
     return true;
 }
