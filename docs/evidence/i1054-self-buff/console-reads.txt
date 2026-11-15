@@ -1,0 +1,22 @@
+# GM console reads during staging (tools/observe/observe slice-i1054 console '<line>'), verbatim.
+## Halsey, staged step_order 54 on the ground floor (22:16 PST)
+.bots place Halsey 0 -11133.5 560.5 36.6  -> Bot 'Halsey' placed at (-11133.50, 560.50, 36.60) map 0 (exact point).
+bots position Halsey                      ->   area: terrain area 5289 zone 40 (terrain map 1190); bot area 5289 zone 40
+.bots aura Halsey 79528 remove            -> aura 79528: absent
+.bots guide stage Halsey 54               -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 54 (index 114)
+.bots aura Halsey 79528                   -> aura 79528 Potion of Shrouding: present stacks 1 remaining 598253ms caster Halsey
+## Fanley, staged step_order 53 outside the tower (22:19 PST)
+.bots place Fanley 0 -11045.0 622.0 36.9  -> Bot 'Fanley' placed at (-11045.00, 622.00, 36.90) map 0 (exact point).
+.bots aura Fanley 79528 remove            -> aura 79528: absent
+.bots guide stage Fanley 53               -> Bot 'Fanley' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 53 (index 111)
+bots position Fanley                      ->   area: terrain area 922 zone 40 (terrain map 1190); bot area 922 zone 40
+## Halsey, second staged 54 run (22:21 PST)
+.bots quest Halsey remove 26290 / add 26290 -> status 0 (none) / status 3 (incomplete)
+.bots aura Halsey 79528 remove            -> aura 79528: absent
+.bots aura Halsey 79528                   -> aura 79528 Potion of Shrouding: present stacks 1 remaining 598121ms caster Halsey
+## Halsey, staged death (22:27 PST): quest re-added at 22:23, the tower front is area 40
+.bots place Halsey 0 -11112.0 570.0 33.5  -> Bot 'Halsey' placed at (-11112.00, 570.00, 33.50) map 0 (exact point).
+bots position Halsey                      ->   area: terrain area 40 zone 40 (terrain map 1190); bot area 40 zone 40
+.bots aura Halsey 79528 remove            -> aura 79528: absent
+.bots hurt Halsey 100 1                   -> hurt Halsey 100.0%/s for 1 s: Halsey hp 1484/2967 mana 0/0 holypower 0
+.bots enemycast Halsey 42656 0            -> enemycast Halsey entry 42656 spell 0: result 0 | Halsey hp 1/2967 mana 0/0 holypower 0

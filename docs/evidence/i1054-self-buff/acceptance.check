@@ -1,0 +1,6 @@
+# Item 1054 acceptance (after `saveall`): the staged guide link, the 26290 rewards, no step_kills_bot stop.
+db "SELECT CONCAT(quest_id, ':', complete_cond) FROM bot_guide_step WHERE id = 26116 AND action = 'use' AND item_id = 58112" == 26290:229517627
+db "SELECT CONCAT(kind, ':', arg1, ':', negate) FROM bot_condition WHERE owner = 'guide' AND cond_id = 229517627" == aura:79528:0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE r.quest = 26290 AND c.name = 'Halsey'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE r.quest = 26290 AND c.name = 'Fanley'" == 1
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE c.name IN ('Halsey', 'Fanley') AND s.reason = 'step_kills_bot'" == 0
