@@ -6842,7 +6842,8 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
     }
 }
 
-void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore)
+void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore,
+    int32 powerBefore, int32 runesBefore)
 {
     // Every early return names its reason, so an accepted rotation cast always reaches a result line.
     char const* skipReason = nullptr;
@@ -6855,7 +6856,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     if (skipReason)
     {
         BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
-            .UInt("spell", spellId).Str("site", site).Str("why", skipReason).Emit();
+            .UInt("spell", spellId).Str("site", site).Str("why", skipReason).Int("power_before", powerBefore).Int("runes_before", runesBefore).Emit();
         return;
     }
 
@@ -6889,7 +6890,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     // strike's DUMMY effect, Chaos Strike): its outcome on that target is the health it removes.
     bool const positive = spellInfo->IsPositive() && !bot->IsValidAttackTarget(target);
     queue.push_back(PendingCast{ target->GetGUID(), spellId, healthBefore,
-        positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0 });
+        positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0, nullptr, powerBefore, runesBefore });
 }
 
 namespace
@@ -7154,7 +7155,8 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
                 .UInt("hp_from", pending.HealthBefore).UInt("hp_to", healthAfter).Bool("aura", auraLanded).Str("site", pending.Site)
                 .Real("cast_distance", pending.CastDistance).UInt("deferrals", pending.Deferrals)
                 .Str("deferred_by", pending.Deferrals ? (pending.DeferredBy ? pending.DeferredBy : "the cast's end") : "")
-                .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now)).Emit();
+                .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now))
+                .Int("power_before", pending.PowerBefore).Int("runes_before", pending.RunesBefore).Emit();
             continue;
         }
 
@@ -7596,6 +7598,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // here, before the cast, not after it.
         uint64 const healthBeforeCast = castTarget->GetHealth();
         uint64 const casterHealthBefore = bot->GetHealth();
+        // Item 1012: the resource the cast spends, read before it (the cast's verification line carries it).
+        int32 const powerBeforeCast = int32(bot->GetPower(bot->GetPowerType()));
+        int32 const runesBeforeCast = bot->GetClass() == CLASS_DEATH_KNIGHT ? int32(std::popcount(bot->GetRunesState())) : -1;
 
         // Item 766: the party heal line's projection, read before the cast (an instant heal lands
         // inside `CastSpell` and would already be in the member's window), and only when the line
@@ -7761,7 +7766,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
 
             // Roadmap item 323, part 1: queue the ground-truth check for this accepted cast.
-            QueueCastVerification(bot, castTarget, castId, castInfo, BOT_ROTATION_SITE, healthBeforeCast);
+            QueueCastVerification(bot, castTarget, castId, castInfo, BOT_ROTATION_SITE, healthBeforeCast, powerBeforeCast, runesBeforeCast);
             return true;
         }
 

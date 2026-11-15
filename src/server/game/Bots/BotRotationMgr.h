@@ -194,6 +194,8 @@ struct BotRotationState
         uint32 CastMs = 0;            // item 933: the cast time the check was first scheduled with
         uint32 Deferrals = 0;         // item 933: re-reads deferred while the cast was still running
         char const* DeferredBy = nullptr; // item 964: what the last deferral waited for (cast end, missile, charge)
+        int32 PowerBefore = -1;       // item 1012: the bot's primary power before the cast (Runic Power x10 for a Death Knight)
+        int32 RunesBefore = -1;       // item 1012: a Death Knight's ready runes before the cast (-1 for every other class)
     };
 
     /// Item 933 - the core cancelled one of the bot's casts before it finished
@@ -856,7 +858,8 @@ private:
 
     /// Queue the ground-truth check for one accepted rotation cast (roadmap item 323). \a site is
     /// the emitting `__FILE_NAME__ ":" __LINE__` literal captured at the cast call.
-    void QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore);
+    void QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore,
+        int32 powerBefore = -1, int32 runesBefore = -1);
 
     /// Resolve the checks that came due for \a bot and log each one: the effect landed (a health
     /// delta, or the aura), or it did not - naming the spell, the target and the `file:line` that
