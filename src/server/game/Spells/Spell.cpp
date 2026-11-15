@@ -22,6 +22,7 @@
 #include "BattlefieldMgr.h"
 #include "Battleground.h"
 #include "BattlePetMgr.h"
+#include "BotAI.h"
 #include "BotRotationMgr.h"
 #include "CellImpl.h"
 #include "CharmInfo.h"
@@ -3622,6 +3623,10 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
         }
         SendSpellStart();
 
+        // Item 1020: a bot's facing cast-time spell keeps its target in front through the cast.
+        if (m_casttime > 0 && m_caster->GetTypeId() == TYPEID_PLAYER)
+            BotAI::NoteFacingCastStart(this);
+
         if (!(_triggeredCastFlags & TRIGGERED_IGNORE_GCD))
             TriggerGlobalCooldown();
 
@@ -3648,6 +3653,9 @@ void Spell::cancel(SpellCastResult result /*= SPELL_FAILED_INTERRUPTED*/, Option
     // path) rather than read the never-run cast as a silent no-op.
     if (oldState == SPELL_STATE_PREPARING || oldState == SPELL_STATE_LAUNCHED)
         sBotRotationMgr->NoteSpellCancel(this, result);
+    // Item 1020: an interrupt, death, logout or teleport ends a bot's facing hold with the cast.
+    if (oldState == SPELL_STATE_PREPARING)
+        BotAI::NoteFacingCastEnd(this, "cancelled");
 
     m_spellState = SPELL_STATE_FINISHED;
 
@@ -3919,6 +3927,9 @@ void Spell::_cast(bool skipCheck)
         if (targetItem->GetOwnerGUID() != m_caster->GetGUID())
             TakeReagents();
     }
+
+    // Item 1020: the cast-end checks passed - a bot's facing hold has done its job.
+    BotAI::NoteFacingCastEnd(this, "landed");
 
     // CAST SPELL
     m_spellState = SPELL_STATE_LAUNCHED;
@@ -4429,6 +4440,10 @@ void Spell::finish(SpellCastResult result)
 
     if (!m_caster)
         return;
+
+    // Item 1020: every other end of a preparing cast (the cast-end check refused it) releases a
+    // bot's facing hold; a hold already released by `_cast` or `cancel` is not this cast's any more.
+    BotAI::NoteFacingCastEnd(this, result == SPELL_CAST_OK ? "landed" : "refused");
 
     Unit* unitCaster = m_caster->ToUnit();
     if (!unitCaster)

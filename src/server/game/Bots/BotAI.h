@@ -28,6 +28,7 @@
 #include <vector>
 
 class Player;
+class Spell;
 class Unit;
 struct BotRotationState;
 
@@ -122,6 +123,20 @@ public:
     /// The posture's chase alone (no `Attack`): what the quest controller's
     /// per-tick re-issue uses. \a standOff is `ResolveEngageStandOff`'s answer.
     static void ChaseForEngage(Player* bot, Unit* target, float standOff);
+
+    /// Item 1020: the facing hold. A bot's generic cast-time spell that needs its unit target in
+    /// front (`FacingCasterFlags & SPELL_FACING_FLAG_INFRONT`, the cast-end `CheckRange` arc) keeps
+    /// that target in front for the whole cast: the bot holds `UNIT_STATE_FOCUSING` (so
+    /// `Unit::UpdateSplinePosition` stops turning it along its path) and is re-faced every AI tick.
+    /// A back-off move that heads more than 90 degrees from the target is replaced, for the cast,
+    /// by a strafe around the target at run speed. Called from `Spell::prepare` once the cast is
+    /// the bot's current generic spell; a non-bot caster returns at once.
+    static void NoteFacingCastStart(Spell const* spell);
+    /// Item 1020: the cast left the preparing state - \a outcome `landed` (`Spell::_cast` launched
+    /// it), `refused` (the cast-end check or another `finish` failure) or `cancelled`
+    /// (`Spell::cancel`: interrupt, death, logout, teleport). Releases the hold when it is this
+    /// cast's; every other call returns at once.
+    static void NoteFacingCastEnd(Spell const* spell, char const* outcome);
 
 public:
     /// Item 512: this bot's open fight record (owned by its map thread; BotFightMgr).
@@ -562,6 +577,41 @@ private:
     /// Next re-issue of a ranged stand-off the enemy has walked inside of (the
     /// active chase never re-reads its own range - `BOT_COMBAT_BAND_RETRY_MS`).
     uint32 _nextBandRetryMs = 0;
+
+    /// Item 1020: the facing hold of the cast in progress (`NoteFacingCastStart`).
+    struct FaceHold
+    {
+        bool Active = false;
+        ObjectGuid CastId;
+        uint32 SpellId = 0;
+        ObjectGuid Target;
+        uint32 StartMs = 0;
+        int32 CastMs = 0;
+        float StartDistance = 0.0f;
+        float Radius = 0.0f;          // the strafe circle around the target
+        bool Strafe = false;          // the hold replaced an away move with a strafe
+        bool StandStill = false;      // ... or, with neither side clear, stopped the bot
+        int8 Side = 0;                // +1 left (counter-clockwise around the target), -1 right, 0 none
+        bool WarnedBackward = false;  // one `face_hold backward_move` per cast
+        float MaxHeadingDeg = 0.0f;   // the widest spline heading off the target bearing seen
+        uint32 Segments = 0;          // strafe point moves issued
+        // The chase the strafe replaced, re-installed once the cast ends.
+        bool RestorePending = false;
+        ObjectGuid RestoreTarget;
+        bool RestoreHasRange = false;
+        float RestoreMin = 0.0f, RestoreMinTol = 0.0f, RestoreMaxTol = 0.0f, RestoreMax = 0.0f;
+        bool RestoreHasAngle = false;
+        float RestoreAngle = 0.0f, RestoreAngleTol = 0.0f;
+    };
+    FaceHold _faceHold;
+    void StartFaceHold(Spell const* spell, Unit* target);
+    void ReleaseFaceHold(char const* outcome);
+    void UpdateFaceHold();
+    /// The spline the bot moves along, in degrees off the bearing to \a target (0 = straight at it,
+    /// 180 = straight away); negative while the bot is not moving along a spline.
+    float FaceHoldHeadingDeg(Unit const* target) const;
+    /// One strafe point move on the hold's circle around \a target; false when neither side is clear.
+    bool IssueFaceHoldStrafe(Unit* target);
     /// Roadmap item 795: `ResolveEngageStandOff`'s last answer and the (level,
     /// specialization, posture) it was computed for; 0 = nothing computed yet.
     uint64 _engageStandOffKey = 0;
