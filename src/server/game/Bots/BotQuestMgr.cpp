@@ -14229,7 +14229,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         else
         {
             atPoint = true;
-            DiagStep(bot, state, "objective hint reached, nothing left to credit");
+            if (!step.QuestId || !AwaitsQuestCompletionEvent(bot, step.QuestId))
+                DiagStep(bot, state, "objective hint reached, nothing left to credit");
         }
 
         // Item 1008: a quest completed by an event (QUEST_FLAGS_COMPLETION_EVENT / COMPLETION_AREA_TRIGGER) whose
