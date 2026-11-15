@@ -93,6 +93,7 @@ namespace
         uint32 Count = 0;
     };
     std::unordered_map<ObjectGuid, BlockedRun> BlockedRuns;  // under StateLock
+    std::unordered_set<ObjectGuid> InFlightHeld;              // bots whose current taxi ride already logged its hold row, under StateLock
 
     constexpr int32 TURNS_DEG[] = { 0, 30, -30, 60, -60 };
     constexpr uint32 BLOCKED_RETRY_MS = 1000;
@@ -713,6 +714,26 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 {
     if (issue)
         *issue = Issue();
+
+    // Item 1011: a bot riding a taxi is moved by the taxi's FlightPathMovementGenerator (highest priority). Nothing
+    // is issued and no steer state is touched, so the first call after landing plans fresh from where the bot stands.
+    if (bot->IsInFlight())
+    {
+        bool first;
+        {
+            std::lock_guard<std::mutex> lock(StateLock);
+            first = InFlightHeld.insert(bot->GetGUID()).second;
+        }
+        if (first && sBotEventLog->Enabled())
+            BotEvent("Travel", "steer", "hold").Bot(bot).Str("caller", caller)
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Str("why", "in_flight").Emit();
+        return false;
+    }
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        if (!InFlightHeld.empty())
+            InFlightHeld.erase(bot->GetGUID());
+    }
 
     // Item 931: a finished landing air leg clears FLYING before this call decides how to steer.
     NoteAirLanding(bot);
