@@ -43,6 +43,10 @@ class ChaseMovementGenerator : public MovementGenerator, public AbstractFollower
 
         void UnitSpeedChanged() override { _lastTargetPosition.reset(); }
 
+        // the band and bearing this chase holds (a bot's facing hold re-installs the chase it replaced)
+        Optional<ChaseRange> const& GetRange() const { return _range; }
+        Optional<ChaseAngle> const& GetAngle() const { return _angle; }
+
     private:
         static constexpr uint32 RANGE_CHECK_INTERVAL = 100; // time (ms) until we attempt to recalculate
 

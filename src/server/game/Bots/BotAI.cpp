@@ -40,6 +40,10 @@
 #include "Config.h"
 #include "DB2Stores.h"
 #include "AbstractFollower.h"
+#include "ChaseMovementGenerator.h"
+#include "MoveSpline.h"
+#include "Spell.h"
+#include "SpellDefines.h"
 #include "GridNotifiersImpl.h"
 #include "Group.h"
 #include "Log.h"
@@ -371,10 +375,18 @@ BotAI::BotAI(Player* player) : PlayerAI(player), _rotationState(std::make_unique
 {
 }
 
-BotAI::~BotAI() = default;
+BotAI::~BotAI()
+{
+    // Item 1020: an AI replaced while a facing hold is up must not leave the player's facing frozen.
+    if (_faceHold.Active && me)
+        me->ClearUnitState(UNIT_STATE_FOCUSING);
+}
 
 void BotAI::UpdateAI(uint32 diff)
 {
+    // Item 1020: the facing hold of a cast in progress, first: it re-faces the target before any
+    // layer reads the bot's facing and releases a hold whose cast is gone (the bot left the world).
+    UpdateFaceHold();
     if (!me->IsInWorld())
     {
         StopFollow();
@@ -972,7 +984,10 @@ void BotAI::UpdateSpacing(uint32 now)
         // `ResolveCombatPosture` now classifies by class) stands and casts when the mob
         // reaches it - the user's decision for the new engage - so the retreat stays
         // the real-specialization behaviour it was built and verified as.
+        // Item 1020: not while a facing cast holds the target in front - the retreat chase would walk
+        // the bot straight away from it; the back-off resumes once the cast ends.
         if (ResolveCombatPosture(me) != CombatPosture::Melee
+            && !_faceHold.Active
             && !HoldsInitialSpecialization(me)
             && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE
             && victim->GetVictim() == me
@@ -2665,6 +2680,11 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
 {
     // Item 832: a chase toward a target is the bot's own engage (`Combat.rotation.engage` started_by).
     NoteBotEngage(bot, target);
+    // Item 1020: a facing cast on this target holds the bot's movement (its strafe or its stop) until
+    // the cast ends; the quest controller's per-tick re-issue must not put the back-off chase back.
+    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
+        if (ai->_faceHold.Active && (ai->_faceHold.Strafe || ai->_faceHold.StandStill) && ai->_faceHold.Target == target->GetGUID())
+            return;
     // Melee keeps the bare chase exactly: its default range is the game's own
     // melee range. A ranged posture approaches until it is inside its stand-off
     // and no further: the minimum of 0 means a mob that walks onto the caster
@@ -2911,7 +2931,10 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // installed chase's own job; too close is re-issued, throttled.
         bool const tooClose = range < minRange;
         uint32 const nowMs = getMSTime();
-        if ((tooClose && (!chasing || nowMs >= _nextBandRetryMs)) || (range > maxRange && !chasing))
+        // Item 1020: a facing cast in progress keeps the bot strafing (or standing) with the target in
+        // front; the band is re-issued once it ends.
+        if (!_faceHold.Active
+            && ((tooClose && (!chasing || nowMs >= _nextBandRetryMs)) || (range > maxRange && !chasing)))
         {
             if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
                 motion->MoveChase(target, ChaseRange(minRange, maxRange), bearing);
@@ -4126,4 +4149,348 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     WriteRevived(moved ? "offset" : "in_place", moved ? std::hypot(reviveX - corpseX, reviveY - corpseY) : 0.0f, now);
     sBotArchaeologyMgr->OnBotResurrected(me);
     return false;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Item 1020: the facing hold.
+//
+// A cast-time spell whose target must be in front (`SpellCastingRequirements.FacingCasterFlags`
+// bit 1, read at cast end by `Spell::CheckRange`'s `HasInArc(M_PI)`) can be cast while moving when
+// it has no Movement interrupt flag (Steady Shot 56641, Cobra Shot, a caster's spell under
+// Spiritwalker's Grace or Ice Floes). The chase keeps moving the bot through such a cast
+// (`IsMovementPreventedByCasting` is false), and `Unit::UpdateSplinePosition` turns it along its
+// path on every movement update, so a bot backing off from a mob in melee faces its path at cast
+// end and the core refuses the cast with SPELL_FAILED_UNIT_NOT_INFRONT. A player strafes with the
+// target in front and turns with the mouse. The bot does the same: it holds the core's own
+// spell-focus state (`UNIT_STATE_FOCUSING`, which `UpdateSplinePosition` honours and nothing else a
+// player runs reads besides `SetInFront`/`PlayerAI`'s turn, both "do not turn" gates) and is
+// re-faced every AI tick; a move that would take it away from the target is replaced by a strafe.
+// ---------------------------------------------------------------------------------------------
+
+namespace
+{
+    constexpr uint32 BOT_FACE_HOLD_STRAFE_POINT = 0x46484C44;  // the strafe's point-move id
+    constexpr float BOT_FACE_HOLD_STRAFE_DEG = 85.0f;          // off the facing: a forward-diagonal strafe
+    constexpr float BOT_FACE_HOLD_MIN_SEGMENT = 1.0f;          // yd
+
+    float AngleOffDeg(float a, float b)
+    {
+        float d = std::fabs(Position::NormalizeOrientation(a - b));
+        if (d > float(M_PI))
+            d = 2.0f * float(M_PI) - d;
+        return d * (180.0f / float(M_PI));
+    }
+
+    BotAI* BotAIOfCaster(Spell const* spell)
+    {
+        WorldObject* const caster = spell ? spell->GetCaster() : nullptr;
+        if (!caster || caster->GetTypeId() != TYPEID_PLAYER)
+            return nullptr;
+        Player* const bot = caster->ToPlayer();
+        if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
+            return nullptr;
+        return dynamic_cast<BotAI*>(bot->GetAI());
+    }
+}
+
+void BotAI::NoteFacingCastStart(Spell const* spell)
+{
+    BotAI* const ai = BotAIOfCaster(spell);
+    if (!ai)
+        return;
+    Player* const bot = ai->me;
+    SpellInfo const* const info = spell->GetSpellInfo();
+    if (spell->getState() != SPELL_STATE_PREPARING || spell->GetCastTime() <= 0
+        || !(info->FacingCasterFlags & SPELL_FACING_FLAG_INFRONT)
+        || spell->GetCurrentContainer() != CURRENT_GENERIC_SPELL
+        || bot->GetCurrentSpell(CURRENT_GENERIC_SPELL) != spell)
+        return;
+    Unit* const target = spell->m_targets.GetUnitTarget();
+    if (!target || target == bot)
+        return;
+    if (ai->_faceHold.Active)
+        ai->ReleaseFaceHold("replaced");
+    ai->StartFaceHold(spell, target);
+}
+
+void BotAI::NoteFacingCastEnd(Spell const* spell, char const* outcome)
+{
+    BotAI* const ai = BotAIOfCaster(spell);
+    if (!ai || !ai->_faceHold.Active || ai->_faceHold.CastId != spell->m_castId)
+        return;
+    ai->ReleaseFaceHold(outcome);
+}
+
+float BotAI::FaceHoldHeadingDeg(Unit const* target) const
+{
+    (void)target;
+    Movement::MoveSpline const* const spline = me->movespline.get();
+    if (!spline || spline->Finalized() || spline->onTransport || !spline->Initialized())
+        return -1.0f;
+    G3D::Vector3 const& dest = spline->FinalDestination();
+    if (me->GetExactDist2d(dest.x, dest.y) < 0.2f)
+        return -1.0f;
+    // The spline's own direction at the bot's point (`ComputePosition`'s derivative), against the
+    // bot's facing - which the hold keeps on the target bearing, re-set once per AI tick. That is the
+    // player's movement key relative to the character: above 90 degrees is a backpedal.
+    Movement::Location const loc = spline->ComputePosition();
+    return AngleOffDeg(loc.orientation, me->GetOrientation());
+}
+
+bool BotAI::IssueFaceHoldStrafe(Unit* target)
+{
+    if (me->HasUnitState(UNIT_STATE_NOT_MOVE | UNIT_STATE_LOST_CONTROL) || me->GetVehicle() || me->IsInFlight())
+        return false;
+
+    Spell const* const spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+    int32 const leftMs = spell ? std::max(spell->GetTimer(), 0) : 0;
+    float const length = std::max(BOT_FACE_HOLD_MIN_SEGMENT, me->GetSpeed(MOVE_RUN) * float(leftMs) / 1000.0f);
+    float const bearing = me->GetAbsoluteAngle(target);
+    float const offset = BOT_FACE_HOLD_STRAFE_DEG * float(M_PI) / 180.0f;
+
+    // A side is clear when the collision walk (`MovePositionToFirstCollision`: the vmap ray and the
+    // ground under it) reaches at least three quarters of the strafe.
+    auto probe = [&](int8 side, Position& out) -> bool
+    {
+        out = me->GetPosition();
+        float const absolute = Position::NormalizeOrientation(bearing + float(side) * offset);
+        me->MovePositionToFirstCollision(out, length, absolute - me->GetOrientation());
+        return me->GetExactDist2d(&out) >= 0.75f * length;
+    };
+
+    Position point;
+    int8 side = _faceHold.Side;
+    if (side == 0 || !probe(side, point))
+    {
+        side = 0;
+        int8 const first = _faceHold.Side ? int8(-_faceHold.Side) : int8(1);
+        if (_faceHold.Side == 0)
+        {
+            // The party slot's side of the target first (`ResolveFollowSlot`'s angle, re-centred on
+            // the enemy as `UpdateCombatPosture` does), else the side with the longer clear walk.
+            if (Group* const group = me->GetGroup())
+            {
+                // Side +1 heads `offset` counter-clockwise of the bearing - the bot's left - which
+                // walks it clockwise around the target (its angle seen from the target falls);
+                // side -1 walks it counter-clockwise. Toward the slot is the sign of the turn left.
+                Player* const leader = ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID());
+                FollowSlot const slot = ResolveFollowSlot(me, leader && leader != me ? leader : nullptr);
+                float d = Position::NormalizeOrientation(target->ToAbsoluteAngle(slot.Angle) - target->GetAbsoluteAngle(me));
+                if (d > float(M_PI))
+                    d -= 2.0f * float(M_PI);
+                int8 const towardSlot = d > 0.0f ? int8(-1) : int8(1);
+                Position toward, away;
+                if (probe(towardSlot, toward))
+                    side = towardSlot, point = toward;
+                else if (probe(int8(-towardSlot), away))
+                    side = int8(-towardSlot), point = away;
+            }
+            else
+            {
+                Position left, right;
+                bool const leftOk = probe(1, left), rightOk = probe(-1, right);
+                if (leftOk && (!rightOk || me->GetExactDist2d(&left) >= me->GetExactDist2d(&right)))
+                    side = 1, point = left;
+                else if (rightOk)
+                    side = -1, point = right;
+            }
+        }
+        else if (probe(first, point))
+            side = first;
+    }
+
+    if (side == 0)
+        return false;
+
+    _faceHold.Side = side;
+    ++_faceHold.Segments;
+    // A straight point move (no path): the collision walk above already clipped it, and a path
+    // around an obstacle would change the heading the strafe exists for.
+    me->GetMotionMaster()->MovePoint(BOT_FACE_HOLD_STRAFE_POINT, point, false);
+    return true;
+}
+
+void BotAI::StartFaceHold(Spell const* spell, Unit* target)
+{
+    _faceHold = FaceHold();
+    _faceHold.Active = true;
+    _faceHold.CastId = spell->m_castId;
+    _faceHold.SpellId = spell->GetSpellInfo()->Id;
+    _faceHold.Target = target->GetGUID();
+    _faceHold.StartMs = getMSTime();
+    _faceHold.CastMs = spell->GetCastTime();
+    _faceHold.StartDistance = me->GetDistance(target);
+
+    // The heading of the move under way, against the bearing to the target (not yet the facing).
+    float headingDeg = -1.0f;
+    {
+        Movement::MoveSpline const* const spline = me->movespline.get();
+        if (spline && spline->Initialized() && !spline->Finalized() && !spline->onTransport)
+        {
+            G3D::Vector3 const& dest = spline->FinalDestination();
+            if (me->GetExactDist2d(dest.x, dest.y) >= 0.2f)
+                headingDeg = AngleOffDeg(spline->ComputePosition().orientation, me->GetAbsoluteAngle(target));
+        }
+    }
+    bool const wasMoving = headingDeg >= 0.0f;
+
+    me->AddUnitState(UNIT_STATE_FOCUSING);
+    me->SetOrientation(me->GetAbsoluteAngle(target));
+
+    // An away move: the spline under way heads more than 90 degrees off the target, or the active
+    // chase holds a band the target stands inside (it re-paths away on its next update -
+    // `ChaseMovementGenerator::Update`'s minRange test, hitboxes included).
+    MotionMaster* const motion = me->GetMotionMaster();
+    ChaseMovementGenerator const* chase = nullptr;
+    if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+        chase = dynamic_cast<ChaseMovementGenerator const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+    bool chaseAway = false;
+    if (chase && chase->GetTarget() == target && chase->GetRange())
+    {
+        float const hitboxSum = me->GetCombatReach() + target->GetCombatReach();
+        chaseAway = me->GetExactDist2d(target) < chase->GetRange()->MinRange + hitboxSum;
+    }
+    bool const splineAway = headingDeg > 90.0f;
+    char const* why = splineAway ? "away_spline" : (chaseAway ? "chase_band" : "none");
+
+    if (splineAway || chaseAway)
+    {
+        if (chase)
+        {
+            _faceHold.RestoreTarget = chase->GetTarget() ? chase->GetTarget()->GetGUID() : ObjectGuid::Empty;
+            if (Optional<ChaseRange> const& range = chase->GetRange())
+            {
+                _faceHold.RestoreHasRange = true;
+                _faceHold.RestoreMin = range->MinRange;
+                _faceHold.RestoreMinTol = range->MinTolerance;
+                _faceHold.RestoreMaxTol = range->MaxTolerance;
+                _faceHold.RestoreMax = range->MaxRange;
+            }
+            if (Optional<ChaseAngle> const& angle = chase->GetAngle())
+            {
+                _faceHold.RestoreHasAngle = true;
+                _faceHold.RestoreAngle = angle->RelativeAngle;
+                _faceHold.RestoreAngleTol = angle->Tolerance;
+            }
+        }
+
+        if (IssueFaceHoldStrafe(target))
+            _faceHold.Strafe = true;
+        else
+        {
+            // Neither side is clear: stand and cast.
+            _faceHold.StandStill = true;
+            motion->Clear(MOTION_PRIORITY_NORMAL);
+            me->StopMoving();
+        }
+
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "strafe_for_cast").Str("target", target->GetName())
+            .UInt("entry", target->GetEntry()).UInt("spell", _faceHold.SpellId).Str("replaced", why)
+            .Str("side", _faceHold.Side > 0 ? "left" : (_faceHold.Side < 0 ? "right" : "none"))
+            .Bool("stand_still", _faceHold.StandStill).Real("distance", _faceHold.StartDistance).Emit();
+    }
+
+    // `moving` = the bot moves during the held cast: it was moving at cast start, or the hold set it
+    // strafing.
+    bool const moving = wasMoving || _faceHold.Strafe;
+    char const* const side = _faceHold.Side > 0 ? "left" : (_faceHold.Side < 0 ? "right" : "none");
+    TC_LOG_INFO("bots", "Bot '{}' face_hold: spell {} target '{}' distance {:.1f} moving {} was_moving {} strafe {} side {} heading_deg {:.0f} replaced {} cast_ms {}",
+        me->GetName(), _faceHold.SpellId, target->GetName(), _faceHold.StartDistance, moving ? 1 : 0, wasMoving ? 1 : 0,
+        _faceHold.Strafe ? 1 : 0, side, headingDeg, why, _faceHold.CastMs);
+    BotEvent("Combat", "rotation", "cast").Bot(me).Str("what", "face_hold").UInt("spell", _faceHold.SpellId).Str("target", target->GetName())
+        .Real("distance", _faceHold.StartDistance).Bool("moving", moving).Bool("was_moving", wasMoving).Bool("strafe", _faceHold.Strafe)
+        .Str("side", side).Real("heading_deg", headingDeg).Str("replaced", why).Int("cast_ms", _faceHold.CastMs).Emit();
+}
+
+void BotAI::ReleaseFaceHold(char const* outcome)
+{
+    if (!_faceHold.Active)
+        return;
+    _faceHold.Active = false;
+    me->ClearUnitState(UNIT_STATE_FOCUSING);
+
+    Unit* const target = me->IsInWorld() ? ObjectAccessor::GetUnit(*me, _faceHold.Target) : nullptr;
+    float const endDistance = target ? me->GetDistance(target) : -1.0f;
+    TC_LOG_INFO("bots", "Bot '{}' face_hold_end: spell {} target '{}' outcome {} distance_start {:.1f} distance_end {:.1f} strafe {} segments {} max_heading_deg {:.0f} held_ms {}",
+        me->GetName(), _faceHold.SpellId, target ? target->GetName() : std::string("?"), outcome, _faceHold.StartDistance, endDistance,
+        _faceHold.Strafe ? 1 : 0, _faceHold.Segments, _faceHold.MaxHeadingDeg, getMSTimeDiff(_faceHold.StartMs, getMSTime()));
+    BotEvent("Combat", "rotation", "cast").Bot(me).Str("what", "face_hold_end").UInt("spell", _faceHold.SpellId)
+        .Str("outcome", outcome).Real("distance_start", _faceHold.StartDistance).Real("distance_end", endDistance)
+        .Bool("strafe", _faceHold.Strafe).UInt("segments", _faceHold.Segments).Real("max_heading_deg", _faceHold.MaxHeadingDeg).Emit();
+
+    // The back-off the strafe replaced resumes at the next AI tick (`UpdateFaceHold`).
+    _faceHold.RestorePending = (_faceHold.Strafe || _faceHold.StandStill) && !_faceHold.RestoreTarget.IsEmpty();
+}
+
+void BotAI::UpdateFaceHold()
+{
+    if (_faceHold.Active)
+    {
+        Spell const* const current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        Unit* const target = me->IsInWorld() ? ObjectAccessor::GetUnit(*me, _faceHold.Target) : nullptr;
+        if (!me->IsInWorld() || !me->IsAlive() || !target || !current || current->m_castId != _faceHold.CastId
+            || current->getState() != SPELL_STATE_PREPARING)
+        {
+            ReleaseFaceHold("stale");
+        }
+        else
+        {
+            // The movement the last update ran, against the facing the last tick set.
+            float const heading = FaceHoldHeadingDeg(target);
+            if (heading > _faceHold.MaxHeadingDeg)
+                _faceHold.MaxHeadingDeg = heading;
+            if (heading > 90.0f && !_faceHold.WarnedBackward)
+            {
+                _faceHold.WarnedBackward = true;
+                MovementGeneratorType const type = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+                TC_LOG_WARN("bots", "Bot '{}' face_hold backward_move: spell {} target '{}' heading_deg {:.0f} distance {:.1f} motion {} strafe {}",
+                    me->GetName(), _faceHold.SpellId, target->GetName(), heading, me->GetDistance(target), uint32(type), _faceHold.Strafe ? 1 : 0);
+                BotEvent("Combat", "rotation", "cast").Bot(me).Str("what", "face_hold_backward_move").UInt("spell", _faceHold.SpellId)
+                    .Str("target", target->GetName()).Real("heading_deg", heading).Real("distance", me->GetDistance(target))
+                    .UInt("motion", uint32(type)).Bool("strafe", _faceHold.Strafe).Emit();
+            }
+
+            me->SetOrientation(me->GetAbsoluteAngle(target));
+
+            if (_faceHold.Strafe)
+            {
+                if (!IssueFaceHoldStrafe(target))
+                {
+                    _faceHold.Strafe = false;
+                    _faceHold.StandStill = true;
+                    me->GetMotionMaster()->Clear(MOTION_PRIORITY_NORMAL);
+                    me->StopMoving();
+                }
+            }
+            else if (heading > 90.0f && !_faceHold.StandStill)
+            {
+                // Something walked the bot away mid-cast: the same replacement as at cast start.
+                if (IssueFaceHoldStrafe(target))
+                    _faceHold.Strafe = true;
+            }
+            return;
+        }
+    }
+
+    if (!_faceHold.RestorePending)
+        return;
+    _faceHold.RestorePending = false;
+    if (!me->IsInWorld() || !me->IsAlive() || me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+        return;
+    Unit* const target = ObjectAccessor::GetUnit(*me, _faceHold.RestoreTarget);
+    if (!target || !target->IsAlive() || !me->IsValidAttackTarget(target))
+        return;
+    MotionMaster* const motion = me->GetMotionMaster();
+    MovementGeneratorType const type = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (type != POINT_MOTION_TYPE && type != IDLE_MOTION_TYPE)
+        return;
+    Optional<ChaseRange> range;
+    if (_faceHold.RestoreHasRange)
+        range.emplace(_faceHold.RestoreMin, _faceHold.RestoreMinTol, _faceHold.RestoreMaxTol, _faceHold.RestoreMax);
+    Optional<ChaseAngle> angle;
+    if (_faceHold.RestoreHasAngle)
+        angle.emplace(_faceHold.RestoreAngle, _faceHold.RestoreAngleTol);
+    if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+        motion->MoveChase(target, range, angle);
+    _nextBandRetryMs = 0;
 }
