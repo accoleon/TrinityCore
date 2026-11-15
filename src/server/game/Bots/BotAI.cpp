@@ -400,6 +400,8 @@ void BotAI::UpdateAI(uint32 diff)
     sBotQuestMgr->UpdateActivity(me);
     // Item 931: a finished landing air leg clears FLYING (BotSteer), before any layer steers.
     BotSteer::NoteAirLanding(me);
+    // Item 1059: the position read against the surface it walks on (Travel.surface.under).
+    BotSteer::NoteSurface(me);
     // Item 913: a `.bots moveto` staging run owns the bot's update until it ends, whatever its goal.
     if (sBotQuestMgr->UpdateMoveTo(me))
         return;

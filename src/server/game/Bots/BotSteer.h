@@ -100,6 +100,26 @@ namespace BotSteer
     /// and at the start of MoveTo; free while no such leg is pending.
     TC_GAME_API void NoteAirLanding(Player* bot);
 
+    /// Item 1059: the surface a walking position stands in. A client reports a position on the surface it stands on;
+    /// a server-moved bot can sit under a building's floor (a spline line under stair treads, a target z on a floor
+    /// slab's underside), where the core finds no building and reads the terrain's area, outdoors.
+    constexpr float SURFACE_LIFT_YD = 2.0f;        // a surface this close above the position is the one it stands in
+    constexpr float SURFACE_HEADROOM_YD = 2.0f;    // a standable surface has no model surface this close above it
+    constexpr float SURFACE_EPS_YD = 0.05f;        // closer than this is on the surface
+    struct SurfaceRead
+    {
+        float Surface = -200000.0f;     // the first surface at or below z + SURFACE_LIFT_YD (vmap and terrain)
+        float Depth = 0.0f;             // Surface - z when the position is under it, else 0
+        float FloorBelow = -200000.0f;  // the first surface below z + SURFACE_EPS_YD: the one the position is on
+        bool Headroom = false;          // Surface is standable (HasHeadroom)
+    };
+    TC_GAME_API SurfaceRead ReadSurface(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
+    /// (x, y, z) has standing room: no model surface (doodads aside) within SURFACE_HEADROOM_YD above it. The underside
+    /// of a floor slab, which a downward probe from inside the slab reads as a floor, has the slab's top face above it.
+    TC_GAME_API bool HasHeadroom(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
+    /// Item 1059: the bot's position read against the surface it walks on, every bot update (Travel.surface.under).
+    TC_GAME_API void NoteSurface(Player* bot);
+
     /// Chase/follow beyond the horizon: when `target` is more than STEER_HORIZON_YD (2D) away the bot steers to
     /// its current position through MoveTo and this returns true, so the caller skips its MoveChase/MoveFollow.
     /// Inside the horizon it returns false and the caller's chase/follow runs unchanged.
