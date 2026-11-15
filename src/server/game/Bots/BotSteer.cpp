@@ -600,6 +600,8 @@ namespace
     constexpr float AIR_LAND_YD = 2.0f;             // a leg end this close above the ground/water is a landing
     constexpr float AIR_FLARE_YD = 8.0f;            // the leg's last stretch (2D) runs level at the target's height
     constexpr float AIR_START_YD = 3.0f;            // a cruise leg's samples this close (3D) to the bot are not judged
+    constexpr float NEAR_LAND_DZ_YD = 8.0f;          // item 1010: a landing point this far above or under the target is another level
+    constexpr float NEAR_LAND_GAP_YD = 5.0f;         // an INCOMPLETE walk's end this close (3D) to the target is a walk to it (the moveto arrival radius)
     constexpr uint32 NEAR_LAND_PATH_CALLS = 24;     // item 1010: PathGenerator calls per landing-near search
     constexpr float AIR_LOS_LIFT_YD = 1.0f;         // line of sight from the body (the moveto sampler's lift)
 
@@ -990,6 +992,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     continue;
                 }
                 float const cz = top + AIR_UNDER_YD;
+                if (std::fabs(cz - z) > NEAR_LAND_DZ_YD)
+                {
+                    ++refused["height"];   // a neighbouring roof or a hill, not the target's own level
+                    continue;
+                }
                 if (!NearestPoly(NavQuery(map, ps, cx, cy), cx, cy, cz, { 2.0f }, 3.0f).Found)
                 {
                     ++refused["nopoly"];
@@ -1004,12 +1011,16 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 PathGenerator walk(bot);
                 walk.CalculatePath(cx, cy, cz, x, y, z, false);
                 uint32 const type = walk.GetPathType();
-                if (!(type & PATHFIND_NORMAL) || (type & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_INCOMPLETE | PATHFIND_FARFROMPOLY)))
+                // A NORMAL walk, or an INCOMPLETE one the ground branch walks too: a target on a poly the mesh joins only
+                // a few yards off (a porch's lower step) ends its corridor there. Never a shortcut or a straight tail.
+                bool const incomplete = (type & PATHFIND_INCOMPLETE) != 0;
+                if ((!(type & PATHFIND_NORMAL) && !incomplete) || (type & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_FARFROMPOLY))
+                    || StraightTail(walk))
                 {
-                    ++refused["path"];
+                    ++refused[Trinity::StringFormat("path{:x}", uint32(type))];
                     continue;
                 }
-                if (PathGap(walk, x, y, z) > 2.0f)
+                if (PathGap(walk, x, y, z) > (incomplete ? NEAR_LAND_GAP_YD : 2.0f))
                 {
                     ++refused["gap"];
                     continue;
