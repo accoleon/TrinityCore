@@ -1649,7 +1649,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     char const* surfaceLeg = "point";
     {
         Movement::PointsArray surface;
-        if (legPath.size() >= 2)
+        // A cast that movement would break (a mount's cast time) holds the walk: MovePoint's generator waits for it
+        // (PointMovementGenerator checks IsMovementPreventedByCasting) where a launched spline would move at once and
+        // interrupt the cast.
+        if (bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting())
+            surfaceLeg = "point_held";
+        else if (legPath.size() >= 2)
         {
             surfaceAdded = BuildSurfacePath(bot->GetMap(), bot->GetPhaseShift(), legPath, surface);
             bool ok = true;
@@ -1667,7 +1672,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             else
                 surfaceLeg = "surface_refused";
         }
-        if (!std::strcmp(surfaceLeg, "point") || !std::strcmp(surfaceLeg, "surface_refused"))
+        if (!std::strcmp(surfaceLeg, "point") || !std::strcmp(surfaceLeg, "point_held") || !std::strcmp(surfaceLeg, "surface_refused"))
             motion->MovePoint(0, px, py, pz);
     }
 
