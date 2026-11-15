@@ -19,7 +19,9 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,
 (22,1,5994,2,0,1,0,79528,0,0,'',0,0,0,'','Mortwake''s Tower trigger - invoker has aura ''Potion of Shrouding'''),
 (22,1,5994,2,0,29,0,42662,40,0,'',1,0,0,'','Mortwake''s Tower trigger - no Shadowy Figure within 40 yd (one scene at a time)');
 
--- The scene: the Shadowy Figure's timed action list (its invoker is the player who entered the trigger)
+-- The scene: the Shadowy Figure's timed action list. The credit's caster is the Shadowy Figure's summoner (the
+-- player who entered the trigger, SMART_TARGET_OWNER_OR_SUMMONER): an action list started on JUST_SUMMONED has no
+-- invoker (SmartAI::JustAppeared -> SmartScript::OnReset clears it, and timed actions are processed without one).
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=42662;
 
 DELETE FROM `creature_template_addon` WHERE `entry` IN (42655,42662,42754);
@@ -52,7 +54,7 @@ INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulti
 (4266200,9,17,0,'',0,0,100,0,6000,6000,0,0,0,'',1,3,0,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Say Line 3'),
 (4266200,9,18,0,'',0,0,100,0,6000,6000,0,0,0,'',1,3,0,0,0,0,0,0,NULL,12,2,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Helix Says Line 3'),
 (4266200,9,19,0,'',0,0,100,0,6000,6000,0,0,0,'',1,4,0,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Say Line 4'),
-(4266200,9,20,0,'',0,0,100,0,2000,2000,0,0,0,'',134,79534,2,0,0,0,0,0,NULL,7,0,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Invoker Casts ''Quest Credit: 26290'' on Self'),
+(4266200,9,20,0,'',0,0,100,0,2000,2000,0,0,0,'',86,79534,2,23,0,0,0,0,NULL,23,0,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Summoner Casts ''Quest Credit: 26290'' on Self'),
 (4266200,9,21,0,'',0,0,100,0,1000,1000,0,0,0,'',11,64446,2,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Cast ''Teleport Visual Only'''),
 (4266200,9,22,0,'',0,0,100,0,0,0,0,0,0,'',11,64446,2,0,0,0,0,0,NULL,12,1,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Cast ''Teleport Visual Only'' (Oaf)'),
 (4266200,9,23,0,'',0,0,100,0,0,0,0,0,0,'',41,1000,0,0,0,0,0,0,NULL,12,1,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Despawn Oaf'),
