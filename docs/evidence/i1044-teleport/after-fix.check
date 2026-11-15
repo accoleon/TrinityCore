@@ -1,0 +1,2 @@
+log Server.log "InstanceMap::CannotEnter" == 0
+db "SELECT COUNT(*) FROM characters WHERE name='Jayson' AND online=1" == 1
