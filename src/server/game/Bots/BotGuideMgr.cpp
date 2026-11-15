@@ -1876,18 +1876,20 @@ bool BotGuideMgr::PreferObjectiveTargetFloor(Player* bot, BotGuideStep const& st
     return true;
 }
 
-/// Item 1008: an `objective` step whose point has several floors takes the one that lies inside a scripted
-/// (areatrigger_scripts) or quest-bound (areatrigger_involvedrelation) AreaTrigger.db2 trigger, when exactly one floor
-/// does. The trigger is where the content runs, so its floor is the one the step means: quest 26290's point under
-/// Mortwake's Tower is the ground floor to the navmesh, while trigger 5994 that starts the scene is on the top floor.
+/// Item 1008: an `objective` step whose point has several floors takes the floor that lies inside a scripted
+/// (areatrigger_scripts) or quest-bound (areatrigger_involvedrelation) AreaTrigger.db2 trigger, when the floors inside
+/// such triggers are one level (within AREA_TRIGGER_LEVEL_YD of each other: a WMO floor and the mesh layer just under
+/// it); of those, the one the navmesh walks the bot to. The trigger is where the content runs, so its floor is the one
+/// the step means: quest 26290's point under Mortwake's Tower is the ground floor to the navmesh, while trigger 5994
+/// that starts the scene is on the top floor. Floors on two levels inside such triggers change nothing.
 /// The containment is BotMgr::FindAreaTriggersAt, the test Player::IsInAreaTrigger makes for the bot standing there.
 bool BotGuideMgr::PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors, float& z) const
 {
+    constexpr float AREA_TRIGGER_LEVEL_YD = 2.0f;
     if (step.Action != BotGuideAction::Objective || floors.size() < 2)
         return false;
     uint32 const mapId = bot->GetMapId();
-    uint32 hits = 0;
-    float hitZ = 0.0f;
+    std::vector<float> hits;
     std::vector<AreaTriggerEntry const*> triggers;
     for (float const h : floors)
     {
@@ -1900,15 +1902,15 @@ bool BotGuideMgr::PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, 
             std::unordered_set<uint32> const* quests = sObjectMgr->GetQuestsForAreaTrigger(at->ID);
             return quests && !quests->empty();
         });
-        if (!content)
-            continue;
-        if (++hits > 1)
-            return false;
-        hitZ = h;
+        if (content)
+            hits.push_back(h);
     }
-    if (hits != 1)
+    if (hits.empty() || hits.size() == floors.size())
         return false;
-    z = hitZ;
+    auto const [lo, hi] = std::minmax_element(hits.begin(), hits.end());
+    if (*hi - *lo > AREA_TRIGGER_LEVEL_YD)
+        return false;
+    z = hits.size() == 1 ? hits.front() : ResolveWalkableFloor(bot, step, x, y, hits);
     return true;
 }
 
