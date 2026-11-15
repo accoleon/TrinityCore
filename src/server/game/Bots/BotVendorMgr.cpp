@@ -36,7 +36,10 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "SharedDefines.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "BotTravelMgr.h"
 #include "Vehicle.h"
 #include "WorldSession.h"
 #include "StringFormat.h"
@@ -55,6 +58,12 @@ constexpr uint32 BAG_ITEM = 60335;               // Thick Hide Pack, sold by Cou
 constexpr uint8 WANTED_BAGS = 4;
 constexpr uint32 SUMMON_TIMEOUT_MS = 10000;
 constexpr uint32 CRITICAL_BACKOFF_MS = 10 * 60 * 1000;
+constexpr uint32 WALK_OUT_TIMEOUT_MS = 60000;
+constexpr float OUT_SPOT_FRESH_YD = 150.0f;
+constexpr uint32 HEARTH_ITEM = 6948;
+constexpr uint32 HEARTH_SPELL = 8690;
+constexpr uint32 HEARTH_LAND_TIMEOUT_MS = 25000;
+constexpr float HEARTH_VENDOR_RANGE = 150.0f;
 // Below this durability the repair visit goes to the nearest repair vendor in range,
 // whatever the bot's heading: gear about to break outweighs the walk back.
 constexpr uint32 URGENT_REPAIR_PCT = 25;
@@ -195,6 +204,10 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
 
     if (st.Summoning)
         return UpdateCritical(bot, st, now);
+    if (st.WalkingOut)
+        return UpdateWalkOut(bot, st, now);
+    if (st.Hearthing)
+        return UpdateHearth(bot, st, now);
 
     if (st.Walking)
     {
@@ -222,13 +235,15 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
                 v.Unreachable = unreachable;
             }
             st.Walking = false;
+            st.WalkHow = "vendor";
             return false;
         }
         if (bot->IsWithinDistInMap(vendor, INTERACT_DIST))
         {
             st.Walking = false;
             bot->StopMoving();
-            DoVisit(bot, vendor, st);
+            DoVisit(bot, vendor, st, st.WalkHow.c_str());
+            st.WalkHow = "vendor";
             return true;
         }
         if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
@@ -240,6 +255,23 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     if (st.NextCheckMs && int32(now - st.NextCheckMs) < 0)
         return false;
     st.NextCheckMs = now + CHECK_INTERVAL_MS;
+
+    // The last outdoor ground spot: where a critical bot that finds itself indoors walks back to.
+    if (st.HaveOut && st.OutMap != bot->GetMapId())
+        st.HaveOut = false;
+    if (bot->IsOutdoors())
+    {
+        st.OutAbandoned = false;
+        if (!bot->IsFlying() && !bot->IsFalling() && !bot->IsInFlight() && !bot->GetTransport() && !bot->GetVehicle()
+            && !bot->IsInWater() && !bot->IsBeingTeleported())
+        {
+            st.HaveOut = true;
+            st.OutMap = bot->GetMapId();
+            st.OutX = bot->GetPositionX();
+            st.OutY = bot->GetPositionY();
+            st.OutZ = bot->GetPositionZ();
+        }
+    }
 
     // Item 912: a bot on its own flight leg (BotTravelMgr::TryFlyTo, IsFlying) is not turned aside either: the
     // detour's ground leg replaces the flight spline in the air and leaves the bot hanging above the floor (a
@@ -576,10 +608,29 @@ bool BotVendorMgr::UpdateCritical(Player* bot, BotState& st, uint32 now)
     if (!lowDurability && !fullBags)
         return false;
 
-    // The yak is an outdoor mount (SPELL_FAILED_ONLY_OUTDOORS indoors): a bot indoors waits for the next
-    // check outside instead of backing off for 10 minutes and walking on with broken gear. Said once per stretch.
+    // The yak is an outdoor mount (SPELL_FAILED_ONLY_OUTDOORS indoors): an indoor bot first walks back to its
+    // last outdoor spot, else uses the hearthstone; with neither it waits for the next check. Said once per stretch.
     if (!bot->IsOutdoors())
     {
+        if (st.HaveOut && !st.OutAbandoned && st.OutMap == bot->GetMapId()
+            && bot->GetExactDist2d(st.OutX, st.OutY) <= OUT_SPOT_FRESH_YD)
+        {
+            BotSteer::Issue issue;
+            BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "walk_out").Str("how", "mount")
+                .Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY()).Real("from_z", bot->GetPositionZ())
+                .Real("to_x", st.OutX).Real("to_y", st.OutY).Real("to_z", st.OutZ)
+                .Real("distance", bot->GetExactDist2d(st.OutX, st.OutY)).UInt("durability_pct", minPct).Emit();
+            st.WalkingOut = true;
+            st.WalkOutMs = now;
+            if (!BotSteer::MoveTo(bot, st.OutX, st.OutY, st.OutZ, "vendor_out", &issue) && !issue.Issued)
+            {
+                AbandonWalkOut(bot, st, "path_failed");
+                return TryHearth(bot, st, now, "walk_out_failed");
+            }
+            return true;
+        }
+        if (TryHearth(bot, st, now, st.OutAbandoned ? "walk_out_failed" : "no_outdoor_spot"))
+            return true;
         if (!st.IndoorsNoted)
         {
             st.IndoorsNoted = true;
@@ -634,5 +685,128 @@ bool BotVendorMgr::UpdateCritical(Player* bot, BotState& st, uint32 now)
     }
     st.Summoning = true;
     st.SummonMs = now;
+    return true;
+}
+
+void BotVendorMgr::AbandonWalkOut(Player* bot, BotState& st, char const* why)
+{
+    st.WalkingOut = false;
+    st.OutAbandoned = true;
+    if (bot->isMoving())
+        bot->StopMoving();
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "walk_out_abandoned").Str("how", "mount").Str("why", why).Emit();
+}
+
+// The walk back to the last outdoor spot. @return true while it owns the bot.
+bool BotVendorMgr::UpdateWalkOut(Player* bot, BotState& st, uint32 now)
+{
+    if (bot->IsOutdoors())
+    {
+        st.WalkingOut = false;
+        st.OutAbandoned = false;
+        BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "walked_out").Str("how", "mount").UInt("ms", now - st.WalkOutMs)
+            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Emit();
+        if (bot->isMoving())
+            bot->StopMoving();
+        st.CriticalBackedOff = false;
+        return UpdateCritical(bot, st, now);
+    }
+    bool const busy = bot->IsInFlight() || !bot->m_taxi.empty() || bot->GetTransport() || bot->GetVehicle();
+    if (bot->IsInCombat() || busy)
+    {
+        AbandonWalkOut(bot, st, bot->IsInCombat() ? "combat" : "travel");
+        return false;
+    }
+    if (bot->GetMapId() != st.OutMap)
+    {
+        AbandonWalkOut(bot, st, "map_changed");
+        return false;
+    }
+    if (now - st.WalkOutMs > WALK_OUT_TIMEOUT_MS)
+    {
+        AbandonWalkOut(bot, st, "timeout");
+        return false;
+    }
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+    {
+        BotSteer::Issue issue;
+        bool const arrived = bot->GetExactDist2d(st.OutX, st.OutY) < 1.5f;
+        if (arrived || (!BotSteer::MoveTo(bot, st.OutX, st.OutY, st.OutZ, "vendor_out", &issue) && !issue.Issued && !bot->isMoving()))
+        {
+            AbandonWalkOut(bot, st, arrived ? "arrived_still_indoors" : "path_failed");
+            return false;
+        }
+    }
+    return true;
+}
+
+// Cast the Hearthstone (the island escape's cast). @return true when the cast started.
+bool BotVendorMgr::TryHearth(Player* bot, BotState& st, uint32 now, char const* why)
+{
+    Item* stone = bot->GetItemByEntry(HEARTH_ITEM);
+    SpellInfo const* spell = sSpellMgr->GetSpellInfo(HEARTH_SPELL, DIFFICULTY_NONE);
+    if (!stone || !spell || !bot->GetSpellHistory()->IsReady(spell, stone->GetEntry()))
+        return false;
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
+    bot->StopMoving();
+    SpellCastResult const r = bot->CastSpell(bot, HEARTH_SPELL, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(stone));
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "hearth").Str("how", "hearth").Str("why", why)
+        .UInt("result", uint32(r)).UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
+    if (r != SPELL_CAST_OK)
+        return false;
+    st.Hearthing = true;
+    st.HearthMs = now;
+    st.HearthMap = bot->GetMapId();
+    st.HearthX = bot->GetPositionX();
+    st.HearthY = bot->GetPositionY();
+    return true;
+}
+
+// The hearthstone's cast and landing, then the summon outdoors or the walk to the nearest repair vendor.
+bool BotVendorMgr::UpdateHearth(Player* bot, BotState& st, uint32 now)
+{
+    if (bot->IsBeingTeleported())
+        return true;
+    bool const landed = bot->GetMapId() != st.HearthMap || bot->GetExactDist2d(st.HearthX, st.HearthY) > 30.0f;
+    if (!landed)
+    {
+        if (now - st.HearthMs > HEARTH_LAND_TIMEOUT_MS || (!bot->HasUnitState(UNIT_STATE_CASTING) && now - st.HearthMs > 3000))
+        {
+            st.Hearthing = false;
+            st.CriticalBackedOff = true;
+            st.CriticalBackoffUntilMs = now + CRITICAL_BACKOFF_MS;
+            BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "abandoned").Str("how", "hearth").Str("why", "cast_interrupted").Emit();
+            return false;
+        }
+        return true;
+    }
+    st.Hearthing = false;
+    st.HaveOut = false;
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "hearthed").Str("how", "hearth").UInt("map", bot->GetMapId())
+        .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+        .Bool("outdoors", bot->IsOutdoors()).UInt("ms", now - st.HearthMs).Emit();
+    st.CriticalBackedOff = false;
+    st.NextCheckMs = now + CHECK_INTERVAL_MS;
+    if (bot->IsOutdoors())
+        return UpdateCritical(bot, st, now);
+
+    float dist = 0.0f;
+    Spawn const* hit = FindNearest(bot, true, &dist);
+    Creature* vendor = hit && dist <= HEARTH_VENDOR_RANGE ? bot->FindNearestCreature(hit->Entry, HEARTH_VENDOR_RANGE + 30.0f) : nullptr;
+    if (!vendor)
+    {
+        BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "abandoned").Str("how", "hearth").Str("why", "no_repair_vendor").Emit();
+        return false;
+    }
+    st.Walking = true;
+    st.WalkHow = "hearth";
+    st.Vendor = vendor->GetGUID();
+    st.VendorSpawn = hit->Guid;
+    st.StartMs = now;
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "detour").Str("how", "hearth").UInt("vendor", hit->Entry)
+        .UInt("spawn", hit->Guid).Str("name", vendor->GetName()).Real("distance", dist).Emit();
+    BotSteer::MoveTo(bot, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ(), "vendor");
     return true;
 }

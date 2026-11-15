@@ -6408,6 +6408,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
     if (sBotVendorMgr->Update(bot, haveHeading ? &heading : nullptr))
     {
+        // The vendor trip (walk, walk-out, hearthstone) owns the bot: it spends no step budget.
+        RefreshStepBudget(state, now);
         state.RestExit = "vendor visit";
         return;
     }
