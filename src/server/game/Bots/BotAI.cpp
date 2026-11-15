@@ -4320,6 +4320,10 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
     _faceHold.StartMs = getMSTime();
     _faceHold.CastMs = spell->GetCastTime();
     _faceHold.StartDistance = me->GetDistance(target);
+    _faceHold.BotStartX = me->GetPositionX();
+    _faceHold.BotStartY = me->GetPositionY();
+    _faceHold.TargetStartX = target->GetPositionX();
+    _faceHold.TargetStartY = target->GetPositionY();
 
     // The heading of the move under way, against the bearing to the target (not yet the facing).
     float headingDeg = -1.0f;
@@ -4411,11 +4415,18 @@ void BotAI::ReleaseFaceHold(char const* outcome)
 
     Unit* const target = me->IsInWorld() ? ObjectAccessor::GetUnit(*me, _faceHold.Target) : nullptr;
     float const endDistance = target ? me->GetDistance(target) : -1.0f;
-    TC_LOG_INFO("bots", "Bot '{}' face_hold_end: spell {} target '{}' outcome {} distance_start {:.1f} distance_end {:.1f} strafe {} segments {} max_heading_deg {:.0f} held_ms {}",
+    // The bot's own move, measured against where the target stood at cast start: how far it walked
+    // and how much of that took it toward (negative) or away from (positive) that spot - a strafe
+    // stays near 0 whatever the mob does after it.
+    float const movedYd = me->GetExactDist2d(_faceHold.BotStartX, _faceHold.BotStartY);
+    float const radialYd = me->GetExactDist2d(_faceHold.TargetStartX, _faceHold.TargetStartY)
+        - Position(_faceHold.BotStartX, _faceHold.BotStartY).GetExactDist2d(_faceHold.TargetStartX, _faceHold.TargetStartY);
+    TC_LOG_INFO("bots", "Bot '{}' face_hold_end: spell {} target '{}' outcome {} distance_start {:.1f} distance_end {:.1f} moved_yd {:.1f} radial_yd {:.1f} strafe {} segments {} max_heading_deg {:.0f} held_ms {}",
         me->GetName(), _faceHold.SpellId, target ? target->GetName() : std::string("?"), outcome, _faceHold.StartDistance, endDistance,
-        _faceHold.Strafe ? 1 : 0, _faceHold.Segments, _faceHold.MaxHeadingDeg, getMSTimeDiff(_faceHold.StartMs, getMSTime()));
+        movedYd, radialYd, _faceHold.Strafe ? 1 : 0, _faceHold.Segments, _faceHold.MaxHeadingDeg, getMSTimeDiff(_faceHold.StartMs, getMSTime()));
     BotEvent("Combat", "rotation", "cast").Bot(me).Str("what", "face_hold_end").UInt("spell", _faceHold.SpellId)
         .Str("outcome", outcome).Real("distance_start", _faceHold.StartDistance).Real("distance_end", endDistance)
+        .Real("moved_yd", movedYd).Real("radial_yd", radialYd)
         .Bool("strafe", _faceHold.Strafe).UInt("segments", _faceHold.Segments).Real("max_heading_deg", _faceHold.MaxHeadingDeg).Emit();
 
     // The back-off the strafe replaced resumes at the next AI tick (`UpdateFaceHold`).
@@ -4452,7 +4463,10 @@ void BotAI::UpdateFaceHold()
 
             me->SetOrientation(me->GetAbsoluteAngle(target));
 
-            if (_faceHold.Strafe)
+            // Re-aim the strafe once the turn toward the target has carried it past 87 degrees off
+            // the new facing (it starts at `BOT_FACE_HOLD_STRAFE_DEG`), or when it ran out.
+            if (_faceHold.Strafe && (FaceHoldHeadingDeg(target) < 0.0f || FaceHoldHeadingDeg(target) > 87.0f
+                || me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE))
             {
                 if (!IssueFaceHoldStrafe(target))
                 {
