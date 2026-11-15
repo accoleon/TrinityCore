@@ -615,7 +615,8 @@ private:
     void ReleaseFaceHold(char const* outcome);
     /// Adds the bot's move since the last sample, projected on its facing (the target bearing the hold
     /// last set), to `SelfApproachYd`: how far the bot itself walked toward its target.
-    void SampleFaceHoldApproach();
+    /// @return true when the bot jumped (a teleport) since the last sample.
+    bool SampleFaceHoldApproach();
     /// Replaces the bot's away move with the strafe (or, neither side clear, a stop) for the cast.
     void BeginFaceHoldStrafe(Unit* target, char const* why);
     /// True while the active chase is on \a target and the target stands inside its floor (plus

@@ -4517,15 +4517,17 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
         .Str("side", side).Real("heading_deg", headingDeg).Str("replaced", why).Int("cast_ms", _faceHold.CastMs).Emit();
 }
 
-void BotAI::SampleFaceHoldApproach()
+bool BotAI::SampleFaceHoldApproach()
 {
     float const dx = me->GetPositionX() - _faceHold.LastX;
     float const dy = me->GetPositionY() - _faceHold.LastY;
     // A teleport is not a step: a run at most covers a yard between two AI ticks.
-    if (dx * dx + dy * dy < 4.0f)
+    bool const jumped = dx * dx + dy * dy >= 4.0f;
+    if (!jumped)
         _faceHold.SelfApproachYd += dx * std::cos(me->GetOrientation()) + dy * std::sin(me->GetOrientation());
     _faceHold.LastX = me->GetPositionX();
     _faceHold.LastY = me->GetPositionY();
+    return jumped;
 }
 
 void BotAI::ReleaseFaceHold(char const* outcome)
@@ -4613,9 +4615,14 @@ void BotAI::UpdateFaceHold()
             if (!_faceHold.Strafe && !_faceHold.StandStill && FaceHoldChaseAway(target, 0.5f))
                 BeginFaceHoldStrafe(target, "chase_band_mid_cast");
 
-            SampleFaceHoldApproach();
+            // A teleport mid-cast (a near one is applied after the bot's update, `IsBeingTeleported`)
+            // moves the bot off its arc: no arc is launched from the old position, and the move
+            // sampled across the jump is not the arc's.
+            if (me->IsBeingTeleported())
+                return;
+            bool const jumped = SampleFaceHoldApproach();
             // The movement the last update ran, against the facing the last tick set.
-            float const heading = FaceHoldHeadingDeg(target);
+            float const heading = jumped ? -1.0f : FaceHoldHeadingDeg(target);
             if (heading > _faceHold.MaxHeadingDeg)
                 _faceHold.MaxHeadingDeg = heading;
             // On the strafe's arc the backward test reads the arc's own geometry: the spline against
@@ -4653,7 +4660,7 @@ void BotAI::UpdateFaceHold()
             // the arc ended (it ran out, or a collision clipped it) or was replaced before the cast.
             if (_faceHold.Strafe)
             {
-                bool const ended = me->movespline->Finalized()
+                bool const ended = jumped || me->movespline->Finalized()
                     || me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE;
                 bool const recentre = target->GetExactDist2d(_faceHold.ArcCenterX, _faceHold.ArcCenterY) > BOT_FACE_HOLD_ARC_RECENTRE;
                 // Not in the cast's last quarter second: its end re-installs the chase anyway.
