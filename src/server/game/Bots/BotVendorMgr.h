@@ -22,6 +22,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <mutex>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -100,6 +101,18 @@ private:
         uint32 CriticalBackoffUntilMs = 0;
         bool CriticalBackedOff = false;
         bool IndoorsNoted = false;  // the critical trip's "waiting indoors" line was logged for this stretch
+        // Last outdoor ground spot (recorded at each vendor check), the walk-out toward it and the hearthstone escape.
+        bool HaveOut = false;
+        uint32 OutMap = 0;
+        float OutX = 0.0f, OutY = 0.0f, OutZ = 0.0f;
+        bool WalkingOut = false;
+        uint32 WalkOutMs = 0;
+        bool OutAbandoned = false;  // the walk-out failed this indoor stretch: the hearthstone is next
+        bool Hearthing = false;     // the hearthstone was cast; waiting for the landing
+        uint32 HearthMs = 0;
+        uint32 HearthMap = 0;
+        float HearthX = 0.0f, HearthY = 0.0f;
+        std::string WalkHow = "vendor"; // DoVisit's `how` for the current walk
     };
     struct Visit
     {
@@ -111,6 +124,10 @@ private:
 
     void DoVisit(Player* bot, Creature* vendor, BotState& st, char const* how = "vendor");
     bool UpdateCritical(Player* bot, BotState& st, uint32 now);
+    bool UpdateWalkOut(Player* bot, BotState& st, uint32 now);
+    bool UpdateHearth(Player* bot, BotState& st, uint32 now);
+    bool TryHearth(Player* bot, BotState& st, uint32 now, char const* why);
+    void AbandonWalkOut(Player* bot, BotState& st, char const* why);
     void EndSummon(Player* bot, BotState& st, char const* phase, char const* why, Creature* vendor);
     bool BuyBag(Player* bot, Creature* vendor);
     void EnsureYakGranted(Player* bot);
