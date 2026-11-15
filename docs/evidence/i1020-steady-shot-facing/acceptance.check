@@ -6,3 +6,6 @@ log Bots.log "face_hold: spell 56641 .* strafe 1" >= 5
 log Bots.log "face_hold_end: spell 56641 .* outcome landed" >= 8
 log Bots.log "face_hold backward_move" == 0
 log Bots.log "face_hold_end: .* outcome stale" == 0
+# The bot's own walk toward its target during a held cast (its per-tick move along its facing) stays under 1 yd.
+log Bots.log "face_hold_end: spell 56641 .* self_approach_yd [1-9][0-9]*\.[0-9]" == 0
+log Bots.log "face_hold_end: spell 56641 .* strafe 1 " >= 5
