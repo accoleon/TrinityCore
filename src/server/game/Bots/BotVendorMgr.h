@@ -99,6 +99,7 @@ private:
         uint32 SummonMs = 0;
         uint32 CriticalBackoffUntilMs = 0;
         bool CriticalBackedOff = false;
+        bool IndoorsNoted = false;  // the critical trip's "waiting indoors" line was logged for this stretch
     };
     struct Visit
     {

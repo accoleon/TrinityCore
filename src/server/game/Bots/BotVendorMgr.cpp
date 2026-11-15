@@ -470,9 +470,21 @@ void BotVendorMgr::EndSummon(Player* bot, BotState& st, char const* phase, char 
     st.Summoning = false;
     bot->RemoveAurasDueToSpell(YAK_MOUNT_SPELL);
     st.CriticalBackedOff = true;
-    st.CriticalBackoffUntilMs = getMSTime() + (std::string_view(phase) == "done" ? 30000 : CRITICAL_BACKOFF_MS);
-    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", phase).Str("how", "mount").Str("why", why)
-        .UInt("vendor", vendor ? vendor->GetEntry() : 0).Emit();
+    bool const done = std::string_view(phase) == "done";
+    // A finished trip backs off briefly only when it ended the critical state: one that could not pay the
+    // whole bill or left unsellable items behind would otherwise summon the yak again every 30 s.
+    bool stillCritical = true;
+    if (done)
+    {
+        uint64 cost = 0;
+        uint32 const minPct = MinDurabilityPct(bot, cost);
+        stillCritical = minPct <= uint32(sConfigMgr->GetIntDefault("Bot.Vendor.CriticalDurabilityPct", 20))
+            || bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory) <= uint32(sConfigMgr->GetIntDefault("Bot.Vendor.CriticalFreeSlots", 2));
+    }
+    st.CriticalBackoffUntilMs = getMSTime() + (done && !stillCritical ? 30000 : CRITICAL_BACKOFF_MS);
+    // DoVisit already logged the visit's phase=done; this line is the dismount.
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", done ? "dismounted" : phase).Str("how", "mount").Str("why", why)
+        .Bool("still_critical", done && stillCritical).UInt("vendor", vendor ? vendor->GetEntry() : 0).Emit();
 }
 
 bool BotVendorMgr::BuyBag(Player* bot, Creature* vendor)
@@ -563,6 +575,20 @@ bool BotVendorMgr::UpdateCritical(Player* bot, BotState& st, uint32 now)
     bool const fullBags = freeSlots <= critFree;
     if (!lowDurability && !fullBags)
         return false;
+
+    // The yak is an outdoor mount (SPELL_FAILED_ONLY_OUTDOORS indoors): a bot indoors waits for the next
+    // check outside instead of backing off for 10 minutes and walking on with broken gear. Said once per stretch.
+    if (!bot->IsOutdoors())
+    {
+        if (!st.IndoorsNoted)
+        {
+            st.IndoorsNoted = true;
+            BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "waiting").Str("how", "mount").Str("why", "indoors")
+                .UInt("durability_pct", minPct).UInt("free_slots", freeSlots).Emit();
+        }
+        return false;
+    }
+    st.IndoorsNoted = false;
 
     // Work the yak vendor could do: affordable repair, surplus to sell, a bag to buy.
     std::vector<Item*> surplus;
