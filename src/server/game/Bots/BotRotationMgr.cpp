@@ -63,6 +63,7 @@
 #include <unordered_set>
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
@@ -783,7 +784,7 @@ namespace BotRotationDsl
         G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HasPet, G_SelfDispellable, G_MapId,
         G_AoePreference, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,
-        G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_HasAura, G_AuraStacks, G_FindAura,
+        G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_AuraStacks, G_FindAura,
         G_HasMechanic, G_BuffsOnSelf,
         G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies, G_AliveAttackers,
         G_AttackerMaxHp, G_EnemyWithoutMyAura,
@@ -874,6 +875,7 @@ namespace BotRotationDsl
         { "max_power",               G_MaxPower,             false },
         { "knows",                   G_Knows,                false, 1 },
         { "ready",                   G_Ready,                false, 1 },
+        { "affordable",              G_Affordable,           false, 1 },
         { "has_aura",                G_HasAura,              false, 1 },
         { "aura_stacks",             G_AuraStacks,           false, 1 },
         { "find_aura",               G_FindAura,             false, 1 },
@@ -2307,6 +2309,49 @@ namespace BotRotationDsl
                         && !(ctx.Clock.IgnoreGcd && ctx.Clock.SpellId == spellId))
                         return Value::Num(0);
 
+                    return Value::Num(1);
+                }
+                // Item 1012: `affordable(id)` - the bot can pay every cost of what the button casts
+                // now (the same override `ready` resolves), with its own cost modifiers counted
+                // (`CalcPowerCost`: Rime's free Howling Blast, Sudden Doom's Death Coil, talents).
+                // Runes are the ready runes `Spell::CheckRuneCost` counts; health must stay above
+                // the cost (`Spell::CheckPower`); every other power is the plain amount. A spell
+                // with no cost is affordable. `ready()` does not read the cost.
+                case G_Affordable:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    uint32 const spellId = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    SpellInfo const* const baseInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                    if (!baseInfo)
+                        return Value::Num(0);
+                    SpellInfo const* const info = static_cast<Unit const*>(bot)->GetCastSpellInfo(baseInfo).SpellInfo;
+                    if (!info || info->IsPassive())
+                        return Value::Num(0);
+
+                    for (SpellPowerCost const& cost : info->CalcPowerCost(bot, info->GetSchoolMask()))
+                    {
+                        if (cost.Amount <= 0)
+                            continue;
+                        if (cost.Power == POWER_HEALTH)
+                        {
+                            if (int64(bot->GetHealth()) <= cost.Amount)
+                                return Value::Num(0);
+                            continue;
+                        }
+                        if (cost.Power >= MAX_POWERS)
+                            return Value::Num(0);
+                        if (cost.Power == POWER_RUNES)
+                        {
+                            if (bot->GetClass() == CLASS_DEATH_KNIGHT
+                                && int32(std::popcount(bot->GetRunesState())) < cost.Amount)
+                                return Value::Num(0);
+                            continue;
+                        }
+                        if (int32(bot->GetPower(cost.Power)) < cost.Amount)
+                            return Value::Num(0);
+                    }
                     return Value::Num(1);
                 }
                 // `has_aura(id)` is element-aware (roadmap item 266): inside a quantifier it asks
