@@ -48,3 +48,35 @@ cursor index (32 is index 71, a talk step in Shadowglen).
 No same-island stall was staged (no cheap staging found); no fired watchdog row this boot reads other than off_island.
 Travel.underworld.recovered: 0 rows this boot (RecoverUnderworld's chain is the shared BotSteer::SafeSpot +
 TeleportToSafeSpot, same order and same teleport).
+
+## Run 3: once per step; an unloaded neighbour tile is not the island's edge
+
+Rows: `key-rows-run3.txt`; counts: `run3-counts.sh <bots-events.sqlite> <since_id>` (the boot's ids, Sarsam guid 19).
+Staging: Sarsam on the hilltop with step 32 open (place first, then `.bots quest Sarsam remove/add 28727` and
+`.bots guide stage Sarsam 13`); `.bots place` back on the hilltop every 30 s holds the trip on the hilltop (each
+place closes it `teleported` and a new one opens before the 45 s stall) until `.bots navpath` reads
+`unloaded_edges=3 unloaded_tile=18,42:3@(9867,267)` (the grid west of x 10133 has unloaded, searched 2773).
+
+Thread: BotTravelMgr::UpdateRoutedTrip runs on the bot's map's own update - MapUpdater worker
+(MapUpdater.cpp:110 `request->call()` -> `m_map.Update`; MapUpdate.Threads = 4) -> Map::Update (Map.cpp:711
+`player->Update`) -> Player::Update (Player.cpp:957 `Unit::AIUpdateTick`) -> Unit.cpp:10484 `ai->UpdateAI` ->
+BotAI::UpdateAI (BotAI.cpp:567 `sBotQuestMgr->UpdateBot`) -> BotQuestMgr::UpdateTravelPlan (BotQuestMgr.cpp:9662)
+-> BotTravelMgr::UpdateTrip -> UpdateRoutedTrip. That is the thread Map::PlayerRelocation (Map.cpp:1031) loads a grid
+from when a player crosses into it, so Map::LoadGrid (Map.cpp:370 -> EnsureGridLoaded -> EnsureGridCreated ->
+TerrainInfo::LoadMMap, the mmap tile of the map and its child terrain 719) is safe there. Map 1 has a navmesh per
+instance (MMapManager.cpp GetInstanceIdForMeshLookup), so no other map thread reads the mesh being extended.
+
+| case | watchdog fired (island test) | island_recovery | trip_close | then |
+|---|---|---|---|---|
+| hearth, west grid loaded | 10687 off_island searched=2785 edges_before=0 reload=0 us=677 | 10690 method=hearth moved=1 | 10691 island_recovery | credit not taken: the staging placed Sarsam back on the hilltop (the once-per-step case below) |
+| second off_island on the same step | 12213 off_island searched 2773->2785 edges 3->0 reload=1 grids=1 can_recover=0 first_us=451 us=17081 | none | 12214 hop_failed | 12215 Pool.park.parked, 12216 Guide.step.failed reason hop_failed |
+| graveyard (hearth on cooldown), west grid loaded | 12432 off_island searched=2785 edges_before=0 us=550 | 12434 method=graveyard hearth_skip=cooldown moved=1 | 12435 island_recovery | 12677 objective 28727 0->1, 12679 step.done 32 |
+| reload off (`.bots islandreload off`) | 14964 unloaded_edge searched=2773 edges 3 reload_skip=disabled us=469 | none | 14965 hop_failed | 14966 parked, 14967 step.failed |
+| graveyard (hearth on cooldown), with reload | 15179 off_island searched 2771->2783 edges 3->0 reload=1 grids=1 first_us=330 us=15150 | 15181 method=graveyard hearth_skip=cooldown moved=1 | 15182 island_recovery | 15395 objective 28727 0->1, 15397 step.done 32 |
+| hearth, with reload | 17582 off_island searched 2773->2785 edges 3->0 reload=1 grids=1 first_us=416 us=24159 | 17584 method=hearth moved=1 | 17585 island_recovery | 18022 objective 28727 0->1, 18024 step.done 32 |
+
+Every reload loaded one grid (unloaded tile 18,42, centre (9867, 267), the grid west of x 10133) and left 0 unloaded
+edges; the searched count after it is 2785 (2783 from a start polygon two polygons off). Cost: the search alone 330-677
+us; with the grid load and second search 15150-24159 us (the grid's spawns load with it). No moved=false landing was
+staged. Other rows this boot: 9930 Guide.step.failed step_kills_bot (died 3 times to Webwood Spider 1986 on the cave
+floor while the west grid was left to unload; not an island row).
