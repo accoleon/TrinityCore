@@ -4202,6 +4202,7 @@ namespace
     constexpr uint32 BOT_FACE_HOLD_STRAFE_POINT = 0x46484C44;  // the strafe's point-move id
     constexpr float BOT_FACE_HOLD_ARC_STEP_RAD = float(M_PI) / 90.0f;  // 2 degrees around the target per point
     constexpr size_t BOT_FACE_HOLD_ARC_MAX_POINTS = 250;      // one spline's path; a longer arc is re-launched
+    constexpr float BOT_FACE_HOLD_ARC_PROBE_YD = 1.0f;         // yd of arc per collision probe
     constexpr float BOT_FACE_HOLD_ARC_MIN_STEP = 0.15f;        // yd: the shortest segment of the arc's path
     // yd from the target's centre: closer, the 4-degree step would fall under `BOT_FACE_HOLD_ARC_MIN_STEP`
     // and the bot stands for the cast instead.
@@ -4316,36 +4317,71 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
     // 4 degrees - so the inward bias Δθ/2 never exceeds 2 degrees.
     auto stepFor = [](float r) { return std::clamp(BOT_FACE_HOLD_ARC_MIN_STEP / std::max(r, 0.1f), BOT_FACE_HOLD_ARC_STEP_RAD, 2.0f * BOT_FACE_HOLD_ARC_STEP_RAD); };
 
-    // The path for one side, clipped at the first point the collision walk
-    // (`MovePositionToFirstCollision`: the vmap ray and the ground under it) cannot reach from the
-    // previous one. Side +1 is the bot's left with the target in front: its angle around the target
-    // falls (clockwise); side -1 turns it counter-clockwise.
+    // The path for one side. The collision walk (`MovePositionToFirstCollision`: the vmap ray and the
+    // ground under it) is probed once per `BOT_FACE_HOLD_ARC_PROBE_YD` of arc, from the last probed
+    // point to the current one; the points between take their height from the two probes. The path is
+    // clipped at the last good probe. Side +1 is the bot's left with the target in front: its angle
+    // around the target falls (clockwise); side -1 turns it counter-clockwise.
+    uint32 probes = 0;
     auto build = [&](int8 side, Movement::PointsArray& path) -> bool
     {
         path.clear();
         path.emplace_back(start.GetPositionX(), start.GetPositionY(), start.GetPositionZ());
-        Position prev = start;
+        Position probed = start;                  // the last probed (good) point
+        std::vector<G3D::Vector3> pending;        // planned points since it, z not yet known
+        float sincePending = 0.0f;
         float theta = theta0, r = r0, walked = 0.0f;
-        while (walked < length && path.size() < BOT_FACE_HOLD_ARC_MAX_POINTS)
+        float px = start.GetPositionX(), py = start.GetPositionY();
+
+        auto flush = [&]() -> bool
+        {
+            if (pending.empty())
+                return true;
+            G3D::Vector3 const& last = pending.back();
+            float const chord = probed.GetExactDist2d(last.x, last.y);
+            Position reached = probed;
+            ++probes;
+            me->MovePositionToFirstCollision(reached, chord, probed.GetAbsoluteAngle(last.x, last.y) - me->GetOrientation());
+            if (reached.GetExactDist2d(last.x, last.y) > 0.1f * chord + 0.05f)
+            {
+                _faceHold.ArcClipped = true;
+                pending.clear();
+                return false;
+            }
+            float const z0 = probed.GetPositionZ(), z1 = reached.GetPositionZ();
+            float along = 0.0f;
+            float lx = probed.GetPositionX(), ly = probed.GetPositionY();
+            for (G3D::Vector3 const& point : pending)
+            {
+                along += std::hypot(point.x - lx, point.y - ly);
+                lx = point.x;
+                ly = point.y;
+                float const t = sincePending > 0.0f ? std::min(1.0f, along / sincePending) : 1.0f;
+                path.emplace_back(point.x, point.y, z0 + (z1 - z0) * t);
+            }
+            probed.Relocate(last.x, last.y, z1);
+            pending.clear();
+            sincePending = 0.0f;
+            return true;
+        };
+
+        while (walked < length && path.size() + pending.size() < BOT_FACE_HOLD_ARC_MAX_POINTS)
         {
             float const dTheta = stepFor(r);
             float const rNext = std::max(floor, r * std::cos(dTheta) * (1.0f - 0.0002f));
             theta -= float(side) * dTheta;
             float const x = cx + rNext * std::cos(theta), y = cy + rNext * std::sin(theta);
-            float const segment = prev.GetExactDist2d(x, y);
-            Position reached = prev;
-            me->MovePositionToFirstCollision(reached, segment, prev.GetAbsoluteAngle(x, y) - me->GetOrientation());
-            if (reached.GetExactDist2d(x, y) > 0.1f * segment + 0.05f)
-            {
-                _faceHold.ArcClipped = true;
-                break;
-            }
-            // The planned point, at the ground height the walk found.
-            path.emplace_back(x, y, reached.GetPositionZ());
-            prev.Relocate(x, y, reached.GetPositionZ());
+            float const segment = std::hypot(x - px, y - py);
+            pending.emplace_back(x, y, probed.GetPositionZ());
+            sincePending += segment;
             walked += segment;
+            px = x;
+            py = y;
             r = rNext;
+            if (sincePending >= BOT_FACE_HOLD_ARC_PROBE_YD && !flush())
+                break;
         }
+        flush();
         return path.size() >= 2;
     };
 
@@ -4371,11 +4407,17 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
     {
         side = int8(-side);
         if (!build(side, path))
+        {
+            _faceHold.Probes += probes;
+            _faceHold.MaxLaunchProbes = std::max(_faceHold.MaxLaunchProbes, probes);
             return false;
+        }
     }
 
     _faceHold.Side = side;
     ++_faceHold.Segments;
+    _faceHold.Probes += probes;
+    _faceHold.MaxLaunchProbes = std::max(_faceHold.MaxLaunchProbes, probes);
     _faceHold.ArcCenterX = cx;
     _faceHold.ArcCenterY = cy;
     // One spline per arc, launched with the face-the-target flag so watching clients see the
@@ -4547,13 +4589,14 @@ void BotAI::ReleaseFaceHold(char const* outcome)
     float const movedYd = me->GetExactDist2d(_faceHold.BotStartX, _faceHold.BotStartY);
     float const radialYd = me->GetExactDist2d(_faceHold.TargetStartX, _faceHold.TargetStartY)
         - Position(_faceHold.BotStartX, _faceHold.BotStartY).GetExactDist2d(_faceHold.TargetStartX, _faceHold.TargetStartY);
-    TC_LOG_INFO("bots", "Bot '{}' face_hold_end: spell {} target '{}' outcome {} distance_start {:.1f} distance_end {:.1f} moved_yd {:.1f} radial_yd {:.1f} self_approach_yd {:.1f} strafe {} segments {} max_heading_deg {:.1f} max_centre_heading_deg {:.1f} held_ms {}",
+    TC_LOG_INFO("bots", "Bot '{}' face_hold_end: spell {} target '{}' outcome {} distance_start {:.1f} distance_end {:.1f} moved_yd {:.1f} radial_yd {:.1f} self_approach_yd {:.1f} strafe {} segments {} max_heading_deg {:.1f} max_centre_heading_deg {:.1f} jumped {} probes {} probes_max_launch {} held_ms {}",
         me->GetName(), _faceHold.SpellId, target ? target->GetName() : std::string("?"), outcome, _faceHold.StartDistance, endDistance,
-        movedYd, radialYd, _faceHold.SelfApproachYd, _faceHold.Strafe ? 1 : 0, _faceHold.Segments, _faceHold.MaxHeadingDeg, _faceHold.MaxCentreHeadingDeg, getMSTimeDiff(_faceHold.StartMs, getMSTime()));
+        movedYd, radialYd, _faceHold.SelfApproachYd, _faceHold.Strafe ? 1 : 0, _faceHold.Segments, _faceHold.MaxHeadingDeg, _faceHold.MaxCentreHeadingDeg, _faceHold.Jumped ? 1 : 0, _faceHold.Probes, _faceHold.MaxLaunchProbes, getMSTimeDiff(_faceHold.StartMs, getMSTime()));
     BotEvent("Combat", "rotation", "cast").Bot(me).Str("what", "face_hold_end").UInt("spell", _faceHold.SpellId)
         .Str("outcome", outcome).Real("distance_start", _faceHold.StartDistance).Real("distance_end", endDistance)
         .Real("moved_yd", movedYd).Real("radial_yd", radialYd).Real("self_approach_yd", _faceHold.SelfApproachYd)
-        .Bool("strafe", _faceHold.Strafe).UInt("segments", _faceHold.Segments).Real("max_heading_deg", _faceHold.MaxHeadingDeg).Real("max_centre_heading_deg", _faceHold.MaxCentreHeadingDeg).Emit();
+        .Bool("strafe", _faceHold.Strafe).UInt("segments", _faceHold.Segments).Real("max_heading_deg", _faceHold.MaxHeadingDeg).Real("max_centre_heading_deg", _faceHold.MaxCentreHeadingDeg)
+        .Bool("jumped", _faceHold.Jumped).UInt("probes", _faceHold.Probes).UInt("probes_max_launch", _faceHold.MaxLaunchProbes).Emit();
 
     // The back-off the strafe replaced resumes now: the next cast (often started on the very next
     // AI tick) must find the chase - and its band - back, not the strafe's point move.
@@ -4618,9 +4661,25 @@ void BotAI::UpdateFaceHold()
             // A teleport mid-cast (a near one is applied after the bot's update, `IsBeingTeleported`)
             // moves the bot off its arc: no arc is launched from the old position, and the move
             // sampled across the jump is not the arc's.
-            if (me->IsBeingTeleported())
+            // A jump - a teleport - ends the strafe for the rest of the cast: the bot stands where it
+            // landed (the cast's end still restores the chase). No arc is launched from the landing.
+            bool const jumped = me->IsBeingTeleported() || SampleFaceHoldApproach();
+            if (jumped)
+            {
+                _faceHold.Jumped = true;
+                if (_faceHold.Strafe || !_faceHold.StandStill)
+                {
+                    bool const wasStrafing = _faceHold.Strafe;
+                    _faceHold.Strafe = false;
+                    _faceHold.StandStill = true;
+                    if (wasStrafing && !me->IsBeingTeleported())
+                    {
+                        me->GetMotionMaster()->Clear(MOTION_PRIORITY_NORMAL);
+                        me->StopMoving();
+                    }
+                }
                 return;
-            bool const jumped = SampleFaceHoldApproach();
+            }
             // The movement the last update ran, against the facing the last tick set.
             float const heading = jumped ? -1.0f : FaceHoldHeadingDeg(target);
             if (heading > _faceHold.MaxHeadingDeg)
@@ -4660,7 +4719,7 @@ void BotAI::UpdateFaceHold()
             // the arc ended (it ran out, or a collision clipped it) or was replaced before the cast.
             if (_faceHold.Strafe)
             {
-                bool const ended = jumped || me->movespline->Finalized()
+                bool const ended = me->movespline->Finalized()
                     || me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE;
                 bool const recentre = target->GetExactDist2d(_faceHold.ArcCenterX, _faceHold.ArcCenterY) > BOT_FACE_HOLD_ARC_RECENTRE;
                 // Not in the cast's last quarter second: its end re-installs the chase anyway.
