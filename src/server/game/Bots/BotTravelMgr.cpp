@@ -618,7 +618,8 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     // Climb above the start, cruise, then descend onto the target; each sampled point
     // must be clear above ground (vmap line of sight along the cruise line).
     float const dx = x - sx, dy = y - sy, len = std::sqrt(dx * dx + dy * dy);
-    float const climbDist = std::min(60.0f, len * 0.2f), descDist = std::min(80.0f, len * 0.25f);
+    float const climbDist = std::min(60.0f, len * 0.2f);
+    float descDist = std::min(80.0f, len * 0.25f);
     float const ux = dx / len, uy = dy / len;
     // Item 912: the ground samples are 25 yd apart, so a spire between two of them is under the cruise line
     // only by chance (from the Stormwind flight master's tower to the harbor the line was refused from one
@@ -646,9 +647,25 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     if (!map->isInLineOfSight(ps, sx, sy, sz + BODY_LIFT_YD, sx + ux * climbDist, sy + uy * climbDist, cruise,
             LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
         return fail("vmap obstacle on the climb");
-    if (!map->isInLineOfSight(ps, x - ux * descDist, y - uy * descDist, cruise, x, y, z + BODY_LIFT_YD,
-            LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
-        return fail("vmap obstacle on the descent");
+    // A descent through a tree or a building beside the target is flown steeper, the way a player drops onto a spot
+    // between them: half and a quarter of the run-in, each with the cruise line extended to it.
+    {
+        bool open = false;
+        for (float const dd : { descDist, descDist * 0.5f, descDist * 0.25f })
+        {
+            if (map->isInLineOfSight(ps, x - ux * dd, y - uy * dd, cruise, x, y, z + BODY_LIFT_YD, LINEOFSIGHT_ALL_CHECKS,
+                    VMAP::ModelIgnoreFlags::Nothing)
+                && (dd == descDist || map->isInLineOfSight(ps, x - ux * descDist, y - uy * descDist, cruise,
+                    x - ux * dd, y - uy * dd, cruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing)))
+            {
+                descDist = dd;
+                open = true;
+                break;
+            }
+        }
+        if (!open)
+            return fail("vmap obstacle on the descent");
+    }
 
     plan.Ok = true;
     plan.Cruise = cruise;
@@ -666,46 +683,74 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
 
 bool BotTravelMgr::FindEntrance(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const
 {
+    // Item 1059: the walk out of the building, from the indoor target to open ground on the bot's side of it, the way the
+    // bot will walk in. From the target: a walk from the bot over a flight's distance runs into the path's point limit
+    // (Fanley, 191 yd from Mortwake's Tower's top floor: PATHFIND_SHORT | PATHFIND_INCOMPLETE at 74 points).
     constexpr float SAMPLE_YD = 2.0f;           // the path is judged every this many yards
-    constexpr float ENTRANCE_BACK_YD = 3.0f;    // the landing point lies this far back from the first indoor sample
-    constexpr float REACH_YD = 5.0f;            // the path's end this close (3D) to the target reaches it
-    PathGenerator path(bot);
-    path.CalculatePath(x, y, z, false);
-    Movement::PointsArray const& pts = path.GetPath();
-    if (pts.size() < 2 || !(path.GetPathType() & PATHFIND_NORMAL) || (path.GetPathType() & PATHFIND_NOT_USING_PATH)
-        || (pts.back() - G3D::Vector3(x, y, z)).length() > REACH_YD)
-    {
-        why = fmt::format("no navmesh walk to the target (path type {}, {} points)", uint32(path.GetPathType()), pts.size());
-        return false;
-    }
+    constexpr float ENTRANCE_OUT_YD = 3.0f;     // the landing point lies this far out from the last indoor sample
+    constexpr float REACH_YD = 5.0f;            // the walk's end this close (3D) to the open-ground point reaches it
     Map* const map = bot->GetMap();
     PhaseShift const& ps = bot->GetPhaseShift();
-    std::vector<G3D::Vector3> walked;           // the outdoor samples so far, in path order
-    for (size_t i = 1; i < pts.size(); ++i)
-    {
-        G3D::Vector3 const& a = pts[i - 1];
-        G3D::Vector3 const& b = pts[i];
-        uint32 const n = std::max<uint32>(1, uint32(std::ceil((b - a).length() / SAMPLE_YD)));
-        for (uint32 k = (i == 1 ? 0 : 1); k <= n; ++k)
+    float const toBot = std::atan2(bot->GetPositionY() - y, bot->GetPositionX() - x);
+    std::string tries;
+    for (float const ring : { 40.0f, 60.0f, 80.0f })
+        for (float const turn : { 0.0f, 0.5f, -0.5f, 1.0f, -1.0f })
         {
-            G3D::Vector3 const p = a + (b - a) * (float(k) / float(n));
-            if (!BotSteer::IndoorsAt(map, ps, p.x, p.y, p.z))
+            // Open ground: the top-down surface there, no building in its column, a navmesh poly at it.
+            float const ox = x + std::cos(toBot + turn) * ring, oy = y + std::sin(toBot + turn) * ring;
+            float const oz = map->GetHeight(ps, ox, oy, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+            if (!(oz > INVALID_HEIGHT) || BotSteer::IndoorColumn(map, ps, ox, oy, oz)
+                || !BotSteer::NearestPoly(BotSteer::NavQuery(map, ps, ox, oy), ox, oy, oz, { 2.0f }, 3.0f).Found)
             {
-                walked.push_back(p);
+                tries += fmt::format(" {:.0f}/{:.1f}:ground", ring, turn);
                 continue;
             }
-            if (walked.empty())
+            PathGenerator path(bot);
+            path.CalculatePath(x, y, z, ox, oy, oz, false);
+            Movement::PointsArray const& pts = path.GetPath();
+            uint32 const type = path.GetPathType();
+            if (pts.size() < 2 || !(type & PATHFIND_NORMAL) || (type & (PATHFIND_NOT_USING_PATH | PATHFIND_INCOMPLETE | PATHFIND_SHORT))
+                || (pts.back() - G3D::Vector3(ox, oy, oz)).length() > REACH_YD)
             {
-                why = "the walk starts indoors";
+                tries += fmt::format(" {:.0f}/{:.1f}:path{}", ring, turn, type);
+                continue;
+            }
+            // Outward from the target: the first outdoor sample after the indoor ones, then ENTRANCE_OUT_YD on.
+            bool wasInside = false;
+            float out = -1.0f;
+            G3D::Vector3 at;
+            for (size_t i = 1; i < pts.size() && out < ENTRANCE_OUT_YD; ++i)
+            {
+                G3D::Vector3 const& a = pts[i - 1];
+                G3D::Vector3 const& b = pts[i];
+                uint32 const n = std::max<uint32>(1, uint32(std::ceil((b - a).length() / SAMPLE_YD)));
+                for (uint32 k = (i == 1 ? 0 : 1); k <= n && out < ENTRANCE_OUT_YD; ++k)
+                {
+                    G3D::Vector3 const p = a + (b - a) * (float(k) / float(n));
+                    if (out < 0.0f)
+                    {
+                        if (BotSteer::IndoorsAt(map, ps, p.x, p.y, p.z))
+                            wasInside = true;
+                        else if (wasInside)
+                        {
+                            out = 0.0f;
+                            at = p;
+                        }
+                        continue;
+                    }
+                    out += (p - at).length();
+                    at = p;
+                }
+            }
+            if (!wasInside)
+            {
+                why = "the walk from the target never goes indoors";
                 return false;
             }
-            // Back along the outdoor samples, ENTRANCE_BACK_YD from the doorway.
-            G3D::Vector3 at = walked.back();
-            float back = 0.0f;
-            for (size_t j = walked.size() - 1; j > 0 && back < ENTRANCE_BACK_YD; --j)
+            if (out < 0.0f)
             {
-                back += (walked[j] - walked[j - 1]).length();
-                at = walked[j - 1];
+                tries += fmt::format(" {:.0f}/{:.1f}:no_exit", ring, turn);
+                continue;
             }
             ex = at.x;
             ey = at.y;
@@ -713,8 +758,7 @@ bool BotTravelMgr::FindEntrance(Player* bot, float x, float y, float z, float& e
             ez = floor > INVALID_HEIGHT ? floor : at.z;
             return true;
         }
-    }
-    why = "the walk never goes indoors";
+    why = "no walk out to open ground:" + tries;
     return false;
 }
 

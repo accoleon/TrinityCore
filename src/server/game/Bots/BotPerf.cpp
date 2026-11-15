@@ -65,6 +65,7 @@ char const* Name(Id id)
         case Id::AreaTriggerScan:       return "area_trigger_scan";
         case Id::BotActivity:           return "bot_activity";
         case Id::WalkValidate:          return "walk_validate";
+        case Id::KeepOnSurface:         return "keep_on_surface";
         case Id::COUNT:                 break;
     }
     return "unknown";
