@@ -584,7 +584,8 @@ public:
 
     /// Resolve a step's compiled world coordinate (world_x/world_y) on the bot's current map;
     /// the height is sampled from the terrain. Returns false when the coordinate cannot be resolved.
-    bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
+    /// Item 1059: \a ruleOut, when given, is the floor rule that chose z (`single`, `walkable`, `fallback-ground`, `snap`, ...).
+    bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut = nullptr) const;
     /// Item 867 rule 2: the spawn of the step's named target within Bot.Questing.TargetSnapYd of its point.
     bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const;
     /// Item 867 rule 1: of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
