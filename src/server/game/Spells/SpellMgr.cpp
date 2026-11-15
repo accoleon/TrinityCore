@@ -3630,6 +3630,12 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->RangeEntry = sSpellRangeStore.LookupEntry(6); // 100 yards
     });
 
+    // Kill Shot (Agent Kearnen covering fire, quest 26290 Secrets of the Tower): Moonbrook Mercenaries up to ~141 yd away
+    ApplySpellFix({ 79525 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->RangeEntry = sSpellRangeStore.LookupEntry(181); // 200 yards
+    });
+
     // They Must Burn Bomb Aura (self)
     ApplySpellFix({ 36350 }, [](SpellInfo* spellInfo)
     {
