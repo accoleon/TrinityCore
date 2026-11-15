@@ -4206,8 +4206,10 @@ namespace
     // yd from the target's centre: closer, the 4-degree step would fall under `BOT_FACE_HOLD_ARC_MIN_STEP`
     // and the bot stands for the cast instead.
     constexpr float BOT_FACE_HOLD_ARC_MIN_RADIUS = 0.15f / (float(M_PI) / 45.0f);
-    constexpr float BOT_FACE_HOLD_ARC_RECENTRE = 1.0f;
-    constexpr float BOT_FACE_HOLD_BACKWARD_DEG = 90.0f;        // a move further off the facing is a backpedal         // yd the target may move off the arc's centre
+    constexpr int32 BOT_FACE_HOLD_ARC_PUSHBACK_MS = 1000;      // two half-second pushbacks
+    constexpr float BOT_FACE_HOLD_ARC_RECENTRE = 1.0f;         // yd the target may move off the arc's centre
+    constexpr float BOT_FACE_HOLD_BACKWARD_DEG = 90.0f;        // a move further off the facing is a backpedal
+    constexpr float BOT_FACE_HOLD_ARC_BACKWARD_DEG = 92.0f;    // ... and on the arc, off its centre (90 + half a 4-degree step)
     constexpr float BOT_FACE_HOLD_MIN_SEGMENT = 1.0f;          // yd
 
     float AngleOffDeg(float a, float b)
@@ -4281,7 +4283,10 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
 
     Spell const* const spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
     int32 const leftMs = spell ? std::max(spell->GetTimer(), 0) : 0;
-    float const length = me->GetSpeed(MOVE_RUN) * float(leftMs) / 1000.0f;
+    // Run speed times the cast's remaining time plus `BOT_FACE_HOLD_ARC_PUSHBACK_MS`: a hit pushes
+    // the cast back (Steady Shot held 2.2-2.7 s of its 1.7 s under a melee mob), and an arc that ends
+    // first costs a second launch. The cast's end re-installs the chase over whatever is left.
+    float const length = me->GetSpeed(MOVE_RUN) * float(leftMs + BOT_FACE_HOLD_ARC_PUSHBACK_MS) / 1000.0f;
     // The arc is centred on the target's current position, starts at the bot's angle around it and
     // its current distance, and turns inward by `BOT_FACE_HOLD_ARC_BIAS_DEG` (the radius shrinks along
     // the path, never below the hitboxes plus CONTACT_DISTANCE, nor below where it starts).
@@ -4531,13 +4536,13 @@ void BotAI::ReleaseFaceHold(char const* outcome)
     float const movedYd = me->GetExactDist2d(_faceHold.BotStartX, _faceHold.BotStartY);
     float const radialYd = me->GetExactDist2d(_faceHold.TargetStartX, _faceHold.TargetStartY)
         - Position(_faceHold.BotStartX, _faceHold.BotStartY).GetExactDist2d(_faceHold.TargetStartX, _faceHold.TargetStartY);
-    TC_LOG_INFO("bots", "Bot '{}' face_hold_end: spell {} target '{}' outcome {} distance_start {:.1f} distance_end {:.1f} moved_yd {:.1f} radial_yd {:.1f} self_approach_yd {:.1f} strafe {} segments {} max_heading_deg {:.0f} held_ms {}",
+    TC_LOG_INFO("bots", "Bot '{}' face_hold_end: spell {} target '{}' outcome {} distance_start {:.1f} distance_end {:.1f} moved_yd {:.1f} radial_yd {:.1f} self_approach_yd {:.1f} strafe {} segments {} max_heading_deg {:.1f} max_centre_heading_deg {:.1f} held_ms {}",
         me->GetName(), _faceHold.SpellId, target ? target->GetName() : std::string("?"), outcome, _faceHold.StartDistance, endDistance,
-        movedYd, radialYd, _faceHold.SelfApproachYd, _faceHold.Strafe ? 1 : 0, _faceHold.Segments, _faceHold.MaxHeadingDeg, getMSTimeDiff(_faceHold.StartMs, getMSTime()));
+        movedYd, radialYd, _faceHold.SelfApproachYd, _faceHold.Strafe ? 1 : 0, _faceHold.Segments, _faceHold.MaxHeadingDeg, _faceHold.MaxCentreHeadingDeg, getMSTimeDiff(_faceHold.StartMs, getMSTime()));
     BotEvent("Combat", "rotation", "cast").Bot(me).Str("what", "face_hold_end").UInt("spell", _faceHold.SpellId)
         .Str("outcome", outcome).Real("distance_start", _faceHold.StartDistance).Real("distance_end", endDistance)
         .Real("moved_yd", movedYd).Real("radial_yd", radialYd).Real("self_approach_yd", _faceHold.SelfApproachYd)
-        .Bool("strafe", _faceHold.Strafe).UInt("segments", _faceHold.Segments).Real("max_heading_deg", _faceHold.MaxHeadingDeg).Emit();
+        .Bool("strafe", _faceHold.Strafe).UInt("segments", _faceHold.Segments).Real("max_heading_deg", _faceHold.MaxHeadingDeg).Real("max_centre_heading_deg", _faceHold.MaxCentreHeadingDeg).Emit();
 
     // The back-off the strafe replaced resumes now: the next cast (often started on the very next
     // AI tick) must find the chase - and its band - back, not the strafe's point move.
@@ -4604,16 +4609,26 @@ void BotAI::UpdateFaceHold()
             float const heading = FaceHoldHeadingDeg(target);
             if (heading > _faceHold.MaxHeadingDeg)
                 _faceHold.MaxHeadingDeg = heading;
-            if (heading > BOT_FACE_HOLD_BACKWARD_DEG && !_faceHold.WarnedBackward)
+            // On the strafe's arc the backward test reads the arc's own geometry: the spline against
+            // the bearing to the arc's centre (the target's position at launch, re-centred once the
+            // target drifts a yard off it), where a straight segment of the circle ends at most half a
+            // step (2 degrees) outward once the radius is at its hitbox floor. Any other move reads
+            // against the facing, at 90 degrees.
+            float centreHeading = -1.0f;
+            if (_faceHold.Strafe && heading >= 0.0f
+                && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+                centreHeading = AngleOffDeg(me->movespline->ComputePosition().orientation,
+                    me->GetAbsoluteAngle(_faceHold.ArcCenterX, _faceHold.ArcCenterY));
+            if (centreHeading > _faceHold.MaxCentreHeadingDeg)
+                _faceHold.MaxCentreHeadingDeg = centreHeading;
+            bool const backward = centreHeading >= 0.0f ? centreHeading > BOT_FACE_HOLD_ARC_BACKWARD_DEG
+                : heading > BOT_FACE_HOLD_BACKWARD_DEG;
+            if (backward && !_faceHold.WarnedBackward)
             {
                 _faceHold.WarnedBackward = true;
                 MovementGeneratorType const type = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
                 // The same spline direction against the bearing to the arc's centre (where the target
                 // stood when the arc was launched) and the target's drift off that centre.
-                float centreHeading = -1.0f;
-                if (_faceHold.Strafe && !me->movespline->Finalized())
-                    centreHeading = AngleOffDeg(me->movespline->ComputePosition().orientation,
-                        me->GetAbsoluteAngle(_faceHold.ArcCenterX, _faceHold.ArcCenterY));
                 TC_LOG_WARN("bots", "Bot '{}' face_hold backward_move: spell {} target '{}' heading_deg {:.0f} centre_heading_deg {:.0f} target_drift_yd {:.2f} centre_r {:.2f} distance {:.1f} motion {} strafe {}",
                     me->GetName(), _faceHold.SpellId, target->GetName(), heading, centreHeading,
                     target->GetExactDist2d(_faceHold.ArcCenterX, _faceHold.ArcCenterY), me->GetExactDist2d(_faceHold.ArcCenterX, _faceHold.ArcCenterY),
@@ -4632,7 +4647,9 @@ void BotAI::UpdateFaceHold()
                 bool const ended = me->movespline->Finalized()
                     || me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE;
                 bool const recentre = target->GetExactDist2d(_faceHold.ArcCenterX, _faceHold.ArcCenterY) > BOT_FACE_HOLD_ARC_RECENTRE;
-                if ((ended || recentre) && !IssueFaceHoldStrafe(target))
+                // Not in the cast's last quarter second: its end re-installs the chase anyway.
+                bool const castLeft = current->GetTimer() > 250;
+                if ((ended || recentre) && castLeft && !IssueFaceHoldStrafe(target))
                 {
                     _faceHold.Strafe = false;
                     _faceHold.StandStill = true;
