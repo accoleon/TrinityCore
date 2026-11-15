@@ -120,3 +120,16 @@
 13:11:30 bots position Halsey -> Bot 'Halsey' is online at (-11116.5, 566.4, 33.4) map 0, orientation 1.13.   area: terrain area 40 zone 40 (terrain map 1190); bot area 40 zone 40   ground: vmap 32.70, no-vmap 32.70, from top 33.52; grid [52, 30]; flying 0 can_fly 0 swimming 0   navmesh (map 1190): nearest poly box 3 yd: poly at (-11116.5, 566.4, 32.8), 0.6 yd away   surface: 33.52 (under by 0.14, headroom 1), floor below 32.70; outdoors 1, wmo group -1   underworld: not checked: dead (floor below -200000.00, top-down ground -200000.00, poly within 5 yd none) 
 ## arm D3 attempt 2: Halsey killed by the door on row 112 (13:11:28, died outside at (-11116.5, 566.4, 33.4) after a retreat), revived offset 30 yd outside (13:11:32), walked back to the door point (row 112) and re-entered on row 114 (13:11:37 at (-11122.3, 572.7, 34.8)); credit 13:12:55, turn-in 13:13:36. Regression sample: both bots continue Westfall 10 min
 13:14:31 bots resume Fanley -> Bot 'Fanley' resumed: its stop is cleared and it retries the same step. 
+## run 2 final build (1ac809a65a, corners on the surface): arm A Halsey at Agent Kearnen (stage 52), arm A2 Fanley at (-10900, 560, 32.9) (stage 53)
+13:16:51 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+13:16:52 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+13:16:53 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:16:54 .bots quest Fanley remove 26290 -> Bot 'Fanley' quest 26290 remove: status 0 (none) 
+13:16:56 .bots quest Fanley add 26290 -> Bot 'Fanley' quest 26290 add: status 3 (incomplete) 
+13:16:57 .bots aura Fanley 79528 remove -> aura 79528: absent 
+13:16:58 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:16:59 .bots guide stage Halsey 52 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 52 (index 108) 
+13:17:00 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:17:01 .bots place Fanley 0 -10900 560 32.9 -> Bot 'Fanley' placed at (-10900.00, 560.00, 32.90) map 0 (exact point). 
+13:17:03 .bots guide stage Fanley 53 -> Bot 'Fanley' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 53 (index 111) 
+13:17:04 .bots place Fanley 0 -10900 560 32.9 -> Bot 'Fanley' placed at (-10900.00, 560.00, 32.90) map 0 (exact point). 

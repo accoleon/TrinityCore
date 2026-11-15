@@ -1,0 +1,107 @@
+== per arm: mounts inside | flight launches inside | flight ends inside box | flight ends on roof | row-111 trip to_z | dismounts above z 39 near the tower | credit | turn-in | step_kills_bot | walk_in begin/passed | deepest under inside (yd)
+run2 854aa0f411 | A (stage 52 at Kearnen) | Halsey | 0 | 0 | 0 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.38
+run2 854aa0f411 | A2-camp (Riverpaw camp, died 12:51:39) | Fanley | 0 | 0 | 0 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.37
+run2 ee251bed49 | A2 (-10900,560) mount cast broken by the walk | Fanley | 0 | 0 | 0 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.30
+run2 0325481cfa | A (stage 52 at Kearnen) | Halsey | 0 | 0 | 0 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.38
+run2 0325481cfa | A2 (-10900,560,32.9) stage 53 | Fanley | 0 | 0 | 1 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.32
+run2 0325481cfa | D try1 (credit before death) | Halsey | 0 | 0 | 0 | 0 | 35.96 | 0 | 1 | 0 | 0 | 0/0 | 1.26
+run2 0325481cfa | D (died on stairs z 56, revived inside) | Halsey | 0 | 0 | 0 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.37
+run2 0325481cfa | D2 (staged row 114 from Kearnen) | Halsey | 0 | 0 | 0 | 0 | - | 0 | 1 | 1 | 0 | 1/1 | 1.43
+run2 0325481cfa | D3 try1 (credit before death) | Halsey | 0 | 0 | 0 | 0 | 35.96 | 0 | 1 | 0 | 0 | 0/0 | 1.28
+run2 0325481cfa | D3 (died by the door, revived outside) | Halsey | 0 | 0 | 0 | 0 | 35.96 | 0 | 1 | 1 | 0 | 1/1 | 1.63
+final 1ac809a65a | A (stage 52 at Kearnen) | Halsey | 0 | 0 | 0 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.38
+final 1ac809a65a | A2 (-10900,560,32.9) stage 53 | Fanley | 0 | 0 | 1 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.32
+
+== per arm: mount / dismount / flight / walk_in / death events (PST)
+A (stage 52 at Kearnen) | 2026-11-15 12:50:41 | Travel.executor.mount | (-11057.2, 620.4, 34.42) | mount 9 s beats walk 13 s over 88 yd (spell 130092, casting)
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:51:39 | Combat.death.died | (-11257.7, 766.8, 67.45) |  step 111
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:51:43 | Combat.death.revived | (-11257.7, 766.8, 67.45) | offset 19.8 yd step 111
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:51:45 | Travel.executor.mount | (-11268.8, 773.3, 65.29) | mount 24 s beats walk 36 s over 249 yd (spell 130092, casting)
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:51:55 | Travel.executor.mount | (-11220.6, 741.5, 55.75) | mount 19 s beats walk 28 s over 197 yd (spell 130092, casting)
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:52:05 | Travel.executor.mount | (-11179.7, 692.5, 32.53) | mount 14 s beats walk 19 s over 135 yd (spell 130092, casting)
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:52:15 | Travel.executor.mount | (-11135.5, 639.4, 39.86) | mount 8 s beats walk 10 s over 72 yd (spell 130092, casting)
+A (stage 52 at Kearnen) | 2026-11-15 12:52:44 | Travel.executor.mount | (-11076.7, 604.2, 34.45) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+A (stage 52 at Kearnen) | 2026-11-15 12:52:49 | Travel.flight.leg | (-11042.1, 625.1, 36.90) | launched to (-10504.7, 1042.9, 60.6)
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:54:33 | Combat.death.died | (-11070.7, 662.5, 33.90) |  step 117
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:54:37 | Combat.death.revived | (-11070.7, 662.5, 33.90) | offset 30.0 yd step 117
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:54:38 | Travel.executor.mount | (-11055.0, 686.7, 35.63) | mount 7 s beats walk 9 s over 63 yd (spell 130092, casting)
+A2-camp (Riverpaw camp, died 12:51:39) | 2026-11-15 12:54:48 | Travel.executor.mount | (-11032.4, 633.1, 34.97) | mount 61 s beats walk 95 s over 668 yd (spell 130092, casting)
+A2 (-10900,560) mount cast broken by the walk | 2026-11-15 12:55:08 | Travel.executor.mount | (-10929.3, 563.8, 27.91) | mount 19 s beats walk 28 s over 199 yd (spell 130092, casting)
+A2 (-10900,560) mount cast broken by the walk | 2026-11-15 12:55:18 | Travel.executor.mount | (-10995.1, 562.2, 21.23) | mount 13 s beats walk 19 s over 133 yd (spell 130092, casting)
+A2 (-10900,560) mount cast broken by the walk | 2026-11-15 12:55:28 | Travel.executor.mount | (-11059.4, 563.1, 32.88) | mount 8 s beats walk 10 s over 69 yd (spell 130092, casting)
+A2 (-10900,560) mount cast broken by the walk | 2026-11-15 12:57:36 | Travel.executor.mount | (-11076.6, 604.2, 34.44) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+A (stage 52 at Kearnen) | 2026-11-15 12:58:45 | Travel.executor.mount | (-11045.5, 621.5, 36.44) | mount 19 s beats walk 28 s over 98 yd (spell 130092, casting)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 12:58:48 | Travel.flight.leg | (-10900.0, 560.0, 32.90) | landed to (-11016.3, 1476.7, 43.8)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 12:58:49 | Travel.flight.leg | (-10900.0, 560.0, 32.90) | launched to (-11016.3, 1476.7, 43.8)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 12:58:51 | Travel.flight.leg | (-10900.0, 560.0, 32.90) | landed to (-11016.3, 1476.7, 43.8)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 12:58:51 | Travel.flight.leg | (-10900.0, 560.0, 32.90) | launched to (-11128.0, 568.1, 36.0) end (-11126.04, 568.00, 35.95) cut: 2 yd back from (-11128.0, 568.1, 36.0) on the approach line (indoor 0, roofed 0, no poly 0)
+A (stage 52 at Kearnen) | 2026-11-15 12:58:55 | Travel.executor.dismount | (-11116.0, 575.2, 33.91) | spell 130092
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 12:58:56 | Travel.flight.leg | (-11126.0, 568.0, 35.95) | landed to (-11126.0, 568.0, 36.0)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 12:58:56 | Travel.executor.dismount | (-11126.0, 568.0, 35.95) | spell 130092
+A (stage 52 at Kearnen) | 2026-11-15 13:00:47 | Travel.executor.mount | (-11076.7, 604.2, 34.45) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:00:47 | Travel.executor.mount | (-11076.4, 604.4, 34.43) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+A (stage 52 at Kearnen) | 2026-11-15 13:00:52 | Travel.flight.leg | (-11041.5, 623.6, 37.71) | launched to (-10504.7, 1042.9, 60.6)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:00:52 | Travel.flight.leg | (-11042.1, 625.1, 36.90) | launched to (-10504.7, 1042.9, 60.6)
+D try1 (credit before death) | 2026-11-15 13:01:10 | Travel.flight.leg | (-11045.0, 622.0, 36.90) | landed to (-11016.3, 1476.7, 43.8)
+D try1 (credit before death) | 2026-11-15 13:01:10 | Travel.flight.leg | (-11045.0, 622.0, 36.90) | launched to (-11016.3, 1476.7, 43.8)
+D try1 (credit before death) | 2026-11-15 13:01:12 | Travel.flight.leg | (-11045.0, 622.0, 36.90) | landed to (-11016.3, 1476.7, 43.8)
+D try1 (credit before death) | 2026-11-15 13:01:20 | Travel.executor.dismount | (-11112.9, 576.7, 33.64) | spell 130092
+D try1 (credit before death) | 2026-11-15 13:02:37 | Combat.death.died | (-11132.1, 544.7, 70.37) |  step 115
+D try1 (credit before death) | 2026-11-15 13:02:41 | Combat.death.revived | (-11132.1, 544.7, 70.37) | offset 30.0 yd step 115
+D (died on stairs z 56, revived inside) | 2026-11-15 13:03:01 | Travel.executor.mount | (-11050.9, 616.6, 34.29) | mount 10 s beats walk 13 s over 91 yd (spell 130092, casting)
+D (died on stairs z 56, revived inside) | 2026-11-15 13:03:12 | Travel.executor.dismount | (-11128.0, 568.1, 35.96) | spell 130092
+D (died on stairs z 56, revived inside) | 2026-11-15 13:03:27 | Combat.death.died | (-11140.9, 542.8, 56.28) |  step 114
+D (died on stairs z 56, revived inside) | 2026-11-15 13:03:31 | Combat.death.revived | (-11140.9, 542.8, 56.28) | offset 19.8 yd step 114
+D (died on stairs z 56, revived inside) | 2026-11-15 13:05:31 | Travel.executor.mount | (-11076.2, 604.4, 34.43) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+D (died on stairs z 56, revived inside) | 2026-11-15 13:05:36 | Travel.flight.leg | (-11041.4, 623.8, 37.63) | launched to (-10504.7, 1042.9, 60.6)
+D2 (staged row 114 from Kearnen) | 2026-11-15 13:05:51 | Travel.flight.leg | (-10504.7, 1042.9, 60.60) | landed to (-10504.7, 1042.9, 60.6)
+D2 (staged row 114 from Kearnen) | 2026-11-15 13:05:52 | Travel.flight.leg | (-10504.7, 1042.9, 60.60) | launched to (-11016.3, 1476.7, 43.8)
+D2 (staged row 114 from Kearnen) | 2026-11-15 13:05:53 | Guide.step.walk_in | (-11045.0, 622.0, 36.90) | begin row 111
+D2 (staged row 114 from Kearnen) | 2026-11-15 13:05:54 | Travel.flight.leg | (-11045.0, 622.0, 36.90) | landed to (-11016.3, 1476.7, 43.8)
+D2 (staged row 114 from Kearnen) | 2026-11-15 13:06:03 | Travel.executor.dismount | (-11120.3, 573.2, 34.49) | spell 130092
+D2 (staged row 114 from Kearnen) | 2026-11-15 13:06:03 | Guide.step.walk_in | (-11123.1, 571.8, 35.62) | passed row 111
+D2 (staged row 114 from Kearnen) | 2026-11-15 13:07:59 | Travel.executor.mount | (-11076.2, 604.5, 34.43) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+D2 (staged row 114 from Kearnen) | 2026-11-15 13:08:04 | Travel.flight.leg | (-11041.4, 623.8, 37.65) | launched to (-10504.7, 1042.9, 60.6)
+D3 try1 (credit before death) | 2026-11-15 13:08:38 | Travel.flight.leg | (-11045.0, 622.0, 36.90) | launched to (-10896.2, 1543.1, 54.7)
+D3 try1 (credit before death) | 2026-11-15 13:08:40 | Travel.flight.leg | (-11045.0, 622.0, 36.90) | landed to (-10896.2, 1543.1, 54.7)
+D3 try1 (credit before death) | 2026-11-15 13:08:47 | Travel.executor.dismount | (-11113.0, 576.7, 33.63) | spell 130092
+D3 try1 (credit before death) | 2026-11-15 13:10:16 | Combat.death.died | (-11136.7, 539.9, 59.36) |  step 115
+D3 try1 (credit before death) | 2026-11-15 13:10:20 | Combat.death.revived | (-11136.7, 539.9, 59.36) | offset 19.8 yd step 115
+D3 (died by the door, revived outside) | 2026-11-15 13:11:14 | Travel.executor.mount | (-11049.6, 617.8, 34.30) | mount 10 s beats walk 13 s over 93 yd (spell 130092, casting)
+D3 (died by the door, revived outside) | 2026-11-15 13:11:25 | Travel.executor.dismount | (-11128.0, 568.1, 35.96) | spell 130092
+D3 (died by the door, revived outside) | 2026-11-15 13:11:26 | Guide.step.walk_in | (-11113.6, 570.8, 33.08) | begin row 111
+D3 (died by the door, revived outside) | 2026-11-15 13:11:28 | Combat.death.died | (-11116.5, 566.4, 33.38) |  step 112
+D3 (died by the door, revived outside) | 2026-11-15 13:11:32 | Combat.death.revived | (-11116.5, 566.4, 33.38) | offset 30.0 yd step 112
+D3 (died by the door, revived outside) | 2026-11-15 13:11:37 | Guide.step.walk_in | (-11121.1, 573.7, 34.11) | passed row 111
+D3 (died by the door, revived outside) | 2026-11-15 13:13:32 | Travel.executor.mount | (-11076.8, 604.1, 34.46) | mount 5 s beats walk 6 s over 41 yd (spell 130092, casting)
+D3 (died by the door, revived outside) | 2026-11-15 13:13:36 | Travel.flight.leg | (-11041.5, 623.6, 37.72) | launched to (-10504.7, 1042.9, 60.6)
+A (stage 52 at Kearnen) | 2026-11-15 13:16:59 | Travel.flight.leg | (-11045.0, 622.0, 36.90) | launched to (-11016.3, 1476.7, 43.8)
+A (stage 52 at Kearnen) | 2026-11-15 13:17:01 | Travel.flight.leg | (-11045.0, 622.0, 36.90) | landed to (-11016.3, 1476.7, 43.8)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:17:03 | Travel.flight.leg | (-10900.0, 560.0, 32.90) | launched to (-11016.3, 1476.7, 43.8)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:17:05 | Travel.flight.leg | (-10900.0, 560.0, 32.90) | landed to (-11016.3, 1476.7, 43.8)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:17:05 | Travel.flight.leg | (-10900.0, 560.0, 32.90) | launched to (-11128.0, 568.1, 36.0) end (-11126.04, 568.00, 35.95) cut: 2 yd back from (-11128.0, 568.1, 36.0) on the approach line (indoor 0, roofed 0, no poly 0)
+A (stage 52 at Kearnen) | 2026-11-15 13:17:07 | Travel.executor.dismount | (-11113.3, 576.5, 33.59) | spell 130092
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:17:10 | Travel.flight.leg | (-11126.0, 568.0, 35.95) | landed to (-11126.0, 568.0, 36.0)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:17:11 | Travel.executor.dismount | (-11126.0, 568.0, 35.95) | spell 130092
+A (stage 52 at Kearnen) | 2026-11-15 13:19:01 | Travel.executor.mount | (-11076.4, 604.4, 34.44) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:19:01 | Travel.executor.mount | (-11076.2, 604.5, 34.43) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+A (stage 52 at Kearnen) | 2026-11-15 13:19:06 | Travel.flight.leg | (-11042.1, 625.1, 36.90) | launched to (-10504.7, 1042.9, 60.6)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:19:06 | Travel.flight.leg | (-11042.1, 625.1, 36.90) | launched to (-10504.7, 1042.9, 60.6)
+
+== Travel.surface.under inside the tower while walking, per build: windows, ticks under (>=0.1 yd), deepest (yd); run 1 rows for comparison
+   columns: build | windows | ticks under | deepest | deepest within the client's 1.0 yd step-up (a: the spline under a tread) | windows deeper than 1.0 yd (b: the surface found is the flight above) | windows 0.2-1.0 yd
+run1 (all builds) | 251 | 7118 | 1.89 | 1.00 | 54 | 133
+run2 854aa0f411/ee251bed49 | 59 | 829 | 1.51 | 0.92 | 11 | 30
+run2 0325481cfa | 104 | 1628 | 1.63 | 0.99 | 21 | 49
+final 1ac809a65a | 26 | 310 | 1.38 | 0.91 | 5 | 14
+
+== walking legs on the final build: surface_leg kind, legs, points added
+path | 2858 | 0
+point_held | 4 | 0
+surface | 72 | 5638
+
+== regression sample: 10 min of Westfall per bot after the last turn-in (run 1: final build 12:21:35-12:27:00 PST, 5.4 min; run 2: 13:14:40-13:24:40 PST); counts and per bot-minute
+run1 | Fanley | 10 | 0 | 4 | 35 | 1.85 | 0.00 | 0.74 | 6.46
+run1 | Halsey | 0 | 0 | 0 | 3 | 0.00 | 0.00 | 0.00 | 0.55
+run2 final 1ac809a65a | Fanley | 0 | 0 | 0 | 23 | 0.00 | 0.00 | 0.00 | 2.30
+run2 final 1ac809a65a | Halsey | 0 | 0 | 0 | 22 | 0.00 | 0.00 | 0.00 | 2.20
