@@ -29,4 +29,13 @@ The arc-spline rework (one curved spline per strafed cast, on top of 7ed055da1c)
 | bots-final-boot-d0bbfed.log | ee21af1c6619f735ee052da9ca7da5b4 | d0bbfed | the arc acceptance boot (run 20): 1 WARN at 99-100 and 1 self_approach_yd 2.1, both in the cast right after the staging loop's mid-cast `.bots teleport` |
 | bots-events-arc.sqlite | 9c5e97794fcdd432c30d9e22fc5d84b4 | all | the slice's bot event log (`.backup` copy) at d0bbfed; run 20 is the arc acceptance boot |
 
-`acceptance-events.out.txt` and `face-hold-pairs.out.txt` are the two queries' output for run 20 (d0bbfed).
+Run 3 (no relaunch after a jump, one collision probe per yard):
+
+| file | md5 | build | what it shows |
+|---|---|---|---|
+| bots-run3-9fd0b49.log | 544bce56fe853dda8f44ae340daedadd | 9fd0b49 | jumped casts end strafe 0; 1 WARN at 108 on a closing chase handed to the arc (the queued generator launched a tick late) |
+| bots-99601d1.log | 0306183d95eebe2c1ac1ac8cd502895d | 99601d1 | 0 WARN; 1 cast-end UNIT_NOT_INFRONT: a `.bots teleport` landed in the cast's last tick |
+| bots-final-boot-3e39a65.log | 2de38ca1740eb4577c538be3d468dc41 | 3e39a65 | the run 3 acceptance boot (run 25): acceptance.check 10/10 PASS |
+| bots-events-run3.sqlite | 6f1f294baa244ea6d455aa356b651683 | all | the slice's bot event log (`.backup`) at 3e39a65; run 25 is the acceptance boot |
+
+`acceptance-events.out.txt` and `face-hold-pairs.out.txt` are the two queries' output for run 25 (3e39a65).
