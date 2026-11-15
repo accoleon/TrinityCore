@@ -31,7 +31,7 @@ INSERT INTO `creature_template_addon` (`entry`,`SheathState`,`auras`) VALUES
 DELETE FROM `smart_scripts` WHERE `entryorguid`=42662 AND `source_type`=0;
 DELETE FROM `smart_scripts` WHERE `entryorguid`=4266200 AND `source_type`=9;
 INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulties`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`event_param_string`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`action_param7`,`action_param_string`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_param4`,`target_param_string`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
-(42662,0,0,0,'',54,0,100,0,0,0,0,0,0,'',80,4266200,0,2,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Shadowy Figure - On Just Summoned - Run Action List (Mortwake''s Tower scene)'),
+(42662,0,0,0,'',54,0,100,0,0,0,0,0,0,'',80,4266200,2,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Shadowy Figure - On Just Summoned - Run Action List (Mortwake''s Tower scene)'),
 (4266200,9,0,0,'',0,0,100,0,0,0,0,0,0,'',146,1,0,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Set Uninteractible'),
 (4266200,9,1,0,'',0,0,100,0,0,0,0,0,0,'',8,0,0,0,0,0,0,0,NULL,1,0,0,0,0,NULL,0,0,0,0,'Shadowy Figure - Actionlist - Set Passive'),
 (4266200,9,2,0,'',0,0,100,0,0,0,0,0,0,'',12,42754,3,90000,1,1,0,0,NULL,8,0,0,0,0,NULL,-11128.11,547.52,70.41,3.32,'Shadowy Figure - Actionlist - Summon Helix''s Lumbering Oaf (personal, stored 1)'),
