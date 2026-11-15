@@ -4691,6 +4691,12 @@ void BotAI::UpdateFaceHold()
             if (jumped)
             {
                 _faceHold.Jumped = true;
+                // Once the teleport is applied the bot carries the destination's orientation, and
+                // the sample above has moved LastX/LastY to the landing spot, so the cast-end check's
+                // own jump test would not see it: re-face here. While the teleport is still pending,
+                // LastX/LastY are untouched and `NoteFacingCastCheck` covers it.
+                if (!me->IsBeingTeleported())
+                    me->SetOrientation(me->GetAbsoluteAngle(target));
                 if (_faceHold.Strafe || !_faceHold.StandStill)
                 {
                     bool const wasStrafing = _faceHold.Strafe;
