@@ -1,0 +1,146 @@
+# i1014 run 4 - bots-events.sqlite reads (UTC). Build 922d580e84 (discard moved ahead of the vendor gates).
+## 1. Gate that held path B before the fix (build 971eab01ff)
+### Perile flight legs 18:54-18:57 (the 'held step 48 on the ground' window was two flight legs)
+17899|18:54:05.216|Travel.flight.leg|{"how":"fly","result":"refused","from_x":-173.86676025390625,"from_y":37.06665802001953,"from_z":191.46661376953125,"to_x":-3513.22998046875,"to_y":979.7919921875,"to_z":617.6555786132812,"why":"terrain on the line too high"}
+17920|18:54:06.718|Travel.flight.leg|{"how":"fly","result":"launched","from_x":3582.1201171875,"from_y":-1460.93994140625,"from_z":91.3270034790039,"to_x":-61.49800109863281,"to_y":45.75899887084961,"to_z":187.76400756835938,"dist":3942.853759765625,"cruise_z":376.3591003417969,"capability":494}
+18344|18:55:46.756|Travel.flight.leg|{"how":"fly","result":"landed","to_x":-61.49800109863281,"to_y":45.75899887084961,"to_z":187.76400756835938,"from_target_yd":0,"ground_z":181.26031494140625}
+18346|18:55:46.887|Travel.flight.leg|{"how":"fly","result":"launched","from_x":-61.49800109863281,"from_y":45.75899887084961,"from_z":187.76400756835938,"to_x":3582.1201171875,"to_y":-1460.93994140625,"to_z":91.3270034790039,"dist":3942.853759765625,"cruise_z":376.3591003417969,"capability":494}
+18688|18:57:09.706|Travel.flight.leg|{"how":"fly","result":"landed","to_x":3582.1201171875,"to_y":-1460.93994140625,"to_z":91.3270034790039,"from_target_yd":415.31463623046875,"ground_z":204.19766235351562}
+18715|18:57:10.207|Travel.flight.leg|{"how":"fly","result":"launched","from_x":3311.112060546875,"from_y":-1348.87353515625,"from_z":387.5198059082031,"to_x":-61.49800109863281,"to_y":45.75899887084961,"to_z":187.76400756835938,"dist":3649.5888671875,"cruise_z":427.5198059082031,"capability":494}
+### Perile route mount (never dismounted afterwards; '.bots aura Perile 130092' at 19:06 -> present, remaining -1ms; character_aura row 48/130092)
+11926|18:35:46.037|Travel.executor.mount|{"trip_no":1,"hop":1,"kind":"walk","mounted":true,"d2":4971.29736328125,"summary":"mount 445 s beats walk 710 s over 4971 yd (spell 130092, casting)"}
+12097|18:36:10.101|Travel.executor.dismount|{"spell":130092}
+14982|18:43:41.976|Travel.executor.mount|{"trip_no":4,"hop":1,"kind":"walk","mounted":true,"d2":550.5916137695312,"summary":"mount 51 s beats walk 79 s over 551 yd (spell 130092, casting)"}
+15852|18:46:36.893|Travel.executor.dismount|{"spell":130092}
+15933|18:46:52.483|Travel.executor.mount|{"trip_no":1,"hop":2,"kind":"walk","mounted":true,"d2":3507.08349609375,"summary":"mount 315 s beats walk 501 s over 3507 yd (spell 130092, casting)"}
+20182|19:07:52.116|Travel.executor.dismount|{"spell":130092}
+20235|19:07:57.406|Travel.executor.mount|{"trip_no":1,"hop":2,"kind":"walk","mounted":true,"d2":3519.0703125,"summary":"mount 243 s beats walk 387 s over 3519 yd (spell 130092, casting)"}
+20433|19:08:29.880|Travel.executor.dismount|{"spell":130092}
+20612|19:08:54.013|Travel.executor.mount|{"trip_no":3,"hop":1,"kind":"walk","mounted":true,"d2":83.67764282226562,"summary":"mount 9 s beats walk 12 s over 84 yd (spell 130092, casting)"}
+20635|19:08:57.282|Travel.executor.dismount|{"spell":130092}
+### Perile on the ground at 19:05:10 (flying 0 at 19:05:19): Update reached the normal detour, UpdateCritical returned at IsMounted before its discard
+19435|19:05:10.531|Items.vendor.visit|{"phase":"detour","vendor":198846,"spawn":99037021,"name":"Cataloger Jakes","distance":30.461872100830078,"off_way_yd":0,"way_x":0,"way_y":0,"repair_work":true,"sellable":2}
+19437|19:05:12.301|Items.sell.sold|{"how":"vendor","why":"vendor","n":2,"copper":32069,"items":[[192625,2,13894],[192647,1,18175]]}
+19438|19:05:12.301|Items.vendor.visit|{"phase":"done","how":"vendor","vendor":198846,"spawn":99037021,"name":"Cataloger Jakes","repaired_copper":0,"sold":2,"sold_copper":32069,"left":0}
+## 2. Items.bags.discarded rows (all time)
+19950|19:07:10.463|47|2444|-173.9|37.1|191.5|{"why":"critical","n":63,"items":[[200939,1],[200941,1],[200943,1],[200947,1],[200939,1],[200941,1],[200943,1],[200940,1],[200947,1],[200947,1],[200939,1],[200941,1],[200943,1],[200947,1],[200943,1],[200939,1],[200941,1],[200943,1],[200947,1],[200939,1],[200941,1],[200943,1],[200947,1],[200943,1],[200939,1],[200941,1],[200943,1],[200940,1],[200947,1],[200947,1],[200939,1],[200941,1],[200943,1],[200947,1],[200939,1],[200941,1],[200943,1],[200947,1],[200940,1],[200947,1],[200939,1],[200939,1],[200941,1],[200943,1],[200947,1],[200939,1],[200941,1],[200943,1],[200947,1],[200939,1],[200940,1],[200947,1],[200941,1],[200943,1],[200947,1],[200939,1],[200940,1],[200947,1],[200941,1],[200939,1],[200941,1],[200943,1],[200947,1]]}
+19958|19:07:10.473|48|2444|1196.9|-472.9|402.6|{"why":"critical","n":52,"items":[[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1]]}
+20543|19:08:43.708|48|2444|3511.9|-1780.0|13.2|{"why":"bag_pressure","n":52,"items":[[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1]]}
+## 3. Path A window (Perile, Primal Proto-Whelp 193876, quest 70124)
+20537|19:08:42.761|Items.bags.given|{"item":200947,"n":52}
+20543|19:08:43.708|Items.bags.discarded|{"why":"bag_pressure","n":52,"items":[[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1],[200947,1]]}
+20544|19:08:43.708|Items.loot.left|{"item":200939,"count":1,"reason":"junk","result":0}
+20545|19:08:43.708|Items.loot.left|{"item":200941,"count":1,"reason":"junk","result":0}
+20546|19:08:43.708|Items.loot.left|{"item":200943,"count":1,"reason":"junk","result":0}
+20547|19:08:43.708|Items.loot.left|{"item":200947,"count":1,"reason":"junk","result":0}
+20548|19:08:43.708|Items.loot.looted|{"from":"creature","entry":193876,"guid":3890,"name":"Primal Proto-Whelp","quest":0,"item":0}
+20549|19:08:43.708|Items.loot.pass|{"corpses":1,"legs":0,"yards":0,"why":"quest_item"}
+20550|19:08:43.708|Combat.target.decision|{"situation":"travelling","verb":"engage","entry":193876,"guid":"Creature-0-1-2444-0-193876-0000000F33","name":"Primal Proto-Whelp","distance":1.2429132461547852,"hp":26.376811981201172,"objective":true,"rule":"avoid_unless_caught","line":12,"bot_hp":73.60360717773438,"candidates":{"attackers":1,"party_fights":0,"in_the_way":2,"objectives":22,"in_range":0}}
+20551|19:08:43.708|Combat.target.attack|{"name":"Primal Proto-Whelp","entry":193876,"guid":"Creature-0-1-2444-0-193876-0000000F33","level":70,"level_for_bot":10,"bot_level":10,"bot_hp":73.60360717773438,"objective":true}
+20553|19:08:43.958|Guide.quest.objective|{"step":44,"quest":70124,"objective":429858,"objective_type":1,"object":198398,"from":2,"to":3,"required":12}
+20554|19:08:43.958|Items.loot.left|{"item":200939,"count":1,"reason":"junk","result":0}
+20555|19:08:43.958|Items.loot.left|{"item":200941,"count":1,"reason":"junk","result":0}
+20556|19:08:43.958|Items.loot.left|{"item":200943,"count":1,"reason":"junk","result":0}
+20557|19:08:43.958|Items.loot.left|{"item":200947,"count":1,"reason":"junk","result":0}
+20558|19:08:43.958|Items.loot.looted|{"from":"creature","entry":193876,"guid":3891,"name":"Primal Proto-Whelp","quest":0,"item":0}
+20559|19:08:43.958|Items.loot.pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+20561|19:08:43.959|Items.bags.given|{"item":200947,"n":1}
+## 4. Items.vendor.visit rows for Perild/Perile after the critical discards (no yak trip)
+(end of vendor rows)
+## 5. Inventory (character_inventory join item_instance, after saveall)
+### before the critical discards (19:06, build 971eab01ff)
+guid	itemEntry	n	c
+47	200947	17	17
+47	200943	14	14
+47	200939	14	14
+47	200941	13	13
+47	200940	5	5
+47	198994	5	5
+47	60335	4	4
+47	6948	1	1
+47	192631	1	56
+47	187743	1	1
+47	187744	1	1
+47	187745	1	1
+47	187746	1	1
+47	187747	1	1
+47	187748	1	1
+47	25	1	1
+47	7958	1	1
+48	200947	52	52
+48	198994	12	12
+48	60335	2	2
+48	25	1	1
+48	6948	1	1
+48	187748	1	1
+48	187747	1	1
+48	187746	1	1
+48	187745	1	1
+48	187744	1	1
+48	187743	1	1
+48	198997	1	1
+48	188213	1	1
+48	2362	1	1
+### after the critical discards (19:07:40)
+guid	itemEntry	n	c
+47	198994	5	5
+47	60335	4	4
+47	6948	1	1
+47	25	1	1
+47	192631	1	56
+47	7958	1	1
+47	187743	1	1
+47	187744	1	1
+47	187745	1	1
+47	187746	1	1
+47	187747	1	1
+47	187748	1	1
+48	198994	12	12
+48	60335	2	2
+48	188213	1	1
+48	198997	1	1
+48	187743	1	1
+48	187744	1	1
+48	187745	1	1
+48	187746	1	1
+48	187747	1	1
+48	187748	1	1
+48	6948	1	1
+48	25	1	1
+48	2362	1	1
+### after the bag_pressure discard and further looting (19:10)
+guid	itemEntry	n	c
+47	198994	5	5
+47	60335	4	4
+47	6948	1	1
+47	25	1	1
+47	192631	1	56
+47	7958	1	1
+47	187743	1	1
+47	187744	1	1
+47	187745	1	1
+47	187746	1	1
+47	187747	1	1
+47	187748	1	1
+48	198994	15	15
+48	200947	7	7
+48	201741	3	3
+48	199018	3	3
+48	198906	3	3
+48	190954	3	3
+48	60335	2	2
+48	187745	1	1
+48	187744	1	1
+48	187743	1	1
+48	187746	1	1
+48	198997	1	1
+48	188213	1	1
+48	192617	1	1
+48	192631	1	14
+48	187747	1	1
+48	187748	1	1
+48	193215	1	3
+48	193922	1	3
+48	6948	1	1
+48	25	1	1
+48	2362	1	1

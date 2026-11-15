@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=47 AND ii.itemEntry=6948" == 1
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=48 AND ii.itemEntry=6948" == 1
+db "SELECT COUNT(*) FROM character_inventory ci WHERE ci.guid=47 AND (ci.bag<>0 OR ci.slot BETWEEN 35 AND 50)" <= 69
+db "SELECT data FROM character_queststatus_objectives WHERE guid=48 AND quest=70124 AND objective=0" >= 3
