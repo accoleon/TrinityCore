@@ -1,0 +1,48 @@
+-- Phillip events, bots-events.sqlite of slice-i1054 (times PST; the bounds in the query are UTC).
+
+## before the fix (binary f2d8fdfc5f): drink 10:02:47, credit 10:03:39
+-- select datetime(t/1000,'unixepoch','-8 hours') pst, subsystem||'.'||feature||'.'||type ev, round(x,2) x, round(y,2) y, round(z,2) z, coalesce(json_extract(payload,'$.result'),'') result, coalesce(json_extract(payload,'$.kind'),'') kind, coalesce(json_extract(payload,'$.killer_name'),json_extract(payload,'$.name'),'') who from event e join bot b on b.guid=e.guid where b.name='Phillip' and t between strftime('%s','2026-11-15 18:02:40')*1000 and strftime('%s','2026-11-15 18:06:20')*1000 and (feature in ('interact','quest','death') or type in ('engage','areatrigger')) order by t
+pst|ev|x|y|z|result|kind|who
+2026-11-15 10:02:43|Guide.quest.staged|-10909.35|832.36|116.58|||
+2026-11-15 10:02:43|Guide.interact.use|-10913.93|826.58|116.52|stopped|self_buff_keepup|
+2026-11-15 10:02:44|Guide.quest.staged|-10954.42|775.47|115.73|||
+2026-11-15 10:02:47|Guide.interact.use|-11131.5|552.0|70.45|used|self_buff_keepup|
+2026-11-15 10:02:47|Travel.navlink.areatrigger|-11131.5|552.0|70.45|||
+2026-11-15 10:02:47|Guide.interact.use|-11131.5|552.0|70.45|aura_up|self_buff_keepup|
+2026-11-15 10:03:39|Guide.quest.objectives_done|-11131.5|551.97|70.4|||
+2026-11-15 10:03:39|Guide.interact.use|-11131.5|551.97|70.4|stopped|self_buff_keepup|
+2026-11-15 10:03:39|Guide.interact.use|-11131.5|551.97|70.4|stopped|self_buff_keepup|
+2026-11-15 10:03:40|Travel.navlink.areatrigger|-11140.28|556.06|70.31|||
+2026-11-15 10:04:00|Combat.rotation.engage|-11151.31|552.77|39.5|||Mercenary
+2026-11-15 10:04:36|Combat.rotation.engage|-11129.92|563.66|35.96|||Mercenary
+2026-11-15 10:04:51|Combat.death.died|-11148.8|548.53|35.96|||Mercenary
+2026-11-15 10:04:55|Combat.death.revived|-11148.8|548.53|35.96|||
+2026-11-15 10:04:59|Combat.rotation.engage|-11131.97|559.97|35.96|||Mercenary
+2026-11-15 10:05:18|Combat.death.died|-11147.95|551.27|35.96|||Mercenary
+2026-11-15 10:05:22|Combat.death.revived|-11147.95|551.27|35.96|||
+2026-11-15 10:05:27|Combat.rotation.engage|-11129.25|563.82|35.96|||Mercenary
+2026-11-15 10:05:42|Combat.death.died|-11148.8|548.53|35.96|||Mercenary
+2026-11-15 10:05:46|Combat.death.revived|-11148.8|548.53|35.96|||
+2026-11-15 10:05:50|Guide.interact.use|-11156.66|539.47|35.96|stopped|self_buff_keepup|
+2026-11-15 10:05:55|Guide.interact.use|-11129.53|565.29|35.96|stopped|self_buff_keepup|
+2026-11-15 10:05:55|Combat.rotation.engage|-11129.13|565.68|35.96|||Mercenary
+2026-11-15 10:06:07|Combat.death.died|-11148.8|548.53|35.96|||Mercenary
+2026-11-15 10:06:11|Combat.death.revived|-11148.8|548.53|35.96|||
+2026-11-15 10:06:15|Combat.rotation.engage|-11132.26|559.55|35.96|||Mercenary
+
+## after the fix (binary 852e3ce118): drink 10:09:00, credit 10:09:51, turn-in 10:10:28
+-- select datetime(t/1000,'unixepoch','-8 hours') pst, subsystem||'.'||feature||'.'||type ev, round(x,2) x, round(y,2) y, round(z,2) z, coalesce(json_extract(payload,'$.result'),'') result, coalesce(json_extract(payload,'$.kind'),'') kind, coalesce(json_extract(payload,'$.killer_name'),json_extract(payload,'$.name'),'') who from event e join bot b on b.guid=e.guid where b.name='Phillip' and t between strftime('%s','2026-11-15 18:08:55')*1000 and strftime('%s','2026-11-15 18:10:30')*1000 and (feature in ('interact','quest','death') or type in ('engage','areatrigger')) order by t
+pst|ev|x|y|z|result|kind|who
+2026-11-15 10:08:55|Guide.quest.staged|-11130.13|554.67|84.64|||
+2026-11-15 10:08:55|Guide.quest.edited|-11130.13|554.67|84.64|||
+2026-11-15 10:08:55|Guide.interact.use|-11130.13|554.67|84.64|stopped|self_buff_keepup|
+2026-11-15 10:08:56|Guide.quest.staged|-11130.13|554.67|84.64|||
+2026-11-15 10:08:56|Guide.quest.edited|-11130.13|554.67|84.64|||
+2026-11-15 10:08:59|Travel.navlink.areatrigger|-11131.5|552.0|70.45|||
+2026-11-15 10:09:00|Guide.interact.use|-11131.5|552.0|70.45|used|self_buff_keepup|
+2026-11-15 10:09:00|Guide.interact.use|-11131.5|552.0|70.45|aura_up|self_buff_keepup|
+2026-11-15 10:09:51|Guide.quest.objectives_done|-11131.5|552.0|70.45|||
+2026-11-15 10:09:51|Guide.interact.use|-11131.5|552.0|70.45|stopped|self_buff_keepup|
+2026-11-15 10:09:51|Guide.interact.use|-11131.5|552.0|70.45|stopped|self_buff_keepup|
+2026-11-15 10:09:52|Travel.navlink.areatrigger|-11139.22|556.07|70.32|||
+2026-11-15 10:10:28|Guide.quest.turned_in|-11040.99|622.3|38.16|||

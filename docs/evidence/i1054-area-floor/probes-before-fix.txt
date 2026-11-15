@@ -1,0 +1,20 @@
+# .bots place Jayson 0 <x y z> then .bots position Jayson (probe.sh), binary 8cb622a265 / f2d8fdfc5f (before the fix), Jayson goal none.
+# terrainArea = Map::GetZoneAndAreaId (TerrainInfo::GetAreaId); botArea = the unit's cached area from GetFullTerrainStatusForPosition (the one
+# Player::UpdateArea / UpdateAreaDependentAuras use); vmap = surface below z; floorBelow = surface below z + 2.0; grid = ADT height.
+req=(-11134.5,551.1,51.3) at=(-11134.5, 551.1, 51.3) terrainArea=5289 botArea=40 vmap=49.85 grid=31.30 floorBelow=51.36 navZ=51.8
+req=(-11134.5,551.1,51.36) at=(-11134.5, 551.1, 51.4) terrainArea=5289 botArea=5289 vmap=51.36 grid=31.30 floorBelow=51.36 navZ=51.8
+req=(-11134.5,551.1,51.2) at=(-11134.5, 551.1, 51.2) terrainArea=5289 botArea=5289 vmap=49.85 grid=31.30 floorBelow=51.36 navZ=51.8
+req=(-11134.5,551.1,51.6) at=(-11134.5, 551.1, 51.6) terrainArea=5289 botArea=5289 vmap=51.36 grid=31.30 floorBelow=51.36 navZ=51.8
+req=(-11134.5,551.1,51.9) at=(-11134.5, 551.1, 51.9) terrainArea=5289 botArea=5289 vmap=51.36 grid=31.30 floorBelow=51.36 navZ=51.8
+req=(-11123.5,572.4,35.1) at=(-11123.5, 572.4, 35.1) terrainArea=40 botArea=40 vmap=32.62 grid=32.62 floorBelow=35.24 navZ=35.2
+req=(-11123.5,572.4,35.4) at=(-11123.5, 572.4, 35.4) terrainArea=5289 botArea=5289 vmap=35.24 grid=32.62 floorBelow=35.24 navZ=35.2
+req=(-11123.5,572.4,35.7) at=(-11123.5, 572.4, 35.7) terrainArea=5289 botArea=5289 vmap=35.24 grid=32.62 floorBelow=35.24 navZ=35.2
+req=(-11121.4,572.6,34.9) at=(-11121.4, 572.6, 34.9) terrainArea=5289 botArea=5289 vmap=34.63 grid=32.74 floorBelow=34.63 navZ=34.9
+req=(-11118,575,34.5) at=(-11118.0, 575.0, 34.5) terrainArea=40 botArea=40 vmap=33.13 grid=33.13 floorBelow=33.13 navZ=33.6
+req=(-11115,577,34) at=(-11115.0, 577.0, 34.0) terrainArea=40 botArea=40 vmap=33.52 grid=33.52 floorBelow=33.52 navZ=33.7
+req=(-11112,580,33.5) at=(-11113.1, 579.3, 33.9) terrainArea=40 botArea=40 vmap=33.90 grid=33.90 floorBelow=33.90 navZ=34.2
+req=(-11153.6,544.2,61.6) at=(-11153.6, 544.2, 61.6) terrainArea=5289 botArea=5289 vmap=61.56 grid=31.27 floorBelow=61.56 navZ=63.2
+req=(-11147.5,535.3,52.7) at=(-11147.5, 535.3, 52.7) terrainArea=5289 botArea=5289 vmap=52.64 grid=30.98 floorBelow=52.64 navZ=53.0
+req=(-11146.2,536.2,53.4) at=(-11146.2, 536.2, 53.4) terrainArea=5289 botArea=5289 vmap=53.36 grid=30.99 floorBelow=53.36 navZ=53.7
+# Descent before the fix (Server.log, archived Server-before-fix.log):
+# INFO Potion of Shrouding removed from Phillip (remove mode 2): area 40 zone 40 at (-11151.00, 551.17, 69.988); floor 70.072, vmap below z 69.526, grid 31.173

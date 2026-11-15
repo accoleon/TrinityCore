@@ -1,0 +1,10 @@
+# After the fix (852e3ce118): the exit line from the door outward, same probe. Area 40 starts past the WMO doorstep (~x -11116), unchanged.
+req=(-11119,574.5,34.8) at=(-11119.6, 575.2, 34.2) terrainArea=5289 botArea=5289 vmap=33.56 grid=33.05 floorBelow=33.56 navZ=33.7
+req=(-11116,577,34.4) at=(-11115.2, 572.3, 33.2) terrainArea=40 botArea=40 vmap=33.08 grid=33.08 floorBelow=33.08 navZ=33.4
+req=(-11113,579.5,34.2) at=(-11113.0, 579.5, 34.2) terrainArea=40 botArea=40 vmap=33.93 grid=33.93 floorBelow=33.93 navZ=34.2
+req=(-11107,584.5,35) at=(-11107.0, 584.5, 35.0) terrainArea=40 botArea=40 vmap=34.98 grid=34.98 floorBelow=34.98 navZ=35.2
+req=(-11104,586,35.5) at=(-11104.0, 586.0, 35.5) terrainArea=40 botArea=40 vmap=35.37 grid=35.37 floorBelow=35.37 navZ=35.6
+req=(-11100,588,36) at=(-11100.0, 588.0, 36.0) terrainArea=40 botArea=40 vmap=35.76 grid=35.76 floorBelow=35.76 navZ=36.0
+req=(-11097.36,589.39,36.72) at=(-11097.4, 589.4, 36.7) terrainArea=40 botArea=40 vmap=35.91 grid=35.91 floorBelow=35.91 navZ=36.3
+req=(-11118,575,34.5) at=(-11118.0, 575.0, 34.5) terrainArea=40 botArea=40 vmap=33.13 grid=33.13 floorBelow=33.13 navZ=33.6
+req=(-11115,577,34) at=(-11115.0, 577.0, 34.0) terrainArea=40 botArea=40 vmap=33.52 grid=33.52 floorBelow=33.52 navZ=33.7
