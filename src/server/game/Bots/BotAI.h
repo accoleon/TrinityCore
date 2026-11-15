@@ -594,6 +594,7 @@ private:
         int8 Side = 0;                // +1 left (counter-clockwise around the target), -1 right, 0 none
         bool WarnedBackward = false;  // one `face_hold backward_move` per cast
         float MaxHeadingDeg = 0.0f;   // the widest spline heading off the target bearing seen
+        float MaxCentreHeadingDeg = 0.0f;  // ... and off the arc's centre while strafing
         uint32 Segments = 0;          // strafe arcs launched
         float ArcCenterX = 0.0f, ArcCenterY = 0.0f;  // the target's position the arc circles
         bool ArcClipped = false;      // a collision cut the last arc short
