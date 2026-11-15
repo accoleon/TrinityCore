@@ -36,3 +36,17 @@
 12:10:49 .bots place Fanley 0 -11198 731 39.8 -> Bot 'Fanley' placed at (-11198.00, 731.00, 39.80) map 0 (exact point). 
 12:10:50 .bots guide stage Fanley 54 -> Bot 'Fanley' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 54 (index 114) 
 12:10:51 .bots place Fanley 0 -11198 731 39.8 -> Bot 'Fanley' placed at (-11198.00, 731.00, 39.80) map 0 (exact point). 
+## fix iteration 2 (418ae9062a): arm B Fanley + arm C Halsey
+12:15:28 .bots quest Fanley remove 26290 -> Bot 'Fanley' quest 26290 remove: status 0 (none) 
+12:15:29 .bots quest Fanley add 26290 -> Bot 'Fanley' quest 26290 add: status 3 (incomplete) 
+12:15:31 .bots aura Fanley 79528 remove -> aura 79528: absent 
+12:15:32 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+12:15:33 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+12:15:34 .bots aura Halsey 79528 remove -> aura 79528: absent 
+12:15:35 .bots place Fanley 0 -11198 731 39.8 -> Bot 'Fanley' placed at (-11198.00, 731.00, 39.80) map 0 (exact point). 
+12:15:37 .bots guide stage Fanley 54 -> Bot 'Fanley' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 54 (index 114) 
+12:15:38 .bots place Fanley 0 -11198 731 39.8 -> Bot 'Fanley' placed at (-11198.00, 731.00, 39.80) map 0 (exact point). 
+12:15:39 .bots place Halsey 0 -11145 555 36.8 -> Bot 'Halsey' placed at (-11145.00, 555.00, 36.80) map 0 (exact point). 
+12:15:40 .bots guide stage Halsey 54 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 54 (index 114) 
+12:15:41 .bots place Halsey 0 -11145 555 36.8 -> Bot 'Halsey' placed at (-11145.00, 555.00, 36.80) map 0 (exact point). 
+12:15:43 bots position Halsey -> Bot 'Halsey' is online at (-11150.0, 551.6, 40.0) map 0, orientation 3.85.   area: terrain area 5289 zone 40 (terrain map 1190); bot area 5289 zone 40   ground: vmap 31.16, no-vmap 31.16, from top 92.99; grid [52, 30]; flying 0 can_fly 0 swimming 0   navmesh (map 1190): nearest poly box 3 yd: poly at (-11150.0, 551.6, 40.2), 0.3 yd away   surface: 39.98 (under by 0.00, headroom 1), floor below 39.98; outdoors 0, wmo group 3427   underworld: no (floor below 39.98, top-down ground 92.99, poly within 5 yd 0.3 yd) 

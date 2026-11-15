@@ -715,7 +715,15 @@ bool BotTravelMgr::FindEntrance(Player* bot, float x, float y, float z, float& e
                 tries += fmt::format(" {:.0f}/{:.1f}:path{}", ring, turn, type);
                 continue;
             }
-            // Outward from the target: the first outdoor sample after the indoor ones, then ENTRANCE_OUT_YD on.
+            // Outward from the target: the first sample with open sky over it (no building in its column: the
+            // top-down surface there is outside any WMO interior, IndoorColumn) after the closed ones, then
+            // ENTRANCE_OUT_YD on. A sample of the path's own line can lie off the surface (under a flight of
+            // stairs, where the core can read the exterior shell's outdoor group), so its own reading is not used.
+            auto const open = [&](G3D::Vector3 const& p)
+            {
+                float const top = map->GetHeight(ps, p.x, p.y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+                return top > INVALID_HEIGHT && !BotSteer::IndoorColumn(map, ps, p.x, p.y, top);
+            };
             bool wasInside = false;
             float out = -1.0f;
             G3D::Vector3 at;
@@ -729,12 +737,18 @@ bool BotTravelMgr::FindEntrance(Player* bot, float x, float y, float z, float& e
                     G3D::Vector3 const p = a + (b - a) * (float(k) / float(n));
                     if (out < 0.0f)
                     {
-                        if (BotSteer::IndoorsAt(map, ps, p.x, p.y, p.z))
+                        bool const isOpen = open(p);
+                        if (!isOpen)
                             wasInside = true;
                         else if (wasInside)
                         {
                             out = 0.0f;
                             at = p;
+                            // What the core reads on the path's own point (the earlier rule's verdict), for the report.
+                            PositionFullTerrainStatus st;
+                            map->GetFullTerrainStatusForPosition(ps, p.x, p.y, p.z, st);
+                            why = fmt::format("exit ({:.1f}, {:.1f}, {:.1f}) on the walk out from ({:.0f}, {:.0f}); its point reads group {} outdoors {}",
+                                p.x, p.y, p.z, ox, oy, st.wmoLocation ? st.wmoLocation->GroupId : -1, uint32(st.outdoors));
                         }
                         continue;
                     }
@@ -744,7 +758,7 @@ bool BotTravelMgr::FindEntrance(Player* bot, float x, float y, float z, float& e
             }
             if (!wasInside)
             {
-                why = "the walk from the target never goes indoors";
+                why = "the walk from the target never goes under a building";
                 return false;
             }
             if (out < 0.0f)
@@ -867,6 +881,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     // the door: the leg goes to the outdoor end of the walk in, when that is still a flight's distance away.
     float endX = x, endY = y, endZ = z;
     bool entrance = false;
+    std::string entranceWhy;
     if (!plan.Ok && plan.TargetIndoors)
     {
         std::string why;
@@ -878,8 +893,9 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
                 plan.Refusal, endX, endY, endZ, entranceYd, minDist).c_str());
         plan = PlanFlightLine(bot, endX, endY, endZ);
         if (!plan.Ok)
-            return refuse(fmt::format("to the entrance ({:.1f}, {:.1f}, {:.1f}): {}", endX, endY, endZ, plan.Refusal).c_str());
+            return refuse(fmt::format("to the entrance ({:.1f}, {:.1f}, {:.1f}): {}; {}", endX, endY, endZ, plan.Refusal, why).c_str());
         entrance = true;
+        entranceWhy = why;
         leg.EndX = endX;
         leg.EndY = endY;
         leg.EndZ = endZ;
@@ -912,7 +928,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         BotEvent ev = flyLeg("launched");
         ev.Real("dist", len).Real("cruise_z", cruise).UInt("capability", cap->ID);
         if (entrance)
-            ev.Str("end", "entrance").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ);
+            ev.Str("end", "entrance").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ).Str("entrance", entranceWhy);
         ev.Emit();
     }
     float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);
