@@ -454,14 +454,15 @@ void BotVendorMgr::EnsureYakGranted(Player* bot)
 {
     WorldSession* session = bot->GetSession();
     CollectionMgr* collection = session ? session->GetCollectionMgr() : nullptr;
-    if (!collection || collection->GetAccountMounts().contains(YAK_MOUNT_SPELL))
+    if (!collection || bot->HasSpell(YAK_MOUNT_SPELL))
         return;
-    // Warband grant, once per bnet account; the verdict is the collection, not AddMount's return value.
-    // Each online session holds its own CollectionMgr (loaded at its login), so a session that does not
-    // list the mount yet records it through the same AddMount, which also teaches that character.
+    // CollectionMgr::AddMount records the mount for the warband (a no-op when it is listed) and teaches
+    // the current character through TrinityCore's own path. A session whose login did not teach it
+    // (its collection holds the row, the character lacks the spell) is taught by the same call.
+    bool const listed = collection->GetAccountMounts().contains(YAK_MOUNT_SPELL);
     collection->AddMount(YAK_MOUNT_SPELL, MOUNT_STATUS_NONE);
     BotEvent("Items", "vendor", "mount_granted").Bot(bot).Str("how", "mount").UInt("spell", YAK_MOUNT_SPELL)
-        .Bool("in_collection", collection->GetAccountMounts().contains(YAK_MOUNT_SPELL)).Emit();
+        .Bool("was_listed", listed).Bool("known", bot->HasSpell(YAK_MOUNT_SPELL)).Emit();
 }
 
 void BotVendorMgr::EndSummon(Player* bot, BotState& st, char const* phase, char const* why, Creature* vendor)
