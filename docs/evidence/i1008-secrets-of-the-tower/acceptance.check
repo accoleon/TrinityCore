@@ -1,0 +1,12 @@
+# Item 1008: quest 26290 'Secrets of the Tower' on Halsey (run with: observe slice-i1008 check --since-boot <this file>, after saveall)
+# (b) the scene's say lines: Helix Gearbreaker 42655 (4 lines) and the Shadowy Figure 42662 (5 lines)
+log "AreaTrigger 5994 enter is using SmartTrigger script" >= 1
+log "SMART_ACTION_TALK: talker: Helix Gearbreaker" >= 4
+log "SMART_ACTION_TALK: talker: Shadowy Figure" >= 5
+log "SMART_ACTION_CAST:: .*casts spell 64446" >= 1
+# (c)+(d) credited and turned in to Agent Kearnen
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Halsey' AND r.quest=26290" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Halsey' AND q.quest=26290" == 0
+# the scene rows the updater applied
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=4266200 AND source_type=9" == 26
+db world "SELECT COUNT(*) FROM areatrigger_scripts WHERE entry=5994 AND ScriptName='SmartTrigger'" == 1
