@@ -717,9 +717,9 @@ class spell_westfall_potion_of_shrouding : public AuraScript
         std::list<Creature*> figures;
         player->GetCreatureListWithEntryInGrid(figures, NpcShadowyFigure, 60.0f);
         for (Creature* figure : figures)
-            if (figure->IsAlive() && figure->GetOwnerGUID() == player->GetGUID())
+            if (figure->IsAlive() && figure->ToTempSummon() && figure->ToTempSummon()->GetSummonerGUID() == player->GetGUID())
             {
-                TC_LOG_INFO("scripts.westfall", "Potion of Shrouding on {} in areatrigger 5994: Shadowy Figure {} already present, no second scene", player->GetName(), figure->GetGUID().ToString());
+                TC_LOG_INFO("scripts.westfall", "Potion of Shrouding on {} in areatrigger 5994: Shadowy Figure {} already present ({} within 60 yd), no second scene", player->GetName(), figure->GetGUID().ToString(), figures.size());
                 return;
             }
 

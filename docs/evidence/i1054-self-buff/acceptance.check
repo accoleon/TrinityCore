@@ -4,3 +4,10 @@ db "SELECT CONCAT(kind, ':', arg1, ':', negate) FROM bot_condition WHERE owner =
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE r.quest = 26290 AND c.name = 'Halsey'" == 1
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE r.quest = 26290 AND c.name = 'Fanley'" == 1
 db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE c.name IN ('Halsey', 'Fanley') AND s.reason = 'step_kills_bot'" == 0
+
+# Second run: Potion of Shrouding aura applied inside areatrigger 5994 (zone_westfall.cpp spell_westfall_potion_of_shrouding), Server.log of the current boot.
+log Server.log "Potion of Shrouding on Phillip in areatrigger 5994: running the trigger script" >= 1
+log Server.log "Potion of Shrouding on Phillip in areatrigger 5994: Shadowy Figure .* already present \(1 within 60 yd\), no second scene" >= 1
+log Server.log "caster=Phillip spell=79528" >= 3
+db world "SELECT ScriptName FROM spell_script_names WHERE spell_id = 79528" == spell_westfall_potion_of_shrouding
+db world "SELECT state FROM updates WHERE name = '2026_11_15_01_world_secrets_tower_aura_start.sql'" == RELEASED
