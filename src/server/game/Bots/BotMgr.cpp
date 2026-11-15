@@ -65,6 +65,7 @@
 #include "MovementPackets.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
+#include "PhasingHandler.h"
 #include "ScenePackets.h"
 #include "Opcodes.h"
 #include "PartyPackets.h"
@@ -516,6 +517,48 @@ void BotMgr::BuildAreaTriggerIndex()
         ++count;
     }
     TC_LOG_INFO("server.loading", ">> Bot area-trigger stand-in: indexed {} AreaTrigger.db2 entries on {} maps", count, _areaTriggerIndex.size());
+}
+
+void BotMgr::FindAreaTriggersAt(Player const* bot, uint32 mapId, float x, float y, float z, std::vector<AreaTriggerEntry const*>& out) const
+{
+    auto const itr = _areaTriggerIndex.find(mapId);
+    if (itr == _areaTriggerIndex.end())
+        return;
+    Position const point(x, y, z);
+    for (IndexedAreaTrigger const& indexed : itr->second)
+    {
+        if (x < indexed.MinX || x > indexed.MaxX || y < indexed.MinY || y > indexed.MaxY)
+            continue;
+        AreaTriggerEntry const* at = indexed.Entry;
+        // Player::IsInAreaTrigger's tests, made for a unit at \a point instead of the player's own position.
+        if (bot && (at->PhaseID || at->PhaseGroupID || at->PhaseUseFlags)
+            && !PhasingHandler::InDbPhaseShift(bot, at->PhaseUseFlags, at->PhaseID, at->PhaseGroupID))
+            continue;
+        Position const atPos(at->Pos.X, at->Pos.Y, at->Pos.Z, at->BoxYaw);
+        bool inside = false;
+        switch (at->GetShapeType())
+        {
+            case AreaTriggerShapeType::Sphere:
+                inside = point.IsInDist(&atPos, at->Radius);
+                break;
+            case AreaTriggerShapeType::Box:
+                inside = point.IsWithinBox(atPos, at->BoxLength / 2.f, at->BoxWidth / 2.f, at->BoxHeight / 2.f);
+                break;
+            case AreaTriggerShapeType::Polygon:
+            {
+                AreaTriggerPolygon const* polygon = sObjectMgr->GetAreaTriggerPolygon(at->ID);
+                inside = polygon && !(polygon->Height && z > at->Pos.Z + *polygon->Height) && point.IsInPolygon2D(atPos, polygon->Vertices);
+                break;
+            }
+            case AreaTriggerShapeType::Cylinder:
+                inside = point.IsWithinVerticalCylinder(atPos, at->Radius, at->BoxHeight);
+                break;
+            default:
+                break;
+        }
+        if (inside)
+            out.push_back(at);
+    }
 }
 
 namespace
