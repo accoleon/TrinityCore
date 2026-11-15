@@ -4199,7 +4199,8 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
 namespace
 {
     constexpr uint32 BOT_FACE_HOLD_STRAFE_POINT = 0x46484C44;  // the strafe's point-move id
-    constexpr float BOT_FACE_HOLD_STRAFE_DEG = 85.0f;          // off the facing: a forward-diagonal strafe
+    constexpr float BOT_FACE_HOLD_STRAFE_DEG = 87.0f;          // off the facing: a forward-diagonal strafe
+    constexpr float BOT_FACE_HOLD_REAIM_DEG = 88.5f;           // re-aimed once the turn carries it past this
     constexpr float BOT_FACE_HOLD_MIN_SEGMENT = 1.0f;          // yd
 
     float AngleOffDeg(float a, float b)
@@ -4572,9 +4573,11 @@ void BotAI::UpdateFaceHold()
 
             me->SetOrientation(me->GetAbsoluteAngle(target));
 
-            // Re-aim the strafe once the turn toward the target has carried it past 87 degrees off
-            // the new facing (it starts at `BOT_FACE_HOLD_STRAFE_DEG`), or when it ran out.
-            if (_faceHold.Strafe && (FaceHoldHeadingDeg(target) < 0.0f || FaceHoldHeadingDeg(target) > 87.0f
+            // Re-aim the strafe once the turn toward the target has carried it past
+            // `BOT_FACE_HOLD_REAIM_DEG` off the new facing (it starts at `BOT_FACE_HOLD_STRAFE_DEG`;
+            // the gap is the forward bias that keeps the per-tick sample at or under 90 degrees, and
+            // what the bot walks toward its target with), or when it ran out.
+            if (_faceHold.Strafe && (FaceHoldHeadingDeg(target) < 0.0f || FaceHoldHeadingDeg(target) > BOT_FACE_HOLD_REAIM_DEG
                 || me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE))
             {
                 if (!IssueFaceHoldStrafe(target))
