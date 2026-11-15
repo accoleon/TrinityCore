@@ -257,6 +257,13 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
         return false;
     st.NextCheckMs = now + CHECK_INTERVAL_MS;
 
+    // Item 1014: junk no vendor takes is destroyed as soon as the bags reach the critical threshold. It moves
+    // nothing, so it runs ahead of the travel gates below and of UpdateCritical's yak gates: a bot keeps its
+    // route mount between steps (and across a relog), and a mounted or flying bot never reaches the yak check.
+    if (!bot->IsBeingTeleported() && bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory)
+        <= uint32(sConfigMgr->GetIntDefault("Bot.Vendor.CriticalFreeSlots", 2)))
+        BotLootMgr::DiscardJunk(bot, "critical");
+
     // The last outdoor ground spot: where a critical bot that finds itself indoors walks back to.
     if (st.HaveOut && st.OutMap != bot->GetMapId())
         st.HaveOut = false;
@@ -603,15 +610,10 @@ bool BotVendorMgr::UpdateCritical(Player* bot, BotState& st, uint32 now)
     uint32 const critFree = sConfigMgr->GetIntDefault("Bot.Vendor.CriticalFreeSlots", 2);
     uint64 repairCost = 0, cheapest = 0;
     uint32 const minPct = MinDurabilityPct(bot, repairCost, &cheapest);
-    uint32 freeSlots = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);
+    uint32 const freeSlots = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);
     bool const lowDurability = minPct <= critPct;
-    bool fullBags = freeSlots <= critFree;
-    // Item 1014: junk no vendor takes is destroyed first; the trip is for what is left.
-    if (fullBags && BotLootMgr::DiscardJunk(bot, "critical"))
-    {
-        freeSlots = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);
-        fullBags = freeSlots <= critFree;
-    }
+    // Item 1014: Update has already destroyed the junk no vendor takes; the trip is for what is left.
+    bool const fullBags = freeSlots <= critFree;
     if (!lowDurability && !fullBags)
         return false;
 
