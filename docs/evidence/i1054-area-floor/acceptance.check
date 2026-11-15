@@ -1,0 +1,6 @@
+# Item 1054, third run: the area of a unit inside Mortwake's Tower (5289) no longer reads Westfall (40) under a WMO floor.
+# Server.log of the boot running 852e3ce118 (TerrainMgr.cpp WMO query at z + Z_OFFSET_FIND_HEIGHT).
+# Phillip drank on the top floor (10:09:00 PST), got the 26290 credit (10:09:51), walked down and out, turned in to Agent Kearnen 7024 (10:10:28).
+log Server.log "Potion of Shrouding removed from Phillip \(remove mode 2\)" == 1
+log Server.log "Potion of Shrouding removed from Phillip \(remove mode 2\): area 40 zone 40 at \(-11097\.36, 589\.39, 36\.721\); floor 35\.910, vmap below z 35\.910, grid 35\.910" == 1
+log Server.log "Potion of Shrouding on Phillip in areatrigger 5994" >= 1
