@@ -138,11 +138,13 @@ namespace
     /// gameobject or item to act on - whose `|goto` names Zygor's `< N` (`arrive_radius`) is reached within N yd
     /// in 2D, the way Zygor measures it ("Launch Yourself Onto the Deck of the Forsaken Ship |goto ... < 30" lands
     /// the bot on the deck, 29 yd and a deck above the guide's point).
-    bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y)
+    /// Item 1059: and on the ground, on the point's floor (BotTravelMgr::OnTargetFloor: not in the air, within 3 yd of
+    /// the resolved floor) - a bot flying over Mortwake's Tower's door was inside the 10 yd radius at z 44.5.
+    bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y, float z)
     {
         return step.Action == BotGuideAction::Objective && step.ArriveRadius > 0.0f && !step.InstanceMap
             && step.ObjectiveIndex < 0 && !step.NpcId && !step.GameObjectId && !step.ItemId
-            && bot->GetExactDist2d(x, y) <= step.ArriveRadius;
+            && bot->GetExactDist2d(x, y) <= step.ArriveRadius && BotTravelMgr::OnTargetFloor(bot, x, y, z);
     }
 
 
@@ -6454,6 +6456,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // action (a walk, an attack) in the same tick.
     if (DriveTeleportObjectExit(bot, state))
         return;
+    if (WalkInFirst(bot, state, step))
+    {
+        state.RestExit = "walk in";
+        return;
+    }
     StartStepTravel(bot, state, step);
 
     if (bot->HasUnitState(UNIT_STATE_CASTING))
@@ -7541,6 +7548,9 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
 
         if (!satisfied)
             break;                              // the live frontier: stop here
+        // Item 1059: a `|walk` row is walked through, not skipped, while a row after it still needs doing.
+        if (step.ForceWalk && ForceWalkLeadsIn(bot, state, state.Step, questId))
+            break;
 
         if (step.QuestId)
             state.CurrentQuest = step.QuestId;
@@ -9116,6 +9126,106 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     MoveToArriving(bot, state, x, y, z, BOT_ARRIVE_RANGE);
 }
 
+bool BotQuestMgr::HoldForLanding(Player* bot, State& state)
+{
+    if (!BotTravelMgr::InAir(bot))
+        return false;
+    if (bot->IsFlying() && !bot->IsInFlight() && bot->movespline->Finalized())
+    {
+        float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
+            bot->GetPositionZ(), true, 200.0f);
+        if (ground > INVALID_HEIGHT)
+            MoveToArriving(bot, state, bot->GetPositionX(), bot->GetPositionY(), ground, BOT_ARRIVE_RANGE, /*allowFly*/ false, "land");
+    }
+    return true;
+}
+
+bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& step)
+{
+    constexpr uint32 WALK_IN_CHECK_MS = 1000;
+    constexpr uint32 WALK_IN_ROWS = 8;          // the `|walk` row is this close before the step
+    constexpr float WALK_IN_KEEP_YD = 40.0f;    // a bot that passed the row stays passed this close to it
+    if (!state.Route || step.ForceWalk || !step.HasCoordinate() || step.InstanceMap || bot->GetVehicle() || bot->GetTransport()
+        || !bot->IsAlive())
+        return false;
+    uint32 const now = getMSTime();
+    if (state.WalkInRoute != state.Route || state.WalkInStep != state.Step)
+    {
+        state.WalkInRoute = state.Route;
+        state.WalkInStep = state.Step;
+        state.WalkInRow = -1;
+        state.WalkInIndoor = false;
+        state.WalkInActive = false;
+        state.WalkInPassed = false;
+        state.WalkInCheckMs = 0;
+        for (uint32 i = state.Step; i-- > 0 && state.Step - i <= WALK_IN_ROWS;)
+        {
+            BotGuideStep const& row = state.Route->Steps[i];
+            if (!row.ForceWalk)
+                continue;
+            float x, y, z, fx, fy, fz;
+            if (!row.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
+                || !sBotGuideMgr->ResolveCoordinate(bot, row, fx, fy, fz))
+                break;
+            state.WalkInRow = int32(i);
+            state.WalkInIndoor = BotSteer::IndoorColumn(bot->GetMap(), bot->GetPhaseShift(), x, y, z);
+            state.WalkInX = fx;
+            state.WalkInY = fy;
+            state.WalkInZ = fz;
+            state.WalkInRadius = row.ArriveRadius > 0.0f ? row.ArriveRadius : BOT_ARRIVE_RANGE;
+            break;
+        }
+    }
+    if (state.WalkInRow < 0 || !state.WalkInIndoor)
+        return false;
+
+    bool const atRow = bot->GetExactDist2d(state.WalkInX, state.WalkInY) <= state.WalkInRadius
+        && BotTravelMgr::OnTargetFloor(bot, state.WalkInX, state.WalkInY, state.WalkInZ);
+    if (atRow)
+    {
+        if (state.WalkInActive)
+            GuideEv("step", "walk_in", bot, state).Str("phase", "passed").UInt("row", uint32(state.WalkInRow))
+                .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Emit();
+        state.WalkInActive = false;
+        state.WalkInPassed = true;
+        return false;
+    }
+    if (!state.WalkInActive)
+    {
+        if (state.WalkInCheckMs && getMSTimeDiff(state.WalkInCheckMs, now) < WALK_IN_CHECK_MS)
+            return false;
+        state.WalkInCheckMs = now;
+        if (state.WalkInPassed && bot->GetExactDist2d(state.WalkInX, state.WalkInY) <= WALK_IN_KEEP_YD)
+            return false;
+        if (BotSteer::IndoorsAt(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()))
+            return false;
+        state.WalkInActive = true;
+        state.WalkInPassed = false;
+        GuideEv("step", "walk_in", bot, state).Str("phase", "begin").UInt("row", uint32(state.WalkInRow))
+            .Real("row_x", state.WalkInX).Real("row_y", state.WalkInY).Real("row_z", state.WalkInZ)
+            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Emit();
+    }
+    MoveToArriving(bot, state, state.WalkInX, state.WalkInY, state.WalkInZ, state.WalkInRadius, /*allowFly*/ true, "walk_in", nullptr,
+        BotArriveMetric::Horizontal);
+    return true;
+}
+
+bool BotQuestMgr::ForceWalkLeadsIn(Player* bot, State const& state, uint32 index, uint32 lastQuest) const
+{
+    constexpr uint32 LEAD_ROWS = 8;
+    uint32 const limit = std::min<uint32>(index + 1 + LEAD_ROWS, uint32(state.Route->Steps.size()));
+    for (uint32 i = index + 1; i < limit; ++i)
+    {
+        BotGuideStep const& row = state.Route->Steps[i];
+        if (row.ForceWalk)
+            break;
+        uint32 const quest = row.QuestId ? row.QuestId : lastQuest;
+        if (!quest || !IsStepSatisfied(bot, row, quest))
+            return true;
+    }
+    return false;
+}
+
 BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly,
     char const* caller, BotSteer::Issue* issue, BotArriveMetric metric)
 {
@@ -9124,7 +9234,9 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
         ? BotTravelMgr::HorizontalDistance(bot, Position(x, y, z))
         : bot->GetDistance(x, y, z);
     // Item 958: a horizontal arrival also needs the bot on the target's floor (BotTravelMgr::OnTargetFloor).
-    if (distance <= arrivalRange && (metric != BotArriveMetric::Horizontal || BotTravelMgr::OnTargetFloor(bot, x, y, z)))
+    // Item 1059: either metric arrives on the ground only (OnTargetFloor answers false in the air).
+    if (distance <= arrivalRange && (metric != BotArriveMetric::Horizontal || BotTravelMgr::OnTargetFloor(bot, x, y, z))
+        && !BotTravelMgr::InAir(bot))
     {
         sBotTravelMgr->NoteArrival(bot);
         return BotMoveOutcome::Arrived;
@@ -10259,7 +10371,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
 
     if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
         return;                                             // already there: no travel
-    if (WithinStepArriveRadius(bot, step, x, y))
+    if (WithinStepArriveRadius(bot, step, x, y, z))
         return;                                             // item 705: inside the guide's arrive radius
 
     // Item 751: the router owns every leg - one plan per step, started as a routed trip (an all-walk plan too).
@@ -12759,6 +12871,8 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     ++state.PaidGossipAttempts;
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
     // The click's cast carries no trigger flags: a mounted bot is refused SPELL_FAILED_NOT_MOUNTED.
+    if (HoldForLanding(bot, state))
+        return true;    // item 1059: no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     best->HandleSpellClick(bot);
@@ -12892,6 +13006,8 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         int32 const before = GetQuestObjectiveTotal(bot, questId);
         // The click's cast (Unit::HandleSpellClick's seat -1 path) carries no trigger flags: a mounted bot is refused
         // SPELL_FAILED_NOT_MOUNTED, as on a quest-vehicle ride click.
+        if (HoldForLanding(bot, state))
+            return true;    // item 1059: no dismount in the air: wait for the landing
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
         npc->HandleSpellClick(bot);
@@ -14349,15 +14465,15 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         bool atPoint = false;
         if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
             DiagStep(bot, state, "objective coordinate could not be resolved");
-        else if (WithinStepArriveRadius(bot, step, x, y))
+        else if (WithinStepArriveRadius(bot, step, x, y, z))
         {
             atPoint = true;
             DiagStep(bot, state, "objective hint reached within the guide's arrive radius",
                 Trinity::StringFormat("{:.1f} yd (2D) of {:.0f}", bot->GetExactDist2d(x, y), step.ArriveRadius));
         }
-        else if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        else if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE || BotTravelMgr::InAir(bot))
         {
-            WalkToTarget(bot, state, x, y, z);
+            WalkToTarget(bot, state, x, y, z);   // item 1059: the point is reached on the ground
             return;
         }
         else
@@ -16258,6 +16374,8 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
     if (bot->isMoving())
         bot->StopMoving();
     bot->SetInFront(target);
+    if (HoldForLanding(bot, state))
+        return true;    // item 1059: no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
@@ -16369,6 +16487,8 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
 
     if (bot->isMoving())
         bot->StopMoving();
+    if (HoldForLanding(bot, state))
+        return true;    // item 1059: no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     SpellCastTargets targets;
@@ -16513,6 +16633,8 @@ bool BotQuestMgr::UseSummonItemNear(Player* bot, State& state, uint32 questId, u
         bot->GetMotionMaster()->MoveIdle();
     if (bot->isMoving())
         bot->StopMoving();
+    if (HoldForLanding(bot, state))
+        return true;    // item 1059: no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     bot->SetInFront(target);
@@ -16699,6 +16821,8 @@ bool BotQuestMgr::DoSelfBuffUse(Player* bot, State& state, BotGuideStep const& s
         return true;
     }
 
+    if (HoldForLanding(bot, state))
+        return true;    // item 1059: no dismount in the air: wait for the landing
     if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
         BotTravelMgr::Dismount(bot);
     // The item's cooldown or the global cooldown is a wait, not a failed use.
@@ -16786,6 +16910,8 @@ bool BotQuestMgr::KeepSelfBuffUp(Player* bot, State& state, BotGuideStep const& 
         return false;
     if (!bot->GetSpellHistory()->IsReady(spellInfo, item->GetEntry()) || bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
         return false;
+    if (BotTravelMgr::InAir(bot))
+        return false;   // item 1059: no dismount in the air; the travel lands it first
     if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
@@ -16920,6 +17046,8 @@ int32 BotQuestMgr::WalkAndUseSceneItem(Player* bot, State& state, BotGuideStep c
         return 0;
     }
 
+    if (HoldForLanding(bot, state))
+        return 0;       // item 1059: no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     if (bot->isMoving())
@@ -17240,6 +17368,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                     WalkToTarget(bot, state, at->Pos.X, at->Pos.Y, at->Pos.Z);
                     return true;
                 }
+                if (HoldForLanding(bot, state))
+                    return true;    // item 1059: no dismount in the air: wait for the landing
                 if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
                     BotTravelMgr::Dismount(bot);
                 if (bot->isMoving())
@@ -17577,6 +17707,8 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
 
     // A bot arriving on its travel mount: the core refuses a mounted cast (SPELL_FAILED_NOT_MOUNTED) of a
     // spell without SPELL_ATTR0_ALLOW_WHILE_MOUNTED. Dismount, as the quest-item paths do, before casting.
+    if (HoldForLanding(bot, state))
+        return true;    // item 1059: no dismount in the air: wait for the landing
     if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !castInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
@@ -17672,6 +17804,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
                 return true;
             state.LastItemUseMs = now;
             state.ItemSelfCastMs = now;
+            if (HoldForLanding(bot, state))
+                return true;    // item 1059: no dismount in the air: wait for the landing
             if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
                 BotTravelMgr::Dismount(bot);
             bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
@@ -17737,6 +17871,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         // A mounted player cannot cast the item's on-use spell (mounted bots were
         // refused every quest item with SPELL_FAILED_NOT_MOUNTED), so step off the
         // mount first.
+        if (HoldForLanding(bot, state))
+            return true;    // item 1059: no dismount in the air: wait for the landing
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
 
@@ -17837,6 +17973,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
 
             // A mounted player cannot cast the item's on-use spell (see the note on the target
             // path above), so step off the mount first.
+            if (HoldForLanding(bot, state))
+                return true;    // item 1059: no dismount in the air: wait for the landing
             if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
                 BotTravelMgr::Dismount(bot);
 

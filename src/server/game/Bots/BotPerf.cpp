@@ -66,6 +66,7 @@ char const* Name(Id id)
         case Id::BotActivity:           return "bot_activity";
         case Id::WalkValidate:          return "walk_validate";
         case Id::KeepOnSurface:         return "keep_on_surface";
+        case Id::SurfacePath:           return "surface_path";
         case Id::COUNT:                 break;
     }
     return "unknown";

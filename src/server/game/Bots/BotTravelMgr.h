@@ -131,8 +131,12 @@ public:
     /// Item 958: true when \a bot stands on the floor of (x, y, z): its z is within ARRIVE_FLOOR_YD of z, or of the
     /// floor the map finds below z (a target z floating above open ground resolves to that ground). A bot on a deck
     /// above a target in the hold, or below a target on a bridge, is not on its floor. A flying, swimming,
-    /// transported or vehicle-seated bot, and a target whose floor is unknown, count as on it.
+    /// swimming, transported or vehicle-seated bot, and a target whose floor is unknown, count as on it. Item 1059: a bot in
+    /// the air (InAir) is on no floor: a step point is arrived at on the ground.
     static bool OnTargetFloor(Unit const* bot, float x, float y, float z);
+    /// Item 1059: \a bot is in the air - flying (an air leg sets MOVEMENTFLAG_FLYING), on a taxi flight, or falling. A
+    /// transported or vehicle-seated bot is not.
+    static bool InAir(Unit const* bot);
 
     // ---- The router executor (items 748, 751) ---------------------------------------------------------
     /// One planned hop: an edge of `bot_travel_edge`, in the direction used.
@@ -287,10 +291,10 @@ private:
     /// X/Y/Z: the target the caller asked for (the same-target key); EndX/EndY/EndZ: where the leg is flown to - the
     /// target, or (item 1059) the outdoor end of the walk into the building the target is inside.
     struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0; };
-    /// Item 1059: the outdoor point a walk into a building starts from - a navmesh walk from the indoor target (x, y, z)
-    /// out to open ground on the bot's side (rings of 40/60/80 yd), the first outdoor sample after the indoor ones, a
-    /// few yards on. False (with \a why) when no such walk is found.
-    bool FindEntrance(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const;
+    /// Item 1059: the point a leg to an indoor target (x, y, z) is cut back to: on the leg's approach line (target ->
+    /// bot), within 40 yd of the target, the first with open sky over it and a navmesh polygon under it. False (with
+    /// \a why) when there is none.
+    bool CutBackToOpenSky(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const;
     std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
 
     /// Per-bot mount bookkeeping: the summon spell the bot can use here (`0` = no
