@@ -23,6 +23,7 @@
 #include "ObjectGuid.h"
 #include <mutex>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 class Creature;
@@ -53,6 +54,9 @@ public:
 
     BotVendorMgr(BotVendorMgr const&) = delete;
     BotVendorMgr& operator=(BotVendorMgr const&) = delete;
+
+    /// Grand Expedition Yak: the critical-trip mount. Its seat-1 passenger (Cousin Slowhands 62822) is the vendor.
+    static constexpr uint32 YAK_MOUNT_SPELL = 122708;
 
     struct Spawn
     {
@@ -91,20 +95,30 @@ private:
         ObjectGuid::LowType VendorSpawn = 0;
         uint32 StartMs = 0;
         ObjectGuid::LowType PassedSpawn = 0; // the last vendor logged as off the way (one line per vendor)
+        bool Summoning = false;     // the yak was cast; waiting for the seated vendor
+        uint32 SummonMs = 0;
+        uint32 CriticalBackoffUntilMs = 0;
+        bool CriticalBackedOff = false;
     };
     struct Visit
     {
         uint32 AtMs = 0;
         uint32 LeftSurplus = 0;     // sellable items the visit left behind
         uint64 LeftRepairCost = 0;  // repair cost the visit left behind
+        bool Unreachable = false;   // the vendor could not be reached in 3D: no revisit within REVISIT_MS
     };
 
-    void DoVisit(Player* bot, Creature* vendor, BotState& st);
+    void DoVisit(Player* bot, Creature* vendor, BotState& st, char const* how = "vendor");
+    bool UpdateCritical(Player* bot, BotState& st, uint32 now);
+    void EndSummon(Player* bot, BotState& st, char const* phase, char const* why, Creature* vendor);
+    bool BuyBag(Player* bot, Creature* vendor);
+    void EnsureYakGranted(Player* bot);
 
     // _byMap is built once in Load() at startup and only read afterwards: no lock.
     std::unordered_map<uint32, std::vector<Spawn>> _byMap;
     std::mutex _stateMutex; // guards _state and _visits (map-update threads)
     std::unordered_map<ObjectGuid, BotState> _state;
+    std::unordered_set<uint32> _yakGranted; // bnet accounts already given the yak (under _stateMutex)
     std::unordered_map<ObjectGuid, std::unordered_map<ObjectGuid::LowType, Visit>> _visits;
 };
 

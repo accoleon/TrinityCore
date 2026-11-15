@@ -1425,7 +1425,7 @@ public:
         return true;
     }
 
-    // .bots set <bot> hp <pct> | power <powerType> <value> | unaura <spellId>
+    // .bots set <bot> hp <pct> | power <powerType> <value> | unaura <spellId> | durability <lossPct> | money <copper>
     static Player* FindStagedBot(ChatHandler* handler, std::string_view botName)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
@@ -1641,9 +1641,13 @@ public:
             bot->SetPower(Powers(a), int32(*b));
         else if (what == "unaura")
             bot->RemoveAurasDueToSpell(a);
+        else if (what == "durability") // the death path: every equipped item loses `a` percent
+            bot->DurabilityLossAll(std::min<uint32>(a, 100) / 100.0, false);
+        else if (what == "money") // ModifyMoney(+a copper)
+            bot->ModifyMoney(int64(a));
         else
         {
-            handler->SendSysMessage("Usage: .bots set <bot> hp <pct> | power <type> <value> | unaura <spellId>");
+            handler->SendSysMessage("Usage: .bots set <bot> hp <pct> | power <type> <value> | unaura <spellId> | durability <lossPct> | money <copper>");
             handler->SetSentErrorMessage(true);
             return false;
         }

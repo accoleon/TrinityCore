@@ -17,6 +17,7 @@
 
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
+#include "BotVendorMgr.h"
 #include "BotEventLog.h"
 #include "BotRouter.h"
 #include "BotGuideCondition.h"
@@ -85,13 +86,6 @@ namespace
 
     /// Level from which a mount is reachable (Apprentice Riding).
     constexpr uint8 MOUNT_MIN_LEVEL = 10;
-
-    /// Apprentice Riding: the riding skill value a level-10 character's client
-    /// grants, and the value the core compares a mount capability's
-    /// `ReqRidingSkill` against (`Unit::GetMountCapability`). Journeyman (level 20)
-    /// is the second tier.
-    constexpr uint16 MOUNT_RIDING_SKILL = 75;
-    constexpr uint16 MOUNT_JOURNEYMAN_RIDING_SKILL = 150;
 
     /// How often a bot's riding/mount state is checked (the mount lookup scans the
     /// mount store for one it can actually summon, so it is not a per-tick cost).
@@ -477,21 +471,9 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
         nextCheck = now + MOUNT_CHECK_INTERVAL_MS;
     }
 
-    // Riding is a *fallback*: the client's own data already gives a level-10
-    // character the riding skill and the mount spells it rewards (verified live -
-    // a fresh level-12 bot had SKILL_RIDING 150 and knew the ground mount spell
-    // 458 without any bot-side grant), so this only fills the gap for a character
-    // the data did not. The value is the tier the client teaches at this level
-    // (Apprentice from 10, Journeyman from 20), because the *skill value* is what
-    // `Unit::GetMountCapability` compares a capability's `ReqRidingSkill` against.
-    uint16 const targetRiding = bot->GetLevel() >= 20 ? MOUNT_JOURNEYMAN_RIDING_SKILL : MOUNT_RIDING_SKILL;
-    uint16 const riding = bot->GetSkillValue(SKILL_RIDING);
-    if (riding < targetRiding)
-    {
-        bot->SetSkill(SKILL_RIDING, targetRiding > MOUNT_RIDING_SKILL ? 2 : 1, targetRiding, targetRiding);
-        BotEvent("Travel", "executor", "mount_ability").Bot(bot).Str("what", "riding_granted").UInt("skill_from", riding)
-            .UInt("skill_to", bot->GetSkillValue(SKILL_RIDING)).Emit();
-    }
+    // Riding and the mount spells it rewards are TrinityCore's own grants (Player::LearnDefaultSkills
+    // teaches Riding at level 10; CollectionMgr::LoadMounts teaches every warband mount at login and
+    // AddMount teaches the current character), so nothing is granted per bot here.
 
     // Item 472: Skyriding Basics is taught by the 12.x client at level 10 (SpellLevels
     // BaseLevel 10). Its mount capabilities need it *known* (ReqSpellKnownID) and the
@@ -523,8 +505,6 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
                 if (collection->GetAccountMounts().contains(BOT_MOUNT_SPELL))
                     BotEvent("Travel", "executor", "mount_ability").Bot(bot).Str("what", "warband_mount_granted").UInt("spell", BOT_MOUNT_SPELL).Emit();
             }
-    if (!bot->HasSpell(BOT_MOUNT_SPELL))
-        bot->LearnSpell(BOT_MOUNT_SPELL, false);
 
     // A journal-mount aura restored at login (an old ground mount) is replaced: the bots always use
     // the cloud. Only collection mounts (Mount.db2) are dismounted (user 2026-10-13: "Only collection
@@ -533,7 +513,7 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     {
         uint32 foreign = 0;
         for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
-            if (eff->GetId() != BOT_MOUNT_SPELL && sDB2Manager.GetMount(eff->GetId()) != nullptr)
+            if (eff->GetId() != BOT_MOUNT_SPELL && eff->GetId() != BotVendorMgr::YAK_MOUNT_SPELL && sDB2Manager.GetMount(eff->GetId()) != nullptr)
                 foreign = eff->GetId();
         if (foreign)
         {
