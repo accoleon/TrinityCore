@@ -112,6 +112,7 @@ private:
         uint32 HearthMs = 0;
         uint32 HearthMap = 0;
         float HearthX = 0.0f, HearthY = 0.0f;
+        uint32 HearthLandedMs = 0;  // first tick after the landing (0 = not landed yet)
         std::string WalkHow = "vendor"; // DoVisit's `how` for the current walk
     };
     struct Visit

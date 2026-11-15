@@ -63,7 +63,8 @@ constexpr float OUT_SPOT_FRESH_YD = 150.0f;
 constexpr uint32 HEARTH_ITEM = 6948;
 constexpr uint32 HEARTH_SPELL = 8690;
 constexpr uint32 HEARTH_LAND_TIMEOUT_MS = 25000;
-constexpr float HEARTH_VENDOR_RANGE = 150.0f;
+constexpr float HEARTH_VENDOR_RANGE = 250.0f;   // Sentinel Hill: the bind point is 170-210 yd from its repairers
+constexpr uint32 HEARTH_SETTLE_MS = 2000;
 // Below this durability the repair visit goes to the nearest repair vendor in range,
 // whatever the bot's heading: gear about to break outweighs the walk back.
 constexpr uint32 URGENT_REPAIR_PCT = 25;
@@ -782,11 +783,20 @@ bool BotVendorMgr::UpdateHearth(Player* bot, BotState& st, uint32 now)
         }
         return true;
     }
+    // The outdoor flag is refreshed by the map update after the landing (it reads false on the first tick even
+    // in the open): judge it once it has had HEARTH_SETTLE_MS to settle.
+    if (!st.HearthLandedMs)
+    {
+        st.HearthLandedMs = now ? now : 1;
+        BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "hearthed").Str("how", "hearth").UInt("map", bot->GetMapId())
+            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+            .UInt("ms", now - st.HearthMs).Emit();
+    }
+    if (!bot->IsOutdoors() && now - st.HearthLandedMs < HEARTH_SETTLE_MS)
+        return true;
+    st.HearthLandedMs = 0;
     st.Hearthing = false;
     st.HaveOut = false;
-    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "hearthed").Str("how", "hearth").UInt("map", bot->GetMapId())
-        .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
-        .Bool("outdoors", bot->IsOutdoors()).UInt("ms", now - st.HearthMs).Emit();
     st.CriticalBackedOff = false;
     st.NextCheckMs = now + CHECK_INTERVAL_MS;
     if (bot->IsOutdoors())
