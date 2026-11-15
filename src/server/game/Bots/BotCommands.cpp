@@ -66,6 +66,7 @@ EndScriptData */
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "TemporarySummon.h"
+#include "PathGenerator.h"
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "MMapManager.h"
@@ -665,6 +666,7 @@ public:
             { "walkcheck", HandleBotsWalkCheckCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "walkstats", HandleBotsWalkStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "walkprobe", HandleBotsWalkProbeCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            { "navpath", HandleBotsNavPathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
             // ground half do with this" without a fight. It reuses `.bots
             // scaling`'s permission on purpose - that is the other read-only
@@ -2916,6 +2918,42 @@ public:
                 .UInt("segment", r.Segment).Real("at_x", r.X).Real("at_y", r.Y).Real("ground_z", r.GroundZ).Real("line_z", r.LineZ)
                 .Real("detail", r.Detail).UInt("steps", r.Steps).Real("walk_us", double(r.Ns) / 1000.0).Emit();
         handler->SendSysMessage(line);
+        return true;
+    }
+
+    /// `.bots navpath <bot> <x> <y> <z> [nodes] [polys] [corners]` (item 1006) - whether the navmesh connects the bot's
+    /// spot to a point: the corridor on a private query with `nodes` search nodes (default 65535) and up to `polys`
+    /// polygons (default 8192), then the same with the production query's 1024 nodes and MAX_PATH_LENGTH polygons, and
+    /// the bot's own PathGenerator answer.
+    static bool HandleBotsNavPathCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z,
+        Optional<uint32> nodes, Optional<uint32> polys, Optional<uint32> corners)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        PathGenerator path(bot);
+        path.CalculatePath(x, y, z, false);
+        G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        G3D::Vector3 const to(x, y, z);
+        std::string const wide = path.DescribeLongPath(from, to, nodes.value_or(65535), polys.value_or(8192), corners.value_or(24));
+        std::string const prod = path.DescribeLongPath(from, to, 1024, MAX_PATH_LENGTH, corners.value_or(24));
+        G3D::Vector3 const& pe = path.GetActualEndPosition();
+        Movement::PointsArray const& pts = path.GetPath();
+        G3D::Vector3 const last = pts.empty() ? from : pts.back();
+        std::string const gen = Trinity::StringFormat("type={} points={} polys={} end=({:.1f},{:.1f},{:.1f}) last=({:.1f},{:.1f},{:.1f}) {}",
+            uint32(path.GetPathType()), pts.size(), path.GetPolyLength(), pe.x, pe.y, pe.z, last.x, last.y, last.z, path.DescribePolyDiag());
+        handler->SendSysMessage(Trinity::StringFormat("navpath map {} ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f})", bot->GetMapId(),
+            from.x, from.y, from.z, x, y, z));
+        handler->SendSysMessage("  wide: " + wide);
+        handler->SendSysMessage("  prod: " + prod);
+        handler->SendSysMessage("  gen : " + gen);
+        BotEvent("Travel", "steer", "nav_path").Bot(bot).By("gm").UInt("map", bot->GetMapId())
+            .Real("x", from.x).Real("y", from.y).Real("z", from.z).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
+            .Str("wide", wide).Str("prod", prod).Str("gen", gen).Emit();
         return true;
     }
 

@@ -19,6 +19,7 @@
 #include "Creature.h"
 #include "DetourCommon.h"
 #include "DetourNavMeshQuery.h"
+#include "DetourNode.h"
 #include "DisableMgr.h"
 #include "G3DPosition.hpp"
 #include "Log.h"
@@ -29,6 +30,8 @@
 #include "Metric.h"
 #include "PhasingHandler.h"
 #include "StringFormat.h"
+#include <algorithm>
+#include <vector>
 
 ////////////////// PathGenerator //////////////////
 PathGenerator::PathGenerator(WorldObject const* owner) :
@@ -1126,6 +1129,90 @@ std::string PathGenerator::DescribePolyDiag() const
         _navMapId, PolyRefLabel(_diag.StartPoly), _diag.StartDist, PolyRefLabel(_diag.EndPoly), _diag.EndDist,
         _diag.PolyLength, PolyRefLabel(_diag.LastPoly), _diag.Points, _pointPathLimit, _diag.Stage, _diag.LastToEnd,
         _diag.SmoothPolysLeft, _diag.P1.x, _diag.P1.y, _diag.P1.z, _diag.PMid.x, _diag.PMid.y, _diag.PMid.z, _diag.PLast.x, _diag.PLast.y, _diag.PLast.z);
+}
+
+std::string PathGenerator::DescribeLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys, uint32 corners) const
+{
+    if (!_navMesh)
+        return "no_navmesh";
+    maxNodes = std::clamp<uint32>(maxNodes, 64, 65535);
+    maxPolys = std::clamp<uint32>(maxPolys, 2, 16384);
+    dtNavMeshQuery query;
+    if (dtStatusFailed(query.init(_navMesh, int(maxNodes))))
+        return "query_init_failed";
+    float const startPoint[VERTEX_SIZE] = { start.y, start.z, start.x };
+    float const endPoint[VERTEX_SIZE] = { end.y, end.z, end.x };
+    auto nearest = [&](float const* point, float* closest) -> dtPolyRef
+    {
+        dtPolyRef ref = INVALID_POLYREF;
+        float extents[VERTEX_SIZE] = { 3.0f, 5.0f, 3.0f };
+        if (dtStatusSucceed(query.findNearestPoly(point, extents, &_filter, &ref, closest)) && ref != INVALID_POLYREF)
+            return ref;
+        extents[1] = 50.0f;
+        if (dtStatusSucceed(query.findNearestPoly(point, extents, &_filter, &ref, closest)) && ref != INVALID_POLYREF)
+            return ref;
+        return INVALID_POLYREF;
+    };
+    float sc[VERTEX_SIZE] = {}, ec[VERTEX_SIZE] = {};
+    dtPolyRef const startPoly = nearest(startPoint, sc);
+    dtPolyRef const endPoly = nearest(endPoint, ec);
+    if (startPoly == INVALID_POLYREF || endPoly == INVALID_POLYREF)
+        return Trinity::StringFormat("no_poly sp={} ep={}", PolyRefLabel(startPoly), PolyRefLabel(endPoly));
+    std::vector<dtPolyRef> polys(maxPolys);
+    int nPolys = 0;
+    dtStatus const st = query.findPath(startPoly, endPoly, sc, ec, &_filter, polys.data(), &nPolys, int(maxPolys));
+    std::string out = Trinity::StringFormat("nodes={} maxpolys={} sp={}@({:.1f},{:.1f},{:.1f}) ep={}@({:.1f},{:.1f},{:.1f}) status={}{}{}{}{} searched={} npolys={} last={} reached={}",
+        maxNodes, maxPolys, PolyRefLabel(startPoly), sc[2], sc[0], sc[1], PolyRefLabel(endPoly), ec[2], ec[0], ec[1],
+        dtStatusSucceed(st) ? "ok" : "fail", (st & DT_PARTIAL_RESULT) ? "|partial" : "", (st & DT_OUT_OF_NODES) ? "|out_of_nodes" : "",
+        (st & DT_BUFFER_TOO_SMALL) ? "|buffer_too_small" : "", (st & DT_INVALID_PARAM) ? "|invalid_param" : "",
+        query.getNodePool() ? query.getNodePool()->getNodeCount() : -1, nPolys, nPolys ? PolyRefLabel(polys[nPolys - 1]) : std::string("-"), (nPolys && polys[nPolys - 1] == endPoly) ? 1 : 0);
+    // The searched polygons' extent: when the search ended without out_of_nodes, the whole mesh island the start lies on.
+    if (dtNodePool const* pool = query.getNodePool(); pool && pool->getNodeCount() > 0)
+    {
+        float lo[VERTEX_SIZE] = { FLT_MAX, FLT_MAX, FLT_MAX }, hi[VERTEX_SIZE] = { -FLT_MAX, -FLT_MAX, -FLT_MAX };
+        for (int i = 0; i < pool->getNodeCount(); ++i)
+            if (dtNode const* node = pool->getNodeAtIdx(unsigned(i + 1)))
+                for (int k = 0; k < VERTEX_SIZE; ++k)
+                {
+                    lo[k] = std::min(lo[k], node->pos[k]);
+                    hi[k] = std::max(hi[k], node->pos[k]);
+                }
+        out += Trinity::StringFormat(" searched_box=x{:.0f}..{:.0f},y{:.0f}..{:.0f},z{:.0f}..{:.0f}", lo[2], hi[2], lo[0], hi[0], lo[1], hi[1]);
+    }
+    if (dtStatusFailed(st) || nPolys <= 0)
+        return out;
+    // The straight path along the corridor, to the end's closest point when reached, else to the last polygon's.
+    float target[VERTEX_SIZE];
+    dtVcopy(target, ec);
+    if (polys[nPolys - 1] != endPoly)
+        query.closestPointOnPoly(polys[nPolys - 1], ec, target, nullptr);
+    int const maxStraight = 4096;
+    std::vector<float> pts(maxStraight * VERTEX_SIZE);
+    int nPts = 0;
+    query.findStraightPath(sc, target, polys.data(), nPolys, pts.data(), nullptr, nullptr, &nPts, maxStraight);
+    float len = 0.0f, minZ = FLT_MAX, maxZ = -FLT_MAX;
+    for (int i = 0; i < nPts; ++i)
+    {
+        float const* v = &pts[i * VERTEX_SIZE];
+        minZ = std::min(minZ, v[1]);
+        maxZ = std::max(maxZ, v[1]);
+        if (i)
+            len += dtVdist(v, &pts[(i - 1) * VERTEX_SIZE]);
+    }
+    out += Trinity::StringFormat(" corners={} len={:.1f} z={:.1f}..{:.1f} end=({:.1f},{:.1f},{:.1f})", nPts, len, minZ, maxZ,
+        target[2], target[0], target[1]);
+    if (corners && nPts)
+    {
+        out += " path:";
+        uint32 const n = std::min<uint32>(corners, uint32(nPts));
+        for (uint32 k = 0; k < n; ++k)
+        {
+            int const i = n == 1 ? 0 : int((uint64(k) * uint64(nPts - 1)) / uint64(n - 1));
+            float const* v = &pts[i * VERTEX_SIZE];
+            out += Trinity::StringFormat(" {}:({:.1f},{:.1f},{:.1f})", i, v[2], v[0], v[1]);
+        }
+    }
+    return out;
 }
 
 bool PathGenerator::InRangeYZX(float const* v1, float const* v2, float r, float h) const
