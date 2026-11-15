@@ -118,7 +118,6 @@ private:
     std::unordered_map<uint32, std::vector<Spawn>> _byMap;
     std::mutex _stateMutex; // guards _state and _visits (map-update threads)
     std::unordered_map<ObjectGuid, BotState> _state;
-    std::unordered_set<uint32> _yakGranted; // bnet accounts already given the yak (under _stateMutex)
     std::unordered_map<ObjectGuid, std::unordered_map<ObjectGuid::LowType, Visit>> _visits;
 };
 

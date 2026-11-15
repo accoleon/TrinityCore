@@ -456,12 +456,9 @@ void BotVendorMgr::EnsureYakGranted(Player* bot)
     CollectionMgr* collection = session ? session->GetCollectionMgr() : nullptr;
     if (!collection || collection->GetAccountMounts().contains(YAK_MOUNT_SPELL))
         return;
-    {
-        std::lock_guard<std::mutex> lock(_stateMutex);
-        if (!_yakGranted.insert(session->GetBattlenetAccountId()).second)
-            return;
-    }
     // Warband grant, once per bnet account; the verdict is the collection, not AddMount's return value.
+    // Each online session holds its own CollectionMgr (loaded at its login), so a session that does not
+    // list the mount yet records it through the same AddMount, which also teaches that character.
     collection->AddMount(YAK_MOUNT_SPELL, MOUNT_STATUS_NONE);
     BotEvent("Items", "vendor", "mount_granted").Bot(bot).Str("how", "mount").UInt("spell", YAK_MOUNT_SPELL)
         .Bool("in_collection", collection->GetAccountMounts().contains(YAK_MOUNT_SPELL)).Emit();
