@@ -2112,6 +2112,9 @@ uint32 BotSteer::BuildSurfacePath(Map* map, PhaseShift const& ps, Movement::Poin
 
 void BotSteer::KeepOnSurface(Player* bot)
 {
+    // The Travel.surface.under diagnostic only: every probe below is skipped unless Bot.Questing.Debug is on.
+    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
+        return;
     BotPerf::Scope const perfScope(BotPerf::Id::KeepOnSurface);
     if (OpenSurfaceWindows.load(std::memory_order_relaxed))
     {
