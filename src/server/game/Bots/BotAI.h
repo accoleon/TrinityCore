@@ -609,6 +609,11 @@ private:
     void ReleaseFaceHold(char const* outcome);
     /// Replaces the bot's away move with the strafe (or, neither side clear, a stop) for the cast.
     void BeginFaceHoldStrafe(Unit* target, char const* why);
+    /// True while the active chase is on \a target and the target stands inside its floor (plus
+    /// \a margin yd): the chase backs the bot off on its next update.
+    bool FaceHoldChaseAway(Unit const* target, float margin) const;
+    /// Records the active chase (target, band, bearing) for `RestoreFaceHoldChase`.
+    void SaveFaceHoldChase();
     /// Re-installs the chase a strafe replaced (`ReleaseFaceHold`), when the bot can still fight.
     void RestoreFaceHoldChase();
     void UpdateFaceHold();

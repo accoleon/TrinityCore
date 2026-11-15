@@ -4338,9 +4338,51 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
     return true;
 }
 
+bool BotAI::FaceHoldChaseAway(Unit const* target, float margin) const
+{
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != CHASE_MOTION_TYPE)
+        return false;
+    ChaseMovementGenerator const* const chase = dynamic_cast<ChaseMovementGenerator const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+    if (!chase || chase->GetTarget() != target)
+        return false;
+    // `ChaseMovementGenerator::Update`'s floor: the range's minimum plus both hitboxes, or
+    // CONTACT_DISTANCE for the bare chase.
+    float const floor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach()
+        : CONTACT_DISTANCE;
+    return me->GetExactDist2d(target) < floor + margin;
+}
+
+void BotAI::SaveFaceHoldChase()
+{
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != CHASE_MOTION_TYPE)
+        return;
+    ChaseMovementGenerator const* const chase = dynamic_cast<ChaseMovementGenerator const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+    if (!chase || !chase->GetTarget())
+        return;
+    _faceHold.RestoreTarget = chase->GetTarget()->GetGUID();
+    _faceHold.RestoreHasRange = bool(chase->GetRange());
+    if (Optional<ChaseRange> const& range = chase->GetRange())
+    {
+        _faceHold.RestoreMin = range->MinRange;
+        _faceHold.RestoreMinTol = range->MinTolerance;
+        _faceHold.RestoreMaxTol = range->MaxTolerance;
+        _faceHold.RestoreMax = range->MaxRange;
+    }
+    _faceHold.RestoreHasAngle = bool(chase->GetAngle());
+    if (Optional<ChaseAngle> const& angle = chase->GetAngle())
+    {
+        _faceHold.RestoreAngle = angle->RelativeAngle;
+        _faceHold.RestoreAngleTol = angle->Tolerance;
+    }
+}
+
 void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
 {
     MotionMaster* const motion = me->GetMotionMaster();
+    if (_faceHold.RestoreTarget.IsEmpty())
+        SaveFaceHoldChase();
     if (IssueFaceHoldStrafe(target))
         _faceHold.Strafe = true;
     else
@@ -4391,41 +4433,13 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
     // An away move: the spline under way heads more than 90 degrees off the target, or the active
     // chase holds a band the target stands inside (it re-paths away on its next update -
     // `ChaseMovementGenerator::Update`'s minRange test, hitboxes included).
-    MotionMaster* const motion = me->GetMotionMaster();
-    ChaseMovementGenerator const* chase = nullptr;
-    if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
-        chase = dynamic_cast<ChaseMovementGenerator const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
-    bool chaseAway = false;
-    if (chase && chase->GetTarget() == target)
-    {
-        float const floor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach()
-            : CONTACT_DISTANCE;
-        chaseAway = me->GetExactDist2d(target) < floor;
-    }
+    bool const chaseAway = FaceHoldChaseAway(target, 0.5f);
     bool const splineAway = headingDeg > 90.0f;
     char const* why = splineAway ? "away_spline" : (chaseAway ? "chase_band" : "none");
 
     if (splineAway || chaseAway)
     {
-        if (chase)
-        {
-            _faceHold.RestoreTarget = chase->GetTarget() ? chase->GetTarget()->GetGUID() : ObjectGuid::Empty;
-            if (Optional<ChaseRange> const& range = chase->GetRange())
-            {
-                _faceHold.RestoreHasRange = true;
-                _faceHold.RestoreMin = range->MinRange;
-                _faceHold.RestoreMinTol = range->MinTolerance;
-                _faceHold.RestoreMaxTol = range->MaxTolerance;
-                _faceHold.RestoreMax = range->MaxRange;
-            }
-            if (Optional<ChaseAngle> const& angle = chase->GetAngle())
-            {
-                _faceHold.RestoreHasAngle = true;
-                _faceHold.RestoreAngle = angle->RelativeAngle;
-                _faceHold.RestoreAngleTol = angle->Tolerance;
-            }
-        }
-
+        SaveFaceHoldChase();
         BeginFaceHoldStrafe(target, why);
     }
 
@@ -4501,10 +4515,19 @@ void BotAI::UpdateFaceHold()
         if (!me->IsInWorld() || !me->IsAlive() || !target || !current || current->m_castId != _faceHold.CastId
             || current->getState() != SPELL_STATE_PREPARING)
         {
-            ReleaseFaceHold("stale");
+            // The target despawned or left the map mid-cast (a summon gone at its hp floor): the
+            // hold has nothing to face. Anything else is a cast the core ended without a hook call.
+            ReleaseFaceHold(me->IsInWorld() && me->IsAlive() && !target && current && current->m_castId == _faceHold.CastId
+                ? "target_gone" : "stale");
         }
         else
         {
+            // A chase on the target that the target has walked inside the floor of (it was closing
+            // in at cast start) re-paths away on its next update: the strafe takes over first. The
+            // chase generator itself stops a focusing player rather than back it off.
+            if (!_faceHold.Strafe && !_faceHold.StandStill && FaceHoldChaseAway(target, 0.5f))
+                BeginFaceHoldStrafe(target, "chase_band_mid_cast");
+
             // The movement the last update ran, against the facing the last tick set.
             float const heading = FaceHoldHeadingDeg(target);
             if (heading > _faceHold.MaxHeadingDeg)
