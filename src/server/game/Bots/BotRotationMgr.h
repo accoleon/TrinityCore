@@ -357,6 +357,30 @@ public:
     /// configured for the bot.
     uint32 GetRotationSpec(Player* bot) const;
 
+    /// Why `SelectRotationSpec` chose a spec.
+    enum class RotationReason : uint8
+    {
+        None,           ///< no rotation is configured for the class
+        Baseline,       ///< below the specialization unlock level
+        Pinned,         ///< the operator pin (`.bots rotation <bot> <spec>`)
+        Specialization, ///< the bot's own specialization has a compiled rotation
+        ClassDefault,   ///< the class default: the bot's specialization has no compiled rotation
+    };
+
+    /// The one spec-selection rule, live and offline: baseline below level 10, else the operator
+    /// pin, else \a primarySpec when compiled, else the class default. \a reason says which.
+    uint32 SelectRotationSpec(ObjectGuid guid, uint8 charClass, uint8 level, uint32 primarySpec, RotationReason* reason = nullptr) const;
+
+    /// The strategy a bot follows (its stored override, else the default) by guid, live or not.
+    BotStrategy const* ResolveStrategyForGuid(ObjectGuid guid) const;
+
+    /// The strategy whose rotation row \a specId resolves to for \a guid, without a live Player
+    /// (the same choice `ResolveRotationProgram` makes).
+    BotStrategy const* ResolveRotationOwner(ObjectGuid guid, uint32 specId) const;
+
+    /// `.bots rotation <bot>` line: spec name, id, reason and owning strategy.
+    std::string DescribeRotation(std::string const& botName, ObjectGuid guid, uint8 charClass, uint8 level, uint32 primarySpec) const;
+
     /// The baseline rotation spec id for a class (`BASELINE_SPEC_BASE + class`).
     static uint32 GetBaselineSpec(uint8 charClass) { return BASELINE_SPEC_BASE + charClass; }
 
@@ -520,7 +544,7 @@ public:
     /// class default). When \a level is non-zero and below the specialization
     /// unlock level, the class baseline is reported instead. Used by the
     /// `.bots rotation` read path for offline bots.
-    uint32 GetRotationSpecForClass(ObjectGuid guid, uint8 charClass, uint8 level = 0) const;
+    uint32 GetRotationSpecForClass(ObjectGuid guid, uint8 charClass, uint8 level = 0, uint32 primarySpec = 0) const;
 
     /// Parse a rotation spec argument: a class spec name ("fury", "arms",
     /// "protection", ...), a numeric ChrSpecialization id, or "auto"/"default"/

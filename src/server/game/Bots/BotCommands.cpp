@@ -1130,9 +1130,9 @@ public:
 
         if (!specArg)
         {
-            uint32 const spec = bot ? sBotRotationMgr->GetRotationSpec(bot)
-                                    : sBotRotationMgr->GetRotationSpecForClass(entry->Guid, entry->Class, entry->Level);
-            handler->PSendSysMessage("Bot '%s' rotation: %s.", normalized.c_str(), BotRotationMgr::GetSpecName(spec).c_str());
+            uint32 const primary = bot ? uint32(bot->GetPrimarySpecialization()) : sBotSpecMgr->GetKnownSpec(entry->Guid);
+            handler->SendSysMessage(sBotRotationMgr->DescribeRotation(normalized, entry->Guid, entry->Class,
+                bot ? bot->GetLevel() : entry->Level, primary));
             return true;
         }
 
@@ -1708,7 +1708,7 @@ public:
         {
             uint32 const primary = bot ? uint32(bot->GetPrimarySpecialization()) : sBotSpecMgr->GetKnownSpec(entry->Guid);
             uint32 const rotation = bot ? sBotRotationMgr->GetRotationSpec(bot)
-                                        : sBotRotationMgr->GetRotationSpecForClass(entry->Guid, entry->Class, entry->Level);
+                                        : sBotRotationMgr->GetRotationSpecForClass(entry->Guid, entry->Class, entry->Level, primary);
             handler->SendSysMessage(sBotSpecMgr->DescribeSpec(normalized, entry->Class, primary, rotation));
 
             if (uint32 const pinned = sBotRotationMgr->GetStoredBotRotation(entry->Guid))
