@@ -596,8 +596,11 @@ private:
         float MaxHeadingDeg = 0.0f;   // the widest spline heading off the target bearing seen
         uint32 Segments = 0;          // strafe point moves issued
         float BotStartX = 0.0f, BotStartY = 0.0f;        // the bot's and the target's positions at cast start:
+        float LastX = 0.0f, LastY = 0.0f;                // the bot's position at the last facing sample
+        float SelfApproachYd = 0.0f;                     // its own movement along its facing (toward the target)
         float TargetStartX = 0.0f, TargetStartY = 0.0f;  // the bot's own radial move against the target's start
         // The chase the strafe replaced, re-installed once the cast ends.
+        bool RestorePending = false;  // a cancelled cast's restore waits for the AI tick
         ObjectGuid RestoreTarget;
         bool RestoreHasRange = false;
         float RestoreMin = 0.0f, RestoreMinTol = 0.0f, RestoreMaxTol = 0.0f, RestoreMax = 0.0f;
@@ -607,6 +610,9 @@ private:
     FaceHold _faceHold;
     void StartFaceHold(Spell const* spell, Unit* target);
     void ReleaseFaceHold(char const* outcome);
+    /// Adds the bot's move since the last sample, projected on its facing (the target bearing the hold
+    /// last set), to `SelfApproachYd`: how far the bot itself walked toward its target.
+    void SampleFaceHoldApproach();
     /// Replaces the bot's away move with the strafe (or, neither side clear, a stop) for the cast.
     void BeginFaceHoldStrafe(Unit* target, char const* why);
     /// True while the active chase is on \a target and the target stands inside its floor (plus
