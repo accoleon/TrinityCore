@@ -1001,7 +1001,19 @@ bool BotRouter::EdgeUsableFor(Player* bot, EdgeRow const& e) const
             return info && bot->GetSpellHistory()->IsReady(info);
         }
         case 10:    // a dungeon entrance: the instance must let the bot in (level, expansion, difficulty, group)
+        {
+            // Item 1044: a bot already on the dungeon's map is inside it and can re-enter its own instance. It is
+            // never asked: Map::PlayerCannotEnter finds the instance the bot is bound to, which is the one it stands
+            // in, and InstanceMap::CannotEnter ABORTs for a player already on it ("already in map"). The bot reaches
+            // this edge from inside: Plan relaxes the start node's kind 8/9 teleports (a Teleport: Stormwind, a guild
+            // cloak) onto the entrance's own map, and that landing node's out-links include this entrance's forward
+            // link. Both the map id and the current map are checked: a bot between maps keeps its map reference on
+            // the instance until the transfer lands.
+            Map const* const current = bot->FindMap();
+            if (bot->GetMapId() == e.DstMap || (current && current->GetId() == e.DstMap))
+                return true;
             return !Map::PlayerCannotEnter(e.DstMap, bot);
+        }
         default:
             return true;
     }
