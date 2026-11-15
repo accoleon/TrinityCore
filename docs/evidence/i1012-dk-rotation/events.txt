@@ -1,0 +1,163 @@
+== Death Knight bots in the file
+guid | name
+47 | Zealfrost
+48 | Zealunholy
+49 | Zealblood
+50 | Zealfrostb
+51 | Zealfrostc
+
+== NO_POWER refusals by bot (every run in the file)
+guid | run_id | no_power
+47 | 2 | 4
+
+no_power_total
+4
+
+== cast_refused by result (Death Knight bots)
+guid | spell | result | n
+47 | 207230 | SPELL_FAILED_EQUIPPED_ITEM_CLASS | 2
+47 | 47528 | SPELL_FAILED_LINE_OF_SIGHT | 1
+47 | 47568 | SPELL_FAILED_LINE_OF_SIGHT | 1
+47 | 47568 | SPELL_FAILED_OUT_OF_RANGE | 1
+47 | 49020 | SPELL_FAILED_EQUIPPED_ITEM_CLASS | 1
+47 | 49020 | SPELL_FAILED_LINE_OF_SIGHT | 1
+47 | 49020 | SPELL_FAILED_NO_POWER | 3
+47 | 49020 | SPELL_FAILED_OUT_OF_RANGE | 1
+47 | 49143 | SPELL_FAILED_EQUIPPED_ITEM_CLASS | 1
+47 | 49143 | SPELL_FAILED_LINE_OF_SIGHT | 1
+47 | 49143 | SPELL_FAILED_NO_POWER | 1
+47 | 49143 | SPELL_FAILED_OUT_OF_RANGE | 1
+47 | 49184 | SPELL_FAILED_LINE_OF_SIGHT | 1
+48 | 46584 | SPELL_FAILED_CASTER_AURASTATE | 2
+48 | 47541 | SPELL_FAILED_LINE_OF_SIGHT | 1
+48 | 77575 | SPELL_FAILED_LINE_OF_SIGHT | 1
+48 | 85948 | SPELL_FAILED_OUT_OF_RANGE | 2
+49 | 195182 | SPELL_FAILED_OUT_OF_RANGE | 1
+50 | 47528 | SPELL_FAILED_OUT_OF_RANGE | 1
+50 | 49020 | SPELL_FAILED_OUT_OF_RANGE | 2
+50 | 49143 | SPELL_FAILED_OUT_OF_RANGE | 2
+51 | 47528 | SPELL_FAILED_OUT_OF_RANGE | 1
+51 | 49020 | SPELL_FAILED_OUT_OF_RANGE | 1
+51 | 49143 | SPELL_FAILED_OUT_OF_RANGE | 1
+
+== fight_end by bot, entry, result, level
+guid | level | entry | result | n
+47 | 30 | 29567 | won | 1
+47 | 30 | 137188 | won | 1
+47 | 30 | 137189 | died | 1
+47 | 30 | 137189 | won | 1
+47 | 30 | 137212 | died | 1
+47 | 30 | 137212 | won | 2
+47 | 30 | 137215 | died | 6
+47 | 30 | 137215 | won | 1
+47 | 31 | 137188 | won | 1
+47 | 31 | 137189 | died | 1
+47 | 31 | 137189 | won | 1
+47 | 31 | 137202 | died | 1
+47 | 31 | 137212 | died | 3
+47 | 31 | 137212 | won | 2
+47 | 31 | 137215 | died | 2
+47 | 31 | 137215 | won | 1
+48 | 30 | 137188 | died | 1
+48 | 30 | 137188 | won | 1
+48 | 30 | 137202 | died | 1
+48 | 30 | 137212 | died | 5
+48 | 30 | 137212 | won | 1
+48 | 30 | 137215 | died | 3
+48 | 30 | 137215 | won | 2
+49 | 30 | 137189 | won | 1
+49 | 30 | 137212 | won | 7
+49 | 30 | 139250 | won | 2
+50 | 30 | 137188 | died | 1
+50 | 30 | 137189 | died | 1
+50 | 30 | 137212 | died | 2
+50 | 30 | 137215 | died | 3
+51 | 30 | 137188 | died | 2
+51 | 30 | 137188 | won | 2
+51 | 30 | 137189 | died | 2
+51 | 30 | 137189 | won | 1
+51 | 30 | 137202 | won | 2
+51 | 30 | 137212 | died | 2
+51 | 30 | 137212 | won | 2
+
+== fight_end won against Abyssal Zealot 137215
+id | run_id | guid | level | utc | payload
+6788 | 3 | 47 | 30 | 2026-11-15T04:14:30Z | {"ms":13032,"kills":2,"result":"won","hp_from":100,"hp_to":44.50970458984375,"entry":137215}
+6948 | 3 | 47 | 31 | 2026-11-15T04:15:02Z | {"ms":6250,"kills":1,"result":"won","hp_from":95.51056671142578,"hp_to":94.65543365478516,"entry":137215}
+11744 | 4 | 48 | 30 | 2026-11-15T04:30:27Z | {"ms":26673,"kills":3,"result":"won","hp_from":100,"hp_to":18.397436141967773,"entry":137215}
+12225 | 4 | 48 | 30 | 2026-11-15T04:31:54Z | {"ms":15733,"kills":1,"result":"won","hp_from":100,"hp_to":69.20513153076172,"entry":137215}
+
+== rotation casts by bot and spell
+guid | spell | n
+47 | 49184 | 47
+47 | 49143 | 45
+47 | 49020 | 43
+47 | 196770 | 22
+47 | 47568 | 21
+47 | 1231411 | 7
+47 | 51271 | 6
+47 | 47528 | 5
+47 | 46585 | 5
+47 | 207230 | 2
+48 | 85948 | 37
+48 | 77575 | 24
+48 | 47541 | 22
+48 | 207317 | 13
+48 | 46584 | 9
+48 | 43265 | 9
+48 | 47528 | 7
+48 | 1231411 | 6
+49 | 195182 | 47
+49 | 50842 | 39
+49 | 49998 | 28
+49 | 43265 | 21
+49 | 206930 | 18
+49 | 1231411 | 6
+49 | 55233 | 5
+49 | 47528 | 5
+49 | 195292 | 1
+49 | 48792 | 1
+50 | 49184 | 16
+50 | 49143 | 16
+50 | 49020 | 13
+50 | 196770 | 8
+50 | 47568 | 7
+50 | 207230 | 5
+50 | 47528 | 2
+50 | 46585 | 2
+51 | 49143 | 46
+51 | 49020 | 42
+51 | 49184 | 41
+51 | 196770 | 19
+51 | 47568 | 16
+51 | 1231411 | 8
+51 | 207230 | 7
+51 | 47528 | 7
+51 | 46585 | 4
+
+== retreats: how they ended
+ended_by | n
+budget | 8
+died | 31
+
+== retreat starts: attackers, projected time to die vs time to kill
+guid | attackers | n | avg_ttd_s | avg_ttk_s
+47 | 1 | 2 | 16.1 | 37.5
+47 | 2 | 3 | 10.1 | 46.9
+47 | 3 | 4 | 13.5 | 20.2
+47 | 4 | 1 | 11.4 | 14.5
+47 | 5 | 2 | 14.5 | 35.6
+47 | 6 | 1 | 6.4 | 33.5
+48 | 1 | 1 | 10.7 | 13.4
+48 | 2 | 4 | 14.8 | 32.2
+48 | 3 | 1 | 16.5 | 28.9
+48 | 4 | 2 | 8.5 | 60.7
+48 | 5 | 2 | 12.2 | 77.4
+50 | 2 | 5 | 14.9 | 38.1
+50 | 4 | 1 | 12.1 | 17.7
+50 | 7 | 2 | 3.4 | 39.8
+51 | 1 | 1 | 9.2 | 12.4
+51 | 2 | 5 | 13.9 | 20.8
+51 | 3 | 1 | 15.5 | 54.1
+51 | 4 | 1 | 10.6 | 35.9
+
