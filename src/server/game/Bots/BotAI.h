@@ -607,6 +607,8 @@ private:
     FaceHold _faceHold;
     void StartFaceHold(Spell const* spell, Unit* target);
     void ReleaseFaceHold(char const* outcome);
+    /// Replaces the bot's away move with the strafe (or, neither side clear, a stop) for the cast.
+    void BeginFaceHoldStrafe(Unit* target, char const* why);
     /// Re-installs the chase a strafe replaced (`ReleaseFaceHold`), when the bot can still fight.
     void RestoreFaceHoldChase();
     void UpdateFaceHold();
