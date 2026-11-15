@@ -3787,6 +3787,10 @@ void Spell::_cast(bool skipCheck)
     // skip check if done already (for instant cast spells for example)
     if (!skipCheck)
     {
+        // Item 1020: a bot's facing hold re-faces a teleported bot before the cast-end check.
+        if (m_caster->GetTypeId() == TYPEID_PLAYER)
+            BotAI::NoteFacingCastCheck(this);
+
         auto cleanupSpell = [this, modOwner](SpellCastResult res, int32* p1 = nullptr, int32* p2 = nullptr)
         {
             // Item 964: a bot's post-cast check needs to know the cast-end check refused this cast
