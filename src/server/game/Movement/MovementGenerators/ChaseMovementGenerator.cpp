@@ -172,6 +172,14 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
             // figure out which way we want to move
             bool const moveToward = !owner->IsInDist(target, maxRange);
 
+            // A player bot holding a facing cast (UNIT_STATE_FOCUSING: `BotAI`'s facing hold) never
+            // backs away from its target with it; its AI replaces the move with a strafe.
+            if (!moveToward && owner->GetTypeId() == TYPEID_PLAYER && owner->HasUnitState(UNIT_STATE_FOCUSING))
+            {
+                owner->StopMoving();
+                return true;
+            }
+
             // make a new path if we have to...
             if (!_path || moveToward != _movingTowards)
                 _path = std::make_unique<PathGenerator>(owner);
