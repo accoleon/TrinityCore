@@ -1,0 +1,23 @@
+== per arm: mounts inside | flight launches inside | flight ends inside box | flight ends on roof | row-111 trip to_z | dismounts above z 39 near the tower | credit | turn-in | step_kills_bot | walk_in begin/passed | deepest under inside (yd)
+run3 fixes | A2 (-10900,560,32.9) stage 53 | Fanley | 0 | 0 | 1 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.44
+run3 fixes | A (stage 52 at Kearnen) | Halsey | 0 | 0 | 1 | 0 | 35.96 | 0 | 1 | 1 | 0 | 0/0 | 1.37
+
+== per arm: mount / dismount / flight / walk_in / death events (PST)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:50:25 | Travel.flight.leg | (-10900.0, 560.0, 32.90) | launched to (-10896.2, 1543.1, 54.7)
+A (stage 52 at Kearnen) | 2026-11-15 13:50:26 | Travel.flight.leg | (-11045.0, 622.0, 36.90) | launched to (-10896.2, 1543.1, 54.7)
+A (stage 52 at Kearnen) | 2026-11-15 13:50:46 | Travel.flight.leg | (-10896.2, 1543.1, 54.73) | landed to (-10896.2, 1543.1, 54.7)
+A (stage 52 at Kearnen) | 2026-11-15 13:50:46 | Travel.flight.leg | (-10896.2, 1543.1, 54.73) | launched to (-11128.0, 568.1, 36.0) end (-11127.58, 570.01, 35.94) cut: 2 yd back from (-11128.0, 568.1, 36.0) on the approach line (indoor 0, roofed 0, no poly 0)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:50:47 | Travel.flight.leg | (-10896.2, 1543.1, 54.73) | landed to (-10896.2, 1543.1, 54.7)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:50:47 | Travel.flight.leg | (-10896.2, 1543.1, 54.73) | launched to (-11128.0, 568.1, 36.0) end (-11127.58, 570.01, 35.94) cut: 2 yd back from (-11128.0, 568.1, 36.0) on the approach line (indoor 0, roofed 0, no poly 0)
+A (stage 52 at Kearnen) | 2026-11-15 13:51:09 | Travel.flight.leg | (-11127.6, 570.0, 35.94) | landed to (-11127.6, 570.0, 35.9)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:51:09 | Travel.flight.leg | (-11127.6, 570.0, 35.94) | landed to (-11127.6, 570.0, 35.9)
+A (stage 52 at Kearnen) | 2026-11-15 13:51:09 | Travel.executor.dismount | (-11127.6, 570.0, 35.94) | spell 130092
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:51:09 | Travel.executor.dismount | (-11127.4, 569.6, 35.94) | spell 130092
+A (stage 52 at Kearnen) | 2026-11-15 13:53:05 | Travel.executor.mount | (-11076.7, 604.2, 34.45) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:53:05 | Travel.executor.mount | (-11076.8, 604.2, 34.45) | mount 5 s beats walk 6 s over 40 yd (spell 130092, casting)
+A (stage 52 at Kearnen) | 2026-11-15 13:53:10 | Travel.flight.leg | (-11041.5, 623.6, 37.71) | launched to (-10504.7, 1042.9, 60.6)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:53:10 | Travel.flight.leg | (-11042.1, 625.1, 36.90) | launched to (-10504.7, 1042.9, 60.6)
+A (stage 52 at Kearnen) | 2026-11-15 13:53:25 | Travel.flight.leg | (-10504.7, 1042.9, 60.60) | landed to (-10504.7, 1042.9, 60.6)
+A (stage 52 at Kearnen) | 2026-11-15 13:53:26 | Travel.flight.leg | (-10504.7, 1042.9, 60.60) | launched to (-11016.3, 1476.7, 43.8)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:53:26 | Travel.flight.leg | (-10504.7, 1042.9, 60.60) | landed to (-10504.7, 1042.9, 60.6)
+A2 (-10900,560,32.9) stage 53 | 2026-11-15 13:53:26 | Travel.flight.leg | (-10504.7, 1042.9, 60.60) | launched to (-11016.3, 1476.7, 43.8)

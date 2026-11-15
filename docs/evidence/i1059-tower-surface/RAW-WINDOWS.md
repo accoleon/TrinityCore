@@ -41,3 +41,13 @@ Archived under `stacks/evidence-archive-2026-11-15/docs/evidence/i1059-tower-sur
 | Server.log.2026-11-15_20-48-46 | 7fad500201fb3ee56473332abfb6af39 |
 | Server.log.2026-11-15_20-58-06 | 0deb23ae95aea98a25a1340d5e111598 |
 | Server.log.2026-11-15_21-16-22 | 465a54df9b0c94ef1c6f3bbc07c55c37 |
+
+## Run 3 (fix build ac20ed78bd, 2026-11-15 13:46-14:05 PST)
+
+Archived under `stacks/evidence-archive-2026-11-15/docs/evidence/i1059-tower-surface/`. `acceptance-run3.sh <run3-bots-events.sqlite>` reproduces `acceptance-run3.txt`. Debug-on boot = Server.log.2026-11-15_21-46-49 (boot 1; the 21-56-03 file is the first debug-off restart).
+
+| file | md5 |
+|---|---|
+| run3-bots-events.sqlite | e8ed4bccdc74a469ca2497a256c63797 |
+| run3-Server.log.2026-11-15_21-46-49 | c2f94ffc905c4066fcb59cbb4114633a |
+| run3-Server.log.2026-11-15_21-56-03 | 7df78050e4abe761575d19c36cb64ad2 |
