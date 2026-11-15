@@ -16,6 +16,7 @@
  */
 
 #include "BotRotationMgr.h"
+#include "BotSpecMgr.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
@@ -3809,23 +3810,7 @@ std::string BotRotationMgr::DescribeStrategyPolicy(BotStrategyPolicy const& poli
 
 BotStrategy const* BotRotationMgr::ResolveStrategy(Player* bot) const
 {
-    if (bot)
-    {
-        std::shared_lock<std::shared_mutex> storedLock(_storedMutex);
-        auto stored = _storedStrategy.find(bot->GetGUID());
-        if (stored != _storedStrategy.end() && !stored->second.empty())
-        {
-            auto itr = _strategies.find(stored->second);
-            if (itr != _strategies.end())
-                return &itr->second;
-        }
-    }
-
-    auto def = _strategies.find(_defaultStrategy);
-    if (def != _strategies.end())
-        return &def->second;
-
-    return _strategies.empty() ? nullptr : &_strategies.begin()->second;
+    return ResolveStrategyForGuid(bot ? bot->GetGUID() : ObjectGuid::Empty);
 }
 
 std::string BotRotationMgr::GetStrategyName(Player* bot) const
@@ -3909,7 +3894,7 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
         uint8 const charClass = entry->Class;
         uint8 const level = entry->Level;
         uint32 const spec = live ? GetRotationSpec(live)
-                                 : GetRotationSpecForClass(entry->Guid, charClass, level);
+                                 : GetRotationSpecForClass(entry->Guid, charClass, level, sBotSpecMgr->GetKnownSpec(entry->Guid));
         if (!spec || !strategyItr->second.HasSpec(spec))
         {
             error = Trinity::StringFormat(
@@ -4247,37 +4232,111 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
     if (!bot)
         return 0;
 
+    return SelectRotationSpec(bot->GetGUID(), bot->GetClass(), bot->GetLevel(), uint32(bot->GetPrimarySpecialization()));
+}
+
+uint32 BotRotationMgr::SelectRotationSpec(ObjectGuid guid, uint8 charClass, uint8 level, uint32 primarySpec, RotationReason* reason) const
+{
+    RotationReason dummy;
+    RotationReason& why = reason ? *reason : dummy;
+    why = RotationReason::None;
+
     // Before specializations unlock (level 10) the bot uses its class baseline
     // rotation: the auto-learned class abilities plus any low-level spells the
     // class's initial specialization ships. This supersedes both the real spec
     // (the initial one usually has no compiled list) and the class default
     // (which is a max-level rotation whose steps are all level-gated).
-    if (bot->GetLevel() < BASELINE_MAX_LEVEL)
+    if (level && level < BASELINE_MAX_LEVEL)
     {
-        uint32 const baseline = GetBaselineSpec(bot->GetClass());
+        uint32 const baseline = GetBaselineSpec(charClass);
         if (HasRotationForSpec(baseline))
+        {
+            why = RotationReason::Baseline;
             return baseline;
+        }
     }
 
-    uint32 storedSpec = 0;
+    // The operator pin is taken as stored (`ParseRotationSpec` validated it when set).
+    if (uint32 const storedSpec = GetStoredBotRotation(guid))
     {
-        std::shared_lock<std::shared_mutex> storedLock(_storedMutex);
-        auto stored = _storedRotation.find(bot->GetGUID());
-        if (stored != _storedRotation.end())
-            storedSpec = stored->second;
-    }
-    if (storedSpec)
+        why = RotationReason::Pinned;
         return storedSpec;
+    }
 
-    uint32 const primary = uint32(bot->GetPrimarySpecialization());
-    if (HasRotationForSpec(primary))
-        return primary;
+    if (HasRotationForSpec(primarySpec))
+    {
+        why = RotationReason::Specialization;
+        return primarySpec;
+    }
 
-    auto def = _classDefaultSpec.find(bot->GetClass());
+    auto def = _classDefaultSpec.find(charClass);
     if (def != _classDefaultSpec.end() && HasRotationForSpec(def->second))
+    {
+        why = RotationReason::ClassDefault;
         return def->second;
+    }
 
     return 0;
+}
+
+BotStrategy const* BotRotationMgr::ResolveStrategyForGuid(ObjectGuid guid) const
+{
+    if (!guid.IsEmpty())
+    {
+        std::shared_lock<std::shared_mutex> storedLock(_storedMutex);
+        auto stored = _storedStrategy.find(guid);
+        if (stored != _storedStrategy.end() && !stored->second.empty())
+        {
+            auto itr = _strategies.find(stored->second);
+            if (itr != _strategies.end())
+                return &itr->second;
+        }
+    }
+
+    auto def = _strategies.find(_defaultStrategy);
+    if (def != _strategies.end())
+        return &def->second;
+
+    return _strategies.empty() ? nullptr : &_strategies.begin()->second;
+}
+
+BotStrategy const* BotRotationMgr::ResolveRotationOwner(ObjectGuid guid, uint32 specId) const
+{
+    if (BotStrategy const* strategy = ResolveStrategyForGuid(guid))
+        if (strategy->DslFor(specId))
+            return strategy;
+    return FindRotationStrategy(specId);
+}
+
+std::string BotRotationMgr::DescribeRotation(std::string const& botName, ObjectGuid guid, uint8 charClass, uint8 level, uint32 primarySpec) const
+{
+    RotationReason reason = RotationReason::None;
+    uint32 const spec = SelectRotationSpec(guid, charClass, level, primarySpec, &reason);
+
+    std::string why;
+    switch (reason)
+    {
+        case RotationReason::Baseline:
+            why = Trinity::StringFormat("the class baseline below level {}", uint32(BASELINE_MAX_LEVEL));
+            break;
+        case RotationReason::Pinned:
+            why = "pinned by the operator";
+            break;
+        case RotationReason::Specialization:
+            why = "the bot's specialization";
+            break;
+        case RotationReason::ClassDefault:
+            why = Trinity::StringFormat("the class default: specialization '{}' ({}) has no compiled rotation",
+                GetSpecName(primarySpec), primarySpec);
+            break;
+        default:
+            why = "no rotation is configured for the class";
+            break;
+    }
+
+    BotStrategy const* const owner = spec ? ResolveRotationOwner(guid, spec) : nullptr;
+    return Trinity::StringFormat("Bot '{}' rotation: {} ({}, {}; strategy '{}').",
+        botName, GetSpecName(spec), spec, why, owner ? owner->Name : std::string("none"));
 }
 
 std::string BotRotationMgr::GetRotationName(Player* bot) const
@@ -4311,26 +4370,9 @@ uint32 BotRotationMgr::GetStoredBotRotation(ObjectGuid guid) const
     return itr == _storedRotation.end() ? 0 : itr->second;
 }
 
-uint32 BotRotationMgr::GetRotationSpecForClass(ObjectGuid guid, uint8 charClass, uint8 level) const
+uint32 BotRotationMgr::GetRotationSpecForClass(ObjectGuid guid, uint8 charClass, uint8 level, uint32 primarySpec) const
 {
-    // Offline bots have no live Player; the character cache still carries the
-    // level, so the baseline selection can be reported consistently.
-    if (level && level < BASELINE_MAX_LEVEL)
-    {
-        uint32 const baseline = GetBaselineSpec(charClass);
-        if (HasRotationForSpec(baseline))
-            return baseline;
-    }
-
-    uint32 const stored = GetStoredBotRotation(guid);
-    if (stored && HasRotationForSpec(stored))
-        return stored;
-
-    auto def = _classDefaultSpec.find(charClass);
-    if (def != _classDefaultSpec.end() && HasRotationForSpec(def->second))
-        return def->second;
-
-    return 0;
+    return SelectRotationSpec(guid, charClass, level, primarySpec);
 }
 
 uint32 BotRotationMgr::GetRoleSpec(uint8 charClass, uint8 lfgRole) const
