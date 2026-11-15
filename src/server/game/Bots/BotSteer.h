@@ -51,7 +51,8 @@ class dtNavMeshQuery;
  * climb/cruise/descend, else a `Travel.steer.blocked` whose tries name the air refusal. `leg_cause` is `air` or
  * `air_cruise`, `path_type` 0. A leg that ends on the ground lands: FLYING is cleared when its spline finalized.
  * A ground target inside the horizon that both refuse (under a roof, a porch, a canopy) gets a third try, `air_land_near`: the
- * nearest open ground (rings of 6-40 yd, the bot's side first) with a NORMAL walk to the target, flown to and landed on;
+ * nearest open ground at the target's level (rings of 6-40 yd, the bot's side first) with a navmesh walk to the target
+ * (NORMAL, or INCOMPLETE ending within 5 yd of it), flown to and landed on;
  * the walk is then steered on the ground. A search with no candidate adds ` near:<refusal counts>` to the blocked tries.
  *
  * Under the world: a bot far below the terrain, off the navmesh, with no floor under it, never gets a path
