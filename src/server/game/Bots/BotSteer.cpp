@@ -913,6 +913,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         auto const tryAir = [&](float lx, float ly, float& lz, bool gt, bool farLeg, std::string& triesOut, float& clearOut,
             Movement::PointsArray& outPath) -> char const*
         {
+            // Item 1059: no air leg lands inside a building or on top of one (a roof over a room, a doorway's arch).
+            if (gt && IndoorColumn(map, ps, lx, ly, lz))
+            {
+                triesOut += "air:indoors";
+                return nullptr;
+            }
             {
                 Movement::PointsArray line = { from };
                 G3D::Vector3 flare;
@@ -1019,6 +1025,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 if (std::fabs(cz - z) > NEAR_LAND_DZ_YD)
                 {
                     ++refused["height"];   // a neighbouring roof or a hill, not the target's own level
+                    continue;
+                }
+                if (IndoorColumn(map, ps, cx, cy, cz))
+                {
+                    ++refused["indoors"];  // item 1059: a building's roof or ledge over a room
                     continue;
                 }
                 if (!NearestPoly(NavQuery(map, ps, cx, cy), cx, cy, cz, { 2.0f }, 3.0f).Found)
@@ -1898,15 +1909,49 @@ BotSteer::SurfaceRead BotSteer::ReadSurface(Map* map, PhaseShift const& phaseShi
     return read;
 }
 
+bool BotSteer::IndoorsAt(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
+{
+    SurfaceRead const read = ReadSurface(map, phaseShift, x, y, z);
+    float const at = (read.Depth > 0.0f && read.Headroom) ? read.Surface : z;
+    PositionFullTerrainStatus status;
+    map->GetFullTerrainStatusForPosition(phaseShift, x, y, at, status);
+    return status.wmoLocation && !status.outdoors;
+}
+
+bool BotSteer::IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
+{
+    constexpr float LANDING_YD = 3.0f;      // the first surface this close under the point makes it a landing point
+    float const top = map->GetHeight(phaseShift, x, y, z + SURFACE_LIFT_YD, true, 50.0f);
+    if (!(top > INVALID_HEIGHT) || z - top > LANDING_YD)
+        return false;
+    float from = z + SURFACE_LIFT_YD;
+    for (uint32 i = 0; i < 16; ++i)
+    {
+        float const h = map->GetHeight(phaseShift, x, y, from, true, 200.0f);
+        if (!(h > INVALID_HEIGHT) || h >= from)
+            return false;
+        from = h - SURFACE_EPS_YD;
+        if (!HasHeadroom(map, phaseShift, x, y, h))
+            continue;                       // a slab's underside, not a floor
+        PositionFullTerrainStatus status;
+        map->GetFullTerrainStatusForPosition(phaseShift, x, y, h, status);
+        if (!status.wmoLocation)
+            return false;                   // the terrain (or a surface of no building): the column left the building
+        if (!status.outdoors)
+            return true;
+    }
+    return false;
+}
+
 namespace
 {
-    // Item 1059 diag: the deepest under-surface position of the bot's current window, emitted at most every
-    // SURFACE_EMIT_MS as one Travel.surface.under row.
+    // Item 1059: the deepest under-surface position of the bot's current window (before KeepOnSurface moved it, and
+    // where it was left), emitted at most every SURFACE_EMIT_MS as one Travel.surface.under row.
     struct SurfaceWindow
     {
         uint32 OpenedMs = 0;
-        uint32 Samples = 0;
-        float Depth = 0.0f;
+        uint32 Samples = 0, Snapped = 0;
+        float Depth = 0.0f, Left = 0.0f;
         float X = 0.0f, Y = 0.0f, Z = 0.0f, Surface = 0.0f, FloorBelow = 0.0f;
         bool Headroom = false, OutCore = false, OutRaw = false, OutSurface = false, Mounted = false, Moving = false, Casting = false;
         uint32 AreaCore = 0, AreaRaw = 0, AreaSurface = 0;
@@ -1914,67 +1959,103 @@ namespace
     };
     std::mutex SurfaceLock;
     std::unordered_map<ObjectGuid, SurfaceWindow> SurfaceWindows;   // under SurfaceLock
+    std::atomic<size_t> OpenSurfaceWindows{ 0 };                   // its size (no lock while 0)
     constexpr uint32 SURFACE_EMIT_MS = 1000;
     constexpr float SURFACE_REPORT_YD = 0.1f;   // a position this far or more under its surface is reported
+
+    // Emits and closes the bot's window once it is SURFACE_EMIT_MS old. Under SurfaceLock.
+    void FlushSurfaceWindow(Player* bot, uint32 now)
+    {
+        auto const it = SurfaceWindows.find(bot->GetGUID());
+        if (it == SurfaceWindows.end() || getMSTimeDiff(it->second.OpenedMs, now) < SURFACE_EMIT_MS)
+            return;
+        SurfaceWindow const& w = it->second;
+        BotEvent("Travel", "surface", "under").Bot(bot).Real("depth", w.Depth).Real("left", w.Left).UInt("snapped", w.Snapped)
+            .Real("at_x", w.X).Real("at_y", w.Y).Real("at_z", w.Z)
+            .Real("surface", w.Surface).Real("floor_below", w.FloorBelow).Bool("headroom", w.Headroom).UInt("samples", w.Samples)
+            .UInt("window_ms", getMSTimeDiff(w.OpenedMs, now))
+            .Bool("outdoors_core", w.OutCore).UInt("area_core", w.AreaCore)
+            .Bool("outdoors_no_offset", w.OutRaw).UInt("area_no_offset", w.AreaRaw).Int("group_no_offset", w.GroupRaw)
+            .Bool("outdoors_surface", w.OutSurface).UInt("area_surface", w.AreaSurface).Int("group_surface", w.GroupSurface)
+            .Bool("mounted", w.Mounted).Bool("moving", w.Moving).Bool("casting", w.Casting).Emit();
+        SurfaceWindows.erase(it);
+        OpenSurfaceWindows.store(SurfaceWindows.size(), std::memory_order_relaxed);
+    }
 }
 
-void BotSteer::NoteSurface(Player* bot)
+void BotSteer::KeepOnSurface(Player* bot)
 {
-    if (!sBotEventLog->Enabled() || !bot->IsInWorld() || !bot->IsAlive() || bot->IsFlying() || bot->IsInFlight()
-        || bot->GetTransport() || bot->GetVehicle() || bot->IsInWater())
+    if (OpenSurfaceWindows.load(std::memory_order_relaxed))
+    {
+        std::lock_guard<std::mutex> lock(SurfaceLock);
+        FlushSurfaceWindow(bot, getMSTime());
+    }
+    if (!bot->IsInWorld() || !bot->IsAlive() || bot->IsFlying() || bot->IsInFlight() || bot->IsFalling()
+        || bot->GetTransport() || bot->GetVehicle() || bot->IsInWater() || bot->IsBeingTeleported())
         return;
     Map* const map = bot->GetMap();
     PhaseShift const& ps = bot->GetPhaseShift();
     float const x = bot->GetPositionX(), y = bot->GetPositionY(), z = bot->GetPositionZ();
     SurfaceRead const read = ReadSurface(map, ps, x, y, z);
-    uint32 const now = getMSTime();
-    bool const under = read.Depth >= SURFACE_REPORT_YD && read.FloorBelow < z - SURFACE_REPORT_YD;
-
-    std::lock_guard<std::mutex> lock(SurfaceLock);
-    auto it = SurfaceWindows.find(bot->GetGUID());
-    if (under)
-    {
-        SurfaceWindow& w = SurfaceWindows[bot->GetGUID()];
-        if (!w.Samples)
-            w.OpenedMs = now;
-        ++w.Samples;
-        if (read.Depth > w.Depth)
-        {
-            // What the core reads here (the cached IsOutdoors / area of the last position update), what it would read
-            // without the WMO query's Z_OFFSET_FIND_HEIGHT lift, and what it reads on the surface above.
-            PositionFullTerrainStatus raw, top;
-            map->GetFullTerrainStatusForPosition(ps, x, y, z - Z_OFFSET_FIND_HEIGHT, raw, {}, bot->GetCollisionHeight());
-            map->GetFullTerrainStatusForPosition(ps, x, y, read.Surface, top, {}, bot->GetCollisionHeight());
-            w.Depth = read.Depth;
-            w.X = x; w.Y = y; w.Z = z;
-            w.Surface = read.Surface;
-            w.FloorBelow = read.FloorBelow;
-            w.Headroom = read.Headroom;
-            w.OutCore = bot->IsOutdoors();
-            w.AreaCore = bot->GetAreaId();
-            w.OutRaw = raw.outdoors;
-            w.AreaRaw = raw.areaId;
-            w.GroupRaw = raw.wmoLocation ? raw.wmoLocation->GroupId : -1;
-            w.OutSurface = top.outdoors;
-            w.AreaSurface = top.areaId;
-            w.GroupSurface = top.wmoLocation ? top.wmoLocation->GroupId : -1;
-            w.Mounted = bot->IsMounted();
-            w.Moving = !bot->movespline->Finalized();
-            w.Casting = bot->HasUnitState(UNIT_STATE_CASTING);
-        }
-        it = SurfaceWindows.find(bot->GetGUID());
-    }
-    if (it == SurfaceWindows.end() || !it->second.Samples || (under && getMSTimeDiff(it->second.OpenedMs, now) < SURFACE_EMIT_MS))
+    if (read.Depth < SURFACE_EPS_YD)
         return;
-    SurfaceWindow const w = it->second;
-    SurfaceWindows.erase(it);
-    BotEvent("Travel", "surface", "under").Bot(bot).Real("depth", w.Depth).Real("at_x", w.X).Real("at_y", w.Y).Real("at_z", w.Z)
-        .Real("surface", w.Surface).Real("floor_below", w.FloorBelow).Bool("headroom", w.Headroom).UInt("samples", w.Samples)
-        .UInt("window_ms", getMSTimeDiff(w.OpenedMs, now))
-        .Bool("outdoors_core", w.OutCore).UInt("area_core", w.AreaCore)
-        .Bool("outdoors_no_offset", w.OutRaw).UInt("area_no_offset", w.AreaRaw).Int("group_no_offset", w.GroupRaw)
-        .Bool("outdoors_surface", w.OutSurface).UInt("area_surface", w.AreaSurface).Int("group_surface", w.GroupSurface)
-        .Bool("mounted", w.Mounted).Bool("moving", w.Moving).Bool("casting", w.Casting).Emit();
+    // Standing on a floor of its own (a standable surface at its feet, a table or a beam above it): not under.
+    bool const standing = read.FloorBelow > INVALID_HEIGHT && read.FloorBelow >= z - SURFACE_EPS_YD
+        && HasHeadroom(map, ps, x, y, read.FloorBelow);
+    bool const snap = read.Headroom && !standing;
+    // What the core reads at the position before it is moved: the cached IsOutdoors / area of the last position update,
+    // and what it would read without the WMO query's Z_OFFSET_FIND_HEIGHT lift.
+    bool const events = sBotEventLog->Enabled() && read.Depth >= SURFACE_REPORT_YD && !standing;
+    bool outCore = false, outRaw = false;
+    uint32 areaCore = 0, areaRaw = 0;
+    int32 groupRaw = -1;
+    if (events)
+    {
+        PositionFullTerrainStatus raw;
+        map->GetFullTerrainStatusForPosition(ps, x, y, z - Z_OFFSET_FIND_HEIGHT, raw, {}, bot->GetCollisionHeight());
+        outCore = bot->IsOutdoors();
+        areaCore = bot->GetAreaId();
+        outRaw = raw.outdoors;
+        areaRaw = raw.areaId;
+        groupRaw = raw.wmoLocation ? raw.wmoLocation->GroupId : -1;
+    }
+    if (snap)
+        map->PlayerRelocation(bot, x, y, read.Surface, bot->GetOrientation());
+    if (!events)
+        return;
+
+    uint32 const now = getMSTime();
+    std::lock_guard<std::mutex> lock(SurfaceLock);
+    SurfaceWindow& w = SurfaceWindows[bot->GetGUID()];
+    if (!w.Samples)
+        w.OpenedMs = now;
+    ++w.Samples;
+    if (snap)
+        ++w.Snapped;
+    if (!snap)
+        w.Left = std::max(w.Left, read.Depth);
+    if (read.Depth > w.Depth)
+    {
+        PositionFullTerrainStatus top;
+        map->GetFullTerrainStatusForPosition(ps, x, y, read.Surface, top, {}, bot->GetCollisionHeight());
+        w.Depth = read.Depth;
+        w.X = x; w.Y = y; w.Z = z;
+        w.Surface = read.Surface;
+        w.FloorBelow = read.FloorBelow;
+        w.Headroom = read.Headroom;
+        w.OutCore = outCore;
+        w.AreaCore = areaCore;
+        w.OutRaw = outRaw;
+        w.AreaRaw = areaRaw;
+        w.GroupRaw = groupRaw;
+        w.OutSurface = top.outdoors;
+        w.AreaSurface = top.areaId;
+        w.GroupSurface = top.wmoLocation ? top.wmoLocation->GroupId : -1;
+        w.Mounted = bot->IsMounted();
+        w.Moving = !bot->movespline->Finalized();
+        w.Casting = bot->HasUnitState(UNIT_STATE_CASTING);
+    }
+    OpenSurfaceWindows.store(SurfaceWindows.size(), std::memory_order_relaxed);
 }
 
 void BotSteer::Forget(ObjectGuid guid)

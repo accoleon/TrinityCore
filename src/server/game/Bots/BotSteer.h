@@ -117,8 +117,21 @@ namespace BotSteer
     /// (x, y, z) has standing room: no model surface (doodads aside) within SURFACE_HEADROOM_YD above it. The underside
     /// of a floor slab, which a downward probe from inside the slab reads as a floor, has the slab's top face above it.
     TC_GAME_API bool HasHeadroom(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
-    /// Item 1059: the bot's position read against the surface it walks on, every bot update (Travel.surface.under).
-    TC_GAME_API void NoteSurface(Player* bot);
+    /// Item 1059: (x, y, z) is inside a building: the surface it stands on or in (a standable surface within
+    /// SURFACE_LIFT_YD above it when it is under one) is a WMO group the core reads indoors.
+    TC_GAME_API bool IndoorsAt(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
+    /// Item 1059: (x, y, z) is a landing point (a surface within SURFACE_LIFT_YD of it) inside a building or on top of
+    /// one: a standable surface of the column at (x, y), from z + SURFACE_LIFT_YD down through the building's WMO
+    /// surfaces to the first surface outside any WMO, reads indoors. A roof over a room or the arch over a doorway is
+    /// such a point; open ground or an air point is not.
+    TC_GAME_API bool IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
+    /// Item 1059: keeps a walking bot's position on the surface it walks on, every bot update before any layer acts.
+    /// A client reports the surface it stands on; a server spline's line can run under stair treads, and a point on a
+    /// floor slab's underside under the floor, where the core finds no building (the position reads outdoors). A bot
+    /// under a standable surface within SURFACE_LIFT_YD, not standing on a standable floor of its own, is put on that
+    /// surface (Map::PlayerRelocation: the core's area/indoors data follows; no movement-interrupt flag is set). The
+    /// running spline is left alone. Travel.surface.under reports the deepest such position per second.
+    TC_GAME_API void KeepOnSurface(Player* bot);
 
     /// Chase/follow beyond the horizon: when `target` is more than STEER_HORIZON_YD (2D) away the bot steers to
     /// its current position through MoveTo and this returns true, so the caller skips its MoveChase/MoveFollow.

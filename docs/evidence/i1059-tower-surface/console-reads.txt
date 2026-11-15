@@ -1,0 +1,25 @@
+## baseline (f6568eb1d2: diagnostics only), arm A Halsey + arm B Fanley
+11:57:52 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+11:57:53 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+11:57:55 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+11:57:56 .bots aura Halsey 79528 remove -> aura 79528: absent 
+11:57:57 .bots place Fanley 0 -11198 731 39.8 -> Bot 'Fanley' placed at (-11198.00, 731.00, 39.80) map 0 (exact point). 
+11:57:58 .bots quest Fanley remove 26290 -> Bot 'Fanley' quest 26290 remove: status 0 (none) 
+11:57:59 .bots quest Fanley add 26290 -> Bot 'Fanley' quest 26290 add: status 3 (incomplete) 
+11:58:00 .bots aura Fanley 79528 remove -> aura 79528: absent 
+11:58:02 .bots guide stage Halsey 53 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 53 (index 111) 
+11:58:03 .bots guide stage Fanley 54 -> Bot 'Fanley' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 54 (index 114) 
+## baseline: Halsey's arm A stopped at 11:58:47 (staged while a step-135 flight leg was in the air; hop watchdog fired). Resume and re-stage arm A; arm C on Fanley
+12:02:10 bots resume Halsey -> Bot 'Halsey' resumed: its stop is cleared and it retries the same step. 
+12:02:21 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+12:02:22 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+12:02:23 .bots aura Halsey 79528 remove -> aura 79528: absent 
+12:02:25 .bots quest Fanley remove 26290 -> Bot 'Fanley' quest 26290 remove: status 0 (none) 
+12:02:26 .bots quest Fanley add 26290 -> Bot 'Fanley' quest 26290 add: status 3 (incomplete) 
+12:02:27 .bots aura Fanley 79528 remove -> aura 79528: absent 
+12:02:28 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+12:02:29 .bots guide stage Halsey 53 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 53 (index 111) 
+12:02:31 .bots place Fanley 0 -11145 555 36.8 -> Bot 'Fanley' placed at (-11145.00, 555.00, 36.80) map 0 (exact point). 
+12:02:32 .bots guide stage Fanley 54 -> Bot 'Fanley' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 54 (index 114) 
+12:02:33 bots position Halsey -> Bot 'Halsey' is online at (-11022.9, 742.9, 97.5) map 0, orientation 1.39.   area: terrain area 922 zone 40 (terrain map 1190); bot area 922 zone 40   ground: vmap 37.35, no-vmap 37.35, from top 37.35; grid [52, 30]; flying 1 can_fly 1 swimming 0   navmesh (map 1190): nearest poly box 50 yd: poly at (-10986.7, 742.9, 46.1), 62.9 yd away   surface: 37.35 (under by 0.00, headroom 1), floor below 37.35; outdoors 1, wmo group -1   underworld: not checked: flying (floor below -200000.00, top-down ground -200000.00, poly within 5 yd none) 
+12:02:34 bots position Fanley -> Bot 'Fanley' is online at (-11154.3, 547.8, 40.6) map 0, orientation 0.34.   area: terrain area 5289 zone 40 (terrain map 1190); bot area 5289 zone 40   ground: vmap 40.63, no-vmap 31.39, from top 90.58; grid [52, 30]; flying 0 can_fly 0 swimming 0   navmesh (map 1190): nearest poly box 3 yd: poly at (-11154.3, 547.8, 41.3), 0.7 yd away   surface: 40.63 (under by 0.00, headroom 1), floor below 40.63; outdoors 0, wmo group 3427   underworld: no (floor below 40.63, top-down ground 90.58, poly within 5 yd 0.7 yd) 

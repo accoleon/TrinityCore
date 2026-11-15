@@ -267,6 +267,7 @@ public:
         float Dist2d = 0.0f;                // horizontal distance
         float Length = 0.0f;                // total spline length
         std::vector<G3D::Vector3> Path;     // start, climb point, descent point, target
+        bool TargetIndoors = false;         // item 1059: refused because the target is inside a building or on top of one
     };
     FlightPlan PlanFlightLine(Player const* bot, float x, float y, float z) const;
     void NoteArrival(Player* bot);
@@ -283,7 +284,13 @@ private:
     /// Open the hop row of the trip's current hop \a h into `EvHopId` (0 when the trip has no row).
     static void OpenHopSpan(BotTravelTrip& trip, BotTravelHost& host, BotRouterHop const& h);
 
-    struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; };
+    /// X/Y/Z: the target the caller asked for (the same-target key); EndX/EndY/EndZ: where the leg is flown to - the
+    /// target, or (item 1059) the outdoor end of the walk into the building the target is inside.
+    struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0; };
+    /// Item 1059: the outdoor point a walk into a building starts from - the navmesh path from the bot to (x, y, z), the
+    /// last sample before its first indoor one, ENTRANCE_BACK_YD back along the path. False (with \a why) when the path
+    /// does not reach the target or never goes indoors.
+    bool FindEntrance(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const;
     std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
 
     /// Per-bot mount bookkeeping: the summon spell the bot can use here (`0` = no

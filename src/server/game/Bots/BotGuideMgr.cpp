@@ -17,6 +17,7 @@
 
 #include "BotEventLog.h"
 #include "BotGuideMgr.h"
+#include "BotSteer.h"
 #include "BotMgr.h"
 #include "BotGuideCondition.h"
 #include "BotPerf.h"
@@ -1693,6 +1694,11 @@ namespace
                 break;
             previous = h;
             from = h - 0.5f;
+            // Item 1059: a probe started inside a floor slab reads the slab's underside as a floor (Mortwake's Tower's
+            // top floor at 70.40 over its underside at 69.53). Nothing stands there: a point on it is under the floor,
+            // where the core finds no building, and a bot sent to it rests under the floor and reads outdoors.
+            if (!BotSteer::HasHeadroom(map, phaseShift, x, y, h))
+                continue;
 
             PositionFullTerrainStatus status;
             map->GetFullTerrainStatusForPosition(phaseShift, x, y, h + 1.0f, status);
