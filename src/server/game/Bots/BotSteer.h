@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "MoveSplineInitArgs.h"
 #include <initializer_list>
 
 class Map;
@@ -132,6 +133,17 @@ namespace BotSteer
     /// surface (Map::PlayerRelocation: the core's area/indoors data follows; no movement-interrupt flag is set). The
     /// running spline is left alone. Travel.surface.under reports the deepest such position per second.
     TC_GAME_API void KeepOnSurface(Player* bot);
+    /// Item 1059: a walking leg whose points follow the standable surface, the way a client's movement does. PathGenerator's
+    /// corners are joined by straight lines that run under stair treads (Mortwake's Tower: about a third of the walking
+    /// ticks were up to 1.46 yd under the stairs, where the core reads no building). Each segment is sampled every
+    /// SURFACE_PATH_STEP_YD; where the standable surface (a surface within SURFACE_PATH_REACH_YD of the line, with
+    /// headroom: not a slab's underside) leaves the line by more than SURFACE_PATH_OFF_YD, the sample is a point at the
+    /// surface's z (with one half-step refinement), so the spline between the points stays on the treads. \a out is
+    /// \a path itself when the surface follows the line everywhere; returns the number of points added.
+    constexpr float SURFACE_PATH_STEP_YD = 1.0f;
+    constexpr float SURFACE_PATH_OFF_YD = 0.1f;
+    constexpr float SURFACE_PATH_REACH_YD = 2.0f;
+    TC_GAME_API uint32 BuildSurfacePath(Map* map, PhaseShift const& phaseShift, Movement::PointsArray const& path, Movement::PointsArray& out);
 
     /// Chase/follow beyond the horizon: when `target` is more than STEER_HORIZON_YD (2D) away the bot steers to
     /// its current position through MoveTo and this returns true, so the caller skips its MoveChase/MoveFollow.

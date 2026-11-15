@@ -479,6 +479,16 @@ private:
         uint32 SelfBuffFails = 0;
         uint32 SelfBuffCasts = 0;
         int32 SelfBuffWalkPoint = -1;
+        // Item 1059: WalkInFirst - the step it was judged for, the preceding `force_walk` row (-1 none), whether the
+        // step's point is inside a building, the row's point, whether the bot passed it, and the last check.
+        BotGuideRoute const* WalkInRoute = nullptr;
+        uint32 WalkInStep = UINT32_MAX;
+        int32 WalkInRow = -1;
+        bool WalkInIndoor = false;
+        bool WalkInActive = false;
+        bool WalkInPassed = false;
+        float WalkInX = 0.0f, WalkInY = 0.0f, WalkInZ = 0.0f, WalkInRadius = 0.0f;
+        uint32 WalkInCheckMs = 0;
         uint8 SelfBuffPendingKind = 0;
         uint32 SelfBuffPendingSpell = 0;
         uint32 SelfBuffPendingItem = 0;
@@ -1045,6 +1055,18 @@ private:
     /// A bound `talk`/`target` row (item 484 rule 5).
     void DoBoundTalk(Player* bot, State& state, BotGuideStep const& step);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
+    /// Item 1059: a bot in the air (BotTravelMgr::InAir) is never dismounted for an item use or an interaction: it
+    /// waits for the landing, and a flying bot with no leg running is set down on the ground under it. True while it
+    /// is in the air (the caller waits).
+    bool HoldForLanding(Player* bot, State& state);
+    /// Item 1059: Zygor's `|walk` row before the current step. A bot on a step whose point is inside a building (its
+    /// column reads an indoor WMO group: BotSteer::IndoorColumn) while it stands outside it is walked first to the
+    /// nearest preceding `force_walk` row's point of the guide (Mortwake's Tower's door for its top floor), then goes
+    /// on. True while that walk runs.
+    bool WalkInFirst(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 1059: a satisfied `force_walk` row the rows after it still need (one of them, up to the next `force_walk`
+    /// row, is not satisfied): the walk in (or out) is not skipped as done.
+    bool ForceWalkLeadsIn(Player* bot, State const& state, uint32 index, uint32 lastQuest) const;
 
     /// `MoveTo` for a target the bot must stand *on*, not within
     /// `BOT_ARRIVE_RANGE` of. A gameobject's interaction volume can be smaller

@@ -220,6 +220,10 @@ struct BotGuideStep
     /// walking it spent a whole travel budget on a target the bot never had to
     /// reach.
     bool InVehicle = false;
+    /// Zygor's `|walk` (`bot_guide_step.force_walk`, item 1059): the step's point is reached on foot - an arrival on
+    /// the ground at the point, never from the air, never skipped by a lookahead or skip-if-done ('Enter the tower
+    /// |walk'). A bot resumed or staged onto a later row inside the building it leads into walks through it first.
+    bool ForceWalk = false;
     /// Zygor's resolved UiMap of the step's coordinate (`bot_guide_step.loc_uimap`, 0 = none),
     /// `|notravel` (the guide does not want a trip to this step) and `|travelcfg` as sorted
     /// `field=0|1` pairs. Item 746: carried for BotRouter; the old planner ignores them.
@@ -584,7 +588,10 @@ public:
     /// Item 867 rule 2: the spawn of the step's named target within Bot.Questing.TargetSnapYd of its point.
     bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const;
     /// Item 867 rule 1: of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
-    float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const;
+    /// Item 1059: chosen by the walk from the ground under the bot over the floors with a navmesh polygon; \a how is the
+    /// rule taken (`walk`, `walk-offmesh`, `fallback-target`, `fallback-ground`, `fallback-bot`).
+    float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors,
+        char const** how = nullptr) const;
     /// Item 980: an `objective` step takes the floor of its quest objective's target spawn, when one of \a floors is.
     bool PreferObjectiveTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const;
     /// Item 1008: an `objective` step takes the floor of \a floors that lies inside a scripted or quest-bound
@@ -823,7 +830,7 @@ private:
     struct SnapResult { bool Found = false; float X = 0.0f, Y = 0.0f, Z = 0.0f; };
     mutable std::mutex _snapMutex;
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _snapCache;
-    struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; };
+    struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; char const* How = "walk"; };
     mutable std::mutex _floorMutex;
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, uint32> _floorDiagAt;

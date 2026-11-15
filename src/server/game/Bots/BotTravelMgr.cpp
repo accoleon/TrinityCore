@@ -270,12 +270,23 @@ float BotTravelMgr::HorizontalDistance(WorldObject const* obj, Position const& p
     return Dist2D(obj->GetPositionX(), obj->GetPositionY(), pos.GetPositionX(), pos.GetPositionY());
 }
 
+bool BotTravelMgr::InAir(Unit const* bot)
+{
+    if (!bot || bot->GetTransport() || bot->GetVehicle())
+        return false;
+    return bot->IsFlying() || bot->IsInFlight() || bot->IsFalling()
+        || (!bot->movespline->Finalized() && bot->movespline->isFalling());
+}
+
 bool BotTravelMgr::OnTargetFloor(Unit const* bot, float x, float y, float z)
 {
     // Item 958: a building's floors lie at least ~4 yd apart.
     constexpr float ARRIVE_FLOOR_YD = 3.0f;
-    if (!bot || !bot->GetMap() || bot->IsFlying() || bot->IsInWater() || bot->GetTransport() || bot->GetVehicle())
+    if (!bot || !bot->GetMap() || bot->IsInWater() || bot->GetTransport() || bot->GetVehicle())
         return true;
+    // Item 1059: never from the air (Fanley's door step was counted at z 44.5 over the 35.96 floor, mounted in flight).
+    if (InAir(bot))
+        return false;
     if (std::fabs(bot->GetPositionZ() - z) <= ARRIVE_FLOOR_YD)
         return true;
     float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z, true, 100.0f);
@@ -681,98 +692,57 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     return plan;
 }
 
-bool BotTravelMgr::FindEntrance(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const
+bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const
 {
-    // Item 1059: the walk out of the building, from the indoor target to open ground on the bot's side of it, the way the
-    // bot will walk in. From the target: a walk from the bot over a flight's distance runs into the path's point limit
-    // (Fanley, 191 yd from Mortwake's Tower's top floor: PATHFIND_SHORT | PATHFIND_INCOMPLETE at 74 points).
-    constexpr float SAMPLE_YD = 2.0f;           // the path is judged every this many yards
-    constexpr float ENTRANCE_OUT_YD = 3.0f;     // the landing point lies this far out from the last indoor sample
-    constexpr float REACH_YD = 5.0f;            // the walk's end this close (3D) to the open-ground point reaches it
+    // Item 1059: from the indoor target back along the leg's own approach line (target -> bot, 2D), the first sample
+    // with open sky over it and a navmesh polygon under it: the top-down surface there is the ground (nothing above it
+    // up to OPEN_SKY_YD: no roof, no arch, no overhang), is no building's interior (IndoorColumn), and has a polygon.
+    constexpr float SAMPLE_YD = 2.0f;
+    constexpr float CUT_MAX_YD = 40.0f;
+    constexpr float OPEN_SKY_YD = 40.0f;
     Map* const map = bot->GetMap();
     PhaseShift const& ps = bot->GetPhaseShift();
-    float const toBot = std::atan2(bot->GetPositionY() - y, bot->GetPositionX() - x);
-    std::string tries;
-    for (float const ring : { 40.0f, 60.0f, 80.0f })
-        for (float const turn : { 0.0f, 0.5f, -0.5f, 1.0f, -1.0f })
+    float const dx = bot->GetPositionX() - x, dy = bot->GetPositionY() - y;
+    float const len = std::hypot(dx, dy);
+    if (len < SAMPLE_YD)
+    {
+        why = "the bot is at the target";
+        return false;
+    }
+    float const ux = dx / len, uy = dy / len;
+    dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, x, y);
+    uint32 roofed = 0, indoor = 0, nopoly = 0;
+    for (float d = SAMPLE_YD; d <= std::min(CUT_MAX_YD, len); d += SAMPLE_YD)
+    {
+        float const px = x + ux * d, py = y + uy * d;
+        float const top = map->GetHeight(ps, px, py, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+        if (!(top > INVALID_HEIGHT))
+            continue;
+        if (BotSteer::IndoorColumn(map, ps, px, py, top))
         {
-            // Open ground: the top-down surface there, no building in its column, a navmesh poly at it.
-            float const ox = x + std::cos(toBot + turn) * ring, oy = y + std::sin(toBot + turn) * ring;
-            float const oz = map->GetHeight(ps, ox, oy, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
-            if (!(oz > INVALID_HEIGHT) || BotSteer::IndoorColumn(map, ps, ox, oy, oz)
-                || !BotSteer::NearestPoly(BotSteer::NavQuery(map, ps, ox, oy), ox, oy, oz, { 2.0f }, 3.0f).Found)
-            {
-                tries += fmt::format(" {:.0f}/{:.1f}:ground", ring, turn);
-                continue;
-            }
-            PathGenerator path(bot);
-            path.CalculatePath(x, y, z, ox, oy, oz, false);
-            Movement::PointsArray const& pts = path.GetPath();
-            uint32 const type = path.GetPathType();
-            if (pts.size() < 2 || !(type & PATHFIND_NORMAL) || (type & (PATHFIND_NOT_USING_PATH | PATHFIND_INCOMPLETE | PATHFIND_SHORT))
-                || (pts.back() - G3D::Vector3(ox, oy, oz)).length() > REACH_YD)
-            {
-                tries += fmt::format(" {:.0f}/{:.1f}:path{}", ring, turn, type);
-                continue;
-            }
-            // Outward from the target: the first sample with open sky over it (no building in its column: the
-            // top-down surface there is outside any WMO interior, IndoorColumn) after the closed ones, then
-            // ENTRANCE_OUT_YD on. A sample of the path's own line can lie off the surface (under a flight of
-            // stairs, where the core can read the exterior shell's outdoor group), so its own reading is not used.
-            auto const open = [&](G3D::Vector3 const& p)
-            {
-                float const top = map->GetHeight(ps, p.x, p.y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
-                return top > INVALID_HEIGHT && !BotSteer::IndoorColumn(map, ps, p.x, p.y, top);
-            };
-            bool wasInside = false;
-            float out = -1.0f;
-            G3D::Vector3 at;
-            for (size_t i = 1; i < pts.size() && out < ENTRANCE_OUT_YD; ++i)
-            {
-                G3D::Vector3 const& a = pts[i - 1];
-                G3D::Vector3 const& b = pts[i];
-                uint32 const n = std::max<uint32>(1, uint32(std::ceil((b - a).length() / SAMPLE_YD)));
-                for (uint32 k = (i == 1 ? 0 : 1); k <= n && out < ENTRANCE_OUT_YD; ++k)
-                {
-                    G3D::Vector3 const p = a + (b - a) * (float(k) / float(n));
-                    if (out < 0.0f)
-                    {
-                        bool const isOpen = open(p);
-                        if (!isOpen)
-                            wasInside = true;
-                        else if (wasInside)
-                        {
-                            out = 0.0f;
-                            at = p;
-                            // What the core reads on the path's own point (the earlier rule's verdict), for the report.
-                            PositionFullTerrainStatus st;
-                            map->GetFullTerrainStatusForPosition(ps, p.x, p.y, p.z, st);
-                            why = fmt::format("exit ({:.1f}, {:.1f}, {:.1f}) on the walk out from ({:.0f}, {:.0f}); its point reads group {} outdoors {}",
-                                p.x, p.y, p.z, ox, oy, st.wmoLocation ? st.wmoLocation->GroupId : -1, uint32(st.outdoors));
-                        }
-                        continue;
-                    }
-                    out += (p - at).length();
-                    at = p;
-                }
-            }
-            if (!wasInside)
-            {
-                why = "the walk from the target never goes under a building";
-                return false;
-            }
-            if (out < 0.0f)
-            {
-                tries += fmt::format(" {:.0f}/{:.1f}:no_exit", ring, turn);
-                continue;
-            }
-            ex = at.x;
-            ey = at.y;
-            float const floor = map->GetHeight(ps, at.x, at.y, at.z + BotSteer::SURFACE_LIFT_YD, true, 10.0f);
-            ez = floor > INVALID_HEIGHT ? floor : at.z;
-            return true;
+            ++indoor;
+            continue;
         }
-    why = "no walk out to open ground:" + tries;
+        if (!map->isInLineOfSight(ps, px, py, top + 0.5f, px, py, top + OPEN_SKY_YD, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+        {
+            ++roofed;
+            continue;
+        }
+        BotSteer::PolyHit const poly = BotSteer::NearestPoly(query, px, py, top, { 1.5f }, 2.0f);
+        if (!poly.Found || std::fabs(poly.Z - top) > 2.0f)
+        {
+            ++nopoly;   // the top of an arch or a wall: no walk from it
+            continue;
+        }
+        ex = px;
+        ey = py;
+        ez = top;
+        why = fmt::format("{:.0f} yd back from ({:.1f}, {:.1f}, {:.1f}) on the approach line (indoor {}, roofed {}, no poly {})",
+            d, x, y, z, indoor, roofed, nopoly);
+        return true;
+    }
+    why = fmt::format("no open-sky navmesh point within {:.0f} yd on the approach line (indoor {}, roofed {}, no poly {})",
+        CUT_MAX_YD, indoor, roofed, nopoly);
     return false;
 }
 
@@ -878,22 +848,23 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     // non-flying capability here was refused above, with its id.
     FlightPlan plan = PlanFlightLine(bot, x, y, z);
     // Item 1059: a target inside a building (or on top of one) is walked into from outside, the way a client lands at
-    // the door: the leg goes to the outdoor end of the walk in, when that is still a flight's distance away.
+    // the door: the leg is cut back along its own approach line to the last point with open sky and a navmesh polygon
+    // (CutBackToOpenSky), when that is still a flight's distance away; none: refused, and the bot rides.
     float endX = x, endY = y, endZ = z;
     bool entrance = false;
     std::string entranceWhy;
     if (!plan.Ok && plan.TargetIndoors)
     {
         std::string why;
-        if (!FindEntrance(bot, x, y, z, endX, endY, endZ, why))
-            return refuse(fmt::format("{}; no entrance: {}", plan.Refusal, why).c_str());
-        float const entranceYd = bot->GetExactDist2d(endX, endY);
-        if (entranceYd < minDist)
-            return refuse(fmt::format("{}; its entrance ({:.1f}, {:.1f}, {:.1f}) is {:.0f} yd away, under the {:.0f} yd minimum",
-                plan.Refusal, endX, endY, endZ, entranceYd, minDist).c_str());
+        if (!CutBackToOpenSky(bot, x, y, z, endX, endY, endZ, why))
+            return refuse(fmt::format("{}; {}", plan.Refusal, why).c_str());
+        float const cutYd = bot->GetExactDist2d(endX, endY);
+        if (cutYd < minDist)
+            return refuse(fmt::format("{}; its open-sky point ({:.1f}, {:.1f}, {:.1f}) is {:.0f} yd away, under the {:.0f} yd minimum",
+                plan.Refusal, endX, endY, endZ, cutYd, minDist).c_str());
         plan = PlanFlightLine(bot, endX, endY, endZ);
         if (!plan.Ok)
-            return refuse(fmt::format("to the entrance ({:.1f}, {:.1f}, {:.1f}): {}; {}", endX, endY, endZ, plan.Refusal, why).c_str());
+            return refuse(fmt::format("to the open-sky point ({:.1f}, {:.1f}, {:.1f}): {}; {}", endX, endY, endZ, plan.Refusal, why).c_str());
         entrance = true;
         entranceWhy = why;
         leg.EndX = endX;
@@ -928,7 +899,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         BotEvent ev = flyLeg("launched");
         ev.Real("dist", len).Real("cruise_z", cruise).UInt("capability", cap->ID);
         if (entrance)
-            ev.Str("end", "entrance").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ).Str("entrance", entranceWhy);
+            ev.Str("end", "open_sky").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ).Str("cut", entranceWhy);
         ev.Emit();
     }
     float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);

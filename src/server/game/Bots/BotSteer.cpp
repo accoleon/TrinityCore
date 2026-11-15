@@ -43,6 +43,8 @@
 #include "Config.h"
 #include "DB2Stores.h"
 #include <algorithm>
+#include <cstring>
+#include <limits>
 #include <atomic>
 #include <cmath>
 #include <map>
@@ -1349,6 +1351,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             && it->second.MapId == bot->GetMapId() && bot->GetExactDist(it->second.X, it->second.Y, it->second.Z) <= WALK_ESCAPE_SPOT_YD;
     }
     std::string walkTries;      // its refusals, appended to tries
+    Movement::PointsArray legPath;  // item 1059: the accepted candidate's points, launched along the surface
     static char const* const turnLabels[] = { "turn0", "turn30", "turn-30", "turn60", "turn-60" };
 
     if (d2 <= STEER_HORIZON_YD)
@@ -1364,6 +1367,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (Walkable(bot, path) && WalkOk(bot, path, caller, "direct", walk, &walkTries))
         {
             accepted = true;
+            legPath = path.GetPath();
             endToDst = pathEndGap(path.GetPath());
             pathType = path.GetPathType();
             legCause = ShortcutCause(path);
@@ -1394,6 +1398,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 if (Walkable(bot, ground) && WalkOk(bot, ground, caller, label, walk, &walkTries))
                 {
                     accepted = true;
+                    legPath = ground.GetPath();
                     endToDst = pathEndGap(ground.GetPath());
                     pz = gz;
                     pathType = ground.GetPathType();
@@ -1464,6 +1469,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 if (WalkOk(bot, prefix, uint32(directType), caller, "path", walk, &walkTries))
                 {
                     accepted = true;
+                    legPath = prefix;
                     farPlan = "path";
                     px = prefix.back().x;
                     py = prefix.back().y;
@@ -1528,6 +1534,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             }
 
             accepted = true;
+            legPath = path.GetPath();
             farPlan = "bearing";
             px = lx;
             py = ly;
@@ -1635,10 +1642,37 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             ++st.Legs81Dry;
     }
 
-    motion->MovePoint(0, px, py, pz);
+    // Item 1059: the leg is launched on the accepted candidate's own points made to follow the standable surface
+    // (BuildSurfacePath), judged again by the walk validator; a refused surface line, or no points, is the navmesh
+    // walk as before (MovePoint).
+    uint32 surfaceAdded = 0;
+    char const* surfaceLeg = "point";
+    {
+        Movement::PointsArray surface;
+        if (legPath.size() >= 2)
+        {
+            surfaceAdded = BuildSurfacePath(bot->GetMap(), bot->GetPhaseShift(), legPath, surface);
+            bool ok = true;
+            if (surfaceAdded && BotWalkValidator::CurrentMode() == BotWalkValidator::Mode::Enforce && BotWalkValidator::AppliesTo(bot))
+                ok = BotWalkValidator::Validate(bot, surface).Ok();
+            if (ok)
+            {
+                surface.front() = G3D::Vector3(bx, by, bz);
+                motion->LaunchMoveSpline([surface](Movement::MoveSplineInit& init)
+                {
+                    init.MovebyPath(surface);
+                }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+                surfaceLeg = surfaceAdded ? "surface" : "path";
+            }
+            else
+                surfaceLeg = "surface_refused";
+        }
+        if (!std::strcmp(surfaceLeg, "point") || !std::strcmp(surfaceLeg, "surface_refused"))
+            motion->MovePoint(0, px, py, pz);
+    }
 
     if (events)
-        BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
+        BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller).Str("surface_leg", surfaceLeg).UInt("surface_added", surfaceAdded)
             .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
             .Real("leg_x", px).Real("leg_y", py).Real("leg_z", pz)
             .Int("turn_deg", turn).UInt("leg", st.Legs).Bool("far", far).Real("d2", d2)
@@ -1984,6 +2018,84 @@ namespace
     }
 }
 
+namespace
+{
+    /// Item 1059: the standable surface a walking line's point (x, y, lineZ) is on: the first surface at or under
+    /// lineZ + SURFACE_PATH_REACH_YD, when it is within reach of the line and has headroom (a stair tread over the line);
+    /// a slab's underside over the line gives way to the surface under the line. NaN when none is within reach.
+    float SurfacePathZ(Map* map, PhaseShift const& ps, float x, float y, float lineZ)
+    {
+        constexpr float R = BotSteer::SURFACE_PATH_REACH_YD;
+        float const top = map->GetHeight(ps, x, y, lineZ + R, true, 2.0f * R);
+        if (top > INVALID_HEIGHT && std::fabs(top - lineZ) <= R)
+        {
+            if (top <= lineZ + BotSteer::SURFACE_EPS_YD || BotSteer::HasHeadroom(map, ps, x, y, top))
+                return top;
+            float const under = map->GetHeight(ps, x, y, lineZ + BotSteer::SURFACE_EPS_YD, true, R);
+            if (under > INVALID_HEIGHT && lineZ - under <= R && BotSteer::HasHeadroom(map, ps, x, y, under))
+                return under;
+        }
+        return std::numeric_limits<float>::quiet_NaN();
+    }
+}
+
+uint32 BotSteer::BuildSurfacePath(Map* map, PhaseShift const& ps, Movement::PointsArray const& path, Movement::PointsArray& out)
+{
+    BotPerf::Scope const perfScope(BotPerf::Id::SurfacePath);
+    out.clear();
+    if (path.size() < 2)
+    {
+        out = path;
+        return 0;
+    }
+    uint32 added = 0;
+    out.push_back(path.front());
+    // The surface at a point of the line a->b at fraction t, or the line's own z (off is its gap to the line).
+    auto const at = [&](G3D::Vector3 const& a, G3D::Vector3 const& b, float t, float& off) -> G3D::Vector3
+    {
+        G3D::Vector3 p = a + (b - a) * t;
+        float const z = SurfacePathZ(map, ps, p.x, p.y, p.z);
+        off = std::isnan(z) ? 0.0f : std::fabs(z - p.z);
+        if (!std::isnan(z))
+            p.z = z;
+        return p;
+    };
+    for (size_t i = 1; i < path.size(); ++i)
+    {
+        G3D::Vector3 const& a = path[i - 1];
+        G3D::Vector3 const& b = path[i];
+        float const len2d = std::hypot(b.x - a.x, b.y - a.y);
+        uint32 const n = std::max<uint32>(1, uint32(std::ceil(len2d / SURFACE_PATH_STEP_YD)));
+        float prevOff = 0.0f;
+        for (uint32 k = 1; k < n; ++k)
+        {
+            float const t = float(k) / float(n);
+            float off = 0.0f;
+            G3D::Vector3 const p = at(a, b, t, off);
+            if (off > SURFACE_PATH_OFF_YD || prevOff > SURFACE_PATH_OFF_YD)
+            {
+                // Half a step back: a tread edge between two samples, where the line from the last point dips under it.
+                float midOff = 0.0f;
+                G3D::Vector3 const m = at(a, b, (float(k) - 0.5f) / float(n), midOff);
+                G3D::Vector3 const& last = out.back();
+                float const lineAtMid = last.z + (p.z - last.z) * 0.5f;
+                if (midOff > SURFACE_PATH_OFF_YD && std::fabs(m.z - lineAtMid) > SURFACE_PATH_OFF_YD)
+                {
+                    out.push_back(m);
+                    ++added;
+                }
+                out.push_back(p);
+                ++added;
+            }
+            prevOff = off;
+        }
+        out.push_back(b);
+    }
+    if (added)
+        BotPerf::CountActed(BotPerf::Id::SurfacePath);
+    return added;
+}
+
 void BotSteer::KeepOnSurface(Player* bot)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::KeepOnSurface);
@@ -2021,11 +2133,8 @@ void BotSteer::KeepOnSurface(Player* bot)
         areaRaw = raw.areaId;
         groupRaw = raw.wmoLocation ? raw.wmoLocation->GroupId : -1;
     }
-    if (snap)
-    {
-        map->PlayerRelocation(bot, x, y, read.Surface, bot->GetOrientation());
-        BotPerf::CountActed(BotPerf::Id::KeepOnSurface);
-    }
+    // Item 1059: the position is not moved (a walking leg's points follow the surface: BuildSurfacePath); `snap` only
+    // says whether the surface over it is a standable one, for the report.
     if (!events)
         return;
 
@@ -2036,9 +2145,8 @@ void BotSteer::KeepOnSurface(Player* bot)
         w.OpenedMs = now;
     ++w.Samples;
     if (snap)
-        ++w.Snapped;
-    if (!snap)
-        w.Left = std::max(w.Left, read.Depth);
+        ++w.Snapped;    // under a standable surface (no longer moved onto it)
+    w.Left = std::max(w.Left, read.Depth);
     if (read.Depth > w.Depth)
     {
         PositionFullTerrainStatus top;

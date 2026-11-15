@@ -23,6 +23,7 @@
 #include "BotPerf.h"
 #include "BotQuestMgr.h"
 #include <algorithm>
+#include <cstring>
 #include <array>
 #include <string_view>
 #include <mutex>
@@ -31,6 +32,7 @@
 #include "GridDefines.h"
 #include "Log.h"
 #include "Map.h"
+#include "MoveSpline.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
 #include "Timer.h"
@@ -784,6 +786,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.SpellId         = f[45].IsNull() ? 0u : f[45].GetUInt32();      // item 884
             step.PetAction       = f[47].IsNull() ? 0u : uint32(f[47].GetUInt8()); // item 934
             step.GossipOptionId  = f[48].IsNull() ? 0 : f[48].GetInt32();        // item 761: Zygor's `|gossip N`
+            step.ForceWalk       = !f[49].IsNull() && f[49].GetUInt8() != 0;     // item 1059: Zygor's `|walk`
             // Item 916: every id of a multi-id target line (`29565,29567`); NULL = the single NpcId/GameObjectId.
             if (!f[46].IsNull())
                 for (std::string_view token : Trinity::Tokenize(f[46].GetStringView(), ',', false))
@@ -1753,16 +1756,77 @@ namespace
         return *std::min_element(floors.begin(), floors.end(), [refZ](float a, float b) { return std::fabs(a - refZ) < std::fabs(b - refZ); });
     }
 
-    /// The floor of \a floors the navmesh walks \a bot to from where it stands - of several, the shortest walk;
-    /// false when the navmesh reaches none of them (a deck reached only by a teleporter, or a walk longer than
-    /// the path generator completes).
-    bool FindWalkableFloor(Player* bot, float x, float y, std::vector<float> const& floors, float& floorZ)
+    /// Item 1059: the ground at (x, y) a walk starts from: the first surface down from \a fromZ, else the terrain, put
+    /// on the navmesh polygon there. False when neither has a polygon within reach.
+    bool GroundOnMesh(Map* map, PhaseShift const& ps, float x, float y, float fromZ, G3D::Vector3& out)
+    {
+        dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, x, y);
+        for (float const h : { map->GetHeight(ps, x, y, fromZ, true, MAX_FALL_DISTANCE), map->GetHeight(ps, x, y, MAX_HEIGHT, false) })
+        {
+            if (!(h > INVALID_HEIGHT))
+                continue;
+            BotSteer::PolyHit const poly = BotSteer::NearestPoly(query, x, y, h, { 2.0f, 6.0f }, 3.0f);
+            if (poly.Found)
+            {
+                out = G3D::Vector3(poly.X, poly.Y, poly.Z);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// Item 1059: where a walk to a step point at (x, y) starts - the ground under the bot. A bot on its feet starts
+    /// where it stands. A bot in the air (flying, in a flight spline, falling) is projected down to the ground under it
+    /// and onto the navmesh: its own height never chooses a floor (a bot flying in at z 44 chose the arch over Mortwake's
+    /// Tower's door, 42.41, over the floor at 35.96). A bot farther than WALK_ORIGIN_YD (2D) starts on its approach line
+    /// WALK_ORIGIN_YD out from the point, on the ground there: PathGenerator's point limit ends a longer walk short.
+    bool WalkOrigin(Player* bot, float x, float y, G3D::Vector3& origin, bool& projected)
+    {
+        constexpr float WALK_ORIGIN_YD = 60.0f;
+        Map* const map = bot->GetMap();
+        PhaseShift const& ps = bot->GetPhaseShift();
+        float ox = bot->GetPositionX(), oy = bot->GetPositionY();
+        float const oz = bot->GetPositionZ();
+        bool const air = bot->IsFlying() || bot->IsInFlight() || bot->IsFalling()
+            || (!bot->movespline->Finalized() && bot->movespline->isFalling());
+        float const d = std::hypot(ox - x, oy - y);
+        bool const far = d > WALK_ORIGIN_YD;
+        if (far)
+        {
+            ox = x + (ox - x) * (WALK_ORIGIN_YD / d);
+            oy = y + (oy - y) * (WALK_ORIGIN_YD / d);
+        }
+        projected = air || far;
+        if (!projected)
+        {
+            origin = G3D::Vector3(ox, oy, oz);
+            return true;
+        }
+        return GroundOnMesh(map, ps, ox, oy, oz + 0.5f, origin);
+    }
+
+    /// Item 1059: the floors of \a floors a walker can stand on and reach: ProbeFloors keeps the ones with standing room,
+    /// and of those this keeps the ones with a navmesh polygon at them (the arch over a doorway has none).
+    void OnMeshFloors(Map* map, PhaseShift const& ps, float x, float y, std::vector<float> const& floors, std::vector<float>& out)
+    {
+        dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, x, y);
+        for (float const h : floors)
+        {
+            BotSteer::PolyHit const poly = BotSteer::NearestPoly(query, x, y, h, { 1.5f }, 2.0f);
+            if (poly.Found && std::fabs(poly.Z - h) <= 2.0f)
+                out.push_back(h);
+        }
+    }
+
+    /// The floor of \a floors the navmesh walks \a bot to from \a origin (WalkOrigin) - of several, the shortest walk;
+    /// false when the navmesh reaches none of them (a deck reached only by a teleporter).
+    bool FindWalkableFloor(Player* bot, G3D::Vector3 const& origin, float x, float y, std::vector<float> const& floors, float& floorZ)
     {
         float best = std::numeric_limits<float>::infinity();
         for (float const h : floors)
         {
             PathGenerator path(bot);
-            path.CalculatePath(x, y, h, false);
+            path.CalculatePath(origin.x, origin.y, origin.z, x, y, h, false);
             Movement::PointsArray const& pts = path.GetPath();
             if (path.GetPathType() != PATHFIND_NORMAL || pts.empty()
                 || (pts.back() - G3D::Vector3(x, y, h)).length() > 3.0f)
@@ -1952,8 +2016,9 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
             rule = "area-trigger";
         else if (!floors.empty())
         {
-            z = ResolveWalkableFloor(bot, step, x, y, floors);
-            rule = "walkable";
+            char const* how = nullptr;
+            z = ResolveWalkableFloor(bot, step, x, y, floors, &how);
+            rule = std::strcmp(how, "walk") ? how : "walkable";
         }
         if (rule)
         {
@@ -1996,8 +2061,9 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
                 rule = "area-trigger-parent";
             else
             {
-                z = ResolveWalkableFloor(bot, step, x, y, floors);
-                rule = "walkable-parent";
+                char const* how = nullptr;
+                z = ResolveWalkableFloor(bot, step, x, y, floors, &how);
+                rule = std::strcmp(how, "walk") ? how : "walkable-parent";
             }
             LogFloorChoice(bot, step, x, y, all, rule, z);
             return true;
@@ -2026,7 +2092,11 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
 
 /// Rule 1's choice among several floors, cached per (bot, step) while the bot stays within
 /// UI_FLOOR_RECHECK_YD of where it was made and for at most UI_FLOOR_RECHECK_MS: each floor costs a path query.
-float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const
+/// Item 1059: the candidates are the floors a walker stands on and reaches (OnMeshFloors), chosen by the walk from the
+/// ground under the bot (WalkOrigin), never by the bot's own height. None walkable: the floor of the step's named target
+/// spawn, else the candidate nearest the height of that ground (\a how says which).
+float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors,
+    char const** how) const
 {
     constexpr float UI_FLOOR_RECHECK_YD = 10.0f;
     constexpr uint32 UI_FLOOR_RECHECK_MS = 5000;
@@ -2037,21 +2107,48 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
         auto const it = _floorCache.find(key);
         if (it != _floorCache.end() && getMSTimeDiff(it->second.AtMs, now) < UI_FLOOR_RECHECK_MS
             && bot->GetExactDist(it->second.FromX, it->second.FromY, it->second.FromZ) <= UI_FLOOR_RECHECK_YD)
+        {
+            if (how)
+                *how = it->second.How;
             return it->second.Z;
+        }
     }
 
+    Map* const map = bot->GetMap();
+    std::vector<float> standable;
+    OnMeshFloors(map, bot->GetPhaseShift(), x, y, floors, standable);
+    std::vector<float> const& candidates = standable.empty() ? floors : standable;
+    G3D::Vector3 origin;
+    bool projected = false;
+    bool const hasOrigin = WalkOrigin(bot, x, y, origin, projected);
+    if (!hasOrigin)
+        origin = G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+
     float z = 0.0f;
-    bool const walkable = FindWalkableFloor(bot, x, y, floors, z);
-    if (!walkable)
+    char const* rule = "walk";
+    if (!hasOrigin || !FindWalkableFloor(bot, origin, x, y, candidates, z))
     {
         float tx, ty, tz;
-        z = NearestFloor(floors, FindTargetSnap(bot->GetMapId(), step, tx, ty, tz) ? tz : bot->GetPositionZ());
+        if (FindTargetSnap(bot->GetMapId(), step, tx, ty, tz))
+        {
+            z = NearestFloor(candidates, tz);
+            rule = "fallback-target";
+        }
+        else
+        {
+            z = NearestFloor(candidates, origin.z);
+            rule = hasOrigin ? "fallback-ground" : "fallback-bot";
+        }
     }
+    if (standable.empty())
+        rule = rule[0] == 'w' ? "walk-offmesh" : rule;
+    if (how)
+        *how = rule;
 
     std::lock_guard<std::mutex> lock(_floorMutex);
     if (_floorCache.size() > 4096)
         _floorCache.clear();
-    _floorCache[key] = { z, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), now };
+    _floorCache[key] = { z, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), now, rule };
     return z;
 }
 
@@ -2078,11 +2175,19 @@ void BotGuideMgr::LogFloorChoice(Player* bot, BotGuideStep const& step, float x,
             _floorDiagAt.clear();
     }
 
+    // Item 1059: each floor's walk from the ground under the bot (WalkOrigin), the walk ResolveWalkableFloor judges.
+    G3D::Vector3 origin(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    bool projected = false;
+    bool const hasOrigin = WalkOrigin(bot, x, y, origin, projected);
+    std::vector<float> zs, standable;
+    for (BotGuideFloorProbe const& f : all)
+        zs.push_back(f.Z);
+    OnMeshFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, zs, standable);
     std::string list;
     for (BotGuideFloorProbe const& f : all)
     {
         PathGenerator path(bot);
-        path.CalculatePath(x, y, f.Z, false);
+        path.CalculatePath(origin.x, origin.y, origin.z, x, y, f.Z, false);
         Movement::PointsArray const& pts = path.GetPath();
         float len = 0.0f;
         for (size_t i = 1; i < pts.size(); ++i)
@@ -2090,12 +2195,15 @@ void BotGuideMgr::LogFloorChoice(Player* bot, BotGuideStep const& step, float x,
         float const endOff = pts.empty() ? -1.0f : (pts.back() - G3D::Vector3(x, y, f.Z)).length();
         if (!list.empty())
             list += "; ";
-        list += Trinity::StringFormat("z {:.2f} ui {}{} path {} len {:.1f} end_off {:.1f}", f.Z, f.UiMap,
-            f.UiMap == step.LocUiMap ? "*" : UiMapIsParentOf(f.UiMap, step.LocUiMap) ? "^" : "", uint32(path.GetPathType()), len, endOff);
+        list += Trinity::StringFormat("z {:.2f} ui {}{} mesh {} path {} len {:.1f} end_off {:.1f}", f.Z, f.UiMap,
+            f.UiMap == step.LocUiMap ? "*" : UiMapIsParentOf(f.UiMap, step.LocUiMap) ? "^" : "",
+            uint32(std::find(standable.begin(), standable.end(), f.Z) != standable.end()), uint32(path.GetPathType()), len, endOff);
     }
     BotEvent("Guide", "step", "floor").Bot(bot).UInt("zygor_step", step.Order).UInt("step_id", step.StepId).UInt("quest", step.QuestId)
         .Real("x", x).Real("y", y).UInt("uimap", step.LocUiMap).Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY())
-        .Real("from_z", bot->GetPositionZ()).Str("floors", list).Str("rule", rule).Real("z", chosenZ).Emit();
+        .Real("from_z", bot->GetPositionZ()).Bool("origin_found", hasOrigin).Bool("origin_projected", projected)
+        .Real("origin_x", origin.x).Real("origin_y", origin.y).Real("origin_z", origin.z)
+        .Bool("flying", bot->IsFlying()).Str("floors", list).Str("rule", rule).Real("z", chosenZ).Emit();
 }
 
 uint32 BotGuideMgr::GetQuestStarter(uint32 questId) const
