@@ -1,0 +1,95 @@
+## run 2 (ee251bed49): floors from the ground under the bot - door (Westfall rows 111/115) from the ground and the air, Acherus (DK Starter, map 609) at item 875's points
+> .bots place Halsey 0 -11045 622 36.9
+Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point).
+> bots guide floor Halsey 53 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11044.8, 629.0, 34.4) map 0 flying 0 in_air 0:
+  index 111 step_id 26115 action 8 force_walk 1: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 112 step_id 26116 action 13 force_walk 0: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 113 step_id 26117 action 8 force_walk 0: resolved (-11138.31, 549.17, 70.30) rule area-trigger-parent
+> bots guide floor Halsey 54 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11044.6, 637.4, 34.4) map 0 flying 0 in_air 0:
+  index 114 step_id 26118 action 8 force_walk 0: resolved (-11131.54, 551.97, 70.40) rule area-trigger-parent
+> bots guide floor Halsey 55 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11044.3, 645.8, 34.4) map 0 flying 0 in_air 0:
+  index 115 step_id 26119 action 8 force_walk 1: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 116 step_id 26120 action 10 force_walk 0: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 117 step_id 26121 action 3 force_walk 0: resolved (-11042.10, 625.10, 36.90) rule snap
+  index 118 step_id 26122 action 2 force_walk 0: resolved (-11042.10, 625.10, 36.90) rule snap
+> .bots place Halsey 0 -11198 731 39.8
+Bot 'Halsey' placed at (-11198.00, 731.00, 39.80) map 0 (exact point).
+> bots guide floor Halsey 53 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11194.6, 737.5, 37.2) map 0 flying 0 in_air 0:
+  index 111 step_id 26115 action 8 force_walk 1: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 112 step_id 26116 action 13 force_walk 0: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 113 step_id 26117 action 8 force_walk 0: resolved (-11138.31, 549.17, 70.30) rule area-trigger-parent
+> bots guide floor Halsey 54 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11190.8, 744.8, 35.3) map 0 flying 0 in_air 0:
+  index 114 step_id 26118 action 8 force_walk 0: resolved (-11131.54, 551.97, 70.40) rule area-trigger-parent
+> bots guide floor Halsey 55 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11186.9, 752.2, 35.4) map 0 flying 0 in_air 0:
+  index 115 step_id 26119 action 8 force_walk 1: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 116 step_id 26120 action 10 force_walk 0: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 117 step_id 26121 action 3 force_walk 0: resolved (-11042.10, 625.10, 36.90) rule snap
+  index 118 step_id 26122 action 2 force_walk 0: resolved (-11042.10, 625.10, 36.90) rule snap
+> .bots place Halsey 0 -11128 600 70
+Bot 'Halsey' placed at (-11128.00, 600.00, 70.00) map 0 (exact point).
+> bots guide floor Halsey 53 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11128.0, 600.0, 63.3) map 0 flying 0 in_air 1:
+  index 111 step_id 26115 action 8 force_walk 1: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 112 step_id 26116 action 13 force_walk 0: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 113 step_id 26117 action 8 force_walk 0: resolved (-11138.31, 549.17, 70.30) rule area-trigger-parent
+> bots guide floor Halsey 54 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11128.0, 600.0, 40.5) map 0 flying 0 in_air 1:
+  index 114 step_id 26118 action 8 force_walk 0: resolved (-11131.54, 551.97, 70.40) rule area-trigger-parent
+> bots guide floor Halsey 55 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11126.5, 606.9, 36.4) map 0 flying 0 in_air 0:
+  index 115 step_id 26119 action 8 force_walk 1: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 116 step_id 26120 action 10 force_walk 0: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 117 step_id 26121 action 3 force_walk 0: resolved (-11042.10, 625.10, 36.90) rule snap
+  index 118 step_id 26122 action 2 force_walk 0: resolved (-11042.10, 625.10, 36.90) rule snap
+> .bots place Halsey 0 -11198 731 95
+Bot 'Halsey' placed at (-11198.00, 731.00, 95.00) map 0 (exact point).
+> bots guide floor Halsey 53 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11198.0, 731.0, 82.3) map 0 flying 0 in_air 1:
+  index 111 step_id 26115 action 8 force_walk 1: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 112 step_id 26116 action 13 force_walk 0: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 113 step_id 26117 action 8 force_walk 0: resolved (-11138.31, 549.17, 70.30) rule area-trigger-parent
+> bots guide floor Halsey 54 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11198.0, 731.0, 41.4) map 0 flying 0 in_air 1:
+  index 114 step_id 26118 action 8 force_walk 0: resolved (-11131.54, 551.97, 70.40) rule area-trigger-parent
+> bots guide floor Halsey 55 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)
+Bot 'Halsey' at (-11194.7, 737.2, 37.2) map 0 flying 0 in_air 0:
+  index 115 step_id 26119 action 8 force_walk 1: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 116 step_id 26120 action 10 force_walk 0: resolved (-11128.04, 568.07, 35.96) rule walkable-parent
+  index 117 step_id 26121 action 3 force_walk 0: resolved (-11042.10, 625.10, 36.90) rule snap
+  index 118 step_id 26122 action 2 force_walk 0: resolved (-11042.10, 625.10, 36.90) rule snap
+> bots guide floor Vpdkrunf 17 Leveling Guides\Starter Guides\Death Knight Starter
+Bot 'Vpdkrunf' at (2460.5, -5593.5, 414.1) map 609 flying 0 in_air 0:
+  index 68 step_id 19633 action 8 force_walk 0: resolved (2383.95, -5644.66, 420.80) rule walkable
+  index 69 step_id 19634 action 8 force_walk 0: resolved (2402.50, -5633.28, 420.66) rule walkable
+  index 70 step_id 19904 action 8 force_walk 0: resolved (2383.95, -5644.66, 420.80) rule walkable
+  index 71 step_id 19905 action 8 force_walk 0: resolved (2401.45, -5633.91, 420.66) rule walkable
+> bots guide floor Vpdkrunf 102 Leveling Guides\Starter Guides\Death Knight Starter
+Bot 'Vpdkrunf' at (2460.5, -5593.5, 414.1) map 609 flying 0 in_air 0:
+  index 451 step_id 19825 action 14 force_walk 0: resolved (1399.99, -5824.61, 144.61) rule fallback-bot
+  index 452 step_id 19826 action 8 force_walk 0: resolved (2400.18, -5635.49, 420.66) rule walkable
+  index 453 step_id 20095 action 10 force_walk 0: resolved (1404.21, -5827.14, 137.19) rule fallback-target
+  index 454 step_id 20096 action 3 force_walk 0: resolved (1404.21, -5827.14, 137.19) rule fallback-target
+  index 455 step_id 20097 action 2 force_walk 0: resolved (1404.21, -5827.14, 137.19) rule fallback-target
+> bots guide floor Vpdkrunf 103 Leveling Guides\Starter Guides\Death Knight Starter
+Bot 'Vpdkrunf' at (2460.5, -5593.5, 414.1) map 609 flying 0 in_air 0:
+  index 456 step_id 19827 action 10 force_walk 0: resolved (2459.85, -5594.06, 414.12) rule walkable
+  index 457 step_id 19828 action 3 force_walk 0: resolved (2459.85, -5594.06, 414.12) rule walkable
+  index 458 step_id 19829 action 2 force_walk 0: resolved (2459.85, -5594.06, 414.12) rule walkable
+  index 459 step_id 20098 action 14 force_walk 0: resolved (1399.78, -5824.61, 144.67) rule fallback-bot
+  index 460 step_id 20099 action 8 force_walk 0: resolved (2399.97, -5634.86, 420.66) rule walkable
+> bots floors 609 2406.9 -5627.9
+Surfaces at (2406.90, -5627.90) map 609, top-down (grid height 160.80):
+  z 542.12 gap_above 99457.88 headroom 1 | area 4342 outdoors 1 wmo root 5389 group 25155 | at z-0.5: area 4342 outdoors 1 group 25155
+  z 534.74 gap_above 7.38 headroom 1 | area 4342 outdoors 0 wmo root 5389 group 25159 | at z-0.5: area 4342 outdoors 0 group 25159
+  z 420.66 gap_above 114.08 headroom 1 | area 4342 outdoors 0 wmo root 5389 group 25159 | at z-0.5: area 4342 outdoors 0 group 25159
+  z 399.32 gap_above 21.34 headroom 1 | area 4342 outdoors 0 wmo root 5389 group 25156 | at z-0.5: area 4342 outdoors 0 group 25156
+  z 376.91 gap_above 22.41 headroom 1 | area 4342 outdoors 0 wmo root 5389 group 25156 | at z-0.5: area 4342 outdoors 0 group 25156
+  z 360.13 gap_above 16.78 headroom 1 | area 4342 outdoors 1 wmo root 5389 group 25155 | at z-0.5: area 4342 outdoors 1 group 25155
+  z 160.80 gap_above 199.33 headroom 1 | area 4356 outdoors 1 wmo root -1 group -1 | at z-0.5: area 4356 outdoors 1 group -1
+12:50:23 PST
