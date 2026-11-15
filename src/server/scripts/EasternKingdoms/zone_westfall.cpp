@@ -21,6 +21,7 @@
 #include "DB2Stores.h"
 #include "Group.h"
 #include "Log.h"
+#include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
@@ -727,9 +728,26 @@ class spell_westfall_potion_of_shrouding : public AuraScript
         sScriptMgr->OnAreaTrigger(player, areaTrigger, true);
     }
 
+    // Where the aura ended: its spell is limited to Mortwake's Tower (area 5289), so an area change strips it.
+    // The floor the unit stands on (surface below z + 0.5), the vmap surface below its exact z and the grid height
+    // tell a tower exit from an area misread inside the tower.
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (!target->IsInWorld())
+            return;
+
+        Map* map = target->GetMap();
+        float const x = target->GetPositionX(), y = target->GetPositionY(), z = target->GetPositionZ();
+        TC_LOG_INFO("scripts.westfall", "Potion of Shrouding removed from {} (remove mode {}): area {} zone {} at ({:.2f}, {:.2f}, {:.3f}); floor {:.3f}, vmap below z {:.3f}, grid {:.3f}",
+            target->GetName(), uint32(GetTargetApplication()->GetRemoveMode()), target->GetAreaId(), target->GetZoneId(), x, y, z,
+            target->GetMapHeight(x, y, z), map->GetHeight(target->GetPhaseShift(), x, y, z, true), map->GetGridHeight(target->GetPhaseShift(), x, y));
+    }
+
     void Register() override
     {
         AfterEffectApply += AuraEffectApplyFn(spell_westfall_potion_of_shrouding::AfterApply, EFFECT_0, SPELL_AURA_MOD_INVISIBILITY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_westfall_potion_of_shrouding::AfterRemove, EFFECT_0, SPELL_AURA_MOD_INVISIBILITY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
