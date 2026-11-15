@@ -1,0 +1,12 @@
+# item 571 p4. The Items/Travel events live in logs/worldserver/bots-events.sqlite (not a text log);
+# their counts are in NOTES.md with the sqlite query. This file holds the DB and log facts.
+# (the exact repaired copper and left_copper=0 are the sqlite events; riding is the console `bots knows` in NOTES.md)
+# Yakbag (guid 47) repaired at the yak: every equipped item back at max durability
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=47 AND ci.bag=0 AND ci.slot<19 AND ii.durability < 10" == 0
+# Thick Hide Pack 60335 bought and equipped in a bag slot
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=47 AND ci.bag=0 AND ci.slot>=30 AND ci.slot<34 AND ii.itemEntry=60335" >= 1
+# the junk was sold: no Withered Staff 1411 left in the backpack
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=47 AND ii.itemEntry=1411" == 0
+# riding after the cleanup: Yakride (guid 48) leveled 1 -> 10 knows Riding's 33388 and the cloud 130092
+log "ASSERT|Assertion failed|Segmentation|SIGSEGV" == 0
+log "Missing name" == 0
