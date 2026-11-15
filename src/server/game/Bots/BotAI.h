@@ -598,6 +598,9 @@ private:
         uint32 Segments = 0;          // strafe arcs launched
         float ArcCenterX = 0.0f, ArcCenterY = 0.0f;  // the target's position the arc circles
         bool ArcClipped = false;      // a collision cut the last arc short
+        bool Jumped = false;          // the bot was teleported mid-cast: the strafe ended there
+        uint32 Probes = 0;            // collision probes over the cast's arc builds
+        uint32 MaxLaunchProbes = 0;   // ... the most one launch used
         float BotStartX = 0.0f, BotStartY = 0.0f;        // the bot's and the target's positions at cast start:
         float LastX = 0.0f, LastY = 0.0f;                // the bot's position at the last facing sample
         float SelfApproachYd = 0.0f;                     // its own movement along its facing (toward the target)
