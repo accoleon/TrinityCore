@@ -1111,6 +1111,66 @@ namespace
         return found;
     }
 
+    /// Item 1054: how many uses of a self-buff item may end without its aura before the row fails (or the keep-up
+    /// stops trying on this row), and how long after a use the aura is waited for.
+    constexpr uint32 SELF_BUFF_MAX_FAILS = 3;
+    constexpr uint32 SELF_BUFF_CONFIRM_MS = 3 * IN_MILLISECONDS;
+
+    /// Item 1054: the spell of a *self-buff use* row - a `use` row whose complete condition holds a non-negated
+    /// `aura` leaf equal to its item's own on-use spell (ItemTemplate effects): the row is done on that aura, which
+    /// the item puts on the bot itself. 0 for every other row (a targeted use: the item's spell differs from the
+    /// buff the guide waits for, or the row has no aura condition).
+    uint32 SelfBuffUseSpell(BotGuideStep const& step)
+    {
+        if (step.Action != BotGuideAction::Use || !step.ItemId || !step.HasComplete)
+            return 0;
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(step.ItemId);
+        if (!proto)
+            return 0;
+        for (ItemEffectEntry const* effect : proto->Effects)
+        {
+            if (!effect || effect->TriggerType != ITEM_SPELLTRIGGER_ON_USE || effect->SpellID <= 0)
+                continue;
+            for (BotGuideStepCondition const& c : step.Conditions)
+                if (c.StepRole == BotGuideStepCondition::Role::Complete && c.KindId == BotGuideCondKind::Aura && !c.Negate
+                    && c.HasArg1 && c.Arg1 == effect->SpellID && sSpellMgr->GetSpellInfo(uint32(effect->SpellID), DIFFICULTY_NONE))
+                    return uint32(effect->SpellID);
+        }
+        return 0;
+    }
+
+    /// Item 1054: the bot's copy of a self-buff item whose on-use spell is \a spellId (any item class: a potion is
+    /// not always ITEM_CLASS_QUEST), or nullptr.
+    Item* FindSelfBuffItem(Player* bot, uint32 itemId, uint32 spellId)
+    {
+        Item* found = nullptr;
+        bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+        {
+            if (found || !item || item->GetEntry() != itemId)
+                return ItemSearchCallbackResult::Continue;
+            for (ItemEffectEntry const* effect : item->GetEffects())
+                if (effect->TriggerType == ITEM_SPELLTRIGGER_ON_USE && uint32(effect->SpellID) == spellId)
+                {
+                    found = item;
+                    return ItemSearchCallbackResult::Stop;
+                }
+            return ItemSearchCallbackResult::Continue;
+        });
+        return found;
+    }
+
+    /// Item 1054: the item's use on the bot itself, as Player::CastItemUseSpell does it, with the core's answer
+    /// (Spell::prepare runs CheckCast - location, cooldown, combat, mount - and returns its result).
+    SpellCastResult CastSelfBuffItem(Player* bot, Item* item, SpellInfo const* spellInfo)
+    {
+        Spell* spell = new Spell(bot, spellInfo, TRIGGERED_NONE);
+        spell->m_fromClient = true;
+        spell->m_CastItem = item;
+        SpellCastTargets targets;
+        targets.SetUnitTarget(bot);
+        return spell->prepare(targets);
+    }
+
     /// True when \a item is *this quest's* item. A bot carries quest items of several quests at
     /// once, and an unrelated one used on an objective does nothing while making the controller
     /// believe it is busy (all vanilla quest items look alike: ITEM_CLASS_QUEST with an on-use
@@ -1986,6 +2046,9 @@ namespace
     /// A `cast` step whose spell cannot be cast or credited nothing: the `detail` is `CastStepSpell`'s
     /// reason (spell not known, no item-enchant ability for the main hand, the SpellCastResult, no credit).
     char const* const PROBLEM_CAST_STEP_FAILED = "cast_step_failed";
+    /// Item 1054: a self-buff `use` row (its complete condition is its item's own on-use aura) whose item was used
+    /// SELF_BUFF_MAX_FAILS times without the aura, or whose step group has no point where the spell may be cast.
+    char const* const PROBLEM_SELF_BUFF_FAILED = "self_buff_failed";
     char const* const PROBLEM_AREATRIGGER_STALE = "areatrigger_stale";
     // A kill / loot / talk target whose spawns are all in a non-default phase
     // (`creature.PhaseId`): the bot's phase-filtered searches cannot see it
@@ -5950,6 +6013,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // which completes the quest and lets the skip pass below move the cursor on).
     TrackPetActionCredits(bot, state);
 
+    // Item 1054: a self-buff use's outcome (its aura on the bot, or not) before the skip pass reads the aura.
+    NoteSelfBuffAura(bot, state);
+
     if (uint32 skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP))
         BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
             .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Emit();
@@ -6284,6 +6350,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
     state.RestExit = "step action";
+
+    // Item 1054: the aura an earlier self-buff use row of this quest put up is kept up on the quest's later rows
+    // (a death, a relog or a rewind lands past the use row), before the row - or a walk, or a fight - acts.
+    if (KeepSelfBuffUp(bot, state, step))
+    {
+        state.RestExit = "self-buff keep-up";
+        return;
+    }
 
     // A fight that is going badly is broken off here, before any step action can
     // re-engage it (roadmap item 106): the bot walks out of the pack it cannot
@@ -15924,6 +15998,12 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     uint32 const questId = ResolveUseStepQuest(bot,
         step.QuestId ? step.QuestId : state.CurrentQuest, guideItemId);
 
+    // Item 1054: a self-buff use (the row is done on its item's own aura) is the bot drinking the potion where its
+    // spell may be cast; none of the targeted paths below applies to it.
+    if (uint32 const selfBuffSpell = SelfBuffUseSpell(step))
+        if (DoSelfBuffUse(bot, state, step, questId, selfBuffSpell))
+            return;
+
     if (questId && UseQuestVehicleSpell(bot, state, questId))
         return;
 
@@ -16471,6 +16551,254 @@ bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& st
         InteractEv("use", bot, state, 0, ObjectGuid::Empty, questId, "holding").UInt("item", guideItemId).UInt("use_no", state.SceneUses).Emit();
     }
     return true;
+}
+
+bool BotQuestMgr::DoSelfBuffUse(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 spellId)
+{
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+    if (!spellInfo)
+        return false;
+    if (state.SelfBuffStep != state.Step || state.SelfBuffKey != state.EvStepOpenMs)
+    {
+        state.SelfBuffStep = state.Step;
+        state.SelfBuffKey = state.EvStepOpenMs;
+        state.SelfBuffFails = 0;
+        state.SelfBuffCasts = 0;
+        state.SelfBuffWalkPoint = -1;
+    }
+
+    // Done on the aura (the skip pass normally sees it first, through the row's complete condition).
+    if (bot->HasAura(spellId))
+    {
+        InteractEv("use", bot, state, step.ItemId, ObjectGuid::Empty, questId, "done").Str("kind", "self_buff").UInt("item", step.ItemId)
+            .UInt("spell", spellId).UInt("casts", state.SelfBuffCasts).UInt("area", bot->GetAreaId()).Emit();
+        state.EvDoneWhy = "aura_up";
+        Advance(bot, state);
+        return true;
+    }
+
+    // A use in flight: NoteSelfBuffAura confirms it (or counts it failed) within its window.
+    if (state.SelfBuffPendingKind || bot->HasUnitState(UNIT_STATE_CASTING))
+        return true;
+
+    if (state.SelfBuffFails >= SELF_BUFF_MAX_FAILS)
+    {
+        std::string const detail = "self-buff item " + std::to_string(step.ItemId) + " (spell " + std::to_string(spellId) + ") used "
+            + std::to_string(state.SelfBuffCasts) + " time(s), " + std::to_string(state.SelfBuffFails) + " without the aura (area "
+            + std::to_string(bot->GetAreaId()) + ")";
+        InteractEv("use", bot, state, step.ItemId, ObjectGuid::Empty, questId, "gave_up").Str("kind", "self_buff").UInt("item", step.ItemId)
+            .UInt("spell", spellId).Str("reason", "casts_failed").UInt("fails", state.SelfBuffFails).Emit();
+        RecordProblem(bot, state, questId, PROBLEM_SELF_BUFF_FAILED, detail);
+        FailStep(bot, state, questId, PROBLEM_SELF_BUFF_FAILED, detail);
+        return true;
+    }
+
+    Item* item = FindSelfBuffItem(bot, step.ItemId, spellId);
+    if (!item)
+    {
+        std::string const detail = "self-buff item " + std::to_string(step.ItemId) + " (spell " + std::to_string(spellId)
+            + ") is not in the bags";
+        InteractEv("use", bot, state, step.ItemId, ObjectGuid::Empty, questId, "gave_up").Str("kind", "self_buff").UInt("item", step.ItemId)
+            .UInt("spell", spellId).Str("reason", "no_item").Emit();
+        RecordProblem(bot, state, questId, PROBLEM_QUEST_ITEM_MISSING, detail);
+        FailStep(bot, state, questId, PROBLEM_QUEST_ITEM_MISSING, detail);
+        return true;
+    }
+
+    // Where the spell may be cast is the core's own rule (SpellInfo::CheckLocation: RequiredAreasID, flying-only,
+    // instance kind). Off it, the bot walks to the first point of the row's step group - its own, then each later
+    // located row of the same step_order - that lies inside; with none inside, to each of them in turn.
+    SpellCastResult const where = spellInfo->CheckLocation(bot->GetMapId(), bot->GetZoneId(), bot->GetAreaId(), bot);
+    if (where != SPELL_CAST_OK)
+    {
+        struct Candidate { uint32 Index; float X, Y, Z; uint32 Area; bool Inside; };
+        std::vector<Candidate> points;
+        for (uint32 i = state.Step; state.Route && i < state.Route->Steps.size(); ++i)
+        {
+            BotGuideStep const& row = state.Route->Steps[i];
+            if (i != state.Step && row.Order != step.Order)
+                break;
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (!row.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, row, x, y, z))
+                continue;
+            uint32 const area = bot->GetMap()->GetAreaId(bot->GetPhaseShift(), x, y, z);
+            uint32 const zone = bot->GetMap()->GetZoneId(bot->GetPhaseShift(), x, y, z);
+            points.push_back({ i, x, y, z, area, spellInfo->CheckLocation(bot->GetMapId(), zone, area, bot) == SPELL_CAST_OK });
+        }
+        Candidate const* target = nullptr;
+        // A point already reached that still fails the check (its probed height read another floor's area) is passed.
+        for (Candidate const& c : points)
+            if (c.Inside && bot->GetDistance(c.X, c.Y, c.Z) > BOT_ARRIVE_RANGE * 2.0f)
+            {
+                target = &c;
+                break;
+            }
+        if (!target)
+            for (Candidate const& c : points)
+                if (bot->GetDistance(c.X, c.Y, c.Z) > BOT_ARRIVE_RANGE * 2.0f && int32(c.Index) >= state.SelfBuffWalkPoint)
+                {
+                    target = &c;
+                    break;
+                }
+        if (!target)
+        {
+            std::string const detail = "self-buff item " + std::to_string(step.ItemId) + " (spell " + std::to_string(spellId)
+                + ") cannot be used here (cast result " + std::to_string(uint32(where)) + ", area " + std::to_string(bot->GetAreaId())
+                + ") and no point of step group " + std::to_string(step.Order) + " lies where it can";
+            InteractEv("use", bot, state, step.ItemId, ObjectGuid::Empty, questId, "gave_up").Str("kind", "self_buff").UInt("item", step.ItemId)
+                .UInt("spell", spellId).Str("reason", "no_point_in_area").UInt("cast_result", uint32(where)).UInt("area", bot->GetAreaId())
+                .UInt("points", points.size()).Emit();
+            RecordProblem(bot, state, questId, PROBLEM_SELF_BUFF_FAILED, detail);
+            FailStep(bot, state, questId, PROBLEM_SELF_BUFF_FAILED, detail);
+            return true;
+        }
+        if (state.SelfBuffWalkPoint != int32(target->Index))
+        {
+            state.SelfBuffWalkPoint = int32(target->Index);
+            InteractEv("use", bot, state, step.ItemId, ObjectGuid::Empty, questId, "walking").Str("kind", "self_buff").UInt("item", step.ItemId)
+                .UInt("spell", spellId).UInt("cast_result", uint32(where)).UInt("area", bot->GetAreaId()).UInt("point_step", target->Index)
+                .UInt("point_area", target->Area).Bool("point_inside", target->Inside).Real("x", target->X).Real("y", target->Y)
+                .Real("z", target->Z).Real("yards", bot->GetDistance(target->X, target->Y, target->Z)).Emit();
+            DiagStep(bot, state, "self-buff item " + std::to_string(step.ItemId) + " cannot be used in area " + std::to_string(bot->GetAreaId())
+                + " (cast result " + std::to_string(uint32(where)) + "): walking to step " + std::to_string(target->Index) + "'s point (area "
+                + std::to_string(target->Area) + (target->Inside ? ", inside" : ", outside") + ")");
+        }
+        WalkToTarget(bot, state, target->X, target->Y, target->Z);
+        return true;
+    }
+
+    if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    // The item's cooldown or the global cooldown is a wait, not a failed use.
+    if (!bot->GetSpellHistory()->IsReady(spellInfo, item->GetEntry()) || bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
+        return true;
+
+    SpellCastResult const result = CastSelfBuffItem(bot, item, spellInfo);
+    ++state.SelfBuffCasts;
+    InteractEv("use", bot, state, step.ItemId, ObjectGuid::Empty, questId, result == SPELL_CAST_OK ? "used" : "cast_failed")
+        .Str("kind", "self_buff").UInt("item", step.ItemId).UInt("spell", spellId).UInt("cast_result", uint32(result))
+        .UInt("area", bot->GetAreaId()).UInt("zone", bot->GetZoneId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY())
+        .Real("z", bot->GetPositionZ()).UInt("use_no", state.SelfBuffCasts).Emit();
+    if (result == SPELL_CAST_OK)
+    {
+        state.SelfBuffPendingKind = 1;
+        state.SelfBuffPendingSpell = spellId;
+        state.SelfBuffPendingItem = step.ItemId;
+        state.SelfBuffPendingQuest = questId;
+        state.SelfBuffPendingMs = getMSTime();
+    }
+    else
+    {
+        ++state.SelfBuffFails;
+        DiagStep(bot, state, "self-buff item " + std::to_string(step.ItemId) + " use failed: cast result " + std::to_string(uint32(result)));
+    }
+    return true;
+}
+
+bool BotQuestMgr::KeepSelfBuffUp(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!state.Route)
+        return false;
+    if (state.KeepUpRoute != state.Route || state.KeepUpStep != state.Step || state.KeepUpOpenMs != state.EvStepOpenMs)
+    {
+        state.KeepUpRoute = state.Route;
+        state.KeepUpStep = state.Step;
+        state.KeepUpOpenMs = state.EvStepOpenMs;
+        state.KeepUpQuest = 0;
+        state.KeepUpItem = 0;
+        state.KeepUpSpell = 0;
+        state.KeepUpUseStep = 0;
+        state.KeepUpFails = 0;
+        state.KeepUpStopLogged = false;
+        // The row's quest, and the nearest earlier self-buff use row of that quest (a self-buff row is its own
+        // action's: DoSelfBuffUse).
+        uint32 const quest = step.QuestId ? step.QuestId : ResolveStepQuest(state, step);
+        if (quest && !SelfBuffUseSpell(step))
+            for (uint32 i = std::min<uint32>(state.Step, uint32(state.Route->Steps.size())); i-- > 0;)
+            {
+                BotGuideStep const& row = state.Route->Steps[i];
+                if (row.QuestId != quest)
+                    continue;
+                if (uint32 const spell = SelfBuffUseSpell(row))
+                {
+                    state.KeepUpQuest = quest;
+                    state.KeepUpItem = row.ItemId;
+                    state.KeepUpSpell = spell;
+                    state.KeepUpUseStep = i;
+                    break;
+                }
+            }
+    }
+    if (!state.KeepUpSpell)
+        return false;
+    if (bot->GetQuestStatus(state.KeepUpQuest) != QUEST_STATUS_INCOMPLETE)
+    {
+        if (!state.KeepUpStopLogged)
+        {
+            state.KeepUpStopLogged = true;
+            InteractEv("use", bot, state, state.KeepUpItem, ObjectGuid::Empty, state.KeepUpQuest, "stopped").Str("kind", "self_buff_keepup")
+                .UInt("item", state.KeepUpItem).UInt("spell", state.KeepUpSpell).UInt("quest_status", uint32(bot->GetQuestStatus(state.KeepUpQuest)))
+                .Emit();
+        }
+        return false;
+    }
+    if (bot->HasAura(state.KeepUpSpell) || state.SelfBuffPendingKind || state.KeepUpFails >= SELF_BUFF_MAX_FAILS
+        || bot->GetVehicle() || bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(state.KeepUpSpell, DIFFICULTY_NONE);
+    Item* item = FindSelfBuffItem(bot, state.KeepUpItem, state.KeepUpSpell);
+    if (!spellInfo || !item)
+        return false;
+    // Outside the spell's area (the walk back from the graveyard) the bot carries on; it is checked again each tick.
+    if (spellInfo->CheckLocation(bot->GetMapId(), bot->GetZoneId(), bot->GetAreaId(), bot) != SPELL_CAST_OK)
+        return false;
+    if (!bot->GetSpellHistory()->IsReady(spellInfo, item->GetEntry()) || bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
+        return false;
+    if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+
+    SpellCastResult const result = CastSelfBuffItem(bot, item, spellInfo);
+    InteractEv("use", bot, state, state.KeepUpItem, ObjectGuid::Empty, state.KeepUpQuest, result == SPELL_CAST_OK ? "used" : "cast_failed")
+        .Str("kind", "self_buff_keepup").UInt("item", state.KeepUpItem).UInt("spell", state.KeepUpSpell).UInt("cast_result", uint32(result))
+        .UInt("use_step", state.KeepUpUseStep).Str("action", ActionName(step.Action)).UInt("area", bot->GetAreaId()).UInt("zone", bot->GetZoneId())
+        .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Bool("moving", bot->isMoving()).Emit();
+    if (result != SPELL_CAST_OK)
+    {
+        ++state.KeepUpFails;
+        return false;
+    }
+    state.SelfBuffPendingKind = 2;
+    state.SelfBuffPendingSpell = state.KeepUpSpell;
+    state.SelfBuffPendingItem = state.KeepUpItem;
+    state.SelfBuffPendingQuest = state.KeepUpQuest;
+    state.SelfBuffPendingMs = getMSTime();
+    return true;
+}
+
+void BotQuestMgr::NoteSelfBuffAura(Player* bot, State& state)
+{
+    if (!state.SelfBuffPendingKind)
+        return;
+    char const* const kind = state.SelfBuffPendingKind == 2 ? "self_buff_keepup" : "self_buff";
+    uint32 const waited = getMSTimeDiff(state.SelfBuffPendingMs, getMSTime());
+    if (Aura const* aura = bot->GetAura(state.SelfBuffPendingSpell))
+    {
+        InteractEv("use", bot, state, state.SelfBuffPendingItem, ObjectGuid::Empty, state.SelfBuffPendingQuest, "aura_up").Str("kind", kind)
+            .UInt("item", state.SelfBuffPendingItem).UInt("spell", state.SelfBuffPendingSpell).UInt("ms_after_use", waited)
+            .Int("aura_ms", aura->GetDuration()).UInt("area", bot->GetAreaId()).Emit();
+        state.SelfBuffPendingKind = 0;
+        return;
+    }
+    if (bot->HasUnitState(UNIT_STATE_CASTING) || waited < SELF_BUFF_CONFIRM_MS)
+        return;
+    InteractEv("use", bot, state, state.SelfBuffPendingItem, ObjectGuid::Empty, state.SelfBuffPendingQuest, "no_aura").Str("kind", kind)
+        .UInt("item", state.SelfBuffPendingItem).UInt("spell", state.SelfBuffPendingSpell).UInt("ms_after_use", waited)
+        .UInt("area", bot->GetAreaId()).Emit();
+    if (state.SelfBuffPendingKind == 2)
+        ++state.KeepUpFails;
+    else
+        ++state.SelfBuffFails;
+    state.SelfBuffPendingKind = 0;
 }
 
 namespace

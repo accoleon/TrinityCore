@@ -468,6 +468,29 @@ private:
         // Item 794: the step whose scene point was moved onto the item spell's spell-focus object (logged once).
         uint32 SceneFocusStep = UINT32_MAX;
         bool SceneSeated = false;
+        // Item 1054: a self-buff `use` row (DoSelfBuffUse) and the keep-up of its aura on the later rows of its quest
+        // (KeepSelfBuffUp). SelfBuffKey is the step-open stamp the counters belong to; SelfBuffWalk* the point the
+        // walk into the spell's area heads for (logged once per point). The pending cast is confirmed by the aura
+        // (NoteSelfBuffAura): kind 0 none, 1 the row's own use, 2 a keep-up.
+        uint32 SelfBuffKey = UINT32_MAX;
+        uint32 SelfBuffStep = UINT32_MAX;
+        uint32 SelfBuffFails = 0;
+        uint32 SelfBuffCasts = 0;
+        int32 SelfBuffWalkPoint = -1;
+        uint8 SelfBuffPendingKind = 0;
+        uint32 SelfBuffPendingSpell = 0;
+        uint32 SelfBuffPendingItem = 0;
+        uint32 SelfBuffPendingQuest = 0;
+        uint32 SelfBuffPendingMs = 0;
+        BotGuideRoute const* KeepUpRoute = nullptr;
+        uint32 KeepUpStep = UINT32_MAX;
+        uint32 KeepUpOpenMs = 0;
+        uint32 KeepUpQuest = 0;
+        uint32 KeepUpItem = 0;
+        uint32 KeepUpSpell = 0;
+        uint32 KeepUpUseStep = 0;
+        uint32 KeepUpFails = 0;
+        bool KeepUpStopLogged = false;
         // Item 799: the scripted event of the current step (DoScriptedEvent): which step/quest it is for,
         // its phase (0 start, 1 hold, 2 done - the step's own action runs), when the trigger went out,
         // how often it was sent, and whether the bot was seated in the scene's vehicle during the hold.
@@ -1600,6 +1623,19 @@ private:
     /// the item on the bot itself, and hold while the scene runs: while the bot rides the scene's
     /// vehicle, else up to Bot.Questing.SceneHoldSeconds. True while it owns the tick.
     bool UseSceneItem(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId);
+    /// Item 1054: a *self-buff use* row - its complete condition is the aura of the item's own on-use spell (Potion
+    /// of Shrouding 58112 -> 79528 for 26290). Done on the aura; else walk to where the spell's location requirement
+    /// (SpellInfo::CheckLocation) passes - the step point, then the next located row of its step group - use the
+    /// item on the bot itself and confirm the aura (NoteSelfBuffAura). A bounded number of failed casts fails the step.
+    /// True when it owns the tick (always, for a self-buff row).
+    bool DoSelfBuffUse(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 spellId);
+    /// Item 1054: while the current row serves the quest of an earlier self-buff use row of the route and that quest
+    /// is incomplete, an absent aura is put back up (item in bags, location requirement met) before the row acts -
+    /// also while the bot walks. True when it cast this tick.
+    bool KeepSelfBuffUp(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 1054: the pending self-buff cast's outcome - `aura_up` once the aura is on the bot, `no_aura` (a failed
+    /// cast, counted) when it is not within the confirm window.
+    void NoteSelfBuffAura(Player* bot, State& state);
     /// Item 706: a `use` step whose item makes the quest's ITEM objective at a creature its on-use
     /// spell picks by itself (an implicit nearby-entry target named by `conditions` source type 13):
     /// walk into the spell's range of the nearest such creature, use the item, and hold while the
