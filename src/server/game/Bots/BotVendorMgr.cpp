@@ -603,9 +603,15 @@ bool BotVendorMgr::UpdateCritical(Player* bot, BotState& st, uint32 now)
     uint32 const critFree = sConfigMgr->GetIntDefault("Bot.Vendor.CriticalFreeSlots", 2);
     uint64 repairCost = 0, cheapest = 0;
     uint32 const minPct = MinDurabilityPct(bot, repairCost, &cheapest);
-    uint32 const freeSlots = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);
+    uint32 freeSlots = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);
     bool const lowDurability = minPct <= critPct;
-    bool const fullBags = freeSlots <= critFree;
+    bool fullBags = freeSlots <= critFree;
+    // Item 1014: junk no vendor takes is destroyed first; the trip is for what is left.
+    if (fullBags && BotLootMgr::DiscardJunk(bot, "critical"))
+    {
+        freeSlots = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);
+        fullBags = freeSlots <= critFree;
+    }
     if (!lowDurability && !fullBags)
         return false;
 

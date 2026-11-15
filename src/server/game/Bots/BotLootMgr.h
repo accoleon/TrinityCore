@@ -120,6 +120,15 @@ public:
     /// \a why names the caller in the `Items.sell.sold` event (sweep / bag_pressure / replaced / quest_reward).
     uint32 SellSurplus(Player* bot, char const* why);
 
+    /// Item 1014: an item the bot can neither sell, use nor quest with (sell price 0, not equippable, no
+    /// use effect, no quest, not a consumable/reagent/token/container/key). \a item is the carried copy, or
+    /// null for a loot template.
+    static bool IsBagJunk(Player* bot, ItemTemplate const* proto, Item* item);
+
+    /// Destroy every carried item IsBagJunk accepts (Bot.Loot.DiscardJunk); one `Items.bags.discarded` event.
+    /// \a why: bag_pressure / critical. @return the number of items destroyed.
+    static uint32 DiscardJunk(Player* bot, char const* why);
+
     /// Item 834: forget the bot's `Items.bags.kept` record at logout.
     static void StopBot(ObjectGuid guid);
 

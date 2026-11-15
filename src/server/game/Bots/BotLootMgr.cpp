@@ -31,6 +31,7 @@
 #include "Log.h"
 #include "Loot.h"
 #include "LootPackets.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "StringFormat.h"
 #include "World.h"
@@ -214,8 +215,23 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
         // bags are still full (it stays in the container for a real player).
         if (lootItem->type == LootItemType::Item)
         {
+            // Item 1014: an item the bot can neither sell, use nor quest with is not taken; it stays for a real player.
+            if (sConfigMgr->GetBoolDefault("Bot.Loot.DiscardJunk", true))
+                if (ItemTemplate const* lootProto = sObjectMgr->GetItemTemplate(lootItem->itemid))
+                    if (IsBagJunk(bot, lootProto, nullptr))
+                    {
+                        BotEvent("Items", "loot", "left").Bot(bot).UInt("item", lootItem->itemid).UInt("count", lootItem->count)
+                            .Str("reason", "junk").UInt("result", 0).Emit();
+                        continue;
+                    }
+
             ItemPosCountVec dest;
             InventoryResult msg = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, lootItem->itemid, lootItem->count);
+            if (msg != EQUIP_ERR_OK && DiscardJunk(bot, "bag_pressure"))
+            {
+                dest.clear();
+                msg = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, lootItem->itemid, lootItem->count);
+            }
             if (msg != EQUIP_ERR_OK && sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", false))
             {
                 uint32 const sold = SellSurplus(bot, "bag_pressure");
@@ -382,6 +398,74 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
         candidates.push_back(item);
         return ItemSearchCallbackResult::Continue;
     });
+}
+
+bool BotLootMgr::IsBagJunk(Player* bot, ItemTemplate const* proto, Item* item)
+{
+    if (!bot || !proto)
+        return false;
+
+    // Priced by the template for loot, by the carried item (scaling, bonuses) when there is one.
+    if ((item ? item->GetSellPrice(bot, true) : proto->GetSellPrice()) != 0)
+        return false;
+    if (proto->GetInventoryType() != INVTYPE_NON_EQUIP)
+        return false;
+    switch (proto->GetClass())
+    {
+        case ITEM_CLASS_QUEST: case ITEM_CLASS_KEY: case ITEM_CLASS_CONTAINER: case ITEM_CLASS_QUIVER:
+        case ITEM_CLASS_REAGENT: case ITEM_CLASS_TRADE_GOODS: case ITEM_CLASS_RECIPE: case ITEM_CLASS_GEM:
+        case ITEM_CLASS_GLYPH: case ITEM_CLASS_CONSUMABLE: case ITEM_CLASS_MONEY: case ITEM_CLASS_WOW_TOKEN:
+        case ITEM_CLASS_BATTLE_PETS: case ITEM_CLASS_PROFESSION: case ITEM_CLASS_HOUSING: case ITEM_CLASS_ITEM_ENHANCEMENT:
+        case ITEM_CLASS_PROJECTILE:
+            return false;
+        default:
+            break;
+    }
+    if (proto->GetStartQuest())
+        return false;
+    if (!proto->Effects.empty())
+        return false;
+    if (proto->HasFlag(ITEM_FLAG_NO_USER_DESTROY) || proto->GetQuality() >= ITEM_QUALITY_HEIRLOOM)
+        return false;
+    if (BotConsumables::Classify(proto))
+        return false;
+    if (bot->HasQuestForItem(proto->GetId()))
+        return false;
+    if (item && (item->IsBag() || item->IsNotEmptyBag()))
+        return false;
+    return true;
+}
+
+uint32 BotLootMgr::DiscardJunk(Player* bot, char const* why)
+{
+    if (!bot || !bot->IsInWorld() || !sConfigMgr->GetBoolDefault("Bot.Loot.DiscardJunk", true))
+        return 0;
+
+    std::vector<Item*> junk;
+    bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+    {
+        if (item && item->GetTemplate() && IsBagJunk(bot, item->GetTemplate(), item))
+            junk.push_back(item);
+        return ItemSearchCallbackResult::Continue;
+    });
+    if (junk.empty())
+        return 0;
+
+    uint32 n = 0;
+    std::string items = "[";
+    for (Item* item : junk)
+    {
+        uint32 const entry = item->GetEntry();
+        uint32 const count = item->GetCount();
+        if (n)
+            items += ',';
+        items += Trinity::StringFormat("[{},{}]", entry, count);
+        ++n;
+        bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
+    }
+    items += ']';
+    BotEvent("Items", "bags", "discarded").Bot(bot).Str("why", why).UInt("n", n).Json("items", items).Emit();
+    return n;
 }
 
 uint32 BotLootMgr::SellSurplus(Player* bot, char const* why)
