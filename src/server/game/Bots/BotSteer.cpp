@@ -44,7 +44,9 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <map>
 #include <mutex>
+#include <vector>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -598,7 +600,16 @@ namespace
     constexpr float AIR_LAND_YD = 2.0f;             // a leg end this close above the ground/water is a landing
     constexpr float AIR_FLARE_YD = 8.0f;            // the leg's last stretch (2D) runs level at the target's height
     constexpr float AIR_START_YD = 3.0f;            // a cruise leg's samples this close (3D) to the bot are not judged
+    constexpr uint32 NEAR_LAND_PATH_CALLS = 24;     // item 1010: PathGenerator calls per landing-near search
     constexpr float AIR_LOS_LIFT_YD = 1.0f;         // line of sight from the body (the moveto sampler's lift)
+
+    struct NearLanding
+    {
+        bool Searched = false, Found = false;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f, Ring = 0.0f, WalkLen = 0.0f;
+        uint32 Judged = 0;
+        std::string Refusals;
+    };
 
     // The top-down surface at (x, y): the ground (terrain and models, from MAX_HEIGHT) or the liquid surface where it
     // is higher. INVALID_HEIGHT when neither is known.
@@ -872,59 +883,168 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         }
         bool const groundTarget = !far && AirOnSurface(map, ps, x, y, z);
         G3D::Vector3 const from(bx, by, bz);
-        std::string tries;
-        float minClear = 0.0f;
-        char const* legCause = nullptr;
-        Movement::PointsArray path;
+        // One air try to the leg end (lx, ly, lz): the direct line (AirFlare, clearance) else the cruise. lz is the cruise
+        // height after a far cruise. Returns the leg cause, empty `outPath` and a refusal in `triesOut` when neither holds.
+        auto const tryAir = [&](float lx, float ly, float& lz, bool gt, bool farLeg, std::string& triesOut, float& clearOut,
+            Movement::PointsArray& outPath) -> char const*
         {
-            Movement::PointsArray line = { from };
-            G3D::Vector3 flare;
-            if (!far && AirFlare(bot, from, x, y, z, groundTarget, flare))
-                line.push_back(flare);
-            line.emplace_back(ex, ey, ez);
-            std::string const why = AirRefusal(bot, line, true, groundTarget, x, y, minClear);
+            {
+                Movement::PointsArray line = { from };
+                G3D::Vector3 flare;
+                if (!farLeg && AirFlare(bot, from, lx, ly, lz, gt, flare))
+                    line.push_back(flare);
+                line.emplace_back(lx, ly, lz);
+                std::string const why = AirRefusal(bot, line, true, gt, lx, ly, clearOut);
+                if (why.empty())
+                {
+                    outPath = std::move(line);
+                    return "air";
+                }
+                triesOut += "air:" + why;
+            }
+            if (std::hypot(lx - bx, ly - by) < 1.0f)
+            {
+                triesOut += " cruise:vertical";
+                return nullptr;
+            }
+            BotTravelMgr::FlightPlan const plan = sBotTravelMgr->PlanFlightLine(bot, lx, ly, lz);
+            if (!plan.Ok)
+            {
+                triesOut += " cruise:" + plan.Refusal;
+                return nullptr;
+            }
+            Movement::PointsArray line(plan.Path.begin(), plan.Path.end());
+            if (farLeg)
+            {
+                // The next leg starts at the cruise height, not after a descent to the horizon point.
+                line = { line[0], line[1], G3D::Vector3(lx, ly, plan.Cruise) };
+                lz = plan.Cruise;
+            }
+            else
+            {
+                G3D::Vector3 flare;
+                if (AirFlare(bot, line[line.size() - 2], lx, ly, lz, gt, flare))
+                    line.insert(line.end() - 1, flare);
+            }
+            std::string const why = AirRefusal(bot, line, false, gt, lx, ly, clearOut);
             if (why.empty())
             {
-                path = std::move(line);
-                legCause = "air";
+                outPath = std::move(line);
+                return "air_cruise";
             }
-            else
-                tries = "air:" + why;
-        }
-        if (!legCause)
+            triesOut += " cruise:" + why;
+            return nullptr;
+        };
+
+        std::string tries;
+        float minClear = 0.0f;
+        Movement::PointsArray path;
+        char const* legCause = tryAir(ex, ey, ez, groundTarget, far, tries, minClear, path);
+
+        // Item 1010: a ground target under a model (a roof, a porch, a canopy) is refused on its last stretch both ways.
+        // Land in the open near it and walk in: rings of candidates, the bot's side first, each open from above, with a
+        // NORMAL walk to the target, then flown the same two ways.
+        NearLanding near;
+        if (!legCause && !far && groundTarget)
         {
-            if (std::hypot(ex - bx, ey - by) < 1.0f)
-                tries += " cruise:vertical";
-            else
-            {
-                BotTravelMgr::FlightPlan const plan = sBotTravelMgr->PlanFlightLine(bot, ex, ey, ez);
-                if (!plan.Ok)
-                    tries += " cruise:" + plan.Refusal;
-                else
+            near.Searched = true;
+            float const toBot = std::atan2(by - y, bx - x);
+            struct Cand { float Ring, Off, Angle; };
+            std::vector<Cand> cands;
+            for (float ring : { 6.0f, 10.0f, 15.0f, 20.0f, 30.0f, 40.0f })
+                for (int i = 0; i < 12; ++i)
                 {
-                    Movement::PointsArray line(plan.Path.begin(), plan.Path.end());
-                    if (far)
-                    {
-                        // The next leg starts at the cruise height, not after a descent to the horizon point.
-                        line = { line[0], line[1], G3D::Vector3(ex, ey, plan.Cruise) };
-                        ez = plan.Cruise;
-                    }
-                    else
-                    {
-                        G3D::Vector3 flare;
-                        if (AirFlare(bot, line[line.size() - 2], x, y, z, groundTarget, flare))
-                            line.insert(line.end() - 1, flare);
-                    }
-                    std::string const why = AirRefusal(bot, line, false, groundTarget, x, y, minClear);
-                    if (why.empty())
-                    {
-                        path = std::move(line);
-                        legCause = "air_cruise";
-                    }
-                    else
-                        tries += " cruise:" + why;
+                    float const ang = toBot + float(i) * float(M_PI) / 6.0f;
+                    float off = std::fmod(float(i) * float(M_PI) / 6.0f, 2.0f * float(M_PI));
+                    if (off > float(M_PI))
+                        off = 2.0f * float(M_PI) - off;
+                    cands.push_back({ ring, off, ang });
                 }
+            std::stable_sort(cands.begin(), cands.end(), [](Cand const& l, Cand const& r)
+            {
+                return l.Ring != r.Ring ? l.Ring < r.Ring : l.Off < r.Off;
+            });
+            uint32 pathCalls = 0;
+            std::map<std::string, uint32> refused;
+            for (Cand const& c : cands)
+            {
+                ++near.Judged;
+                float const cx = x + std::cos(c.Angle) * c.Ring;
+                float const cy = y + std::sin(c.Angle) * c.Ring;
+                float const top = map->GetHeight(ps, cx, cy, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+                if (!(top > INVALID_HEIGHT))
+                {
+                    ++refused["nosurface"];
+                    continue;
+                }
+                float const floor = map->GetHeight(ps, cx, cy, top + AIR_LAND_YD, true, MAX_FALL_DISTANCE);
+                if (!(floor > INVALID_HEIGHT) || std::fabs(top - floor) > 1.0f)
+                {
+                    ++refused["roof"];
+                    continue;
+                }
+                LiquidData liquid;
+                if (map->GetLiquidStatus(ps, cx, cy, top, {}, &liquid) != LIQUID_MAP_NO_WATER)
+                {
+                    ++refused["water"];
+                    continue;
+                }
+                float const cz = top + AIR_UNDER_YD;
+                if (!NearestPoly(NavQuery(map, ps, cx, cy), cx, cy, cz, { 2.0f }, 3.0f).Found)
+                {
+                    ++refused["nopoly"];
+                    continue;
+                }
+                if (pathCalls >= NEAR_LAND_PATH_CALLS)
+                {
+                    ++refused["budget"];
+                    continue;
+                }
+                ++pathCalls;
+                PathGenerator walk(bot);
+                walk.CalculatePath(cx, cy, cz, x, y, z, false);
+                uint32 const type = walk.GetPathType();
+                if (!(type & PATHFIND_NORMAL) || (type & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_INCOMPLETE | PATHFIND_FARFROMPOLY)))
+                {
+                    ++refused["path"];
+                    continue;
+                }
+                if (PathGap(walk, x, y, z) > 2.0f)
+                {
+                    ++refused["gap"];
+                    continue;
+                }
+                float const walkLen = walk.GetPathLength();
+                if (walkLen > 2.0f * c.Ring + 20.0f)
+                {
+                    ++refused["long"];
+                    continue;
+                }
+                std::string candTries;
+                float candClear = 0.0f;
+                float lz = cz;
+                Movement::PointsArray candPath;
+                if (char const* cause = tryAir(cx, cy, lz, true, false, candTries, candClear, candPath))
+                {
+                    legCause = "air_land_near";
+                    (void)cause;
+                    path = std::move(candPath);
+                    minClear = candClear;
+                    tries += " near:" + candTries;
+                    near.Found = true;
+                    near.X = cx;
+                    near.Y = cy;
+                    near.Z = cz;
+                    near.Ring = c.Ring;
+                    near.WalkLen = walkLen;
+                    break;
+                }
+                ++refused["fly"];
             }
+            for (auto const& [reason, count] : refused)
+                near.Refusals += (near.Refusals.empty() ? "" : ",") + reason + "=" + std::to_string(count);
+            if (!near.Found)
+                tries += " near:" + (near.Refusals.empty() ? std::string("none") : near.Refusals);
         }
         if (issue)
             issue->DstShortcut = st.DstShortcut;
@@ -976,7 +1096,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         ++st.Legs;
 
         if (events)
-            BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
+        {
+            BotEvent ev("Travel", "steer", "leg");
+            ev.Bot(bot).Str("caller", caller)
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
                 .Real("leg_x", end.x).Real("leg_y", end.y).Real("leg_z", end.z)
                 .Int("turn_deg", 0).UInt("leg", st.Legs).Bool("far", far).Real("d2", d2)
@@ -986,7 +1108,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 .Str("air_tries", tries).Real("min_clearance", minClear).Bool("land", land).Bool("ground_target", groundTarget)
                 .Real("speed", flySpeed).Real("x", bx).Real("y", by).Real("z", bz)
                 .Bool("can_fly", bot->CanFly()).Bool("flying", true)
-                .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
+                .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING));
+            if (near.Found)
+                ev.Real("near_x", near.X).Real("near_y", near.Y).Real("near_z", near.Z).Real("near_ring", near.Ring)
+                    .Real("near_walk_len", near.WalkLen).UInt("near_judged", near.Judged).Str("near_refused", near.Refusals);
+            ev.Emit();
+        }
 
         if (issue)
         {
