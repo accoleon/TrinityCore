@@ -1,0 +1,3 @@
+db "SELECT COUNT(*) FROM item_instance ii JOIN character_inventory ci ON ci.item=ii.guid JOIN characters c ON c.guid=ci.guid WHERE c.name IN ('Fanley','Phillip') AND ci.bag=0 AND ci.slot<19 AND ci.slot<>14 AND ii.durability=0" == 0
+log Server.log "ASSERT|Assertion failed" == 0
+log Server.log "Crash|SIGSEGV" == 0
