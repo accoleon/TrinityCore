@@ -100,6 +100,13 @@ class TC_GAME_API PathGenerator
         // failed, its last point's distance to the end). A bot's Travel.steer.blocked carries it for a NOPATH try.
         std::string DescribePolyDiag() const;
 
+        // Item 1006 (GM probe): the corridor from start to end on a private dtNavMeshQuery with maxNodes search nodes and
+        // up to maxPolys polygons, with this generator's filter (call CalculatePath first): the Detour status bits
+        // (partial, out_of_nodes, buffer_too_small), whether the corridor ends on the end's polygon, its straight-path
+        // length and up to `corners` of its corners. Answers whether two points are connected past MAX_PATH_LENGTH and
+        // the production query's 1024-node pool.
+        std::string DescribeLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys, uint32 corners) const;
+
         // shortens the path until the destination is the specified distance from the target point
         void ShortenPathUntilDist(G3D::Vector3 const& target, float dist);
 
