@@ -38,4 +38,11 @@ Run 3 (no relaunch after a jump, one collision probe per yard):
 | bots-final-boot-3e39a65.log | 2de38ca1740eb4577c538be3d468dc41 | 3e39a65 | the run 3 acceptance boot (run 25): acceptance.check 10/10 PASS |
 | bots-events-run3.sqlite | 6f1f294baa244ea6d455aa356b651683 | all | the slice's bot event log (`.backup`) at 3e39a65; run 25 is the acceptance boot |
 
-`acceptance-events.out.txt` and `face-hold-pairs.out.txt` are the two queries' output for run 25 (3e39a65).
+Review fix (a jumped held cast re-faces once the teleport is applied):
+
+| file | md5 | build | what it shows |
+|---|---|---|---|
+| bots-final-boot-c563ad4.log | c1f0e878789da14f5539863a56f63550 | c563ad4 | 15 min, Marksmanship only, 56 staging rounds (run 27): acceptance.check 10/10 PASS, 9 jumped casts |
+| bots-events-c563ad4.sqlite | 4eba25e80d62709a46f16d6e0a66d8df | all | the slice's bot event log (`.backup`) at c563ad4; run 27 is that boot |
+
+`acceptance-events.out.txt` and `face-hold-pairs.out.txt` are the two queries' output for run 27 (c563ad4).
