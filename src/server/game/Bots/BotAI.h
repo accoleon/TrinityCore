@@ -595,6 +595,8 @@ private:
         bool WarnedBackward = false;  // one `face_hold backward_move` per cast
         float MaxHeadingDeg = 0.0f;   // the widest spline heading off the target bearing seen
         uint32 Segments = 0;          // strafe point moves issued
+        float BotStartX = 0.0f, BotStartY = 0.0f;        // the bot's and the target's positions at cast start:
+        float TargetStartX = 0.0f, TargetStartY = 0.0f;  // the bot's own radial move against the target's start
         // The chase the strafe replaced, re-installed once the cast ends.
         bool RestorePending = false;
         ObjectGuid RestoreTarget;
