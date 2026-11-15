@@ -1,0 +1,3 @@
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_11_14_03_characters_bot_rotation_death_knight.sql' AND state = 'RELEASED'" == 1
+log Bots.log "SPELL_FAILED_NO_POWER" == 0
+log "Reapplying update \"2026_11_14_03_characters_bot_rotation_death_knight.sql\"|Applying update \"2026_11_14_03_characters_bot_rotation_death_knight.sql\"" >= 1
