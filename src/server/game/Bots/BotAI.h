@@ -598,7 +598,6 @@ private:
         float BotStartX = 0.0f, BotStartY = 0.0f;        // the bot's and the target's positions at cast start:
         float TargetStartX = 0.0f, TargetStartY = 0.0f;  // the bot's own radial move against the target's start
         // The chase the strafe replaced, re-installed once the cast ends.
-        bool RestorePending = false;
         ObjectGuid RestoreTarget;
         bool RestoreHasRange = false;
         float RestoreMin = 0.0f, RestoreMinTol = 0.0f, RestoreMaxTol = 0.0f, RestoreMax = 0.0f;
@@ -608,6 +607,8 @@ private:
     FaceHold _faceHold;
     void StartFaceHold(Spell const* spell, Unit* target);
     void ReleaseFaceHold(char const* outcome);
+    /// Re-installs the chase a strafe replaced (`ReleaseFaceHold`), when the bot can still fight.
+    void RestoreFaceHoldChase();
     void UpdateFaceHold();
     /// The spline the bot moves along, in degrees off the bearing to \a target (0 = straight at it,
     /// 180 = straight away); negative while the bot is not moving along a spline.
