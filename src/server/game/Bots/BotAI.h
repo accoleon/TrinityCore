@@ -594,7 +594,9 @@ private:
         int8 Side = 0;                // +1 left (counter-clockwise around the target), -1 right, 0 none
         bool WarnedBackward = false;  // one `face_hold backward_move` per cast
         float MaxHeadingDeg = 0.0f;   // the widest spline heading off the target bearing seen
-        uint32 Segments = 0;          // strafe point moves issued
+        uint32 Segments = 0;          // strafe arcs launched
+        float ArcCenterX = 0.0f, ArcCenterY = 0.0f;  // the target's position the arc circles
+        bool ArcClipped = false;      // a collision cut the last arc short
         float BotStartX = 0.0f, BotStartY = 0.0f;        // the bot's and the target's positions at cast start:
         float LastX = 0.0f, LastY = 0.0f;                // the bot's position at the last facing sample
         float SelfApproachYd = 0.0f;                     // its own movement along its facing (toward the target)
