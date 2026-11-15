@@ -17,6 +17,7 @@
 
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
+#include "BotSteer.h"
 #include "BotVendorMgr.h"
 #include "BotEventLog.h"
 #include "BotRouter.h"
@@ -540,8 +541,8 @@ void BotTravelMgr::NoteArrival(Player* bot)
     if (getMSTime() - itr->second.AtMs < 2000 || !bot->movespline->Finalized())
         return;
     itr->second.Done = true;
-    EmitLanded(bot, itr->second.X, itr->second.Y, itr->second.Z);
-    if (FlightEndedDown(bot, itr->second.X, itr->second.Y, itr->second.Z))
+    EmitLanded(bot, itr->second.EndX, itr->second.EndY, itr->second.EndZ);
+    if (FlightEndedDown(bot, itr->second.EndX, itr->second.EndY, itr->second.EndZ))
         bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
 }
 
@@ -585,6 +586,15 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     PhaseShift const& ps = bot->GetPhaseShift();
     float const sx = bot->GetPositionX(), sy = bot->GetPositionY(), sz = bot->GetPositionZ();
     constexpr float CLEARANCE = 40.0f;
+    // Item 1059: a client cannot fly indoors, nor through a roof. No leg starts inside a building, and none ends inside
+    // one or on top of one (a roof over a room, the arch over a doorway): the caller walks in from outside.
+    if (BotSteer::IndoorsAt(map, ps, sx, sy, sz))
+        return fail("the start is inside a building");
+    if (BotSteer::IndoorColumn(map, ps, x, y, z))
+    {
+        plan.TargetIndoors = true;
+        return fail("the target is inside a building or on top of one");
+    }
     float const dist2d = bot->GetExactDist2d(x, y);
     float const stepLen = 25.0f;
     uint32 const samples = std::max<uint32>(2, uint32(dist2d / stepLen));
@@ -629,6 +639,16 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     }
     if (!clear)
         return fail("vmap obstacle on the cruise line");
+    // Item 1059: the climb from the start and the descent onto the target are straight lines too; a roof, a wall or a
+    // ceiling across either is flown through (the descent onto Mortwake's Tower's top floor went through its roof).
+    // From the body (1 yd up) at the ends on the ground.
+    constexpr float BODY_LIFT_YD = 1.0f;
+    if (!map->isInLineOfSight(ps, sx, sy, sz + BODY_LIFT_YD, sx + ux * climbDist, sy + uy * climbDist, cruise,
+            LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+        return fail("vmap obstacle on the climb");
+    if (!map->isInLineOfSight(ps, x - ux * descDist, y - uy * descDist, cruise, x, y, z + BODY_LIFT_YD,
+            LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+        return fail("vmap obstacle on the descent");
 
     plan.Ok = true;
     plan.Cruise = cruise;
@@ -642,6 +662,60 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     for (size_t i = 1; i < path.size(); ++i)
         plan.Length += (path[i] - path[i - 1]).length();
     return plan;
+}
+
+bool BotTravelMgr::FindEntrance(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const
+{
+    constexpr float SAMPLE_YD = 2.0f;           // the path is judged every this many yards
+    constexpr float ENTRANCE_BACK_YD = 3.0f;    // the landing point lies this far back from the first indoor sample
+    constexpr float REACH_YD = 5.0f;            // the path's end this close (3D) to the target reaches it
+    PathGenerator path(bot);
+    path.CalculatePath(x, y, z, false);
+    Movement::PointsArray const& pts = path.GetPath();
+    if (pts.size() < 2 || !(path.GetPathType() & PATHFIND_NORMAL) || (path.GetPathType() & PATHFIND_NOT_USING_PATH)
+        || (pts.back() - G3D::Vector3(x, y, z)).length() > REACH_YD)
+    {
+        why = fmt::format("no navmesh walk to the target (path type {}, {} points)", uint32(path.GetPathType()), pts.size());
+        return false;
+    }
+    Map* const map = bot->GetMap();
+    PhaseShift const& ps = bot->GetPhaseShift();
+    std::vector<G3D::Vector3> walked;           // the outdoor samples so far, in path order
+    for (size_t i = 1; i < pts.size(); ++i)
+    {
+        G3D::Vector3 const& a = pts[i - 1];
+        G3D::Vector3 const& b = pts[i];
+        uint32 const n = std::max<uint32>(1, uint32(std::ceil((b - a).length() / SAMPLE_YD)));
+        for (uint32 k = (i == 1 ? 0 : 1); k <= n; ++k)
+        {
+            G3D::Vector3 const p = a + (b - a) * (float(k) / float(n));
+            if (!BotSteer::IndoorsAt(map, ps, p.x, p.y, p.z))
+            {
+                walked.push_back(p);
+                continue;
+            }
+            if (walked.empty())
+            {
+                why = "the walk starts indoors";
+                return false;
+            }
+            // Back along the outdoor samples, ENTRANCE_BACK_YD from the doorway.
+            G3D::Vector3 at = walked.back();
+            float back = 0.0f;
+            for (size_t j = walked.size() - 1; j > 0 && back < ENTRANCE_BACK_YD; --j)
+            {
+                back += (walked[j] - walked[j - 1]).length();
+                at = walked[j - 1];
+            }
+            ex = at.x;
+            ey = at.y;
+            float const floor = map->GetHeight(ps, at.x, at.y, at.z + BotSteer::SURFACE_LIFT_YD, true, 10.0f);
+            ez = floor > INVALID_HEIGHT ? floor : at.z;
+            return true;
+        }
+    }
+    why = "the walk never goes indoors";
+    return false;
 }
 
 bool BotTravelMgr::CanFlyByTravel(Player const* bot)
@@ -682,8 +756,8 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         if (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000)
             return true;                                   // still in the air leg (the launch is queued a tick)
         leg.Done = true;
-        EmitLanded(bot, x, y, z);
-        if (FlightEndedDown(bot, x, y, z))
+        EmitLanded(bot, leg.EndX, leg.EndY, leg.EndZ);
+        if (FlightEndedDown(bot, leg.EndX, leg.EndY, leg.EndZ))
             bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
         return false;
     }
@@ -694,7 +768,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     if (sameTarget && leg.Done && bot->GetExactDist2d(x, y) <= FLIGHT_CUT_SHORT_YD)
         return false;
 
-    leg = FlightLeg{ x, y, z, false, false, getMSTime() };
+    leg = FlightLeg{ x, y, z, false, false, getMSTime(), x, y, z };
 
     float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Flight.MinDistance", 150.0f);
     float const dist2d = bot->GetExactDist2d(x, y);
@@ -744,7 +818,28 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     // speed (2D straight line = the ground lower bound). The warband cloud (BOT_MOUNT_SPELL) is
     // always flying-capable where flight is allowed, so there is no re-summon to count; a
     // non-flying capability here was refused above, with its id.
-    FlightPlan const plan = PlanFlightLine(bot, x, y, z);
+    FlightPlan plan = PlanFlightLine(bot, x, y, z);
+    // Item 1059: a target inside a building (or on top of one) is walked into from outside, the way a client lands at
+    // the door: the leg goes to the outdoor end of the walk in, when that is still a flight's distance away.
+    float endX = x, endY = y, endZ = z;
+    bool entrance = false;
+    if (!plan.Ok && plan.TargetIndoors)
+    {
+        std::string why;
+        if (!FindEntrance(bot, x, y, z, endX, endY, endZ, why))
+            return refuse(fmt::format("{}; no entrance: {}", plan.Refusal, why).c_str());
+        float const entranceYd = bot->GetExactDist2d(endX, endY);
+        if (entranceYd < minDist)
+            return refuse(fmt::format("{}; its entrance ({:.1f}, {:.1f}, {:.1f}) is {:.0f} yd away, under the {:.0f} yd minimum",
+                plan.Refusal, endX, endY, endZ, entranceYd, minDist).c_str());
+        plan = PlanFlightLine(bot, endX, endY, endZ);
+        if (!plan.Ok)
+            return refuse(fmt::format("to the entrance ({:.1f}, {:.1f}, {:.1f}): {}", endX, endY, endZ, plan.Refusal).c_str());
+        entrance = true;
+        leg.EndX = endX;
+        leg.EndY = endY;
+        leg.EndZ = endZ;
+    }
     if (!plan.Ok)
         return refuse(plan.Refusal.c_str());
     if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
@@ -758,7 +853,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     {
         float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);
         float const airSeconds = plan.Length / flySpeed;
-        float const rideSeconds = dist2d / std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
+        float const rideSeconds = bot->GetExactDist2d(endX, endY) / std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
         if (airSeconds >= rideSeconds)
         {
             flyLeg("not_worth").Real("air_s", airSeconds).Real("ride_s", rideSeconds).Emit();
@@ -769,7 +864,13 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     std::vector<G3D::Vector3> const& path = plan.Path;
     float const cruise = plan.Cruise, len = plan.Dist2d;
 
-    flyLeg("launched").Real("dist", len).Real("cruise_z", cruise).UInt("capability", cap->ID).Emit();
+    {
+        BotEvent ev = flyLeg("launched");
+        ev.Real("dist", len).Real("cruise_z", cruise).UInt("capability", cap->ID);
+        if (entrance)
+            ev.Str("end", "entrance").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ);
+        ev.Emit();
+    }
     float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);
     // A player in the air carries MOVEMENTFLAG_FLYING (his client sets it on take-off); MoveSplineInit::SetFly sets
     // only the spline's flag, so without this the bot is IsFlying() false for the whole flight. The landing
