@@ -1133,13 +1133,25 @@ std::string PathGenerator::DescribePolyDiag() const
 
 std::string PathGenerator::DescribeLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys, uint32 corners) const
 {
+    std::string out;
+    SearchLongPath(start, end, maxNodes, maxPolys, &out, corners);
+    return out;
+}
+
+PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
+    std::string* describe, uint32 corners) const
+{
+    LongPathResult res;
+    std::string scratch;
+    std::string& out = describe ? *describe : scratch;
+    auto failed = [&](char const* why, std::string text) { res.Fail = why; out = std::move(text); return res; };
     if (!_navMesh)
-        return "no_navmesh";
+        return failed("no_navmesh", "no_navmesh");
     maxNodes = std::clamp<uint32>(maxNodes, 64, 65535);
     maxPolys = std::clamp<uint32>(maxPolys, 2, 16384);
     dtNavMeshQuery query;
     if (dtStatusFailed(query.init(_navMesh, int(maxNodes))))
-        return "query_init_failed";
+        return failed("query_init_failed", "query_init_failed");
     float const startPoint[VERTEX_SIZE] = { start.y, start.z, start.x };
     float const endPoint[VERTEX_SIZE] = { end.y, end.z, end.x };
     auto nearest = [&](float const* point, float* closest) -> dtPolyRef
@@ -1157,11 +1169,21 @@ std::string PathGenerator::DescribeLongPath(G3D::Vector3 const& start, G3D::Vect
     dtPolyRef const startPoly = nearest(startPoint, sc);
     dtPolyRef const endPoly = nearest(endPoint, ec);
     if (startPoly == INVALID_POLYREF || endPoly == INVALID_POLYREF)
-        return Trinity::StringFormat("no_poly sp={} ep={}", PolyRefLabel(startPoly), PolyRefLabel(endPoly));
+        return failed("no_poly", Trinity::StringFormat("no_poly sp={} ep={}", PolyRefLabel(startPoly), PolyRefLabel(endPoly)));
     std::vector<dtPolyRef> polys(maxPolys);
     int nPolys = 0;
     dtStatus const st = query.findPath(startPoly, endPoly, sc, ec, &_filter, polys.data(), &nPolys, int(maxPolys));
-    std::string out = Trinity::StringFormat("nodes={} maxpolys={} sp={}@({:.1f},{:.1f},{:.1f}) ep={}@({:.1f},{:.1f},{:.1f}) status={}{}{}{}{} searched={} npolys={} last={} reached={}",
+    res.Ran = true;
+    res.Ok = dtStatusSucceed(st);
+    res.Partial = (st & DT_PARTIAL_RESULT) != 0;
+    res.OutOfNodes = (st & DT_OUT_OF_NODES) != 0;
+    res.BufferTooSmall = (st & DT_BUFFER_TOO_SMALL) != 0;
+    res.Searched = query.getNodePool() ? query.getNodePool()->getNodeCount() : 0;
+    res.Polys = nPolys;
+    res.Reached = nPolys && polys[nPolys - 1] == endPoly;
+    if (!describe)
+        return res;
+    out = Trinity::StringFormat("nodes={} maxpolys={} sp={}@({:.1f},{:.1f},{:.1f}) ep={}@({:.1f},{:.1f},{:.1f}) status={}{}{}{}{} searched={} npolys={} last={} reached={}",
         maxNodes, maxPolys, PolyRefLabel(startPoly), sc[2], sc[0], sc[1], PolyRefLabel(endPoly), ec[2], ec[0], ec[1],
         dtStatusSucceed(st) ? "ok" : "fail", (st & DT_PARTIAL_RESULT) ? "|partial" : "", (st & DT_OUT_OF_NODES) ? "|out_of_nodes" : "",
         (st & DT_BUFFER_TOO_SMALL) ? "|buffer_too_small" : "", (st & DT_INVALID_PARAM) ? "|invalid_param" : "",
@@ -1180,7 +1202,7 @@ std::string PathGenerator::DescribeLongPath(G3D::Vector3 const& start, G3D::Vect
         out += Trinity::StringFormat(" searched_box=x{:.0f}..{:.0f},y{:.0f}..{:.0f},z{:.0f}..{:.0f}", lo[2], hi[2], lo[0], hi[0], lo[1], hi[1]);
     }
     if (dtStatusFailed(st) || nPolys <= 0)
-        return out;
+        return res;
     // The straight path along the corridor, to the end's closest point when reached, else to the last polygon's.
     float target[VERTEX_SIZE];
     dtVcopy(target, ec);
@@ -1212,7 +1234,7 @@ std::string PathGenerator::DescribeLongPath(G3D::Vector3 const& start, G3D::Vect
             out += Trinity::StringFormat(" {}:({:.1f},{:.1f},{:.1f})", i, v[2], v[0], v[1]);
         }
     }
-    return out;
+    return res;
 }
 
 bool PathGenerator::InRangeYZX(float const* v1, float const* v2, float r, float h) const

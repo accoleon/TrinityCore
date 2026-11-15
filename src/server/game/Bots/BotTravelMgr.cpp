@@ -58,6 +58,7 @@
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <chrono>
 #include <utility>
 #include <cmath>
 #include <limits>
@@ -1390,6 +1391,55 @@ namespace
     constexpr uint32 ROUTED_WALK_MESH_Z_RETRY_MS = 5000;
     constexpr uint32 ROUTED_WALK_MESH_Z_TRIES = 8;
 
+    /// Item 1006: the island test a stalled walk hop runs - DescribeLongPath's search (`.bots navpath`) from the bot to a
+    /// point, on a private query with the bot's own filter: the node pool is large enough to search a whole island (the
+    /// hilltop over Shadowthread Cave is 2785 polygons), so a search that ends without out_of_nodes and without reaching
+    /// the point's polygon has searched every polygon the bot can walk to.
+    constexpr uint32 ISLAND_TEST_NODES = 65535;
+    constexpr uint32 ISLAND_TEST_POLYS = 8192;
+    /// The Hearthstone (item 6948, on-use spell 8690): the first way off an island.
+    constexpr uint32 ISLAND_HEARTHSTONE_ITEM = 6948;
+    constexpr uint32 ISLAND_HEARTHSTONE_SPELL = 8690;
+    /// After the cast is over, how long the landing may take before the cast counts as failed; and the bound on a
+    /// teleport's settling (phase 2).
+    constexpr uint32 ISLAND_LANDING_GRACE_MS = 3000;
+    constexpr uint32 ISLAND_TELEPORT_SETTLE_MS = 10000;
+    /// The bot moved this far (or changed map) since the stall: the Hearthstone landed.
+    constexpr float ISLAND_MOVED_YD = 50.0f;
+
+    struct IslandSearch
+    {
+        PathGenerator::LongPathResult R;
+        uint32 Us = 0;
+    };
+
+    IslandSearch SearchIsland(Player* bot, float x, float y, float z)
+    {
+        auto const t0 = std::chrono::steady_clock::now();
+        PathGenerator path(bot);
+        IslandSearch out;
+        out.R = path.SearchLongPath(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z),
+            ISLAND_TEST_NODES, ISLAND_TEST_POLYS);
+        out.Us = uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count());
+        return out;
+    }
+
+    /// The island test's answer for the event rows: off_island (the only one that recovers), reached, or why it is unknown.
+    char const* IslandVerdict(PathGenerator::LongPathResult const& r)
+    {
+        if (r.Fail)
+            return r.Fail;
+        if (r.OffIsland())
+            return "off_island";
+        if (r.Reached)
+            return "reached";
+        if (r.OutOfNodes)
+            return "out_of_nodes";
+        if (r.BufferTooSmall)
+            return "buffer_too_small";
+        return "unknown";
+    }
+
     /// Item 1023: every floor at (x, y), top down (vmap probes, as the guide's ProbeFloors, and the terrain).
     std::vector<float> ProbeMeshFloors(Player* bot, float x, float y)
     {
@@ -1557,6 +1607,7 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.WalkZHop = UINT32_MAX;
     trip.WalkZTryMs = 0;
     trip.WalkZTries = 0;
+    trip.Island = BotTravelTrip::IslandRecovery();
 }
 
 void BotTravelMgr::StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host, char const* site, WorldLocation const& dest,
@@ -1733,6 +1784,83 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             return abandon("hop_failed", "from " + where() + " to " + target() + ": second failure in the trip, " + why);
         return replan(why);
     };
+
+    // Item 1006: the island recovery's one event, then the trip ends `island_recovery` and the step controller plans
+    // again from where the bot now stands (TeleportedMidTrip, as for a teleport the trip did not plan).
+    auto islandDone = [&]() -> bool
+    {
+        BotTravelTrip::IslandRecovery const& ir = trip.Island;
+        bool const moved = bot->GetMapId() != ir.From.GetMapId() || bot->GetExactDist2d(ir.From) > ISLAND_MOVED_YD;
+        BotEvent("Travel", "executor", "island_recovery").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo)
+            .UInt("hop", trip.HopIndex + 1).Int("searched", ir.Searched).Bool("reached", ir.Reached).Bool("out_of_nodes", ir.OutOfNodes)
+            .UInt("us", ir.Us).UInt("home_us", ir.HomeUs).Str("method", ir.Method).Str("hearth_skip", ir.HearthSkip).UInt("cast_result", ir.CastResult)
+            .UInt("from_map", ir.From.GetMapId()).Real("from_x", ir.From.GetPositionX()).Real("from_y", ir.From.GetPositionY()).Real("from_z", ir.From.GetPositionZ())
+            .UInt("to_map", ir.To.GetMapId()).Real("to_x", ir.To.GetPositionX()).Real("to_y", ir.To.GetPositionY()).Real("to_z", ir.To.GetPositionZ())
+            .Real("dst_x", ir.HopDst.GetPositionX()).Real("dst_y", ir.HopDst.GetPositionY()).Real("dst_z", ir.HopDst.GetPositionZ())
+            .UInt("landed_map", bot->GetMapId()).Real("landed_x", bot->GetPositionX()).Real("landed_y", bot->GetPositionY())
+            .Real("landed_z", bot->GetPositionZ()).Bool("moved", moved).UInt("ms", getMSTimeDiff(ir.StartMs, now)).Emit();
+        std::string const detail = Trinity::StringFormat("{}; off the navmesh island (searched {} nodes, {} us): {} to {}", ir.Stall, ir.Searched,
+            ir.Us, ir.Method, where());
+        host.TakeTeleport();
+        CloseTrip(bot, trip, host, "island_recovery", detail);
+        ClearTrip(trip, host);
+        host.TeleportedMidTrip();
+        return false;
+    };
+
+    // Item 1006: the graveyard, else the homebind (BotSteer::SafeSpot, the under-the-world recovery's chain); a teleport
+    // that does not take leaves the stall to the stop it would have had.
+    auto islandTeleport = [&](char const* skip) -> bool
+    {
+        BotTravelTrip::IslandRecovery& ir = trip.Island;
+        ir.HearthSkip = skip;
+        char const* method = "none";
+        WorldLocation const to = BotSteer::SafeSpot(bot, method);
+        ir.To = to;
+        if (!BotSteer::TeleportToSafeSpot(bot, to))
+        {
+            ir.Method = "none";
+            BotEvent("Travel", "executor", "island_recovery").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo)
+                .UInt("hop", trip.HopIndex + 1).Int("searched", ir.Searched).Bool("reached", ir.Reached).Bool("out_of_nodes", ir.OutOfNodes)
+                .UInt("us", ir.Us).UInt("home_us", ir.HomeUs).Str("method", "none").Str("hearth_skip", ir.HearthSkip).UInt("cast_result", ir.CastResult)
+                .UInt("from_map", ir.From.GetMapId()).Real("from_x", ir.From.GetPositionX()).Real("from_y", ir.From.GetPositionY()).Real("from_z", ir.From.GetPositionZ())
+                .UInt("to_map", to.GetMapId()).Real("to_x", to.GetPositionX()).Real("to_y", to.GetPositionY()).Real("to_z", to.GetPositionZ())
+                .Str("tried", method).Emit();
+            std::string const stall = ir.Stall;
+            trip.Island = BotTravelTrip::IslandRecovery();
+            return abandon("hop_failed", stall);
+        }
+        ir.Method = method;
+        ir.Phase = 2;
+        ir.StartMs = now;
+        host.RefreshStepBudget(now);
+        return true;
+    };
+
+    if (trip.Island.Phase)
+    {
+        BotTravelTrip::IslandRecovery& ir = trip.Island;
+        host.RefreshStepBudget(now);
+        if (ir.Phase == 1)
+        {
+            // The Hearthstone: the trip holds the bot (no walk is issued) until the landing; a cast that ends without
+            // one (interrupted, refused at its end) falls back to the teleport.
+            bool const landed = bot->GetMapId() != ir.From.GetMapId() || bot->GetExactDist2d(ir.From) > ISLAND_MOVED_YD;
+            if (landed && !bot->IsBeingTeleported())
+                return islandDone();
+            if (bot->IsBeingTeleported() || bot->FindCurrentSpellBySpellId(ISLAND_HEARTHSTONE_SPELL))
+                return true;
+            if (!ir.CastEndMs)
+                ir.CastEndMs = now;
+            if (getMSTimeDiff(ir.CastEndMs, now) < ISLAND_LANDING_GRACE_MS)
+                return true;
+            return islandTeleport("cast_failed");
+        }
+        // Phase 2: the teleport settles (the near teleport's acknowledgement), then the trip ends.
+        if (bot->IsBeingTeleported() && getMSTimeDiff(ir.StartMs, now) < ISLAND_TELEPORT_SETTLE_MS)
+            return true;
+        return islandDone();
+    }
 
     if (trip.HopIndex >= trip.Hops.size())
     {
@@ -1961,8 +2089,11 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         }
         else if (now - trip.WalkBestMs > ROUTED_WALK_STALL_MS)
         {
+            // Item 1006: whether the hop's point lies on the bot's navmesh island (one search, on the stall only).
+            IslandSearch const island = SearchIsland(bot, x, y, z);
             BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
-                .Str("change", "fired").Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs).Emit();
+                .Str("change", "fired").Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs)
+                .Str("island", IslandVerdict(island.R)).Int("island_searched", island.R.Searched).UInt("island_us", island.Us).Emit();
             CloseHop(trip, host, "failed", "no_progress");
             std::string const stall = Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left)",
                 where(), target(), trip.HopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, d2);
@@ -1983,6 +2114,60 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 ClearTrip(trip, host);
                 host.TakeExitObject(exit);
                 return true;
+            }
+            // Item 1006: the hop's point is off the bot's navmesh island (the hilltop over Shadowthread Cave): no walk
+            // gets there, so the bot leaves the island the way a player does - the Hearthstone when it is ready and the
+            // homebind is off the island, else the graveyard / homebind teleport. An unknown answer stops as before.
+            if (island.R.OffIsland())
+            {
+                BotTravelTrip::IslandRecovery& ir = trip.Island;
+                ir = BotTravelTrip::IslandRecovery();
+                ir.StartMs = now;
+                ir.Searched = island.R.Searched;
+                ir.Reached = island.R.Reached;
+                ir.OutOfNodes = island.R.OutOfNodes;
+                ir.Us = island.Us;
+                ir.From.WorldRelocate(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetOrientation());
+                ir.HopDst.WorldRelocate(bot->GetMapId(), x, y, z, 0.0f);
+                ir.Stall = stall;
+                char const* skip = "";
+                Item* stone = bot->GetItemByEntry(ISLAND_HEARTHSTONE_ITEM);
+                SpellInfo const* hearth = sSpellMgr->GetSpellInfo(ISLAND_HEARTHSTONE_SPELL, DIFFICULTY_NONE);
+                if (!stone || !hearth)
+                    skip = "no_item";
+                else if (!bot->GetSpellHistory()->IsReady(hearth, stone->GetEntry()))
+                    skip = "cooldown";
+                else if (bot->m_homebind.GetMapId() == bot->GetMapId())
+                {
+                    IslandSearch const home = SearchIsland(bot, bot->m_homebind.GetPositionX(), bot->m_homebind.GetPositionY(),
+                        bot->m_homebind.GetPositionZ());
+                    ir.HomeUs = home.Us;
+                    if (home.R.Reached)
+                        skip = "home_on_island";
+                }
+                if (!*skip)
+                {
+                    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                        Dismount(bot);
+                    // Stand still for the 10 s cast: the hearthstone is cancelled by movement (the trip issues no walk
+                    // while phase 1 holds, and the step controller waits a cast out).
+                    bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
+                    bot->StopMoving();
+                    SpellCastResult const r = bot->CastSpell(bot, ISLAND_HEARTHSTONE_SPELL, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(stone));
+                    ir.CastResult = uint32(r);
+                    if (r == SPELL_CAST_OK)
+                    {
+                        ir.Method = "hearth";
+                        ir.To = bot->m_homebind;
+                        ir.Phase = 1;
+                        host.ForgetMoveTarget();
+                        host.RefreshStepBudget(now);
+                        return true;
+                    }
+                    skip = "cast_failed";
+                }
+                host.ForgetMoveTarget();
+                return islandTeleport(skip);
             }
             return abandon("hop_failed", stall);
         }

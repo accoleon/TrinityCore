@@ -1802,24 +1802,11 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
         }
     }
 
-    // b) the nearest graveyard for the bot's team (TrinityCore's own graveyard choice)
+    // b) the nearest graveyard for the bot's team, c) the homebind
     if (!method)
-        if (WorldSafeLocsEntry const* graveyard = sObjectMgr->GetClosestGraveyard(WorldLocation(mapId, fx, fy, fz), bot->GetTeam(), bot))
-        {
-            method = "graveyard";
-            to = graveyard->Loc;
-        }
+        to = SafeSpot(bot, method);
 
-    // c) the homebind
-    if (!method)
-    {
-        method = "homebind";
-        to = bot->m_homebind;
-    }
-
-    bool const ok = to.GetMapId() == mapId
-        ? (bot->NearTeleportTo(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), bot->GetOrientation()), true)
-        : bot->TeleportTo(to);
+    bool const ok = TeleportToSafeSpot(bot, to);
 
     BotEvent("Travel", "underworld", "recovered").Bot(bot).Str("trigger", trigger).UInt("map", mapId)
         .Str("from", Trinity::StringFormat("{:.1f},{:.1f},{:.1f}", fx, fy, fz))
@@ -1828,6 +1815,28 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
         .Str("to", Trinity::StringFormat("{:.1f},{:.1f},{:.1f}", to.GetPositionX(), to.GetPositionY(), to.GetPositionZ()))
         .UInt("to_map", to.GetMapId()).Bool("teleported", ok).Emit();
 
+    return ok;
+}
+
+WorldLocation BotSteer::SafeSpot(Player* bot, char const*& method)
+{
+    // the nearest graveyard for the bot's team (TrinityCore's own graveyard choice)
+    if (WorldSafeLocsEntry const* graveyard = sObjectMgr->GetClosestGraveyard(WorldLocation(bot->GetMapId(), bot->GetPositionX(),
+        bot->GetPositionY(), bot->GetPositionZ()), bot->GetTeam(), bot))
+    {
+        method = "graveyard";
+        return graveyard->Loc;
+    }
+    // else the homebind
+    method = "homebind";
+    return bot->m_homebind;
+}
+
+bool BotSteer::TeleportToSafeSpot(Player* bot, WorldLocation const& to)
+{
+    bool const ok = to.GetMapId() == bot->GetMapId()
+        ? (bot->NearTeleportTo(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), bot->GetOrientation()), true)
+        : bot->TeleportTo(to);
     if (!ok)
         return false;
 
