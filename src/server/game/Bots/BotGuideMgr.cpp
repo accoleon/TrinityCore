@@ -1984,8 +1984,10 @@ bool BotGuideMgr::PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, 
     return true;
 }
 
-bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
+bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut) const
 {
+    if (ruleOut)
+        *ruleOut = "none";
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
         return false;
 
@@ -2022,8 +2024,12 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         }
         if (rule)
         {
+            if (ruleOut)
+                *ruleOut = rule;
             if (all.size() > 1)
-                LogFloorChoice(bot, step, x, y, all, rule, z);
+                if (ruleOut)
+                *ruleOut = rule;
+            LogFloorChoice(bot, step, x, y, all, rule, z);
             return true;
         }
     }
@@ -2038,6 +2044,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
             x = tx;
             y = ty;
             z = tz;
+            if (ruleOut)
+                *ruleOut = "snap";
             if (all.size() > 1)
                 LogFloorChoice(bot, step, x, y, all, "snap", z);
             return true;
@@ -2065,6 +2073,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
                 z = ResolveWalkableFloor(bot, step, x, y, floors, &how);
                 rule = std::strcmp(how, "walk") ? how : "walkable-parent";
             }
+            if (ruleOut)
+                *ruleOut = rule;
             LogFloorChoice(bot, step, x, y, all, rule, z);
             return true;
         }
@@ -2085,6 +2095,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     if (!std::isfinite(ground) || ground < -10000.0f)
         ground = bot->GetPositionZ();
     z = ground;
+    if (ruleOut)
+        *ruleOut = "ground";
     if (all.size() > 1)
         LogFloorChoice(bot, step, x, y, all, "ground", z);
     return true;

@@ -602,6 +602,7 @@ public:
             { "condstats", HandleBotsGuideCondStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             // Item 799: staging verb - put an online questing bot on a guide step (in memory + its cursor save).
             { "stage",    HandleBotsGuideStageCommand,     rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "floor",    HandleBotsGuideFloorCommand,     rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
         };
 
         static ChatCommandTable botsCommandTable =
@@ -1626,6 +1627,40 @@ public:
         }
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' staged at guide '{}' step_order {} (index {}){}", botName, usedKey, stepOrder, index,
             clearedStop ? " (cleared stop)" : ""));
+        return true;
+    }
+
+    /// Item 1059: `.bots guide floor <bot> <step_order> <guide key>` - the z (and the floor rule) each row of the guide's
+    /// step resolves to for the bot where it is now (from the ground, or projected from the air), as the controller does.
+    static bool HandleBotsGuideFloorCommand(ChatHandler* handler, std::string_view botName, uint32 stepOrder, Tail key)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        BotGuideRoute const* route = sBotGuideMgr->GetRouteByKey(std::string(key));
+        if (!route)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No guide '{}'.", std::string(key)));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' at ({:.1f}, {:.1f}, {:.1f}) map {} flying {} in_air {}:", botName, bot->GetPositionX(),
+            bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(), uint32(bot->IsFlying()), uint32(BotTravelMgr::InAir(bot))));
+        for (size_t i = 0; i < route->Steps.size(); ++i)
+        {
+            BotGuideStep const& row = route->Steps[i];
+            if (row.Order != stepOrder || !row.HasCoordinate())
+                continue;
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            char const* rule = "none";
+            bool const ok = sBotGuideMgr->ResolveCoordinate(bot, row, x, y, z, &rule);
+            handler->SendSysMessage(Trinity::StringFormat("  index {} step_id {} action {} force_walk {}: {} ({:.2f}, {:.2f}, {:.2f}) rule {}", i, row.StepId,
+                uint32(row.Action), uint32(row.ForceWalk), ok ? "resolved" : "unresolved", x, y, z, rule));
+        }
         return true;
     }
 
