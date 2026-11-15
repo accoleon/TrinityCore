@@ -50,6 +50,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace
 {
@@ -1875,6 +1876,7 @@ void BotSteer::Forget(ObjectGuid guid)
     BlockedRuns.erase(guid);
     NavLinkPendingHops.erase(guid);
     NavLinkApproaches.erase(guid);
+    InFlightHeld.erase(guid);
 }
 
 bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)
