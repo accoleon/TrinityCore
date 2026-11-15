@@ -25,7 +25,7 @@ Frost Strike fallback.
    274061 every 20-30 s) takes about 240 per second off the bot (7776 hp): one Zealot is about 17 s to
    kill against about 32 s to die, two are about 34 s against 16 s. The bot wins against one, loses
    against two or more.
-3. The retreat: 30 of 38 retreats ended `died`. The melee bot runs at the Zealots' speed, takes their
+3. The retreat: 31 of 39 retreats ended `died`. The melee bot runs at the Zealots' speed, takes their
    hits and stops dealing damage (cast gaps of 5-11 s, OUT_OF_RANGE and LINE_OF_SIGHT refusals).
 4. The death loop: the bot is revived in place 4 s after death, inside the camp, and is attacked again
    at once (run 3, fights at 20:10:11, :23, :35 PST, started_by=attacked).
