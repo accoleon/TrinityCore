@@ -967,6 +967,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_DEL_CHARACTER_BOT_ROUTE, "DELETE FROM character_bot_route WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_CHARACTER_BOT_ROTATION, "DELETE FROM character_bot_rotation WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_BOT_STOPPED, "DELETE FROM bot_stopped WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_BOT_STOP_RELEASE, "DELETE FROM bot_stop_release WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_BOT_LEVEL_HISTORY, "DELETE FROM bot_level_history WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_BOT_ROUTE_HISTORY, "DELETE FROM bot_route_history WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_BOT_FIGHT_EVENTS, "DELETE e FROM bot_fight_event e INNER JOIN bot_fight f ON f.id = e.fight_id WHERE f.guid = ?", CONNECTION_ASYNC);

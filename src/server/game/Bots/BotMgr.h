@@ -325,7 +325,7 @@ public:
     bool LogoutBotByName(std::string const& name, std::string& error, bool* wasOffline = nullptr);
 
     /// Delete a roster bot's character (`.bots delete`): the character (Player::DeleteFromDB, final),
-    /// its bot state and history rows (character_bot_*, bot_stopped, bot_level_history,
+    /// its bot state and history rows (character_bot_*, bot_stopped, bot_stop_release, bot_level_history,
     /// bot_route_history, bot_fight*) and its pool entry. The game account (reused by the next bot)
     /// stays. An online
     /// bot is logged out without a save at once and erased by Update() once its session is gone, so
