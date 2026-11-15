@@ -51,6 +51,8 @@
 #include "Config.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
+#include "DisableMgr.h"
+#include "RBAC.h"
 #include "FlightPathMovementGenerator.h"
 #include "GossipDef.h"
 #include "Group.h"
@@ -2573,6 +2575,102 @@ bool BotMgr::GetBotLocation(std::string const& name, BotLocation& location, std:
     return true;
 }
 
+namespace
+{
+    // Item 1044: names for the core's TransferAbortReason (Map.h), so a refused bot teleport says why.
+    char const* TransferAbortReasonName(TransferAbortReason reason)
+    {
+        switch (reason)
+        {
+            case TRANSFER_ABORT_NONE: return "TRANSFER_ABORT_NONE";
+            case TRANSFER_ABORT_ERROR: return "TRANSFER_ABORT_ERROR";
+            case TRANSFER_ABORT_MAX_PLAYERS: return "TRANSFER_ABORT_MAX_PLAYERS";
+            case TRANSFER_ABORT_NOT_FOUND: return "TRANSFER_ABORT_NOT_FOUND";
+            case TRANSFER_ABORT_TOO_MANY_INSTANCES: return "TRANSFER_ABORT_TOO_MANY_INSTANCES";
+            case TRANSFER_ABORT_LOGGING_OUT: return "TRANSFER_ABORT_LOGGING_OUT";
+            case TRANSFER_ABORT_ZONE_IN_COMBAT: return "TRANSFER_ABORT_ZONE_IN_COMBAT";
+            case TRANSFER_ABORT_INSUF_EXPAN_LVL: return "TRANSFER_ABORT_INSUF_EXPAN_LVL";
+            case TRANSFER_ABORT_DIFFICULTY: return "TRANSFER_ABORT_DIFFICULTY";
+            case TRANSFER_ABORT_UNIQUE_MESSAGE: return "TRANSFER_ABORT_UNIQUE_MESSAGE";
+            case TRANSFER_ABORT_TOO_MANY_REALM_INSTANCES: return "TRANSFER_ABORT_TOO_MANY_REALM_INSTANCES";
+            case TRANSFER_ABORT_NEED_GROUP: return "TRANSFER_ABORT_NEED_GROUP";
+            case TRANSFER_ABORT_NEED_SERVER: return "TRANSFER_ABORT_NEED_SERVER";
+            case TRANSFER_ABORT_TIMEOUT: return "TRANSFER_ABORT_TIMEOUT";
+            case TRANSFER_ABORT_BUSY: return "TRANSFER_ABORT_BUSY";
+            case TRANSFER_ABORT_REALM_ONLY: return "TRANSFER_ABORT_REALM_ONLY";
+            case TRANSFER_ABORT_MAP_NOT_ALLOWED: return "TRANSFER_ABORT_MAP_NOT_ALLOWED";
+            case TRANSFER_ABORT_LOCKED_TO_DIFFERENT_INSTANCE: return "TRANSFER_ABORT_LOCKED_TO_DIFFERENT_INSTANCE";
+            case TRANSFER_ABORT_ALREADY_COMPLETED_ENCOUNTER: return "TRANSFER_ABORT_ALREADY_COMPLETED_ENCOUNTER";
+            case TRANSFER_ABORT_DIFFICULTY_NOT_FOUND: return "TRANSFER_ABORT_DIFFICULTY_NOT_FOUND";
+            case TRANSFER_ABORT_XREALM_ZONE_DOWN: return "TRANSFER_ABORT_XREALM_ZONE_DOWN";
+            case TRANSFER_ABORT_SOLO_PLAYER_SWITCH_DIFFICULTY: return "TRANSFER_ABORT_SOLO_PLAYER_SWITCH_DIFFICULTY";
+            case TRANSFER_ABORT_NOT_CROSS_FACTION_COMPATIBLE: return "TRANSFER_ABORT_NOT_CROSS_FACTION_COMPATIBLE";
+        }
+        return "TRANSFER_ABORT_UNKNOWN";
+    }
+
+    char const* TeleportStateName(TeleportState state)
+    {
+        switch (state)
+        {
+            case TeleportState::NotTeleporting: return "NotTeleporting";
+            case TeleportState::Initiated: return "Initiated";
+            case TeleportState::DelayedTeleport: return "DelayedTeleport";
+            case TeleportState::WaitingForTeleportAck: return "WaitingForTeleportAck";
+            case TeleportState::DelayedWorldPort: return "DelayedWorldPort";
+            case TeleportState::WaitingForSuspendTokenResponse: return "WaitingForSuspendTokenResponse";
+            case TeleportState::WaitingForWorldPortAck: return "WaitingForWorldPortAck";
+        }
+        return "Unknown";
+    }
+
+    // Item 1044: which gate of Player::TeleportTo refused, in its order, as far as the core exposes it. A short
+    // reason token for the event, and the text for the GM's error line. Map::PlayerCannotEnter is asked only for
+    // another map: for the bot's own instance map InstanceMap::CannotEnter ABORTs ("already in map").
+    void DescribeTeleportRefusal(Player* bot, uint32 mapId, std::string& reason, std::string& detail)
+    {
+        MapEntry const* entry = sMapStore.LookupEntry(mapId);
+        if (!bot->GetSession()->HasPermission(rbac::RBAC_PERM_SKIP_CHECK_DISABLE_MAP) && DisableMgr::IsDisabledFor(DISABLE_TYPE_MAP, mapId, bot))
+        {
+            reason = "map_disabled";
+            detail = "the map is disabled (disables table)";
+            return;
+        }
+        if (bot->GetTeleportState() != TeleportState::NotTeleporting)
+        {
+            reason = "teleport_state";
+            detail = Trinity::StringFormat("the bot is already teleporting (teleport state {})", TeleportStateName(bot->GetTeleportState()));
+            return;
+        }
+        if (entry && !bot->InBattleground() && entry->IsBattlegroundOrArena())
+        {
+            reason = "battleground_map";
+            detail = "the map is a battleground or arena and the bot has no battleground assigned";
+            return;
+        }
+        if (entry && bot->GetSession()->GetExpansion() < entry->Expansion())
+        {
+            reason = "expansion";
+            detail = Trinity::StringFormat("the session's expansion {} is below the map's {} (TRANSFER_ABORT_INSUF_EXPAN_LVL)",
+                uint32(bot->GetSession()->GetExpansion()), uint32(entry->Expansion()));
+            return;
+        }
+        if (mapId != bot->GetMapId())
+        {
+            TransferAbortParams const deny = Map::PlayerCannotEnter(mapId, bot);
+            if (deny)
+            {
+                reason = TransferAbortReasonName(deny.Reason);
+                detail = Trinity::StringFormat("{} ({}), arg {}, MapDifficultyXConditionId {}", TransferAbortReasonName(deny.Reason),
+                    uint32(deny.Reason), uint32(deny.Arg), deny.MapDifficultyXConditionId);
+                return;
+            }
+        }
+        reason = "unknown";
+        detail = Trinity::StringFormat("no gate the core exposes explains it (bot on map {}, in world {})", bot->GetMapId(), bot->IsInWorld());
+    }
+}
+
 bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float y, float z, std::string& error, char const* source)
 {
     std::string normalizedName = name;
@@ -2606,8 +2704,13 @@ bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float
 
             if (!bot->TeleportTo(mapId, x, y, z, bot->GetOrientation()))
             {
-                error = Trinity::StringFormat("The core refused to teleport '{}' to ({}, {}) on map {}.",
-                    entry->Name, x, y, mapId);
+                std::string reason, detail;
+                DescribeTeleportRefusal(bot, mapId, reason, detail);
+                error = Trinity::StringFormat("The core refused to teleport '{}' to ({}, {}) on map {}: {}.",
+                    entry->Name, x, y, mapId, detail);
+                BotEvent("Travel", "teleport", "refused").Bot(bot).By("gm").Str("source", source).UInt("to_map", mapId)
+                    .Real("to_x", x).Real("to_y", y).Real("to_z", z).UInt("from_map", bot->GetMapId())
+                    .Str("reason", reason).Str("detail", detail).Emit();
                 return false;
             }
 
