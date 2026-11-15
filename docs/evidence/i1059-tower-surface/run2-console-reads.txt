@@ -32,3 +32,91 @@
 12:56:29 .bots hurt Halsey 100 2 -> hurt Halsey 100.0%/s for 2 s: Halsey hp 1/4328 mana 0/0 holypower 0 
 12:56:30 .bots enemycast Halsey 42656 0 -> enemycast Halsey entry 42656 spell 0: result 0 | Halsey hp 1/4328 mana 0/0 holypower 0 
 12:56:34 bots position Halsey -> Bot 'Halsey' is online at (-11127.4, 544.6, 70.4) map 0, orientation 0.93.   area: terrain area 5289 zone 40 (terrain map 1190); bot area 5289 zone 40   ground: vmap 70.42, no-vmap 31.70, from top 88.44; grid [52, 30]; flying 0 can_fly 0 swimming 0   navmesh (map 1190): nearest poly box 3 yd: poly at (-11127.4, 544.6, 70.7), 0.3 yd away   surface: 70.42 (under by 0.00, headroom 1), floor below 70.42; outdoors 0, wmo group 3429   underworld: no (floor below 70.42, top-down ground 88.44, poly within 5 yd 0.3 yd) 
+## run 2 final build (0325481cfa): arm A Halsey at Agent Kearnen (stage 52), arm A2 Fanley at (-10900, 560, 32.9) (stage 53)
+12:58:36 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+12:58:38 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+12:58:39 .bots aura Halsey 79528 remove -> aura 79528: absent 
+12:58:40 .bots quest Fanley remove 26290 -> Bot 'Fanley' quest 26290 remove: status 0 (none) 
+12:58:41 .bots quest Fanley add 26290 -> Bot 'Fanley' quest 26290 add: status 3 (incomplete) 
+12:58:42 .bots aura Fanley 79528 remove -> aura 79528: absent 
+12:58:44 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+12:58:45 .bots guide stage Halsey 52 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 52 (index 108) 
+12:58:46 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+12:58:47 .bots place Fanley 0 -10900 560 32.9 -> Bot 'Fanley' placed at (-10900.00, 560.00, 32.90) map 0 (exact point). 
+12:58:48 .bots guide stage Fanley 53 -> Bot 'Fanley' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 53 (index 111) 
+12:58:50 .bots place Fanley 0 -10900 560 32.9 -> Bot 'Fanley' placed at (-10900.00, 560.00, 32.90) map 0 (exact point). 
+## run 2 final build: arm D on Halsey - stage 52 at Agent Kearnen, killed on row 114 inside the tower before the credit
+13:01:05 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+13:01:06 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+13:01:07 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:01:09 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:01:10 .bots guide stage Halsey 52 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 52 (index 108) 
+13:01:11 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:01:42 bots position Halsey -> Bot 'Halsey' is online at (-11145.5, 556.0, 70.3) map 0, orientation 0.26.   area: terrain area 5289 zone 40 (terrain map 1190); bot area 5289 zone 40   ground: vmap 70.30, no-vmap 31.29, from top 94.40; grid [52, 30]; flying 0 can_fly 0 swimming 0   navmesh (map 1190): nearest poly box 3 yd: poly at (-11145.5, 556.0, 70.4), 0.0 yd away   surface: 70.30 (under by 0.00, headroom 1), floor below 70.30; outdoors 0, wmo group 3429   underworld: no (floor below 70.30, top-down ground 94.40, poly within 5 yd 0.0 yd) 
+13:01:43 .bots enemycast Halsey 42656 0 -> enemycast Halsey entry 42656 spell 0: result 0 | Halsey hp 4328/4328 mana 0/0 holypower 0 
+13:01:44 .bots enemycast Halsey 42656 0 -> enemycast Halsey entry 42656 spell 0: result 0 | Halsey hp 4328/4328 mana 0/0 holypower 0 
+13:01:45 .bots hurt Halsey 100 3 -> hurt Halsey 100.0%/s for 3 s: Halsey hp 2164/4328 mana 0/0 holypower 0 
+13:02:17 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:02:18 .bots enemycast Halsey 42656 0 -> enemycast Halsey entry 42656 spell 0: result 0 | Halsey hp 778/4328 mana 0/0 holypower 0 
+13:02:34 .bots hurt Halsey 100 2 -> hurt Halsey 100.0%/s for 2 s: Halsey hp 1/4328 mana 0/0 holypower 0 
+13:02:35 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:02:36 .bots enemycast Halsey 42656 0 -> enemycast Halsey entry 42656 spell 0: result 0 | Halsey hp 0/4328 mana 0/0 holypower 0 
+13:02:38 .bots aura Halsey 79528 remove -> aura 79528: absent 
+## arm D attempt 1 failed: the credit (13:02:36) came 1 s before the death (13:02:37); the Potion of Shrouding keep-up hid Halsey from the attackers. Attempt 2: killed on the stairs early on row 114, shroud removed first
+13:02:54 bots position Halsey -> Bot 'Halsey' is online at (-11140.6, 533.4, 50.8) map 0, orientation 0.04.   area: terrain area 5289 zone 40 (terrain map 1190); bot area 5289 zone 40   ground: vmap 50.78, no-vmap 31.59, from top 95.95; grid [52, 30]; flying 0 can_fly 0 swimming 0   navmesh (map 1190): nearest poly box 3 yd: poly at (-11140.6, 533.4, 51.3), 0.5 yd away   surface: 50.78 (under by 0.00, headroom 1), floor below 50.78; outdoors 0, wmo group 3427   underworld: no (floor below 50.78, top-down ground 95.95, poly within 5 yd 0.5 yd) 
+13:02:55 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+13:02:56 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+13:02:58 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:02:59 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:03:00 .bots guide stage Halsey 52 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 52 (index 108) 
+13:03:01 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:03:21 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:03:24 .bots hurt Halsey 100 2 -> hurt Halsey 100.0%/s for 2 s: Halsey hp 2164/4328 mana 0/0 holypower 0 
+13:03:25 .bots enemycast Halsey 42656 0 -> enemycast Halsey entry 42656 spell 0: result 0 | Halsey hp 1/4328 mana 0/0 holypower 0 
+13:03:26 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:03:27 bots position Halsey -> Bot 'Halsey' is online at (-11140.9, 542.8, 56.3) map 0, orientation 4.12.   area: terrain area 5289 zone 40 (terrain map 1190); bot area 5289 zone 40   ground: vmap 55.37, no-vmap 31.03, from top 103.91; grid [52, 30]; flying 0 can_fly 0 swimming 0   navmesh (map 1190): nearest poly box 3 yd: poly at (-11140.9, 542.8, 57.7), 1.4 yd away   surface: 56.37 (under by 0.10, headroom 1), floor below 55.37; outdoors 0, wmo group 3427   underworld: not checked: dead (floor below -200000.00, top-down ground -200000.00, poly within 5 yd none) 
+## arm D attempt 2 (13:03:27): Halsey died on the stairs (z 56.3, row 114) and the bot's revive (Combat.death.revived how=offset, 19.8 yd) stood it up inside the tower at (-11157.1, 550.9, 61.1): no outside resume to test. Arm D2: Halsey at Agent Kearnen (outside), guide staged onto row 114 (step_order 54) - the resumed/staged-outside case
+13:05:47 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+13:05:49 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+13:05:50 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:05:51 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:05:52 .bots guide stage Halsey 54 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 54 (index 114) 
+13:05:53 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+## arm D2 result: Guide.step.walk_in begin 13:05:53 at Agent Kearnen toward row 111, passed 13:06:03 at (-11123.1, 571.8, 35.6). Arm D3 on Fanley: stage 52 at Agent Kearnen, killed on row 114 on the ground floor inside the door (z ~36)
+13:06:34 .bots quest Fanley remove 26290 -> Bot 'Fanley' quest 26290 remove: status 0 (none) 
+13:06:35 .bots quest Fanley add 26290 -> Bot 'Fanley' is not online. 
+13:06:36 .bots aura Fanley 79528 remove -> Bot 'Fanley' is not online. 
+13:06:37 .bots place Fanley 0 -11045 622 36.9 -> Bot 'Fanley' is not online. 
+13:06:39 .bots guide stage Fanley 52 -> Bot 'Fanley' is not online. 
+13:06:40 .bots place Fanley 0 -11045 622 36.9 -> Bot 'Fanley' is not online. 
+13:08:12 .bots aura Fanley 79528 remove -> Bot 'Fanley' is not online. 
+13:08:13 .bots hurt Fanley 100 2 -> Bot 'Fanley' is not online. 
+13:08:15 .bots enemycast Fanley 42656 0 -> Bot 'Fanley' is not online. 
+13:08:16 .bots aura Fanley 79528 remove -> Bot 'Fanley' is not online. 
+13:08:17 bots position Fanley -> Bot 'Fanley' is parked at (-10896.2, 1543.1, 54.7) map 0, orientation 0.95. (parked: the saved position, i.e. where the next login starts) 
+## Fanley was parked at 13:06:35 (Pool.park.parked stop_kind quest, step 151 objective_no_credit) one second after the quest remove: arm D3 runs on Halsey instead (D2 credit 13:07:22, turn-in 13:08:03)
+13:08:32 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+13:08:34 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+13:08:35 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:08:36 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:08:37 .bots guide stage Halsey 52 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 52 (index 108) 
+13:08:38 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:10:11 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:10:12 .bots hurt Halsey 100 2 -> hurt Halsey 100.0%/s for 2 s: Halsey hp 2164/4328 mana 0/0 holypower 0 
+13:10:13 .bots enemycast Halsey 42656 0 -> enemycast Halsey entry 42656 spell 0: result 0 | Halsey hp 1/4328 mana 0/0 holypower 0 
+13:10:14 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:10:16 bots position Halsey -> Bot 'Halsey' is online at (-11136.7, 539.9, 59.4) map 0, orientation 3.87.   area: terrain area 5289 zone 40 (terrain map 1190); bot area 5289 zone 40   ground: vmap 59.36, no-vmap 31.19, from top 96.28; grid [52, 30]; flying 0 can_fly 0 swimming 0   navmesh (map 1190): nearest poly box 3 yd: poly at (-11137.1, 539.8, 59.5), 0.4 yd away   surface: 59.36 (under by 0.00, headroom 1), floor below 59.36; outdoors 0, wmo group 3427   underworld: not checked: dead (floor below -200000.00, top-down ground -200000.00, poly within 5 yd none) 
+## arm D3 attempt 1 (13:10:16): the position wait missed the ground floor; Halsey died on the stairs after the credit (13:10:03). Attempt 2: the kill starts at the door
+13:11:08 .bots quest Halsey remove 26290 -> Bot 'Halsey' quest 26290 remove: status 0 (none) 
+13:11:09 .bots quest Halsey add 26290 -> Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+13:11:11 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:11:12 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:11:13 .bots guide stage Halsey 52 -> Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 52 (index 108) 
+13:11:14 .bots place Halsey 0 -11045 622 36.9 -> Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+13:11:25 .bots hurt Halsey 100 2 -> hurt Halsey 100.0%/s for 2 s: Halsey hp 1966/4328 mana 0/0 holypower 0 
+13:11:26 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:11:27 .bots enemycast Halsey 42656 0 -> enemycast Halsey entry 42656 spell 0: result 0 | Halsey hp 1/4328 mana 0/0 holypower 0 
+13:11:29 .bots aura Halsey 79528 remove -> aura 79528: absent 
+13:11:30 bots position Halsey -> Bot 'Halsey' is online at (-11116.5, 566.4, 33.4) map 0, orientation 1.13.   area: terrain area 40 zone 40 (terrain map 1190); bot area 40 zone 40   ground: vmap 32.70, no-vmap 32.70, from top 33.52; grid [52, 30]; flying 0 can_fly 0 swimming 0   navmesh (map 1190): nearest poly box 3 yd: poly at (-11116.5, 566.4, 32.8), 0.6 yd away   surface: 33.52 (under by 0.14, headroom 1), floor below 32.70; outdoors 1, wmo group -1   underworld: not checked: dead (floor below -200000.00, top-down ground -200000.00, poly within 5 yd none) 
+## arm D3 attempt 2: Halsey killed by the door on row 112 (13:11:28, died outside at (-11116.5, 566.4, 33.4) after a retreat), revived offset 30 yd outside (13:11:32), walked back to the door point (row 112) and re-entered on row 114 (13:11:37 at (-11122.3, 572.7, 34.8)); credit 13:12:55, turn-in 13:13:36. Regression sample: both bots continue Westfall 10 min
+13:14:31 bots resume Fanley -> Bot 'Fanley' resumed: its stop is cleared and it retries the same step. 

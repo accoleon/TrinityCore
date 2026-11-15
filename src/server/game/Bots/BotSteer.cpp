@@ -2094,7 +2094,16 @@ uint32 BotSteer::BuildSurfacePath(Map* map, PhaseShift const& ps, Movement::Poin
             }
             prevOff = off;
         }
-        out.push_back(b);
+        // The path's own corner: PathGenerator's points lie on the navmesh's detail surface, which runs up to ~1.6 yd
+        // under a stair's treads (Mortwake's Tower: the corner at (-11151.9, 548.9, 40.63) under the 42.01 tread).
+        G3D::Vector3 corner = b;
+        float const cz = SurfacePathZ(map, ps, b.x, b.y, b.z);
+        if (!std::isnan(cz) && std::fabs(cz - b.z) > SURFACE_PATH_OFF_YD)
+        {
+            corner.z = cz;
+            ++added;
+        }
+        out.push_back(corner);
     }
     if (added)
         BotPerf::CountActed(BotPerf::Id::SurfacePath);

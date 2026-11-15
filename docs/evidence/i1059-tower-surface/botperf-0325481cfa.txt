@@ -1,0 +1,8 @@
+BOTPERF quest_update_bot bots=3 window_s=60 calls=16919 acted=677 total_us=142847 mean_us=8.443 p50_us=2 p95_us=4 p99_us=512 max_us=1437 core_pct=0.2381
+BOTPERF bot_mgr_update bots=3 window_s=60 calls=57069 acted=0 total_us=84982 mean_us=1.489 p50_us=2 p95_us=8 p99_us=16 max_us=650 core_pct=0.1416
+BOTPERF sync_db_route_history bots=3 window_s=60 calls=1 acted=0 total_us=327 mean_us=327.030 p50_us=327 p95_us=327 p99_us=327 max_us=327 core_pct=0.0005
+BOTPERF area_trigger_scan bots=3 window_s=60 calls=680 acted=0 total_us=1780 mean_us=2.619 p50_us=4 p95_us=8 p99_us=8 max_us=23 core_pct=0.0030
+BOTPERF bot_activity bots=3 window_s=60 calls=16919 acted=0 total_us=7617 mean_us=0.450 p50_us=2 p95_us=2 p99_us=2 max_us=6 core_pct=0.0127
+BOTPERF walk_validate bots=3 window_s=60 calls=268 acted=0 total_us=4838 mean_us=18.055 p50_us=8 p95_us=128 p99_us=256 max_us=377 core_pct=0.0081
+BOTPERF keep_on_surface bots=3 window_s=60 calls=16919 acted=0 total_us=62636 mean_us=3.702 p50_us=4 p95_us=16 p99_us=16 max_us=40 core_pct=0.1044
+BOTPERF surface_path bots=3 window_s=60 calls=254 acted=13 total_us=871 mean_us=3.431 p50_us=2 p95_us=16 p99_us=128 max_us=132 core_pct=0.0015
