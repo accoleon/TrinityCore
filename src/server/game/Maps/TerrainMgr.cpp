@@ -346,9 +346,14 @@ void TerrainInfo::GetFullTerrainStatusForPosition(PhaseShift const& phaseShift, 
     VMAP::AreaAndLiquidData* wmoData = nullptr;
     uint32 terrainMapId = PhasingHandler::GetTerrainMapId(phaseShift, mapId, this, x, y);
     GridMap* gmap = GetGrid(terrainMapId, x, y);
-    vmgr->getAreaAndLiquidData(terrainMapId, x, y, z, reqLiquidType ? AsUnderlyingType(*reqLiquidType) : Optional<uint8>(), vmapData);
+    // The WMO floor of a position is the surface below z + Z_OFFSET_FIND_HEIGHT, the floor WorldObject::GetMapHeight and
+    // GetFloorZ use. A unit the server moves (a creature or a bot on a navmesh path) can sit a little under the WMO
+    // surface it walks on; a query at its exact z then misses that surface (the vmap ray starts 0.1 above z, the floor
+    // test below allows GROUND_HEIGHT_TOLERANCE) and the position reads the grid area under the building.
+    float const wmoQueryZ = z + Z_OFFSET_FIND_HEIGHT;
+    vmgr->getAreaAndLiquidData(terrainMapId, x, y, wmoQueryZ, reqLiquidType ? AsUnderlyingType(*reqLiquidType) : Optional<uint8>(), vmapData);
     if (dynamicMapTree)
-        dynamicMapTree->getAreaAndLiquidData(x, y, z, phaseShift, reqLiquidType ? AsUnderlyingType(*reqLiquidType) : Optional<uint8>(), dynData);
+        dynamicMapTree->getAreaAndLiquidData(x, y, wmoQueryZ, phaseShift, reqLiquidType ? AsUnderlyingType(*reqLiquidType) : Optional<uint8>(), dynData);
 
     uint32 gridAreaId = 0;
     float gridMapHeight = INVALID_HEIGHT;
@@ -370,7 +375,7 @@ void TerrainInfo::GetFullTerrainStatusForPosition(PhaseShift const& phaseShift, 
     if (gridMapHeight > INVALID_HEIGHT && G3D::fuzzyGe(z, gridMapHeight - GROUND_HEIGHT_TOLERANCE))
         data.floorZ = gridMapHeight;
     if (vmapData.floorZ > VMAP_INVALID_HEIGHT &&
-        G3D::fuzzyGe(z, vmapData.floorZ - GROUND_HEIGHT_TOLERANCE) &&
+        G3D::fuzzyGe(wmoQueryZ, vmapData.floorZ - GROUND_HEIGHT_TOLERANCE) &&
         (G3D::fuzzyLt(z, gridMapHeight - GROUND_HEIGHT_TOLERANCE) || vmapData.floorZ > gridMapHeight))
     {
         data.floorZ = vmapData.floorZ;
@@ -380,9 +385,9 @@ void TerrainInfo::GetFullTerrainStatusForPosition(PhaseShift const& phaseShift, 
     // but this is fine as these kind of objects are not meant to be spawned and despawned a lot
     // example: Lich King platform
     if (dynData.floorZ > VMAP_INVALID_HEIGHT &&
-        G3D::fuzzyGe(z, dynData.floorZ - GROUND_HEIGHT_TOLERANCE) &&
+        G3D::fuzzyGe(wmoQueryZ, dynData.floorZ - GROUND_HEIGHT_TOLERANCE) &&
         (G3D::fuzzyLt(z, gridMapHeight - GROUND_HEIGHT_TOLERANCE) || dynData.floorZ > gridMapHeight) &&
-        (G3D::fuzzyLt(z, vmapData.floorZ - GROUND_HEIGHT_TOLERANCE) || dynData.floorZ > vmapData.floorZ))
+        (G3D::fuzzyLt(wmoQueryZ, vmapData.floorZ - GROUND_HEIGHT_TOLERANCE) || dynData.floorZ > vmapData.floorZ))
     {
         data.floorZ = dynData.floorZ;
         wmoData = &dynData;
