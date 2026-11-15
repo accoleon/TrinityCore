@@ -62,6 +62,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <climits>
+#include <cstring>
 #include <cmath>
 #include <limits>
 #include <list>
@@ -4413,6 +4414,8 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
     _faceHold.BotStartY = me->GetPositionY();
     _faceHold.TargetStartX = target->GetPositionX();
     _faceHold.TargetStartY = target->GetPositionY();
+    _faceHold.LastX = me->GetPositionX();
+    _faceHold.LastY = me->GetPositionY();
 
     // The heading of the move under way, against the bearing to the target (not yet the facing).
     float headingDeg = -1.0f;
@@ -4455,10 +4458,23 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
         .Str("side", side).Real("heading_deg", headingDeg).Str("replaced", why).Int("cast_ms", _faceHold.CastMs).Emit();
 }
 
+void BotAI::SampleFaceHoldApproach()
+{
+    float const dx = me->GetPositionX() - _faceHold.LastX;
+    float const dy = me->GetPositionY() - _faceHold.LastY;
+    // A teleport is not a step.
+    if (dx * dx + dy * dy < 400.0f)
+        _faceHold.SelfApproachYd += dx * std::cos(me->GetOrientation()) + dy * std::sin(me->GetOrientation());
+    _faceHold.LastX = me->GetPositionX();
+    _faceHold.LastY = me->GetPositionY();
+}
+
 void BotAI::ReleaseFaceHold(char const* outcome)
 {
     if (!_faceHold.Active)
         return;
+    if (me->IsInWorld())
+        SampleFaceHoldApproach();
     _faceHold.Active = false;
     me->ClearUnitState(UNIT_STATE_FOCUSING);
 
@@ -4470,18 +4486,27 @@ void BotAI::ReleaseFaceHold(char const* outcome)
     float const movedYd = me->GetExactDist2d(_faceHold.BotStartX, _faceHold.BotStartY);
     float const radialYd = me->GetExactDist2d(_faceHold.TargetStartX, _faceHold.TargetStartY)
         - Position(_faceHold.BotStartX, _faceHold.BotStartY).GetExactDist2d(_faceHold.TargetStartX, _faceHold.TargetStartY);
-    TC_LOG_INFO("bots", "Bot '{}' face_hold_end: spell {} target '{}' outcome {} distance_start {:.1f} distance_end {:.1f} moved_yd {:.1f} radial_yd {:.1f} strafe {} segments {} max_heading_deg {:.0f} held_ms {}",
+    TC_LOG_INFO("bots", "Bot '{}' face_hold_end: spell {} target '{}' outcome {} distance_start {:.1f} distance_end {:.1f} moved_yd {:.1f} radial_yd {:.1f} self_approach_yd {:.1f} strafe {} segments {} max_heading_deg {:.0f} held_ms {}",
         me->GetName(), _faceHold.SpellId, target ? target->GetName() : std::string("?"), outcome, _faceHold.StartDistance, endDistance,
-        movedYd, radialYd, _faceHold.Strafe ? 1 : 0, _faceHold.Segments, _faceHold.MaxHeadingDeg, getMSTimeDiff(_faceHold.StartMs, getMSTime()));
+        movedYd, radialYd, _faceHold.SelfApproachYd, _faceHold.Strafe ? 1 : 0, _faceHold.Segments, _faceHold.MaxHeadingDeg, getMSTimeDiff(_faceHold.StartMs, getMSTime()));
     BotEvent("Combat", "rotation", "cast").Bot(me).Str("what", "face_hold_end").UInt("spell", _faceHold.SpellId)
         .Str("outcome", outcome).Real("distance_start", _faceHold.StartDistance).Real("distance_end", endDistance)
-        .Real("moved_yd", movedYd).Real("radial_yd", radialYd)
+        .Real("moved_yd", movedYd).Real("radial_yd", radialYd).Real("self_approach_yd", _faceHold.SelfApproachYd)
         .Bool("strafe", _faceHold.Strafe).UInt("segments", _faceHold.Segments).Real("max_heading_deg", _faceHold.MaxHeadingDeg).Emit();
 
     // The back-off the strafe replaced resumes now: the next cast (often started on the very next
     // AI tick) must find the chase - and its band - back, not the strafe's point move.
+    // A cancel runs inside `InterruptNonMeleeSpells` - from a logout's `CleanupBeforeRemoveFromMap`
+    // or a teleport among others - where a new movement generator has no business: that restore
+    // waits for the next AI tick. The cast-end paths (`_cast`, `finish`) run in the bot's own spell
+    // update and restore now, so a cast started on the very next tick finds the band back.
     if ((_faceHold.Strafe || _faceHold.StandStill) && !_faceHold.RestoreTarget.IsEmpty())
-        RestoreFaceHoldChase();
+    {
+        if (!strcmp(outcome, "landed") || !strcmp(outcome, "refused"))
+            RestoreFaceHoldChase();
+        else
+            _faceHold.RestorePending = true;
+    }
 }
 
 void BotAI::RestoreFaceHoldChase()
@@ -4489,7 +4514,8 @@ void BotAI::RestoreFaceHoldChase()
     if (!me->IsInWorld() || !me->IsAlive() || me->IsBeingTeleported())
         return;
     Unit* const target = ObjectAccessor::GetUnit(*me, _faceHold.RestoreTarget);
-    if (!target || !target->IsInWorld() || !target->IsAlive() || target->GetMap() != me->GetMap() || !me->IsValidAttackTarget(target))
+    if (!target || !target->IsInWorld() || !target->IsAlive() || target->GetMap() != me->GetMap() || !me->IsValidAttackTarget(target)
+        || me->GetDistance(target) > 40.0f)
         return;
     MotionMaster* const motion = me->GetMotionMaster();
     MovementGeneratorType const type = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
@@ -4528,6 +4554,7 @@ void BotAI::UpdateFaceHold()
             if (!_faceHold.Strafe && !_faceHold.StandStill && FaceHoldChaseAway(target, 0.5f))
                 BeginFaceHoldStrafe(target, "chase_band_mid_cast");
 
+            SampleFaceHoldApproach();
             // The movement the last update ran, against the facing the last tick set.
             float const heading = FaceHoldHeadingDeg(target);
             if (heading > _faceHold.MaxHeadingDeg)
@@ -4568,4 +4595,9 @@ void BotAI::UpdateFaceHold()
         }
     }
 
+    if (_faceHold.RestorePending && !_faceHold.Active)
+    {
+        _faceHold.RestorePending = false;
+        RestoreFaceHoldChase();
+    }
 }
