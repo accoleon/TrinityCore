@@ -23,3 +23,21 @@ Archived outside the tree under `stacks/evidence-archive-2026-11-15/docs/evidenc
 | Server.log.2026-11-15_20-14-26 | d76e5732638e1a312ae081c39dfe1440 |
 | Server.log.2026-11-15_20-14-58 | a777e6520db94b355cbaa74a52e7ed3a |
 | Server.log.2026-11-15_20-18-48 | 5d508d6ada4d86aae0d5a0abb705e366 |
+
+## Run 2 (slice-i1059, 2026-11-15 12:40-13:30 PST, builds 854aa0f411, ee251bed49, 0325481cfa, final 1ac809a65a)
+
+Archived under `stacks/evidence-archive-2026-11-15/docs/evidence/i1059-tower-surface/run2/` (`MD5SUMS` there).
+`bots-events.sqlite` is the slice's event DB after the run (sqlite3 .backup; it holds run 1's rows too);
+`acceptance-run2.sh <bots-events.sqlite>` reproduces `acceptance-run2.txt`. One `Server.log*` per worldserver boot of run 2.
+
+| file | md5 |
+|---|---|
+| bots-events.sqlite | 41fd819d8f97d20a36d28583609a643c |
+| Server.log | 41d83840bada43ab604c8fe7af7638ab |
+| Server.log.2026-11-15_20-34-52 | 1e692fdc3ec03af26886ba5e200ccdcb |
+| Server.log.2026-11-15_20-46-16 | 33f4054315d00dd467f8e8b8923a6c62 |
+| Server.log.2026-11-15_20-46-54 | f9d4e611d6e55f605213e0df1ac5f8e4 |
+| Server.log.2026-11-15_20-48-16 | c284948e812a60b9516f2b63c8c8c94c |
+| Server.log.2026-11-15_20-48-46 | 7fad500201fb3ee56473332abfb6af39 |
+| Server.log.2026-11-15_20-58-06 | 0deb23ae95aea98a25a1340d5e111598 |
+| Server.log.2026-11-15_21-16-22 | 465a54df9b0c94ef1c6f3bbc07c55c37 |
