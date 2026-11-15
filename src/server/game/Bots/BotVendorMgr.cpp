@@ -20,6 +20,7 @@
 #include "BotSteer.h"
 #include "BotLootMgr.h"
 #include "BotEventLog.h"
+#include "CollectionMgr.h"
 #include "Config.h"
 #include "Creature.h"
 #include "CreatureData.h"
@@ -29,10 +30,15 @@
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "Log.h"
+#include "Map.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "SharedDefines.h"
+#include "SpellInfo.h"
+#include "Vehicle.h"
+#include "WorldSession.h"
 #include "StringFormat.h"
 #include <algorithm>
 #include <cmath>
@@ -43,6 +49,12 @@ constexpr uint32 CHECK_INTERVAL_MS = 10000;
 constexpr uint32 WALK_TIMEOUT_MS = 60000;
 constexpr uint32 REVISIT_MS = 10 * 60 * 1000;
 constexpr float INTERACT_DIST = 4.5f;
+constexpr uint32 YAK_VENDOR_ENTRY = 62822;       // Cousin Slowhands, seat 1 of the yak's vehicle
+constexpr int8 YAK_VENDOR_SEAT = 1;
+constexpr uint32 BAG_ITEM = 60335;               // Thick Hide Pack, sold by Cousin Slowhands
+constexpr uint8 WANTED_BAGS = 4;
+constexpr uint32 SUMMON_TIMEOUT_MS = 10000;
+constexpr uint32 CRITICAL_BACKOFF_MS = 10 * 60 * 1000;
 // Below this durability the repair visit goes to the nearest repair vendor in range,
 // whatever the bot's heading: gear about to break outweighs the walk back.
 constexpr uint32 URGENT_REPAIR_PCT = 25;
@@ -181,18 +193,33 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     }
     BotState& st = *stp;
 
+    if (st.Summoning)
+        return UpdateCritical(bot, st, now);
+
     if (st.Walking)
     {
         bool const busy = bot->IsInFlight() || !bot->m_taxi.empty() || bot->GetTransport() || bot->GetVehicle();
         Creature* vendor = ObjectAccessor::GetCreature(*bot, st.Vendor);
-        if (!vendor || !vendor->IsAlive() || busy || bot->IsInCombat() || now - st.StartMs > WALK_TIMEOUT_MS)
+        // On the vendor's spot in 2D but not within reach in 3D (another floor): it never arrives.
+        bool const unreachable = vendor && vendor->IsAlive() && !bot->IsWithinDistInMap(vendor, INTERACT_DIST)
+            && bot->GetExactDist2d(vendor) <= INTERACT_DIST && !bot->isMoving();
+        if (!vendor || !vendor->IsAlive() || busy || bot->IsInCombat() || unreachable || now - st.StartMs > WALK_TIMEOUT_MS)
         {
             BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "abandoned").UInt("vendor", vendor ? vendor->GetEntry() : 0)
                 .UInt("spawn", st.VendorSpawn).Str("name", vendor ? vendor->GetName() : std::string())
-                .Str("why", !vendor ? "vendor_not_found" : busy ? "travel" : bot->IsInCombat() ? "combat" : "timeout").Emit();
+                .Str("why", !vendor ? "vendor_not_found" : busy ? "travel" : bot->IsInCombat() ? "combat" : unreachable ? "unreachable" : "timeout").Emit();
             {
+                // Store what the bot still carries, so the revisit guard sees no new work.
+                uint64 cost = 0;
+                MinDurabilityPct(bot, cost);
+                std::vector<Item*> left;
+                BotLootMgr::CollectSurplus(bot, left);
                 std::lock_guard<std::mutex> lock(_stateMutex);
-                _visits[bot->GetGUID()][st.VendorSpawn].AtMs = now;
+                Visit& v = _visits[bot->GetGUID()][st.VendorSpawn];
+                v.AtMs = now;
+                v.LeftSurplus = uint32(left.size());
+                v.LeftRepairCost = cost;
+                v.Unreachable = unreachable;
             }
             st.Walking = false;
             return false;
@@ -209,7 +236,8 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
         return true;
     }
 
-    if (now < st.NextCheckMs)
+    // wrap-safe: a signed difference; 0 means not armed yet
+    if (st.NextCheckMs && int32(now - st.NextCheckMs) < 0)
         return false;
     st.NextCheckMs = now + CHECK_INTERVAL_MS;
 
@@ -219,6 +247,9 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     if (bot->IsInCombat() || bot->GetVictim() || bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported()
         || bot->IsInFlight() || bot->IsFlying() || !bot->m_taxi.empty() || bot->GetTransport() || bot->GetVehicle())
         return false;
+
+    if (sConfigMgr->GetBoolDefault("Bot.Vendor.Mount.Enabled", true) && UpdateCritical(bot, st, now))
+        return true;
 
     float const range = sConfigMgr->GetFloatDefault("Bot.Vendor.DetourRange", 60.0f);
     uint32 const repairBelow = sConfigMgr->GetIntDefault("Bot.Vendor.RepairBelowPct", 90);
@@ -300,6 +331,8 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
         auto& visits = _visits[bot->GetGUID()];
         if (auto vit = visits.find(hit->Guid); vit != visits.end() && now - vit->second.AtMs < REVISIT_MS)
         {
+            if (vit->second.Unreachable)
+                return false;
             bool const newSell = sellWork && surplus.size() > vit->second.LeftSurplus;
             bool const newRepair = repairWork && hit->Repair && repairCost > vit->second.LeftRepairCost;
             if (!newSell && !newRepair)
@@ -328,7 +361,7 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     return true;
 }
 
-void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
+void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st, char const* how)
 {
     uint64 repaired = 0;
     uint64 leftCost = 0;
@@ -362,7 +395,7 @@ void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
             }
             repaired = before - bot->GetMoney();
             MinDurabilityPct(bot, leftCost);
-            BotEvent("Items", "repair", "repaired").Bot(bot).Str("how", "vendor").UInt("copper", repaired)
+            BotEvent("Items", "repair", "repaired").Bot(bot).Str("how", how).UInt("copper", repaired)
                 .Bool("broken", wasBroken).UInt("left_copper", leftCost).UInt("vendor", vendor->GetEntry()).Emit();
         }
     }
@@ -402,15 +435,180 @@ void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
     }
 
     if (sold)
-        BotEvent("Items", "sell", "sold").Bot(bot).Str("how", "vendor").Str("why", "vendor").UInt("n", sold)
+        BotEvent("Items", "sell", "sold").Bot(bot).Str("how", how).Str("why", how).UInt("n", sold)
             .UInt("copper", earned).Json("items", items + "]").Emit();
-    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "done").UInt("vendor", vendor->GetEntry())
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "done").Str("how", how).UInt("vendor", vendor->GetEntry())
         .UInt("spawn", st.VendorSpawn).Str("name", vendor->GetName()).UInt("repaired_copper", repaired).UInt("sold", sold)
         .UInt("sold_copper", earned).UInt("left", left).Emit();
 
+    if (std::string_view(how) == "mount")
+        return;
     std::lock_guard<std::mutex> lock(_stateMutex);
     Visit& v = _visits[bot->GetGUID()][st.VendorSpawn];
     v.AtMs = getMSTime();
     v.LeftSurplus = left;
     v.LeftRepairCost = leftCost;
+}
+
+void BotVendorMgr::EnsureYakGranted(Player* bot)
+{
+    WorldSession* session = bot->GetSession();
+    CollectionMgr* collection = session ? session->GetCollectionMgr() : nullptr;
+    if (!collection || collection->GetAccountMounts().contains(YAK_MOUNT_SPELL))
+        return;
+    {
+        std::lock_guard<std::mutex> lock(_stateMutex);
+        if (!_yakGranted.insert(session->GetBattlenetAccountId()).second)
+            return;
+    }
+    // Warband grant, once per bnet account; the verdict is the collection, not AddMount's return value.
+    collection->AddMount(YAK_MOUNT_SPELL, MOUNT_STATUS_NONE);
+    BotEvent("Items", "vendor", "mount_granted").Bot(bot).Str("how", "mount").UInt("spell", YAK_MOUNT_SPELL)
+        .Bool("in_collection", collection->GetAccountMounts().contains(YAK_MOUNT_SPELL)).Emit();
+}
+
+void BotVendorMgr::EndSummon(Player* bot, BotState& st, char const* phase, char const* why, Creature* vendor)
+{
+    st.Summoning = false;
+    bot->RemoveAurasDueToSpell(YAK_MOUNT_SPELL);
+    st.CriticalBackedOff = true;
+    st.CriticalBackoffUntilMs = getMSTime() + (std::string_view(phase) == "done" ? 30000 : CRITICAL_BACKOFF_MS);
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", phase).Str("how", "mount").Str("why", why)
+        .UInt("vendor", vendor ? vendor->GetEntry() : 0).Emit();
+}
+
+bool BotVendorMgr::BuyBag(Player* bot, Creature* vendor)
+{
+    uint8 bags = 0;
+    uint8 freeSlot = 0;
+    for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END; ++slot)
+    {
+        if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            ++bags;
+        else if (!freeSlot)
+            freeSlot = slot;
+    }
+    if (bags >= WANTED_BAGS || !freeSlot || !vendor->HasNpcFlag(UNIT_NPC_FLAG_VENDOR))
+        return false;
+    VendorItemData const* items = vendor->GetVendorItems();
+    if (!items)
+        return false;
+    uint32 vslot = items->GetItemCount();
+    for (uint32 i = 0; i < items->GetItemCount(); ++i)
+        if (VendorItem const* vi = items->GetItem(i); vi && vi->item == BAG_ITEM)
+            vslot = i;
+    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(BAG_ITEM);
+    if (vslot == items->GetItemCount() || !proto)
+        return false;
+    uint64 const before = bot->GetMoney();
+    if (!bot->HasEnoughMoney(uint64(proto->GetBuyPrice())))
+    {
+        BotEvent("Items", "bags", "could_not_afford").Bot(bot).Str("how", "mount").UInt("item", BAG_ITEM)
+            .UInt("price", proto->GetBuyPrice()).UInt("money", before).UInt("bags", bags).Emit();
+        return false;
+    }
+    bot->BuyItemFromVendorSlot(vendor->GetGUID(), vslot, BAG_ITEM, 1, INVENTORY_SLOT_BAG_0, freeSlot);
+    uint64 const paid = before - std::min(before, bot->GetMoney());
+    bool const got = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, freeSlot) != nullptr;
+    BotEvent("Items", "bags", got ? "bought" : "buy_failed").Bot(bot).Str("how", "mount").UInt("item", BAG_ITEM)
+        .UInt("price", paid).UInt("money_before", before).UInt("money_after", bot->GetMoney()).UInt("slot", freeSlot)
+        .UInt("bags", bags + (got ? 1 : 0)).UInt("free_slots", bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory)).Emit();
+    return got;
+}
+
+// The critical vendor trip. Called every quest tick while summoning, and from the check interval otherwise.
+// @return true while the trip owns the bot.
+bool BotVendorMgr::UpdateCritical(Player* bot, BotState& st, uint32 now)
+{
+    if (st.Summoning)
+    {
+        Creature* vendor = nullptr;
+        if (Vehicle* kit = bot->GetVehicleKit())
+            if (Unit* passenger = kit->GetPassenger(YAK_VENDOR_SEAT))
+                if (passenger->GetEntry() == YAK_VENDOR_ENTRY)
+                    vendor = passenger->ToCreature();
+        if (bot->IsInCombat() || bot->IsInFlight() || !bot->m_taxi.empty() || bot->GetTransport())
+        {
+            EndSummon(bot, st, "abandoned", bot->IsInCombat() ? "combat" : "travel", vendor);
+            return false;
+        }
+        if (vendor && vendor->IsAlive() && bot->HasAura(YAK_MOUNT_SPELL))
+        {
+            BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "seated").Str("how", "mount")
+                .UInt("vendor", vendor->GetEntry()).UInt("ms", now - st.SummonMs).Emit();
+            DoVisit(bot, vendor, st, "mount");
+            BuyBag(bot, vendor);
+            EndSummon(bot, st, "done", "done", vendor);
+            return true;
+        }
+        if (now - st.SummonMs > SUMMON_TIMEOUT_MS)
+        {
+            EndSummon(bot, st, "abandoned", bot->HasAura(YAK_MOUNT_SPELL) ? "no_passenger" : "not_mounted", nullptr);
+            return false;
+        }
+        return true;
+    }
+
+    if (st.CriticalBackedOff && int32(now - st.CriticalBackoffUntilMs) < 0)
+        return false;
+    if (bot->IsInCombat() || bot->GetVictim() || bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported()
+        || bot->IsInFlight() || bot->IsFlying() || !bot->m_taxi.empty() || bot->GetTransport() || bot->GetVehicle()
+        || bot->GetVehicleKit() || bot->GetMap()->Instanceable() || bot->IsMounted())
+        return false;
+
+    uint32 const critPct = sConfigMgr->GetIntDefault("Bot.Vendor.CriticalDurabilityPct", 20);
+    uint32 const critFree = sConfigMgr->GetIntDefault("Bot.Vendor.CriticalFreeSlots", 2);
+    uint64 repairCost = 0, cheapest = 0;
+    uint32 const minPct = MinDurabilityPct(bot, repairCost, &cheapest);
+    uint32 const freeSlots = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);
+    bool const lowDurability = minPct <= critPct;
+    bool const fullBags = freeSlots <= critFree;
+    if (!lowDurability && !fullBags)
+        return false;
+
+    // Work the yak vendor could do: affordable repair, surplus to sell, a bag to buy.
+    std::vector<Item*> surplus;
+    BotLootMgr::CollectSurplus(bot, surplus);
+    uint8 bags = 0;
+    for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_END; ++slot)
+        if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            ++bags;
+    ItemTemplate const* bagProto = sObjectMgr->GetItemTemplate(BAG_ITEM);
+    bool const repairWork = lowDurability && cheapest && bot->HasEnoughMoney(cheapest);
+    bool const bagWork = bags < WANTED_BAGS && bagProto && bot->HasEnoughMoney(uint64(bagProto->GetBuyPrice()));
+    if (!repairWork && surplus.empty() && !bagWork)
+    {
+        st.CriticalBackedOff = true;
+        st.CriticalBackoffUntilMs = now + CRITICAL_BACKOFF_MS;
+        BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "could_not_afford").Str("how", "mount").UInt("durability_pct", minPct)
+            .UInt("free_slots", freeSlots).UInt("repair_copper", repairCost).UInt("money", bot->GetMoney()).Emit();
+        return false;
+    }
+
+    EnsureYakGranted(bot);
+    if (!bot->HasSpell(YAK_MOUNT_SPELL))
+    {
+        st.CriticalBackedOff = true;
+        st.CriticalBackoffUntilMs = now + CRITICAL_BACKOFF_MS;
+        BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "refused").Str("how", "mount").Str("why", "yak_not_known").Emit();
+        return false;
+    }
+
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "critical").Str("how", "mount").UInt("durability_pct", minPct)
+        .UInt("free_slots", freeSlots).UInt("repair_copper", repairCost).UInt("sellable", surplus.size()).UInt("bags", bags).Emit();
+    if (bot->isMoving())
+        bot->StopMoving();
+    SpellCastResult const result = bot->CastSpell(bot, YAK_MOUNT_SPELL, TRIGGERED_NONE);
+    if (result != SPELL_CAST_OK)
+    {
+        st.CriticalBackedOff = true;
+        st.CriticalBackoffUntilMs = now + CRITICAL_BACKOFF_MS;
+        BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "refused").Str("how", "mount")
+            .Str("why", "cast_refused").UInt("result", uint32(result)).Bool("outdoors", bot->IsOutdoors())
+            .Bool("silenced", bot->IsSilenced(SPELL_SCHOOL_MASK_ALL)).Emit();
+        return false;
+    }
+    st.Summoning = true;
+    st.SummonMs = now;
+    return true;
 }

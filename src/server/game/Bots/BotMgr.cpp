@@ -1543,7 +1543,7 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     // 0xFFFF (all), AllowableRace -1, no skill, no spell, no spec restriction,
     // and no flags. An operator can point the key at another container.
     uint32 const bagItemId = uint32(sConfigMgr->GetIntDefault("Bot.Bags.ItemId", 240161));
-    uint8 const maxBags = uint8(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Bags.Count", 4), 0,
+    uint8 const maxBags = uint8(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Bags.Count", 0), 0,
         INVENTORY_SLOT_BAG_END - INVENTORY_SLOT_BAG_START));
 
     if (!maxBags)

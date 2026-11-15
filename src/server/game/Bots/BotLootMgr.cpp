@@ -216,7 +216,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
         {
             ItemPosCountVec dest;
             InventoryResult msg = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, lootItem->itemid, lootItem->count);
-            if (msg != EQUIP_ERR_OK && sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", true))
+            if (msg != EQUIP_ERR_OK && sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", false))
             {
                 uint32 const sold = SellSurplus(bot, "bag_pressure");
                 if (sold)
@@ -389,7 +389,7 @@ uint32 BotLootMgr::SellSurplus(Player* bot, char const* why)
     if (!bot || !bot->IsInWorld())
         return 0;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", true))
+    if (!sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", false))
         return 0;
 
     std::vector<Item*> candidates;
