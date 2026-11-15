@@ -4254,6 +4254,23 @@ void BotAI::NoteFacingCastStart(Spell const* spell)
     ai->StartFaceHold(spell, target);
 }
 
+void BotAI::NoteFacingCastCheck(Spell const* spell)
+{
+    BotAI* const ai = BotAIOfCaster(spell);
+    if (!ai || !ai->_faceHold.Active || ai->_faceHold.CastId != spell->m_castId)
+        return;
+    // A teleport landing in the cast's last tick (the staging loop's `.bots teleport`) sets the
+    // destination's orientation after the last AI tick re-faced the target, and this check runs
+    // before the next one: the jumped bot is re-faced here, as that AI tick would have.
+    Player* const bot = ai->me;
+    float const dx = bot->GetPositionX() - ai->_faceHold.LastX, dy = bot->GetPositionY() - ai->_faceHold.LastY;
+    if (dx * dx + dy * dy < 4.0f)
+        return;
+    if (Unit* const target = ObjectAccessor::GetUnit(*bot, ai->_faceHold.Target))
+        bot->SetOrientation(bot->GetAbsoluteAngle(target));
+    ai->_faceHold.Jumped = true;
+}
+
 void BotAI::NoteFacingCastEnd(Spell const* spell, char const* outcome)
 {
     BotAI* const ai = BotAIOfCaster(spell);

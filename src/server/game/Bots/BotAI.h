@@ -137,6 +137,9 @@ public:
     /// (`Spell::cancel`: interrupt, death, logout, teleport). Releases the hold when it is this
     /// cast's; every other call returns at once.
     static void NoteFacingCastEnd(Spell const* spell, char const* outcome);
+    /// Item 1020: `Spell::_cast` is about to run the cast-end checks: a bot holding this cast's
+    /// target in front that was teleported since its last AI tick is re-faced first.
+    static void NoteFacingCastCheck(Spell const* spell);
 
 public:
     /// Item 512: this bot's open fight record (owned by its map thread; BotFightMgr).
