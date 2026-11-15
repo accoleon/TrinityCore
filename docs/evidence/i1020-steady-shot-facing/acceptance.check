@@ -11,3 +11,6 @@ log Bots.log "face_hold_end: spell 56641 .* self_approach_yd [1-9][0-9]*\.[0-9]"
 log Bots.log "face_hold_end: spell 56641 .* strafe 1 " >= 5
 # One arc per strafed cast, re-launched only on a recentre or an early end: never more than 3 (average in acceptance-events.sql).
 log Bots.log "face_hold_end: spell 56641 .* strafe 1 segments ([4-9]|[1-9][0-9]+) " == 0
+# A teleport mid-cast ends the strafe for that cast: every jumped=1 end reads strafe 0.
+log Bots.log "face_hold_end: .* strafe 1 .* jumped 1 " == 0
+log Bots.log "face_hold_end: .* jumped 1 " >= 1

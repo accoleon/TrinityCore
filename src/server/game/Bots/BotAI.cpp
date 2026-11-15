@@ -4294,6 +4294,13 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
     // the path, never below the hitboxes plus CONTACT_DISTANCE, nor below where it starts).
     // The arc starts where `MoveSplineInit::Launch` will start it: the position the running spline
     // computes now (it can be a few centimetres ahead of the unit's last update), else the unit's.
+    // `MotionMaster::DirectAdd` only queues the arc's generator: it is initialised, and its spline
+    // launched, in the next MotionMaster update - after the next spline update has carried the bot
+    // further along the move it is on. From a closing chase that put the launch point a step nearer
+    // the target than the arc's first point (a 108-degree first segment), and on a re-launch it can
+    // pass that point. So the running move stops here, where the arc is planned from.
+    if (me->movespline->Initialized() && !me->movespline->Finalized())
+        me->StopMoving();
     Position start = me->GetPosition();
     if (me->movespline->Initialized() && !me->movespline->Finalized() && !me->movespline->onTransport)
     {
