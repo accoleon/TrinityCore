@@ -1,12 +1,12 @@
-# item 1002 slice evidence (slice-i1002, bot Jayson guid 18, Alliance level 30)
-Staged: goal questing, chromietime cata, quest 28558 add+complete, guide stage step_order 2 (Uldum).
-2299|Guide.quest.accepted|{"step":7,"quest":27003,"from":"npc","entry":44833}
-2302|Guide.step.bound|{"step":8,"kind":"complete","quest":27003,"objective":1,"action":"talk"}   (Lady Humps step skipped as complete)
-2304|Guide.step.open|step 9 talk 46873 at -10994.7,-1256 (step_map 1) opened 0.25 s after the accept
-2326|Travel.plan.planned|from_map 1 from -10993.9,-1253 (3.2 yd from spawn guid 99307614 at -10993.89,-1249.81)
-2309|Guide.quest.turned_in|{"step":10,"quest":27003,"to":"npc","entry":46873,"xp":4100}
-2312|next step: step 12 (zygor_step 5) talk Prince Nadun 46872; 2321 Guide.quest.accepted 27922 from 46872
-Later step 14 (click gameobject 206579, 27922 objective 1) failed hop_failed: walk 45 s no progress, 18 yd left (separate defect).
-updates: 2026_11_14_02_world_easy_money_27003_caravan.sql RELEASED
-DBErrors.log since boot: 1 line: SmartAIMgr: Entry 44833 SourceType 0 Event 0 Action 33 Kill Credit: There is a killcredit spell for creatureEntry 44833 (SpellId: 89694 effect: 0)
-z: teleport z 13.6 used; `.bots teleport` ground at -10993.9,-1253.0 read 13.2 (bot landed at z 13.37 at -11002.7,-1248.1).
+# item 1002 re-run (slice-i1002, bot Jayson guid 18, Alliance level 30)
+Credit via SMART_ACTION_INVOKER_CAST (85) of spell 89694 (cast flag 2, target 7). Action 11 was tried first: spell 89694 has a second KILL_CREDIT effect (SpellEffect 102096, ImplicitTarget1 1 = caster), which SmartScriptMgr.cpp:1783 logs as "has invalid target for this Action" in DBErrors; action 85 has no such check. Action 33 logs the killcredit-spell error (1948).
+z: `.bots position Jayson` at (-10986.3,-1258.9): ground vmap 13.24; teleport print at (-10993.9,-1253.0) 13.2 -> target_z 13.2.
+Run (events table):
+6526|Guide.quest.accepted|{"step":7,"quest":27003,"from":"npc","entry":44833}
+6528|Guide.step.bound|{"step":8,"kind":"complete","quest":27003,"objective":1,"action":"talk"}  (credit landed; Lady Humps step skipped)
+6541|Travel.plan.planned|from_map 1 from -10993.9,-1253,13.2 (planner's own read of the bot position 0.8 s after the turn-in; 3.2 yd from spawn guid 99307614 at -10993.89,-1249.81)
+6535|Guide.quest.turned_in|{"step":10,"quest":27003,"to":"npc","entry":46873,"xp":4250}
+then step 14 (click 206579 for 27922) hop_failed: walk 45 s no progress, 18 yd left (separate defect).
+updates: 2026_11_14_02_world_easy_money_27003_caravan.sql RELEASED hash 14C01AB97418690C13338767C23F38B9DCAB05D5
+DBErrors.log since boot, \b(44833|27003|89694)\b: 0
+Not run: `.bots quest credit 27003` read (accept to turn-in is 0.5 s); `.bots position` at the point (the bot moves on at once).
