@@ -4207,6 +4207,7 @@ namespace
     // and the bot stands for the cast instead.
     constexpr float BOT_FACE_HOLD_ARC_MIN_RADIUS = 0.15f / (float(M_PI) / 45.0f);
     constexpr int32 BOT_FACE_HOLD_ARC_PUSHBACK_MS = 1000;      // two half-second pushbacks
+    constexpr uint32 BOT_FACE_HOLD_ARC_MAX_LAUNCHES = 3;       // arcs a cast may launch
     constexpr float BOT_FACE_HOLD_ARC_RECENTRE = 1.0f;         // yd the target may move off the arc's centre
     constexpr float BOT_FACE_HOLD_BACKWARD_DEG = 90.0f;        // a move further off the facing is a backpedal
     constexpr float BOT_FACE_HOLD_ARC_BACKWARD_DEG = 92.0f;    // ... and on the arc, off its centre (90 + half a 4-degree step)
@@ -4520,8 +4521,8 @@ void BotAI::SampleFaceHoldApproach()
 {
     float const dx = me->GetPositionX() - _faceHold.LastX;
     float const dy = me->GetPositionY() - _faceHold.LastY;
-    // A teleport is not a step.
-    if (dx * dx + dy * dy < 400.0f)
+    // A teleport is not a step: a run at most covers a yard between two AI ticks.
+    if (dx * dx + dy * dy < 4.0f)
         _faceHold.SelfApproachYd += dx * std::cos(me->GetOrientation()) + dy * std::sin(me->GetOrientation());
     _faceHold.LastX = me->GetPositionX();
     _faceHold.LastY = me->GetPositionY();
@@ -4657,7 +4658,10 @@ void BotAI::UpdateFaceHold()
                 bool const recentre = target->GetExactDist2d(_faceHold.ArcCenterX, _faceHold.ArcCenterY) > BOT_FACE_HOLD_ARC_RECENTRE;
                 // Not in the cast's last quarter second: its end re-installs the chase anyway.
                 bool const castLeft = current->GetTimer() > 250;
-                if ((ended || recentre) && castLeft && !IssueFaceHoldStrafe(target))
+                // At most `BOT_FACE_HOLD_ARC_MAX_LAUNCHES` arcs a cast: a target that keeps moving off
+                // the centre (one evading home at its hp floor) leaves the bot standing for the rest.
+                if ((ended || recentre) && castLeft
+                    && (_faceHold.Segments >= BOT_FACE_HOLD_ARC_MAX_LAUNCHES || !IssueFaceHoldStrafe(target)))
                 {
                     _faceHold.Strafe = false;
                     _faceHold.StandStill = true;
