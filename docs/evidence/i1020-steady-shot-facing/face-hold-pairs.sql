@@ -20,6 +20,6 @@ paired AS (
 SELECT p.id, p.t, round(p.dist,1) AS dist, p.moving, p.strafe, p.side, round(p.heading) AS head0, p.replaced,
   json_extract(en.payload,'$.outcome') AS outcome, round(json_extract(en.payload,'$.distance_end'),1) AS dist_end,
   round(json_extract(en.payload,'$.moved_yd'),1) AS moved, round(json_extract(en.payload,'$.radial_yd'),1) AS radial,
-  round(json_extract(en.payload,'$.max_heading_deg')) AS max_head, en.t - p.t AS held_ms,
+  round(json_extract(en.payload,'$.self_approach_yd'),1) AS self_appr, round(json_extract(en.payload,'$.max_heading_deg')) AS max_head, en.t - p.t AS held_ms,
   v.type AS verifier, ifnull(json_extract(v.payload,'$.why'),'') AS why, v.t - en.t AS ver_after_end_ms, v.t - p.t AS ver_after_start_ms
 FROM paired p LEFT JOIN event en ON en.id=p.end_id LEFT JOIN event v ON v.id=p.ver_id ORDER BY p.t;
