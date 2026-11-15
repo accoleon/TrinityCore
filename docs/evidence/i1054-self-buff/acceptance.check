@@ -10,4 +10,4 @@ log Server.log "Potion of Shrouding on Phillip in areatrigger 5994: running the 
 log Server.log "Potion of Shrouding on Phillip in areatrigger 5994: Shadowy Figure .* already present \(1 within 60 yd\), no second scene" >= 1
 log Server.log "caster=Phillip spell=79528" >= 3
 db world "SELECT ScriptName FROM spell_script_names WHERE spell_id = 79528" == spell_westfall_potion_of_shrouding
-db world "SELECT state FROM updates WHERE name = '2026_11_15_01_world_secrets_tower_aura_start.sql'" == RELEASED
+db world "SELECT state FROM updates WHERE name = '2026_11_15_02_world_secrets_tower_aura_start.sql'" == RELEASED
