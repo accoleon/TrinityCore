@@ -24,6 +24,7 @@
 #include "MoveSplineInitArgs.h"
 #include <G3D/Vector3.h>
 #include <string>
+#include <vector>
 
 class WorldObject;
 
@@ -122,8 +123,23 @@ class TC_GAME_API PathGenerator
             bool Reached = false;
             int Searched = 0;
             int Polys = 0;
-            // The end lies off the start's island: the search ran to completion and never reached the end's polygon.
-            bool OffIsland() const { return Ran && Ok && !Reached && !OutOfNodes && !BufferTooSmall; }
+            // The visited polygons' tile-border edges (DT_EXT_LINK) that have no link and whose neighbouring tile is not
+            // in the navmesh (its grid is not loaded): the search stopped there because the tile is absent, not because
+            // the mesh ends. A neighbour tile that is loaded (a real cliff at the seam) does not count.
+            uint32 UnloadedEdges = 0;
+            struct UnloadedTile
+            {
+                int TileX = 0;
+                int TileY = 0;
+                float X = 0.0f;              // the tile's centre in world coordinates (Map::LoadGrid's x, y)
+                float Y = 0.0f;
+                uint32 Edges = 0;
+            };
+            std::vector<UnloadedTile> UnloadedTiles;   // distinct neighbour tiles, up to MAX_UNLOADED_TILES
+            static constexpr std::size_t MAX_UNLOADED_TILES = 16;
+            // The end lies off the start's island: the search ran to completion, never reached the end's polygon, and
+            // no unloaded tile bounds the searched area.
+            bool OffIsland() const { return Ran && Ok && !Reached && !OutOfNodes && !BufferTooSmall && !UnloadedEdges; }
         };
         LongPathResult SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
             std::string* describe = nullptr, uint32 corners = 0) const;

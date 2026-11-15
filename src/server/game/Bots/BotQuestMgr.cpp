@@ -5486,6 +5486,8 @@ struct BotQuestMgr::TravelHost final : BotTravelHost
         _state.ExitObjectChosenMs = getMSTime();
         _state.TravelStartedStep = UINT32_MAX;
     }
+    bool CanIslandRecover() const override { return _state.IslandRecoverStep != _state.Step; }
+    void TookIslandRecovery() override { _state.IslandRecoverStep = _state.Step; }
     bool TakeTeleport() override { return _mgr.TakeTeleport(_bot->GetGUID()); }
     void Diag(std::string const& reason) override { _mgr.DiagStep(_bot, _state, reason); }
     uint64 AttemptId() const override { return _state.EvAttemptId; }
@@ -5959,6 +5961,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // A step change no named close covered ends the previous attempt as interrupted.
         CloseAttemptEvent(state, "interrupted", state.EvWhy ? state.EvWhy : "superseded");
         state.EvWhy = nullptr;
+        // Item 1006: the island recovery is once per visit of a step; a step entered again (a rewind, a stage) has it again.
+        state.IslandRecoverStep = UINT32_MAX;
         {
             int64 const at = ActEdgeBegin(state);
             ActSnap(state.Act, state.Act.Attempt);

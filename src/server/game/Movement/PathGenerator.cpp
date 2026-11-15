@@ -1181,6 +1181,65 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
     res.Searched = query.getNodePool() ? query.getNodePool()->getNodeCount() : 0;
     res.Polys = nPolys;
     res.Reached = nPolys && polys[nPolys - 1] == endPoly;
+    // The searched polygons' border edges toward a tile the navmesh does not hold (its grid is not loaded): a search
+    // bounded by such an edge has not seen the start's whole island.
+    if (dtNodePool const* pool = query.getNodePool())
+    {
+        dtNavMeshParams const* params = _navMesh->getParams();
+        for (int i = 0; i < pool->getNodeCount(); ++i)
+        {
+            dtNode const* node = pool->getNodeAtIdx(unsigned(i + 1));
+            if (!node || node->id == INVALID_POLYREF)
+                continue;
+            dtMeshTile const* tile = nullptr;
+            dtPoly const* poly = nullptr;
+            if (dtStatusFailed(_navMesh->getTileAndPolyByRef(node->id, &tile, &poly)) || !tile || !tile->header || !poly
+                || poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
+                continue;
+            for (int j = 0; j < int(poly->vertCount); ++j)
+            {
+                if (!(poly->neis[j] & DT_EXT_LINK))
+                    continue;
+                bool linked = false;
+                for (unsigned int k = poly->firstLink; k != DT_NULL_LINK; k = tile->links[k].next)
+                    if (tile->links[k].edge == j)
+                    {
+                        linked = true;
+                        break;
+                    }
+                if (linked)
+                    continue;
+                int nx = tile->header->x, ny = tile->header->y;
+                switch (poly->neis[j] & 0xff)
+                {
+                    case 0: ++nx; break;
+                    case 2: ++ny; break;
+                    case 4: --nx; break;
+                    case 6: --ny; break;
+                    default: continue;
+                }
+                dtMeshTile const* neighbours[4];
+                if (_navMesh->getTilesAt(nx, ny, neighbours, 4) > 0)
+                    continue;               // the neighbour tile is loaded: a real edge at the seam
+                ++res.UnloadedEdges;
+                auto itr = std::find_if(res.UnloadedTiles.begin(), res.UnloadedTiles.end(),
+                    [&](LongPathResult::UnloadedTile const& t) { return t.TileX == nx && t.TileY == ny; });
+                if (itr != res.UnloadedTiles.end())
+                    ++itr->Edges;
+                else if (res.UnloadedTiles.size() < LongPathResult::MAX_UNLOADED_TILES)
+                {
+                    LongPathResult::UnloadedTile t;
+                    t.TileX = nx;
+                    t.TileY = ny;
+                    // Detour's x is the world y and its z the world x.
+                    t.Y = params->orig[0] + (float(nx) + 0.5f) * params->tileWidth;
+                    t.X = params->orig[2] + (float(ny) + 0.5f) * params->tileHeight;
+                    t.Edges = 1;
+                    res.UnloadedTiles.push_back(t);
+                }
+            }
+        }
+    }
     if (!describe)
         return res;
     out = Trinity::StringFormat("nodes={} maxpolys={} sp={}@({:.1f},{:.1f},{:.1f}) ep={}@({:.1f},{:.1f},{:.1f}) status={}{}{}{}{} searched={} npolys={} last={} reached={}",
@@ -1201,6 +1260,9 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
                 }
         out += Trinity::StringFormat(" searched_box=x{:.0f}..{:.0f},y{:.0f}..{:.0f},z{:.0f}..{:.0f}", lo[2], hi[2], lo[0], hi[0], lo[1], hi[1]);
     }
+    out += Trinity::StringFormat(" unloaded_edges={}", res.UnloadedEdges);
+    for (LongPathResult::UnloadedTile const& t : res.UnloadedTiles)
+        out += Trinity::StringFormat(" unloaded_tile={},{}:{}@({:.0f},{:.0f})", t.TileX, t.TileY, t.Edges, t.X, t.Y);
     if (dtStatusFailed(st) || nPolys <= 0)
         return res;
     // The straight path along the corridor, to the end's closest point when reached, else to the last polygon's.

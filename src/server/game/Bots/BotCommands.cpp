@@ -667,6 +667,7 @@ public:
             { "walkstats", HandleBotsWalkStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "walkprobe", HandleBotsWalkProbeCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "navpath", HandleBotsNavPathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            { "islandreload", HandleBotsIslandReloadCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
             // ground half do with this" without a fight. It reuses `.bots
             // scaling`'s permission on purpose - that is the other read-only
@@ -2954,6 +2955,27 @@ public:
         BotEvent("Travel", "steer", "nav_path").Bot(bot).By("gm").UInt("map", bot->GetMapId())
             .Real("x", from.x).Real("y", from.y).Real("z", from.z).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
             .Str("wide", wide).Str("prod", prod).Str("gen", gen).Emit();
+        return true;
+    }
+
+    /// `.bots islandreload [on|off]` (item 1006) - whether a stalled walk hop's island test may load the grid of a navmesh
+    /// tile its search ran into unloaded (on by default; off shows the `unloaded_edge` verdict, which does not recover).
+    static bool HandleBotsIslandReloadCommand(ChatHandler* handler, Optional<std::string_view> mode)
+    {
+        if (mode)
+        {
+            if (*mode == "on")
+                BotTravelMgr::SetIslandReloadEnabled(true);
+            else if (*mode == "off")
+                BotTravelMgr::SetIslandReloadEnabled(false);
+            else
+            {
+                handler->SendSysMessage("usage: .bots islandreload [on|off]");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+        }
+        handler->SendSysMessage(Trinity::StringFormat("islandreload {}", BotTravelMgr::IslandReloadEnabled() ? "on" : "off"));
         return true;
     }
 

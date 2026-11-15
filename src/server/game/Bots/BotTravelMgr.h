@@ -76,6 +76,11 @@ public:
 
     bool IsLoaded() const { return _loaded; }
 
+    /// Item 1006: whether the island test may load the grid of a neighbouring navmesh tile it found unloaded and search
+    /// again (on by default; `.bots islandreload off` is the GM staging switch that shows the `unloaded_edge` verdict).
+    static bool IslandReloadEnabled();
+    static void SetIslandReloadEnabled(bool enabled);
+
     /// The `Bot.Travel.Executor.Enabled` gate: with it 0 no trip is started.
     bool TravelEnabled() const;
 
@@ -404,6 +409,11 @@ public:
     virtual bool FindExitObject(WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) = 0;
     /// Item 761: the guide step walks to and uses \a exit (the trip was closed `exit_object`).
     virtual void TakeExitObject(GameObject const* exit) = 0;
+    /// Item 1006: the island recovery (Hearthstone or graveyard / homebind teleport off a navmesh island) is still
+    /// available on this guide step - once per step, as the exit object.
+    virtual bool CanIslandRecover() const = 0;
+    /// Item 1006: the island recovery was taken on this guide step.
+    virtual void TookIslandRecovery() = 0;
     /// Read and clear the bot's teleport notice (BotMgr::AcknowledgeTeleport).
     virtual bool TakeTeleport() = 0;
     /// The step's diagnostic line (Bot.Questing.Debug).

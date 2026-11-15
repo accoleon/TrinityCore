@@ -58,6 +58,7 @@
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <utility>
 #include <cmath>
@@ -137,6 +138,16 @@ BotTravelMgr* BotTravelMgr::instance()
     static BotTravelMgr instance;
     return &instance;
 }
+
+namespace
+{
+    // Item 1006: the GM staging switch for the island test's grid load (written by the console on the world thread,
+    // read on the map threads).
+    std::atomic<bool> IslandReloadSwitch{ true };
+}
+
+bool BotTravelMgr::IslandReloadEnabled() { return IslandReloadSwitch.load(std::memory_order_relaxed); }
+void BotTravelMgr::SetIslandReloadEnabled(bool enabled) { IslandReloadSwitch.store(enabled, std::memory_order_relaxed); }
 
 void BotTravelMgr::Load()
 {
@@ -1407,20 +1418,75 @@ namespace
     /// The bot moved this far (or changed map) since the stall: the Hearthstone landed.
     constexpr float ISLAND_MOVED_YD = 50.0f;
 
+    /// The most grids one island test loads for the unloaded tiles its first search ran into (each is a grid of the
+    /// bot's own map with its spawns: the same load a player walking into it causes).
+    constexpr uint32 ISLAND_RELOAD_MAX_GRIDS = 4;
+
     struct IslandSearch
     {
-        PathGenerator::LongPathResult R;
-        uint32 Us = 0;
+        PathGenerator::LongPathResult R;    // the final search (the second, when a reload ran)
+        uint32 Us = 0;                      // the whole test: both searches and the grid loads
+        uint32 FirstUs = 0;                 // the first search alone
+        int32 SearchedBefore = 0;           // the first search's node count
+        uint32 EdgesBefore = 0;             // the first search's unloaded edges
+        bool Reload = false;                // the grid load and second search ran
+        uint32 Grids = 0;                   // grids it loaded
+        uint32 MissingTileEdges = 0;        // after the reload: edges toward a loaded grid the navmesh has no tile for
+        char const* ReloadSkip = "";        // why no reload ran though edges were found: disabled | not_in_world
     };
 
-    IslandSearch SearchIsland(Player* bot, float x, float y, float z)
+    /// The island test. Runs on the bot's map's own update (Map::Update -> Player::Update -> Unit::AIUpdateTick ->
+    /// BotAI::UpdateAI -> BotQuestMgr::UpdateBot -> UpdateTrip), the thread Map::PlayerRelocation loads a grid from when
+    /// a player crosses into it, so Map::LoadGrid is safe here. When \a reload and the first search ran into tiles the
+    /// navmesh does not hold, their grids are loaded (at most ISLAND_RELOAD_MAX_GRIDS; the mmap tile comes with the grid,
+    /// Map::EnsureGridCreated -> TerrainInfo::LoadMMap) and the search runs once more. An edge toward a grid that is then
+    /// loaded and still has no navmesh tile has no tile data: a real edge, not counted.
+    IslandSearch SearchIsland(Player* bot, float x, float y, float z, bool reload)
     {
         auto const t0 = std::chrono::steady_clock::now();
-        PathGenerator path(bot);
+        auto search = [&]()
+        {
+            PathGenerator path(bot);
+            return path.SearchLongPath(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z),
+                ISLAND_TEST_NODES, ISLAND_TEST_POLYS);
+        };
+        auto usSince = [&]() { return uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()); };
         IslandSearch out;
-        out.R = path.SearchLongPath(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z),
-            ISLAND_TEST_NODES, ISLAND_TEST_POLYS);
-        out.Us = uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count());
+        out.R = search();
+        out.FirstUs = usSince();
+        out.SearchedBefore = out.R.Searched;
+        out.EdgesBefore = out.R.UnloadedEdges;
+        if (reload && out.R.UnloadedEdges && out.R.Ran && !out.R.Reached)
+        {
+            Map* map = bot->IsInWorld() ? bot->GetMap() : nullptr;
+            if (!BotTravelMgr::IslandReloadEnabled())
+                out.ReloadSkip = "disabled";
+            else if (!map)
+                out.ReloadSkip = "not_in_world";
+            else
+            {
+                for (PathGenerator::LongPathResult::UnloadedTile const& t : out.R.UnloadedTiles)
+                {
+                    if (out.Grids >= ISLAND_RELOAD_MAX_GRIDS)
+                        break;
+                    if (map->IsGridLoaded(t.X, t.Y))
+                        continue;
+                    map->LoadGrid(t.X, t.Y);
+                    ++out.Grids;
+                }
+                out.Reload = true;
+                out.R = search();
+                uint32 left = out.R.UnloadedEdges;
+                for (PathGenerator::LongPathResult::UnloadedTile const& t : out.R.UnloadedTiles)
+                    if (map->IsGridLoaded(t.X, t.Y))
+                    {
+                        out.MissingTileEdges += t.Edges;
+                        left -= std::min(left, t.Edges);
+                    }
+                out.R.UnloadedEdges = left;
+            }
+        }
+        out.Us = usSince();
         return out;
     }
 
@@ -1437,6 +1503,8 @@ namespace
             return "out_of_nodes";
         if (r.BufferTooSmall)
             return "buffer_too_small";
+        if (r.UnloadedEdges)
+            return "unloaded_edge";
         return "unknown";
     }
 
@@ -1798,10 +1866,19 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             .UInt("to_map", ir.To.GetMapId()).Real("to_x", ir.To.GetPositionX()).Real("to_y", ir.To.GetPositionY()).Real("to_z", ir.To.GetPositionZ())
             .Real("dst_x", ir.HopDst.GetPositionX()).Real("dst_y", ir.HopDst.GetPositionY()).Real("dst_z", ir.HopDst.GetPositionZ())
             .UInt("landed_map", bot->GetMapId()).Real("landed_x", bot->GetPositionX()).Real("landed_y", bot->GetPositionY())
-            .Real("landed_z", bot->GetPositionZ()).Bool("moved", moved).UInt("ms", getMSTimeDiff(ir.StartMs, now)).Emit();
+            .Real("landed_z", bot->GetPositionZ()).Bool("moved", moved).UInt("ms", getMSTimeDiff(ir.StartMs, now))
+            .Str("outcome", moved ? "island_recovery" : "hop_failed").Emit();
+        host.TakeTeleport();
+        if (!moved)
+        {
+            // The teleport landed where the bot stalled (the graveyard or homebind is on its own island): no recovery.
+            std::string const stall = ir.Stall + "; the island recovery (" + ir.Method + ") landed within "
+                + std::to_string(uint32(ISLAND_MOVED_YD)) + " yd of the stall";
+            trip.Island = BotTravelTrip::IslandRecovery();
+            return abandon("hop_failed", stall);
+        }
         std::string const detail = Trinity::StringFormat("{}; off the navmesh island (searched {} nodes, {} us): {} to {}", ir.Stall, ir.Searched,
             ir.Us, ir.Method, where());
-        host.TakeTeleport();
         CloseTrip(bot, trip, host, "island_recovery", detail);
         ClearTrip(trip, host);
         host.TeleportedMidTrip();
@@ -2090,10 +2167,15 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         else if (now - trip.WalkBestMs > ROUTED_WALK_STALL_MS)
         {
             // Item 1006: whether the hop's point lies on the bot's navmesh island (one search, on the stall only).
-            IslandSearch const island = SearchIsland(bot, x, y, z);
+            IslandSearch const island = SearchIsland(bot, x, y, z, true);
+            bool const canRecover = host.CanIslandRecover();
             BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
                 .Str("change", "fired").Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs)
-                .Str("island", IslandVerdict(island.R)).Int("island_searched", island.R.Searched).UInt("island_us", island.Us).Emit();
+                .Str("island", IslandVerdict(island.R)).Int("island_searched", island.R.Searched).UInt("island_us", island.Us)
+                .Int("island_searched_before", island.SearchedBefore).UInt("island_first_us", island.FirstUs)
+                .UInt("island_edges_before", island.EdgesBefore).Bool("island_reload", island.Reload).UInt("island_reload_grids", island.Grids)
+                .Str("island_reload_skip", island.ReloadSkip).UInt("island_edges_after", island.R.UnloadedEdges)
+                .UInt("island_missing_tile_edges", island.MissingTileEdges).Bool("island_can_recover", canRecover).Emit();
             CloseHop(trip, host, "failed", "no_progress");
             std::string const stall = Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left)",
                 where(), target(), trip.HopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, d2);
@@ -2118,8 +2200,10 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             // Item 1006: the hop's point is off the bot's navmesh island (the hilltop over Shadowthread Cave): no walk
             // gets there, so the bot leaves the island the way a player does - the Hearthstone when it is ready and the
             // homebind is off the island, else the graveyard / homebind teleport. An unknown answer stops as before.
-            if (island.R.OffIsland())
+            // Once per step (as the exit object): a second off-island stall on the same step stops hop_failed.
+            if (island.R.OffIsland() && canRecover)
             {
+                host.TookIslandRecovery();
                 BotTravelTrip::IslandRecovery& ir = trip.Island;
                 ir = BotTravelTrip::IslandRecovery();
                 ir.StartMs = now;
@@ -2140,7 +2224,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 else if (bot->m_homebind.GetMapId() == bot->GetMapId())
                 {
                     IslandSearch const home = SearchIsland(bot, bot->m_homebind.GetPositionX(), bot->m_homebind.GetPositionY(),
-                        bot->m_homebind.GetPositionZ());
+                        bot->m_homebind.GetPositionZ(), false);
                     ir.HomeUs = home.Us;
                     if (home.R.Reached)
                         skip = "home_on_island";

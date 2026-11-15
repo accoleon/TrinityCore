@@ -838,6 +838,9 @@ private:
         ObjectGuid ExitObject;
         uint32 ExitObjectUsedMs = 0;
         uint32 ExitObjectChosenMs = 0;     // when it was chosen: the walk to it is bounded
+        /// Item 1006: the step the island recovery was taken on (once per step: a second off-island stall on the same
+        /// step closes hop_failed).
+        uint32 IslandRecoverStep = UINT32_MAX;
 
         // Item 751: the routed trip (BotTravelMgr's executor runs it; BotTravelTrip names its fields). While it is
         // active it owns the movement and the step's own action must not run (a flight cannot be interrupted).
