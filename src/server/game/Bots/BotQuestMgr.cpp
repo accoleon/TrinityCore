@@ -13813,6 +13813,25 @@ bool BotQuestMgr::QuestHasActionableStep(State const& state, uint32 questId) con
     return false;
 }
 
+bool BotQuestMgr::LaterStepDeliversQuest(State const& state, uint32 questId) const
+{
+    if (!state.Route || !questId)
+        return false;
+
+    for (size_t i = size_t(state.Step) + 1; i < state.Route->Steps.size(); ++i)
+    {
+        BotGuideStep const& later = state.Route->Steps[i];
+        if (!later.QuestId && later.Action == BotGuideAction::Click && later.GameObjectId)
+            return true;
+        if (later.QuestId != questId)
+            continue;
+        // The quest's turn-in ends its block: nothing after it delivers this quest's event.
+        return later.Action != BotGuideAction::TurnIn;
+    }
+
+    return false;
+}
+
 void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 {
     // A zone change through the spellcaster object at the step point (a portal): use it the way a client's click
@@ -14239,7 +14258,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         // bot on the turn-in with the quest incomplete (objective_no_credit); it waits at the point instead, bounded
         // by the step's interaction budget (Bot.Questing.ObjectiveTimeout). DoHint's status check above advances it
         // once the quest is complete.
-        if (atPoint && step.QuestId && AwaitsQuestCompletionEvent(bot, step.QuestId))
+        // A later step of the same quest (12687's `use`, 13562's `click`, 27261's `kill`) delivers the event
+        // instead: the step advances to it, as before.
+        if (atPoint && step.QuestId && AwaitsQuestCompletionEvent(bot, step.QuestId)
+            && !LaterStepDeliversQuest(state, step.QuestId))
         {
             DiagStep(bot, state, "at the point, waiting for the quest's completion event",
                 "quest " + std::to_string(step.QuestId) + " incomplete, no objective left");

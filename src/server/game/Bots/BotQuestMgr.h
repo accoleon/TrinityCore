@@ -1753,6 +1753,12 @@ private:
     /// `DoHint` can only advance past - see `PROBLEM_OBJECTIVE_STEP_UNACTIONABLE`.
     bool QuestHasActionableStep(State const& state, uint32 questId) const;
 
+    /// Item 1008: a step after the cursor, before \a questId's turn-in, that can still deliver the quest's
+    /// completion event: a step of \a questId other than its turn-in, or an unbound `click` with a gameobject
+    /// (the rule `QuestHasActionableStep` applies inside a quest's block). DoHint waits at an objective point for
+    /// the event only when there is none.
+    bool LaterStepDeliversQuest(State const& state, uint32 questId) const;
+
     /// Rewind to the objective step of \a questId after its turn-in timed out
     /// with the objectives still pending, so the bot retries instead of losing
     /// the quest. Bounded by MAX_QUEST_RETRIES. True whenever the cursor moved -
