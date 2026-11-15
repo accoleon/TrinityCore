@@ -2687,9 +2687,32 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
     NoteBotEngage(bot, target);
     // Item 1020: a facing cast on this target holds the bot's movement (its strafe or its stop) until
     // the cast ends; the quest controller's per-tick re-issue must not put the back-off chase back.
-    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
-        if (ai->_faceHold.Active && (ai->_faceHold.Strafe || ai->_faceHold.StandStill) && ai->_faceHold.Target == target->GetGUID())
+    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()); ai && ai->_faceHold.Active && ai->_faceHold.Target == target->GetGUID())
+    {
+        if (ai->_faceHold.Strafe || ai->_faceHold.StandStill)
             return;
+        // A chase installed mid-cast (the bot was attacked while travelling and engages now) re-paths
+        // away while the target stands inside its band's floor (`ChaseMovementGenerator::Update`:
+        // the range's minimum plus both hitboxes, or CONTACT_DISTANCE for the bare chase). That is the away move the hold replaces with a strafe;
+        // the engage chase is what the cast's end re-installs.
+        float const floor = standOff > 0.0f ? bot->GetCombatReach() + target->GetCombatReach() : CONTACT_DISTANCE;
+        if (bot->GetExactDist2d(target) < floor)
+        {
+            ai->_faceHold.RestoreTarget = target->GetGUID();
+            ai->_faceHold.RestoreHasAngle = false;
+            ai->_faceHold.RestoreHasRange = standOff > 0.0f;
+            if (standOff > 0.0f)
+            {
+                ChaseRange const range(0.0f, standOff);
+                ai->_faceHold.RestoreMin = range.MinRange;
+                ai->_faceHold.RestoreMinTol = range.MinTolerance;
+                ai->_faceHold.RestoreMaxTol = range.MaxTolerance;
+                ai->_faceHold.RestoreMax = range.MaxRange;
+            }
+            ai->BeginFaceHoldStrafe(target, "engage_chase");
+            return;
+        }
+    }
     // Melee keeps the bare chase exactly: its default range is the game's own
     // melee range. A ranged posture approaches until it is inside its stand-off
     // and no further: the minimum of 0 means a mob that walks onto the caster
@@ -4315,6 +4338,25 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
     return true;
 }
 
+void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
+{
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (IssueFaceHoldStrafe(target))
+        _faceHold.Strafe = true;
+    else
+    {
+        // Neither side is clear: stand and cast.
+        _faceHold.StandStill = true;
+        motion->Clear(MOTION_PRIORITY_NORMAL);
+        me->StopMoving();
+    }
+
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "strafe_for_cast").Str("target", target->GetName())
+        .UInt("entry", target->GetEntry()).UInt("spell", _faceHold.SpellId).Str("replaced", why)
+        .Str("side", _faceHold.Side > 0 ? "left" : (_faceHold.Side < 0 ? "right" : "none"))
+        .Bool("stand_still", _faceHold.StandStill).Real("distance", me->GetDistance(target)).Emit();
+}
+
 void BotAI::StartFaceHold(Spell const* spell, Unit* target)
 {
     _faceHold = FaceHold();
@@ -4354,10 +4396,11 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
     if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
         chase = dynamic_cast<ChaseMovementGenerator const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
     bool chaseAway = false;
-    if (chase && chase->GetTarget() == target && chase->GetRange())
+    if (chase && chase->GetTarget() == target)
     {
-        float const hitboxSum = me->GetCombatReach() + target->GetCombatReach();
-        chaseAway = me->GetExactDist2d(target) < chase->GetRange()->MinRange + hitboxSum;
+        float const floor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach()
+            : CONTACT_DISTANCE;
+        chaseAway = me->GetExactDist2d(target) < floor;
     }
     bool const splineAway = headingDeg > 90.0f;
     char const* why = splineAway ? "away_spline" : (chaseAway ? "chase_band" : "none");
@@ -4383,20 +4426,7 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
             }
         }
 
-        if (IssueFaceHoldStrafe(target))
-            _faceHold.Strafe = true;
-        else
-        {
-            // Neither side is clear: stand and cast.
-            _faceHold.StandStill = true;
-            motion->Clear(MOTION_PRIORITY_NORMAL);
-            me->StopMoving();
-        }
-
-        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "strafe_for_cast").Str("target", target->GetName())
-            .UInt("entry", target->GetEntry()).UInt("spell", _faceHold.SpellId).Str("replaced", why)
-            .Str("side", _faceHold.Side > 0 ? "left" : (_faceHold.Side < 0 ? "right" : "none"))
-            .Bool("stand_still", _faceHold.StandStill).Real("distance", _faceHold.StartDistance).Emit();
+        BeginFaceHoldStrafe(target, why);
     }
 
     // `moving` = the bot moves during the held cast: it was moving at cast start, or the hold set it
