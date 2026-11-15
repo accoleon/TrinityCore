@@ -716,7 +716,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     if (issue)
         *issue = Issue();
 
-    // Item 1011: a bot riding a taxi is moved by the taxi's FlightPathMovementGenerator (highest priority). Nothing
+    // Item 1011: IsInFlight is the taxi ride (UNIT_STATE_IN_FLIGHT, set only by FlightPathMovementGenerator), not the
+    // bot's own flying mount (IsFlying, MOVEMENTFLAG_FLYING), which steers as usual. The taxi moves the bot: nothing
     // is issued and no steer state is touched, so the first call after landing plans fresh from where the bot stands.
     if (bot->IsInFlight())
     {
