@@ -29,6 +29,10 @@ UNION ALL SELECT 'strafe=1 max_heading_deg: max', round(max(json_extract(en.payl
 UNION ALL SELECT 'strafe=1 max_centre_heading_deg: max', round(max(json_extract(en.payload,'$.max_centre_heading_deg')),2) FROM j JOIN ev en ON en.id=j.end_id WHERE j.strafe=1
 UNION ALL SELECT 'strafe=1 casts with segments > 3', count(*) FROM j JOIN ev en ON en.id=j.end_id WHERE j.strafe=1 AND json_extract(en.payload,'$.segments') > 3
 UNION ALL SELECT 'strafe=1 casts with self_approach_yd >= 1.0', count(*) FROM j JOIN ev en ON en.id=j.end_id WHERE j.strafe=1 AND json_extract(en.payload,'$.self_approach_yd') >= 1.0
+UNION ALL SELECT 'collision probes per launch: average', round(1.0*sum(json_extract(payload,'$.probes'))/max(1,sum(json_extract(payload,'$.segments'))),2) FROM ev WHERE type='cast' AND json_extract(payload,'$.what')='face_hold_end' AND json_extract(payload,'$.segments')>0
+UNION ALL SELECT 'collision probes per launch: max', max(json_extract(payload,'$.probes_max_launch')) FROM ev WHERE type='cast' AND json_extract(payload,'$.what')='face_hold_end'
+UNION ALL SELECT 'face_hold_end jumped=1', count(*) FROM ev WHERE type='cast' AND json_extract(payload,'$.what')='face_hold_end' AND json_extract(payload,'$.jumped')=1
+UNION ALL SELECT 'face_hold_end jumped=1 with strafe still 1', count(*) FROM ev WHERE type='cast' AND json_extract(payload,'$.what')='face_hold_end' AND json_extract(payload,'$.jumped')=1 AND json_extract(payload,'$.strafe')=1
 UNION ALL SELECT 'face_hold_backward_move events', count(*) FROM ev WHERE type='cast' AND json_extract(payload,'$.what')='face_hold_backward_move'
 UNION ALL SELECT 'face_hold_end outcome stale', count(*) FROM ev WHERE type='cast' AND json_extract(payload,'$.what')='face_hold_end' AND json_extract(payload,'$.outcome')='stale'
 UNION ALL SELECT 'strafe_for_cast posture events', count(*) FROM ev WHERE feature='spacing' AND type='posture' AND json_extract(payload,'$.what')='strafe_for_cast';
