@@ -956,6 +956,11 @@ void BotAI::TrackCombat(uint32 now)
 
 void BotAI::UpdateSpacing(uint32 now)
 {
+    // Item 1020: neither the de-stack step nor the caster's retreat moves a bot whose facing cast
+    // holds its target in front (both walk it away from the target); the sweep runs once it ends.
+    if (_faceHold.Active)
+        return;
+
     if (now < _nextSpacingSweepMs)
         return;
 
@@ -4429,8 +4434,32 @@ void BotAI::ReleaseFaceHold(char const* outcome)
         .Real("moved_yd", movedYd).Real("radial_yd", radialYd)
         .Bool("strafe", _faceHold.Strafe).UInt("segments", _faceHold.Segments).Real("max_heading_deg", _faceHold.MaxHeadingDeg).Emit();
 
-    // The back-off the strafe replaced resumes at the next AI tick (`UpdateFaceHold`).
-    _faceHold.RestorePending = (_faceHold.Strafe || _faceHold.StandStill) && !_faceHold.RestoreTarget.IsEmpty();
+    // The back-off the strafe replaced resumes now: the next cast (often started on the very next
+    // AI tick) must find the chase - and its band - back, not the strafe's point move.
+    if ((_faceHold.Strafe || _faceHold.StandStill) && !_faceHold.RestoreTarget.IsEmpty())
+        RestoreFaceHoldChase();
+}
+
+void BotAI::RestoreFaceHoldChase()
+{
+    if (!me->IsInWorld() || !me->IsAlive() || me->IsBeingTeleported())
+        return;
+    Unit* const target = ObjectAccessor::GetUnit(*me, _faceHold.RestoreTarget);
+    if (!target || !target->IsInWorld() || !target->IsAlive() || target->GetMap() != me->GetMap() || !me->IsValidAttackTarget(target))
+        return;
+    MotionMaster* const motion = me->GetMotionMaster();
+    MovementGeneratorType const type = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (type != POINT_MOTION_TYPE && type != IDLE_MOTION_TYPE)
+        return;
+    Optional<ChaseRange> range;
+    if (_faceHold.RestoreHasRange)
+        range.emplace(_faceHold.RestoreMin, _faceHold.RestoreMinTol, _faceHold.RestoreMaxTol, _faceHold.RestoreMax);
+    Optional<ChaseAngle> angle;
+    if (_faceHold.RestoreHasAngle)
+        angle.emplace(_faceHold.RestoreAngle, _faceHold.RestoreAngleTol);
+    if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+        motion->MoveChase(target, range, angle);
+    _nextBandRetryMs = 0;
 }
 
 void BotAI::UpdateFaceHold()
@@ -4486,25 +4515,4 @@ void BotAI::UpdateFaceHold()
         }
     }
 
-    if (!_faceHold.RestorePending)
-        return;
-    _faceHold.RestorePending = false;
-    if (!me->IsInWorld() || !me->IsAlive() || me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
-        return;
-    Unit* const target = ObjectAccessor::GetUnit(*me, _faceHold.RestoreTarget);
-    if (!target || !target->IsAlive() || !me->IsValidAttackTarget(target))
-        return;
-    MotionMaster* const motion = me->GetMotionMaster();
-    MovementGeneratorType const type = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
-    if (type != POINT_MOTION_TYPE && type != IDLE_MOTION_TYPE)
-        return;
-    Optional<ChaseRange> range;
-    if (_faceHold.RestoreHasRange)
-        range.emplace(_faceHold.RestoreMin, _faceHold.RestoreMinTol, _faceHold.RestoreMaxTol, _faceHold.RestoreMax);
-    Optional<ChaseAngle> angle;
-    if (_faceHold.RestoreHasAngle)
-        angle.emplace(_faceHold.RestoreAngle, _faceHold.RestoreAngleTol);
-    if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
-        motion->MoveChase(target, range, angle);
-    _nextBandRetryMs = 0;
 }
