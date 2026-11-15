@@ -550,6 +550,11 @@ public:
     /// @return true once every event was sent: the scene may then be completed like a client completes it.
     bool PlayBotSceneTriggers(Player* bot, uint32 sceneInstanceId, SceneTemplate const* sceneTemplate, uint32 elapsedMs, uint32& nextEvent) const;
 
+    /// Item 1008: the AreaTrigger.db2 entries on \a mapId whose shape holds the point (\a x, \a y, \a z), by the
+    /// test `Player::IsInAreaTrigger` makes for \a bot standing there: its phase (PhasingHandler::InDbPhaseShift) and
+    /// the shape (sphere, box, polygon, cylinder) at that point. Read from `_areaTriggerIndex`; appended to \a out.
+    void FindAreaTriggersAt(Player const* bot, uint32 mapId, float x, float y, float z, std::vector<AreaTriggerEntry const*>& out) const;
+
 private:
     /// Build `_sceneTriggerIndex`: SceneScriptPackage -> SceneScriptPackageMember (OrderIndex order, child packages
     /// inlined) -> SceneScript chain (NextSceneScriptID) -> SceneScriptText, parsed once (Initialize; read-only afterwards).

@@ -17,6 +17,7 @@
 
 #include "BotEventLog.h"
 #include "BotGuideMgr.h"
+#include "BotMgr.h"
 #include "BotGuideCondition.h"
 #include "BotPerf.h"
 #include "BotQuestMgr.h"
@@ -44,6 +45,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace
 {
@@ -1874,6 +1876,42 @@ bool BotGuideMgr::PreferObjectiveTargetFloor(Player* bot, BotGuideStep const& st
     return true;
 }
 
+/// Item 1008: an `objective` step whose point has several floors takes the one that lies inside a scripted
+/// (areatrigger_scripts) or quest-bound (areatrigger_involvedrelation) AreaTrigger.db2 trigger, when exactly one floor
+/// does. The trigger is where the content runs, so its floor is the one the step means: quest 26290's point under
+/// Mortwake's Tower is the ground floor to the navmesh, while trigger 5994 that starts the scene is on the top floor.
+/// The containment is BotMgr::FindAreaTriggersAt, the test Player::IsInAreaTrigger makes for the bot standing there.
+bool BotGuideMgr::PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors, float& z) const
+{
+    if (step.Action != BotGuideAction::Objective || floors.size() < 2)
+        return false;
+    uint32 const mapId = bot->GetMapId();
+    uint32 hits = 0;
+    float hitZ = 0.0f;
+    std::vector<AreaTriggerEntry const*> triggers;
+    for (float const h : floors)
+    {
+        triggers.clear();
+        sBotMgr->FindAreaTriggersAt(bot, mapId, x, y, h, triggers);
+        bool const content = std::any_of(triggers.begin(), triggers.end(), [](AreaTriggerEntry const* at)
+        {
+            if (sObjectMgr->GetAreaTriggerScriptId(at->ID))
+                return true;
+            std::unordered_set<uint32> const* quests = sObjectMgr->GetQuestsForAreaTrigger(at->ID);
+            return quests && !quests->empty();
+        });
+        if (!content)
+            continue;
+        if (++hits > 1)
+            return false;
+        hitZ = h;
+    }
+    if (hits != 1)
+        return false;
+    z = hitZ;
+    return true;
+}
+
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
 {
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
@@ -1902,6 +1940,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         }
         else if (PreferObjectiveTargetFloor(bot, step, floors, z))
             rule = "objective-target";
+        else if (PreferAreaTriggerFloor(bot, step, x, y, floors, z))
+            rule = "area-trigger";
         else if (!floors.empty())
         {
             z = ResolveWalkableFloor(bot, step, x, y, floors);
@@ -1941,8 +1981,12 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         FindFloorsInParentUiMap(all, step.LocUiMap, floors);
         if (floors.size() > 1)
         {
-            char const* rule = "objective-target-parent";
-            if (!PreferObjectiveTargetFloor(bot, step, floors, z))
+            char const* rule = nullptr;
+            if (PreferObjectiveTargetFloor(bot, step, floors, z))
+                rule = "objective-target-parent";
+            else if (PreferAreaTriggerFloor(bot, step, x, y, floors, z))
+                rule = "area-trigger-parent";
+            else
             {
                 z = ResolveWalkableFloor(bot, step, x, y, floors);
                 rule = "walkable-parent";

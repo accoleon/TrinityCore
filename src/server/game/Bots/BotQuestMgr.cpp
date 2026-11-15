@@ -4001,6 +4001,23 @@ namespace
     /// `QUEST_FLAGS_COMPLETION_AREA_TRIGGER` quest until `QuestStatusData::Explored`
     /// is true - and the credit path below is idempotent, so it is safe to run on
     /// every visit until the quest is done.
+    /// Item 1008: \a questId is incomplete only for its completion event (QUEST_FLAGS_COMPLETION_EVENT or
+    /// COMPLETION_AREA_TRIGGER, Player::CanCompleteQuest's `Explored`): every required objective is complete.
+    bool AwaitsQuestCompletionEvent(Player* bot, uint32 questId)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest || !(quest->HasFlag(QUEST_FLAGS_COMPLETION_EVENT) || quest->HasFlag(QUEST_FLAGS_COMPLETION_AREA_TRIGGER)))
+            return false;
+        uint16 const slot = bot->FindQuestSlot(questId);
+        if (slot >= MAX_QUEST_LOG_SIZE || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return false;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (!(objective.Flags & (QUEST_OBJECTIVE_FLAG_OPTIONAL | QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR))
+                && !bot->IsQuestObjectiveComplete(slot, quest, objective))
+                return false;
+        return true;
+    }
+
     bool NeedsExplorationCredit(Player* bot, uint32 questId)
     {
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
@@ -14195,18 +14212,38 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         float x = 0.0f;
         float y = 0.0f;
         float z = 0.0f;
+        bool atPoint = false;
         if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
             DiagStep(bot, state, "objective coordinate could not be resolved");
         else if (WithinStepArriveRadius(bot, step, x, y))
+        {
+            atPoint = true;
             DiagStep(bot, state, "objective hint reached within the guide's arrive radius",
                 Trinity::StringFormat("{:.1f} yd (2D) of {:.0f}", bot->GetExactDist2d(x, y), step.ArriveRadius));
+        }
         else if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
         {
             WalkToTarget(bot, state, x, y, z);
             return;
         }
         else
+        {
+            atPoint = true;
             DiagStep(bot, state, "objective hint reached, nothing left to credit");
+        }
+
+        // Item 1008: a quest completed by an event (QUEST_FLAGS_COMPLETION_EVENT / COMPLETION_AREA_TRIGGER) whose
+        // objectives are all done - quest 26290 has none - is credited by what happens at the point: trigger 5994's
+        // scene on Mortwake's Tower casts its credit spell some 55 s after the bot steps in. Advancing would put the
+        // bot on the turn-in with the quest incomplete (objective_no_credit); it waits at the point instead, bounded
+        // by the step's interaction budget (Bot.Questing.ObjectiveTimeout). DoHint's status check above advances it
+        // once the quest is complete.
+        if (atPoint && step.QuestId && AwaitsQuestCompletionEvent(bot, step.QuestId))
+        {
+            DiagStep(bot, state, "at the point, waiting for the quest's completion event",
+                "quest " + std::to_string(step.QuestId) + " incomplete, no objective left");
+            return;
+        }
     }
     else
     {
