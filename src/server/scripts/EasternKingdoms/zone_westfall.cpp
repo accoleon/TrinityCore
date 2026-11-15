@@ -20,6 +20,7 @@
 #include "CreatureAIImpl.h"
 #include "DB2Stores.h"
 #include "Group.h"
+#include "Log.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
@@ -56,6 +57,7 @@ namespace Quests
 namespace AreaTriggers
 {
     static constexpr uint32 TwoShoedLouThugs = 5988;
+    static constexpr uint32 MortwakesTowerTop = 5994;
 }
 
 namespace Spells
@@ -693,6 +695,44 @@ class spell_westfall_aggro_hobo : public SpellScript
     }
 };
 
+// 79528 - Potion of Shrouding
+// A player who gains the aura while already standing in the Mortwake's Tower top floor areatrigger sends no
+// entry packet: run the trigger's script for them (the SmartTrigger evaluates its own conditions).
+class spell_westfall_potion_of_shrouding : public AuraScript
+{
+    static constexpr uint32 QuestSecretsOfTheTower = 26290;
+    static constexpr uint32 NpcShadowyFigure = 42662;
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player || !player->IsAlive() || player->GetQuestStatus(QuestSecretsOfTheTower) != QUEST_STATUS_INCOMPLETE)
+            return;
+
+        AreaTriggerEntry const* areaTrigger = sAreaTriggerStore.LookupEntry(AreaTriggers::MortwakesTowerTop);
+        if (!areaTrigger || !player->IsInAreaTrigger(areaTrigger))
+            return;
+
+        // One scene at a time: a Shadowy Figure this player summoned is still present.
+        std::list<Creature*> figures;
+        player->GetCreatureListWithEntryInGrid(figures, NpcShadowyFigure, 60.0f);
+        for (Creature* figure : figures)
+            if (figure->IsAlive() && figure->GetOwnerGUID() == player->GetGUID())
+            {
+                TC_LOG_INFO("scripts.westfall", "Potion of Shrouding on {} in areatrigger 5994: Shadowy Figure {} already present, no second scene", player->GetName(), figure->GetGUID().ToString());
+                return;
+            }
+
+        TC_LOG_INFO("scripts.westfall", "Potion of Shrouding on {} in areatrigger 5994: running the trigger script", player->GetName());
+        sScriptMgr->OnAreaTrigger(player, areaTrigger, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_westfall_potion_of_shrouding::AfterApply, EFFECT_0, SPELL_AURA_MOD_INVISIBILITY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 5988 - Areatrigger
 class at_westfall_two_shoed_lou_thugs : public AreaTriggerScript
 {
@@ -1066,4 +1106,5 @@ void AddSC_westfall()
     RegisterSpellScript(spell_westfall_livin_the_life_ping_figure);
     RegisterSpellScript(spell_westfall_summon_ragamuffin_looter);
     RegisterSpellScript(spell_westfall_aggro_hobo);
+    RegisterSpellScript(spell_westfall_potion_of_shrouding);
 }
