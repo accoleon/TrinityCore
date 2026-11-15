@@ -7038,23 +7038,53 @@ void BotQuestMgr::LoadStoppedBots()
     std::string escaped = build;
     CharacterDatabase.EscapeString(escaped);
 
-    // Each row of another build is released here (the DELETE below): one Pool.park.released per row.
+    // Each row of another build is released here (one Pool.park.released per row, deleted by guid below),
+    // except a step_kills_bot row whose guid was already released once at the same guide/step/quest
+    // (`bot_stop_release`): that row is kept (Pool.park.kept), so the bot is not sent back to die there again.
     uint32 stale = 0;
+    std::vector<uint64> released;
     if (QueryResult result = CharacterDatabase.Query(Trinity::StringFormat(
-            "SELECT guid, guide_key, step, reason, build FROM bot_stopped WHERE build <> '{}'", escaped).c_str()))
+            "SELECT guid, guide_key, step, reason, build, quest_id FROM bot_stopped WHERE build <> '{}'", escaped).c_str()))
     {
         do
         {
             Field* f = result->Fetch();
+            uint64 const guid = f[0].GetUInt64();
+            std::string const guide = f[1].GetString();
+            uint32 const step = f[2].GetUInt32();
+            std::string const reason = f[3].GetString();
+            std::string const stopBuild = f[4].GetString();
+            uint32 const questId = f[5].GetUInt32();
+            std::string guideEsc = guide;
+            CharacterDatabase.EscapeString(guideEsc);
+            if (reason == "step_kills_bot")
+            {
+                if (QueryResult rel = CharacterDatabase.Query(Trinity::StringFormat(
+                        "SELECT release_build FROM bot_stop_release WHERE guid = {} AND guide_key = '{}' AND step = {} AND quest_id = {}",
+                        guid, guideEsc, step, questId).c_str()))
+                {
+                    BotEvent("Pool", "park", "kept").By("framework").GuidCounter(guid).Str("reason", "step_kills_bot_repeat")
+                        .Str("guide", guide).UInt("step", step).UInt("quest_id", questId).Str("stop_reason", reason)
+                        .Str("stop_build", stopBuild).Str("release_build", (*rel)[0].GetString()).Emit();
+                    continue;
+                }
+                std::string reasonEsc = reason, stopEsc = stopBuild;
+                CharacterDatabase.EscapeString(reasonEsc);
+                CharacterDatabase.EscapeString(stopEsc);
+                CharacterDatabase.DirectExecute(Trinity::StringFormat(
+                    "REPLACE INTO bot_stop_release (guid, guide_key, step, quest_id, reason, stop_build, release_build) "
+                    "VALUES ({}, '{}', {}, {}, '{}', '{}', '{}')", guid, guideEsc, step, questId, reasonEsc, stopEsc, escaped).c_str());
+            }
             ++stale;
-            BotEvent("Pool", "park", "released").By("framework").GuidCounter(f[0].GetUInt64()).Str("reason", "build_changed")
-                .Str("guide", f[1].GetString()).UInt("step", f[2].GetUInt32()).Str("stop_reason", f[3].GetString())
-                .Str("stop_build", f[4].GetString()).Emit();
+            released.push_back(guid);
+            BotEvent("Pool", "park", "released").By("framework").GuidCounter(guid).Str("reason", "build_changed")
+                .Str("guide", guide).UInt("step", step).Str("stop_reason", reason)
+                .Str("stop_build", stopBuild).Emit();
         } while (result->NextRow());
     }
-    if (stale)
+    for (uint64 guid : released)
         CharacterDatabase.DirectExecute(Trinity::StringFormat(
-            "DELETE FROM bot_stopped WHERE build <> '{}'", escaped).c_str());
+            "DELETE FROM bot_stopped WHERE guid = {} AND build <> '{}'", guid, escaped).c_str());
     BotEvent("Debug", "startup", "stops_cleanup").By("framework").UInt("deleted", stale).Str("build", build).Emit();
 
     std::lock_guard<std::mutex> lock(_stopMutex);
@@ -7095,6 +7125,8 @@ uint32 BotQuestMgr::ResumeStopped(ObjectGuid guid, char const* why)
     }
     CharacterDatabase.DirectExecute(Trinity::StringFormat(
         "DELETE FROM bot_stopped WHERE guid = {}", guid.GetCounter()).c_str());
+    CharacterDatabase.DirectExecute(Trinity::StringFormat(
+        "DELETE FROM bot_stop_release WHERE guid = {}", guid.GetCounter()).c_str());
 
     SetOpenHint(guid.GetCounter(), "gm_resume", true);
 

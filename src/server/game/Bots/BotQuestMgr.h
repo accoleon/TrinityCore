@@ -221,7 +221,9 @@ public:
     void UpdateActivity(Player* bot);
 
     /// Item 775: the guide-step stops (`bot_stopped`). Boot: delete the rows another build
-    /// wrote (logged with their count) and load the rest. The pool does not log a stopped
+    /// wrote (Pool.park.released, count logged) and load the rest, except a `step_kills_bot` row whose bot
+    /// was already released at the same guide/step/quest (`bot_stop_release`, one row per bot, written at
+    /// that release, deleted by `.bots resume` and character delete): it is kept (Pool.park.kept). The pool does not log a stopped
     /// bot in; a manual `.bots login` brings it up idle (no route tick), stop kept.
     void LoadStoppedBots();
     /// Item 484: one boot pass - every `character_bot_route` row without a `step_order` (a cursor

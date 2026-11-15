@@ -1893,7 +1893,7 @@ void BotMgr::EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name
 
     CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
     for (CharacterDatabaseStatements stmtId : { CHAR_DEL_BOT_ROSTER, CHAR_DEL_CHARACTER_BOT_GOAL, CHAR_DEL_CHARACTER_BOT_ROUTE,
-        CHAR_DEL_CHARACTER_BOT_ROTATION, CHAR_DEL_BOT_STOPPED, CHAR_DEL_BOT_LEVEL_HISTORY,
+        CHAR_DEL_CHARACTER_BOT_ROTATION, CHAR_DEL_BOT_STOPPED, CHAR_DEL_BOT_STOP_RELEASE, CHAR_DEL_BOT_LEVEL_HISTORY,
         CHAR_DEL_BOT_ROUTE_HISTORY, CHAR_DEL_BOT_FIGHT_EVENTS, CHAR_DEL_BOT_FIGHTS })
     {
         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(stmtId);
