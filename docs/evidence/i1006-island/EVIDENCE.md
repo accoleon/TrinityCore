@@ -29,3 +29,22 @@ at z 1340.9; Sarsam's Travel rows over that run stay within z 1321.9..1340.9, no
 
 The hilltop acceptance (trip_close other than hop_failed, quest 28727 credit) has no walk to reach: the task stops
 after the trace for an island.
+
+## Run 2: island recovery (BotTravelMgr walk-stall branch)
+
+Rows: `key-rows-run2.txt` (event ids below); counts: `run2-counts.sh <bots-events.sqlite> 7500`.
+Staging: `.character level Sarsam 10`; quest 28727 was already complete from run 1's cave-floor kill, so
+`.bots quest Sarsam remove 28727` + `.bots quest Sarsam add 28727` reset it to 0/1; `.bots guide stage Sarsam 13`
+(the cursor skips 13's satisfied lines to step 32, Zygor 14) then `.bots place Sarsam 1 10899.0 917.0 1444.0`.
+Staging step_order 14 directly while the cursor already sits on index 32 clears the trip and the step then walks
+caller=quest with no trip, so the stall never fires; `.bots guide stage <bot> N` takes the Zygor step_order, not the
+cursor index (32 is index 71, a talk step in Shadowglen).
+
+| case | watchdog fired (island test) | island_recovery | trip_close | then |
+|---|---|---|---|---|
+| hearth ready | 7784 off_island searched=2773 us=766 | 7786 method=hearth home_us=338 cast_result=0 from (10901.3,920.4,1447.7) to/landed (10311.3,831.5,1326.6) ms=10049 | 7787 island_recovery | trip 8 from Shadowglen; one death to Webwood Spider 1986 (7936), revived in place (7938); 8044 objective 28727 0->1 at (10956.9,930.9,1340.6), 8046 step.done 32 |
+| hearth on cooldown | 8312 off_island searched=2771 us=688 | 8314 method=graveyard hearth_skip=cooldown to/landed (10384.8,811.5,1317.5) ms=290 | 8315 island_recovery | trip 12 from the graveyard; 8595 objective 28727 0->1 at (10968.1,942.7,1338.5), 8597 step.done 32, no death |
+
+No same-island stall was staged (no cheap staging found); no fired watchdog row this boot reads other than off_island.
+Travel.underworld.recovered: 0 rows this boot (RecoverUnderworld's chain is the shared BotSteer::SafeSpot +
+TeleportToSafeSpot, same order and same teleport).
