@@ -291,6 +291,12 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     if (sConfigMgr->GetBoolDefault("Bot.Vendor.Mount.Enabled", true) && UpdateCritical(bot, st, now))
         return true;
 
+    // Item 1069: no detour inside a dungeon for a bot with no group run there: its stop is a quest's scripted leg at the
+    // entrance (26320's Incense Burner at the Deadmines' portal). The detour to the Vend-O-Tron D-Luxe 24935 took Fanley
+    // across the entrance and its walk back crossed the exit trigger 119, out of the instance.
+    if (bot->GetMap()->IsDungeon() && !bot->GetGroup())
+        return false;
+
     float const range = sConfigMgr->GetFloatDefault("Bot.Vendor.DetourRange", 60.0f);
     uint32 const repairBelow = sConfigMgr->GetIntDefault("Bot.Vendor.RepairBelowPct", 90);
     uint32 const sellMin = std::max<uint32>(1, sConfigMgr->GetIntDefault("Bot.Vendor.SellMinItems", 1));
