@@ -1,0 +1,16 @@
+DEBUGLFGScripts::OnAddMember [Party-0-000000000002]: added [Player-1-0000000C] leader [Player-1-0000000C]
+DEBUGLFGScripts::OnAddMember [Party-0-000000000002]: added [Player-1-00000009] leader [Player-1-0000000C] gstate: 3, state: 5
+DEBUGLFGScripts::OnAddMember [Party-0-000000000002]: added [Player-1-0000000A] leader [Player-1-0000000C] gstate: 3, state: 5
+DEBUGLFGScripts::OnAddMember [Party-0-000000000002]: added [Player-1-0000000B] leader [Player-1-0000000C] gstate: 3, state: 5
+DEBUGLFGScripts::OnAddMember [Party-0-000000000002]: added [Player-1-00000011] leader [Player-1-0000000C] gstate: 3, state: 5
+INFO LFG group Party-0-000000000002 made for dungeon 12 (Stormwind Stockade): 5 members, raid no, raid difficulty 14, dungeon difficulty 1, 5 to teleport.
+DEBUGPlayer Halsey is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+DEBUGPlayer Fanley is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+DEBUGPlayer Kevyn is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+DEBUGKeeping Phillip in the group of dungeon 12: it already stands on the run's map 34 (true) and/or its teleport was still in flight (false), so the refused teleport stranded nothing.
+DEBUGPlayer Phillip is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 6
+DEBUGPlayer Yves is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+DEBUGPlayer Halsey entered map 34 instance 2 of its run: owned by Party-0-000000000002, its group Party-0-000000000002, valid for it: yes.
+DEBUGPlayer Fanley entered map 34 instance 2 of its run: owned by Party-0-000000000002, its group Party-0-000000000002, valid for it: yes.
+DEBUGPlayer Kevyn entered map 34 instance 2 of its run: owned by Party-0-000000000002, its group Party-0-000000000002, valid for it: yes.
+DEBUGPlayer Yves entered map 34 instance 2 of its run: owned by Party-0-000000000002, its group Party-0-000000000002, valid for it: yes.
