@@ -6073,6 +6073,10 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
         procVictim |= PROC_FLAG_TAKE_ANY_DAMAGE;
     }
 
+    // Item 1033: a health leech tick is a periodic hit like the damage tick's (`Bot.Debug.SpellHits`).
+    if (sBotCombatMetrics->IsSpellHitsEnabled())
+        sBotCombatMetrics->OnSpellHit(caster, target, GetId(), damage, absorb, resist, 0, crit, "periodic");
+
     int32 new_damage = Unit::DealDamage(caster, target, damage, &cleanDamage, DOT, GetSpellInfo()->GetSchoolMask(), GetSpellInfo(), false);
     Unit::ProcSkillsAndAuras(caster, target, procAttacker, procVictim, PROC_SPELL_TYPE_DAMAGE, PROC_SPELL_PHASE_HIT, hitMask, nullptr, &damageInfo, nullptr);
 

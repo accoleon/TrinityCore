@@ -5243,6 +5243,8 @@ namespace
         float hps = 0.0f;
         if (sBotTimeline->CachedEstimate(healer->GetGUID(), nowMs, hps))
             return hps;
+        uint32 best = 0;
+        float bestHeal = 0.0f;
         for (auto const& [spellId, playerSpell] : healer->GetSpellMap())
         {
             if (playerSpell.state == PLAYERSPELL_REMOVED || playerSpell.disabled)
@@ -5259,8 +5261,14 @@ namespace
             if (heal <= 0.0f)
                 continue;
             float const castS = std::max(1.5f, float(info->CalcCastTime()) / 1000.0f);
-            hps = std::max(hps, heal / castS);
+            if (heal / castS > hps)
+            {
+                hps = heal / castS;
+                best = info->Id;
+                bestHeal = heal;
+            }
         }
+        BotEvent("Combat", "timeline", "healer_estimate").Bot(healer).By("framework").Real("hps", hps).UInt("spell", best).Real("heal", bestHeal).Emit();
         sBotTimeline->StoreEstimate(healer->GetGUID(), nowMs, hps);
         return hps;
     }
@@ -5342,6 +5350,8 @@ namespace
                     periodMs = std::max<uint32>(periodMs, effect.ApplyAuraPeriod ? effect.ApplyAuraPeriod : 1000);
             }
             entry.PeriodMs = periodMs;
+            if (!members.empty())
+                entry.Interruptible = info->CanBeInterrupted(members.front(), enemy);
             bool const area = SpellHasAreaHit(enemy, info);
             for (Player* const member : members)
             {
