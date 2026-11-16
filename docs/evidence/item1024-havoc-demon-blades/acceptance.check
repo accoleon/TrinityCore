@@ -1,0 +1,6 @@
+# Item 1024: the Havoc rotation migration applied this boot, and no Demon's Bite is refused.
+# In this build the rotation casts and spellhits are bots-events.sqlite rows (Bots.log carries none), so the
+# counted acceptance is count.py's output (level35.out / level24.out); these lines are what `check` can read.
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_11_16_02_characters_bot_rotation_havoc_demon_blades.sql' AND state = 'RELEASED'" == 1
+log Bots.log "REFUSED" == 0
+log Server.log "SPELL_FAILED_CASTER_AURASTATE" == 0
