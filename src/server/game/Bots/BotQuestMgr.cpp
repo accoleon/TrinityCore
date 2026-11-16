@@ -16683,14 +16683,17 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         bot->SetInFront(target);
         targets.SetUnitTarget(target);
     }
-    bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
+    SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
     if (interactionObjective)
         InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
-            .UInt("spell", spellId).Str("why", "spell_conditions_name_creature").Emit();
+            .UInt("spell", spellId).UInt("cast_result", uint32(result)).Str("why", "spell_conditions_name_creature").Emit();
     else
         InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
-            .UInt("spell", spellId).Str("why", "spell_makes_objective_item").UInt("objective_item", objectiveItemId).Emit();
-    RefreshStepBudget(state, now);
+            .UInt("spell", spellId).UInt("cast_result", uint32(result)).Str("why", "spell_makes_objective_item").UInt("objective_item", objectiveItemId).Emit();
+    uint32 const stepBefore = state.Step;
+    NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
+    if (state.Step == stepBefore && state.ItemUseFails < SELF_BUFF_MAX_FAILS)
+        RefreshStepBudget(state, now);
     return true;
 }
 
@@ -17924,6 +17927,29 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     return true;
 }
 
+/// Item 1021: count the core's refusals of a quest item used on its target; the step fails with
+/// PROBLEM_ITEM_USE_REFUSED after SELF_BUFF_MAX_FAILS consecutive non-transient ones.
+void BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result)
+{
+    if (state.ItemUseStep != state.Step || state.ItemUseKey != state.EvStepOpenMs)
+    {
+        state.ItemUseStep = state.Step;
+        state.ItemUseKey = state.EvStepOpenMs;
+        state.ItemUseFails = 0;
+    }
+    if (result == SPELL_CAST_OK)
+    {
+        state.ItemUseFails = 0;
+        return;
+    }
+    if (IsTransientItemUseResult(result) || ++state.ItemUseFails < SELF_BUFF_MAX_FAILS)
+        return;
+    std::string const detail = "item " + std::to_string(itemId) + " (spell " + std::to_string(spellId) + ") on " + std::to_string(targetEntry)
+        + " refused by the core " + std::to_string(state.ItemUseFails) + " time(s) in a row: SpellCastResult " + std::to_string(uint32(result));
+    RecordProblem(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
+    FailStep(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
+}
+
 bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId)
 {
     if (!bot || !questId)
@@ -18082,26 +18108,11 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             else if (target->IsGameObject())
                 targets.SetGOTarget(target->ToGameObject());
 
-            if (state.ItemUseStep != state.Step || state.ItemUseKey != state.EvStepOpenMs)
-            {
-                state.ItemUseStep = state.Step;
-                state.ItemUseKey = state.EvStepOpenMs;
-                state.ItemUseFails = 0;
-            }
             SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
             InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item")
                 .UInt("item", item->GetEntry()).UInt("spell", spellId).UInt("cast_result", uint32(result))
                 .Bool("guide_item", item->GetEntry() == guideItemId).Emit();
-            if (result == SPELL_CAST_OK)
-                state.ItemUseFails = 0;
-            else if (!IsTransientItemUseResult(result) && ++state.ItemUseFails >= SELF_BUFF_MAX_FAILS)
-            {
-                std::string const detail = "item " + std::to_string(item->GetEntry()) + " (spell " + std::to_string(spellId)
-                    + ") on " + std::to_string(target->GetEntry()) + " refused by the core " + std::to_string(state.ItemUseFails)
-                    + " time(s) in a row: SpellCastResult " + std::to_string(uint32(result));
-                RecordProblem(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
-                FailStep(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
-            }
+            NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
         }
         return true;
     }
