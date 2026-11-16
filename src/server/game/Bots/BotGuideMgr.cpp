@@ -37,6 +37,7 @@
 #include "PathGenerator.h"
 #include "Timer.h"
 #include "BotRouter.h"
+#include "BotDungeonMgr.h"
 #include "BotTravelMgr.h"
 #include "Player.h"
 #include "StringConvert.h"
@@ -1818,22 +1819,61 @@ namespace
         }
     }
 
+    /// A NORMAL navmesh walk from \a from to \a to that ends within 3 yd of it: its length, else infinity.
+    float WalkLength(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to)
+    {
+        PathGenerator path(bot);
+        path.CalculatePath(from.x, from.y, from.z, to.x, to.y, to.z, false);
+        Movement::PointsArray const& pts = path.GetPath();
+        if (path.GetPathType() != PATHFIND_NORMAL || pts.empty() || (pts.back() - to).length() > 3.0f)
+            return std::numeric_limits<float>::infinity();
+        float len = 0.0f;
+        for (size_t i = 1; i < pts.size(); ++i)
+            len += (pts[i] - pts[i - 1]).length();
+        return len;
+    }
+
     /// The floor of \a floors the navmesh walks \a bot to from \a origin (WalkOrigin) - of several, the shortest walk;
     /// false when the navmesh reaches none of them (a deck reached only by a teleporter).
+    /// Item 1069: a walk may cross one authored open-world traversal link the steering crosses too (BotSteer's
+    /// PlanNavLink: `walk` both ways when two-way, `drop` from -> to): the walk to its near mouth, the link, and the walk
+    /// from its far mouth. The Defias Hideout's wooden planks join the mine path to the cellar; on the navmesh alone the
+    /// cellar floor of 'Follow the path' (Westfall order 76) was unreachable and the pit under the planks was chosen.
     bool FindWalkableFloor(Player* bot, G3D::Vector3 const& origin, float x, float y, std::vector<float> const& floors, float& floorZ)
     {
+        constexpr float LINK_CONSIDER_YD = 80.0f;
+        std::vector<BotDungeonMgr::NavLink> links;
+        if (!bot->GetMap()->Instanceable())
+            for (BotDungeonMgr::NavLink const& link : sBotDungeonMgr->CopyNavLinks(bot->GetMapId()))
+                if (link.Kind == "walk" || link.Kind == "drop")
+                    links.push_back(link);
+
         float best = std::numeric_limits<float>::infinity();
         for (float const h : floors)
         {
-            PathGenerator path(bot);
-            path.CalculatePath(origin.x, origin.y, origin.z, x, y, h, false);
-            Movement::PointsArray const& pts = path.GetPath();
-            if (path.GetPathType() != PATHFIND_NORMAL || pts.empty()
-                || (pts.back() - G3D::Vector3(x, y, h)).length() > 3.0f)
-                continue;
-            float len = 0.0f;
-            for (size_t i = 1; i < pts.size(); ++i)
-                len += (pts[i] - pts[i - 1]).length();
+            G3D::Vector3 const target(x, y, h);
+            float len = WalkLength(bot, origin, target);
+            if (!std::isfinite(len))
+            {
+                for (BotDungeonMgr::NavLink const& link : links)
+                {
+                    G3D::Vector3 const a(link.Ax, link.Ay, link.Az), b(link.Bx, link.By, link.Bz);
+                    auto viaLink = [&](G3D::Vector3 const& nearMouth, G3D::Vector3 const& farMouth)
+                    {
+                        if ((nearMouth - origin).length() > LINK_CONSIDER_YD || (farMouth - target).length() > LINK_CONSIDER_YD)
+                            return;
+                        float const toMouth = WalkLength(bot, origin, nearMouth);
+                        if (!std::isfinite(toMouth))
+                            return;
+                        float const fromMouth = WalkLength(bot, farMouth, target);
+                        if (std::isfinite(fromMouth))
+                            len = std::min(len, toMouth + (farMouth - nearMouth).length() + fromMouth);
+                    };
+                    viaLink(a, b);
+                    if (link.Bidirectional && link.Kind != "drop")
+                        viaLink(b, a);
+                }
+            }
             if (len < best)
             {
                 best = len;
