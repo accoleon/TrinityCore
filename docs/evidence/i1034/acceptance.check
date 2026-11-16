@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_16_04_world_i1034_defensive_stance_script.sql' AND state='RELEASED'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_11_16_04_characters_bot_rotation_i1034_defensive_stance.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=386208 AND ScriptName='spell_warr_defensive_stance'" == 1
+log DBErrors.log "386208" == 0
+log Server.log "386208.*REFUSED" == 0
+log Bots.log "386208.*REFUSED" == 0
