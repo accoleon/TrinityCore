@@ -2319,9 +2319,14 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
         // The hop is ridden the way a player mounts before a run: summon the mount (TryStartMount's rule: level,
         // outdoors, the area's flags, a ride that beats the walk) - a fly hop needs it for MoveToArriving's TryFlyTo.
-        // Item 1066: a mount refused indoors is tried again the tick the bot is outdoors (a player mounts on the doorstep),
-        // not ROUTED_MOUNT_RETRY_MS later - by then the walk has carried the bot through whatever stands outside the door.
-        bool const outdoorsNow = trip.MountIndoors && !bot->IsMounted() && bot->IsOutdoors();
+        // Item 1066: an unmounted bot seen indoors is tried again the tick it is outdoors (a player mounts on the doorstep),
+        // not ROUTED_MOUNT_RETRY_MS after its last try - by then the walk has carried it through whatever stands outside
+        // the door. Every indoor tick sets the latch: a try at an open spot inside (a ruined tower's floor under the sky)
+        // that is refused as not worth it clears it, and the next indoor tick sets it again.
+        bool const outdoors = bot->IsOutdoors();
+        if (!outdoors && !bot->IsMounted())
+            trip.MountIndoors = true;
+        bool const outdoorsNow = trip.MountIndoors && outdoors && !bot->IsMounted();
         if (!held && !bot->IsMounted() && (outdoorsNow || now - trip.MountMs > ROUTED_MOUNT_RETRY_MS))
         {
             trip.MountMs = now;
