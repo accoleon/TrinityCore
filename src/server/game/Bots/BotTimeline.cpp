@@ -29,7 +29,6 @@ namespace
     constexpr uint32 FIGHT_QUIET_MS = 3000;
     // `Combat.timeline.deadly` repeats at this period while a member stays deadly.
     constexpr uint32 DEADLY_REPEAT_MS = 2000;
-    constexpr uint32 ESTIMATE_KEEP_MS = 5000;
 
     using Entry = BotTimeline::Entry;
 
@@ -194,13 +193,12 @@ void BotTimeline::Publish(ListPtr list)
 
     // The projection against what happened: each member's projected health at the horizon and its lowest point,
     // with its actual health now (a reader pairs a sample with the one nearest `horizon_ms` later).
-    if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) && (!list->Entries.empty() || !list->Members.empty()))
+    if (!list->Entries.empty() && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
         for (Member const& member : list->Members)
-            if (!list->Entries.empty())
-                BotEvent("Debug", "timeline", "sample").By("framework").UInt("party", list->Key.GetCounter()).Str("member", member.Name)
+            BotEvent("Debug", "timeline", "sample").By("framework").UInt("party", list->Key.GetCounter()).Str("member", member.Name)
                     .UInt("built_ms", list->BuiltMs).UInt("horizon_ms", _horizonMs).Real("projected_pct", member.ProjectionPct)
                     .Real("lowest_pct", member.LowestPct).Real("hp_pct", double(member.Health) * 100.0 / double(std::max<uint64>(1, member.MaxHealth)))
-                    .Bool("deadly", member.Deadly).Str("healing_source", member.HealSource).Emit();
+                    .Bool("deadly", member.Deadly).Str("healing_source", member.HealSource).Real("healing", member.Healing).Emit();
 
     for (uint32 index : emitDeadly)
     {
@@ -214,7 +212,7 @@ void BotTimeline::Publish(ListPtr list)
             .Real("projection_pct", member.ProjectionPct).Real("lowest_pct", member.LowestPct)
             .Real("hp_pct", double(member.Health) * 100.0 / double(std::max<uint64>(1, member.MaxHealth)))
             .Real("damage", member.DamageWithinHorizon).Real("deliverable_healing", member.Healing).Str("healing_source", member.HealSource)
-            .UInt("healers", member.Healers).UInt("horizon_ms", list->HorizonMs).Str("drivers", drivers).Emit();
+            .Str("heal_parts", PartsText(member)).UInt("healers", member.Healers).UInt("horizon_ms", list->HorizonMs).Str("drivers", drivers).Emit();
     }
 }
 
@@ -240,7 +238,6 @@ void BotTimeline::Sweep(uint32 nowMs)
             }
         // Drop the lists of parties that left (a list nobody read for a minute).
         std::erase_if(_fights, [nowMs](auto const& e) { return !e.second.Active && (!e.second.Last || nowMs - e.second.Last->BuiltMs > 60000); });
-        std::erase_if(_estimates, [nowMs](auto const& e) { return nowMs - e.second.first > 30000; });
         for (auto it = _heals.begin(); it != _heals.end();)
         {
             auto& events = it->second;
@@ -275,11 +272,20 @@ std::string BotTimeline::Describe(std::vector<ListPtr> const& lists, uint32 nowM
             std::string drivers;
             for (uint32 driver : member.Drivers)
                 drivers += Trinity::StringFormat("{}#{}", drivers.empty() ? "" : ",", driver);
-            text += Trinity::StringFormat(" {{member {} hp {}/{} damage {:.0f} healing {:.0f} ({}, {} healers) projection {:.1f}% lowest {:.1f}% deadly {} drivers [{}]}}",
+            text += Trinity::StringFormat(" {{member {} hp {}/{} damage {:.0f} healing {:.0f} ({}, {} healers) projection {:.1f}% lowest {:.1f}% deadly {} drivers [{}] parts [{}]}}",
                 member.Name, member.Health, member.MaxHealth, member.DamageWithinHorizon, member.Healing, member.HealSource, member.Healers,
-                member.ProjectionPct, member.LowestPct, member.Deadly ? 1 : 0, drivers);
+                member.ProjectionPct, member.LowestPct, member.Deadly ? 1 : 0, drivers, PartsText(member));
         }
     }
+    return text;
+}
+
+std::string BotTimeline::PartsText(Member const& member)
+{
+    std::string text;
+    for (HealPart const& part : member.Parts)
+        text += Trinity::StringFormat("{}{} {} {} '{}' {:.0f} at {} ms{}", text.empty() ? "" : "; ", part.Kind, part.Healer, part.SpellId,
+            part.SpellName, part.Amount, part.AtMs, part.Ticks > 1 ? Trinity::StringFormat(" ({} ticks)", part.Ticks) : std::string());
     return text;
 }
 
@@ -295,38 +301,15 @@ void BotTimeline::OnHealDone(ObjectGuid healer, ObjectGuid target, uint64 amount
         std::erase_if(events, [&](HealEvent const& e) { return now - e.Ms > _healWindowMs; });
 }
 
-bool BotTimeline::MeasuredHealing(ObjectGuid healer, ObjectGuid target, uint32 nowMs, uint32 windowMs, uint64& amount, uint32& coveredMs) const
+bool BotTimeline::MeasuredHealing(ObjectGuid healer, ObjectGuid target, uint32 nowMs, uint32 windowMs, uint64& amount) const
 {
     std::lock_guard<std::mutex> lock(_lock);
     auto const itr = _heals.find({ healer, target });
     if (itr == _heals.end())
         return false;
     amount = 0;
-    uint32 oldest = nowMs;
     for (HealEvent const& event : itr->second)
         if (nowMs - event.Ms <= windowMs)
-        {
             amount += event.Amount;
-            oldest = std::min(oldest, event.Ms);
-        }
-    if (!amount)
-        return false;
-    coveredMs = nowMs - oldest;
-    return true;
-}
-
-bool BotTimeline::CachedEstimate(ObjectGuid healer, uint32 nowMs, float& hps) const
-{
-    std::lock_guard<std::mutex> lock(_lock);
-    auto const itr = _estimates.find(healer);
-    if (itr == _estimates.end() || nowMs - itr->second.first > ESTIMATE_KEEP_MS)
-        return false;
-    hps = itr->second.second;
-    return true;
-}
-
-void BotTimeline::StoreEstimate(ObjectGuid healer, uint32 nowMs, float hps)
-{
-    std::lock_guard<std::mutex> lock(_lock);
-    _estimates[healer] = { nowMs, hps };
+    return amount > 0;
 }

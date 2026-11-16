@@ -5237,40 +5237,217 @@ namespace
         return target.Total * float(within) / float(hits);
     }
 
-    /// A healer's best sustained single-target healing per second from its heal spells (SpellInfo), cached.
-    float EstimateHealerHps(Player* healer, uint32 nowMs)
+    /// One heal a party healer's cast in progress (or a hot/shield already on a member) lands on one member.
+    struct HealHit
     {
-        float hps = 0.0f;
-        if (sBotTimeline->CachedEstimate(healer->GetGUID(), nowMs, hps))
-            return hps;
-        uint32 best = 0;
-        float bestHeal = 0.0f;
-        for (auto const& [spellId, playerSpell] : healer->GetSpellMap())
+        Player* Member = nullptr;
+        float Amount = 0.0f;
+        uint32 AtMs = 0;
+        bool Shield = false;
+        uint32 Ticks = 1;
+        uint32 HealSpell = 0;           // the spell whose effect heals (a triggered spell differs from the cast)
+        uint32 PeriodMs = 0;            // a hot's tick period
+    };
+
+    /// The members one effect of \a healer's \a info reaches: the cast's unit target for a single-target effect, the
+    /// members inside the radius of the centre for an area effect (capped by the spell's target cap) and the chain's
+    /// jumps (`ChainTargets`, each within the radius of the one before) for a chain effect. Chain jumps come in
+    /// order, so the caller scales each by `ChainAmplitude`.
+    std::vector<Player*> ResolveHealTargets(Player* healer, SpellInfo const* info, SpellEffectInfo const& effect, Unit* explicitTarget,
+        std::vector<Player*> const& members)
+    {
+        std::vector<Player*> out;
+        bool const useB = effect.TargetB.GetTarget() != 0;
+        SpellImplicitTargetInfo const& pick = useB ? effect.TargetB : effect.TargetA;
+        if (!pick.GetTarget())
+            return out;
+        SpellTargetIndex const index = useB ? SpellTargetIndex::TargetB : SpellTargetIndex::TargetA;
+        bool const fromCaster = pick.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER
+            || (useB && effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER && !explicitTarget);
+        Unit* const centre = fromCaster || !explicitTarget ? static_cast<Unit*>(healer) : explicitTarget;
+        auto const isMember = [&](Unit* unit) -> Player*
         {
-            if (playerSpell.state == PLAYERSPELL_REMOVED || playerSpell.disabled)
-                continue;
-            SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
-            if (!info || info->IsPassive() || !info->IsPositive())
-                continue;
-            if (std::max(info->RecoveryTime, info->CategoryRecoveryTime) > 3000)
-                continue;
-            float heal = 0.0f;
-            for (SpellEffectInfo const& effect : info->GetEffects())
-                if (effect.IsEffect(SPELL_EFFECT_HEAL))
-                    heal += float(healer->SpellHealingBonusDone(healer, info, effect.CalcValue(healer), HEAL, effect));
-            if (heal <= 0.0f)
-                continue;
-            float const castS = std::max(1.5f, float(info->CalcCastTime()) / 1000.0f);
-            if (heal / castS > hps)
+            for (Player* const member : members)
+                if (member == unit)
+                    return member;
+            return nullptr;
+        };
+        switch (pick.GetSelectionCategory())
+        {
+            case TARGET_SELECT_CATEGORY_AREA:
+            case TARGET_SELECT_CATEGORY_CONE:
             {
-                hps = heal / castS;
-                best = info->Id;
-                bestHeal = heal;
+                float const radius = effect.CalcRadius(healer, index).Max;
+                if (radius <= 0.0f)
+                    return out;
+                for (Player* const member : members)
+                    if (centre->IsWithinDist(member, radius, true))
+                        out.push_back(member);
+                std::sort(out.begin(), out.end(), [centre, explicitTarget](Player* a, Player* b)
+                {
+                    if ((a == explicitTarget) != (b == explicitTarget))
+                        return a == explicitTarget;
+                    return centre->GetExactDistSq(a) < centre->GetExactDistSq(b);
+                });
+                if (info->MaxAffectedTargets && out.size() > info->MaxAffectedTargets)
+                    out.resize(info->MaxAffectedTargets);
+                return out;
+            }
+            default:
+                break;
+        }
+        if (pick.GetTarget() == TARGET_UNIT_TARGET_CHAINHEAL_ALLY || effect.ChainTargets > 1)
+        {
+            {
+                Player* current = isMember(explicitTarget);
+                if (!current)
+                    return out;
+                float const radius = std::max(effect.CalcRadius(healer, index).Max, 0.0f);
+                uint32 const count = uint32(std::max(1, effect.ChainTargets));
+                out.push_back(current);
+                while (out.size() < count)
+                {
+                    Player* next = nullptr;
+                    float best = radius * radius;
+                    for (Player* const member : members)
+                    {
+                        if (std::find(out.begin(), out.end(), member) != out.end())
+                            continue;
+                        float const distSq = current->GetExactDistSq(member);
+                        if (distSq <= best)
+                        {
+                            best = distSq;
+                            next = member;
+                        }
+                    }
+                    if (!next)
+                        break;
+                    out.push_back(next);
+                    current = next;
+                }
+                return out;
             }
         }
-        BotEvent("Combat", "timeline", "healer_estimate").Bot(healer).By("framework").Real("hps", hps).UInt("spell", best).Real("heal", bestHeal).Emit();
-        sBotTimeline->StoreEstimate(healer->GetGUID(), nowMs, hps);
-        return hps;
+        if (fromCaster)
+        {
+            if (Player* const self = isMember(healer))
+                out.push_back(self);
+        }
+        else if (Player* const target = isMember(explicitTarget))
+            out.push_back(target);
+        return out;
+    }
+
+    bool IsHealEffect(SpellEffectInfo const& effect)
+    {
+        return effect.IsEffect(SPELL_EFFECT_HEAL) || effect.IsEffect(SPELL_EFFECT_HEAL_PCT);
+    }
+
+    bool SpellHealsOrShields(SpellInfo const* info, uint32 depth = 0)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (IsHealEffect(effect) || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL || effect.ApplyAuraName == SPELL_AURA_SCHOOL_ABSORB)))
+                return true;
+            if (depth < 2 && effect.TriggerSpell
+                && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE)
+                    || (effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL)))
+                if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE))
+                    if (SpellHealsOrShields(triggered, depth + 1))
+                        return true;
+        }
+        return false;
+    }
+
+    /// What \a info, cast by \a healer on \a explicitTarget and landing \a landMs from now (\a remainingMs of a channel
+    /// or cast bar left), does for the party: every heal effect on the members it reaches (a chain jump scaled by the
+    /// chain amplitude), the hot ticks and shield an applied aura holds inside \a horizonMs, and what a triggered spell
+    /// or a periodic trigger (a channel's tick) does in turn. \a chance scales a proc's expected amount.
+    void CollectHealEffects(Player* healer, SpellInfo const* info, Unit* explicitTarget, std::vector<Player*> const& members,
+        uint32 landMs, uint32 remainingMs, bool channeled, uint32 horizonMs, float chance, uint32 depth, std::vector<HealHit>& out)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            bool const hot = effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL;
+            bool const shield = effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_SCHOOL_ABSORB;
+            bool const periodicTrigger = effect.IsAura() && effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL && effect.TriggerSpell;
+            bool const trigger = effect.TriggerSpell && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE));
+            if (periodicTrigger)
+            {
+                SpellInfo const* const triggered = depth < 2 ? sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE) : nullptr;
+                if (!triggered || !SpellHealsOrShields(triggered, depth + 1))
+                    continue;
+                uint32 const period = std::max<uint32>(1, effect.ApplyAuraPeriod);
+                uint32 const span = channeled ? remainingMs : uint32(std::max<int32>(0, info->GetMaxDuration()));
+                for (uint32 tick = period; tick <= span && landMs + tick <= horizonMs; tick += period)
+                    CollectHealEffects(healer, triggered, explicitTarget, members, landMs + tick, 0, false, horizonMs, chance, depth + 1, out);
+                continue;
+            }
+            if (trigger)
+            {
+                if (SpellInfo const* const triggered = depth < 2 ? sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE) : nullptr)
+                    if (SpellHealsOrShields(triggered, depth + 1))
+                        CollectHealEffects(healer, triggered, explicitTarget, members, landMs, 0, false, horizonMs, chance, depth + 1, out);
+                continue;
+            }
+            if (!IsHealEffect(effect) && !hot && !shield)
+                continue;
+            std::vector<Player*> const victims = ResolveHealTargets(healer, info, effect, explicitTarget, members);
+            float const amplitude = effect.ChainAmplitude > 0.0f ? effect.ChainAmplitude : 1.0f;
+            float scale = 1.0f;
+            SpellImplicitTargetInfo const& chainPick = effect.TargetB.GetTarget() ? effect.TargetB : effect.TargetA;
+            bool const chain = chainPick.GetTarget() == TARGET_UNIT_TARGET_CHAINHEAL_ALLY || (effect.ChainTargets > 1 && !chainPick.IsArea());
+            for (Player* const victim : victims)
+            {
+                float amount;
+                if (effect.IsEffect(SPELL_EFFECT_HEAL_PCT))
+                    amount = float(victim->CountPctFromMaxHealth(float(effect.CalcValue(healer))));
+                else
+                {
+                    int32 value = healer->SpellHealingBonusDone(victim, info, effect.CalcValue(healer), hot ? DOT : HEAL, effect);
+                    value = victim->SpellHealingBonusTaken(healer, info, value, hot ? DOT : HEAL);
+                    amount = float(std::max(0, value));
+                }
+                amount *= scale * chance;
+                if (chain)
+                    scale *= amplitude;
+                if (amount <= 0.0f)
+                    continue;
+                if (hot)
+                {
+                    uint32 const period = std::max<uint32>(1, effect.ApplyAuraPeriod);
+                    uint32 const duration = uint32(std::max<int32>(0, info->GetMaxDuration()));
+                    uint32 ticks = 0;
+                    for (uint32 tick = period; tick <= duration && landMs + tick <= horizonMs; tick += period)
+                        ++ticks;
+                    if (ticks)
+                        out.push_back({ victim, amount * float(ticks), landMs + period, false, ticks, info->Id, period });
+                }
+                else
+                    out.push_back({ victim, amount, landMs, shield, 1, info->Id, 0 });
+            }
+        }
+        if (depth)
+            return;
+        // The talent-added heals: an aura on the healer that procs a heal off this spell's family, as the
+        // proc system would fire it, at the proc's chance.
+        for (AuraType const type : { SPELL_AURA_PROC_TRIGGER_SPELL, SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE })
+            for (AuraEffect const* const auraEffect : healer->GetAuraEffectsByType(type))
+            {
+                SpellProcEntry const* const proc = sSpellMgr->GetSpellProcEntry(auraEffect->GetSpellInfo());
+                if (!proc || !proc->SpellFamilyName || proc->SpellFamilyName != info->SpellFamilyName || !(proc->SpellFamilyMask & info->SpellFamilyFlags))
+                    continue;
+                if (!(proc->ProcFlags & (PROC_FLAG_DEAL_HELPFUL_SPELL | PROC_FLAG_DEAL_HELPFUL_ABILITY | PROC_FLAG_DEAL_HELPFUL_PERIODIC)))
+                    continue;
+                if (!auraEffect->GetSpellEffectInfo().TriggerSpell)
+                    continue;
+                SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(auraEffect->GetSpellEffectInfo().TriggerSpell, DIFFICULTY_NONE);
+                if (!triggered || !SpellHealsOrShields(triggered))
+                    continue;
+                float const procChance = proc->Chance > 0.0f ? proc->Chance : float(auraEffect->GetSpellInfo()->ProcChance);
+                float const factor = procChance > 0.0f ? std::min(procChance, 100.0f) / 100.0f : 1.0f;
+                CollectHealEffects(healer, triggered, explicitTarget, members, landMs, 0, false, horizonMs, chance * factor, depth + 1, out);
+            }
     }
 
     /// One party's list on one map: the enemy casts in progress and predicted, the melee streams, and each member's
@@ -5537,7 +5714,46 @@ namespace
 
         // The survival projection of every member over the horizon.
         uint32 const survivalMs = sBotTimeline->HorizonMs();
+        uint32 const windowMs = sBotTimeline->HealWindowMs();
         float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+        // A healer counts for a member while it is alive, inside Bot.Heal.Range, in line of sight and holds 10% mana.
+        auto const canHeal = [range](Player* healer, Player* member)
+        {
+            if (!healer->IsAlive() || !healer->IsWithinDistInMap(member, range) || !healer->IsWithinLOSInMap(member))
+                return false;
+            int32 const maxMana = healer->GetMaxPower(POWER_MANA);
+            return !maxMana || healer->GetPower(POWER_MANA) * 10 >= int32(maxMana);
+        };
+
+        // (a) Each party healer's heal cast in progress: the members it reaches and what it lands on each.
+        struct CastHit { Player* Healer; HealHit Hit; SpellInfo const* Cast; };
+        std::vector<CastHit> castHits;
+        for (Player* const healer : members)
+        {
+            if (!sBotRotationMgr->IsPartyHealer(healer))
+                continue;
+            for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+            {
+                Spell* const spell = healer->GetCurrentSpell(type);
+                if (!spell)
+                    continue;
+                SpellState const state = spell->getState();
+                if (state != SPELL_STATE_PREPARING && state != SPELL_STATE_CHANNELING)
+                    continue;
+                SpellInfo const* const info = spell->GetSpellInfo();
+                if (!SpellHealsOrShields(info))
+                    continue;
+                uint32 const remaining = uint32(std::max<int32>(0, spell->GetTimer()));
+                bool const channeled = type == CURRENT_CHANNELED_SPELL;
+                std::vector<HealHit> hits;
+                CollectHealEffects(healer, info, spell->m_targets.GetUnitTarget(), members, channeled ? 0 : remaining, remaining, channeled,
+                    survivalMs, 1.0f, 0, hits);
+                for (HealHit const& hit : hits)
+                    if (canHeal(healer, hit.Member))
+                        castHits.push_back({ healer, hit, info });
+            }
+        }
+
         for (Player* const member : members)
         {
             TL::Member projection;
@@ -5546,8 +5762,9 @@ namespace
             projection.Health = member->GetHealth();
             projection.MaxHealth = std::max<uint64>(1, member->GetMaxHealth());
 
-            struct Hit { uint32 Entry; uint32 TargetIndex; uint32 FirstMs; uint32 LastMs; float Damage; };
-            std::vector<Hit> hits;
+            // The damage landing on the member, hit by hit at its land time.
+            struct Ev { uint32 Ms; int32 Kind; float Amount; int32 Entry; uint32 TargetIndex; };   // Kind: 0 damage, 1 heal, 2 shield
+            std::vector<Ev> events;
             for (uint32 i = 0; i < list->Entries.size(); ++i)
             {
                 TL::Entry const& entry = list->Entries[i];
@@ -5556,65 +5773,178 @@ namespace
                     TL::Target const& target = entry.Targets[t];
                     if (target.Member != member->GetGUID())
                         continue;
-                    float const damage = TimelineDamageWithin(entry, target, 0, survivalMs, periodicCounting);
-                    if (damage <= 0.0f)
-                        continue;
-                    uint32 const first = entry.SpellId ? std::min(survivalMs, periodicCounting && target.Hits >= 1.5f ? target.TickStartMs : target.ImpactMs) : entry.DueMs;
-                    uint32 const last = entry.SpellId ? std::min(survivalMs, first + (periodicCounting ? target.DurationMs : 0)) : survivalMs;
-                    hits.push_back({ i, t, first, last, damage });
+                    if (!entry.SpellId)
+                    {
+                        if (!entry.InRange || target.HitDamage <= 0.0f)
+                            continue;
+                        for (uint32 at = entry.DueMs; at <= survivalMs; at += std::max<uint32>(1, entry.IntervalMs))
+                            events.push_back({ at, 0, target.HitDamage, int32(i), t });
+                    }
+                    else if (!periodicCounting)
+                    {
+                        if (target.ImpactMs <= survivalMs && target.HitDamage > 0.0f)
+                            events.push_back({ target.ImpactMs, 0, target.HitDamage, int32(i), t });
+                    }
+                    else if (target.Hits < 1.5f)
+                    {
+                        if (target.ImpactMs <= survivalMs && target.Total > 0.0f)
+                            events.push_back({ target.ImpactMs, 0, target.Total, int32(i), t });
+                    }
+                    else
+                    {
+                        uint32 const hits = uint32(std::lround(target.Hits));
+                        uint32 const interval = target.DurationMs / std::max<uint32>(1, hits);
+                        for (uint32 k = 0; k < hits; ++k)
+                        {
+                            uint32 const at = target.TickStartMs + k * interval;
+                            if (at <= survivalMs && target.Total > 0.0f)
+                                events.push_back({ at, 0, target.Total / float(hits), int32(i), t });
+                        }
+                    }
                 }
             }
-            std::sort(hits.begin(), hits.end(), [](Hit const& a, Hit const& b) { return a.LastMs < b.LastMs; });
 
-            // The healing the party's healers deliver to the member.
-            float rate = 0.0f;
-            bool measuredAny = false;
+            auto const addPart = [&](char const* kind, std::string const& healer, uint32 spell, std::string const& name, float amount, uint32 at, uint32 ticks)
+            {
+                TL::HealPart part;
+                part.Kind = kind;
+                part.Healer = healer;
+                part.SpellId = spell;
+                part.SpellName = name;
+                part.Amount = amount;
+                part.AtMs = at;
+                part.Ticks = ticks;
+                projection.Healing += amount;
+                projection.Parts.push_back(std::move(part));
+            };
+            std::vector<ObjectGuid> healersCounted;
+            auto const countHealer = [&](Player* healer)
+            {
+                if (std::find(healersCounted.begin(), healersCounted.end(), healer->GetGUID()) == healersCounted.end())
+                    healersCounted.push_back(healer->GetGUID());
+            };
+
+            // (a) casts in progress that reach the member
+            for (CastHit const& castHit : castHits)
+            {
+                if (castHit.Hit.Member != member)
+                    continue;
+                std::string name = (*castHit.Cast->SpellName)[LOCALE_enUS];
+                if (castHit.Hit.HealSpell != castHit.Cast->Id)
+                    name += Trinity::StringFormat(" via {}", castHit.Hit.HealSpell);
+                addPart(castHit.Hit.Shield ? "shield" : "cast", castHit.Healer->GetName(), castHit.Cast->Id, name, castHit.Hit.Amount, castHit.Hit.AtMs, castHit.Hit.Ticks);
+                countHealer(castHit.Healer);
+                if (castHit.Hit.Shield)
+                    events.push_back({ castHit.Hit.AtMs, 2, castHit.Hit.Amount, -1, 0 });
+                else
+                    for (uint32 k = 0; k < castHit.Hit.Ticks; ++k)
+                        events.push_back({ castHit.Hit.AtMs + k * castHit.Hit.PeriodMs, 1, castHit.Hit.Amount / float(castHit.Hit.Ticks), -1, 0 });
+            }
+
+            // (b) hot ticks and absorb shields already on the member
+            for (AuraEffect const* const auraEffect : member->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
+            {
+                Player* caster = nullptr;
+                for (Player* const candidate : members)
+                    if (candidate->GetGUID() == auraEffect->GetCasterGUID())
+                        caster = candidate;
+                int32 const period = auraEffect->GetPeriod();
+                if (!caster || period <= 0)
+                    continue;
+                int32 const duration = auraEffect->GetBase()->GetDuration();
+                int32 value = caster->SpellHealingBonusDone(member, auraEffect->GetSpellInfo(), auraEffect->GetAmountAsInt(), DOT,
+                    auraEffect->GetSpellEffectInfo(), auraEffect->GetBase()->GetStackAmount(), nullptr, auraEffect);
+                value = member->SpellHealingBonusTaken(caster, auraEffect->GetSpellInfo(), value, DOT);
+                if (value <= 0)
+                    continue;
+                uint32 ticks = 0, first = 0;
+                for (int32 at = std::max(1, auraEffect->GetPeriodicTimer()); at <= int32(survivalMs) && (duration < 0 || at <= duration); at += period)
+                {
+                    if (!ticks)
+                        first = uint32(at);
+                    events.push_back({ uint32(at), 1, float(value), -1, 0 });
+                    ++ticks;
+                }
+                if (ticks)
+                    addPart("hot", caster->GetName(), auraEffect->GetId(), (*auraEffect->GetSpellInfo()->SpellName)[LOCALE_enUS], float(value) * float(ticks), first, ticks);
+            }
+            for (AuraEffect const* const auraEffect : member->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
+            {
+                if (auraEffect->GetAmount() <= 0)
+                    continue;
+                Unit* const caster = auraEffect->GetCaster();
+                addPart("shield", caster ? caster->GetName() : std::string("?"), auraEffect->GetId(), (*auraEffect->GetSpellInfo()->SpellName)[LOCALE_enUS],
+                    float(auraEffect->GetAmount()), 0, 1);
+                events.push_back({ 0, 2, float(auraEffect->GetAmount()), -1, 0 });
+            }
+
+            // (c) the member's measured healing from the party's healers, over the window, for the rest of the horizon
             for (Player* const healer : members)
             {
-                if (!sBotRotationMgr->IsPartyHealer(healer))
-                    continue;
-                if (!healer->IsWithinDistInMap(member, range) || !healer->IsWithinLOSInMap(member))
-                    continue;
-                int32 const maxMana = healer->GetMaxPower(POWER_MANA);
-                if (maxMana && healer->GetPower(POWER_MANA) * 10 < int32(maxMana))
+                if (!sBotRotationMgr->IsPartyHealer(healer) || !canHeal(healer, member))
                     continue;
                 uint64 amount = 0;
-                uint32 covered = 0;
-                if (sBotTimeline->MeasuredHealing(healer->GetGUID(), member->GetGUID(), now, sBotTimeline->HealWindowMs(), amount, covered))
-                {
-                    rate += float(amount) / (float(std::max<uint32>(2000, covered)) / 1000.0f);
-                    measuredAny = true;
-                }
-                else
-                    rate += EstimateHealerHps(healer, now);
-                ++projection.Healers;
+                if (!sBotTimeline->MeasuredHealing(healer->GetGUID(), member->GetGUID(), now, windowMs, amount))
+                    continue;
+                float const perMs = float(amount) / float(windowMs);
+                constexpr uint32 STEP_MS = 250;
+                for (uint32 at = STEP_MS; at <= survivalMs; at += STEP_MS)
+                    events.push_back({ at, 1, perMs * float(STEP_MS), -1, 0 });
+                addPart("measured", healer->GetName(), 0, "", perMs * float(survivalMs), windowMs, 1);
+                countHealer(healer);
             }
-            projection.HealSource = !projection.Healers ? "none" : measuredAny ? "measured" : "estimate";
-            projection.Healing = rate * float(survivalMs) / 1000.0f;
+            projection.Healers = uint32(healersCounted.size());
+            for (char const* kind : { "cast", "hot", "shield", "measured" })
+                for (TL::HealPart const& part : projection.Parts)
+                    if (std::string_view(part.Kind) == kind)
+                    {
+                        projection.HealSource += projection.HealSource.empty() ? "" : "+";
+                        projection.HealSource += kind;
+                        break;
+                    }
+            if (projection.HealSource.empty())
+                projection.HealSource = "none";
 
-            float const floorAbs = float(projection.MaxHealth) * float(sBotTimeline->DeadlyFloorPct()) / 100.0f;
-            float cumulative = 0.0f;
-            float lowest = float(projection.Health);
+            // The path in time order: damage at each hit's land time, healing at its land/tick time, health capped at
+            // the maximum at every step, shields absorbing before health.
+            std::stable_sort(events.begin(), events.end(), [](Ev const& a, Ev const& b) { return a.Ms != b.Ms ? a.Ms < b.Ms : a.Kind == 0 && b.Kind != 0; });
+            float const maxHealth = float(projection.MaxHealth);
+            float const floorAbs = maxHealth * float(sBotTimeline->DeadlyFloorPct()) / 100.0f;
+            float health = float(projection.Health);
+            float shield = 0.0f, lowest = health, damageTotal = 0.0f;
             int32 crossing = -1;
-            for (uint32 h = 0; h < hits.size(); ++h)
+            uint32 crossingTarget = 0;
+            for (Ev const& ev : events)
             {
-                cumulative += hits[h].Damage;
-                float const level = float(projection.Health) - cumulative + rate * float(hits[h].LastMs) / 1000.0f;
-                lowest = std::min(lowest, level);
-                if (crossing < 0 && level < floorAbs)
-                    crossing = int32(h);
+                if (ev.Kind == 2)
+                    shield += ev.Amount;
+                else if (ev.Kind == 1)
+                    health = std::min(maxHealth, health + ev.Amount);
+                else
+                {
+                    damageTotal += ev.Amount;
+                    float const absorbed = std::min(shield, ev.Amount);
+                    shield -= absorbed;
+                    health -= ev.Amount - absorbed;
+                    lowest = std::min(lowest, health);
+                    if (crossing < 0 && health < floorAbs)
+                    {
+                        crossing = ev.Entry;
+                        crossingTarget = ev.TargetIndex;
+                    }
+                    if (health <= 0.0f)
+                        break;
+                }
             }
-            projection.DamageWithinHorizon = cumulative;
-            float const end = float(projection.Health) - cumulative + projection.Healing;
-            projection.ProjectionPct = end * 100.0f / float(projection.MaxHealth);
-            projection.LowestPct = lowest * 100.0f / float(projection.MaxHealth);
-            projection.Deadly = end < floorAbs && projection.Health > 0;
-            if (projection.Deadly && !hits.empty())
+            projection.DamageWithinHorizon = damageTotal;
+            projection.ProjectionPct = health * 100.0f / maxHealth;
+            projection.LowestPct = lowest * 100.0f / maxHealth;
+            projection.Deadly = lowest < floorAbs && projection.Health > 0;
+            if (projection.Deadly && crossing >= 0)
             {
-                Hit const& driver = hits[crossing >= 0 ? uint32(crossing) : uint32(hits.size() - 1)];
-                projection.Drivers.push_back(driver.Entry);
-                list->Entries[driver.Entry].Targets[driver.TargetIndex].Deadly = true;
-                list->Entries[driver.Entry].Deadly = true;
+                projection.Drivers.push_back(uint32(crossing));
+                list->Entries[uint32(crossing)].Targets[crossingTarget].Deadly = true;
+                list->Entries[uint32(crossing)].Deadly = true;
             }
             list->Members.push_back(std::move(projection));
         }
