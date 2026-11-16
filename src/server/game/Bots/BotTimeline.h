@@ -53,6 +53,8 @@ public:
     uint32 HorizonMs() const { return _horizonMs; }
     uint32 HealWindowMs() const { return _healWindowMs; }
     uint32 DeadlyFloorPct() const { return _deadlyFloorPct; }
+    bool KickAssign() const { return _enable && _kickAssign; }
+    float KickStepInYards() const { return _kickStepInYards; }
 
     enum class Shape : uint8 { Single, MultiHit, Periodic, Area };
     static char const* ShapeName(Shape shape);
@@ -191,6 +193,8 @@ private:
     uint32 _horizonMs = 6000;
     uint32 _healWindowMs = 5000;
     uint32 _deadlyFloorPct = 10;
+    bool _kickAssign = true;
+    float _kickStepInYards = 10.0f;
 
     mutable std::mutex _lock;
     std::map<CacheKey, Fight> _fights;
