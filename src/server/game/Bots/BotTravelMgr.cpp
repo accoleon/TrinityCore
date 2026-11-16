@@ -1489,6 +1489,31 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             if (hop.Kind == 10 && hop.RefType == 4)
             {
                 AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(hop.RefId);
+                // Item 1069: the entrance walked back out of the instance (a two-way edge's reverse hop). Its trigger is
+                // on the continent (Deadmines 78); the way out is the instance's own exit trigger: the AreaTrigger.db2
+                // entry on this map whose areatrigger_teleport lands nearest the edge's continent end (119, Deadmines
+                // Exit Front Target).
+                if (hop.Reverse && at && uint32(at->ContinentID) != bot->GetMapId())
+                {
+                    AreaTriggerEntry const* exit = nullptr;
+                    float exitYd = 0.0f;
+                    for (AreaTriggerEntry const* candidate : sAreaTriggerStore)
+                    {
+                        if (uint32(candidate->ContinentID) != bot->GetMapId())
+                            continue;
+                        AreaTriggerTeleport const* tp = sObjectMgr->GetAreaTrigger(candidate->ID);
+                        if (!tp || tp->Loc.GetMapId() != hop.Dst.GetMapId())
+                            continue;
+                        float const yd = tp->Loc.GetExactDist2d(hop.Dst);
+                        if (!exit || yd < exitYd)
+                        {
+                            exit = candidate;
+                            exitYd = yd;
+                        }
+                    }
+                    if (exit)
+                        at = exit;
+                }
                 if (!at || uint32(at->ContinentID) != bot->GetMapId())
                     return fail(HopFailReason::AreaTriggerNoTeleport, "no AreaTrigger.db2 entry " + std::to_string(hop.RefId) + " on map " + std::to_string(bot->GetMapId()));
                 return enterAreaTrigger(at);

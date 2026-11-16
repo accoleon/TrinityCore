@@ -10332,6 +10332,12 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     if (!sBotTravelMgr->TravelEnabled())
         return;
 
+    // Item 1069: a seated bot plans no trip - the vehicle carries it. The Incense Burner's vision (42693) flies the
+    // passenger 440 yd from the use step's point; the step's travel check opened a walk to the point from the seat, its
+    // watchdog judged the held walk stuck and the island recovery ported the bot to the graveyard, out of the vision.
+    if (bot->GetVehicle())
+        return;
+
     // A bot riding a transport plans no trip when the step's target rides the same
     // transport, whatever the step's coordinate says: the guide point is a copy of the
     // target elsewhere (the NPE ship's Jaina is located at her beach spawn) or a
