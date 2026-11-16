@@ -1,100 +1,127 @@
-# Item 1069 final run: Halsey and Fanley staged at Thoralius the Wise 2026-11-16 10:25:48 UTC (boot of 10:23 UTC).
-# Lines cut at 210 chars from tools/telemetry/telemetry slice-i1069@current timeline <bot> --utc --since '2026-11-16 10:25:40' (full windows: RAW-WINDOWS.md).
+# Item 1069 run 2: Halsey and Fanley staged at Thoralius the Wise 2026-11-16 10:44:54 UTC on 91a2b5dda8 + a8335cf8de (binary built from the tree).
+# Lines cut at 210 chars from tools/telemetry/telemetry slice-i1069@current timeline <bot> --utc --since '2026-11-16 10:44:50' (full windows: RAW-WINDOWS.md).
 
 ## Halsey
-11-16 10:25:43.788  35490  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":2,"now_at":155,"steps":231}
-11-16 10:25:44.322  35495  Guide.quest.accepted         bot  538        {"step":155,"quest":26320,"quest_level":14,"from":"npc","entry":42651,"giver_guid":"Creature-0-1-0-0-42651-00000000C2"}
-11-16 10:26:02.156  35661  Guide.step.done              bot  539        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":156,"zygor_step":71,"ms":17614}
-11-16 10:26:57.576  36105  Travel.navlink.cross         bot             {"via":"steer","link":6,"kind":"drop","caller":"quest","result":"hop","from_x":-11132,"from_y":1496.799560546875,"from_z":36.0689086914062
-11-16 10:26:59.588  36129  Guide.step.done              bot  567        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":161,"zygor_step":71,"ms":6537}
-11-16 10:26:59.840  36135  Travel.navlink.cross         bot             {"via":"steer","link":6,"kind":"drop","caller":"quest","result":"crossed","from_x":-11132,"from_y":1496.799560546875,"from_z":36.068908691
-11-16 10:27:52.411  36513  Guide.step.done              bot  580        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":168,"zygor_step":71,"ms":19135}
-11-16 10:27:52.634  36515  Travel.navlink.areatrigger   bot             {"what":"enter","trigger":78,"map":0,"teleport_trigger":true}
-11-16 10:27:52.634  36516  Travel.executor.map_change   bot             {"from_map":0,"to_map":36,"to_x":-14.573200225830078,"to_y":-385.4750061035156,"to_z":62.45610046386719,"options":2,"spell":0,"alive":true
-11-16 10:27:52.663  36518  Guide.step.done              bot  583        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":169,"zygor_step":71,"ms":1}
-11-16 10:27:52.915  36525  Guide.interact.use           bot  584        {"step":170,"entry":0,"guid":"0000000000000000","quest":26320,"result":"used","item":58147,"spell":79586,"yards":0}
-11-16 10:27:53.165  36528  Guide.interact.use           bot  584        {"step":170,"entry":42693,"guid":"0000000000000000","quest":26320,"result":"seated","item":58147,"ms_after_use":251}
-11-16 10:29:37.451  36985  Guide.step.done              bot  584        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":170,"zygor_step":72,"ms":104537}
-11-16 10:29:37.451  36986  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":2,"now_at":172,"steps":231}
-11-16 10:29:43.662  37041  Travel.navlink.areatrigger   bot             {"what":"enter","trigger":119,"map":36,"teleport_trigger":true}
-11-16 10:29:43.662  37042  Travel.executor.map_change   bot             {"from_map":36,"to_map":0,"to_x":-11208,"to_y":1676.4100341796875,"to_z":24.57159996032715,"options":2,"spell":0,"alive":true,"transport":
-11-16 10:29:43.732  37043  Travel.executor.hop_done     bot  586   187  {"trip_no":11,"hop":2,"hops":3,"kind":"portal","edge_id":207,"edge_kind":10,"ms":1008,"how":"map_changed"}
-11-16 10:29:49.501  37085  Guide.step.done              bot  586        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":172,"zygor_step":74,"ms":12050}
-11-16 10:29:52.013  37101  Guide.step.done              bot  590        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":173,"zygor_step":74,"ms":2261}
-11-16 10:29:52.263  37103  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":175,"steps":231}
-11-16 10:29:58.540  37144  Guide.step.done              bot  591        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":175,"zygor_step":75,"ms":6277}
-11-16 10:30:05.576  37201  Guide.step.done              bot  593        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":176,"zygor_step":75,"ms":6786}
-11-16 10:30:11.102  37247  Guide.step.done              bot  595        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":177,"zygor_step":75,"ms":5275}
-11-16 10:30:16.876  37298  Guide.step.done              bot  597        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":178,"zygor_step":75,"ms":5524}
-11-16 10:30:22.663  37351  Guide.step.done              bot  599        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":179,"zygor_step":75,"ms":5535}
-11-16 10:30:29.956  37400  Guide.step.done              bot  601        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":180,"zygor_step":75,"ms":7041}
-11-16 10:30:39.749  37473  Guide.step.done              bot  603        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":181,"zygor_step":75,"ms":9543}
-11-16 10:30:42.514  37505  Guide.step.done              bot  606        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":182,"zygor_step":75,"ms":2514}
-11-16 10:30:42.763  37509  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":184,"steps":231}
-11-16 10:30:48.543  37588  Guide.step.done              bot  607        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":184,"zygor_step":76,"ms":5780}
-11-16 10:30:48.793  37592  Guide.step.open              bot  608        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":185,"zygor_step":76,"action":"objective","quest_id":0
+11-16 10:44:50.123  48969  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":2,"now_at":155,"steps":231}
+11-16 10:44:50.626  48983  Guide.quest.accepted         bot  659        {"step":155,"quest":26320,"quest_level":14,"from":"npc","entry":42651,"giver_guid":"Creature-0-1-0-0-42651-00000000C2"}
+11-16 10:45:10.271  49181  Guide.step.done              bot  662        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":156,"zygor_step":71,"ms":19396}
+11-16 10:45:39.431  49411  Travel.navlink.cross         bot             {"via":"steer","link":6,"kind":"drop","caller":"quest","result":"hop","from_x":-11132,"from_y":1496.799560546875,"from_z":36.0689086914062
+11-16 10:45:41.445  49432  Guide.step.done              bot  679        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":161,"zygor_step":71,"ms":7291}
+11-16 10:45:41.696  49443  Travel.navlink.cross         bot             {"via":"steer","link":6,"kind":"drop","caller":"quest","result":"crossed","from_x":-11132,"from_y":1496.799560546875,"from_z":36.068908691
+11-16 10:46:34.227  49791  Guide.step.done              bot  691        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":168,"zygor_step":71,"ms":19098}
+11-16 10:46:34.630  49803  Travel.navlink.areatrigger   bot             {"what":"enter","trigger":78,"map":0,"teleport_trigger":true}
+11-16 10:46:34.630  49804  Travel.executor.map_change   bot             {"from_map":0,"to_map":36,"to_x":-14.573200225830078,"to_y":-385.4750061035156,"to_z":62.45610046386719,"options":2,"spell":0,"alive":true
+11-16 10:46:34.728  49810  Guide.step.done              bot  692        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":169,"zygor_step":71,"ms":0}
+11-16 10:46:34.981  49814  Guide.interact.use           bot  693        {"step":170,"entry":0,"guid":"0000000000000000","quest":26320,"result":"used","item":58147,"spell":79586,"yards":0}
+11-16 10:46:35.231  49818  Guide.interact.use           bot  693        {"step":170,"entry":42693,"guid":"0000000000000000","quest":26320,"result":"seated","item":58147,"ms_after_use":251}
+11-16 10:48:19.526  50392  Guide.step.done              bot  693        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":170,"zygor_step":72,"ms":104547}
+11-16 10:48:19.526  50393  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":2,"now_at":172,"steps":231}
+11-16 10:48:25.653  50430  Travel.navlink.areatrigger   bot             {"what":"enter","trigger":119,"map":36,"teleport_trigger":true}
+11-16 10:48:25.653  50431  Travel.executor.map_change   bot             {"from_map":36,"to_map":0,"to_x":-11208,"to_y":1676.4100341796875,"to_z":24.57159996032715,"options":2,"spell":0,"alive":true,"transport":
+11-16 10:48:25.812  50433  Travel.executor.hop_done     bot  706   221  {"trip_no":10,"hop":2,"hops":3,"kind":"portal","edge_id":207,"edge_kind":10,"ms":1003,"how":"map_changed"}
+11-16 10:48:31.598  50465  Guide.step.done              bot  706        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":172,"zygor_step":74,"ms":12071}
+11-16 10:48:34.113  50482  Guide.step.done              bot  707        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":173,"zygor_step":74,"ms":2263}
+11-16 10:48:34.365  50484  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":175,"steps":231}
+11-16 10:48:40.401  50514  Guide.step.done              bot  708        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":175,"zygor_step":75,"ms":6036}
+11-16 10:48:47.440  50556  Guide.step.done              bot  709        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":176,"zygor_step":75,"ms":6788}
+11-16 10:48:52.966  50591  Guide.step.done              bot  710        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":177,"zygor_step":75,"ms":5276}
+11-16 10:48:58.756  50627  Guide.step.done              bot  711        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":178,"zygor_step":75,"ms":5539}
+11-16 10:49:04.535  50663  Guide.step.done              bot  712        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":179,"zygor_step":75,"ms":5526}
+11-16 10:49:11.812  50706  Guide.step.done              bot  713        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":180,"zygor_step":75,"ms":7027}
+11-16 10:49:21.617  50764  Guide.step.done              bot  714        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":181,"zygor_step":75,"ms":9555}
+11-16 10:49:24.129  50781  Guide.step.done              bot  715        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":182,"zygor_step":75,"ms":2261}
+11-16 10:49:24.388  50783  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":184,"steps":231}
+11-16 10:49:29.914  50815  Guide.step.done              bot  716        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":184,"zygor_step":76,"ms":5525}
+11-16 10:49:43.974  50884  Travel.navlink.cross         bot             {"via":"steer","link":8,"kind":"walk","caller":"quest","result":"hop","from_x":-11126.099609375,"from_y":1506.4000244140625,"from_z":36.04
+11-16 10:49:45.230  50892  Travel.navlink.cross         bot             {"via":"steer","link":8,"kind":"walk","caller":"quest","result":"crossed","from_x":-11126.099609375,"from_y":1506.4000244140625,"from_z":3
+11-16 10:49:47.499  50908  Guide.step.done              bot  717        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":185,"zygor_step":76,"ms":17335}
+11-16 10:49:51.781  50954  Guide.step.done              bot  719        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":186,"zygor_step":76,"ms":4033}
+11-16 10:49:59.103  51003  Guide.step.done              bot  720        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":187,"zygor_step":76,"ms":7073}
+11-16 10:50:02.372  51021  Guide.step.done              bot  723        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":188,"zygor_step":76,"ms":3017}
+11-16 10:50:04.395  51034  Guide.step.done              bot  724        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":189,"zygor_step":76,"ms":1769}
+11-16 10:50:04.647  51037  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":191,"steps":231}
+11-16 10:50:04.647  51038  Guide.step.open              bot  725        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":191,"zygor_step":77,"action":"talk","quest_id":0,"obj
+11-16 10:50:22.261  51200  Travel.flight.leg            bot             {"how":"fly","result":"refused","from_x":-11074.125,"from_y":1527.4393310546875,"from_z":43.24811935424805,"to_x":-11397.7998046875,"to_y"
+11-16 10:50:52.472  51391  Travel.flight.leg            bot             {"how":"fly","result":"launched","from_x":-11327.9375,"from_y":1824.004638671875,"from_z":11.8064603805542,"to_x":-11397.7998046875,"to_y"
+11-16 10:50:56.192  51414  Travel.flight.leg            bot             {"how":"fly","result":"landed","to_x":-11397.7998046875,"to_y":1949.0400390625,"to_z":10.096199989318848,"from_target_yd":0,"ground_z":10.
+11-16 10:50:56.243  51417  Guide.step.done              bot  725        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":191,"zygor_step":77,"ms":51596}
+11-16 10:50:56.495  51419  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":193,"steps":231}
+11-16 10:50:56.527  51421  Guide.quest.accepted         bot  735        {"step":193,"quest":26347,"quest_level":15,"from":"npc","entry":392,"giver_guid":"Creature-0-1-0-0-392-000000083B"}
+11-16 10:50:56.527  51422  Guide.step.done              bot  735        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":193,"zygor_step":77,"ms":32}
+11-16 10:50:57.031  51435  Travel.flight.leg            bot             {"how":"fly","result":"launched","from_x":-11397.7998046875,"from_y":1949.0400390625,"from_z":10.096199989318848,"to_x":-10504.7001953125,
+11-16 10:51:26.302  51591  Travel.flight.leg            bot             {"how":"fly","result":"landed","to_x":-10504.7001953125,"to_y":1042.8699951171875,"to_z":60.60129928588867,"from_target_yd":0,"ground_z":6
+11-16 10:51:26.475  51601  Guide.quest.accepted         bot  737        {"step":125,"quest":26371,"quest_level":15,"from":"npc","entry":878,"giver_guid":"Creature-0-1-0-0-878-0000000EB3"}
+11-16 10:51:26.726  51603  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":127,"steps":231}
+11-16 10:51:26.755  51609  Travel.flight.leg            bot             {"how":"fly","result":"launched","from_x":-10504.7001953125,"from_y":1042.8699951171875,"from_z":60.60129928588867,"to_x":-10618.215820312
+11-16 10:51:32.011  51641  Travel.flight.leg            bot             {"how":"fly","result":"landed","to_x":-10618.2158203125,"to_y":1218.718017578125,"to_z":32.33017349243164,"from_target_yd":0,"ground_z":32
+11-16 10:51:32.263  51646  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":129,"steps":231}
+11-16 10:51:32.289  51652  Travel.flight.leg            bot             {"how":"fly","result":"launched","from_x":-10618.2158203125,"from_y":1218.718017578125,"from_z":32.33017349243164,"to_x":-10896.2001953125
 
 ## Fanley
-11-16 10:25:46.211  35516  Guide.step.done              bot  527        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":170,"zygor_step":72,"ms":25290}
-11-16 10:25:46.211  35517  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":2,"now_at":172,"steps":231}
-11-16 10:25:47.257  35523  Travel.executor.map_change   bot             {"from_map":36,"to_map":0,"to_x":-10917.099609375,"to_y":1512.4100341796875,"to_z":50.822898864746094,"options":0,"spell":0,"alive":true,"
-11-16 10:25:48.475  35543  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":2,"now_at":155,"steps":231}
-11-16 10:25:48.977  35547  Guide.quest.accepted         bot  541        {"step":155,"quest":26320,"quest_level":15,"from":"npc","entry":42651,"giver_guid":"Creature-0-1-0-0-42651-00000000C2"}
-11-16 10:26:20.915  35838  Guide.step.done              bot  542        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":156,"zygor_step":71,"ms":31687}
-11-16 10:26:48.552  36041  Travel.navlink.cross         bot             {"via":"steer","link":6,"kind":"drop","caller":"quest","result":"hop","from_x":-11132,"from_y":1496.799560546875,"from_z":36.0689086914062
-11-16 10:26:50.559  36053  Guide.step.done              bot  565        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":161,"zygor_step":71,"ms":6525}
-11-16 10:26:50.809  36059  Travel.navlink.cross         bot             {"via":"steer","link":6,"kind":"drop","caller":"quest","result":"crossed","from_x":-11132,"from_y":1496.799560546875,"from_z":36.068908691
-11-16 10:27:43.344  36457  Guide.step.done              bot  578        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":168,"zygor_step":71,"ms":19113}
-11-16 10:27:43.559  36459  Travel.navlink.areatrigger   bot             {"what":"enter","trigger":78,"map":0,"teleport_trigger":true}
-11-16 10:27:43.559  36460  Travel.executor.map_change   bot             {"from_map":0,"to_map":36,"to_x":-14.573200225830078,"to_y":-385.4750061035156,"to_z":62.45610046386719,"options":2,"spell":0,"alive":true
-11-16 10:27:43.594  36462  Guide.step.done              bot  581        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":169,"zygor_step":71,"ms":0}
-11-16 10:27:43.847  36467  Guide.interact.use           bot  582        {"step":170,"entry":0,"guid":"0000000000000000","quest":26320,"result":"used","item":58147,"spell":79586,"yards":0}
-11-16 10:27:44.096  36470  Guide.interact.use           bot  582        {"step":170,"entry":42693,"guid":"0000000000000000","quest":26320,"result":"seated","item":58147,"ms_after_use":250}
-11-16 10:29:27.126  36918  Guide.step.done              bot  582        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":170,"zygor_step":72,"ms":103279}
-11-16 10:29:27.126  36919  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":2,"now_at":172,"steps":231}
-11-16 10:29:33.333  36960  Travel.navlink.areatrigger   bot             {"what":"enter","trigger":119,"map":36,"teleport_trigger":true}
-11-16 10:29:33.333  36961  Travel.executor.map_change   bot             {"from_map":36,"to_map":0,"to_x":-11208,"to_y":1676.4100341796875,"to_z":24.57159996032715,"options":2,"spell":0,"alive":true,"transport":
-11-16 10:29:33.416  36962  Travel.executor.hop_done     bot  585   186  {"trip_no":10,"hop":2,"hops":3,"kind":"portal","edge_id":207,"edge_kind":10,"ms":1010,"how":"map_changed"}
-11-16 10:29:39.199  36997  Guide.step.done              bot  585        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":172,"zygor_step":74,"ms":12073}
-11-16 10:29:41.708  37018  Guide.step.done              bot  587        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":173,"zygor_step":74,"ms":2259}
-11-16 10:29:41.961  37025  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":175,"steps":231}
-11-16 10:29:47.994  37065  Guide.step.done              bot  588        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":175,"zygor_step":75,"ms":6033}
-11-16 10:29:55.278  37122  Guide.step.done              bot  589        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":176,"zygor_step":75,"ms":7034}
-11-16 10:30:00.803  37169  Guide.step.done              bot  592        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":177,"zygor_step":75,"ms":5274}
-11-16 10:30:06.602  37215  Guide.step.done              bot  594        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":178,"zygor_step":75,"ms":5548}
-11-16 10:30:12.629  37268  Guide.step.done              bot  596        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":179,"zygor_step":75,"ms":5776}
-11-16 10:30:19.671  37321  Guide.step.done              bot  598        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":180,"zygor_step":75,"ms":6792}
-11-16 10:30:29.735  37396  Guide.step.done              bot  600        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":181,"zygor_step":75,"ms":9811}
-11-16 10:30:32.248  37423  Guide.step.done              bot  602        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":182,"zygor_step":75,"ms":2263}
-11-16 10:30:32.500  37425  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":184,"steps":231}
-11-16 10:30:38.269  37460  Guide.step.done              bot  604        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":184,"zygor_step":76,"ms":5770}
-11-16 10:30:38.520  37462  Guide.step.open              bot  605        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":185,"zygor_step":76,"action":"objective","quest_id":0
+11-16 10:44:53.868  49034  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Eastern Plaguelands (15-70)","n":1,"now_at":2,"steps":413}
+11-16 10:44:54.878  49049  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":2,"now_at":155,"steps":231}
+11-16 10:44:55.378  49053  Guide.quest.accepted         bot  665        {"step":155,"quest":26320,"quest_level":15,"from":"npc","entry":42651,"giver_guid":"Creature-0-1-0-0-42651-00000000C2"}
+11-16 10:45:40.673  49421  Guide.step.done              bot  666        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":156,"zygor_step":71,"ms":45042}
+11-16 10:47:03.945  49962  Travel.navlink.cross         bot             {"via":"steer","link":6,"kind":"drop","caller":"quest","result":"hop","from_x":-11132,"from_y":1496.799560546875,"from_z":36.0689086914062
+11-16 10:47:05.953  49973  Guide.step.done              bot  696        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":161,"zygor_step":71,"ms":7280}
+11-16 10:47:06.206  49980  Travel.navlink.cross         bot             {"via":"steer","link":6,"kind":"drop","caller":"quest","result":"crossed","from_x":-11132,"from_y":1496.799560546875,"from_z":36.068908691
+11-16 10:47:58.738  50279  Guide.step.done              bot  703        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":168,"zygor_step":71,"ms":19102}
+11-16 10:47:59.149  50284  Travel.navlink.areatrigger   bot             {"what":"enter","trigger":78,"map":0,"teleport_trigger":true}
+11-16 10:47:59.149  50285  Travel.executor.map_change   bot             {"from_map":0,"to_map":36,"to_x":-14.573200225830078,"to_y":-385.4750061035156,"to_z":62.45610046386719,"options":2,"spell":0,"alive":true
+11-16 10:47:59.247  50289  Guide.step.done              bot  704        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":169,"zygor_step":71,"ms":0}
+11-16 10:47:59.501  50294  Guide.interact.use           bot  705        {"step":170,"entry":0,"guid":"0000000000000000","quest":26320,"result":"used","item":58147,"spell":79586,"yards":0}
+11-16 10:47:59.753  50302  Guide.interact.use           bot  705        {"step":170,"entry":42693,"guid":"0000000000000000","quest":26320,"result":"seated","item":58147,"ms_after_use":252}
+11-16 10:49:43.331  50878  Guide.step.done              bot  705        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":170,"zygor_step":72,"ms":103831}
+11-16 10:49:43.331  50879  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":2,"now_at":172,"steps":231}
+11-16 10:49:49.427  50935  Travel.navlink.areatrigger   bot             {"what":"enter","trigger":119,"map":36,"teleport_trigger":true}
+11-16 10:49:49.427  50936  Travel.executor.map_change   bot             {"from_map":36,"to_map":0,"to_x":-11208,"to_y":1676.4100341796875,"to_z":24.57159996032715,"options":2,"spell":0,"alive":true,"transport":
+11-16 10:49:49.620  50938  Travel.executor.hop_done     bot  718   229  {"trip_no":11,"hop":2,"hops":3,"kind":"portal","edge_id":207,"edge_kind":10,"ms":757,"how":"map_changed"}
+11-16 10:49:55.407  50974  Guide.step.done              bot  718        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":172,"zygor_step":74,"ms":12075}
+11-16 10:49:57.928  50990  Guide.step.done              bot  721        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":173,"zygor_step":74,"ms":2271}
+11-16 10:49:58.179  50992  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":175,"steps":231}
+11-16 10:50:04.477  51035  Guide.step.done              bot  722        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":175,"zygor_step":75,"ms":6298}
+11-16 10:50:11.526  51092  Guide.step.done              bot  726        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":176,"zygor_step":75,"ms":6798}
+11-16 10:50:17.061  51138  Guide.step.done              bot  727        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":177,"zygor_step":75,"ms":5283}
+11-16 10:50:22.845  51205  Guide.step.done              bot  728        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":178,"zygor_step":75,"ms":5532}
+11-16 10:50:28.631  51244  Guide.step.done              bot  729        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":179,"zygor_step":75,"ms":5535}
+11-16 10:50:35.909  51289  Guide.step.done              bot  730        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":180,"zygor_step":75,"ms":7028}
+11-16 10:50:45.720  51345  Guide.step.done              bot  731        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":181,"zygor_step":75,"ms":9559}
+11-16 10:50:48.233  51364  Guide.step.done              bot  732        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":182,"zygor_step":75,"ms":2261}
+11-16 10:50:48.484  51366  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":184,"steps":231}
+11-16 10:50:53.774  51399  Guide.step.done              bot  733        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":184,"zygor_step":76,"ms":5290}
+11-16 10:51:07.848  51481  Travel.navlink.cross         bot             {"via":"steer","link":8,"kind":"walk","caller":"quest","result":"hop","from_x":-11126.099609375,"from_y":1506.4000244140625,"from_z":36.04
+11-16 10:51:09.102  51489  Travel.navlink.cross         bot             {"via":"steer","link":8,"kind":"walk","caller":"quest","result":"crossed","from_x":-11126.099609375,"from_y":1506.4000244140625,"from_z":3
+11-16 10:51:11.360  51500  Guide.step.done              bot  734        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":185,"zygor_step":76,"ms":17335}
+11-16 10:51:15.646  51531  Guide.step.done              bot  738        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":186,"zygor_step":76,"ms":4035}
+11-16 10:51:22.991  51573  Guide.step.done              bot  739        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":187,"zygor_step":76,"ms":7096}
+11-16 10:51:26.221  51589  Guide.step.done              bot  740        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":188,"zygor_step":76,"ms":2980}
+11-16 10:51:28.238  51616  Guide.step.done              bot  741        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":189,"zygor_step":76,"ms":1764}
+11-16 10:51:28.490  51618  Guide.cursor.skipped         bot             {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","n":1,"now_at":191,"steps":231}
+11-16 10:51:28.490  51619  Guide.step.open              bot  743        {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":191,"zygor_step":77,"action":"talk","quest_id":0,"obj
+11-16 10:51:39.054  51689  Travel.flight.leg            bot             {"how":"fly","result":"refused","from_x":-11076.73828125,"from_y":1527.0509033203125,"from_z":43.283470153808594,"to_x":-11397.7998046875,
 
 ## Server.log scene lines
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Fanley boarded (phase 231 on the vehicle true, passenger true)
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Vision of the Past (42693) says text group 0
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Fanley left the vehicle before the scene ended (credited false)
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Fanley boarded (phase 231 on the vehicle true, passenger true)
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Vision of the Past (42693) says text group 0
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Halsey boarded (phase 231 on the vehicle true, passenger true)
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Vision of the Past (42693) says text group 0
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: in Ironclad Cove at (-63.2, -829.3, 47.7); Edwin VanCleef Creature-0-1-36-0-639-00000001B2 and 5 adventurers summoned (passenger sees Edwin: true)
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Alliance Warrior (42699) says text group 0
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: in Ironclad Cove at (-63.2, -829.3, 47.7); Edwin VanCleef Creature-0-1-36-0-639-00000001B1 and 5 adventurers summoned (passenger sees Edwin: true)
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Alliance Warrior (42699) says text group 1
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: the fight begins
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Alliance Warrior (42699) says text group 0
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Alliance Warrior (42699) says text group 1
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: the fight begins
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Edwin VanCleef died (killer Alliance Mage)
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Alliance Warrior (42699) says text group 2
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Alliance Warrior (42699) says text group 3
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Edwin VanCleef died (killer Alliance Rogue)
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Edwin VanCleef died (killer Alliance Warrior)
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Alliance Warrior (42699) says text group 2
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Alliance Warrior (42699) says text group 3
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Vanessa VanCleef (42371) says text group 0
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Fanley cast 79620 - quest 26320 status 3 -> 1
-INFO Vision of the Past Vehicle-0-1-36-0-42693-00000001B1: Fanley set down at the entrance (-19.6, -377.2, 60.8)
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Fanley boarded (phase 231 on the vehicle true, passenger true)
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Vision of the Past (42693) says text group 0
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Vanessa VanCleef (42371) says text group 0
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Halsey cast 79620 - quest 26320 status 3 -> 1
 INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Halsey set down at the entrance (-19.6, -377.2, 60.8)
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: in Ironclad Cove at (-63.2, -829.3, 47.7); Edwin VanCleef Creature-0-1-36-0-639-00000001B1 and 5 adventurers summoned (passenger sees Edwin: true)
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Alliance Warrior (42699) says text group 0
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Alliance Warrior (42699) says text group 1
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: the fight begins
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Edwin VanCleef died (killer Alliance Rogue)
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Alliance Warrior (42699) says text group 2
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Alliance Warrior (42699) says text group 3
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Vanessa VanCleef (42371) says text group 0
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Fanley cast 79620 - quest 26320 status 3 -> 1
+INFO Vision of the Past Vehicle-0-1-36-0-42693-00000000E1: Fanley set down at the entrance (-19.6, -377.2, 60.8)
