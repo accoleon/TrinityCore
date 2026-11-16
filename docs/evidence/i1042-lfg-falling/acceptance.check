@@ -1,0 +1,9 @@
+# Item 1042: Kevyn, falling (a 450 yd fall after Black Qiraji Battle Tank 31700 came off) as the
+# all-bot Stormwind Stockade proposal (LFG dungeon 12) completed, is refused, kept and sent in once landed.
+log Server.log "Kevyn was refused the teleport into dungeon 12 \(map 34\).*Result: 2\." >= 1
+log Server.log "Keeping Kevyn in the group of dungeon 12: .* it is falling" >= 1
+log Server.log "Rolling Kevyn out of the group" == 0
+log Server.log "Player Kevyn is being teleported in to map 34 .* Result: 0" >= 1
+log Server.log "LFG group Party-0-000000000001 made for dungeon 12 .*: 5 members" == 1
+db "SELECT COUNT(*) FROM group_member WHERE guid = 1" == 5
+db "SELECT COUNT(*) FROM group_member m JOIN characters c ON c.guid = m.memberGuid WHERE m.guid = 1 AND c.name = 'Kevyn'" == 1
