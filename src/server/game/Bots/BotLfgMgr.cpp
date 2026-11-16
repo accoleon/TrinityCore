@@ -1607,8 +1607,11 @@ void BotLfgMgr::CheckBotsLeftInInstances()
 
         ParkedBot& watch = _parkedBots[info.Guid];
         std::array<float, 3> const position = { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() };
+        // Item 1069: a seated bot is driven by its vehicle even while the vehicle stands (a questing bot's vision in the
+        // Deadmines: 26320's Vision of the Past holds over Ironclad Cove for its scene, and the bot was sent home mid-scene).
         bool const moved = watch.SinceMs
-            && (std::fabs(position[0] - watch.Position[0]) > 0.5f
+            && (bot->GetVehicle()
+                || std::fabs(position[0] - watch.Position[0]) > 0.5f
                 || std::fabs(position[1] - watch.Position[1]) > 0.5f
                 || std::fabs(position[2] - watch.Position[2]) > 0.5f);
 
