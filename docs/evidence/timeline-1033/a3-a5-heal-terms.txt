@@ -1,0 +1,12 @@
+off
+  ('incoming', 'Halsey', 'halved', 'learned') n=4 median 9.0 range 9 9
+  ('incoming', 'Korban', 'halved', 'learned') n=11 median 13 range 12 13
+  ('predicted', 'Halsey', 'halved', 'learned') n=4 median 10.0 range 9 10
+  ('predicted', 'Korban', 'halved', 'learned') n=1 median 12 range 12 12
+p0
+  ('incoming', 'Halsey', 'full', 'learned') n=11 median 18 range 18 19
+  ('incoming', 'Halsey', 'halved', 'learned') n=5 median 9 range 9 9
+  ('incoming', 'Korban', 'halved', 'learned') n=3 median 12 range 12 12
+  ('predicted', 'Halsey', 'full', 'learned') n=11 median 18 range 18 19
+  ('predicted', 'Halsey', 'halved', 'learned') n=5 median 9 range 9 9
+  ('predicted', 'Korban', 'halved', 'learned') n=1 median 12 range 12 12

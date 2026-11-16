@@ -223,7 +223,7 @@ void BotHealPredict::CloseInstance(CastInstance const& instance)
     row.CastMs += (duration - row.CastMs) / weight;
     row.Dirty = true;
     if (instance.SpellId)       // a melee swing is a cast of one hit: not an event per swing
-    BotEvent("Combat", "timeline", "learn_cast").By("framework").UInt("entry", instance.Entry).UInt("caster_guid", instance.CasterGuid)
+    BotEvent("Combat", "heal", "learn_cast").By("framework").UInt("entry", instance.Entry).UInt("caster_guid", instance.CasterGuid)
         .UInt("victim_guid", instance.VictimGuid).UInt("spell", instance.SpellId).UInt("total", instance.Damage).UInt("hits", instance.Hits)
         .Real("duration_ms", duration).UInt("first_ms", instance.FirstMs).UInt("casts", row.Casts).Real("avg_cast_damage", row.CastDamage).Emit();
 }
