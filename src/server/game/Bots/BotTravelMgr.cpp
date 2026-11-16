@@ -22,6 +22,10 @@
 #include "BotEventLog.h"
 #include "BotRouter.h"
 #include "BotGuideCondition.h"
+#include "CellImpl.h"
+#include "Creature.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
 #include "AreaTriggerPackets.h"
 #include "CollectionMgr.h"
 #include "ConditionMgr.h"
@@ -752,6 +756,70 @@ bool BotTravelMgr::CanFlyByTravel(Player const* bot)
         && (bot->HasSpell(SKYRIDING_BASICS_SPELL) || bot->GetSkillValue(SKILL_RIDING) >= 225);
 }
 
+uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, std::string& who) const
+{
+    who.clear();
+    Map* const map = bot->GetMap();
+    float const sx = bot->GetPositionX(), sy = bot->GetPositionY(), sz = bot->GetPositionZ();
+    float const dx = x - sx, dy = y - sy, dz = z - sz;
+    float const len2 = dx * dx + dy * dy + dz * dz;
+    // Every creature whose aggro radius (at most 45 yd, Creature::GetAttackDistance) can reach the line: around its
+    // midpoint, half its length plus that.
+    constexpr float MAX_AGGRO_YD = 45.0f;
+    float const radius = std::sqrt(len2) * 0.5f + MAX_AGGRO_YD + 10.0f;
+    struct HostileCheck
+    {
+        Player* Bot;
+        bool operator()(Creature* c) const
+        {
+            return c && c->IsAlive() && c->IsInWorld() && !c->IsInEvadeMode() && c->HasReactState(REACT_AGGRESSIVE)
+                && !c->IsCivilian() && c->IsVisible() && !c->IsImmuneToPC()
+                && !c->HasUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE))
+                && c->IsHostileTo(Bot) && !c->IsNeutralToAll();
+        }
+    } check{ bot };
+    std::vector<Creature*> creatures;
+    Trinity::CreatureListSearcher searcher(bot, creatures, check);
+    Cell::VisitGridObjects(sx + dx * 0.5f, sy + dy * 0.5f, map, searcher, radius);
+
+    struct Hit { float Line; uint32 Entry; uint64 Spawn; };
+    std::vector<Hit> hits;
+    for (Creature* c : creatures)
+    {
+        float const cx = c->GetPositionX(), cy = c->GetPositionY(), cz = c->GetPositionZ();
+        // The reach CanStartAttack tests (IsWithinDistInMap: the aggro radius, the creature's combat distance and both
+        // combat reaches), and its height rule for a creature that cannot fly.
+        float const reach = c->GetAttackDistance(bot) + c->GetCombatReach() + bot->GetCombatReach();
+        if (reach <= 0.0f)
+            continue;
+        // The target lies among them: the flight lands there too, so it avoids nothing.
+        if (c->GetExactDist(x, y, z) <= reach)
+            continue;
+        // The walk's nearest point to the creature (2D), on the floor under the straight line there: the bot walks the
+        // ground, not the chord between its two ends.
+        float const len2d2 = dx * dx + dy * dy;
+        float t = len2d2 > 0.0f ? ((cx - sx) * dx + (cy - sy) * dy) / len2d2 : 0.0f;
+        t = std::clamp(t, 0.0f, 1.0f);
+        float const px = sx + dx * t, py = sy + dy * t;
+        float const flat = std::hypot(cx - px, cy - py);
+        if (flat > reach)
+            continue;
+        float pz = sz + dz * t;
+        float const floor = map->GetHeight(bot->GetPhaseShift(), px, py, pz + 5.0f, true, 50.0f);
+        if (floor > INVALID_HEIGHT)
+            pz = floor;
+        if (!c->CanFly() && std::fabs(cz - pz) - (c->GetCombatReach() + bot->GetCombatReach()) > CREATURE_Z_ATTACK_RANGE)
+            continue;
+        float const line = std::sqrt(flat * flat + (cz - pz) * (cz - pz));
+        if (line <= reach)
+            hits.push_back({ line, c->GetEntry(), c->GetSpawnId() });
+    }
+    std::sort(hits.begin(), hits.end(), [](Hit const& a, Hit const& b) { return a.Line < b.Line; });
+    for (size_t i = 0; i < hits.size() && i < 5; ++i)
+        who += fmt::format("{}{} spawn {} at {:.1f} yd", i ? ", " : "", hits[i].Entry, hits[i].Spawn, hits[i].Line);
+    return uint32(hits.size());
+}
+
 bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true) || !bot->IsMounted())
@@ -775,7 +843,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         return true;
     if (sameTarget && leg.Refused)
     {
-        if (getMSTime() - leg.AtMs < 30000)
+        if (getMSTime() - leg.AtMs < leg.RetryMs)
             return false;
         sameTarget = false;                                // retry after 30 s
     }
@@ -800,10 +868,37 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
 
     float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Flight.MinDistance", 150.0f);
     float const dist2d = bot->GetExactDist2d(x, y);
+    // Item 1066: a leg under the minimum, or one the air does not shorten, is still flown when the walk would take the bot
+    // through hostile creatures that would attack it (HostilesOnWalkLine) - the way a player mounts at a door and flies
+    // over the camp in front of it. The verdict is kept SHORT_LEG_CHECK_MS for the same target.
+    constexpr uint32 SHORT_LEG_CHECK_MS = 1000;
+    auto walkLineHostiles = [&](float tx, float ty, float tz, std::string& who) -> uint32
+    {
+        ShortLegCheck& c = _shortLegByBot[bot->GetGUID()];
+        uint32 const nowMs = getMSTime();
+        if (c.AtMs && std::fabs(c.X - tx) < 1.0f && std::fabs(c.Y - ty) < 1.0f && getMSTimeDiff(c.AtMs, nowMs) < SHORT_LEG_CHECK_MS)
+        {
+            who = c.Who;
+            return c.Hostiles;
+        }
+        c.X = tx;
+        c.Y = ty;
+        c.AtMs = nowMs;
+        c.Hostiles = HostilesOnWalkLine(bot, tx, ty, tz, c.Who);
+        who = c.Who;
+        return c.Hostiles;
+    };
+    uint32 hostiles = 0;
+    std::string hostilesWho;
     if (dist2d < minDist)
     {
-        leg.X = leg.Y = 0.0f;                              // too short: not a remembered refusal
-        return false;
+        hostiles = walkLineHostiles(x, y, z, hostilesWho);
+        if (!hostiles)
+        {
+            leg.X = leg.Y = 0.0f;                          // too short: not a remembered refusal
+            return false;
+        }
+        leg.RetryMs = SHORT_LEG_CHECK_MS;
     }
 
     float const fromX = bot->GetPositionX(), fromY = bot->GetPositionY(), fromZ = bot->GetPositionZ();
@@ -859,7 +954,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         if (!CutBackToOpenSky(bot, x, y, z, endX, endY, endZ, why))
             return refuse(fmt::format("{}; {}", plan.Refusal, why).c_str());
         float const cutYd = bot->GetExactDist2d(endX, endY);
-        if (cutYd < minDist)
+        if (cutYd < minDist && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
             return refuse(fmt::format("{}; its open-sky point ({:.1f}, {:.1f}, {:.1f}) is {:.0f} yd away, under the {:.0f} yd minimum",
                 plan.Refusal, endX, endY, endZ, cutYd, minDist).c_str());
         plan = PlanFlightLine(bot, endX, endY, endZ);
@@ -885,7 +980,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);
         float const airSeconds = plan.Length / flySpeed;
         float const rideSeconds = bot->GetExactDist2d(endX, endY) / std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
-        if (airSeconds >= rideSeconds)
+        if (airSeconds >= rideSeconds && !hostiles && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
         {
             flyLeg("not_worth").Real("air_s", airSeconds).Real("ride_s", rideSeconds).Emit();
             leg.Refused = true;
@@ -898,6 +993,8 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     {
         BotEvent ev = flyLeg("launched");
         ev.Real("dist", len).Real("cruise_z", cruise).UInt("capability", cap->ID);
+        if (hostiles)
+            ev.UInt("walk_hostiles", hostiles).Str("walk_hostiles_who", hostilesWho).Real("min_dist", minDist);
         if (entrance)
             ev.Str("end", "open_sky").Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ).Str("cut", entranceWhy);
         ev.Emit();
@@ -938,9 +1035,11 @@ void BotTravelMgr::Dismount(Player* bot)
     BotEvent("Travel", "executor", "dismount").Bot(bot).UInt("spell", removedSpell).Emit();
 }
 
-bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary)
+bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary, bool* indoors)
 {
     summary.clear();
+    if (indoors)
+        *indoors = false;
 
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat() || bot->IsMounted())
         return false;
@@ -950,8 +1049,16 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary)
 
     // Below the riding level, indoors (caves, buildings) or in an area without ground mounts there is no mount
     // (item 474), and a hop the walk covers faster than the mount-up plus the ride is walked.
-    if (bot->GetLevel() < MOUNT_MIN_LEVEL || !bot->IsOutdoors())
+    if (bot->GetLevel() < MOUNT_MIN_LEVEL)
         return false;
+    if (!bot->IsOutdoors())
+    {
+        // Item 1066: named, so the refusal is an event and the caller retries the moment the bot steps outside.
+        summary = fmt::format("indoors (area {}): no mount", bot->GetAreaId());
+        if (indoors)
+            *indoors = true;
+        return false;
+    }
     if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(bot->GetAreaId()))
         if (!area->GetMountFlags().HasFlag(AreaMountFlags::AllowGroundMounts))
             return false;
@@ -2193,14 +2300,20 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
         // The hop is ridden the way a player mounts before a run: summon the mount (TryStartMount's rule: level,
         // outdoors, the area's flags, a ride that beats the walk) - a fly hop needs it for MoveToArriving's TryFlyTo.
-        if (!held && !bot->IsMounted() && now - trip.MountMs > ROUTED_MOUNT_RETRY_MS)
+        // Item 1066: a mount refused indoors is tried again the tick the bot is outdoors (a player mounts on the doorstep),
+        // not ROUTED_MOUNT_RETRY_MS later - by then the walk has carried the bot through whatever stands outside the door.
+        bool const outdoorsNow = trip.MountIndoors && !bot->IsMounted() && bot->IsOutdoors();
+        if (!held && !bot->IsMounted() && (outdoorsNow || now - trip.MountMs > ROUTED_MOUNT_RETRY_MS))
         {
             trip.MountMs = now;
             std::string summary;
-            bool const mounted = TryStartMount(bot, d2, summary);
+            bool indoors = false;
+            bool const mounted = TryStartMount(bot, d2, summary, &indoors);
+            trip.MountIndoors = indoors;
             if (mounted || !summary.empty())
                 BotEvent("Travel", "executor", "mount").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
-                    .Str("kind", h.Kind).Bool("mounted", mounted).Real("d2", d2).Str("summary", summary).Emit();
+                    .Str("kind", h.Kind).Bool("mounted", mounted).Real("d2", d2).Str("summary", summary)
+                    .Str("retry", outdoorsNow ? "outdoors" : "timer").Bool("indoors", indoors).Emit();
         }
         host.RefreshStepBudget(now);
         BotSteer::Issue steer;

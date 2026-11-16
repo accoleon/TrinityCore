@@ -244,13 +244,20 @@ public:
     /// the area's ground-mount flag) and the ride with its mount-up beats the walk. Only the mount spell is cast - the
     /// speed comes from the mount's capability aura, so nothing is faked. True (with \a summary) when the bot is
     /// riding afterwards; false with \a summary empty when mounting does not apply, or naming why the cast failed.
-    bool TryStartMount(Player* bot, float hopYd, std::string& summary);
+    /// Item 1066: a refusal because the bot is indoors names it in \a summary and sets \a indoors, so a caller can retry
+    /// the moment the bot is outdoors instead of on its timer.
+    bool TryStartMount(Player* bot, float hopYd, std::string& summary, bool* indoors = nullptr);
 
 
     /// Item 472: fly a mounted bot to (x,y,z) on a straight climb/cruise/descend spline when
     /// the mount has a flying capability here and the line is clear. True = the bot is in
     /// the air leg (caller must not issue a ground move); false = ground travel.
     bool TryFlyTo(Player* bot, float x, float y, float z);
+    /// Item 1066: the hostile creatures a walk on the straight line from the bot to (x, y, z) would draw: alive, hostile
+    /// to the bot, aggressive, and the line within their aggro radius (Creature::GetAttackDistance plus both combat
+    /// reaches, the reach CanStartAttack tests) - except one whose aggro radius covers (x, y, z) itself, which the
+    /// flight lands among too. The count; \a who names the nearest few (entry, spawn id, distance to the line).
+    uint32 HostilesOnWalkLine(Player* bot, float x, float y, float z, std::string& who) const;
     /// Item 837: the Travel.flight.leg how=fly result=landed row of a leg to (x,y,z) (TryFlyTo and NoteArrival).
     static void EmitLanded(Player* bot, float x, float y, float z);
     /// A finalized flight ended down (at its target (x, y, z), or on a floor or water surface just below the bot): its
@@ -290,7 +297,14 @@ private:
 
     /// X/Y/Z: the target the caller asked for (the same-target key); EndX/EndY/EndZ: where the leg is flown to - the
     /// target, or (item 1059) the outdoor end of the walk into the building the target is inside.
-    struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0; };
+    /// RetryMs: how long a refusal of this target holds before the leg is planned again (item 1066: a short leg flown
+    /// over hostiles is planned again a second later - the bot is walking on and the refusal can be its spot's).
+    struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0;
+        uint32 RetryMs = 30000; };
+    /// Item 1066: the last HostilesOnWalkLine verdict for a short leg, per bot, reused for SHORT_LEG_CHECK_MS on the same
+    /// target (TryFlyTo is asked every tick while the bot walks a short leg mounted).
+    struct ShortLegCheck { float X = 0, Y = 0; uint32 AtMs = 0; uint32 Hostiles = 0; std::string Who; };
+    std::unordered_map<ObjectGuid, ShortLegCheck> _shortLegByBot;
     /// Item 1059: the point a leg to an indoor target (x, y, z) is cut back to: on the leg's approach line (target ->
     /// bot), within 40 yd of the target, the first with open sky over it and a navmesh polygon under it. False (with
     /// \a why) when there is none.
@@ -353,6 +367,7 @@ struct BotTravelTrip
     float WalkAnchorX = 0.0f, WalkAnchorY = 0.0f;   // item 967: where the bot stood when the watchdog last saw progress
     uint32 WalkNavLinkSinceMs = 0;          // item 967: the hop's first nav link leg (ROUTED_NAV_LINK_WINDOW_MS runs from it)
     uint32 MountMs = 0;                     // the walk executor's last mount attempt (TryStartMount)
+    bool MountIndoors = false;              // item 1066: that attempt was refused because the bot was indoors
     // Item 1023: a z-less walk hop's floor, chosen by the navmesh (FindMeshFloor) and kept for the rest of the hop.
     uint32 WalkZHop = UINT32_MAX;           // the hop index WalkZ belongs to (UINT32_MAX = no floor chosen)
     float WalkZ = 0.0f;
