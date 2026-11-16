@@ -715,7 +715,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, floa
     }
     float const ux = dx / len, uy = dy / len;
     dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, x, y);
-    uint32 roofed = 0, indoor = 0, nopoly = 0;
+    uint32 roofed = 0, indoor = 0, nopoly = 0, raised = 0;
     for (float d = SAMPLE_YD; d <= std::min(CUT_MAX_YD, len); d += SAMPLE_YD)
     {
         float const px = x + ux * d, py = y + uy * d;
@@ -732,6 +732,16 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, floa
             ++roofed;
             continue;
         }
+        // Item 1069: the top surface is a roof, not the ground, when a floor at the target's own level lies more than
+        // RAISED_YD under it (the Defias Hideout's doorway: 2 yd back the top was the roof at z 54.6 over the 43.2 floor,
+        // and the bot that landed there could not walk down). The ground outside the door is the landing.
+        constexpr float RAISED_YD = 4.0f;
+        float const under = map->GetHeight(ps, px, py, z + RAISED_YD, true, MAX_FALL_DISTANCE);
+        if (under > INVALID_HEIGHT && top - under > RAISED_YD)
+        {
+            ++raised;
+            continue;
+        }
         BotSteer::PolyHit const poly = BotSteer::NearestPoly(query, px, py, top, { 1.5f }, 2.0f);
         if (!poly.Found || std::fabs(poly.Z - top) > 2.0f)
         {
@@ -741,12 +751,12 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, floa
         ex = px;
         ey = py;
         ez = top;
-        why = fmt::format("{:.0f} yd back from ({:.1f}, {:.1f}, {:.1f}) on the approach line (indoor {}, roofed {}, no poly {})",
-            d, x, y, z, indoor, roofed, nopoly);
+        why = fmt::format("{:.0f} yd back from ({:.1f}, {:.1f}, {:.1f}) on the approach line (indoor {}, roofed {}, no poly {}, raised {})",
+            d, x, y, z, indoor, roofed, nopoly, raised);
         return true;
     }
-    why = fmt::format("no open-sky navmesh point within {:.0f} yd on the approach line (indoor {}, roofed {}, no poly {})",
-        CUT_MAX_YD, indoor, roofed, nopoly);
+    why = fmt::format("no open-sky navmesh point within {:.0f} yd on the approach line (indoor {}, roofed {}, no poly {}, raised {})",
+        CUT_MAX_YD, indoor, roofed, nopoly, raised);
     return false;
 }
 
