@@ -1697,6 +1697,10 @@ private:
     /// none in reach a bound row holds for a respawn. False when the row's item/spell is not usable
     /// or (unbound) no such creature is near; the caller's other paths then run.
     bool UseItemOnStepCreature(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId);
+    /// Item 1021: the creature UseItemOnStepCreature casts on this tick when it is already in reach - a `use` row with
+    /// an npc_id, its quest in progress and objective open, the item usable, the nearest living one within the item
+    /// spell's reach and in line of sight; nullptr otherwise. The step's walk ends on it (the step tick).
+    Creature* UseStepCreatureInReach(Player* bot, State const& state, BotGuideStep const& step) const;
     /// What EngageFromQuestVehicle did this tick.
     enum class VehicleEngage : uint8 { None, Cast, Driving, Waiting };
     /// The vehicle's own spells at the quest's open MONSTER objective targets: cast one that is in
