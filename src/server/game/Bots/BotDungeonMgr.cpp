@@ -3511,7 +3511,12 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     if (!run.Guided || !run.Guide)
         return;
 
-    uint32 const from = run.GuideOrder;
+    // The step the run is on is the first actionable order at or after the
+    // stored cursor, not the cursor itself: a run starts at order 0 while its
+    // first actionable order is later, and advancing from the stored value would
+    // land on that same order again (its rows re-logged, its point held twice).
+    BotGuideStep const* const current = CurrentGuideStep(run);
+    uint32 const from = current ? current->Order : run.GuideOrder;
     uint32 next = UINT32_MAX;
     for (BotGuideStep const& step : run.Guide->Steps)
         if (step.Order > from && step.Order < next && IsActionableGuideStep(step))
@@ -3528,9 +3533,11 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     // each of their un-completable rows (the guide's own quest interactions), so
     // a skipped guide block is visible in the log instead of silent. The filter
     // above is what stops a `talk` row from being the next step merely because it
-    // names an NPC (roadmap item 201).
+    // names an NPC (roadmap item 201). The rows between the stored cursor and the
+    // current order (a run's opening quest rows) are said here too; the current
+    // order's own rows were said when the run entered it.
     for (BotGuideStep const& step : run.Guide->Steps)
-        if (step.Order > from && step.Order < next && IsUncompletableGuideStep(step))
+        if (step.Order >= run.GuideOrder && step.Order != from && step.Order < next && IsUncompletableGuideStep(step))
             LogSkippedGuideRow(bot, run, step);
 
     run.GuideOrder = next;
