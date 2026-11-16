@@ -295,8 +295,10 @@ void BotTimeline::OnHealDone(ObjectGuid healer, ObjectGuid target, uint64 amount
     if (!amount)
         return;
     uint32 const now = GameTime::GetGameTimeMS();
-    BotEvent("Debug", "timeline", "heal_done").By("framework").UInt("healer_guid", healer.GetCounter()).UInt("target_guid", target.GetCounter())
-        .UInt("spell", spellId).UInt("amount", uint32(amount)).Emit();
+    // Every direct heal any player lands on a player passes here: the event is a debug trace only.
+    if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
+        BotEvent("Debug", "timeline", "heal_done").By("framework").UInt("healer_guid", healer.GetCounter()).UInt("target_guid", target.GetCounter())
+            .UInt("spell", spellId).UInt("amount", uint32(amount)).Emit();
     std::lock_guard<std::mutex> lock(_lock);
     auto& events = _heals[{ healer, target }];
     events.push_back({ now, amount });
