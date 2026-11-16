@@ -1,0 +1,3 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=9 AND quest=26297" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid IN (5998,42680,4268000)" == 22
+log DBErrors.log "5998|42680|4268000" == 0
