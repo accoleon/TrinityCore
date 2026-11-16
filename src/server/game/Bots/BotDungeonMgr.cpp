@@ -1641,13 +1641,6 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     run.PackClearedLogged = false;
     run.PackClearedMs = 0;
     run.PackStartedMs = 0;
-
-    // A guided run advances its cursor with the pack it just finished: the step
-    // that was being worked is behind the party whatever it was (the kill the
-    // guide named is in `run.GuideKilled`; an event or a door step has had its
-    // fight), so the next step becomes the current one.
-    if (run.Guided)
-        AdvanceGuide(bot, run);
 }
 
 void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
@@ -3498,7 +3491,7 @@ BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
 bool BotDungeonMgr::GuideStepDone(Run const& run, BotGuideStep const& step, uint32 now) const
 {
     // A kill the run can see: the creature entry the guide names has died in this
-    // run (the counter is fed by `UpdatePack`'s own kill lines).
+    // run (the counter is fed by `CreditKillBook`'s booked kills, whatever pulled them).
     if (step.Action == BotGuideAction::Kill && step.NpcId)
         return run.GuideKilled.count(step.NpcId) != 0;
 
