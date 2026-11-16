@@ -1,0 +1,12 @@
+bot Korban (guid 13) run 7
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1794851261612     32.4    31.3    97%     8   12    0 False evade
+       2  1794851321051     32.4    31.3    97%     8   13    0 False evade
+       3  1794851374370     32.4    28.5    88%     7   10    0 False evade
+           gap   29996 ms +2.4s: SPELL_FAILED_LINE_OF_SIGHT 2.4s, no idle event (rotation not ticking) 0.0s | refused 589:SPELL_FAILED_LINE_OF_SIGHT
+
+TOTAL windows 3 alive 97.1s busy 91.1s share 93.8%; casts heal 23 damage 35 other 0; died in 0
+idle attribution (gaps > GCD):
+      2.4s    1 gap(s)  SPELL_FAILED_LINE_OF_SIGHT
+      0.0s    1 gap(s)  no idle event (rotation not ticking)
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
