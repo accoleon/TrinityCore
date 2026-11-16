@@ -1,0 +1,8 @@
+bot Amelia (guid 2) run 7
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1794851572808     21.0    20.1    96%    10    3    0  True died
+       2  1794851609872      3.5     3.5   100%     2    0    0 False evade
+
+TOTAL windows 2 alive 24.5s busy 23.6s share 96.6%; casts heal 12 damage 3 other 0; died in 1
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 6 cast_refused row(s), 1 idle event(s)

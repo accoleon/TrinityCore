@@ -17,3 +17,23 @@ Reader: `busy.py <bots-events.sqlite> Korban --run N` (needs `Bot.Rotation.Debug
   areatrigger 2408 (the box below the entrance) and she leaves the instance (`navlink areatrigger` enter 2408,
   `executor map_change` 33 -> 0).
 - `after-run5-busy.txt` (+ no band re-issue during a cast): the same port-out in both pulls.
+
+## Run 2 - the tank-anchored healer spot (commit 93177e22aa)
+
+Staging: `pull.sh <healer> <label> <tx> <ty> <tz>` (console lines through `con.sh`): tank Halsey at the
+gatehouse between the entrance hall and the courtyard, (-220, 2135, 81.2) (Disc) / (-221, 2126, 80) (Holy),
+45+ yd from trigger 194 and 36+ yd outside box 2408; healer and Waylen 3 yd behind; 3 x Frantic Geist
+47131 `.bots enemycast Halsey 47131 0`; `.bots hurt Halsey 3 25`; health and mana restored every pull.
+Holy Paladin: Amelia, `.character level` 22, `.bots spec Amelia 65`, invited while on map 0.
+
+- `r2-baseline-busy.txt` (binary 8f9ac82591, the run-1 build, event run 6): gatehouse 94% busy (8 heal /
+  12 damage), entrance (-213.2, 2102.5, 77.0) 35% busy with 19.8 s on SPELL_FAILED_LINE_OF_SIGHT. The
+  gatehouse spot did not reproduce the line-of-sight loss on the run-1 build.
+- `r2-after-disc-busy.txt` (binary 93177e22aa, run 7, Korban): gatehouse 97% / 97%, entrance 88% (2.4 s
+  SPELL_FAILED_LINE_OF_SIGHT at the despawn); no port-out, no areatrigger map change.
+- `r2-after-holy-busy.txt` (run 7, Amelia): 85% / 88%, no gap longer than a GCD: 27 `no_rule_matched`
+  (standing, not moving) idle events - Holy Shock and Judgment on cooldown, the tank above the Flash of
+  Light band, Crusader Strike out of melee reach; the Holy rotation has no ranged filler.
+- `r2-after-holy-contaminated-busy.txt`: the first Holy pull, joined by a courtyard Corpse Eater / Frantic
+  Geist pack still in combat from an earlier wipe; Amelia died (not a staged window).
+- `r2-healer-spot-events.txt`: every `Combat.spacing.posture what=healer_spot|healer_spot_none` row of run 7.

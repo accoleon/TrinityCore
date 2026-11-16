@@ -24,9 +24,13 @@ import sqlite3
 import sys
 
 GCD_MS = 1500
-CAST_MS = {585: 1500, 2061: 1500, 8092: 1500, 194509: 2000, 47540: 2000}
-HEAL = {17, 139, 2061, 194509, 33206, 19236, 47540}   # 47540 is a heal on a party member, damage on an enemy
-DAMAGE = {589, 8092, 585, 32379, 132157, 15487, 47540}
+CAST_MS = {585: 1500, 2061: 1500, 8092: 1500, 194509: 2000, 47540: 2000, 19750: 1500, 82326: 2000}
+# Discipline Priest 256, then Holy Paladin 65 (633 Lay on Hands, 19750 Flash of Light, 82326 Holy Light,
+# 85673 Word of Glory, 53563 Beacon of Light, 275773 Judgment, 26573 Consecration, 35395 Crusader Strike).
+# 47540 Penance and 20473 Holy Shock are a heal on a party member and damage on an enemy (TARGETED).
+HEAL = {17, 139, 2061, 194509, 33206, 19236, 47540, 633, 19750, 82326, 85673, 53563, 20473}
+DAMAGE = {589, 8092, 585, 32379, 132157, 15487, 47540, 275773, 26573, 35395, 20473}
+TARGETED = {47540, 20473}
 MERGE_MS = 1500
 
 
@@ -83,7 +87,7 @@ def main():
         c = next((cp for ct, cp in cancels if t <= ct < nxt and int(cp.get("spell", 0)) == spell), None)
         if c and int(c.get("cast_ms", 0)) > 0:
             length = max(0, int(c["cast_ms"]) - int(c.get("left_ms", 0)))
-        heal = spell in HEAL and (spell != 47540 or p.get("target") in players)
+        heal = spell in HEAL and (spell not in TARGETED or p.get("target") in players)
         spans.append((t, t + length, spell, "heal" if heal else ("damage" if spell in DAMAGE else "other"), p.get("target")))
 
     idle = [(t, p) for t, kind, p in ev if kind == "Combat.rotation.idle"]
