@@ -15119,6 +15119,14 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 namespace
 {
     bool VehicleRunsOwnPath(Creature const* vehicle);
+
+    /// Item 1069: \a vehicle is the one the step's scene item summoned for \a bot (the Incense Burner's 79586 summons
+    /// Vision of the Past 42693 and seats its caster): its script runs the scene and sets the bot down. Neither driven
+    /// nor left; the step's own action (UseSceneItem) holds the seat and its budget.
+    bool IsSceneItemVehicle(Player const* bot, Unit const* vehicle, bool sceneUsedThisStep)
+    {
+        return sceneUsedThisStep && vehicle && vehicle->IsSummon() && vehicle->ToTempSummon()->GetSummonerGUID() == bot->GetGUID();
+    }
 }
 
 bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step)
@@ -15188,8 +15196,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     // Past 42693 and seats its caster) runs the scene: it is neither driven to the step's point nor left. The step's own
     // action holds the seat (UseSceneItem refreshes the budget while the bot rides) until the scene sets the bot down.
     // Driven, the vision was carried back toward the entrance once its path ended and the use step's 30 s ran out seated.
-    if (state.SceneStep == state.Step && state.SceneUseMs && vehicle->IsSummon()
-        && vehicle->ToTempSummon()->GetSummonerGUID() == bot->GetGUID())
+    if (IsSceneItemVehicle(bot, vehicle, state.SceneStep == state.Step && state.SceneUseMs))
         return false;
 
     // Item 804: a quest vehicle whose own spells serve the step's quest's open MONSTER objective
@@ -15775,6 +15782,10 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
 
     Creature* const vehicle = vehicleBase->ToCreature();
     if (!vehicle || !sObjectMgr->GetQuestTemplate(questId) || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    // Item 1069: the scene item's own vehicle is held by UseSceneItem (this returned true every tick, so the hold that
+    // refreshes the step's budget never ran and the 30 s use budget expired seated).
+    if (IsSceneItemVehicle(bot, vehicle, state.SceneStep == state.Step && state.SceneUseMs))
         return false;
 
     if (bot->isMoving())
