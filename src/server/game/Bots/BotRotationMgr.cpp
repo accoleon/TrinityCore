@@ -72,6 +72,7 @@
 #include <map>
 #include <unordered_map>
 #include <set>
+#include <tuple>
 
 namespace
 {
@@ -520,6 +521,21 @@ namespace
     // schedule on top (see `InterruptWindowMs`) and then the **kick claim**: a cast another
     // bot has already committed its kick to is not this bot's to interrupt, so the whole
     // group never wastes a second kick on one cast.
+    // Item 1033 phase B: whether \a bot's \a kick spell reaches \a caster from where the bot stands (a melee
+    // kick is the melee range, a ranged one its spell range) with line of sight.
+    bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster)
+    {
+        float const range = kick ? kick->GetMaxRange(false, bot) : 0.0f;
+        if (range <= 8.0f)
+        {
+            if (!bot->IsWithinMeleeRange(caster))
+                return false;
+        }
+        else if (bot->GetDistance(caster) > range)
+            return false;
+        return bot->IsWithinLOSInMap(caster);
+    }
+
     bool IsCastingInterruptible(Unit* victim, Unit* bot)
     {
         uint8 rank = BOT_INTERRUPT_NO_RANK;
@@ -535,7 +551,11 @@ namespace
         // committed a kick to it. The check releases a stale claim (a new cast on the victim,
         // a gone holder, a cast that outlived its remaining time) before answering, so a
         // backup can still take over when the holder never lands its kick.
-        if (sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true)
+        // Item 1033 phase B: a cast bar in the party's timeline is the assigned kicker's alone.
+        int const verdict = sBotRotationMgr->KickAssignVerdict(victim, cast, bot);
+        if (verdict == 2)
+            return false;
+        if (verdict == 0 && sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true)
             && sBotRotationMgr->InterruptCastIsClaimed(victim, cast, bot))
             return false;
 
@@ -3624,23 +3644,28 @@ static bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule)
     return rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_InterruptibleCaster);
 }
 
-bool BotRotationMgr::InterruptKickReady(Player* bot) const
+SpellInfo const* BotRotationMgr::ReadyKickSpell(Player* bot) const
 {
     uint32 const spec = GetRotationSpec(bot);
     if (!spec)
-        return false;
+        return nullptr;
     BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec);
     if (!program)
-        return false;
+        return nullptr;
     for (BotRotationDsl::Rule const& rule : program->Rules())
     {
         if (!RuleIsInterruptAction(rule) || !rule.Action.SpellId)
             continue;
         SpellInfo const* info = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE);
         if (info && bot->HasSpell(info->Id) && bot->GetSpellHistory()->IsReady(info))
-            return true;
+            return info;
     }
-    return false;
+    return nullptr;
+}
+
+bool BotRotationMgr::InterruptKickReady(Player* bot) const
+{
+    return ReadyKickSpell(bot) != nullptr;
 }
 
 void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, int64 remainingMs)
@@ -3649,7 +3674,13 @@ void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, 
     if (!bot || !victim || !cast || cast->m_castId.IsEmpty())
         return;
 
+    // Item 1033 phase B: the assignment already holds this cast for this bot; keep its record.
+    if (auto const existing = _interruptClaims.find(victim->GetGUID());
+        existing != _interruptClaims.end() && existing->second.CastId == cast->m_castId && existing->second.Holder == bot->GetGUID())
+        return;
+
     InterruptClaim& claim = _interruptClaims[victim->GetGUID()];
+    claim = InterruptClaim();
     claim.CastId = cast->m_castId;
     claim.VictimEntry = victim->GetEntry();
     claim.VictimGuidCounter = victim->GetGUID().GetCounter();
@@ -5206,6 +5237,96 @@ namespace
         return false;
     }
 
+    // Item 1033 phase B: the kick danger of one spell from its effects alone (no spell list): 2 = it heals
+    // (HEAL, HEAL_PCT, HEAL_MAX_HEALTH, a periodic heal, a leech - HEALTH_LEECH and PERIODIC_LEECH count as heals; one
+    // level of triggered spell), 3 = it puts a crowd-control aura on its target (stun, fear, confuse, polymorph,
+    // charm, silence, pacify, root), 4 = anything else. Rank 1 (deadly) and the 4/5 split on damage are the
+    // entry's. \a what names the effect that decided it.
+    char const* HealEffectName(SpellInfo const* info, int depth)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            switch (effect.Effect)
+            {
+                case SPELL_EFFECT_HEAL:             return "HEAL";
+                case SPELL_EFFECT_HEAL_PCT:         return "HEAL_PCT";
+                case SPELL_EFFECT_HEAL_MAX_HEALTH:  return "HEAL_MAX_HEALTH";
+                case SPELL_EFFECT_HEALTH_LEECH:     return "HEALTH_LEECH";
+                default: break;
+            }
+            if (effect.IsAura(SPELL_AURA_PERIODIC_HEAL))
+                return "PERIODIC_HEAL";
+            if (effect.IsAura(SPELL_AURA_PERIODIC_LEECH))
+                return "PERIODIC_LEECH";
+            if (depth < 1 && effect.TriggerSpell
+                && (effect.Effect == SPELL_EFFECT_TRIGGER_SPELL || effect.Effect == SPELL_EFFECT_TRIGGER_MISSILE
+                    || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL)))
+                if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE))
+                    if (char const* const name = HealEffectName(triggered, depth + 1))
+                        return name;
+        }
+        return nullptr;
+    }
+
+    char const* CrowdControlName(SpellInfo const* info)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (effect.IsAura(SPELL_AURA_MOD_STUN))      return "STUN";
+            if (effect.IsAura(SPELL_AURA_MOD_FEAR) || effect.IsAura(SPELL_AURA_MOD_FEAR_2)) return "FEAR";
+            if (effect.IsAura(SPELL_AURA_MOD_CONFUSE))   return "CONFUSE";
+            if (effect.IsAura(SPELL_AURA_MOD_CHARM) || effect.IsAura(SPELL_AURA_AOE_CHARM)) return "CHARM";
+            if (effect.IsAura(SPELL_AURA_MOD_SILENCE))   return "SILENCE";
+            if (effect.IsAura(SPELL_AURA_MOD_PACIFY) || effect.IsAura(SPELL_AURA_MOD_PACIFY_SILENCE)) return "PACIFY";
+            if (effect.IsAura(SPELL_AURA_MOD_ROOT) || effect.IsAura(SPELL_AURA_MOD_ROOT_2)) return "ROOT";
+            if (effect.IsAura(SPELL_AURA_TRANSFORM) && (effect.Mechanic == MECHANIC_POLYMORPH || info->Mechanic == MECHANIC_POLYMORPH))
+                return "POLYMORPH";
+        }
+        return nullptr;
+    }
+
+    // The danger rank of a spell on its own (2 heal, 3 crowd control, 4 otherwise) with the deciding effect.
+    int SpellKickDanger(SpellInfo const* info, std::string& what)
+    {
+        if (char const* const heal = HealEffectName(info, 0))
+        {
+            what = std::string("heal:") + heal;
+            return 2;
+        }
+        if (char const* const cc = CrowdControlName(info))
+        {
+            what = std::string("cc:") + cc;
+            return 3;
+        }
+        what = "damage";
+        return 4;
+    }
+
+    // An entry's danger rank (1 deadly, 2 heal, 3 crowd control, 4 damage on players, 5 the rest) and why.
+    int EntryKickDanger(BotTimeline::Entry const& entry, SpellInfo const* info, std::string& reason)
+    {
+        if (entry.Deadly)
+        {
+            std::string names;
+            for (BotTimeline::Target const& target : entry.Targets)
+                if (target.Deadly)
+                    names += (names.empty() ? "" : ",") + target.Name;
+            reason = "deadly:" + names;
+            return 1;
+        }
+        int const spellRank = SpellKickDanger(info, reason);
+        if (spellRank < 4)
+            return spellRank;
+        for (BotTimeline::Target const& target : entry.Targets)
+            if (target.HitDamage > 0.0f || target.Total > 0.0f)
+            {
+                reason = "damage";
+                return 4;
+            }
+        reason = "other";
+        return 5;
+    }
+
     bool IsCastBarSource(BotTimeline::Entry const& entry)
     {
         return std::string_view(entry.Source) == "cast_bar";
@@ -5637,6 +5758,14 @@ namespace
                 bool damaging = false;
                 for (TL::Target const& target : entry.Targets)
                     damaging = damaging || target.HitDamage > 0.0f || target.Total > 0.0f;
+                // Item 1033 phase B: an interruptible heal or crowd-control cast with no damage is an entry too, so
+                // the kick assignment ranks it.
+                std::string kickWhat;
+                if (!damaging && sBotTimeline->KickAssign() && SpellKickDanger(info, kickWhat) <= 3 && info->CanBeInterrupted(anchor, enemy))
+                {
+                    entry.Interruptible = true;
+                    damaging = true;
+                }
                 if (damaging)
                     list->Entries.push_back(std::move(entry));
             }
@@ -7387,7 +7516,9 @@ namespace
 
         // The rotation's kick rules resolve against the bot's current victim, so only a cast
         // on that victim can be kicked this tick; cancel at most once per cast instance.
-        Unit* const victim = bot->GetVictim();
+        Unit* victim = bot->GetVictim();
+        if (Unit* const assigned = sBotRotationMgr->AssignedKickCaster(bot))   // item 1033 phase B
+            victim = assigned;
         if (!victim || !bot->IsValidAttackTarget(victim))
             return false;
         uint8 rank = BOT_INTERRUPT_NO_RANK;
@@ -7551,7 +7682,20 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             return ResolvePeelTarget(bot, BOT_DSL_ENEMY_RANGE);
         case BotRotationDsl::TargetKind::Interruptible:
         case BotRotationDsl::TargetKind::Kick:
+        {
+            // Item 1033 phase B: the cast the party's assignment gave this bot, whoever its victim is, once it
+            // is inside the bot's window and the kick reaches it (a stepping-in bot first walks to it).
+            if (Unit* const assigned = AssignedKickCaster(bot))
+            {
+                uint8 assignedRank = BOT_INTERRUPT_NO_RANK;
+                bool scheduled = false;
+                int64 remaining = 0;
+                if (assigned->IsAlive() && KickInRange(bot, ReadyKickSpell(bot), assigned)
+                    && FindInterruptibleCast(assigned, bot, InterruptWindowMs(bot, assignedRank, scheduled), remaining))
+                    return assigned;
+            }
             return victim && victim->IsAlive() && IsCastingInterruptible(victim, bot) ? victim : nullptr;
+        }
         case BotRotationDsl::TargetKind::PartyMember:
         {
             // The in-instance healer's gate (roadmap items 96 and 231), on the selection itself so
@@ -8368,6 +8512,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // action; a named target resolves through the cached `UnitFor`.
         Unit* target = action.TargetExpr ? BotRotationDsl::ResolveUnitGate(*action.TargetExpr, ctx)
                                          : ctx.UnitFor(action.Target);
+        // Item 1033 phase B: an interrupt rule's kick goes to the cast the bot is assigned, not only its victim's.
+        if (RuleIsInterruptAction(rule))
+            if (Unit* const assigned = AssignedKickCaster(bot))
+                if (assigned->IsAlive() && ctx.UnitFor(BotRotationDsl::TargetKind::Interruptible) == assigned)
+                    target = assigned;
         Unit* castTarget = target;
         if (action.Target == BotRotationDsl::TargetKind::None && !action.TargetExpr)
         {
@@ -8538,6 +8687,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // Take the claim here, immediately before the cast is issued - never on a mere predicate
         // evaluation. A cast the core then refuses releases it below, so a backup can still kick.
         bool const interruptClaimEnabled = sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true);
+        bool const kickWasAssigned = interruptCast && AssignedKickCaster(bot) == castTarget;   // item 1033 phase B
         if (interruptCast && interruptClaimEnabled)
             sBotRotationMgr->ClaimInterruptCast(bot, castTarget, interruptCast, interruptRemainingMs);
 
@@ -8623,7 +8773,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "kick").UInt("victim_entry", castTarget->GetEntry())
                     .UInt("victim_guid", castTarget->GetGUID().GetCounter()).UInt("cast_id", interruptCastId.GetCounter())
                     .UInt("spell", interruptSpellId).UInt("rank", uint32(interruptRank)).UInt("remaining_ms", interruptRemainingMs)
-                    .Str("claim", interruptClaimEnabled ? "claimed" : "off").Emit();
+                    .Str("claim", interruptClaimEnabled ? "claimed" : "off").Bool("assigned", kickWasAssigned)
+                    .Bool("own_victim", castTarget == bot->GetVictim()).Emit();
                 // Roadmap item 355 (miss release): stamp the accepted kick so a cast still running
                 // after the grace is released as `kick-missed` and a backup can take over.
                 sBotRotationMgr->MarkInterruptClaimKicked(castTarget);
@@ -8802,6 +8953,482 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
     return false;
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// Item 1033 phase B: per-cast kick assignment from the party timeline.
+// ---------------------------------------------------------------------------------------------------------
+
+namespace
+{
+    constexpr int64 BOT_KICK_STEP_IN_MIN_LEFT_MS = BOT_INTERRUPT_MIN_REMAINING_MS;   // arrive with this much of the cast left
+    constexpr float BOT_KICK_MELEE_KICK_RANGE = 8.0f;                                // a kick up to this far is a melee kick
+
+    // The enemy cast instance of \a caster that is the timeline entry \a spellId, or null.
+    Spell* KickableCast(Unit* caster, uint32 spellId, Unit* kicker)
+    {
+        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+        {
+            Spell* spell = caster->GetCurrentSpell(CurrentSpellTypes(i));
+            if (!spell || !spell->m_spellInfo || spell->m_spellInfo->Id != spellId)
+                continue;
+            if ((spell->getState() == SPELL_STATE_CHANNELING
+                || (spell->getState() == SPELL_STATE_PREPARING && spell->GetCastTime() > 0.0f))
+                && spell->m_spellInfo->CanBeInterrupted(kicker, caster))
+                return spell;
+        }
+        return nullptr;
+    }
+
+    enum KickFit : int { KICK_NONE = 0, KICK_IN_RANGE = 1, KICK_STEP_IN = 2 };
+
+    // Whether \a bot can kick \a caster with \a remainingMs of the cast left: where it stands (in range with line of
+    // sight), by stepping in (a melee damage dealer, caster within Bot.Timeline.KickStepInYards, arriving with
+    // >= 350 ms left) or not. \a why is the verdict's reason.
+    KickFit EvaluateKicker(Player* bot, SpellInfo const* kick, Unit* caster, int64 remainingMs, std::string& why)
+    {
+        if (!bot->IsAlive())
+        {
+            why = "dead";
+            return KICK_NONE;
+        }
+        if (!kick)
+        {
+            why = "not_ready";
+            return KICK_NONE;
+        }
+        if (KickInRange(bot, kick, caster))
+        {
+            why = "in_range";
+            return KICK_IN_RANGE;
+        }
+        float const range = kick->GetMaxRange(false, bot);
+        if (range > BOT_KICK_MELEE_KICK_RANGE)
+        {
+            why = bot->GetDistance(caster) > range ? "out_of_range" : "no_los";
+            return KICK_NONE;
+        }
+        if (sBotLfgMgr->IsPartyTank(bot))
+        {
+            why = "tank_no_step_in";
+            return KICK_NONE;
+        }
+        if (sBotRotationMgr->IsPartyHealer(bot))
+        {
+            why = "healer_no_step_in";
+            return KICK_NONE;
+        }
+        float const distance = bot->GetDistance(caster);
+        if (distance > sBotTimeline->KickStepInYards())
+        {
+            why = Trinity::StringFormat("beyond_step_in_yards({:.1f})", distance);
+            return KICK_NONE;
+        }
+        float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
+        int64 const travelMs = int64(std::max(0.0f, distance - 4.0f) / speed * 1000.0f);
+        if (remainingMs - travelMs < BOT_KICK_STEP_IN_MIN_LEFT_MS)
+        {
+            why = Trinity::StringFormat("too_late_to_arrive(travel {} ms of {})", travelMs, remainingMs);
+            return KICK_NONE;
+        }
+        why = Trinity::StringFormat("step_in(travel {} ms)", travelMs);
+        return KICK_STEP_IN;
+    }
+
+    bool KickSkipOnce(ObjectGuid bot, uint64 castKey, uint32 higherSpell)
+    {
+        static std::mutex lock;
+        static std::set<std::tuple<ObjectGuid, uint64, uint32>> logged;
+        std::lock_guard<std::mutex> guard(lock);
+        if (logged.size() > 4000)
+            logged.clear();
+        return logged.emplace(bot, castKey, higherSpell).second;
+    }
+}
+
+Unit* BotRotationMgr::AssignedKickCaster(Player* bot) const
+{
+    if (!sBotTimeline->KickAssign() || !bot)
+        return nullptr;
+    ObjectGuid victimGuid;
+    {
+        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+        for (auto const& [guid, claim] : _interruptClaims)
+            if (claim.Assigned && claim.Holder == bot->GetGUID() && claim.KickIssuedMs == 0)
+            {
+                victimGuid = guid;
+                break;
+            }
+    }
+    return victimGuid.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*bot, victimGuid);
+}
+
+int BotRotationMgr::KickAssignVerdict(Unit* victim, Spell* cast, Unit* asker)
+{
+    if (!sBotTimeline->KickAssign() || !asker || !asker->IsPlayer() || !victim || !cast || !cast->m_spellInfo)
+        return 0;
+    BotTimeline::ListPtr const list = AcquireTimeline(asker);
+    if (!list)
+        return 0;
+    bool listed = false;
+    for (BotTimeline::Entry const& entry : list->Entries)
+        if (IsCastBarSource(entry) && entry.Interruptible && entry.Caster == victim->GetGUID() && entry.SpellId == cast->m_spellInfo->Id)
+        {
+            listed = true;
+            break;
+        }
+    if (!listed)
+        return 0;
+
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+    auto const itr = _interruptClaims.find(victim->GetGUID());
+    if (itr == _interruptClaims.end() || itr->second.CastId != cast->m_castId)
+        return 2;
+    if (!itr->second.Assigned)
+        return 0;
+    return itr->second.Holder == asker->GetGUID() && itr->second.KickIssuedMs == 0 ? 1 : 2;
+}
+
+void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr const& list)
+{
+    if (!sBotTimeline->KickAssign() || !bot)
+        return;
+    uint32 const nowMs = getMSTime();
+
+    // ---- This bot's own part: the step-in walk, the way back, the kick outcome. ----
+    struct Mine { ObjectGuid Victim; InterruptClaim Claim; };
+    std::vector<Mine> mine;
+    {
+        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+        for (auto const& [guid, claim] : _interruptClaims)
+            if (claim.Holder == bot->GetGUID())
+                mine.push_back({ guid, claim });
+    }
+    for (Mine const& m : mine)
+    {
+        Unit* const caster = ObjectAccessor::GetUnit(*bot, m.Victim);
+        if (m.Claim.Assigned && m.Claim.StepIn && m.Claim.KickIssuedMs == 0 && caster && caster->IsAlive())
+        {
+            StepInState state;
+            bool begin = false;
+            bool move = false;
+            {
+                std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+                auto itr = _stepIn.find(bot->GetGUID());
+                if (itr == _stepIn.end())
+                {
+                    Unit const* const current = bot->GetVictim();
+                    StepInState fresh;
+                    fresh.Caster = m.Victim;
+                    fresh.Previous = current && current != caster ? current->GetGUID() : ObjectGuid::Empty;
+                    fresh.StartMs = nowMs;
+                    itr = _stepIn.emplace(bot->GetGUID(), fresh).first;
+                    begin = true;
+                }
+                if (bot->GetVictim() != caster && (begin || GetMSTimeDiffToNow(itr->second.LastMoveMs) >= 400))
+                {
+                    itr->second.LastMoveMs = nowMs;
+                    move = true;
+                }
+                state = itr->second;
+            }
+            if (move)
+            {
+                if (begin)
+                    BotEvent("Combat", "timeline", "kick_step_in").Bot(bot).Str("caster", caster->GetName()).UInt("caster_guid", caster->GetGUID().GetCounter())
+                        .UInt("spell", m.Claim.SpellId).Real("distance", bot->GetDistance(caster)).UInt("previous_target_guid", state.Previous.GetCounter())
+                        .Emit();
+                BotAI::EngageTarget(bot, caster);
+            }
+        }
+
+        if (m.Claim.KickIssuedMs != 0 && !m.Claim.OutcomeLogged)
+        {
+            Spell* const still = caster ? KickableCast(caster, m.Claim.SpellId, bot) : nullptr;
+            bool const sameCast = still && still->m_castId == m.Claim.CastId;
+            uint32 const elapsed = nowMs - m.Claim.KickIssuedMs;
+            char const* result = nullptr;
+            if (!sameCast)
+                result = GetMSTimeDiffToNow(m.Claim.ExpireMs - BOT_INTERRUPT_CLAIM_EXPIRY_MARGIN_MS) >= 0x7FFFFFFFu ? "landed" : "finished";
+            else if (elapsed >= BOT_INTERRUPT_CLAIM_MISS_GRACE_MS)
+                result = "missed";
+            if (result)
+            {
+                bool first = false;
+                {
+                    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+                    auto const itr = _interruptClaims.find(m.Victim);
+                    if (itr != _interruptClaims.end() && itr->second.CastId == m.Claim.CastId && !itr->second.OutcomeLogged)
+                    {
+                        itr->second.OutcomeLogged = true;
+                        first = true;
+                    }
+                }
+                if (first)
+                    BotEvent("Combat", "rotation", "interrupt").Bot(bot).Str("what", "kick_result").Str("result", result).UInt("victim_entry", m.Claim.VictimEntry)
+                        .UInt("victim_guid", m.Claim.VictimGuidCounter).UInt("cast_id", m.Claim.CastId.GetCounter()).UInt("spell", m.Claim.SpellId)
+                        .UInt("after_ms", elapsed).Bool("assigned", m.Claim.Assigned).Emit();
+            }
+        }
+    }
+
+    // The way back: the kick is issued, its claim is gone or the caster is, or the step-in outlived its time.
+    StepInState back;
+    bool returning = false;
+    {
+        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+        auto const itr = _stepIn.find(bot->GetGUID());
+        if (itr != _stepIn.end())
+        {
+            auto const claim = _interruptClaims.find(itr->second.Caster);
+            bool const open = claim != _interruptClaims.end() && claim->second.Holder == bot->GetGUID() && claim->second.KickIssuedMs == 0;
+            Unit const* const casterUnit = ObjectAccessor::GetUnit(*bot, itr->second.Caster);
+            if (!open || !casterUnit || !casterUnit->IsAlive() || GetMSTimeDiffToNow(itr->second.StartMs) > 4000)
+            {
+                back = itr->second;
+                returning = true;
+                _stepIn.erase(itr);
+            }
+        }
+    }
+    if (returning)
+    {
+        Unit* const previous = back.Previous.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*bot, back.Previous);
+        bool const returned = previous && previous->IsAlive() && bot->IsValidAttackTarget(previous);
+        if (returned)
+            BotAI::EngageTarget(bot, previous);
+        BotEvent("Combat", "timeline", "kick_step_in_return").Bot(bot).UInt("caster_guid", back.Caster.GetCounter())
+            .UInt("previous_target_guid", back.Previous.GetCounter()).Bool("returned", returned).UInt("away_ms", nowMs - back.StartMs).Emit();
+    }
+
+    // ---- The party's part: once per list. ----
+    if (!list)
+        return;
+    {
+        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+        uint32& built = _kickPassBuilt[{ list->Key, list->MapKey }];
+        if (built == list->BuiltMs)
+            return;
+        built = list->BuiltMs;
+        if (_kickPassBuilt.size() > 256)
+            _kickPassBuilt.clear();
+    }
+
+    std::vector<Player*> kickers;
+    if (Group* const group = bot->GetGroup())
+    {
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource())
+                if (member->IsInWorld() && member->IsAlive() && member->GetMap() == bot->GetMap() && sBotMgr->IsBotLoggedIn(member->GetGUID()))
+                    kickers.push_back(member);
+    }
+    else
+        kickers.push_back(bot);
+    if (kickers.empty())
+        return;
+    std::sort(kickers.begin(), kickers.end(), [this](Player* a, Player* b)
+    {
+        uint8 const ra = GetInterruptRank(a->GetGUID()), rb = GetInterruptRank(b->GetGUID());
+        return ra != rb ? ra < rb : a->GetGUID().GetRawValue(0) < b->GetGUID().GetRawValue(0);
+    });
+
+    struct Item
+    {
+        BotTimeline::Entry const* Entry;
+        SpellInfo const* Info;
+        int Rank;
+        std::string Reason;
+        bool CastBar;
+    };
+    std::vector<Item> items;
+    uint32 const age = GameTime::GetGameTimeMS() - list->BuiltMs;
+    for (BotTimeline::Entry const& entry : list->Entries)
+    {
+        if (!entry.Interruptible || !entry.SpellId || std::string_view(entry.Source) == "melee")
+            continue;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.SpellId, bot->GetMap()->GetDifficultyID());
+        if (!info)
+            continue;
+        Item item{ &entry, info, 5, "", IsCastBarSource(entry) };
+        item.Rank = EntryKickDanger(entry, info, item.Reason);
+        items.push_back(std::move(item));
+    }
+    std::stable_sort(items.begin(), items.end(), [](Item const& a, Item const& b)
+    {
+        return a.Rank != b.Rank ? a.Rank < b.Rank : a.Entry->DueMs + a.Entry->LandMs < b.Entry->DueMs + b.Entry->LandMs;
+    });
+
+    // The bots that already hold an open assignment, by holder.
+    std::map<ObjectGuid, ObjectGuid> busy;   // holder -> the caster it is assigned
+    {
+        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+        for (auto const& [guid, claim] : _interruptClaims)
+            if (claim.Assigned && claim.KickIssuedMs == 0)
+                busy[claim.Holder] = guid;
+    }
+    std::map<ObjectGuid, Item const*> busyItem;   // holder -> the item it was assigned in this pass or earlier
+
+    for (Item const& item : items)
+    {
+        if (!item.CastBar)
+            continue;
+        BotTimeline::Entry const& entry = *item.Entry;
+        Unit* const caster = ObjectAccessor::GetUnit(*bot, entry.Caster);
+        if (!caster || !caster->IsAlive())
+            continue;
+        Spell* const cast = KickableCast(caster, entry.SpellId, bot);
+        if (!cast || cast->m_castId.IsEmpty())
+            continue;
+        int64 const remaining = int64(cast->GetRemainingCastTime());
+        if (remaining < BOT_INTERRUPT_MIN_REMAINING_MS)
+            continue;
+
+        // An existing claim on this cast instance stays unless an assigned holder can no longer kick.
+        bool keep = false;
+        {
+            std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+            auto const itr = _interruptClaims.find(entry.Caster);
+            if (itr != _interruptClaims.end() && itr->second.CastId == cast->m_castId)
+            {
+                InterruptClaim const& claim = itr->second;
+                if (!claim.Assigned || claim.KickIssuedMs != 0)
+                    keep = true;
+                else
+                {
+                    Player* const holder = ObjectAccessor::FindConnectedPlayer(claim.Holder);
+                    keep = holder && holder->IsAlive() && (claim.StepIn || ReadyKickSpell(holder));
+                    if (keep)
+                        busyItem[claim.Holder] = &item;
+                }
+            }
+        }
+        if (keep)
+            continue;
+        ReleaseInterruptClaim(caster, "assignee-lost");
+
+        std::string considered;
+        Player* chosen = nullptr;
+        SpellInfo const* chosenKick = nullptr;
+        KickFit chosenFit = KICK_NONE;
+        Player* stepCandidate = nullptr;
+        SpellInfo const* stepKick = nullptr;
+        for (Player* const kicker : kickers)
+        {
+            std::string why;
+            auto note = [&](std::string const& text)
+            {
+                considered += (considered.empty() ? "" : "; ") + kicker->GetName() + ":" + text;
+            };
+            if (busy.count(kicker->GetGUID()) && busy[kicker->GetGUID()] != entry.Caster)
+            {
+                // Held by an assignment to a higher-ranked cast: the lower cast is left for it.
+                note("assigned_to_other_cast");
+                auto const higher = busyItem.find(kicker->GetGUID());
+                if (higher != busyItem.end() && higher->second->Rank < item.Rank
+                    && KickSkipOnce(kicker->GetGUID(), cast->m_castId.GetCounter(), higher->second->Entry->SpellId))
+                    BotEvent("Combat", "timeline", "kick_skip").Bot(kicker).Str("caster", entry.CasterName).UInt("caster_guid", entry.Caster.GetCounter())
+                        .UInt("spell", entry.SpellId).Str("spell_name", entry.SpellName).UInt("rank", uint32(item.Rank))
+                        .Str("saved_for", higher->second->Entry->SpellName).UInt("saved_for_spell", higher->second->Entry->SpellId)
+                        .UInt("saved_for_rank", uint32(higher->second->Rank)).Str("saved_for_source", higher->second->Entry->Source).Str("why", "assigned_to_higher").Emit();
+                continue;
+            }
+            SpellInfo const* const kick = ReadyKickSpell(kicker);
+            KickFit const fit = EvaluateKicker(kicker, kick, caster, remaining, why);
+            if (fit == KICK_NONE)
+            {
+                note(why);
+                continue;
+            }
+
+            // Saving the kick: a higher-ranked entry due before this kick is back, that no other ready kicker covers.
+            Item const* saved = nullptr;
+            int64 const cooldownMs = std::max<int64>(kick->GetRecoveryTime(), 1000);
+            for (Item const& higher : items)
+            {
+                if (&higher == &item || higher.Rank >= item.Rank || higher.CastBar || higher.Entry->Chance < 50)
+                    continue;
+                int64 const dueMs = int64(higher.Entry->DueMs) - int64(age);
+                int64 const endMs = dueMs + int64(higher.Entry->LandMs);
+                if (endMs <= BOT_INTERRUPT_MIN_REMAINING_MS || endMs - BOT_INTERRUPT_MIN_REMAINING_MS >= cooldownMs)
+                    continue;   // already over, or this kick is back before it can still be interrupted
+                Unit* const higherCaster = ObjectAccessor::GetUnit(*bot, higher.Entry->Caster);
+                if (!higherCaster || !higherCaster->IsAlive())
+                    continue;
+                bool covered = false;
+                for (Player* const other : kickers)
+                {
+                    std::string otherWhy;
+                    if (other != kicker && (!busy.count(other->GetGUID()))
+                        && EvaluateKicker(other, ReadyKickSpell(other), higherCaster, endMs, otherWhy) != KICK_NONE)
+                    {
+                        covered = true;
+                        break;
+                    }
+                }
+                if (!covered)
+                {
+                    saved = &higher;
+                    break;
+                }
+            }
+            if (saved)
+            {
+                note(Trinity::StringFormat("saving_for({} rank {})", saved->Entry->SpellName, saved->Rank));
+                if (KickSkipOnce(kicker->GetGUID(), cast->m_castId.GetCounter(), saved->Entry->SpellId))
+                    BotEvent("Combat", "timeline", "kick_skip").Bot(kicker).Str("caster", entry.CasterName).UInt("caster_guid", entry.Caster.GetCounter())
+                        .UInt("spell", entry.SpellId).Str("spell_name", entry.SpellName).UInt("rank", uint32(item.Rank))
+                        .Str("saved_for", saved->Entry->SpellName).UInt("saved_for_spell", saved->Entry->SpellId)
+                        .UInt("saved_for_rank", uint32(saved->Rank)).Str("saved_for_source", saved->Entry->Source)
+                        .Int("saved_for_due_ms", int64(saved->Entry->DueMs) - int64(age)).UInt("kick_cooldown_ms", uint32(cooldownMs))
+                        .Str("why", "due_before_kick_returns").Emit();
+                continue;
+            }
+            note(why);
+            if (fit == KICK_IN_RANGE && !chosen)
+            {
+                chosen = kicker;
+                chosenKick = kick;
+                chosenFit = fit;
+            }
+            else if (fit == KICK_STEP_IN && !stepCandidate)
+            {
+                stepCandidate = kicker;
+                stepKick = kick;
+            }
+        }
+        if (!chosen && stepCandidate)
+        {
+            chosen = stepCandidate;
+            chosenKick = stepKick;
+            chosenFit = KICK_STEP_IN;
+        }
+        if (!chosen)
+            continue;
+
+        (void)chosenKick;
+        {
+            std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+            InterruptClaim& claim = _interruptClaims[entry.Caster];
+            claim = InterruptClaim();
+            claim.CastId = cast->m_castId;
+            claim.VictimEntry = caster->GetEntry();
+            claim.VictimGuidCounter = caster->GetGUID().GetCounter();
+            claim.SpellId = entry.SpellId;
+            claim.Holder = chosen->GetGUID();
+            claim.HolderName = chosen->GetName();
+            claim.ExpireMs = nowMs + uint32(remaining) + BOT_INTERRUPT_CLAIM_EXPIRY_MARGIN_MS;
+            claim.Assigned = true;
+            claim.StepIn = chosenFit == KICK_STEP_IN;
+            claim.DangerRank = uint8(item.Rank);
+        }
+        busy[chosen->GetGUID()] = entry.Caster;
+        busyItem[chosen->GetGUID()] = &item;
+        BotEvent("Combat", "timeline", "kick_assign").By("framework").Str("caster", entry.CasterName).UInt("caster_entry", entry.CasterEntry)
+            .UInt("caster_guid", entry.Caster.GetCounter()).UInt("spell", entry.SpellId).Str("spell_name", entry.SpellName)
+            .UInt("cast_id", cast->m_castId.GetCounter()).UInt("rank", uint32(item.Rank)).Str("rank_reason", item.Reason)
+            .Str("assigned", chosen->GetName()).Str("why", chosenFit == KICK_IN_RANGE ? "in_range" : "step_in")
+            .UInt("remaining_ms", uint32(remaining)).Real("distance", chosen->GetDistance(caster)).Str("considered", considered).Emit();
+    }
+}
+
 void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
     // Say *why* the rotation is not running for a bot, once per bot + reason per
@@ -8834,7 +9461,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                             break;
                         }
         if (engaged)
-            AcquireTimeline(bot);
+            UpdateKickAssignments(bot, AcquireTimeline(bot));
     }
 
     // Roadmap item 355: before the rotation asks who is interruptible, make sure

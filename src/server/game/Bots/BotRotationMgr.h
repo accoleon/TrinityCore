@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_ROTATION_MGR_H
 
 #include "BotRotationDsl.h"
+#include "BotTimeline.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Optional.h"
@@ -37,6 +38,7 @@
 class Group;
 class Player;
 class Spell;
+class SpellInfo;
 
 /// Item 933: the core path cancelling a cast, tagged by a `BotCastCancelScope` at the two
 /// paths that are not an explicit interrupt (the caster moved, a new generic cast replaced it),
@@ -727,6 +729,21 @@ public:
     /// and a backup then really casts on the same cast instance.
     bool InterruptInjectMiss(ObjectGuid castId, int64 remainingMs);
 
+    /// Item 1033 phase B (per-cast kick assignment). Called from `UpdateBot` while the party is in combat with the
+    /// party's fresh timeline \a list: assigns each interruptible cast bar to exactly one bot (once per list), moves a
+    /// stepping-in melee bot to its caster and back, and reports the kick outcomes. No-op with Bot.Timeline.KickAssign = 0.
+    void UpdateKickAssignments(Player* bot, BotTimeline::ListPtr const& list);
+
+    /// The enemy cast \a bot is assigned to kick and has not kicked yet, or null.
+    Unit* AssignedKickCaster(Player* bot) const;
+
+    /// How the kick assignment treats \a asker for \a cast on \a victim: 0 = not governed (legacy own-victim path),
+    /// 1 = \a asker is the assigned kicker, 2 = another bot's cast to kick or no assignment yet.
+    int KickAssignVerdict(Unit* victim, Spell* cast, Unit* asker);
+
+    /// The ready interrupt spell of \a bot's rotation, or null.
+    SpellInfo const* ReadyKickSpell(Player* bot) const;
+
 private:
     // Roadmap item 438 (replacing item 435's global `recursive_mutex`): `UpdateBot` runs on all
     // `MapUpdate.Threads` at once, so no tick-path write may land in a container shared by two
@@ -1114,7 +1131,16 @@ private:
         uint32 ExpireMs = 0;
         uint32 KickIssuedMs = 0;   // getMSTime() the accepted kick was issued (0 = not yet)
         std::set<ObjectGuid> SkipLogged;
+        // Item 1033 phase B: the claim was taken by the party's kick assignment, not by a bot's own cast.
+        bool Assigned = false;
+        bool StepIn = false;
+        bool OutcomeLogged = false;
+        uint8 DangerRank = 0;
     };
+    /// Item 1033 phase B: a melee bot that left its victim to kick a caster and the victim it returns to.
+    struct StepInState { ObjectGuid Caster; ObjectGuid Previous; uint32 StartMs = 0; uint32 LastMoveMs = 0; };
+    std::map<ObjectGuid, StepInState> _stepIn;               // by bot guid
+    std::map<std::pair<ObjectGuid, uint64>, uint32> _kickPassBuilt;   // (party, map) -> the list's BuiltMs last assigned
     std::map<ObjectGuid, InterruptClaim> _interruptClaims;   // by victim guid
 
     // Roadmap item 355 fault injection: cast ids whose first claim already simulated a miss

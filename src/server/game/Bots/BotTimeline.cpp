@@ -64,9 +64,11 @@ void BotTimeline::Load()
     _horizonMs = uint32(std::max(1000, sConfigMgr->GetIntDefault("Bot.Timeline.HorizonMs", 6000)));
     _healWindowMs = uint32(std::max(1000, sConfigMgr->GetIntDefault("Bot.Timeline.HealWindowMs", 5000)));
     _deadlyFloorPct = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Timeline.DeadlyFloorPct", 10), 0, 100));
+    _kickAssign = sConfigMgr->GetBoolDefault("Bot.Timeline.KickAssign", true);
+    _kickStepInYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Timeline.KickStepInYards", 10.0f));
     BotEvent("Debug", "startup", "timeline").By("framework").Bool("on", _enable).Bool("periodic_counting", _periodic)
         .UInt("refresh_ms", _refreshMs).UInt("horizon_ms", _horizonMs).UInt("heal_window_ms", _healWindowMs)
-        .UInt("deadly_floor_pct", _deadlyFloorPct).Emit();
+        .UInt("deadly_floor_pct", _deadlyFloorPct).Bool("kick_assign", _kickAssign).Real("kick_step_in_yards", _kickStepInYards).Emit();
 }
 
 BotTimeline::ListPtr BotTimeline::Fresh(ObjectGuid key, uint64 mapKey, uint32 nowMs) const
