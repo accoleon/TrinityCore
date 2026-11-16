@@ -396,6 +396,7 @@ namespace
         bool Capped = false;            // the approach walks a corridor cut at the polygon cap, to its end
         bool Approaching = false;       // an earlier approach to this target held: the direct check was not asked
         std::string Kind;
+        Movement::PointsArray DropPath; // item 1069: a `drop` hop's spline - over the edge at the bot's height, then down
     };
 
     // `stalled`: the caller's walked candidates were all refused. Without it the mesh's own path to the target is
@@ -406,11 +407,14 @@ namespace
     {
         // Item 944: the open world only, and only `walk` links. An instance's links (climb/jump/drop) are crossed by
         // BotDungeonMgr::TryNavLinkCross alone, whose validator knows the jump; this straight hop does not.
+        // Item 1069: and `drop` links, one way (from -> to): a hole in a floor the guide says to jump down ('Jump down
+        // here' in the Defias Hideout cellar), which the navmesh has no polygon across. The hop steps over the edge at
+        // the near mouth's height and drops to the far mouth (DropPath), judged as a deliberate drop.
         if (bot->GetMap()->Instanceable())
             return false;
         std::vector<BotDungeonMgr::NavLink> links = sBotDungeonMgr->CopyNavLinks(bot->GetMapId());
         links.erase(std::remove_if(links.begin(), links.end(),
-            [](BotDungeonMgr::NavLink const& link) { return link.Kind != "walk"; }), links.end());
+            [](BotDungeonMgr::NavLink const& link) { return link.Kind != "walk" && link.Kind != "drop"; }), links.end());
         if (links.empty())
             return false;
 
@@ -428,7 +432,7 @@ namespace
         {
             if (bot->GetExactDist(link.Ax, link.Ay, link.Az) <= NAV_LINK_CONSIDER_YD)
                 mouths.push_back({ &link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz });
-            if (link.Bidirectional && bot->GetExactDist(link.Bx, link.By, link.Bz) <= NAV_LINK_CONSIDER_YD)
+            if (link.Bidirectional && link.Kind != "drop" && bot->GetExactDist(link.Bx, link.By, link.Bz) <= NAV_LINK_CONSIDER_YD)
                 mouths.push_back({ &link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az });
         }
         if (mouths.empty())
@@ -516,11 +520,17 @@ namespace
             candidate.FarGap = farGap;
             if (bot->GetExactDist(m.Nx, m.Ny, m.Nz) <= m.Link->Radius)
             {
-                // In the mouth: the straight crossing, judged by the client's ground rules like any walked leg.
-                Movement::PointsArray const line = { G3D::Vector3(bx, by, bz), G3D::Vector3(m.Fx, m.Fy, m.Fz) };
+                // In the mouth: the straight crossing, judged by the client's ground rules like any walked leg. A drop
+                // runs level to over the far mouth, then down to it: a deliberate drop (no ground under the line).
+                bool const drop = m.Link->Kind == "drop";
+                Movement::PointsArray const line = drop
+                    ? Movement::PointsArray{ G3D::Vector3(bx, by, bz), G3D::Vector3(m.Fx, m.Fy, bz), G3D::Vector3(m.Fx, m.Fy, m.Fz) }
+                    : Movement::PointsArray{ G3D::Vector3(bx, by, bz), G3D::Vector3(m.Fx, m.Fy, m.Fz) };
                 if (BotWalkValidator::CurrentMode() == BotWalkValidator::Mode::Enforce && BotWalkValidator::AppliesTo(bot))
                 {
-                    BotWalkValidator::Result const r = BotWalkValidator::Validate(bot, line);
+                    BotWalkValidator::Options options;
+                    options.DeliberateDrop = drop;
+                    BotWalkValidator::Result const r = BotWalkValidator::Validate(bot, line, options);
                     if (r.Validated && !r.Ok())
                     {
                         refused += Trinity::StringFormat("{}link{}:hop:{}@{}", refused.empty() ? "" : " ", m.Link->Id,
@@ -532,7 +542,9 @@ namespace
                 candidate.X = m.Fx;
                 candidate.Y = m.Fy;
                 candidate.Z = m.Fz;
-                candidate.Points = 2;
+                if (drop)
+                    candidate.DropPath = line;
+                candidate.Points = uint32(line.size());
                 candidate.PathLen = bot->GetExactDist(m.Fx, m.Fy, m.Fz);
             }
             else
@@ -1288,8 +1300,18 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         st.LegPathType = plan.Hop ? uint32(PATHFIND_NOT_USING_PATH) : uint32(PATHFIND_NORMAL);
         st.LegIssuedMs = now;
         ++st.Legs;
-        // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk.
-        motion->MovePoint(0, plan.X, plan.Y, plan.Z, !plan.Hop);
+        // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk. Item 1069: a drop
+        // hop is its two-segment spline (over the edge, then down), a point movement like the walk's surface legs.
+        if (plan.Hop && plan.DropPath.size() >= 3)
+        {
+            Movement::PointsArray const dropPath = plan.DropPath;
+            motion->LaunchMoveSpline([dropPath](Movement::MoveSplineInit& init)
+            {
+                init.MovebyPath(dropPath);
+            }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+        }
+        else
+            motion->MovePoint(0, plan.X, plan.Y, plan.Z, !plan.Hop);
         if (events)
         {
             if (plan.Hop)
