@@ -74,6 +74,7 @@ EndScriptData */
 #include "DetourCommon.h"
 #include "GridDefines.h"
 #include "RaceMask.h"
+#include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -2764,6 +2765,12 @@ public:
         handler->PSendSysMessage("aura %u %s: present stacks %u remaining %dms caster %s", spellId,
             aura->GetSpellInfo()->SpellName->Str[sWorld->GetDefaultDbcLocale()], uint32(aura->GetStackAmount()),
             aura->GetDuration(), caster ? caster->GetName().c_str() : "none");
+        std::string effects;
+        for (AuraEffect const* aurEff : aura->GetAuraEffects())
+            if (aurEff)
+                effects += fmt::format(" {}={}", uint32(aurEff->GetEffIndex()), aurEff->GetAmount());
+        if (!effects.empty())
+            handler->PSendSysMessage("aura %u effects%s", spellId, effects.c_str());
         return true;
     }
 
