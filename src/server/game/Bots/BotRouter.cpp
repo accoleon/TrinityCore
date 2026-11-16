@@ -614,6 +614,18 @@ bool BotRouter::RestOfLink(Node const& a, Node const& b) const
     return it != _zone.end() && it->second.Ms.count(a.UiMap) != 0;   // Node.lua:454
 }
 
+// Item 1069: two nodes on one instance map are linked by a walk. LibRover's continent, region and zone rules know the open
+// world's UiMaps only; an instance's floors are separate UiMaps (the Deadmines' mine 291 and Ironclad Cove 292) with no
+// such table, so the entrance's landing node (291) never linked to a point the map resolves to its own UiMap (292) and
+// 'Enter the Deadmines' found no route. Inside an instance the navmesh walks the bot, as the dungeon run does.
+bool BotRouter::InstanceMapLink(Node const& a, Node const& b) const
+{
+    if (a.Map != b.Map || a.NoWalk || b.NoWalk)
+        return false;
+    MapEntry const* const entry = sMapStore.LookupEntry(a.Map);
+    return entry && entry->Instanceable();
+}
+
 // E:Node.lua:135 DoLinkage + :413 CanWalkTo, ground player (no flight: the smoke cases and the port doc section 10 item 6).
 bool BotRouter::CanLink(PlanCtx& cx, Node const& a, uint32 ai, Node const& b, uint32 bi) const
 {
@@ -622,6 +634,8 @@ bool BotRouter::CanLink(PlanCtx& cx, Node const& a, uint32 ai, Node const& b, ui
         return false;
     if (a.Map != b.Map)
         return false;
+    if (InstanceMapLink(a, b))
+        return true;
     if (a.Continent != b.Continent && !((a.Continent == 13 && b.Continent == 2537) || (a.Continent == 2537 && b.Continent == 13)))
         return false;                                       // Node.lua:151-156: both rules, same TC map AND same continent
     if (a.NoWalk || b.NoWalk)
@@ -647,6 +661,8 @@ bool BotRouter::StaticLink(Node const& a, uint32 ai, Node const& b, uint32 bi, I
     out.Mode = 0;
     if (ai == bi || a.Map != b.Map)
         return false;
+    if (InstanceMapLink(a, b))
+        return true;
     if (a.Continent != b.Continent && !((a.Continent == 13 && b.Continent == 2537) || (a.Continent == 2537 && b.Continent == 13)))
         return false;
     if (a.NoWalk || b.NoWalk)

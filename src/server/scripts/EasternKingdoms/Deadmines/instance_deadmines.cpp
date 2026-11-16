@@ -17,7 +17,11 @@
 
 #include "ScriptMgr.h"
 #include "deadmines.h"
+#include "CreatureData.h"
 #include "InstanceScript.h"
+#include "Map.h"
+#include <array>
+#include <algorithm>
 
 static constexpr ObjectData creatureData[] =
 {
@@ -47,6 +51,12 @@ static constexpr DungeonEncounterData encounters[] =
     { BOSS_VANESSA_VANCLEEF,    {{ 1081 }}  }
 };
 
+// The entrance camps of the two teams (Lieutenant Horatio Laine's Stormwind investigators, Kagtha's Shattered Hand):
+// one instance shows its own team's camp only. Both were spawned for everyone, and the Shattered Hand Assassins
+// (faction 29, enemy of the Alliance) attacked an Alliance player at the entrance, where 26320's Incense Burner is used.
+static constexpr std::array<uint32, 5> AllianceCampEntries = { 491, 46612, 46613, 46614, 50595 };
+static constexpr std::array<uint32, 5> HordeCampEntries = { 46889, 46890, 46902, 46903, 46906 };
+
 class instance_deadmines : public InstanceMapScript
 {
 public:
@@ -61,6 +71,15 @@ public:
             LoadObjectData(creatureData, {});
             LoadDoorData(doorData);
             LoadDungeonEncounterData(encounters);
+        }
+
+        uint32 GetCreatureEntry(ObjectGuid::LowType /*spawnId*/, CreatureData const* data) override
+        {
+            TeamId const team = instance->GetTeamIdInInstance();
+            auto const& otherCamp = team == TEAM_ALLIANCE ? HordeCampEntries : AllianceCampEntries;
+            if (team != TEAM_NEUTRAL && std::find(otherCamp.begin(), otherCamp.end(), data->id) != otherCamp.end())
+                return 0;
+            return data->id;
         }
     };
 

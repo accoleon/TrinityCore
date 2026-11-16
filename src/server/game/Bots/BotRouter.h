@@ -166,6 +166,7 @@ private:
     bool CanCrossGreen(PlanCtx& cx, uint32 a, uint32 b) const;
     bool Walled(PlanCtx& cx, Node const& a, Node const& b) const;
     bool CanLink(PlanCtx& cx, Node const& a, uint32 ai, Node const& b, uint32 bi) const;
+    bool InstanceMapLink(Node const& a, Node const& b) const;
     bool GateOk(PlanCtx& cx, bool has, uint32 gate) const;
     bool RestOfLink(Node const& a, Node const& b) const;
 
