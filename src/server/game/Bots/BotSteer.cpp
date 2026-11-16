@@ -1221,9 +1221,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             bot->GetCollisionHeight());
         bool const overWater = liquidStatus != LIQUID_MAP_NO_WATER && ground > INVALID_HEIGHT && liquid.level > ground;
         float const land = overWater ? liquid.level : ground;
-        // A hover between FALL_OFFMESH_MIN_YD and FALL_MIN_YD falls when it is off the navmesh (no path starts from there:
-        // PathGenerator flags FARFROMPOLY_START); a bot on a ramp, bridge or model surface has a poly under it and stays.
-        // Asked only inside that height band.
+        // A hover between FALL_OFFMESH_MIN_YD and FALL_MIN_YD falls when no walk starts from there: PathGenerator flags
+        // FARFROMPOLY_START (the nearest polygon is more than 7 yd away), which Walkable refuses. Closer to the mesh the
+        // path starts from the polygon below and the walk carries the bot down; a bot on a ramp, bridge or model surface
+        // reads that surface as its ground and stays. Asked only inside that height band.
         bool offMesh = false;
         bool const hover = ground > INVALID_HEIGHT && bz - land > FALL_MIN_YD;
         if (!hover && ground > INVALID_HEIGHT && bz - land > FALL_OFFMESH_MIN_YD)
