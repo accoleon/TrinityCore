@@ -31,6 +31,7 @@
 #include "LFGQueue.h"
 #include "Log.h"
 #include "Map.h"
+#include "MapManager.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Player.h"
@@ -1234,11 +1235,18 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
         // map, the same test `TeleportPlayer` makes before it skips a member that
         // is already there (and before its own refusal roll-out, which keeps a
         // member that is already inside the run).
+        // Roadmap item 1027: the map id is not the run either. A member of the continuing group can
+        // stand on the run's map in an instance that group does not own (a leftover of an earlier
+        // run), which the core refuses it (`Player::CheckInstanceValidity`): it still has to move,
+        // and `TeleportPlayer` moves it into the group's own instance.
         bool needsTeleport = proposal.isNew || GetGroup(guid) != proposal.group;
         if (!needsTeleport)
         {
             Player const* member = ObjectAccessor::FindConnectedPlayer(guid);
-            needsTeleport = !member || member->GetMapId() != uint32(dungeon->map);
+            Group const* continuing = sGroupMgr->GetGroupByGUID(proposal.group);
+            InstanceMap const* memberInstance = member && member->IsInWorld() ? member->GetMap()->ToInstanceMap() : nullptr;
+            needsTeleport = !member || member->GetMapId() != uint32(dungeon->map)
+                || !memberInstance || !continuing || memberInstance->GetOwningGroup() != continuing;
         }
 
         if (needsTeleport)
@@ -1780,8 +1788,16 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         error = LFG_TELEPORT_RESULT_IMMUNE_TO_SUMMONS;
     else if (player->HasAura(9454)) // check Freeze debuff
         error = LFG_TELEPORT_RESULT_NO_RETURN_LOCATION;
-    else if (player->GetMapId() != uint32(dungeon->map))  // Do not teleport players in dungeon to the entrance
+    // Do not teleport players already inside the run to the entrance. "Inside the run" is the group's own
+    // instance (roadmap item 1027), not the run's map id: a member standing on the map in an instance the
+    // group does not own - a leftover of an earlier run, a solo entry - is refused that instance by the core
+    // (`Player::CheckInstanceValidity`: owning group != its group), so the homebind timer ejects it 60 s
+    // later. It is moved into the group's own instance below instead of being left where it stands.
+    else if (player->GetMapId() != uint32(dungeon->map) || !IsInGroupRunInstance(player, group))
     {
+        // The member stands on the run's map, in an instance its group does not own.
+        bool const inLeftover = player->GetMapId() == uint32(dungeon->map);
+        uint32 const leftoverInstanceId = inLeftover ? player->GetInstanceId() : 0;
         uint32 mapid = dungeon->map;
         float x = dungeon->x;
         float y = dungeon->y;
@@ -1792,38 +1808,91 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         // which is the fresh-instance path this teleport always took.
         Optional<uint32> instanceId;
 
-        if (!fromOpcode)
+        // A member in a leftover instance needs the group's instance *by id* whichever way it was asked
+        // (`Player::TeleportTo` takes the near path for the same map without one), so the owning
+        // member is looked up for it from the opcode too; the position is still the entrance there.
+        if (!fromOpcode || inLeftover)
         {
             // Select a player inside to be teleported to
             for (GroupReference const& itr : group->GetMembers())
             {
                 Player* plrg = itr.GetSource();
-                if (plrg != player && plrg->GetMapId() == uint32(dungeon->map))
+                if (plrg == player || plrg->GetMapId() != uint32(dungeon->map))
+                    continue;
+
+                // Roadmap item 1027: a member on the run's map is inside *the run* only when the
+                // instance it stands in is owned by this group. Its leftover instance (an earlier
+                // run's, a solo entry) is not valid for the others (`Player::CheckInstanceValidity`),
+                // and copying its id sent the whole party into it and out again by homebind.
+                if (!IsInGroupRunInstance(plrg, group))
+                {
+                    InstanceMap const* other = plrg->IsInWorld() ? plrg->GetMap()->ToInstanceMap() : nullptr;
+                    Group const* otherOwner = other ? other->GetOwningGroup() : nullptr;
+                    TC_LOG_DEBUG("lfg.teleport", "Player {} is not joined to {}: it stands on map {} in leftover instance {} "
+                        "owned by {}, not in an instance of group {}.",
+                        player->GetName(), plrg->GetName(), plrg->GetMapId(), plrg->GetInstanceId(),
+                        otherOwner ? otherOwner->GetGUID().ToString() : std::string("no group"), group->GetGUID().ToString());
+                    continue;
+                }
+
+                if (!fromOpcode)
                 {
                     mapid = plrg->GetMapId();
                     x = plrg->GetPositionX();
                     y = plrg->GetPositionY();
                     z = plrg->GetPositionZ();
                     orientation = plrg->GetOrientation();
-                    // The member found is on the run's own (map, difficulty), but
-                    // that pair does not name an *instance*: a party that is still
-                    // standing in the instance it never left (a run whose group
-                    // dissolved, bots logged out inside it) is on the same pair as
-                    // the fresh one the group is about to mint, and the position
-                    // copied above is where that member stands in *its* instance.
-                    // Without the instance the worldport resolves the pair through
-                    // `MapManager::CreateMap`, which finds no recent instance for
-                    // this group and generates a new one - so the joining member
-                    // lands alone in a second copy of the dungeon while the rest of
-                    // the party stays where it was: the party splits, the follow
-                    // anchor (`BotAI::ResolvePartyAnchor` compares the map objects)
-                    // is nobody, and the member holds position for the whole run
-                    // (roadmap item 265: the LFG-crowned healer never healed once
-                    // and the party wiped at 3 of 5).
-                    instanceId = plrg->GetInstanceId();
-                    break;
                 }
+                // The member found is on the run's own (map, difficulty), but
+                // that pair does not name an *instance*: a party that is still
+                // standing in the instance it never left (a run whose group
+                // dissolved, bots logged out inside it) is on the same pair as
+                // the fresh one the group is about to mint, and the position
+                // copied above is where that member stands in *its* instance.
+                // Without the instance the worldport resolves the pair through
+                // `MapManager::CreateMap`, which finds no recent instance for
+                // this group and generates a new one - so the joining member
+                // lands alone in a second copy of the dungeon while the rest of
+                // the party stays where it was: the party splits, the follow
+                // anchor (`BotAI::ResolvePartyAnchor` compares the map objects)
+                // is nobody, and the member holds position for the whole run
+                // (roadmap item 265: the LFG-crowned healer never healed once
+                // and the party wiped at 3 of 5).
+                instanceId = plrg->GetInstanceId();
+                break;
             }
+        }
+
+        // A member in a leftover instance with no member of its group inside the group's own instance yet:
+        // the same map id without an instance id is a near teleport inside the leftover, so the group's
+        // instance is resolved here the way the worldport acknowledgement resolves it for the others
+        // (`MapManager::CreateMap`: the group's recent instance, else a fresh one owned by the group), and
+        // the member is sent to it by id (the far path). Every caller of this function runs on the world
+        // thread (`LFGMgr::Update` -> `MakeNewGroup`, the thread-unsafe `CMSG_DF_TELEPORT` handler, the bot
+        // manager's world tick), where the worldport acknowledgement creates maps too.
+        if (inLeftover && !instanceId)
+        {
+            Map* groupMap = sMapMgr->CreateMap(mapid, player, dungeon->id);
+            InstanceMap const* groupInstance = groupMap ? groupMap->ToInstanceMap() : nullptr;
+            if (groupInstance && groupInstance->GetInstanceId() != leftoverInstanceId && groupInstance->GetOwningGroup() == group)
+                instanceId = groupInstance->GetInstanceId();
+            else
+                TC_LOG_DEBUG("lfg.teleport", "Player {} stands in leftover instance {} of map {} and the group {} has no "
+                    "instance of its own to move it to (resolved instance {}, owned by {}).",
+                    player->GetName(), leftoverInstanceId, mapid, group->GetGUID().ToString(),
+                    groupInstance ? groupInstance->GetInstanceId() : 0,
+                    groupInstance && groupInstance->GetOwningGroup() ? groupInstance->GetOwningGroup()->GetGUID().ToString() : std::string("no group"));
+        }
+
+        if (inLeftover)
+        {
+            InstanceMap const* leftover = player->GetMap()->ToInstanceMap();
+            Group const* leftoverOwner = leftover ? leftover->GetOwningGroup() : nullptr;
+            TC_LOG_DEBUG("lfg.teleport", "Player {} stands on map {} in leftover instance {} owned by {}: moving it into "
+                "instance {} of group {}.",
+                player->GetName(), player->GetMapId(), leftoverInstanceId,
+                leftoverOwner ? leftoverOwner->GetGUID().ToString() : std::string("no group"),
+                instanceId ? *instanceId : 0, group->GetGUID().ToString());
         }
 
         if (!player->GetMap()->IsDungeon())
@@ -1867,7 +1936,9 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
             TC_LOG_DEBUG("lfg.teleport", "{} cannot enter map {} of dungeon {}: transfer abort reason {}, arg {}, map difficulty condition {}.",
                 player->GetName(), mapid, dungeon->id, uint32(entryDenial.Reason), uint32(entryDenial.Arg), entryDenial.MapDifficultyXConditionId);
 
-        if (!player->TeleportTo({ .Location = WorldLocation(mapid, x, y, z, orientation), .InstanceId = instanceId, .LfgDungeonsId = dungeon->id }))
+        if (inLeftover && !instanceId)
+            error = LFG_TELEPORT_RESULT_NO_RETURN_LOCATION;
+        else if (!player->TeleportTo({ .Location = WorldLocation(mapid, x, y, z, orientation), .InstanceId = instanceId, .LfgDungeonsId = dungeon->id }))
         {
             error = LFG_TELEPORT_RESULT_NO_RETURN_LOCATION;
             entryRefused = entryDenial.Reason != TRANSFER_ABORT_NONE;
@@ -1929,8 +2000,10 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         // `RemoveFromGrid` on a player in no grid: ASSERTION FAILED IsInGrid() (GridObject.h:32).
         bool const teleportWasPending = player->GetTeleportState() != TeleportState::NotTeleporting;
 
+        // In the run is the group's own instance (roadmap item 1027): a member refused while standing in a
+        // leftover instance on the run's map is not where the run wants it.
         bool const alreadyInRun = sLFGMgr->inLfgDungeonMap(player->GetGUID(), player->GetMapId(),
-            player->GetMap()->GetDifficultyID());
+            player->GetMap()->GetDifficultyID()) && IsInGroupRunInstance(player, group);
 
         if ((player->GetSession()->IsBotSession() || entryRefused) && !alreadyInRun && !teleportWasPending)
         {
@@ -2834,6 +2907,19 @@ bool LFGMgr::inLfgDungeonMap(ObjectGuid guid, uint32 map, Difficulty difficulty)
                 return true;
 
     return false;
+}
+
+bool LFGMgr::IsInGroupRunInstance(Player const* player, Group const* group)
+{
+    if (!player || !group || !player->IsInWorld())
+        return false;
+
+    LFGDungeonData const* dungeon = GetLFGDungeon(GetDungeon(group->GetGUID()));
+    if (!dungeon || player->GetMapId() != uint32(dungeon->map))
+        return false;
+
+    InstanceMap const* instance = player->GetMap()->ToInstanceMap();
+    return instance && instance->GetOwningGroup() == group;
 }
 
 uint32 LFGMgr::GetLFGDungeonEntry(uint32 id)

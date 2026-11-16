@@ -361,6 +361,12 @@ class TC_GAME_API LFGMgr
         bool selectedRandomLfgDungeon(ObjectGuid guid);
         /// Check if given guid applied for given map and difficulty. Used to know
         bool inLfgDungeonMap(ObjectGuid guid, uint32 map, Difficulty difficulty);
+        /// True when `player` stands inside `group`'s own run: on the map of the group's LFG
+        /// dungeon, in an instance whose owning group is `group` - the test
+        /// `Player::CheckInstanceValidity` makes. The map id alone does not name the run: a member
+        /// can stand on the same map in a leftover instance (an earlier run's, a solo entry) that
+        /// the core will not accept for the group, and every member who joins it is homebound.
+        bool IsInGroupRunInstance(Player const* player, Group const* group);
         /// Get selected dungeons
         LfgDungeonSet const& GetSelectedDungeons(ObjectGuid guid);
         /// Get selected random dungeon

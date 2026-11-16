@@ -358,9 +358,11 @@ void WorldSession::HandleMoveWorldportAck()
             SendPacket(raidInstanceMessage.Write());
         }
 
-        // check if instance is valid
-        if (!player->CheckInstanceValidity(false))
-            player->m_InstanceValid = false;
+        // check if instance is valid - both ways: a member that arrives in an instance valid for it (its
+        // group's own) stops the homebind timer an earlier invalid one started, as `Group::AddMember`
+        // does for a player re-invited into the instance's group (roadmap item 1027: a finder member
+        // moved out of a leftover instance into its group's own one was still ejected 60 s later).
+        player->m_InstanceValid = player->CheckInstanceValidity(false);
     }
 
     // update zone immediately, otherwise leave channel will cause crash in mtmap

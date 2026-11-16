@@ -1025,7 +1025,11 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     // business holding its state.
     Map const* map = bot->GetMap();
     Group* group = bot->GetGroup();
-    if (group && map && sLFGMgr->inLfgDungeonMap(guid, map->GetId(), map->GetDifficultyID()))
+    // Roadmap item 1027: and the instance on that map is the group's own - a bot standing in a leftover
+    // instance of the run's map (an earlier run's, a solo entry) is not in the run: the core refuses it
+    // that instance (`Player::CheckInstanceValidity`), and its return below moves it into the group's.
+    if (group && map && sLFGMgr->inLfgDungeonMap(guid, map->GetId(), map->GetDifficultyID())
+        && sLFGMgr->IsInGroupRunInstance(bot, group))
     {
         _staleDungeonSinceMs.erase(guid);
         return;
@@ -1195,8 +1199,10 @@ std::string BotLfgMgr::MemberOnRunMap(Group const* group, ObjectGuid except) con
         if (!member || !member->IsInWorld())
             continue;
 
+        // Inside the run is the group's own instance on the run's map (roadmap item 1027), not a leftover one.
         Map const* const memberMap = member->GetMap();
-        if (memberMap && sLFGMgr->inLfgDungeonMap(slot.guid, memberMap->GetId(), memberMap->GetDifficultyID()))
+        if (memberMap && sLFGMgr->inLfgDungeonMap(slot.guid, memberMap->GetId(), memberMap->GetDifficultyID())
+            && sLFGMgr->IsInGroupRunInstance(member, group))
             return member->GetName();
     }
 
@@ -1215,7 +1221,8 @@ bool BotLfgMgr::RunEncounterInProgress(Group const* group, ObjectGuid except) co
             continue;
 
         Map* const memberMap = member->GetMap();
-        if (!memberMap || !sLFGMgr->inLfgDungeonMap(slot.guid, memberMap->GetId(), memberMap->GetDifficultyID()))
+        if (!memberMap || !sLFGMgr->inLfgDungeonMap(slot.guid, memberMap->GetId(), memberMap->GetDifficultyID())
+            || !sLFGMgr->IsInGroupRunInstance(member, group))
             continue;
 
         InstanceMap* const instance = memberMap->ToInstanceMap();

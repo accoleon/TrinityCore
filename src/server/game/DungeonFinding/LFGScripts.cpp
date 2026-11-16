@@ -93,6 +93,18 @@ void LFGPlayerScript::OnMapChanged(Player* player)
             return;
         }
 
+        // Roadmap item 1027: which instance of the run's map the member landed in, and whether the core
+        // accepts it there (`Player::CheckInstanceValidity`: the instance's owning group is its group) -
+        // a member in an instance its group does not own is homebound 60 s later.
+        if (InstanceMap const* instance = map->ToInstanceMap())
+        {
+            Group const* owner = instance->GetOwningGroup();
+            TC_LOG_DEBUG("lfg.teleport", "Player {} entered map {} instance {} of its run: owned by {}, its group {}, "
+                "valid for it: {}.", player->GetName(), map->GetId(), map->GetInstanceId(),
+                owner ? owner->GetGUID().ToString() : std::string("no group"), group->GetGUID().ToString(),
+                owner == group ? "yes" : "no");
+        }
+
         WorldPackets::Query::QueryPlayerNamesResponse response;
         for (Group::MemberSlot const& memberSlot : group->GetMemberSlots())
             player->GetSession()->BuildNameQueryData(memberSlot.guid, response.Players.emplace_back());
