@@ -3031,7 +3031,10 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         uint32 const nowMs = getMSTime();
         // Item 1020: a facing cast in progress keeps the bot strafing (or standing) with the target in
         // front; the band is re-issued once it ends.
-        if (!_faceHold.Active
+        // Item 1032: nor while a cast is in progress - a player's cast is broken by its own movement
+        // (`Spell::update`, SPELL_FAILED_INTERRUPTED), so a re-issue on every too-close tick started
+        // and cancelled Mind Blast 24 times in one 20 s pull; the band re-issues once the cast ends.
+        if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING)
             && ((tooClose && (!chasing || nowMs >= _nextBandRetryMs)) || (range > maxRange && !chasing)))
         {
             if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
