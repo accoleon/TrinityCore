@@ -1339,7 +1339,7 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
                 TC_LOG_DEBUG("lfg.teleport", "Player {} is out of the world on a teleport (state {}) as the group of dungeon {} "
                     "is made; it is sent in once that teleport lands.", connected->GetName(),
                     uint32(connected->GetTeleportState()), dungeon->id);
-                sBotLfgMgr->OnLfgTeleportRefusedWhilePending(connected->GetGUID(), gguid);
+                sBotLfgMgr->OnLfgTeleportRefused(connected->GetGUID(), gguid, "out_of_world");
             }
         }
     }
@@ -2005,22 +2005,35 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         bool const alreadyInRun = sLFGMgr->inLfgDungeonMap(player->GetGUID(), player->GetMapId(),
             player->GetMap()->GetDifficultyID()) && IsInGroupRunInstance(player, group);
 
-        if ((player->GetSession()->IsBotSession() || entryRefused) && !alreadyInRun && !teleportWasPending)
+        // Item 1042: a falling or jumping member is refused for a state that ends by itself within
+        // seconds (a hunter's Disengage, a warrior's Heroic Leap, a fall after a flying mount came off).
+        // A human keeps the group and presses the eye once it has landed; a bot is kept the same way and
+        // its manager presses the eye for it (below), instead of being rolled out of a run it can join
+        // a moment later - the run then went in one member short.
+        bool const isBot = player->GetSession()->IsBotSession();
+        char const* const transientState = error != LFG_TELEPORT_RESULT_FALLING ? nullptr
+            : player->HasUnitState(UNIT_STATE_JUMPING) ? "jumping" : "falling";
+        bool const botRetries = isBot && !alreadyInRun && (teleportWasPending || transientState);
+
+        if ((isBot || entryRefused) && !alreadyInRun && !botRetries)
         {
             TC_LOG_DEBUG("lfg.teleport", "Rolling {} out of the group so it can be queued again.", player->GetName());
             Player::RemoveFromGroup(group, player->GetGUID(), GROUP_REMOVEMETHOD_DEFAULT);
         }
-        else if (alreadyInRun || teleportWasPending)
+        else if (alreadyInRun || teleportWasPending || transientState)
             TC_LOG_DEBUG("lfg.teleport", "Keeping {} in the group of dungeon {}: it already stands on the run's map {} "
-                "({}) and/or its teleport was still in flight ({}), so the refused teleport stranded nothing.",
-                player->GetName(), dungeon->id, player->GetMapId(), alreadyInRun, teleportWasPending);
+                "({}), its teleport was still in flight ({}) and/or it is {}, so the refused teleport stranded nothing.",
+                player->GetName(), dungeon->id, player->GetMapId(), alreadyInRun, teleportWasPending,
+                transientState ? transientState : "neither falling nor jumping");
 
         // Kept in the group is not *in the run*: nothing sends this teleport again once the member's own
-        // one lands (a bot has no eye to press), and 60 s later `BotLfgMgr::CheckStuckDungeonState` calls
-        // the claim stale and disbands the group. The bot's manager re-sends it from the bot's own tick
-        // once the pending teleport has settled (`BotLfgMgr::RetryRefusedLfgTeleport`).
-        if (teleportWasPending && !alreadyInRun && player->GetSession()->IsBotSession())
-            sBotLfgMgr->OnLfgTeleportRefusedWhilePending(player->GetGUID(), group->GetGUID());
+        // teleport or fall is over (a bot has no eye to press), and 60 s later
+        // `BotLfgMgr::CheckStuckDungeonState` calls the claim stale and disbands the group. The bot's
+        // manager re-sends it from the bot's own tick once the member has settled
+        // (`BotLfgMgr::RetryRefusedLfgTeleport`).
+        if (botRetries)
+            sBotLfgMgr->OnLfgTeleportRefused(player->GetGUID(), group->GetGUID(),
+                teleportWasPending ? "teleport_pending" : transientState);
     }
 
     TC_LOG_DEBUG("lfg.teleport", "Player {} is being teleported in to map {} "

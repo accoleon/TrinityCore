@@ -297,13 +297,15 @@ public:
     /// recorded; a real player's own client answers for them.
     void OnProposalReceived(ObjectGuid guid, uint32 proposalId);
 
-    /// `LFGMgr::TeleportPlayer` refused the teleport into \a groupGuid's run to bot \a guid because
-    /// the bot's own teleport was still pending (`Player::TeleportTo` refuses a second one), and kept
-    /// it in the group - or `LFGMgr::MakeNewGroup` skipped the bot because a cross-map teleport had
-    /// taken it out of the world. Called on the world thread (`MakeNewGroup`); only records the bot - the
-    /// re-send happens on the bot's own tick (`RetryRefusedLfgTeleport`). A repeat refusal keeps the
-    /// attempts already spent.
-    void OnLfgTeleportRefusedWhilePending(ObjectGuid guid, ObjectGuid groupGuid);
+    /// `LFGMgr::TeleportPlayer` refused the teleport into \a groupGuid's run to bot \a guid for a
+    /// state of the bot's own that ends by itself, and kept it in the group: its own teleport was
+    /// still pending (`Player::TeleportTo` refuses a second one; \a reason "teleport_pending"), it was
+    /// falling or jumping (LFG_TELEPORT_RESULT_FALLING; "falling", "jumping") - or
+    /// `LFGMgr::MakeNewGroup` skipped the bot because a cross-map teleport had taken it out of the
+    /// world ("out_of_world"). Called on the world thread; only records the bot - the re-send happens
+    /// on the bot's own tick (`RetryRefusedLfgTeleport`). A repeat refusal keeps the attempts already
+    /// spent.
+    void OnLfgTeleportRefused(ObjectGuid guid, ObjectGuid groupGuid, char const* reason);
 
     /// The LFG state of every logged-in bot, for `.bots dungeon status`.
     std::vector<BotLfgStatus> GetStatus() const;
@@ -689,10 +691,12 @@ private:
     /// Item 979: whether the instance a member of `group` (other than `except`) stands in on the
     /// group's dungeon map has an encounter in progress - the core refuses a zone-in then.
     bool RunEncounterInProgress(Group const* group, ObjectGuid except) const;
-    /// Re-send the finder's teleport into the run to a bot `LFGMgr::TeleportPlayer` refused while
-    /// the bot's own teleport was pending (`OnLfgTeleportRefusedWhilePending`), once that teleport
-    /// has settled. Runs before `CheckStuckDungeonState`, at most `LFG_TELEPORT_RETRIES` times,
-    /// `LFG_TELEPORT_RETRY_MS` apart - well inside `Bot.Dungeon.StuckSeconds`.
+    /// Re-send the finder's teleport into the run to a bot `LFGMgr::TeleportPlayer` refused for a
+    /// state that ends by itself (`OnLfgTeleportRefused`), once the bot has settled: its own teleport
+    /// done, landed (not `IsFalling`, not UNIT_STATE_JUMPING - `BotMgr::LandFromFall` ends a fall the
+    /// client would have ended). The wait spends no attempt; the re-sends run before
+    /// `CheckStuckDungeonState`, at most `LFG_TELEPORT_RETRIES` times, `LFG_TELEPORT_RETRY_MS` apart -
+    /// well inside `Bot.Dungeon.StuckSeconds`, which stays the bound for a bot that never settles.
     void RetryRefusedLfgTeleport(Player* bot);
 
     /// The Chromie Time record a fill has to put \a bot into so that the finder's
@@ -859,11 +863,13 @@ private:
     /// core ejects again (a leftover instance) cannot repeat; a second stale reading in the same
     /// group makes the member leave the run alone.
     std::map<ObjectGuid, ObjectGuid> _staleReturnTried;
-    /// Bots whose teleport into a run was refused while their own teleport was pending, and
-    /// where the re-send stands (`RetryRefusedLfgTeleport`).
+    /// Bots whose teleport into a run was refused for a state that ends by itself (their own
+    /// teleport pending, falling, jumping), and where the re-send stands (`RetryRefusedLfgTeleport`).
     struct RefusedLfgTeleport
     {
         ObjectGuid Group;
+        /// What the first refusal of this run named (`OnLfgTeleportRefused`'s reason).
+        char const* Reason = "";
         uint32 Tries = 0;
         uint32 NextTryMs = 0;
     };

@@ -611,6 +611,25 @@ private:
     /// in-place dungeon resurrection, never the entrance.
     void AcceptResurrectRequest(Player* bot, WorldSession* session);
 
+    /// Land a bot whose fall a client would have ended (item 1042).
+    ///
+    /// `MotionMaster::MoveFall` - reached when a fly or disable-gravity aura comes off
+    /// (`SetCanFly(false)`, `SetDisableGravity(false)`) or when a player dies in the air - sets
+    /// MOVEMENTFLAG_FALLING on a *player* and returns: the fall and its landing are the client's,
+    /// and only its movement packets clear the flag again. A socket-less bot never sends one, so
+    /// the flag stays until the next teleport resets the movement flags, and every reader of
+    /// `Unit::IsFalling` treats the bot as airborne meanwhile - `LFGMgr::TeleportPlayer` refuses the
+    /// dungeon finder's teleport with LFG_TELEPORT_RESULT_FALLING, which a teleport alone could clear.
+    /// The same "the client never says X" stand-in as `AcknowledgeTeleport`: once no fall or jump is
+    /// under way (no falling spline, not UNIT_STATE_JUMPING) and the bot stands within
+    /// BOT_LANDED_HEIGHT_YD of the floor under it (or in water, or on a transport's deck), the flag
+    /// is cleared (`Unit::SetFall(false)`) and a `Travel.fall.landed` row is written. A bot higher
+    /// than that with no spline would have fallen on a client: it is sent down to the floor on a
+    /// falling spline (`Travel.fall.started`, what `MotionMaster::MoveFall` does for a creature),
+    /// and lands when that spline ends. A bot higher than that on a live spline of its own (a walk,
+    /// a flight leg) keeps the flag until the spline ends or brings it near the floor.
+    void LandFromFall(Player* bot);
+
     /// Continue a taxi flight that has reached a map boundary.
     ///
     /// A flight whose path changes maps ends its spline at the map end, and the
