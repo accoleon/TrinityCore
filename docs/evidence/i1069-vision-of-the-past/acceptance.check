@@ -1,4 +1,4 @@
-# Item 1069: quest 26320 A Vision of the Past end to end for Halsey and Fanley (run with --since-boot).
+# Item 1069: quest 26320 A Vision of the Past end to end for Halsey and Fanley, run 2 staged 2026-11-16 10:44:54 UTC (run with --since-boot).
 db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_16_01_world_westfall_vision_of_the_past.sql' AND state = 'RELEASED'" == 1
 db "SELECT COUNT(*) FROM updates WHERE name = '2026_11_16_01_characters_bot_nav_link_defias_hideout_drops.sql'" == 1
 db world "SELECT COUNT(*) FROM gameobject WHERE guid = 99307670 AND id = 204039 AND map = 36" == 1
@@ -8,13 +8,13 @@ log Server.log "Vision of the Past .*: in Ironclad Cove .*passenger sees Edwin: 
 log Server.log "Vision of the Past .*: Edwin VanCleef died" >= 2
 log Server.log "Vision of the Past .*: (Halsey|Fanley) cast 79620 - quest 26320 status 3 -> 1" >= 2
 log Server.log "Vision of the Past .*: (Halsey|Fanley) set down at the entrance" >= 2
-# Fanley sat in vehicle ...00E1 (its own use right after the restart) when the run was staged at 10:25:48 UTC; the
-# staging .bots teleport set it down (a pre-run exit, the boot's first vision line pair): excluded.
-log Server.log "Vision of the Past (?!Vehicle-0-1-36-0-42693-00000000E1: Fanley)\S+: (Halsey|Fanley) left the vehicle before the scene ended" == 0
+log Server.log "Vision of the Past .*: (Halsey|Fanley) left the vehicle before the scene ended" == 0
 log DBErrors.log "Entry:? (42693|42699|42700|42701|42702|42703|42371)\b|99307670|204039|bot_nav_link" == 0
+# 26320 complete (status 1) or turned in; the guide's turn-in at Marshal Gryan Stoutmantle 234 is order 87.
 db "SELECT COUNT(*) FROM characters c WHERE c.name IN ('Halsey','Fanley') AND (EXISTS (SELECT 1 FROM character_queststatus q WHERE q.guid = c.guid AND q.quest = 26320 AND q.status = 1) OR EXISTS (SELECT 1 FROM character_queststatus_rewarded r WHERE r.guid = c.guid AND r.quest = 26320))" == 2
 log Server.log "Vision of the Past .*: Alliance Warrior \(42699\) says text group 0" >= 2
 log Server.log "Vision of the Past .*: Alliance Warrior \(42699\) says text group 1" >= 2
 log Server.log "Vision of the Past .*: Alliance Warrior \(42699\) says text group 2" >= 2
 log Server.log "Vision of the Past .*: Alliance Warrior \(42699\) says text group 3" >= 2
 log Server.log "Vision of the Past .*: Vanessa VanCleef \(42371\) says text group 0" >= 2
+db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id = 0 AND kind = 'walk' AND bidirectional = 1 AND ABS(from_x + 11126.1) < 0.05 AND ABS(to_x + 11132.0) < 0.05" == 1
