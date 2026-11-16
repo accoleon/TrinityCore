@@ -787,6 +787,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.SpellId         = f[45].IsNull() ? 0u : f[45].GetUInt32();      // item 884
             step.PetAction       = f[47].IsNull() ? 0u : uint32(f[47].GetUInt8()); // item 934
             step.GossipOptionId  = f[48].IsNull() ? 0 : f[48].GetInt32();        // item 761: Zygor's `|gossip N`
+            step.ItemCount      = f[50].IsNull() ? 0u : f[50].GetUInt32();      // item 1021
             step.ForceWalk       = !f[49].IsNull() && f[49].GetUInt8() != 0;     // item 1059: Zygor's `|walk`
             // Item 916: every id of a multi-id target line (`29565,29567`); NULL = the single NpcId/GameObjectId.
             if (!f[46].IsNull())
