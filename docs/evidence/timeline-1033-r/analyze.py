@@ -26,6 +26,9 @@ print("samples", sum(len(v) for v in samples.values()), "pairs", len(errs))
 if errs:
     a = [abs(e) for e in errs]
     print("abs error median %.1f  p90 %.1f  signed bias (projected - actual) mean %.1f median %.1f" % (statistics.median(a), pct(a, .9), statistics.mean(errs), statistics.median(errs)))
+    live = [abs(proj - ac) for (m, t, proj, ac, raw), in [(x,) for x in pairs] if ac < 100 or proj < 100]
+    if live:
+        print("pairs with hp or projection below 100%%: %d  abs error median %.1f p90 %.1f" % (len(live), statistics.median(live), pct(live, .9)))
 # deaths
 names = {g: n for g, n in con.execute("select guid,name from bot")}
 deaths = [(t, names.get(g)) for t, g in q("select t,guid from event where type='died' and feature='death' and t>=? and t<=?")]

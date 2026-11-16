@@ -125,7 +125,7 @@ public:
         float Healing = 0.0f;           // the healing (and shield) amounts the parts add up to
         float ProjectionPct = 0.0f;     // % of max health: now - damage + healing, below 0 shown as is
         float LowestPct = 0.0f;         // the lowest point of the path
-        std::string HealSource = "none";    // the kinds present: cast, hot, shield, measured, or none
+        std::string HealSource;           // the kinds present: cast, hot, shield, measured, or none
         std::vector<HealPart> Parts;
         uint32 Healers = 0;             // healers that count (cast or measured)
         bool Deadly = false;
