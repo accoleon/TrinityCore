@@ -7268,6 +7268,20 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
     BotStrategy const* const strategy = ResolveStrategy(bot);
     std::string const strategyName = strategy ? strategy->Name : _defaultStrategy;
 
+    // Item 1032: the first rule that wanted to cast and what stopped it, for `Combat.rotation.idle`.
+    BotRotationState& idleState = StateFor(bot);
+    idleState.IdleWhy.clear();
+    idleState.IdleSpell = 0;
+    idleState.IdleLine = 0;
+    auto noteBlocked = [&idleState](std::string why, uint32 blockedSpell, uint32 line)
+    {
+        if (!idleState.IdleWhy.empty())
+            return;
+        idleState.IdleWhy = std::move(why);
+        idleState.IdleSpell = blockedSpell;
+        idleState.IdleLine = line;
+    };
+
     for (BotRotationDsl::Rule const& rule : program.Rules())
     {
         // The early match reads the target-side gates on whatever `StepTarget` the previous rule
@@ -7390,6 +7404,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "vehicle_seat")
                     .Str("strategy", strategyName).Str("spell", gateSpell)
                     .UInt("vehicle_entry", bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0).Str("site", BOT_ROTATION_SITE).Emit();
+            noteBlocked("vehicle_seat", castId, rule.Line);
             continue;
         }
 
@@ -7484,6 +7499,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 5u).second)
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "retreat_cast_time")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
+            noteBlocked("retreat_cast_time", castId, rule.Line);
             continue;
         }
         // Item 470: while the in-instance hazard escape is under way, a spell that would hold the
@@ -7495,6 +7511,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 7u).second)
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
+            noteBlocked("hazard_escape", castId, rule.Line);
             continue;
         }
         if (!bot->GetSpellHistory()->IsReady(castInfo))
@@ -7502,6 +7519,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 1u).second)
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "ready")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
+            noteBlocked("ready", castId, rule.Line);
             continue;
         }
         if (bot->GetSpellHistory()->HasGlobalCooldown(castInfo))
@@ -7509,6 +7527,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 2u).second)
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "gcd")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
+            noteBlocked("gcd", castId, rule.Line);
             continue;
         }
 
@@ -7534,6 +7553,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "do_not_dispel")
                         .Str("strategy", strategyName).Str("spell", gateSpell).Str("target", castTarget->GetName()).UInt("aura", listed)
                         .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+                noteBlocked("do_not_dispel", castId, rule.Line);
                 continue;
             }
         }
@@ -7775,6 +7795,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // behind a stale claim.
         if (interruptCast && interruptClaimEnabled)
             sBotRotationMgr->ReleaseInterruptClaim(castTarget, "cast-failed");
+        {
+            char const* const refusedName = SpellCastResultName(result);
+            noteBlocked(refusedName ? refusedName : std::to_string(uint32(result)), castId, rule.Line);
+        }
 
         // Roadmap item 323, part 3: the core's own refusal, named. The result is the core's
         // `Spell::CheckCast` (`Spell.cpp:5745`, reached through `WorldObject::CastSpell`,
@@ -8046,7 +8070,37 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // its tables, so a rotation that is not DSL text has no representation left.
     if (!inCombat)
         diag(6, "out of combat (the rotation's own in_combat gates decide)");
-    RunDslRotation(bot, *program, debug);
+    if (!RunDslRotation(bot, *program, debug) && inCombat && debug)
+        NoteRotationIdle(bot, now);
+}
+
+void BotRotationMgr::NoteRotationIdle(Player* bot, uint32 now)
+{
+    // Item 1032: an in-combat tick whose rotation walk cast nothing, with the reason - the first rule
+    // that wanted to cast and the gate or core result that stopped it, else nothing matched (with or
+    // without a victim) - and the bot's movement and victim geometry, so an idle gap in a fight is
+    // attributable. One event on a change of reason, else at most one per second.
+    BotRotationState& state = StateFor(bot);
+    Unit* const victim = bot->GetVictim();
+    std::string why = state.IdleWhy;
+    if (why.empty())
+        why = victim ? "no_rule_matched" : "no_rule_matched_no_victim";
+    if (why == state.IdleEmittedWhy && now - state.IdleEmittedMs < 1000)
+        return;
+    state.IdleEmittedWhy = why;
+    state.IdleEmittedMs = now;
+
+    BotEvent ev("Combat", "rotation", "idle");
+    FightSpan(ev.Bot(bot), bot).Str("why", why).UInt("spell", state.IdleSpell).UInt("line", state.IdleLine)
+        .Bool("moving", bot->isMoving())
+        .UInt("motion", uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
+        .Bool("victim", victim != nullptr)
+        .Real("bot_hp", bot->GetHealthPct())
+        .UInt("mana", bot->GetPower(POWER_MANA));
+    if (victim)
+        ev.Str("victim_name", victim->GetName()).Real("victim_distance", bot->GetDistance(victim))
+            .Bool("victim_los", bot->IsWithinLOSInMap(victim));
+    ev.Emit();
 }
 
 
