@@ -168,6 +168,8 @@ struct BotGuideStep
     std::string NpcName;
     uint32 ItemId = 0;                                  // item a `use` step names (0 = none)
     uint32 SpellId = 0;                                 // spell a `cast` step names (0 = none)
+    /// Item 1021: Zygor's leading `collect|loot|buy N` count (`bot_guide_step.item_count`; 0 = none, which counts as 1).
+    uint32 ItemCount = 0;
     /// Item 934: Zygor's `|petaction N` - the 1-based pet-bar slot of the unit the bot possesses (0 = none).
     uint32 PetAction = 0;
     /// Item 761: Zygor's `|gossip <GossipOptionID>` on the step (`Select _"I'm ready."_ |gossip 122851`): the offered

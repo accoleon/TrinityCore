@@ -1204,6 +1204,16 @@ namespace
         return spell->prepare(targets);
     }
 
+    /// Item 1021: true when the bot lacks a reagent item of the spell (Spell::CheckCast refuses
+    /// SPELL_FAILED_REAGENTS), as 67402 consumes 7 x 48106. The use waits for the collect to deliver them.
+    bool SpellReagentsMissing(Player* bot, SpellInfo const* spellInfo)
+    {
+        for (uint32 i = 0; i < MAX_SPELL_REAGENTS; ++i)
+            if (spellInfo->Reagent[i] > 0 && !bot->HasItemCount(uint32(spellInfo->Reagent[i]), spellInfo->ReagentCount[i]))
+                return true;
+        return false;
+    }
+
     /// Item 1021: a refusal that passes with the bot's next tick (position, motion, cooldown) and does not count
     /// toward the item-use bound; the others (spell focus missing, bad target, ...) repeat until the data changes.
     bool IsTransientItemUseResult(SpellCastResult result)
@@ -3723,6 +3733,12 @@ namespace
         return true;
     }
 
+    /// Item 1021: how many of a source item the step collects - Zygor's count on the row, 1 without one.
+    uint32 SourceItemCollectCount(BotGuideStep const& step)
+    {
+        return std::max<uint32>(1, step.ItemCount);
+    }
+
     /// The item a `collect`/hint step hunts: the step's own source item while the
     /// bot does not hold it (IsCollectSourceItemStep), else the first incomplete
     /// ITEM objective of the step's quest (FindIncompleteItemObjective).
@@ -3730,7 +3746,7 @@ namespace
     {
         if (IsCollectSourceItemStep(step))
         {
-            if (bot->HasItemCount(step.ItemId, 1, true))
+            if (bot->HasItemCount(step.ItemId, SourceItemCollectCount(step), true))
                 return false;
             itemId = step.ItemId;
             return true;
@@ -7557,7 +7573,7 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         // IsCollectSourceItemStep) is also done once the bot holds the item - the
         // quest only finishes after a later step turns it into the objective item.
         case BotGuideAction::Collect:
-            return finished || (IsCollectSourceItemStep(step) && bot->HasItemCount(step.ItemId, 1, true));
+            return finished || (IsCollectSourceItemStep(step) && bot->HasItemCount(step.ItemId, SourceItemCollectCount(step), true));
         // An objective step whose `|complete` is a zone change made through a portal at its point is done
         // once the bot is in that zone, not when its quest is complete (FindStepZoneExitCaster).
         case BotGuideAction::Objective:
@@ -14152,6 +14168,11 @@ bool BotQuestMgr::HasIncompleteQuestItemObjective(Player* bot, uint32 questId, u
     if (!item || !IsQuestItemForQuest(item, GetItemOnUseSpell(item), quest, guideItemId))
         return false;
 
+    // Item 1021: an item whose spell consumes reagents the bot does not hold yet is not waited for.
+    if (SpellInfo const* useInfo = sSpellMgr->GetSpellInfo(GetItemOnUseSpell(item), DIFFICULTY_NONE))
+        if (SpellReagentsMissing(bot, useInfo))
+            return false;
+
     return HasIncompleteInteractionObjective(bot, questId);
 }
 
@@ -16620,6 +16641,8 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
     if (!item || !spellInfo)
         return false;
+    if (SpellReagentsMissing(bot, spellInfo))
+        return false;           // item 1021: the spell's reagents are still being collected
 
     // The creature entries the spell's own target selection accepts: an effect's `conditions`
     // (CONDITION_OBJECT_ENTRY_GUID on a unit) name where the item works (51769 Emblazon Runeblade ->
@@ -17995,6 +18018,9 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
     uint32 const spellId = GetItemOnUseSpell(item);
     if (!item || !spellId || !IsQuestItemForQuest(item, spellId, quest, guideItemId))
         return false;
+    if (SpellInfo const* useInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
+        if (SpellReagentsMissing(bot, useInfo))
+            return false;       // item 1021: the spell's reagents (7 x 48106) are still being collected
 
     // Item 484: the item is aimed only at an objective it serves. A spell that credits an objective
     // through its own effect serves that objective alone - and once it is full the item is not used
