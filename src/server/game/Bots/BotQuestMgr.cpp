@@ -558,6 +558,7 @@ namespace
         float X;
         float Y;
         float Z;
+        ObjectGuid::LowType SpawnId = 0;
     };
 
     /// The `creature` spawn table of \a entry, grouped by entry once from the
@@ -581,7 +582,7 @@ namespace
             std::unordered_map<uint32, std::vector<BotCreatureSpawnPoint>> built;
             for (CreatureData const* data : all)
                 built[data->id].push_back({ data->mapId, data->spawnPoint.GetPositionX(),
-                    data->spawnPoint.GetPositionY(), data->spawnPoint.GetPositionZ() });
+                    data->spawnPoint.GetPositionY(), data->spawnPoint.GetPositionZ(), data->spawnId });
 
             BotEvent("Debug", "startup", "creature_spawn_index").By("framework").UInt("spawns", all.size()).UInt("entries", built.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
@@ -3881,15 +3882,84 @@ namespace
     /// DescribePhasedSpawns, but "" while \a bot holds one of the spawns' phases: the core
     /// (quest, spell_area, phase_area, an aura) gives the phase, the bot never adds one, and
     /// a bot already in the phase that cannot find the target is out of range, not phased out.
+    std::string DescribeHiddenByBotPhase(Player const* bot, uint32 entry);
+
     std::string DescribePhasedAway(Player const* bot, std::string const& table, uint32 entry)
     {
         std::vector<uint32> const phases = GetPhasedSpawnPhases(table, entry);
         if (phases.empty())
-            return "";
+            return table == "creature" ? DescribeHiddenByBotPhase(bot, entry) : "";
         for (uint32 phaseId : phases)
             if (bot->GetPhaseShift().HasPhase(phaseId))
                 return "";
         return DescribePhasedSpawns(table, entry);
+    }
+
+    /// The live creature of \a entry's nearest `creature` row on the bot's map within \a range yd (2D), whatever its
+    /// phase - what a grid search (FindNearestCreature: the bot's phases, 3D range) would have to find - or nullptr.
+    Creature const* FindSpawnedCreatureNear(Player const* bot, uint32 entry, float range, float& dist2d)
+    {
+        BotCreatureSpawnPoint const* nearest = nullptr;
+        dist2d = range;
+        for (BotCreatureSpawnPoint const& sp : GetCreatureSpawnPoints(entry))
+            if (sp.Map == bot->GetMapId())
+                if (float const d = bot->GetExactDist2d(sp.X, sp.Y); d <= dist2d)
+                {
+                    dist2d = d;
+                    nearest = &sp;
+                }
+        if (!nearest || !bot->GetMap())
+            return nullptr;
+        auto const bounds = bot->GetMap()->GetCreatureBySpawnIdStore().equal_range(nearest->SpawnId);
+        for (auto itr = bounds.first; itr != bounds.second; ++itr)
+            if (itr->second->IsInWorld())
+                return itr->second;
+        return nullptr;
+    }
+
+    /// The other side of DescribePhasedAway: \a entry spawns in the default phase, but the bot holds a phase that
+    /// hides it. The core gives that phase in the bot's current area (a `spell_area` phase aura until a quest is
+    /// rewarded, a phase_area row) and the bot never drops one itself, so a giver standing next to the bot is
+    /// invisible to every search and no walk reaches it: the step only spends its budget unless the ledger names
+    /// it. Only a live creature in the bot's own area counts (phases are per area, so one farther away may be
+    /// visible once the bot gets there); "" otherwise.
+    std::string DescribeHiddenByBotPhase(Player const* bot, uint32 entry)
+    {
+        float dist2d = 0.0f;
+        Creature const* creature = FindSpawnedCreatureNear(bot, entry, BOT_NPC_SEARCH_RANGE, dist2d);
+        if (!creature || !creature->IsAlive() || creature->GetAreaId() != bot->GetAreaId() || bot->InSamePhase(creature))
+            return "";
+
+        // Name what gives the bot each phase the creature lacks: a phase aura and the spell_area row applying it here.
+        std::string sources;
+        for (PhaseShift::PhaseRef const& phase : bot->GetPhaseShift().GetPhases())
+        {
+            if (creature->GetPhaseShift().HasPhase(phase.Id))
+                continue;
+            std::string source;
+            for (AuraEffect const* effect : bot->GetAuraEffectsByType(SPELL_AURA_PHASE))
+            {
+                if (uint32(effect->GetMiscValueB()) != phase.Id)
+                    continue;
+                source = "aura " + std::to_string(effect->GetId());
+                auto const areas = sSpellMgr->GetSpellAreaMapBounds(effect->GetId());
+                for (auto itr = areas.first; itr != areas.second; ++itr)
+                    if ((itr->second.areaId == bot->GetAreaId() || itr->second.areaId == bot->GetZoneId())
+                        && itr->second.questEnd && itr->second.IsFitToRequirements(bot, bot->GetZoneId(), bot->GetAreaId()))
+                    {
+                        source += Trinity::StringFormat(" (spell_area {}: kept until quest {} is rewarded; it is {})", itr->second.areaId,
+                            itr->second.questEnd, uint32(bot->GetQuestStatus(itr->second.questEnd)));
+                        break;
+                    }
+                break;
+            }
+            sources += (sources.empty() ? "" : ", ") + std::to_string(phase.Id) + " from "
+                + (source.empty() ? std::string("the area (phase_area or another aura)") : source);
+        }
+
+        return Trinity::StringFormat("entry {} (spawn {:.0f} yd away, area {}) spawns in phase(s) [{}], but the bot holds phase(s) [{}]: {}; "
+            "it cannot see the creature until the core drops that phase", entry, dist2d, creature->GetAreaId(),
+            PhasingHandler::FormatPhases(creature->GetPhaseShift()), PhasingHandler::FormatPhases(bot->GetPhaseShift()), sources);
     }
 
     /// DescribePhasedAway for the creatures that can drop \a itemId.
