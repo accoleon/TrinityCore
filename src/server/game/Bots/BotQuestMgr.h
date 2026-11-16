@@ -1794,6 +1794,7 @@ private:
     /// the bot cast the item or moved into range (so the caller must not
     /// advance); false when the quest has no such objective or the bot carries
     /// no usable quest item.
+    void NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result);
     bool TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId = 0);
 
     /// True when \a questId still has an incomplete monster/gameobject objective

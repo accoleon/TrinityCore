@@ -1,0 +1,2 @@
+db "SELECT status FROM character_queststatus WHERE guid=9 AND quest=14193" == 1
+db "SELECT COUNT(*) FROM character_queststatus_objectives WHERE guid=9 AND quest=14193 AND objective=265056" == 1
