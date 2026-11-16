@@ -6665,6 +6665,19 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // bot away from the hop it is heading to and, once a flight has started,
     // cannot be allowed to run at all. Checked after StartStepTravel above, which
     // is what arms the trip.
+    // Item 1021: a `use` row whose creature is already in the item spell's reach ends the step's walk there and acts, as
+    // a player uses the item once the target is in range. The row's point need not be standable: Cup of Elune Bunny
+    // 35381's row resolves inside the font's model, 6 yd under the platform the bunny stands on, so the walk hop never
+    // arrives (OnTargetFloor) and its watchdog failed the step 1 yd from the bunny.
+    if (state.Trip.Mode && !state.Trip.ForRoute && !state.CrossMapActive && state.Trip.HopIndex < state.Trip.Hops.size()
+        && state.Trip.Hops[state.Trip.HopIndex].Kind == "walk")
+        if (Creature const* inReach = UseStepCreatureInReach(bot, state, step))
+        {
+            CloseTripEvent(bot, state, "arrived", Trinity::StringFormat("use target {} (entry {}) in the item spell's reach at {:.1f} yd",
+                inReach->GetName(), inReach->GetEntry(), bot->GetDistance(inReach)));
+            ClearTravelPlan(state);
+            state.HasMoveTarget = false;
+        }
     if (UpdateTravelPlan(bot, state))
         return;
 
@@ -16531,6 +16544,35 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                                      : "use step without a quest to use the item on");
 
     Advance(bot, state);
+}
+
+Creature* BotQuestMgr::UseStepCreatureInReach(Player* bot, State const& state, BotGuideStep const& step) const
+{
+    if (step.Action != BotGuideAction::Use || !step.ItemId || !step.NpcId || SelfBuffUseSpell(step))
+        return nullptr;
+    // DoUse's quest and UseItemOnStepCreature's gates: the quest in progress, the row's own objective still open.
+    uint32 const questId = ResolveUseStepQuest(bot, step.QuestId ? step.QuestId : state.CurrentQuest, step.ItemId);
+    if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return nullptr;
+    if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        if (step.QuestId == questId && step.ObjectiveIndex >= 1 && size_t(step.ObjectiveIndex) <= quest->GetObjectives().size())
+        {
+            QuestObjective const& objective = quest->GetObjectives()[size_t(step.ObjectiveIndex - 1)];
+            if (objective.StorageIndex < 0 ? bot->IsQuestObjectiveComplete(questId, objective.ID)
+                                           : bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                return nullptr;
+        }
+    Item* item = FindUsableQuestItem(bot, step.ItemId);
+    uint32 const spellId = GetItemOnUseSpell(item);
+    SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+    if (!item || !spellInfo)
+        return nullptr;
+    // The nearest living one within the spell's reach is the one UseItemOnStepCreature picks (its nearest in search range).
+    float const searchYd = std::max(BOT_QUEST_ITEM_RANGE, spellInfo->GetMaxRange(false, bot)) + 5.0f;
+    Creature* target = FindNearestOfEntries(bot, { step.NpcId }, searchYd, /*attackableOnly*/ false);
+    if (!target || !IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE) || !bot->IsWithinLOSInMap(target))
+        return nullptr;
+    return target;
 }
 
 bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId)
