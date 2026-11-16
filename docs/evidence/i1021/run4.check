@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=13 AND quest=14193" == 1
+db "SELECT COUNT(*) FROM item_instance WHERE owner_guid=13 AND itemEntry=48106" == 0
