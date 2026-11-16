@@ -1410,9 +1410,6 @@ public:
         return true;
     }
 
-    // .bots enemyhp <bot> <creatureEntry> <pct> (item 995): the nearest alive creature of <creatureEntry>
-    // within 100 yd of the bot is set to <pct> of its health - the console has no selection for
-    // `.damage`. The health is set, not dealt, so the creature's drain rate is the party's own damage.
     // .bots timeline <player> (item 1033): the party's current enemy ability timeline - every entry's fields,
     // each member's survival projection and deliverable healing - as one Server.log line (and the reply).
     static bool HandleBotsTimelineCommand(ChatHandler* handler, std::string_view playerName)
@@ -1431,6 +1428,9 @@ public:
         return true;
     }
 
+    // .bots enemyhp <bot> <creatureEntry> <pct> (item 995): the nearest alive creature of <creatureEntry>
+    // within 100 yd of the bot is set to <pct> of its health - the console has no selection for
+    // `.damage`. The health is set, not dealt, so the creature's drain rate is the party's own damage.
     static bool HandleBotsEnemyHpCommand(ChatHandler* handler, std::string_view botName, uint32 entry, float pct)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);

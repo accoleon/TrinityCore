@@ -192,6 +192,16 @@ void BotTimeline::Publish(ListPtr list)
             itr->second.Entries += added;
     }
 
+    // The projection against what happened: each member's projected health at the horizon and its lowest point,
+    // with its actual health now (a reader pairs a sample with the one nearest `horizon_ms` later).
+    if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) && (!list->Entries.empty() || !list->Members.empty()))
+        for (Member const& member : list->Members)
+            if (!list->Entries.empty())
+                BotEvent("Debug", "timeline", "sample").By("framework").UInt("party", list->Key.GetCounter()).Str("member", member.Name)
+                    .UInt("built_ms", list->BuiltMs).UInt("horizon_ms", _horizonMs).Real("projected_pct", member.ProjectionPct)
+                    .Real("lowest_pct", member.LowestPct).Real("hp_pct", double(member.Health) * 100.0 / double(std::max<uint64>(1, member.MaxHealth)))
+                    .Bool("deadly", member.Deadly).Str("healing_source", member.HealSource).Emit();
+
     for (uint32 index : emitDeadly)
     {
         Member const& member = list->Members[index];

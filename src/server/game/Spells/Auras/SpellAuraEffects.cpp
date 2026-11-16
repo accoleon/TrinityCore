@@ -6080,7 +6080,7 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
     if (sBotCombatMetrics->IsSpellHitsEnabled())
         sBotCombatMetrics->OnSpellHit(caster, target, GetId(), damage, absorb, resist, 0, crit, "periodic");
 
-    sBotHealPredict->OnEnemyDamage(caster, target, GetSpellInfo(), int32(DOT), damage);
+    sBotHealPredict->OnEnemyDamage(caster, target, GetSpellInfo(), int32(DOT), uint64(damage) + absorb);
     int32 new_damage = Unit::DealDamage(caster, target, damage, &cleanDamage, DOT, GetSpellInfo()->GetSchoolMask(), GetSpellInfo(), false);
     Unit::ProcSkillsAndAuras(caster, target, procAttacker, procVictim, PROC_SPELL_TYPE_DAMAGE, PROC_SPELL_PHASE_HIT, hitMask, nullptr, &damageInfo, nullptr);
 
