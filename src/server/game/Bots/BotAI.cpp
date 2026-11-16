@@ -50,6 +50,8 @@
 #include "Log.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
+#include "Map.h"
+#include "ObjectMgr.h"
 #include "ObjectAccessor.h"
 #include "Pet.h"
 #include "Player.h"
@@ -224,6 +226,21 @@ namespace
     // range (24.0-30.0 yd): 0.5 yd`). Re-issuing is throttled rather than per tick
     // so the bot is not replanning its way out while it is already walking.
     constexpr uint32 BOT_COMBAT_BAND_RETRY_MS = 1000;
+
+    // Item 1032: the party healer's tank-anchored spot (`BotAI::UpdateHealerSpot`). The spot is re-picked when
+    // the anchor walked more than this far from where it stood at the pick (a tank holding a mob still
+    // shuffles a yard or two; a tank that drags the pack to a new corner is a new fight geometry) ...
+    constexpr float BOT_HEALER_SPOT_ANCHOR_MOVE_YARDS = 6.0f;
+    // ... never more often than this, and never while a cast or channel is in progress.
+    constexpr uint32 BOT_HEALER_SPOT_REPICK_MS = 1000;
+    // The healer is "at" its spot within this distance (the point move's own arrival slack and a tank's push).
+    constexpr float BOT_HEALER_SPOT_ARRIVED_YARDS = 2.0f;
+    // Candidate bearings per ring, and how many of the best-scored candidates get a real path (the
+    // `PathGenerator` call is the expensive part of a pick).
+    constexpr uint32 BOT_HEALER_SPOT_BEARINGS = 16;
+    constexpr uint32 BOT_HEALER_SPOT_PATHS = 8;
+    // A mob "in melee of the healer" for the re-pick and the score: its reach plus this margin.
+    constexpr float BOT_HEALER_SPOT_MELEE_MARGIN = 3.0f;
 
     // ... and how often a *held* swing says so again. The hold is deliberate - a
     // dps rides the tank's threat line and stops swinging - but the rotation has
@@ -2879,6 +2896,304 @@ bool BotAI::TakeBandLineOfSight(Unit* target, float maxRange)
     return true;
 }
 
+Player* BotAI::ResolveHealerSpotAnchor(Unit* target, char const*& role) const
+{
+    Group* const group = me->GetGroup();
+    if (!group)
+        return nullptr;
+
+    // The party's tank (`BotLfgMgr::IsPartyTank`, the role `ResolveCombatPosture` puts in melee), alive and
+    // on the healer's map.
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* member = reference.GetSource())
+            if (member != me && member->IsAlive() && member->IsInMap(me) && sBotLfgMgr->IsPartyTank(member))
+            {
+                role = "tank";
+                return member;
+            }
+
+    // No live tank: the member the enemy is attacking is the one that needs the heals.
+    if (Unit* const victim = target->GetVictim())
+        if (Player* const member = victim->ToPlayer())
+            if (member != me && member->IsAlive() && member->IsInMap(me) && member->GetGroup() == group)
+            {
+                role = "victim";
+                return member;
+            }
+
+    return nullptr;
+}
+
+bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char const* reason)
+{
+    Map* const map = me->GetMap();
+    PhaseShift const& phase = me->GetPhaseShift();
+    float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
+    float const ring = std::clamp(sConfigMgr->GetFloatDefault("Bot.Heal.SpotDistance", 15.0f), 5.0f, healRange - 3.0f);
+    float const myEye = me->GetCollisionHeight();
+
+    // The enemy whose front the spot keeps out of and whose sight lets damage rows fill the gaps: the anchor's
+    // victim, else the healer's own target.
+    Unit* enemy = anchor->GetVictim();
+    if (!enemy || !enemy->IsAlive())
+        enemy = target;
+
+    Group* const group = me->GetGroup();
+    std::vector<Player*> members;
+    if (group)
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* member = reference.GetSource())
+                if (member != me && member->IsAlive() && member->IsInMap(me))
+                    members.push_back(member);
+
+    // Line of sight between the healer standing at (x, y, z) and \a unit, at both units' eye heights and
+    // in both directions (a model's back faces can hide a ray one way only); M2s ignored as spells do.
+    auto sees = [&](Unit const* unit, float x, float y, float z)
+    {
+        float const ux = unit->GetPositionX(), uy = unit->GetPositionY(), uz = unit->GetPositionZ() + unit->GetCollisionHeight();
+        float const ez = z + myEye;
+        return map->isInLineOfSight(phase, x, y, ez, ux, uy, uz, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
+            && map->isInLineOfSight(phase, ux, uy, uz, x, y, ez, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
+    };
+
+    // A teleport trigger (an `areatrigger_teleport` row: Shadowfang Keep's 2408 below the entrance is an
+    // instance exit) is never a spot nor a point the walk crosses.
+    std::vector<AreaTriggerEntry const*> found;
+    auto inTeleportTrigger = [&](float x, float y, float z)
+    {
+        found.clear();
+        sBotMgr->FindAreaTriggersAt(me, me->GetMapId(), x, y, z, found);
+        for (AreaTriggerEntry const* at : found)
+            if (sObjectMgr->GetAreaTrigger(at->ID))
+                return true;
+        return false;
+    };
+
+    std::vector<Unit*> threats;
+    for (Unit* attacker : me->getAttackers())
+        if (attacker->IsAlive())
+            threats.push_back(attacker);
+    if (enemy && enemy->IsAlive() && std::find(threats.begin(), threats.end(), enemy) == threats.end())
+        threats.push_back(enemy);
+    auto meleeOn = [&](float x, float y, float z)
+    {
+        uint32 n = 0;
+        for (Unit* threat : threats)
+            if (threat->GetVictim() == me
+                && threat->GetExactDist(x, y, z) <= threat->GetCombatReach() + me->GetCombatReach() + BOT_HEALER_SPOT_MELEE_MARGIN)
+                ++n;
+        return n;
+    };
+
+    struct Candidate
+    {
+        float X, Y, Z;
+        bool Frontal;
+        uint32 MembersSeen;
+        bool EnemySeen;
+        uint32 Melee;
+        float Straight;
+        float Walk;
+        bool Current;
+    };
+    std::vector<Candidate> candidates;
+
+    auto consider = [&](float x, float y, float z, bool current)
+    {
+        if (anchor->GetExactDist(x, y, z) > healRange || !sees(anchor, x, y, z) || inTeleportTrigger(x, y, z))
+            return;
+        Candidate c{ x, y, z, false, 0, false, 0, me->GetExactDist(x, y, z), current ? 0.0f : -1.0f, current };
+        Position const at(x, y, z);
+        c.Frontal = enemy && enemy != anchor && enemy->HasInArc(float(2.0 * M_PI / 3.0), &at);
+        for (Player* member : members)
+            if (member->GetExactDist(x, y, z) <= healRange && sees(member, x, y, z))
+                ++c.MembersSeen;
+        c.EnemySeen = enemy && enemy->GetExactDist(x, y, z) <= healRange && sees(enemy, x, y, z);
+        c.Melee = meleeOn(x, y, z);
+        candidates.push_back(c);
+    };
+
+    // Where the healer stands now is a candidate too (walk 0): a spot as good as any other is kept.
+    if (me->GetExactDist(anchor) >= 5.0f)
+        consider(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), true);
+
+    uint32 rings = 0;
+    for (float radius : { ring, ring - 5.0f, ring + 5.0f })
+    {
+        if (radius < 5.0f || radius > healRange - 3.0f)
+            continue;
+        ++rings;
+        for (uint32 i = 0; i < BOT_HEALER_SPOT_BEARINGS; ++i)
+        {
+            float const angle = float(i) * float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS);
+            float const x = anchor->GetPositionX() + radius * std::cos(angle);
+            float const y = anchor->GetPositionY() + radius * std::sin(angle);
+            float const z = map->GetHeight(phase, x, y, anchor->GetPositionZ() + 4.0f, true, 10.0f);
+            if (!std::isfinite(z) || z <= INVALID_HEIGHT)
+                continue;
+            consider(x, y, z, false);
+        }
+    }
+
+    // Out of the enemy's front first, then: more members seen, the enemy seen (damage rows fill the gaps), no
+    // mob in melee, the shorter walk. Walk is the straight line until a path is calculated.
+    auto better = [](Candidate const& a, Candidate const& b)
+    {
+        if (a.Frontal != b.Frontal)
+            return !a.Frontal;
+        if (a.MembersSeen != b.MembersSeen)
+            return a.MembersSeen > b.MembersSeen;
+        if (a.EnemySeen != b.EnemySeen)
+            return a.EnemySeen;
+        float const wa = a.Walk >= 0.0f ? a.Walk : a.Straight;
+        float const wb = b.Walk >= 0.0f ? b.Walk : b.Straight;
+        if (std::fabs(wa - wb) > 1.0f)
+            return wa < wb;
+        return a.Melee < b.Melee;
+    };
+    std::sort(candidates.begin(), candidates.end(), better);
+
+    // The best few get a real path: reachable on the navmesh, ending at the point, bounded in length and
+    // not crossing a teleport trigger.
+    Candidate const* pick = nullptr;
+    std::vector<Candidate> pathed;
+    uint32 tried = 0;
+    for (Candidate& c : candidates)
+    {
+        if (c.Current)
+        {
+            pathed.push_back(c);
+            continue;
+        }
+        if (tried >= BOT_HEALER_SPOT_PATHS)
+            continue;
+        ++tried;
+        PathGenerator path(me);
+        if (!path.CalculatePath(c.X, c.Y, c.Z, false)
+            || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT | PATHFIND_NOT_USING_PATH)))
+            continue;
+        Movement::PointsArray const& points = path.GetPath();
+        if (points.empty())
+            continue;
+        G3D::Vector3 const end = points.back();
+        if (std::hypot(end.x - c.X, end.y - c.Y) > 2.0f || std::fabs(end.z - c.Z) > 3.0f)
+            continue;
+        float const walk = path.GetPathLength();
+        if (walk > c.Straight * 1.8f + 10.0f)
+            continue;
+        bool crosses = false;
+        for (size_t i = 1; i < points.size() && !crosses; ++i)
+        {
+            G3D::Vector3 const from = points[i - 1];
+            G3D::Vector3 const to = points[i];
+            uint32 const steps = std::max<uint32>(1, uint32(std::ceil((to - from).length() / 2.0f)));
+            for (uint32 step = 1; step <= steps && !crosses; ++step)
+            {
+                G3D::Vector3 const p = from + (to - from) * (float(step) / float(steps));
+                crosses = inTeleportTrigger(p.x, p.y, p.z);
+            }
+        }
+        if (crosses)
+            continue;
+        c.X = end.x;
+        c.Y = end.y;
+        c.Z = end.z;
+        c.Walk = walk;
+        pathed.push_back(c);
+    }
+    std::sort(pathed.begin(), pathed.end(), better);
+    if (!pathed.empty())
+        pick = &pathed.front();
+
+    _nextHealerSpotMs = getMSTime() + BOT_HEALER_SPOT_REPICK_MS;
+    if (!pick)
+    {
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "healer_spot_none").Str("anchor", anchor->GetName())
+            .Str("anchor_role", role).Str("reason", reason).UInt("candidates", uint32(candidates.size())).UInt("pathed", tried).Emit();
+        _healerSpotValid = false;
+        return false;
+    }
+
+    _healerSpotAnchor = anchor->GetGUID();
+    _healerSpotAnchorPos = anchor->GetPosition();
+    _healerSpot.Relocate(pick->X, pick->Y, pick->Z);
+    _healerSpotValid = true;
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "healer_spot").Str("anchor", anchor->GetName())
+        .Str("anchor_role", role).Str("reason", reason).Real("tank_yd", anchor->GetExactDist(pick->X, pick->Y, pick->Z))
+        .UInt("members_los", pick->MembersSeen).UInt("members", uint32(members.size()))
+        .Str("enemy", enemy ? enemy->GetName() : std::string("none")).UInt("enemy_los", pick->EnemySeen ? 1 : 0)
+        .UInt("frontal", pick->Frontal ? 1 : 0).UInt("melee", pick->Melee).Real("walk_yd", pick->Walk)
+        .UInt("kept", pick->Current ? 1 : 0).UInt("candidates", uint32(candidates.size())).UInt("rings", rings)
+        .Real("x", pick->X).Real("y", pick->Y).Real("z", pick->Z).Emit();
+    return true;
+}
+
+bool BotAI::UpdateHealerSpot(Unit* target)
+{
+    char const* role = "";
+    Player* const anchor = ResolveHealerSpotAnchor(target, role);
+    if (!anchor)
+    {
+        _healerSpotValid = false;
+        return false;
+    }
+
+    MotionMaster* const motion = me->GetMotionMaster();
+    uint32 const now = getMSTime();
+    // A cast or channel in progress is never moved (a player's own movement breaks it,
+    // SPELL_FAILED_INTERRUPTED): neither a re-pick nor a walk starts until it ends.
+    bool const casting = _faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false);
+
+    if (!casting && now >= _nextHealerSpotMs)
+    {
+        char const* reason = nullptr;
+        if (!_healerSpotValid)
+            reason = "new";
+        else if (_healerSpotAnchor != anchor->GetGUID())
+            reason = "anchor_changed";
+        else if (anchor->GetExactDist(_healerSpotAnchorPos) > BOT_HEALER_SPOT_ANCHOR_MOVE_YARDS)
+            reason = "anchor_moved";
+        else if (!me->GetMap()->isInLineOfSight(me->GetPhaseShift(), _healerSpot.GetPositionX(), _healerSpot.GetPositionY(),
+                     _healerSpot.GetPositionZ() + me->GetCollisionHeight(), anchor->GetPositionX(), anchor->GetPositionY(),
+                     anchor->GetPositionZ() + anchor->GetCollisionHeight(), LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
+            reason = "lost_sight";
+        else
+            for (Unit* attacker : me->getAttackers())
+                if (attacker->IsAlive() && attacker->GetVictim() == me
+                    && me->GetExactDist(attacker) <= attacker->GetCombatReach() + me->GetCombatReach() + BOT_HEALER_SPOT_MELEE_MARGIN)
+                {
+                    reason = "melee";
+                    break;
+                }
+
+        if (reason && !PickHealerSpot(anchor, role, target, reason))
+            return false;
+    }
+
+    if (!_healerSpotValid)
+        return false;
+
+    // Walk to the spot, or stand on it. A move this branch installed is left alone while it runs; a chase
+    // another path installed (the engage's stand-off) is replaced, and none starts during a cast.
+    MovementGenerator const* const active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    bool const ownMove = active && static_cast<void const*>(active) == _healerSpotMove
+        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    float const off = me->GetExactDist(_healerSpot);
+    if (casting || ownMove)
+        return true;
+    if (off > BOT_HEALER_SPOT_ARRIVED_YARDS)
+    {
+        motion->MovePoint(0, _healerSpot);
+        _healerSpotMove = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    }
+    else if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+    {
+        motion->Remove(CHASE_MOTION_TYPE);
+        me->StopMoving();
+    }
+    return true;
+}
+
 void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
 {
     MotionMaster* const motion = me->GetMotionMaster();
@@ -2989,57 +3304,65 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
         minRange = maxRange * BOT_COMBAT_BAND_MIN;
 
-        // Its own bearing on the party's arc, re-centred on the *enemy*: that is
-        // what spreads a party, and reusing the slot keeps the fight the same shape
-        // as the march. The tolerance is `ChaseAngle`'s own quarter turn - a slot's
-        // 0.026 rad is tight enough to be worth fighting for around a moving enemy,
-        // which is a twitch rather than a formation.
-        FollowSlot const slot = ResolveFollowSlot(me, anchor);
-        ChaseAngle const bearing(slot.Angle, float(M_PI_4));
-
-        float const range = me->GetDistance(target);
-
-        // Item 1032: the band is a spot the bot can cast from. `ChaseMovementGenerator` places the band by
-        // distance and angle only and re-reads it only when the target moves, so a spot behind a wall
-        // or down a stair (the Shadowfang Keep entrance: the healer at 24.7 yd, every heal and damage
-        // row refused SPELL_FAILED_LINE_OF_SIGHT for the whole pull) is kept for as long as the tank
-        // holds the mob still. Out of line of sight, the bot walks the path towards the target to the
-        // first point that sees it; that point's distance is then the band's near edge for this target.
-        if (target->GetGUID() != _bandLosTarget)
+        // Item 1032: the party healer stands at a spot anchored on the party's tank, not on the enemy band:
+        // a band spot around the enemy tested line of sight to no one, and the healer stood behind the
+        // Shadowfang Keep entrance wall for whole pulls. No anchor or no spot leaves the band below in charge.
+        if (posture == CombatPosture::Healer && UpdateHealerSpot(target))
+            maxRange = minRange = 0.0f;
+        else
         {
-            _bandLosTarget = target->GetGUID();
-            _bandLosMinRange = 0.0f;
-        }
-        // Only inside the band's far edge: a bot further out is the approach chase's (below), and a walk
-        // back from a graveyard is not a stand.
-        if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING) && range <= maxRange && getMSTime() >= _nextBandLosMs
-            && !me->IsWithinLOSInMap(target) && TakeBandLineOfSight(target, maxRange))
-            return;
-        if (_bandLosMinRange > 0.0f)
-            minRange = std::min(minRange, _bandLosMinRange);
+            // Its own bearing on the party's arc, re-centred on the *enemy*: that is
+            // what spreads a party, and reusing the slot keeps the fight the same shape
+            // as the march. The tolerance is `ChaseAngle`'s own quarter turn - a slot's
+            // 0.026 rad is tight enough to be worth fighting for around a moving enemy,
+            // which is a twitch rather than a formation.
+            FollowSlot const slot = ResolveFollowSlot(me, anchor);
+            ChaseAngle const bearing(slot.Angle, float(M_PI_4));
 
-        // The band a chase generator holds is not re-read: the bot stops where the
-        // band says, and when the enemy closes to melee the generator is still the
-        // active one (`chasing` stays true), so a band that is only ever issued
-        // while *not* chasing can never be re-established - a ranged bot whose mob
-        // walks onto it stands in melee for the rest of the fight while its own
-        // posture line says it fights from 24-30 yd (live: `Bot 'Hadrian' fights
-        // 'Vicious Thug' from range (24.0-30.0 yd): 0.5 yd, threat 2646.9`, the
-        // healer of a Stockade run eating a pack's melee). Too far is the
-        // installed chase's own job; too close is re-issued, throttled.
-        bool const tooClose = range < minRange;
-        uint32 const nowMs = getMSTime();
-        // Item 1020: a facing cast in progress keeps the bot strafing (or standing) with the target in
-        // front; the band is re-issued once it ends.
-        // Item 1032: nor while a cast is in progress - a player's cast is broken by its own movement
-        // (`Spell::update`, SPELL_FAILED_INTERRUPTED), so a re-issue on every too-close tick started
-        // and cancelled Mind Blast 24 times in one 20 s pull; the band re-issues once the cast ends.
-        if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING)
-            && ((tooClose && (!chasing || nowMs >= _nextBandRetryMs)) || (range > maxRange && !chasing)))
-        {
-            if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
-                motion->MoveChase(target, ChaseRange(minRange, maxRange), bearing);
-            _nextBandRetryMs = nowMs + BOT_COMBAT_BAND_RETRY_MS;
+            float const range = me->GetDistance(target);
+
+            // Item 1032: the band is a spot the bot can cast from. `ChaseMovementGenerator` places the band by
+            // distance and angle only and re-reads it only when the target moves, so a spot behind a wall
+            // or down a stair (the Shadowfang Keep entrance: the healer at 24.7 yd, every heal and damage
+            // row refused SPELL_FAILED_LINE_OF_SIGHT for the whole pull) is kept for as long as the tank
+            // holds the mob still. Out of line of sight, the bot walks the path towards the target to the
+            // first point that sees it; that point's distance is then the band's near edge for this target.
+            if (target->GetGUID() != _bandLosTarget)
+            {
+                _bandLosTarget = target->GetGUID();
+                _bandLosMinRange = 0.0f;
+            }
+            // Only inside the band's far edge: a bot further out is the approach chase's (below), and a walk
+            // back from a graveyard is not a stand.
+            if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING) && range <= maxRange && getMSTime() >= _nextBandLosMs
+                && !me->IsWithinLOSInMap(target) && TakeBandLineOfSight(target, maxRange))
+                return;
+            if (_bandLosMinRange > 0.0f)
+                minRange = std::min(minRange, _bandLosMinRange);
+
+            // The band a chase generator holds is not re-read: the bot stops where the
+            // band says, and when the enemy closes to melee the generator is still the
+            // active one (`chasing` stays true), so a band that is only ever issued
+            // while *not* chasing can never be re-established - a ranged bot whose mob
+            // walks onto it stands in melee for the rest of the fight while its own
+            // posture line says it fights from 24-30 yd (live: `Bot 'Hadrian' fights
+            // 'Vicious Thug' from range (24.0-30.0 yd): 0.5 yd, threat 2646.9`, the
+            // healer of a Stockade run eating a pack's melee). Too far is the
+            // installed chase's own job; too close is re-issued, throttled.
+            bool const tooClose = range < minRange;
+            uint32 const nowMs = getMSTime();
+            // Item 1020: a facing cast in progress keeps the bot strafing (or standing) with the target in
+            // front; the band is re-issued once it ends.
+            // Item 1032: nor while a cast is in progress - a player's cast is broken by its own movement
+            // (`Spell::update`, SPELL_FAILED_INTERRUPTED), so a re-issue on every too-close tick started
+            // and cancelled Mind Blast 24 times in one 20 s pull; the band re-issues once the cast ends.
+            if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING)
+                && ((tooClose && (!chasing || nowMs >= _nextBandRetryMs)) || (range > maxRange && !chasing)))
+            {
+                if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+                    motion->MoveChase(target, ChaseRange(minRange, maxRange), bearing);
+                _nextBandRetryMs = nowMs + BOT_COMBAT_BAND_RETRY_MS;
+            }
         }
     }
 

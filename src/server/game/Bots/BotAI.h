@@ -589,6 +589,24 @@ private:
     uint32 _nextBandLosMs = 0;
     bool TakeBandLineOfSight(Unit* target, float maxRange);
 
+    /// Item 1032: the party healer's spot, anchored on the party's tank (`UpdateHealerSpot`): a point on a
+    /// ring `Bot.Heal.SpotDistance` around the anchor that sees it, picked once and then held - re-picked
+    /// only when the anchor moved, the spot lost sight of it or a mob reached the healer in melee.
+    ObjectGuid _healerSpotAnchor;
+    Position _healerSpotAnchorPos;
+    Position _healerSpot;
+    bool _healerSpotValid = false;
+    uint32 _nextHealerSpotMs = 0;
+    /// The point move this branch last installed (compared by identity, like `_meleeChaseGenerator`).
+    void const* _healerSpotMove = nullptr;
+    /// @return true when the healer's position is the tank-anchored spot's business this tick (the band is
+    /// not run); false when no anchor or no spot exists, which leaves the enemy band in charge.
+    bool UpdateHealerSpot(Unit* target);
+    /// @return the anchor of the healer's spot: the party's living tank on this map, else the party member
+    /// \a target attacks; nullptr when neither exists. \a role names which one it is.
+    Player* ResolveHealerSpotAnchor(Unit* target, char const*& role) const;
+    bool PickHealerSpot(Player* anchor, char const* role, Unit* target, char const* reason);
+
     /// Item 1020: the facing hold of the cast in progress (`NoteFacingCastStart`).
     struct FaceHold
     {
