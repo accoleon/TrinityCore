@@ -292,6 +292,17 @@ namespace
                     if (effect.TargetA.GetTarget() == TARGET_UNIT_TARGET_ENEMY)
                         return true;
                     break;
+                // Item 1037: a jump that casts a spell on arrival (Heroic Leap 6544 -> 52174, its
+                // weapon damage on the enemies around the landing) is observable through that
+                // spell's damage on the victim. The spell comes from the effect's TriggerSpell or
+                // from the jump_charge_params row its MiscValue names.
+                case SPELL_EFFECT_JUMP_CHARGE:
+                    if (effect.TriggerSpell)
+                        return true;
+                    if (JumpChargeParams const* params = sObjectMgr->GetJumpChargeParams(effect.MiscValue))
+                        if (params->TriggerSpellId)
+                            return true;
+                    break;
                 default:
                     break;
             }
@@ -7062,11 +7073,13 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             // moves the bot along a spline and lands its effect (126664) on arrival: the hit moment
             // is the spline's duration. While the bot is still charging, read at the arrival
             // (+ the same 300 ms slack).
-            if (bot->HasUnitState(UNIT_STATE_CHARGING))
+            // Item 1037: a jump (Heroic Leap 6544, `MotionMaster::MoveJump`) sets
+            // UNIT_STATE_JUMPING and casts its arrival spell (52174) on landing: same arithmetic.
+            if (bot->HasUnitState(UNIT_STATE_CHARGING | UNIT_STATE_JUMPING))
             {
                 int32 const left = bot->movespline->Finalized() ? 0 : bot->movespline->Duration() - bot->movespline->timePassed();
                 deferMs = uint32(std::max<int32>(left, 0)) + 300;
-                deferredBy = "the charge's arrival";
+                deferredBy = bot->HasUnitState(UNIT_STATE_JUMPING) ? "the leap's arrival" : "the charge's arrival";
             }
             else if (!pending.CastId.IsEmpty())
             {
@@ -7153,7 +7166,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             BotEvent("Combat", "rotation", "cast_verified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
                 .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("target", target->GetName())
                 .UInt("hp_from", pending.HealthBefore).UInt("hp_to", healthAfter).Bool("aura", auraLanded).Str("site", pending.Site)
-                .Real("cast_distance", pending.CastDistance).UInt("deferrals", pending.Deferrals)
+                .Real("cast_distance", pending.CastDistance).Real("read_distance", bot->GetDistance(target)).UInt("deferrals", pending.Deferrals)
                 .Str("deferred_by", pending.Deferrals ? (pending.DeferredBy ? pending.DeferredBy : "the cast's end") : "")
                 .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now))
                 .Int("power_before", pending.PowerBefore).Int("runes_before", pending.RunesBefore).Emit();
