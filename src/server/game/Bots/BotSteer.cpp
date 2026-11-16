@@ -502,6 +502,14 @@ namespace
                 refused += Trinity::StringFormat("{}link{}:far:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(farSide.GetPathType()));
                 continue;
             }
+            // Item 1069: a drop is one way: taken only when its foot reaches the target (a NORMAL path). An INCOMPLETE far
+            // side ending nearer in a straight line put a bot walking back up from the Deadmines portal cave down the ledge
+            // again, over and over.
+            if (m.Link->Kind == "drop" && farSide.GetPathType() != PATHFIND_NORMAL)
+            {
+                refused += Trinity::StringFormat("{}link{}:far_incomplete:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(farSide.GetPathType()));
+                continue;
+            }
             float const farGap = PathGap(farSide, x, y, z);
             if (farGap > botGap - NAV_LINK_GAIN_YD || (found && farGap >= plan.FarGap))
             {

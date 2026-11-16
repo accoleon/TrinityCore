@@ -5699,7 +5699,19 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     // A guide whose own map *is* this instance is this bot's content here (the
     // Demon Hunter starter runs in Vault of the Wardens, the follower guides in
     // Proving Grounds): only a route that belongs to another map is held.
-    if (state.Route && (state.Route->MapId == bot->GetMapId() || StepTargetMap(state.Route, state.Step) == bot->GetMapId()))
+    // Item 1069: and a route that walked into this instance itself leaves it the same way: an earlier row of the guide
+    // targets this map (26320: 'Enter the Deadmines' and the Incense Burner's use on map 36), so its next row's trip
+    // walks out through the instance's exit trigger. Held, the bot stood at the entrance until the stranded-bot sweep
+    // sent it to its homebind.
+    bool enteredOnRoute = false;
+    if (state.Route)
+    {
+        constexpr uint32 ROUTE_ENTRY_LOOKBACK_ROWS = 40;
+        uint32 const last = std::min<uint32>(state.Step, uint32(state.Route->Steps.size()));
+        for (uint32 i = last; i-- > 0 && last - i <= ROUTE_ENTRY_LOOKBACK_ROWS && !enteredOnRoute;)
+            enteredOnRoute = StepTargetMap(state.Route, i) == bot->GetMapId();
+    }
+    if (state.Route && (enteredOnRoute || state.Route->MapId == bot->GetMapId() || StepTargetMap(state.Route, state.Step) == bot->GetMapId()))
     {
         if (state.InstanceHoldMs)
         {
