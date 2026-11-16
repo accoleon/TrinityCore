@@ -103,6 +103,7 @@ namespace
     constexpr uint32 BLOCKED_RETRY_MS = 1000;
     constexpr uint32 BLOCKED_EMIT_MS = 10000;
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
+    constexpr float FALL_OFFMESH_MIN_YD = 2.0f; // hovering this far above the ground and off the navmesh falls too
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
     constexpr float FAR_PATH_GAIN_YD = 2.0f;    // item 967: a partial navmesh path a far leg walks ends this much closer (2D)
     constexpr float WALKABLE_GRADE = 2.75f;     // tan 70 deg, the steepest slope the mmaps generator keeps walkable
@@ -1220,7 +1221,18 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             bot->GetCollisionHeight());
         bool const overWater = liquidStatus != LIQUID_MAP_NO_WATER && ground > INVALID_HEIGHT && liquid.level > ground;
         float const land = overWater ? liquid.level : ground;
-        if (ground > INVALID_HEIGHT && bz - land > FALL_MIN_YD)
+        // A hover between FALL_OFFMESH_MIN_YD and FALL_MIN_YD falls when it is off the navmesh (no path starts from there:
+        // PathGenerator flags FARFROMPOLY_START); a bot on a ramp, bridge or model surface has a poly under it and stays.
+        // Asked only inside that height band.
+        bool offMesh = false;
+        bool const hover = ground > INVALID_HEIGHT && bz - land > FALL_MIN_YD;
+        if (!hover && ground > INVALID_HEIGHT && bz - land > FALL_OFFMESH_MIN_YD)
+        {
+            PathGenerator probe(bot);
+            probe.CalculatePath(x, y, z, false);
+            offMesh = (probe.GetPathType() & PATHFIND_FARFROMPOLY_START) != 0;
+        }
+        if (hover || offMesh)
         {
             if (events && !st.DstShortcut)
             {
@@ -1240,7 +1252,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
             if (events)
                 BotEvent("Travel", "steer", "fall").Bot(bot).Str("caller", caller)
-                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("land_z", land).Bool("over_water", overWater).Real("drop", bz - land)
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("land_z", land).Bool("over_water", overWater).Real("drop", bz - land).Str("why", hover ? "hover" : "off_mesh")
                     .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none")
                     .Real("x", bx).Real("y", by).Real("z", bz).Bool("flying", bot->IsFlying())
                     .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
