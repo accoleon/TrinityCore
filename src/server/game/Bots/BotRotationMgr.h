@@ -1140,6 +1140,7 @@ private:
     /// Item 1033 phase B: a melee bot that left its victim to kick a caster and the victim it returns to.
     struct StepInState { ObjectGuid Caster; ObjectGuid Previous; uint32 StartMs = 0; uint32 LastMoveMs = 0; };
     std::map<ObjectGuid, StepInState> _stepIn;               // by bot guid
+    std::map<ObjectGuid, uint32> _kickEngageMs;              // by bot guid: the last engage of an assigned bot with no victim
     std::map<std::pair<ObjectGuid, uint64>, uint32> _kickPassBuilt;   // (party, map) -> the list's BuiltMs last assigned
     std::map<ObjectGuid, InterruptClaim> _interruptClaims;   // by victim guid
 

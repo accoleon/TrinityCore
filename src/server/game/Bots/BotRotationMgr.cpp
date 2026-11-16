@@ -9140,6 +9140,29 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             }
         }
 
+        // An assigned kicker with no victim, or out of combat, engages the caster (a player targets it); the rotation's
+        // `victim and in_combat` guard then holds. A bot with a victim keeps it and kicks the caster from where it stands.
+        if (m.Claim.Assigned && !m.Claim.StepIn && m.Claim.KickIssuedMs == 0 && caster && caster->IsAlive()
+            && (!bot->GetVictim() || !bot->IsInCombat()) && bot->IsValidAttackTarget(caster))
+        {
+            bool engage = false;
+            {
+                std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+                uint32& last = _kickEngageMs[bot->GetGUID()];
+                if (GetMSTimeDiffToNow(last) >= 600)
+                {
+                    last = nowMs;
+                    engage = true;
+                }
+            }
+            if (engage)
+            {
+                BotEvent("Combat", "timeline", "kick_engage").Bot(bot).Str("caster", caster->GetName()).UInt("caster_guid", caster->GetGUID().GetCounter())
+                    .UInt("spell", m.Claim.SpellId).Bool("had_victim", bot->GetVictim() != nullptr).Bool("in_combat", bot->IsInCombat()).Emit();
+                BotAI::EngageTarget(bot, caster);
+            }
+        }
+
         if (m.Claim.KickIssuedMs != 0 && !m.Claim.OutcomeLogged)
         {
             Spell* const still = caster ? KickableCast(caster, m.Claim.SpellId, bot) : nullptr;
@@ -9258,11 +9281,24 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
 
     // The bots that already hold an open assignment, by holder.
     std::map<ObjectGuid, ObjectGuid> busy;   // holder -> the caster it is assigned
+    struct BusyInfo { uint8 Rank; uint32 SpellId; std::string CasterName; };
+    std::map<ObjectGuid, BusyInfo> busyInfo;   // holder -> the rank and spell of the assignment it holds from an earlier pass
     {
         std::lock_guard<std::mutex> interruptLock(_interruptMutex);
         for (auto const& [guid, claim] : _interruptClaims)
             if (claim.Assigned && claim.KickIssuedMs == 0)
+            {
                 busy[claim.Holder] = guid;
+                busyInfo[claim.Holder] = { claim.DangerRank, claim.SpellId, "" };
+            }
+    }
+    for (auto& [holder, info] : busyInfo)
+    {
+        if (Unit const* const held = ObjectAccessor::GetUnit(*bot, busy[holder]))
+            info.CasterName = held->GetName();
+        for (Item const& item : items)   // the rank the held cast has now, not the one it was assigned at
+            if (item.CastBar && item.Entry->Caster == busy[holder] && item.Entry->SpellId == info.SpellId)
+                info.Rank = uint8(item.Rank);
     }
     std::map<ObjectGuid, Item const*> busyItem;   // holder -> the item it was assigned in this pass or earlier
 
@@ -9305,6 +9341,7 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
         ReleaseInterruptClaim(caster, "assignee-lost");
 
         std::string considered;
+        std::map<ObjectGuid, bool> preempted;
         Player* chosen = nullptr;
         SpellInfo const* chosenKick = nullptr;
         KickFit chosenFit = KICK_NONE;
@@ -9317,7 +9354,14 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             {
                 considered += (considered.empty() ? "" : "; ") + kicker->GetName() + ":" + text;
             };
-            if (busy.count(kicker->GetGUID()) && busy[kicker->GetGUID()] != entry.Caster)
+            // A bot holding an earlier, lower-ranked assignment it has not kicked yet is taken over by this higher-ranked cast.
+            bool preempt = false;
+            if (busy.count(kicker->GetGUID()) && busy[kicker->GetGUID()] != entry.Caster && !busyItem.count(kicker->GetGUID()))
+            {
+                auto const held = busyInfo.find(kicker->GetGUID());
+                preempt = held != busyInfo.end() && int(held->second.Rank) > item.Rank;
+            }
+            if (!preempt && busy.count(kicker->GetGUID()) && busy[kicker->GetGUID()] != entry.Caster)
             {
                 // Held by an assignment to a higher-ranked cast: the lower cast is left for it.
                 note("assigned_to_other_cast");
@@ -9381,7 +9425,9 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
                         .Str("why", "due_before_kick_returns").Emit();
                 continue;
             }
-            note(why);
+            note(preempt ? why + ",preempts_lower_rank_assignment" : why);
+            if (preempt)
+                preempted[kicker->GetGUID()] = true;
             if (fit == KICK_IN_RANGE && !chosen)
             {
                 chosen = kicker;
@@ -9404,6 +9450,18 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             continue;
 
         (void)chosenKick;
+        if (preempted.count(chosen->GetGUID()))
+        {
+            BusyInfo const lower = busyInfo[chosen->GetGUID()];
+            if (Unit* const lowerCaster = ObjectAccessor::GetUnit(*bot, busy[chosen->GetGUID()]))
+                ReleaseInterruptClaim(lowerCaster, "reassigned-to-higher-rank");
+            SpellInfo const* const lowerInfo = sSpellMgr->GetSpellInfo(lower.SpellId, DIFFICULTY_NONE);
+            BotEvent("Combat", "timeline", "kick_skip").Bot(chosen).Str("caster", lower.CasterName).UInt("spell", lower.SpellId)
+                .Str("spell_name", lowerInfo ? (*lowerInfo->SpellName)[LOCALE_enUS] : "").UInt("rank", uint32(lower.Rank))
+                .Str("saved_for", entry.SpellName).UInt("saved_for_spell", entry.SpellId).UInt("saved_for_rank", uint32(item.Rank))
+                .Str("saved_for_source", entry.Source).Str("why", "reassigned_to_higher").Emit();
+            busy.erase(chosen->GetGUID());
+        }
         {
             std::lock_guard<std::mutex> interruptLock(_interruptMutex);
             InterruptClaim& claim = _interruptClaims[entry.Caster];
