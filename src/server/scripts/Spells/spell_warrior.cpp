@@ -88,6 +88,7 @@ enum WarriorSpells
     SPELL_WARRIOR_OVERPOWER                         = 7384,
     SPELL_WARRIOR_OVERPOWERING_FINISH               = 400205,
     SPELL_WARRIOR_POWERFUL_ENRAGE                   = 440277,
+    SPELL_WARRIOR_PROTECTION_WARRIOR                = 137048,
     SPELL_WARRIOR_RAMPAGING_RUIN                    = 1265357,
     SPELL_WARRIOR_RALLYING_CRY                      = 97463,
     SPELL_WARRIOR_RAVAGER                           = 228920,
@@ -103,6 +104,7 @@ enum WarriorSpells
     SPELL_WARRIOR_SHOCKWAVE_STUN                    = 132168,
     SPELL_WARRIOR_SLAUGHTERING_STRIKES              = 388004,
     SPELL_WARRIOR_SLAUGHTERING_STRIKES_BUFF         = 393931,
+    SPELL_WARRIOR_STANCE_MASTERY                    = 1280961,
     SPELL_WARRIOR_STOICISM                          = 70845,
     SPELL_WARRIOR_STORM_BOLTS                       = 436162,
     SPELL_WARRIOR_STORM_BOLT_STUN                   = 132169,
@@ -680,6 +682,53 @@ class spell_warr_deft_experience : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_warr_deft_experience::HandleDeftExperience, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 386208 - Defensive Stance
+class spell_warr_defensive_stance : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_PROTECTION_WARRIOR, SPELL_WARRIOR_STANCE_MASTERY })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_5 } });
+    }
+
+    static void CalculateAbsorbAmount(AuraScript const&, AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        // the absorb only carries Stance Mastery; it is never used up
+        amount = -1;
+    }
+
+    static void CalculateDamageDoneAmount(AuraScript const& script, AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        // the damage dealt reduction does not apply to the Protection specialization
+        if (script.GetUnitOwner()->HasAura(SPELL_WARRIOR_PROTECTION_WARRIOR))
+            amount = 0;
+    }
+
+    void Absorb(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        absorbAmount = 0;
+
+        Unit* target = GetTarget();
+        if (!target->HasAura(SPELL_WARRIOR_STANCE_MASTERY))
+            return;
+
+        AuraEffect const* thresholdEffect = GetEffect(EFFECT_4);
+        AuraEffect const* reductionEffect = GetEffect(EFFECT_5);
+        if (!thresholdEffect || !reductionEffect)
+            return;
+
+        if (dmgInfo.GetDamage() >= uint32(target->CountPctFromMaxHealth(thresholdEffect->GetAmount())))
+            absorbAmount = CalculatePct(dmgInfo.GetDamage(), reductionEffect->GetAmount());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_defensive_stance::CalculateAbsorbAmount, EFFECT_3, SPELL_AURA_SCHOOL_ABSORB);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_defensive_stance::CalculateDamageDoneAmount, EFFECT_1, SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_warr_defensive_stance::Absorb, EFFECT_3);
     }
 };
 
@@ -2364,6 +2413,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_cold_steel_hot_blood_bloodthirst);
     RegisterSpellScript(spell_warr_colossus_smash);
     RegisterSpellScript(spell_warr_critical_thinking);
+    RegisterSpellScript(spell_warr_defensive_stance);
     RegisterSpellScript(spell_warr_deft_experience);
     RegisterSpellScript(spell_warr_devastator);
     RegisterSpellScript(spell_warr_enrage_proc);
