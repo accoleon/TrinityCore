@@ -2015,7 +2015,8 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
             : player->HasUnitState(UNIT_STATE_JUMPING) ? "jumping" : "falling";
         bool const botRetries = isBot && !alreadyInRun && (teleportWasPending || transientState);
 
-        if ((isBot || entryRefused) && !alreadyInRun && !botRetries)
+        // A member whose own teleport is in flight is never rolled out (bot or human, `entryRefused` or not).
+        if ((isBot || entryRefused) && !alreadyInRun && !teleportWasPending && !botRetries)
         {
             TC_LOG_DEBUG("lfg.teleport", "Rolling {} out of the group so it can be queued again.", player->GetName());
             Player::RemoveFromGroup(group, player->GetGUID(), GROUP_REMOVEMETHOD_DEFAULT);
