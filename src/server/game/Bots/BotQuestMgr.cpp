@@ -15184,6 +15184,14 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     if (!vehicle || vehicle->GetCharmerGUID() != bot->GetGUID())
         return false;
 
+    // Item 1069: the vehicle the step's scene item summoned for the bot (the Incense Burner's 79586 summons Vision of the
+    // Past 42693 and seats its caster) runs the scene: it is neither driven to the step's point nor left. The step's own
+    // action holds the seat (UseSceneItem refreshes the budget while the bot rides) until the scene sets the bot down.
+    // Driven, the vision was carried back toward the entrance once its path ended and the use step's 30 s ran out seated.
+    if (state.SceneStep == state.Step && state.SceneUseMs && vehicle->IsSummon()
+        && vehicle->ToTempSummon()->GetSummonerGUID() == bot->GetGUID())
+        return false;
+
     // Item 804: a quest vehicle whose own spells serve the step's quest's open MONSTER objective
     // (the Overloaded Harvest Golem 42601's Reaping Blows at Energized Harvest Reapers 42342 for
     // 26257) is the step's weapon: drive it to the targets and cast, instead of riding it to the
