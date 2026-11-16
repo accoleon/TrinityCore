@@ -257,6 +257,14 @@ struct BotRotationState
     std::set<uint64> RefusalLogged;            // was `_refusalLogged`
     /// Item 515: NO_POWER logs once per 5 s bucket per spell; one bucket per spell (bounded), not a set key per bucket.
     std::unordered_map<uint32, uint32> NoPowerLogBucket;
+    /// Item 1032: why the last in-combat rotation walk cast nothing - the first rule that wanted to cast
+    /// and the gate or core result that stopped it (empty: no rule matched) - and the throttle of the
+    /// `Combat.rotation.idle` event that reports it (Bot.Rotation.Debug).
+    std::string IdleWhy;
+    uint32 IdleSpell = 0;
+    uint32 IdleLine = 0;
+    std::string IdleEmittedWhy;
+    uint32 IdleEmittedMs = 0;
 
     /// Was `_observedMisses`; guarded by `ObservedMissLock` (see the struct comment).
     std::deque<ObservedMiss> ObservedMisses;
@@ -278,6 +286,11 @@ struct BotRotationState
         SkipLogged.clear();
         RefusalLogged.clear();
         NoPowerLogBucket.clear();
+        IdleWhy.clear();
+        IdleSpell = 0;
+        IdleLine = 0;
+        IdleEmittedWhy.clear();
+        IdleEmittedMs = 0;
         std::lock_guard<std::mutex> lock(ObservedMissLock);
         ObservedMisses.clear();
         ObservedCancels.clear();
@@ -834,6 +847,8 @@ private:
     /// Play one DSL rotation: the first rule whose guard is true and whose action resolves acts, and
     /// the tick ends with it (roadmap item 267). `false` when no rule acted.
     bool RunDslRotation(Player* bot, BotRotationDsl::Program const& program, bool debug);
+    /// Item 1032: the `Combat.rotation.idle` event of an in-combat tick that cast nothing.
+    void NoteRotationIdle(Player* bot, uint32 now);
 
     /// Roadmap item 323, part 1 - **post-cast verification**. `Unit::CastSpell` returning
     /// `SPELL_CAST_OK` means the *cast* was accepted, not that the effect landed: an immune
