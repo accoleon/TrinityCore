@@ -157,7 +157,7 @@ public:
     void Sweep(uint32 nowMs);
 
     /// A healer's effective heal on a target (overheal excluded).
-    void OnHealDone(ObjectGuid healer, ObjectGuid target, uint64 amount);
+    void OnHealDone(ObjectGuid healer, ObjectGuid target, uint64 amount, uint32 spellId);
     /// The healing \a healer did \a target within the last \a windowMs.
     bool MeasuredHealing(ObjectGuid healer, ObjectGuid target, uint32 nowMs, uint32 windowMs, uint64& amount) const;
     /// The parts text of a member (healer, spell, amount, time of each).
