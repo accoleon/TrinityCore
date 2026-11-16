@@ -1206,11 +1206,24 @@ namespace
 
     /// Item 1021: true when the bot lacks a reagent item of the spell (Spell::CheckCast refuses
     /// SPELL_FAILED_REAGENTS), as 67402 consumes 7 x 48106. The use waits for the collect to deliver them.
-    bool SpellReagentsMissing(Player* bot, SpellInfo const* spellInfo)
+    bool SpellReagentsMissing(Player* bot, Item* castItem, SpellInfo const* spellInfo)
     {
         for (uint32 i = 0; i < MAX_SPELL_REAGENTS; ++i)
-            if (spellInfo->Reagent[i] > 0 && !bot->HasItemCount(uint32(spellInfo->Reagent[i]), spellInfo->ReagentCount[i]))
+        {
+            if (spellInfo->Reagent[i] <= 0)
+                continue;
+            uint32 count = spellInfo->ReagentCount[i];
+            // Spell::CheckCast: the cast item is used up by the cast and does not count as its own reagent.
+            if (castItem && castItem->GetEntry() == uint32(spellInfo->Reagent[i]))
+                for (ItemEffectEntry const* itemEffect : castItem->GetEffects())
+                    if (itemEffect->Charges < 0 && abs(castItem->GetSpellCharges(itemEffect)) < 2)
+                    {
+                        ++count;
+                        break;
+                    }
+            if (!bot->HasItemCount(uint32(spellInfo->Reagent[i]), count))
                 return true;
+        }
         return false;
     }
 
@@ -14170,7 +14183,7 @@ bool BotQuestMgr::HasIncompleteQuestItemObjective(Player* bot, uint32 questId, u
 
     // Item 1021: an item whose spell consumes reagents the bot does not hold yet is not waited for.
     if (SpellInfo const* useInfo = sSpellMgr->GetSpellInfo(GetItemOnUseSpell(item), DIFFICULTY_NONE))
-        if (SpellReagentsMissing(bot, useInfo))
+        if (SpellReagentsMissing(bot, item, useInfo))
             return false;
 
     return HasIncompleteInteractionObjective(bot, questId);
@@ -16598,9 +16611,12 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
 
     SpellCastTargets targets;
     targets.SetUnitTarget(target);
-    bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
+    SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
     InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
-        .UInt("spell", spellId).Real("yd", bot->GetDistance(target)).Emit();
+        .UInt("spell", spellId).UInt("cast_result", uint32(result)).Real("yd", bot->GetDistance(target)).Emit();
+    NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
+    if (state.ItemUseFails >= SELF_BUFF_MAX_FAILS)
+        return true;        // item 1021: the step failed on the refusal bound
     RefreshStepBudget(state, now);
     if (step.Bound)
     {
@@ -16641,7 +16657,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
     if (!item || !spellInfo)
         return false;
-    if (SpellReagentsMissing(bot, spellInfo))
+    if (SpellReagentsMissing(bot, item, spellInfo))
         return false;           // item 1021: the spell's reagents are still being collected
 
     // The creature entries the spell's own target selection accepts: an effect's `conditions`
@@ -18019,7 +18035,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
     if (!item || !spellId || !IsQuestItemForQuest(item, spellId, quest, guideItemId))
         return false;
     if (SpellInfo const* useInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
-        if (SpellReagentsMissing(bot, useInfo))
+        if (SpellReagentsMissing(bot, item, useInfo))
             return false;       // item 1021: the spell's reagents (7 x 48106) are still being collected
 
     // Item 484: the item is aimed only at an objective it serves. A spell that credits an objective
