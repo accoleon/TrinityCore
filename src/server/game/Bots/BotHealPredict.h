@@ -180,6 +180,8 @@ private:
     struct CastInstance
     {
         uint32 Entry = 0;
+        uint64 CasterGuid = 0;
+        uint64 VictimGuid = 0;
         uint32 SpellId = 0;
         uint8 Difficulty = 0;
         uint32 FirstMs = 0;

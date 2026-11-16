@@ -174,6 +174,8 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
         // One swing or one direct hit is a whole cast.
         CastInstance single;
         single.Entry = attacker->GetEntry();
+        single.CasterGuid = attacker->GetGUID().GetCounter();
+        single.VictimGuid = victim->GetGUID().GetCounter();
         single.SpellId = credit;
         single.Difficulty = difficulty;
         single.FirstMs = single.LastMs = now;
@@ -195,6 +197,8 @@ void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, Spe
     if (!instance.Hits)
     {
         instance.Entry = attacker->GetEntry();
+        instance.CasterGuid = attacker->GetGUID().GetCounter();
+        instance.VictimGuid = victim->GetGUID().GetCounter();
         instance.SpellId = credit;
         instance.Difficulty = difficulty;
         instance.FirstMs = now;
@@ -218,6 +222,10 @@ void BotHealPredict::CloseInstance(CastInstance const& instance)
     row.CastHits += (double(instance.Hits) - row.CastHits) / weight;
     row.CastMs += (duration - row.CastMs) / weight;
     row.Dirty = true;
+    if (instance.SpellId)       // a melee swing is a cast of one hit: not an event per swing
+    BotEvent("Combat", "timeline", "learn_cast").By("framework").UInt("entry", instance.Entry).UInt("caster_guid", instance.CasterGuid)
+        .UInt("victim_guid", instance.VictimGuid).UInt("spell", instance.SpellId).UInt("total", instance.Damage).UInt("hits", instance.Hits)
+        .Real("duration_ms", duration).UInt("first_ms", instance.FirstMs).UInt("casts", row.Casts).Real("avg_cast_damage", row.CastDamage).Emit();
 }
 
 void BotHealPredict::SweepCasts()
