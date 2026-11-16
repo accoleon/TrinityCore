@@ -21,6 +21,7 @@
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
+#include "BotTimeline.h"
 #include "BotConsumables.h"
 #include "BotDungeonMgr.h"
 #include "BotTravelMgr.h"
@@ -5180,9 +5181,527 @@ namespace
             out.push_back(cast);
         }
     }
+
+    // ---- Item 1033: the party enemy ability timeline's builder and readers ----------------------------
+
+    bool IsPeriodicDamageEffect(SpellEffectInfo const& effect)
+    {
+        return effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH);
+    }
+
+    bool SpellHasAreaHit(Unit* caster, SpellInfo const* info)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!IsHitDamageEffect(effect))
+                continue;
+            for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+            {
+                SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
+                if (IsAreaTarget(target) && effect.CalcRadius(caster, index).Max > 0.0f)
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    bool IsCastBarSource(BotTimeline::Entry const& entry)
+    {
+        return std::string_view(entry.Source) == "cast_bar";
+    }
+
+    /// One entry's damage on one member, the share landing within \a windowMs of a list that is \a ageMs old.
+    /// \a periodic = 0: the direct hit alone, when it lands in the window (item 995's term).
+    float TimelineDamageWithin(BotTimeline::Entry const& entry, BotTimeline::Target const& target, uint32 ageMs, uint32 windowMs, bool periodic)
+    {
+        auto const shift = [ageMs](uint32 value) { return value > ageMs ? value - ageMs : 0u; };
+        if (!entry.SpellId)
+        {
+            if (!entry.InRange)
+                return 0.0f;
+            uint32 const next = shift(entry.DueMs);
+            if (next > windowMs)
+                return 0.0f;
+            return target.HitDamage * float(1 + (windowMs - next) / std::max<uint32>(1, entry.IntervalMs));
+        }
+        if (!periodic)
+            return shift(target.ImpactMs) <= windowMs ? target.HitDamage : 0.0f;
+        if (target.Hits < 1.5f)
+            return shift(target.ImpactMs) <= windowMs ? target.Total : 0.0f;
+        uint32 const hits = uint32(std::lround(target.Hits));
+        uint32 const interval = target.DurationMs / std::max<uint32>(1, hits);
+        uint32 const first = shift(target.TickStartMs);
+        if (first > windowMs)
+            return 0.0f;
+        uint32 const within = interval ? std::min<uint32>(hits, 1 + (windowMs - first) / interval) : hits;
+        return target.Total * float(within) / float(hits);
+    }
+
+    /// A healer's best sustained single-target healing per second from its heal spells (SpellInfo), cached.
+    float EstimateHealerHps(Player* healer, uint32 nowMs)
+    {
+        float hps = 0.0f;
+        if (sBotTimeline->CachedEstimate(healer->GetGUID(), nowMs, hps))
+            return hps;
+        for (auto const& [spellId, playerSpell] : healer->GetSpellMap())
+        {
+            if (playerSpell.state == PLAYERSPELL_REMOVED || playerSpell.disabled)
+                continue;
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+            if (!info || info->IsPassive() || !info->IsPositive())
+                continue;
+            if (std::max(info->RecoveryTime, info->CategoryRecoveryTime) > 3000)
+                continue;
+            float heal = 0.0f;
+            for (SpellEffectInfo const& effect : info->GetEffects())
+                if (effect.IsEffect(SPELL_EFFECT_HEAL))
+                    heal += float(healer->SpellHealingBonusDone(healer, info, effect.CalcValue(healer), HEAL, effect));
+            if (heal <= 0.0f)
+                continue;
+            float const castS = std::max(1.5f, float(info->CalcCastTime()) / 1000.0f);
+            hps = std::max(hps, heal / castS);
+        }
+        sBotTimeline->StoreEstimate(healer->GetGUID(), nowMs, hps);
+        return hps;
+    }
+
+    /// One party's list on one map: the enemy casts in progress and predicted, the melee streams, and each member's
+    /// survival projection. Built on the thread of \a anchor's map.
+    std::shared_ptr<BotTimeline::List> BuildTimeline(Group const* group, Player* anchor, ObjectGuid key, uint64 mapKey)
+    {
+        using TL = BotTimeline;
+        Map* const map = anchor->GetMap();
+        uint32 const now = GameTime::GetGameTimeMS();
+        auto list = std::make_shared<TL::List>();
+        list->Key = key;
+        list->MapId = map->GetId();
+        list->MapKey = mapKey;
+        list->InstanceId = map->GetInstanceId();
+        list->BuiltMs = now;
+        bool const periodicCounting = sBotTimeline->PeriodicCounting();
+        bool const predict = sBotHealPredict->IsIncomingEnabled();
+
+        std::vector<Player*> members;
+        if (group)
+        {
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const partyMember = reference.GetSource())
+                    if (partyMember->GetMap() == map && partyMember->IsAlive())
+                        members.push_back(partyMember);
+        }
+        else if (anchor->IsAlive())
+            members.push_back(anchor);
+
+        // The farthest hit the list holds: the survival horizon and every look-ahead a reader asks.
+        uint32 const horizonMs = std::max({ sBotTimeline->HorizonMs(), sBotHealPredict->GetPredictMs(),
+            sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Absorb), sBotHealPredict->GetLeadMs(BotHealPredict::Lead::External),
+            sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Heal) });
+        list->HorizonMs = horizonMs;
+
+        std::vector<Unit*> enemies;
+        for (Player* const partyMember : members)
+            for (Unit* attacker : partyMember->getAttackers())
+                if (attacker && attacker->IsAlive() && attacker->GetMap() == map && std::find(enemies.begin(), enemies.end(), attacker) == enemies.end())
+                    enemies.push_back(attacker);
+
+        int8 interruptReady = -1;
+        auto const partyInterruptReady = [&]() -> bool
+        {
+            if (interruptReady < 0)
+            {
+                interruptReady = 0;
+                if (group)
+                    for (GroupReference const& reference : group->GetMembers())
+                    {
+                        Player* const partyMember = reference.GetSource();
+                        if (partyMember && partyMember->IsAlive() && partyMember->GetMap() == map
+                            && sBotMgr->IsBotLoggedIn(partyMember->GetGUID()) && sBotRotationMgr->InterruptKickReady(partyMember))
+                        {
+                            interruptReady = 1;
+                            break;
+                        }
+                    }
+            }
+            return interruptReady == 1;
+        };
+
+        uint8 const difficulty = uint8(map->GetDifficultyID());
+
+        // One enemy ability's damage on every member: the victim share, the direct hit (item 995's term) and
+        // the cast's whole damage with its periodic ticks and triggered hits.
+        auto const fillTargets = [&](TL::Entry& entry, Unit* enemy, SpellInfo const* info, Spell* spell, uint32 landMs,
+            int32 smartTarget, float maxDist, uint32 chance, uint32 channelRemainingMs)
+        {
+            bool const castTime = info->CalcCastTime() > 0;
+            bool hasHit = false;
+            uint32 periodMs = 0;
+            for (SpellEffectInfo const& effect : info->GetEffects())
+            {
+                hasHit = hasHit || IsHitDamageEffect(effect);
+                if (IsPeriodicDamageEffect(effect))
+                    periodMs = std::max<uint32>(periodMs, effect.ApplyAuraPeriod ? effect.ApplyAuraPeriod : 1000);
+            }
+            entry.PeriodMs = periodMs;
+            bool const area = SpellHasAreaHit(enemy, info);
+            for (Player* const member : members)
+            {
+                uint32 splitOver = 1;
+                float const share = IncomingShare(enemy, info, member, group,
+                    spell ? spell->m_targets.GetUnitTargetGUID() : ObjectGuid::Empty,
+                    spell && spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr, smartTarget, maxDist, splitOver);
+                if (share <= 0.0f)
+                    continue;
+                TL::Target target;
+                target.Member = member->GetGUID();
+                target.Name = member->GetName();
+                target.Share = share;
+                target.SplitOver = splitOver;
+                WorldLocation const* const dest = spell && spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr;
+                target.ImpactMs = landMs + SpellHitDelayMs(enemy, info, member, dest);
+                if (target.ImpactMs > horizonMs && !periodMs)
+                    continue;
+                bool learned = false;
+                float const raw = EstimateHitDamage(enemy, info, member, spell, learned);
+                float const factor = share * (chance < 100 ? float(chance) / 100.0f : 1.0f);
+                target.Halved = predict && castTime && info->CanBeInterrupted(member, enemy) && partyInterruptReady();
+                float const half = target.Halved ? 0.5f : 1.0f;
+                target.HitDamage = raw * factor * half;
+                target.Learned = learned;
+                target.Total = target.HitDamage;
+                target.Hits = 1.0f;
+                target.TickStartMs = target.ImpactMs;
+
+                float total = 0.0f, hits = 0.0f, duration = 0.0f;
+                uint32 casts = 0;
+                if (enemy->IsCreature() && sBotHealPredict->LearnedCast(enemy->GetEntry(), info->Id, difficulty, total, hits, duration, casts))
+                {
+                    if (channelRemainingMs && duration > 0.0f)
+                    {
+                        float const fraction = std::clamp(float(channelRemainingMs) / duration, 0.0f, 1.0f);
+                        total *= fraction;
+                        hits = std::max(1.0f, hits * fraction);
+                        duration = float(channelRemainingMs);
+                    }
+                    target.Total = total * factor * half;
+                    target.Hits = std::max(1.0f, hits);
+                    target.DurationMs = uint32(duration);
+                    target.LearnedCast = true;
+                    uint32 const interval = uint32(duration / target.Hits);
+                    target.TickStartMs = channelRemainingMs ? interval : target.ImpactMs + (hasHit ? 0 : interval);
+                }
+                else if (periodMs)
+                {
+                    float const levelScale = enemy->GetDamageMultiplierForTarget(member);
+                    float periodicTotal = 0.0f;
+                    uint32 ticks = 0;
+                    for (SpellEffectInfo const& effect : info->GetEffects())
+                    {
+                        if (!IsPeriodicDamageEffect(effect))
+                            continue;
+                        uint32 const period = effect.ApplyAuraPeriod ? effect.ApplyAuraPeriod : 1000;
+                        int32 const durationMs = channelRemainingMs ? int32(channelRemainingMs) : info->GetDuration();
+                        if (durationMs <= 0)
+                            continue;
+                        uint32 const count = std::max<uint32>(1, uint32(durationMs) / period);
+                        int32 const base = int32(spell ? spell->CalculateDamage(effect, member) : effect.CalcValue(enemy, nullptr, member));
+                        periodicTotal += float(enemy->SpellDamageBonusDone(member, info, base, DOT, effect, 1, spell)) * levelScale * float(count);
+                        ticks = std::max(ticks, count);
+                    }
+                    target.Total = (raw + periodicTotal) * factor * half;
+                    target.Hits = std::max(1.0f, float(ticks) + (raw > 0.0f ? 1.0f : 0.0f));
+                    target.DurationMs = ticks * periodMs;
+                    target.TickStartMs = channelRemainingMs ? periodMs : target.ImpactMs + (hasHit ? 0 : periodMs);
+                }
+                entry.Targets.push_back(std::move(target));
+                entry.Interruptible = entry.Interruptible || entry.Targets.back().Halved || info->CanBeInterrupted(member, enemy);
+            }
+            entry.Shape = area ? TL::Shape::Area : periodMs ? TL::Shape::Periodic : TL::Shape::Single;
+            if (!area && !periodMs)
+                for (TL::Target const& target : entry.Targets)
+                    if (target.Hits >= 1.5f)
+                        entry.Shape = TL::Shape::MultiHit;
+        };
+
+        for (Unit* enemy : enemies)
+        {
+            // (a) A cast in progress.
+            for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+            {
+                Spell* const spell = enemy->GetCurrentSpell(type);
+                if (!spell)
+                    continue;
+                SpellState const state = spell->getState();
+                if (state != SPELL_STATE_PREPARING && state != SPELL_STATE_CHANNELING)
+                    continue;
+                SpellInfo const* const info = spell->GetSpellInfo();
+                uint32 const remaining = uint32(std::max<int32>(0, spell->GetTimer()));
+                TL::Entry entry;
+                entry.Caster = enemy->GetGUID();
+                entry.CasterEntry = enemy->GetEntry();
+                entry.CasterName = enemy->GetName();
+                entry.SpellId = info->Id;
+                entry.SpellName = (*info->SpellName)[LOCALE_enUS];
+                entry.Source = "cast_bar";
+                entry.DueMs = 0;
+                entry.LandMs = remaining;
+                entry.Channeled = type == CURRENT_CHANNELED_SPELL;
+                fillTargets(entry, enemy, info, spell, remaining, PT_CAST_BAR, 0.0f, 100, entry.Channeled ? remaining : 0);
+                bool damaging = false;
+                for (TL::Target const& target : entry.Targets)
+                    damaging = damaging || target.HitDamage > 0.0f || target.Total > 0.0f;
+                if (damaging)
+                    list->Entries.push_back(std::move(entry));
+            }
+
+            // (c) The casts the enemy's scripts will start.
+            if (predict)
+            {
+                std::vector<PredictedCast> predicted;
+                CollectPredictedCasts(enemy, horizonMs, predicted);
+                for (PredictedCast const& p : predicted)
+                {
+                    TL::Entry entry;
+                    entry.Caster = enemy->GetGUID();
+                    entry.CasterEntry = enemy->GetEntry();
+                    entry.CasterName = enemy->GetName();
+                    entry.SpellId = p.Info->Id;
+                    entry.SpellName = (*p.Info->SpellName)[LOCALE_enUS];
+                    entry.Source = p.Source;
+                    entry.EventId = p.EventId;
+                    entry.TargetKind = p.Target;
+                    entry.MaxDist = p.MaxDist;
+                    entry.HpPct = p.HpPct;
+                    entry.BandPct = p.BandPct;
+                    entry.DrainPctPerSec = p.DrainPctPerSec;
+                    entry.Chance = p.Chance;
+                    entry.DueMs = p.DueMs;
+                    entry.LandMs = p.LandMs;
+                    fillTargets(entry, enemy, p.Info, nullptr, p.LandMs, p.Target, p.MaxDist, p.Chance, 0);
+                    list->Entries.push_back(std::move(entry));
+                }
+            }
+
+            // (b) The melee swing stream on a member.
+            Unit* const victim = enemy->GetVictim();
+            Player* victimMember = nullptr;
+            for (Player* const member : members)
+                if (member == victim)
+                    victimMember = member;
+            if (victimMember && enemy->IsEngaged())
+            {
+                TL::Entry entry;
+                entry.Caster = enemy->GetGUID();
+                entry.CasterEntry = enemy->GetEntry();
+                entry.CasterName = enemy->GetName();
+                entry.SpellId = 0;
+                entry.SpellName = "melee";
+                entry.Source = "melee";
+                entry.DueMs = enemy->getAttackTimer(BASE_ATTACK);
+                entry.LandMs = entry.DueMs;
+                entry.IntervalMs = std::max<uint32>(1, enemy->GetBaseAttackTime(BASE_ATTACK));
+                entry.InRange = enemy->HasUnitState(UNIT_STATE_MELEE_ATTACKING) && enemy->IsWithinMeleeRange(victimMember);
+                float const levelScale = enemy->GetDamageMultiplierForTarget(victimMember);
+                float const average = (float(*enemy->m_unitData->MinDamage) + float(*enemy->m_unitData->MaxDamage)) / 2.0f * levelScale;
+                uint32 const reduced = Unit::IsDamageReducedByArmor(SPELL_SCHOOL_MASK_NORMAL)
+                    ? Unit::CalcArmorReducedDamage(enemy, victimMember, uint32(std::max(0.0f, average)), nullptr, BASE_ATTACK)
+                    : uint32(std::max(0.0f, average));
+                TL::Target target;
+                target.Member = victimMember->GetGUID();
+                target.Name = victimMember->GetName();
+                target.Share = 1.0f;
+                target.ImpactMs = entry.DueMs;
+                target.TickStartMs = entry.DueMs;
+                target.HitDamage = float(reduced);
+                float total = 0.0f, hits = 0.0f, duration = 0.0f;
+                uint32 casts = 0;
+                if (periodicCounting && enemy->IsCreature() && sBotHealPredict->LearnedCast(enemy->GetEntry(), 0, difficulty, total, hits, duration, casts))
+                {
+                    target.HitDamage = total;
+                    target.LearnedCast = true;
+                }
+                target.Total = target.HitDamage;
+                entry.Targets.push_back(std::move(target));
+                list->Entries.push_back(std::move(entry));
+            }
+        }
+
+        // The survival projection of every member over the horizon.
+        uint32 const survivalMs = sBotTimeline->HorizonMs();
+        float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+        for (Player* const member : members)
+        {
+            TL::Member projection;
+            projection.Guid = member->GetGUID();
+            projection.Name = member->GetName();
+            projection.Health = member->GetHealth();
+            projection.MaxHealth = std::max<uint64>(1, member->GetMaxHealth());
+
+            struct Hit { uint32 Entry; uint32 TargetIndex; uint32 FirstMs; uint32 LastMs; float Damage; };
+            std::vector<Hit> hits;
+            for (uint32 i = 0; i < list->Entries.size(); ++i)
+            {
+                TL::Entry const& entry = list->Entries[i];
+                for (uint32 t = 0; t < entry.Targets.size(); ++t)
+                {
+                    TL::Target const& target = entry.Targets[t];
+                    if (target.Member != member->GetGUID())
+                        continue;
+                    float const damage = TimelineDamageWithin(entry, target, 0, survivalMs, periodicCounting);
+                    if (damage <= 0.0f)
+                        continue;
+                    uint32 const first = entry.SpellId ? std::min(survivalMs, periodicCounting && target.Hits >= 1.5f ? target.TickStartMs : target.ImpactMs) : entry.DueMs;
+                    uint32 const last = entry.SpellId ? std::min(survivalMs, first + (periodicCounting ? target.DurationMs : 0)) : survivalMs;
+                    hits.push_back({ i, t, first, last, damage });
+                }
+            }
+            std::sort(hits.begin(), hits.end(), [](Hit const& a, Hit const& b) { return a.LastMs < b.LastMs; });
+
+            // The healing the party's healers deliver to the member.
+            float rate = 0.0f;
+            bool measuredAny = false;
+            for (Player* const healer : members)
+            {
+                if (!sBotRotationMgr->IsPartyHealer(healer))
+                    continue;
+                if (!healer->IsWithinDistInMap(member, range) || !healer->IsWithinLOSInMap(member))
+                    continue;
+                int32 const maxMana = healer->GetMaxPower(POWER_MANA);
+                if (maxMana && healer->GetPower(POWER_MANA) * 10 < int32(maxMana))
+                    continue;
+                uint64 amount = 0;
+                uint32 covered = 0;
+                if (sBotTimeline->MeasuredHealing(healer->GetGUID(), member->GetGUID(), now, sBotTimeline->HealWindowMs(), amount, covered))
+                {
+                    rate += float(amount) / (float(std::max<uint32>(2000, covered)) / 1000.0f);
+                    measuredAny = true;
+                }
+                else
+                    rate += EstimateHealerHps(healer, now);
+                ++projection.Healers;
+            }
+            projection.HealSource = !projection.Healers ? "none" : measuredAny ? "measured" : "estimate";
+            projection.Healing = rate * float(survivalMs) / 1000.0f;
+
+            float const floorAbs = float(projection.MaxHealth) * float(sBotTimeline->DeadlyFloorPct()) / 100.0f;
+            float cumulative = 0.0f;
+            float lowest = float(projection.Health);
+            int32 crossing = -1;
+            for (uint32 h = 0; h < hits.size(); ++h)
+            {
+                cumulative += hits[h].Damage;
+                float const level = float(projection.Health) - cumulative + rate * float(hits[h].LastMs) / 1000.0f;
+                lowest = std::min(lowest, level);
+                if (crossing < 0 && level < floorAbs)
+                    crossing = int32(h);
+            }
+            projection.DamageWithinHorizon = cumulative;
+            float const end = float(projection.Health) - cumulative + projection.Healing;
+            projection.ProjectionPct = end * 100.0f / float(projection.MaxHealth);
+            projection.LowestPct = lowest * 100.0f / float(projection.MaxHealth);
+            projection.Deadly = end < floorAbs && projection.Health > 0;
+            if (projection.Deadly && !hits.empty())
+            {
+                Hit const& driver = hits[crossing >= 0 ? uint32(crossing) : uint32(hits.size() - 1)];
+                projection.Drivers.push_back(driver.Entry);
+                list->Entries[driver.Entry].Targets[driver.TargetIndex].Deadly = true;
+                list->Entries[driver.Entry].Deadly = true;
+            }
+            list->Members.push_back(std::move(projection));
+        }
+        return list;
+    }
+
+    /// The fresh list of \a member's party on its map, built by the first reader of a refresh period.
+    BotTimeline::ListPtr AcquireTimeline(Unit* member)
+    {
+        Player* const memberPlayer = member->ToPlayer();
+        if (!memberPlayer || !member->GetMap())
+            return nullptr;
+        Group const* const group = memberPlayer->GetGroup();
+        ObjectGuid const key = group ? group->GetGUID() : memberPlayer->GetGUID();
+        uint64 const mapKey = (uint64(member->GetMap()->GetInstanceId()) << 32) | member->GetMap()->GetId();
+        uint32 const now = GameTime::GetGameTimeMS();
+        if (BotTimeline::ListPtr fresh = sBotTimeline->Fresh(key, mapKey, now))
+            return fresh;
+        std::shared_ptr<BotTimeline::List> list = BuildTimeline(group, memberPlayer, key, mapKey);
+        sBotTimeline->Publish(list);
+        return list;
+    }
 }
 
 float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out,
+    uint32 sumWithinMs) const
+{
+    if (!member || !member->IsAlive())
+        return 0.0f;
+    if (!sBotTimeline->IsEnabled() || !member->IsPlayer())
+        return IncomingCastPctLegacy(bot, member, horizonMs, out, sumWithinMs);
+
+    // Item 1033: every reader of a refresh period reads the party's one list.
+    BotTimeline::ListPtr const list = AcquireTimeline(member);
+    if (!list)
+        return IncomingCastPctLegacy(bot, member, horizonMs, out, sumWithinMs);
+    float const maxHealth = float(std::max<uint64>(1, member->GetMaxHealth()));
+    bool const predict = sBotHealPredict->IsIncomingEnabled();
+    bool const periodic = sBotTimeline->PeriodicCounting();
+    uint32 const age = GameTime::GetGameTimeMS() - list->BuiltMs;
+    Group const* const group = member->ToPlayer()->GetGroup();
+    bool const logPredictions = bot && predict && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
+
+    float total = 0.0f;
+    for (BotTimeline::Entry const& entry : list->Entries)
+    {
+        if (!entry.SpellId)
+            continue;
+        bool const castBar = IsCastBarSource(entry);
+        if (!castBar)
+        {
+            if (!predict)
+                continue;
+            if (logPredictions)
+                if (Unit* const caster = ObjectAccessor::GetUnit(*member, entry.Caster))
+                    if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.SpellId, caster->GetMap()->GetDifficultyID()))
+                        LogPredictedCast(bot, caster, info->Id, entry.Source, entry.EventId, entry.TargetKind,
+                            entry.DueMs > age ? entry.DueMs - age : 0, entry.LandMs > age ? entry.LandMs - age : 0, entry.HpPct, entry.BandPct,
+                            entry.DrainPctPerSec, group, entry.MaxDist);
+        }
+        BotTimeline::Target const* target = nullptr;
+        for (BotTimeline::Target const& candidate : entry.Targets)
+            if (candidate.Member == member->GetGUID())
+                target = &candidate;
+        if (!target)
+            continue;
+        uint32 const hitMs = target->ImpactMs > age ? target->ImpactMs - age : 0;
+        uint32 const sumMs = std::min(sumWithinMs, horizonMs);
+        float const listDamage = TimelineDamageWithin(entry, *target, age, horizonMs, periodic);
+        // A direct hit (item 995's terms) is listed while it lands within the horizon.
+        if (!periodic && hitMs > horizonMs)
+            continue;
+        if (periodic && listDamage <= 0.0f && hitMs > horizonMs)
+            continue;
+        if (castBar && listDamage <= 0.0f)
+            continue;
+        float const sumDamage = TimelineDamageWithin(entry, *target, age, sumMs, periodic);
+        total += sumDamage * 100.0f / maxHealth;
+        if (out)
+        {
+            HealProjection::Cast cast;
+            cast.SpellId = entry.SpellId;
+            cast.Caster = entry.CasterName;
+            cast.Pct = listDamage * 100.0f / maxHealth;
+            cast.InSeconds = float(castBar ? (entry.LandMs > age ? entry.LandMs - age : 0) : (entry.DueMs > age ? entry.DueMs - age : 0)) / 1000.0f;
+            cast.LandsInSeconds = float(hitMs) / 1000.0f;
+            cast.Source = castBar ? nullptr : entry.Source;
+            cast.SplitOver = target->SplitOver;
+            cast.Learned = target->Learned;
+            cast.Halved = target->Halved;
+            out->push_back(std::move(cast));
+        }
+    }
+    return total;
+}
+
+float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out,
     uint32 sumWithinMs) const
 {
     if (!member || !member->IsAlive())
@@ -5444,6 +5963,31 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
     // attacker's average weapon damage after the member's armor.
     float swingPct = 0.0f;
     float swings = 0.0f;
+    BotTimeline::ListPtr const timeline = sBotTimeline->IsEnabled() && member->IsPlayer() ? AcquireTimeline(member) : nullptr;
+    if (timeline)
+    {
+        // Item 1033: the list's melee streams on the member, inside the attacker's reach.
+        uint32 const age = GameTime::GetGameTimeMS() - timeline->BuiltMs;
+        for (BotTimeline::Entry const& entry : timeline->Entries)
+        {
+            if (entry.SpellId || !entry.InRange)
+                continue;
+            for (BotTimeline::Target const& target : entry.Targets)
+            {
+                if (target.Member != member->GetGUID())
+                    continue;
+                uint32 const timer = entry.DueMs > age ? entry.DueMs - age : 0;
+                uint32 const speed = std::max<uint32>(1, entry.IntervalMs);
+                if (timer > lookAheadMs)
+                    continue;
+                float const count = predict ? std::max(1.0f, float(lookAheadMs) / float(speed))
+                    : float(1 + (lookAheadMs - timer) / speed);
+                swings += count;
+                swingPct += count * target.HitDamage * 100.0f / maxHealth;
+            }
+        }
+    }
+    else
     for (Unit* enemy : member->getAttackers())
     {
         if (!enemy || !enemy->IsAlive() || enemy->GetMap() != member->GetMap())

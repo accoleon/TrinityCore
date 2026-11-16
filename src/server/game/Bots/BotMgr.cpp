@@ -25,6 +25,8 @@
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotHealPredict.h"
+#include "BotTimeline.h"
+#include "GameTime.h"
 #include "BotFightMgr.h"
 #include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
@@ -204,6 +206,8 @@ void BotMgr::Initialize()
     sBotHealPredict->LoadLearned();
     // Item 1028: the (ScriptName, EventMap event id) -> spell table of the boss-script prediction.
     sBotHealPredict->LoadBossEvents();
+    // Item 1033: the party enemy ability timeline keys.
+    sBotTimeline->Load();
     sBotFightMgr->ReloadConfig();
 
     // Load the persisted bot roster and start the auto-login pool. The pool owns
@@ -268,6 +272,9 @@ void BotMgr::Update(uint32 diff)
     sBotPoolMgr->Update(diff);
     // Item 995: the learned enemy spell damage's periodic write-back.
     sBotHealPredict->Update(diff);
+    // Item 1033: the timeline fights that went quiet get their summary.
+    if (sBotTimeline->IsEnabled())
+        sBotTimeline->Sweep(GameTime::GetGameTimeMS());
 
     // Item 775: the logouts the quest controller queued from a map thread (a failed step's
     // relog retry, or its stop). After the pool's reconcile on purpose, so a relog's login
