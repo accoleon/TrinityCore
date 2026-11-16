@@ -721,6 +721,10 @@ private:
         // Quest-item use (patch 0015): throttle repeated attempts so a failed
         // cast (line of sight, cooldown, ...) does not spam every tick.
         uint32 LastItemUseMs = 0;
+        // Item 1021: consecutive core refusals of the quest item used on its target, for the step opened at ItemUseKey.
+        uint32 ItemUseKey = UINT32_MAX;
+        uint32 ItemUseStep = UINT32_MAX;
+        uint32 ItemUseFails = 0;
         uint32 ItemSelfCastMs = 0;     // item 484: last cast of a self-crediting quest item
 
         // The step whose quest item was already used *on itself* (the summon/credit shape of
