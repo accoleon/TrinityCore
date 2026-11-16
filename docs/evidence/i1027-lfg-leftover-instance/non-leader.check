@@ -1,0 +1,6 @@
+log "Player Halsey stands on map 34 in leftover instance 2 owned by no group: moving it into instance 3 of group Party-0-000000000002" == 1
+log "Player (Halsey|Fanley|Kevyn|Phillip|Yves) entered map 34 instance 3 of its run: owned by Party-0-000000000002, its group Party-0-000000000002, valid for it: yes" == 5
+log "entered map 34 instance \d+ of its run: .*valid for it: no" == 0
+log "entered map 34 instance 2 of its run" == 0
+log "Keeping Halsey in the group" == 0
+log "Rolling .* out of the group" == 0
