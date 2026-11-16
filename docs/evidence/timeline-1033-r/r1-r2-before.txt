@@ -1,5 +1,6 @@
-samples 949 pairs 673
-abs error median 25.0  p90 62.3  signed bias (projected - actual) mean 13.9 median 7.6
+samples 950 pairs 679
+abs error median 24.2  p90 62.3  signed bias (projected - actual) mean 13.9 median 7.8
+pairs with hp or projection below 100%: 609  abs error median 28.3 p90 68.1
 deaths 7 deadly events 15
   death Korban t=1794863095541  deadly>=1s before: True (earliest lead 2.5s, latest >=1s lead 2.5s)
   death Halsey t=1794863100888  deadly>=1s before: False
