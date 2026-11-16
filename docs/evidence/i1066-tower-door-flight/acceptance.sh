@@ -39,3 +39,18 @@ echo "-- walk_line checks with hostiles=0 (distinct targets) and launches within
 q "select b.name, count(*), count(distinct printf('%.0f,%.0f', json_extract(payload,'\$.to_x'), json_extract(payload,'\$.to_y'))),
  (select count(*) from event f where f.guid=e.guid and f.feature='flight' and json_extract(f.payload,'\$.result')='launched' and exists (select 1 from event w where w.guid=f.guid and w.type='walk_line' and json_extract(w.payload,'\$.hostiles')=0 and w.t between f.t-2000 and f.t and abs(json_extract(w.payload,'\$.to_x')-json_extract(f.payload,'\$.to_x'))<1 and abs(json_extract(w.payload,'\$.to_y')-json_extract(f.payload,'\$.to_y'))<1))
  from event e join bot b using(guid) where e.type='walk_line' and json_extract(payload,'\$.hostiles')=0 group by b.name"
+echo
+echo "== combat vs flight (since \$SINCE): every Combat.rotation.engage of Halsey/Fanley with the walk_line verdict in the 3 s before it, whether the bot was mounted (a mount without a dismount since), and flight launches between the engage and its fight_end"
+q "with en as (select e.guid, e.t, e.payload, e.x, e.y, e.z, (select min(f.t) from event f where f.guid=e.guid and f.type='fight_end' and f.t>=e.t) fe from event e where e.type='engage' and e.t >= strftime('%s','$SINCE')*1000)
+ select b.name, $(pst en.t), json_extract(en.payload,'\$.entry')||' '||json_extract(en.payload,'\$.name')||' '||json_extract(en.payload,'\$.started_by'), printf('(%.1f, %.1f, %.1f)', en.x, en.y, en.z),
+  coalesce((select 'walk_line hostiles '||json_extract(w.payload,'\$.hostiles')||' at '||$(pst w.t) from event w where w.guid=en.guid and w.type='walk_line' and w.t between en.t-3000 and en.t order by w.t desc limit 1),'-'),
+  coalesce((select 'dismount '||$(pst d.t) from event d where d.guid=en.guid and d.type='dismount' and d.t between en.t and en.t+1000 order by d.t limit 1),'-'),
+  'fight_end '||coalesce($(pst en.fe),'open'),
+  (select count(*) from event l where l.guid=en.guid and l.feature='flight' and json_extract(l.payload,'\$.result')='launched' and l.t between en.t and coalesce(en.fe, en.t+600000))
+ from en join bot b on b.guid=en.guid where b.name in ('Halsey','Fanley') order by en.t"
+echo
+echo "== every Combat.death.died since \$SINCE, with its cause"
+q "select b.name, $(pst e.t), printf('(%.1f, %.1f, %.1f)', e.x, e.y, e.z), json_extract(e.payload,'\$.cause'), json_extract(e.payload,'\$.killer_entry')||' '||coalesce(json_extract(e.payload,'\$.killer_name'),''),
+  (select 'step '||json_extract(o.payload,'\$.step') from event o where o.guid=e.guid and o.type='open' and o.feature='step' and o.t<=e.t order by o.t desc limit 1),
+  coalesce((select 'last flight '||json_extract(l.payload,'\$.result')||' '||$(pst l.t) from event l where l.guid=e.guid and l.feature='flight' and l.t between e.t-60000 and e.t order by l.t desc limit 1),'no flight in the 60 s before')
+ from event e join bot b using(guid) where e.type='died' and e.t >= strftime('%s','$SINCE')*1000 order by e.t"
