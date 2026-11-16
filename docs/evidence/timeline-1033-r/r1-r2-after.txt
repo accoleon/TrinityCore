@@ -1,0 +1,29 @@
+samples 1190 pairs 671
+abs error median 16.1  p90 62.8  signed bias (projected - actual) mean -4.8 median 0.0
+pairs with hp or projection below 100%: 656  abs error median 17.6 p90 62.8
+deaths 23 deadly events 62
+  death Halsey t=1794863671156  deadly>=1s before: True (earliest lead 8.9s, latest >=1s lead 3.2s)
+  death Korban t=1794863677078  deadly>=1s before: True (earliest lead 4.1s, latest >=1s lead 2.9s)
+  death Waylen t=1794863683227  deadly>=1s before: False
+  death Korban t=1794863696970  deadly>=1s before: True (earliest lead 4.2s, latest >=1s lead 4.2s)
+  death Halsey t=1794863711048  deadly>=1s before: False
+  death Waylen t=1794863713050  deadly>=1s before: False
+  death Korban t=1794863732702  deadly>=1s before: True (earliest lead 3.5s, latest >=1s lead 1.1s)
+  death Waylen t=1794863772549  deadly>=1s before: True (earliest lead 2.0s, latest >=1s lead 2.0s)
+  death Halsey t=1794863773241  deadly>=1s before: True (earliest lead 7.5s, latest >=1s lead 2.3s)
+  death Korban t=1794863773512  deadly>=1s before: False
+  death Waylen t=1794863811368  deadly>=1s before: True (earliest lead 5.7s, latest >=1s lead 1.2s)
+  death Korban t=1794863817389  deadly>=1s before: True (earliest lead 5.2s, latest >=1s lead 2.7s)
+  death Korban t=1794863854279  deadly>=1s before: True (earliest lead 3.7s, latest >=1s lead 3.7s)
+  death Korban t=1794863886763  deadly>=1s before: True (earliest lead 4.9s, latest >=1s lead 2.1s)
+  death Korban t=1794863922494  deadly>=1s before: True (earliest lead 3.5s, latest >=1s lead 1.5s)
+  death Waylen t=1794863924556  deadly>=1s before: True (earliest lead 9.0s, latest >=1s lead 7.0s)
+  death Korban t=1794863967370  deadly>=1s before: True (earliest lead 6.6s, latest >=1s lead 3.2s)
+  death Waylen t=1794863971569  deadly>=1s before: False
+  death Korban t=1794864008339  deadly>=1s before: True (earliest lead 8.6s, latest >=1s lead 1.8s)
+  death Halsey t=1794864025899  deadly>=1s before: False
+  death Korban t=1794864031665  deadly>=1s before: True (earliest lead 2.9s, latest >=1s lead 2.9s)
+  death Waylen t=1794864035951  deadly>=1s before: True (earliest lead 8.0s, latest >=1s lead 8.0s)
+  death Halsey t=1794864089843  deadly>=1s before: False
+recall 16/23
+precision 38/62 (deadly event then hp<10% or death within 6000 ms)
