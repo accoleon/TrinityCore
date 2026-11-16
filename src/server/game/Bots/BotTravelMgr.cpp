@@ -767,25 +767,30 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
     // midpoint, half its length plus that.
     constexpr float MAX_AGGRO_YD = 45.0f;
     float const radius = std::sqrt(len2) * 0.5f + MAX_AGGRO_YD + 10.0f;
-    struct HostileCheck
+    struct AnyCreature
     {
-        Player* Bot;
-        bool operator()(Creature* c) const
-        {
-            return c && c->IsAlive() && c->IsInWorld() && !c->IsInEvadeMode() && c->HasReactState(REACT_AGGRESSIVE)
-                && !c->IsCivilian() && c->IsVisible() && !c->IsImmuneToPC()
-                && !c->HasUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE))
-                && c->IsHostileTo(Bot) && !c->IsNeutralToAll();
-        }
-    } check{ bot };
+        bool operator()(Creature* c) const { return c != nullptr; }
+    } check;
     std::vector<Creature*> creatures;
     Trinity::CreatureListSearcher searcher(bot, creatures, check);
     Cell::VisitGridObjects(sx + dx * 0.5f, sy + dy * 0.5f, map, searcher, radius);
 
     struct Hit { float Line; uint32 Entry; uint64 Spawn; };
     std::vector<Hit> hits;
+    uint32 notHostile = 0, notAggressive = 0, offLine = 0, atTarget = 0, offFloor = 0;
     for (Creature* c : creatures)
     {
+        if (!c->IsAlive() || !c->IsInWorld() || c->IsInEvadeMode() || c->IsCivilian() || !c->IsVisible() || c->IsImmuneToPC()
+            || c->HasUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE)) || !c->IsHostileTo(bot) || c->IsNeutralToAll())
+        {
+            ++notHostile;
+            continue;
+        }
+        if (!c->HasReactState(REACT_AGGRESSIVE))
+        {
+            ++notAggressive;
+            continue;
+        }
         float const cx = c->GetPositionX(), cy = c->GetPositionY(), cz = c->GetPositionZ();
         // The reach CanStartAttack tests (IsWithinDistInMap: the aggro radius, the creature's combat distance and both
         // combat reaches), and its height rule for a creature that cannot fly.
@@ -794,7 +799,10 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
             continue;
         // The target lies among them: the flight lands there too, so it avoids nothing.
         if (c->GetExactDist(x, y, z) <= reach)
+        {
+            ++atTarget;
             continue;
+        }
         // The walk's nearest point to the creature (2D), on the floor under the straight line there: the bot walks the
         // ground, not the chord between its two ends.
         float const len2d2 = dx * dx + dy * dy;
@@ -803,20 +811,31 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
         float const px = sx + dx * t, py = sy + dy * t;
         float const flat = std::hypot(cx - px, cy - py);
         if (flat > reach)
+        {
+            ++offLine;
             continue;
+        }
         float pz = sz + dz * t;
         float const floor = map->GetHeight(bot->GetPhaseShift(), px, py, pz + 5.0f, true, 50.0f);
         if (floor > INVALID_HEIGHT)
             pz = floor;
-        if (!c->CanFly() && std::fabs(cz - pz) - (c->GetCombatReach() + bot->GetCombatReach()) > CREATURE_Z_ATTACK_RANGE)
-            continue;
         float const line = std::sqrt(flat * flat + (cz - pz) * (cz - pz));
-        if (line <= reach)
-            hits.push_back({ line, c->GetEntry(), c->GetSpawnId() });
+        if ((!c->CanFly() && std::fabs(cz - pz) - (c->GetCombatReach() + bot->GetCombatReach()) > CREATURE_Z_ATTACK_RANGE) || line > reach)
+        {
+            ++offFloor;
+            continue;
+        }
+        hits.push_back({ line, c->GetEntry(), c->GetSpawnId() });
     }
     std::sort(hits.begin(), hits.end(), [](Hit const& a, Hit const& b) { return a.Line < b.Line; });
     for (size_t i = 0; i < hits.size() && i < 5; ++i)
         who += fmt::format("{}{} spawn {} at {:.1f} yd", i ? ", " : "", hits[i].Entry, hits[i].Spawn, hits[i].Line);
+    // The verdict, with what each rule left out: the creatures searched, not hostile/attackable, not aggressive, whose
+    // aggro reach covers the target, off the line (2D), off the line's floor (height).
+    BotEvent("Travel", "flight", "walk_line").Bot(bot).Real("to_x", x).Real("to_y", y).Real("to_z", z).Real("yd", std::sqrt(len2))
+        .UInt("creatures", uint32(creatures.size())).UInt("not_hostile", notHostile).UInt("not_aggressive", notAggressive)
+        .UInt("at_target", atTarget).UInt("off_line", offLine).UInt("off_floor", offFloor).UInt("hostiles", uint32(hits.size()))
+        .Str("who", who).Emit();
     return uint32(hits.size());
 }
 
