@@ -1174,6 +1174,48 @@ namespace
         return spell->prepare(targets);
     }
 
+    /// Item 1021: an item's on-use spell cast on \a targets as Player::CastItemUseSpell does it, but with the core's
+    /// SpellCastResult (CheckCast: spell focus, range, line of sight, mount ...). SPELL_FAILED_UNKNOWN when the item
+    /// does not carry the spell as an on-use effect.
+    SpellCastResult CastItemUseSpellResult(Player* bot, Item* item, uint32 spellId, SpellCastTargets const& targets)
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!spellInfo)
+            return SPELL_FAILED_UNKNOWN;
+        bool valid = false;
+        for (ItemEffectEntry const* effect : item->GetEffects())
+            if (effect->TriggerType == ITEM_SPELLTRIGGER_ON_USE && uint32(effect->SpellID) == spellId)
+                valid = true;
+        if (!valid)
+            return SPELL_FAILED_UNKNOWN;
+        Spell* spell = new Spell(bot, spellInfo, TRIGGERED_NONE);
+        spell->m_fromClient = true;
+        spell->m_CastItem = item;
+        return spell->prepare(targets);
+    }
+
+    /// Item 1021: a refusal that passes with the bot's next tick (position, motion, cooldown) and does not count
+    /// toward the item-use bound; the others (spell focus missing, bad target, ...) repeat until the data changes.
+    bool IsTransientItemUseResult(SpellCastResult result)
+    {
+        switch (result)
+        {
+            case SPELL_FAILED_LINE_OF_SIGHT:
+            case SPELL_FAILED_OUT_OF_RANGE:
+            case SPELL_FAILED_MOVING:
+            case SPELL_FAILED_NOT_MOUNTED:
+            case SPELL_FAILED_NOT_READY:
+            case SPELL_FAILED_SPELL_IN_PROGRESS:
+            case SPELL_FAILED_AFFECTING_COMBAT:
+            case SPELL_FAILED_INTERRUPTED:
+            case SPELL_FAILED_STUNNED:
+            case SPELL_FAILED_NOT_STANDING:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     /// True when \a item is *this quest's* item. A bot carries quest items of several quests at
     /// once, and an unrelated one used on an objective does nothing while making the controller
     /// believe it is busy (all vanilla quest items look alike: ITEM_CLASS_QUEST with an on-use
@@ -2049,6 +2091,9 @@ namespace
     /// A `cast` step whose spell cannot be cast or credited nothing: the `detail` is `CastStepSpell`'s
     /// reason (spell not known, no item-enchant ability for the main hand, the SpellCastResult, no credit).
     char const* const PROBLEM_CAST_STEP_FAILED = "cast_step_failed";
+    /// Item 1021: a quest item used on its objective's target SELF_BUFF_MAX_FAILS times in a row with the core
+    /// refusing the cast (the `detail` names the SpellCastResult, item and spell).
+    char const* const PROBLEM_ITEM_USE_REFUSED = "item_use_refused";
     /// Item 1054: a self-buff `use` row (its complete condition is its item's own on-use aura) whose item was used
     /// SELF_BUFF_MAX_FAILS times without the aura, or whose step group has no point where the spell may be cast.
     char const* const PROBLEM_SELF_BUFF_FAILED = "self_buff_failed";
@@ -18037,9 +18082,26 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             else if (target->IsGameObject())
                 targets.SetGOTarget(target->ToGameObject());
 
-            bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
+            if (state.ItemUseStep != state.Step || state.ItemUseKey != state.EvStepOpenMs)
+            {
+                state.ItemUseStep = state.Step;
+                state.ItemUseKey = state.EvStepOpenMs;
+                state.ItemUseFails = 0;
+            }
+            SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
             InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item")
-                .UInt("item", item->GetEntry()).UInt("spell", spellId).Bool("guide_item", item->GetEntry() == guideItemId).Emit();
+                .UInt("item", item->GetEntry()).UInt("spell", spellId).UInt("cast_result", uint32(result))
+                .Bool("guide_item", item->GetEntry() == guideItemId).Emit();
+            if (result == SPELL_CAST_OK)
+                state.ItemUseFails = 0;
+            else if (!IsTransientItemUseResult(result) && ++state.ItemUseFails >= SELF_BUFF_MAX_FAILS)
+            {
+                std::string const detail = "item " + std::to_string(item->GetEntry()) + " (spell " + std::to_string(spellId)
+                    + ") on " + std::to_string(target->GetEntry()) + " refused by the core " + std::to_string(state.ItemUseFails)
+                    + " time(s) in a row: SpellCastResult " + std::to_string(uint32(result));
+                RecordProblem(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
+                FailStep(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
+            }
         }
         return true;
     }
