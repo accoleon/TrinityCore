@@ -858,7 +858,10 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         return EdgeUsableFor(bot, e);                                                   // item 751: kinds 11 / 9 / 8
     };
 
-    if (cfg.ForceDirect)
+    // Item 1069: a forced direct hop is a walk on one map; a step on another map (a `|walk` row outside the Deadmines,
+    // planned from inside) is planned through the travel data, else the one walk hop is on the wrong map and the
+    // executor replans it every tick.
+    if (cfg.ForceDirect && start.Map == end.Map)
     {
         // E:Node.lua:146 / LibRover-1.0.lua:2646 forcedirect: one start->end hop at COST_FORCED; fly when the start
         // zone is flyable and the bot can fly, else walk.
