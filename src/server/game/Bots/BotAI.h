@@ -580,6 +580,14 @@ private:
     /// Next re-issue of a ranged stand-off the enemy has walked inside of (the
     /// active chase never re-reads its own range - `BOT_COMBAT_BAND_RETRY_MS`).
     uint32 _nextBandRetryMs = 0;
+    /// Item 1032: the ranged/healer band's line of sight. A band spot with no line of sight to the
+    /// target is left for the nearest point on the path towards it that has one (`TakeBandLineOfSight`);
+    /// the distance that point stands at then lowers the band's near edge for that target, so the
+    /// too-close re-issue does not walk the bot straight back behind the wall.
+    ObjectGuid _bandLosTarget;
+    float _bandLosMinRange = 0.0f;
+    uint32 _nextBandLosMs = 0;
+    bool TakeBandLineOfSight(Unit* target, float maxRange);
 
     /// Item 1020: the facing hold of the cast in progress (`NoteFacingCastStart`).
     struct FaceHold
