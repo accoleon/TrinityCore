@@ -17,7 +17,7 @@ for label, t0, t1 in stages:
     for t, p in q("select t,payload from event where type='sample' and feature='timeline' and t>=? and t<=? order by t"):
         j = json.loads(p); samples[j['member']].append((t, j))
     deaths = [(t, names.get(g)) for t, g in q("select t,guid from event where type='died' and feature='death' and t>=? and t<=?")]
-    errs = []; dead_pairs = 0
+    errs = []; live = []; dead_pairs = 0
     for m, ss in samples.items():
         ts = [t for t, _ in ss]
         mdeaths = [td for td, n in deaths if n == m]
@@ -33,11 +33,14 @@ for label, t0, t1 in stages:
                 actual = ss[best][1]['hp_pct']
             else:
                 continue
-            errs.append(proj - actual)
+            errs.append(proj - actual); live.append((proj, actual))
     print("== %s: samples %d pairs %d (death-as-0 pairs %d)" % (label, sum(len(v) for v in samples.values()), len(errs), dead_pairs))
     if errs:
         a = [abs(e) for e in errs]
         print("   abs error median %.1f  p90 %.1f  signed bias (projected - actual) mean %.1f median %.1f" % (statistics.median(a), pct(a, .9), statistics.mean(errs), statistics.median(errs)))
+    lv = [abs(p - a) for p, a in live if p < 99.5 or a < 99.5]
+    if lv:
+        print("   pairs with the projection or the actual below 100%%: %d  abs error median %.1f p90 %.1f  signed bias %.1f" % (len(lv), statistics.median(lv), pct(lv, .9), statistics.mean([p - a for p, a in live if p < 99.5 or a < 99.5])))
     dead = [(t, json.loads(p)['member']) for t, p in q("select t,payload from event where type='deadly' and feature='timeline' and t>=? and t<=?")]
     hit = 0
     for t, n in deaths:

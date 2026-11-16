@@ -1,0 +1,14 @@
+== lone: samples 1761 pairs 1542 (death-as-0 pairs 0)
+   abs error median 0.0  p90 4.9  signed bias (projected - actual) mean -1.0 median 0.0
+   pairs with the projection or the actual below 100%: 736  abs error median 0.6 p90 7.6  signed bias -2.1
+   recall 0/0
+   precision 0/0 (deadly event then hp<10% or death within 6000 ms)
+== pack: samples 498 pairs 485 (death-as-0 pairs 119)
+   abs error median 8.4  p90 29.1  signed bias (projected - actual) mean 1.7 median 0.0
+   pairs with the projection or the actual below 100%: 429  abs error median 10.7 p90 29.8  signed bias 1.9
+   death Halsey t=1794867057364  deadly>=1s before: True (earliest lead 8.6s, latest >=1s lead 2.6s)  samples in last 6 s: 29
+   death Korban t=1794867063613  deadly>=1s before: True (earliest lead 5.6s, latest >=1s lead 2.4s)  samples in last 6 s: 30
+   death Waylen t=1794867081418  deadly>=1s before: True (earliest lead 9.6s, latest >=1s lead 1.5s)  samples in last 6 s: 30
+   death Korban t=1794867104922  deadly>=1s before: True (earliest lead 9.1s, latest >=1s lead 1.1s)  samples in last 6 s: 30
+   recall 4/4
+   precision 15/25 (deadly event then hp<10% or death within 6000 ms)

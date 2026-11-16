@@ -1,0 +1,9 @@
+== heal.cast incoming terms
+== boss_event predictions (first appearance per caster guid/spell/impact) and hits
+10821 enemy_timer boss_event spell 86604 cast_ms 2510 land_ms 2510 caster_guid Hogger
+21096 enemy_timer boss_event spell 86604 cast_ms 3727 land_ms 3727 caster_guid Hogger
+24830 HIT spell 86604 victim Halsey amount 295
+83799 HIT spell 12466 victim Halsey amount 362
+86799 HIT spell 12466 victim Halsey amount 372
+104714 enemy_timer boss_event spell 12466 cast_ms 164 land_ms 3164 caster_guid Lord Overheat
+108547 enemy_timer boss_event spell 12466 cast_ms 338 land_ms 3338 caster_guid Lord Overheat

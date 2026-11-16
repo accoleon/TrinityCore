@@ -1,0 +1,43 @@
+== heal.cast incoming terms
+109015 cast target Waylen spell 12466 pct 11 in 2.3 s now_pct 24.1
+== boss_event predictions (first appearance per caster guid/spell/impact) and hits
+28493 entry added Hogger spell 86604 source boss_event land_ms 3881 caster_guid 29
+28493 enemy_timer boss_event spell 86604 cast_ms 3881 land_ms 3881 caster_guid Hogger
+32510 entry removed Hogger spell 86604 source boss_event land_ms 68 caster_guid 29
+40149 entry added Hogger spell 86604 source boss_event land_ms 5858 caster_guid 29
+40504 enemy_timer boss_event spell 86604 cast_ms 5504 land_ms 5504 caster_guid Hogger
+46005 HIT spell 86604 victim Korban amount 219
+46175 entry removed Hogger spell 86604 source boss_event land_ms 32 caster_guid 29
+93397 entry added Lord Overheat spell 12466 source boss_event land_ms 4920 caster_guid 95
+95408 entry added Lord Overheat spell 12466 source cast_bar land_ms 2910 caster_guid 95
+98528 HIT spell 12466 victim Halsey amount 480
+100040 entry removed Lord Overheat spell 12466 source cast_bar land_ms 1488 caster_guid 95
+108481 entry added Lord Overheat spell 12466 source cast_bar land_ms 2860 caster_guid 95
+109015 enemy_timer boss_event spell 12466 cast_ms 2327 land_ms 5327 caster_guid Lord Overheat
+111496 entry removed Lord Overheat spell 12466 source boss_event land_ms 3046 caster_guid 95
+111546 HIT spell 12466 victim Waylen amount 602
+112903 entry removed Lord Overheat spell 12466 source cast_bar land_ms 1644 caster_guid 95
+113506 entry added Lord Overheat spell 12466 source boss_event land_ms 5829 caster_guid 95
+113638 enemy_timer boss_event spell 12466 cast_ms 2697 land_ms 5697 caster_guid Lord Overheat
+180597 entry added Hogger spell 86604 source boss_event land_ms 4253 caster_guid 29
+180607 enemy_timer boss_event spell 86604 cast_ms 4243 land_ms 4243 caster_guid Hogger
+181620 enemy_timer boss_event spell 86604 cast_ms 5886 land_ms 5886 caster_guid Hogger
+187637 entry removed Hogger spell 86604 source boss_event land_ms 70 caster_guid 29
+207030 entry added Hogger spell 86604 source boss_event land_ms 4208 caster_guid 29
+211092 enemy_timer boss_event spell 86604 cast_ms 143 land_ms 143 caster_guid Hogger
+211092 enemy_timer boss_event spell 86604 cast_ms 5526 land_ms 5526 caster_guid Hogger
+216868 entry removed Hogger spell 86604 source boss_event land_ms 33 caster_guid 29
+219278 entry added Hogger spell 86604 source boss_event land_ms 5966 caster_guid 29
+229451 entry added Hogger spell 86604 source boss_event land_ms 5386 caster_guid 29
+229451 entry added Hogger spell 86604 source boss_event land_ms 5386 caster_guid 29
+231804 enemy_timer boss_event spell 86604 cast_ms 671 land_ms 671 caster_guid Hogger
+231804 enemy_timer boss_event spell 86604 cast_ms 2708 land_ms 2708 caster_guid Hogger
+232476 HIT spell 86604 victim Halsey amount 213
+234674 entry removed Hogger spell 86604 source boss_event land_ms 47 caster_guid 29
+295680 enemy_timer boss_event spell 86604 cast_ms 2510 land_ms 2510 caster_guid Hogger
+305955 enemy_timer boss_event spell 86604 cast_ms 3727 land_ms 3727 caster_guid Hogger
+309689 HIT spell 86604 victim Halsey amount 295
+368658 HIT spell 12466 victim Halsey amount 362
+371658 HIT spell 12466 victim Halsey amount 372
+389573 enemy_timer boss_event spell 12466 cast_ms 164 land_ms 3164 caster_guid Lord Overheat
+393406 enemy_timer boss_event spell 12466 cast_ms 338 land_ms 3338 caster_guid Lord Overheat
