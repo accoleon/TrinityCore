@@ -1,0 +1,3 @@
+db world "SELECT PrevQuestID FROM quest_template_addon WHERE ID = 13085" == 12951
+db world "SELECT NextQuestID + ExclusiveGroup FROM quest_template_addon WHERE ID = 13084" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_16_02_world_quest_13085_prev_12951.sql'" == 1
