@@ -103,6 +103,18 @@ public:
         std::vector<Target> Targets;
     };
 
+    /// One piece of the healing a member is projected to receive.
+    struct HealPart
+    {
+        char const* Kind = "";          // cast | hot | shield | measured
+        std::string Healer;
+        uint32 SpellId = 0;             // 0 for measured
+        std::string SpellName;
+        float Amount = 0.0f;            // the whole amount of the part (a hot: every tick inside the horizon; measured: the window's total)
+        uint32 AtMs = 0;                // when it lands (a hot: the first tick; measured: the window length)
+        uint32 Ticks = 1;
+    };
+
     struct Member
     {
         ObjectGuid Guid;
@@ -110,11 +122,12 @@ public:
         uint64 Health = 0;
         uint64 MaxHealth = 1;
         float DamageWithinHorizon = 0.0f;
-        float Healing = 0.0f;           // the healing the party's healers can deliver within the horizon
+        float Healing = 0.0f;           // the healing (and shield) amounts the parts add up to
         float ProjectionPct = 0.0f;     // % of max health: now - damage + healing, below 0 shown as is
         float LowestPct = 0.0f;         // the lowest point of the path
-        char const* HealSource = "none";    // measured | estimate | none
-        uint32 Healers = 0;             // healers that count
+        std::string HealSource = "none";    // the kinds present: cast, hot, shield, measured, or none
+        std::vector<HealPart> Parts;
+        uint32 Healers = 0;             // healers that count (cast or measured)
         bool Deadly = false;
         std::vector<uint32> Drivers;    // the entry indexes that cross the floor
     };
@@ -145,12 +158,10 @@ public:
 
     /// A healer's effective heal on a target (overheal excluded).
     void OnHealDone(ObjectGuid healer, ObjectGuid target, uint64 amount);
-    /// The healing \a healer did \a target within the last \a windowMs: the amount and the span (ms) it covers.
-    bool MeasuredHealing(ObjectGuid healer, ObjectGuid target, uint32 nowMs, uint32 windowMs, uint64& amount, uint32& coveredMs) const;
-
-    /// A healer's SpellInfo-estimated healing per second, cached for a few seconds. \a compute fills it.
-    bool CachedEstimate(ObjectGuid healer, uint32 nowMs, float& hps) const;
-    void StoreEstimate(ObjectGuid healer, uint32 nowMs, float hps);
+    /// The healing \a healer did \a target within the last \a windowMs.
+    bool MeasuredHealing(ObjectGuid healer, ObjectGuid target, uint32 nowMs, uint32 windowMs, uint64& amount) const;
+    /// The parts text of a member (healer, spell, amount, time of each).
+    static std::string PartsText(Member const& member);
 
     /// The rebuild count of every fight, for `Combat.timeline.summary` (test reads).
     static std::string EntryText(Entry const& entry);
@@ -185,7 +196,6 @@ private:
     std::map<CacheKey, Fight> _fights;
     struct HealEvent { uint32 Ms; uint64 Amount; };
     std::map<std::pair<ObjectGuid, ObjectGuid>, std::vector<HealEvent>> _heals;
-    std::unordered_map<ObjectGuid, std::pair<uint32, float>> _estimates;
 };
 
 #define sBotTimeline BotTimeline::instance()

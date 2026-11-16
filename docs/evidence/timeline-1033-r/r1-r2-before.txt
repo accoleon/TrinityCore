@@ -1,0 +1,12 @@
+samples 949 pairs 673
+abs error median 25.0  p90 62.3  signed bias (projected - actual) mean 13.9 median 7.6
+deaths 7 deadly events 15
+  death Korban t=1794863095541  deadly>=1s before: True (earliest lead 2.5s, latest >=1s lead 2.5s)
+  death Halsey t=1794863100888  deadly>=1s before: False
+  death Waylen t=1794863103712  deadly>=1s before: False
+  death Korban t=1794863181548  deadly>=1s before: True (earliest lead 1.5s, latest >=1s lead 1.5s)
+  death Waylen t=1794863186027  deadly>=1s before: False
+  death Korban t=1794863225547  deadly>=1s before: True (earliest lead 8.8s, latest >=1s lead 1.4s)
+  death Waylen t=1794863235009  deadly>=1s before: False
+recall 3/7
+precision 3/15 (deadly event then hp<10% or death within 6000 ms)
