@@ -6914,7 +6914,8 @@ int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/, bool peri
     // measured healing); a periodic tick is counted by the projection's hot term and is not recorded.
     if (!periodic && healInfo.GetEffectiveHeal() > 0 && healInfo.GetHealer() && healInfo.GetHealer()->IsPlayer()
         && healInfo.GetTarget() && healInfo.GetTarget()->IsPlayer() && sBotTimeline->IsEnabled())
-        sBotTimeline->OnHealDone(healInfo.GetHealer()->GetGUID(), healInfo.GetTarget()->GetGUID(), uint64(healInfo.GetEffectiveHeal()));
+        sBotTimeline->OnHealDone(healInfo.GetHealer()->GetGUID(), healInfo.GetTarget()->GetGUID(), uint64(healInfo.GetEffectiveHeal()),
+            healInfo.GetSpellInfo() ? healInfo.GetSpellInfo()->Id : 0);
     if (sBotCombatMetrics->IsSpellHitsEnabled() && healInfo.GetSpellInfo())
         sBotCombatMetrics->OnSpellHit(healInfo.GetHealer(), healInfo.GetTarget(), healInfo.GetSpellInfo()->Id,
             healInfo.GetHeal(), healInfo.GetAbsorb(), 0, 0, critical, "heal");

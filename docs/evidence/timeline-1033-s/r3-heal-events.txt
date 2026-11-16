@@ -1,0 +1,69 @@
+1194 Korban rotation cast {"what":"cast","strategy":"native","spell":589,"target":"Frantic Geist","line":83}
+2805 Korban rotation cast {"what":"cast","strategy":"native","spell":47540,"target":"Frantic Geist","line":87}
+4718 Korban heal cast {"target":"Halsey","spell":17,"band_pct":85,"now_pct":89.24100494384766,"projected_pct":83.09259033203125,"net_pct_per_sec":-3.010352373123169,"window_hits":7,"window_damage_pct":10.75899887084961,"window_heal_pct":0,"window_s":3.5739998817443848,"incoming":"s
+4718 Korban rotation cast {"what":"cast","strategy":"native","spell":17,"target":"Halsey","line":70}
+6335 Korban rotation cast {"what":"cast","strategy":"native","spell":8092,"target":"Frantic Geist","line":85}
+8719 Korban rotation cast {"what":"cast","strategy":"native","spell":585,"target":"Frantic Geist","line":89}
+11227 Korban heal cast {"target":"Halsey","spell":194509,"band_pct":80,"now_pct":68.03599548339844,"projected_pct":59.655235290527344,"net_pct_per_sec":-3.352304220199585,"window_hits":11,"window_damage_pct":15.206050872802734,"window_heal_pct":0,"window_s":4.535999774932861,"incomi
+11227 Korban rotation cast {"what":"cast","strategy":"native","spell":194509,"target":"Halsey","line":77}
+12923 None timeline heal_done {"healer_guid":9,"target_guid":9,"spell":202166,"amount":2300}
+12923 Halsey metrics spellhit {"caster":"Halsey","caster_entry":0,"caster_guid":9,"spell":202166,"victim":"Halsey","amount":2300,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":0,"kind":"heal"}
+14236 None timeline heal_done {"healer_guid":13,"target_guid":9,"spell":194509,"amount":379}
+14236 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":194509,"victim":"Halsey","amount":379,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+14236 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":194509,"amount":371}
+14236 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":194509,"victim":"Korban","amount":371,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+14236 Korban heal cast {"target":"Korban","spell":17,"band_pct":85,"now_pct":77.07415771484375,"projected_pct":72.64083862304688,"net_pct_per_sec":-1.773328185081482,"window_hits":10,"window_damage_pct":14.867841720581055,"window_heal_pct":6.80983829498291,"window_s":4.5440001487731
+14236 Korban rotation cast {"what":"cast","strategy":"native","spell":17,"target":"Korban","line":70}
+15195 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":5}
+15195 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":5,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+15848 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":7}
+15848 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":7,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+15848 Korban rotation cast {"what":"cast","strategy":"native","spell":589,"target":"Frantic Geist","line":83}
+17201 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":5}
+17201 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":5,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+17451 Korban heal cast {"target":"Halsey","spell":194509,"band_pct":80,"now_pct":72.63954162597656,"projected_pct":78.42041015625,"net_pct_per_sec":2.3123488426208496,"window_hits":15,"window_damage_pct":23.930620193481445,"window_heal_pct":34.937400817871094,"window_s":4.7600002288
+17451 Korban rotation cast {"what":"cast","strategy":"native","spell":194509,"target":"Halsey","line":77}
+19199 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":5}
+19199 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":5,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+20253 None timeline heal_done {"healer_guid":13,"target_guid":9,"spell":194509,"amount":379}
+20253 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":194509,"victim":"Halsey","amount":379,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+20253 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":194509,"amount":374}
+20253 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":194509,"victim":"Korban","amount":374,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+20253 Korban rotation cast {"what":"cast","strategy":"native","spell":47540,"target":"Frantic Geist","line":87}
+20472 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":18}
+20472 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":18,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+21193 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":5}
+21193 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":5,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+21466 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":18}
+21466 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":18,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+21885 Korban heal cast {"target":"Halsey","spell":17,"band_pct":85,"now_pct":61.78925323486328,"projected_pct":55.211692810058594,"net_pct_per_sec":-2.63102388381958,"window_hits":11,"window_damage_pct":17.292644500732422,"window_heal_pct":4.9426188468933105,"window_s":4.69399976730
+21885 Korban rotation cast {"what":"cast","strategy":"native","spell":17,"target":"Halsey","line":70}
+23201 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":5}
+23201 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":5,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+23504 Korban heal cast {"target":"Halsey","spell":2061,"band_pct":60,"now_pct":61.78925323486328,"projected_pct":58.90354919433594,"net_pct_per_sec":-1.1542812585830688,"window_hits":7,"window_damage_pct":10.498174667358398,"window_heal_pct":4.9426188468933105,"window_s":4.813000202
+23504 Korban rotation cast {"what":"cast","strategy":"native","spell":2061,"target":"Halsey","line":79}
+25198 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":5}
+25198 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":5,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+25769 None timeline heal_done {"healer_guid":13,"target_guid":9,"spell":2061,"amount":2280}
+25769 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":2061,"victim":"Halsey","amount":2280,"absorbed":0,"resisted":0,"blocked":0,"crit":true,"sp":60,"kind":"heal"}
+25769 Korban heal cast {"target":"Korban","spell":2061,"band_pct":60,"now_pct":55.54331970214844,"projected_pct":50.190673828125,"net_pct_per_sec":-2.1410574913024902,"window_hits":7,"window_damage_pct":10.407488822937012,"window_heal_pct":0.6057268977165222,"window_s":4.57800006866
+25769 Korban rotation cast {"what":"cast","strategy":"native","spell":2061,"target":"Korban","line":79}
+27194 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":5}
+27194 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":5,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+27274 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":2061,"amount":1129}
+27274 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":2061,"victim":"Korban","amount":1129,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+27274 Korban rotation cast {"what":"cast","strategy":"native","spell":585,"target":"Frantic Geist","line":89}
+28778 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":21}
+28778 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":21,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+28779 Korban rotation cast {"what":"cast","strategy":"native","spell":585,"target":"Frantic Geist","line":89}
+29199 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":5}
+29199 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":5,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+30283 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":22}
+30283 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":22,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+30283 Korban rotation cast {"what":"cast","strategy":"native","spell":47540,"target":"Frantic Geist","line":87}
+30504 None timeline heal_done {"healer_guid":13,"target_guid":13,"spell":81751,"amount":18}
+30504 Korban metrics spellhit {"caster":"Korban","caster_entry":0,"caster_guid":13,"spell":81751,"victim":"Korban","amount":18,"absorbed":0,"resisted":0,"blocked":0,"crit":false,"sp":60,"kind":"heal"}
+31136 Korban rotation cast {"what":"cast","strategy":"native","spell":1231411,"target":"Korban","line":39}
+31949 Korban heal cast {"target":"Waylen","spell":17,"band_pct":85,"now_pct":40.52863311767578,"projected_pct":40.52863311767578,"net_pct_per_sec":0,"window_hits":0,"window_damage_pct":0,"window_heal_pct":0,"window_s":1,"incoming":"","loss_pct":0,"rate_loss_pct":0,"damage_rate_pct_p
+31949 Korban rotation cast {"what":"cast","strategy":"native","spell":17,"target":"Waylen","line":70}
+33155 Korban rotation cast {"what":"cast","strategy":"native","spell":1231411,"target":"Korban","line":39}
