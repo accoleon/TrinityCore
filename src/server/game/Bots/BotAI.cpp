@@ -2832,6 +2832,53 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
     ChaseForEngage(bot, target, standOff);
 }
 
+bool BotAI::TakeBandLineOfSight(Unit* target, float maxRange)
+{
+    _nextBandLosMs = getMSTime() + BOT_COMBAT_BAND_RETRY_MS;
+
+    PathGenerator path(me);
+    if (!path.CalculatePath(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), false)
+        || (path.GetPathType() & PATHFIND_NOPATH))
+        return false;
+
+    // Walk the path from the bot in 1 yd steps; the first point inside the band's far edge that the
+    // target sees is the stand. The target's own spot always sees itself, so a path that reaches it
+    // ends with a stand.
+    Movement::PointsArray const& points = path.GetPath();
+    G3D::Vector3 stand;
+    bool found = false;
+    for (size_t i = 1; i < points.size() && !found; ++i)
+    {
+        G3D::Vector3 const from = points[i - 1];
+        G3D::Vector3 const to = points[i];
+        float const length = (to - from).length();
+        uint32 const steps = std::max<uint32>(1, uint32(std::ceil(length)));
+        for (uint32 step = 1; step <= steps; ++step)
+        {
+            G3D::Vector3 const at = from + (to - from) * (float(step) / float(steps));
+            if (target->GetExactDist(at.x, at.y, at.z) > maxRange)
+                continue;
+            if (target->IsWithinLOS(at.x, at.y, at.z))
+            {
+                stand = at;
+                found = true;
+                break;
+            }
+        }
+    }
+    if (!found)
+        return false;
+
+    float const standRange = target->GetExactDist(stand.x, stand.y, stand.z);
+    // One yard inside the stand, so the band's own too-close test does not fire on arrival.
+    _bandLosMinRange = std::max(0.0f, standRange - 1.0f);
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "take_line_of_sight").Str("target", target->GetName())
+        .UInt("entry", target->GetEntry()).Real("from_yd", me->GetDistance(target)).Real("stand_yd", standRange)
+        .Real("walk_yd", me->GetExactDist(stand.x, stand.y, stand.z)).Emit();
+    me->GetMotionMaster()->MovePoint(0, stand.x, stand.y, stand.z);
+    return true;
+}
+
 void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
 {
     MotionMaster* const motion = me->GetMotionMaster();
@@ -2951,6 +2998,23 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         ChaseAngle const bearing(slot.Angle, float(M_PI_4));
 
         float const range = me->GetDistance(target);
+
+        // Item 1032: the band is a spot the bot can cast from. `ChaseMovementGenerator` places the band by
+        // distance and angle only and re-reads it only when the target moves, so a spot behind a wall
+        // or down a stair (the Shadowfang Keep entrance: the healer at 24.7 yd, every heal and damage
+        // row refused SPELL_FAILED_LINE_OF_SIGHT for the whole pull) is kept for as long as the tank
+        // holds the mob still. Out of line of sight, the bot walks the path towards the target to the
+        // first point that sees it; that point's distance is then the band's near edge for this target.
+        if (target->GetGUID() != _bandLosTarget)
+        {
+            _bandLosTarget = target->GetGUID();
+            _bandLosMinRange = 0.0f;
+        }
+        if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING) && getMSTime() >= _nextBandLosMs
+            && !me->IsWithinLOSInMap(target) && TakeBandLineOfSight(target, maxRange))
+            return;
+        if (_bandLosMinRange > 0.0f)
+            minRange = std::min(minRange, _bandLosMinRange);
 
         // The band a chase generator holds is not re-read: the bot stops where the
         // band says, and when the enemy closes to melee the generator is still the
