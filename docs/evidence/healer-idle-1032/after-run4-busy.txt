@@ -1,0 +1,10 @@
+bot Korban (guid 13) run 4
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1794848946574     20.4    14.2    70%     5   27    0 False evade
+       2  1794848988397      1.4     0.0     0%     0    0    0 False evade
+       3  1794849042033      1.4     1.3    96%     0    0    1 False evade
+       4  1794849095508      1.5     1.4    95%     0    0    1 False evade
+
+TOTAL windows 4 alive 24.6s busy 17.0s share 68.9%; casts heal 5 damage 27 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
