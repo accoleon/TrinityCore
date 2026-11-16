@@ -259,6 +259,36 @@ namespace
         return "an unmapped SpellMissInfo";
     }
 
+    // Item 1037: whether a spell moves its caster (a charge, a jump, a leap back). Started while the
+    // caster is already on a charge or jump spline, it replaces that spline's movement generator
+    // (`MotionMaster::DirectAdd` removes it with movementInform=false), so the first movement's
+    // arrival cast (Heroic Leap's 52174 damage) never fires.
+    bool SpellMovesCaster(SpellInfo const* info)
+    {
+        // Charge 100 has no charge effect of its own: `spell_warr_charge` casts Charge Effect 198337
+        // (`Spell::EffectCharge`) from its dummy effect, so the spell is named here.
+        if (info->Id == 100)
+            return true;
+
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            switch (effect.Effect)
+            {
+                case SPELL_EFFECT_CHARGE:
+                case SPELL_EFFECT_CHARGE_DEST:
+                case SPELL_EFFECT_JUMP:
+                case SPELL_EFFECT_JUMP_DEST:
+                case SPELL_EFFECT_JUMP_CHARGE:
+                case SPELL_EFFECT_LEAP_BACK:
+                    return true;
+                default:
+                    break;
+            }
+        }
+
+        return false;
+    }
+
     // Roadmap item 323, part 1: whether a spell's effect is observable by the post-cast check - a
     // health change or an aura. A summon, a teleport, a dispel or a quest cast moves neither, so
     // those are *not* verified rather than reported as "did nothing": the check must not lie.
@@ -7487,6 +7517,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         bool const matched = BotRotationDsl::Program::Match(rule, ctx);
         ctx.PartyMemberStep = false;
         if (!matched)
+            continue;
+
+        // Item 1037: a charge or leap is not started while one is already moving the bot (see
+        // `SpellMovesCaster`); the walk goes on to the next rule, which is not a refusal.
+        if (bot->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_CHARGING) && SpellMovesCaster(castInfo))
             continue;
 
         if (action.Kind == BotRotationDsl::ActionKind::PetCast)
