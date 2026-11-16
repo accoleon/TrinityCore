@@ -1356,12 +1356,12 @@ public:
         return true;
     }
 
-    // .bots enemycast <bot> <creatureEntry> <spellId> (item 766): summon the creature next to the bot
+    // .bots enemycast <bot> <creatureEntry> <spellId> [yards] (item 766): summon the creature next to the bot
     // (despawned after 30 s), hostile to it, and make it cast <spellId> at the bot - not triggered,
     // so a real cast bar. <spellId> 0: it only melees the bot. Its health is raised twentyfold so the
     // party does not kill it before the cast lands, and a caster stands 30 yd off, so a melee
     // interrupt cannot reach it before a 3 s cast lands.
-    static bool HandleBotsEnemyCastCommand(ChatHandler* handler, std::string_view botName, uint32 entry, uint32 spellId)
+    static bool HandleBotsEnemyCastCommand(ChatHandler* handler, std::string_view botName, uint32 entry, uint32 spellId, Optional<float> yards)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
         if (!bot)
@@ -1377,7 +1377,9 @@ public:
             return false;
         }
 
-        Position const pos = bot->GetNearPosition(spellId ? 30.0f : 2.0f, 0.0f);
+        // Item 1033: an optional summon distance (default 30 yd for a cast, 2 yd for a melee), on the bot's facing.
+        float const distance = yards ? std::clamp(*yards, 1.0f, 100.0f) : (spellId ? 30.0f : 2.0f);
+        Position const pos = bot->GetNearPosition(distance, 0.0f);
         TempSummon* const summon = bot->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN, 30s);
         if (!summon)
         {
@@ -1403,10 +1405,10 @@ public:
             summon->Attack(bot, true);
 
         BotEvent("Debug", "test", "enemycast").Bot(bot).By("gm").UInt("entry", entry).UInt("summon_guid", summon->GetGUID().GetCounter())
-            .UInt("level", summon->GetLevel()).UInt("health", summon->GetMaxHealth()).UInt("spell", spellId)
+            .UInt("level", summon->GetLevel()).UInt("health", summon->GetMaxHealth()).UInt("spell", spellId).Real("yards", distance)
             .Real("hp_pct", bot->GetHealthPct()).UInt("result", uint32(result)).Emit();
-        handler->SendSysMessage(Trinity::StringFormat("enemycast {} entry {} spell {}: result {} | {}", bot->GetName(), entry,
-            spellId, uint32(result), DescribeStagedBot(bot)));
+        handler->SendSysMessage(Trinity::StringFormat("enemycast {} entry {} spell {} at {:.1f} yd: result {} | {}", bot->GetName(), entry,
+            spellId, distance, uint32(result), DescribeStagedBot(bot)));
         return true;
     }
 

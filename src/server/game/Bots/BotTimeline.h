@@ -76,6 +76,7 @@ public:
         bool Learned = false;           // HitDamage is the learned per-hit average
         bool LearnedCast = false;       // Total is the learned per-cast average
         bool Deadly = false;            // this entry's damage takes the member's projection below the floor
+        bool DeadlyIfUnkicked = false;  // the same walked with the entry's full, unhalved damage
     };
 
     struct Entry
@@ -99,6 +100,7 @@ public:
         bool Interruptible = false;
         bool Channeled = false;
         bool Deadly = false;
+        bool DeadlyIfUnkicked = false;  // some member is deadly when this cast is not kicked (its damage unhalved)
         bool InRange = true;            // a melee stream: the victim is inside the attacker's reach
         uint32 PeriodMs = 0;            // a periodic effect's tick period
         uint32 IntervalMs = 0;          // a melee stream: the attack time

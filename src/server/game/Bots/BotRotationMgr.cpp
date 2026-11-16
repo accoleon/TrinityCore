@@ -5268,10 +5268,20 @@ namespace
         return nullptr;
     }
 
-    char const* CrowdControlName(SpellInfo const* info)
+    // What a hostile spell does to the player it hits that takes control from it, from its effects, auras and
+    // mechanics (no spell list): stun, disorient, fear, horror, polymorph, charm, sleep, incapacitate, silence,
+    // pacify, root, slow (movement, melee, ranged or casting speed), knockback, pull, and a damage-over-time aura.
+    // Returns the deciding name or nullptr.
+    char const* ControlName(SpellInfo const* info)
     {
         for (SpellEffectInfo const& effect : info->GetEffects())
         {
+            if (effect.IsEffect(SPELL_EFFECT_KNOCK_BACK) || effect.IsEffect(SPELL_EFFECT_KNOCK_BACK_DEST))
+                return "KNOCKBACK";
+            if (effect.IsEffect(SPELL_EFFECT_PULL_TOWARDS) || effect.IsEffect(SPELL_EFFECT_PULL_TOWARDS_DEST))
+                return "PULL";
+            if (!effect.IsAura())
+                continue;
             if (effect.IsAura(SPELL_AURA_MOD_STUN))      return "STUN";
             if (effect.IsAura(SPELL_AURA_MOD_FEAR) || effect.IsAura(SPELL_AURA_MOD_FEAR_2)) return "FEAR";
             if (effect.IsAura(SPELL_AURA_MOD_CONFUSE))   return "CONFUSE";
@@ -5281,6 +5291,68 @@ namespace
             if (effect.IsAura(SPELL_AURA_MOD_ROOT) || effect.IsAura(SPELL_AURA_MOD_ROOT_2)) return "ROOT";
             if (effect.IsAura(SPELL_AURA_TRANSFORM) && (effect.Mechanic == MECHANIC_POLYMORPH || info->Mechanic == MECHANIC_POLYMORPH))
                 return "POLYMORPH";
+        }
+        // A mechanic on a hostile spell that holds, disorients, frightens, sleeps or incapacitates.
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsAura() || info->IsPositiveEffect(uint8(effect.EffectIndex)))
+                continue;
+            for (uint32 const mechanic : { uint32(effect.Mechanic), uint32(info->Mechanic) })
+                switch (mechanic)
+                {
+                    case MECHANIC_CHARM:        return "MECHANIC_CHARM";
+                    case MECHANIC_DISORIENTED:  return "MECHANIC_DISORIENTED";
+                    case MECHANIC_FEAR:         return "MECHANIC_FEAR";
+                    case MECHANIC_HORROR:       return "MECHANIC_HORROR";
+                    case MECHANIC_SLEEP:        return "MECHANIC_SLEEP";
+                    case MECHANIC_KNOCKOUT:     return "MECHANIC_INCAPACITATE";
+                    case MECHANIC_SAPPED:       return "MECHANIC_SAPPED";
+                    case MECHANIC_POLYMORPH:    return "MECHANIC_POLYMORPH";
+                    case MECHANIC_BANISH:       return "MECHANIC_BANISH";
+                    case MECHANIC_SHACKLE:      return "MECHANIC_SHACKLE";
+                    case MECHANIC_STUN:         return "MECHANIC_STUN";
+                    case MECHANIC_FREEZE:       return "MECHANIC_FREEZE";
+                    case MECHANIC_ROOT:         return "MECHANIC_ROOT";
+                    case MECHANIC_SILENCE:      return "MECHANIC_SILENCE";
+                    case MECHANIC_TURN:         return "MECHANIC_TURN";
+                    default: break;
+                }
+        }
+        // Slows: a negative speed or haste aura on a hostile spell (attack and cast slows count).
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsAura() || info->IsPositiveEffect(uint8(effect.EffectIndex)))
+                continue;
+            switch (effect.ApplyAuraName)
+            {
+                case SPELL_AURA_MOD_DECREASE_SPEED:
+                case SPELL_AURA_MOD_SPELL_SLOW_NO_STACK:
+                case SPELL_AURA_MOD_MELEE_SLOW_NO_STACK:
+                case SPELL_AURA_MOD_MELEE_RANGED_CASTING_SLOW_NO_STACK:
+                case SPELL_AURA_MOD_CASTING_SLOW_NO_STACK:
+                case SPELL_AURA_MOD_RANGED_SLOW_NO_STACK:
+                    return effect.ApplyAuraName == SPELL_AURA_MOD_DECREASE_SPEED ? "SLOW" : "SLOW_HASTE";
+                case SPELL_AURA_MOD_INCREASE_SPEED:
+                case SPELL_AURA_MOD_SPEED_NOT_STACK:
+                    if (effect.CalcValueAsInt() < 0)
+                        return "SLOW";
+                    break;
+                case SPELL_AURA_MOD_MELEE_HASTE:
+                case SPELL_AURA_MOD_RANGED_HASTE:
+                case SPELL_AURA_MOD_MELEE_RANGED_HASTE:
+                case SPELL_AURA_MOD_CASTING_SPEED:
+                    if (effect.CalcValueAsInt() < 0)
+                        return "SLOW_HASTE";
+                    break;
+                default: break;
+            }
+        }
+        // A damage-over-time aura on the player (a leech is a heal, ranked before this).
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE))          return "DOT:PERIODIC_DAMAGE";
+            if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT))  return "DOT:PERIODIC_DAMAGE_PERCENT";
+            if (effect.IsAura(SPELL_AURA_PERIODIC_LEECH))           return "DOT:PERIODIC_LEECH";
         }
         return nullptr;
     }
@@ -5293,9 +5365,9 @@ namespace
             what = std::string("heal:") + heal;
             return 2;
         }
-        if (char const* const cc = CrowdControlName(info))
+        if (char const* const control = ControlName(info))
         {
-            what = std::string("cc:") + cc;
+            what = std::string("control:") + control;
             return 3;
         }
         what = "damage";
@@ -5305,11 +5377,11 @@ namespace
     // An entry's danger rank (1 deadly, 2 heal, 3 crowd control, 4 damage on players, 5 the rest) and why.
     int EntryKickDanger(BotTimeline::Entry const& entry, SpellInfo const* info, std::string& reason)
     {
-        if (entry.Deadly)
+        if (entry.DeadlyIfUnkicked)
         {
             std::string names;
             for (BotTimeline::Target const& target : entry.Targets)
-                if (target.Deadly)
+                if (target.DeadlyIfUnkicked)
                     names += (names.empty() ? "" : ",") + target.Name;
             reason = "deadly:" + names;
             return 1;
@@ -6049,41 +6121,72 @@ namespace
             std::stable_sort(events.begin(), events.end(), [](Ev const& a, Ev const& b) { return a.Ms != b.Ms ? a.Ms < b.Ms : a.Kind == 0 && b.Kind != 0; });
             float const maxHealth = float(projection.MaxHealth);
             float const floorAbs = maxHealth * float(sBotTimeline->DeadlyFloorPct()) / 100.0f;
-            float health = float(projection.Health);
-            float shield = 0.0f, lowest = health, damageTotal = 0.0f;
-            int32 crossing = -1;
-            uint32 crossingTarget = 0;
-            for (Ev const& ev : events)
+            // One walk of the path; \a unhalve doubles the halved damage of that entry (item 1033 phase B: the
+            // entry as it lands when its kick is not made), -1 walks the list as it is.
+            struct Walk { float Health = 0.0f, Lowest = 0.0f, Damage = 0.0f; int32 Crossing = -1; uint32 CrossingTarget = 0; };
+            auto const walk = [&](int32 unhalve)
             {
-                if (ev.Kind == 2)
-                    shield += ev.Amount;
-                else if (ev.Kind == 1)
-                    health = std::min(maxHealth, health + ev.Amount);
-                else
+                Walk w;
+                w.Health = float(projection.Health);
+                w.Lowest = w.Health;
+                float shield = 0.0f;
+                for (Ev const& ev : events)
                 {
-                    damageTotal += ev.Amount;
-                    float const absorbed = std::min(shield, ev.Amount);
-                    shield -= absorbed;
-                    health -= ev.Amount - absorbed;
-                    lowest = std::min(lowest, health);
-                    if (crossing < 0 && health < floorAbs)
+                    if (ev.Kind == 2)
+                        shield += ev.Amount;
+                    else if (ev.Kind == 1)
+                        w.Health = std::min(maxHealth, w.Health + ev.Amount);
+                    else
                     {
-                        crossing = ev.Entry;
-                        crossingTarget = ev.TargetIndex;
+                        float amount = ev.Amount;
+                        if (ev.Entry == unhalve && list->Entries[uint32(ev.Entry)].Targets[ev.TargetIndex].Halved)
+                            amount *= 2.0f;
+                        w.Damage += amount;
+                        float const absorbed = std::min(shield, amount);
+                        shield -= absorbed;
+                        w.Health -= amount - absorbed;
+                        w.Lowest = std::min(w.Lowest, w.Health);
+                        if (w.Crossing < 0 && w.Health < floorAbs)
+                        {
+                            w.Crossing = ev.Entry;
+                            w.CrossingTarget = ev.TargetIndex;
+                        }
+                        if (w.Health <= 0.0f)
+                            break;
                     }
-                    if (health <= 0.0f)
-                        break;
                 }
-            }
-            projection.DamageWithinHorizon = damageTotal;
-            projection.ProjectionPct = health * 100.0f / maxHealth;
-            projection.LowestPct = lowest * 100.0f / maxHealth;
-            projection.Deadly = lowest < floorAbs && projection.Health > 0;
-            if (projection.Deadly && crossing >= 0)
+                return w;
+            };
+            Walk const base = walk(-1);
+            projection.DamageWithinHorizon = base.Damage;
+            projection.ProjectionPct = base.Health * 100.0f / maxHealth;
+            projection.LowestPct = base.Lowest * 100.0f / maxHealth;
+            projection.Deadly = base.Lowest < floorAbs && projection.Health > 0;
+            if (projection.Deadly && base.Crossing >= 0)
             {
-                projection.Drivers.push_back(uint32(crossing));
-                list->Entries[uint32(crossing)].Targets[crossingTarget].Deadly = true;
-                list->Entries[uint32(crossing)].Deadly = true;
+                projection.Drivers.push_back(uint32(base.Crossing));
+                list->Entries[uint32(base.Crossing)].Targets[base.CrossingTarget].Deadly = true;
+                list->Entries[uint32(base.Crossing)].Deadly = true;
+            }
+            // Deadly if unkicked: an entry with halved damage on this member, walked at its full damage.
+            for (uint32 i = 0; i < list->Entries.size(); ++i)
+            {
+                TL::Entry& entry = list->Entries[i];
+                for (uint32 t = 0; t < entry.Targets.size(); ++t)
+                {
+                    TL::Target& target = entry.Targets[t];
+                    if (target.Member != member->GetGUID() || projection.Health == 0)
+                        continue;
+                    if (!target.Halved)
+                    {
+                        if (target.Deadly)
+                            target.DeadlyIfUnkicked = entry.DeadlyIfUnkicked = true;
+                        continue;
+                    }
+                    Walk const full = walk(int32(i));
+                    if (full.Lowest < floorAbs && (!projection.Deadly || full.Crossing == int32(i)))
+                        target.DeadlyIfUnkicked = entry.DeadlyIfUnkicked = true;
+                }
             }
             list->Members.push_back(std::move(projection));
         }
