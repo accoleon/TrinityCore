@@ -883,6 +883,13 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     if (sameTarget && leg.Done && bot->GetExactDist2d(x, y) <= FLIGHT_CUT_SHORT_YD)
         return false;
 
+    // Item 1066: no leg is launched in combat. The combat layer dismounts a bot to attack or cast (BotAI's attack,
+    // BotRotationMgr's cast), and a dismount does not stop the launched spline: the bot flew on unmounted and fought
+    // from the air at z 61 (SPELL_FAILED_LINE_OF_SIGHT) until the spline ended 116 yd short. Not a remembered
+    // refusal - the leg is planned again once the fight is over. A leg already in the air is kept (above).
+    if (bot->IsInCombat())
+        return false;
+
     leg = FlightLeg{ x, y, z, false, false, getMSTime(), x, y, z };
 
     float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Flight.MinDistance", 150.0f);
