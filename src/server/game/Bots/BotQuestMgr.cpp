@@ -1182,10 +1182,20 @@ namespace
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
         if (!spellInfo)
             return SPELL_FAILED_UNKNOWN;
+        // The core's own validity test (Player::CastItemUseSpell): an on-use item effect on a non-legacy item,
+        // else an enchantment's USE_SPELL.
         bool valid = false;
-        for (ItemEffectEntry const* effect : item->GetEffects())
-            if (effect->TriggerType == ITEM_SPELLTRIGGER_ON_USE && uint32(effect->SpellID) == spellId)
-                valid = true;
+        if (!item->GetTemplate()->HasFlag(ITEM_FLAG_LEGACY))
+            valid = std::ranges::any_of(item->GetEffects(), [spellId](ItemEffectEntry const* effect)
+            {
+                return effect->SpellID == int32(spellId) && effect->TriggerType == ITEM_SPELLTRIGGER_ON_USE;
+            });
+        if (!valid)
+            for (uint8 slot = 0; slot < MAX_ENCHANTMENT_SLOT && !valid; ++slot)
+                if (SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(item->GetEnchantmentId(EnchantmentSlot(slot))))
+                    for (uint8 e = 0; e < MAX_ITEM_ENCHANTMENT_EFFECTS; ++e)
+                        if (enchant->Effect[e] == ITEM_ENCHANTMENT_TYPE_USE_SPELL && enchant->EffectArg[e] == spellId)
+                            valid = true;
         if (!valid)
             return SPELL_FAILED_UNKNOWN;
         Spell* spell = new Spell(bot, spellInfo, TRIGGERED_NONE);
