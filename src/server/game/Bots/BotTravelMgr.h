@@ -239,6 +239,8 @@ public:
     /// Dismounts the way a player's cancel does: removes the SPELL_AURA_MOUNTED aura (display, speed
     /// aura and flight capability go with it); without an aura falls back to Unit::Dismount().
     static void Dismount(Player* bot);
+    /// Item 1066: mark the bot's TryFlyTo leg over (a dismount in the air ended it).
+    void EndFlightLeg(Player* bot);
 
     /// Summon the bot's mount for a walk or fly hop of \a hopYd yards, when the bot may ride here (level, outdoors,
     /// the area's ground-mount flag) and the ride with its mount-up beats the walk. Only the mount spell is cast - the

@@ -1045,6 +1045,13 @@ void BotTravelMgr::Dismount(Player* bot)
     if (!bot)
         return;
 
+    // Item 1066: a dismount during a TryFlyTo leg (MOVEMENTFLAG_FLYING with its spline still running; a taxi is
+    // IsInFlight and not ours). The combat layer dismounts to attack or cast; the fly spline did not stop with the
+    // mount, so the unmounted bot flew on and fought from the air (Fanley over Moonbrook, z 61,
+    // SPELL_FAILED_LINE_OF_SIGHT, the leg ending 115 yd short). A player who dismounts in the air falls: the bot does too.
+    bool const airLeg = bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) && !bot->movespline->Finalized() && !bot->IsInFlight()
+        && !bot->GetTransport() && !bot->GetVehicle();
+
     uint32 removedSpell = 0;
     if (bot->HasAuraType(SPELL_AURA_MOUNTED))
     {
@@ -1058,7 +1065,37 @@ void BotTravelMgr::Dismount(Player* bot)
         bot->Dismount();
     bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
 
-    BotEvent("Travel", "executor", "dismount").Bot(bot).UInt("spell", removedSpell).Emit();
+    BotEvent ev("Travel", "executor", "dismount");
+    ev.Bot(bot).UInt("spell", removedSpell).Bool("in_air", airLeg);
+    if (airLeg)
+    {
+        float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
+        float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz + 0.5f, true, 200.0f);
+        // Over water the fall ends on the surface (BotSteer's fall rule).
+        LiquidData liquid;
+        ZLiquidStatus const liquidStatus = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bx, by, bz, {}, &liquid,
+            bot->GetCollisionHeight());
+        float const land = liquidStatus != LIQUID_MAP_NO_WATER && ground > INVALID_HEIGHT && liquid.level > ground ? liquid.level : ground;
+        if (land > INVALID_HEIGHT && bz - land > 0.5f)
+            bot->GetMotionMaster()->LaunchMoveSpline([bx, by, land](Movement::MoveSplineInit& init)
+            {
+                init.MoveTo(bx, by, land, false);
+                init.SetFall();
+            }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+        else
+            bot->StopMoving();
+        ev.Real("air_z", bz).Real("land_z", land);
+        // The leg is over: TryFlyTo plans the target again (FLIGHT_CUT_SHORT_YD) once the bot rides again.
+        sBotTravelMgr->EndFlightLeg(bot);
+    }
+    ev.Emit();
+}
+
+void BotTravelMgr::EndFlightLeg(Player* bot)
+{
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    if (auto itr = _flightByBot.find(bot->GetGUID()); itr != _flightByBot.end())
+        itr->second.Done = true;
 }
 
 bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary, bool* indoors)
