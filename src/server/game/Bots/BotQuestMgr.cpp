@@ -9235,11 +9235,23 @@ bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& ste
 bool BotQuestMgr::ForceWalkLeadsIn(Player* bot, State const& state, uint32 index, uint32 lastQuest) const
 {
     constexpr uint32 LEAD_ROWS = 8;
-    uint32 const limit = std::min<uint32>(index + 1 + LEAD_ROWS, uint32(state.Route->Steps.size()));
+    // Item 1069: a chain of `|walk` rows is one way: a row leads in when the work after the whole chain needs doing,
+    // not only when the work comes before the chain's next `|walk` row. The walk out of the Deadmines' mine (Westfall
+    // orders 74-76, 18 rows, 26320's `|c` rows satisfied by the vision) was skipped to its last row once 79620 credited
+    // the quest, and the trip from the portal cave to that row had no way up (island recovery by hearth).
+    constexpr uint32 CHAIN_ROWS = 40;
+    uint32 const size = uint32(state.Route->Steps.size());
+    uint32 const limit = std::min<uint32>(index + 1 + CHAIN_ROWS, size);
+    uint32 rowsAfterChain = 0;
     for (uint32 i = index + 1; i < limit; ++i)
     {
         BotGuideStep const& row = state.Route->Steps[i];
         if (row.ForceWalk)
+        {
+            rowsAfterChain = 0;         // the chain goes on
+            continue;
+        }
+        if (++rowsAfterChain > LEAD_ROWS)
             break;
         uint32 const quest = row.QuestId ? row.QuestId : lastQuest;
         if (!quest || !IsStepSatisfied(bot, row, quest))

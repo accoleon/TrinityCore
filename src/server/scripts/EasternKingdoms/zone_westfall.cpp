@@ -1202,7 +1202,7 @@ struct npc_westfall_vision_of_the_past : public ScriptedAI
             PhasingHandler::AddPhase(me, PhaseVision, true);
             TC_LOG_INFO("server.scripts", "Vision of the Past {}: {} boarded (phase {} on the vehicle {}, passenger {})", me->GetGUID().ToString(),
                 who->GetName(), PhaseVision, me->GetPhaseShift().HasPhase(PhaseVision), who->GetPhaseShift().HasPhase(PhaseVision));
-            Talk(TextVisionIntro, who);
+            SceneTalk(me, TextVisionIntro, who);
             _events.ScheduleEvent(EventTeleport, 500ms);
             _events.ScheduleEvent(EventSceneLimit, 240s);
             return;
@@ -1264,14 +1264,12 @@ struct npc_westfall_vision_of_the_past : public ScriptedAI
                     SummonScene();
                     break;
                 case EventTaunt0:
-                    if (Creature* warrior = Adventurer(0))
-                        warrior->AI()->Talk(TextWarriorNowhere);
+                    SceneTalk(Adventurer(0), TextWarriorNowhere);
                     if (Creature* priest = Adventurer(4))
                         priest->CastSpell(priest, SpellPowerWordFortitude, true);
                     break;
                 case EventTaunt1:
-                    if (Creature* warrior = Adventurer(0))
-                        warrior->AI()->Talk(TextWarriorFaceUs);
+                    SceneTalk(Adventurer(0), TextWarriorFaceUs);
                     break;
                 case EventEngage:
                     Engage();
@@ -1299,14 +1297,13 @@ struct npc_westfall_vision_of_the_past : public ScriptedAI
                     break;
                 case EventVictory:
                     if (Creature* warrior = Adventurer(0))
-                        warrior->AI()->Talk(TextWarriorVictory);
+                        SceneTalk(warrior, TextWarriorVictory);
                     else
                         TC_LOG_INFO("server.scripts", "Vision of the Past {}: no Alliance Warrior alive for the victory line", me->GetGUID().ToString());
                     _events.ScheduleEvent(EventReturnLine, 5s);
                     break;
                 case EventReturnLine:
-                    if (Creature* warrior = Adventurer(0))
-                        warrior->AI()->Talk(TextWarriorReturn);
+                    SceneTalk(Adventurer(0), TextWarriorReturn);
                     _events.ScheduleEvent(EventLeave, 4s);
                     break;
                 case EventLeave:
@@ -1328,7 +1325,7 @@ struct npc_westfall_vision_of_the_past : public ScriptedAI
                     {
                         if (Creature* edwin = ObjectAccessor::GetCreature(*me, _edwinGUID))
                             vanessa->SetFacingToObject(edwin);
-                        vanessa->AI()->Talk(TextVanessaDaddy);
+                        SceneTalk(vanessa, TextVanessaDaddy);
                     }
                     _events.ScheduleEvent(EventCredit, 6s);
                     break;
@@ -1369,6 +1366,16 @@ struct npc_westfall_vision_of_the_past : public ScriptedAI
     }
 
 private:
+    // The scene's lines, each logged with its BroadcastText so the order is visible in Server.log.
+    void SceneTalk(Creature* speaker, uint8 group, WorldObject const* whisperTarget = nullptr)
+    {
+        if (!speaker)
+            return;
+        speaker->AI()->Talk(group, whisperTarget);
+        TC_LOG_INFO("server.scripts", "Vision of the Past {}: {} ({}) says text group {}", me->GetGUID().ToString(), speaker->GetName(),
+            speaker->GetEntry(), group);
+    }
+
     Creature* Adventurer(std::size_t index) const
     {
         Creature* adventurer = ObjectAccessor::GetCreature(*me, _adventurers[index]);
