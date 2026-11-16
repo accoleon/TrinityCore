@@ -31,6 +31,9 @@ EndScriptData */
 #include "BotGuideCondition.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
+#include "BotTimeline.h"
+#include "GameTime.h"
+#include "Group.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
@@ -635,6 +638,8 @@ public:
             { "enemycast", HandleBotsEnemyCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // Item 995: the console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
             { "enemyhp", HandleBotsEnemyHpCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            // Item 1033: the party enemy ability timeline.
+            { "timeline", HandleBotsTimelineCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
             { "wedge", HandleBotsWedgeCommand, rbac::RBAC_PERM_COMMAND_BOTS_WEDGE, Console::Yes },
@@ -1408,6 +1413,24 @@ public:
     // .bots enemyhp <bot> <creatureEntry> <pct> (item 995): the nearest alive creature of <creatureEntry>
     // within 100 yd of the bot is set to <pct> of its health - the console has no selection for
     // `.damage`. The health is set, not dealt, so the creature's drain rate is the party's own damage.
+    // .bots timeline <player> (item 1033): the party's current enemy ability timeline - every entry's fields,
+    // each member's survival projection and deliverable healing - as one Server.log line (and the reply).
+    static bool HandleBotsTimelineCommand(ChatHandler* handler, std::string_view playerName)
+    {
+        Player* player = ObjectAccessor::FindConnectedPlayerByName(playerName);
+        if (!player)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Player '{}' is not online.", playerName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        ObjectGuid const key = player->GetGroup() ? player->GetGroup()->GetGUID() : player->GetGUID();
+        std::string const text = sBotTimeline->Describe(sBotTimeline->ListsFor(key), GameTime::GetGameTimeMS());
+        TC_LOG_INFO("bots", "{} (party of '{}')", text, player->GetName());
+        handler->SendSysMessage(text);
+        return true;
+    }
+
     static bool HandleBotsEnemyHpCommand(ChatHandler* handler, std::string_view botName, uint32 entry, float pct)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);

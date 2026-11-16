@@ -27,6 +27,7 @@
 #include "BattlePetMgr.h"
 #include "BotCombatMetrics.h"
 #include "BotHealPredict.h"
+#include "BotTimeline.h"
 #include "BotRotationMgr.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
@@ -1091,6 +1092,10 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
         sBotHealPredict->OnDamage(victim, killed ? health : damageTaken);
     if (damagetype == SPELL_DIRECT_DAMAGE && spellProto && sBotHealPredict->IsIncomingEnabled())
         sBotHealPredict->OnEnemySpellHit(attacker, victim, spellProto,
+            uint64(damage) + (cleanDamage ? cleanDamage->absorbed_damage : 0));
+    // Item 1033: the same hit (and periodic ticks, melee swings) credited to its cast instance.
+    if (sBotHealPredict->IsIncomingEnabled())
+        sBotHealPredict->OnEnemyDamage(attacker, victim, spellProto, int32(damagetype),
             uint64(damage) + (cleanDamage ? cleanDamage->absorbed_damage : 0));
 
     if (spellProto && spellProto->HasAttribute(SPELL_ATTR3_NO_DURABILITY_LOSS))
@@ -6694,6 +6699,9 @@ void Unit::SetCharm(Unit* charm, bool apply)
     // The healer's projected-health window (item 766): the effective gain, overheal excluded.
     if (gain > 0 && sBotHealPredict->IsEnabled() && victim->IsPlayer())
         sBotHealPredict->OnHeal(victim, uint64(gain));
+    // Item 1033: the healing a player healer delivered, per healer and target (the survival projection's measured healing).
+    if (gain > 0 && healer && healer->IsPlayer() && victim->IsPlayer() && sBotTimeline->IsEnabled())
+        sBotTimeline->OnHealDone(healer->GetGUID(), victim->GetGUID(), uint64(gain));
 }
 
 bool Unit::IsMagnet() const

@@ -20,6 +20,7 @@
 #include "AzeriteEmpoweredItem.h"
 #include "Battlefield.h"
 #include "BattlefieldMgr.h"
+#include "BotHealPredict.h"
 #include "Battleground.h"
 #include "BattlePetMgr.h"
 #include "BotAI.h"
@@ -2954,7 +2955,9 @@ void Spell::TargetInfo::DoDamageAndTriggers(Spell* spell)
                 if (spell->m_spellInfo->Id == 31935 && caster->IsPlayer()) // GCDiag
                     TC_LOG_INFO("server.worldserver", "GCDiag as-damage 31935: {} damage {} aura85416 {}", caster->GetName(), damageInfo.damage, caster->HasAura(85416)); // GCDiag
 
+                sBotHealPredict->SetHitSpell(spell);
                 caster->DealSpellDamage(&damageInfo, true);
+                sBotHealPredict->SetHitSpell(nullptr);
 
                 // Send log damage message to client
                 caster->SendSpellNonMeleeDamageLog(&damageInfo);
@@ -3722,6 +3725,7 @@ void Spell::cancel(SpellCastResult result /*= SPELL_FAILED_INTERRUPTED*/, Option
 
 void Spell::cast(bool skipCheck)
 {
+    sBotHealPredict->NoteCast(this);    // item 1033: a creature's cast root, for its triggered hits
     Player* modOwner = m_caster->GetSpellModOwner();
     Spell* lastSpellMod = nullptr;
     if (modOwner)

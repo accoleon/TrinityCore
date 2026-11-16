@@ -22,7 +22,11 @@
 #include "GameTime.h"
 #include "Log.h"
 #include "Map.h"
+#include "ObjectAccessor.h"
+#include "Spell.h"
+#include "SpellAuraDefines.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "StringFormat.h"
 #include "Unit.h"
 #include <algorithm>
@@ -82,6 +86,171 @@ void BotHealPredict::OnEnemySpellHit(Unit const* attacker, Unit const* victim, S
     row.Dirty = true;
 }
 
+namespace
+{
+    thread_local Spell const* tlHitSpell = nullptr;
+    constexpr uint32 CAST_ROOT_KEEP_MS = 30000;
+
+    // The period of the spell's periodic damage aura (0: none).
+    uint32 PeriodicDamagePeriodMs(SpellInfo const* info)
+    {
+        uint32 period = 0;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH
+                || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT))
+                period = std::max<uint32>(period, effect.ApplyAuraPeriod ? effect.ApplyAuraPeriod : 1000);
+        return period;
+    }
+}
+
+void BotHealPredict::SetHitSpell(Spell const* spell)
+{
+    tlHitSpell = spell;
+}
+
+void BotHealPredict::NoteCast(Spell const* spell)
+{
+    if (!IsIncomingEnabled() || !spell)
+        return;
+    Unit const* const caster = spell->GetCaster() ? spell->GetCaster()->ToUnit() : nullptr;
+    if (!caster || !caster->IsCreature() || caster->IsControlledByPlayer())
+        return;
+    uint32 const now = GameTime::GetGameTimeMS();
+    uint32 root = spell->GetSpellInfo()->Id;
+    if (SpellInfo const* const aura = spell->GetTriggeredByAuraSpell())
+        root = aura->Id;
+    std::lock_guard<std::mutex> lock(_rootLock);
+    if (!spell->m_originalCastId.IsEmpty() && spell->m_originalCastId != spell->m_castId)
+        if (auto const parent = _roots.find(spell->m_originalCastId); parent != _roots.end())
+            root = parent->second.first;
+    if (_roots.size() > 256)
+        std::erase_if(_roots, [now](auto const& e) { return now - e.second.second > CAST_ROOT_KEEP_MS; });
+    _roots[spell->m_castId] = { root, now };
+}
+
+uint32 BotHealPredict::RootOf(Spell const* spell) const
+{
+    if (!spell)
+        return 0;
+    if (SpellInfo const* const aura = spell->GetTriggeredByAuraSpell())
+        return aura->Id;
+    std::lock_guard<std::mutex> lock(_rootLock);
+    auto const found = _roots.find(spell->m_castId);
+    return found != _roots.end() ? found->second.first : spell->GetSpellInfo()->Id;
+}
+
+void BotHealPredict::OnEnemyDamage(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount)
+{
+    if (!IsIncomingEnabled() || !attacker || !victim || !amount || !attacker->IsCreature() || attacker->IsControlledByPlayer()
+        || !victim->IsPlayer() || !attacker->GetMap())
+        return;
+
+    // The spell this damage is credited to: 0 = a melee swing.
+    uint32 credit = 0;
+    bool buildsUp = false;      // the cast can hit again (a periodic aura, a triggered hit)
+    uint32 periodMs = 0;
+    if (damageType == DIRECT_DAMAGE && !spell)
+        credit = 0;
+    else if (damageType == DOT && spell)
+    {
+        credit = spell->Id;
+        buildsUp = true;
+        periodMs = PeriodicDamagePeriodMs(spell);
+    }
+    else if (damageType == SPELL_DIRECT_DAMAGE && spell)
+    {
+        credit = tlHitSpell && tlHitSpell->GetSpellInfo() == spell ? RootOf(tlHitSpell) : spell->Id;
+        SpellInfo const* const root = credit == spell->Id ? spell : sSpellMgr->GetSpellInfo(credit, attacker->GetMap()->GetDifficultyID());
+        periodMs = root ? PeriodicDamagePeriodMs(root) : 0;
+        buildsUp = credit != spell->Id || periodMs;
+    }
+    else
+        return;
+
+    uint32 const now = GameTime::GetGameTimeMS();
+    uint8 const difficulty = uint8(attacker->GetMap()->GetDifficultyID());
+    if (!buildsUp)
+    {
+        // One swing or one direct hit is a whole cast.
+        CastInstance single;
+        single.Entry = attacker->GetEntry();
+        single.SpellId = credit;
+        single.Difficulty = difficulty;
+        single.FirstMs = single.LastMs = now;
+        single.Hits = 1;
+        single.Damage = amount;
+        std::unique_lock<std::shared_mutex> lock(_learnedLock);
+        CloseInstance(single);
+        return;
+    }
+
+    InstanceKey const key(attacker->GetGUID(), credit, victim->GetGUID());
+    std::unique_lock<std::shared_mutex> lock(_learnedLock);
+    CastInstance& instance = _instances[key];
+    if (instance.Hits && now - instance.LastMs > instance.IdleMs)
+    {
+        CloseInstance(instance);
+        instance = CastInstance();
+    }
+    if (!instance.Hits)
+    {
+        instance.Entry = attacker->GetEntry();
+        instance.SpellId = credit;
+        instance.Difficulty = difficulty;
+        instance.FirstMs = now;
+        instance.PeriodMs = periodMs;
+        instance.IdleMs = std::max<uint32>(2500, periodMs + periodMs / 2 + 500);
+    }
+    instance.LastMs = now;
+    ++instance.Hits;
+    instance.Damage += amount;
+}
+
+void BotHealPredict::CloseInstance(CastInstance const& instance)
+{
+    // Under _learnedLock.
+    LearnedRow& row = _learned[LearnedKey(instance.Entry, instance.SpellId, instance.Difficulty)];
+    ++row.Casts;
+    double const weight = double(std::min(row.Casts, LEARNED_WINDOW_HITS));
+    // A periodic cast lasts to the end of its last period.
+    double const duration = double(instance.LastMs - instance.FirstMs) + (instance.Hits > 1 ? double(instance.PeriodMs) : 0.0);
+    row.CastDamage += (double(instance.Damage) - row.CastDamage) / weight;
+    row.CastHits += (double(instance.Hits) - row.CastHits) / weight;
+    row.CastMs += (duration - row.CastMs) / weight;
+    row.Dirty = true;
+}
+
+void BotHealPredict::SweepCasts()
+{
+    if (!IsIncomingEnabled())
+        return;
+    uint32 const now = GameTime::GetGameTimeMS();
+    std::unique_lock<std::shared_mutex> lock(_learnedLock);
+    for (auto it = _instances.begin(); it != _instances.end();)
+    {
+        if (now - it->second.LastMs > it->second.IdleMs)
+        {
+            CloseInstance(it->second);
+            it = _instances.erase(it);
+        }
+        else
+            ++it;
+    }
+}
+
+bool BotHealPredict::LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const
+{
+    std::shared_lock<std::shared_mutex> lock(_learnedLock);
+    auto const itr = _learned.find(LearnedKey(entry, spellId, difficulty));
+    if (itr == _learned.end() || !itr->second.Casts)
+        return false;
+    total = float(itr->second.CastDamage);
+    hits = float(itr->second.CastHits);
+    durationMs = float(itr->second.CastMs);
+    casts = itr->second.Casts;
+    return true;
+}
+
 bool BotHealPredict::Learned(uint32 entry, uint32 spellId, uint8 difficulty, float& average, uint32& hits) const
 {
     std::shared_lock<std::shared_mutex> lock(_learnedLock);
@@ -99,7 +268,7 @@ void BotHealPredict::LoadLearned()
     {
         std::unique_lock<std::shared_mutex> lock(_learnedLock);
         _learned.clear();
-        if (QueryResult result = CharacterDatabase.Query("SELECT entry, spell_id, difficulty, avg_damage, hits FROM bot_enemy_spell_damage"))
+        if (QueryResult result = CharacterDatabase.Query("SELECT entry, spell_id, difficulty, avg_damage, hits, avg_cast_damage, avg_cast_hits, avg_cast_ms, casts FROM bot_enemy_spell_damage"))
         {
             do
             {
@@ -107,6 +276,10 @@ void BotHealPredict::LoadLearned()
                 LearnedRow& row = _learned[LearnedKey(fields[0].GetUInt32(), fields[1].GetUInt32(), fields[2].GetUInt8())];
                 row.Average = fields[3].GetDouble();
                 row.Hits = fields[4].GetUInt32();
+                row.CastDamage = fields[5].GetDouble();
+                row.CastHits = fields[6].GetDouble();
+                row.CastMs = fields[7].GetDouble();
+                row.Casts = fields[8].GetUInt32();
                 ++count;
             } while (result->NextRow());
         }
@@ -155,6 +328,13 @@ void BotHealPredict::FlushLearned(bool direct)
     std::vector<std::pair<LearnedKey, LearnedRow>> dirty;
     {
         std::unique_lock<std::shared_mutex> lock(_learnedLock);
+        if (direct)
+        {
+            // Item 1033: the cast instances still open are closed before the shutdown write.
+            for (auto const& [instanceKey, instance] : _instances)
+                CloseInstance(instance);
+            _instances.clear();
+        }
         for (auto& [key, row] : _learned)
             if (row.Dirty)
             {
@@ -168,9 +348,12 @@ void BotHealPredict::FlushLearned(bool direct)
     CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
     for (auto const& [key, row] : dirty)
         trans->Append(Trinity::StringFormat(
-            "INSERT INTO bot_enemy_spell_damage (entry, spell_id, difficulty, avg_damage, hits) VALUES ({}, {}, {}, {:.2f}, {}) "
-            "ON DUPLICATE KEY UPDATE avg_damage = VALUES(avg_damage), hits = VALUES(hits)",
-            std::get<0>(key), std::get<1>(key), uint32(std::get<2>(key)), row.Average, row.Hits).c_str());
+            "INSERT INTO bot_enemy_spell_damage (entry, spell_id, difficulty, avg_damage, hits, avg_cast_damage, avg_cast_hits, avg_cast_ms, casts) "
+            "VALUES ({}, {}, {}, {:.2f}, {}, {:.2f}, {:.3f}, {:.1f}, {}) "
+            "ON DUPLICATE KEY UPDATE avg_damage = VALUES(avg_damage), hits = VALUES(hits), avg_cast_damage = VALUES(avg_cast_damage), "
+            "avg_cast_hits = VALUES(avg_cast_hits), avg_cast_ms = VALUES(avg_cast_ms), casts = VALUES(casts)",
+            std::get<0>(key), std::get<1>(key), uint32(std::get<2>(key)), row.Average, row.Hits, row.CastDamage, row.CastHits, row.CastMs,
+            row.Casts).c_str());
     if (direct)
         CharacterDatabase.DirectCommitTransaction(trans);
     else
@@ -212,6 +395,12 @@ void BotHealPredict::Update(uint32 diff)
 
     if (!IsIncomingEnabled())
         return;
+    _sweepTimer += diff;
+    if (_sweepTimer >= 1000)
+    {
+        _sweepTimer = 0;
+        SweepCasts();
+    }
     _flushTimer += diff;
     if (_flushTimer < LEARNED_FLUSH_MS)
         return;

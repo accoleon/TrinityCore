@@ -29,6 +29,7 @@
 #include <unordered_map>
 #include <vector>
 
+class Spell;
 class SpellInfo;
 class Unit;
 
@@ -105,6 +106,23 @@ public:
     void OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount);
     /// The learned average per hit and the hit count; false while the key was never seen.
     bool Learned(uint32 entry, uint32 spellId, uint8 difficulty, float& average, uint32& hits) const;
+    /// Item 1033: every damage an engaged creature does a player through `Unit::DealDamage` (direct,
+    /// periodic tick, melee), credited to its cast instance: a periodic tick to the aura's spell, a
+    /// triggered spell's hit to the cast that triggered it, a melee swing to spell id 0. A cast instance
+    /// (caster, spell, victim) closes when it has been idle for longer than its period and then updates
+    /// the (entry, spell, difficulty) row's per-cast averages. The per-hit average of `OnEnemySpellHit`
+    /// is unchanged.
+    void OnEnemyDamage(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount);
+    /// The learned per-cast average for one (entry, spell, difficulty): the total damage on one victim,
+    /// the hits and the duration (ms) of one cast; false while no cast instance closed.
+    bool LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const;
+    /// A creature's cast starting (`Spell::cast`): remembers the cast's root spell so a spell it triggers
+    /// is credited to it.
+    void NoteCast(Spell const* spell);
+    /// The spell whose hit is being dealt on this thread (`Spell::DoDamageAndTriggers`), null outside it.
+    static void SetHitSpell(Spell const* spell);
+    /// Close the cast instances that have been idle (world thread, once a second).
+    void SweepCasts();
     /// Read `characters.bot_enemy_spell_damage` (boot).
     void LoadLearned();
     /// Write every changed row (periodic from `BotMgr::Update`, and at shutdown with \a direct).
@@ -153,12 +171,36 @@ private:
         double Average = 0.0;
         uint32 Hits = 0;
         bool Dirty = false;
+        // Item 1033: the per-cast averages (moving average over the last 20 casts).
+        double CastDamage = 0.0;
+        double CastHits = 0.0;
+        double CastMs = 0.0;
+        uint32 Casts = 0;
     };
+    struct CastInstance
+    {
+        uint32 Entry = 0;
+        uint32 SpellId = 0;
+        uint8 Difficulty = 0;
+        uint32 FirstMs = 0;
+        uint32 LastMs = 0;
+        uint32 PeriodMs = 0;
+        uint32 IdleMs = 0;
+        uint32 Hits = 0;
+        uint64 Damage = 0;
+    };
+    using InstanceKey = std::tuple<ObjectGuid, uint32, ObjectGuid>;
+    void CloseInstance(CastInstance const& instance);
+    uint32 RootOf(Spell const* spell) const;
+    mutable std::mutex _rootLock;
+    std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> _roots;   // cast id -> (root spell, ms)
+    std::map<InstanceKey, CastInstance> _instances;                     // under _learnedLock
     using LearnedKey = std::tuple<uint32, uint32, uint8>;
     bool _incoming = true;
     std::array<uint32, 3> _leadMs = { 2500, 4000, 2000 };
     uint32 _flushTimer = 0;
     uint32 _pruneTimer = 0;
+    uint32 _sweepTimer = 0;
     mutable std::shared_mutex _learnedLock;
     std::map<LearnedKey, LearnedRow> _learned;
 

@@ -835,6 +835,11 @@ public:
         uint32 sumWithinMs = std::numeric_limits<uint32>::max()) const;
 
 private:
+    /// Item 1033: item 995's per-call computation (the enemy set and `CollectPredictedCasts` per reader),
+    /// the path `Bot.Timeline.Enable = 0` keeps.
+    float IncomingCastPctLegacy(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out,
+        uint32 sumWithinMs) const;
+
     /// Item 995: one `Combat.heal.enemy_timer` event per predicted cast and healer - the caster, its SmartAI
     /// event, the time to the cast and to its hit, and each party member it lands on with its share.
     void LogPredictedCast(Player const* bot, Unit* caster, uint32 spellId, char const* source, uint32 eventId,
