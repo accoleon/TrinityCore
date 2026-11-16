@@ -28,7 +28,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (42680, 0, 0, 1, 54, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Shadowy Figure - On just summoned - Set react state passive'),
 (42680, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 144, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Shadowy Figure - Linked - Set immune to players'),
 (42680, 0, 2, 3, 61, 0, 100, 0, 0, 0, 0, 0, 0, 145, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Shadowy Figure - Linked - Set immune to NPCs'),
-(42680, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 80, 4268000, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Shadowy Figure - Linked - Run the Moonbrook Rally speech'),
+(42680, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 80, 4268000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Shadowy Figure - Linked - Run the Moonbrook Rally speech'),
 (4268000, 9, 0, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Shadowy Figure - Rally - Talk 0 to summoner (The rally is about to begin!)'),
 (4268000, 9, 1, 0, 0, 0, 100, 0, 2000, 2000, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Shadowy Figure - Rally - Talk 1 to summoner'),
 (4268000, 9, 2, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Shadowy Figure - Rally - Talk 2 to summoner'),
