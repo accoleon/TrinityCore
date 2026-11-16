@@ -1,0 +1,6 @@
+# Item 1037: Heroic Leap 6544 jump_charge_params 1912 and its migrations
+db world "SELECT COUNT(*) FROM jump_charge_params WHERE id=1912 AND triggerSpellId=52174 AND ABS(speed-0.616)<0.0001 AND minHeight=6" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_16_05_world_heroic_leap_jump_charge_params.sql' AND state='RELEASED'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_16_05_characters_bot_rotation_fury_heroic_leap.sql' AND state='RELEASED'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=72 AND rotation LIKE '%cast 6544 victim%'" == 1
+log Server.log "Applying update .*heroic_leap_jump_charge_params" >= 1
