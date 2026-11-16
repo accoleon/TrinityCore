@@ -3045,9 +3045,11 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
             return a.MembersSeen > b.MembersSeen;
         if (a.EnemySeen != b.EnemySeen)
             return a.EnemySeen;
-        float const wa = a.Walk >= 0.0f ? a.Walk : a.Straight;
-        float const wb = b.Walk >= 0.0f ? b.Walk : b.Straight;
-        if (std::fabs(wa - wb) > 1.0f)
+        // Whole yards, so walks within the same yard tie on a transitive key (`std::sort` needs a strict weak
+        // ordering; a "within 1 yd" tolerance is not one).
+        int32 const wa = int32(a.Walk >= 0.0f ? a.Walk : a.Straight);
+        int32 const wb = int32(b.Walk >= 0.0f ? b.Walk : b.Straight);
+        if (wa != wb)
             return wa < wb;
         return a.Melee < b.Melee;
     };
