@@ -16,6 +16,7 @@
  */
 
 #include "BotLfgMgr.h"
+#include "TemporarySummon.h"
 #include "BotEventLog.h"
 #include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
@@ -1607,10 +1608,13 @@ void BotLfgMgr::CheckBotsLeftInInstances()
 
         ParkedBot& watch = _parkedBots[info.Guid];
         std::array<float, 3> const position = { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() };
-        // Item 1069: a seated bot is driven by its vehicle even while the vehicle stands (a questing bot's vision in the
-        // Deadmines: 26320's Vision of the Past holds over Ironclad Cove for its scene, and the bot was sent home mid-scene).
+        // Item 1069: a bot seated in the scene vehicle it summoned itself (26320's Incense Burner summons the Vision of the
+        // Past, which holds over Ironclad Cove for its scene; the bot was sent home mid-scene) is driven by that scene.
+        // Any other seat keeps the position rule: a broken vehicle or one that never ejects is not a reason to stay.
+        Unit const* const seat = bot->GetVehicleBase();
+        bool const ownScene = seat && seat->IsSummon() && seat->ToTempSummon()->GetSummonerGUID() == bot->GetGUID();
         bool const moved = watch.SinceMs
-            && (bot->GetVehicle()
+            && (ownScene
                 || std::fabs(position[0] - watch.Position[0]) > 0.5f
                 || std::fabs(position[1] - watch.Position[1]) > 0.5f
                 || std::fabs(position[2] - watch.Position[2]) > 0.5f);
