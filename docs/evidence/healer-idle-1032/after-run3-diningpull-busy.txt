@@ -1,0 +1,18 @@
+bot Korban (guid 13) run 3
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1794848706581      3.9     1.5    38%     0    0    1 False evade
+           gap    1511 ms +2.4s: SPELL_FAILED_LINE_OF_SIGHT 2.3s, no_rule_matched (moving) 0.1s | refused 47540:SPELL_FAILED_LINE_OF_SIGHT 585:SPELL_FAILED_LINE_OF_SIGHT 589:SPELL_FAILED_LINE_OF_SIGHT 8092:SPELL_FAILED_LINE_OF_SIGHT
+       2  1794848804045     30.9    20.7    67%     9    6    1  True died
+           gap   14734 ms +3.7s: SPELL_FAILED_MOVING 3.6s, no_rule_matched (moving) 0.1s
+           gap   23498 ms +4.1s: SPELL_FAILED_MOVING 4.1s
+       3  1794848858110     18.4    10.6    58%     4    2    0  True died
+           gap    1491 ms +5.3s: SPELL_FAILED_LINE_OF_SIGHT 5.2s, no_rule_matched (moving) 0.1s
+           gap   16648 ms +1.8s: SPELL_FAILED_MOVING 1.7s, no_rule_matched (moving) 0.1s
+       4  1794848882416      4.3     3.0    69%     0    0    1  True died
+
+TOTAL windows 4 alive 57.6s busy 35.8s share 62.1%; casts heal 13 damage 8 other 3; died in 3
+idle attribution (gaps > GCD):
+      9.4s    3 gap(s)  SPELL_FAILED_MOVING
+      7.6s    2 gap(s)  SPELL_FAILED_LINE_OF_SIGHT
+      0.5s    4 gap(s)  no_rule_matched (moving)
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
