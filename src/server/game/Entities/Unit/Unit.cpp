@@ -1094,7 +1094,7 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
         sBotHealPredict->OnEnemySpellHit(attacker, victim, spellProto,
             uint64(damage) + (cleanDamage ? cleanDamage->absorbed_damage : 0));
     // Item 1033: the same hit (and periodic ticks, melee swings) credited to its cast instance.
-    if (sBotHealPredict->IsIncomingEnabled())
+    if (damagetype != DOT && sBotHealPredict->IsIncomingEnabled())
         sBotHealPredict->OnEnemyDamage(attacker, victim, spellProto, int32(damagetype),
             uint64(damage) + (cleanDamage ? cleanDamage->absorbed_damage : 0));
 

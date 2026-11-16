@@ -18,6 +18,7 @@
 #include "SpellAuraEffects.h"
 #include "Battlefield.h"
 #include "BotCombatMetrics.h"
+#include "BotHealPredict.h"
 #include "BattlefieldMgr.h"
 #include "Battleground.h"
 #include "BattlegroundPackets.h"
@@ -5986,6 +5987,8 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
     if (sBotCombatMetrics->IsSpellHitsEnabled())
         sBotCombatMetrics->OnSpellHit(caster, target, GetId(), damage, absorb, resist, 0, crit, "periodic");
 
+    // Item 1033: the tick credited to its cast, before absorbs (what a shield has to soak).
+    sBotHealPredict->OnEnemyDamage(caster, target, GetSpellInfo(), int32(DOT), uint64(damage) + absorb);
     Unit::DealDamage(caster, target, damage, &cleanDamage, DOT, GetSpellInfo()->GetSchoolMask(), GetSpellInfo(), true);
 
     Unit::ProcSkillsAndAuras(caster, target, procAttacker, procVictim, PROC_SPELL_TYPE_DAMAGE, PROC_SPELL_PHASE_HIT, hitMask, nullptr, &damageInfo, nullptr);
@@ -6077,6 +6080,7 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
     if (sBotCombatMetrics->IsSpellHitsEnabled())
         sBotCombatMetrics->OnSpellHit(caster, target, GetId(), damage, absorb, resist, 0, crit, "periodic");
 
+    sBotHealPredict->OnEnemyDamage(caster, target, GetSpellInfo(), int32(DOT), damage);
     int32 new_damage = Unit::DealDamage(caster, target, damage, &cleanDamage, DOT, GetSpellInfo()->GetSchoolMask(), GetSpellInfo(), false);
     Unit::ProcSkillsAndAuras(caster, target, procAttacker, procVictim, PROC_SPELL_TYPE_DAMAGE, PROC_SPELL_PHASE_HIT, hitMask, nullptr, &damageInfo, nullptr);
 
