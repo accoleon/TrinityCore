@@ -9945,6 +9945,15 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         return false;
     }
 
+    // Item 1069: a seated bot plans no trip (StartStepTravel's rule): 79620 credits 26320 over Ironclad Cove, three
+    // seconds before the Vision of the Past sets its passenger down at the entrance, and the next row's cross-map trip
+    // was planned from the cove, seated. The ride's end is where the trip starts.
+    if (bot->GetVehicle())
+    {
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
     // Give up on this guide and follow one on the bot's own map instead (the
     // pre-cross-map-travel rule): a bot must not walk after coordinates it can
     // never reach. `why` is what the ledger records, so the missing mode is

@@ -422,7 +422,12 @@ bool BotRouter::LoadTables(std::string& error)
         _nodes[ai].Out.push_back({ bi, portalLike, ei, 0.0f, false });
         // A clicked or talked-to creature, an areatrigger and a dungeon entrance sit at the source: only a portal
         // gameobject, a flight and a walk link run from their far end (item 748's executor rule).
-        if (twoWay && (walkLink || kind == 1 || kind == 11))
+        // Item 1069: and a two-way dungeon entrance by areatrigger (Deadmines 78): its far end is the instance, whose own
+        // exit trigger (119) the executor walks into on the reverse hop (BotTravelMgr's kind 10 reverse). Without it a
+        // guide bot that entered the Deadmines for 26320 had no route out (no_route, stop).
+        MapEntry const* const farMap = sMapStore.LookupEntry(_nodes[bi].Map);
+        bool const instanceExit = kind == 10 && shape.RefType == 4 && farMap && farMap->Instanceable();
+        if (twoWay && (walkLink || kind == 1 || kind == 11 || instanceExit))
             _nodes[bi].Out.push_back({ ai, portalLike, ei, 0.0f, true });
         if (walkLink)
         {
