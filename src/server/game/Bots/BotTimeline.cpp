@@ -198,7 +198,8 @@ void BotTimeline::Publish(ListPtr list)
             BotEvent("Debug", "timeline", "sample").By("framework").UInt("party", list->Key.GetCounter()).Str("member", member.Name)
                     .UInt("built_ms", list->BuiltMs).UInt("horizon_ms", _horizonMs).Real("projected_pct", member.ProjectionPct)
                     .Real("lowest_pct", member.LowestPct).Real("hp_pct", double(member.Health) * 100.0 / double(std::max<uint64>(1, member.MaxHealth)))
-                    .Bool("deadly", member.Deadly).Str("healing_source", member.HealSource).Real("healing", member.Healing).Emit();
+                    .Bool("deadly", member.Deadly).Str("healing_source", member.HealSource).Real("healing", member.Healing)
+                    .Str("heal_parts", PartsText(member)).Emit();
 
     for (uint32 index : emitDeadly)
     {
