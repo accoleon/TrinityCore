@@ -3010,7 +3010,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             _bandLosTarget = target->GetGUID();
             _bandLosMinRange = 0.0f;
         }
-        if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING) && getMSTime() >= _nextBandLosMs
+        // Only inside the band's far edge: a bot further out is the approach chase's (below), and a walk
+        // back from a graveyard is not a stand.
+        if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING) && range <= maxRange && getMSTime() >= _nextBandLosMs
             && !me->IsWithinLOSInMap(target) && TakeBandLineOfSight(target, maxRange))
             return;
         if (_bandLosMinRange > 0.0f)
