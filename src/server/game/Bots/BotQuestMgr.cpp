@@ -9254,7 +9254,10 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
 
     // Item 472: a mounted bot with a flying capability takes the air leg - unless the step is
     // `|notravel` (item 798: a goal inside a cave floor is walked in from its mouth).
-    bool const noTravel = state.Route && state.Step < state.Route->Steps.size() && state.Route->Steps[state.Step].NoTravel;
+    // Item 1069: or `|walk` - the step's own trip is walked too ('Enter the building |walk': a flight to its doorway landed
+    // on the roof above it). The walk-in-first leg to such a row runs under a later step and may still fly.
+    BotGuideStep const* const current = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
+    bool const noTravel = current && (current->NoTravel || current->ForceWalk);
     if (allowFly && !noTravel && sBotTravelMgr->TryFlyTo(bot, x, y, z))
     {
         state.HasMoveTarget = true;

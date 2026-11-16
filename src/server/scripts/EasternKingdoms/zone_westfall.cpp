@@ -22,6 +22,9 @@
 #include "Group.h"
 #include "Log.h"
 #include "Map.h"
+#include "MotionMaster.h"
+#include "PhasingHandler.h"
+#include "WaypointDefines.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
@@ -31,6 +34,7 @@
 #include "SpellScript.h"
 #include "SharedDefines.h"
 #include "TemporarySummon.h"
+#include <array>
 
 namespace Scripts::EasternKingdoms::Westfall
 {
@@ -1096,6 +1100,461 @@ private:
     EventMap _events;
     ObjectGuid _eventInvokerGUID;
 };
+
+// 42693 - Vision of the Past (quest 26320 "A Vision of the Past")
+// Item 58147 casts 79586 at the spell focus 204039 in the Deadmines entrance: it summons this vehicle and seats the
+// caster with 79587 (control vehicle, screen effect 765, phase 231). The vehicle carries the passenger to Ironclad
+// Cove five years ago: five Alliance adventurers kill Edwin VanCleef, the party leaves, young Vanessa VanCleef finds
+// his body; the passenger is credited with 79620 (SPELL_EFFECT_QUEST_COMPLETE 26320) and set down at the entrance.
+// The victory and leave lines follow Edwin's death (SummonedCreatureDies); a fight that has not ended by FightLimit
+// ends with Edwin's death too, and a scene that has not credited by SceneLimit credits and returns.
+namespace VisionOfThePast
+{
+    static constexpr uint32 Edwin = 639;
+    static constexpr uint32 Vanessa = 42371;
+    static constexpr uint32 Warrior = 42699;
+    static constexpr uint32 Rogue = 42700;
+    static constexpr uint32 Hunter = 42701;
+    static constexpr uint32 Mage = 42702;
+    static constexpr uint32 Priest = 42703;
+    static constexpr uint32 DefiasBlackguard = 636;     // Edwin's 5200 "VanCleef's Allies"
+
+    static constexpr uint32 SpellCredit = 79620;
+    static constexpr uint32 SpellPowerWordFortitude = 13864;
+    static constexpr uint32 QuestVisionOfThePast = 26320;
+    static constexpr uint32 PhaseVision = 231;          // 79587 effect 2 (SPELL_AURA_PHASE) on the passenger
+    static constexpr uint32 FactionVisionDefias = 1771; // FactionTemplate 1771: enemy of 1770, the adventurers' faction
+    static constexpr uint32 PathId = 4269300;
+
+    static constexpr uint8 TextVisionIntro = 0;
+    static constexpr uint8 TextWarriorNowhere = 0;
+    static constexpr uint8 TextWarriorFaceUs = 1;
+    static constexpr uint8 TextWarriorVictory = 2;
+    static constexpr uint8 TextWarriorReturn = 3;
+    static constexpr uint8 TextVanessaDaddy = 0;
+
+    enum SceneEvents : uint32
+    {
+        EventTeleport = 1,
+        EventStartPath,
+        EventSummon,
+        EventTaunt0,
+        EventTaunt1,
+        EventEngage,
+        EventFightCheck,
+        EventFightLimit,
+        EventVictory,
+        EventReturnLine,
+        EventLeave,
+        EventVanessa,
+        EventVanessaTalk,
+        EventCredit,
+        EventReturn,
+        EventEject,
+        EventSceneLimit,
+    };
+
+    static constexpr Position EntryPosition = { -97.6376f, -690.562f, 24.3914f };
+    static constexpr Position LeavePosition = { -19.5636f, -377.193f, 60.8038f };
+    static constexpr Position EdwinPosition = { -86.0902f, -819.3812f, 39.3065f, 6.176f };
+    static constexpr Position AdventurerSpawn = { -47.6163f, -808.856f, 42.8273f };
+    static constexpr Position WarriorForward = { -64.4392f, -819.938f, 41.2188f };
+    static constexpr Position AdventurersLeave = { -68.508f, -898.203f, 14.2018f };
+    // Where the ranged adventurers stand behind the warrior (the reference script read them from bunny spawns).
+    static constexpr Position MageStand = { -58.5f, -813.5f, 41.9f };
+    static constexpr Position PriestStand = { -58.5f, -826.0f, 41.9f };
+    static constexpr Position HunterStand = { -55.0f, -819.5f, 42.2f };
+
+    static constexpr std::array<uint32, 5> AdventurerEntries = { Warrior, Rogue, Hunter, Mage, Priest };
+}
+
+struct npc_westfall_vision_of_the_past : public ScriptedAI
+{
+    npc_westfall_vision_of_the_past(Creature* creature) : ScriptedAI(creature), _summons(creature) { }
+
+    void InitializeAI() override
+    {
+        me->SetCanFly(true);
+        me->SetDisableGravity(true);
+        me->SetReactState(REACT_PASSIVE);
+        me->SetImmuneToAll(true);
+    }
+
+    // The passenger's control (79587, SPELL_AURA_CONTROL_VEHICLE) charms the vehicle: keep this AI (the default
+    // schedules the possessed AI and the scene would stop).
+    void OnCharmed(bool /*isNew*/) override { }
+
+    void JustSummoned(Creature* summon) override
+    {
+        _summons.Summon(summon);
+    }
+
+    void PassengerBoarded(Unit* who, int8 /*seatId*/, bool apply) override
+    {
+        using namespace VisionOfThePast;
+        if (apply)
+        {
+            if (!_passengerGUID.IsEmpty() || who->GetTypeId() != TYPEID_PLAYER)
+                return;
+            _passengerGUID = who->GetGUID();
+            // The passenger sees phase 231 only (79587): the vehicle and everything it summons (the summons inherit
+            // its phase shift) are put in it.
+            PhasingHandler::AddPhase(me, PhaseVision, true);
+            TC_LOG_INFO("server.scripts", "Vision of the Past {}: {} boarded (phase {} on the vehicle {}, passenger {})", me->GetGUID().ToString(),
+                who->GetName(), PhaseVision, me->GetPhaseShift().HasPhase(PhaseVision), who->GetPhaseShift().HasPhase(PhaseVision));
+            Talk(TextVisionIntro, who);
+            _events.ScheduleEvent(EventTeleport, 500ms);
+            _events.ScheduleEvent(EventSceneLimit, 240s);
+            return;
+        }
+
+        if (who->GetGUID() != _passengerGUID)
+            return;
+        if (!_ended)
+            TC_LOG_INFO("server.scripts", "Vision of the Past {}: {} left the vehicle before the scene ended (credited {})",
+                me->GetGUID().ToString(), who->GetName(), _credited);
+        _ended = true;
+        _events.Reset();
+        DespawnScene();
+        me->DespawnOrUnsummon(1s);
+    }
+
+    void WaypointPathEnded(uint32 /*nodeId*/, uint32 pathId) override
+    {
+        if (pathId != VisionOfThePast::PathId || _summoned)
+            return;
+        _events.RescheduleEvent(VisionOfThePast::EventSummon, 3s);
+    }
+
+    void SummonedCreatureDies(Creature* summon, Unit* killer) override
+    {
+        if (summon->GetEntry() == VisionOfThePast::Edwin)
+        {
+            TC_LOG_INFO("server.scripts", "Vision of the Past {}: Edwin VanCleef died (killer {})", me->GetGUID().ToString(),
+                killer ? killer->GetName() : std::string("none"));
+            EdwinDown();
+        }
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace VisionOfThePast;
+        _events.Update(diff);
+        while (uint32 eventId = _events.ExecuteEvent())
+        {
+            switch (eventId)
+            {
+                case EventTeleport:
+                    me->NearTeleportTo(EntryPosition);
+                    _events.ScheduleEvent(EventStartPath, 3s);
+                    break;
+                case EventStartPath:
+                    me->GetMotionMaster()->MovePath(WaypointPath(PathId, {
+                            WaypointNode(0, -96.52084f, -701.3229f, 26.23725f),
+                            WaypointNode(1, -72.31250f, -732.9184f, 34.70948f),
+                            WaypointNode(2, -40.28125f, -763.7830f, 43.54280f),
+                            WaypointNode(3, -2.12500f, -818.7014f, 57.04280f),
+                            WaypointNode(4, -27.65799f, -850.7101f, 57.04280f),
+                            WaypointNode(5, -63.17188f, -829.3177f, 47.68164f)
+                        }, WaypointMoveType::Run, WaypointPathFlags::FlyingPath), false, {}, 10.0f);
+                    // The path ends in WaypointPathEnded; a path that does not end is not waited on forever.
+                    _events.ScheduleEvent(EventSummon, 45s);
+                    break;
+                case EventSummon:
+                    SummonScene();
+                    break;
+                case EventTaunt0:
+                    if (Creature* warrior = Adventurer(0))
+                        warrior->AI()->Talk(TextWarriorNowhere);
+                    if (Creature* priest = Adventurer(4))
+                        priest->CastSpell(priest, SpellPowerWordFortitude, true);
+                    break;
+                case EventTaunt1:
+                    if (Creature* warrior = Adventurer(0))
+                        warrior->AI()->Talk(TextWarriorFaceUs);
+                    break;
+                case EventEngage:
+                    Engage();
+                    break;
+                case EventFightCheck:
+                    FightCheck();
+                    if (!_edwinDown)
+                        _events.Repeat(500ms);
+                    break;
+                case EventFightLimit:
+                    if (_edwinDown)
+                        break;
+                    if (Creature* edwin = ObjectAccessor::GetCreature(*me, _edwinGUID); edwin && edwin->IsAlive())
+                    {
+                        Creature* warrior = Adventurer(0);
+                        TC_LOG_INFO("server.scripts", "Vision of the Past {}: the fight reached its limit, Edwin VanCleef at {:.0f}% health dies",
+                            me->GetGUID().ToString(), edwin->GetHealthPct());
+                        if (warrior)
+                            Unit::Kill(warrior, edwin);
+                        else
+                            edwin->KillSelf();
+                    }
+                    if (!_edwinDown)
+                        EdwinDown();
+                    break;
+                case EventVictory:
+                    if (Creature* warrior = Adventurer(0))
+                        warrior->AI()->Talk(TextWarriorVictory);
+                    else
+                        TC_LOG_INFO("server.scripts", "Vision of the Past {}: no Alliance Warrior alive for the victory line", me->GetGUID().ToString());
+                    _events.ScheduleEvent(EventReturnLine, 5s);
+                    break;
+                case EventReturnLine:
+                    if (Creature* warrior = Adventurer(0))
+                        warrior->AI()->Talk(TextWarriorReturn);
+                    _events.ScheduleEvent(EventLeave, 4s);
+                    break;
+                case EventLeave:
+                    for (std::size_t i = 0; i < _adventurers.size(); ++i)
+                        if (Creature* adventurer = Adventurer(i))
+                        {
+                            adventurer->SetWalk(false);
+                            adventurer->GetMotionMaster()->MovePoint(2, AdventurersLeave);
+                            adventurer->DespawnOrUnsummon(10s);
+                        }
+                    _events.ScheduleEvent(EventVanessa, 6s);
+                    break;
+                case EventVanessa:
+                    SummonVanessa();
+                    _events.ScheduleEvent(EventVanessaTalk, 6s);
+                    break;
+                case EventVanessaTalk:
+                    if (Creature* vanessa = ObjectAccessor::GetCreature(*me, _vanessaGUID))
+                    {
+                        if (Creature* edwin = ObjectAccessor::GetCreature(*me, _edwinGUID))
+                            vanessa->SetFacingToObject(edwin);
+                        vanessa->AI()->Talk(TextVanessaDaddy);
+                    }
+                    _events.ScheduleEvent(EventCredit, 6s);
+                    break;
+                case EventCredit:
+                    Credit();
+                    _events.ScheduleEvent(EventReturn, 3s);
+                    break;
+                case EventSceneLimit:
+                    if (_credited)
+                        break;
+                    TC_LOG_INFO("server.scripts", "Vision of the Past {}: the scene reached its limit, crediting and returning", me->GetGUID().ToString());
+                    _events.Reset();
+                    Credit();
+                    _events.ScheduleEvent(EventReturn, 1s);
+                    break;
+                case EventReturn:
+                    me->GetMotionMaster()->Clear();
+                    me->NearTeleportTo(LeavePosition);
+                    _events.ScheduleEvent(EventEject, 1s);
+                    break;
+                case EventEject:
+                {
+                    _ended = true;
+                    DespawnScene();
+                    if (Player* passenger = ObjectAccessor::GetPlayer(*me, _passengerGUID); passenger && passenger->GetVehicleBase() == me)
+                    {
+                        TC_LOG_INFO("server.scripts", "Vision of the Past {}: {} set down at the entrance ({:.1f}, {:.1f}, {:.1f})",
+                            me->GetGUID().ToString(), passenger->GetName(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+                        passenger->ExitVehicle();
+                    }
+                    me->DespawnOrUnsummon(1s);
+                    break;
+                }
+                default:
+                    break;
+            }
+        }
+    }
+
+private:
+    Creature* Adventurer(std::size_t index) const
+    {
+        Creature* adventurer = ObjectAccessor::GetCreature(*me, _adventurers[index]);
+        return adventurer && adventurer->IsAlive() ? adventurer : nullptr;
+    }
+
+    void SummonScene()
+    {
+        using namespace VisionOfThePast;
+        if (_summoned)
+            return;
+        _summoned = true;
+        me->GetMotionMaster()->Clear();
+        Creature* edwin = me->SummonCreature(Edwin, EdwinPosition, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 2min);
+        if (!edwin)
+        {
+            TC_LOG_INFO("server.scripts", "Vision of the Past {}: Edwin VanCleef could not be summoned", me->GetGUID().ToString());
+            EdwinDown();
+            return;
+        }
+        _edwinGUID = edwin->GetGUID();
+        // The vision's actors fight each other, never the passenger: no player is a target for them (79587 hides the
+        // passenger in the vehicle, which stays in reach of Edwin's aggro radius above the cove).
+        edwin->SetImmuneToPC(true);
+        edwin->SetReactState(REACT_PASSIVE);
+
+        for (std::size_t i = 0; i < AdventurerEntries.size(); ++i)
+            if (Creature* adventurer = me->SummonCreature(AdventurerEntries[i], AdventurerSpawn, TEMPSUMMON_TIMED_DESPAWN, 5min))
+            {
+                _adventurers[i] = adventurer->GetGUID();
+                adventurer->SetReactState(REACT_PASSIVE);
+            }
+
+        if (Creature* warrior = Adventurer(0))
+        {
+            warrior->GetMotionMaster()->MovePoint(1, WarriorForward);
+            if (Creature* rogue = Adventurer(1))
+                rogue->GetMotionMaster()->MoveFollow(warrior, 2.0f, float(M_PI));
+        }
+        if (Creature* hunter = Adventurer(2))
+            hunter->GetMotionMaster()->MovePoint(1, HunterStand);
+        if (Creature* mage = Adventurer(3))
+            mage->GetMotionMaster()->MovePoint(1, MageStand);
+        if (Creature* priest = Adventurer(4))
+            priest->GetMotionMaster()->MovePoint(1, PriestStand);
+
+        TC_LOG_INFO("server.scripts", "Vision of the Past {}: in Ironclad Cove at ({:.1f}, {:.1f}, {:.1f}); Edwin VanCleef {} and {} adventurers summoned (passenger sees Edwin: {})",
+            me->GetGUID().ToString(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), _edwinGUID.ToString(),
+            std::count_if(_adventurers.begin(), _adventurers.end(), [](ObjectGuid const& g) { return !g.IsEmpty(); }),
+            [&]() { Player* p = ObjectAccessor::GetPlayer(*me, _passengerGUID); return p && p->CanSeeOrDetect(edwin); }());
+
+        _events.ScheduleEvent(EventTaunt0, 6s);
+        _events.ScheduleEvent(EventTaunt1, 11s);
+        _events.ScheduleEvent(EventEngage, 15s);
+    }
+
+    void Engage()
+    {
+        using namespace VisionOfThePast;
+        Creature* edwin = ObjectAccessor::GetCreature(*me, _edwinGUID);
+        if (!edwin || !edwin->IsAlive())
+        {
+            EdwinDown();
+            return;
+        }
+        edwin->SetReactState(REACT_AGGRESSIVE);
+        for (std::size_t i = 0; i < _adventurers.size(); ++i)
+            if (Creature* adventurer = Adventurer(i))
+            {
+                adventurer->SetReactState(REACT_AGGRESSIVE);
+                adventurer->SetFacingToObject(edwin);
+                adventurer->AI()->AttackStart(edwin);
+            }
+        if (Creature* warrior = Adventurer(0))
+            edwin->AI()->AttackStart(warrior);
+        TC_LOG_INFO("server.scripts", "Vision of the Past {}: the fight begins", me->GetGUID().ToString());
+        _events.ScheduleEvent(EventFightCheck, 500ms);
+        _events.ScheduleEvent(EventFightLimit, 60s);
+    }
+
+    // Edwin's own SmartAI calls his allies (5200, Defias Blackguard 636): they join his side of the vision - his
+    // faction, no player as a target - and leave with him.
+    void FightCheck()
+    {
+        using namespace VisionOfThePast;
+        Creature* edwin = ObjectAccessor::GetCreature(*me, _edwinGUID);
+        if (!edwin || !edwin->IsAlive())
+        {
+            if (!_edwinDown)
+                EdwinDown();
+            return;
+        }
+        std::list<Creature*> allies;
+        edwin->GetCreatureListWithEntryInGrid(allies, DefiasBlackguard, 60.0f);
+        for (Creature* ally : allies)
+        {
+            TempSummon const* summon = ally->ToTempSummon();
+            if (!summon || summon->GetSummonerGUID() != _edwinGUID || std::find(_edwinAllies.begin(), _edwinAllies.end(), ally->GetGUID()) != _edwinAllies.end())
+                continue;
+            _edwinAllies.push_back(ally->GetGUID());
+            ally->SetFaction(FactionVisionDefias);
+            ally->SetImmuneToPC(true);
+            for (std::size_t i = 0; i < _adventurers.size(); ++i)
+                if (Creature* adventurer = Adventurer(i))
+                {
+                    ally->AI()->AttackStart(adventurer);
+                    break;
+                }
+        }
+    }
+
+    void EdwinDown()
+    {
+        using namespace VisionOfThePast;
+        if (_edwinDown)
+            return;
+        _edwinDown = true;
+        _events.CancelEvent(EventFightCheck);
+        _events.CancelEvent(EventFightLimit);
+        for (ObjectGuid const& guid : _edwinAllies)
+            if (Creature* ally = ObjectAccessor::GetCreature(*me, guid))
+                ally->DespawnOrUnsummon();
+        for (std::size_t i = 0; i < _adventurers.size(); ++i)
+            if (Creature* adventurer = Adventurer(i))
+            {
+                adventurer->CombatStop(true);
+                adventurer->SetReactState(REACT_PASSIVE);
+                adventurer->GetMotionMaster()->Clear();
+                adventurer->StopMoving();
+            }
+        _events.ScheduleEvent(EventVictory, 2s);
+    }
+
+    void SummonVanessa()
+    {
+        using namespace VisionOfThePast;
+        Creature* edwin = ObjectAccessor::GetCreature(*me, _edwinGUID);
+        Position const from = edwin ? edwin->GetNearPosition(10.0f, float(M_PI)) : EdwinPosition;
+        Creature* vanessa = me->SummonCreature(Vanessa, from, TEMPSUMMON_TIMED_DESPAWN, 1min);
+        if (!vanessa)
+            return;
+        _vanessaGUID = vanessa->GetGUID();
+        vanessa->SetWalk(true);
+        if (edwin)
+            vanessa->GetMotionMaster()->MovePoint(1, edwin->GetNearPosition(1.5f, float(M_PI)));
+    }
+
+    void Credit()
+    {
+        using namespace VisionOfThePast;
+        if (_credited)
+            return;
+        _credited = true;
+        Player* passenger = ObjectAccessor::GetPlayer(*me, _passengerGUID);
+        if (!passenger)
+        {
+            TC_LOG_INFO("server.scripts", "Vision of the Past {}: no passenger to credit", me->GetGUID().ToString());
+            return;
+        }
+        QuestStatus const before = passenger->GetQuestStatus(QuestVisionOfThePast);
+        passenger->CastSpell(passenger, SpellCredit, true);
+        TC_LOG_INFO("server.scripts", "Vision of the Past {}: {} cast {} - quest {} status {} -> {}", me->GetGUID().ToString(),
+            passenger->GetName(), SpellCredit, QuestVisionOfThePast, uint32(before), uint32(passenger->GetQuestStatus(QuestVisionOfThePast)));
+    }
+
+    void DespawnScene()
+    {
+        for (ObjectGuid const& guid : _edwinAllies)
+            if (Creature* ally = ObjectAccessor::GetCreature(*me, guid))
+                ally->DespawnOrUnsummon();
+        _edwinAllies.clear();
+        _summons.DespawnAll();
+    }
+
+    EventMap _events;
+    SummonList _summons;
+    ObjectGuid _passengerGUID;
+    ObjectGuid _edwinGUID;
+    ObjectGuid _vanessaGUID;
+    std::array<ObjectGuid, 5> _adventurers = { };
+    std::vector<ObjectGuid> _edwinAllies;
+    bool _summoned = false;
+    bool _edwinDown = false;
+    bool _credited = false;
+    bool _ended = false;
+};
 }
 
 void AddSC_westfall()
@@ -1108,6 +1567,7 @@ void AddSC_westfall()
     RegisterCreatureAI(npc_westfall_thug);
     RegisterCreatureAI(npc_westfall_lous_parting_thoughts_trigger);
     RegisterCreatureAI(npc_westfall_small_time_hustler);
+    RegisterCreatureAI(npc_westfall_vision_of_the_past);
 
     // Areatrigger
     new at_westfall_two_shoed_lou_thugs();
