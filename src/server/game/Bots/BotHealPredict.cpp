@@ -17,6 +17,7 @@
 
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
+#include "BotLfgMgr.h"
 #include "Config.h"
 #include "DatabaseEnv.h"
 #include "GameTime.h"
@@ -244,6 +245,38 @@ void BotHealPredict::SweepCasts()
         else
             ++it;
     }
+}
+
+void BotHealPredict::OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome)
+{
+    if (!IsIncomingEnabled() || !attacker || !victim || !attacker->IsCreature() || attacker->IsControlledByPlayer()
+        || !victim->IsPlayer() || !attacker->GetMap())
+        return;
+    bool landed;
+    switch (hitOutcome)
+    {
+        case MELEE_HIT_NORMAL: case MELEE_HIT_CRIT: case MELEE_HIT_GLANCING: case MELEE_HIT_CRUSHING: case MELEE_HIT_BLOCK:
+            landed = true;
+            break;
+        default:
+            landed = false;
+            break;
+    }
+    bool const tank = sBotLfgMgr->IsPartyTank(victim->ToPlayer());
+    std::lock_guard<std::mutex> lock(_swingLock);
+    auto& row = _swings[{ attacker->GetEntry(), uint8(attacker->GetMap()->GetDifficultyID()), tank }];
+    if (landed)
+        ++row.first;
+    ++row.second;
+}
+
+float BotHealPredict::LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const
+{
+    std::lock_guard<std::mutex> lock(_swingLock);
+    auto const itr = _swings.find({ entry, difficulty, victimTank });
+    if (itr == _swings.end() || itr->second.second < 10)
+        return 1.0f;
+    return float(itr->second.first) / float(itr->second.second);
 }
 
 bool BotHealPredict::LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const
