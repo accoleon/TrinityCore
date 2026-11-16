@@ -2401,6 +2401,7 @@ void Unit::AttackerStateUpdate(Unit* victim, WeaponAttackType attType, bool extr
         {
             CalcDamageInfo damageInfo;
             CalculateMeleeDamage(victim, &damageInfo, attType);
+            sBotHealPredict->OnEnemySwing(this, victim, int32(damageInfo.HitOutCome));
             // Send log damage message to client
             Unit::DealDamageMods(damageInfo.Attacker, victim, damageInfo.Damage, &damageInfo.Absorb);
 
@@ -6699,9 +6700,6 @@ void Unit::SetCharm(Unit* charm, bool apply)
     // The healer's projected-health window (item 766): the effective gain, overheal excluded.
     if (gain > 0 && sBotHealPredict->IsEnabled() && victim->IsPlayer())
         sBotHealPredict->OnHeal(victim, uint64(gain));
-    // Item 1033: the healing a player healer delivered, per healer and target (the survival projection's measured healing).
-    if (gain > 0 && healer && healer->IsPlayer() && victim->IsPlayer() && sBotTimeline->IsEnabled())
-        sBotTimeline->OnHealDone(healer->GetGUID(), victim->GetGUID(), uint64(gain));
 }
 
 bool Unit::IsMagnet() const
@@ -6907,11 +6905,16 @@ void Unit::SendHealSpellLog(HealInfo& healInfo, bool critical /*= false*/)
     SendCombatLogMessage(&spellHealLog);
 }
 
-int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/)
+int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/, bool periodic /*= false*/)
 {
     // calculate heal absorb and reduce healing
     Unit::CalcHealAbsorb(healInfo);
     Unit::DealHeal(healInfo);
+    // Item 1033: the direct healing a player healer delivered, per healer and target (the survival projection's
+    // measured healing); a periodic tick is counted by the projection's hot term and is not recorded.
+    if (!periodic && healInfo.GetEffectiveHeal() > 0 && healInfo.GetHealer() && healInfo.GetHealer()->IsPlayer()
+        && healInfo.GetTarget() && healInfo.GetTarget()->IsPlayer() && sBotTimeline->IsEnabled())
+        sBotTimeline->OnHealDone(healInfo.GetHealer()->GetGUID(), healInfo.GetTarget()->GetGUID(), uint64(healInfo.GetEffectiveHeal()));
     if (sBotCombatMetrics->IsSpellHitsEnabled() && healInfo.GetSpellInfo())
         sBotCombatMetrics->OnSpellHit(healInfo.GetHealer(), healInfo.GetTarget(), healInfo.GetSpellInfo()->Id,
             healInfo.GetHeal(), healInfo.GetAbsorb(), 0, 0, critical, "heal");

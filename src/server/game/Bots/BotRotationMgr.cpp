@@ -69,6 +69,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <mutex>
+#include <map>
 #include <unordered_map>
 #include <set>
 
@@ -5706,6 +5707,9 @@ namespace
                     target.HitDamage = total;
                     target.LearnedCast = true;
                 }
+                // Every swing is not a landed hit: the learned share of landed swings for this creature and victim role.
+                if (enemy->IsCreature())
+                    target.HitDamage *= sBotHealPredict->LandedShare(enemy->GetEntry(), difficulty, sBotLfgMgr->IsPartyTank(victimMember));
                 target.Total = target.HitDamage;
                 entry.Targets.push_back(std::move(target));
                 list->Entries.push_back(std::move(entry));
@@ -5728,6 +5732,7 @@ namespace
         // (a) Each party healer's heal cast in progress: the members it reaches and what it lands on each.
         struct CastHit { Player* Healer; HealHit Hit; SpellInfo const* Cast; };
         std::vector<CastHit> castHits;
+        std::map<ObjectGuid, uint32> healerLandMs;      // the land time of each healer's heal cast in progress
         for (Player* const healer : members)
         {
             if (!sBotRotationMgr->IsPartyHealer(healer))
@@ -5745,6 +5750,8 @@ namespace
                     continue;
                 uint32 const remaining = uint32(std::max<int32>(0, spell->GetTimer()));
                 bool const channeled = type == CURRENT_CHANNELED_SPELL;
+                uint32& landMs = healerLandMs[healer->GetGUID()];
+                landMs = std::max(landMs, remaining);
                 std::vector<HealHit> hits;
                 CollectHealEffects(healer, info, spell->m_targets.GetUnitTarget(), members, channeled ? 0 : remaining, remaining, channeled,
                     survivalMs, 1.0f, 0, hits);
@@ -5888,9 +5895,12 @@ namespace
                     continue;
                 float const perMs = float(amount) / float(windowMs);
                 constexpr uint32 STEP_MS = 250;
-                for (uint32 at = STEP_MS; at <= survivalMs; at += STEP_MS)
+                // From the land time of the healer's own cast in progress (0 when it is not casting).
+                auto const landItr = healerLandMs.find(healer->GetGUID());
+                uint32 const fromMs = landItr != healerLandMs.end() ? landItr->second : 0;
+                for (uint32 at = std::max(STEP_MS, (fromMs + STEP_MS - 1) / STEP_MS * STEP_MS); at <= survivalMs; at += STEP_MS)
                     events.push_back({ at, 1, perMs * float(STEP_MS), -1, 0 });
-                addPart("measured", healer->GetName(), 0, "", perMs * float(survivalMs), windowMs, 1);
+                addPart("measured", healer->GetName(), 0, "", perMs * float(survivalMs > fromMs ? survivalMs - fromMs : 0), fromMs, 1);
                 countHealer(healer);
             }
             projection.Healers = uint32(healersCounted.size());
@@ -8808,6 +8818,24 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
+
+    // Item 1033: while any party member is in combat each bot's own update refreshes the party's list once it
+    // is older than Bot.Timeline.RefreshMs (the readers keep getting the cached one); out of combat nothing builds.
+    if (sBotTimeline->IsEnabled() && bot->GetMap())
+    {
+        bool engaged = bot->IsInCombat();
+        if (!engaged)
+            if (Group const* const group = bot->GetGroup())
+                for (GroupReference const& reference : group->GetMembers())
+                    if (Player const* const partyMember = reference.GetSource())
+                        if (partyMember->GetMap() == bot->GetMap() && partyMember->IsInCombat())
+                        {
+                            engaged = true;
+                            break;
+                        }
+        if (engaged)
+            AcquireTimeline(bot);
+    }
 
     // Roadmap item 355: before the rotation asks who is interruptible, make sure
     // the party's interrupt ranks reflect the run this bot is (or is no longer)

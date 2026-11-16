@@ -115,6 +115,12 @@ public:
     void OnEnemyDamage(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount);
     /// The learned per-cast average for one (entry, spell, difficulty): the total damage on one victim,
     /// the hits and the duration (ms) of one cast; false while no cast instance closed.
+    /// Item 1033: one creature melee swing's outcome on a player (`Unit::AttackerStateUpdate`): landed = hit,
+    /// crit, glancing, crushing, block; not landed = miss, dodge, parry, evade, immune. Counted per (creature
+    /// entry, difficulty, victim role tank | other), in memory.
+    void OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome);
+    /// The learned share of swings that land for the key; 1.0 until >= 10 swings were seen.
+    float LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const;
     bool LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const;
     /// A creature's cast starting (`Spell::cast`): remembers the cast's root spell so a spell it triggers
     /// is credited to it.
@@ -204,6 +210,8 @@ private:
     uint32 _pruneTimer = 0;
     uint32 _sweepTimer = 0;
     mutable std::shared_mutex _learnedLock;
+    mutable std::mutex _swingLock;
+    std::map<std::tuple<uint32, uint8, bool>, std::pair<uint32, uint32>> _swings;   // landed, total; under _swingLock
     std::map<LearnedKey, LearnedRow> _learned;
 
     // Item 1028: written at boot, read by the rotation ticks.
