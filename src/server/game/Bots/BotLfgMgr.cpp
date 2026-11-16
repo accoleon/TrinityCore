@@ -62,9 +62,10 @@ namespace
     /// queue before a human notices the wait.
     constexpr uint32 BOT_LFG_HUMAN_SWEEP_INTERVAL_MS = 2000;
 
-    /// The re-sends of a finder teleport refused while the bot's own teleport was pending
-    /// (`BotLfgMgr::RetryRefusedLfgTeleport`): each waits for that teleport to settle, the
-    /// attempts are this far apart, and all of them fit well inside `Bot.Dungeon.StuckSeconds`.
+    /// The re-sends of a finder teleport refused for a state of the bot's own that ends by itself -
+    /// its own teleport pending, falling, jumping (`BotLfgMgr::RetryRefusedLfgTeleport`): each waits
+    /// for the bot to settle, the attempts are this far apart, and all of them fit well inside
+    /// `Bot.Dungeon.StuckSeconds`.
     constexpr uint32 LFG_TELEPORT_RETRIES = 5;
     constexpr uint32 LFG_TELEPORT_RETRY_MS = 2 * IN_MILLISECONDS;
 
@@ -932,8 +933,9 @@ void BotLfgMgr::UpdateBotHandshakes(Player* bot)
     // Before any handshake: a bot whose LFG state claims a dungeon run it is not in
     // must not answer that run's proposals or role checks, and the stale claim is
     // what keeps it out of every fill's candidate pool. See CheckStuckDungeonState.
-    // A bot the finder's teleport missed because its own teleport was pending is sent
-    // again first, so the claim is backed by the map before the stuck check reads it.
+    // A bot the finder's teleport missed for a state that ends by itself (its own teleport
+    // pending, falling, jumping) is sent again first, so the claim is backed by the map before
+    // the stuck check reads it.
     RetryRefusedLfgTeleport(bot);
     CheckStuckDungeonState(bot);
 
@@ -2121,7 +2123,7 @@ void BotLfgMgr::OnProposalReceived(ObjectGuid guid, uint32 proposalId)
     }
 }
 
-void BotLfgMgr::OnLfgTeleportRefusedWhilePending(ObjectGuid guid, ObjectGuid groupGuid)
+void BotLfgMgr::OnLfgTeleportRefused(ObjectGuid guid, ObjectGuid groupGuid, char const* reason)
 {
     if (!sBotMgr->IsBotLoggedIn(guid))
         return;
@@ -2130,10 +2132,10 @@ void BotLfgMgr::OnLfgTeleportRefusedWhilePending(ObjectGuid guid, ObjectGuid gro
     // spent are kept, so a bot whose teleports keep colliding still stops at the limit.
     RefusedLfgTeleport& refused = _refusedLfgTeleports[guid];
     if (refused.Group != groupGuid)
-        refused = RefusedLfgTeleport{ .Group = groupGuid, .Tries = 0, .NextTryMs = getMSTime() };
+        refused = RefusedLfgTeleport{ .Group = groupGuid, .Reason = reason, .Tries = 0, .NextTryMs = getMSTime() };
 
     GroupRowOf("finder", "teleport", guid, sLFGMgr->GetDungeon(groupGuid, true), groupGuid, 0).Str("result", "missed")
-        .UInt("tries", refused.Tries).UInt("of", LFG_TELEPORT_RETRIES).Emit();
+        .Str("reason", reason).UInt("tries", refused.Tries).UInt("of", LFG_TELEPORT_RETRIES).Emit();
 }
 
 void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
@@ -2151,7 +2153,7 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
         || sLFGMgr->GetState(guid) != lfg::LFG_STATE_DUNGEON)
     {
         GroupRowOf("finder", "teleport", guid, sLFGMgr->GetDungeon(refused->second.Group, true), refused->second.Group, 0)
-            .Str("result", "dropped").UInt("tries", refused->second.Tries).UInt("from_map", bot->GetMapId())
+            .Str("result", "dropped").Str("reason", refused->second.Reason).UInt("tries", refused->second.Tries).UInt("from_map", bot->GetMapId())
             .Str("now_group", group ? group->GetGUID().ToString() : std::string())
             .Str("lfg_state", LfgStateName(uint8(sLFGMgr->GetState(guid)))).Emit();
         _refusedLfgTeleports.erase(refused);
@@ -2162,7 +2164,7 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
     if (map && sLFGMgr->inLfgDungeonMap(guid, map->GetId(), map->GetDifficultyID()))
     {
         GroupRow("finder", "teleport", bot, sLFGMgr->GetDungeon(refused->second.Group, true), "bot").Str("result", "reached")
-            .UInt("tries", refused->second.Tries).Emit();
+            .Str("reason", refused->second.Reason).UInt("tries", refused->second.Tries).Emit();
         _refusedLfgTeleports.erase(refused);
         return;
     }
@@ -2172,6 +2174,12 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
     if (bot->GetTeleportState() != TeleportState::NotTeleporting)
         return;
 
+    // Nor is a falling or jumping bot sent before it lands (LFG_TELEPORT_RESULT_FALLING again): a jump
+    // ends with its spline, and a fall the client would have ended by `BotMgr::LandFromFall`. A bot
+    // that never lands is `CheckStuckDungeonState`'s at `Bot.Dungeon.StuckSeconds`.
+    if (bot->IsFalling() || bot->HasUnitState(UNIT_STATE_JUMPING))
+        return;
+
     uint32 const now = getMSTime();
     if (int32(now - refused->second.NextTryMs) < 0)
         return;
@@ -2179,7 +2187,7 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
     if (refused->second.Tries >= LFG_TELEPORT_RETRIES)
     {
         GroupRow("finder", "teleport", bot, sLFGMgr->GetDungeon(refused->second.Group, true)).Str("result", "gave_up")
-            .UInt("tries", refused->second.Tries).UInt("from_map", bot->GetMapId()).Emit();
+            .Str("reason", refused->second.Reason).UInt("tries", refused->second.Tries).UInt("from_map", bot->GetMapId()).Emit();
         _refusedLfgTeleports.erase(refused);
         return;
     }
@@ -2187,10 +2195,10 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
     ++refused->second.Tries;
     refused->second.NextTryMs = now + LFG_TELEPORT_RETRY_MS;
     GroupRow("finder", "teleport", bot, sLFGMgr->GetDungeon(refused->second.Group, true)).Str("result", "resent")
-        .UInt("tries", refused->second.Tries).UInt("of", LFG_TELEPORT_RETRIES).UInt("from_map", bot->GetMapId()).Emit();
+        .Str("reason", refused->second.Reason).UInt("tries", refused->second.Tries).UInt("of", LFG_TELEPORT_RETRIES).UInt("from_map", bot->GetMapId()).Emit();
 
     // `TeleportPlayer` may remove the bot from the group (a refusal for another reason) or call
-    // back into `OnLfgTeleportRefusedWhilePending`; `refused` is not used after this.
+    // back into `OnLfgTeleportRefused`; `refused` is not used after this.
     sLFGMgr->TeleportPlayer(bot, false);
 }
 

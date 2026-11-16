@@ -62,6 +62,7 @@
 #include "MiscPackets.h"
 #include "MotionMaster.h"
 #include "MoveSpline.h"
+#include "MoveSplineInit.h"
 #include "MovementPackets.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
@@ -332,6 +333,10 @@ void BotMgr::Update(uint32 diff)
         // rules would hold its corpse behind it). The helper answers it on the
         // bot's own request data.
         AcceptResurrectRequest(player, session);
+
+        // A fall is the same "the client never says X" defect: the core leaves a player's landing
+        // to its client, and a bot's MOVEMENTFLAG_FALLING would outlive the fall (item 1042).
+        LandFromFall(player);
 
         // A taxi flight's *map change* is the same "the client never says X"
         // defect: the spline ends at the map boundary and only
@@ -1008,6 +1013,72 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
 
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _resurrectAnswered.insert(bot->GetGUID());
+}
+
+namespace
+{
+    /// How far above the floor under it a bot still counts as standing on it, in yards. A bot's
+    /// position is where its own movement put it - the navmesh path it walks, whose polygons lie up
+    /// to about a yard off the collision floor `GetMapHeight` reads (a bot standing on the Sentinel
+    /// Hill tower reads 0.78 yd above it) - while `MotionMaster::MoveFall` already starts a fall at
+    /// 0.1 yd. Within this height the fall is over; above it a client would still be falling.
+    constexpr float BOT_LANDED_HEIGHT_YD = 2.0f;
+}
+
+void BotMgr::LandFromFall(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || bot->GetTeleportState() != TeleportState::NotTeleporting
+        || !bot->HasUnitMovementFlag(MovementFlags(MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR)))
+        return;
+
+    // A fall or a jump still under way lands by itself: its spline ends at the floor.
+    bool const liveSpline = !bot->movespline->Finalized();
+    if (bot->HasUnitState(UNIT_STATE_JUMPING) || (liveSpline && bot->movespline->isFalling())
+        || bot->IsInFlight() || bot->GetVehicle())
+        return;
+
+    float const x = bot->GetPositionX(), y = bot->GetPositionY(), z = bot->GetPositionZ();
+    float const floor = bot->GetMapHeight(x, y, z, true, MAX_FALL_DISTANCE);
+    bool const hasFloor = floor > INVALID_HEIGHT;
+    float const height = hasFloor ? z - (floor + bot->GetHoverOffset()) : 0.0f;
+    uint32 const flags = uint32(bot->GetUnitMovementFlags());
+
+    // Where a client's fall would end: on the floor, in water, on the deck of the transport it rides.
+    // With no floor under it at all there is nothing to fall to, and the flag is not left to refuse
+    // the bot's every teleport.
+    char const* landedOn = nullptr;
+    if (bot->GetTransport())
+        landedOn = "transport";
+    else if (bot->IsInWater())
+        landedOn = "water";
+    else if (!hasFloor)
+        landedOn = "no_floor";
+    else if (height <= BOT_LANDED_HEIGHT_YD)
+        landedOn = "floor";
+    else if (liveSpline)
+        return;                     // its own walk or flight leg, above the floor: wait for it to end
+    else
+    {
+        // Hanging in the air with nothing moving it: fall to the floor as the client would.
+        float const toZ = floor + bot->GetHoverOffset();
+        bot->GetMotionMaster()->LaunchMoveSpline([x, y, toZ](Movement::MoveSplineInit& init)
+        {
+            init.MoveTo(x, y, toZ, false);
+            init.SetFall();
+        }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+        bool const falling = !bot->movespline->Finalized() && bot->movespline->isFalling();
+        BotEvent("Travel", "fall", "started").Bot(bot).By("framework").Real("z", z).Real("floor_z", floor)
+            .Real("height", height).UInt("flags", flags).Bool("spline", falling).Emit();
+        if (falling)
+            return;
+        landedOn = "no_fall_spline";    // the spline was refused: land where it stands rather than stay flagged
+    }
+
+    bot->SetFall(false);
+    bot->SetFallInformation(0, z);
+    BotEvent("Travel", "fall", "landed").Bot(bot).By("framework").Str("on", landedOn).Real("z", z)
+        .Real("floor_z", hasFloor ? floor : 0.0f).Real("height", height).UInt("flags", flags)
+        .Str("spline", liveSpline ? "live" : "none").Emit();
 }
 
 void BotMgr::ContinueTaxiAtMapBoundary(Player* bot)
