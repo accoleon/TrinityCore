@@ -106,3 +106,28 @@
 17:05:46 | .bots guide stage Halsey 52 | Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 52 (index 108) 
 17:05:46 | front Mercenary respawn rows (dead = row with respawnTime > now) for 274301,274391,274395,274396,274401 | none: all alive
 17:06:41 | wait: Halsey on the upper floors (bots position) | online at (-11144.8, 532.8, 52.1)
+## build dc622ad506 (no launch in combat; an in-air dismount falls and ends the leg)
+## round 6 (build dc622ad506): leader Fanley
+17:12:43 | .bots quest Fanley remove 26290 | Bot 'Fanley' quest 26290 remove: status 0 (none) 
+17:12:44 | .bots quest Fanley add 26290 | Bot 'Fanley' quest 26290 add: status 3 (incomplete) 
+17:12:45 | .bots aura Fanley 79528 remove | aura 79528: absent 
+17:12:47 | .bots place Fanley 0 -11045 622 36.9 | Bot 'Fanley' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+17:12:48 | .bots guide stage Fanley 52 | Bot 'Fanley' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 52 (index 108) 
+17:12:48 | front Mercenary respawn rows (dead = row with respawnTime > now) for 274301,274391,274395,274396,274401 | none: all alive
+17:13:27 | wait for Fanley's Potion of Shrouding (Server.log 'spells.cast GO caster=Fanley spell=79528') | INFO spells.cast GO caster=Fanley spell=79528 target=Fanley
+## round 6 (build dc622ad506): follower Halsey
+17:14:28 | .bots quest Halsey remove 26290 | Bot 'Halsey' is not online. 
+17:14:30 | .bots quest Halsey add 26290 | Bot 'Halsey' is not online. 
+17:14:31 | .bots aura Halsey 79528 remove | Bot 'Halsey' is not online. 
+17:14:32 | .bots place Halsey 0 -11045 622 36.9 | Bot 'Halsey' is not online. 
+17:14:33 | .bots guide stage Halsey 52 | Bot 'Halsey' is not online. 
+17:14:33 | front Mercenary respawn rows (dead = row with respawnTime > now) for 274301,274391,274395,274396,274401 | spawn 274301 respawnTime 1794791727 now 1794791673;spawn 274391 respawnTime 1794791727 now 1794791673;spawn 274395 respawnTime 1794791727 now 1794791673;spawn 274396 respawnTime 1794791727 now 1794791673;
+17:14:42 | bots login Halsey | Bot 'Halsey' is logging in (roster: enabled). 
+## round 6: follower Halsey (re-login)
+17:14:45 | .bots quest Halsey remove 26290 | Bot 'Halsey' quest 26290 remove: status 0 (none) 
+17:14:46 | .bots quest Halsey add 26290 | Bot 'Halsey' quest 26290 add: status 3 (incomplete) 
+17:14:47 | .bots aura Halsey 79528 remove | aura 79528: absent 
+17:14:48 | .bots place Halsey 0 -11045 622 36.9 | Bot 'Halsey' placed at (-11045.00, 622.00, 36.90) map 0 (exact point). 
+17:14:49 | .bots guide stage Halsey 52 | Bot 'Halsey' not staged: the bot is on no route and no guide key was given 
+17:14:49 | front Mercenary respawn rows (dead = row with respawnTime > now) for 274301,274391,274395,274396,274401 | spawn 274301 respawnTime 1794791727 now 1794791689;spawn 274391 respawnTime 1794791727 now 1794791689;spawn 274395 respawnTime 1794791727 now 1794791689;spawn 274396 respawnTime 1794791727 now 1794791689;
+17:14:51 | .bots guide stage Halsey 52 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70) | Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 52 (index 108) 

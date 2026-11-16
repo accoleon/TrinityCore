@@ -1,0 +1,104 @@
+== per pass: bot | credit | step 117 open | indoor mount refusal | mount on the doorstep (retry, pos) | ms after the refusal | walk_line hostiles at launch (who) | flight launched (dist) | landed | 42656 engage on step 117 | deaths by 42656 in steps 53-55 | turned in 26290 to
+Fanley | 17:14:47.330 | 17:15:14.214 | 17:15:14.245 | 17:15:14.968 outdoors mounted=1 (-11126.9, 567.8, 35.9) | 723 | none launched; last walk_line: 0 hostiles | - | - | 0 | 0 | 7024
+Halsey | 17:16:18.369 | 17:16:45.247 | 17:16:45.248 | 17:16:45.999 outdoors mounted=1 (-11126.9, 567.8, 35.9) | 751 | 4 (42656 spawn 274396 at 2.2 yd, 42656 spawn 274301 at 2.8 yd, 42656 spawn 274391 at 9.5 yd, 42656 spawn 274395 at 10.9 yd) | 17:16:47.505 102 yd to (-11042.1, 625.1) | 17:16:50.561 | 0 | 0 | 7024
+
+== per pass: 42656 engages and every death in steps 53-55 (step 111 open .. turn-in)
+Fanley | 17:13:26.423 | Combat.rotation.engage | (-11127.8, 570.1, 35.9) | attacked
+
+== regression: every flight launched under 150 yd, and why (walk_hostiles); short mounted legs checked with no hostile on the line and not flown
+84 | 84
+Halsey | 16:44:07.084 | 41 yd to (-10951.6, 1572.6) | 42677 spawn 274589 at 0.8 yd
+Fanley | 16:44:18.702 | 102 yd to (-11042.1, 625.1) | 42656 spawn 274396 at 2.3 yd, 42656 spawn 274301 at 3.0 yd, 42656 spawn 274391 at 9.7 yd, 42656 spawn 274395 at 10.8 yd
+Halsey | 16:51:05.013 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Halsey | 16:51:13.572 | 94 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 8.4 yd
+Halsey | 16:51:28.152 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Halsey | 16:51:59.485 | 93 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 6.7 yd
+Fanley | 16:52:03.885 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Fanley | 16:52:12.452 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 16:52:19.209 | 127 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 6.8 yd
+Halsey | 16:52:27.499 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.3 yd
+Halsey | 16:52:41.088 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 16:52:49.671 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.4 yd, 42677 spawn 274723 at 5.4 yd
+Halsey | 16:52:57.468 | 101 yd to (-11002.9, 1485.1) | 42677 spawn 274676 at 6.0 yd, 42677 spawn 274723 at 16.4 yd
+Fanley | 16:55:31.565 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 16:55:31.807 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 16:55:45.395 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 16:55:53.948 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.4 yd
+Halsey | 16:56:07.517 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 16:56:16.058 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.4 yd
+Halsey | 16:56:23.842 | 101 yd to (-11003.0, 1485.4) | 42677 spawn 274676 at 6.2 yd
+Fanley | 16:58:18.573 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.4 yd
+Fanley | 16:58:41.838 | 128 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 6.7 yd
+Fanley | 16:58:50.156 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.2 yd, 42677 spawn 274723 at 5.4 yd
+Halsey | 16:58:51.651 | 102 yd to (-11042.1, 625.1) | 42656 spawn 274396 at 2.2 yd, 42656 spawn 274301 at 2.8 yd, 42656 spawn 274391 at 9.5 yd, 42656 spawn 274395 at 10.9 yd
+Halsey | 16:59:29.873 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 16:59:44.471 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Halsey | 16:59:52.766 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 17:00:07.366 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Halsey | 17:03:10.125 | 70 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Halsey | 17:03:42.724 | 99 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 2.8 yd, 42677 spawn 274723 at 4.1 yd
+Fanley | 17:03:49.520 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.3 yd, 42677 spawn 274723 at 16.4 yd
+Halsey | 17:03:56.337 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 17:04:33.332 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 17:04:41.873 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 17:04:55.474 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 17:05:04.029 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 17:05:29.066 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 17:05:37.610 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Fanley | 17:06:26.703 | 102 yd to (-11042.1, 625.1) | 42656 spawn 274396 at 2.4 yd, 42656 spawn 274301 at 3.0 yd, 42656 spawn 274391 at 9.7 yd, 42656 spawn 274395 at 10.7 yd
+Fanley | 17:07:05.177 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.4 yd
+Fanley | 17:07:18.758 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Fanley | 17:07:27.305 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.3 yd
+Fanley | 17:07:40.886 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Fanley | 17:07:49.438 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.4 yd
+Halsey | 17:08:17.787 | 102 yd to (-11042.1, 625.1) | 42656 spawn 274396 at 2.2 yd, 42656 spawn 274301 at 2.8 yd, 42656 spawn 274391 at 9.5 yd, 42656 spawn 274395 at 10.9 yd
+Halsey | 17:08:55.995 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Fanley | 17:09:08.130 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 14.5 yd
+Halsey | 17:09:10.557 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Halsey | 17:09:18.860 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Fanley | 17:09:30.013 | 85 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 8.1 yd
+Halsey | 17:09:33.437 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Halsey | 17:09:41.716 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.3 yd
+Fanley | 17:09:54.094 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 16.4 yd
+Halsey | 17:09:56.306 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Fanley | 17:10:02.635 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.3 yd
+Halsey | 17:10:04.596 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.3 yd
+Fanley | 17:10:16.204 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 16.4 yd
+Fanley | 17:10:24.767 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.4 yd
+Halsey | 17:10:30.081 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Halsey | 17:10:38.380 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.4 yd
+Fanley | 17:10:39.366 | 124 yd to (-11016.3, 1476.7) | 42677 spawn 274723 at 15.1 yd
+Fanley | 17:10:47.662 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 17:11:05.774 | 136 yd to (-10896.2, 1543.1) | 42677 spawn 274676 at 3.7 yd, 42677 spawn 274723 at 15.7 yd
+Halsey | 17:11:19.860 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 17:11:28.416 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 17:12:44.883 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Fanley | 17:12:44.883 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.3 yd, 42677 spawn 274723 at 16.4 yd
+Halsey | 17:12:53.516 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 17:13:07.073 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 17:13:15.629 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.4 yd
+Halsey | 17:13:29.205 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 17:13:37.753 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.4 yd
+Fanley | 17:15:59.277 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274679 at 4.3 yd, 42677 spawn 274723 at 5.3 yd
+Fanley | 17:16:32.945 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Fanley | 17:16:41.491 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Halsey | 17:16:47.505 | 102 yd to (-11042.1, 625.1) | 42656 spawn 274396 at 2.2 yd, 42656 spawn 274301 at 2.8 yd, 42656 spawn 274391 at 9.5 yd, 42656 spawn 274395 at 10.9 yd
+Fanley | 17:16:55.054 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Fanley | 17:17:03.622 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Fanley | 17:17:17.203 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 17:17:25.721 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.3 yd
+Fanley | 17:17:25.741 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.3 yd
+Halsey | 17:17:39.294 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.7 yd
+Halsey | 17:17:47.853 | 97 yd to (-10896.2, 1543.1) | 42677 spawn 274723 at 5.4 yd
+Fanley | 17:17:49.391 | 137 yd to (-11016.3, 1476.7) | 42677 spawn 274676 at 5.3 yd, 42677 spawn 274723 at 16.4 yd
+-- walk_line checks with hostiles=0 (distinct targets) and launches within 2 s after one, per bot
+Fanley | 82 | 12 | 2
+Halsey | 102 | 11 | 9
+
+== combat vs flight (since $SINCE): every Combat.rotation.engage of Halsey/Fanley with the walk_line verdict in the 3 s before it, whether the bot was mounted (a mount without a dismount since), and flight launches between the engage and its fight_end
+Halsey | 17:13:15.799 | 42677 Moonbrook Thug attacked | (-10962.5, 1474.5, 48.8) | walk_line hostiles 2 at 17:13:15.629 | - | fight_end 17:13:19.381 | 0
+Fanley | 17:13:26.423 | 42656 Mercenary attacked | (-11127.8, 570.1, 35.9) | - | dismount 17:13:26.443 | fight_end 17:13:27.378 | 0
+Halsey | 17:13:37.793 | 42677 Moonbrook Thug attacked | (-10963.5, 1473.6, 44.4) | walk_line hostiles 2 at 17:13:37.753 | - | fight_end open | 6
+Fanley | 17:15:59.297 | 42677 Moonbrook Thug attacked | (-10963.7, 1473.4, 43.8) | walk_line hostiles 2 at 17:15:59.277 | dismount 17:15:59.378 | fight_end 17:16:13.216 | 0
+
+== every Combat.death.died since $SINCE, with its cause
