@@ -61,6 +61,7 @@ EndScriptData */
 #include "Item.h"
 #include "LFGMgr.h"
 #include "MapManager.h"
+#include "MoveSpline.h"
 #include "Map.h"
 #include "CreatureAI.h"
 #include "ObjectAccessor.h"
@@ -3307,6 +3308,14 @@ public:
                 map->GetHeight(bot->GetPhaseShift(), x, y, z, false, MAX_FALL_DISTANCE),
                 map->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE),
                 63 - grid.x_coord, 63 - grid.y_coord, uint32(bot->IsFlying()), uint32(bot->CanFly()), uint32(bot->IsInWater()));
+            // Item 1042: the fall state the dungeon finder's teleport reads (`LFGMgr::TeleportPlayer` refuses
+            // `IsFalling() || UNIT_STATE_JUMPING`): the movement flags a client would clear on landing, and the
+            // spline's own fall.
+            handler->PSendSysMessage("  fall: falling %u (flag falling %u, falling_far %u), jumping %u, spline %s falling %u; movement flags 0x%X",
+                uint32(bot->IsFalling()), uint32(bot->HasUnitMovementFlag(MOVEMENTFLAG_FALLING)),
+                uint32(bot->HasUnitMovementFlag(MOVEMENTFLAG_FALLING_FAR)), uint32(bot->HasUnitState(UNIT_STATE_JUMPING)),
+                bot->movespline->Finalized() ? "finalized" : "live", uint32(bot->movespline->isFalling()),
+                uint32(bot->GetUnitMovementFlags()));
             uint32 meshMapId = 0;
             if (dtNavMeshQuery const* query = BotSteer::NavQuery(map, bot->GetPhaseShift(), x, y, &meshMapId))
             {
