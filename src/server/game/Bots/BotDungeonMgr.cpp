@@ -1433,10 +1433,20 @@ bool BotDungeonMgr::MemberStillInRun(Player* member, Run const& run) const
     if (state == lfg::LFG_STATE_DUNGEON)
         return true;
 
-    // The ending phase: a member the finder has flipped to `FINISHED_DUNGEON` is
-    // still this run's party - the run closes when the party is really out, not
-    // when the dungeon's last boss died.
-    return run.Ending && state == lfg::LFG_STATE_FINISHED_DUNGEON;
+    // A member the finder has flipped to `FINISHED_DUNGEON` is still this run's
+    // party while the run is in its ending phase, or while no real player is in
+    // its group: an all-bot run keeps clearing after the finder's final encounter
+    // dies (`UpdateCompletion` enters the ending phase only on its own full clear)
+    // and `IsDrivingRun` keeps those bots driving. The run closes when the party is
+    // really out, not when the dungeon's last boss died.
+    if (state != lfg::LFG_STATE_FINISHED_DUNGEON)
+        return false;
+
+    if (run.Ending)
+        return true;
+
+    Group* const group = member->GetGroup();
+    return group && !GroupHasRealPlayer(group);
 }
 
 void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
