@@ -10151,28 +10151,28 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
-    if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
+    // Item 1105: one arrival test, the mover's (BotTravelMgr::InReach: within BOT_ARRIVE_RANGE in 2D and on the floor, never
+    // in the air), on the floor the walk reaches. Item 912: Zygor measures a goto on the client's map, in 2D; a point whose
+    // resolved floor is not the one a player stands on there is reached on the floor a walk there ends on - the navmesh
+    // floor at (x, y) nearest the resolved z (BotTravelMgr::WalkFloorZ). The Stormwind flight master's tower (the `fpath`
+    // step after Dungar Longdrink 352) can resolve to the terrain at z 98.3 under the tower top at z 109.6, which carries no
+    // navmesh polygon: the top is that floor. A cave under the point or a deck over it is a floor farther from the resolved
+    // z than the point's own, so it never counts. The floor is read near the point only (it costs a few height probes).
+    constexpr float GOTO_FLOOR_READ_YD = 40.0f;
+    float const d2 = bot->GetExactDist2d(x, y);
+    float const floorZ = d2 <= GOTO_FLOOR_READ_YD ? BotTravelMgr::WalkFloorZ(bot, x, y, z) : z;
+    if (BotTravelMgr::InReach(bot, x, y, floorZ, BOT_ARRIVE_RANGE))
     {
         DiagStep(bot, state, "arrived at the guide point");
+        if (std::fabs(floorZ - z) > BotTravelMgr::FLOOR_YD)
+            state.EvDoneWhy = "arrived_on_walk_floor";
         Advance(bot, state);
         return;
     }
 
-    // Item 912: Zygor measures a goto on the client's map, in 2D. A point whose resolved floor is not the one a
-    // player stands on there is reached once the bot stands over it: the Stormwind flight master's tower (the
-    // `fpath` step after Dungar Longdrink 352) resolves to z 98.3 while the tower top is z 109.6, and the bot
-    // steered between the two at 0.4 yd until the step timed out. The vertical bound keeps a floor far above or
-    // below the point (a cave under it, a deck over it) from counting.
-    constexpr float GOTO_FLOOR_GAP_YD = 15.0f;
-    if (bot->GetExactDist2d(x, y) <= BOT_ARRIVE_RANGE && std::fabs(bot->GetPositionZ() - z) <= GOTO_FLOOR_GAP_YD
-        && !bot->IsFalling() && !bot->IsFlying())
-    {
-        state.EvDoneWhy = "arrived_over_point";
-        Advance(bot, state);
-        return;
-    }
-
-    MoveTo(bot, state, x, y, z);
+    // The walk arrives by the same test (MoveToArriving's Horizontal metric), so no band is left where this step walks and
+    // the mover holds.
+    MoveToArriving(bot, state, x, y, floorZ, BOT_ARRIVE_RANGE, /*allowFly*/ true, "quest", nullptr, BotArriveMetric::Horizontal);
 }
 
 bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep const& step, float& x, float& y, float& z) const

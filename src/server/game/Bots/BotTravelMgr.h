@@ -30,6 +30,8 @@
 #include <unordered_set>
 #include <vector>
 
+class Map;
+class PhaseShift;
 class GameObject;
 class Player;
 enum SpellCastResult : int32;
@@ -175,6 +177,23 @@ public:
     /// swimming, transported or vehicle-seated bot, and a target whose floor is unknown, count as on it. Item 1059: a bot in
     /// the air (InAir) is on no floor: a step point is arrived at on the ground.
     static bool OnTargetFloor(Unit const* bot, float x, float y, float z);
+    /// Item 1105: OnTargetFloor's height test for a point (a path's end) at height \a pz instead of a bot: within FLOOR_YD of
+    /// z, or of the floor the map finds below z. True when that floor is unknown.
+    static bool PointOnTargetFloor(Map* map, PhaseShift const& phaseShift, float pz, float x, float y, float z);
+    /// Item 1105: the one arrival test of a bot at a point: within \a radiusYd horizontally and on the point's floor
+    /// (OnTargetFloor, never in the air) - MoveToArriving's Horizontal metric. A row above the ground (a portal on a
+    /// platform, an areatrigger's centre) is judged by the floor under it (OnTargetFloor's floor below z); \a knownZ false
+    /// (a NULL src_z/dst_z) judges the horizontal distance alone, still on the ground.
+    static bool InReach(Unit const* bot, float x, float y, float z, float radiusYd, bool knownZ = true);
+    static bool InReach(Unit const* bot, Position const& at, float radiusYd, bool knownZ = true)
+    {
+        return InReach(bot, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(), radiusYd, knownZ);
+    }
+    /// Item 1105: the floor a walk to (x, y, z) arrives on: of the surfaces at (x, y) that carry a navmesh polygon, the one
+    /// nearest z; z itself when none does. A point resolved to a floor no walker stands on (the terrain under the Stormwind
+    /// flight master tower's top) arrives on the floor the walk reaches there (the top); a cave under the point or a deck
+    /// over it is farther from z than the point's own floor.
+    static float WalkFloorZ(Player* bot, float x, float y, float z);
     /// The height two floors of a building differ by at least: OnTargetFloor's tolerance, and the height within which two
     /// target points are the same target (SameTarget).
     static constexpr float FLOOR_YD = 3.0f;
@@ -235,6 +254,7 @@ public:
         bool Reverse = false;
         uint8 Kind = 0;
         bool HasSrc = false;            // false = instant travel from wherever the bot stands
+        bool HasSrcZ = true;            // false = src_z was NULL (the source's floor is unknown: compare in 2D)
         bool HasDstZ = true;            // false = dst_z was NULL (compare in 2D)
         WorldLocation Src;
         WorldLocation Dst;

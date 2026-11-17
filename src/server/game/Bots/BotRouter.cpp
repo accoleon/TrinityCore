@@ -189,7 +189,9 @@ bool BotRouter::GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& h) co
     bool const taxi = e.TaxiSrc > 0 && e.TaxiDst > 0 && sTaxiNodesStore.LookupEntry(uint32(e.TaxiSrc)) && sTaxiNodesStore.LookupEntry(uint32(e.TaxiDst));
     uint32 const taxiSrc = taxi ? uint32(e.TaxiSrc) : 0, taxiDst = taxi ? uint32(e.TaxiDst) : 0;
     h = BotTravelMgr::PlanHop();
-    h.EdgeId = e.Id; h.Reverse = reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc; h.HasDstZ = e.HasDstZ;
+    h.EdgeId = e.Id; h.Reverse = reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc;
+    // Item 1105: the z flags follow the ends they describe (a reverse hop's source is the edge's dst).
+    h.HasSrcZ = reverse ? e.HasDstZ : e.HasSrcZ; h.HasDstZ = reverse ? e.HasSrcZ : e.HasDstZ;
     h.Src = reverse ? e.Dst : e.Src; h.Dst = reverse ? e.Src : e.Dst;
     h.RefType = e.RefType; h.RefId = e.RefId; h.SpellId = e.SpellId; h.Title = e.Title;
     h.ContentKey = e.ContentKey;
@@ -381,6 +383,7 @@ bool BotRouter::LoadTables(std::string& error)
         row.HasSrc = shape.HasSrc;
         if (row.HasSrc)
             row.Src = WorldLocation(uint32(Num0(f[2])), float(Num0(f[3])), float(Num0(f[4])), float(Num0(f[5])));
+        row.HasSrcZ = !f[5].IsNull();
         row.HasDstZ = !f[9].IsNull();
         row.Dst = WorldLocation(row.DstMap, float(Num0(f[7])), float(Num0(f[8])), float(Num0(f[9])));
         row.RefType = shape.RefType;

@@ -284,19 +284,34 @@ bool BotTravelMgr::InAir(Unit const* bot)
 
 bool BotTravelMgr::OnTargetFloor(Unit const* bot, float x, float y, float z)
 {
-    // Item 958: a building's floors lie at least ~4 yd apart.
-    constexpr float ARRIVE_FLOOR_YD = FLOOR_YD;
     if (!bot || !bot->GetMap() || bot->IsInWater() || bot->GetTransport() || bot->GetVehicle())
         return true;
     // Item 1059: never from the air (Fanley's door step was counted at z 44.5 over the 35.96 floor, mounted in flight).
     if (InAir(bot))
         return false;
-    if (std::fabs(bot->GetPositionZ() - z) <= ARRIVE_FLOOR_YD)
+    // Item 958: a building's floors lie at least ~4 yd apart (FLOOR_YD).
+    return PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionZ(), x, y, z);
+}
+
+bool BotTravelMgr::PointOnTargetFloor(Map* map, PhaseShift const& phaseShift, float pz, float x, float y, float z)
+{
+    if (std::fabs(pz - z) <= FLOOR_YD)
         return true;
-    float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z, true, 100.0f);
+    if (!map)
+        return true;
+    float const floor = map->GetHeight(phaseShift, x, y, z, true, 100.0f);
     if (floor <= INVALID_HEIGHT)
         return true;
-    return std::fabs(bot->GetPositionZ() - floor) <= ARRIVE_FLOOR_YD;
+    return std::fabs(pz - floor) <= FLOOR_YD;
+}
+
+bool BotTravelMgr::InReach(Unit const* bot, float x, float y, float z, float radiusYd, bool knownZ)
+{
+    if (!bot)
+        return false;
+    if (Dist2D(bot->GetPositionX(), bot->GetPositionY(), x, y) > radiusYd)
+        return false;
+    return knownZ ? OnTargetFloor(bot, x, y, z) : !InAir(bot);
 }
 
 BotTravelMgr::TargetMeasure BotTravelMgr::Measure(Unit const* bot, float x, float y, float z)
@@ -1251,7 +1266,8 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // right after 66589 is accepted lands the bot on Stormwind Keep's roof, 546 yd short of the flight master's
     // tower). Done for that target would refuse every later flight to it and leave the bot to walk a route the
     // flight was chosen for; it plans again instead.
-    if (sameTarget && leg.Done && bot->GetExactDist2d(x, y) <= FLIGHT_CUT_SHORT_YD)
+    // Item 1105: the bot-vs-target distances of a flight are 3D (Distance3D), as the air-vs-ride comparison is.
+    if (sameTarget && leg.Done && Distance3D(bot, x, y, z) <= FLIGHT_CUT_SHORT_YD)
         return false;
 
     // Item 1066: no leg is launched in combat. The combat layer dismounts a bot to attack or cast (BotAI's attack,
@@ -1265,6 +1281,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
 
     float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Flight.MinDistance", 150.0f);
     float const dist2d = bot->GetExactDist2d(x, y);
+    float const dist3d = Distance3D(bot, x, y, z);
     // Item 1066: a leg under the minimum, or one the air does not shorten, is still flown when the walk would take the bot
     // through hostile creatures that would attack it (HostilesOnWalkLine) - the way a player mounts at a door and flies
     // over the camp in front of it. The verdict is kept SHORT_LEG_CHECK_MS for the same target.
@@ -1288,7 +1305,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     uint32 hostiles = 0;
     std::string hostilesWho;
     // Item 1049: a walk that cannot reach the point is flown at any distance (the PlanFlightLine checks below still hold).
-    if (dist2d < minDist && !walkBlocked)
+    if (dist3d < minDist && !walkBlocked)
     {
         hostiles = walkLineHostiles(x, y, z, hostilesWho);
         if (!hostiles)
@@ -1308,7 +1325,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
             .Real("from_x", fromX).Real("from_y", fromY).Real("from_z", fromZ)
             .Real("to_x", x).Real("to_y", y).Real("to_z", z);
         if (walkBlocked)
-            ev.Str("reason", "walk_blocked").Str("walk_blocked", walkBlocked).Real("min_dist", minDist).Real("dist2d", dist2d);
+            ev.Str("reason", "walk_blocked").Str("walk_blocked", walkBlocked).Real("min_dist", minDist).Real("dist2d", dist2d).Real("dist3d", dist3d);
         return ev;
     };
     auto refuse = [&](char const* why)
@@ -1338,7 +1355,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     }
     // Item 474: a flight only when it pays. The line is probed first (cheap, no mmaps); the
     // flight is flown only when it beats riding the leg at the bot's current mounted ground
-    // speed (2D straight line = the ground lower bound). The warband cloud (BOT_MOUNT_SPELL) is
+    // speed (the 3D straight line = the ground lower bound). The warband cloud (BOT_MOUNT_SPELL) is
     // always flying-capable where flight is allowed, so there is no re-summon to count; a
     // non-flying capability here was refused above, with its id.
     // Item 1049: a target or a start under a roof is flown in or out level between its pillars (the covered shape).
@@ -1354,7 +1371,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         std::string why;
         if (!CutBackToOpenSky(bot, x, y, z, endX, endY, endZ, why))
             return refuse(fmt::format("{}; {}", plan.Refusal, why).c_str());
-        float const cutYd = bot->GetExactDist2d(endX, endY);
+        float const cutYd = Distance3D(bot, endX, endY, endZ);
         if (cutYd < minDist && !walkBlocked && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
             return refuse(fmt::format("{}; its open-sky point ({:.1f}, {:.1f}, {:.1f}) is {:.0f} yd away, under the {:.0f} yd minimum",
                 plan.Refusal, endX, endY, endZ, cutYd, minDist).c_str());
@@ -1380,7 +1397,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     {
         float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);
         float const airSeconds = plan.Length / flySpeed;
-        float const rideSeconds = bot->GetExactDist2d(endX, endY) / std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
+        float const rideSeconds = Distance3D(bot, endX, endY, endZ) / std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
         if (airSeconds >= rideSeconds && !walkBlocked && !hostiles && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
         {
             flyLeg("not_worth").Real("air_s", airSeconds).Real("ride_s", rideSeconds).Emit();
@@ -1804,7 +1821,9 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         Creature* target = findCreature(hop.RefId, anyDead);
         if (!target)
         {
-            if (HorizontalDistance(bot, hop.Src) > HOP_NEAR_SOURCE_YD)
+            // Item 1105: in range is the walk's own arrival (InReach: 2D and the source's floor), never 2D alone - a bot
+            // under or over the source is walked there.
+            if (!InReach(bot, hop.Src, HOP_NEAR_SOURCE_YD, hop.HasSrcZ))
                 out = walk(hop.Src, HOP_NEAR_SOURCE_YD);
             else if (anyDead)
                 out = fail(HopFailReason::BotState, "creature " + std::to_string(hop.RefId) + " near the hop source is dead (respawn pending)");
@@ -1815,7 +1834,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 out = fail(HopFailReason::NoSpawnedObject, "no live creature " + std::to_string(hop.RefId) + " near the hop source");
             return nullptr;
         }
-        if (HorizontalDistance(bot, target->GetPosition()) > PORTAL_USE_RANGE_YD)
+        if (!InReach(bot, target->GetPosition(), PORTAL_USE_RANGE_YD))
         {
             out = walk(here(target->GetPosition()), PORTAL_USE_RANGE_YD);
             return nullptr;
@@ -1841,7 +1860,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         if (!bot->IsInAreaTrigger(at))
         {
             WorldLocation const centre(bot->GetMapId(), at->Pos.X, at->Pos.Y, at->Pos.Z, 0.0f);
-            if (HorizontalDistance(bot, centre) > 1.5f)
+            if (!InReach(bot, centre, 1.5f))
                 return walk(centre, 1.5f);
             return fail(HopFailReason::BotState, "the bot stands at areatrigger " + std::to_string(at->ID) + "'s centre but not inside it");
         }
@@ -1916,13 +1935,14 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             }
             // Close to the source and the grid holds no such object: UsePortal names it (no spawned object). Walking on
             // to the edge's exact coordinate would chase a NULL src_z (z = 0) under the map.
-            if (!haveLive && HorizontalDistance(bot, hop.Src) <= HOP_NEAR_SOURCE_YD)
+            if (!haveLive && InReach(bot, hop.Src, HOP_NEAR_SOURCE_YD, hop.HasSrcZ))
             {
                 if (!prepareAction("portal"))
                     return HopOutcome::Failed;
                 return portalVerdict();
             }
-            if (HorizontalDistance(bot, target) > PORTAL_USE_RANGE_YD)
+            // A portal row above the ground (on a platform) is judged by the floor under it (InReach -> OnTargetFloor).
+            if (!InReach(bot, target, PORTAL_USE_RANGE_YD, haveLive || hop.HasSrcZ))
                 return walk(target, PORTAL_USE_RANGE_YD);
             if (!prepareAction("portal"))
                 return HopOutcome::Failed;
@@ -1992,7 +2012,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             }
             if (!pick)
             {
-                if (HorizontalDistance(bot, hop.Src) > 2.0f)
+                if (!InReach(bot, hop.Src, 2.0f, hop.HasSrcZ))
                     return walk(hop.Src, 2.0f);
                 return fail(HopFailReason::AreaTriggerNoTeleport, "no AreaTrigger.db2 entry within 10 yd of the walk-on source");
             }
@@ -2296,6 +2316,31 @@ namespace
         }
         return std::isfinite(bestGap);
     }
+}
+
+float BotTravelMgr::WalkFloorZ(Player* bot, float x, float y, float z)
+{
+    if (!bot || !bot->GetMap())
+        return z;
+    dtNavMeshQuery const* query = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), x, y);
+    if (!query)
+        return z;
+    float best = z;
+    float bestGap = std::numeric_limits<float>::infinity();
+    for (float const h : ProbeMeshFloors(bot, x, y))
+    {
+        // A surface a walker stands on: a navmesh polygon at it (the guide's OnMeshFloors test, its box grown to 3 yd for a
+        // point beside an obstacle - a counter, an anvil - on its floor).
+        BotSteer::PolyHit const poly = BotSteer::NearestPoly(query, x, y, h, { 1.5f, 3.0f }, 2.0f);
+        if (!poly.Found || std::fabs(poly.Z - h) > 2.0f)
+            continue;
+        if (std::fabs(h - z) < bestGap)
+        {
+            bestGap = std::fabs(h - z);
+            best = h;
+        }
+    }
+    return best;
 }
 
 void BotTravelMgr::OpenHopSpan(BotTravelTrip& trip, BotTravelHost& host, BotRouterHop const& h)
@@ -3180,20 +3225,27 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
     bool const taxiLanded = hop.Kind == 11 && trip.ActionDone && bot->m_taxi.empty() && !bot->IsInFlight() && !bot->IsBeingTeleported();
     // A same-map teleport lands where its spell puts the bot, which can be tens of yards off the compiled dst: the bot
     // stands still while the action settles, so a jump of more than 30 yd from where it acted is the landing.
+    // Item 1105: every arm measures the bot against its point one way: the 3D distance (Distance3D), or 2D where the edge's
+    // dst_z is NULL. A teleport straight up or down a tower is a jump; a bot under or over the Dst is not at it.
+    constexpr float HOP_JUMP_YD = 30.0f;
+    constexpr float HOP_AT_DST_YD = 25.0f;
+    float const dstGap = hop.HasDstZ ? Distance3D(bot, hop.Dst.GetPositionX(), hop.Dst.GetPositionY(), hop.Dst.GetPositionZ())
+        : bot->GetExactDist2d(hop.Dst);
     bool const jumped = trip.ActionDone && hop.Kind != 11 && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
-        && trip.ActionPos.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(trip.ActionPos) > 30.0f;
+        && trip.ActionPos.GetMapId() == bot->GetMapId()
+        && Distance3D(bot, trip.ActionPos.GetPositionX(), trip.ActionPos.GetPositionY(), trip.ActionPos.GetPositionZ()) > HOP_JUMP_YD;
     // An areatrigger hop is ported by the client stand-in (BotMgr::ReportAreaTriggers) the moment the walk crosses the
     // trigger's edge, which can land before this executor ever saw the bot inside: standing at a far Dst is the landing.
     bool const areaTriggerHop = hop.Kind == 3 || (hop.Kind == 10 && hop.RefType == 4) || ((hop.Kind == 12 || hop.Kind == 13) && hop.WalkPortal);
     bool const portedOnTheWalk = areaTriggerHop && !trip.ActionDone && !bot->IsBeingTeleported() && hop.HasSrc
         && hop.Dst.GetMapId() == bot->GetMapId() && hop.Src.GetMapId() == hop.Dst.GetMapId() && hop.Src.GetExactDist2d(hop.Dst) > 50.0f
-        && bot->GetExactDist2d(hop.Dst) <= 25.0f;
+        && dstGap <= HOP_AT_DST_YD;
     // While a taxi runs no arm fires: the final approach passes within 25 yd of Dst and a cross-map path changes the
     // map before it lands, so only taxiLanded may close a flight hop.
     bool const taxiRiding = hop.Kind == 11 && (bot->IsInFlight() || !bot->m_taxi.empty());
     if (!taxiRiding && ((bot->GetMapId() != trip.ActionMap && !bot->IsBeingTeleported()) || taxiLanded || jumped || portedOnTheWalk
         || (trip.ActionDone && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
-            && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f)))
+            && hop.Dst.GetMapId() == bot->GetMapId() && dstGap <= HOP_AT_DST_YD)))
     {
         BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1).UInt("hops", k)
             .Str("kind", h.Kind).UInt("edge_id", hop.EdgeId).UInt("edge_kind", hop.Kind).UInt("ms", now - trip.EvHopOpenMs)

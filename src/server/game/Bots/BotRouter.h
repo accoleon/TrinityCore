@@ -126,7 +126,7 @@ private:
         uint32 DstMap = 0;              // kind 10: the instance map Map::PlayerCannotEnter is asked about
         uint32 DstNode = UINT32_MAX;    // kinds 8/9: the instant edge's landing node (linked from the start node)
         // What the executor runs the edge with (GetHop).
-        bool HasSrc = false, HasDstZ = true, HasGossip = false, WalkPortal = false;
+        bool HasSrc = false, HasSrcZ = true, HasDstZ = true, HasGossip = false, WalkPortal = false;
         WorldLocation Src, Dst;
         uint8 RefType = 0;
         uint32 GossipMenuId = 0, GossipOptionId = 0;
