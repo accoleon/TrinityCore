@@ -647,6 +647,48 @@ void BotGuideMgr::LoadStepDefects()
     }
 
     TC_LOG_INFO("server.loading", "BotGuideMgr: loaded {} dead guide steps ({} rejected as stale)", accepted, stale);
+
+    // Item 1045: the dead share per guide. A quest is dead when any of its steps in the guide has an accepted row.
+    _guideDeadShare.clear();
+    if (QueryResult result = CharacterDatabase.Query(
+        "SELECT guide, quest_id, id FROM bot_guide_step WHERE source = 'zygor' AND quest_id > 0 AND bound = 0"))
+    {
+        std::unordered_map<std::string, std::unordered_map<uint32, bool>> quests;
+        do
+        {
+            Field* f = result->Fetch();
+            bool& dead = quests[f[0].GetString()][f[1].GetUInt32()];
+            if (_stepDefects.count(f[2].GetUInt32()))
+                dead = true;
+        } while (result->NextRow());
+
+        for (auto const& [guide, byQuest] : quests)
+        {
+            uint32 deadQuests = 0;
+            for (auto const& [questId, dead] : byQuest)
+                deadQuests += dead ? 1u : 0u;
+            _guideDeadShare[guide] = { uint32(byQuest.size()), deadQuests };
+        }
+    }
+    uint32 deadGuides = 0;
+    for (auto const& [guide, counts] : _guideDeadShare)
+        if (counts.first && double(counts.second) / double(counts.first) >= DEAD_SHARE_THRESHOLD)
+            ++deadGuides;
+    BotEvent("Debug", "startup", "guide_dead_share").By("framework").UInt("guides", uint32(_guideDeadShare.size())).UInt("dead_guides", deadGuides)
+        .UInt("threshold_permille", uint32(DEAD_SHARE_THRESHOLD * 1000.0 + 0.5)).UInt("stale_rejected", stale).Emit();
+    TC_LOG_INFO("server.loading", "BotGuideMgr: {} of {} guides are at or above the dead share threshold {} ({} rejected rows)", deadGuides, _guideDeadShare.size(), DEAD_SHARE_THRESHOLD, stale);
+}
+
+bool BotGuideMgr::IsGuideDead(std::string const& key, uint32* quests, uint32* dead) const
+{
+    auto const itr = _guideDeadShare.find(key);
+    uint32 const q = itr == _guideDeadShare.end() ? 0u : itr->second.first;
+    uint32 const d = itr == _guideDeadShare.end() ? 0u : itr->second.second;
+    if (quests)
+        *quests = q;
+    if (dead)
+        *dead = d;
+    return q && double(d) / double(q) >= DEAD_SHARE_THRESHOLD;
 }
 
 std::vector<BotGuideStepDefect> const* BotGuideMgr::GetStepDefects(uint32 stepId) const
@@ -1052,6 +1094,18 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
     if (!next || !bot)
         return next;
 
+    // Item 1045: a mostly-dead successor is refused only when a strict selection finds a non-dead guide
+    // other than the one just finished; otherwise it is kept.
+    if (uint32 quests = 0, dead = 0; IsGuideDead(next->Key, &quests, &dead))
+    {
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_dead_share")
+            .UInt("dead_quests", dead).UInt("quests", quests).UInt("share_permille", dead * 1000 / quests).UInt("level", bot->GetLevel()).Emit();
+        if (BotGuideRoute const* alt = SelectRouteStrict(bot, exclude))
+            if (alt->Key != currentKey)
+                return alt;
+        BotEvent("Guide", "selection", "kept").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_dead_share_no_alternative").Emit();
+    }
+
     // Item 790: a successor this bot itself keeps dying in (its own route history,
     // `BotQuestMgr::DeadlyRoutes`, passed in \a exclude) is left for later exactly
     // like an above-content one. No guide-wide ledger is read here: another bot's
@@ -1192,11 +1246,39 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
     if (!bot)
         return nullptr;
 
+    // Item 1045: strict first; the exemption runs today's selection when only dead guides were open.
+    bool deadRefused = false;
+    if (BotGuideRoute const* route = SelectRouteMode(bot, exclude, true, &deadRefused))
+        return route;
+    if (!deadRefused)
+        return nullptr;
+
+    BotGuideRoute const* route = SelectRouteMode(bot, exclude, false, nullptr);
+    if (route)
+    {
+        uint32 quests = 0, dead = 0;
+        IsGuideDead(route->Key, &quests, &dead);
+        BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).Str("via", "dead_share_exempt")
+            .UInt("dead_quests", dead).UInt("quests", quests).UInt("level", bot->GetLevel()).Emit();
+    }
+    return route;
+}
+
+BotGuideRoute const* BotGuideMgr::SelectRouteStrict(Player* bot, std::vector<std::string> const* exclude)
+{
+    return SelectRouteMode(bot, exclude, true, nullptr);
+}
+
+BotGuideRoute const* BotGuideMgr::SelectRouteMode(Player* bot, std::vector<std::string> const* exclude, bool refuseDead, bool* deadRefused)
+{
+    if (!bot)
+        return nullptr;
+
     // Zone guides first, at every level: a max-level bot still finishes unfinished
     // levelling content. Only a bot at the cap with no zone candidate left climbs
     // the post-cap kinds (item 486).
     bool const atCap = bot->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
-    if (BotGuideRoute const* route = SelectRouteOfKind(bot, BotGuideKind::Zone, exclude, /*quiet=*/atCap))
+    if (BotGuideRoute const* route = SelectRouteOfKind(bot, BotGuideKind::Zone, exclude, /*quiet=*/atCap, refuseDead, deadRefused))
         return route;
 
     if (!atCap)
@@ -1219,7 +1301,7 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
             BotEvent("Guide", "selection", "none").Bot(bot).Str("kind", name).Str("reason", "post_cap_kind_not_implemented").Emit();
             break;
         }
-        if (BotGuideRoute const* route = SelectRouteOfKind(bot, kind, exclude, /*quiet=*/true))
+        if (BotGuideRoute const* route = SelectRouteOfKind(bot, kind, exclude, /*quiet=*/true, refuseDead, deadRefused))
         {
             BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).Str("kind", name).Str("via", "post_cap_kind").Emit();
             return route;
@@ -1229,10 +1311,21 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
     return nullptr;
 }
 
-BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet)
+BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet,
+    bool refuseDead, bool* deadRefused)
 {
     RouteRefusals refusals;
-    BotGuideRoute const* selected = SelectRouteInternal(bot, kind, refusals, exclude);
+    BotGuideRoute const* selected = SelectRouteInternal(bot, kind, refusals, exclude, refuseDead);
+    if (refusals.DeadShareCount)
+    {
+        if (deadRefused)
+            *deadRefused = true;
+        uint32 quests = 0, dead = 0;
+        std::string const deadKey = refusals.FirstDeadShare ? refusals.FirstDeadShare->Key : std::string();
+        IsGuideDead(deadKey, &quests, &dead);
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", deadKey).Str("reason", "dead_share").UInt("dead_quests", dead).UInt("quests", quests)
+            .UInt("share_permille", quests ? dead * 1000 / quests : 0).UInt("count", refusals.DeadShareCount).UInt("level", bot->GetLevel()).Emit();
+    }
     if (refusals.UnreachableCount)
         BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", refusals.FirstUnreachable ? refusals.FirstUnreachable->Key : std::string()).Str("reason", "router_unreachable").UInt("level", bot->GetLevel()).UInt("count", refusals.UnreachableCount).UInt("from_map", bot->GetMapId()).UInt("from_zone", bot->GetZoneId()).Emit();
     if (selected)
@@ -1275,7 +1368,7 @@ bool BotGuideMgr::SameMapStartReachable(Player* bot, std::string const& key, uin
     return found;
 }
 
-BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind kind, RouteRefusals& refusals, std::vector<std::string> const* exclude)
+BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind kind, RouteRefusals& refusals, std::vector<std::string> const* exclude, bool refuseDead)
 {
     if (!bot)
         return nullptr;
@@ -1363,6 +1456,16 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
                 continue;
             }
 
+            // Item 1045: most of the guide's quests are dead (the executor would skip them one by one). Counted
+            // after the content check so the count is of guides that were otherwise open to the bot.
+            if (refuseDead && IsGuideDead(candidate.Key))
+            {
+                ++refusals.DeadShareCount;
+                if (!refusals.FirstDeadShare)
+                    refusals.FirstDeadShare = &candidate;
+                continue;
+            }
+
             // Reachability is judged by the guide's START map (its first located step), not the
             // majority map: a starter guide can begin on the race's start map and finish in a capital.
             auto const startItr = _guideStartMaps.find(candidate.Key);
@@ -1441,7 +1544,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
         if (++walked > MAX_CHAIN_CANDIDATES)
             break;
 
-        if (BotGuideRoute const* onMap = FindChainedRouteOnMap(bot, candidate.Key, mapId, faction, exclude, refusals))
+        if (BotGuideRoute const* onMap = FindChainedRouteOnMap(bot, candidate.Key, mapId, faction, exclude, refusals, refuseDead))
             return onMap;
     }
 
@@ -1470,7 +1573,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
 }
 
 BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(Player* bot, std::string const& key, uint32 mapId, uint8 faction,
-    std::vector<std::string> const* exclude, RouteRefusals& refusals)
+    std::vector<std::string> const* exclude, RouteRefusals& refusals, bool refuseDead)
 {
     uint8 const botClass = bot->GetClass();
     uint16 const botLevel = bot->GetLevel();
@@ -1512,6 +1615,16 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(Player* bot, std::string
         // level" this selection fix exists to stop a bot doing).
         if (ValidityRefused(bot, current, refusals))
             continue;
+
+        // Item 1045: a mostly-dead successor is not followed in strict mode.
+        if (refuseDead && IsGuideDead(current))
+        {
+            ++refusals.DeadShareCount;
+            if (!refusals.FirstDeadShare)
+                for (BotGuideCandidate const& cand : _guideCandidates)
+                    if (cand.Key == current) { refusals.FirstDeadShare = &cand; break; }
+            continue;
+        }
 
         BotGuideRoute const* route = LoadRoute("zygor", current, faction);
         if (!route)
