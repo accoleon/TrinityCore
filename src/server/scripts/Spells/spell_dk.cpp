@@ -98,6 +98,7 @@ enum DeathKnightSpells
     SPELL_DK_OBLITERATION_RUNE_ENERGIZE         = 281327,
     SPELL_DK_PILLAR_OF_FROST                    = 51271,
     SPELL_DK_RAISE_DEAD_SUMMON                  = 52150,
+    SPELL_DK_RAISE_DEAD_MARKER                  = 1242866,
     SPELL_DK_REAPER_OF_SOULS_PROC               = 469172,
     SPELL_DK_RECENTLY_USED_DEATH_STRIKE         = 180612,
     SPELL_DK_RUNIC_CORRUPTION                   = 51460,
@@ -1309,8 +1310,9 @@ class spell_dk_pvp_4p_bonus : public AuraScript
 };
 
 // 46584 - Raise Dead
-// Midnight: effect 0 triggers 1242866 (an infinite dummy aura, kept as the default trigger); the ghoul itself
-// is summoned here on every cast so a dead ghoul comes back even while 1242866 is still applied.
+// Midnight: effect 0 triggers 1242866, an infinite dummy aura that is also the spell's ExcludeCasterAuraSpell
+// (Raise Dead cannot be cast while the ghoul is up). The default trigger is kept; the ghoul itself is summoned
+// here, and spell_dk_raise_dead_marker removes 1242866 once the ghoul is gone.
 class spell_dk_raise_dead : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1357,6 +1359,36 @@ class spell_dk_scourge_strike_lesser_ghoul : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_dk_scourge_strike_lesser_ghoul::HandleLesserGhoul);
+    }
+};
+
+// 1242866 - Raise Dead (the marker aura Raise Dead 46584 applies and excludes itself on)
+// Nothing in the DB2 removes it when the ghoul dies or is dismissed, so it would lock Raise Dead until the
+// owner dies: check once a second and drop it while the owner has no pet (a pet unsummoned for a mount keeps it).
+class spell_dk_raise_dead_marker : public AuraScript
+{
+    static void CalcPeriodic(AuraScript const&, AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = 1 * IN_MILLISECONDS;
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Player* owner = GetTarget()->ToPlayer();
+        if (!owner)
+            return;
+
+        if (owner->GetPet() || owner->GetTemporaryUnsummonedPetNumber())
+            return;
+
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_dk_raise_dead_marker::CalcPeriodic, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dk_raise_dead_marker::HandleTick, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -1744,6 +1776,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_pet_skeleton_transform);
     RegisterSpellScript(spell_dk_pvp_4p_bonus);
     RegisterSpellScript(spell_dk_raise_dead);
+    RegisterSpellScript(spell_dk_raise_dead_marker);
     RegisterSpellScript(spell_dk_scourge_strike_lesser_ghoul);
     RegisterSpellScript(spell_dk_reaper_of_souls);
     RegisterSpellScript(spell_dk_rime);
