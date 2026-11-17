@@ -1,0 +1,72 @@
+Item 1049, third run (slice-i1049 @ 2ef68149a1, binary rev ok). Jayson guid 18, staged at Nadun on step_order 6.
+Query: sqlite3 -readonly logs/worldserver/bots-events.sqlite "SELECT id, type, payload FROM event WHERE guid=18 AND id IN (...)"
+
+== stage 1 (events 6262..6398): step-6 trip now targets the frond's spawn z 35.53 (was 10.81 at event 5295, before the ResolveTravelTarget change)
+5295|Travel.executor.trip_open|{"trip_no":3,"site":"same","to_map":1,"to_x":-10965.400390625,"to_y":-1380.489990234375,"to_z":10.807665824890137,"to_uimap":249,"from_uimap":249,"plan_to_uimap":249,"cost_s":22.077022552490234,"plan_len_yd":128.78262329101562,"straight_yd":128.78262329101562,"route":{"case_id":"Jayson","oracle":"cpp","found":true,"total_cost_s":22.0770,"hops":[{"kind":"walk","content_key":null,"title":"walk","edge_id":0,"reverse":false,"src":{"map":1,"x":-10998.1475,"y":-1255.9404,"z":13.2633},"dst":{"map":1,"x":-10965.4004,"y":-1380.4900,"z":10.8077},"cost_s":22.0770}]}}
+5302|Travel.flight.leg|{"how":"fly","result":"refused","from_x":-10995.0810546875,"from_y":-1257.4967041015625,"from_z":13.242539405822754,"to_x":-10965.400390625,"to_y":-1380.489990234375,"to_z":10.807665824890137,"reason":"walk_blocked","walk_blocked":"partial_path: the point is off the bot's navmesh island (searched from the point: 32 nodes)","min_dist":150,"dist2d":126.52387237548828,"why":"vmap obstacle on the descent"}
+6302|Travel.executor.trip_open|{"trip_no":2,"site":"same","to_map":1,"to_x":-10965.400390625,"to_y":-1380.5,"to_z":35.529998779296875,"to_uimap":249,"from_uimap":249,"plan_to_uimap":249,"cost_s":18.5041561126709,"plan_len_yd":107.94091033935547,"straight_yd":107.94091033935547,"route":{"case_id":"Jayson","oracle":"cpp","found":true,"total_cost_s":18.5042,"hops":[{"kind":"walk","content_key":null,"title":"walk","edge_id":0,"reverse":false,"src":{"map":1,"x":-10993.7949,"y":-1276.3607,"z":11.3247},"dst":{"map":1,"x":-10965.4004,"y":-1380.5000,"z":35.5300},"cost_s":18.5042}]}}
+6307|Travel.executor.walk_blocked|{"trip_no":2,"hop":1,"signal":"partial_path","d2":107.94091033935547,"dst_x":-10965.400390625,"dst_y":-1380.5,"dst_z":35.529998779296875,"island_from_bot":"out_of_nodes","searched_from_bot":4096,"us_from_bot":740,"fly":true,"island_from_point":"off_island","searched_from_point":174,"us_from_point":33}
+6309|Travel.flight.leg|{"how":"fly","result":"refused","from_x":-10993.2958984375,"from_y":-1279.6041259765625,"from_z":10.807665824890137,"to_x":-10965.400390625,"to_y":-1380.5,"to_z":35.529998779296875,"reason":"walk_blocked","walk_blocked":"partial_path: the point is off the bot's navmesh island (searched from the point: 174 nodes)","min_dist":150,"dist2d":104.68112182617188,"why":"vmap obstacle on the descent"}
+6310|Travel.executor.fly_blocked|{"trip_no":2,"hop":1,"outcome":"refused","walk_blocked":"partial_path: the point is off the bot's navmesh island (searched from the point: 174 nodes)","d2":104.68112182617188,"dst_x":-10965.400390625,"dst_y":-1380.5,"dst_z":35.529998779296875,"mounted":true,"in_combat":false,"detail":"TryFlyTo did not launch (Travel.flight.leg result=refused names the check)"}
+6395|Travel.executor.trip_close|{"trip_no":2,"outcome":"hop_failed","detail":"from map 1 (-10979, -1369, 11) to map 1 (-10965, -1380): walk hop 1/1 'walk' to (-10965, -1380, 36) made no progress for 45 s (18 yd left)","ms":52051,"hops_done":0,"hops":1,"replans":0}
+6397|Guide.step.failed|{"guide":"Leveling Guides\\Cataclysm (10-70)\\Uldum (30-70)","step":14,"quest_id":27922,"reason":"hop_failed","detail":"from map 1 (-10979, -1369, 11) to map 1 (-10965, -1380): walk hop 1/1 'walk' to (-10965, -1380, 36) made no progress for 45 s (18 yd left)","then":"stop"}
+
+== stage 2, fresh stage at Nadun (events 6536..6610): same verdict and refusal
+6578|Travel.executor.trip_open|{"trip_no":1,"site":"same","to_map":1,"to_x":-10965.400390625,"to_y":-1380.5,"to_z":35.529998779296875,"to_uimap":249,"from_uimap":249,"plan_to_uimap":249,"cost_s":22.31693458557129,"plan_len_yd":130.18211364746094,"straight_yd":130.18211364746094,"route":{"case_id":"Jayson","oracle":"cpp","found":true,"total_cost_s":22.3169,"hops":[{"kind":"walk","content_key":null,"title":"walk","edge_id":0,"reverse":false,"src":{"map":1,"x":-11000.0000,"y":-1255.0000,"z":13.3000},"dst":{"map":1,"x":-10965.4004,"y":-1380.5000,"z":35.5300},"cost_s":22.3169}]}}
+6583|Travel.executor.walk_blocked|{"trip_no":1,"hop":1,"signal":"partial_path","d2":130.18211364746094,"dst_x":-10965.400390625,"dst_y":-1380.5,"dst_z":35.529998779296875,"island_from_bot":"out_of_nodes","searched_from_bot":4096,"us_from_bot":789,"fly":true,"island_from_point":"off_island","searched_from_point":174,"us_from_point":40}
+6585|Travel.flight.leg|{"how":"fly","result":"refused","from_x":-10996.9990234375,"from_y":-1256.5234375,"from_z":13.242539405822754,"to_x":-10965.400390625,"to_y":-1380.5,"to_z":35.529998779296875,"reason":"walk_blocked","walk_blocked":"partial_path: the point is off the bot's navmesh island (searched from the point: 174 nodes)","min_dist":150,"dist2d":127.94007110595703,"why":"vmap obstacle on the descent"}
+6586|Travel.executor.fly_blocked|{"trip_no":1,"hop":1,"outcome":"refused","walk_blocked":"partial_path: the point is off the bot's navmesh island (searched from the point: 174 nodes)","d2":127.94007110595703,"dst_x":-10965.400390625,"dst_y":-1380.5,"dst_z":35.529998779296875,"mounted":true,"in_combat":false,"detail":"TryFlyTo did not launch (Travel.flight.leg result=refused names the check)"}
+
+== analysis (not acceptance): Jayson teleported onto the terrace (-10944.0,-1347.5,34.3), run 2's start; step 6 credits, step 7's return flight is refused on the climb
+6629|Guide.interact.use|{"step":14,"entry":206579,"guid":"GameObject-0-1-1-0-206579-0000000018","quest":27922,"result":"credited","kind":"spawnless_objective","gameobject":206579,"total_from":0,"total_to":1}
+6630|Guide.quest.objective|{"step":14,"quest":27922,"objective":266759,"objective_type":0,"object":47466,"from":0,"to":1,"required":1}
+6633|Guide.step.done|{"guide":"Leveling Guides\\Cataclysm (10-70)\\Uldum (30-70)","step":14,"zygor_step":6,"ms":35756}
+6640|Travel.executor.trip_open|{"trip_no":3,"site":"same","to_map":1,"to_x":-11002.900390625,"to_y":-1248.02001953125,"to_z":13.325900077819824,"to_uimap":249,"from_uimap":249,"plan_to_uimap":249,"cost_s":23.603168487548828,"plan_len_yd":137.6851348876953,"straight_yd":137.6851348876953,"route":{"case_id":"Jayson","oracle":"cpp","found":true,"total_cost_s":23.6032,"hops":[{"kind":"walk","content_key":null,"title":"walk","edge_id":0,"reverse":false,"src":{"map":1,"x":-10965.4004,"y":-1380.5000,"z":35.5437},"dst":{"map":1,"x":-11002.9004,"y":-1248.0200,"z":13.3259},"cost_s":23.6032}]}}
+6645|Travel.executor.walk_blocked|{"trip_no":3,"hop":1,"signal":"partial_path","d2":137.6851348876953,"dst_x":-11002.900390625,"dst_y":-1248.02001953125,"dst_z":13.325900077819824,"island_from_bot":"off_island","searched_from_bot":174,"us_from_bot":27,"fly":true}
+6653|Travel.flight.leg|{"how":"fly","result":"refused","from_x":-10965.400390625,"from_y":-1380.5,"from_z":35.54373550415039,"to_x":-11002.900390625,"to_y":-1248.02001953125,"to_z":13.325900077819824,"reason":"walk_blocked","walk_blocked":"partial_path: the point is off the bot's navmesh island (searched from the bot: 174 nodes)","min_dist":150,"dist2d":137.6851348876953,"why":"vmap obstacle on the climb"}
+6654|Travel.executor.fly_blocked|{"trip_no":3,"hop":1,"outcome":"refused","walk_blocked":"partial_path: the point is off the bot's navmesh island (searched from the bot: 174 nodes)","d2":137.6851348876953,"dst_x":-11002.900390625,"dst_y":-1248.02001953125,"dst_z":13.325900077819824,"mounted":true,"in_combat":false,"detail":"TryFlyTo did not launch (Travel.flight.leg result=refused names the check)"}
+6731|Travel.executor.trip_close|{"trip_no":3,"outcome":"island_recovery","detail":"from map 1 (-10970, -1359, 34) to map 1 (-11003, -1248): walk hop 1/1 'walk' to (-11003, -1248, 13) made no progress for 45 s (115 yd left); off the navmesh island (searched 174 nodes, 175 us): hearth to map 0 (-10653, 1166, 35)","ms":59502,"hops_done":0,"hops":1,"replans":0}
+
+== regression: step 9 trip to Kavem the Callous, 84.5 yd walk hop on Nadun's island: walked, no walk_blocked/fly_blocked row for guid 18 between 6890 and 7100
+6891|Travel.executor.trip_open|{"trip_no":5,"site":"same","to_map":1,"to_x":-11083.2001953125,"to_y":-1274.3299560546875,"to_z":12.930399894714355,"to_uimap":249,"from_uimap":249,"plan_to_uimap":249,"cost_s":14.485737800598145,"plan_len_yd":84.50012969970703,"straight_yd":84.50012969970703,"route":{"case_id":"Jayson","oracle":"cpp","found":true,"total_cost_s":14.4857,"hops":[{"kind":"walk","content_key":null,"title":"walk","edge_id":0,"reverse":false,"src":{"map":1,"x":-11002.9004,"y":-1248.0200,"z":13.3259},"dst":{"map":1,"x":-11083.2002,"y":-1274.3300,"z":12.9304},"cost_s":14.4857}]}}
+6892|Travel.executor.hop_open|{"trip_no":5,"hop":1,"hops":1,"kind":"walk","edge_id":0,"title":"walk","cost_s":14.485737800598145,"dst_x":-11083.2001953125,"dst_y":-1274.3299560546875,"z_given":12.930399894714355,"z_used":12.930399894714355,"z_source":"given","d2":84.50012969970703,"bot_z":13.325900077819824}
+6895|Travel.executor.move|{"trip_no":5,"hop":1,"d2":84.50012969970703,"path_found":true,"path_type":1,"points":21,"path_len":79.77574157714844,"end_x":-11017.623046875,"end_y":-1283.485107421875,"end_z":13.03372859954834,"end_to_dst":66.213134765625,"leg":true,"dst_shortcut":"none","dst_z":12.930399894714355,"z_source":"given","steer_z":13.03372859954834}
+6903|Travel.executor.move|{"trip_no":5,"hop":1,"d2":74.94413757324219,"path_found":true,"path_type":1,"points":24,"path_len":90.1391372680664,"end_x":-11083.2001953125,"end_y":-1274.3299560546875,"end_z":12.930399894714355,"end_to_dst":0,"leg":false,"dst_shortcut":"none","dst_z":12.930399894714355,"z_source":"given","steer_z":12.930399894714355}
+7022|Travel.executor.mount|{"trip_no":5,"hop":1,"kind":"walk","mounted":true,"d2":42.50283432006836,"summary":"mount 5 s beats walk 6 s over 43 yd (spell 130092, casting)","retry":"timer","indoors":false}
+walk_blocked/fly_blocked rows, guid 18, ids 6890..7100: 0
+walk_blocked/fly_blocked rows, any other bot, this boot: 0
+
+== why the descent and the climb are refused: the terrace is a covered floor of WMO 6223 (group 30043, outdoors-flagged)
+   tools/observe/observe slice-i1049 console 'bots floors 1 X Y' (top-down surfaces):
+Surfaces at (-10965.40, -1380.50) map 1, top-down (grid height 10.81):
+  z 70.79 gap_above 99929.21 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 50.33 gap_above 20.46 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 35.54 gap_above 14.79 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+Surfaces at (-10965.40, -1370.00) map 1, top-down (grid height 9.06):
+  z 60.10 gap_above 99939.90 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 50.14 gap_above 9.96 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 35.71 gap_above 14.43 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+Surfaces at (-10975.40, -1380.50) map 1, top-down (grid height 10.81):
+  z 73.03 gap_above 99926.97 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 50.33 gap_above 22.70 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 35.53 gap_above 14.80 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+Surfaces at (-10955.40, -1380.50) map 1, top-down (grid height -6.11):
+  z 64.22 gap_above 99935.78 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 52.38 gap_above 11.84 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 35.53 gap_above 16.85 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+Surfaces at (-10945.40, -1380.50) map 1, top-down (grid height -6.11):
+  z 86.75 gap_above 99913.25 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 50.19 gap_above 36.56 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 35.67 gap_above 14.52 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+Surfaces at (-10965.40, -1390.50) map 1, top-down (grid height 10.81):
+  z 72.05 gap_above 99927.95 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 50.22 gap_above 21.83 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 35.64 gap_above 14.59 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+Surfaces at (-10965.40, -1400.50) map 1, top-down (grid height -6.11):
+  z 84.74 gap_above 99915.26 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 52.38 gap_above 32.36 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 35.53 gap_above 16.85 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+Surfaces at (-10975.40, -1390.50) map 1, top-down (grid height 10.81):
+  z 63.62 gap_above 99936.38 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 50.33 gap_above 13.29 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
+  z 35.53 gap_above 14.80 headroom 1 | area 5599 outdoors 1 wmo root 6223 group 30043 | at z-0.5: area 5599 outdoors 1 group 30043
