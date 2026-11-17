@@ -133,6 +133,9 @@ namespace BotSteer
     /// under a standable surface within SURFACE_LIFT_YD, not standing on a standable floor of its own, is put on that
     /// surface (Map::PlayerRelocation: the core's area/indoors data follows; no movement-interrupt flag is set). The
     /// running spline is left alone. Travel.surface.under reports the deepest such position per second.
+    /// Travel.surface.walk (item 1065) reports, per second of a live ground spline, the samples, how many the core read
+    /// outdoors, its area at the first sample and how many read another area: the core's cached reads at the stored
+    /// (GroundSnapZ) position.
     TC_GAME_API void KeepOnSurface(Player* bot);
     /// Item 1059: a walking leg whose points follow the standable surface, the way a client's movement does. PathGenerator's
     /// corners are joined by straight lines that run under stair treads (Mortwake's Tower: about a third of the walking
