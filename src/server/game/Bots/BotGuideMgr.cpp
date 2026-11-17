@@ -1337,7 +1337,9 @@ BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind ki
     if (refusals.SideCount && !quiet)
         BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", refusals.FirstSide ? refusals.FirstSide->Key : std::string()).Str("reason", "side_guides").UInt("level", bot->GetLevel()).UInt("count", refusals.SideCount).Emit();
 
-    if (quiet)
+    // Item 1045: a strict pass that refused a dead guide is followed by the exemption pass (or is a probe), so
+    // its "no guide" lines would claim an outcome the bot does not get.
+    if (quiet || (refuseDead && refusals.DeadShareCount))
         return nullptr;
     if (refusals.ContentAboveCount)
         BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", refusals.FirstContentAbove ? refusals.FirstContentAbove->Key : std::string()).Str("reason", "content_above_level").UInt("level", bot->GetLevel()).UInt("count", refusals.ContentAboveCount).UInt("content_min", refusals.FirstContentAboveMin).Emit();

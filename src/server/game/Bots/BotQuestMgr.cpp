@@ -6292,7 +6292,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                     && RouterReachesRouteMap(bot, offMap, 0, offMap->StartMapId)
                     && std::find(deadly.begin(), deadly.end(), offMap->Key) == deadly.end()
                     && !BotGuideMgr::OpeningPrerequisiteBlock(bot, *offMap)
-                    && sBotGuideMgr->GuideValidOrLog(bot, offMap->Key))      // item 743
+                    && sBotGuideMgr->GuideValidOrLog(bot, offMap->Key)      // item 743
+                    // Item 1045: a mostly-dead successor GetNextRoute replaced with a non-dead guide stays replaced.
+                    && !(sBotGuideMgr->IsGuideDead(offMap->Key) && next && !sBotGuideMgr->IsGuideDead(next->Key)))
                     next = offMap;
             }
 
