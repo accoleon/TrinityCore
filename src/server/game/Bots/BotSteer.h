@@ -104,6 +104,7 @@ namespace BotSteer
     /// Item 1059: the surface a walking position stands in. A client reports a position on the surface it stands on;
     /// a server-moved bot can sit under a building's floor (a spline line under stair treads, a target z on a floor
     /// slab's underside), where the core finds no building and reads the terrain's area, outdoors.
+    constexpr float SURFACE_STEP_UP_YD = 1.0f;     // the client's step-up: the surface a position is under is read from this far above it
     constexpr float SURFACE_LIFT_YD = 2.0f;        // a surface this close above the position is the one it stands in
     constexpr float SURFACE_HEADROOM_YD = 2.0f;    // a standable surface has no model surface this close above it
     constexpr float SURFACE_EPS_YD = 0.05f;        // closer than this is on the surface

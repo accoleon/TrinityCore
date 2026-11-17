@@ -1980,7 +1980,7 @@ bool BotSteer::HasHeadroom(Map* map, PhaseShift const& phaseShift, float x, floa
 BotSteer::SurfaceRead BotSteer::ReadSurface(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
 {
     SurfaceRead read;
-    read.Surface = map->GetHeight(phaseShift, x, y, z + SURFACE_LIFT_YD, true, SURFACE_LIFT_YD + 50.0f);
+    read.Surface = map->GetHeight(phaseShift, x, y, z + SURFACE_STEP_UP_YD, true, SURFACE_STEP_UP_YD + 50.0f);
     read.FloorBelow = map->GetHeight(phaseShift, x, y, z + SURFACE_EPS_YD, true, 50.0f);
     if (read.Surface > INVALID_HEIGHT && read.Surface > z + SURFACE_EPS_YD)
     {
@@ -2034,7 +2034,7 @@ namespace
     {
         uint32 OpenedMs = 0;
         uint32 Samples = 0, Snapped = 0;
-        float Depth = 0.0f, Left = 0.0f;
+        float Depth = 0.0f, Left = 0.0f, Above = 0.0f, AboveX = 0.0f, AboveY = 0.0f, AboveZ = 0.0f, AboveFloor = 0.0f;
         float X = 0.0f, Y = 0.0f, Z = 0.0f, Surface = 0.0f, FloorBelow = 0.0f;
         bool Headroom = false, OutCore = false, OutRaw = false, OutSurface = false, Mounted = false, Moving = false, Casting = false;
         uint32 AreaCore = 0, AreaRaw = 0, AreaSurface = 0;
@@ -2055,7 +2055,8 @@ namespace
         SurfaceWindow const& w = it->second;
         BotEvent("Travel", "surface", "under").Bot(bot).Real("depth", w.Depth).Real("left", w.Left).UInt("snapped", w.Snapped)
             .Real("at_x", w.X).Real("at_y", w.Y).Real("at_z", w.Z)
-            .Real("surface", w.Surface).Real("floor_below", w.FloorBelow).Bool("headroom", w.Headroom).UInt("samples", w.Samples)
+            .Real("surface", w.Surface).Real("floor_below", w.FloorBelow).Bool("headroom", w.Headroom).Real("above", w.Above).Real("above_x", w.AboveX).Real("above_y", w.AboveY).Real("above_z", w.AboveZ)
+            .Real("above_floor", w.AboveFloor).UInt("samples", w.Samples)
             .UInt("window_ms", getMSTimeDiff(w.OpenedMs, now))
             .Bool("outdoors_core", w.OutCore).UInt("area_core", w.AreaCore)
             .Bool("outdoors_no_offset", w.OutRaw).UInt("area_no_offset", w.AreaRaw).Int("group_no_offset", w.GroupRaw)
@@ -2172,7 +2173,27 @@ void BotSteer::KeepOnSurface(Player* bot)
     float const x = bot->GetPositionX(), y = bot->GetPositionY(), z = bot->GetPositionZ();
     SurfaceRead const read = ReadSurface(map, ps, x, y, z);
     if (read.Depth < SURFACE_EPS_YD)
+    {
+        // Item 1065: not under a surface: how high above the standable floor under it (a walking leg's line over the treads).
+        if (!sBotEventLog->Enabled() || bot->movespline->Finalized() || read.FloorBelow <= INVALID_HEIGHT)
+            return;
+        float const above = z - read.FloorBelow;
+        if (above < SURFACE_REPORT_YD)
+            return;
+        uint32 const nowA = getMSTime();
+        std::lock_guard<std::mutex> lockA(SurfaceLock);
+        SurfaceWindow& wa = SurfaceWindows[bot->GetGUID()];
+        if (!wa.Samples)
+            wa.OpenedMs = nowA;
+        ++wa.Samples;
+        if (above > wa.Above)
+        {
+            wa.Above = above;
+            wa.AboveX = x; wa.AboveY = y; wa.AboveZ = z; wa.AboveFloor = read.FloorBelow;
+        }
+        OpenSurfaceWindows.store(SurfaceWindows.size(), std::memory_order_relaxed);
         return;
+    }
     // Standing on a floor of its own (a standable surface at its feet, a table or a beam above it): not under.
     bool const standing = read.FloorBelow > INVALID_HEIGHT && read.FloorBelow >= z - SURFACE_EPS_YD
         && HasHeadroom(map, ps, x, y, read.FloorBelow);
