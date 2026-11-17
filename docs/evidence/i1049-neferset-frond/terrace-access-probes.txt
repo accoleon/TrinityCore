@@ -1,0 +1,38 @@
+Item 1049, second run: can a walk reach the Neferset Frond terrace (WMO 6223, z ~35)? Read on slice-i1049, map 1
+(the bot's phase carries terrain swap 719, which has no tiles here, so map 1's mesh is the one queried).
+
+Frond height is right: world.quest_poi_points, quest 27922
+  0  0  266759  1  249  0  -10965  -1381  35        (objective 266759's POI is at z 35, the terrace)
+
+Mesh (dev-tools/nav-links reader; polydump.py / gaps.py / chain.py in this set, run as `python3 -I <file>`):
+  components near the frond: ground (Nadun) 271 polys z10.9..18.5; terrace 174 polys z34.5..35.7;
+  wall-walk "landing" 11 polys z29.3; ground pocket under the terrace 32 polys z10.8
+  terrace -> any other component with dh<=6 and dz<=8: only
+    comp146 dh 0.3 dz 8.0 (-10912.3,-1409.3,33.9) -> (-10912.5,-1409.3,25.9)   (the slab's underside ledge)
+  chain search ground -> terrace over hops dh<=4 dz<=6: target terrace reachable False
+  ground -> landing: dh 3.8 dz 1.6, dh 1.4 dz 0.0, then dh 1.9 dz 5.9 (-10954.9,-1324.0,23.7) -> (-10956.5,-1322.9,29.6)
+
+Collision (vmap) between the landing (z29.3, ends y -1342/-1343) and the terrace's north rim (z33.9..34.1, y -1347.5/-1349):
+  .bots floors 1 x y, surfaces above z20:
+  -10935,-1343:            -10932,-1343:            -10929,-1343:
+  -10935,-1344.5:          -10932,-1344.5:          -10929,-1344.5:          -10926,-1344.5:
+  -10935,-1346:            -10932,-1346:            -10929,-1346:            -10926,-1346:
+  -10935,-1347.5:          -10932,-1347.5:          -10929,-1347.5:          -10926,-1347.5:
+  -10935,-1349: 33.90 31.28
+  .bots walkprobe Jayson -10938.00 -1344 36:
+  walkprobe map 1 (-10938.00,-1344.00,36.00): grid=-5.60 vmap=-200000.00 go_floor=-inf height=-5.60 ...
+  -> open air 5.5 yd across and 4.6 yd up from the landing to the terrace; no stair.
+
+West side: a z34.6 platform at x -11024..-11014 (y -1400..-1412), then nothing above z20 at x -11006..-11002,
+  terrace edge at (-10998,-1412) 33.88: a 12 yd air gap.
+  .bots floors 1 -11006 -1406:  (none)      .bots floors 1 -11002 -1406:  (none)
+
+Stair foot -> landing straight line (the mesh's ground ends at poly 5187, (-10932.3,-1338.1,21.6)):
+  walkcheck map 1 (-10932.5,-1338.0,21.4) -> (-10935.0,-1339.5,29.3) walk: verdict=above_ground validated=1 segment=1
+  at=(-10933.8,-1338.8) ground_z=20.6 line_z=25.5 ...
+Ground -> pocket (the ground under the frond) is a wall, not a seam:
+  walkcheck map 1 (-10979.1,-1369.1,10.9) -> (-10965.4,-1380.5,10.8) walk: verdict=knee_hit ... hit=(-10978.4,-1369.7,12.4)
+  walkcheck map 1 (-10994.0,-1387.1,10.9) -> (-10992.8,-1388.0,10.9) walk: verdict=knee_hit ... hit=(-10993.3,-1387.6,12.4)
+
+The walk validator does NOT refuse the air crossing (it would accept a link nobody can walk):
+  walkcheck map 1 (-10938.6,-1340.3,29.3) -> (-10939.5,-1349.0,34.6) walk: verdict=ok validated=1 segment=0 ... steps=2 probes=3
