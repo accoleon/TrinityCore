@@ -2154,6 +2154,29 @@ uint32 BotSteer::BuildSurfacePath(Map* map, PhaseShift const& ps, Movement::Poin
     return added;
 }
 
+float BotSteer::GroundSnapZ(Map* map, PhaseShift const& ps, float x, float y, float splineZ, float currentZ)
+{
+    BotPerf::Scope const perfScope(BotPerf::Id::GroundSnap);
+    float const bottom = splineZ - SURFACE_PATH_REACH_YD;
+    float from = std::max(splineZ, currentZ) + GROUND_SNAP_REACH_YD;
+    // Down the column from the top of the reach: a surface without headroom is a slab's underside (or a surface under
+    // a low model), passed for the next one under it.
+    for (uint32 i = 0; i < 4 && from > bottom; ++i)
+    {
+        float const h = map->GetHeight(ps, x, y, from, true, from - bottom);
+        if (!(h > INVALID_HEIGHT) || h < bottom || h > from)
+            break;
+        if (HasHeadroom(map, ps, x, y, h))
+        {
+            if (std::fabs(h - splineZ) > SURFACE_EPS_YD)
+                BotPerf::CountActed(BotPerf::Id::GroundSnap);
+            return h;
+        }
+        from = h - SURFACE_EPS_YD;
+    }
+    return std::numeric_limits<float>::quiet_NaN();
+}
+
 void BotSteer::KeepOnSurface(Player* bot)
 {
     // The Travel.surface.under diagnostic only: every probe below is skipped unless Bot.Questing.Debug is on.

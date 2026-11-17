@@ -29,6 +29,7 @@
 #include "BotHealPredict.h"
 #include "BotTimeline.h"
 #include "BotRotationMgr.h"
+#include "BotSteer.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharmInfo.h"
@@ -638,6 +639,20 @@ void Unit::UpdateSplinePosition()
             transport->GetPositionWithOffset(pos).GetPosition(loc.x, loc.y, loc.z, loc.orientation);
         else
             return;
+    }
+
+    // Item 1065: a bot on a ground spline stands on the surface under it, the way a client's collision puts its feet on
+    // the surface every frame (BotSteer::GroundSnapZ). The spline itself (its points, packets and end) is unchanged.
+    else if (IsPlayer() && IsInWorld() && !movespline->isFlying() && !movespline->isFalling() && !movespline->isParabolic()
+        && !IsFlying() && !IsFalling() && !IsInWater() && !HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING) && !GetVehicle()
+        && !GetTransport())
+    {
+        if (WorldSession const* session = ToPlayer()->GetSession(); session && session->IsBotSession())
+        {
+            float const z = BotSteer::GroundSnapZ(GetMap(), GetPhaseShift(), loc.x, loc.y, loc.z, GetPositionZ());
+            if (!std::isnan(z))
+                loc.z = z;
+        }
     }
 
     if (HasUnitState(UNIT_STATE_LOST_CONTROL | UNIT_STATE_FOCUSING))

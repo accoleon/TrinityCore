@@ -140,6 +140,8 @@ namespace Movement
         bool isCyclic() const { return splineflags.Cyclic; }
         bool isFalling() const { return splineflags.Falling; }
         bool isTurning() const { return splineflags.Turning; }
+        bool isFlying() const { return splineflags.Flying || splineflags.Catmullrom; }
+        bool isParabolic() const { return splineflags.Parabolic || splineflags.JumpOrientationFixed; }
         Vector3 const& FinalDestination() const { return Initialized() ? spline.getPoint(spline.last()) : Vector3::zero(); }
         Vector3 const& CurrentDestination() const { return Initialized() ? spline.getPoint(point_Idx + 1) : Vector3::zero(); }
         int32 currentPathIdx() const;
