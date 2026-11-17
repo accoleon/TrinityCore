@@ -686,7 +686,7 @@ namespace
     constexpr float AIR_FLARE_YD = 8.0f;            // the leg's last stretch (2D) runs level at the target's height
     constexpr float AIR_START_YD = 3.0f;            // a cruise leg's samples this close (3D) to the bot are not judged
     constexpr float NEAR_LAND_DZ_YD = 8.0f;          // item 1010: a landing point this far above or under the target is another level
-    constexpr float NEAR_LAND_GAP_YD = 5.0f;         // an INCOMPLETE walk's end this close (3D) to the target is a walk to it (the moveto arrival radius)
+    constexpr float NEAR_LAND_GAP_YD = 5.0f;         // an INCOMPLETE walk's end this close (2D) to the target, on its floor, is a walk to it (the moveto arrival)
     constexpr uint32 NEAR_LAND_PATH_CALLS = 24;     // item 1010: PathGenerator calls per landing-near search
     constexpr float AIR_LOS_LIFT_YD = 1.0f;         // line of sight from the body (the moveto sampler's lift)
 
@@ -1140,7 +1140,13 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     ++refused[Trinity::StringFormat("path{:x}", uint32(type))];
                     continue;
                 }
-                if (PathGap(walk, x, y, z) > (incomplete ? NEAR_LAND_GAP_YD : 2.0f))
+                // Item 1105: an INCOMPLETE walk reaches the target the way the moveto arrives (BotTravelMgr::InReach): its end
+                // within NEAR_LAND_GAP_YD in 2D and on the target's floor (PointOnTargetFloor), never 3D alone.
+                G3D::Vector3 const walkEnd = walk.GetPath().empty() ? G3D::Vector3(cx, cy, cz) : walk.GetPath().back();
+                bool const reaches = incomplete
+                    ? std::hypot(walkEnd.x - x, walkEnd.y - y) <= NEAR_LAND_GAP_YD && BotTravelMgr::PointOnTargetFloor(map, ps, walkEnd.z, x, y, z)
+                    : PathGap(walk, x, y, z) <= 2.0f;
+                if (!reaches)
                 {
                     ++refused["gap"];
                     continue;
