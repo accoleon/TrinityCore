@@ -66,9 +66,15 @@ void BotTimeline::Load()
     _deadlyFloorPct = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Timeline.DeadlyFloorPct", 10), 0, 100));
     _kickAssign = sConfigMgr->GetBoolDefault("Bot.Timeline.KickAssign", true);
     _kickStepInYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Timeline.KickStepInYards", 10.0f));
+    _externalReserve = sConfigMgr->GetBoolDefault("Bot.Timeline.ExternalReserve", true);
+    _predictedDefensive = sConfigMgr->GetBoolDefault("Bot.Timeline.PredictedDefensive", true);
+    _groupCooldown = sConfigMgr->GetBoolDefault("Bot.Timeline.GroupCooldown", true);
+    _groupCooldownMembers = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Timeline.GroupCooldownMembers", 3), 1, 40));
     BotEvent("Debug", "startup", "timeline").By("framework").Bool("on", _enable).Bool("periodic_counting", _periodic)
         .UInt("refresh_ms", _refreshMs).UInt("horizon_ms", _horizonMs).UInt("heal_window_ms", _healWindowMs)
-        .UInt("deadly_floor_pct", _deadlyFloorPct).Bool("kick_assign", _kickAssign).Real("kick_step_in_yards", _kickStepInYards).Emit();
+        .UInt("deadly_floor_pct", _deadlyFloorPct).Bool("kick_assign", _kickAssign).Real("kick_step_in_yards", _kickStepInYards)
+        .Bool("external_reserve", _externalReserve).Bool("predicted_defensive", _predictedDefensive).Bool("group_cooldown", _groupCooldown)
+        .UInt("group_cooldown_members", _groupCooldownMembers).Emit();
 }
 
 BotTimeline::ListPtr BotTimeline::Fresh(ObjectGuid key, uint64 mapKey, uint32 nowMs) const
@@ -90,10 +96,11 @@ std::string BotTimeline::EntryText(Entry const& entry)
             target.HitDamage, target.Total, target.Hits, target.DurationMs, target.Halved ? " halved" : "",
             target.Learned ? " learned_hit" : "", target.LearnedCast ? " learned_cast" : "", target.Deadly ? " DEADLY" : "");
     return Trinity::StringFormat("{} '{}'({}) spell {} '{}' source {} event {} due {} ms land {} ms shape {} interruptible {} channeled {} "
-        "period {} ms interval {} ms in_range {} chance {} deadly {} targets [{}]",
+        "period {} ms interval {} ms in_range {} chance {} deadly {} deadly_if_unkicked {} kick_rank {} ({}) boss {} targets [{}]",
         entry.SpellId ? "cast" : "melee", entry.CasterName, entry.CasterEntry, entry.SpellId, entry.SpellName, entry.Source, entry.EventId,
         entry.DueMs, entry.LandMs, ShapeName(entry.Shape), entry.Interruptible ? 1 : 0, entry.Channeled ? 1 : 0, entry.PeriodMs,
-        entry.IntervalMs, entry.InRange ? 1 : 0, entry.Chance, entry.Deadly ? 1 : 0, targets);
+        entry.IntervalMs, entry.InRange ? 1 : 0, entry.Chance, entry.Deadly ? 1 : 0, entry.DeadlyIfUnkicked ? 1 : 0,
+        entry.KickRank, entry.KickReason.empty() ? "-" : entry.KickReason, entry.Boss ? 1 : 0, targets);
 }
 
 namespace
@@ -167,6 +174,45 @@ void BotTimeline::Publish(ListPtr list)
         }
     }
 
+    // Item 1033 phase C: an external claim is released when its hit has landed or its entry left the list; a group
+    // claim lapses with its window; the follow-ups of the casts that read the projection finish when their window ends.
+    {
+        std::lock_guard<std::mutex> lock(_lock);
+        for (auto it = _externalClaims.begin(); it != _externalClaims.end();)
+        {
+            ExternalClaim const& claim = *it;
+            if (claim.Party != list->Key || claim.MapKey != list->MapKey)
+            {
+                ++it;
+                continue;
+            }
+            char const* reason = nullptr;
+            if (now > claim.ReleaseMs)
+                reason = "hit_landed";
+            else if (now - claim.TakenMs > 800)
+            {
+                bool listed = false;
+                for (Entry const& entry : list->Entries)
+                    if (entry.Caster == claim.Caster && entry.SpellId == claim.Spell)
+                        for (Target const& target : entry.Targets)
+                            listed = listed || target.Member == claim.Target;
+                if (!listed)
+                    reason = "entry_left";
+            }
+            if (reason)
+            {
+                BotEvent("Combat", "timeline", "external_release").By("framework").UInt("claim", claim.Id).Str("healer", claim.HealerName)
+                    .UInt("external_spell", claim.ExternalSpell).Str("target", claim.TargetName).UInt("driver_spell", claim.Spell)
+                    .UInt("driver_caster_guid", claim.Caster.GetCounter()).Str("reason", reason).UInt("held_ms", now - claim.TakenMs).Emit();
+                it = _externalClaims.erase(it);
+            }
+            else
+                ++it;
+        }
+        std::erase_if(_groupClaims, [now](GroupClaim const& claim) { return now > claim.ExpireMs + 5000; });
+        FinishWatches(now, false);
+    }
+
     // The diff of the entries, by (caster, spell, source, event).
     std::unordered_map<std::string, Entry const*> before, after;
     if (previous)
@@ -219,6 +265,243 @@ void BotTimeline::Publish(ListPtr list)
     }
 }
 
+
+// ---- Item 1033 phase C: the consumers' view of the projection, the party claims and the follow-ups. ----
+
+BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, uint32 nowMs, std::function<bool(uint32)> const& kicked,
+    std::vector<ExternalClaim> const& claims) const
+{
+    View view;
+    if (memberIndex >= list.Members.size())
+        return view;
+    Member const& member = list.Members[memberIndex];
+    if (member.Health == 0)
+        return view;
+    view.Present = true;
+    float const maxHealth = float(std::max<uint64>(1, member.MaxHealth));
+    float const floorAbs = maxHealth * float(_deadlyFloorPct) / 100.0f;
+    uint32 const ageMs = nowMs - list.BuiltMs;
+    std::vector<int8> kickedCache(list.Entries.size(), -1);
+    auto const isKicked = [&](int32 index) -> bool
+    {
+        if (index < 0)
+            return false;
+        int8& cached = kickedCache[uint32(index)];
+        if (cached < 0)
+            cached = kicked && kicked(uint32(index)) ? 1 : 0;
+        return cached == 1;
+    };
+    auto const walk = [&](bool useClaims, int32& crossing)
+    {
+        float health = float(member.Health);
+        float lowest = health;
+        float shield = 0.0f;
+        bool rescued = false;
+        crossing = -1;
+        if (useClaims)
+            for (ExternalClaim const& claim : claims)
+                shield += claim.Absorb;
+        for (PathEvent const& ev : member.Events)
+        {
+            if (ev.Kind == 2)
+                shield += ev.Amount;
+            else if (ev.Kind == 1)
+                health = std::min(maxHealth, health + ev.Amount);
+            else
+            {
+                float amount = ev.Amount;
+                Entry const& entry = list.Entries[uint32(ev.Entry)];
+                if (entry.Targets[ev.TargetIndex].Halved)
+                    amount *= 2.0f;
+                if (isKicked(ev.Entry))
+                    amount = 0.0f;
+                if (useClaims)
+                    for (ExternalClaim const& claim : claims)
+                        if (claim.EffectEndMs + 0u >= list.BuiltMs + ev.Ms)
+                            amount *= std::max(0.0f, 1.0f - claim.ReducePct - claim.SplitPct);
+                float const absorbed = std::min(shield, amount);
+                shield -= absorbed;
+                health -= amount - absorbed;
+                if (health <= 0.0f && useClaims)
+                    for (ExternalClaim const& claim : claims)
+                        if (!rescued && claim.RescuePct > 0.0f && claim.EffectEndMs >= list.BuiltMs + ev.Ms)
+                        {
+                            rescued = true;
+                            health = claim.RescuePct * maxHealth;
+                        }
+                lowest = std::min(lowest, health);
+                if (crossing < 0 && health < floorAbs)
+                    crossing = ev.Entry;
+                if (health <= 0.0f)
+                    break;
+            }
+        }
+        return lowest;
+    };
+    int32 crossing = -1, crossingClaimed = -1;
+    float const lowest = walk(false, crossing);
+    view.LowestPct = lowest * 100.0f / maxHealth;
+    view.Deadly = lowest < floorAbs;
+    view.Driver = view.Deadly ? crossing : -1;
+    view.ClaimCount = uint32(claims.size());
+    view.Claimed = !claims.empty();
+    if (claims.empty())
+    {
+        view.ClaimedLowestPct = view.LowestPct;
+        view.DeadlyClaimed = view.Deadly;
+    }
+    else
+    {
+        float const claimedLowest = walk(true, crossingClaimed);
+        view.ClaimedLowestPct = claimedLowest * 100.0f / maxHealth;
+        view.DeadlyClaimed = claimedLowest < floorAbs;
+    }
+    if (view.Driver >= 0)
+    {
+        Entry const& driver = list.Entries[uint32(view.Driver)];
+        float alone = 0.0f;
+        for (PathEvent const& ev : member.Events)
+            if (ev.Kind == 0 && ev.Entry == view.Driver)
+            {
+                float amount = ev.Amount;
+                if (driver.Targets[ev.TargetIndex].Halved)
+                    amount *= 2.0f;
+                alone += isKicked(ev.Entry) ? 0.0f : amount;
+            }
+        view.DriverAlonePct = alone * 100.0f / maxHealth;
+        view.ByAbility = driver.SpellId != 0 && (driver.Boss || float(member.Health) - alone < floorAbs);
+    }
+    (void)ageMs;
+    return view;
+}
+
+std::vector<BotTimeline::ExternalClaim> BotTimeline::ClaimsFor(ObjectGuid party, uint64 mapKey, ObjectGuid member, uint32 nowMs) const
+{
+    std::vector<ExternalClaim> out;
+    std::lock_guard<std::mutex> lock(_lock);
+    for (ExternalClaim const& claim : _externalClaims)
+        if (claim.Party == party && claim.MapKey == mapKey && (member.IsEmpty() || claim.Target == member) && nowMs <= claim.ReleaseMs)
+            out.push_back(claim);
+    return out;
+}
+
+bool BotTimeline::TakeExternal(ExternalClaim claim)
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    for (ExternalClaim const& other : _externalClaims)
+        if (other.Party == claim.Party && other.MapKey == claim.MapKey && other.Caster == claim.Caster && other.Spell == claim.Spell
+            && other.Target == claim.Target)
+            return false;
+    claim.Id = _nextClaimId++;
+    _externalClaims.push_back(std::move(claim));
+    return true;
+}
+
+bool BotTimeline::TakeGroup(GroupClaim claim)
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    for (GroupClaim const& other : _groupClaims)
+        if (other.Party == claim.Party && other.MapKey == claim.MapKey && claim.TakenMs <= other.ExpireMs)
+            return false;
+    std::erase_if(_groupClaims, [&](GroupClaim const& other) { return other.Party == claim.Party && other.MapKey == claim.MapKey; });
+    _groupClaims.push_back(std::move(claim));
+    return true;
+}
+
+bool BotTimeline::GroupClaimed(ObjectGuid party, uint64 mapKey, uint32 nowMs) const
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    for (GroupClaim const& claim : _groupClaims)
+        if (claim.Party == party && claim.MapKey == mapKey && nowMs <= claim.ExpireMs)
+            return true;
+    return false;
+}
+
+uint32 BotTimeline::NoteGroupDeadly(ObjectGuid party, uint64 mapKey, bool reached, uint32 nowMs)
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    CacheKey const key(party, mapKey);
+    if (reached)
+    {
+        _groupDeadlyLastMs[key] = nowMs;
+        auto const itr = _groupDeadlySince.find(key);
+        if (itr == _groupDeadlySince.end())
+            _groupDeadlySince[key] = nowMs ? nowMs : 1;
+        return _groupDeadlySince[key];
+    }
+    auto const last = _groupDeadlyLastMs.find(key);
+    if (last != _groupDeadlyLastMs.end() && nowMs - last->second < 1500)
+        return _groupDeadlySince.count(key) ? _groupDeadlySince[key] : 0;
+    _groupDeadlySince.erase(key);
+    return 0;
+}
+
+bool BotTimeline::Throttle(std::string const& key, uint32 nowMs, uint32 periodMs)
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    uint32& last = _throttle[key];
+    if (last && nowMs - last < periodMs)
+        return false;
+    last = nowMs ? nowMs : 1;
+    if (_throttle.size() > 4000)
+        _throttle.clear();
+    return true;
+}
+
+void BotTimeline::AddWatch(char const* kind, std::vector<std::pair<ObjectGuid, std::string>> members, std::string const& by, uint32 spell,
+    uint32 nowMs, std::string const& note)
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    Watch watch;
+    watch.Kind = kind;
+    watch.Members = std::move(members);
+    watch.By = by;
+    watch.Spell = spell;
+    watch.StartMs = nowMs;
+    watch.EndMs = nowMs + _horizonMs;
+    watch.Note = note;
+    _watches.push_back(std::move(watch));
+}
+
+void BotTimeline::Observe(ObjectGuid member, float hpPct, bool alive, uint32 nowMs)
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    for (Watch& watch : _watches)
+    {
+        if (nowMs < watch.StartMs || nowMs > watch.EndMs)
+            continue;
+        for (auto const& [guid, name] : watch.Members)
+            if (guid == member)
+            {
+                watch.MinPct = std::min(watch.MinPct, alive ? hpPct : 0.0f);
+                watch.Died = watch.Died || !alive;
+            }
+    }
+}
+
+void BotTimeline::FinishWatches(uint32 nowMs, bool flush)
+{
+    // Under _lock.
+    for (auto it = _watches.begin(); it != _watches.end();)
+    {
+        if (nowMs < it->EndMs && !flush)
+        {
+            ++it;
+            continue;
+        }
+        Watch const& watch = *it;
+        bool const below = watch.MinPct < float(_deadlyFloorPct);
+        std::string names;
+        for (auto const& [guid, name] : watch.Members)
+            names += (names.empty() ? "" : ",") + name;
+        BotEvent("Combat", "timeline", "followup").By("framework").Str("kind", watch.Kind).Str("by", watch.By).UInt("spell", watch.Spell)
+            .Str("members", names).Real("min_pct", watch.MinPct).Bool("below_floor", below).Bool("died", watch.Died)
+            .Bool("false_alarm", !below && !watch.Died).UInt("floor_pct", _deadlyFloorPct).UInt("horizon_ms", _horizonMs)
+            .UInt("window_ms", std::min(nowMs, watch.EndMs) - watch.StartMs).Str("note", watch.Note).Emit();
+        it = _watches.erase(it);
+    }
+}
+
 void BotTimeline::EmitSummary(CacheKey const& key, Fight const& fight)
 {
     // Under _lock.
@@ -239,6 +522,8 @@ void BotTimeline::Sweep(uint32 nowMs)
                 EmitSummary(key, fight);
                 fight = Fight();
             }
+        FinishWatches(nowMs, false);
+        std::erase_if(_externalClaims, [nowMs](ExternalClaim const& claim) { return nowMs > claim.ReleaseMs + 2000; });
         // Drop the lists of parties that left (a list nobody read for a minute).
         std::erase_if(_fights, [nowMs](auto const& e) { return !e.second.Active && (!e.second.Last || nowMs - e.second.Last->BuiltMs > 60000); });
         for (auto it = _heals.begin(); it != _heals.end();)
@@ -266,6 +551,10 @@ std::string BotTimeline::Describe(std::vector<ListPtr> const& lists, uint32 nowM
         lists.size(), _refreshMs, _horizonMs, _deadlyFloorPct, _periodic ? 1 : 0);
     for (ListPtr const& list : lists)
     {
+        std::vector<ExternalClaim> const claims = ClaimsFor(list->Key, list->MapKey, ObjectGuid::Empty, nowMs);
+        for (ExternalClaim const& claim : claims)
+            text += Trinity::StringFormat(" <claim #{} {} {} on {} for {} '{}' spell {}>", claim.Id, claim.HealerName, claim.ExternalName,
+                claim.TargetName, claim.Spell, claim.DriverText, claim.ExternalSpell);
         text += Trinity::StringFormat(" || list map {} age {} ms entries {}:", list->MapId, nowMs - list->BuiltMs, list->Entries.size());
         uint32 index = 0;
         for (Entry const& entry : list->Entries)
