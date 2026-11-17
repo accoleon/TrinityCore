@@ -27,6 +27,7 @@
 #include "Containers.h"
 #include "Log.h"
 #include "ObjectMgr.h"
+#include "Pet.h"
 #include "Player.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
@@ -1325,8 +1326,17 @@ class spell_dk_raise_dead : public SpellScript
 
     void HandleSummon(SpellEffIndex /*effIndex*/)
     {
-        GetCaster()->CastSpell(nullptr, SPELL_DK_RAISE_DEAD_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+        Unit* caster = GetCaster();
+        SpellCastResult result = caster->CastSpell(nullptr, SPELL_DK_RAISE_DEAD_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
             .SetTriggeringSpell(GetSpell()));
+
+        if (sLog->ShouldLog("spells.dk", LOG_LEVEL_DEBUG))
+        {
+            Player* player = caster->ToPlayer();
+            Pet* pet = player ? player->GetPet() : nullptr;
+            TC_LOG_DEBUG("spells.dk", "Raise Dead: {} 52150 cast result {}, pet {} entry {} alive {}",
+                caster->GetName(), uint32(result), pet ? pet->GetGUID().ToString() : "none", pet ? pet->GetEntry() : 0, pet ? pet->IsAlive() : false);
+        }
     }
 
     void Register() override
