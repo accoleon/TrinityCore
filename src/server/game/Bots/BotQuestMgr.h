@@ -889,6 +889,15 @@ private:
         /// Item 1006: the step the island recovery was taken on (once per step: a second off-island stall on the same
         /// step closes hop_failed).
         uint32 IslandRecoverStep = UINT32_MAX;
+        /// Item 1051: the stall watchdog of the step's trip-less quest walk (MoveToArriving, caller "quest", no trip): the
+        /// step and target it judges, the best 2D distance to the target and when it last improved, the last tick, and
+        /// whether combat or a cast held it on that tick.
+        uint32 QuestWalkStep = UINT32_MAX;
+        float QuestWalkX = 0.0f, QuestWalkY = 0.0f, QuestWalkZ = 0.0f;
+        float QuestWalkBest = 0.0f;
+        uint32 QuestWalkBestMs = 0;
+        uint32 QuestWalkTickMs = 0;
+        bool QuestWalkHeld = false;
 
         // Item 751: the routed trip (BotTravelMgr's executor runs it; BotTravelTrip names its fields). While it is
         // active it owns the movement and the step's own action must not run (a flight cannot be interrupted).
@@ -1092,6 +1101,8 @@ private:
     /// move is issued), Flying (TryFlyTo took the leg), Walking (BotSteer issued a new MovePoint) or Holding (BotSteer
     /// issued nothing: the same target is in flight, or the move is blocked). \a metric Reach is `GetDistance` (3D
     /// less the bot's combat reach), Horizontal is `BotTravelMgr::HorizontalDistance` (the travel code's 2D measure).
+    /// Item 1051: the progress watchdog of the step's trip-less quest walk; true when it fired and opened the stall trip.
+    bool WatchQuestWalk(Player* bot, State& state, float x, float y, float z);
     BotMoveOutcome MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true,
         char const* caller = "quest", BotSteer::Issue* issue = nullptr, BotArriveMetric metric = BotArriveMetric::Reach);
 
