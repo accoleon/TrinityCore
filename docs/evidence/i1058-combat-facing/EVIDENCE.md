@@ -50,3 +50,16 @@ Party-0-000000000001 (Fanley, Kevyn, Phillip, Wgmage, Wgdruid) sat in map 34 wit
 | observer facing packets | 1 | 685 |
 | face_hold_end / backward_move | 874 / 0 | 333 / 0 |
 | arcs per strafed held cast | 1.0 (717 strafed) | 1.0 (261 strafed) |
+
+## Run 3 (build ac1c5e8d09 code, controller 1): no data, both resumed parties stall tankless
+
+Staging: 15 roster bots online (`./stack.sh party`), `FacingController = 1`, finder dungeon 12, 3 parties.
+Seats predicted: tanks Halsey/Fanley/Jayson, healers Korban/Tealth/Wgdruid. At boot (06:05:32 UTC) the
+worldserver restored the two persisted groups of run 2 (`groups` guid 1 leader Wgdruid: Fanley, Kevyn, Phillip,
+Wgmage, Wgdruid; guid 2 leader Wgwarr: Waylen, Tealth, Sccjgztvria, Scdhbjkyufj, Wgwarr) and moved both into
+map 34 with `Group.run.enter what start ... "has_tank":false,"puller":""`. Both sat 0 pulls / 0 kills for 10+ min,
+every member logging `Guide.step.hold {"kind":"instance_still_held","map":34,"lfg_state":"dungeon"}`.
+The five bots left to queue (Halsey tank, Korban healer, Jayson tank, Scchgoywrfp tank, Elrond dps) show
+`tanks 0 healers 0 dps 2` in LFG_QUEUE_STATUS: no party can form (1 dps). `.group disband` is not on the
+console and the stale-group sweep (`BotLfgMgr.cpp:1021`) skips a bot inside its group's run instance.
+Bots.log of the window: 0 `combat_facing_end`, 0 melee_side_facing; no class measured.
