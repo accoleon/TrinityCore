@@ -514,13 +514,6 @@ namespace
                     NavLinkApproaches.erase(it);
             }
         }
-        // Item 1105: the gain a link's far side is judged against. A walk that ends under or over the target - within the
-        // moveto arrival radius in 2D and off its floor (BotTravelMgr::PointOnTargetFloor), or a bot stalled there - reaches
-        // it by no walk, whatever its 3D gap: a bot on the street right under the Stormwind flight master tower's top stands
-        // 11.3 yd from it in 3D, nearer than any stair end, and refused the stair's link (gap 24.6/11.3) until its walk
-        // watchdog fired. Any far side is a gain then.
-        constexpr float NAV_LINK_UNDER_YD = 5.0f;
-        bool walkOffFloor = stalled && std::hypot(bx - x, by - y) <= NAV_LINK_UNDER_YD && !BotTravelMgr::OnTargetFloor(bot, x, y, z);
         if (!stalled && !approaching)
         {
             PathGenerator direct(bot);
@@ -546,11 +539,7 @@ namespace
                 || std::fabs(direct.GetActualEndPosition().z - z) < std::fabs(bz - z) - NAV_LINK_GAIN_YD;
             if (reaches && sameFloor)
                 return false;
-            G3D::Vector3 const end = direct.GetActualEndPosition();
-            walkOffFloor = std::hypot(end.x - x, end.y - y) <= NAV_LINK_UNDER_YD
-                && !BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), end.z, x, y, z);
         }
-        float const gainGap = walkOffFloor ? std::numeric_limits<float>::infinity() : botGap;
 
         uint32 cooldownLink = 0;
         {
@@ -582,7 +571,7 @@ namespace
                 continue;
             }
             float const farGap = PathGap(farSide, x, y, z);
-            if (farGap > gainGap - NAV_LINK_GAIN_YD || (found && farGap >= plan.FarGap))
+            if (farGap > botGap - NAV_LINK_GAIN_YD || (found && farGap >= plan.FarGap))
             {
                 if (!found)
                     refused += Trinity::StringFormat("{}link{}:gap:{:.1f}/{:.1f}", refused.empty() ? "" : " ", m.Link->Id, farGap, botGap);
