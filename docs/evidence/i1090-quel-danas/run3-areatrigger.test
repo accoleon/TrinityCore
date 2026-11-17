@@ -1,0 +1,16 @@
+# item 1090 run 3: a client character with 88719 in progress uses Light's Summon at the Stormwind image and,
+# without moving, has both 88719 objectives 1/1 on arrival (areatrigger 1090 gives credit 239653).
+wth-char Mabel
+type ".quest remove 88719"
+type ".quest remove 86769"
+type ".quest add 88719"
+type .go xyz -8625.11 797.5 97.3 0
+sleep 6
+expect 'eval return C_Item.GetItemCount(239151)' 'results[0]' == 1
+expect 'eval return C_QuestLog.IsOnQuest(88719)' 'results[0]' == true
+type "/use Light's Summon"
+sleep 6
+expect 'eval return C_Map.GetBestMapForUnit("player")' 'results[0]' == 2432
+expect 'eval return {C_QuestLog.GetQuestObjectives(88719)[1].numFulfilled, C_QuestLog.GetQuestObjectives(88719)[2].numFulfilled}' 'results[0][0]' == 1
+expect 'eval return {C_QuestLog.GetQuestObjectives(88719)[1].numFulfilled, C_QuestLog.GetQuestObjectives(88719)[2].numFulfilled}' 'results[0][1]' == 1
+expect 'eval return C_QuestLog.ReadyForTurnIn(88719)' 'results[0]' == true

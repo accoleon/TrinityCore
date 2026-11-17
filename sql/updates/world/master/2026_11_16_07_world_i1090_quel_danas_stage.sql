@@ -236,7 +236,6 @@ DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 241677 A
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `target_type`, `comment`) VALUES
 (241677, 0, 2, 3, 62, 0, 100, 0, 39008, 3, 0, 0, 0, 85, 1260848, 2, 0, 7, 'On gossip action 3 from menu 39008 selected - Gossip player: Cast Light''s Summons (credit 241691, teleport to Quel''Danas)'),
 (241677, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 7, 'Linked - On gossip action 3 from menu 39008 selected - Gossip player: Cast Light''s Summons (credit 241691, teleport to Quel''Danas)'),
-(236692, 0, 0, 0, 10, 0, 100, 0, 1, 45, 5000, 5000, 1, 33, 239653, 0, 0, 7, 'Player in line of sight (45 yd) - Give kill credit 239653 (Travel to Quel''Danas)'),
 (236896, 0, 0, 0, 19, 0, 100, 0, 86805, 0, 0, 0, 0, 33, 242748, 0, 0, 7, 'On quest 86805 accepted - Give kill credit 242748 (Agree to help Lorthemar)'),
 (240573, 0, 0, 0, 10, 0, 100, 0, 1, 12, 5000, 5000, 1, 33, 240573, 0, 0, 7, 'Player in line of sight (12 yd) - Give kill credit 240573 (Proceed to the Silver Landing)'),
 (236657, 0, 0, 1, 62, 0, 100, 0, 90610, 0, 0, 0, 0, 72, 0, 0, 0, 7, 'On gossip 0 from menu 90610 selected - Close gossip, recruit credit 236657'),
@@ -300,3 +299,21 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `use
 -- A Safe Path 89012 ends at Lor'themar on the Silver Landing (236961, build 66192); the build-66102 ender row for the
 -- Ramparts/Sunstrider Rise copy (236896) is phased out where the quest is turned in.
 DELETE FROM `creature_questender` WHERE `id` = 236896 AND `quest` = 89012;
+
+-- ---------------------------------------------------------------- Travel to Quel'Danas credit (88719)
+-- A serverside areatrigger over the Light's Summons landing (11124.66, -4509.65, 79.46) gives credit 239653 on entry
+-- while 88719 is in progress, so a player that arrives and does not move is credited (Liadrin's OOC_LOS needs movement).
+DELETE FROM `areatrigger_template` WHERE `Id` = 1090 AND `IsCustom` = 1;
+INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`, `VerifiedBuild`) VALUES (1090, 1, 1, 0);
+DELETE FROM `areatrigger_create_properties` WHERE `Id` = 1090 AND `IsCustom` = 1;
+INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `Flags`, `MoveCurveId`, `ScaleCurveId`, `MorphCurveId`, `FacingCurveId`, `AnimId`, `AnimKitId`, `DecalPropertiesId`, `SpellForVisuals`, `TimeToTargetScale`, `Shape`, `ShapeData0`, `ShapeData1`, `ShapeData2`, `ShapeData3`, `ShapeData4`, `ShapeData5`, `ShapeData6`, `ShapeData7`, `ScriptName`, `VerifiedBuild`) VALUES
+(1090, 1, 1090, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, 0, 0, 12, 12, 0, 0, 0, 0, 0, 0, '', 0);
+DELETE FROM `areatrigger` WHERE `SpawnId` = 1090;
+INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom`, `MapId`, `SpawnDifficulties`, `PosX`, `PosY`, `PosZ`, `Orientation`, `PhaseUseFlags`, `PhaseId`, `PhaseGroup`, `ScriptName`, `Comment`, `VerifiedBuild`) VALUES
+(1090, 1090, 1, 2858, '0', 11124.66, -4509.65, 79.46, 0.7435, 0, 26775, 0, 'SmartAreaTriggerAI', 'Sunwell Ramparts landing - credit 239653 for 88719', 0);
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 1090 AND `source_type` = 12;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(1090, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 239653, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On AreaTrigger enter - reward Credit 239653 (Travel to Quel''Danas) to Invoker');
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 28 AND `SourceGroup` = 1090 AND `SourceEntry` = 1;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+(28, 1090, 1, 0, 0, 47, 0, 88719, 8, 0, '', 0, 0, 0, '', 'Only trigger areatrigger when quest 88719 is in progress');
