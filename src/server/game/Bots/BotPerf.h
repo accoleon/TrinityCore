@@ -70,6 +70,7 @@ namespace BotPerf
         WalkValidate,           // BotWalkValidator::Validate, one leg (map threads); acted = the leg was rejected
         KeepOnSurface,          // BotSteer::KeepOnSurface, one bot update (map threads): the Travel.surface.under diagnostic only
         SurfacePath,            // BotSteer::BuildSurfacePath, one walking leg (map threads); acted = the leg's points follow the surface off its line
+        GroundSnap,             // BotSteer::GroundSnapZ, one bot spline position update (map threads); acted = the position's z was moved
         COUNT
     };
 

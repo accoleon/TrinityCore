@@ -67,6 +67,7 @@ char const* Name(Id id)
         case Id::WalkValidate:          return "walk_validate";
         case Id::KeepOnSurface:         return "keep_on_surface";
         case Id::SurfacePath:           return "surface_path";
+        case Id::GroundSnap:            return "ground_snap";
         case Id::COUNT:                 break;
     }
     return "unknown";
