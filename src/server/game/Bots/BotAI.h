@@ -703,6 +703,7 @@ private:
         uint32 Motion = 0;            // the active movement generator type then
         bool Behind = false;          // item 767's melee-behind chase was the active one
         bool Controller = false;      // the combat facing controller was engaged then
+        uint32 UnitState = 0;         // the bot's unit state mask then
     };
     SwingFacing _swingFacing;
     void EndSwingFacing(char const* outcome);
@@ -725,6 +726,8 @@ private:
         uint32 StationaryTicks = 0;
         uint32 ForwardTicks = 0;      // moving with the target within 90 degrees of the heading: held in front
         uint32 Yields = 0;            // backward moves yielded to (faced the path)
+        uint32 Backpedals = 0;        // mode 2: backward steps inside melee reach that kept the victim in front
+        bool Backpedaling = false;
         uint32 HoldTicks = 0;         // ticks item 1020's hold owned the facing
         uint32 Targets = 0;           // target changes
     };

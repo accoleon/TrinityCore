@@ -5240,6 +5240,15 @@ namespace
         }
     }
 
+    uint32 UnitStateMask(Unit const* unit)
+    {
+        uint32 mask = 0;
+        for (uint32 bit = 0; bit < 32; ++bit)
+            if (unit->HasUnitState(1u << bit))
+                mask |= 1u << bit;
+        return mask;
+    }
+
     BotAI* BotAIOfPlayerUnit(Unit const* unit)
     {
         if (!unit || unit->GetTypeId() != TYPEID_PLAYER)
@@ -5294,11 +5303,11 @@ void BotAI::NoteFacingRefusal(Spell const* spell, uint32 result, char const* pha
     bool const moving = bot->isMoving() || !bot->movespline->Finalized();
     uint32 const motion = uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE));
     char const* const resultName = result == SPELL_FAILED_UNIT_NOT_INFRONT ? "UNIT_NOT_INFRONT" : "NOT_INFRONT";
-    TC_LOG_INFO("bots", "Bot '{}' facing_refused: spell {} result {} phase {} site {} target '{}' entry {} angle_deg {:.0f} distance {:.1f} moving {} motion {} focusing {} face_hold {} controller {} class {} spec {}",
+    TC_LOG_INFO("bots", "Bot '{}' facing_refused: spell {} result {} phase {} site {} target '{}' entry {} angle_deg {:.0f} distance {:.1f} moving {} motion {} focusing {} face_hold {} controller {} class {} spec {} unit_state 0x{:X}",
         bot->GetName(), spell->GetSpellInfo()->Id, resultName, phase, BotCastSiteName(site), target ? target->GetName() : std::string("-"),
         target ? target->GetEntry() : 0, angleDeg, target ? bot->GetDistance(target) : -1.0f, moving ? 1 : 0, motion,
         bot->HasUnitState(UNIT_STATE_FOCUSING) ? 1 : 0, ai->_faceHold.Active ? 1 : 0, ai->_combatFacing.Engaged ? 1 : 0,
-        uint32(bot->GetClass()), uint32(bot->GetPrimarySpecialization()));
+        uint32(bot->GetClass()), uint32(bot->GetPrimarySpecialization()), UnitStateMask(bot));
     BotEvent("Combat", "facing", "cast_refused").Bot(bot).UInt("spell", spell->GetSpellInfo()->Id).Str("result", resultName)
         .Str("phase", phase).Str("site", BotCastSiteName(site)).Str("target", target ? target->GetName() : std::string("-"))
         .UInt("entry", target ? target->GetEntry() : 0).Real("angle_deg", angleDeg).Bool("moving", moving).UInt("motion", motion)
@@ -5356,6 +5365,7 @@ void BotAI::NoteSwingResult(Unit* attacker, uint8 attType, int32 err)
         ep.Behind = ai->_meleeChaseBehind && ai->_meleeChaseGenerator
             && static_cast<MovementGenerator const*>(ai->_meleeChaseGenerator) == motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
         ep.Controller = ai->_combatFacing.Engaged;
+        ep.UnitState = UnitStateMask(bot);
     }
     ++ep.Refused;
     if (attType == OFF_ATTACK)
@@ -5371,9 +5381,9 @@ void BotAI::EndSwingFacing(char const* outcome)
     SwingFacing const ep = _swingFacing;
     _swingFacing.Active = false;
     uint32 const durationMs = getMSTimeDiff(ep.StartMs, getMSTime());
-    TC_LOG_INFO("bots", "Bot '{}' swing_bad_facing: target '{}' entry {} angle_deg {:.0f} max_angle_deg {:.0f} duration_ms {} refused {} off_hand {} moving {} motion {} melee_behind {} controller {} outcome {} class {} spec {}",
+    TC_LOG_INFO("bots", "Bot '{}' swing_bad_facing: target '{}' entry {} angle_deg {:.0f} max_angle_deg {:.0f} duration_ms {} refused {} off_hand {} moving {} motion {} melee_behind {} controller {} outcome {} class {} spec {} unit_state 0x{:X}",
         me->GetName(), ep.VictimName, ep.Entry, ep.AngleDeg, ep.MaxAngleDeg, durationMs, ep.Refused, ep.OffHand, ep.Moving ? 1 : 0,
-        ep.Motion, ep.Behind ? 1 : 0, ep.Controller ? 1 : 0, outcome, uint32(me->GetClass()), uint32(me->GetPrimarySpecialization()));
+        ep.Motion, ep.Behind ? 1 : 0, ep.Controller ? 1 : 0, outcome, uint32(me->GetClass()), uint32(me->GetPrimarySpecialization()), ep.UnitState);
     BotEvent("Combat", "facing", "swing_bad_facing").Bot(me).Str("target", ep.VictimName).UInt("entry", ep.Entry)
         .Real("angle_deg", ep.AngleDeg).Real("max_angle_deg", ep.MaxAngleDeg).UInt("duration_ms", durationMs).UInt("refused", ep.Refused)
         .UInt("off_hand", ep.OffHand).Bool("moving", ep.Moving).UInt("motion", ep.Motion).Bool("melee_behind", ep.Behind)
@@ -5403,12 +5413,12 @@ void BotAI::ReleaseCombatFacing(char const* why)
         return;
     CombatFacing const cf = _combatFacing;
     _combatFacing = CombatFacing();
-    TC_LOG_INFO("bots", "Bot '{}' combat_facing_end: why {} held_ms {} packets {} skipped_casting {} stationary_ticks {} forward_ticks {} yields {} hold_ticks {} targets {} class {} spec {}",
+    TC_LOG_INFO("bots", "Bot '{}' combat_facing_end: why {} held_ms {} packets {} skipped_casting {} stationary_ticks {} forward_ticks {} yields {} backpedals {} hold_ticks {} targets {} class {} spec {}",
         me->GetName(), why, getMSTimeDiff(cf.StartMs, getMSTime()), cf.Packets, cf.SkippedCasting, cf.StationaryTicks, cf.ForwardTicks,
-        cf.Yields, cf.HoldTicks, cf.Targets, uint32(me->GetClass()), uint32(me->GetPrimarySpecialization()));
+        cf.Yields, cf.Backpedals, cf.HoldTicks, cf.Targets, uint32(me->GetClass()), uint32(me->GetPrimarySpecialization()));
     BotEvent("Combat", "facing", "controller_end").Bot(me).Str("why", why).UInt("held_ms", getMSTimeDiff(cf.StartMs, getMSTime()))
         .UInt("packets", cf.Packets).UInt("skipped_casting", cf.SkippedCasting).UInt("stationary_ticks", cf.StationaryTicks)
-        .UInt("forward_ticks", cf.ForwardTicks).UInt("yields", cf.Yields).UInt("hold_ticks", cf.HoldTicks).UInt("targets", cf.Targets)
+        .UInt("forward_ticks", cf.ForwardTicks).UInt("yields", cf.Yields).UInt("backpedals", cf.Backpedals).UInt("hold_ticks", cf.HoldTicks).UInt("targets", cf.Targets)
         .UInt("spec", uint32(me->GetPrimarySpecialization())).Emit();
 }
 
@@ -5422,7 +5432,7 @@ void BotAI::UpdateCombatFacing()
         why = "death";
     else if (!me->IsInCombat())
         why = "combat_end";
-    else if (!sConfigMgr->GetBoolDefault("Bot.Combat.FacingController", true, true))
+    else if (sConfigMgr->GetIntDefault("Bot.Combat.FacingController", 1, true) <= 0)
         why = "off";
     else if (me->IsBeingTeleported())
         why = "teleport";
@@ -5504,6 +5514,7 @@ void BotAI::UpdateCombatFacing()
             _combatFacing.Focusing = false;
         }
         _combatFacing.Yielding = false;
+        _combatFacing.Backpedaling = false;
         ++_combatFacing.StationaryTicks;
         if (me->HasUnitState(UNIT_STATE_ROTATING | UNIT_STATE_FOCUSING))
             return;
@@ -5531,10 +5542,32 @@ void BotAI::UpdateCombatFacing()
             _combatFacing.Focusing = true;
         }
         _combatFacing.Yielding = false;
+        _combatFacing.Backpedaling = false;
         ++_combatFacing.ForwardTicks;
         me->SetOrientation(bearing);
         return;
     }
+
+    // Mode 2: a bot swinging at its victim in melee reach keeps it in front through a backward step
+    // (a tank's front-arc step, a chase re-path inside reach), as a player backpedals a step.
+    if (target == me->GetVictim() && me->HasUnitState(UNIT_STATE_MELEE_ATTACKING) && me->IsWithinMeleeRange(target)
+        && sConfigMgr->GetIntDefault("Bot.Combat.FacingController", 1, true) == 2)
+    {
+        if (!me->HasUnitState(UNIT_STATE_FOCUSING))
+        {
+            me->AddUnitState(UNIT_STATE_FOCUSING);
+            _combatFacing.Focusing = true;
+        }
+        if (!_combatFacing.Backpedaling)
+        {
+            _combatFacing.Backpedaling = true;
+            ++_combatFacing.Backpedals;
+        }
+        _combatFacing.Yielding = false;
+        me->SetOrientation(bearing);
+        return;
+    }
+    _combatFacing.Backpedaling = false;
 
     // A backward move: no backpedal - the bot faces its path.
     if (_combatFacing.Focusing)
