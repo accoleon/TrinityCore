@@ -72,7 +72,6 @@ enum DeathKnightSpells
     SPELL_DK_DEATH_STRIKE_ENABLER               = 89832, // Server Side
     SPELL_DK_DEATH_STRIKE_HEAL                  = 45470,
     SPELL_DK_DEATH_STRIKE_OFFHAND               = 66188,
-    SPELL_DK_FESTERING_WOUND                    = 194310,
     SPELL_DK_FROST                              = 137006,
     SPELL_DK_FROST_FEVER                        = 55095,
     SPELL_DK_FROST_SCYTHE                       = 207230,
@@ -91,6 +90,8 @@ enum DeathKnightSpells
     SPELL_DK_ICE_PRISON_ROOT                    = 454787,
     SPELL_DK_ICE_PRISON_TALENT                  = 454786,
     SPELL_DK_KILLING_MACHINE_PROC               = 51124,
+    SPELL_DK_LESSER_GHOUL_BUFF                  = 1254252,
+    SPELL_DK_LESSER_GHOUL_SUMMON                = 275430,
     SPELL_DK_MARK_OF_BLOOD_HEAL                 = 206945,
     SPELL_DK_NECROSIS_EFFECT                    = 216974,
     SPELL_DK_OBLITERATION                       = 281238,
@@ -811,21 +812,33 @@ private:
 };
 
 // 85948 - Festering Strike
+// Midnight: the strike grants $s3-$s4 Lesser Ghoul 1254252 stacks to the caster (effects 2 and 3 are the bounds).
 class spell_dk_festering_strike : public SpellScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_DK_FESTERING_WOUND });
+        return ValidateSpellInfo({ SPELL_DK_LESSER_GHOUL_BUFF })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } });
     }
 
-    void HandleScriptEffect(SpellEffIndex /*effIndex*/)
+    void HandleLesserGhoul(SpellEffIndex /*effIndex*/)
     {
-        GetCaster()->CastSpell(GetHitUnit(), SPELL_DK_FESTERING_WOUND, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_AURA_STACK, GetEffectValueAsInt()));
+        Unit* caster = GetCaster();
+        int32 minStacks = GetEffectInfo(EFFECT_2).CalcValue(caster);
+        int32 maxStacks = GetEffectInfo(EFFECT_3).CalcValue(caster);
+        if (maxStacks < minStacks)
+            std::swap(minStacks, maxStacks);
+
+        int32 stacks = irand(std::max(minStacks, 1), std::max(maxStacks, 1));
+        // the aura's own CumulativeAura (8) caps the total in Aura::ModStackAmount
+        caster->CastSpell(caster, SPELL_DK_LESSER_GHOUL_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .SetTriggeringSpell(GetSpell())
+            .AddSpellMod(SPELLVALUE_AURA_STACK, stacks));
     }
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_dk_festering_strike::HandleScriptEffect, EFFECT_1, SPELL_EFFECT_DUMMY);
+        OnEffectHitTarget += SpellEffectFn(spell_dk_festering_strike::HandleLesserGhoul, EFFECT_2, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -1296,6 +1309,8 @@ class spell_dk_pvp_4p_bonus : public AuraScript
 };
 
 // 46584 - Raise Dead
+// Midnight: effect 0 triggers 1242866 (an infinite dummy aura, kept as the default trigger); the ghoul itself
+// is summoned here on every cast so a dead ghoul comes back even while 1242866 is still applied.
 class spell_dk_raise_dead : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1303,15 +1318,45 @@ class spell_dk_raise_dead : public SpellScript
         return ValidateSpellInfo({ SPELL_DK_RAISE_DEAD_SUMMON });
     }
 
-    void HandleDummy(SpellEffIndex /*effIndex*/)
+    void HandleSummon(SpellEffIndex /*effIndex*/)
     {
-        uint32 spellId = SPELL_DK_RAISE_DEAD_SUMMON;
-        GetCaster()->CastSpell(nullptr, spellId, true);
+        GetCaster()->CastSpell(nullptr, SPELL_DK_RAISE_DEAD_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .SetTriggeringSpell(GetSpell()));
     }
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_dk_raise_dead::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+        OnEffectHitTarget += SpellEffectFn(spell_dk_raise_dead::HandleSummon, EFFECT_0, SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+// 55090 - Scourge Strike
+// 207311 - Clawing Shadows
+// Lesser Ghoul 1254252 has ProcTypeMask2 PROC_FLAG_2_CAST_SUCCESSFUL but only SPELL_AURA_SET_ACTION_BUTTON_SPELL_COUNT
+// effects, so the core generates no proc entry for it: the successful strike consumes one stack here and summons a
+// Lesser Ghoul 275430 (creature 237409).
+class spell_dk_scourge_strike_lesser_ghoul : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DK_LESSER_GHOUL_BUFF, SPELL_DK_LESSER_GHOUL_SUMMON });
+    }
+
+    void HandleLesserGhoul()
+    {
+        Unit* caster = GetCaster();
+        Aura* lesserGhoul = caster->GetAura(SPELL_DK_LESSER_GHOUL_BUFF);
+        if (!lesserGhoul)
+            return;
+
+        caster->CastSpell(caster, SPELL_DK_LESSER_GHOUL_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .SetTriggeringSpell(GetSpell()));
+        lesserGhoul->ModStackAmount(-1, AURA_REMOVE_BY_EXPIRE);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_scourge_strike_lesser_ghoul::HandleLesserGhoul);
     }
 };
 
@@ -1699,6 +1744,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_pet_skeleton_transform);
     RegisterSpellScript(spell_dk_pvp_4p_bonus);
     RegisterSpellScript(spell_dk_raise_dead);
+    RegisterSpellScript(spell_dk_scourge_strike_lesser_ghoul);
     RegisterSpellScript(spell_dk_reaper_of_souls);
     RegisterSpellScript(spell_dk_rime);
     RegisterSpellScriptWithArgs(spell_dk_soul_reaper, "spell_dk_soul_reaper", EFFECT_1, EFFECT_2);
