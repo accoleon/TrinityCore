@@ -2039,6 +2039,9 @@ namespace
         bool Headroom = false, OutCore = false, OutRaw = false, OutSurface = false, Mounted = false, Moving = false, Casting = false;
         uint32 AreaCore = 0, AreaRaw = 0, AreaSurface = 0;
         int32 GroupRaw = -1, GroupSurface = -1;
+        // Item 1065: every ground sample on a live spline, under a surface or not: the core's own cached reads.
+        uint32 WalkSamples = 0, WalkOutCore = 0, WalkAreaOther = 0, WalkAreaCore = 0, WalkFlySpline = 0;  // fly_spline: the snap skips it
+        float WalkMaxAbove = 0.0f;
     };
     std::mutex SurfaceLock;
     std::unordered_map<ObjectGuid, SurfaceWindow> SurfaceWindows;   // under SurfaceLock
@@ -2053,15 +2056,22 @@ namespace
         if (it == SurfaceWindows.end() || getMSTimeDiff(it->second.OpenedMs, now) < SURFACE_EMIT_MS)
             return;
         SurfaceWindow const& w = it->second;
-        BotEvent("Travel", "surface", "under").Bot(bot).Real("depth", w.Depth).Real("left", w.Left).UInt("snapped", w.Snapped)
-            .Real("at_x", w.X).Real("at_y", w.Y).Real("at_z", w.Z)
-            .Real("surface", w.Surface).Real("floor_below", w.FloorBelow).Bool("headroom", w.Headroom).Real("above", w.Above).Real("above_x", w.AboveX).Real("above_y", w.AboveY).Real("above_z", w.AboveZ)
-            .Real("above_floor", w.AboveFloor).UInt("samples", w.Samples)
-            .UInt("window_ms", getMSTimeDiff(w.OpenedMs, now))
-            .Bool("outdoors_core", w.OutCore).UInt("area_core", w.AreaCore)
-            .Bool("outdoors_no_offset", w.OutRaw).UInt("area_no_offset", w.AreaRaw).Int("group_no_offset", w.GroupRaw)
-            .Bool("outdoors_surface", w.OutSurface).UInt("area_surface", w.AreaSurface).Int("group_surface", w.GroupSurface)
-            .Bool("mounted", w.Mounted).Bool("moving", w.Moving).Bool("casting", w.Casting).Emit();
+        if (w.WalkSamples)
+            BotEvent("Travel", "surface", "walk").Bot(bot).UInt("samples", w.WalkSamples).UInt("outdoors_core", w.WalkOutCore)
+                .UInt("area_core", w.WalkAreaCore).UInt("area_other", w.WalkAreaOther).UInt("fly_spline", w.WalkFlySpline).Real("max_above", w.WalkMaxAbove)
+                .UInt("under_samples", w.Samples).UInt("window_ms", getMSTimeDiff(w.OpenedMs, now)).Emit();
+        if (w.Samples)
+        {
+            BotEvent("Travel", "surface", "under").Bot(bot).Real("depth", w.Depth).Real("left", w.Left).UInt("snapped", w.Snapped)
+                .Real("at_x", w.X).Real("at_y", w.Y).Real("at_z", w.Z)
+                .Real("surface", w.Surface).Real("floor_below", w.FloorBelow).Bool("headroom", w.Headroom).Real("above", w.Above).Real("above_x", w.AboveX).Real("above_y", w.AboveY).Real("above_z", w.AboveZ)
+                .Real("above_floor", w.AboveFloor).UInt("samples", w.Samples)
+                .UInt("window_ms", getMSTimeDiff(w.OpenedMs, now))
+                .Bool("outdoors_core", w.OutCore).UInt("area_core", w.AreaCore)
+                .Bool("outdoors_no_offset", w.OutRaw).UInt("area_no_offset", w.AreaRaw).Int("group_no_offset", w.GroupRaw)
+                .Bool("outdoors_surface", w.OutSurface).UInt("area_surface", w.AreaSurface).Int("group_surface", w.GroupSurface)
+                .Bool("mounted", w.Mounted).Bool("moving", w.Moving).Bool("casting", w.Casting).Emit();
+        }
         SurfaceWindows.erase(it);
         OpenSurfaceWindows.store(SurfaceWindows.size(), std::memory_order_relaxed);
     }
@@ -2195,6 +2205,27 @@ void BotSteer::KeepOnSurface(Player* bot)
     PhaseShift const& ps = bot->GetPhaseShift();
     float const x = bot->GetPositionX(), y = bot->GetPositionY(), z = bot->GetPositionZ();
     SurfaceRead const read = ReadSurface(map, ps, x, y, z);
+    // Item 1065: a sample on a live spline counts toward Travel.surface.walk: the core's cached outdoors flag and area.
+    if (sBotEventLog->Enabled() && !bot->movespline->Finalized())
+    {
+        uint32 const nowW = getMSTime();
+        std::lock_guard<std::mutex> lockW(SurfaceLock);
+        SurfaceWindow& ww = SurfaceWindows[bot->GetGUID()];
+        if (!ww.Samples && !ww.WalkSamples)
+            ww.OpenedMs = nowW;
+        if (!ww.WalkSamples)
+            ww.WalkAreaCore = bot->GetAreaId();
+        else if (bot->GetAreaId() != ww.WalkAreaCore)
+            ++ww.WalkAreaOther;
+        ++ww.WalkSamples;
+        if (bot->IsOutdoors())
+            ++ww.WalkOutCore;
+        if (bot->movespline->isFlying())
+            ++ww.WalkFlySpline;
+        if (read.Depth < SURFACE_EPS_YD && read.FloorBelow > INVALID_HEIGHT)
+            ww.WalkMaxAbove = std::max(ww.WalkMaxAbove, z - read.FloorBelow);
+        OpenSurfaceWindows.store(SurfaceWindows.size(), std::memory_order_relaxed);
+    }
     if (read.Depth < SURFACE_EPS_YD)
     {
         // Item 1065: not under a surface: how high above the standable floor under it (a walking leg's line over the treads).
@@ -2206,7 +2237,7 @@ void BotSteer::KeepOnSurface(Player* bot)
         uint32 const nowA = getMSTime();
         std::lock_guard<std::mutex> lockA(SurfaceLock);
         SurfaceWindow& wa = SurfaceWindows[bot->GetGUID()];
-        if (!wa.Samples)
+        if (!wa.Samples && !wa.WalkSamples)
             wa.OpenedMs = nowA;
         ++wa.Samples;
         if (above > wa.Above)
@@ -2245,7 +2276,7 @@ void BotSteer::KeepOnSurface(Player* bot)
     uint32 const now = getMSTime();
     std::lock_guard<std::mutex> lock(SurfaceLock);
     SurfaceWindow& w = SurfaceWindows[bot->GetGUID()];
-    if (!w.Samples)
+    if (!w.Samples && !w.WalkSamples)
         w.OpenedMs = now;
     ++w.Samples;
     if (snap)
