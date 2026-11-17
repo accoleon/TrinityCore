@@ -68,6 +68,7 @@
 #include <chrono>
 #include <utility>
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include <list>
 #include <mutex>
@@ -285,7 +286,7 @@ bool BotTravelMgr::InAir(Unit const* bot)
 bool BotTravelMgr::OnTargetFloor(Unit const* bot, float x, float y, float z)
 {
     // Item 958: a building's floors lie at least ~4 yd apart.
-    constexpr float ARRIVE_FLOOR_YD = 3.0f;
+    constexpr float ARRIVE_FLOOR_YD = FLOOR_YD;
     if (!bot || !bot->GetMap() || bot->IsInWater() || bot->GetTransport() || bot->GetVehicle())
         return true;
     // Item 1059: never from the air (Fanley's door step was counted at z 44.5 over the 35.96 floor, mounted in flight).
@@ -297,6 +298,71 @@ bool BotTravelMgr::OnTargetFloor(Unit const* bot, float x, float y, float z)
     if (floor <= INVALID_HEIGHT)
         return true;
     return std::fabs(bot->GetPositionZ() - floor) <= ARRIVE_FLOOR_YD;
+}
+
+BotTravelMgr::TargetMeasure BotTravelMgr::Measure(Unit const* bot, float x, float y, float z)
+{
+    TargetMeasure m;
+    if (!bot)
+        return m;
+    m.D2 = Dist2D(bot->GetPositionX(), bot->GetPositionY(), x, y);
+    m.Dz = bot->GetPositionZ() - z;
+    m.D3 = std::sqrt(m.D2 * m.D2 + m.Dz * m.Dz);
+    m.InAir = InAir(bot);
+    m.SameFloor = OnTargetFloor(bot, x, y, z);
+    return m;
+}
+
+float BotTravelMgr::PathLeft(Unit const* bot, float x, float y, float z)
+{
+    if (!bot || !bot->GetMap())
+        return -1.0f;
+    PathGenerator path(bot);
+    path.CalculatePath(x, y, z, false);
+    Movement::PointsArray const& pts = path.GetPath();
+    if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_FARFROMPOLY_START)) || pts.size() < 2)
+        return -1.0f;
+    float len = 0.0f;
+    for (size_t i = 1; i < pts.size(); ++i)
+        len += (pts[i] - pts[i - 1]).length();
+    return len + (pts.back() - G3D::Vector3(x, y, z)).length();
+}
+
+bool BotTravelMgr::SameTarget(float ax, float ay, float az, float bx, float by, float bz, float sameYd)
+{
+    return Dist2D(ax, ay, bx, by) <= sameYd && std::fabs(az - bz) <= FLOOR_YD;
+}
+
+BotTravelMgr::WalkProgress BotTravelMgr::ReadWalkProgress(Unit const* bot, float x, float y, float z, uint32 now, BotWalkGauge& gauge)
+{
+    using namespace BotRoutedWalk;
+    WalkProgress p;
+    p.M = Measure(bot, x, y, z);
+    p.Value = p.M.D3;
+    p.Kind = "d3";
+    if (!bot || p.M.SameFloor || p.M.InAir)
+        return p;
+    // Off the target's floor: one PathGenerator per ROUTED_WALK_PATH_LEFT_MS for the same target, the reading kept between.
+    bool const sameTarget = gauge.HasPath && SameTarget(gauge.X, gauge.Y, gauge.Z, x, y, z, 0.5f);
+    uint32 const every = sameTarget ? ROUTED_WALK_PATH_LEFT_MS : ROUTED_WALK_PATH_RETARGET_MS;
+    if (!gauge.HasPath || getMSTimeDiff(gauge.PathMs, now) >= every)
+    {
+        gauge.HasPath = true;
+        gauge.X = x;
+        gauge.Y = y;
+        gauge.Z = z;
+        gauge.PathLeft = PathLeft(bot, x, y, z);
+        gauge.PathMs = now;
+    }
+    if (gauge.PathLeft >= 0.0f)
+    {
+        p.Value = gauge.PathLeft;
+        p.PathLeft = gauge.PathLeft;
+        p.Kind = "path";
+    }
+    else
+        p.Kind = "d3_nopath";
+    return p;
 }
 
 bool BotTravelMgr::GetLivePortalPosition(Player* bot, uint32 entry, WorldLocation& pos) const
@@ -2263,6 +2329,7 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.NoTravel = false;
     trip.EdgeResolved = false;
     trip.WalkBest = 0.0f;
+    trip.WalkGauge = BotWalkGauge();
     trip.WalkBestMs = 0;
     trip.WalkTickMs = 0;
     trip.WalkNavLink = false;
@@ -2356,11 +2423,18 @@ void BotTravelMgr::StartStallTrip(Player* bot, BotTravelTrip& trip, BotTravelHos
     BotRouterHop const& first = trip.Hops[0];
     if (first.Kind == "walk" && first.Dst.Map == bot->GetMapId())
     {
+        // The first hop's best is the walk watchdog's own measure (ReadWalkProgress) read here, already expired: the next
+        // tick that is no progress in that measure fires the routed stall handling. A z-less point is read at the bot's height.
         uint32 const now = getMSTime();
-        trip.WalkBest = std::max(0.01f, std::hypot(bot->GetPositionX() - first.Dst.X, bot->GetPositionY() - first.Dst.Y));
+        trip.WalkGauge = BotWalkGauge();
+        WalkProgress const seed = ReadWalkProgress(bot, first.Dst.X, first.Dst.Y, first.Dst.Z != 0.0f ? first.Dst.Z : bot->GetPositionZ(),
+            now, trip.WalkGauge);
+        trip.WalkBest = std::max(0.01f, seed.Value);
+        trip.WalkGauge.BestKind = seed.Kind;
         trip.WalkBestMs = now - ROUTED_WALK_STALL_MS - 1;
         trip.WalkAnchorX = bot->GetPositionX();
         trip.WalkAnchorY = bot->GetPositionY();
+        trip.WalkAnchorZ = bot->GetPositionZ();
     }
 }
 
@@ -2412,6 +2486,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         ++trip.HopIndex;
         trip.EdgeResolved = false;
         trip.WalkBest = 0.0f;
+        trip.WalkGauge = BotWalkGauge();
         trip.WalkTickMs = 0;
         trip.WalkNavLink = false;
         trip.WalkNavLinkSinceMs = 0;
@@ -2445,6 +2520,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         trip.HopIndex = 0;
         trip.EdgeResolved = false;
         trip.WalkBest = 0.0f;
+        trip.WalkGauge = BotWalkGauge();
         trip.WalkTickMs = 0;
         trip.WalkNavLink = false;
         trip.WalkNavLinkSinceMs = 0;
@@ -2828,7 +2904,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         BotMoveOutcome const outcome = host.MoveTo(x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly" || CanFlyByTravel(bot), "router", &steer,
             BotArriveMetric::Horizontal);
         // Item 853: the mover is the only arrival test - the hop is done when it reports Arrived, so the watchdog below never
-        // judges an arrived bot (d2 is its progress measure and the mount distance, not an arrival test).
+        // judges an arrived bot (d2 is the mount distance and an event field; the watchdog's measure is ReadWalkProgress).
         if (outcome == BotMoveOutcome::Arrived)
         {
             BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1).UInt("hops", k)
@@ -2869,15 +2945,27 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 checkWalkBlocked(steer.Blocked ? "steer_blocked" : "partial_path", nullptr, false);
         }
         // Progress watchdog: a walk the movement cannot make (no path, a z under the floor) is a stuck hop, reported.
+        // Its measure is ReadWalkProgress (`progress`, and `best` is the lowest of it): the 3D distance on the hop point's
+        // floor, the navmesh path left off it - a bot climbing a stair or a ramp under its point, or standing on the wrong
+        // floor beside it, makes progress in that measure only. The measure changing (the bot stepped onto or off the
+        // point's floor) re-reads `best` in the new one without restarting the stall clock (`change=measure`).
         // Item 814: it judges only the time this executor drove the bot. Combat or a cast holds it; when the hold ends,
         // or after a gap in which another layer drove the bot (a retreat, a rest, the step's objective), it restarts
         // from where the bot is then - never from a best distance the bot had before something else moved it.
+        WalkProgress const prog = ReadWalkProgress(bot, x, y, z, now, trip.WalkGauge);
+        auto watchdogEvent = [&](char const* change)
+        {
+            BotEvent ev("Travel", "executor", "watchdog");
+            ev.Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
+                .Str("change", change).Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs)
+                .Real("d3", prog.M.D3).Real("dz", prog.M.Dz).Real("path_left", prog.PathLeft).Str("measure", prog.Kind)
+                .Real("progress", prog.Value);
+            return ev;
+        };
         uint32 const gap = trip.WalkTickMs ? now - trip.WalkTickMs : 0;
         bool const rebase = !held && (trip.WalkHeld || gap > ROUTED_WALK_GAP_MS);
         if (rebase)
-            BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
-                .Str("change", "rebase").Str("why", trip.WalkHeld ? "hold_ended" : "gap").UInt("gap_ms", gap)
-                .Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs).Emit();
+            watchdogEvent("rebase").Str("why", trip.WalkHeld ? "hold_ended" : "gap").UInt("gap_ms", gap).Emit();
         trip.WalkTickMs = now;
         trip.WalkHeld = held;
         // Item 967: a nav link's legs lead to its mouth, which can lie away from the hop's point (the Trade District street's
@@ -2896,27 +2984,32 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.WalkNavLink = steer.NavLink && inWindow;
         }
         if (navLinkRebase)
-        {
-            BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
-                .Str("change", "rebase").Str("why", steer.NavLink ? "nav_link_leg" : "nav_link_done").UInt("gap_ms", gap)
-                .Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs).Emit();
-        }
-        float const moved = std::hypot(bot->GetPositionX() - trip.WalkAnchorX, bot->GetPositionY() - trip.WalkAnchorY);
+            watchdogEvent("rebase").Str("why", steer.NavLink ? "nav_link_leg" : "nav_link_done").UInt("gap_ms", gap).Emit();
+        // The nav link leg's progress is 3D: the climb up the link's stair counts.
+        float const moved = bot->GetExactDist(trip.WalkAnchorX, trip.WalkAnchorY, trip.WalkAnchorZ);
+        bool const measureChanged = trip.WalkBest && std::strcmp(trip.WalkGauge.BestKind, prog.Kind) != 0;
         if (!trip.WalkBest || held || rebase || navLinkRebase
-            || (trip.WalkNavLink ? moved > ROUTED_WALK_PROGRESS_YD : d2 < trip.WalkBest - ROUTED_WALK_PROGRESS_YD))
+            || (trip.WalkNavLink ? moved > ROUTED_WALK_PROGRESS_YD : prog.Value < trip.WalkBest - ROUTED_WALK_PROGRESS_YD))
         {
-            trip.WalkBest = d2;
+            trip.WalkBest = std::max(0.01f, prog.Value);
+            trip.WalkGauge.BestKind = prog.Kind;
             trip.WalkBestMs = now;
             trip.WalkAnchorX = bot->GetPositionX();
             trip.WalkAnchorY = bot->GetPositionY();
+            trip.WalkAnchorZ = bot->GetPositionZ();
+        }
+        else if (measureChanged)
+        {
+            watchdogEvent("measure").Str("from", trip.WalkGauge.BestKind).Emit();
+            trip.WalkBest = std::max(0.01f, prog.Value);
+            trip.WalkGauge.BestKind = prog.Kind;
         }
         else if (now - trip.WalkBestMs > ROUTED_WALK_STALL_MS)
         {
             // Item 1006: whether the hop's point lies on the bot's navmesh island (one search, on the stall only).
             IslandSearch const island = SearchIsland(bot, x, y, z, true);
             bool const canRecover = host.CanIslandRecover();
-            BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
-                .Str("change", "fired").Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs)
+            watchdogEvent("fired")
                 .Str("island", IslandVerdict(island.R)).Int("island_searched", island.R.Searched).UInt("island_us", island.Us)
                 .Int("island_searched_before", island.SearchedBefore).UInt("island_first_us", island.FirstUs)
                 .UInt("island_edges_before", island.EdgesBefore).Bool("island_reload", island.Reload).UInt("island_reload_grids", island.Grids)
@@ -2932,8 +3025,8 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 return true;
             }
             CloseHop(trip, host, "failed", "no_progress");
-            std::string const stall = Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left)",
-                where(), target(), trip.HopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, d2);
+            std::string const stall = Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left, {})",
+                where(), target(), trip.HopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, prog.Value, prog.Kind);
             // Item 761: a walk out of an enclosed place the travel data does not know (the Vault of Memory under
             // Dornogal reads as Dornogal to the router): the teleport object a player takes out, once per step.
             GameObject* exit = nullptr;
@@ -3015,8 +3108,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         if (watch != trip.EvWatch)
         {
             static char const* const WATCH[] = { "", "progress", "held", "no_progress_5s" };
-            BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
-                .Str("change", WATCH[watch]).Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs).Emit();
+            watchdogEvent(WATCH[watch]).Emit();
             trip.EvWatch = watch;
         }
         return true;

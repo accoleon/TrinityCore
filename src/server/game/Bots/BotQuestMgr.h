@@ -890,11 +890,12 @@ private:
         /// step closes hop_failed).
         uint32 IslandRecoverStep = UINT32_MAX;
         /// Item 1051: the stall watchdog of the step's trip-less quest walk (MoveToArriving, caller "quest", no trip): the
-        /// step and target it judges, the best 2D distance to the target and when it last improved, the last tick, and
-        /// whether combat or a cast held it on that tick.
+        /// step and target it judges, the best progress measure to the target (BotTravelMgr::ReadWalkProgress, its cache in
+        /// QuestWalkGauge) and when it last improved, the last tick, and whether combat or a cast held it on that tick.
         uint32 QuestWalkStep = UINT32_MAX;
-        float QuestWalkX = 0.0f, QuestWalkY = 0.0f;
+        float QuestWalkX = 0.0f, QuestWalkY = 0.0f, QuestWalkZ = 0.0f;
         float QuestWalkBest = 0.0f;
+        BotWalkGauge QuestWalkGauge;
         uint32 QuestWalkBestMs = 0;
         uint32 QuestWalkTickMs = 0;
         bool QuestWalkHeld = false;
