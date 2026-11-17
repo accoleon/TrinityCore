@@ -1,0 +1,44 @@
+# console: bots wmoscan 0 -11165 530 -11120 575 1
+WMO groups over (-11165.0, 530.0)-(-11120.0, 575.0) step 1.0 map 0: 5
+  root 155 group 3427 area 5289: x -11157.0..-11129.0 y 530.0..558.0 z 35.96..60.01 points 1876 outdoors no
+  root 155 group 3429 area 5289: x -11165.0..-11120.0 y 530.0..570.0 z 69.15..97.60 points 2760 outdoors no
+  root 155 group 3430 area 5289: x -11161.0..-11125.0 y 530.0..562.0 z 60.05..68.85 points 1776 outdoors no
+  root 155 group 3431 area 5289: x -11165.0..-11120.0 y 530.0..575.0 z 31.72..106.50 points 4415 outdoors yes
+  root 155 group 3432 area 5289: x -11136.0..-11127.0 y 556.0..569.0 z 35.96..40.33 points 113 outdoors no
+# console: bots floors 0 -11149.26 550.99
+Surfaces at (-11149.26, 550.99) map 0, top-down (grid height 31.12):
+  z 94.41 gap_above 99905.59 headroom 1 | area 5289 outdoors 1 wmo root 155 group 3431 | at z-0.5: area 5289 outdoors 1 group 3431
+  z 86.73 gap_above 7.68 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3429 | at z-0.5: area 5289 outdoors 0 group 3429
+  z 69.47 gap_above 17.26 headroom 1 | area 5289 outdoors 1 wmo root 155 group 3431 | at z-0.5: area 5289 outdoors 1 group 3431
+  z 69.25 gap_above 0.22 headroom 0 | area 5289 outdoors 1 wmo root 155 group 3431 | at z-0.5: area 5289 outdoors 0 group 3430
+  z 61.55 gap_above 7.70 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3430 | at z-0.5: area 5289 outdoors 0 group 3430
+  z 60.64 gap_above 0.92 headroom 0 | area 5289 outdoors 0 wmo root 155 group 3430 | at z-0.5: area 5289 outdoors 0 group 3430
+  z 55.93 gap_above 4.71 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 55.29 gap_above 0.64 headroom 0 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 43.11 gap_above 12.18 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 41.34 gap_above 1.77 headroom 0 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 36.31 gap_above 5.03 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 31.12 gap_above 5.19 headroom 1 | area 40 outdoors 1 wmo root -1 group -1 | at z-0.5: area 40 outdoors 1 group -1
+# console: bots floors 0 -11147.74 549.70
+Surfaces at (-11147.74, 549.70) map 0, top-down (grid height 31.07):
+  z 97.34 gap_above 99902.66 headroom 1 | area 5289 outdoors 1 wmo root 155 group 3431 | at z-0.5: area 5289 outdoors 1 group 3431
+  z 89.34 gap_above 8.00 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3429 | at z-0.5: area 5289 outdoors 0 group 3429
+  z 80.02 gap_above 9.32 headroom 1 | area 5289 outdoors 1 wmo root 155 group 3431 | at z-0.5: area 5289 outdoors 1 group 3431
+  z 68.94 gap_above 11.08 headroom 1 | area 5289 outdoors 1 wmo root 155 group 3431 | at z-0.5: area 5289 outdoors 0 group 3430
+  z 68.18 gap_above 0.76 headroom 0 | area 5289 outdoors 0 wmo root 155 group 3430 | at z-0.5: area 5289 outdoors 0 group 3430
+  z 61.55 gap_above 6.63 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3430 | at z-0.5: area 5289 outdoors 0 group 3430
+  z 60.64 gap_above 0.92 headroom 0 | area 5289 outdoors 0 wmo root 155 group 3430 | at z-0.5: area 5289 outdoors 0 group 3430
+  z 56.01 gap_above 4.63 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 55.29 gap_above 0.72 headroom 0 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 42.19 gap_above 13.10 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 41.44 gap_above 0.75 headroom 0 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 35.96 gap_above 5.48 headroom 1 | area 5289 outdoors 0 wmo root 155 group 3427 | at z-0.5: area 5289 outdoors 0 group 3427
+  z 31.07 gap_above 4.89 headroom 1 | area 40 outdoors 1 wmo root -1 group -1 | at z-0.5: area 40 outdoors 1 group -1
+# console: bots floors 0 -11128.26 568.60
+Surfaces at (-11128.26, 568.60) map 0, top-down (grid height 32.16):
+  z 35.95 gap_above 99964.05 headroom 1 | area 5289 outdoors 1 wmo root 155 group 3431 | at z-0.5: area 5289 outdoors 1 group 3431
+  z 32.16 gap_above 3.79 headroom 1 | area 40 outdoors 1 wmo root -1 group -1 | at z-0.5: area 40 outdoors 1 group -1
+# console: bots floors 0 -11126.22 568.14
+Surfaces at (-11126.22, 568.14) map 0, top-down (grid height 32.21):
+  z 35.96 gap_above 99964.04 headroom 1 | area 5289 outdoors 1 wmo root 155 group 3431 | at z-0.5: area 5289 outdoors 1 group 3431
+  z 32.21 gap_above 3.76 headroom 1 | area 40 outdoors 1 wmo root -1 group -1 | at z-0.5: area 40 outdoors 1 group -1

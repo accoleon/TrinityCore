@@ -1,0 +1,46 @@
+# run 4 (build 8cdac7c95c38, no surface.walk row yet), walk window t 1794892474536..1794892585234
+== surface.under in the tower box (walk window)
+n|max_depth|max_above|depth_gt02|above_gt02|outdoors_core|area_core_not_5289|outdoors_no_offset
+1|0.0|0.14|0|0|0|1|0
+== per bot
+guid|n|max_depth|max_above
+10|1|0.0|0.14
+== area_core values in the box rows
+area_core|outdoors_core|n
+0|0|1
+== surface.under outside the box (whole run)
+n|max_depth|max_above|depth_gt02|above_gt02
+31|0.58|1.91|3|28
+== steer legs in the box by surface_leg (walk window)
+surface_leg|n
+path|1
+point_held|2
+surface|6
+== walk_reject (walk window, anywhere) / surface_refused legs (whole run)
+walk_reject|surface_refused
+0|2
+== mount decisions in/near the box (walk window)
+guid|x|y|z|mounted|indoors|summary
+10|-11131.3|563.7|36.0|0|1|indoors (area 5289): no mount
+9|-11131.8|563.1|36.0|0|1|indoors (area 5289): no mount
+10|-11126.1|568.3|35.9|1|0|mount 11 s beats walk 14 s over 101 yd (spell 130092, casting)
+9|-11126.6|567.8|36.0|1|0|mount 11 s beats walk 15 s over 102 yd (spell 130092, casting)
+== flight legs landed (walk window)
+guid|to_x|to_y|to_z|ground_z
+10|-11042.1|625.1|36.9|36.3
+9|-11042.1|625.1|36.9|36.3
+== flight legs landing in the box (whole run)
+0
+== perf (whole run)
+timer|windows|calls|acted|mean_us|p99_us|max_us|core_pct
+ground_snap|6|33137|5698|5.27|32|89|0.0698
+keep_on_surface|6|71230|0|2.89|26|264|0.0867
+surface_path|6|60|53|61.03|223|223|0.002
+== surface.walk in the tower box (walk window): the core's cached reads at every live-spline sample
+rows|samples|outdoors_core_samples|rows_outdoors|rows_area_not_5289|fly_spline_samples|max_above
+0||||||
+== surface.walk rows in the box with an outdoors or non-5289 read (out_*: the last outdoors sample)
+guid|t|x|y|z|s|oc|ac|ao|fly|ox|oy|oz|og
+== surface.walk outside the box (whole run): rows with max_above > 0.2, split by a Flying-flag spline
+walk_rows|samples|fly_samples|rows_above_gt02|rows_above_gt02_no_fly|max_above
+0|||||
