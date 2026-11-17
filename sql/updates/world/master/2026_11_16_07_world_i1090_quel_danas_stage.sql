@@ -138,6 +138,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficult
 
 -- ---------------------------------------------------------------- creature templates
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (238788,238790,238855,238856,238872,238874,239390,239864,240478,249655,252487);
+UPDATE `creature_template_difficulty` SET `ContentTuningID` = 2718 WHERE `DifficultyID` = 0 AND `ContentTuningID` = 0 AND `Entry` IN (238788,238790,238855,238856,238872,238874,239390,239864,240478,249655,252487);
 UPDATE `creature_template` SET `npcflag` = 2 WHERE `entry` = 236692;
 UPDATE `creature_template` SET `npcflag` = 2 WHERE `entry` = 236693;
 UPDATE `creature_template` SET `npcflag` = 2 WHERE `entry` = 236906;

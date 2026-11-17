@@ -1,0 +1,9 @@
+# item 1090: world data the stage needs (run: tools/observe/observe i1090 check --since-boot <this file>)
+db world "select count(*) from creature where guid between 99400000 and 99400999" == 628
+db world "select count(*) from gameobject where guid between 99401000 and 99401089" == 90
+db world "select count(*) from phase_area where AreaId=16182 and PhaseId in (26775,26776,26777,26778,26782)" == 5
+db world "select count(*) from conditions where SourceTypeOrReferenceId=26 and SourceGroup in (26775,26776,26777,26778,26782)" == 9
+db world "select count(*) from spell_target_position where ID=1260848 and EffectIndex=2 and MapID=2858" == 1
+db world "select count(*) from conditions where SourceTypeOrReferenceId=15 and SourceGroup=39008 and SourceEntry=8 and ConditionTypeOrReference=17 and ConditionValue1=42045" == 1
+db world "select count(*) from creature where guid between 99400000 and 99400999 and PhaseId in (0)" == 0
+db world "select count(*) from updates where name like '%i1090%' and state='RELEASED'" == 2
