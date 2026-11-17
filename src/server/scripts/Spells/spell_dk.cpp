@@ -25,6 +25,7 @@
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "Containers.h"
+#include "Log.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "Spell.h"
@@ -32,6 +33,7 @@
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include "TemporarySummon.h"
 #include <numeric>
 
 enum DeathKnightSpells
@@ -123,7 +125,8 @@ enum DeathKnightSpells
 
 enum Misc
 {
-    NPC_DK_DANCING_RUNE_WEAPON                  = 27893
+    NPC_DK_DANCING_RUNE_WEAPON                  = 27893,
+    NPC_DK_LESSER_GHOUL                         = 237409
 };
 
 // 70656 - Advantage (T10 4P Melee Bonus)
@@ -1351,9 +1354,18 @@ class spell_dk_scourge_strike_lesser_ghoul : public SpellScript
         if (!lesserGhoul)
             return;
 
-        caster->CastSpell(caster, SPELL_DK_LESSER_GHOUL_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+        SpellCastResult result = caster->CastSpell(caster, SPELL_DK_LESSER_GHOUL_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
             .SetTriggeringSpell(GetSpell()));
+        uint8 stacksLeft = lesserGhoul->GetStackAmount() - 1;
         lesserGhoul->ModStackAmount(-1, AURA_REMOVE_BY_EXPIRE);
+
+        if (sLog->ShouldLog("spells.dk", LOG_LEVEL_DEBUG))
+        {
+            std::list<TempSummon*> lesserGhouls;
+            caster->GetAllMinionsByEntry(lesserGhouls, NPC_DK_LESSER_GHOUL);
+            TC_LOG_DEBUG("spells.dk", "Lesser Ghoul: {} spell {} consumed a 1254252 stack ({} left), 275430 cast result {}, {} creature {} out",
+                caster->GetName(), GetSpellInfo()->Id, stacksLeft, uint32(result), lesserGhouls.size(), uint32(NPC_DK_LESSER_GHOUL));
+        }
     }
 
     void Register() override
