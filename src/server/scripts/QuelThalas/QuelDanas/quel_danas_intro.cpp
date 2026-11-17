@@ -33,7 +33,7 @@ namespace Spells
     static constexpr uint32 SummonSunwellDragonhawk = 1224696; // linked summon aura on the rider, summons the vehicle 240226
 }
 
-// 240226 - Empowered Dragonhawk: the player-controlled vehicle summoned by spell 1224705. It flies (Vehicle row 8911 has
+// 240226 - Empowered Dragonhawk: the player-controlled vehicle summoned by spell 1224705. It flies (Vehicle row 8831 has
 // no gravity); the creature has to carry the fly movement flag for the controlling client to move it in the air.
 struct npc_quel_danas_empowered_dragonhawk : public ScriptedAI
 {

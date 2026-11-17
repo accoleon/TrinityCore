@@ -1,0 +1,22 @@
+# item 1091 acceptance B, second half: run after client-vehicle.test, with the vehicle flown into The Thalassian Strait
+# (key Num_Lock = autorun, tap, wait ~60 s, tap again). Vehicle bar buttons: 1 Spiraling Light (380,682),
+# 2 Grappling Rope (428,682), 3 Speed of Light (475,682).
+wth-char Mabel
+expect 'eval return {s=GetSubZoneText()}' 'results[0].s' == 'The Thalassian Strait'
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86806)[3].numFulfilled}' 'results[0].n' == 0
+click 428 682
+sleep 4
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86806)[3].numFulfilled}' 'results[0].n' == 1
+click 380 682
+sleep 1
+click 640 330
+sleep 4
+click 380 682
+sleep 1
+click 700 380
+sleep 4
+click 380 682
+sleep 1
+click 560 380
+sleep 4
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86806)[2].numFulfilled}' 'results[0].n' >= 1

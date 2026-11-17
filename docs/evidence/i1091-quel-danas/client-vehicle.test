@@ -4,6 +4,9 @@
 wth-char Mabel
 type /cleartarget
 sleep 1
+type .revive
+type ".cheat god on"
+sleep 1
 type ".quest remove 86806"
 type ".quest remove 89012"
 type ".quest add 89012"

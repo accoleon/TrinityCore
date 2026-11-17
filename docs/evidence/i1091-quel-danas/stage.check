@@ -6,7 +6,7 @@ db world "select count(*) from conditions where SourceTypeOrReferenceId=26 and S
 db world "select count(*) from creature_queststarter where quest in (86806,86807,91274,86834,86811,86848)" == 6
 db world "select count(*) from creature_questender where quest in (86806,86807,91274,86834,86811,86848)" == 6
 db world "select count(*) from quest_template_addon where ID in (86806,86807,91274,86834) and PrevQuestID in (89012,86806,86807)" == 4
-db world "select VehicleId from creature_template where entry=240226" == 8911
+db world "select VehicleId from creature_template where entry=240226" == 8831
 db world "select count(*) from creature_template_spell where CreatureID=240226 and Spell in (1224774,1227927,1227878)" == 3
 db world "select count(*) from npc_spellclick_spells where npc_entry in (237221,246227,246239,246245,246251,246255)" == 6
 db world "select count(*) from gameobject_template where entry in (553835,553839,553846,553848,553851,553852,553910) and type=3 and AIName='SmartGameObjectAI'" == 7
