@@ -291,7 +291,7 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
             cached = kicked && kicked(uint32(index)) ? 1 : 0;
         return cached == 1;
     };
-    auto const walk = [&](bool useClaims, int32& crossing)
+    auto const walk = [&](bool useClaims, int32& crossing, bool honourKicks = true)
     {
         float health = float(member.Health);
         float lowest = health;
@@ -313,7 +313,7 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
                 Entry const& entry = list.Entries[uint32(ev.Entry)];
                 if (entry.Targets[ev.TargetIndex].Halved)
                     amount *= 2.0f;
-                if (isKicked(ev.Entry))
+                if (honourKicks && isKicked(ev.Entry))
                     amount = 0.0f;
                 if (useClaims)
                     for (ExternalClaim const& claim : claims)
@@ -345,6 +345,12 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
     view.Driver = view.Deadly ? crossing : -1;
     view.ClaimCount = uint32(claims.size());
     view.Claimed = !claims.empty();
+    {
+        int32 ignored = -1;
+        view.DeadlyIfNoKick = walk(false, ignored, false) < floorAbs;
+        for (uint32 i = 0; i < kickedCache.size(); ++i)
+            view.KickedEntries += kickedCache[i] == 1 ? 1 : 0;
+    }
     if (claims.empty())
     {
         view.ClaimedLowestPct = view.LowestPct;

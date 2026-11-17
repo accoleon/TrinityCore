@@ -2198,10 +2198,10 @@ namespace BotRotationDsl
             if (!sBotTimeline->ExternalReserve())
                 return 0;
             BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(unit);
-            if (view.Deadly && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+            if ((view.Deadly || view.DeadlyIfNoKick) && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
                 && sBotTimeline->Throttle(Trinity::StringFormat("tg:{}:{}", unit->GetGUID().GetCounter(), int(gate)), GameTime::GetGameTimeMS(), 500))
                 BotEvent("Debug", "timeline", "gate").By("framework").Str("unit", unit->GetName()).Int("gate", int(gate)).Bool("deadly", view.Deadly)
-                    .Bool("deadly_claimed", view.DeadlyClaimed).Bool("by_ability", view.ByAbility).Bool("claimed", view.Claimed)
+                    .Bool("deadly_if_no_kick", view.DeadlyIfNoKick).UInt("kicked_entries", view.KickedEntries).Bool("deadly_claimed", view.DeadlyClaimed).Bool("by_ability", view.ByAbility).Bool("claimed", view.Claimed)
                     .Int("driver", view.Driver).Real("driver_alone_pct", view.DriverAlonePct).Real("lowest_pct", view.LowestPct).Emit();
             if (!view.Present)
                 return 0;
@@ -2779,9 +2779,10 @@ namespace BotRotationDsl
                     if (!sBotTimeline->PredictedDefensive())
                         return Value::Num(0);
                     BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(bot);
-                    if (view.Deadly && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+                    if ((view.Deadly || view.DeadlyIfNoKick) && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
                         && sBotTimeline->Throttle(Trinity::StringFormat("sg:{}", bot->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 500))
                         BotEvent("Debug", "timeline", "gate").Bot(bot).Str("unit", bot->GetName()).Str("gate", "self_deadly").Bool("deadly", view.Deadly)
+                            .Bool("deadly_if_no_kick", view.DeadlyIfNoKick).UInt("kicked_entries", view.KickedEntries)
                             .Bool("deadly_claimed", view.DeadlyClaimed).Bool("by_ability", view.ByAbility).Bool("claimed", view.Claimed)
                             .Int("driver", view.Driver).Real("driver_alone_pct", view.DriverAlonePct).Real("lowest_pct", view.LowestPct).Emit();
                     if (view.Present && view.Deadly && !view.DeadlyClaimed)
@@ -2811,7 +2812,16 @@ namespace BotRotationDsl
                 case G_GroupCooldownClaimed:
                     return Value::Num(sBotRotationMgr->GroupCooldownBlocked(bot) ? 1 : 0);
                 case G_DeadlyCount:
-                    return Value::Num(sBotTimeline->GroupCooldown() ? int64(sBotRotationMgr->TimelineDeadlyCount(bot)) : 0);
+                {
+                    if (!sBotTimeline->GroupCooldown())
+                        return Value::Num(0);
+                    uint32 const count = sBotRotationMgr->TimelineDeadlyCount(bot);
+                    if (count && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+                        && sBotTimeline->Throttle(Trinity::StringFormat("dc:{}", bot->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 500))
+                        BotEvent("Debug", "timeline", "gate").Bot(bot).Str("gate", "deadly_count").UInt("count", count)
+                            .UInt("threshold", sBotTimeline->GroupCooldownMembers()).Bool("blocked", sBotRotationMgr->GroupCooldownBlocked(bot)).Emit();
+                    return Value::Num(int64(count));
+                }
                 case G_GroupCooldownMembers:
                     return Value::Num(sBotTimeline->GroupCooldown() ? int64(sBotTimeline->GroupCooldownMembers()) : 99);
                 case G_ElemIncomingPct:
@@ -9321,7 +9331,7 @@ namespace
     }
 }
 
-BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::ExternalClaim const* extra, BotTimeline::ListPtr* listOut) const
+BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::ExternalClaim const* extra, BotTimeline::ListPtr* listOut, BotTimeline::View* afterOut) const
 {
     BotTimeline::View view;
     if (!sBotTimeline->IsEnabled() || !member || !member->IsPlayer() || !member->IsAlive() || !member->GetMap())
@@ -9341,16 +9351,41 @@ BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::Exte
     uint32 const age = now - list->BuiltMs;
     auto const [partyKey, mapKey] = PartyKeyOf(member);
     std::vector<BotTimeline::ExternalClaim> claims = sBotTimeline->ClaimsFor(partyKey, mapKey, member->GetGUID(), now);
+    // With \a afterOut the view is walked twice on the same kick decisions: as it stands, and with \a extra's effect.
+    std::vector<BotTimeline::ExternalClaim> claimsWithExtra = claims;
     if (extra)
-        claims.push_back(*extra);
+        claimsWithExtra.push_back(*extra);
+    if (extra && !afterOut)
+        claims = claimsWithExtra;
 
     // A cast bar entry is covered when its caster holds an open kick assignment (not yet kicked) whose kicker is ready
     // and reaches the caster (in range, or a step-in that arrives with the cast's last 350 ms).
     auto const kicked = [&](uint32 entryIndex) -> bool
     {
         BotTimeline::Entry const& entry = list->Entries[entryIndex];
-        if (!sBotTimeline->KickAssign() || !entry.SpellId || !IsCastBarSource(entry) || !entry.Interruptible)
+        if (!sBotTimeline->KickAssign() || !entry.SpellId || !entry.Interruptible)
             return false;
+        if (!IsCastBarSource(entry))
+        {
+            // A predicted cast whose bar opens within the assignment's reaction time (500 ms) is covered when a party kicker
+            // is ready and reaches the caster: the assignment is made the moment the bar exists.
+            if (entry.DueMs > age + 500)
+                return false;
+            Unit* const caster = ObjectAccessor::GetUnit(*member, entry.Caster);
+            Group const* const group = member->ToPlayer()->GetGroup();
+            if (!caster || !caster->IsAlive() || !group)
+                return false;
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const kicker = reference.GetSource())
+                    if (kicker->IsAlive() && kicker->GetMap() == member->GetMap() && sBotMgr->IsBotLoggedIn(kicker->GetGUID()))
+                        if (SpellInfo const* const kick = ReadyKickSpell(kicker))
+                        {
+                            std::string why;
+                            if (EvaluateKicker(kicker, kick, caster, int64(entry.LandMs), why) != KICK_NONE)
+                                return true;
+                        }
+            return false;
+        }
         ObjectGuid holderGuid;
         {
             std::lock_guard<std::mutex> interruptLock(_interruptMutex);
@@ -9368,7 +9403,18 @@ BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::Exte
         int64 const remaining = int64(entry.LandMs) - int64(age);
         return kick && EvaluateKicker(holder, kick, caster, remaining, why) != KICK_NONE;
     };
-    return sBotTimeline->Evaluate(*list, index, now, kicked, claims);
+    std::map<uint32, bool> memo;
+    auto const memoKicked = [&](uint32 entryIndex) -> bool
+    {
+        auto const found = memo.find(entryIndex);
+        if (found != memo.end())
+            return found->second;
+        return memo[entryIndex] = kicked(entryIndex);
+    };
+    BotTimeline::View const result = sBotTimeline->Evaluate(*list, index, now, memoKicked, claims);
+    if (afterOut)
+        *afterOut = sBotTimeline->Evaluate(*list, index, now, memoKicked, claimsWithExtra);
+    return result;
 }
 
 uint32 BotRotationMgr::TimelineDeadlyCount(Unit* anchor) const
@@ -9427,7 +9473,12 @@ void BotRotationMgr::OnTimelineExternalCast(Player* healer, Unit* target, SpellI
     if (!reservationRow && claim.ReducePct <= 0.0f && claim.SplitPct <= 0.0f)
         return;
     BotTimeline::ListPtr list;
-    BotTimeline::View const before = TimelineViewOf(target, nullptr, &list);
+    BotTimeline::View after;
+    BotTimeline::View before;
+    {
+        // The claim's effect needs the driver first: walk once as it stands, then again with the effect below.
+        before = TimelineViewOf(target, nullptr, &list);
+    }
     if (!list || !before.Present || before.Driver < 0)
         return;
     BotTimeline::Entry const& driver = list->Entries[uint32(before.Driver)];
@@ -9454,16 +9505,16 @@ void BotRotationMgr::OnTimelineExternalCast(Player* healer, Unit* target, SpellI
     claim.ReleaseMs = list->BuiltMs + std::max(impact, age) + 700;
     int32 const duration = info->GetDuration();
     claim.EffectEndMs = now + uint32(duration > 0 ? duration : 10000);
-    BotTimeline::View const after = TimelineViewOf(target, &claim, &list);
+    BotTimeline::View const base = TimelineViewOf(target, &claim, &list, &after);
     std::string const driverText = claim.DriverText;
-    float const hitPct = before.DriverAlonePct;
+    float const hitPct = base.DriverAlonePct;
     if (!sBotTimeline->TakeExternal(claim))
         return;
     BotEvent("Combat", "timeline", "external").Bot(healer).Str("target", target->GetName()).UInt("target_guid", target->GetGUID().GetCounter())
         .UInt("spell", info->Id).Str("spell_name", (*info->SpellName)[LOCALE_enUS]).Str("driver", driverText)
-        .UInt("driver_spell", driver.SpellId).UInt("driver_caster_guid", driver.Caster.GetCounter()).Bool("by_ability", before.ByAbility)
-        .Real("driver_pct", hitPct).Real("before_lowest_pct", before.ClaimedLowestPct).Real("after_lowest_pct", after.Present ? after.ClaimedLowestPct : before.ClaimedLowestPct)
-        .Bool("before_deadly", before.DeadlyClaimed).Bool("after_deadly", after.Present ? after.DeadlyClaimed : before.DeadlyClaimed)
+        .UInt("driver_spell", driver.SpellId).UInt("driver_caster_guid", driver.Caster.GetCounter()).Bool("by_ability", base.ByAbility)
+        .Real("driver_pct", hitPct).Real("before_lowest_pct", base.ClaimedLowestPct).Real("after_lowest_pct", after.Present ? after.ClaimedLowestPct : base.ClaimedLowestPct)
+        .Bool("before_deadly", base.DeadlyClaimed).Bool("after_deadly", after.Present ? after.DeadlyClaimed : base.DeadlyClaimed)
         .Real("reduce_pct", claim.ReducePct * 100.0f).Real("split_pct", claim.SplitPct * 100.0f).Real("absorb", claim.Absorb)
         .Real("rescue_pct", claim.RescuePct * 100.0f).Bool("reservation_row", reservationRow).Bool("self", target == healer)
         .Real("hp_pct", target->GetHealthPct()).Emit();

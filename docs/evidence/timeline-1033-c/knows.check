@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM character_spell WHERE guid=13 AND spell=139" == 1
+db "SELECT COUNT(*) FROM character_spell WHERE guid=13 AND spell=62618" == 1
+db "SELECT COUNT(*) FROM character_spell WHERE guid=13 AND spell=33206" == 1
+db "SELECT COUNT(*) FROM character_spell WHERE guid=9 AND spell=871" == 1
+db "SELECT COUNT(*) FROM character_spell WHERE guid=9 AND spell=97462" == 1

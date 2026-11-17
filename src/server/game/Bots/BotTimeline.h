@@ -235,6 +235,8 @@ public:
         bool Claimed = false;           // some external claim stands on the member
         uint32 ClaimCount = 0;
         float DriverAlonePct = 0.0f;    // the driver's whole damage on the member, % of max health
+        bool DeadlyIfNoKick = false;    // deadly when no open kick assignment counts (every cast at its full damage)
+        uint32 KickedEntries = 0;       // entries counted 0 for an open kick assignment whose kicker is ready and in range
     };
     View Evaluate(List const& list, uint32 memberIndex, uint32 nowMs, std::function<bool(uint32)> const& kicked,
         std::vector<ExternalClaim> const& claims) const;
