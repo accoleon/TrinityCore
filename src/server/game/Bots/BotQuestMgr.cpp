@@ -8195,6 +8195,20 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         return false;
     }
 
+    // Item 1045: a stored guide whose quests are mostly dead is dropped only when a strict selection finds a
+    // non-dead guide other than it; with none left the cursor is kept.
+    if (uint32 quests = 0, dead = 0; sBotGuideMgr->IsGuideDead(cursor->GuideKey, &quests, &dead))
+    {
+        BotGuideRoute const* alt = sBotGuideMgr->SelectRouteStrict(bot);
+        if (alt && alt->Key != cursor->GuideKey)
+        {
+            GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "dead_share").UInt("dead_quests", dead).UInt("quests", quests).Str("alternative", alt->Key).Emit();
+            route = nullptr;      // the caller falls back to SelectRoute()
+            return false;
+        }
+        GuideEvBot("cursor", "kept", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "dead_share_no_alternative").Emit();
+    }
+
     // The bot's *content* level - not Zygor's guide label - decides whether this
     // guide is still the one for it, because the label is wide and per guide
     // (`Stormsong Valley (10-70)` is content level 30..60) while the cursor is

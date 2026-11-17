@@ -510,7 +510,21 @@ public:
     /// Item 486: a max-level bot tries `zone` first, then the post-cap kinds
     /// (daily, reputation, side, profession, petsmount, achievement, title, raiding),
     /// one kind at a time; an empty kind is skipped with a log line.
+    ///
+    /// Item 1045: a guide whose quests are mostly dead (`DeadShareOf` >= `DEAD_SHARE_THRESHOLD`) is refused in
+    /// every selection path. `SelectRoute` runs with that refusal on; when it finds nothing and at least one
+    /// guide was refused for it, it runs once more with the refusal off (today's order) and logs
+    /// `Guide.selection.selected via=dead_share_exempt`.
     BotGuideRoute const* SelectRoute(Player* bot, std::vector<std::string> const* exclude = nullptr);
+
+    /// Item 1045: `SelectRoute` with the dead-share refusal on and no exemption: nullptr when every open guide is dead.
+    /// The chain successor and the cursor resume ask it whether a non-dead alternative exists.
+    BotGuideRoute const* SelectRouteStrict(Player* bot, std::vector<std::string> const* exclude = nullptr);
+
+    /// Item 1045: true when \a key's dead quests / distinct quests >= `DEAD_SHARE_THRESHOLD`.
+    /// \a quests / \a dead receive the counts (0 for a guide with no quest steps).
+    bool IsGuideDead(std::string const& key, uint32* quests = nullptr, uint32* dead = nullptr) const;
+    static constexpr double DEAD_SHARE_THRESHOLD = 0.85;
 
     /// Item 614: a trip to `mapId` failed for this bot (the planner/estimate said a mode
     /// exists, execution proved none completes it - e.g. a portal edge whose object is not
@@ -756,6 +770,9 @@ private:
         /// Item 743: guides refused because the bot fails their `condition_valid` (each key once per pass).
         uint32 InvalidCount = 0;
         std::set<std::string> InvalidKeys;
+        /// Item 1045: candidates refused because most of their quests are dead, and the first.
+        BotGuideCandidate const* FirstDeadShare = nullptr;
+        uint32 DeadShareCount = 0;
     };
 
     /// First guide along \a key's `next` chain whose content is on \a mapId, is
@@ -763,7 +780,7 @@ private:
     /// prerequisite (`OpeningPrerequisiteBlock`), or nullptr. Loads that guide's
     /// steps (bounded by MAX_CHAIN_WALK hops).
     BotGuideRoute const* FindChainedRouteOnMap(Player* bot, std::string const& key, uint32 mapId, uint8 faction,
-        std::vector<std::string> const* exclude, RouteRefusals& refusals);
+        std::vector<std::string> const* exclude, RouteRefusals& refusals, bool refuseDead = false);
 
     /// Item 1001: false when the guide \a key has a located start point on \a map and the router
     /// finds no route to it from \a bot; true when it does or the guide has no start point to ask about.
@@ -776,10 +793,15 @@ private:
 
     /// The selection for one candidate kind; \a quiet drops the
     /// "no guide" logs (an empty post-cap kind is logged by `SelectRoute`).
-    BotGuideRoute const* SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet);
+    /// Item 1045: \a refuseDead turns the dead-share refusal on; \a deadRefused (when set) is raised if it refused one.
+    /// The mode is an argument, never a member: selections run from several map update threads.
+    BotGuideRoute const* SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet,
+        bool refuseDead = false, bool* deadRefused = nullptr);
+    BotGuideRoute const* SelectRouteMode(Player* bot, std::vector<std::string> const* exclude, bool refuseDead, bool* deadRefused);
 
     /// The selection itself, for one candidate kind.
-    BotGuideRoute const* SelectRouteInternal(Player* bot, BotGuideKind kind, RouteRefusals& refusals, std::vector<std::string> const* exclude = nullptr);
+    BotGuideRoute const* SelectRouteInternal(Player* bot, BotGuideKind kind, RouteRefusals& refusals, std::vector<std::string> const* exclude = nullptr,
+        bool refuseDead = false);
 
     /// Fill \a route with the rows of `bot_guide_step` for its source/key that
     /// \a faction can walk ('Both' rows always; \a faction 0 loads every row).
@@ -867,6 +889,8 @@ private:
     std::unordered_map<uint32, std::vector<BotGuideHuntPoint>> _huntPoints;
     /// bot_guide_step.id -> its accepted dead-target rows (`bot_guide_step_defect`), loaded once by `Load`.
     std::unordered_map<uint32, std::vector<BotGuideStepDefect>> _stepDefects;
+    /// Item 1045: guide key -> {distinct quests, dead quests}, computed once by `LoadStepDefects` (read-only afterwards).
+    std::unordered_map<std::string, std::pair<uint32, uint32>> _guideDeadShare;
     /// quest id -> every starter creature entry, ascending (reverse of creature_queststarter).
     std::map<uint32, std::vector<uint32>> _questStarters;
     /// quest id -> every starter gameobject entry, ascending (reverse of gameobject_queststarter).
