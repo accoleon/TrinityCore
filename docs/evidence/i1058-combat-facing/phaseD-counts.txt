@@ -1,0 +1,11 @@
+totals {'combat_facing_end': 258, 'packets': 2685, 'yields': 3408, 'stationary_ticks': 364022, 'face_hold': 224, 'face_hold_end': 224, 'swing_bad_facing': 9, 'swing_refused': 97, 'facing_refused': 47, 'face_hold backward_move': 3}
+facing_refused by (phase,site) {('start', 'rotation'): 47}
+swing episodes with melee_behind {'rogue': 1}
+strafed casts 132 arcs/strafed cast 1.8
+druid {'combat_facing_end': 42, 'packets': 318, 'yields': 380, 'stationary_ticks': 48914, 'swing_bad_facing': 4, 'swing_refused': 22}
+hunter {'combat_facing_end': 33, 'packets': 527, 'yields': 541, 'stationary_ticks': 33164, 'face_hold': 224, 'face_hold_end': 224, 'face_hold backward_move': 3, 'swing_bad_facing': 1, 'swing_refused': 1}
+mage {'combat_facing_end': 21, 'packets': 487, 'yields': 586, 'stationary_ticks': 43409, 'facing_refused': 47, 'swing_bad_facing': 1, 'swing_refused': 69}
+monk {'combat_facing_end': 38, 'packets': 228, 'yields': 335, 'stationary_ticks': 39043}
+paladin {'combat_facing_end': 36, 'packets': 311, 'yields': 542, 'stationary_ticks': 68869}
+rogue {'combat_facing_end': 29, 'packets': 397, 'yields': 559, 'stationary_ticks': 69714, 'swing_bad_facing': 1, 'swing_refused': 1}
+warrior {'combat_facing_end': 59, 'packets': 417, 'yields': 465, 'stationary_ticks': 60909, 'swing_bad_facing': 2, 'swing_refused': 4}

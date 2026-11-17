@@ -1,0 +1,4 @@
+log Bots.log "swing_bad_facing:" == 0
+log Bots.log "facing_refused:" == 0
+log Bots.log "combat_facing_end: .* packets [1-9]" > 0
+log Bots.log "face_hold_end:" > 0

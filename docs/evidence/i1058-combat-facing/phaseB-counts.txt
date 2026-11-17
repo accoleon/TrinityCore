@@ -1,0 +1,10 @@
+totals {'swing_bad_facing': 16, 'swing_refused': 189, 'face_hold': 233, 'face_hold_end': 233, 'face_hold backward_move': 4, 'facing_refused': 6}
+facing_refused by (phase,site) {('start', 'rotation'): 6}
+swing episodes with melee_behind {}
+strafed casts 110 arcs/strafed cast 1.77
+druid {'facing_refused': 6, 'swing_bad_facing': 1, 'swing_refused': 36}
+hunter {'face_hold': 233, 'face_hold_end': 233, 'swing_bad_facing': 1, 'swing_refused': 27, 'face_hold backward_move': 4}
+monk {'swing_bad_facing': 1, 'swing_refused': 1}
+paladin {'swing_bad_facing': 5, 'swing_refused': 43}
+rogue {'swing_bad_facing': 5, 'swing_refused': 24}
+warrior {'swing_bad_facing': 3, 'swing_refused': 58}

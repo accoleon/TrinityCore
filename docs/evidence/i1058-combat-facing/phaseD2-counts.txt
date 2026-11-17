@@ -1,0 +1,7 @@
+totals {'combat_facing_end': 54, 'packets': 318, 'yields': 185, 'backpedals': 413, 'stationary_ticks': 12935, 'facing_refused': 16, 'swing_bad_facing': 1, 'swing_refused': 40}
+facing_refused by (phase,site) {('start', 'rotation'): 15, ('start', 'other'): 1}
+swing episodes with melee_behind {}
+strafed casts 0 arcs/strafed cast None
+demonhunter {'combat_facing_end': 44, 'packets': 31, 'yields': 30, 'backpedals': 37, 'stationary_ticks': 5481, 'facing_refused': 16, 'swing_bad_facing': 1, 'swing_refused': 40}
+monk {'combat_facing_end': 7, 'packets': 272, 'yields': 155, 'backpedals': 375, 'stationary_ticks': 6523}
+warrior {'combat_facing_end': 3, 'packets': 15, 'yields': 0, 'backpedals': 1, 'stationary_ticks': 931}
