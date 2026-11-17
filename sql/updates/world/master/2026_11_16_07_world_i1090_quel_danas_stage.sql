@@ -1,5 +1,8 @@
 -- Item 1090: Quel'Danas intro start (88719) through 89012, stage B of item 1046.
 -- creature guids 99400700..99400808 (this file), 99400000..99400583 and gameobject 99401000..99401089 (the sniff port).
+-- Heights: the Sunwell Ramparts group, the Light's Summons landing, Alonsus Faol and two kill-zone mobs stand on the
+-- WMO deck (the vmap floor), not on the ADT terrain under it: the terrain under the Ramparts deck is a separate
+-- navmesh island (the indoor lower level) that does not connect to Parhelion Plaza.
 -- Phases (Phase.db2 ids unused elsewhere in this DB): 26775 Sunwell Ramparts group, 26776 Parhelion Plaza group,
 -- 26777 Sunstrider Rise group, 26778 Silver Landing group, 26782 Arator next to the player; the sniff rows sit in
 -- 26780 and 26781 (stages 1091/1092 activate them).
@@ -26,15 +29,15 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (26, 26782, 16182, 0, 0, 47, 0, 89012, 1, 0, '', 0, 0, 0, '', 'Apply Phase 26782 if quest 89012 state mask 1');
 DELETE FROM `creature` WHERE `guid` BETWEEN @CGUID+0 AND @CGUID+158;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `PhaseId`, `PhaseGroup`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `MovementType`, `npcflag`, `unit_flags`, `unit_flags2`, `unit_flags3`, `VerifiedBuild`) VALUES
-(@CGUID+0, 236692, 2858, 16182, 0, '0', 26775, 0, 0, 0, 11151.11, -4485.33, 34.10, 3.8851, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Lady Liadrin, Sunwell Ramparts (88719 ender, 86769 giver)
-(@CGUID+1, 236896, 2858, 16182, 0, '0', 26775, 0, 0, 0, 11154.11, -4483.33, 34.10, 3.8851, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Lor'themar beside Liadrin
-(@CGUID+2, 236906, 2858, 16182, 0, '0', 26775, 0, 0, 0, 11153.11, -4488.33, 34.10, 3.8851, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Turalyon beside Liadrin
+(@CGUID+0, 236692, 2858, 16182, 0, '0', 26775, 0, 0, 0, 11151.11, -4485.33, 80.05, 3.8851, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Lady Liadrin, Sunwell Ramparts (88719 ender, 86769 giver)
+(@CGUID+1, 236896, 2858, 16182, 0, '0', 26775, 0, 0, 0, 11154.11, -4483.33, 79.72, 3.8851, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Lor'themar beside Liadrin
+(@CGUID+2, 236906, 2858, 16182, 0, '0', 26775, 0, 0, 0, 11153.11, -4488.33, 79.97, 3.8851, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Turalyon beside Liadrin
 (@CGUID+3, 236693, 2858, 16182, 0, '0', 26776, 0, 0, 0, 11020.34, -4405.33, 79.79, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Lady Liadrin, Parhelion Plaza (86769 ender, 86770 giver)
 (@CGUID+4, 236906, 2858, 16182, 0, '0', 26776, 0, 0, 0, 11014.15, -4404.37, 79.78, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- High Exarch Turalyon (86780 and 89271 giver)
 (@CGUID+5, 236657, 2858, 16182, 0, '0', 26776, 0, 0, 0, 11018.52, -4267.44, 66.90, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Lothraxion (86770 recruit)
 (@CGUID+6, 237211, 2858, 16182, 0, '0', 26776, 0, 0, 0, 11149.56, -4382.46, 55.98, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Faerin Lothar (86770 recruit)
 (@CGUID+7, 236959, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10868.00, -4352.70, 53.66, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Arator (89271 objective)
-(@CGUID+8, 236789, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10882.36, -4285.50, 24.52, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Alonsus Faol (86770 recruit)
+(@CGUID+8, 236789, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10882.36, -4285.50, 71.25, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Alonsus Faol (86770 recruit)
 (@CGUID+9, 236954, 2858, 16182, 0, '0', 26777, 0, 0, 0, 11032.50, -4064.21, 66.64, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- High Exarch Turalyon, Sunstrider Rise (86780 and 89271 ender)
 (@CGUID+10, 236896, 2858, 16182, 0, '0', 26777, 0, 0, 0, 11026.95, -4065.49, 66.63, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Lor'themar, Sunstrider Rise (86770 ender, 86805 giver)
 (@CGUID+11, 237222, 2858, 16182, 0, '0', 26782, 0, 0, 0, 11024.95, -4063.49, 66.63, 0.0000, 300, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- Arator next to the player (89012 giver)
@@ -66,8 +69,8 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficult
 (@CGUID+37, 252487, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10891.23, -4140.25, 53.81, 5.3912, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
 (@CGUID+38, 252487, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10895.02, -4128.33, 53.81, 1.8187, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
 (@CGUID+39, 252487, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10919.17, -4135.49, 53.81, 0.9059, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
-(@CGUID+40, 238788, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10934.93, -4155.20, 27.42, 0.7397, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
-(@CGUID+41, 238788, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10931.40, -4159.43, 26.18, 1.9373, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
+(@CGUID+40, 238788, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10934.93, -4155.20, 53.90, 0.7397, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
+(@CGUID+41, 238788, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10931.40, -4159.43, 53.90, 1.9373, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
 (@CGUID+42, 238788, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10903.48, -4127.71, 53.81, 5.1253, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
 (@CGUID+43, 238788, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10903.86, -4144.38, 53.81, 1.1350, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
 (@CGUID+44, 238788, 2858, 16182, 0, '0', 26776, 0, 0, 0, 10917.67, -4158.12, 53.81, 3.6524, 120, 0, 0, 0, NULL, NULL, NULL, NULL, 0), -- 86780 kill zone
@@ -256,7 +259,7 @@ UPDATE `quest_template` SET `RewardSpell` = 0 WHERE `ID` IN (86770, 86780, 89271
 -- ---------------------------------------------------------------- Light's Summons (88719)
 DELETE FROM `spell_target_position` WHERE `ID` = 1260848 AND `EffectIndex` = 2;
 INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `OrderIndex`, `MapID`, `PositionX`, `PositionY`, `PositionZ`, `Orientation`, `VerifiedBuild`) VALUES
-(1260848, 2, 0, 2858, 11124.66, -4509.65, 37.10, 0.7435, 0);
+(1260848, 2, 0, 2858, 11124.66, -4509.65, 79.46, 0.7435, 0);
 DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = 1227749 AND `spell_effect` = 1260848;
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES (1227749, 1260848, 0, 'Light''s Summon item: cast Light''s Summons (credit 241691 and teleport to the Sunwell Ramparts)');
 
