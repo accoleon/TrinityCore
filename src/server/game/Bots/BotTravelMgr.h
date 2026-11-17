@@ -265,13 +265,19 @@ public:
     /// riding afterwards; false with \a summary empty when mounting does not apply, or naming why the cast failed.
     /// Item 1066: a refusal because the bot is indoors names it in \a summary and sets \a indoors, so a caller can retry
     /// the moment the bot is outdoors instead of on its timer.
-    bool TryStartMount(Player* bot, float hopYd, std::string& summary, bool* indoors = nullptr);
+    /// Item 1049: \a walkBlocked summons the mount whatever the ride-vs-walk price (the walk cannot reach the point; the
+    /// mount is the way to fly there).
+    bool TryStartMount(Player* bot, float hopYd, std::string& summary, bool* indoors = nullptr, bool walkBlocked = false);
 
 
     /// Item 472: fly a mounted bot to (x,y,z) on a straight climb/cruise/descend spline when
     /// the mount has a flying capability here and the line is clear. True = the bot is in
     /// the air leg (caller must not issue a ground move); false = ground travel.
-    bool TryFlyTo(Player* bot, float x, float y, float z);
+    /// Item 1049: \a walkBlocked (the routed walk hop's verdict that the walk cannot reach the point, e.g. the point is off
+    /// the bot's navmesh island) flies the leg whatever Bot.Travel.Flight.MinDistance and the air-vs-ride price say; every
+    /// PlanFlightLine check (indoors, roof, line of sight, no-fly area) and the combat rule still hold. The launched and
+    /// refused Travel.flight.leg rows carry reason=walk_blocked and the verdict.
+    bool TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked = nullptr);
     /// Item 1066: the hostile creatures a walk on the straight line from the bot to (x, y, z) would draw: alive, hostile
     /// to the bot, aggressive, and the line within their aggro radius (Creature::GetAttackDistance plus both combat
     /// reaches, the reach CanStartAttack tests) - except one whose aggro radius covers (x, y, z) itself, which the
@@ -393,6 +399,12 @@ struct BotTravelTrip
     uint32 WalkZTryMs = 0;                  // the hop's last FindMeshFloor attempt
     uint32 WalkZTries = 0;                  // the hop's FindMeshFloor attempts (capped at ROUTED_WALK_MESH_Z_TRIES)
     char const* WalkZSource = "mesh";      // the rule that chose WalkZ: mesh (a normal path from the bot) or mesh_route
+    // Item 1049: the walk hop's blocked-walk flight. 0 not checked, 1 checked (the walk can reach the point, or the answer
+    // was unknown), 2 the walk is blocked and the flight is pending (mount, then launch), 3 launched, 4 refused. Reset
+    // at every hop's open; checked at most once per hop.
+    uint8 FlyBlocked = 0;
+    std::string FlyBlockedWhy;              // the verdict (island test, the signal that ran it)
+    uint32 FlyBlockedMs = 0;                // when the flight became pending
     BotTravelMgr::PlanHop EdgeHop;
     // Item 1006: a walk hop stalled on a navmesh island the hop's destination is not on; the recovery in flight. Phase 0
     // none, 1 the Hearthstone cast (the trip holds the bot still until it lands), 2 a graveyard/homebind teleport settling.
@@ -457,6 +469,8 @@ public:
     /// Item 1006: the island recovery (Hearthstone or graveyard / homebind teleport off a navmesh island) is still
     /// available on this guide step - once per step, as the exit object.
     virtual bool CanIslandRecover() const = 0;
+    /// Item 1049: the step's trip is walked only (`|notravel`, `|walk`): MoveTo never flies it, so no blocked-walk flight.
+    virtual bool WalksOnly() const { return false; }
     /// Item 1006: the island recovery was taken on this guide step.
     virtual void TookIslandRecovery() = 0;
     /// Read and clear the bot's teleport notice (BotMgr::AcknowledgeTeleport).

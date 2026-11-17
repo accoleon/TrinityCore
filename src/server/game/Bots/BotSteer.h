@@ -77,6 +77,9 @@ namespace BotSteer
         bool Leg = false;           // the point is a horizon leg, not the target
         bool NavLink = false;       // the leg is a nav link's approach or hop: its point is a mouth, maybe away from the target
         char const* DstShortcut = "none"; // PathGenerator's shortcut cause for the direct path to the target
+        bool Blocked = false;       // item 1049: no leg was accepted this call (the Travel.steer.blocked case)
+        uint32 DirectType = 0;      // item 1049: the PathGenerator type of this call's path straight to the target (0 = none planned)
+        float DirectGap = -1.0f;    // item 1049: 2D from that path's end to the target (-1 = none planned)
     };
 
     /// The leg counters of the bot's current steering target (the `.bots moveto` result and collision hits).

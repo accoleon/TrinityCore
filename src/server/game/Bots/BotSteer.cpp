@@ -1407,6 +1407,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         path.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(path);
+        if (issue)
+        {
+            issue->DirectType = uint32(path.GetPathType());
+            issue->DirectGap = pathEndGap(path.GetPath());
+        }
         if (Walkable(bot, path) && WalkOk(bot, path, caller, "direct", walk, &walkTries))
         {
             accepted = true;
@@ -1480,6 +1485,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         direct.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(direct);
+        if (issue)
+        {
+            issue->DirectType = uint32(direct.GetPathType());
+            issue->DirectGap = pathEndGap(direct.GetPath());
+        }
         {
             Movement::PointsArray const& full = direct.GetPath();
             PathType const directType = direct.GetPathType();
@@ -1621,6 +1631,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
     if (!accepted)
     {
+        if (issue)
+            issue->Blocked = true;
         st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
         bool probeUnderworld = false;
         if (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS)
