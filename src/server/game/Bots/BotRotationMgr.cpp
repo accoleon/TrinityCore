@@ -2198,6 +2198,11 @@ namespace BotRotationDsl
             if (!sBotTimeline->ExternalReserve())
                 return 0;
             BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(unit);
+            if (view.Deadly && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+                && sBotTimeline->Throttle(Trinity::StringFormat("tg:{}:{}", unit->GetGUID().GetCounter(), int(gate)), GameTime::GetGameTimeMS(), 500))
+                BotEvent("Debug", "timeline", "gate").By("framework").Str("unit", unit->GetName()).Int("gate", int(gate)).Bool("deadly", view.Deadly)
+                    .Bool("deadly_claimed", view.DeadlyClaimed).Bool("by_ability", view.ByAbility).Bool("claimed", view.Claimed)
+                    .Int("driver", view.Driver).Real("driver_alone_pct", view.DriverAlonePct).Real("lowest_pct", view.LowestPct).Emit();
             if (!view.Present)
                 return 0;
             switch (gate)
@@ -2774,8 +2779,24 @@ namespace BotRotationDsl
                     if (!sBotTimeline->PredictedDefensive())
                         return Value::Num(0);
                     BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(bot);
+                    if (view.Deadly && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+                        && sBotTimeline->Throttle(Trinity::StringFormat("sg:{}", bot->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 500))
+                        BotEvent("Debug", "timeline", "gate").Bot(bot).Str("unit", bot->GetName()).Str("gate", "self_deadly").Bool("deadly", view.Deadly)
+                            .Bool("deadly_claimed", view.DeadlyClaimed).Bool("by_ability", view.ByAbility).Bool("claimed", view.Claimed)
+                            .Int("driver", view.Driver).Real("driver_alone_pct", view.DriverAlonePct).Real("lowest_pct", view.LowestPct).Emit();
                     if (view.Present && view.Deadly && !view.DeadlyClaimed)
                         sBotRotationMgr->NoteDefensiveSkippedForExternal(bot, view);
+                    // A party healer has the first 500 ms of a deadly-by-ability window for an external, which lifts the
+                    // projection for the bot's own defensive too; with no other healer the defensive does not wait.
+                    if (view.Present && view.DeadlyClaimed && view.ByAbility && sBotTimeline->ExternalReserve())
+                    {
+                        uint32 const now = GameTime::GetGameTimeMS();
+                        uint32 const since = sBotTimeline->NoteSince(Trinity::StringFormat("sd:{}", bot->GetGUID().GetCounter()), true, now);
+                        if (now - since < 500 && sBotRotationMgr->HasOtherPartyHealer(bot))
+                            return Value::Num(0);
+                    }
+                    else
+                        sBotTimeline->NoteSince(Trinity::StringFormat("sd:{}", bot->GetGUID().GetCounter()), false, GameTime::GetGameTimeMS());
                     return Value::Num(view.Present && view.DeadlyClaimed ? 1 : 0);
                 }
                 case G_TargetDeadly:
@@ -9300,12 +9321,14 @@ namespace
     }
 }
 
-BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member) const
+BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::ExternalClaim const* extra, BotTimeline::ListPtr* listOut) const
 {
     BotTimeline::View view;
     if (!sBotTimeline->IsEnabled() || !member || !member->IsPlayer() || !member->IsAlive() || !member->GetMap())
         return view;
-    BotTimeline::ListPtr const list = AcquireTimeline(member);
+    BotTimeline::ListPtr const list = listOut && *listOut ? *listOut : AcquireTimeline(member);
+    if (listOut)
+        *listOut = list;
     if (!list)
         return view;
     uint32 index = 0;
@@ -9317,7 +9340,9 @@ BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member) const
     uint32 const now = GameTime::GetGameTimeMS();
     uint32 const age = now - list->BuiltMs;
     auto const [partyKey, mapKey] = PartyKeyOf(member);
-    std::vector<BotTimeline::ExternalClaim> const claims = sBotTimeline->ClaimsFor(partyKey, mapKey, member->GetGUID(), now);
+    std::vector<BotTimeline::ExternalClaim> claims = sBotTimeline->ClaimsFor(partyKey, mapKey, member->GetGUID(), now);
+    if (extra)
+        claims.push_back(*extra);
 
     // A cast bar entry is covered when its caster holds an open kick assignment (not yet kicked) whose kicker is ready
     // and reaches the caster (in range, or a step-in that arrives with the cast's last 350 ms).
@@ -9361,6 +9386,17 @@ uint32 BotRotationMgr::TimelineDeadlyCount(Unit* anchor) const
     return count;
 }
 
+bool BotRotationMgr::HasOtherPartyHealer(Player* bot) const
+{
+    if (Group const* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const partyMember = reference.GetSource())
+                if (partyMember != bot && partyMember->IsAlive() && partyMember->GetMap() == bot->GetMap() && IsPartyHealer(partyMember)
+                    && sBotMgr->IsBotLoggedIn(partyMember->GetGUID()))
+                    return true;
+    return false;
+}
+
 bool BotRotationMgr::GroupCooldownBlocked(Player* bot) const
 {
     if (!sBotTimeline->GroupCooldown() || !bot->GetMap())
@@ -9390,11 +9426,9 @@ void BotRotationMgr::OnTimelineExternalCast(Player* healer, Unit* target, SpellI
         return;
     if (!reservationRow && claim.ReducePct <= 0.0f && claim.SplitPct <= 0.0f)
         return;
-    BotTimeline::ListPtr const list = AcquireTimeline(target);
-    if (!list)
-        return;
-    BotTimeline::View const before = TimelineViewOf(target);
-    if (!before.Present || before.Driver < 0)
+    BotTimeline::ListPtr list;
+    BotTimeline::View const before = TimelineViewOf(target, nullptr, &list);
+    if (!list || !before.Present || before.Driver < 0)
         return;
     BotTimeline::Entry const& driver = list->Entries[uint32(before.Driver)];
     uint32 const now = GameTime::GetGameTimeMS();
@@ -9420,15 +9454,7 @@ void BotRotationMgr::OnTimelineExternalCast(Player* healer, Unit* target, SpellI
     claim.ReleaseMs = list->BuiltMs + std::max(impact, age) + 700;
     int32 const duration = info->GetDuration();
     claim.EffectEndMs = now + uint32(duration > 0 ? duration : 10000);
-    std::vector<BotTimeline::ExternalClaim> withNew = sBotTimeline->ClaimsFor(partyKey, mapKey, target->GetGUID(), now);
-    withNew.push_back(claim);
-    uint32 index = 0;
-    for (; index < list->Members.size(); ++index)
-        if (list->Members[index].Guid == target->GetGUID())
-            break;
-    BotTimeline::View after;
-    if (index < list->Members.size())
-        after = sBotTimeline->Evaluate(*list, index, now, nullptr, withNew);
+    BotTimeline::View const after = TimelineViewOf(target, &claim, &list);
     std::string const driverText = claim.DriverText;
     float const hitPct = before.DriverAlonePct;
     if (!sBotTimeline->TakeExternal(claim))

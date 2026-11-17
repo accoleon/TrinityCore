@@ -747,9 +747,11 @@ public:
     /// Item 1033 phase C: \a member's survival projection as the externals, personal defensives and group cooldowns read it:
     /// a kickable cast counts 0 while it holds an open kick assignment whose kicker is ready and in range, full damage
     /// otherwise; the party's claimed externals are walked in. `Present` false when there is no list.
-    BotTimeline::View TimelineViewOf(Unit* member) const;
+    BotTimeline::View TimelineViewOf(Unit* member, BotTimeline::ExternalClaim const* extra = nullptr, BotTimeline::ListPtr* listOut = nullptr) const;
     /// Members of \a anchor's party projected deadly (after the claimed externals).
     uint32 TimelineDeadlyCount(Unit* anchor) const;
+    /// A party healer other than \a bot is alive on its map and online.
+    bool HasOtherPartyHealer(Player* bot) const;
     /// A group cooldown is claimed for this window, or a party healer still has the first call at it.
     bool GroupCooldownBlocked(Player* bot) const;
     /// The cast hooks: a successful cast of a row that reads the new gates takes the claim and emits the event.
