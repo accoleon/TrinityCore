@@ -1690,7 +1690,6 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     // walk as before (MovePoint).
     uint32 surfaceAdded = 0;
     char const* surfaceLeg = "point";
-    std::string surfacePoints;      // Bot.Questing.Debug: the emitted points of a surface leg, "x,y,z;" each
     {
         Movement::PointsArray surface;
         // A cast that movement would break (a mount's cast time) holds the walk: MovePoint's generator waits for it
@@ -1707,9 +1706,6 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             if (ok)
             {
                 surface.front() = G3D::Vector3(bx, by, bz);
-                if (events && surfaceAdded && sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
-                    for (G3D::Vector3 const& p : surface)
-                        surfacePoints += Trinity::StringFormat("{:.2f},{:.2f},{:.2f};", p.x, p.y, p.z);
                 motion->LaunchMoveSpline([surface](Movement::MoveSplineInit& init)
                 {
                     init.MovebyPath(surface);
@@ -1724,7 +1720,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     }
 
     if (events)
-        BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller).Str("surface_leg", surfaceLeg).UInt("surface_added", surfaceAdded).Str("surface_points", surfacePoints)
+        BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller).Str("surface_leg", surfaceLeg).UInt("surface_added", surfaceAdded)
             .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
             .Real("leg_x", px).Real("leg_y", py).Real("leg_z", pz)
             .Int("turn_deg", turn).UInt("leg", st.Legs).Bool("far", far).Real("d2", d2)
@@ -2076,24 +2072,15 @@ namespace
     /// Item 1059: the standable surface a walking line's point (x, y, lineZ) is on: the first surface at or under
     /// lineZ + SURFACE_PATH_REACH_YD, when it is within reach of the line and has headroom (a stair tread over the line);
     /// a slab's underside over the line gives way to the surface under the line. NaN when none is within reach.
-    /// Item 1065: a walk's surface is reachable from the previous one: with \a refZ a number, no surface more than
-    /// SURFACE_STEP_UP_YD above it is taken (the next turn of a spiral stair is not the next tread).
-    float SurfacePathZ(Map* map, PhaseShift const& ps, float x, float y, float lineZ,
-        float refZ = std::numeric_limits<float>::quiet_NaN())
+    float SurfacePathZ(Map* map, PhaseShift const& ps, float x, float y, float lineZ)
     {
         constexpr float R = BotSteer::SURFACE_PATH_REACH_YD;
-        float ceiling = lineZ + R;
-        if (!std::isnan(refZ))
-            ceiling = std::min(ceiling, refZ + BotSteer::SURFACE_STEP_UP_YD);
-        if (ceiling < lineZ - R)
-            return std::numeric_limits<float>::quiet_NaN();
-        float const top = map->GetHeight(ps, x, y, ceiling, true, ceiling - (lineZ - R));
+        float const top = map->GetHeight(ps, x, y, lineZ + R, true, 2.0f * R);
         if (top > INVALID_HEIGHT && std::fabs(top - lineZ) <= R)
         {
             if (top <= lineZ + BotSteer::SURFACE_EPS_YD || BotSteer::HasHeadroom(map, ps, x, y, top))
                 return top;
-            float const from = std::min(lineZ + BotSteer::SURFACE_EPS_YD, ceiling);
-            float const under = map->GetHeight(ps, x, y, from, true, R);
+            float const under = map->GetHeight(ps, x, y, lineZ + BotSteer::SURFACE_EPS_YD, true, R);
             if (under > INVALID_HEIGHT && lineZ - under <= R && BotSteer::HasHeadroom(map, ps, x, y, under))
                 return under;
         }
@@ -2110,30 +2097,17 @@ uint32 BotSteer::BuildSurfacePath(Map* map, PhaseShift const& ps, Movement::Poin
         out = path;
         return 0;
     }
-    constexpr float EDGE_YD = 0.05f;        // an edge is found to this distance along the line
-    constexpr float STEP_MIN_YD = 0.2f;     // two samples this far apart in z may be a riser
     uint32 added = 0;
     out.push_back(path.front());
-    struct Sample { G3D::Vector3 P; float Off = 0.0f; bool Valid = false; };
-    // The standable surface at the point of the line a->b at fraction t, reachable from refZ, or the line's own z.
-    auto const at = [&](G3D::Vector3 const& a, G3D::Vector3 const& b, float t, float refZ) -> Sample
+    // The surface at a point of the line a->b at fraction t, or the line's own z (off is its gap to the line).
+    auto const at = [&](G3D::Vector3 const& a, G3D::Vector3 const& b, float t, float& off) -> G3D::Vector3
     {
-        Sample smp;
-        smp.P = a + (b - a) * t;
-        float const z = SurfacePathZ(map, ps, smp.P.x, smp.P.y, smp.P.z, refZ);
-        smp.Valid = !std::isnan(z);
-        smp.Off = smp.Valid ? std::fabs(z - smp.P.z) : 0.0f;
-        if (smp.Valid)
-            smp.P.z = z;
-        return smp;
-    };
-    auto const push = [&](G3D::Vector3 const& p)
-    {
-        G3D::Vector3 const& last = out.back();
-        if (std::fabs(p.x - last.x) < 0.01f && std::fabs(p.y - last.y) < 0.01f && std::fabs(p.z - last.z) < 0.01f)
-            return;
-        out.push_back(p);
-        ++added;
+        G3D::Vector3 p = a + (b - a) * t;
+        float const z = SurfacePathZ(map, ps, p.x, p.y, p.z);
+        off = std::isnan(z) ? 0.0f : std::fabs(z - p.z);
+        if (!std::isnan(z))
+            p.z = z;
+        return p;
     };
     for (size_t i = 1; i < path.size(); ++i)
     {
@@ -2141,64 +2115,38 @@ uint32 BotSteer::BuildSurfacePath(Map* map, PhaseShift const& ps, Movement::Poin
         G3D::Vector3 const& b = path[i];
         float const len2d = std::hypot(b.x - a.x, b.y - a.y);
         uint32 const n = std::max<uint32>(1, uint32(std::ceil(len2d / SURFACE_PATH_STEP_YD)));
-        Sample prev;                        // the previous sample: the surface the line was on there
-        prev.P = out.back();
-        prev.Valid = true;
-        float prevT = 0.0f;
-        // The path's own corner is the last sample. PathGenerator's points lie on the navmesh's detail surface, which runs up
-        // to ~1.6 yd under a stair's treads (Mortwake's Tower: the corner at (-11151.9, 548.9, 40.63) under the 42.01 tread).
-        for (uint32 k = 1; k <= n; ++k)
+        float prevOff = 0.0f;
+        for (uint32 k = 1; k < n; ++k)
         {
             float const t = float(k) / float(n);
-            Sample const cur = at(a, b, t, prev.P.z);
-            float const dz = cur.P.z - prev.P.z;
-            bool stepped = false;
+            float off = 0.0f;
+            G3D::Vector3 const p = at(a, b, t, off);
+            if (off > SURFACE_PATH_OFF_YD || prevOff > SURFACE_PATH_OFF_YD)
             {
-                if (cur.Valid && prev.Valid && std::fabs(dz) > STEP_MIN_YD)
+                // Half a step back: a tread edge between two samples, where the line from the last point dips under it.
+                float midOff = 0.0f;
+                G3D::Vector3 const m = at(a, b, (float(k) - 0.5f) / float(n), midOff);
+                G3D::Vector3 const& last = out.back();
+                float const lineAtMid = last.z + (p.z - last.z) * 0.5f;
+                if (midOff > SURFACE_PATH_OFF_YD && std::fabs(m.z - lineAtMid) > SURFACE_PATH_OFF_YD)
                 {
-                    // A step (the surface in the middle is near one of the two ends) and not a slope (on the line between
-                    // them): bisect to the edge, then a point at the near tread's z and one at the far tread's z.
-                    float const z0 = prev.P.z, z1 = cur.P.z;
-                    float lo = prevT, hi = t;
-                    Sample const mid = at(a, b, (lo + hi) * 0.5f, z0);
-                    if (mid.Valid && (std::fabs(mid.P.z - z0) <= SURFACE_PATH_OFF_YD || std::fabs(mid.P.z - z1) <= SURFACE_PATH_OFF_YD))
-                    {
-                        for (uint32 it = 0; it < 12 && (hi - lo) * len2d > EDGE_YD; ++it)
-                        {
-                            float const tm = (lo + hi) * 0.5f;
-                            Sample const m = at(a, b, tm, z0);
-                            if (m.Valid && std::fabs(m.P.z - z0) > std::fabs(m.P.z - z1))
-                                hi = tm;
-                            else
-                                lo = tm;
-                        }
-                        G3D::Vector3 near = a + (b - a) * lo;
-                        near.z = z0;
-                        G3D::Vector3 far = a + (b - a) * hi;
-                        far.z = z1;
-                        if (std::fabs(near.z - out.back().z) > SURFACE_PATH_OFF_YD)
-                            push(near);
-                        push(far);
-                        stepped = true;
-                    }
+                    out.push_back(m);
+                    ++added;
                 }
+                out.push_back(p);
+                ++added;
             }
-            if (!stepped && cur.Valid && cur.Off > SURFACE_PATH_OFF_YD && k < n && std::fabs(cur.P.z - out.back().z) > SURFACE_PATH_OFF_YD)
-                push(cur.P);
-            prev = cur;
-            if (!cur.Valid)
-                prev.P.z = out.back().z;
-            prevT = t;
+            prevOff = off;
         }
+        // The path's own corner: PathGenerator's points lie on the navmesh's detail surface, which runs up to ~1.6 yd
+        // under a stair's treads (Mortwake's Tower: the corner at (-11151.9, 548.9, 40.63) under the 42.01 tread).
         G3D::Vector3 corner = b;
-        float const cz = prev.Valid ? prev.P.z : b.z;
-        if (prev.Valid && std::fabs(cz - b.z) > SURFACE_PATH_OFF_YD)
+        float const cz = SurfacePathZ(map, ps, b.x, b.y, b.z);
+        if (!std::isnan(cz) && std::fabs(cz - b.z) > SURFACE_PATH_OFF_YD)
+        {
             corner.z = cz;
-        G3D::Vector3 const& last = out.back();
-        if (std::fabs(corner.x - last.x) < 0.01f && std::fabs(corner.y - last.y) < 0.01f && std::fabs(corner.z - last.z) < 0.05f)
-            out.pop_back();     // an edge point at the corner itself: the corner replaces it
-        else if (corner.z != b.z)
             ++added;
+        }
         out.push_back(corner);
     }
     if (added)
