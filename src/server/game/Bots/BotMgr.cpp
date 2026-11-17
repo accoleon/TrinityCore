@@ -2823,6 +2823,24 @@ bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float
             // this one with "not teleporting".
             AcknowledgeTeleport(bot, session);
 
+            // A GM placement ends a taxi flight first, as every core GM path does
+            // (.tele, .go). Ending it may queue the flight's own landing teleport
+            // to its destination node: acknowledge that one so the GM point wins.
+            // A pending taxi path with no flight motion behind it is stale.
+            bool flightEnded = false;
+            if (bot->IsInFlight())
+            {
+                bot->FinishTaxiFlight();
+                flightEnded = true;
+                AcknowledgeTeleport(bot, session);
+            }
+            if (!bot->m_taxi.empty() || bot->HasUnitFlag(UNIT_FLAG_ON_TAXI))
+            {
+                bot->CleanupAfterTaxiFlight();
+                bot->RemoveUnitFlag(UNIT_FLAG_REMOVE_CLIENT_CONTROL | UNIT_FLAG_ON_TAXI);
+                flightEnded = true;
+            }
+
             if (!bot->TeleportTo(mapId, x, y, z, bot->GetOrientation()))
             {
                 std::string reason, detail;
@@ -2836,7 +2854,7 @@ bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float
             }
 
             BotEvent("Travel", "teleport", "teleported").Bot(bot).By("gm").Str("source", source).UInt("to_map", mapId)
-                .Real("to_x", x).Real("to_y", y).Real("to_z", z).Bool("offline", false).Emit();
+                .Real("to_x", x).Real("to_y", y).Real("to_z", z).Bool("offline", false).Bool("flight_ended", flightEnded).Emit();
             return true;
         }
     }
@@ -2852,7 +2870,7 @@ bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float
     CharacterDatabase.DirectExecute(stmt);
 
     BotEvent("Travel", "teleport", "teleported").Guid(entry->Guid).By("gm").Str("source", source).UInt("to_map", mapId)
-        .Real("to_x", x).Real("to_y", y).Real("to_z", z).Bool("offline", true).Emit();
+        .Real("to_x", x).Real("to_y", y).Real("to_z", z).Bool("offline", true).Bool("flight_ended", true).Emit();
     return true;
 }
 
