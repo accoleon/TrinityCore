@@ -23,6 +23,7 @@
 #include "BotAI.h"
 #include "BotFightMgr.h"
 #include "AreaTrigger.h"
+#include "AreaTriggerDataStore.h"
 #include "AreaTriggerPackets.h"
 #include "BotGearMgr.h"
 #include "BotHazardMgr.h"
@@ -8066,6 +8067,9 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     state.EventSends = 0;
     state.EventSeated = false;
     state.EventWalkLogged = false;
+    state.EventDoneQuest = 0;
+    state.EventDoneTrigger = 0;
+    state.EventDoneTriggerId = 0;
     state.SceneStep = UINT32_MAX;
     state.SceneUses = 0;
     state.SceneUseMs = 0;
@@ -17350,6 +17354,7 @@ namespace
             case BotGuideEventTrigger::AreaTrigger: return "areatrigger";
             case BotGuideEventTrigger::Talk:        return "talk";
             case BotGuideEventTrigger::Click:       return "click";
+            case BotGuideEventTrigger::AtSpawn:     return "at_spawn";
             default:                                return "none";
         }
     }
@@ -17376,6 +17381,27 @@ namespace
     /// Longest a bot waits inside a trigger for the script's reset (an actor alive again) before it gives up.
     constexpr uint32 SCRIPTED_EVENT_RESET_WAIT_MS = 120 * IN_MILLISECONDS;
     uint32 ScriptedEventMarginMs(uint32 holdMs) { return std::max<uint32>(10 * IN_MILLISECONDS, holdMs / 5); }
+    /// Item 981: how long a bot standing at a spawned areatrigger's centre waits for its inside set to take it
+    /// (the trigger's own update adds it) before the event is the step's own path's.
+    constexpr uint32 SCRIPTED_EVENT_INSIDE_WAIT_MS = 10 * IN_MILLISECONDS;
+
+    /// Item 981: an event started by a place (a client areatrigger or a spawned one): one entry runs it once, so a
+    /// later step of the same quest naming the same trigger is the same event.
+    bool IsLocationEventTrigger(BotGuideEventTrigger t)
+    {
+        return t == BotGuideEventTrigger::AreaTrigger || t == BotGuideEventTrigger::AtSpawn;
+    }
+
+    /// Item 981: remember that this bot held through (or got credit from) a location-triggered event.
+    template <typename StateT>
+    void NoteLocationEventDone(StateT& state, BotGuideStep const& step)
+    {
+        if (!IsLocationEventTrigger(step.EventTrigger))
+            return;
+        state.EventDoneQuest = step.QuestId;
+        state.EventDoneTrigger = uint8(step.EventTrigger);
+        state.EventDoneTriggerId = step.EventTriggerId;
+    }
 
     /// Item 916: the creature entries a scripted event's kill row stands for - every id its target line names
     /// (BotGuideStep::NpcEntries) plus every creature whose entry or KillCredit1/2 is the row's MONSTER objective
@@ -17502,13 +17528,100 @@ void BotQuestMgr::NoteScriptedEventEnd(Player* bot, State& state)
         default:
             break;
     }
-    if (!ended && (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE || (step.Bound && IsBoundStepDone(bot, step))))
+    if (!ended && IsScriptedEventCredited(bot, step))
         ended = "credit";
     if (!ended)
         return;
     GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "event_ended").Str("how", ended)
         .UInt("ms", getMSTimeDiff(state.EventStartMs, getMSTime())).Emit();
+    NoteLocationEventDone(state, step);
     state.EventPhase = 2;
+}
+
+bool BotQuestMgr::IsScriptedEventCredited(Player* bot, BotGuideStep const& step) const
+{
+    if (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return true;
+    if (step.Bound && IsBoundStepDone(bot, step))
+        return true;
+    // Item 981: the row's own objective (Zygor's 1-based `|q q/n`): a quest whose other objectives are still open
+    // (46727: 337817 credits at the end of the conversation while 337818 waits for the click) has this row's event over.
+    if (step.ObjectiveIndex >= 1)
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+            if (QuestObjective const* objective = GetGuideQuestObjective(quest, step.ObjectiveIndex))
+                return objective->StorageIndex < 0 ? bot->IsQuestObjectiveComplete(step.QuestId, objective->ID)
+                                                   : bot->GetQuestObjectiveData(*objective) >= objective->Amount;
+    return false;
+}
+
+int32 BotQuestMgr::WalkIntoSpawnedAreaTrigger(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string const& trigger)
+{
+    // The spawn (`world.areatrigger`) says where and on which map; the AreaTrigger object exists only while its
+    // grid is loaded, so a bot still far away walks to the spawn's place until the object is there.
+    ObjectGuid::LowType const spawnId = step.EventTriggerId;
+    AreaTriggerSpawn const* spawn = sAreaTriggerDataStore->GetAreaTriggerSpawn(spawnId);
+    if (!spawn || spawn->mapId != bot->GetMapId())
+        return -1;
+    AreaTrigger* at = bot->GetMap()->GetAreaTriggerBySpawnId(spawnId);
+    // Inside: the set the trigger's own update keeps (AreaTrigger::HandleUnitEnterExit), the one its script's
+    // OnUnitEnter fired from.
+    if (at && at->GetInsideUnits().count(bot->GetGUID()))
+        return 1;
+
+    float const cx = at ? at->GetPositionX() : spawn->spawnPoint.GetPositionX();
+    float const cy = at ? at->GetPositionY() : spawn->spawnPoint.GetPositionY();
+    float const cz = at ? at->GetPositionZ() : spawn->spawnPoint.GetPositionZ();
+
+    // The step's point is resolved on the floor the guide means (the war room, z 147); it is the walk target while
+    // it lies within the trigger's reach, else the trigger's centre. Resolved once per step.
+    if (state.SceneWalkStep != state.Step)
+    {
+        state.SceneWalkStep = state.Step;
+        state.EventAtCentre = false;
+        state.EventInsideWaitMs = 0;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, state.SceneX, state.SceneY, state.SceneZ))
+            state.EventAtCentre = true;
+    }
+    float const reach = at ? at->GetMaxSearchRadius() : SCRIPTED_EVENT_ACTOR_RANGE;
+    if (!state.EventAtCentre && std::sqrt((state.SceneX - cx) * (state.SceneX - cx) + (state.SceneY - cy) * (state.SceneY - cy) + (state.SceneZ - cz) * (state.SceneZ - cz)) > reach)
+        state.EventAtCentre = true;
+    // At the step point and still outside: the centre instead.
+    if (!state.EventAtCentre && at && bot->GetDistance(state.SceneX, state.SceneY, state.SceneZ) <= BOT_ARRIVE_RANGE)
+    {
+        state.EventAtCentre = true;
+        DiagStep(bot, state, "scripted event " + trigger + ": at the step point but outside the areatrigger; walking to its centre");
+    }
+    float const x = state.EventAtCentre ? cx : state.SceneX;
+    float const y = state.EventAtCentre ? cy : state.SceneY;
+    float const z = state.EventAtCentre ? cz : state.SceneZ;
+
+    if (!state.EventWalkLogged)
+    {
+        state.EventWalkLogged = true;
+        GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "walking_to_scene").UInt("quest", questId)
+            .Str("trigger", trigger).Real("yd", bot->GetDistance(x, y, z)).UInt("areatrigger", spawnId)
+            .UInt("loaded", at ? 1 : 0).Real("x", x).Real("y", y).Real("z", z).Emit();
+    }
+
+    // At the centre and still outside (another phase, a condition the trigger checks): wait for the trigger's
+    // update a little, then the step's own path runs.
+    if (state.EventAtCentre && at && bot->GetDistance(cx, cy, cz) <= BOT_ARRIVE_RANGE)
+    {
+        uint32 const now = getMSTime();
+        if (!state.EventInsideWaitMs)
+            state.EventInsideWaitMs = now;
+        else if (getMSTimeDiff(state.EventInsideWaitMs, now) >= SCRIPTED_EVENT_INSIDE_WAIT_MS)
+        {
+            DiagStep(bot, state, "scripted event " + trigger + ": at the areatrigger's centre for "
+                + std::to_string(SCRIPTED_EVENT_INSIDE_WAIT_MS) + " ms and not inside it (phase or condition)");
+            return -2;
+        }
+        if (bot->isMoving())
+            bot->StopMoving();
+        return 0;
+    }
+    WalkToTarget(bot, state, x, y, z);
+    return 0;
 }
 
 bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const& step)
@@ -17530,20 +17643,30 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         state.EventResetWaitMs = 0;
         state.EventSeated = false;
         state.EventWalkLogged = false;
+        state.EventAtCentre = false;
+        state.EventInsideWaitMs = 0;
         state.SceneWalkStep = UINT32_MAX;
         state.SceneFocusStep = UINT32_MAX;
+        // Item 981: the same place's event already ran for this quest (an earlier step held through it or got its
+        // credit; 46727's two objectives share at_spawn:55): no second hold - this step acts at once.
+        if (IsLocationEventTrigger(step.EventTrigger) && state.EventDoneQuest == questId
+            && state.EventDoneTrigger == uint8(step.EventTrigger) && state.EventDoneTriggerId == step.EventTriggerId)
+        {
+            state.EventPhase = 2;
+            GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "already_ran").UInt("quest", questId)
+                .Str("trigger", std::string(EventTriggerName(step.EventTrigger)) + ":" + std::to_string(step.EventTriggerId)).Emit();
+        }
     }
 
     uint32 const now = getMSTime();
     // The step is credited (or the quest left the log): the event is over, whatever the phase.
-    bool const credited = bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE
-        || (step.Bound && IsBoundStepDone(bot, step));
-    if (credited)
+    if (IsScriptedEventCredited(bot, step))
     {
         if (state.EventPhase == 1)
         {
             GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "credited")
                 .UInt("ms", getMSTimeDiff(state.EventStartMs, now)).Emit();
+            NoteLocationEventDone(state, step);
             state.EventPhase = 2;
         }
         return false;
@@ -17624,6 +17747,32 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                 }
                 if (used == 0)
                     return true;
+                started = true;
+                break;
+            }
+            case BotGuideEventTrigger::AtSpawn:
+            {
+                int32 const inside = WalkIntoSpawnedAreaTrigger(bot, state, step, questId, trigger);
+                if (inside == -1)
+                {
+                    DiagStep(bot, state, "scripted event " + trigger + ": no such areatrigger on this map");
+                    state.EventPhase = 2;
+                    return false;
+                }
+                if (inside < 0)
+                {
+                    state.EventPhase = 2;           // the step's own path runs (WalkIntoSpawnedAreaTrigger said why)
+                    return false;
+                }
+                if (inside == 0)
+                    return true;
+                if (HoldForLanding(bot, state))
+                    return true;    // item 1059: no dismount in the air: wait for the landing
+                if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                    BotTravelMgr::Dismount(bot);
+                if (bot->isMoving())
+                    bot->StopMoving();
+                // Inside: the trigger's own update ran its script's OnUnitEnter on the entry; the event runs from there.
                 started = true;
                 break;
             }
@@ -17782,6 +17931,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
     if (ended)
     {
         GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "event_ended").Str("how", ended).UInt("ms", elapsed).Emit();
+        NoteLocationEventDone(state, step);
         state.EventPhase = 2;
         return false;                               // this tick already acts on the step
     }

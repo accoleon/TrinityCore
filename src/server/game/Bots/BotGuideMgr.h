@@ -126,8 +126,9 @@ struct BotGuideStepCondition
     std::string Raw;
 };
 
-/// Item 799: how a scripted-event step starts (`bot_guide_step.event_trigger`).
-enum class BotGuideEventTrigger : uint8 { None, Use, AreaTrigger, Talk, Click };
+/// Item 799: how a scripted-event step starts (`bot_guide_step.event_trigger`). AtSpawn (item 981): a
+/// server-spawned areatrigger (`world.areatrigger.SpawnId`) whose script fires on the unit's entry.
+enum class BotGuideEventTrigger : uint8 { None, Use, AreaTrigger, Talk, Click, AtSpawn };
 /// Item 799: the signal that ends a scripted event's hold (`bot_guide_step.event_end`).
 enum class BotGuideEventEnd : uint8 { None, VehicleExit, TargetsAttackable, Credit };
 
