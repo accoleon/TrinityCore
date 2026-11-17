@@ -1315,8 +1315,9 @@ class spell_dk_pvp_4p_bonus : public AuraScript
 
 // 46584 - Raise Dead
 // Midnight: effect 0 triggers 1242866, an infinite dummy aura that is also the spell's ExcludeCasterAuraSpell
-// (Raise Dead cannot be cast while the ghoul is up) and carries SPELL_ATTR1_DISMISS_PET_FIRST. The trigger is
-// cast here first, then the ghoul 52150, so the marker's pet dismissal never removes the new ghoul;
+// (Raise Dead cannot be cast while the ghoul is up) and carries SPELL_ATTR1_DISMISS_PET_FIRST. The default
+// trigger is prevented and 1242866 is cast here first, then the ghoul 52150, so the marker's pet dismissal never
+// removes the new ghoul;
 // spell_dk_raise_dead_marker removes 1242866 once the ghoul is gone.
 class spell_dk_raise_dead : public SpellScript
 {
@@ -1325,10 +1326,14 @@ class spell_dk_raise_dead : public SpellScript
         return ValidateSpellInfo({ SPELL_DK_RAISE_DEAD_SUMMON, SPELL_DK_RAISE_DEAD_MARKER });
     }
 
-    void HandleSummon(SpellEffIndex effIndex)
+    // the default TRIGGER_SPELL handler runs at launch and casts 1242866 on the next update, after the summon
+    void PreventDefaultTrigger(SpellEffIndex effIndex)
     {
         PreventHitDefaultEffect(effIndex);
+    }
 
+    void HandleSummon(SpellEffIndex /*effIndex*/)
+    {
         Unit* caster = GetCaster();
         caster->CastSpell(caster, SPELL_DK_RAISE_DEAD_MARKER, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
             .SetTriggeringSpell(GetSpell()));
@@ -1347,6 +1352,8 @@ class spell_dk_raise_dead : public SpellScript
 
     void Register() override
     {
+        OnEffectLaunch += SpellEffectFn(spell_dk_raise_dead::PreventDefaultTrigger, EFFECT_0, SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_dk_raise_dead::PreventDefaultTrigger, EFFECT_0, SPELL_EFFECT_TRIGGER_SPELL);
         OnEffectHitTarget += SpellEffectFn(spell_dk_raise_dead::HandleSummon, EFFECT_0, SPELL_EFFECT_TRIGGER_SPELL);
     }
 };
