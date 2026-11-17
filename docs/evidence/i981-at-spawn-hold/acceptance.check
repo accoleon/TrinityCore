@@ -1,0 +1,8 @@
+# item 981: at_spawn scripted-event hold (quest 46727, world.areatrigger SpawnId 55), bot Wgtest guid 47.
+# The routes carry the at_spawn trigger the guide compiler emits.
+db "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=46727 AND action='objective' AND event_trigger='at_spawn' AND event_trigger_id=55 AND event_hold_ms=51482" >= 2
+# 46727 turned in (337817 from the conversation, 337818 from the 139645 click).
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=47 AND quest=46727" == 1
+# 46728 accepted from Anduin after the turn-in (and since turned in at Jaina: rewarded).
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=47 AND quest=46728" == 1
+# The hold itself is in the bot event log (SQLite, not a check source): timeline-excerpt.txt.

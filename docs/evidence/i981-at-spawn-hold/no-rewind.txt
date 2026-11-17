@@ -1,0 +1,3 @@
+$ tools/telemetry/telemetry slice-i981c timeline Wgtest --since "2026-11-16 18:00:24" --until "2026-11-16 18:03:30" --limit 0 --full | grep -cE "objective_no_credit|step_relog|rewind|Pool.logout"
+0
+(the only Pool.logout of the bot is 17:59:10 over_max, before it was staged outside the pool cap, ahead of step 1)

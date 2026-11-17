@@ -1,0 +1,4 @@
+PASS  3  db  5 >= 2  SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=46727 AND
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+check: 3 passed, 0 failed
