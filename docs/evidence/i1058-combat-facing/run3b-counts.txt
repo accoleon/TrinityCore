@@ -1,0 +1,40 @@
+totals (outside crowd control) {'combat_facing_end': 379, 'packets': 5644, 'yields': 2868, 'side_facings': 2227, 'stationary_ticks': 504588, 'melee_side_facing': 2272, 'face_hold': 2787, 'face_hold_end': 2787, 'face_hold backward_move': 6, 'facing_refused': 1}
+crowd_control {'facing_refused': 72}
+facing_refused by (phase,site) {('start', 'other'): 1}
+melee_side_facing by (reason,for) {('chase', 'swing'): 1397, ('tank_step', 'swing'): 195, ('chase', 'cast'): 453, ('other', 'swing'): 219, ('other', 'cast'): 8}
+strafed casts 2167 arcs/strafed cast 1.05
+bot:Agdem {'face_hold': 639, 'face_hold_end': 639}
+bot:Kevyn {'face_hold': 175, 'face_hold_end': 175, 'face_hold backward_move': 2}
+bot:Korban {'face_hold': 72, 'face_hold_end': 72}
+bot:Sarsam {'face_hold': 7, 'face_hold_end': 7}
+bot:Waylen {'face_hold': 946, 'face_hold_end': 946}
+bot:Wgdruid {'face_hold': 289, 'face_hold_end': 289}
+bot:Wghunt {'face_hold': 95, 'face_hold backward_move': 4, 'face_hold_end': 95}
+bot:Yves {'face_hold': 564, 'face_hold_end': 564}
+demonhunter/577 {'combat_facing_end': 35, 'packets': 110, 'yields': 7, 'side_facings': 69, 'stationary_ticks': 30556, 'melee_side_facing': 71, 'facing_refused': 1}
+druid/105 {'combat_facing_end': 21, 'packets': 159, 'yields': 106, 'side_facings': 54, 'stationary_ticks': 19224, 'melee_side_facing': 54}
+druid/1447 {'melee_side_facing': 27, 'combat_facing_end': 1, 'packets': 9, 'yields': 3, 'side_facings': 25, 'stationary_ticks': 206}
+evoker/1468 {'melee_side_facing': 60, 'combat_facing_end': 39, 'packets': 119, 'yields': 59, 'side_facings': 59, 'stationary_ticks': 43299}
+hunter/253 {'melee_side_facing': 168, 'combat_facing_end': 17, 'packets': 293, 'yields': 141, 'side_facings': 168, 'stationary_ticks': 28556}
+hunter/254 {'melee_side_facing': 614, 'combat_facing_end': 43, 'packets': 314, 'yields': 167, 'side_facings': 613, 'stationary_ticks': 23988}
+mage/62 {'melee_side_facing': 304, 'combat_facing_end': 22, 'packets': 423, 'yields': 261, 'side_facings': 291, 'stationary_ticks': 37519, 'facing_refused_cc': 72}
+mage/64 {'melee_side_facing': 53, 'combat_facing_end': 9, 'packets': 972, 'yields': 768, 'side_facings': 47, 'stationary_ticks': 11294}
+monk/268 {'melee_side_facing': 53, 'combat_facing_end': 9, 'packets': 66, 'yields': 16, 'side_facings': 46, 'stationary_ticks': 23025}
+paladin/1451 {'combat_facing_end': 4, 'packets': 4, 'yields': 0, 'side_facings': 0, 'stationary_ticks': 2628}
+paladin/66 {'melee_side_facing': 113, 'combat_facing_end': 21, 'packets': 400, 'yields': 109, 'side_facings': 110, 'stationary_ticks': 44043}
+priest/256 {'melee_side_facing': 32, 'combat_facing_end': 11, 'packets': 72, 'yields': 23, 'side_facings': 30, 'stationary_ticks': 15737}
+rogue/259 {'combat_facing_end': 18, 'packets': 292, 'yields': 9, 'side_facings': 142, 'stationary_ticks': 62737, 'melee_side_facing': 141}
+shaman/262 {'melee_side_facing': 192, 'combat_facing_end': 29, 'packets': 805, 'yields': 600, 'side_facings': 185, 'stationary_ticks': 9847}
+warlock/265 {'melee_side_facing': 153, 'combat_facing_end': 17, 'packets': 849, 'yields': 509, 'side_facings': 153, 'stationary_ticks': 39337}
+warrior/71 {'combat_facing_end': 59, 'packets': 304, 'yields': 12, 'side_facings': 128, 'stationary_ticks': 49330, 'melee_side_facing': 130}
+warrior/73 {'melee_side_facing': 107, 'combat_facing_end': 24, 'packets': 453, 'yields': 78, 'side_facings': 107, 'stationary_ticks': 63262}
+
+Run 3b grep -c on run3b-Bots.log:
+  combat_facing_end: 379
+  melee_side_facing: 2272
+  swing_bad_facing: 0
+  swing_bad_facing:.* outcome (?!crowd_control): 0
+  facing_refused: 73
+  facing_refused: outcome refused: 1
+  outcome crowd_control: 72
+  face_hold backward_move: 6

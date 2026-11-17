@@ -63,3 +63,19 @@ The five bots left to queue (Halsey tank, Korban healer, Jayson tank, Scchgoywrf
 `tanks 0 healers 0 dps 2` in LFG_QUEUE_STATUS: no party can form (1 dps). `.group disband` is not on the
 console and the stale-group sweep (`BotLfgMgr.cpp:1021`) skips a bot inside its group's run instance.
 Bots.log of the window: 0 `combat_facing_end`, 0 melee_side_facing; no class measured.
+
+## Run 3b (build ac1c5e8d09 code, controller 1): fresh slice, 3 parties, all six classes fight
+
+Staging: `Bot.Combat.FacingController = 1`, finder dungeon 12, `PartiesPerDungeon = 3`, 15 bots online (guids 9 Halsey,
+10 Fanley, 11 Kevyn, 12 Phillip, 13 Korban, 15 Agdem, 16 Waylen, 17 Yves, 18 Jayson, 21 Tealth, 38 Wgwarr, 39 Wghunt,
+40 Wgmage, 42 Wgdruid, 45 Elrond). `group_member` was empty before staging. Seats: tanks Halsey/Fanley/Jayson, healers
+Korban/Agdem/Tealth, 9 damage. Agdem (level 4) was locked out at first and Wgdruid took the third healer seat; the
+third party stayed one damage dealer short until `character level Agdem 14`, then formed (Jayson, Korban, Waylen,
+Elrond, Agdem). Window 06:17-06:32 UTC; parties 1 and 2 each finished a run and re-queued (parties 5 and 6), party 3 was
+mid-run at the cut. Counts: `run3b-counts.txt` (count2.py output + grep -c); raw log in RAW-WINDOWS.md.
+
+combat_facing_end 379, melee_side_facing 2272, swing_bad_facing 0, facing_refused 73 (72 crowd_control mage/62,
+1 refused: Elrond DH 199547 UNIT_NOT_INFRONT angle 179 distance 2.1 unit_state 0x22), face_hold backward_move 6
+(Kevyn 2, Wghunt 4, all hunter Steady Shot 56641, distance 0.0 on 4 of 6, strafe 0).
+Per-class combat_facing_end: paladin 25 (66: 21, 1451: 4), hunter 60, rogue 18, druid 22, monk 9, demon hunter 35.
+Done-when: all six classes covered; swing_bad_facing 0; facing_refused outcome refused 1 (not 0); backward_move 6 (not 0).
