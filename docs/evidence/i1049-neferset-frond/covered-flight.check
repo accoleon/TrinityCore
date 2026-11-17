@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid = 18 AND quest = 27922" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE guid = 99310490 AND id = 206579 AND map = 1" == 1
