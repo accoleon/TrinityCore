@@ -677,6 +677,8 @@ public:
             { "walkcheck", HandleBotsWalkCheckCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "walkstats", HandleBotsWalkStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "walkprobe", HandleBotsWalkProbeCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            // Item 1049: dry run of TryFlyTo's flight plan (read-only).
+            { "flyplan", HandleBotsFlyPlanCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "navpath", HandleBotsNavPathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "islandreload", HandleBotsIslandReloadCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
@@ -3084,6 +3086,32 @@ public:
             .Real("height", map->GetHeight(phase, x, y, z, true, 60.0f)).Real("height_novmap", map->GetHeight(phase, x, y, z, false, 60.0f))
             .Real("go_floor_doors_open", goFloorDoorsOpen).Real("height_doors_open", heightDoorsOpen).Emit();
         handler->SendSysMessage(line);
+        return true;
+    }
+
+    /// `.bots flyplan <bot> <x> <y> <z> [<fromX> <fromY> <fromZ>]` (item 1049) - the flight plan TryFlyTo would fly from the
+    /// bot (or from the given point) to (x, y, z): its shape, refusal and path. Read-only: nothing is launched.
+    static bool HandleBotsFlyPlanCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z,
+        Optional<float> fromX, Optional<float> fromY, Optional<float> fromZ)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        G3D::Vector3 from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        if (fromX && fromY && fromZ)
+            from = G3D::Vector3(*fromX, *fromY, *fromZ);
+        BotTravelMgr::FlightPlan const plan = sBotTravelMgr->PlanFlightLine(bot, x, y, z, /*covered*/ true, &from);
+        std::string pts;
+        for (G3D::Vector3 const& p : plan.Path)
+            pts += Trinity::StringFormat("{}({:.1f},{:.1f},{:.1f})", pts.empty() ? "" : " ", p.x, p.y, p.z);
+        handler->SendSysMessage(Trinity::StringFormat("flyplan map {} ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}): ok={} shape={} smooth={} "
+            "cruise={:.1f} length={:.1f} detail={} refusal={} path={}", bot->GetMapId(), from.x, from.y, from.z, x, y, z, plan.Ok ? 1 : 0,
+            plan.Shape, plan.Smooth ? 1 : 0, plan.Cruise, plan.Length, plan.ShapeDetail.empty() ? "-" : plan.ShapeDetail,
+            plan.Refusal.empty() ? "-" : plan.Refusal, pts.empty() ? "-" : pts));
         return true;
     }
 
