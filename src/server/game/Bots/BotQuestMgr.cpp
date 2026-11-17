@@ -9529,7 +9529,16 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
         emit("rebase", state.QuestWalkHeld ? "hold_ended" : "gap");
     state.QuestWalkTickMs = now;
     state.QuestWalkHeld = held;
-    if (fresh || held || rebase || prog.Value < state.QuestWalkBest - ROUTED_WALK_PROGRESS_YD)
+    // The bot stepped onto or off the target's floor: `best` is re-read in the new measure and is no progress (the stall
+    // clock runs on).
+    bool const measureChanged = !fresh && !held && !rebase && std::strcmp(state.QuestWalkGauge.BestKind, prog.Kind) != 0;
+    if (measureChanged)
+    {
+        emit("measure", state.QuestWalkGauge.BestKind);
+        state.QuestWalkBest = std::max(prog.Value, 0.01f);
+        state.QuestWalkGauge.BestKind = prog.Kind;
+    }
+    else if (fresh || held || rebase || prog.Value < state.QuestWalkBest - ROUTED_WALK_PROGRESS_YD)
     {
         state.QuestWalkStep = step;
         state.QuestWalkX = x;
@@ -9538,14 +9547,6 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
         state.QuestWalkBest = std::max(prog.Value, 0.01f);
         state.QuestWalkGauge.BestKind = prog.Kind;
         state.QuestWalkBestMs = now;
-        return false;
-    }
-    // The bot stepped onto or off the target's floor: `best` is re-read in the new measure, the stall clock runs on.
-    if (std::strcmp(state.QuestWalkGauge.BestKind, prog.Kind) != 0)
-    {
-        emit("measure", state.QuestWalkGauge.BestKind);
-        state.QuestWalkBest = std::max(prog.Value, 0.01f);
-        state.QuestWalkGauge.BestKind = prog.Kind;
         return false;
     }
     if (now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS)
