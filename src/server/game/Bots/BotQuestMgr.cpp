@@ -13850,7 +13850,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
 
     // Auto-attack only swings inside a 120-degree frontal arc, and MoveChase
     // only turns the bot while it is moving, so keep facing the target.
-    bot->SetInFront(target);
+    BotAI::FaceForAction(bot, target);
 
     // Roadmap item 795: a ranged posture's reach is its stand-off, not melee's.
     float const standOff = BotAI::ResolveEngageStandOff(bot);
@@ -16719,7 +16719,7 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
         bot->GetMotionMaster()->MoveIdle();
     if (bot->isMoving())
         bot->StopMoving();
-    bot->SetInFront(target);
+    BotAI::FaceForAction(bot, target);
     if (HoldForLanding(bot, state))
         return true;    // item 1059: no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
@@ -16845,7 +16845,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     SpellCastTargets targets;
     if (explicitUnit)
     {
-        bot->SetInFront(target);
+        BotAI::FaceForAction(bot, target);
         targets.SetUnitTarget(target);
     }
     SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
@@ -16991,7 +16991,7 @@ bool BotQuestMgr::UseSummonItemNear(Player* bot, State& state, uint32 questId, u
         return true;    // item 1059: no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
-    bot->SetInFront(target);
+    BotAI::FaceForAction(bot, target);
     bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
     InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "summon_near")
         .UInt("item", guideItemId).UInt("spell", spellId).UInt("summon", reach.Summoned)
@@ -18392,7 +18392,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
             bot->GetMotionMaster()->MoveIdle();
         bot->StopMoving();
-        bot->SetInFront(target);
+        BotAI::FaceForAction(bot, target);
 
         // A mounted player cannot cast the item's on-use spell (mounted bots were
         // refused every quest item with SPELL_FAILED_NOT_MOUNTED), so step off the

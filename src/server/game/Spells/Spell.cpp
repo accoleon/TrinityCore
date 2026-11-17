@@ -3533,6 +3533,10 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
             triggeredByAura->GetBase()->SetDuration(0);
         }
 
+        // Item 1058: a bot's cast refused at its start for facing names its site.
+        if (m_caster->GetTypeId() == TYPEID_PLAYER)
+            BotAI::NoteFacingRefusal(this, result, "start");
+
         if (param1 || param2)
             SendCastResult(result, &param1, &param2);
         else
@@ -3627,8 +3631,9 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
         SendSpellStart();
 
         // Item 1020: a bot's facing cast-time spell keeps its target in front through the cast.
-        if (m_casttime > 0 && m_caster->GetTypeId() == TYPEID_PLAYER)
-            BotAI::NoteFacingCastStart(this);
+        // Item 1058: every bot cast records the site it was started from.
+        if (m_caster->GetTypeId() == TYPEID_PLAYER)
+            BotAI::NoteCastPrepared(this);
 
         if (!(_triggeredCastFlags & TRIGGERED_IGNORE_GCD))
             TriggerGlobalCooldown();
@@ -3803,6 +3808,9 @@ void Spell::_cast(bool skipCheck)
                 BotCastCancelScope const cancelSite(BotCastCancelSite::CastEnd);
                 sBotRotationMgr->NoteSpellCancel(this, res);
             }
+            // Item 1058: a bot's cast refused at its end for facing.
+            if (m_caster->GetTypeId() == TYPEID_PLAYER)
+                BotAI::NoteFacingRefusal(this, res, "end");
 
             SendCastResult(res, p1, p2);
             SendInterrupted(res);

@@ -7595,9 +7595,13 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         // cast nothing that is not mount-allowed, and the target must be in front.
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
-        bot->SetInFront(target);
+        BotAI::FaceForAction(bot, target);
 
-        SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(target), spellId);
+        SpellCastResult result;
+        {
+            BotCastSiteScope const castSite(BotCastSite::Resurrect);
+            result = bot->CastSpell(static_cast<WorldObject*>(target), spellId);
+        }
         if (result == SPELL_CAST_OK)
         {
             BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "raised").Str("target", target->GetName()).UInt("spell", spellId)
@@ -8866,7 +8870,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         if (castTarget != bot)
         {
-            bot->SetInFront(castTarget);
+            BotAI::FaceForAction(bot, castTarget);
             // Roadmap item 517: a spell whose heal lands later with no explicit target (Verdant
             // Embrace: jump 373514 -> 396557 -> 361195) falls back to the caster's selection
             // (Spell::InitExplicitTargets), as a player's would. A player selects the ally it heals;
