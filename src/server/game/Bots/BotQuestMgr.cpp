@@ -9488,33 +9488,40 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     state.MoveX = x;
     state.MoveY = y;
     state.MoveZ = z;
-    // Item 1051: the step's own walk (no trip) has the routed walk hop's progress watchdog. A fire opens a routed trip from
-    // here whose first walk hop is already expired, so the stall handling (island search, exit object, island recovery,
-    // hop_failed) is the routed one.
-    if (!state.Trip.Mode && caller && !strcmp(caller, "quest") && WatchQuestWalk(bot, state, x, y, z))
-        return BotMoveOutcome::Holding;
     // Item 826: the walk steers within the visible horizon. An in-flight path to the same destination
     // is not reset every tick (BotSteer compares against this target); a horizon leg hands over to the
     // next one when it ends. Arrival stays the range check above.
-    return BotSteer::MoveTo(bot, x, y, z, caller, issue) ? BotMoveOutcome::Walking : BotMoveOutcome::Holding;
+    // Item 1051: the step's own walk (no trip) has the routed walk hop's progress watchdog, judged after the steer call as
+    // the executor's is (the leg it issued, a nav link's or another away leg, is its input). A fire opens a routed trip
+    // from here whose first walk hop is already expired, so the stall handling (island search, exit object, island
+    // recovery, hop_failed) is the routed one.
+    bool const questWalk = !state.Trip.Mode && caller && !strcmp(caller, "quest");
+    BotSteer::Issue steer;
+    bool const walking = BotSteer::MoveTo(bot, x, y, z, caller, issue ? issue : &steer);
+    if (questWalk && WatchQuestWalk(bot, state, x, y, z, issue ? *issue : steer))
+        return BotMoveOutcome::Holding;
+    return walking ? BotMoveOutcome::Walking : BotMoveOutcome::Holding;
 }
 
-bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, float z)
+bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, float z, BotSteer::Issue const& steer)
 {
     using namespace BotRoutedWalk;
     uint32 const now = getMSTime();
     uint32 const step = state.Step;
-    // The routed walk hop's measure (BotTravelMgr::ReadWalkProgress): the 3D distance on the target's floor, the navmesh
-    // path left off it; `best` is the lowest of it, `d2` the horizontal distance kept for the readers of these rows.
+    // The routed walk hop's measures (BotTravelMgr::ReadWalkProgress): the 3D distance always, the navmesh path left off
+    // the target's floor; `progress` is the one in use, `best` its best, `best_d3`/`best_path` both, `d2` the horizontal
+    // distance kept for the readers of these rows.
     BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, x, y, z, now, state.QuestWalkGauge);
     float const d2 = prog.M.D2;
     bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
     auto emit = [&](char const* change, char const* why)
     {
         BotEvent ev("Travel", "quest_walk", "watchdog");
-        ev.Bot(bot).Str("change", change).Str("caller", "quest").UInt("step", step).Real("d2", d2).Real("best", state.QuestWalkBest)
+        ev.Bot(bot).Str("change", change).Str("caller", "quest").UInt("step", step).Real("d2", d2)
+            .Real("best", BotTravelMgr::WalkBestInUse(state.QuestWalkGauge, prog))
             .UInt("best_age_ms", now - state.QuestWalkBestMs).Real("x", x).Real("y", y).Real("z", z)
-            .Real("d3", prog.M.D3).Real("dz", prog.M.Dz).Real("path_left", prog.PathLeft).Str("measure", prog.Kind).Real("progress", prog.Value);
+            .Real("d3", prog.M.D3).Real("dz", prog.M.Dz).Real("path_left", prog.PathLeft).Str("measure", prog.Kind).Real("progress", prog.Value)
+            .Real("best_d3", state.QuestWalkGauge.BestD3).Real("best_path", state.QuestWalkGauge.BestPath);
         if (*why)
             ev.Str("why", why);
         ev.Emit();
@@ -9529,28 +9536,58 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
         emit("rebase", state.QuestWalkHeld ? "hold_ended" : "gap");
     state.QuestWalkTickMs = now;
     state.QuestWalkHeld = held;
-    // The bot stepped onto or off the target's floor: `best` is re-read in the new measure and is no progress (the stall
-    // clock runs on).
-    bool const measureChanged = !fresh && !held && !rebase && std::strcmp(state.QuestWalkGauge.BestKind, prog.Kind) != 0;
-    if (measureChanged)
-    {
-        emit("measure", state.QuestWalkGauge.BestKind);
-        state.QuestWalkBest = std::max(prog.Value, 0.01f);
-        state.QuestWalkGauge.BestKind = prog.Kind;
-    }
-    else if (fresh || held || rebase || prog.Value < state.QuestWalkBest - ROUTED_WALK_PROGRESS_YD)
+    if (fresh)
     {
         state.QuestWalkStep = step;
         state.QuestWalkX = x;
         state.QuestWalkY = y;
         state.QuestWalkZ = z;
-        state.QuestWalkBest = std::max(prog.Value, 0.01f);
-        state.QuestWalkGauge.BestKind = prog.Kind;
+        state.QuestWalkAwayLeg = false;
+        state.QuestWalkAwaySinceMs = 0;
+        state.QuestWalkEvWatch = 0;
+    }
+    // The routed walk hop's away-leg rule (UpdateRoutedTrip, item 967): a leg that leads away from the target on purpose
+    // (a nav link's mouth, the polygon-capped prefix of a way out that winds away) counts the bot moving as progress, and
+    // an away leg issued or the first plain leg after one restarts the watchdog, for ROUTED_NAV_LINK_WINDOW_MS from the
+    // walk's first away leg.
+    bool awayRebase = false;
+    if (steer.Issued && (steer.AwayLeg || state.QuestWalkAwayLeg))
+    {
+        if (!state.QuestWalkAwaySinceMs)
+            state.QuestWalkAwaySinceMs = now;
+        bool const inWindow = getMSTimeDiff(state.QuestWalkAwaySinceMs, now) <= ROUTED_NAV_LINK_WINDOW_MS;
+        awayRebase = inWindow;
+        state.QuestWalkAwayLeg = steer.AwayLeg && inWindow;
+    }
+    if (awayRebase)
+        emit("rebase", !steer.AwayLeg ? "nav_link_done" : steer.NavLink ? "nav_link_leg" : "away_leg");
+    float const moved = bot->GetExactDist(state.QuestWalkAnchorX, state.QuestWalkAnchorY, state.QuestWalkAnchorZ);
+    // Each measure keeps its own best (BotTravelMgr::NoteWalkProgress): the bot stepping onto or off the target's floor
+    // neither counts as progress nor resets one.
+    bool const restart = fresh || held || rebase || awayRebase || (state.QuestWalkAwayLeg && moved > ROUTED_WALK_PROGRESS_YD);
+    if (restart || (!state.QuestWalkAwayLeg && BotTravelMgr::NoteWalkProgress(state.QuestWalkGauge, prog)))
+    {
+        if (restart)
+            BotTravelMgr::RestartWalkBest(state.QuestWalkGauge, prog);
+        state.QuestWalkBest = state.QuestWalkGauge.BestD3;
         state.QuestWalkBestMs = now;
+        state.QuestWalkAnchorX = bot->GetPositionX();
+        state.QuestWalkAnchorY = bot->GetPositionY();
+        state.QuestWalkAnchorZ = bot->GetPositionZ();
+    }
+    if (restart || now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS)
+    {
+        // The watchdog's own state, written when it changes (the executor's rows): held by combat/a cast, progressing,
+        // or 5 s without progress.
+        uint8 const watch = held ? 2 : (now - state.QuestWalkBestMs > 5000 ? 3 : 1);
+        if (watch != state.QuestWalkEvWatch)
+        {
+            static char const* const WATCH[] = { "", "progress", "held", "no_progress_5s" };
+            emit(WATCH[watch], "");
+            state.QuestWalkEvWatch = watch;
+        }
         return false;
     }
-    if (now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS)
-        return false;
     emit("fired", "");
     // The routed stall handling takes the bot from here: a trip from where it stands to the walk's target.
     BotGuideStep const* gstep = state.Route && step < state.Route->Steps.size() ? &state.Route->Steps[step] : nullptr;
@@ -9559,6 +9596,9 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     state.TravelStartedStep = step;
     state.QuestWalkBest = 0.0f;
     state.QuestWalkGauge = BotWalkGauge();
+    state.QuestWalkAwayLeg = false;
+    state.QuestWalkAwaySinceMs = 0;
+    state.QuestWalkEvWatch = 0;
     TravelHost host(*this, bot, state);
     sBotTravelMgr->StartStallTrip(bot, state.Trip, host, dest, gstep ? gstep->LocUiMap : 0u, gstep ? gstep->TravelCfg : std::string(),
         gstep && gstep->NoTravel, r);

@@ -890,8 +890,11 @@ private:
         /// step closes hop_failed).
         uint32 IslandRecoverStep = UINT32_MAX;
         /// Item 1051: the stall watchdog of the step's trip-less quest walk (MoveToArriving, caller "quest", no trip): the
-        /// step and target it judges, the best progress measure to the target (BotTravelMgr::ReadWalkProgress, its cache in
-        /// QuestWalkGauge) and when it last improved, the last tick, and whether combat or a cast held it on that tick.
+        /// step and target it judges, the best 3D distance to the target (0 = not measured; both bests and the path-left
+        /// cache in QuestWalkGauge, BotTravelMgr::NoteWalkProgress) and when it last improved, the last tick, and whether
+        /// combat or a cast held it on that tick. The away-leg rule (BotSteer::Issue::AwayLeg, the routed walk hop's
+        /// WalkNavLink): the last issued leg led away from the target on purpose, the walk's first such leg
+        /// (ROUTED_NAV_LINK_WINDOW_MS runs from it), and where the bot stood when the watchdog last saw progress.
         uint32 QuestWalkStep = UINT32_MAX;
         float QuestWalkX = 0.0f, QuestWalkY = 0.0f, QuestWalkZ = 0.0f;
         float QuestWalkBest = 0.0f;
@@ -899,6 +902,10 @@ private:
         uint32 QuestWalkBestMs = 0;
         uint32 QuestWalkTickMs = 0;
         bool QuestWalkHeld = false;
+        bool QuestWalkAwayLeg = false;
+        uint32 QuestWalkAwaySinceMs = 0;
+        float QuestWalkAnchorX = 0.0f, QuestWalkAnchorY = 0.0f, QuestWalkAnchorZ = 0.0f;
+        uint8 QuestWalkEvWatch = 0;     // the last watchdog state row (progress, held, no_progress_5s), as BotTravelTrip::EvWatch
 
         // Item 751: the routed trip (BotTravelMgr's executor runs it; BotTravelTrip names its fields). While it is
         // active it owns the movement and the step's own action must not run (a flight cannot be interrupted).
@@ -1104,8 +1111,9 @@ private:
     /// less the bot's combat reach), Horizontal is `BotTravelMgr::HorizontalDistance` (the travel code's 2D measure).
     BotMoveOutcome MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true,
         char const* caller = "quest", BotSteer::Issue* issue = nullptr, BotArriveMetric metric = BotArriveMetric::Reach);
-    /// Item 1051: the progress watchdog of the step's trip-less quest walk; true when it fired and opened the stall trip.
-    bool WatchQuestWalk(Player* bot, State& state, float x, float y, float z);
+    /// Item 1051: the progress watchdog of the step's trip-less quest walk, after this tick's steer call (\a steer what it
+    /// issued); true when it fired and opened the stall trip.
+    bool WatchQuestWalk(Player* bot, State& state, float x, float y, float z, BotSteer::Issue const& steer);
 
     /// Walk to what the current step must interact with (roadmap item 110): the
     /// walk is charged to the step's travel clock instead of its own watchdog
