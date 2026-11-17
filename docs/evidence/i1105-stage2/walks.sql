@@ -8,6 +8,14 @@ INSERT INTO win SELECT 'fixed', 3, strftime('%s','2026-11-17 22:23:24')*1000, st
 -- final = the branch tip a9369b1fd1 (run_id 5; the nav link rule for a bot under its target): Halsey, Phillip and Yves were
 -- not yet back online after the restart, so d, e and h have no walk in it.
 INSERT INTO win SELECT 'final', 5, strftime('%s','2026-11-17 22:30:52')*1000, strftime('%s','2026-11-17 22:45:52')*1000;
+-- Re-run (burst2.sh): rerun-base-i = walk i' (Jayson, a flight into Jangolode Mine to its open-sky point) on the bots tip
+-- bfbfca70bbe5 (run_id 8, up to the restart for the fixed build); rerun-fixed-i = the same walk on 77ee6a9430 (run_id 7: the
+-- review fixes, without burst2.sh; cut by that restart); rerun-fixed = every burst2.sh walk on 4633944f9d (run_id 9: the
+-- same code with burst2.sh committed); d and h were staged 52 s after the others (Halsey and Yves were logged out by their
+-- own route stop and logged in again). In these windows Jayson's walk 'i' is i'.
+INSERT INTO win SELECT 'rerun-base-i', 8, strftime('%s','2026-11-17 23:08:24')*1000, strftime('%s','2026-11-17 23:09:13')*1000;
+INSERT INTO win SELECT 'rerun-fixed-i', 7, strftime('%s','2026-11-17 23:04:00')*1000, strftime('%s','2026-11-17 23:07:54')*1000;
+INSERT INTO win SELECT 'rerun-fixed', 9, strftime('%s','2026-11-17 23:10:40')*1000, strftime('%s','2026-11-17 23:20:00')*1000;
 CREATE TEMP TABLE w(name TEXT, walk TEXT);
 INSERT INTO w VALUES ('Wgwarr','a1'),('Korban','a2'),('Wghunt','b'),('Fanley','c'),('Halsey','d'),('Phillip','e'),('Kevyn','f'),
   ('Wgmage','g'),('Yves','h'),('Jayson','i'),('Elrond','j');
@@ -68,3 +76,16 @@ SELECT label, walk, json_extract(payload,'$.how') AS how, json_extract(payload,'
 -- 9. The background pool bots' work in each window (auto mode, goal questing): step done rows per bot.
 SELECT win.label, b.name, COUNT(*) AS steps_done FROM event e JOIN bot b ON b.guid=e.guid JOIN win ON e.run_id=win.run AND e.t BETWEEN win.t0 AND win.t1
 WHERE e.feature='step' AND e.type='done' AND b.name NOT IN (SELECT name FROM w) GROUP BY win.label, b.name;
+
+-- 10. Walk i': flight legs per target after the first landing (a re-plan is a leg row or a walk_line check after it) and the
+-- steer legs the moveto issued after the landing (the same leg end re-issued every tick is a re-issue loop).
+SELECT label, walk,
+  (SELECT COUNT(*) FROM ev l WHERE l.label=ev.label AND l.walk=ev.walk AND l.feature='flight' AND l.type='leg' AND json_extract(l.payload,'$.result')='launched') AS launched,
+  (SELECT COUNT(*) FROM ev l WHERE l.label=ev.label AND l.walk=ev.walk AND l.feature='flight' AND l.type IN ('leg','walk_line') AND l.t > ev.t) AS flight_rows_after_landing,
+  (SELECT COUNT(*) FROM ev l WHERE l.label=ev.label AND l.walk=ev.walk AND l.feature='steer' AND l.type='leg' AND l.t > ev.t) AS steer_legs_after,
+  (SELECT COUNT(DISTINCT round(json_extract(l.payload,'$.leg_x'),0)||','||round(json_extract(l.payload,'$.leg_y'),0)||','||round(json_extract(l.payload,'$.leg_z'),0))
+     FROM ev l WHERE l.label=ev.label AND l.walk=ev.walk AND l.feature='steer' AND l.type='leg' AND l.t > ev.t) AS distinct_steer_ends,
+  round(x,1) AS land_x, round(y,1) AS land_y, round(z,1) AS land_z
+FROM ev WHERE walk='i' AND feature='flight' AND type='leg' AND json_extract(payload,'$.result')='landed'
+  AND id=(SELECT MIN(id) FROM ev l2 WHERE l2.label=ev.label AND l2.walk='i' AND l2.feature='flight' AND l2.type='leg' AND json_extract(l2.payload,'$.result')='landed')
+ORDER BY label;
