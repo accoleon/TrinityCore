@@ -1701,15 +1701,15 @@ namespace
     /// Within this (2D) of a walk hop's Dst the hop is done; the step controller walks the last yards itself.
     constexpr float ROUTED_WALK_ARRIVE_YD = 5.0f;
     /// A walk hop that does not get this much closer within ROUTED_WALK_STALL_MS (out of combat) is stuck.
-    constexpr float ROUTED_WALK_PROGRESS_YD = 3.0f;
-    constexpr uint32 ROUTED_WALK_STALL_MS = 45000;
+    using BotRoutedWalk::ROUTED_WALK_PROGRESS_YD;
+    using BotRoutedWalk::ROUTED_WALK_STALL_MS;
     // Item 967: within one walk hop, the nav link watchdog rule (progress = moving, a nav link leg restarts the watchdog)
     // holds this long from the hop's first nav link leg; past it, the distance rule and ROUTED_WALK_STALL_MS stop a bot
     // that keeps planning link legs or circles wider than ROUTED_WALK_PROGRESS_YD.
     constexpr uint32 ROUTED_NAV_LINK_WINDOW_MS = 120000;
     /// A walk tick this long after the previous one means another layer drove the bot meanwhile (a retreat, a rest,
     /// the step's objective): the watchdog restarts from where the bot is now (item 814).
-    constexpr uint32 ROUTED_WALK_GAP_MS = 3000;
+    using BotRoutedWalk::ROUTED_WALK_GAP_MS;
     /// How often a walk/fly hop retries the mount while the bot is not riding (a dismount by combat, a refused cast).
     constexpr uint32 ROUTED_MOUNT_RETRY_MS = 10000;
     /// Item 1023: a z-less walk hop asks the navmesh for its floor (FindMeshFloor) within this (2D) of its point - the
@@ -2051,6 +2051,38 @@ void BotTravelMgr::StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& ho
     if (dest.GetMapId() == bot->GetMapId())
         ev.Real("straight_yd", std::hypot(dest.GetPositionX() - bot->GetPositionX(), dest.GetPositionY() - bot->GetPositionY()));
     ev.Json("route", BotRouter::RouteJson(bot->GetName(), r)).Emit();
+}
+
+void BotTravelMgr::StartStallTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host, WorldLocation const& dest, uint32 destUiMap,
+    std::string const& travelCfg, bool noTravel, BotRouterResult const& r)
+{
+    BotRouterResult plan = r;
+    if (!plan.Found || plan.Hops.empty())
+    {
+        BotRouterHop hop;
+        hop.Kind = "walk";
+        hop.Title = "stall: walk to the step point";
+        hop.Src.Map = bot->GetMapId();
+        hop.Src.X = bot->GetPositionX();
+        hop.Src.Y = bot->GetPositionY();
+        hop.Src.Z = bot->GetPositionZ();
+        hop.Dst.Map = dest.GetMapId();
+        hop.Dst.X = dest.GetPositionX();
+        hop.Dst.Y = dest.GetPositionY();
+        hop.Dst.Z = dest.GetPositionZ();
+        plan.Found = true;
+        plan.Hops.assign(1, hop);
+    }
+    StartTrip(bot, trip, host, "stall", dest, destUiMap, travelCfg, noTravel, plan, /*forRoute*/ false);
+    BotRouterHop const& first = trip.Hops[0];
+    if (first.Kind == "walk" && first.Dst.Map == bot->GetMapId())
+    {
+        uint32 const now = getMSTime();
+        trip.WalkBest = std::max(0.01f, std::hypot(bot->GetPositionX() - first.Dst.X, bot->GetPositionY() - first.Dst.Y));
+        trip.WalkBestMs = now - ROUTED_WALK_STALL_MS - 1;
+        trip.WalkAnchorX = bot->GetPositionX();
+        trip.WalkAnchorY = bot->GetPositionY();
+    }
 }
 
 bool BotTravelMgr::UpdateTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host)

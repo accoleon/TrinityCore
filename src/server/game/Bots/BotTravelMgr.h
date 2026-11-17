@@ -53,6 +53,17 @@ enum class BotMoveOutcome : uint8 { Arrived, Flying, Walking, Holding };
 /// The distance `MoveToArriving` tests the range with: Reach is `GetDistance` (3D less combat reach), Horizontal the 2D distance.
 enum class BotArriveMetric : uint8 { Reach, Horizontal };
 
+/// The walk watchdog's rule, shared by the routed walk hop (BotTravelMgr::UpdateRoutedTrip) and the step's trip-less walk
+/// (BotQuestMgr::MoveToArriving, item 1051): a walk that does not get ROUTED_WALK_PROGRESS_YD closer within
+/// ROUTED_WALK_STALL_MS (out of combat) is stuck; a tick ROUTED_WALK_GAP_MS after the previous one means another layer
+/// drove the bot meanwhile and the watchdog restarts from where the bot is (item 814).
+namespace BotRoutedWalk
+{
+    constexpr float ROUTED_WALK_PROGRESS_YD = 3.0f;
+    constexpr uint32 ROUTED_WALK_STALL_MS = 45000;
+    constexpr uint32 ROUTED_WALK_GAP_MS = 3000;
+}
+
 /// The executor of BotRouter's trips (docs/librover-port.md): runs a routed trip hop by hop (StartTrip, UpdateTrip,
 /// CloseTrip, ClearTrip on the bot's own BotTravelTrip), each edge hop on the core's own handlers (ExecutePlanHop) - a
 /// portal's `GameObject::Use`, a spellclick, a gossip option, a flight master's taxi, an areatrigger walk-in, a spell or
@@ -89,6 +100,12 @@ public:
     /// cleared first; writes the Travel.executor.trip_open event and the trip row.
     void StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host, char const* site, WorldLocation const& dest,
         uint32 destUiMap, std::string const& travelCfg, bool noTravel, BotRouterResult const& r, bool forRoute);
+    /// Item 1051: start a routed trip from where the bot stands to \a dest for a trip-less step walk that made no progress
+    /// (site `stall`): the plan is \a r, or one walk hop to \a dest when the router has none, and the first walk hop's watchdog
+    /// starts already expired - on its first tick UpdateRoutedTrip's stall handling (island search, exit object, island
+    /// recovery, hop_failed) runs, not 45 s later.
+    void StartStallTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host, WorldLocation const& dest, uint32 destUiMap,
+        std::string const& travelCfg, bool noTravel, BotRouterResult const& r);
     /// Advance the trip one tick (the hold bound, then the routed executor). True when it acted and the caller must
     /// not run the step's own action this tick.
     bool UpdateTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host);
