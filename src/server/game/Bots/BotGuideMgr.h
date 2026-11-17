@@ -772,6 +772,7 @@ private:
         std::set<std::string> InvalidKeys;
         /// Item 1045: candidates refused because most of their quests are dead, and the first.
         BotGuideCandidate const* FirstDeadShare = nullptr;
+        std::vector<std::string> DeadShareKeys;     // every refused key, in selection order (each logged once)
         uint32 DeadShareCount = 0;
     };
 
