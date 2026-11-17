@@ -26,3 +26,27 @@ The one D episode with the controller off is a lost-control stretch (released by
 
 D2 ran 15 min with the dungeon party stalled (its tank Halsey stopped `hop_failed` on Westfall step 135
 after the restart), so only monk, demon hunter and warrior fought: not comparable to B/D.
+
+## Run 2 (build ac1c5e8d09): side facing for a backward move in melee reach, crowd control apart
+
+A move heading more than 90 degrees off the victim while the bot swings at it in melee reach (or holds a
+facing cast on it) keeps its own path; the bot faces the bearing +/- 50 degrees toward the move
+(`melee_side_facing`), and the running spline is re-launched over its own points with that facing angle.
+Mode 2 is gone. `swing_bad_facing` / `facing_refused` carry `outcome crowd_control` / `cc 1` under
+UNIT_STATE_LOST_CONTROL. Counts: `python3 count2.py <Bots.log>`, output in `run2-phase*-counts.txt`.
+
+Staging: 15 roster bots, `Bot.AutoLogin.Max = 15`, finder dungeon 12 (Stormwind Stockade),
+`Bot.Dungeon.PartiesPerDungeon = 3`. B2 = controller 0 (05:31-05:44 UTC), D3 = controller 1 (05:44-05:51 UTC).
+Party-0-000000000002 (Halsey, Korban, Waylen, Jayson, Elrond) cleared its run in B2; Party-0-000000000003
+(Sccjgztvria, Tealth, Scdhbjkyufj, Wgwarr, Waylen) ran through D3 (19 pulls, 65 kills, not finished);
+Party-0-000000000001 (Fanley, Kevyn, Phillip, Wgmage, Wgdruid) sat in map 34 with 0 pulls in both phases.
+
+| path | B2 (off) | D3 (on) |
+|---|---|---|
+| swing_bad_facing (outside crowd control) | 2 (Halsey warrior/73 standing, Jayson monk/270 motion 14) | 0 |
+| facing_refused (outside crowd control) | 0 | 0 |
+| crowd_control lines | 0 | 0 |
+| melee_side_facing chase / tank_step / other (swing) / chase (cast) | - | 144 / 29 / 31 / 1 |
+| observer facing packets | 1 | 685 |
+| face_hold_end / backward_move | 874 / 0 | 333 / 0 |
+| arcs per strafed held cast | 1.0 (717 strafed) | 1.0 (261 strafed) |
