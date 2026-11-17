@@ -9504,33 +9504,48 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     using namespace BotRoutedWalk;
     uint32 const now = getMSTime();
     uint32 const step = state.Step;
-    float const d2 = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
+    // The routed walk hop's measure (BotTravelMgr::ReadWalkProgress): the 3D distance on the target's floor, the navmesh
+    // path left off it; `best` is the lowest of it, `d2` the horizontal distance kept for the readers of these rows.
+    BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, x, y, z, now, state.QuestWalkGauge);
+    float const d2 = prog.M.D2;
     bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
     auto emit = [&](char const* change, char const* why)
     {
         BotEvent ev("Travel", "quest_walk", "watchdog");
         ev.Bot(bot).Str("change", change).Str("caller", "quest").UInt("step", step).Real("d2", d2).Real("best", state.QuestWalkBest)
-            .UInt("best_age_ms", now - state.QuestWalkBestMs).Real("x", x).Real("y", y).Real("z", z);
+            .UInt("best_age_ms", now - state.QuestWalkBestMs).Real("x", x).Real("y", y).Real("z", z)
+            .Real("d3", prog.M.D3).Real("dz", prog.M.Dz).Real("path_left", prog.PathLeft).Str("measure", prog.Kind).Real("progress", prog.Value);
         if (*why)
             ev.Str("why", why);
         ev.Emit();
     };
-    // A new step or a target moved more than a few yards is a new walk.
+    // A new step or another target is a new walk: a target moved more than a few yards, or to another floor
+    // (BotTravelMgr::SameTarget).
     bool const fresh = state.QuestWalkStep != step || !state.QuestWalkBest
-        || std::hypot(state.QuestWalkX - x, state.QuestWalkY - y) > 3.0f;
+        || !BotTravelMgr::SameTarget(state.QuestWalkX, state.QuestWalkY, state.QuestWalkZ, x, y, z, 3.0f);
     uint32 const gap = state.QuestWalkTickMs ? now - state.QuestWalkTickMs : 0;
     bool const rebase = !fresh && !held && (state.QuestWalkHeld || gap > ROUTED_WALK_GAP_MS);
     if (rebase)
         emit("rebase", state.QuestWalkHeld ? "hold_ended" : "gap");
     state.QuestWalkTickMs = now;
     state.QuestWalkHeld = held;
-    if (fresh || held || rebase || d2 < state.QuestWalkBest - ROUTED_WALK_PROGRESS_YD)
+    if (fresh || held || rebase || prog.Value < state.QuestWalkBest - ROUTED_WALK_PROGRESS_YD)
     {
         state.QuestWalkStep = step;
         state.QuestWalkX = x;
         state.QuestWalkY = y;
-        state.QuestWalkBest = std::max(d2, 0.01f);
+        state.QuestWalkZ = z;
+        state.QuestWalkBest = std::max(prog.Value, 0.01f);
+        state.QuestWalkGauge.BestKind = prog.Kind;
         state.QuestWalkBestMs = now;
+        return false;
+    }
+    // The bot stepped onto or off the target's floor: `best` is re-read in the new measure, the stall clock runs on.
+    if (std::strcmp(state.QuestWalkGauge.BestKind, prog.Kind) != 0)
+    {
+        emit("measure", state.QuestWalkGauge.BestKind);
+        state.QuestWalkBest = std::max(prog.Value, 0.01f);
+        state.QuestWalkGauge.BestKind = prog.Kind;
         return false;
     }
     if (now - state.QuestWalkBestMs <= ROUTED_WALK_STALL_MS)
@@ -9542,6 +9557,7 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     BotRouterResult const r = PlanRoute(bot, state, dest);
     state.TravelStartedStep = step;
     state.QuestWalkBest = 0.0f;
+    state.QuestWalkGauge = BotWalkGauge();
     TravelHost host(*this, bot, state);
     sBotTravelMgr->StartStallTrip(bot, state.Trip, host, dest, gstep ? gstep->LocUiMap : 0u, gstep ? gstep->TravelCfg : std::string(),
         gstep && gstep->NoTravel, r);
