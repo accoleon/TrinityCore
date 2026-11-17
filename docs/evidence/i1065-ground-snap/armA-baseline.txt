@@ -1,0 +1,6 @@
+# arm A baseline: run 2 of stacks/evidence-archive-2026-11-16/docs/evidence/i1065-stair-tread/bots-events.sqlite (md5 c62bf4bf87afd92b512e602a2b658875), Travel.surface.under outside the box
+n|max_depth|max_above|depth_gt02|above_gt02
+75|0.99|1.97|26|45
+# arm A run 2, in the box
+n|max_depth|max_above|depth_gt02|above_gt02|outdoors_core|outdoors_no_offset
+45|0.97|1.48|19|26|2|4

@@ -1,0 +1,56 @@
+# run 6 (build 669bb6a7fa95), walk window t 1794893150532..1794893270774
+== surface.under in the tower box (walk window)
+n|max_depth|max_above|depth_gt02|above_gt02|outdoors_core|area_core_not_5289|outdoors_no_offset
+0|||||||
+== per bot
+guid|n|max_depth|max_above
+== area_core values in the box rows
+area_core|outdoors_core|n
+== surface.under outside the box (whole run)
+n|max_depth|max_above|depth_gt02|above_gt02
+16|0.58|1.14|2|12
+== steer legs in the box by surface_leg (walk window)
+surface_leg|n
+path|1
+point_held|2
+surface|5
+== walk_reject (walk window, anywhere) / surface_refused legs (whole run)
+walk_reject|surface_refused
+0|0
+== mount decisions in/near the box (walk window)
+guid|x|y|z|mounted|indoors|summary
+10|-11131.5|563.4|36.0|0|1|indoors (area 5289): no mount
+9|-11131.9|562.9|36.0|0|1|indoors (area 5289): no mount
+10|-11126.2|568.1|35.9|1|0|mount 11 s beats walk 15 s over 102 yd (spell 130092, casting)
+9|-11126.7|567.7|36.0|1|0|mount 11 s beats walk 15 s over 102 yd (spell 130092, casting)
+== flight legs landed (walk window)
+guid|to_x|to_y|to_z|ground_z
+10|-11042.1|625.1|36.9|36.3
+9|-11042.1|625.1|36.9|36.3
+== flight legs landing in the box (whole run)
+0
+== perf (whole run)
+timer|windows|calls|acted|mean_us|p99_us|max_us|core_pct
+ground_snap|3|14065|1645|4.73|16|31|0.0689
+keep_on_surface|3|35510|0|2.7|16|24|0.0707
+surface_path|3|29|26|68.72|281|281|0.0014
+== surface.walk in the tower box (walk window): the core's cached reads at every live-spline sample
+rows|samples|outdoors_core_samples|rows_outdoors|rows_area_not_5289|fly_spline_samples|max_above
+116|11240|456|12|1|0|0.0
+== surface.walk rows in the box with an outdoors or non-5289 read (out_*: the last outdoors sample)
+guid|t|x|y|z|s|oc|ac|ao|fly|ox|oy|oz|og
+10|1794893158324|-11124.5|574.1|34.8|100|100|40|55|0|-11124.46|574.2|34.76|3431
+10|1794893159330|-11128.3|568.5|36.0|100|100|5289|0|0|-11128.26|568.6|35.96|3431
+10|1794893160332|-11132.3|562.8|36.0|100|3|5289|0|0|-11128.38|568.42|35.96|3431
+9|1794893162899|-11128.1|570.7|35.9|100|100|5289|0|0|-11128.04|570.77|35.91|3431
+9|1794893163904|-11131.4|564.5|36.0|100|31|5289|0|0|-11129.05|568.83|35.96|3431
+10|1794893183794|-11152.2|550.5|70.3|100|31|5289|0|0|-11149.26|550.99|69.47|3431
+9|1794893187008|-11152.5|552.3|70.4|100|26|5289|0|0|-11149.19|550.74|69.49|3431
+10|1794893242414|-11148.7|549.5|69.4|100|5|5289|0|0|-11148.71|549.53|69.44|3431
+9|1794893243382|-11145.5|546.8|66.8|100|23|5289|0|0|-11147.74|549.7|68.94|3431
+10|1794893243423|-11145.3|546.7|66.7|100|16|5289|0|0|-11147.75|549.41|68.93|3431
+9|1794893266498|-11126.7|567.7|36.0|51|6|5289|0|0|-11126.68|567.72|35.96|3431
+10|1794893266538|-11126.2|568.1|35.9|27|15|5289|0|0|-11126.22|568.14|35.94|3431
+== surface.walk outside the box (whole run): rows with max_above > 0.2, split by a Flying-flag spline
+walk_rows|samples|fly_samples|rows_above_gt02|rows_above_gt02_no_fly|max_above
+127|12010|7864|12|0|1.14
