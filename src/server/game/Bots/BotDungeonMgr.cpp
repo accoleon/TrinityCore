@@ -4836,7 +4836,7 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
             bot->SetInCombatWith(target);
     }
 
-    bot->SetInFront(target);
+    BotAI::FaceForAction(bot, target);
 
     if (movementOverridden || bot->IsWithinMeleeRange(target))
         return;

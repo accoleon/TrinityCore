@@ -397,12 +397,19 @@ BotAI::BotAI(Player* player) : PlayerAI(player), _rotationState(std::make_unique
 BotAI::~BotAI()
 {
     // Item 1020: an AI replaced while a facing hold is up must not leave the player's facing frozen.
-    if (_faceHold.Active && me)
+    if ((_faceHold.Active || _combatFacing.Focusing) && me)
         me->ClearUnitState(UNIT_STATE_FOCUSING);
 }
 
 void BotAI::UpdateAI(uint32 diff)
 {
+    // Item 1058: the combat facing controller runs last, on every return path below, so the facing
+    // it sets is the one `Player::Update`'s `DoMeleeAttackIfReady` reads right after this tick.
+    struct CombatFacingTail
+    {
+        BotAI* Ai;
+        ~CombatFacingTail() { Ai->UpdateCombatFacing(); }
+    } const combatFacingTail{ this };
     // Item 1020: the facing hold of a cast in progress, first: it re-faces the target before any
     // layer reads the bot's facing and releases a hold whose cast is gone (the bot left the world).
     UpdateFaceHold();
@@ -445,7 +452,10 @@ void BotAI::UpdateAI(uint32 diff)
     // movement is overridden because a corpse's movement belongs to its recovery,
     // never to the run.
     if (!me->IsAlive())
+    {
+        BotCastSiteScope const castSite(BotCastSite::Dungeon);
         sBotDungeonMgr->UpdateBot(me, diff, true);
+    }
 
     // Corpse recovery is goal-independent: a dead/ghost bot must come back
     // before any other behaviour can run. Without this a bot that dies while
@@ -561,7 +571,10 @@ void BotAI::UpdateAI(uint32 diff)
     // step cannot consume the global cooldown immediately before the taunt.
     // Everywhere else the class rotation still precedes goal execution.
     if (!inInstance)
+    {
+        BotCastSiteScope const castSite(BotCastSite::Rotation);
         sBotRotationMgr->UpdateBot(me, diff);
+    }
     if (!inInstance)
     {
         _instancePartyState = -1;
@@ -579,6 +592,7 @@ void BotAI::UpdateAI(uint32 diff)
         // or the state turning to `finished-dungeon`) - the run's summary line is
         // written when its last member has left. Inside the instance the run
         // controller is called below, after the party layer.
+        BotCastSiteScope const castSite(BotCastSite::Dungeon);
         sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
     }
 
@@ -597,6 +611,7 @@ void BotAI::UpdateAI(uint32 diff)
             UpdateQuestingAssist(questingAssist);
             // A no-op while the route is held (the manager returns before it can
             // move the bot, skip a step or write the cursor).
+            BotCastSiteScope const castSite(BotCastSite::Quest);
             sBotQuestMgr->UpdateBot(me, diff);
         }
 
@@ -608,7 +623,10 @@ void BotAI::UpdateAI(uint32 diff)
             // and moves the puller - it comes after the party layer on purpose,
             // so a hazard escape that consumed this tick is not stomped by the
             // puller's own chase.
-            sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
+            {
+                BotCastSiteScope const castSite(BotCastSite::Dungeon);
+                sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
+            }
 
             // Roadmap item 221: the *strategy* owns the out-of-melee rule now.
             // A tank whose strategy compiles no out-of-melee rotation skips its
@@ -617,6 +635,7 @@ void BotAI::UpdateAI(uint32 diff)
             // engage and the gap closers - Voidspark's - keeps running and closes
             // the distance itself. The manager applies it, so the rule is one
             // place with the rotation that answers it.
+            BotCastSiteScope const castSite(BotCastSite::Rotation);
             sBotRotationMgr->UpdateBot(me, diff);
         }
         else
@@ -2454,7 +2473,7 @@ bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
 
     // Auto-attack only swings inside a 120-degree frontal arc, and MoveChase
     // only turns the bot while it is moving, so keep facing the target.
-    me->SetInFront(target);
+    FaceForAction(me, target);
 
     // Roadmap item 152: where it stands is the role's business. Until this, every
     // assisting member - the tank, a mage, the healer - was closed to the same
@@ -5175,5 +5194,358 @@ void BotAI::UpdateFaceHold()
     {
         _faceHold.RestorePending = false;
         RestoreFaceHoldChase();
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Item 1058: combat facing for every bot.
+//
+// Measurement: a swing refused for facing (`Unit::DoMeleeAttackIfReady`'s 120-degree arc) is one
+// `swing_bad_facing` episode per run of refusals; a cast refused with UNIT_NOT_INFRONT / NOT_INFRONT
+// is one `facing_refused` line naming the bot layer that started it (`BotCastSiteScope`).
+//
+// The controller: a bot in combat with a victim (or a current cast whose target must be in front)
+// keeps that target in front. Standing, it is re-faced on the server each tick and observers get a
+// facing-only spline when the facing moved more than `BOT_COMBAT_FACING_PACKET_DEG` since the last one
+// (never while a cast runs: the spline's MOVEMENTFLAG_FORWARD would read as moving to the cast's
+// update). Moving with the target within 90 degrees of its heading, it holds UNIT_STATE_FOCUSING
+// (`Unit::UpdateSplinePosition` then keeps the server facing) and is re-faced each tick - the chase's
+// own spline already carries `SetFacing(target)` for observers. Moving away (more than 90 degrees),
+// it does not backpedal: it releases the focus and faces its path (item 1020's rule), counting the
+// yield. While item 1020's hold runs, the hold owns the focus.
+//
+// The observer packet is a zero-length `MoveSplineInit` with a facing angle (what
+// `Unit::SetFacingToPoint` launches), not `MotionMaster::MoveFace`: that adds an
+// `ImmediateMovementGenerator` whose `DirectAdd` deactivates the active chase (re-initialised on the
+// next motion update, dropping its target position and path), and not SMSG_MOVE_UPDATE: a bot has no
+// client, so its `m_movementInfo` position and time are not kept and would place it wrongly.
+// ---------------------------------------------------------------------------------------------
+
+namespace
+{
+    thread_local BotCastSite tlCastSite = BotCastSite::Other;
+    constexpr float BOT_COMBAT_FACING_PACKET_DEG = 10.0f;   // observer packet tolerance
+    constexpr float BOT_COMBAT_FACING_MAX_DIST = 60.0f;     // a target further off is not faced
+
+    char const* BotCastSiteName(BotCastSite site)
+    {
+        switch (site)
+        {
+            case BotCastSite::Rotation:  return "rotation";
+            case BotCastSite::Quest:     return "quest";
+            case BotCastSite::Dungeon:   return "dungeon";
+            case BotCastSite::Resurrect: return "resurrect";
+            case BotCastSite::Assist:    return "assist";
+            default:                     return "other";
+        }
+    }
+
+    BotAI* BotAIOfPlayerUnit(Unit const* unit)
+    {
+        if (!unit || unit->GetTypeId() != TYPEID_PLAYER)
+            return nullptr;
+        Player const* const bot = unit->ToPlayer();
+        if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
+            return nullptr;
+        return dynamic_cast<BotAI*>(const_cast<Player*>(bot)->GetAI());
+    }
+}
+
+BotCastSiteScope::BotCastSiteScope(BotCastSite site) : _prev(tlCastSite) { tlCastSite = site; }
+BotCastSiteScope::~BotCastSiteScope() { tlCastSite = _prev; }
+BotCastSite BotCastSiteScope::Current() { return tlCastSite; }
+
+void BotAI::NoteCastPrepared(Spell const* spell)
+{
+    BotAI* const ai = BotAIOfCaster(spell);
+    if (!ai)
+        return;
+    BotCastSite const site = BotCastSiteScope::Current();
+    if (spell->GetCurrentContainer() == CURRENT_AUTOREPEAT_SPELL || spell->IsAutoRepeat())
+    {
+        // The repeats `Unit::_UpdateAutoRepeatSpell` prepares run outside any scope: keep the starter's.
+        if (site != BotCastSite::Other)
+            ai->_autoRepeatSite = site;
+    }
+    else
+    {
+        ai->_castSiteCastId = spell->m_castId;
+        ai->_castSite = site;
+    }
+    if (spell->GetCastTime() > 0)
+        NoteFacingCastStart(spell);
+}
+
+void BotAI::NoteFacingRefusal(Spell const* spell, uint32 result, char const* phase)
+{
+    if (result != SPELL_FAILED_UNIT_NOT_INFRONT && result != SPELL_FAILED_NOT_INFRONT)
+        return;
+    BotAI* const ai = BotAIOfCaster(spell);
+    if (!ai)
+        return;
+    Player* const bot = ai->me;
+    BotCastSite site = BotCastSiteScope::Current();
+    if (!strcmp(phase, "autorepeat") || (site == BotCastSite::Other && spell->IsAutoRepeat()))
+        site = ai->_autoRepeatSite;
+    else if (!strcmp(phase, "end"))
+        site = ai->_castSiteCastId == spell->m_castId ? ai->_castSite : BotCastSite::Other;
+    Unit* const target = spell->m_targets.GetUnitTarget();
+    float const angleDeg = target && target != bot ? AngleOffDeg(bot->GetAbsoluteAngle(target), bot->GetOrientation()) : -1.0f;
+    bool const moving = bot->isMoving() || !bot->movespline->Finalized();
+    uint32 const motion = uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE));
+    char const* const resultName = result == SPELL_FAILED_UNIT_NOT_INFRONT ? "UNIT_NOT_INFRONT" : "NOT_INFRONT";
+    TC_LOG_INFO("bots", "Bot '{}' facing_refused: spell {} result {} phase {} site {} target '{}' entry {} angle_deg {:.0f} distance {:.1f} moving {} motion {} focusing {} face_hold {} controller {} class {} spec {}",
+        bot->GetName(), spell->GetSpellInfo()->Id, resultName, phase, BotCastSiteName(site), target ? target->GetName() : std::string("-"),
+        target ? target->GetEntry() : 0, angleDeg, target ? bot->GetDistance(target) : -1.0f, moving ? 1 : 0, motion,
+        bot->HasUnitState(UNIT_STATE_FOCUSING) ? 1 : 0, ai->_faceHold.Active ? 1 : 0, ai->_combatFacing.Engaged ? 1 : 0,
+        uint32(bot->GetClass()), uint32(bot->GetPrimarySpecialization()));
+    BotEvent("Combat", "facing", "cast_refused").Bot(bot).UInt("spell", spell->GetSpellInfo()->Id).Str("result", resultName)
+        .Str("phase", phase).Str("site", BotCastSiteName(site)).Str("target", target ? target->GetName() : std::string("-"))
+        .UInt("entry", target ? target->GetEntry() : 0).Real("angle_deg", angleDeg).Bool("moving", moving).UInt("motion", motion)
+        .Bool("controller", ai->_combatFacing.Engaged).UInt("spec", uint32(bot->GetPrimarySpecialization())).Emit();
+}
+
+void BotAI::FaceForAction(Player* bot, WorldObject const* target)
+{
+    if (!bot || !target || target == bot)
+        return;
+    if (bot->HasUnitState(UNIT_STATE_LOST_CONTROL | UNIT_STATE_ROTATING))
+        return;
+    if (BotAI* const ai = BotAIOfPlayerUnit(bot))
+    {
+        // Item 1020's held cast keeps its own target in front; nothing else turns the bot off it.
+        if (ai->_faceHold.Active && ai->_faceHold.Target != target->GetGUID())
+            return;
+        bot->SetOrientation(bot->GetAbsoluteAngle(target));
+        return;
+    }
+    bot->SetInFront(target);
+}
+
+void BotAI::NoteSwingResult(Unit* attacker, uint8 attType, int32 err)
+{
+    BotAI* const ai = BotAIOfPlayerUnit(attacker);
+    if (!ai)
+        return;
+    Player* const bot = ai->me;
+    Unit* const victim = bot->GetVictim();
+    SwingFacing& ep = ai->_swingFacing;
+    if (ep.Active && (!victim || victim->GetGUID() != ep.Victim))
+        ai->EndSwingFacing("victim_change");
+    if (err < 0)
+    {
+        if (ep.Active)
+            ai->EndSwingFacing("accepted");
+        return;
+    }
+    if (err != int32(AttackSwingErr::BadFacing) || !victim)
+        return;
+    float const angleDeg = AngleOffDeg(bot->GetAbsoluteAngle(victim), bot->GetOrientation());
+    if (!ep.Active)
+    {
+        ep = SwingFacing();
+        ep.Active = true;
+        ep.Victim = victim->GetGUID();
+        ep.VictimName = victim->GetName();
+        ep.Entry = victim->GetEntry();
+        ep.StartMs = getMSTime();
+        ep.AngleDeg = angleDeg;
+        ep.Moving = bot->isMoving() || !bot->movespline->Finalized();
+        MotionMaster* const motion = bot->GetMotionMaster();
+        ep.Motion = uint32(motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE));
+        ep.Behind = ai->_meleeChaseBehind && ai->_meleeChaseGenerator
+            && static_cast<MovementGenerator const*>(ai->_meleeChaseGenerator) == motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+        ep.Controller = ai->_combatFacing.Engaged;
+    }
+    ++ep.Refused;
+    if (attType == OFF_ATTACK)
+        ++ep.OffHand;
+    if (angleDeg > ep.MaxAngleDeg)
+        ep.MaxAngleDeg = angleDeg;
+}
+
+void BotAI::EndSwingFacing(char const* outcome)
+{
+    if (!_swingFacing.Active)
+        return;
+    SwingFacing const ep = _swingFacing;
+    _swingFacing.Active = false;
+    uint32 const durationMs = getMSTimeDiff(ep.StartMs, getMSTime());
+    TC_LOG_INFO("bots", "Bot '{}' swing_bad_facing: target '{}' entry {} angle_deg {:.0f} max_angle_deg {:.0f} duration_ms {} refused {} off_hand {} moving {} motion {} melee_behind {} controller {} outcome {} class {} spec {}",
+        me->GetName(), ep.VictimName, ep.Entry, ep.AngleDeg, ep.MaxAngleDeg, durationMs, ep.Refused, ep.OffHand, ep.Moving ? 1 : 0,
+        ep.Motion, ep.Behind ? 1 : 0, ep.Controller ? 1 : 0, outcome, uint32(me->GetClass()), uint32(me->GetPrimarySpecialization()));
+    BotEvent("Combat", "facing", "swing_bad_facing").Bot(me).Str("target", ep.VictimName).UInt("entry", ep.Entry)
+        .Real("angle_deg", ep.AngleDeg).Real("max_angle_deg", ep.MaxAngleDeg).UInt("duration_ms", durationMs).UInt("refused", ep.Refused)
+        .UInt("off_hand", ep.OffHand).Bool("moving", ep.Moving).UInt("motion", ep.Motion).Bool("melee_behind", ep.Behind)
+        .Bool("controller", ep.Controller).Str("outcome", outcome).UInt("spec", uint32(me->GetPrimarySpecialization())).Emit();
+}
+
+void BotAI::SendFacingToObservers(float angle)
+{
+    Movement::MoveSplineInit init(me);
+    init.MoveTo(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), false);
+    if (me->GetTransport())
+        init.DisableTransportPathTransformations();
+    init.SetFacing(angle);
+    init.Launch();
+}
+
+void BotAI::ReleaseCombatFacing(char const* why)
+{
+    if (_combatFacing.Focusing)
+    {
+        // Item 1020's hold may have taken the state over meanwhile: it keeps it.
+        if (!_faceHold.Active)
+            me->ClearUnitState(UNIT_STATE_FOCUSING);
+        _combatFacing.Focusing = false;
+    }
+    if (!_combatFacing.Engaged)
+        return;
+    CombatFacing const cf = _combatFacing;
+    _combatFacing = CombatFacing();
+    TC_LOG_INFO("bots", "Bot '{}' combat_facing_end: why {} held_ms {} packets {} skipped_casting {} stationary_ticks {} forward_ticks {} yields {} hold_ticks {} targets {} class {} spec {}",
+        me->GetName(), why, getMSTimeDiff(cf.StartMs, getMSTime()), cf.Packets, cf.SkippedCasting, cf.StationaryTicks, cf.ForwardTicks,
+        cf.Yields, cf.HoldTicks, cf.Targets, uint32(me->GetClass()), uint32(me->GetPrimarySpecialization()));
+    BotEvent("Combat", "facing", "controller_end").Bot(me).Str("why", why).UInt("held_ms", getMSTimeDiff(cf.StartMs, getMSTime()))
+        .UInt("packets", cf.Packets).UInt("skipped_casting", cf.SkippedCasting).UInt("stationary_ticks", cf.StationaryTicks)
+        .UInt("forward_ticks", cf.ForwardTicks).UInt("yields", cf.Yields).UInt("hold_ticks", cf.HoldTicks).UInt("targets", cf.Targets)
+        .UInt("spec", uint32(me->GetPrimarySpecialization())).Emit();
+}
+
+void BotAI::UpdateCombatFacing()
+{
+    char const* why = nullptr;
+    Unit* target = nullptr;
+    if (!me->IsInWorld())
+        why = "not_in_world";
+    else if (!me->IsAlive())
+        why = "death";
+    else if (!me->IsInCombat())
+        why = "combat_end";
+    else if (!sConfigMgr->GetBoolDefault("Bot.Combat.FacingController", true, true))
+        why = "off";
+    else if (me->IsBeingTeleported())
+        why = "teleport";
+    else if (me->HasUnitState(UNIT_STATE_LOST_CONTROL))
+        why = "lost_control";
+    else if (me->GetVehicle())
+        why = "vehicle";
+    else if (me->IsInFlight() || me->HasUnitState(UNIT_STATE_IN_FLIGHT))
+        why = "flight";
+    else
+    {
+        target = me->GetVictim();
+        if (!target)
+        {
+            for (CurrentSpellTypes slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+                if (Spell const* const spell = me->GetCurrentSpell(slot))
+                    if (spell->GetSpellInfo()->FacingCasterFlags & SPELL_FACING_FLAG_INFRONT)
+                        if ((target = spell->m_targets.GetUnitTarget()))
+                            break;
+        }
+        if (!target)
+            why = "no_target";
+        else if (target == me || !target->IsInWorld() || target->GetMap() != me->GetMap() || !target->IsAlive()
+            || me->GetExactDist2d(target) > BOT_COMBAT_FACING_MAX_DIST)
+            why = "target_gone";
+    }
+
+    // A swing episode open at the combat's end (or the bot's death, a teleport) ends with it.
+    if (_swingFacing.Active && (!me->IsInWorld() || !me->IsAlive() || !me->IsInCombat()))
+        EndSwingFacing("combat_end");
+
+    if (why)
+    {
+        ReleaseCombatFacing(why);
+        return;
+    }
+
+    if (!_combatFacing.Engaged)
+    {
+        _combatFacing = CombatFacing();
+        _combatFacing.Engaged = true;
+        _combatFacing.StartMs = getMSTime();
+        _combatFacing.Target = target->GetGUID();
+    }
+    else if (_combatFacing.Target != target->GetGUID())
+    {
+        _combatFacing.Target = target->GetGUID();
+        ++_combatFacing.Targets;
+    }
+
+    // Item 1020's held cast owns the facing and the focus until it ends.
+    if (_faceHold.Active)
+    {
+        _combatFacing.Focusing = false;
+        _combatFacing.SentAngle = -100.0f;
+        ++_combatFacing.HoldTicks;
+        return;
+    }
+
+    float const bearing = me->GetAbsoluteAngle(target);
+    float heading = -1.0f;
+    {
+        Movement::MoveSpline const* const spline = me->movespline.get();
+        if (spline && spline->Initialized() && !spline->Finalized() && !spline->onTransport)
+        {
+            G3D::Vector3 const& dest = spline->FinalDestination();
+            if (me->GetExactDist2d(dest.x, dest.y) >= 0.2f)
+                heading = AngleOffDeg(spline->ComputePosition().orientation, bearing);
+        }
+    }
+
+    if (heading < 0.0f)
+    {
+        // Standing: no spline turns the bot, so no focus is needed (and a held focus would stop the
+        // chase from backing a ranged bot off - `ChaseMovementGenerator::Update`).
+        if (_combatFacing.Focusing)
+        {
+            me->ClearUnitState(UNIT_STATE_FOCUSING);
+            _combatFacing.Focusing = false;
+        }
+        _combatFacing.Yielding = false;
+        ++_combatFacing.StationaryTicks;
+        if (me->HasUnitState(UNIT_STATE_ROTATING | UNIT_STATE_FOCUSING))
+            return;
+        me->SetOrientation(bearing);
+        if (_combatFacing.SentAngle < -10.0f || AngleOffDeg(bearing, _combatFacing.SentAngle) > BOT_COMBAT_FACING_PACKET_DEG)
+        {
+            if (me->HasUnitState(UNIT_STATE_CASTING) || me->GetCurrentSpell(CURRENT_GENERIC_SPELL) || me->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+                ++_combatFacing.SkippedCasting;
+            else
+            {
+                SendFacingToObservers(bearing);
+                _combatFacing.SentAngle = bearing;
+                ++_combatFacing.Packets;
+            }
+        }
+        return;
+    }
+
+    _combatFacing.SentAngle = -100.0f;
+    if (heading <= 90.0f)
+    {
+        if (!me->HasUnitState(UNIT_STATE_FOCUSING))
+        {
+            me->AddUnitState(UNIT_STATE_FOCUSING);
+            _combatFacing.Focusing = true;
+        }
+        _combatFacing.Yielding = false;
+        ++_combatFacing.ForwardTicks;
+        me->SetOrientation(bearing);
+        return;
+    }
+
+    // A backward move: no backpedal - the bot faces its path.
+    if (_combatFacing.Focusing)
+    {
+        me->ClearUnitState(UNIT_STATE_FOCUSING);
+        _combatFacing.Focusing = false;
+        me->SetOrientation(me->movespline->ComputePosition().orientation);
+    }
+    if (!_combatFacing.Yielding)
+    {
+        _combatFacing.Yielding = true;
+        ++_combatFacing.Yields;
     }
 }

@@ -2324,7 +2324,11 @@ void Unit::DoMeleeAttackIfReady()
             setAttackTimer(BASE_ATTACK, 100);
 
         if (Player* attackerPlayer = ToPlayer())
+        {
             attackerPlayer->SetAttackSwingError(autoAttackError);
+            // Item 1058: a bot's swing check, for its bad-facing episodes.
+            BotAI::NoteSwingResult(this, uint8(BASE_ATTACK), autoAttackError ? int32(*autoAttackError) : -1);
+        }
     }
 
     if (!IsInFeralForm() && haveOffhandWeapon() && isAttackReady(OFF_ATTACK))
@@ -2342,6 +2346,10 @@ void Unit::DoMeleeAttackIfReady()
         }
         else
             setAttackTimer(OFF_ATTACK, 100);
+
+        // Item 1058: the off hand's swing check (the core sends it no swing error).
+        if (GetTypeId() == TYPEID_PLAYER)
+            BotAI::NoteSwingResult(this, uint8(OFF_ATTACK), autoAttackError ? int32(*autoAttackError) : -1);
     }
 }
 
@@ -3140,6 +3148,9 @@ void Unit::_UpdateAutoRepeatSpell()
         SpellCastResult result = m_currentSpells[CURRENT_AUTOREPEAT_SPELL]->CheckCast(true);
         if (result != SPELL_CAST_OK)
         {
+            // Item 1058: a bot's autorepeat shot refused for facing.
+            if (GetTypeId() == TYPEID_PLAYER)
+                BotAI::NoteFacingRefusal(m_currentSpells[CURRENT_AUTOREPEAT_SPELL], result, "autorepeat");
             if (!autoRepeatSpellInfo->IsAutoShot())
                 InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
             else if (GetTypeId() == TYPEID_PLAYER)

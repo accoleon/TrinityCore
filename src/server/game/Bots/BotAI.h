@@ -30,7 +30,32 @@
 class Player;
 class Spell;
 class Unit;
+class WorldObject;
 struct BotRotationState;
+
+/// Item 1058: the bot code path a cast was started from, tagged by a `BotCastSiteScope` around
+/// each layer's update, so a facing refusal (`BotAI::NoteFacingRefusal`) names its site.
+/// Thread-local: the tag lives for the duration of the scoped call.
+enum class BotCastSite : uint8
+{
+    Other     = 0,   // no scope: a core path (an autorepeat shot, a trigger) or an untagged layer
+    Rotation  = 1,   // BotRotationMgr::UpdateBot
+    Quest     = 2,   // BotQuestMgr::UpdateBot (quest items, spell clicks, emotes)
+    Dungeon   = 3,   // BotDungeonMgr::UpdateBot
+    Resurrect = 4,   // the rotation's resurrection of a dead party member
+    Assist    = 5,   // BotAI's party assist / combat posture
+};
+
+struct TC_GAME_API BotCastSiteScope
+{
+    explicit BotCastSiteScope(BotCastSite site);
+    ~BotCastSiteScope();
+    BotCastSiteScope(BotCastSiteScope const&) = delete;
+    BotCastSiteScope& operator=(BotCastSiteScope const&) = delete;
+    static BotCastSite Current();
+private:
+    BotCastSite _prev;
+};
 
 /// PlayerAI-driven controller for a server-side bot.
 ///
@@ -140,6 +165,24 @@ public:
     /// Item 1020: `Spell::_cast` is about to run the cast-end checks: a bot holding this cast's
     /// target in front that was teleported since its last AI tick is re-faced first.
     static void NoteFacingCastCheck(Spell const* spell);
+
+    /// Item 1058: one hand's melee swing check (`Unit::DoMeleeAttackIfReady`) for a player caster;
+    /// \a err is the `AttackSwingErr` (-1: the swing was accepted). A `BadFacing` opens a swing
+    /// bad-facing episode; the next accepted swing, a victim change or the combat's end closes it
+    /// with one `swing_bad_facing` line.
+    static void NoteSwingResult(Unit* attacker, uint8 attType, int32 err);
+    /// Item 1058: a bot's cast refused with SPELL_FAILED_UNIT_NOT_INFRONT or SPELL_FAILED_NOT_INFRONT.
+    /// \a phase is `start` (`Spell::prepare`), `end` (`Spell::_cast`'s cast-end check) or `autorepeat`
+    /// (`Unit::_UpdateAutoRepeatSpell`); any other result or a non-bot caster returns at once.
+    static void NoteFacingRefusal(Spell const* spell, uint32 result, char const* phase);
+    /// Item 1058: `Spell::prepare` started a bot's cast: records the cast site the cast-end check and
+    /// the autorepeat shots name, then runs item 1020's `NoteFacingCastStart`.
+    static void NoteCastPrepared(Spell const* spell);
+    /// Item 1058: turns \a bot toward \a target for an action (a cast, the assist's swing): the
+    /// `SetInFront` the bot code used, past the combat facing controller's UNIT_STATE_FOCUSING. Still
+    /// refused under LOST_CONTROL / ROTATING and, while item 1020's hold runs, toward any unit but the
+    /// held cast's target.
+    static void FaceForAction(Player* bot, WorldObject const* target);
 
 public:
     /// Item 512: this bot's open fight record (owned by its map thread; BotFightMgr).
@@ -643,6 +686,54 @@ private:
         float RestoreAngle = 0.0f, RestoreAngleTol = 0.0f;
     };
     FaceHold _faceHold;
+
+    /// Item 1058: the swing bad-facing episode open on the bot's melee swing (`NoteSwingResult`).
+    struct SwingFacing
+    {
+        bool Active = false;
+        ObjectGuid Victim;
+        std::string VictimName;
+        uint32 Entry = 0;
+        uint32 StartMs = 0;
+        uint32 Refused = 0;           // refused swing checks, both hands
+        uint32 OffHand = 0;           // ... of them the off hand's
+        float AngleDeg = 0.0f;        // the victim off the bot's facing at the first refusal
+        float MaxAngleDeg = 0.0f;
+        bool Moving = false;          // the bot was moving at the first refusal
+        uint32 Motion = 0;            // the active movement generator type then
+        bool Behind = false;          // item 767's melee-behind chase was the active one
+        bool Controller = false;      // the combat facing controller was engaged then
+    };
+    SwingFacing _swingFacing;
+    void EndSwingFacing(char const* outcome);
+    /// Item 1058: the cast site of the bot's last prepared generic cast, and of its autorepeat spell.
+    ObjectGuid _castSiteCastId;
+    BotCastSite _castSite = BotCastSite::Other;
+    BotCastSite _autoRepeatSite = BotCastSite::Other;
+
+    /// Item 1058: the combat facing controller (`UpdateCombatFacing`).
+    struct CombatFacing
+    {
+        bool Engaged = false;
+        bool Focusing = false;        // the controller (not item 1020's hold) holds UNIT_STATE_FOCUSING
+        bool Yielding = false;        // a backward move is under way: the bot faces its path
+        ObjectGuid Target;
+        uint32 StartMs = 0;
+        float SentAngle = -100.0f;    // the facing the last observer packet sent; -100 = unknown (a move since)
+        uint32 Packets = 0;           // observer facing packets sent (stationary re-faces)
+        uint32 SkippedCasting = 0;    // re-faces the packet waited on a cast for
+        uint32 StationaryTicks = 0;
+        uint32 ForwardTicks = 0;      // moving with the target within 90 degrees of the heading: held in front
+        uint32 Yields = 0;            // backward moves yielded to (faced the path)
+        uint32 HoldTicks = 0;         // ticks item 1020's hold owned the facing
+        uint32 Targets = 0;           // target changes
+    };
+    CombatFacing _combatFacing;
+    /// Runs at the end of every `UpdateAI` (all its return paths).
+    void UpdateCombatFacing();
+    void ReleaseCombatFacing(char const* why);
+    /// One facing-only spline at the bot's position (SMSG_ON_MONSTER_MOVE with a facing angle).
+    void SendFacingToObservers(float angle);
     void StartFaceHold(Spell const* spell, Unit* target);
     void ReleaseFaceHold(char const* outcome);
     /// Adds the bot's move since the last sample, projected on its facing (the target bearing the hold
