@@ -247,6 +247,8 @@ public:
     bool GroupClaimed(ObjectGuid party, uint64 mapKey, uint32 nowMs) const;
     /// First time (ms) the party has had \a count >= \a members deadly members in a row; 0 when it does not.
     uint32 NoteGroupDeadly(ObjectGuid party, uint64 mapKey, bool reached, uint32 nowMs);
+    /// The time (ms) a condition named \a key has held since, 0 when it does not hold (it lapses 1.5 s after it was last on).
+    uint32 NoteSince(std::string const& key, bool on, uint32 nowMs);
     /// A cast follow-up: whether the member(s) really fell below the floor or died within the horizon.
     void AddWatch(char const* kind, std::vector<std::pair<ObjectGuid, std::string>> members, std::string const& by, uint32 spell, uint32 nowMs,
         std::string const& note);
@@ -307,6 +309,7 @@ private:
     std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlySince;
     std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlyLastMs;
     std::map<std::string, uint32> _throttle;
+    std::map<std::string, std::pair<uint32, uint32>> _since;   // key -> (first on, last on)
     mutable std::mutex _lock;
     std::map<CacheKey, Fight> _fights;
     struct HealEvent { uint32 Ms; uint64 Amount; };

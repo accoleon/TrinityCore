@@ -436,6 +436,26 @@ uint32 BotTimeline::NoteGroupDeadly(ObjectGuid party, uint64 mapKey, bool reache
     return 0;
 }
 
+uint32 BotTimeline::NoteSince(std::string const& key, bool on, uint32 nowMs)
+{
+    std::lock_guard<std::mutex> lock(_lock);
+    auto itr = _since.find(key);
+    if (on)
+    {
+        if (itr == _since.end() || nowMs - itr->second.second >= 1500)
+            itr = _since.insert_or_assign(key, std::make_pair(nowMs ? nowMs : 1, nowMs)).first;
+        itr->second.second = nowMs;
+        if (_since.size() > 4000)
+            _since.clear();
+        return itr->second.first;
+    }
+    if (itr != _since.end() && nowMs - itr->second.second < 1500)
+        return itr->second.first;
+    if (itr != _since.end())
+        _since.erase(itr);
+    return 0;
+}
+
 bool BotTimeline::Throttle(std::string const& key, uint32 nowMs, uint32 periodMs)
 {
     std::lock_guard<std::mutex> lock(_lock);
