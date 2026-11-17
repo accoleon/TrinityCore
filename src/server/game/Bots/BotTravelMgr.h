@@ -54,10 +54,13 @@ enum class BotMoveOutcome : uint8 { Arrived, Flying, Walking, Holding };
 enum class BotArriveMetric : uint8 { Reach, Horizontal };
 
 /// The walk watchdog's rule, shared by the routed walk hop (BotTravelMgr::UpdateRoutedTrip) and the step's trip-less walk
-/// (BotQuestMgr::MoveToArriving, item 1051): a walk whose progress measure (BotTravelMgr::ReadWalkProgress: the 3D
-/// distance on the target's floor, the navmesh path left off it) does not drop by ROUTED_WALK_PROGRESS_YD within
-/// ROUTED_WALK_STALL_MS (out of combat) is stuck; a tick ROUTED_WALK_GAP_MS after the previous one means another layer
-/// drove the bot meanwhile and the watchdog restarts from where the bot is (item 814). The path left is read at most every
+/// (BotQuestMgr::MoveToArriving, item 1051): a walk none of whose progress measures (BotTravelMgr::ReadWalkProgress: the
+/// 3D distance always, the navmesh path left while the bot is off the target's floor) drops by ROUTED_WALK_PROGRESS_YD
+/// below its own best within ROUTED_WALK_STALL_MS (out of combat) is stuck (BotTravelMgr::NoteWalkProgress); a tick
+/// ROUTED_WALK_GAP_MS after the previous one means another layer drove the bot meanwhile and the watchdog restarts from
+/// where the bot is (item 814). A leg that leads away from the target on purpose (BotSteer::Issue::AwayLeg: a nav link's
+/// mouth, the polygon-capped prefix of the way out of a mine) counts the bot moving as progress, for
+/// ROUTED_NAV_LINK_WINDOW_MS from the walk's first such leg. The path left is read at most every
 /// ROUTED_WALK_PATH_LEFT_MS per walk, and at most every ROUTED_WALK_PATH_RETARGET_MS when the target moved.
 namespace BotRoutedWalk
 {
@@ -66,17 +69,23 @@ namespace BotRoutedWalk
     constexpr uint32 ROUTED_WALK_GAP_MS = 3000;
     constexpr uint32 ROUTED_WALK_PATH_LEFT_MS = 3000;
     constexpr uint32 ROUTED_WALK_PATH_RETARGET_MS = 1000;
+    // Item 967: within one walk, the away-leg rule (progress = moving, an away leg restarts the watchdog) holds this long
+    // from the walk's first away leg; past it, the distance rule and ROUTED_WALK_STALL_MS stop a bot that keeps planning
+    // such legs or circles wider than ROUTED_WALK_PROGRESS_YD.
+    constexpr uint32 ROUTED_NAV_LINK_WINDOW_MS = 120000;
 }
 
-/// A walk watchdog's reading cache (BotTravelMgr::ReadWalkProgress): the navmesh path left to the target it was read
-/// for and when, and the measure the watchdog's best value was taken in (`d3`, `path`, `d3_nopath`).
+/// A walk watchdog's reading cache and bests (BotTravelMgr::ReadWalkProgress, NoteWalkProgress): the navmesh path left to
+/// the target it was read for and when; the lowest 3D distance and the lowest path left at the watchdog's progress ticks
+/// (BestD3 0 = not measured, BestPath -1 = no path reading yet).
 struct BotWalkGauge
 {
     bool HasPath = false;
     float X = 0.0f, Y = 0.0f, Z = 0.0f;
     float PathLeft = -1.0f;
     uint32 PathMs = 0;
-    char const* BestKind = "";
+    float BestD3 = 0.0f;
+    float BestPath = -1.0f;
 };
 
 /// The executor of BotRouter's trips (docs/librover-port.md): runs a routed trip hop by hop (StartTrip, UpdateTrip,
@@ -183,6 +192,9 @@ public:
         bool InAir = false;
     };
     static TargetMeasure Measure(Unit const* bot, float x, float y, float z);
+    /// Measure's D3 alone (the straight-line distance from the bot to the point), without its floor and air reads: the
+    /// bot side of BotSteer's gain tests.
+    static float Distance3D(Unit const* bot, float x, float y, float z);
     /// The navmesh walk left from \a bot to (x, y, z): the length of PathGenerator's path plus the straight gap from its
     /// last point to the point (a path cut at a seam or at the polygon cap). Negative when no path starts at the bot
     /// (no polygon under it, a shortcut line).
@@ -202,6 +214,15 @@ public:
         char const* Kind = "d3";
     };
     static WalkProgress ReadWalkProgress(Unit const* bot, float x, float y, float z, uint32 now, BotWalkGauge& gauge);
+    /// The walk watchdog's bests restart from this reading: the 3D distance, and the path left when the reading has one.
+    static void RestartWalkBest(BotWalkGauge& gauge, WalkProgress const& p);
+    /// The walk watchdog's progress test: the 3D distance dropped ROUTED_WALK_PROGRESS_YD below its best, or the path left
+    /// (while the reading has one) below its own. A switch between the two measures (the bot stepping onto or off the
+    /// target's floor) is no progress by itself, and a bot circling across the floor band lowers neither best. On progress
+    /// each best takes the reading's value when lower; the first path reading after none is that best's start.
+    static bool NoteWalkProgress(BotWalkGauge& gauge, WalkProgress const& p);
+    /// The best of the measure the reading is in (the rows' `best`): the path best for a path reading, else the 3D one.
+    static float WalkBestInUse(BotWalkGauge const& gauge, WalkProgress const& p);
     /// Item 1059: \a bot is in the air - flying (an air leg sets MOVEMENTFLAG_FLYING), on a taxi flight, or falling. A
     /// transported or vehicle-seated bot is not.
     static bool InAir(Unit const* bot);
@@ -452,14 +473,14 @@ struct BotTravelTrip
     bool NoTravel = false;
     bool EdgeResolved = false;              // EdgeHop holds the current edge hop
     WorldLocation ActionPos;                // where the bot stood when the edge hop's action ran
-    float WalkBest = 0.0f;                  // a walk hop's best progress measure to its Dst so far (ReadWalkProgress; 0 = not measured)
-    BotWalkGauge WalkGauge;                 // its path-left cache and the measure WalkBest was taken in
+    float WalkBest = 0.0f;                  // a walk hop's best 3D distance to its Dst so far (WalkGauge.BestD3; 0 = not measured)
+    BotWalkGauge WalkGauge;                 // its path-left cache and its bests (NoteWalkProgress)
     uint32 WalkBestMs = 0;                  // when it last improved by ROUTED_WALK_PROGRESS_YD
     uint32 WalkTickMs = 0;                  // the walk executor's last tick (a gap = another layer had the bot)
     bool WalkHeld = false;                  // combat or a cast held the watchdog on the last tick
-    bool WalkNavLink = false;               // item 967: the last issued leg was a nav link's approach or hop
+    bool WalkNavLink = false;               // item 967: the last issued leg led away from the Dst on purpose (BotSteer::Issue::AwayLeg)
     float WalkAnchorX = 0.0f, WalkAnchorY = 0.0f, WalkAnchorZ = 0.0f;   // item 967: where the bot stood when the watchdog last saw progress
-    uint32 WalkNavLinkSinceMs = 0;          // item 967: the hop's first nav link leg (ROUTED_NAV_LINK_WINDOW_MS runs from it)
+    uint32 WalkNavLinkSinceMs = 0;          // item 967: the hop's first away leg (ROUTED_NAV_LINK_WINDOW_MS runs from it)
     uint32 MountMs = 0;                     // the walk executor's last mount attempt (TryStartMount)
     bool MountIndoors = false;              // item 1066: the bot was indoors unmounted since its last mount attempt
     // Item 1023: a z-less walk hop's floor, chosen by the navmesh (FindMeshFloor) and kept for the rest of the hop.

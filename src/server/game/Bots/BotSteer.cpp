@@ -79,6 +79,11 @@ namespace
         bool AirLeg = false;            // item 931: the current leg is an air spline (EFFECT_MOTION_TYPE), not a MovePoint
         bool AirLand = false;           // its end lies on the ground or the water surface: the landing clears FLYING
         float AirEndX = 0.0f, AirEndY = 0.0f, AirEndZ = 0.0f;   // the air spline's last point
+        bool CapHas = false;            // CappedWayReaches's last answer for this target: whether the search reached it,
+        bool CapReached = false;        // from where, when, and the search's node count
+        float CapX = 0.0f, CapY = 0.0f, CapZ = 0.0f;
+        uint32 CapMs = 0;
+        int32 CapSearched = 0;
     };
 
     std::mutex StateLock;
@@ -105,7 +110,14 @@ namespace
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
     constexpr float FALL_OFFMESH_MIN_YD = 2.0f; // hovering this far above the ground and off the navmesh falls too
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
-    constexpr float FAR_PATH_GAIN_YD = 2.0f;    // item 967: a partial navmesh path a far leg walks ends this much closer (GainGap)
+    constexpr float FAR_PATH_GAIN_YD = 2.0f;    // item 967: a partial navmesh path a far leg walks ends this much closer (EndGap3D)
+    // A far leg's navmesh path cut at the polygon cap (MAX_PATH_LENGTH) whose end lies no nearer the target is walked when
+    // the navmesh connects the bot to the target (CappedWayReaches): its search budget, and how long and how near the
+    // bot's spot one answer is kept for the same target.
+    constexpr uint32 CAPPED_WAY_SEARCH_NODES = 8192;
+    constexpr uint32 CAPPED_WAY_SEARCH_POLYS = 2048;
+    constexpr uint32 CAPPED_WAY_KEEP_MS = 10000;
+    constexpr float CAPPED_WAY_KEEP_YD = 5.0f;
     constexpr float WALKABLE_GRADE = 2.75f;     // tan 70 deg, the steepest slope the mmaps generator keeps walkable
     // A direct leg whose path PathGenerator cut at its point limit (PATHFIND_SHORT: a detour far longer than the target's
     // distance - the stairs and floors of Greymane Manor around Queen Mia 36606) is planned again from where the bot
@@ -384,13 +396,51 @@ namespace
         return std::sqrt((end.x - x) * (end.x - x) + (end.y - y) * (end.y - y) + (end.z - z) * (end.z - z));
     }
 
-    // The gain measure every steer plan asks "does this path end nearer the target than the bot stands" with: the 3D gap
-    // on both sides - the bot's (BotTravelMgr::Measure's D3) against the path's navmesh end (PathGap). The nav link plan
-    // (its direct check and each far side), the far leg's navmesh path prefix and the bearing legs all use it, so no two
-    // of them disagree about one target on another floor (a link mouth and a path prefix taken in turn).
+    // The bot side of every steer gain test ("does this path end nearer the target than the bot stands"): the 3D distance
+    // (BotTravelMgr::Distance3D). The nav link plan (its direct check and each far side) sets it against the path's
+    // navmesh end (PathGap); the far leg's navmesh path prefix and the bearing legs against the path's last point
+    // (EndGap3D), as they always did in 2D - so no two of them disagree about one target on another floor (a link mouth
+    // and a path prefix taken in turn).
     float BotGap(Player const* bot, float x, float y, float z)
     {
-        return BotTravelMgr::Measure(bot, x, y, z).D3;
+        return BotTravelMgr::Distance3D(bot, x, y, z);
+    }
+
+    // How far from the target a path's last point lies (3D): the far leg's and the bearing legs' gain test (-1 when the
+    // path has no point).
+    float EndGap3D(Movement::PointsArray const& pts, float x, float y, float z)
+    {
+        return pts.empty() ? -1.0f : (pts.back() - G3D::Vector3(x, y, z)).length();
+    }
+
+    // A far leg's navmesh path cut at the polygon cap: Detour found a corridor longer than MAX_PATH_LENGTH and kept its
+    // first polygons, so the path ends where the cap fell - which can lie farther from the target than the bot stands
+    // when the way winds away first (out of Jangolode Mine at (-9845.1, 1393.1, 38.0) to Jimb "Candles" McHannigan 42498
+    // the corridor is 106 polygons and 440 yd for 113 yd of distance; its first 74 end at the mine's mouth, 204 yd from
+    // him, and every bearing leg's path ends there too). When a wider search of the same navmesh reaches the target's
+    // polygon from the bot, that prefix is the way, and the far leg walks it. One answer is kept per target for
+    // CAPPED_WAY_KEEP_MS within CAPPED_WAY_KEEP_YD of where it was asked.
+    bool CappedWayReaches(Player* bot, PathGenerator const& direct, float x, float y, float z, SteerState& st, uint32 now)
+    {
+        PathType const type = direct.GetPathType();
+        if (!(type & PATHFIND_INCOMPLETE) || (type & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH))
+            || direct.GetPolyLength() < MAX_PATH_LENGTH)
+            return false;
+        if (!st.CapHas || getMSTimeDiff(st.CapMs, now) > CAPPED_WAY_KEEP_MS
+            || bot->GetExactDist(st.CapX, st.CapY, st.CapZ) > CAPPED_WAY_KEEP_YD)
+        {
+            PathGenerator::LongPathResult const r = direct.SearchLongPath(
+                G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z),
+                CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS);
+            st.CapHas = true;
+            st.CapReached = r.Reached;
+            st.CapX = bot->GetPositionX();
+            st.CapY = bot->GetPositionY();
+            st.CapZ = bot->GetPositionZ();
+            st.CapMs = now;
+            st.CapSearched = r.Searched;
+        }
+        return st.CapReached;
     }
 
     struct NavLinkPlan
@@ -1372,6 +1422,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->Z = plan.Z;
             issue->Leg = true;
             issue->NavLink = true;
+            issue->AwayLeg = true;
             issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
         }
         std::lock_guard<std::mutex> lock(StateLock);
@@ -1391,7 +1442,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     float pathLen = 0.0f;
     bool accepted = false;
     float endToDst = -1.0f;     // item 967: 2D from the issued leg's path end to the target (an event field)
-    char const* farPlan = "";   // item 967: a far leg's plan, `path` (the navmesh path's prefix) or `bearing`
+    char const* farPlan = "";   // item 967: a far leg's plan, `path` (the navmesh path's prefix), `capped_path` (its
+                                // polygon-capped prefix that ends no nearer, CappedWayReaches) or `bearing`
+    bool awayLeg = false;       // the leg is a `capped_path` one (Issue::AwayLeg)
     auto pathEndGap = [x, y](Movement::PointsArray const& pts)
     {
         return pts.empty() ? -1.0f : std::hypot(x - pts.back().x, y - pts.back().y);
@@ -1488,11 +1541,13 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         far = true;
         float const botGap = BotGap(bot, x, y, z);  // the gain measure's bot side, for the path prefix and the bearings
 
-        // Item 967: the navmesh path to the target first. When it reaches the target, or its navmesh end lies nearer it
-        // than the bot stands (the gain measure: PathGap against BotGap, 3D both sides), the leg walks its prefix up to STEER_HORIZON_YD of path length: the bearing points below
-        // take their z from the top of whatever lies there (a Stormwind rooftop over the street), and two such legs
-        // whose partial paths end at two spots by the wall flip the bot between them. A target in a tile with no
-        // navmesh loaded is a NOT_USING_PATH line Walkable refuses, and the bearings plan it as before.
+        // Item 967: the navmesh path to the target first. When it reaches the target, or its last point lies nearer it
+        // than the bot stands (EndGap3D against BotGap, 3D both sides), the leg walks its prefix up to STEER_HORIZON_YD
+        // of path length: the bearing points below take their z from the top of whatever lies there (a Stormwind
+        // rooftop over the street), and two such legs whose partial paths end at two spots by the wall flip the bot
+        // between them. A path cut at the polygon cap whose end lies no nearer is walked too when the navmesh connects
+        // the bot to the target (CappedWayReaches: the way out of a mine that winds away first). A target in a tile with
+        // no navmesh loaded is a NOT_USING_PATH line Walkable refuses, and the bearings plan it as before.
         PathGenerator direct(bot);
         direct.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
@@ -1505,12 +1560,17 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         {
             Movement::PointsArray const& full = direct.GetPath();
             PathType const directType = direct.GetPathType();
-            float const directGap = PathGap(direct, x, y, z);
+            float const directGap = EndGap3D(full, x, y, z);
             char const* refusal = nullptr;
+            bool capped = false;
             if (!Walkable(bot, direct) || (directType & PATHFIND_NOT_USING_PATH) || full.size() < 2)
                 refusal = "walkable";
             else if (directType != PATHFIND_NORMAL && !(directGap < botGap - FAR_PATH_GAIN_YD))
-                refusal = "no_gain";
+            {
+                capped = CappedWayReaches(bot, direct, x, y, z, st, now);
+                if (!capped)
+                    refusal = "no_gain";
+            }
             if (!refusal)
             {
                 Movement::PointsArray prefix;
@@ -1535,7 +1595,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 {
                     accepted = true;
                     legPath = prefix;
-                    farPlan = "path";
+                    farPlan = capped ? "capped_path" : "path";
+                    awayLeg = capped;
                     px = prefix.back().x;
                     py = prefix.back().y;
                     pz = prefix.back().z;
@@ -1550,7 +1611,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     refusal = "walk";
             }
             if (refusal && events)
-                tries += Trinity::StringFormat("path:{}:{}:{:.1f}", uint32(directType), refusal, directGap) + NoPathNote(direct);
+                tries += Trinity::StringFormat("path:{}:{}:{:.1f}", uint32(directType), refusal, directGap) + NoPathNote(direct)
+                    + (st.CapHas ? Trinity::StringFormat("[capped:polys={}:reached={}:searched={}]", direct.GetPolyLength(),
+                        uint32(st.CapReached), st.CapSearched) : std::string());
         }
 
         // Each refused bearing, for Travel.steer.blocked: turn:path_type:leg z:shortcut cause.
@@ -1584,12 +1647,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
-            // Item 967: a bearing leg whose path ends no closer to the target than the bot stands (the gain measure, 3D
-            // both sides) is no progress: the next call's bearing from that end leads back (the flip between two partial
-            // paths' ends).
-            float const gap = PathGap(path, x, y, z);
+            // Item 967: a bearing leg whose path ends no closer to the target than the bot stands (its last point,
+            // EndGap3D against BotGap, 3D both sides) is no progress: the next call's bearing from that end leads back
+            // (the flip between two partial paths' ends).
+            float const gap = EndGap3D(path.GetPath(), x, y, z);
             bool const walkable = Walkable(bot, path);
-            bool const gain = walkable && !path.GetPath().empty() && gap < botGap;
+            bool const gain = walkable && gap >= 0.0f && gap < botGap;
             if (!walkable || !gain || !WalkOk(bot, path, caller, turnLabels[t == 0 ? 0 : t == 30 ? 1 : t == -30 ? 2 : t == 60 ? 3 : 4], walk, &walkTries))
             {
                 if (events)
@@ -1766,6 +1829,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         issue->Y = py;
         issue->Z = pz;
         issue->Leg = far;
+        issue->AwayLeg = awayLeg;
     }
 
     std::lock_guard<std::mutex> lock(StateLock);
