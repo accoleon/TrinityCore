@@ -9523,7 +9523,6 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
         state.QuestWalkStep = step;
         state.QuestWalkX = x;
         state.QuestWalkY = y;
-        state.QuestWalkZ = z;
         state.QuestWalkBest = std::max(d2, 0.01f);
         state.QuestWalkBestMs = now;
         return false;
