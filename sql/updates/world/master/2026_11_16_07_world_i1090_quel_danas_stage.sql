@@ -296,3 +296,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 
 DELETE FROM `npc_spellclick_spells` WHERE `npc_entry` IN (240543, 239455);
 INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `user_type`) VALUES (240543, 1246659, 1, 0), (239455, 1246659, 1, 0);
+
+-- A Safe Path 89012 ends at Lor'themar on the Silver Landing (236961, build 66192); the build-66102 ender row for the
+-- Ramparts/Sunstrider Rise copy (236896) is phased out where the quest is turned in.
+DELETE FROM `creature_questender` WHERE `id` = 236896 AND `quest` = 89012;

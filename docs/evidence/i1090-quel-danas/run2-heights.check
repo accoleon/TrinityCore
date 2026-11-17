@@ -7,3 +7,5 @@ db world "select count(*) from creature where guid between 99400715 and 99400765
 db world "select count(*) from updates where name='2026_11_16_07_world_i1090_quel_danas_stage.sql' and state='RELEASED'" == 1
 db "select count(*) from bot_guide_step where guide like '%Midnight Intro & Campaign (Story Only)' and step_order=8 and action='use' and loc_source='stand'" >= 1
 log "Could not load VMAP name:Parhelion Plaza, id:2953, x:(1[0-2]), y:(39|4[01])" == 0
+db world "select count(*) from creature_questender where quest=89012 and id=236896" == 0
+log DBErrors.log "(9940(0[0-9]{3}|1[0-9]{3})\b|\b(26775|26776|26777|26778|26782)\b|\b1260848\b)" == 0
