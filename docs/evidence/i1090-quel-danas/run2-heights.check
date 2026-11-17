@@ -1,0 +1,9 @@
+# item 1090 run 2: the Ramparts group, the Light's Summons landing, Alonsus Faol and two kill-zone mobs on the WMO deck
+# (run: tools/observe/observe i1090 check --since-boot <this file>)
+db world "select count(*) from spell_target_position where ID=1260848 and EffectIndex=2 and MapID=2858 and PositionZ between 79 and 80" == 1
+db world "select count(*) from creature where guid in (99400700,99400701,99400702) and position_z between 79 and 81" == 3
+db world "select count(*) from creature where guid=99400708 and id=236789 and position_z between 71 and 72" == 1
+db world "select count(*) from creature where guid between 99400715 and 99400765 and PhaseId=26776" == 16
+db world "select count(*) from updates where name='2026_11_16_07_world_i1090_quel_danas_stage.sql' and state='RELEASED'" == 1
+db "select count(*) from bot_guide_step where guide like '%Midnight Intro & Campaign (Story Only)' and step_order=8 and action='use' and loc_source='stand'" >= 1
+log "Could not load VMAP name:Parhelion Plaza, id:2953, x:(1[0-2]), y:(39|4[01])" == 0

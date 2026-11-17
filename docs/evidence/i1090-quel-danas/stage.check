@@ -1,5 +1,5 @@
 # item 1090: world data the stage needs (run: tools/observe/observe i1090 check --since-boot <this file>)
-db world "select count(*) from creature where guid between 99400000 and 99400999" == 628
+db world "select count(*) from creature where guid between 99400000 and 99400999" == 593
 db world "select count(*) from gameobject where guid between 99401000 and 99401089" == 90
 db world "select count(*) from phase_area where AreaId=16182 and PhaseId in (26775,26776,26777,26778,26782)" == 5
 db world "select count(*) from conditions where SourceTypeOrReferenceId=26 and SourceGroup in (26775,26776,26777,26778,26782)" == 9
