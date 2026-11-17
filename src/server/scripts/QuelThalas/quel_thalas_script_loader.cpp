@@ -20,6 +20,9 @@
 // Silvermoon
 void AddSC_silvermoon_city_midnight();
 
+// Quel'Danas
+void AddSC_quel_danas_intro();
+
 // Harandar
 void AddSC_harandar_chapter_1_of_caves_and_cradles();
 
@@ -33,6 +36,9 @@ void AddQuelThalasScripts()
 {
     // Silvermoon
     AddSC_silvermoon_city_midnight();
+
+    // Quel'Danas
+    AddSC_quel_danas_intro();
 
     // Harandar
     AddSC_harandar_chapter_1_of_caves_and_cradles();
