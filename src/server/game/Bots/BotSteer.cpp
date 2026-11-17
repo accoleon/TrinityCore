@@ -515,12 +515,14 @@ namespace
             }
         }
         // Item 1105: the gain a link's far side is judged against. A walk that ends under or over the target - within the
-        // moveto arrival radius in 2D and off its floor (BotTravelMgr::PointOnTargetFloor), or a bot stalled there - reaches
+        // moveto arrival radius in 2D and off its floor (BotTravelMgr::PointOnTargetFloor), or a bot standing there - reaches
         // it by no walk, whatever its 3D gap: a bot on the street right under the Stormwind flight master tower's top stands
         // 11.3 yd from it in 3D, nearer than any stair end, and refused the stair's link (gap 24.6/11.3) until its walk
         // watchdog fired. Any far side is a gain then.
         constexpr float NAV_LINK_UNDER_YD = 5.0f;
-        bool walkOffFloor = stalled && std::hypot(bx - x, by - y) <= NAV_LINK_UNDER_YD && !BotTravelMgr::OnTargetFloor(bot, x, y, z);
+        bool walkOffFloor = std::hypot(bx - x, by - y) <= NAV_LINK_UNDER_YD && !BotTravelMgr::OnTargetFloor(bot, x, y, z);
+        if (walkOffFloor)
+            refused += "bot_under_or_over";
         if (!stalled && !approaching)
         {
             PathGenerator direct(bot);
@@ -549,10 +551,12 @@ namespace
             if (!pts.empty())
             {
                 G3D::Vector3 const& end = pts.back();
-                walkOffFloor = std::hypot(end.x - x, end.y - y) <= NAV_LINK_UNDER_YD
-                    && !BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), end.z, x, y, z);
-                if (walkOffFloor)
+                if (!walkOffFloor && std::hypot(end.x - x, end.y - y) <= NAV_LINK_UNDER_YD
+                    && !BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), end.z, x, y, z))
+                {
+                    walkOffFloor = true;
                     refused += Trinity::StringFormat("{}walk_ends_off_floor@{:.1f}", refused.empty() ? "" : " ", end.z);
+                }
             }
         }
         float const gainGap = walkOffFloor ? std::numeric_limits<float>::infinity() : botGap;
