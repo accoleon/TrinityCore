@@ -1,4 +1,4 @@
-db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_17_01_world_neferset_frond_betrayal_credit.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_17_02_world_neferset_frond_betrayal_credit.sql'" == 1
 db world "SELECT COUNT(*) FROM gameobject WHERE guid = 99310490 AND id = 206579 AND map = 1" == 1
 db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid = 47473 AND source_type = 0 AND event_type = 54 AND action_type = 33 AND action_param1 = 47466" == 1
 db "SELECT data FROM character_queststatus_objectives WHERE guid = 18 AND quest = 27922 AND objective = 0" == 1
