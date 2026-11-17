@@ -744,6 +744,21 @@ public:
     /// The ready interrupt spell of \a bot's rotation, or null.
     SpellInfo const* ReadyKickSpell(Player* bot) const;
 
+    /// Item 1033 phase C: \a member's survival projection as the externals, personal defensives and group cooldowns read it:
+    /// a kickable cast counts 0 while it holds an open kick assignment whose kicker is ready and in range, full damage
+    /// otherwise; the party's claimed externals are walked in. `Present` false when there is no list.
+    BotTimeline::View TimelineViewOf(Unit* member) const;
+    /// Members of \a anchor's party projected deadly (after the claimed externals).
+    uint32 TimelineDeadlyCount(Unit* anchor) const;
+    /// A group cooldown is claimed for this window, or a party healer still has the first call at it.
+    bool GroupCooldownBlocked(Player* bot) const;
+    /// The cast hooks: a successful cast of a row that reads the new gates takes the claim and emits the event.
+    void OnTimelineExternalCast(Player* healer, Unit* target, SpellInfo const* info, bool reservationRow);
+    void OnTimelineDefensiveCast(Player* bot, SpellInfo const* info);
+    void OnTimelineGroupCooldownCast(Player* bot, SpellInfo const* info);
+    /// The `skipped_for_external` trace of the `self_deadly` gate.
+    void NoteDefensiveSkippedForExternal(Player* bot, BotTimeline::View const& view);
+
 private:
     // Roadmap item 438 (replacing item 435's global `recursive_mutex`): `UpdateBot` runs on all
     // `MapUpdate.Threads` at once, so no tick-path write may land in a container shared by two

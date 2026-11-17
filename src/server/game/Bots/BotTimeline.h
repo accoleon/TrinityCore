@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -55,6 +56,11 @@ public:
     uint32 DeadlyFloorPct() const { return _deadlyFloorPct; }
     bool KickAssign() const { return _enable && _kickAssign; }
     float KickStepInYards() const { return _kickStepInYards; }
+    /// Item 1033 phase C: one key per consumer of the projection (0 = the consumer's gates read false).
+    bool ExternalReserve() const { return _enable && _externalReserve; }
+    bool PredictedDefensive() const { return _enable && _predictedDefensive; }
+    bool GroupCooldown() const { return _enable && _groupCooldown; }
+    uint32 GroupCooldownMembers() const { return _groupCooldownMembers; }
 
     enum class Shape : uint8 { Single, MultiHit, Periodic, Area };
     static char const* ShapeName(Shape shape);
@@ -102,6 +108,9 @@ public:
         bool Deadly = false;
         bool DeadlyIfUnkicked = false;  // some member is deadly when this cast is not kicked (its damage unhalved)
         bool InRange = true;            // a melee stream: the victim is inside the attacker's reach
+        bool Boss = false;              // the caster is a dungeon or world boss (its abilities are timeline abilities)
+        uint8 KickRank = 0;             // the kick danger rank (1 deadly .. 5 the rest) of an interruptible entry, 0 = not ranked
+        std::string KickReason;         // why that rank
         uint32 PeriodMs = 0;            // a periodic effect's tick period
         uint32 IntervalMs = 0;          // a melee stream: the attack time
         std::vector<Target> Targets;
@@ -119,6 +128,10 @@ public:
         uint32 Ticks = 1;
     };
 
+    /// One damage (0), heal (1) or shield (2) landing on a member, \a Ms after the list's build; damage names its
+    /// entry and target so a reader can walk the path again with a live kick assignment or party claim.
+    struct PathEvent { uint32 Ms; int32 Kind; float Amount; int32 Entry; uint32 TargetIndex; };
+
     struct Member
     {
         ObjectGuid Guid;
@@ -134,6 +147,7 @@ public:
         uint32 Healers = 0;             // healers that count (cast or measured)
         bool Deadly = false;
         std::vector<uint32> Drivers;    // the entry indexes that cross the floor
+        std::vector<PathEvent> Events;  // the path in time order
     };
 
     struct List
@@ -170,6 +184,76 @@ public:
     /// The rebuild count of every fight, for `Combat.timeline.summary` (test reads).
     static std::string EntryText(Entry const& entry);
 
+    /// Item 1033 phase C: a party external (Pain Suppression, Ironbark, Life Cocoon, ...) claimed for one predicted hit,
+    /// keyed by (caster guid, spell, target). The effect is read from the external's SpellInfo when it is cast.
+    struct ExternalClaim
+    {
+        uint64 Id = 0;
+        ObjectGuid Party;
+        uint64 MapKey = 0;
+        ObjectGuid Caster;              // the driver entry's caster
+        uint32 CasterEntry = 0;
+        uint32 Spell = 0;               // the driver entry's spell
+        std::string DriverText;
+        ObjectGuid Target;
+        std::string TargetName;
+        ObjectGuid Healer;
+        std::string HealerName;
+        uint32 ExternalSpell = 0;
+        std::string ExternalName;
+        uint32 TakenMs = 0;
+        uint32 ReleaseMs = 0;           // the hit's landing plus a margin
+        uint32 EffectEndMs = 0;         // absolute: the external's aura ends
+        float ReducePct = 0.0f;         // damage taken reduced by (0..1)
+        float SplitPct = 0.0f;          // damage redirected to the caster (0..1)
+        float Absorb = 0.0f;            // absorb amount
+        float RescuePct = 0.0f;         // a death is turned into this share of the maximum health (0..1)
+    };
+    /// One group cooldown claimed for a window.
+    struct GroupClaim
+    {
+        ObjectGuid Party;
+        uint64 MapKey = 0;
+        ObjectGuid Healer;
+        std::string HealerName;
+        uint32 Spell = 0;
+        uint32 TakenMs = 0;
+        uint32 ExpireMs = 0;
+    };
+
+    /// A member's survival projection as a consumer of externals and defensives reads it: a kickable cast counts 0 while it
+    /// holds an open kick assignment (\a kicked), full damage otherwise; the claimed externals' effects are walked in.
+    struct View
+    {
+        bool Present = false;
+        bool Deadly = false;            // deadly with no external claim counted
+        bool DeadlyClaimed = false;     // deadly after the claimed externals
+        float LowestPct = 0.0f;
+        float ClaimedLowestPct = 0.0f;
+        int32 Driver = -1;              // the entry that crosses the floor (no claims counted)
+        bool ByAbility = false;         // the driver is a boss ability or a hit that alone crosses the floor
+        bool Claimed = false;           // some external claim stands on the member
+        uint32 ClaimCount = 0;
+        float DriverAlonePct = 0.0f;    // the driver's whole damage on the member, % of max health
+    };
+    View Evaluate(List const& list, uint32 memberIndex, uint32 nowMs, std::function<bool(uint32)> const& kicked,
+        std::vector<ExternalClaim> const& claims) const;
+
+    /// Claims on \a member (all of the party's when empty), stale ones dropped.
+    std::vector<ExternalClaim> ClaimsFor(ObjectGuid party, uint64 mapKey, ObjectGuid member, uint32 nowMs) const;
+    /// False when a claim of that (caster, spell, target) already stands.
+    bool TakeExternal(ExternalClaim claim);
+    bool TakeGroup(GroupClaim claim);
+    bool GroupClaimed(ObjectGuid party, uint64 mapKey, uint32 nowMs) const;
+    /// First time (ms) the party has had \a count >= \a members deadly members in a row; 0 when it does not.
+    uint32 NoteGroupDeadly(ObjectGuid party, uint64 mapKey, bool reached, uint32 nowMs);
+    /// A cast follow-up: whether the member(s) really fell below the floor or died within the horizon.
+    void AddWatch(char const* kind, std::vector<std::pair<ObjectGuid, std::string>> members, std::string const& by, uint32 spell, uint32 nowMs,
+        std::string const& note);
+    void Observe(ObjectGuid member, float hpPct, bool alive, uint32 nowMs);
+    /// Throttle for an event keyed by \a key (true when it may be emitted now).
+    bool Throttle(std::string const& key, uint32 nowMs, uint32 periodMs);
+
 private:
     BotTimeline() = default;
 
@@ -196,8 +280,33 @@ private:
     uint32 _healWindowMs = 5000;
     uint32 _deadlyFloorPct = 10;
     bool _kickAssign = true;
+    bool _externalReserve = true;
+    bool _predictedDefensive = true;
+    bool _groupCooldown = true;
+    uint32 _groupCooldownMembers = 3;
     float _kickStepInYards = 10.0f;
 
+    struct Watch
+    {
+        std::string Kind;
+        std::vector<std::pair<ObjectGuid, std::string>> Members;
+        std::string By;
+        uint32 Spell = 0;
+        uint32 StartMs = 0;
+        uint32 EndMs = 0;
+        float MinPct = 100.0f;
+        bool Died = false;
+        std::string Note;
+    };
+    void FinishWatches(uint32 nowMs, bool flush);
+
+    std::vector<ExternalClaim> _externalClaims;
+    std::vector<GroupClaim> _groupClaims;
+    uint64 _nextClaimId = 1;
+    std::vector<Watch> _watches;
+    std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlySince;
+    std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlyLastMs;
+    std::map<std::string, uint32> _throttle;
     mutable std::mutex _lock;
     std::map<CacheKey, Fight> _fights;
     struct HealEvent { uint32 Ms; uint64 Amount; };
