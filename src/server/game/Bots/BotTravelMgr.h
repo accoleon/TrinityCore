@@ -304,8 +304,18 @@ public:
         float Length = 0.0f;                // total spline length
         std::vector<G3D::Vector3> Path;     // start, climb point, descent point, target
         bool TargetIndoors = false;         // item 1059: refused because the target is inside a building or on top of one
+        /// Item 1049: "open" (climb, cruise, descend), or a covered shape: "covered_entry" (the target is under a roof:
+        /// a level line in from an open-sky entry point), "covered_exit" (the start is under one: a level line out to an
+        /// exit point first) or "covered_both". Covered paths are flown as straight segments (Smooth false): a smoothed
+        /// curve between the pillars would leave the checked lines.
+        std::string Shape = "open";
+        std::string ShapeDetail;            // the entry/exit points, their headings and the middle leg's kind
+        bool Smooth = true;
     };
-    FlightPlan PlanFlightLine(Player const* bot, float x, float y, float z) const;
+    /// \a covered (item 1049): when the open shape is refused and the target or the start is under a roof (a surface within
+    /// 40 yd above it), plan the covered shape instead (TryFlyTo asks for it; BotSteer's air legs do not). \a from: plan from
+    /// this point instead of the bot's position (the `.bots flyplan` dry run).
+    FlightPlan PlanFlightLine(Player const* bot, float x, float y, float z, bool covered = false, G3D::Vector3 const* from = nullptr) const;
     void NoteArrival(Player* bot);
 
     /// Forget a bot's travel bookkeeping (logout).
@@ -320,6 +330,13 @@ private:
     /// Open the hop row of the trip's current hop \a h into `EvHopId` (0 when the trip has no row).
     static void OpenHopSpan(BotTravelTrip& trip, BotTravelHost& host, BotRouterHop const& h);
 
+    /// Item 1049: the climb/cruise/descend line from \a s to \a t (no indoor rule: PlanFlightLine's), refused on a no-fly
+    /// area, the 400 yd ceiling or a vmap obstacle on any of its three segments.
+    static FlightPlan PlanOpenFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t);
+    /// Item 1049: the covered shape from \a s to \a t (either or both under a roof): level lines out of / into the cover
+    /// through open-sky gate points, joined by a direct line or PlanOpenFlight.
+    static FlightPlan PlanCoveredFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,
+        bool startCovered, bool targetCovered, float headYd);
     /// X/Y/Z: the target the caller asked for (the same-target key); EndX/EndY/EndZ: where the leg is flown to - the
     /// target, or (item 1059) the outdoor end of the walk into the building the target is inside.
     /// RetryMs: how long a refusal of this target holds before the leg is planned again (item 1066: a short leg flown
