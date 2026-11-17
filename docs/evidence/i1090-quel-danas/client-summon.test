@@ -1,0 +1,26 @@
+# item 1090 acceptance 2: a client character with 88719 uses Light's Summon at the Stormwind image,
+# lands on map 2858 at the Sunwell Ramparts, sees the Ramparts Liadrin; after 86769 it sees the Plaza copy only.
+wth-char Mabel
+type ".quest remove 86769"
+type .go xyz -8625.11 797.5 97.3 0
+sleep 6
+expect 'eval return C_Item.GetItemCount(239151)' 'results[0]' == 1
+type "/use Light's Summon"
+sleep 9
+expect 'eval return {z=GetSubZoneText(), m=C_Map.GetBestMapForUnit("player")}' 'results[0].z' == 'Sunwell Ramparts'
+expect 'eval return {z=GetSubZoneText(), m=C_Map.GetBestMapForUnit("player")}' 'results[0].m' == 2432
+type /target Lady Liadrin
+sleep 2
+expect target name == 'Lady Liadrin'
+expect target guid ~= '236692'
+type ".quest add 86769"
+sleep 3
+type /cleartarget
+type /target Lady Liadrin
+sleep 2
+expect target exists == false
+type .go xyz 11014 -4400 85 2858
+sleep 8
+type /target Lady Liadrin
+sleep 2
+expect target guid ~= '236693'
