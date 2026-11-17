@@ -14,3 +14,7 @@ Results (acceptance details in the report):
   Shadow Bolt (update_ic), which has no assignment (the kicker's interrupt is spent).
 - C3: 0 externals on melee-driven deadly (gate 161 `deadly_by_ability` false in every read); the emergency rows are unchanged.
 - C5/C4/C6 (Holy): see the report.
+
+Follow-up (fix before landing): the six native healer external rows (256 33206, 257 47788, 105 102342, 270 116849, 1468 357170, 65 6940) drop
+`and not external_claimed`; the `deadly` element already walks every standing claim. Migration regenerated in place (updates hash 591784E1...), `c1-rerun-events.tsv` =
+the C1 re-run (Pain Suppression line 63 at the staged Shadow Bolt, before the hit).
