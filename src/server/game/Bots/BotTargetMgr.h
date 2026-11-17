@@ -109,18 +109,35 @@ struct BotTargetState
 
     // `caught` (travelling): the first moment each attacker was seen on the bot.
     std::map<ObjectGuid, uint32> AttackerSinceMs;
-    float TargetPickDistance = 0.0f;        // how far the pick stood when it was made
+    float TargetPickDistance = 0.0f;        // how far the pick stood when it was made (straight line, events only)
     uint32 TargetPickMs = 0;
     bool TargetIsObjective = false;
     uint32 LastFullDecisionMs = 0;
 
-    // Item 867: a creature the layer engaged that stayed unhittable (no line of sight) while the bot made no
-    // progress toward it is excluded until the step changes (Bot.Target.UnreachableMs).
+    // Item 867: a creature the layer engaged that the bot neither hit nor closed on (its walk distance did not
+    // shrink) is excluded until the step changes (Bot.Target.UnreachableMs). Item 1068: the tracker follows
+    // the creature, not the decision - a yield keeps it; a new pick or the creature's death ends it.
     std::set<ObjectGuid> Excluded;
     uint32 ExcludedStep = UINT32_MAX;
     ObjectGuid UnhitTarget;
     uint32 UnhitSinceMs = 0;
-    float UnhitBestDistance = 0.0f;
+    float UnhitBestDistance = 0.0f;         // the best walk distance seen (negative: none measured yet)
+
+    // Item 1068: the navmesh walk distance from the bot to a creature, per creature. An entry is reused while
+    // neither the bot nor the creature moved `WALK_CACHE_MOVE_YD` and it is younger than `WALK_CACHE_MS`.
+    // `Yd` is infinite when no complete path reaches the creature.
+    struct WalkEntry
+    {
+        float Yd = 0.0f;
+        uint32 Ms = 0;
+        uint32 Map = 0;
+        float BotX = 0.0f, BotY = 0.0f, BotZ = 0.0f;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+    };
+    std::map<ObjectGuid, WalkEntry> WalkCache;
+    uint32 WalkQueries = 0;                 // path queries since `WalkStatSinceMs` (`Combat.target.walk_cost`)
+    uint32 WalkHits = 0;                    // cache answers since then
+    uint32 WalkStatSinceMs = 0;
 
     // Item 813: grab_and_go's leaving phase. `GrabHeld` keeps the situation grab_and_go past its step (after the
     // grab with an attacker still on the bot) or past the break-off's walk, until the bot is out of combat;
