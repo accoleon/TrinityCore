@@ -966,6 +966,10 @@ private:
         /// Why the open step is done, set by the site that advances it, written on its `Guide.step.done` row.
         char const* EvDoneWhy = nullptr;
         char const* EvAdvanceAs = nullptr;
+        /// Item 1105: DoGoto's walk floor (BotTravelMgr::WalkFloorZ: height probes and a navmesh query per floor), read once
+        /// per step and coordinate: keyed by the step index and the resolved x, y, z; Step UINT32_MAX = none.
+        struct GotoFloor { uint32 Step = UINT32_MAX; float X = 0.0f, Y = 0.0f, Z = 0.0f, FloorZ = 0.0f; };
+        GotoFloor GotoFloorCache;
 
         // Cross-map route travel: the route is known but its content is on another
         // map, so the bot travels there (a routed trip) before executing any of

@@ -1269,8 +1269,12 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // right after 66589 is accepted lands the bot on Stormwind Keep's roof, 546 yd short of the flight master's
     // tower). Done for that target would refuse every later flight to it and leave the bot to walk a route the
     // flight was chosen for; it plans again instead.
-    // Item 1105: the bot-vs-target distances of a flight are 3D (Distance3D), as the air-vs-ride comparison is.
-    if (sameTarget && leg.Done && Distance3D(bot, x, y, z) <= FLIGHT_CUT_SHORT_YD)
+    // Item 1105: the bot-vs-target distances of a flight are 3D (Distance3D), as the air-vs-ride comparison is. A leg is cut
+    // short only when the bot stands neither at the leg's own planned end (EndX/EndY/EndZ: the target, or the open-sky
+    // point of a covered target) nor at the target: a leg that landed where it was planned to land is done for that target,
+    // even under or over it - planned again it lands at the same place (with a blocked walk, a re-fly loop).
+    if (sameTarget && leg.Done && (Distance3D(bot, leg.EndX, leg.EndY, leg.EndZ) <= FLIGHT_CUT_SHORT_YD
+        || Distance3D(bot, x, y, z) <= FLIGHT_CUT_SHORT_YD))
         return false;
 
     // Item 1066: no leg is launched in combat. The combat layer dismounts a bot to attack or cast (BotAI's attack,
