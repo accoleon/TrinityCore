@@ -1,0 +1,11 @@
+totals (outside crowd control) {'melee_side_facing': 205, 'face_hold_end': 333, 'face_hold': 332, 'combat_facing_end': 109, 'packets': 685, 'yields': 330, 'side_facings': 204, 'stationary_ticks': 80137}
+crowd_control {}
+facing_refused by (phase,site) {}
+melee_side_facing by (reason,for) {('chase', 'swing'): 144, ('tank_step', 'swing'): 29, ('other', 'swing'): 31, ('chase', 'cast'): 1}
+strafed casts 261 arcs/strafed cast 1.0
+bot:Waylen {'face_hold_end': 333, 'face_hold': 332}
+deathknight/250 {'melee_side_facing': 35, 'combat_facing_end': 14, 'packets': 121, 'yields': 26, 'side_facings': 35, 'stationary_ticks': 19164}
+evoker/1468 {'combat_facing_end': 18, 'packets': 31, 'yields': 31, 'side_facings': 15, 'stationary_ticks': 16908, 'melee_side_facing': 15}
+mage/64 {'combat_facing_end': 12, 'packets': 329, 'yields': 263, 'side_facings': 46, 'stationary_ticks': 5611, 'melee_side_facing': 47}
+warrior/71 {'melee_side_facing': 52, 'combat_facing_end': 28, 'packets': 99, 'yields': 4, 'side_facings': 52, 'stationary_ticks': 19708}
+warrior/72 {'melee_side_facing': 56, 'combat_facing_end': 37, 'packets': 105, 'yields': 6, 'side_facings': 56, 'stationary_ticks': 18746}
