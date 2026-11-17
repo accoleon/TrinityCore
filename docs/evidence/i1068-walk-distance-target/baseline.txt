@@ -1,0 +1,15 @@
+# baseline (unmodified bots e1f6c94da9), staged 1794931476000 .. 1794931620000
+q|g|engage_to_yield|reengaged
+flips|Creature-0-1-0-0-42677-0000000369|17|16
+q|g|n
+rotation_engage|Creature-0-1-0-0-42677-00000003BE|2
+q|t|x|y|result|kills
+fight_end|1794931510828|-10987.6|1557.0|died|1
+fight_end|1794931541086|-10972.3|1558.7|won|1
+q|t|trip|outcome
+trip_close|1794931515086|5|teleported
+trip_close|1794931615486|6|hop_failed
+q|t|type|substr(payload,1,160)
+quest|1794931515086|objective|{"step":135,"quest":26296,"objective":255359,"objective_type":1,"object":58118,"from":0,"to":1,"required":6}
+quest|1794931551561|objective|{"step":135,"quest":26296,"objective":255359,"objective_type":1,"object":58118,"from":1,"to":2,"required":6}
+quest|1794931615487|failed|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":135,"quest_id":26295,"reason":"hop_failed","detail":"from map 0 (-10963, 15
