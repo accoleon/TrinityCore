@@ -16,6 +16,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
+#include "PathGenerator.h"
 #include "Pet.h"
 #include "Player.h"
 #include "SpellAuraDefines.h"
@@ -136,6 +137,60 @@ namespace
         return true;
     }
 
+    // Item 1068: a cached walk distance is reused while neither end moved this far and it is this young.
+    constexpr float WALK_CACHE_MOVE_YD = 5.0f;
+    constexpr uint32 WALK_CACHE_MS = 3000;
+    // A path counts as reaching the creature when its last point lies this close to it (the navmesh end).
+    constexpr float WALK_END_YD = 5.0f;
+    constexpr size_t WALK_CACHE_MAX = 64;
+
+    /// Item 1068: the navmesh walk distance from the bot to \a unit, in the yards `GetDistance` counts (the two
+    /// combat reaches off), so a walk is never shorter than the straight line. Infinite when no complete path
+    /// reaches it: not PATHFIND_NORMAL (INCOMPLETE, NOPATH), cut at the point limit (PATHFIND_SHORT), or ending
+    /// more than WALK_END_YD from it. A NORMAL | NOT_USING_PATH answer (a swimming or flying bot, a map without
+    /// mmaps) is the straight line the movement itself takes.
+    float WalkDistance(Player* bot, Unit* unit, BotTargetState& state, uint32 now)
+    {
+        float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
+        float const ux = unit->GetPositionX(), uy = unit->GetPositionY(), uz = unit->GetPositionZ();
+        auto const moved = [](float ax, float ay, float az, float cx, float cy, float cz)
+        {
+            float const dx = ax - cx, dy = ay - cy, dz = az - cz;
+            return dx * dx + dy * dy + dz * dz > WALK_CACHE_MOVE_YD * WALK_CACHE_MOVE_YD;
+        };
+        auto const itr = state.WalkCache.find(unit->GetGUID());
+        if (itr != state.WalkCache.end())
+        {
+            BotTargetState::WalkEntry const& e = itr->second;
+            if (e.Map == bot->GetMapId() && now - e.Ms < WALK_CACHE_MS && !moved(bx, by, bz, e.BotX, e.BotY, e.BotZ)
+                && !moved(ux, uy, uz, e.X, e.Y, e.Z))
+            {
+                ++state.WalkHits;
+                return e.Yd;
+            }
+        }
+        ++state.WalkQueries;
+
+        float yd = std::numeric_limits<float>::infinity();
+        PathGenerator path(bot);
+        path.CalculatePath(ux, uy, uz, false);
+        uint32 const type = uint32(path.GetPathType());
+        Movement::PointsArray const& pts = path.GetPath();
+        if ((type & PATHFIND_NORMAL) && !(type & (PATHFIND_SHORT | PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) && pts.size() >= 2
+            && (pts.back() - G3D::Vector3(ux, uy, uz)).length() <= WALK_END_YD)
+            yd = std::max(path.GetPathLength() - bot->GetCombatReach() - unit->GetCombatReach(), bot->GetDistance(unit));
+
+        if (state.WalkCache.size() >= WALK_CACHE_MAX)
+        {
+            for (auto e = state.WalkCache.begin(); e != state.WalkCache.end();)
+                e = now - e->second.Ms >= WALK_CACHE_MS ? state.WalkCache.erase(e) : std::next(e);
+            if (state.WalkCache.size() >= WALK_CACHE_MAX)
+                state.WalkCache.clear();
+        }
+        state.WalkCache[unit->GetGUID()] = BotTargetState::WalkEntry{ yd, now, bot->GetMapId(), bx, by, bz, ux, uy, uz };
+        return yd;
+    }
+
     struct CreatureCheck
     {
         WorldObject const* Center;
@@ -159,8 +214,9 @@ namespace
     class TargetFacts : public BotRotationDsl::TargetSource
     {
     public:
-        TargetFacts(Player* bot, BotTargetHints const& hints, bool caught, bool leaving, std::set<ObjectGuid> const& excluded)
-            : _bot(bot), _hints(hints), _caught(caught), _leaving(leaving), _excluded(excluded), _base(sBotRotationMgr->DslSource())
+        TargetFacts(Player* bot, BotTargetHints const& hints, bool caught, bool leaving, BotTargetState& state, uint32 now)
+            : _bot(bot), _hints(hints), _caught(caught), _leaving(leaving), _excluded(state.Excluded), _state(state), _now(now),
+              _base(sBotRotationMgr->DslSource())
         {
             for (uint32 entry : hints.Entries)
                 _objectiveEntries.insert(entry);
@@ -196,6 +252,8 @@ namespace
         size_t ObjectiveCount() const { return _objectives.size(); }
         size_t PartyFightCount() const { return _partyFights.size(); }
         bool IsObjectiveEntry(uint32 entry) const { return _objectiveEntries.count(entry) != 0; }
+        float Reach() const { return _reach; }
+        bool IsPartyFight(Unit* unit) const { return std::find(_partyFights.begin(), _partyFights.end(), unit) != _partyFights.end(); }
 
         Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct) const override
         {
@@ -329,23 +387,27 @@ namespace
             }
         }
 
-        // The step's objective creatures in reach of the search, and its sticky kills in theirs.
+        // The step's objective creatures in reach of the search, and its sticky kills in theirs. Item 1068: a
+        // sticky kill is in reach by its navmesh walk, not the map - one 30 yd away through a wall the walk takes
+        // 100 yd around is not on the way (the grid search is the free first filter: a walk is never shorter).
         void BuildObjectives()
         {
             float const stickyRadius = Cfg("Bot.Questing.StickyKillRadius", 30.0f);
-            auto const take = [this](uint32 entry, float range)
+            auto const take = [this](uint32 entry, float range, bool walk)
             {
                 std::list<Creature*> creatures;
                 _bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
                 for (Creature* c : creatures)
-                    if (Fightable(_bot, c, &_hints.EventActors) && !_excluded.count(c->GetGUID()))
+                    if (Fightable(_bot, c, &_hints.EventActors) && !_excluded.count(c->GetGUID())
+                        && (!walk || std::find(_objectives.begin(), _objectives.end(), c) != _objectives.end()
+                            || WalkDistance(_bot, c, _state, _now) <= range))
                         AddUnique(_objectives, c);
             };
             for (uint32 entry : _hints.Entries)
-                take(entry, OBJECTIVE_SEARCH_RANGE);
+                take(entry, OBJECTIVE_SEARCH_RANGE, false);
             if (stickyRadius > 0.0f)
                 for (uint32 entry : _hints.StickyEntries)
-                    take(entry, stickyRadius);
+                    take(entry, stickyRadius, true);
         }
 
         /// Item 811: a ranged posture can open on the unit without taking a step - inside its
@@ -471,6 +533,8 @@ namespace
         bool _caught;
         bool _leaving;
         std::set<ObjectGuid> const& _excluded;
+        BotTargetState& _state;                 // item 1068: the walk-distance cache
+        uint32 _now;
         BotRotationDsl::TargetSource const& _base;
         float _reach = 5.0f;
         bool _ranged = false;
@@ -937,7 +1001,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         state.Excluded.clear();
         state.ExcludedStep = hints.Step;
     }
-    TargetFacts facts(bot, hints, caught, state.Leaving, state.Excluded);
+    TargetFacts facts(bot, hints, caught, state.Leaving, state, now);
     state.Candidates[0] = uint32(facts.InTheWayCount());
     state.Candidates[1] = uint32(facts.ObjectiveCount());
     state.Candidates[2] = uint32(facts.PartyFightCount());
@@ -998,11 +1062,22 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
 
                 // One fight at a time: the creature already picked is kept unless an earlier rule
                 // wants another (an add on the bot outranks a pull in progress), or another one is
-                // much nearer than it was when it was picked (`Bot.Target.SwitchYd`).
-                float const switchYd = Cfg("Bot.Target.SwitchYd", 10.0f);
-                if (currentLive && current != pick && rule.Line >= state.TargetRule
-                    && (bot->GetVictim() == current || bot->GetDistance(pick) + switchYd > bot->GetDistance(current)))
-                    pick = current;
+                // nearer than it by `Bot.Target.SwitchYd` - item 1068: nearer by the walk, not the map.
+                if (currentLive && current != pick && rule.Line >= state.TargetRule)
+                {
+                    bool keep = bot->GetVictim() == current;
+                    if (!keep)
+                    {
+                        float const switchYd = Cfg("Bot.Target.SwitchYd", 10.0f);
+                        float const walkCurrent = WalkDistance(bot, current, state, now);
+                        // A walk is never shorter than the straight line: a pick that is not that much nearer
+                        // on the map is not on the walk either (no path query).
+                        keep = bot->GetDistance(pick) + switchYd > walkCurrent
+                            || !(WalkDistance(bot, pick, state, now) + switchYd <= walkCurrent);
+                    }
+                    if (keep)
+                        pick = current;
+                }
                 decision.Verb = BotTargetDecision::Kind::Engage;
                 decision.Target = pick;
                 decision.RuleLine = pick == current && current ? std::min(rule.Line, state.TargetRule) : rule.Line;
@@ -1015,12 +1090,14 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         break;
     }
 
-    // Nothing matched, but the pick of a moment ago is still live and about where it was: keep it
-    // (a rule's edge - `distance <= 30` - must not drop a pull the bot is walking into).
-    uint32 const keepMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.KeepPickMs", 15000)));
-    if (decision.Verb == BotTargetDecision::Kind::Yield && currentLive && state.TargetPickMs
-        && now - state.TargetPickMs < keepMs
-        && bot->GetDistance(current) <= state.TargetPickDistance + Cfg("Bot.Target.SwitchYd", 10.0f))
+    // Item 1068: nothing matched, but the pick is still valid - live, fightable, not excluded, and still a
+    // reason to fight (an objective or sticky entry of the step, an attacker, the party's fight, the bot's
+    // victim): it is kept, wherever it stands (a rule's edge - `distance <= 30` - must not drop a pull the bot
+    // is walking into, nor a chase that walks around a wall). A pick the bot cannot close on ends by the
+    // unreachable give-up below (`Bot.Target.UnreachableMs`), not by its distance.
+    if (decision.Verb == BotTargetDecision::Kind::Yield && currentLive
+        && ((!hints.HoldPosition && !hints.Grinding && facts.IsObjectiveEntry(current->GetEntry()))
+            || bot->getAttackers().count(current) || facts.IsPartyFight(current) || bot->GetVictim() == current))
     {
         decision.Verb = BotTargetDecision::Kind::Engage;
         decision.Target = current;
@@ -1028,30 +1105,39 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         decision.IsObjective = state.TargetIsObjective;
     }
 
-    // Item 867: an engaged creature the bot cannot hit (no line of sight) and is not closing on is dropped.
-    if (decision.Verb == BotTargetDecision::Kind::Engage && decision.Target && !bot->getAttackers().count(decision.Target))
+    // Item 867: an engaged creature the bot neither hits nor closes on is dropped. Item 1068: closing on it is
+    // its walk distance shrinking (a yard at a time); hitting it is its attacking the bot, or the bot standing
+    // in its reach with sight of it. The tracker follows the creature: a yield keeps it, so a pick dropped and
+    // taken again does not start over; a new pick or the creature's death ends it.
+    if (decision.Verb == BotTargetDecision::Kind::Engage && decision.Target)
     {
         Creature* const t = decision.Target;
-        float const dist = bot->GetDistance(t);
+        bool const hitting = bot->getAttackers().count(t)
+            || (bot->GetDistance(t) <= facts.Reach() + 2.0f && bot->IsWithinLOSInMap(t));
         if (state.UnhitTarget != t->GetGUID())
         {
             state.UnhitTarget = t->GetGUID();
             state.UnhitSinceMs = now;
-            state.UnhitBestDistance = dist;
+            state.UnhitBestDistance = hitting ? -1.0f : WalkDistance(bot, t, state, now);
         }
-        else if (dist < state.UnhitBestDistance - 1.0f || bot->IsWithinLOSInMap(t))
+        else if (hitting)
         {
             state.UnhitSinceMs = now;
-            state.UnhitBestDistance = std::min(dist, state.UnhitBestDistance);
-            if (bot->IsWithinLOSInMap(t))
-                state.UnhitBestDistance = dist;
+            state.UnhitBestDistance = -1.0f;    // the next walk measured is the new baseline
+        }
+        else if (float const walk = WalkDistance(bot, t, state, now); state.UnhitBestDistance < 0.0f || walk < state.UnhitBestDistance - 1.0f)
+        {
+            // The first walk measured after a hit, or a yard closer: progress.
+            state.UnhitSinceMs = now;
+            state.UnhitBestDistance = walk;
         }
         else if (now - state.UnhitSinceMs >= uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.UnreachableMs", 8000))))
         {
             state.Excluded.insert(t->GetGUID());
             BotEvent("Combat", "target", "unreachable").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).Str("name", t->GetName())
                 .UInt("entry", t->GetEntry()).UInt("spawn", t->GetSpawnId()).UInt("ms", now - state.UnhitSinceMs)
-                .Real("closest_yd", state.UnhitBestDistance).Real("distance", dist).Emit();
+                .Real("closest_yd", std::isfinite(state.UnhitBestDistance) ? state.UnhitBestDistance : -1.0f)
+                .Real("walk_yd", std::isfinite(walk) ? walk : -1.0f).Real("distance", bot->GetDistance(t)).Emit();
             state.UnhitTarget.Clear();
             state.Target.Clear();
             state.TargetRule = 0;
@@ -1061,8 +1147,26 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             return Decide(bot, state, hints);
         }
     }
-    else
-        state.UnhitTarget.Clear();
+    else if (!state.UnhitTarget.IsEmpty())
+    {
+        Creature* const t = ObjectAccessor::GetCreature(*bot, state.UnhitTarget);
+        if (!t || !t->IsAlive())
+            state.UnhitTarget.Clear();
+    }
+
+    // Item 1068: the walk distance's cost, once a minute per bot that queried it.
+    if (!state.WalkStatSinceMs)
+        state.WalkStatSinceMs = now;
+    else if (now - state.WalkStatSinceMs >= 60000)
+    {
+        if (state.WalkQueries || state.WalkHits)
+            BotEvent("Combat", "target", "walk_cost").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
+                .UInt("ms", now - state.WalkStatSinceMs).UInt("queries", state.WalkQueries).UInt("hits", state.WalkHits)
+                .UInt("cached", uint32(state.WalkCache.size())).Emit();
+        state.WalkQueries = 0;
+        state.WalkHits = 0;
+        state.WalkStatSinceMs = now;
+    }
 
     // The decision line: logged when the verb or the pick changes, which is what a reader follows.
     std::string const line = Trinity::StringFormat("{} {} ({}{}) by '{}' line {}",
