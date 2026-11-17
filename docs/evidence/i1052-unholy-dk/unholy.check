@@ -1,0 +1,9 @@
+# Item 1052: Unholy Death Knight scripts vs Midnight DB2 (run after `.bots save Unholytest`)
+log "spell_dk_raise_dead|spell_dk_festering_strike|Spell 194310 does not exist|spell_dk_scourge_strike_lesser_ghoul|spell_dk_raise_dead_marker" == 0
+log "of script `spell_dk_" == 8
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id IN (55090,207311) AND ScriptName='spell_dk_scourge_strike_lesser_ghoul') OR (spell_id=1242866 AND ScriptName='spell_dk_raise_dead_marker')" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_16_06_world_dk_scourge_strike_lesser_ghoul.sql'" == 1
+# the ghoul is an unslotted summon pet (slot -1): the current one is characters.summonedPetNumber
+db "SELECT COUNT(*) FROM character_pet p JOIN characters c ON c.guid=p.owner WHERE c.name='Unholytest' AND p.entry=26125 AND p.id=c.summonedPetNumber AND p.curhealth>0" == 1
+db "SELECT COUNT(*) FROM character_aura a JOIN characters c ON c.guid=a.guid WHERE c.name='Unholytest' AND a.spell=1242866" == 1
+log "Lesser Ghoul: Unholytest spell (55090|207311) consumed a 1254252 stack .* 275430 cast result 0, [1-9]\d* creature 237409 out" >= 5
