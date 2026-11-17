@@ -89,13 +89,9 @@ UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (238186,245706,24
 -- the Void-Breach Pylon is not attackable until the 5th sentinel is activated (91274 order)
 UPDATE `creature_template` SET `unit_flags` = `unit_flags` | 0x100 WHERE `entry` = 246317;
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 2718 WHERE `DifficultyID` = 0 AND `ContentTuningID` = 0 AND `Entry` IN (238186,245706,245707,240892,240598,240600,240601,240263,241807,246317);
--- stage C mobs keep their DB2 tuning (explicit values: a slice that ran an earlier version of this file is restored)
-UPDATE `creature_template_difficulty` SET `DamageModifier` = 1, `HealthModifier` = CASE `Entry` WHEN 238186 THEN 1 WHEN 245706 THEN 2 WHEN 245707 THEN 1.3 WHEN 240892 THEN 6 WHEN 240598 THEN 8 WHEN 240600 THEN 7 WHEN 240601 THEN 8 END WHERE `DifficultyID` = 0 AND `Entry` IN (238186,245706,245707,240892,240598,240600,240601);
 -- the Void invaders (credit 242505) and the Distressed civilians hover (static flag floating)
 UPDATE `creature_template` SET `KillCredit1` = 242505 WHERE `entry` IN (240263,241807);
 UPDATE `creature_template_difficulty` SET `StaticFlags1` = `StaticFlags1` | 0x20000000 WHERE `DifficultyID` = 0 AND `Entry` IN (240263,241807,241790,241810,241817,241818,241819);
--- the Void invaders and the Pylon keep their DB2 health modifier (restored explicitly)
-UPDATE `creature_template_difficulty` SET `HealthModifier` = 1 WHERE `DifficultyID` = 0 AND `Entry` IN (240263,241807,246317);
 -- quest givers and enders
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` IN (236961,243091,236964,236974,236978,237253);
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (246227,246239,246245,246251,246255);
