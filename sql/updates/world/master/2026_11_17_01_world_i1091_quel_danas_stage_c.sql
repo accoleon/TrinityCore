@@ -87,6 +87,9 @@ UPDATE `creature` SET `PhaseId` = 26781 WHERE `guid` = 99400113 AND `id` = 24060
 -- hostile mobs (stage B's pattern: faction 14, level scaling 2718)
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (238186,245706,245707,240892,240598,240600,240601,240263,241807,246317);
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 2718 WHERE `DifficultyID` = 0 AND `ContentTuningID` = 0 AND `Entry` IN (238186,245706,245707,240892,240598,240600,240601,240263,241807,246317);
+-- tuning: a quarter of the DB2 health modifier and half the damage, so a level-80 bot in starter gear clears the
+-- harbor (a retail-geared character is not measured here); absolute values keep the file idempotent
+UPDATE `creature_template_difficulty` SET `DamageModifier` = 0.5, `HealthModifier` = CASE `Entry` WHEN 238186 THEN 0.25 WHEN 245706 THEN 0.5 WHEN 245707 THEN 0.33 WHEN 240892 THEN 1.5 WHEN 240598 THEN 2 WHEN 240600 THEN 1.75 WHEN 240601 THEN 2 END WHERE `DifficultyID` = 0 AND `Entry` IN (238186,245706,245707,240892,240598,240600,240601);
 -- the Void invaders (credit 242505) and the Distressed civilians hover (static flag floating)
 UPDATE `creature_template` SET `KillCredit1` = 242505 WHERE `entry` IN (240263,241807);
 UPDATE `creature_template_difficulty` SET `StaticFlags1` = `StaticFlags1` | 0x20000000 WHERE `DifficultyID` = 0 AND `Entry` IN (240263,241807,241790,241810,241817,241818,241819);
@@ -109,6 +112,13 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 UPDATE `creature_template` SET `VehicleId` = 8918, `ScriptName` = 'npc_quel_danas_empowered_dragonhawk' WHERE `entry` = 240226;
 DELETE FROM `creature_template_spell` WHERE `CreatureID` = 240226;
 INSERT INTO `creature_template_spell` (`CreatureID`, `Index`, `Spell`, `VerifiedBuild`) VALUES (240226, 0, 1224774, 0), (240226, 1, 1227927, 0), (240226, 2, 1227878, 0);
+-- Summon Sunwell Dragonhawk 1224705 (SUMMON, dest target 17 = spell_target_position): the dragonhawk appears in the air
+-- above the Silver Landing dragonhawks; spell 173426 (Ride Vehicle, from the effect value) seats the clicker.
+-- SummonProperties 6285: the effect value 173426 is the ride spell (Ride Vehicle), so the summoner is seated in the vehicle.
+DELETE FROM `summon_properties_addon` WHERE `SummonPropertiesId` = 6285;
+INSERT INTO `summon_properties_addon` (`SummonPropertiesId`, `EffectValueType`) VALUES (6285, 4);
+DELETE FROM `spell_target_position` WHERE `ID` = 1224705 AND `EffectIndex` = 0;
+INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `OrderIndex`, `MapID`, `PositionX`, `PositionY`, `PositionZ`, `Orientation`, `VerifiedBuild`) VALUES (1224705, 0, 0, 2858, 10726.0, -4246.0, 22.0, 2.4260, 0);
 
 -- ---------------------------------------------------------------- Grappling Rope 1227927 (vehicle spell)
 -- target 8 (units around the destination) takes the Distressed civilians; the script credits 241823 and the civilian
@@ -136,31 +146,34 @@ INSERT INTO `creature_queststarter` (`id`, `quest`, `VerifiedBuild`) VALUES (236
 
 -- ---------------------------------------------------------------- Light's Arsenal: the weapon pickups (86848)
 -- each GO becomes a Goober: the use gives its weapon's temporary ability (self aura) and the 240919 credit, once
--- per weapon while the aura is up, then the GO despawns for 60 s.
-UPDATE `gameobject_template` SET `type` = 10, `Data0` = 0, `Data1` = 0, `Data2` = 0, `Data3` = 0, `Data4` = 0, `Data5` = 0, `Data6` = 0, `Data7` = 0, `Data8` = 0, `Data9` = 0, `Data10` = 0, `AIName` = 'SmartGameObjectAI' WHERE `entry` IN (553835,553839,553846,553848,553851,553852,553910);
+-- per weapon while the aura is up, the GO is a chest that gives the weapon item (the 86848 item objective) and despawns when looted (60 s).
+UPDATE `gameobject_template` SET `type` = 3, `Data0` = 0, `Data1` = `entry`, `Data2` = 0, `Data3` = 1, `Data4` = 0, `Data5` = 0, `Data6` = 0, `Data7` = 0, `Data8` = 0, `Data9` = 0, `Data10` = 0, `AIName` = 'SmartGameObjectAI' WHERE `entry` IN (553835,553839,553846,553848,553851,553852,553910);
+UPDATE `gameobject` SET `spawntimesecs` = 60 WHERE `guid` BETWEEN 99401025 AND 99401067 AND `id` IN (553835,553839,553846,553848,553851,553852,553910);
+DELETE FROM `gameobject_loot_template` WHERE `Entry` IN (553835,553839,553846,553848,553851,553852,553910);
+INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
+(553835, 0, 238844, 100, 0, 1, 0, 1, 1, 'Infinity Blades: the weapon item of the 86848 item objective'),
+(553839, 0, 238843, 100, 0, 1, 0, 1, 1, 'Devastation: the weapon item of the 86848 item objective'),
+(553846, 0, 238807, 100, 0, 1, 0, 1, 1, 'Warp Slicer: the weapon item of the 86848 item objective'),
+(553848, 0, 238845, 100, 0, 1, 0, 1, 1, 'Staff of Disintegration: the weapon item of the 86848 item objective'),
+(553851, 0, 238890, 100, 0, 1, 0, 1, 1, 'Scourgebane: the weapon item of the 86848 item objective'),
+(553852, 0, 238842, 100, 0, 1, 0, 1, 1, 'Cosmic Infuser: the weapon item of the 86848 item objective'),
+(553910, 0, 238846, 100, 0, 1, 0, 1, 1, 'Netherstrand Longbow: the weapon item of the 86848 item objective');
 DELETE FROM `smart_scripts` WHERE `source_type` = 1 AND `entryorguid` IN (553835,553839,553846,553848,553851,553852,553910);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `comment`) VALUES
 (553835, 1, 0, 1, 64, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226216, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Infinity Blades: on use - the user casts the weapon ability 1226216'),
-(553835, 1, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 240919, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Infinity Blades: linked - credit 240919 (Weapons collected)'),
-(553835, 1, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 1000, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Infinity Blades: linked - despawn, respawn after 60 s'),
+(553835, 1, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226382, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Infinity Blades: linked - spell 1226382 (credit 240919, Weapons collected)'),
 (553839, 1, 0, 1, 64, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226304, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Devastation: on use - the user casts the weapon ability 1226304'),
-(553839, 1, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 240919, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Devastation: linked - credit 240919 (Weapons collected)'),
-(553839, 1, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 1000, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Devastation: linked - despawn, respawn after 60 s'),
+(553839, 1, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226382, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Devastation: linked - spell 1226382 (credit 240919, Weapons collected)'),
 (553846, 1, 0, 1, 64, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226351, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Warp Slicer: on use - the user casts the weapon ability 1226351'),
-(553846, 1, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 240919, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Warp Slicer: linked - credit 240919 (Weapons collected)'),
-(553846, 1, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 1000, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Warp Slicer: linked - despawn, respawn after 60 s'),
+(553846, 1, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226382, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Warp Slicer: linked - spell 1226382 (credit 240919, Weapons collected)'),
 (553848, 1, 0, 1, 64, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226342, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Staff of Disintegration: on use - the user casts the weapon ability 1226342'),
-(553848, 1, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 240919, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Staff of Disintegration: linked - credit 240919 (Weapons collected)'),
-(553848, 1, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 1000, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Staff of Disintegration: linked - despawn, respawn after 60 s'),
+(553848, 1, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226382, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Staff of Disintegration: linked - spell 1226382 (credit 240919, Weapons collected)'),
 (553851, 1, 0, 1, 64, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226491, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Scourgebane: on use - the user casts the weapon ability 1226491'),
-(553851, 1, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 240919, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Scourgebane: linked - credit 240919 (Weapons collected)'),
-(553851, 1, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 1000, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Scourgebane: linked - despawn, respawn after 60 s'),
+(553851, 1, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226382, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Scourgebane: linked - spell 1226382 (credit 240919, Weapons collected)'),
 (553852, 1, 0, 1, 64, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226232, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Cosmic Infuser: on use - the user casts the weapon ability 1226232'),
-(553852, 1, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 240919, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Cosmic Infuser: linked - credit 240919 (Weapons collected)'),
-(553852, 1, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 1000, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Cosmic Infuser: linked - despawn, respawn after 60 s'),
+(553852, 1, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226382, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Cosmic Infuser: linked - spell 1226382 (credit 240919, Weapons collected)'),
 (553910, 1, 0, 1, 64, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226316, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Netherstrand Longbow: on use - the user casts the weapon ability 1226316'),
-(553910, 1, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 240919, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Netherstrand Longbow: linked - credit 240919 (Weapons collected)'),
-(553910, 1, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 1000, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Netherstrand Longbow: linked - despawn, respawn after 60 s');
+(553910, 1, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226382, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Netherstrand Longbow: linked - spell 1226382 (credit 240919, Weapons collected)');
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceEntry` IN (553835,553839,553846,553848,553851,553852,553910) AND `SourceId` = 1;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (22, 1, 553835, 1, 0, 1, 0, 1226216, 0, 0, '', 1, 0, 0, '', 'Infinity Blades: only while the user lacks the weapon ability'),
@@ -220,7 +233,7 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 DELETE FROM `smart_scripts` WHERE `entryorguid` IN (99401101,99401102) AND `source_type` = 12;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (99401101, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 240587, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'On AreaTrigger enter - credit 240587 (Reach the North Gate)'),
-(99401102, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 258837, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'On AreaTrigger enter - credit 258837 (Return to Silvermoon Landing)');
+(99401102, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 85, 1261505, 2, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'On AreaTrigger enter - invoker casts 1261505 (credit 258837, Return to Silvermoon Landing)');
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 28 AND `SourceGroup` IN (99401101,99401102) AND `SourceEntry` = 1;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (28, 99401101, 1, 0, 0, 47, 0, 86807, 8, 0, '', 0, 0, 0, '', 'Only trigger the North Gate areatrigger while 86807 is in progress'),
