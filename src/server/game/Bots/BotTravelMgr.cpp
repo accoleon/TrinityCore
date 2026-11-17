@@ -849,7 +849,7 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
     return uint32(hits.size());
 }
 
-bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
+bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true) || !bot->IsMounted())
         return false;
@@ -870,6 +870,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     bool const legLaunched = !leg.Done && !leg.Refused && (leg.X != 0.0f || leg.Y != 0.0f);
     if (!sameTarget && legLaunched && (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000))
         return true;
+    // Item 1049: a blocked walk's flight is asked once per hop; a held refusal of this target (a short or not-worth leg)
+    // does not answer it - it plans again with the walk's verdict.
+    if (sameTarget && leg.Refused && walkBlocked)
+        sameTarget = false;
     if (sameTarget && leg.Refused)
     {
         if (getMSTime() - leg.AtMs < leg.RetryMs)
@@ -926,7 +930,8 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     };
     uint32 hostiles = 0;
     std::string hostilesWho;
-    if (dist2d < minDist)
+    // Item 1049: a walk that cannot reach the point is flown at any distance (the PlanFlightLine checks below still hold).
+    if (dist2d < minDist && !walkBlocked)
     {
         hostiles = walkLineHostiles(x, y, z, hostilesWho);
         if (!hostiles)
@@ -945,6 +950,8 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         ev.Bot(bot).Str("how", "fly").Str("result", result)
             .Real("from_x", fromX).Real("from_y", fromY).Real("from_z", fromZ)
             .Real("to_x", x).Real("to_y", y).Real("to_z", z);
+        if (walkBlocked)
+            ev.Str("reason", "walk_blocked").Str("walk_blocked", walkBlocked).Real("min_dist", minDist).Real("dist2d", dist2d);
         return ev;
     };
     auto refuse = [&](char const* why)
@@ -990,7 +997,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         if (!CutBackToOpenSky(bot, x, y, z, endX, endY, endZ, why))
             return refuse(fmt::format("{}; {}", plan.Refusal, why).c_str());
         float const cutYd = bot->GetExactDist2d(endX, endY);
-        if (cutYd < minDist && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
+        if (cutYd < minDist && !walkBlocked && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
             return refuse(fmt::format("{}; its open-sky point ({:.1f}, {:.1f}, {:.1f}) is {:.0f} yd away, under the {:.0f} yd minimum",
                 plan.Refusal, endX, endY, endZ, cutYd, minDist).c_str());
         plan = PlanFlightLine(bot, endX, endY, endZ);
@@ -1016,7 +1023,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), MIN_RUN_SPEED);
         float const airSeconds = plan.Length / flySpeed;
         float const rideSeconds = bot->GetExactDist2d(endX, endY) / std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
-        if (airSeconds >= rideSeconds && !hostiles && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
+        if (airSeconds >= rideSeconds && !walkBlocked && !hostiles && !(hostiles = walkLineHostiles(endX, endY, endZ, hostilesWho)))
         {
             flyLeg("not_worth").Real("air_s", airSeconds).Real("ride_s", rideSeconds).Emit();
             leg.Refused = true;
@@ -1108,7 +1115,7 @@ void BotTravelMgr::EndFlightLeg(Player* bot)
         itr->second.Done = true;
 }
 
-bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary, bool* indoors)
+bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary, bool* indoors, bool walkBlocked)
 {
     summary.clear();
     if (indoors)
@@ -1138,7 +1145,7 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
     float const runSpeed = std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
     float const walkSeconds = hopYd / runSpeed;
     float const mountSeconds = hopYd / (runSpeed * MOUNT_SPEED_MULTIPLIER) + MOUNT_UP_SECONDS;
-    if (mountSeconds >= walkSeconds)
+    if (mountSeconds >= walkSeconds && !walkBlocked)
         return false;
 
     uint32 mountSpell = 0;
@@ -1176,8 +1183,10 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
         return false;
     }
 
-    summary = fmt::format("mount {} s beats walk {} s over {:.0f} yd (spell {}, {})",
-        uint32(mountSeconds + 0.5f), uint32(walkSeconds + 0.5f), hopYd, mountSpell, casting ? "casting" : "mounted");
+    summary = walkBlocked
+        ? fmt::format("walk blocked: mount to fly {:.0f} yd (spell {}, {})", hopYd, mountSpell, casting ? "casting" : "mounted")
+        : fmt::format("mount {} s beats walk {} s over {:.0f} yd (spell {}, {})",
+            uint32(mountSeconds + 0.5f), uint32(walkSeconds + 0.5f), hopYd, mountSpell, casting ? "casting" : "mounted");
     return true;
 }
 
@@ -1712,6 +1721,11 @@ namespace
     using BotRoutedWalk::ROUTED_WALK_GAP_MS;
     /// How often a walk/fly hop retries the mount while the bot is not riding (a dismount by combat, a refused cast).
     constexpr uint32 ROUTED_MOUNT_RETRY_MS = 10000;
+    /// Item 1049: a blocked-walk flight not launched this long after the verdict (the mount never came) walks on.
+    constexpr uint32 ROUTED_FLY_BLOCKED_PENDING_MS = 15000;
+    /// Item 1049: a navmesh path to the hop's point that ends farther than this (2D) from it is a partial walk - the signal
+    /// that runs the hop's one island test.
+    constexpr float ROUTED_FLY_BLOCKED_GAP_YD = 10.0f;
     /// Item 1023: a z-less walk hop asks the navmesh for its floor (FindMeshFloor) within this (2D) of its point - the
     /// path generator's capped path does not reach farther - and again this often while no floor is chosen, at most
     /// ROUTED_WALK_MESH_Z_TRIES times per hop (each ask is a path per floor, twice when the bot is off the mesh).
@@ -1758,14 +1772,17 @@ namespace
     /// navmesh does not hold, their grids are loaded (at most ISLAND_RELOAD_MAX_GRIDS; the mmap tile comes with the grid,
     /// Map::EnsureGridCreated -> TerrainInfo::LoadMMap) and the search runs once more. An edge toward a grid that is then
     /// loaded and still has no navmesh tile has no tile data: a real edge, not counted.
-    IslandSearch SearchIsland(Player* bot, float x, float y, float z, bool reload)
+    /// Item 1049: \a fromPoint searches from (x, y, z) toward the bot instead - the same question asked from the other
+    /// side, decisive when the point's island is the small one (a terrace) and the bot's runs out of nodes or into
+    /// unloaded tiles.
+    IslandSearch SearchIsland(Player* bot, float x, float y, float z, bool reload, bool fromPoint = false)
     {
         auto const t0 = std::chrono::steady_clock::now();
         auto search = [&]()
         {
             PathGenerator path(bot);
-            return path.SearchLongPath(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z),
-                ISLAND_TEST_NODES, ISLAND_TEST_POLYS);
+            G3D::Vector3 const at(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), point(x, y, z);
+            return path.SearchLongPath(fromPoint ? point : at, fromPoint ? at : point, ISLAND_TEST_NODES, ISLAND_TEST_POLYS);
         };
         auto usSince = [&]() { return uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()); };
         IslandSearch out;
@@ -2375,6 +2392,9 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.WalkZHop = UINT32_MAX;
             trip.WalkZTryMs = 0;
             trip.WalkZTries = 0;
+            trip.FlyBlocked = 0;
+            trip.FlyBlockedWhy.clear();
+            trip.FlyBlockedMs = 0;
         }
         if (z == 0.0f)
         {
@@ -2438,17 +2458,108 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         if (!outdoors && !bot->IsMounted())
             trip.MountIndoors = true;
         bool const outdoorsNow = trip.MountIndoors && outdoors && !bot->IsMounted();
+        // Item 1049: a walk hop whose walk cannot reach its point (FlyBlocked 2, below) is flown: the mount is summoned
+        // whatever the ride-vs-walk price, then TryFlyTo is asked with the walk's verdict. A bot that cannot mount here, a
+        // refused leg or a flight not launched within ROUTED_FLY_BLOCKED_PENDING_MS walks on (FlyBlocked 4) and the stall
+        // handling below runs as before.
+        bool const flyPending = h.Kind == "walk" && trip.FlyBlocked == 2;
+        auto flyBlockedEvent = [&](char const* outcome)
+        {
+            BotEvent ev("Travel", "executor", "fly_blocked");
+            ev.Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
+                .Str("outcome", outcome).Str("walk_blocked", trip.FlyBlockedWhy).Real("d2", d2)
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Bool("mounted", bot->IsMounted()).Bool("in_combat", bot->IsInCombat());
+            return ev;
+        };
+        // Back to the walk after a blocked-walk flight that was not flown; one that was pending from the stall lets the
+        // watchdog fire on the next tick (the exit object / island recovery), not a whole ROUTED_WALK_STALL_MS later.
+        auto flyBlockedGiveUp = [&](char const* outcome, std::string const& detail)
+        {
+            flyBlockedEvent(outcome).Str("detail", detail).Emit();
+            bool const atStall = trip.FlyBlockedWhy.rfind("stall", 0) == 0;
+            trip.FlyBlocked = 4;
+            if (atStall)
+                trip.WalkBestMs = now - ROUTED_WALK_STALL_MS - 1;
+        };
+        // The hop's one blocked-walk test: may this bot fly the hop (a walk hop, flight-capable here, the step not walked only),
+        // and is the point off the bot's navmesh island - searched from the bot (the stall's own search when given), and,
+        // when that is not decisive (out of nodes, an unloaded tile), from the point toward the bot. Off the island (or a
+        // walk that stalled for ROUTED_WALK_STALL_MS after a blocked/partial walk was seen) makes the flight
+        // pending (FlyBlocked 2); anything else marks the hop checked (1) - at the stall, 1 means a blocked/partial walk
+        // was seen on this hop, \a stalled. Travel.executor.walk_blocked is its row.
+        auto checkWalkBlocked = [&](char const* signal, IslandSearch const* fromBot, bool stalled) -> bool
+        {
+            trip.FlyBlocked = 1;
+            if (!CanFlyByTravel(bot) || trip.NoTravel || host.WalksOnly() || !bot->IsAlive())
+                return false;
+            IslandSearch const fwd = fromBot ? *fromBot : SearchIsland(bot, x, y, z, true);
+            bool off = fwd.R.OffIsland();
+            IslandSearch rev;
+            bool revRan = false;
+            if (!off && !fwd.R.Reached)
+            {
+                rev = SearchIsland(bot, x, y, z, true, /*fromPoint*/ true);
+                revRan = true;
+                off = rev.R.OffIsland();
+            }
+            bool const fly = off || stalled;
+            BotEvent ev("Travel", "executor", "walk_blocked");
+            ev.Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
+                .Str("signal", signal).Real("d2", d2).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
+                .Str("island_from_bot", IslandVerdict(fwd.R)).Int("searched_from_bot", fwd.R.Searched).UInt("us_from_bot", fwd.Us)
+                .Bool("fly", fly);
+            if (revRan)
+                ev.Str("island_from_point", IslandVerdict(rev.R)).Int("searched_from_point", rev.R.Searched).UInt("us_from_point", rev.Us);
+            ev.Emit();
+            if (!fly)
+                return false;
+            trip.FlyBlocked = 2;
+            trip.FlyBlockedMs = now;
+            trip.MountMs = 0;
+            trip.FlyBlockedWhy = off
+                ? fmt::format("{}: the point is off the bot's navmesh island (searched from the {}: {} nodes)", signal,
+                    fwd.R.OffIsland() ? "bot" : "point", fwd.R.OffIsland() ? fwd.R.Searched : rev.R.Searched)
+                : fmt::format("{}: the walk made no progress for {} s (island from the bot {}{}{})", signal, ROUTED_WALK_STALL_MS / IN_MILLISECONDS,
+                    IslandVerdict(fwd.R), revRan ? ", from the point " : "", revRan ? IslandVerdict(rev.R) : "");
+            return true;
+        };
+        // A pending blocked-walk flight cleared MountMs: its mount is tried on the first tick, once.
         if (!held && !bot->IsMounted() && (outdoorsNow || now - trip.MountMs > ROUTED_MOUNT_RETRY_MS))
         {
             trip.MountMs = now;
             std::string summary;
             bool indoors = false;
-            bool const mounted = TryStartMount(bot, d2, summary, &indoors);
+            bool const mounted = TryStartMount(bot, d2, summary, &indoors, flyPending);
             trip.MountIndoors = indoors;
             if (mounted || !summary.empty())
                 BotEvent("Travel", "executor", "mount").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
                     .Str("kind", h.Kind).Bool("mounted", mounted).Real("d2", d2).Str("summary", summary)
-                    .Str("retry", outdoorsNow ? "outdoors" : "timer").Bool("indoors", indoors).Emit();
+                    .Str("retry", flyPending ? "walk_blocked" : (outdoorsNow ? "outdoors" : "timer")).Bool("indoors", indoors).Emit();
+            if (flyPending && !mounted)
+                flyBlockedGiveUp("no_mount", summary.empty() ? std::string("no mount applies here (level, area or indoors)") : summary);
+        }
+        if (h.Kind == "walk" && trip.FlyBlocked == 2 && !held)
+        {
+            if (bot->IsMounted())
+            {
+                if (TryFlyTo(bot, x, y, z, trip.FlyBlockedWhy.c_str()))
+                {
+                    trip.FlyBlocked = 3;
+                    flyBlockedEvent("launched").Emit();
+                    // The flight is progress: the watchdog starts over from here.
+                    trip.WalkBest = d2;
+                    trip.WalkBestMs = now;
+                    trip.WalkAnchorX = bot->GetPositionX();
+                    trip.WalkAnchorY = bot->GetPositionY();
+                    trip.WalkTickMs = now;
+                    host.RefreshStepBudget(now);
+                    return true;
+                }
+                // TryFlyTo's own Travel.flight.leg row (result=refused, why) names the check that refused it.
+                flyBlockedGiveUp("refused", "TryFlyTo did not launch (Travel.flight.leg result=refused names the check)");
+            }
+            else if (getMSTimeDiff(trip.FlyBlockedMs, now) > ROUTED_FLY_BLOCKED_PENDING_MS)
+                flyBlockedGiveUp("pending_timeout", "not mounted");
         }
         host.RefreshStepBudget(now);
         BotSteer::Issue steer;
@@ -2481,6 +2592,19 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 .Real("path_len", len).Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
                 .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Bool("leg", steer.Leg).Str("dst_shortcut", steer.DstShortcut)
                 .Real("dst_z", z).Str("z_source", zSource).Real("steer_z", steer.Z).Emit();
+        }
+        // Item 1049: the earliest sign the walk cannot finish - BotSteer accepted no leg (steer.blocked), or its navmesh
+        // path straight to the point ends ROUTED_FLY_BLOCKED_GAP_YD short of it - runs the hop's one island test; the
+        // flight it makes pending is launched from the next tick (mount first). No pathfind of its own: the signals are
+        // BotSteer's, from the calls that planned.
+        // Only under Bot.Travel.Flight.MinDistance: a longer hop is TryFlyTo's own (MoveTo asks it every tick).
+        if (h.Kind == "walk" && trip.FlyBlocked == 0 && !held && outcome != BotMoveOutcome::Flying && !bot->IsFlying()
+            && d2 < sConfigMgr->GetFloatDefault("Bot.Travel.Flight.MinDistance", 150.0f))
+        {
+            bool const partial = (steer.DirectType & PATHFIND_INCOMPLETE) && !(steer.DirectType & PATHFIND_NOT_USING_PATH)
+                && steer.DirectGap > ROUTED_FLY_BLOCKED_GAP_YD;
+            if (steer.Blocked || partial)
+                checkWalkBlocked(steer.Blocked ? "steer_blocked" : "partial_path", nullptr, false);
         }
         // Progress watchdog: a walk the movement cannot make (no path, a z under the floor) is a stuck hop, reported.
         // Item 814: it judges only the time this executor drove the bot. Combat or a cast holds it; when the hold ends,
@@ -2536,6 +2660,15 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 .UInt("island_edges_before", island.EdgesBefore).Bool("island_reload", island.Reload).UInt("island_reload_grids", island.Grids)
                 .Str("island_reload_skip", island.ReloadSkip).UInt("island_edges_after", island.R.UnloadedEdges)
                 .UInt("island_missing_tile_edges", island.MissingTileEdges).Bool("island_can_recover", canRecover).Emit();
+            // Item 1049: a flight-capable bot flies the stalled hop before the exit object and the island recovery (a hop
+            // already flown or refused is not tried again). The pending flight restarts the watchdog; when it is not
+            // flown (no mount, a refusal, the pending bound) the watchdog fires on the next tick and the handling below runs.
+            if (h.Kind == "walk" && trip.FlyBlocked <= 1 && checkWalkBlocked("stall", &island, /*stalled*/ trip.FlyBlocked == 1))
+            {
+                trip.WalkBest = d2;
+                trip.WalkBestMs = now;
+                return true;
+            }
             CloseHop(trip, host, "failed", "no_progress");
             std::string const stall = Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left)",
                 where(), target(), trip.HopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, d2);

@@ -5707,6 +5707,12 @@ struct BotQuestMgr::TravelHost final : BotTravelHost
         _state.TravelStartedStep = UINT32_MAX;
     }
     bool CanIslandRecover() const override { return _state.IslandRecoverStep != _state.Step; }
+    bool WalksOnly() const override
+    {
+        // MoveToArriving's rule: the step's |notravel or |walk keeps TryFlyTo out of its trip.
+        BotGuideStep const* const current = _state.Route && _state.Step < _state.Route->Steps.size() ? &_state.Route->Steps[_state.Step] : nullptr;
+        return current && (current->NoTravel || current->ForceWalk);
+    }
     void TookIslandRecovery() override { _state.IslandRecoverStep = _state.Step; }
     bool TakeTeleport() override { return _mgr.TakeTeleport(_bot->GetGUID()); }
     void Diag(std::string const& reason) override { _mgr.DiagStep(_bot, _state, reason); }
