@@ -9,9 +9,10 @@ db world "select count(*) from quest_template_addon where ID in (86806,86807,912
 db world "select VehicleId from creature_template where entry=240226" == 8911
 db world "select count(*) from creature_template_spell where CreatureID=240226 and Spell in (1224774,1227927,1227878)" == 3
 db world "select count(*) from npc_spellclick_spells where npc_entry in (237221,246227,246239,246245,246251,246255)" == 6
-db world "select count(*) from gameobject_template where entry in (553835,553839,553846,553848,553851,553852,553910) and type=10 and AIName='SmartGameObjectAI'" == 7
-db world "select count(*) from smart_scripts where source_type=1 and entryorguid in (553835,553839,553846,553848,553851,553852,553910)" == 28
+db world "select count(*) from gameobject_template where entry in (553835,553839,553846,553848,553851,553852,553910) and type=3 and AIName='SmartGameObjectAI'" == 7
+db world "select count(*) from smart_scripts where source_type=1 and entryorguid in (553835,553839,553846,553848,553851,553852,553910)" == 21
 db world "select count(*) from areatrigger where SpawnId in (99401101,99401102)" == 2
 db world "select count(*) from spell_script_names where spell_id=1227927 and ScriptName='spell_quel_danas_grappling_rope'" == 1
 db world "select count(*) from updates where name like '%i1091%' and state='RELEASED'" == 1
 log Server.log "spell_quel_danas_grappling_rope|Unknown script" == 0
+db world "select count(*) from gameobject_loot_template where Entry in (553835,553839,553846,553848,553851,553852,553910) and QuestRequired=1" == 7
