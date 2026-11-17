@@ -6222,6 +6222,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (cur.HasWorldCoordinate)
             ev.Real("step_x", cur.WorldX).Real("step_y", cur.WorldY);
         state.EvDoneWhy = nullptr;
+        state.GotoFloorCache = State::GotoFloor{};   // item 1105: DoGoto's walk floor is the open step's
         // Item 961: the bot's phase list and 76642 at every Gilneas guide step open from step_order 35 on.
         if (bot->GetMapId() == 654 && cur.Order >= 35)
             ev.Str("phases", PhasingHandler::FormatPhases(bot->GetPhaseShift())).Bool("aura_76642", bot->HasAura(76642))
@@ -10158,9 +10159,19 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
     // step after Dungar Longdrink 352) can resolve to the terrain at z 98.3 under the tower top at z 109.6, which carries no
     // navmesh polygon: the top is that floor. A cave under the point or a deck over it is a floor farther from the resolved
     // z than the point's own, so it never counts. The floor is read near the point only (it costs a few height probes).
+    // It is read once per step and coordinate (State::GotoFloorCache), not every tick.
     constexpr float GOTO_FLOOR_READ_YD = 40.0f;
-    float const d2 = bot->GetExactDist2d(x, y);
-    float const floorZ = d2 <= GOTO_FLOOR_READ_YD ? BotTravelMgr::WalkFloorZ(bot, x, y, z) : z;
+    float floorZ = z;
+    State::GotoFloor& cache = state.GotoFloorCache;
+    if (cache.Step != state.Step || cache.X != x || cache.Y != y || cache.Z != z)
+        cache.Step = UINT32_MAX;
+    if (cache.Step != UINT32_MAX)
+        floorZ = cache.FloorZ;
+    else if (bot->GetExactDist2d(x, y) <= GOTO_FLOOR_READ_YD)
+    {
+        floorZ = BotTravelMgr::WalkFloorZ(bot, x, y, z);
+        cache = State::GotoFloor{ state.Step, x, y, z, floorZ };
+    }
     if (BotTravelMgr::InReach(bot, x, y, floorZ, BOT_ARRIVE_RANGE))
     {
         DiagStep(bot, state, "arrived at the guide point");
