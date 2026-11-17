@@ -895,7 +895,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // bot's next login loads, so `.bots teleport` writes it for an offline bot and
     // `.bots position` reads it when the bot has no live player.
     PrepareStatement(CHAR_SEL_CHARACTER_POSITION, "SELECT map, position_x, position_y, position_z, orientation FROM characters WHERE guid = ?", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_UPD_BOT_CHARACTER_POSITION, "UPDATE characters SET map = ?, position_x = ?, position_y = ?, position_z = ? WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_BOT_CHARACTER_POSITION, "UPDATE characters SET map = ?, position_x = ?, position_y = ?, position_z = ?, taxi_path = '' WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_BOT_CHARACTER_CHROMIE_TIME, "UPDATE characters SET chromieTimeExpansionId = ? WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_CHARACTER_CHROMIE_TIME, "SELECT chromieTimeExpansionId FROM characters WHERE guid = ?", CONNECTION_SYNCH);
 
