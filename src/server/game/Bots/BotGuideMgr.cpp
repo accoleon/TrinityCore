@@ -1320,11 +1320,14 @@ BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind ki
     {
         if (deadRefused)
             *deadRefused = true;
-        uint32 quests = 0, dead = 0;
-        std::string const deadKey = refusals.FirstDeadShare ? refusals.FirstDeadShare->Key : std::string();
-        IsGuideDead(deadKey, &quests, &dead);
-        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", deadKey).Str("reason", "dead_share").UInt("dead_quests", dead).UInt("quests", quests)
-            .UInt("share_permille", quests ? dead * 1000 / quests : 0).UInt("count", refusals.DeadShareCount).UInt("level", bot->GetLevel()).Emit();
+        // One event per refused guide, so each dead guide is named (the count is the pass's total).
+        for (std::string const& deadKey : refusals.DeadShareKeys)
+        {
+            uint32 quests = 0, dead = 0;
+            IsGuideDead(deadKey, &quests, &dead);
+            BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", deadKey).Str("reason", "dead_share").UInt("dead_quests", dead).UInt("quests", quests)
+                .UInt("share_permille", quests ? dead * 1000 / quests : 0).UInt("count", refusals.DeadShareCount).UInt("level", bot->GetLevel()).Emit();
+        }
     }
     if (refusals.UnreachableCount)
         BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", refusals.FirstUnreachable ? refusals.FirstUnreachable->Key : std::string()).Str("reason", "router_unreachable").UInt("level", bot->GetLevel()).UInt("count", refusals.UnreachableCount).UInt("from_map", bot->GetMapId()).UInt("from_zone", bot->GetZoneId()).Emit();
@@ -1460,9 +1463,14 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             // after the content check so the count is of guides that were otherwise open to the bot.
             if (refuseDead && IsGuideDead(candidate.Key))
             {
-                ++refusals.DeadShareCount;
-                if (!refusals.FirstDeadShare)
-                    refusals.FirstDeadShare = &candidate;
+                // Both passes see the same candidate: each guide is counted once.
+                if (std::find(refusals.DeadShareKeys.begin(), refusals.DeadShareKeys.end(), candidate.Key) == refusals.DeadShareKeys.end())
+                {
+                    ++refusals.DeadShareCount;
+                    if (!refusals.FirstDeadShare)
+                        refusals.FirstDeadShare = &candidate;
+                    refusals.DeadShareKeys.push_back(candidate.Key);
+                }
                 continue;
             }
 
@@ -1619,7 +1627,11 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(Player* bot, std::string
         // Item 1045: a mostly-dead successor is not followed in strict mode.
         if (refuseDead && IsGuideDead(current))
         {
-            ++refusals.DeadShareCount;
+            if (std::find(refusals.DeadShareKeys.begin(), refusals.DeadShareKeys.end(), current) == refusals.DeadShareKeys.end())
+            {
+                ++refusals.DeadShareCount;
+                refusals.DeadShareKeys.push_back(current);
+            }
             if (!refusals.FirstDeadShare)
                 for (BotGuideCandidate const& cand : _guideCandidates)
                     if (cand.Key == current) { refusals.FirstDeadShare = &cand; break; }
