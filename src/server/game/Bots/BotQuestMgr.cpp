@@ -10139,7 +10139,38 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
         }
     }
 
-    return sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        return false;
+
+    // Item 1049: a click step's trip goes to the object's own spawn when one stands at the guide point. The guide point's z
+    // is a floor resolved there (the ground, or the floor near the bot's own height), which need not be the object's: the
+    // Neferset Frond 206579 stands on a terrace at z 35.5 over a walled pocket at z 10.8 that the guide point resolves to
+    // from the ground, and a trip (or a flight) to the pocket never reaches it. The nearest spawn of the step's entry
+    // within CLICK_SPAWN_AT_POINT_YD (2D) of the point; none, or no gameobject on the step: the guide point as before.
+    constexpr float CLICK_SPAWN_AT_POINT_YD = 10.0f;
+    if (step.Action == BotGuideAction::Click && step.GameObjectId)
+    {
+        float bestD = CLICK_SPAWN_AT_POINT_YD;
+        BotWorldIndex::SpawnPos const* best = nullptr;
+        for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(step.GameObjectId))
+        {
+            if (spawn.Map != bot->GetMapId())
+                continue;
+            float const d = std::hypot(spawn.X - x, spawn.Y - y);
+            if (d <= bestD)
+            {
+                bestD = d;
+                best = &spawn;
+            }
+        }
+        if (best)
+        {
+            x = best->X;
+            y = best->Y;
+            z = best->Z;
+        }
+    }
+    return true;
 }
 
 void BotQuestMgr::CloseAttemptEvent(State& state, char const* endedBy, std::string_view reason)

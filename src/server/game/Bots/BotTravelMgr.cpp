@@ -1739,6 +1739,10 @@ namespace
     /// the point's polygon has searched every polygon the bot can walk to.
     constexpr uint32 ISLAND_TEST_NODES = 65535;
     constexpr uint32 ISLAND_TEST_POLYS = 8192;
+    /// Item 1049: the blocked-walk test's node budget, each way, no grid loads: a small island (a terrace, a walled pocket)
+    /// is searched whole in a few dozen nodes, a large one runs out of nodes (not decisive) for well under a millisecond
+    /// instead of the full search's tens of milliseconds. The stall's own full search is reused when there is one.
+    constexpr uint32 ISLAND_QUICK_NODES = 4096;
     /// The Hearthstone (item 6948, on-use spell 8690): the first way off an island.
     constexpr uint32 ISLAND_HEARTHSTONE_ITEM = 6948;
     constexpr uint32 ISLAND_HEARTHSTONE_SPELL = 8690;
@@ -1775,14 +1779,14 @@ namespace
     /// Item 1049: \a fromPoint searches from (x, y, z) toward the bot instead - the same question asked from the other
     /// side, decisive when the point's island is the small one (a terrace) and the bot's runs out of nodes or into
     /// unloaded tiles.
-    IslandSearch SearchIsland(Player* bot, float x, float y, float z, bool reload, bool fromPoint = false)
+    IslandSearch SearchIsland(Player* bot, float x, float y, float z, bool reload, bool fromPoint = false, uint32 maxNodes = ISLAND_TEST_NODES)
     {
         auto const t0 = std::chrono::steady_clock::now();
         auto search = [&]()
         {
             PathGenerator path(bot);
             G3D::Vector3 const at(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), point(x, y, z);
-            return path.SearchLongPath(fromPoint ? point : at, fromPoint ? at : point, ISLAND_TEST_NODES, ISLAND_TEST_POLYS);
+            return path.SearchLongPath(fromPoint ? point : at, fromPoint ? at : point, maxNodes, ISLAND_TEST_POLYS);
         };
         auto usSince = [&]() { return uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()); };
         IslandSearch out;
@@ -2482,23 +2486,23 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 trip.WalkBestMs = now - ROUTED_WALK_STALL_MS - 1;
         };
         // The hop's one blocked-walk test: may this bot fly the hop (a walk hop, flight-capable here, the step not walked only),
-        // and is the point off the bot's navmesh island - searched from the bot (the stall's own search when given), and,
-        // when that is not decisive (out of nodes, an unloaded tile), from the point toward the bot. Off the island (or a
-        // walk that stalled for ROUTED_WALK_STALL_MS after a blocked/partial walk was seen) makes the flight
-        // pending (FlyBlocked 2); anything else marks the hop checked (1) - at the stall, 1 means a blocked/partial walk
-        // was seen on this hop, \a stalled. Travel.executor.walk_blocked is its row.
+        // and is the point off the bot's navmesh island - searched from the bot (the stall's own search when given, else
+        // ISLAND_QUICK_NODES), and, when that is not decisive (out of nodes, an unloaded tile), from the point toward the
+        // bot. Off the island, or a walk that stalled for ROUTED_WALK_STALL_MS after a blocked/partial walk was seen on this
+        // hop (FlyBlocked 1 at the stall, \a stalled), makes the flight pending (FlyBlocked 2); anything else marks the hop
+        // checked (1). Travel.executor.walk_blocked is its row.
         auto checkWalkBlocked = [&](char const* signal, IslandSearch const* fromBot, bool stalled) -> bool
         {
             trip.FlyBlocked = 1;
             if (!CanFlyByTravel(bot) || trip.NoTravel || host.WalksOnly() || !bot->IsAlive())
                 return false;
-            IslandSearch const fwd = fromBot ? *fromBot : SearchIsland(bot, x, y, z, true);
+            IslandSearch const fwd = fromBot ? *fromBot : SearchIsland(bot, x, y, z, false, false, ISLAND_QUICK_NODES);
             bool off = fwd.R.OffIsland();
             IslandSearch rev;
             bool revRan = false;
             if (!off && !fwd.R.Reached)
             {
-                rev = SearchIsland(bot, x, y, z, true, /*fromPoint*/ true);
+                rev = SearchIsland(bot, x, y, z, false, /*fromPoint*/ true, ISLAND_QUICK_NODES);
                 revRan = true;
                 off = rev.R.OffIsland();
             }
