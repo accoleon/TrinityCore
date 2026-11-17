@@ -1,11 +1,12 @@
 # item 1091 acceptance C (91274): the client (INTERACTTARGET bound to F8) activates the 5 sentinels -> 246247 0 -> 5,
-# the Pylon turns attackable, and killing it credits 246317. Mabel is a GM-staged Alliance character (god mode,
+# the Pylon turns attackable, and killing it credits 246317. Kath is a GM-staged Alliance character (god mode,
 # .levelup, quest staging per the task's Staging block); sentinels respawn after 60 s, so wait before a rerun.
-wth-char Mabel
+wth-char Kath
+sleep 8
 expect 'eval return {r=SetBinding("F8","INTERACTTARGET")}' 'results[0].r' == true
 type /cleartarget
 sleep 1
-console revive Mabel
+console revive Kath
 sleep 2
 type ".cheat god on"
 type ".levelup 60"
@@ -16,7 +17,7 @@ type ".quest complete 89012"
 type ".quest reward 89012"
 type ".quest add 91274"
 click 640 535
-console revive Mabel
+console revive Kath
 sleep 2
 type ".cheat god on"
 type ".go xyz 11202 -4304 17 2858"
@@ -27,7 +28,7 @@ sleep 1
 expect target name == "Quel'Danas Sentinel"
 key F8
 sleep 3
-console revive Mabel
+console revive Kath
 sleep 2
 type ".cheat god on"
 type ".go xyz 11284 -4177 5.6 2858"
@@ -38,7 +39,7 @@ sleep 1
 expect target name == "Quel'Danas Sentinel"
 key F8
 sleep 3
-console revive Mabel
+console revive Kath
 sleep 2
 type ".cheat god on"
 type ".go xyz 11420 -4292 7.6 2858"
@@ -49,7 +50,7 @@ sleep 1
 expect target name == "Quel'Danas Sentinel"
 key F8
 sleep 3
-console revive Mabel
+console revive Kath
 sleep 2
 type ".cheat god on"
 type ".go xyz 11335 -4318 4.4 2858"
@@ -60,11 +61,15 @@ sleep 1
 expect target name == "Quel'Danas Sentinel"
 key F8
 sleep 3
-console revive Mabel
+console revive Kath
 sleep 2
 type ".cheat god on"
 type ".go xyz 11208 -4355 6.3 2858"
 sleep 6
+type /cleartarget
+type "/target 12.0 Intro"
+sleep 1
+expect 'eval return {c=UnitCanAttack("player","target")}' 'results[0].c' == false
 type /cleartarget
 type "/target Quel'Danas Sentinel"
 sleep 1
@@ -72,8 +77,8 @@ expect target name == "Quel'Danas Sentinel"
 key F8
 sleep 3
 expect 'eval local o=C_QuestLog.GetQuestObjectives(91274) return {n=o[1].numFulfilled}' 'results[0].n' == 5
-# the Pylon: attackable now; melee it from 2 yd, facing east
-console revive Mabel
+# the Pylon: attackable now (UnitCanAttack was false after sentinels 1 to 4); melee it from 2 yd, facing east
+console revive Kath
 sleep 2
 type ".cheat god on"
 type ".go xyz 11210 -4352 6.5 2858"
@@ -84,11 +89,100 @@ sleep 1
 expect target exists == true
 expect 'eval return {c=UnitCanAttack("player","target")}' 'results[0].c' == true
 type "/startattack"
-sleep 20
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
+key 1
+sleep 2
 expect 'eval local o=C_QuestLog.GetQuestObjectives(91274) return {p=o[2].numFulfilled}' 'results[0].p' == 1
 expect 'eval return {c=C_QuestLog.IsComplete(91274)}' 'results[0].c' == true
 # turn-in at Turalyon 236978 through the quest frame (Complete Quest button at 75,560)
-console revive Mabel
+console revive Kath
 sleep 2
 type ".cheat god on"
 type ".go xyz 11388 -4385 16.3 2858"

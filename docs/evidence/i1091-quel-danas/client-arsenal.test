@@ -1,0 +1,87 @@
+# item 1091 acceptance C (86848): the client character (god mode, quest staged with .quest add) right-clicks the 7 different
+# weapon GOs at their screen position (3 yd west of each, facing east): objective 459702 goes 0 -> 7, one credit per GO.
+wth-char Kath
+sleep 5
+console revive Kath
+sleep 2
+type ".cheat god on"
+type ".quest remove 86848"
+type ".quest add 86848"
+click 640 535
+type ".go xyz 11448.6 -4367.5 19.95 2858"
+sleep 6
+click 640 380 right
+sleep 1
+click 640 430 right
+sleep 1
+click 640 480 right
+sleep 1
+click 640 530 right
+sleep 1
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86848)[1].numFulfilled}' 'results[0].n' == 1
+type ".go xyz 11460.0 -4376.9 47.20 2858"
+sleep 6
+click 640 380 right
+sleep 1
+click 640 430 right
+sleep 1
+click 640 480 right
+sleep 1
+click 640 530 right
+sleep 1
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86848)[1].numFulfilled}' 'results[0].n' == 2
+type ".go xyz 11351.2 -4468.0 20.94 2858"
+sleep 6
+click 640 380 right
+sleep 1
+click 640 430 right
+sleep 1
+click 640 480 right
+sleep 1
+click 640 530 right
+sleep 1
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86848)[1].numFulfilled}' 'results[0].n' == 3
+type ".go xyz 11346.7 -4461.3 30.89 2858"
+sleep 6
+click 640 380 right
+sleep 1
+click 640 430 right
+sleep 1
+click 640 480 right
+sleep 1
+click 640 530 right
+sleep 1
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86848)[1].numFulfilled}' 'results[0].n' == 4
+type ".go xyz 11351.5 -4446.5 45.99 2858"
+sleep 6
+click 640 380 right
+sleep 1
+click 640 430 right
+sleep 1
+click 640 480 right
+sleep 1
+click 640 530 right
+sleep 1
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86848)[1].numFulfilled}' 'results[0].n' == 5
+type ".go xyz 11346.0 -4473.4 45.88 2858"
+sleep 6
+click 640 380 right
+sleep 1
+click 640 430 right
+sleep 1
+click 640 480 right
+sleep 1
+click 640 530 right
+sleep 1
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86848)[1].numFulfilled}' 'results[0].n' == 6
+type ".go xyz 11466.3 -4507.2 52.89 2858"
+sleep 6
+click 640 380 right
+sleep 1
+click 640 430 right
+sleep 1
+click 640 480 right
+sleep 1
+click 640 530 right
+sleep 1
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86848)[1].numFulfilled}' 'results[0].n' == 7

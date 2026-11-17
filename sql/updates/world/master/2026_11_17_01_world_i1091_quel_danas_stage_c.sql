@@ -94,10 +94,8 @@ UPDATE `creature_template_difficulty` SET `DamageModifier` = 1, `HealthModifier`
 -- the Void invaders (credit 242505) and the Distressed civilians hover (static flag floating)
 UPDATE `creature_template` SET `KillCredit1` = 242505 WHERE `entry` IN (240263,241807);
 UPDATE `creature_template_difficulty` SET `StaticFlags1` = `StaticFlags1` | 0x20000000 WHERE `DifficultyID` = 0 AND `Entry` IN (240263,241807,241790,241810,241817,241818,241819);
--- Void invaders are fodder for the vehicle spell Spiraling Light (about 60 damage per hit): health modifier 0.01
-UPDATE `creature_template_difficulty` SET `HealthModifier` = 0.01 WHERE `DifficultyID` = 0 AND `Entry` IN (240263,241807);
--- the Void-Breach Pylon is a light target: health modifier 0.02
-UPDATE `creature_template_difficulty` SET `HealthModifier` = 0.02 WHERE `DifficultyID` = 0 AND `Entry` = 246317;
+-- the Void invaders and the Pylon keep their DB2 health modifier (restored explicitly)
+UPDATE `creature_template_difficulty` SET `HealthModifier` = 1 WHERE `DifficultyID` = 0 AND `Entry` IN (240263,241807,246317);
 -- quest givers and enders
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` IN (236961,243091,236964,236974,236978,237253);
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (246227,246239,246245,246251,246255);
@@ -215,32 +213,32 @@ DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (246227
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `comment`) VALUES
 (246227, 0, 0, 1, 73, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246247, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'On spellclick - credit 246247 (Sentinels activated)'),
 (246227, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246227, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Linked - credit of the sentinel itself'),
-(246227, 0, 2, 3, 61, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'Linked - with 5 sentinels activated: the Pylon becomes attackable'),
-(246227, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s'),
+(246227, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s'),
+(246227, 0, 3, 0, 73, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'On spellclick (after the credit rows) - with 5 sentinels activated: the Pylon becomes attackable'),
 (246239, 0, 0, 1, 73, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246247, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'On spellclick - credit 246247 (Sentinels activated)'),
 (246239, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246239, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Linked - credit of the sentinel itself'),
-(246239, 0, 2, 3, 61, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'Linked - with 5 sentinels activated: the Pylon becomes attackable'),
-(246239, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s'),
+(246239, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s'),
+(246239, 0, 3, 0, 73, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'On spellclick (after the credit rows) - with 5 sentinels activated: the Pylon becomes attackable'),
 (246245, 0, 0, 1, 73, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246247, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'On spellclick - credit 246247 (Sentinels activated)'),
 (246245, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246245, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Linked - credit of the sentinel itself'),
-(246245, 0, 2, 3, 61, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'Linked - with 5 sentinels activated: the Pylon becomes attackable'),
-(246245, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s'),
+(246245, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s'),
+(246245, 0, 3, 0, 73, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'On spellclick (after the credit rows) - with 5 sentinels activated: the Pylon becomes attackable'),
 (246251, 0, 0, 1, 73, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246247, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'On spellclick - credit 246247 (Sentinels activated)'),
 (246251, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246251, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Linked - credit of the sentinel itself'),
-(246251, 0, 2, 3, 61, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'Linked - with 5 sentinels activated: the Pylon becomes attackable'),
-(246251, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s'),
+(246251, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s'),
+(246251, 0, 3, 0, 73, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'On spellclick (after the credit rows) - with 5 sentinels activated: the Pylon becomes attackable'),
 (246255, 0, 0, 1, 73, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246247, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'On spellclick - credit 246247 (Sentinels activated)'),
 (246255, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 33, 246255, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Linked - credit of the sentinel itself'),
-(246255, 0, 2, 3, 61, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'Linked - with 5 sentinels activated: the Pylon becomes attackable'),
-(246255, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s');
+(246255, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 41, 2500, 60, 0, 0, 0, 0, 1, 0, 0, 0, 0, 'Linked - despawn, respawn after 60 s'),
+(246255, 0, 3, 0, 73, 0, 100, 0, 0, 0, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 9, 246317, 0, 300, 0, 'On spellclick (after the credit rows) - with 5 sentinels activated: the Pylon becomes attackable');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceId` = 0 AND `SourceGroup` IN (3,4) AND `SourceEntry` IN (246227,246239,246245,246251,246255);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(22, 3, 246227, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in'),
-(22, 3, 246239, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in'),
-(22, 3, 246245, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in'),
-(22, 3, 246251, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in'),
-(22, 3, 246255, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in');
+(22, 4, 246227, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in'),
+(22, 4, 246239, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in'),
+(22, 4, 246245, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in'),
+(22, 4, 246251, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in'),
+(22, 4, 246255, 0, 0, 48, 0, 462352, 0, 5, '', 0, 0, 0, '', 'Pylon unlock: the 5th sentinel credit is in');
 -- ---------------------------------------------------------------- areatriggers
 -- 99401101: the North Gate, credit 240587 while The Gate 86807 is in progress.
 -- 99401102: the Silver Landing, credit 258837 (Return to Silvermoon Landing) while Luminous Wings 86806 has both
