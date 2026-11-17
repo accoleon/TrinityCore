@@ -1,4 +1,4 @@
-db world "select count(*) from areatrigger where SpawnId=1090 and MapId=2858" == 1
-db world "select count(*) from smart_scripts where entryorguid=1090 and source_type=12" == 1
+db world "select count(*) from areatrigger where SpawnId=99401100 and MapId=2858" == 1
+db world "select count(*) from smart_scripts where entryorguid=99401100 and source_type=12" == 1
 db world "select count(*) from smart_scripts where entryorguid=236692 and source_type=0" == 0
-log DBErrors.log "1090|239653" == 0
+log DBErrors.log "99401100|239653" == 0

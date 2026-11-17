@@ -303,17 +303,17 @@ DELETE FROM `creature_questender` WHERE `id` = 236896 AND `quest` = 89012;
 -- ---------------------------------------------------------------- Travel to Quel'Danas credit (88719)
 -- A serverside areatrigger over the Light's Summons landing (11124.66, -4509.65, 79.46) gives credit 239653 on entry
 -- while 88719 is in progress, so a player that arrives and does not move is credited (Liadrin's OOC_LOS needs movement).
-DELETE FROM `areatrigger_template` WHERE `Id` = 1090 AND `IsCustom` = 1;
-INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`, `VerifiedBuild`) VALUES (1090, 1, 1, 0);
-DELETE FROM `areatrigger_create_properties` WHERE `Id` = 1090 AND `IsCustom` = 1;
+DELETE FROM `areatrigger_template` WHERE `Id` = 99401100 AND `IsCustom` = 1;
+INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`, `VerifiedBuild`) VALUES (99401100, 1, 1, 0);
+DELETE FROM `areatrigger_create_properties` WHERE `Id` = 99401100 AND `IsCustom` = 1;
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `Flags`, `MoveCurveId`, `ScaleCurveId`, `MorphCurveId`, `FacingCurveId`, `AnimId`, `AnimKitId`, `DecalPropertiesId`, `SpellForVisuals`, `TimeToTargetScale`, `Shape`, `ShapeData0`, `ShapeData1`, `ShapeData2`, `ShapeData3`, `ShapeData4`, `ShapeData5`, `ShapeData6`, `ShapeData7`, `ScriptName`, `VerifiedBuild`) VALUES
-(1090, 1, 1090, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, 0, 0, 12, 12, 0, 0, 0, 0, 0, 0, '', 0);
-DELETE FROM `areatrigger` WHERE `SpawnId` = 1090;
+(99401100, 1, 99401100, 1, 0, 0, 0, 0, 0, -1, 0, 0, NULL, 0, 0, 12, 12, 0, 0, 0, 0, 0, 0, '', 0);
+DELETE FROM `areatrigger` WHERE `SpawnId` = 99401100;
 INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom`, `MapId`, `SpawnDifficulties`, `PosX`, `PosY`, `PosZ`, `Orientation`, `PhaseUseFlags`, `PhaseId`, `PhaseGroup`, `ScriptName`, `Comment`, `VerifiedBuild`) VALUES
-(1090, 1090, 1, 2858, '0', 11124.66, -4509.65, 79.46, 0.7435, 0, 26775, 0, 'SmartAreaTriggerAI', 'Sunwell Ramparts landing - credit 239653 for 88719', 0);
-DELETE FROM `smart_scripts` WHERE `entryorguid` = 1090 AND `source_type` = 12;
+(99401100, 99401100, 1, 2858, '0', 11124.66, -4509.65, 79.46, 0.7435, 0, 26775, 0, 'SmartAreaTriggerAI', 'Sunwell Ramparts landing - credit 239653 for 88719', 0);
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 99401100 AND `source_type` = 12;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-(1090, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 239653, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On AreaTrigger enter - reward Credit 239653 (Travel to Quel''Danas) to Invoker');
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 28 AND `SourceGroup` = 1090 AND `SourceEntry` = 1;
+(99401100, 12, 0, 0, '', 46, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 239653, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'On AreaTrigger enter - reward Credit 239653 (Travel to Quel''Danas) to Invoker');
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 28 AND `SourceGroup` = 99401100 AND `SourceEntry` = 1;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(28, 1090, 1, 0, 0, 47, 0, 88719, 8, 0, '', 0, 0, 0, '', 'Only trigger areatrigger when quest 88719 is in progress');
+(28, 99401100, 1, 0, 0, 47, 0, 88719, 8, 0, '', 0, 0, 0, '', 'Only trigger areatrigger when quest 88719 is in progress');
