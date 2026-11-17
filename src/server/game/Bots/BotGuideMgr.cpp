@@ -807,7 +807,8 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                 step.EventTrigger = trig == "use" ? BotGuideEventTrigger::Use
                     : trig == "areatrigger" ? BotGuideEventTrigger::AreaTrigger
                     : trig == "talk" ? BotGuideEventTrigger::Talk
-                    : trig == "click" ? BotGuideEventTrigger::Click : BotGuideEventTrigger::None;
+                    : trig == "click" ? BotGuideEventTrigger::Click
+                    : trig == "at_spawn" ? BotGuideEventTrigger::AtSpawn : BotGuideEventTrigger::None;
                 step.EventTriggerId = f[39].GetUInt32();
                 step.EventHoldMs  = f[40].IsNull() ? 0u : f[40].GetUInt32();
                 step.EventHoldSrc = f[41].IsNull() ? std::string() : f[41].GetString();

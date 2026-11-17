@@ -515,6 +515,15 @@ private:
         uint32 EventResetWaitMs = 0;   // when the start found no actor alive at the trigger (0 = not waiting)
         bool EventSeated = false;
         bool EventWalkLogged = false;
+        // Item 981: the last location-triggered event (areatrigger / at_spawn) this bot started and held
+        // through or got credit from: its quest, trigger kind and id. A later step of the same quest naming the
+        // same trigger does not hold again - it goes straight to its act phase (DoScriptedEvent).
+        uint32 EventDoneQuest = 0;
+        uint8 EventDoneTrigger = 0;
+        uint32 EventDoneTriggerId = 0;
+        // Item 981: an at_spawn walk that reached the step point outside the trigger walks to its centre instead.
+        bool EventAtCentre = false;
+        uint32 EventInsideWaitMs = 0;   // when the at_spawn walk reached the trigger's centre still outside (0 = not yet)
         // The gameobject the current step is working on: the drop source of an
         // item objective, or the target of a GAMEOBJECT objective. Kept like
         // AttackTarget, so the hunt does not re-run a 250 yd grid search every
@@ -1747,6 +1756,12 @@ private:
     /// when the hold is unknown) after two triggers: FailStep(scripted_event_timeout). True while it owns
     /// the tick.
     bool DoScriptedEvent(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 981: the scripted event's credit for this row: the quest left the log or completed, a bound row's
+    /// group is done, or the row's own objective (its guide objective_index) is complete.
+    bool IsScriptedEventCredited(Player* bot, BotGuideStep const& step) const;
+    /// Item 981: an `at_spawn` event's start: walk into the spawned areatrigger until its inside set holds the
+    /// bot. -1 no such spawn on this map, 0 still walking, 1 inside.
+    int32 WalkIntoSpawnedAreaTrigger(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string const& trigger);
     /// Item 799: the step's actor creatures near the bot - \a attackable when one is fighting the bot or
     /// is a valid, non-immune target; \a otherOwner when one fights another player.
     void ScriptedEventActors(Player* bot, State const& state, BotGuideStep const& step, bool& attackable, Player*& otherOwner, uint32* alive = nullptr) const;
