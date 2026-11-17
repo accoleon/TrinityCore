@@ -1,6 +1,5 @@
 1706 | 2026-11-17 17:15:13 | Guide.cursor.staged | {"guide":"Leveling Guides\\Cataclysm (10-70)\\Uldum (30-70)","step":14,"step_order":6,"cleared_stop":true,"restage":false}
 1708 | 2026-11-17 17:15:13 | Guide.step.open | {"guide":"Leveling Guides\\Cataclysm (10-70)\\Uldum (30-70)","step":14,"zygor_step":6,"action":"click","quest_id":27922,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":206579,"item_id":0,"from_step":-1,"step_map":1,"step_x":-10965.400390625,"step_y":-1380.489990234375}
-1720 | 2026-11-17 17:15:14 | Guide.quest.objective | {"step":12,"quest":28762,"objective":253905,"objective_type":0,"object":49871,"from":0,"to":1,"required":6}
 1730 | 2026-11-17 17:15:16 | Travel.executor.trip_close | {"trip_no":1,"outcome":"arrived","detail":"","ms":2766,"hops_done":1,"hops":1,"replans":0}
 1733 | 2026-11-17 17:15:16 | Guide.interact.use | {"step":14,"entry":206579,"guid":"GameObject-0-1-1-0-206579-0000000018","quest":27922,"result":"used","kind":"spawnless_monster","gameobject":206579,"name":"Neferset Frond"}
 1734 | 2026-11-17 17:15:16 | Guide.interact.use | {"step":14,"entry":206579,"guid":"GameObject-0-1-1-0-206579-0000000018","gameobject":206579,"quest":0,"result":"report_use"}
