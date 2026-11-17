@@ -2042,6 +2042,9 @@ namespace
         // Item 1065: every ground sample on a live spline, under a surface or not: the core's own cached reads.
         uint32 WalkSamples = 0, WalkOutCore = 0, WalkAreaOther = 0, WalkAreaCore = 0, WalkFlySpline = 0;  // fly_spline: the snap skips it
         float WalkMaxAbove = 0.0f;
+        float OutX = 0.0f, OutY = 0.0f, OutZ = 0.0f, OutFloor = 0.0f;   // the last sample the core read outdoors
+        int32 OutGroup = -1;
+        bool OutFly = false;
     };
     std::mutex SurfaceLock;
     std::unordered_map<ObjectGuid, SurfaceWindow> SurfaceWindows;   // under SurfaceLock
@@ -2059,7 +2062,8 @@ namespace
         if (w.WalkSamples)
             BotEvent("Travel", "surface", "walk").Bot(bot).UInt("samples", w.WalkSamples).UInt("outdoors_core", w.WalkOutCore)
                 .UInt("area_core", w.WalkAreaCore).UInt("area_other", w.WalkAreaOther).UInt("fly_spline", w.WalkFlySpline).Real("max_above", w.WalkMaxAbove)
-                .UInt("under_samples", w.Samples).UInt("window_ms", getMSTimeDiff(w.OpenedMs, now)).Emit();
+                .Real("out_x", w.OutX).Real("out_y", w.OutY).Real("out_z", w.OutZ).Real("out_floor", w.OutFloor).Int("out_group", w.OutGroup)
+                .Bool("out_fly_spline", w.OutFly).UInt("under_samples", w.Samples).UInt("window_ms", getMSTimeDiff(w.OpenedMs, now)).Emit();
         if (w.Samples)
         {
             BotEvent("Travel", "surface", "under").Bot(bot).Real("depth", w.Depth).Real("left", w.Left).UInt("snapped", w.Snapped)
@@ -2219,7 +2223,12 @@ void BotSteer::KeepOnSurface(Player* bot)
             ++ww.WalkAreaOther;
         ++ww.WalkSamples;
         if (bot->IsOutdoors())
+        {
             ++ww.WalkOutCore;
+            ww.OutX = x; ww.OutY = y; ww.OutZ = z; ww.OutFloor = read.FloorBelow;
+            ww.OutGroup = bot->GetCurrentWmo() ? bot->GetCurrentWmo()->GroupId : -1;
+            ww.OutFly = bot->movespline->isFlying();
+        }
         if (bot->movespline->isFlying())
             ++ww.WalkFlySpline;
         if (read.Depth < SURFACE_EPS_YD && read.FloorBelow > INVALID_HEIGHT)
