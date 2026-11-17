@@ -6,8 +6,8 @@
 -- deck is the vmap 18.40). The Void invaders, the civilians and the sea: the Thalassian Strait terrain is -37..-42
 -- (sea floor); the invaders hover at 20/8 and the civilians at 1 with the floating static flag set (no map
 -- liquid height was read: lift them if the client shows them under the surface).
--- Vehicle 240226: VehicleId 8911 is the Vehicle.db2 row with one seat 25178 (no gravity, CAN_CONTROL, CAN_ATTACK, CAN_CAST, exit, ride
--- anim 91). No source holds the retail creature_template.VehicleId; 8911 is the row whose seat has CAN_CAST (8918's seat 25196 lacks it, so no vehicle UI).
+-- Vehicle 240226: VehicleId 8831 is the Vehicle.db2 row with one seat 25037 (no gravity, CAN_CONTROL, CAN_ATTACK, CAN_CAST, exit, ride
+-- anim 91). No source holds the retail creature_template.VehicleId; 8831 is the row whose seat has CAN_CAST and VehicleAbilityDisplay 1 (every spell-bearing controllable TDB vehicle has both; 8918 and 8911 lack ability display).
 SET @CGUID := 99400850;
 
 -- ---------------------------------------------------------------- phases
@@ -94,23 +94,26 @@ UPDATE `creature_template_difficulty` SET `DamageModifier` = 1, `HealthModifier`
 -- the Void invaders (credit 242505) and the Distressed civilians hover (static flag floating)
 UPDATE `creature_template` SET `KillCredit1` = 242505 WHERE `entry` IN (240263,241807);
 UPDATE `creature_template_difficulty` SET `StaticFlags1` = `StaticFlags1` | 0x20000000 WHERE `DifficultyID` = 0 AND `Entry` IN (240263,241807,241790,241810,241817,241818,241819);
+-- Void invaders are fodder for the vehicle spell Spiraling Light (about 60 damage per hit): health modifier 0.01
+UPDATE `creature_template_difficulty` SET `HealthModifier` = 0.01 WHERE `DifficultyID` = 0 AND `Entry` IN (240263,241807);
 -- quest givers and enders
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` IN (236961,243091,236964,236974,236978,237253);
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (246227,246239,246245,246251,246255);
 -- spellclick: dragonhawk 237221 (86806) and the five sentinels (91274)
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 16777216 WHERE `entry` IN (237221,246227,246239,246245,246251,246255);
 DELETE FROM `npc_spellclick_spells` WHERE `npc_entry` IN (237221,246227,246239,246245,246251,246255);
-INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `user_type`) VALUES (237221, 1224696, 1, 0), (246227, 1246659, 1, 0), (246239, 1246659, 1, 0), (246245, 1246659, 1, 0), (246251, 1246659, 1, 0), (246255, 1246659, 1, 0);
+INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `user_type`) VALUES (237221, 1224696, 1, 0), (246227, 1224587, 1, 0), (246239, 1224587, 1, 0), (246245, 1224587, 1, 0), (246251, 1224587, 1, 0), (246255, 1224587, 1, 0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 18 AND `SourceGroup` IN (237221,246227,246239,246245,246251,246255);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (18, 237221, 1224696, 0, 0, 47, 0, 86806, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Luminous Wings 86806 in progress'),
-(18, 246227, 1246659, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress'),
-(18, 246239, 1246659, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress'),
-(18, 246245, 1246659, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress'),
-(18, 246251, 1246659, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress'),
-(18, 246255, 1246659, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress');
+(18, 246227, 1224587, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress'),
+(18, 246239, 1224587, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress'),
+(18, 246245, 1224587, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress'),
+(18, 246251, 1224587, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress'),
+(18, 246255, 1224587, 0, 0, 47, 0, 91274, 8, 0, '', 0, 0, 0, '', 'Spellclick only with Severing the Void 91274 in progress');
 -- the vehicle: Empowered Dragonhawk 240226 (summoned by spell 1224705 with SummonProperties 6285)
-UPDATE `creature_template` SET `VehicleId` = 8911, `ScriptName` = 'npc_quel_danas_empowered_dragonhawk' WHERE `entry` = 240226;
+UPDATE `creature_template` SET `VehicleId` = 8831, `ScriptName` = 'npc_quel_danas_empowered_dragonhawk' WHERE `entry` = 240226;
+UPDATE `creature_template_difficulty` SET `ContentTuningID` = 2718 WHERE `DifficultyID` = 0 AND `Entry` = 240226 AND `ContentTuningID` = 0;
 DELETE FROM `creature_template_spell` WHERE `CreatureID` = 240226;
 INSERT INTO `creature_template_spell` (`CreatureID`, `Index`, `Spell`, `VerifiedBuild`) VALUES (240226, 0, 1224774, 0), (240226, 1, 1227927, 0), (240226, 2, 1227878, 0);
 -- Summon Sunwell Dragonhawk 1224705 (SUMMON, dest target 17 = spell_target_position): the dragonhawk appears in the air
