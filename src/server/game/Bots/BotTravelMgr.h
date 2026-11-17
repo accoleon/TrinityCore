@@ -178,7 +178,8 @@ public:
     /// the air (InAir) is on no floor: a step point is arrived at on the ground.
     static bool OnTargetFloor(Unit const* bot, float x, float y, float z);
     /// Item 1105: OnTargetFloor's height test for a point (a path's end) at height \a pz instead of a bot: within FLOOR_YD of
-    /// z, or of the floor the map finds below z. True when that floor is unknown.
+    /// z, or of the floor the map finds below z (probed from just above z, so a point on a floor is that floor). True when
+    /// that floor is unknown.
     static bool PointOnTargetFloor(Map* map, PhaseShift const& phaseShift, float pz, float x, float y, float z);
     /// Item 1105: the one arrival test of a bot at a point: within \a radiusYd horizontally and on the point's floor
     /// (OnTargetFloor, never in the air) - MoveToArriving's Horizontal metric. A row above the ground (a portal on a
