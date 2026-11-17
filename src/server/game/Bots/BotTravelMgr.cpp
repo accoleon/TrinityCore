@@ -299,7 +299,10 @@ bool BotTravelMgr::PointOnTargetFloor(Map* map, PhaseShift const& phaseShift, fl
         return true;
     if (!map)
         return true;
-    float const floor = map->GetHeight(phaseShift, x, y, z, true, 100.0f);
+    // The probe starts just above z: a point lying exactly on a floor (an edge's src_z on the Stormwind flight master tower
+    // top, 109.607) is that floor - probed from z itself the ray misses the slab and reads the terrain under the tower
+    // (98.26), and a bot there 11 yd below counted as on the tower top's floor.
+    float const floor = map->GetHeight(phaseShift, x, y, z + 0.5f, true, 100.0f);
     if (floor <= INVALID_HEIGHT)
         return true;
     return std::fabs(pz - floor) <= FLOOR_YD;
