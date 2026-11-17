@@ -704,6 +704,7 @@ private:
         bool Behind = false;          // item 767's melee-behind chase was the active one
         bool Controller = false;      // the combat facing controller was engaged then
         uint32 UnitState = 0;         // the bot's unit state mask then
+        bool CrowdControl = false;    // opened under UNIT_STATE_LOST_CONTROL: outcome crowd_control
     };
     SwingFacing _swingFacing;
     void EndSwingFacing(char const* outcome);
@@ -726,12 +727,39 @@ private:
         uint32 StationaryTicks = 0;
         uint32 ForwardTicks = 0;      // moving with the target within 90 degrees of the heading: held in front
         uint32 Yields = 0;            // backward moves yielded to (faced the path)
-        uint32 Backpedals = 0;        // mode 2: backward steps inside melee reach that kept the victim in front
-        bool Backpedaling = false;
+        uint32 SideFacings = 0;       // backward moves faced sideways (`melee_side_facing`)
         uint32 HoldTicks = 0;         // ticks item 1020's hold owned the facing
         uint32 Targets = 0;           // target changes
     };
     CombatFacing _combatFacing;
+
+    /// Item 1058: a move heading more than 90 degrees off the victim while the bot swings at it in
+    /// melee reach (or holds a facing cast on it): the path is the move's own, the bot faces the
+    /// victim bearing +/- `BOT_SIDE_FACING_DEG`, turned toward the move, so the move runs sideways
+    /// to its facing and the victim stays inside the swing arc. One `melee_side_facing` line each.
+    struct SideFacing
+    {
+        bool Active = false;
+        char const* Reason = "other";  // chase / tank_step / other: the mover
+        char const* For = "swing";     // swing / cast: what needs the victim in front
+        bool Behind = false;           // the chase was item 767's melee-behind one
+        ObjectGuid Target;
+        uint32 StartMs = 0;
+        float VictimOffDeg = 0.0f;     // the victim off the facing set, at the start
+        float MoveOffDeg = 0.0f;       // the move off the facing set, at the start
+        float MaxVictimOffDeg = 0.0f;
+        float MinMoveOffDeg = 360.0f;
+        float MaxMoveOffDeg = 0.0f;
+        uint32 Ticks = 0;
+        uint32 Relaunches = 0;         // the running spline re-launched on its own path with the facing angle
+        uint32 SplineId = 0;           // the spline the last re-launch made (0: none yet)
+        float SentAngle = -100.0f;     // the facing that re-launch carried
+        uint32 UnitState = 0;
+    };
+    SideFacing _sideFacing;
+    void EndSideFacing(char const* why);
+    /// Re-launches the running spline over its own remaining points with a fixed facing \a angle.
+    bool RelaunchSplineWithFacing(float angle);
     /// Runs at the end of every `UpdateAI` (all its return paths).
     void UpdateCombatFacing();
     void ReleaseCombatFacing(char const* why);
