@@ -546,9 +546,14 @@ namespace
                 || std::fabs(direct.GetActualEndPosition().z - z) < std::fabs(bz - z) - NAV_LINK_GAIN_YD;
             if (reaches && sameFloor)
                 return false;
-            G3D::Vector3 const end = direct.GetActualEndPosition();
-            walkOffFloor = std::hypot(end.x - x, end.y - y) <= NAV_LINK_UNDER_YD
-                && !BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), end.z, x, y, z);
+            if (!pts.empty())
+            {
+                G3D::Vector3 const& end = pts.back();
+                walkOffFloor = std::hypot(end.x - x, end.y - y) <= NAV_LINK_UNDER_YD
+                    && !BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), end.z, x, y, z);
+                if (walkOffFloor)
+                    refused += Trinity::StringFormat("{}walk_ends_off_floor@{:.1f}", refused.empty() ? "" : " ", end.z);
+            }
         }
         float const gainGap = walkOffFloor ? std::numeric_limits<float>::infinity() : botGap;
 
@@ -585,7 +590,7 @@ namespace
             if (farGap > gainGap - NAV_LINK_GAIN_YD || (found && farGap >= plan.FarGap))
             {
                 if (!found)
-                    refused += Trinity::StringFormat("{}link{}:gap:{:.1f}/{:.1f}", refused.empty() ? "" : " ", m.Link->Id, farGap, botGap);
+                    refused += Trinity::StringFormat("{}link{}:gap:{:.1f}/{:.1f}", refused.empty() ? "" : " ", m.Link->Id, farGap, gainGap);
                 continue;
             }
 
