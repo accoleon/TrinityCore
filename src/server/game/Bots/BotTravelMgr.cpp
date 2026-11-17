@@ -340,7 +340,9 @@ BotTravelMgr::WalkProgress BotTravelMgr::ReadWalkProgress(Unit const* bot, float
     p.M = Measure(bot, x, y, z);
     p.Value = p.M.D3;
     p.Kind = "d3";
-    if (!bot || p.M.SameFloor || p.M.InAir)
+    // A flying bot (a fly hop, an air leg) goes straight: the 3D distance. A ground bot falling or hopping off a step is
+    // on no floor (OnTargetFloor) and keeps its walk's path reading.
+    if (!bot || p.M.SameFloor || bot->IsFlying())
         return p;
     // Off the target's floor: one PathGenerator per ROUTED_WALK_PATH_LEFT_MS for the same target, the reading kept between.
     bool const sameTarget = gauge.HasPath && SameTarget(gauge.X, gauge.Y, gauge.Z, x, y, z, 0.5f);
@@ -2948,7 +2950,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         // Its measure is ReadWalkProgress (`progress`, and `best` is the lowest of it): the 3D distance on the hop point's
         // floor, the navmesh path left off it - a bot climbing a stair or a ramp under its point, or standing on the wrong
         // floor beside it, makes progress in that measure only. The measure changing (the bot stepped onto or off the
-        // point's floor) re-reads `best` in the new one without restarting the stall clock (`change=measure`).
+        // point's floor) re-reads `best` in the new one and is no progress (`change=measure`): the stall clock runs on.
         // Item 814: it judges only the time this executor drove the bot. Combat or a cast holds it; when the hold ends,
         // or after a gap in which another layer drove the bot (a retreat, a rest, the step's objective), it restarts
         // from where the bot is then - never from a best distance the bot had before something else moved it.
@@ -2987,9 +2989,10 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             watchdogEvent("rebase").Str("why", steer.NavLink ? "nav_link_leg" : "nav_link_done").UInt("gap_ms", gap).Emit();
         // The nav link leg's progress is 3D: the climb up the link's stair counts.
         float const moved = bot->GetExactDist(trip.WalkAnchorX, trip.WalkAnchorY, trip.WalkAnchorZ);
-        bool const measureChanged = trip.WalkBest && std::strcmp(trip.WalkGauge.BestKind, prog.Kind) != 0;
-        if (!trip.WalkBest || held || rebase || navLinkRebase
-            || (trip.WalkNavLink ? moved > ROUTED_WALK_PROGRESS_YD : prog.Value < trip.WalkBest - ROUTED_WALK_PROGRESS_YD))
+        bool const restart = !trip.WalkBest || held || rebase || navLinkRebase;
+        bool const measureChanged = !restart && std::strcmp(trip.WalkGauge.BestKind, prog.Kind) != 0;
+        if (restart || (!measureChanged
+            && (trip.WalkNavLink ? moved > ROUTED_WALK_PROGRESS_YD : prog.Value < trip.WalkBest - ROUTED_WALK_PROGRESS_YD)))
         {
             trip.WalkBest = std::max(0.01f, prog.Value);
             trip.WalkGauge.BestKind = prog.Kind;
@@ -3000,6 +3003,8 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         }
         else if (measureChanged)
         {
+            // Onto or off the point's floor: best is re-read in the new measure and the stall clock runs on, so a bot
+            // crossing the floor band back and forth is never counted as progress for it.
             watchdogEvent("measure").Str("from", trip.WalkGauge.BestKind).Emit();
             trip.WalkBest = std::max(0.01f, prog.Value);
             trip.WalkGauge.BestKind = prog.Kind;
