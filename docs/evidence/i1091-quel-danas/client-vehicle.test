@@ -1,7 +1,7 @@
 # item 1091 acceptance B: an Alliance client character with 86806 right-clicks the Empowered Dragonhawk 237221 at the
-# Silver Landing and is seated on the vehicle 240226. Run from a client in world as Mabel (race 22, Alliance).
+# Silver Landing and is seated on the vehicle 240226. Run from a client in world as Kath (race 22, Alliance).
 # A "What's New" popup covers the screen after a login: the click at 640,535 closes it.
-wth-char Mabel
+wth-char Kath
 type /cleartarget
 sleep 1
 type .revive

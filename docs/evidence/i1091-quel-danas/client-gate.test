@@ -1,6 +1,6 @@
 # item 1091 acceptance C (86807): with 86807 in progress, entering the North Gate gives credit 240587 and completes it;
 # Turalyon 236974 and Arator 236964 stand there (phase 26784).
-wth-char Mabel
+wth-char Kath
 type /cleartarget
 sleep 1
 type ".quest remove 86807"
