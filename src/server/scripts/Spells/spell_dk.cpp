@@ -1315,18 +1315,24 @@ class spell_dk_pvp_4p_bonus : public AuraScript
 
 // 46584 - Raise Dead
 // Midnight: effect 0 triggers 1242866, an infinite dummy aura that is also the spell's ExcludeCasterAuraSpell
-// (Raise Dead cannot be cast while the ghoul is up). The default trigger is kept; the ghoul itself is summoned
-// here, and spell_dk_raise_dead_marker removes 1242866 once the ghoul is gone.
+// (Raise Dead cannot be cast while the ghoul is up) and carries SPELL_ATTR1_DISMISS_PET_FIRST. The trigger is
+// cast here first, then the ghoul 52150, so the marker's pet dismissal never removes the new ghoul;
+// spell_dk_raise_dead_marker removes 1242866 once the ghoul is gone.
 class spell_dk_raise_dead : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_DK_RAISE_DEAD_SUMMON });
+        return ValidateSpellInfo({ SPELL_DK_RAISE_DEAD_SUMMON, SPELL_DK_RAISE_DEAD_MARKER });
     }
 
-    void HandleSummon(SpellEffIndex /*effIndex*/)
+    void HandleSummon(SpellEffIndex effIndex)
     {
+        PreventHitDefaultEffect(effIndex);
+
         Unit* caster = GetCaster();
+        caster->CastSpell(caster, SPELL_DK_RAISE_DEAD_MARKER, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .SetTriggeringSpell(GetSpell()));
+
         SpellCastResult result = caster->CastSpell(nullptr, SPELL_DK_RAISE_DEAD_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
             .SetTriggeringSpell(GetSpell()));
 
