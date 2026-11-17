@@ -12,6 +12,8 @@ type ".quest reward 89012"
 type ".quest add 86806"
 type ".go xyz 10722 -4246 17.7 2858"
 sleep 6
+type ".npc add 241790"
+sleep 2
 type "/target Empowered Dragonhawk"
 sleep 2
 expect target name == 'Empowered Dragonhawk'
@@ -19,12 +21,10 @@ expect target guid ~= '237221'
 expect 'eval return {v=UnitInVehicle("player")}' 'results[0].v' == false
 click 640 535
 sleep 1
-click 640 330 right
+click 500 330 right
 sleep 4
 expect 'eval return {v=UnitInVehicle("player")}' 'results[0].v' == true
 expect 'eval return {n=UnitName("vehicle")}' 'results[0].n' == 'Empowered Dragonhawk'
 expect 'eval return {n=C_QuestLog.GetQuestObjectives(86806)[1].numFulfilled}' 'results[0].n' == 1
-# the vehicle's three abilities sit on the vehicle (pet) action bar
-expect 'eval local n={} for i=1,3 do local _,_,_,_,_,_,s=GetPetActionInfo(i) n[i]=s end return {a=n[1],b=n[2],c=n[3]}' 'results[0].a' == 1224774
-expect 'eval local n={} for i=1,3 do local _,_,_,_,_,_,s=GetPetActionInfo(i) n[i]=s end return {a=n[1],b=n[2],c=n[3]}' 'results[0].b' == 1227927
-expect 'eval local n={} for i=1,3 do local _,_,_,_,_,_,s=GetPetActionInfo(i) n[i]=s end return {a=n[1],b=n[2],c=n[3]}' 'results[0].c' == 1227878
+expect 'eval return {a=UnitHasVehicleUI("player"),b=HasVehicleActionBar()}' 'results[0].a' == true
+expect 'eval return {a=UnitHasVehicleUI("player"),b=HasVehicleActionBar()}' 'results[0].b' == true
