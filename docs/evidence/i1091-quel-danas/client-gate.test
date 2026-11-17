@@ -1,0 +1,16 @@
+# item 1091 acceptance C (86807): with 86807 in progress, entering the North Gate gives credit 240587 and completes it;
+# Turalyon 236974 and Arator 236964 stand there (phase 26784).
+wth-char Mabel
+type /cleartarget
+sleep 1
+type ".quest remove 86807"
+type ".quest add 86807"
+type ".go xyz 11100 -4255 19.5 2858"
+sleep 5
+expect 'eval return {n=C_QuestLog.GetQuestObjectives(86807)[1].numFulfilled}' 'results[0].n' == 0
+type ".go xyz 11130 -4255 19.5 2858"
+sleep 5
+expect 'eval return {c=C_QuestLog.IsComplete(86807)}' 'results[0].c' == true
+type "/target High Exarch Turalyon"
+sleep 2
+expect target guid ~= '236974'
