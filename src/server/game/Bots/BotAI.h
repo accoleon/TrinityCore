@@ -663,6 +663,7 @@ private:
         float Radius = 0.0f;          // the strafe circle around the target
         bool Strafe = false;          // the hold replaced an away move with a strafe
         bool StandStill = false;      // ... or, with neither side clear, stopped the bot
+        bool SplitLogged = false;     // item 1105: this cast's chase_floor_split row is written
         int8 Side = 0;                // +1 left (counter-clockwise around the target), -1 right, 0 none
         bool WarnedBackward = false;  // one `face_hold backward_move` per cast
         float MaxHeadingDeg = 0.0f;   // the widest spline heading off the target bearing seen
@@ -776,6 +777,11 @@ private:
     /// True while the active chase is on \a target and the target stands inside its floor (plus
     /// \a margin yd): the chase backs the bot off on its next update.
     bool FaceHoldChaseAway(Unit const* target, float margin) const;
+    /// Item 1105: a `Combat.spacing.posture chase_floor_split` row (once per held cast) when the chase floor's 2D and 3D
+    /// answers differ - the target inside the floor horizontally but not in the core's 3D measure, a hold the 2D test made.
+    void NoteChaseFloorSplit(Unit const* target, float floor, float margin, char const* where);
+    /// NoteChaseFloorSplit against the active chase on \a target (FaceHoldChaseAway's floor and margin).
+    void NoteActiveChaseSplit(Unit const* target, char const* where);
     /// Records the active chase (target, band, bearing) for `RestoreFaceHoldChase`.
     void SaveFaceHoldChase();
     /// Re-installs the chase a strafe replaced (`ReleaseFaceHold`), when the bot can still fight.

@@ -2738,6 +2738,7 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
         // Item 1105: measured as the core measures it (`PositionOkay`'s `IsInDist`: the 3D centre distance), so a
         // target on a ledge or a ramp over the bot is held exactly when the chase would back off.
         float const floor = standOff > 0.0f ? bot->GetCombatReach() + target->GetCombatReach() : CONTACT_DISTANCE;
+        ai->NoteChaseFloorSplit(target, floor, 0.0f, "engage_chase");
         if (bot->GetExactDist(target) < floor)
         {
             ai->_faceHold.RestoreTarget = target->GetGUID();
@@ -4897,6 +4898,34 @@ bool BotAI::FaceHoldChaseAway(Unit const* target, float margin) const
     return me->GetExactDist(target) < floor + margin;
 }
 
+void BotAI::NoteActiveChaseSplit(Unit const* target, char const* where)
+{
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != CHASE_MOTION_TYPE)
+        return;
+    ChaseMovementGenerator const* const chase = dynamic_cast<ChaseMovementGenerator const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+    if (!chase || chase->GetTarget() != target)
+        return;
+    float const floor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach()
+        : CONTACT_DISTANCE;
+    NoteChaseFloorSplit(target, floor, 0.5f, where);
+}
+
+void BotAI::NoteChaseFloorSplit(Unit const* target, float floor, float margin, char const* where)
+{
+    if (!target || _faceHold.SplitLogged)
+        return;
+    float const d2 = me->GetExactDist2d(target);
+    float const d3 = me->GetExactDist(target);
+    if ((d2 < floor + margin) == (d3 < floor + margin))
+        return;
+    _faceHold.SplitLogged = true;
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "chase_floor_split").Str("where", where)
+        .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Real("d2", d2).Real("d3", d3)
+        .Real("dz", me->GetPositionZ() - target->GetPositionZ()).Real("chase_floor", floor).Real("margin", margin)
+        .Bool("held", d3 < floor + margin).Emit();
+}
+
 void BotAI::SaveFaceHoldChase()
 {
     MotionMaster* const motion = me->GetMotionMaster();
@@ -4989,6 +5018,7 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
     // An away move: the spline under way heads more than 90 degrees off the target, or the active
     // chase holds a band the target stands inside (it re-paths away on its next update -
     // `ChaseMovementGenerator::Update`'s minRange test, hitboxes included).
+    NoteActiveChaseSplit(target, "cast_start");
     bool const chaseAway = FaceHoldChaseAway(target, 0.5f);
     bool const splineAway = headingDeg > 90.0f;
     char const* why = splineAway ? "away_spline" : (chaseAway ? "chase_band" : "none");
@@ -5107,6 +5137,8 @@ void BotAI::UpdateFaceHold()
             // A chase on the target that the target has walked inside the floor of (it was closing
             // in at cast start) re-paths away on its next update: the strafe takes over first. The
             // chase generator itself stops a focusing player rather than back it off.
+            if (!_faceHold.Strafe && !_faceHold.StandStill)
+                NoteActiveChaseSplit(target, "mid_cast");
             if (!_faceHold.Strafe && !_faceHold.StandStill && FaceHoldChaseAway(target, 0.5f))
                 BeginFaceHoldStrafe(target, "chase_band_mid_cast");
 
