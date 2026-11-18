@@ -2,7 +2,7 @@
 # Item 1105 stage 2b: burst2.sh's regression walks, walk i' (Jayson's moveto fly into Jangolode Mine) and walk i''
 # (Phillip on the Westfall guide's step 16, use 57761 for "Livin' the Life" 26228 at the Jangolode Mine Spell Focus
 # 203957 (-9848.6, 1390.5, 38.1) at the back of the mine), staged in one burst. The step's first row (an objective
-# point at the mine's mouth, (-9987.1, 1457.8, 62.8)) is done by placing the bot on it; 8 s later, with the use row open,
+# point at the mine's mouth, (-9987.1, 1457.8, 62.8)) is done by placing the bot on it; 20 s later, with the use row open,
 # the bot is placed on the hill over the Spell Focus, so the use row's walk starts there.
 # Usage: burst3.sh <slice> <label> [walk ...] (no walk names = every walk). Phases as burst2.sh.
 set -u
@@ -32,7 +32,7 @@ for w in "${W[@]}"; do
     guide*) set -- $walk; case "$3" in DF) k="$DF";; WF) k="$WF";; esac
             ( if [ -n "${4:-}" ]; then c "bots quest $b remove $4"; c "bots quest $b add $4"; fi
               c "bots goal $b quest"; c "bots guide stage $b $2 $k"; c "bots place $b $at"
-              if [ -n "${4:-}" ]; then $O "$S" wait --for 8 >/dev/null; c "bots place $b $HILL"; fi ) & ;;
+              if [ -n "${4:-}" ]; then $O "$S" wait --for 20 >/dev/null; c "bots place $b $HILL"; fi ) & ;;
     *) c "bots ${walk%% *} $b ${walk#* }" | sed "s/^/$b /" & ;;
   esac
 done

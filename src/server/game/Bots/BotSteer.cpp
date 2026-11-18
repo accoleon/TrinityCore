@@ -1592,7 +1592,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // Item 1105: on a target the wider search's way already leads to (st.WideActive), a direct path that does not reach
         // the target (not NORMAL) is the production query's partial answer again - the hill over the mine - and the way
         // goes on instead.
-        if (st.WideActive && path.GetPathType() != PATHFIND_NORMAL)
+        bool const wideHeld = st.WideActive && path.GetPathType() != PATHFIND_NORMAL;
+        if (wideHeld)
             tryWide(path);
         bool const directHere = Walkable(bot, path) && hereLeg(path.GetPath(), x, y, z);
         if (!accepted && Walkable(bot, path) && !directHere && WalkOk(bot, path, caller, "direct", walk, &walkTries))
@@ -1605,7 +1606,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             points = path.GetPath().size();
             pathLen = PathLength(path.GetPath());
         }
-        else if (!accepted)
+        else if (!accepted && !wideHeld)
         {
             tries += Trinity::StringFormat("{}direct:{}:{:.1f}:{}", tries.empty() ? "" : " ", uint32(path.GetPathType()), z,
                 (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-");
@@ -1683,9 +1684,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->DirectGap = pathEndGap(direct.GetPath());
         }
         // Item 1105: the wider search's way goes on past the horizon (its partial direct path leads back up the hill).
-        if (st.WideActive && direct.GetPathType() != PATHFIND_NORMAL)
+        // A refused way is blocked: the partial path and the bearings lead back up the hill (the flip between them and the
+        // way), and the caller's watchdog decides (a mounted bot's head hits the mine's mouth: walk:wide:head_hit).
+        bool const wideHeld = st.WideActive && direct.GetPathType() != PATHFIND_NORMAL;
+        if (wideHeld)
             tryWide(direct);
-        if (!accepted)
+        if (!accepted && !wideHeld)
         {
             Movement::PointsArray const& full = direct.GetPath();
             PathType const directType = direct.GetPathType();
@@ -1750,7 +1754,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         float const bearing = std::atan2(y - by, x - bx);
         for (int32 t : TURNS_DEG)
         {
-            if (accepted)
+            if (accepted || wideHeld)
                 break;
             float const a = bearing + float(t) * float(M_PI) / 180.0f;
             float const lx = bx + STEER_HORIZON_YD * std::cos(a);
