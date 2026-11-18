@@ -563,9 +563,6 @@ public:
     /// `FindChainedRouteOnMap` / `GetNextRoute`) and a persisted cursor
     /// (`BotQuestMgr::ResumeRouteCursor`, which used to trust the stored key for
     /// its own sake) - ask here. Roadmap item 250.
-    /// True when the guide's selection row is `kind = 'side'` (a daily, blueprint,
-    /// glyph, tutorial or `(Story Only)` guide). An unknown key is not side.
-    bool IsSideGuide(std::string const& key) const;
     bool GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason = nullptr) const;
 
     /// Item 743: false when the guide has a compiled `condition_valid` (`bot_guide_valid`) the bot fails (a
