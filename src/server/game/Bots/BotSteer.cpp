@@ -84,6 +84,12 @@ namespace
         float CapX = 0.0f, CapY = 0.0f, CapZ = 0.0f;
         uint32 CapMs = 0;
         int32 CapSearched = 0;
+        bool WideHas = false;           // item 1105: WideWay's last search for this target: from where, when, its node
+        float WideX = 0.0f, WideY = 0.0f, WideZ = 0.0f;  // count, and its straight path when it reached the target's
+        uint32 WideMs = 0;              // floor (empty when it did not)
+        int32 WideSearched = 0;
+        Movement::PointsArray WidePath;
+        bool WideActive = false;        // a leg on that way was issued for this target
     };
 
     std::mutex StateLock;
@@ -441,6 +447,39 @@ namespace
             st.CapSearched = r.Searched;
         }
         return st.CapReached;
+    }
+
+    // Item 1105: a near target the production query cannot reach: its 1024-node search runs out before the corridor does
+    // (the hill over Jangolode Mine at (-9839.7, 1399.0, 50.1), 12.8 yd above its floor at (-9839.7, 1399.0, 37.3): the way
+    // in is 384 yd through the mine's mouth near (-9984, 1448), a corridor of 92 polygons). PathGenerator answers a
+    // two-point line straight down (INCOMPLETE, StraightTail) and every floor probe at the target's (x, y) finds the hill.
+    // The wider search (CappedWayReaches's budget) is asked once per CAPPED_WAY_KEEP_MS within CAPPED_WAY_KEEP_YD of where
+    // it was asked; its corridor's straight path is kept when it reaches the target's polygon and ends on the target's floor
+    // (BotTravelMgr::PointOnTargetFloor) within NEAR_LAND_GAP_YD of it in 2D - the moveto's arrival.
+    Movement::PointsArray const& WideWay(Player* bot, PathGenerator const& direct, float x, float y, float z, SteerState& st,
+        uint32 now, float arriveYd, bool& searched)
+    {
+        searched = false;
+        if (!st.WideHas || getMSTimeDiff(st.WideMs, now) > CAPPED_WAY_KEEP_MS
+            || bot->GetExactDist(st.WideX, st.WideY, st.WideZ) > CAPPED_WAY_KEEP_YD)
+        {
+            searched = true;
+            Movement::PointsArray pts;
+            PathGenerator::LongPathResult const r = direct.SearchLongPath(
+                G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z),
+                CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS, nullptr, 0, &pts);
+            st.WideHas = true;
+            st.WideX = bot->GetPositionX();
+            st.WideY = bot->GetPositionY();
+            st.WideZ = bot->GetPositionZ();
+            st.WideMs = now;
+            st.WideSearched = r.Searched;
+            st.WidePath.clear();
+            if (r.Reached && pts.size() >= 2 && std::hypot(pts.back().x - x, pts.back().y - y) <= arriveYd
+                && BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), pts.back().z, x, y, z))
+                st.WidePath = std::move(pts);
+        }
+        return st.WidePath;
     }
 
     struct NavLinkPlan
@@ -1466,6 +1505,74 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     std::string walkTries;      // its refusals, appended to tries
     Movement::PointsArray legPath;  // item 1059: the accepted candidate's points, launched along the surface
     static char const* const turnLabels[] = { "turn0", "turn30", "turn-30", "turn60", "turn-60" };
+    // Item 1105: a leg that ends where the bot already stands - its walk's last point within NEAR_LAND_GAP_YD (the moveto
+    // arrival) of the bot in 2D and on the bot's floor (BotTravelMgr::PointOnTargetFloor) - while the bot has not arrived
+    // (BotTravelMgr::InReach of the target, the same tolerance). Such a leg ends at once and is issued again on the next
+    // tick (the floor probe's hill over Jangolode Mine, re-issued 14,043 times): it is refused, and the next candidate or
+    // the blocked fallback runs.
+    bool const arrived = BotTravelMgr::InReach(bot, x, y, z, NEAR_LAND_GAP_YD);
+    auto hereLeg = [&](Movement::PointsArray const& pts, float ex, float ey, float ez)
+    {
+        G3D::Vector3 const end = pts.empty() ? G3D::Vector3(ex, ey, ez) : pts.back();
+        return !arrived && std::hypot(end.x - bx, end.y - by) <= NEAR_LAND_GAP_YD
+            && BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), end.z, bx, by, bz);
+    };
+
+    // Item 1105: the wider search's way (WideWay) to a target the production query's corridor search does not reach, walked up
+    // to STEER_HORIZON_YD of path length as a leg that leads away from the target on purpose (Issue::AwayLeg: the way into a
+    // mine winds out to its mouth first). Once walked, the target keeps it (st.WideActive) until a direct path reaches it.
+    auto tryWide = [&](PathGenerator const& path)
+    {
+        bool searched = false;
+        Movement::PointsArray const& wide = WideWay(bot, path, x, y, z, st, now, NEAR_LAND_GAP_YD, searched);
+        char const* refusal = nullptr;
+        Movement::PointsArray prefix;
+        if (wide.size() < 2)
+            refusal = "unreached";
+        else
+        {
+            prefix.push_back(G3D::Vector3(bx, by, bz));
+            float left = STEER_HORIZON_YD;
+            for (size_t i = 1; i < wide.size(); ++i)
+            {
+                float const seg = (wide[i] - wide[i - 1]).length();
+                if (seg <= left)
+                {
+                    prefix.push_back(wide[i]);
+                    left -= seg;
+                    continue;
+                }
+                if (left >= 1.0f || prefix.size() < 2)
+                    prefix.push_back(wide[i - 1] + (wide[i] - wide[i - 1]) * (left / seg));
+                break;
+            }
+            if (hereLeg(prefix, x, y, z))
+                refusal = "here";
+            else if (!WalkOk(bot, prefix, uint32(PATHFIND_NORMAL), caller, "wide", walk, &walkTries))
+                refusal = "walk";
+        }
+        if (refusal)
+        {
+            if (events)
+                tries += Trinity::StringFormat("{}wide:{}:searched={}{}", tries.empty() ? "" : " ", refusal, st.WideSearched, searched ? "" : ":kept");
+            return;
+        }
+        accepted = true;
+        st.WideActive = true;
+        far = (prefix.back() - wide.back()).length() > 1.0f;
+        legPath = prefix;
+        farPlan = "wide_path";
+        awayLeg = true;
+        turn = 0;
+        px = prefix.back().x;
+        py = prefix.back().y;
+        pz = prefix.back().z;
+        pathType = PATHFIND_NORMAL;
+        legCause = "wide_path";
+        points = prefix.size();
+        pathLen = PathLength(prefix);
+        endToDst = pathEndGap(prefix);
+    };
 
     if (d2 <= STEER_HORIZON_YD)
     {
@@ -1482,7 +1589,13 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->DirectType = uint32(path.GetPathType());
             issue->DirectGap = pathEndGap(path.GetPath());
         }
-        if (Walkable(bot, path) && WalkOk(bot, path, caller, "direct", walk, &walkTries))
+        // Item 1105: on a target the wider search's way already leads to (st.WideActive), a direct path that does not reach
+        // the target (not NORMAL) is the production query's partial answer again - the hill over the mine - and the way
+        // goes on instead.
+        if (st.WideActive && path.GetPathType() != PATHFIND_NORMAL)
+            tryWide(path);
+        bool const directHere = Walkable(bot, path) && hereLeg(path.GetPath(), x, y, z);
+        if (!accepted && Walkable(bot, path) && !directHere && WalkOk(bot, path, caller, "direct", walk, &walkTries))
         {
             accepted = true;
             legPath = path.GetPath();
@@ -1492,11 +1605,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             points = path.GetPath().size();
             pathLen = PathLength(path.GetPath());
         }
-        else
+        else if (!accepted)
         {
-            tries = Trinity::StringFormat("direct:{}:{:.1f}:{}", uint32(path.GetPathType()), z,
+            tries += Trinity::StringFormat("{}direct:{}:{:.1f}:{}", tries.empty() ? "" : " ", uint32(path.GetPathType()), z,
                 (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-");
-            tries += NoPathNote(path);
+            tries += NoPathNote(path) + (directHere ? "[here]" : "");
             // The target's (x, y) on another floor: first the floor near the bot's own height (a guide z
             // on an overhang above the bot's floor), then the top-down ground. Each candidate within
             // 0.5 yd of a z already tried is skipped.
@@ -1513,7 +1626,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 tried[nTried++] = gz;
                 PathGenerator ground(bot);
                 ground.CalculatePath(x, y, gz, false);
-                if (Walkable(bot, ground) && WalkOk(bot, ground, caller, label, walk, &walkTries))
+                bool const here = Walkable(bot, ground) && hereLeg(ground.GetPath(), x, y, gz);
+                if (Walkable(bot, ground) && !here && WalkOk(bot, ground, caller, label, walk, &walkTries))
                 {
                     accepted = true;
                     legPath = ground.GetPath();
@@ -1528,7 +1642,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 {
                     tries += Trinity::StringFormat(" {}:{}:{:.1f}:{}", label, uint32(ground.GetPathType()), gz,
                         (ground.GetPathType() & PATHFIND_NOT_USING_PATH) ? ground.GetShortcutCause() : "-");
-                    tries += NoPathNote(ground);
+                    tries += NoPathNote(ground) + (here ? "[here]" : "");
                 }
             };
             probe("floor", map->GetHeight(bot->GetPhaseShift(), x, y, bz + 5.0f, true, 100.0f));
@@ -1540,6 +1654,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             if (!(gz > INVALID_HEIGHT))
                 gz = map->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
             probe("ground", gz);
+
+            // Item 1105: the production query's corridor search ran out before it reached the target (an INCOMPLETE answer,
+            // no shortcut line): the wider search's way (tryWide).
+            if (!accepted && (path.GetPathType() & PATHFIND_INCOMPLETE) && !(path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
+                tryWide(path);
         }
     }
     else
@@ -1563,6 +1682,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->DirectType = uint32(direct.GetPathType());
             issue->DirectGap = pathEndGap(direct.GetPath());
         }
+        // Item 1105: the wider search's way goes on past the horizon (its partial direct path leads back up the hill).
+        if (st.WideActive && direct.GetPathType() != PATHFIND_NORMAL)
+            tryWide(direct);
+        if (!accepted)
         {
             Movement::PointsArray const& full = direct.GetPath();
             PathType const directType = direct.GetPathType();
@@ -1686,6 +1809,14 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
     if (issue)
         issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
+
+    // Item 1105: whatever candidate was accepted, a leg that ends where the bot stands is never issued (hereLeg).
+    if (accepted && hereLeg(legPath, px, py, pz))
+    {
+        accepted = false;
+        if (events)
+            tries += Trinity::StringFormat(" {}:here", *farPlan ? farPlan : "direct");
+    }
 
     if (walk.Escaped)
     {
