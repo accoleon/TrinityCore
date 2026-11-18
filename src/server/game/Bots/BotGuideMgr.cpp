@@ -547,7 +547,7 @@ void BotGuideMgr::Load()
     uint32 routeMaps = 0;
     uint32 routePoints = 0;
     if (QueryResult routeResult = CharacterDatabase.Query(
-        "SELECT instance_map, ordinal, world_x, world_y, arrive_radius, label, source FROM bot_instance_route ORDER BY instance_map, ordinal"))
+        "SELECT instance_map, ordinal, world_x, world_y, world_z, arrive_radius, label, source FROM bot_instance_route ORDER BY instance_map, ordinal"))
     {
         do
         {
@@ -557,9 +557,11 @@ void BotGuideMgr::Load()
             point.Ordinal      = routeFields[1].GetUInt32();
             point.WorldX       = routeFields[2].GetFloat();
             point.WorldY       = routeFields[3].GetFloat();
-            point.ArriveRadius = routeFields[4].GetFloat();
-            point.Label        = routeFields[5].GetString();
-            point.Source       = routeFields[6].GetString();
+            point.HasZ         = !routeFields[4].IsNull();
+            point.WorldZ       = point.HasZ ? routeFields[4].GetFloat() : 0.0f;
+            point.ArriveRadius = routeFields[5].GetFloat();
+            point.Label        = routeFields[6].GetString();
+            point.Source       = routeFields[7].GetString();
 
             uint32 const mapId = routeFields[0].GetUInt32();
             if (_instanceRoutes[mapId].empty())

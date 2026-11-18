@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_DUNGEON_MGR_H
 #define TRINITYCORE_BOT_DUNGEON_MGR_H
 
+#include "BotTravelMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <deque>
@@ -33,6 +34,7 @@ class Player;
 class Unit;
 struct BotGuideRoute;
 struct BotGuideStep;
+struct BotInstanceRoutePoint;
 
 /// Roadmap item 49, the first slice of `BotGoal::Dungeoning`: a party that is
 /// *inside* a dungeon run runs the instance.
@@ -587,6 +589,16 @@ private:
         uint32 GuideStepMs = 0;
         uint32 GuideProgressMs = 0;
         float GuideBestDistance = 0.0f;
+        /// Item 1105: the guide walk's progress measures (BotTravelMgr::ReadWalkProgress: the 3D distance, the navmesh
+        /// path left while the puller is off the point's floor); `GuideBestDistance` 0 restarts them.
+        BotWalkGauge GuideGauge;
+        /// Item 1105: the current step's point height (GuideStepZ): the floor sBotGuideMgr->ResolveCoordinate resolves
+        /// at the step's point on the instance map, re-read every BOT_DUNGEON_GUIDE_Z_MS. `GuideZOrder` is the step
+        /// it was read for (UINT32_MAX = none).
+        mutable uint32 GuideZOrder = UINT32_MAX;
+        mutable uint32 GuideZMs = 0;
+        mutable float GuideZ = 0.0f;
+        mutable bool GuideHasZ = false;
         /// bot guid -> the last tactic line handed to it (inspectable state).
         std::map<ObjectGuid, std::string> MemberTips;
 
@@ -607,7 +619,12 @@ private:
         bool RouteKeyIsRow = false;
         bool RouteKeySet = false;
         uint32 RouteProgressMs = 0;
+        /// The best of the route walk's progress measure in use (BotTravelMgr::WalkBestInUse; 0 = not measured, which
+        /// restarts RouteGauge), item 1105: never a flat 2D distance.
         float RouteBestDistance = 0.0f;
+        BotWalkGauge RouteGauge;
+        /// The last AdvanceRoute walk tick: a tick ROUTED_WALK_GAP_MS after it (a fight, a hold) restarts the measures.
+        uint32 RouteTickMs = 0;
         /// When the walk to the current anchor last re-stated itself, so a long
         /// walk is neither silent nor one line per tick.
         uint32 RouteMoveLogMs = 0;
@@ -908,6 +925,12 @@ private:
     /// (roadmap item 1026: what the walk's clear-the-way pick is asked for).
     bool GuideStepAhead(Player* bot, Run const& run, BotGuideStep const& step) const;
 
+    /// Item 1105: the height of the step's point - the floor sBotGuideMgr->ResolveCoordinate resolves at (WorldX,
+    /// WorldY) on the instance map the bot stands on (cached per step in the run). False (\a z the terrain's top, the
+    /// walk's old target) when the bot is not on the step's map or the coordinate does not resolve: the step is then
+    /// judged in 2D.
+    bool GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z) const;
+
     // --- the instance-route fallback (roadmap item 49, F1) ----------------
 
     /// Whether the instance-route fallback is on (`Bot.Dungeon.Route.Enabled`,
@@ -930,6 +953,8 @@ private:
     /// stops before it reads the run again - exactly what the guided path's own
     /// `Left` return does.
     bool AdvanceRoute(Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun);
+    /// Item 1105: the `lead.drive route_row_done` row of a route row the leader consumed or arrived at.
+    void RouteRowDone(Player* bot, Run const& run, BotInstanceRoutePoint const& row, float radius, char const* how);
 
     /// Announce \a step to the party: hand every tactic line of its order to the
     /// members holding the role it is addressed to - the line is logged *as that

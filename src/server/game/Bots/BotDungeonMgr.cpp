@@ -327,6 +327,8 @@ namespace
     /// tolerance of its own (Zygor writes one on most `|goto` lines - `< 8` - and
     /// a *floor change* carries a loose `< 200`).
     constexpr float BOT_DUNGEON_GUIDE_ARRIVE_RADIUS = 8.0f;
+    // Item 1105: how long a guide step's resolved point height (GuideStepZ) is kept before it is resolved again.
+    constexpr uint32 BOT_DUNGEON_GUIDE_Z_MS = 2000;
     /// ... and how long the party holds a step's point whose outcome the run
     /// cannot observe (an event spawn, a door click, a talk) before moving on.
     /// Long enough for the event to start and its wave to be pulled.
@@ -2386,8 +2388,8 @@ bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool mov
     {
         tx = step->WorldX;
         ty = step->WorldY;
-        float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), tx, ty, MAX_HEIGHT);
-        tz = std::isfinite(height) && height > -10000.0f ? height : bot->GetPositionZ();
+        // Item 1105: the floor the guide walk goes to (GuideStepZ), the terrain's top when it does not resolve.
+        GuideStepZ(bot, run, *step, tz);
     }
     else
         return false;
@@ -2790,9 +2792,8 @@ bool BotDungeonMgr::WipeReformed(Player* bot, Run const& run) const
         if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
             continue;
 
-        float const dx = member->GetPositionX() - run.EntranceX;
-        float const dy = member->GetPositionY() - run.EntranceY;
-        if (dx * dx + dy * dy > radius * radius)
+        // Item 1105: at the entrance = within the radius and on its floor (the entrance is where a member stood).
+        if (!BotTravelMgr::InReach(member, run.EntranceX, run.EntranceY, run.EntranceZ, radius))
             return false;
     }
 
@@ -3039,7 +3040,8 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     float const dy = bot->GetPositionY() - run.EntranceY;
     float const distance = std::sqrt(dx * dx + dy * dy);
 
-    if (distance * distance <= radius * radius)
+    // Item 1105: back = within the radius and on the entrance's floor (BotTravelMgr::InReach).
+    if (BotTravelMgr::InReach(bot, run.EntranceX, run.EntranceY, run.EntranceZ, radius))
     {
         // Back at the entrance: this member's walk (and R7's clock on it) is done.
         run.WipeStrand.erase(bot->GetGUID());
@@ -3096,8 +3098,8 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
             // A corpse is the only thing a teleport cannot move; an alive member can
             // walk, so this is the reference's own `near_teleport_to` used on the one
             // member that cannot.
-            float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), run.EntranceX, run.EntranceY, MAX_HEIGHT);
-            float const z = std::isfinite(height) && height > -10000.0f ? height : run.EntranceZ;
+            // Item 1105: the entrance's own floor (where a member stood), not the terrain's top over it.
+            float const z = run.EntranceZ;
 
             RunRow("wipe", "recover", bot, run.Group, run.InstanceId, "framework").Str("result", "relocated")
                 .Real("stuck_s", stuckMs / 1000.0).Bool("reachable", reachable).Emit();
@@ -3116,8 +3118,8 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     // one - a retreat re-issued every tick would restart its own path.
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
     {
-        float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), run.EntranceX, run.EntranceY, MAX_HEIGHT);
-        float const z = std::isfinite(height) && height > -10000.0f ? height : run.EntranceZ;
+        // Item 1105: the entrance's own floor (where a member stood), not the terrain's top over it.
+        float const z = run.EntranceZ;
         BotSteer::MoveTo(bot, run.EntranceX, run.EntranceY, z, "dungeon_retreat");
     }
 
@@ -3737,15 +3739,40 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, BotGuideStep const& step, 
     return best;
 }
 
+bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z) const
+{
+    uint32 const now = getMSTime();
+    if (run.GuideZOrder != step.Order || !run.GuideZMs || getMSTimeDiff(run.GuideZMs, now) >= BOT_DUNGEON_GUIDE_Z_MS)
+    {
+        run.GuideZOrder = step.Order;
+        run.GuideZMs = now ? now : 1;
+        float x = 0.0f, y = 0.0f, rz = 0.0f;
+        // ResolveCoordinate reads the bot's own map: only a bot on the step's instance map resolves the step's floor.
+        run.GuideHasZ = bot->GetMapId() == step.InstanceMap && step.HasCoordinate()
+            && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, rz) && std::isfinite(rz);
+        if (run.GuideHasZ)
+            run.GuideZ = rz;
+        else
+        {
+            float const top = bot->GetMap()->GetHeight(bot->GetPhaseShift(), step.WorldX, step.WorldY, MAX_HEIGHT);
+            run.GuideZ = std::isfinite(top) && top > -10000.0f ? top : bot->GetPositionZ();
+        }
+    }
+    z = run.GuideZ;
+    return run.GuideHasZ;
+}
+
 bool BotDungeonMgr::GuideStepAhead(Player* bot, Run const& run, BotGuideStep const& step) const
 {
     if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
         return false;
 
+    // Item 1105: arrived = within the radius and on the point's floor (BotTravelMgr::InReach), 2D when the step's
+    // floor does not resolve.
     float const arrive = std::max(step.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
-    float const dx = bot->GetPositionX() - step.WorldX;
-    float const dy = bot->GetPositionY() - step.WorldY;
-    return dx * dx + dy * dy > arrive * arrive;
+    float z = 0.0f;
+    bool const hasZ = GuideStepZ(bot, run, step, z);
+    return !BotTravelMgr::InReach(bot, step.WorldX, step.WorldY, z, arrive, hasZ);
 }
 
 bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now,
@@ -3759,12 +3786,13 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
         return false;
 
+    // Item 1105: the step's floor (GuideStepZ) when it resolves on the instance map; arrived = within the radius and on
+    // that floor (BotTravelMgr::InReach), 2D otherwise. The walk below goes to that height too.
     float const arrive = std::max(step.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
-    float const dx = bot->GetPositionX() - step.WorldX;
-    float const dy = bot->GetPositionY() - step.WorldY;
-    float const distance = std::sqrt(dx * dx + dy * dy);
+    float destZ = 0.0f;
+    bool const hasZ = GuideStepZ(bot, run, step, destZ);
 
-    if (distance <= arrive)
+    if (BotTravelMgr::InReach(bot, step.WorldX, step.WorldY, destZ, arrive, hasZ))
     {
         if (!run.GuideInPlaceMs)
             run.GuideInPlaceMs = now;
@@ -3777,10 +3805,20 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     // (`Bot.Dungeon.GuideWalkTimeoutSeconds`) ends a point the party cannot get
     // any closer to - a wall, a floor no path crosses - while a party still
     // closing on a far point is not stuck, however long its walk (roadmap item
-    // 201).
-    if (run.GuideBestDistance <= 0.0f || distance < run.GuideBestDistance - 0.5f)
+    // 201). Item 1105: its measures are the walk watchdog's (ReadWalkProgress: the
+    // 3D distance, the navmesh path left while the puller is off the point's
+    // floor), never the flat 2D distance; GuideBestDistance 0 restarts them.
+    BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, step.WorldX, step.WorldY, destZ, now, run.GuideGauge);
+    float const distance = prog.M.D2;
+    if (run.GuideBestDistance <= 0.0f)
     {
-        run.GuideBestDistance = distance;
+        BotTravelMgr::RestartWalkBest(run.GuideGauge, prog);
+        run.GuideBestDistance = std::max(0.01f, BotTravelMgr::WalkBestInUse(run.GuideGauge, prog));
+        run.GuideProgressMs = now;
+    }
+    else if (BotTravelMgr::NoteWalkProgress(run.GuideGauge, prog))
+    {
+        run.GuideBestDistance = std::max(0.01f, BotTravelMgr::WalkBestInUse(run.GuideGauge, prog));
         run.GuideProgressMs = now;
     }
 
@@ -3805,9 +3843,6 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     if (movementOverridden)
         return true;
 
-    float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), step.WorldX, step.WorldY, MAX_HEIGHT);
-    float const destZ = std::isfinite(z) && z > -10000.0f ? z : bot->GetPositionZ();
-
     // Roadmap item 367: a guide point the on-mesh path cannot reach from a link
     // mouth (the SFK courtyard stairs are exactly this) commits the authored
     // traversal hop instead of leaving the party lip-stuck on the step. The probe
@@ -3830,6 +3865,18 @@ bool BotDungeonMgr::RouteFallbackEnabled()
     return sConfigMgr->GetBoolDefault("Bot.Dungeon.Route.Enabled", true);
 }
 
+void BotDungeonMgr::RouteRowDone(Player* bot, Run const& run, BotInstanceRoutePoint const& row, float radius, char const* how)
+{
+    // Item 1105: one row per route row the leader is done with - `consumed` (it already stood on it when the cursor
+    // reached it) or `arrived` (its walk ended there) - with the leader's gap to it: d2 within the radius, dz its height
+    // over the row's floor (NULL world_z: has_z false, judged in 2D).
+    BotTravelMgr::TargetMeasure const m = BotTravelMgr::Measure(bot, row.WorldX, row.WorldY, row.HasZ ? row.WorldZ : bot->GetPositionZ());
+    RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "route_row_done").Str("how", how)
+        .UInt("ordinal", row.Ordinal).Str("anchor", row.Label).Str("source", row.Source).Real("anchor_x", row.WorldX)
+        .Real("anchor_y", row.WorldY).Real("anchor_z", row.WorldZ).Bool("has_z", row.HasZ).Real("radius", radius)
+        .Real("d2", m.D2).Real("dz", m.Dz).Bool("same_floor", m.SameFloor).Emit();
+}
+
 bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun)
 {
     // Roadmap item 367: a hop in flight owns the tick - the route must not emit a
@@ -3841,6 +3888,10 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     // unconsumed row, else the map-wide nearest live attackable spawn.
     float anchorX = 0.0f;
     float anchorY = 0.0f;
+    // Item 1105: the floor the anchor lies on - a row's world_z, a spawn's own z; anchorHasZ false (a NULL world_z)
+    // judges the anchor in 2D and walks to the terrain's top, as before.
+    float anchorZ = 0.0f;
+    bool anchorHasZ = false;
     float arrive = BOT_DUNGEON_GUIDE_ARRIVE_RADIUS;
     std::string label;
     std::string source;
@@ -3855,17 +3906,19 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
                 continue;
 
             float const rowArrive = std::max(row.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
-            float const rdx = bot->GetPositionX() - row.WorldX;
-            float const rdy = bot->GetPositionY() - row.WorldY;
-            if (rdx * rdx + rdy * rdy <= rowArrive * rowArrive)
+            // Item 1105: within the radius and on the row's floor (BotTravelMgr::InReach); 2D for a NULL world_z.
+            if (BotTravelMgr::InReach(bot, row.WorldX, row.WorldY, row.WorldZ, rowArrive, row.HasZ))
             {
                 // Consumed: the party already stands on it.
+                RouteRowDone(bot, run, row, rowArrive, "consumed");
                 run.RouteOrder = row.Ordinal + 1;
                 continue;
             }
 
             anchorX = row.WorldX;
             anchorY = row.WorldY;
+            anchorZ = row.WorldZ;
+            anchorHasZ = row.HasZ;
             arrive = rowArrive;
             label = row.Label.empty() ? std::string("route point") : row.Label;
             source = row.Source;
@@ -3944,6 +3997,8 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
 
         anchorX = chosen->GetPositionX();
         anchorY = chosen->GetPositionY();
+        anchorZ = chosen->GetPositionZ();
+        anchorHasZ = true;
         arrive = BOT_DUNGEON_GUIDE_ARRIVE_RADIUS;
         label = chosen->GetName();
         source = "spawn";
@@ -3962,33 +4017,62 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
         run.RouteMoveLogMs = 0;
     }
 
-    float const dx = bot->GetPositionX() - anchorX;
-    float const dy = bot->GetPositionY() - anchorY;
-    float const distance = std::sqrt(dx * dx + dy * dy);
+    // The walk's target height: the anchor's floor, else (a NULL world_z) the terrain's top at it.
+    float destZ = anchorZ;
+    if (!anchorHasZ)
+    {
+        float const top = bot->GetMap()->GetHeight(bot->GetPhaseShift(), anchorX, anchorY, MAX_HEIGHT);
+        destZ = std::isfinite(top) && top > -10000.0f ? top : bot->GetPositionZ();
+    }
 
-    // Arrived on a table row: consume it, and let the next tick pick on.
-    if (distance <= arrive)
+    // Arrived (item 1105: within the radius and on the anchor's floor, BotTravelMgr::InReach): consume a table row, and
+    // let the next tick pick on.
+    if (BotTravelMgr::InReach(bot, anchorX, anchorY, anchorZ, arrive, anchorHasZ))
     {
         if (keyIsRow)
+        {
+            if (std::vector<BotInstanceRoutePoint> const* rows = sBotGuideMgr->GetInstanceRoute(run.MapId))
+                for (BotInstanceRoutePoint const& row : *rows)
+                    if (row.Ordinal == uint32(key))
+                    {
+                        RouteRowDone(bot, run, row, arrive, "arrived");
+                        break;
+                    }
             run.RouteOrder = uint32(key) + 1;
+        }
         run.RouteKeySet = false;
         return true;
     }
 
     // The same progress clock `WalkToGuideStep` keeps: a point the party cannot
-    // get any closer to is given up on rather than walked at for ever.
-    if (run.RouteBestDistance <= 0.0f || distance < run.RouteBestDistance - 0.5f)
+    // get any closer to is given up on rather than walked at for ever. Item 1105:
+    // its measures are the walk watchdog's (BotTravelMgr::ReadWalkProgress: the 3D
+    // distance, the navmesh path left while the leader is off the anchor's floor),
+    // never the flat 2D distance; a tick ROUTED_WALK_GAP_MS after the previous one
+    // (a fight, another layer's walk) restarts them from where the leader stands.
+    BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, anchorX, anchorY, destZ, now, run.RouteGauge);
+    float const distance = prog.M.D2;
+    bool const gap = run.RouteTickMs && getMSTimeDiff(run.RouteTickMs, now) > BotRoutedWalk::ROUTED_WALK_GAP_MS;
+    run.RouteTickMs = now ? now : 1;
+    if (run.RouteBestDistance <= 0.0f || gap)
     {
-        run.RouteBestDistance = distance;
-        run.RouteProgressMs = now;
+        BotTravelMgr::RestartWalkBest(run.RouteGauge, prog);
+        run.RouteBestDistance = std::max(0.01f, BotTravelMgr::WalkBestInUse(run.RouteGauge, prog));
+        run.RouteProgressMs = now ? now : 1;
+    }
+    else if (BotTravelMgr::NoteWalkProgress(run.RouteGauge, prog))
+    {
+        run.RouteBestDistance = std::max(0.01f, BotTravelMgr::WalkBestInUse(run.RouteGauge, prog));
+        run.RouteProgressMs = now ? now : 1;
     }
 
     uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
     if (walkTimeoutMs && run.RouteProgressMs && now - run.RouteProgressMs >= walkTimeoutMs)
     {
         RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "anchor_gave_up").Str("anchor", label)
-            .Str("source", source).Real("anchor_x", anchorX).Real("anchor_y", anchorY)
-            .Real("seconds", (now - run.RouteProgressMs) / 1000.0).Emit();
+            .Str("source", source).Real("anchor_x", anchorX).Real("anchor_y", anchorY).Real("anchor_z", destZ)
+            .Real("seconds", (now - run.RouteProgressMs) / 1000.0).Real("d3", prog.M.D3).Real("dz", prog.M.Dz)
+            .Str("measure", prog.Kind).Real("progress", prog.Value).Real("best", run.RouteBestDistance).Emit();
 
         if (keyIsRow)
             run.RouteOrder = uint32(key) + 1;
@@ -4020,21 +4104,21 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
         {
             run.DriveAnchorLogged = anchorKey;
             RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "advancing").Str("anchor", label)
-                .Str("source", source).Real("anchor_x", anchorX).Real("anchor_y", anchorY).Real("distance", distance).Emit();
+                .Str("source", source).Real("anchor_x", anchorX).Real("anchor_y", anchorY).Real("anchor_z", destZ)
+                .Bool("anchor_has_z", anchorHasZ).Int("ordinal", keyIsRow ? int64(key) : -1).Real("distance", distance)
+                .Real("d3", prog.M.D3).Real("dz", prog.M.Dz).Emit();
         }
     }
 
     if (movementOverridden)
         return true;
 
-    // The same walk `WalkToGuideStep` uses: a point move and a terrain-sampled z,
+    // The same walk `WalkToGuideStep` uses: a point move to the anchor's floor (destZ above),
     // re-issued only when this anchor is not the one already being walked.
     // `WalkToGuideStep` keys this on the step's own order, and the route must
     // too: the destack sweep installs its own point motions on a parked party,
     // so testing only the motion *type* makes the walk never leave the landing
     // point (the party steps aside for ever instead of advancing).
-    float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), anchorX, anchorY, MAX_HEIGHT);
-    float const destZ = std::isfinite(z) && z > -10000.0f ? z : bot->GetPositionZ();
 
     // Roadmap item 367: before walking the anchor, a bot standing in a link mouth
     // whose on-mesh path to it is NOPATH/INCOMPLETE commits the authored hop. The
