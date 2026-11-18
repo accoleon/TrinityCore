@@ -1,6 +1,8 @@
 -- Item 1105 stage 2b. sqlite3 -header -column bots-events-stage2b.sqlite < walks.sql
 -- Walk names: ip = i' (Jayson, moveto fly into Jangolode Mine, burst3.sh's i2), ipp = i'' (Phillip, Westfall guide step 16,
 -- use 57761 at the Jangolode Mine Spell Focus 203957, from the hill over it, burst3.sh's i3). Times are UTC (PST = UTC-8).
+-- dev-3 = 010ff5d850 (run_id 4, banner b7a3265c6e0d+: built before its commit), the first full burst: i' flipped between
+-- wide_path legs and bearing legs (the way refused at the mine's mouth for the mounted bot, head_hit), i'' staged too early.
 -- Windows: baseline = the bots tip f1c50c657d4b (run_id 1: the burst of 01:19:14, i'' restaged alone at 01:21:03 -
 -- the first staging walked i'' in from the mine's mouth, see burst3.sh); fixed = 010ff5d850 (run_id 4, the build banner
 -- reads b7a3265c6e0d+: built from that tree before its commit; the burst of 01:37:36). run_id 2 (97ac50959e) and 3
@@ -10,12 +12,14 @@ INSERT INTO win SELECT 'baseline', 1, strftime('%s','2026-11-18 01:19:14')*1000,
 INSERT INTO win SELECT 'baseline-ipp', 1, strftime('%s','2026-11-18 01:21:03')*1000, strftime('%s','2026-11-18 01:24:00')*1000;
 INSERT INTO win SELECT 'dev-1', 2, strftime('%s','2026-11-18 01:29:59')*1000, strftime('%s','2026-11-18 01:33:00')*1000;
 INSERT INTO win SELECT 'dev-2', 3, strftime('%s','2026-11-18 01:33:25')*1000, strftime('%s','2026-11-18 01:36:30')*1000;
-INSERT INTO win SELECT 'fixed', 4, strftime('%s','2026-11-18 01:37:36')*1000, strftime('%s','2026-11-18 01:48:00')*1000;
+INSERT INTO win SELECT 'dev-3', 4, strftime('%s','2026-11-18 01:37:36')*1000, strftime('%s','2026-11-18 01:48:00')*1000;
+-- final = the branch's code tip 43766cda47 (run_id 5, banner 43766cda4771, clean): the acceptance window, the burst of 01:41:25.
+INSERT INTO win SELECT 'final', 5, strftime('%s','2026-11-18 01:41:25')*1000, strftime('%s','2026-11-18 01:52:00')*1000;
 CREATE TEMP TABLE w(name TEXT, walk TEXT);
 INSERT INTO w VALUES ('Korban','a2'),('Wghunt','b'),('Fanley','c'),('Halsey','d'),('Kevyn','f'),('Yves','h'),('Jayson','ip'),('Phillip','ipp');
 CREATE TEMP VIEW ev AS SELECT win.label, w.walk, b.name, e.* FROM event e JOIN bot b ON b.guid=e.guid JOIN w ON w.name=b.name
   JOIN win ON e.run_id=win.run WHERE e.t BETWEEN win.t0 AND win.t1
-  AND NOT (win.label='baseline' AND w.walk='ipp');   -- i'' baseline is its own window
+  AND NOT (win.label='baseline' AND w.walk='ipp') AND NOT (win.label='baseline-ipp' AND w.walk<>'ipp');   -- i'' baseline is its own window
 
 -- 1. Each walk's last outcome rows: moveto results, trip closes, step done/failed.
 SELECT label, walk, strftime('%H:%M:%S', t/1000, 'unixepoch') AS utc, feature, type,
