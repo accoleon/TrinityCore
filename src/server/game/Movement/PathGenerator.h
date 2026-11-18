@@ -141,8 +141,11 @@ class TC_GAME_API PathGenerator
             // no unloaded tile bounds the searched area.
             bool OffIsland() const { return Ran && Ok && !Reached && !OutOfNodes && !BufferTooSmall && !UnloadedEdges; }
         };
+        // Item 1105: \a path, when given, receives the corridor's straight path (world coordinates, from the start's closest
+        // point on its polygon to the end's, or to the last polygon's point nearest the end when the search did not reach it);
+        // left empty when no corridor was found.
         LongPathResult SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
-            std::string* describe = nullptr, uint32 corners = 0) const;
+            std::string* describe = nullptr, uint32 corners = 0, Movement::PointsArray* path = nullptr) const;
 
         // shortens the path until the destination is the specified distance from the target point
         void ShortenPathUntilDist(G3D::Vector3 const& target, float dist);
