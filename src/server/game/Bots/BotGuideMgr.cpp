@@ -1713,12 +1713,6 @@ uint8 BotGuideMgr::GuideClass(std::string const& key) const
     return itr == _guideClasses.end() ? 0 : itr->second;
 }
 
-bool BotGuideMgr::IsSideGuide(std::string const& key) const
-{
-    auto itr = _candidateByKey.find(key);
-    return itr != _candidateByKey.end() && _guideCandidates[itr->second].Kind != BotGuideKind::Zone;
-}
-
 bool BotGuideMgr::GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason) const
 {
     uint8 guideClass = GuideClass(key);
