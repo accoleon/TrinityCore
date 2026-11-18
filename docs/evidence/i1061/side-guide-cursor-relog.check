@@ -1,0 +1,17 @@
+# Item 1061 acceptance: Storyd (guid 68, Human Paladin, level 10, Chromie Time 16, Wingrest on the Waking Shores)
+# staged with `.bots guide stage Storyd 30 Leveling Guides\Dragonflight (10-70)\Story Campaigns\Intro & The Waking Shores (Story Only)`,
+# then `.bots logout Storyd` / `.bots login Storyd`. Run with the bot online after the login.
+# Events (bots-events.sqlite, telemetry.txt in this set): Guide.cursor.resumed on the Story Only guide at step 46
+# (step_order 30) after the login; no Guide.cursor.dropped and no Guide.quest.given_up for the bot.
+
+# the bot is a level-10 bot in Chromie Time 16 (character row)
+db "SELECT level FROM characters WHERE guid = 68" == 10
+# after the relog the cursor is still the staged side guide, at the staged step_order or the bot's own progress past it
+db "SELECT guide_key FROM character_bot_route WHERE guid = 68" ~= "Story Campaigns.+Intro & The Waking Shores .Story Only.$"
+db "SELECT step_order FROM character_bot_route WHERE guid = 68" >= 30
+# the stage leaves the cursor non-chained (no StageAtStep change): the kept cursor is the ResumeRouteCursor change
+db "SELECT chained FROM character_bot_route WHERE guid = 68" == 0
+# the guide is a side guide (bot_guide_map id 131688)
+db "SELECT kind FROM bot_guide_map WHERE id = 131688" == side
+# the bot did not move to The Azure Span (Full Zone)
+db "SELECT COUNT(*) FROM character_bot_route WHERE guid = 68 AND guide_key LIKE '%Azure Span%'" == 0
