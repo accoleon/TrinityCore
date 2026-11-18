@@ -10974,7 +10974,7 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
         // whose source the spawn data does not place aboard stays aboard too.
         if (std::hypot(step.WorldX - b.PointX, step.WorldY - b.PointY) <= 5.0f)
             return false;
-        if (bot->IsInCombat())
+        if (bot->IsInCombat() || b.GaveUpStep == state.Step)
             return false;
         if (bot->HasUnitState(UNIT_STATE_CASTING))
             return true;
@@ -10995,6 +10995,19 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
         Position const local = bot->m_movementInfo.transport.pos;
         Position const ship = t ? t->GetPosition() : Position();
         bool const flies = sBotTravelMgr->MountFlies(bot);
+        // Off a flying transport only on a flying mount: detached without one, the bot falls from the deck (The Skybreaker
+        // flies ~230 yd over the ground). It stays aboard and the step's own path runs (it ends at the step's budget).
+        if (!flies)
+        {
+            if (b.GaveUpStep != state.Step)
+            {
+                b.GaveUpStep = state.Step;
+                BotEvent("Travel", "transport", "failed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
+                    .UInt("transport_entry", b.Entry).Str("why", "take_off_no_flying_mount").Bool("mounted", bot->IsMounted())
+                    .UInt("tries", b.LeaveMountTries).UInt("step", state.Step).UInt("zygor_step", step.Order).Emit();
+            }
+            return false;
+        }
         float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
         bot->StopMoving();
         ridden->RemovePassenger(bot);
