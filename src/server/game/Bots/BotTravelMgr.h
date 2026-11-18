@@ -434,8 +434,10 @@ private:
     /// target, or (item 1059) the outdoor end of the walk into the building the target is inside.
     /// RetryMs: how long a refusal of this target holds before the leg is planned again (item 1066: a short leg flown
     /// over hostiles is planned again a second later - the bot is walking on and the refusal can be its spot's).
+    /// Item 1105: LandedAtEnd - the leg's spline ended at its planned end (within FLIGHT_CUT_SHORT_YD, 3D); a dismount in the
+    /// air (EndFlightLeg) leaves it false.
     struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0;
-        uint32 RetryMs = 30000; };
+        uint32 RetryMs = 30000; bool LandedAtEnd = false; };
     /// Item 1066: the last HostilesOnWalkLine verdict for a short leg, per bot, reused for SHORT_LEG_CHECK_MS on the same
     /// target (TryFlyTo is asked every tick while the bot walks a short leg mounted).
     struct ShortLegCheck { float X = 0, Y = 0; uint32 AtMs = 0; uint32 Hostiles = 0; std::string Who; };
