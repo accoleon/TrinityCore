@@ -889,6 +889,8 @@ private:
             uint32 TargetEntry = 0;
             float LocalX = 0.0f, LocalY = 0.0f, LocalZ = 0.0f;
             uint32 Step = UINT32_MAX;       // the step the boarding started on
+            uint64 Attempt = 0;             // its attempt span (a restage of the same step is a new one)
+            float PointX = 0.0f, PointY = 0.0f; // its guide point (on the bot's map)
             uint32 StartedMs = 0;
             uint32 LaunchMs = 0;            // the last intercept spline's launch
             uint32 AimLogMs = 0;            // the last Travel.transport.aim row

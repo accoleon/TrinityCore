@@ -10758,91 +10758,41 @@ namespace
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
     };
 
-    /// Item 1071: the step's target (its creature or gameobject entry; for an accept / turnin row with neither, a starter /
-    /// ender of its quest) when every spawn of that entry stands on one transport's spawn map. False when the step names
-    /// no such target (one spawn anywhere else is a target the bot walks or flies to as before).
-    bool StepTargetAboard(BotGuideStep const& step, AboardTarget& out)
-    {
-        auto const& transportMaps = TransportEntriesBySpawnMap();
-        // 1 aboard (out filled), 0 no spawn at all, -1 a spawn off the transport (or on two maps).
-        auto creatureAboard = [&](uint32 entry, AboardTarget& t) -> int32
-        {
-            std::vector<BotCreatureSpawnPoint> const& spawns = GetCreatureSpawnPoints(entry);
-            if (spawns.empty())
-                return 0;
-            for (BotCreatureSpawnPoint const& p : spawns)
-                if (p.Map != spawns.front().Map || !transportMaps.contains(p.Map))
-                    return -1;
-            t = AboardTarget{ spawns.front().Map, entry, true, spawns.front().X, spawns.front().Y, spawns.front().Z };
-            return 1;
-        };
-        auto objectAboard = [&](uint32 entry, AboardTarget& t) -> int32
-        {
-            std::vector<BotWorldIndex::SpawnPos> const& spawns = BotWorldIndex::GameObjectSpawns(entry);
-            if (spawns.empty())
-                return 0;
-            for (BotWorldIndex::SpawnPos const& p : spawns)
-                if (p.Map != spawns.front().Map || !transportMaps.contains(p.Map))
-                    return -1;
-            t = AboardTarget{ spawns.front().Map, entry, false, spawns.front().X, spawns.front().Y, spawns.front().Z };
-            return 1;
-        };
-        if (step.NpcId)
-            return creatureAboard(step.NpcId, out) == 1;
-        if (step.GameObjectId)
-            return objectAboard(step.GameObjectId, out) == 1;
-        bool const accept = step.QuestId && step.Action == BotGuideAction::Accept;
-        bool const turnIn = step.QuestId && step.Action == BotGuideAction::TurnIn;
-        if (!accept && !turnIn)
-            return false;
-        // Every spawned source of the quest must be aboard the same transport: one on the ground is the one the step goes to.
-        bool any = false;
-        auto take = [&](int32 verdict, AboardTarget const& t) -> bool
-        {
-            if (verdict == 0)
-                return true;                                // an unspawned source is no one's
-            if (verdict < 0 || (any && t.SpawnMap != out.SpawnMap))
-                return false;
-            if (!any)
-                out = t;
-            any = true;
-            return true;
-        };
-        AboardTarget t;
-        if (accept)
-        {
-            for (uint32 const entry : sBotGuideMgr->GetQuestStarters(step.QuestId))
-                if (!take(creatureAboard(entry, t), t))
-                    return false;
-            for (uint32 const entry : sBotGuideMgr->GetQuestStarterGameObjects(step.QuestId))
-                if (!take(objectAboard(entry, t), t))
-                    return false;
-        }
-        else
-        {
-            for (auto const& e : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
-                if (!take(creatureAboard(e.second, t), t))
-                    return false;
-            for (auto const& e : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(step.QuestId))
-                if (!take(objectAboard(e.second, t), t))
-                    return false;
-        }
-        return any;
-    }
-
     /// Item 1071: the live transport on \a map whose passengers spawn on \a spawnMap (in the world on this map: a transport
     /// whose path is on another map now is not), \a cached first. Transports are not in the grids, so the map's object
-    /// store is walked once per boarding.
+    /// store is walked; the answer is kept per (map, instance, spawn map) and walked again only when it no longer holds
+    /// (a "none" answer for TRANSPORT_NONE_RECHECK_MS).
     Transport* LiveTransportFor(Map* map, uint32 spawnMap, ObjectGuid const& cached)
     {
-        if (!cached.IsEmpty())
-            if (Transport* t = map->GetTransport(cached))
-                if (t->IsInWorld() && t->GetMapIdForSpawning() == int32(spawnMap) && t->GetExpectedMapId() == map->GetId())
-                    return t;
+        constexpr uint32 TRANSPORT_NONE_RECHECK_MS = 10000;
+        auto valid = [&](ObjectGuid const& guid) -> Transport*
+        {
+            if (guid.IsEmpty())
+                return nullptr;
+            Transport* t = map->GetTransport(guid);
+            return t && t->IsInWorld() && t->GetMapIdForSpawning() == int32(spawnMap) && t->GetExpectedMapId() == map->GetId() ? t : nullptr;
+        };
+        if (Transport* t = valid(cached))
+            return t;
         auto const& entries = TransportEntriesBySpawnMap();
         auto const itr = entries.find(spawnMap);
         if (itr == entries.end())
             return nullptr;
+        static std::mutex lock;
+        static std::map<std::tuple<uint32, uint32, uint32>, std::pair<ObjectGuid, uint32>> known;
+        auto const key = std::make_tuple(map->GetId(), map->GetInstanceId(), spawnMap);
+        uint32 const now = getMSTime();
+        {
+            std::lock_guard<std::mutex> guard(lock);
+            if (auto const k = known.find(key); k != known.end())
+            {
+                if (Transport* t = valid(k->second.first))
+                    return t;
+                if (k->second.first.IsEmpty() && getMSTimeDiff(k->second.second, now) < TRANSPORT_NONE_RECHECK_MS)
+                    return nullptr;
+            }
+        }
+        Transport* found = nullptr;
         for (auto const& [guid, go] : map->GetObjectsStore().Data.FindContainer<GameObject>())
         {
             if (!guid.IsMOTransport() || !go)
@@ -10850,9 +10800,100 @@ namespace
             Transport* t = go->ToTransport();
             if (t && t->IsInWorld() && t->GetExpectedMapId() == map->GetId()
                 && std::ranges::find(itr->second, t->GetEntry()) != itr->second.end())
-                return t;
+            {
+                found = t;
+                break;
+            }
         }
-        return nullptr;
+        std::lock_guard<std::mutex> guard(lock);
+        known[key] = { found ? found->GetGUID() : ObjectGuid::Empty, now };
+        return found;
+    }
+
+    /// Item 1071: the step's target (its creature or gameobject entry; for an accept / turnin row with neither, a starter /
+    /// ender of its quest) when every spawn of that entry stands on a transport's spawn map. An entry spawned on two
+    /// transports (High Captain Justin Bartlett 30344 on The Skybreaker's map 623 and on map 712) is taken on the one
+    /// \a preferSpawnMap names (the transport the bot rides), else the one whose transport is live on \a map. False when
+    /// the step names no such target (one spawn anywhere else is a target the bot walks or flies to as before).
+    bool StepTargetAboard(BotGuideStep const& step, Map* map, int32 preferSpawnMap, AboardTarget& out)
+    {
+        auto const& transportMaps = TransportEntriesBySpawnMap();
+        std::unordered_map<uint32, int32> ranks;
+        auto rank = [&](uint32 spawnMap) -> int32
+        {
+            if (int32(spawnMap) == preferSpawnMap)
+                return 2;
+            auto [r, isNew] = ranks.try_emplace(spawnMap, 0);
+            if (isNew)
+                r->second = LiveTransportFor(map, spawnMap, ObjectGuid::Empty) ? 1 : 0;
+            return r->second;
+        };
+        // 1 aboard (t filled, its rank in r), 0 no spawn at all, -1 a spawn off every transport.
+        auto pick = [&](uint32 entry, bool creature, auto const& spawns, AboardTarget& t, int32& r) -> int32
+        {
+            if (spawns.empty())
+                return 0;
+            r = -1;
+            for (auto const& p : spawns)
+            {
+                if (!transportMaps.contains(p.Map))
+                    return -1;
+                if (int32 const pr = rank(p.Map); pr > r)
+                {
+                    r = pr;
+                    t = AboardTarget{ p.Map, entry, creature, p.X, p.Y, p.Z };
+                }
+            }
+            return 1;
+        };
+        auto creatureAboard = [&](uint32 entry, AboardTarget& t, int32& r) { return pick(entry, true, GetCreatureSpawnPoints(entry), t, r); };
+        auto objectAboard = [&](uint32 entry, AboardTarget& t, int32& r) { return pick(entry, false, BotWorldIndex::GameObjectSpawns(entry), t, r); };
+        int32 r = 0;
+        if (step.NpcId)
+            return creatureAboard(step.NpcId, out, r) == 1;
+        if (step.GameObjectId)
+            return objectAboard(step.GameObjectId, out, r) == 1;
+        bool const accept = step.QuestId && step.Action == BotGuideAction::Accept;
+        bool const turnIn = step.QuestId && step.Action == BotGuideAction::TurnIn;
+        if (!accept && !turnIn)
+            return false;
+        // Every spawned source of the quest must be aboard a transport: one on the ground is the one the step goes to.
+        bool any = false;
+        int32 bestRank = -1;
+        auto take = [&](int32 verdict, AboardTarget const& t, int32 tr) -> bool
+        {
+            if (verdict == 0)
+                return true;                                // an unspawned source is no one's
+            if (verdict < 0)
+                return false;
+            if (tr > bestRank)
+            {
+                bestRank = tr;
+                out = t;
+            }
+            any = true;
+            return true;
+        };
+        AboardTarget t;
+        if (accept)
+        {
+            for (uint32 const entry : sBotGuideMgr->GetQuestStarters(step.QuestId))
+                if (!take(creatureAboard(entry, t, r), t, r))
+                    return false;
+            for (uint32 const entry : sBotGuideMgr->GetQuestStarterGameObjects(step.QuestId))
+                if (!take(objectAboard(entry, t, r), t, r))
+                    return false;
+        }
+        else
+        {
+            for (auto const& e : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
+                if (!take(creatureAboard(e.second, t, r), t, r))
+                    return false;
+            for (auto const& e : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(step.QuestId))
+                if (!take(objectAboard(e.second, t, r), t, r))
+                    return false;
+        }
+        return any;
     }
 
     /// Item 1071: where the transport-local point \a local will be in the world \a aheadMs from now, from the transport's
@@ -10906,9 +10947,18 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
         b.LeftStep = UINT32_MAX;
     }
 
+    // A bot this driver boarded that is off the transport now (a teleport, a death, a relog) boards afresh.
+    if (b.Boarded && !bot->GetTransport())
+    {
+        b.Boarded = false;
+        b.Step = UINT32_MAX;
+    }
+    if (!bot->GetTransport() && b.Attempt != state.EvAttemptId)
+        b.Step = UINT32_MAX;                                // a new attempt at the step (a restage) starts its own boarding
+
     Map* const map = bot->GetMap();
     AboardTarget target;
-    bool const targetAboard = StepTargetAboard(step, target);
+    bool const targetAboard = StepTargetAboard(step, map, b.Boarded ? int32(b.SpawnMap) : -1, target);
 
     // Aboard: a transport this driver boarded the bot onto. A step whose target rides the same transport stays aboard
     // (the step's own action walks the deck to it); a step located on the bot's map with no target aboard takes off.
@@ -10919,6 +10969,10 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
         if (targetAboard && target.SpawnMap == b.SpawnMap)
             return false;
         if (!(step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId()))
+            return false;
+        // The guide locates every row aboard at the boarded step's point (the ground under the ship's path): a row there
+        // whose source the spawn data does not place aboard stays aboard too.
+        if (std::hypot(step.WorldX - b.PointX, step.WorldY - b.PointY) <= 5.0f)
             return false;
         if (bot->IsInCombat())
             return false;
@@ -11012,6 +11066,9 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
         b.LocalY = target.Y;
         b.LocalZ = target.Z;
         b.Step = state.Step;
+        b.Attempt = state.EvAttemptId;
+        b.PointX = step.WorldX;
+        b.PointY = step.WorldY;
         b.StartedMs = now;
         sBotTravelMgr->CancelFlightLeg(bot, "transport_board");
         if (state.Trip.Mode)
