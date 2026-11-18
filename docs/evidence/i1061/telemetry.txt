@@ -1,0 +1,28 @@
+$ tools/telemetry/telemetry slice-i1061 timeline Storyd --kind '^Guide\.(quest\.given_up|cursor|selection)|^Pool\.(log|park)' --limit 0 --full
+time                  id  event                         by         att  trip  payload
+11-18 15:50:33.667  5603  Guide.selection.chromie_time  gm                    {"expansion":16,"offline":true}
+11-18 15:50:34.543  5604  Pool.login.holder_queued      framework             {"account":36}
+11-18 15:50:34.543  5605  Pool.login.requested          framework             {"reason":"pool","account":36}
+11-18 15:50:34.547  5606  Pool.login.holder_ready       framework             {"account":36}
+11-18 15:50:34.590  5607  Pool.login.attached           bot                   {}
+11-18 15:50:34.592  5612  Guide.selection.history       bot                   {"finished":[],"deadly":[],"deadly_deaths":3}
+11-18 15:50:34.593  5615  Guide.selection.selected      bot                   {"guide":"Leveling Guides\\Starter Guides\\Human Starter","steps":174,"via":"level_match","level":10,"map":0,"content_min":1,"band_min":1,"band_max":10,"skipped_content_above":0,"skipped_prereq":0,"skipped_unreachable":0}
+11-18 15:50:34.593  5616  Guide.selection.selected      bot                   {"guide":"Leveling Guides\\Starter Guides\\Human Starter","steps":174}
+11-18 15:50:38.592  5656  Guide.selection.goal_set      gm                    {"from":"questing","to":"questing"}
+11-18 15:50:48.020  5668  Guide.cursor.staged           gm                    {"guide":"Leveling Guides\\Dragonflight (10-70)\\Story Campaigns\\Intro & The Waking Shores (Story Only)","step":46,"step_order":30,"cleared_stop":false,"restage":false}
+11-18 15:50:49.219  5677  Pool.logout.logout            gm                    {"reason":"parked"}
+11-18 15:50:50.669  5682  Guide.selection.goal_applied  bot                   {"result":"applied","goal":"questing"}
+11-18 15:50:50.669  5683  Pool.login.holder_queued      framework             {"account":36}
+11-18 15:50:50.669  5684  Pool.login.requested          gm                    {"reason":"gm_login","account":36}
+11-18 15:50:50.673  5685  Pool.login.holder_ready       framework             {"account":36}
+11-18 15:50:50.681  5686  Pool.login.attached           bot                   {}
+11-18 15:50:50.682  5689  Guide.selection.history       bot                   {"finished":[],"deadly":[],"deadly_deaths":3}
+11-18 15:50:50.682  5690  Guide.cursor.resumed          bot                   {"guide":"Leveling Guides\\Dragonflight (10-70)\\Story Campaigns\\Intro & The Waking Shores (Story Only)","step":46,"steps":506,"zygor_step":30,"action":"talk","quest_id":0,"step_map":2444,"cursor":"step_order"}
+11-18 15:51:02.011  5716  Guide.cursor.skipped          bot                   {"guide":"Leveling Guides\\Dragonflight (10-70)\\Story Campaigns\\Intro & The Waking Shores (Story Only)","n":1,"now_at":48,"steps":506}
+(times PST (America/Los_Angeles; --utc for UTC))
+spans: tools/telemetry/telemetry slice-i1061 attempts Storyd | tools/telemetry/telemetry slice-i1061 trips Storyd
+
+$ tools/telemetry/telemetry slice-i1061 timeline Storyd --kind '^Guide\.(cursor\.dropped|quest\.given_up)' --limit 0
+no rows
+(times PST (America/Los_Angeles; --utc for UTC))
+spans: tools/telemetry/telemetry slice-i1061 attempts Storyd | tools/telemetry/telemetry slice-i1061 trips Storyd

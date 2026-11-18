@@ -1,0 +1,7 @@
+PASS  8  db  10 == 10  SELECT level FROM characters WHERE guid = 68
+PASS  10  db  Leveling Guides\\Dragonflight (10-70)\\Story Campaigns\\Intro & The Waking Shores (Story Only) ~= Story Campaigns.+Intro & The Waking Shores .Story Only.$  SELECT guide_key FROM character_bot_route WHERE guid = 68
+PASS  11  db  31 >= 30  SELECT step_order FROM character_bot_route WHERE guid = 68
+PASS  13  db  0 == 0  SELECT chained FROM character_bot_route WHERE guid = 68
+PASS  15  db  side == side  SELECT kind FROM bot_guide_map WHERE id = 131688
+PASS  17  db  0 == 0  SELECT COUNT(*) FROM character_bot_route WHERE guid = 68 AND
+check: 6 passed, 0 failed
