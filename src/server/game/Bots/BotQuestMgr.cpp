@@ -6654,6 +6654,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // action (a walk, an attack) in the same tick.
     if (DriveTeleportObjectExit(bot, state))
         return;
+    // Item 1071: a target aboard a transport is reached by flying onto it, and left by flying off.
+    if (DriveTransportBoard(bot, state, step))
+        return;
     if (WalkInFirst(bot, state, step))
     {
         state.RestExit = "walk in";
@@ -10726,6 +10729,478 @@ namespace
         }
         return nullptr;
     }
+}
+
+namespace
+{
+    /// Item 1071: the map each type 15 (MAP_OBJ_TRANSPORT) gameobject's passengers spawn on, inverted: spawn map ->
+    /// the transport entries whose `Data6` (moTransport.SpawnMap) names it. Built once from the template store.
+    std::unordered_map<uint32, std::vector<uint32>> const& TransportEntriesBySpawnMap()
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            for (auto const& [entry, goInfo] : sObjectMgr->GetGameObjectTemplates())
+                if (goInfo.type == GAMEOBJECT_TYPE_MAP_OBJ_TRANSPORT && goInfo.moTransport.SpawnMap > 0)
+                    built[uint32(goInfo.moTransport.SpawnMap)].push_back(entry);
+            return built;
+        }();
+        return index;
+    }
+
+    /// Item 1071: a step target that spawns only aboard a transport: the spawn map, the target's entry and its spawn in
+    /// the transport's frame (a spawn row on a transport's spawn map is a transport-local offset).
+    struct AboardTarget
+    {
+        uint32 SpawnMap = 0;
+        uint32 Entry = 0;
+        bool Creature = true;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+    };
+
+    /// Item 1071: the step's target (its creature or gameobject entry; for an accept / turnin row with neither, a starter /
+    /// ender of its quest) when every spawn of that entry stands on one transport's spawn map. False when the step names
+    /// no such target (one spawn anywhere else is a target the bot walks or flies to as before).
+    bool StepTargetAboard(BotGuideStep const& step, AboardTarget& out)
+    {
+        auto const& transportMaps = TransportEntriesBySpawnMap();
+        // 1 aboard (out filled), 0 no spawn at all, -1 a spawn off the transport (or on two maps).
+        auto creatureAboard = [&](uint32 entry, AboardTarget& t) -> int32
+        {
+            std::vector<BotCreatureSpawnPoint> const& spawns = GetCreatureSpawnPoints(entry);
+            if (spawns.empty())
+                return 0;
+            for (BotCreatureSpawnPoint const& p : spawns)
+                if (p.Map != spawns.front().Map || !transportMaps.contains(p.Map))
+                    return -1;
+            t = AboardTarget{ spawns.front().Map, entry, true, spawns.front().X, spawns.front().Y, spawns.front().Z };
+            return 1;
+        };
+        auto objectAboard = [&](uint32 entry, AboardTarget& t) -> int32
+        {
+            std::vector<BotWorldIndex::SpawnPos> const& spawns = BotWorldIndex::GameObjectSpawns(entry);
+            if (spawns.empty())
+                return 0;
+            for (BotWorldIndex::SpawnPos const& p : spawns)
+                if (p.Map != spawns.front().Map || !transportMaps.contains(p.Map))
+                    return -1;
+            t = AboardTarget{ spawns.front().Map, entry, false, spawns.front().X, spawns.front().Y, spawns.front().Z };
+            return 1;
+        };
+        if (step.NpcId)
+            return creatureAboard(step.NpcId, out) == 1;
+        if (step.GameObjectId)
+            return objectAboard(step.GameObjectId, out) == 1;
+        bool const accept = step.QuestId && step.Action == BotGuideAction::Accept;
+        bool const turnIn = step.QuestId && step.Action == BotGuideAction::TurnIn;
+        if (!accept && !turnIn)
+            return false;
+        // Every spawned source of the quest must be aboard the same transport: one on the ground is the one the step goes to.
+        bool any = false;
+        auto take = [&](int32 verdict, AboardTarget const& t) -> bool
+        {
+            if (verdict == 0)
+                return true;                                // an unspawned source is no one's
+            if (verdict < 0 || (any && t.SpawnMap != out.SpawnMap))
+                return false;
+            if (!any)
+                out = t;
+            any = true;
+            return true;
+        };
+        AboardTarget t;
+        if (accept)
+        {
+            for (uint32 const entry : sBotGuideMgr->GetQuestStarters(step.QuestId))
+                if (!take(creatureAboard(entry, t), t))
+                    return false;
+            for (uint32 const entry : sBotGuideMgr->GetQuestStarterGameObjects(step.QuestId))
+                if (!take(objectAboard(entry, t), t))
+                    return false;
+        }
+        else
+        {
+            for (auto const& e : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
+                if (!take(creatureAboard(e.second, t), t))
+                    return false;
+            for (auto const& e : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(step.QuestId))
+                if (!take(objectAboard(e.second, t), t))
+                    return false;
+        }
+        return any;
+    }
+
+    /// Item 1071: the live transport on \a map whose passengers spawn on \a spawnMap (in the world on this map: a transport
+    /// whose path is on another map now is not), \a cached first. Transports are not in the grids, so the map's object
+    /// store is walked once per boarding.
+    Transport* LiveTransportFor(Map* map, uint32 spawnMap, ObjectGuid const& cached)
+    {
+        if (!cached.IsEmpty())
+            if (Transport* t = map->GetTransport(cached))
+                if (t->IsInWorld() && t->GetMapIdForSpawning() == int32(spawnMap) && t->GetExpectedMapId() == map->GetId())
+                    return t;
+        auto const& entries = TransportEntriesBySpawnMap();
+        auto const itr = entries.find(spawnMap);
+        if (itr == entries.end())
+            return nullptr;
+        for (auto const& [guid, go] : map->GetObjectsStore().Data.FindContainer<GameObject>())
+        {
+            if (!guid.IsMOTransport() || !go)
+                continue;
+            Transport* t = go->ToTransport();
+            if (t && t->IsInWorld() && t->GetExpectedMapId() == map->GetId()
+                && std::ranges::find(itr->second, t->GetEntry()) != itr->second.end())
+                return t;
+        }
+        return nullptr;
+    }
+
+    /// Item 1071: where the transport-local point \a local will be in the world \a aheadMs from now, from the transport's
+    /// own path (TransportTemplate::ComputePosition at its path timer plus \a aheadMs); its live position when the path
+    /// has no answer.
+    Position TransportPointAhead(Transport const* t, Position const& local, uint32 aheadMs, Position* shipOut = nullptr)
+    {
+        Position ship = t->GetPosition();
+        if (aheadMs)
+            if (TransportTemplate const* tmpl = sTransportMgr->GetTransportTemplate(t->GetEntry()))
+                if (uint32 const period = t->GetTransportPeriod())
+                {
+                    TransportMovementState moveState;
+                    size_t legIndex = 0;
+                    if (Optional<Position> p = tmpl->ComputePosition(uint32((uint64(t->GetTimer()) + aheadMs) % period), &moveState, &legIndex))
+                        ship = *p;
+                }
+        if (shipOut)
+            *shipOut = ship;
+        return ship.GetPositionWithOffset(local);
+    }
+
+    // Item 1071: the boarding driver's tunables (constants, no conf key).
+    constexpr float BOARD_BODY_LIFT_YD = 1.5f;      // the intercept aims this far above the target's floor
+    constexpr float BOARD_ATTACH_YD = 5.0f;         // the bot is attached once this close (3D) to the live aim point
+    constexpr float BOARD_LAND_NEAR_YD = 3.0f;      // the bot lands at most this far (2D, transport frame) from the target
+    constexpr float BOARD_NEAR_YD = 60.0f;          // within this the intercept is a straight line at BOARD_NEAR_SPEED
+    constexpr float BOARD_NEAR_SPEED = 20.0f;
+    constexpr uint32 BOARD_TIMEOUT_MS = 240000;     // a boarding that has not attached by then gives up for the step
+    constexpr uint32 BOARD_RELAUNCH_MS = 3000;      // a far intercept is re-aimed at least this often
+    constexpr uint32 BOARD_AIM_LOG_MS = 2000;
+    constexpr uint32 BOARD_MOUNT_TRIES = 8;
+    constexpr float TAKEOFF_OUT_YD = 25.0f;         // the take-off flies this far out from the transport's centre line
+    constexpr float TAKEOFF_UP_YD = 10.0f;
+    constexpr uint32 TAKEOFF_HOLD_MS = 5000;
+}
+
+bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep const& step)
+{
+    State::TransportBoard& b = state.Board;
+    uint32 const now = getMSTime();
+    if (!bot->IsAlive() || bot->IsBeingTeleported() || bot->IsInFlight() || bot->GetVehicle())
+        return false;
+
+    // The take-off spline (below) holds the step until it ends.
+    if (b.LeftMs)
+    {
+        if (b.LeftStep == state.Step && !bot->movespline->Finalized() && getMSTimeDiff(b.LeftMs, now) < TAKEOFF_HOLD_MS)
+            return true;
+        b.LeftMs = 0;
+        b.LeftStep = UINT32_MAX;
+    }
+
+    Map* const map = bot->GetMap();
+    AboardTarget target;
+    bool const targetAboard = StepTargetAboard(step, target);
+
+    // Aboard: a transport this driver boarded the bot onto. A step whose target rides the same transport stays aboard
+    // (the step's own action walks the deck to it); a step located on the bot's map with no target aboard takes off.
+    if (TransportBase* const ridden = bot->GetTransport())
+    {
+        if (!b.Boarded || ridden->GetTransportGUID() != b.Transport)
+            return false;
+        if (targetAboard && target.SpawnMap == b.SpawnMap)
+            return false;
+        if (!(step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId()))
+            return false;
+        if (bot->IsInCombat())
+            return false;
+        if (bot->HasUnitState(UNIT_STATE_CASTING))
+            return true;
+        RefreshStepBudget(state, now);
+        state.RestExit = "transport take-off";
+        if (!bot->IsMounted() && b.LeaveMountTries < BOARD_MOUNT_TRIES)
+        {
+            ++b.LeaveMountTries;
+            std::string summary;
+            bool indoors = false;
+            bool const ok = sBotTravelMgr->TryStartMount(bot, 1000.0f, summary, &indoors, /*walkBlocked*/ true);
+            BotEvent("Travel", "transport", "mount").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("for", "take_off")
+                .UInt("transport_entry", b.Entry).Bool("ok", ok).Str("summary", summary).Bool("indoors", indoors)
+                .UInt("try", b.LeaveMountTries).Emit();
+            return true;
+        }
+        Transport* const t = map->GetTransport(ridden->GetTransportGUID());
+        Position const local = bot->m_movementInfo.transport.pos;
+        Position const ship = t ? t->GetPosition() : Position();
+        bool const flies = sBotTravelMgr->MountFlies(bot);
+        float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
+        bot->StopMoving();
+        ridden->RemovePassenger(bot);
+        b.Boarded = false;
+        b.Transport.Clear();
+        // Out from the transport's centre line, and up: clear of its hull before the next leg is planned.
+        float dx = bx - ship.GetPositionX(), dy = by - ship.GetPositionY();
+        float const d = std::hypot(dx, dy);
+        if (d < 1.0f)
+        {
+            dx = std::cos(ship.GetOrientation() + float(M_PI) / 2.0f);
+            dy = std::sin(ship.GetOrientation() + float(M_PI) / 2.0f);
+        }
+        else
+        {
+            dx /= d;
+            dy /= d;
+        }
+        G3D::Vector3 const out(bx + dx * TAKEOFF_OUT_YD, by + dy * TAKEOFF_OUT_YD, bz + TAKEOFF_UP_YD);
+        if (flies)
+        {
+            bot->AddUnitMovementFlag(MOVEMENTFLAG_FLYING);
+            float const speed = BOARD_NEAR_SPEED;
+            bot->GetMotionMaster()->LaunchMoveSpline([out, speed](Movement::MoveSplineInit& init)
+            {
+                init.MoveTo(out.x, out.y, out.z, false);
+                init.SetFly();
+                init.SetVelocity(speed);
+            }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+            b.LeftMs = now;
+            b.LeftStep = state.Step;
+        }
+        BotEvent("Travel", "transport", "left").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("transport_entry", b.Entry)
+            .Str("transport", t ? t->GetName() : std::string()).UInt("step", state.Step).UInt("zygor_step", step.Order)
+            .Real("x", bx).Real("y", by).Real("z", bz).Real("ship_x", ship.GetPositionX()).Real("ship_y", ship.GetPositionY())
+            .Real("ship_z", ship.GetPositionZ()).Real("ship_o", ship.GetOrientation()).Real("local_x", local.GetPositionX())
+            .Real("local_y", local.GetPositionY()).Real("local_z", local.GetPositionZ()).Bool("mounted", bot->IsMounted())
+            .Bool("flies", flies).Real("takeoff_x", out.x).Real("takeoff_y", out.y).Real("takeoff_z", out.z)
+            .Real("next_x", step.WorldX).Real("next_y", step.WorldY).Emit();
+        state.TravelStartedStep = UINT32_MAX;
+        state.TravelCheckStep = UINT32_MAX;
+        state.HasMoveTarget = false;
+        return flies;
+    }
+
+    // Not aboard: board when the step's target spawns only aboard a transport that is live on this map.
+    if (!targetAboard || b.GaveUpStep == state.Step)
+        return false;
+    Transport* const t = LiveTransportFor(map, target.SpawnMap, b.Transport);
+    if (!t)
+    {
+        if (b.RefusedStep != state.Step)
+        {
+            b.RefusedStep = state.Step;
+            BotEvent("Travel", "transport", "refused").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("why", "no_live_transport")
+                .UInt("spawn_map", target.SpawnMap).UInt("target_entry", target.Entry).UInt("map", bot->GetMapId())
+                .UInt("step", state.Step).UInt("zygor_step", step.Order).Emit();
+        }
+        return false;
+    }
+    if (b.Step != state.Step || b.Transport != t->GetGUID() || b.TargetEntry != target.Entry)
+    {
+        b = State::TransportBoard();
+        b.Transport = t->GetGUID();
+        b.Entry = t->GetEntry();
+        b.SpawnMap = target.SpawnMap;
+        b.TargetEntry = target.Entry;
+        b.LocalX = target.X;
+        b.LocalY = target.Y;
+        b.LocalZ = target.Z;
+        b.Step = state.Step;
+        b.StartedMs = now;
+        sBotTravelMgr->CancelFlightLeg(bot, "transport_board");
+        if (state.Trip.Mode)
+        {
+            CloseTripEvent(bot, state, "abandoned", "the step's target rides a transport: boarding it by flight");
+            ClearTravelPlan(state);
+        }
+        state.HasMoveTarget = false;
+        BotEvent("Travel", "transport", "target").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("transport_entry", b.Entry)
+            .Str("transport", t->GetName()).Str("transport_guid", t->GetGUID().ToString()).UInt("spawn_map", b.SpawnMap)
+            .UInt("target_entry", target.Entry).Bool("target_creature", target.Creature).Real("local_x", b.LocalX)
+            .Real("local_y", b.LocalY).Real("local_z", b.LocalZ).Real("ship_x", t->GetPositionX()).Real("ship_y", t->GetPositionY())
+            .Real("ship_z", t->GetPositionZ()).Real("ship_o", t->GetOrientation()).UInt("path_timer", t->GetTimer() % std::max<uint32>(1, t->GetTransportPeriod()))
+            .UInt("period", t->GetTransportPeriod()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+            .Real("dist", bot->GetExactDist(t->GetPositionWithOffset(Position(b.LocalX, b.LocalY, b.LocalZ)))).UInt("step", state.Step)
+            .UInt("zygor_step", step.Order).Emit();
+    }
+    if (getMSTimeDiff(b.StartedMs, now) > BOARD_TIMEOUT_MS)
+    {
+        b.GaveUpStep = state.Step;
+        Position const live = t->GetPositionWithOffset(Position(b.LocalX, b.LocalY, b.LocalZ + BOARD_BODY_LIFT_YD));
+        BotEvent("Travel", "transport", "failed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("transport_entry", b.Entry)
+            .Str("why", "timeout").UInt("after_s", BOARD_TIMEOUT_MS / IN_MILLISECONDS).UInt("launches", b.Launches)
+            .Real("dist", bot->GetExactDist(live)).Bool("mounted", bot->IsMounted()).Bool("flies", sBotTravelMgr->MountFlies(bot)).Emit();
+        if (!bot->movespline->Finalized())
+            bot->StopMoving();
+        return false;
+    }
+    if (bot->IsInCombat())
+        return false;
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return true;
+    RefreshStepBudget(state, now);
+    state.RestExit = "transport board";
+
+    Position const localAim(b.LocalX, b.LocalY, b.LocalZ + BOARD_BODY_LIFT_YD);
+    Position const liveAim = t->GetPositionWithOffset(localAim);
+    float const dist = bot->GetExactDist(liveAim);
+
+    // Close enough: on the deck. A client in the air over the deck lands on it and its movement packets carry the
+    // transport (WorldSession::HandleMovementOpcode adds it as a passenger); the bot is attached the same way, at its own
+    // place over the deck, on the target's floor.
+    if (dist <= BOARD_ATTACH_YD && sBotTravelMgr->MountFlies(bot))
+    {
+        Position local = t->GetPositionOffsetTo(bot->GetPosition());
+        float ldx = local.GetPositionX() - b.LocalX, ldy = local.GetPositionY() - b.LocalY;
+        float const ld = std::hypot(ldx, ldy);
+        if (ld > BOARD_LAND_NEAR_YD)
+        {
+            ldx *= BOARD_LAND_NEAR_YD / ld;
+            ldy *= BOARD_LAND_NEAR_YD / ld;
+        }
+        float const lo = Position::NormalizeOrientation(std::atan2(-ldy, -ldx));   // facing the target
+        local.Relocate(b.LocalX + ldx, b.LocalY + ldy, b.LocalZ, lo);
+        float const fromX = bot->GetPositionX(), fromY = bot->GetPositionY(), fromZ = bot->GetPositionZ();
+        bot->StopMoving();
+        t->AddPassenger(bot, local);
+        bot->m_movementInfo.transport.seat = -1;
+        bot->m_movementInfo.transport.time = getMSTime();
+        Position const world = t->GetPositionWithOffset(local);
+        map->PlayerRelocation(bot, world.GetPositionX(), world.GetPositionY(), world.GetPositionZ(), world.GetOrientation());
+        sBotTravelMgr->Dismount(bot);
+        bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+        bot->StopMoving();
+        b.Boarded = bot->GetTransport() != nullptr;
+        b.LeaveMountTries = 0;
+        BotEvent("Travel", "transport", "boarded").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("transport_entry", b.Entry)
+            .Str("transport", t->GetName()).Str("transport_guid", t->GetGUID().ToString()).Bool("attached", b.Boarded)
+            .Str("how", "flight").Real("from_x", fromX).Real("from_y", fromY).Real("from_z", fromZ)
+            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+            .Real("ship_x", t->GetPositionX()).Real("ship_y", t->GetPositionY()).Real("ship_z", t->GetPositionZ())
+            .Real("ship_o", t->GetOrientation()).UInt("path_timer", t->GetTimer() % std::max<uint32>(1, t->GetTransportPeriod()))
+            .Bool("ship_stopped", t->IsStopped()).Real("local_x", local.GetPositionX()).Real("local_y", local.GetPositionY())
+            .Real("local_z", local.GetPositionZ()).Real("target_local_x", b.LocalX).Real("target_local_y", b.LocalY)
+            .Real("target_local_z", b.LocalZ).Real("dist", dist).UInt("target_entry", b.TargetEntry).UInt("launches", b.Launches)
+            .UInt("ms", getMSTimeDiff(b.StartedMs, now)).UInt("step", state.Step).UInt("zygor_step", step.Order).Emit();
+        state.TravelStartedStep = UINT32_MAX;
+        state.TravelCheckStep = UINT32_MAX;
+        return true;
+    }
+
+    // Mount up (on the warband flying mount) before the flight.
+    if (!bot->IsMounted())
+    {
+        if (b.MountTries >= BOARD_MOUNT_TRIES)
+        {
+            b.GaveUpStep = state.Step;
+            BotEvent("Travel", "transport", "failed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("transport_entry", b.Entry)
+                .Str("why", "no_mount").UInt("tries", b.MountTries).Emit();
+            return false;
+        }
+        ++b.MountTries;
+        std::string summary;
+        bool indoors = false;
+        bool const ok = sBotTravelMgr->TryStartMount(bot, 1000.0f, summary, &indoors, /*walkBlocked*/ true);
+        BotEvent("Travel", "transport", "mount").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("for", "board")
+            .UInt("transport_entry", b.Entry).Bool("ok", ok).Str("summary", summary).Bool("indoors", indoors).UInt("try", b.MountTries).Emit();
+        return true;
+    }
+    if (!sBotTravelMgr->MountFlies(bot))
+    {
+        b.GaveUpStep = state.Step;
+        AreaTableEntry const* here = sAreaTableStore.LookupEntry(bot->GetAreaId());
+        BotEvent("Travel", "transport", "failed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("transport_entry", b.Entry)
+            .Str("why", "mount_does_not_fly_here").UInt("area", bot->GetAreaId())
+            .UInt("mountflags", here ? uint32(here->GetMountFlags().AsUnderlyingType()) : 0u).Emit();
+        return false;
+    }
+
+    // The intercept: where the deck point will be when the bot gets there (the transport's own path ahead), re-aimed as
+    // the bot closes in. Far, the open-flight shape (climb, cruise, descend) to it; near, a straight line.
+    float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), 7.0f);
+    bool const near = dist <= BOARD_NEAR_YD;
+    float const speed = near ? std::min(BOARD_NEAR_SPEED, flySpeed) : flySpeed;
+    Position aim = liveAim, ship = t->GetPosition();
+    uint32 aheadMs = 0;
+    for (uint32 i = 0; i < 4; ++i)
+    {
+        aheadMs = std::min<uint32>(120000, uint32(bot->GetExactDist(aim) / speed * 1000.0f));
+        aim = TransportPointAhead(t, localAim, aheadMs, &ship);
+    }
+    std::vector<G3D::Vector3> path;
+    std::string shape = "direct";
+    std::string refusal;
+    G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    G3D::Vector3 const to(aim.GetPositionX(), aim.GetPositionY(), aim.GetPositionZ());
+    if (!near)
+    {
+        BotTravelMgr::FlightPlan const plan = sBotTravelMgr->PlanFlightLine(bot, to.x, to.y, to.z);
+        if (plan.Ok && plan.Path.size() >= 2)
+        {
+            path = plan.Path;
+            shape = "open";
+            // The plan's own length is the time to the deck: aim once more at the deck at that time.
+            uint32 const planMs = std::min<uint32>(120000, uint32(plan.Length / speed * 1000.0f));
+            Position const again = TransportPointAhead(t, localAim, planMs, &ship);
+            if (again.GetExactDist(aim) > 3.0f)
+            {
+                aheadMs = planMs;
+                aim = again;
+                path.back() = G3D::Vector3(aim.GetPositionX(), aim.GetPositionY(), aim.GetPositionZ());
+            }
+        }
+        else
+            refusal = plan.Refusal;
+    }
+    if (path.empty())
+        path = { from, G3D::Vector3(aim.GetPositionX(), aim.GetPositionY(), aim.GetPositionZ()) };
+    else
+        path.front() = from;
+
+    G3D::Vector3 const end = path.back();
+    bool const splineDone = bot->movespline->Finalized();
+    float const moved = std::hypot(end.x - b.AimX, end.y - b.AimY) + std::fabs(end.z - b.AimZ);
+    bool const relaunch = !b.Launches || splineDone || moved > std::max(1.5f, dist * 0.05f)
+        || (!near && getMSTimeDiff(b.LaunchMs, now) >= BOARD_RELAUNCH_MS);
+    if (relaunch && (end - from).length() >= 0.5f)
+    {
+        bot->AddUnitMovementFlag(MOVEMENTFLAG_FLYING);
+        bot->GetMotionMaster()->LaunchMoveSpline([path, speed](Movement::MoveSplineInit& init)
+        {
+            init.MovebyPath(path);
+            init.SetFly();
+            init.SetVelocity(speed);
+        }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+        b.AimX = end.x;
+        b.AimY = end.y;
+        b.AimZ = end.z;
+        b.LaunchMs = now;
+        ++b.Launches;
+    }
+    if (!b.AimLogMs || getMSTimeDiff(b.AimLogMs, now) >= BOARD_AIM_LOG_MS)
+    {
+        b.AimLogMs = now;
+        BotEvent ev("Travel", "transport", "aim");
+        ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("transport_entry", b.Entry).Str("transport", t->GetName())
+            .Real("x", from.x).Real("y", from.y).Real("z", from.z)
+            .Real("ship_x", t->GetPositionX()).Real("ship_y", t->GetPositionY()).Real("ship_z", t->GetPositionZ()).Real("ship_o", t->GetOrientation())
+            .UInt("path_timer", t->GetTimer() % std::max<uint32>(1, t->GetTransportPeriod())).Bool("ship_stopped", t->IsStopped())
+            .Real("local_x", localAim.GetPositionX()).Real("local_y", localAim.GetPositionY()).Real("local_z", localAim.GetPositionZ())
+            .Real("live_x", liveAim.GetPositionX()).Real("live_y", liveAim.GetPositionY()).Real("live_z", liveAim.GetPositionZ())
+            .Real("aim_x", aim.GetPositionX()).Real("aim_y", aim.GetPositionY()).Real("aim_z", aim.GetPositionZ()).UInt("ahead_ms", aheadMs)
+            .Real("dist", dist).Real("speed", speed).Str("shape", shape).UInt("points", uint32(path.size())).Bool("relaunched", relaunch)
+            .UInt("launches", b.Launches);
+        if (!refusal.empty())
+            ev.Str("open_refused", refusal);
+        ev.Emit();
+    }
+    return true;
 }
 
 void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const& step)
