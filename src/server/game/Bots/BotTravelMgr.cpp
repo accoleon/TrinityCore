@@ -903,7 +903,10 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
             return fail("an area on the line refuses flying mounts");
     }
     float cruise = maxGround + CLEARANCE;
-    if (cruise - std::min(sz, z) > 400.0f)
+    // Item 1071: the ceiling is measured from the start of the leg. A leg that starts high and ends low (from Duke Lankral at
+    // z 652 to the ground 230 yd under The Skybreaker's path, z 403) climbs at most 400 yd over where it starts; measured from
+    // the lower end it was refused for the descent's own height.
+    if (cruise - sz > 400.0f)
         return fail("terrain on the line too high");
 
     // Climb above the start, cruise, then descend onto the target; each sampled point
@@ -920,7 +923,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     for (uint32 raise = 0; raise <= 2 && !clear; ++raise)
     {
         float const tryCruise = maxGround + CLEARANCE * float(1 + raise);
-        if (tryCruise - std::min(sz, z) > 400.0f)
+        if (tryCruise - sz > 400.0f)
             break;
         if (map->isInLineOfSight(ps, sx + ux * climbDist, sy + uy * climbDist, tryCruise,
                 x - ux * descDist, y - uy * descDist, tryCruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
@@ -1231,6 +1234,9 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         return false;
     if (bot->IsInFlight())   // item 1011: a taxi ride (not IsFlying): the rider is mounted but the taxi moves it
         return false;
+    // Item 1071: a passenger of a transport is carried by it; its leaving is the transport boarding driver's (a take-off).
+    if (bot->GetTransport() || bot->GetVehicle())
+        return false;
 
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     FlightLeg& leg = _flightByBot[bot->GetGUID()];
@@ -1445,6 +1451,24 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
             init.SetSmooth();
     }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
     return true;
+}
+
+bool BotTravelMgr::MountFlies(Player* bot) const
+{
+    if (!bot || !bot->IsMounted())
+        return false;
+    auto flies = [bot]() -> bool
+    {
+        for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
+            if (MountCapabilityEntry const* c = sMountCapabilityStore.LookupEntry(eff->GetAmountAsInt()))
+                if (c->Flags & MOUNT_CAPABILITY_FLAG_FLYING)
+                    return true;
+        return false;
+    };
+    if (flies())
+        return true;
+    bot->UpdateMountCapability();
+    return flies();
 }
 
 void BotTravelMgr::Dismount(Player* bot)

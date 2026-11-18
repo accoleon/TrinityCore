@@ -877,6 +877,31 @@ private:
         /// The step a bot riding a transport started waiting on for its target to show aboard, and since when.
         uint32 TransportWaitStep = UINT32_MAX;
         uint32 TransportWaitMs = 0;
+        /// Item 1071: a step whose target spawns only aboard a transport (a type 15 gameobject's spawn map) is reached by
+        /// flying onto the live transport (DriveTransportBoard); the bot leaves it again by flight when a step's target is
+        /// not aboard. Transport: the live transport being boarded or ridden; Entry its gameobject entry; SpawnMap the map its
+        /// passengers spawn on; LocalX/Y/Z the target's spawn in the transport's frame; Boarded: this driver attached the bot.
+        struct TransportBoard
+        {
+            ObjectGuid Transport;
+            uint32 Entry = 0;
+            uint32 SpawnMap = 0;
+            uint32 TargetEntry = 0;
+            float LocalX = 0.0f, LocalY = 0.0f, LocalZ = 0.0f;
+            uint32 Step = UINT32_MAX;       // the step the boarding started on
+            uint32 StartedMs = 0;
+            uint32 LaunchMs = 0;            // the last intercept spline's launch
+            uint32 AimLogMs = 0;            // the last Travel.transport.aim row
+            float AimX = 0.0f, AimY = 0.0f, AimZ = 0.0f;   // the last intercept spline's end (world)
+            uint32 Launches = 0;
+            uint32 MountTries = 0;
+            uint32 GaveUpStep = UINT32_MAX; // the step the boarding gave up on (the step's own travel runs)
+            uint32 RefusedStep = UINT32_MAX; // the step a Travel.transport.refused row was written for
+            bool Boarded = false;
+            uint32 LeaveMountTries = 0;
+            uint32 LeftMs = 0;              // the take-off spline's launch (0 = none)
+            uint32 LeftStep = UINT32_MAX;
+        } Board;
         // The step a routed trip was already started for (patch 0051): one trip per step.
         uint32 TravelStartedStep = UINT32_MAX;
         /// Item 761: a teleport object the bot walks to and uses because the router has no route from where it stands
@@ -1227,6 +1252,10 @@ private:
     bool FindTeleportObjectExit(Player* bot, WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) const;
     /// Item 761: walks to and uses the object FindTeleportObjectExit chose; true while it owns the bot's movement.
     bool DriveTeleportObjectExit(Player* bot, State& state);
+    /// Item 1071: flies the bot onto the live transport its step's target rides (the target spawns only on a transport's
+    /// spawn map), attaches it as a passenger on the deck by the target, and takes it off again once a step's target is
+    /// not aboard. True while it owns the bot's movement.
+    bool DriveTransportBoard(Player* bot, State& state, BotGuideStep const& step);
     /// Item 751: does the router reach \a route's first located step at or after
     /// \a fromStep on \a map (the map-id-only reachability questions)?
     bool RouterReachesRouteMap(Player* bot, BotGuideRoute const* route, uint32 fromStep, uint32 map) const;

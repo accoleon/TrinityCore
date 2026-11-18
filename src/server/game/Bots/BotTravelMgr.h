@@ -371,6 +371,9 @@ public:
     /// Item 1049: \a walkBlocked summons the mount whatever the ride-vs-walk price (the walk cannot reach the point; the
     /// mount is the way to fly there).
     bool TryStartMount(Player* bot, float hopYd, std::string& summary, bool* indoors = nullptr, bool walkBlocked = false);
+    /// Item 1071: does the bot's mount resolve to a flying capability where it stands (the capability recomputed once when
+    /// it does not)? False when the bot is not mounted.
+    bool MountFlies(Player* bot) const;
 
 
     /// Item 472: fly a mounted bot to (x,y,z) on a straight climb/cruise/descend spline when
@@ -397,7 +400,7 @@ public:
     static bool CanFlyByTravel(Player const* bot);
 
     /// Item 474: the line probe TryFlyTo flies, shared with the air price: samples the ground
-    /// every 25 yd, refuses on a no-fly area, on cruise - min(z) > 400 and on a vmap block.
+    /// every 25 yd, refuses on a no-fly area, on cruise - start z > 400 and on a vmap block.
     struct FlightPlan
     {
         bool Ok = false;
@@ -434,7 +437,7 @@ private:
     static void OpenHopSpan(BotTravelTrip& trip, BotTravelHost& host, BotRouterHop const& h);
 
     /// Item 1049: the climb/cruise/descend line from \a s to \a t (no indoor rule: PlanFlightLine's), refused on a no-fly
-    /// area, the 400 yd ceiling or a vmap obstacle on any of its three segments.
+    /// area, the 400 yd ceiling above the start (\a s) or a vmap obstacle on any of its three segments.
     static FlightPlan PlanOpenFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t);
     /// Item 1049: the covered shape from \a s to \a t (either or both under a roof): level lines out of / into the cover
     /// through open-sky gate points, joined by a direct line or PlanOpenFlight.
