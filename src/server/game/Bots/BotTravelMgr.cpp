@@ -678,6 +678,7 @@ void BotTravelMgr::NoteArrival(Player* bot)
     if (getMSTime() - itr->second.AtMs < 2000 || !bot->movespline->Finalized())
         return;
     itr->second.Done = true;
+    itr->second.LandedAtEnd = Distance3D(bot, itr->second.EndX, itr->second.EndY, itr->second.EndZ) <= FLIGHT_CUT_SHORT_YD;
     EmitLanded(bot, itr->second.EndX, itr->second.EndY, itr->second.EndZ);
     if (FlightEndedDown(bot, itr->second.EndX, itr->second.EndY, itr->second.EndZ))
         bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
@@ -1260,6 +1261,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         if (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000)
             return true;                                   // still in the air leg (the launch is queued a tick)
         leg.Done = true;
+        leg.LandedAtEnd = Distance3D(bot, leg.EndX, leg.EndY, leg.EndZ) <= FLIGHT_CUT_SHORT_YD;
         EmitLanded(bot, leg.EndX, leg.EndY, leg.EndZ);
         if (FlightEndedDown(bot, leg.EndX, leg.EndY, leg.EndZ))
             bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
@@ -1272,8 +1274,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // Item 1105: the bot-vs-target distances of a flight are 3D (Distance3D), as the air-vs-ride comparison is. A leg is cut
     // short only when the bot stands neither at the leg's own planned end (EndX/EndY/EndZ: the target, or the open-sky
     // point of a covered target) nor at the target: a leg that landed where it was planned to land is done for that target,
-    // even under or over it - planned again it lands at the same place (with a blocked walk, a re-fly loop).
-    if (sameTarget && leg.Done && (Distance3D(bot, leg.EndX, leg.EndY, leg.EndZ) <= FLIGHT_CUT_SHORT_YD
+    // even under or over it - planned again it lands at the same place (with a blocked walk, a re-fly loop). A leg that
+    // landed at its planned end stays done when the walk from there leads away (LandedAtEnd: the way into Jangolode Mine
+    // from its open-sky point winds out to the mouth first, 100 yd and more from both, and a flight back would restart it).
+    if (sameTarget && leg.Done && (leg.LandedAtEnd || Distance3D(bot, leg.EndX, leg.EndY, leg.EndZ) <= FLIGHT_CUT_SHORT_YD
         || Distance3D(bot, x, y, z) <= FLIGHT_CUT_SHORT_YD))
         return false;
 
