@@ -303,13 +303,15 @@ struct BotGuideStep
 /// One waypoint of the *instance route* layer (roadmap item 49): a row of
 /// `characters.bot_instance_route`, the authored skeleton a dungeon run follows
 /// when the compiled guide has no actionable order left, or the map has no
-/// compiled guide at all. z is deliberately not stored - the runtime samples it
-/// from the terrain, exactly as it does for the compiled guide's own points.
+/// compiled guide at all. Item 1105: `world_z` is the floor the point lies on
+/// (NULL = unknown: the row is judged in 2D and walked to the terrain's top).
 struct BotInstanceRoutePoint
 {
     uint32 Ordinal = 0;          // order along the route, 0-based
     float WorldX = 0.0f;         // world x on the instance map
     float WorldY = 0.0f;         // world y on the instance map
+    float WorldZ = 0.0f;         // the floor the point lies on (HasZ)
+    bool HasZ = false;           // false: world_z is NULL
     float ArriveRadius = 6.0f;   // how close counts as arrived
     std::string Label;           // the boss/step name the point came from
     std::string Source;          // compiled | boss | entrance

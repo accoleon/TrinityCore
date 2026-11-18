@@ -2735,8 +2735,10 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
         // away while the target stands inside its band's floor (`ChaseMovementGenerator::Update`:
         // the range's minimum plus both hitboxes, or CONTACT_DISTANCE for the bare chase). That is the away move the hold replaces with a strafe;
         // the engage chase is what the cast's end re-installs.
+        // Item 1105: measured as the core measures it (`PositionOkay`'s `IsInDist`: the 3D centre distance), so a
+        // target on a ledge or a ramp over the bot is held exactly when the chase would back off.
         float const floor = standOff > 0.0f ? bot->GetCombatReach() + target->GetCombatReach() : CONTACT_DISTANCE;
-        if (bot->GetExactDist2d(target) < floor)
+        if (bot->GetExactDist(target) < floor)
         {
             ai->_faceHold.RestoreTarget = target->GetGUID();
             ai->_faceHold.RestoreHasAngle = false;
@@ -4888,10 +4890,11 @@ bool BotAI::FaceHoldChaseAway(Unit const* target, float margin) const
     if (!chase || chase->GetTarget() != target)
         return false;
     // `ChaseMovementGenerator::Update`'s floor: the range's minimum plus both hitboxes, or
-    // CONTACT_DISTANCE for the bare chase.
+    // CONTACT_DISTANCE for the bare chase. Item 1105: in the core's measure (`PositionOkay`'s `IsInDist`, the 3D
+    // centre distance): a target on a ledge over the bot is outside the floor however close in 2D.
     float const floor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach()
         : CONTACT_DISTANCE;
-    return me->GetExactDist2d(target) < floor + margin;
+    return me->GetExactDist(target) < floor + margin;
 }
 
 void BotAI::SaveFaceHoldChase()
