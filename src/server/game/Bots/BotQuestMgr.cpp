@@ -8183,20 +8183,10 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         return false;
     }
 
-    // A levelling bot is never *selected* onto a side guide (daily, blueprint, glyph,
-    // tutorial): it would finish it and park. A cursor persisted on one - from
-    // before the kind gate existed - is dropped and SelectRoute() picks a zone
-    // guide. A max-level bot keeps it (item 486 owns the post-cap kinds). Item 912:
-    // a side guide the bot entered through its previous guide's chain or a step jump
-    // (Chromie Time step 3 -> 'Intro & The Waking Shores (Story Only)') is that
-    // guide's successor and keeps its cursor.
-    if (cursor->Chained)
-        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "chained_kept").Str("result", "kept").UInt("level", bot->GetLevel()).Emit();
-    else if (bot->GetLevel() < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) && sBotGuideMgr->IsSideGuide(cursor->GuideKey))
-    {
-        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "side_guide").UInt("level", bot->GetLevel()).Emit();
-        return false;
-    }
+    // A levelling bot is never *selected* onto a side guide (daily, blueprint, glyph, tutorial, `(Story Only)`):
+    // SelectRoute refuses the kind. A cursor on one is kept like any other: every way a bot now holds one - its
+    // previous guide's chain or a step jump (Chromie Time step 3 -> 'Intro & The Waking Shores (Story Only)'),
+    // `.bots guide stage` - is a guide it was put on, and a relog does not undo it (item 1061).
 
     route = stored;
 

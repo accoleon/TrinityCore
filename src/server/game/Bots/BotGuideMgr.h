@@ -507,7 +507,8 @@ public:
     /// maximum player level, in either pass: it is not a fallback, so a levelling
     /// bot that matches no zone guide gets nullptr (logged, and it parks) rather
     /// than a guide it would finish and stand still after. A max-level bot is
-    /// unchanged. `ResumeRouteCursor` drops a persisted cursor on such a guide.
+    /// unchanged. A persisted cursor on such a guide (a chain, a step jump, a GM stage) is kept by
+    /// `ResumeRouteCursor`: the refusal is the selection's only.
     ///
     /// Item 486: a max-level bot tries `zone` first, then the post-cap kinds
     /// (daily, reputation, side, profession, petsmount, achievement, title, raiding),
