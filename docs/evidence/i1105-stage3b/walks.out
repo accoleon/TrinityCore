@@ -1,0 +1,49 @@
+  utc       pst     ord    how       src     has_z   d2    dz   same
+--------  --------  ---  --------  --------  -----  ----  ----  ----
+05:01:25  21:01:25    0  consumed  entrance      1   0.0   0.0     1
+05:01:28  21:01:28    1  consumed  compiled      0  7.98   0.0     1
+05:03:47  21:03:47    2  consumed  compiled      0  7.97   0.0     1
+05:08:53  21:08:53    6  consumed  compiled      0  7.99   0.0     1
+05:09:27  21:09:27    7  consumed  compiled      0  7.99   0.0     1
+05:09:31  21:09:31    8  consumed  compiled      1  7.99  0.08     1
+05:09:31  21:09:31    9  consumed  boss          1   8.0  0.09     1
+05:09:37  21:09:37   10  consumed  compiled      0  7.99   0.0     1
+  utc           r         ord              a              ahz    az     d3     dz
+--------  --------------  ---  -------------------------  ---  ------  -----  -----
+05:01:25  advancing         1  Packleader Ivar Bloodfang    0   73.78   27.2   3.11
+05:01:28  advancing         2  route point                  0   73.78   24.9   6.92
+05:03:47  advancing         3  Baron Ashbury                1   81.26   47.1  -0.11
+05:06:27  anchor_gave_up       Baron Ashbury                    81.26  112.9   -1.5
+05:06:27  advancing         4  Baron Ashbury                1   81.26  113.0   -1.5
+05:07:27  anchor_gave_up       Baron Ashbury                    81.26  154.3  -6.26
+05:07:27  advancing         5  Packleader Ivar Bloodfang    0   73.79  148.9   1.21
+05:08:51  anchor_gave_up       Packleader Ivar Bloodfang        73.79  107.2   5.98
+05:08:51  advancing         6  route point                  0   73.78   21.5   5.98
+05:09:27  advancing         8  Baron Silverlaine            1   76.24   38.9  -1.24
+05:09:31  advancing         9  Baron Silverlaine            1   76.24    8.4   0.08
+05:09:31  advancing        10  route point                  0  -11.69   96.3  88.01
+   reason     count(*)
+------------  --------
+above_ground        29
+below_ground         7
+knee_hit            87
+ name     feature       type          what        n
+-------  ----------  ----------  --------------  ---
+Fanley   moveto      result      arrived           1
+Fanley   quest_walk  watchdog    rebase            1
+Kevyn    executor    trip_close  arrived           3
+Kevyn    executor    watchdog    held              4
+Kevyn    executor    watchdog    no_progress_5s    1
+Kevyn    executor    watchdog    progress          8
+Kevyn    executor    watchdog    rebase            7
+Kevyn    quest_walk  watchdog    progress        174
+Kevyn    step        done                          3
+Kevyn    step        failed                        1
+Phillip  executor    trip_close  cleared           1
+Phillip  executor    trip_close  teleported        2
+Phillip  executor    watchdog    held              4
+Phillip  executor    watchdog    progress          7
+Phillip  executor    watchdog    rebase            6
+Phillip  quest_walk  watchdog    progress          1
+Phillip  quest_walk  watchdog    rebase            8
+Phillip  step        done                          2
