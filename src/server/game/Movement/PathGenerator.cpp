@@ -1280,8 +1280,37 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
     int nPts = 0;
     query.findStraightPath(sc, target, polys.data(), nPolys, pts.data(), nullptr, nullptr, &nPts, maxStraight);
     if (path)
-        for (int i = 0; i < nPts; ++i)
-            path->emplace_back(pts[i * VERTEX_SIZE + 2], pts[i * VERTEX_SIZE], pts[i * VERTEX_SIZE + 1]);
+    {
+        // A walk along the corridor: a vertex at every polygon edge it crosses, and between two vertices a point every
+        // SMOOTH_PATH_STEP_SIZE whose height is the detail surface of the polygon that stretch crosses (getPolyHeight) -
+        // the straight path's corners alone draw lines over the dips and through the rises between them.
+        std::vector<float> cross(maxStraight * VERTEX_SIZE);
+        std::vector<dtPolyRef> crossPolys(maxStraight);
+        int nCross = 0;
+        query.findStraightPath(sc, target, polys.data(), nPolys, cross.data(), nullptr, crossPolys.data(), &nCross, maxStraight,
+            DT_STRAIGHTPATH_ALL_CROSSINGS);
+        for (int i = 0; i < nCross; ++i)
+        {
+            float const* a = &cross[i * VERTEX_SIZE];
+            path->emplace_back(a[2], a[0], a[1]);
+            if (i + 1 >= nCross)
+                break;
+            float const* b = &cross[(i + 1) * VERTEX_SIZE];
+            float const len = std::hypot(b[0] - a[0], b[2] - a[2]);
+            uint32 const n = uint32(len / SMOOTH_PATH_STEP_SIZE);
+            for (uint32 k = 1; k <= n && len > SMOOTH_PATH_STEP_SIZE; ++k)
+            {
+                float const t = float(k) * SMOOTH_PATH_STEP_SIZE / len;
+                if (t >= 1.0f - 0.01f)
+                    break;
+                float p[VERTEX_SIZE] = { a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t };
+                float h = 0.0f;
+                if (dtStatusSucceed(query.getPolyHeight(crossPolys[i], p, &h)))
+                    p[1] = h;
+                path->emplace_back(p[2], p[0], p[1]);
+            }
+        }
+    }
     if (!describe)
         return res;
     float len = 0.0f, minZ = FLT_MAX, maxZ = -FLT_MAX;
