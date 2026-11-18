@@ -801,6 +801,11 @@ void BotAI::WriteRevived(char const* how, float offsetYd, uint32 now)
 
 void BotAI::TrackCombat(uint32 now)
 {
+    // Item 1063: a death ends the bot's flight leg (the core stopped its spline, StopOnDeath): after the revive the next
+    // move is planned fresh, never the old leg's target. Before the event-log gate - the leg state is not an event; once
+    // per death (the leg is Done after it).
+    if (!me->IsAlive())
+        sBotTravelMgr->CancelFlightLeg(me, "death");
     if (!sBotEventLog->Enabled())
         return;
 

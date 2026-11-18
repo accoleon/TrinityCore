@@ -6199,6 +6199,28 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (state.Route && state.Step < state.Route->Steps.size() && (state.EvRoute != state.Route || state.EvStep != state.Step))
     {
         BotGuideStep const& cur = state.Route->Steps[state.Step];
+        // Item 1063: a flight leg launched for the step the bot left is not flown on to a target the new step does not want
+        // (TryFlyTo keeps a launched leg against every other target until it lands). It is kept when the new step's point
+        // lies within STEP_LEG_KEEP_YD of the leg's target, or of the previous step's point (the same destination - a
+        // routed trip's fly hop goes to a point on the way, 100-3000 yd short of the step's point); a step without a point
+        // ends it. A direct leg's target lies within 13 yd of its step's point (the NPC's live position, a kill spawn;
+        // 191 legs in the item 1059/1105 event logs), the next row of one step_order shares its point.
+        {
+            constexpr float STEP_LEG_KEEP_YD = 40.0f;
+            float lx = 0.0f, ly = 0.0f;
+            if (sBotTravelMgr->LaunchedFlightTarget(bot, lx, ly))
+            {
+                auto within = [&](BotGuideStep const& s, float x, float y)
+                {
+                    return s.HasWorldCoordinate && std::hypot(s.WorldX - x, s.WorldY - y) <= STEP_LEG_KEEP_YD;
+                };
+                BotGuideStep const* prev = state.EvRoute == state.Route && state.EvStep < state.Route->Steps.size()
+                    ? &state.Route->Steps[state.EvStep] : nullptr;
+                bool const keep = within(cur, lx, ly) || (prev && prev->HasWorldCoordinate && within(cur, prev->WorldX, prev->WorldY));
+                if (!keep)
+                    sBotTravelMgr->CancelFlightLeg(bot, state.EvWhy ? state.EvWhy : "step_change");
+            }
+        }
         // A step change no named close covered ends the previous attempt as interrupted.
         CloseAttemptEvent(state, "interrupted", state.EvWhy ? state.EvWhy : "superseded");
         state.EvWhy = nullptr;
