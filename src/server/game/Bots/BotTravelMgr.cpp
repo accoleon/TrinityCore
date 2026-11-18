@@ -1505,6 +1505,52 @@ void BotTravelMgr::EndFlightLeg(Player* bot)
         itr->second.Done = true;
 }
 
+bool BotTravelMgr::LaunchedFlightTarget(Player const* bot, float& x, float& y)
+{
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    auto const itr = _flightByBot.find(bot->GetGUID());
+    if (itr == _flightByBot.end() || itr->second.Done || itr->second.Refused || (itr->second.X == 0.0f && itr->second.Y == 0.0f))
+        return false;
+    x = itr->second.X;
+    y = itr->second.Y;
+    return true;
+}
+
+bool BotTravelMgr::CancelFlightLeg(Player* bot, char const* why)
+{
+    if (!bot)
+        return false;
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    auto itr = _flightByBot.find(bot->GetGUID());
+    if (itr == _flightByBot.end() || itr->second.Done || itr->second.Refused || (itr->second.X == 0.0f && itr->second.Y == 0.0f))
+        return false;
+    FlightLeg& leg = itr->second;
+    leg.Done = true;
+    leg.LandedAtEnd = false;
+    // The leg's own spline (TryFlyTo sets MOVEMENTFLAG_FLYING with it); a taxi, a transport or a vehicle moves the bot
+    // on its own. On death the core has already disabled the spline (StopOnDeath).
+    bool const ours = bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) && !bot->IsInFlight() && !bot->GetTransport() && !bot->GetVehicle();
+    bool const splineRunning = !bot->movespline->Finalized();
+    bool const stopped = ours && splineRunning;
+    if (stopped)
+        bot->StopMoving();
+    // A player who gives up a flight is not left flying: with FLYING cleared, a walk from here falls to the floor under the
+    // bot first (BotSteer's hover rule), and a flight to the new target sets it again on launch (TryFlyTo).
+    if (ours)
+        bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+    float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
+    float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz + 0.5f, true, 200.0f);
+    BotEvent ev("Travel", "flight", "leg");
+    ev.Bot(bot).Str("how", "fly").Str("result", "cancelled").Str("why", why ? why : "")
+        .Real("to_x", leg.X).Real("to_y", leg.Y).Real("to_z", leg.Z).Real("from_target_yd", Distance3D(bot, leg.X, leg.Y, leg.Z))
+        .Real("x", bx).Real("y", by).Real("z", bz).UInt("ms", getMSTimeDiff(leg.AtMs, getMSTime()))
+        .Bool("spline_stopped", stopped).Bool("was_flying", ours).Bool("alive", bot->IsAlive());
+    if (floor > INVALID_HEIGHT)
+        ev.Real("floor_z", floor).Real("above_floor_yd", bz - floor);
+    ev.Emit();
+    return true;
+}
+
 bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary, bool* indoors, bool walkBlocked)
 {
     summary.clear();

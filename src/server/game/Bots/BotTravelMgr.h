@@ -351,6 +351,16 @@ public:
     static void Dismount(Player* bot);
     /// Item 1066: mark the bot's TryFlyTo leg over (a dismount in the air ended it).
     void EndFlightLeg(Player* bot);
+    /// Item 1063: the target (\a x, \a y) of the bot's launched TryFlyTo leg - not Done, not Refused, with a target; false
+    /// when it has none.
+    bool LaunchedFlightTarget(Player const* bot, float& x, float& y);
+    /// Item 1063: end the bot's launched TryFlyTo leg because its target is no longer wanted (\a why: a guide-cursor change
+    /// - stage, rewind, advance, ... - or death). The leg is Done (LandedAtEnd false), so TryFlyTo plans the next target
+    /// fresh from where the bot is instead of waiting for the old leg to land. A fly spline still running (MOVEMENTFLAG_
+    /// FLYING, not a taxi) stops where the bot is and FLYING is cleared: a walk from there falls to the floor first
+    /// (BotSteer's hover rule), a flight is launched from the air. Writes Travel.flight.leg result=cancelled. False when the
+    /// bot had no launched leg.
+    bool CancelFlightLeg(Player* bot, char const* why);
 
     /// Summon the bot's mount for a walk or fly hop of \a hopYd yards, when the bot may ride here (level, outdoors,
     /// the area's ground-mount flag) and the ride with its mount-up beats the walk. Only the mount spell is cast - the
