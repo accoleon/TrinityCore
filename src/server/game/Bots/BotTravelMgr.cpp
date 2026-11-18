@@ -903,11 +903,15 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
             return fail("an area on the line refuses flying mounts");
     }
     float cruise = maxGround + CLEARANCE;
-    // Item 1071: the ceiling is measured from the start of the leg. A leg that starts high and ends low (from Duke Lankral at
-    // z 652 to the ground 230 yd under The Skybreaker's path, z 403) climbs at most 400 yd over where it starts; measured from
-    // the lower end it was refused for the descent's own height.
-    if (cruise - sz > 400.0f)
-        return fail("terrain on the line too high");
+    // Item 1071: the ceiling is not measured from the lower end of the leg. A leg that starts high and ends low (from Duke
+    // Lankral at z 652 to the ground 230 yd under The Skybreaker's path, z 403) was refused for the descent's own height.
+    // Item 1061: nor from the start: a leg that starts low and ends high (Ohn'ahran Plains at z 188 to Camp Antonidas in
+    // The Azure Span at z 618, over a ridge at z 913) was refused for the climb to the target's own height, while the same
+    // line flown the other way was accepted. The cruise is at most 400 yd over the leg's higher end, either direction.
+    float const ceilingBase = std::max(sz, z);
+    if (cruise - ceilingBase > 400.0f)
+        return fail(fmt::format("terrain on the line too high (ground up to {:.0f}, {:.0f} yd over the leg's higher end at {:.0f})",
+            maxGround, maxGround - ceilingBase, ceilingBase));
 
     // Climb above the start, cruise, then descend onto the target; each sampled point
     // must be clear above ground (vmap line of sight along the cruise line).
@@ -923,7 +927,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     for (uint32 raise = 0; raise <= 2 && !clear; ++raise)
     {
         float const tryCruise = maxGround + CLEARANCE * float(1 + raise);
-        if (tryCruise - sz > 400.0f)
+        if (tryCruise - ceilingBase > 400.0f)
             break;
         if (map->isInLineOfSight(ps, sx + ux * climbDist, sy + uy * climbDist, tryCruise,
                 x - ux * descDist, y - uy * descDist, tryCruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
