@@ -1,0 +1,347 @@
+ label    walk    utc     feature      type            what             x         y       z
+--------  ----  --------  --------  ----------  -------------------  --------  -------  -----
+baseline  c     02:36:56  executor  trip_close  arrived              -11126.9   1498.1   23.6
+baseline  c     02:36:56  step      done                             -11126.9   1498.1   23.6
+baseline  c     02:37:21  moveto    result      arrived               -9460.8     37.7   56.9
+baseline  d     02:37:23  executor  trip_close  teleported            -8848.1    623.7   96.0
+baseline  d     02:38:01  executor  trip_close  arrived                3678.2  -1899.6    7.7
+baseline  d     02:38:01  step      done                               3678.2  -1899.6    7.7
+baseline  d     02:38:01  step      done                               3678.2  -1899.6    7.7
+baseline  d     02:38:01  step      done                               3678.2  -1899.6    7.7
+baseline  d     02:38:02  step      done                               3678.2  -1899.6    7.7
+baseline  d     02:38:02  step      done                               3678.2  -1899.6    7.7
+baseline  d     02:38:02  step      done                               3678.2  -1899.6    7.7
+baseline  d     02:40:25  executor  trip_close  arrived                3582.1  -2010.4    9.6
+baseline  d     02:43:43  step      done                               3584.1  -2004.8   11.5
+baseline  d     02:43:57  executor  trip_close  arrived                3582.1  -1460.9   91.3
+baseline  d     02:43:57  step      done                               3582.1  -1460.9   91.3
+baseline  d     02:43:58  step      done                               3582.1  -1460.9   91.3
+baseline  d     02:43:58  step      done                               3582.1  -1460.9   91.3
+baseline  d     02:44:47  step      failed      objective_no_credit    3581.4  -1455.8   91.3
+baseline  d     02:44:51  step      done                               3581.4  -1455.8   91.3
+baseline  d     02:44:52  step      done                               3581.4  -1455.8   91.3
+baseline  f     02:37:26  executor  trip_close  teleported            -9839.7   1399.0   37.3
+baseline  f     02:37:26  step      done                              -9839.7   1399.0   37.3
+baseline  f     02:39:12  executor  trip_close  arrived               -9853.8   1280.0   41.3
+baseline  f     02:39:12  step      done                              -9853.8   1280.0   41.3
+baseline  f     02:39:21  executor  trip_close  arrived               -9849.9    915.0   30.3
+baseline  f     02:39:21  step      failed      prereq_missing        -9849.9    915.0   30.3
+baseline  f     02:39:26  step      done                              -9849.9    915.0   30.3
+baseline  f     02:39:40  executor  trip_close  arrived               -9826.0    949.7   29.1
+baseline  h     02:37:02  executor  trip_close  arrived              -10975.4   1562.1   46.3
+baseline  h     02:37:24  executor  trip_close  teleported            -8650.0   1300.0    5.7
+baseline  h     02:37:27  executor  trip_close  arrived                3677.2  -1898.5    7.7
+baseline  h     02:37:27  step      done                               3677.2  -1898.5    7.7
+baseline  h     02:37:27  step      done                               3677.2  -1898.5    7.7
+baseline  h     02:37:28  step      done                               3677.2  -1898.5    7.7
+baseline  h     02:37:28  step      done                               3677.2  -1898.5    7.7
+baseline  h     02:37:28  step      done                               3677.2  -1898.5    7.7
+baseline  h     02:37:28  step      done                               3677.2  -1898.5    7.7
+baseline  h     02:39:10  executor  trip_close  teleported             3549.7  -1882.2    4.6
+baseline  h     02:40:03  executor  trip_close  teleported             3553.5  -1954.8   14.5
+baseline  h     02:41:16  executor  trip_close  arrived                3582.7  -2008.0   10.7
+baseline  ipp   02:37:26  executor  trip_close  cleared
+baseline  ipp   02:37:27  executor  trip_close  teleported            -9987.1   1457.8   62.8
+baseline  ipp   02:37:27  step      done                              -9987.1   1457.8   62.8
+baseline  ipp   02:38:02  executor  trip_close  teleported            -9777.8   1352.7   40.9
+baseline  ipp   02:39:24  executor  trip_close  arrived               -9845.4   1393.5   37.9
+baseline  ipp   02:40:41  step      done                              -9845.4   1393.5   37.9
+baseline  ipp   02:42:27  executor  trip_close  arrived               -9852.3   1278.8   41.0
+baseline  ipp   02:42:27  step      done                              -9852.3   1278.8   41.0
+baseline  ipp   02:42:27  step      done                              -9852.3   1278.8   41.0
+baseline  ipp   02:42:28  step      done                              -9852.3   1278.8   42.8
+baseline  ipp   02:42:28  executor  trip_close  cleared
+baseline  ipp   02:43:14  executor  trip_close  arrived              -10504.7   1042.9   60.6
+baseline  ipp   02:43:14  step      done                             -10504.7   1042.9   60.6
+baseline  ipp   02:45:11  executor  trip_close  arrived              -11076.2   1526.7   43.3
+baseline  ipp   02:45:11  step      done                             -11076.2   1526.7   43.3
+baseline  ipp   02:45:14  step      done                             -11079.0   1508.4   43.0
+baseline  ipp   02:46:14  step      done                             -11088.3   1510.8   43.0
+baseline  ipp   02:46:19  step      done                             -11090.7   1500.3   49.8
+baseline  ipp   02:46:31  executor  trip_close  arrived              -11110.5   1484.7   32.3
+baseline  ipp   02:46:31  step      done                             -11110.5   1484.7   32.3
+baseline  ipp   02:46:38  step      done                             -11132.4   1502.2   27.5
+baseline  ipp   02:46:45  executor  trip_close  arrived              -11167.7   1537.7   20.2
+baseline  ipp   02:46:45  step      done                             -11167.7   1537.7   20.2
+baseline  ipp   02:46:51  executor  trip_close  arrived              -11181.9   1573.2   24.0
+baseline  ipp   02:46:51  step      done                             -11181.9   1573.2   24.0
+baseline  ipp   02:46:55  executor  trip_close  arrived              -11210.6   1568.1   30.1
+baseline  ipp   02:46:55  step      done                             -11210.6   1568.1   30.1
+baseline  ipp   02:46:57  step      done                             -11220.9   1562.3   33.2
+fixed     c     03:15:33  moveto    result      arrived               -9460.8     37.7   56.9
+fixed     d     03:15:33  executor  trip_close  teleported            -8848.1    623.7   96.0
+fixed     d     03:15:54  executor  trip_close  arrived                3678.2  -1899.6    7.7
+fixed     d     03:15:54  step      done                               3678.2  -1899.6    7.7
+fixed     d     03:15:55  step      done                               3678.2  -1899.6    7.7
+fixed     d     03:15:55  step      done                               3678.2  -1899.6    7.7
+fixed     d     03:15:55  step      done                               3678.2  -1899.6    7.7
+fixed     d     03:15:55  step      done                               3678.2  -1899.6    7.7
+fixed     d     03:17:31  step      done                               3498.2  -1763.0   15.2
+fixed     d     03:17:31  executor  trip_close  cleared
+fixed     d     03:17:51  executor  trip_close  arrived                3533.9  -1865.7    0.2
+fixed     d     03:18:07  step      done                               3563.7  -1839.8   17.5
+fixed     d     03:18:18  executor  trip_close  arrived                3582.1  -1460.9   91.3
+fixed     d     03:18:18  step      done                               3582.1  -1460.9   91.3
+fixed     d     03:19:01  step      failed      objective_no_credit    3581.4  -1455.8   91.3
+fixed     d     03:19:01  step      done                               3581.4  -1455.8   91.3
+fixed     d     03:19:01  step      done                               3581.4  -1455.8   91.3
+fixed     d     03:21:38  executor  trip_close  hop_failed             -173.9     37.1  190.9
+fixed     d     03:21:38  step      failed      hop_failed             -173.9     37.1  190.9
+fixed     f     03:15:22  step      failed      step_kills_bot        -9839.7   1399.0   37.3
+fixed     f     03:15:27  executor  trip_close  cleared
+fixed     f     03:15:32  executor  trip_close  teleported            -9839.7   1399.0   37.3
+fixed     f     03:15:32  step      done                              -9839.7   1399.0   37.3
+fixed     f     03:17:03  executor  trip_close  arrived               -9852.3   1282.9   42.3
+fixed     f     03:17:03  step      done                              -9852.3   1282.9   42.3
+fixed     f     03:17:12  executor  trip_close  arrived               -9849.9    915.0   30.3
+fixed     f     03:17:12  step      failed      prereq_missing        -9849.9    915.0   30.3
+fixed     f     03:17:16  step      done                              -9849.9    915.0   30.3
+fixed     f     03:17:29  executor  trip_close  arrived               -9826.1    949.6   29.1
+fixed     f     03:23:58  step      done                              -9820.4    950.7   29.1
+fixed     f     03:24:03  executor  trip_close  arrived               -9848.2    916.9   31.5
+fixed     f     03:24:03  step      done                              -9848.2    916.9   31.5
+fixed     f     03:24:04  step      done                              -9849.9    915.0   30.3
+fixed     f     03:24:04  step      done                              -9849.9    915.0   30.3
+fixed     f     03:24:04  step      done                              -9849.9    915.0   30.3
+fixed     f     03:24:09  executor  trip_close  arrived               -9709.2   1019.9   37.9
+fixed     f     03:24:12  step      done                              -9708.8   1022.0   37.8
+fixed     f     03:24:17  executor  trip_close  arrived               -9627.5   1131.4    3.3
+fixed     f     03:24:22  step      done                              -9627.5   1131.4    3.2
+fixed     f     03:24:31  executor  trip_close  arrived               -9723.2   1100.9    8.8
+fixed     f     03:24:31  step      done                              -9723.2   1100.9    8.8
+fixed     f     03:24:36  executor  trip_close  arrived               -9849.9    915.0   30.3
+fixed     f     03:24:36  step      done                              -9849.9    915.0   30.3
+fixed     f     03:24:37  step      done                              -9849.9    915.0   30.3
+fixed     f     03:24:37  step      done                              -9849.9    915.0   30.3
+fixed     f     03:24:45  executor  trip_close  arrived               -9852.3   1278.8   41.0
+fixed     f     03:24:45  step      done                              -9852.3   1278.8   41.0
+fixed     f     03:24:46  step      done                              -9852.3   1278.8   41.0
+fixed     f     03:24:46  step      done                              -9852.3   1278.8   41.0
+fixed     f     03:24:46  step      done                              -9852.3   1278.8   41.0
+fixed     f     03:24:46  step      done                              -9852.3   1278.8   41.0
+fixed     f     03:24:47  step      done                              -9852.3   1278.8   41.0
+fixed     f     03:24:47  step      done                              -9852.7   1282.9   41.9
+fixed     f     03:24:48  step      done                              -9849.3   1283.3   41.9
+fixed     f     03:24:50  step      done                              -9839.0   1273.8   40.8
+fixed     f     03:25:01  executor  trip_close  arrived               -9894.2   1256.1   42.0
+fixed     f     03:25:25  step      done                              -9939.9   1260.1   42.0
+fixed     f     03:25:30  executor  trip_close  arrived               -9894.5   1253.0   42.4
+fixed     f     03:25:47  step      done                              -9962.2   1188.7   42.0
+fixed     h     03:15:26  executor  trip_close  cleared
+fixed     h     03:15:31  executor  trip_close  teleported            -8650.0   1300.0    5.7
+fixed     h     03:15:34  executor  trip_close  arrived                3677.2  -1898.4    7.7
+fixed     h     03:15:34  step      done                               3677.2  -1898.4    7.7
+fixed     h     03:15:34  step      done                               3677.2  -1898.4    7.7
+fixed     h     03:15:34  step      done                               3677.2  -1898.4    7.7
+fixed     h     03:15:35  step      done                               3677.2  -1898.4    7.7
+fixed     h     03:15:35  step      done                               3677.2  -1898.4    7.7
+fixed     h     03:15:35  step      done                               3677.2  -1898.4    7.7
+fixed     h     03:21:03  executor  trip_close  teleported             3599.6  -1932.2   14.6
+fixed     h     03:21:47  step      failed      step_kills_bot         3560.4  -1886.4    7.7
+fixed     h     03:21:47  executor  trip_close  logout
+fixed     h     03:21:51  step      done                               3575.5  -1873.7    9.9
+fixed     h     03:21:51  step      done                               3575.5  -1873.7    9.9
+fixed     h     03:22:07  executor  trip_close  teleported             3606.5  -1853.4   11.4
+fixed     h     03:22:07  step      done                               3606.5  -1853.4   11.4
+fixed     h     03:22:07  step      done                               3606.5  -1853.4   11.4
+fixed     h     03:22:07  executor  trip_close  cleared
+fixed     h     03:24:51  executor  trip_close  hop_failed             -173.9     37.1  190.9
+fixed     h     03:24:51  step      failed      hop_failed             -173.9     37.1  190.9
+fixed     ipp   03:15:30  step      failed      step_kills_bot        -9987.1   1457.8   62.8
+fixed     ipp   03:15:34  executor  trip_close  cleared
+fixed     ipp   03:15:34  step      done                              -9986.9   1457.8   62.8
+fixed     ipp   03:15:35  executor  trip_close  teleported            -9987.1   1457.8   62.8
+fixed     ipp   03:16:10  executor  trip_close  teleported            -9753.7   1427.9   42.1
+fixed     ipp   03:16:19  executor  trip_close  teleported            -9742.8   1399.8   43.2
+fixed     ipp   03:17:23  executor  trip_close  arrived               -9846.2   1392.7   38.1
+fixed     ipp   03:18:39  step      done                              -9846.2   1392.7   38.1
+fixed     ipp   03:20:10  executor  trip_close  teleported           -10079.7   1468.7   47.4
+fixed     ipp   03:20:10  step      done                             -10079.7   1468.7   47.4
+fixed     ipp   03:20:19  executor  trip_close  arrived               -9852.3   1278.8   41.0
+fixed     ipp   03:20:19  step      done                              -9852.3   1278.8   41.0
+fixed     ipp   03:20:19  step      done                              -9852.3   1278.8   42.8
+fixed     ipp   03:20:19  executor  trip_close  cleared
+fixed     ipp   03:21:06  executor  trip_close  arrived              -10504.7   1042.9   60.6
+fixed     ipp   03:21:06  step      done                             -10504.7   1042.9   60.6
+fixed     ipp   03:22:19  executor  trip_close  arrived              -11077.8   1527.2   43.3
+fixed     ipp   03:22:19  step      done                             -11077.8   1527.2   43.3
+fixed     ipp   03:22:21  step      done                             -11079.1   1508.1   43.0
+fixed     ipp   03:22:23  step      done                             -11088.1   1509.7   43.0
+fixed     ipp   03:22:33  step      done                             -11090.9   1500.3   49.8
+fixed     ipp   03:22:44  step      done                             -11106.8   1487.3   32.6
+fixed     ipp   03:22:51  step      done                             -11132.4   1502.2   27.3
+fixed     ipp   03:22:57  executor  trip_close  arrived              -11167.5   1537.5   20.1
+fixed     ipp   03:22:57  step      done                             -11167.5   1537.5   20.1
+fixed     ipp   03:23:02  executor  trip_close  arrived              -11181.6   1572.6   23.8
+fixed     ipp   03:23:02  step      done                             -11181.6   1572.6   23.8
+fixed     ipp   03:23:06  executor  trip_close  arrived              -11210.9   1568.0   30.2
+fixed     ipp   03:23:06  step      done                             -11210.9   1568.0   30.2
+fixed     ipp   03:23:07  step      done                             -11221.1   1562.2   33.3
+fixed     ipp   03:23:12  executor  trip_close  arrived              -11255.7   1572.7   34.4
+fixed     ipp   03:23:12  step      done                             -11255.7   1572.7   34.4
+fixed     ipp   03:23:20  executor  trip_close  arrived              -11220.5   1616.8   33.1
+fixed     ipp   03:23:20  step      done                             -11220.5   1616.8   33.1
+fixed     ipp   03:23:37  executor  trip_close  arrived              -11208.2   1677.9   24.4
+fixed     ipp   03:23:37  step      done                             -11208.2   1677.9   24.4
+fixed     ipp   03:23:37  executor  trip_close  teleported              -14.6   -385.5   62.5
+fixed     ipp   03:23:37  step      done                                -14.6   -385.5   62.5
+fixed     ipp   03:25:21  step      done                                -63.2   -829.3   47.7
+fixed     ipp   03:25:32  executor  trip_close  arrived              -11219.4   1639.9   27.5
+fixed     ipp   03:25:32  step      done                             -11219.4   1639.9   27.5
+fixed     ipp   03:25:34  step      done                             -11235.1   1639.4   27.0
+fixed     ipp   03:25:39  step      done                             -11229.5   1650.5   33.8
+fixed     ipp   03:25:46  executor  trip_close  arrived              -11228.3   1600.5   32.6
+fixed     ipp   03:25:46  step      done                             -11228.3   1600.5   32.6
+fixed     ipp   03:25:50  executor  trip_close  arrived              -11255.9   1575.6   34.4
+fixed     ipp   03:25:50  step      done                             -11255.9   1575.6   34.4
+fixed     ipp   03:25:55  executor  trip_close  arrived              -11224.3   1559.1   34.0
+fixed     ipp   03:25:55  step      done                             -11224.3   1559.1   34.0
+fixed     ipp   03:26:01  executor  trip_close  arrived              -11192.0   1574.7   27.0
+fixed     ipp   03:26:01  step      done                             -11192.0   1574.7   27.0
+fixed-h2  h     03:29:35  executor  trip_close  cleared
+fixed-h2  h     03:29:37  executor  trip_close  teleported            -8650.0   1300.0    5.7
+fixed-h2  h     03:29:46  executor  trip_close  arrived                3677.2  -1898.4    7.7
+fixed-h2  h     03:29:46  step      done                               3677.2  -1898.4    7.7
+fixed-h2  h     03:29:46  step      done                               3677.2  -1898.4    7.7
+fixed-h2  h     03:29:47  step      done                               3677.2  -1898.4    7.7
+fixed-h2  h     03:29:47  step      done                               3677.2  -1898.4    7.7
+fixed-h2  h     03:29:47  step      done                               3677.2  -1898.4    7.7
+fixed-h2  h     03:29:47  step      done                               3677.2  -1898.4    7.7
+fixed-h2  h     03:34:41  step      failed      step_kills_bot         3546.1  -1971.2   14.4
+fixed-h2  h     03:34:41  executor  trip_close  logout
+fixed-h2  h     03:34:45  step      done                               3555.3  -1953.6   16.8
+fixed-h2  h     03:34:45  step      done                               3555.3  -1953.6   16.8
+fixed-h2  h     03:35:13  executor  trip_close  teleported             3469.7  -1932.5   18.8
+fixed-h2  h     03:35:13  step      done                               3469.7  -1932.5   18.8
+fixed-h2  h     03:35:13  step      done                               3468.5  -1932.5   19.7
+fixed-h2  h     03:35:13  executor  trip_close  cleared
+fixed-h2  h     03:35:30  executor  trip_close  teleported             3469.0  -1927.2   18.7
+fixed-h2  h     03:35:30  step      done                               3469.0  -1927.2   18.7
+fixed-h2  h     03:38:30  executor  trip_close  hop_failed             -173.9     37.1  190.9
+fixed-h2  h     03:38:30  step      failed      hop_failed             -173.9     37.1  190.9
+ label    walk  feature      type     n
+--------  ----  --------  ----------  -
+fixed     d     executor  trip_close  1
+fixed     d     executor  watchdog    1
+fixed     h     executor  trip_close  1
+fixed     h     executor  watchdog    1
+fixed-h2  h     executor  trip_close  1
+fixed-h2  h     executor  watchdog    1
+ label    walk  legs  longest_run_one_end
+--------  ----  ----  -------------------
+baseline  c        3                    1
+baseline  d       53                    6
+baseline  f     1740                    2
+baseline  fh      19                    1
+baseline  h       46                    7
+baseline  ipp     79                    6
+fixed     c        1                    1
+fixed     d       22                    6
+fixed     f     1378                    2
+fixed     fh       1                    1
+fixed     h       44                    2
+fixed     ipp     73                    1
+fixed-h2  h       40                    3
+ label    walk       replaced         n   measured  chase_disagrees  max_dz  min_dz
+--------  ----  -------------------  ---  --------  ---------------  ------  ------
+baseline  f     away_spline            5         0
+baseline  f     chase_band             5         0
+baseline  fh    chase_band            11         0
+baseline  fh    chase_band_mid_cast    2         0
+baseline  h     chase_band           144         0
+baseline  h     chase_band_mid_cast    1         0
+fixed     f     away_spline            4         4                0     0.1    -0.6
+fixed     f     chase_band             1         1                0     0.1     0.1
+fixed     f     chase_band_mid_cast    1         1                0     0.1     0.1
+fixed     fh    chase_band             4         4                0     0.0    -0.5
+fixed     fh    chase_band_mid_cast    1         1                0    -0.3    -0.3
+fixed     h     chase_band            15        15                0     1.3    -0.9
+fixed     h     chase_band_mid_cast    1         1                0     1.2     1.2
+fixed-h2  h     chase_band           146       146                0     0.9    -2.4
+fixed-h2  h     chase_band_mid_cast    1         1                0     0.2     0.2
+ label    walk  held_casts
+--------  ----  ----------
+baseline  f             11
+baseline  fh            19
+baseline  h            152
+fixed     f             15
+fixed     fh             8
+fixed     h             36
+fixed-h2  h            159
+   label      name       at      held  n  min_d2  max_d3  min_abs_dz  max_abs_dz
+-----------  ------  ----------  ----  -  ------  ------  ----------  ----------
+dun-fixed-2  Kevyn   cast_start     0  3    20.2    23.5         0.1         1.9
+dun-fixed-2  Waylen  cast_start     0  3    23.5    23.6         1.9         1.9
+fixed-h2     Kevyn   cast_start     0  3    20.2    23.5         0.1         1.9
+fixed-h2     Waylen  cast_start     0  3    23.5    23.6         1.9         1.9
+   label       name     utc      result    how  ord           anchor              src       ax      ay    az  d2  dz  same_floor    x       y      z
+------------  ------  --------  ---------  ---  ---  -------------------------  --------  ------  ------  --  --  --  ----------  ------  ------  ----
+dun-baseline  Halsey  02:49:01  guide_end                                                                                         -193.6  2212.8  79.8
+dun-baseline  Halsey  02:55:38  advancing            Packleader Ivar Bloodfang  compiled  -219.6  2137.0                          -228.2  2111.4  76.9
+dun-baseline  Halsey  02:55:41  advancing            route point                compiled  -234.8  2150.0                          -222.5  2129.6  80.7
+dun-baseline  Halsey  02:58:16  guide_end                                                                                         -229.3  2180.8  80.4
+dun-baseline  Halsey  02:58:54  advancing            route point                entrance  -228.2  2111.4                          -182.7  2241.4  76.2
+dun-fixed-1   Halsey  03:06:06  guide_end                                                                                         -215.1  2143.0  90.6
+dun-fixed-1   Halsey  03:12:31  guide_end                                                                                         -192.8  2143.1  84.9
+dun-fixed-2   Halsey  03:28:28  guide_end                                                                                         -222.0  2179.6  79.8
+   label       name      utc     feature     type      what     target    x       y       z
+------------  -------  --------  --------  --------  ---------  ------  ------  ------  -----
+dun-baseline  Waylen   02:47:11  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Waylen   02:47:11  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Phillip  02:47:11  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Fanley   02:47:11  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Halsey   02:47:11  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Kevyn    02:47:11  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Waylen   02:47:11  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Waylen   02:47:11  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Waylen   02:47:11  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Halsey   02:49:01  lead      drive     guide_end          -193.6  2212.8   79.8
+dun-baseline  Phillip  02:56:45  run       end                          -193.7  2126.8   81.5
+dun-baseline  Phillip  02:56:51  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Phillip  02:56:51  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Halsey   02:56:51  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Waylen   02:56:51  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Waylen   02:56:51  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Waylen   02:56:51  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Waylen   02:56:51  run       enter                        -228.2  2111.4   76.9
+dun-baseline  Halsey   02:58:16  lead      drive     guide_end          -229.3  2180.8   80.4
+dun-fixed-1   Halsey   03:04:41  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Halsey   03:04:41  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Phillip  03:04:41  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Waylen   03:04:41  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Halsey   03:04:41  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Halsey   03:04:41  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Halsey   03:04:41  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Fanley   03:05:41  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Kevyn    03:05:41  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Halsey   03:06:06  lead      drive     guide_end          -215.1  2143.0   90.6
+dun-fixed-1   Fanley   03:10:59  run       end                          -201.1  2136.7   86.5
+dun-fixed-1   Waylen   03:11:06  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Waylen   03:11:06  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Phillip  03:11:06  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Halsey   03:11:06  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Waylen   03:11:06  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Waylen   03:11:06  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Waylen   03:11:06  run       enter                        -228.2  2111.4   76.9
+dun-fixed-1   Halsey   03:12:31  lead      drive     guide_end          -192.8  2143.1   84.9
+dun-fixed-2   Halsey   03:28:28  lead      drive     guide_end          -222.0  2179.6   79.8
+dun-fixed-2   Yves     03:38:30  executor  watchdog  fired              -173.9    37.1  190.9
+   label       name     row_at    n   min_z  max_z
+------------  -------  --------  ---  -----  -----
+dun-baseline  Fanley   entrance   53   73.9   77.9
+dun-baseline  Halsey   entrance  180   76.9   76.9
+dun-baseline  Kevyn    entrance   79   73.9   78.9
+dun-baseline  Phillip  entrance  181   76.9   76.9
+dun-baseline  Waylen   entrance  101   73.8   76.9
+dun-fixed-1   Fanley   entrance   61   76.9   77.6
+dun-fixed-1   Halsey   entrance  236   76.9   76.9
+dun-fixed-1   Kevyn    ashbury    15   81.2   81.2
+dun-fixed-1   Kevyn    entrance   82   76.9   79.0
+dun-fixed-1   Phillip  entrance  374   76.9   76.9
+dun-fixed-1   Waylen   ashbury    10   81.2   81.2
+dun-fixed-1   Waylen   entrance  161   76.9   76.9
+dun-fixed-2   Fanley   entrance   16   76.9   78.9
+dun-fixed-2   Halsey   entrance   18   76.9   76.9
+dun-fixed-2   Kevyn    entrance   20   76.9   76.9
+dun-fixed-2   Phillip  entrance  245   76.9   76.9
+dun-fixed-2   Waylen   entrance   49   76.9   76.9

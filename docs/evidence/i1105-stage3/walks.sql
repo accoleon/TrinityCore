@@ -7,7 +7,8 @@ CREATE TEMP TABLE win(label TEXT, run INTEGER, t0 INTEGER, t1 INTEGER);
 CREATE TEMP TABLE w(name TEXT, walk TEXT);
 INSERT INTO w VALUES ('Fanley','c'),('Halsey','d'),('Kevyn','f'),('Yves','h'),('Phillip','ipp'),('Waylen','fh');
 CREATE TEMP VIEW ev AS SELECT win.label, w.walk, b.name, e.* FROM event e JOIN bot b ON b.guid=e.guid JOIN w ON w.name=b.name
-  JOIN win ON e.run_id=win.run WHERE e.t BETWEEN win.t0 AND win.t1 AND win.label NOT LIKE 'dun-%';
+  JOIN win ON e.run_id=win.run WHERE e.t BETWEEN win.t0 AND win.t1 AND win.label NOT LIKE 'dun-%'
+  AND NOT (win.label='fixed-h2' AND w.walk<>'h');   -- fixed-h2 is walk h alone (the others are the dungeon party)
 CREATE TEMP VIEW dev AS SELECT win.label, b.name, e.* FROM event e JOIN bot b ON b.guid=e.guid
   JOIN win ON e.run_id=win.run WHERE e.t BETWEEN win.t0 AND win.t1 AND win.label LIKE 'dun-%';
 
@@ -29,20 +30,28 @@ WITH legs AS (SELECT label, walk, id, round(json_extract(payload,'$.leg_x'),0)||
 SELECT label, walk, (SELECT COUNT(*) FROM legs l WHERE l.label=g.label AND l.walk=g.walk) AS legs, MAX(n) AS longest_run_one_end
 FROM (SELECT label, walk, endp, grp, COUNT(*) AS n FROM g GROUP BY label, walk, endp, grp) g GROUP BY label, walk ORDER BY label, walk;
 
--- 4. Face-hold decisions (every bot of the regression window; walk fh is the staged fight): Combat.spacing.posture
--- strafe_for_cast is a hold that replaced the move (`replaced`: chase_band at cast start, chase_band_mid_cast, engage_chase,
--- away_spline). The chase-floor ones (chase_band*, engage_chase) disagree with the core chase when the 3D gap was outside
--- the chase floor: `distance` is GetDistance (3D less both combat reaches, clamped at 0), the floor is both reaches
--- (+0.5 yd FaceHoldChaseAway's margin for chase_band*), so distance >= 0.5 (> 0 for engage_chase) is a hold the core chase
--- would not have backed off from. face_hold rows (Combat.rotation.cast) count the held casts.
-SELECT label, walk, json_extract(payload,'$.replaced') AS replaced, COUNT(*) AS n,
-  SUM(CASE json_extract(payload,'$.replaced') WHEN 'engage_chase' THEN json_extract(payload,'$.distance') > 0
-      WHEN 'away_spline' THEN 0 ELSE json_extract(payload,'$.distance') >= 0.5 END) AS outside_3d,
-  round(MIN(json_extract(payload,'$.distance')),2) AS min_d, round(MAX(json_extract(payload,'$.distance')),2) AS max_d
+-- 4. Face-hold decisions: Combat.spacing.posture strafe_for_cast is a hold that replaced the move (`replaced`: chase_band
+-- at cast start, chase_band_mid_cast, engage_chase, away_spline). The fixed builds log the measures (d2, d3, dz and the
+-- chase floor: the chase range's minimum plus both hitboxes); a chase-floor hold (chase_band*: floor + 0.5 yd margin,
+-- engage_chase: floor) agrees with the core chase (PositionOkay's IsInDist, 3D) when d3 is inside it: `chase_disagrees`
+-- counts the holds whose d3 is outside. The baseline rows carry no d2/d3 (NULL). `held_casts` counts the face_hold casts
+-- (Combat.rotation.cast): a strafe on nearly every cast is the hold/chase alternation.
+SELECT ev.label, walk, json_extract(payload,'$.replaced') AS replaced, COUNT(*) AS n,
+  SUM(json_extract(payload,'$.d3') IS NOT NULL) AS measured,
+  SUM(json_extract(payload,'$.d3') >= json_extract(payload,'$.chase_floor') + CASE json_extract(payload,'$.replaced') WHEN 'engage_chase' THEN 0 ELSE 0.5 END) AS chase_disagrees,
+  round(MAX(json_extract(payload,'$.dz')),1) AS max_dz, round(MIN(json_extract(payload,'$.dz')),1) AS min_dz
 FROM ev WHERE feature='spacing' AND type='posture' AND json_extract(payload,'$.what')='strafe_for_cast'
-GROUP BY label, walk, replaced ORDER BY label, walk;
+GROUP BY ev.label, walk, replaced ORDER BY ev.label, walk;
 SELECT label, walk, COUNT(*) AS held_casts FROM ev WHERE feature='rotation' AND type='cast' AND json_extract(payload,'$.what')='face_hold'
 GROUP BY label, walk ORDER BY label, walk;
+-- 4b. The chase floor's 2D/3D splits (62a2e3941e on: once per held cast): held = the hold's answer (the 3D test); a split
+-- with held 0 is a hold the 2D test would have made while the core chase would not move. Every bot, every window.
+SELECT win.label, b.name, json_extract(payload,'$.where') AS at, json_extract(payload,'$.held') AS held, COUNT(*) AS n,
+  round(MIN(json_extract(payload,'$.d2')),1) AS min_d2, round(MAX(json_extract(payload,'$.d3')),1) AS max_d3,
+  round(MIN(abs(json_extract(payload,'$.dz'))),1) AS min_abs_dz, round(MAX(abs(json_extract(payload,'$.dz'))),1) AS max_abs_dz
+FROM event e JOIN bot b ON b.guid=e.guid JOIN win ON e.run_id=win.run AND e.t BETWEEN win.t0 AND win.t1
+WHERE e.feature='spacing' AND e.type='posture' AND json_extract(payload,'$.what')='chase_floor_split'
+GROUP BY win.label, b.name, at, held ORDER BY win.label, b.name;
 
 -- 5. Dungeon: the leader's route rows. Fixed build: lead.drive route_row_done (how consumed|arrived, dz the leader's
 -- height over the row's floor, same_floor OnTargetFloor's answer). Both builds: lead.drive advancing (the anchor walked).
