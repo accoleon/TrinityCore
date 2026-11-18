@@ -4925,6 +4925,14 @@ void BotAI::SaveFaceHoldChase()
 void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
 {
     MotionMaster* const motion = me->GetMotionMaster();
+    // Item 1105: the hold's measures - d3 the core chase's (IsInDist), d2 the horizontal one, and the floor of the chase
+    // on this target before the strafe replaces it (its range's minimum plus both hitboxes; both hitboxes when no chase
+    // holds a range).
+    float chaseFloor = me->GetCombatReach() + target->GetCombatReach();
+    if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+        if (ChaseMovementGenerator const* const chase = dynamic_cast<ChaseMovementGenerator const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE)))
+            if (chase->GetTarget() == target)
+                chaseFloor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach() : CONTACT_DISTANCE;
     if (_faceHold.RestoreTarget.IsEmpty())
         SaveFaceHoldChase();
     if (IssueFaceHoldStrafe(target))
@@ -4940,7 +4948,9 @@ void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
     BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "strafe_for_cast").Str("target", target->GetName())
         .UInt("entry", target->GetEntry()).UInt("spell", _faceHold.SpellId).Str("replaced", why)
         .Str("side", _faceHold.Side > 0 ? "left" : (_faceHold.Side < 0 ? "right" : "none"))
-        .Bool("stand_still", _faceHold.StandStill).Real("distance", me->GetDistance(target)).Emit();
+        .Bool("stand_still", _faceHold.StandStill).Real("distance", me->GetDistance(target))
+        .Real("d2", me->GetExactDist2d(target)).Real("d3", me->GetExactDist(target)).Real("dz", me->GetPositionZ() - target->GetPositionZ())
+        .Real("chase_floor", chaseFloor).Emit();
 }
 
 void BotAI::StartFaceHold(Spell const* spell, Unit* target)
