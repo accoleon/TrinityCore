@@ -1,0 +1,9 @@
+# fix (run 6) clean east pulls
+bot Korban (guid 13) run 6
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795055144445     32.4    31.6    98%    10   11    0 False evade
+       2  1795055262431     32.4    31.5    97%     9   11    0 False evade
+
+TOTAL windows 2 alive 64.8s busy 63.1s share 97.5%; casts heal 19 damage 22 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
