@@ -72,7 +72,8 @@ TC_GAME_API bool EvaluateBotConditionRows(Player* bot, BotConditionRows const& r
 
 /// Item 743: a guide's `condition_valid` (`bot_guide_valid` -> a `bot_condition` id). Same OR-of-ANDs as
 /// EvaluateBotConditionRows with two guide-validity rules: an Unknown row is true (the guide stays selectable) and
-/// a `chromie_time` row is true (bots sit in Chromie Time; the 145 legacy-zone guides gate on it). \a failing
+/// a `chromie_time` row reads the bot's real timeline (UiChromieTimeExpansionID; the legacy-zone guides gate on it),
+/// except that a bot below Player::ChromieTimeMinLevel cannot hold one and the row is true. \a failing
 /// receives the failing alt's rows (`alt 0: level >=; quest_completed 86522 ...`) when it returns false.
 TC_GAME_API bool EvaluateBotGuideValidity(Player* bot, BotConditionRows const& rows, std::string* failing = nullptr);
 

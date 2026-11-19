@@ -91,6 +91,18 @@ namespace
 
     BotCondValue B(bool v) { return v ? BotCondValue::True : BotCondValue::False; }
 
+    // A `chromie_time` row on the real Player, negate applied: arg1 = the UIChromieTimeExpansionInfo id the bot's
+    // timeline must equal (Zygor's chromietime() == ERA), a bare row = in any timeline. A bot below
+    // Player::ChromieTimeMinLevel cannot hold a timeline: with \a lowLevelTrue its row is true, whatever the negate.
+    BotCondValue ChromieTimeRow(Player* bot, BotGuideStepCondition const& c, bool lowLevelTrue)
+    {
+        if (lowLevelTrue && bot->GetLevel() < Player::ChromieTimeMinLevel)
+            return BotCondValue::True;
+        int32 const timeline = bot->m_activePlayerData->UiChromieTimeExpansionID;
+        bool const in = c.HasArg1 ? timeline == c.Arg1 : timeline != 0;
+        return B(in != c.Negate);
+    }
+
     BotCondValue EvalRaw(Player* bot, uint32 ownQuest, BotGuideStepCondition const& c)
     {
         using K = BotGuideCondKind;
@@ -189,7 +201,9 @@ namespace
             }
             case K::Walking: return B(!bot->IsFlying());
             case K::Indoors: return B(!bot->IsOutdoors());
-            case K::ChromieTime: return BotCondValue::False;      // bots are never in Chromie Time
+            // the raw reading (the caller applies the negate); a bot below the minimum level reads true either way
+            case K::ChromieTime:
+                return B((ChromieTimeRow(bot, c, true) == BotCondValue::True) != c.Negate);
             case K::Achievement:
                 if (!c.HasArg1) return BotCondValue::Unknown;
                 if (c.HasArg2) return BotCondValue::Unknown;    // per-criteria progress is not read
@@ -399,12 +413,7 @@ bool EvaluateBotGuideJumpCondition(Player* bot, BotConditionRows const& rows, st
             BotGuideStepCondition const& c = rows[i];
             BotCondValue v;
             if (c.KindId == BotGuideCondKind::ChromieTime)
-            {
-                // chromietime() == ERA (arg1 = the UIChromieTimeExpansionInfo id), bare chromietime(): in any era.
-                v = B(c.HasArg1 ? timeline == c.Arg1 : timeline != 0);
-                if (c.Negate)
-                    v = v == BotCondValue::True ? BotCondValue::False : BotCondValue::True;
-            }
+                v = ChromieTimeRow(bot, c, false);
             else
                 v = EvaluateRow(bot, 0, c);
             ok = v == BotCondValue::True;
@@ -432,8 +441,7 @@ bool EvaluateBotGuideValidity(Player* bot, BotConditionRows const& rows, std::st
         alts.insert(cond.Alt);
         if (altFail.count(cond.Alt))
             continue;                                   // this alt already failed on an earlier row
-        if (cond.KindId == BotGuideCondKind::ChromieTime)
-            continue;                                   // true for guide validity, whatever the negate
+        // a chromie_time row reads the bot's timeline (true below Player::ChromieTimeMinLevel, via EvaluateRow)
         if (EvaluateRow(bot, 0, cond) == BotCondValue::False)
             altFail.emplace(cond.Alt, Describe(cond));
     }
