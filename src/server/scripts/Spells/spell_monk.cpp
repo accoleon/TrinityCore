@@ -46,7 +46,6 @@ enum MonkSpells
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_CHI_PROC        = 123333,
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_KNOCKBACK       = 117962,
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_KNOCKBACK_CD    = 117953,
-    SPELL_MONK_ELUSIVE_BRAWLER                          = 117906,
     SPELL_MONK_ENVELOPING_MIST                          = 124682,
     SPELL_MONK_FORTIFYING_BREW                          = 115203,
     SPELL_MONK_JADE_WALK                                = 450552,
@@ -1029,11 +1028,6 @@ class spell_monk_keg_smash : public SpellScript
             && ValidateSpellInfo({ SPELL_MONK_SHUFFLE, SPELL_MONK_SHUFFLE_TALENT, SPELL_MONK_STAGGER, SPELL_MONK_PURIFYING_BREW });
     }
 
-    bool Load() override
-    {
-        return GetCaster()->HasAura(SPELL_MONK_SHUFFLE_TALENT);
-    }
-
     void HandleBrewCooldowns(SpellEffIndex /*effIndex*/) const
     {
         ReduceBrewCooldowns(GetCaster(), GetEffectValue(), GetSpellInfo()->Id);
@@ -1041,6 +1035,10 @@ class spell_monk_keg_smash : public SpellScript
 
     void HandleShuffle(SpellEffIndex /*effIndex*/) const
     {
+        // Shuffle 322120 is a dummy aura talent: only its owner gains Shuffle
+        if (!GetCaster()->HasAura(SPELL_MONK_SHUFFLE_TALENT))
+            return;
+
         GrantShuffle(GetCaster(), GetEffectValue(), GetSpellInfo()->Id);
     }
 
@@ -1057,12 +1055,13 @@ class spell_monk_blackout_kick : public SpellScript
     bool Validate(SpellInfo const* spellInfo) override
     {
         return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
-            && ValidateSpellInfo({ SPELL_MONK_SHUFFLE, SPELL_MONK_ELUSIVE_BRAWLER, SPELL_MONK_STAGGER });
+            && ValidateSpellInfo({ SPELL_MONK_SHUFFLE, SPELL_MONK_SHUFFLE_TALENT, SPELL_MONK_STAGGER });
     }
 
     bool Load() override
     {
-        return GetCaster()->HasAura(SPELL_MONK_ELUSIVE_BRAWLER);
+        // Shuffle 322120 is a dummy aura talent: only its owner gains Shuffle from Blackout Kick
+        return GetCaster()->HasAura(SPELL_MONK_SHUFFLE_TALENT);
     }
 
     void HandleShuffle(SpellEffIndex /*effIndex*/) const
