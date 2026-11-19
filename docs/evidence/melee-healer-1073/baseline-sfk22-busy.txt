@@ -1,0 +1,22 @@
+# baseline (bots tip 1e13c5e1fd, old native 65/270 rows), Shadowfang Keep level 22, pull base-sfk-1
+bot Amelia (guid 2) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795061997885     18.4     7.4    40%     0    5    0 False won
+           gap    3406 ms +4.7s: no_rule_matched (moving) 2.0s, no_rule_matched 1.9s, 172 0.8s | refused 275773:unmapped result
+           gap    9650 ms +2.5s: no_rule_matched 2.5s
+           gap   15069 ms +3.3s: no_rule_matched (moving) 2.0s, no_rule_matched 1.3s
+       2  1795062021937      1.6     1.5    90%     0    2    0 False evade
+
+TOTAL windows 2 alive 20.0s busy 8.9s share 44.3%; casts heal 0 damage 7 other 0; died in 0
+idle attribution (gaps > GCD):
+      5.8s    3 gap(s)  no_rule_matched
+      4.0s    2 gap(s)  no_rule_matched (moving)
+      0.8s    1 gap(s)  172
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795062055486     34.8    33.2    95%    17    7    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 33.2s share 95.5%; casts heal 17 damage 7 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
