@@ -4,3 +4,4 @@ db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id
 log "Spell script spell_pal_righteous_judgment|spell_pal_righteous_judgment.*(not|invalid)" == 0
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=65 AND rotation LIKE '%power(9) >= 5%' AND rotation NOT LIKE '%self_power%'" == 1
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=270 AND rotation LIKE '%aura_stacks(115867) >= 1%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=65 AND rotation LIKE '%cast 82326 party_member%fills no gap%' OR (name='native' AND spec_id=65 AND rotation LIKE '%fills no gap%in_combat and target_projected_hp_pct < 95 -> cast 82326%')" == 1

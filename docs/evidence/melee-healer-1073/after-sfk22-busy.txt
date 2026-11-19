@@ -1,0 +1,117 @@
+### after-sfk22-1 (Shadowfang Keep, level 22, since 1795063465419)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063509365     38.1    36.2    95%    18    7    0 False won
+
+TOTAL windows 1 alive 38.1s busy 36.2s share 95.1%; casts heal 18 damage 7 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063510557     34.8    28.7    82%    11   11    2 False evade
+           gap    6336 ms +3.0s: SPELL_FAILED_MOVING 2.4s, no_rule_matched_no_victim (moving) 0.6s
+           gap   14670 ms +2.2s: SPELL_FAILED_TARGET_AURASTATE 2.2s
+
+TOTAL windows 1 alive 34.8s busy 28.7s share 82.4%; casts heal 11 damage 11 other 2; died in 0
+idle attribution (gaps > GCD):
+      2.4s    1 gap(s)  SPELL_FAILED_MOVING
+      2.2s    1 gap(s)  SPELL_FAILED_TARGET_AURASTATE
+      0.6s    1 gap(s)  no_rule_matched_no_victim (moving)
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### after-sfk22-2 (Shadowfang Keep, level 22, since 1795063626471)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063670428     36.9    32.0    87%     9   11    0  True died
+           gap   28974 ms +1.7s: no_rule_matched 1.4s, no idle event (rotation not ticking) 0.3s
+           gap   35200 ms +1.6s: no_rule_matched 1.6s
+
+TOTAL windows 1 alive 36.9s busy 32.0s share 86.8%; casts heal 9 damage 11 other 0; died in 1
+idle attribution (gaps > GCD):
+      3.1s    2 gap(s)  no_rule_matched
+      0.3s    1 gap(s)  no idle event (rotation not ticking)
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063671635     34.8    34.7   100%    19    4    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.7s share 99.6%; casts heal 19 damage 4 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### after-sfk22-3 (Shadowfang Keep, level 22, since 1795063737241)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063750434      1.2     0.7    59%     0    0    0 False evade
+       2  1795063781201     34.8    31.1    89%    10   11    0 False evade
+           gap   28136 ms +2.0s: no_rule_matched 2.0s
+
+TOTAL windows 2 alive 36.0s busy 31.8s share 88.4%; casts heal 10 damage 11 other 0; died in 0
+idle attribution (gaps > GCD):
+      2.0s    1 gap(s)  no_rule_matched
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063782405     34.8    34.4    99%    21    2    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.4s share 98.9%; casts heal 21 damage 2 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### after-sfk22-4 (Shadowfang Keep, level 22, since 1795063942231)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063986221     34.8    33.3    96%    12   10    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 33.3s share 95.5%; casts heal 12 damage 10 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063987420     34.8    34.7   100%    19    4    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.7s share 99.6%; casts heal 19 damage 4 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### after-sfk22-5 (Shadowfang Keep, level 22, since 1795064030248)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795064074180     34.8    33.5    96%     9   12    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 33.5s share 96.3%; casts heal 9 damage 12 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795064075378     34.8    34.6    99%    20    3    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.6s share 99.3%; casts heal 20 damage 3 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### after-sfk22-6 (Shadowfang Keep, level 22, since 1795064173490)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795064217408     34.8    33.1    95%    11   10    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 33.1s share 95.1%; casts heal 11 damage 10 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795064218581     34.8    34.6    99%    21    3    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.6s share 99.5%; casts heal 21 damage 3 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### after-sfk22-7 (Shadowfang Keep, level 22, since 1795064261408)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795064305393     34.8    32.5    93%    12   10    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 32.5s share 93.4%; casts heal 12 damage 10 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795064306598     34.8    34.7   100%    18    5    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.7s share 99.8%; casts heal 18 damage 5 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
