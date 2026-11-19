@@ -1120,6 +1120,11 @@ namespace
     constexpr uint32 SELF_BUFF_MAX_FAILS = 3;
     constexpr uint32 SELF_BUFF_CONFIRM_MS = 3 * IN_MILLISECONDS;
 
+    /// Item 1076: consecutive landed uses (SPELL_CAST_OK) of a quest item on its target without the quest's objective
+    /// total rising before the step fails. The credit of a projectile spell lands before the next use's 1500 ms
+    /// throttle twice over, so six uses with no progress mean nothing credits.
+    constexpr uint32 ITEM_USE_MAX_LANDED_NO_CREDIT = 6;
+
     /// Item 1054: the spell of a *self-buff use* row - a `use` row whose complete condition holds a non-negated
     /// `aura` leaf equal to its item's own on-use spell (ItemTemplate effects): the row is done on that aura, which
     /// the item puts on the bot itself. 0 for every other row (a targeted use: the item's spell differs from the
@@ -2128,6 +2133,9 @@ namespace
     /// Item 1021: a quest item used on its objective's target SELF_BUFF_MAX_FAILS times in a row with the core
     /// refusing the cast (the `detail` names the SpellCastResult, item and spell).
     char const* const PROBLEM_ITEM_USE_REFUSED = "item_use_refused";
+    /// Item 1076: a quest item used ITEM_USE_MAX_LANDED_NO_CREDIT times in a row, every cast landed, with the quest's
+    /// objective total unchanged (the world has nothing that credits the spell).
+    char const* const PROBLEM_ITEM_USE_NO_CREDIT = "item_use_no_credit";
     /// Item 1054: a self-buff `use` row (its complete condition is its item's own on-use aura) whose item was used
     /// SELF_BUFF_MAX_FAILS times without the aura, or whose step group has no point where the spell may be cast.
     char const* const PROBLEM_SELF_BUFF_FAILED = "self_buff_failed";
@@ -17513,9 +17521,8 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
     SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
     InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
         .UInt("spell", spellId).UInt("cast_result", uint32(result)).Real("yd", bot->GetDistance(target)).Emit();
-    NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
-    if (state.ItemUseFails >= SELF_BUFF_MAX_FAILS)
-        return true;        // item 1021: the step failed on the refusal bound
+    if (NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result))
+        return true;        // item 1021 / 1076: the step failed on the refusal or no-credit bound
     RefreshStepBudget(state, now);
     if (step.Bound)
     {
@@ -17639,8 +17646,8 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
             .UInt("spell", spellId).UInt("cast_result", uint32(result)).Str("why", "spell_makes_objective_item").UInt("objective_item", objectiveItemId).Emit();
     uint32 const stepBefore = state.Step;
-    NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
-    if (state.Step == stepBefore && state.ItemUseFails < SELF_BUFF_MAX_FAILS)
+    bool const stepFailed = NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
+    if (!stepFailed && state.Step == stepBefore)
         RefreshStepBudget(state, now);
     return true;
 }
@@ -19022,26 +19029,46 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
 }
 
 /// Item 1021: count the core's refusals of a quest item used on its target; the step fails with
-/// PROBLEM_ITEM_USE_REFUSED after SELF_BUFF_MAX_FAILS consecutive non-transient ones.
-void BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result)
+/// PROBLEM_ITEM_USE_REFUSED after SELF_BUFF_MAX_FAILS consecutive non-transient ones. Item 1076: also count the landed
+/// uses with no rise of the quest's objective total; the step fails with PROBLEM_ITEM_USE_NO_CREDIT after
+/// ITEM_USE_MAX_LANDED_NO_CREDIT of them. Returns true when this call failed the step.
+bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result)
 {
     if (state.ItemUseStep != state.Step || state.ItemUseKey != state.EvStepOpenMs)
     {
         state.ItemUseStep = state.Step;
         state.ItemUseKey = state.EvStepOpenMs;
         state.ItemUseFails = 0;
+        state.ItemUseLanded = 0;
+        state.ItemUseTotal = 0;
     }
     if (result == SPELL_CAST_OK)
     {
         state.ItemUseFails = 0;
-        return;
+        int32 const total = GetQuestObjectiveTotal(bot, questId);
+        if (state.ItemUseLanded == 0 || total > state.ItemUseTotal)
+        {
+            state.ItemUseTotal = total;     // a new streak starts at the total it saw
+            state.ItemUseLanded = 1;
+            return false;
+        }
+        if (++state.ItemUseLanded < ITEM_USE_MAX_LANDED_NO_CREDIT)
+            return false;
+        std::string const detail = "item " + std::to_string(itemId) + " (spell " + std::to_string(spellId) + ") on " + std::to_string(targetEntry)
+            + " landed " + std::to_string(state.ItemUseLanded) + " time(s) in a row with no quest objective progress: objective total "
+            + std::to_string(total);
+        RecordProblem(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT, detail);
+        FailStep(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT, detail);
+        return true;
     }
+    state.ItemUseLanded = 0;
     if (IsTransientItemUseResult(result) || ++state.ItemUseFails < SELF_BUFF_MAX_FAILS)
-        return;
+        return false;
     std::string const detail = "item " + std::to_string(itemId) + " (spell " + std::to_string(spellId) + ") on " + std::to_string(targetEntry)
         + " refused by the core " + std::to_string(state.ItemUseFails) + " time(s) in a row: SpellCastResult " + std::to_string(uint32(result));
     RecordProblem(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
     FailStep(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
+    return true;
 }
 
 bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId)
