@@ -5530,11 +5530,17 @@ void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
                 chaseFloor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach() : CONTACT_DISTANCE;
     if (_faceHold.RestoreTarget.IsEmpty())
         SaveFaceHoldChase();
-    if (IssueFaceHoldStrafe(target))
+    // A cast-time spell with the Movement interrupt flag that the bot cannot cast while moving is cancelled by
+    // the strafe (`Spell::CheckMovement`, `Unit::CanCastSpellWhileMoving`): the bot stands for it.
+    SpellInfo const* const holdSpell = sSpellMgr->GetSpellInfo(_faceHold.SpellId, me->GetMap()->GetDifficultyID());
+    bool const movingCast = !holdSpell || me->CanCastSpellWhileMoving(holdSpell)
+        || !holdSpell->InterruptFlags.HasFlag(SpellInterruptFlags::Movement);
+    _faceHold.MovingCast = movingCast;
+    if (movingCast && IssueFaceHoldStrafe(target))
         _faceHold.Strafe = true;
     else
     {
-        // Neither side is clear: stand and cast.
+        // Neither side is clear, or the spell cannot be cast while moving: stand and cast.
         _faceHold.StandStill = true;
         motion->Clear(MOTION_PRIORITY_NORMAL);
         me->StopMoving();
@@ -5543,7 +5549,7 @@ void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
     BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "strafe_for_cast").Str("target", target->GetName())
         .UInt("entry", target->GetEntry()).UInt("spell", _faceHold.SpellId).Str("replaced", why)
         .Str("side", _faceHold.Side > 0 ? "left" : (_faceHold.Side < 0 ? "right" : "none"))
-        .Bool("stand_still", _faceHold.StandStill).Real("distance", me->GetDistance(target))
+        .Bool("stand_still", _faceHold.StandStill).Bool("moving_cast", movingCast).Real("distance", me->GetDistance(target))
         .Real("d2", me->GetExactDist2d(target)).Real("d3", me->GetExactDist(target)).Real("dz", me->GetPositionZ() - target->GetPositionZ())
         .Real("chase_floor", chaseFloor).Emit();
 }
@@ -5564,6 +5570,8 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
     _faceHold.TargetStartY = target->GetPositionY();
     _faceHold.LastX = me->GetPositionX();
     _faceHold.LastY = me->GetPositionY();
+    if (SpellInfo const* const castInfo = spell->GetSpellInfo())
+        _faceHold.MovingCast = me->CanCastSpellWhileMoving(castInfo) || !castInfo->InterruptFlags.HasFlag(SpellInterruptFlags::Movement);
 
     // The heading of the move under way, against the bearing to the target (not yet the facing).
     float headingDeg = -1.0f;
@@ -5604,7 +5612,7 @@ void BotAI::StartFaceHold(Spell const* spell, Unit* target)
         _faceHold.Strafe ? 1 : 0, side, headingDeg, why, _faceHold.CastMs);
     BotEvent("Combat", "rotation", "cast").Bot(me).Str("what", "face_hold").UInt("spell", _faceHold.SpellId).Str("target", target->GetName())
         .Real("distance", _faceHold.StartDistance).Bool("moving", moving).Bool("was_moving", wasMoving).Bool("strafe", _faceHold.Strafe)
-        .Str("side", side).Real("heading_deg", headingDeg).Str("replaced", why).Int("cast_ms", _faceHold.CastMs).Emit();
+        .Bool("moving_cast", _faceHold.MovingCast).Bool("stand_still", _faceHold.StandStill).Str("side", side).Real("heading_deg", headingDeg).Str("replaced", why).Int("cast_ms", _faceHold.CastMs).Emit();
 }
 
 bool BotAI::SampleFaceHoldApproach()

@@ -6,7 +6,7 @@ INSERT INTO `gameobject` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties
 DELETE FROM `creature` WHERE `guid` IN (99307661,99307662,99307663);
 INSERT INTO `creature` (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`currentwaypoint`,`curHealthPct`,`MovementType`,`npcflag`,`unit_flags`,`unit_flags2`,`unit_flags3`,`ScriptName`,`StringId`,`VerifiedBuild`) VALUES
 (99307661,189053,2444,0,0,'0',0,0,0,-1,0,0,3585.1,-2012.1,10.2,0,300,0,0,NULL,0,NULL,NULL,NULL,NULL,'',NULL,0),
-(99307662,189055,2444,0,0,'0',0,0,0,-1,0,0,3455.29,-1962.6,17.68,0,300,0,0,NULL,0,NULL,NULL,NULL,NULL,'',NULL,0),
+(99307662,189055,2444,0,0,'0',0,0,0,-1,0,0,3495.91,-1994.78,25.6242,3.83499,300,0,0,NULL,0,NULL,NULL,NULL,NULL,'',NULL,0),
 (99307663,189052,2444,0,0,'0',0,0,0,-1,0,0,3492.6,-1693.6,12.81,0,300,0,0,NULL,0,NULL,NULL,NULL,NULL,'',NULL,0);
 
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 16777216 WHERE `entry` IN (189055,189052);
