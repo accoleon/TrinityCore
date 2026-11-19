@@ -111,6 +111,31 @@ namespace
         }
     }
 
+    /// Item 1123: the armour slots every specialization fills whatever its armour type - neck, rings,
+    /// trinkets and the cloak. The compiled `bot_gear_itemtype_map` has no key for them (a ring is class 4
+    /// subclass 0 like the misc off hand, and a cloak is "cloth", which a plate ruleset expires at 27 and a
+    /// demon hunter's never lists), so `GetTypeKey` names them here and the type gates let every spec wear
+    /// them with no level limit.
+    char const* AnySpecTypeKey(ItemTemplate const* proto)
+    {
+        if (proto->GetClass() != ITEM_CLASS_ARMOR)
+            return nullptr;
+
+        switch (proto->GetInventoryType())
+        {
+            case INVTYPE_NECK:    return "NECK";
+            case INVTYPE_FINGER:  return "FINGER";
+            case INVTYPE_TRINKET: return "TRINKET";
+            case INVTYPE_CLOAK:   return "CLOAK";
+            default:              return nullptr;
+        }
+    }
+
+    bool IsAnySpecTypeKey(std::string const& key)
+    {
+        return key == "NECK" || key == "FINGER" || key == "TRINKET" || key == "CLOAK";
+    }
+
     /// An item tuned for a special mode, not for the open world: its ContentTuning
     /// names no real expansion (ExpansionID < 0 - the Timerunning / MoP Remix
     /// pieces). The core has no such mode, so it scales them far past their own
@@ -219,6 +244,9 @@ std::string BotGearMgr::GetTypeKey(ItemTemplate const* proto) const
 {
     if (!proto)
         return std::string();
+
+    if (char const* anySpec = AnySpecTypeKey(proto))
+        return anySpec;
 
     uint32 const classSubclass = (proto->GetClass() << 16) | proto->GetSubClass();
     auto itr = _typeKeyByClassSubclass.find(classSubclass);
@@ -547,6 +575,26 @@ namespace
         static char const* const names[] = { "strength", "agility", "intellect" };
         return stat < 3 ? names[stat] : "no single main stat";
     }
+
+    /// Item 1123: a weapon or off hand (shield, held frill, off-hand weapon) whose one main stat is not
+    /// \a specId's. Weapon DPS dominates the score, so without this a Guardian druid was given and kept a
+    /// strength two-hander. A hybrid or main-stat-less piece, and a spec with no main stat (the pre-spec
+    /// baseline), are never refused.
+    bool HandStatRefused(ItemTemplate const* proto, uint32 specId)
+    {
+        if (!proto)
+            return false;
+
+        InventoryType const inv = proto->GetInventoryType();
+        bool const handPiece = proto->GetClass() == ITEM_CLASS_WEAPON || inv == INVTYPE_SHIELD
+            || inv == INVTYPE_HOLDABLE || inv == INVTYPE_WEAPONOFFHAND;
+        if (!handPiece)
+            return false;
+
+        uint32 const itemStat = SingleMainStat(proto);
+        uint32 const specStat = BotSpecMgr::MainStatOf(specId);
+        return itemStat < 3 && specStat < 3 && itemStat != specStat;
+    }
 }
 
 bool BotGearMgr::WeaponMainStatMismatch(Player* bot, Item* item, uint8 slot, uint32 specId) const
@@ -607,8 +655,10 @@ std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) co
     {
         Item* mainhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
         bool const twoHanded = mainhand && mainhand->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON;
-        if (!mainhand || !IsRoleLegal(mainhand->GetTemplate(), specId, level) || (shieldType && twoHanded)
-            || WeaponMainStatMismatch(bot, mainhand, EQUIPMENT_SLOT_MAINHAND, specId))
+        // The stat test first: IsRoleLegal refuses a wrong-main-stat weapon too (item 1123), and the
+        // stat_mismatch row is written by this call.
+        if (!mainhand || WeaponMainStatMismatch(bot, mainhand, EQUIPMENT_SLOT_MAINHAND, specId)
+            || !IsRoleLegal(mainhand->GetTemplate(), specId, level) || (shieldType && twoHanded))
             slots.push_back(EQUIPMENT_SLOT_MAINHAND);
 
         // An off-hand weapon / frill of the wrong main stat counts as missing too.
@@ -814,13 +864,22 @@ bool BotGearMgr::PassesGates(Item* item, Player* bot, BotGearVerdict& verdict) c
     }
 
     auto limitItr = rulesetItr->second.ItemTypeLimits.find(verdict.TypeKey);
-    if (limitItr == rulesetItr->second.ItemTypeLimits.end())
+    bool const anySpec = IsAnySpecTypeKey(verdict.TypeKey);
+    if (limitItr == rulesetItr->second.ItemTypeLimits.end() && !anySpec)
     {
         verdict.Reason = Trinity::StringFormat("{} is not usable by this class/spec", verdict.TypeKey);
         return false;
     }
 
-    float const limit = limitItr->second;
+    if (HandStatRefused(proto, verdict.ScoreSpec))
+    {
+        verdict.Reason = Trinity::StringFormat("main stat {} is not the spec's {}", MainStatName(SingleMainStat(proto)),
+            MainStatName(BotSpecMgr::MainStatOf(verdict.ScoreSpec)));
+        return false;
+    }
+
+    // A neck, ring, trinket or cloak has no ruleset row and no level limit (item 1123).
+    float const limit = limitItr != rulesetItr->second.ItemTypeLimits.end() ? limitItr->second : 0.0f;
     if (limit > 0.0f && float(bot->GetLevel()) < limit)
     {
         // The item is right for this class/spec, it is only too high level for the
@@ -861,7 +920,7 @@ bool BotGearMgr::UsesHandPairing(Player* bot, uint32 specId) const
     return bot && specId && CanDualWield(bot, specId) && !CanTitanGrip(bot, specId);
 }
 
-BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality) const
+BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality, Item* extra) const
 {
     BotHandsPlan plan;
     if (!UsesHandPairing(bot, specId))
@@ -889,14 +948,19 @@ BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality)
         return slots[0] == hand || slots[1] == hand;
     };
 
-    // The worn weapons count in the hand they are in, when the spec wields them there.
+    // The worn weapons count in the hand they are in, when the spec wields them there. One whose main
+    // stat is not the spec's is worth nothing to it (item 1123), the same as `Evaluate` scores it.
+    auto wornScore = [&](Item* worn)
+    {
+        return HandStatRefused(worn->GetTemplate(), specId) ? 0.0f : ScoreItem(worn, bot, specId);
+    };
     if (wornMain && fits(wornMain, EQUIPMENT_SLOT_MAINHAND))
-        options.push_back({ wornMain, ScoreItem(wornMain, bot, specId),
+        options.push_back({ wornMain, wornScore(wornMain),
             wornMain->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON, true, false });
     if (wornOff && fits(wornOff, EQUIPMENT_SLOT_OFFHAND))
-        options.push_back({ wornOff, ScoreItem(wornOff, bot, specId), false, false, true });
+        options.push_back({ wornOff, wornScore(wornOff), false, false, true });
 
-    bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+    auto consider = [&](Item* item) -> ItemSearchCallbackResult
     {
         if (!item || item->GetTemplate()->GetQuality() < minQuality)
             return ItemSearchCallbackResult::Continue;
@@ -932,7 +996,12 @@ BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality)
             options.push_back({ item, ScoreItem(item, bot, specId), two, canMain, canOff });
 
         return ItemSearchCallbackResult::Continue;
-    });
+    };
+    bot->ForEachItem(ItemSearchLocation::Inventory, consider);
+    // Item 1123: the piece being weighed that is not in the bags yet (the role-set probe) takes part as if
+    // it were, so the plan the role-set pass asks is the plan the swap makes once the piece is stored.
+    if (extra)
+        consider(extra);
 
     bool haveTwo = false;
     for (Option const& o : options)
@@ -1041,8 +1110,11 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
         if (handItem && (isTwo || wornTwo))
         {
             uint8 const minQuality = uint8(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
-            BotHandsPlan const plan = PlanHands(bot, verdict.ScoreSpec, minQuality);
             ObjectGuid const guid = item->GetGUID();
+            // An item the bot does not carry (the role-set probe, a quest reward) is weighed in the plan
+            // as if it were in the bags (item 1123): otherwise a one-hander meets an empty pair.
+            Item* const extra = bot->GetItemByGuid(guid) == item ? nullptr : item;
+            BotHandsPlan const plan = PlanHands(bot, verdict.ScoreSpec, minQuality, extra);
             if (isTwo)
             {
                 verdict.BestSlot = EQUIPMENT_SLOT_MAINHAND;
@@ -1095,6 +1167,9 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     {
         std::array<uint8, 2> const equippedSlots = GetCandidateSlots(equipped->GetTemplate(), bot, verdict.ScoreSpec);
         equippedFits = equippedSlots[0] == verdict.BestSlot || equippedSlots[1] == verdict.BestSlot;
+        // Item 1123: so is a worn weapon / off hand whose main stat is not the spec's.
+        if (equippedFits && HandStatRefused(equipped->GetTemplate(), verdict.ScoreSpec))
+            equippedFits = false;
     }
     verdict.EquippedScore = equipped && equippedFits ? ScoreItem(equipped, bot, verdict.ScoreSpec) : 0.0f;
 
@@ -1457,14 +1532,36 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (wants && moved)
     {
-        state.Role = role;
-        state.Spec = spec;
-        state.Level = bot->GetLevel();
+        // Item 1123: the pass runs only when the swap can put the set on. In combat
+        // `CanEquipItem` refuses armour, and during a cast, a stun or a charm every
+        // piece, so every pick read "no free/eligible equipment slot" and the pass
+        // ended `nothing` - and wrote the throttle, so it never ran again until the
+        // next seat or level. Now the throttle stays unwritten and the next scan
+        // after the blocker clears runs the pass.
+        if (char const* blocker = GearChangeBlocker(bot))
         {
-            std::lock_guard<std::mutex> guard(_stateLock);
-            _roleSets[bot->GetGUID()] = state;
+            bool first = false;
+            {
+                std::lock_guard<std::mutex> guard(_stateLock);
+                first = _roleSetDeferred.insert(bot->GetGUID()).second;
+            }
+            if (first)
+                BotEvent("Items", "gear", "role_set_deferred").Bot(bot)
+                    .Str("role", role ? lfg::GetRolesString(role) : std::string("own_spec")).UInt("spec", spec)
+                    .Str("why", blocker).Emit();
         }
-        ProvisionSpecSet(bot, spec, role, missing);
+        else
+        {
+            state.Role = role;
+            state.Spec = spec;
+            state.Level = bot->GetLevel();
+            {
+                std::lock_guard<std::mutex> guard(_stateLock);
+                _roleSets[bot->GetGUID()] = state;
+                _roleSetDeferred.erase(bot->GetGUID());
+            }
+            ProvisionSpecSet(bot, spec, role, missing);
+        }
     }
     else if (!wants && (state.Role || state.Spec))
     {
@@ -1478,11 +1575,29 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     TryEquipUpgrades(bot, spec);
 }
 
+char const* BotGearMgr::GearChangeBlocker(Player* bot)
+{
+    if (!bot)
+        return "no_bot";
+    if (bot->IsInCombat())
+        return "combat";
+    if (bot->HasUnitState(UNIT_STATE_STUNNED))
+        return "stunned";
+    if (bot->IsCharmed())
+        return "charmed";
+    if (bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+        return "casting";
+    if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+        return "channeling";
+    return nullptr;
+}
+
 void BotGearMgr::StopBot(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> guard(_stateLock);
     _nextScanMs.erase(guid);
     _roleSets.erase(guid);
+    _roleSetDeferred.erase(guid);
     std::erase_if(_statMismatchLogged, [guid](auto const& key) { return std::get<0>(key) == guid; });
 }
 
@@ -1502,9 +1617,13 @@ bool BotGearMgr::IsRoleLegal(ItemTemplate const* proto, uint32 specId, uint8 lev
     if (typeKey.empty())
         return false;
 
+    // Item 1123: a weapon / off hand of another main stat is not the spec's, whatever its type.
+    if (HandStatRefused(proto, specId))
+        return false;
+
     auto limitItr = rulesetItr->second.ItemTypeLimits.find(typeKey);
     if (limitItr == rulesetItr->second.ItemTypeLimits.end())
-        return false;
+        return IsAnySpecTypeKey(typeKey);
 
     if (limitItr->second > 0.0f && float(level) < limitItr->second)
         return false;
@@ -1654,6 +1773,16 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
         return 0;
     }
 
+    // Item 1123: a generated bot that cannot change its gear right now is not given
+    // a set the swap would refuse; it is seated with the role, so `UpdateBot`
+    // provisions it at the first scan the blocker has cleared.
+    if (char const* blocker = GearChangeBlocker(bot))
+    {
+        BotEvent("Items", "gear", "role_set_deferred").Bot(bot).Str("role", lfg::GetRolesString(lfgRole))
+            .UInt("spec", specId).Str("why", blocker).Emit();
+        return 0;
+    }
+
     return ProvisionSpecSet(bot, specId, lfgRole, std::vector<uint8>());
 }
 
@@ -1677,6 +1806,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
 
     // Item 834: the pass's one `Items.gear.role_set` row, and one `Items.gear.role_piece` row per generated piece that
     // did not end up worn (or a worn piece kept over a generated one).
+    uint32 belowBandPicks = 0;
     auto emitSet = [&](char const* result, bool shieldTank, uint32 picked, uint32 scanned, uint32 scored, uint32 carried,
         uint32 scaledUp, uint32 levelScaling, uint32 wornBetter, uint32 conjured, uint32 equipped, uint32 dropped)
     {
@@ -1684,7 +1814,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             .Str("result", result).UInt("picks", picked).UInt("scanned", scanned).UInt("scored", scored)
             .UInt("carried", carried).UInt("scaled_up", scaledUp).UInt("level_scaling", levelScaling)
             .UInt("worn_better", wornBetter).UInt("conjured", conjured).UInt("equipped", equipped).UInt("dropped", dropped)
-            .Emit();
+            .UInt("below_band", belowBandPicks).Emit();
     };
     auto emitPiece = [&](uint32 item, uint8 slot, char const* outcome, BotGearVerdict const* verdict, std::string_view why)
     {
@@ -1719,22 +1849,30 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     // with the existing ScoreItem; the best score per slot wins, ties by level
     // and then entry, so the set is deterministic (two warriors of the same class
     // and level get the same set - no dice, unlike the reference's random pool).
+    // Rings and trinkets fill two slots each: the two best distinct pieces
+    // (item 1123), the second under FINGER2 / TRINKET2.
     struct Pick
     {
         uint32 Entry = 0;
         uint32 RequiredLevel = 0;
         uint32 Quality = 0;
         float Score = 0.0f;
+        uint32 Band = 0;
+        uint32 LimitCategory = 0;
     };
     std::map<uint8, Pick> picks;
 
     // The level band: the item must be wearable now, and within the window below
     // the bot's level, so the set is level-appropriate instead of a level-1 item
-    // that happens to size up. A special-mode piece is never in it.
-    auto inBand = [&](ItemTemplate const* proto)
+    // that happens to size up. A slot the band offers nothing for (no agility
+    // two-hander between 17 and 22 for a Guardian, no trinket without a
+    // profession) takes the best piece of the nearest lower band instead
+    // (item 1123): band n holds required levels (level - (n+1) * window, level - n * window].
+    // A special-mode piece is never in any band.
+    auto qualifies = [&](ItemTemplate const* proto)
     {
         int32 const requiredLevel = proto->GetBaseRequiredLevel();
-        if (requiredLevel <= 0 || requiredLevel > int32(level) || requiredLevel <= int32(level) - int32(window))
+        if (requiredLevel <= 0 || requiredLevel > int32(level))
             return false;
 
         uint32 const quality = proto->GetQuality();
@@ -1746,15 +1884,24 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     uint32 carried = 0;
     uint32 scaledUp = 0;
     uint32 levelScaling = 0;
+    uint32 belowBand = 0;
+
+    struct Candidate
+    {
+        ItemTemplate const* Proto;
+        uint32 Band;
+        bool Carried;
+    };
+    std::map<uint8, std::vector<Candidate>> pool;
 
     for (auto const& storeEntry : sObjectMgr->GetItemTemplateStore())
     {
         ItemTemplate const* proto = &storeEntry.second;
-        if (!inBand(proto))
+        if (!qualifies(proto))
             continue;
 
         int32 const requiredLevel = proto->GetBaseRequiredLevel();
-        uint32 const quality = proto->GetQuality();
+        uint32 const band = uint32(int32(level) - requiredLevel) / window;
 
         // Class restriction (a warrior-only plate piece for a warrior) and the
         // profession-gated items (an item with a skill requirement is not loot).
@@ -1764,10 +1911,13 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (proto->GetRequiredSkill() || proto->GetRequiredSpell() || proto->GetRequiredReputationFaction())
             continue;
 
-        ++scanned;
+        if (band == 0)
+            ++scanned;
 
         // The type has to be the role's business: the Zygor key of the item must
-        // be one this role spec's ruleset lists (and not expired).
+        // be one this role spec's ruleset lists (and not expired), or one every
+        // spec wears (neck, ring, trinket, cloak); a weapon or off hand carries
+        // the spec's main stat (item 1123).
         if (!IsRoleLegal(proto, specId, level))
             continue;
 
@@ -1805,60 +1955,123 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         }
 
         // A piece the bot already carries is never conjured: the pass is
-        // idempotent, and a re-provision cannot litter the bags.
-        if (bot->GetItemCount(proto->GetId(), true))
-        {
+        // idempotent, and a re-provision cannot litter the bags. It still fills
+        // its band, so a carried piece is not answered with a lower-band one.
+        bool const isCarried = bot->GetItemCount(proto->GetId(), true) != 0;
+        if (isCarried && band == 0)
             ++carried;
-            continue;
+
+        pool[slot].push_back(Candidate{ proto, band, isCarried });
+    }
+
+    // Score the pool one band at a time per slot, starting with the bot's own
+    // band, until the slot has its piece (two for rings and trinkets): a lower
+    // band is only probed for a slot the higher ones left empty.
+    for (auto& [slot, cands] : pool)
+    {
+        std::stable_sort(cands.begin(), cands.end(),
+            [](Candidate const& a, Candidate const& b) { return a.Band < b.Band; });
+
+        bool const paired = slot == EQUIPMENT_SLOT_FINGER1 || slot == EQUIPMENT_SLOT_TRINKET1;
+        uint32 const need = paired ? 2 : 1;
+        std::vector<Pick> found;
+        uint32 filled = 0;
+
+        for (size_t i = 0; i < cands.size() && filled < need; )
+        {
+            uint32 const band = cands[i].Band;
+            for (; i < cands.size() && cands[i].Band == band; ++i)
+            {
+                Candidate const& cand = cands[i];
+                if (cand.Carried)
+                {
+                    ++filled;
+                    continue;
+                }
+
+                ItemTemplate const* proto = cand.Proto;
+
+                // Score it exactly as the stored item will score: the same default bonus
+                // lists and the same fixed level `Player::StoreNewItem` applies.
+                std::unique_ptr<Item> const candidate = MakeScoreProbe(proto->GetId(), ItemContext::NONE, bot, true);
+                if (!candidate)
+                    continue;
+
+                candidate->SetFixedLevel(bot);
+                uint32 const itemLevel = candidate->GetItemLevel(bot);
+                float const score = ScoreItem(candidate.get(), bot, specId);
+
+                // Only a fixed-level piece is conjured. One whose stored level follows the
+                // player's (the same two branches as `Item::GetItemLevel`: a player-level
+                // curve, or a scaling config read at the player's level) grows with the bot
+                // like an heirloom, so loot never replaces it - a Dragonflight quest reward
+                // stored at ilvl = level up to 80.
+                BonusData const* bonus = candidate->GetBonus();
+                bool const followsLevel = bonus->ItemLevelOffsetCurveId ? bonus->ScalingConfigUsesPlayerLevel
+                                                                        : bonus->PlayerLevelToItemLevelCurveId != 0;
+
+                if (followsLevel)
+                {
+                    ++levelScaling;
+                    continue;
+                }
+
+                // The band is chosen by the template's level; a piece the core stores at a
+                // higher one (a scaling curve, a bonus list) would out-gear it.
+                if (itemLevel > proto->GetBaseItemLevel())
+                {
+                    ++scaledUp;
+                    continue;
+                }
+
+                // A piece with no stat the spec weights (a trinket whose whole value is
+                // its use effect) scores 0 and is not conjured.
+                if (score <= 0.0f)
+                    continue;
+
+                ++scored;
+                ++filled;
+                found.push_back(Pick{ proto->GetId(), uint32(proto->GetBaseRequiredLevel()), proto->GetQuality(), score,
+                    band, proto->GetItemLimitCategory() });
+            }
         }
 
-        // Score it exactly as the stored item will score: the same default bonus
-        // lists and the same fixed level `Player::StoreNewItem` applies.
-        std::unique_ptr<Item> const candidate = MakeScoreProbe(proto->GetId(), ItemContext::NONE, bot, true);
-        if (!candidate)
-            continue;
-
-        candidate->SetFixedLevel(bot);
-        uint32 const itemLevel = candidate->GetItemLevel(bot);
-        float const score = ScoreItem(candidate.get(), bot, specId);
-
-        // Only a fixed-level piece is conjured. One whose stored level follows the
-        // player's (the same two branches as `Item::GetItemLevel`: a player-level
-        // curve, or a scaling config read at the player's level) grows with the bot
-        // like an heirloom, so loot never replaces it - a Dragonflight quest reward
-        // stored at ilvl = level up to 80.
-        BonusData const* bonus = candidate->GetBonus();
-        bool const followsLevel = bonus->ItemLevelOffsetCurveId ? bonus->ScalingConfigUsesPlayerLevel
-                                                                : bonus->PlayerLevelToItemLevelCurveId != 0;
-
-        if (followsLevel)
+        std::sort(found.begin(), found.end(), [](Pick const& a, Pick const& b)
         {
-            ++levelScaling;
-            continue;
-        }
+            if (a.Band != b.Band)
+                return a.Band < b.Band;
+            if (a.Score != b.Score)
+                return a.Score > b.Score;
+            if (a.RequiredLevel != b.RequiredLevel)
+                return a.RequiredLevel > b.RequiredLevel;
+            return a.Entry < b.Entry;
+        });
 
-        // The band is chosen by the template's level; a piece the core stores at a
-        // higher one (a scaling curve, a bonus list) would out-gear it.
-        if (itemLevel > proto->GetBaseItemLevel())
+        if (found.empty())
+            continue;
+
+        picks[slot] = found[0];
+        if (found[0].Band)
+            ++belowBand;
+
+        if (!paired)
+            continue;
+
+        // The second ring / trinket: the best other entry that the first does not
+        // lock out (a shared limit category is unique-equipped between them).
+        for (size_t j = 1; j < found.size(); ++j)
         {
-            ++scaledUp;
-            continue;
-        }
+            if (found[j].Entry == found[0].Entry
+                || (found[0].LimitCategory && found[j].LimitCategory == found[0].LimitCategory))
+                continue;
 
-        if (score <= 0.0f)
-            continue;
-
-        ++scored;
-
-        auto pickItr = picks.find(slot);
-        if (pickItr == picks.end() || score > pickItr->second.Score
-            || (score == pickItr->second.Score && uint32(requiredLevel) > pickItr->second.RequiredLevel)
-            || (score == pickItr->second.Score && uint32(requiredLevel) == pickItr->second.RequiredLevel
-                && proto->GetId() < pickItr->second.Entry))
-        {
-            picks[slot] = Pick{ proto->GetId(), uint32(requiredLevel), quality, score };
+            picks[slot == EQUIPMENT_SLOT_FINGER1 ? uint8(EQUIPMENT_SLOT_FINGER2) : uint8(EQUIPMENT_SLOT_TRINKET2)] = found[j];
+            if (found[j].Band)
+                ++belowBand;
+            break;
         }
     }
+    belowBandPicks = belowBand;
 
     // (e) real loot > generated: a generated piece never pushes out worn gear of a
     // *better* quality (a common piece must not displace an uncommon one - "never
@@ -1875,8 +2088,11 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             continue;
         }
 
+        // Item 1123: only a piece the role could wear is protected. A worn weapon of
+        // another main stat (or a type the spec does not list) is not "real loot" for
+        // this role, whatever its quality: the swap scores it 0 and takes the pick.
         ItemTemplate const* wornProto = worn->GetTemplate();
-        if (wornProto && wornProto->GetQuality() > pickItr->second.Quality)
+        if (wornProto && wornProto->GetQuality() > pickItr->second.Quality && IsRoleLegal(wornProto, specId, level))
         {
             emitPiece(worn->GetEntry(), pickItr->first, "worn_kept", nullptr,
                 Trinity::StringFormat("worn quality {} beats the generated item {}'s {}", wornProto->GetQuality(),
