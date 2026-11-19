@@ -8,6 +8,10 @@
 # (`.bots enemycast <tank> <entry> 0`, 30 s despawn); each tank hurt 3%/s for 25 s.
 L=$1; M=$2; X=$3; Y=$4; Z=$5; E=$6; N=${7:-3}
 C=/home/accoleon/wowmidnight/stacks/active/slice-i1073/tree/docs/evidence/melee-healer-1073/con.sh
+# A grouped bot's leveling route still runs between pulls and stops (logging the bot out) when its step cannot
+# progress from inside the instance: log every member in again first (a no-op when online).
+$C "bots login Halsey" "bots login Lumira" "bots login Waylen" "bots login Wgwarr" "bots login Jayson" "bots login Wgmage" | grep -v "already"
+cd /home/accoleon/wowmidnight && tools/observe/observe slice-i1073 wait --online Halsey,Lumira,Waylen,Wgwarr,Jayson,Wgmage --timeout 60 || exit 1
 HX=$(awk "BEGIN{print $X-3}"); HY=$(awk "BEGIN{print $Y-3}"); MX=$(awk "BEGIN{print $X+3}")
 cmds=()
 for p in "Halsey Lumira Waylen" "Wgwarr Jayson Wgmage"; do
