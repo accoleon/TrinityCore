@@ -991,6 +991,10 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         return;
     }
 
+    // Item 1099: a run with no tank can never pull; past its bound it is left.
+    if (UpdateTankless(bot, run, now))
+        return;
+
     // Roadmap item 367: a nav-link hop owns the tick while it is in flight - the
     // straight spline is re-emitted, the march's own point moves are held off,
     // and the hop ends on arrival at the far mouth or on its deadline. It sits
@@ -1424,6 +1428,71 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
     // the run left is its own: a full clear and the finder's completion are not the
     // same thing and the summary must say which one happened.
     sBotLfgMgr->QueueLeaveDungeonRun(groupGuid, members, EndedReason(run));
+}
+
+namespace
+{
+    /// Item 1099: how long an all-bot run may have no tank before it is left.
+    constexpr uint32 BOT_DUNGEON_TANKLESS_SECONDS = 60;
+}
+
+bool BotDungeonMgr::UpdateTankless(Player* bot, Run& run, uint32 now)
+{
+    Group* const group = bot->GetGroup();
+    if (!group || run.Ending || run.EndWritten || GroupHasRealPlayer(group))
+    {
+        run.TanklessSinceMs = 0;
+        return false;
+    }
+
+    // Any member of the group, on any map, dead or alive: a tank that died or stands
+    // outside is still the party's tank (the wipe policy owns that), one that logged
+    // out or respecced is not.
+    std::vector<ObjectGuid> present;
+    std::string roster;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member)
+            continue;
+
+        if (sBotLfgMgr->IsPartyTank(member))
+        {
+            run.TanklessSinceMs = 0;
+            return false;
+        }
+
+        if (member->IsInWorld() && member->GetMapId() == run.MapId)
+            present.push_back(member->GetGUID());
+        if (!roster.empty())
+            roster.append(", ");
+        roster.append(Trinity::StringFormat("{} ({}, role {})", member->GetName(),
+            BotRotationMgr::GetSpecName(uint32(member->GetPrimarySpecialization())),
+            uint32(sBotLfgMgr->GetRole(member->GetGUID()))));
+    }
+
+    if (!run.TanklessSinceMs)
+    {
+        run.TanklessSinceMs = now ? now : 1;
+        return false;
+    }
+
+    if (getMSTimeDiff(run.TanklessSinceMs, now) < BOT_DUNGEON_TANKLESS_SECONDS * 1000u || present.empty())
+        return false;
+
+    std::string const why = Trinity::StringFormat(
+        "the run stood down with no tank: no member of the party has been its tank for {:.0f} s (bound {} s) - {} of {} member(s) on map {}: {}",
+        getMSTimeDiff(run.TanklessSinceMs, now) / 1000.0f, BOT_DUNGEON_TANKLESS_SECONDS, present.size(),
+        uint32(group->GetMembersCount()), run.MapId, roster);
+
+    run.EndedBy = "tankless";
+    WriteRunEnd(run, why, bot);
+
+    // The run's existing exit, as the wipe bound and the human leash take it: out of
+    // the finder group and the instance, the bots back onto their own routes and free
+    // to queue. `run` must not be touched after this call.
+    sBotLfgMgr->QueueLeaveDungeonRun(run.Group, present, why);
+    return true;
 }
 
 bool BotDungeonMgr::MemberStillInRun(Player* member, Run const& run) const

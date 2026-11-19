@@ -28,6 +28,7 @@
 #include "CharacterCache.h"
 #include "Config.h"
 #include "DB2Stores.h"
+#include "DatabaseEnv.h"
 #include "Group.h"
 #include "GroupMgr.h"
 #include "LFGMgr.h"
@@ -859,6 +860,11 @@ void BotLfgMgr::RestoreAfterLfg(Player* bot, ObjectGuid guid, std::string const&
     if (assigned == _assignment.end() || !bot)
         return;
 
+    // Item 1099: a seat a shutdown kept is consumed here - the restore below is the
+    // one its row was waiting for (a combat-parked spec half lives on in memory).
+    if (_seatRows.count(guid))
+        DropSavedSeat(guid);
+
     // Item 518: the spec half. Parked when the bot is in combat (the callers erase
     // the assignment right after this returns).
     if (uint32 const specId = assigned->second.RestoreSpecId)
@@ -881,10 +887,67 @@ void BotLfgMgr::RestoreAfterLfg(Player* bot, ObjectGuid guid, std::string const&
         .UInt("era_from", current).UInt("era_to", movedFrom).Str("era_to_name", EraNameOfRecord(movedFrom)).Emit();
 }
 
+void BotLfgMgr::LoadSavedSeats()
+{
+    _savedSeatsLoaded = true;
+    QueryResult result = CharacterDatabase.Query("SELECT guid, role, dungeon_id, self_queue, restore_spec_id, restore_era_record_id FROM bot_lfg_seat_restore");
+    if (!result)
+        return;
+
+    do
+    {
+        Field* fields = result->Fetch();
+        ObjectGuid const guid = ObjectGuid::Create<HighGuid::Player>(fields[0].GetUInt64());
+        Assignment seat;
+        seat.Role = fields[1].GetUInt8();
+        seat.DungeonId = fields[2].GetUInt32();
+        seat.SelfQueue = fields[3].GetUInt8() != 0;
+        seat.RestoreSpecId = fields[4].GetUInt32();
+        seat.RestoreEraRecordId = fields[5].GetUInt32();
+        _savedSeats[guid] = seat;
+        _seatRows.insert(guid);
+    } while (result->NextRow());
+}
+
+void BotLfgMgr::AdoptSavedSeat(Player* bot)
+{
+    std::map<ObjectGuid, Assignment>::iterator saved = _savedSeats.find(bot->GetGUID());
+    if (saved == _savedSeats.end())
+        return;
+
+    ObjectGuid const guid = bot->GetGUID();
+    Assignment const seat = saved->second;
+    _savedSeats.erase(saved);
+
+    // The seat the shutdown kept becomes the bot's assignment again: the role answers
+    // `GetRole` / `IsPartyTank` for the run the core restored (`lfg_data` holds no
+    // roles), and the pending restore is put back by `RestoreAfterLfg` when the bot
+    // leaves the finder - at once, on the `UpdateBot` step below, when the run did
+    // not come back.
+    if (!_assignment.count(guid))
+        _assignment[guid] = seat;
+
+    Group const* group = bot->GetGroup();
+    GroupRow("finder", "queue", bot, seat.DungeonId).Str("result", "seat_adopted").Str("why", "login after a shutdown that kept the seat")
+        .Str("lfg_state", LfgStateNameText(uint8(sLFGMgr->GetState(guid)))).Bool("in_group", group != nullptr)
+        .Str("role", lfg::GetRolesString(seat.Role)).UInt("spec", uint32(bot->GetPrimarySpecialization()))
+        .UInt("restore_spec", seat.RestoreSpecId).UInt("restore_era", seat.RestoreEraRecordId).Emit();
+}
+
+void BotLfgMgr::DropSavedSeat(ObjectGuid guid)
+{
+    _seatRows.erase(guid);
+    _savedSeats.erase(guid);
+    CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM bot_lfg_seat_restore WHERE guid = {}", guid.GetCounter()).c_str());
+}
+
 void BotLfgMgr::UpdateBot(Player* bot)
 {
     if (!bot || !bot->IsInWorld())
         return;
+
+    // Item 1099: a seat the last shutdown kept, first, so the restore below reads it.
+    AdoptSavedSeat(bot);
 
     // Put back a timeline a wait fill moved - as soon as, and only when, the bot is
     // out of the finder's hands. The era gate is read at the join and the finder
@@ -983,6 +1046,9 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
 
     if (bots.empty())
         return;
+
+    if (!_savedSeatsLoaded)
+        LoadSavedSeats();
 
     for (Player* bot : bots)
         UpdateBot(bot);
@@ -4581,7 +4647,7 @@ std::vector<BotLfgFillPlan> BotLfgMgr::GetHumanPlans()
     return plans;
 }
 
-void BotLfgMgr::StopBot(ObjectGuid guid)
+void BotLfgMgr::StopBot(ObjectGuid guid, bool shutdown)
 {
     // A logging-out bot leaves the finder (the finder drops a logged-out player
     // itself), so a timeline a wait fill moved goes back now: the logout is what
@@ -4594,10 +4660,35 @@ void BotLfgMgr::StopBot(ObjectGuid guid)
         // Item 518: the spec restore is not parked at a logout - the tables below
         // drop a parked one with the bot. `WorldSession::LogoutPlayer` ends the
         // bot's fights anyway; ending them first lets `TakeSpecialization` run.
-        if (GetPendingRestoreSpec(guid) && bot->IsInCombat())
-            bot->CombatStop();
+        // Item 1099: a shutdown of the worldserver is not the bot leaving its run - the
+        // core saves the run (`lfg_data`) and puts the party back into it at the next
+        // boot, but not the seats. A bot inside the run keeps its seat spec and era, and
+        // the seat with its pending restore is saved for its next login
+        // (`AdoptSavedSeat`); restored here, the run would come back with no tank.
+        uint8 const lfgState = uint8(sLFGMgr->GetState(guid));
+        std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+        if (shutdown && assigned != _assignment.end()
+            && (lfgState == lfg::LFG_STATE_DUNGEON || lfgState == lfg::LFG_STATE_FINISHED_DUNGEON))
+        {
+            Assignment const& seat = assigned->second;
+            // Synchronous: the shutdown closes the database right after the logouts.
+            CharacterDatabase.DirectExecute(Trinity::StringFormat(
+                "REPLACE INTO bot_lfg_seat_restore (guid, role, dungeon_id, self_queue, restore_spec_id, restore_era_record_id) "
+                "VALUES ({}, {}, {}, {}, {}, {})", guid.GetCounter(), uint32(seat.Role), seat.DungeonId, seat.SelfQueue ? 1 : 0,
+                seat.RestoreSpecId, seat.RestoreEraRecordId).c_str());
+            _seatRows.insert(guid);
+            GroupRow("finder", "queue", bot, seat.DungeonId).Str("result", "seat_kept").Str("why", "shutdown")
+                .Str("lfg_state", LfgStateNameText(lfgState)).Str("role", lfg::GetRolesString(seat.Role))
+                .UInt("spec", uint32(bot->GetPrimarySpecialization())).UInt("restore_spec", seat.RestoreSpecId)
+                .UInt("restore_era", seat.RestoreEraRecordId).Emit();
+        }
+        else
+        {
+            if (GetPendingRestoreSpec(guid) && bot->IsInCombat())
+                bot->CombatStop();
 
-        RestoreAfterLfg(bot, guid, "it is logging out");
+            RestoreAfterLfg(bot, guid, "it is logging out");
+        }
 
         // A restore parked by an earlier exit (the bot left the finder mid-fight).
         if (std::map<ObjectGuid, uint32>::const_iterator deferred = _deferredSpecRestore.find(guid);

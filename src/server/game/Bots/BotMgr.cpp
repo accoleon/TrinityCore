@@ -1888,7 +1888,7 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
     BotLootMgr::StopBot(guid);
     sBotTravelMgr->StopBot(guid);
     sBotArchaeologyMgr->StopBot(guid);
-    sBotLfgMgr->StopBot(guid);
+    sBotLfgMgr->StopBot(guid, std::string_view(reason) == "shutdown");
     sBotDungeonMgr->StopBot(guid);
 
     // After `BotLfgMgr::StopBot`: its spec restore (item 518) has run, so the roster
