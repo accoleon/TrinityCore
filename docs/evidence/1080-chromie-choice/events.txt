@@ -1,0 +1,35 @@
+name | chromie_choice | picked_51901 | spell_16 | chosen | choice_refused | entered | df_jump | df_next_run5
+Zora | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+Zore | 1 | 1 | 1 | 1 | 0 | 0 | 1 | 0
+Zorf | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+id | run_id | utc | name | feature | type | payload
+5672 | 4 | 18:06:04 | Zore | selection | chromie | {"what":"selection_spell","spell":832115,"record":0}
+5673 | 4 | 18:06:04 | Zore | selection | chromie | {"what":"present_visual","spell":335595}
+5674 | 4 | 18:06:04 | Zore | selection | chromie_time | {"expansion":0,"offline":false}
+5699 | 4 | 18:06:05 | Zorf | selection | chromie | {"what":"selection_spell","spell":832115,"record":0}
+5700 | 4 | 18:06:05 | Zorf | selection | chromie | {"what":"present_visual","spell":335595}
+5701 | 4 | 18:06:05 | Zorf | selection | chromie_time | {"expansion":0,"offline":false}
+6074 | 4 | 18:06:34 | Zore | cursor | staged | {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","step":0,"step_order":0,"cleared_stop":false,"restage":false}
+6351 | 4 | 18:06:52 | Zorf | cursor | staged | {"guide":"Leveling Guides\\Starter Guides\\Exile's Reach","step":382,"step_order":226,"cleared_stop":false,"restage":false}
+6403 | 4 | 18:06:58 | Zore | selection | refused | {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","reason":"condition_valid_false","detail":"alt 0: chromie_time 5"}
+6404 | 4 | 18:06:58 | Zore | cursor | dropped | {"step":-1,"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","cursor_step":2,"reason":"condition_valid_false"}
+6408 | 4 | 18:06:58 | Zore | selection | selected | {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":68,"via":"chromie_time_choice","from":"select","record":16,"level":10,"map":0}
+6409 | 4 | 18:06:58 | Zore | selection | selected | {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":68}
+6414 | 4 | 18:06:59 | Zore | step | jump | {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","zygor_step":0,"ord":0,"why":"step completed","label":"Chromie_Time_Start","from_step":2,"to_step":2,"target_guide":"","detail":""}
+6644 | 4 | 18:07:46 | Zorf | selection | selected | {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":68,"via":"chromie_time_choice","from":"next","record":16,"level":10,"map":2444}
+6646 | 4 | 18:07:46 | Zorf | selection | selected | {"step":0,"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","steps":898,"via":"next_guide","travelling":true,"next_map":0,"jump":"","jump_guide":""}
+6812 | 4 | 18:08:12 | Zore | interact | gossip | {"step":4,"entry":167032,"guid":"Creature-0-1-0-0-167032-00000006CE","quest":0,"result":"picked","kind":"chromie_time","gossip_option_id":51901,"menu":25426,"option_text":"|cFF0000FF(Recommended)|r Select a timeline."}
+6813 | 4 | 18:08:12 | Zore | selection | chromie | {"what":"selection_spell","spell":1153218,"record":16}
+6814 | 4 | 18:08:12 | Zore | selection | chromie | {"what":"timeline_visual","spell":452212,"record":16}
+6815 | 4 | 18:08:12 | Zore | selection | chromie | {"what":"intro_quest_offered","quest":65436,"title":"The Dragon Isles Await"}
+6816 | 4 | 18:08:12 | Zore | selection | chromie | {"what":"chosen","record":16,"era":"df","result":"ok","npc":167032,"level":10,"timeline":16}
+6818 | 4 | 18:08:13 | Zore | step | jump | {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","zygor_step":3,"ord":8,"why":"condition","label":"Dragonflight","from_step":5,"to_step":68,"target_guide":"Leveling Guides\\Dragonflight (10-70)\\Story Campaigns\\Intro & The Waking Shores (Story Only)","detail":"alt 0: chromie_time 16 (timeline 16)"}
+6821 | 4 | 18:08:13 | Zore | selection | selected | {"step":0,"guide":"Leveling Guides\\Dragonflight (10-70)\\Story Campaigns\\Intro & The Waking Shores (Story Only)","steps":506,"via":"next_guide","travelling":false,"next_map":0,"jump":"taken","jump_guide":"Leveling Guides\\Dragonflight (10-70)\\Story Campaigns\\Intro & The Waking Shores (Story Only)"}
+7604 | 5 | 18:09:39 | Zorf | cursor | staged | {"guide":"Leveling Guides\\Starter Guides\\Exile's Reach","step":382,"step_order":226,"cleared_stop":false,"restage":false}
+7620 | 5 | 18:09:41 | Zorf | selection | selected | {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":68,"via":"chromie_time_choice","from":"next","record":16,"level":10,"map":2444}
+7621 | 5 | 18:09:41 | Zorf | selection | selected | {"step":0,"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":68,"via":"next_guide","travelling":true,"next_map":0,"jump":"","jump_guide":""}
+8163 | 5 | 18:10:44 | Zora | cursor | staged | {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","step":0,"step_order":0,"cleared_stop":false,"restage":false}
+8201 | 5 | 18:10:47 | Zora | selection | refused | {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","reason":"condition_valid_false","detail":"alt 0: chromie_time 5"}
+8202 | 5 | 18:10:47 | Zora | cursor | dropped | {"step":-1,"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","cursor_step":0,"reason":"condition_valid_false"}
+8250 | 5 | 18:10:47 | Zora | selection | selected | {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","steps":898,"via":"level_match","level":30,"map":2444,"content_min":10,"band_min":10,"band_max":70,"skipped_content_above":1,"skipped_prereq":0,"skipped_unreachable":0}
+8251 | 5 | 18:10:47 | Zora | selection | selected | {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","steps":898}
