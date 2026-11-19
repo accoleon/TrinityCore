@@ -1,0 +1,100 @@
+== parties
+  Party-0-000000000007 ['Dphunta', 'Dpmagea', 'Dproguea', 'Hldpriesta', 'Tkmonk']
+  Party-0-000000000008 ['Dphuntb', 'Dpmageb', 'Dprogueb', 'Hldpriestb', 'Tkwarr']
+  Party-0-000000000009 ['Dphuntc', 'Dpmagec', 'Dproguec', 'Hldpriestc', 'Tkpala']
+  Party-0-00000000000A ['Dphuntd', 'Dpmaged', 'Dprogued', 'Hldpriestd', 'Tkdk']
+  Party-0-00000000000B ['Dphunte', 'Dpmagee', 'Dproguee', 'Hldprieste', 'Tkdruid']
+  Party-0-00000000000C ['Dphuntf', 'Dpmagef', 'Dproguef', 'Hldpriestf', 'Tkdh']
+
+=== Tkmonk (Brewmaster 268) + Hldpriesta groups ['Party-0-000000000007']
+  (a) kills/deaths/wipes: {'kills': 34}
+  (b) heal casts 28: {'PW:Shield': 16, 'Flash Heal': 6, 'Penance': 5, 'PW:Radiance': 1}
+      damage casts 74: {'Smite': 38, 'SW:Pain': 16, 'Penance': 14, 'Mind Blast': 6}
+  (c) damage casts within 3 s of a heal on a member <70%: 3/74
+  (d) damage casts with no Atonement source in prior 15 s: 3; covered by a source on the tank: 71; on others only: 0
+  (e) ally Penance: heal.cast decisions 5, rotation casts 5 ({'cast_unverified': 5}), target-hp-rose at next read within 8 s 1/3; cast_refused(47540, any target) 0 {}; targets {'Dphunta': 1, 'Tkmonk': 4}
+      17 on tank: 15 (aura true: 15)
+  (f) priest reads on tank at 28 heal casts: mean damage rate 4.91 %hp/s, mean heal rate 3.33 %hp/s
+      hp rise summed over verified heal casts on the tank: 10382
+  (g) mana (of 2250): start 2250 (100%), lowest in hall 2193 (97%), at hall end 2193 (97%); hall end = tank first event at x >= 120.0 at +18s; last cast overall 2236 (99%)
+  (h) VERDICT: wipes in hall 0, start full True, hall reached True, end mana >20% True -> PASS
+      cast_refused by result (all spells): {'SPELL_FAILED_MOVING': 4}
+      priest deaths 0
+
+=== Tkwarr (Protection Warrior 73) + Hldpriestb groups ['Party-0-000000000008']
+  (a) kills/deaths/wipes: {'kills': 31}
+  (b) heal casts 18: {'PW:Shield': 15, 'Flash Heal': 2, 'PW:Radiance': 1}
+      damage casts 100: {'Smite': 45, 'SW:Pain': 25, 'Penance': 21, 'Mind Blast': 9}
+  (c) damage casts within 3 s of a heal on a member <70%: 1/100
+  (d) damage casts with no Atonement source in prior 15 s: 7; covered by a source on the tank: 93; on others only: 0
+  (e) ally Penance: heal.cast decisions 0, rotation casts 0 ({}), target-hp-rose at next read within 8 s 0/0; cast_refused(47540, any target) 1 {'SPELL_FAILED_LINE_OF_SIGHT': 1}; targets {}
+      17 on tank: 15 (aura true: 15)
+  (f) priest reads on tank at 18 heal casts: mean damage rate 1.86 %hp/s, mean heal rate 0.93 %hp/s
+      hp rise summed over verified heal casts on the tank: 6444
+  (g) mana (of 2250): start 2250 (100%), lowest in hall 2089 (93%), at hall end 2234 (99%); hall end = tank first event at x >= 120.0 at +105s; last cast overall 2228 (99%)
+  (h) VERDICT: wipes in hall 0, start full True, hall reached True, end mana >20% True -> PASS
+      cast_refused by result (all spells): {'SPELL_FAILED_MOVING': 4, 'SPELL_FAILED_LINE_OF_SIGHT': 2}
+      priest deaths 0
+
+=== Tkpala (Protection Paladin 66) + Hldpriestc groups ['Party-0-000000000009']
+  (a) kills/deaths/wipes: {'kills': 31, 'deaths': 3, 'wipes_detected': 1}
+    wipe t=1795127414757 n=1: Tkpala(att 16, by Shifty Thief, mana 100), Hldpriestc(att 16, by Vicious Thug, mana 87)
+  (b) heal casts 49: {'PW:Shield': 17, 'Penance': 16, 'Flash Heal': 16}
+      damage casts 60: {'Smite': 27, 'SW:Pain': 21, 'Mind Blast': 6, 'Penance': 6}
+  (c) damage casts within 3 s of a heal on a member <70%: 18/60
+  (d) damage casts with no Atonement source in prior 15 s: 1; covered by a source on the tank: 59; on others only: 0
+  (e) ally Penance: heal.cast decisions 16, rotation casts 16 ({'cast_unverified': 16}), target-hp-rose at next read within 8 s 4/6; cast_refused(47540, any target) 1 {'SPELL_FAILED_LINE_OF_SIGHT': 1}; targets {'Hldpriestc': 2, 'Tkpala': 12, 'Dphuntc': 1, 'Dproguec': 1}
+      17 on tank: 15 (aura true: 15)
+  (f) priest reads on tank at 41 heal casts: mean damage rate 6.49 %hp/s, mean heal rate 4.21 %hp/s
+      hp rise summed over verified heal casts on the tank: 26257
+  (g) mana (of 2250): start 2250 (100%), lowest in hall 2013 (89%), at hall end 2013 (89%); hall end = tank first event at x >= 120.0 at +53s; last cast overall 2130 (95%)
+  (h) VERDICT: wipes in hall 0, start full True, hall reached True, end mana >20% True -> PASS
+      cast_refused by result (all spells): {'SPELL_FAILED_LINE_OF_SIGHT': 4, 'SPELL_FAILED_MOVING': 2}
+      priest deaths 1
+
+=== Tkdk (Blood DK 250) + Hldpriestd groups ['Party-0-00000000000A']
+  (a) kills/deaths/wipes: {'kills': 35}
+  (b) heal casts 18: {'PW:Shield': 15, 'Penance': 3}
+      damage casts 77: {'Smite': 36, 'SW:Pain': 21, 'Penance': 15, 'Mind Blast': 5}
+  (c) damage casts within 3 s of a heal on a member <70%: 1/77
+  (d) damage casts with no Atonement source in prior 15 s: 3; covered by a source on the tank: 74; on others only: 0
+  (e) ally Penance: heal.cast decisions 3, rotation casts 3 ({'cast_unverified': 3}), target-hp-rose at next read within 8 s 0/0; cast_refused(47540, any target) 0 {}; targets {'Dphuntd': 2, 'Tkdk': 1}
+      17 on tank: 14 (aura true: 14)
+  (f) priest reads on tank at 15 heal casts: mean damage rate 3.82 %hp/s, mean heal rate 2.11 %hp/s
+      hp rise summed over verified heal casts on the tank: 319
+  (g) mana (of 2250): start 2250 (100%), lowest in hall 2199 (98%), at hall end 2250 (100%); hall end = tank first event at x >= 120.0 at +80s; last cast overall 2250 (100%)
+  (h) VERDICT: wipes in hall 0, start full True, hall reached True, end mana >20% True -> PASS
+      cast_refused by result (all spells): {'SPELL_FAILED_MOVING': 2, 'SPELL_FAILED_LINE_OF_SIGHT': 2}
+      priest deaths 0
+
+=== Tkdruid (Guardian Druid 104) + Hldprieste groups ['Party-0-00000000000B']
+  (a) kills/deaths/wipes: {'kills': 23}
+  (b) heal casts 28: {'PW:Shield': 17, 'Penance': 7, 'Flash Heal': 4}
+      damage casts 74: {'Smite': 34, 'SW:Pain': 19, 'Penance': 14, 'Mind Blast': 7}
+  (c) damage casts within 3 s of a heal on a member <70%: 11/74
+  (d) damage casts with no Atonement source in prior 15 s: 0; covered by a source on the tank: 74; on others only: 0
+  (e) ally Penance: heal.cast decisions 7, rotation casts 7 ({'cast_unverified': 7}), target-hp-rose at next read within 8 s 2/4; cast_refused(47540, any target) 0 {}; targets {'Tkdruid': 7}
+      17 on tank: 17 (aura true: 17)
+  (f) priest reads on tank at 28 heal casts: mean damage rate 3.41 %hp/s, mean heal rate 1.00 %hp/s
+      hp rise summed over verified heal casts on the tank: 14706
+  (g) mana (of 2250): start 2250 (100%), lowest in hall 2152 (96%), at hall end 2250 (100%); hall end = tank first event at x >= 120.0 at +71s; last cast overall 2220 (99%)
+  (h) VERDICT: wipes in hall 0, start full True, hall reached True, end mana >20% True -> PASS
+      cast_refused by result (all spells): {'SPELL_FAILED_MOVING': 3}
+      priest deaths 0
+
+=== Tkdh (Vengeance DH 581) + Hldpriestf groups ['Party-0-00000000000C']
+  (a) kills/deaths/wipes: {'kills': 29}
+  (b) heal casts 35: {'PW:Shield': 18, 'Penance': 10, 'Flash Heal': 7}
+      damage casts 60: {'Smite': 25, 'SW:Pain': 16, 'Penance': 11, 'Mind Blast': 8}
+  (c) damage casts within 3 s of a heal on a member <70%: 1/60
+  (d) damage casts with no Atonement source in prior 15 s: 1; covered by a source on the tank: 58; on others only: 1
+  (e) ally Penance: heal.cast decisions 10, rotation casts 10 ({'cast_unverified': 10}), target-hp-rose at next read within 8 s 6/7; cast_refused(47540, any target) 0 {}; targets {'Dproguef': 1, 'Tkdh': 8, 'Hldpriestf': 1}
+      17 on tank: 18 (aura true: 18)
+  (f) priest reads on tank at 34 heal casts: mean damage rate 5.68 %hp/s, mean heal rate 3.48 %hp/s
+      hp rise summed over verified heal casts on the tank: 14493
+  (g) mana (of 2250): start 2250 (100%), lowest in hall 2010 (89%), at hall end 2010 (89%); hall end = tank first event at x >= 120.0 at +44s; last cast overall 2241 (100%)
+  (h) VERDICT: wipes in hall 0, start full True, hall reached True, end mana >20% True -> PASS
+      cast_refused by result (all spells): {'SPELL_FAILED_MOVING': 3}
+      priest deaths 0
+
+POOLED {'kills': 183, 'deaths': 3, 'wipes_detected': 1} dmg casts 445 <70% within 3 s 35 no source 15
