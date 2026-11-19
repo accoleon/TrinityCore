@@ -10405,6 +10405,12 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         return true;
     }
 
+    // Item 1070: a step on another map whose way in is the guide's `|walk` chain before it is walked in from the chain's
+    // first row (RewindToWalkInChain), not routed to the portal edge's source. Before a trip is planned only.
+    if (!state.Trip.Mode && state.Step < state.Route->Steps.size()
+        && RewindToWalkInChain(bot, state, state.Route->Steps[state.Step]))
+        return false;
+
     // Give up on this guide and follow one on the bot's own map instead (the
     // pre-cross-map-travel rule): a bot must not walk after coordinates it can
     // never reach. `why` is what the ledger records, so the missing mode is
