@@ -3219,6 +3219,7 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
         float X, Y, Z;
         bool Frontal;
         uint32 MembersSeen;
+        uint32 RingOff;
         bool EnemySeen;
         uint32 Melee;
         float Straight;
@@ -3231,12 +3232,14 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
     {
         if (anchor->GetExactDist(x, y, z) > healRange || !sees(anchor, x, y, z) || picker.InTeleportTrigger(x, y, z))
             return;
-        Candidate c{ x, y, z, false, 0, false, 0, me->GetExactDist(x, y, z), current ? 0.0f : -1.0f, current };
+        Candidate c{ x, y, z, false, 0, 0, false, 0, me->GetExactDist(x, y, z), current ? 0.0f : -1.0f, current };
         Position const at(x, y, z);
         c.Frontal = enemy && enemy != anchor && enemy->HasInArc(float(2.0 * M_PI / 3.0), &at);
         for (Player* member : members)
             if (member->GetExactDist(x, y, z) <= healRange && sees(member, x, y, z))
                 ++c.MembersSeen;
+        // Whole yards off the configured ring: the 10 and 20 yd rings are fallbacks for when the ring loses sight.
+        c.RingOff = uint32(std::lround(std::fabs(anchor->GetExactDist(x, y, z) - ring)));
         c.EnemySeen = enemy && enemy->GetExactDist(x, y, z) <= healRange && sees(enemy, x, y, z);
         c.Melee = meleeOn(x, y, z);
         candidates.push_back(c);
@@ -3262,14 +3265,18 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
         }
     }
 
-    // Out of the enemy's front first, then: more members seen, the enemy seen (damage rows fill the gaps), no
-    // mob in melee, the shorter walk. Walk is the straight line until a path is calculated.
+    // Out of the enemy's front first, then: more members seen, the smaller distance off the configured ring
+    // (Bot.Heal.SpotDistance; the rings either side only win when the ring loses sight or members), the enemy
+    // seen (damage rows fill the gaps), the shorter walk, no mob in melee. Walk is the straight line until a
+    // path is calculated.
     auto better = [](Candidate const& a, Candidate const& b)
     {
         if (a.Frontal != b.Frontal)
             return !a.Frontal;
         if (a.MembersSeen != b.MembersSeen)
             return a.MembersSeen > b.MembersSeen;
+        if (a.RingOff != b.RingOff)
+            return a.RingOff < b.RingOff;
         if (a.EnemySeen != b.EnemySeen)
             return a.EnemySeen;
         // Whole yards, so walks within the same yard tie on a transitive key (`std::sort` needs a strict weak

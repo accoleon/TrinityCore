@@ -861,7 +861,7 @@ namespace BotRotationDsl
     // fields of a quantifier (`hp`, `max_hp`, ...).
     enum GateId : uint32
     {
-        G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HasPet, G_SelfDispellable, G_MapId,
+        G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HazardEscaping, G_HasPet, G_SelfDispellable, G_MapId,
         G_AoePreference, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,
         G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_AuraStacks, G_FindAura,
@@ -942,6 +942,7 @@ namespace BotRotationDsl
         { "eating",                  G_Eating,               false },
         { "drinking",                G_Drinking,             false },
         { "is_moving",               G_IsMoving,             false },
+        { "hazard_escaping",         G_HazardEscaping,       false },
         { "has_pet",                 G_HasPet,               false },
         { "self_dispellable",        G_SelfDispellable,      false, 1 },
         { "map_id",                  G_MapId,                false },
@@ -2352,6 +2353,11 @@ namespace BotRotationDsl
                 case G_Eating:              return Value::Num(sBotQuestMgr->IsEating(bot) ? 1 : 0);
                 case G_Drinking:            return Value::Num(sBotQuestMgr->IsDrinking(bot) ? 1 : 0);
                 case G_IsMoving:            return Value::Num(bot->isMoving() ? 1 : 0);
+                case G_HazardEscaping:
+                {
+                    BotAI* const hazardAi = dynamic_cast<BotAI*>(bot->GetAI());
+                    return Value::Num(hazardAi && hazardAi->IsHazardEscaping() ? 1 : 0);
+                }
                 case G_HasPet:              return Value::Num(bot->GetPet() && bot->GetPet()->IsAlive() ? 1 : 0);
                 case G_SelfDispellable:     return Value::Num(node.Args.empty() ? 0 : (HasDebuffOfType(bot, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
                 case G_MapId:               return Value::Num(int64(bot->GetMapId()));
