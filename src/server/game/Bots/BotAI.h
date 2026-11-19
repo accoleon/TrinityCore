@@ -965,8 +965,6 @@ private:
     uint32 _nextRepairCheckMs = 0;
     /// Next scheduled "sell what we do not wear" sweep (`Bot.AutoSell.Interval`).
     uint32 _nextSurplusSweepMs = 0;
-    /// Next scheduled Chromie Time check (`Bot.ChromieTime.Expansion`).
-    uint32 _nextChromieTimeCheckMs = 0;
     /// Roadmap item 323, part 2: next run of the de-stack / caster-kite sweep
     /// (`UpdateSpacing`). The reference's own 2 s cadence.
     uint32 _nextSpacingSweepMs = 0;

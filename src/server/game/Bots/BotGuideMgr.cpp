@@ -1091,10 +1091,28 @@ BotGuideRoute const* BotGuideMgr::GetNextRouteRaw(std::string const& currentKey,
 BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& currentKey,
     std::vector<std::string> const* exclude, std::string const* jumpTarget)
 {
+    // A bot that can enter a timeline and holds none picks one first: the successor (an Exile's Reach finisher's
+    // Dragonflight intro, a Classic zone guide) is content of the timeline it has not chosen yet.
+    if (bot && currentKey != CHROMIE_TIME_GUIDE_KEY)
+        if (BotGuideRoute const* chromie = SelectChromieTimeChoice(bot, exclude, "next"))
+            return chromie;
+
     BotGuideRoute const* next = jumpTarget ? LoadRoute("zygor", *jumpTarget, FactionOf(bot))
         : GetNextRouteRaw(currentKey, FactionOf(bot));
     if (!next || !bot)
         return next;
+
+    // With `Bot.ChromieTime.Expansion` off a bot picks no timeline, so a starter's `next` into the Chromie Time guide
+    // is not walked into: the bot reselects.
+    if (next->Key == CHROMIE_TIME_GUIDE_KEY && !sBotMgr->GetChromieTimePolicyExpansion())
+    {
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chromie_time_policy_off")
+            .UInt("level", bot->GetLevel()).Emit();
+        if (BotGuideRoute const* onMap = SelectRoute(bot, exclude))
+            if (onMap->Key != currentKey)
+                return onMap;
+        return nullptr;
+    }
 
     // Item 1045: a mostly-dead successor is refused only when a strict selection finds a non-dead guide
     // other than the one just finished; otherwise it is kept.
@@ -1243,10 +1261,38 @@ uint8 BotGuideMgr::FactionOf(Player const* bot)
     return bot->GetTeam() == ALLIANCE ? 1 : 2;
 }
 
+BotGuideRoute const* BotGuideMgr::SelectChromieTimeChoice(Player* bot, std::vector<std::string> const* exclude, char const* from)
+{
+    if (!bot)
+        return nullptr;
+
+    int32 const policy = sBotMgr->GetChromieTimePolicyExpansion();
+    uint8 const level = bot->GetLevel();
+    if (!policy || bot->m_activePlayerData->UiChromieTimeExpansionID != 0
+        || level < Player::ChromieTimeMinLevel || level >= Player::ChromieTimeMaxEntryLevel)
+        return nullptr;
+
+    // A bot that walked the guide and still holds no timeline (it found no Chromie, or her menu refused it) is not
+    // handed it again on the same route-end pass.
+    if (exclude && std::find(exclude->begin(), exclude->end(), CHROMIE_TIME_GUIDE_KEY) != exclude->end())
+        return nullptr;
+
+    BotGuideRoute const* route = LoadRoute("zygor", CHROMIE_TIME_GUIDE_KEY, FactionOf(bot));
+    if (!route)
+        return nullptr;
+
+    BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).UInt("steps", uint32(route->Steps.size()))
+        .Str("via", "chromie_time_choice").Str("from", from).Int("record", policy).UInt("level", level).UInt("map", bot->GetMapId()).Emit();
+    return route;
+}
+
 BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::string> const* exclude)
 {
     if (!bot)
         return nullptr;
+
+    if (BotGuideRoute const* chromie = SelectChromieTimeChoice(bot, exclude, "select"))
+        return chromie;
 
     // Item 1045: strict first; the exemption runs today's selection when only dead guides were open.
     bool deadRefused = false;

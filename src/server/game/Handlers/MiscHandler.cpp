@@ -1234,38 +1234,5 @@ void WorldSession::HandleChromieTimeSelectExpansion(WorldPackets::Misc::ChromieT
     if (!player)
         return;
 
-    // The vendor is the Chromie NPC the player is gossiping with; ExpansionID is a
-    // UIChromieTimeExpansionInfo record id, not an Expansions enum value.
-    Creature const* vendor = player->GetNPCIfCanInteractWith(chromieTimeSelectExpansion.Vendor, UNIT_NPC_FLAG_GOSSIP, UNIT_NPC_FLAG_2_NONE);
-    if (!vendor)
-        return;
-
-    // The client only packages the selection while the Chromie Time interaction the gossip
-    // option opened is still active on that exact NPC.
-    if (!player->PlayerTalkClass->GetInteractionData().IsInteractingWith(chromieTimeSelectExpansion.Vendor, PlayerInteractionType::ChromieTime))
-        return;
-
-    int32 expansionId = chromieTimeSelectExpansion.ExpansionID;
-
-    // 0 = "return to the present"; always allowed, so a character above the entry ceiling
-    // (still inside the 70..80 scaling band) can leave the timeline.
-    if (expansionId == 0)
-    {
-        player->CastChromieTimeSpell(0);
-        player->SendDirectMessage(WorldPackets::Misc::ChromieTimeSelectExpansionSuccess().Write());
-        return;
-    }
-
-    // Entry band [10, 70).
-    if (player->GetLevel() < Player::ChromieTimeMinLevel || player->GetLevel() >= Player::ChromieTimeMaxEntryLevel)
-        return;
-
-    UIChromieTimeExpansionInfoEntry const* entry = sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId));
-    if (!entry)
-        return;
-
-    player->CastChromieTimeSpell(expansionId);
-    player->OfferChromieTimeIntroQuest(expansionId);
-
-    player->SendDirectMessage(WorldPackets::Misc::ChromieTimeSelectExpansionSuccess().Write());
+    player->SelectChromieTimeExpansion(chromieTimeSelectExpansion.Vendor, chromieTimeSelectExpansion.ExpansionID);
 }
