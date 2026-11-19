@@ -5780,6 +5780,14 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
         return CrossMapTravel::Arrived;
     }
 
+    // Item 1070: the step's way in is the guide's `|walk` chain before it (RewindToWalkInChain): walked from its first row.
+    if (!state.Trip.Mode && state.Route && state.Step < state.Route->Steps.size()
+        && RewindToWalkInChain(bot, state, state.Route->Steps[state.Step]))
+    {
+        state.CrossMapActive = false;
+        return CrossMapTravel::Travelling;
+    }
+
     state.CrossMapActive = true;
     if (bot->IsBeingTeleported())
         return CrossMapTravel::Travelling;
