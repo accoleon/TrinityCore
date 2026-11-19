@@ -9392,15 +9392,29 @@ bool BotQuestMgr::RewindToWalkInChain(Player* bot, State& state, BotGuideStep co
     constexpr uint32 GAP_ROWS = 3;              // non-`|walk` rows between the chain's last row and the step
     constexpr uint32 CHAIN_ROWS = 40;
     constexpr float CHAIN_NEAR_YD = 60.0f;
-    if (!state.Route || !step.HasMapId || step.MapId == bot->GetMapId() || state.Step == 0 || !bot->IsAlive()
-        || bot->GetVehicle() || bot->GetTransport() || bot->IsBeingTeleported())
+    constexpr float WALK_CHAIN_RECHECK_YD = 30.0f;  // a bot this far from its last check's place is checked again
+    constexpr uint32 MAX_REWINDS = 3;           // rewinds to one chain start before the bot reaches the step's map
+    if (!state.Route || !step.HasMapId || state.Step == 0)
         return false;
+    if (step.MapId == bot->GetMapId())
+    {
+        if (bot->GetMapId() != state.WalkChainRewindMap)
+            state.WalkChainRewinds = 0;         // off the chain's map: the chain led in, a later way back starts a new count
+        return false;
+    }
+    if (!bot->IsAlive() || bot->GetVehicle() || bot->GetTransport() || bot->IsBeingTeleported())
+        return false;
+    // Once per step, map and place: a bot moved WALK_CHAIN_RECHECK_YD since (a graveyard, a hearth, a GM stage on the same
+    // step) is asked again, so a death in the tunnel does not send it back by the portal edge's source.
     if (state.WalkChainCheckedRoute == state.Route && state.WalkChainCheckedStep == state.Step
-        && state.WalkChainCheckedMap == bot->GetMapId())
+        && state.WalkChainCheckedMap == bot->GetMapId()
+        && bot->GetExactDist2d(state.WalkChainCheckedX, state.WalkChainCheckedY) < WALK_CHAIN_RECHECK_YD)
         return false;
     state.WalkChainCheckedRoute = state.Route;
     state.WalkChainCheckedStep = state.Step;
     state.WalkChainCheckedMap = bot->GetMapId();
+    state.WalkChainCheckedX = bot->GetPositionX();
+    state.WalkChainCheckedY = bot->GetPositionY();
     uint32 i = state.Step;
     uint32 gap = 0;
     while (i > 0 && !state.Route->Steps[i - 1].ForceWalk && gap < GAP_ROWS)
@@ -9439,6 +9453,21 @@ bool BotQuestMgr::RewindToWalkInChain(Player* bot, State& state, BotGuideStep co
         bot->GetPositionZ());
     if (!std::isfinite(nearest) || (nearest <= CHAIN_NEAR_YD && underCover))
         return false;
+    // A chain the bot never gets through (a cover test that fails on its last rows) is not walked again without end.
+    if (state.WalkChainRewindRoute != state.Route || state.WalkChainRewindStart != chainStart)
+    {
+        state.WalkChainRewindRoute = state.Route;
+        state.WalkChainRewindStart = chainStart;
+        state.WalkChainRewindMap = first.MapId;
+        state.WalkChainRewinds = 0;
+    }
+    if (state.WalkChainRewinds >= MAX_REWINDS)
+    {
+        GuideEv("cursor", "rewound", bot, state).Str("result", "refused").Str("reason", "walk_in_chain_cap").UInt("to_step", chainStart)
+            .UInt("rewinds", state.WalkChainRewinds).Real("nearest_row_yd", nearest).Bool("under_cover", underCover).Emit();
+        return false;
+    }
+    ++state.WalkChainRewinds;
     uint32 const from = state.Step;
     state.Step = chainStart;
     state.EvWhy = "rewind";
@@ -9453,7 +9482,7 @@ bool BotQuestMgr::RewindToWalkInChain(Player* bot, State& state, BotGuideStep co
     state.CursorDirty = true;
     GuideEv("cursor", "rewound", bot, state).Str("result", "rewound").Str("reason", "walk_in_chain").UInt("to_step", state.Step)
         .UInt("from_step", from).UInt("from_order", step.Order).UInt("step_map", step.MapId).UInt("chain_rows", chainEnd - chainStart)
-        .Real("nearest_row_yd", nearest).Bool("under_cover", underCover).Emit();
+        .Real("nearest_row_yd", nearest).Bool("under_cover", underCover).UInt("rewinds", state.WalkChainRewinds).Emit();
     return true;
 }
 

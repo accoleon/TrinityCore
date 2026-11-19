@@ -854,10 +854,18 @@ private:
         /// Item 508: the (route, step) whose |only/|future were last evaluated (once per entry).
         BotGuideRoute const* CondCheckedRoute = nullptr;
         uint32 CondCheckedStep = UINT32_MAX;
-        // Item 1070: RewindToWalkInChain's check, once per step entry and map (a bot ported out asks again).
+        // Item 1070: RewindToWalkInChain's last check (route, step, map, place): asked again on another step or map, or
+        // WALK_CHAIN_RECHECK_YD from that place (a graveyard, a hearth, a GM stage); and its rewinds to one chain start
+        // since the bot was last on the step's map.
         BotGuideRoute const* WalkChainCheckedRoute = nullptr;
         uint32 WalkChainCheckedStep = UINT32_MAX;
         uint32 WalkChainCheckedMap = UINT32_MAX;
+        float WalkChainCheckedX = 0.0f;
+        float WalkChainCheckedY = 0.0f;
+        BotGuideRoute const* WalkChainRewindRoute = nullptr;
+        uint32 WalkChainRewindStart = UINT32_MAX;
+        uint32 WalkChainRewindMap = UINT32_MAX;     // the chain's map (its first row's)
+        uint32 WalkChainRewinds = 0;
         /// Item 861: a completion jump chosen by Advance when the cursor left its step (applied at the next
         /// ApplyStepJumps), and the guide a fired jump names (taken by the route-end transition).
         BotGuideRoute const* PendingJumpRoute = nullptr;
@@ -1130,7 +1138,8 @@ private:
     /// on. True while that walk runs.
     bool WalkInFirst(Player* bot, State& state, BotGuideStep const& step);
     /// Item 1070: a step on another map whose way in is the guide's `|walk` chain just before it: a bot outside that map
-    /// and more than 60 yd from every row of the chain is rewound to the chain's first row. True when it rewound.
+    /// and more than 60 yd from every row of the chain (or away from its cover) is rewound to the chain's first row, at most 3 times
+    /// before it reaches the step's map. Checked again after a 30 yd move. True when it rewound.
     bool RewindToWalkInChain(Player* bot, State& state, BotGuideStep const& step);
     /// Item 1059: a satisfied `force_walk` row the rows after it still need (one of them, up to the next `force_walk`
     /// row, is not satisfied): the walk in (or out) is not skipped as done.
