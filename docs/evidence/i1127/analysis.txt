@@ -1,0 +1,76 @@
+== parties (group -> tank spec, members)
+  Party-0-000000000001 ? ['Halsey', 'Kevyn', 'Phillip', 'Tealth', 'Yves']
+  Party-0-000000000002 ? ['Dhunba', 'Dlokbc', 'Dmagbb', 'Hprib', 'Twarx']
+  Party-0-000000000003 ? ['Dhunaa', 'Dlokac', 'Dmagab', 'Hpria', 'Tdemx']
+  Party-0-000000000004 ? ['Dhunca', 'Dlokcc', 'Dmagcb', 'Hpric', 'Tpalx']
+  Party-0-000000000005 ? ['Dhunda', 'Dlokdc', 'Dmagdb', 'Hprid', 'Tdeax']
+  Party-0-000000000006 ? ['Dhunea', 'Dlokec', 'Dmageb', 'Hprie', 'Tmonx']
+  Party-0-000000000007 ? ['Dhunfa', 'Dlokfc', 'Dmagfb', 'Hprif', 'Tdrux']
+  Party-0-000000000008 Protection Warrior 73 ['Dhuyaa', 'Dloyac', 'Dmayab', 'Hprya', 'Twary']
+  Party-0-000000000009 Protection Paladin 66 ['Dhuyba', 'Dloybc', 'Dmaybb', 'Hpryb', 'Tpaly']
+  Party-0-00000000000A Blood Death Knight 250 ['Dhuyca', 'Dloycc', 'Dmaycb', 'Hpryc', 'Tdeay']
+  Party-0-00000000000B Brewmaster Monk 268 ['Dhuyda', 'Dloydc', 'Dmaydb', 'Hpryd', 'Tmony']
+  Party-0-00000000000C Guardian Druid 104 ['Dhuyea', 'Dloyec', 'Dmayeb', 'Hprye', 'Tdruy']
+  Party-0-00000000000D Vengeance Demon Hunter 581 ['Dhuyfa', 'Dloyfc', 'Dmayfb', 'Hpryf', 'Tdemy']
+
+== (1) every spec_set row of the priests (this run window)
+  Hprya 1795124342191 {"from":1452,"to":256,"from_name":"initial","to_name":"discipline","why":"roster","role":"healer","roster_roles":"T 11 / H 8 / D 36 of 55","
+  Hpryb 1795124347201 {"from":1452,"to":257,"from_name":"initial","to_name":"holy","why":"roster","role":"healer","roster_roles":"T 11 / H 10 / D 39 of 60","class
+  Hpryc 1795124352204 {"from":1452,"to":256,"from_name":"initial","to_name":"discipline","why":"roster","role":"healer","roster_roles":"T 11 / H 11 / D 41 of 63",
+  Hpryd 1795124357211 {"from":1452,"to":257,"from_name":"initial","to_name":"holy","why":"roster","role":"healer","roster_roles":"T 11 / H 12 / D 46 of 69","class
+  Hpryf 1795124367205 {"from":1452,"to":256,"from_name":"initial","to_name":"discipline","why":"roster","role":"healer","roster_roles":"T 11 / H 13 / D 49 of 73",
+  Hprye 1795124367226 {"from":1452,"to":257,"from_name":"initial","to_name":"holy","why":"roster","role":"healer","roster_roles":"T 11 / H 14 / D 49 of 74","class
+  Hprya 1795124376299 {"from":256,"to":257,"to_name":"holy","why":"gm","class_counts":"4 discipline, 6 holy"}
+  Hpryc 1795124378697 {"from":256,"to":257,"to_name":"holy","why":"gm","class_counts":"3 discipline, 7 holy"}
+  Hpryf 1795124382298 {"from":256,"to":257,"to_name":"holy","why":"gm","class_counts":"2 discipline, 8 holy"}
+  lfg_role moves of a priest: 0
+
+== (3) priest casts by spell in map 34 (cast_verified + cast_unverified), refusals by reason
+  [Protection Warrior 73] Hprya: Holy Nova 61, Smite 55, Flash Heal 49, Prayer of Mending 35, Holy Fire 28, Chastise 10, Holy Word: Serenity 9, 21562 2, Guardian Spirit 1
+     refused: 585/None x1, 2061/None x1, 14914/None x1, 88625/None x1
+  [Protection Paladin 66] Hpryb: Smite 77, Flash Heal 49, Prayer of Mending 36, Holy Fire 27, Holy Nova 26, Chastise 12, Holy Word: Serenity 7, Guardian Spirit 2, 21562 1, Holy Word: Sanctify 1
+     refused: 585/None x1, 14914/None x1, 2061/None x1, 33076/None x1
+  [Vengeance Demon Hunter 581] Hpryf: Smite 49, Holy Nova 39, Prayer of Mending 23, Holy Fire 21, Flash Heal 14, Chastise 7, Holy Word: Serenity 4, 21562 1
+     refused: 585/None x2, 589/None x2, 8092/None x2, 47540/None x1, 14914/None x1, 132157/None x1, 88625/None x1, 2061/None x1
+  [Guardian Druid 104] Hprye: Holy Nova 45, Flash Heal 40, Smite 35, Prayer of Mending 34, Holy Fire 23, Chastise 8, Holy Word: Serenity 8, 21562 1, Guardian Spirit 1
+     refused: 585/None x1, 14914/None x1, 2061/None x1
+  [Blood Death Knight 250] Hpryc: Smite 88, Prayer of Mending 35, Holy Fire 26, Holy Nova 26, Flash Heal 19, Chastise 12, Holy Word: Serenity 4, 21562 1, Guardian Spirit 1, Holy Word: Sanctify 1
+     refused: 585/None x1, 2061/None x1, 14914/None x1
+  [Brewmaster Monk 268] Hpryd: Flash Heal 96, Smite 35, Prayer of Mending 34, Holy Nova 32, Holy Fire 24, Holy Word: Serenity 15, Chastise 8, 21562 4, Guardian Spirit 2, Holy Word: Sanctify 1
+     refused: 585/None x1, 14914/None x1, 2061/None x1, 132157/None x1
+
+== (6) kills / deaths / wipes per party (all groups of the tank)
+  [Protection Warrior 73] groups ['Party-0-000000000008']: {'kills': 37, 'deaths': 4, 'wipes_detected': 1}
+  [Protection Paladin 66] groups ['Party-0-000000000009']: {'kills': 49}
+  [Vengeance Demon Hunter 581] groups ['Party-0-00000000000D']: {'kills': 40}
+  [Guardian Druid 104] groups ['Party-0-00000000000C']: {'kills': 52}
+  [Blood Death Knight 250] groups ['Party-0-00000000000A']: {'kills': 55}
+  [Brewmaster Monk 268] groups ['Party-0-00000000000B']: {'kills': 34, 'deaths': 13, 'wipes_detected': 2}
+  POOLED kills: sum 267 median 44.5 worst 34
+  POOLED deaths: sum 17 median 0.0 worst 13
+  POOLED wipes_detected: sum 3 median 0.0 worst 2
+
+== (4)/(5) per priest: damage casts while a member was last seen below 80% (heal-cast now_pct within 3 s), mana
+  [Protection Warrior 73] Hprya: damage casts 154, with a member seen <80% within 3 s: 12; mana last 2246/2250 (100%), lowest 954 (42%); mana_before at its deaths [40]
+  [Protection Paladin 66] Hpryb: damage casts 142, with a member seen <80% within 3 s: 10; mana last 2171/2250 (96%), lowest 1364 (61%); mana_before at its deaths []
+  [Vengeance Demon Hunter 581] Hpryf: damage casts 116, with a member seen <80% within 3 s: 8; mana last 2250/2250 (100%), lowest 2060 (92%); mana_before at its deaths []
+  [Guardian Druid 104] Hprye: damage casts 111, with a member seen <80% within 3 s: 9; mana last 2250/2250 (100%), lowest 1472 (65%); mana_before at its deaths []
+  [Blood Death Knight 250] Hpryc: damage casts 152, with a member seen <80% within 3 s: 2; mana last 2246/2250 (100%), lowest 1226 (54%); mana_before at its deaths []
+  [Brewmaster Monk 268] Hpryd: damage casts 99, with a member seen <80% within 3 s: 18; mana last 2098/2250 (93%), lowest 1332 (59%); mana_before at its deaths [51, 93, 80]
+  POOLED damage casts 774 under a <80% member 59
+
+== (7) Holy Word: Serenity 2050 casts, gaps between casts (s) and Flash Heal 2061 casts between them
+  [Protection Warrior 73] Hprya: 9 Serenity casts; (gap_s, flash_heals between): [(24.5, 6), (22.5, 7), (25.5, 6), (50.9, 9), (36.8, 5), (53.5, 4), (70.9, 2), (45.2, 4)]
+  [Protection Paladin 66] Hpryb: 7 Serenity casts; (gap_s, flash_heals between): [(29.1, 5), (20.8, 7), (23.8, 7), (24.0, 7), (30.9, 6), (278.6, 9)]
+  [Vengeance Demon Hunter 581] Hpryf: 4 Serenity casts; (gap_s, flash_heals between): [(40.8, 3), (25.9, 6), (182.3, 4)]
+  [Guardian Druid 104] Hprye: 8 Serenity casts; (gap_s, flash_heals between): [(34.2, 7), (38.8, 5), (127.0, 5), (30.1, 5), (28.2, 7), (52.1, 3), (56.0, 5)]
+  [Blood Death Knight 250] Hpryc: 4 Serenity casts; (gap_s, flash_heals between): [(36.9, 4), (30.2, 8), (40.6, 4)]
+  [Brewmaster Monk 268] Hpryd: 15 Serenity casts; (gap_s, flash_heals between): [(25.3, 6), (28.2, 8), (34.8, 6), (19.3, 9), (15.4, 7), (39.1, 6), (34.0, 5), (23.2, 7), (25.9, 7), (76.5, 6), (26.2, 7), (25.5, 7), (29.0, 6), (35.5, 6)]
+
+== (8) tank HP loss/s vs healing received/s (heal cast rows on the tank under damage, map 34)
+  [Protection Warrior 73] 27 heal casts under damage; HP loss %/s median 5.5 p90 17.5; healing received %/s median 0.5
+  [Protection Paladin 66] 33 heal casts under damage; HP loss %/s median 9.0 p90 15.6; healing received %/s median 7.2
+  [Vengeance Demon Hunter 581] 13 heal casts under damage; HP loss %/s median 7.3 p90 11.1; healing received %/s median 5.9
+  [Guardian Druid 104] 35 heal casts under damage; HP loss %/s median 7.3 p90 10.8; healing received %/s median 3.8
+  [Blood Death Knight 250] 14 heal casts under damage; HP loss %/s median 9.3 p90 17.1; healing received %/s median 5.1
+  [Brewmaster Monk 268] 46 heal casts under damage; HP loss %/s median 9.4 p90 14.3; healing received %/s median 6.6
