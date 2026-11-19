@@ -19776,7 +19776,6 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     uint32 rewindIndex = uint32(state.Route->Steps.size());
     uint32 objectiveOrder = uint32(state.Route->Steps.size());
     uint32 fallbackIndex = uint32(state.Route->Steps.size());   // the last objective block when every one's objective is done
-    uint32 fallbackOrder = fallbackIndex;   // (kept for the log of the fallback block)
     for (uint32 i = state.Step; i > 0; --i)
     {
         BotGuideStep const& candidate = state.Route->Steps[i - 1];
@@ -19811,10 +19810,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
                         if (ownSlot < MAX_QUEST_LOG_SIZE && bot->IsQuestObjectiveComplete(ownSlot, rewindQuest, *own))
                         {
                             if (fallbackIndex == state.Route->Steps.size())
-                            {
                                 fallbackIndex = i - 1;
-                                fallbackOrder = candidate.Order;
-                            }
                             objectiveLeg = false;
                         }
                     }
