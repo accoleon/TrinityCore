@@ -348,6 +348,19 @@ namespace
         return false;
     }
 
+    // Item 1125: Purifying Brew 119582 is two DUMMY effects (`spell_monk_purifying_brew`): it moves no
+    // health and applies no aura, its outcome is the Stagger it clears - the remaining-damage total
+    // (EFFECT_1) of Light/Moderate/Heavy Stagger 124275/124274/124273. The check reads that pool.
+    constexpr uint32 SPELL_PURIFYING_BREW = 119582;
+
+    int64 StaggerPool(Unit const* unit)
+    {
+        for (uint32 tier : { 124275u, 124274u, 124273u })
+            if (AuraEffect const* total = unit->GetAuraEffect(tier, EFFECT_1))
+                return int64(total->GetAmount());
+        return 0;
+    }
+
     // Roadmap item 323 (follow-up): the missile-travel half of the core's own landing time, mirrored
     // from `Spell::AddUnitTarget` (`Spell.cpp`). The core stores `TimeDelay = floor(hitDelay * 1000)`
     // on the target, and `Spell::handle_delayed` applies the effect - and with it the hit that
@@ -8146,7 +8159,7 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
 }
 
 void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore,
-    int32 powerBefore, int32 runesBefore)
+    int32 powerBefore, int32 runesBefore, int64 poolBefore)
 {
     // Every early return names its reason, so an accepted rotation cast always reaches a result line.
     char const* skipReason = nullptr;
@@ -8154,7 +8167,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
         skipReason = "no target";
     else if (!spellInfo)
         skipReason = "no spell info";
-    else if (!SpellEffectIsObservable(spellInfo))
+    else if (poolBefore < 0 && !SpellEffectIsObservable(spellInfo))
         skipReason = "no observable effect (no aura, damage or heal effect)";
     if (skipReason)
     {
@@ -8193,7 +8206,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     // strike's DUMMY effect, Chaos Strike): its outcome on that target is the health it removes.
     bool const positive = spellInfo->IsPositive() && !bot->IsValidAttackTarget(target);
     queue.push_back(PendingCast{ target->GetGUID(), spellId, healthBefore,
-        positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0, nullptr, powerBefore, runesBefore });
+        positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0, nullptr, powerBefore, runesBefore, poolBefore });
 }
 
 namespace
@@ -8441,6 +8454,23 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         {
             BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
                 .UInt("spell", pending.SpellId).Str("site", pending.Site).Str("why", "target_gone").Emit();
+            continue;
+        }
+
+        // Item 1125: a cast whose outcome is the bot's own Stagger pool (Purifying Brew) is read from
+        // that pool. A purify clears at least half of it; one drain tick in the read window takes a
+        // twentieth, so a drop of a quarter or more is the cast's own.
+        if (pending.PoolBefore >= 0)
+        {
+            int64 const poolAfter = StaggerPool(bot);
+            bool const cleared = pending.PoolBefore > 0 && poolAfter * 4 <= pending.PoolBefore * 3;
+            BotEvent("Combat", "rotation", cleared ? "cast_verified" : "cast_unverified")
+                .Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+                .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("target", target->GetName())
+                .Int("pool_from", pending.PoolBefore).Int("pool_to", poolAfter).Str("site", pending.Site)
+                .Str("why", cleared ? "" : (pending.PoolBefore > 0 ? "the Stagger pool did not drop by a quarter" : "no Stagger pool at the cast"))
+                .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now))
+                .Int("power_before", pending.PowerBefore).Int("runes_before", pending.RunesBefore).Emit();
             continue;
         }
 
@@ -8937,6 +8967,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // Item 1012: the resource the cast spends, read before it (the cast's verification line carries it).
         int32 const powerBeforeCast = int32(bot->GetPower(bot->GetPowerType()));
         int32 const runesBeforeCast = bot->GetClass() == CLASS_DEATH_KNIGHT ? int32(std::popcount(bot->GetRunesState())) : -1;
+        // Item 1125: Purifying Brew's outcome is the Stagger pool it clears, read before the cast.
+        int64 const poolBeforeCast = castId == SPELL_PURIFYING_BREW ? StaggerPool(bot) : -1;
 
         // Item 766: the party heal line's projection, read before the cast (an instant heal lands
         // inside `CastSpell` and would already be in the member's window), and only when the line
@@ -9117,7 +9149,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
 
             // Roadmap item 323, part 1: queue the ground-truth check for this accepted cast.
-            QueueCastVerification(bot, castTarget, castId, castInfo, BOT_ROTATION_SITE, healthBeforeCast, powerBeforeCast, runesBeforeCast);
+            QueueCastVerification(bot, castTarget, castId, castInfo, BOT_ROTATION_SITE, healthBeforeCast, powerBeforeCast, runesBeforeCast, poolBeforeCast);
             return true;
         }
 

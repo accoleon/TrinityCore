@@ -27,6 +27,7 @@
 #include "PathGenerator.h"
 #include "Player.h"
 #include "Spell.h"
+#include "SpellHistory.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -34,15 +35,20 @@
 
 enum MonkSpells
 {
+    SPELL_MONK_BLACK_OX_BREW                            = 115399,
+    SPELL_MONK_BREWMASTER_MONK                          = 137023,
     SPELL_MONK_BURST_OF_LIFE_TALENT                     = 399226,
     SPELL_MONK_BURST_OF_LIFE_HEAL                       = 399230,
     SPELL_MONK_CALMING_COALESCENCE                      = 388220,
+    SPELL_MONK_CELESTIAL_BREW                           = 322507,
     SPELL_MONK_COMBAT_CONDITIONING                      = 128595,
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_CHANNEL         = 117952,
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_CHI_PROC        = 123333,
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_KNOCKBACK       = 117962,
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_KNOCKBACK_CD    = 117953,
+    SPELL_MONK_ELUSIVE_BRAWLER                          = 117906,
     SPELL_MONK_ENVELOPING_MIST                          = 124682,
+    SPELL_MONK_FORTIFYING_BREW                          = 115203,
     SPELL_MONK_JADE_WALK                                = 450552,
     SPELL_MONK_MISTS_OF_LIFE                            = 388548,
     SPELL_MONK_MORTAL_WOUNDS                            = 115804,
@@ -50,6 +56,7 @@ enum MonkSpells
     SPELL_MONK_POWER_STRIKE_ENERGIZE                    = 121283,
     SPELL_MONK_PRESSURE_POINTS                          = 450432,
     SPELL_MONK_PROVOKE_SINGLE_TARGET                    = 116189,
+    SPELL_MONK_PURIFYING_BREW                           = 119582,
     SPELL_MONK_PROVOKE_AOE                              = 118635,
     SPELL_MONK_NO_FEATHER_FALL                          = 79636,
     SPELL_MONK_OPEN_PALM_STRIKES_TALENT                 = 392970,
@@ -58,10 +65,13 @@ enum MonkSpells
     SPELL_MONK_ROLL_BACKWARD                            = 109131,
     SPELL_MONK_ROLL_FORWARD                             = 107427,
     SPELL_MONK_SAVE_THEM_ALL_HEAL_BONUS                 = 390105,
+    SPELL_MONK_SHUFFLE                                  = 215479,
+    SPELL_MONK_SHUFFLE_TALENT                           = 322120,
     SPELL_MONK_SONG_OF_CHI_JI_STUN                      = 198909,
     SPELL_MONK_SOOTHING_MIST                            = 115175,
     SPELL_MONK_SOOTHING_MIST_VISUAL                     = 117899,
     SPELL_MONK_STANCE_OF_THE_SPIRITED_CRANE             = 154436,
+    SPELL_MONK_STAGGER                                  = 115069,
     SPELL_MONK_STAGGER_DAMAGE_AURA                      = 124255,
     SPELL_MONK_STAGGER_HEAVY                            = 124273,
     SPELL_MONK_STAGGER_LIGHT                            = 124275,
@@ -637,22 +647,83 @@ class spell_monk_soothing_mist_visual : public AuraScript
 };
 
 // Utility for stagger scripts
-Aura* FindExistingStaggerEffect(Unit* unit)
+Aura* FindExistingStaggerEffect(Unit* unit, Aura const* except = nullptr)
 {
-    if (Aura* auraLight = unit->GetAura(SPELL_MONK_STAGGER_LIGHT))
-        return auraLight;
-
-    if (Aura* auraModerate = unit->GetAura(SPELL_MONK_STAGGER_MODERATE))
-        return auraModerate;
-
-    if (Aura* auraHeavy = unit->GetAura(SPELL_MONK_STAGGER_HEAVY))
-        return auraHeavy;
+    for (uint32 spellId : { SPELL_MONK_STAGGER_LIGHT, SPELL_MONK_STAGGER_MODERATE, SPELL_MONK_STAGGER_HEAVY })
+        if (Aura* aura = unit->GetAura(spellId))
+            if (aura != except)
+                return aura;
 
     return nullptr;
 }
 
 static constexpr SpellEffIndex AuraStaggerEffectTick = EFFECT_0;
 static constexpr SpellEffIndex AuraStaggerEffectTotal = EFFECT_1;
+
+uint32 GetStaggerSpellId(Unit const* unit, SpellEffectValue amount)
+{
+    constexpr double StaggerHeavy = 0.6;
+    constexpr double StaggerModerate = 0.3;
+
+    double staggerPct = amount / SpellEffectValue(unit->GetMaxHealth());
+    return (staggerPct >= StaggerHeavy) ? SPELL_MONK_STAGGER_HEAVY :
+        (staggerPct >= StaggerModerate) ? SPELL_MONK_STAGGER_MODERATE :
+        SPELL_MONK_STAGGER_LIGHT;
+}
+
+void AddNewStagger(Unit* unit, uint32 staggerSpellId, SpellEffectValue staggerAmount)
+{
+    // We only set the total stagger amount. The amount per tick will be set by the stagger spell script
+    unit->CastSpell(unit, staggerSpellId, CastSpellExtraArgs(SPELLVALUE_BASE_POINT1, staggerAmount).SetTriggerFlags(TRIGGERED_FULL_MASK));
+}
+
+// Sets the remaining stagger to newTotal and picks the Light/Moderate/Heavy aura for it.
+// The drain keeps running across a tier change: the new aura gets the old one's remaining duration and
+// the damage per tick (tickAmount when given, else the damage aura's current amount).
+void SetStaggerPool(Unit* unit, Aura* stagger, SpellEffectValue newTotal, Optional<SpellEffectValue> tickAmount)
+{
+    AuraEffect* totalEffect = stagger->GetEffect(AuraStaggerEffectTotal);
+    if (!totalEffect)
+        return;
+
+    if (newTotal <= 0.0)
+    {
+        unit->RemoveAura(stagger);
+        return;
+    }
+
+    SpellEffectValue tick = 0.0;
+    if (tickAmount)
+        tick = *tickAmount;
+    else if (AuraEffect const* damageEffect = unit->GetAuraEffect(SPELL_MONK_STAGGER_DAMAGE_AURA, AuraStaggerEffectTick))
+        tick = damageEffect->GetAmount();
+
+    uint32 const spellId = GetStaggerSpellId(unit, newTotal);
+    if (spellId == stagger->GetId())
+        totalEffect->ChangeAmount(newTotal);
+    else
+    {
+        int32 const duration = stagger->GetDuration();
+        AddNewStagger(unit, spellId, newTotal);
+        Aura* replacement = unit->GetAura(spellId);
+        if (!replacement)
+        {
+            totalEffect->ChangeAmount(newTotal);
+            return;
+        }
+
+        // the damage aura stays: spell_monk_stagger_debuff_aura only removes it with the last stagger aura
+        unit->RemoveAura(stagger);
+        stagger = replacement;
+        stagger->SetDuration(duration);
+    }
+
+    if (AuraEffect* tickEffect = stagger->GetEffect(AuraStaggerEffectTick))
+        tickEffect->ChangeAmount(tick);
+
+    if (AuraEffect* damageEffect = unit->GetAuraEffect(SPELL_MONK_STAGGER_DAMAGE_AURA, AuraStaggerEffectTick))
+        damageEffect->ChangeAmount(tick);
+}
 
 // 115069 - Stagger
 class spell_monk_stagger : public AuraScript
@@ -700,6 +771,8 @@ class spell_monk_stagger : public AuraScript
 
         // Absorb X percentage of the damage
         float absorbAmount = float(dmgInfo.GetDamage()) * newAmount;
+        TC_LOG_TRACE("spells.monk", "Stagger 115069: {} agility {} effect 0 {} (Shuffle {}) K {} -> staggers {:.1f}% of {} damage",
+            target->GetName(), agility, effect->GetAmount(), target->HasAura(SPELL_MONK_SHUFFLE), K, newAmount * 100.0f, dmgInfo.GetDamage());
         if (absorbAmount > 0)
         {
             dmgInfo.AbsorbDamage(absorbAmount);
@@ -742,23 +815,6 @@ private:
         else
             AddNewStagger(target, GetStaggerSpellId(target, amount), amount);
     }
-
-    static uint32 GetStaggerSpellId(Unit const* unit, SpellEffectValue amount)
-    {
-        constexpr double StaggerHeavy = 0.6;
-        constexpr double StaggerModerate = 0.3;
-
-        double staggerPct = amount / SpellEffectValue(unit->GetMaxHealth());
-        return (staggerPct >= StaggerHeavy) ? SPELL_MONK_STAGGER_HEAVY :
-            (staggerPct >= StaggerModerate) ? SPELL_MONK_STAGGER_MODERATE :
-            SPELL_MONK_STAGGER_LIGHT;
-    }
-
-    static void AddNewStagger(Unit* unit, uint32 staggerSpellId, SpellEffectValue staggerAmount)
-    {
-        // We only set the total stagger amount. The amount per tick will be set by the stagger spell script
-        unit->CastSpell(unit, staggerSpellId, CastSpellExtraArgs(SPELLVALUE_BASE_POINT1, staggerAmount).SetTriggerFlags(TRIGGERED_FULL_MASK));
-    }
 };
 
 // 124255 - Stagger - SPELL_MONK_STAGGER_DAMAGE_AURA
@@ -772,13 +828,24 @@ class spell_monk_stagger_damage_aura : public AuraScript
     void OnPeriodicDamage(AuraEffect const* aurEff)
     {
         // Update our light/medium/heavy stagger with the correct stagger amount left
-        if (Aura* auraStagger = FindExistingStaggerEffect(GetTarget()))
+        Unit* target = GetTarget();
+        if (Aura* auraStagger = FindExistingStaggerEffect(target))
         {
             if (AuraEffect* totalEffect = auraStagger->GetEffect(AuraStaggerEffectTotal))
             {
                 SpellEffectValue total = totalEffect->GetAmount();
                 SpellEffectValue tickDamage = aurEff->GetAmount();
-                totalEffect->ChangeAmount(total - tickDamage);
+                SpellEffectValue newTotal = total - tickDamage;
+
+                // the last tick empties the pool, the stagger aura expires with it
+                if (newTotal <= 0.0)
+                {
+                    totalEffect->ChangeAmount(0.0);
+                    return;
+                }
+
+                // a shrinking pool moves Heavy -> Moderate -> Light
+                SetStaggerPool(target, auraStagger, newTotal, {});
             }
         }
     }
@@ -824,6 +891,10 @@ class spell_monk_stagger_debuff_aura : public AuraScript
         if (mode != AURA_EFFECT_HANDLE_REAL)
             return;
 
+        // A tier change applies the new stagger aura before it removes this one: the drain goes on
+        if (FindExistingStaggerEffect(GetTarget(), GetAura()))
+            return;
+
         // Remove damage aura
         GetTarget()->RemoveAura(SPELL_MONK_STAGGER_DAMAGE_AURA);
     }
@@ -853,6 +924,183 @@ private:
     }
 };
 
+// 119582 - Purifying Brew
+class spell_monk_purifying_brew : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_MONK_STAGGER_LIGHT, SPELL_MONK_STAGGER_MODERATE, SPELL_MONK_STAGGER_HEAVY, SPELL_MONK_STAGGER_DAMAGE_AURA });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Aura* stagger = FindExistingStaggerEffect(caster);
+        if (!stagger)
+            return;
+
+        AuraEffect const* totalEffect = stagger->GetEffect(AuraStaggerEffectTotal);
+        if (!totalEffect)
+            return;
+
+        SpellEffectValue const total = totalEffect->GetAmount();
+        if (total <= 0.0)
+            return;
+
+        // Clears $s1% of the staggered damage, or a minimum of $s2% of maximum health
+        SpellEffectValue const clearPct = GetEffectValue();
+        SpellEffectValue const minPct = GetEffectInfo(EFFECT_1).CalcValue(caster);
+        SpellEffectValue const cleared = std::min(total, std::max(CalculatePct(total, clearPct), CalculatePct(SpellEffectValue(caster->GetMaxHealth()), minPct)));
+        SpellEffectValue const newTotal = total - cleared;
+
+        // the remaining drain shrinks by the same share
+        SpellEffectValue tickBefore = 0.0;
+        if (AuraEffect const* damageEffect = caster->GetAuraEffect(SPELL_MONK_STAGGER_DAMAGE_AURA, AuraStaggerEffectTick))
+            tickBefore = damageEffect->GetAmount();
+        SpellEffectValue const tickAfter = tickBefore * newTotal / total;
+
+        uint32 const tierBefore = stagger->GetId();
+        SetStaggerPool(caster, stagger, newTotal, tickAfter);
+
+        Aura const* after = FindExistingStaggerEffect(caster);
+        TC_LOG_DEBUG("spells.monk", "Purifying Brew 119582: {} cleared {:.0f} ({}% of the pool, minimum {}% of max health {}): pool {:.0f} -> {:.0f}, tick {:.0f} -> {:.0f}, stagger {} -> {}",
+            caster->GetName(), cleared, clearPct, minPct, caster->GetMaxHealth(), total, newTotal, tickBefore, tickAfter, tierBefore, after ? after->GetId() : 0);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_purifying_brew::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Keg Smash and Tiger Palm reduce the remaining cooldown on the Brews. Celestial Infusion shares
+// Celestial Brew's charge category, Purifying Brew is the "Class - Monk - Brewmaster Brews" charge category.
+void ReduceBrewCooldowns(Unit* caster, SpellEffectValue seconds, uint32 bySpellId)
+{
+    Milliseconds const reduction(int64(seconds * 1000.0));
+    if (reduction <= 0ms)
+        return;
+
+    SpellHistory* history = caster->GetSpellHistory();
+    uint32 const purifyingBrewCharges = sSpellMgr->AssertSpellInfo(SPELL_MONK_PURIFYING_BREW, DIFFICULTY_NONE)->ChargeCategoryId;
+    int32 const recoveryBefore = history->GetChargeRecoveryRemaining(purifyingBrewCharges);
+
+    for (uint32 brew : { SPELL_MONK_PURIFYING_BREW, SPELL_MONK_CELESTIAL_BREW, SPELL_MONK_FORTIFYING_BREW, SPELL_MONK_BLACK_OX_BREW })
+        history->ModifyCooldown(brew, -reduction);
+
+    TC_LOG_TRACE("spells.monk", "Brews: {} cooldowns reduced by {} ms by spell {}, Purifying Brew next charge in {} -> {} ms ({} charges)",
+        caster->GetName(), reduction.count(), bySpellId, recoveryBefore, history->GetChargeRecoveryRemaining(purifyingBrewCharges), history->GetCharges(purifyingBrewCharges));
+}
+
+// Keg Smash and Blackout Kick grant Shuffle for some seconds: a grant never shortens the Shuffle that is up
+void GrantShuffle(Unit* caster, SpellEffectValue seconds, uint32 bySpellId)
+{
+    int32 const duration = int32(seconds * 1000.0);
+    if (duration <= 0)
+        return;
+
+    AuraEffect const* staggerEffect = caster->GetAuraEffect(SPELL_MONK_STAGGER, EFFECT_0);
+    SpellEffectValue const staggerBefore = staggerEffect ? staggerEffect->GetAmount() : 0.0;
+
+    if (Aura* shuffle = caster->GetAura(SPELL_MONK_SHUFFLE))
+    {
+        if (shuffle->GetDuration() < duration)
+        {
+            if (shuffle->GetMaxDuration() < duration)
+                shuffle->SetMaxDuration(duration);
+            shuffle->SetDuration(duration);
+        }
+    }
+    else
+        caster->CastSpell(caster, SPELL_MONK_SHUFFLE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_DURATION, duration));
+
+    staggerEffect = caster->GetAuraEffect(SPELL_MONK_STAGGER, EFFECT_0);
+    TC_LOG_TRACE("spells.monk", "Shuffle 215479: {} granted {} ms by spell {}, Stagger 115069 effect 0 {} -> {}",
+        caster->GetName(), duration, bySpellId, staggerBefore, staggerEffect ? staggerEffect->GetAmount() : 0.0);
+}
+
+// 121253 - Keg Smash
+class spell_monk_keg_smash : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_5 } })
+            && ValidateSpellInfo({ SPELL_MONK_SHUFFLE, SPELL_MONK_SHUFFLE_TALENT, SPELL_MONK_STAGGER, SPELL_MONK_PURIFYING_BREW });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_SHUFFLE_TALENT);
+    }
+
+    void HandleBrewCooldowns(SpellEffIndex /*effIndex*/) const
+    {
+        ReduceBrewCooldowns(GetCaster(), GetEffectValue(), GetSpellInfo()->Id);
+    }
+
+    void HandleShuffle(SpellEffIndex /*effIndex*/) const
+    {
+        GrantShuffle(GetCaster(), GetEffectValue(), GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_keg_smash::HandleBrewCooldowns, EFFECT_3, SPELL_EFFECT_DUMMY);
+        OnEffectHitTarget += SpellEffectFn(spell_monk_keg_smash::HandleShuffle, EFFECT_5, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 205523 - Blackout Kick (Brewmaster)
+class spell_monk_blackout_kick : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_MONK_SHUFFLE, SPELL_MONK_ELUSIVE_BRAWLER, SPELL_MONK_STAGGER });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_ELUSIVE_BRAWLER);
+    }
+
+    void HandleShuffle(SpellEffIndex /*effIndex*/) const
+    {
+        GrantShuffle(GetCaster(), GetEffectInfo(EFFECT_1).CalcValue(GetCaster()), GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_blackout_kick::HandleShuffle, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 100780 - Tiger Palm
+class spell_monk_tiger_palm : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } })
+            && ValidateSpellInfo({ SPELL_MONK_BREWMASTER_MONK, SPELL_MONK_PURIFYING_BREW });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_BREWMASTER_MONK);
+    }
+
+    void HandleBrewCooldowns(SpellEffIndex /*effIndex*/) const
+    {
+        ReduceBrewCooldowns(GetCaster(), GetEffectValue(), GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_tiger_palm::HandleBrewCooldowns, EFFECT_2, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // 116841 - Tiger's Lust
 class spell_monk_tigers_lust : public SpellScript
 {
@@ -869,11 +1117,13 @@ class spell_monk_tigers_lust : public SpellScript
 
 void AddSC_monk_spell_scripts()
 {
+    RegisterSpellScript(spell_monk_blackout_kick);
     RegisterSpellScript(spell_monk_burst_of_life);
     RegisterSpellScript(spell_monk_burst_of_life_heal);
     RegisterSpellScript(spell_monk_crackling_jade_lightning);
     RegisterSpellScript(spell_monk_crackling_jade_lightning_knockback_proc_aura);
     RegisterSpellScript(spell_monk_jade_walk);
+    RegisterSpellScript(spell_monk_keg_smash);
     RegisterSpellScript(spell_monk_life_cocoon);
     RegisterSpellScript(spell_monk_mists_of_life);
     RegisterSpellScript(spell_monk_open_palm_strikes);
@@ -881,6 +1131,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_power_strike_proc);
     RegisterSpellScript(spell_monk_pressure_points);
     RegisterSpellScript(spell_monk_provoke);
+    RegisterSpellScript(spell_monk_purifying_brew);
     RegisterSpellScript(spell_monk_rising_sun_kick);
     RegisterSpellScript(spell_monk_roll);
     RegisterSpellScript(spell_monk_roll_aura);
@@ -891,5 +1142,6 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_stagger);
     RegisterSpellScript(spell_monk_stagger_damage_aura);
     RegisterSpellScript(spell_monk_stagger_debuff_aura);
+    RegisterSpellScript(spell_monk_tiger_palm);
     RegisterSpellScript(spell_monk_tigers_lust);
 }
