@@ -1,7 +1,7 @@
 """Item 1128 acceptance read of a slice bots-events.sqlite: analyze.py <sqlite> <run_id> <min_guid_hex_int>."""
 import sqlite3, json, sys, collections, statistics
-db = sqlite3.connect(sys.argv[1]); RUN = int(sys.argv[2]); MING = int(sys.argv[3])
-rows = db.execute("select e.t, b.name, e.feature, e.type, e.payload, e.map, e.guid from event e join bot b using(guid) where run_id=? and e.guid>=? order by e.t, e.id", (RUN, MING)).fetchall()
+db = sqlite3.connect(sys.argv[1]); RUN = int(sys.argv[2]); MING = int(sys.argv[3]); MINT = int(sys.argv[4]); HALL_X = 120.0; MAXMANA = 2250.0
+rows = db.execute("select e.t, b.name, e.feature, e.type, e.payload, e.map, e.guid, e.x from event e join bot b using(guid) where run_id=? and e.guid>=? and e.t>=? order by e.t, e.id", (RUN, MING, MINT)).fetchall()
 P = lambda r: json.loads(r[4])
 TANKS = {'Tkmonk': ('Brewmaster 268', 'Hldpriesta'), 'Tkwarr': ('Protection Warrior 73', 'Hldpriestb'), 'Tkpala': ('Protection Paladin 66', 'Hldpriestc'),
          'Tkdk': ('Blood DK 250', 'Hldpriestd'), 'Tkdruid': ('Guardian Druid 104', 'Hldprieste'), 'Tkdh': ('Vengeance DH 581', 'Hldpriestf')}
@@ -86,9 +86,18 @@ for tank, (spec, prn) in TANKS.items():
     healed = sum(P(r)['hp_to']-P(r)['hp_from'] for r in casts if P(r)['spell'] in HEAL | {47540} and ally(r) and P(r).get('target') == tank and r[3] == 'cast_verified' and 'hp_to' in P(r))
     print(f'      hp rise summed over verified heal casts on the tank: {healed}')
     mana = [(r[0], P(r)['power_before']) for r in casts if P(r).get('power_before') is not None]
-    top = max(m for _, m in mana) if mana else 0
+    t0 = min((r[0] for r in rows if r[1] == tank and r[2] == 'run' and r[3] == 'enter'), default=None)
+    hall = [r[0] for r in rows if r[1] == tank and r[5] == 34 and r[7] is not None and r[7] >= HALL_X]
+    tend = hall[0] if hall else None
+    wipes_in_hall = sum(1 for r in rows if r[2] == 'wipe' and r[3] == 'wipe' and P(r).get('group') in gs and P(r).get('result') == 'detected' and (tend is None or r[0] <= tend))
     if mana:
-        print(f'  (g) mana: lowest {min(m for _, m in mana)}/{top} ({100*min(m for _, m in mana)/top:.0f}%), last cast {mana[-1][1]} ({100*mana[-1][1]/top:.0f}%)')
+        inh = [m for t, m in mana if tend is None or t <= tend]
+        endm = inh[-1] if inh else None
+        print(f'  (g) mana (of {MAXMANA:.0f}): start {mana[0][1]} ({100*mana[0][1]/MAXMANA:.0f}%), lowest in hall {min(inh)} ({100*min(inh)/MAXMANA:.0f}%), at hall end {endm} ({100*endm/MAXMANA:.0f}%); hall end = tank first event at x >= {HALL_X} ' + (f'at +{(tend-t0)/1000:.0f}s' if tend else 'NOT REACHED in window (mana is at last cast)') + f'; last cast overall {mana[-1][1]} ({100*mana[-1][1]/MAXMANA:.0f}%)')
+        ok = wipes_in_hall == 0 and tend is not None and endm/MAXMANA > 0.20 and mana[0][1] >= MAXMANA
+        print(f'  (h) VERDICT: wipes in hall {wipes_in_hall}, start full {mana[0][1] >= MAXMANA}, hall reached {tend is not None}, end mana >20% {endm/MAXMANA > 0.20} -> ' + ('PASS' if ok else 'FAIL'))
+    refc = collections.Counter(P(r).get('result') for r in pr if r[3] == 'cast_refused')
+    print(f'      cast_refused by result (all spells): {dict(refc)}')
     died = [round(P(r)['mana_before']) for r in pr if r[3] == 'died']
     print(f'      priest deaths {len(died)}')
     agg['bad'].append(bad); agg['dmg'].append(nodmg); agg['none'].append(none)

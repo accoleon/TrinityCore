@@ -9,3 +9,13 @@ Archived under `stacks/evidence-archive-2026-11-19/docs/evidence/i1128/`:
 | Server.log | 729e9f816f7ab016e3ad54ac76196298 | the slice's Server.log |
 
 `python3 -I analyze.py <sqlite> 2 74` produces `analysis.txt`.
+
+## Re-run (low-mana tier migration, priests restored to full mana before the queue opened)
+
+Archived under `stacks/evidence-archive-2026-11-19/docs/evidence/i1128-rerun/`; the parties are `run_id = 4`, guids >= 74, from t >= 1795127351000 (the parties' entry; rows before it are the previous run's instances the bots logged back into and left). `python3 -I analyze.py <sqlite> 4 74 1795127351000` produces `analysis-rerun.txt`.
+
+| file | md5 |
+|---|---|
+| bots-events.sqlite | 18824d3f54bcce0ba37a0a97c6199330 |
+| Bots.log | 6055ad44b9c48adf7254d73f805d7c6e |
+| Server.log | 4aa602f4e78ac97500caaa23618bf68f |
