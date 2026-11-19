@@ -372,14 +372,17 @@ private:
         /// When the current pack was pulled, for the close-in watchdog.
         uint32 PackStartedMs = 0;
         /// Roadmap item 1082: the close-in watchdog's clock. `PackIdleMs` is the time
-        /// the party has not fought the current pack (reset every tick a pack member
-        /// is in combat with a party member); `PackLastTickMs` is the last tick that
+        /// the party has made no progress on the current pack (reset every tick a member
+        /// lost health or died; combat flags are true by construction); `PackLastTickMs` is the last tick that
         /// advanced it (0 after a wipe or the puller's death, so that time is not
         /// counted); `PackEngaged` says a member was ever fought; `PackWalkClear`
         /// says the guided walk's clear-the-way pick chose the pack.
         uint32 PackIdleMs = 0;
         uint32 PackLastTickMs = 0;
         bool PackEngaged = false;
+        /// Last tick's health of each pack member: the close-in clock resets only
+        /// when one of these drops or a member dies (progress on the pack).
+        std::map<ObjectGuid, uint64> PackHealth;
         bool PackWalkClear = false;
         /// Roadmap item 1082: creatures of walk-clear packs given up on during the
         /// current guide step; `PickNextPack(onTheWay)` passes over them.

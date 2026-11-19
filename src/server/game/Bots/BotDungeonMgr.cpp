@@ -2465,32 +2465,43 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // pack". Melee range was the wrong test: a tank that stepped back, dodged a
         // hazard or switched target in a fight past the timeout lost the pack it
         // was fighting, and the puller then picked it (or a neighbour) again. The
-        // clock is reset every tick a pack member is in combat with a party member,
-        // and holds while the party assist keeps the puller on a live creature
-        // outside the pack (it is fighting, just not this pack).
+        // clock is reset only by progress on the pack (a member lost health or
+        // died since the last tick), not by combat flags: the pull's own
+        // Attack / SetInCombatWith made those true from the first tick. It holds
+        // while the party assist keeps the puller on a live creature outside the
+        // pack (it is fighting, just not this pack).
         if (timeoutMs && run.PackStartedMs)
         {
             uint32 const dt = run.PackLastTickMs ? now - run.PackLastTickMs : 0;
             run.PackLastTickMs = now;
 
-            bool engaged = PartyFightingPack(bot, run);
-            if (!engaged)
-                if (Group* const group = bot->GetGroup())
-                    for (ObjectGuid const& guid : run.Pack)
+            // Progress on the pack: a member's health lower than at the previous
+            // tick, or a member that died since (`PackAlive` flipped, or it no
+            // longer resolves after being alive). A heal back to full (an evade)
+            // is not progress; the stored value follows it so the next drop counts.
+            bool engaged = false;
+            for (ObjectGuid const& guid : run.Pack)
+            {
+                auto const prevIt = run.PackHealth.find(guid);
+                uint64 const prev = prevIt != run.PackHealth.end() ? prevIt->second : 0;
+                Creature* const member = ObjectAccessor::GetCreature(*bot, guid);
+                if (member)
+                {
+                    uint64 const hp = member->IsAlive() ? member->GetHealth() : 0;
+                    if (hp < prev)
+                        engaged = true;
+                    run.PackHealth[guid] = hp;
+                }
+                else
+                {
+                    auto const aliveIt = run.PackAlive.find(guid);
+                    if (prev > 0 && aliveIt != run.PackAlive.end() && !aliveIt->second)
                     {
-                        Creature* const member = ObjectAccessor::GetCreature(*bot, guid);
-                        if (!member || !member->IsAlive() || !member->IsInCombat())
-                            continue;
-                        for (GroupReference const& reference : group->GetMembers())
-                            if (Player* const player = reference.GetSource())
-                                if (member->IsInCombatWith(player))
-                                {
-                                    engaged = true;
-                                    break;
-                                }
-                        if (engaged)
-                            break;
+                        engaged = true;
+                        run.PackHealth[guid] = 0;
                     }
+                }
+            }
 
             Unit* const victim = bot->GetVictim();
             bool const elsewhere = victim && victim->IsAlive() && BotAI::PartyAssistHoldsTarget(bot)
@@ -2531,6 +2542,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
                 run.Pack.clear();
                 run.PackAlive.clear();
+                run.PackHealth.clear();
                 run.PackClearedLogged = false;
                 run.PackClearedMs = 0;
                 run.PackStartedMs = 0;
@@ -2820,8 +2832,13 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     ++run.Pulls;
     run.Pack = std::move(pack);
     run.PackAlive.clear();
+    run.PackHealth.clear();
     for (ObjectGuid const& guid : run.Pack)
+    {
         run.PackAlive[guid] = true;
+        Creature const* const seeded = ObjectAccessor::GetCreature(*bot, guid);
+        run.PackHealth[guid] = seeded && seeded->IsAlive() ? seeded->GetHealth() : 0;
+    }
     run.PackClearedLogged = false;
     run.PackClearedMs = 0;
     run.PackStartedMs = now;
