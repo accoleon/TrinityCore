@@ -344,6 +344,7 @@ void BotMgr::Update(uint32 diff)
         // A fall is the same "the client never says X" defect: the core leaves a player's landing
         // to its client, and a bot's MOVEMENTFLAG_FALLING would outlive the fall (item 1042).
         LandFromFall(player);
+        LandFromStoppedLeap(player);
 
         // A taxi flight's *map change* is the same "the client never says X"
         // defect: the spline ends at the map boundary and only
@@ -1086,6 +1087,82 @@ void BotMgr::LandFromFall(Player* bot)
     BotEvent("Travel", "fall", "landed").Bot(bot).By("framework").Str("on", landedOn).Real("z", z)
         .Real("floor_z", hasFloor ? floor : 0.0f).Real("height", height).UInt("flags", flags)
         .Str("spline", liveSpline ? "live" : "none").Emit();
+}
+
+void BotMgr::LandFromStoppedLeap(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || bot->GetTeleportState() != TeleportState::NotTeleporting)
+        return;
+
+    std::lock_guard<std::recursive_mutex> lock(_tablesMutex);
+    auto it = _leapMarks.find(bot->GetGUID());
+
+    if (bot->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_CHARGING))
+    {
+        char const* cause = bot->HasUnitState(UNIT_STATE_JUMPING) ? "stopped_jump" : "stopped_charge";
+        if (it == _leapMarks.end())
+            _leapMarks[bot->GetGUID()] = { cause, false, 0 };
+        else if (!it->second.falling)
+            it->second.cause = cause;
+        return;
+    }
+    if (it == _leapMarks.end())
+        return;
+
+    if (!bot->movespline->Finalized())
+        return;                         // the leap's own spline, or the fall launched below, is still moving it
+
+    LeapMark& mark = it->second;
+    if (bot->IsInFlight() || bot->GetVehicle() || bot->GetTransport() || bot->IsFlying())
+    {
+        _leapMarks.erase(it);
+        return;
+    }
+
+    float const x = bot->GetPositionX(), y = bot->GetPositionY(), z = bot->GetPositionZ();
+    Map* map = bot->GetMap();
+    float floor = map->GetHeight(bot->GetPhaseShift(), x, y, z + 2.0f, true, MAX_FALL_DISTANCE);
+    bool const hasFloor = floor > INVALID_HEIGHT;
+    LiquidData liquid;
+    bool const wet = map->GetLiquidStatus(bot->GetPhaseShift(), x, y, z, {}, &liquid) != LIQUID_MAP_NO_WATER;
+    if (wet && (!hasFloor || liquid.level > floor))
+        floor = liquid.level;
+    float const toZ = floor + bot->GetHoverOffset();
+    float const height = (hasFloor || wet) ? z - toZ : 0.0f;
+
+    if (!(hasFloor || wet) || height <= BOT_LANDED_HEIGHT_YD || bot->IsInWater())
+    {
+        if (mark.falling)
+            BotEvent("Travel", "fall", "landed").Bot(bot).By("framework").Str("cause", mark.cause)
+                .Real("z", z).Real("floor_z", floor).Real("height", height)
+                .UInt("elapsed_ms", getMSTime() - mark.startMs).Emit();
+        _leapMarks.erase(it);
+        return;
+    }
+
+    // Hanging in the air after the leap/charge was cut short: the same fall spline LandFromFall launches.
+    bot->GetMotionMaster()->LaunchMoveSpline([x, y, toZ](Movement::MoveSplineInit& init)
+    {
+        init.MoveTo(x, y, toZ, false);
+        init.SetFall();
+    }, 0, MOTION_PRIORITY_HIGHEST, EFFECT_MOTION_TYPE);
+    bool const launched = !bot->movespline->Finalized() && bot->movespline->isFalling();
+    if (!mark.falling)
+    {
+        mark.falling = true;
+        mark.startMs = getMSTime();
+        BotEvent("Travel", "fall", "started").Bot(bot).By("framework").Str("cause", mark.cause)
+            .Real("z", z).Real("x", x).Real("y", y).Real("floor_z", floor).Real("height", height)
+            .Bool("spline", launched).Bool("stunned", bot->HasUnitState(UNIT_STATE_STUNNED))
+            .Bool("dead", !bot->IsAlive()).Emit();
+    }
+    if (!launched)
+    {
+        // Refused: land where it stands rather than hold the mark forever.
+        BotEvent("Travel", "fall", "landed").Bot(bot).By("framework").Str("cause", mark.cause).Str("on", "no_fall_spline")
+            .Real("z", z).Real("floor_z", floor).Real("height", height).Emit();
+        _leapMarks.erase(it);
+    }
 }
 
 void BotMgr::ContinueTaxiAtMapBoundary(Player* bot)
