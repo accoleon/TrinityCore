@@ -1877,6 +1877,8 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
         // nothing is duplicated), which is also how a bot logged in dead the first
         // time gets its bags on the login that finds it alive.
         _bagsEnsured.erase(guid);
+        // A stopped leap's fall ends with the session: the next login starts unmarked.
+        _leapMarks.erase(guid);
     }
     sBotQuestMgr->StopBot(guid, std::string_view(reason) == "shutdown" ? "shutdown" : "logout");
     sBotRotationMgr->StopBot(guid);
