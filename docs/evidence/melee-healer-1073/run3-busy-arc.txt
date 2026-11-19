@@ -1,0 +1,60 @@
+### m-6 (since 1795067102871)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795067146805     34.8    34.6    99%    17    6    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.6s share 99.4%; casts heal 17 damage 6 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795067148012     34.8    34.8   100%    21    4    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.8s share 100.0%; casts heal 21 damage 4 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### m-7 (since 1795067272244)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795067316219     34.8    33.8    97%    15    8    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 33.8s share 97.2%; casts heal 15 damage 8 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795067317410     34.8    34.8   100%    17    8    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.8s share 100.0%; casts heal 17 damage 8 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### m-8 (since 1795067360221)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795067404087     34.8    34.6    99%    14    9    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.6s share 99.5%; casts heal 14 damage 9 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795067405276     34.8    34.8   100%    19    6    1 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.8s share 100.0%; casts heal 19 damage 6 other 1; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### front arc
+m-1 Lumira: melee readings 7, front-arc 0 (0%), healer_spot 2 none 0, max dist 3.9; 
+m-1 Jayson: melee readings 4, front-arc 0 (0%), healer_spot 4 none 0, max dist 0.1; 
+m-2 Lumira: melee readings 4, front-arc 0 (0%), healer_spot 2 none 0, max dist 2.0; 
+m-2 Jayson: melee readings 4, front-arc 0 (0%), healer_spot 2 none 0, max dist 1.9; 
+m-3 Lumira: melee readings 4, front-arc 0 (0%), healer_spot 2 none 0, max dist 1.9; 
+m-3 Jayson: melee readings 4, front-arc 0 (0%), healer_spot 2 none 0, max dist 1.9; 
+m-5 Lumira: melee readings 6, front-arc 1 (17%), healer_spot 1 none 1, max dist 3.2; 15deg victim=Halsey repick
+m-5 Jayson: melee readings 4, front-arc 1 (25%), healer_spot 2 none 0, max dist 3.1; 16deg victim=Wgwarr repick
+m-6 Lumira: melee readings 4, front-arc 0 (0%), healer_spot 2 none 0, max dist 2.1; 
+m-6 Jayson: melee readings 4, front-arc 1 (25%), healer_spot 2 none 0, max dist 3.1; 16deg victim=Wgwarr repick
+m-7 Lumira: melee readings 5, front-arc 1 (20%), healer_spot 2 none 0, max dist 2.8; 35deg victim=Halsey repick
+m-7 Jayson: melee readings 4, front-arc 1 (25%), healer_spot 2 none 0, max dist 3.1; 16deg victim=Wgwarr repick
+m-8 Lumira: melee readings 5, front-arc 1 (20%), healer_spot 2 none 0, max dist 2.8; 35deg victim=Halsey repick
+m-8 Jayson: melee readings 4, front-arc 1 (25%), healer_spot 2 none 0, max dist 3.2; 16deg victim=Wgwarr repick
