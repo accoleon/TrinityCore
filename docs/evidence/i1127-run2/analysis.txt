@@ -1,0 +1,130 @@
+== parties (group -> tank spec, members)
+  Party-0-000000000002 ? ['Dhuyaa', 'Dloyac', 'Dmayab', 'Hprya', 'Twary']
+  Party-0-000000000003 ? ['Dhuyba', 'Dloybc', 'Dmaybb', 'Hpryb', 'Tpaly']
+  Party-0-000000000004 ? ['Dhuyca', 'Dloycc', 'Dmaycb', 'Hpryc', 'Tdeay']
+  Party-0-000000000005 ? ['Dhuyda', 'Dloydc', 'Dmaydb', 'Hpryd', 'Tmony']
+  Party-0-000000000006 ? ['Dhuyea', 'Dloyec', 'Dmayeb', 'Hprye', 'Tdruy']
+  Party-0-000000000007 ? ['Dhuyfa', 'Dloyfc', 'Dmayfb', 'Hpryf', 'Tdemy']
+  Party-0-000000000008 ? ['Dhuyda', 'Dloydc', 'Dmaydb', 'Hpryd', 'Tmony']
+  Party-0-000000000009 Protection Warrior 73 ['Dhuzaa', 'Dlozac', 'Dmazab', 'Hprza', 'Twarz']
+  Party-0-00000000000A Protection Paladin 66 ['Dhuzba', 'Dlozbc', 'Dmazbb', 'Hprzb', 'Tpalz']
+  Party-0-00000000000B Blood Death Knight 250 ['Dhuzca', 'Dlozcc', 'Dmazcb', 'Hprzc', 'Tdeaz']
+  Party-0-00000000000C Brewmaster Monk 268 ['Dhuzda', 'Dlozdc', 'Dmazdb', 'Hprzd', 'Tmonz']
+  Party-0-00000000000D Vengeance Demon Hunter 581 ['Dhuzea', 'Dlozec', 'Dmazeb', 'Hprze', 'Tdemz']
+  Party-0-00000000000E Guardian Druid 104 ['Dhuzfa', 'Dlozfc', 'Dmazfb', 'Hprzf', 'Tdruz']
+  Party-0-00000000000F Brewmaster Monk 268 ['Dhuzda', 'Dlozdc', 'Dmazdb', 'Hprzd', 'Tmonz']
+
+== (1) every spec_set row of the priests (this run window)
+  Hprza 1795125436327 {"from":1452,"to":258,"from_name":"initial","to_name":"shadow","why":"roster","role":"damage","roster_roles":"T 14 / H 11 / D 32 of 57","cla
+  Hprzc 1795125461356 {"from":1452,"to":256,"from_name":"initial","to_name":"discipline","why":"roster","role":"healer","roster_roles":"T 14 / H 12 / D 45 of 71",
+  Hprzd 1795125461357 {"from":1452,"to":256,"from_name":"initial","to_name":"discipline","why":"roster","role":"healer","roster_roles":"T 14 / H 13 / D 45 of 72",
+  Hprzb 1795125461357 {"from":1452,"to":256,"from_name":"initial","to_name":"discipline","why":"roster","role":"healer","roster_roles":"T 14 / H 14 / D 45 of 73",
+  Hprze 1795125466373 {"from":1452,"to":256,"from_name":"initial","to_name":"discipline","why":"roster","role":"healer","roster_roles":"T 14 / H 15 / D 48 of 77",
+  Hprzf 1795125471377 {"from":1452,"to":256,"from_name":"initial","to_name":"discipline","why":"roster","role":"healer","roster_roles":"T 14 / H 16 / D 50 of 80",
+  Hprza 1795125482520 {"from":258,"to":257,"to_name":"holy","why":"gm","class_counts":"5 discipline, 7 holy"}
+  Hprzb 1795125483722 {"from":256,"to":257,"to_name":"holy","why":"gm","class_counts":"4 discipline, 8 holy"}
+  Hprzc 1795125484920 {"from":256,"to":257,"to_name":"holy","why":"gm","class_counts":"3 discipline, 9 holy"}
+  Hprzd 1795125486120 {"from":256,"to":257,"to_name":"holy","why":"gm","class_counts":"2 discipline, 10 holy"}
+  Hprze 1795125487356 {"from":256,"to":257,"to_name":"holy","why":"gm","class_counts":"1 discipline, 11 holy"}
+  Hprzf 1795125488554 {"from":256,"to":257,"to_name":"holy","why":"gm","class_counts":"0 discipline, 12 holy"}
+  lfg_role moves of a priest: 0
+
+== (3) priest casts by spell in map 34 (cast_verified + cast_unverified), refusals by reason
+  [Protection Warrior 73] Hprza: Flash Heal 42, Prayer of Mending 29, Holy Nova 14, Smite 12, Holy Fire 10, Holy Word: Serenity 5, Chastise 4, 21562 1
+     refused: 585/None x1, 2061/None x1, 14914/None x1, 33076/None x1, 88625/None x1
+  [Protection Paladin 66] Hprzb: Flash Heal 46, Prayer of Mending 23, Holy Nova 17, Smite 9, Holy Fire 8, Holy Word: Serenity 5, 21562 3, Chastise 3, Guardian Spirit 2, Holy Word: Sanctify 1
+     refused: 585/None x1, 2061/None x1, 88625/None x1, 132157/None x1, 14914/None x1
+  [Vengeance Demon Hunter 581] Hprze: Holy Nova 58, Smite 41, Flash Heal 37, Prayer of Mending 30, Holy Fire 26, Chastise 8, Holy Word: Serenity 2, 21562 1
+     refused: 585/None x1, 2061/None x1, 14914/None x1
+  [Guardian Druid 104] Hprzf: Flash Heal 59, Prayer of Mending 28, Holy Fire 13, Holy Nova 12, Smite 11, Holy Word: Serenity 7, Chastise 4, 21562 1, Guardian Spirit 1, Holy Word: Sanctify 1
+     refused: 585/None x1, 2061/None x1, 14914/None x1, 88625/None x1
+  [Blood Death Knight 250] Hprzc: Smite 33, Flash Heal 30, Prayer of Mending 29, Holy Fire 15, Chastise 6, Holy Nova 5, Holy Word: Serenity 3, 21562 1
+     refused: 585/None x1, 2061/None x1, 33076/None x1, 14914/None x1, 88625/None x1
+  [Brewmaster Monk 268] Hprzd: Flash Heal 94, Prayer of Mending 28, Holy Word: Serenity 11, 21562 5, Holy Word: Sanctify 3, Chastise 2, Guardian Spirit 2, Holy Fire 1, Holy Nova 1
+     refused: 585/None x1, 2061/None x1, 14914/None x1, 88625/None x1, 132157/None x1
+
+== (6) kills / deaths / wipes per party (all groups of the tank)
+  [Protection Warrior 73] groups ['Party-0-000000000009']: {'kills': 49}
+  [Protection Paladin 66] groups ['Party-0-00000000000A']: {'kills': 29, 'deaths': 9, 'wipes_detected': 2}
+  [Vengeance Demon Hunter 581] groups ['Party-0-00000000000D']: {'kills': 41}
+  [Guardian Druid 104] groups ['Party-0-00000000000E']: {'kills': 55}
+  [Blood Death Knight 250] groups ['Party-0-00000000000B']: {'kills': 44}
+  [Brewmaster Monk 268] groups ['Party-0-00000000000C', 'Party-0-00000000000F']: {'kills': 27, 'deaths': 15, 'wipes_detected': 4}
+  POOLED kills: sum 245 median 42.5 worst 27
+  POOLED deaths: sum 24 median 0.0 worst 15
+  POOLED wipes_detected: sum 6 median 0.0 worst 4
+
+== (4)/(5) per priest: damage casts while a member was last seen below 80% (heal-cast now_pct within 3 s), mana
+  [Protection Warrior 73] Hprza: damage casts 40, with a member seen <80% within 3 s: 1; mana last 2250/2250 (100%), lowest 1845 (82%); mana_before at its deaths []
+  [Protection Paladin 66] Hprzb: damage casts 37, with a member seen <80% within 3 s: 1; mana last 2217/2250 (99%), lowest 1743 (77%); mana_before at its deaths [76, 81]
+  [Vengeance Demon Hunter 581] Hprze: damage casts 133, with a member seen <80% within 3 s: 3; mana last 2234/2250 (99%), lowest 2003 (89%); mana_before at its deaths []
+  [Guardian Druid 104] Hprzf: damage casts 40, with a member seen <80% within 3 s: 1; mana last 2099/2250 (93%), lowest 1748 (78%); mana_before at its deaths []
+  [Blood Death Knight 250] Hprzc: damage casts 59, with a member seen <80% within 3 s: 2; mana last 2250/2250 (100%), lowest 1976 (88%); mana_before at its deaths []
+  [Brewmaster Monk 268] Hprzd: damage casts 4, with a member seen <80% within 3 s: 0; mana last 1286/2250 (57%), lowest 1153 (51%); mana_before at its deaths [72, 89, 72, 80]
+  POOLED damage casts 313 under a <80% member 8
+
+== (7) Holy Word: Serenity 2050 casts, gaps between casts (s) and Flash Heal 2061 casts between them
+  [Protection Warrior 73] Hprza: 5 Serenity casts; (gap_s, flash_heals between): [(31.0, 6), (21.1, 8), (185.7, 17), (95.8, 5)]
+  [Protection Paladin 66] Hprzb: 5 Serenity casts; (gap_s, flash_heals between): [(25.4, 7), (27.8, 7), (188.8, 16), (91.0, 11)]
+  [Vengeance Demon Hunter 581] Hprze: 2 Serenity casts; (gap_s, flash_heals between): [(324.3, 28)]
+  [Guardian Druid 104] Hprzf: 7 Serenity casts; (gap_s, flash_heals between): [(52.0, 1), (26.9, 9), (149.7, 10), (33.4, 10), (26.4, 7), (34.4, 12)]
+  [Blood Death Knight 250] Hprzc: 3 Serenity casts; (gap_s, flash_heals between): [(235.3, 15), (29.0, 7)]
+  [Brewmaster Monk 268] Hprzd: 11 Serenity casts; (gap_s, flash_heals between): [(25.3, 7), (24.1, 6), (70.2, 7), (23.8, 7), (33.8, 5), (27.3, 8), (25.3, 7), (15.7, 7), (22.1, 11), (98.5, 26)]
+
+== (8) tank HP loss/s vs healing received/s (heal cast rows on the tank under damage, map 34)
+  [Protection Warrior 73] 37 heal casts under damage; HP loss %/s median 4.5 p90 8.2; healing received %/s median 0.9
+  [Protection Paladin 66] 23 heal casts under damage; HP loss %/s median 4.6 p90 14.3; healing received %/s median 0.9
+  [Vengeance Demon Hunter 581] 35 heal casts under damage; HP loss %/s median 5.3 p90 11.5; healing received %/s median 3.0
+  [Guardian Druid 104] 40 heal casts under damage; HP loss %/s median 8.3 p90 11.8; healing received %/s median 6.2
+  [Blood Death Knight 250] 24 heal casts under damage; HP loss %/s median 8.2 p90 10.9; healing received %/s median 6.5
+  [Brewmaster Monk 268] 57 heal casts under damage; HP loss %/s median 9.8 p90 17.6; healing received %/s median 8.5
+
+== (9) damage casts vs heal casts per priest; damage casts while the tank lost health in the previous 3 s
+  method: tank "lost health" = a heal-cast row on the tank (any priest/healer of the party) with damage_rate_pct_per_sec > 0 or now_pct < 100 within the previous 3 s, from the priest's own heal rows (the only HP reads the events carry for the tank). Blind spots: a heal row exists only when the priest evaluated the tank (casts it chose), so tank damage while it cast something else, or after its last heal, is not seen; the tank at 100% with damage under it is missed.
+  [Protection Warrior 73] Hprza: heal-spell casts 76, damage casts 40, of them within 3 s of a tank-hurt heal row: 3
+  [Protection Paladin 66] Hprzb: heal-spell casts 77, damage casts 37, of them within 3 s of a tank-hurt heal row: 4
+  [Vengeance Demon Hunter 581] Hprze: heal-spell casts 69, damage casts 133, of them within 3 s of a tank-hurt heal row: 19
+  [Guardian Druid 104] Hprzf: heal-spell casts 96, damage casts 40, of them within 3 s of a tank-hurt heal row: 2
+  [Blood Death Knight 250] Hprzc: heal-spell casts 62, damage casts 59, of them within 3 s of a tank-hurt heal row: 5
+  [Brewmaster Monk 268] Hprzd: heal-spell casts 138, damage casts 4, of them within 3 s of a tank-hurt heal row: 2
+
+== (10) cast_distance of Holy Nova 132157 and Holy Fire 14914; priest lowest HP and deaths
+  [Protection Warrior 73] Hprza: Holy Nova n=14 median 5.1 min 0.0; Holy Fire n=9 median 8.7 min 4.5; own HP lowest seen at a heal row 78.97435760498047%; deaths []
+  [Protection Paladin 66] Hprzb: Holy Nova n=17 median 7.6 min 1.1; Holy Fire n=7 median 7.8 min 6.2; own HP lowest seen at a heal row 2.0329670906066895%; deaths [(1795125660195, 'unknown'), (1795125689911, 'unknown')]
+  [Vengeance Demon Hunter 581] Hprze: Holy Nova n=55 median 8.3 min 1.2; Holy Fire n=23 median 9.3 min 2.5; own HP lowest seen at a heal row None%; deaths []
+  [Guardian Druid 104] Hprzf: Holy Nova n=12 median 6.5 min 2.4; Holy Fire n=12 median 6.8 min 0.0; own HP lowest seen at a heal row None%; deaths []
+  [Blood Death Knight 250] Hprzc: Holy Nova n=4 median 5.5 min 0.9; Holy Fire n=13 median 7.2 min 0.8; own HP lowest seen at a heal row 77.17948913574219%; deaths []
+  [Brewmaster Monk 268] Hprzd: Holy Nova n=1 median 0.0 min 0.0; Holy Fire n=1 median 7.0 min 7.0; own HP lowest seen at a heal row 19.853479385375977%; deaths [(1795125659169, 'unknown'), (1795125694604, 'unknown'), (1795125753439, 'unknown'), (1795125811764, 'unknown')]
+
+== first death of each wipe and the 20 s before the first death (priest casts, tank HP rows)
+  [Protection Paladin 66] first death Tpalz t=1795125643189 killer Rowdy Troublemaker; all deaths: Tpalz@0s(creature,Rowdy Troublemaker), Hprzb@17s(unknown,), Dlozbc@18s(creature,Rumbling Earth), Dlozbc@33s(creature,Vicious Thug), Hprzb@47s(unknown,), Tpalz@65s(creature,Searing Destroyer), Dmazbb@106s(creature,Rowdy Troublemaker), Tpalz@113s(creature,Rowdy Troublemaker), Dhuzba@118s(creature,Searing Destroyer)
+      -17.5s heal row on tank now 53% proj 32% dmg/s 15.1
+      -15.7s Hprzb cast_verified Flash Heal Tpalz 
+      -14.5s heal row on tank now 69% proj 46% dmg/s 14.3
+      -14.2s Hprzb cast_verified Flash Heal Dlozbc 
+      -12.7s Hprzb cast_verified Flash Heal Tpalz 
+      -10.7s Hprzb cast_unverified Flash Heal  the core applied nothing measurable (no health change and no aura)
+       -9.0s Hprzb cast_unverified Prayer of Mending  no observable effect (no aura, damage or heal effect)
+       -8.7s Hprzb cast_verified Flash Heal Tpalz 
+       -5.7s Hprzb cast_unverified Flash Heal  the core applied nothing measurable (no health change and no aura)
+       -4.2s Hprzb cast_unverified Flash Heal  the core applied nothing measurable (no health change and no aura)
+       -4.2s Hprzb cast_verified Holy Word: Serenity Hprzb 
+       -3.0s heal row on tank now 34% proj 6% dmg/s 22.6
+       -1.2s Hprzb cast_unverified Flash Heal  the core applied nothing measurable (no health change and no aura)
+  [Brewmaster Monk 268] first death Tmonz t=1795125642858 killer Petty Criminal; all deaths: Tmonz@0s(creature,Petty Criminal), Hprzd@16s(unknown,), Dlozdc@17s(creature,Riverpaw Poacher), Dmazdb@37s(creature,Searing Destroyer), Dhuzda@39s(creature,Vicious Thug), Hprzd@52s(unknown,), Tmonz@62s(creature,Petty Criminal), Dlozdc@65s(creature,Petty Criminal), Dmazdb@70s(creature,Petty Criminal), Tmonz@90s(creature,Vicious Thug), Dlozdc@111s(creature,Searing Destroyer), Hprzd@111s(unknown,), Tmonz@150s(creature,Petty Criminal), Dmazdb@161s(creature,Rumbling Earth), Hprzd@169s(unknown,)
+      -18.9s Hprzd cast_verified Flash Heal Tmonz 
+      -18.8s Hprzd cast_unverified Prayer of Mending  no observable effect (no aura, damage or heal effect)
+      -17.1s heal row on tank now 73% proj 66% dmg/s 9.8
+      -15.3s Hprzd cast_verified Flash Heal Tmonz 
+      -14.6s heal row on tank now 74% proj 64% dmg/s 12.0
+      -14.3s Hprzd cast_verified Holy Word: Serenity Tmonz 
+      -12.7s heal row on tank now 79% proj 79% dmg/s 12.0
+      -10.9s Hprzd cast_verified Flash Heal Tmonz 
+      -10.6s heal row on tank now 77% proj 70% dmg/s 15.1
+       -8.9s heal row on tank now 84% proj 80% dmg/s 14.3
+       -8.8s Hprzd cast_verified Flash Heal Tmonz 
+       -7.0s Hprzd cast_unverified Flash Heal  the core applied nothing measurable (no health change and no aura)
+       -6.8s Hprzd cast_unverified Prayer of Mending  no observable effect (no aura, damage or heal effect)
+       -2.7s Hprzd cast_verified Guardian Spirit Hprzd 
+
+ note: a priest "died" row with cause unknown about 15-20 s after the tank is Spirit of Redemption 20711 expiring.
