@@ -1,0 +1,104 @@
+### m-1 (since 1795065561200)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795065605141     34.8    34.3    99%    15    7    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.3s share 98.7%; casts heal 15 damage 7 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795065606326     34.8    34.8   100%    19    6    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.8s share 99.9%; casts heal 19 damage 6 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### m-2 (since 1795065666333)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795065710221     34.7    34.5    99%    15    8    0 False evade
+
+TOTAL windows 1 alive 34.7s busy 34.5s share 99.3%; casts heal 15 damage 8 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795065711404     34.7    34.7   100%    19    6    2 False evade
+
+TOTAL windows 1 alive 34.7s busy 34.7s share 99.9%; casts heal 19 damage 6 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### m-3 (since 1795065802437)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795065846020     34.7    34.7   100%    16    7    0 False evade
+
+TOTAL windows 1 alive 34.7s busy 34.7s share 99.9%; casts heal 16 damage 7 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795065847194     34.7    34.7   100%    21    4    2 False evade
+
+TOTAL windows 1 alive 34.7s busy 34.7s share 99.9%; casts heal 21 damage 4 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### m-4 (since 1795066265852)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795066309810     34.8    32.3    93%    15    7    0 False evade
+           gap    9035 ms +1.6s: no_rule_matched 1.0s, SPELL_FAILED_MOVING 0.6s | refused 82326:SPELL_FAILED_MOVING
+
+TOTAL windows 1 alive 34.8s busy 32.3s share 93.0%; casts heal 15 damage 7 other 0; died in 0
+idle attribution (gaps > GCD):
+      1.0s    1 gap(s)  no_rule_matched
+      0.6s    1 gap(s)  SPELL_FAILED_MOVING
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+no windows
+### m-5 (since 1795066480451)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795066524387     34.8    33.6    97%    18    3    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 33.6s share 96.6%; casts heal 18 damage 3 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795066525570     34.8    34.6    99%    22    3    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.6s share 99.5%; casts heal 22 damage 3 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### a22-8 (since 1795066005776)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795066049359     34.8    34.3    98%    10   12    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.3s share 98.5%; casts heal 10 damage 12 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795066050555     34.8    34.7   100%    18    5    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.7s share 99.7%; casts heal 18 damage 5 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### a22-9 (since 1795066093378)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795066137231     34.8    33.5    96%    10   11    0 False evade
+
+TOTAL windows 1 alive 34.8s busy 33.5s share 96.3%; casts heal 10 damage 11 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795066138430     34.8    34.6    99%    18    5    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.6s share 99.3%; casts heal 18 damage 5 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
