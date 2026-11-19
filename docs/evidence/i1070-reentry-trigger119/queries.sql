@@ -1,0 +1,13 @@
+-- Run with: sqlite3 -readonly stacks/active/slice-i1070/logs/worldserver/bots-events.sqlite < queries.sql
+-- Halsey = guid 9; the window starts after event 4984 (the last event before this run's staging).
+select 'rewound',id,json_extract(payload,'$.reason'),json_extract(payload,'$.to_step'),json_extract(payload,'$.from_order'),round(json_extract(payload,'$.nearest_row_yd'),1),json_extract(payload,'$.rewinds') from event where guid=9 and id>4984 and feature='cursor' and type='rewound';
+select 'step_done',count(*),group_concat(json_extract(payload,'$.step')) from event where guid=9 and id>4984 and subsystem='Guide' and feature='step' and type='done';
+select 'map_change',id,datetime(t/1000,'unixepoch'),json_extract(payload,'$.from_map'),json_extract(payload,'$.to_map'),round(x,1),round(y,1),round(z,1) from event where guid=9 and id>4984 and type='map_change';
+select 'areatrigger',id,json_extract(payload,'$.what'),json_extract(payload,'$.trigger'),map,round(x,1),round(y,1) from event where guid=9 and id>4984 and feature='navlink' and type='areatrigger' and json_extract(payload,'$.teleport_trigger')=1;
+select 'flight_events_halsey',count(*) from event where guid=9 and id>4984 and subsystem='Travel' and feature='flight';
+select 'flight_landed_hill_any_bot',count(*) from event where id>4984 and feature='flight' and type='leg' and json_extract(payload,'$.result')='landed' and json_extract(payload,'$.to_z')>40 and (json_extract(payload,'$.to_x')+11208)*(json_extract(payload,'$.to_x')+11208)+(json_extract(payload,'$.to_y')-1676)*(json_extract(payload,'$.to_y')-1676)<900;
+select 'timeout_or_park',count(*) from event where guid=9 and id>4984 and (payload like '%travel_timeout%' or (subsystem='Pool' and feature='park'));
+select 'trigger_avoid_whole_file',count(*) from event where feature='steer' and type='trigger_avoid';
+select 'map36_leg',id,json_extract(payload,'$.caller'),round(x,2),round(y,2),round(json_extract(payload,'$.leg_x'),2),round(json_extract(payload,'$.leg_y'),2),round(sqrt((json_extract(payload,'$.leg_x')+14.36)*(json_extract(payload,'$.leg_x')+14.36)+(json_extract(payload,'$.leg_y')+393.38)*(json_extract(payload,'$.leg_y')+393.38)),2) from event where guid=9 and id between 5998 and 6229 and map=36 and feature='steer' and type='leg';
+select 'map36_min_bot_dist_to_119_before_exit_hop',min(round(sqrt((x+14.36)*(x+14.36)+(y+393.38)*(y+393.38)),2)) from event where guid=9 and id between 5998 and 6224 and map=36;
+select 'cursor',id,type,json_extract(payload,'$.step'),json_extract(payload,'$.zygor_step'),json_extract(payload,'$.now_at') from event where guid=9 and id between 6200 and 6230 and subsystem='Guide' and feature in ('step','cursor');

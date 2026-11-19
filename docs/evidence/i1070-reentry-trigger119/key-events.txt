@@ -1,0 +1,17 @@
+rewound | 5105 | walk_in_chain | 156 | 72 | 712.4 | 1
+step_done | 31 | 156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,172,173,175,176,177,178,179,180,181,182,184,185,186,187,188,189
+map_change | 5998 | 2026-11-19 01:21:10 | 0 | 36 | -11207.3 | 1680.9 | 23.9
+map_change | 6229 | 2026-11-19 01:23:01 | 36 | 0 | -15.4 | -387.7 | 63.1
+areatrigger | 5997 | enter | 78 | 0 | -11207.3 | 1680.9
+areatrigger | 6228 | enter | 119 | 36 | -15.4 | -387.7
+flight_events_halsey | 0
+flight_landed_hill_any_bot | 0
+timeout_or_park | 0
+trigger_avoid_whole_file | 0
+map36_leg | 6221 | router | -19.56 | -377.19 | -14.63 | -385.56 | 7.82
+map36_leg | 6226 | quest | -16.28 | -382.75 | -14.36 | -393.38 | 0.0
+map36_min_bot_dist_to_119_before_exit_hop | 7.91
+cursor | 6203 | bound | 170 |  | 
+cursor | 6204 | done | 170 | 72 | 
+cursor | 6205 | skipped |  |  | 172
+cursor | 6206 | open | 172 | 74 | 
