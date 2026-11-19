@@ -284,8 +284,11 @@ public:
     /// are skipped. Runs the global sweeps once and the per-bot steps for each bot.
     void WorldTick(std::vector<Player*> const& bots);
 
-    /// Forget a bot's per-bot state on logout.
-    void StopBot(ObjectGuid guid);
+    /// Forget a bot's per-bot state on logout. `shutdown` is a logout of the
+    /// worldserver's own shutdown (`BotMgr::Shutdown`): a bot whose finder state is
+    /// `dungeon` / `finished-dungeon` then keeps its seat spec and era, and its seat
+    /// and pending restore are saved in `bot_lfg_seat_restore` for its next login.
+    void StopBot(ObjectGuid guid, bool shutdown = false);
 
     /// The finder has just *sent* a join proposal to \a guid (roadmap item 220):
     /// called from `LFGMgr::Update` at the moment `SendLfgUpdateProposal` would
@@ -684,6 +687,12 @@ private:
     /// queued role spec) - both per bot, both called only from WorldTick.
     void UpdateBot(Player* bot);
     void UpdateBotHandshakes(Player* bot);
+    /// Item 1099: the seats a shutdown kept (`bot_lfg_seat_restore`), read once at the
+    /// first world tick; `AdoptSavedSeat` makes a logged-in bot's row its assignment
+    /// again (role, dungeon, pending spec/era restore); `DropSavedSeat` deletes the row.
+    void LoadSavedSeats();
+    void AdoptSavedSeat(Player* bot);
+    void DropSavedSeat(ObjectGuid guid);
     void CheckStuckDungeonState(Player* bot);
     /// Item 979: the name of a member of `group` other than `except` that stands on the
     /// group's LFG dungeon map (empty: none - an offline or unloaded member counts as off it).
@@ -760,6 +769,12 @@ private:
     /// Restores `RestoreAfterLfg` could not do yet because the bot was in combat
     /// (guid -> the spec to go back to); retried from `UpdateBot`.
     std::map<ObjectGuid, uint32> _deferredSpecRestore;
+
+    /// Item 1099: `bot_lfg_seat_restore` rows read at boot and not yet adopted by a
+    /// login (guid -> the seat), whether they were read, and the bots that have a row.
+    std::map<ObjectGuid, Assignment> _savedSeats;
+    bool _savedSeatsLoaded = false;
+    std::set<ObjectGuid> _seatRows;
 
     /// One LFG dungeon run a real player is in, as `CheckHumanDungeonRuns` tracks
     /// it: the human it belongs to, and the dungeon the run was for.

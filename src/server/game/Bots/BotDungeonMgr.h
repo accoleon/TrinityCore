@@ -335,6 +335,9 @@ private:
         /// Item 833: the run's `Group.run.end` row is written (at the departure, or at the close for a run whose party
         /// went without one).
         bool EndWritten = false;
+        /// Item 1099: since when no member of this all-bot run is the party's tank
+        /// (`BotLfgMgr::IsPartyTank`, dead or alive); 0 while one is.
+        uint32 TanklessSinceMs = 0;
         /// The party's puller (its tank, by the finder's role or the
         /// specialization's - `BotLfgMgr::IsPartyTank`).
         ObjectGuid Tank;
@@ -794,6 +797,12 @@ private:
     /// Returns true when the run has just been handed to the LFG teardown: the
     /// caller must not touch `run` after that.
     bool UpdateWipe(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// Item 1099: the tankless bound. An all-bot run in which no member of the group
+    /// is the party's tank (`BotLfgMgr::IsPartyTank`) for `BOT_DUNGEON_TANKLESS_SECONDS`
+    /// ends through the run's own departure (`BotLfgMgr::QueueLeaveDungeonRun`): it can
+    /// never pull (`ResolvePuller`), and the bots are free to queue again.
+    /// @return true when the run was left (`run` must not be touched again).
+    bool UpdateTankless(Player* bot, Run& run, uint32 now);
 
     /// The half of the wipe cascade a *downed* member's tick owns. The run
     /// controller used to be ticked from living members only (`BotAI::UpdateAI`
