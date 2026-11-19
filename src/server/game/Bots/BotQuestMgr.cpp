@@ -6343,11 +6343,15 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // on-map successor used, as before. Both judge the guide by its start
             // map (its first located step), so a guide that opens on the bot's map
             // is walked from there, not travelled to.
-            if (BotGuideRoute const* offMap = jumpGuide.empty()
+            // The Chromie Time choice GetNextRoute made comes before the chain's successor, wherever that starts; with
+            // `Bot.ChromieTime.Expansion` off the chain's Chromie Time successor is not taken either.
+            bool const chromieChoice = next && next->Key == BotGuideMgr::CHROMIE_TIME_GUIDE_KEY;
+            if (BotGuideRoute const* offMap = chromieChoice ? nullptr : jumpGuide.empty()
                     ? sBotGuideMgr->GetNextRouteRaw(state.Route->Key, sBotGuideMgr->FactionOf(bot))
                     : sBotGuideMgr->GetJumpRouteRaw(jumpGuide, sBotGuideMgr->FactionOf(bot)))
             {
-                if (!refusedKey(offMap) && offMap->StartMapId != BotGuideRoute::MAP_UNKNOWN && offMap->StartMapId != bot->GetMapId()
+                if (!refusedKey(offMap) && !(offMap->Key == BotGuideMgr::CHROMIE_TIME_GUIDE_KEY && !sBotMgr->GetChromieTimePolicyExpansion())
+                    && offMap->StartMapId != BotGuideRoute::MAP_UNKNOWN && offMap->StartMapId != bot->GetMapId()
                     && RouterReachesRouteMap(bot, offMap, 0, offMap->StartMapId)
                     && std::find(deadly.begin(), deadly.end(), offMap->Key) == deadly.end()
                     && !BotGuideMgr::OpeningPrerequisiteBlock(bot, *offMap)
