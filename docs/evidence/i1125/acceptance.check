@@ -1,0 +1,15 @@
+# item 1125: run with `tools/observe/observe slice-i1125 check <this file> (the Server.log after the trace-level reload)`
+# migrations applied by the updater
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_19_01_characters_bot_rotation_i1125.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_19_02_world_monk_brewmaster_scripts.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_monk_purifying_brew','spell_monk_keg_smash','spell_monk_blackout_kick','spell_monk_tiger_palm')" == 4
+# (c) Purifying Brew clears 50% (SpellEffect 119582 EFFECT_0 = 50, EFFECT_1 = 8% of max health minimum)
+log Server.log "Purifying Brew 119582: .* of the pool, minimum 8. of max health" > 0
+# (b) Shuffle granted by Keg Smash (5000 ms, EFFECT_5) and Blackout Kick (3000 ms, EFFECT_1); Stagger 115069 EFFECT_0 113 -> 387.59 (+243%, Shuffle EFFECT_0)
+log Server.log "Shuffle 215479: \w+ granted 5000 ms by spell 121253" > 0
+log Server.log "Shuffle 215479: \w+ granted 3000 ms by spell 205523, Stagger 115069 effect 0 113 -> 387.59" > 0
+log Server.log "Stagger 115069: \w+ agility .* effect 0 387.59.* \(Shuffle true\)" > 0
+# (c) Brew cooldowns: Keg Smash EFFECT_3 = 3 s, Tiger Palm EFFECT_2 = 1 s
+log Server.log "Brews: \w+ cooldowns reduced by 3000 ms by spell 121253" > 0
+log Server.log "Brews: \w+ cooldowns reduced by 1000 ms by spell 100780" > 0
+log Server.log "Purifying Brew 119582: .*stagger 12427[34] -> 12427[45]" > 0
