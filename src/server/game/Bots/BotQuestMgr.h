@@ -854,6 +854,10 @@ private:
         /// Item 508: the (route, step) whose |only/|future were last evaluated (once per entry).
         BotGuideRoute const* CondCheckedRoute = nullptr;
         uint32 CondCheckedStep = UINT32_MAX;
+        // Item 1070: RewindToWalkInChain's check, once per step entry and map (a bot ported out asks again).
+        BotGuideRoute const* WalkChainCheckedRoute = nullptr;
+        uint32 WalkChainCheckedStep = UINT32_MAX;
+        uint32 WalkChainCheckedMap = UINT32_MAX;
         /// Item 861: a completion jump chosen by Advance when the cursor left its step (applied at the next
         /// ApplyStepJumps), and the guide a fired jump names (taken by the route-end transition).
         BotGuideRoute const* PendingJumpRoute = nullptr;
@@ -1125,6 +1129,9 @@ private:
     /// nearest preceding `force_walk` row's point of the guide (Mortwake's Tower's door for its top floor), then goes
     /// on. True while that walk runs.
     bool WalkInFirst(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 1070: a step on another map whose way in is the guide's `|walk` chain just before it: a bot outside that map
+    /// and more than 60 yd from every row of the chain is rewound to the chain's first row. True when it rewound.
+    bool RewindToWalkInChain(Player* bot, State& state, BotGuideStep const& step);
     /// Item 1059: a satisfied `force_walk` row the rows after it still need (one of them, up to the next `force_walk`
     /// row, is not satisfied): the walk in (or out) is not skipped as done.
     bool ForceWalkLeadsIn(Player* bot, State const& state, uint32 index, uint32 lastQuest) const;

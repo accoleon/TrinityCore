@@ -6657,6 +6657,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Item 1071: a target aboard a transport is reached by flying onto it, and left by flying off.
     if (DriveTransportBoard(bot, state, step))
         return;
+    if (RewindToWalkInChain(bot, state, step))
+        return;
     if (WalkInFirst(bot, state, step))
     {
         state.RestExit = "walk in";
@@ -9368,6 +9370,82 @@ bool BotQuestMgr::HoldForLanding(Player* bot, State& state)
             MoveToArriving(bot, state, bot->GetPositionX(), bot->GetPositionY(), ground, BOT_ARRIVE_RANGE, /*allowFly*/ false, "land");
         }
     }
+    return true;
+}
+
+bool BotQuestMgr::RewindToWalkInChain(Player* bot, State& state, BotGuideStep const& step)
+{
+    // Item 1070: a step on another map whose way in is the guide's own `|walk` chain just before it (Westfall order 71, the
+    // Defias Hideout's building, cellar hole and mine tunnel down to Deadmines trigger 78, then order 72 inside map 36).
+    // A bot outside that map and away from the chain (back from a graveyard or a hearth) walks the chain again from its
+    // first row: the router's own way there is the portal edge's source, a point with no z under the hill over the mine,
+    // where a flight lands on the hill and no walk leads down. A bot at the chain (within CHAIN_NEAR_YD of a row and
+    // indoors: the building, the tunnel, the portal cave) goes on with the step's own travel.
+    constexpr uint32 GAP_ROWS = 3;              // non-`|walk` rows between the chain's last row and the step
+    constexpr uint32 CHAIN_ROWS = 40;
+    constexpr float CHAIN_NEAR_YD = 60.0f;
+    if (!state.Route || !step.HasMapId || step.MapId == bot->GetMapId() || state.Step == 0 || !bot->IsAlive()
+        || bot->GetVehicle() || bot->GetTransport() || bot->IsBeingTeleported())
+        return false;
+    if (state.WalkChainCheckedRoute == state.Route && state.WalkChainCheckedStep == state.Step
+        && state.WalkChainCheckedMap == bot->GetMapId())
+        return false;
+    state.WalkChainCheckedRoute = state.Route;
+    state.WalkChainCheckedStep = state.Step;
+    state.WalkChainCheckedMap = bot->GetMapId();
+    uint32 i = state.Step;
+    uint32 gap = 0;
+    while (i > 0 && !state.Route->Steps[i - 1].ForceWalk && gap < GAP_ROWS)
+    {
+        --i;
+        ++gap;
+    }
+    if (i == 0 || !state.Route->Steps[i - 1].ForceWalk)
+        return false;
+    uint32 const chainEnd = i;
+    while (i > 0 && state.Route->Steps[i - 1].ForceWalk && chainEnd - (i - 1) <= CHAIN_ROWS)
+        --i;
+    uint32 const chainStart = i;
+    // The chain walks in on the bot's map: a bot inside the step's instance on a later step is not sent back out.
+    BotGuideStep const& first = state.Route->Steps[chainStart];
+    if (!first.HasMapId || first.MapId != bot->GetMapId())
+        return false;
+    float nearest = std::numeric_limits<float>::infinity();
+    for (uint32 r = chainStart; r < state.Step; ++r)
+    {
+        BotGuideStep const& row = state.Route->Steps[r];
+        if (!row.HasCoordinate())
+            continue;
+        if (row.HasMapId && row.MapId != bot->GetMapId())
+            continue;
+        if (!row.HasMapId && r < chainEnd)
+            return false;                       // a chain row the bot's map cannot place
+        float x, y, z;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, row, x, y, z))
+            continue;
+        nearest = std::min(nearest, bot->GetExactDist2d(x, y));
+    }
+    // At the chain: near a row and under its cover (the building, the tunnel, the portal cave). The ground over the tunnel
+    // is near its rows too, but the chain is walked into from its first row.
+    bool const underCover = BotSteer::IndoorsAt(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
+        bot->GetPositionZ());
+    if (!std::isfinite(nearest) || (nearest <= CHAIN_NEAR_YD && underCover))
+        return false;
+    uint32 const from = state.Step;
+    state.Step = chainStart;
+    state.EvWhy = "rewind";
+    RefreshStepBudget(state, getMSTime());
+    state.AttackTarget.Clear();
+    state.HasMoveTarget = false;
+    state.HazardAvoidCount = 0;
+    state.DeathCount = 0;
+    state.RetreatActive = false;
+    state.RetreatCount = 0;
+    ClearTravelPlan(state);
+    state.CursorDirty = true;
+    GuideEv("cursor", "rewound", bot, state).Str("result", "rewound").Str("reason", "walk_in_chain").UInt("to_step", state.Step)
+        .UInt("from_step", from).UInt("from_order", step.Order).UInt("step_map", step.MapId).UInt("chain_rows", chainEnd - chainStart)
+        .Real("nearest_row_yd", nearest).Bool("under_cover", underCover).Emit();
     return true;
 }
 
