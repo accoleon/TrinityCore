@@ -19061,8 +19061,12 @@ bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, u
         FailStep(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT, detail);
         return true;
     }
+    // A transient result (the item's cooldown, SPELL_FAILED_NOT_READY, between two landed uses) leaves the landed
+    // streak alone; only a refusal the core holds to ends it.
+    if (IsTransientItemUseResult(result))
+        return false;
     state.ItemUseLanded = 0;
-    if (IsTransientItemUseResult(result) || ++state.ItemUseFails < SELF_BUFF_MAX_FAILS)
+    if (++state.ItemUseFails < SELF_BUFF_MAX_FAILS)
         return false;
     std::string const detail = "item " + std::to_string(itemId) + " (spell " + std::to_string(spellId) + ") on " + std::to_string(targetEntry)
         + " refused by the core " + std::to_string(state.ItemUseFails) + " time(s) in a row: SpellCastResult " + std::to_string(uint32(result));
