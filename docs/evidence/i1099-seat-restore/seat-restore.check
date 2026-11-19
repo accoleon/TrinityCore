@@ -1,0 +1,9 @@
+# Item 1099 acceptance, DB side, read after the restart with three parties inside and the
+# forced tankless exit of Party-0-000000000003 (Fanley logged out; Wgdruid, Hrwarr, Hrdruid, Wghunt left).
+# The migration is applied and the table exists.
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_11_19_05_characters_bot_lfg_seat_restore.sql'" == 1
+db "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'bot_lfg_seat_restore'" == 1
+# The rows of the bots that left the finder are consumed (10 Fanley, 55 Hrwarr, 56 Hrdruid, 60 Wghunt, 62 Wgdruid).
+db "SELECT COUNT(*) FROM bot_lfg_seat_restore WHERE guid IN (10, 55, 56, 60, 62)" == 0
+# The two parties still in their run keep theirs (Hrdruid's pre-seat restoration spec is back: Combat.spec.spec_set lfg_restore).
+db "SELECT COUNT(*) FROM bot_lfg_seat_restore WHERE guid IN (9, 11, 12, 15, 17, 18, 19, 58, 59, 61)" == 10
