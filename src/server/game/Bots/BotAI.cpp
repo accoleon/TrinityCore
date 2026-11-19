@@ -627,18 +627,6 @@ void BotAI::UpdateAI(uint32 diff)
         }
     }
 
-    // A bot levels *inside a timeline* (roadmap item 12): the pool enters one for a bot
-    // that is old enough for it, because a bot has no client to pick it from Chromie's
-    // gossip menu and the guide routes' zones are the timeline's content. A bot that
-    // already has a timeline keeps it, so an explicit `.bots chromietime` decision is not
-    // fought over.
-    if (now >= _nextChromieTimeCheckMs)
-    {
-        _nextChromieTimeCheckMs = now + 10000;
-        sBotMgr->EnsureChromieTime(me);
-    }
-
-
     // Autogearing is a general layer too: whatever the goal, wear looted
     // upgrades (the throttled scan is the catch-all after login, level-up and
     // a loot).

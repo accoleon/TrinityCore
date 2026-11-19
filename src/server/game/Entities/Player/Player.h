@@ -212,6 +212,16 @@ enum BuyBankSlotResult
     ERR_BANKSLOT_OK                 = 3
 };
 
+// The outcome of Player::SelectChromieTimeExpansion.
+enum class ChromieTimeSelectResult : uint8
+{
+    Ok,
+    NoVendor,           // the vendor is not a gossip NPC this player can interact with
+    NotInteracting,     // no ChromieTime interaction is open on that vendor
+    LevelOutOfRange,    // outside the entry band [ChromieTimeMinLevel, ChromieTimeMaxEntryLevel)
+    UnknownTimeline     // not a UIChromieTimeExpansionInfo record of this client
+};
+
 enum PlayerSpellState : uint8
 {
     PLAYERSPELL_UNCHANGED = 0,
@@ -2525,6 +2535,14 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         /// credits Chromie for quest 85026 "Where Legends are Made"). Called from every explicit
         /// selection, never from a state restore.
         void OfferChromieTimeIntroQuest(int32 expansionId);
+
+        /// The timeline selection CMSG_CHROMIE_TIME_SELECT_EXPANSION carries: \a vendorGuid is the Chromie
+        /// NPC whose "Select a timeline" gossip option opened the ChromieTime interaction, \a expansionId a
+        /// UIChromieTimeExpansionInfo record id (0 = return to the present). Validates the vendor, the open
+        /// interaction and the entry band, then casts the selection spell and offers the era's intro quest.
+        /// The client's packet handler and a bot answering the interaction both go through here.
+        ChromieTimeSelectResult SelectChromieTimeExpansion(ObjectGuid vendorGuid, int32 expansionId);
+        static char const* GetChromieTimeSelectResultName(ChromieTimeSelectResult result);
         void SendCtrOptions(WorldPackets::Misc::CTROptionsBlock const* previous = nullptr) const;
         // The era a timeline's ExpansionMask selects, taken from its highest bit (the Cataclysm
         // timeline carries the Classic bit as well, so the mask alone is ambiguous at its low end).

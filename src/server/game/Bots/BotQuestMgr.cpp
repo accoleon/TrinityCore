@@ -3659,6 +3659,20 @@ namespace
         return bot->PlayerTalkClass->GetGossipMenu().GetItem(step.GossipOptionId);
     }
 
+    /// The step's `|gossip N` names a Chromie Time option of the creature's own menus (GossipOptionNpc::ChromieTimeNpc:
+    /// the option opens the ChromieTime interaction a client answers with its timeline).
+    bool IsChromieTimeGossipOption(uint32 npcEntry, int32 gossipOptionId)
+    {
+        CreatureTemplate const* tmpl = gossipOptionId ? sObjectMgr->GetCreatureTemplate(npcEntry) : nullptr;
+        if (!tmpl)
+            return false;
+        for (uint32 menuId : tmpl->GossipMenuIds)
+            for (auto const& [menu, item] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
+                if (item.GossipOptionID == gossipOptionId && item.OptionNpc == GossipOptionNpc::ChromieTimeNpc)
+                    return true;
+        return false;
+    }
+
     /// Item 761: where a teleport gameobject's spell (a goober's or a spellcaster's) puts the player who uses it: the
     /// spell_target_position of its teleport effect. False for any other object.
     bool TeleportObjectLanding(GameObject const* go, WorldLocation& landing, uint32& spellId)
@@ -6887,6 +6901,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // is credited here as well: the leg *is* the interaction the core
             // credits it on (`Player::TalkedToCreature`), and Zygor emits the talk
             // step for exactly that objective (`talk with Wrathion |q 66577/1`).
+            // Chromie's "Select a timeline" (the Chromie Time guide's dispatch step): the bot picks its timeline there.
+            if (step.NpcId && !step.QuestId && IsChromieTimeGossipOption(step.NpcId, step.GossipOptionId)
+                && ChooseChromieTimeline(bot, state, step))
+                break;      // walking to the NPC, retrying, or chose and advanced
+
             if (step.NpcId)
             {
                 state.LastInteractNpcId = step.NpcId;
@@ -14196,6 +14215,94 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 
     if (advance)
         Advance(bot, state);
+    return true;
+}
+
+bool BotQuestMgr::ChooseChromieTimeline(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.NpcId)
+        return false;
+
+    int32 const record = sBotMgr->GetChromieTimePolicyExpansion();
+    if (!record)
+    {
+        DiagStep(bot, state, "Chromie Time choice: Bot.ChromieTime.Expansion is off, no timeline to pick");
+        return false;
+    }
+    // Already in a timeline: the step's jumps dispatch on it.
+    if (bot->m_activePlayerData->UiChromieTimeExpansionID != 0)
+        return false;
+    if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+        return false;
+
+    Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
+    if (!npc || !bot->InSamePhase(npc))
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        {
+            DiagStep(bot, state, "Chromie Time choice: walking to the step point of NPC " + std::to_string(step.NpcId));
+            WalkToTarget(bot, state, x, y, z);
+            return true;
+        }
+        DiagStep(bot, state, "Chromie Time choice: no live NPC " + std::to_string(step.NpcId) + " in range of the step point");
+        return false;
+    }
+
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "Chromie Time choice: walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry()) + ")");
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
+        return true;
+    state.LastPaidGossipMs = now;
+    ++state.PaidGossipAttempts;
+
+    // The client's sequence: open the gossip (CMSG_TALK_TO_GOSSIP), pick "Select a timeline" from the menu the bot was
+    // offered (CMSG_GOSSIP_SELECT_OPTION: Player::OnGossipSelect opens the ChromieTime interaction for a ChromieTimeNpc
+    // option), then answer the picker with the timeline (CMSG_CHROMIE_TIME_SELECT_EXPANSION's validation and calls).
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+    GossipMenuItem const* item = FindStepGossipOption(bot, step);
+    if (!item || item->OptionNpc != GossipOptionNpc::ChromieTimeNpc)
+    {
+        InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), 0, "no_option").Str("kind", "chromie_time")
+            .Int("gossip_option_id", step.GossipOptionId).UInt("menu", menuId)
+            .UInt("options", bot->PlayerTalkClass->GetGossipMenu().GetMenuItemCount()).Emit();
+        bot->PlayerTalkClass->SendCloseGossip();
+        return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
+    }
+
+    int32 const optionId = item->GossipOptionID;
+    std::string const optionText = item->OptionText;
+    WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+    select.GossipUnit = npc->GetGUID();
+    select.GossipOptionID = optionId;
+    select.GossipID = int32(menuId);
+    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+    state.LastInteractNpcId = npc->GetEntry();
+    InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), 0, "picked").Str("kind", "chromie_time")
+        .Int("gossip_option_id", optionId).UInt("menu", menuId).Str("option_text", optionText).Emit();
+
+    ChromieTimeSelectResult const result = bot->SelectChromieTimeExpansion(npc->GetGUID(), record);
+    UIChromieTimeExpansionInfoEntry const* entry = sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(record));
+    BotEvent("Guide", "selection", "chromie").Bot(bot).Str("what", result == ChromieTimeSelectResult::Ok ? "chosen" : "choice_refused")
+        .Int("record", record).Str("era", entry ? Player::GetChromieTimeEraName(uint32(entry->ExpansionMask)) : "")
+        .Str("result", Player::GetChromieTimeSelectResultName(result)).UInt("npc", npc->GetEntry()).UInt("level", uint32(bot->GetLevel()))
+        .Int("timeline", int32(bot->m_activePlayerData->UiChromieTimeExpansionID)).Emit();
+    bot->PlayerTalkClass->SendCloseGossip();
+
+    if (result != ChromieTimeSelectResult::Ok)
+        return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
+
+    Advance(bot, state);
     return true;
 }
 

@@ -33866,6 +33866,55 @@ void Player::OfferChromieTimeIntroQuest(int32 expansionId)
     }
 }
 
+ChromieTimeSelectResult Player::SelectChromieTimeExpansion(ObjectGuid vendorGuid, int32 expansionId)
+{
+    // The vendor is the Chromie NPC the player is gossiping with; expansionId is a
+    // UIChromieTimeExpansionInfo record id, not an Expansions enum value.
+    Creature const* vendor = GetNPCIfCanInteractWith(vendorGuid, UNIT_NPC_FLAG_GOSSIP, UNIT_NPC_FLAG_2_NONE);
+    if (!vendor)
+        return ChromieTimeSelectResult::NoVendor;
+
+    // The client only packages the selection while the Chromie Time interaction the gossip
+    // option opened is still active on that exact NPC.
+    if (!PlayerTalkClass->GetInteractionData().IsInteractingWith(vendorGuid, PlayerInteractionType::ChromieTime))
+        return ChromieTimeSelectResult::NotInteracting;
+
+    // 0 = "return to the present"; always allowed, so a character above the entry ceiling
+    // (still inside the 70..80 scaling band) can leave the timeline.
+    if (expansionId == 0)
+    {
+        CastChromieTimeSpell(0);
+        SendDirectMessage(WorldPackets::Misc::ChromieTimeSelectExpansionSuccess().Write());
+        return ChromieTimeSelectResult::Ok;
+    }
+
+    // Entry band [10, 70).
+    if (GetLevel() < ChromieTimeMinLevel || GetLevel() >= ChromieTimeMaxEntryLevel)
+        return ChromieTimeSelectResult::LevelOutOfRange;
+
+    if (!sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId)))
+        return ChromieTimeSelectResult::UnknownTimeline;
+
+    CastChromieTimeSpell(expansionId);
+    OfferChromieTimeIntroQuest(expansionId);
+
+    SendDirectMessage(WorldPackets::Misc::ChromieTimeSelectExpansionSuccess().Write());
+    return ChromieTimeSelectResult::Ok;
+}
+
+char const* Player::GetChromieTimeSelectResultName(ChromieTimeSelectResult result)
+{
+    switch (result)
+    {
+        case ChromieTimeSelectResult::Ok:               return "ok";
+        case ChromieTimeSelectResult::NoVendor:         return "no_vendor";
+        case ChromieTimeSelectResult::NotInteracting:   return "not_interacting";
+        case ChromieTimeSelectResult::LevelOutOfRange:  return "level_out_of_range";
+        case ChromieTimeSelectResult::UnknownTimeline:  return "unknown_timeline";
+    }
+    return "unknown";
+}
+
 /// Leaving every timeline shares one animation and no UIChromieTimeExpansionInfo record carries it
 /// (there is no record for "the present"). Spell 335595 "Selected the Present" is that animation - a
 /// live client test and the user's own reference for it - and it has a spell visual while every

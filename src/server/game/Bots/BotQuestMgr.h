@@ -1700,6 +1700,13 @@ private:
     /// on a gossip option, its gossip and that option. True while it walks/retries or once the objective moved
     /// (the step then advances when \a advance).
     bool CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance = true);
+    /// A `talk` leg whose `|gossip` option is a Chromie Time option (GossipOptionNpc::ChromieTimeNpc: Chromie's "Select
+    /// a timeline"): walk to the NPC, select the option the way a client does, and answer the ChromieTime interaction it
+    /// opened with the `Bot.ChromieTime.Expansion` record through Player::SelectChromieTimeExpansion (the
+    /// CMSG_CHROMIE_TIME_SELECT_EXPANSION path); the step advances once the selection is made. False (the leg is then
+    /// recorded and advanced like any `talk`) when the policy is off, the bot already holds a timeline, or the
+    /// attempts ran out.
+    bool ChooseChromieTimeline(Player* bot, State& state, BotGuideStep const& step);
     /// Item 981: an objective step of a quest with an open MONSTER objective that a script-summoned, spell-clickable
     /// creature the bot sees credits (Vision of Sailor's Memory 139645): walk to it and click it. True while it walks/clicks.
     bool CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step);

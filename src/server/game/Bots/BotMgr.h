@@ -518,11 +518,12 @@ public:
     /// timeline this client ships.
     bool SetBotChromieTime(std::string const& name, int32 expansionId, std::string& error);
 
-    /// Put a bot into the configured timeline (`Bot.ChromieTime.Expansion`) once it is old
-    /// enough for one and has none yet. Bots have no client to pick a timeline from Chromie's
-    /// gossip menu, so the pool does it for them; a bot that already carries a timeline (an
-    /// operator's `.bots chromietime`, a restored row) is left alone. Called from the per-bot
-    /// AI tick, throttled there.
+    /// Put a bot into the configured timeline (`Bot.ChromieTime.Expansion`) directly, when it is
+    /// old enough for one and has none yet; a bot that already carries a timeline (an operator's
+    /// `.bots chromietime`, a restored row) is left alone. A levelling bot picks its timeline
+    /// itself, at Chromie through the 'Starter Guides\Chromie Time' guide
+    /// (BotGuideMgr::SelectChromieTimeChoice, BotQuestMgr::ChooseChromieTimeline); this direct
+    /// write is only the dungeon-finder fill's, which puts a bot in a queue before any walk.
     void EnsureChromieTime(Player* bot);
 
     /// The timeline `Bot.ChromieTime.Expansion` currently resolves to (0 = the policy

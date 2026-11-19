@@ -518,7 +518,20 @@ public:
     /// every selection path. `SelectRoute` runs with that refusal on; when it finds nothing and at least one
     /// guide was refused for it, it runs once more with the refusal off (today's order) and logs
     /// `Guide.selection.selected via=dead_share_exempt`.
+    ///
+    /// A bot that can enter a Chromie Time timeline and holds none is handed the Chromie Time guide first
+    /// (`SelectChromieTimeChoice`).
     BotGuideRoute const* SelectRoute(Player* bot, std::vector<std::string> const* exclude = nullptr);
+
+    /// The guide a bot picks its Chromie Time timeline in: Zygor's 'Starter Guides\Chromie Time', which walks it to
+    /// Chromie (167032) in its faction's capital, selects "Select a timeline" and dispatches on the timeline it chose.
+    static constexpr char const* CHROMIE_TIME_GUIDE_KEY = "Leveling Guides\\Starter Guides\\Chromie Time";
+
+    /// The Chromie Time guide (its faction's route) for a bot whose level is in [Player::ChromieTimeMinLevel,
+    /// Player::ChromieTimeMaxEntryLevel), that holds no timeline, while `Bot.ChromieTime.Expansion` names one; nullptr
+    /// otherwise, or when \a exclude holds the guide. Logs `Guide.selection.selected via=chromie_time_choice` with
+    /// \a from (the selection path asking).
+    BotGuideRoute const* SelectChromieTimeChoice(Player* bot, std::vector<std::string> const* exclude, char const* from);
 
     /// Item 1045: `SelectRoute` with the dead-share refusal on and no exemption: nullptr when every open guide is dead.
     /// The chain successor and the cursor resume ask it whether a non-dead alternative exists.
@@ -668,6 +681,8 @@ public:
     /// one; \a exclude is also passed to the on-map re-selection it falls back to.
     /// Item 861: \a jumpTarget (not null) is the successor a step's `|next "<guide>"` jump names; it is
     /// checked exactly like the `next` chain's successor.
+    /// A bot `SelectChromieTimeChoice` hands the Chromie Time guide gets it here before any successor; with
+    /// `Bot.ChromieTime.Expansion` off, a successor that is the Chromie Time guide is refused and the bot reselects.
     BotGuideRoute const* GetNextRoute(Player* bot, std::string const& currentKey,
         std::vector<std::string> const* exclude = nullptr, std::string const* jumpTarget = nullptr);
 
