@@ -319,8 +319,9 @@ private:
     /// the mob's own threat list: `Loose` - its current victim is a party member
     /// other than this bot and not another party tank; `Slipping` - its victim is
     /// this bot and another member holds at least 90% of the bot's threat;
+    /// `Idle` - it targets nobody (a pull target that has not aggroed yet);
     /// `Held` - otherwise.
-    enum class TankHold : uint8 { Held, Slipping, Loose };
+    enum class TankHold : uint8 { Held, Slipping, Loose, Idle };
 
     /// One mob of the tank's threat view.
     struct TankThreatEntry
@@ -346,7 +347,9 @@ private:
     /// is held, except that a mob loose on the healer takes it off a target loose on
     /// a non-healer or slipping; otherwise the order is: loose on the healer, loose
     /// on another member, the slipping mob with the smallest margin, \a current if
-    /// held, a marked enemy, the nearest attacker. Empty when the view has nothing.
+    /// held, a mob hitting the tank over an idle \a current or an idle marked
+    /// enemy, \a current if idle, a marked enemy, the nearest attacker. Empty when
+    /// the view has nothing.
     AssistPick ResolveTankThreatPick(Player* anchor, Unit* current);
     /// The threat read the tank's pick line carries: "tank threat X of top Y ('Z', P%)".
     std::string TankThreatRead(TankThreatEntry const& entry) const;

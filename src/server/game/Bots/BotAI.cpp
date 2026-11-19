@@ -1998,7 +1998,11 @@ BotAI::TankThreatEntry BotAI::ClassifyForTank(Unit* mob)
         entry.LooseOn = on;
         entry.OnHealer = sBotRotationMgr->IsPartyHealer(on);
     }
-    else if (ThreatVictimOf(mob) == me && (entry.MyThreat <= 0.0f || entry.OtherTop >= 0.9f * entry.MyThreat))
+    else if (Unit* const victim = ThreatVictimOf(mob); !victim)
+        // Item 1078: a mob that targets nobody - the pull target before it aggroes - is not
+        // hitting the tank, so it is not held: a mob that is hitting the tank outranks it.
+        entry.Hold = TankHold::Idle;
+    else if (victim == me && (entry.MyThreat <= 0.0f || entry.OtherTop >= 0.9f * entry.MyThreat))
         entry.Hold = TankHold::Slipping;
     else
         entry.Hold = TankHold::Held;
@@ -2121,9 +2125,13 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
     {
         return entry.MyThreat > 0.0f ? entry.OtherTop / entry.MyThreat : 99.99f;
     };
+    // Item 1078: an idle current target (the pull target that has not aggroed) is not held, so the
+    // empty-read guard does not keep it: a mob that aggroed onto the tank with no other member's
+    // threat is slipping at threat 0, and it takes the tank off the far, idle pull target.
+    bool const curIdle = cur && cur->Hold == TankHold::Idle;
     TankThreatEntry const* slipping = nullptr;
     for (TankThreatEntry const& entry : view)
-        if (entry.Hold == TankHold::Slipping && (!cur || entry.OtherTop > 0.0f)
+        if (entry.Hold == TankHold::Slipping && (!cur || curIdle || entry.OtherTop > 0.0f)
             && (!slipping || share(entry) > share(*slipping)))
             slipping = &entry;
     if (slipping)
@@ -2139,14 +2147,6 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         return pick;
     }
 
-    if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
-    {
-        auto const it = std::find_if(view.begin(), view.end(), [&](TankThreatEntry const& e) { return e.Mob == marked; });
-        TankThreatEntry const entry = it != view.end() ? *it : ClassifyForTank(marked);
-        take(entry, anchor, AssistIconReasons[markIcon]);
-        return pick;
-    }
-
     // The nearest attacker: a mob hitting the tank first, then the nearest mob of the party's fight.
     TankThreatEntry const* nearest = nullptr;
     TankThreatEntry const* nearestOnMe = nullptr;
@@ -2157,6 +2157,32 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         if (ThreatVictimOf(entry.Mob) == me && (!nearestOnMe || entry.Distance < nearestOnMe->Distance))
             nearestOnMe = &entry;
     }
+
+    // Item 1078: a mob hitting the tank outranks an idle current target - the pull target that has not
+    // aggroed yet. Chasing that one on dragged every creature that came at the tank on the way after
+    // the party (Shadowfang Keep: the tank stayed on a Stone Sleeper 20-40 yd off for 5 s while five
+    // Corpse Eaters hit it).
+    if (curIdle)
+    {
+        if (nearestOnMe)
+            take(*nearestOnMe, me, "it is attacking the tank, over an idle pull target");
+        else
+            take(*cur, me, "the pull target, not engaged yet (idle)");
+        return pick;
+    }
+
+    if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
+    {
+        auto const it = std::find_if(view.begin(), view.end(), [&](TankThreatEntry const& e) { return e.Mob == marked; });
+        TankThreatEntry const entry = it != view.end() ? *it : ClassifyForTank(marked);
+        // The same rank for the tank's own Skull on an idle pull target: a mob hitting the tank goes first.
+        if (entry.Hold == TankHold::Idle && nearestOnMe && nearestOnMe->Mob != marked)
+            take(*nearestOnMe, me, "it is attacking the tank, over an idle marked target");
+        else
+            take(entry, anchor, AssistIconReasons[markIcon]);
+        return pick;
+    }
+
     if (nearestOnMe)
         take(*nearestOnMe, me, "it is attacking the tank itself (held)");
     else if (nearest)
