@@ -15738,6 +15738,49 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // Item 1083: the step's own objective is a MONSTER objective whose creature has no spawn and is named by a
+    // KILL_CREDIT/KILL_CREDIT2 spell that a creature's SmartAI casts (the Soothsayer of quest 24489 casts it
+    // ~13 s after a periodic aura's spell hits it within 10 yd). The kill credit lands on players near the
+    // caster, so the bot walks to the nearest such caster and waits there, bounded by the step's interaction
+    // budget (the step watchdog). No caster in reach: the step advances as before.
+    float nearX = 0.0f, nearY = 0.0f, nearZ = 0.0f;
+    if (step.QuestId && step.ObjectiveIndex >= 1 && step.HasCoordinate()
+        && sBotGuideMgr->ResolveCoordinate(bot, step, nearX, nearY, nearZ) && bot->GetExactDist2d(nearX, nearY) <= 40.0f)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        QuestObjective const* objective = GetGuideQuestObjective(quest, step.ObjectiveIndex);
+        uint16 const slot = bot->FindQuestSlot(step.QuestId);
+        if (objective && slot < MAX_QUEST_LOG_SIZE && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
+            && objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
+            && objective->StorageIndex >= 0 && !bot->IsQuestObjectiveComplete(slot, quest, *objective)
+            && !CreatureEntryIsSpawned(uint32(objective->ObjectID)))
+        {
+            Creature* caster = nullptr;
+            for (uint32 entry : GetCreditCasterEntries(uint32(objective->ObjectID)))
+                if (Creature* found = bot->FindNearestCreature(entry, 60.0f, true))
+                    if (!caster || bot->GetExactDist2d(found) < bot->GetExactDist2d(caster))
+                        caster = found;
+            if (caster)
+            {
+                float const dist = bot->GetExactDist2d(caster);
+                if (dist > 4.0f)
+                {
+                    DiagStep(bot, state, "walking to the credit caster of the objective",
+                        "creature " + std::to_string(caster->GetEntry()) + " " + std::to_string(uint32(dist))
+                        + " yd (2D) away, objective creature " + std::to_string(objective->ObjectID));
+                    WalkToTarget(bot, state, caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ());
+                    return;
+                }
+                if (bot->isMoving())
+                    bot->StopMoving();
+                DiagStep(bot, state, "waiting at the credit caster for the objective",
+                    "creature " + std::to_string(caster->GetEntry()) + " (SmartAI casts the kill-credit spell of creature "
+                    + std::to_string(objective->ObjectID) + ") " + Trinity::StringFormat("{:.1f}", dist) + " yd (2D) away");
+                return;
+            }
+        }
+    }
+
     if (step.HasCoordinate())
     {
         float x = 0.0f;
@@ -15762,47 +15805,6 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             atPoint = true;
             if (!step.QuestId || !AwaitsQuestCompletionEvent(bot, step.QuestId))
                 DiagStep(bot, state, "objective hint reached, nothing left to credit");
-        }
-
-        // Item 1083: the step's own objective is a MONSTER objective whose creature has no spawn and is named by a
-        // KILL_CREDIT/KILL_CREDIT2 spell that a creature's SmartAI casts (the Soothsayer of quest 24489 casts it
-        // ~13 s after a periodic aura's spell hits it within 10 yd). The kill credit lands on players near the
-        // caster, so the bot walks to the nearest such caster and waits there, bounded by the step's interaction
-        // budget (the step watchdog). No caster in reach: the step advances as before.
-        if (atPoint && step.QuestId && step.ObjectiveIndex >= 1)
-        {
-            Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
-            QuestObjective const* objective = GetGuideQuestObjective(quest, step.ObjectiveIndex);
-            uint16 const slot = bot->FindQuestSlot(step.QuestId);
-            if (objective && slot < MAX_QUEST_LOG_SIZE && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
-                && objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
-                && objective->StorageIndex >= 0 && !bot->IsQuestObjectiveComplete(slot, quest, *objective)
-                && !CreatureEntryIsSpawned(uint32(objective->ObjectID)))
-            {
-                Creature* caster = nullptr;
-                for (uint32 entry : GetCreditCasterEntries(uint32(objective->ObjectID)))
-                    if (Creature* found = bot->FindNearestCreature(entry, 60.0f, true))
-                        if (!caster || bot->GetExactDist2d(found) < bot->GetExactDist2d(caster))
-                            caster = found;
-                if (caster)
-                {
-                    float const dist = bot->GetExactDist2d(caster);
-                    if (dist > 4.0f)
-                    {
-                        DiagStep(bot, state, "walking to the credit caster of the objective",
-                            "creature " + std::to_string(caster->GetEntry()) + " " + std::to_string(uint32(dist))
-                            + " yd (2D) away, objective creature " + std::to_string(objective->ObjectID));
-                        WalkToTarget(bot, state, caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ());
-                        return;
-                    }
-                    if (bot->isMoving())
-                        bot->StopMoving();
-                    DiagStep(bot, state, "waiting at the credit caster for the objective",
-                        "creature " + std::to_string(caster->GetEntry()) + " (SmartAI casts the kill-credit spell of creature "
-                        + std::to_string(objective->ObjectID) + ") " + Trinity::StringFormat("{:.1f}", dist) + " yd (2D) away");
-                    return;
-                }
-            }
         }
 
         // Item 1008: a quest completed by an event (QUEST_FLAGS_COMPLETION_EVENT / COMPLETION_AREA_TRIGGER) whose
