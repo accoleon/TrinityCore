@@ -364,6 +364,9 @@ public:
     /// Every alive enemy of \a bot's party fight: the owners of every member's
     /// `GetThreatenedByMeList()` plus every member's attackers, on the bot's map.
     static std::vector<Unit*> PartyFightEnemies(Player* bot);
+    /// Item 1078: a creature of the party's fight is hitting a member of \a bot's
+    /// party (its threat victim is a party member), other than \a except.
+    static bool PartyMemberUnderAttack(Player* bot, Unit const* except = nullptr);
     /// The rotation's fallback victim for an in-instance party tank: its threat
     /// view's pick with no current target (item 998), nullptr when there is none.
     static Unit* TankThreatPick(Player* bot);

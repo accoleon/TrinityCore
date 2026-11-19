@@ -1801,13 +1801,28 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
     Group* const group = me->GetGroup();
     if (!group)
         return pick;
+    // Item 1078: a creature that targets nobody - a pull target that has not aggroed, or one the pull
+    // gave up on - is not the party's fight while another creature is hitting a member. Assisting it
+    // walked the party after it, the fight trailing behind (Shadowfang Keep: the healer and a rogue
+    // walked 45 yd up the ramp after a Skull-marked, idle Corpse Eater while a Frantic Geist pack
+    // hit the healer).
+    int8 underAttack = -1;
+    auto idleWhileHit = [&](Unit* unit)
+    {
+        if (!unit || ThreatVictimOf(unit))
+            return false;
+        if (underAttack < 0)
+            underAttack = PartyMemberUnderAttack(me, unit) ? 1 : 0;
+        return underAttack == 1;
+    };
+
     auto considerVictim = [&](Player* member, char const* reason)
     {
         if (pick.Target || !IsPartyMate(member))
             return;
 
         Unit* const victim = member->GetVictim();
-        if (!IsAssistTargetInReach(victim) || CarriesNoDamageMark(victim))
+        if (!IsAssistTargetInReach(victim) || CarriesNoDamageMark(victim) || idleWhileHit(victim))
             return;
 
         pick.Target = victim;
@@ -1825,12 +1840,15 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
 
     // Item 768: a non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
     if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
-        if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
+    {
+        uint8 markIcon = 0;
+        if (Unit* const marked = PickMarkedTarget(&markIcon); marked && !idleWhileHit(marked))
         {
             pick.Target = marked;
             pick.Aided = anchor ? anchor : me;
             pick.Reason = AssistIconReasons[markIcon];
         }
+    }
 
     // For every other party role, retain the existing victim-first assist order.
     if (!pick.Target)
@@ -1962,6 +1980,24 @@ std::vector<Unit*> BotAI::PartyFightEnemies(Player* bot)
     }
 
     return enemies;
+}
+
+bool BotAI::PartyMemberUnderAttack(Player* bot, Unit const* except)
+{
+    Group* const group = bot ? bot->GetGroup() : nullptr;
+    if (!group)
+        return false;
+
+    for (Unit* const mob : PartyFightEnemies(bot))
+    {
+        if (mob == except)
+            continue;
+        Unit* const victim = ThreatVictimOf(mob);
+        Player* const member = victim ? victim->ToPlayer() : nullptr;
+        if (member && member->IsAlive() && member->GetGroup() == group)
+            return true;
+    }
+    return false;
 }
 
 BotAI::TankThreatEntry BotAI::ClassifyForTank(Unit* mob)
@@ -2627,6 +2663,15 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     }
 
     bool const isTank = sBotLfgMgr->IsPartyTank(me);
+
+    // Item 1078: a non-tank lets go of a target that targets nobody while another creature of the
+    // party's fight is hitting a member (`ResolvePartyAssistTarget` passes it over the same way). The
+    // tank's own rule is its threat view's (an idle target is `TankHold::Idle` there).
+    if (target && !isTank && !ThreatVictimOf(target) && PartyMemberUnderAttack(me, target))
+    {
+        StopPartyAssist("it targets nobody while another creature is hitting a party member");
+        target = nullptr;
+    }
 
     // Item 768: a non-tank also re-picks while it holds a target, to switch to a higher-ranked marked enemy.
     if (!target || isTank || !AssistMarkList().empty())
