@@ -103,6 +103,10 @@ namespace
     // keep the grid scans cheap.
     constexpr uint32 ROTATION_INTERVAL_MS = 200;
 
+    // Item 1073: a spell on the universal global cooldown category (StartRecoveryCategory 133, Crusader Strike);
+    // only its category is read, to ask how long the bot's running global cooldown has left.
+    constexpr uint32 ROTATION_GCD_PROBE_SPELL = 35395;
+
     // Radius around the target used to count nearby enemies for the AoE gates.
     constexpr float AOE_COUNT_RANGE = 10.0f;
 
@@ -10214,6 +10218,13 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (now < nextAction)
         return;
     nextAction = now + ROTATION_INTERVAL_MS;
+    // Item 1073: a global cooldown that ends before the next interval wakes the rotation at its end, not up to an
+    // interval later: a bot casting on every global cooldown lost ~100 ms per cast (a Holy Paladin at 93% busy with
+    // no gap longer than a global cooldown).
+    if (SpellInfo const* const gcdProbe = sSpellMgr->GetSpellInfo(ROTATION_GCD_PROBE_SPELL, DIFFICULTY_NONE))
+        if (uint32 const gcdLeftMs = uint32(bot->GetSpellHistory()->GetRemainingGlobalCooldown(gcdProbe).count());
+            gcdLeftMs > 0 && gcdLeftMs < ROTATION_INTERVAL_MS)
+            nextAction = now + gcdLeftMs;
 
     bool const inCombat = bot->IsInCombat();
 

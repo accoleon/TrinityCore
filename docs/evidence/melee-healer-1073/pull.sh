@@ -6,6 +6,7 @@
 # Each party is in its own instance copy, so both tanks stand at (tx,ty,tz); the healer 3 yd behind-left,
 # the mage 3 yd behind-right (same z); full health and mana; <mobs> x <mob entry> on each tank
 # (`.bots enemycast <tank> <entry> 0`, 30 s despawn); each tank hurt 3%/s for 25 s.
+echo "pull start ms $(date +%s%3N)"
 L=$1; M=$2; X=$3; Y=$4; Z=$5; E=$6; N=${7:-3}
 C=/home/accoleon/wowmidnight/stacks/active/slice-i1073/tree/docs/evidence/melee-healer-1073/con.sh
 # A grouped bot's leveling route still runs between pulls and stops (logging the bot out) when its step cannot
