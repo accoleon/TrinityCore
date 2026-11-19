@@ -4486,6 +4486,80 @@ namespace
         return index;
     }
 
+    /// Item 1083: spell -> the creature entries whose SmartAI casts it: SMART_ACTION_CAST (11) in the creature's own
+    /// script (source_type 0, positive entryorguid), or in a timed action list (source_type 9) that a creature script
+    /// calls with SMART_ACTION_CALL_TIMED_ACTIONLIST (80) / CALL_RANDOM_TIMED_ACTIONLIST (87, params 1-6) /
+    /// CALL_RANDOM_RANGE_TIMED_ACTIONLIST (88, params 1-2 as a range). Built once from smart_scripts.
+    std::unordered_map<uint32, std::vector<uint32>> const& GetSaiSpellCasterIndex()
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            std::unordered_map<int32, std::vector<uint32>> spellsOfList;      // timed action list id -> spells it casts
+            std::unordered_map<int32, std::vector<uint32>> directSpells;      // creature entry -> spells
+            std::vector<std::pair<uint32, std::vector<int32>>> calls;         // creature entry -> lists it calls
+            if (QueryResult result = WorldDatabase.Query("SELECT source_type, entryorguid, action_type, action_param1, action_param2,"
+                    " action_param3, action_param4, action_param5, action_param6 FROM smart_scripts"
+                    " WHERE action_type IN (11, 80, 87, 88)"))
+                do
+                {
+                    Field* f = result->Fetch();
+                    int32 const sourceType = f[0].GetInt32();
+                    int32 const owner = f[1].GetInt32();
+                    uint32 const action = f[2].GetUInt32();
+                    if (action == 11)
+                    {
+                        if (sourceType == 9)
+                            spellsOfList[owner].push_back(f[3].GetUInt32());
+                        else if (sourceType == 0 && owner > 0)
+                            directSpells[owner].push_back(f[3].GetUInt32());
+                        continue;
+                    }
+                    if (sourceType != 0 || owner <= 0)
+                        continue;
+                    std::vector<int32> lists;
+                    if (action == 80)
+                        lists.push_back(f[3].GetInt32());
+                    else if (action == 87)
+                    {
+                        for (int i = 3; i < 9; ++i)
+                            if (f[i].GetInt32() > 0)
+                                lists.push_back(f[i].GetInt32());
+                    }
+                    else
+                        for (int32 id = f[3].GetInt32(); id > 0 && id <= f[4].GetInt32() && id < f[3].GetInt32() + 16; ++id)
+                            lists.push_back(id);
+                    calls.emplace_back(uint32(owner), std::move(lists));
+                } while (result->NextRow());
+            for (auto const& [entry, spells] : directSpells)
+                for (uint32 spell : spells)
+                    built[spell].push_back(uint32(entry));
+            for (auto const& [entry, lists] : calls)
+                for (int32 list : lists)
+                    if (auto const itr = spellsOfList.find(list); itr != spellsOfList.end())
+                        for (uint32 spell : itr->second)
+                            built[spell].push_back(entry);
+            for (auto& pair : built)
+                SortUnique(pair.second);
+            return built;
+        }();
+        return index;
+    }
+
+    /// Item 1083: the creature entries whose SmartAI casts a spell with a KILL_CREDIT/KILL_CREDIT2 effect naming \a creditEntry.
+    std::vector<uint32> GetCreditCasterEntries(uint32 creditEntry)
+    {
+        std::vector<uint32> casters;
+        auto const& spellIndex = GetSpellCreditIndex();
+        auto const& casterIndex = GetSaiSpellCasterIndex();
+        if (auto const itr = spellIndex.find(creditEntry); itr != spellIndex.end())
+            for (uint32 spell : itr->second)
+                if (auto const c = casterIndex.find(spell); c != casterIndex.end())
+                    casters.insert(casters.end(), c->second.begin(), c->second.end());
+        SortUnique(casters);
+        return casters;
+    }
+
     /// Item 981: credit entry -> the (spellclick creature entry, click spell) pairs whose spell carries a
     /// SPELL_EFFECT_KILL_CREDIT / KILL_CREDIT2 effect naming that entry (Vision of Sailor's Memory 139645: its own
     /// click spell 274244 credits it). Such a creature is summoned by a script, so it has no spawn. Built once from
@@ -15690,6 +15764,47 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 DiagStep(bot, state, "objective hint reached, nothing left to credit");
         }
 
+        // Item 1083: the step's own objective is a MONSTER objective whose creature has no spawn and is named by a
+        // KILL_CREDIT/KILL_CREDIT2 spell that a creature's SmartAI casts (the Soothsayer of quest 24489 casts it
+        // ~13 s after a periodic aura's spell hits it within 10 yd). The kill credit lands on players near the
+        // caster, so the bot walks to the nearest such caster and waits there, bounded by the step's interaction
+        // budget (the step watchdog). No caster in reach: the step advances as before.
+        if (atPoint && step.QuestId && step.ObjectiveIndex >= 1)
+        {
+            Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+            QuestObjective const* objective = GetGuideQuestObjective(quest, step.ObjectiveIndex);
+            uint16 const slot = bot->FindQuestSlot(step.QuestId);
+            if (objective && slot < MAX_QUEST_LOG_SIZE && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
+                && objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
+                && objective->StorageIndex >= 0 && !bot->IsQuestObjectiveComplete(slot, quest, *objective)
+                && !CreatureEntryIsSpawned(uint32(objective->ObjectID)))
+            {
+                Creature* caster = nullptr;
+                for (uint32 entry : GetCreditCasterEntries(uint32(objective->ObjectID)))
+                    if (Creature* found = bot->FindNearestCreature(entry, 60.0f, true))
+                        if (!caster || bot->GetExactDist2d(found) < bot->GetExactDist2d(caster))
+                            caster = found;
+                if (caster)
+                {
+                    float const dist = bot->GetExactDist2d(caster);
+                    if (dist > 4.0f)
+                    {
+                        DiagStep(bot, state, "walking to the credit caster of the objective",
+                            "creature " + std::to_string(caster->GetEntry()) + " " + std::to_string(uint32(dist))
+                            + " yd (2D) away, objective creature " + std::to_string(objective->ObjectID));
+                        WalkToTarget(bot, state, caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ());
+                        return;
+                    }
+                    if (bot->isMoving())
+                        bot->StopMoving();
+                    DiagStep(bot, state, "waiting at the credit caster for the objective",
+                        "creature " + std::to_string(caster->GetEntry()) + " (SmartAI casts the kill-credit spell of creature "
+                        + std::to_string(objective->ObjectID) + ") " + Trinity::StringFormat("{:.1f}", dist) + " yd (2D) away");
+                    return;
+                }
+            }
+        }
+
         // Item 1008: a quest completed by an event (QUEST_FLAGS_COMPLETION_EVENT / COMPLETION_AREA_TRIGGER) whose
         // objectives are all done - quest 26290 has none - is credited by what happens at the point: trigger 5994's
         // scene on Mortwake's Tower casts its credit spell some 55 s after the bot steps in. Advancing would put the
@@ -19660,6 +19775,8 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     // used to prefer is a bound row with the quest now.)
     uint32 rewindIndex = uint32(state.Route->Steps.size());
     uint32 objectiveOrder = uint32(state.Route->Steps.size());
+    uint32 fallbackIndex = uint32(state.Route->Steps.size());   // the last objective block when every one's objective is done
+    uint32 fallbackOrder = fallbackIndex;   // (kept for the log of the fallback block)
     for (uint32 i = state.Step; i > 0; --i)
     {
         BotGuideStep const& candidate = state.Route->Steps[i - 1];
@@ -19685,6 +19802,22 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
                 default:
                     break;
             }
+            // Item 1083: the leg's own objective must still be open (a step with no objective index may credit).
+            if (objectiveLeg && rewindIndex == state.Route->Steps.size() && candidate.ObjectiveIndex >= 1)
+                if (Quest const* rewindQuest = sObjectMgr->GetQuestTemplate(questId))
+                    if (QuestObjective const* own = GetGuideQuestObjective(rewindQuest, candidate.ObjectiveIndex))
+                    {
+                        uint16 const ownSlot = bot->FindQuestSlot(questId);
+                        if (ownSlot < MAX_QUEST_LOG_SIZE && bot->IsQuestObjectiveComplete(ownSlot, rewindQuest, *own))
+                        {
+                            if (fallbackIndex == state.Route->Steps.size())
+                            {
+                                fallbackIndex = i - 1;
+                                fallbackOrder = candidate.Order;
+                            }
+                            objectiveLeg = false;
+                        }
+                    }
             if (objectiveLeg)
             {
                 if (rewindIndex == state.Route->Steps.size())
@@ -19699,6 +19832,9 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         if (rewindIndex != state.Route->Steps.size() && candidate.Order != objectiveOrder)
             break;
     }
+
+    if (rewindIndex == state.Route->Steps.size())
+        rewindIndex = fallbackIndex;    // item 1083: no leg names an open objective - today's last block
 
     if (rewindIndex != state.Route->Steps.size() && state.Route->Steps[rewindIndex].Bound)
     {
