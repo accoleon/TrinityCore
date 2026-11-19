@@ -721,6 +721,7 @@ namespace
     constexpr float TRIGGER_SAMPLE_YD = 1.0f;       // the leg's samples, about this apart (2D)
     constexpr float TRIGGER_CLEAR_YD = 1.5f;         // a detour point lies this far outside the shape
     constexpr float TRIGGER_DETOUR_MAX_YD = 14.0f;   // the farthest a detour point is set aside from the leg
+    constexpr float TRIGGER_MIN_LEG_YD = 1.0f;       // a stopped leg shorter than this gains nothing: the call is blocked
 
     void TeleportTriggersAt(Player const* bot, float x, float y, float z, std::vector<uint32>& out)
     {
@@ -2026,6 +2027,26 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     // exit trigger 119 lies 8 yd from where a bot enters the instance. A leg with no side clear stops before the shape.
     uint32 avoidedTrigger = 0, avoidMoved = 0;
     bool avoidStopped = false;
+    // No leg the trigger allows: the call is blocked as an unwalkable target is (the BLOCKED_RETRY_MS gate, issue->Blocked
+    // for the caller's own give-up), with one Travel.steer.blocked per BLOCKED_EMIT_MS, never a hold re-issued each tick.
+    auto triggerBlocked = [&](char const* why) -> bool
+    {
+        if (issue)
+            issue->Blocked = true;
+        st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
+        if (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS)
+        {
+            st.BlockedEmitMs = now;
+            if (events)
+                BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2).UInt("legs", st.Legs)
+                    .Str("tries", Trinity::StringFormat("trigger:{}:{}", avoidedTrigger, why)).UInt("trigger", avoidedTrigger)
+                    .UInt("moved", avoidMoved).Bool("flying", bot->IsFlying()).Bool("can_fly", bot->CanFly()).Bool("swimming", bot->IsInWater()).Emit();
+        }
+        std::lock_guard<std::mutex> lock(StateLock);
+        States[guid] = st;
+        return false;
+    };
     if (legPath.size() >= 2 && !bot->GetTransport()
         && AvoidTeleportTriggers(bot, x, y, z, legPath, avoidedTrigger, avoidMoved, avoidStopped))
     {
@@ -2034,11 +2055,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         px = legPath.back().x;
         py = legPath.back().y;
         pz = legPath.back().z;
-        if (events)
-            BotEvent("Travel", "steer", "trigger_avoid").Bot(bot).Str("caller", caller).UInt("trigger", avoidedTrigger)
-                .Str("result", avoidStopped ? "stopped" : "detour").UInt("moved", avoidMoved).UInt("points", uint32(legPath.size()))
-                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("leg_x", px).Real("leg_y", py).Real("leg_z", pz)
-                .Real("x", bx).Real("y", by).Real("z", bz).Emit();
+        // A stop with no ground gained before the shape: the target lies across the trigger with no side clear.
+        if (avoidStopped && std::hypot(px - bx, py - by) < TRIGGER_MIN_LEG_YD)
+            return triggerBlocked("stopped");
     }
 
     // Item 1059: the leg is launched on the accepted candidate's own points made to follow the standable surface
@@ -2073,18 +2092,20 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         }
         if (!std::strcmp(surfaceLeg, "point") || !std::strcmp(surfaceLeg, "point_held") || !std::strcmp(surfaceLeg, "surface_refused"))
         {
-            // Item 1070: a leg set aside from a teleport trigger whose surface line was refused stops where it is rather
-            // than let MovePoint's own path cross the trigger.
+            // Item 1070: a leg set aside from a teleport trigger whose surface line was refused is blocked (the walk
+            // validator refused the detour; MovePoint's own path would cross the trigger).
             if (avoidedTrigger && !std::strcmp(surfaceLeg, "surface_refused"))
-            {
-                px = bx;
-                py = by;
-                pz = bz;
-                surfaceLeg = "trigger_held";
-            }
+                return triggerBlocked("detour_refused");
             motion->MovePoint(0, px, py, pz);
         }
     }
+
+    // Item 1070: a launched leg kept out of a teleport trigger (a blocked one is Travel.steer.blocked above).
+    if (avoidedTrigger && events)
+        BotEvent("Travel", "steer", "trigger_avoid").Bot(bot).Str("caller", caller).UInt("trigger", avoidedTrigger)
+            .Str("result", avoidStopped ? "stopped" : "detour").UInt("moved", avoidMoved).UInt("points", uint32(legPath.size()))
+            .Str("surface_leg", surfaceLeg).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("leg_x", px).Real("leg_y", py).Real("leg_z", pz)
+            .Real("x", bx).Real("y", by).Real("z", bz).Emit();
 
     if (events)
         BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller).Str("surface_leg", surfaceLeg).UInt("surface_added", surfaceAdded)
