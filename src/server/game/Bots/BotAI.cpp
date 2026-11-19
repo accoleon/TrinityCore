@@ -5801,9 +5801,9 @@ void BotAI::UpdateFaceHold()
             }
             else if (heading > 90.0f && !_faceHold.StandStill)
             {
-                // Something walked the bot away mid-cast: the same replacement as at cast start.
-                if (IssueFaceHoldStrafe(target))
-                    _faceHold.Strafe = true;
+                // Something walked the bot away mid-cast: the same replacement as at cast start - a strafe
+                // for a spell castable while moving, a stop for any other.
+                BeginFaceHoldStrafe(target, "away_mid_cast");
             }
             return;
         }
