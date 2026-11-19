@@ -146,6 +146,7 @@ enum PaladinSpells
     SPELL_PALADIN_LIGHT_HAMMER_HEALING           = 119952,
     SPELL_PALADIN_LIGHT_HAMMER_PERIODIC          = 114918,
     SPELL_PALADIN_RIGHTEOUS_DEFENSE_TAUNT        = 31790,
+    SPELL_PALADIN_RIGHTEOUS_JUDGMENT             = 414113,
     SPELL_PALADIN_RIGHTEOUS_VERDICT_AURA         = 267611,
     SPELL_PALADIN_SEAL_OF_RIGHTEOUSNESS          = 25742,
     SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS_ARMOR  = 132403,
@@ -1512,6 +1513,44 @@ class spell_pal_judgment : public SpellScript
     void Register() override
     {
         OnCast += SpellCastFn(spell_pal_judgment::HandleOnCast);
+    }
+};
+
+// 414113 - Righteous Judgment (attached to 275773 - Judgment (Holy))
+// The talent is a dummy aura with no effect of its own: "Judgment has a chance to cast Consecration at the target's
+// location." Its hit casts Consecration 26573 at the target - 26573 creates its areatrigger at TARGET_DEST_DEST
+// (effect 1), so the explicit destination is where it lands, and `spell_pal_consecration`'s periodic damage follows
+// that areatrigger. 1309127 "Consecration" carries only the unhandled SPELL_EFFECT_324 and is not used.
+class spell_pal_righteous_judgment : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_RIGHTEOUS_JUDGMENT, SPELL_PALADIN_CONSECRATION });
+    }
+
+    bool Load() override
+    {
+        // A talent spell the player knows (the trait applies no aura it can be read from on every core path).
+        Unit* const caster = GetCaster();
+        return caster->HasAura(SPELL_PALADIN_RIGHTEOUS_JUDGMENT)
+            || (caster->IsPlayer() && caster->ToPlayer()->HasSpell(SPELL_PALADIN_RIGHTEOUS_JUDGMENT));
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* const target = GetHitUnit();
+        if (!target)
+            return;
+
+        GetCaster()->CastSpell(target->GetPosition(), SPELL_PALADIN_CONSECRATION, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pal_righteous_judgment::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -3619,6 +3658,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_moment_of_glory);
     RegisterSpellScript(spell_pal_judgment);
     RegisterSpellScript(spell_pal_judgment_of_justice);
+    RegisterSpellScript(spell_pal_righteous_judgment);
     RegisterSpellScript(spell_pal_justicars_vengeance);
     RegisterSpellScript(spell_pal_holy_prism);
     RegisterSpellScript(spell_pal_holy_prism_selector);

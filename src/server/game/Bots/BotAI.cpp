@@ -2763,9 +2763,11 @@ BotAI::CombatPosture BotAI::ResolveCombatPosture(Player* bot)
 
     // The party's healer: it heals from range and has nothing to do in the front
     // arc of the thing being tanked (`BotRotationMgr::IsPartyHealer` - the same
-    // role-first, specialization-second lookup).
+    // role-first, specialization-second lookup). Item 1073: a healer whose strategy
+    // row says `posture melee` (Holy Paladin, Mistweaver) fights in melee instead;
+    // its heal targeting stays the healer's.
     if (sBotRotationMgr->IsPartyHealer(bot))
-        return CombatPosture::Healer;
+        return IsMeleeHealer(bot) ? CombatPosture::Melee : CombatPosture::Healer;
 
     // The strategy row's own posture directive (`posture melee|ranged`) outranks the class/spec tables.
     if (Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(bot))
@@ -2784,6 +2786,19 @@ BotAI::CombatPosture BotAI::ResolveCombatPosture(Player* bot)
 
     // A damage dealer whose specialization fights in melee closes in like the tank.
     return SpecFightsInMelee(spec->ClassID, spec->OrderIndex) ? CombatPosture::Melee : CombatPosture::Ranged;
+}
+
+bool BotAI::IsMeleeHealer(Player* bot)
+{
+    if (!sBotRotationMgr->IsPartyHealer(bot))
+        return false;
+    Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(bot);
+    return rowPosture && !*rowPosture;
+}
+
+bool BotAI::HoldsHealerPosture(Player* bot)
+{
+    return ResolveCombatPosture(bot) == CombatPosture::Healer || IsMeleeHealer(bot);
 }
 
 float BotAI::ResolveEngageStandOff(Player* bot, uint32* spellId, float* spellRange)
@@ -3025,7 +3040,7 @@ void BotAI::ResolvePartySightRoles(Player*& healer, Player*& tank) const
             {
                 if (!tank && sBotLfgMgr->IsPartyTank(member))
                     tank = member;
-                else if (!healer && ResolveCombatPosture(member) == CombatPosture::Healer)
+                else if (!healer && HoldsHealerPosture(member))
                     healer = member;
             }
 }
@@ -3038,7 +3053,7 @@ void BotAI::TrackPartySight(uint32 now)
     // A damage dealer (not the tank, not the healer) in combat in an instance, in a group.
     bool eligible = me->IsAlive() && me->IsInCombat() && me->GetGroup() && me->GetMap()->IsDungeon();
     if (eligible && !_partySight.Active)
-        eligible = !sBotLfgMgr->IsPartyTank(me) && ResolveCombatPosture(me) != CombatPosture::Healer;
+        eligible = !sBotLfgMgr->IsPartyTank(me) && !HoldsHealerPosture(me);
     if (eligible && _partySight.Active && now < _partySight.NextMs)
         return;
 
@@ -3379,6 +3394,17 @@ bool BotAI::ResolveDpsSight(Unit* target, Player*& healer, Player*& tank, Positi
     if (!holder || holder == me)
         return false;
     ResolvePartySightRoles(healer, tank);
+    // Item 1073: a melee healer is the party's healer itself; the member its melee spot has to see first is the
+    // tank, the one it heals most (`PickMeleeDpsAngle` adds the rest of the party).
+    if (IsMeleeHealer(me))
+    {
+        if (!tank)
+            return false;
+        healer = tank;
+        healerAt = tank->GetPosition();
+        healerEye = tank->GetCollisionHeight();
+        return true;
+    }
     if (!healer)
         return false;
     // A healer bot with a spot is tested where that spot is, not where it walks on the way to it: the damage
@@ -3637,6 +3663,26 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         { float(M_PI) * 0.5f, BOT_DPS_MELEE_SIDE_TOLERANCE }, { float(M_PI) * 1.5f, BOT_DPS_MELEE_SIDE_TOLERANCE },
     };
     float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
+
+    // Item 1073: a melee healer's spot also has to see the rest of the party it heals (every living member on
+    // its map other than itself and the tank, within heal range of the spot).
+    bool const meleeHealer = IsMeleeHealer(me);
+    std::vector<Player*> party;
+    if (meleeHealer)
+        if (Group* const group = me->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* member = reference.GetSource())
+                    if (member != me && member != tank && member->IsAlive() && member->IsInMap(me))
+                        party.push_back(member);
+    auto partySeen = [&](float x, float y, float z)
+    {
+        uint32 n = 0;
+        for (Player* member : party)
+            if (member->GetExactDist(x, y, z) <= healRange && picker.Sees(member, x, y, z))
+                ++n;
+        return n;
+    };
+
     int32 healerPick = -1, tankPick = -1;
     float px = 0.0f, py = 0.0f, pz = 0.0f, tx = 0.0f, ty = 0.0f, tz = 0.0f;
     uint32 considered = 0;
@@ -3649,7 +3695,8 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
             || std::fabs(z - target->GetPositionZ()) > 3.0f || !picker.Sees(target, x, y, z) || picker.InTeleportTrigger(x, y, z))
             continue;
         ++considered;
-        if (healerAt.GetExactDist(x, y, z) <= healRange && picker.SeesPoint(healerAt, healerEye, x, y, z))
+        if (healerAt.GetExactDist(x, y, z) <= healRange && picker.SeesPoint(healerAt, healerEye, x, y, z)
+            && (!meleeHealer || partySeen(x, y, z) == party.size()))
         {
             healerPick = i;
             px = x, py = y, pz = z;
@@ -3663,6 +3710,40 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
 
     int32 const pick = healerPick >= 0 ? healerPick : tankPick;
     _dpsSpot.HealerSeen = healerPick >= 0;
+    if (meleeHealer)
+    {
+        // Item 1073: the melee healer's own posture rows. `HealerSeen` here means the spot sees the tank and the whole
+        // party (the `lost_sight` re-pick then watches the tank, `healerAt`).
+        if (pick < 0)
+        {
+            _dpsSpot.Valid = false;
+            _dpsSpot.Angle = float(M_PI);
+            _dpsSpot.Tolerance = BOT_MELEE_BEHIND_TOLERANCE;
+            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "healer_spot_none").Str("posture", "melee")
+                .Str("reason", reason).Str("victim", target->GetName()).Str("anchor", healer->GetName()).Str("anchor_role", "tank")
+                .UInt("candidates", considered).UInt("members", uint32(party.size())).Emit();
+            return;
+        }
+        float const x = healerPick >= 0 ? px : tx, y = healerPick >= 0 ? py : ty, z = healerPick >= 0 ? pz : tz;
+        _dpsSpot.Valid = true;
+        _dpsSpot.Angle = spots[pick].Angle;
+        _dpsSpot.Tolerance = spots[pick].Tolerance;
+        _dpsSpot.Spot.Relocate(x, y, z);
+        angle = _dpsSpot.Angle;
+        tolerance = _dpsSpot.Tolerance;
+        Unit* const victimOf = target->GetVictim();
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "healer_spot").Str("posture", "melee").Str("reason", reason)
+            .Str("anchor", healer->GetName()).Str("anchor_role", "tank").Real("tank_yd", healer->GetExactDist(x, y, z))
+            .UInt("tank_los", picker.Sees(healer, x, y, z) ? 1 : 0)
+            .UInt("members_los", partySeen(x, y, z)).UInt("members", uint32(party.size()))
+            .Str("victim", target->GetName()).Str("victim_of", victimOf ? victimOf->GetName() : std::string("none"))
+            .UInt("on_tank_victim", healer->GetVictim() == target ? 1 : 0).Real("victim_yd", target->GetExactDist(x, y, z))
+            .Real("angle_deg", spots[pick].Angle * (180.0f / float(M_PI))).UInt("frontal", 0)
+            .UInt("kept", ChaseAngle(spots[pick].Angle, spots[pick].Tolerance).IsAngleOkay(target->GetRelativeAngle(me)) ? 1 : 0)
+            .Real("walk_yd", me->GetExactDist(x, y, z)).UInt("candidates", considered)
+            .Real("x", x).Real("y", y).Real("z", z).Emit();
+        return;
+    }
     if (pick < 0)
     {
         _dpsSpot.Valid = false;
