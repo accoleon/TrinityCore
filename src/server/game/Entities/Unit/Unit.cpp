@@ -6964,9 +6964,6 @@ void Unit::SendEnergizeSpellLog(Unit* victim, uint32 spellID, int32 damage, int3
 
 void Unit::EnergizeBySpell(Unit* victim, SpellInfo const* spellInfo, int32 damage, Powers powerType)
 {
-    // TEMP item 1073: which spell energizes a Holy Paladin.
-    if (Player const* holy = victim->ToPlayer(); holy && holy->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly)
-        TC_LOG_DEBUG("spells.paladin", "TEMP1073 energize: {} spell {} amount {} power {} from {}", holy->GetName(), spellInfo->Id, damage, int32(powerType), GetName());
     if (Player* player = victim->ToPlayer())
         if (PowerTypeEntry const* powerTypeEntry = sDB2Manager.GetPowerTypeEntry(powerType))
             if (powerTypeEntry->GetFlags().HasFlag(PowerTypeFlags::UseRegenInterrupt))
