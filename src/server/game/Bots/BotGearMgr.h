@@ -216,6 +216,12 @@ public:
     /// and level-ups as well as fresh loot).
     void UpdateBot(Player* bot, uint32 diff);
 
+    /// Item 1123: why \a bot cannot change its gear right now ("combat", "stunned", "charmed",
+    /// "casting", "channeling"), or nullptr when it can. These are the states in which
+    /// `Player::CanEquipItem` refuses armour (combat) or every piece (a cast, a stun, a charm), so a
+    /// role-set pass run in one of them conjures a set the swap cannot put on.
+    static char const* GearChangeBlocker(Player* bot);
+
     /// Drop per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
 
@@ -226,7 +232,9 @@ public:
     /// Item 994: the best two-hander against the best one-hand pair among the worn weapons and the bag
     /// items of quality >= \a minQuality that pass `Evaluate`'s gates. Plain score sum, no hand weighting;
     /// a tie keeps the worn style. `Applies` is false for a spec that does not pair.
-    BotHandsPlan PlanHands(Player* bot, uint32 specId, uint8 minQuality) const;
+    /// \a extra is an item the bot does not carry yet (the role-set probe, a quest reward) weighed as if it
+    /// were in the bags, so a generated one-hander is planned against the worn two-hander (item 1123).
+    BotHandsPlan PlanHands(Player* bot, uint32 specId, uint8 minQuality, Item* extra = nullptr) const;
 
     /// The `.bots gear` "hands plan:" line, "" when the spec does not pair.
     std::string DescribeHands(Player* bot) const;
@@ -308,7 +316,7 @@ private:
     std::map<std::string, BotGearItemType> _itemTypes;
     /// (class << 16 | subclass) -> item type key.
     std::map<uint32, std::string> _typeKeyByClassSubclass;
-    /// Guards _nextScanMs, _roleSets and _statMismatchLogged: UpdateBot runs on map
+    /// Guards _nextScanMs, _roleSets, _roleSetDeferred and _statMismatchLogged: UpdateBot runs on map
     /// workers, StopBot on the world thread. Never held across a call into the
     /// Player, the world or another manager.
     mutable std::mutex _stateLock;
@@ -329,6 +337,9 @@ private:
         uint8 Level = 0;
     };
     std::map<ObjectGuid, RoleSetState> _roleSets;
+    /// Item 1123: bots whose conjuring pass is waiting for `GearChangeBlocker` to clear, so the
+    /// `Items.gear.role_set_deferred` row is written once per wait, not once per scan.
+    std::set<ObjectGuid> _roleSetDeferred;
     bool _loaded = false;
 };
 
