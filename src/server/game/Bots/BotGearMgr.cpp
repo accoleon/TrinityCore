@@ -580,20 +580,53 @@ namespace
     /// \a specId's. Weapon DPS dominates the score, so without this a Guardian druid was given and kept a
     /// strength two-hander. A hybrid or main-stat-less piece, and a spec with no main stat (the pre-spec
     /// baseline), are never refused.
+    bool IsHandPiece(ItemTemplate const* proto)
+    {
+        InventoryType const inv = proto->GetInventoryType();
+        return proto->GetClass() == ITEM_CLASS_WEAPON || inv == INVTYPE_SHIELD || inv == INVTYPE_HOLDABLE
+            || inv == INVTYPE_WEAPONOFFHAND;
+    }
+
     bool HandStatRefused(ItemTemplate const* proto, uint32 specId)
     {
-        if (!proto)
-            return false;
-
-        InventoryType const inv = proto->GetInventoryType();
-        bool const handPiece = proto->GetClass() == ITEM_CLASS_WEAPON || inv == INVTYPE_SHIELD
-            || inv == INVTYPE_HOLDABLE || inv == INVTYPE_WEAPONOFFHAND;
-        if (!handPiece)
+        if (!proto || !IsHandPiece(proto))
             return false;
 
         uint32 const itemStat = SingleMainStat(proto);
         uint32 const specStat = BotSpecMgr::MainStatOf(specId);
         return itemStat < 3 && specStat < 3 && itemStat != specStat;
+    }
+
+    /// Item 1123: whether \a proto carries \a specId's main stat, alone or in a hybrid modifier. The
+    /// role-set pass conjures only such a weapon / off hand: a main-stat-less white (a War Maul for a
+    /// Guardian) wins on weapon DPS alone and leaves the seat without its main stat. A spec with no main
+    /// stat takes anything.
+    bool CarriesSpecMainStat(ItemTemplate const* proto, uint32 specId)
+    {
+        uint32 const specStat = BotSpecMgr::MainStatOf(specId);
+        if (specStat >= 3)
+            return true;
+
+        for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+        {
+            bool str = false;
+            bool agi = false;
+            bool intel = false;
+            switch (proto->GetStatModifierBonusStat(i))
+            {
+                case ITEM_MOD_STRENGTH:    str = true; break;
+                case ITEM_MOD_AGILITY:     agi = true; break;
+                case ITEM_MOD_INTELLECT:   intel = true; break;
+                case ITEM_MOD_AGI_STR_INT: str = agi = intel = true; break;
+                case ITEM_MOD_AGI_STR:     str = agi = true; break;
+                case ITEM_MOD_AGI_INT:     agi = intel = true; break;
+                case ITEM_MOD_STR_INT:     str = intel = true; break;
+                default: break;
+            }
+            if ((specStat == 0 && str) || (specStat == 1 && agi) || (specStat == 2 && intel))
+                return true;
+        }
+        return false;
     }
 }
 
@@ -1933,6 +1966,10 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
 
         // (g) the main hand of a shield spec is a one-hander.
         if (needsShield && slot == EQUIPMENT_SLOT_MAINHAND && proto->GetInventoryType() == INVTYPE_2HWEAPON)
+            continue;
+
+        // A conjured weapon or off hand carries the spec's main stat (item 1123).
+        if (IsHandPiece(proto) && !CarriesSpecMainStat(proto, specId))
             continue;
 
         // (g) ... and its off hand is a shield: an off-hand *weapon* there would
