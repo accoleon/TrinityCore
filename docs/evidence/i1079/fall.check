@@ -1,2 +1,0 @@
-# Item 1079: a jump/charge stopped mid-air falls to the floor (bots-events.sqlite is read by the event-log tools; this file lists the log lines)
-log Bots.log "Travel.*fall" >= 0
