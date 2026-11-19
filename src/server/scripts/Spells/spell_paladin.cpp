@@ -1517,15 +1517,22 @@ class spell_pal_judgment : public SpellScript
 };
 
 // 414113 - Righteous Judgment (attached to 275773 - Judgment (Holy))
-// The talent is a dummy aura with no effect of its own: "Judgment has a chance to cast Consecration at the target's
-// location." Its hit casts Consecration 26573 at the target - 26573 creates its areatrigger at TARGET_DEST_DEST
-// (effect 1), so the explicit destination is where it lands, and `spell_pal_consecration`'s periodic damage follows
-// that areatrigger. 1309127 "Consecration" carries only the unhandled SPELL_EFFECT_324 and is not used.
+// The talent is a dummy aura with no effect of its own: "Judgment casts Consecration at the target's location."
+// Consecration 26573 is self-centred (RangeIndex 1): a triggered cast of it at the target is refused
+// SPELL_FAILED_OUT_OF_RANGE (`Spell::CheckRange` checks triggered casts too). So the hit builds the same Consecration
+// the hand cast does, at the target: 26573's areatrigger (effect 1's create properties) owned by the paladin and
+// carrying spell id 26573, plus the paladin's own 26573 periodic dummy aura, whose `spell_pal_consecration` tick
+// casts the damage 81297 at `GetAreaTrigger(26573)` and whose areatrigger AI (`areatrigger_pal_consecration`)
+// applies the debuff. One Consecration per paladin: the paladin's earlier 26573 areatriggers (a hand cast or an
+// earlier Judgment) are removed first. The Consecration creature 43499 (effect 2) is not summoned.
+// 1309127 "Consecration" carries only the unhandled SPELL_EFFECT_324 and is not used.
 class spell_pal_righteous_judgment : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_RIGHTEOUS_JUDGMENT, SPELL_PALADIN_CONSECRATION });
+        return ValidateSpellInfo({ SPELL_PALADIN_RIGHTEOUS_JUDGMENT })
+            && ValidateSpellEffect({ { SPELL_PALADIN_CONSECRATION, EFFECT_1 } })
+            && sSpellMgr->AssertSpellInfo(SPELL_PALADIN_CONSECRATION, DIFFICULTY_NONE)->GetEffect(EFFECT_1).IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER);
     }
 
     bool Load() override
@@ -1538,17 +1545,28 @@ class spell_pal_righteous_judgment : public SpellScript
 
     void HandleHit(SpellEffIndex /*effIndex*/) const
     {
+        Unit* const caster = GetCaster();
         Unit* const target = GetHitUnit();
         if (!target)
             return;
 
-        SpellCastResult const result = GetCaster()->CastSpell(target->GetPosition(), SPELL_PALADIN_CONSECRATION, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .TriggeringSpell = GetSpell()
-        });
-        TC_LOG_INFO("spells.paladin", "Righteous Judgment: {} cast Consecration {} at ({:.1f}, {:.1f}, {:.1f}) on {}'s hit: result {}",
-            GetCaster()->GetName(), SPELL_PALADIN_CONSECRATION, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(),
-            target->GetName(), uint32(result));
+        SpellInfo const* const consecration = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_CONSECRATION, caster->GetMap()->GetDifficultyID());
+
+        uint32 removed = 0;
+        for (AreaTrigger* old : caster->GetAreaTriggers(SPELL_PALADIN_CONSECRATION))
+        {
+            old->Remove();
+            ++removed;
+        }
+
+        AreaTriggerCreatePropertiesId const createPropertiesId = { uint32(consecration->GetEffect(EFFECT_1).MiscValue), false };
+        AreaTrigger* const at = AreaTrigger::CreateAreaTrigger(createPropertiesId, target->GetPosition(), consecration->CalcDuration(caster),
+            caster, nullptr, { 0, 0 }, consecration);
+        Aura* const aura = at ? caster->AddAura(SPELL_PALADIN_CONSECRATION, caster) : nullptr;
+
+        TC_LOG_DEBUG("spells.paladin", "Righteous Judgment: {} Consecration at ({:.1f}, {:.1f}, {:.1f}) on {}'s hit: areatrigger {}, aura {}, replaced {}",
+            caster->GetName(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), target->GetName(),
+            at ? 1 : 0, aura ? 1 : 0, removed);
     }
 
     void Register() override
