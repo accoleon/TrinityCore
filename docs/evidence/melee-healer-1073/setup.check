@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_18_02_characters_bot_rotation_melee_healers.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=275773 AND ScriptName='spell_pal_righteous_judgment'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id IN (65,270) AND posture='melee'" == 2
+log "Spell script spell_pal_righteous_judgment|spell_pal_righteous_judgment.*(not|invalid)" == 0
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=65 AND rotation LIKE '%power(9) >= 5%' AND rotation NOT LIKE '%self_power%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=270 AND rotation LIKE '%aura_stacks(115867) >= 1%'" == 1
