@@ -551,6 +551,9 @@ void BotAI::UpdateAI(uint32 diff)
     TrackCombat(getMSTime());
     // Item 1072: an in-instance damage dealer's line of sight to the party healer, tank and victim.
     TrackPartySight(getMSTime());
+    // Item 1072: a damage dealer's spot belongs to one fight; the next one starts with a new pick.
+    if (_dpsSpot.Has && !me->IsInCombat())
+        _dpsSpot = DpsSpot();
     // Item 829: the per-update accounting, once per bot update before any layer acts (a dead bot returns below).
     sBotQuestMgr->UpdateActivity(me);
     // Item 931: a finished landing air leg clears FLYING (BotSteer), before any layer steers.
@@ -3401,6 +3404,11 @@ char const* BotAI::DpsSpotRepickReason(Unit* target, Player* /*healer*/, Player*
         return "healer_moved";
     if (tank && tank->GetExactDist(_dpsSpot.TankPos) > BOT_HEALER_SPOT_ANCHOR_MOVE_YARDS)
         return "tank_moved";
+    // Lost sight of the victim from the spot (a victim that steps less than the move threshold behind a pillar):
+    // the spot owns the bot's movement, so the band's own walk to sight (`TakeBandLineOfSight`) never runs. Only
+    // for a spot that was found: with none, the band is in charge and takes sight itself.
+    if (_dpsSpot.Valid && !BotEyesMeet(me->GetMap(), me->GetPhaseShift(), x, y, z + me->GetCollisionHeight(), target))
+        return "lost_victim";
     // Lost sight of the healer from the spot - only when the pick saw it (a pick that found no spot seeing the
     // healer is not re-run every second on the same geometry).
     if (_dpsSpot.HealerSeen
@@ -3535,6 +3543,13 @@ bool BotAI::UpdateRangedDpsSpot(Unit* target, float minRange, float maxRange)
         _dpsSpot = DpsSpot();
         return false;
     }
+    // A new victim drops the old victim's spot at once (the band holds the bot until the pick) and is picked for
+    // without waiting out the re-pick throttle.
+    if (_dpsSpot.Has && _dpsSpot.Victim != target->GetGUID())
+    {
+        _dpsSpot.Valid = false;
+        _dpsSpot.NextMs = 0;
+    }
 
     MotionMaster* const motion = me->GetMotionMaster();
     uint32 const now = getMSTime();
@@ -3583,6 +3598,12 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
     {
         _dpsSpot = DpsSpot();
         return;
+    }
+    // A new victim is picked for without waiting out the re-pick throttle.
+    if (_dpsSpot.Has && _dpsSpot.Victim != target->GetGUID())
+    {
+        _dpsSpot.Valid = false;
+        _dpsSpot.NextMs = 0;
     }
 
     uint32 const now = getMSTime();
