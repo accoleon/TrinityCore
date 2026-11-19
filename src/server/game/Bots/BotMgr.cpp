@@ -1140,13 +1140,14 @@ void BotMgr::LandFromStoppedLeap(Player* bot)
         return;
     }
 
-    // Hanging in the air after the leap/charge was cut short: the same fall spline LandFromFall launches.
-    bot->GetMotionMaster()->LaunchMoveSpline([x, y, toZ](Movement::MoveSplineInit& init)
-    {
-        init.MoveTo(x, y, toZ, false);
-        init.SetFall();
-    }, 0, MOTION_PRIORITY_HIGHEST, EFFECT_MOTION_TYPE);
-    bool const launched = !bot->movespline->Finalized() && bot->movespline->isFalling();
+    // Hanging in the air after the leap/charge was cut short: the same fall spline LandFromFall launches,
+    // started directly: a generator added through LaunchMoveSpline initializes on the next MotionMaster
+    // update, and a stunned or rooted unit's spline would not be there to read back. A root only strips
+    // the moving flags in MoveSplineInit::Launch; the spline still runs.
+    Movement::MoveSplineInit init(bot);
+    init.MoveTo(x, y, toZ, false);
+    init.SetFall();
+    bool const launched = init.Launch() > 0 && !bot->movespline->Finalized() && bot->movespline->isFalling();
     if (!mark.falling)
     {
         mark.falling = true;
