@@ -4672,13 +4672,13 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole, uint32* previou
 
     uint32 const current = uint32(bot->GetPrimarySpecialization());
 
-    // Item 518 Part 0: the damage seat keeps a damage spec the bot already has
-    // (a Fire mage seated as DPS stays Fire; the class default is only for a bot
-    // with no damage spec - the Initial placeholder).
-    if (lfgRole == lfg::PLAYER_ROLE_DAMAGE)
+    // A seat keeps the specialization the bot already has when that spec fills the
+    // seat's role (a Fire mage seated as DPS stays Fire, a Holy Priest seated as
+    // healer stays Holy); the class default is only for a bot whose spec does not
+    // fill the role - the Initial placeholder included.
     {
         ChrSpecializationEntry const* now = sChrSpecializationStore.LookupEntry(current);
-        if (now && now->ClassID == bot->GetClass() && now->GetRole() == ChrSpecializationRole::Dps
+        if (now && now->ClassID == bot->GetClass() && (lfgRole & (1 << (uint8(now->GetRole()) + 1)))
             && now->OrderIndex < INITIAL_SPECIALIZATION_INDEX && HasRotationForSpec(current))
             specId = current;
     }
