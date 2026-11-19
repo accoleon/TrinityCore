@@ -1607,6 +1607,11 @@ void Spell::EffectEnergize()
     if (effectHandleMode != SPELL_EFFECT_HANDLE_HIT_TARGET)
         return;
 
+    // TEMP item 1073: the trigger chain of an energize on a Holy Paladin.
+    if (Player const* holy = unitTarget ? unitTarget->ToPlayer() : nullptr; holy && holy->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly)
+        TC_LOG_DEBUG("spells.paladin", "TEMP1073 effect_energize: spell {} effect {} triggered_by_aura {} triggered {} original_cast {}", m_spellInfo->Id,
+            uint32(effectInfo->EffectIndex), m_triggeredByAuraSpell ? m_triggeredByAuraSpell->Id : 0, IsTriggered() ? 1 : 0, m_originalCastId.ToString());
+
     Unit* unitCaster = GetUnitCasterForEffectHandlers();
     if (!unitCaster || !unitTarget)
         return;

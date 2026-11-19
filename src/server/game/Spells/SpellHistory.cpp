@@ -642,6 +642,9 @@ void SpellHistory::ModifyCooldown(uint32 spellId, Duration cooldownMod, bool wit
 
 void SpellHistory::ModifyCooldown(SpellInfo const* spellInfo, Duration cooldownMod, bool withoutCategoryCooldown)
 {
+    // TEMP item 1073: Holy Shock's cooldown changes.
+    if (spellInfo->Id == 20473)
+        TC_LOG_DEBUG("spells.paladin", "TEMP1073 modify_cooldown: {} spell 20473 by {} ms", _owner->GetName(), int64(cooldownMod.count()));
     if (!cooldownMod.count())
         return;
 
