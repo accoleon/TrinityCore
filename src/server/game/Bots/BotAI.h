@@ -116,6 +116,14 @@ public:
     ///         Priest, Evoker and Hunter fight from range, every other class in melee.
     static CombatPosture ResolveCombatPosture(Player* bot);
 
+    /// Item 1073: \a bot is the party's healer (`BotRotationMgr::IsPartyHealer`) and its strategy row says
+    /// `posture melee` (`BotRotationMgr::StrategyRangedPosture`): it fights in the melee posture, at a melee
+    /// angle on its victim that sees the tank and the party, and keeps the healer's role for heal targeting.
+    static bool IsMeleeHealer(Player* bot);
+
+    /// Item 1073: \a bot holds the party healer's role in the posture code - the healer posture, or a melee healer.
+    static bool HoldsHealerPosture(Player* bot);
+
     /// Roadmap item 795: how far from its enemy \a bot opens a fight. Zero for the
     /// melee posture (the bare `MoveChase`, the game's melee range). For any other
     /// posture: the longest `GetMaxRange` among the hostile, enemy-targeted spells
@@ -699,7 +707,9 @@ private:
         float minRange, float maxRange, char const* reason);
     /// @return true when the ranged damage dealer's spot owns its movement this tick (the band is not run).
     bool UpdateRangedDpsSpot(Unit* target, float minRange, float maxRange);
-    /// The melee damage dealer's chase angle and tolerance on \a target (behind when no healer applies).
+    /// The melee damage dealer's chase angle and tolerance on \a target (behind when no healer applies). For a melee
+    /// healer (item 1073) the angle is the first melee spot that sees the tank and every other party member, else
+    /// the first that sees the tank.
     void PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance);
 
     /// Item 1020: the facing hold of the cast in progress (`NoteFacingCastStart`).
