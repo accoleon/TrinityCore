@@ -1,0 +1,10 @@
+key Return
+type .gm on
+key Return
+type .levelup 30
+key Return
+type .instance unbind all
+key Return
+type .tele shadowfangkeep
+key Return
+wait-log 'Mabel' 1 20
