@@ -2236,6 +2236,15 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
         return false;
     }
 
+    // Item 1073: a melee healer (Holy Paladin, Mistweaver) is not held either. Its threat is mostly its heals',
+    // which no hold stops; its melee rows are the filler between heals, and a mob that turns on it is the tank's
+    // to taunt back (a level-22 Mistweaver at 84% of the tank's threat stood without a victim for 12 s of a pull).
+    if (IsMeleeHealer(me))
+    {
+        _assistThreatHold = false;
+        return false;
+    }
+
     bool const wasHolding = _assistThreatHold;
     bool hold = false;
 
