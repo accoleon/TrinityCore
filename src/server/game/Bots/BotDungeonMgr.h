@@ -413,6 +413,12 @@ private:
         /// once, however many pulls it covers.
         uint32 GatherHoldSinceMs = 0;
         bool GatherTimedOut = false;
+        /// Item 1078, the engaged hold: when the run began holding its walk and
+        /// its next pull because creatures were still fighting the party and none
+        /// of them was one the puller could open on, and whether its bound
+        /// (`Bot.Dungeon.PullTimeoutSeconds`) has been spent and said.
+        uint32 EngagedHoldSinceMs = 0;
+        bool EngagedHoldGaveUp = false;
         /// Roadmap item 869, the party's conjured objects at the run's first
         /// gather. `ConjurePlaced` is the object each placer put down for the run
         /// (placer guid -> what it placed), recorded once and only while the run
@@ -917,8 +923,15 @@ private:
     /// the party (not on `max_nearby`, which does not end by itself), so the
     /// caller can tell "nothing on the way" from "wait, then pull". A null return with `IsCrossing(bot)` true means a
     /// navigation-link hop took the tick.
+    ///
+    /// Item 1078: a candidate counts as reachable only when the path ends within
+    /// reach of it (a partial path that stops short of a creature on a wall is
+    /// not), and when the path passes another un-engaged group's aggro radius
+    /// before it reaches the candidate's, that group is the pull instead. With
+    /// \a engagedOnly only the creatures already fighting the party are candidates.
     Creature* PickNextPack(Player* bot, Run& run, PullDensity const& density,
-        std::vector<ObjectGuid>& outPack, float range, bool onTheWay = false, uint32* densityRefused = nullptr);
+        std::vector<ObjectGuid>& outPack, float range, bool onTheWay = false, uint32* densityRefused = nullptr,
+        bool engagedOnly = false);
 
     // --- the compiled dungeon guide (roadmap item 49's guide slice) ---------
 

@@ -52,6 +52,7 @@
 #include "Player.h"
 #include "StringFormat.h"
 #include "Timer.h"
+#include "World.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -87,7 +88,14 @@ namespace
     /// **95 693** candidates in 951 s (`its pack is 7 creature(s), over
     /// Bot.Dungeon.MaxPackSize = 6` 289x for Randolph Moloch alone), never reached
     /// Hogger and killed no boss. Passing over is the density gate's business now.
-    constexpr int32 BOT_DUNGEON_MAX_PACK = 5;
+    /// Item 1078 made the default 0: the pack is the whole linked group
+    /// (`LinkedPack`), because a trimmed pack is not what the pull fights - the
+    /// Shadowfang Keep courtyard group of eight came to pulls committed to five.
+    constexpr int32 BOT_DUNGEON_MAX_PACK = 0;
+    /// Item 1078: how far around a guide target `CollectPackAround` looks for the
+    /// creatures its one assistance hop can reach (`PackRadius` + the core's
+    /// `CreatureFamilyAssistanceRadius`, with room to spare).
+    constexpr float BOT_DUNGEON_LINK_POOL_YARDS = 40.0f;
     /// Roadmap item 226, the density-paced pull - the reference mine's own pull
     /// segmentation (`Voidspark`'s `State_Idle.cpp`: `pack_clear_0c =
     /// fightable_attackers_count() < 3 && near_real_hostiles_0c < 4 &&
@@ -109,7 +117,31 @@ namespace
     ///     on. 12 is the top of that honest range.
     ///   * `BOT_DUNGEON_PULL_MIN_HEALTH_PCT` - the puller's own health floor (the
     ///     reference's 35 %): a hurt party does not open on a fresh room.
-    constexpr int32 BOT_DUNGEON_PULL_MAX_ENGAGED = 3;
+    /// Item 1078 set the engaged cap to 1: one pack at a time. The Shadowfang Keep
+    /// runs at 3 opened the next pull (and walked on) while one or two creatures of
+    /// the last fight were still on the party, and the fights grew past the pack
+    /// they had committed to. At 1 a creature still fighting the party is the next
+    /// pull, and the walk and the route wait for it (`UpdatePuller`).
+    constexpr int32 BOT_DUNGEON_PULL_MAX_ENGAGED = 1;
+    /// Item 1078: how close the end of the puller's path has to come to a
+    /// candidate, beyond its melee range, for the candidate to count as one the
+    /// puller can walk to. The pathfinder returns a partial path
+    /// (`PATHFIND_INCOMPLETE`) to a creature off the mesh; a Stone Sleeper on
+    /// Shadowfang Keep's courtyard wall (z 100 over a courtyard at z 80) was
+    /// picked that way, and the puller chased the partial path for the whole
+    /// `Bot.Dungeon.PullTimeoutSeconds` through the courtyard's packs.
+    constexpr float BOT_DUNGEON_PULL_REACH_YARDS = 5.0f;
+    /// Item 1078: how far beyond a creature's own aggro radius
+    /// (`Creature::GetAttackDistance`) the puller's path counts as passing it -
+    /// the party walks a few yards to either side of the puller's line - and how
+    /// far above or below the path it may stand. A creature the path passes this
+    /// close to, in its line of sight, before the path reaches the pack's own
+    /// aggro radius, is pulled first.
+    constexpr float BOT_DUNGEON_PATH_AGGRO_MARGIN = 5.0f;
+    constexpr float BOT_DUNGEON_PATH_AGGRO_HEIGHT = 6.0f;
+    /// Item 1078: how many times one pick may move to the group its path passes
+    /// before the candidate is given up for this tick.
+    constexpr uint32 BOT_DUNGEON_PATH_HOPS = 3;
     constexpr int32 BOT_DUNGEON_PULL_MAX_NEARBY = 12;
     constexpr int32 BOT_DUNGEON_PULL_MIN_HEALTH_PCT = 35;
     /// How close the party has to be to the puller before it opens on the next
@@ -679,6 +711,73 @@ namespace
         for (std::pair<std::string const, uint32> const& count : counts)
             json += Trinity::StringFormat("{}{}:{}", json.size() > 1 ? "," : "", BotEvent::Quote(count.first), count.second);
         return json + "}";
+    }
+
+    /// Item 1078: the creatures a pull on \a head draws in - the pack the pull
+    /// commits to. The head and the creatures of \a pool within \a packRadius of
+    /// it (the cluster the party fights directly), then **one hop** of assistance
+    /// from them by the core's own rule, plus their `creature_formations` members.
+    /// A creature that enters a fight calls the creatures `AnyAssistCreatureInRangeCheck`
+    /// accepts (`Creature::CallAssistance`): within `CreatureFamilyAssistanceRadius`
+    /// (exact 3D distance, no combat reach), in the caller's line of sight, of the
+    /// caller's own faction (`Creature::CanAssistTo` with checkfaction - the faction
+    /// id, not `IsFriendlyTo`) and aggressive. `AssistDelayEvent` sets
+    /// `SetNoCallAssistance` on every assistant, so an assistant calls nobody in
+    /// turn: the chain is one hop long, and a transitive closure committed pulls to
+    /// creatures the core never brings. Head first, then nearest to \a bot;
+    /// \a maxPack > 0 still trims it.
+    std::vector<ObjectGuid> LinkedPack(Player* bot, Creature* head, std::vector<Unit*> const& pool, float packRadius,
+        uint32 maxPack)
+    {
+        float const assist = sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS);
+
+        std::vector<Creature*> members{ head };
+        std::set<Creature*> in{ head };
+        for (Unit* unit : pool)
+            if (Creature* const creature = unit ? unit->ToCreature() : nullptr)
+                if (!in.count(creature) && head->IsWithinDist(creature, packRadius))
+                {
+                    members.push_back(creature);
+                    in.insert(creature);
+                }
+
+        // One hop: only the cluster's own creatures call; what they bring in does not.
+        size_t const callers = members.size();
+        for (size_t i = 0; i < callers; ++i)
+        {
+            Creature* const caller = members[i];
+            for (Unit* unit : pool)
+            {
+                Creature* const creature = unit ? unit->ToCreature() : nullptr;
+                if (!creature || in.count(creature))
+                    continue;
+
+                bool const assists = assist > 0.0f && creature->GetFaction() == caller->GetFaction()
+                    && creature->HasReactState(REACT_AGGRESSIVE) && !creature->IsCivilian()
+                    && caller->IsWithinDist(creature, assist, true, false, false) && caller->IsWithinLOSInMap(creature);
+                bool const formation = caller->GetFormation() && caller->GetFormation() == creature->GetFormation();
+                if (assists || formation)
+                {
+                    members.push_back(creature);
+                    in.insert(creature);
+                }
+            }
+        }
+
+        std::sort(members.begin() + 1, members.end(), [bot](Creature const* left, Creature const* right)
+        {
+            return bot->GetDistance(left) < bot->GetDistance(right);
+        });
+
+        std::vector<ObjectGuid> pack;
+        for (Creature const* member : members)
+        {
+            if (maxPack && pack.size() >= maxPack)
+                break;
+            pack.push_back(member->GetGUID());
+        }
+
+        return pack;
     }
 }
 
@@ -2530,6 +2629,40 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // the puller picks the next one.
         uint32 const timeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PullTimeoutSeconds", BOT_DUNGEON_PULL_TIMEOUT_SECONDS))) * 1000u;
 
+        // Item 1078: the fight the party is in is not the pack it committed to.
+        // Creatures are fighting the party (at `Bot.Dungeon.PullMaxEngaged`) and
+        // none of them is a member of the pack: the puller's walk to the pack met
+        // another group, or a patrol walked in. The pack is let go, so the next
+        // tick's engaged pick makes the creatures that are fighting the party the
+        // pull - the puller turns to them instead of dragging the fight on toward
+        // a pack it has not reached.
+        {
+            PullDensity const live = MeasurePullDensity(bot, run);
+            if (live.MaxEngaged && live.Engaged >= live.MaxEngaged
+                && std::none_of(run.Pack.begin(), run.Pack.end(),
+                    [&live](ObjectGuid const& guid) { return live.EngagedGuids.count(guid) != 0; }))
+            {
+                Creature* const nearest = NearestAlivePackMember(bot, run);
+                RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("why", "engaged_elsewhere")
+                    .UInt("pull_n", run.Pulls).Real("seconds", (now - run.PackStartedMs) / 1000.0)
+                    .UInt("engaged", live.Engaged).UInt("entry", nearest ? nearest->GetEntry() : 0)
+                    .Str("name", nearest ? nearest->GetName() : std::string())
+                    .Real("distance", nearest ? bot->GetDistance(nearest) : 0.0f).Emit();
+
+                run.Pack.clear();
+                run.PackAlive.clear();
+                run.PackClearedLogged = false;
+                run.PackClearedMs = 0;
+                run.PackStartedMs = 0;
+                run.PackHealth.clear();
+                run.PackIdleMs = 0;
+                run.PackLastTickMs = 0;
+                run.PackEngaged = false;
+                run.PackWalkClear = false;
+                return false;
+            }
+        }
+
         // Roadmap item 1082: one clock, measuring "the party has not fought this
         // pack". Melee range was the wrong test: a tank that stepped back, dodged a
         // hazard or switched target in a fight past the timeout lost the pack it
@@ -2689,13 +2822,63 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
     float const walkClearRange = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkClearRange", BOT_DUNGEON_WALK_CLEAR_RANGE));
 
+    // Item 1078: one pack at a time. While creatures are still fighting the
+    // party (at `Bot.Dungeon.PullMaxEngaged`) the run neither opens a new pack
+    // nor walks on: the next pull is one of the creatures already fighting it
+    // (the rest of the last pack, a group the walk met, a patrol that walked in),
+    // and with none of them one the puller can open on - out of reach, out of
+    // range - the guide walk, the walk clear and the route all hold, so the
+    // party finishes the fight where it stands before it advances. The hold is
+    // bounded by `Bot.Dungeon.PullTimeoutSeconds`: a creature that fights the
+    // party from where nobody can reach it must not hold the run for good.
+    if (density.MaxEngaged && density.Engaged >= density.MaxEngaged)
+    {
+        target = PickNextPack(bot, run, density, pack, pullRangeYards, /*onTheWay=*/false, nullptr, /*engagedOnly=*/true);
+        if (target)
+            picker = "engaged";
+        else if (IsCrossing(bot))
+            return false;
+        else
+        {
+            uint32 const holdMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PullTimeoutSeconds", BOT_DUNGEON_PULL_TIMEOUT_SECONDS))) * 1000u;
+            if (!run.EngagedHoldSinceMs)
+            {
+                run.EngagedHoldSinceMs = now ? now : 1;
+                run.EngagedHoldGaveUp = false;
+            }
+
+            if (!holdMs || getMSTimeDiff(run.EngagedHoldSinceMs, now) < holdMs)
+            {
+                // The party is fighting, not stuck: the guide walk's progress
+                // clock is kept, as it is for a pack in hand.
+                if (run.Guided)
+                    run.GuideProgressMs = now;
+                HoldAnchor(bot, movementOverridden);
+                EmitPullHeld("engaged", "engaged", pullRangeYards);
+                return false;
+            }
+
+            if (!run.EngagedHoldGaveUp)
+            {
+                run.EngagedHoldGaveUp = true;
+                RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held_gave_up").Str("why", "engaged")
+                    .UInt("engaged", density.Engaged).Real("seconds", getMSTimeDiff(run.EngagedHoldSinceMs, now) / 1000.0).Emit();
+            }
+        }
+    }
+    else
+    {
+        run.EngagedHoldSinceMs = 0;
+        run.EngagedHoldGaveUp = false;
+    }
+
     // Roadmap item 49's guide slice: a guided run takes its next step - and then
     // its next target - from the compiled dungeon guide. The party walks to the
     // step's own point (the coordinate the compiler resolved onto this instance
     // map) and pulls the creature the step names; a step that names none, or one
     // no spawn of which is in range, falls through to the proximity picker, so a
     // guide step can never stop the run dead.
-    if (run.Guided)
+    if (!target && run.Guided)
     {
         BotGuideStep const* step = CurrentGuideStep(run);
         uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
@@ -2832,7 +3015,9 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 // walk's progress clock is kept, as it is for a pack in hand. A
                 // crowded cluster (`max_nearby`) stays crowded, so it is not
                 // counted and the walk goes on as it did before the walk clear.
-                if (refusedOnTheWay)
+                // Item 1078: once the engaged hold's bound is spent (creatures
+                // fighting the party that nobody can reach), the walk goes on.
+                if (refusedOnTheWay && !run.EngagedHoldGaveUp)
                 {
                     run.GuideProgressMs = now;
                     HoldAnchor(bot, movementOverridden);
@@ -3417,7 +3602,7 @@ void BotDungeonMgr::LogPullRefusal(Player* bot, Creature const* creature, std::s
 }
 
 Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& density,
-    std::vector<ObjectGuid>& outPack, float range, bool onTheWay, uint32* densityRefused)
+    std::vector<ObjectGuid>& outPack, float range, bool onTheWay, uint32* densityRefused, bool engagedOnly)
 {
     if (range <= 0.0f)
         return nullptr;
@@ -3498,60 +3683,176 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         return distanceSq(left) < distanceSq(right);
     });
 
+    // The pack a pull commits to (`LinkedPack`): the head, the fightable creatures
+    // within `Bot.Dungeon.PackRadius` of it and the ones they call to their side.
+    // `Bot.Dungeon.MaxPackSize` > 0 trims it (it never refuses the pull since
+    // roadmap item 226 - a boss's room is one cluster by construction, which is
+    // exactly what the 95 693 pass-overs were); 0, the default, keeps it whole.
+    auto const packOf = [&](Creature* head)
+    {
+        // Roadmap item 1082: a skipped creature joins a pack only when it is
+        // already in combat with the party.
+        if (onTheWay && !run.PullSkip.empty())
+        {
+            std::vector<Unit*> pool;
+            pool.reserve(candidates.size());
+            for (Unit* other : candidates)
+            {
+                if (other != head && run.PullSkip.count(other->GetGUID()))
+                {
+                    bool fighting = false;
+                    if (Group* const group = bot->GetGroup())
+                        for (GroupReference const& reference : group->GetMembers())
+                            if (other->IsInCombatWith(reference.GetSource()))
+                                fighting = true;
+                    if (!fighting)
+                        continue;
+                }
+                pool.push_back(other);
+            }
+            return LinkedPack(bot, head, pool, packRadius, maxPack);
+        }
+
+        return LinkedPack(bot, head, candidates, packRadius, maxPack);
+    };
+
+    // The puller has to be able to *walk* to it. A flat distance does not answer
+    // that (the floor above the entrance is a dozen yards away and twenty-three
+    // up), so the core's own pathfinder is asked - the same `PathGenerator` a
+    // movement generator walks - and a pack no path reaches is passed over like a
+    // pack the gate refuses. Item 1078: a path *reaches* the creature when it ends
+    // within melee range of it (plus `BOT_DUNGEON_PULL_REACH_YARDS`); a partial
+    // path that stops short - a creature on a wall or a floor the mesh does not
+    // join - is not one the puller can close on, and walking it only drags the
+    // party through whatever lies under it.
+    enum class Reach { Yes, NoPath, Short };
+    auto const reaches = [bot](Creature* creature, Movement::PointsArray& points)
+    {
+        PathGenerator path(bot);
+        bool reachable = path.CalculatePath(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+            creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ());
+
+        if (reachable)
+        {
+            PathType const type = path.GetPathType();
+            reachable = !(type & (PATHFIND_NOPATH | PATHFIND_BLANK));
+        }
+
+        if (!reachable)
+            return Reach::NoPath;
+
+        points = path.GetPath();
+        if (points.empty())
+            return Reach::Yes;
+
+        G3D::Vector3 const& end = points.back();
+        return creature->GetExactDist(end.x, end.y, end.z) <= bot->GetMeleeRange(creature) + BOT_DUNGEON_PULL_REACH_YARDS
+            ? Reach::Yes : Reach::Short;
+    };
+
+    // Item 1078: the group the puller's path passes before it reaches the pack.
+    // The puller walks the path with the party behind it, so a creature whose
+    // aggro radius (`Creature::GetAttackDistance`, plus
+    // `BOT_DUNGEON_PATH_AGGRO_MARGIN` for the party's spread) the path enters, in
+    // its line of sight, joins the fight on the way - the chain pull the
+    // Shadowfang Keep courtyard runs made of every far pick. The path is measured
+    // up to the point where it enters the head's own aggro radius: past it the
+    // head is already coming. The first such creature along the path is returned.
+    auto const firstOnPath = [&](Creature* head, std::vector<ObjectGuid> const& pack,
+        Movement::PointsArray const& points, std::set<ObjectGuid> const& visited) -> Creature*
+    {
+        if (points.size() < 2)
+            return nullptr;
+
+        float const headReach = head->GetAttackDistance(bot) + BOT_DUNGEON_PATH_AGGRO_MARGIN;
+
+        // The path's length up to where it enters the head's aggro radius.
+        float stopAlong = 0.0f;
+        {
+            float along = 0.0f;
+            stopAlong = -1.0f;
+            for (size_t i = 0; i + 1 < points.size(); ++i)
+            {
+                G3D::Vector3 const& a = points[i];
+                G3D::Vector3 const& b = points[i + 1];
+                if (head->GetExactDist(a.x, a.y, a.z) <= headReach)
+                {
+                    stopAlong = along;
+                    break;
+                }
+                along += (b - a).length();
+            }
+            if (stopAlong < 0.0f)
+                stopAlong = along;
+        }
+
+        Creature* best = nullptr;
+        float bestAlong = stopAlong;
+
+        for (Unit* unit : candidates)
+        {
+            Creature* const other = unit->ToCreature();
+            if (!other || other == head || visited.count(other->GetGUID())
+                || std::find(pack.begin(), pack.end(), other->GetGUID()) != pack.end()
+                || density.EngagedGuids.count(other->GetGUID()) || !other->HasReactState(REACT_AGGRESSIVE))
+                continue;
+
+            float const aggro = other->GetAttackDistance(bot) + BOT_DUNGEON_PATH_AGGRO_MARGIN;
+            float const ox = other->GetPositionX();
+            float const oy = other->GetPositionY();
+            float const oz = other->GetPositionZ();
+
+            float along = 0.0f;
+            for (size_t i = 0; i + 1 < points.size() && along < bestAlong; ++i)
+            {
+                G3D::Vector3 const& a = points[i];
+                G3D::Vector3 const& b = points[i + 1];
+                float const dx = b.x - a.x;
+                float const dy = b.y - a.y;
+                float const lenSq = dx * dx + dy * dy;
+                float const t = lenSq > 0.0f ? std::clamp(((ox - a.x) * dx + (oy - a.y) * dy) / lenSq, 0.0f, 1.0f) : 0.0f;
+                float const px = a.x + t * dx;
+                float const py = a.y + t * dy;
+                float const pz = a.z + t * (b.z - a.z);
+                float const segment = (b - a).length();
+
+                if (std::hypot(ox - px, oy - py) <= aggro && std::fabs(oz - pz) <= BOT_DUNGEON_PATH_AGGRO_HEIGHT
+                    && other->IsWithinLOS(px, py, pz + 2.0f))
+                {
+                    float const at = along + t * segment;
+                    if (at < bestAlong)
+                    {
+                        best = other;
+                        bestAlong = at;
+                    }
+                    break;
+                }
+
+                along += segment;
+            }
+        }
+
+        return best;
+    };
+
     uint32 probed = 0;
     for (Unit* unit : candidates)
     {
-        Creature* const creature = unit->ToCreature();
+        Creature* creature = unit->ToCreature();
         if (!creature)
             continue;
 
-        // The cluster the pull commits to: the candidate plus the fightable
-        // creatures within `Bot.Dungeon.PackRadius` of it, nearest first, and
-        // capped at `Bot.Dungeon.MaxPackSize`. The cap *bounds the pack* since
-        // roadmap item 226 - it no longer refuses the pull (a boss's room is one
-        // cluster by construction, which is exactly what the 95 693 pass-overs
-        // were). 0 keeps the whole cluster.
+        // Item 1078: with the party's fight still on (`UpdatePuller`'s engaged
+        // pick) the next pull is one of the creatures already fighting it.
+        if (engagedOnly && !density.EngagedGuids.count(creature->GetGUID()))
+            continue;
+
         // Roadmap item 1082: a walk-clear pack given up on this guide step is not
         // a head again.
         if (onTheWay && run.PullSkip.count(creature->GetGUID()))
             continue;
 
-        std::vector<ObjectGuid> pack;
-        pack.push_back(creature->GetGUID());
-
-        std::vector<std::pair<float, ObjectGuid>> mates;
-        for (Unit* other : candidates)
-        {
-            Creature* const mate = other->ToCreature();
-            if (!mate || mate == creature)
-                continue;
-
-            // Roadmap item 1082: a skipped creature joins a pack only when it is
-            // already in combat with the party.
-            if (onTheWay && run.PullSkip.count(mate->GetGUID()))
-            {
-                bool fighting = false;
-                if (Group* const group = bot->GetGroup())
-                    for (GroupReference const& reference : group->GetMembers())
-                        if (mate->IsInCombatWith(reference.GetSource()))
-                            fighting = true;
-                if (!fighting)
-                    continue;
-            }
-
-            if (creature->IsWithinDist(mate, packRadius))
-                mates.emplace_back(bot->GetDistance(mate), mate->GetGUID());
-        }
-
-        std::sort(mates.begin(), mates.end(),
-            [](std::pair<float, ObjectGuid> const& left, std::pair<float, ObjectGuid> const& right)
-            {
-                return left.first < right.first;
-            });
-
-        uint32 const keep = maxPack ? maxPack - 1 : uint32(mates.size());
-        for (uint32 i = 0; i < mates.size() && i < keep; ++i)
-            pack.push_back(mates[i].second);
+        std::vector<ObjectGuid> pack = packOf(creature);
 
         // The density gate (roadmap item 226): the one pass-over decision both
         // pull paths ask. It replaces the room skip above, because the room skip
@@ -3568,27 +3869,15 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             continue;
         }
 
-        // The puller has to be able to *walk* to it. A flat distance does not
-        // answer that (the floor above the entrance is a dozen yards away and
-        // twenty-three up), so the core's own pathfinder is asked - the same
-        // `PathGenerator` a movement generator walks - and a pack no path reaches
-        // is passed over like a pack the gate refuses.
         if (probes && probed >= probes)
             break;
 
         ++probed;
 
-        PathGenerator path(bot);
-        bool reachable = path.CalculatePath(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-            creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ());
+        Movement::PointsArray points;
+        Reach const reach = reaches(creature, points);
 
-        if (reachable)
-        {
-            PathType const type = path.GetPathType();
-            reachable = !(type & (PATHFIND_NOPATH | PATHFIND_BLANK));
-        }
-
-        if (!reachable)
+        if (reach != Reach::Yes)
         {
             // Roadmap item 367: a pack the on-mesh pathfinder cannot reach *from
             // a link mouth* is exactly what an authored traversal link is for.
@@ -3596,7 +3885,56 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             if (TryNavLinkCross(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), "nopath"))
                 return nullptr;
 
-            ++run.PullRefused["no_path"];
+            ++run.PullRefused[reach == Reach::NoPath ? "no_path" : "path_short"];
+            continue;
+        }
+
+        // Item 1078: a group the path passes is pulled first - it is the one the
+        // party meets first. Its own path is asked the same question, a bounded
+        // number of times; a group on the way that the gate refuses, or that the
+        // puller cannot reach, gives the whole candidate up for this tick (the
+        // way to it goes through a fight the run may not open).
+        std::set<ObjectGuid> visited{ creature->GetGUID() };
+        bool blocked = false;
+        for (uint32 hop = 0; hop < BOT_DUNGEON_PATH_HOPS; ++hop)
+        {
+            Creature* const first = firstOnPath(creature, pack, points, visited);
+            if (!first)
+                break;
+
+            if (hop + 1 == BOT_DUNGEON_PATH_HOPS)
+            {
+                blocked = true;
+                break;
+            }
+
+            visited.insert(first->GetGUID());
+
+            if (std::string const why = density.Refusal(bot, first); !why.empty())
+            {
+                LogPullRefusal(bot, first, why);
+                if (densityRefused && std::string_view(PullRefusalKey(why)) != "max_nearby")
+                    ++*densityRefused;
+                blocked = true;
+                break;
+            }
+
+            Movement::PointsArray firstPoints;
+            if (reaches(first, firstPoints) != Reach::Yes)
+            {
+                blocked = true;
+                break;
+            }
+
+            creature = first;
+            pack = packOf(first);
+            points = std::move(firstPoints);
+            ++run.PullRefused["on_path"];
+        }
+
+        if (blocked)
+        {
+            ++run.PullRefused["on_path_blocked"];
             continue;
         }
 
@@ -3791,6 +4129,10 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
     float const packRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PackRadius", BOT_DUNGEON_PACK_RADIUS));
     uint32 const maxPack = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.MaxPackSize", BOT_DUNGEON_MAX_PACK)));
 
+    // Item 1078: the pool the linked pack is drawn from reaches past the pack
+    // radius, so the assistance hop from the pack's edge is still in it.
+    float const poolRadius = std::max(packRadius, BOT_DUNGEON_LINK_POOL_YARDS);
+
     struct AroundCheck
     {
         Player* Bot;
@@ -3808,41 +4150,13 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
             float const dy = creature->GetPositionY() - Y;
             return dx * dx + dy * dy <= RadiusSq;
         }
-    } check{ bot, anchor->GetPositionX(), anchor->GetPositionY(), packRadius * packRadius };
+    } check{ bot, anchor->GetPositionX(), anchor->GetPositionY(), poolRadius * poolRadius };
 
     std::vector<Unit*> nearby;
     Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), nearby, check);
-    Cell::VisitAllObjects(anchor->GetPositionX(), anchor->GetPositionY(), bot->GetMap(), searcher, packRadius);
+    Cell::VisitAllObjects(anchor->GetPositionX(), anchor->GetPositionY(), bot->GetMap(), searcher, poolRadius);
 
-    outPack.clear();
-    outPack.push_back(anchor->GetGUID());
-
-    // Nearest first, so the cap below keeps the cluster's closest members - the
-    // ones this pull is really about - and not an arbitrary few.
-    std::vector<std::pair<float, ObjectGuid>> mates;
-    for (Unit* unit : nearby)
-    {
-        Creature* const creature = unit->ToCreature();
-        if (!creature || creature == anchor)
-            continue;
-
-        mates.emplace_back(bot->GetDistance(creature), creature->GetGUID());
-    }
-
-    std::sort(mates.begin(), mates.end(),
-        [](std::pair<float, ObjectGuid> const& left, std::pair<float, ObjectGuid> const& right)
-        {
-            return left.first < right.first;
-        });
-
-    // `Bot.Dungeon.MaxPackSize` bounds the committed pack; roadmap item 226 moved
-    // the *refusal* out of here and into the density gate, so a cluster that is
-    // over the cap is trimmed rather than leaving the boss unpulled for ever. 0
-    // keeps the whole cluster.
-    uint32 const keep = maxPack ? maxPack - 1 : uint32(mates.size());
-    for (uint32 i = 0; i < mates.size() && i < keep; ++i)
-        outPack.push_back(mates[i].second);
-
+    outPack = LinkedPack(bot, anchor, nearby, packRadius, maxPack);
     return true;
 }
 
