@@ -1,0 +1,8 @@
+key Return
+type .cheat god
+key Return
+key Return
+type .npc near 40
+key Return
+wait-log 'Mabel' 1 10
+shot near
