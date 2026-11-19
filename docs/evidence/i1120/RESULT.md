@@ -1,0 +1,1 @@
+item 1120 window (build ffdf81a898ae): 2 parties in map 33 concurrently (Party-...01 and ...02), 41 Combat.timeline.kick_assign rows in logs/worldserver/bots-events.sqlite (assigned Phillip 19, Hrwarr 13, Halsey 5, Jayson 4), no restart (RestartCount 0), coredumpctl: No coredumps found, Server.log SIGSEGV/assert count 0.
