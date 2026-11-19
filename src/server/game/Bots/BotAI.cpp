@@ -242,6 +242,20 @@ namespace
     // A mob "in melee of the healer" for the re-pick and the score: its reach plus this margin.
     constexpr float BOT_HEALER_SPOT_MELEE_MARGIN = 3.0f;
 
+    // Item 1072: how often an in-instance damage dealer in combat re-tests its line of sight to the party
+    // healer, the tank and its victim (`BotAI::TrackPartySight`); a `Combat.spacing.party_sight` row is
+    // written on a change only.
+    constexpr uint32 BOT_PARTY_SIGHT_MS = 500;
+
+    /// Line of sight between a unit whose eye is at (\a x, \a y, \a ez) and \a unit, at \a unit's eye height
+    /// and in both directions (a model's back faces can hide a ray one way only); M2s ignored as spells do.
+    bool BotEyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit)
+    {
+        float const ux = unit->GetPositionX(), uy = unit->GetPositionY(), uz = unit->GetPositionZ() + unit->GetCollisionHeight();
+        return map->isInLineOfSight(phase, x, y, ez, ux, uy, uz, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
+            && map->isInLineOfSight(phase, ux, uy, uz, x, y, ez, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
+    }
+
     // ... and how often a *held* swing says so again. The hold is deliberate - a
     // dps rides the tank's threat line and stops swinging - but the rotation has
     // no "nothing castable, so auto-attack" fallback, so a held bot with every
@@ -420,6 +434,8 @@ void BotAI::UpdateAI(uint32 diff)
     }
     // Item 832: the Combat events' combat edges and the death edge, before any layer acts.
     TrackCombat(getMSTime());
+    // Item 1072: an in-instance damage dealer's line of sight to the party healer, tank and victim.
+    TrackPartySight(getMSTime());
     // Item 829: the per-update accounting, once per bot update before any layer acts (a dead bot returns below).
     sBotQuestMgr->UpdateActivity(me);
     // Item 931: a finished landing air leg clears FLYING (BotSteer), before any layer steers.
@@ -2874,6 +2890,83 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
 
     bot->Attack(target, !StealthHoldsMelee(bot, target));
     ChaseForEngage(bot, target, standOff);
+}
+
+void BotAI::ResolvePartySightRoles(Player*& healer, Player*& tank) const
+{
+    healer = nullptr;
+    tank = nullptr;
+    Group* const group = me->GetGroup();
+    if (!group)
+        return;
+    // The party's tank (`BotLfgMgr::IsPartyTank`) and healer (the member `ResolveCombatPosture` puts in the healer
+    // posture), alive and on the bot's map; the first of each.
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* member = reference.GetSource())
+            if (member != me && member->IsAlive() && member->IsInMap(me))
+            {
+                if (!tank && sBotLfgMgr->IsPartyTank(member))
+                    tank = member;
+                else if (!healer && ResolveCombatPosture(member) == CombatPosture::Healer)
+                    healer = member;
+            }
+}
+
+void BotAI::TrackPartySight(uint32 now)
+{
+    if (!sBotEventLog->Enabled())
+        return;
+
+    // A damage dealer (not the tank, not the healer) in combat in an instance, in a group.
+    bool eligible = me->IsAlive() && me->IsInCombat() && me->GetGroup() && me->GetMap()->IsDungeon();
+    if (eligible && !_partySight.Active)
+        eligible = !sBotLfgMgr->IsPartyTank(me) && ResolveCombatPosture(me) != CombatPosture::Healer;
+    if (eligible && _partySight.Active && now < _partySight.NextMs)
+        return;
+
+    char const* what = nullptr;
+    if (!eligible)
+    {
+        if (!_partySight.Active)
+            return;
+        what = "end";
+    }
+    _partySight.NextMs = now + BOT_PARTY_SIGHT_MS;
+
+    Player* healer = nullptr;
+    Player* tank = nullptr;
+    ResolvePartySightRoles(healer, tank);
+    Unit* const victim = me->GetVictim();
+    Map const* const map = me->GetMap();
+    float const x = me->GetPositionX(), y = me->GetPositionY(), z = me->GetPositionZ();
+    float const ez = z + me->GetCollisionHeight();
+    int32 const healerLos = healer ? (BotEyesMeet(map, me->GetPhaseShift(), x, y, ez, healer) ? 1 : 0) : 0;
+    int32 const tankLos = tank ? (BotEyesMeet(map, me->GetPhaseShift(), x, y, ez, tank) ? 1 : 0) : 0;
+    int32 const victimLos = victim ? (BotEyesMeet(map, me->GetPhaseShift(), x, y, ez, victim) ? 1 : 0) : 0;
+
+    if (!what)
+    {
+        if (!_partySight.Active)
+            what = "start";
+        else if (healerLos != _partySight.HealerLos || tankLos != _partySight.TankLos || victimLos != _partySight.VictimLos)
+            what = "change";
+        else
+            return;
+    }
+
+    BotEvent("Combat", "spacing", "party_sight").Bot(me).Str("what", what)
+        .Str("healer", healer ? healer->GetName() : std::string("none")).UInt("healer_los", uint32(healerLos))
+        .Real("healer_yd", healer ? me->GetExactDist(healer) : 0.0f)
+        .Str("tank", tank ? tank->GetName() : std::string("none")).UInt("tank_los", uint32(tankLos))
+        .Real("tank_yd", tank ? me->GetExactDist(tank) : 0.0f)
+        .Str("victim", victim ? victim->GetName() : std::string("none")).UInt("victim_los", uint32(victimLos))
+        .Real("victim_yd", victim ? me->GetExactDist(victim) : 0.0f)
+        .Real("x", x).Real("y", y).Real("z", z).Emit();
+
+    _partySight.Active = eligible;
+    _partySight.HealerLos = healerLos;
+    _partySight.TankLos = tankLos;
+    _partySight.VictimLos = victimLos;
 }
 
 bool BotAI::TakeBandLineOfSight(Unit* target, float maxRange)
