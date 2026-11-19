@@ -650,6 +650,22 @@ private:
     Player* ResolveHealerSpotAnchor(Unit* target, char const*& role) const;
     bool PickHealerSpot(Player* anchor, char const* role, Unit* target, char const* reason);
 
+    /// Item 1072: an in-instance damage dealer's line of sight to the party healer, the tank and its victim,
+    /// tested every `BOT_PARTY_SIGHT_MS` in combat with the healer spot's two-way eye-height test; a
+    /// `Combat.spacing.party_sight` row at combat start, on each change and at combat end.
+    struct PartySight
+    {
+        bool Active = false;
+        uint32 NextMs = 0;
+        int32 HealerLos = -1;
+        int32 TankLos = -1;
+        int32 VictimLos = -1;
+    };
+    PartySight _partySight;
+    void TrackPartySight(uint32 now);
+    /// @return the party's living tank and healer on this bot's map (either nullptr when none).
+    void ResolvePartySightRoles(Player*& healer, Player*& tank) const;
+
     /// Item 1020: the facing hold of the cast in progress (`NoteFacingCastStart`).
     struct FaceHold
     {
