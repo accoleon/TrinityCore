@@ -724,6 +724,7 @@ private:
         float StartDistance = 0.0f;
         float Radius = 0.0f;          // the strafe circle around the target
         bool Strafe = false;          // the hold replaced an away move with a strafe
+        bool MovingCast = true;       // the spell can be cast while moving (the strafe cannot cancel it)
         bool StandStill = false;      // ... or, with neither side clear, stopped the bot
         bool SplitLogged = false;     // item 1105: this cast's chase_floor_split row is written
         int8 Side = 0;                // +1 left (counter-clockwise around the target), -1 right, 0 none
