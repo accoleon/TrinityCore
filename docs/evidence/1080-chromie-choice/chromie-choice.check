@@ -1,0 +1,6 @@
+# Item 1080: bots pick their Chromie Time timeline at Chromie through the Chromie Time guide.
+# Timelines after saveall (D: Zore picked 16 at Chromie; F: Zora keeps 16; E: Zorf is walking the guide).
+db "SELECT chromieTimeExpansionId FROM characters WHERE name='Zore'" == 16
+db "SELECT chromieTimeExpansionId FROM characters WHERE name='Zora'" == 16
+# No not_takeable problem line this boot.
+log Bots.log "not_takeable" == 0
