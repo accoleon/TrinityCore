@@ -2409,7 +2409,10 @@ bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool mov
 bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
     if (!bot->IsAlive())
+    {
+        run.PackLastTickMs = 0;
         return false;
+    }
 
     // Roadmap item 218, R6: the pull does not restart the wipe. While the party is
     // regrouping, the run opens no new pack, does not re-open the one it lost, and
@@ -2420,7 +2423,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // bounded (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`) and the
     // run *ends* when the bound is spent.
     if (run.Wipe)
+    {
+        // Roadmap item 1082: the wipe's duration is not time the party spent not
+        // fighting the pack; the close-in clock restarts its tick stamp on return.
+        run.PackLastTickMs = 0;
         return false;
+    }
 
     float const pullRangeYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
     uint32 const pullRange = uint32(pullRangeYards);
@@ -2453,23 +2461,83 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // the puller picks the next one.
         uint32 const timeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PullTimeoutSeconds", BOT_DUNGEON_PULL_TIMEOUT_SECONDS))) * 1000u;
 
-        if (timeoutMs && run.PackStartedMs && now - run.PackStartedMs >= timeoutMs)
+        // Roadmap item 1082: one clock, measuring "the party has not fought this
+        // pack". Melee range was the wrong test: a tank that stepped back, dodged a
+        // hazard or switched target in a fight past the timeout lost the pack it
+        // was fighting, and the puller then picked it (or a neighbour) again. The
+        // clock is reset every tick a pack member is in combat with a party member,
+        // and holds while the party assist keeps the puller on a live creature
+        // outside the pack (it is fighting, just not this pack).
+        if (timeoutMs && run.PackStartedMs)
         {
-            Creature* const nearest = NearestAlivePackMember(bot, run);
-            bool const closed = nearest && bot->IsWithinMeleeRange(nearest);
+            uint32 const dt = run.PackLastTickMs ? now - run.PackLastTickMs : 0;
+            run.PackLastTickMs = now;
 
-            if (!closed)
+            bool engaged = PartyFightingPack(bot, run);
+            if (!engaged)
+                if (Group* const group = bot->GetGroup())
+                    for (ObjectGuid const& guid : run.Pack)
+                    {
+                        Creature* const member = ObjectAccessor::GetCreature(*bot, guid);
+                        if (!member || !member->IsAlive() || !member->IsInCombat())
+                            continue;
+                        for (GroupReference const& reference : group->GetMembers())
+                            if (Player* const player = reference.GetSource())
+                                if (member->IsInCombatWith(player))
+                                {
+                                    engaged = true;
+                                    break;
+                                }
+                        if (engaged)
+                            break;
+                    }
+
+            Unit* const victim = bot->GetVictim();
+            bool const elsewhere = victim && victim->IsAlive() && BotAI::PartyAssistHoldsTarget(bot)
+                && std::find(run.Pack.begin(), run.Pack.end(), victim->GetGUID()) == run.Pack.end();
+
+            if (engaged)
             {
-                RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("pull_n", run.Pulls)
-                    .Real("seconds", (now - run.PackStartedMs) / 1000.0)
-                    .UInt("entry", nearest ? nearest->GetEntry() : 0).Str("name", nearest ? nearest->GetName() : std::string())
-                    .Real("distance", nearest ? bot->GetDistance(nearest) : 0.0f).Emit();
+                run.PackEngaged = true;
+                run.PackIdleMs = 0;
+            }
+            else if (!elsewhere)
+                run.PackIdleMs += dt;
+
+            if (run.PackIdleMs >= timeoutMs)
+            {
+                Creature* const nearest = NearestAlivePackMember(bot, run);
+                char const* const reason = !nearest ? "gone" : run.PackEngaged ? "disengaged" : "never_engaged";
+
+                BotEvent row = RunRow("pull", "pull", bot, run.Group, run.InstanceId);
+                row.Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", reason)
+                    .Real("seconds", (now - run.PackStartedMs) / 1000.0);
+                if (nearest)
+                    row.UInt("entry", nearest->GetEntry()).Str("name", nearest->GetName()).Real("distance", bot->GetDistance(nearest));
+                row.Emit();
+
+                // Roadmap item 1082: a walk-clear pack given up on is not picked
+                // again for this guide step, once per creature.
+                if (run.PackWalkClear)
+                    for (ObjectGuid const& guid : run.Pack)
+                    {
+                        if (!run.PullSkip.insert(guid).second)
+                            continue;
+                        if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
+                            RunRow("pull", "skip", bot, run.Group, run.InstanceId).UInt("entry", member->GetEntry())
+                                .Str("name", member->GetName()).UInt("guide_step", run.GuideClockOrder)
+                                .Str("reason", reason).Emit();
+                    }
 
                 run.Pack.clear();
                 run.PackAlive.clear();
                 run.PackClearedLogged = false;
                 run.PackClearedMs = 0;
                 run.PackStartedMs = 0;
+                run.PackIdleMs = 0;
+                run.PackLastTickMs = 0;
+                run.PackEngaged = false;
+                run.PackWalkClear = false;
                 return false;
             }
         }
@@ -2567,6 +2635,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                         LogSkippedGuideRow(bot, run, row);
 
                 run.GuideClockOrder = step->Order;
+                run.PullSkip.clear();
                 run.GuideStepMs = now;
                 run.GuideProgressMs = now;
                 run.GuideBestDistance = 0.0f;
@@ -2756,6 +2825,10 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.PackClearedLogged = false;
     run.PackClearedMs = 0;
     run.PackStartedMs = now;
+    run.PackIdleMs = 0;
+    run.PackLastTickMs = now;
+    run.PackEngaged = false;
+    run.PackWalkClear = std::string_view(picker) == "walk_clear";
 
     RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").Str("picker", picker).UInt("entry", target->GetEntry())
         .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("pull_n", run.Pulls)
@@ -3352,6 +3425,11 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         // roadmap item 226 - it no longer refuses the pull (a boss's room is one
         // cluster by construction, which is exactly what the 95 693 pass-overs
         // were). 0 keeps the whole cluster.
+        // Roadmap item 1082: a walk-clear pack given up on this guide step is not
+        // a head again.
+        if (onTheWay && run.PullSkip.count(creature->GetGUID()))
+            continue;
+
         std::vector<ObjectGuid> pack;
         pack.push_back(creature->GetGUID());
 
@@ -3361,6 +3439,19 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             Creature* const mate = other->ToCreature();
             if (!mate || mate == creature)
                 continue;
+
+            // Roadmap item 1082: a skipped creature joins a pack only when it is
+            // already in combat with the party.
+            if (onTheWay && run.PullSkip.count(mate->GetGUID()))
+            {
+                bool fighting = false;
+                if (Group* const group = bot->GetGroup())
+                    for (GroupReference const& reference : group->GetMembers())
+                        if (mate->IsInCombatWith(reference.GetSource()))
+                            fighting = true;
+                if (!fighting)
+                    continue;
+            }
 
             if (creature->IsWithinDist(mate, packRadius))
                 mates.emplace_back(bot->GetDistance(mate), mate->GetGUID());
