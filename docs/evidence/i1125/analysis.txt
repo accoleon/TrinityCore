@@ -1,0 +1,109 @@
+== parties (group -> members)
+  Party-0-000000000001 ['Bmtanka', 'Dphunta', 'Dpmagea', 'Dprogua', 'Hlrshaman']
+  Party-0-000000000002 ['Bmtankb', 'Dphuntb', 'Dpmageb', 'Dprogub', 'Hlhpriest']
+  Party-0-000000000003 ['Bmtankc', 'Dphuntc', 'Dpmagec', 'Dproguc', 'Hldpriest']
+  Party-0-000000000004 ['Bmtankd', 'Dphuntd', 'Dpmaged', 'Dprogud', 'Hlhpala']
+  Party-0-000000000005 ['Bmtanke', 'Dphunte', 'Dpmagee', 'Dprogue', 'Hlrdruid']
+  Party-0-000000000006 ['Bmtanke', 'Dphunte', 'Dpmagee', 'Dprogue', 'Hlrdruid']
+  Party-0-000000000007 ['Bmtankb', 'Dphuntb', 'Dpmageb', 'Dprogub', 'Hlhpriest']
+  Party-0-000000000008 ['Bmtanke', 'Dphunte', 'Dpmagee', 'Dprogue', 'Hlrdruid']
+  Party-0-000000000009 ['Bmtanke', 'Dphunte', 'Dpmagee', 'Dprogue', 'Hlrdruid']
+  Party-0-00000000000A ['Bmtanke', 'Dphunte', 'Dpmagee', 'Dprogue', 'Hlrdruid']
+
+== (a) kills / deaths / wipes per party (all groups of the tank)
+  Bmtanka + Hlrshaman ['Party-0-000000000001']: {'kills': 76}
+  Bmtankb + Hlhpriest ['Party-0-000000000002', 'Party-0-000000000007']: {'kills': 43, 'deaths': 17, 'wipes_detected': 5}
+  Bmtankc + Hldpriest ['Party-0-000000000003']: {'kills': 52, 'deaths': 10, 'wipes_detected': 2}
+  Bmtankd + Hlhpala ['Party-0-000000000004']: {'kills': 35, 'deaths': 3, 'wipes_detected': 1}
+  Bmtanke + Hlrdruid ['Party-0-000000000005', 'Party-0-000000000006', 'Party-0-000000000008', 'Party-0-000000000009', 'Party-0-00000000000A']: {'kills': 32, 'deaths': 47, 'wipes_detected': 13}
+  POOLED {'kills': 238, 'deaths': 77, 'wipes_detected': 21}
+
+== first death of each wipe (who, attackers)
+  Party-0-000000000002 t=1795121569666 wipe_n=1: Bmtankb(att 16, by Rowdy Troublemaker), Hlhpriest(att 12, by Petty Criminal)
+  Party-0-000000000005 t=1795121575468 wipe_n=1: Bmtanke(att 8, by Petty Criminal), Dphunte(att 10, by Vicious Thug)
+  Party-0-000000000003 t=1795121588321 wipe_n=1: Bmtankc(att 16, by Rowdy Troublemaker), Dphuntc(att 16, by Vicious Thug)
+  Party-0-000000000004 t=1795121596317 wipe_n=1: Bmtankd(att 11, by Petty Criminal), Bmtankd(att 11, by Petty Criminal), Hlhpala(att 10, by Rumbling Earth)
+  Party-0-000000000005 t=1795121636739 wipe_n=2: Bmtanke(att 7, by Rowdy Troublemaker), Hlrdruid(att 7, by Vicious Thug)
+  Party-0-000000000005 t=1795121707444 wipe_n=3: Bmtanke(att 9, by Searing Destroyer), Hlrdruid(att 8, by Rowdy Troublemaker)
+  Party-0-000000000006 t=1795121748661 wipe_n=1: Bmtanke(att 16, by Vicious Thug), Hlrdruid(att 15, by Petty Criminal), Dpmagee(att 11, by Rowdy Troublemaker)
+  Party-0-000000000002 t=1795121765329 wipe_n=2: Hlhpriest(att 8, by Petty Criminal), Dpmageb(att 6, by Vicious Thug), Dphuntb(att 7, by Rowdy Troublemaker)
+  Party-0-000000000002 t=1795121878844 wipe_n=3: Bmtankb(att 7, by Rowdy Troublemaker), Hlhpriest(att 7, by Vicious Thug)
+  Party-0-000000000006 t=1795121897352 wipe_n=2: Bmtanke(att 15, by Shifty Thief), Hlrdruid(att 10, by Petty Criminal), Dphunte(att 7, by Vicious Thug)
+  Party-0-000000000007 t=1795121917559 wipe_n=1: Bmtankb(att 14, by Petty Criminal), Hlhpriest(att 13, by Petty Criminal), Dphuntb(att 8, by Petty Criminal)
+  Party-0-000000000003 t=1795121954800 wipe_n=2: Dphuntc(att 9, by Riverpaw Shaman)
+  Party-0-000000000006 t=1795121959552 wipe_n=3: Hlrdruid(att 7, by Vicious Thug), Dphunte(att 11, by Petty Criminal)
+  Party-0-000000000008 t=1795121994426 wipe_n=1: Bmtanke(att 12, by Rowdy Troublemaker), Hlrdruid(att 11, by Petty Criminal), Dphunte(att 13, by Petty Criminal)
+  Party-0-000000000008 t=1795122024729 wipe_n=2: Dprogue(att 9, by Petty Criminal), Dphunte(att 11, by Shifty Thief), Bmtanke(att 12, by Riverpaw Poacher), Hlrdruid(att 11, by Petty Criminal)
+  Party-0-000000000008 t=1795122095413 wipe_n=3: Hlrdruid(att 5, by Rowdy Troublemaker)
+  Party-0-000000000009 t=1795122127912 wipe_n=1: Bmtanke(att 18, by Petty Criminal), Hlrdruid(att 17, by Petty Criminal)
+  Party-0-000000000009 t=1795122154887 wipe_n=2: Dprogue(att 6, by Petty Criminal), Dpmagee(att 9, by Rowdy Troublemaker), Bmtanke(att 13, by Rowdy Troublemaker), Hlrdruid(att 9, by Vicious Thug)
+  Party-0-000000000009 t=1795122199619 wipe_n=3: Bmtanke(att 8, by Petty Criminal), Hlrdruid(att 4, by Petty Criminal), Dphunte(att 11, by Shifty Thief)
+  Party-0-000000000007 t=1795122202269 wipe_n=2: Bmtankb(att 5, by Vicious Thug), Hlhpriest(att 5, by Vicious Thug)
+  Party-0-00000000000A t=1795122248887 wipe_n=1: Bmtanke(att 13, by Rowdy Troublemaker), Hlrdruid(att 12, by Petty Criminal), Dpmagee(att 10, by Petty Criminal)
+
+== (b) monk casts per fight with 5+ attackers (cast_verified + cast_unverified)
+  Bmtanka: 11 fights in map 34, 3 with 5+ attackers, Keg Smash > 0 in 3 of them
+    t=1795121538986 98s att=14 won: Blackout Kick 20, Spinning Crane Kick 14, Keg Smash 11, Purifying Brew 7, Tiger Palm 6, Provoke 5, Expel Harm 3, Leg Sweep 2; Keg Smash energy_before [100, 75, 84, 55, 65, 59, 60, 58, 56, 58, 51]
+    t=1795121640841 110s att=14 won: Blackout Kick 25, Spinning Crane Kick 15, Keg Smash 13, Purifying Brew 7, Tiger Palm 7, Provoke 4, Expel Harm 4, Leg Sweep 2; Keg Smash energy_before [96, 69, 70, 80, 60, 55, 57, 63, 64, 63, 57, 50, 50]
+    t=1795121769788 154s att=5 won: Blackout Kick 34, Tiger Palm 33, Keg Smash 17, Purifying Brew 9, Provoke 2, Leg Sweep 2, Expel Harm 1; Keg Smash energy_before [100, 54, 70, 66, 58, 51, 51, 50, 50, 75, 66, 62, 100, 65, 61, 60, 77]
+  Bmtankb: 8 fights in map 34, 6 with 5+ attackers, Keg Smash > 0 in 6 of them
+    t=1795121538986 19s att=15 died: Purifying Brew 3, Blackout Kick 3, Spinning Crane Kick 3, Keg Smash 2, Provoke 2, Leg Sweep 1, Expel Harm 1; Keg Smash energy_before [100, 100]
+    t=1795121573352 149s att=14 died: Blackout Kick 35, Keg Smash 18, Tiger Palm 15, Spinning Crane Kick 12, Purifying Brew 10, Expel Harm 9, Leg Sweep 2, Provoke 1; Keg Smash energy_before [100, 64, 59, 63, 57, 60, 56, 61, 52, 53, 50, 55, 50, 51, 50, 50, 63, 51]
+    t=1795121769137 95s att=12 died: Blackout Kick 20, Spinning Crane Kick 17, Keg Smash 11, Purifying Brew 8, Expel Harm 6, Leg Sweep 2, Provoke 1; Keg Smash energy_before [100, 82, 58, 60, 58, 61, 57, 60, 56, 62, 57]
+    t=1795121888886 18s att=14 died: Blackout Kick 3, Keg Smash 2, Purifying Brew 2, Spinning Crane Kick 2, Tiger Palm 1, Provoke 1, Leg Sweep 1, Expel Harm 1; Keg Smash energy_before [100, 100]
+    t=1795121921236 145s att=13 won: Blackout Kick 33, Tiger Palm 22, Keg Smash 17, Purifying Brew 11, Expel Harm 7, Spinning Crane Kick 5, Provoke 1, Leg Sweep 1; Keg Smash energy_before [100, 76, 55, 56, 55, 58, 51, 52, 51, 52, 51, 52, 52, 52, 52, 51, 51]
+    t=1795122109911 66s att=9 died: Blackout Kick 15, Spinning Crane Kick 9, Keg Smash 8, Purifying Brew 5, Tiger Palm 4, Expel Harm 4, Provoke 1, Leg Sweep 1; Keg Smash energy_before [100, 59, 55, 65, 58, 64, 58, 59]
+  Bmtankc: 10 fights in map 34, 6 with 5+ attackers, Keg Smash > 0 in 6 of them
+    t=1795121538986 38s att=17 died: Blackout Kick 6, Spinning Crane Kick 5, Provoke 4, Purifying Brew 4, Keg Smash 4, Tiger Palm 2, Expel Harm 2, Leg Sweep 1; Keg Smash energy_before [100, 84, 76, 80]
+    t=1795121602744 120s att=5 won: Blackout Kick 28, Tiger Palm 23, Keg Smash 15, Purifying Brew 10, Expel Harm 6, Provoke 2, Leg Sweep 2; Keg Smash energy_before [100, 50, 55, 50, 51, 50, 51, 96, 63, 63, 55, 55, 50, 54, 51]
+    t=1795121727798 146s att=5 won: Blackout Kick 33, Tiger Palm 28, Keg Smash 17, Purifying Brew 11, Expel Harm 7, Provoke 1, Leg Sweep 1; Keg Smash energy_before [100, 75, 66, 71, 62, 64, 60, 62, 62, 64, 62, 64, 86, 64, 61, 61, 60]
+    t=1795121879816 33s att=10 died: Blackout Kick 5, Keg Smash 3, Purifying Brew 3, Provoke 2, Spinning Crane Kick 2, Tiger Palm 1, Leg Sweep 1, Expel Harm 1; Keg Smash energy_before [100, 100, 100]
+    t=1795122046901 74s att=7 won: Blackout Kick 16, Tiger Palm 13, Keg Smash 9, Purifying Brew 6, Expel Harm 4, Provoke 2, Leg Sweep 1; Keg Smash energy_before [100, 65, 65, 59, 61, 53, 61, 61, 63]
+    t=1795122124955 64s att=5 won: Blackout Kick 15, Tiger Palm 12, Keg Smash 8, Purifying Brew 5, Expel Harm 3, Provoke 1, Leg Sweep 1; Keg Smash energy_before [100, 91, 66, 58, 58, 50, 66, 50]
+  Bmtankd: 9 fights in map 34, 5 with 5+ attackers, Keg Smash > 0 in 5 of them
+    t=1795121540676 41s att=13 died: Blackout Kick 9, Spinning Crane Kick 7, Keg Smash 5, Purifying Brew 4, Expel Harm 2, Leg Sweep 1, Tiger Palm 1, Provoke 1; Keg Smash energy_before [100, 92, 56, 57, 61]
+    t=1795121585907 6s att=10 died: Spinning Crane Kick 2, Keg Smash 1, Blackout Kick 1, Expel Harm 1; Keg Smash energy_before [100]
+    t=1795121603795 111s att=7 won: Blackout Kick 27, Tiger Palm 23, Keg Smash 14, Purifying Brew 9, Leg Sweep 2, Expel Harm 2, Spinning Crane Kick 1; Keg Smash energy_before [100, 66, 66, 62, 62, 62, 53, 51, 50, 50, 66, 62, 53, 50]
+    t=1795121723125 121s att=7 won: Blackout Kick 27, Tiger Palm 27, Keg Smash 14, Purifying Brew 10, Leg Sweep 2, Provoke 1, Expel Harm 1; Keg Smash energy_before [100, 66, 62, 61, 61, 61, 63, 61, 60, 77, 76, 76, 67, 60]
+    t=1795121847875 256s att=5 won: Blackout Kick 58, Tiger Palm 53, Keg Smash 30, Purifying Brew 20, Expel Harm 5, Leg Sweep 4, Provoke 1; Keg Smash energy_before [100, 80, 64, 61, 61, 60, 63, 61, 60, 60, 76, 60, 77, 60, 60, 76, 76, 51, 51, 51, 50, 67, 58, 52, 51, 51, 50, 50, 66, 62]
+  Bmtanke: 16 fights in map 34, 14 with 5+ attackers, Keg Smash > 0 in 14 of them
+    t=1795121538986 25s att=9 died: Blackout Kick 5, Spinning Crane Kick 4, Keg Smash 3, Purifying Brew 3, Expel Harm 2, Leg Sweep 1, Tiger Palm 1, Provoke 1; Keg Smash energy_before [100, 100, 69]
+    t=1795121567382 8s att=12 died: Blackout Kick 2, Spinning Crane Kick 2, Keg Smash 1, Purifying Brew 1, Provoke 1; Keg Smash energy_before [100]
+    t=1795121580103 36s att=9 died: Blackout Kick 6, Keg Smash 4, Spinning Crane Kick 4, Purifying Brew 2, Expel Harm 2, Provoke 1, Leg Sweep 1, Tiger Palm 1; Keg Smash energy_before [100, 100, 57, 59]
+    t=1795121663527 24s att=10 died: Blackout Kick 5, Spinning Crane Kick 5, Keg Smash 3, Purifying Brew 3, Provoke 1, Leg Sweep 1, Expel Harm 1; Keg Smash energy_before [100, 74, 55]
+    t=1795121718965 22s att=16 died: Purifying Brew 3, Keg Smash 3, Blackout Kick 3, Tiger Palm 2, Spinning Crane Kick 2, Provoke 1, Leg Sweep 1, Expel Harm 1; Keg Smash energy_before [100, 95, 70]
+    t=1795121863658 28s att=14 died: Blackout Kick 4, Keg Smash 3, Provoke 3, Purifying Brew 3, Tiger Palm 2, Spinning Crane Kick 2, Leg Sweep 1, Expel Harm 1; Keg Smash energy_before [100, 100, 100]
+    t=1795121901984 25s att=10 died: Blackout Kick 4, Spinning Crane Kick 4, Keg Smash 3, Provoke 2, Purifying Brew 2, Tiger Palm 1, Expel Harm 1; Keg Smash energy_before [100, 79, 56]
+    t=1795121968813 20s att=13 died: Spinning Crane Kick 4, Purifying Brew 3, Blackout Kick 3, Keg Smash 2, Provoke 1, Leg Sweep 1, Expel Harm 1; Keg Smash energy_before [100, 90]
+    t=1795121999065 18s att=12 died: Blackout Kick 2, Spinning Crane Kick 2, Provoke 1, Keg Smash 1, Purifying Brew 1, Expel Harm 1; Keg Smash energy_before [100]
+    t=1795122031092 30s att=9 died: Blackout Kick 7, Spinning Crane Kick 6, Keg Smash 4, Purifying Brew 3, Expel Harm 2, Leg Sweep 1; Keg Smash energy_before [100, 75, 67, 57]
+    t=1795122103822 14s att=15 died: Blackout Kick 3, Keg Smash 2, Purifying Brew 2, Spinning Crane Kick 2, Leg Sweep 1, Provoke 1, Expel Harm 1; Keg Smash energy_before [100, 90]
+    t=1795122132549 14s att=13 died: Spinning Crane Kick 3, Blackout Kick 2, Purifying Brew 2, Provoke 1, Keg Smash 1, Expel Harm 1; Keg Smash energy_before [100]
+    t=1795122167924 23s att=8 died: Blackout Kick 4, Keg Smash 3, Purifying Brew 3, Spinning Crane Kick 3, Tiger Palm 2, Leg Sweep 1, Provoke 1, Expel Harm 1; Keg Smash energy_before [100, 91, 57]
+    t=1795122209053 13s att=13 died: Keg Smash 2, Blackout Kick 2, Purifying Brew 2, Expel Harm 1, Tiger Palm 1, Provoke 1, Spinning Crane Kick 1; Keg Smash energy_before [100, 100]
+
+== (c) Purifying Brew verification
+  Bmtanka: 39 casts, verified 37; samples 82->95; 2581->1290; 2832->1345; 5349->2752; 7890->3748; 2461->1230
+  Bmtankb: 44 casts, verified 44; samples 97->0; 3142->1488; 3757->1878; 2773->1939; 7180->3594; 8341->4560
+  Bmtankc: 46 casts, verified 46; samples 174->0; 1886->1067; 2493->1181; 7721->4120; 447->0; 2494->1247
+  Bmtankd: 55 casts, verified 53; samples 887->781; 2455->1565; 6066->3937; 7072->3536; 420->0; 2705->1352
+  Bmtanke: 41 casts, verified 37; samples 188->0; 2740->1370; 5331->3015; 2394->1197; 3045->1446; 5128->2790
+
+== (d) monk HP loss and healing received per second (heal cast rows on the monk, map 34, in combat)
+  Bmtanka (max hp 7854): 59 heal casts under damage; HP loss/s median 340 p90 807; healing received/s median 336
+  Bmtankb (max hp 8244): 133 heal casts under damage; HP loss/s median 684 p90 1129; healing received/s median 503
+  Bmtankc (max hp 8244): 93 heal casts under damage; HP loss/s median 292 p90 640; healing received/s median 24
+  Bmtankd (max hp 7854): 164 heal casts under damage; HP loss/s median 344 p90 562; healing received/s median 289
+  Bmtanke (max hp 7548): 99 heal casts under damage; HP loss/s median 350 p90 772; healing received/s median 143
+
+== (e) healers: heal casts, damage casts while a member was below 70%, mana at the end
+  Hlrshaman: heal casts 68, damage casts 212, of them within 3 s of a heal on a member below 70%: 0; mana at last cast 2250/2250 (100%), lowest 1985; mana % at its deaths []
+    casts by spell: {188196: 83, 470411: 73, 51505: 56, 77472: 50, 61295: 28, 462854: 1, 52127: 1}
+  Hlhpriest: heal casts 159, damage casts 186, of them within 3 s of a heal on a member below 70%: 62; mana at last cast 1540/2250 (68%), lowest 27; mana % at its deaths [3, 2, 1, 5, 3]
+    casts by spell: {2061: 115, 585: 71, 17: 70, 589: 53, 47540: 44, 8092: 18, 21562: 6, 33206: 5}
+  Hldpriest: heal casts 116, damage casts 215, of them within 3 s of a heal on a member below 70%: 27; mana at last cast 2157/2250 (96%), lowest 1160; mana % at its deaths [73, 56]
+    casts by spell: {585: 84, 17: 68, 589: 57, 2061: 56, 47540: 54, 8092: 20, 33206: 4, 21562: 3}
+  Hlhpala: heal casts 183, damage casts 0, of them within 3 s of a heal on a member below 70%: 0; mana at last cast 135/2250 (6%), lowest 26; mana % at its deaths [75]
+    casts by spell: {20473: 123, 275773: 91, 85673: 44, 82326: 43, 26573: 43, 415091: 22, 19750: 17, 53563: 16}
+  Hlrdruid: heal casts 157, damage casts 25, of them within 3 s of a heal on a member below 70%: 4; mana at last cast 2183/2250 (97%), lowest 1741; mana % at its deaths [92, 78, 99, 89, 96, 94, 90, 96, 95, 89, 100, 92, 96, 99]
+    casts by spell: {8936: 130, 774: 47, 33763: 35, 18562: 30, 5176: 25, 1126: 13, 22812: 8, 48438: 1}

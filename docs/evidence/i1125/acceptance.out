@@ -1,0 +1,11 @@
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_19_01_chara
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_19_02_world
+PASS  5  db  4 == 4  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN 
+PASS  7  log  163 > 0  Purifying Brew 119582: .* of the pool, minimum 8. of max hea
+PASS  9  log  245 > 0  Shuffle 215479: \w+ granted 5000 ms by spell 121253
+PASS  10  log  210 > 0  Shuffle 215479: \w+ granted 3000 ms by spell 205523, Stagger
+PASS  11  log  2691 > 0  Stagger 115069: \w+ agility .* effect 0 387.59.* \(Shuffle t
+PASS  13  log  245 > 0  Brews: \w+ cooldowns reduced by 3000 ms by spell 121253
+PASS  14  log  348 > 0  Brews: \w+ cooldowns reduced by 1000 ms by spell 100780
+PASS  15  log  72 > 0  Purifying Brew 119582: .*stagger 12427[34] -> 12427[45]
+check: 10 passed, 0 failed
