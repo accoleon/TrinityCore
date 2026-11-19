@@ -18,6 +18,7 @@
 #include "BotSteer.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
+#include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotTravelMgr.h"
 #include "BotWalkValidator.h"
@@ -709,6 +710,113 @@ namespace
         }
         plan.Approaching = approaching;
         return found;
+    }
+}
+
+namespace
+{
+    // Item 1070: the teleport triggers (an AreaTrigger.db2 entry with an areatrigger_teleport row) whose shape holds a point,
+    // by Player::IsInAreaTrigger's test (BotMgr::FindAreaTriggersAt), at the body (TRIGGER_BODY_YD up).
+    constexpr float TRIGGER_BODY_YD = 1.0f;
+    constexpr float TRIGGER_SAMPLE_YD = 1.0f;       // the leg's samples, about this apart (2D)
+    constexpr float TRIGGER_CLEAR_YD = 1.5f;         // a detour point lies this far outside the shape
+    constexpr float TRIGGER_DETOUR_MAX_YD = 14.0f;   // the farthest a detour point is set aside from the leg
+
+    void TeleportTriggersAt(Player const* bot, float x, float y, float z, std::vector<uint32>& out)
+    {
+        std::vector<AreaTriggerEntry const*> found;
+        sBotMgr->FindAreaTriggersAt(bot, bot->GetMapId(), x, y, z + TRIGGER_BODY_YD, found);
+        for (AreaTriggerEntry const* at : found)
+            if (sObjectMgr->GetAreaTrigger(at->ID))
+                out.push_back(at->ID);
+    }
+
+    bool InAvoidedTrigger(Player const* bot, float x, float y, float z, std::vector<uint32> const& allowed, uint32& id)
+    {
+        std::vector<uint32> here;
+        TeleportTriggersAt(bot, x, y, z, here);
+        for (uint32 t : here)
+            if (std::find(allowed.begin(), allowed.end(), t) == allowed.end())
+            {
+                id = t;
+                return true;
+            }
+        return false;
+    }
+
+    /// Item 1070: a walking leg kept out of every teleport trigger it would cross, unless the trigger holds the steer's
+    /// target (the route step or travel edge is that trigger: the hop walks to its centre) or the bot itself. Each sample
+    /// of the leg inside such a shape is set aside, perpendicular to the leg, to the nearest side clear of every such
+    /// shape (TRIGGER_CLEAR_YD outside it), on the ground there. True when the leg crossed a trigger; \a path is then the
+    /// detour, or, when no side is clear, the leg up to its last sample outside (\a stopped).
+    bool AvoidTeleportTriggers(Player* bot, float tx, float ty, float tz, Movement::PointsArray& path, uint32& triggerId,
+        uint32& moved, bool& stopped)
+    {
+        triggerId = 0;
+        moved = 0;
+        stopped = false;
+        if (path.size() < 2)
+            return false;
+        std::vector<uint32> allowed;
+        TeleportTriggersAt(bot, tx, ty, tz, allowed);
+        TeleportTriggersAt(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), allowed);
+        Map* const map = bot->GetMap();
+        PhaseShift const& ps = bot->GetPhaseShift();
+        Movement::PointsArray out;
+        out.push_back(path.front());
+        bool crossed = false;
+        for (size_t i = 1; i < path.size(); ++i)
+        {
+            G3D::Vector3 const a = path[i - 1], b = path[i];
+            float const segLen = std::hypot(b.x - a.x, b.y - a.y);
+            uint32 const n = std::max<uint32>(1, uint32(std::ceil(segLen / TRIGGER_SAMPLE_YD)));
+            float const ux = segLen > 0.01f ? (b.x - a.x) / segLen : 0.0f, uy = segLen > 0.01f ? (b.y - a.y) / segLen : 0.0f;
+            bool segInside = false;
+            for (uint32 k = 1; k <= n; ++k)
+            {
+                float const f = float(k) / float(n);
+                G3D::Vector3 const p = a + (b - a) * f;
+                uint32 id = 0;
+                if (!InAvoidedTrigger(bot, p.x, p.y, p.z, allowed, id))
+                {
+                    if (segInside || k == n)
+                        out.push_back(p);
+                    segInside = false;
+                    continue;
+                }
+                crossed = true;
+                segInside = true;
+                if (!triggerId)
+                    triggerId = id;
+                // Set aside: the perpendicular offsets, both sides, nearest first, until clear of every avoided trigger.
+                bool placed = false;
+                for (float off = TRIGGER_CLEAR_YD; off <= TRIGGER_DETOUR_MAX_YD && !placed; off += 1.0f)
+                    for (float side : { 1.0f, -1.0f })
+                    {
+                        float const qx = p.x - uy * off * side, qy = p.y + ux * off * side;
+                        float const qz = map->GetHeight(ps, qx, qy, p.z + 3.0f, true, 10.0f);
+                        if (!(qz > INVALID_HEIGHT))
+                            continue;
+                        uint32 other = 0;
+                        if (InAvoidedTrigger(bot, qx, qy, qz, allowed, other)
+                            || InAvoidedTrigger(bot, qx - uy * TRIGGER_CLEAR_YD * side, qy + ux * TRIGGER_CLEAR_YD * side, qz, allowed, other))
+                            continue;
+                        out.push_back(G3D::Vector3(qx, qy, qz));
+                        ++moved;
+                        placed = true;
+                        break;
+                    }
+                if (!placed)
+                {
+                    stopped = true;
+                    path = out;
+                    return true;
+                }
+            }
+        }
+        if (crossed)
+            path = out;
+        return crossed;
     }
 }
 
@@ -1914,6 +2022,25 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             ++st.Legs81Dry;
     }
 
+    // Item 1070: the leg is kept out of a teleport trigger it would cross by accident (AvoidTeleportTriggers): the Deadmines'
+    // exit trigger 119 lies 8 yd from where a bot enters the instance. A leg with no side clear stops before the shape.
+    uint32 avoidedTrigger = 0, avoidMoved = 0;
+    bool avoidStopped = false;
+    if (legPath.size() >= 2 && !bot->GetTransport()
+        && AvoidTeleportTriggers(bot, x, y, z, legPath, avoidedTrigger, avoidMoved, avoidStopped))
+    {
+        if (legPath.size() < 2)
+            legPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(bx, by, bz) };
+        px = legPath.back().x;
+        py = legPath.back().y;
+        pz = legPath.back().z;
+        if (events)
+            BotEvent("Travel", "steer", "trigger_avoid").Bot(bot).Str("caller", caller).UInt("trigger", avoidedTrigger)
+                .Str("result", avoidStopped ? "stopped" : "detour").UInt("moved", avoidMoved).UInt("points", uint32(legPath.size()))
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("leg_x", px).Real("leg_y", py).Real("leg_z", pz)
+                .Real("x", bx).Real("y", by).Real("z", bz).Emit();
+    }
+
     // Item 1059: the leg is launched on the accepted candidate's own points made to follow the standable surface
     // (BuildSurfacePath), judged again by the walk validator; a refused surface line, or no points, is the navmesh
     // walk as before (MovePoint).
@@ -1945,7 +2072,18 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 surfaceLeg = "surface_refused";
         }
         if (!std::strcmp(surfaceLeg, "point") || !std::strcmp(surfaceLeg, "point_held") || !std::strcmp(surfaceLeg, "surface_refused"))
+        {
+            // Item 1070: a leg set aside from a teleport trigger whose surface line was refused stops where it is rather
+            // than let MovePoint's own path cross the trigger.
+            if (avoidedTrigger && !std::strcmp(surfaceLeg, "surface_refused"))
+            {
+                px = bx;
+                py = by;
+                pz = bz;
+                surfaceLeg = "trigger_held";
+            }
             motion->MovePoint(0, px, py, pz);
+        }
     }
 
     if (events)

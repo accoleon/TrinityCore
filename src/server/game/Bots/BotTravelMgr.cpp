@@ -1094,7 +1094,11 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, floa
     }
     float const ux = dx / len, uy = dy / len;
     dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, x, y);
-    uint32 roofed = 0, indoor = 0, nopoly = 0, raised = 0;
+    // Item 1070: the open-sky point is where the target is walked from: a navmesh walk from it reaches the target (NORMAL),
+    // or runs past PathGenerator's polygon cap toward it. A hill over a cave (the Deadmines' portal cave under the hill at
+    // trigger 78) has open sky and a polygon but no walk down: its corridor ends on the hill. At most WALK_CALLS walks.
+    constexpr uint32 WALK_CALLS = 8;
+    uint32 roofed = 0, indoor = 0, nopoly = 0, raised = 0, nowalk = 0, walkCalls = 0;
     for (float d = SAMPLE_YD; d <= std::min(CUT_MAX_YD, len); d += SAMPLE_YD)
     {
         float const px = x + ux * d, py = y + uy * d;
@@ -1127,15 +1131,32 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, floa
             ++nopoly;   // the top of an arch or a wall: no walk from it
             continue;
         }
+        if (walkCalls >= WALK_CALLS)
+        {
+            ++nowalk;
+            continue;
+        }
+        ++walkCalls;
+        {
+            PathGenerator walk(bot);
+            walk.CalculatePath(px, py, top, x, y, z, false);
+            uint32 const type = uint32(walk.GetPathType());
+            bool const capped = type == PATHFIND_INCOMPLETE && walk.GetPolyLength() >= MAX_PATH_LENGTH;
+            if (type != PATHFIND_NORMAL && !capped)
+            {
+                ++nowalk;
+                continue;
+            }
+        }
         ex = px;
         ey = py;
         ez = top;
-        why = fmt::format("{:.0f} yd back from ({:.1f}, {:.1f}, {:.1f}) on the approach line (indoor {}, roofed {}, no poly {}, raised {})",
-            d, x, y, z, indoor, roofed, nopoly, raised);
+        why = fmt::format("{:.0f} yd back from ({:.1f}, {:.1f}, {:.1f}) on the approach line (indoor {}, roofed {}, no poly {}, raised {}, no walk {})",
+            d, x, y, z, indoor, roofed, nopoly, raised, nowalk);
         return true;
     }
-    why = fmt::format("no open-sky navmesh point within {:.0f} yd on the approach line (indoor {}, roofed {}, no poly {}, raised {})",
-        CUT_MAX_YD, indoor, roofed, nopoly, raised);
+    why = fmt::format("no open-sky navmesh point within {:.0f} yd on the approach line (indoor {}, roofed {}, no poly {}, raised {}, no walk {})",
+        CUT_MAX_YD, indoor, roofed, nopoly, raised, nowalk);
     return false;
 }
 
@@ -2894,6 +2915,25 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.FlyBlocked = 0;
             trip.FlyBlockedWhy.clear();
             trip.FlyBlockedMs = 0;
+        }
+        // Item 1070: a z-less hop to the source of an AreaTrigger edge (the Deadmines entrance, edge 207: src_z NULL at trigger
+        // 78's box) is aimed at the trigger's own floor, the floor its teleport fires on: the surface under the trigger's
+        // centre (AreaTrigger.db2). The top-down ground there is the hill over the mine (z 66.4), where a flight landed and
+        // no walk leads down to the cave (z 24.6); with the trigger's floor the leg's target is under cover, and the flight
+        // planner lands only at an open-sky point the cave is walked from (CutBackToOpenSky), else the bot rides.
+        if (z == 0.0f && trip.HopIndex + 1 < trip.Hops.size())
+        {
+            BotRouterHop const& nh = trip.Hops[trip.HopIndex + 1];
+            PlanHop eh;
+            if (sBotRouter->GetHop(nh.EdgeId, nh.Reverse, eh) && !eh.Reverse
+                && (eh.Kind == 3 || (eh.Kind == 10 && eh.RefType == 4)))
+                if (AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(eh.RefId))
+                    if (uint32(at->ContinentID) == bot->GetMapId() && Dist2D(at->Pos.X, at->Pos.Y, x, y) <= 25.0f)
+                    {
+                        float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), at->Pos.X, at->Pos.Y, at->Pos.Z + 1.0f, true, 20.0f);
+                        z = floor > INVALID_HEIGHT ? floor : at->Pos.Z;
+                        zSource = "trigger";
+                    }
         }
         if (z == 0.0f)
         {
