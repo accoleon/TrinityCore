@@ -1542,10 +1542,13 @@ class spell_pal_righteous_judgment : public SpellScript
         if (!target)
             return;
 
-        GetCaster()->CastSpell(target->GetPosition(), SPELL_PALADIN_CONSECRATION, CastSpellExtraArgsInit{
+        SpellCastResult const result = GetCaster()->CastSpell(target->GetPosition(), SPELL_PALADIN_CONSECRATION, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell()
         });
+        TC_LOG_INFO("spells", "Righteous Judgment: {} cast Consecration {} at ({:.1f}, {:.1f}, {:.1f}) on {}'s hit: result {}",
+            GetCaster()->GetName(), SPELL_PALADIN_CONSECRATION, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(),
+            target->GetName(), uint32(result));
     }
 
     void Register() override
