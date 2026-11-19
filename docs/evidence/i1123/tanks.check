@@ -1,0 +1,13 @@
+# item 1123 run B: five finder-seated level 22 tanks (Twarb 73, Tpalb 66, Tdrub 104, Tmonb 268, Tdehb 581); characters DB read after saveall
+db "SELECT COUNT(*) FROM character_inventory ci JOIN characters c ON c.guid=ci.guid WHERE c.name='Twarb' AND ci.bag=0 AND ci.slot IN (1,10,11,12,13)" == 5
+db "SELECT COUNT(*) FROM character_inventory ci JOIN characters c ON c.guid=ci.guid WHERE c.name='Tpalb' AND ci.bag=0 AND ci.slot IN (1,10,11,12,13)" == 5
+db "SELECT COUNT(*) FROM character_inventory ci JOIN characters c ON c.guid=ci.guid WHERE c.name='Tdrub' AND ci.bag=0 AND ci.slot IN (1,10,11,12,13)" == 5
+db "SELECT COUNT(*) FROM character_inventory ci JOIN characters c ON c.guid=ci.guid WHERE c.name='Tmonb' AND ci.bag=0 AND ci.slot IN (1,10,11,12,13)" == 5
+db "SELECT COUNT(*) FROM character_inventory ci JOIN characters c ON c.guid=ci.guid WHERE c.name='Tdehb' AND ci.bag=0 AND ci.slot IN (1,10,11,12,13)" == 5
+db "SELECT ii.itemEntry FROM character_inventory ci JOIN characters c ON c.guid=ci.guid JOIN item_instance ii ON ii.guid=ci.item WHERE c.name='Twarb' AND ci.bag=0 AND ci.slot=15" == 12773
+db "SELECT ii.itemEntry FROM character_inventory ci JOIN characters c ON c.guid=ci.guid JOIN item_instance ii ON ii.guid=ci.item WHERE c.name='Tpalb' AND ci.bag=0 AND ci.slot=15" == 12773
+db "SELECT ii.itemEntry FROM character_inventory ci JOIN characters c ON c.guid=ci.guid JOIN item_instance ii ON ii.guid=ci.item WHERE c.name='Tdrub' AND ci.bag=0 AND ci.slot=15" == 12252
+db "SELECT ii.itemEntry FROM character_inventory ci JOIN characters c ON c.guid=ci.guid JOIN item_instance ii ON ii.guid=ci.item WHERE c.name='Tmonb' AND ci.bag=0 AND ci.slot=15" == 7944
+db "SELECT ii.itemEntry FROM character_inventory ci JOIN characters c ON c.guid=ci.guid JOIN item_instance ii ON ii.guid=ci.item WHERE c.name='Tdehb' AND ci.bag=0 AND ci.slot=15" == 7944
+db "SELECT ii.itemEntry FROM character_inventory ci JOIN characters c ON c.guid=ci.guid JOIN item_instance ii ON ii.guid=ci.item WHERE c.name='Twarb' AND ci.bag=0 AND ci.slot=16" == 157654
+db "SELECT ii.itemEntry FROM character_inventory ci JOIN characters c ON c.guid=ci.guid JOIN item_instance ii ON ii.guid=ci.item WHERE c.name='Tpalb' AND ci.bag=0 AND ci.slot=16" == 157654
