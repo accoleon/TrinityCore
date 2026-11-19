@@ -2210,6 +2210,7 @@ namespace
     char const* const STOP_NO_HANDLER = "no_handler";
     char const* const STOP_GOTO_UNRESOLVED = "goto_unresolved";
     char const* const STOP_TALK_NO_NPC = "talk_no_npc";
+    char const* const STOP_CHROMIE_TIME_CHOICE = "chromie_time_choice_failed";
     char const* const STOP_NO_COORDINATE = "no_coordinate";
     char const* const STOP_STEP_TIMEOUT = "step_timeout";
     char const* const STOP_TRAVEL_TIMEOUT = "travel_timeout";
@@ -14236,8 +14237,14 @@ bool BotQuestMgr::ChooseChromieTimeline(Player* bot, State& state, BotGuideStep 
     // Already in a timeline: the step's jumps dispatch on it.
     if (bot->m_activePlayerData->UiChromieTimeExpansionID != 0)
         return false;
+    // Out of attempts with no timeline: none of the step's jumps can fire and the guide's next section is another
+    // timeline's, so the bot stops here rather than walking on.
     if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
-        return false;
+    {
+        FailStep(bot, state, 0, STOP_CHROMIE_TIME_CHOICE, "Chromie (" + std::to_string(step.NpcId) + ") did not take the "
+            + std::to_string(record) + " timeline selection after " + std::to_string(state.PaidGossipAttempts) + " attempt(s)");
+        return true;
+    }
 
     Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
     if (!npc || !bot->InSamePhase(npc))
