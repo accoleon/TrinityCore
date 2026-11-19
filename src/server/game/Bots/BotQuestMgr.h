@@ -734,6 +734,9 @@ private:
         uint32 ItemUseKey = UINT32_MAX;
         uint32 ItemUseStep = UINT32_MAX;
         uint32 ItemUseFails = 0;
+        // Item 1076: consecutive landed uses without objective progress, and the objective total the streak started at.
+        uint32 ItemUseLanded = 0;
+        int32 ItemUseTotal = 0;
         uint32 ItemSelfCastMs = 0;     // item 484: last cast of a self-crediting quest item
 
         // The step whose quest item was already used *on itself* (the summon/credit shape of
@@ -1884,7 +1887,7 @@ private:
     /// the bot cast the item or moved into range (so the caller must not
     /// advance); false when the quest has no such objective or the bot carries
     /// no usable quest item.
-    void NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result);
+    bool NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result);
     bool TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId = 0);
 
     /// True when \a questId still has an incomplete monster/gameobject objective
