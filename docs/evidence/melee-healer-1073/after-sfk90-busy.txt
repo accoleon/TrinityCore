@@ -1,0 +1,57 @@
+### after-sfk90-1 (Shadowfang Keep, level 90, since 1795062901861)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795062945632     31.2    19.7    63%     7    7    0 False won
+           gap    4804 ms +3.5s: SPELL_FAILED_NO_POWER 3.4s, no_rule_matched 0.1s | refused 20473:SPELL_FAILED_LINE_OF_SIGHT 275773:SPELL_FAILED_LINE_OF_SIGHT 35395 (-> 20473):SPELL_FAILED_LINE_OF_SIGHT 415091:SPELL_FAILED_NO_POWER
+           gap   15481 ms +3.1s: SPELL_FAILED_NO_POWER 3.0s, no_rule_matched 0.1s | refused 415091:SPELL_FAILED_NO_POWER
+           gap   23307 ms +1.5s: SPELL_FAILED_NO_POWER 1.4s, no_rule_matched (moving) 0.1s | refused 415091:SPELL_FAILED_NO_POWER
+           gap   29541 ms +1.5s: SPELL_FAILED_NO_POWER 1.4s, no_rule_matched 0.1s | refused 415091:SPELL_FAILED_NO_POWER 85673:SPELL_FAILED_NO_POWER
+
+TOTAL windows 1 alive 31.2s busy 19.7s share 63.0%; casts heal 7 damage 7 other 0; died in 0
+idle attribution (gaps > GCD):
+      9.2s    4 gap(s)  SPELL_FAILED_NO_POWER
+      0.3s    3 gap(s)  no_rule_matched
+      0.1s    1 gap(s)  no_rule_matched (moving)
+SPELL_FAILED_NO_POWER: 10 cast_refused row(s), 12 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795062946830     29.0    22.2    77%    11    4    1 False won
+           gap    5061 ms +4.3s: SPELL_FAILED_CASTER_AURASTATE 4.2s, no_rule_matched 0.1s | refused 100780:SPELL_FAILED_LINE_OF_SIGHT 100784:SPELL_FAILED_LINE_OF_SIGHT 107428:SPELL_FAILED_LINE_OF_SIGHT 322109:SPELL_FAILED_TARGET_AURASTATE
+
+TOTAL windows 1 alive 29.0s busy 22.2s share 76.7%; casts heal 11 damage 4 other 1; died in 0
+idle attribution (gaps > GCD):
+      4.2s    1 gap(s)  SPELL_FAILED_CASTER_AURASTATE
+      0.1s    1 gap(s)  no_rule_matched
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### after-sfk90-2 (Shadowfang Keep, level 90, since 1795063134629)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063178646     22.9    21.2    93%     7    8    0 False won
+
+TOTAL windows 1 alive 22.9s busy 21.2s share 92.6%; casts heal 7 damage 8 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063179842     36.1    32.9    91%    14    8    2 False won
+
+TOTAL windows 1 alive 36.1s busy 32.9s share 91.0%; casts heal 14 damage 8 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### after-sfk90-3 (Shadowfang Keep, level 90, since 1795063318583)
+bot Lumira (guid 64) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063362558     18.8    16.7    89%     4    7    0 False won
+
+TOTAL windows 1 alive 18.8s busy 16.7s share 88.7%; casts heal 4 damage 7 other 0; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Jayson (guid 18) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795063363763     32.4    29.0    90%    10    9    2 False won
+           gap    6135 ms +3.2s: SPELL_FAILED_TARGET_AURASTATE 3.2s
+
+TOTAL windows 1 alive 32.4s busy 29.0s share 89.5%; casts heal 10 damage 9 other 2; died in 0
+idle attribution (gaps > GCD):
+      3.2s    1 gap(s)  SPELL_FAILED_TARGET_AURASTATE
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
