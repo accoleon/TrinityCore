@@ -737,7 +737,7 @@ private:
     /// is gone, leaves the set.
     std::set<ObjectGuid> _resurrectAnswered;
     /// Item 1079: a bot seen JUMPING/CHARGING -> {cause, fall launched, launch time ms}; guarded by _tablesMutex.
-    struct LeapMark { char const* cause; bool falling; uint32 startMs; };
+    struct LeapMark { char const* cause; bool falling; uint32 startMs; uint32 launches; };
     std::map<ObjectGuid, LeapMark> _leapMarks;
     /// Persisted goal per bot, mirroring `character_bot_goal`.
     std::map<ObjectGuid, BotGoal> _botGoals;

@@ -11053,6 +11053,12 @@ void Unit::StopMoving(bool force /*= false*/)
     if (!IsInWorld() || (!force && movespline->Finalized()))
         return;
 
+    // Item 1079: a bot's fall spline is its client's gravity; the combat code's per-tick "stand still" must not
+    // cut it short at the height it has reached (a stopped Heroic Leap/Charge would then hang a little lower each tick).
+    if (!force && IsPlayer() && movespline->isFalling())
+        if (WorldSession const* session = ToPlayer()->GetSession(); session && session->IsBotSession())
+            return;
+
     // Update position now since Stop does not start a new movement that can be updated later
     if (movespline->HasStarted())
         UpdateSplinePosition();

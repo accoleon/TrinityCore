@@ -1101,7 +1101,7 @@ void BotMgr::LandFromStoppedLeap(Player* bot)
     {
         char const* cause = bot->HasUnitState(UNIT_STATE_JUMPING) ? "stopped_jump" : "stopped_charge";
         if (it == _leapMarks.end())
-            _leapMarks[bot->GetGUID()] = { cause, false, 0 };
+            _leapMarks[bot->GetGUID()] = { cause, false, 0, 0 };
         else if (!it->second.falling)
             it->second.cause = cause;
         return;
@@ -1135,7 +1135,7 @@ void BotMgr::LandFromStoppedLeap(Player* bot)
         if (mark.falling)
             BotEvent("Travel", "fall", "landed").Bot(bot).By("framework").Str("cause", mark.cause)
                 .Real("z", z).Real("floor_z", floor).Real("height", height)
-                .UInt("elapsed_ms", getMSTime() - mark.startMs).Emit();
+                .UInt("elapsed_ms", getMSTime() - mark.startMs).UInt("launches", mark.launches).Emit();
         _leapMarks.erase(it);
         return;
     }
@@ -1147,6 +1147,7 @@ void BotMgr::LandFromStoppedLeap(Player* bot)
     Movement::MoveSplineInit init(bot);
     init.MoveTo(x, y, toZ, false);
     init.SetFall();
+    ++mark.launches;
     bool const launched = init.Launch() > 0 && !bot->movespline->Finalized() && bot->movespline->isFalling();
     if (!mark.falling)
     {
