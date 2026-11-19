@@ -9824,11 +9824,27 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
         kickers.push_back(bot);
     if (kickers.empty())
         return;
-    std::sort(kickers.begin(), kickers.end(), [this](Player* a, Player* b)
     {
-        uint8 const ra = GetInterruptRank(a->GetGUID()), rb = GetInterruptRank(b->GetGUID());
-        return ra != rb ? ra < rb : a->GetGUID().GetRawValue(0) < b->GetGUID().GetRawValue(0);
-    });
+        // One consistent rank snapshot under one lock: RefreshInterruptRanks rewrites ranks from other
+        // map threads, and a comparator that re-reads them mid-sort is undefined behaviour.
+        struct Ranked { Player* Kicker; uint8 Rank; uint64 Guid; };
+        std::vector<Ranked> ranked;
+        ranked.reserve(kickers.size());
+        {
+            std::lock_guard<std::mutex> interruptLock(_interruptMutex);
+            for (Player* kicker : kickers)
+            {
+                auto const itr = _interruptRank.find(kicker->GetGUID());
+                ranked.push_back({ kicker, itr == _interruptRank.end() ? uint8(BOT_INTERRUPT_NO_RANK) : itr->second, kicker->GetGUID().GetRawValue(0) });
+            }
+        }
+        std::sort(ranked.begin(), ranked.end(), [](Ranked const& a, Ranked const& b)
+        {
+            return a.Rank != b.Rank ? a.Rank < b.Rank : a.Guid < b.Guid;
+        });
+        for (size_t i = 0; i < ranked.size(); ++i)
+            kickers[i] = ranked[i].Kicker;
+    }
 
     struct Item
     {
