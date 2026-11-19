@@ -1,2 +1,2 @@
 db world "select count(*) from creature where guid=99307662 and abs(position_x-3495.91)<0.01 and abs(position_y+1994.78)<0.01 and abs(orientation-3.83499)<0.0001" == 1
-log Bots.log "Ik(mage|warl|priest|shaman|evoker).*died" == 0
+log Bots.log "face_hold_end: .*outcome cancelled .*strafe 1 " == 0
