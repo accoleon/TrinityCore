@@ -629,6 +629,9 @@ private:
     /// and lands when that spline ends. A bot higher than that on a live spline of its own (a walk,
     /// a flight leg) keeps the flag until the spline ends or brings it near the floor.
     void LandFromFall(Player* bot);
+    /// A jump (Heroic Leap) or charge stopped mid-air by a stun or death leaves a socket-less bot hanging
+    /// where the spline was finalized; this drops it to the floor as a client's gravity would (item 1079).
+    void LandFromStoppedLeap(Player* bot);
 
     /// Continue a taxi flight that has reached a map boundary.
     ///
@@ -733,6 +736,9 @@ private:
     /// once. It never outlives the request: a bot that is alive, or whose request
     /// is gone, leaves the set.
     std::set<ObjectGuid> _resurrectAnswered;
+    /// Item 1079: a bot seen JUMPING/CHARGING -> {cause, fall launched, launch time ms}; guarded by _tablesMutex.
+    struct LeapMark { char const* cause; bool falling; uint32 startMs; };
+    std::map<ObjectGuid, LeapMark> _leapMarks;
     /// Persisted goal per bot, mirroring `character_bot_goal`.
     std::map<ObjectGuid, BotGoal> _botGoals;
     /// Persisted guide-route cursor per bot, mirroring `character_bot_route`.
