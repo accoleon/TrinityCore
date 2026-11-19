@@ -4495,18 +4495,20 @@ namespace
         static std::unordered_map<uint32, std::vector<uint32>> const index = []
         {
             std::unordered_map<uint32, std::vector<uint32>> built;
-            std::unordered_map<int32, std::vector<uint32>> spellsOfList;      // timed action list id -> spells it casts
-            std::unordered_map<int32, std::vector<uint32>> directSpells;      // creature entry -> spells
-            std::vector<std::pair<uint32, std::vector<int32>>> calls;         // creature entry -> lists it calls
+            std::unordered_map<int64, std::vector<uint32>> spellsOfList;      // timed action list id -> spells it casts
+            std::unordered_map<int64, std::vector<uint32>> directSpells;      // creature entry -> spells
+            std::vector<std::pair<uint32, std::vector<int64>>> calls;         // creature entry -> lists it calls
+            // Getters match the column types (source_type/action_type tinyint unsigned, entryorguid bigint,
+            // action_param* int unsigned): a narrower getter ASSERTs on a value it would truncate.
             if (QueryResult result = WorldDatabase.Query("SELECT source_type, entryorguid, action_type, action_param1, action_param2,"
                     " action_param3, action_param4, action_param5, action_param6 FROM smart_scripts"
                     " WHERE action_type IN (11, 80, 87, 88)"))
                 do
                 {
                     Field* f = result->Fetch();
-                    int32 const sourceType = f[0].GetInt32();
-                    int32 const owner = f[1].GetInt32();
-                    uint32 const action = f[2].GetUInt32();
+                    uint8 const sourceType = f[0].GetUInt8();
+                    int64 const owner = f[1].GetInt64();
+                    uint8 const action = f[2].GetUInt8();
                     if (action == 11)
                     {
                         if (sourceType == 9)
@@ -4515,27 +4517,31 @@ namespace
                             directSpells[owner].push_back(f[3].GetUInt32());
                         continue;
                     }
-                    if (sourceType != 0 || owner <= 0)
+                    if (sourceType != 0 || owner <= 0 || owner > int64(std::numeric_limits<uint32>::max()))
                         continue;
-                    std::vector<int32> lists;
+                    std::vector<int64> lists;
                     if (action == 80)
-                        lists.push_back(f[3].GetInt32());
+                        lists.push_back(f[3].GetUInt32());
                     else if (action == 87)
                     {
                         for (int i = 3; i < 9; ++i)
-                            if (f[i].GetInt32() > 0)
-                                lists.push_back(f[i].GetInt32());
+                            if (uint32 const id = f[i].GetUInt32())
+                                lists.push_back(id);
                     }
                     else
-                        for (int32 id = f[3].GetInt32(); id > 0 && id <= f[4].GetInt32() && id < f[3].GetInt32() + 16; ++id)
+                    {
+                        int64 const first = f[3].GetUInt32();
+                        int64 const last = f[4].GetUInt32();
+                        for (int64 id = first; id > 0 && id <= last && id < first + 16; ++id)
                             lists.push_back(id);
+                    }
                     calls.emplace_back(uint32(owner), std::move(lists));
                 } while (result->NextRow());
             for (auto const& [entry, spells] : directSpells)
                 for (uint32 spell : spells)
                     built[spell].push_back(uint32(entry));
             for (auto const& [entry, lists] : calls)
-                for (int32 list : lists)
+                for (int64 list : lists)
                     if (auto const itr = spellsOfList.find(list); itr != spellsOfList.end())
                         for (uint32 spell : itr->second)
                             built[spell].push_back(entry);
