@@ -1,0 +1,38 @@
+# fix build 729d303501c6 (event run 6), clean east pulls fix-east-b/fix-east-c (since 1795055125461 until 1795055364736)
+bot Waylen (guid 16) run 6
+window          start combat_s no_heal_s  share no_tank_s no_vict_s heals spots healer
+     1  1795055144445     32.4       0.0   0.0%       0.0       0.0     2     1 Korban
+     2  1795055262431     30.0       0.0   0.0%       0.0       0.0     2     0 Korban
+     3  1795055292423      2.4       0.0   0.0%       0.0       0.0     0     0 Korban
+
+TOTAL windows 3 combat 64.8s out-of-healer-sight 0.0s share 0.0% heals received 4
+
+bot Phillip (guid 12) run 6
+window          start combat_s no_heal_s  share no_tank_s no_vict_s heals spots healer
+     1  1795055144445     32.4       0.0   0.0%       0.0       0.5     2     2 Korban
+     2  1795055262431     32.4       0.0   0.0%       0.0       0.5     1     2 Korban
+
+TOTAL windows 2 combat 64.8s out-of-healer-sight 0.0s share 0.0% heals received 3
+
+# fix run 6, every pull (fix-east-a contaminated: the restart respawned the east-room Corpse Eater pack)
+bot Waylen (guid 16) run 6
+window          start combat_s no_heal_s  share no_tank_s no_vict_s heals spots healer
+     1  1795054960294     63.6      13.1  20.5%       8.0       1.0     2     5 Korban
+     2  1795055029492     20.7       0.0   0.0%       0.5       2.1     0     3 Korban
+     3  1795055050235     61.6       1.0   1.6%      35.0       2.0     2    10 Korban
+     4  1795055144445     32.4       0.0   0.0%       0.0       0.0     2     1 Korban
+     5  1795055262431     30.0       0.0   0.0%       0.0       0.0     2     0 Korban
+     6  1795055292423      2.4       0.0   0.0%       0.0       0.0     0     0 Korban
+
+TOTAL windows 6 combat 210.7s out-of-healer-sight 14.1s share 6.7% heals received 8
+
+bot Phillip (guid 12) run 6
+window          start combat_s no_heal_s  share no_tank_s no_vict_s heals spots healer
+     1  1795054960304      0.5       0.0   0.0%       0.0       0.5     0     1 Korban
+     2  1795054960825     63.0       6.5  10.4%       1.0       9.0     4    15 Korban
+     3  1795055029502     82.4       8.5  10.4%       7.5       9.5     0    25 Korban
+     4  1795055144445     32.4       0.0   0.0%       0.0       0.5     2     2 Korban
+     5  1795055262431     32.4       0.0   0.0%       0.0       0.5     1     2 Korban
+
+TOTAL windows 5 combat 210.7s out-of-healer-sight 15.1s share 7.2% heals received 7
+
