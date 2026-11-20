@@ -1,0 +1,106 @@
+  section
+-----------
+== per pull
+         g            pull_n   picker            name          pack  kills  extra  in_pack  deaths  max_att_death  max_att_posture  wipes  secs
+--------------------  ------  ---------  --------------------  ----  -----  -----  -------  ------  -------------  ---------------  -----  -----
+Party-0-000000000001       1  engaged    Haunted Servitor         9      9      0        9       0                               5      0   17.0
+Party-0-000000000001       2  guide      Commander Springvale     1      0      0        0       0                                      0    2.0
+Party-0-000000000001       3  engaged    Shadowy Attendant        2      2      0        2       0                               2      0   12.0
+Party-0-000000000001       4  guide      Commander Springvale     1      0      0        0       0                               3      0    3.0
+Party-0-000000000001       5  engaged    Haunted Servitor         5      5      0        5       0                               4      0   16.0
+Party-0-000000000001       6  guide      Commander Springvale     1      0      0        0       0                               0      0    7.0
+Party-0-000000000001       7  engaged    Shadowy Attendant        5      5      0        5       0                               4      0   26.0
+Party-0-000000000001       8  engaged    Baron Silverlaine        1      1      0        1       0                               1      0   26.0
+Party-0-000000000001       9  proximity  Shadowy Attendant        4      5      1        4       1              4                5      0  136.0
+Party-0-000000000001      10  proximity  Wailing Guardsman        4      4      4        0       3              5                0      1   80.0
+Party-0-000000000001      11  engaged    Wailing Guardsman        4      4      0        4       0                               3      0   13.0
+Party-0-000000000001      12  proximity  Shadow Charger           2      3      1        2       1              1                3      0  112.0
+Party-0-000000000001      13  proximity  Wailing Guardsman        4      0      0        0       0                                      0   36.0
+Party-0-000000000001      14  proximity  Corpse Eater             2      2      0        2       0                               2      0   18.0
+Party-0-000000000001      15  proximity  Baron Ashbury            1      1      0        1       0                               0      0  140.0
+Party-0-000000000001      16  proximity  Tormented Officer        1      0      0        0       0                               0      0   25.0
+Party-0-000000000001      17  proximity  Tormented Officer        4      6      2        4       0                               6      0   38.0
+Party-0-000000000001      18  engaged    Commander Springvale     1      1      0        1       0                               1      0   24.0
+Party-0-000000000001      19  proximity  Wailing Guardsman        4      5      1        4       0                               4      0  104.0
+Party-0-000000000001      20  proximity  Tormented Officer        1      4      4        0       0                               4      0  174.0
+Party-0-000000000002       1  engaged    Corpse Eater            16     19      3       16       4             13               16      1   89.0
+Party-0-000000000002       2  proximity  Fel Steed                2      0      0        0       0                               0      0    8.0
+Party-0-000000000002       3  engaged    Haunted Servitor         1      1      0        1       0                               1      0   12.0
+Party-0-000000000002       4  guide      Commander Springvale     1      0      0        0       0                                      0    4.0
+Party-0-000000000002       5  engaged    Haunted Servitor         4      9      5        4       0                               8      0   30.0
+Party-0-000000000002       6  proximity  Haunted Servitor         1      1      0        1       0                               1      0   18.0
+Party-0-000000000002       7  proximity  Ghostly Cook             5      5      0        5       0                               5      0   43.0
+Party-0-000000000002       8  proximity  Shadow Charger           3      3      0        3       0                               3      0   40.0
+Party-0-000000000002       9  proximity  Shadowy Attendant        4      0      0        0       0                               0      0   16.0
+Party-0-000000000002      10  engaged    Shadowy Attendant        1      1      0        1       0                               5      0   13.0
+Party-0-000000000002      11  engaged    Shadowy Attendant        4      4      0        4       0                               3      0   59.0
+Party-0-000000000002      12  engaged    Baron Silverlaine        1      1      0        1       0                                      0    9.0
+Party-0-000000000002      13  proximity  Wailing Guardsman        4      5      1        4       0                               4      0   45.0
+Party-0-000000000002      14  proximity  Wailing Guardsman        5      5      0        5       0                               4      0   48.0
+Party-0-000000000002      15  proximity  Shadowy Attendant        4      5      1        4       0                               4      0   36.0
+Party-0-000000000002      16  proximity  Wailing Guardsman        3      7      4        3       0                               7      0   80.0
+Party-0-000000000002      17  proximity  Tormented Officer        1      0      0        0       0                               3      0   17.0
+Party-0-000000000002      18  engaged    Tormented Officer        4      4      0        4       0                               3      0   73.0
+Party-0-000000000002      19  proximity  Corpse Eater             1      0      0        0       0                               0      0    9.0
+Party-0-000000000002      20  engaged    Corpse Eater             2      2      0        2       0                               2      0   16.0
+Party-0-000000000002      21  proximity  Baron Ashbury            1      1      0        1       0                               0      0  396.0
+Party-0-000000000002      22  proximity  Fetid Ghoul              1      1      0        1       0                                      0   51.0
+Party-0-000000000002      23  engaged    Fetid Ghoul              2      1      0        1       0                               1      0   24.0
+                section
+----------------------------------------
+== per party (medians by ordered middle)
+         g            pulls  med_kills  med_att_posture  worst_kills  worst_att_posture  max_pack  extra_kills  window_kills  pulls_over_pack  att_over_pack
+--------------------  -----  ---------  ---------------  -----------  -----------------  --------  -----------  ------------  ---------------  -------------
+Party-0-000000000001     20        2.5              2.5            9                  6         9           13            57                5              5
+Party-0-000000000002     23        1.0              3.0           19                 16        16           14            75                5              4
+ section
+---------
+== pooled
+pulls  med_kills  med_att_posture      mean_pack       worst_kills  worst_att_posture  pulls_over_pack  extra_kills  window_kills  att_over_pack  pulls_with_att
+-----  ---------  ---------------  ------------------  -----------  -----------------  ---------------  -----------  ------------  -------------  --------------
+   43        2.0              3.0  2.9767441860465116           19                 16               10           27           132              9              38
+     section
+------------------
+== pulls by picker
+ picker    pulls  mean_pack  mean_kills  extra_kills  att_over_pack  deaths
+---------  -----  ---------  ----------  -----------  -------------  ------
+engaged       16       3.88        4.31            8              2       4
+guide          4        1.0         0.0            0              1       0
+proximity     23        2.7        2.74           19              6       5
+          section
+----------------------------
+== pull ends: gave_up by why
+       why         n
+-----------------  -
+                   3
+engaged_elsewhere  9
+                    section
+-----------------------------------------------
+== deaths in the dungeon (attackers), per party
+         g            deaths             attackers                                                                          killers
+--------------------  ------  --------------------------------  --------------------------------------------------------------------------------------------------------------------------------
+Party-0-000000000001      14  8,13,4,1,8,22,5,3,3,6,10,4,14,16  Haunted Servitor,Frantic Geist,Shadowy Attendant,Shadow Charger,Corpse Eater,Wailing Guardsman,Baron Silverlaine,Mindless Horror
+Party-0-000000000002      11  7,13,7,2,5,14,9,12,9,14,12        Frantic Geist,Mindless Horror,Haunted Servitor
+             section
+----------------------------------
+== deaths: pooled median attackers
+deaths  median_attackers  max_attackers
+------  ----------------  -------------
+    25               8.0             22
+       section
+---------------------
+== wipes and run ends
+         g            type   result   ended_by  done  total  pulls  deaths  secs    utc
+--------------------  ----  --------  --------  ----  -----  -----  ------  ----  --------
+Party-0-000000000001  wipe  detected                                              00:18:27
+Party-0-000000000001  wipe  detected                                              00:24:30
+Party-0-000000000002  wipe  detected                                              00:18:27
+Party-0-000000000002  wipe  detected                                              00:19:21
+                                               section
+------------------------------------------------------------------------------------------------------
+== acceptance: median fight size (max posture attackers per pull) vs median pack, per party and pooled
+         g            med_pack  med_attackers  pulls
+--------------------  --------  -------------  -----
+Party-0-000000000002       3.0            3.0     20
+Party-0-000000000001       2.0            3.0     18
+pooled                     2.5            3.0     38

@@ -1,0 +1,56 @@
+group | pull_n | picker | head | pack | kills | extras by cause | flags
+01 | 1 | proximity | Stone Sleeper | 2 | 37 | {'d': 10, 'a1': 27} | u | linked_group=2
+01 | 2 | proximity | Haunted Servitor | 1 | 6 | {'d': 1, 'a1': 4} | - | linked_group=4
+01 | 3 | proximity | Dark Creeper | 4 | 6 | {'a1': 5, 'd': 1} | u | linked_group=4
+01 | 4 | proximity | Spitebone Skeleton | 1 | 5 | {'a1': 3, 'a2': 1} | - | linked_group=1
+01 | 5 | proximity | Wailing Guardsman | 5 | 5 | - | - | linked_group=5
+01 | 6 | proximity | Shadowy Attendant | 4 | 5 | {'d': 1} | - | linked_group=4
+01 | 7 | proximity | Commander Springvale | 1 | 1 | {'a1': 1} | u | linked_group=1
+01 | 8 | proximity | Commander Springvale | 5 | 6 | {'a1': 1} | - | linked_group=1
+01 | 9 | proximity | Shadow Charger | 2 | 0 | - | u | linked_group=6
+01 | 10 | proximity | Fel Steed | 3 | 3 | - | - | linked_group=6
+01 | 11 | proximity | Tormented Officer | 3 | 0 | - | u | linked_group=3
+01 | 12 | proximity | Dark Creeper | 4 | 0 | - | u | linked_group=4
+01 | 13 | proximity | Tormented Officer | 1 | 0 | - | u | linked_group=1
+01 | 14 | proximity | Lord Walden | 1 | 0 | - | u | linked_group=1
+01 | 15 | proximity | Tormented Officer | 2 | 0 | - | u | linked_group=1
+01 | 16 | proximity | Lord Walden | 1 | 0 | - | u | linked_group=1
+01 | 17 | proximity | Tormented Officer | 4 | 0 | - | u | linked_group=3
+01 | 18 | proximity | Spitebone Guardian | 1 | 0 | - | u | linked_group=1
+01 | 19 | proximity | Spitebone Guardian | 1 | 0 | - | u | linked_group=1
+01 | 20 | proximity | Tormented Officer | 1 | 0 | - | u | linked_group=1
+01 | 21 | proximity | Tormented Officer | 1 | 0 | - | u | linked_group=1
+01 | 22 | proximity | Dark Creeper | 4 | 0 | - | u | linked_group=4
+01 | 23 | proximity | Dark Creeper | 4 | 0 | - | u | linked_group=4
+01 | 24 | proximity | Tormented Officer | 1 | 0 | - | u | linked_group=1
+01 | 25 | proximity | Tormented Officer | 1 | 0 | - | eu | linked_group=1
+01 | 26 | proximity | Dark Creeper | 1 | 0 | - | eu | linked_group=4
+01 | 27 | proximity | Dark Creeper | 1 | 0 | - | u | linked_group=4
+02 | 1 | proximity | Stone Sleeper | 2 | 43 | {'a1': 32, 'd': 11} | u | linked_group=2
+02 | 2 | proximity | Shadow Charger | 2 | 3 | {'b': 1} | - | linked_group=6
+02 | 3 | proximity | Commander Springvale | 1 | 3 | {'a1': 3} | u | linked_group=1
+02 | 4 | proximity | Frantic Geist | 5 | 0 | - | u | linked_group=6
+02 | 5 | proximity | Haunted Servitor | 3 | 3 | - | - | linked_group=5
+02 | 6 | proximity | Spitebone Skeleton | 1 | 1 | - | - | linked_group=1
+02 | 7 | proximity | Haunted Servitor | 4 | 4 | - | - | linked_group=4
+02 | 8 | proximity | Spitebone Skeleton | 4 | 4 | - | - | linked_group=5
+02 | 9 | proximity | Haunted Servitor | 1 | 1 | - | - | linked_group=5
+02 | 10 | proximity | Shadowy Attendant | 4 | 5 | {'d': 1} | - | linked_group=4
+02 | 11 | proximity | Commander Springvale | 1 | 0 | - | u | linked_group=1
+02 | 12 | proximity | Wailing Guardsman | 5 | 7 | {'a1': 2} | - | linked_group=3
+02 | 13 | proximity | Haunted Servitor | 1 | 1 | - | - | linked_group=4
+02 | 14 | proximity | Dark Creeper | 4 | 0 | - | u | linked_group=4
+02 | 15 | proximity | Tormented Officer | 1 | 0 | - | u | linked_group=1
+02 | 16 | proximity | Tormented Officer | 1 | 1 | {'d': 1} | u | linked_group=1
+02 | 17 | proximity | Wailing Guardsman | 2 | 3 | {'a1': 1} | - | linked_group=4
+02 | 18 | proximity | Fetid Ghoul | 3 | 0 | - | u | linked_group=2
+02 | 19 | proximity | Dark Creeper | 1 | 0 | - | u | linked_group=4
+02 | 20 | proximity | Spitebone Guardian | 1 | 0 | - | u | linked_group=1
+02 | 21 | proximity | Dark Creeper | 4 | 0 | - | u | linked_group=4
+02 | 22 | proximity | Frantic Geist | 5 | 0 | - | u | linked_group=5
+02 | 23 | proximity | Fetid Ghoul | 3 | 0 | - | u | linked_group=2
+02 | 24 | proximity | Dark Creeper | 1 | 0 | - | u | linked_group=4
+02 | 25 | proximity | Spitebone Guardian | 1 | 0 | - | u | linked_group=1
+pulls 52, pulls with more kills than pack 12
+extra kills by cause: {'d': 26, 'a1': 79, 'a2': 1, 'b': 1}
+pulls by main cause / flag: {'a1': 10, 'flag_u': 36, 'd': 3, 'flag_e': 2, 'b': 1}

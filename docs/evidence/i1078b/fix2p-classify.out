@@ -1,0 +1,47 @@
+group | pull_n | picker | head | pack | kills | extras by cause | flags
+01 | 1 | engaged | Haunted Servitor | 9 | 9 | - | - | linked_group=1
+01 | 2 | guide | Commander Springvale | 1 | 0 | - | u | linked_group=1
+01 | 3 | engaged | Shadowy Attendant | 2 | 2 | - | - | linked_group=4
+01 | 4 | guide | Commander Springvale | 1 | 0 | - | u | linked_group=1
+01 | 5 | engaged | Haunted Servitor | 5 | 5 | - | - | linked_group=5
+01 | 6 | guide | Commander Springvale | 1 | 0 | - | u | linked_group=1
+01 | 7 | engaged | Shadowy Attendant | 5 | 5 | - | - | linked_group=5
+01 | 8 | engaged | Baron Silverlaine | 1 | 1 | - | - | linked_group=1
+01 | 9 | proximity | Shadowy Attendant | 4 | 5 | {'d': 1} | - | linked_group=4
+01 | 10 | proximity | Wailing Guardsman | 4 | 4 | {'d': 3, 'b': 1} | u | linked_group=5
+01 | 11 | engaged | Wailing Guardsman | 4 | 4 | - | - | linked_group=3
+01 | 12 | proximity | Shadow Charger | 2 | 3 | {'b': 1} | - | linked_group=6
+01 | 13 | proximity | Wailing Guardsman | 4 | 0 | - | u | linked_group=3
+01 | 14 | proximity | Corpse Eater | 2 | 2 | - | - | linked_group=2
+01 | 15 | proximity | Baron Ashbury | 1 | 1 | - | - | linked_group=1
+01 | 16 | proximity | Tormented Officer | 1 | 0 | - | u | linked_group=1
+01 | 17 | proximity | Tormented Officer | 4 | 6 | {'a2': 2} | - | linked_group=3
+01 | 18 | engaged | Commander Springvale | 1 | 1 | - | - | linked_group=1
+01 | 19 | proximity | Wailing Guardsman | 4 | 5 | {'d': 1} | - | linked_group=4
+01 | 20 | proximity | Tormented Officer | 1 | 4 | {'a1': 3, 'd': 1} | u | linked_group=1
+02 | 1 | engaged | Corpse Eater | 16 | 19 | {'a1': 1, 'd': 2} | - | linked_group=6
+02 | 2 | proximity | Fel Steed | 2 | 0 | - | u | linked_group=6
+02 | 3 | engaged | Haunted Servitor | 1 | 1 | - | - | linked_group=1
+02 | 4 | guide | Commander Springvale | 1 | 0 | - | u | linked_group=1
+02 | 5 | engaged | Haunted Servitor | 4 | 9 | {'a1': 3, 'd': 1, 'a2': 1} | - | linked_group=4
+02 | 6 | proximity | Haunted Servitor | 1 | 1 | - | - | linked_group=1
+02 | 7 | proximity | Ghostly Cook | 5 | 5 | - | - | linked_group=4
+02 | 8 | proximity | Shadow Charger | 3 | 3 | - | - | linked_group=6
+02 | 9 | proximity | Shadowy Attendant | 4 | 0 | - | u | linked_group=5
+02 | 10 | engaged | Shadowy Attendant | 1 | 1 | - | - | linked_group=5
+02 | 11 | engaged | Shadowy Attendant | 4 | 4 | - | - | linked_group=5
+02 | 12 | engaged | Baron Silverlaine | 1 | 1 | - | - | linked_group=1
+02 | 13 | proximity | Wailing Guardsman | 4 | 5 | {'d': 1} | - | linked_group=4
+02 | 14 | proximity | Wailing Guardsman | 5 | 5 | - | - | linked_group=5
+02 | 15 | proximity | Shadowy Attendant | 4 | 5 | {'d': 1} | - | linked_group=4
+02 | 16 | proximity | Wailing Guardsman | 3 | 7 | {'a1': 3, 'a2': 1} | - | linked_group=3
+02 | 17 | proximity | Tormented Officer | 1 | 0 | - | u | linked_group=1
+02 | 18 | engaged | Tormented Officer | 4 | 4 | - | - | linked_group=1
+02 | 19 | proximity | Corpse Eater | 1 | 0 | - | u | linked_group=2
+02 | 20 | engaged | Corpse Eater | 2 | 2 | - | - | linked_group=2
+02 | 21 | proximity | Baron Ashbury | 1 | 1 | - | - | linked_group=1
+02 | 22 | proximity | Fetid Ghoul | 1 | 1 | - | - | linked_group=2
+02 | 23 | engaged | Fetid Ghoul | 2 | 1 | - | - | linked_group=2
+pulls 43, pulls with more kills than pack 10
+extra kills by cause: {'d': 11, 'b': 2, 'a2': 4, 'a1': 10}
+pulls by main cause / flag: {'flag_u': 12, 'd': 6, 'b': 1, 'a2': 1, 'a1': 3}
