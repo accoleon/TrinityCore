@@ -1,0 +1,165 @@
+== parties (healer, group, tank and its spec, members, first map 34 entry t)
+  Qpevoa (spec None) Party-0-000000000001 tank Qtwar (spec None) ['Qmaga', 'Qmagb', 'Qmagc', 'Qpevoa', 'Qtwar'] 1795158591029
+  Qpevob (spec None) Party-0-000000000002 tank Qtpal (spec None) ['Qmagd', 'Qmage', 'Qmagf', 'Qpevob', 'Qtpal'] 1795158591028
+  Qpevoc (spec None) Party-0-000000000003 tank Qtdru (spec None) ['Qmagg', 'Qmagh', 'Qmagi', 'Qpevoc', 'Qtdru'] 1795158591028
+  Qpevod (spec None) Party-0-000000000004 tank Qtdek (spec None) ['Qmagj', 'Qmagk', 'Qmagl', 'Qpevod', 'Qtdek'] 1795158591029
+  Qpevoe (spec None) Party-0-000000000005 tank Qtmon (spec None) ['Qmagn', 'Qmago', 'Qmagp', 'Qpevoe', 'Qtmon'] 1795158591032
+  Qpevof (spec None) Party-0-000000000006 tank Qtdeh (spec None) ['Qmagq', 'Qmagr', 'Qmags', 'Qpevof', 'Qtdeh'] 1795158591032
+
+== party of Qpevoa Party-0-000000000001 tank Qtwar (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 12 (11 won), fight time 564 s
+      fights: 3-66s won; 70-109s won; 113-119s won; 122-149s won; 154-237s won; 241-275s won; 275-443s won; 449-473s won; 473-492s won; 496-511s won; 511-568s won; 572-600s open
+  (2) healer mana: end of window 2250/2250 (100%), lowest 2093 (93%)
+  (3) Reversion: casts 52 (on the tank 44), ticks 357 (on the tank 309), effective 16086; uptime on the tank in fights (ticks / casts) 97% / 89%; ticks by target {'Qtwar': 309, 'Qmagc': 30, 'Qpevoa': 18}; Echo copy 367364 ticks 198 effective 5902
+  (4) casts by the healer: Living Flame 75, Echo 60, Reversion 52, Disintegrate 19, Azure Strike 3, Dream Breath 2, Verdant Embrace 1
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Reversion 366155 tick: 357, effective 16086, overheal 6%, crit 0%
+      Echo 364343 direct: 60, effective 16031, overheal 3%, crit 0%
+      Living Flame heal 361509 direct: 13, effective 11123, overheal 45%, crit 23%
+      Reversion (Echo copy) 367364 tick: 198, effective 5902, overheal 10%, crit 0%
+      Verdant Embrace heal 361195 direct: 2, effective 2269, overheal 32%, crit 0%
+      Dream Breath heal 355941 tick: 80, effective 1468, overheal 70%, crit 0%
+      Dream Breath heal 355941 direct: 10, effective 210, overheal 80%, crit 0%
+      Echo consumed 39 (by Reversion 33, by Living Flame heal 5, by Verdant Embrace heal 1; pct {70: 39}); copy healing: Living Flame heal 5 rows 2110 effective, Verdant Embrace heal 1 rows 295 effective, Reversion (Echo copy) 198 rows 5902 effective, Dream Breath (Echo copy) 0 rows 0 effective
+      in fights: healer effective 52185 = 93 HP/s, overheal 24%; tank (max hp 7446) healing received 104 HP/s vs damage taken 111 HP/s
+  (5) Dream Breath casts 2 (release rank {1: 2}); 355941 direct 10 rows (10 on players, 0 on creatures) effective 210, periodic 80 rows effective 1468; per cast: targets [5, 5], party members hit [5, 5], ticks per target [8.0, 8.0]
+  (6) Living Flame casts 75: heal rows 13 (overheal 45%, on the healer itself above 90% 0), damage rows 361500 54 (68289 damage); healer damage by spell: Living Flame damage 68289, Disintegrate 46103, Azure Strike 1257, melee 797
+  (7) Essence Burst 369299 (estimated): Echo casts read free 39, paid 0 (next cast within 4 s); Disintegrate casts 19
+  (8) damage casts (verified on an enemy) 22, with a member seen at or below 90% within 3 s before: 0
+
+== party of Qpevob Party-0-000000000002 tank Qtpal (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 10 (9 won), fight time 552 s
+      fights: 3-93s won; 98-132s won; 136-148s won; 155-177s won; 183-274s won; 278-352s won; 356-475s won; 487-543s won; 543-588s won; 593-600s open
+  (2) healer mana: end of window 2240/2250 (100%), lowest 2057 (91%)
+  (3) Reversion: casts 46 (on the tank 45), ticks 318 (on the tank 312), effective 14480; uptime on the tank in fights (ticks / casts) 98% / 89%; ticks by target {'Qtpal': 312, 'Qpevob': 6}; Echo copy 367364 ticks 195 effective 6262
+  (4) casts by the healer: Living Flame 87, Echo 73, Reversion 46, Disintegrate 19, Dream Breath 4, Verdant Embrace 2
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Living Flame heal 361509 direct: 34, effective 30410, overheal 38%, crit 18%
+      Echo 364343 direct: 73, effective 20012, overheal 0%, crit 0%
+      Reversion 366155 tick: 318, effective 14480, overheal 5%, crit 0%
+      Reversion (Echo copy) 367364 tick: 195, effective 6262, overheal 3%, crit 0%
+      Verdant Embrace heal 361195 direct: 4, effective 5227, overheal 22%, crit 0%
+      Dream Breath heal 355941 tick: 136, effective 1878, overheal 77%, crit 0%
+      Dream Breath (Echo copy) 376788 tick: 8, effective 378, overheal 0%, crit 12%
+      Dream Breath heal 355941 direct: 17, effective 315, overheal 82%, crit 0%
+      Dream Breath (Echo copy) 376788 direct: 1, effective 146, overheal 0%, crit 100%
+      Echo consumed 50 (by Reversion 33, by Living Flame heal 14, by Verdant Embrace heal 2, by Dream Breath heal 1; pct {70: 50}); copy healing: Living Flame heal 14 rows 6289 effective, Verdant Embrace heal 2 rows 1279 effective, Reversion (Echo copy) 195 rows 6262 effective, Dream Breath (Echo copy) 9 rows 524 effective
+      in fights: healer effective 77858 = 141 HP/s, overheal 26%; tank (max hp 6978) healing received 157 HP/s vs damage taken 165 HP/s
+  (5) Dream Breath casts 4 (release rank {1: 4}); 355941 direct 17 rows (17 on players, 0 on creatures) effective 315, periodic 136 rows effective 1878; per cast: targets [5, 5, 2, 5], party members hit [5, 5, 2, 5], ticks per target [8.0, 8.0, 8.0, 8.0]
+  (6) Living Flame casts 87: heal rows 34 (overheal 38%, on the healer itself above 90% 0), damage rows 361500 63 (70020 damage); healer damage by spell: Living Flame damage 70020, Disintegrate 41312, melee 603
+  (7) Essence Burst 369299 (estimated): Echo casts read free 53, paid 0 (next cast within 4 s); Disintegrate casts 19
+  (8) damage casts (verified on an enemy) 19, with a member seen at or below 90% within 3 s before: 0
+
+== party of Qpevoc Party-0-000000000003 tank Qtdru (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 10 (9 won), fight time 530 s
+      fights: 30-89s won; 93-130s won; 134-158s won; 164-247s won; 251-290s won; 294-332s won; 332-472s won; 483-520s won; 523-547s won; 551-600s open
+  (2) healer mana: end of window 2235/2250 (99%), lowest 2023 (90%)
+  (3) Reversion: casts 49 (on the tank 43), ticks 326 (on the tank 290), effective 15418; uptime on the tank in fights (ticks / casts) 95% / 89%; ticks by target {'Qtdru': 290, 'Qmagi': 36}; Echo copy 367364 ticks 202 effective 6581
+  (4) casts by the healer: Echo 72, Living Flame 70, Reversion 49, Disintegrate 14, Dream Breath 6, Verdant Embrace 2
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Living Flame heal 361509 direct: 37, effective 40120, overheal 29%, crit 19%
+      Echo 364343 direct: 72, effective 20218, overheal 0%, crit 0%
+      Reversion 366155 tick: 326, effective 15418, overheal 4%, crit 0%
+      Reversion (Echo copy) 367364 tick: 202, effective 6581, overheal 3%, crit 0%
+      Verdant Embrace heal 361195 direct: 3, effective 4854, overheal 9%, crit 0%
+      Dream Breath heal 355941 tick: 240, effective 3439, overheal 77%, crit 0%
+      Dream Breath heal 355941 direct: 30, effective 672, overheal 79%, crit 0%
+      Dream Breath (Echo copy) 376788 tick: 8, effective 420, overheal 0%, crit 25%
+      Dream Breath (Echo copy) 376788 direct: 1, effective 146, overheal 0%, crit 100%
+      Echo consumed 51 (by Reversion 33, by Living Flame heal 16, by Verdant Embrace heal 1, by Dream Breath heal 1; pct {70: 51}); copy healing: Living Flame heal 16 rows 11798 effective, Verdant Embrace heal 1 rows 906 effective, Reversion (Echo copy) 202 rows 6581 effective, Dream Breath (Echo copy) 9 rows 566 effective
+      in fights: healer effective 90296 = 170 HP/s, overheal 25%; tank (max hp 8581) healing received 164 HP/s vs damage taken 180 HP/s
+  (5) Dream Breath casts 6 (release rank {1: 6}); 355941 direct 30 rows (30 on players, 0 on creatures) effective 672, periodic 240 rows effective 3439; per cast: targets [5, 5, 5, 5, 5, 5], party members hit [5, 5, 5, 5, 5, 5], ticks per target [8.0, 8.0, 8.0, 8.0, 8.0, 8.0]
+  (6) Living Flame casts 70: heal rows 37 (overheal 29%, on the healer itself above 90% 0), damage rows 361500 44 (53658 damage); healer damage by spell: Living Flame damage 53658, Disintegrate 32422, melee 590
+  (7) Essence Burst 369299 (estimated): Echo casts read free 54, paid 0 (next cast within 4 s); Disintegrate casts 14
+  (8) damage casts (verified on an enemy) 14, with a member seen at or below 90% within 3 s before: 0
+
+== party of Qpevod Party-0-000000000004 tank Qtdek (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 9 (8 won), fight time 559 s
+      fights: 3-101s won; 105-134s won; 138-165s won; 170-254s won; 259-336s won; 340-452s won; 462-497s won; 497-552s won; 558-600s open
+  (2) healer mana: end of window 2240/2250 (100%), lowest 2084 (93%)
+  (3) Reversion: casts 53 (on the tank 45), ticks 361 (on the tank 313), effective 15614; uptime on the tank in fights (ticks / casts) 98% / 89%; ticks by target {'Qtdek': 313, 'Qpevod': 12, 'Qmagk': 36}; Echo copy 367364 ticks 223 effective 6401
+  (4) casts by the healer: Living Flame 111, Reversion 53, Echo 51, Disintegrate 30, Dream Breath 2, Verdant Embrace 1
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Living Flame heal 361509 direct: 16, effective 19497, overheal 30%, crit 31%
+      Reversion 366155 tick: 361, effective 15614, overheal 12%, crit 0%
+      Echo 364343 direct: 51, effective 13689, overheal 7%, crit 0%
+      Reversion (Echo copy) 367364 tick: 223, effective 6401, overheal 15%, crit 0%
+      Verdant Embrace heal 361195 direct: 1, effective 1974, overheal 0%, crit 0%
+      Dream Breath heal 355941 tick: 80, effective 1253, overheal 75%, crit 0%
+      Dream Breath heal 355941 direct: 10, effective 420, overheal 60%, crit 0%
+      Dream Breath (Echo copy) 376788 tick: 8, effective 384, overheal 10%, crit 12%
+      Dream Breath (Echo copy) 376788 direct: 1, effective 146, overheal 0%, crit 100%
+      Echo consumed 44 (by Reversion 37, by Living Flame heal 6, by Dream Breath heal 1; pct {70: 44}); copy healing: Living Flame heal 6 rows 2370 effective, Verdant Embrace heal 0 rows 0 effective, Reversion (Echo copy) 223 rows 6401 effective, Dream Breath (Echo copy) 9 rows 530 effective
+      in fights: healer effective 58520 = 105 HP/s, overheal 22%; tank (max hp 7560) healing received 202 HP/s vs damage taken 205 HP/s
+  (5) Dream Breath casts 2 (release rank {1: 2}); 355941 direct 10 rows (10 on players, 0 on creatures) effective 420, periodic 80 rows effective 1253; per cast: targets [5, 5], party members hit [5, 5], ticks per target [8.0, 8.0]
+  (6) Living Flame casts 111: heal rows 16 (overheal 30%, on the healer itself above 90% 0), damage rows 361500 90 (101056 damage); healer damage by spell: Living Flame damage 101056, Disintegrate 77181, melee 883
+  (7) Essence Burst 369299 (estimated): Echo casts read free 39, paid 0 (next cast within 4 s); Disintegrate casts 30
+  (8) damage casts (verified on an enemy) 30, with a member seen at or below 90% within 3 s before: 0
+
+== party of Qpevoe Party-0-000000000005 tank Qtmon (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 9 (8 won), fight time 565 s
+      fights: 3-103s won; 107-157s won; 161-207s won; 211-301s won; 305-338s won; 342-377s won; 377-509s won; 520-557s won; 557-600s open
+  (2) healer mana: end of window 2240/2250 (100%), lowest 2085 (93%)
+  (3) Reversion: casts 49 (on the tank 44), ticks 342 (on the tank 312), effective 3712; uptime on the tank in fights (ticks / casts) 98% / 88%; ticks by target {'Qtmon': 312, 'Qmagp': 30}; Echo copy 367364 ticks 120 effective 694
+  (4) casts by the healer: Living Flame 129, Reversion 49, Disintegrate 40, Echo 30, Dream Breath 1, Verdant Embrace 1
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Living Flame heal 361509 direct: 8, effective 6220, overheal 48%, crit 12%
+      Reversion 366155 tick: 342, effective 3712, overheal 78%, crit 0%
+      Echo 364343 direct: 30, effective 3238, overheal 62%, crit 0%
+      Verdant Embrace heal 361195 direct: 2, effective 2247, overheal 36%, crit 0%
+      Reversion (Echo copy) 367364 tick: 120, effective 694, overheal 83%, crit 0%
+      Dream Breath heal 355941 tick: 40, effective 441, overheal 82%, crit 0%
+      Dream Breath (Echo copy) 376788 tick: 8, effective 283, overheal 18%, crit 0%
+      Dream Breath heal 355941 direct: 5, effective 109, overheal 79%, crit 0%
+      Dream Breath (Echo copy) 376788 direct: 1, effective 75, overheal 0%, crit 0%
+      Echo consumed 25 (by Reversion 20, by Living Flame heal 3, by Dream Breath heal 1, by Verdant Embrace heal 1; pct {70: 25}); copy healing: Living Flame heal 3 rows 716 effective, Verdant Embrace heal 1 rows 195 effective, Reversion (Echo copy) 120 rows 694 effective, Dream Breath (Echo copy) 9 rows 358 effective
+      in fights: healer effective 16857 = 30 HP/s, overheal 64%; tank (max hp 7764) healing received 25 HP/s vs damage taken 25 HP/s
+  (5) Dream Breath casts 1 (release rank {1: 1}); 355941 direct 5 rows (5 on players, 0 on creatures) effective 109, periodic 40 rows effective 441; per cast: targets [5], party members hit [5], ticks per target [8.0]
+  (6) Living Flame casts 129: heal rows 8 (overheal 48%, on the healer itself above 90% 0), damage rows 361500 114 (135009 damage); healer damage by spell: Living Flame damage 135009, Disintegrate 100984
+  (7) Essence Burst 369299 (estimated): Echo casts read free 27, paid 1 (next cast within 4 s); Disintegrate casts 40
+  (8) damage casts (verified on an enemy) 40, with a member seen at or below 90% within 3 s before: 0
+
+== party of Qpevof Party-0-000000000006 tank Qtdeh (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 9 (8 won), fight time 558 s
+      fights: 3-80s won; 84-110s won; 114-137s won; 141-219s won; 223-255s won; 259-290s won; 290-417s won; 431-464s won; 468-600s open
+  (2) healer mana: end of window 2209/2250 (98%), lowest 2177 (97%)
+  (3) Reversion: casts 50 (on the tank 44), ticks 345 (on the tank 309), effective 13123; uptime on the tank in fights (ticks / casts) 98% / 88%; ticks by target {'Qtdeh': 309, 'Qpevof': 6, 'Qmagr': 30}; Echo copy 367364 ticks 189 effective 4937
+  (4) casts by the healer: Living Flame 108, Reversion 50, Echo 40, Disintegrate 37, Azure Strike 6, Verdant Embrace 1
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Reversion 366155 tick: 345, effective 13123, overheal 21%, crit 0%
+      Echo 364343 direct: 40, effective 9746, overheal 11%, crit 0%
+      Living Flame heal 361509 direct: 8, effective 6745, overheal 48%, crit 25%
+      Reversion (Echo copy) 367364 tick: 189, effective 4937, overheal 21%, crit 0%
+      Verdant Embrace heal 361195 direct: 1, effective 1613, overheal 18%, crit 0%
+      Echo consumed 33 (by Reversion 31, by Living Flame heal 2; pct {70: 33}); copy healing: Living Flame heal 2 rows 48 effective, Verdant Embrace heal 0 rows 0 effective, Reversion (Echo copy) 189 rows 4937 effective, Dream Breath (Echo copy) 0 rows 0 effective
+      in fights: healer effective 35675 = 64 HP/s, overheal 25%; tank (max hp 11625) healing received 141 HP/s vs damage taken 143 HP/s
+  (5) Dream Breath casts 0 (release rank {}); 355941 direct 0 rows (0 on players, 0 on creatures) effective 0, periodic 0 rows effective 0; per cast: targets [], party members hit [], ticks per target []
+  (6) Living Flame casts 108: heal rows 8 (overheal 48%, on the healer itself above 90% 0), damage rows 361500 91 (113094 damage); healer damage by spell: Living Flame damage 113094, Disintegrate 94726, Azure Strike 3748, melee 1508
+  (7) Essence Burst 369299 (estimated): Echo casts read free 35, paid 0 (next cast within 4 s); Disintegrate casts 37
+  (8) damage casts (verified on an enemy) 43, with a member seen at or below 90% within 3 s before: 0
+
+== per party (Done when: no Group.wipe detected row, healer mana at the end above 20%, lowest above 10%)
+  healer  tank(spec)    wipes deaths fights(won) fatal-fight attackers  mana end/low  pass  Rev up/ticks/tank  LF casts/overheal/dmg/self>90  Echo casts/consumed  DB eff  VE eff
+  Qpevoa  Qtwar(None)     0      0   12(11)   []                     100%/93%   PASS  97%/357/309   75/45%/54/0   60/39   1678  2269
+  Qpevob  Qtpal(None)     0      0   10(9)   []                     100%/91%   PASS  98%/318/312   87/38%/63/0   73/50   2193  5227
+  Qpevoc  Qtdru(None)     0      0   10(9)   []                     99%/90%   PASS  95%/326/290   70/29%/44/0   72/51   4111  4854
+  Qpevod  Qtdek(None)     0      0    9(8)   []                     100%/93%   PASS  98%/361/313   111/30%/90/0   51/44   1673  1974
+  Qpevoe  Qtmon(None)     0      0    9(8)   []                     100%/93%   PASS  98%/342/312   129/48%/114/0   30/25   550  2247
+  Qpevof  Qtdeh(None)     0      0    9(8)   []                     98%/97%   PASS  98%/345/309   108/48%/91/0   40/33   0  1613
+
+== pooled (median, worst) vs baseline slice-i1126 run 2 party Zpevoa
+  wipes: [0, 0, 0, 0, 0, 0] median 0 worst 0 (baseline 1)
+  deaths: [0, 0, 0, 0, 0, 0] median 0 worst 0 (baseline 6)
+  end: [100, 100, 99, 100, 100, 98] median 100 worst 98 (baseline 78)
+  low: [93, 91, 90, 93, 93, 97] median 93 worst 90 (baseline 2)
+  rev_up: [97, 98, 95, 98, 98, 98] median 98 worst 95
+  rev_ticks: [357, 318, 326, 361, 342, 345] median 344 worst 318 (baseline 18)
+  rev_tank: [309, 312, 290, 313, 312, 309] median 310 worst 290 (baseline 0)
+  lf: [75, 87, 70, 111, 129, 108] median 98 worst 129 (baseline 155)
+  lf_over: [45, 38, 29, 30, 48, 48] median 41 worst 48 (baseline 46)
+  self_hi: [0, 0, 0, 0, 0, 0] median 0 worst 0
+  echo_casts: [60, 73, 72, 51, 30, 40] median 56 worst 30 (baseline 40)
+  db_eff: [1678, 2193, 4111, 1673, 550, 0] median 1676 worst 0 (baseline 312)
+  ve_eff: [2269, 5227, 4854, 1974, 2247, 1613] median 2258 worst 1613 (baseline 14194)
+  hps: [93, 141, 170, 105, 30, 64] median 99 worst 30
+  bad: [0, 0, 0, 0, 0, 0] median 0 worst 0

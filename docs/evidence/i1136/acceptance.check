@@ -1,0 +1,14 @@
+# item 1136: tools/observe/observe slice-i1136 check docs/evidence/i1136/acceptance.check
+# Staging and the rotation row (run 3, label i1136-run1; six all-bot Stockade parties entered map 34 at t = 1795158591028..032).
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_19_04_world_evoker_preservation_i1136.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_19_08_characters_bot_rotation_i1136.sql'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=1468 AND rotation LIKE '%target_aura_remaining(366155) <= 3000 -> cast 366155 group_tank%' AND rotation LIKE '%-> cast 361469 victim%'" == 1
+db "SELECT COUNT(*) FROM character_bot_roster r JOIN characters c USING(guid) WHERE r.enabled=1 AND c.guid BETWEEN 79 AND 108 AND c.level=22" == 30
+# Wipe rule over the hall window (first map 34 entry 1795158591 + 600 s; parties by guid: tank 96+i, healer 102+i, damage 79..95 in threes
+# and 108 in party 6): a death that is the third or later death of its party within 30 s (Bot.Dungeon.WipeWindowSeconds). The Done-when
+# counts the event store's Group.wipe detected rows (bots-events.sqlite, analysis.txt section (1)); this is the DB cross-check. Done when 0.
+db "SELECT COUNT(*) FROM (SELECT CASE WHEN guid = 108 THEN 5 WHEN guid <= 95 THEN (guid - 79) DIV 3 WHEN guid <= 101 THEN guid - 96 ELSE guid - 102 END p, UNIX_TIMESTAMP(started_at) + duration_ms / 1000 t FROM bot_fight WHERE guid BETWEEN 79 AND 108 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795158591 AND 1795159192) d1 WHERE (SELECT COUNT(*) FROM (SELECT CASE WHEN guid = 108 THEN 5 WHEN guid <= 95 THEN (guid - 79) DIV 3 WHEN guid <= 101 THEN guid - 96 ELSE guid - 102 END p, UNIX_TIMESTAMP(started_at) + duration_ms / 1000 t FROM bot_fight WHERE guid BETWEEN 79 AND 108 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795158591 AND 1795159192) d2 WHERE d2.p = d1.p AND d2.t BETWEEN d1.t - 30 AND d1.t) >= 3" == 0
+# Deaths of the six Preservation healers and of every party member in the window (report).
+db "SELECT COUNT(*) FROM bot_fight WHERE guid BETWEEN 102 AND 107 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795158591 AND 1795159192" == 0
+db "SELECT COUNT(*) FROM bot_fight WHERE guid BETWEEN 79 AND 108 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795158591 AND 1795159192" == 0
+# Mana at the end of the hall and the lowest mana per healer are read from bots-events.sqlite (analysis.txt, sections (2) and the per party table).
