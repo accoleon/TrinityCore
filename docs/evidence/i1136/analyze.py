@@ -6,7 +6,7 @@ the casts, ticks on the tank and on others, the Echo copy 367364); (4) per spell
 overheal %, crit %, and the Echo consumptions (Combat.heal.echo) with the healing of their copies; (5) Dream Breath 355936 casts by
 release rank, its heal 355941 direct and periodic, its targets (players / creatures) and ticks per target per cast; (6) Living
 Flame 361469: heal casts, damage casts (361500 Combat.damage.done rows), heals on the healer itself while above 90 %; (7) Essence
-Burst 369299: consumed by free Echo casts (estimated from the mana read at the next cast); (8) damage casts while a member was at or
+Burst 369299 gained / consumed / expired (Combat.proc.essence_burst rows, from build cafb19eeaa+ on); (8) damage casts while a member was at or
 below 90 %. Fights are the tank's Combat.rotation.engage -> fight_end spans in map 34."""
 import sqlite3, json, sys, collections, statistics
 
@@ -29,7 +29,6 @@ SPELL = {0: 'melee', 361469: 'Living Flame', 361509: 'Living Flame heal', 361500
 DMG = {361469, 356995, 362969, 357208}    # cast ids the rotation uses for damage (361469 counts when its target is an enemy)
 CAST = ('cast_verified', 'cast_unverified')
 REV_MS = 12000
-ECHO_COST_MANA = 42                        # SpellPower 364343 OrderIndex 1: 1.9 % of base mana at level 22 (cast samples: 2250 -> 2208)
 BASE = {'wipes': 1, 'deaths': 6, 'end': 78, 'low': 2, 'lf_casts': 155, 'lf_over': 46, 'rev_ticks': 18, 'rev_tank_ticks': 0,
         'db_eff': 312, 've_eff': 14194, 'echo_casts': 40}   # slice-i1126 run_id 2 party Zpevoa (trinitycore/docs/evidence/i1126/analysis.txt)
 def natt(v):
@@ -189,14 +188,13 @@ for h in HEALERS:
     print(f'  (6) Living Flame casts {len(lf)}: heal rows {len(lfh)} (overheal {lf_over:.0f}%, on the healer itself above 90% {len(self_hi)}), '
           f'damage rows 361500 {len(lfd)} ({sum(P(r)["amount"] for r in lfd)} damage); healer damage by spell: '
           + ', '.join(f'{SPELL.get(k, k)} {v}' for k, v in collections.Counter({s: sum(P(r)['amount'] for r in dd if P(r)['spell'] == s) for s in {P(r)['spell'] for r in dd}}).most_common(5)))
-    # (7) Essence Burst consumed: an Echo whose next cast reads no Echo-sized mana drop
-    free = paid = 0
-    for a, b in zip(casts, casts[1:]):
-        if P(a).get('spell') != 364343 or P(a).get('power_before') is None or P(b).get('power_before') is None or b[0] - a[0] > 4000: continue
-        if P(b)['power_before'] - P(a)['power_before'] > -ECHO_COST_MANA / 2: free += 1
-        else: paid += 1
+    # (7) Essence Burst 369299: the Combat.proc.essence_burst rows (gained / consumed / expired; written from build cafb19eeaa+ on)
+    eb = collections.Counter(P(r).get('what') for r in win if r[1] == h and r[2] == 'proc' and r[3] == 'essence_burst')
     dis = sum(1 for r in casts if P(r).get('spell') == 356995)
-    print(f'  (7) Essence Burst 369299 (estimated): Echo casts read free {free}, paid {paid} (next cast within 4 s); Disintegrate casts {dis}')
+    print(f'  (7) Essence Burst 369299: ' + (', '.join(f'{k} {v}' for k, v in sorted(eb.items())) if eb else
+          'no Combat.proc.essence_burst rows in this run (the rows exist from build cafb19eeaa+)') + f'; Disintegrate casts {dis}; '
+          f'Echo copies at the Essence Burst percent (pct > 70) {sum(1 for e in echo if P(e)["pct"] > 70)}')
+    free = eb.get('consumed', 0)
     # (8) damage casts while hurt
     track = hp_track(win, mem); per_m = collections.defaultdict(list)
     for tt, n, pct in track: per_m[n].append((tt, pct))
