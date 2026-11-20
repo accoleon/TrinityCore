@@ -1,0 +1,134 @@
+== per party (first run)
+
+-- Zdpria (Discipline Priest healer / Brewmaster Monk tank) Party-0-000000000003 instance 4 tank Zbmtc members ['Zbmtc', 'Zdpria', 'Zmagg', 'Zmagh', 'Zmagi']
+   run.end: ended_by=finished seconds=2205 done/total=3/3 killed=77 deaths=0 wipes=0 pulls=34
+   kills: 77 Group.pull.kill rows; boss kills (s from run enter): [(578.347, 'Randolph Moloch'), (1184.17, 'Lord Overheat'), (2200.692, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 2070; run seconds 2205
+   healer mana end 100%, lowest 89% (lowest in the first 600 s 94%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 457 rows, effective 111672 (51/run s, 54/combat s), overheal 4%
+   Combat.metrics.run: {'group': 'Party-0-000000000003', 'map': 34, 'dungeon_id': 12, 'pulls': 34, 'kills': 77, 'deaths': 0, 'seconds': 2205, 'why': "the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excluded as event-summoned for map 34: no row for this map: every boss its instance script knows has a static spawn)"}
+     Zbmtc    native             dealt  754399 ( 342.1/run s,  364.4/combat s) taken  151107 (  68.5/run s) deaths 0
+     Zdpria   native             dealt  172434 (  78.2/run s,   83.3/combat s) taken    2986 (   1.4/run s) deaths 0
+     Zmagg    native             dealt  276182 ( 125.3/run s,  133.4/combat s) taken     927 (   0.4/run s) deaths 0
+     Zmagh    native             dealt  277344 ( 125.8/run s,  134.0/combat s) taken     782 (   0.4/run s) deaths 0
+     Zmagi    native             dealt  279551 ( 126.8/run s,  135.0/combat s) taken       0 (   0.0/run s) deaths 0
+
+-- Zhpala (Holy Paladin healer / Brewmaster Monk tank) Party-0-000000000001 instance 8 tank Zbmta members ['Zbmta', 'Zhpala', 'Zmaga', 'Zmagb', 'Zmagc']
+   run.end: ended_by=finished seconds=1820 done/total=3/3 killed=78 deaths=0 wipes=0 pulls=36
+   kills: 78 Group.pull.kill rows; boss kills (s from run enter): [(454.634, 'Randolph Moloch'), (1170.058, 'Lord Overheat'), (1815.081, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1667; run seconds 1820
+   healer mana end 100%, lowest 61% (lowest in the first 600 s 61%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 1342 rows, effective 282070 (155/run s, 168/combat s), overheal 55%
+   Combat.metrics.run: {'group': 'Party-0-000000000001', 'map': 34, 'dungeon_id': 12, 'pulls': 36, 'kills': 78, 'deaths': 0, 'seconds': 1820, 'why': "the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excluded as event-summoned for map 34: no row for this map: every boss its instance script knows has a static spawn)"}
+     Zbmta    native             dealt  704999 ( 387.4/run s,  423.0/combat s) taken  277125 ( 152.3/run s) deaths 0
+     Zhpala   native             dealt  464687 ( 255.3/run s,  278.8/combat s) taken    8813 (   4.8/run s) deaths 0
+     Zmaga    native             dealt  229613 ( 126.2/run s,  137.8/combat s) taken       0 (   0.0/run s) deaths 0
+     Zmagb    native             dealt  223096 ( 122.6/run s,  133.8/combat s) taken    3857 (   2.1/run s) deaths 0
+     Zmagc    native             dealt  226948 ( 124.7/run s,  136.2/combat s) taken     227 (   0.1/run s) deaths 0
+
+-- Zrsha (Restoration Shaman healer / Brewmaster Monk tank) Party-0-000000000007 instance 1 tank Zbmtg members ['Zbmtg', 'Zmagt', 'Zmagu', 'Zmagv', 'Zrsha']
+   run.end: ended_by=finished seconds=1436 done/total=3/3 killed=81 deaths=0 wipes=0 pulls=35
+   kills: 81 Group.pull.kill rows; boss kills (s from run enter): [(402.139, 'Randolph Moloch'), (728.058, 'Lord Overheat'), (1431.457, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1302; run seconds 1436
+   healer mana end 93%, lowest 91% (lowest in the first 600 s 91%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 483 rows, effective 208417 (145/run s, 153/combat s), overheal 33%
+   Combat.metrics.run: {'group': 'Party-0-000000000007', 'map': 34, 'dungeon_id': 12, 'pulls': 35, 'kills': 81, 'deaths': 0, 'seconds': 1436, 'why': "the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excluded as event-summoned for map 34: no row for this map: every boss its instance script knows has a static spawn)"}
+     Zbmtg    native             dealt  562564 ( 391.8/run s,  432.1/combat s) taken  215957 ( 150.4/run s) deaths 0
+     Zrsha    native             dealt  771768 ( 537.4/run s,  592.8/combat s) taken       0 (   0.0/run s) deaths 0
+     Zmagt    native             dealt  167013 ( 116.3/run s,  128.3/combat s) taken    1195 (   0.8/run s) deaths 0
+     Zmagu    native             dealt  168522 ( 117.4/run s,  129.4/combat s) taken    2190 (   1.5/run s) deaths 0
+     Zmagv    native             dealt  158686 ( 110.5/run s,  121.9/combat s) taken     303 (   0.2/run s) deaths 0
+
+-- Zhpria (Holy Priest healer / Brewmaster Monk tank) Party-0-000000000002 instance 9 tank Zbmtb members ['Zbmtb', 'Zhpria', 'Zmagd', 'Zmage', 'Zmagf']
+   run.end: ended_by=finished seconds=2091 done/total=3/3 killed=83 deaths=0 wipes=0 pulls=35
+   kills: 83 Group.pull.kill rows; boss kills (s from run enter): [(595.608, 'Randolph Moloch'), (1097.169, 'Lord Overheat'), (2086.214, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1941; run seconds 2091
+   healer mana end 97%, lowest 93% (lowest in the first 600 s 93%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 364 rows, effective 309734 (148/run s, 160/combat s), overheal 42%
+   Combat.metrics.run: {'group': 'Party-0-000000000002', 'map': 34, 'dungeon_id': 12, 'pulls': 35, 'kills': 83, 'deaths': 0, 'seconds': 2091, 'why': "the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excluded as event-summoned for map 34: no row for this map: every boss its instance script knows has a static spawn)"}
+     Zbmtb    native             dealt  643093 ( 307.6/run s,  331.4/combat s) taken  318005 ( 152.1/run s) deaths 0
+     Zhpria   native             dealt  461012 ( 220.5/run s,  237.6/combat s) taken     685 (   0.3/run s) deaths 0
+     Zmagd    native             dealt  246895 ( 118.1/run s,  127.2/combat s) taken       0 (   0.0/run s) deaths 0
+     Zmage    native             dealt  250793 ( 119.9/run s,  129.2/combat s) taken    3841 (   1.8/run s) deaths 0
+     Zmagf    native             dealt  258906 ( 123.8/run s,  133.4/combat s) taken     837 (   0.4/run s) deaths 0
+
+-- Zmwmka (Mistweaver Monk healer / Brewmaster Monk tank) Party-0-000000000004 instance 10 tank Zbmtd members ['Zbmtd', 'Zmagj', 'Zmagk', 'Zmagl', 'Zmwmka']
+   run.end: ended_by=finished seconds=2483 done/total=3/3 killed=70 deaths=0 wipes=0 pulls=29
+   kills: 70 Group.pull.kill rows; boss kills (s from run enter): [(680.572, 'Randolph Moloch'), (1472.602, 'Lord Overheat'), (2478.084, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 2380; run seconds 2483
+   healer mana end 100%, lowest 89% (lowest in the first 600 s 89%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 2066 rows, effective 410445 (165/run s, 170/combat s), overheal 16%
+   Combat.metrics.run: {'group': 'Party-0-000000000004', 'map': 34, 'dungeon_id': 12, 'pulls': 29, 'kills': 70, 'deaths': 0, 'seconds': 2483, 'why': "the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excluded as event-summoned for map 34: no row for this map: every boss its instance script knows has a static spawn)"}
+     Zbmtd    native             dealt  762917 ( 307.3/run s,  320.6/combat s) taken  410278 ( 165.2/run s) deaths 0
+     Zmwmka   native             dealt   19000 (   7.7/run s,    8.0/combat s) taken       0 (   0.0/run s) deaths 0
+     Zmagj    native             dealt  327763 ( 132.0/run s,  137.7/combat s) taken     564 (   0.2/run s) deaths 0
+     Zmagk    native             dealt  323933 ( 130.5/run s,  136.1/combat s) taken    6612 (   2.7/run s) deaths 0
+     Zmagl    native             dealt  324367 ( 130.6/run s,  136.3/combat s) taken     270 (   0.1/run s) deaths 0
+
+-- Zpevoa (Preservation Evoker healer / Brewmaster Monk tank) Party-0-000000000005 instance 11 tank Zbmte members ['Zbmte', 'Zmagn', 'Zmago', 'Zmagp', 'Zpevoa']
+   run.end: ended_by=finished seconds=1779 done/total=3/3 killed=79 deaths=0 wipes=0 pulls=29
+   kills: 79 Group.pull.kill rows; boss kills (s from run enter): [(507.08, 'Randolph Moloch'), (947.843, 'Lord Overheat'), (1771.857, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1669; run seconds 1779
+   healer mana end 50%, lowest 46% (lowest in the first 600 s 84%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 2406 rows, effective 334361 (188/run s, 199/combat s), overheal 28%
+   Combat.metrics.run: {'group': 'Party-0-000000000005', 'map': 34, 'dungeon_id': 12, 'pulls': 29, 'kills': 79, 'deaths': 0, 'seconds': 1779, 'why': "the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excluded as event-summoned for map 34: no row for this map: every boss its instance script knows has a static spawn)"}
+     Zbmte    native             dealt  778178 ( 437.4/run s,  466.3/combat s) taken  350024 ( 196.8/run s) deaths 0
+     Zpevoa   native             dealt  442358 ( 248.7/run s,  265.1/combat s) taken    3354 (   1.9/run s) deaths 0
+     Zmagn    native             dealt  225833 ( 126.9/run s,  135.3/combat s) taken       0 (   0.0/run s) deaths 0
+     Zmago    native             dealt  223215 ( 125.5/run s,  133.8/combat s) taken       0 (   0.0/run s) deaths 0
+     Zmagp    native             dealt  214621 ( 120.6/run s,  128.6/combat s) taken       0 (   0.0/run s) deaths 0
+
+-- Zrdrua (Restoration Druid healer / Brewmaster Monk tank) Party-0-000000000006 instance 12 tank Zbmtf members ['Zbmtf', 'Zmagq', 'Zmagr', 'Zmags', 'Zrdrua']
+   run.end: ended_by=finished seconds=1925 done/total=3/3 killed=83 deaths=0 wipes=0 pulls=41
+   kills: 83 Group.pull.kill rows; boss kills (s from run enter): [(581.876, 'Randolph Moloch'), (1103.135, 'Lord Overheat'), (1920.75, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1782; run seconds 1925
+   healer mana end 100%, lowest 84% (lowest in the first 600 s 93%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 3088 rows, effective 311618 (162/run s, 173/combat s), overheal 9%
+   Combat.metrics.run: {'group': 'Party-0-000000000006', 'map': 34, 'dungeon_id': 12, 'pulls': 41, 'kills': 83, 'deaths': 0, 'seconds': 1925, 'why': "the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excluded as event-summoned for map 34: no row for this map: every boss its instance script knows has a static spawn)"}
+     Zbmtf    native             dealt  710591 ( 369.1/run s,  398.9/combat s) taken  310831 ( 161.5/run s) deaths 0
+     Zrdrua   native             dealt  470479 ( 244.4/run s,  264.1/combat s) taken     368 (   0.2/run s) deaths 0
+     Zmagq    native             dealt  230016 ( 119.5/run s,  129.1/combat s) taken     970 (   0.5/run s) deaths 0
+     Zmagr    native             dealt  229242 ( 119.1/run s,  128.7/combat s) taken    4584 (   2.4/run s) deaths 0
+     Zmags    native             dealt  232529 ( 120.8/run s,  130.5/combat s) taken    1645 (   0.9/run s) deaths 0
+
+== table
+healer | ended_by | bosses | kills | run s | combat s | deaths | wipes | group DPS run/combat | tank/healer/mage DPS | taken tank/others | healer mana end/low | heal eff/s run/combat | overheal %
+Discipline Priest healer / Brewmaster Monk tank | finished | 3/3 | 77 | 2205 | 2070 | 0 | 0 | 798.1/850.0 | 342.1/78.2/125.9 | 151107/4695 | 100%/89% | 50.6/53.9 | 4
+Holy Paladin healer / Brewmaster Monk tank | finished | 3/3 | 78 | 1820 | 1667 | 0 | 0 | 1016.1/1109.5 | 387.4/255.3/124.5 | 277125/12897 | 100%/61% | 155.0/168.2 | 55
+Restoration Shaman healer / Brewmaster Monk tank | finished | 3/3 | 81 | 1436 | 1302 | 0 | 0 | 1273.4/1404.6 | 391.8/537.4/114.7 | 215957/3688 | 93%/91% | 145.1/153.4 | 33
+Holy Priest healer / Brewmaster Monk tank | finished | 3/3 | 83 | 2091 | 1941 | 0 | 0 | 889.9/958.8 | 307.6/220.5/120.6 | 318005/5363 | 97%/93% | 148.1/159.6 | 42
+Mistweaver Monk healer / Brewmaster Monk tank | finished | 3/3 | 70 | 2483 | 2380 | 0 | 0 | 708.0/738.7 | 307.3/7.7/131.0 | 410278/7446 | 100%/89% | 165.3/170.4 | 16
+Preservation Evoker healer / Brewmaster Monk tank | finished | 3/3 | 79 | 1779 | 1669 | 0 | 0 | 1059.1/1129.1 | 437.4/248.7/124.4 | 350024/3354 | 50%/46% | 187.9/198.7 | 28
+Restoration Druid healer / Brewmaster Monk tank | finished | 3/3 | 83 | 1925 | 1782 | 0 | 0 | 972.9/1051.2 | 369.1/244.4/119.8 | 310831/7567 | 100%/84% | 161.9/173.1 | 9
+
+== pooled (median, worst)
+  run seconds: median 1925.0 worst 2483.0
+  combat seconds: median 1781.6 worst 2379.7
+  deaths: median 0.0 worst 0.0
+  wipes: median 0.0 worst 0.0
+  group DPS (run s): median 972.9 worst 708.0
+  group DPS (combat s): median 1051.2 worst 738.7
+  tank DPS: median 369.1 worst 307.3
+  healer DPS: median 244.4 worst 7.7
+  mage DPS: median 124.4 worst 114.7
+  tank taken: median 310831.0 worst 410278.0
+  others taken: median 5363.0 worst 12897.0
+  mana end: median 100.0 worst 50.0
+  mana low: median 89.0 worst 46.0
+  healing/s: median 155.0 worst 50.6
+  overheal %: median 28.0 worst 55.2
+  finished: 7 of 7 ; hall (600 s) wipes: [0, 0, 0, 0, 0, 0, 0] ; mana low in first 600 s: [94, 61, 91, 93, 89, 84, 93]

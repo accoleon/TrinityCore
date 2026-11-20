@@ -11,3 +11,5 @@ Archived under `stacks/evidence-archive-2026-11-20/docs/evidence/i1126c/`:
 `run_id = 1` (slice `slice-i1126c`, binary f32214ee5a00). Queue popped at 2026-11-20 20:41:03 UTC (the `reload config` that set
 QueueWithoutPlayer = 1); all seven parties entered map 34 at t = 1795207263011 + ~5 s. `python3 -I analyze.py <sqlite> 1 > analysis.txt`.
 Bots guid 84-118 (Alliance, level 22): see analysis.txt for the seats the finder actually made.
+
+Seating note: the finder seats by spec (PreferSpecSeats); this run's mixed seats came from staging - `.bots spec` never ran (0 Combat.spec.spec_set why=gm rows), so the bots kept roster specs (Zbmtb/d/f Mistweaver 270, Zhpala Protection 66, Zrdrua Guardian 104, Zpevoa Preservation by lfg_role); parties 1/2 were Brewmaster + Mistweaver. Rerun: docs/evidence/i1126d.

@@ -90,3 +90,5 @@ Preservation Evoker healer / Holy Paladin tank | finished | 3/3 | 75 | 1157 | 10
   healing/s: median 124.8 worst 65.4
   overheal %: median 22.1 worst 42.7
   finished: 7 of 7 ; hall (600 s) wipes: [0, 0, 0, 0, 0, 0, 0] ; mana low in first 600 s: [94, 97, 90, 90, 90, 98, 2]
+
+Seating note: the finder seats by spec (PreferSpecSeats); this run's mixed seats came from staging - `.bots spec` never ran (0 Combat.spec.spec_set why=gm rows), so the bots kept roster specs (Zbmtb/d/f Mistweaver 270, Zhpala Protection 66, Zrdrua Guardian 104, Zpevoa Preservation by lfg_role); parties 1/2 were Brewmaster + Mistweaver. Rerun: docs/evidence/i1126d.
