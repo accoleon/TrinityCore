@@ -1,0 +1,64 @@
+# item 1136 cast samples (GM-staged with .bots cast on Qpevoa, Northshire, map 0; Qtwar not grouped with Qpevoa; a Young Wolf 299 from .bots enemycast meleeing Qtwar).
+# rows from logs/worldserver/bots-events.sqlite: t | bot | feature | type | payload (trimmed)
+1795158426634|Qpevoa|test|cast|{"spell":366155,"target":"Qtwar","result":0,"has_369299":0}
+1795158427834|Qtwar|test|enemycast|{"entry":299,"summon_guid":1424,"level":30,"health":87580,"spell":0,"yards":2,"hp_pct":100,"result":0}
+1795158428414|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":42,"overheal":0,"absorbed":0,"crit":false,"periodic":true,"target_hp":7143,"target_max_hp":7266,"target_hp_pct":98.30718231201172}
+1795158430187|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":42,"overheal":0,"absorbed":0,"crit":false,"periodic":true,"target_hp":7048,"target_max_hp":7266,"target_hp_pct":96.99972534179688}
+1795158431974|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":42,"overheal":0,"absorbed":0,"crit":false,"periodic":true,"target_hp":7090,"target_max_hp":7266,"target_hp_pct":97.5777587890625}
+1795158433758|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":42,"overheal":0,"absorbed":0,"crit":false,"periodic":true,"target_hp":7132,"target_max_hp":7266,"target_hp_pct":98.15579223632812}
+1795158435538|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":42,"overheal":0,"absorbed":0,"crit":false,"periodic":true,"target_hp":7014,"target_max_hp":7266,"target_hp_pct":96.53179168701172}
+1795158437320|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":42,"overheal":0,"absorbed":0,"crit":false,"periodic":true,"target_hp":6864,"target_max_hp":7266,"target_hp_pct":94.4673843383789}
+1795158449799|Qpevoa|heal|done|{"spell":364343,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":241,"effective":241,"overheal":0,"absorbed":0,"crit":false,"periodic":false,"target_hp":6182,"target_max_hp":7266,"target_hp_pct":85.0811996459961}
+1795158449800|Qpevoa|test|cast|{"spell":364343,"target":"Qtwar","result":0,"has_369299":0}
+1795158453087|Qpevoa|test|cast|{"spell":360995,"target":"Qtwar","result":0,"has_369299":0}
+1795158453160|Qpevoa|heal|done|{"spell":361195,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":1727,"effective":1306,"overheal":421,"absorbed":0,"crit":false,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158453160|Qpevoa|heal|done|{"spell":361195,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":1209,"effective":0,"overheal":1209,"absorbed":0,"crit":false,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158453160|Qpevoa|heal|echo|{"spell":361195,"copy":361195,"target":"Qtwar","target_guid":"Player-1-00000060","pct":70,"target_hp_pct":100}
+1795158458375|Qpevoa|heal|done|{"spell":364343,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":241,"effective":241,"overheal":0,"absorbed":0,"crit":false,"periodic":false,"target_hp":7121,"target_max_hp":7266,"target_hp_pct":98.00440216064453}
+1795158458375|Qpevoa|test|cast|{"spell":364343,"target":"Qtwar","result":0,"has_369299":0}
+1795158461664|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0,"has_369299":0}
+1795158463581|Qpevoa|heal|done|{"spell":361509,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":1276,"effective":0,"overheal":1276,"absorbed":0,"crit":false,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158463581|Qpevoa|heal|echo|{"spell":361509,"copy":361509,"target":"Qtwar","target_guid":"Player-1-00000060","pct":70,"target_hp_pct":100}
+1795158463720|Qpevoa|heal|done|{"spell":361509,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":1770,"effective":0,"overheal":1770,"absorbed":0,"crit":true,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158482153|Qpevoa|heal|done|{"spell":364343,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":241,"effective":0,"overheal":241,"absorbed":0,"crit":false,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158482154|Qpevoa|test|cast|{"spell":364343,"target":"Qtwar","result":0,"has_369299":0}
+1795158485441|Qpevoa|heal|echo|{"spell":366155,"copy":367364,"target":"Qtwar","target_guid":"Player-1-00000060","pct":70,"target_hp_pct":100}
+1795158485441|Qpevoa|test|cast|{"spell":366155,"target":"Qtwar","result":0,"has_369299":0}
+1795158487227|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":0,"overheal":42,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158487227|Qpevoa|heal|done|{"spell":367364,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":29,"effective":0,"overheal":29,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158489006|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":0,"overheal":42,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158489006|Qpevoa|heal|done|{"spell":367364,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":29,"effective":0,"overheal":29,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158489729|Qpevoa|test|cast|{"spell":355936,"target":"Qpevoa","result":0,"has_369299":0}
+1795158490784|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":0,"overheal":42,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158490784|Qpevoa|heal|done|{"spell":367364,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":29,"effective":0,"overheal":29,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158492573|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":0,"overheal":42,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158492573|Qpevoa|heal|done|{"spell":367364,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":29,"effective":0,"overheal":29,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158493247|Qpevoa|rotation|empower|{"what":"release","spell":355936,"cast":1714,"rank":3,"ranks":3,"stage":3,"release":"channel-end","elapsed_ms":3500,"diff_ms":10,"stage1_ms":1000,"stage2_ms":750,"stage3_ms":750,"min_ms":1000}
+1795158493247|Qpevoa|heal|done|{"spell":355941,"target":"Qpevoa","target_guid":"Player-1-00000066","target_entry":0,"amount":306,"effective":0,"overheal":306,"absorbed":0,"crit":false,"periodic":false,"target_hp":5616,"target_max_hp":5616,"target_hp_pct":100}
+1795158494344|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":0,"overheal":42,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158494345|Qpevoa|heal|done|{"spell":367364,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":29,"effective":0,"overheal":29,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158495018|Qpevoa|heal|done|{"spell":355941,"target":"Qpevoa","target_guid":"Player-1-00000066","target_entry":0,"amount":53,"effective":0,"overheal":53,"absorbed":0,"crit":false,"periodic":true,"target_hp":5616,"target_max_hp":5616,"target_hp_pct":100}
+1795158496134|Qpevoa|heal|done|{"spell":366155,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":42,"effective":0,"overheal":42,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158496134|Qpevoa|heal|done|{"spell":367364,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":29,"effective":0,"overheal":29,"absorbed":0,"crit":false,"periodic":true,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158496806|Qpevoa|heal|done|{"spell":355941,"target":"Qpevoa","target_guid":"Player-1-00000066","target_entry":0,"amount":53,"effective":0,"overheal":53,"absorbed":0,"crit":false,"periodic":true,"target_hp":5616,"target_max_hp":5616,"target_hp_pct":100}
+1795158498585|Qpevoa|heal|done|{"spell":355941,"target":"Qpevoa","target_guid":"Player-1-00000066","target_entry":0,"amount":53,"effective":0,"overheal":53,"absorbed":0,"crit":false,"periodic":true,"target_hp":5616,"target_max_hp":5616,"target_hp_pct":100}
+1795158500369|Qpevoa|heal|done|{"spell":355941,"target":"Qpevoa","target_guid":"Player-1-00000066","target_entry":0,"amount":53,"effective":0,"overheal":53,"absorbed":0,"crit":false,"periodic":true,"target_hp":5616,"target_max_hp":5616,"target_hp_pct":100}
+1795158523511|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0,"has_369299":0}
+1795158525438|Qpevoa|heal|done|{"spell":361509,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":1266,"effective":0,"overheal":1266,"absorbed":0,"crit":false,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158528999|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0,"has_369299":0}
+1795158530925|Qpevoa|heal|done|{"spell":361509,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":1246,"effective":0,"overheal":1246,"absorbed":0,"crit":false,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158534483|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0,"has_369299":0}
+1795158536401|Qpevoa|heal|done|{"spell":361509,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":1245,"effective":0,"overheal":1245,"absorbed":0,"crit":false,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158539969|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0,"has_369299":0}
+1795158541891|Qpevoa|heal|done|{"spell":361509,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":2542,"effective":0,"overheal":2542,"absorbed":0,"crit":true,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158549342|Qpevoa|heal|done|{"spell":364343,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":241,"effective":0,"overheal":241,"absorbed":0,"crit":false,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158549342|Qpevoa|test|cast|{"spell":364343,"target":"Qtwar","result":0,"has_369299":0}
+1795158553832|Qpevoa|heal|done|{"spell":364343,"target":"Qtwar","target_guid":"Player-1-00000060","target_entry":0,"amount":241,"effective":0,"overheal":241,"absorbed":0,"crit":false,"periodic":false,"target_hp":7266,"target_max_hp":7266,"target_hp_pct":100}
+1795158553832|Qpevoa|test|cast|{"spell":364343,"target":"Qtwar","result":0,"has_369299":0}
+# console replies (observe slice-i1136 console):
+# Essence Burst: 4th Living Flame -> "aura 369299 Essence Burst: present stacks 1 remaining 12486ms caster Qpevoa"
+# bots cast Qpevoa 364343 Qtwar -> "cast 364343 on Qtwar: result 0 | before: Qpevoa hp 5616/5616 mana 2250/2250 holypower 0 | after: Qpevoa hp 5616/5616 mana 2250/2250 holypower 0"
+# bots aura Qpevoa 369299 -> "aura 369299: absent"
+# bots cast Qpevoa 364343 Qtwar (next Echo) -> "... before: ... mana 2250/2250 ... | after: ... mana 2208/2250 ..."
+# Dream Breath 355936 released at rank 3 (channel-end, .bots cast): 1 direct row on Qpevoa only (306 = 3.3 x the rank I up-front),
+# 4 periodic rows over 7.1 s (8 s at rank III); Qtwar (not grouped) and the Northshire guards got nothing.
