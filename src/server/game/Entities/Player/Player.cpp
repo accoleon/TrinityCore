@@ -30914,6 +30914,8 @@ void Player::ActivateTalentGroup(ChrSpecializationEntry const* spec)
 
     ApplyTraitConfig(m_activePlayerData->ActiveCombatTraitConfigID, true);
 
+    UpdateMastery(); // the new spec's mastery spells were learned above; refresh their amounts
+
     InitTalentForLevel();
 
     StartLoadingActionButtons();

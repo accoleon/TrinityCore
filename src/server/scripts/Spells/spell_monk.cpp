@@ -26,6 +26,7 @@
 #include "DB2Stores.h"
 #include "PathGenerator.h"
 #include "Player.h"
+#include "Random.h"
 #include "Spell.h"
 #include "SpellHistory.h"
 #include "SpellAuraEffects.h"
@@ -47,6 +48,8 @@ enum MonkSpells
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_KNOCKBACK       = 117962,
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_KNOCKBACK_CD    = 117953,
     SPELL_MONK_ENVELOPING_MIST                          = 124682,
+    SPELL_MONK_BREWMASTER_BLACKOUT_KICK                 = 205523,
+    SPELL_MONK_ONE_WITH_THE_WIND                        = 454484,
     SPELL_MONK_FORTIFYING_BREW                          = 115203,
     SPELL_MONK_JADE_WALK                                = 450552,
     SPELL_MONK_MISTS_OF_LIFE                            = 388548,
@@ -1100,6 +1103,48 @@ class spell_monk_tiger_palm : public SpellScript
     }
 };
 
+// 195630 - Elusive Brawler
+class spell_monk_elusive_brawler : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_ONE_WITH_THE_WIND });
+    }
+
+    void HandleAfterProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* owner = GetTarget();
+        bool kept = false;
+        if (AuraEffect const* oneWithTheWind = owner->GetAuraEffect(SPELL_MONK_ONE_WITH_THE_WIND, EFFECT_0))
+            kept = roll_chance(oneWithTheWind->GetAmount());
+
+        if (!kept)
+            Remove();
+    }
+
+    void Register() override
+    {
+        AfterEffectProc += AuraEffectProcFn(spell_monk_elusive_brawler::HandleAfterProc, EFFECT_0, SPELL_AURA_MOD_DODGE_PERCENT);
+    }
+};
+
+// 117906 - Mastery: Elusive Brawler
+class spell_monk_mastery_elusive_brawler : public AuraScript
+{
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        // stacks come from melee hits taken and from Blackout Kick, not from other melee abilities dealt
+        if (eventInfo.GetTypeMask() & PROC_FLAG_DEAL_MELEE_ABILITY)
+            return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_BREWMASTER_BLACKOUT_KICK;
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_monk_mastery_elusive_brawler::CheckProc, EFFECT_2, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 // 116841 - Tiger's Lust
 class spell_monk_tigers_lust : public SpellScript
 {
@@ -1121,9 +1166,11 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_burst_of_life_heal);
     RegisterSpellScript(spell_monk_crackling_jade_lightning);
     RegisterSpellScript(spell_monk_crackling_jade_lightning_knockback_proc_aura);
+    RegisterSpellScript(spell_monk_elusive_brawler);
     RegisterSpellScript(spell_monk_jade_walk);
     RegisterSpellScript(spell_monk_keg_smash);
     RegisterSpellScript(spell_monk_life_cocoon);
+    RegisterSpellScript(spell_monk_mastery_elusive_brawler);
     RegisterSpellScript(spell_monk_mists_of_life);
     RegisterSpellScript(spell_monk_open_palm_strikes);
     RegisterSpellScript(spell_monk_power_strike_periodic);
