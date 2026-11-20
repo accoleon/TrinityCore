@@ -23,28 +23,39 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotCombatMetrics.h"
+#include "BotEventLog.h"
 #include "DB2Stores.h"
 #include "GridNotifiers.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
+#include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "TaskScheduler.h"
 #include "TemporarySummon.h"
+#include "WorldSession.h"
 
 enum MageSpells
 {
+    SPELL_MAGE_AETHER_ATTUNEMENT                 = 453600,
     SPELL_MAGE_ALEXSTRASZAS_FURY                 = 235870,
     SPELL_MAGE_ALTER_TIME_AURA                   = 110909,
     SPELL_MAGE_ALTER_TIME_VISUAL                 = 347402,
     SPELL_MAGE_ARCANE_ALTER_TIME_AURA            = 342246,
     SPELL_MAGE_ARCANE_BARRAGE_ENERGIZE           = 321529,
     SPELL_MAGE_ARCANE_BARRAGE_R3                 = 321526,
+    SPELL_MAGE_ARCANE_BARRAGE                    = 44425,
+    SPELL_MAGE_ARCANE_BLAST                      = 30451,
     SPELL_MAGE_ARCANE_CHARGE                     = 36032,
+    SPELL_MAGE_ARCANE_EXPLOSION                  = 1449,
     SPELL_MAGE_ARCANE_MAGE                       = 137021,
+    SPELL_MAGE_ARCANE_MISSILES                   = 5143,
+    SPELL_MAGE_ARCANE_MISSILES_DAMAGE            = 7268,
+    SPELL_MAGE_ARCANE_ORB                        = 153626,
     SPELL_MAGE_BLAZING_BARRIER_TRIGGER           = 235314,
     SPELL_MAGE_BLINK                             = 1953,
     SPELL_MAGE_BLIZZARD_DAMAGE                   = 190357,
@@ -52,6 +63,7 @@ enum MageSpells
     SPELL_MAGE_CAUTERIZE_DOT                     = 87023,
     SPELL_MAGE_CAUTERIZED                        = 87024,
     SPELL_MAGE_CHILLED                           = 205708,
+    SPELL_MAGE_CLEARCASTING_BUFF                 = 263725,
     SPELL_MAGE_COMET_STORM_DAMAGE                = 153596,
     SPELL_MAGE_COMET_STORM_VISUAL                = 228601,
     SPELL_MAGE_CONE_OF_COLD                      = 120,
@@ -94,6 +106,7 @@ enum MageSpells
     SPELL_MAGE_METEOR_BURN_DAMAGE                = 155158,
     SPELL_MAGE_METEOR_MISSILE                    = 153564,
     SPELL_MAGE_MOLTEN_FURY                       = 458910,
+    SPELL_MAGE_OVERPOWERED_MISSILES              = 1277009,
     SPELL_MAGE_PHOENIX_FLAMES                    = 257541,
     SPELL_MAGE_PHOENIX_FLAMES_DAMAGE             = 257542,
     SPELL_MAGE_PYROBLAST                         = 11366,
@@ -121,6 +134,7 @@ enum MageSpells
     SPELL_MAGE_ICY_VEINS                         = 12472,
     SPELL_MAGE_CHAIN_REACTION_DUMMY              = 278309,
     SPELL_MAGE_CHAIN_REACTION                    = 278310,
+    SPELL_MAGE_TOUCH_OF_THE_MAGI                 = 321507,
     SPELL_MAGE_TOUCH_OF_THE_MAGI_EXPLODE         = 210833,
     SPELL_MAGE_WILDFIRE_TALENT                   = 383489,
     SPELL_MAGE_WINTERS_CHILL                     = 228358,
@@ -253,6 +267,35 @@ class spell_mage_alter_time_active : public SpellScript
     }
 };
 
+// Item 1143: the Arcane Charge read under `Bot.Debug.SpellHits` - one `Combat.metrics.arcane_read` row per Arcane Blast /
+// Arcane Barrage hit of a bot: the Arcane Charges (power 16) and the Arcane Charge 36032 stacks the cast launched with
+// (its damage is computed at launch, before Arcane Barrage's AfterCast spends the charges), and the hit's damage before
+// the victim's own modifiers.
+struct ArcaneChargeRead
+{
+    int32 Charges = -1;
+    int32 Stacks = -1;
+
+    void Take(Unit const* caster)
+    {
+        Charges = caster->GetPower(POWER_ARCANE_CHARGES);
+        Aura const* charge = caster->GetAura(SPELL_MAGE_ARCANE_CHARGE);
+        Stacks = charge ? charge->GetStackAmount() : 0;
+    }
+
+    static bool Wanted(Unit const* caster)
+    {
+        return sBotCombatMetrics->IsSpellHitsEnabled() && caster->IsPlayer() && caster->ToPlayer()->GetSession()->IsBotSession();
+    }
+
+    void Emit(Unit* caster, uint32 spellId, Unit const* victim, int32 damage, bool primary) const
+    {
+        BotEvent("Combat", "metrics", "arcane_read").Bot(caster->ToPlayer()).UInt("spell", spellId)
+            .Str("victim", victim ? victim->GetName() : std::string()).Int("charges", Charges).Int("stacks", Stacks)
+            .Int("damage", damage).Bool("primary", primary).Emit();
+    }
+};
+
 // 44425 - Arcane Barrage
 class spell_mage_arcane_barrage : public SpellScript
 {
@@ -274,8 +317,12 @@ class spell_mage_arcane_barrage : public SpellScript
 
     void HandleEffectHitTarget(SpellEffIndex /*effIndex*/)
     {
-        if (GetHitUnit()->GetGUID() != _primaryTarget)
+        bool const primary = GetHitUnit()->GetGUID() == _primaryTarget;
+        if (!primary)
             SetHitDamage(CalculatePct(GetHitDamage(), GetEffectInfo(EFFECT_1).CalcValue(GetCaster())));
+
+        if (_read.Charges >= 0)
+            _read.Emit(GetCaster(), GetSpellInfo()->Id, GetHitUnit(), GetHitDamage(), primary);
     }
 
     void MarkPrimaryTarget(SpellEffIndex /*effIndex*/)
@@ -283,14 +330,115 @@ class spell_mage_arcane_barrage : public SpellScript
         _primaryTarget = GetHitUnit()->GetGUID();
     }
 
+    void ReadArcaneCharges()
+    {
+        if (ArcaneChargeRead::Wanted(GetCaster()))
+            _read.Take(GetCaster());
+    }
+
     void Register() override
     {
+        OnCast += SpellCastFn(spell_mage_arcane_barrage::ReadArcaneCharges);
         OnEffectHitTarget += SpellEffectFn(spell_mage_arcane_barrage::HandleEffectHitTarget, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
         OnEffectLaunchTarget += SpellEffectFn(spell_mage_arcane_barrage::MarkPrimaryTarget, EFFECT_1, SPELL_EFFECT_DUMMY);
         AfterCast += SpellCastFn(spell_mage_arcane_barrage::ConsumeArcaneCharges);
     }
 
     ObjectGuid _primaryTarget;
+    ArcaneChargeRead _read;
+};
+
+// 30451 - Arcane Blast
+// Item 1143: only the `Bot.Debug.SpellHits` Arcane Charge read (the charge it builds is its own effect 1).
+class spell_mage_arcane_blast : public SpellScript
+{
+    void ReadArcaneCharges()
+    {
+        if (ArcaneChargeRead::Wanted(GetCaster()))
+            _read.Take(GetCaster());
+    }
+
+    void EmitRead(SpellEffIndex /*effIndex*/)
+    {
+        if (_read.Charges >= 0)
+            _read.Emit(GetCaster(), GetSpellInfo()->Id, GetHitUnit(), GetHitDamage(), true);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_mage_arcane_blast::ReadArcaneCharges);
+        OnEffectHitTarget += SpellEffectFn(spell_mage_arcane_blast::EmitRead, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+
+    ArcaneChargeRead _read;
+};
+
+// 5143 - Arcane Missiles
+// Item 1143: both periodic effects carry TriggerSpell 0 (effect 0 a periodic dummy on the enemy, effect 1 a periodic
+// trigger on the caster, 625 ms each). Each wave is Arcane Missiles 7268 from the caster at the enemy: one as the
+// channel lands (the client text's `($d/$t1)+1` waves - 5 over the 2.5 s channel) and one on each effect-0 tick;
+// effect 1's empty trigger is prevented (it only warned).
+class spell_mage_arcane_missiles : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_ARCANE_MISSILES_DAMAGE })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+            && spellInfo->GetEffect(EFFECT_0).IsAura(SPELL_AURA_PERIODIC_DUMMY)
+            && spellInfo->GetEffect(EFFECT_1).IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+
+    void FireWave(AuraEffect const* aurEff)
+    {
+        if (Unit* caster = GetCaster())
+            caster->CastSpell(GetTarget(), SPELL_MAGE_ARCANE_MISSILES_DAMAGE, CastSpellExtraArgs(aurEff)
+                .SetTriggerFlags(TRIGGERED_FULL_MASK));
+    }
+
+    void HandleFirstWave(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        FireWave(aurEff);
+    }
+
+    void HandleWave(AuraEffect const* aurEff)
+    {
+        FireWave(aurEff);
+    }
+
+    void PreventEmptyTrigger(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_mage_arcane_missiles::HandleFirstWave, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_arcane_missiles::HandleWave, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_arcane_missiles::PreventEmptyTrigger, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 7268 - Arcane Missiles (the wave)
+// Item 1143: effect 1 is the 12 yd splash around the victim, which only Aether Attunement 453600 or the Overpowered
+// Missiles 1277009 buff turn on (SimulationCraft midnight sc_mage.cpp); without either the wave hits the victim alone.
+class spell_mage_arcane_missiles_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void FilterSplash(std::list<WorldObject*>& targets)
+    {
+        Unit const* caster = GetCaster();
+        if (!caster->HasAura(SPELL_MAGE_AETHER_ATTUNEMENT) && !caster->HasAura(SPELL_MAGE_OVERPOWERED_MISSILES))
+            targets.clear();
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_mage_arcane_missiles_damage::FilterSplash, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
 };
 
 // 195302 - Arcane Charge
@@ -615,6 +763,75 @@ class spell_mage_cone_of_cold : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_mage_cone_of_cold::HandleSlow, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 79684 - Clearcasting (Arcane)
+// Item 1143: "Casting Arcane spells has a $s2% chance to grant access to Arcane Missiles". Effect 0 is a dummy aura with
+// no trigger spell and effect 1 a plain dummy holding the chance, so the generated proc (PROC_FLAG_2_CAST_SUCCESSFUL,
+// cast phase, not triggered) needs the spell filter, the roll and the buff here. The spells are the ones SimulationCraft
+// marks `triggers.clearcasting`: Arcane Blast, Arcane Barrage, Arcane Explosion, Arcane Missiles, Touch of the Magi,
+// Arcane Orb and Supernova.
+class spell_mage_clearcasting : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_CLEARCASTING_BUFF }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell || spell->IsTriggered())
+            return false;
+
+        switch (spell->GetSpellInfo()->Id)
+        {
+            case SPELL_MAGE_ARCANE_BLAST:
+            case SPELL_MAGE_ARCANE_BARRAGE:
+            case SPELL_MAGE_ARCANE_EXPLOSION:
+            case SPELL_MAGE_ARCANE_MISSILES:
+            case SPELL_MAGE_TOUCH_OF_THE_MAGI:
+            case SPELL_MAGE_ARCANE_ORB:
+            case SPELL_MAGE_SUPERNOVA:
+                break;
+            default:
+                return false;
+        }
+
+        Unit* target = GetTarget();
+        int32 const chance = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(target);
+        bool const procced = roll_chance_i(chance);
+        if (ArcaneChargeRead::Wanted(target))
+            BotEvent("Combat", "metrics", "clearcasting_roll").Bot(target->ToPlayer()).UInt("spell", spell->GetSpellInfo()->Id)
+                .Int("chance", chance).Bool("procced", procced).Bool("buff_up", target->HasAura(SPELL_MAGE_CLEARCASTING_BUFF)).Emit();
+        return procced;
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        Unit* target = GetTarget();
+
+        // An Arcane Missiles cast that spends Clearcasting rolls in the same cast-phase proc pass that drops the buff's
+        // one charge: a buff refreshed now would be the one dropped, so the new one goes up on the next update.
+        Aura* buff = target->GetAura(SPELL_MAGE_CLEARCASTING_BUFF);
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (buff && spell && spell->m_appliedMods.contains(buff))
+        {
+            target->m_Events.AddEventAtOffset([target]()
+            {
+                target->CastSpell(target, SPELL_MAGE_CLEARCASTING_BUFF, TRIGGERED_FULL_MASK);
+            }, 1ms);
+            return;
+        }
+
+        target->CastSpell(target, SPELL_MAGE_CLEARCASTING_BUFF, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_mage_clearcasting::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_mage_clearcasting::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
 
@@ -2409,13 +2626,17 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_alter_time_aura);
     RegisterSpellScript(spell_mage_alter_time_active);
     RegisterSpellScript(spell_mage_arcane_barrage);
+    RegisterSpellScript(spell_mage_arcane_blast);
     RegisterSpellScript(spell_mage_arcane_charge_clear);
     RegisterSpellScript(spell_mage_arcane_explosion);
+    RegisterSpellScript(spell_mage_arcane_missiles);
+    RegisterSpellScript(spell_mage_arcane_missiles_damage);
     RegisterSpellScript(spell_mage_blazing_barrier);
     RegisterAreaTriggerAI(areatrigger_mage_blizzard);
     RegisterSpellScript(spell_mage_blizzard_damage);
     RegisterSpellScript(spell_mage_burning_determination);
     RegisterSpellAndAuraScriptPair(spell_mage_cauterize, spell_mage_cauterize_AuraScript);
+    RegisterSpellScript(spell_mage_clearcasting);
     RegisterSpellScript(spell_mage_cold_snap);
     RegisterSpellScript(spell_mage_comet_storm);
     RegisterSpellScript(spell_mage_comet_storm_damage);
