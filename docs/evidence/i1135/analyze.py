@@ -1,4 +1,4 @@
-"""Item 1135 read of a slice bots-events.sqlite: analyze.py <sqlite> <run_id> [hall_seconds=600] [server_log] [healer_prefix=Mwhe] [tank_prefix=Mwt].
+"""Item 1135 read of a slice bots-events.sqlite: analyze.py <sqlite> <run_id> [hall_seconds=600] [server_log] [stack_samples|-] [healer_prefix=Mwhe] [tank_prefix=Mwt].
 Per party (the group the Mistweaver Monk healer entered map 34 with), over the window first map 34 entry + hall_seconds:
 (1) Group.wipe detected rows, deaths and the tank's fights; (2) healer mana at the end of the window and lowest (power_before of its casts);
 (3) per spell from Combat.heal.done: rows, effective healing, overheal %; (4) Renewing Mist 119611 ticks (on the tank / others);
@@ -6,14 +6,22 @@ Per party (the group the Mistweaver Monk healer entered map 34 with), over the w
 (6) Invigorating Mists 425804 rows: on party members, on non-party units, on a target without a 119611 tick of the same healer within 2.1 s;
 (7) Thunder Focus Tea 116680 casts and the intervals between them (cooldown 30 s, ChargeCategory 2294), and its consumptions (Server.log);
 (8) Mana Tea 115294 casts with the mana at the cast, and the ticks (Server.log `MonkMistweaver: Mana Tea 115294` lines: mana restored per
-tick, stacks consumed per channel) and the stacks gained (`Mana Tea 115867` lines)."""
+tick, stacks consumed per channel) and the stacks gained (`Mana Tea 115867` lines); the Combat.rotation.channel_cancel rows of 115294
+(overflow cut: mana above max - one tick; else the 50% rule) and the ticks that restored less than a full tick because mana was full;
+the 115867 stack samples (`.bots aura <healer> 115867` lines with an epoch second, run 6) give the time the stack sat at 20."""
 import sqlite3, json, sys, collections, statistics, re
 
 db = sqlite3.connect(f'file:{sys.argv[1]}?mode=ro', uri=True); RUN = int(sys.argv[2])
 HALL = int(sys.argv[3]) * 1000 if len(sys.argv) > 3 else 600000
 SLOG = sys.argv[4] if len(sys.argv) > 4 else None
-HPRE = sys.argv[5] if len(sys.argv) > 5 else 'Mwhe'
-TPRE = sys.argv[6] if len(sys.argv) > 6 else 'Mwt'
+SAMPLES = sys.argv[5] if len(sys.argv) > 5 and sys.argv[5] != '-' else None
+HPRE = sys.argv[6] if len(sys.argv) > 6 else 'Mwhe'
+TPRE = sys.argv[7] if len(sys.argv) > 7 else 'Mwt'
+samples = collections.defaultdict(list)   # healer -> [(t ms, stacks)]
+if SAMPLES:
+    for line in open(SAMPLES):
+        m = re.match(r'(\d+\.\d+) (\w+) aura 115867 (?:Mana Tea: present stacks (\d+)|: absent)', line)
+        if m: samples[m[2]].append((int(float(m[1]) * 1000), int(m[3]) if m[3] else 0))
 rows = db.execute("select e.t, b.name, e.feature, e.type, e.payload, e.map, e.id from event e join bot b using(guid) "
                   "where run_id=? order by e.t, e.id", (RUN,)).fetchall()
 _pc = {}
@@ -128,16 +136,36 @@ for h in HEALERS:
     tea = [r for r in casts if P(r).get('spell') == 115294]
     tea_pct = [pc(P(r)['power_before']) for r in tea if P(r).get('power_before') is not None]
     ticks = tea_ticks.get(h, [])
-    chan = []; n = 0
+    # channels: consecutive ticks whose stack count drops by one and whose mana continues from the previous tick (a cut channel
+    # leaves stacks, so the end of a channel is the next line that does not continue it)
+    chan = []; prev = None
     for amount, before, mxm, left in ticks:
-        n += 1
-        if left == 0: chan.append(n); n = 0
+        after = min(before + amount, mxm)
+        if prev and left == prev[1] - 1 and 0 <= before - prev[0] <= 60:
+            chan[-1] += 1
+        else:
+            chan.append(1)
+        prev = (after, left)
+    cancels = [r for r in win if r[1] == h and r[2] == 'rotation' and r[3] == 'channel_cancel' and P(r).get('spell') == 115294]
+    full_pct = 100 * (mx - 202) / mx if mx else 100
+    cut_overflow = sum(1 for r in cancels if P(r).get('mana', 0) > full_pct); cut_hp = len(cancels) - cut_overflow
+    short = [t for t in ticks if t[1] + t[0] > t[2]]
+    smp = [(t, n) for t, n in samples.get(h, []) if t0 <= t <= t1]
+    at20 = sum(b[0] - a[0] for a, b in zip(smp, smp[1:]) if a[1] >= 20) / 1000
+    span = (smp[-1][0] - smp[0][0]) / 1000 if len(smp) > 1 else 0
+    chan_s = len(ticks) * 0.5
+    print(f'      Mana Tea channels cut (Combat.rotation.channel_cancel 115294): {len(cancels)} (overflow, mana above {full_pct:.0f}%: {cut_overflow}; '
+          f'50% rule: {cut_hp}); ticks restoring less than a full tick (mana full): {len(short)}; global cooldowns spent on Mana Tea casts '
+          f'{len(tea)}, channel time {chan_s:.1f} s; 115867 at 20 stacks {at20:.0f} s of {span:.0f} s sampled ({len(smp)} samples, stacks '
+          f'min/median/max {min((n for _, n in smp), default="-")}/{statistics.median([n for _, n in smp]) if smp else "-"}/{max((n for _, n in smp), default="-")})')
+    pooled_extra = dict(cuts=len(cancels), cut_overflow=cut_overflow, cut_hp=cut_hp, short=len(short), at20=at20 if smp else None, chan_s=chan_s)
     print(f'  (8) Mana Tea 115294 casts {len(tea)} (mana at the cast % {tea_pct}); Server.log (whole run): ticks {len(ticks)} restoring '
           f'{sorted({t[0] for t in ticks})} each, {sum(t[0] for t in ticks)} total; stacks consumed per channel {chan}; stacks gained {tea_gain.get(h, 0)} '
           f'({tea_gain_lines.get(h, 0)} grants)')
     pooled.append(dict(h=h, tank=tank, spec=spec_of.get(tank), wipes=len(wipes), deaths=len(deaths), end=end, low=low, rm=len(rmt),
                        em_direct=len(em_direct), tft_heal=len(tft_heal), im=len(im), im_bad=len(nonparty) + len(no_rm), tft=len(tft_casts),
-                       tft_min_iv=min(iv) if iv else None, tea=len(tea), tea_ticks=len(ticks), viv_casts=ncast.get(116670, 0), viv_eff=viv['eff']))
+                       tft_min_iv=min(iv) if iv else None, tea=len(tea), tea_ticks=len(ticks), viv_casts=ncast.get(116670, 0), viv_eff=viv['eff'],
+                       **pooled_extra))
 
 print(f'\n== Mana Tea per-stack spend (Server.log): {sorted(per_stack)} mana')
 print('\n== per party (Done when: no Group.wipe detected row, healer mana at the end above 20%, lowest above 10%)')
@@ -150,6 +178,7 @@ for p in pooled:
 print('\n== pooled (median, worst) vs baseline slice-i1126 run 2 party 4')
 for k, worst, base in (('wipes', max, None), ('deaths', max, 'deaths'), ('end', min, 'end'), ('low', min, 'low'), ('rm', min, None),
                        ('em_direct', max, 'em_direct'), ('tft_heal', min, None), ('im_bad', max, None), ('tft_min_iv', min, None),
-                       ('tea', min, None), ('viv_casts', max, 'viv_casts'), ('viv_eff', min, 'viv_eff')):
+                       ('tea', min, None), ('tea_ticks', min, None), ('chan_s', max, None), ('cuts', max, None), ('cut_overflow', max, None),
+                       ('cut_hp', max, None), ('short', max, None), ('at20', max, None), ('viv_casts', max, 'viv_casts'), ('viv_eff', min, 'viv_eff')):
     v = [p[k] for p in pooled if p[k] is not None]
     if v: print(f'  {k}: {[round(x) for x in v]} median {statistics.median(v):.0f} worst {worst(v):.0f}' + (f' (baseline {BASE[base]})' if base else ''))
