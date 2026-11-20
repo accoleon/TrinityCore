@@ -1,0 +1,45 @@
+# Console reads (tools/observe/observe slice-i1126b console ".bots aura <bot> <spell>"), verbatim. Read-only form (no add/remove).
+# 195630 Elusive Brawler (aura 49 SPELL_AURA_MOD_DODGE_PERCENT, CumulativeAura 100), 117906 Mastery: Elusive Brawler
+# (eff0 = flat PointsIndex0 modifier on 195630, BonusCoefficient 0.924; eff1 = attack power %, coefficient 1.0),
+# 462854 Skyfury (aura 318 SPELL_AURA_MASTERY, base points 2), 114585 Mastery (aura 318, base points 8).
+
+## t = 1795154284 (494 s after entry, five shaman parties in fights)
+Ybmta aura 195630 Elusive Brawler: present stacks 100 remaining 7394ms caster Ybmta aura 195630 effects 0=900
+Ybmta aura 462854 Skyfury: present stacks 1 remaining 3126614ms caster Yrsha aura 462854 effects 0=2
+Ybmta aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Ybmta aura 117906 effects 0=9.239999771118164 1=10 2=0
+Ybmtb aura 195630 Elusive Brawler: present stacks 87 remaining 9940ms caster Ybmtb aura 195630 effects 0=783
+Ybmtb aura 462854 Skyfury: present stacks 1 remaining 3123067ms caster Yrshb aura 462854 effects 0=2
+Ybmtb aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Ybmtb aura 117906 effects 0=9.239999771118164 1=10 2=0
+Ybmtc aura 195630 Elusive Brawler: present stacks 100 remaining 9779ms caster Ybmtc aura 195630 effects 0=900
+Ybmtc aura 462854 Skyfury: present stacks 1 remaining 3119728ms caster Yrshc aura 462854 effects 0=2
+Ybmtc aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Ybmtc aura 117906 effects 0=9.239999771118164 1=10 2=0
+Ybmtd aura 195630 Elusive Brawler: present stacks 100 remaining 9357ms caster Ybmtd aura 195630 effects 0=900
+Ybmtd aura 462854 Skyfury: present stacks 1 remaining 3115769ms caster Yrshd aura 462854 effects 0=2
+Ybmtd aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Ybmtd aura 117906 effects 0=9.239999771118164 1=10 2=0
+Ybmte aura 195630 Elusive Brawler: present stacks 74 remaining 9809ms caster Ybmte aura 195630 effects 0=666
+Ybmte aura 462854 Skyfury: present stacks 1 remaining 3112423ms caster Yrshe aura 462854 effects 0=2
+Ybmte aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Ybmte aura 117906 effects 0=9.239999771118164 1=10 2=0
+
+## t = 1795154392 (window end)
+Ybmta aura 195630 Elusive Brawler: present stacks 100 remaining 6537ms caster Ybmta aura 195630 effects 0=900
+Ybmtb aura 195630 Elusive Brawler: present stacks 100 remaining 4442ms caster Ybmtb aura 195630 effects 0=900
+Ybmtc aura 195630 Elusive Brawler: present stacks 100 remaining 9017ms caster Ybmtc aura 195630 effects 0=900
+Ybmtd aura 195630 Elusive Brawler: present stacks 100 remaining 6840ms caster Ybmtd aura 195630 effects 0=900
+Ybmte aura 195630 Elusive Brawler: present stacks 38 remaining 9930ms caster Ybmte aura 195630 effects 0=342
+
+## control Ybmtf (Brewmaster 268, party with Holy Paladin Yhpala, no shaman): after `.bots spec Ybmtf 268`, before the finder
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Ybmtf
+aura 117906 effects 0=0 1=0 2=0
+aura 195630 effects 0=0
+aura 462854: absent
+## control in map 34, t = 1795154572 (after the finder role-set pass equipped the same 15 tank items)
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Ybmtf aura 117906 effects 0=0 1=0 2=0
+aura 195630 Elusive Brawler: present stacks 19 remaining 9307ms caster Ybmtf aura 195630 effects 0=0
+aura 462854: absent
+aura 114585 Mastery: present stacks 1 remaining -1ms caster Ybmtf aura 114585 effects 0=8
+Bot 'Ybmtf' (class 10, level 22) HasSpell(114585) = 1
+Bot 'Ybmtf' (class 10, level 22) HasSpell(117906) = 1
+## control, t = 1795154645 and t = 1795154800
+aura 195630 Elusive Brawler: present stacks 100 remaining 9870ms caster Ybmtf aura 195630 effects 0=0
+aura 195630 Elusive Brawler: present stacks 100 remaining 9780ms caster Ybmtf aura 195630 effects 0=0
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Ybmtf aura 117906 effects 0=0 1=0 2=0
