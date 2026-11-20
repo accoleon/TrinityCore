@@ -1,4 +1,4 @@
-"""Item 1135 read of a slice bots-events.sqlite: analyze.py <sqlite> <run_id> [hall_seconds=600] [server_log] [stack_samples|-] [healer_prefix=Mwhe] [tank_prefix=Mwt].
+"""Item 1135 read of a slice bots-events.sqlite: analyze.py <sqlite> <run_id> [hall_seconds=600] [server_log] [stack_samples|-] [healer_prefix=Mwhe] [tank_prefix=Mwt] [from_t_ms].
 Per party (the group the Mistweaver Monk healer entered map 34 with), over the window first map 34 entry + hall_seconds:
 (1) Group.wipe detected rows, deaths and the tank's fights; (2) healer mana at the end of the window and lowest (power_before of its casts);
 (3) per spell from Combat.heal.done: rows, effective healing, overheal %; (4) Renewing Mist 119611 ticks (on the tank / others);
@@ -17,6 +17,7 @@ SLOG = sys.argv[4] if len(sys.argv) > 4 else None
 SAMPLES = sys.argv[5] if len(sys.argv) > 5 and sys.argv[5] != '-' else None
 HPRE = sys.argv[6] if len(sys.argv) > 6 else 'Mwhe'
 TPRE = sys.argv[7] if len(sys.argv) > 7 else 'Mwt'
+FROM = int(sys.argv[8]) if len(sys.argv) > 8 else 0   # only map 34 entries at or after this t (ms): a second queue in one run_id
 samples = collections.defaultdict(list)   # healer -> [(t ms, stacks)]
 if SAMPLES:
     for line in open(SAMPLES):
@@ -39,7 +40,7 @@ def fmt(v, d=0): return '-' if v is None else f'{v:.{d}f}'
 
 first_enter = {}; members = collections.defaultdict(set); group_of = {}
 for r in rows:
-    if r[2] == 'run' and r[3] == 'enter' and P(r).get('group') and r[5] == 34:
+    if r[2] == 'run' and r[3] == 'enter' and P(r).get('group') and r[5] == 34 and r[0] >= FROM:
         g = P(r)['group']; first_enter.setdefault(g, r[0])
         if P(r).get('what') == 'member':
             members[g].add(r[1]); group_of.setdefault(r[1], g)
@@ -162,21 +163,65 @@ for h in HEALERS:
     print(f'  (8) Mana Tea 115294 casts {len(tea)} (mana at the cast % {tea_pct}); Server.log (whole run): ticks {len(ticks)} restoring '
           f'{sorted({t[0] for t in ticks})} each, {sum(t[0] for t in ticks)} total; stacks consumed per channel {chan}; stacks gained {tea_gain.get(h, 0)} '
           f'({tea_gain_lines.get(h, 0)} grants)')
+    # (9) fatal pulls: the tank's damage taken and healing received per second over each fight with a party death
+    # (heal rows on the tank from every source + the tank's health change from fight_end hp_from/hp_to); the Done-when counts
+    # a Group.wipe detected row only from a pull whose tank damage taken stays at or below 850/s.
+    tank_heals = [r for r in win if r[2] == 'heal' and r[3] == 'done' and P(r).get('target') == tank and r[5] == 34]
+    tmax = max((P(r)['target_max_hp'] for r in tank_heals), default=None)
+    fatal = []
+    for f in fights:
+        fd = [d for d in deaths if f['t0'] <= d[0] <= f['t1'] + 2000]
+        if not fd: continue
+        dur = max(1, (f['t1'] - f['t0']) / 1000)
+        hin = sum(P(r)['effective'] for r in tank_heals if f['t0'] <= r[0] <= f['t1'])
+        fe = next((r for r in win if r[1] == tank and r[2] == 'rotation' and r[3] == 'fight_end' and r[0] == f['t1']), None)
+        hpf = P(fe).get('hp_from') if fe else None; hpt = P(fe).get('hp_to') if fe else None
+        dmg = hin + ((hpf - hpt) / 100 * tmax if hpf is not None and hpt is not None and tmax else 0)
+        att = max([int(P(r)['attackers']) for r in win if r[1] == tank and f['t0'] <= r[0] <= f['t1'] and isinstance(P(r).get('attackers'), int)] or [0])
+        fatal.append((f, dur, dmg / dur, hin / dur, fd, att))
+        print(f'  (9) fatal pull {(f["t0"]-t0)/1000:.0f}-{(f["t1"]-t0)/1000:.0f}s ({f["result"]}): tank damage taken {dmg / dur:.0f}/s, healing received '
+              f'{hin / dur:.0f}/s ({"above" if dmg / dur > 850 else "at or below"} 850/s), attackers on the tank up to {att}; deaths '
+              + ', '.join(f'{d[1]}@{(d[0]-t0)/1000:.0f}s' for d in fd))
+    if not fatal: print('  (9) no fatal pull')
+    wipes_counted = sum(1 for w in wipes if not any(f['t0'] <= w[0] <= f['t1'] + 60000 and dps > 850 for f, _, dps, *_ in fatal))
+    # (10) the healer's posture, its distance to the tank at its casts on the tank (cast_distance), and the healing it received
+    pos = collections.Counter((P(r).get('what'), P(r).get('posture')) for r in win if r[1] == h and r[2] == 'spacing' and r[3] == 'posture')
+    dist = [P(r)['cast_distance'] for r in casts if P(r).get('target') == tank and P(r).get('cast_distance') is not None and r[3] == 'cast_verified']
+    recv = [r for r in win if r[2] == 'heal' and r[3] == 'done' and P(r).get('target') == h and r[5] == 34]
+    print(f'  (10) healer posture events {dict(pos)}; distance to the tank at its casts on the tank: median '
+          f'{statistics.median(dist) if dist else "-":.1f} yd, max {max(dist) if dist else "-":.1f} yd ({len(dist)} casts); healing received by the healer '
+          f'{sum(P(r)["effective"] for r in recv)} effective ({sum(P(r)["effective"] for r in recv if r[1] == h)} from itself)' if dist else
+          f'  (10) healer posture events {dict(pos)}; no verified cast on the tank with a distance')
+    # (11) Renewing Mist share of the global cooldowns; Invigorating Mists on the tank / the others
+    rm_casts = ncast.get(115151, 0); all_casts = sum(ncast.values())
+    imt = [r for r in im if P(r)['target'] == tank]; imo = [r for r in im if P(r)['target'] != tank]
+    print(f'  (11) Renewing Mist casts {rm_casts} of {all_casts} casts ({100 * rm_casts / all_casts if all_casts else 0:.0f}%); Invigorating Mists on the tank '
+          f'{sum(P(r)["effective"] for r in imt)} effective / {sum(P(r)["overheal"] for r in imt)} overheal, on the others '
+          f'{sum(P(r)["effective"] for r in imo)} / {sum(P(r)["overheal"] for r in imo)}')
+    # (12) Life Cocoon: each cast's target and its projected health (Combat.heal.cast rows)
+    lc = [r for r in win if r[1] == h and r[2] == 'heal' and r[3] == 'cast' and P(r).get('spell') == 116849]
+    print(f'  (12) Life Cocoon: ' + ('; '.join(f'{(r[0]-t0)/1000:.0f}s on {P(r)["target"]}{" (tank)" if P(r)["target"] == tank else ""} projected '
+          f'{P(r).get("projected_pct", 0):.0f}% (now {P(r).get("now_pct", 0):.0f}%, band {P(r).get("band_pct")})' for r in lc) or 'none'))
+    pooled_extra.update(wipes_counted=wipes_counted, rm_share=100 * rm_casts / all_casts if all_casts else None,
+                        im_tank_eff=sum(P(r)['effective'] for r in imt), im_tank_over=sum(P(r)['overheal'] for r in imt),
+                        im_other_eff=sum(P(r)['effective'] for r in imo), im_other_over=sum(P(r)['overheal'] for r in imo),
+                        dist=statistics.median(dist) if dist else None, recv=sum(P(r)['effective'] for r in recv))
     pooled.append(dict(h=h, tank=tank, spec=spec_of.get(tank), wipes=len(wipes), deaths=len(deaths), end=end, low=low, rm=len(rmt),
                        em_direct=len(em_direct), tft_heal=len(tft_heal), im=len(im), im_bad=len(nonparty) + len(no_rm), tft=len(tft_casts),
                        tft_min_iv=min(iv) if iv else None, tea=len(tea), tea_ticks=len(ticks), viv_casts=ncast.get(116670, 0), viv_eff=viv['eff'],
                        **pooled_extra))
 
 print(f'\n== Mana Tea per-stack spend (Server.log): {sorted(per_stack)} mana')
-print('\n== per party (Done when: no Group.wipe detected row, healer mana at the end above 20%, lowest above 10%)')
+print('\n== per party (Done when: no Group.wipe detected row from a pull whose tank damage taken stays at or below 850/s (section 9), healer mana at the end above 20%, lowest above 10%)')
 print('  healer  tank(spec)        wipes deaths mana end/low  pass  119611 ticks  124682 direct  274062  425804/bad  TFT casts/min interval  Mana Tea casts/ticks  Vivify casts/eff')
 for p in pooled:
-    ok = p['wipes'] == 0 and (p['end'] or 0) > 20 and (p['low'] or 0) > 10
+    ok = p['wipes_counted'] == 0 and (p['end'] or 0) > 20 and (p['low'] or 0) > 10
     print(f'  {p["h"]:7} {p["tank"]}({p["spec"]}) {p["wipes"]:5} {p["deaths"]:6} {fmt(p["end"])}%/{fmt(p["low"])}%   {"PASS" if ok else "FAIL"}  '
           f'{p["rm"]:12} {p["em_direct"]:14} {p["tft_heal"]:7} {p["im"]}/{p["im_bad"]}   {p["tft"]}/{fmt(p["tft_min_iv"])}s   {p["tea"]}/{p["tea_ticks"]}   '
           f'{p["viv_casts"]}/{p["viv_eff"]}')
 print('\n== pooled (median, worst) vs baseline slice-i1126 run 2 party 4')
-for k, worst, base in (('wipes', max, None), ('deaths', max, 'deaths'), ('end', min, 'end'), ('low', min, 'low'), ('rm', min, None),
+for k, worst, base in (('wipes', max, None), ('wipes_counted', max, None), ('rm_share', max, None), ('dist', max, None), ('recv', max, None),
+                       ('im_tank_eff', min, None), ('im_tank_over', max, None), ('im_other_eff', min, None), ('im_other_over', max, None), ('deaths', max, 'deaths'), ('end', min, 'end'), ('low', min, 'low'), ('rm', min, None),
                        ('em_direct', max, 'em_direct'), ('tft_heal', min, None), ('im_bad', max, None), ('tft_min_iv', min, None),
                        ('tea', min, None), ('tea_ticks', min, None), ('chan_s', max, None), ('cuts', max, None), ('cut_overflow', max, None),
                        ('cut_hp', max, None), ('short', max, None), ('at20', max, None), ('viv_casts', max, 'viv_casts'), ('viv_eff', min, 'viv_eff')):

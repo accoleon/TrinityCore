@@ -1,0 +1,188 @@
+== the Server.log Mana Tea tick lines give maximum mana [2250]
+== parties (healer, group, tank and its spec, members, first map 34 entry t)
+  Mwhea (spec None) Party-0-000000000002 tank Mwtbma (spec None) ['Mwhea', 'Mwmaga', 'Mwmagb', 'Mwmagc', 'Mwtbma'] 1795201887328
+  Mwheb (spec None) Party-0-000000000001 tank Mwtbmb (spec None) ['Mwheb', 'Mwmagd', 'Mwmage', 'Mwmagf', 'Mwtbmb'] 1795201887328
+  Mwhec (spec None) Party-0-000000000003 tank Mwtwar (spec None) ['Mwhec', 'Mwmagg', 'Mwmagh', 'Mwmagi', 'Mwtwar'] 1795201887203
+  Mwhed (spec None) Party-0-000000000004 tank Mwtpal (spec None) ['Mwhed', 'Mwmagj', 'Mwmagk', 'Mwmagl', 'Mwtpal'] 1795201887203
+  Mwhee (spec None) Party-0-000000000005 tank Mwtdru (spec None) ['Mwhee', 'Mwmagn', 'Mwmago', 'Mwmagp', 'Mwtdru'] 1795201887203
+  Mwhef (spec None) Party-0-000000000006 tank Mwtdek (spec None) ['Mwhef', 'Mwmagq', 'Mwmagr', 'Mwmags', 'Mwtdek'] 1795201887203
+
+== party of Mwhea Party-0-000000000002 tank Mwtbma (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 2; deaths: 29 (Mwtbma@20s, Mwhea@23s, Mwmagb@25s, Mwmagc@27s, Mwmaga@29s, Mwmaga@39s, Mwtbma@43s, Mwmagc@45s, Mwhea@52s, Mwmagb@53s, Mwmaga@57s, Mwmagc@60s, Mwmagb@66s, Mwmaga@68s, Mwmagc@80s, Mwtbma@80s, Mwhea@83s, Mwmaga@85s, Mwmagb@91s, Mwmagb@108s, Mwtbma@111s, Mwhea@113s, Mwmagc@120s, Mwmagc@136s, Mwhea@140s, Mwmagc@158s, Mwhea@177s, Mwtbma@218s, Mwmagc@236s); tank fights: 8 (2 won)
+  (2) healer mana: end of window 2120/2250 (94%), lowest 594 (26%)
+  (3) casts by the healer (cast_verified + cast_unverified): Vivify 155, Renewing Mist 25, Tiger Palm 12, Enveloping Mist 11, Thunder Focus Tea 9, Mana Tea 6, Rising Sun Kick 4, Life Cocoon 2
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %):
+      Vivify 116670 direct: 142, effective 76026, overheal 0%
+      Invigorating Mists 425804 direct: 151, effective 43544, overheal 7%
+      Enveloping Mist 124682 tick: 61, effective 8725, overheal 0%
+      Enveloping Mist (TFT) 274062 direct: 7, effective 5129, overheal 0%
+      Renewing Mist HoT 119611 tick: 276, effective 4013, overheal 5%
+  (4) Renewing Mist 119611 ticks 276 (on the tank 213, on others 63), effective 4013; 115151 casts 25; jumps (Server.log, whole run) 3
+  (5) Enveloping Mist casts 11; 124682 direct rows 0 (outside a Thunder Focus Tea window 0), 124682 ticks 61; 274062 rows 7 effective 5129 on {'Mwmagb': 1, 'Mwmaga': 1, 'Mwtbma': 5}
+  (6) Vivify casts 155, rows 142 effective 76026; Invigorating Mists 425804 rows 151 effective 43544: on non-party units 0, without a 119611 tick of the healer within 2.1 s 0
+  (7) Thunder Focus Tea casts 9, intervals s [48, 47, 31, 32, 30, 49, 32, 39]; consumed (Server.log, whole run) {115151: 1, 124682: 7}
+      Mana Tea channels cut (Combat.rotation.channel_cancel 115294): 6 (overflow, mana above 91%: 6; 50% rule: 0); ticks restoring less than a full tick (mana full): 0; global cooldowns spent on Mana Tea casts 6, channel time 7.0 s; 115867 at 20 stacks 0 s of 0 s sampled (0 samples, stacks min/median/max -/-/-)
+  (8) Mana Tea 115294 casts 6 (mana at the cast % [26, 74, 86, 89, 90, 90]); Server.log (whole run): ticks 14 restoring [202] each, 2828 total; stacks consumed per channel [7, 2, 1, 1, 1, 1, 1]; stacks gained 56 (55 grants)
+  (9) fatal pull 0-20s (died): tank damage taken 771/s, healing received 386/s (at or below 850/s), attackers on the tank up to 23; deaths Mwtbma@20s
+  (9) fatal pull 30-43s (died): tank damage taken 595/s, healing received 11/s (at or below 850/s), attackers on the tank up to 19; deaths Mwmaga@39s, Mwtbma@43s, Mwmagc@45s
+  (9) fatal pull 68-80s (died): tank damage taken 734/s, healing received 73/s (at or below 850/s), attackers on the tank up to 21; deaths Mwmagc@80s, Mwtbma@80s
+  (9) fatal pull 87-111s (died): tank damage taken 514/s, healing received 187/s (at or below 850/s), attackers on the tank up to 12; deaths Mwmagb@91s, Mwmagb@108s, Mwtbma@111s
+  (9) fatal pull 141-218s (died): tank damage taken 315/s, healing received 214/s (at or below 850/s), attackers on the tank up to 6; deaths Mwmagc@158s, Mwhea@177s, Mwtbma@218s
+  (9) fatal pull 233-394s (won): tank damage taken 275/s, healing received 270/s (at or below 850/s), attackers on the tank up to 6; deaths Mwmagc@236s
+  (10) healer posture events {('ranged', None): 39, ('healer_spot_none', 'healer'): 1, ('healer_spot', 'healer'): 2}; distance to the tank at its casts on the tank: median 1.7 yd, max 27.6 yd (94 casts); healing received by the healer 18613 effective (18613 from itself)
+  (11) Renewing Mist casts 25 of 224 casts (11%); Invigorating Mists on the tank 31745 effective / 87 overheal, on the others 11799 / 3386
+  (12) Life Cocoon: 1s on Mwhea projected 18% (now 65%, band 20); 126s on Mwmaga projected 16% (now 31%, band 20)
+
+== party of Mwheb Party-0-000000000001 tank Mwtbmb (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 1; deaths: 4 (Mwtbmb@27s, Mwheb@31s, Mwmagd@35s, Mwheb@52s); tank fights: 8 (6 won)
+  (2) healer mana: end of window 2250/2250 (100%), lowest 1676 (74%)
+  (3) casts by the healer (cast_verified + cast_unverified): Vivify 116, Renewing Mist 27, Enveloping Mist 7, Mana Tea 5, Thunder Focus Tea 3, 1231411 1, Life Cocoon 1
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %):
+      Vivify 116670 direct: 113, effective 83937, overheal 0%
+      Invigorating Mists 425804 direct: 114, effective 43951, overheal 20%
+      Enveloping Mist 124682 tick: 35, effective 6990, overheal 2%
+      Renewing Mist HoT 119611 tick: 303, effective 6959, overheal 3%
+      Enveloping Mist (TFT) 274062 direct: 3, effective 3245, overheal 0%
+  (4) Renewing Mist 119611 ticks 303 (on the tank 282, on others 21), effective 6959; 115151 casts 27; jumps (Server.log, whole run) 2
+  (5) Enveloping Mist casts 7; 124682 direct rows 0 (outside a Thunder Focus Tea window 0), 124682 ticks 35; 274062 rows 3 effective 3245 on {'Mwtbmb': 2, 'Mwmagf': 1}
+  (6) Vivify casts 116, rows 113 effective 83937; Invigorating Mists 425804 rows 114 effective 43951: on non-party units 0, without a 119611 tick of the healer within 2.1 s 0
+  (7) Thunder Focus Tea casts 3, intervals s [35, 33]; consumed (Server.log, whole run) {124682: 3}
+      Mana Tea channels cut (Combat.rotation.channel_cancel 115294): 5 (overflow, mana above 91%: 5; 50% rule: 0); ticks restoring less than a full tick (mana full): 0; global cooldowns spent on Mana Tea casts 5, channel time 2.5 s; 115867 at 20 stacks 0 s of 0 s sampled (0 samples, stacks min/median/max -/-/-)
+  (8) Mana Tea 115294 casts 5 (mana at the cast % [74, 90, 91, 90]); Server.log (whole run): ticks 5 restoring [202] each, 1010 total; stacks consumed per channel [2, 1, 1, 1]; stacks gained 46 (43 grants)
+  (9) fatal pull 0-27s (died): tank damage taken 879/s, healing received 651/s (above 850/s), attackers on the tank up to 15; deaths Mwtbmb@27s
+  (9) fatal pull 50-204s (won): tank damage taken 298/s, healing received 295/s (at or below 850/s), attackers on the tank up to 9; deaths Mwheb@52s
+  (10) healer posture events {('ranged', None): 56, ('healer_spot', 'healer'): 1}; distance to the tank at its casts on the tank: median 11.8 yd, max 18.8 yd (104 casts); healing received by the healer 5541 effective (5541 from itself)
+  (11) Renewing Mist casts 27 of 160 casts (17%); Invigorating Mists on the tank 40478 effective / 9272 overheal, on the others 3473 / 1816
+  (12) Life Cocoon: none
+
+== party of Mwhec Party-0-000000000003 tank Mwtwar (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 2; deaths: 19 (Mwmagi@17s, Mwtwar@23s, Mwhec@25s, Mwmagg@29s, Mwmagh@31s, Mwhec@37s, Mwmagg@40s, Mwhec@46s, Mwmagh@49s, Mwmagi@50s, Mwhec@59s, Mwmagg@62s, Mwtwar@75s, Mwhec@80s, Mwmagg@82s, Mwmagi@83s, Mwmagh@85s, Mwtwar@125s, Mwhec@133s); tank fights: 9 (5 won)
+  (2) healer mana: end of window 2118/2250 (94%), lowest 1380 (61%)
+  (3) casts by the healer (cast_verified + cast_unverified): Vivify 93, Renewing Mist 36, Spinning Crane Kick 20, Enveloping Mist 13, Thunder Focus Tea 8, Mana Tea 5, Life Cocoon 1, Rising Sun Kick 1
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %):
+      Vivify 116670 direct: 85, effective 59432, overheal 8%
+      Invigorating Mists 425804 direct: 98, effective 34366, overheal 27%
+      Enveloping Mist 124682 tick: 77, effective 15606, overheal 2%
+      Renewing Mist HoT 119611 tick: 355, effective 7945, overheal 8%
+      Enveloping Mist (TFT) 274062 direct: 7, effective 6851, overheal 7%
+  (4) Renewing Mist 119611 ticks 355 (on the tank 249, on others 106), effective 7945; 115151 casts 36; jumps (Server.log, whole run) 3
+  (5) Enveloping Mist casts 13; 124682 direct rows 0 (outside a Thunder Focus Tea window 0), 124682 ticks 77; 274062 rows 7 effective 6851 on {'Mwtwar': 6, 'Mwmagh': 1}
+  (6) Vivify casts 93, rows 85 effective 59432; Invigorating Mists 425804 rows 98 effective 34366: on non-party units 0, without a 119611 tick of the healer within 2.1 s 0
+  (7) Thunder Focus Tea casts 8, intervals s [31, 32, 35, 38, 30, 40, 118]; consumed (Server.log, whole run) {124682: 7, 115151: 1}
+      Mana Tea channels cut (Combat.rotation.channel_cancel 115294): 5 (overflow, mana above 91%: 5; 50% rule: 0); ticks restoring less than a full tick (mana full): 0; global cooldowns spent on Mana Tea casts 5, channel time 4.0 s; 115867 at 20 stacks 0 s of 0 s sampled (0 samples, stacks min/median/max -/-/-)
+  (8) Mana Tea 115294 casts 5 (mana at the cast % [82, 61, 89, 90, 87]); Server.log (whole run): ticks 8 restoring [202] each, 1616 total; stacks consumed per channel [1, 4, 1, 1, 1]; stacks gained 44 (40 grants)
+  (9) fatal pull 1-23s (died): tank damage taken 632/s, healing received 358/s (at or below 850/s), attackers on the tank up to 22; deaths Mwmagi@17s, Mwtwar@23s, Mwhec@25s
+  (9) fatal pull 51-75s (died): tank damage taken 701/s, healing received 393/s (at or below 850/s), attackers on the tank up to 18; deaths Mwhec@59s, Mwmagg@62s, Mwtwar@75s
+  (9) fatal pull 80-125s (died): tank damage taken 623/s, healing received 456/s (at or below 850/s), attackers on the tank up to 15; deaths Mwhec@80s, Mwmagg@82s, Mwmagi@83s, Mwmagh@85s, Mwtwar@125s
+  (10) healer posture events {('ranged', None): 49, ('healer_spot', 'healer'): 12}; distance to the tank at its casts on the tank: median 2.4 yd, max 24.7 yd (74 casts); healing received by the healer 10370 effective (10370 from itself)
+  (11) Renewing Mist casts 36 of 177 casts (20%); Invigorating Mists on the tank 24523 effective / 11384 overheal, on the others 9843 / 1377
+  (12) Life Cocoon: 78s on Mwmagi projected 11% (now 53%, band 20)
+
+== party of Mwhed Party-0-000000000004 tank Mwtpal (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 2 (Mwmagk@4s, Mwmagj@10s); tank fights: 8 (7 won)
+  (2) healer mana: end of window 2250/2250 (100%), lowest 964 (43%)
+  (3) casts by the healer (cast_verified + cast_unverified): Vivify 72, Renewing Mist 28, Spinning Crane Kick 12, Mana Tea 9, Enveloping Mist 5, Thunder Focus Tea 3, 1231411 1
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %):
+      Vivify 116670 direct: 71, effective 49920, overheal 8%
+      Invigorating Mists 425804 direct: 81, effective 21487, overheal 47%
+      Renewing Mist HoT 119611 tick: 322, effective 6911, overheal 12%
+      Enveloping Mist 124682 tick: 30, effective 5788, overheal 0%
+      Enveloping Mist (TFT) 274062 direct: 3, effective 3084, overheal 0%
+      1231418 1231418 tick: 2, effective 540, overheal 0%
+  (4) Renewing Mist 119611 ticks 322 (on the tank 287, on others 35), effective 6911; 115151 casts 28; jumps (Server.log, whole run) 3
+  (5) Enveloping Mist casts 5; 124682 direct rows 0 (outside a Thunder Focus Tea window 0), 124682 ticks 30; 274062 rows 3 effective 3084 on {'Mwtpal': 3}
+  (6) Vivify casts 72, rows 71 effective 49920; Invigorating Mists 425804 rows 81 effective 21487: on non-party units 0, without a 119611 tick of the healer within 2.1 s 0
+  (7) Thunder Focus Tea casts 3, intervals s [108, 92]; consumed (Server.log, whole run) {124682: 3}
+      Mana Tea channels cut (Combat.rotation.channel_cancel 115294): 4 (overflow, mana above 91%: 4; 50% rule: 0); ticks restoring less than a full tick (mana full): 0; global cooldowns spent on Mana Tea casts 9, channel time 3.5 s; 115867 at 20 stacks 0 s of 0 s sampled (0 samples, stacks min/median/max -/-/-)
+  (8) Mana Tea 115294 casts 9 (mana at the cast % [43, 49, 53, 65, 77, 88, 91, 90]); Server.log (whole run): ticks 7 restoring [202] each, 1414 total; stacks consumed per channel [1, 1, 1, 1, 1, 1, 1]; stacks gained 33 (31 grants)
+  (9) fatal pull 2-193s (won): tank damage taken 260/s, healing received 272/s (at or below 850/s), attackers on the tank up to 8; deaths Mwmagk@4s, Mwmagj@10s
+  (10) healer posture events {('ranged', None): 57, ('healer_spot', 'healer'): 5}; distance to the tank at its casts on the tank: median 7.5 yd, max 23.6 yd (74 casts); healing received by the healer 6323 effective (4401 from itself)
+  (11) Renewing Mist casts 28 of 130 casts (22%); Invigorating Mists on the tank 19193 effective / 15885 overheal, on the others 2294 / 3172
+  (12) Life Cocoon: none
+
+== party of Mwhee Party-0-000000000005 tank Mwtdru (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 2; deaths: 21 (Mwhee@2s, Mwtdru@9s, Mwmago@20s, Mwmagp@24s, Mwhee@31s, Mwmagn@34s, Mwtdru@38s, Mwmagn@44s, Mwmago@53s, Mwtdru@57s, Mwhee@59s, Mwmagp@61s, Mwmagn@66s, Mwmago@72s, Mwtdru@83s, Mwhee@88s, Mwmago@95s, Mwmagp@131s, Mwtdru@153s, Mwhee@158s, Mwmagn@166s); tank fights: 12 (6 won)
+  (2) healer mana: end of window 2250/2250 (100%), lowest 1338 (59%)
+  (3) casts by the healer (cast_verified + cast_unverified): Vivify 91, Renewing Mist 36, Enveloping Mist 11, Thunder Focus Tea 7, Mana Tea 5, Tiger Palm 4, Rising Sun Kick 3, Spinning Crane Kick 2, 1231411 1, Life Cocoon 1
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %):
+      Vivify 116670 direct: 84, effective 70078, overheal 3%
+      Invigorating Mists 425804 direct: 111, effective 41211, overheal 28%
+      Enveloping Mist 124682 tick: 55, effective 11202, overheal 0%
+      Renewing Mist HoT 119611 tick: 346, effective 7092, overheal 19%
+      Enveloping Mist (TFT) 274062 direct: 6, effective 6368, overheal 0%
+  (4) Renewing Mist 119611 ticks 346 (on the tank 235, on others 111), effective 7092; 115151 casts 36; jumps (Server.log, whole run) 7
+  (5) Enveloping Mist casts 11; 124682 direct rows 0 (outside a Thunder Focus Tea window 0), 124682 ticks 55; 274062 rows 6 effective 6368 on {'Mwmagn': 2, 'Mwtdru': 3, 'Mwhee': 1}
+  (6) Vivify casts 91, rows 84 effective 70078; Invigorating Mists 425804 rows 111 effective 41211: on non-party units 0, without a 119611 tick of the healer within 2.1 s 0
+  (7) Thunder Focus Tea casts 7, intervals s [30, 37, 31, 31, 30, 31]; consumed (Server.log, whole run) {124682: 6}
+      Mana Tea channels cut (Combat.rotation.channel_cancel 115294): 5 (overflow, mana above 91%: 4; 50% rule: 1); ticks restoring less than a full tick (mana full): 0; global cooldowns spent on Mana Tea casts 5, channel time 3.5 s; 115867 at 20 stacks 0 s of 0 s sampled (0 samples, stacks min/median/max -/-/-)
+  (8) Mana Tea 115294 casts 5 (mana at the cast % [59, 86, 86, 88, 89]); Server.log (whole run): ticks 7 restoring [202] each, 1414 total; stacks consumed per channel [3, 1, 1, 1, 1]; stacks gained 38 (38 grants)
+  (9) fatal pull 0-9s (died): tank damage taken 967/s, healing received 377/s (above 850/s), attackers on the tank up to 14; deaths Mwhee@2s, Mwtdru@9s
+  (9) fatal pull 26-38s (died): tank damage taken 1089/s, healing received 345/s (above 850/s), attackers on the tank up to 15; deaths Mwhee@31s, Mwmagn@34s, Mwtdru@38s
+  (9) fatal pull 45-57s (died): tank damage taken 685/s, healing received 2/s (at or below 850/s), attackers on the tank up to 16; deaths Mwmago@53s, Mwtdru@57s
+  (9) fatal pull 67-83s (died): tank damage taken 741/s, healing received 204/s (at or below 850/s), attackers on the tank up to 13; deaths Mwmago@72s, Mwtdru@83s
+  (9) fatal pull 91-153s (died): tank damage taken 853/s, healing received 714/s (above 850/s), attackers on the tank up to 11; deaths Mwmago@95s, Mwmagp@131s, Mwtdru@153s
+  (10) healer posture events {('ranged', None): 44}; distance to the tank at its casts on the tank: median 5.8 yd, max 20.5 yd (67 casts); healing received by the healer 14659 effective (14659 from itself)
+  (11) Renewing Mist casts 36 of 161 casts (22%); Invigorating Mists on the tank 26451 effective / 9025 overheal, on the others 14760 / 6864
+  (12) Life Cocoon: none
+
+== party of Mwhef Party-0-000000000006 tank Mwtdek (spec None) (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 2; deaths: 15 (Mwhef@0s, Mwmagq@8s, Mwmagr@10s, Mwtdek@12s, Mwmags@15s, Mwmagr@21s, Mwmagq@23s, Mwhef@32s, Mwtdek@46s, Mwhef@52s, Mwmags@58s, Mwmagq@60s, Mwhef@70s, Mwhef@89s, Mwmagr@95s); tank fights: 7 (4 won)
+  (2) healer mana: end of window 2250/2250 (100%), lowest 1894 (84%)
+  (3) casts by the healer (cast_verified + cast_unverified): Vivify 80, Renewing Mist 30, Thunder Focus Tea 6, Enveloping Mist 6, Mana Tea 6, Rising Sun Kick 3, Tiger Palm 3, Spinning Crane Kick 2, 1231411 1, Life Cocoon 1
+      Combat.heal.done by the healer (spell, kind, rows, effective, overheal %):
+      Vivify 116670 direct: 74, effective 52716, overheal 11%
+      Invigorating Mists 425804 direct: 81, effective 24625, overheal 39%
+      Enveloping Mist 124682 tick: 36, effective 7729, overheal 9%
+      Renewing Mist HoT 119611 tick: 315, effective 6683, overheal 14%
+      Enveloping Mist (TFT) 274062 direct: 3, effective 3096, overheal 0%
+  (4) Renewing Mist 119611 ticks 315 (on the tank 271, on others 44), effective 6683; 115151 casts 30; jumps (Server.log, whole run) 5
+  (5) Enveloping Mist casts 6; 124682 direct rows 0 (outside a Thunder Focus Tea window 0), 124682 ticks 36; 274062 rows 3 effective 3096 on {'Mwmags': 1, 'Mwmagr': 1, 'Mwtdek': 1}
+  (6) Vivify casts 80, rows 74 effective 52716; Invigorating Mists 425804 rows 81 effective 24625: on non-party units 0, without a 119611 tick of the healer within 2.1 s 0
+  (7) Thunder Focus Tea casts 6, intervals s [37, 32, 63, 100, 282]; consumed (Server.log, whole run) {124682: 3, 115151: 3}
+      Mana Tea channels cut (Combat.rotation.channel_cancel 115294): 6 (overflow, mana above 91%: 6; 50% rule: 0); ticks restoring less than a full tick (mana full): 0; global cooldowns spent on Mana Tea casts 6, channel time 2.0 s; 115867 at 20 stacks 0 s of 0 s sampled (0 samples, stacks min/median/max -/-/-)
+  (8) Mana Tea 115294 casts 6 (mana at the cast % [84, 88, 91, 90, 88]); Server.log (whole run): ticks 4 restoring [202] each, 808 total; stacks consumed per channel [1, 1, 1, 1]; stacks gained 34 (32 grants)
+  (9) fatal pull 0-12s (died): tank damage taken 633/s, healing received 0/s (at or below 850/s), attackers on the tank up to 16; deaths Mwhef@0s, Mwmagq@8s, Mwmagr@10s, Mwtdek@12s
+  (9) fatal pull 23-46s (died): tank damage taken 572/s, healing received 240/s (at or below 850/s), attackers on the tank up to 12; deaths Mwhef@32s, Mwtdek@46s
+  (9) fatal pull 64-237s (won): tank damage taken 342/s, healing received 342/s (at or below 850/s), attackers on the tank up to 1; deaths Mwhef@70s, Mwhef@89s, Mwmagr@95s
+  (10) healer posture events {('ranged', None): 39, ('healer_spot', 'healer'): 1}; distance to the tank at its casts on the tank: median 10.6 yd, max 20.5 yd (61 casts); healing received by the healer 15124 effective (15124 from itself)
+  (11) Renewing Mist casts 30 of 138 casts (22%); Invigorating Mists on the tank 18862 effective / 13809 overheal, on the others 5763 / 1609
+  (12) Life Cocoon: 62s on Mwmagr projected 5% (now 32%, band 20)
+
+== Mana Tea per-stack spend (Server.log): [220] mana
+
+== per party (Done when: no Group.wipe detected row from a pull whose tank damage taken stays at or below 850/s (section 9), healer mana at the end above 20%, lowest above 10%)
+  healer  tank(spec)        wipes deaths mana end/low  pass  119611 ticks  124682 direct  274062  425804/bad  TFT casts/min interval  Mana Tea casts/ticks  Vivify casts/eff
+  Mwhea   Mwtbma(None)     2     29 94%/26%   FAIL           276              0       7 151/0   9/30s   6/14   155/76026
+  Mwheb   Mwtbmb(None)     1      4 100%/74%   PASS           303              0       3 114/0   3/33s   5/5   116/83937
+  Mwhec   Mwtwar(None)     2     19 94%/61%   FAIL           355              0       7 98/0   8/30s   5/8   93/59432
+  Mwhed   Mwtpal(None)     0      2 100%/43%   PASS           322              0       3 81/0   3/92s   9/7   72/49920
+  Mwhee   Mwtdru(None)     2     21 100%/59%   PASS           346              0       6 111/0   7/30s   5/7   91/70078
+  Mwhef   Mwtdek(None)     2     15 100%/84%   FAIL           315              0       3 81/0   6/32s   6/4   80/52716
+
+== pooled (median, worst) vs baseline slice-i1126 run 2 party 4
+  wipes: [2, 1, 2, 0, 2, 2] median 2 worst 2
+  wipes_counted: [2, 0, 2, 0, 0, 2] median 1 worst 2
+  rm_share: [11, 17, 20, 22, 22, 22] median 21 worst 22
+  dist: [2, 12, 2, 8, 6, 11] median 7 worst 12
+  recv: [18613, 5541, 10370, 6323, 14659, 15124] median 12514 worst 18613
+  im_tank_eff: [31745, 40478, 24523, 19193, 26451, 18862] median 25487 worst 18862
+  im_tank_over: [87, 9272, 11384, 15885, 9025, 13809] median 10328 worst 15885
+  im_other_eff: [11799, 3473, 9843, 2294, 14760, 5763] median 7803 worst 2294
+  im_other_over: [3386, 1816, 1377, 3172, 6864, 1609] median 2494 worst 6864
+  deaths: [29, 4, 19, 2, 21, 15] median 17 worst 29 (baseline 4)
+  end: [94, 100, 94, 100, 100, 100] median 100 worst 94 (baseline 50)
+  low: [26, 74, 61, 43, 59, 84] median 60 worst 26 (baseline 1)
+  rm: [276, 303, 355, 322, 346, 315] median 318 worst 276
+  em_direct: [0, 0, 0, 0, 0, 0] median 0 worst 0 (baseline 149)
+  tft_heal: [7, 3, 7, 3, 6, 3] median 4 worst 3
+  im_bad: [0, 0, 0, 0, 0, 0] median 0 worst 0
+  tft_min_iv: [30, 33, 30, 92, 30, 32] median 31 worst 30
+  tea: [6, 5, 5, 9, 5, 6] median 6 worst 5
+  tea_ticks: [14, 5, 8, 7, 7, 4] median 7 worst 4
+  chan_s: [7, 2, 4, 4, 4, 2] median 4 worst 7
+  cuts: [6, 5, 5, 4, 5, 6] median 5 worst 6
+  cut_overflow: [6, 5, 5, 4, 4, 6] median 5 worst 6
+  cut_hp: [0, 0, 0, 0, 1, 0] median 0 worst 1
+  short: [0, 0, 0, 0, 0, 0] median 0 worst 0
+  viv_casts: [155, 116, 93, 72, 91, 80] median 92 worst 155 (baseline 112)
+  viv_eff: [76026, 83937, 59432, 49920, 70078, 52716] median 64755 worst 49920 (baseline 87000)
