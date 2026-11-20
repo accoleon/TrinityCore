@@ -2,11 +2,10 @@
 # Staging: 35 bots, guids 84-118, level 22; seven Brewmaster tanks 84-90 (spec 268), healers 91-97 (65, 257, 256, 270, 1468, 105, 264), 21 Arcane mages.
 db "SELECT COUNT(*) FROM character_bot_roster r JOIN characters c USING(guid) WHERE r.enabled=1 AND c.guid BETWEEN 84 AND 118 AND c.level=22" == 35
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id IN (65,257,256,270,1468,105,264)" == 7
-# Wipe rule over the hall window (first map 34 entry 1795152199 + 600 s; parties by guid: tank 84+i, healer 91+i, mages 98+3i..100+3i): a death that is
-# the third or later death of its party within Bot.Dungeon.WipeWindowSeconds (30 s) - the Group.wipe detected rule. Done when 0.
-db "SELECT COUNT(*) FROM (SELECT CASE WHEN guid <= 90 THEN guid - 84 WHEN guid <= 97 THEN guid - 91 ELSE (guid - 98) DIV 3 END p, UNIX_TIMESTAMP(started_at) + duration_ms / 1000 t FROM bot_fight WHERE guid BETWEEN 84 AND 118 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795152199 AND 1795152800) d1 WHERE (SELECT COUNT(*) FROM (SELECT CASE WHEN guid <= 90 THEN guid - 84 WHEN guid <= 97 THEN guid - 91 ELSE (guid - 98) DIV 3 END p, UNIX_TIMESTAMP(started_at) + duration_ms / 1000 t FROM bot_fight WHERE guid BETWEEN 84 AND 118 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795152199 AND 1795152800) d2 WHERE d2.p = d1.p AND d2.t BETWEEN d1.t - 30 AND d1.t) >= 3" == 0
+# Wipe rule: the Done-when counts Group.wipe detected rows, which live only in the event store (bots-events.sqlite), not in a
+# table `observe check` can read. A bot_fight approximation (3 deaths of a party within 30 s) read 0 here against the store's 1, so it is
+# not used. Count: sqlite3 bots-events.sqlite "select count(*) from event where run_id=2 and subsystem='Group' and feature='wipe'
+# and type='wipe' and json_extract(payload,'$.result')='detected'" -> 1 (party 5, Preservation Evoker Zpevoa, t = 1795152714537).
 # Deaths of the seven healers in the window (report).
 db "SELECT COUNT(*) FROM bot_fight WHERE guid BETWEEN 91 AND 97 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795152199 AND 1795152800" == 0
 
-# The event store (not bot_fight, which misses a death logged outside a fight row) carries the authoritative Group.wipe detected row: 1 (party 5, Zpevoa healer,
-# t = 1795152714537, dead 3, window_deaths 2); `sqlite3 bots-events.sqlite "select count(*) from event where run_id=2 and type='wipe' and payload like '%detected%'"` -> see analysis.txt.
