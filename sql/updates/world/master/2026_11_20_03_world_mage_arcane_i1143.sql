@@ -1,7 +1,7 @@
 -- Item 1143: Arcane Mage spell scripts (src/server/scripts/Spells/spell_mage.cpp).
 -- Clearcasting 79684: Arcane Blast / Arcane Barrage / Arcane Explosion / Arcane Missiles / Touch of the Magi / Arcane Orb /
 -- Supernova casts roll effect 1's percent and grant Clearcasting 263725 (Arcane Missiles' caster aura).
--- Arcane Missiles 5143: one Arcane Missiles 7268 wave as the channel lands and on each 625 ms tick (5 waves); 7268's
+-- Arcane Missiles 5143: one Arcane Missiles 7268 wave on each tick of effect 0 (5 waves: the initial-period tick + 4); 7268's
 -- splash effect only with Aether Attunement 453600 or Overpowered Missiles 1277009.
 -- Arcane Blast 30451: the Bot.Debug.SpellHits Arcane Charge read (Arcane Barrage 44425 already carries its script).
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_mage_clearcasting', 'spell_mage_arcane_missiles',
