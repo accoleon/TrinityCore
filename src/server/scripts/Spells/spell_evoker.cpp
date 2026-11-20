@@ -713,7 +713,9 @@ class spell_evo_echo_consume : public SpellScript
     void Register() override
     {
         AfterHit += SpellHitFn(spell_evo_echo_consume::ConsumeEcho);
-        CalcHealing += SpellCalcHealingFn(spell_evo_echo_consume::EchoCopyHealing);
+        // Only the re-cast heals (Living Flame, Verdant Embrace) carry the marker; Reversion has no direct heal effect.
+        if (m_scriptSpellId != SPELL_EVOKER_REVERSION && m_scriptSpellId != SPELL_EVOKER_DREAM_BREATH_HEAL)
+            CalcHealing += SpellCalcHealingFn(spell_evo_echo_consume::EchoCopyHealing);
     }
 };
 
