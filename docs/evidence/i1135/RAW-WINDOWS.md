@@ -18,3 +18,22 @@ healers Mwhea..Mwhef 87-92 (Mistweaver 270). Gear: the finder role-set pass, no 
 `python3 -I analyze.py <sqlite> 4 600 <Server.log>` produces `analysis.txt` (hall window = 600 s from each party's first map 34 entry).
 Server.log is the whole boot (the run's only boot; its `MonkMistweaver:` lines carry no timestamp and are counted over the boot).
 Bots.log starts at the `reload config` (17:45:39 UTC) and ends after the window (saveall at about 17:58 UTC).
+
+## Run 6 (the Mana Tea follow-up; analysis.txt and acceptance.out; run 4's are analysis-run4.txt and acceptance-run4.out)
+
+Archived under `stacks/evidence-archive-2026-11-20/docs/evidence/i1135/run6/`:
+
+| file | md5 |
+|---|---|
+| bots-events.sqlite | 0bbd9bf11fccafcb5dc7c86d0706133b |
+| Bots.log | a343a21ad14e802a9b4de902b14fab8e |
+| Server.log | f88ae738c96626e5d13f6b0df8d314f4 |
+| tea-stacks.txt | e8ee6bdbbdc2fd3bf3152799566d78d1 |
+
+Run is `run_id = 6` (build 3792d4c14bb6+ = slice commit 3792d4c14b + the in-combat cancel_channel change committed unchanged as 5325d2c3e6;
+the rotation migration re-applied with the Mana Tea one-stack start and overflow / 50% cut rows). The same 30 bots; the queue state survived
+the restart, so at boot (18:38:36 UTC) the parties re-entered fresh map 34 instances (`finder queue` rows `seat_adopted`, "login after a
+shutdown that kept the seat"): four parties at t = 1795199927606..647, the two Brewmaster parties re-formed (groups 7 and 8) and entered at
+1795199987721. `python3 -I analyze.py <sqlite> 6 600 <Server.log> <tea-stacks.txt>` produces `analysis.txt`. `tea-stacks.txt` samples each
+healer's 115867 stacks with `.bots aura <healer> 115867` (one line per healer about every 7 s) from 1795200046 to 1795200530: it misses
+each party's first 60-120 s and the Brewmaster parties' last 58 s. Server.log and Bots.log are this boot only.

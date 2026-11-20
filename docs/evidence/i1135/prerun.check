@@ -1,8 +1,8 @@
-# item 1135 pre-run: migrations applied, the native/270 rotation row loaded (effect_value Mana Tea row), the 30 level-22 roster bots, six Mistweaver healers online.
+# item 1135 pre-run (run 2 of the item, the Mana Tea one-stack start and overflow/50% cut rows): migrations applied, the native/270 rotation row loaded, the 30 level-22 roster bots, six Mistweaver healers online.
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_20_02_world_monk_mistweaver_i1135.sql'" == 1
 db "SELECT COUNT(*) FROM updates WHERE name='2026_11_20_01_characters_bot_rotation_i1135.sql'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_monk_renewing_mist','spell_monk_renewing_mist_hot','spell_monk_enveloping_mist','spell_monk_enveloping_mist_area','spell_monk_thunder_focus_tea','spell_monk_mana_tea_passive','spell_monk_mana_tea_channel','spell_monk_invigorating_mists','spell_monk_invigorating_mists_heal')" == 10
 db world "SELECT COUNT(*) FROM spell_proc WHERE (SpellId=116680 AND SpellPhaseMask=4 AND AttributesMask=16) OR (SpellId=115869 AND SpellPhaseMask=1)" == 2
-db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=270 AND rotation LIKE '%max_power(0) - power(0) >= aura_stacks(115867) * effect_value(115294, 0)%' AND rotation LIKE '%has_aura(115294) and any(party_members, hp_pct <= 50) -> cancel_channel%'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=270 AND rotation LIKE '%aura_stacks(115867) >= 1 and max_power(0) - power(0) >= effect_value(115294, 0) and not any(party_members, hp_pct <= 60) -> cast 115294 self%' AND rotation LIKE '%has_aura(115294) and (max_power(0) - power(0) < effect_value(115294, 0) or any(party_members, hp_pct <= 50)) -> cancel_channel%'" == 1
 db "SELECT COUNT(*) FROM character_bot_roster r JOIN characters c USING(guid) WHERE r.enabled=1 AND c.name LIKE 'Mw%' AND c.level=22" == 30
 db "SELECT COUNT(*) FROM characters WHERE name LIKE 'Mwhe%' AND class=10 AND online=1" == 6
