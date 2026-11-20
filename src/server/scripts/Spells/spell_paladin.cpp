@@ -151,6 +151,7 @@ enum PaladinSpells
     SPELL_PALADIN_SEAL_OF_RIGHTEOUSNESS          = 25742,
     SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS_ARMOR  = 132403,
     SPELL_PALADIN_SHIELD_OF_THE_RIGHTEOUS        = 53600,
+    SPELL_PALADIN_HOLY_SHIELD_OF_THE_RIGHTEOUS_MANA = 1270617,
     SPELL_PALADIN_WORD_OF_GLORY                  = 85673,
     SPELL_PALADIN_FAITHS_ARMOR_BUFF              = 379017,
     SPELL_PALADIN_SHIELD_OF_VENGEANCE_DAMAGE     = 184689,
@@ -3052,6 +3053,32 @@ class spell_pal_shield_of_the_righteous : public SpellScript
     }
 };
 
+// 415091 - Shield of the Righteous (Holy): returns mana through 1270617 (ENERGIZE mana, scaling class -2), once per cast
+class spell_pal_holy_shield_of_the_righteous : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_HOLY_SHIELD_OF_THE_RIGHTEOUS_MANA });
+    }
+
+    void ReturnMana()
+    {
+        Unit* caster = GetCaster();
+        int32 const before = caster->GetPower(POWER_MANA);
+        // the client effect resolves through ScalingClass -2 (the Consumable column, about 6 percent of a level 22 pool); retail returns 1.5 percent of maximum mana
+        int32 const amount = CalculatePct(caster->GetMaxPower(POWER_MANA), 1.5f);
+        SpellCastResult const result = caster->CastSpell(caster, SPELL_PALADIN_HOLY_SHIELD_OF_THE_RIGHTEOUS_MANA, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(amount));
+        TC_LOG_DEBUG("spells.paladin", "Shield of the Righteous 415091 mana: caster {} cast 1270617 for {} result {} mana {} -> {} (max {}, {:.2f}% of max)",
+            caster->GetName(), amount, uint32(result), before, caster->GetPower(POWER_MANA), caster->GetMaxPower(POWER_MANA),
+            caster->GetMaxPower(POWER_MANA) ? 100.0f * float(caster->GetPower(POWER_MANA) - before) / float(caster->GetMaxPower(POWER_MANA)) : 0.0f);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_holy_shield_of_the_righteous::ReturnMana);
+    }
+};
+
 // 184662 - Shield of Vengeance
 class spell_pal_shield_of_vengeance : public AuraScript
 {
@@ -3711,6 +3738,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_sanctification_buff);
     RegisterSpellScript(spell_pal_selfless_healer);
     RegisterSpellScript(spell_pal_shield_of_the_righteous);
+    RegisterSpellScript(spell_pal_holy_shield_of_the_righteous);
     RegisterSpellScript(spell_pal_shield_of_vengeance);
     RegisterSpellScript(spell_pal_steed_of_liberty);
     RegisterSpellScript(spell_pal_lead_the_charge);
