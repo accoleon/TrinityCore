@@ -20,3 +20,14 @@ Archived under `stacks/evidence-archive-2026-11-19/docs/evidence/i1129/run2/`:
 | Server.log | 8d251f699e89c24200145b2378630829 |
 
 `analyze.py <sqlite> 6 600` gives `analysis-run2.txt` (its wipe lines repeat the first death of the party for each wipe); `sotr_mana.py Server.log` gives `sotr_mana.txt`.
+
+## Run 3 (1270617 at its own client value, Holy Light rows at 75/30 and 60/40; run_id 8)
+
+Archived under `stacks/evidence-archive-2026-11-19/docs/evidence/i1129/run3/`:
+
+| file | md5 |
+|---|---|
+| bots-events.sqlite | 3edb75c7b441868b14a867f552e5df3d |
+| Server.log | aa11ea271c336b001e8d7c8f6cb65d5d |
+
+`analyze.py <sqlite> 8 600` gives `analysis-run3.txt`; `sotr_mana.py Server.log` gives `sotr_mana-run3.txt`. Run 2's `sotr_mana.txt` was produced by the earlier script version (it printed the requested 33).

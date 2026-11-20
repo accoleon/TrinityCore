@@ -3065,11 +3065,12 @@ class spell_pal_holy_shield_of_the_righteous : public SpellScript
     {
         Unit* caster = GetCaster();
         int32 const before = caster->GetPower(POWER_MANA);
-        // the client effect resolves through ScalingClass -2 (the Consumable column, about 6 percent of a level 22 pool); retail returns 1.5 percent of maximum mana
-        int32 const amount = CalculatePct(caster->GetMaxPower(POWER_MANA), 1.5f);
-        SpellCastResult const result = caster->CastSpell(caster, SPELL_PALADIN_HOLY_SHIELD_OF_THE_RIGHTEOUS_MANA, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(amount));
-        TC_LOG_DEBUG("spells.paladin", "Shield of the Righteous 415091 mana: caster {} cast 1270617 for {} result {} mana {} -> {} (max {}, {:.2f}% of max)",
-            caster->GetName(), amount, uint32(result), before, caster->GetPower(POWER_MANA), caster->GetMaxPower(POWER_MANA),
+        // 1270617 keeps its own client value: ScalingClass -2 reads the Consumable column of SpellScaling (7000 at level 22,
+        // 225000 at level 90) times Coefficient 0.02, so 140 mana at level 22 and 4500 at level 90 (retail's 1.5 percent is the
+        // maximum-level ratio)
+        SpellCastResult const result = caster->CastSpell(caster, SPELL_PALADIN_HOLY_SHIELD_OF_THE_RIGHTEOUS_MANA, TRIGGERED_FULL_MASK);
+        TC_LOG_DEBUG("spells.paladin", "Shield of the Righteous 415091 mana: caster {} cast 1270617 result {} mana {} -> {} (max {}, {:.2f}% of max)",
+            caster->GetName(), uint32(result), before, caster->GetPower(POWER_MANA), caster->GetMaxPower(POWER_MANA),
             caster->GetMaxPower(POWER_MANA) ? 100.0f * float(caster->GetPower(POWER_MANA) - before) / float(caster->GetMaxPower(POWER_MANA)) : 0.0f);
     }
 
