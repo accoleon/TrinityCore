@@ -1,0 +1,13 @@
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_20_02_world
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_20_01_chara
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='nat
+PASS  6  db  30 == 30  SELECT COUNT(*) FROM character_bot_roster r JOIN characters 
+PASS  10  db  0 == 0  SELECT COUNT(*) FROM (SELECT CASE WHEN guid = 93 THEN 5 WHEN
+PASS  13  db  4 <= 4  SELECT COUNT(*) FROM bot_fight WHERE guid BETWEEN 87 AND 92 
+PASS  14  db  7 <= 7  SELECT COUNT(*) FROM bot_fight WHERE guid BETWEEN 64 AND 93 
+PASS  17  log  192 > 0  MonkMistweaver: Renewing Mist 119611 of Mwhe\w+ jumps
+PASS  18  log  36 > 0  MonkMistweaver: Thunder Focus Tea 116680 of Mwhe\w+ consumed
+PASS  19  log  307 > 0  MonkMistweaver: Mana Tea 115867 of Mwhe\w+ \+[12] \(per 220 
+PASS  20  log  13 > 0  MonkMistweaver: Mana Tea 115294 of Mwhe\w+ restores 202 mana
+PASS  21  log  0 == 0  spell_monk_(renewing|enveloping|thunder|mana_tea|invigoratin
+check: 12 passed, 0 failed
