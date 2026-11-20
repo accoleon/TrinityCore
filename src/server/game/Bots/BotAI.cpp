@@ -876,6 +876,75 @@ void BotAI::NoteKill(Player* bot, Unit* attacker)
     k.Instance = bot->GetMap() && bot->GetMap()->IsDungeon();
 }
 
+namespace
+{
+    /// Item 1130: the bot a heal or a hit is credited to - the unit itself, or the player owning the pet, guardian or
+    /// totem that landed it - when that player is a bot; nullptr otherwise (a real player, a creature, no unit).
+    Player* CreditedBot(Unit* unit)
+    {
+        if (!unit)
+            return nullptr;
+        Player* const player = unit->GetCharmerOrOwnerPlayerOrPlayerItself();
+        if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
+            return nullptr;
+        return player;
+    }
+}
+
+void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
+{
+    if (!sBotEventLog->Enabled())
+        return;
+    Unit* const healer = healInfo.GetHealer();
+    Unit* const target = healInfo.GetTarget();
+    Player* const bot = CreditedBot(healer);
+    if (!bot || !target)
+        return;
+    // `amount` is the heal as rolled (crit and modifiers in, before the heal absorb); the absorb takes its part first,
+    // `effective` is the health the target gained and the rest is overheal.
+    uint32 const amount = healInfo.GetOriginalHeal();
+    uint32 const absorbed = healInfo.GetAbsorb();
+    uint32 const effective = healInfo.GetEffectiveHeal();
+    uint32 const landed = amount > absorbed ? amount - absorbed : 0;
+    uint32 const overheal = landed > effective ? landed - effective : 0;
+    BotEvent ev("Combat", "heal", "done");
+    ev.Bot(bot).UInt("spell", healInfo.GetSpellInfo() ? healInfo.GetSpellInfo()->Id : 0)
+        .Str("target", target->GetName()).Str("target_guid", target->GetGUID().ToString()).UInt("target_entry", target->GetEntry())
+        .UInt("amount", amount).UInt("effective", effective).UInt("overheal", overheal).UInt("absorbed", absorbed)
+        .Bool("crit", crit).Bool("periodic", periodic)
+        .UInt("target_hp", target->GetHealth()).UInt("target_max_hp", target->GetMaxHealth()).Real("target_hp_pct", target->GetHealthPct());
+    if (healer != bot)
+        ev.Str("source", healer->GetName()).UInt("source_entry", healer->GetEntry());
+    ev.Emit();
+}
+
+void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed)
+{
+    if (!sBotEventLog->Enabled() || !victim)
+        return;
+    Player* const bot = CreditedBot(attacker);
+    if (!bot)
+        return;
+    ChrSpecializationEntry const* const spec = bot->GetPrimarySpecializationEntry();
+    if (!spec || spec->GetRole() != ChrSpecializationRole::Healer)
+        return;
+    char const* kind = "melee";
+    switch (DamageEffectType(damageType))
+    {
+        case SPELL_DIRECT_DAMAGE: kind = "spell"; break;
+        case DOT: kind = "periodic"; break;
+        case DIRECT_DAMAGE: kind = spellInfo ? "spell" : "melee"; break;
+        default: kind = "other"; break;
+    }
+    BotEvent ev("Combat", "damage", "done");
+    ev.Bot(bot).UInt("spell", spellInfo ? spellInfo->Id : 0).Str("target", victim->GetName())
+        .Str("target_guid", victim->GetGUID().ToString()).UInt("target_entry", victim->GetEntry())
+        .UInt("amount", amount).Str("kind", kind).Bool("killed", killed);
+    if (attacker != bot)
+        ev.Str("source", attacker->GetName()).UInt("source_entry", attacker->GetEntry());
+    ev.Emit();
+}
+
 void BotAI::NoteEnvironmental(Player* bot, uint32 type, uint32 damage)
 {
     if (!bot)
