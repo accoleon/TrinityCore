@@ -362,6 +362,11 @@ public:
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = GetSpell()
         });
+        if (_buffId == SPELL_EVOKER_PRESERVATION_ESSENCE_BURST_BUFF)
+            if (Player* bot = GetCaster()->ToPlayer())
+                if (bot->GetSession() && bot->GetSession()->IsBotSession())
+                    BotEvent("Combat", "proc", "essence_burst").Bot(bot).Str("what", "gained").UInt("spell", GetSpellInfo()->Id)
+                        .UInt("buff", _buffId).Bool("up", GetCaster()->HasAura(_buffId)).Emit();
     }
 
     void Register() override
@@ -372,6 +377,68 @@ public:
     uint32 _talentAuraId;
     SpellEffIndex _chanceEffect;
     uint32 _buffId;
+};
+
+// 369299 Essence Burst (Preservation) - the buff
+// Item 1136: one Combat.proc.essence_burst row per removal for a bot: `consumed` when the cast it discounted dropped its one
+// charge (spell_proc 369299, PROC_ATTR_REQ_SPELLMOD), `expired` at the end of its 15 s, else the remove mode.
+class spell_evo_preservation_essence_burst_buff : public AuraScript
+{
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Player* bot = GetTarget()->ToPlayer();
+        if (!bot || !bot->GetSession() || !bot->GetSession()->IsBotSession())
+            return;
+        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
+        char const* what = removeMode == AURA_REMOVE_BY_DEFAULT ? "consumed" : removeMode == AURA_REMOVE_BY_EXPIRE ? "expired" : "removed";
+        BotEvent("Combat", "proc", "essence_burst").Bot(bot).Str("what", what).UInt("buff", GetId()).UInt("remove_mode", uint32(removeMode)).Emit();
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_evo_preservation_essence_burst_buff::AfterRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 364343 Echo (Green)
+// Item 1136: Essence Burst 369299 EFFECT_2 adds 35% to Echo's EFFECT_1 (the copy percent, 70 -> 94). The buff's one charge drops at
+// the cast phase (spell_proc 369299), before the Echo lands and its aura computes EFFECT_1, so the modifier is gone by then. The
+// percent is read before the cast and applied to the landed Echo aura.
+class spell_evo_echo : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 }, { SPELL_EVOKER_PRESERVATION_ESSENCE_BURST_BUFF, EFFECT_2 } });
+    }
+
+    void ReadEssenceBurst()
+    {
+        if (AuraEffect const* burst = GetCaster()->GetAuraEffect(SPELL_EVOKER_PRESERVATION_ESSENCE_BURST_BUFF, EFFECT_2))
+            if (GetSpell()->m_appliedMods.contains(burst->GetBase()))
+                _bonusPct = burst->GetAmountAsInt();
+    }
+
+    void ApplyEssenceBurst() const
+    {
+        if (!_bonusPct)
+            return;
+        Aura* echo = GetHitAura();
+        AuraEffect* copyPct = echo ? echo->GetEffect(EFFECT_1) : nullptr;
+        if (!copyPct)
+            return;
+        int32 const base = GetEffectInfo(EFFECT_1).CalcValueAsInt(GetCaster());
+        int32 const boosted = base + CalculatePct(base, _bonusPct);
+        if (copyPct->GetAmountAsInt() < boosted)
+            copyPct->ChangeAmount(boosted);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_evo_echo::ReadEssenceBurst);
+        AfterHit += SpellHitFn(spell_evo_echo::ApplyEssenceBurst);
+    }
+
+    int32 _bonusPct = 0;
 };
 
 // Item 516: the three empower spells that had no script. DB2 gives them only a dummy effect + dummy
@@ -1345,7 +1412,9 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_dream_breath);
     RegisterSpellScript(spell_evo_dream_breath_heal);
     RegisterSpellAndAuraScriptPair(spell_evo_dream_breath_echo, spell_evo_dream_breath_echo_aura);
+    RegisterSpellScript(spell_evo_echo);
     RegisterSpellScript(spell_evo_echo_consume);
+    RegisterSpellScript(spell_evo_preservation_essence_burst_buff);
     RegisterSpellScript(spell_evo_reversion);
     RegisterSpellScript(spell_evo_emerald_blossom_heal);
     RegisterSpellScript(spell_evo_eternity_surge);

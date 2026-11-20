@@ -24,7 +24,7 @@
       in fights: healer effective 52185 = 93 HP/s, overheal 24%; tank (max hp 7446) healing received 104 HP/s vs damage taken 111 HP/s
   (5) Dream Breath casts 2 (release rank {1: 2}); 355941 direct 10 rows (10 on players, 0 on creatures) effective 210, periodic 80 rows effective 1468; per cast: targets [5, 5], party members hit [5, 5], ticks per target [8.0, 8.0]
   (6) Living Flame casts 75: heal rows 13 (overheal 45%, on the healer itself above 90% 0), damage rows 361500 54 (68289 damage); healer damage by spell: Living Flame damage 68289, Disintegrate 46103, Azure Strike 1257, melee 797
-  (7) Essence Burst 369299 (estimated): Echo casts read free 39, paid 0 (next cast within 4 s); Disintegrate casts 19
+  (7) Essence Burst 369299: no Combat.proc.essence_burst rows in this run (the rows exist from build cafb19eeaa+); Disintegrate casts 19; Echo copies at the Essence Burst percent (pct > 70) 0
   (8) damage casts (verified on an enemy) 22, with a member seen at or below 90% within 3 s before: 0
 
 == party of Qpevob Party-0-000000000002 tank Qtpal (spec None) (window 600 s from the first map 34 entry)
@@ -47,7 +47,7 @@
       in fights: healer effective 77858 = 141 HP/s, overheal 26%; tank (max hp 6978) healing received 157 HP/s vs damage taken 165 HP/s
   (5) Dream Breath casts 4 (release rank {1: 4}); 355941 direct 17 rows (17 on players, 0 on creatures) effective 315, periodic 136 rows effective 1878; per cast: targets [5, 5, 2, 5], party members hit [5, 5, 2, 5], ticks per target [8.0, 8.0, 8.0, 8.0]
   (6) Living Flame casts 87: heal rows 34 (overheal 38%, on the healer itself above 90% 0), damage rows 361500 63 (70020 damage); healer damage by spell: Living Flame damage 70020, Disintegrate 41312, melee 603
-  (7) Essence Burst 369299 (estimated): Echo casts read free 53, paid 0 (next cast within 4 s); Disintegrate casts 19
+  (7) Essence Burst 369299: no Combat.proc.essence_burst rows in this run (the rows exist from build cafb19eeaa+); Disintegrate casts 19; Echo copies at the Essence Burst percent (pct > 70) 0
   (8) damage casts (verified on an enemy) 19, with a member seen at or below 90% within 3 s before: 0
 
 == party of Qpevoc Party-0-000000000003 tank Qtdru (spec None) (window 600 s from the first map 34 entry)
@@ -70,7 +70,7 @@
       in fights: healer effective 90296 = 170 HP/s, overheal 25%; tank (max hp 8581) healing received 164 HP/s vs damage taken 180 HP/s
   (5) Dream Breath casts 6 (release rank {1: 6}); 355941 direct 30 rows (30 on players, 0 on creatures) effective 672, periodic 240 rows effective 3439; per cast: targets [5, 5, 5, 5, 5, 5], party members hit [5, 5, 5, 5, 5, 5], ticks per target [8.0, 8.0, 8.0, 8.0, 8.0, 8.0]
   (6) Living Flame casts 70: heal rows 37 (overheal 29%, on the healer itself above 90% 0), damage rows 361500 44 (53658 damage); healer damage by spell: Living Flame damage 53658, Disintegrate 32422, melee 590
-  (7) Essence Burst 369299 (estimated): Echo casts read free 54, paid 0 (next cast within 4 s); Disintegrate casts 14
+  (7) Essence Burst 369299: no Combat.proc.essence_burst rows in this run (the rows exist from build cafb19eeaa+); Disintegrate casts 14; Echo copies at the Essence Burst percent (pct > 70) 0
   (8) damage casts (verified on an enemy) 14, with a member seen at or below 90% within 3 s before: 0
 
 == party of Qpevod Party-0-000000000004 tank Qtdek (spec None) (window 600 s from the first map 34 entry)
@@ -93,7 +93,7 @@
       in fights: healer effective 58520 = 105 HP/s, overheal 22%; tank (max hp 7560) healing received 202 HP/s vs damage taken 205 HP/s
   (5) Dream Breath casts 2 (release rank {1: 2}); 355941 direct 10 rows (10 on players, 0 on creatures) effective 420, periodic 80 rows effective 1253; per cast: targets [5, 5], party members hit [5, 5], ticks per target [8.0, 8.0]
   (6) Living Flame casts 111: heal rows 16 (overheal 30%, on the healer itself above 90% 0), damage rows 361500 90 (101056 damage); healer damage by spell: Living Flame damage 101056, Disintegrate 77181, melee 883
-  (7) Essence Burst 369299 (estimated): Echo casts read free 39, paid 0 (next cast within 4 s); Disintegrate casts 30
+  (7) Essence Burst 369299: no Combat.proc.essence_burst rows in this run (the rows exist from build cafb19eeaa+); Disintegrate casts 30; Echo copies at the Essence Burst percent (pct > 70) 0
   (8) damage casts (verified on an enemy) 30, with a member seen at or below 90% within 3 s before: 0
 
 == party of Qpevoe Party-0-000000000005 tank Qtmon (spec None) (window 600 s from the first map 34 entry)
@@ -116,7 +116,7 @@
       in fights: healer effective 16857 = 30 HP/s, overheal 64%; tank (max hp 7764) healing received 25 HP/s vs damage taken 25 HP/s
   (5) Dream Breath casts 1 (release rank {1: 1}); 355941 direct 5 rows (5 on players, 0 on creatures) effective 109, periodic 40 rows effective 441; per cast: targets [5], party members hit [5], ticks per target [8.0]
   (6) Living Flame casts 129: heal rows 8 (overheal 48%, on the healer itself above 90% 0), damage rows 361500 114 (135009 damage); healer damage by spell: Living Flame damage 135009, Disintegrate 100984
-  (7) Essence Burst 369299 (estimated): Echo casts read free 27, paid 1 (next cast within 4 s); Disintegrate casts 40
+  (7) Essence Burst 369299: no Combat.proc.essence_burst rows in this run (the rows exist from build cafb19eeaa+); Disintegrate casts 40; Echo copies at the Essence Burst percent (pct > 70) 0
   (8) damage casts (verified on an enemy) 40, with a member seen at or below 90% within 3 s before: 0
 
 == party of Qpevof Party-0-000000000006 tank Qtdeh (spec None) (window 600 s from the first map 34 entry)
@@ -135,7 +135,7 @@
       in fights: healer effective 35675 = 64 HP/s, overheal 25%; tank (max hp 11625) healing received 141 HP/s vs damage taken 143 HP/s
   (5) Dream Breath casts 0 (release rank {}); 355941 direct 0 rows (0 on players, 0 on creatures) effective 0, periodic 0 rows effective 0; per cast: targets [], party members hit [], ticks per target []
   (6) Living Flame casts 108: heal rows 8 (overheal 48%, on the healer itself above 90% 0), damage rows 361500 91 (113094 damage); healer damage by spell: Living Flame damage 113094, Disintegrate 94726, Azure Strike 3748, melee 1508
-  (7) Essence Burst 369299 (estimated): Echo casts read free 35, paid 0 (next cast within 4 s); Disintegrate casts 37
+  (7) Essence Burst 369299: no Combat.proc.essence_burst rows in this run (the rows exist from build cafb19eeaa+); Disintegrate casts 37; Echo copies at the Essence Burst percent (pct > 70) 0
   (8) damage casts (verified on an enemy) 43, with a member seen at or below 90% within 3 s before: 0
 
 == per party (Done when: no Group.wipe detected row, healer mana at the end above 20%, lowest above 10%)

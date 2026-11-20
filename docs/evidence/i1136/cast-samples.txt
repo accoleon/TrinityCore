@@ -62,3 +62,16 @@
 # bots cast Qpevoa 364343 Qtwar (next Echo) -> "... before: ... mana 2250/2250 ... | after: ... mana 2208/2250 ..."
 # Dream Breath 355936 released at rank 3 (channel-end, .bots cast): 1 direct row on Qpevoa only (306 = 3.3 x the rank I up-front),
 # 4 periodic rows over 7.1 s (8 s at rank III); Qtwar (not grouped) and the Northshire guards got nothing.
+
+# Second sample (build with spell_evo_echo and spell_evo_preservation_essence_burst_buff, Stormwind, map 0, Qtwar not grouped):
+# bots aura Qtwar 364343 after the free Echo -> 'aura 364343 Echo: present stacks 1 remaining 13800ms caster Qpevoa' / 'aura 364343 effects 1=94'
+1795159345401|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0}
+1795159350887|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0}
+1795159356375|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0}
+1795159361865|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0}
+1795159367352|Qpevoa|test|cast|{"spell":361469,"target":"Qtwar","result":0}
+1795159369204|Qpevoa|proc|essence_burst|{"what":"gained","spell":361469,"buff":369299,"up":true}
+1795159372839|Qpevoa|proc|essence_burst|{"what":"consumed","buff":369299,"remove_mode":1}
+1795159372839|Qpevoa|test|cast|{"spell":364343,"target":"Qtwar","result":0}
+1795159377328|Qpevoa|heal|echo|{"spell":366155,"copy":367364,"target":"Qtwar","target_guid":"Player-1-00000060","pct":94,"target_hp_pct":100}
+1795159377328|Qpevoa|test|cast|{"spell":366155,"target":"Qtwar","result":0}
