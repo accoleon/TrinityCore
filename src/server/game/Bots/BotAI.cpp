@@ -67,6 +67,8 @@
 #include <climits>
 #include <cstring>
 #include <cmath>
+#include <functional>
+#include <set>
 #include <limits>
 #include <list>
 
@@ -247,6 +249,26 @@ namespace
     // written on a change only.
     constexpr uint32 BOT_PARTY_SIGHT_MS = 500;
 
+    // Item 1078: an in-instance ranged damage dealer or party healer in a group stands where it is while it sees
+    // and reaches the units it has to (`BotAI::UpdateStandSpot`). Its stand is tested this often ...
+    constexpr uint32 BOT_STAND_TEST_MS = 500;
+    // ... a miss has to last this long before the bot moves (a mob running in, a member stepping past a pillar) ...
+    constexpr uint32 BOT_STAND_MISS_GRACE_MS = 1500;
+    // ... a pick that found no point waits this long before the next one ...
+    constexpr uint32 BOT_STAND_NONE_RETRY_MS = 3000;
+    // ... the healer's "members it heals" are the members below this health ...
+    constexpr float BOT_STAND_HURT_PCT = 90.0f;
+    // ... a point is rejected within a resting creature's aggro radius (`Creature::GetAttackDistance`) plus this ...
+    constexpr float BOT_STAND_RESTING_MARGIN_YARDS = 5.0f;
+    // ... the resting creatures are searched this far around the bot (the far ring plus the widest aggro radius) ...
+    constexpr float BOT_STAND_RESTING_SEARCH_YARDS = 90.0f;
+    // ... and the points of a path are sampled this far apart.
+    constexpr float BOT_STAND_PATH_STEP_YARDS = 2.0f;
+
+    // Item 1078: a melee damage dealer re-picks its angle only after a miss lasting `BOT_STAND_MISS_GRACE_MS`, and a
+    // pick that found no angle seeing the healer is not re-run for this long.
+    constexpr uint32 BOT_MELEE_SPOT_NONE_RETRY_MS = 5000;
+
     /// Line of sight between a unit whose eye is at (\a x, \a y, \a ez) and \a unit, at \a unit's eye height
     /// and in both directions (a model's back faces can hide a ray one way only); M2s ignored as spells do.
     bool BotEyesMeetAt(Map const* map, PhaseShift const& phase, float x, float y, float ez, float ux, float uy, float uz)
@@ -267,7 +289,7 @@ namespace
     constexpr float BOT_DPS_MELEE_SIDE_TOLERANCE = float(M_PI) / 8.0f;
 
     /// Item 1072: the spot machinery the party healer's spot (`BotAI::PickHealerSpot`) and a damage dealer's spot
-    /// (`BotAI::PickRangedDpsSpot`, `BotAI::PickMeleeDpsAngle`) share: the two-way eye-height sight test, the
+    /// (`BotAI::UpdateStandSpot`, `BotAI::PickMeleeDpsAngle`) share: the two-way eye-height sight test, the
     /// teleport-trigger exclusion, ground points on a ring, and the real-path pick of the best candidates.
     class BotSpotPicker
     {
@@ -349,7 +371,7 @@ namespace
                     for (uint32 step = 1; step <= steps && !crosses; ++step)
                     {
                         G3D::Vector3 const p = from + (to - from) * (float(step) / float(steps));
-                        crosses = InTeleportTrigger(p.x, p.y, p.z);
+                        crosses = InTeleportTrigger(p.x, p.y, p.z) || (StepBlocked && StepBlocked(p.x, p.y, p.z));
                     }
                 }
                 if (crosses)
@@ -362,6 +384,10 @@ namespace
             }
             std::sort(pathed.begin(), pathed.end(), better);
         }
+
+        /// Item 1078: a point of a candidate's walk that drops the candidate (unset: none), tested with the teleport
+        /// triggers every 2 yd along the path.
+        std::function<bool(float, float, float)> StepBlocked;
 
     private:
         Player* _bot;
@@ -554,6 +580,9 @@ void BotAI::UpdateAI(uint32 diff)
     // Item 1072: a damage dealer's spot belongs to one fight; the next one starts with a new pick.
     if (_dpsSpot.Has && !me->IsInCombat())
         _dpsSpot = DpsSpot();
+    // Item 1078: so does the stand's walk and miss.
+    if ((_stand.Move || _stand.MissSinceMs) && !me->IsInCombat())
+        _stand = StandSpot();
     // Item 829: the per-update accounting, once per bot update before any layer acts (a dead bot returns below).
     sBotQuestMgr->UpdateActivity(me);
     // Item 931: a finished landing air leg clears FLYING (BotSteer), before any layer steers.
@@ -1227,7 +1256,9 @@ void BotAI::UpdateSpacing(uint32 now)
         // the real-specialization behaviour it was built and verified as.
         // Item 1020: not while a facing cast holds the target in front - the retreat chase would walk
         // the bot straight away from it; the back-off resumes once the cast ends.
+        // Item 1078: nor in an instance group, where a ranged member stands where it is (`UpdateStandSpot`).
         if (ResolveCombatPosture(me) != CombatPosture::Melee
+            && !(me->GetMap()->IsDungeon() && me->GetGroup())
             && !_faceHold.Active
             && !HoldsInitialSpecialization(me)
             && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE
@@ -3535,33 +3566,6 @@ bool BotAI::ResolveDpsSight(Unit* target, Player*& healer, Player*& tank, Positi
     return true;
 }
 
-char const* BotAI::DpsSpotRepickReason(Unit* target, Player* /*healer*/, Player* tank, Position const& healerAt, float healerEye,
-    float x, float y, float z) const
-{
-    if (!_dpsSpot.Has)
-        return "new";
-    if (_dpsSpot.Victim != target->GetGUID())
-        return "victim_changed";
-    if (target->GetExactDist(_dpsSpot.VictimPos) > BOT_HEALER_SPOT_ANCHOR_MOVE_YARDS)
-        return "victim_moved";
-    if (healerAt.GetExactDist(_dpsSpot.HealerPos) > BOT_HEALER_SPOT_ANCHOR_MOVE_YARDS)
-        return "healer_moved";
-    if (tank && tank->GetExactDist(_dpsSpot.TankPos) > BOT_HEALER_SPOT_ANCHOR_MOVE_YARDS)
-        return "tank_moved";
-    // Lost sight of the victim from the spot (a victim that steps less than the move threshold behind a pillar):
-    // the spot owns the bot's movement, so the band's own walk to sight (`TakeBandLineOfSight`) never runs. Only
-    // for a spot that was found: with none, the band is in charge and takes sight itself.
-    if (_dpsSpot.Valid && !BotEyesMeet(me->GetMap(), me->GetPhaseShift(), x, y, z + me->GetCollisionHeight(), target))
-        return "lost_victim";
-    // Lost sight of the healer from the spot - only when the pick saw it (a pick that found no spot seeing the
-    // healer is not re-run every second on the same geometry).
-    if (_dpsSpot.HealerSeen
-        && !BotEyesMeetAt(me->GetMap(), me->GetPhaseShift(), x, y, z + me->GetCollisionHeight(),
-            healerAt.GetPositionX(), healerAt.GetPositionY(), healerAt.GetPositionZ() + healerEye))
-        return "lost_sight";
-    return nullptr;
-}
-
 void BotAI::NoteDpsSpotContext(Unit* target, Player* tank, Position const& healerAt)
 {
     _dpsSpot.Has = true;
@@ -3573,159 +3577,322 @@ void BotAI::NoteDpsSpotContext(Unit* target, Player* tank, Position const& heale
     _dpsSpot.NextMs = getMSTime() + BOT_HEALER_SPOT_REPICK_MS;
 }
 
-bool BotAI::PickRangedDpsSpot(Unit* target, Player* healer, Player* tank, Position const& healerAt, float healerEye,
-    float minRange, float maxRange, char const* reason)
+bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 {
-    BotSpotPicker picker(me);
-    NoteDpsSpotContext(target, tank, healerAt);
-
-    struct Candidate
+    // In an instance, in a group, on a living target; elsewhere the healer's tank-anchored spot and the band run.
+    if (!me->GetMap()->IsDungeon() || !me->GetGroup() || !target || !target->IsAlive())
     {
-        float X, Y, Z;
-        bool HealerSeen;
-        bool TankSeen;
-        bool Frontal;
-        float Straight;
-        float Walk;
-        bool Current;
-    };
-    std::vector<Candidate> candidates;
-
-    // The victim seen and in range is required; then the healer (at its spot) and the tank, each at the
-    // distance a spell reaches them from (`Bot.Heal.Range`; the healer heals from there).
-    float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
-    auto consider = [&](float x, float y, float z, bool current)
-    {
-        if (target->GetExactDist(x, y, z) > maxRange || !picker.Sees(target, x, y, z) || picker.InTeleportTrigger(x, y, z))
-            return;
-        Candidate c{ x, y, z, false, false, false, me->GetExactDist(x, y, z), current ? 0.0f : -1.0f, current };
-        c.HealerSeen = healerAt.GetExactDist(x, y, z) <= healRange && picker.SeesPoint(healerAt, healerEye, x, y, z);
-        c.TankSeen = tank && tank->GetExactDist(x, y, z) <= healRange && picker.Sees(tank, x, y, z);
-        Position const at(x, y, z);
-        c.Frontal = target->HasInArc(float(2.0 * M_PI / 3.0), &at);
-        candidates.push_back(c);
-    };
-
-    // Where it stands now (walk 0), when outside the victim's melee and inside the band's far edge.
-    float const range = me->GetDistance(target);
-    if (range >= std::min(minRange, BOT_HEALER_SPOT_MELEE_MARGIN + target->GetCombatReach() + me->GetCombatReach()))
-        consider(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), true);
-
-    // Rings around the victim: the band's far edge and two nearer radii (a corridor's spot that sees round a
-    // corner is often a nearer one).
-    for (float radius : { maxRange - 0.5f, maxRange - 4.0f, maxRange - 8.0f })
-    {
-        if (radius < 5.0f)
-            continue;
-        for (uint32 i = 0; i < BOT_HEALER_SPOT_BEARINGS; ++i)
-        {
-            float const angle = float(i) * float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS);
-            float x, y, z;
-            if (!picker.Ground(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), radius, angle, x, y, z))
-                continue;
-            consider(x, y, z, false);
-        }
-    }
-
-    // The healer seen first, then the tank, out of the victim's front arc, the shorter walk (whole yards: a strict
-    // weak ordering), where it stands.
-    auto better = [](Candidate const& a, Candidate const& b)
-    {
-        if (a.HealerSeen != b.HealerSeen)
-            return a.HealerSeen;
-        if (a.TankSeen != b.TankSeen)
-            return a.TankSeen;
-        if (a.Frontal != b.Frontal)
-            return !a.Frontal;
-        int32 const wa = int32(a.Walk >= 0.0f ? a.Walk : a.Straight);
-        int32 const wb = int32(b.Walk >= 0.0f ? b.Walk : b.Straight);
-        if (wa != wb)
-            return wa < wb;
-        return a.Current && !b.Current;
-    };
-
-    std::vector<Candidate> pathed;
-    uint32 tried = 0;
-    picker.Pick(candidates, pathed, better, BOT_HEALER_SPOT_PATHS, tried);
-
-    // No spot that sees the healer or the tank: the band keeps the victim in sight as before (`TakeBandLineOfSight`).
-    Candidate const* const pick = !pathed.empty() && (pathed.front().HealerSeen || pathed.front().TankSeen)
-        ? &pathed.front() : nullptr;
-    if (!pick)
-    {
-        _dpsSpot.Valid = false;
-        _dpsSpot.HealerSeen = false;
-        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "dps_spot_none").Str("posture", "ranged")
-            .Str("reason", reason).Str("victim", target->GetName()).Str("healer", healer->GetName())
-            .Str("tank", tank ? tank->GetName() : std::string("none")).UInt("candidates", uint32(candidates.size()))
-            .UInt("pathed", tried).UInt("victim_only", pathed.empty() ? 0 : 1).Emit();
+        _stand = StandSpot();
         return false;
     }
-
-    _dpsSpot.Valid = true;
-    _dpsSpot.HealerSeen = pick->HealerSeen;
-    _dpsSpot.Spot.Relocate(pick->X, pick->Y, pick->Z);
-    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "dps_spot").Str("posture", "ranged").Str("reason", reason)
-        .Str("victim", target->GetName()).UInt("victim_los", 1).Real("victim_yd", target->GetExactDist(pick->X, pick->Y, pick->Z))
-        .Str("healer", healer->GetName()).UInt("healer_los", pick->HealerSeen ? 1 : 0)
-        .Real("healer_yd", healerAt.GetExactDist(pick->X, pick->Y, pick->Z))
-        .Str("tank", tank ? tank->GetName() : std::string("none")).UInt("tank_los", pick->TankSeen ? 1 : 0)
-        .UInt("frontal", pick->Frontal ? 1 : 0).UInt("kept", pick->Current ? 1 : 0).Real("walk_yd", pick->Walk)
-        .UInt("candidates", uint32(candidates.size())).UInt("pathed", tried)
-        .Real("x", pick->X).Real("y", pick->Y).Real("z", pick->Z).Emit();
-    return true;
-}
-
-bool BotAI::UpdateRangedDpsSpot(Unit* target, float minRange, float maxRange)
-{
-    Player* healer = nullptr;
-    Player* tank = nullptr;
-    Position healerAt;
-    float healerEye = 0.0f;
-    if (!ResolveDpsSight(target, healer, tank, healerAt, healerEye))
-    {
-        _dpsSpot = DpsSpot();
-        return false;
-    }
-    // A new victim drops the old victim's spot at once (the band holds the bot until the pick) and is picked for
-    // without waiting out the re-pick throttle.
-    if (_dpsSpot.Has && _dpsSpot.Victim != target->GetGUID())
-    {
-        _dpsSpot.Valid = false;
-        _dpsSpot.NextMs = 0;
-    }
+    // The healer's tank-anchored spot is not held in here: a damage dealer reads the healer where it stands
+    // (`ResolveDpsSight`), and the spot would otherwise be re-taken the tick this rule lets go.
+    _healerSpotValid = false;
 
     MotionMaster* const motion = me->GetMotionMaster();
     uint32 const now = getMSTime();
-    // Never during a cast or a facing hold (a player's own movement breaks the cast).
-    bool const casting = _faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false);
-    if (!casting && now >= _dpsSpot.NextMs)
-    {
-        Position const& from = _dpsSpot.Valid ? _dpsSpot.Spot : me->GetPosition();
-        if (char const* reason = DpsSpotRepickReason(target, healer, tank, healerAt, healerEye,
-                from.GetPositionX(), from.GetPositionY(), from.GetPositionZ()))
-            PickRangedDpsSpot(target, healer, tank, healerAt, healerEye, minRange, maxRange, reason);
-    }
-    if (!_dpsSpot.Valid)
-        return false;
 
-    // Walk to the spot, or stand on it, as the healer's spot does: a move this branch installed is left alone
-    // while it runs, a chase another path installed (the band) is replaced, and none starts during a cast.
+    // A walk this rule installed runs to its end (compared by identity, like the healer spot's).
     MovementGenerator const* const active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
-    bool const ownMove = active && static_cast<void const*>(active) == _dpsSpot.Move
-        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
-    if (casting || ownMove)
+    if (_stand.Move && active && static_cast<void const*>(active) == _stand.Move
+        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
         return true;
-    if (me->GetExactDist(_dpsSpot.Spot) > BOT_HEALER_SPOT_ARRIVED_YARDS)
-    {
-        motion->MovePoint(0, _dpsSpot.Spot);
-        _dpsSpot.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
-    }
-    else if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+    _stand.Move = nullptr;
+
+    // It stands where it is: neither the follow (which walks it after the tank into the pack) nor a chase another
+    // layer installed (the band's, the engage's) carries it on.
+    if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
     {
         motion->Remove(CHASE_MOTION_TYPE);
         me->StopMoving();
     }
+    StopFollow();
+
+    if (now < _stand.NextTestMs)
+        return true;
+    _stand.NextTestMs = now + BOT_STAND_TEST_MS;
+
+    // The units the stand has to see and reach. A damage dealer: its victim, at the rotation's longest spell range,
+    // and the party healer, at `Bot.Heal.Range`. The healer: the tank (or the member the target attacks) and every
+    // other member it is about to heal (below `BOT_STAND_HURT_PCT`), at `Bot.Heal.Range`.
+    bool const healerPosture = posture == CombatPosture::Healer;
+    float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
+    Player* healer = nullptr;
+    Player* tank = nullptr;
+    ResolvePartySightRoles(healer, tank);
+    char const* anchorRole = "tank";
+    Player* anchor = nullptr;
+    float spellRange = healRange;
+    struct Need
+    {
+        Unit* U;
+        float Range;
+        char const* Name;
+    };
+    std::vector<Need> needs;
+    if (healerPosture)
+    {
+        anchor = ResolveHealerSpotAnchor(target, anchorRole);
+        if (anchor)
+            needs.push_back({ anchor, healRange, anchorRole });
+        if (Group* const group = me->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* member = reference.GetSource())
+                    if (member != me && member != anchor && member->IsAlive() && member->IsInMap(me)
+                        && member->GetHealthPct() < BOT_STAND_HURT_PCT)
+                        needs.push_back({ member, healRange, "member" });
+    }
+    else
+    {
+        float range = 0.0f;
+        ResolveEngageStandOff(me, nullptr, &range);
+        spellRange = range > 0.0f ? range : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+        needs.push_back({ target, spellRange, "victim" });
+        if (healer)
+            needs.push_back({ healer, healRange, "healer" });
+    }
+
+    BotSpotPicker picker(me);
+    Unit* lostUnit = nullptr;
+    char const* lost = "";
+    // What a stand at (x, y, z) misses - "out_of_range" or "lost_sight" of the unit it names in `lost` - or nullptr.
+    // \a margin is taken off every range (a candidate point keeps it, so a step of the unit does not undo the move).
+    auto misses = [&](float x, float y, float z, float margin) -> char const*
+    {
+        for (Need const& need : needs)
+        {
+            char const* miss = need.U->GetExactDist(x, y, z) > need.Range - margin ? "out_of_range"
+                : !picker.Sees(need.U, x, y, z) ? "lost_sight" : nullptr;
+            if (miss)
+            {
+                lostUnit = need.U;
+                lost = need.Name;
+                return miss;
+            }
+        }
+        return nullptr;
+    };
+
+    char const* const reason = misses(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), 0.0f);
+    if (!reason)
+    {
+        _stand.MissSinceMs = 0;
+        return true;
+    }
+    if (!_stand.MissSinceMs)
+        _stand.MissSinceMs = now;
+    // The miss has to last (a mob running in, a member passing a pillar), and no walk starts during a cast or a
+    // facing hold (a player's own movement breaks the cast).
+    if (getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS || now < _stand.NextPickMs
+        || _faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false))
+        return true;
+    Unit* const lostNow = lostUnit;
+    char const* const lostName = lost;
+
+    // The resting creatures around: alive, hostile to the bot, out of combat (so not in the party's fight), and
+    // able to aggro. A point inside one's aggro radius (`Creature::GetAttackDistance`) plus a margin is rejected.
+    struct RestingCheck
+    {
+        Player* Bot;
+
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            return creature && creature->IsAlive() && !creature->IsInCombat() && !creature->HasReactState(REACT_PASSIVE)
+                && creature->IsHostileTo(Bot) && Bot->IsValidAttackTarget(creature);
+        }
+    } check{ me };
+    std::vector<Unit*> found;
+    Trinity::UnitListSearcher searcher(me->GetPhaseShift(), found, check);
+    Cell::VisitAllObjects(me->GetPositionX(), me->GetPositionY(), me->GetMap(), searcher, BOT_STAND_RESTING_SEARCH_YARDS);
+    struct Resting
+    {
+        Creature* C;
+        float Radius;
+        bool AroundMe;
+    };
+    std::vector<Resting> resting;
+    for (Unit* unit : found)
+    {
+        Creature* const creature = unit->ToCreature();
+        float const radius = creature->GetAttackDistance(me) + BOT_STAND_RESTING_MARGIN_YARDS;
+        resting.push_back({ creature, radius, creature->GetExactDist(me) <= radius });
+    }
+    std::set<ObjectGuid> restingNear;
+    // A point near a resting creature; \a walk skips the creatures the bot already stands near (every step of a walk
+    // away from one starts inside its radius).
+    auto nearResting = [&](float x, float y, float z, bool walk)
+    {
+        bool near = false;
+        for (Resting const& r : resting)
+            if ((!walk || !r.AroundMe) && r.C->GetExactDist(x, y, z) <= r.Radius)
+            {
+                restingNear.insert(r.C->GetGUID());
+                near = true;
+            }
+        return near;
+    };
+
+    struct Candidate
+    {
+        float X, Y, Z;
+        float Straight;
+        float Walk;
+        bool Current;
+        char const* From;
+    };
+    std::vector<Candidate> candidates;
+    uint32 considered = 0;
+    uint32 restingRejected = 0;
+    auto consider = [&](float x, float y, float z, char const* from)
+    {
+        ++considered;
+        if (misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN) || picker.InTeleportTrigger(x, y, z))
+            return;
+        if (nearResting(x, y, z, false))
+        {
+            ++restingRejected;
+            return;
+        }
+        candidates.push_back({ x, y, z, me->GetExactDist(x, y, z), -1.0f, false, from });
+    };
+    auto ring = [&](Unit const* centre, float radius, char const* from)
+    {
+        for (uint32 i = 0; i < BOT_HEALER_SPOT_BEARINGS; ++i)
+        {
+            float const angle = float(i) * float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS);
+            float x, y, z;
+            if (picker.Ground(centre->GetPositionX(), centre->GetPositionY(), centre->GetPositionZ(), radius, angle, x, y, z))
+                consider(x, y, z, from);
+        }
+    };
+    // The points of the walk to \a to, every `BOT_STAND_PATH_STEP_YARDS`.
+    auto pathPoints = [&](Unit const* to, std::vector<G3D::Vector3>& out)
+    {
+        out.clear();
+        PathGenerator path(me);
+        if (!path.CalculatePath(to->GetPositionX(), to->GetPositionY(), to->GetPositionZ(), false)
+            || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_SHORTCUT | PATHFIND_NOT_USING_PATH)))
+            return;
+        Movement::PointsArray const& points = path.GetPath();
+        for (size_t i = 1; i < points.size(); ++i)
+        {
+            G3D::Vector3 const from = points[i - 1];
+            G3D::Vector3 const to2 = points[i];
+            uint32 const steps = std::max<uint32>(1, uint32(std::ceil((to2 - from).length() / BOT_STAND_PATH_STEP_YARDS)));
+            for (uint32 step = 1; step <= steps; ++step)
+                out.push_back(from + (to2 - from) * (float(step) / float(steps)));
+        }
+    };
+
+    // Rings round the bot itself (the short walks), round the victim inside the spell's reach (a damage dealer) or
+    // round the tank at `Bot.Heal.SpotDistance` (the healer), and the walk towards the unit it lost and the tank.
+    for (float radius : { 4.0f, 8.0f, 12.0f })
+        ring(me, radius, "near");
+    if (!healerPosture)
+    {
+        for (float radius = spellRange - BOT_ENGAGE_RANGE_MARGIN; radius >= 8.0f; radius -= 6.0f)
+            ring(target, radius, "victim_ring");
+    }
+    else if (anchor)
+    {
+        float const spot = std::clamp(sConfigMgr->GetFloatDefault("Bot.Heal.SpotDistance", 15.0f), 5.0f, healRange - 3.0f);
+        for (float radius : { spot, spot - 5.0f, spot + 5.0f })
+            if (radius >= 5.0f && radius <= healRange - 3.0f)
+                ring(anchor, radius, "tank_ring");
+    }
+    Unit* const towardTank = tank ? static_cast<Unit*>(tank) : anchor ? static_cast<Unit*>(anchor)
+        : healer ? static_cast<Unit*>(healer) : lostNow;
+    std::vector<G3D::Vector3> walk;
+    if (lostNow)
+    {
+        pathPoints(lostNow, walk);
+        for (G3D::Vector3 const& p : walk)
+            consider(p.x, p.y, p.z, "path_lost");
+    }
+    if (towardTank && towardTank != lostNow)
+    {
+        pathPoints(towardTank, walk);
+        for (G3D::Vector3 const& p : walk)
+            consider(p.x, p.y, p.z, "path_tank");
+    }
+
+    // The shortest walk (whole yards: a strict weak ordering); its real path must not cross a resting creature's
+    // aggro radius either.
+    auto better = [](Candidate const& a, Candidate const& b)
+    {
+        int32 const wa = int32(a.Walk >= 0.0f ? a.Walk : a.Straight);
+        int32 const wb = int32(b.Walk >= 0.0f ? b.Walk : b.Straight);
+        return wa < wb;
+    };
+    uint32 restingWalkRejected = 0;
+    picker.StepBlocked = [&](float x, float y, float z)
+    {
+        if (!nearResting(x, y, z, true))
+            return false;
+        ++restingWalkRejected;
+        return true;
+    };
+    std::vector<Candidate> pathed;
+    uint32 tried = 0;
+    picker.Pick(candidates, pathed, better, BOT_HEALER_SPOT_PATHS, tried);
+    picker.StepBlocked = nullptr;
+
+    Candidate pick{ 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, false, "" };
+    bool picked = false;
+    bool fallback = false;
+    if (!pathed.empty())
+    {
+        pick = pathed.front();
+        picked = true;
+    }
+    else if (towardTank)
+    {
+        // No point passes: the nearest point of the walk towards the tank that sees and reaches everything, the
+        // resting creatures not tested; with none, the walk's end.
+        pathPoints(towardTank, walk);
+        for (G3D::Vector3 const& p : walk)
+            if (!misses(p.x, p.y, p.z, 0.0f) && !picker.InTeleportTrigger(p.x, p.y, p.z))
+            {
+                pick = { p.x, p.y, p.z, me->GetExactDist(p.x, p.y, p.z), me->GetExactDist(p.x, p.y, p.z), false, "tank_line" };
+                picked = true;
+                break;
+            }
+        if (!picked && !walk.empty() && me->GetExactDist(walk.back().x, walk.back().y, walk.back().z) > 3.0f)
+        {
+            G3D::Vector3 const& p = walk.back();
+            pick = { p.x, p.y, p.z, me->GetExactDist(p.x, p.y, p.z), me->GetExactDist(p.x, p.y, p.z), false, "tank_line_end" };
+            picked = true;
+        }
+        fallback = picked;
+    }
+
+    char const* const what = healerPosture ? (picked ? "healer_spot" : "healer_spot_none") : (picked ? "dps_spot" : "dps_spot_none");
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", what).Str("posture", healerPosture ? "healer" : "ranged")
+        .Str("rule", "stand").Str("reason", reason).Str("lost", lostName)
+        .Str("lost_unit", lostNow ? lostNow->GetName() : std::string("none"))
+        .Str("victim", target->GetName()).Real("victim_yd", picked ? target->GetExactDist(pick.X, pick.Y, pick.Z) : me->GetExactDist(target))
+        .Real("spell_range", needs.empty() ? 0.0f : needs.front().Range)
+        .Str("healer", healer ? healer->GetName() : std::string("none"))
+        .Str("tank", tank ? tank->GetName() : std::string("none"))
+        .Real("tank_yd", picked && tank ? tank->GetExactDist(pick.X, pick.Y, pick.Z) : 0.0f)
+        .UInt("needs", uint32(needs.size())).Str("from", pick.From).UInt("fallback", fallback ? 1 : 0).UInt("kept", 0)
+        .Real("walk_yd", picked ? (pick.Walk >= 0.0f ? pick.Walk : pick.Straight) : 0.0f)
+        .UInt("candidates", considered).UInt("passed", uint32(candidates.size())).UInt("pathed", tried)
+        .UInt("resting_rejected", restingRejected).UInt("resting_walk_rejected", restingWalkRejected)
+        .UInt("resting", uint32(restingNear.size())).UInt("resting_around", uint32(resting.size()))
+        .Real("x", picked ? pick.X : me->GetPositionX()).Real("y", picked ? pick.Y : me->GetPositionY())
+        .Real("z", picked ? pick.Z : me->GetPositionZ()).Emit();
+
+    if (!picked)
+    {
+        _stand.NextPickMs = now + BOT_STAND_NONE_RETRY_MS;
+        return true;
+    }
+    _stand.NextPickMs = now + BOT_HEALER_SPOT_REPICK_MS;
+    _stand.MissSinceMs = 0;
+    motion->MovePoint(0, pick.X, pick.Y, pick.Z);
+    _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
     return true;
 }
 
@@ -3743,28 +3910,44 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         _dpsSpot = DpsSpot();
         return;
     }
-    // A new victim is picked for without waiting out the re-pick throttle.
-    if (_dpsSpot.Has && _dpsSpot.Victim != target->GetGUID())
+    // Item 1078: a new victim starts behind it (the item-767 spot) with no pick; the place is kept while the victim,
+    // the healer or the tank moves.
+    if (!_dpsSpot.Has || _dpsSpot.Victim != target->GetGUID())
     {
-        _dpsSpot.Valid = false;
-        _dpsSpot.NextMs = 0;
+        _dpsSpot = DpsSpot();
+        _dpsSpot.Has = true;
+        _dpsSpot.Victim = target->GetGUID();
     }
 
+    // Item 1078: it re-picks only when, at melee reach, it has lost sight of its victim or of the healer (the tank, for
+    // a melee healer) for `BOT_STAND_MISS_GRACE_MS`; the chase itself keeps the reach.
     uint32 const now = getMSTime();
     bool const casting = _faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false);
     char const* reason = nullptr;
-    if (!casting && now >= _dpsSpot.NextMs)
-        reason = DpsSpotRepickReason(target, healer, tank, healerAt, healerEye, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+    char const* lost = "";
+    if (!casting && now >= _dpsSpot.NextMs && me->IsWithinMeleeRange(target))
+    {
+        float const ez = me->GetPositionZ() + me->GetCollisionHeight();
+        if (!BotEyesMeet(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), ez, target))
+            lost = "victim";
+        else if (!BotEyesMeetAt(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), ez,
+                     healerAt.GetPositionX(), healerAt.GetPositionY(), healerAt.GetPositionZ() + healerEye))
+            lost = IsMeleeHealer(me) ? "tank" : "healer";
+        if (!*lost)
+            _dpsSpot.MissSinceMs = 0;
+        else if (!_dpsSpot.MissSinceMs)
+            _dpsSpot.MissSinceMs = now;
+        else if (getMSTimeDiff(_dpsSpot.MissSinceMs, now) >= BOT_STAND_MISS_GRACE_MS)
+            reason = "lost_sight";
+    }
     if (!reason)
     {
-        // The held pick (or behind, until one is made for this victim).
-        if (_dpsSpot.Has && _dpsSpot.Victim == target->GetGUID())
-        {
-            angle = _dpsSpot.Angle;
-            tolerance = _dpsSpot.Tolerance;
-        }
+        // The held pick, or behind until one is made for this victim.
+        angle = _dpsSpot.Angle;
+        tolerance = _dpsSpot.Tolerance;
         return;
     }
+    _dpsSpot.MissSinceMs = 0;
 
     BotSpotPicker picker(me);
     NoteDpsSpotContext(target, tank, healerAt);
@@ -3828,6 +4011,9 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
 
     int32 const pick = healerPick >= 0 ? healerPick : tankPick;
     _dpsSpot.HealerSeen = healerPick >= 0;
+    // Item 1078: no angle sees the healer on this geometry - not re-run every second.
+    if (healerPick < 0)
+        _dpsSpot.NextMs = now + BOT_MELEE_SPOT_NONE_RETRY_MS;
     if (meleeHealer)
     {
         // Item 1073: the melee healer's own posture rows. `HealerSeen` here means the spot sees the tank and the whole
@@ -3837,7 +4023,7 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
             _dpsSpot.Valid = false;
             _dpsSpot.Angle = float(M_PI);
             _dpsSpot.Tolerance = BOT_MELEE_BEHIND_TOLERANCE;
-            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "healer_spot_none").Str("posture", "melee")
+            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "healer_spot_none").Str("posture", "melee").Str("lost", lost)
                 .Str("reason", reason).Str("victim", target->GetName()).Str("anchor", healer->GetName()).Str("anchor_role", "tank")
                 .UInt("candidates", considered).UInt("members", uint32(party.size())).Emit();
             return;
@@ -3850,7 +4036,7 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         angle = _dpsSpot.Angle;
         tolerance = _dpsSpot.Tolerance;
         Unit* const victimOf = target->GetVictim();
-        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "healer_spot").Str("posture", "melee").Str("reason", reason)
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "healer_spot").Str("posture", "melee").Str("reason", reason).Str("lost", lost)
             .Str("anchor", healer->GetName()).Str("anchor_role", "tank").Real("tank_yd", healer->GetExactDist(x, y, z))
             .UInt("tank_los", picker.Sees(healer, x, y, z) ? 1 : 0)
             .UInt("members_los", partySeen(x, y, z)).UInt("members", uint32(party.size()))
@@ -3867,7 +4053,7 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         _dpsSpot.Valid = false;
         _dpsSpot.Angle = float(M_PI);
         _dpsSpot.Tolerance = BOT_MELEE_BEHIND_TOLERANCE;
-        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "dps_spot_none").Str("posture", "melee")
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "dps_spot_none").Str("posture", "melee").Str("lost", lost)
             .Str("reason", reason).Str("victim", target->GetName()).Str("healer", healer->GetName())
             .Str("tank", tank ? tank->GetName() : std::string("none")).UInt("candidates", considered).Emit();
         return;
@@ -3880,7 +4066,7 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
     _dpsSpot.Spot.Relocate(x, y, z);
     angle = _dpsSpot.Angle;
     tolerance = _dpsSpot.Tolerance;
-    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "dps_spot").Str("posture", "melee").Str("reason", reason)
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "dps_spot").Str("posture", "melee").Str("reason", reason).Str("lost", lost)
         .Str("victim", target->GetName()).UInt("victim_los", 1).Real("victim_yd", target->GetExactDist(x, y, z))
         .Str("healer", healer->GetName()).UInt("healer_los", healerPick >= 0 ? 1 : 0)
         .Real("healer_yd", healerAt.GetExactDist(x, y, z))
@@ -4011,14 +4197,14 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
         minRange = maxRange * BOT_COMBAT_BAND_MIN;
 
-        // Item 1032: the party healer stands at a spot anchored on the party's tank, not on the enemy band:
-        // a band spot around the enemy tested line of sight to no one, and the healer stood behind the
-        // Shadowfang Keep entrance wall for whole pulls. No anchor or no spot leaves the band below in charge.
-        if (posture == CombatPosture::Healer && UpdateHealerSpot(target))
+        // Item 1078: in an instance, in a group, a ranged damage dealer or the healer stands where it is while it
+        // sees and reaches the units it has to, and moves only when it lost one (`UpdateStandSpot`): no band, no
+        // spot re-picked on the fight's moves.
+        if (UpdateStandSpot(target, posture))
             maxRange = minRange = 0.0f;
-        // Item 1072: a ranged damage dealer in an instance stands where it sees its victim and the party healer
-        // (then the tank); no such spot, no group or no live healer leaves the band below in charge.
-        else if (posture == CombatPosture::Ranged && UpdateRangedDpsSpot(target, minRange, maxRange))
+        // Item 1032: elsewhere the party healer stands at a spot anchored on the party's tank, not on the enemy
+        // band. No anchor or no spot leaves the band below in charge.
+        else if (posture == CombatPosture::Healer && UpdateHealerSpot(target))
             maxRange = minRange = 0.0f;
         else
         {

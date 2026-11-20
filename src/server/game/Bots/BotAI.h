@@ -686,11 +686,9 @@ private:
     /// @return the party's living tank and healer on this bot's map (either nullptr when none).
     void ResolvePartySightRoles(Player*& healer, Player*& tank) const;
 
-    /// Item 1072: a damage dealer's spot in an instance with a live party healer - the ranged one's point
-    /// (`UpdateRangedDpsSpot`) or the melee one's chase angle (`PickMeleeDpsAngle`) - and the geometry it was
-    /// picked on: re-picked when the victim changes, the victim, the healer (at its spot) or the tank moved
-    /// more than `BOT_HEALER_SPOT_ANCHOR_MOVE_YARDS`, or the spot lost sight of the healer; never more often
-    /// than `BOT_HEALER_SPOT_REPICK_MS`, never during a cast or a facing hold.
+    /// Item 1072: a melee damage dealer's chase angle in an instance with a live party healer (`PickMeleeDpsAngle`):
+    /// behind a new victim, re-picked only when the bot at melee reach lost sight of its victim or the healer
+    /// (item 1078); never more often than `BOT_HEALER_SPOT_REPICK_MS`, never during a cast or a facing hold.
     struct DpsSpot
     {
         bool Has = false;       ///< a pick was made (a spot or none) on this geometry
@@ -704,7 +702,7 @@ private:
         float Angle = float(M_PI);
         float Tolerance = float(M_PI_4);
         uint32 NextMs = 0;
-        void const* Move = nullptr;  ///< the point move the ranged spot last installed (compared by identity)
+        uint32 MissSinceMs = 0;      ///< item 1078: since when the melee place misses the victim's or healer's sight
     };
     DpsSpot _dpsSpot;
     /// The angle of the melee chase this branch last installed (`_meleeChaseGenerator`).
@@ -712,13 +710,24 @@ private:
     /// @return true when \a target is held by another party member in an instance with a live healer; \a healerAt
     /// is the healer bot's spot when it has one, else where it stands.
     bool ResolveDpsSight(Unit* target, Player*& healer, Player*& tank, Position& healerAt, float& healerEye) const;
-    char const* DpsSpotRepickReason(Unit* target, Player* healer, Player* tank, Position const& healerAt, float healerEye,
-        float x, float y, float z) const;
     void NoteDpsSpotContext(Unit* target, Player* tank, Position const& healerAt);
-    bool PickRangedDpsSpot(Unit* target, Player* healer, Player* tank, Position const& healerAt, float healerEye,
-        float minRange, float maxRange, char const* reason);
-    /// @return true when the ranged damage dealer's spot owns its movement this tick (the band is not run).
-    bool UpdateRangedDpsSpot(Unit* target, float minRange, float maxRange);
+
+    /// Item 1078: a ranged damage dealer's or the party healer's stand in an instance, in a group (`UpdateStandSpot`):
+    /// it stays where it stands while it sees and reaches the units it has to (a damage dealer: its victim at the
+    /// rotation's longest spell range and the party healer; the healer: the tank and every member below 90% health,
+    /// at `Bot.Heal.Range`). A miss lasting `BOT_STAND_MISS_GRACE_MS` walks it to the shortest-walk candidate point
+    /// that restores them and is outside every resting creature's aggro radius, else to the nearest point toward the
+    /// tank that restores them.
+    struct StandSpot
+    {
+        uint32 NextTestMs = 0;
+        uint32 MissSinceMs = 0;
+        uint32 NextPickMs = 0;
+        void const* Move = nullptr;  ///< the point move this rule last installed (compared by identity)
+    };
+    StandSpot _stand;
+    /// @return true when the stand owns the bot's movement this tick (in an instance, in a group, on a living target).
+    bool UpdateStandSpot(Unit* target, CombatPosture posture);
     /// The melee damage dealer's chase angle and tolerance on \a target (behind when no healer applies). For a melee
     /// healer (item 1073) the angle is the first melee spot that sees the tank and every other party member, else
     /// the first that sees the tank.
