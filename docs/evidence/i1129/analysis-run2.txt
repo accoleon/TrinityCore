@@ -1,0 +1,148 @@
+== parties (healer -> group, members, entry t)
+  Qpala Party-0-000000000008 ['Qhunh', 'Qmagh', 'Qmonh', 'Qpala', 'Qwlkh'] 1795134016009
+  Qpalb Party-0-000000000009 ['Qhuna', 'Qmaga', 'Qmona', 'Qpalb', 'Qwlka'] 1795134076078
+  Qpalc Party-0-00000000000A ['Qhunb', 'Qmagb', 'Qmonb', 'Qpalc', 'Qwlkb'] 1795134076078
+  Qpald Party-0-000000000004 ['Qhunc', 'Qmagc', 'Qmonc', 'Qpald', 'Qwlkc'] 1795134016071
+  Qpale Party-0-000000000003 ['Qhund', 'Qmagd', 'Qmond', 'Qpale', 'Qwlkd'] 1795134016072
+  Qpalf Party-0-000000000005 ['Qhune', 'Qmage', 'Qmone', 'Qpalf', 'Qwlke'] 1795134016055
+  Qpalg Party-0-000000000006 ['Qhunf', 'Qmagf', 'Qmonf', 'Qpalg', 'Qwlkf'] 1795134015965
+  Qpalh Party-0-000000000007 ['Qhung', 'Qmagg', 'Qmong', 'Qpalh', 'Qwlkg'] 1795134015966
+
+== (1) spec_set rows of the healers (the spec at the finder queue)
+
+== party of Qpala Party-0-000000000008 (window 600 s from entry; max mana seen 2250)
+  mana at the last cast of the window 2247 (100%), lowest 1829 (81%)
+  Group.wipe detected in window: 3; deaths in window: 13
+    wipe t=1795134048658: first death Qmonh killer Petty Criminal, attackers at the deaths (max within 15 s) 23, healer mana before 1829 (81%)
+    wipe t=1795134079102: first death Qmonh killer Petty Criminal, attackers at the deaths (max within 15 s) 23, healer mana before 1829 (81%)
+    wipe t=1795134105871: first death Qmonh killer Petty Criminal, attackers at the deaths (max within 15 s) 23, healer mana before 1829 (81%)
+  casts by spell (count, mean net mana to the next cast within 4 s, sum):
+    Holy Shock 20473: 97, net -10, sum -857
+    Judgment 275773: 73, net 0, sum 25
+    Shield of the Righteous 415091: 42, net 21, sum 826
+    Consecration 26573: 36, net -1, sum -36
+    Flash of Light 19750: 21, net -4, sum -93
+    Word of Glory 85673: 10, net 17, sum 170
+    Beacon of Light 53563: 4, net 11, sum 44
+    Light of Dawn 85222: 3, net 14, sum 28
+    Holy Light 82326: 3, net -146, sum -437
+  damage casts 249, with a member seen below 70% within 3 s: 17
+
+== party of Qpalb Party-0-000000000009 (window 600 s from entry; max mana seen 2250)
+  mana at the last cast of the window 2250 (100%), lowest 2211 (98%)
+  Group.wipe detected in window: 0; deaths in window: 0
+  casts by spell (count, mean net mana to the next cast within 4 s, sum):
+    Holy Shock 20473: 83, net -14, sum -1066
+    Judgment 275773: 75, net 0, sum 7
+    Shield of the Righteous 415091: 40, net 20, sum 754
+    Consecration 26573: 37, net 7, sum 218
+    Flash of Light 19750: 22, net -3, sum -58
+    Word of Glory 85673: 8, net 8, sum 51
+    Beacon of Light 53563: 1, net 16, sum 16
+  damage casts 236, with a member seen below 70% within 3 s: 2
+
+== party of Qpalc Party-0-00000000000A (window 600 s from entry; max mana seen 2250)
+  mana at the last cast of the window 2249 (100%), lowest 2093 (93%)
+  Group.wipe detected in window: 0; deaths in window: 0
+  casts by spell (count, mean net mana to the next cast within 4 s, sum):
+    Holy Shock 20473: 96, net -13, sum -1045
+    Judgment 275773: 78, net -0, sum -9
+    Shield of the Righteous 415091: 50, net 19, sum 941
+    Consecration 26573: 37, net 5, sum 196
+    Flash of Light 19750: 18, net -5, sum -77
+    Word of Glory 85673: 5, net 12, sum 46
+    Beacon of Light 53563: 1, net 19, sum 19
+    Holy Light 82326: 1, net -125, sum -125
+    Light of Dawn 85222: 1, net 14, sum 14
+  damage casts 263, with a member seen below 70% within 3 s: 3
+
+== party of Qpald Party-0-000000000004 (window 600 s from entry; max mana seen 2250)
+  mana at the last cast of the window 2250 (100%), lowest 1953 (87%)
+  Group.wipe detected in window: 0; deaths in window: 0
+  casts by spell (count, mean net mana to the next cast within 4 s, sum):
+    Holy Shock 20473: 98, net -14, sum -1229
+    Judgment 275773: 74, net 2, sum 135
+    Shield of the Righteous 415091: 41, net 20, sum 754
+    Consecration 26573: 35, net 10, sum 321
+    Flash of Light 19750: 28, net -1, sum -35
+    Word of Glory 85673: 11, net 10, sum 113
+    Light of Dawn 85222: 2, net 14, sum 27
+    Beacon of Light 53563: 1, net 15, sum 15
+    Holy Light 82326: 1, net -261, sum -261
+  damage casts 250, with a member seen below 70% within 3 s: 1
+
+== party of Qpale Party-0-000000000003 (window 600 s from entry; max mana seen 2250)
+  mana at the last cast of the window 2231 (99%), lowest 1903 (85%)
+  Group.wipe detected in window: 0; deaths in window: 0
+  casts by spell (count, mean net mana to the next cast within 4 s, sum):
+    Holy Shock 20473: 102, net -12, sum -974
+    Judgment 275773: 72, net -0, sum -18
+    Shield of the Righteous 415091: 48, net 20, sum 940
+    Consecration 26573: 34, net 7, sum 217
+    Flash of Light 19750: 28, net 5, sum 153
+    Word of Glory 85673: 9, net 1, sum 7
+    Holy Light 82326: 2, net -107, sum -107
+    Beacon of Light 53563: 1, net 35, sum 35
+    Lay on Hands 633: 1, net 5, sum 5
+  damage casts 258, with a member seen below 70% within 3 s: 0
+
+== party of Qpalf Party-0-000000000005 (window 600 s from entry; max mana seen 2250)
+  mana at the last cast of the window 2250 (100%), lowest 1730 (77%)
+  Group.wipe detected in window: 0; deaths in window: 0
+  casts by spell (count, mean net mana to the next cast within 4 s, sum):
+    Holy Shock 20473: 102, net -10, sum -957
+    Judgment 275773: 77, net 1, sum 64
+    Shield of the Righteous 415091: 46, net 27, sum 1140
+    Flash of Light 19750: 43, net -1, sum -47
+    Consecration 26573: 38, net 10, sum 352
+    Word of Glory 85673: 13, net 16, sum 195
+    Holy Light 82326: 6, net -128, sum -771
+    Beacon of Light 53563: 1, net -2, sum -2
+  damage casts 263, with a member seen below 70% within 3 s: 5
+
+== party of Qpalg Party-0-000000000006 (window 600 s from entry; max mana seen 2250)
+  mana at the last cast of the window 2250 (100%), lowest 2074 (92%)
+  Group.wipe detected in window: 2; deaths in window: 9
+    wipe t=1795134053034: first death Qmonf killer Shifty Thief, attackers at the deaths (max within 15 s) 21, healer mana before 2114 (94%)
+    wipe t=1795134078921: first death Qmonf killer Shifty Thief, attackers at the deaths (max within 15 s) 21, healer mana before 2114 (94%)
+  casts by spell (count, mean net mana to the next cast within 4 s, sum):
+    Holy Shock 20473: 97, net -9, sum -723
+    Judgment 275773: 68, net -0, sum -29
+    Shield of the Righteous 415091: 46, net 17, sum 750
+    Consecration 26573: 34, net 5, sum 169
+    Flash of Light 19750: 24, net -7, sum -176
+    Word of Glory 85673: 4, net 14, sum 41
+    Beacon of Light 53563: 3, net 14, sum 43
+    Light of Dawn 85222: 3, net 14, sum 28
+    Holy Light 82326: 3, net -145, sum -436
+    Lay on Hands 633: 1, net 0, sum 0
+  damage casts 254, with a member seen below 70% within 3 s: 5
+
+== party of Qpalh Party-0-000000000007 (window 600 s from entry; max mana seen 2250)
+  mana at the last cast of the window 2221 (99%), lowest 1972 (88%)
+  Group.wipe detected in window: 2; deaths in window: 9
+    wipe t=1795134042101: first death Qmong 17s after entry (11s after the pull) killer Petty Criminal, attackers at the deaths (max within 15 s) 20, healer mana before 2024 (90%)
+    wipe t=1795134076792: first death Qmong 17s after entry (11s after the pull) killer Petty Criminal, attackers at the deaths (max within 15 s) 20, healer mana before 2024 (90%)
+  casts by spell (count, mean net mana to the next cast within 4 s, sum):
+    Holy Shock 20473: 86, net -9, sum -649
+    Judgment 275773: 69, net 1, sum 82
+    Flash of Light 19750: 35, net 8, sum 251
+    Consecration 26573: 34, net 10, sum 307
+    Shield of the Righteous 415091: 26, net 23, sum 568
+    Word of Glory 85673: 16, net 18, sum 255
+    Holy Light 82326: 6, net -136, sum -813
+    Beacon of Light 53563: 3, net -1, sum -2
+    Light of Dawn 85222: 2, net 25, sum 50
+  damage casts 221, with a member seen below 70% within 3 s: 14
+
+== pooled
+  end: values [100, 100, 100, 100, 99, 100, 100, 99] median 100.0 worst 99
+  low: values [81, 98, 93, 87, 85, 77, 92, 88] median 87.5 worst 77
+  wipes: values [3, 0, 0, 0, 0, 0, 2, 2] median 0.0 worst 3
+  dmg_low: values [17, 2, 3, 1, 0, 5, 5, 14] median 4.0 worst 17
+  pooled casts: Holy Shock 761, Judgment 586, Shield of the Righteous 339, Consecration 285, Flash of Light 219, Word of Glory 76, Holy Light 22, Beacon of Light 15, Light of Dawn 11, Lay on Hands 2
+
+== heal amounts: cast_verified hp_to - hp_from on a party member, uncapped (hp_to below 90% of the highest hp_to seen on that target), map 34
+  Flash of Light 19750: n 21 median 352 p25 182 p75 800 max 1964
+  Word of Glory 85673: n 1 median 414 p25 414 p75 414 max 414
+  Holy Light 82326: n 1 median 1073 p25 1073 p75 1073 max 1073
