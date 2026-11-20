@@ -1,5 +1,5 @@
 # item 1136 pre-run: migrations applied, the new native/1468 rotation row loaded, staging (30 level-22 roster bots, six Preservation healers).
-db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_19_04_world_evoker_preservation_i1136.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_20_01_world_evoker_preservation_i1136.sql'" == 1
 db "SELECT COUNT(*) FROM updates WHERE name='2026_11_19_08_characters_bot_rotation_i1136.sql'" == 1
 db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName IN ('spell_evo_reversion','spell_evo_dream_breath_heal','spell_evo_dream_breath_echo','spell_evo_echo_consume','spell_evo_preservation_essence_burst_living_flame','spell_evo_preservation_essence_burst_reversion')" == 10
 db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=369299 AND SpellPhaseMask=1 AND AttributesMask=8" == 1
