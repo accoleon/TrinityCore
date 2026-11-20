@@ -1,0 +1,11 @@
+# item 1126 run i1126d (run_id 2): tools/observe/observe slice-i1126c check docs/evidence/i1126d/acceptance.check
+db "SELECT COUNT(*) FROM characters WHERE guid BETWEEN 84 AND 118 AND level=22" == 35
+db "SELECT COUNT(*) FROM character_bot_roster WHERE guid BETWEEN 84 AND 118 AND enabled=1" == 35
+db "SELECT COUNT(*) FROM bot_lfg_seat_restore WHERE guid BETWEEN 84 AND 118" == 0
+# Durability at queue time (after .repairitems x35 + saveall): python3 -I durability.py durability-equipped.tsv ->
+#   equipped_checked=319 max0_excluded=213 below_max=0
+# Event store (archive bots-events.sqlite, run_id 2), read by analyze.py -> analysis.txt:
+#   Debug.startup.combat_metrics row at the boot (threat_interval_s 15); 20 Combat.spec.spec_set why=gm rows (6 tank/healer + 14 mage, every `to` = the staged spec);
+#   Group.run.enter membership: tank Zbmta..g with healer Zhpala, Zhpria, Zdpria, Zmwmka, Zpevoa, Zrdrua, Zrsha, one each (3 Arcane Mages each);
+#   Group.run.end first runs 7 of 7 finished 3/3 (1436-2483 s); Group.wipe rows 0; Combat.death.died on map 34: 0;
+#   Combat.metrics.run + 5 Combat.metrics.bot rows for each of the 7 finished runs.
