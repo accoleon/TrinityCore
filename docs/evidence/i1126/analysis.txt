@@ -1,0 +1,145 @@
+== parties (healer, group, tank and its spec, members, first map 34 entry t)
+  Zhpala (spec 65) Party-0-000000000001 tank Zbmta (spec 268) ['Zbmta', 'Zhpala', 'Zmaga', 'Zmagb', 'Zmagc'] 1795152199728
+  Zhpria (spec 257) Party-0-000000000002 tank Zbmtb (spec 268) ['Zbmtb', 'Zhpria', 'Zmagd', 'Zmage', 'Zmagf'] 1795152199729
+  Zdpria (spec 256) Party-0-000000000003 tank Zbmtc (spec 268) ['Zbmtc', 'Zdpria', 'Zmagg', 'Zmagh', 'Zmagi'] 1795152199729
+  Zmwmka (spec 270) Party-0-000000000004 tank Zbmtd (spec 268) ['Zbmtd', 'Zmagj', 'Zmagk', 'Zmagl', 'Zmwmka'] 1795152199729
+  Zpevoa (spec 1468) Party-0-000000000005 tank Zbmte (spec 268) ['Zbmte', 'Zmagn', 'Zmago', 'Zmagp', 'Zpevoa'] 1795152199740
+  Zrdrua (spec 105) Party-0-000000000006 tank Zbmtf (spec 268) ['Zbmtf', 'Zmagq', 'Zmagr', 'Zmags', 'Zrdrua'] 1795152199740
+  Zrsha (spec 264) Party-0-000000000007 tank Zbmtg (spec 268) ['Zbmtg', 'Zmagt', 'Zmagu', 'Zmagv', 'Zrsha'] 1795152199740
+
+== party of Zhpala Party-0-000000000001 tank Zbmta (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 10 (9 won), fight time 561 s
+      fights: 3-93s won; 97-99s won; 99-135s won; 139-141s won; 141-148s won; 154-180s won; 185-297s won; 301-343s won; 347-525s won; 535-600s open
+      healer spec_set rows (t, from, to, by): [(1795152110694, 1451, 66, None), (1795152148298, 66, 65, None)]
+  (2) healer mana: end of window 2231/2250 (99%), lowest 811 (36%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 0% / 0%, Rejuvenation 0% / 0%; Rejuvenation spread: members with a tick per fight median 0.0 max 0, distinct in window 0 []; Swiftmend 0 (0.0/fight min), Wild Growth 0 (0.0/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Flash of Light 19750 direct: 78, effective 61054, overheal 18%, crit 6%
+      Holy Shock 25914 direct: 39, effective 33440, overheal 58%, crit 5%
+      Word of Glory 85673 direct: 18, effective 15954, overheal 78%, crit 0%
+      Beacon of Light 53563 tick: 186, effective 9976, overheal 4%, crit 0%
+      Lightforged Blessing 403460 direct: 141, effective 9254, overheal 73%, crit 9%
+      Holy Light 82326 direct: 4, effective 8709, overheal 61%, crit 0%
+      Lightforged Blessing 407467 direct: 40, effective 2365, overheal 76%, crit 10%
+      in fights: healer effective 139005 = 248 HP/s, overheal 54%; tank (max hp 7698) healing received 236 HP/s (from the healer 235) vs damage taken 237 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 118, with a member seen at or below 90% within 3 s before the cast started: 8; Wrath casts 0, in free time 0; mana from a Wrath cast to the next cast within 4 s: n 0 mean -; Combat.damage.done by the healer: 1282 rows, Judgment 66918, Shield of the Righteous 49101, Holy Shock 40380, Consecration 17900, melee 16930
+      e.g. 47.2s Judgment: Zbmta 88% 1.5s before
+      e.g. 209.6s Judgment: Zbmta 79% 0.0s before
+      e.g. 238.4s Judgment: Zbmta 90% 0.0s before
+
+== party of Zhpria Party-0-000000000002 tank Zbmtb (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 7 (6 won), fight time 575 s
+      fights: 3-114s won; 118-171s won; 175-203s won; 208-329s won; 333-381s won; 385-449s won; 449-600s open
+      healer spec_set rows (t, from, to, by): [(1795152110693, 1452, 256, None), (1795152149472, 256, 257, None)]
+  (2) healer mana: end of window 2246/2250 (100%), lowest 982 (44%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 0% / 0%, Rejuvenation 0% / 0%; Rejuvenation spread: members with a tick per fight median 0 max 0, distinct in window 0 []; Swiftmend 0 (0.0/fight min), Wild Growth 0 (0.0/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Flash Heal 2061 direct: 68, effective 125039, overheal 30%, crit 6%
+      Prayer of Mending 33110 direct: 72, effective 13295, overheal 7%, crit 11%
+      Holy Word: Serenity 2050 direct: 1, effective 2633, overheal 41%, crit 0%
+      in fights: healer effective 139655 = 243 HP/s, overheal 28%; tank (max hp 8082) healing received 238 HP/s (from the healer 236) vs damage taken 241 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 143, with a member seen at or below 90% within 3 s before the cast started: 1; Wrath casts 0, in free time 0; mana from a Wrath cast to the next cast within 4 s: n 0 mean -; Combat.damage.done by the healer: 328 rows, Smite 62345, Holy Fire 35589, Holy Word: Chastise 14268
+      e.g. 123.6s Holy Fire: Zbmtb 86% 0.3s before
+
+== party of Zdpria Party-0-000000000003 tank Zbmtc (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 7 (6 won), fight time 575 s
+      fights: 3-256s won; 260-271s won; 275-316s won; 321-466s won; 470-527s won; 531-592s won; 592-600s open
+      healer spec_set rows (t, from, to, by): [(1795152110693, 1452, 258, None), (1795152150643, 258, 256, None)]
+  (2) healer mana: end of window 2250/2250 (100%), lowest 413 (18%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 0% / 0%, Rejuvenation 0% / 0%; Rejuvenation spread: members with a tick per fight median 0 max 0, distinct in window 0 []; Swiftmend 0 (0.0/fight min), Wild Growth 0 (0.0/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Flash Heal 2061 direct: 26, effective 74758, overheal 2%, crit 8%
+      Penance 47750 direct: 75, effective 49417, overheal 0%, crit 4%
+      in fights: healer effective 124175 = 216 HP/s, overheal 1%; tank (max hp 8082) healing received 228 HP/s (from the healer 216) vs damage taken 245 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 140, with a member seen at or below 90% within 3 s before the cast started: 66; Wrath casts 0, in free time 0; mana from a Wrath cast to the next cast within 4 s: n 0 mean -; Combat.damage.done by the healer: 339 rows, Smite 17650, Penance 9511, Shadow Word: Pain 7082, Mind Blast 1402
+      e.g. 14.0s Mind Blast: Zbmtc 64% 0.1s before
+      e.g. 23.6s Smite: Zbmtc 78% -0.0s before
+      e.g. 25.1s Smite: Zbmtc 78% 1.5s before
+
+== party of Zmwmka Party-0-000000000004 tank Zbmtd (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 4 (Zbmtd@32s, Zmwmka@37s, Zbmtd@332s, Zmwmka@343s); tank fights: 8 (5 won), fight time 398 s
+      fights: 3-32s died; 112-199s won; 199-238s won; 242-270s won; 276-332s died; 428-460s won; 468-576s won; 580-600s open
+      fatal fight 3-32s (died): attackers on the tank within 15 s of the pull 11; deaths Zbmtd (attackers 10, by Vicious Thug) -> pull size (item 1078)
+      fatal fight 276-332s (died): attackers on the tank within 15 s of the pull 7; deaths Zbmtd (attackers 4, by Rowdy Troublemaker)
+      healer spec_set rows (t, from, to, by): [(1795152110684, 1450, 269, None), (1795152151816, 269, 270, None)]
+  (2) healer mana: end of window 1129/2250 (50%), lowest 27 (1%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 0% / 0%, Rejuvenation 0% / 0%; Rejuvenation spread: members with a tick per fight median 0.0 max 0, distinct in window 0 []; Swiftmend 0 (0.0/fight min), Wild Growth 0 (0.0/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Vivify 116670 direct: 112, effective 87438, overheal 4%, crit 7%
+      Enveloping Mist 124682 direct: 149, effective 16476, overheal 90%, crit 8%
+      Enveloping Mist 124682 tick: 70, effective 13181, overheal 7%, crit 7%
+      in fights: healer effective 87639 = 220 HP/s, overheal 46%; tank (max hp 7698) healing received 221 HP/s (from the healer 215) vs damage taken 251 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 83, with a member seen at or below 90% within 3 s before the cast started: 25; Wrath casts 0, in free time 0; mana from a Wrath cast to the next cast within 4 s: n 0 mean -; Combat.damage.done by the healer: 839 rows, Spinning Crane Kick 43116, Rising Sun Kick 26231, melee 12566, Tiger Palm 12306
+      e.g. 70.7s Tiger Palm: Zmagk 77% 0.5s before
+      e.g. 73.7s Tiger Palm: Zmagk 88% 0.5s before, Zmagl 87% 0.0s before
+      e.g. 75.2s Tiger Palm: Zmagl 87% 1.5s before
+
+== party of Zpevoa Party-0-000000000005 tank Zbmte (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 1; deaths: 6 (Zbmte@46s, Zpevoa@62s, Zpevoa@100s, Zbmte@418s, Zpevoa@498s, Zmagn@515s); tank fights: 7 (4 won), fight time 379 s
+      fights: 3-46s died; 143-227s won; 232-285s won; 289-331s won; 336-418s died; 515-580s won; 589-600s open
+      fatal fight 3-46s (died): attackers on the tank within 15 s of the pull 9; deaths Zbmte (attackers 9, by Vicious Thug) -> pull size (item 1078)
+      fatal fight 336-418s (died): attackers on the tank within 15 s of the pull 6; deaths Zbmte (attackers 3, by Rowdy Troublemaker)
+      healer spec_set rows (t, from, to, by): [(1795152045616, 1465, 1468, None)]
+  (2) healer mana: end of window 1748/2250 (78%), lowest 42 (2%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 0% / 0%, Rejuvenation 0% / 0%; Rejuvenation spread: members with a tick per fight median 0 max 0, distinct in window 0 []; Swiftmend 0 (0.0/fight min), Wild Growth 0 (0.0/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Living Flame 361509 direct: 155, effective 145406, overheal 46%, crit 19%
+      Verdant Embrace 361195 direct: 7, effective 14194, overheal 0%, crit 0%
+      Echo 364343 direct: 40, effective 11226, overheal 0%, crit 0%
+      Dream Breath 355941 direct: 15, effective 312, overheal 80%, crit 0%
+      Reversion 366155 tick: 18, effective 250, overheal 71%, crit 0%
+      in fights: healer effective 127267 = 336 HP/s, overheal 45%; tank (max hp 7698) healing received 324 HP/s (from the healer 318) vs damage taken 373 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 0, with a member seen at or below 90% within 3 s before the cast started: 0; Wrath casts 0, in free time 0; mana from a Wrath cast to the next cast within 4 s: n 0 mean -; Combat.damage.done by the healer: 6 rows, melee 324
+
+== party of Zrdrua Party-0-000000000006 tank Zbmtf (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 8 (7 won), fight time 571 s
+      fights: 3-174s won; 178-218s won; 220-231s won; 237-269s won; 274-409s won; 413-460s won; 464-505s won; 505-600s open
+      healer spec_set rows (t, from, to, by): [(1795152115679, 1447, 104, None), (1795152154162, 104, 105, None)]
+  (2) healer mana: end of window 2246/2250 (100%), lowest 102 (5%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 99% / 96%, Rejuvenation 99% / 95%; Rejuvenation spread: members with a tick per fight median 1.0 max 3, distinct in window 4 ['Zbmtf', 'Zmagr', 'Zmags', 'Zrdrua']; Swiftmend 17 (1.8/fight min), Wild Growth 0 (0.0/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Regrowth 8936 direct: 96, effective 86300, overheal 2%, crit 6%
+      Rejuvenation 774 tick: 212, effective 29547, overheal 3%, crit 7%
+      Lifebloom 33763 tick: 594, effective 24210, overheal 0%, crit 8%
+      Swiftmend 18562 direct: 17, effective 22715, overheal 13%, crit 12%
+      Regrowth 8936 tick: 166, effective 6018, overheal 0%, crit 7%
+      in fights: healer effective 166453 = 291 HP/s, overheal 3%; tank (max hp 7698) healing received 291 HP/s (from the healer 288) vs damage taken 296 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 143, with a member seen at or below 90% within 3 s before the cast started: 3; Wrath casts 143, in free time 140; mana from a Wrath cast to the next cast within 4 s: n 118 mean 18; Combat.damage.done by the healer: 127 rows, Wrath 129379
+      e.g. 118.1s Wrath: Zbmtf 83% 0.1s before
+      e.g. 150.2s Wrath: Zbmtf 88% 0.2s before
+      e.g. 368.5s Wrath: Zbmtf 89% -0.1s before
+
+== party of Zrsha Party-0-000000000007 tank Zbmtg (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 0; deaths: 0 (); tank fights: 12 (11 won), fight time 544 s
+      fights: 3-102s won; 106-159s won; 163-185s won; 190-265s won; 269-296s won; 300-327s won; 327-401s won; 412-457s won; 461-491s won; 495-507s won; 514-557s won; 563-600s open
+      healer spec_set rows (t, from, to, by): [(1795152115669, 1444, 262, None), (1795152155341, 262, 264, None)]
+  (2) healer mana: end of window 2250/2250 (100%), lowest 655 (29%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 0% / 0%, Rejuvenation 0% / 0%; Rejuvenation spread: members with a tick per fight median 0.0 max 0, distinct in window 0 []; Swiftmend 0 (0.0/fight min), Wild Growth 0 (0.0/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Riptide 61295 direct: 9, effective 2012, overheal 79%, crit 0%
+      Riptide 61295 tick: 54, effective 947, overheal 88%, crit 11%
+      Healing Wave 77472 direct: 25, effective 303, overheal 100%, crit 4%
+      in fights: healer effective 3129 = 6 HP/s, overheal 96%; tank (max hp 7764) healing received 3 HP/s (from the healer 3) vs damage taken 3 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 95, with a member seen at or below 90% within 3 s before the cast started: 0; Wrath casts 0, in free time 0; mana from a Wrath cast to the next cast within 4 s: n 0 mean -; Combat.damage.done by the healer: 316 rows, Lightning Bolt 170741, Lava Burst 138337, Flame Shock 34311
+
+== per party
+  healer  tank(spec)        wipes deaths fights(won) mana end/low  LB up  RJ up  heal HP/s  tank in/taken HP/s  dmg<=90  heal.done rows/min
+  Zhpala  Zbmta(268)            0      0  10(9)    99%/36%   0%  0%       248  236/237        8  51
+  Zhpria  Zbmtb(268)            0      0   7(6)    100%/44%   0%  0%       243  238/241        1  14
+  Zdpria  Zbmtc(268)            0      0   7(6)    100%/18%   0%  0%       216  228/245       66  10
+  Zmwmka  Zbmtd(268)            0      4   8(5)    50%/1%   0%  0%       220  221/251       25  33
+  Zpevoa  Zbmte(268)            1      6   7(4)    78%/2%   0%  0%       336  324/373        0  24
+  Zrdrua  Zbmtf(268)            0      0   8(7)    100%/5%   99%  99%       291  291/296        3  108
+  Zrsha   Zbmtg(268)            0      0  12(11)    100%/29%   0%  0%         6  3/3        0  9
+
+== pooled (median, worst)
+  wipes: [0, 0, 0, 0, 1, 0, 0] median 0 worst 1
+  deaths: [0, 0, 0, 4, 6, 0, 0] median 0 worst 6
+  end: [99, 100, 100, 50, 78, 100, 100] median 100 worst 50
+  low: [36, 44, 18, 1, 2, 5, 29] median 18 worst 1
+  lb: [0, 0, 0, 0, 0, 99, 0] median 0 worst 0
+  rj: [0, 0, 0, 0, 0, 99, 0] median 0 worst 0
+  hps: [248, 243, 216, 220, 336, 291, 6] median 243 worst 6
+  tin: [236, 238, 228, 221, 324, 291, 3] median 236 worst 3
+  tdt: [237, 241, 245, 251, 373, 296, 3] median 245 worst 373
+  bad: [8, 1, 66, 25, 0, 3, 0] median 3 worst 66
