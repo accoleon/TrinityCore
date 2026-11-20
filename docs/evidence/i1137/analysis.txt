@@ -1,0 +1,103 @@
+== parties (group, instance, tank, healer, members, first map 34 entry t)
+  Party-0-000000000001 instance 1 tank Zbmta healer Zrsha ['Zbmta', 'Zmagaa', 'Zmagab', 'Zmagac', 'Zrsha'] 1795156432974
+  Party-0-000000000002 instance 2 tank Zbmtb healer Zrshb ['Zbmtb', 'Zmagba', 'Zmagbb', 'Zmagbc', 'Zrshb'] 1795156432974
+  Party-0-000000000003 instance 3 tank Zbmtc healer Zhpalc ['Zbmtc', 'Zhpalc', 'Zmagca', 'Zmagcb', 'Zmagcc'] 1795156432998
+  Party-0-000000000004 instance 4 tank Zbmtd healer Zhpald ['Zbmtd', 'Zhpald', 'Zmagda', 'Zmagdb', 'Zmagdc'] 1795156433023
+
+== Party-0-000000000001 (instance 1) tank Zbmta healer Zrsha (window 600 s)
+  (1) fights 11 (10 won), fight time 552 s; kills 40 {'Petty Criminal': 15, 'Rowdy Troublemaker': 5, 'Vicious Thug': 6, 'Riverpaw Poacher': 2, 'Shifty Thief': 3, 'Searing Destroyer': 1, 'Randolph Moloch': 1, 'Enraged Fire Elemental': 2, 'Rumbling Earth': 2, 'Slag Fury': 2, 'Riverpaw Basher': 1}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-87 won 99.23356628417969>91.49129486083984; 91-139 won 94.49207305908203>93.75162506103516; 143-167 won 96.81735229492188>86.16523742675781; 172-253 won 90.6339340209961>94.47908782958984; 257-285 won 99.16861724853516>91.73811340332031; 289-317 won 94.72590637207031>98.12938690185547; 317-402 won 98.12938690185547>94.81683349609375; 413-460 won 100>99.67523956298828; 462-496 won 100>99.79215240478516; 500-510 won 100>96.80436706542969; 517-600 open None>None
+  (2) healer effective 93195 (91894 on the tank), overheal 31%, mana end 2197/2250 lowest 2197; verified casts {188196: 71, 470411: 59, 77472: 27, 61295: 25, 462854: 1, 52127: 1}
+  (3) tank verified casts: Blackout Kick 117, Tiger Palm 108, Keg Smash 62, Purifying Brew 40, Leg Sweep 6, Expel Harm 4, Spinning Crane Kick 2
+  (4) Stagger ticks on the tank 972, damage 42622; enemy spell hits on the tank 54, damage 2589 {('Randolph Moloch', 86727): 48, ('Randolph Moloch', 86729): 6}
+  (5) threat blocks 86, holder = tank 86 (100%), other holders {}; enemy rows by name {'Rowdy Troublemaker': 14, 'Vicious Thug': 17, 'Petty Criminal': 15, 'Riverpaw Poacher': 4, 'Searing Destroyer': 8, 'Shifty Thief': 4, 'Randolph Moloch': 5, 'Enraged Fire Elemental': 3, 'Rumbling Earth': 6, 'Slag Fury': 7, 'Riverpaw Basher': 3}
+  (6) posture geometry samples 72: attacker-samples in reach in front 167, in reach behind 43 (20% behind), out of reach 20
+  (7) combatmetrics bot Zbmta: taken 95430 in 1408 hits from 44 attackers; dealt 195692; deaths 0
+      took from Zbmta (0): 42064 in 963 hits
+      took from Randolph Moloch (46383): 4188 in 65 hits
+      took from Rowdy Troublemaker (46375): 3323 in 23 hits
+      took from Vicious Thug (46379): 3315 in 24 hits
+      took from Vicious Thug (46379): 2755 in 23 hits
+      took from Rowdy Troublemaker (46375): 2574 in 18 hits
+      took from Searing Destroyer (46260): 2431 in 19 hits
+      took from Vicious Thug (46379): 2271 in 18 hits
+      ... 36 more counterparts
+      healer Zrsha: taken 0 in 0 hits, dealt 345203
+
+== Party-0-000000000002 (instance 2) tank Zbmtb healer Zrshb (window 600 s)
+  (1) fights 12 (11 won), fight time 550 s; kills 44 {'Petty Criminal': 15, 'Rowdy Troublemaker': 5, 'Vicious Thug': 6, 'Riverpaw Poacher': 2, 'Searing Destroyer': 3, 'Shifty Thief': 3, 'Randolph Moloch': 1, 'Slag Fury': 3, 'Rumbling Earth': 3, 'Enraged Fire Elemental': 2, 'Riverpaw Basher': 1}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-89 won 99.23356628417969>88.29566192626953; 93-123 won 93.86853790283203>81.33281707763672; 127-150 won 99.01273345947266>90.1922607421875; 155-242 won 87.38633728027344>92.53052520751953; 246-276 won 93.45284271240234>94.69992065429688; 280-307 won 97.70069885253906>95.53130340576172; 307-390 won 95.53130340576172>100; 400-430 won 100>88.76331329345703; 434-475 won 90.8157958984375>97.33696746826172; 480-498 won 99.7142105102539>97.4408950805664; 500-530 won 99.50636291503906>97.58378601074219; 535-600 open None>None
+  (2) healer effective 91573 (90451 on the tank), overheal 30%, mana end 2234/2250 lowest 2197; verified casts {188196: 86, 470411: 69, 77472: 27, 61295: 26, 462854: 1, 52127: 1}
+  (3) tank verified casts: Blackout Kick 120, Tiger Palm 109, Keg Smash 64, Purifying Brew 41, Leg Sweep 6, Expel Harm 4, Spinning Crane Kick 3
+  (4) Stagger ticks on the tank 1039, damage 43785; enemy spell hits on the tank 48, damage 2327 {('Randolph Moloch', 86727): 42, ('Randolph Moloch', 86729): 6}
+  (5) threat blocks 84, holder = tank 84 (100%), other holders {}; enemy rows by name {'Rowdy Troublemaker': 15, 'Vicious Thug': 19, 'Petty Criminal': 15, 'Riverpaw Poacher': 3, 'Searing Destroyer': 5, 'Shifty Thief': 7, 'Randolph Moloch': 5, 'Enraged Fire Elemental': 6, 'Rumbling Earth': 3, 'Slag Fury': 5, 'Riverpaw Basher': 1}
+  (6) posture geometry samples 59: attacker-samples in reach in front 136, in reach behind 10 (7% behind), out of reach 26
+  (7) combatmetrics bot Zbmtb: taken 94338 in 1460 hits from 46 attackers; dealt 200268; deaths 0
+      took from Zbmtb (0): 43617 in 1032 hits
+      took from Randolph Moloch (46383): 3859 in 59 hits
+      took from Vicious Thug (46379): 3813 in 30 hits
+      took from Vicious Thug (46379): 2878 in 23 hits
+      took from Vicious Thug (46379): 2842 in 23 hits
+      took from Rowdy Troublemaker (46375): 2776 in 22 hits
+      took from Rowdy Troublemaker (46375): 2515 in 21 hits
+      took from Shifty Thief (46381): 1884 in 15 hits
+      ... 38 more counterparts
+      healer Zrshb: taken 0 in 0 hits, dealt 397465
+
+== Party-0-000000000003 (instance 3) tank Zbmtc healer Zhpalc (window 600 s)
+  (1) fights 11 (10 won), fight time 572 s; kills 31 {'Petty Criminal': 12, 'Rowdy Troublemaker': 5, 'Riverpaw Poacher': 2, 'Searing Destroyer': 1, 'Shifty Thief': 3, 'Vicious Thug': 3, 'Randolph Moloch': 1, 'Rumbling Earth': 1, 'Enraged Fire Elemental': 2, 'Slag Fury': 1}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-5 won 99.94803619384766>99.94803619384766; 5-88 won 99.94803619384766>98.4801254272461; 92-94 won 99.76617431640625>99.76617431640625; 94-125 won 99.76617431640625>93.01116943359375; 128-240 won 94.90776824951172>93.64769744873047; 244-282 won 99.48038482666016>98.4801254272461; 286-326 won 99.7142105102539>94.1153564453125; 326-466 won 94.1153564453125>94.67394256591797; 476-478 won 99.15562438964844>99.88308715820312; 478-518 won 99.88308715820312>97.47986602783203; 518-600 open None>None
+  (2) healer effective 95072 (85872 on the tank), overheal 62%, mana end 2232/2250 lowest 1972; verified casts {275773: 75, 19750: 55, 415091: 46, 26573: 35, 85673: 9, 82326: 3, 53563: 1}
+  (3) tank verified casts: Blackout Kick 129, Tiger Palm 116, Keg Smash 67, Purifying Brew 42, Leg Sweep 4, Expel Harm 2
+  (4) Stagger ticks on the tank 1054, damage 40593; enemy spell hits on the tank 111, damage 4998 {('Randolph Moloch', 86727): 98, ('Randolph Moloch', 86729): 13}
+  (5) threat blocks 86, holder = tank 85 (99%), other holders {'Zhpalc': 1}; enemy rows by name {'Rowdy Troublemaker': 19, 'Petty Criminal': 15, 'Riverpaw Poacher': 5, 'Searing Destroyer': 3, 'Vicious Thug': 15, 'Shifty Thief': 8, 'Randolph Moloch': 10, 'Enraged Fire Elemental': 4, 'Slag Fury': 3, 'Riverpaw Basher': 4}
+  (6) posture geometry samples 66: attacker-samples in reach in front 133, in reach behind 16 (11% behind), out of reach 5
+  (7) combatmetrics bot Zbmtc: taken 87536 in 1503 hits from 28 attackers; dealt 211759; deaths 0
+      took from Zbmtc (0): 40440 in 1035 hits
+      took from Randolph Moloch (46383): 7237 in 128 hits
+      took from Vicious Thug (46379): 4101 in 35 hits
+      took from Rowdy Troublemaker (46375): 3406 in 29 hits
+      took from Vicious Thug (46379): 3291 in 27 hits
+      took from Rowdy Troublemaker (46375): 2674 in 23 hits
+      took from Riverpaw Basher (46248): 2286 in 18 hits
+      took from Rowdy Troublemaker (46375): 2236 in 19 hits
+      ... 20 more counterparts
+      healer Zhpalc: taken 6179 in 24 hits, dealt 200054
+
+== Party-0-000000000004 (instance 4) tank Zbmtd healer Zhpald (window 600 s)
+  (1) fights 12 (11 won), fight time 563 s; kills 37 {'Petty Criminal': 18, 'Rowdy Troublemaker': 5, 'Riverpaw Poacher': 1, 'Rumbling Earth': 2, 'Vicious Thug': 4, 'Searing Destroyer': 1, 'Shifty Thief': 3, 'Randolph Moloch': 1, 'Enraged Fire Elemental': 1, 'Slag Fury': 1}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-94 won 99.94803619384766>98.10340118408203; 98-100 won 99.79215240478516>99.79215240478516; 100-130 won 99.79215240478516>92.50454711914062; 134-137 won 98.92179870605469>95.3364486694336; 137-145 won 95.3364486694336>91.30943298339844; 151-177 won 98.9477767944336>93.15406799316406; 180-289 won 89.4518051147461>93.75162506103516; 293-336 won 95.81709289550781>94.32320404052734; 340-515 won 96.49259185791016>98.64900207519531; 524-526 won 99.89608001708984>100; 526-568 won 100>98.49311828613281; 568-600 open None>None
+  (2) healer effective 103837 (96626 on the tank), overheal 58%, mana end 2237/2250 lowest 2074; verified casts {275773: 75, 19750: 63, 415091: 44, 26573: 33, 85673: 13, 53563: 1, 82326: 1}
+  (3) tank verified casts: Blackout Kick 128, Tiger Palm 118, Keg Smash 67, Purifying Brew 40, Leg Sweep 6
+  (4) Stagger ticks on the tank 1104, damage 47668; enemy spell hits on the tank 111, damage 5377 {('Randolph Moloch', 86727): 96, ('Randolph Moloch', 86729): 15}
+  (5) threat blocks 88, holder = tank 85 (97%), other holders {'Zhpald': 3}; enemy rows by name {'Rowdy Troublemaker': 20, 'Petty Criminal': 18, 'Riverpaw Poacher': 2, 'Vicious Thug': 14, 'Searing Destroyer': 2, 'Shifty Thief': 15, 'Randolph Moloch': 11, 'Rumbling Earth': 1, 'Enraged Fire Elemental': 2, 'Slag Fury': 2, 'Riverpaw Basher': 1}
+  (6) posture geometry samples 63: attacker-samples in reach in front 140, in reach behind 14 (9% behind), out of reach 9
+  (7) combatmetrics bot Zbmtd: taken 98954 in 1590 hits from 36 attackers; dealt 207728; deaths 0
+      took from Zbmtd (0): 47228 in 1089 hits
+      took from Randolph Moloch (46383): 8265 in 133 hits
+      took from Vicious Thug (46379): 4450 in 37 hits
+      took from Shifty Thief (46381): 3879 in 31 hits
+      took from Rowdy Troublemaker (46375): 3323 in 27 hits
+      took from Shifty Thief (46381): 2754 in 23 hits
+      took from Rowdy Troublemaker (46375): 2737 in 23 hits
+      took from Rowdy Troublemaker (46375): 2470 in 21 hits
+      ... 28 more counterparts
+      healer Zhpald: taken 6042 in 27 hits, dealt 200012
+
+== per party (window); taken/hits = combatmetrics whole run
+  tank   healer inst fights fight_s kills wipes deaths sum_hp_drop% max_drop% lowest_end% heal_eff(tank) mana end/low/max  PB  LS  stagger(n)  held  behind%  taken/hits
+  Zbmta  Zrsha  1        11     552    40     0      0 26.357498168945312 10.652114868164062          86   93195(91894) 2197/2197/2250  40   6   42622(972)   86/86      20  95430/1408
+  Zbmtb  Zrshb  2        12     550    44     0      0 32.51493835449219 12.535720825195312          81   91573(90451) 2234/2197/2250  41   6   43785(1039)   84/84       7  94338/1460
+  Zbmtc  Zhpalc 3        11     572    31     0      0 17.19927215576172 6.7550048828125          93   95072(85872) 2232/1972/2250  42   4   40593(1054)   85/86      11  87536/1503
+  Zbmtd  Zhpald 4        12     563    37     0      0 18.97893524169922 7.287605285644531          91  103837(96626) 2237/2074/2250  40   6   47668(1104)   85/88       9  98954/1590
+  combatmetrics run Party-0-000000000001: pulls 13 kills 40 deaths 0 seconds 565 why: no member of the party is in its dungeon state any more
+  combatmetrics run Party-0-000000000002: pulls 17 kills 44 deaths 0 seconds 571 why: no member of the party is in its dungeon state any more
+  combatmetrics run Party-0-000000000003: pulls 10 kills 31 deaths 0 seconds 577 why: no member of the party is in its dungeon state any more
+  combatmetrics run Party-0-000000000004: pulls 13 kills 37 deaths 0 seconds 583 why: no member of the party is in its dungeon state any more
+
+== i1137 addendum: damage taken, dodges, Elusive Brawler consumption (run_id 2; run seconds from combatmetrics run rows)
+tank  skyfury run_s taken(incl Stagger ticks) HP/s  taken_excl_stagger HP/s  melee-ish hits(excl stagger) dodges(EB consume) dodge/(hits+dodges)
+Zbmta yes 565 95430 169 52808 93 436 197 0.31
+Zbmtb yes 571 94338 165 50553 89 421 179 0.30
+Zbmtc no 577 87536 152 46943 81 449 180 0.29
+Zbmtd no 583 98954 170 51286 88 486 191 0.28
