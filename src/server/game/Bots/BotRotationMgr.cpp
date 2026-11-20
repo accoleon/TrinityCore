@@ -3422,11 +3422,24 @@ void BotRotationMgr::Load()
                 }
             }
 
+            // Item 1135: the row's `posture_from` - the spell its `posture` waits for (NULL: the posture holds always).
+            if (!f[9].IsNull())
+            {
+                uint32 const postureFrom = f[9].GetUInt32();
+                if (postureFrom && sSpellMgr->GetSpellInfo(postureFrom, DIFFICULTY_NONE))
+                    strategy.PostureFromBySpec[specId] = postureFrom;
+                else
+                {
+                    BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "bad_posture_from").Str("strategy", name).UInt("spec", specId)
+                        .UInt("posture_from", postureFrom).Emit();
+                }
+            }
+
             // Roadmap item 669: the row's `ready` condition, parsed once as one rule (`when <ready> ->
             // noop`). Every row keeps one - the policy row (spec 0) is the spec's fallback - and a row
             // whose text is empty or does not parse is named and plays the compiled default instead.
             {
-                std::string const readyText = f[9].IsNull() ? std::string() : f[9].GetString();
+                std::string const readyText = f[10].IsNull() ? std::string() : f[10].GetString();
                 BotRotationDsl::Program ready;
                 std::string error = readyText.empty() ? std::string("the column is empty") : std::string();
                 if (error.empty() && BotRotationDsl::Parse(Trinity::StringFormat("when {} -> noop", readyText), ready, error)
@@ -3447,7 +3460,7 @@ void BotRotationMgr::Load()
             // (the compiler keeps a file's `#` lines), so whether a row *carries a rotation* is
             // `program.Empty()`, not "the text is empty".
             BotRotationDsl::Program program;
-            std::string const rotation = f[10].GetString();
+            std::string const rotation = f[11].GetString();
             if (!rotation.empty())
             {
                 std::string error;
@@ -4184,8 +4197,16 @@ Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
     BotStrategy const* owner = nullptr;
     if (!ResolveRotationProgram(bot, GetRotationSpec(bot), &owner) || !owner)
         return {};
-    auto const itr = owner->RangedPostureBySpec.find(GetRotationSpec(bot));
-    return itr == owner->RangedPostureBySpec.end() ? Optional<bool>() : Optional<bool>(itr->second);
+    uint32 const spec = GetRotationSpec(bot);
+    auto const itr = owner->RangedPostureBySpec.find(spec);
+    if (itr == owner->RangedPostureBySpec.end())
+        return {};
+    // Item 1135: `posture_from <spell>` - the posture applies once the bot knows the spell (a Mistweaver's
+    // `posture melee` from Ancient Teachings 388023); before that the row has no posture.
+    auto const from = owner->PostureFromBySpec.find(spec);
+    if (from != owner->PostureFromBySpec.end() && !bot->HasSpell(from->second))
+        return {};
+    return itr->second;
 }
 
 void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
