@@ -1,0 +1,58 @@
+        section
+------------------------
+== picks per class (map)
+ cls    bots  picks  none_rows  avg_walk_yd  fallback  resting_rejected_points  resting_rejected_walks
+------  ----  -----  ---------  -----------  --------  -----------------------  ----------------------
+hunter     5    108         51         13.8        35                      256                       8
+mage       5     97         32         14.1        34                      370                      17
+priest     5     78          0         12.8         7                      694                      62
+rogue      5     97         24          2.0
+            section
+-------------------------------
+== picks by class, reason, lost
+ cls        what          reason      lost   n   avg_walk_yd
+------  -------------  ------------  ------  --  -----------
+hunter  dps_spot       lost_sight    healer   6          4.2
+hunter  dps_spot       lost_sight    victim  82         11.9
+hunter  dps_spot       out_of_range  healer   2         10.4
+hunter  dps_spot       out_of_range  victim  18         25.6
+hunter  dps_spot_none  lost_sight    victim  51          0.0
+mage    dps_spot       lost_sight    healer   5          4.5
+mage    dps_spot       lost_sight    victim  75         11.9
+mage    dps_spot       out_of_range  healer   1          4.0
+mage    dps_spot       out_of_range  victim  16         28.4
+mage    dps_spot_none  lost_sight    victim  32          0.0
+priest  healer_spot    lost_sight    member   3          9.1
+priest  healer_spot    lost_sight    tank    50          7.5
+priest  healer_spot    out_of_range  tank    25         23.7
+rogue   dps_spot       lost_sight    healer  95          2.0
+rogue   dps_spot       lost_sight    victim   2          5.4
+rogue   dps_spot_none  lost_sight    victim  24
+                          section
+-----------------------------------------------------------
+== every pick whose reason is not lost_sight / out_of_range
+       section
+----------------------
+== count of those rows
+n
+-
+0
+                           section
+--------------------------------------------------------------
+== furthest boss killed per party (boss kill order of the run)
+         g                    boss          kill_n    utc
+--------------------  --------------------  ------  --------
+Party-0-000000000001  Baron Silverlaine         49  04:28:27
+Party-0-000000000001  Baron Ashbury             52  04:31:23
+Party-0-000000000001  Commander Springvale      70  04:40:43
+Party-0-000000000002  Baron Ashbury             30  04:23:11
+Party-0-000000000002  Baron Silverlaine         52  04:30:14
+Party-0-000000000002  Commander Springvale      69  04:38:41
+Party-0-000000000003  Baron Ashbury             21  04:20:57
+Party-0-000000000003  Baron Silverlaine         56  04:31:35
+Party-0-000000000003  Commander Springvale      73  04:38:52
+Party-0-000000000004  Baron Silverlaine         52  04:29:29
+Party-0-000000000004  Commander Springvale      72  04:39:10
+Party-0-000000000005  Baron Ashbury             46  04:26:45
+Party-0-000000000005  Baron Silverlaine         53  04:31:30
+Party-0-000000000005  Commander Springvale      70  04:39:11

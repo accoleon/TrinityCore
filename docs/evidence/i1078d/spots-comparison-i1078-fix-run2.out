@@ -1,0 +1,12 @@
+        section
+------------------------
+== picks per class (map)
+ cls    bots  picks  none_rows  avg_walk_yd  fallback  resting_rejected_points  resting_rejected_walks
+------  ----  -----  ---------  -----------  --------  -----------------------  ----------------------
+hunter     5    537         21         15.0
+mage       5    510         66         13.1
+priest     5    427         28         23.7
+rogue      5    743         91         18.6
+            section
+-------------------------------
+== picks by class, reason, lost

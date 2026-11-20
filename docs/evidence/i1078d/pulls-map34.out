@@ -1,0 +1,269 @@
+  section
+-----------
+== per pull
+         g            pull_n    picker             name           pack  kills  extra  in_pack  deaths  max_att_death  max_att_posture  wipes  secs
+--------------------  ------  ----------  ----------------------  ----  -----  -----  -------  ------  -------------  ---------------  -----  ----
+Party-0-000000000006       1  walk_clear  Petty Criminal             1      4      3        1       0                               1      0   8.0
+Party-0-000000000006       2  engaged     Rowdy Troublemaker         3      3      0        3       0                               2      0  16.0
+Party-0-000000000006       3  walk_clear  Petty Criminal             2      5      3        2       0                               5      0   9.0
+Party-0-000000000006       4  engaged     Searing Destroyer          3      5      2        3       0                               7      0  14.0
+Party-0-000000000006       5  engaged     Riverpaw Poacher           6      7      1        6       0                               6      0  28.0
+Party-0-000000000006       6  walk_clear  Vicious Thug               2      3      1        2       0                               4      0  22.0
+Party-0-000000000006       7  engaged     Rowdy Troublemaker         1      1      0        1       0                                      0   4.0
+Party-0-000000000006       8  proximity   Randolph Moloch            1      1      0        1       0                               1      0  52.0
+Party-0-000000000006       9  walk_clear  Rumbling Earth             1      1      0        1       0                               2      0   9.0
+Party-0-000000000006      10  engaged     Slag Fury                  3      3      0        3       0                               2      0  14.0
+Party-0-000000000006      11  walk_clear  Enraged Fire Elemental     1      1      0        1       0                               1      0  12.0
+Party-0-000000000006      12  engaged     Vicious Thug               1      1      0        1       0                                      0   7.0
+Party-0-000000000006      13  walk_clear  Slag Fury                  1      3      2        1       0                               5      0  11.0
+Party-0-000000000006      14  engaged     Slag Fury                  3      3      0        3       0                               2      0  13.0
+Party-0-000000000006      15  walk_clear  Searing Destroyer          1      1      0        1       0                               3      0  12.0
+Party-0-000000000006      16  engaged     Slag Fury                  3      3      0        3       0                               3      0  17.0
+Party-0-000000000006      17  proximity   Enraged Fire Elemental     3      4      1        3       0                               3      0  57.0
+Party-0-000000000006      18  walk_clear  Slag Fury                  1      1      0        1       0                               1      0  29.0
+Party-0-000000000006      19  walk_clear  Riverpaw Basher            1      1      0        1       0                               1      0  11.0
+Party-0-000000000006      20  engaged     Riverpaw Looter            1      1      0        1       0                                      0   6.0
+Party-0-000000000006      21  walk_clear  Riverpaw Looter            1      0      0        0       0                               1      0   1.0
+Party-0-000000000006      22  engaged     Riverpaw Slayer            3      4      1        3       0                               4      0  23.0
+Party-0-000000000006      23  engaged     Riverpaw Basher            3      3      0        3       0                               3      0  19.0
+Party-0-000000000006      24  walk_clear  Riverpaw Shaman            1      1      0        1       0                               2      0  10.0
+Party-0-000000000006      25  engaged     Riverpaw Looter            2      2      0        2       0                               1      0  14.0
+Party-0-000000000006      26  walk_clear  Riverpaw Basher            1      1      0        1       0                               2      0  11.0
+Party-0-000000000006      27  engaged     Riverpaw Looter            1      1      0        1       0                                      0   7.0
+Party-0-000000000006      28  walk_clear  Bruegal Ironknuckle        1      1      0        1       0                               1      0  10.0
+Party-0-000000000006      29  walk_clear  Riverpaw Slayer            1      2      1        1       0                               2      0  16.0
+Party-0-000000000006      30  engaged     Vicious Thug               1      1      0        1       0                                      0   6.0
+Party-0-000000000006      31  proximity   Riverpaw Basher            4      6      2        4       0                               7      0  46.0
+Party-0-000000000006      32  engaged     Hogger                     2      2      0        2       0                               2      0  10.0
+Party-0-000000000007       1  walk_clear  Petty Criminal             1      1      0        1       0                               6      0   7.0
+Party-0-000000000007       2  engaged     Petty Criminal             6      6      0        6       0                               5      0  19.0
+Party-0-000000000007       3  walk_clear  Petty Criminal             2      4      2        2       0                               2      0   7.0
+Party-0-000000000007       4  walk_clear  Searing Destroyer          7     13      6        7       0                               8      0  39.0
+Party-0-000000000007       5  walk_clear  Vicious Thug               1      1      0        1       0                               3      0  11.0
+Party-0-000000000007       6  engaged     Shifty Thief               3      3      0        3       0                               1      0  16.0
+Party-0-000000000007       7  proximity   Randolph Moloch            1      1      0        1       0                               1      0  51.0
+Party-0-000000000007       8  walk_clear  Slag Fury                  1      0      0        0       0                               1      0   2.0
+Party-0-000000000007       9  engaged     Rumbling Earth             4      8      5        3       0                               4      0  28.0
+Party-0-000000000007      10  walk_clear  Searing Destroyer          1      1      0        1       0                               3      0  12.0
+Party-0-000000000007      11  engaged     Slag Fury                  3      3      0        3       0                               3      0  15.0
+Party-0-000000000007      12  proximity   Slag Fury                  3      3      0        3       0                               1      0  26.0
+Party-0-000000000007      13  engaged     Vicious Thug               4      4      0        4       0                               0      0  22.0
+Party-0-000000000007      14  walk_clear  Vicious Thug               1      4      3        1       0                               3      0  18.0
+Party-0-000000000007      15  walk_clear  Enraged Fire Elemental     1      1      0        1       0                               1      0  16.0
+Party-0-000000000007      16  walk_clear  Slag Fury                  1      1      0        1       0                               1      0  15.0
+Party-0-000000000007      17  walk_clear  Lord Overheat              1      1      0        1       0                               1      0  39.0
+Party-0-000000000007      18  walk_clear  Slag Fury                  2      3      1        2       0                               3      0  46.0
+Party-0-000000000007      19  walk_clear  Riverpaw Basher            1      2      1        1       0                               1      0  13.0
+Party-0-000000000007      20  walk_clear  Riverpaw Looter            1      1      0        1       0                               2      0  12.0
+Party-0-000000000007      21  engaged     Riverpaw Shaman            1      1      0        1       0                               0      0   4.0
+Party-0-000000000007      22  engaged     Riverpaw Basher            3      3      0        3       0                               3      0  22.0
+Party-0-000000000007      23  walk_clear  Riverpaw Slayer            1      1      0        1       0                               3      0  12.0
+Party-0-000000000007      24  engaged     Riverpaw Poacher           2      2      0        2       0                               1      0  14.0
+Party-0-000000000007      25  walk_clear  Riverpaw Looter            1      4      3        1       0                               3      0  23.0
+Party-0-000000000007      26  walk_clear  Vicious Thug               1      8      7        1       0                               8      0  29.0
+Party-0-000000000007      27  proximity   Riverpaw Slayer            2      2      0        2       0                               2      0  24.0
+Party-0-000000000007      28  proximity   Hogger                     1      1      0        1       0                               1      0  50.0
+Party-0-000000000008       1  walk_clear  Petty Criminal             1      4      3        1       0                               6      0   7.0
+Party-0-000000000008       2  engaged     Rowdy Troublemaker         3      7      4        3       0                               4      0  19.0
+Party-0-000000000008       3  walk_clear  Rumbling Earth             9     13      4        9       0                               7      0  39.0
+Party-0-000000000008       4  walk_clear  Shifty Thief               1      4      3        1       0                               4      0  28.0
+Party-0-000000000008       5  proximity   Randolph Moloch            1      1      0        1       0                               1      0  52.0
+Party-0-000000000008       6  walk_clear  Slag Fury                  1      2      1        1       0                               2      0  11.0
+Party-0-000000000008       7  engaged     Enraged Fire Elemental     2      2      0        2       0                               2      0  11.0
+Party-0-000000000008       8  walk_clear  Vicious Thug               1      0      0        0       0                                      0   1.0
+Party-0-000000000008       9  engaged     Enraged Fire Elemental     4      7      3        4       0                               4      0  40.0
+Party-0-000000000008      10  walk_clear  Slag Fury                  1      1      0        1       0                               1      0  12.0
+Party-0-000000000008      11  walk_clear  Searing Destroyer          1      4      3        1       0                               4      0  23.0
+Party-0-000000000008      12  proximity   Slag Fury                  1      1      0        1       0                               0      0  18.0
+Party-0-000000000008      13  proximity   Lord Overheat              1      1      0        1       0                               1      0  38.0
+Party-0-000000000008      14  walk_clear  Slag Fury                  1      2      1        1       0                               2      0  10.0
+Party-0-000000000008      15  engaged     Enraged Fire Elemental     1      1      0        1       0                                      0  36.0
+Party-0-000000000008      16  walk_clear  Riverpaw Basher            1      1      0        1       0                               1      0  11.0
+Party-0-000000000008      17  walk_clear  Riverpaw Looter            2      4      2        2       0                               4      0  22.0
+Party-0-000000000008      18  engaged     Riverpaw Shaman            1      1      0        1       0                                      0   4.0
+Party-0-000000000008      19  walk_clear  Riverpaw Slayer            1      3      2        1       0                               3      0  22.0
+Party-0-000000000008      20  walk_clear  Riverpaw Shaman            1      1      0        1       0                               2      0  11.0
+Party-0-000000000008      21  engaged     Riverpaw Looter            2      2      0        2       0                               1      0  10.0
+Party-0-000000000008      22  walk_clear  Riverpaw Looter            1      2      1        1       0                               2      0  12.0
+Party-0-000000000008      23  walk_clear  Bruegal Ironknuckle        1      1      0        1       0                               1      0  11.0
+Party-0-000000000008      24  walk_clear  Riverpaw Slayer            1      3      2        1       0                               2      0  23.0
+Party-0-000000000008      25  proximity   Riverpaw Basher            3      7      4        3       0                               7      0  84.0
+Party-0-000000000009       1  walk_clear  Petty Criminal             1      1      0        1       0                               8      0   7.0
+Party-0-000000000009       2  engaged     Rowdy Troublemaker         8      8      0        8       0                               5      0  20.0
+Party-0-000000000009       3  walk_clear  Petty Criminal             1      5      4        1       0                               3      0   6.0
+Party-0-000000000009       4  engaged     Petty Criminal             1      1      0        1       0                                      0   4.0
+Party-0-000000000009       5  walk_clear  Vicious Thug               1      3      2        1       0                               3      0  12.0
+Party-0-000000000009       6  engaged     Petty Criminal             2      2      0        2       0                               2      0   6.0
+Party-0-000000000009       7  walk_clear  Petty Criminal             4      3      0        3       0                               5      0   8.0
+Party-0-000000000009       8  engaged     Rowdy Troublemaker         4      4      0        4       0                               3      0  23.0
+Party-0-000000000009       9  walk_clear  Vicious Thug               2      3      1        2       0                               4      0  21.0
+Party-0-000000000009      10  engaged     Shifty Thief               1      1      0        1       0                                      0   4.0
+Party-0-000000000009      11  proximity   Randolph Moloch            1      1      0        1       0                               1      0  50.0
+Party-0-000000000009      12  walk_clear  Slag Fury                  1      3      2        1       0                               3      0  16.0
+Party-0-000000000009      13  engaged     Enraged Fire Elemental     1      1      0        1       0                                      0   9.0
+Party-0-000000000009      14  engaged     Enraged Fire Elemental     2      2      0        2       0                               3      0  13.0
+Party-0-000000000009      15  engaged     Riverpaw Poacher           1      1      0        1       0                               1      0   7.0
+Party-0-000000000009      16  walk_clear  Slag Fury                  1      3      2        1       0                               6      0  13.0
+Party-0-000000000009      17  engaged     Slag Fury                  3      3      0        3       0                               2      0  13.0
+Party-0-000000000009      18  walk_clear  Slag Fury                  1      1      0        1       0                               1      0  12.0
+Party-0-000000000009      19  walk_clear  Searing Destroyer          1      1      0        1       0                               2      0  11.0
+Party-0-000000000009      20  engaged     Slag Fury                  3      3      0        3       0                               2      0  15.0
+Party-0-000000000009      21  proximity   Lord Overheat              1      1      0        1       0                               1      0  40.0
+Party-0-000000000009      22  walk_clear  Rumbling Earth             1      2      1        1       0                               1      0  10.0
+Party-0-000000000009      23  walk_clear  Slag Fury                  1      3      2        1       0                               2      0  19.0
+Party-0-000000000009      24  walk_clear  Slag Fury                  1      2      1        1       0                               1      0  17.0
+Party-0-000000000009      25  walk_clear  Vicious Thug               1      1      0        1       0                               0      0  24.0
+Party-0-000000000009      26  walk_clear  Riverpaw Basher            1      1      0        1       0                               1      0  12.0
+Party-0-000000000009      27  engaged     Riverpaw Looter            1      1      0        1       0                                      0   5.0
+Party-0-000000000009      28  walk_clear  Riverpaw Looter            1      1      0        1       0                               1      0  10.0
+Party-0-000000000009      29  engaged     Riverpaw Shaman            1      1      0        1       0                               2      0   6.0
+Party-0-000000000009      30  engaged     Riverpaw Slayer            3      3      0        3       0                               3      0  15.0
+Party-0-000000000009      31  walk_clear  Riverpaw Basher            2      3      1        2       0                               3      0  22.0
+Party-0-000000000009      32  walk_clear  Riverpaw Looter            1      3      2        1       0                               4      0  22.0
+Party-0-000000000009      33  engaged     Riverpaw Slayer            1      1      0        1       0                                      0   6.0
+Party-0-000000000009      34  walk_clear  Riverpaw Looter            1      2      1        1       0                               2      0  14.0
+Party-0-000000000009      35  engaged     Riverpaw Basher            1      1      0        1       0                               1      0  13.0
+Party-0-000000000009      36  proximity   Rumbling Earth             7      7      0        7       0                               6      0  38.0
+Party-0-000000000009      37  walk_clear  Hogger                     1      1      0        1       0                               1      0  53.0
+Party-0-00000000000A       1  walk_clear  Petty Criminal             1      1      0        1       0                               2      0   7.0
+Party-0-00000000000A       2  engaged     Rowdy Troublemaker         8     11      3        8       0                               7      0  31.0
+Party-0-00000000000A       3  walk_clear  Petty Criminal             1      1      0        1       0                               9      0   6.0
+Party-0-00000000000A       4  engaged     Searing Destroyer          9     12      3        9       0                               9      0  31.0
+Party-0-00000000000A       5  engaged     Petty Criminal             1      1      0        1       0                                      0   5.0
+Party-0-00000000000A       6  walk_clear  Vicious Thug               1      4      3        1       0                               4      0  15.0
+Party-0-00000000000A       7  walk_clear  Vicious Thug               2      4      2        2       0                               4      0  31.0
+Party-0-00000000000A       8  proximity   Randolph Moloch            1      1      0        1       0                               1      0  56.0
+Party-0-00000000000A       9  walk_clear  Rumbling Earth             1      1      0        1       0                               2      0   7.0
+Party-0-00000000000A      10  engaged     Slag Fury                  3      3      0        3       0                               2      0  17.0
+Party-0-00000000000A      11  walk_clear  Vicious Thug               1      0      0        0       0                               1      0   1.0
+Party-0-00000000000A      12  engaged     Enraged Fire Elemental     4      2      0        2       0                               1      0  19.0
+Party-0-00000000000A      13  engaged     Slag Fury                  3      3      0        3       0                               3      0  16.0
+Party-0-00000000000A      14  engaged     Slag Fury                  3      3      0        3       0                               1      0  19.0
+Party-0-00000000000A      15  walk_clear  Searing Destroyer          1      1      0        1       0                               4      0  11.0
+Party-0-00000000000A      16  engaged     Slag Fury                  3      3      0        3       0                               2      0  17.0
+Party-0-00000000000A      17  proximity   Lord Overheat              1      1      0        1       0                               1      0  45.0
+Party-0-00000000000A      18  walk_clear  Rumbling Earth             1      2      1        1       0                               2      0   8.0
+Party-0-00000000000A      19  walk_clear  Slag Fury                  1      2      1        1       0                               2      0  13.0
+Party-0-00000000000A      20  engaged     Enraged Fire Elemental     2      2      0        2       0                               1      0  24.0
+Party-0-00000000000A      21  walk_clear  Slag Fury                  1      1      0        1       0                               1      0  32.0
+Party-0-00000000000A      22  walk_clear  Riverpaw Basher            1      1      0        1       0                               1      0  15.0
+Party-0-00000000000A      23  engaged     Riverpaw Looter            1      1      0        1       0                                      0   4.0
+Party-0-00000000000A      24  walk_clear  Riverpaw Looter            1      2      1        1       0                               4      0  18.0
+Party-0-00000000000A      25  engaged     Riverpaw Poacher           2      2      0        2       0                               3      0  11.0
+Party-0-00000000000A      26  engaged     Riverpaw Slayer            3      3      0        3       0                               2      0  21.0
+Party-0-00000000000A      27  walk_clear  Riverpaw Shaman            1      1      0        1       0                               1      0  13.0
+Party-0-00000000000A      28  walk_clear  Riverpaw Looter            1      0      0        0       0                                      0   1.0
+Party-0-00000000000A      29  engaged     Riverpaw Slayer            2      2      0        2       0                               1      0  18.0
+Party-0-00000000000A      30  walk_clear  Riverpaw Looter            1      1      0        1       0                               2      0  14.0
+Party-0-00000000000A      31  engaged     Riverpaw Basher            1      1      0        1       0                                      0   6.0
+Party-0-00000000000A      32  walk_clear  Bruegal Ironknuckle        1      1      0        1       0                               0      0  11.0
+Party-0-00000000000A      33  walk_clear  Riverpaw Looter            2      2      0        2       0                               2      0  17.0
+Party-0-00000000000A      34  walk_clear  Rumbling Earth             1      1      0        1       0                               7      0   7.0
+Party-0-00000000000A      35  engaged     Riverpaw Basher            7      7      0        7       0                               7      0  56.0
+Party-0-00000000000C       1  walk_clear  Petty Criminal             1      4      3        1       0                               6      0   7.0
+Party-0-00000000000C       2  engaged     Petty Criminal             5     12      7        5       0                               8      0  31.0
+Party-0-00000000000C       3  walk_clear  Riverpaw Poacher           7     10      3        7       0                               9      0  40.0
+Party-0-00000000000C       4  walk_clear  Vicious Thug               2      4      2        2       0                               4      0  30.0
+Party-0-00000000000C       5  proximity   Randolph Moloch            1      1      0        1       0                               1      0  57.0
+Party-0-00000000000C       6  walk_clear  Rumbling Earth             1      1      0        1       0                               3      0   7.0
+Party-0-00000000000C       7  engaged     Enraged Fire Elemental     3      3      0        3       0                               2      0  19.0
+Party-0-00000000000C       8  walk_clear  Slag Fury                  1      3      2        1       0                               4      0  15.0
+Party-0-00000000000C       9  engaged     Searing Destroyer          2      2      0        2       0                                      0  11.0
+Party-0-00000000000C      10  walk_clear  Slag Fury                  1      1      0        1       0                               1      0  11.0
+Party-0-00000000000C      11  engaged     Enraged Fire Elemental     1      1      0        1       0                                      0   9.0
+Party-0-00000000000C      12  walk_clear  Searing Destroyer          1      1      0        1       0                               4      0  12.0
+Party-0-00000000000C      13  engaged     Enraged Fire Elemental     3      3      0        3       0                               2      0  18.0
+Party-0-00000000000C      14  proximity   Lord Overheat              1      1      0        1       0                               1      0  45.0
+Party-0-00000000000C      15  walk_clear  Rumbling Earth             2      2      0        2       0                               2      0   8.0
+Party-0-00000000000C      16  walk_clear  Enraged Fire Elemental     1      3      2        1       0                               3      0  33.0
+Party-0-00000000000C      17  walk_clear  Enraged Fire Elemental     1      1      0        1       0                               1      0  13.0
+Party-0-00000000000C      18  engaged     Vicious Thug               1      1      0        1       0                               1      0  22.0
+Party-0-00000000000C      19  walk_clear  Riverpaw Basher            1      1      0        1       0                               1      0  12.0
+Party-0-00000000000C      20  engaged     Riverpaw Looter            1      1      0        1       0                                      0   5.0
+Party-0-00000000000C      21  walk_clear  Riverpaw Looter            1      1      0        1       0                               1      0  11.0
+Party-0-00000000000C      22  engaged     Riverpaw Shaman            1      1      0        1       0                               2      0   6.0
+Party-0-00000000000C      23  engaged     Riverpaw Slayer            3      3      0        3       0                               3      0  25.0
+Party-0-00000000000C      24  walk_clear  Riverpaw Basher            2      3      1        2       0                               3      0  21.0
+Party-0-00000000000C      25  walk_clear  Riverpaw Looter            1      1      0        1       0                               2      0  11.0
+Party-0-00000000000C      26  engaged     Riverpaw Slayer            1      1      0        1       0                               1      0   5.0
+Party-0-00000000000C      27  engaged     Riverpaw Looter            2      0      0        0       0                               2      0   5.0
+Party-0-00000000000D       1  walk_clear  Petty Criminal             1      6      5        1       0                               8      0  14.0
+Party-0-00000000000D       2  engaged     Rowdy Troublemaker         3      3      0        3       0                               2      0  14.0
+Party-0-00000000000D       3  walk_clear  Petty Criminal             1      4      3        1       0                               4      0   7.0
+                section
+----------------------------------------
+== per party (medians by ordered middle)
+         g            pulls  med_kills  med_att_posture  worst_kills  worst_att_posture  max_pack  extra_kills  window_kills  pulls_over_pack  att_over_pack
+--------------------  -----  ---------  ---------------  -----------  -----------------  --------  -----------  ------------  ---------------  -------------
+Party-0-000000000006     32        2.0              2.0            7                  7         6           17            76               10             11
+Party-0-000000000007     28        2.0              2.0           13                  8         7           28            83                8             10
+Party-0-000000000008     25        2.0              2.0           13                  7         9           33            75               13             12
+Party-0-000000000009     37        2.0              2.0            8                  8         8           19            84               11             14
+Party-0-00000000000A     35        2.0              2.0           12                  9         9           14            84                7             12
+Party-0-00000000000C     27        1.0              2.0           12                  9         7           20            66                7             11
+Party-0-00000000000D      3        4.0              4.0            6                  8         3            8            13                2              2
+ section
+---------
+== pooled
+pulls  med_kills  med_att_posture      mean_pack       worst_kills  worst_att_posture  pulls_over_pack  extra_kills  window_kills  att_over_pack  pulls_with_att
+-----  ---------  ---------------  ------------------  -----------  -----------------  ---------------  -----------  ------------  -------------  --------------
+  187        2.0              2.0  1.8877005347593583           13                  9               58          139           481             72             167
+     section
+------------------
+== pulls by picker
+  picker    pulls  mean_pack  mean_kills  extra_kills  att_over_pack  deaths
+----------  -----  ---------  ----------  -----------  -------------  ------
+engaged        71       2.62        2.96           29              8       0
+proximity      18       1.89        2.28            7              2       0
+walk_clear     98       1.36        2.35          103             62       0
+          section
+----------------------------
+== pull ends: gave_up by why
+       why         n
+-----------------  -
+engaged_elsewhere  8
+                    section
+-----------------------------------------------
+== deaths in the dungeon (attackers), per party
+             section
+----------------------------------
+== deaths: pooled median attackers
+deaths  median_attackers  max_attackers
+------  ----------------  -------------
+
+       section
+---------------------
+== wipes and run ends
+         g            type  result  ended_by  done  total  pulls  deaths  secs    utc
+--------------------  ----  ------  --------  ----  -----  -----  ------  ----  --------
+Party-0-000000000006  end           finished     3      3     32       0   525  04:25:12
+Party-0-000000000007  end           finished     3      3     28       0   595  04:26:21
+Party-0-000000000008  end           finished     3      3     25       0   555  04:34:32
+Party-0-000000000009  end           finished     3      3     37       0   599  04:36:25
+Party-0-00000000000A  end           finished     3      3     35       0   627  04:45:03
+                                               section
+------------------------------------------------------------------------------------------------------
+== acceptance: median fight size (max posture attackers per pull) vs median pack, per party and pooled
+         g            med_pack  med_attackers  pulls
+--------------------  --------  -------------  -----
+Party-0-000000000007       1.0            2.0     28
+Party-0-000000000006       2.0            2.0     27
+Party-0-000000000008       1.0            2.0     22
+Party-0-000000000009       1.0            2.0     32
+Party-0-00000000000A       1.0            2.0     31
+Party-0-00000000000C       1.0            2.0     24
+Party-0-00000000000D       1.0            4.0      3
+pooled                     1.0            2.0    167
+                                             section
+-------------------------------------------------------------------------------------------------
+== item 1078b: fight size distribution per party and pooled (pulls with a posture attackers read)
+         g            pulls  mean_att  mean_pack  p90_att  max_att  att_over_pack  att_6_plus  mean_kills
+--------------------  -----  --------  ---------  -------  -------  -------------  ----------  ----------
+Party-0-000000000006     27      2.74       2.04        5        7             11           3        2.63
+Party-0-000000000007     28      2.54       2.04        5        8             10           3        2.96
+Party-0-000000000008     22      2.77       1.82        4        7             12           3        3.32
+Party-0-000000000009     32      2.59       1.91        5        8             14           3        2.47
+Party-0-00000000000A     31      2.87       2.26        7        9             12           5        2.61
+Party-0-00000000000C     24      2.79       1.83        4        9             11           3        2.58
+Party-0-00000000000D      3      4.67       1.67        4        8              2           1        4.33
+pooled                  167      2.75       1.99        6        9             72          21        2.77
