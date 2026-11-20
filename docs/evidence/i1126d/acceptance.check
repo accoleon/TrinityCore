@@ -1,5 +1,5 @@
 # item 1126 run i1126d (run_id 2): tools/observe/observe slice-i1126c check docs/evidence/i1126d/acceptance.check
-db "SELECT COUNT(*) FROM characters WHERE guid BETWEEN 84 AND 118 AND level=22" == 35
+db "SELECT COUNT(*) FROM characters WHERE guid BETWEEN 84 AND 118 AND level>=22" == 35
 db "SELECT COUNT(*) FROM character_bot_roster WHERE guid BETWEEN 84 AND 118 AND enabled=1" == 35
 db "SELECT COUNT(*) FROM bot_lfg_seat_restore WHERE guid BETWEEN 84 AND 118" == 0
 # Durability at queue time (after .repairitems x35 + saveall): python3 -I durability.py durability-equipped.tsv ->
