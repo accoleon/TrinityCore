@@ -24,6 +24,8 @@
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "DB2Stores.h"
+#include "Group.h"
+#include "Log.h"
 #include "PathGenerator.h"
 #include "Player.h"
 #include "Random.h"
@@ -48,6 +50,17 @@ enum MonkSpells
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_KNOCKBACK       = 117962,
     SPELL_MONK_CRACKLING_JADE_LIGHTNING_KNOCKBACK_CD    = 117953,
     SPELL_MONK_ENVELOPING_MIST                          = 124682,
+    SPELL_MONK_ENVELOPING_MIST_TFT_HEAL                 = 274062,
+    SPELL_MONK_INVIGORATING_MISTS                       = 274586,
+    SPELL_MONK_INVIGORATING_MISTS_HEAL                  = 425804,
+    SPELL_MONK_MANA_TEA_CHANNEL                         = 115294,
+    SPELL_MONK_MANA_TEA_PASSIVE                         = 115869,
+    SPELL_MONK_MANA_TEA_STACKS                          = 115867,
+    SPELL_MONK_RENEWING_MIST_CAST                       = 115151,
+    SPELL_MONK_RENEWING_MIST_JUMP                       = 119607,
+    SPELL_MONK_RISING_SUN_KICK                          = 107428,
+    SPELL_MONK_THUNDER_FOCUS_TEA                        = 116680,
+    SPELL_MONK_VIVIFY                                   = 116670,
     SPELL_MONK_BREWMASTER_BLACKOUT_KICK                 = 205523,
     SPELL_MONK_ONE_WITH_THE_WIND                        = 454484,
     SPELL_MONK_FORTIFYING_BREW                          = 115203,
@@ -1159,6 +1172,384 @@ class spell_monk_tigers_lust : public SpellScript
     }
 };
 
+// Mistweaver: Renewing Mist, Enveloping Mist, Thunder Focus Tea, Mana Tea and Invigorating Mists.
+
+namespace
+{
+// The caster's group members (the caster alone when it has no group) on its map, alive.
+std::vector<Unit*> MistweaverGroupMembers(Unit* caster)
+{
+    std::vector<Unit*> members;
+    Player* player = caster->ToPlayer();
+    Group* group = player ? player->GetGroup() : nullptr;
+    if (!group)
+    {
+        members.push_back(caster);
+        return members;
+    }
+
+    for (GroupReference const& ref : group->GetMembers())
+        if (Player* member = ref.GetSource())
+            if (member->IsInMap(caster) && member->IsAlive())
+                members.push_back(member);
+    return members;
+}
+}
+
+// 115151 - Renewing Mist
+// Both effects are dummies (DB2 SpellEffect: Effect 3, ImplicitTarget 21): the cast applies the heal-over-time 119611 to its
+// target with the monk as the aura caster. Thunder Focus Tea's flat duration modifier (116680 EFFECT_2, class mask 0x800000)
+// matches 119611, so the empowered cast lands with +10 s.
+class spell_monk_renewing_mist : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_RENEWING_MIST });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        GetCaster()->CastSpell(GetHitUnit(), SPELL_MONK_RENEWING_MIST, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_POWER_COST | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_renewing_mist::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 119611 - Renewing Mist (heal over time)
+// "If Renewing Mist heals a target past maximum health, it will travel to another injured ally within $119607A2 yds"
+// (119607 EFFECT_1 radius index 9 = 20 yd). When the coming tick heals past maximum health, the aura moves with its remaining
+// duration to the most injured member of the caster's group within that radius that does not carry the caster's 119611.
+class spell_monk_renewing_mist_hot : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_RENEWING_MIST_JUMP, EFFECT_1 } });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !caster->IsAlive() || !target->IsAlive())
+            return;
+
+        // the tick is about to heal: the same estimate AuraEffect::HandlePeriodicHealAurasTick makes before its crit roll
+        int32 heal = caster->SpellHealingBonusDone(target, GetSpellInfo(), std::max(aurEff->GetAmountAsInt(), 0), DOT, aurEff->GetSpellEffectInfo(), 1, nullptr, aurEff);
+        heal = target->SpellHealingBonusTaken(caster, GetSpellInfo(), heal, DOT);
+        if (target->GetHealth() + uint64(std::max(heal, 0)) <= target->GetMaxHealth())
+            return;
+
+        int32 remaining = GetDuration();
+        if (remaining < aurEff->GetPeriod())
+            return;
+
+        float const radius = sSpellMgr->AssertSpellInfo(SPELL_MONK_RENEWING_MIST_JUMP, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcRadius(caster).Max;
+        Unit* next = nullptr;
+        for (Unit* member : MistweaverGroupMembers(caster))
+        {
+            if (member == target || member->IsFullHealth() || !target->IsWithinDist(member, radius) || !target->IsWithinLOSInMap(member))
+                continue;
+            if (member->HasAura(SPELL_MONK_RENEWING_MIST, caster->GetGUID()))
+                continue;
+            if (!next || member->GetHealthPct() < next->GetHealthPct())
+                next = member;
+        }
+        if (!next)
+            return;
+
+        caster->CastSpell(next, SPELL_MONK_RENEWING_MIST, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_DURATION, remaining } }
+        });
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Renewing Mist 119611 of {} jumps from {} (tick {} past maximum health) to {} with {} ms left",
+            caster->GetName(), target->GetName(), heal, next->GetName(), remaining);
+        // this tick still heals the current target; the aura expires right after it
+        SetDuration(0);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_renewing_mist_hot::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+};
+
+// 124682 - Enveloping Mist, 274062 - Enveloping Mist (Thunder Focus Tea heal)
+// EFFECT_2 of both is a direct heal on TARGET_UNIT_DEST_AREA_ALLY (radius index 48 = 60 yd) that would heal every friendly unit
+// around the target, guards included. The client text gives base Enveloping Mist no direct heal and the Thunder Focus Tea cast
+// "Immediately heals for $274062s1" (274062 EFFECT_0, the single-target heal): the area effect heals nobody.
+class spell_monk_enveloping_mist_area : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        targets.clear();
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_enveloping_mist_area::FilterTargets, EFFECT_2, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// 124682 - Enveloping Mist
+// Thunder Focus Tea: "Enveloping Mist: Immediately heals for $274062s1 and is instant cast" - an empowered cast heals its
+// target through 274062. The empowerment is read before the cast phase: Thunder Focus Tea drops at the finish phase.
+class spell_monk_enveloping_mist : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_THUNDER_FOCUS_TEA, SPELL_MONK_ENVELOPING_MIST_TFT_HEAL });
+    }
+
+    void CheckEmpowered()
+    {
+        _empowered = !GetSpell()->IsTriggered() && GetCaster()->HasAura(SPELL_MONK_THUNDER_FOCUS_TEA);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/) const
+    {
+        if (!_empowered)
+            return;
+
+        GetCaster()->CastSpell(GetHitUnit(), SPELL_MONK_ENVELOPING_MIST_TFT_HEAL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_POWER_COST | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_monk_enveloping_mist::CheckEmpowered);
+        OnEffectHitTarget += SpellEffectFn(spell_monk_enveloping_mist::HandleHit, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+    }
+
+    bool _empowered = false;
+};
+
+// 116680 - Thunder Focus Tea
+// "empowering your next spell cast": the aura (CumulativeAura 1, ProcTypeMask 87056) is consumed by the first Enveloping Mist,
+// Renewing Mist or Rising Sun Kick. Its spell_proc row uses the stack as the charge at the finish phase, after the empowered
+// cast used the modifiers (EFFECT_2 Renewing Mist duration, EFFECT_5 Enveloping Mist cast time). EFFECT_0 (-9000, a dummy)
+// is Rising Sun Kick's cooldown reduction, applied here.
+class spell_monk_thunder_focus_tea : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_RISING_SUN_KICK, SPELL_MONK_ENVELOPING_MIST, SPELL_MONK_RENEWING_MIST_CAST });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+        switch (spellInfo->Id)
+        {
+            case SPELL_MONK_ENVELOPING_MIST:
+            case SPELL_MONK_RENEWING_MIST_CAST:
+            case SPELL_MONK_RISING_SUN_KICK:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo) const
+    {
+        Unit* target = GetTarget();
+        uint32 spellId = eventInfo.GetSpellInfo()->Id;
+        if (spellId == SPELL_MONK_RISING_SUN_KICK)
+            if (AuraEffect const* cooldownMod = GetEffect(EFFECT_0))
+                target->GetSpellHistory()->ModifyCooldown(SPELL_MONK_RISING_SUN_KICK, Milliseconds(cooldownMod->GetAmountAsInt()));
+
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Thunder Focus Tea 116680 of {} consumed by {}", target->GetName(), spellId);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_thunder_focus_tea::CheckProc);
+        OnProc += AuraProcFn(spell_monk_thunder_focus_tea::HandleProc);
+    }
+};
+
+// 115869 - Mana Tea (passive)
+// "For every ${$c*$s1} Mana you spend, you gain 1 stack of Mana Tea, with a chance equal to your critical strike chance to
+// generate 1 extra stack." $c is the spell's own power cost (SpellPower: PowerCostPct 1, of base mana) and $s1 is EFFECT_0
+// (10), so one stack per 10% of base mana spent. The spell_proc row procs once per cast (cast phase); the stacks are 115867.
+class spell_monk_mana_tea_passive : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_MANA_TEA_STACKS });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell)
+            return false;
+        Optional<int32> cost = spell->GetPowerTypeCostAmount(POWER_MANA);
+        return cost && *cost > 0;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        Unit* target = GetTarget();
+        Optional<SpellPowerCost> c = GetSpellInfo()->CalcPowerCost(POWER_MANA, false, target, GetSpellInfo()->GetSchoolMask());
+        int32 const perStack = (c ? c->Amount : 0) * aurEff->GetAmountAsInt();
+        if (perStack <= 0)
+            return;
+
+        _manaSpent += *eventInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_MANA);
+        while (_manaSpent >= perStack)
+        {
+            _manaSpent -= perStack;
+            uint32 stacks = 1;
+            if (Player const* player = target->ToPlayer())
+                if (roll_chance(float(*player->m_activePlayerData->SpellCritPercentage)))
+                    ++stacks;
+            for (uint32 i = 0; i < stacks; ++i)
+                target->CastSpell(target, SPELL_MONK_MANA_TEA_STACKS, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+
+            Aura const* tea = target->GetAura(SPELL_MONK_MANA_TEA_STACKS);
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Mana Tea 115867 of {} +{} (per {} mana spent) now {} stacks",
+                target->GetName(), stacks, perStack, tea ? tea->GetStackAmount() : 0);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_mana_tea_passive::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_monk_mana_tea_passive::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    int32 _manaSpent = 0;
+};
+
+// 115294 - Mana Tea (channel)
+// "Consumes 1 stack of Mana Tea per $t1 sec to restore $s1 Mana": the channel lasts one period (500 ms) per 115867 stack
+// and every EFFECT_0 energize tick consumes one stack; at 0 stacks the channel ends.
+class spell_monk_mana_tea_channel : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_MANA_TEA_STACKS }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } });
+    }
+
+    void SetChannelDuration()
+    {
+        Aura const* tea = GetCaster()->GetAura(SPELL_MONK_MANA_TEA_STACKS);
+        int32 const period = GetSpellInfo()->GetEffect(EFFECT_0).ApplyAuraPeriod;
+        if (tea && period > 0)
+            GetSpell()->SetSpellValue({ SPELLVALUE_DURATION, int32(tea->GetStackAmount()) * period });
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_monk_mana_tea_channel::SetChannelDuration);
+    }
+};
+
+class spell_monk_mana_tea_channel_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_MANA_TEA_STACKS });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Unit* target = GetTarget();
+        Aura* tea = target->GetAura(SPELL_MONK_MANA_TEA_STACKS);
+        if (!tea)
+        {
+            PreventDefaultAction();
+            SetDuration(0);
+            return;
+        }
+
+        uint8 left = tea->GetStackAmount() - 1;
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Mana Tea 115294 of {} restores {} mana ({} -> {} of {}), {} stacks left",
+            target->GetName(), aurEff->GetAmountAsInt(), target->GetPower(POWER_MANA),
+            std::min<int64>(int64(target->GetPower(POWER_MANA)) + aurEff->GetAmountAsInt(), target->GetMaxPower(POWER_MANA)),
+            target->GetMaxPower(POWER_MANA), left);
+        tea->ModStackAmount(-1);
+        if (!left)
+            SetDuration(0);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_mana_tea_channel_aura::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_ENERGIZE);
+    }
+};
+
+// 116670 - Vivify
+// Invigorating Mists 274586: "Vivify heals all allies with your Renewing Mist active for $425804s1." The talent's effects are
+// two dummies (no trigger spell), so Vivify casts 425804 here.
+class spell_monk_invigorating_mists : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_INVIGORATING_MISTS, SPELL_MONK_INVIGORATING_MISTS_HEAL });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_INVIGORATING_MISTS);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* target = GetExplTargetUnit();
+        if (!target)
+            target = GetCaster();
+        GetCaster()->CastSpell(target, SPELL_MONK_INVIGORATING_MISTS_HEAL, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_POWER_COST | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_invigorating_mists::HandleAfterCast);
+    }
+};
+
+// 425804 - Invigorating Mists
+// EFFECT_0 heals TARGET_UNIT_DEST_AREA_ALLY (60 yd): only the caster's group members carrying the caster's 119611.
+class spell_monk_invigorating_mists_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_RENEWING_MIST });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit* caster = GetCaster();
+        Player* player = caster->ToPlayer();
+        bool const grouped = player && player->GetGroup();
+        targets.remove_if([caster, grouped](WorldObject const* object)
+        {
+            Unit const* unit = object->ToUnit();
+            if (!unit || !unit->HasAura(SPELL_MONK_RENEWING_MIST, caster->GetGUID()))
+                return true;
+            return grouped ? !unit->IsInRaidWith(caster) : unit != caster;
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_invigorating_mists_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
 void AddSC_monk_spell_scripts()
 {
     RegisterSpellScript(spell_monk_blackout_kick);
@@ -1167,9 +1558,15 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_crackling_jade_lightning);
     RegisterSpellScript(spell_monk_crackling_jade_lightning_knockback_proc_aura);
     RegisterSpellScript(spell_monk_elusive_brawler);
+    RegisterSpellScript(spell_monk_enveloping_mist);
+    RegisterSpellScript(spell_monk_enveloping_mist_area);
+    RegisterSpellScript(spell_monk_invigorating_mists);
+    RegisterSpellScript(spell_monk_invigorating_mists_heal);
     RegisterSpellScript(spell_monk_jade_walk);
     RegisterSpellScript(spell_monk_keg_smash);
     RegisterSpellScript(spell_monk_life_cocoon);
+    RegisterSpellAndAuraScriptPair(spell_monk_mana_tea_channel, spell_monk_mana_tea_channel_aura);
+    RegisterSpellScript(spell_monk_mana_tea_passive);
     RegisterSpellScript(spell_monk_mastery_elusive_brawler);
     RegisterSpellScript(spell_monk_mists_of_life);
     RegisterSpellScript(spell_monk_open_palm_strikes);
@@ -1178,6 +1575,8 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_pressure_points);
     RegisterSpellScript(spell_monk_provoke);
     RegisterSpellScript(spell_monk_purifying_brew);
+    RegisterSpellScript(spell_monk_renewing_mist);
+    RegisterSpellScript(spell_monk_renewing_mist_hot);
     RegisterSpellScript(spell_monk_rising_sun_kick);
     RegisterSpellScript(spell_monk_roll);
     RegisterSpellScript(spell_monk_roll_aura);
@@ -1188,6 +1587,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_stagger);
     RegisterSpellScript(spell_monk_stagger_damage_aura);
     RegisterSpellScript(spell_monk_stagger_debuff_aura);
+    RegisterSpellScript(spell_monk_thunder_focus_tea);
     RegisterSpellScript(spell_monk_tiger_palm);
     RegisterSpellScript(spell_monk_tigers_lust);
 }
