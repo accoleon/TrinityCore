@@ -4400,16 +4400,23 @@ bool BotRotationMgr::CancelChannel(Player* bot)
     uint32 const heal = BotConsumables::RecuperateHealSpell();
     Spell const* const channel = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
     uint32 const channelId = channel && channel->m_spellInfo ? channel->m_spellInfo->Id : 0;
-    bool const healUp = heal && bot->HasAura(heal);
+    // In combat only the channel is cut (Mana Tea 115294): Recuperate's heal and the food / drink
+    // auras belong to the out-of-combat rest, and an in-combat health / mana regen aura is someone's
+    // buff, never a seat to stand up from.
+    bool const inCombat = bot->IsInCombat();
+    bool const healUp = !inCombat && heal && bot->HasAura(heal);
 
     // The food / drink auras (any health regen but Recuperate's heal, any mana regen).
     std::vector<uint32> sitAuras;
-    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_HEALTH))
-        if (eff->GetId() != heal)
-            sitAuras.push_back(eff->GetId());
-    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_POWER))
-        if (eff->GetMiscValue() == POWER_MANA)
-            sitAuras.push_back(eff->GetId());
+    if (!inCombat)
+    {
+        for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_HEALTH))
+            if (eff->GetId() != heal)
+                sitAuras.push_back(eff->GetId());
+        for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_POWER))
+            if (eff->GetMiscValue() == POWER_MANA)
+                sitAuras.push_back(eff->GetId());
+    }
 
     if (!channelId && !healUp && sitAuras.empty())
         return false;
@@ -4421,15 +4428,21 @@ bool BotRotationMgr::CancelChannel(Player* bot)
     float const hp = bot->GetHealthPct();
 
     if (channelId)
-        bot->InterruptNonMeleeSpells(false);
-    if (heal && bot->HasAura(heal))
+    {
+        if (inCombat)
+            bot->InterruptSpell(CURRENT_CHANNELED_SPELL, false);
+        else
+            bot->InterruptNonMeleeSpells(false);
+    }
+    if (healUp)
         bot->RemoveAurasDueToSpell(heal);
     for (uint32 aura : sitAuras)
         bot->RemoveAurasDueToSpell(aura);
     if (!sitAuras.empty() && !bot->IsStandState())
         bot->SetStandState(UNIT_STAND_STATE_STAND);
 
-    BotEvent("Combat", "rotation", "channel_cancel").Bot(bot).UInt("spell", named).Real("hp", hp).Real("mana", mana).Emit();
+    BotEvent("Combat", "rotation", "channel_cancel").Bot(bot).UInt("spell", named).Real("hp", hp).Real("mana", mana)
+        .UInt("in_combat", inCombat ? 1 : 0).Emit();
     return true;
 }
 
@@ -10245,19 +10258,19 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
         else
         {
-            // Roadmap item 669: out of combat, the rotation's `cancel_channel` rules are still asked
-            // while the bot channels (Recuperate): a ready bot stands up instead of sitting the
-            // channel out. Every other rule waits for the cast, as before.
-            if (!bot->IsInCombat())
-                if (uint32 const castSpec = GetRotationSpec(bot))
-                    if (BotRotationDsl::Program const* const castProgram = ResolveRotationProgram(bot, castSpec))
-                    {
-                        BotRotationDsl::Context castCtx(bot, bot->GetVictim(), *this);
-                        for (BotRotationDsl::Rule const& rule : castProgram->Rules())
-                            if (rule.Action.Kind == BotRotationDsl::ActionKind::CancelChannel
-                                && BotRotationDsl::Program::Match(rule, castCtx) && CancelChannel(bot))
-                                return;
-                    }
+            // The rotation's `cancel_channel` rules are asked while the bot casts or channels, in and
+            // out of combat: out of combat a ready bot stands up from Recuperate / food / drink instead
+            // of sitting it out, in combat a rule cuts a channel (Mana Tea 115294). Every other rule
+            // waits for the cast.
+            if (uint32 const castSpec = GetRotationSpec(bot))
+                if (BotRotationDsl::Program const* const castProgram = ResolveRotationProgram(bot, castSpec))
+                {
+                    BotRotationDsl::Context castCtx(bot, bot->GetVictim(), *this);
+                    for (BotRotationDsl::Rule const& rule : castProgram->Rules())
+                        if (rule.Action.Kind == BotRotationDsl::ActionKind::CancelChannel
+                            && BotRotationDsl::Program::Match(rule, castCtx) && CancelChannel(bot))
+                            return;
+                }
             diag(1, "casting/channeling");
             return;
         }
