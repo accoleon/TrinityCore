@@ -1,0 +1,6 @@
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_19_07_chara
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='nat
+PASS  5  db  30 == 30  SELECT COUNT(*) FROM character_bot_roster r JOIN characters 
+FAIL  8  db  51 == 0  SELECT COUNT(*) FROM (SELECT CASE WHEN guid <= 104 THEN guid
+FAIL  10  db  23 == 0  SELECT COUNT(*) FROM bot_fight WHERE guid BETWEEN 105 AND 11
+check: 3 passed, 2 failed

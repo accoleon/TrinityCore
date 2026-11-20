@@ -1,0 +1,154 @@
+== parties (healer, group, tank and its spec, members, first map 34 entry t)
+  Krdrua (spec 105) Party-0-000000000001 tank Ktwar (spec 73) ['Kdhuna', 'Kdmaga', 'Kdroga', 'Krdrua', 'Ktwar'] 1795141560866
+  Krdrub (spec 105) Party-0-000000000002 tank Ktpal (spec 66) ['Kdhunb', 'Kdmagb', 'Kdrogb', 'Krdrub', 'Ktpal'] 1795141560865
+  Krdruc (spec 105) Party-0-000000000003 tank Ktdru (spec 104) ['Kdhunc', 'Kdmagc', 'Kdrogc', 'Krdruc', 'Ktdru'] 1795141560866
+  Krdrud (spec 105) Party-0-000000000004 tank Ktdek (spec 250) ['Kdhund', 'Kdmagd', 'Kdrogd', 'Krdrud', 'Ktdek'] 1795141560866
+  Krdrue (spec 105) Party-0-000000000005 tank Ktmon (spec 268) ['Kdhune', 'Kdmage', 'Kdroge', 'Krdrue', 'Ktmon'] 1795141560889
+  Krdruf (spec 105) Party-0-000000000006 tank Ktdeh (spec 581) ['Kdhunf', 'Kdmagf', 'Kdrogf', 'Krdruf', 'Ktdeh'] 1795141560918
+
+== party of Krdrua Party-0-000000000001 tank Ktwar (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 2; deaths: 9 (Ktwar@23s, Krdrua@31s, Kdroga@38s, Kdhuna@41s, Krdrua@51s, Ktwar@55s, Kdroga@58s, Kdmaga@62s, Kdhuna@65s); tank fights: 7 (4 won), fight time 541 s
+      fights: 3-23s died; 45-55s died; 72-189s won; 193-379s won; 384-479s won; 483-537s won; 541-600s open
+      fatal fight 3-23s (died): attackers on the tank within 15 s of the pull 17; deaths Ktwar (attackers 21, by Vicious Thug) -> pull size (item 1078)
+      fatal fight 45-55s (died): attackers on the tank within 15 s of the pull 22; deaths Krdrua (attackers 9, by Vicious Thug, healer mana 94%), Ktwar (attackers 22, by Shifty Thief) -> pull size (item 1078)
+  (2) healer mana: end of window 2234/2250 (99%), lowest 627 (28%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 98% / 96%, Rejuvenation 98% / 94%; Rejuvenation spread: members with a tick per fight median 3 max 4, distinct in window 5 ['Kdhuna', 'Kdmaga', 'Kdroga', 'Krdrua', 'Ktwar']; Swiftmend 14 (1.6/fight min), Wild Growth 1 (0.1/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Regrowth 8936 direct: 51, effective 41219, overheal 12%, crit 10%
+      Rejuvenation 774 tick: 251, effective 30527, overheal 12%, crit 7%
+      Lifebloom 33763 tick: 551, effective 19513, overheal 10%, crit 7%
+      Swiftmend 18562 direct: 15, effective 16299, overheal 23%, crit 7%
+      Regrowth 8936 tick: 119, effective 4089, overheal 3%, crit 7%
+      Wild Growth 48438 tick: 70, effective 2580, overheal 64%, crit 6%
+      in fights: healer effective 108822 = 201 HP/s, overheal 14%; tank (max hp 7518) healing received 195 HP/s (from the healer 182) vs damage taken 225 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 157, with a member seen at or below 90% within 3 s before the cast started: 1; Wrath casts 157, in free time 156; mana from a Wrath cast to the next cast within 4 s: n 138 mean 11; Combat.damage.done by the healer: 159 rows, Wrath 144244, melee 1478
+      e.g. 154.5s Wrath: Ktwar 87% -0.0s before
+
+== party of Krdrub Party-0-000000000002 tank Ktpal (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 2; deaths: 10 (Ktpal@23s, Krdrub@28s, Ktpal@41s, Kdmagb@42s, Kdhunb@52s, Ktpal@77s, Krdrub@79s, Krdrub@90s, Kdmagb@93s, Kdrogb@105s); tank fights: 9 (4 won), fight time 531 s
+      fights: 3-23s died; 26-41s died; 49-77s died; 105-105s evade; 107-241s won; 245-408s won; 417-505s won; 509-542s won; 549-600s open
+      fatal fight 3-23s (died): attackers on the tank within 15 s of the pull 13; deaths Ktpal (attackers 13, by Petty Criminal) -> pull size (item 1078)
+      fatal fight 26-41s (died): attackers on the tank within 15 s of the pull 17; deaths Krdrub (attackers 9, by Petty Criminal, healer mana 92%), Ktpal (attackers 17, by Rowdy Troublemaker), Kdmagb (attackers 13, by Searing Destroyer) -> pull size (item 1078)
+      fatal fight 49-77s (died): attackers on the tank within 15 s of the pull 6; deaths Kdhunb (attackers 6, by Petty Criminal), Ktpal (attackers 14, by Searing Destroyer) -> pull size (item 1078)
+      fatal fight 105-105s (evade): attackers on the tank within 15 s of the pull 4; deaths Kdrogb (attackers 4, by Vicious Thug)
+  (2) healer mana: end of window 2107/2250 (94%), lowest 1335 (59%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 98% / 95%, Rejuvenation 98% / 91%; Rejuvenation spread: members with a tick per fight median 1 max 3, distinct in window 5 ['Kdhunb', 'Kdmagb', 'Kdrogb', 'Krdrub', 'Ktpal']; Swiftmend 22 (2.5/fight min), Wild Growth 2 (0.2/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Regrowth 8936 direct: 68, effective 59931, overheal 1%, crit 7%
+      Swiftmend 18562 direct: 23, effective 29054, overheal 5%, crit 0%
+      Rejuvenation 774 tick: 207, effective 25453, overheal 10%, crit 7%
+      Lifebloom 33763 tick: 554, effective 19591, overheal 12%, crit 10%
+      Regrowth 8936 tick: 121, effective 4092, overheal 4%, crit 7%
+      Wild Growth 48438 tick: 78, effective 4015, overheal 51%, crit 10%
+      Lifebloom bloom 33778 direct: 4, effective 0, overheal 100%, crit 25%
+      in fights: healer effective 138980 = 262 HP/s, overheal 6%; tank (max hp 6918) healing received 271 HP/s (from the healer 246) vs damage taken 300 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 111, with a member seen at or below 90% within 3 s before the cast started: 0; Wrath casts 111, in free time 111; mana from a Wrath cast to the next cast within 4 s: n 97 mean 12; Combat.damage.done by the healer: 115 rows, Wrath 106421, melee 1206
+
+== party of Krdruc Party-0-000000000003 tank Ktdru (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 2; deaths: 6 (Ktdru@59s, Krdruc@60s, Kdmagc@74s, Ktdru@108s, Krdruc@113s, Ktdru@118s); tank fights: 8 (4 won), fight time 524 s
+      fights: 30-59s died; 78-108s died; 113-118s died; 122-172s won; 181-247s won; 252-407s won; 411-516s won; 517-600s open
+      fatal fight 30-59s (died): attackers on the tank within 15 s of the pull 10; deaths Ktdru (attackers 13, by Petty Criminal), Krdruc (attackers 12, by Rowdy Troublemaker, healer mana 56%) -> pull size (item 1078)
+      fatal fight 78-108s (died): attackers on the tank within 15 s of the pull 12; deaths Ktdru (attackers 10, by Riverpaw Poacher) -> pull size (item 1078)
+      fatal fight 113-118s (died): attackers on the tank within 15 s of the pull 5; deaths Krdruc (attackers 8, by Vicious Thug, healer mana 83%), Ktdru (attackers 5, by Riverpaw Poacher) -> pull size (item 1078)
+  (2) healer mana: end of window 1838/2250 (82%), lowest 1169 (52%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 97% / 94%, Rejuvenation 97% / 91%; Rejuvenation spread: members with a tick per fight median 3.0 max 4, distinct in window 5 ['Kdhunc', 'Kdmagc', 'Kdrogc', 'Krdruc', 'Ktdru']; Swiftmend 25 (2.9/fight min), Wild Growth 3 (0.3/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Regrowth 8936 direct: 93, effective 82275, overheal 0%, crit 5%
+      Swiftmend 18562 direct: 25, effective 33867, overheal 2%, crit 0%
+      Rejuvenation 774 tick: 259, effective 33784, overheal 9%, crit 9%
+      Lifebloom 33763 tick: 529, effective 20337, overheal 5%, crit 8%
+      Regrowth 8936 tick: 161, effective 5583, overheal 3%, crit 5%
+      Wild Growth 48438 tick: 91, effective 4349, overheal 53%, crit 7%
+      Lifebloom bloom 33778 direct: 1, effective 0, overheal 100%, crit 0%
+      in fights: healer effective 178250 = 340 HP/s, overheal 5%; tank (max hp 8549) healing received 351 HP/s (from the healer 304) vs damage taken 391 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 68, with a member seen at or below 90% within 3 s before the cast started: 2; Wrath casts 68, in free time 66; mana from a Wrath cast to the next cast within 4 s: n 51 mean 24; Combat.damage.done by the healer: 72 rows, Wrath 54178, melee 1135
+      e.g. 497.4s Wrath: Ktdru 83% -0.1s before
+      e.g. 588.6s Wrath: Ktdru 84% 0.0s before
+
+== party of Krdrud Party-0-000000000004 tank Ktdek (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 2; deaths: 6 (Ktdek@34s, Krdrud@43s, Ktdek@43s, Ktdek@61s, Krdrud@64s, Kdmagd@65s); tank fights: 11 (7 won), fight time 548 s
+      fights: 3-34s died; 37-43s died; 48-61s died; 70-123s won; 123-151s won; 157-234s won; 236-269s won; 273-409s won; 418-520s won; 524-542s won; 549-600s open
+      fatal fight 3-34s (died): attackers on the tank within 15 s of the pull 12; deaths Ktdek (attackers 12, by Vicious Thug) -> pull size (item 1078)
+      fatal fight 37-43s (died): attackers on the tank within 15 s of the pull 11; deaths Krdrud (attackers 8, by Riverpaw Poacher, healer mana 25%), Ktdek (attackers 10, by Petty Criminal) -> pull size (item 1078)
+      fatal fight 48-61s (died): attackers on the tank within 15 s of the pull 19; deaths Ktdek (attackers 19, by Rowdy Troublemaker) -> pull size (item 1078)
+  (2) healer mana: end of window 2217/2250 (99%), lowest 573 (25%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 97% / 96%, Rejuvenation 98% / 94%; Rejuvenation spread: members with a tick per fight median 2 max 5, distinct in window 5 ['Kdhund', 'Kdmagd', 'Kdrogd', 'Krdrud', 'Ktdek']; Swiftmend 12 (1.3/fight min), Wild Growth 3 (0.3/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Rejuvenation 774 tick: 283, effective 34214, overheal 14%, crit 7%
+      Regrowth 8936 direct: 40, effective 30648, overheal 14%, crit 5%
+      Lifebloom 33763 tick: 568, effective 18640, overheal 18%, crit 5%
+      Swiftmend 18562 direct: 12, effective 14837, overheal 9%, crit 0%
+      Wild Growth 48438 tick: 105, effective 4700, overheal 57%, crit 10%
+      Regrowth 8936 tick: 97, effective 3121, overheal 11%, crit 8%
+      Lifebloom bloom 33778 direct: 1, effective 0, overheal 100%, crit 0%
+      in fights: healer effective 103993 = 190 HP/s, overheal 17%; tank (max hp 7488) healing received 296 HP/s (from the healer 158) vs damage taken 327 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 170, with a member seen at or below 90% within 3 s before the cast started: 1; Wrath casts 170, in free time 169; mana from a Wrath cast to the next cast within 4 s: n 143 mean 8; Combat.damage.done by the healer: 162 rows, Wrath 154001, melee 1147
+      e.g. 560.4s Wrath: Krdrud 82% -0.1s before
+
+== party of Krdrue Party-0-000000000005 tank Ktmon (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 3; deaths: 39 (Ktmon@18s, Krdrue@21s, Ktmon@24s, Kdroge@35s, Kdmage@38s, Kdroge@49s, Ktmon@58s, Krdrue@64s, Kdroge@68s, Kdmage@70s, Ktmon@230s, Krdrue@245s, Ktmon@300s, Krdrue@303s, Kdroge@310s, Kdhune@315s, Kdmage@321s, Ktmon@350s, Krdrue@355s, Kdhune@363s, Kdroge@364s, Kdmage@367s, Ktmon@386s, Krdrue@389s, Kdhune@394s, Ktmon@420s, Krdrue@422s, Kdmage@423s, Krdrue@438s, Kdroge@440s, Ktmon@482s, Krdrue@495s, Kdhune@502s, Kdroge@504s, Ktmon@537s, Krdrue@543s, Kdhune@551s, Ktmon@582s, Krdrue@589s); tank fights: 12 (1 won), fight time 345 s
+      fights: 3-18s died; 21-24s died; 38-58s died; 77-181s won; 187-230s died; 273-300s died; 328-350s died; 374-386s died; 403-420s died; 447-482s died; 510-537s died; 563-582s died
+      fatal fight 3-18s (died): attackers on the tank within 15 s of the pull 16; deaths Ktmon (attackers 16, by Petty Criminal) -> pull size (item 1078)
+      fatal fight 21-24s (died): attackers on the tank within 15 s of the pull 19; deaths Krdrue (attackers 14, by Petty Criminal, healer mana 31%), Ktmon (attackers 19, by Petty Criminal) -> pull size (item 1078)
+      fatal fight 38-58s (died): attackers on the tank within 15 s of the pull -; deaths Kdroge (attackers 9, by Rowdy Troublemaker), Ktmon (attackers 12, by Vicious Thug) -> pull size (item 1078)
+      fatal fight 187-230s (died): attackers on the tank within 15 s of the pull 9; deaths Ktmon (attackers 8, by Vicious Thug) -> pull size (item 1078)
+      fatal fight 273-300s (died): attackers on the tank within 15 s of the pull 14; deaths Ktmon (attackers 13, by Rowdy Troublemaker) -> pull size (item 1078)
+      fatal fight 328-350s (died): attackers on the tank within 15 s of the pull 12; deaths Ktmon (attackers 12, by Rowdy Troublemaker) -> pull size (item 1078)
+      fatal fight 374-386s (died): attackers on the tank within 15 s of the pull 20; deaths Ktmon (attackers 20, by Searing Destroyer) -> pull size (item 1078)
+      fatal fight 403-420s (died): attackers on the tank within 15 s of the pull 13; deaths Ktmon (attackers 20, by Vicious Thug), Krdrue (attackers 16, by Petty Criminal, healer mana 96%) -> pull size (item 1078)
+      fatal fight 447-482s (died): attackers on the tank within 15 s of the pull 10; deaths Ktmon (attackers 7, by Petty Criminal) -> pull size (item 1078)
+      fatal fight 510-537s (died): attackers on the tank within 15 s of the pull 12; deaths Ktmon (attackers 11, by Vicious Thug) -> pull size (item 1078)
+      fatal fight 563-582s (died): attackers on the tank within 15 s of the pull 13; deaths Ktmon (attackers 13, by Rowdy Troublemaker) -> pull size (item 1078)
+  (2) healer mana: end of window 2123/2250 (94%), lowest 683 (30%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 95% / 95%, Rejuvenation 93% / 91%; Rejuvenation spread: members with a tick per fight median 3.0 max 5, distinct in window 5 ['Kdhune', 'Kdmage', 'Kdroge', 'Krdrue', 'Ktmon']; Swiftmend 29 (5.0/fight min), Wild Growth 4 (0.7/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Regrowth 8936 direct: 85, effective 81550, overheal 0%, crit 9%
+      Swiftmend 18562 direct: 35, effective 41531, overheal 17%, crit 3%
+      Rejuvenation 774 tick: 252, effective 32872, overheal 9%, crit 9%
+      Lifebloom 33763 tick: 362, effective 13034, overheal 12%, crit 7%
+      Wild Growth 48438 tick: 185, effective 10596, overheal 46%, crit 9%
+      Regrowth 8936 tick: 99, effective 3691, overheal 0%, crit 7%
+      in fights: healer effective 154116 = 447 HP/s, overheal 10%; tank (max hp 7698) healing received 408 HP/s (from the healer 401) vs damage taken 637 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 14, with a member seen at or below 90% within 3 s before the cast started: 0; Wrath casts 14, in free time 14; mana from a Wrath cast to the next cast within 4 s: n 13 mean 36; Combat.damage.done by the healer: 43 rows, Wrath 12852, melee 2589
+
+== party of Krdruf Party-0-000000000006 tank Ktdeh (window 600 s from the first map 34 entry)
+  (1) Group.wipe detected: 2; deaths: 9 (Ktdeh@25s, Krdruf@26s, Kdrogf@37s, Kdmagf@39s, Ktdeh@61s, Krdruf@64s, Kdmagf@68s, Krdruf@94s, Kdrogf@101s); tank fights: 9 (6 won), fight time 506 s
+      fights: 3-25s died; 41-61s died; 105-146s won; 146-303s won; 303-401s won; 405-439s won; 444-477s won; 487-552s won; 565-600s open
+      fatal fight 3-25s (died): attackers on the tank within 15 s of the pull 19; deaths Ktdeh (attackers 20, by Petty Criminal), Krdruf (attackers 26, by Searing Destroyer, healer mana 32%) -> pull size (item 1078)
+      fatal fight 41-61s (died): attackers on the tank within 15 s of the pull 21; deaths Ktdeh (attackers 18, by Searing Destroyer) -> pull size (item 1078)
+  (2) healer mana: end of window 2230/2250 (99%), lowest 667 (30%)
+  (3) uptime on the tank in fights (ticks / casts): Lifebloom 97% / 94%, Rejuvenation 98% / 90%; Rejuvenation spread: members with a tick per fight median 3 max 4, distinct in window 4 ['Kdhunf', 'Kdmagf', 'Krdruf', 'Ktdeh']; Swiftmend 16 (1.9/fight min), Wild Growth 2 (0.2/fight min)
+  (4) Combat.heal.done by the healer (spell, kind, rows, effective, overheal %, crit %):
+      Regrowth 8936 direct: 51, effective 44070, overheal 0%, crit 4%
+      Rejuvenation 774 tick: 256, effective 28252, overheal 19%, crit 6%
+      Swiftmend 18562 direct: 19, effective 25371, overheal 2%, crit 5%
+      Lifebloom 33763 tick: 548, effective 15919, overheal 28%, crit 10%
+      Wild Growth 48438 tick: 70, effective 5095, overheal 27%, crit 6%
+      Regrowth 8936 tick: 90, effective 3114, overheal 3%, crit 8%
+      Lifebloom bloom 33778 direct: 2, effective 0, overheal 100%, crit 50%
+      in fights: healer effective 110647 = 219 HP/s, overheal 9%; tank (max hp 11625) healing received 289 HP/s (from the healer 188) vs damage taken 336 HP/s (effective healing received + health lost from fight start to end)
+  (5) damage casts 135, with a member seen at or below 90% within 3 s before the cast started: 3; Wrath casts 135, in free time 132; mana from a Wrath cast to the next cast within 4 s: n 98 mean 10; Combat.damage.done by the healer: 130 rows, Wrath 107884, melee 1630
+      e.g. 243.0s Wrath: Ktdeh 87% -0.1s before
+      e.g. 367.3s Wrath: Ktdeh 90% -0.0s before
+      e.g. 380.3s Wrath: Ktdeh 90% 0.2s before
+
+== per party
+  healer  tank(spec)        wipes deaths fights(won) mana end/low  LB up  RJ up  heal HP/s  tank in/taken HP/s  dmg<=90  heal.done rows/min
+  Krdrua  Ktwar(73)             2      9   7(4)    99%/28%   98%  98%       201  195/225        1  106
+  Krdrub  Ktpal(66)             2     10   9(4)    94%/59%   98%  98%       262  271/300        0  106
+  Krdruc  Ktdru(104)            2      6   8(4)    82%/52%   97%  97%       340  351/391        2  116
+  Krdrud  Ktdek(250)            2      6  11(7)    99%/25%   97%  98%       190  296/327        1  111
+  Krdrue  Ktmon(268)            3     39  12(1)    94%/30%   95%  93%       447  408/637        0  102
+  Krdruf  Ktdeh(581)            2      9   9(6)    99%/30%   97%  98%       219  289/336        3  104
+
+== pooled (median, worst)
+  wipes: [2, 2, 2, 2, 3, 2] median 2 worst 3
+  deaths: [9, 10, 6, 6, 39, 9] median 9 worst 39
+  end: [99, 94, 82, 99, 94, 99] median 96 worst 82
+  low: [28, 59, 52, 25, 30, 30] median 30 worst 25
+  lb: [98, 98, 97, 97, 95, 97] median 97 worst 95
+  rj: [98, 98, 97, 98, 93, 98] median 98 worst 93
+  hps: [201, 262, 340, 190, 447, 219] median 240 worst 190
+  tin: [195, 271, 351, 296, 408, 289] median 292 worst 195
+  tdt: [225, 300, 391, 327, 637, 336] median 332 worst 637
+  bad: [1, 0, 2, 1, 0, 3] median 1 worst 3

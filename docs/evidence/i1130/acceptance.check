@@ -1,0 +1,10 @@
+# item 1130: `tools/observe/observe slice-i1130 check docs/evidence/i1130/acceptance.check`
+# Staging and the rotation row.
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_19_07_characters_bot_rotation_i1130.sql'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=105 AND rotation LIKE '%target_aura_remaining(33763) <= 4500 -> cast 33763 group_tank%' AND rotation LIKE '%first(party_members, hp_pct <= 90 and not has_aura(774))%'" == 1
+db "SELECT COUNT(*) FROM character_bot_roster r JOIN characters c USING(guid) WHERE r.enabled=1 AND c.guid BETWEEN 99 AND 128 AND c.level=22" == 30
+# Wipe rule over run 1's hall window (first map 34 entry 1795141560 + 600 s; parties by guid: tank 99+i, healer 105+i, damage 111+3i..113+3i):
+# a death that is the third or later death of its party within Bot.Dungeon.WipeWindowSeconds (30 s) - the Group.wipe detected rule. Done when 0.
+db "SELECT COUNT(*) FROM (SELECT CASE WHEN guid <= 104 THEN guid - 99 WHEN guid <= 110 THEN guid - 105 ELSE (guid - 111) DIV 3 END p, UNIX_TIMESTAMP(started_at) + duration_ms / 1000 t FROM bot_fight WHERE guid BETWEEN 99 AND 128 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795141560 AND 1795142161) d1 WHERE (SELECT COUNT(*) FROM (SELECT CASE WHEN guid <= 104 THEN guid - 99 WHEN guid <= 110 THEN guid - 105 ELSE (guid - 111) DIV 3 END p, UNIX_TIMESTAMP(started_at) + duration_ms / 1000 t FROM bot_fight WHERE guid BETWEEN 99 AND 128 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795141560 AND 1795142161) d2 WHERE d2.p = d1.p AND d2.t BETWEEN d1.t - 30 AND d1.t) >= 3" == 0
+# Deaths of the six Restoration Druid healers in the window (report; mana at the end of the hall is in analysis.txt, read from bots-events.sqlite).
+db "SELECT COUNT(*) FROM bot_fight WHERE guid BETWEEN 105 AND 110 AND map = 34 AND outcome = 'died' AND UNIX_TIMESTAMP(started_at) BETWEEN 1795141560 AND 1795142161" == 0
