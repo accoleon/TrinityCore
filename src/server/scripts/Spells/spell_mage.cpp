@@ -801,7 +801,7 @@ class spell_mage_clearcasting : public AuraScript
 
         Unit* target = GetTarget();
         int32 const chance = GetSpellInfo()->GetEffect(EFFECT_1).CalcValue(target);
-        bool const procced = roll_chance_i(chance);
+        bool const procced = roll_chance(chance);
         if (ArcaneChargeRead::Wanted(target))
             BotEvent("Combat", "metrics", "clearcasting_roll").Bot(target->ToPlayer()).UInt("spell", spell->GetSpellInfo()->Id)
                 .Int("chance", chance).Bool("procced", procced).Bool("buff_up", target->HasAura(SPELL_MAGE_CLEARCASTING_BUFF)).Emit();
