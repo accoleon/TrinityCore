@@ -1,0 +1,188 @@
+  section
+-----------
+== per pull
+         g            pull_n   picker            name          pack  kills  extra  in_pack  deaths  max_att_death  max_att_posture  wipes  secs
+--------------------  ------  ---------  --------------------  ----  -----  -----  -------  ------  -------------  ---------------  -----  -----
+Party-0-000000000001       1  proximity  Stone Sleeper            2     45     45        0       0                               9      0  197.0
+Party-0-000000000001       2  proximity  Commander Springvale     1     14     13        1       0                               7      0  147.0
+Party-0-000000000001       3  proximity  Tormented Officer        4      4      0        4       0                               4      0   16.0
+Party-0-000000000001       4  proximity  Fel Steed                2      0      0        0       0                               0      0   25.0
+Party-0-000000000001       5  proximity  Shadow Charger           2      3      1        2       0                               2      0   44.0
+Party-0-000000000001       6  proximity  Tormented Officer        1      0      0        0       0                               0      0   25.0
+Party-0-000000000001       7  proximity  Wailing Guardsman        5      6      1        5       0                               6      0   60.0
+Party-0-000000000001       8  proximity  Wailing Guardsman        3      3      0        3       0                               2      0   11.0
+Party-0-000000000001       9  proximity  Spitebone Skeleton       1      1      0        1       0                               0      0   28.0
+Party-0-000000000001      10  proximity  Haunted Servitor         1      1      0        1       0                               1      0   20.0
+Party-0-000000000001      11  proximity  Spitebone Guardian       1      0      0        0       0                                      0   59.0
+Party-0-000000000001      12  proximity  Lord Walden              1      0      0        0       0                                      0   72.0
+Party-0-000000000001      13  proximity  Tormented Officer        3      2      2        0       0                               4      0   86.0
+Party-0-000000000001      14  proximity  Wailing Guardsman        2      2      0        2       0                               1      0    9.0
+Party-0-000000000001      15  proximity  Fetid Ghoul              3      6      3        3       0                               5      0  109.0
+Party-0-000000000001      16  proximity  Baron Ashbury            1      0      0        0       0                               0      0   55.0
+Party-0-000000000001      17  proximity  Dark Creeper             1      0      0        0       0                                      0   53.0
+Party-0-000000000001      18  proximity  Lord Walden              1      0      0        0       0                                      0   49.0
+Party-0-000000000001      19  proximity  Spitebone Guardian       1      0      0        0       0                                      0   49.0
+Party-0-000000000001      20  proximity  Dark Creeper             1      0      0        0       0                                      0   50.0
+Party-0-000000000001      21  proximity  Dark Creeper             2      0      0        0       0                                      0   55.0
+Party-0-000000000001      22  proximity  Lord Walden              1      0      0        0       0                                      0   50.0
+Party-0-000000000001      23  proximity  Dark Creeper             1      0      0        0       0                                      0   48.0
+Party-0-000000000001      24  proximity  Dark Creeper             1      0      0        0       0                                      0   50.0
+Party-0-000000000001      25  proximity  Dark Creeper             1      0      0        0       0                                      0   52.0
+Party-0-000000000001      26  proximity  Spitebone Guardian       1      0      0        0       0                                      0   51.0
+Party-0-000000000001      27  proximity  Spitebone Guardian       1      0      0        0       0                                      0   49.0
+Party-0-000000000001      28  proximity  Dark Creeper             1      0      0        0       0                                      0   50.0
+Party-0-000000000001      29  proximity  Dark Creeper             1      0      0        0       0                                      0   53.0
+Party-0-000000000001      30  proximity  Spitebone Guardian       1      0      0        0       0                                      0   22.0
+Party-0-000000000002       1  proximity  Stone Sleeper            2     29     29        0       0                              16      0  130.0
+Party-0-000000000002       2  proximity  Haunted Servitor         4      9      5        4       0                               8      0   51.0
+Party-0-000000000002       3  proximity  Haunted Servitor         1      1      0        1       0                               1      0   18.0
+Party-0-000000000002       4  proximity  Ghostly Cook             4      4      0        4       0                               5      0   42.0
+Party-0-000000000002       5  proximity  Ghostly Cook             1      1      0        1       0                                      0    4.0
+Party-0-000000000002       6  proximity  Fel Steed                2      3      1        2       0                               3      0   41.0
+Party-0-000000000002       7  proximity  Tormented Officer        1      6      6        0       1              3                4      0  169.0
+Party-0-000000000002       8  proximity  Corpse Eater             2      2      0        2       0                               2      0   44.0
+Party-0-000000000002       9  proximity  Fetid Ghoul              3      0      0        0       0                               4      0   41.0
+Party-0-000000000002      10  proximity  Haunted Servitor         4      4      0        4       0                               4      0   30.0
+Party-0-000000000002      11  proximity  Spitebone Skeleton       1      1      0        1       0                               0      0   17.0
+Party-0-000000000002      12  proximity  Tormented Officer        4      4      0        4       0                               7      0   62.0
+Party-0-000000000002      13  proximity  Commander Springvale     3      3      0        3       0                               3      0   24.0
+Party-0-000000000002      14  proximity  Wailing Guardsman        4     10      6        4       0                               5      0  109.0
+Party-0-000000000002      15  proximity  Dark Creeper             1      0      0        0       0                                      0   44.0
+Party-0-000000000002      16  proximity  Dark Creeper             1      0      0        0       0                                      0   85.0
+Party-0-000000000002      17  proximity  Spitebone Guardian       1      0      0        0       0                                      0   62.0
+Party-0-000000000002      18  proximity  Tormented Officer        1      0      0        0       0                                      0   63.0
+Party-0-000000000002      19  proximity  Spitebone Guardian       1      0      0        0       0                                      0   82.0
+Party-0-000000000002      20  proximity  Tormented Officer        1      0      0        0       0                               0      0   39.0
+Party-0-000000000002      21  proximity  Dark Creeper             1      0      0        0       0                                      0   61.0
+Party-0-000000000002      22  proximity  Lord Walden              1      0      0        0       0                                      0   60.0
+Party-0-000000000002      23  proximity  Dark Creeper             4      0      0        0       0                                      0   90.0
+Party-0-000000000002      24  proximity  Tormented Officer        4      0      0        0       0                               0      0   85.0
+Party-0-000000000002      25  proximity  Tormented Officer        4      0      0        0       0                                      0   10.0
+Party-0-000000000003       1  proximity  Stone Sleeper            2     24     24        0       0                               5      0   48.0
+Party-0-000000000003       2  guide      Commander Springvale     1     28     28        0       1              1                8      0  162.0
+Party-0-000000000003       3  proximity  Wailing Guardsman        5      5      0        5       1              7                4      0   23.0
+Party-0-000000000003       4  proximity  Shadowy Attendant        4      4      0        4       0                               2      0   15.0
+Party-0-000000000003       5  proximity  Spitebone Skeleton       1      2      1        1       0                               0      0   11.0
+Party-0-000000000003       6  proximity  Shadow Charger           2     11      9        2       0                               2      0   63.0
+Party-0-000000000003       7  proximity  Tormented Officer        1      0      0        0       0                                      0   43.0
+Party-0-000000000003       8  proximity  Spitebone Guardian       1      0      0        0       0                                      0   80.0
+Party-0-000000000003       9  proximity  Tormented Officer        1      0      0        0       0                               0      0   41.0
+Party-0-000000000003      10  proximity  Tormented Officer        1      4      3        1       0                               3      0   62.0
+Party-0-000000000003      11  proximity  Mindless Horror          1      0      0        0       0                                      0   44.0
+Party-0-000000000003      12  proximity  Lord Walden              1      0      0        0       0                                      0   85.0
+Party-0-000000000003      13  proximity  Mindless Horror          1      1      0        1       0                               1      0   11.0
+Party-0-000000000003      14  proximity  Fetid Ghoul              3      0      0        0       0                                      0   41.0
+Party-0-000000000003      15  proximity  Spitebone Guardian       1      0      0        0       0                                      0   93.0
+Party-0-000000000003      16  proximity  Frantic Geist            5      0      0        0       0                               0      0   27.0
+Party-0-000000000003      17  proximity  Dark Creeper             1      0      0        0       0                                      0   52.0
+Party-0-000000000003      18  proximity  Spitebone Guardian       1      0      0        0       0                                      0   96.0
+Party-0-000000000003      19  proximity  Fetid Ghoul              3      0      0        0       0                               0      0   29.0
+Party-0-000000000003      20  proximity  Dark Creeper             1      0      0        0       0                                      0   76.0
+Party-0-000000000003      21  proximity  Spitebone Guardian       1      0      0        0       0                                      0   63.0
+Party-0-000000000003      22  proximity  Dark Creeper             4      0      0        0       0                                      0   71.0
+Party-0-000000000003      23  proximity  Dark Creeper             4      0      0        0       0                                      0   93.0
+Party-0-000000000003      24  proximity  Frantic Geist            5      0      0        0       0                                      0   55.0
+Party-0-000000000003      25  proximity  Dark Creeper             1      0      0        0       0                                      0   78.0
+Party-0-000000000003      26  proximity  Frantic Geist            5      0      0        0       0                                      0    6.0
+Party-0-000000000004       1  proximity  Stone Sleeper            2     29     29        0       0                               4      0   68.0
+Party-0-000000000004       2  proximity  Tormented Officer        1     20     20        0       0                               5      0   96.0
+Party-0-000000000004       3  proximity  Tormented Officer        4      6      2        4       0                               5      0   21.0
+Party-0-000000000004       4  proximity  Commander Springvale     1      1      0        1       0                               1      0   14.0
+Party-0-000000000004       5  proximity  Shadow Charger           2      0      0        0       0                               0      0   25.0
+Party-0-000000000004       6  proximity  Fel Steed                2      4      2        2       2              3                8      0   35.0
+Party-0-000000000004       7  proximity  Frantic Geist            4      4      0        4       0                                      0    8.0
+Party-0-000000000004       8  proximity  Spitebone Skeleton       1      9      8        1       0                               8      0   99.0
+Party-0-000000000004       9  proximity  Wailing Guardsman        2      2      0        2       0                               1      0   25.0
+Party-0-000000000004      10  proximity  Lord Walden              1      0      0        0       0                                      0   34.0
+Party-0-000000000004      11  proximity  Tormented Officer        1      0      0        0       0                                      0   25.0
+Party-0-000000000004      12  proximity  Tormented Officer        3      4      1        3       0                               1      0   17.0
+Party-0-000000000004      13  proximity  Fetid Ghoul              3      3      0        3       0                               0      0   22.0
+Party-0-000000000004      14  proximity  Corpse Eater             3      0      0        0       0                               0      0   55.0
+Party-0-000000000004      15  proximity  Lord Walden              1      0      0        0       0                                      0   50.0
+Party-0-000000000004      16  proximity  Dark Creeper             1      0      0        0       0                                      0   48.0
+Party-0-000000000004      17  proximity  Dark Creeper             1      0      0        0       0                                      0   50.0
+Party-0-000000000004      18  proximity  Dark Creeper             1      0      0        0       0                                      0   53.0
+Party-0-000000000004      19  proximity  Spitebone Guardian       1      0      0        0       0                                      0   51.0
+Party-0-000000000004      20  proximity  Dark Creeper             1      0      0        0       0                                      0   48.0
+Party-0-000000000004      21  proximity  Dark Creeper             1      0      0        0       0                                      0   50.0
+Party-0-000000000004      22  proximity  Dark Creeper             1      0      0        0       0                                      0   54.0
+Party-0-000000000004      23  proximity  Lord Walden              1      0      0        0       0                                      0   51.0
+Party-0-000000000004      24  proximity  Dark Creeper             1      0      0        0       0                                      0   48.0
+Party-0-000000000004      25  proximity  Dark Creeper             1      0      0        0       0                                      0   50.0
+Party-0-000000000004      26  proximity  Dark Creeper             1      0      0        0       0                                      0   53.0
+Party-0-000000000004      27  proximity  Spitebone Guardian       1      0      0        0       0                                      0   96.0
+Party-0-000000000004      28  proximity  Frantic Geist            5      0      0        0       0                               0      0   48.0
+Party-0-000000000004      29  proximity  Dark Creeper             1      0      0        0       0                                      0   83.0
+Party-0-000000000004      30  proximity  Corpse Eater             1      2      1        1       0                               0      0   17.0
+Party-0-000000000004      31  proximity  Baron Ashbury            1      1      0        1       0                               0      0   32.0
+Party-0-000000000004      32  proximity  Fetid Ghoul              3      0      0        0       0                               0      0   26.0
+Party-0-000000000004      33  proximity  Dark Creeper             2      0      0        0       0                                      0   32.0
+Party-0-000000000004      34  proximity  Spitebone Guardian       1      0      0        0       0                                      0   52.0
+Party-0-000000000004      35  proximity  Lord Walden              1      0      0        0       0                                      0   49.0
+Party-0-000000000004      36  proximity  Dark Creeper             1      0      0        0       0                                      0   50.0
+Party-0-000000000004      37  proximity  Dark Creeper             1      0      0        0       0                                      0    9.0
+                section
+----------------------------------------
+== per party (medians by ordered middle)
+         g            pulls  med_kills  med_att_posture  worst_kills  worst_att_posture  max_pack  extra_kills  window_kills  pulls_over_pack  att_over_pack
+--------------------  -----  ---------  ---------------  -----------  -----------------  --------  -----------  ------------  ---------------  -------------
+Party-0-000000000001     30        0.0                            45                  9         5           65            87                5              5
+Party-0-000000000002     25        1.0              0.0           29                 16         4           47            77                5              8
+Party-0-000000000003     26        0.0                            28                  8         5           65            79                5              3
+Party-0-000000000004     37        0.0                            29                  8         5           63            85                7              5
+ section
+---------
+== pooled
+pulls  med_kills  med_att_posture      mean_pack       worst_kills  worst_att_posture  pulls_over_pack  extra_kills  window_kills  att_over_pack  pulls_with_att
+-----  ---------  ---------------  ------------------  -----------  -----------------  ---------------  -----------  ------------  -------------  --------------
+  118        0.0                   1.8728813559322033           45                 16               22          240           328             21              55
+     section
+------------------
+== pulls by picker
+ picker    pulls  mean_pack  mean_kills  extra_kills  att_over_pack  deaths
+---------  -----  ---------  ----------  -----------  -------------  ------
+guide          1        1.0        28.0           28              1       1
+proximity    117       1.88        2.56          212             20       4
+          section
+----------------------------
+== pull ends: gave_up by why
+why  n
+---  --
+     78
+                    section
+-----------------------------------------------
+== deaths in the dungeon (attackers), per party
+         g            deaths  attackers              killers
+--------------------  ------  ---------  -------------------------------
+Party-0-000000000002       1  3          Shadowy Attendant
+Party-0-000000000003       2  1,7        Shadowy Attendant,Frantic Geist
+Party-0-000000000004       2  2,3        Shadow Charger
+             section
+----------------------------------
+== deaths: pooled median attackers
+deaths  median_attackers  max_attackers
+------  ----------------  -------------
+     5               3.0              7
+       section
+---------------------
+== wipes and run ends
+                                               section
+------------------------------------------------------------------------------------------------------
+== acceptance: median fight size (max posture attackers per pull) vs median pack, per party and pooled
+         g            med_pack  med_attackers  pulls
+--------------------  --------  -------------  -----
+Party-0-000000000001       2.0            2.0     14
+Party-0-000000000003       2.0            2.0     11
+Party-0-000000000002       3.0            4.0     15
+Party-0-000000000004       2.0            1.0     15
+pooled                     2.0            2.0     55
+                                             section
+-------------------------------------------------------------------------------------------------
+== item 1078b: fight size distribution per party and pooled (pulls with a posture attackers read)
+         g            pulls  mean_att  mean_pack  p90_att  max_att  att_over_pack  att_6_plus  mean_kills
+--------------------  -----  --------  ---------  -------  -------  -------------  ----------  ----------
+Party-0-000000000001     14      2.93       2.21        6        9              5           3        6.21
+Party-0-000000000002     15      4.13       2.67        7       16              8           3        5.07
+Party-0-000000000003     11      2.27       2.36        4        8              3           1        7.18
+Party-0-000000000004     15       2.2       2.27        5        8              5           2         5.4
+pooled                   55      2.93       2.38        7       16             21           9        5.87

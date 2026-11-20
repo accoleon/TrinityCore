@@ -1,0 +1,224 @@
+  section
+-----------
+== per pull
+         g            pull_n   picker            name           pack  kills  extra  in_pack  deaths  max_att_death  max_att_posture  wipes  secs
+--------------------  ------  ---------  ---------------------  ----  -----  -----  -------  ------  -------------  ---------------  -----  -----
+Party-0-000000000003       1  proximity  Corpse Eater              2      0      0        0       0                               0      0    8.0
+Party-0-000000000003       2  engaged    Corpse Eater              5      6      1        5       0                               1      0   11.0
+Party-0-000000000003       3  proximity  Corpse Eater              5      8      3        5       0                               2      0   18.0
+Party-0-000000000003       4  proximity  Frantic Geist             2      4      2        2       0                               1      0   10.0
+Party-0-000000000003       5  proximity  Haunted Servitor          3      9      6        3       0                               3      0   26.0
+Party-0-000000000003       6  proximity  Mindless Horror           1      2      1        1       0                               2      0   14.0
+Party-0-000000000003       7  engaged    Corpse Eater              1      1      0        1       0                               0      0   11.0
+Party-0-000000000003       8  proximity  Fel Steed                 3      3      0        3       0                               1      0   16.0
+Party-0-000000000003       9  proximity  Haunted Servitor          4      1      1        0       0                               0      0    7.0
+Party-0-000000000003      10  engaged    Frantic Geist             5      5      0        5       0                                      0    6.0
+Party-0-000000000003      11  engaged    Haunted Servitor          4      4      0        4       0                               1      0   10.0
+Party-0-000000000003      12  proximity  Haunted Servitor          1      1      0        1       0                               0      0   13.0
+Party-0-000000000003      13  proximity  Ghostly Cook              5      5      0        5       0                               2      0   23.0
+Party-0-000000000003      14  proximity  Shadowy Attendant         1      1      0        1       0                               1      0   10.0
+Party-0-000000000003      15  proximity  Shadowy Attendant         4      5      1        4       0                               2      0   45.0
+Party-0-000000000003      16  proximity  Wailing Guardsman         4      0      0        0       0                               0      0   11.0
+Party-0-000000000003      17  engaged    Spitebone Skeleton        5      5      0        5       0                               4      0   13.0
+Party-0-000000000003      18  proximity  Shadowy Attendant         4      4      0        4       0                               3      0   30.0
+Party-0-000000000003      19  proximity  Spitebone Skeleton        1      1      0        1       0                               0      0   27.0
+Party-0-000000000003      20  proximity  Spitebone Skeleton        1      0      0        0       0                               0      0   16.0
+Party-0-000000000003      21  engaged    Wailing Guardsman         4      4      0        4       0                               3      0   10.0
+Party-0-000000000003      22  proximity  Spitebone Skeleton        1      1      0        1       0                                      0    9.0
+Party-0-000000000003      23  proximity  Tormented Officer         4      4      0        4       0                               4      0   18.0
+Party-0-000000000003      24  engaged    Tormented Officer         3      3      0        3       0                               1      0   15.0
+Party-0-000000000003      25  proximity  Tormented Officer         1      1      0        1       0                               0      0   17.0
+Party-0-000000000003      26  proximity  Tormented Officer         3      3      0        3       0                               0      0   14.0
+Party-0-000000000003      27  proximity  Fetid Ghoul               3      3      0        3       0                               0      0   20.0
+Party-0-000000000003      28  engaged    Fetid Ghoul               3      3      0        3       0                                      0    7.0
+Party-0-000000000003      29  proximity  Stone Sleeper             2      2      0        2       0                               0      0   16.0
+Party-0-000000000003      30  proximity  Deathsworn Captain        3      8      5        3       0                               2      0  110.0
+Party-0-000000000003      31  proximity  Baron Ashbury             1      7      6        1       0                               2      0  468.0
+Party-0-000000000003      32  proximity  Spitebone Guardian        1      0      0        0       0                               0      0   30.0
+Party-0-000000000003      33  proximity  Spitebone Guardian        1      0      0        0       0                               0      0   26.0
+Party-0-000000000003      34  proximity  Dark Creeper              4      0      0        0       0                               0      0   43.0
+Party-0-000000000003      35  engaged    Spitebone Guardian        1      1      0        1       0                               0      0   63.0
+Party-0-000000000003      36  proximity  Dark Creeper              4      0      0        0       0                               0      0   14.0
+Party-0-000000000003      37  engaged    Lord Walden               1      5      4        1       0                               1      0   62.0
+Party-0-000000000003      38  proximity  Spitebone Flayer          3      6      6        0       0                               2      0   60.0
+Party-0-000000000003      39  proximity  Pustulant Monstrosity     1      2      1        1       0                               1      0   37.0
+Party-0-000000000003      40  engaged    Dark Creeper              5      0      0        0       1              5                0      0   36.0
+Party-0-000000000003      41  engaged    Unstable Ravager          5      5      0        5       0                               2      0   65.0
+Party-0-000000000004       1  proximity  Corpse Eater              2      0      0        0       0                               0      0    8.0
+Party-0-000000000004       2  engaged    Frantic Geist             5      6      1        5       0                               4      0   11.0
+Party-0-000000000004       3  engaged    Corpse Eater              2      2      0        2       0                               1      0    9.0
+Party-0-000000000004       4  proximity  Frantic Geist             6     10      4        6       0                               2      0   20.0
+Party-0-000000000004       5  proximity  Haunted Servitor          2      6      5        1       0                               3      0   13.0
+Party-0-000000000004       6  engaged    Haunted Servitor          2      2      0        2       0                               2      0   10.0
+Party-0-000000000004       7  proximity  Haunted Servitor          2      3      1        2       0                               2      0   20.0
+Party-0-000000000004       8  proximity  Haunted Servitor          4      4      0        4       0                               3      0   16.0
+Party-0-000000000004       9  proximity  Frantic Geist             5      0      0        0       0                                      0    5.0
+Party-0-000000000004      10  engaged    Haunted Servitor          1      6      5        1       0                               4      0    9.0
+Party-0-000000000004      11  proximity  Haunted Servitor          5      5      0        5       0                               3      0   23.0
+Party-0-000000000004      12  proximity  Shadow Charger            3      3      0        3       0                               2      0   28.0
+Party-0-000000000004      13  proximity  Shadowy Attendant         1      1      1        0       0                               1      0   23.0
+Party-0-000000000004      14  engaged    Shadowy Attendant         4      4      0        4       0                               5      0   10.0
+Party-0-000000000004      15  engaged    Baron Silverlaine         1      1      0        1       0                               1      0   20.0
+Party-0-000000000004      16  proximity  Shadowy Attendant         4      4      0        4       0                               2      0   19.0
+Party-0-000000000004      17  proximity  Spitebone Skeleton        1      1      0        1       0                               1      0   10.0
+Party-0-000000000004      18  proximity  Tormented Officer         4      6      2        4       0                               5      0   20.0
+Party-0-000000000004      19  engaged    Commander Springvale      1      1      0        1       0                               1      0   15.0
+Party-0-000000000004      20  proximity  Tormented Officer         1      1      0        1       0                               0      0   15.0
+Party-0-000000000004      21  proximity  Tormented Officer         3      3      0        3       0                               2      0   14.0
+Party-0-000000000004      22  proximity  Fetid Ghoul               3      4      1        3       0                               1      0   22.0
+Party-0-000000000004      23  engaged    Sorcerous Skeleton        2      2      0        2       0                               1      0    8.0
+Party-0-000000000004      24  proximity  Stone Sleeper             2      2      0        2       0                               1      0   15.0
+Party-0-000000000004      25  proximity  Deathsworn Captain        3      0      0        0       0                                      0    4.0
+Party-0-000000000004      26  engaged    Frantic Geist             7      8      1        7       0                               5      0   93.0
+Party-0-000000000004      27  proximity  Wailing Guardsman         4      5      1        4       0                               5      0   21.0
+Party-0-000000000004      28  proximity  Shadowy Attendant         4      4      0        4       0                               2      0   18.0
+Party-0-000000000004      29  proximity  Spitebone Skeleton        1      1      0        1       0                               0      0   58.0
+Party-0-000000000004      30  proximity  Corpse Eater              1      2      1        1       0                               1      0   16.0
+Party-0-000000000004      31  proximity  Baron Ashbury             1      7      6        1       0                               2      0  457.0
+Party-0-000000000004      32  proximity  Spitebone Guardian        1      0      0        0       0                               0      0   25.0
+Party-0-000000000004      33  proximity  Spitebone Guardian        1      0      0        0       0                               0      0   36.0
+Party-0-000000000004      34  proximity  Spitebone Guardian        1      1      0        1       0                               1      0   27.0
+Party-0-000000000004      35  proximity  Lord Walden               1      1      0        1       0                               1      0   63.0
+Party-0-000000000004      36  proximity  Spitebone Flayer          3     10     10        0       0                               4      0   70.0
+Party-0-000000000004      37  proximity  Pustulant Monstrosity     1      1      0        1       0                               1      0   18.0
+Party-0-000000000004      38  engaged    Pustulant Monstrosity     1      1      0        1       0                                      0    6.0
+Party-0-000000000004      39  proximity  Lord Godfrey              1      1      0        1       0                               1      0   82.0
+Party-0-000000000004      40  proximity  Unstable Ravager          6      0      0        0       0                               0      0   33.0
+Party-0-000000000004      41  proximity  Unstable Ravager          6      6      0        6       0                               2      0   94.0
+Party-0-000000000005       1  proximity  Corpse Eater              2      0      0        0       0                               0      0    6.0
+Party-0-000000000005       2  engaged    Corpse Eater              4      6      2        4       0                               4      0   22.0
+Party-0-000000000005       3  proximity  Corpse Eater              2     11      9        2       0                               7      0   44.0
+Party-0-000000000005       4  engaged    Corpse Eater              1      1      0        1       0                                      0    6.0
+Party-0-000000000005       5  proximity  Mindless Horror           3      4      3        1       0                               4      0   16.0
+Party-0-000000000005       6  engaged    Frantic Geist             2      2      0        2       0                               2      0    5.0
+Party-0-000000000005       7  engaged    Mindless Horror           2      3      1        2       0                               3      0   34.0
+Party-0-000000000005       8  proximity  Mindless Horror           2      2      0        2       0                               2      0   28.0
+Party-0-000000000005       9  proximity  Haunted Servitor          4      9      5        4       0                               8      0   38.0
+Party-0-000000000005      10  proximity  Haunted Servitor          1      1      0        1       0                               0      0   14.0
+Party-0-000000000005      11  proximity  Ghostly Cook              6      7      1        6       0                               5      0   70.0
+Party-0-000000000005      12  engaged    Fel Steed                 1      1      0        1       0                               1      0    6.0
+Party-0-000000000005      13  proximity  Haunted Servitor          4      0      0        0       0                               1      0   17.0
+Party-0-000000000005      14  engaged    Shadowy Attendant         5      5      0        5       0                               3      0   33.0
+Party-0-000000000005      15  proximity  Baron Silverlaine         1      1      0        1       0                               1      0   85.0
+Party-0-000000000005      16  proximity  Shadowy Attendant         4      5      1        4       0                               4      0   50.0
+Party-0-000000000005      17  proximity  Spitebone Skeleton        5      5      0        5       0                               4      0   47.0
+Party-0-000000000005      18  proximity  Shadowy Attendant         4      5      1        4       0                               4      0   34.0
+Party-0-000000000005      19  proximity  Wailing Guardsman         3      5      2        3       0                               7      0   80.0
+Party-0-000000000005      20  engaged    Commander Springvale      2      2      0        2       0                               2      0   92.0
+Party-0-000000000005      21  proximity  Corpse Eater              2      2      0        2       0                               2      0   26.0
+Party-0-000000000005      22  proximity  Baron Ashbury             1      1      0        1       0                               0      0  257.0
+Party-0-000000000005      23  proximity  Tormented Officer         1      3      3        0       0                               4      0   56.0
+Party-0-000000000005      24  engaged    Wailing Guardsman         1      1      0        1       0                                      0    8.0
+Party-0-000000000005      25  proximity  Fetid Ghoul               3      5      2        3       0                               5      0   48.0
+Party-0-000000000005      26  engaged    Fetid Ghoul               1      1      0        1       0                                      0    5.0
+Party-0-000000000005      27  proximity  Stone Sleeper             2      2      0        2       0                               1      0   29.0
+Party-0-000000000005      28  proximity  Frantic Geist             7      7      0        7       0                               4      0   30.0
+Party-0-000000000005      29  proximity  Stone Sleeper             1      1      0        1       0                               1      0   15.0
+Party-0-000000000005      30  proximity  Dark Creeper              2      6      4        2       0                               4      0   44.0
+Party-0-000000000005      31  proximity  Spitebone Guardian        1      0      0        0       0                               0      0   32.0
+Party-0-000000000005      32  engaged    Dark Creeper              5      6      2        4       0                               3      0   22.0
+Party-0-000000000005      33  proximity  Lord Walden               1      1      0        1       0                               1      0  112.0
+Party-0-000000000006       1  proximity  Corpse Eater              2      0      0        0       0                                      0    5.0
+Party-0-000000000006       2  engaged    Corpse Eater              5      6      1        5       0                                      0   59.0
+Party-0-000000000006       3  proximity  Corpse Eater              2      2      0        2       0                                      0   54.0
+Party-0-000000000006       4  proximity  Frantic Geist             6      6      0        6       0                                      0   66.0
+Party-0-000000000006       5  proximity  Frantic Geist             4      4      0        4       0                                      0   60.0
+Party-0-000000000006       6  proximity  Mindless Horror           2      7      5        2       0                                      0  103.0
+Party-0-000000000006       7  engaged    Mindless Horror           2      2      0        2       0                                      0   58.0
+Party-0-000000000006       8  proximity  Mindless Horror           2      2      0        2       0                                      0   76.0
+Party-0-000000000006       9  proximity  Haunted Servitor          4      0      0        0       1              9                       0   51.0
+Party-0-000000000006      10  engaged    Haunted Servitor          4      0      0        0       1              4                       0   49.0
+Party-0-000000000006      11  proximity  Corpse Eater              2      2      0        2       0                                      0   81.0
+Party-0-000000000006      12  proximity  Baron Ashbury             1      1      0        1       0                                      0  454.0
+Party-0-000000000006      13  proximity  Shadow Charger            1      0      0        0       1              3                       0   74.0
+Party-0-000000000006      14  proximity  Shadow Charger            3      0      0        0       1              3                       0   69.0
+Party-0-000000000006      15  proximity  Shadow Charger            1      0      0        0       1              3                       0   72.0
+Party-0-000000000006      16  proximity  Tormented Officer         1      0      0        0       0                                      0   10.0
+Party-0-000000000006      17  engaged    Haunted Servitor          4      0      0        0       1              9                       0   13.0
+Party-0-000000000007       1  proximity  Corpse Eater              2      0      0        0       0                               0      0    5.0
+Party-0-000000000007       2  engaged    Corpse Eater              8      9      1        8       0                               6      0   74.0
+Party-0-000000000007       3  proximity  Frantic Geist             4      9      5        4       0                               6      0   61.0
+Party-0-000000000007       4  proximity  Mindless Horror           3      0      0        0       0                               0      0    5.0
+Party-0-000000000007       5  engaged    Frantic Geist             6     15      9        6       0                              11      0  100.0
+Party-0-000000000007       6  engaged    Mindless Horror           1      1      0        1       0                               1      0   10.0
+Party-0-000000000007       7  proximity  Haunted Servitor          4      4      0        4       0                               4      0   59.0
+Party-0-000000000007       8  proximity  Haunted Servitor          1      1      0        1       0                               1      0   33.0
+Party-0-000000000007       9  proximity  Haunted Servitor          5      5      0        5       0                               5      0   69.0
+Party-0-000000000007      10  proximity  Shadow Charger            3      3      0        3       0                               3      0   46.0
+Party-0-000000000007      11  proximity  Haunted Servitor          5      5      0        5       0                               5      0   78.0
+Party-0-000000000007      12  proximity  Baron Silverlaine         1      1      0        1       0                               1      0  205.0
+Party-0-000000000007      13  proximity  Wailing Guardsman         5      5      0        5       0                               5      0   84.0
+Party-0-000000000007      14  proximity  Shadowy Attendant         4      5      1        4       0                               5      0   75.0
+Party-0-000000000007      15  proximity  Spitebone Skeleton        1      0      0        0       0                               0      0   13.0
+Party-0-000000000007      16  engaged    Wailing Guardsman         4      5      1        4       0                               4      0   75.0
+Party-0-000000000007      17  proximity  Tormented Officer         2      0      0        0       0                               0      0    8.0
+Party-0-000000000007      18  engaged    Wailing Guardsman         4      3      0        3       0                               4      0   54.0
+Party-0-000000000007      19  engaged    Commander Springvale      1      1      0        1       0                               1      0  116.0
+Party-0-000000000007      20  proximity  Wailing Guardsman         3      3      0        3       0                               3      0  108.0
+Party-0-000000000007      21  proximity  Corpse Eater              3      2      0        2       0                               2      0   69.0
+                section
+----------------------------------------
+== per party (medians by ordered middle)
+         g            pulls  med_kills  med_att_posture  worst_kills  worst_att_posture  max_pack  extra_kills  window_kills  pulls_over_pack  att_over_pack
+--------------------  -----  ---------  ---------------  -----------  -----------------  --------  -----------  ------------  ---------------  -------------
+Party-0-000000000003     41        3.0              1.0            9                  4         5           37           123               11              2
+Party-0-000000000004     41        2.0              1.0           10                  5         7           39           125               12              7
+Party-0-000000000005     33        2.0              2.0           11                  8         7           36           111               13              8
+Party-0-000000000006     17        1.0                             7                            6            6            32                2
+Party-0-000000000007     21        3.0              3.0           15                 11         8           17            77                5              3
+ section
+---------
+== pooled
+pulls  med_kills  med_att_posture      mean_pack      worst_kills  worst_att_posture  pulls_over_pack  extra_kills  window_kills  att_over_pack  pulls_with_att
+-----  ---------  ---------------  -----------------  -----------  -----------------  ---------------  -----------  ------------  -------------  --------------
+  153        2.0              1.0  2.784313725490196           15                 11               43          135           468             20             127
+     section
+------------------
+== pulls by picker
+ picker    pulls  mean_pack  mean_kills  extra_kills  att_over_pack  deaths
+---------  -----  ---------  ----------  -----------  -------------  ------
+engaged       42       3.12        3.45           29              4       3
+proximity    111       2.66        2.91          106             16       4
+          section
+----------------------------
+== pull ends: gave_up by why
+       why         n
+-----------------  --
+                   13
+engaged_elsewhere  24
+                    section
+-----------------------------------------------
+== deaths in the dungeon (attackers), per party
+         g            deaths   attackers               killers
+--------------------  ------  -----------  --------------------------------
+Party-0-000000000003       1  5            Dark Creeper
+Party-0-000000000006       6  9,4,3,3,3,9  Shadowy Attendant,Shadow Charger
+             section
+----------------------------------
+== deaths: pooled median attackers
+deaths  median_attackers  max_attackers
+------  ----------------  -------------
+     7               4.0              9
+       section
+---------------------
+== wipes and run ends
+                                               section
+------------------------------------------------------------------------------------------------------
+== acceptance: median fight size (max posture attackers per pull) vs median pack, per party and pooled
+         g            med_pack  med_attackers  pulls
+--------------------  --------  -------------  -----
+Party-0-000000000003       3.0            1.0     38
+Party-0-000000000004       2.0            1.5     38
+Party-0-000000000005       2.0            3.0     30
+Party-0-000000000007       3.0            3.0     21
+pooled                     3.0            2.0    127
+                                             section
+-------------------------------------------------------------------------------------------------
+== item 1078b: fight size distribution per party and pooled (pulls with a posture attackers read)
+         g            pulls  mean_att  mean_pack  p90_att  max_att  att_over_pack  att_6_plus  mean_kills
+--------------------  -----  --------  ---------  -------  -------  -------------  ----------  ----------
+Party-0-000000000003     38      1.08       2.79        3        4              2           0         3.0
+Party-0-000000000004     38      1.89       2.63        4        5              7           0        3.26
+Party-0-000000000005     30       2.9       2.77        5        8              8           3         3.6
+Party-0-000000000007     21      3.19       3.33        5       11              3           3        3.67
+pooled                  127       2.1       2.83        5       11             20           6        3.33
