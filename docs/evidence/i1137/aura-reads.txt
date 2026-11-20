@@ -1,0 +1,191 @@
+## after .bots spec (before gear/Skyfury)
+Bot 'Zbmta' specialization: brewmaster.
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+aura 117906 effects 0=7.392000198364258 1=8 2=0
+aura 195630 Elusive Brawler: present stacks 2 remaining 7606ms caster Zbmta
+aura 195630 effects 0=14
+aura 462854: absent
+Bot 'Zbmtb' specialization: brewmaster.
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+aura 117906 effects 0=7.392000198364258 1=8 2=0
+aura 195630: absent
+aura 462854: absent
+Bot 'Zbmtc' specialization: brewmaster.
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+aura 117906 effects 0=7.392000198364258 1=8 2=0
+aura 195630 Elusive Brawler: present stacks 2 remaining 7619ms caster Zbmtc
+aura 195630 effects 0=14
+aura 462854: absent
+Bot 'Zbmtd' specialization: brewmaster.
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+aura 117906 effects 0=7.392000198364258 1=8 2=0
+aura 195630: absent
+aura 462854: absent
+Bot 'Zrsha' specialization: restoration.
+Bot 'Zrshb' specialization: restoration.
+Bot 'Zhpalc' specialization: holy.
+Bot 'Zhpald' specialization: holy.
+item 6948 (Hearthstone) spec 268: not usable - not equippable [surplus]
+item 6948 (Hearthstone) spec 264: not usable - not equippable [surplus]
+item 6948 (Hearthstone) spec 268: not usable - not equippable [surplus]
+item 6948 (Hearthstone) spec 264: not usable - not equippable [surplus]
+item 3661 (Handcrafted Staff) type TH_STAFF spec 268: score 4.31, slot 15 (equipped 20.97), not an upgrade
+item 12772 (Inlaid Thorium Hammer) spec 65: not usable - main stat strength is not the spec's intellect [kept for Dps: retribution gear, score 49.03]
+item 6948 (Hearthstone) spec 268: not usable - not equippable [surplus]
+item 6948 (Hearthstone) spec 65: not usable - not equippable [surplus]
+# entry ~06:34 UTC
+## read 1 06:34:10
+Zbmta aura 195630 Elusive Brawler: present stacks 1 remaining 9628ms caster Zbmta
+Zbmta aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+Zbmta aura 462854 Skyfury: present stacks 1 remaining 3583887ms caster Zrsha
+aura 195630 effects 0=9
+Zbmtb aura 195630 Elusive Brawler: present stacks 1 remaining 9759ms caster Zbmtb
+Zbmtb aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+Zbmtb aura 462854 Skyfury: present stacks 1 remaining 3579232ms caster Zrshb
+aura 195630 effects 0=27
+Zbmtc aura 195630 Elusive Brawler: present stacks 2 remaining 9790ms caster Zbmtc
+Zbmtc aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+Zbmtc aura 462854: absent
+aura 195630 effects 0=28
+Zbmtd aura 195630 Elusive Brawler: present stacks 4 remaining 8977ms caster Zbmtd
+Zbmtd aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+Zbmtd aura 462854: absent
+aura 195630 effects 0=14
+## read 2 06:35:10
+Zbmta aura 195630 Elusive Brawler: present stacks 2 remaining 8562ms caster Zbmta
+Zbmta aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+Zbmta aura 462854 Skyfury: present stacks 1 remaining 3524705ms caster Zrsha
+aura 195630 effects 0=45
+Zbmtb aura 195630 Elusive Brawler: present stacks 8 remaining 9325ms caster Zbmtb
+Zbmtb aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+Zbmtb aura 462854 Skyfury: present stacks 1 remaining 3520121ms caster Zrshb
+Zbmtc aura 195630 Elusive Brawler: present stacks 4 remaining 9660ms caster Zbmtc
+Zbmtc aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+Zbmtc aura 462854: absent
+aura 195630 effects 0=35
+Zbmtd aura 195630 Elusive Brawler: present stacks 9 remaining 8056ms caster Zbmtd
+Zbmtd aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+Zbmtd aura 462854: absent
+aura 195630 effects 0=14
+## read 3 06:36:09
+Zbmta aura 195630 Elusive Brawler: present stacks 5 remaining 8963ms caster Zbmta
+Zbmta aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+Zbmta aura 462854 Skyfury: present stacks 1 remaining 3465682ms caster Zrsha
+aura 195630 effects 0=9
+Zbmtb aura 195630 Elusive Brawler: present stacks 6 remaining 9209ms caster Zbmtb
+Zbmtb aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+Zbmtb aura 462854 Skyfury: present stacks 1 remaining 3461091ms caster Zrshb
+aura 195630 effects 0=36
+Zbmtc aura 195630 Elusive Brawler: present stacks 2 remaining 9809ms caster Zbmtc
+Zbmtc aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+Zbmtc aura 462854: absent
+Zbmtd aura 195630 Elusive Brawler: present stacks 7 remaining 3324ms caster Zbmtd
+Zbmtd aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+Zbmtd aura 462854: absent
+aura 195630 effects 0=14
+## read 4 06:37:08
+Zbmta aura 195630 Elusive Brawler: present stacks 2 remaining 9869ms caster Zbmta
+Zbmta aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+Zbmta aura 462854 Skyfury: present stacks 1 remaining 3406599ms caster Zrsha
+aura 195630 effects 0=27
+Zbmtb aura 195630 Elusive Brawler: present stacks 7 remaining 9610ms caster Zbmtb
+Zbmtb aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+Zbmtb aura 462854 Skyfury: present stacks 1 remaining 3402025ms caster Zrshb
+aura 195630 effects 0=9
+Zbmtc aura 195630 Elusive Brawler: present stacks 1 remaining 9262ms caster Zbmtc
+Zbmtc aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+Zbmtc aura 462854: absent
+aura 195630 effects 0=49
+Zbmtd aura 195630 Elusive Brawler: present stacks 1 remaining 9920ms caster Zbmtd
+Zbmtd aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+Zbmtd aura 462854: absent
+## read 5 06:38:07
+Zbmta aura 195630: absent
+Zbmta aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+Zbmta aura 462854 Skyfury: present stacks 1 remaining 3347511ms caster Zrsha
+Zbmtb aura 195630 Elusive Brawler: present stacks 1 remaining 8709ms caster Zbmtb
+Zbmtb aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+Zbmtb aura 462854 Skyfury: present stacks 1 remaining 3342894ms caster Zrshb
+aura 195630 effects 0=45
+Zbmtc aura 195630: absent
+Zbmtc aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+Zbmtc aura 462854: absent
+aura 195630 effects 0=7
+Zbmtd aura 195630 Elusive Brawler: present stacks 3 remaining 9990ms caster Zbmtd
+Zbmtd aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+Zbmtd aura 462854: absent
+aura 195630 effects 0=14
+## read 6 06:39:06
+Zbmta aura 195630 Elusive Brawler: present stacks 5 remaining 9589ms caster Zbmta
+Zbmta aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+Zbmta aura 462854 Skyfury: present stacks 1 remaining 3288397ms caster Zrsha
+aura 195630 effects 0=81
+Zbmtb aura 195630 Elusive Brawler: present stacks 6 remaining 9266ms caster Zbmtb
+Zbmtb aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+Zbmtb aura 462854 Skyfury: present stacks 1 remaining 3283745ms caster Zrshb
+aura 195630 effects 0=36
+Zbmtc aura 195630 Elusive Brawler: present stacks 5 remaining 8975ms caster Zbmtc
+Zbmtc aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+Zbmtc aura 462854: absent
+aura 195630 effects 0=49
+Zbmtd aura 195630 Elusive Brawler: present stacks 4 remaining 9940ms caster Zbmtd
+Zbmtd aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+Zbmtd aura 462854: absent
+aura 195630 effects 0=14
+## read 7 06:40:05
+Zbmta aura 195630: absent
+Zbmta aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+Zbmta aura 462854 Skyfury: present stacks 1 remaining 3229131ms caster Zrsha
+aura 195630 effects 0=9
+Zbmtb aura 195630: absent
+Zbmtb aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+Zbmtb aura 462854 Skyfury: present stacks 1 remaining 3224525ms caster Zrshb
+Zbmtc aura 195630 Elusive Brawler: present stacks 1 remaining 9770ms caster Zbmtc
+Zbmtc aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+Zbmtc aura 462854: absent
+Zbmtd aura 195630 Elusive Brawler: present stacks 5 remaining 9317ms caster Zbmtd
+Zbmtd aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+Zbmtd aura 462854: absent
+aura 195630 effects 0=35
+## read 8 06:41:04
+Zbmta aura 195630: absent
+Zbmta aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+Zbmta aura 462854 Skyfury: present stacks 1 remaining 3169939ms caster Zrsha
+aura 195630 effects 0=9
+Zbmtb aura 195630 Elusive Brawler: present stacks 3 remaining 9377ms caster Zbmtb
+Zbmtb aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+Zbmtb aura 462854 Skyfury: present stacks 1 remaining 3165286ms caster Zrshb
+aura 195630 effects 0=27
+Zbmtc aura 195630 Elusive Brawler: present stacks 1 remaining 9566ms caster Zbmtc
+Zbmtc aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+Zbmtc aura 462854: absent
+aura 195630 effects 0=35
+Zbmtd aura 195630 Elusive Brawler: present stacks 2 remaining 9519ms caster Zbmtd
+Zbmtd aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+Zbmtd aura 462854: absent
+aura 195630 effects 0=21
+## post-run read 06:44:33 (tanks in Stormwind)
+Zbmta
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmta
+aura 117906 effects 0=7.392000198364258 1=8 2=0
+aura 462854: absent
+aura 114585 Mastery: present stacks 1 remaining -1ms caster Zbmta
+aura 114585 effects 0=8
+Zbmtb
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtb
+aura 117906 effects 0=7.392000198364258 1=8 2=0
+aura 462854: absent
+aura 114585 Mastery: present stacks 1 remaining -1ms caster Zbmtb
+aura 114585 effects 0=8
+Zbmtc
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtc
+aura 117906 effects 0=7.392000198364258 1=8 2=0
+aura 462854: absent
+aura 114585 Mastery: present stacks 1 remaining -1ms caster Zbmtc
+aura 114585 effects 0=8
+Zbmtd
+aura 117906 Mastery: Elusive Brawler: present stacks 1 remaining -1ms caster Zbmtd
+aura 117906 effects 0=7.392000198364258 1=8 2=0
+aura 462854: absent
+aura 114585 Mastery: present stacks 1 remaining -1ms caster Zbmtd
+aura 114585 effects 0=8
