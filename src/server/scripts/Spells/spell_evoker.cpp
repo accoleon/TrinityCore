@@ -67,6 +67,12 @@ enum EvokerSpells
     SPELL_EVOKER_ETERNITY_SURGE                 = 359073,
     SPELL_EVOKER_ETERNITY_SURGE_DAMAGE          = 359077,
     SPELL_EVOKER_DREAM_BREATH_HEAL              = 355941,
+    SPELL_EVOKER_DREAM_BREATH_ECHO              = 376788,
+    SPELL_EVOKER_ECHO                           = 364343,
+    SPELL_EVOKER_PRESERVATION_ESSENCE_BURST     = 369297,
+    SPELL_EVOKER_PRESERVATION_ESSENCE_BURST_BUFF = 369299,
+    SPELL_EVOKER_REVERSION                      = 366155,
+    SPELL_EVOKER_REVERSION_ECHO                 = 367364,
     SPELL_EVOKER_SPIRITBLOOM_HEAL               = 367230,
     SPELL_EVOKER_SPIRITBLOOM_BOUNCE_HEAL        = 367231,
     SPELL_EVOKER_FIRE_BREATH                    = 357208,
@@ -329,25 +335,30 @@ class spell_evo_emerald_blossom_heal : public SpellScript
 
 // Called by 362969 - Azure Strike
 // Called by 361469 - Living Flame (Red)
+// Called by 366155 - Reversion (Green)
+// Item 1136: the trigger also serves Preservation's Essence Burst 369297 - its EFFECT_0 (20) is Living Flame's chance and
+// its EFFECT_1 (15) Reversion's, and the buff it grants is 369299 (the next Echo / Emerald Blossom / Disintegrate costs
+// no Essence and no mana; the spell_proc row drops its one charge on the cast its modifier changed).
 class spell_evo_essence_burst_trigger : public SpellScript
 {
 public:
-    explicit spell_evo_essence_burst_trigger(uint32 talentAuraId) : _talentAuraId(talentAuraId) { }
+    explicit spell_evo_essence_burst_trigger(uint32 talentAuraId, SpellEffIndex chanceEffect = EFFECT_0, uint32 buffId = SPELL_EVOKER_ESSENCE_BURST)
+        : _talentAuraId(talentAuraId), _chanceEffect(chanceEffect), _buffId(buffId) { }
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ _talentAuraId, SPELL_EVOKER_ESSENCE_BURST });
+        return ValidateSpellEffect({ { _talentAuraId, _chanceEffect } }) && ValidateSpellInfo({ _buffId });
     }
 
     bool Load() override
     {
-        AuraEffect const* aurEff = GetCaster()->GetAuraEffect(_talentAuraId, EFFECT_0);
+        AuraEffect const* aurEff = GetCaster()->GetAuraEffect(_talentAuraId, _chanceEffect);
         return aurEff && roll_chance(aurEff->GetAmount());
     }
 
     void HandleEssenceBurst() const
     {
-        GetCaster()->CastSpell(GetCaster(), SPELL_EVOKER_ESSENCE_BURST, CastSpellExtraArgsInit{
+        GetCaster()->CastSpell(GetCaster(), _buffId, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
             .TriggeringSpell = GetSpell()
         });
@@ -359,11 +370,90 @@ public:
     }
 
     uint32 _talentAuraId;
+    SpellEffIndex _chanceEffect;
+    uint32 _buffId;
 };
 
 // Item 516: the three empower spells that had no script. DB2 gives them only a dummy effect + dummy
 // aura, so nothing healed or hit. Each casts its payload from OnEmpowerCompleted, like Fire Breath.
 // Rank-dependent numbers below are APPROXIMATIONS (no retail tooltip in DB2), see NOTES.md.
+
+// Item 1136: Dream Breath's rank sets how much of its healing comes up front. Retail (12.0+): the HoT lasts 16 / 12 / 8 s
+// at rank I / II / III and the total healing is the same at every rank, the higher rank giving more of it at once. The
+// heal 355941 carries a 2 s duration in DB2 with a 2 s period (at most one tick), so the duration is set here: 8 / 6 / 4
+// ticks of EFFECT_0 (coefficient 0.5352), and the instant EFFECT_2 (coefficient 0.9216) gets the ticks a higher rank
+// drops: up front = 0.9216 + (8 - ticks) x 0.5352 = 0.92 / 1.99 / 3.06, total about 5.2 x spell power at each rank.
+// APPROXIMATION: the tick count per rank is the wiki's (unconfirmed for rank III) and the equal total is reached by moving
+// the dropped ticks into the instant heal; retail's exact split is not in the client data.
+struct DreamBreathRank
+{
+    int32 Rank = 1;
+    int32 Ticks = 8;
+
+    static constexpr int32 MaxTicks = 8;
+    static constexpr int32 TickMs = 2000;
+    static constexpr float TickCoefficient = 0.5352f;
+    static constexpr float UpfrontCoefficient = 0.9216f;
+
+    static DreamBreathRank For(int32 rank)
+    {
+        rank = std::clamp(rank, 1, 3);
+        return { rank, MaxTicks - (rank - 1) * 2 };
+    }
+    /// The instant heal's multiplier that moves the dropped ticks up front (1.0 at rank I).
+    float UpfrontMultiplier() const { return 1.0f + float(MaxTicks - Ticks) * TickCoefficient / UpfrontCoefficient; }
+};
+
+/// Item 1136: the echo marker a Living Flame / Verdant Embrace heal carries when it is the copy an Echo produced, so the copy
+/// heals at the Echo's percent and does not consume another Echo.
+struct EvokerEchoCopy
+{
+    int32 Pct = 70;
+};
+
+/// Item 1136: a bot's Dream Breath faces the injured party. The heal's cone (TARGET_UNIT_CONE_ALLY, 90 degrees, 41 yd)
+/// opens along the caster's orientation, and a bot casting it on itself faces its enemy, so the party members off that
+/// line were missed. Before the payload the bot turns to the bearing of the group member whose 90-degree arc holds the most
+/// injured members (most missing health as the tie-break). A real player aims the cone with the client; only a bot is turned.
+static void AimDreamBreathAtParty(Unit* caster, float coneDegrees, float range)
+{
+    Player* player = caster->ToPlayer();
+    if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
+        return;
+    Group* group = player->GetGroup();
+    if (!group)
+        return;
+
+    std::vector<Unit*> members;
+    for (GroupReference const& ref : group->GetMembers())
+        if (Player* member = ref.GetSource())
+            if (member != caster && member->IsAlive() && member->IsInMap(caster) && caster->IsWithinDist(member, range))
+                members.push_back(member);
+    if (members.empty())
+        return;
+
+    float const arc = DegToRad(coneDegrees);
+    float bestAngle = caster->GetOrientation();
+    std::pair<int32, float> best = { -1, 0.0f };
+    for (Unit const* axis : members)
+    {
+        Position const source(caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ(), caster->GetAbsoluteAngle(axis));
+        std::pair<int32, float> score = { 0, 0.0f };
+        for (Unit const* member : members)
+            if (source.HasInArc(arc, member) && member->GetHealth() < member->GetMaxHealth())
+            {
+                ++score.first;
+                score.second += 100.0f - member->GetHealthPct();
+            }
+        if (score > best)
+        {
+            best = score;
+            bestAngle = source.GetOrientation();
+        }
+    }
+    if (best.first > 0)
+        caster->SetOrientation(bestAngle);
+}
 
 // 355936 Dream Breath (Green)
 // 382614 Dream Breath (Green)
@@ -377,25 +467,253 @@ public:
 
     void OnComplete(int32 completedStageCount) const
     {
-        // HoT shortens with rank (approximation: 100% / 75% / 50% of the base duration).
-        int32 const durationPct = std::max<int32>(25, 100 - (completedStageCount - 1) * 25);
+        DreamBreathRank const rank = DreamBreathRank::For(completedStageCount);
+        SpellInfo const* heal = sSpellMgr->AssertSpellInfo(SPELL_EVOKER_DREAM_BREATH_HEAL, GetCastDifficulty());
+        float const coneDegrees = heal->ConeAngle > 0.0f ? heal->ConeAngle : 90.0f;
+        float const range = heal->GetEffect(EFFECT_0).CalcRadius(GetCaster()).Max;
+        AimDreamBreathAtParty(GetCaster(), coneDegrees, range > 0.0f ? range : 30.0f);
+
         GetCaster()->CastSpell(GetCaster(), SPELL_EVOKER_DREAM_BREATH_HEAL, CastSpellExtraArgs()
             .SetTriggeringSpell(GetSpell())
             .SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
-            .AddSpellMod(SPELLVALUE_DURATION_PCT, durationPct));
+            .AddSpellMod(SPELLVALUE_DURATION, rank.Ticks * DreamBreathRank::TickMs)
+            .SetCustomArg(rank));
         if (sBotCombatMetrics->IsEmpowerDebug() && GetCaster()->IsPlayer())
         {
             Aura const* hot = GetCaster()->GetAura(SPELL_EVOKER_DREAM_BREATH_HEAL);
             if (GetCaster()->ToPlayer()->GetSession()->IsBotSession())
                 BotEvent("Combat", "rotation", "empower").Bot(GetCaster()->ToPlayer()).Str("what", "dream_breath_payload")
                     .UInt("cast", GetSpell()->m_castId.GetCounter()).UInt("spell", GetSpellInfo()->Id).Int("rank", completedStageCount)
-                    .Int("pct", durationPct).Int("caster_aura_ms", hot ? hot->GetMaxDuration() : -1).Emit();
+                    .Int("ticks", rank.Ticks).Int("caster_aura_ms", hot ? hot->GetMaxDuration() : -1).Emit();
         }
     }
 
     void Register() override
     {
         OnEmpowerCompleted += SpellOnEmpowerStageCompletedFn(spell_evo_dream_breath::OnComplete);
+    }
+};
+
+// 355941 Dream Breath (Green) - the heal
+// Item 1136: the cone (TARGET_UNIT_CONE_ALLY) and the 8 yd area around the caster (TARGET_UNIT_DEST_AREA_ALLY) took every
+// friendly unit, so a Stockade breath spent its targets on full-health guards. The targets are the caster's group or raid
+// members (the caster included), injured first (lowest health percent), at most EFFECT_1's count (6: the caster and five).
+// The instant heal carries the rank's up-front multiplier (DreamBreathRank).
+class spell_evo_dream_breath_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        Unit* caster = GetCaster();
+        targets.remove_if([caster](WorldObject const* object)
+        {
+            Unit const* unit = object->ToUnit();
+            return !unit || (unit != caster && !(unit->IsPlayer() && caster->IsInRaidWith(unit)));
+        });
+        std::vector<Unit*> ordered;
+        for (WorldObject* object : targets)
+            ordered.push_back(object->ToUnit());
+        std::ranges::stable_sort(ordered, [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
+        size_t const maxTargets = size_t(std::max<int32>(1, GetEffectInfo(EFFECT_1).CalcValueAsInt(caster)));
+        if (ordered.size() > maxTargets)
+            ordered.resize(maxTargets);
+        targets.assign(ordered.begin(), ordered.end());
+    }
+
+    void UpfrontHealing(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (DreamBreathRank const* rank = std::any_cast<DreamBreathRank>(&GetSpell()->m_customArg))
+            pctMod *= rank->UpfrontMultiplier();
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_dream_breath_heal::FilterTargets, EFFECT_0, TARGET_UNIT_CONE_ALLY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_dream_breath_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_dream_breath_heal::FilterTargets, EFFECT_2, TARGET_UNIT_CONE_ALLY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_dream_breath_heal::FilterTargets, EFFECT_2, TARGET_UNIT_DEST_AREA_ALLY);
+        CalcHealing += SpellCalcHealingFn(spell_evo_dream_breath_heal::UpfrontHealing);
+    }
+};
+
+// Item 1136: the Echo copies' percent. A copy cast carries it in its EFFECT_0 base points (both copies' HoT effect has
+// base points 0 and takes its healing from the bonus coefficient), the AuraScript reads it back, keeps it and sets the
+// amount to 0, then scales every tick by it. A copy cast without it heals at Echo's DB2 percent (EFFECT_1 of 364343).
+static int32 EchoPctFromBasePoints(SpellEffectValue& amount)
+{
+    int32 pct = int32(amount);
+    amount = 0;
+    if (pct <= 0)
+        if (SpellInfo const* echo = sSpellMgr->GetSpellInfo(SPELL_EVOKER_ECHO, DIFFICULTY_NONE))
+            pct = echo->GetEffect(EFFECT_1).CalcValueAsInt();
+    return pct > 0 ? pct : 70;
+}
+
+// 366155 Reversion (Green)
+// 367364 Reversion (Green) - the Echo copy
+// Item 1136: EFFECT_2 is SPELL_AURA_SCHOOL_ABSORB with amount 0 (MiscValue 127). Unit::CalcAbsorbResist reduces an absorb
+// whose amount is >= 0 and removes the aura once it reaches 0 (AURA_REMOVE_BY_ENEMY_SPELL), so the first hit on the target
+// took the HoT with it. The amount is -1 here, which the absorb loop treats as script-handled and never removes, and the
+// absorb handler absorbs nothing. The Echo copy heals at the Echo's percent (EchoPctFromBasePoints).
+// Crit extension (retail: a critical tick extends the HoT) is not modelled: the tick's crit is rolled inside
+// AuraEffect::HandlePeriodicHealAurasTick, past every AuraScript hook.
+class spell_evo_reversion : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } }) && spellInfo->GetEffect(EFFECT_2).IsAura(SPELL_AURA_SCHOOL_ABSORB);
+    }
+
+    void CalcAbsorbAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
+    {
+        amount = -1;
+        canBeRecalculated = false;
+    }
+
+    void Absorb(AuraEffect* /*aurEff*/, DamageInfo& /*dmgInfo*/, uint32& absorbAmount)
+    {
+        absorbAmount = 0;
+    }
+
+    void CalcEchoPct(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        _pct = EchoPctFromBasePoints(amount);
+    }
+
+    void EchoHealing(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= float(_pct) / 100.0f;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_evo_reversion::CalcAbsorbAmount, EFFECT_2, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_evo_reversion::Absorb, EFFECT_2);
+        if (m_scriptSpellId == SPELL_EVOKER_REVERSION_ECHO)
+        {
+            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_evo_reversion::CalcEchoPct, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+            DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_evo_reversion::EchoHealing, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        }
+    }
+
+    int32 _pct = 100;
+};
+
+// 376788 Dream Breath (Green) - the Echo copy: the HoT at the Echo's percent for the original breath's tick count, the
+// instant heal at the Echo's percent and the rank's up-front multiplier.
+class spell_evo_dream_breath_echo : public SpellScript
+{
+    void UpfrontHealing(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (std::pair<DreamBreathRank, EvokerEchoCopy> const* arg = std::any_cast<std::pair<DreamBreathRank, EvokerEchoCopy>>(&GetSpell()->m_customArg))
+            pctMod *= arg->first.UpfrontMultiplier() * float(arg->second.Pct) / 100.0f;
+    }
+
+    void Register() override
+    {
+        CalcHealing += SpellCalcHealingFn(spell_evo_dream_breath_echo::UpfrontHealing);
+    }
+};
+
+class spell_evo_dream_breath_echo_aura : public AuraScript
+{
+    void CalcEchoPct(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        _pct = EchoPctFromBasePoints(amount);
+    }
+
+    void EchoHealing(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= float(_pct) / 100.0f;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_evo_dream_breath_echo_aura::CalcEchoPct, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_evo_dream_breath_echo_aura::EchoHealing, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+
+    int32 _pct = 100;
+};
+
+// 361509 Living Flame (Red) - the heal
+// 361195 Verdant Embrace (Green) - the heal
+// 366155 Reversion (Green)
+// 355941 Dream Breath (Green) - the heal
+// Item 1136: Echo 364343 had no script, so its aura (EFFECT_1, DUMMY, 70) did nothing. Retail: the caster's next healing
+// spell other than Echo and Emerald Blossom that lands on the Echo target consumes the Echo and repeats at its percent
+// (70, 94 with Essence Burst's +35% to EFFECT_1). Reversion repeats as its copy 367364 and Dream Breath as 376788 (the
+// client's Echo copies, single target); Living Flame and Verdant Embrace have no copy in the client data and are re-cast at
+// the percent, marked (EvokerEchoCopy) so the copy consumes nothing. A bot's consumption writes one Combat.heal.echo row
+// (spell, copy, target, pct); the copy's heal is its own Combat.heal.done row (the copy id, or the same id for the re-cast).
+class spell_evo_echo_consume : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_EVOKER_ECHO, EFFECT_1 } })
+            && ValidateSpellInfo({ SPELL_EVOKER_REVERSION_ECHO, SPELL_EVOKER_DREAM_BREATH_ECHO });
+    }
+
+    void ConsumeEcho() const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || std::any_cast<EvokerEchoCopy>(&GetSpell()->m_customArg))
+            return;
+        AuraEffect const* echo = target->GetAuraEffect(SPELL_EVOKER_ECHO, EFFECT_1, caster->GetGUID());
+        if (!echo)
+            return;
+        int32 const pct = std::max(1, echo->GetAmountAsInt());
+        target->RemoveAura(SPELL_EVOKER_ECHO, caster->GetGUID());
+
+        CastSpellExtraArgs args;
+        args.SetTriggerFlags(TRIGGERED_FULL_MASK);
+        args.SetTriggeringSpell(GetSpell());
+        uint32 copy = GetSpellInfo()->Id;
+        switch (GetSpellInfo()->Id)
+        {
+            case SPELL_EVOKER_REVERSION:
+                copy = SPELL_EVOKER_REVERSION_ECHO;
+                args.AddSpellMod(SPELLVALUE_BASE_POINT0, pct);
+                break;
+            case SPELL_EVOKER_DREAM_BREATH_HEAL:
+            {
+                DreamBreathRank rank;
+                if (DreamBreathRank const* original = std::any_cast<DreamBreathRank>(&GetSpell()->m_customArg))
+                    rank = *original;
+                copy = SPELL_EVOKER_DREAM_BREATH_ECHO;
+                args.AddSpellMod(SPELLVALUE_BASE_POINT0, pct);
+                args.AddSpellMod(SPELLVALUE_DURATION, rank.Ticks * DreamBreathRank::TickMs);
+                args.SetCustomArg(std::make_pair(rank, EvokerEchoCopy{ pct }));
+                break;
+            }
+            default:
+                args.SetCustomArg(EvokerEchoCopy{ pct });
+                break;
+        }
+        caster->CastSpell(target, copy, args);
+
+        if (Player* bot = caster->ToPlayer())
+            if (bot->GetSession() && bot->GetSession()->IsBotSession())
+                BotEvent("Combat", "heal", "echo").Bot(bot).UInt("spell", GetSpellInfo()->Id).UInt("copy", copy)
+                    .Str("target", target->GetName()).Str("target_guid", target->GetGUID().ToString()).Int("pct", pct)
+                    .Real("target_hp_pct", target->GetHealthPct()).Emit();
+    }
+
+    void EchoCopyHealing(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (EvokerEchoCopy const* copy = std::any_cast<EvokerEchoCopy>(&GetSpell()->m_customArg))
+            pctMod *= float(copy->Pct) / 100.0f;
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_evo_echo_consume::ConsumeEcho);
+        CalcHealing += SpellCalcHealingFn(spell_evo_echo_consume::EchoCopyHealing);
     }
 };
 
@@ -1023,12 +1341,20 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_charged_blast);
     RegisterAreaTriggerAI(at_evo_emerald_blossom);
     RegisterSpellScript(spell_evo_dream_breath);
+    RegisterSpellScript(spell_evo_dream_breath_heal);
+    RegisterSpellAndAuraScriptPair(spell_evo_dream_breath_echo, spell_evo_dream_breath_echo_aura);
+    RegisterSpellScript(spell_evo_echo_consume);
+    RegisterSpellScript(spell_evo_reversion);
     RegisterSpellScript(spell_evo_emerald_blossom_heal);
     RegisterSpellScript(spell_evo_eternity_surge);
     RegisterSpellScript(spell_evo_eternity_surge_damage);
     RegisterSpellScript(spell_evo_spiritbloom);
     RegisterSpellScriptWithArgs(spell_evo_essence_burst_trigger, "spell_evo_azure_essence_burst", SPELL_EVOKER_AZURE_ESSENCE_BURST);
     RegisterSpellScriptWithArgs(spell_evo_essence_burst_trigger, "spell_evo_ruby_essence_burst", SPELL_EVOKER_RUBY_ESSENCE_BURST);
+    RegisterSpellScriptWithArgs(spell_evo_essence_burst_trigger, "spell_evo_preservation_essence_burst_living_flame",
+        SPELL_EVOKER_PRESERVATION_ESSENCE_BURST, EFFECT_0, SPELL_EVOKER_PRESERVATION_ESSENCE_BURST_BUFF);
+    RegisterSpellScriptWithArgs(spell_evo_essence_burst_trigger, "spell_evo_preservation_essence_burst_reversion",
+        SPELL_EVOKER_PRESERVATION_ESSENCE_BURST, EFFECT_1, SPELL_EVOKER_PRESERVATION_ESSENCE_BURST_BUFF);
     RegisterAreaTriggerAI(at_evo_firestorm);
     RegisterSpellScript(spell_evo_fire_breath);
     RegisterSpellScript(spell_evo_fire_breath_damage);
