@@ -1,0 +1,94 @@
+== parties (group, instance, members, first map 34 entry t)
+  Party-0-000000000001 instance 1 ['Ybmta', 'Ymaga', 'Ymagb', 'Ymagc', 'Yrsha'] 1795218317269
+  Party-0-000000000002 instance 2 ['Ybmtb', 'Ymagd', 'Ymage', 'Ymagf', 'Yrshb'] 1795218317269
+  Party-0-000000000003 instance 3 ['Ybmtc', 'Ymagg', 'Ymagh', 'Ymagi', 'Yrshc'] 1795218317269
+  Party-0-000000000004 instance 4 ['Ybmtd', 'Ymagj', 'Ymagk', 'Ymagl', 'Yrshd'] 1795218317278
+  Party-0-000000000005 instance 5 ['Ybmte', 'Ymagn', 'Ymago', 'Ymagp', 'Yrshe'] 1795218317279
+
+== (1) casts per mage (cast_verified, window 620 s): Arcane Blast share
+  Ymaga: total 192, Blast 125 (65%), Barrage 37, Missiles 29, Explosion 0, other {'Arcane Intellect': 1}
+  Ymagb: total 199, Blast 136 (68%), Barrage 41, Missiles 22, Explosion 0, other {}
+  Ymagc: total 181, Blast 122 (67%), Barrage 40, Missiles 19, Explosion 0, other {}
+  Ymagd: total 197, Blast 122 (62%), Barrage 42, Missiles 32, Explosion 0, other {1231411: 1}
+  Ymage: total 186, Blast 121 (65%), Barrage 38, Missiles 27, Explosion 0, other {}
+  Ymagf: total 179, Blast 107 (60%), Barrage 37, Missiles 31, Explosion 1, other {'Arcane Intellect': 1, 'Ice Block': 1, 1231411: 1}
+  Ymagg: total 195, Blast 112 (57%), Barrage 50, Missiles 32, Explosion 0, other {'Arcane Intellect': 1}
+  Ymagh: total 157, Blast 102 (65%), Barrage 31, Missiles 23, Explosion 0, other {1231411: 1}
+  Ymagi: total 169, Blast 109 (64%), Barrage 33, Missiles 27, Explosion 0, other {}
+  Ymagj: total 199, Blast 139 (70%), Barrage 38, Missiles 21, Explosion 0, other {'Arcane Intellect': 1}
+  Ymagk: total 190, Blast 124 (65%), Barrage 35, Missiles 31, Explosion 0, other {}
+  Ymagl: total 184, Blast 114 (62%), Barrage 39, Missiles 31, Explosion 0, other {}
+  Ymagn: total 167, Blast 102 (61%), Barrage 43, Missiles 22, Explosion 0, other {}
+  Ymago: total 172, Blast 91 (53%), Barrage 43, Missiles 37, Explosion 0, other {1231411: 1}
+  Ymagp: total 160, Blast 94 (59%), Barrage 45, Missiles 18, Explosion 0, other {'Arcane Intellect': 1, 'Ice Block': 1, 1231411: 1}
+  pooled: total 2727, Arcane Blast 1720 (63%), Arcane Barrage 592 (22%), Arcane Missiles 402 (15%), Arcane Intellect 5 (0%), 1231411 5 (0%), Ice Block 2 (0%), Arcane Explosion 1 (0%)
+
+== (2) Arcane Barrage casts by Arcane Charges at the cast (arcane_read, primary hit) and why a Barrage was below 4
+  Ymaga: 2 charges 1, 4 charges 35
+  Ymagb: 1 charges 1, 2 charges 1, 3 charges 1, 4 charges 35
+  Ymagc: 1 charges 5, 2 charges 1, 4 charges 34
+  Ymagd: 1 charges 2, 2 charges 1, 3 charges 2, 4 charges 37
+  Ymage: 2 charges 2, 3 charges 1, 4 charges 35
+  Ymagf: 1 charges 1, 2 charges 2, 3 charges 1, 4 charges 33
+  Ymagg: 1 charges 14, 2 charges 1, 3 charges 2, 4 charges 33
+  Ymagh: 1 charges 2, 4 charges 29
+  Ymagi: 3 charges 1, 4 charges 31
+  Ymagj: 2 charges 1, 4 charges 32
+  Ymagk: 1 charges 2, 4 charges 33
+  Ymagl: 1 charges 4, 2 charges 2, 3 charges 1, 4 charges 32
+  Ymagn: 1 charges 2, 3 charges 2, 4 charges 38
+  Ymago: 4 charges 42
+  Ymagp: 1 charges 1, 4 charges 44
+  pooled: 1 charges 34, 2 charges 12, 3 charges 11, 4 charges 523; at 4: 90.2%; below 4 by reason {'fallback (mana >= 15%)': 33, 'mana<15%': 24}
+  Arcane Charges (power 16) vs Arcane Charge 36032 stacks at the cast: 0 of 3077 reads differ
+
+== (3) damage by Arcane Charges at the cast (arcane_read primary hits; damage before the victim's modifiers)
+  Arcane Blast (coefficient 1.4870):
+    0 charges: hits 448, mean 221, median 221, damage / (coefficient x sp) 1.14, vs 0 charges 1.00x
+    1 charges: hits 435, mean 380, median 380, damage / (coefficient x sp) 1.97, vs 0 charges 1.72x
+    2 charges: hits 424, mean 539, median 539, damage / (coefficient x sp) 2.79, vs 0 charges 2.44x
+    3 charges: hits 413, mean 699, median 699, damage / (coefficient x sp) 3.61, vs 0 charges 3.16x
+  Arcane Barrage (coefficient 0.8795):
+    1 charges: hits 34, mean 258, median 258, damage / (coefficient x sp) 2.26
+    2 charges: hits 12, mean 386, median 386, damage / (coefficient x sp) 3.38
+    3 charges: hits 11, mean 511, median 511, damage / (coefficient x sp) 4.47
+    4 charges: hits 523, mean 642, median 642, damage / (coefficient x sp) 5.61
+  spec multiplier from 0-charge Arcane Blast: 1.144 (damage / (1.487 x sp)); Arcane Barrage per charge count relative to its own 0-charge hit (0.8795 x sp x that multiplier):
+    1 charges: 1.98x (expected 1.9x), hits 34
+    2 charges: 2.95x (expected 2.8x), hits 12
+    3 charges: 3.91x (expected 3.7x), hits 11
+    4 charges: 4.91x (expected 4.6x), hits 523
+    Arcane Blast 0 charges: 1.00x (expected 1.0x), hits 448
+    Arcane Blast 1 charges: 1.72x (expected 1.6x), hits 435
+    Arcane Blast 2 charges: 2.44x (expected 2.2x), hits 424
+    Arcane Blast 3 charges: 3.16x (expected 2.8x), hits 413
+  sp (median of each mage's spellhit rows): Ymaga 130.0, Ymagb 130.0, Ymagc 130.0, Ymagd 130, Ymage 130.0, Ymagf 130.0, Ymagg 130.0, Ymagh 130, Ymagi 130, Ymagj 130.0, Ymagk 130, Ymagl 130, Ymagn 130, Ymago 130, Ymagp 130.0
+
+== (4) Clearcasting 79684 rolls, Clearcasting 263725, Arcane Missiles
+  rolls by spell: Arcane Explosion 62/600 (10.3%), Arcane Missiles 55/402 (13.7%), Arcane Blast 222/1720 (12.9%), Arcane Barrage 69/592 (11.7%); all 408/3314 (12.3%)
+  Arcane Missiles 5143 cast_verified 402; channels (5143 rolls) 402; 7268 hits 2049; waves per channel {0: 8, 1: 5, 2: 25, 3: 32, 4: 28, 5: 57, 6: 230, 7: 15, 8: 2}, median 6.0
+  7268 extra hits at the same instant (splash on a second target) 372; channels whose waves hit more than one victim 0
+  mage cast_refused (spell, result): Arcane Blast SPELL_FAILED_LINE_OF_SIGHT 15, Arcane Barrage SPELL_FAILED_LINE_OF_SIGHT 15, Arcane Missiles SPELL_FAILED_LINE_OF_SIGHT 6, Arcane Blast UNIT_NOT_INFRONT 6, Arcane Barrage UNIT_NOT_INFRONT 6, Arcane Explosion unmapped result 2, Arcane Explosion SPELL_FAILED_NO_POWER 2, Counterspell SPELL_FAILED_LINE_OF_SIGHT 1
+
+== (5) per-mage damage: spellhit sum in the window, and the run's own combatmetrics bot row (dealt, whole run)
+  Party-0-000000000001: run seconds 570, pulls 23, kills 53, deaths 0, why 'no member of the party is in its dungeon state any more'
+    Ymaga: spellhit sum 129036, combatmetrics dealt 194859 (414 hits), deaths 0
+    Ymagb: spellhit sum 130496, combatmetrics dealt 196537 (396 hits), deaths 0
+    Ymagc: spellhit sum 121500, combatmetrics dealt 184715 (384 hits), deaths 0
+  Party-0-000000000002: run seconds 574, pulls 20, kills 52, deaths 0, why 'no member of the party is in its dungeon state any more'
+    Ymagd: spellhit sum 139742, combatmetrics dealt 213475 (473 hits), deaths 0
+    Ymage: spellhit sum 131629, combatmetrics dealt 199829 (430 hits), deaths 0
+    Ymagf: spellhit sum 130759, combatmetrics dealt 198781 (462 hits), deaths 0
+  Party-0-000000000003: run seconds 577, pulls 20, kills 55, deaths 0, why 'no member of the party is in its dungeon state any more'
+    Ymagg: spellhit sum 146002, combatmetrics dealt 221658 (568 hits), deaths 0
+    Ymagh: spellhit sum 101835, combatmetrics dealt 155639 (331 hits), deaths 0
+    Ymagi: spellhit sum 120780, combatmetrics dealt 182674 (391 hits), deaths 0
+  Party-0-000000000004: run seconds 581, pulls 20, kills 49, deaths 0, why 'no member of the party is in its dungeon state any more'
+    Ymagj: spellhit sum 123566, combatmetrics dealt 187140 (360 hits), deaths 0
+    Ymagk: spellhit sum 128256, combatmetrics dealt 194595 (383 hits), deaths 0
+    Ymagl: spellhit sum 128969, combatmetrics dealt 194238 (426 hits), deaths 0
+  Party-0-000000000005: run seconds 584, pulls 18, kills 54, deaths 0, why 'no member of the party is in its dungeon state any more'
+    Ymagn: spellhit sum 140700, combatmetrics dealt 215588 (579 hits), deaths 0
+    Ymago: spellhit sum 155379, combatmetrics dealt 235577 (693 hits), deaths 0
+    Ymagp: spellhit sum 145845, combatmetrics dealt 220279 (622 hits), deaths 0
+  pooled combatmetrics dealt per Arcane Mage: median 196537, worst 155639, best 235577 (n 15)
