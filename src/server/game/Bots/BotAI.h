@@ -29,6 +29,8 @@
 
 class Player;
 class Spell;
+class HealInfo;
+class SpellInfo;
 class Unit;
 class WorldObject;
 struct BotRotationState;
@@ -91,6 +93,13 @@ public:
     /// Item 832: `Player::EnvironmentalDamage` stamps the tick's type and time (a death within 2 s of it with
     /// no killer is `cause=environmental`) and writes the `Combat.death.environmental` row.
     static void NoteEnvironmental(Player* bot, uint32 type, uint32 damage);
+    /// Item 1130: one `Combat.heal.done` row per heal a bot (or its pet or totem) lands - a direct heal from
+    /// `Unit::HealBySpell` or a periodic tick from `AuraEffect::HandlePeriodicHealAurasTick` - after `Unit::DealHeal`,
+    /// with the amount, effective, overheal and absorbed parts. A non-bot healer returns after the owner lookup.
+    static void NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic);
+    /// Item 1130: one `Combat.damage.done` row per hit a healer-spec bot deals (`Unit::DealDamage`): what a healer's
+    /// damage spells add while nobody needs healing. Any other attacker returns after the owner lookup.
+    static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed);
 
     /// Roadmap item 438: this bot's rotation state (`BotRotationMgr`'s former per-bot maps).
     /// Only the map-update thread that ticks this bot touches it, so it needs no lock; see

@@ -1097,6 +1097,8 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     // criteria credits). With the key off this costs one bool read.
     if (sBotCombatMetrics->IsEnabled())
         sBotCombatMetrics->OnDamage(attacker, victim, killed ? health : damageTaken, damagetype, spellProto);
+    // Item 1130: a healer-spec bot's hit, the same applied amount (`Combat.damage.done`).
+    BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed);
 
     // The healer's projected-health window (`Bot.Heal.PredictMs`, item 766): the same applied
     // amount, for a player victim. With the key at 0 this is one bool read.
@@ -6936,6 +6938,8 @@ int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/, bool peri
     // calculate heal absorb and reduce healing
     Unit::CalcHealAbsorb(healInfo);
     Unit::DealHeal(healInfo);
+    // Item 1130: the bot's heal with its effective, overheal and absorbed parts (`Combat.heal.done`).
+    BotAI::NoteHealDone(healInfo, critical, periodic);
     // Item 1033: the direct healing a player healer delivered, per healer and target (the survival projection's
     // measured healing); a periodic tick is counted by the projection's hot term and is not recorded.
     if (!periodic && healInfo.GetEffectiveHeal() > 0 && healInfo.GetHealer() && healInfo.GetHealer()->IsPlayer()

@@ -17,6 +17,7 @@
 
 #include "SpellAuraEffects.h"
 #include "Battlefield.h"
+#include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotHealPredict.h"
 #include "BattlefieldMgr.h"
@@ -6171,6 +6172,8 @@ void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
     HealInfo healInfo(caster, target, damage, GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
     Unit::CalcHealAbsorb(healInfo);
     Unit::DealHeal(healInfo);
+    // Item 1130: a bot's heal-over-time tick (`Combat.heal.done`, periodic).
+    BotAI::NoteHealDone(healInfo, crit, true);
 
     SpellPeriodicAuraLogInfo pInfo(this, heal, damage, heal - healInfo.GetEffectiveHeal(), healInfo.GetAbsorb(), 0, 0.0f, crit);
     target->SendPeriodicAuraLog(&pInfo);
