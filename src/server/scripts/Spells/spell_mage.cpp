@@ -375,9 +375,9 @@ class spell_mage_arcane_blast : public SpellScript
 
 // 5143 - Arcane Missiles
 // Item 1143: both periodic effects carry TriggerSpell 0 (effect 0 a periodic dummy on the enemy, effect 1 a periodic
-// trigger on the caster, 625 ms each). Each wave is Arcane Missiles 7268 from the caster at the enemy: one as the
-// channel lands (the client text's `($d/$t1)+1` waves - 5 over the 2.5 s channel) and one on each effect-0 tick;
-// effect 1's empty trigger is prevented (it only warned).
+// trigger on the caster, 625 ms each, hasted). Each wave is Arcane Missiles 7268 from the caster at the enemy, one on
+// each effect-0 tick: the spell's initial-period attribute ticks once as the channel lands, which gives the client
+// text's `($d/$t1)+1` waves (5); effect 1's empty trigger is prevented (it only warned).
 class spell_mage_arcane_missiles : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -388,21 +388,11 @@ class spell_mage_arcane_missiles : public AuraScript
             && spellInfo->GetEffect(EFFECT_1).IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL);
     }
 
-    void FireWave(AuraEffect const* aurEff)
+    void HandleWave(AuraEffect const* aurEff)
     {
         if (Unit* caster = GetCaster())
             caster->CastSpell(GetTarget(), SPELL_MAGE_ARCANE_MISSILES_DAMAGE, CastSpellExtraArgs(aurEff)
                 .SetTriggerFlags(TRIGGERED_FULL_MASK));
-    }
-
-    void HandleFirstWave(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
-    {
-        FireWave(aurEff);
-    }
-
-    void HandleWave(AuraEffect const* aurEff)
-    {
-        FireWave(aurEff);
     }
 
     void PreventEmptyTrigger(AuraEffect const* /*aurEff*/)
@@ -412,7 +402,6 @@ class spell_mage_arcane_missiles : public AuraScript
 
     void Register() override
     {
-        AfterEffectApply += AuraEffectApplyFn(spell_mage_arcane_missiles::HandleFirstWave, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_arcane_missiles::HandleWave, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_arcane_missiles::PreventEmptyTrigger, EFFECT_1, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
     }
