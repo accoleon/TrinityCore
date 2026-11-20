@@ -2835,7 +2835,15 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     {
         target = PickNextPack(bot, run, density, pack, pullRangeYards, /*onTheWay=*/false, nullptr, /*engagedOnly=*/true);
         if (target)
+        {
             picker = "engaged";
+            // The engaged pull commits to every creature fighting the party, not
+            // only the linked pack of the one it opens on: the fight it finishes
+            // before the walk goes on is all of them.
+            for (ObjectGuid const& guid : density.EngagedGuids)
+                if (std::find(pack.begin(), pack.end(), guid) == pack.end())
+                    pack.push_back(guid);
+        }
         else if (IsCrossing(bot))
             return false;
         else
