@@ -1,0 +1,5 @@
+PASS  3  db  35 == 35  SELECT COUNT(*) FROM character_bot_roster r JOIN characters 
+PASS  4  db  7 == 7  SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='nat
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM (SELECT CASE WHEN guid <= 90 THEN guid 
+FAIL  9  db  5 == 0  SELECT COUNT(*) FROM bot_fight WHERE guid BETWEEN 91 AND 97 
+check: 3 passed, 1 failed
