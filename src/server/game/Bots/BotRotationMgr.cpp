@@ -864,7 +864,7 @@ namespace BotRotationDsl
         G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HazardEscaping, G_HasPet, G_SelfDispellable, G_MapId,
         G_AoePreference, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,
-        G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_AuraStacks, G_FindAura,
+        G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_Affordable, G_HasAura, G_AuraStacks, G_EffectValue, G_FindAura,
         G_HasMechanic, G_BuffsOnSelf,
         G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies, G_AliveAttackers,
         G_AttackerMaxHp, G_EnemyWithoutMyAura,
@@ -962,6 +962,7 @@ namespace BotRotationDsl
         { "affordable",              G_Affordable,           false, 1 },
         { "has_aura",                G_HasAura,              false, 1 },
         { "aura_stacks",             G_AuraStacks,           false, 1 },
+        { "effect_value",            G_EffectValue,          false, 2 },
         { "find_aura",               G_FindAura,             false, 1 },
         { "has_mechanic",            G_HasMechanic,          false, 1 },
         { "buffs_on_self",           G_BuffsOnSelf,          false },
@@ -2505,6 +2506,24 @@ namespace BotRotationDsl
 
                     Aura* const aura = FindAura(bot, uint32(EvalNumber(*node.Args[0], ctx, element)));
                     return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
+                }
+                // item 1135: `effect_value(spell, effect_index)` - the effect's amount as the bot would cast it now
+                // (SpellEffectInfo::CalcValue with the bot as caster: level scaling, ScalingClass and spell modifiers);
+                // 0 for an unknown spell or index.
+                case G_EffectValue:
+                {
+                    if (node.Args.size() < 2)
+                        return Value::Num(0);
+
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
+                    int64 const index = EvalNumber(*node.Args[1], ctx, element);
+                    if (!info || index < 0 || index >= int64(info->GetEffects().size()))
+                        return Value::Num(0);
+
+                    SpellEffectInfo const& effect = info->GetEffect(SpellEffIndex(index));
+                    if (!effect.IsEffect())
+                        return Value::Num(0);
+                    return Value::Num(int64(effect.CalcValueAsInt(bot)));
                 }
                 case G_HasMechanic:         return Value::Num(node.Args.empty() ? 0 : (HasMechanic(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
                 case G_BuffsOnSelf:
