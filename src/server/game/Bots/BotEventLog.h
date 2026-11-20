@@ -165,6 +165,9 @@ public:
     void Stop();
 
     bool Enabled() const { return _running.load(std::memory_order_relaxed); }
+    /// `Bot.EventLog.HealAmounts` (read once at startup): the per-heal `Combat.heal.done` and the healer-spec
+    /// `Combat.damage.done` rows are written; false while the log is off.
+    bool HealAmountsEnabled() const { return Enabled() && _healAmounts.load(std::memory_order_relaxed); }
     void Push(Record&& record);
     void PushSql(char const* sql, std::vector<SqlVal>&& args);
 
@@ -185,6 +188,7 @@ private:
     void Close();
 
     std::atomic<bool> _running{ false };
+    std::atomic<bool> _healAmounts{ true };
     mutable std::mutex _mutex;
     std::string _runLabel;              // guarded by _mutex
     std::condition_variable _wake;

@@ -262,6 +262,7 @@ void BotEventLog::Start()
         return;
     }
 
+    _healAmounts.store(sConfigMgr->GetBoolDefault("Bot.EventLog.HealAmounts", true, true));
     std::string const path = sConfigMgr->GetStringDefault("Bot.EventLog.File", DEFAULT_FILE, true);
     int32 const maxAgeDays = sConfigMgr->GetIntDefault("Bot.EventLog.MaxAgeDays", 7, true);
     int32 const keepFiles = sConfigMgr->GetIntDefault("Bot.EventLog.KeepFiles", 4, true);
