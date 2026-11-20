@@ -1,0 +1,11 @@
+# item 1126 run i1126c: tools/observe/observe slice-i1126c check docs/evidence/i1126c/acceptance.check
+# Staging: 35 bots, guids 84-118, level 22.
+db "SELECT COUNT(*) FROM characters WHERE guid BETWEEN 84 AND 118 AND level=22" == 35
+db "SELECT COUNT(*) FROM character_bot_roster WHERE guid BETWEEN 84 AND 118 AND enabled=1" == 35
+# Durability at queue time (item_instance.durability of the equipped items, bag 0 slot 0-18, vs MaxDurability recomputed from the DB2 ItemSparse
+# class/subclass/inventory type/quality/item level exactly as ObjectMgr FillMaxDurability does): python3 -I durability.py durability-equipped.tsv
+# -> equipped_checked=230 max0_excluded=6 below_max=0   (checked after .repairitems x35 + saveall, before QueueWithoutPlayer = 1)
+# Everything below reads bots-events.sqlite (archive path in RAW-WINDOWS.md; analysis.txt is analyze.py's read of it):
+#   Group.run.end first runs: 7 of 7 ended_by=finished 3/3 (957-2256 s); Group.wipe rows 0; Combat.death.died on map 34: 0;
+#   hall Done-when (600 s): wipes 0, healer mana low 90-98 % in six parties, 2 % at 1170 s (after the window) in the Evoker's.
+#   Combat.metrics.bot rows: 0 (Bot.Debug.CombatMetrics is read once in BotMgr::Load at boot; a `reload config` does not re-read it).

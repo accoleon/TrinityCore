@@ -1,0 +1,92 @@
+== per party (first run)
+
+-- Zdpria (Discipline Priest healer / Brewmaster Monk tank) Party-0-000000000004 instance 4 tank Zbmtf members ['Zbmtf', 'Zdpria', 'Zmagj', 'Zmagk', 'Zmagl']
+   run.end: ended_by=finished seconds=1674 done/total=3/3 killed=82 deaths=0 wipes=0 pulls=31
+   kills: 82 Group.pull.kill rows; boss kills (s from run enter): [(531.821, 'Randolph Moloch'), (966.325, 'Lord Overheat'), (1669.397, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1537; run seconds 1674
+   healer mana end 99%, lowest 87% (lowest in the first 600 s 94%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 423 rows, effective 109442 (65/run s, 70/combat s), overheal 5%
+   Combat.metrics.bot: NO ROWS
+
+-- Zhpria (Holy Priest healer / Brewmaster Monk tank) Party-0-000000000003 instance 3 tank Zbmte members ['Zbmte', 'Zhpria', 'Zmagg', 'Zmagh', 'Zmagi']
+   run.end: ended_by=finished seconds=1404 done/total=3/3 killed=73 deaths=0 wipes=0 pulls=30
+   kills: 73 Group.pull.kill rows; boss kills (s from run enter): [(470.047, 'Randolph Moloch'), (846.955, 'Lord Overheat'), (1399.377, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1270; run seconds 1404
+   healer mana end 100%, lowest 97% (lowest in the first 600 s 97%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 223 rows, effective 169274 (121/run s, 130/combat s), overheal 43%
+   Combat.metrics.bot: NO ROWS
+
+-- Zbmtb (Brewmaster Monk healer / Brewmaster Monk tank) Party-0-000000000001 instance 1 tank Zbmta members ['Zbmta', 'Zbmtb', 'Zmaga', 'Zmagb', 'Zmagc']
+   run.end: ended_by=finished seconds=2256 done/total=3/3 killed=83 deaths=0 wipes=0 pulls=36
+   kills: 83 Group.pull.kill rows; boss kills (s from run enter): [(696.419, 'Randolph Moloch'), (1248.125, 'Lord Overheat'), (2238.643, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 2114; run seconds 2256
+   healer mana end 95%, lowest 86% (lowest in the first 600 s 90%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 1851 rows, effective 380079 (168/run s, 178/combat s), overheal 14%
+   Combat.metrics.bot: NO ROWS
+
+-- Zbmtd (Brewmaster Monk healer / Brewmaster Monk tank) Party-0-000000000002 instance 2 tank Zbmtc members ['Zbmtc', 'Zbmtd', 'Zmagd', 'Zmage', 'Zmagf']
+   run.end: ended_by=finished seconds=1497 done/total=3/3 killed=76 deaths=0 wipes=0 pulls=30
+   kills: 76 Group.pull.kill rows; boss kills (s from run enter): [(451.647, 'Randolph Moloch'), (862.269, 'Lord Overheat'), (1492.602, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1366; run seconds 1497
+   healer mana end 98%, lowest 90% (lowest in the first 600 s 90%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 1144 rows, effective 186782 (125/run s, 135/combat s), overheal 22%
+   Combat.metrics.bot: NO ROWS
+
+-- Zmwmka (Mistweaver Monk healer / Brewmaster Monk tank) Party-0-000000000005 instance 5 tank Zbmtg members ['Zbmtg', 'Zmagn', 'Zmago', 'Zmagp', 'Zmwmka']
+   run.end: ended_by=finished seconds=1820 done/total=3/3 killed=75 deaths=0 wipes=0 pulls=34
+   kills: 75 Group.pull.kill rows; boss kills (s from run enter): [(533.15, 'Randolph Moloch'), (1047.24, 'Lord Overheat'), (1815.921, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1671; run seconds 1820
+   healer mana end 99%, lowest 90% (lowest in the first 600 s 90%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 1424 rows, effective 262157 (144/run s, 154/combat s), overheal 18%
+   Combat.metrics.bot: NO ROWS
+
+-- Zrsha (Restoration Shaman healer / Restoration Druid tank) Party-0-000000000007 instance 7 tank Zrdrua members ['Zmagt', 'Zmagu', 'Zmagv', 'Zrdrua', 'Zrsha']
+   run.end: ended_by=finished seconds=957 done/total=3/3 killed=75 deaths=0 wipes=0 pulls=33
+   kills: 75 Group.pull.kill rows; boss kills (s from run enter): [(259.739, 'Randolph Moloch'), (522.384, 'Lord Overheat'), (952.194, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 796; run seconds 957
+   healer mana end 100%, lowest 98% (lowest in the first 600 s 98%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 296 rows, effective 137282 (143/run s, 167/combat s), overheal 27%
+   Combat.metrics.bot: NO ROWS
+
+-- Zpevoa (Preservation Evoker healer / Holy Paladin tank) Party-0-000000000006 instance 6 tank Zhpala members ['Zhpala', 'Zmagq', 'Zmagr', 'Zmags', 'Zpevoa']
+   run.end: ended_by=finished seconds=1157 done/total=3/3 killed=75 deaths=0 wipes=0 pulls=34
+   kills: 75 Group.pull.kill rows; boss kills (s from run enter): [(401.079, 'Randolph Moloch'), (743.896, 'Lord Overheat'), (1152.66, 'Hogger')]
+   deaths: []
+   wipes: []; recover: []
+   in-combat seconds (tank engage->fight_end, map 34): 1017; run seconds 1157
+   healer mana end 100%, lowest 2% (lowest in the first 600 s 2%); hall wipes in 600 s: 0
+   healer Combat.heal.done: 1181 rows, effective 120189 (104/run s, 116/combat s), overheal 28%
+   Combat.metrics.bot: NO ROWS
+
+== table
+healer | ended_by | bosses | kills | run s | combat s | deaths | wipes | group DPS run/combat | tank/healer/mage DPS | taken tank/others | healer mana end/low | heal eff/s run/combat | overheal %
+Discipline Priest healer / Brewmaster Monk tank | finished | 3/3 | 82 | 1674 | 1537 | 0 | 0 | -/- | -/-/- | -/- | 99%/87% | 65.4/69.8 | 5
+Holy Priest healer / Brewmaster Monk tank | finished | 3/3 | 73 | 1404 | 1270 | 0 | 0 | -/- | -/-/- | -/- | 100%/97% | 120.6/130.0 | 43
+Brewmaster Monk healer / Brewmaster Monk tank | finished | 3/3 | 83 | 2256 | 2114 | 0 | 0 | -/- | -/-/- | -/- | 95%/86% | 168.5/177.7 | 14
+Brewmaster Monk healer / Brewmaster Monk tank | finished | 3/3 | 76 | 1497 | 1366 | 0 | 0 | -/- | -/-/- | -/- | 98%/90% | 124.8/134.6 | 22
+Mistweaver Monk healer / Brewmaster Monk tank | finished | 3/3 | 75 | 1820 | 1671 | 0 | 0 | -/- | -/-/- | -/- | 99%/90% | 144.0/154.5 | 18
+Restoration Shaman healer / Restoration Druid tank | finished | 3/3 | 75 | 957 | 796 | 0 | 0 | -/- | -/-/- | -/- | 100%/98% | 143.5/167.1 | 27
+Preservation Evoker healer / Holy Paladin tank | finished | 3/3 | 75 | 1157 | 1017 | 0 | 0 | -/- | -/-/- | -/- | 100%/2% | 103.9/115.6 | 28
+
+== pooled (median, worst)
+  run seconds: median 1497.0 worst 2256.0
+  combat seconds: median 1366.3 worst 2114.0
+  deaths: median 0.0 worst 0.0
+  wipes: median 0.0 worst 0.0
+  mana end: median 99.0 worst 95.0
+  mana low: median 90.0 worst 2.0
+  healing/s: median 124.8 worst 65.4
+  overheal %: median 22.1 worst 42.7
+  finished: 7 of 7 ; hall (600 s) wipes: [0, 0, 0, 0, 0, 0, 0] ; mana low in first 600 s: [94, 97, 90, 90, 90, 98, 2]
