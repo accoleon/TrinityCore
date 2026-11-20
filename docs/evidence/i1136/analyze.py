@@ -6,7 +6,7 @@ the casts, ticks on the tank and on others, the Echo copy 367364); (4) per spell
 overheal %, crit %, and the Echo consumptions (Combat.heal.echo) with the healing of their copies; (5) Dream Breath 355936 casts by
 release rank, its heal 355941 direct and periodic, its targets (players / creatures) and ticks per target per cast; (6) Living
 Flame 361469: heal casts, damage casts (361500 Combat.damage.done rows), heals on the healer itself while above 90 %; (7) Essence
-Burst 369299 gained / consumed / expired (Combat.proc.essence_burst rows, from build cafb19eeaa+ on); (8) damage casts while a member was at or
+Burst 369299 gained / consumed / expired (Combat.proc.essence_burst rows, from build 624822fa32 on); (8) damage casts while a member was at or
 below 90 %. Fights are the tank's Combat.rotation.engage -> fight_end spans in map 34."""
 import sqlite3, json, sys, collections, statistics
 
@@ -188,11 +188,11 @@ for h in HEALERS:
     print(f'  (6) Living Flame casts {len(lf)}: heal rows {len(lfh)} (overheal {lf_over:.0f}%, on the healer itself above 90% {len(self_hi)}), '
           f'damage rows 361500 {len(lfd)} ({sum(P(r)["amount"] for r in lfd)} damage); healer damage by spell: '
           + ', '.join(f'{SPELL.get(k, k)} {v}' for k, v in collections.Counter({s: sum(P(r)['amount'] for r in dd if P(r)['spell'] == s) for s in {P(r)['spell'] for r in dd}}).most_common(5)))
-    # (7) Essence Burst 369299: the Combat.proc.essence_burst rows (gained / consumed / expired; written from build cafb19eeaa+ on)
+    # (7) Essence Burst 369299: the Combat.proc.essence_burst rows (gained / consumed / expired; written from build 624822fa32 on)
     eb = collections.Counter(P(r).get('what') for r in win if r[1] == h and r[2] == 'proc' and r[3] == 'essence_burst')
     dis = sum(1 for r in casts if P(r).get('spell') == 356995)
     print(f'  (7) Essence Burst 369299: ' + (', '.join(f'{k} {v}' for k, v in sorted(eb.items())) if eb else
-          'no Combat.proc.essence_burst rows in this run (the rows exist from build cafb19eeaa+)') + f'; Disintegrate casts {dis}; '
+          'no Combat.proc.essence_burst rows in this run (the rows exist from build 624822fa32)') + f'; Disintegrate casts {dis}; '
           f'Echo copies at the Essence Burst percent (pct > 70) {sum(1 for e in echo if P(e)["pct"] > 70)}')
     free = eb.get('consumed', 0)
     # (8) damage casts while hurt
