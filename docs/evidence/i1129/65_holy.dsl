@@ -62,12 +62,12 @@ when knows(19750) and ready(19750) and target_projected_hp_pct < 50 -> cast 1975
 when knows(85222) and ready(85222) and power(9) >= 3 and count(party_members, hp_pct < 90 and distance <= 15) >= 3 -> cast 85222
 when knows(156322) and ready(156322) and power(9) >= 3 and target_projected_hp_pct < 85 -> cast 156322 party_member
 when knows(85673) and ready(85673) and power(9) >= 3 and target_projected_hp_pct < 85 -> cast 85673 party_member
-# Holy Light (7 percent mana, 32.5 spell power, 2 s) is the situational big heal: a member projected below 70 percent
-# with mana in hand while Holy Shock is on cooldown and no Infusion of Light is up (a plain Flash of Light would not lift
-# the member fast enough), and any member projected below 55 percent with half the mana. Flash of Light (0.6 percent mana)
+# Holy Light (7 percent mana, 32.5 spell power, 2 s) is the situational big heal: a member projected below 75 percent
+# with 30 percent mana while Holy Shock is on cooldown and no Infusion of Light is up (a plain Flash of Light would not lift
+# the member fast enough), and any member projected below 60 percent with 40 percent mana. Flash of Light (0.6 percent mana)
 # tops a member up from below 90 percent projected. Item 1129.
-when knows(82326) and ready(82326) and in_combat and self_mana_pct >= 35 and target_projected_hp_pct < 70 and not ready(20473) and not has_aura(54149) -> cast 82326 party_member
-when knows(82326) and ready(82326) and in_combat and self_mana_pct >= 50 and target_projected_hp_pct < 55 -> cast 82326 party_member
+when knows(82326) and ready(82326) and in_combat and self_mana_pct >= 30 and target_projected_hp_pct < 75 and not ready(20473) and not has_aura(54149) -> cast 82326 party_member
+when knows(82326) and ready(82326) and in_combat and self_mana_pct >= 40 and target_projected_hp_pct < 60 -> cast 82326 party_member
 when knows(19750) and ready(19750) and in_combat and target_projected_hp_pct < 90 -> cast 19750 party_member
 # step 10: 53563 Beacon of Light, on the tank only and recast only while the tank lacks it.
 when knows(53563) and self_level >= 16 and ready(53563) and any(party_members, role == tank and not has_aura(53563)) -> cast 53563 first(party_members, role == tank and not has_aura(53563))
