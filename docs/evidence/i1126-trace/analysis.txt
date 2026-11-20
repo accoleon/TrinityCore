@@ -1,0 +1,141 @@
+== parties (group, instance, tank, healer, members, first map 34 entry t)
+  Party-0-000000000001 instance 1 tank Ybmta healer Yrsha ['Ybmta', 'Ymaga', 'Ymagb', 'Ymagc', 'Yrsha'] 1795153790047
+  Party-0-000000000002 instance 2 tank Ybmtb healer Yrshb ['Ybmtb', 'Ymagd', 'Ymage', 'Ymagf', 'Yrshb'] 1795153790047
+  Party-0-000000000003 instance 3 tank Ybmtc healer Yrshc ['Ybmtc', 'Ymagg', 'Ymagh', 'Ymagi', 'Yrshc'] 1795153790047
+  Party-0-000000000004 instance 4 tank Ybmtd healer Yrshd ['Ybmtd', 'Ymagj', 'Ymagk', 'Ymagl', 'Yrshd'] 1795153790055
+  Party-0-000000000005 instance 5 tank Ybmte healer Yrshe ['Ybmte', 'Ymagn', 'Ymago', 'Ymagp', 'Yrshe'] 1795153790055
+  Party-0-000000000006 instance 8 tank Ybmtf healer Yhpala ['Ybmtf', 'Yhpala', 'Ymaga', 'Ymagb', 'Ymagc'] 1795154564109
+
+== Party-0-000000000001 (instance 1) tank Ybmta healer Yrsha (window 600 s)
+  (1) fights 13 (12 won), fight time 549 s; kills 46 {'Petty Criminal': 15, 'Rowdy Troublemaker': 5, 'Vicious Thug': 6, 'Searing Destroyer': 3, 'Shifty Thief': 3, 'Randolph Moloch': 1, 'Slag Fury': 6, 'Rumbling Earth': 3, 'Enraged Fire Elemental': 2, 'Riverpaw Poacher': 1, 'Riverpaw Basher': 1}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-71 won 100>100; 75-94 won 100>100; 98-142 won 99.23356628417969>99.23356628417969; 146-218 won 100>100; 222-252 won 100>100; 256-283 won 100>100; 283-361 won 100>100; 371-401 won 100>97.83060455322266; 401-441 won 97.83060455322266>97.83060455322266; 447-491 won 100>97.1421127319336; 495-509 won 100>100; 510-522 won 100>100; 530-600 open None>None
+  (2) healer effective 2475 (902 on the tank), overheal 37%, mana end 2239/2250 lowest 1497; verified casts {188196: 107, 470411: 67, 61295: 2, 462854: 1, 52127: 1}
+  (3) tank verified casts: Blackout Kick 128, Tiger Palm 122, Keg Smash 67, Leg Sweep 6, Purifying Brew 5
+  (4) Stagger ticks on the tank 18, damage 333; enemy spell hits on the tank 0, damage 0 {}
+  (5) threat blocks 80, holder = tank 80 (100%), other holders {}; enemy rows by name {'Rowdy Troublemaker': 12, 'Vicious Thug': 17, 'Petty Criminal': 13, 'Searing Destroyer': 6, 'Shifty Thief': 6, 'Randolph Moloch': 5, 'Rumbling Earth': 4, 'Slag Fury': 6, 'Enraged Fire Elemental': 6, 'Riverpaw Basher': 3, 'Riverpaw Poacher': 2}
+  (6) posture geometry samples 56: attacker-samples in reach in front 109, in reach behind 0 (0% behind), out of reach 17
+  (7) combatmetrics bot Ybmta: taken 1828 in 25 hits from 8 attackers; dealt 167637; deaths 0
+      took from Lord Overheat (46264): 385 in 1 hits
+      took from Ybmta (0): 333 in 18 hits
+      took from Petty Criminal (46382): 230 in 1 hits
+      took from Vicious Thug (46379): 220 in 1 hits
+      took from Petty Criminal (46382): 175 in 1 hits
+      took from Rumbling Earth (46262): 167 in 1 hits
+      took from Petty Criminal (46382): 164 in 1 hits
+      took from Searing Destroyer (46260): 154 in 1 hits
+      healer Yrsha: taken 0 in 0 hits, dealt 431479
+
+== Party-0-000000000002 (instance 2) tank Ybmtb healer Yrshb (window 600 s)
+  (1) fights 13 (12 won), fight time 544 s; kills 41 {'Petty Criminal': 9, 'Rowdy Troublemaker': 5, 'Vicious Thug': 6, 'Searing Destroyer': 3, 'Shifty Thief': 3, 'Randolph Moloch': 1, 'Slag Fury': 5, 'Enraged Fire Elemental': 4, 'Rumbling Earth': 3, 'Riverpaw Poacher': 1, 'Riverpaw Basher': 1}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-72 won 100>100; 76-86 won 97.73966979980469>97.73966979980469; 87-156 won 99.23356628417969>99.23356628417969; 160-189 won 100>100; 193-220 won 100>100; 220-300 won 100>100; 311-355 won 100>100; 359-392 won 100>100; 396-410 won 100>100; 416-465 won 100>90.59496307373047; 472-527 won 95.08963012695312>100; 529-541 won 100>100; 547-600 open None>None
+  (2) healer effective 4484 (3263 on the tank), overheal 67%, mana end 2250/2250 lowest 1476; verified casts {188196: 102, 470411: 65, 61295: 4, 77472: 2, 462854: 1, 52127: 1}
+  (3) tank verified casts: Blackout Kick 127, Tiger Palm 122, Keg Smash 66, Leg Sweep 6, Purifying Brew 6
+  (4) Stagger ticks on the tank 68, damage 1487; enemy spell hits on the tank 0, damage 0 {}
+  (5) threat blocks 88, holder = tank 88 (100%), other holders {}; enemy rows by name {'Rowdy Troublemaker': 10, 'Vicious Thug': 14, 'Petty Criminal': 13, 'Searing Destroyer': 7, 'Shifty Thief': 5, 'Randolph Moloch': 4, 'Enraged Fire Elemental': 9, 'Rumbling Earth': 11, 'Slag Fury': 10, 'Riverpaw Basher': 4, 'Riverpaw Poacher': 1}
+  (6) posture geometry samples 67: attacker-samples in reach in front 145, in reach behind 17 (10% behind), out of reach 20
+  (7) combatmetrics bot Ybmtb: taken 4071 in 85 hits from 11 attackers; dealt 161121; deaths 0
+      took from Ybmtb (0): 1487 in 68 hits
+      took from Vicious Thug (46379): 530 in 4 hits
+      took from Lord Overheat (46264): 462 in 1 hits
+      took from Rumbling Earth (46262): 357 in 3 hits
+      took from Riverpaw Basher (46248): 328 in 2 hits
+      took from Slag Fury (46263): 317 in 2 hits
+      took from Slag Fury (46263): 135 in 1 hits
+      took from Rumbling Earth (46262): 123 in 1 hits
+      ... 3 more counterparts
+      healer Yrshb: taken 0 in 0 hits, dealt 455617
+
+== Party-0-000000000003 (instance 3) tank Ybmtc healer Yrshc (window 600 s)
+  (1) fights 15 (14 won), fight time 536 s; kills 50 {'Petty Criminal': 18, 'Rowdy Troublemaker': 5, 'Vicious Thug': 7, 'Riverpaw Poacher': 2, 'Rumbling Earth': 4, 'Searing Destroyer': 2, 'Shifty Thief': 3, 'Randolph Moloch': 1, 'Enraged Fire Elemental': 3, 'Slag Fury': 4, 'Riverpaw Basher': 1}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-72 won 100>100; 76-117 won 97.73966979980469>97.73966979980469; 117-126 won 97.73966979980469>97.73966979980469; 130-140 won 100>100; 147-170 won 100>100; 172-244 won 100>100; 248-276 won 100>100; 280-307 won 100>100; 307-386 won 100>100; 397-455 won 100>87.4162826538086; 459-474 won 90.40443420410156>90.40443420410156; 480-508 won 94.91241455078125>94.91241455078125; 514-571 won 99.40752410888672>93.52137756347656; 575-589 won 96.52240753173828>96.52240753173828; 596-600 open None>None
+  (2) healer effective 13766 (12062 on the tank), overheal 43%, mana end 2250/2250 lowest 2197; verified casts {188196: 103, 470411: 68, 61295: 6, 77472: 4, 462854: 1, 52127: 1}
+  (3) tank verified casts: Blackout Kick 121, Tiger Palm 112, Keg Smash 68, Purifying Brew 8, Leg Sweep 7, Spinning Crane Kick 5, Expel Harm 1
+  (4) Stagger ticks on the tank 143, damage 5911; enemy spell hits on the tank 0, damage 0 {}
+  (5) threat blocks 100, holder = tank 97 (97%), other holders {'Ymagh': 1, 'Yrshc': 2}; enemy rows by name {'Rowdy Troublemaker': 12, 'Vicious Thug': 18, 'Petty Criminal': 27, 'Riverpaw Poacher': 3, 'Rumbling Earth': 9, 'Searing Destroyer': 3, 'Shifty Thief': 6, 'Randolph Moloch': 5, 'Enraged Fire Elemental': 6, 'Slag Fury': 10, 'Riverpaw Basher': 1}
+  (6) posture geometry samples 70: attacker-samples in reach in front 152, in reach behind 34 (18% behind), out of reach 29
+  (7) combatmetrics bot Ybmtc: taken 13591 in 196 hits from 23 attackers; dealt 181707; deaths 0
+      took from Ybmtc (0): 5911 in 143 hits
+      took from Enraged Fire Elemental (46261): 771 in 6 hits
+      took from Rowdy Troublemaker (46375): 689 in 4 hits
+      took from Slag Fury (46263): 557 in 4 hits
+      took from Petty Criminal (46382): 503 in 3 hits
+      took from Vicious Thug (46379): 492 in 4 hits
+      took from Vicious Thug (46379): 485 in 3 hits
+      took from Petty Criminal (46382): 479 in 3 hits
+      ... 15 more counterparts
+      healer Yrshc: taken 1704 in 6 hits, dealt 433480
+
+== Party-0-000000000004 (instance 4) tank Ybmtd healer Yrshd (window 600 s)
+  (1) fights 13 (12 won), fight time 547 s; kills 48 {'Petty Criminal': 18, 'Rowdy Troublemaker': 5, 'Riverpaw Poacher': 2, 'Rumbling Earth': 4, 'Vicious Thug': 5, 'Searing Destroyer': 3, 'Shifty Thief': 3, 'Randolph Moloch': 1, 'Slag Fury': 4, 'Enraged Fire Elemental': 2, 'Riverpaw Basher': 1}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-57 won 100>96.75704193115234; 61-71 won 97.53182983398438>97.53182983398438; 71-93 won 97.53182983398438>97.53182983398438; 97-109 won 100>100; 115-154 won 100>98.6360092163086; 159-232 won 100>100; 236-264 won 100>100; 268-295 won 100>100; 295-374 won 100>100; 384-413 won 100>94.75188446044922; 417-492 won 97.73966979980469>97.73966979980469; 497-554 won 100>100; 558-600 open None>None
+  (2) healer effective 3020 (1355 on the tank), overheal 21%, mana end 2250/2250 lowest 1430; verified casts {188196: 94, 470411: 62, 61295: 2, 462854: 1, 52127: 1}
+  (3) tank verified casts: Blackout Kick 127, Tiger Palm 119, Keg Smash 69, Leg Sweep 7, Purifying Brew 3
+  (4) Stagger ticks on the tank 42, damage 798; enemy spell hits on the tank 0, damage 0 {}
+  (5) threat blocks 87, holder = tank 87 (100%), other holders {}; enemy rows by name {'Rowdy Troublemaker': 11, 'Petty Criminal': 18, 'Riverpaw Poacher': 7, 'Vicious Thug': 9, 'Searing Destroyer': 4, 'Shifty Thief': 9, 'Randolph Moloch': 5, 'Enraged Fire Elemental': 7, 'Rumbling Earth': 5, 'Slag Fury': 11, 'Riverpaw Basher': 1}
+  (6) posture geometry samples 62: attacker-samples in reach in front 117, in reach behind 13 (10% behind), out of reach 17
+  (7) combatmetrics bot Ybmtd: taken 2108 in 51 hits from 9 attackers; dealt 162399; deaths 0
+      took from Ybmtd (0): 798 in 42 hits
+      took from Petty Criminal (46382): 244 in 1 hits
+      took from Slag Fury (46263): 227 in 2 hits
+      took from Slag Fury (46263): 179 in 1 hits
+      took from Rumbling Earth (46262): 165 in 1 hits
+      took from Vicious Thug (46379): 137 in 1 hits
+      took from Rumbling Earth (46262): 132 in 1 hits
+      took from Slag Fury (46263): 121 in 1 hits
+      ... 1 more counterparts
+      healer Yrshd: taken 0 in 0 hits, dealt 411081
+
+== Party-0-000000000005 (instance 5) tank Ybmte healer Yrshe (window 600 s)
+  (1) fights 14 (13 won), fight time 546 s; kills 42 {'Petty Criminal': 9, 'Rowdy Troublemaker': 5, 'Vicious Thug': 6, 'Searing Destroyer': 3, 'Shifty Thief': 3, 'Randolph Moloch': 1, 'Slag Fury': 6, 'Rumbling Earth': 3, 'Enraged Fire Elemental': 4, 'Riverpaw Basher': 1, 'Riverpaw Poacher': 1}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-95 won 100>96.01275634765625; 99-103 won 96.84333801269531>96.84333801269531; 107-179 won 99.8441162109375>99.8441162109375; 183-208 won 100>100; 212-237 won 100>100; 237-316 won 100>100; 326-356 won 100>94.97681427001953; 357-428 won 94.97681427001953>94.97681427001953; 433-459 won 99.471923828125>98.15816497802734; 463-493 won 100>100; 493-511 won 100>100; 515-526 won 100>100; 534-583 won 100>100; 587-600 open None>None
+  (2) healer effective 30091 (28751 on the tank), overheal 10%, mana end 2250/2250 lowest 1410; verified casts {188196: 101, 470411: 68, 77472: 8, 61295: 5, 462854: 1, 52127: 1}
+  (3) tank verified casts: Blackout Kick 123, Tiger Palm 105, Keg Smash 68, Spinning Crane Kick 10, Leg Sweep 8, Purifying Brew 7, Expel Harm 1
+  (4) Stagger ticks on the tank 123, damage 11689; enemy spell hits on the tank 0, damage 0 {}
+  (5) threat blocks 89, holder = tank 89 (100%), other holders {}; enemy rows by name {'Rowdy Troublemaker': 13, 'Vicious Thug': 17, 'Petty Criminal': 17, 'Searing Destroyer': 3, 'Shifty Thief': 6, 'Randolph Moloch': 6, 'Enraged Fire Elemental': 8, 'Rumbling Earth': 3, 'Slag Fury': 9, 'Riverpaw Basher': 3, 'Riverpaw Poacher': 4}
+  (6) posture geometry samples 71: attacker-samples in reach in front 163, in reach behind 52 (24% behind), out of reach 23
+  (7) combatmetrics bot Ybmte: taken 30137 in 239 hits from 17 attackers; dealt 189564; deaths 0
+      took from Ybmte (0): 11975 in 134 hits
+      took from Vicious Thug (46379): 2235 in 12 hits
+      took from Petty Criminal (46382): 2131 in 14 hits
+      took from Rowdy Troublemaker (46375): 2021 in 12 hits
+      took from Vicious Thug (46379): 2009 in 10 hits
+      took from Rowdy Troublemaker (46375): 1984 in 11 hits
+      took from Petty Criminal (46382): 1951 in 12 hits
+      took from Petty Criminal (46382): 1938 in 11 hits
+      ... 9 more counterparts
+      healer Yrshe: taken 220 in 1 hits, dealt 453965
+
+== Party-0-000000000006 (instance 8) tank Ybmtf healer Yhpala (window 600 s)
+  (1) fights 6 (5 won), fight time 585 s; kills 21 {'Petty Criminal': 12, 'Rowdy Troublemaker': 4, 'Riverpaw Poacher': 1, 'Searing Destroyer': 1, 'Shifty Thief': 1, 'Vicious Thug': 2}; wipes 0; deaths 0 ()
+      fights (s from entry, result, hp_from>hp_to): 3-5 won 99.96102905273438>99.96102905273438; 5-70 won 99.96102905273438>99.27253723144531; 74-76 won 98.54507446289062>98.18134307861328; 76-103 won 98.18134307861328>92.23175048828125; 107-212 won 99.15562438964844>99.45440673828125; 216-600 open None>None
+  (2) healer effective 67470 (63004 on the tank), overheal 47%, mana end 2250/2250 lowest 250; verified casts {275773: 31, 19750: 28, 415091: 18, 26573: 14, 85673: 6, 82326: 2, 53563: 1}
+  (3) tank verified casts: Blackout Kick 53, Tiger Palm 49, Keg Smash 28, Purifying Brew 15, Expel Harm 4, Leg Sweep 3
+  (4) Stagger ticks on the tank 478, damage 30590; enemy spell hits on the tank 0, damage 0 {}
+  (5) threat blocks 45, holder = tank 44 (98%), other holders {'Yhpala': 1}; enemy rows by name {'Rowdy Troublemaker': 13, 'Petty Criminal': 9, 'Riverpaw Poacher': 1, 'Searing Destroyer': 2, 'Vicious Thug': 15, 'Shifty Thief': 5}
+  (6) posture geometry samples 32: attacker-samples in reach in front 88, in reach behind 10 (10% behind), out of reach 7
+  (7) combatmetrics bot Ybmtf: taken 64591 in 743 hits from 21 attackers; dealt 102167; deaths 0
+      took from Ybmtf (0): 29790 in 458 hits
+      took from Vicious Thug (46379): 5033 in 42 hits
+      took from Vicious Thug (46379): 4622 in 38 hits
+      took from Rowdy Troublemaker (46375): 3760 in 30 hits
+      took from Rowdy Troublemaker (46375): 2797 in 24 hits
+      took from Rowdy Troublemaker (46375): 2532 in 20 hits
+      took from Shifty Thief (46381): 2034 in 16 hits
+      took from Petty Criminal (46382): 1738 in 14 hits
+      ... 13 more counterparts
+      healer Yhpala: taken 4510 in 19 hits, dealt 94493
+
+== per party (window); taken/hits = combatmetrics whole run
+  tank   healer inst fights fight_s kills wipes deaths sum_hp_drop% max_drop% lowest_end% heal_eff(tank) mana end/low/max  PB  LS  stagger(n)  held  behind%  taken/hits
+  Ybmta  Yrsha  1        13     549    46     0      0 5.02728271484375 2.8578872680664062          97    2475(902) 2239/1497/2250   5   6     333(18)   80/80       0  1828/25
+  Ybmtb  Yrshb  2        13     544    41     0      0 4.494667053222656 9.405036926269531          91    4484(3263) 2250/1476/2250   6   6    1487(68)   88/88      10  4071/85
+  Ybmtc  Yrshc  3        15     536    50     0      0 18.469863891601562 12.583717346191406          87   13766(12062) 2250/2197/2250   8   7    5911(143)  97/100      18  13591/196
+  Ybmtd  Yrshd  4        13     547    48     0      0 9.855064392089844 5.248115539550781          95    3020(1355) 2250/1430/2250   3   7     798(42)   87/87      10  2108/51
+  Ybmte  Yrshe  5        14     546    42     0      0 10.324188232421875 5.023185729980469          95   30091(28751) 2250/1410/2250   7   8   11689(123)   89/89      24  30137/239
+  Ybmtf  Yhpala 8         6     585    21     0      0 6.703033447265625 5.949592590332031          92   67470(63004) 2250/250/2250  15   3   30590(478)   44/45      10  64591/743
+  combatmetrics run Party-0-000000000005: pulls 16 kills 43 deaths 0 seconds 614 why: the group is gone
+  combatmetrics run Party-0-000000000004: pulls 19 kills 50 deaths 0 seconds 614 why: the group is gone
+  combatmetrics run Party-0-000000000003: pulls 18 kills 51 deaths 0 seconds 614 why: the group is gone
+  combatmetrics run Party-0-000000000002: pulls 19 kills 42 deaths 0 seconds 614 why: the group is gone
+  combatmetrics run Party-0-000000000001: pulls 19 kills 47 deaths 0 seconds 614 why: the group is gone
+  combatmetrics run Party-0-000000000006: pulls 7 kills 21 deaths 0 seconds 242 why: the group is gone
