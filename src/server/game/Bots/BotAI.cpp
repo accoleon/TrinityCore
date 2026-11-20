@@ -893,7 +893,7 @@ namespace
 
 void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
 {
-    if (!sBotEventLog->Enabled())
+    if (!sBotEventLog->HealAmountsEnabled())
         return;
     Unit* const healer = healInfo.GetHealer();
     Unit* const target = healInfo.GetTarget();
@@ -920,7 +920,7 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
 
 void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed)
 {
-    if (!sBotEventLog->Enabled() || !victim)
+    if (!sBotEventLog->HealAmountsEnabled() || !victim)
         return;
     Player* const bot = CreditedBot(attacker);
     if (!bot)
