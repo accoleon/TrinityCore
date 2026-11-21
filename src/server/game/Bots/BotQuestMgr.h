@@ -1306,7 +1306,8 @@ private:
     bool DriveTransportBoard(Player* bot, State& state, BotGuideStep const& step, bool leaveOnly = false);
     /// Item 1109: a bot on a single-map MO transport (one TransportTemplate map; a boat or zeppelin the router rides has
     /// two) that this driver did not board and no trip rides (the core restored it onto the transport at login) is
-    /// adopted as boarded, so the take-off rules apply to it. One Travel.transport.adopted row.
+    /// adopted as boarded, so the take-off rules apply to it, when it can fly (BotTravelMgr::CanFlyByTravel). One
+    /// Travel.transport.adopted row.
     void AdoptRiddenTransport(Player* bot, State& state, TransportBase* ridden);
     /// Item 751: does the router reach \a route's first located step at or after
     /// \a fromStep on \a map (the map-id-only reachability questions)?
