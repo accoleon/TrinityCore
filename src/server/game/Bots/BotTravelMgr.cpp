@@ -1467,9 +1467,13 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // (TryFlyTo / NoteArrival), Dismount and SetCanFly(false) clear it.
     bot->AddUnitMovementFlag(MOVEMENTFLAG_FLYING);
     bool const smooth = plan.Smooth;
-    bot->GetMotionMaster()->LaunchMoveSpline([path, flySpeed, smooth](Movement::MoveSplineInit& init)
+    // Item 1160: the flight ends before a closed door it would cross.
+    std::vector<G3D::Vector3> flightPath = path;
+    if (BotDoorRows::CutBotMove(bot, flightPath, "flight") == 2)
+        return false;
+    bot->GetMotionMaster()->LaunchMoveSpline([flightPath, flySpeed, smooth](Movement::MoveSplineInit& init)
     {
-        init.MovebyPath(path);
+        init.MovebyPath(flightPath);
         init.SetFly();
         init.SetVelocity(flySpeed);
         if (smooth)

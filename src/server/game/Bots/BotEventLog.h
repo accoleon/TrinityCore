@@ -211,6 +211,7 @@ private:
 
 class Creature;
 class Unit;
+namespace G3D { class Vector3; }
 
 /**
  * Item 1160: the Travel.door rows. A closed door's collision is not in the navmesh, so a path or a spline is cut before
@@ -231,6 +232,12 @@ namespace BotDoorRows
     /// assist because its path to \a bot is cut by the door.
     TC_GAME_API void FormationSkip(Player const* bot, Creature const* member, Creature const* leader, uint64 formationId,
         uint64 doorSpawnId, uint32 doorEntry);
+    /// A bot's own move that skips PathGenerator (a raw spline, a straight point move; \a points starts where the bot
+    /// starts) cut before the first closed door it crosses (PathGenerator::CutPointsAtClosedDoor), with a Travel.door.cut
+    /// row on the bot. 0: no door crossed; 1: \a points now ends before the door; 2: nothing is left (do not move).
+    TC_GAME_API int CutBotMove(Player const* bot, std::vector<G3D::Vector3>& points, char const* via);
+    /// The same for a straight move from the bot to (x, y, z): on 1 the point is moved before the door.
+    TC_GAME_API int CutBotPoint(Player const* bot, float& x, float& y, float& z, char const* via);
 }
 
 /**

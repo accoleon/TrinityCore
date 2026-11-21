@@ -2424,7 +2424,10 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // The straight no-pathfind spline: `generatePath = false` is exactly the
     // fallback `PointMovementGenerator` takes on its own when a path is NOPATH,
     // sent deliberately here.
-    bot->GetMotionMaster()->MovePoint(0, farX, farY, farZ, false);
+    // Item 1160: the hop ends before a closed door it would cross.
+    float hx = farX, hy = farY, hz = farZ;
+    if (BotDoorRows::CutBotPoint(bot, hx, hy, hz, "dungeon_nav_link") != 2)
+        bot->GetMotionMaster()->MovePoint(0, hx, hy, hz, false);
     return true;
 }
 
@@ -2490,7 +2493,9 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     if (!hop.ReemitMs || getMSTimeDiff(hop.ReemitMs, now) >= BOT_DUNGEON_NAV_REEMIT_MS || !pointsToHop || finalized)
     {
         hop.ReemitMs = now ? now : 1;
-        bot->GetMotionMaster()->MovePoint(0, hop.Tx, hop.Ty, hop.Tz, false);
+        float hx = hop.Tx, hy = hop.Ty, hz = hop.Tz;
+        if (BotDoorRows::CutBotPoint(bot, hx, hy, hz, "dungeon_nav_link") != 2)
+            bot->GetMotionMaster()->MovePoint(0, hx, hy, hz, false);
     }
 
     return true;
