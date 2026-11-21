@@ -6335,8 +6335,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // A step on another map whose Zygor `|only if` excludes this bot (the other faction's capital leg after a
     // faction split) is skipped here, as the step itself would skip it, before it can start a trip to that map.
-    if (!state.RouteTravelActive && !bot->IsBeingTeleported())
+    auto skipOffMapOnlyFalse = [&]
     {
+        if (state.RouteTravelActive || bot->IsBeingTeleported())
+            return;
         for (uint32 guard = 0; guard < 64 && state.Route && state.Step < state.Route->Steps.size(); ++guard)
         {
             BotGuideStep const& step = state.Route->Steps[state.Step];
@@ -6348,7 +6350,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 .Str("kind", "cond_only_false").UInt("step_map", stepMap).Emit();
             Advance(bot, state);
         }
-    }
+    };
+    skipOffMapOnlyFalse();
 
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         !state.RouteTravelActive && state.Route && stepMap != BotGuideRoute::MAP_UNKNOWN
@@ -6383,8 +6386,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     NoteSelfBuffAura(bot, state);
 
     if (uint32 skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP))
+    {
         BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
             .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Emit();
+        // Item 1101: the seek can land on the other faction's off-map row (the Midnight intro's Orgrimmar
+        // Liadrin talk after an Alliance bot's 88719 accept); the map check below would start the trip to it
+        // before the step's own `|only if` is read, and the skip above is not run again while that trip is active.
+        skipOffMapOnlyFalse();
+    }
 
     // Item 825: the step the bot works on now, written once each time it changes (advance, skip, rewind, stage, resume).
     if (state.Route && state.Step < state.Route->Steps.size() && (state.EvRoute != state.Route || state.EvStep != state.Step))
