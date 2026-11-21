@@ -64,6 +64,14 @@ class dtNavMeshQuery;
  * (`travel`); `RecoverUnderworld` moves the bot to the ground above (a poly within 3 yd of it), else the
  * nearest graveyard, else its homebind, and emits `Travel.underworld.recovered`. `.bots underworld` scans
  * the roster with the same probe (offline characters against the map's terrain and navmesh).
+ *
+ * Above the floor (item 1086): the same probe also flags a bot stranded high over the navmesh - a bot left on a
+ * spline end in mid-air or on a model surface the navmesh does not cover: alive, not flying/swimming/on a transport,
+ * not under the world, no poly within UNDERWORLD_POLY_YD and the nearest poly (box 3/10/25/50 yd) lying more than
+ * UNDERWORLD_ABOVE_YD below it. Every walk from there is FARFROMPOLY_START. The verdict does not read the ground
+ * (a model surface under the bot may hold it, which keeps the fall-first rule from dropping it). Same triggers;
+ * `RecoverUnderworld` puts it on that nearest poly (method `nearest_poly`), else the graveyard / homebind; the row's
+ * `kind` is `above` (`under` for the under-the-world case).
  */
 namespace BotSteer
 {
@@ -180,6 +188,7 @@ namespace BotSteer
     constexpr float UNDERWORLD_GROUND_POLY_YD = 3.0f;   // the ground target needs a poly this close
     constexpr float UNDERWORLD_SPOT_YD = 5.0f;          // blocked runs within this of one spot count together
     constexpr uint32 UNDERWORLD_BLOCKED_RUNS = 3;       // consecutive Travel.steer.blocked before the probe
+    constexpr float UNDERWORLD_ABOVE_YD = 10.0f;        // item 1086: the nearest poly this far below an off-mesh bot is "above"
 
     /// The nearest navmesh poly to (x, y, z): the first growing horizontal box in `boxes` (vertical extent
     /// `vert`) with one. `Dist` is the 3D distance to its closest point.
@@ -199,6 +208,7 @@ namespace BotSteer
     {
         bool Checked = false;       // the tests ran (terrain and a navmesh query)
         bool Under = false;         // all tests hold
+        bool Above = false;         // item 1086: off the navmesh, the nearest poly more than UNDERWORLD_ABOVE_YD below
         char const* Skip = "";      // why not checked: dead, flying, swimming, transport, not_in_world, no_navmesh, no_map
         float FloorBelow = -200000.0f;  // Map::GetHeight from z + 2 (vmap), INVALID_HEIGHT when none
         float GroundZ = -200000.0f;     // the top-down ground at (x, y) (terrain + vmap from MAX_HEIGHT)
@@ -211,7 +221,8 @@ namespace BotSteer
     /// The detector for a saved position (an offline character): the map's terrain, grids and navmesh tile
     /// loaded on demand; a map with no instance-0 Map object is reported as `no_map` (not checked).
     TC_GAME_API UnderworldProbe ProbeUnderworldAt(uint32 mapId, float x, float y, float z);
-    /// Moves an under-the-world bot out (ground / graveyard / homebind) and emits Travel.underworld.recovered.
+    /// Moves an under-the-world bot out (ground / graveyard / homebind), or a bot stranded above the navmesh onto its
+    /// nearest poly (graveyard / homebind when none), and emits Travel.underworld.recovered.
     TC_GAME_API bool RecoverUnderworld(Player* bot, char const* trigger, UnderworldProbe const& probe);
     /// The spot a bot the walk cannot get out of is put on: the nearest graveyard for its team (TrinityCore's own
     /// choice), else its homebind. \a method receives "graveyard" or "homebind". Shared by RecoverUnderworld and the
@@ -220,7 +231,7 @@ namespace BotSteer
     /// Teleports the bot to \a to (a near teleport on its own map) and, when it took, drops the steering state (target,
     /// leg, blocked back-off) so the walk re-plans from the new position.
     TC_GAME_API bool TeleportToSafeSpot(Player* bot, WorldLocation const& to);
-    /// ProbeUnderworld + RecoverUnderworld when it says under the world.
+    /// ProbeUnderworld + RecoverUnderworld when it says under the world or above the navmesh.
     TC_GAME_API bool CheckUnderworld(Player* bot, char const* trigger);
     /// Item 829: the PathGenerator result (PathType) of the last leg MoveTo issued for \a guid, when that leg's point
     /// lies within 3 yd (2D) of (x, y) - the end of the bot's running point spline. False when it was not MoveTo's leg.
