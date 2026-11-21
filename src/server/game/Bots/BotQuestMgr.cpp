@@ -15297,7 +15297,15 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         float const fromX = bot->GetPositionX(), fromY = bot->GetPositionY(), fromZ = bot->GetPositionZ();
         float const distance = bot->GetExactDist(moveTo->X, moveTo->Y, moveTo->Z);
         bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
-        bot->GetMotionMaster()->MovePoint(0, moveTo->X, moveTo->Y, moveTo->Z, !moveTo->Straight);
+        if (!moveTo->Straight)
+            bot->GetMotionMaster()->MovePoint(0, moveTo->X, moveTo->Y, moveTo->Z, true);
+        else
+        {
+            // Item 1160: the straight move ends before a closed door it would cross.
+            float mx = moveTo->X, my = moveTo->Y, mz = moveTo->Z;
+            if (BotDoorRows::CutBotPoint(bot, mx, my, mz, "rest_move") != 2)
+                bot->GetMotionMaster()->MovePoint(0, mx, my, mz, false);
+        }
         BotSteer::Forget(bot->GetGUID());
         state.RestMoveActive = true;
         state.RestMoveHarm = RestHarmName(harm);

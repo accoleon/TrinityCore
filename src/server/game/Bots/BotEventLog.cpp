@@ -21,6 +21,7 @@
 #include "GitRevision.h"
 #include "Log.h"
 #include "ObjectGuid.h"
+#include "PathGenerator.h"
 #include "Player.h"
 #include "StringFormat.h"
 #include "WorldSession.h"
@@ -867,4 +868,33 @@ void BotDoorRows::FormationSkip(Player const* bot, Creature const* member, Creat
         .UInt("leader_entry", leader ? leader->GetEntry() : 0).UInt("formation", formationId)
         .UInt("door_spawn", doorSpawnId).UInt("door_entry", doorEntry)
         .Real("member_x", member->GetPositionX()).Real("member_y", member->GetPositionY()).Real("member_z", member->GetPositionZ()).Emit();
+}
+
+int BotDoorRows::CutBotMove(Player const* bot, std::vector<G3D::Vector3>& points, char const* via)
+{
+    if (!bot || points.size() < 2)
+        return 0;
+    PathGenerator::DoorCut cut;
+    PathGenerator::DoorCutResult const result = PathGenerator::CutPointsAtClosedDoor(bot, points, cut);
+    if (result == PathGenerator::DoorCutResult::None)
+        return 0;
+    bool const nothing = result == PathGenerator::DoorCutResult::Nothing;
+    Cut(bot, bot, via, cut.DoorSpawnId, cut.DoorEntry, cut.Point.x, cut.Point.y, cut.Point.z,
+        uint32(nothing ? PATHFIND_NOPATH : PATHFIND_INCOMPLETE));
+    return nothing ? 2 : 1;
+}
+
+int BotDoorRows::CutBotPoint(Player const* bot, float& x, float& y, float& z, char const* via)
+{
+    if (!bot || !bot->IsInWorld() || !bot->GetMap()->HasDoors())
+        return 0;
+    std::vector<G3D::Vector3> points{ G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z) };
+    int const result = CutBotMove(bot, points, via);
+    if (result == 1)
+    {
+        x = points.back().x;
+        y = points.back().y;
+        z = points.back().z;
+    }
+    return result;
 }

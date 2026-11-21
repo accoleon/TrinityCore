@@ -5960,6 +5960,9 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
                 break;
         }
         flush();
+        // Item 1160: the arc ends before a closed door it would cross (the server has no collision with a door).
+        if (path.size() >= 2 && BotDoorRows::CutBotMove(me, path, "face_hold_arc") == 2)
+            return false;
         return path.size() >= 2;
     };
 

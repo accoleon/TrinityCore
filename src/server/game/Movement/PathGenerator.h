@@ -163,6 +163,10 @@ class TC_GAME_API PathGenerator
             G3D::Vector3 Point;     // the path's new end
         };
         DoorCut const& GetDoorCut() const { return _doorCut; }
+        // The same cut on any points (a bot's raw spline, a straight move): None when no closed door is crossed, Cut when
+        // \a points now end before it, Nothing when nothing of them is left (\a points is then the start twice).
+        enum class DoorCutResult : uint8 { None, Cut, Nothing };
+        static DoorCutResult CutPointsAtClosedDoor(WorldObject const* mover, Movement::PointsArray& points, DoorCut& doorCut);
         static constexpr float DOOR_CUT_MARGIN = 1.0f;     // how far before the door the cut path ends (plus the mover's bounding radius)
         static constexpr float DOOR_CUT_MIN_PATH = 0.5f;   // a cut path shorter than this is no path
 

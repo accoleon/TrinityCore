@@ -1339,7 +1339,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         st.DstZ = local.GetPositionZ();
         st.DstShortcut = "transport_deck";
         ++st.Legs;
-        motion->MovePoint(0, x, y, z, false);
+        {
+            // Item 1160: the straight move ends before a closed door it would cross.
+            float cx = x, cy = y, cz = z;
+            if (BotDoorRows::CutBotPoint(bot, cx, cy, cz, "transport_deck") != 2)
+                motion->MovePoint(0, cx, cy, cz, false);
+        }
         if (events)
             BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
@@ -1644,12 +1649,15 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), 0.5f);
         float const pathLen = PathLength(path);
         uint32 const points = uint32(path.size());
-        motion->LaunchMoveSpline([path, flySpeed](Movement::MoveSplineInit& init)
-        {
-            init.MovebyPath(path);
-            init.SetFly();
-            init.SetVelocity(flySpeed);
-        }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+        // Item 1160: the air leg ends before a closed door it would cross.
+        Movement::PointsArray airPath = path;
+        if (BotDoorRows::CutBotMove(bot, airPath, "air_leg") != 2)
+            motion->LaunchMoveSpline([airPath, flySpeed](Movement::MoveSplineInit& init)
+            {
+                init.MovebyPath(airPath);
+                init.SetFly();
+                init.SetVelocity(flySpeed);
+            }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
 
         st.BlockedUntilMs = 0;
         st.LegIsFar = far;
@@ -1844,16 +1852,24 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         ++st.Legs;
         // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk. Item 1069: a drop
         // hop is its two-segment spline (over the edge, then down), a point movement like the walk's surface legs.
+        // Item 1160: a hop (no PathGenerator) ends before a closed door it would cross.
         if (plan.Hop && plan.DropPath.size() >= 3)
         {
-            Movement::PointsArray const dropPath = plan.DropPath;
-            motion->LaunchMoveSpline([dropPath](Movement::MoveSplineInit& init)
-            {
-                init.MovebyPath(dropPath);
-            }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+            Movement::PointsArray dropPath = plan.DropPath;
+            if (BotDoorRows::CutBotMove(bot, dropPath, "nav_link_drop") != 2)
+                motion->LaunchMoveSpline([dropPath](Movement::MoveSplineInit& init)
+                {
+                    init.MovebyPath(dropPath);
+                }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+        }
+        else if (plan.Hop)
+        {
+            float hx = plan.X, hy = plan.Y, hz = plan.Z;
+            if (BotDoorRows::CutBotPoint(bot, hx, hy, hz, "nav_link_hop") != 2)
+                motion->MovePoint(0, hx, hy, hz, false);
         }
         else
-            motion->MovePoint(0, plan.X, plan.Y, plan.Z, !plan.Hop);
+            motion->MovePoint(0, plan.X, plan.Y, plan.Z, true);
         if (events)
         {
             if (plan.Hop)
@@ -2475,10 +2491,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             if (ok)
             {
                 surface.front() = G3D::Vector3(bx, by, bz);
-                motion->LaunchMoveSpline([surface](Movement::MoveSplineInit& init)
-                {
-                    init.MovebyPath(surface);
-                }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+                // Item 1160: the surface line ends before a closed door it would cross.
+                if (BotDoorRows::CutBotMove(bot, surface, "surface") != 2)
+                    motion->LaunchMoveSpline([surface](Movement::MoveSplineInit& init)
+                    {
+                        init.MovebyPath(surface);
+                    }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
                 surfaceLeg = surfaceAdded ? "surface" : "path";
             }
             else

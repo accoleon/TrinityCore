@@ -116,16 +116,38 @@ void PathGenerator::CutAtClosedDoor()
     if (_pathPoints.size() < 2 || (_type & PATHFIND_NOPATH))
         return;
 
-    Map const* const map = _source->GetMap();
-    if (!map || !map->HasDoors())
-        return;
-
-    PhaseShift const& phaseShift = _source->GetPhaseShift();
-    float travelled = 0.0f;     // the path's length up to point i - 1
-    for (size_t i = 1; i < _pathPoints.size(); ++i)
+    PathType const farFlags = PathType(_type & PATHFIND_FARFROMPOLY);
+    switch (CutPointsAtClosedDoor(_source, _pathPoints, _doorCut))
     {
-        G3D::Vector3 const a = _pathPoints[i - 1];
-        G3D::Vector3 const b = _pathPoints[i];
+        case DoorCutResult::None:
+            return;
+        case DoorCutResult::Nothing:
+            _type = PATHFIND_NOPATH;
+            break;
+        case DoorCutResult::Cut:
+            _type = PathType(PATHFIND_INCOMPLETE | farFlags);
+            break;
+    }
+    SetActualEndPosition(_doorCut.Point);
+    EmitDoorCutRow();
+}
+
+PathGenerator::DoorCutResult PathGenerator::CutPointsAtClosedDoor(WorldObject const* mover, Movement::PointsArray& points, DoorCut& doorCut)
+{
+    doorCut = DoorCut();
+    if (!mover || !mover->IsInWorld() || points.size() < 2)
+        return DoorCutResult::None;
+
+    Map const* const map = mover->GetMap();
+    if (!map || !map->HasDoors())
+        return DoorCutResult::None;
+
+    PhaseShift const& phaseShift = mover->GetPhaseShift();
+    float travelled = 0.0f;     // the path's length up to point i - 1
+    for (size_t i = 1; i < points.size(); ++i)
+    {
+        G3D::Vector3 const a = points[i - 1];
+        G3D::Vector3 const b = points[i];
         float hitDist = 0.0f;
         G3D::Vector3 hit;
         GameObject const* const door = map->GetClosedDoorOnSegment(phaseShift, a, b, &hitDist, &hit);
@@ -136,54 +158,48 @@ void PathGenerator::CutAtClosedDoor()
         }
 
         // The cut point lies DOOR_CUT_MARGIN (plus the mover's radius) back along the path from the hit.
-        float const margin = DOOR_CUT_MARGIN + (_source->ToUnit() ? _source->ToUnit()->GetBoundingRadius() : 0.0f);
+        float const margin = DOOR_CUT_MARGIN + (mover->ToUnit() ? mover->ToUnit()->GetBoundingRadius() : 0.0f);
         float const keepLength = travelled + hitDist - margin;
 
-        _doorCut.Cut = true;
-        _doorCut.DoorSpawnId = door->GetSpawnId();
-        _doorCut.DoorEntry = door->GetEntry();
-        _doorCut.Hit = hit;
+        doorCut.Cut = true;
+        doorCut.DoorSpawnId = door->GetSpawnId();
+        doorCut.DoorEntry = door->GetEntry();
+        doorCut.Hit = hit;
 
-        PathType const farFlags = PathType(_type & PATHFIND_FARFROMPOLY);
         if (keepLength < DOOR_CUT_MIN_PATH)
         {
-            _doorCut.Point = _pathPoints[0];
-            _pathPoints.resize(2);
-            _pathPoints[1] = _pathPoints[0];
-            SetActualEndPosition(_pathPoints[0]);
-            _type = PATHFIND_NOPATH;
-            EmitDoorCutRow();
-            return;
+            doorCut.Point = points[0];
+            points.resize(2);
+            points[1] = points[0];
+            return DoorCutResult::Nothing;
         }
 
         // Walk the kept length from the start: the cut point is on segment j - 1 -> j.
         float left = keepLength;
         size_t j = 1;
-        G3D::Vector3 cut = _pathPoints[0];
+        G3D::Vector3 cut = points[0];
         for (; j <= i; ++j)
         {
-            float const segLen = (_pathPoints[j] - _pathPoints[j - 1]).length();
+            float const segLen = (points[j] - points[j - 1]).length();
             if (left <= segLen || j == i)
             {
-                cut = segLen > 0.0f ? _pathPoints[j - 1] + (_pathPoints[j] - _pathPoints[j - 1]) * (std::min(left, segLen) / segLen) : _pathPoints[j - 1];
+                cut = segLen > 0.0f ? points[j - 1] + (points[j] - points[j - 1]) * (std::min(left, segLen) / segLen) : points[j - 1];
                 break;
             }
             left -= segLen;
         }
-        _pathPoints.resize(j + 1);
-        _pathPoints[j] = cut;
+        points.resize(j + 1);
+        points[j] = cut;
         // A cut point within 0.1 yd of the point before it would make MoveSplineInitArgs::_checkPathLengths refuse the spline.
-        if (j >= 2 && (_pathPoints[j] - _pathPoints[j - 1]).squaredLength() < 0.01f)
+        if (j >= 2 && (points[j] - points[j - 1]).squaredLength() < 0.01f)
         {
-            _pathPoints[j - 1] = cut;
-            _pathPoints.resize(j);
+            points[j - 1] = cut;
+            points.resize(j);
         }
-        _doorCut.Point = cut;
-        SetActualEndPosition(cut);
-        _type = PathType(PATHFIND_INCOMPLETE | farFlags);
-        EmitDoorCutRow();
-        return;
+        doorCut.Point = cut;
+        return DoorCutResult::Cut;
     }
+    return DoorCutResult::None;
 }
 
 void PathGenerator::EmitDoorCutRow() const
