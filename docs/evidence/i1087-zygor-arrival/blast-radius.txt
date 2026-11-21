@@ -1,0 +1,128 @@
+# python3 -I blast2.py build/guide-routes/routes.jsonl (compiled corpus of 2026-11-18, 206380 rows; the slice DB holds the same 4149 |q coordinate-only objective rows before the |invehicle filter)
+arrival rows (|q coordinate-only objective, not |invehicle, not bound): 3537 over 276 guides
+  with `< N` radius: 984  default 3 yd: 2553
+  with |c: 1271  with a |complete condition: 500
+  |noway: 606  of which with a walk row before (wait on its point): 252  without (old hop, advanced): 354
+quest-less walk rows before an arrival row (now walked while the arrival is open): 415
+arrival rows whose preceding row is on another map: 204
+--- noway arrival rows with a walk row (all):
+--- |noway arrival rows with a walk row: walk verb -> arrival verb (count)
+     29 Enter the -> Reach Floor
+     16 Travel Through -> Arrive in
+     11 click Portal -> Return to
+     10 click Ogre -> Return to
+      9 Step onto -> Teleport Up
+      8 Walk onto -> Teleport Up
+      7 Step onto -> Teleport Back
+      7 Stand on -> Teleport to
+      7 click Portal -> Teleport to
+      6 Step into -> Teleport to
+      5 Enter the -> Teleport to
+      5 Enter the -> Leave Arkoban
+      5 Enter The -> Enter Torghast
+      5 click Portal -> Travel to
+      4 Watch the -> Teleport to
+      4 Walk onto -> Teleport Upstairs
+      4 Step into -> Return to
+      4 Enter the -> Leave the
+      4 click Ancient -> Enter the
+      4 click Ajamon -> Teleport to
+      3 Step onto -> Teleport to
+      3 Follow the -> Enter The
+      3 Enter the -> Reach Rut
+      3 click Waning -> Leave the
+      3 click Orb -> Return to
+      2 Walk onto -> Teleport to
+      2 Walk onto -> Teleport Downstairs
+      2 Walk into -> Teleport Downstairs
+      2 Step onto -> Return to
+      2 Select -> Start Following
+      2 Run into -> Enter the
+      2 Jump on -> Return to
+      2 Jump in -> Return to
+      2 Follow the -> Leave The
+      2 Enter the -> Return to
+      2 Enter the -> Enter the
+      2 click Teleportation -> Leave Ulduar
+      2 click Surface -> Teleport to
+      2 click Lift -> Reach the
+      2 click Exit -> Return to
+      2 click Chamber -> Return to
+      1 Watch the -> Travel to
+      1 Watch the -> Start Riding
+      1 Watch the -> Rescuing Evanor
+      1 Walk onto -> Travel to
+      1 Walk into -> Teleport Upstairs
+      1 Walk Into -> Teleport to
+      1 Walk into -> Teleport to
+      1 Step Onto -> Locate Brewmaster
+      1 Step onto -> Leave Naxxanar
+      1 Step on -> Teleport Outside
+      1 Stand on -> Return to
+      1 Run up -> Leave the
+      1 Run up -> Be Launched
+      1 Run down -> Go down
+      1 Rocket Jump -> Rocket Jump
+      1 Ride the -> Fly to
+      1 Leave the -> Teleport Back
+      1 Leave the -> Fly Down
+      1 Jump into -> Return to
+      1 Follow the -> Ride the
+      1 Follow the -> Fly to
+      1 Follow the -> Enter Gnomeregan
+      1 Exit the -> Leave the
+      1 Enter the -> Port Up
+      1 Enter the -> Jump Over
+      1 Enter the -> Follow Shandris
+      1 Enter the -> Enter Torghast
+      1 click Xylem -> Teleport to
+      1 click Void -> Travel to
+      1 click Transport -> Teleport to
+      1 click Totem -> Fly to
+      1 Click the -> Travel to
+      1 click Teleporter -> Leave the
+      1 click Tal -> Return to
+      1 click Rope -> Climb Onto
+      1 click Rope -> Board the
+      1 click Icy -> Teleport to
+      1 click Grim -> Teleport to
+      1 Click Escape -> Return to
+      1 click Escape -> Return to
+      1 click Drakuru -> Teleport to
+      1 click Door -> Leave Aegrim
+      1 click Door -> Enter Aegrim
+      1 click Death -> Return to
+      1 click Challenger -> Leave the
+      1 click Bwonsamdi -> Return to
+      1 click Burning -> Teleport to
+      1 click Bloodsail -> Leave the
+      1 click Blackwater -> Board the
+      1 click Animaflow -> Fly to
+      1 click Anima -> Enter the
+--- walk rows of that shape whose transport is a click/gossip the controller does not take (coordinate-only: the object did not resolve)
+90
+--- cross-map samples:
+  Leveling Guides\Starter Guides\Death Knight Starter | step 124 | prev map 0: clicknpc Portal to Orgrimmar##103191 |goto Eastern Plaguelands/0 84.55 || map 1: Teleport to Orgrimmar |goto Durotar/0 45.60,13.50 < 1000 |c |noway |q 13189
+  Leveling Guides\Starter Guides\Worgen Starter | step 188 | prev map 749: kill Korm Bonegrind##43567 || map 654: Return to Keel Harbor |goto Gilneas/0 42.65,38.26 < 20 |q 26706
+  Leveling Guides\Allied Races\Dark Iron Dwarf Race Unlock | step 10 | prev map 0: Transport to Blackrock Depths |scenariostart Blackrock Depths##1571 |g || map 1932: Meet the Dark Iron at the Black Anvil |scenariogoal 1/40480 |goto Blackrock Scenario/0 56.
+  Leveling Guides\Allied Races\Dark Iron Dwarf Mole Machine Locations | step 85 | prev map 2147: Complete the Ritual |q 59751/6 |goto Icecrown Citadel Intro/2 49.79,51 || map 2364: Enter the Maw |goto The Maw Intro/0 19.19,57.51 < 50 |noway |c |q 59751
+  Leveling Guides\Allied Races\Lightforged Draenei Race Unlock | step 12 | prev map 1860: Begin the Forge of Aeons Scenario |complete subzone("Forge of Aeons")  || map 1774: Meet with T'paartos |scenariogoal Meet with T'paartos##1/37571 |goto Draenei Scenario/0 88
+  Leveling Guides\Allied Races\Mag'har Orc Race Unlock | step 23 | prev map 1642: Speak with Oculeth to go to Draenor |q 52942/1 |goto Dazar'alor/1 67.1 || map 1917: Travel to Gorgrond |goto Gorgrond Maghar Scenario/0 41.13,53.19 < 20 |noway |c |q 52942
+  Leveling Guides\Allied Races\Nightborne Race Unlock | step 12 | prev map 530: Enter the Scenario |scenariostart Remember the Sunwell##1443 |goto Sil || map 1840: Meet with Liadrin |scenariogoal Meet with Liadrin.##1/38106 |goto Shrine of the Eclipse/1 
+  Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70) | step 71 | prev map 0: Enter the swirling portal |goto Westfall/17 24.67,50.73 |n || map 36: Enter the Deadmines |goto The Deadmines |noway |c |q 26320
+--- arrival samples across guides:
+  Leveling Guides\Starter Guides\Exile's Reach | step 77 | Return to Lindie Springstock |outvehicle |goto Exile's Reach/0 56.07,58.80 |q 55193 |notravel
+  Leveling Guides\Allied Races\Dark Iron Dwarf Race Unlock | step 9 | Transport to Blackrock Depths |scenariostart Blackrock Depths##1571 |goto Stormwind City/0 51.88,14.05 |q 51813
+  Leveling Guides\Classic (1-70)\Eastern Kingdoms\Dun Morogh (1-70) | step 71 | Locate Mathel's Flying Machine |goto Dun Morogh/0 75.23,52.76 < 20 |c |q 25998
+  Leveling Guides\The Burning Crusade (10-70)\Hellfire Peninsula (10-70) | step 0 | Travel to the Past |complete ZGV.InPhase('Old Blasted Lands') |goto Blasted Lands/0 48.16,7.29 |q 9563 |future
+  Leveling Guides\Wrath of the Lich King (10-70)\Borean Tundra (10-70) | step 153 | Return to Amber Ledge |goto Borean Tundra/0 46.45,32.55 < 20 |noway |c |q 11681
+  Leveling Guides\Cataclysm (10-70)\Mount Hyjal (30-70) | step 7 | Fly to Nordrassil |goto Mount Hyjal/0 63.63,23.25 < 20 |c |q 25316 |notravel
+  Leveling Guides\Pandaria (10-70)\The Jade Forest (10-70) | step 6 | Return to the Skyfire |outvehicle |goto The Jade Forest/0 42.03,92.51 |q 31732 |notravel
+  Leveling Guides\Draenor (10-70)\Draenor Intro | step 89 | Escape the Iron Horde |goto Shadowmoon Valley D/0 27.18,7.88 < 10 |noway |c |q 34575
+--- noway-without-walk samples:
+  Leveling Guides\Starter Guides\Death Knight Starter | step 21 | Arrive at Death's Breach |goto Plaguelands: The Scarlet Enclave/0 53.2,31.1 < 20 |noway |c |q 12670
+  Leveling Guides\Starter Guides\Death Knight Starter | step 50 | Escape to Death's Breach |goto Plaguelands: The Scarlet Enclave/0 52.57,34.45 < 10 |noway |c |q 12701
+  Leveling Guides\Starter Guides\Death Knight Starter | step 52 | Fly Up to Archerus |goto Plaguelands: The Scarlet Enclave/0 51.09,34.63 < 10 |noway |c |q 12706
+  Leveling Guides\Starter Guides\Death Knight Starter | step 54 | Arrive at Death's Breach |goto Plaguelands: The Scarlet Enclave/0 53.19,31.15 < 10 |noway |c |q 12714
+  Leveling Guides\Starter Guides\Death Knight Starter | step 102 | Teleport to Acherus |goto Plaguelands: The Scarlet Enclave/0 50.2,32.6 < 20 |noway |c |q 12757
+  Leveling Guides\Starter Guides\Death Knight Starter | step 104 | Arrive at Death's Breach |goto Plaguelands: The Scarlet Enclave/0 53.2,31.1 < 20 |noway |c |q 12778

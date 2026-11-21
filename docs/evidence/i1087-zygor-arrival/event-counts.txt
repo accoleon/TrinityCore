@@ -1,0 +1,33 @@
+## slice-i1087 (runs 1 = baseline 0393d889aa, 3 = fix 16e7617998)
+-- run 1
+Vpdkrune step 34: 0 open, 0 done ; done at []
+Vpdkrune step 35: 0 open, 0 done ; done at []
+Vpdkrune cursor.skipped: [' Starter","n":2,"now_at":36,"steps":271}']
+Vpdkrune turned_in 12657 to npc 28444: 0 ; turnin_ender_away: 0
+Vpdkrunf step 34: 0 open, 0 done ; done at []
+Vpdkrunf step 35: 0 open, 0 done ; done at []
+Vpdkrunf cursor.skipped: [' Starter","n":2,"now_at":36,"steps":271}']
+Vpdkrunf turned_in 12657 to npc 28444: 0 ; turnin_ender_away: 0
+-- run 3
+Vpdkrune step 34: 1 open, 1 done ; done at ['(2387.68, -5645.42, 420.80)']
+Vpdkrune step 35: 1 open, 1 done ; done at ['(2402.15, -5633.74, 377.02)']
+Vpdkrune cursor.skipped: [' Starter","n":1,"now_at":36,"steps":271}']
+Vpdkrune turned_in 12657 to npc 28444: 1 ; turnin_ender_away: 0
+Vpdkrunf step 34: 1 open, 1 done ; done at ['(2387.20, -5644.76, 420.80)']
+Vpdkrunf step 35: 1 open, 1 done ; done at ['(2402.15, -5633.74, 377.02)']
+Vpdkrunf cursor.skipped: [' Starter","n":1,"now_at":36,"steps":271}']
+Vpdkrunf turned_in 12657 to npc 28444: 1 ; turnin_ender_away: 0
+## slice-i1087b (run 2 = fix tip f8062bccab)
+-- run 2
+Vpdkrune step 34: 1 open, 1 done ; done at ['(2387.21, -5644.75, 420.80)']
+Vpdkrune step 35: 1 open, 1 done ; done at ['(2402.15, -5633.74, 377.02)']
+Vpdkrune cursor.skipped: [' Starter","n":1,"now_at":36,"steps":271}']
+Vpdkrune turned_in 12657 to npc 28444: 1 ; turnin_ender_away: 0
+Vpdkrunf step 34: 1 open, 1 done ; done at ['(2402.15, -5633.74, 377.02)']
+Vpdkrunf step 35: 0 open, 0 done ; done at []
+Vpdkrunf cursor.skipped: [' Starter","n":2,"now_at":36,"steps":271}']
+Vpdkrunf turned_in 12657 to npc 28444: 1 ; turnin_ender_away: 0
+slice-i1087 run 3 guid 43 Travel.teleport.movement_dropped to z 377.02: 0
+slice-i1087 run 3 guid 44 Travel.teleport.movement_dropped to z 377.02: 0
+slice-i1087b run 2 guid 43 Travel.teleport.movement_dropped to z 377.02: 0
+slice-i1087b run 2 guid 44 Travel.teleport.movement_dropped to z 377.02: 1
