@@ -1,0 +1,68 @@
+# tree/docs/evidence/i1160-door-cut/acceptance.sh /home/accoleon/wowmidnight/stacks/evidence-archive-2026-11-21/docs/evidence/i1160-door-cut/bots-events-i1160.sqlite /home/accoleon/wowmidnight-runtime/stacks/evidence-archive-2026-11-21/docs/evidence/i1160-baseline/per-pull.sh <groups>  (db md5 4a3051733f07d44d5ebbcb5d15133df0)
+== Party-0-000000000001
+members: Halsey,Fanley,Kevyn,Phillip,Yves
+roles: Halsey=Tank,Fanley=Healer,Kevyn=Dps,Phillip=Dps,Yves=Dps
+entered: 2026-11-21 19:39:44Z  ashbury_kill: 2026-11-21 19:42:57Z
+1 rows_y_gt_2163_before_kill: 0
+1 at5572_enter_before_kill: 0
+2 door_cut_224824_before_kill (unit, via, path_type, n, max cut_y):
+   Halsey | 0 | path | 4 | 6 | 2158.0
+   Phillip | 0 | path | 4 | 2 | 2157.9
+   Yves | 0 | path | 4 | 1 | 2158.0
+2 door_cut_other_doors_before_kill: 224816:2
+3 formation_skip_before_kill: 0
+4 per_pull: 6,1,2,1,5,3,1,4,2,2,0
+5 door_cut_224824_after_kill: 0
+5 first_at5572_enter_after_kill: 2026-11-21 19:43:08
+== Party-0-000000000002
+members: Agdem,Jayson,Hrwarr,Piotyr,Conjurus
+roles: Agdem=Healer,Jayson=Tank,Hrwarr=Dps,Piotyr=Dps,Conjurus=Dps
+entered: 2026-11-21 19:39:44Z  ashbury_kill: 2026-11-21 19:42:04Z
+1 rows_y_gt_2163_before_kill: 0
+1 at5572_enter_before_kill: 0
+2 door_cut_224824_before_kill (unit, via, path_type, n, max cut_y):
+   Hrwarr | 0 | path | 4 | 1 | 2156.6
+   Jayson | 0 | path | 4 | 6 | 2158.0
+2 door_cut_other_doors_before_kill: 
+3 formation_skip_before_kill: 0
+4 per_pull: 5,5,0,2,6,4,3,0,2
+5 door_cut_224824_after_kill: 0
+5 first_at5572_enter_after_kill: 2026-11-21 19:42:15
+== Party-0-000000000003
+members: Sarsam,Bertren,Cererus,Galan,Appela
+roles: Sarsam=Tank,Bertren=Healer,Cererus=Dps,Galan=Dps,Appela=Dps
+entered: 2026-11-21 19:39:44Z  ashbury_kill: 2026-11-21 19:41:54Z
+1 rows_y_gt_2163_before_kill: 0
+1 at5572_enter_before_kill: 0
+2 door_cut_224824_before_kill (unit, via, path_type, n, max cut_y):
+   Appela | 0 | path | 4 | 1 | 2156.6
+   Bertren | 0 | path | 4 | 1 | 2158.0
+   Cererus | 0 | path | 4 | 1 | 2156.5
+   Galan | 0 | path | 4 | 1 | 2156.6
+   Sarsam | 0 | path | 4 | 7 | 2158.0
+2 door_cut_other_doors_before_kill: 
+3 formation_skip_before_kill: 0
+4 per_pull: 8,2,6,4,1,2,0
+5 door_cut_224824_after_kill: 0
+5 first_at5572_enter_after_kill: 2026-11-21 19:42:06
+== Party-0-000000000004
+members: Korban,Waylen,Sccjgztvria,Clement,Johan
+roles: Korban=Dps,Waylen=Dps,Sccjgztvria=Dps,Clement=Tank,Johan=Healer
+entered: 2026-11-21 19:46:09Z  ashbury_kill: 2026-11-21 19:48:15Z
+1 rows_y_gt_2163_before_kill: 0
+1 at5572_enter_before_kill: 0
+2 door_cut_224824_before_kill (unit, via, path_type, n, max cut_y):
+   Clement | 0 | path | 4 | 5 | 2158.0
+   Sccjgztvria | 0 | path | 4 | 1 | 2157.4
+   Waylen | 0 | path | 4 | 1 | 2156.7
+2 door_cut_other_doors_before_kill: 
+3 formation_skip_before_kill: 0
+4 per_pull: 6,2,0,6,0,6,1,0
+5 door_cut_224824_after_kill: 0
+5 first_at5572_enter_after_kill: 2026-11-21 19:48:27
+== tankless finder groups (Cayden seated as tank, LFG teleport refused from map 609): Party-0-000000000005,Party-0-000000000006,Party-0-000000000007,Party-0-000000000008,Party-0-000000000009,Party-0-00000000000A,Party-0-00000000000B,Party-0-00000000000C,Party-0-00000000000D,Party-0-00000000000E
+== Travel.door rows by door and via: 
+224816 | 18935 | cut | path | 21
+224824 | 18895 | cut | path | 34
+== pooled per pull over 4 parties (n=35): [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 6, 8] median=2 worst=8
+== baseline (Party-0-000000000001/02, i1107 runs) n=15: median=3 worst=11
