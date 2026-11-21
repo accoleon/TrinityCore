@@ -4998,8 +4998,9 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
             GuideEv("cursor", "fast_forward", bot, state).Str("kind", "cannot_reward").UInt("quest", questId).UInt("status", uint32(bot->GetQuestStatus(questId))).Emit();
     }
 
-    // The start's Spells (the quests' reward display spells RewardQuest does not cast, e.g. the
-    // Evoker 448896 that teaches Fire Breath and Emerald Blossom) are cast on the bot itself.
+    // The start's Spells teach what the quests' own rewards do not (RewardQuest casts a quest's
+    // display spell only when it has no reward spell: Evoker 64872 never teaches Fire Breath), e.g.
+    // the Evoker 448896 that teaches Disintegrate, Deep Breath, Emerald Blossom, Fire Breath, Hover.
     std::string spellsCast;
     for (uint32 spellId : start->Spells)
     {
