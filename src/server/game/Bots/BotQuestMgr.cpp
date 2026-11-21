@@ -11329,6 +11329,7 @@ namespace
     constexpr uint32 BOARD_MOUNT_TRIES = 8;
     constexpr float TAKEOFF_OUT_YD = 25.0f;         // the take-off flies this far out from the transport's centre line
     constexpr float TAKEOFF_UP_YD = 10.0f;
+    constexpr float TAKEOFF_CLEAR_YD = 12.0f;       // item 1109: the take-off ends this far outside the transport model's side
     constexpr uint32 TAKEOFF_HOLD_MS = 5000;
 }
 
@@ -11475,20 +11476,40 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
         ridden->RemovePassenger(bot);
         b.Boarded = false;
         b.Transport.Clear();
-        // Out from the transport's centre line, and up: clear of its hull before the next leg is planned.
-        float dx = bx - ship.GetPositionX(), dy = by - ship.GetPositionY();
-        float const d = std::hypot(dx, dy);
-        if (d < 1.0f)
+        // Item 1109: out sideways past the transport model's bounds (its GameObjectDisplayInfo GeoBox, in the transport's
+        // frame) on the bot's side of the deck, and up. The model is in the map's dynamic tree, so a take-off point still
+        // under the hull (The Skybreaker's box runs x -110..64, y -50..50: 25 yd astern of Chief Engineer Boltwrench's
+        // stern spot is x -70) is covered sky to the flight planner, and every heading of its covered exit is refused.
+        // Without display data: out from the transport's centre line, as before.
+        G3D::Vector3 out;
+        char const* takeoffRule = "centre_line";
+        GameObjectDisplayInfoEntry const* const box = t ? sGameObjectDisplayInfoStore.LookupEntry(t->GetGOInfo()->displayId) : nullptr;
+        if (box)
         {
-            dx = std::cos(ship.GetOrientation() + float(M_PI) / 2.0f);
-            dy = std::sin(ship.GetOrientation() + float(M_PI) / 2.0f);
+            float const side = local.GetPositionY() < 0.0f ? -1.0f : 1.0f;
+            float const half = (side > 0.0f ? box->GeoBoxMax.Y : -box->GeoBoxMin.Y) * t->GetObjectScale();
+            Position const outLocal(local.GetPositionX(), side * (std::max(half, std::fabs(local.GetPositionY())) + TAKEOFF_CLEAR_YD),
+                local.GetPositionZ() + TAKEOFF_UP_YD);
+            Position const w = t->GetPositionWithOffset(outLocal);
+            out = G3D::Vector3(w.GetPositionX(), w.GetPositionY(), w.GetPositionZ());
+            takeoffRule = "model_box";
         }
         else
         {
-            dx /= d;
-            dy /= d;
+            float dx = bx - ship.GetPositionX(), dy = by - ship.GetPositionY();
+            float const d = std::hypot(dx, dy);
+            if (d < 1.0f)
+            {
+                dx = std::cos(ship.GetOrientation() + float(M_PI) / 2.0f);
+                dy = std::sin(ship.GetOrientation() + float(M_PI) / 2.0f);
+            }
+            else
+            {
+                dx /= d;
+                dy /= d;
+            }
+            out = G3D::Vector3(bx + dx * TAKEOFF_OUT_YD, by + dy * TAKEOFF_OUT_YD, bz + TAKEOFF_UP_YD);
         }
-        G3D::Vector3 const out(bx + dx * TAKEOFF_OUT_YD, by + dy * TAKEOFF_OUT_YD, bz + TAKEOFF_UP_YD);
         if (flies)
         {
             bot->AddUnitMovementFlag(MOVEMENTFLAG_FLYING);
@@ -11509,7 +11530,7 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
             .Real("x", bx).Real("y", by).Real("z", bz).Real("ship_x", ship.GetPositionX()).Real("ship_y", ship.GetPositionY())
             .Real("ship_z", ship.GetPositionZ()).Real("ship_o", ship.GetOrientation()).Real("local_x", local.GetPositionX())
             .Real("local_y", local.GetPositionY()).Real("local_z", local.GetPositionZ()).Bool("mounted", bot->IsMounted())
-            .Bool("flies", flies).Real("takeoff_x", out.x).Real("takeoff_y", out.y).Real("takeoff_z", out.z)
+            .Bool("flies", flies).Str("takeoff_rule", takeoffRule).Real("takeoff_x", out.x).Real("takeoff_y", out.y).Real("takeoff_z", out.z)
             .Real("next_x", step.WorldX).Real("next_y", step.WorldY).Emit();
         state.TravelStartedStep = UINT32_MAX;
         state.TravelCheckStep = UINT32_MAX;
