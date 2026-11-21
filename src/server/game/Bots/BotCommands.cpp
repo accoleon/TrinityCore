@@ -85,6 +85,7 @@ EndScriptData */
 #include "StringConvert.h"
 #include "StringFormat.h"
 #include "TerrainMgr.h"
+#include "Transport.h"
 #include "Util.h"
 #include "World.h"
 #include "WorldSession.h"
@@ -3369,6 +3370,19 @@ public:
                 uint32(bot->HasUnitMovementFlag(MOVEMENTFLAG_FALLING_FAR)), uint32(bot->HasUnitState(UNIT_STATE_JUMPING)),
                 bot->movespline->Finalized() ? "finalized" : "live", uint32(bot->movespline->isFalling()),
                 uint32(bot->GetUnitMovementFlags()));
+            // Item 1109: the transport the bot rides (its frame offset and the transport's live position), or none.
+            if (TransportBase* const ridden = bot->GetTransport())
+            {
+                Transport const* const tr = map->GetTransport(ridden->GetTransportGUID());
+                Position const& local = bot->m_movementInfo.transport.pos;
+                handler->SendSysMessage(Trinity::StringFormat("  transport: {} entry {} counter {} spawn map {}; local ({:.2f}, {:.2f}, {:.2f}, {:.2f}); ship ({:.2f}, {:.2f}, {:.2f}, {:.3f}); server ms {}",
+                    tr ? tr->GetName() : std::string("?"), tr ? tr->GetEntry() : 0u, ridden->GetTransportGUID().GetCounter(),
+                    tr ? tr->GetMapIdForSpawning() : -1, local.GetPositionX(), local.GetPositionY(), local.GetPositionZ(), local.GetOrientation(),
+                    tr ? tr->GetPositionX() : 0.0f, tr ? tr->GetPositionY() : 0.0f, tr ? tr->GetPositionZ() : 0.0f, tr ? tr->GetOrientation() : 0.0f,
+                    getMSTime()));
+            }
+            else
+                handler->PSendSysMessage("  transport: none; server ms %u", getMSTime());
             uint32 meshMapId = 0;
             if (dtNavMeshQuery const* query = BotSteer::NavQuery(map, bot->GetPhaseShift(), x, y, &meshMapId))
             {
