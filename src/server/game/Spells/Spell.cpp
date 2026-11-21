@@ -2804,6 +2804,30 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
     if (SpellMissInfo const coreMiss = missInfo != SPELL_MISS_NONE ? missInfo : MissCondition; coreMiss != SPELL_MISS_NONE)
         sBotRotationMgr->NoteSpellMiss(spell->m_caster, TargetGUID, spell->m_spellInfo->Id, coreMiss);
 
+    // Item 1142: a harmful spell that does not land on a bot (miss / dodge / parry / resist / immune / evade / a
+    // complete block / a reflect) is its `Combat.damage.taken` row with the outcome and zero amounts; a landed
+    // spell (a partial block included) reaches `Unit::DealSpellDamage`, which writes the row.
+    if (_spellHitTarget != unit && unit != spell->m_caster && !spell->m_spellInfo->IsPositive() && BotAI::HitTraceOn(unit))
+    {
+        SpellMissInfo const avoided = missInfo != SPELL_MISS_NONE ? missInfo : MissCondition;
+        char const* outcome = "miss";
+        switch (avoided)
+        {
+            case SPELL_MISS_RESIST: outcome = "resist"; break;
+            case SPELL_MISS_DODGE: outcome = "dodge"; break;
+            case SPELL_MISS_PARRY: outcome = "parry"; break;
+            case SPELL_MISS_BLOCK: outcome = "block"; break;
+            case SPELL_MISS_EVADE: outcome = "evade"; break;
+            case SPELL_MISS_IMMUNE:
+            case SPELL_MISS_IMMUNE2: outcome = "immune"; break;
+            case SPELL_MISS_DEFLECT: outcome = "deflect"; break;
+            case SPELL_MISS_ABSORB: outcome = "absorb"; break;
+            case SPELL_MISS_REFLECT: outcome = "reflect"; break;
+            default: break;
+        }
+        BotAI::NoteDamageAvoided(spell->m_caster->ToUnit(), unit, spell->m_spellInfo, "spell", outcome);
+    }
+
     spell->CallScriptOnHitHandlers();
 
     // scripts can modify damage/healing for current target, save them

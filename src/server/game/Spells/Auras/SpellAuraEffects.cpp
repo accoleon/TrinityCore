@@ -5869,6 +5869,7 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
 
     if (target->IsImmunedToDamage(caster, GetSpellInfo(), &GetSpellEffectInfo()))
     {
+        BotAI::NoteDamageAvoided(caster, target, GetSpellInfo(), "periodic", "immune");   // item 1142
         SendTickImmune(target, caster);
         return;
     }
@@ -5877,7 +5878,10 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
     // dynobj auras must always have a caster
     if (GetSpellEffectInfo().IsEffect(SPELL_EFFECT_PERSISTENT_AREA_AURA) &&
         ASSERT_NOTNULL(caster)->SpellHitResult(target, GetSpellInfo(), false, true) != SPELL_MISS_NONE)
+    {
+        BotAI::NoteDamageAvoided(caster, target, GetSpellInfo(), "periodic", "miss");   // item 1142
         return;
+    }
 
     CleanDamage cleanDamage = CleanDamage(0, 0, BASE_ATTACK, MELEE_HIT_NORMAL);
 
@@ -5940,6 +5944,7 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
         damage = Unit::SpellCriticalDamageBonus(caster, m_spellInfo, damage, target);
 
     // Calculate armor mitigation
+    uint32 const botPreArmor = damage;   // item 1142: the tick before armor
     if (Unit::IsDamageReducedByArmor(GetSpellInfo()->GetSchoolMask(), GetSpellInfo()))
     {
         uint32 damageReducedArmor = Unit::CalcArmorReducedDamage(caster, target, damage, GetSpellInfo(), GetSpellInfo()->GetAttackType(), GetBase()->GetCasterLevel());
@@ -5990,6 +5995,18 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
 
     // Item 1033: the tick credited to its cast, before absorbs (what a shield has to soak).
     sBotHealPredict->OnEnemyDamage(caster, target, GetSpellInfo(), int32(DOT), uint64(damage) + absorb);
+    if (BotAI::HitTraceOn(target))   // item 1142
+    {
+        BotHitTrace trace;
+        trace.outcome = crit ? "crit" : "normal";
+        trace.beforeMitigation = botPreArmor;
+        trace.armorMitigated = cleanDamage.mitigated_damage;
+        trace.afterArmor = uint32(dmg);
+        trace.absorbed = absorb;
+        trace.resisted = resist;
+        trace.absorbs = damageInfo.TakeBotAbsorbs();
+        BotAI::HitArm(target, std::move(trace));
+    }
     Unit::DealDamage(caster, target, damage, &cleanDamage, DOT, GetSpellInfo()->GetSchoolMask(), GetSpellInfo(), true);
 
     Unit::ProcSkillsAndAuras(caster, target, procAttacker, procVictim, PROC_SPELL_TYPE_DAMAGE, PROC_SPELL_PHASE_HIT, hitMask, nullptr, &damageInfo, nullptr);
@@ -6004,6 +6021,7 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
 
     if (target->IsImmunedToDamage(caster, GetSpellInfo(), &GetSpellEffectInfo()))
     {
+        BotAI::NoteDamageAvoided(caster, target, GetSpellInfo(), "periodic", "immune");   // item 1142
         SendTickImmune(target, caster);
         return;
     }
@@ -6011,7 +6029,10 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
     // dynobj auras must always have a caster
     if (GetSpellEffectInfo().IsEffect(SPELL_EFFECT_PERSISTENT_AREA_AURA) &&
         ASSERT_NOTNULL(caster)->SpellHitResult(target, GetSpellInfo(), false, true) != SPELL_MISS_NONE)
+    {
+        BotAI::NoteDamageAvoided(caster, target, GetSpellInfo(), "periodic", "miss");   // item 1142
         return;
+    }
 
     CleanDamage cleanDamage = CleanDamage(0, 0, GetSpellInfo()->GetAttackType(), MELEE_HIT_NORMAL);
 
@@ -6029,6 +6050,7 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
         damage = Unit::SpellCriticalDamageBonus(caster, m_spellInfo, damage, target);
 
     // Calculate armor mitigation
+    uint32 const botPreArmor = damage;   // item 1142: the tick before armor
     if (Unit::IsDamageReducedByArmor(GetSpellInfo()->GetSchoolMask(), GetSpellInfo()))
     {
         uint32 damageReducedArmor = Unit::CalcArmorReducedDamage(caster, target, damage, GetSpellInfo(), GetSpellInfo()->GetAttackType(), GetBase()->GetCasterLevel());
@@ -6082,6 +6104,18 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
         sBotCombatMetrics->OnSpellHit(caster, target, GetId(), damage, absorb, resist, 0, crit, "periodic");
 
     sBotHealPredict->OnEnemyDamage(caster, target, GetSpellInfo(), int32(DOT), uint64(damage) + absorb);
+    if (BotAI::HitTraceOn(target))   // item 1142
+    {
+        BotHitTrace trace;
+        trace.outcome = crit ? "crit" : "normal";
+        trace.beforeMitigation = botPreArmor;
+        trace.armorMitigated = cleanDamage.mitigated_damage;
+        trace.afterArmor = uint32(dmg);
+        trace.absorbed = absorb;
+        trace.resisted = resist;
+        trace.absorbs = damageInfo.TakeBotAbsorbs();
+        BotAI::HitArm(target, std::move(trace));
+    }
     int32 new_damage = Unit::DealDamage(caster, target, damage, &cleanDamage, DOT, GetSpellInfo()->GetSchoolMask(), GetSpellInfo(), false);
     Unit::ProcSkillsAndAuras(caster, target, procAttacker, procVictim, PROC_SPELL_TYPE_DAMAGE, PROC_SPELL_PHASE_HIT, hitMask, nullptr, &damageInfo, nullptr);
 

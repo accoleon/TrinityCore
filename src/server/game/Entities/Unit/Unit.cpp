@@ -845,6 +845,11 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
 
 /*static*/ uint32 Unit::DealDamage(Unit* attacker, Unit* victim, uint32 damage, CleanDamage const* cleanDamage, DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellInfo const* spellProto, bool durabilityLoss)
 {
+    // Item 1142: the `Combat.damage.taken` row of a hit on a bot. Written at the point the applied amount is final
+    // below; every early return in between is covered by the scope's destructor (zero health removed). With
+    // `Bot.EventLog.HealAmounts` off, or a victim that is not a bot, this is one bool read.
+    BotDamageTakenScope botHit(attacker, victim, uint32(damagetype), uint32(damageSchoolMask), spellProto, cleanDamage, damage);
+
     uint32 damageDone = damage;
     uint32 damageTaken = damage;
     if (attacker)
@@ -1069,6 +1074,8 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
 
                 skipSettingDeathState = true;
 
+                botHit.NoteOverkillAbsorb(base->GetId(), currentAbsorb);
+
                 if (currentAbsorb)
                 {
                     WorldPackets::CombatLog::SpellAbsorbLog absorbLog;
@@ -1099,6 +1106,9 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
         sBotCombatMetrics->OnDamage(attacker, victim, killed ? health : damageTaken, damagetype, spellProto);
     // Item 1130: a healer-spec bot's hit, the same applied amount (`Combat.damage.done`).
     BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed);
+    // Item 1142: a bot victim's row, the same applied amount; a kill's overkill is the part above the remaining health.
+    if (botHit.On())
+        botHit.Emit(killed ? health : damageTaken, killed, killed && damageTaken > health ? damageTaken - health : 0, killed ? 0 : health - damageTaken);
 
     // The healer's projected-health window (`Bot.Heal.PredictMs`, item 766): the same applied
     // amount, for a player victim. With the key at 0 this is one bool read.
@@ -1257,11 +1267,21 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
 
     SpellSchoolMask damageSchoolMask = SpellSchoolMask(damageInfo->schoolMask);
 
+    // Item 1142: the hit before armor (`Combat.damage.taken`).
+    damageInfo->botPreArmor = uint32(damage);
+    damageInfo->botArmor = 0;
+    damageInfo->botAfterArmor = 0;
+    damageInfo->botAbsorbs.clear();
+
     // Spells with SPELL_ATTR4_IGNORE_DAMAGE_TAKEN_MODIFIERS ignore resilience because their damage is based off another spell's damage.
     if (!spellInfo->HasAttribute(SPELL_ATTR4_IGNORE_DAMAGE_TAKEN_MODIFIERS))
     {
         if (Unit::IsDamageReducedByArmor(damageSchoolMask, spellInfo))
-            damage = Unit::CalcArmorReducedDamage(damageInfo->attacker, victim, damage, spellInfo, attackType);
+        {
+            uint32 const armored = Unit::CalcArmorReducedDamage(damageInfo->attacker, victim, damage, spellInfo, attackType);
+            damageInfo->botArmor = uint32(damage) > armored ? uint32(damage) - armored : 0;
+            damage = armored;
+        }
 
         // Per-school calc
         switch (spellInfo->DmgClass)
@@ -1342,10 +1362,12 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
 
     damageInfo->damage = damage;
     damageInfo->originalDamage = damage;
+    damageInfo->botAfterArmor = uint32(damage) + damageInfo->blocked;
     DamageInfo dmgInfo(*damageInfo, SPELL_DIRECT_DAMAGE, BASE_ATTACK, PROC_HIT_NONE);
     Unit::CalcAbsorbResist(dmgInfo, spell);
     damageInfo->absorb = dmgInfo.GetAbsorb();
     damageInfo->resist = dmgInfo.GetResist();
+    damageInfo->botAbsorbs = dmgInfo.TakeBotAbsorbs();
 
     if (damageInfo->absorb)
         damageInfo->HitInfo |= (damageInfo->damage - damageInfo->absorb == 0 ? HITINFO_FULL_ABSORB : HITINFO_PARTIAL_ABSORB);
@@ -1378,6 +1400,21 @@ void Unit::DealSpellDamage(SpellNonMeleeDamage const* damageInfo, bool durabilit
         sBotCombatMetrics->OnSpellHit(this, victim, damageInfo->Spell->Id, damageInfo->damage, damageInfo->absorb,
             damageInfo->resist, damageInfo->blocked, (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT) != 0, "dmg");
 
+    // Item 1142: a bot victim's `Combat.damage.taken` row gets the spell's own account of the hit.
+    if (BotAI::HitTraceOn(victim))
+    {
+        BotHitTrace trace;
+        trace.outcome = damageInfo->blocked ? "block" : (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT) ? "crit" : "normal";
+        trace.beforeMitigation = damageInfo->botPreArmor;
+        trace.armorMitigated = damageInfo->botArmor;
+        trace.afterArmor = damageInfo->botAfterArmor;
+        trace.absorbed = damageInfo->absorb;
+        trace.blocked = damageInfo->blocked;
+        trace.resisted = damageInfo->resist;
+        trace.absorbs = std::move(damageInfo->botAbsorbs);
+        BotAI::HitArm(victim, std::move(trace));
+    }
+
     // Call default DealDamage
     CleanDamage cleanDamage(damageInfo->cleanDamage, damageInfo->absorb, BASE_ATTACK, MELEE_HIT_NORMAL);
     Unit::DealDamage(this, victim, damageInfo->damage, &cleanDamage, SPELL_DIRECT_DAMAGE, SpellSchoolMask(damageInfo->schoolMask), damageInfo->Spell, durabilityLoss);
@@ -1405,6 +1442,10 @@ void Unit::CalculateMeleeDamage(Unit* victim, CalcDamageInfo* damageInfo, Weapon
     damageInfo->ProcVictim       = PROC_FLAG_NONE;
     damageInfo->CleanDamage      = 0;
     damageInfo->HitOutCome       = MELEE_HIT_EVADE;
+    damageInfo->BotPreArmor      = 0;
+    damageInfo->BotArmor         = 0;
+    damageInfo->BotAfterArmor    = 0;
+    damageInfo->BotAbsorbs.clear();
 
     if (!victim)
         return;
@@ -1449,10 +1490,12 @@ void Unit::CalculateMeleeDamage(Unit* victim, CalcDamageInfo* damageInfo, Weapon
     sScriptMgr->ModifyMeleeDamage(damageInfo->Target, damageInfo->Attacker, damage);
 
     // Calculate armor reduction
+    damageInfo->BotPreArmor = damage;
     if (Unit::IsDamageReducedByArmor(SpellSchoolMask(damageInfo->DamageSchoolMask)))
     {
         damageInfo->Damage = Unit::CalcArmorReducedDamage(damageInfo->Attacker, damageInfo->Target, damage, nullptr, damageInfo->AttackType);
         damageInfo->CleanDamage += damage - damageInfo->Damage;
+        damageInfo->BotArmor = damage > damageInfo->Damage ? damage - damageInfo->Damage : 0;
     }
     else
         damageInfo->Damage = damage;
@@ -1564,6 +1607,9 @@ void Unit::CalculateMeleeDamage(Unit* victim, CalcDamageInfo* damageInfo, Weapon
     damageInfo->CleanDamage += resilienceReduction;
     damageInfo->OriginalDamage -= resilienceReduction;
 
+    // Item 1142: the hit after armor, outcome and block (block added back): what absorb and resist work on.
+    damageInfo->BotAfterArmor = damageInfo->Damage + damageInfo->Blocked;
+
     // Calculate absorb resist
     if (int32(damageInfo->Damage) > 0)
     {
@@ -1573,6 +1619,7 @@ void Unit::CalculateMeleeDamage(Unit* victim, CalcDamageInfo* damageInfo, Weapon
         Unit::CalcAbsorbResist(dmgInfo);
         damageInfo->Absorb = dmgInfo.GetAbsorb();
         damageInfo->Resist = dmgInfo.GetResist();
+        damageInfo->BotAbsorbs = dmgInfo.TakeBotAbsorbs();
 
         if (damageInfo->Absorb)
             damageInfo->HitInfo |= (damageInfo->Damage - damageInfo->Absorb == 0 ? HITINFO_FULL_ABSORB : HITINFO_PARTIAL_ABSORB);
@@ -1624,6 +1671,43 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
                 victim->setAttackTimer(BASE_ATTACK, uint32(basetime));
             }
         }
+    }
+
+    // Item 1142: a bot victim's `Combat.damage.taken` row gets the swing's own account of the hit. An avoided swing
+    // (miss / dodge / parry / evade / immune) writes its outcome with zero amounts.
+    if (BotAI::HitTraceOn(victim))
+    {
+        BotHitTrace trace;
+        bool const avoided = damageInfo->TargetState == VICTIMSTATE_IS_IMMUNE || damageInfo->HitOutCome == MELEE_HIT_EVADE
+            || damageInfo->HitOutCome == MELEE_HIT_MISS || damageInfo->HitOutCome == MELEE_HIT_PARRY || damageInfo->HitOutCome == MELEE_HIT_DODGE;
+        if (damageInfo->TargetState == VICTIMSTATE_IS_IMMUNE)
+            trace.outcome = "immune";
+        else
+        {
+            switch (damageInfo->HitOutCome)
+            {
+                case MELEE_HIT_EVADE: trace.outcome = "evade"; break;
+                case MELEE_HIT_MISS: trace.outcome = "miss"; break;
+                case MELEE_HIT_PARRY: trace.outcome = "parry"; break;
+                case MELEE_HIT_DODGE: trace.outcome = "dodge"; break;
+                case MELEE_HIT_BLOCK: trace.outcome = "block"; break;
+                case MELEE_HIT_CRIT: trace.outcome = "crit"; break;
+                case MELEE_HIT_GLANCING: trace.outcome = "glancing"; break;
+                case MELEE_HIT_CRUSHING: trace.outcome = "crushing"; break;
+                default: trace.outcome = "normal"; break;
+            }
+        }
+        if (!avoided)
+        {
+            trace.beforeMitigation = damageInfo->BotPreArmor;
+            trace.armorMitigated = damageInfo->BotArmor;
+            trace.afterArmor = damageInfo->BotAfterArmor;
+            trace.absorbed = damageInfo->Absorb;
+            trace.blocked = damageInfo->Blocked;
+            trace.resisted = damageInfo->Resist;
+            trace.absorbs = std::move(damageInfo->BotAbsorbs);
+        }
+        BotAI::HitArm(victim, std::move(trace));
     }
 
     // Call default DealDamage
@@ -1933,6 +2017,10 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
     if (!damageInfo.GetVictim() || !damageInfo.GetVictim()->IsAlive() || !damageInfo.GetDamage())
         return;
 
+    // Item 1142: for a bot victim, each absorbing aura's part is the drop in the hit's damage across that aura's
+    // handling (a scripted handler that absorbs itself, like Stagger 115069, included).
+    bool const botTrace = BotAI::HitTraceOn(damageInfo.GetVictim());
+
     uint32 resistedDamage = Unit::CalcSpellResistedDamage(damageInfo.GetAttacker(), damageInfo.GetVictim(), damageInfo.GetDamage(), damageInfo.GetSchoolMask(), damageInfo.GetSpellInfo());
 
     // Ignore Absorption Auras
@@ -1964,6 +2052,8 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
             continue;
         if (!(absorbAurEff->GetMiscValue() & damageInfo.GetSchoolMask()))
             continue;
+
+        uint32 const botDamageBefore = damageInfo.GetDamage();
 
         // get amount which can be still absorbed by the aura
         int32 currentAbsorb = absorbAurEff->GetAmountAsInt();
@@ -2005,6 +2095,9 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
         if (!absorbAurEff->GetSpellInfo()->HasAttribute(SPELL_ATTR6_ABSORB_CANNOT_BE_IGNORE))
             damageInfo.ModifyDamage(absorbIgnoringDamage);
 
+        if (botTrace && botDamageBefore > damageInfo.GetDamage())
+            damageInfo.NoteBotAbsorb(absorbAurEff->GetId(), botDamageBefore - damageInfo.GetDamage());
+
         if (currentAbsorb)
         {
             WorldPackets::CombatLog::SpellAbsorbLog absorbLog;
@@ -2043,6 +2136,8 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
 
             if (hammerAbsorb)
             {
+                if (botTrace)
+                    damageInfo.NoteBotAbsorb(SPELL_PALADIN_BLESSED_HAMMER_DAMAGE, uint32(hammerAbsorb));
                 hammerEff->ChangeAmount(hammerEff->GetAmount() - hammerAbsorb);
 
                 WorldPackets::CombatLog::SpellAbsorbLog absorbLog;
@@ -2079,6 +2174,8 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
         // check damage school mask
         if (!(absorbAurEff->GetMiscValue() & damageInfo.GetSchoolMask()))
             continue;
+
+        uint32 const botDamageBefore = damageInfo.GetDamage();
 
         // get amount which can be still absorbed by the aura
         int32 currentAbsorb = absorbAurEff->GetAmountAsInt();
@@ -2129,6 +2226,9 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
         if (!absorbAurEff->GetSpellInfo()->HasAttribute(SPELL_ATTR6_ABSORB_CANNOT_BE_IGNORE))
             damageInfo.ModifyDamage(absorbIgnoringDamage);
 
+        if (botTrace && botDamageBefore > damageInfo.GetDamage())
+            damageInfo.NoteBotAbsorb(absorbAurEff->GetId(), botDamageBefore - damageInfo.GetDamage());
+
         if (currentAbsorb)
         {
             WorldPackets::CombatLog::SpellAbsorbLog absorbLog;
@@ -2174,6 +2274,8 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
             splitDamage = RoundToInterval(splitDamage, uint32(0), uint32(damageInfo.GetDamage()));
 
             damageInfo.AbsorbDamage(splitDamage);
+            if (botTrace && splitDamage)
+                damageInfo.NoteBotAbsorb((*itr)->GetId(), splitDamage);
 
             // check if caster is immune to damage
             if (caster->IsImmunedToDamage(damageInfo.GetSchoolMask()))

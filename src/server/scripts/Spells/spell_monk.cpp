@@ -23,6 +23,7 @@
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotAI.h"
 #include "DB2Stores.h"
 #include "Group.h"
 #include "Log.h"
@@ -675,6 +676,15 @@ Aura* FindExistingStaggerEffect(Unit* unit, Aura const* except = nullptr)
 static constexpr SpellEffIndex AuraStaggerEffectTick = EFFECT_0;
 static constexpr SpellEffIndex AuraStaggerEffectTotal = EFFECT_1;
 
+// Item 1142: a removal of a Light/Moderate/Heavy Stagger aura that moves the pool on (a tier change re-adds it at once,
+// Purifying Brew writes its own `Combat.damage.stagger_cleared` row) is not a loss of the pool.
+thread_local int32 t_staggerPoolHandled = 0;
+struct StaggerPoolHandledScope
+{
+    StaggerPoolHandledScope() { ++t_staggerPoolHandled; }
+    ~StaggerPoolHandledScope() { --t_staggerPoolHandled; }
+};
+
 uint32 GetStaggerSpellId(Unit const* unit, SpellEffectValue amount)
 {
     constexpr double StaggerHeavy = 0.6;
@@ -703,6 +713,7 @@ void SetStaggerPool(Unit* unit, Aura* stagger, SpellEffectValue newTotal, Option
 
     if (newTotal <= 0.0)
     {
+        StaggerPoolHandledScope handled;
         unit->RemoveAura(stagger);
         return;
     }
@@ -823,6 +834,7 @@ private:
             else
             {
                 // amount changed the stagger type so we need to change the stagger amount (e.g. from medium to light)
+                StaggerPoolHandledScope handled;
                 GetTarget()->RemoveAura(auraStagger);
                 AddNewStagger(target, spellId, newAmount);
             }
@@ -910,6 +922,12 @@ class spell_monk_stagger_debuff_aura : public AuraScript
         if (FindExistingStaggerEffect(GetTarget(), GetAura()))
             return;
 
+        // Item 1142: the pool this aura still held is lost with it (it ran out its duration, was dispelled, or the monk died)
+        if (!t_staggerPoolHandled)
+            if (AuraEffect const* totalEffect = GetAura()->GetEffect(AuraStaggerEffectTotal))
+                if (totalEffect->GetAmount() > 0.0)
+                    BotAI::NoteStaggerCleared(GetTarget(), 0, totalEffect->GetAmount(), totalEffect->GetAmount(), 0.0);
+
         // Remove damage aura
         GetTarget()->RemoveAura(SPELL_MONK_STAGGER_DAMAGE_AURA);
     }
@@ -977,6 +995,8 @@ class spell_monk_purifying_brew : public SpellScript
 
         uint32 const tierBefore = stagger->GetId();
         SetStaggerPool(caster, stagger, newTotal, tickAfter);
+
+        BotAI::NoteStaggerCleared(caster, GetSpellInfo()->Id, cleared, total, newTotal);   // item 1142
 
         Aura const* after = FindExistingStaggerEffect(caster);
         TC_LOG_DEBUG("spells.monk", "Purifying Brew 119582: {} cleared {:.0f} ({}% of the pool, minimum {}% of max health {}): pool {:.0f} -> {:.0f}, tick {:.0f} -> {:.0f}, stagger {} -> {}",
