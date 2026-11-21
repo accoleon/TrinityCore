@@ -6,5 +6,6 @@ db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId = 263725 AND SpellFamily
 db world "SELECT COUNT(*) FROM spell_linked_spell WHERE spell_trigger = -5143 AND spell_effect = -36032" == 0
 db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'native' AND spec_id = 62 AND rotation LIKE '%has_aura(263725)%' AND rotation LIKE '%power(16) >= max_power(16)%'" == 1
 log Server.log "Spell 5143 \[EffectIndex: [0-9]\] does not have triggered spell" == 0
+log Server.log "Spell 79684 \[EffectIndex: [0-9]\] does not have triggered spell" == 0
 log Server.log "does not have triggered spell" >= 0
 log Server.log "spell_mage_(clearcasting|arcane_missiles|arcane_missiles_damage|arcane_blast).*(not|invalid|failed)" == 0
