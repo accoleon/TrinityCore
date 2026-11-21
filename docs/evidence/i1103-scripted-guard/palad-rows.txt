@@ -1,0 +1,17 @@
+11-20 20:42:29.100 Guide.interact.use {"step": 77, "entry": 553848, "guid": "GameObject-0-1-2858-0-553848-000000000F", "quest": 86848, "result": "used", "kind": "spawnless_monster", "gameobject": 553848, "name": "Staff of Disintegration"}
+11-20 20:42:29.103 Guide.interact.use {"step": 77, "entry": 553848, "guid": "GameObject-0-1-2858-0-553848-000000000F", "quest": 86848, "result": "credited", "kind": "scripted_objective", "gameobject": 553848, "total_from": 0, "total_to": 1}
+11-20 20:42:29.350 Guide.quest.objective {"step": 77, "quest": 86848, "objective": 459702, "objective_type": 0, "object": 240919, "from": 0, "to": 1, "required": 7}
+11-20 20:42:29.350 Guide.interact.use {"step": 77, "entry": 553848, "guid": "GameObject-0-1-2858-0-553848-000000000F", "quest": 86848, "result": "used", "kind": "spawnless_monster", "gameobject": 553848, "name": "Staff of Disintegration"}
+11-20 20:42:29.350 Guide.interact.use {"step": 77, "entry": 553848, "guid": "GameObject-0-1-2858-0-553848-000000000F", "quest": 86848, "result": "holding", "kind": "click_credit_wait", "gameobject": 553848, "wait_ms": 12000}
+11-20 20:42:41.436 Guide.interact.use {"step": 77, "entry": 553848, "guid": "GameObject-0-1-2858-0-553848-000000000F", "quest": 86848, "result": "used", "kind": "spawnless_monster", "gameobject": 553848, "name": "Staff of Disintegration"}
+11-20 20:42:41.436 Guide.interact.use {"step": 77, "entry": 553848, "guid": "GameObject-0-1-2858-0-553848-000000000F", "quest": 86848, "result": "gave_up", "kind": "gameobject_objective", "reason": "objective_not_credited", "gameobject": 553848, "script_refused": "script did not grant the credit"}
+11-20 20:44:16.009 Guide.quest.objective {"step": 77, "quest": 86848, "objective": 459702, "objective_type": 0, "object": 240919, "from": 1, "to": 2, "required": 7}
+11-20 20:44:59.462 Guide.interact.use {"step": 77, "entry": 553848, "guid": "GameObject-0-1-2858-0-553848-000000000F", "quest": 86848, "result": "used", "kind": "spawnless_monster", "gameobject": 553848, "name": "Staff of Disintegration"}
+11-20 20:44:59.463 Guide.interact.use {"step": 77, "entry": 553848, "guid": "GameObject-0-1-2858-0-553848-000000000F", "quest": 86848, "result": "credited", "kind": "scripted_objective", "gameobject": 553848, "total_from": 0, "total_to": 1}
+11-20 20:44:59.713 Guide.quest.objective {"step": 77, "quest": 86848, "objective": 459702, "objective_type": 0, "object": 240919, "from": 0, "to": 1, "required": 7}
+11-20 20:44:59.713 Guide.step.done {"guide": "Leveling Guides\\Midnight (80-90)\\Story Campaigns\\Midnight Intro & Campaign (Story Only)", "step": 77, "zygor_step": 43, "ms": 252}
+11-20 20:48:34.167 Guide.quest.objective {"step": 78, "quest": 86848, "objective": 459702, "objective_type": 0, "object": 240919, "from": 1, "to": 2, "required": 7}
+11-20 20:50:44.336 Guide.quest.objective {"step": 78, "quest": 86848, "objective": 459702, "objective_type": 0, "object": 240919, "from": 2, "to": 3, "required": 7}
+Bot 'Palad' gear (spec 70): 11 item(s) in the bags, 7 usable, 0 upgrade(s)
+hands: dual wield no (advisor no), titan grip no
+equipped: 8 slot(s), avg ilvl 48.9, lowest wrists 79 (Algari Competitor's Plate Bracers), bot level 80
