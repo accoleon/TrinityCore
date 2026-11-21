@@ -331,6 +331,60 @@ namespace
     // Consider a movement step complete this close to its destination.
     constexpr float BOT_ARRIVE_RANGE = 3.0f;
 
+    /// Item 1087: an `objective` row that is only a `|goto` coordinate - no objective index, no creature, gameobject or
+    /// item, no instance map, no vehicle leg, not bound (item 484 keeps its own rule).
+    bool IsCoordinateOnlyObjective(BotGuideStep const& step)
+    {
+        return step.Action == BotGuideAction::Objective && !step.Bound && !step.InVehicle && step.ObjectiveIndex < 0
+            && !step.NpcId && !step.GameObjectId && !step.ItemId && !step.InstanceMap && step.HasCoordinate();
+    }
+
+    /// Item 1087: Zygor's completable goto (Goal:IsCompleteable - a goal with `|q` is completable, `|n` never; every
+    /// compiled leveling row of this shape carries `|q` and none `|n`). With `|q <quest>` and no objective number it is
+    /// done when the quest is turned in or by the goto's distance test (GOALTYPES['q'].iscomplete: a quest in the log
+    /// with a non-empty action is "FALLTHROUGH"), never by the quest being complete in the log.
+    bool IsCompletableArrivalRow(BotGuideStep const& step)
+    {
+        return step.QuestId && IsCoordinateOnlyObjective(step);
+    }
+
+    /// Item 1087: the goto distance test of a completable arrival row: within its `< N` radius (Zygor's default goto
+    /// distance, 3 yd, when the guide names none) in 2D, on the point's floor, on the step's map.
+    bool AtArrivalRowPoint(Player* bot, BotGuideStep const& step)
+    {
+        if (step.HasMapId && step.MapId != bot->GetMapId())
+            return false;
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+            return false;
+        float const radius = step.ArriveRadius > 0.0f ? step.ArriveRadius : BOT_ARRIVE_RANGE;
+        return bot->GetExactDist2d(x, y) <= radius && BotTravelMgr::OnTargetFloor(bot, x, y, z);
+    }
+
+    /// Item 1087: the completable arrival row a quest-less coordinate row walks to - a later row of the same guide step
+    /// (`Walk onto the teleport pad |goto ... |n` before `Teleport Upstairs |goto ... < 10 |noway |c |q 12657`), else null.
+    BotGuideStep const* ArrivalRowAfter(BotGuideRoute const& route, uint32 index)
+    {
+        if (index >= route.Steps.size() || route.Steps[index].QuestId || !IsCoordinateOnlyObjective(route.Steps[index]))
+            return nullptr;
+        for (uint32 i = index + 1; i < route.Steps.size() && route.Steps[i].Order == route.Steps[index].Order; ++i)
+            if (IsCompletableArrivalRow(route.Steps[i]))
+                return &route.Steps[i];
+        return nullptr;
+    }
+
+    /// Item 1087: the quest-less coordinate row of the same guide step that walks to completable arrival row \a index
+    /// (the `|n` teleport pad before the `|noway` landing), else null.
+    BotGuideStep const* WalkRowBefore(BotGuideRoute const& route, uint32 index)
+    {
+        if (index >= route.Steps.size())
+            return nullptr;
+        for (uint32 i = index; i-- > 0 && route.Steps[i].Order == route.Steps[index].Order;)
+            if (!route.Steps[i].QuestId && IsCoordinateOnlyObjective(route.Steps[i]))
+                return &route.Steps[i];
+        return nullptr;
+    }
+
     // Is a guide step located on \a mapId one the bot is already on? A bot riding a
     // transport is also on the transport's own map, the map its passengers spawn on:
     // the Horde NPE ship's steps are located in that transport-local frame.
@@ -7781,7 +7835,13 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
             return finished || (IsCollectSourceItemStep(step) && bot->HasItemCount(step.ItemId, SourceItemCollectCount(step), true));
         // An objective step whose `|complete` is a zone change made through a portal at its point is done
         // once the bot is in that zone, not when its quest is complete (FindStepZoneExitCaster).
+        // Item 1087: a completable arrival row (IsCompletableArrivalRow) is done when its quest is turned in or by the
+        // goto distance test - a quest complete in the log does not walk the bot there ("Teleport Upstairs |goto ...
+        // < 10 |noway |c |q 12657" is complete the moment 12657 is accepted). An incomplete quest keeps the old rule:
+        // the step's own action waits at the point for its credit (item 1008).
         case BotGuideAction::Objective:
+            if (status == QUEST_STATUS_COMPLETE && !rewarded && IsCompletableArrivalRow(step))
+                return AtArrivalRowPoint(bot, step) && !FindStepZoneExitCaster(bot, step);
             return finished && !FindStepZoneExitCaster(bot, step);
         case BotGuideAction::Kill:
         case BotGuideAction::Mob:
@@ -7867,7 +7927,11 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
             lastQuest = sideQuest;
 
         uint32 const questId = step.QuestId ? step.QuestId : lastQuest;
-        bool const satisfied = questId && IsStepSatisfied(bot, step, questId);
+        // Item 1087: a quest-less coordinate row before its step's completable arrival row is the walk that gets there
+        // (the teleport pad): it is done when that arrival row is, not when the quest is complete in the log.
+        BotGuideStep const* const arrival = ArrivalRowAfter(*state.Route, state.Step);
+        bool const satisfied = arrival ? IsStepSatisfied(bot, *arrival, arrival->QuestId)
+            : questId && IsStepSatisfied(bot, step, questId);
 
         // Item 586: an unbound step's Zygor `|complete` is ORed with the action's done rule, on every pass
         // (also a step with no quest id). An unknown/unparsed row counts false. The per-kind counters are fed
@@ -11527,6 +11591,12 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     // passenger 440 yd from the use step's point; the step's travel check opened a walk to the point from the seat, its
     // watchdog judged the held walk stuck and the island recovery ported the bot to the graveyard, out of the vision.
     if (bot->GetVehicle())
+        return;
+
+    // Item 1087: a `|noway` completable arrival row that its step's walk row reaches (the Heart of Acherus pad's landing)
+    // plans no trip: the hop's destination (ResolveTravelTarget: the next step's point) is not where the pad lands it.
+    if (step.NoWalk && IsCompletableArrivalRow(step) && state.Route && WalkRowBefore(*state.Route, state.Step)
+        && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_COMPLETE && !bot->IsQuestRewarded(step.QuestId))
         return;
 
     // A bot riding a transport plans no trip when the step's target rides the same
@@ -15402,6 +15472,48 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 .UInt("spell", caster->GetGOInfo()->spellCaster.spell).Str("why", "zone_change").Emit();
             caster->Use(bot);
             BotReportGameObjectUse(bot, caster);
+            return;
+        }
+    }
+
+    // Item 1087: a completable arrival row whose quest is complete in the log is done by its goto distance test
+    // (IsStepSatisfied), which the cursor reads: the bot gets there. A `|noway` row is reached by its step's walk row
+    // (the pad it was walked onto): it stands on that point, on its exact spot, until the transport lands it; without
+    // a walk row it is the old hop (advanced; the router takes the bot to the next step). Any other walks to its point.
+    if (IsCompletableArrivalRow(step) && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_COMPLETE
+        && !bot->IsQuestRewarded(step.QuestId) && state.Route)
+    {
+        state.CurrentQuest = step.QuestId;
+        BotGuideStep const* const walk = step.NoWalk ? WalkRowBefore(*state.Route, state.Step) : nullptr;
+        if (!step.NoWalk || walk)
+        {
+            BotGuideStep const& target = walk ? *walk : step;
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (!sBotGuideMgr->ResolveCoordinate(bot, target, x, y, z))
+                DiagStep(bot, state, "arrival row's coordinate could not be resolved");
+            else if (!walk)
+            {
+                if (AtArrivalRowPoint(bot, step))
+                {
+                    DiagStep(bot, state, "arrival row reached", Trinity::StringFormat("{:.1f} yd (2D)", bot->GetExactDist2d(x, y)));
+                    Advance(bot, state);
+                }
+                else
+                    WalkToTarget(bot, state, x, y, z);
+            }
+            else if (bot->IsBeingTeleported())
+                return;
+            else if (bot->GetExactDist2d(x, y) > 1.0f && !bot->isMoving())
+            {
+                // The walk row's arrival (3 yd) can stop the bot at the edge of a pad whose aura reaches 3 yd from
+                // its trigger: the exact point is the pad's centre.
+                DiagStep(bot, state, "onto the walk row's exact point for the `|noway` arrival",
+                    Trinity::StringFormat("{:.1f} yd (2D)", bot->GetExactDist2d(x, y)));
+                bot->GetMotionMaster()->MovePoint(0, x, y, z);
+            }
+            else
+                DiagStep(bot, state, "at the walk row's point, waiting for the `|noway` arrival",
+                    Trinity::StringFormat("quest {} complete, arrival {:.0f} yd", step.QuestId, step.ArriveRadius));
             return;
         }
     }
