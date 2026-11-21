@@ -87,7 +87,8 @@ namespace
     constexpr float GO_AT_END_YD = 5.0f;
     // The probe's start over the walker where the line descends (the current floor, never a surface above it).
     constexpr float DESCEND_PROBE_YD = 0.5f;
-    // A failing step whose walker is this deep in liquid is swimming: the rest of the leg is not judged.
+    // A failing step whose walker is this deep in liquid is swimming (the line must also run within Z_TOL_ABOVE_YD of
+    // the liquid's surface): the rest of the leg is not judged.
     constexpr float SWIM_DEPTH_YD = 1.0f;
     // A refused sample is judged again SLIDE_STEP_YD, then SLIDE_MAX_YD to either side of the line: the client slides
     // along an edge the body meets at a glancing angle. An edge the line clips by more than SLIDE_MAX_YD is an obstacle
@@ -265,9 +266,13 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
         G3D::Vector3 const& end = path.back();
         return r.HitGo && std::hypot(r.HitX - end.x, r.HitY - end.y) <= GO_AT_END_YD;
     };
-    auto inWater = [&](float x, float y, float z)
+    // A swim: liquid SWIM_DEPTH_YD over the walker at (x, y, z), and the spline line there runs no higher than
+    // Z_TOL_ABOVE_YD over the liquid's surface (the navmesh lays liquid polys on the surface). A line high over the
+    // water crosses the air above it: the rest of the leg is still judged.
+    auto swimAt = [&](float x, float y, float z, float lineZ)
     {
-        return map->IsInWater(phase, x, y, z + SWIM_DEPTH_YD);
+        LiquidData liquid;
+        return map->IsInWater(phase, x, y, z + SWIM_DEPTH_YD, &liquid) && lineZ - liquid.level <= Z_TOL_ABOVE_YD;
     };
     // Trace only: the first geometry straight above (x, y, z) within 8 yd (+8 when none).
     auto ceilingOver = [&](float x, float y, float z)
@@ -362,7 +367,7 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                 fail(Reason::BelowGround, uint32(i), b.x, b.y, walkerZ, b.z, gap);
                 return finish();
             }
-            if (-gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop && !inWater(b.x, b.y, walkerZ))
+            if (-gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop && !swimAt(b.x, b.y, walkerZ, b.z))
             {
                 fail(Reason::AboveGround, uint32(i), b.x, b.y, walkerZ, b.z, -gap);
                 return finish();
@@ -443,14 +448,14 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                         return refuse(Reason::StepUp, walkerZ, gridHere - walkerZ);
                     if (!(g > INVALID_HEIGHT))
                     {
-                        if (inWater(px, py, walkerZ))
+                        if (swimAt(px, py, walkerZ, lineZ))
                             return Verdict::Stop;   // the rest is a swim
                         return refuse(Reason::NoGround, walkerZ, GROUND_SEARCH_YD);
                     }
                     out.Fall += walkerZ - g;
                     if (out.Fall > FALL_TOLERATED_YD && !options.DeliberateDrop)
                     {
-                        if (inWater(jx, jy, g))
+                        if (swimAt(jx, jy, g, lineZ))
                             return Verdict::Stop;
                         return refuse(Reason::Fall, g, out.Fall);
                     }
@@ -462,14 +467,14 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                 float const gap = g - lineZ;
                 if (!options.FollowGround && gap > Z_TOL_BELOW_YD)
                 {
-                    if (inWater(jx, jy, g))
+                    if (swimAt(jx, jy, g, lineZ))
                         return Verdict::Stop;
                     return refuse(Reason::BelowGround, g, gap);
                 }
                 if (!options.FollowGround && -gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop)
                 {
                     // The navmesh lays liquid polys on the surface: a line over water deeper than SWIM_DEPTH_YD is a swim.
-                    if (inWater(jx, jy, g))
+                    if (swimAt(jx, jy, g, lineZ))
                         return Verdict::Stop;
                     return refuse(Reason::AboveGround, g, -gap);
                 }
