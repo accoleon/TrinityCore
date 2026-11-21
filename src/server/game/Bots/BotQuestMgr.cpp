@@ -331,6 +331,10 @@ namespace
     // Consider a movement step complete this close to its destination.
     constexpr float BOT_ARRIVE_RANGE = 3.0f;
 
+    /// Item 1087: how long a `|noway` arrival row waits on its walk row's point for the transport (the Heart of Acherus
+    /// pad's aura teleports within its 1 s period).
+    constexpr uint32 NOWAY_ARRIVAL_WAIT_MS = 15000;
+
     /// Item 1087: an `objective` row that is only a `|goto` coordinate - no objective index, no creature, gameobject or
     /// item, no instance map, no vehicle leg, not bound (item 484 keeps its own rule).
     bool IsCoordinateOnlyObjective(BotGuideStep const& step)
@@ -15503,6 +15507,27 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             }
             else if (bot->IsBeingTeleported())
                 return;
+            else if (bot->GetExactDist2d(x, y) > 2.0f * BOT_ARRIVE_RANGE)
+            {
+                // Not on the walk row's point (staged or resumed onto this row): walk there first; the wait starts on it.
+                state.NowayWaitStep = UINT32_MAX;
+                WalkToTarget(bot, state, x, y, z);
+            }
+            else if (state.NowayWaitStep != state.Step || state.NowayWaitRoute != state.Route)
+            {
+                state.NowayWaitStep = state.Step;
+                state.NowayWaitRoute = state.Route;
+                state.NowayWaitMs = getMSTime();
+            }
+            // A walk row whose transport the controller does not take (a portal or lift to click, a gossip) lands the
+            // bot nowhere: after the wait the row is the old hop (advanced; the router takes the bot to the next step).
+            else if (getMSTimeDiff(state.NowayWaitMs, getMSTime()) >= NOWAY_ARRIVAL_WAIT_MS)
+            {
+                DiagStep(bot, state, "no `|noway` arrival from the walk row's point; advancing as the hop",
+                    Trinity::StringFormat("{} s, {:.1f} yd (2D) of the walk point", NOWAY_ARRIVAL_WAIT_MS / 1000, bot->GetExactDist2d(x, y)));
+                state.EvDoneWhy = "noway_arrival_wait_ended";
+                Advance(bot, state);
+            }
             else if (bot->GetExactDist2d(x, y) > 1.0f && !bot->isMoving())
             {
                 // The walk row's arrival (3 yd) can stop the bot at the edge of a pad whose aura reaches 3 yd from

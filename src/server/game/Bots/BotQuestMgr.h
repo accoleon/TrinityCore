@@ -925,6 +925,10 @@ private:
         /// (the Vault of Memory's "Waygate the Upper Floor"): the step it was taken for (once per step), the object, and
         /// when the bot used it (0 = walking to it).
         uint32 ExitObjectStep = UINT32_MAX;
+        /// Item 1087: the `|noway` arrival row the bot waits for on its walk row's point, and since when.
+        uint32 NowayWaitStep = UINT32_MAX;
+        BotGuideRoute const* NowayWaitRoute = nullptr;
+        uint32 NowayWaitMs = 0;
         ObjectGuid ExitObject;
         uint32 ExitObjectUsedMs = 0;
         uint32 ExitObjectChosenMs = 0;     // when it was chosen: the walk to it is bounded
