@@ -1,0 +1,63 @@
+$ tools/telemetry/telemetry i1113 timeline Keelor --kind "^Guide" --limit 0 --full  (rows 11:49:13-11:51:42 PST on quest 69911 steps; guide key elided)
+11-21 11:49:13.629  1626  Guide.cursor.staged           gm              {"step":73,"step_order":43,"cleared_stop":false,"restage":false}
+11-21 11:49:13.840  1627  Guide.step.open               bot   39        {"step":73,"zygor_step":43,"action":"talk","quest_id":0,"objective":-1,"npc_id":193362,"npc_name":"Sendrax","gameobject_id":0,"item_id":0,"from_step":41,"step_map":2444,"step_x":3581.389892578125,"step_y":-1455.7900390625}
+11-21 11:49:48.859  1793  Guide.step.done               bot   39        {"step":73,"zygor_step":43,"ms":35019}
+11-21 11:49:49.110  1794  Guide.step.skipped            bot             {"step":74,"zygor_step":43,"action":"turnin","quest":72266,"kind":"no_ender","detail":"turnin quest 72266: no ender relation row","via_giver":false}
+11-21 11:49:49.110  1795  Guide.step.open               bot   40        {"step":75,"zygor_step":43,"action":"accept","quest_id":69911,"objective":-1,"npc_id":0,"npc_name":"Excuse the Mess","gameobject_id":0,"item_id":0,"from_step":73,"step_map":2444,"step_x":3581.389892578125,"step_y":-1455.7900390625}
+11-21 11:50:59.980  1912  Guide.quest.accepted          bot   40        {"step":75,"quest":69911,"quest_level":10,"from":"npc","entry":193362,"giver_guid":"Creature-0-1-2444-0-193362-000000045C"}
+11-21 11:50:59.980  1913  Guide.step.done               bot   40        {"step":75,"zygor_step":43,"ms":70870}
+11-21 11:51:00.231  1914  Guide.step.open               bot   41        {"step":76,"zygor_step":44,"action":"talk","quest_id":69911,"objective":1,"npc_id":193393,"npc_name":"Ambassador Fastrasz","gameobject_id":0,"item_id":0,"from_step":75,"step_map":2444,"step_x":3477.639892578125,"step_y":-1435.8399658203125}
+11-21 11:51:08.024  1934  Guide.interact.gossip         bot   41        {"step":76,"entry":193393,"guid":"Creature-0-1-2444-0-193393-000000045D","quest":69911,"result":"credited","kind":"bound_step","menu":91130,"option":0,"gossip_option_id":55674,"picked_by":"step_gossip_id","option_text":"I'm a new arrival with the Dragonscale Expedition.","total_from":0,"total_to":1,"attempt":1,"attempts_max":12}
+11-21 11:51:08.276  1935  Guide.quest.objective         bot   41        {"step":76,"quest":69911,"objective":429404,"objective_type":0,"object":193866,"from":0,"to":1,"required":1}
+11-21 11:51:08.276  1936  Guide.step.bound              bot   41        {"step":76,"kind":"complete","quest":69911,"objective":1,"action":"talk","group_first":76,"group_end":76}
+11-21 11:51:08.276  1937  Guide.step.done               bot   41        {"step":76,"zygor_step":44,"ms":8045}
+11-21 11:51:08.276  1939  Guide.step.open               bot   42        {"step":77,"zygor_step":44,"action":"talk","quest_id":69911,"objective":1,"npc_id":193393,"npc_name":"Ambassador Fastrasz","gameobject_id":0,"item_id":0,"from_step":76,"step_map":2444,"step_x":3477.639892578125,"step_y":-1435.8399658203125}
+11-21 11:51:08.307  1940  Guide.step.done               bot   42        {"step":77,"zygor_step":44,"ms":31}
+11-21 11:51:08.530  1941  Guide.step.open               bot   43        {"step":78,"zygor_step":45,"action":"talk","quest_id":0,"objective":-1,"npc_id":193393,"npc_name":"Ambassador Fastrasz","gameobject_id":0,"item_id":0,"from_step":77,"step_map":2444,"step_x":3477.639892578125,"step_y":-1435.8399658203125}
+11-21 11:51:08.562  1942  Guide.step.done               bot   43        {"step":78,"zygor_step":45,"ms":32}
+11-21 11:51:08.785  1943  Guide.step.open               bot   44        {"step":79,"zygor_step":45,"action":"home","quest_id":69911,"objective":-1,"npc_id":193393,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":78,"step_map":2444,"step_x":3477.639892578125,"step_y":-1435.8399658203125}
+11-21 11:51:08.785  1944  Guide.interact.use            bot   44        {"step":79,"entry":193393,"guid":"Creature-0-1-2444-0-193393-000000045D","quest":0,"result":"bound_hearthstone","kind":"inn","home_map":2444,"home_x":3477.77001953125,"home_y":-1436,"home_z":93.44860076904297}
+11-21 11:51:08.785  1945  Guide.step.done               bot   44        {"step":79,"zygor_step":45,"ms":1}
+11-21 11:51:09.035  1946  Guide.step.open               bot   45        {"step":80,"zygor_step":46,"action":"objective","quest_id":69911,"objective":2,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":79,"step_map":2444,"step_x":3478.169921875,"step_y":-1431.8499755859375}
+11-21 11:51:09.150  1950  Guide.interact.use            bot   45        {"step":80,"entry":378435,"guid":"GameObject-0-1-2444-0-378435-0000000003","quest":69911,"result":"used","kind":"spawnless_monster","gameobject":378435,"name":"Embassy Visitor Log"}
+11-21 11:51:09.150  1951  Guide.interact.use            bot   45        {"step":80,"entry":378435,"guid":"GameObject-0-1-2444-0-378435-0000000003","gameobject":378435,"quest":0,"result":"report_use"}
+11-21 11:51:09.150  1952  Guide.interact.gossip         bot   45        {"step":80,"entry":378435,"guid":"GameObject-0-1-2444-0-378435-0000000003","quest":69911,"result":"picked","option":55746,"menu":28713,"option_text":"<Begin filling out the form.>"}
+11-21 11:51:09.150  1953  Guide.interact.use            bot   45        {"step":80,"entry":378435,"guid":"GameObject-0-1-2444-0-378435-0000000003","quest":69911,"result":"gave_up","kind":"gameobject_objective","reason":"script_refused","gameobject":378435}
+11-21 11:51:09.169  1954  Guide.step.done               bot   45        {"step":80,"zygor_step":46,"ms":134}
+11-21 11:51:09.289  1955  Guide.step.open               bot   46        {"step":81,"zygor_step":47,"action":"objective","quest_id":69911,"objective":3,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":80,"step_map":2444,"step_x":3556.3798828125,"step_y":-1378.3699951171875}
+11-21 11:51:19.093  1978  Guide.interact.use            bot   46        {"step":81,"entry":378437,"guid":"GameObject-0-1-2444-0-378437-0000000004","quest":69911,"result":"used","kind":"spawnless_monster","gameobject":378437,"name":"Alexstrasza's Welcome"}
+11-21 11:51:19.094  1979  Guide.interact.use            bot   46        {"step":81,"entry":378437,"guid":"GameObject-0-1-2444-0-378437-0000000004","gameobject":378437,"quest":0,"result":"report_use"}
+11-21 11:51:19.094  1980  Guide.interact.use            bot   46        {"step":81,"entry":378437,"guid":"GameObject-0-1-2444-0-378437-0000000004","quest":69911,"result":"credited","kind":"spawnless_objective","gameobject":378437,"total_from":1,"total_to":2}
+11-21 11:51:19.343  1981  Guide.quest.objective         bot   46        {"step":81,"quest":69911,"objective":429406,"objective_type":0,"object":193872,"from":0,"to":1,"required":1}
+11-21 11:51:19.344  1982  Guide.step.done               bot   46        {"step":81,"zygor_step":47,"ms":10055}
+11-21 11:51:23.864  2069  Guide.step.skipped            bot             {"step":155,"zygor_step":89,"action":"turnin","quest":72266,"kind":"no_ender","detail":"turnin quest 72266: no ender relation row","via_giver":false}
+11-21 11:51:23.864  2070  Guide.step.bound              bot             {"step":157,"kind":"complete","quest":69911,"objective":1,"action":"talk","group_first":157,"group_end":157}
+11-21 11:51:23.864  2072  Guide.step.open               bot   64        {"step":158,"zygor_step":90,"action":"talk","quest_id":69911,"objective":1,"npc_id":193393,"npc_name":"Ambassador Fastrasz","gameobject_id":0,"item_id":0,"from_step":154,"step_map":2444,"step_x":3477.639892578125,"step_y":-1435.8399658203125}
+11-21 11:51:23.864  2073  Guide.step.done               bot   64        {"step":158,"zygor_step":90,"ms":0}
+11-21 11:51:24.115  2074  Guide.step.open               bot   65        {"step":159,"zygor_step":91,"action":"talk","quest_id":0,"objective":-1,"npc_id":193393,"npc_name":"Ambassador Fastrasz","gameobject_id":0,"item_id":0,"from_step":158,"step_map":2444,"step_x":3477.639892578125,"step_y":-1435.8399658203125}
+11-21 11:51:24.115  2075  Guide.step.done               bot   65        {"step":159,"zygor_step":91,"ms":0}
+11-21 11:51:24.369  2077  Guide.step.open               bot   66        {"step":161,"zygor_step":92,"action":"objective","quest_id":69911,"objective":2,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":159,"step_map":2444,"step_x":3478.169921875,"step_y":-1431.8499755859375}
+11-21 11:51:24.400  2078  Guide.step.done               bot   66        {"step":161,"zygor_step":92,"ms":32}
+11-21 11:51:24.621  2079  Guide.step.open               bot   67        {"step":162,"zygor_step":93,"action":"objective","quest_id":69911,"objective":3,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":161,"step_map":2444,"step_x":3556.3798828125,"step_y":-1378.3699951171875}
+11-21 11:51:24.652  2080  Guide.step.done               bot   67        {"step":162,"zygor_step":93,"ms":31}
+11-21 11:51:24.874  2081  Guide.step.open               bot   68        {"step":163,"zygor_step":94,"action":"objective","quest_id":69911,"objective":4,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":162,"step_map":2444,"step_x":3681.9599609375,"step_y":-1602.6500244140625}
+11-21 11:51:32.680  2095  Guide.interact.use            bot   68        {"step":163,"entry":378438,"guid":"GameObject-0-1-2444-0-378438-0000000002","quest":69911,"result":"used","kind":"spawnless_monster","gameobject":378438,"name":"Brazier of Kinship"}
+11-21 11:51:32.680  2096  Guide.interact.use            bot   68        {"step":163,"entry":378438,"guid":"GameObject-0-1-2444-0-378438-0000000002","gameobject":378438,"quest":0,"result":"report_use"}
+11-21 11:51:32.680  2097  Guide.interact.use            bot   68        {"step":163,"entry":378438,"guid":"GameObject-0-1-2444-0-378438-0000000002","quest":69911,"result":"credited","kind":"spawnless_objective","gameobject":378438,"total_from":2,"total_to":3}
+11-21 11:51:32.931  2098  Guide.quest.objective         bot   68        {"step":163,"quest":69911,"objective":429407,"objective_type":0,"object":193871,"from":0,"to":1,"required":1}
+11-21 11:51:32.931  2099  Guide.step.done               bot   68        {"step":163,"zygor_step":94,"ms":8057}
+11-21 11:51:33.183  2108  Guide.step.open               bot   69        {"step":164,"zygor_step":95,"action":"talk","quest_id":0,"objective":-1,"npc_id":193362,"npc_name":"Sendrax","gameobject_id":0,"item_id":0,"from_step":163,"step_map":2444,"step_x":3581.389892578125,"step_y":-1455.7900390625}
+11-21 11:51:41.232  2125  Guide.step.done               bot   69        {"step":164,"zygor_step":95,"ms":8049}
+11-21 11:51:41.485  2126  Guide.step.skipped            bot             {"step":165,"zygor_step":95,"action":"turnin","quest":69911,"kind":"no_ender","detail":"turnin quest 69911: no ender relation row","via_giver":false}
+
+$ tools/observe/observe i1113 check docs/evidence/i1113-excuse-the-mess/excuse-the-mess.check
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_11_21_02_wor
+PASS  4  log  0 == 0  193393|193362|378435|378437|378438|69911|9113[0-3]|28713|906
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM creature WHERE guid = 99401300 AND id =
+PASS  6  db  3 == 3  SELECT COUNT(*) FROM gameobject WHERE guid IN (99401301, 994
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM creature_questender WHERE id = 193362 A
+PASS  9  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_objectives WHERE 
+FAIL  11  db  0 == 1  SELECT COUNT(*) FROM character_queststatus_objectives WHERE 
+PASS  13  db  1 == 1  SELECT COUNT(*) FROM character_homebind WHERE guid = 58 AND 
+FAIL  15  db  0 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+check: 7 passed, 2 failed
