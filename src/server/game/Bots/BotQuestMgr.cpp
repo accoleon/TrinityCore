@@ -5320,7 +5320,11 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     // This decision is taken even inside an instance - the hold returns before
     // the trip can start, so the flag is simply already set (and the mode is
     // there) when the bot comes back out and lands on another map.
-    if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, resumeMap))
+    // Item 1101: a step whose `|only if` excludes this bot (the other faction's capital row) arms no trip: the
+    // off-map `|only if` skip in UpdateBot passes it on the first tick, and it runs only while no trip is active.
+    bool const onlyExcludes = step < route->Steps.size() && route->Steps[step].HasOnly
+        && !EvaluateBotGuideRole(bot, route->Steps[step], BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr);
+    if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, resumeMap) && !onlyExcludes)
     {
         // The router query runs only when the debug level is on, as the text line's arguments did.
         if (sLog->ShouldLog("bots", LOG_LEVEL_DEBUG))
