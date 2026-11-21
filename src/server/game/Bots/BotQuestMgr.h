@@ -41,6 +41,7 @@ struct BotRouteCursor;
 class Player;
 class Quest;
 class SpellInfo;
+class TransportBase;
 
 /// Drive `WorldSession::HandleGameobjectReportUse` for \a go as a client does after it uses the object (BotQuestMgr.cpp).
 void BotReportGameObjectUse(Player* bot, GameObject const* go);
@@ -918,7 +919,27 @@ private:
             uint32 LeaveMountTries = 0;
             uint32 LeftMs = 0;              // the take-off spline's launch (0 = none)
             uint32 LeftStep = UINT32_MAX;
+            /// Item 1109: PointX/PointY hold a guide point (false: an adopted bot with no earlier aboard row that has one,
+            /// or a boarding step with no coordinate; the boarded-point rule is skipped).
+            bool PointSet = false;
         } Board;
+        /// Item 1109: StepTargetAboard's last verdict and target for (Route, Step, map, instance, preferred spawn map),
+        /// recomputed when the key changes or after 10 s (the live-transport rank can change).
+        struct AboardVerdict
+        {
+            BotGuideRoute const* Route = nullptr;
+            uint32 Step = UINT32_MAX;
+            uint32 MapId = UINT32_MAX;
+            uint32 InstanceId = 0;
+            int32 PreferSpawnMap = -1;
+            uint32 Ms = 0;
+            bool Valid = false;
+            bool Aboard = false;
+            uint32 SpawnMap = 0;
+            uint32 Entry = 0;
+            bool Creature = true;
+            float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        } AboardCache;
         // The step a routed trip was already started for (patch 0051): one trip per step.
         uint32 TravelStartedStep = UINT32_MAX;
         /// Item 761: a teleport object the bot walks to and uses because the router has no route from where it stands
@@ -1280,7 +1301,13 @@ private:
     /// Item 1071: flies the bot onto the live transport its step's target rides (the target spawns only on a transport's
     /// spawn map), attaches it as a passenger on the deck by the target, and takes it off again once a step's target is
     /// not aboard. True while it owns the bot's movement.
-    bool DriveTransportBoard(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 1109: \a leaveOnly - the pre-route call (UpdateBot, ahead of the route-map travel): it only holds a take-off
+    /// spline and takes an aboard bot off; it never starts a boarding.
+    bool DriveTransportBoard(Player* bot, State& state, BotGuideStep const& step, bool leaveOnly = false);
+    /// Item 1109: a bot on a single-map MO transport (one TransportTemplate map; a boat or zeppelin the router rides has
+    /// two) that this driver did not board and no trip rides (the core restored it onto the transport at login) is
+    /// adopted as boarded, so the take-off rules apply to it. One Travel.transport.adopted row.
+    void AdoptRiddenTransport(Player* bot, State& state, TransportBase* ridden);
     /// Item 751: does the router reach \a route's first located step at or after
     /// \a fromStep on \a map (the map-id-only reachability questions)?
     bool RouterReachesRouteMap(Player* bot, BotGuideRoute const* route, uint32 fromStep, uint32 map) const;
