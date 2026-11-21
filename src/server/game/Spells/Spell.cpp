@@ -2807,7 +2807,7 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
     // Item 1142: a harmful spell that does not land on a bot (miss / dodge / parry / resist / immune / evade / a
     // complete block / a reflect) is its `Combat.damage.taken` row with the outcome and zero amounts; a landed
     // spell (a partial block included) reaches `Unit::DealSpellDamage`, which writes the row.
-    if (_spellHitTarget != unit && unit != spell->m_caster && !spell->m_spellInfo->IsPositive() && BotAI::HitTraceOn(unit))
+    if (_spellHitTarget != unit && unit != spell->m_caster && !spell->m_spellInfo->IsPositive() && BotAI::IsBotVictim(unit))
     {
         SpellMissInfo const avoided = missInfo != SPELL_MISS_NONE ? missInfo : MissCondition;
         char const* outcome = "miss";

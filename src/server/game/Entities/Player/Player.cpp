@@ -667,6 +667,7 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
 
     packet.LogData.Initialize(this);
     SendCombatLogMessage(&packet);
+    BotAI::NoteEnvironmentalTaken(this, damage, absorb, resist, final_damage);   // item 1142
 
     if (!IsAlive())
     {

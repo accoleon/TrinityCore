@@ -31,7 +31,6 @@
 #include <map>
 #include <memory>
 #include <stack>
-#include <vector>
 
 #define VISUAL_WAYPOINT 1 // Creature Entry ID used for waypoints show, visible only for GMs
 #define WORLD_TRIGGER 12999
@@ -433,11 +432,6 @@ struct CleanDamage
 struct CalcDamageInfo;
 struct SpellNonMeleeDamage;
 
-/// Item 1142: what each absorbing aura took out of one hit (`spell id`, `amount`), measured in `Unit::CalcAbsorbResist`
-/// as the drop in `DamageInfo::GetDamage()` across the aura's handling (a scripted handler included). Filled only for
-/// a bot victim while `Bot.EventLog.HealAmounts` is on; it rides on the hit's own structs to `Unit::DealDamage`.
-using BotAbsorbParts = std::vector<std::pair<uint32, uint32>>;
-
 class TC_GAME_API DamageInfo
 {
     private:
@@ -453,7 +447,6 @@ class TC_GAME_API DamageInfo
         uint32 m_resist;
         uint32 m_block;
         ProcFlagsHit m_hitMask;
-        BotAbsorbParts m_botAbsorbs;
     public:
         DamageInfo(Unit* attacker, Unit* victim, uint32 damage, SpellInfo const* spellInfo, SpellSchoolMask schoolMask, DamageEffectType damageType, WeaponAttackType attackType);
         explicit DamageInfo(CalcDamageInfo const& dmgInfo);
@@ -475,9 +468,6 @@ class TC_GAME_API DamageInfo
         uint32 GetAbsorb() const { return m_absorb; }
         uint32 GetResist() const { return m_resist; }
         uint32 GetBlock() const { return m_block; }
-
-        void NoteBotAbsorb(uint32 spellId, uint32 amount) { m_botAbsorbs.emplace_back(spellId, amount); }
-        BotAbsorbParts TakeBotAbsorbs() { return std::move(m_botAbsorbs); }
 
         ProcFlagsHit GetHitMask() const;
 };
@@ -570,13 +560,6 @@ struct CalcDamageInfo
     ProcFlagsInit ProcVictim;
     uint32 CleanDamage;          // Used only for rage calculation
     MeleeHitOutcome HitOutCome;  /// @todo remove this field (need use TargetState)
-
-    // Item 1142 (`Combat.damage.taken`): the swing before armor, the armor's part, the hit after armor/outcome/block
-    // (what absorb and resist work on, block added back) and the absorbing auras' parts.
-    uint32 BotPreArmor = 0;
-    uint32 BotArmor = 0;
-    uint32 BotAfterArmor = 0;
-    BotAbsorbParts BotAbsorbs;
 };
 
 // Spell damage info structure based on structure sending in SMSG_SPELLNONMELEEDAMAGELOG opcode
@@ -602,12 +585,6 @@ struct TC_GAME_API SpellNonMeleeDamage
     uint32 cleanDamage;
     bool   fullBlock;
     uint32 preHitHealth;
-    // Item 1142 (`Combat.damage.taken`): the spell before armor, the armor's part, the hit after armor/crit/block
-    // (what absorb and resist work on, block added back) and the absorbing auras' parts.
-    uint32 botPreArmor = 0;
-    uint32 botArmor = 0;
-    uint32 botAfterArmor = 0;
-    BotAbsorbParts botAbsorbs;
 };
 
 struct SpellPeriodicAuraLogInfo
