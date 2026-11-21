@@ -1292,7 +1292,7 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
                 // Spell weapon based damage CAN BE crit & blocked at same time
                 if (blocked)
                 {
-                    // double blocked amount if block is critical
+                    // the blocker's block share of the armor-reduced hit (critical block rolled once)
                     float value = victim->GetBlockPercent(GetLevel(), victim->IsBlockCritical());
 
                     damageInfo->blocked = CalculatePct(damage, value);
