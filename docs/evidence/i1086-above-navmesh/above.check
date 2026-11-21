@@ -1,0 +1,2 @@
+log Bots.log "Bot 'Jayson' Travel.underworld.recovered kind=above trigger=login" >= 1
+log Bots.log "Bot 'Jayson' Travel.underworld.recovered kind=under" == 0
