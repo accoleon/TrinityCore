@@ -113,6 +113,9 @@ public:
     static void NoteMeleeTaken(CalcDamageInfo const* info);
     static void NoteSpellTaken(SpellNonMeleeDamage const* log);
     static void NotePeriodicTaken(Unit* victim, SpellPeriodicAuraLogInfo const* info);
+    /// A melee attacker's hit back from the victim's damage shield (`Unit::DealMeleeDamage`'s `SpellDamageShield` packet), sent
+    /// after the hit, so the row is written before `DealDamage` with the pre-hit health.
+    static void NoteDamageShieldTaken(Unit* attacker, Unit* victim, SpellInfo const* spell, uint32 damage, uint32 original, uint32 absorbed, uint32 resisted);
     static void NoteEnvironmentalTaken(Player* victim, uint32 damage, uint32 absorbed, uint32 resisted, uint32 healthRemoved);
     /// A swing or spell that never lands (`Spell::TargetInfo::PreprocessTarget`'s miss / dodge / parry / resist /
     /// immune / evade / reflect, `Unit::SendSpellDamageImmune`): the row with its outcome and zero amounts.
