@@ -1,0 +1,66 @@
+run_id 2; window 600 s from each party first map 34 entry; table columns are over hit rows (an avoided outcome is counted at the end)
+original = the packet original damage (the hit after armor, crit and, for a melee swing, block); the combat log packets carry no armor field
+
+== Zitkbrewa (Brewmaster 268) Party-0-000000000002 window 1795230201684..1795230801684; 1632 damage.taken rows; 11 fights
+  fight  1    6.0-  58.1s won: hits   114 original   18115 damage    8603 absorbed   6453 [115069:6453] blocked      0 resisted     0 staggered   6453 health_removed   8603 overkill     0 | avoided: melee dodge 12, melee miss 1, melee parry 3
+  fight  2   58.1-  90.9s won: hits    90 original   13322 damage    6123 absorbed   5081 [115069:5081] blocked      0 resisted     0 staggered   5081 health_removed   6123 overkill     0 | avoided: melee dodge 7, melee miss 2
+  fight  3   95.0- 112.6s won: hits    46 original    5786 damage    2599 absorbed   2153 [115069:2153] blocked      0 resisted     0 staggered   2153 health_removed   2599 overkill     0 | avoided: melee dodge 5, melee parry 2
+  fight  4  117.9- 193.2s won: hits   207 original   35244 damage   17000 absorbed  12908 [115069:12908] blocked      0 resisted     0 staggered  12908 health_removed  17000 overkill     0 | avoided: melee dodge 29, melee miss 3, melee parry 3
+  fight  5  197.3- 262.8s won: hits   150 original   18796 damage    8845 absorbed   7066 [115069:7066] blocked      0 resisted     0 staggered   7066 health_removed   8845 overkill     0 | avoided: melee dodge 17, melee miss 2, melee parry 2
+  fight  6  266.8- 397.8s won: hits   340 original   24335 damage   10808 absorbed   9765 [115069:9765] blocked      0 resisted     0 staggered   9765 health_removed  10808 overkill     0 | avoided: melee dodge 7, melee miss 1, spell dodge 44, spell miss 80, spell parry 9
+  fight  7  402.1- 445.8s won: hits    50 original    2860 damage    1217 absorbed   1176 [115069:1176] blocked      0 resisted     0 staggered   1176 health_removed   1217 overkill     0 | avoided: melee dodge 5, melee miss 2
+  fight  8  449.8- 510.5s won: hits   154 original   20123 damage    9589 absorbed   7299 [115069:7299] blocked      0 resisted     0 staggered   7299 health_removed   9589 overkill     0 | avoided: melee dodge 18, melee miss 1, melee parry 2
+  fight  9  514.5- 566.0s won: hits   126 original   14408 damage    6895 absorbed   5263 [115069:5263] blocked      0 resisted     0 staggered   5263 health_removed   6895 overkill     0 | avoided: melee dodge 13, melee miss 1
+  fight 10  570.9- 586.8s won: hits     9 original     826 damage     347 absorbed    281 [115069:281] blocked      0 resisted     0 staggered    281 health_removed    347 overkill     0 | avoided: melee dodge 1
+  fight 11  589.8- 600.0s open: hits    13 original    1704 damage     643 absorbed    763 [115069:763] blocked      0 resisted     0 staggered    763 health_removed    643 overkill     0 | avoided: melee dodge 1, melee miss 1
+  outside fights: hits    59 original    1155 damage    1155 absorbed      0 [-] blocked      0 resisted     0 staggered      0 health_removed   1155 overkill     0 | avoided: -
+  WINDOW: hits  1358 original  156674 damage   73824 absorbed  58208 [115069:58208] blocked      0 resisted     0 staggered  58208 health_removed  73824 overkill     0 | avoided: melee dodge 115, melee miss 14, melee parry 12, spell dodge 44, spell miss 80, spell parry 9
+  top sources by health removed (entry, spell, kind): (0, 124255, 'periodic'):35628, (46375, 0, 'melee'):6563, (46381, 0, 'melee'):5163, (46382, 0, 'melee'):4858, (46250, 0, 'melee'):3351, (46379, 0, 'melee'):3298
+
+== Zitkmista (Brewmaster 268) Party-0-000000000003 window 1795230211686..1795230811686; 1655 damage.taken rows; 9 fights
+  fight  1    6.1-  94.6s won: hits   217 original   30941 damage   14994 absorbed  10774 [115069:10774] blocked      0 resisted     0 staggered  10774 health_removed  14994 overkill     0 | avoided: melee dodge 26, melee miss 6, melee parry 1
+  fight  2   98.6- 179.8s won: hits   216 original   35755 damage   17302 absorbed  12808 [115069:12808] blocked      0 resisted     0 staggered  12808 health_removed  17302 overkill     0 | avoided: melee dodge 27, melee miss 3, melee parry 3
+  fight  3  183.8- 214.2s won: hits    51 original    4338 damage    1962 absorbed   1586 [115069:1586] blocked      0 resisted     0 staggered   1586 health_removed   1962 overkill     0 | avoided: melee dodge 4
+  fight  4  218.2- 383.7s won: hits   420 original   32987 damage   15185 absorbed  12588 [115069:12588] blocked      0 resisted     0 staggered  12588 health_removed  15185 overkill     0 | avoided: melee dodge 11, melee miss 3, melee parry 3, spell dodge 41, spell miss 69, spell parry 9
+  fight  5  394.3- 472.0s won: hits   228 original   43692 damage   20744 absorbed  16280 [115069:16280] blocked      0 resisted     0 staggered  16280 health_removed  20744 overkill     0 | avoided: melee dodge 24, melee miss 3, melee parry 1
+  fight  6  476.0- 502.5s won: hits    35 original    2578 damage    1064 absorbed   1020 [115069:1020] blocked      0 resisted     0 staggered   1020 health_removed   1064 overkill     0 | avoided: melee dodge 3, melee miss 1
+  fight  7  502.5- 514.3s won: hits    28 original    3238 damage    1489 absorbed   1174 [115069:1174] blocked      0 resisted     0 staggered   1174 health_removed   1489 overkill     0 | avoided: melee dodge 3, melee miss 1
+  fight  8  518.8- 545.7s won: hits    60 original    6561 damage    3102 absorbed   2475 [115069:2475] blocked      0 resisted     0 staggered   2475 health_removed   3102 overkill     0 | avoided: melee dodge 6, melee miss 1
+  fight  9  560.1- 600.0s open: hits    98 original   15403 damage    7332 absorbed   5379 [115069:5379] blocked      0 resisted     0 staggered   5379 health_removed   7332 overkill     0 | avoided: melee dodge 12, melee miss 3, melee parry 1
+  outside fights: hits    37 original     868 damage     868 absorbed      0 [-] blocked      0 resisted     0 staggered      0 health_removed    868 overkill     0 | avoided: -
+  WINDOW: hits  1390 original  176361 damage   84042 absorbed  64084 [115069:64084] blocked      0 resisted     0 staggered  64084 health_removed  84042 overkill     0 | avoided: melee dodge 116, melee miss 21, melee parry 9, spell dodge 41, spell miss 69, spell parry 9
+  top sources by health removed (entry, spell, kind): (0, 124255, 'periodic'):40227, (46375, 0, 'melee'):6425, (46381, 0, 'melee'):6188, (46261, 0, 'melee'):6007, (46379, 0, 'melee'):5898, (46382, 0, 'melee'):4203
+
+==== check 1: coverage (health_removed rows vs Combat.metrics taken)
+  Zitkbrewa: no Combat.metrics.bot row
+  Zitkmista: no Combat.metrics.bot row
+  check 1: FAIL
+
+==== check 2: row arithmetic over hit rows (an avoided outcome excluded), all six tanks
+  hit rows checked: 2748
+  (a) damage = (original - absorbed - resisted [- blocked, melee]) x damage_mult (+-1.5): 0 rows break it
+  (b) health_removed + overkill = damage / health_mult (+-1): 0 rows break it
+  (c) health_removed + absorbed + blocked + resisted = original (the literal sum, health_removed after damage_mult and health_mult): 753 rows break it
+      ('melee', 0, 'normal absorbed'): 579  e.g. original 459 damage 137 dmg_mult 0.614 hp_mult 1.000 health_removed 137 overkill 0 absorbed 235 [115069:235] blocked 0 resisted 0
+      ('spell', 86727, 'normal absorbed'): 154  e.g. original 90 damage 28 dmg_mult 0.638 hp_mult 1.000 health_removed 28 overkill 0 absorbed 46 [115069:46] blocked 0 resisted 0
+      ('spell', 86729, 'normal absorbed'): 20  e.g. original 448 damage 139 dmg_mult 0.638 hp_mult 1.000 health_removed 139 overkill 0 absorbed 229 [115069:229] blocked 0 resisted 0
+  rows whose absorbs text does not add up to absorbed: 0
+  check 2: (a) 0 breaks, (b) 0 breaks, (c) 753 breaks (classes above)
+
+==== check 3: Stagger conservation (Brewmaster)
+  == Zitkbrewa
+  rows counted: map 34 entry .. the pool sample (594 s after entry)
+  staggered (sum of rows.staggered, the 115069 parts): 57847 over 354 rows
+  124255 ticks: 996 rows, health_removed 35479 + absorbed 0 = 35479; original 35479; source {'Zitkbrewa': 996}; health_mult {1: 996}
+  stagger_cleared: 50 rows, amount 22170 spell 119582: 44 rows 22125, spell 0: 6 rows 45
+  pool left at the end (--pool-left, .bots aura effect 1): 486.44
+  (literal) ticks health_removed + absorbed + cleared + pool left = 58135; gap 0.50% PASS
+  Zitkbrewa: 124255 tick rows 996, mean health_removed+absorbed 35.62, rows with original > health_removed+absorbed: 0
+  == Zitkmista
+  rows counted: map 34 entry .. the pool sample (588 s after entry)
+  staggered (sum of rows.staggered, the 115069 parts): 62714 over 390 rows
+  124255 ticks: 969 rows, health_removed 39168 + absorbed 0 = 39168; original 39168; source {'Zitkmista': 969}; health_mult {1: 969}
+  stagger_cleared: 47 rows, amount 23272 spell 119582: 42 rows 23211, spell 0: 5 rows 61
+  pool left at the end (--pool-left, .bots aura effect 1): 582.12
+  (literal) ticks health_removed + absorbed + cleared + pool left = 63022; gap 0.49% PASS
+  Zitkmista: 124255 tick rows 969, mean health_removed+absorbed 40.42, rows with original > health_removed+absorbed: 0
