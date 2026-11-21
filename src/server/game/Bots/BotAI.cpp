@@ -1008,6 +1008,7 @@ namespace
         uint32 afterArmor = 0;
         uint32 damageIn = 0;
         double healthMult = 0.0;
+        double damageMult = 0.0;
         uint32 healthRemoved = 0;
         uint32 overkill = 0;
         uint32 absorbed = 0;
@@ -1049,7 +1050,7 @@ namespace
             ev.Str("source", "").Str("source_guid", "").UInt("source_entry", 0);
         ev.UInt("spell", r.spell).UInt("school", r.school).Str("kind", r.kind).Str("outcome", r.outcome)
             .UInt("before_mitigation", r.beforeMitigation).UInt("armor_mitigated", r.armorMitigated).UInt("after_armor", r.afterArmor)
-            .UInt("damage_in", r.damageIn).Real("health_mult", r.healthMult)
+            .UInt("damage_in", r.damageIn).Real("damage_mult", r.damageMult).Real("health_mult", r.healthMult)
             .UInt("health_removed", r.healthRemoved).UInt("overkill", r.overkill).UInt("absorbed", r.absorbed).Str("absorbs", text)
             .UInt("blocked", r.blocked).UInt("resisted", r.resisted).UInt("staggered", staggered)
             .UInt("hp", r.hp).UInt("max_hp", r.victim->GetMaxHealth()).Bool("killed", r.killed);
@@ -1121,8 +1122,11 @@ void BotDamageTakenScope::Emit(uint32 healthRemoved, bool killed, uint32 overkil
     r.healthRemoved = healthRemoved;
     r.overkill = overkill;
     r.killed = killed;
-    // `DealDamage` takes `damage` and removes damage / the victim's health multiplier for this attacker from health.
+    // The hit's own caller scales the damage after absorb and resist by the attacker's damage multiplier for the victim
+    // (`Unit::DealDamageMods`); `DealDamage` takes `damage` and removes damage / the victim's health multiplier for this
+    // attacker from health.
     r.damageIn = _damage;
+    r.damageMult = _attacker ? _attacker->GetDamageMultiplierForTarget(_victim) : 1.0;
     r.healthMult = _attacker ? _victim->GetHealthMultiplierForTarget(_attacker) : 1.0;
     r.hp = hpAfter;
     uint32 overkillSum = 0;
