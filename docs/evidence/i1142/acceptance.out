@@ -1,0 +1,37 @@
+
+==== check 1: coverage (health_removed rows vs Combat.metrics taken)
+  Zitkbrew  (Brewmaster 268): rows 90515 (1790 rows, run end 630s after entry) vs Combat.metrics taken 90515 (1512 hits): gap 0.00% PASS; rows in the 600 s window 88796
+  Zitkwar   (Protection Warrior 73): rows 57448 (632 rows, run end 630s after entry) vs Combat.metrics taken 57448 (434 hits): gap 0.00% PASS; rows in the 600 s window 56405
+  Zitkpal   (Protection Paladin 66): rows 74564 (627 rows, run end 630s after entry) vs Combat.metrics taken 74564 (495 hits): gap 0.00% PASS; rows in the 600 s window 73083
+  Zitkdru   (Guardian 104): rows 123325 (795 rows, run end 630s after entry) vs Combat.metrics taken 123325 (629 hits): gap 0.00% PASS; rows in the 600 s window 121010
+  Zitkdk    (Blood 250): rows 121680 (736 rows, run end 625s after entry) vs Combat.metrics taken 121680 (580 hits): gap 0.00% PASS; rows in the 600 s window 120515
+  Zitkdh    (Vengeance 581): rows 87370 (746 rows, run end 625s after entry) vs Combat.metrics taken 87370 (563 hits): gap 0.00% PASS; rows in the 600 s window 87370
+  check 1: PASS
+
+==== check 2: row arithmetic over hit rows (an avoided outcome excluded), all six tanks
+  hit rows checked: 4248
+  (a) damage = (original - absorbed - resisted [- blocked, melee]) x damage_mult (+-1.5): 0 rows break it
+  (b) health_removed + overkill = damage / health_mult (+-1): 0 rows break it
+  (c) health_removed + absorbed + blocked + resisted = original (the literal sum, health_removed after damage_mult and health_mult): 3103 rows break it
+      ('melee', 0, 'normal'): 1796  e.g. original 187 damage 119 dmg_mult 0.638 hp_mult 1.000 health_removed 119 overkill 0 absorbed 0 [] blocked 0 resisted 0
+      ('melee', 0, 'normal absorbed'): 552  e.g. original 339 damage 165 dmg_mult 0.638 hp_mult 1.000 health_removed 165 overkill 0 absorbed 79 [115069:79] blocked 0 resisted 0
+      ('spell', 86727, 'normal'): 296  e.g. original 72 damage 45 dmg_mult 0.638 hp_mult 1.000 health_removed 45 overkill 0 absorbed 0 [] blocked 0 resisted 0
+      ('melee', 0, 'block'): 258  e.g. original 199 damage 131 dmg_mult 0.660 hp_mult 1.000 health_removed 131 overkill 0 absorbed 0 [] blocked 0 resisted 0
+      ('spell', 86727, 'normal absorbed'): 67  e.g. original 108 damage 33 dmg_mult 0.638 hp_mult 1.000 health_removed 33 overkill 0 absorbed 55 [115069:55] blocked 0 resisted 0
+      ('melee', 0, 'block absorbed'): 45  e.g. original 228 damage 121 dmg_mult 0.614 hp_mult 1.000 health_removed 121 overkill 0 absorbed 31 [204301:31] blocked 0 resisted 0
+      ('spell', 86729, 'normal'): 37  e.g. original 242 damage 154 dmg_mult 0.638 hp_mult 1.000 health_removed 154 overkill 0 absorbed 0 [] blocked 0 resisted 0
+      ('spell', 12466, 'normal absorbed'): 22  e.g. original 938 damage 415 dmg_mult 0.638 hp_mult 1.000 health_removed 415 overkill 0 absorbed 286 [115069:286] blocked 0 resisted 0
+      ('spell', 12466, 'normal'): 16  e.g. original 952 damage 650 dmg_mult 0.683 hp_mult 1.000 health_removed 650 overkill 0 absorbed 0 [] blocked 0 resisted 0
+      ('spell', 86729, 'normal absorbed'): 10  e.g. original 516 damage 160 dmg_mult 0.638 hp_mult 1.000 health_removed 160 overkill 0 absorbed 264 [115069:264] blocked 0 resisted 0
+      ('periodic', 86633, 'normal absorbed'): 3  e.g. original 258 damage 114 dmg_mult 0.638 hp_mult 1.000 health_removed 114 overkill 0 absorbed 78 [115069:78] blocked 0 resisted 0
+      ('spell', 86633, 'normal absorbed'): 1  e.g. original 172 damage 76 dmg_mult 0.638 hp_mult 1.000 health_removed 76 overkill 0 absorbed 52 [115069:52] blocked 0 resisted 0
+  rows whose absorbs text does not add up to absorbed: 0
+  check 2: (a) 0 breaks, (b) 0 breaks, (c) 3103 breaks (classes above)
+
+==== check 3: Stagger conservation (Brewmaster)
+  rows counted: map 34 entry .. the pool sample (629 s after entry)
+  staggered (sum of rows.staggered, the 115069 parts): 70876 over 400 rows
+  124255 ticks: 1114 rows, health_removed 38829 + absorbed 0 = 38829; original 38829; source {'Zitkbrew': 1114}; health_mult {1: 1114}
+  stagger_cleared: 48 rows, amount 26211 spell 119582: 47 rows 26211, spell 0: 1 rows 0
+  pool left at the end (--pool-left, .bots aura effect 1): 912.24
+  (literal) ticks health_removed + absorbed + cleared + pool left = 65952; gap 6.95% FAIL
