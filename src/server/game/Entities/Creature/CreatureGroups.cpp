@@ -16,6 +16,7 @@
  */
 
 #include "CreatureGroups.h"
+#include "BotEventLog.h"
 #include "Creature.h"
 #include "CreatureAI.h"
 #include "DatabaseEnv.h"
@@ -25,6 +26,8 @@
 #include "MotionMaster.h"
 #include "MovementGenerator.h"
 #include "ObjectMgr.h"
+#include "PathGenerator.h"
+#include "Player.h"
 #include "ZoneScript.h"
 
 FormationMgr::FormationMgr() = default;
@@ -254,7 +257,22 @@ void CreatureGroup::MemberEngagingTarget(Creature* member, Unit* target)
             continue;
 
         if (((other != _leader && (groupAI & FLAG_MEMBERS_ASSIST_LEADER)) || (other == _leader && (groupAI & FLAG_LEADER_ASSISTS_MEMBER))) && other->IsValidAttackTarget(target))
+        {
+            // Item 1160: a member whose own path to the target is cut by a closed door (PathGenerator::CutAtClosedDoor)
+            // cannot reach the fight and does not join it.
+            if (other->GetMap()->HasDoors())
+            {
+                PathGenerator path(other);
+                path.CalculatePath(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), other->CanFly());
+                if (path.GetDoorCut().Cut)
+                {
+                    if (Player const* bot = BotDoorRows::AsBot(target))
+                        BotDoorRows::FormationSkip(bot, other, _leader, _leaderSpawnId, path.GetDoorCut().DoorSpawnId, path.GetDoorCut().DoorEntry);
+                    continue;
+                }
+            }
             other->EngageWithTarget(target);
+        }
     }
 
     _engaging = false;
