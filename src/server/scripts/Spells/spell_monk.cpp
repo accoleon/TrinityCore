@@ -863,7 +863,8 @@ class spell_monk_stagger_damage_aura : public AuraScript
             if (AuraEffect* totalEffect = auraStagger->GetEffect(AuraStaggerEffectTotal))
             {
                 SpellEffectValue total = totalEffect->GetAmount();
-                SpellEffectValue tickDamage = aurEff->GetAmount();
+                // HandlePeriodicDamageAurasTick deals GetAmountAsInt (truncated), so the pool drops by that
+                SpellEffectValue tickDamage = SpellEffectValue(aurEff->GetAmountAsInt());
                 SpellEffectValue newTotal = total - tickDamage;
 
                 // the last tick empties the pool, the stagger aura expires with it
