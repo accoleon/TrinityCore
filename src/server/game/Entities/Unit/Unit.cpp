@@ -1707,6 +1707,9 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
             damageShield.SchoolMask = spellInfo->SchoolMask;
             damageShield.LogAbsorbed = damageInfo.GetAbsorb();
 
+            // item 1142: Combat.damage.taken for a bot hit by a damage shield, from this packet's fields (before the hit)
+            BotAI::NoteDamageShieldTaken(victim, this, spellInfo, damage, damageShield.OriginalDamage, damageShield.LogAbsorbed, damageInfo.GetResist());
+
             Unit::DealDamage(victim, this, damage, nullptr, SPELL_DIRECT_DAMAGE, spellInfo->GetSchoolMask(), spellInfo, true);
 
             damageShield.LogData.Initialize(this);

@@ -1164,6 +1164,26 @@ void BotAI::NotePeriodicTaken(Unit* victim, SpellPeriodicAuraLogInfo const* info
     EmitTaken(r);
 }
 
+void BotAI::NoteDamageShieldTaken(Unit* attacker, Unit* victim, SpellInfo const* spell, uint32 damage, uint32 original, uint32 absorbed, uint32 resisted)
+{
+    if (!IsBotVictim(victim))
+        return;
+    TakenRow r;
+    r.attacker = attacker;
+    r.victim = victim;
+    r.spell = spell ? spell->Id : 0;
+    r.school = spell ? uint32(spell->GetSchoolMask()) : uint32(SPELL_SCHOOL_MASK_NORMAL);
+    r.kind = "spell";
+    r.outcome = "damage_shield";
+    r.original = original;
+    r.damage = damage;
+    r.absorbed = absorbed;
+    r.resisted = resisted;
+    r.preHitHealth = victim->GetHealth();
+    r.beforeHit = true;
+    EmitTaken(r);
+}
+
 void BotAI::NoteEnvironmentalTaken(Player* victim, uint32 damage, uint32 absorbed, uint32 resisted, uint32 healthRemoved)
 {
     if (!IsBotVictim(victim))
