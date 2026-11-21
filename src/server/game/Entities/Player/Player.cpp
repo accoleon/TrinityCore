@@ -28100,15 +28100,19 @@ void Player::AtExitCombat()
     m_regenInterruptTimestamp = GameTime::Now();
 }
 
-float Player::GetBlockPercent(uint8 attackerLevel) const
+float Player::GetBlockPercent(uint8 attackerLevel, bool critical) const
 {
-    float blockArmor = float(*m_activePlayerData->ShieldBlock);
+    float blockValue = float(*m_activePlayerData->ShieldBlock) * GetTotalAuraMultiplier(SPELL_AURA_MOD_BLOCK_VALUE_PCT);
     float armorConstant = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::ArmorConstant, attackerLevel, -2, 0, CLASS_NONE, 0);
 
-    if (!(blockArmor + armorConstant))
+    if (!(blockValue + armorConstant) || blockValue <= 0.0f)
         return 0;
 
-    return std::min(blockArmor / (blockArmor + armorConstant), 0.85f);
+    float share = blockValue / (blockValue + armorConstant);
+    if (critical)
+        share *= 2.0f * GetTotalAuraMultiplier(SPELL_AURA_MOD_CRITICAL_BLOCK_AMOUNT);
+
+    return std::min(share, 0.85f) * 100.0f;
 }
 
 void Player::SetCanParry(bool value)

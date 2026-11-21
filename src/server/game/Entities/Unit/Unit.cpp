@@ -1293,12 +1293,7 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
                 if (blocked)
                 {
                     // double blocked amount if block is critical
-                    uint32 value = victim->GetBlockPercent(GetLevel());
-                    if (victim->IsBlockCritical())
-                    {
-                        value *= 2; // double blocked percent
-                        value *= GetTotalAuraMultiplier(SPELL_AURA_MOD_CRITICAL_BLOCK_AMOUNT);
-                    }
+                    float value = victim->GetBlockPercent(GetLevel(), victim->IsBlockCritical());
 
                     damageInfo->blocked = CalculatePct(damage, value);
                     if (damage <= int32(damageInfo->blocked))
@@ -1516,13 +1511,10 @@ void Unit::CalculateMeleeDamage(Unit* victim, CalcDamageInfo* damageInfo, Weapon
         case MELEE_HIT_BLOCK:
             damageInfo->TargetState = VICTIMSTATE_HIT;
             damageInfo->HitInfo    |= HITINFO_BLOCK;
-            // 30% damage blocked, double blocked amount if block is critical
-            damageInfo->Blocked = CalculatePct(damageInfo->Damage, damageInfo->Target->GetBlockPercent(GetLevel()));
-            if (damageInfo->Target->IsBlockCritical())
-            {
-                damageInfo->Blocked *= 2;
-                damageInfo->Blocked *= GetTotalAuraMultiplier(SPELL_AURA_MOD_CRITICAL_BLOCK_AMOUNT);
-            }
+            // the blocker's block share of the armor-reduced hit (critical block rolled once)
+            damageInfo->Blocked = CalculatePct(damageInfo->Damage, damageInfo->Target->GetBlockPercent(GetLevel(), damageInfo->Target->IsBlockCritical()));
+            if (damageInfo->Blocked > damageInfo->Damage)
+                damageInfo->Blocked = damageInfo->Damage;
 
             damageInfo->OriginalDamage = damageInfo->Damage;
             damageInfo->Damage      -= damageInfo->Blocked;
@@ -8440,6 +8432,14 @@ void Unit::ApplySpellImmune(uint32 spellId, SpellImmunity op, uint32 type, bool 
                 ++itr;
         }
     }
+}
+
+float Unit::GetBlockPercent(uint8 /*attackerLevel*/, bool critical) const
+{
+    float percent = 30.0f;
+    if (critical)
+        percent *= 2.0f * GetTotalAuraMultiplier(SPELL_AURA_MOD_CRITICAL_BLOCK_AMOUNT);
+    return std::min(percent, 100.0f);
 }
 
 float Unit::GetWeaponProcChance() const

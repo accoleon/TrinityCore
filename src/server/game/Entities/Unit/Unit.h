@@ -1000,7 +1000,8 @@ class TC_GAME_API Unit : public WorldObject
         float GetMechanicResistChance(SpellInfo const* spellInfo) const;
         bool CanUseAttackType(uint8 attacktype) const;
 
-        virtual float GetBlockPercent(uint8 /*attackerLevel*/) const { return 30.0f; }
+        // Percent (0-100) of a hit's damage the block takes off; critical = the block rolled IsBlockCritical
+        virtual float GetBlockPercent(uint8 attackerLevel, bool critical) const;
 
         float GetWeaponProcChance() const;
         float GetPPMProcChance(uint32 WeaponSpeed, float PPM, SpellInfo const* spellProto) const;
