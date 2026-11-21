@@ -518,7 +518,8 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                     kneeChecked = true;
                     out.RayClear = false;
                 }
-                float headRay = head;
+                // The head ray's z at the previous step and at this one.
+                float headA = walkerZ + head, headB = g + head;
                 if (!kneeChecked && !los(px, py, walkerZ + KNEE_YD, jx, jy, g + KNEE_YD))
                 {
                     float const top = std::max(walkerZ, g) + JUMP_CLEAR_YD * scale;
@@ -531,16 +532,20 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                         return refuse(Reason::KneeHit, g, top - std::max(walkerZ, g));
                     }
                     out.RayClear = false;
-                    // The apex ray cleared it: an obstacle a player jumps, which a head ray under that apex must not refuse.
-                    headRay = std::max(head, JUMP_CLEAR_YD * scale);
+                    // The apex ray cleared it: an obstacle a player jumps, which a head ray under that apex must not
+                    // refuse. The jump's body is level at the higher of the two grounds, so on a downhill step the head
+                    // ray's lower end is lifted to that level too (never under the apex ray).
+                    float const level = std::max(walkerZ, g) + std::max(head, JUMP_CLEAR_YD * scale);
+                    headA = level;
+                    headB = level;
                 }
-                if (!waived && !los(px, py, walkerZ + headRay, jx, jy, g + headRay))
+                if (!waived && !los(px, py, headA, jx, jy, headB))
                 {
-                    hitAt(px, py, walkerZ + headRay, jx, jy, g + headRay);
+                    hitAt(px, py, headA, jx, jy, headB);
                     if (goalObjectHit())
                         return Verdict::Stop;
                     out.Hit = true;
-                    return refuse(Reason::HeadHit, g, headRay);
+                    return refuse(Reason::HeadHit, g, headB - g);
                 }
                 return Verdict::Pass;
             };
