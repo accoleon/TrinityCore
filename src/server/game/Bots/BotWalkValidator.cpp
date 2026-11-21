@@ -18,6 +18,7 @@
 #include "BotWalkValidator.h"
 #include "BotPerf.h"
 #include "Config.h"
+#include "DB2Stores.h"
 #include "StringFormat.h"
 #include "GameObjectModel.h"
 #include "GridDefines.h"
@@ -110,6 +111,23 @@ namespace
         float S;    // horizontal distance walked
         float Z;    // ground z there
     };
+
+    // The head ray's height: the collision height less HEAD_CLEARANCE_YD, never under the unmounted rider's own (a mount
+    // whose MountHeight is 0 halves Unit::GetCollisionHeight, and the core removes the mount where the rider is indoors).
+    float HeadRayHeight(Unit const* unit)
+    {
+        float collision = unit->GetCollisionHeight();
+        if (unit->IsMounted())
+        {
+            if (CreatureDisplayInfoEntry const* displayInfo = sCreatureDisplayInfoStore.LookupEntry(unit->GetNativeDisplayId()))
+                if (CreatureModelDataEntry const* modelData = sCreatureModelDataStore.LookupEntry(displayInfo->ModelID))
+                {
+                    float const native = unit->GetObjectScale() * modelData->CollisionHeight * modelData->ModelScale * displayInfo->CreatureModelScale;
+                    collision = std::max(collision, native == 0.0f ? DEFAULT_COLLISION_HEIGHT : native);
+                }
+        }
+        return collision - HEAD_CLEARANCE_YD;
+    }
 }
 
 char const* BotWalkValidator::ReasonName(Reason reason)
@@ -219,7 +237,9 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
     PhaseShift const& phase = unit->GetPhaseShift();
     float const scale = std::max(unit->GetObjectScale(), 0.1f);
     float const stepUp = STEP_UP_YD * scale;
-    float const head = std::max(unit->GetCollisionHeight() - HEAD_CLEARANCE_YD, KNEE_YD + 0.5f);
+    float const head = std::max(HeadRayHeight(unit), KNEE_YD + 0.5f);
+    if (options.Trace)
+        *options.Trace += Trinity::StringFormat("head mounted={} collision={:.3f} head_ray={:.3f}\n", unit->IsMounted() ? 1 : 0, unit->GetCollisionHeight(), head);
 
     float const sx = options.FromPath ? path[0].x : unit->GetPositionX();
     float const sy = options.FromPath ? path[0].y : unit->GetPositionY();
@@ -498,6 +518,7 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                     kneeChecked = true;
                     out.RayClear = false;
                 }
+                float headRay = head;
                 if (!kneeChecked && !los(px, py, walkerZ + KNEE_YD, jx, jy, g + KNEE_YD))
                 {
                     float const top = std::max(walkerZ, g) + JUMP_CLEAR_YD * scale;
@@ -510,14 +531,16 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                         return refuse(Reason::KneeHit, g, top - std::max(walkerZ, g));
                     }
                     out.RayClear = false;
+                    // The apex ray cleared it: an obstacle a player jumps, which a head ray under that apex must not refuse.
+                    headRay = std::max(head, JUMP_CLEAR_YD * scale);
                 }
-                if (!waived && !los(px, py, walkerZ + head, jx, jy, g + head))
+                if (!waived && !los(px, py, walkerZ + headRay, jx, jy, g + headRay))
                 {
-                    hitAt(px, py, walkerZ + head, jx, jy, g + head);
+                    hitAt(px, py, walkerZ + headRay, jx, jy, g + headRay);
                     if (goalObjectHit())
                         return Verdict::Stop;
                     out.Hit = true;
-                    return refuse(Reason::HeadHit, g, head);
+                    return refuse(Reason::HeadHit, g, headRay);
                 }
                 return Verdict::Pass;
             };
