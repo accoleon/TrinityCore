@@ -974,6 +974,204 @@ void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 d
     ev.Emit();
 }
 
+namespace
+{
+    /// Item 1142: the hit parked by `BotAI::HitArm` for the `Unit::DealDamage` that follows (one per thread: the
+    /// map-update threads each run their own hits).
+    thread_local BotHitTrace t_parkedTrace;
+    thread_local Unit const* t_parkedVictim = nullptr;
+
+    constexpr uint32 SPELL_MONK_STAGGER_PERCENT = 115069;
+
+    char const* TakenKind(uint32 damageType, SpellInfo const* spell)
+    {
+        switch (DamageEffectType(damageType))
+        {
+            case SPELL_DIRECT_DAMAGE: return "spell";
+            case DOT: return "periodic";
+            case DIRECT_DAMAGE: return spell ? "spell" : "melee";
+            default: return "other";
+        }
+    }
+
+    struct TakenRow
+    {
+        Unit* attacker = nullptr;
+        Unit* victim = nullptr;
+        bool hasSource = false;
+        uint32 spell = 0;
+        uint32 school = 0;
+        char const* kind = "other";
+        char const* outcome = "normal";
+        uint32 beforeMitigation = 0;
+        uint32 armorMitigated = 0;
+        uint32 afterArmor = 0;
+        uint32 healthRemoved = 0;
+        uint32 overkill = 0;
+        uint32 absorbed = 0;
+        uint32 blocked = 0;
+        uint32 resisted = 0;
+        std::vector<std::pair<uint32, uint32>> absorbs;
+        uint32 hp = 0;
+        bool killed = false;
+    };
+
+    void EmitTaken(TakenRow const& r)
+    {
+        Player const* const bot = r.victim->ToPlayer();
+        // `absorbs`: spell:amount per absorbing aura (an aura's effects merged), in the order the core handled them.
+        std::vector<std::pair<uint32, uint32>> merged;
+        uint32 staggered = 0;
+        for (auto const& [spell, amount] : r.absorbs)
+        {
+            if (spell == SPELL_MONK_STAGGER_PERCENT)
+                staggered += amount;
+            auto it = std::find_if(merged.begin(), merged.end(), [spell = spell](auto const& m) { return m.first == spell; });
+            if (it != merged.end())
+                it->second += amount;
+            else
+                merged.emplace_back(spell, amount);
+        }
+        std::string text;
+        for (auto const& [spell, amount] : merged)
+        {
+            if (!text.empty())
+                text += ',';
+            text += std::to_string(spell) + ':' + std::to_string(amount);
+        }
+        BotEvent ev("Combat", "damage", "taken");
+        ev.Bot(bot);
+        if (r.hasSource && r.attacker)
+            ev.Str("source", r.attacker->GetName()).Str("source_guid", r.attacker->GetGUID().ToString()).UInt("source_entry", r.attacker->GetEntry());
+        else
+            ev.Str("source", "").Str("source_guid", "").UInt("source_entry", 0);
+        ev.UInt("spell", r.spell).UInt("school", r.school).Str("kind", r.kind).Str("outcome", r.outcome)
+            .UInt("before_mitigation", r.beforeMitigation).UInt("armor_mitigated", r.armorMitigated).UInt("after_armor", r.afterArmor)
+            .UInt("health_removed", r.healthRemoved).UInt("overkill", r.overkill).UInt("absorbed", r.absorbed).Str("absorbs", text)
+            .UInt("blocked", r.blocked).UInt("resisted", r.resisted).UInt("staggered", staggered)
+            .UInt("hp", r.hp).UInt("max_hp", r.victim->GetMaxHealth()).Bool("killed", r.killed);
+        ev.Emit();
+    }
+}
+
+bool BotAI::HitTraceOn(Unit const* victim)
+{
+    if (!sBotEventLog->HealAmountsEnabled())
+        return false;
+    if (!victim || !victim->IsPlayer())
+        return false;
+    Player const* const player = victim->ToPlayer();
+    return player->GetSession() && player->GetSession()->IsBotSession();
+}
+
+void BotAI::HitArm(Unit const* victim, BotHitTrace&& trace)
+{
+    t_parkedTrace = std::move(trace);
+    t_parkedVictim = victim;
+}
+
+BotDamageTakenScope::BotDamageTakenScope(Unit* attacker, Unit* victim, uint32 damageType, uint32 schoolMask, SpellInfo const* spell,
+    CleanDamage const* cleanDamage, uint32 damage)
+    : _attacker(attacker), _victim(victim), _damageType(damageType), _schoolMask(schoolMask), _spell(spell), _damage(damage)
+{
+    if (!BotAI::HitTraceOn(victim))
+        return;
+    _on = true;
+    if (cleanDamage)
+    {
+        _cleanAbsorbed = cleanDamage->absorbed_damage;
+        _cleanMitigated = cleanDamage->mitigated_damage;
+    }
+    // Take what the caller parked for this victim; anything parked for another unit is stale and dropped.
+    if (t_parkedVictim)
+    {
+        if (t_parkedVictim == victim)
+        {
+            _trace = std::move(t_parkedTrace);
+            _armed = true;
+        }
+        t_parkedTrace = BotHitTrace();
+        t_parkedVictim = nullptr;
+    }
+}
+
+BotDamageTakenScope::~BotDamageTakenScope()
+{
+    // An early return of `DealDamage` (god mode, a fully absorbed or avoided hit, a duel with no attacker): the row
+    // still exists, with zero health removed. Nothing is left parked.
+    if (_on && !_emitted)
+        Emit(0, false, 0, _victim->GetHealth());
+}
+
+void BotDamageTakenScope::Emit(uint32 healthRemoved, bool killed, uint32 overkill, uint32 hpAfter)
+{
+    if (!_on || _emitted)
+        return;
+    _emitted = true;
+    TakenRow r;
+    r.attacker = _attacker;
+    r.victim = _victim;
+    r.hasSource = _attacker && DamageEffectType(_damageType) != SELF_DAMAGE;
+    r.spell = _spell ? _spell->Id : 0;
+    r.school = _schoolMask;
+    r.kind = TakenKind(_damageType, _spell);
+    r.healthRemoved = healthRemoved;
+    r.overkill = overkill;
+    r.killed = killed;
+    r.hp = hpAfter;
+    uint32 overkillSum = 0;
+    for (auto const& part : _overkillParts)
+        overkillSum += part.second;
+    r.absorbs = _trace.absorbs;
+    r.absorbs.insert(r.absorbs.end(), _overkillParts.begin(), _overkillParts.end());
+    uint32 partsSum = 0;
+    for (auto const& part : r.absorbs)
+        partsSum += part.second;
+    if (_armed)
+    {
+        r.outcome = _trace.outcome;
+        r.beforeMitigation = _trace.beforeMitigation;
+        r.armorMitigated = _trace.armorMitigated;
+        r.blocked = _trace.blocked;
+        r.resisted = _trace.resisted;
+        r.absorbed = _trace.absorbed + overkillSum;
+    }
+    else
+        r.absorbed = _cleanAbsorbed + overkillSum;
+    // The caller's total can exceed the per-aura parts (a path that absorbs without an aura: DealDamageMods on a dead
+    // victim): the remainder is listed as aura 0, so the text always adds up to `absorbed`.
+    if (partsSum < r.absorbed)
+        r.absorbs.emplace_back(0, r.absorbed - partsSum);
+    r.afterArmor = (_armed && _trace.afterArmor) ? _trace.afterArmor : healthRemoved + overkill + r.absorbed + r.blocked + r.resisted;
+    EmitTaken(r);
+}
+
+void BotAI::NoteDamageAvoided(Unit* attacker, Unit* victim, SpellInfo const* spell, char const* kind, char const* outcome)
+{
+    if (!HitTraceOn(victim))
+        return;
+    TakenRow r;
+    r.attacker = attacker;
+    r.victim = victim;
+    r.hasSource = attacker != nullptr;
+    r.spell = spell ? spell->Id : 0;
+    r.school = spell ? uint32(spell->GetSchoolMask()) : uint32(SPELL_SCHOOL_MASK_NORMAL);
+    r.kind = kind;
+    r.outcome = outcome;
+    r.hp = victim->GetHealth();
+    EmitTaken(r);
+}
+
+void BotAI::NoteStaggerCleared(Unit* unit, uint32 spellId, double amount, double poolBefore, double poolAfter)
+{
+    if (!HitTraceOn(unit))
+        return;
+    BotEvent ev("Combat", "damage", "stagger_cleared");
+    ev.Bot(unit->ToPlayer()).UInt("spell", spellId).UInt("amount", uint64(std::max(amount, 0.0)))
+        .UInt("pool_before", uint64(std::max(poolBefore, 0.0))).UInt("pool_after", uint64(std::max(poolAfter, 0.0)));
+    ev.Emit();
+}
+
 void BotAI::NoteEnvironmental(Player* bot, uint32 type, uint32 damage)
 {
     if (!bot)
