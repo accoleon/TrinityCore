@@ -4816,6 +4816,7 @@ namespace
         std::string Name;
         std::vector<uint32> Maps;
         std::vector<uint32> Quests;
+        std::vector<uint32> Spells;   // `.Spells`: cast on the bot after the quest loop, before the teleport
         uint32 WaitMs = 0;
     };
 
@@ -4868,6 +4869,7 @@ namespace
                 std::string const prefix = "Bot.StartFastForward." + e.Name + ".";
                 e.Maps = ParseIdList(sConfigMgr->GetStringDefault(prefix + "Maps", ""));
                 e.Quests = ParseIdList(sConfigMgr->GetStringDefault(prefix + "Quests", ""));
+                e.Spells = ParseIdList(sConfigMgr->GetStringDefault(prefix + "Spells", ""));
                 e.WaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault(prefix + "WaitSeconds", 0))) * IN_MILLISECONDS;
                 if (e.Maps.empty() || e.Quests.empty())
                 {
@@ -4996,9 +4998,28 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
             GuideEv("cursor", "fast_forward", bot, state).Str("kind", "cannot_reward").UInt("quest", questId).UInt("status", uint32(bot->GetQuestStatus(questId))).Emit();
     }
 
+    // The start's Spells (the quests' reward display spells RewardQuest does not cast, e.g. the
+    // Evoker 448896 that teaches Fire Breath and Emerald Blossom) are cast on the bot itself.
+    std::string spellsCast;
+    for (uint32 spellId : start->Spells)
+    {
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!spellInfo)
+        {
+            static std::unordered_set<uint32> s_loggedMissing;
+            static std::mutex s_loggedMissingMutex;
+            std::lock_guard<std::mutex> lock(s_loggedMissingMutex);
+            if (s_loggedMissing.insert(spellId).second)
+                GuideEv("cursor", "fast_forward", bot, state).Str("kind", "spell_missing").UInt("spell", spellId).Emit();
+            continue;
+        }
+        bot->CastSpell(bot, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCastDifficulty(spellInfo->Difficulty));
+        spellsCast += (spellsCast.empty() ? "" : " ") + std::to_string(spellId);
+    }
+
     WorldLocation const& dest = ff.Dest[team];
     GuideEv("cursor", "fast_forward", bot, state).Str("kind", "map_not_questable").UInt("map", mapId).Str("start", start->Name).UInt("rewarded", rewarded).UInt("quests", uint32(start->Quests.size()))
-        .UInt("skipped", skipped).UInt("level_before", uint32(levelBefore)).UInt("level", uint32(bot->GetLevel())).UInt("xp", bot->GetXP())
+        .UInt("skipped", skipped).Str("spells_cast", spellsCast).UInt("level_before", uint32(levelBefore)).UInt("level", uint32(bot->GetLevel())).UInt("xp", bot->GetXP())
         .Str("to", dest.ToString()).Emit();
 
     // The route chosen on the start map (an existing parked bot) is closed as finished, so the
