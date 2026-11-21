@@ -799,6 +799,9 @@ class spell_mage_clearcasting : public AuraScript
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
     {
+        // The default SPELL_AURA_DUMMY proc is the trigger-spell one, which only warns on TriggerSpell 0.
+        PreventDefaultAction();
+
         Unit* target = GetTarget();
 
         // An Arcane Missiles cast that spends Clearcasting rolls in the same cast-phase proc pass that drops the buff's

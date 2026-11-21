@@ -1,0 +1,10 @@
+# Item 1143 acceptance (DB / log side); the combat side is analyze.py over bots-events.sqlite (analysis.txt).
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_20_03_world_mage_arcane_i1143.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_11_20_02_characters_bot_rotation_i1143.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id, ScriptName) IN ((79684, 'spell_mage_clearcasting'), (5143, 'spell_mage_arcane_missiles'), (7268, 'spell_mage_arcane_missiles_damage'), (30451, 'spell_mage_arcane_blast'))" == 4
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId = 263725 AND SpellFamilyMask0 = 2048 AND SpellPhaseMask = 1 AND AttributesMask = 8" == 1
+db world "SELECT COUNT(*) FROM spell_linked_spell WHERE spell_trigger = -5143 AND spell_effect = -36032" == 0
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'native' AND spec_id = 62 AND rotation LIKE '%has_aura(263725)%' AND rotation LIKE '%power(16) >= max_power(16)%'" == 1
+log Server.log "Spell 5143 \[EffectIndex: [0-9]\] does not have triggered spell" == 0
+log Server.log "does not have triggered spell" >= 0
+log Server.log "spell_mage_(clearcasting|arcane_missiles|arcane_missiles_damage|arcane_blast).*(not|invalid|failed)" == 0
