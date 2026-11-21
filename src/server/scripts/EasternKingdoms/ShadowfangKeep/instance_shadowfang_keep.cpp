@@ -18,6 +18,7 @@
 #include "ScriptMgr.h"
 #include "shadowfang_keep.h"
 #include "InstanceScript.h"
+#include "Creature.h"
 
 static constexpr ObjectData creatureData[] =
 {
@@ -33,6 +34,16 @@ static constexpr ObjectData gameobjectData[] =
     { GO_COURTYARD_DOOR,    DATA_COURTYARD_DOOR },
     { GO_SORCERERS_DOOR,    DATA_SORCERER_GATE  },
     { GO_ARUGALS_LAIR,      DATA_ARUGAL_DOOR    },
+};
+
+// The Courtyard Door opens once Baron Ashbury is dead, the Sorcerer's Gate and Arugal's Lair once Lord Walden is;
+// Arugal's Lair closes while Lord Godfrey is fought. DoorData restores each door from the saved boss states.
+static constexpr DoorData doorData[] =
+{
+    { GO_COURTYARD_DOOR,    BOSS_BARON_ASHBURY,     EncounterDoorBehavior::OpenWhenDone             },
+    { GO_SORCERERS_DOOR,    BOSS_LORD_WALDEN,       EncounterDoorBehavior::OpenWhenDone             },
+    { GO_ARUGALS_LAIR,      BOSS_LORD_WALDEN,       EncounterDoorBehavior::OpenWhenDone             },
+    { GO_ARUGALS_LAIR,      BOSS_LORD_GODFREY,      EncounterDoorBehavior::OpenWhenNotInProgress    },
 };
 
 static constexpr DungeonEncounterData encounters[] =
@@ -57,7 +68,38 @@ public:
             SetHeaders(DataHeader);
             SetBossNumber(EncounterCount);
             LoadObjectData(creatureData, gameobjectData);
+            LoadDoorData(doorData);
             LoadDungeonEncounterData(encounters);
+        }
+
+        // Baron Ashbury, Baron Silverlaine, Commander Springvale, Lord Walden and Lord Godfrey have no boss script of
+        // their own: their death ends their encounter. Apothecary Hummel's script sets his own state.
+        void OnUnitDeath(Unit* unit) override
+        {
+            Creature* creature = unit->ToCreature();
+            if (!creature)
+                return;
+
+            switch (creature->GetEntry())
+            {
+                case NPC_BARON_ASHBURY:
+                    SetBossState(BOSS_BARON_ASHBURY, DONE);
+                    break;
+                case NPC_BARON_SILVERLAINE:
+                    SetBossState(BOSS_BARON_SILVERLAINE, DONE);
+                    break;
+                case NPC_COMMANDER_SPRINGVALE:
+                    SetBossState(BOSS_COMMANDER_SPRINGVALE, DONE);
+                    break;
+                case NPC_LORD_WALDEN:
+                    SetBossState(BOSS_LORD_WALDEN, DONE);
+                    break;
+                case NPC_LORD_GODFREY:
+                    SetBossState(BOSS_LORD_GODFREY, DONE);
+                    break;
+                default:
+                    break;
+            }
         }
     };
 
