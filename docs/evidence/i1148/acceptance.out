@@ -1,0 +1,34 @@
+
+==== check 1: coverage (health_removed rows vs Combat.metrics taken)
+  Zitkbrewa: no Combat.metrics.bot row
+  Zitkmista: no Combat.metrics.bot row
+  check 1: FAIL
+
+==== check 2: row arithmetic over hit rows (an avoided outcome excluded), all six tanks
+  hit rows checked: 2748
+  (a) damage = (original - absorbed - resisted [- blocked, melee]) x damage_mult (+-1.5): 0 rows break it
+  (b) health_removed + overkill = damage / health_mult (+-1): 0 rows break it
+  (c) health_removed + absorbed + blocked + resisted = original (the literal sum, health_removed after damage_mult and health_mult): 753 rows break it
+      ('melee', 0, 'normal absorbed'): 579  e.g. original 459 damage 137 dmg_mult 0.614 hp_mult 1.000 health_removed 137 overkill 0 absorbed 235 [115069:235] blocked 0 resisted 0
+      ('spell', 86727, 'normal absorbed'): 154  e.g. original 90 damage 28 dmg_mult 0.638 hp_mult 1.000 health_removed 28 overkill 0 absorbed 46 [115069:46] blocked 0 resisted 0
+      ('spell', 86729, 'normal absorbed'): 20  e.g. original 448 damage 139 dmg_mult 0.638 hp_mult 1.000 health_removed 139 overkill 0 absorbed 229 [115069:229] blocked 0 resisted 0
+  rows whose absorbs text does not add up to absorbed: 0
+  check 2: (a) 0 breaks, (b) 0 breaks, (c) 753 breaks (classes above)
+
+==== check 3: Stagger conservation (Brewmaster)
+  == Zitkbrewa
+  rows counted: map 34 entry .. the pool sample (594 s after entry)
+  staggered (sum of rows.staggered, the 115069 parts): 57847 over 354 rows
+  124255 ticks: 996 rows, health_removed 35479 + absorbed 0 = 35479; original 35479; source {'Zitkbrewa': 996}; health_mult {1: 996}
+  stagger_cleared: 50 rows, amount 22170 spell 119582: 44 rows 22125, spell 0: 6 rows 45
+  pool left at the end (--pool-left, .bots aura effect 1): 486.44
+  (literal) ticks health_removed + absorbed + cleared + pool left = 58135; gap 0.50% PASS
+  Zitkbrewa: 124255 tick rows 996, mean health_removed+absorbed 35.62, rows with original > health_removed+absorbed: 0
+  == Zitkmista
+  rows counted: map 34 entry .. the pool sample (588 s after entry)
+  staggered (sum of rows.staggered, the 115069 parts): 62714 over 390 rows
+  124255 ticks: 969 rows, health_removed 39168 + absorbed 0 = 39168; original 39168; source {'Zitkmista': 969}; health_mult {1: 969}
+  stagger_cleared: 47 rows, amount 23272 spell 119582: 42 rows 23211, spell 0: 5 rows 61
+  pool left at the end (--pool-left, .bots aura effect 1): 582.12
+  (literal) ticks health_removed + absorbed + cleared + pool left = 63022; gap 0.49% PASS
+  Zitkmista: 124255 tick rows 969, mean health_removed+absorbed 40.42, rows with original > health_removed+absorbed: 0
