@@ -13799,15 +13799,14 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     {
         state.ObjectiveCreditStalled = true;
         InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "gave_up").Str("kind", "gameobject_objective")
-            .Str("reason", "objective_not_credited").UInt("gameobject", go->GetEntry())
-            .Str("script_refused", scripted ? "script did not grant the credit" : "").Emit();
+            .Str("reason", scripted ? "script_refused" : "objective_not_credited").UInt("gameobject", go->GetEntry()).Emit();
         DiagStep(bot, state, "gameobject " + std::to_string(go->GetEntry())
             + " credited nothing for quest " + std::to_string(step.QuestId)
             + " (its script does not grant the objective)");
         return false;
     }
 
-    InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "credited").Str("kind", scripted ? "scripted_objective" : "spawnless_objective")
+    InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "credited").Str("kind", "spawnless_objective")
         .UInt("gameobject", go->GetEntry()).UInt("total_from", before).UInt("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Emit();
     return true;
 }
