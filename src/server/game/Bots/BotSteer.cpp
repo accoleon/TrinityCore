@@ -2308,6 +2308,10 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
         .Real("nearest_poly_z", probe.Nearest.Found ? probe.Nearest.Z : -200000.0f).Str("method", method)
         .Str("to", Trinity::StringFormat("{:.1f},{:.1f},{:.1f}", to.GetPositionX(), to.GetPositionY(), to.GetPositionZ()))
         .UInt("to_map", to.GetMapId()).Bool("teleported", ok).Emit();
+    TC_LOG_INFO("bots", "Bot '{}' Travel.underworld.recovered kind={} trigger={} map={} from={:.1f},{:.1f},{:.1f} ground_z={:.2f} floor_below={:.2f} "
+        "nearest_poly_dist={:.1f} method={} to={:.1f},{:.1f},{:.1f} to_map={} teleported={}", bot->GetName(), probe.Under ? "under" : "above", trigger,
+        mapId, fx, fy, fz, probe.GroundZ, probe.FloorBelow, probe.Nearest.Found ? probe.Nearest.Dist : -1.0f, method ? method : "none",
+        to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), to.GetMapId(), uint32(ok));
 
     return ok;
 }
