@@ -2932,14 +2932,14 @@ public:
                     ++skips[probe.Skip];
                     continue;
                 }
-                if (!probe.Under)
+                if (!probe.Under && !probe.Above)
                     continue;
 
                 ++hits;
-                handler->PSendSysMessage("  %s guid %s %s map %u (%.1f %.1f %.2f) ground_z %.2f floor_below %.2f nearest_poly_dist %s",
-                    name.c_str(), std::to_string(guid.GetCounter()).c_str(), online ? "online" : "offline", mapId, x, y, z,
-                    probe.GroundZ, probe.FloorBelow,
-                    probe.Nearest.Found ? Trinity::StringFormat("{:.1f}", probe.Nearest.Dist).c_str() : "none_within_50");
+                handler->PSendSysMessage("  %s guid %s %s %s map %u (%.1f %.1f %.2f) ground_z %.2f floor_below %.2f nearest_poly_dist %s",
+                    name.c_str(), std::to_string(guid.GetCounter()).c_str(), online ? "online" : "offline", probe.Under ? "under" : "above",
+                    mapId, x, y, z, probe.GroundZ, probe.FloorBelow,
+                    probe.Nearest.Found ? Trinity::StringFormat("{:.1f} (poly z {:.2f})", probe.Nearest.Dist, probe.Nearest.Z).c_str() : "none_within_50");
             } while (result->NextRow());
         }
 
@@ -3390,7 +3390,7 @@ public:
             // Item 827: the under-the-world detector's verdict on the same spot.
             BotSteer::UnderworldProbe const probe = BotSteer::ProbeUnderworld(bot);
             handler->PSendSysMessage("  underworld: %s (floor below %.2f, top-down ground %.2f, poly within %.0f yd %s)",
-                !probe.Checked ? (std::string("not checked: ") + probe.Skip).c_str() : probe.Under ? "yes" : "no",
+                !probe.Checked ? (std::string("not checked: ") + probe.Skip).c_str() : probe.Under ? "yes" : probe.Above ? "above (off the navmesh over its floor)" : "no",
                 probe.FloorBelow, probe.GroundZ, BotSteer::UNDERWORLD_POLY_YD,
                 probe.NearPolyDist >= 0.0f ? Trinity::StringFormat("{:.1f} yd", probe.NearPolyDist).c_str() : "none");
         }

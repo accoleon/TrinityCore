@@ -2224,6 +2224,9 @@ namespace
         bool const groundAbove = probe.GroundZ > INVALID_HEIGHT && probe.GroundZ - z > UNDERWORLD_GROUND_ABOVE_YD;
         bool const offMesh = probe.NearPolyDist < 0.0f;
         probe.Under = noFloor && groundAbove && offMesh;
+        // Item 1086: stranded above the navmesh - off it, and the nearest poly well below. The ground is not read: a
+        // model surface under the bot (which keeps the fall-first rule from dropping it) does not make it walkable.
+        probe.Above = !probe.Under && !groundAbove && offMesh && probe.Nearest.Found && z - probe.Nearest.Z > UNDERWORLD_ABOVE_YD;
         return probe;
     }
 }
@@ -2265,7 +2268,7 @@ BotSteer::UnderworldProbe BotSteer::ProbeUnderworldAt(uint32 mapId, float x, flo
 
 bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldProbe const& probe)
 {
-    if (!probe.Under || bot->IsBeingTeleported())
+    if (!(probe.Under || probe.Above) || bot->IsBeingTeleported())
         return false;
 
     uint32 const mapId = bot->GetMapId();
@@ -2273,8 +2276,15 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
     char const* method = nullptr;
     WorldLocation to;
 
+    // Item 1086: above the navmesh - the nearest poly below (the floor the bot is stranded over)
+    if (probe.Above && probe.Nearest.Found)
+    {
+        method = "nearest_poly";
+        to.WorldRelocate(mapId, probe.Nearest.X, probe.Nearest.Y, probe.Nearest.Z, bot->GetOrientation());
+    }
+
     // a) the ground above, when the navmesh reaches it
-    if (probe.GroundZ > INVALID_HEIGHT)
+    if (probe.Under && probe.GroundZ > INVALID_HEIGHT)
     {
         PolyHit const atGround = NearestPoly(NavQuery(bot->GetMap(), bot->GetPhaseShift(), fx, fy), fx, fy, probe.GroundZ,
             { UNDERWORLD_GROUND_POLY_YD }, UNDERWORLD_GROUND_POLY_YD);
@@ -2291,10 +2301,11 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
 
     bool const ok = TeleportToSafeSpot(bot, to);
 
-    BotEvent("Travel", "underworld", "recovered").Bot(bot).Str("trigger", trigger).UInt("map", mapId)
+    BotEvent("Travel", "underworld", "recovered").Bot(bot).Str("kind", probe.Under ? "under" : "above").Str("trigger", trigger).UInt("map", mapId)
         .Str("from", Trinity::StringFormat("{:.1f},{:.1f},{:.1f}", fx, fy, fz))
         .Real("ground_z", probe.GroundZ).Real("floor_below", probe.FloorBelow)
-        .Real("nearest_poly_dist", probe.Nearest.Found ? probe.Nearest.Dist : -1.0f).Str("method", method)
+        .Real("nearest_poly_dist", probe.Nearest.Found ? probe.Nearest.Dist : -1.0f)
+        .Real("nearest_poly_z", probe.Nearest.Found ? probe.Nearest.Z : -200000.0f).Str("method", method)
         .Str("to", Trinity::StringFormat("{:.1f},{:.1f},{:.1f}", to.GetPositionX(), to.GetPositionY(), to.GetPositionZ()))
         .UInt("to_map", to.GetMapId()).Bool("teleported", ok).Emit();
 
@@ -2719,7 +2730,7 @@ void BotSteer::Forget(ObjectGuid guid)
 bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)
 {
     UnderworldProbe const probe = ProbeUnderworld(bot);
-    if (!probe.Under)
+    if (!probe.Under && !probe.Above)
         return false;
     return RecoverUnderworld(bot, trigger, probe);
 }
