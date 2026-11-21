@@ -14,3 +14,7 @@ Slice `slice-i1086`. Jayson (guid 18, Human Monk 30), Chromie Time set to 5 (cat
   quest_status 1.
 
 `events.txt` is the events-DB extract; `above.check` re-runs the log checks.
+
+Bots.log line: the build with the TC_LOG_INFO line (second commit) was exercised once; that login (event 6115) found
+Jayson dead from Mercenary 42656 (event 5986 before the logout), so the probe skipped (`dead`), event 6116 revived him
+in place and the fall-first rule dropped him (event 6124). `above.check` line 1 is therefore FAIL on this boot.
