@@ -1,0 +1,3 @@
+# item 1087: both staged bots turned in 12657 (after saveall); read on slice-i1087 and slice-i1087b
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=12657 AND guid IN (43,44)" == 2
+db "SELECT COUNT(*) FROM character_queststatus WHERE quest=12657 AND guid IN (43,44)" == 0
