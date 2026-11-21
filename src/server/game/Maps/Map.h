@@ -510,6 +510,18 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         }
         bool getObjectHitPos(PhaseShift const& phaseShift, float x1, float y1, float z1, float x2, float y2, float z2, float& rx, float &ry, float& rz, float modifyDist);
 
+        // Item 1160: the navmesh holds no gameobjects and a spline has no collision, so a server-moved unit walks through a
+        // closed door a client collides with. The first closed door (GAMEOBJECT_TYPE_DOOR whose model has collision enabled,
+        // in \a phaseShift) the segment from -> to crosses, asked at a knee and a chest height above it; nullptr when none,
+        // and always on a map that is not instanceable. \a hitDist receives the distance along the segment from \a from to the hit, \a hitPos
+        // the hit point at the segment's own height.
+        GameObject const* GetClosedDoorOnSegment(PhaseShift const& phaseShift, G3D::Vector3 const& from, G3D::Vector3 const& to,
+            float* hitDist = nullptr, G3D::Vector3* hitPos = nullptr) const;
+        // The doors GetClosedDoorOnSegment walks: GameObject::AddToWorld / RemoveFromWorld keep it in sync on instanceable maps.
+        void AddDoor(GameObject* door);
+        void RemoveDoor(GameObject* door);
+        bool HasDoors() const { return !_doors.empty(); }
+
         void RequestRebuildNavMeshOnGameObjectModelChange(GameObjectModel const& model, PhaseShift const& phaseShift);
 
         virtual ObjectGuid::LowType GetOwnerGuildId(uint32 /*team*/ = TEAM_OTHER) const { return UI64LIT(0); }
@@ -655,6 +667,7 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         uint32 m_unloadTimer;
         float m_VisibleDistance;
         DynamicMapTree _dynamicTree;
+        std::vector<GameObject*> _doors;   // item 1160: the GAMEOBJECT_TYPE_DOOR gameobjects in the world on an instanceable map
         std::shared_ptr<MMAP::DynamicTileBuilder> m_mmapTileRebuilder;
 
         MapRefManager m_mapRefManager;

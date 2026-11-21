@@ -88,6 +88,13 @@ bool PointMovementGenerator::Initialize(Unit* owner)
                 init.MovebyPath(path.GetPath());
                 return;
             }
+            // Item 1160: a closed door stands right ahead (PathGenerator::CutAtClosedDoor left nothing): the straight line
+            // below would walk through it. The cut path stays where the unit stands.
+            if (result && path.GetDoorCut().Cut)
+            {
+                init.MovebyPath(path.GetPath());
+                return;
+            }
         }
 
         Position dest = _destination;

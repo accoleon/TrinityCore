@@ -16,6 +16,7 @@
  */
 
 #include "ChaseMovementGenerator.h"
+#include "BotEventLog.h"
 #include "Creature.h"
 #include "CreatureAI.h"
 #include "G3DPosition.hpp"
@@ -206,6 +207,14 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 owner->UpdateAllowedPositionZ(x, y, z);
 
             bool success = _path->CalculatePath(x, y, z, owner->CanFly());
+            // Item 1160: a closed door cut the path (PathGenerator::CutAtClosedDoor): INCOMPLETE walks up to the door,
+            // NOPATH (standing at it) is the cannot-reach below, as against a wall. A creature's cut is a row on the bot it chases.
+            if (success && cOwner && _path->GetDoorCut().Cut)
+                if (Player const* bot = BotDoorRows::AsBot(target))
+                {
+                    PathGenerator::DoorCut const& cut = _path->GetDoorCut();
+                    BotDoorRows::Cut(bot, owner, "chase", cut.DoorSpawnId, cut.DoorEntry, cut.Point.x, cut.Point.y, cut.Point.z, uint32(_path->GetPathType()));
+                }
             if (!success || (_path->GetPathType() & (PATHFIND_NOPATH /* | PATHFIND_INCOMPLETE*/)))
             {
                 if (cOwner)

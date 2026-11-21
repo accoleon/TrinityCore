@@ -150,6 +150,22 @@ class TC_GAME_API PathGenerator
         // shortens the path until the destination is the specified distance from the target point
         void ShortenPathUntilDist(G3D::Vector3 const& target, float dist);
 
+        // Item 1160: the closed door (Map::GetClosedDoorOnSegment) the last CalculatePath cut its path before. The navmesh
+        // holds no gameobjects, so a path to a point behind a closed door runs through it; every CalculatePath result
+        // (a navmesh path, a shortcut, a straight line) ends DOOR_CUT_MARGIN short of the first closed door it crosses, as
+        // PATHFIND_INCOMPLETE, or PATHFIND_NOPATH when nothing of it is left. Cut is false when no door cut it.
+        struct DoorCut
+        {
+            bool Cut = false;
+            uint64 DoorSpawnId = 0;
+            uint32 DoorEntry = 0;
+            G3D::Vector3 Hit;       // where the path met the door
+            G3D::Vector3 Point;     // the path's new end
+        };
+        DoorCut const& GetDoorCut() const { return _doorCut; }
+        static constexpr float DOOR_CUT_MARGIN = 1.0f;     // how far before the door the cut path ends (plus the mover's bounding radius)
+        static constexpr float DOOR_CUT_MIN_PATH = 0.5f;   // a cut path shorter than this is no path
+
     private:
 
         dtPolyRef _pathPolyRefs[MAX_PATH_LENGTH];   // array of detour polygon references
@@ -158,6 +174,10 @@ class TC_GAME_API PathGenerator
         Movement::PointsArray _pathPoints;  // our actual (x,y,z) path to the target
         PathType _type;                     // tells what kind of path this is
         char const* _shortcutCause = "none"; // first check that failed in CalculatePath
+        DoorCut _doorCut;                   // item 1160: the closed door the last CalculatePath cut the path before
+        // Item 1160: ends the path before the first closed door it crosses (see GetDoorCut).
+        void CutAtClosedDoor();
+        void EmitDoorCutRow() const;
 
         struct PolyDiag
         {

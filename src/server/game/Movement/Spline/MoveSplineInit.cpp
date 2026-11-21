@@ -290,7 +290,9 @@ namespace Movement
         {
             PathGenerator path(unit);
             bool result = path.CalculatePath(dest.x, dest.y, dest.z, forceDestination);
-            if (result && !(path.GetPathType() & PATHFIND_NOPATH))
+            // Item 1160: a path cut before a closed door (PathGenerator::CutAtClosedDoor) is kept even when nothing of it is
+            // left: the straight line below would walk through the door.
+            if (result && (!(path.GetPathType() & PATHFIND_NOPATH) || path.GetDoorCut().Cut))
             {
                 MovebyPath(path.GetPath());
                 return;

@@ -16,11 +16,13 @@
  */
 
 #include "PathGenerator.h"
+#include "BotEventLog.h"
 #include "Creature.h"
 #include "DetourCommon.h"
 #include "DetourNavMeshQuery.h"
 #include "DetourNode.h"
 #include "DisableMgr.h"
+#include "GameObject.h"
 #include "G3DPosition.hpp"
 #include "Log.h"
 #include "MMapManager.h"
@@ -96,6 +98,7 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     {
         BuildShortcut();
         _type = PathType(PATHFIND_NORMAL | PATHFIND_NOT_USING_PATH);
+        CutAtClosedDoor();
         return true;
     }
 
@@ -103,7 +106,91 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     UpdateFilter();
 
     BuildPolyPath(start, dest);
+    CutAtClosedDoor();
     return true;
+}
+
+void PathGenerator::CutAtClosedDoor()
+{
+    _doorCut = DoorCut();
+    if (_pathPoints.size() < 2 || (_type & PATHFIND_NOPATH))
+        return;
+
+    Map const* const map = _source->GetMap();
+    if (!map || !map->HasDoors())
+        return;
+
+    PhaseShift const& phaseShift = _source->GetPhaseShift();
+    float travelled = 0.0f;     // the path's length up to point i - 1
+    for (size_t i = 1; i < _pathPoints.size(); ++i)
+    {
+        G3D::Vector3 const a = _pathPoints[i - 1];
+        G3D::Vector3 const b = _pathPoints[i];
+        float hitDist = 0.0f;
+        G3D::Vector3 hit;
+        GameObject const* const door = map->GetClosedDoorOnSegment(phaseShift, a, b, &hitDist, &hit);
+        if (!door)
+        {
+            travelled += (b - a).length();
+            continue;
+        }
+
+        // The cut point lies DOOR_CUT_MARGIN (plus the mover's radius) back along the path from the hit.
+        float const margin = DOOR_CUT_MARGIN + (_source->ToUnit() ? _source->ToUnit()->GetBoundingRadius() : 0.0f);
+        float const keepLength = travelled + hitDist - margin;
+
+        _doorCut.Cut = true;
+        _doorCut.DoorSpawnId = door->GetSpawnId();
+        _doorCut.DoorEntry = door->GetEntry();
+        _doorCut.Hit = hit;
+
+        PathType const farFlags = PathType(_type & PATHFIND_FARFROMPOLY);
+        if (keepLength < DOOR_CUT_MIN_PATH)
+        {
+            _doorCut.Point = _pathPoints[0];
+            _pathPoints.resize(2);
+            _pathPoints[1] = _pathPoints[0];
+            SetActualEndPosition(_pathPoints[0]);
+            _type = PATHFIND_NOPATH;
+            EmitDoorCutRow();
+            return;
+        }
+
+        // Walk the kept length from the start: the cut point is on segment j - 1 -> j.
+        float left = keepLength;
+        size_t j = 1;
+        G3D::Vector3 cut = _pathPoints[0];
+        for (; j <= i; ++j)
+        {
+            float const segLen = (_pathPoints[j] - _pathPoints[j - 1]).length();
+            if (left <= segLen || j == i)
+            {
+                cut = segLen > 0.0f ? _pathPoints[j - 1] + (_pathPoints[j] - _pathPoints[j - 1]) * (std::min(left, segLen) / segLen) : _pathPoints[j - 1];
+                break;
+            }
+            left -= segLen;
+        }
+        _pathPoints.resize(j + 1);
+        _pathPoints[j] = cut;
+        // A cut point within 0.1 yd of the point before it would make MoveSplineInitArgs::_checkPathLengths refuse the spline.
+        if (j >= 2 && (_pathPoints[j] - _pathPoints[j - 1]).squaredLength() < 0.01f)
+        {
+            _pathPoints[j - 1] = cut;
+            _pathPoints.resize(j);
+        }
+        _doorCut.Point = cut;
+        SetActualEndPosition(cut);
+        _type = PathType(PATHFIND_INCOMPLETE | farFlags);
+        EmitDoorCutRow();
+        return;
+    }
+}
+
+void PathGenerator::EmitDoorCutRow() const
+{
+    // A bot's own cut is a row on itself; a creature's cut is written by its chase, on the bot it chases.
+    if (Player const* bot = BotDoorRows::AsBot(_source->ToUnit()))
+        BotDoorRows::Cut(bot, bot, "path", _doorCut.DoorSpawnId, _doorCut.DoorEntry, _doorCut.Point.x, _doorCut.Point.y, _doorCut.Point.z, uint32(_type));
 }
 
 bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool forceDest)

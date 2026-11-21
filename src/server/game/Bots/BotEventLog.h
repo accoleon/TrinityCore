@@ -209,6 +209,30 @@ private:
 
 #define sBotEventLog BotEventLog::instance()
 
+class Creature;
+class Unit;
+
+/**
+ * Item 1160: the Travel.door rows. A closed door's collision is not in the navmesh, so a path or a spline is cut before
+ * it (PathGenerator::CutAtClosedDoor, Map::GetClosedDoorOnSegment); a formation member whose path to the target is cut
+ * does not assist (CreatureGroup::MemberEngagingTarget). Each row is about a bot: its own cut, the cut of a creature
+ * chasing it, a formation member skipped while it was engaged. One row per mover, door and bot per DOOR_ROW_MS.
+ */
+namespace BotDoorRows
+{
+    constexpr int64 DOOR_ROW_MS = 5000;
+
+    /// The bot player \a unit is; nullptr when it is not a player of a bot session.
+    TC_GAME_API Player const* AsBot(Unit const* unit);
+    /// Travel.door.cut on \a bot: \a mover's path (type \a pathType, from \a via) now ends at (x, y, z) before the door.
+    TC_GAME_API void Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
+        float x, float y, float z, uint32 pathType);
+    /// Travel.door.formation_skip on \a bot: \a member of the formation led by \a leader (spawn \a formationId) did not
+    /// assist because its path to \a bot is cut by the door.
+    TC_GAME_API void FormationSkip(Player const* bot, Creature const* member, Creature const* leader, uint64 formationId,
+        uint64 doorSpawnId, uint32 doorEntry);
+}
+
 /**
  * One event under construction. Every setter is a no-op while the log is off, so a call site costs a
  * branch when nobody records:
