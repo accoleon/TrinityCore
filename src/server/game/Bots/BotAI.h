@@ -30,7 +30,10 @@
 class Player;
 class Spell;
 class HealInfo;
-struct CleanDamage;
+class AuraEffect;
+struct CalcDamageInfo;
+struct SpellNonMeleeDamage;
+struct SpellPeriodicAuraLogInfo;
 class SpellInfo;
 class Unit;
 class WorldObject;
@@ -47,58 +50,6 @@ enum class BotCastSite : uint8
     Dungeon   = 3,   // BotDungeonMgr::UpdateBot
     Resurrect = 4,   // the rotation's resurrection of a dead party member
     Assist    = 5,   // BotAI's party assist / combat posture
-};
-
-/// Item 1142: what the hit's own caller (`Unit::DealMeleeDamage`, `Unit::DealSpellDamage`, the periodic damage ticks)
-/// knows about a hit on a bot and `Unit::DealDamage` does not: the outcome, the amounts before and after armor, the
-/// block, the resist, the absorb total and each absorbing aura's part. `BotAI::HitArm` parks it (thread-local) for
-/// the `DealDamage` call that follows at once; a `DealDamage` with nothing parked (environmental damage, a script's
-/// direct hit, split damage) writes the same row from its own arguments.
-struct BotHitTrace
-{
-    char const* outcome = "normal";
-    uint32 beforeMitigation = 0;   // the hit before armor (0 = the core does not keep it)
-    uint32 armorMitigated = 0;
-    uint32 afterArmor = 0;         // what absorb and resist work on, block added back (0 = not known)
-    uint32 absorbed = 0;
-    uint32 blocked = 0;
-    uint32 resisted = 0;
-    std::vector<std::pair<uint32, uint32>> absorbs;   // (aura spell id, amount)
-};
-
-/// Item 1142: one `Combat.damage.taken` row per `Unit::DealDamage` call on a bot victim, written at the point the
-/// applied amount is final (or, on an early return, with zero amounts by the destructor). A local in `DealDamage`: it
-/// takes the parked `BotHitTrace` in its constructor, so a nested `DealDamage` never sees it, and clears every path.
-/// With `Bot.EventLog.HealAmounts` off or a non-bot victim the constructor reads one bool and every call is a no-op.
-class TC_GAME_API BotDamageTakenScope
-{
-public:
-    BotDamageTakenScope(Unit* attacker, Unit* victim, uint32 damageType, uint32 schoolMask, SpellInfo const* spell,
-        CleanDamage const* cleanDamage, uint32 damage);
-    ~BotDamageTakenScope();
-    BotDamageTakenScope(BotDamageTakenScope const&) = delete;
-    BotDamageTakenScope& operator=(BotDamageTakenScope const&) = delete;
-
-    bool On() const { return _on; }
-    /// The absorb-overkill block in `DealDamage` took `amount` from the killing blow (`spell` = the absorbing aura).
-    void NoteOverkillAbsorb(uint32 spell, uint32 amount) { if (_on) _overkillParts.emplace_back(spell, amount); }
-    /// The applied amount is final: `healthRemoved` as `BotCombatMetrics::OnDamage` gets it, `hpAfter` the victim's health after.
-    void Emit(uint32 healthRemoved, bool killed, uint32 overkill, uint32 hpAfter);
-
-private:
-    bool _on = false;
-    bool _emitted = false;
-    Unit* _attacker;
-    Unit* _victim;
-    uint32 _damageType;
-    uint32 _schoolMask;
-    SpellInfo const* _spell;
-    uint32 _cleanAbsorbed = 0;
-    uint32 _cleanMitigated = 0;
-    uint32 _damage;
-    BotHitTrace _trace;
-    bool _armed = false;
-    std::vector<std::pair<uint32, uint32>> _overkillParts;
 };
 
 struct TC_GAME_API BotCastSiteScope
@@ -153,17 +104,26 @@ public:
     /// Item 1130: one `Combat.damage.done` row per hit a healer-spec bot deals (`Unit::DealDamage`): what a healer's
     /// damage spells add while nobody needs healing. Any other attacker returns after the owner lookup.
     static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed);
-    /// Item 1142: true when `victim` is a bot player and `Bot.EventLog.HealAmounts` is on: the gate of every
-    /// `Combat.damage.taken` site (one bool read with the key off).
-    static bool HitTraceOn(Unit const* victim);
-    /// Item 1142: park the caller's `BotHitTrace` for the `DealDamage` call right after it.
-    static void HitArm(Unit const* victim, BotHitTrace&& trace);
-    /// Item 1142: a swing or spell that did not land on a bot (miss / dodge / parry / immune / evade / resist ...) -
-    /// a `Combat.damage.taken` row with `outcome` and zero amounts. `spell` null = a melee swing.
+
+    /// Item 1142: `Combat.damage.taken`, one row per combat log packet the core builds for a hit on a bot, written from
+    /// the packet's own fields (`Bot.EventLog.HealAmounts`; a non-bot victim returns after one bool read and the
+    /// victim test): `Unit::SendAttackStateUpdate` (a melee swing, the avoided outcomes included),
+    /// `Unit::SendSpellNonMeleeDamageLog` (a direct spell hit, a health leech tick, split damage),
+    /// `Unit::SendPeriodicAuraLog` (a periodic damage tick) and `Player::EnvironmentalDamage`.
+    static void NoteMeleeTaken(CalcDamageInfo const* info);
+    static void NoteSpellTaken(SpellNonMeleeDamage const* log);
+    static void NotePeriodicTaken(Unit* victim, SpellPeriodicAuraLogInfo const* info);
+    static void NoteEnvironmentalTaken(Player* victim, uint32 damage, uint32 absorbed, uint32 resisted, uint32 healthRemoved);
+    /// A swing or spell that never lands (`Spell::TargetInfo::PreprocessTarget`'s miss / dodge / parry / resist /
+    /// immune / evade / reflect, `Unit::SendSpellDamageImmune`): the row with its outcome and zero amounts.
     static void NoteDamageAvoided(Unit* attacker, Unit* victim, SpellInfo const* spell, char const* kind, char const* outcome);
+    /// One absorbing aura's part of the hit being resolved on `victim` (a `SpellAbsorbLog` send, or the Stagger 115069
+    /// script, whose pool share the log does not carry); the next `NoteXTaken` for that victim lists them in `absorbs`.
+    static void NoteAbsorbPart(Unit const* victim, uint32 spellId, uint32 amount);
     /// Item 1142: a Stagger pool that shrank other than by a tick (`Combat.damage.stagger_cleared`): `spellId` the
     /// spell that cleared it (0 = the pool's aura expired, was dispelled or the monk died with the pool left).
     static void NoteStaggerCleared(Unit* unit, uint32 spellId, double amount, double poolBefore, double poolAfter);
+    static bool IsBotVictim(Unit const* victim);
 
     /// Roadmap item 438: this bot's rotation state (`BotRotationMgr`'s former per-bot maps).
     /// Only the map-update thread that ticks this bot touches it, so it needs no lock; see

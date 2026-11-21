@@ -802,6 +802,8 @@ class spell_monk_stagger : public AuraScript
         if (absorbAmount > 0)
         {
             dmgInfo.AbsorbDamage(absorbAmount);
+            // Item 1142: the share moved into the pool is not in a SpellAbsorbLog (the aura's own absorb is prevented)
+            BotAI::NoteAbsorbPart(GetTarget(), SPELL_MONK_STAGGER, uint32(absorbAmount));
 
             // Cast stagger and make it tick on each tick
             AddAndRefreshStagger(absorbAmount);
