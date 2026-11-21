@@ -1000,6 +1000,7 @@ namespace
         bool killed = false;
         bool healthKnown = true;   // false: only `damage` is known (a melee kill's overkill)
         uint32 preHitHealth = 0;   // 0 = not carried by the packet
+        bool beforeHit = false;    // the packet is sent before the damage is dealt (a melee swing): the victim's health is the pre-hit one
     };
 
     void EmitTaken(TakenRow const& r)
@@ -1049,8 +1050,6 @@ namespace
                 removed = r.preHitHealth;
             }
         }
-        else if (!victim->IsAlive())
-            killed = true;   // a melee swing is logged after the hit: the health it took is not in the packet
         BotEvent ev("Combat", "damage", "taken");
         ev.Bot(victim->ToPlayer());
         if (r.attacker)
@@ -1061,7 +1060,7 @@ namespace
             .UInt("original", r.original).UInt("damage", r.damage).Real("damage_mult", damageMult).Real("health_mult", healthMult)
             .UInt("health_removed", r.avoided ? 0 : removed).UInt("overkill", overkill).UInt("absorbed", r.absorbed).Str("absorbs", text)
             .UInt("blocked", r.blocked).UInt("resisted", r.resisted).UInt("staggered", staggered)
-            .UInt("hp", victim->GetHealth()).UInt("max_hp", victim->GetMaxHealth()).Bool("killed", killed);
+            .UInt("hp", r.beforeHit ? (killed ? 0 : victim->GetHealth() - removed) : victim->GetHealth()).UInt("max_hp", victim->GetMaxHealth()).Bool("killed", killed);
         ev.Emit();
     }
 
@@ -1113,6 +1112,9 @@ void BotAI::NoteMeleeTaken(CalcDamageInfo const* info)
         r.absorbed = info->Absorb;
         r.blocked = info->Blocked;
         r.resisted = info->Resist;
+        // `Unit::AttackerStateUpdate` sends this packet before `DealMeleeDamage`: the victim's health is the pre-hit one.
+        r.preHitHealth = victim->GetHealth();
+        r.beforeHit = true;
     }
     EmitTaken(r);
 }
