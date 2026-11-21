@@ -11338,6 +11338,11 @@ void BotQuestMgr::AdoptRiddenTransport(Player* bot, State& state, TransportBase*
     State::TransportBoard& b = state.Board;
     if (b.Boarded || state.Trip.Mode || !ridden || !ridden->GetTransportGUID().IsMOTransport())
         return;
+    // A bot that cannot fly never takes off (the take-off needs a flying mount), so adopting it would only spend its mount
+    // tries and write a take_off_no_flying_mount row per step: a new character on the Exile's Reach ship (NPE - Alliance
+    // Ship 333479, NPE - Horde Transport 349879, both single-map transports with passengers) is not adopted.
+    if (!BotTravelMgr::CanFlyByTravel(bot))
+        return;
     Map* const map = bot->GetMap();
     Transport* const t = map->GetTransport(ridden->GetTransportGUID());
     if (!t)
