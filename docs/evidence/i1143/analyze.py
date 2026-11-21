@@ -133,6 +133,18 @@ print('  rolls by spell: ' + ', '.join(f'{NAMES.get(s, s)} {v[1]}/{v[0]} ({100 *
 print(f'  Arcane Missiles 5143 cast_verified {pool[MISSILES]}; channels (5143 rolls) {chan}; 7268 hits {wave_hits}; '
       f'waves per channel {dict(sorted(collections.Counter(waves).items()))}, median {statistics.median(waves) if waves else "-"}')
 print(f'  7268 extra hits at the same instant (splash on a second target) {splash}; channels whose waves hit more than one victim {multi}')
+# Clearcasting 263725 consumption: each Arcane Missiles cast needs the buff (CasterAuraSpell) and spends its one charge,
+# so between two Missiles casts of a mage there is at least one proc (a roll that procced, the Missiles' own included).
+unbacked = 0; procs_m = 0
+for m in mages:
+    seq = sorted(rolls[m]); have = 0
+    for (t, s, pr, up) in seq:
+        if s == MISSILES:
+            if have == 0: unbacked += 1
+            have = 0
+        if pr: have += 1; procs_m += 1
+print(f'  Clearcasting consumption: {procs_m} procs, {chan} Missiles casts, Missiles casts with no proc since the previous '
+      f'Missiles cast {unbacked} (0 = each cast spent its buff)')
 ref = collections.Counter()
 for m in mages: ref.update({(int(k[0]) if str(k[0]).isdigit() else k[0], k[1]): v for k, v in refused[m].items()})
 print('  mage cast_refused (spell, result): ' + ', '.join(f'{NAMES.get(k[0], k[0])} {k[1]} {v}' for k, v in ref.most_common()))
