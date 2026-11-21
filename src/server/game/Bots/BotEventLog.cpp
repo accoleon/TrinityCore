@@ -17,17 +17,21 @@
 
 #include "BotEventLog.h"
 #include "Config.h"
+#include "Creature.h"
 #include "GitRevision.h"
 #include "Log.h"
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "StringFormat.h"
+#include "WorldSession.h"
 #include <sqlite3.h>
 #include <chrono>
 #include <cmath>
 #include <ctime>
 #include <algorithm>
 #include <filesystem>
+#include <map>
+#include <tuple>
 #include <vector>
 
 namespace
@@ -806,4 +810,61 @@ std::string BotEvent::Quote(std::string_view value)
     }
     o += '"';
     return o;
+}
+
+namespace
+{
+    // Item 1160: the last Travel.door row per (mover, door, bot); a chase re-paths every tick its target moves.
+    std::mutex DoorRowLock;
+    std::map<std::tuple<ObjectGuid, uint64, uint64>, int64> DoorRowLast;
+
+    bool DoorRowDue(ObjectGuid const& mover, uint64 door, uint64 bot)
+    {
+        int64 const now = BotEventLog::NowMs();
+        std::lock_guard<std::mutex> lock(DoorRowLock);
+        if (DoorRowLast.size() > 4096)
+            for (auto it = DoorRowLast.begin(); it != DoorRowLast.end();)
+                it = now - it->second > BotDoorRows::DOOR_ROW_MS ? DoorRowLast.erase(it) : std::next(it);
+        int64& last = DoorRowLast[std::make_tuple(mover, door, bot)];
+        if (last && now - last < BotDoorRows::DOOR_ROW_MS)
+            return false;
+        last = now;
+        return true;
+    }
+}
+
+Player const* BotDoorRows::AsBot(Unit const* unit)
+{
+    Player const* const player = unit ? unit->ToPlayer() : nullptr;
+    if (!player || !player->GetSession() || !player->GetSession()->IsBotSession())
+        return nullptr;
+    return player;
+}
+
+void BotDoorRows::Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
+    float x, float y, float z, uint32 pathType)
+{
+    if (!bot || !mover || !sBotEventLog->Enabled())
+        return;
+    if (!DoorRowDue(mover->GetGUID(), doorSpawnId, bot->GetGUID().GetCounter()))
+        return;
+    Creature const* const creature = mover->ToCreature();
+    BotEvent("Travel", "door", "cut").Bot(bot).Str("unit", mover->GetGUID().ToString()).UInt("entry", creature ? creature->GetEntry() : 0)
+        .Str("name", mover->GetName()).Str("via", via).UInt("door_spawn", doorSpawnId).UInt("door_entry", doorEntry)
+        .Real("cut_x", x).Real("cut_y", y).Real("cut_z", z).UInt("path_type", pathType)
+        .Real("unit_x", mover->GetPositionX()).Real("unit_y", mover->GetPositionY()).Real("unit_z", mover->GetPositionZ()).Emit();
+}
+
+void BotDoorRows::FormationSkip(Player const* bot, Creature const* member, Creature const* leader, uint64 formationId,
+    uint64 doorSpawnId, uint32 doorEntry)
+{
+    if (!bot || !member || !sBotEventLog->Enabled())
+        return;
+    if (!DoorRowDue(member->GetGUID(), doorSpawnId | (uint64(1) << 63), bot->GetGUID().GetCounter()))
+        return;
+    BotEvent("Travel", "door", "formation_skip").Bot(bot).Str("member", member->GetGUID().ToString()).UInt("entry", member->GetEntry())
+        .Str("name", member->GetName()).Str("leader", leader ? leader->GetGUID().ToString() : std::string())
+        .UInt("leader_entry", leader ? leader->GetEntry() : 0).UInt("formation", formationId)
+        .UInt("door_spawn", doorSpawnId).UInt("door_entry", doorEntry)
+        .Real("member_x", member->GetPositionX()).Real("member_y", member->GetPositionY()).Real("member_z", member->GetPositionZ()).Emit();
 }

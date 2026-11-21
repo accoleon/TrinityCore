@@ -956,6 +956,9 @@ void GameObject::AddToWorld()
         }
 
         EnableCollision(toggledState);
+        // Item 1160: Map::GetClosedDoorOnSegment walks the doors of an instanceable map.
+        if (GetGoType() == GAMEOBJECT_TYPE_DOOR && GetMap()->Instanceable())
+            GetMap()->AddDoor(this);
         WorldObject::AddToWorld();
     }
 }
@@ -972,6 +975,7 @@ void GameObject::RemoveFromWorld()
         if (m_model)
             if (GetMap()->ContainsGameObjectModel(*m_model))
                 GetMap()->RemoveGameObjectModel(*m_model);
+        GetMap()->RemoveDoor(this);
 
         // If linked trap exists, despawn it
         if (GameObject* linkedTrap = GetLinkedTrap())

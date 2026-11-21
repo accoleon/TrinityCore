@@ -27,6 +27,7 @@
 #include "DatabaseEnv.h"
 #include "DynamicTree.h"
 #include "DynamicMMapTileBuilder.h"
+#include "GameObject.h"
 #include "GameObjectModel.h"
 #include "GameTime.h"
 #include "GridNotifiers.h"
@@ -43,6 +44,7 @@
 #include "MapUtils.h"
 #include "Metric.h"
 #include "MiscPackets.h"
+#include "ModelIgnoreFlags.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "ObjectGridLoader.h"
@@ -1783,6 +1785,69 @@ bool Map::getObjectHitPos(PhaseShift const& phaseShift, float x1, float y1, floa
     ry = resultPos.y;
     rz = resultPos.z;
     return result;
+}
+
+void Map::AddDoor(GameObject* door)
+{
+    if (std::find(_doors.begin(), _doors.end(), door) == _doors.end())
+        _doors.push_back(door);
+}
+
+void Map::RemoveDoor(GameObject* door)
+{
+    _doors.erase(std::remove(_doors.begin(), _doors.end(), door), _doors.end());
+}
+
+GameObject const* Map::GetClosedDoorOnSegment(PhaseShift const& phaseShift, G3D::Vector3 const& from, G3D::Vector3 const& to,
+    float* hitDist, G3D::Vector3* hitPos) const
+{
+    // A knee and a chest above the segment: a gate's leaf can leave a gap under it or a lattice above the knee.
+    static constexpr float LIFTS[] = { 1.0f, 1.8f };
+    // The box test's slack around the segment, so an axis-aligned segment still has a volume.
+    static constexpr float BOX_SLACK = 0.5f;
+
+    if (_doors.empty() || !Instanceable())
+        return nullptr;
+
+    G3D::Vector3 const delta = to - from;
+    float const length = delta.length();
+    if (length < 0.01f)
+        return nullptr;
+    G3D::Vector3 const dir = delta / length;
+    float const maxLift = LIFTS[std::size(LIFTS) - 1];
+    G3D::Vector3 const lo(std::min(from.x, to.x) - BOX_SLACK, std::min(from.y, to.y) - BOX_SLACK, std::min(from.z, to.z) - BOX_SLACK);
+    G3D::Vector3 const hi(std::max(from.x, to.x) + BOX_SLACK, std::max(from.y, to.y) + BOX_SLACK, std::max(from.z, to.z) + maxLift + BOX_SLACK);
+    G3D::AABox const segBox(lo, hi);
+
+    GameObject const* best = nullptr;
+    float bestDist = length;
+    for (GameObject const* door : _doors)
+    {
+        GameObjectModel const* const model = door->m_model.get();
+        if (!model || !model->IsCollisionEnabled())
+            continue;
+        if (!model->getBounds().intersects(segBox))
+            continue;
+        for (float lift : LIFTS)
+        {
+            G3D::Ray const ray = G3D::Ray::fromOriginAndDirection(G3D::Vector3(from.x, from.y, from.z + lift), dir);
+            float dist = bestDist;
+            if (model->IntersectRay(ray, dist, false, phaseShift, VMAP::ModelIgnoreFlags::Nothing) && dist < bestDist)
+            {
+                best = door;
+                bestDist = dist;
+            }
+        }
+    }
+
+    if (best)
+    {
+        if (hitDist)
+            *hitDist = bestDist;
+        if (hitPos)
+            *hitPos = from + dir * bestDist;
+    }
+    return best;
 }
 
 void Map::RequestRebuildNavMeshOnGameObjectModelChange(GameObjectModel const& model, PhaseShift const& phaseShift)
