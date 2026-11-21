@@ -1,0 +1,16 @@
+# Server.log warnings (logger spells.aura.effect.nospell=4 added to the slice worldserver.conf), counted on the archived windows:
+Server.log.2026-11-21_00-09-25: 'Spell 79684 [EffectIndex' 410, 'Spell 5143 [EffectIndex' 0, any 'does not have triggered spell' 7866
+Server.log.2026-11-21_00-14-49: 'Spell 79684 [EffectIndex' 0, 'Spell 5143 [EffectIndex' 0, any 'does not have triggered spell' 3109
+
+# observe slice-i1143 check acceptance.check (after run 6, binary 1f23d240f9c7):
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_11_20_03_wor
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_11_20_02_cha
+PASS  4  db  4 == 4  SELECT COUNT(*) FROM spell_script_names WHERE (spell_id, Scr
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM spell_proc WHERE SpellId = 263725 AND S
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM spell_linked_spell WHERE spell_trigger 
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'n
+PASS  8  log  0 == 0  Spell 5143 \[EffectIndex: [0-9]\] does not have triggered sp
+PASS  9  log  0 == 0  Spell 79684 \[EffectIndex: [0-9]\] does not have triggered s
+PASS  10  log  0 >= 0  does not have triggered spell
+PASS  11  log  0 == 0  spell_mage_(clearcasting|arcane_missiles|arcane_missiles_dam
+check: 10 passed, 0 failed
