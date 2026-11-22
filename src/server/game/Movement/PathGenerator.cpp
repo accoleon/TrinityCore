@@ -115,16 +115,57 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     BuildPolyPath(start, dest);
     CutAtClosedDoor();
 
-    if (GameObject const* door = _filter.GetDoorMet(); door && !_doorCut.Cut && !(_type & PATHFIND_NOPATH))
+    // The search met a closed door and its path does not cross one. Whether it went around a door is the plain search's
+    // answer (no door cost): one more search, only for a path a bot row may be written about - a bot's own, or a creature's
+    // whose victim is a bot.
+    if (_filter.GetDoorMet() && !_doorCut.Cut && !(_type & PATHFIND_NOPATH))
     {
-        _doorAround.DoorSpawnId = door->GetSpawnId();
-        _doorAround.DoorEntry = door->GetEntry();
-        if (Player const* bot = BotDoorRows::AsBot(_source->ToUnit()))
-            BotDoorRows::Around(bot, bot, "path", _doorAround.DoorSpawnId, _doorAround.DoorEntry, uint32(_type),
-                _actualEndPosition.x, _actualEndPosition.y, _actualEndPosition.z);
+        Unit const* const unit = _source->ToUnit();
+        Player const* const bot = BotDoorRows::AsBot(unit);
+        bool const creatureOnBot = unit && unit->ToCreature() && BotDoorRows::AsBot(unit->GetVictim());
+        if (bot || creatureOnBot)
+        {
+            _filter.SetDoors(nullptr, nullptr);
+            if (GameObject const* door = PlainPathDoor())
+            {
+                _doorAround.DoorSpawnId = door->GetSpawnId();
+                _doorAround.DoorEntry = door->GetEntry();
+                if (bot)
+                    BotDoorRows::Around(bot, bot, "path", _doorAround.DoorSpawnId, _doorAround.DoorEntry, uint32(_type),
+                        _actualEndPosition.x, _actualEndPosition.y, _actualEndPosition.z);
+            }
+        }
     }
     _filter.SetDoors(nullptr, nullptr);
     return true;
+}
+
+GameObject const* PathGenerator::PlainPathDoor() const
+{
+    if (!_navMeshQuery || _diag.StartPoly == INVALID_POLYREF || _diag.EndPoly == INVALID_POLYREF || !_source->IsInWorld())
+        return nullptr;
+    dtQueryFilter const plain = _filter;    // the base filter: the NAV_* flags, no door cost
+    float const startPoint[VERTEX_SIZE] = { _startPosition.y, _startPosition.z, _startPosition.x };
+    float const endPoint[VERTEX_SIZE] = { _endPosition.y, _endPosition.z, _endPosition.x };
+    dtPolyRef polys[MAX_PATH_LENGTH];
+    int polyCount = 0;
+    if (dtStatusFailed(_navMeshQuery->findPath(_diag.StartPoly, _diag.EndPoly, startPoint, endPoint, &plain, polys, &polyCount, MAX_PATH_LENGTH))
+        || polyCount < 1)
+        return nullptr;
+    float points[MAX_POINT_PATH_LENGTH * VERTEX_SIZE];
+    int pointCount = 0;
+    if (dtStatusFailed(_navMeshQuery->findStraightPath(startPoint, endPoint, polys, polyCount, points, nullptr, nullptr, &pointCount,
+        MAX_POINT_PATH_LENGTH)) || pointCount < 2)
+        return nullptr;
+    Map const* const map = _source->GetMap();
+    for (int i = 1; i < pointCount; ++i)
+    {
+        G3D::Vector3 const a(points[(i - 1) * VERTEX_SIZE + 2], points[(i - 1) * VERTEX_SIZE], points[(i - 1) * VERTEX_SIZE + 1]);
+        G3D::Vector3 const b(points[i * VERTEX_SIZE + 2], points[i * VERTEX_SIZE], points[i * VERTEX_SIZE + 1]);
+        if (GameObject const* door = map->GetClosedDoorOnSegment(_source->GetPhaseShift(), a, b))
+            return door;
+    }
+    return nullptr;
 }
 
 float PathDoorFilter::getCost(float const* pa, float const* pb,
@@ -253,7 +294,8 @@ void PathGenerator::EmitDoorCutRow() const
 {
     // A bot's own cut is a row on itself; a creature's cut is written by its chase, on the bot it chases.
     if (Player const* bot = BotDoorRows::AsBot(_source->ToUnit()))
-        BotDoorRows::Cut(bot, bot, "path", _doorCut.DoorSpawnId, _doorCut.DoorEntry, _doorCut.Point.x, _doorCut.Point.y, _doorCut.Point.z, uint32(_type));
+        BotDoorRows::Cut(bot, bot, "path", _doorCut.DoorSpawnId, _doorCut.DoorEntry, _doorCut.Point.x, _doorCut.Point.y, _doorCut.Point.z, uint32(_type),
+            _endPosition.x, _endPosition.y, _endPosition.z);
 }
 
 bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool forceDest)
@@ -1384,8 +1426,9 @@ std::string PathGenerator::PolyRefLabel(dtPolyRef ref) const
     dtPoly const* poly = nullptr;
     if (dtStatusFailed(_navMesh->getTileAndPolyByRef(ref, &tile, &poly)) || !tile || !tile->header)
         return Trinity::StringFormat("{:x}?", uint64(ref));
-    return Trinity::StringFormat("{},{}#{}{}", tile->header->x, tile->header->y, uint32(poly - tile->polys),
-        poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION ? "o" : "");
+    // Item 1160: the polygon's flags (NAV_GROUND, NAV_GROUND_STEEP, ...) and area, against the filter's include flags.
+    return Trinity::StringFormat("{},{}#{}{}:f{:x}a{}", tile->header->x, tile->header->y, uint32(poly - tile->polys),
+        poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION ? "o" : "", uint32(poly->flags), uint32(poly->getArea()));
 }
 
 std::string PathGenerator::DescribePolyDiag() const
@@ -1423,6 +1466,11 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
     float const endPoint[VERTEX_SIZE] = { end.y, end.z, end.x };
     // Item 1160: the wider search pays for a closed door's crossing as CalculatePath's does.
     PathDoorFilter filter = _filter;
+    if (_probeAnyFlags)
+    {
+        filter.setIncludeFlags(0xffff);
+        filter.setExcludeFlags(0);
+    }
     {
         Map const* const map = _source->IsInWorld() ? _source->GetMap() : nullptr;
         filter.SetDoors(map && map->HasDoors() && map->Instanceable() ? map : nullptr, &_source->GetPhaseShift());

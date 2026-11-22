@@ -136,6 +136,8 @@ class TC_GAME_API PathGenerator
         // length and up to `corners` of its corners. Answers whether two points are connected past MAX_PATH_LENGTH and
         // the production query's 1024-node pool.
         std::string DescribeLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys, uint32 corners) const;
+        // Item 1160 (GM probe): DescribeLongPath / SearchLongPath with every polygon flag allowed (no NAV_* filter).
+        void SetProbeAnyFlags(bool any) { _probeAnyFlags = any; }
 
         // Item 1006: DescribeLongPath's search as a result. Fail names why no search ran (no_navmesh, query_init_failed,
         // no_poly: no polygon near the start or the end). Searched is the node pool's count; a search that ran without
@@ -216,10 +218,13 @@ class TC_GAME_API PathGenerator
         PathType _type;                     // tells what kind of path this is
         char const* _shortcutCause = "none"; // first check that failed in CalculatePath
         DoorCut _doorCut;                   // item 1160: the closed door the last CalculatePath cut the path before
+        bool _probeAnyFlags = false;
         DoorAround _doorAround;             // item 1160: the closed door the last CalculatePath's search went around
         // Item 1160: ends the path before the first closed door it crosses (see GetDoorCut).
         void CutAtClosedDoor();
         void EmitDoorCutRow() const;
+        // Item 1160: the closed door the plain search's path (no door cost) crosses for the last CalculatePath, nullptr when none.
+        GameObject const* PlainPathDoor() const;
 
         struct PolyDiag
         {
