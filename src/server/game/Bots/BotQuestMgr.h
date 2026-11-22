@@ -399,6 +399,23 @@ private:
         // in range can refresh itself out of neither budget.
         uint32 TravelChargedMs = 0;     // checked against Bot.Questing.TravelTimeout
         uint32 InteractChargedMs = 0;   // checked against the step's own watchdog
+        // Item 1168: the target layer's fight or rest that holds the current step's tick (LayerHoldMs = when it took
+        // the tick, 0 = none), keyed by step index and EvStepOpenMs. Its time is not charged to the interaction clock,
+        // up to LAYER_HOLD_UNCHARGED_MAX_MS per step (LayerUnchargedMs), so a field of trash that keeps respawning still
+        // ends the step. LayerFightOrRest: this tick's RunTargetLayer engaged or rested.
+        uint32 LayerHoldMs = 0;
+        uint32 LayerHoldStep = UINT32_MAX;
+        uint32 LayerHoldKey = UINT32_MAX;
+        uint32 LayerUnchargedMs = 0;
+        bool LayerFightOrRest = false;
+        /// Item 1168: the part of the open layer hold the interaction clock does not charge at \a now.
+        uint32 OpenLayerHoldMs(uint32 now, uint32 capMs) const
+        {
+            if (!LayerHoldMs || LayerHoldStep != Step || LayerHoldKey != EvStepOpenMs || Phase != BudgetPhase::Interact
+                || int32(now - LayerHoldMs) < 0 || LayerUnchargedMs >= capMs)
+                return 0;
+            return std::min({ now - LayerHoldMs, capMs - LayerUnchargedMs, PhaseElapsedMs(now) });
+        }
         // Whether this step's current approach has already said what the walk
         // charged (BotQuestMgr::LogTravelHandover). Reset by a new approach and
         // by RefreshStepBudget, so the line appears once per arrival.
@@ -1243,6 +1260,9 @@ private:
     /// retry): a step is given the whole budget again rather than inheriting the
     /// half-spent one.
     void RefreshStepBudget(State& state, uint32 now);
+    /// Item 1168: open or close the target layer's hold of the step tick (\a held: this tick's RunTargetLayer engaged
+    /// or rested). Closing moves the interaction clock's start forward by the uncharged part (State::OpenLayerHoldMs).
+    void NoteLayerHold(Player* bot, State& state, uint32 now, bool held);
 
     /// The step's budget is spent - either clock: run the give-up sequence the
     /// watchdog has always run (rewind a pending turn-in, record the ledger row
