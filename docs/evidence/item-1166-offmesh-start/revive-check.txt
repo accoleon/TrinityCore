@@ -1,0 +1,21 @@
+# Item 1166 revive-offset floor check: the two predicates ReviveAwayFromCamp now applies, read at the candidate floor it picked for Hrdruid.
+# BotSteer::HasHeadroom (the headroom column below) is false at z 69.81; the nearest navmesh polygon is 4.7 yd under it (NavFloorZ with 1.5 x 2.0 yd: none).
+# (`.bots position`'s `surface ... headroom 1` is ReadSurface's default for a position on its surface, not a HasHeadroom read.)
+$ observe slice-i1166 console ".bots floors 0 -11058.65 -3488.50"   (build 25ff4f1debb2)
+Surfaces at (-11058.65, -3488.50) map 0, top-down (grid height 64.95):
+  z 75.20 gap_above 99924.80 headroom 1 | area 1438 outdoors 1 wmo root 2614 group 14532 | at z-0.5: area 1438 outdoors 1 group 14532
+  z 74.67 gap_above 0.53 headroom 0 | area 1438 outdoors 1 wmo root 2614 group 14532 | at z-0.5: area 1438 outdoors 1 group 14532
+  z 71.03 gap_above 3.64 headroom 1 | area 1438 outdoors 1 wmo root 2614 group 14532 | at z-0.5: area 1438 outdoors 1 group 14532
+  z 69.81 gap_above 1.22 headroom 0 | area 1438 outdoors 1 wmo root 2614 group 14532 | at z-0.5: area 1438 outdoors 1 group 14532
+  z 64.95 gap_above 4.86 headroom 1 | area 1438 outdoors 1 wmo root -1 group -1 | at z-0.5: area 1438 outdoors 1 group -1
+
+$ observe slice-i1166 console ".bots position Hrdruid"   (Arm A, build 9f399fe36333, Hrdruid at the revive point)
+Bot 'Hrdruid' is online at (-11058.7, -3488.5, 69.8) map 0, orientation 4.09.
+  ground: vmap 64.95, no-vmap 64.95, from top 75.20; grid [52, 38]; flying 0 can_fly 1 swimming 0
+  navmesh (map 1190): nearest poly box 3 yd: poly at (-11058.7, -3488.5, 65.1), 4.7 yd away
+  surface: 69.81 (under by 0.00, headroom 1), floor below 69.81; outdoors 1, wmo group 14532
+  underworld: no (floor below 71.03, top-down ground 75.20, poly within 5 yd 4.7 yd)
+
+# Ordinary revives still find their offset point with the new checks (run 6, Phillip killed by Rockjaw troggs, Dun Morogh):
+4257 | 6 | 12 | Combat.death.revived | -5703.07 | -1682.76 | 360.8 | {"how":"offset","dead_ms":4006,"offset_yd":19.800010681152344,"step":0,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+4766 | 6 | 12 | Combat.death.revived | -5755.75 | -1630.85 | 358.81 | {"how":"offset","dead_ms":4008,"offset_yd":19.799863815307617,"step":0,"deaths_at_step":3,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
