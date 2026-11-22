@@ -1,0 +1,3 @@
+# Item 1167: Death Knight Starter step_order 25 (quest 12733 "Death's Challenge"), run after `saveall`.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name IN ('Vpdkrune','Vpdkrunf') AND r.quest = 12733" == 2
+log Bots.log "scripted event talk:28406 sent .* no targets_attackable" == 0
