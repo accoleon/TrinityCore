@@ -4303,8 +4303,25 @@ bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& 
         char const* rule = "none";
         // ResolveCoordinate reads the bot's own map: only a bot on the step's instance map resolves the step's floor.
         bool const onMap = bot->GetMapId() == step.InstanceMap;
-        bool resolved = onMap && step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, rz, &rule)
-            && std::isfinite(rz);
+        // Item 1162: a step that names a creature spawned at its point (FindTargetSnap) is on that spawn's floor: of the
+        // floors at the point, the one within 3 yd of the spawn's height. ResolveCoordinate's UiMap rule comes first
+        // otherwise and can pick another floor the client shows in the same UiMap (Lord Godfrey's kill row: the
+        // walkable floor at z 150.3 under his spawn at 155.8).
+        bool resolved = false;
+        if (onMap && step.HasWorldCoordinate)
+        {
+            float tx, ty, tz, fz;
+            if (sBotGuideMgr->FindTargetSnap(bot->GetMapId(), step, tx, ty, tz)
+                && sBotGuideMgr->NearestFloorAt(bot, step.WorldX, step.WorldY, tz, fz) && std::fabs(fz - tz) <= 3.0f)
+            {
+                rz = fz;
+                rule = "target-floor";
+                resolved = true;
+            }
+        }
+        if (!resolved)
+            resolved = onMap && step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, rz, &rule)
+                && std::isfinite(rz);
         // Item 1162: ResolveCoordinate's last rule (`ground`) is the terrain's top over (x, y) - in a dungeon the
         // ground under the building, not a floor of it. Such a step, and one that does not resolve, takes the floor
         // over the full height range nearest its named target's spawn (judged on that floor), else nearest the bot
