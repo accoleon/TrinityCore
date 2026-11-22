@@ -1494,8 +1494,16 @@ class spell_pal_infusion_of_light : public AuraScript
                 .AddSpellBP0(revelations->GetAmount() / 1000.0));
     }
 
+    // DEBUGTEMP1118: each consumption (charge already taken) and the consuming spell.
+    void LogConsume(ProcEventInfo& eventInfo)
+    {
+        TC_LOG_DEBUG("spells.paladin", "DEBUGTEMP1118 iol_consume: {} by spell {} charges_left {} max_charges {}", GetTarget()->GetName(),
+            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, uint32(GetCharges()), uint32(GetAura()->CalcMaxCharges()));
+    }
+
     void Register() override
     {
+        OnProc += AuraProcFn(spell_pal_infusion_of_light::LogConsume);
         DoCheckProc += AuraCheckProcFn(spell_pal_infusion_of_light::CheckProc);
 
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckFlashOfLightProc, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER);
@@ -3133,7 +3141,17 @@ class spell_pal_holy_shield_of_the_righteous : public SpellScript
     {
         Unit* caster = GetCaster();
         int32 const reductionMs = int32(GetEffectInfo(EFFECT_3).CalcValue(caster));
+        // DEBUGTEMP1118: Holy Shock's recharge (charge category 2179) and spell cooldown around the reduction.
+        SpellHistory const* history = caster->GetSpellHistory();
+        SpellInfo const* holyShock = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_HOLY_SHOCK, caster->GetMap()->GetDifficultyID());
+        int32 const rechargeBefore = history->GetChargeRecoveryRemaining(holyShock->ChargeCategoryId);
+        int32 const chargesBefore = history->GetCharges(holyShock->ChargeCategoryId);
+        int64 const cooldownBefore = int64(duration_cast<Milliseconds>(history->GetRemainingCooldown(holyShock)).count());
         caster->GetSpellHistory()->ModifyCooldown(SPELL_PALADIN_HOLY_SHOCK, Milliseconds(-reductionMs));
+        TC_LOG_DEBUG("spells.paladin", "DEBUGTEMP1118 sotr_holy_shock: {} reduction {} ms recharge {} -> {} ms charges {} -> {} (max {}) cooldown {} -> {} ms",
+            caster->GetName(), reductionMs, rechargeBefore, history->GetChargeRecoveryRemaining(holyShock->ChargeCategoryId), chargesBefore,
+            history->GetCharges(holyShock->ChargeCategoryId), history->GetMaxCharges(holyShock->ChargeCategoryId), cooldownBefore,
+            int64(duration_cast<Milliseconds>(history->GetRemainingCooldown(holyShock)).count()));
     }
 
     void ReturnMana()
