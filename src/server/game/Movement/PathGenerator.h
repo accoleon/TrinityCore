@@ -26,7 +26,36 @@
 #include <string>
 #include <vector>
 
+class GameObject;
+class Map;
+class PhaseShift;
 class WorldObject;
+
+// Item 1160: the navmesh is shared by every instance of a map and holds no gameobjects, so a closed door cannot be a
+// polygon flag (one instance's door state would close it in the others). This filter, owned by one PathGenerator, adds
+// DOOR_CROSSING_COST to every step of the search that crosses a closed door of the mover's own map
+// (Map::GetClosedDoorOnSegment: collision enabled, the mover's phase, instanceable maps), so the path goes around the door
+// when the navmesh has a way around; a path with no way around still crosses it and is cut there (CutAtClosedDoor).
+class PathDoorFilter : public dtQueryFilter
+{
+public:
+    static constexpr float DOOR_CROSSING_COST = 10000.0f;
+
+    float getCost(float const* pa, float const* pb,
+        dtPolyRef const prevRef, dtMeshTile const* prevTile, dtPoly const* prevPoly,
+        dtPolyRef const curRef, dtMeshTile const* curTile, dtPoly const* curPoly,
+        dtPolyRef const nextRef, dtMeshTile const* nextTile, dtPoly const* nextPoly) const override;
+
+    // The map whose closed doors the search pays for (nullptr: none), and the mover's phase; clears the door met.
+    void SetDoors(Map const* map, PhaseShift const* phaseShift) { _map = map; _phaseShift = phaseShift; _doorMet = nullptr; }
+    // The last closed door a step of the search crossed (valid until the map changes it).
+    GameObject const* GetDoorMet() const { return _doorMet; }
+
+private:
+    Map const* _map = nullptr;
+    PhaseShift const* _phaseShift = nullptr;
+    mutable GameObject const* _doorMet = nullptr;
+};
 
 // number_of_points * interval = max_path_len: 74 points * SMOOTH_PATH_STEP_SIZE (4y) = 296y, which
 // is way more than the actual evade range.
@@ -163,6 +192,14 @@ class TC_GAME_API PathGenerator
             G3D::Vector3 Point;     // the path's new end
         };
         DoorCut const& GetDoorCut() const { return _doorCut; }
+        // Item 1160: the closed door the last CalculatePath's search met and routed around (its path does not cross it);
+        // DoorSpawnId 0 when none.
+        struct DoorAround
+        {
+            uint64 DoorSpawnId = 0;
+            uint32 DoorEntry = 0;
+        };
+        DoorAround const& GetDoorAround() const { return _doorAround; }
         // The same cut on any points (a bot's raw spline, a straight move): None when no closed door is crossed, Cut when
         // \a points now end before it, Nothing when nothing of them is left (\a points is then the start twice).
         enum class DoorCutResult : uint8 { None, Cut, Nothing };
@@ -179,6 +216,7 @@ class TC_GAME_API PathGenerator
         PathType _type;                     // tells what kind of path this is
         char const* _shortcutCause = "none"; // first check that failed in CalculatePath
         DoorCut _doorCut;                   // item 1160: the closed door the last CalculatePath cut the path before
+        DoorAround _doorAround;             // item 1160: the closed door the last CalculatePath's search went around
         // Item 1160: ends the path before the first closed door it crosses (see GetDoorCut).
         void CutAtClosedDoor();
         void EmitDoorCutRow() const;
@@ -211,7 +249,7 @@ class TC_GAME_API PathGenerator
         dtNavMesh const* _navMesh;              // the nav mesh
         dtNavMeshQuery const* _navMeshQuery;    // the nav mesh query used to find the path
 
-        dtQueryFilter _filter;  // use single filter for all movements, update it when needed
+        PathDoorFilter _filter;  // use single filter for all movements, update it when needed
 
         void SetStartPosition(G3D::Vector3 const& point) { _startPosition = point; }
         void SetEndPosition(G3D::Vector3 const& point) { _actualEndPosition = point; _endPosition = point; }

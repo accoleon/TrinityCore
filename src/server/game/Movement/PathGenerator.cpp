@@ -107,9 +107,43 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     _shortcutCause = "none";
     UpdateFilter();
 
+    // Item 1160: the search pays for crossing a closed door of the mover's own map (PathDoorFilter).
+    Map const* const map = _source->IsInWorld() ? _source->GetMap() : nullptr;
+    _filter.SetDoors(map && map->HasDoors() && map->Instanceable() ? map : nullptr, &_source->GetPhaseShift());
+    _doorAround = DoorAround();
+
     BuildPolyPath(start, dest);
     CutAtClosedDoor();
+
+    if (GameObject const* door = _filter.GetDoorMet(); door && !_doorCut.Cut && !(_type & PATHFIND_NOPATH))
+    {
+        _doorAround.DoorSpawnId = door->GetSpawnId();
+        _doorAround.DoorEntry = door->GetEntry();
+        if (Player const* bot = BotDoorRows::AsBot(_source->ToUnit()))
+            BotDoorRows::Around(bot, bot, "path", _doorAround.DoorSpawnId, _doorAround.DoorEntry, uint32(_type),
+                _actualEndPosition.x, _actualEndPosition.y, _actualEndPosition.z);
+    }
+    _filter.SetDoors(nullptr, nullptr);
     return true;
+}
+
+float PathDoorFilter::getCost(float const* pa, float const* pb,
+    dtPolyRef const prevRef, dtMeshTile const* prevTile, dtPoly const* prevPoly,
+    dtPolyRef const curRef, dtMeshTile const* curTile, dtPoly const* curPoly,
+    dtPolyRef const nextRef, dtMeshTile const* nextTile, dtPoly const* nextPoly) const
+{
+    float const cost = dtQueryFilter::getCost(pa, pb, prevRef, prevTile, prevPoly, curRef, curTile, curPoly, nextRef, nextTile, nextPoly);
+    if (!_map || !_phaseShift)
+        return cost;
+    // Detour's (y, z, x) order to world (x, y, z).
+    G3D::Vector3 const a(pa[2], pa[0], pa[1]);
+    G3D::Vector3 const b(pb[2], pb[0], pb[1]);
+    if (GameObject const* door = _map->GetClosedDoorOnSegment(*_phaseShift, a, b))
+    {
+        _doorMet = door;
+        return cost + DOOR_CROSSING_COST;
+    }
+    return cost;
 }
 
 void PathGenerator::CutAtClosedDoor()
@@ -1376,14 +1410,20 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
         return failed("query_init_failed", "query_init_failed");
     float const startPoint[VERTEX_SIZE] = { start.y, start.z, start.x };
     float const endPoint[VERTEX_SIZE] = { end.y, end.z, end.x };
+    // Item 1160: the wider search pays for a closed door's crossing as CalculatePath's does.
+    PathDoorFilter filter = _filter;
+    {
+        Map const* const map = _source->IsInWorld() ? _source->GetMap() : nullptr;
+        filter.SetDoors(map && map->HasDoors() && map->Instanceable() ? map : nullptr, &_source->GetPhaseShift());
+    }
     auto nearest = [&](float const* point, float* closest) -> dtPolyRef
     {
         dtPolyRef ref = INVALID_POLYREF;
         float extents[VERTEX_SIZE] = { 3.0f, 5.0f, 3.0f };
-        if (dtStatusSucceed(query.findNearestPoly(point, extents, &_filter, &ref, closest)) && ref != INVALID_POLYREF)
+        if (dtStatusSucceed(query.findNearestPoly(point, extents, &filter, &ref, closest)) && ref != INVALID_POLYREF)
             return ref;
         extents[1] = 50.0f;
-        if (dtStatusSucceed(query.findNearestPoly(point, extents, &_filter, &ref, closest)) && ref != INVALID_POLYREF)
+        if (dtStatusSucceed(query.findNearestPoly(point, extents, &filter, &ref, closest)) && ref != INVALID_POLYREF)
             return ref;
         return INVALID_POLYREF;
     };
@@ -1394,7 +1434,7 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
         return failed("no_poly", Trinity::StringFormat("no_poly sp={} ep={}", PolyRefLabel(startPoly), PolyRefLabel(endPoly)));
     std::vector<dtPolyRef> polys(maxPolys);
     int nPolys = 0;
-    dtStatus const st = query.findPath(startPoly, endPoly, sc, ec, &_filter, polys.data(), &nPolys, int(maxPolys));
+    dtStatus const st = query.findPath(startPoly, endPoly, sc, ec, &filter, polys.data(), &nPolys, int(maxPolys));
     res.Ran = true;
     res.Ok = dtStatusSucceed(st);
     res.Partial = (st & DT_PARTIAL_RESULT) != 0;
