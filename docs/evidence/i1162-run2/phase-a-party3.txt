@@ -1,0 +1,202 @@
+== Party-0-000000000003
+-- guide resolved (run.enter what=guide): guide steps faction only_false heroic
+Dungeon Guides\Classic Dungeons\Shadowfang Keep | 61 | 1 | 14 | 0
+-- Guide.route.dungeon_loaded nearest the run start: faction steps both_rows faction_rows other_faction_rows path_steps path_points
+1 | 61 | 0 | 61 | 0 | 12 | 77
+-- Guide.step.point_z (order waypoint action npc x y z rule has_z terrain_z uimap minute)
+2 | -1 | objective | - | -234.8 | 2150.0 | 90.62 | single | 1 | 73.78 | 310 | 0.0
+2 | 0 | goto | - | -220.3 | 2131.0 | 80.75 | single | 1 | 73.79 | 310 | 0.0
+2 | 3 | goto | - | -189.2 | 2140.9 | 83.17 | walkable | 1 | 73.78 | 310 | 1.2
+2 | 4 | goto | - | -213.9 | 2142.3 | 90.62 | walkable | 1 | 73.78 | 310 | 1.2
+2 | 5 | goto | - | -234.8 | 2150.0 | 90.62 | single | 1 | 73.78 | 310 | 1.7
+3 | -1 | kill | Baron Ashbury | -256.2 | 2117.3 | 81.18 | walkable | 1 | 73.79 | 310 | 2.7
+5 | -1 | objective | - | -176.6 | 2221.2 | 79.77 | single | 1 | 73.78 | 310 | 4.6
+5 | 0 | goto | - | -249.2 | 2144.0 | 87.01 | walkable | 1 | 73.84 | 310 | 4.6
+5 | 1 | goto | - | -238.4 | 2140.2 | 87.01 | walkable | 1 | 73.78 | 310 | 4.7
+5 | 2 | goto | - | -236.7 | 2150.0 | 90.62 | single | 1 | 73.78 | 310 | 4.7
+5 | 3 | goto | - | -241.2 | 2158.8 | 90.62 | single | 1 | 67.79 | 310 | 4.7
+5 | 4 | goto | - | -231.8 | 2182.4 | 79.74 | single | 1 | 73.78 | 310 | 4.7
+5 | 5 | goto | - | -176.6 | 2221.2 | 79.77 | single | 1 | 73.78 | 310 | 6.8
+6 | -1 | objective | - | -239.1 | 2277.6 | 70.9 | walkable | 1 | 70.9 | 311 | 8.1
+6 | 0 | goto | - | -178.4 | 2229.8 | 76.24 | single | 1 | 73.78 | 311 | 8.1
+6 | 1 | goto | - | -182.7 | 2245.1 | 76.2 | single | 1 | 73.78 | 311 | 8.1
+6 | 2 | goto | - | -212.4 | 2264.0 | 76.2 | walkable | 1 | 73.78 | 311 | 8.1
+6 | 3 | goto | - | -239.1 | 2277.6 | 75.0 | walkable | 1 | 70.9 | 311 | 8.9
+6 | -1 | objective | - | -239.1 | 2277.6 | 75.0 | walkable | 1 | 70.9 | 311 | 11.7
+7 | -1 | kill | Baron Silverlaine | -265.4 | 2293.7 | 76.15 | walkable | 1 | 3.53 | 311 | 12.3
+8 | -1 | objective | - | -294.5 | 2305.4 | 90.61 | walkable | 1 | -11.69 | 310 | 12.3
+8 | 0 | goto | - | -278.3 | 2289.7 | 81.36 | walkable | 1 | -6.06 | 311 | 12.7
+9 | -1 | objective | - | -249.6 | 2262.5 | 100.89 | walkable | 1 | 36.35 | 310 | 13.7
+9 | 0 | goto | - | -302.5 | 2286.1 | 95.87 | single | 1 | -7.58 | 310 | 13.7
+9 | 1 | goto | - | -255.3 | 2266.0 | 100.89 | single | 1 | 37.64 | 310 | 13.8
+9 | 2 | goto | - | -249.6 | 2262.4 | 100.89 | walkable | 1 | 36.35 | 310 | 13.9
+10 | -1 | kill | Commander Springvale | -222.6 | 2256.1 | 102.76 | walkable | 1 | 73.78 | 310 | 15.8
+11 | -1 | objective | - | -233.2 | 2228.1 | 93.54 | walkable | 1 | 57.6 | 316 | 15.8
+11 | 0 | goto | - | -251.3 | 2240.3 | 100.89 | walkable | 1 | 45.44 | 310 | 15.8
+11 | 1 | goto | - | -244.0 | 2229.3 | 96.95 | single | 1 | 54.32 | 310 | 15.8
+11 | 2 | goto | - | -233.2 | 2228.1 | 93.54 | walkable | 1 | 57.6 | 316 | 15.9
+12 | -1 | objective | - | -240.3 | 2188.3 | 96.88 | fallback-ground | 1 | 73.78 | 316 | 16.3
+12 | 0 | goto | - | -232.1 | 2218.3 | 97.07 | walkable | 1 | 73.09 | 316 | 16.3
+12 | 1 | goto | - | -240.3 | 2188.3 | 96.88 | walkable | 1 | 73.78 | 316 | 16.8
+14 | -1 | objective | - | -152.4 | 2174.7 | 99.88 | single | 1 | 90.89 | 316 | 18.5
+14 | 0 | goto | - | -253.7 | 2161.1 | 93.92 | single | 1 | 68.05 | 316 | 18.5
+14 | 5 | goto | - | -252.6 | 2137.4 | 100.03 | walkable | 1 | 73.89 | 316 | 19.0
+14 | 6 | goto | - | -258.6 | 2114.8 | 100.03 | walkable | 1 | 73.79 | 316 | 19.0
+14 | 7 | goto | - | -214.6 | 2097.9 | 97.39 | walkable | 1 | 77.02 | 316 | 19.0
+14 | 8 | goto | - | -203.4 | 2106.0 | 97.4 | walkable | 1 | 73.79 | 316 | 20.2
+14 | 9 | goto | - | -181.0 | 2172.5 | 97.39 | walkable | 1 | 73.78 | 316 | 20.2
+14 | 10 | goto | - | -181.0 | 2182.3 | 97.87 | walkable | 1 | 73.78 | 316 | 20.4
+14 | 11 | goto | - | -171.6 | 2181.0 | 95.4 | walkable | 1 | 73.78 | 316 | 20.4
+14 | 12 | goto | - | -171.1 | 2172.5 | 94.06 | walkable | 1 | 75.64 | 316 | 20.4
+14 | 13 | goto | - | -136.7 | 2161.9 | 94.04 | single | 1 | 92.13 | 316 | 20.4
+14 | 14 | goto | - | -135.1 | 2169.8 | 94.04 | single | 1 | 92.13 | 316 | 21.0
+14 | 15 | goto | - | -152.4 | 2174.7 | 99.88 | single | 1 | 90.89 | 316 | 21.0
+15 | -1 | objective | - | -168.0 | 2181.1 | 129.26 | walkable | 1 | 77.29 | 313 | 22.8
+15 | 11 | goto | - | -172.2 | 2179.2 | 109.26 | walkable | 1 | 73.78 | 312 | 22.8
+15 | 12 | goto | - | -178.6 | 2190.4 | 112.83 | walkable | 1 | 73.78 | 312 | 22.8
+15 | 13 | goto | - | -185.8 | 2179.8 | 116.07 | walkable | 1 | 73.78 | 312 | 22.8
+15 | 14 | goto | - | -168.0 | 2181.1 | 129.26 | walkable | 1 | 77.29 | 313 | 22.8
+16 | -1 | kill | Lord Walden | -146.8 | 2173.6 | 127.95 | single | 1 | 94.68 | 313 | 25.4
+18 | -1 | objective | - | -168.4 | 2181.8 | 138.7 | single | 1 | 77.05 | 314 | 25.4
+18 | 0 | goto | - | -121.2 | 2163.4 | 128.94 | single | 1 | 92.13 | 313 | 25.4
+19 | -1 | objective | - | -170.1 | 2182.2 | 151.91 | single | 1 | 74.97 | 315 | 26.4
+19 | 0 | goto | - | -161.3 | 2178.6 | 138.7 | walkable | 1 | 81.02 | 314 | 26.4
+19 | 3 | goto | - | -127.4 | 2165.5 | 138.7 | walkable | 1 | 92.13 | 314 | 27.2
+20 | -1 | objective | - | -108.6 | 2158.4 | 155.68 | walkable | 1 | 92.13 | 315 | 27.7
+20 | 0 | goto | - | -159.5 | 2178.2 | 151.91 | walkable | 1 | 83.33 | 315 | 27.7
+20 | 1 | goto | - | -108.6 | 2158.4 | 155.68 | walkable | 1 | 92.13 | 315 | 27.7
+21 | -1 | kill | Lord Godfrey | -81.7 | 2157.0 | 144.92 | walkable | 1 | 139.33 | 315 | 28.9
+21 | -1 | kill | Lord Godfrey | -81.7 | 2157.0 | 155.68 | walkable | 1 | 139.33 | 315 | 30.9
+-- Travel.steer.path_waypoint[_skipped] (type order idx/points x y z rule d2 dz s reason minute)
+path_waypoint_skipped | 2 | 0/6 | -220.3 | 2131.0 | 80.75 | single | 29.2 | 3.66 | 69.8 | passed | 1.2
+path_waypoint_skipped | 2 | 1/6 | -221.4 | 2109.5 | 0.0 | none | 42.5 | 0.0 | 0.0 | passed | 1.2
+path_waypoint_skipped | 2 | 2/6 | -203.6 | 2099.6 | 0.0 | none | 42.6 | 0.0 | 0.0 | passed | 1.2
+path_waypoint | 2 | 3/6 | -189.2 | 2140.9 | 83.17 | walkable | 3.5 | 1.24 | 0.0 | - | 1.2
+path_waypoint | 2 | 4/6 | -213.9 | 2142.3 | 90.62 | walkable | 2.9 | 0.0 | 34.6 | - | 1.7
+path_waypoint_skipped | 2 | 5/6 | -234.8 | 2150.0 | 90.62 | single | 8.0 | 0.0 | 1.9 | passed | 1.8
+path_waypoint | 5 | 0/6 | -249.2 | 2144.0 | 87.01 | walkable | 6.0 | -2.06 | 2.2 | - | 4.7
+path_waypoint | 5 | 1/6 | -238.4 | 2140.2 | 87.01 | walkable | 5.9 | -0.01 | 1.2 | - | 4.7
+path_waypoint | 5 | 2/6 | -236.7 | 2150.0 | 90.62 | single | 5.9 | -2.82 | 0.8 | - | 4.7
+path_waypoint | 5 | 3/6 | -241.2 | 2158.8 | 90.62 | single | 6.0 | 0.0 | 1.4 | - | 4.7
+path_waypoint | 5 | 4/6 | -231.8 | 2182.4 | 79.74 | single | 6.0 | 0.02 | 121.2 | - | 6.8
+path_waypoint_skipped | 5 | 5/6 | -176.6 | 2221.2 | 79.77 | single | 8.0 | -0.02 | 42.5 | passed | 7.5
+path_waypoint | 6 | 0/4 | -178.4 | 2229.8 | 76.24 | single | 5.4 | 2.96 | 0.8 | - | 8.1
+path_waypoint | 6 | 1/4 | -182.7 | 2245.1 | 76.2 | single | 5.9 | 0.03 | 1.8 | - | 8.1
+path_waypoint | 6 | 2/4 | -212.4 | 2264.0 | 76.2 | walkable | 6.0 | 0.0 | 45.7 | - | 8.9
+path_waypoint_skipped | 6 | 3/4 | -239.1 | 2277.6 | 75.0 | walkable | 8.0 | 0.8 | 166.9 | passed | 11.7
+path_waypoint_skipped | 8 | 0/4 | -278.3 | 2289.7 | 81.36 | walkable | 17.6 | 9.97 | 4.1 | passed | 12.8
+path_waypoint_skipped | 8 | 1/4 | -286.1 | 2294.1 | 0.0 | none | 8.6 | 0.0 | 0.0 | passed | 12.8
+path_waypoint_skipped | 8 | 2/4 | -289.3 | 2303.3 | 0.0 | none | 7.4 | 0.0 | 0.0 | passed | 12.8
+path_waypoint_skipped | 8 | 3/4 | -294.5 | 2305.4 | 0.0 | none | 8.0 | 0.0 | 0.0 | passed | 12.8
+path_waypoint | 9 | 0/3 | -302.5 | 2286.1 | 95.87 | single | 6.0 | -0.58 | 6.3 | - | 13.8
+path_waypoint | 9 | 1/3 | -255.3 | 2266.0 | 100.89 | single | 6.0 | -1.64 | 6.9 | - | 13.9
+path_waypoint_skipped | 9 | 2/3 | -249.6 | 2262.4 | 100.89 | walkable | 7.9 | 0.0 | 0.7 | passed | 13.9
+path_waypoint | 11 | 0/3 | -251.3 | 2240.3 | 100.89 | walkable | 6.0 | 0.0 | 0.9 | - | 15.8
+path_waypoint | 11 | 1/3 | -244.0 | 2229.3 | 96.95 | single | 5.9 | 2.24 | 1.6 | - | 15.9
+path_waypoint_skipped | 11 | 2/3 | -233.2 | 2228.1 | 93.54 | walkable | 8.0 | 1.61 | 1.0 | passed | 15.9
+path_waypoint | 12 | 0/2 | -232.1 | 2218.3 | 97.07 | walkable | 6.0 | -2.86 | 29.2 | - | 16.8
+path_waypoint_skipped | 12 | 1/2 | -240.3 | 2188.3 | 96.88 | walkable | 6.9 | -2.96 | 63.2 | passed | 17.8
+path_waypoint_skipped | 14 | 0/16 | -253.7 | 2161.1 | 93.92 | single | 27.3 | 6.11 | 27.3 | passed | 19.0
+path_waypoint_skipped | 14 | 1/16 | -248.2 | 2156.2 | 0.0 | none | 24.0 | 0.0 | 0.0 | passed | 19.0
+path_waypoint_skipped | 14 | 2/16 | -256.6 | 2149.1 | 0.0 | none | 15.1 | 0.0 | 0.0 | passed | 19.0
+path_waypoint_skipped | 14 | 3/16 | -267.7 | 2148.5 | 0.0 | none | 17.7 | 0.0 | 0.0 | passed | 19.0
+path_waypoint_skipped | 14 | 4/16 | -269.7 | 2142.8 | 0.0 | none | 15.0 | 0.0 | 0.0 | passed | 19.0
+path_waypoint | 14 | 5/16 | -252.6 | 2137.4 | 100.03 | walkable | 6.0 | 0.0 | 0.0 | - | 19.0
+path_waypoint | 14 | 6/16 | -258.6 | 2114.8 | 100.03 | walkable | 5.9 | 0.0 | 1.5 | - | 19.0
+path_waypoint_skipped | 14 | 7/16 | -214.6 | 2097.9 | 97.39 | walkable | 10.8 | 0.0 | 74.4 | passed | 20.2
+path_waypoint | 14 | 8/16 | -203.4 | 2106.0 | 97.4 | walkable | 3.8 | -0.01 | 0.0 | - | 20.2
+path_waypoint | 14 | 9/16 | -181.0 | 2172.5 | 97.39 | walkable | 5.9 | 0.0 | 7.5 | - | 20.4
+path_waypoint | 14 | 10/16 | -181.0 | 2182.3 | 97.87 | walkable | 5.9 | -0.48 | 1.4 | - | 20.4
+path_waypoint | 14 | 11/16 | -171.6 | 2181.0 | 95.4 | walkable | 6.0 | 1.68 | 1.1 | - | 20.4
+path_waypoint | 14 | 12/16 | -171.1 | 2172.5 | 94.06 | walkable | 5.9 | 0.68 | 1.1 | - | 20.4
+path_waypoint | 14 | 13/16 | -136.7 | 2161.9 | 94.04 | single | 1.9 | 0.0 | 33.7 | - | 21.0
+path_waypoint | 14 | 14/16 | -135.1 | 2169.8 | 94.04 | single | 5.9 | 0.0 | 0.0 | - | 21.0
+path_waypoint_skipped | 14 | 15/16 | -152.4 | 2174.7 | 99.88 | single | 6.6 | 3.0 | 75.2 | passed | 22.2
+path_waypoint_skipped | 15 | 0/15 | -158.7 | 2176.6 | 0.0 | none | 17.5 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 1/15 | -153.7 | 2188.2 | 0.0 | none | 21.6 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 2/15 | -137.5 | 2181.2 | 0.0 | none | 37.3 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 3/15 | -118.8 | 2173.9 | 0.0 | none | 56.8 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 4/15 | -103.5 | 2167.8 | 0.0 | none | 73.0 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 5/15 | -108.3 | 2155.0 | 0.0 | none | 72.4 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 6/15 | -128.3 | 2157.3 | 0.0 | none | 53.4 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 7/15 | -174.3 | 2174.8 | 0.0 | none | 8.8 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 8/15 | -172.8 | 2186.8 | 0.0 | none | 3.8 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 9/15 | -182.7 | 2189.7 | 0.0 | none | 10.1 | 0.0 | 0.0 | passed | 22.8
+path_waypoint_skipped | 15 | 10/15 | -184.2 | 2177.6 | 0.0 | none | 11.2 | 0.0 | 0.0 | passed | 22.8
+path_waypoint | 15 | 11/15 | -172.2 | 2179.2 | 109.26 | walkable | 5.1 | 1.44 | 0.0 | - | 22.8
+path_waypoint | 15 | 12/15 | -178.6 | 2190.4 | 112.83 | walkable | 5.9 | -1.41 | 0.3 | - | 22.8
+path_waypoint | 15 | 13/15 | -185.8 | 2179.8 | 116.07 | walkable | 6.0 | -1.36 | 1.2 | - | 22.8
+path_waypoint_skipped | 15 | 14/15 | -168.0 | 2181.1 | 129.26 | walkable | 7.9 | 0.33 | 117.1 | passed | 24.8
+path_waypoint_skipped | 18 | 0/6 | -121.2 | 2163.4 | 128.94 | single | 43.4 | 9.75 | 5.9 | passed | 25.5
+path_waypoint_skipped | 18 | 1/6 | -118.8 | 2181.4 | 0.0 | none | 41.6 | 0.0 | 0.0 | passed | 25.5
+path_waypoint_skipped | 18 | 2/6 | -126.3 | 2197.2 | 0.0 | none | 37.4 | 0.0 | 0.0 | passed | 25.5
+path_waypoint_skipped | 18 | 3/6 | -143.6 | 2203.8 | 0.0 | none | 27.7 | 0.0 | 0.0 | passed | 25.5
+path_waypoint_skipped | 18 | 4/6 | -163.3 | 2196.8 | 0.0 | none | 15.2 | 0.0 | 0.0 | passed | 25.5
+path_waypoint_skipped | 18 | 5/6 | -168.4 | 2181.8 | 0.0 | none | 8.0 | 0.0 | 0.0 | passed | 25.5
+path_waypoint_skipped | 19 | 0/10 | -161.3 | 2178.6 | 138.7 | walkable | 2.6 | 13.21 | 3.8 | passed | 27.2
+path_waypoint_skipped | 19 | 1/10 | -156.4 | 2161.2 | 0.0 | none | 20.6 | 0.0 | 0.0 | passed | 27.2
+path_waypoint_skipped | 19 | 2/10 | -141.9 | 2158.6 | 0.0 | none | 30.3 | 0.0 | 0.0 | passed | 27.2
+path_waypoint_skipped | 19 | 3/10 | -127.4 | 2165.5 | 138.7 | walkable | 38.2 | 13.21 | 0.0 | passed | 27.2
+path_waypoint_skipped | 19 | 4/10 | -120.5 | 2165.1 | 0.0 | none | 44.8 | 0.0 | 0.0 | passed | 27.2
+path_waypoint_skipped | 19 | 5/10 | -118.0 | 2181.1 | 0.0 | none | 44.3 | 0.0 | 0.0 | passed | 27.2
+path_waypoint_skipped | 19 | 6/10 | -125.5 | 2194.9 | 0.0 | none | 39.3 | 0.0 | 0.0 | passed | 27.2
+path_waypoint_skipped | 19 | 7/10 | -139.7 | 2203.1 | 0.0 | none | 31.6 | 0.0 | 0.0 | passed | 27.2
+path_waypoint_skipped | 19 | 8/10 | -156.8 | 2200.9 | 0.0 | none | 20.6 | 0.0 | 0.0 | passed | 27.2
+path_waypoint_skipped | 19 | 9/10 | -170.1 | 2182.2 | 0.0 | none | 7.9 | 0.0 | 0.0 | passed | 27.2
+path_waypoint | 20 | 0/2 | -159.5 | 2178.2 | 151.91 | walkable | 6.0 | 0.0 | 0.8 | - | 27.7
+path_waypoint_skipped | 20 | 1/2 | -108.6 | 2158.4 | 155.68 | walkable | 7.9 | 0.0 | 7.7 | passed | 27.8
+-- waypoint rows per order (order reached skipped points)
+2 | 2 | 4 | 6
+5 | 5 | 1 | 6
+6 | 3 | 1 | 4
+8 | 0 | 4 | 4
+9 | 2 | 1 | 3
+11 | 2 | 1 | 3
+12 | 1 | 1 | 2
+14 | 9 | 7 | 16
+15 | 3 | 12 | 15
+18 | 0 | 6 | 6
+19 | 0 | 10 | 10
+20 | 1 | 1 | 2
+-- boss kills (name minute)
+Baron Ashbury | 4.6
+Baron Silverlaine | 11.6
+Commander Springvale | 15.8
+Lord Walden | 24.7
+Lord Godfrey | 30.9
+-- guide steps done / failed other than quest rows and only_false (type order action npc reason minute)
+done | 2 | objective | - | - | 2.7
+done | 3 | kill | Baron Ashbury | - | 4.6
+done | 5 | objective | - | - | 8.1
+done | 6 | objective | - | - | 12.3
+done | 7 | kill | Baron Silverlaine | - | 12.3
+done | 8 | objective | - | - | 13.7
+done | 9 | objective | - | - | 15.8
+done | 10 | kill | Commander Springvale | - | 15.8
+done | 11 | objective | - | - | 16.3
+done | 12 | objective | - | - | 18.5
+done | 14 | objective | - | - | 22.8
+done | 15 | objective | - | - | 25.4
+done | 16 | kill | Lord Walden | - | 25.4
+done | 18 | objective | - | - | 26.4
+done | 19 | objective | - | - | 27.7
+done | 20 | objective | - | - | 28.9
+done | 21 | kill | Lord Godfrey | - | 31.0
+-- only_false rows (order step_id failing)
+3 | 1088 | alt 0: heroic_dung
+3 | 1090 | alt 0: heroic_dung
+3 | 1091 | alt 0: heroic_dung
+7 | 1099 | alt 0: heroic_dung
+7 | 1101 | alt 0: heroic_dung
+10 | 1111 | alt 0: heroic_dung
+10 | 1113 | alt 0: heroic_dung
+10 | 1114 | alt 0: heroic_dung
+10 | 1115 | alt 0: heroic_dung
+10 | 1116 | alt 0: heroic_dung
+16 | 1127 | alt 0: heroic_dung
+16 | 1128 | alt 0: heroic_dung
+16 | 1129 | alt 0: heroic_dung
+21 | 1140 | alt 0: heroic_dung
+-- deaths, run end
+deaths | 0
+end | finder_complete | 36.0
