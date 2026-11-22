@@ -244,6 +244,13 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                     PathGenerator::DoorCut const& cut = _path->GetDoorCut();
                     BotDoorRows::Cut(bot, owner, "chase", cut.DoorSpawnId, cut.DoorEntry, cut.Point.x, cut.Point.y, cut.Point.z, uint32(_path->GetPathType()));
                 }
+            if (success && cOwner && _path->GetDoorAround().DoorSpawnId)
+                if (Player const* bot = BotDoorRows::AsBot(target))
+                {
+                    G3D::Vector3 const& end = _path->GetActualEndPosition();
+                    BotDoorRows::Around(bot, owner, "chase", _path->GetDoorAround().DoorSpawnId, _path->GetDoorAround().DoorEntry,
+                        uint32(_path->GetPathType()), end.x, end.y, end.z);
+                }
             if (!success || (_path->GetPathType() & (PATHFIND_NOPATH /* | PATHFIND_INCOMPLETE*/)))
             {
                 if (cOwner)
