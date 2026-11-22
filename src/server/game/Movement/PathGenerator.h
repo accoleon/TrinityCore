@@ -195,6 +195,8 @@ class TC_GAME_API PathGenerator
         std::string PolyRefLabel(dtPolyRef ref) const;
         // findStraightPath over the current corridor, when FindSmoothPath stalled on it; false when it does not fit.
         bool StraightPathAlongCorridor(float const* startPoint, float const* endPoint, float* pathPoints, uint32& pointCount) const;
+        // Item 1160: adds the corridor floor's points to a corner path where it leaves the corner-to-corner line (a stair).
+        void AddCorridorHeightPoints(float* pathPoints, uint32& pointCount) const;
 
         bool _useStraightPath;  // type of path will be generated
         bool _forceDestination; // when set, we will always arrive at given point

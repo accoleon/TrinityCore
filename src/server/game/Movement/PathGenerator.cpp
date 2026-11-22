@@ -33,6 +33,8 @@
 #include "PhasingHandler.h"
 #include "StringFormat.h"
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <vector>
 
 ////////////////// PathGenerator //////////////////
@@ -1211,7 +1213,103 @@ bool PathGenerator::StraightPathAlongCorridor(float const* startPoint, float con
     if (dtStatusFailed(status) || n < 2 || n >= _pointPathLimit)
         return false;
     pointCount = n;
+    AddCorridorHeightPoints(pathPoints, pointCount);
     return true;
+}
+
+void PathGenerator::AddCorridorHeightPoints(float* pathPoints, uint32& pointCount) const
+{
+    // Item 1160: findStraightPath keeps only the corners where the corridor turns in 2D, each at its own height, so a
+    // corner-to-corner line runs straight through a stair or a ramp whose floor rises unevenly between them (Shadowfang
+    // Keep's stair up to Lord Walden: a 27 yd line 2.8 yd under the treads, which the bots' walk check refuses every time).
+    // Where the corridor's floor (the polygons' height) lies more than CORRIDOR_HEIGHT_DEVIATION_YD off a line, the point
+    // of the largest deviation is added, nearest the start first, while the point budget lasts.
+    static constexpr float SAMPLE_STEP_YD = 2.0f;
+    static constexpr float CORRIDOR_HEIGHT_DEVIATION_YD = 1.0f;
+    if (pointCount < 2 || pointCount + 1 >= _pointPathLimit)
+        return;
+
+    // The corridor polygon's floor under (x, z) (recast order): the corridor is walked in order from `hint`.
+    uint32 hint = 0;
+    auto floorAt = [&](float const* pos, float& h) -> bool
+    {
+        for (uint32 k = 0; k < _polyLength; ++k)
+        {
+            uint32 const idx = (hint + k) % _polyLength;
+            if (dtStatusSucceed(_navMeshQuery->getPolyHeight(_pathPolyRefs[idx], pos, &h)))
+            {
+                hint = idx;
+                return true;
+            }
+        }
+        return false;
+    };
+
+    struct P { float v[VERTEX_SIZE]; };
+    std::vector<P> out;
+    out.reserve(_pointPathLimit);
+    uint32 budget = _pointPathLimit - 1 - pointCount;   // findStraightPath's result must stay under the limit
+    out.push_back({ { pathPoints[0], pathPoints[1], pathPoints[2] } });
+    for (uint32 i = 1; i < pointCount; ++i)
+    {
+        P const a = out.back();
+        P const b = { { pathPoints[i * VERTEX_SIZE], pathPoints[i * VERTEX_SIZE + 1], pathPoints[i * VERTEX_SIZE + 2] } };
+        float const len = std::sqrt((b.v[0] - a.v[0]) * (b.v[0] - a.v[0]) + (b.v[2] - a.v[2]) * (b.v[2] - a.v[2]));
+        uint32 const steps = uint32(len / SAMPLE_STEP_YD);
+        if (budget && steps >= 2)
+        {
+            // The floor at each sample along a -> b; NaN where no corridor polygon is under it.
+            std::vector<P> samples(steps + 1);
+            for (uint32 k = 0; k <= steps; ++k)
+            {
+                float const t = float(k) / float(steps);
+                P& q = samples[k];
+                dtVlerp(q.v, a.v, b.v, t);
+                float h = 0.0f;
+                q.v[1] = floorAt(q.v, h) ? h : std::numeric_limits<float>::quiet_NaN();
+            }
+            samples.front() = a;
+            samples.back() = b;
+            // Split [lo, hi] at its largest deviation from the line lo -> hi, first half first.
+            std::vector<P> added;
+            auto split = [&](auto&& self, uint32 lo, uint32 hi) -> void
+            {
+                if (!budget || hi <= lo + 1)
+                    return;
+                float worst = CORRIDOR_HEIGHT_DEVIATION_YD;
+                uint32 at = 0;
+                for (uint32 k = lo + 1; k < hi; ++k)
+                {
+                    if (std::isnan(samples[k].v[1]))
+                        continue;
+                    float const t = float(k - lo) / float(hi - lo);
+                    float const lineH = samples[lo].v[1] + (samples[hi].v[1] - samples[lo].v[1]) * t;
+                    float const dev = std::fabs(samples[k].v[1] - lineH);
+                    if (dev > worst)
+                    {
+                        worst = dev;
+                        at = k;
+                    }
+                }
+                if (!at)
+                    return;
+                --budget;
+                self(self, lo, at);
+                added.push_back(samples[at]);
+                self(self, at, hi);
+            };
+            split(split, 0, steps);
+            for (P const& q : added)
+                out.push_back(q);
+        }
+        out.push_back(b);
+    }
+
+    if (out.size() == pointCount)
+        return;
+    pointCount = uint32(out.size());
+    for (uint32 i = 0; i < pointCount; ++i)
+        dtVcopy(&pathPoints[i * VERTEX_SIZE], out[i].v);
 }
 
 std::string PathGenerator::PolyRefLabel(dtPolyRef ref) const
