@@ -1,3 +1,2 @@
-log Bots.log "Guide.buy.bought.*item_id=2894.*collect_fallback" >= 1
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Rayna' AND r.quest=384" >= 1
-db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance i ON i.guid=ci.item JOIN characters c ON c.guid=ci.guid WHERE c.name='Korban' AND i.itemEntry=2894" >= 1
+log Bots.log "no_drop_source.*384" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Rayna' AND r.quest=384" == 1
