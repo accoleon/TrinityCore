@@ -1,0 +1,27 @@
+# Item 1160 part 4 - Shadowfang Keep: what the server's collision holds at the Lord Walden stair, and what a client walks.
+# Extract (slice tree vmap4extractor, debug env hooks VMAP_ONLY_MAP / VMAP_DUMP_ROOT / VMAP_ALL_FACES, not committed):
+#   docker run --rm --user 1000:1000 -e LD_LIBRARY_PATH=/build/bin/Release/lib -e VMAP_ONLY_MAP=33 -e VMAP_DUMP_ROOT=0001AD93 \
+#     -v <slice>/build:/build:ro -v <runtime>/client:/wowclient -v <out>:/out -w /out \
+#     --entrypoint /build/bin/Release/bin/vmap4extractor trinitycore/circle-ci:debian-13-builder-mold -d /wowclient -p wow
+#   vmap4assembler /out/Buildings /out/vmaps (same image/mounts). FILE0001AD93.xxx (raw) and FILE0001AD93.xxx.vmo are byte-identical
+#   to data/Buildings and data/vmaps (md5 76dee107e77c41040f0e18f60741feab, b755a2c403d842729ff6adea733ffdc5).
+# Model at the spot: one WMO, Shadowfang Keep root FILE0001AD93 (fdid 109971), MODF uniqueId 218202, pos internal
+#   (17300.81, 14972.19, 77.34), rotation (0, 68.5, 0) (yaw only, proper rotation, det +1), scale 1.0, no mirror; no other WMO
+#   intersects x -200..-100, y 2150..2200. Groups at the stair: 0, 8, 9, 10 (fdids 0001AD94, 0001AD9C, 0001AD9D, 0001AD9E), mogp
+#   0x2805; 70, 74. The M2 doodads within 25 yd are props of 1-2 yd (crates, books); none is a stair.
+# Candidates:
+#   mirror transform: none (proper rotation, scale 1).
+#   MOPY flags: the visible treads are 0x24 RENDER|DETAIL (excluded, as upstream / wowdev: RENDER && !DETAIL || COLLISION), each
+#     stair carries a COLLISION-only 0x08 proxy. Re-extracted with every RENDER face as collision (VMAP_ALL_FACES) + map 33
+#     navmesh rebuilt: probes unchanged (landing -> Walden partial, foot -> stair partial). Flags are not what splits the navmesh.
+#   M2 collision: dumpconn.py with all WMO faces + all M2 collision within 60 yd, any winding: no direct foot -> stair link.
+#   doodad set / group: one group skipped (72, mogp 0x80000089 'unreachable', z 115-166, render-detail faces only).
+# The 'ramp' at z 101-108 over the foot room: down-facing 0x60/0x48 faces with nothing above - the room's ceiling seen from below.
+# Navmesh components (stair-probe.sh): L = lower keep + the landing loft (-134.4, 2182.9, 113.1); U = hallway at z 101.8
+#   (x -110..-127, y 2162.9) + floor 109.3 + the spiral 109 -> 129 + Lord Walden's floor; no link between them.
+# Client walks (cleg.py: .go to the start only, mouse-button run, position = saveall + characters row):
+#   loft east (-134.4,2182.9,113.3) -> (-133.7,2182.88) (-132.84,2182.5) (-131.99,2182.1) (-131.35,2181.83) z 113.13: blocked.
+#   step 14 south (-152.4,2174.7,99.9) -> (-152.44,2173.77) (-152.29,2172.31) (-152.88,2171.94,100.98): blocked.
+#   step 14 west: a wooden stair up to the loft (-157.6,2175.2,102.2) (-158.0,2178.3,102.2): navmesh L, ends in the loft.
+#   U hallway west (-124.8,2162.9,101.52) -> (-131.95,2162.25,94.04): drops 7.5 yd into L (one way).
+#   spiral axis (-175.4,2179.5,97.2): fell through to the terrain z 73.79 (no floor there for the client either).
