@@ -135,9 +135,20 @@ float PathDoorFilter::getCost(float const* pa, float const* pb,
     float const cost = dtQueryFilter::getCost(pa, pb, prevRef, prevTile, prevPoly, curRef, curTile, curPoly, nextRef, nextTile, nextPoly);
     if (!_map || !_phaseShift)
         return cost;
-    // Detour's (y, z, x) order to world (x, y, z).
-    G3D::Vector3 const a(pa[2], pa[0], pa[1]);
-    G3D::Vector3 const b(pb[2], pb[0], pb[1]);
+    // Detour's (y, z, x) order to world (x, y, z). A search step runs between portal midpoints, and a door standing on a
+    // portal is met only at a step's end or start, where a ray misses it: the step is tested DOOR_STEP_REACH_YD longer at
+    // both ends.
+    static constexpr float DOOR_STEP_REACH_YD = 0.5f;
+    G3D::Vector3 a(pa[2], pa[0], pa[1]);
+    G3D::Vector3 b(pb[2], pb[0], pb[1]);
+    G3D::Vector3 const d = b - a;
+    float const len = d.length();
+    if (len > 0.01f)
+    {
+        G3D::Vector3 const reach = d * (DOOR_STEP_REACH_YD / len);
+        a -= reach;
+        b += reach;
+    }
     if (GameObject const* door = _map->GetClosedDoorOnSegment(*_phaseShift, a, b))
     {
         _doorMet = door;
