@@ -4275,10 +4275,14 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, BotGuideStep const& step, 
 bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z) const
 {
     uint32 const now = getMSTime();
-    if (run.GuideZStep != &step || !run.GuideZMs || getMSTimeDiff(run.GuideZMs, now) >= BOT_DUNGEON_GUIDE_Z_MS)
+    // Item 1162: a step and its waypoints are asked about on the same tick (the walk's target, the `passed` check),
+    // so the cache holds one entry per row; it only ever holds the rows of the orders the run has walked.
+    if (run.GuideZCache.size() > 256)
+        run.GuideZCache.clear();
+    Run::GuideZEntry& e = run.GuideZCache[&step];
+    if (!e.Ms || getMSTimeDiff(e.Ms, now) >= BOT_DUNGEON_GUIDE_Z_MS)
     {
-        run.GuideZStep = &step;
-        run.GuideZMs = now ? now : 1;
+        e.Ms = now ? now : 1;
         float x = 0.0f, y = 0.0f, rz = 0.0f;
         char const* rule = "none";
         // ResolveCoordinate reads the bot's own map: only a bot on the step's instance map resolves the step's floor.
@@ -4302,18 +4306,16 @@ bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& 
             rz = bot->GetPositionZ();
             rule = "bot";
         }
-        run.GuideHasZ = hasZ;
-        run.GuideZ = rz;
-        run.GuideZRule = rule;
+        e.HasZ = hasZ;
+        e.Z = rz;
+        e.Rule = rule;
 
         // Item 1162: one `Guide.step.point_z` row per row walked to, and again when its height moves: the step order,
         // the point, the height and the rule that chose it, beside the terrain's top the walk used to aim at.
-        if (onMap && (run.GuideZLoggedStep != &step || std::fabs(run.GuideZLogged - rz) > BOT_DUNGEON_GUIDE_Z_LOG_YD
-            || std::strcmp(run.GuideZLoggedRule, rule)))
+        if (onMap && (!e.Logged || std::fabs(e.LoggedZ - rz) > BOT_DUNGEON_GUIDE_Z_LOG_YD))
         {
-            run.GuideZLoggedStep = &step;
-            run.GuideZLogged = rz;
-            run.GuideZLoggedRule = rule;
+            e.Logged = true;
+            e.LoggedZ = rz;
             float const top = bot->GetMap()->GetHeight(bot->GetPhaseShift(), step.WorldX, step.WorldY, MAX_HEIGHT);
             std::vector<BotGuideStep> const* path = run.Guide ? run.Guide->PathAt(step.Order) : nullptr;
             int64 waypoint = -1;
@@ -4326,8 +4328,8 @@ bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& 
                 .Real("bot_d2", bot->GetExactDist2d(step.WorldX, step.WorldY)).Emit();
         }
     }
-    z = run.GuideZ;
-    return run.GuideHasZ;
+    z = e.Z;
+    return e.HasZ;
 }
 
 BotGuideStep const& BotDungeonMgr::GuideWalkTarget(Run const& run, BotGuideStep const& step) const
@@ -4343,15 +4345,15 @@ BotGuideStep const& BotDungeonMgr::GuideWalkTarget(Run const& run, BotGuideStep 
 void BotDungeonMgr::GuidePathRow(Player* bot, Run const& run, BotGuideStep const& point, uint32 idx, uint32 count, uint32 now,
     char const* skipReason) const
 {
-    BotTravelMgr::TargetMeasure const m = BotTravelMgr::Measure(bot, point.WorldX, point.WorldY,
-        run.GuideZStep == &point ? run.GuideZ : bot->GetPositionZ());
+    auto const zItr = run.GuideZCache.find(&point);
+    Run::GuideZEntry const* const ze = zItr == run.GuideZCache.end() ? nullptr : &zItr->second;
+    BotTravelMgr::TargetMeasure const m = BotTravelMgr::Measure(bot, point.WorldX, point.WorldY, ze ? ze->Z : bot->GetPositionZ());
     BotEvent ev("Travel", "steer", skipReason ? "path_waypoint_skipped" : "path_waypoint");
     ev.Bot(bot);
     GroupJoinKey(ev, run.Group, run.InstanceId);
     ev.Str("guide", run.Guide ? run.Guide->Key : std::string()).UInt("step", point.Order).UInt("step_id", point.StepId)
         .UInt("idx", idx).UInt("points", count).UInt("map", point.InstanceMap).Real("x", point.WorldX).Real("y", point.WorldY)
-        .Real("z", run.GuideZStep == &point ? run.GuideZ : 0.0f).Bool("has_z", run.GuideZStep == &point && run.GuideHasZ)
-        .Str("rule", run.GuideZStep == &point ? run.GuideZRule : "none").UInt("uimap", point.LocUiMap).Real("d2", m.D2)
+        .Real("z", ze ? ze->Z : 0.0f).Bool("has_z", ze && ze->HasZ).Str("rule", ze ? ze->Rule : "none").UInt("uimap", point.LocUiMap).Real("d2", m.D2)
         .Real("dz", m.Dz).Real("s", run.GuidePathMs ? getMSTimeDiff(run.GuidePathMs, now) / 1000.0 : 0.0);
     if (skipReason)
         ev.Str("reason", skipReason).Real("idle_s", run.GuideProgressMs ? getMSTimeDiff(run.GuideProgressMs, now) / 1000.0 : 0.0)
