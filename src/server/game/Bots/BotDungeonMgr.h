@@ -618,17 +618,19 @@ private:
         /// path left while the puller is off the point's floor); `GuideBestDistance` 0 restarts them.
         BotWalkGauge GuideGauge;
         /// Item 1105: the current step's point height (GuideStepZ): the floor sBotGuideMgr->ResolveCoordinate resolves
-        /// at the step's point on the instance map, re-read every BOT_DUNGEON_GUIDE_Z_MS. Item 1162: `GuideZStep` is the
-        /// row it was read for (a step, or one of its `path` waypoints; nullptr = none), `GuideZRule` the floor rule
-        /// that chose it, and the `Logged` trio what the last `Guide.step.point_z` row said.
-        mutable BotGuideStep const* GuideZStep = nullptr;
-        mutable uint32 GuideZMs = 0;
-        mutable float GuideZ = 0.0f;
-        mutable bool GuideHasZ = false;
-        mutable char const* GuideZRule = "none";
-        mutable BotGuideStep const* GuideZLoggedStep = nullptr;
-        mutable float GuideZLogged = 0.0f;
-        mutable char const* GuideZLoggedRule = "none";
+        /// at the step's point on the instance map, re-read every BOT_DUNGEON_GUIDE_Z_MS. Item 1162: one entry per row
+        /// walked to (a step, or one of its `path` waypoints): the height, whether it is a floor to judge arrival on,
+        /// the floor rule that chose it, and the height the last `Guide.step.point_z` row said (`Logged`).
+        struct GuideZEntry
+        {
+            uint32 Ms = 0;
+            float Z = 0.0f;
+            bool HasZ = false;
+            char const* Rule = "none";
+            bool Logged = false;
+            float LoggedZ = 0.0f;
+        };
+        mutable std::map<BotGuideStep const*, GuideZEntry> GuideZCache;
         /// Item 1162: the `path` waypoint cursor of the step order `GuidePathOrder` (UINT32_MAX = none): the index of
         /// the next waypoint to walk, and when it became the one walked to. `GuideMoveTarget` is the row the walk's
         /// point move was issued for (a waypoint change re-issues it within one order).
