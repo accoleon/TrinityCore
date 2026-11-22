@@ -1,0 +1,49 @@
+Item 1162 Phase A - slice-i1162 (bots base), Shadowfang Keep (map 33), all-bot finder parties for dungeon 8.
+Guide data: the compiler half's build/scratch-1162-new3 (agent-a361579bfed00b363 at 8eed839), imported into the
+slice characters DB with its import-routes.sh (path rows: 9284 imported, 9284 in routes_paths.sql).
+Raw rows: the slice's bots-events.sqlite (RAW-WINDOWS.md); readouts: run3-da1c0953.txt (phase-a.sh), gm-floor-0b50f917e3.txt.
+
+1. Faction (Guide.route.dungeon_loaded, and the Server.log line of the same load):
+   Alliance party: faction 1, steps 61, both_rows 0, faction_rows 61, other_faction_rows 0, path_steps 12, path_points 77
+   Horde party:    faction 2, steps 66, both_rows 0, faction_rows 66, other_faction_rows 0, path_steps 12, path_points 76
+   INFO BotGuideMgr: dungeon guide 'Dungeon Guides\Classic Dungeons\Shadowfang Keep' map 33 faction 1: 61 steps (0 Both, 61 faction, 0 other faction), 77 path waypoints in 12 steps
+   INFO BotGuideMgr: dungeon guide 'Dungeon Guides\Classic Dungeons\Shadowfang Keep' map 33 faction 2: 66 steps (0 Both, 66 faction, 0 other faction), 76 path waypoints in 12 steps
+   only_cond: 14 rows only_false (all `alt 0: heroic_dung`, normal difficulty), run.enter what=guide heroic false.
+
+2. Step floors. z = the step point's height; old = the terrain top the walk aimed at before (Guide.step.point_z terrain_z,
+   = GetHeight(x, y, MAX_HEIGHT)); run 3 = the in-run Guide.step.point_z row of the Alliance puller (binary da1c0953ec,
+   before the UiMap commit 0b50f917e3); GM = `.bots guide floor` on 0b50f917e3; ref = the item's floor reading or the
+   boss's creature spawn z (world.creature, map 33).
+   order  row                   old z    run 3 z            GM z (rule)                 ref      |GM - ref|
+   2      objective (rampart)   73.78    90.62 single       90.62 single                90.7     0.08
+   3      kill Baron Ashbury    73.79    81.18 walkable     81.18 walkable              81.26    0.08
+   5      objective             73.78    79.77 single       79.77 single                -
+   6      objective             70.90    75.00 walkable     75.00 walkable              -
+   7      kill Baron Silverlaine  -      (killed on entry)  76.15 walkable              76.24    0.09
+   8      objective            -11.69    90.61 walkable     90.61 fallback-ground       -
+   9      objective             36.35   100.89 walkable    100.89 walkable              -
+   10     kill Cmdr Springvale    -      (killed on entry) 102.76 fallback-target       102.84    0.08
+   11     objective             57.60    93.54 walkable     93.54 fallback-ground       -
+   12     objective             73.78    96.88 walkable     96.88 fallback-ground       -
+   14     objective (rampart)   90.89    99.88 walkable     99.88 single                99.7     0.18
+   15     objective             77.29   138.70 single (bad) 129.26 fallback-ground      129.3    0.04
+   16     kill Lord Walden      94.68    (killed on entry) 127.95 single               128.78    0.83
+   18     objective             77.05   151.91 single (bad) 138.70 single              -
+   19     objective             74.97      -               151.91 single              152.0     0.09
+   20     objective               -        -               155.68 fallback-ground       -
+   21     kill Lord Godfrey     139.33     -               155.68 fallback-target      155.79    0.11
+   Run 3 had steps 15 and 18 one floor up (UiMap 313/314 resolved by GetUiMapPosition's whole-height assignment);
+   0b50f917e3 (DungeonFloorUiMap) puts both on their floor. Commit d95c3c2d58 writes the point_z row on order entry, so a
+   boss killed before its order (7, 10, 16 in run 3) also gets its row (Phase B rows).
+
+3. Path waypoints (Travel.steer.path_waypoint / path_waypoint_skipped, run 3 Alliance; order, reached, skipped, points):
+   2 4/2/6, 5 5/1/6, 6 3/1/4, 8 3/1/4, 9 2/1/3, 11 2/1/3, 12 0/2/2, 14 9/7/16, 15 3/12/15, 18 2/4/6, 19 1/9/10.
+   Every order's rows are in idx order (run3-da1c0953.txt). Skips are `passed` (the puller stood in reach of a later
+   waypoint or the step point after a pull or a chase); no `no_progress` skip after d4e39a2890.
+
+4. Compiler tests: tools/guide-compiler/tests/selftest.sh exit 0 (compiler-selftest.txt).
+
+5. Leveling rows: COUNT and BIT_XOR(CRC32) over the non-dungeon rows (instance_map IS NULL; guide, faction, step_order,
+   action, quest, objective, npc, coord, x, y, world_x, world_y, map_id, loc_source, loc_uimap, only_cond, complete_cond):
+   live-imported set 187303 rows / 2833119295, scratch-1162-new3 set 187303 rows / 903877918 - same count, a different
+   fingerprint (which column differs was not traced in this slice).
