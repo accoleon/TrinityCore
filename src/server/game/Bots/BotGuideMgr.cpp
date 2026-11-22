@@ -2122,9 +2122,46 @@ bool BotGuideMgr::PrerequisiteRefused(Player* bot, BotGuideRoute const& route, R
     return true;
 }
 
+// Item 1162: the UiMapAssignment rows (DB2Stores.cpp; DB2Stores.h does not export this store).
+extern DB2Storage<UiMapAssignmentEntry> sUiMapAssignmentStore;
+
 namespace
 {
     using FloorProbe = BotGuideFloorProbe;
+
+    /// Item 1162: the UiMap the client shows a dungeon floor in. DB2Manager::GetUiMapPosition ranks two assignments of
+    /// one WMO group by the lower region bottom, so a group's whole-height row always beats its z-limited row and the
+    /// z-limited row never answers: Shadowfang Keep's group 1380 above z 127 is UiMap 313 (Lord Walden's laboratory,
+    /// the guide's floor 4) and group 1390 above z 137 is UiMap 314, where GetUiMapPosition answers 312 and 313. Of the
+    /// group's world-system assignments whose region holds (x, y, z), the one with the highest bottom wins (the lower
+    /// OrderIndex on a tie); 0 when the group has none.
+    uint32 DungeonFloorUiMap(int32 mapId, int32 placement, int32 group, float x, float y, float z)
+    {
+        static std::once_flag once;
+        static std::unordered_multimap<int32, UiMapAssignmentEntry const*> byGroup;
+        std::call_once(once, []()
+        {
+            for (UiMapAssignmentEntry const* a : sUiMapAssignmentStore)
+                if (a->WmoGroupID)
+                    if (UiMapEntry const* m = sUiMapStore.LookupEntry(a->UiMapID); m && m->System == UI_MAP_SYSTEM_WORLD)
+                        byGroup.emplace(a->WmoGroupID, a);
+        });
+        if (!group)
+            return 0;
+        UiMapAssignmentEntry const* best = nullptr;
+        auto const [first, last] = byGroup.equal_range(group);
+        for (auto itr = first; itr != last; ++itr)
+        {
+            UiMapAssignmentEntry const* a = itr->second;
+            if ((a->MapID >= 0 && a->MapID != mapId) || (placement && a->WmoDoodadPlacementID && a->WmoDoodadPlacementID != placement))
+                continue;
+            if (x < a->Region[0].X || x > a->Region[1].X || y < a->Region[0].Y || y > a->Region[1].Y || z < a->Region[0].Z || z > a->Region[1].Z)
+                continue;
+            if (!best || a->Region[0].Z > best->Region[0].Z || (a->Region[0].Z == best->Region[0].Z && a->OrderIndex < best->OrderIndex))
+                best = a;
+        }
+        return best ? best->UiMapID : 0;
+    }
 
     /// Every floor at (x, y), highest first, with the UiMap each maps to. The floors are found top-down - a probe
     /// from MAX_HEIGHT whose ray reaches every floor below it, then again from just under each floor found.
@@ -2153,6 +2190,10 @@ namespace
             if (!DB2Manager::GetUiMapPosition(x, y, h, int32(map->GetId()), int32(status.areaId), placement, group,
                     UI_MAP_SYSTEM_WORLD, false, &ui))
                 ui = 0;
+            // Item 1162: a dungeon floor's UiMap by the group's z-limited assignments (DungeonFloorUiMap).
+            if (map->IsDungeon())
+                if (uint32 const floorUi = DungeonFloorUiMap(int32(map->GetId()), placement, group, x, y, h))
+                    ui = floorUi;
             all.push_back({ h, ui });
         }
     }
