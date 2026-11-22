@@ -1,0 +1,5 @@
+# Item 1176: 12680 Grand Theft Palomino ridden by 8 fresh Death Knight bots (guids 65-72; 65,66,69,70 Horde, 67,68,71,72 Alliance)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 65 AND 72 AND quest=12680" == 8
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 69 AND 72 AND quest=12680" == 4
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid BETWEEN 65 AND 72 AND quest=12680" == 0
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid BETWEEN 65 AND 72" == 0
