@@ -1185,6 +1185,8 @@ namespace
     /// total rising before the step fails. The credit of a projectile spell lands before the next use's 1500 ms
     /// throttle twice over, so six uses with no progress mean nothing credits.
     constexpr uint32 ITEM_USE_MAX_LANDED_NO_CREDIT = 6;
+    // Item 1168: the most of a step's interaction clock the target layer's fights and rests may leave uncharged.
+    constexpr uint32 LAYER_HOLD_UNCHARGED_MAX_MS = 10 * MINUTE * IN_MILLISECONDS;
 
     /// Item 1054: the spell of a *self-buff use* row - a `use` row whose complete condition holds a non-negated
     /// `aura` leaf equal to its item's own on-use spell (ItemTemplate effects): the row is done on that aura, which
@@ -6871,7 +6873,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the ticks the action did not ask to walk are what this bounds, so a distant
     // target no longer spends it walking (that is the travel clock's job, checked
     // at the end of the tick where the action's own answer is known).
-    uint32 const interactCharged = state.ChargedMs(State::BudgetPhase::Interact, now);
+    // Item 1168: minus the target layer's open fight or rest (its time is the layer's, not the step's).
+    uint32 const interactCharged = state.ChargedMs(State::BudgetPhase::Interact, now)
+        - std::min(state.ChargedMs(State::BudgetPhase::Interact, now), state.OpenLayerHoldMs(now, LAYER_HOLD_UNCHARGED_MAX_MS));
 
     if (state.Phase == State::BudgetPhase::Interact && state.BudgetStartedMs && interactCharged > timeout)
     {
@@ -6960,7 +6964,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Item 810: the target layer owns every fight - the attackers, the party's, whatever stands in
     // the way and the step's own objectives (the step names them to it). The step action runs only
     // on a tick it yields.
-    if (RunTargetLayer(bot, state, &step))
+    // Item 1168: a fight or rest it holds the tick for is not charged to the step's interaction clock.
+    bool const layerHeld = RunTargetLayer(bot, state, &step);
+    NoteLayerHold(bot, state, now, layerHeld && state.LayerFightOrRest);
+    if (layerHeld)
         return;
 
     DiagEnterStep(bot, state, step);
@@ -10280,6 +10287,39 @@ void BotQuestMgr::RefreshStepBudget(State& state, uint32 now)
     state.TravelChargedMs = 0;
     state.InteractChargedMs = 0;
     state.TravelHandoverLogged = false;
+}
+
+void BotQuestMgr::NoteLayerHold(Player* bot, State& state, uint32 now, bool held)
+{
+    bool const sameStep = state.LayerHoldStep == state.Step && state.LayerHoldKey == state.EvStepOpenMs;
+    if (held)
+    {
+        if (state.LayerHoldMs && sameStep)
+            return;
+        if (!sameStep)
+        {
+            state.LayerHoldStep = state.Step;
+            state.LayerHoldKey = state.EvStepOpenMs;
+            state.LayerUnchargedMs = 0;
+        }
+        state.LayerHoldMs = now ? now : 1;
+        return;
+    }
+    if (!state.LayerHoldMs)
+        return;
+    uint32 const uncharged = state.OpenLayerHoldMs(now, LAYER_HOLD_UNCHARGED_MAX_MS);
+    uint32 const heldMs = now - state.LayerHoldMs;
+    state.LayerHoldMs = 0;
+    if (!sameStep)
+        return;
+    if (uncharged)
+    {
+        state.BudgetStartedMs += uncharged;
+        state.LayerUnchargedMs += uncharged;
+    }
+    GuideEv("step", "hold", bot, state).Str("kind", "target_layer").UInt("held_ms", heldMs).UInt("uncharged_ms", uncharged)
+        .UInt("step_uncharged_ms", state.LayerUnchargedMs).UInt("interact_charged_ms", state.ChargedMs(State::BudgetPhase::Interact, now))
+        .Emit();
 }
 
 void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const& step, uint32 timeout, bool travel)
@@ -21185,6 +21225,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         return false;
 
     uint32 const now = getMSTime();
+    state.LayerFightOrRest = false;
     BuildTargetHints(bot, state, step);
 
     // Item 813: Feign Death (the leaving kit's escape) holds the bot down (`UNIT_STATE_DIED`) until it is cancelled -
@@ -21283,6 +21324,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         case BotTargetDecision::Kind::Engage:
         {
             state.AttackTarget = decision.Target->GetGUID();
+            state.LayerFightOrRest = true;
             if (state.RestActive)
                 state.RestExit = "engage";
             bool const item = decision.IsObjective && state.LayerHints.ItemId;
@@ -21293,7 +21335,10 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         case BotTargetDecision::Kind::Rest:
             // Item 719: a refused rest (a harmful spot, no safe point) falls through as a Yield.
             if (RestInPlace(bot, state, decision.RestPct, decision.RestMana, decision.RestReady))
+            {
+                state.LayerFightOrRest = true;
                 return true;
+            }
             break;
         case BotTargetDecision::Kind::Hold:
             if (bot->isMoving())
