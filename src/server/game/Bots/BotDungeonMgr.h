@@ -635,6 +635,7 @@ private:
         uint32 GuidePathOrder = UINT32_MAX;
         uint32 GuidePathIdx = 0;
         uint32 GuidePathMs = 0;
+        uint32 GuidePathTickMs = 0;      // the last walk tick that moved the cursor (a gap restarts the measures)
         BotGuideStep const* GuideMoveTarget = nullptr;
         /// Item 1162: the guide rows (bot_guide_step.id) whose `|only if` the party fails (heroic tips on a normal run,
         /// and the reverse), evaluated once when the guide resolves: never acted on, never announced.

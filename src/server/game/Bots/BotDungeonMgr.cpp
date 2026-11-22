@@ -4379,6 +4379,16 @@ void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& 
         run.GuidePathIdx = 0;
         run.GuidePathMs = now ? now : 1;
     }
+    // A walk tick ROUTED_WALK_GAP_MS after the previous one (the party hold, a fight, the walk-clear pull took the
+    // ticks between) restarts the progress measures from where the puller stands: time the walk did not run is not a
+    // waypoint the party cannot get closer to.
+    bool const gap = run.GuidePathTickMs && getMSTimeDiff(run.GuidePathTickMs, now) > BotRoutedWalk::ROUTED_WALK_GAP_MS;
+    run.GuidePathTickMs = now ? now : 1;
+    if (gap)
+    {
+        run.GuideBestDistance = 0.0f;
+        run.GuideProgressMs = now;
+    }
     for (uint32 guard = 0; run.GuidePathIdx < count && guard < count; ++guard)
     {
         BotGuideStep const& point = (*path)[run.GuidePathIdx];
