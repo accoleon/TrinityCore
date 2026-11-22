@@ -2919,6 +2919,14 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 run.GuideStepMs = now;
                 run.GuideProgressMs = now;
                 run.GuideBestDistance = 0.0f;
+
+                // Item 1162: the step's point height is resolved (and its Guide.step.point_z row written) when the run
+                // enters the order, also for a step already done on entry (a boss the walk-clear pulled earlier).
+                if (step->HasWorldCoordinate && step->InstanceMap == run.MapId)
+                {
+                    float entryZ = 0.0f;
+                    GuideStepZ(bot, run, *step, entryZ);
+                }
             }
 
             // Roadmap item 249: the orders of a compiled guide are its
