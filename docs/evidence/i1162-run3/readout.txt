@@ -1,0 +1,86 @@
+== Party-0-000000000003 faction 1 (1 Alliance, 2 Horde) members Nathan 74, Rodney 75, Jorn 76, Oren 77, Johan 78
+   bosses: Baron Ashbury 5.3; Baron Silverlaine 12.3; Commander Springvale 18.2; Lord Walden 28.1; Lord Godfrey 35.0; all five: yes
+   deaths 0 {}; wipes 0
+   door.cut clusters 8; holds over 10 s 2; by kind {'follow': 2}
+      door 224812 Oren minute 5.4: 34.7 s, cuts 1, kinds {'follow': 1}, dst [(-250.9, 2134.6, 84.0)]
+      door 224811 Johan minute 5.4: 10.1 s, cuts 1, kinds {'follow': 1}, dst [(-248.2, 2117.3, 81.2)]
+   Cell Door 224816 holds 1: [0.3]
+   point_z (order z rule npc): 2 90.62 single; 3 81.18 target-floor Baron Ashbury; 5 79.77 single; 6 70.9 walkable; 7 76.15 target-floor Baron Silverlaine; 8 90.61 walkable; 9 100.89 walkable; 10 102.76 target-floor Commander Springvale; 11 93.54 walkable; 12 96.88 fallback-ground; 14 99.88 single; 15 129.26 walkable; 16 127.95 target-floor Lord Walden; 18 138.7 single; 19 151.91 single; 20 155.68 walkable; 21 155.68 target-floor Lord Godfrey
+   waypoints (order reached/skipped/points): 2 4/2/6  5 5/1/6  6 3/1/4  8 0/4/4  9 2/1/3  11 2/1/3  12 1/1/2  14 10/6/16  15 2/13/15  18 5/1/6  19 0/10/10  20 1/1/2
+   attackers per pull window to the Ashbury kill: [0, 0, 9, 5, 3, 4, 1, 2, 1, 0] median 2 worst 9
+== Party-0-000000000004 faction 2 (1 Alliance, 2 Horde) members Figgam 79, Sydney 80, Geoffrey 81, Pyag 82, Fenrisar 83
+   stunned at entry: Sydney 80; first more than 2 yd from its entry spot at minute never; first death at minute none
+   stunned at entry: Geoffrey 81; first more than 2 yd from its entry spot at minute never; first death at minute none
+   bosses: Baron Ashbury -; Baron Silverlaine -; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 28 {'Corpse Eater': 13, 'Frantic Geist': 15}; wipes 3
+   door.cut clusters 13; holds over 10 s 3; by kind {'follow': 1, 'chase': 2}
+      door 224824 Sydney minute 7.9: 1927.8 s (to the window end), cuts 1, kinds {'follow': 1}, dst [(-213.9, 2142.3, 80.9)]
+      door 224824 Fenrisar minute 8.4: 1898.1 s (to the window end), cuts 1, kinds {'chase': 1}, dst [(-213.9, 2142.3, 80.9)]
+      door 224824 Pyag minute 8.4: 1896.1 s (to the window end), cuts 1, kinds {'chase': 1}, dst [(-213.9, 2142.3, 80.9)]
+   Cell Door 224816 holds 0: []
+   point_z (order z rule npc): 2 90.62 single
+   waypoints (order reached/skipped/points): 2 3/0/5
+   attackers per pull window to the window end (no Ashbury kill): [0, 12, 0, 5, 2, 18] median 5 worst 18
+== Party-0-000000000005 faction 2 (1 Alliance, 2 Horde) members Welsk 84, Morbent 85, Horace 86, Domgak 87, Iku 88
+   stunned at entry: Morbent 85; first more than 2 yd from its entry spot at minute 0.6; first death at minute 0.3
+   stunned at entry: Horace 86; first more than 2 yd from its entry spot at minute 0.6; first death at minute 0.5
+   bosses: Baron Ashbury 5.2; Baron Silverlaine 13.3; Commander Springvale 22.0; Lord Walden 33.2; Lord Godfrey 39.5; all five: yes
+   deaths 9 {'Frantic Geist': 3, 'Haunted Servitor': 2, '': 1, 'Wailing Guardsman': 2, 'Corpse Eater': 1}; wipes 2
+   door.cut clusters 3; holds over 10 s 2; by kind {'follow': 1, 'guide walk probe': 1}
+      door 224812 Domgak minute 5.4: 38.9 s, cuts 1, kinds {'follow': 1}, dst [(-251.0, 2134.7, 83.6)]
+      door 224824 Welsk minute 2.9: 17.7 s, cuts 3, kinds {'guide walk probe': 2, 'idle (a path probe: the mover stands)': 1}, dst [(-241.9, 2137.2, 100.1), (-213.9, 2142.3, 80.9)]
+   Cell Door 224816 holds 0: []
+   point_z (order z rule npc): 2 90.62 single; 3 81.18 target-floor Baron Ashbury; 5 79.77 single; 6 70.9 walkable; 7 76.15 target-floor Baron Silverlaine; 8 90.61 fallback-ground; 9 100.89 walkable; 10 102.76 target-floor Commander Springvale; 12 93.54 walkable; 13 96.88 fallback-ground; 14 99.88 single; 15 129.26 walkable; 16 127.95 target-floor Lord Walden; 18 138.7 single; 19 151.91 single; 20 155.68 walkable; 21 155.68 target-floor Lord Godfrey
+   waypoints (order reached/skipped/points): 2 3/2/5  5 5/1/6  6 3/1/4  8 3/1/4  9 2/1/3  12 2/1/3  13 1/1/2  14 10/6/16  15 7/8/15  18 5/1/6  19 3/7/10  20 1/1/2
+   attackers per pull window to the Ashbury kill: [18, 22, 1, 2, 0] median 2 worst 22
+== Party-0-000000000002 faction 1 (1 Alliance, 2 Horde) members Landazar 69, Agamand 70, Kalvin 71, Kenton 72, Danath 73
+   bosses: Baron Ashbury 36.6; Baron Silverlaine -; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 4 {'Stone Sleeper': 4}; wipes 1
+   door.cut clusters 13; holds over 10 s 6; by kind {'idle (a path probe: the mover stands)': 2, 'chase': 2, 'follow': 2}
+      door 224824 Danath minute 3.1: 351.3 s, cuts 57, kinds {'idle (a path probe: the mover stands)': 57}, dst [(-241.9, 2137.2, 100.1)]
+      door 224824 Landazar minute 3.0: 350.6 s, cuts 60, kinds {'chase': 60}, dst [(-251.3, 2170.0, 93.9), (-251.1, 2177.2, 93.9), (-250.4, 2172.9, 93.9)]
+      door 224824 Kalvin minute 3.1: 346.0 s, cuts 58, kinds {'idle (a path probe: the mover stands)': 57, 'point (hazard) probe': 1}, dst [(-247.8, 2159.3, 67.6), (-241.9, 2137.2, 100.1)]
+      door 224824 Kenton minute 3.0: 345.7 s, cuts 58, kinds {'chase': 58}, dst [(-241.9, 2137.2, 100.1)]
+      door 224812 Kalvin minute 36.7: 61.2 s, cuts 2, kinds {'follow': 2}, dst [(-251.1, 2134.3, 83.7), (-234.5, 2168.1, 87.9)]
+      door 224812 Kalvin minute 37.6: 11.2 s, cuts 1, kinds {'follow': 1}, dst [(-234.2, 2168.1, 87.8)]
+   Cell Door 224816 holds 1: [0.4]
+   point_z (order z rule npc): 2 90.62 single; 3 81.18 target-floor Baron Ashbury; 5 79.77 single
+   waypoints (order reached/skipped/points): 2 5/1/6  5 5/1/6
+   attackers per pull window to the Ashbury kill: [0, 6, 1, 2, 1, 6, 3, 0, 4, 1, 5, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0] median 0 worst 6
+== Party-0-000000000006 faction 1 (1 Alliance, 2 Horde) members Bertren 64, Yani 65, Manos 66, Alonso 67, Kai 68
+   bosses: Baron Ashbury 6.3; Baron Silverlaine 18.9; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 12 {'Shadow Charger': 4, 'Wailing Guardsman': 6, 'Deathsworn Captain': 1, 'Tormented Officer': 1}; wipes 2
+   door.cut clusters 13; holds over 10 s 3; by kind {'follow': 3}
+      door 224812 Manos minute 6.4: 60.0 s, cuts 2, kinds {'follow': 2}, dst [(-250.8, 2134.7, 84.1), (-234.8, 2167.3, 88.3)]
+      door 224812 Manos minute 6.8: 37.7 s, cuts 1, kinds {'follow': 1}, dst [(-234.6, 2168.0, 87.9)]
+      door 224812 Manos minute 7.3: 10.2 s, cuts 1, kinds {'follow': 1}, dst [(-234.5, 2168.6, 87.6)]
+   Cell Door 224816 holds 3: [2.8, 0.3, 0.7]
+   point_z (order z rule npc): 2 90.62 single; 3 81.18 target-floor Baron Ashbury; 5 79.77 single; 6 70.9 walkable; 7 76.15 target-floor Baron Silverlaine; 8 90.61 walkable; 9 100.89 walkable
+   waypoints (order reached/skipped/points): 2 5/1/6  5 5/1/6  6 3/1/4  8 0/4/4  9 2/1/3
+   attackers per pull window to the Ashbury kill: [0, 0, 6, 3, 1, 5, 4, 0, 2, 0] median 2 worst 6
+== Party-0-000000000007 faction 2 (1 Alliance, 2 Horde) members Figgam 79, Sydney 80, Geoffrey 81
+   bosses: Baron Ashbury -; Baron Silverlaine -; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 16 {'Frantic Geist': 11, 'Corpse Eater': 5}; wipes 0
+   door.cut clusters 6; holds over 10 s 0; by kind {}
+   Cell Door 224816 holds 0: []
+   point_z (order z rule npc): 2 90.62 single; 3 81.18 target-floor Baron Ashbury
+   waypoints (order reached/skipped/points): 
+   attackers per pull window to the window end (no Ashbury kill): [0, 0, 6, 5, 11, 6, 0, 6, 5, 10, 5, 0, 6, 5, 0, 7, 4, 0, 7, 3] median 5 worst 11
+== Party-0-000000000008 faction 1 (1 Alliance, 2 Horde) members Bertren 64, Yani 65
+   bosses: Baron Ashbury -; Baron Silverlaine -; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 0 {}; wipes 0
+   door.cut clusters 1; holds over 10 s 0; by kind {}
+   Cell Door 224816 holds 0: []
+   point_z (order z rule npc): 2 90.62 single; 3 81.18 target-floor Baron Ashbury
+   waypoints (order reached/skipped/points): 
+   attackers per pull window to the window end (no Ashbury kill): [0, 0, 11, 3, 0, 5] median 3 worst 11
+== Party-0-000000000009 faction 1 (1 Alliance, 2 Horde) members Nathan 74
+   bosses: Baron Ashbury -; Baron Silverlaine -; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 0 {}; wipes 0
+   door.cut clusters 0; holds over 10 s 0; by kind {}
+   Cell Door 224816 holds 0: []
+   point_z (order z rule npc): 2 90.62 single
+   waypoints (order reached/skipped/points): 
+   attackers per pull window to the window end (no Ashbury kill): [0] median 0 worst 0
+pooled attackers per pull window (parties that killed Ashbury): n 96 median 0 worst 22
+pooled holds over 10 s: 16 by kind {'follow': 9, 'chase': 4, 'guide walk probe': 1, 'idle (a path probe: the mover stands)': 2}
