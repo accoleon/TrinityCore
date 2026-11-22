@@ -1,0 +1,22 @@
+# Item 1160 part 3: Shadowfang Keep spiral stair (map 33, tile 0033_32_27, navmesh tile 3,2) - generator runs and probes.
+# Generator: slice tree mmaps_generator (gen-map33.sh), data/ read-only; default settings reproduce data/mmaps/0033_32_27.mmtile
+# byte for byte (md5 d5c48155d182dbcf2cf12aab3b68afe6), as does the extractor image's mmaps_generator_fast.
+# Probes: stair-probe.sh (staged bot Doortest; .bots navpath gen + any-flags wider search). Every variant below: both
+# probes partial; foot -> stair ends (-181.1, 2185.1, 98.6) left 16.1; landing -> Walden ends on the landing.
+variant      settings (map 33 only)                                            foot->stair   landing->Walden
+default      cs=ch=0.2666 slope 55/55 radius 2 climb 6 (1.6 yd) height 6 minRegion 60^2   partial       partial
+a70          --maxAngle 70                                                     partial       partial
+b70          --maxAngle 70 --maxAngleNotSteep 70                               partial       partial
+big          --bigBaseUnit true                                                partial       partial
+relaxed      radius 1, climb 8 (2.1 yd), height 5, minRegion 100               partial       partial
+max          radius 0, climb 10, height 3, minRegion 100, maxAngle 75/75       partial       partial
+downface     down-facing gentle triangles read as walkable (the ramp's are wound down)  partial  partial
+downface70   downface + maxAngle 70/70                                         partial       partial
+dfr0         downface + radius 0, climb 8, maxAngle 70/70                      partial       partial
+offmesh      default + --offMeshInput: 33 32,27 (-181.1 2185.1 98.6) (-177.9 2173.9 109.3) 2.0   reached (type 1)  reached (type 1)
+# Geometry (stairgeo.py on the --debugOutput obj): voxelising every collision triangle of any winding with slope up to
+# 89 degrees and a climb up to 4.0 yd, the stair foot (97-98.6), the ramp at 100.9-105.5, the top steps at 108.6 and the
+# 109.3 floor (with the upper ramp 109.9-115 to Lord Walden's floor) stay separate pieces: the server's collision
+# (vmaps) has no continuous walkable surface there, so no generator setting can join them.
+# The off-mesh link's straight line hits the ramp: .bots walkcheck (-181.1,2185.1,98.6)->(-177.9,2173.9,109.3)
+# walk: verdict=above_ground; jump: verdict=knee_hit hit=(-179.7,2180.1,103.8).
