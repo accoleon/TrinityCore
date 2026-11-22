@@ -1,0 +1,17 @@
+Party-0-000000000006 ashbury_kill packs before [1, 5, 1, 1, 1, 1, 2, 5, 1, 2, 1, 1] max 5 | per-pull n 12 max 7
+Party-0-000000000007 ashbury_kill packs before [3, 7, 3, 1, 4, 2, 2, 3, 3] max 7 | per-pull n 9 max 6
+Party-0-000000000008 ashbury_kill packs before [1, 6, 1, 1, 3, 1, 2, 2, 1] max 6 | per-pull n 9 max 8
+Party-0-000000000009 ashbury_kill packs before [1, 5, 1, 7, 1, 1, 2, 1, 3, 1, 1, 1] max 7 | per-pull n 12 max 6
+Party-0-00000000000A NO_ASHBURY_KILL packs before [1, 5, 1, 1, 1, 5, 1, 8, 1, 1, 1, 1, 3, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, 4, 1, 3, 6, 2, 4, 1, 2, 5, 3, 1, 3, 1, 1, 1, 6, 1, 4, 3, 3, 1, 1, 1, 3] max 8 | per-pull n 49 max 8
+4 parties that killed Ashbury n 42 median 2.0 worst 8
+all 5 (party 0A whole run) n 91 median 2 worst 8
+Party-0-000000000006 unreachable rows 5 walk_reject total 15 at(-233.6,2218.6) 1 at(-176.3,2179.1) 0 bots seen within 4yd of stair landing 2
+Party-0-000000000007 unreachable rows 0 walk_reject total 19 at(-233.6,2218.6) 0 at(-176.3,2179.1) 0 bots seen within 4yd of stair landing 5
+Party-0-000000000008 unreachable rows 5 walk_reject total 57 at(-233.6,2218.6) 0 at(-176.3,2179.1) 0 bots seen within 4yd of stair landing 5
+Party-0-000000000009 unreachable rows 1 walk_reject total 1 at(-233.6,2218.6) 0 at(-176.3,2179.1) 0 bots seen within 4yd of stair landing 0
+Party-0-00000000000A unreachable rows 2 walk_reject total 74 at(-233.6,2218.6) 0 at(-176.3,2179.1) 0 bots seen within 4yd of stair landing 5
+unreachable total 13 walk_reject total 166
+door cut total 133 door around total 9 around by spawn 224816:1,224824:1,224839:7
+formation rows 0
+finder dropped/gave_up rows 38
+stranded wedge rows 0
