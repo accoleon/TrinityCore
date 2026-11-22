@@ -1271,6 +1271,55 @@ namespace
         return spell->prepare(targets);
     }
 
+    /// Item 1168: the explicit targets of an item spell used on \a target. A spell whose explicit mask takes a unit gets
+    /// \a target; one that takes only a destination (65455 Nature's Fury: TARGET_DEST_DEST with a 3-yd
+    /// TARGET_UNIT_DEST_AREA_ENEMY) gets \a target's position, because with neither Spell::InitExplicitTargets puts the
+    /// destination on the caster. A spell taking neither gets \a target as its unit when \a unitByDefault, else nothing.
+    /// \a destYd is the destination's distance to \a caster, or a negative value when the targets carry no destination.
+    SpellCastTargets ItemSpellTargetsAt(Unit const* caster, SpellInfo const* spellInfo, Unit* target, bool unitByDefault, float& destYd)
+    {
+        SpellCastTargets targets;
+        destYd = -1.0f;
+        uint32 const mask = spellInfo->GetExplicitTargetMask();
+        if (mask & TARGET_FLAG_UNIT_MASK)
+            targets.SetUnitTarget(target);
+        else if (mask & TARGET_FLAG_DEST_LOCATION)
+        {
+            targets.SetDst(*target);
+            destYd = caster->GetDistance(*target);
+        }
+        else if (unitByDefault)
+            targets.SetUnitTarget(target);
+        return targets;
+    }
+
+    /// Item 1168: FindNearestOfEntries (alive, any faction) skipping the creatures in \a skip - the ones this step's item
+    /// use already landed on.
+    Creature* FindNearestOfEntriesExcept(Player* bot, std::vector<uint32> const& entries, float range, std::set<ObjectGuid> const* skip)
+    {
+        if (!skip || skip->empty())
+            return FindNearestOfEntries(bot, entries, range, /*attackableOnly*/ false);
+        Creature* best = nullptr;
+        float bestDistance = 0.0f;
+        for (uint32 entry : entries)
+        {
+            std::list<Creature*> creatures;
+            bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
+            for (Creature* creature : creatures)
+            {
+                if (!creature->IsAlive() || !creature->IsInWorld() || skip->count(creature->GetGUID()))
+                    continue;
+                float const distance = bot->GetDistance(creature);
+                if (!best || distance < bestDistance)
+                {
+                    best = creature;
+                    bestDistance = distance;
+                }
+            }
+        }
+        return best;
+    }
+
     /// Item 1021: true when the bot lacks a reagent item of the spell (Spell::CheckCast refuses
     /// SPELL_FAILED_REAGENTS), as 67402 consumes 7 x 48106. The use waits for the collect to deliver them.
     bool SpellReagentsMissing(Player* bot, Item* castItem, SpellInfo const* spellInfo)
@@ -18248,7 +18297,7 @@ Creature* BotQuestMgr::UseStepCreatureInReach(Player* bot, State const& state, B
         return nullptr;
     // The nearest living one within the spell's reach is the one UseItemOnStepCreature picks (its nearest in search range).
     float const searchYd = std::max(BOT_QUEST_ITEM_RANGE, spellInfo->GetMaxRange(false, bot)) + 5.0f;
-    Creature* target = FindNearestOfEntries(bot, { step.NpcId }, searchYd, /*attackableOnly*/ false);
+    Creature* target = FindNearestOfEntriesExcept(bot, { step.NpcId }, searchYd, ItemUseSeededThisStep(state));
     if (!target || !IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE) || !bot->IsWithinLOSInMap(target))
         return nullptr;
     return target;
@@ -18281,7 +18330,8 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
         return true;
     }
 
-    Creature* target = FindNearestOfEntries(bot, { step.NpcId }, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ false);
+    SyncItemUseStreak(state);
+    Creature* target = FindNearestOfEntriesExcept(bot, { step.NpcId }, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded);
     if (!target)
     {
         // None living in reach: walk to the row's point, then a bound row waits there for a respawn.
@@ -18330,11 +18380,19 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
-    SpellCastTargets targets;
-    targets.SetUnitTarget(target);
+    float destYd = -1.0f;
+    SpellCastTargets const targets = ItemSpellTargetsAt(bot, spellInfo, target, /*unitByDefault*/ true, destYd);
     SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
-    InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
-        .UInt("spell", spellId).UInt("cast_result", uint32(result)).Real("yd", bot->GetDistance(target)).Emit();
+    {
+        BotEvent ev = InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used");
+        ev.Str("kind", "quest_item").UInt("item", guideItemId).UInt("spell", spellId).UInt("cast_result", uint32(result))
+            .Real("yd", bot->GetDistance(target));
+        if (destYd >= 0.0f)
+            ev.Real("dest_yd", destYd);
+        ev.Emit();
+    }
+    if (result == SPELL_CAST_OK)
+        state.ItemUseSeeded.insert(target->GetGUID());
     if (NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result))
         return true;        // item 1021 / 1076: the step failed on the refusal or no-credit bound
     RefreshStepBudget(state, now);
@@ -18406,8 +18464,9 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     if (entries.empty() && reach.Entries.empty())
         return false;
 
+    SyncItemUseStreak(state);
     Creature* target = reach.Entries.empty()
-        ? FindNearestOfEntries(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ false)
+        ? FindNearestOfEntriesExcept(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded)
         : FindNearestUnmarkedOfEntries(bot, reach.Entries, reach.Markers, BOT_QUEST_ITEM_SEARCH_RANGE);
     if (!target)
         return false;
@@ -18446,19 +18505,25 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         return true;    // item 1059: no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
-    SpellCastTargets targets;
     if (explicitUnit)
-    {
         BotAI::FaceForAction(bot, target);
-        targets.SetUnitTarget(target);
-    }
+    float destYd = -1.0f;
+    SpellCastTargets const targets = ItemSpellTargetsAt(bot, spellInfo, target, /*unitByDefault*/ false, destYd);
     SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
-    if (interactionObjective)
-        InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
-            .UInt("spell", spellId).UInt("cast_result", uint32(result)).Str("why", "spell_conditions_name_creature").Emit();
-    else
-        InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
-            .UInt("spell", spellId).UInt("cast_result", uint32(result)).Str("why", "spell_makes_objective_item").UInt("objective_item", objectiveItemId).Emit();
+    {
+        BotEvent ev = InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used");
+        ev.Str("kind", "quest_item").UInt("item", guideItemId).UInt("spell", spellId).UInt("cast_result", uint32(result))
+            .Real("yd", bot->GetDistance(target));
+        if (destYd >= 0.0f)
+            ev.Real("dest_yd", destYd);
+        if (interactionObjective)
+            ev.Str("why", "spell_conditions_name_creature");
+        else
+            ev.Str("why", "spell_makes_objective_item").UInt("objective_item", objectiveItemId);
+        ev.Emit();
+    }
+    if (result == SPELL_CAST_OK)
+        state.ItemUseSeeded.insert(target->GetGUID());
     uint32 const stepBefore = state.Step;
     bool const stepFailed = NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
     if (!stepFailed && state.Step == stepBefore)
@@ -19846,16 +19911,26 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
 /// PROBLEM_ITEM_USE_REFUSED after SELF_BUFF_MAX_FAILS consecutive non-transient ones. Item 1076: also count the landed
 /// uses with no rise of the quest's objective total; the step fails with PROBLEM_ITEM_USE_NO_CREDIT after
 /// ITEM_USE_MAX_LANDED_NO_CREDIT of them. Returns true when this call failed the step.
+void BotQuestMgr::SyncItemUseStreak(State& state)
+{
+    if (state.ItemUseStep == state.Step && state.ItemUseKey == state.EvStepOpenMs)
+        return;
+    state.ItemUseStep = state.Step;
+    state.ItemUseKey = state.EvStepOpenMs;
+    state.ItemUseFails = 0;
+    state.ItemUseLanded = 0;
+    state.ItemUseTotal = 0;
+    state.ItemUseSeeded.clear();
+}
+
+std::set<ObjectGuid> const* BotQuestMgr::ItemUseSeededThisStep(State const& state)
+{
+    return state.ItemUseStep == state.Step && state.ItemUseKey == state.EvStepOpenMs ? &state.ItemUseSeeded : nullptr;
+}
+
 bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result)
 {
-    if (state.ItemUseStep != state.Step || state.ItemUseKey != state.EvStepOpenMs)
-    {
-        state.ItemUseStep = state.Step;
-        state.ItemUseKey = state.EvStepOpenMs;
-        state.ItemUseFails = 0;
-        state.ItemUseLanded = 0;
-        state.ItemUseTotal = 0;
-    }
+    SyncItemUseStreak(state);
     if (result == SPELL_CAST_OK)
     {
         state.ItemUseFails = 0;

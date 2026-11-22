@@ -741,6 +741,10 @@ private:
         // Item 1076: consecutive landed uses without objective progress, and the objective total the streak started at.
         uint32 ItemUseLanded = 0;
         int32 ItemUseTotal = 0;
+        // Item 1168: the creatures this step's item use landed on (SPELL_CAST_OK), same key as the streak above. The next
+        // pick skips them: a creature whose SmartAI SPELLHIT credit is NOT_REPEATABLE credits once per life (a respawn has
+        // a new guid).
+        std::set<ObjectGuid> ItemUseSeeded;
         uint32 ItemSelfCastMs = 0;     // item 484: last cast of a self-crediting quest item
 
         // The step whose quest item was already used *on itself* (the summon/credit shape of
@@ -1933,6 +1937,11 @@ private:
     /// advance); false when the quest has no such objective or the bot carries
     /// no usable quest item.
     bool NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result);
+    /// Item 1168: restart the item-use streak (NoteItemUseResult's counters and ItemUseSeeded) when the step changed or
+    /// reopened since it was keyed.
+    static void SyncItemUseStreak(State& state);
+    /// Item 1168: the creatures this step's item use already landed on, or nullptr when the streak is keyed to another step.
+    static std::set<ObjectGuid> const* ItemUseSeededThisStep(State const& state);
     bool TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId = 0);
 
     /// True when \a questId still has an incomplete monster/gameobject objective
