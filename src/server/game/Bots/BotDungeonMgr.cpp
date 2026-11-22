@@ -3997,11 +3997,19 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
     }
 
     // Item 1162: a row whose `|only if` the party fails is not this run's (`heroic_dung()` tips on a normal run, and the
-    // reverse). Evaluated once, on the resolving member, with the leveling rule for a row the server cannot read (an
-    // `unparsed` atom is true: the row is kept).
+    // reverse). Evaluated once, on the resolving member, so only a row whose every `only` atom is `heroic_dung` (the
+    // difficulty, fixed for the run) is judged here; a row that also tests a quest, a scenario or the bot's area keeps
+    // every row as before, since its answer at entry is not its answer later in the run (a `quest_active` kill row whose
+    // quest the run accepts inside).
     for (BotGuideStep const& step : run.Guide->Steps)
     {
         if (!step.HasOnly)
+            continue;
+        bool difficultyOnly = true;
+        for (BotGuideStepCondition const& c : step.Conditions)
+            if (c.StepRole == BotGuideStepCondition::Role::Only && c.KindId != BotGuideCondKind::HeroicDung)
+                difficultyOnly = false;
+        if (!difficultyOnly)
             continue;
         std::string failing;
         if (EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, &failing))
