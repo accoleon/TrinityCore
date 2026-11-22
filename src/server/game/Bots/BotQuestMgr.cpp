@@ -3754,6 +3754,53 @@ namespace
         return false;
     }
 
+    /// Item 1113: the most gossip pages a gameobject's chain is followed through after the step's own pick.
+    constexpr uint32 BOT_GAMEOBJECT_GOSSIP_CHAIN_MAX_PAGES = 8;
+
+    /// Item 1113: a gameobject gossip whose pages a player reads through one at a time (the Embassy Visitor Log
+    /// 378435: 28713 -> 91131 -> 91132 -> 91133, each option's ActionMenuID opening the next page, the last
+    /// page's pick being what its SmartGameObjectAI credits). After the step's pick, while the pick opened a new
+    /// page of the same object's gossip that offers exactly one option, pick it through the handler a client's
+    /// pick drives. Stops on a closed gossip, an empty page, a page of more than one option (a choice the guide
+    /// did not name), a page already visited, or BOT_GAMEOBJECT_GOSSIP_CHAIN_MAX_PAGES. The object and the menu
+    /// are re-read after every pick: the object's script may close the gossip or despawn it.
+    void FollowGameObjectGossipChain(Player* bot, ObjectGuid goGuid, uint32 goEntry, uint32 firstMenuId, uint32 questId)
+    {
+        std::set<uint32> visited = { firstMenuId };
+        for (uint32 page = 1; page <= BOT_GAMEOBJECT_GOSSIP_CHAIN_MAX_PAGES; ++page)
+        {
+            if (!bot->PlayerTalkClass->GetInteractionData().IsInteractingWith(goGuid, PlayerInteractionType::Gossip))
+                return;                                         // the pick closed the gossip (a script's close)
+            GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
+            uint32 const menuId = menu.GetMenuId();
+            if (menu.Empty() || visited.count(menuId))
+                return;                                         // no new page: the pick's own effect was the end
+            if (menu.GetMenuItemCount() != 1)
+            {
+                InteractEvBot("gossip", bot, goEntry, goGuid, questId, "chain_stopped").Int("menu", menuId)
+                    .UInt("options", menu.GetMenuItemCount()).UInt("page", page).Str("reason", "several_options").Emit();
+                return;
+            }
+            GameObject* go = ObjectAccessor::GetGameObject(*bot, goGuid);
+            if (!go || !go->IsInWorld())
+                return;
+            visited.insert(menuId);
+            GossipMenuItem const& item = menu.GetMenuItems().front();
+            int32 const optionId = item.GossipOptionID;
+            std::string const text = item.OptionText;
+            WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+            select.GossipUnit = goGuid;
+            select.GossipOptionID = optionId;
+            select.GossipID = int32(menuId);
+            bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+            InteractEvBot("gossip", bot, goEntry, goGuid, questId, "picked").Int("option", optionId).Int("menu", menuId)
+                .Str("option_text", text).Bool("chained", true).UInt("page", page).Emit();
+        }
+        InteractEvBot("gossip", bot, goEntry, goGuid, questId, "chain_stopped")
+            .Int("menu", bot->PlayerTalkClass->GetGossipMenu().GetMenuId()).UInt("page", BOT_GAMEOBJECT_GOSSIP_CHAIN_MAX_PAGES)
+            .Str("reason", "page_bound").Emit();
+    }
+
     /// Item 761: after a gameobject's use opened its gossip (a goober's gossipID, or its script's menu), pick the
     /// option the step names by GossipOptionID through the handler a client's pick drives. False when the step
     /// names none or the open menu does not offer it (the use's own effect is then all the click does).
@@ -3777,9 +3824,12 @@ namespace
         select.GossipUnit = go->GetGUID();
         select.GossipOptionID = gossipOptionId;
         select.GossipID = int32(menuId);
+        ObjectGuid const goGuid = go->GetGUID();
+        uint32 const goEntry = go->GetEntry();
         bot->GetSession()->HandleGossipSelectOptionOpcode(select);
-        InteractEvBot("gossip", bot, go->GetEntry(), go->GetGUID(), questId, "picked").Int("option", gossipOptionId).Int("menu", menuId)
+        InteractEvBot("gossip", bot, goEntry, goGuid, questId, "picked").Int("option", gossipOptionId).Int("menu", menuId)
             .Str("option_text", text).Emit();
+        FollowGameObjectGossipChain(bot, goGuid, goEntry, menuId, questId);
         return true;
     }
 
