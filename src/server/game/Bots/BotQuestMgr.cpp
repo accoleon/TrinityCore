@@ -12582,6 +12582,17 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                     Advance(bot, state);
                     return;
                 }
+
+        // Item 1175: this alternative is one the server will not offer this bot (an availability condition, e.g.
+        // 72293 behind 66221) while another alternative of the group can be taken: the step is that other one's.
+        if (Quest const* own = sObjectMgr->GetQuestTemplate(step.QuestId); own && !bot->CanTakeQuest(own, false))
+            for (uint32 alt : step.OrQuests)
+                if (Quest const* altQuest = sObjectMgr->GetQuestTemplate(alt); altQuest && bot->CanTakeQuest(altQuest, false))
+                {
+                    GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "not_takeable_alternative_is").UInt("alternative", alt).Emit();
+                    Advance(bot, state);
+                    return;
+                }
     }
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
