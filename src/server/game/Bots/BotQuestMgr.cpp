@@ -17795,6 +17795,11 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
         return false;
     }
 
+    // Item 1176: seated on a vehicle, the pet bar is the vehicle's own spells (Deliver Stolen Horse 52264 is slot 1 of
+    // the Havenshire horses for 12680's `|petaction 1` row): DriveControlledVehicle / UseQuestVehicleSpell cast them.
+    if (bot->GetVehicle())
+        return false;
+
     uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
     Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
     if (!quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
@@ -17843,6 +17848,10 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
             }
             if (candidate.QuestId == questId && candidate.Action == BotGuideAction::Accept)
                 break;
+            // Item 1176: the quest's `|invehicle` leg boarded the vehicle whose bar the slot is: the row's own action
+            // (DoUse -> RewindToVehicleLeg) rides it again, not a possession click further back.
+            if (candidate.QuestId == questId && candidate.InVehicle)
+                return false;
         }
         if (clickIndex == state.Route->Steps.size() || state.PossessRegainCount >= BOT_POSSESS_MAX_REGAINS)
         {
