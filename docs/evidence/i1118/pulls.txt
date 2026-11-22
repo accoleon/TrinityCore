@@ -1,0 +1,7 @@
+p-1 2874 -945 430 155 248684 3 start 1795327740000(approx) ; p-2 2874 -945 430 155 248684 3 start 1795327899428 end 1795328016820 (healers a/b LoS at z 155); p-3 2874 -878.1 393.8 156.8 248684 3 start 1795328050069 end 1795328167363 server_log 16813-17810
+p-4 pull start ms 1795328241076 server_log_line 18197
+p-4 pull end ms 1795328358371 server_log_line 18818
+p-5 pull start ms 1795328373468 server_log_line 18818
+p-5 pull end ms 1795328490857 server_log_line 19276
+p-6 pull start ms 1795328557960 server_log_line 19276
+p-6 pull end ms 1795328675214 server_log_line 19800
