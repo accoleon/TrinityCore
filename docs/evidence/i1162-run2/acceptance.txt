@@ -1,0 +1,45 @@
+Item 1162 run 2 - 5-party Shadowfang Keep (dungeon 8), eval/i1162-on-i1160 = slice/slice-i1162 4a16d5a5ed + slice/slice-i1160 fa579093b1
+(merge 43f3a46562), built and run in slice-i1162 with its own reflinked data clone; map 33 tiles copied from slice-i1160's data
+(24 files, md5 verified against stacks/evidence-archive-2026-11-21/docs/evidence/i1160-mmaps/case33/MD5SUMS: md5sum -c clean).
+Run window: run_id 14, 40 min from the first run enter (06:02:38 UTC; parties 6 and 7, the re-formed Alliance parties, entered 06:03:38).
+Parties: 3 (A, Nathan), 6 (A, Bertren), 7 (A, Landazar), 4 (H, Figgam), 5 (H, Welsk). Parties 8 (Figgam's party re-formed after its wipe, 3 members),
+9 and 10 (one-member leftovers after Lord Godfrey died) are re-formations, not counted as parties.
+
+bosses (minute from the party's run enter)
+ P3 A: Ashbury 4.6, Silverlaine 11.6, Springvale 15.8, Walden 24.7, Godfrey 30.9   all five
+ P6 A: Ashbury 5.9, Silverlaine 14.6, Springvale 20.4, Walden 31.0, Godfrey 37.8   all five
+ P7 A: Ashbury 4.4, Silverlaine 10.5, Springvale 15.1, Walden 24.4, Godfrey 30.7   all five
+ P4 H: none (25 deaths, wipes 3 by phase-b.py / 2 by combat.py; killers Corpse Eater 15, Frantic Geist 10)
+ P5 H: none (0 deaths; held at Courtyard Door 224824, chase)
+ acceptance every party kills all five: FAIL (3 of 5)
+ spiral stair gap (-181.1,2185.1,98.6)-(-181.9,2185.4,114.7): P3, P6, P7 crossed it (rows 7464/741/6451) and killed Walden; none stranded
+
+Travel.door.cut holds (holds-run2.txt; item 1160 holds.py rule)
+ P3: 15 clusters, 3 over 10 s, longest 53.9 s door 224812 (Oren, motion 14 follow-type, via path)
+ P6: 11 clusters, 2 over 10 s, longest 50.0 s door 224812 (Yani, motion 14)
+ P7: 15 clusters, 3 over 10 s, longest 32.6 s door 224824 (Landazar, motion 5 chase)
+ P4: 82 clusters (with its re-formed party 8), 18 over 10 s, longest 99.1 s door 224824 (Geoffrey, motion 8 point = guide walk, 15-17 cuts per hold, repeated 18 times)
+ P5: 9 clusters, 4 over 10 s, longest 1781.6 s to the window end door 224824 (Domgak, motion 5 chase of a target at about (-237.6,2154,97) through the closed door; 357 cuts);
+     Welsk 421.1 s chase, Iku 421.7 s idle, Domgak 419.5 s chase at minute 4.0 on the same door
+ acceptance none over 10 s: FAIL (every party has at least one)
+ The Courtyard Door opens when Baron Ashbury is dead (instance_shadowfang_keep.cpp:39); both Horde parties never killed him.
+ Cell Door 224816: P6 2 holds (7.7 s, 0.4 s), P7 1 (0.4 s), others none.
+
+Guide.step.point_z, step -1 (the step's own point) z by order, parties 3/6/7 identical, P4/P5 the same where they reached (point_z-by-order.txt):
+ order 2 objective 90.6 (ref 90.7)   order 3 Baron Ashbury 81.2 (ref 81.26)   order 14 99.9 (ref 99.7)   order 15 129.3 (ref 129.3)
+ order 16 Lord Walden 128.0 (ref 128.78)   order 19 151.9 (ref 152.0)   order 20 objective 155.7   order 21 Lord Godfrey kill 150.3 (ref 155.80: 5.5 yd low;
+ the order-20 objective point is 155.7, which matches). Other orders: 5 79.8, 6 72.9, 7 Silverlaine 76.2, 8 90.6, 9 100.9, 10 Springvale 102.8, 11 93.5,
+ 12 96.9 (rule fallback-ground), 18 138.7. Every listed reference within 3 yd except the order 21 kill row. acceptance within 3 yd: pass for the six listed
+ floors, fail for Lord Godfrey's kill row (155.7 holds at order 20).
+
+Path waypoints (reached / skipped / points per order, summed over a party's members; waypoint-by-waypoint rows in phase-a-party*.txt; waypoints-by-order.txt
+ columns: party order reached skipped points skipped-idx:reason). Every skip reason is "passed" (the bot was already beyond the point):
+ order 2: P3 2/4/6, P4 2/0/5, P5 4/1/5, P6 5/1/6, P7 3/3/6   order 5: P3,P6,P7 5/1/6   order 6: 3/1/4   order 8: 0/4/4   order 9: 2/1/3   order 11: 2/1/3
+ order 12: 1/1/2   order 14: P3 9/7/16, P6 10/6/16, P7 10/6/16   order 15: P3 3/12/15, P6 7/8/15, P7 7/8/15   order 18: P3 0/6/6, P6 5/1/6, P7 5/1/6
+ order 19: P3 0/10/10, P6 4/6/10, P7 0/10/10   order 20: 1/1/2
+
+Deaths, wipes, attackers per pull before Ashbury (combat-party*.txt, per-pull-party*.txt):
+ P3 0 deaths 0 wipes; P6 0/0; P7 0/0; P5 0/0; P4 25 deaths, 2-3 wipes (before any Ashbury kill, whole run)
+ distinct attackers per pull window (Alliance parties, to the Ashbury kill): P3 0,6,3,5,2,4,2,0  P6 0,6,6,7,5,1,0,4,2,0  P7 0,8,2,6,4,1,2,0
+ pooled over the 26 windows of P3/P6/P7: median 2, worst 8 (item 1160 run 3: median 2, worst 8, 1 death). Horde: P4 0,15; P5 0,8,0,6,1,4,0,1 then zeros (windows run to the end of the db, no Ashbury kill).
+ Total deaths 25, all P4.
