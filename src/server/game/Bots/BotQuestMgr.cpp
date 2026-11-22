@@ -17511,7 +17511,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     std::vector<EliteWatch> elites;
     {
         std::list<Creature*> around;
-        bot->GetCreatureListWithEntryInGrid(around, 0, BOT_VEHICLE_PICK_RANGE + 60.0f);
+        bot->GetCreatureListWithEntryInGrid(around, 0, BOT_CREATURE_SEARCH_RANGE + 60.0f);
         for (Creature const* creature : around)
         {
             // The vehicles themselves are what the bot boards, never a threat (an Acherus Deathcharger 28782 is elite).
@@ -17593,8 +17593,10 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     // point (the Havenshire stable's northeast fence, toward Death's Breach): a bot arriving from the west otherwise saw
     // only the horses on Kitrik's spawn and patrol nodes 1-2.
     float legX = 0.0f, legY = 0.0f, legZ = 0.0f;
+    // Only once the bot is at the leg (within BOT_VEHICLE_PICK_RANGE of its point): from afar the bot walks the routed
+    // way to the point first - a straight walk at a horse 120 yd off crossed Havenshire's mobs.
     bool const hasLeg = !carrySpell && step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId()
-        && sBotGuideMgr->ResolveCoordinate(bot, step, legX, legY, legZ);
+        && sBotGuideMgr->ResolveCoordinate(bot, step, legX, legY, legZ) && bot->GetExactDist2d(legX, legY) <= BOT_VEHICLE_PICK_RANGE;
     float const searchRange = carrySpell ? BOT_CREATURE_SEARCH_RANGE
         : hasLeg ? std::min(BOT_CREATURE_SEARCH_RANGE, bot->GetExactDist2d(legX, legY) + BOT_VEHICLE_PICK_RANGE * 1.5f) : BOT_VEHICLE_PICK_RANGE;
     auto inPickArea = [&](Creature const* creature)
@@ -17682,6 +17684,30 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
 
     if (!best)
         return false;
+
+    // Item 1176: no vehicle is clear of the elites: the bot waits where it stands, out of their reach, for up to
+    // BOT_RIDE_WAIT_CLEAR_MS (a patrol moves on: Kitrik's loop takes about 100 s), then takes the least exposed one.
+    constexpr uint32 BOT_RIDE_WAIT_CLEAR_MS = 30000;
+    if (!bestIsClear && !elites.empty() && !carrySpell)
+    {
+        uint32 const nowWait = getMSTime();
+        if (state.RideWaitStep != state.Step || state.RideWaitRoute != state.Route)
+        {
+            state.RideWaitStep = state.Step;
+            state.RideWaitRoute = state.Route;
+            state.RideWaitMs = nowWait;
+            InteractEv("ride", bot, state, best->GetEntry(), best->GetGUID(), questId, "waiting_for_clear")
+                .Real("clearance_yd", bestClear).UInt("candidates", candidates).Real("bot_yd", bot->GetExactDist2d(best)).Emit();
+        }
+        if (getMSTimeDiff(state.RideWaitMs, nowWait) < BOT_RIDE_WAIT_CLEAR_MS && !bot->IsInCombat())
+        {
+            if (bot->isMoving())
+                bot->StopMoving();
+            state.HasMoveTarget = false;
+            RefreshStepBudget(state, nowWait);
+            return true;
+        }
+    }
 
     // A trip the leg opened toward its point (the walk back from the graveyard) ends where a vehicle is in reach.
     if (state.Trip.Mode && !state.Trip.ForRoute)
