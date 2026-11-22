@@ -1,0 +1,3 @@
+# Item 1166 acceptance (slice-i1166, after `saveall`): both staged bots accepted and turned in 65436, none is stopped.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (12,56) AND quest = 65436" == 2
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid IN (12,56)" == 0
