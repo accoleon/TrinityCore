@@ -1,0 +1,10 @@
+# Quest 69911 "Excuse the Mess" on slice i1113b (run 2): bot Keelor (guid 58, Void Elf mage, level 10, Chromie Time 16),
+# staged at Story Only step_order 43 after the gameobject gossip chain fix and the slice-local guide recompile; read after `saveall`.
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_21_02_world_i1113_excuse_the_mess.sql'" == 1
+log DBErrors.log "193393|193362|378435|378437|378438|69911|9113[0-3]|28713|90613[0-4]|42940[4-7]" == 0
+# the slice-local recompile carries no no_ender defect for 69911
+db "SELECT COUNT(*) FROM bot_guide_step_defect WHERE kind = 'no_ender' AND quest_id = 69911" == 0
+# all four objectives (0 Fastrasz 193866, 1 Visitor Log 193870, 2 Welcome Message 193872, 3 Brazier 193871): the quest is
+# rewarded, so the objective rows are gone and the rewarded row is the proof
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid = 58 AND quest = 69911" == 1
+log Bots.log "Keelor.*home_no_innkeeper" == 0
