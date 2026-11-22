@@ -993,7 +993,8 @@ private:
     BotGuideStep const& GuideWalkTarget(Run const& run, BotGuideStep const& step) const;
     /// Item 1162: move the waypoint cursor onto \a step's order (a new order starts at its first waypoint) and past
     /// the waypoints the walk is done with: reached (`Travel.steer.path_waypoint`), or skipped
-    /// (`Travel.steer.path_waypoint_skipped`: another map, or no progress for half the walk timeout).
+    /// (`Travel.steer.path_waypoint_skipped`: `other_map`; `passed` - the puller stands in reach of a later waypoint or
+    /// of the step's point; `no_progress` for half the walk timeout).
     void AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& step, uint32 now, uint32 walkTimeoutMs);
     /// Item 1162: the `Travel.steer.path_waypoint[_skipped]` row of waypoint \a idx of \a step's order.
     void GuidePathRow(Player* bot, Run const& run, BotGuideStep const& point, uint32 idx, uint32 count, uint32 now,

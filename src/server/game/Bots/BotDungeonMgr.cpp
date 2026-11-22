@@ -364,7 +364,7 @@ namespace
     // Item 1105: how long a guide step's resolved point height (GuideStepZ) is kept before it is resolved again.
     constexpr uint32 BOT_DUNGEON_GUIDE_Z_MS = 2000;
     // Item 1162: how close the puller has to be to a Zygor `path` waypoint (which names no tolerance) to count as there.
-    constexpr float BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS = 5.0f;
+    constexpr float BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS = 6.0f;
     // Item 1162: how far the resolved height of the row walked to has to move before a new Guide.step.point_z row.
     constexpr float BOT_DUNGEON_GUIDE_Z_LOG_YD = 1.0f;
     /// ... and how long the party holds a step's point whose outcome the run
@@ -4388,6 +4388,36 @@ void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& 
     {
         run.GuideBestDistance = 0.0f;
         run.GuideProgressMs = now;
+    }
+    // A puller back on the path further along (a pull chain, a wipe's regroup or the walk itself took it past the
+    // next waypoint) skips the waypoints behind it, `passed`: the step's own point, else the furthest later waypoint,
+    // it stands in reach of (2D first; the point's floor is resolved only within the radius).
+    if (run.GuidePathIdx < count)
+    {
+        uint32 passedTo = UINT32_MAX;     // count: the step's own point
+        float const stepArrive = std::max(step.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
+        if (bot->GetExactDist2d(step.WorldX, step.WorldY) <= stepArrive)
+        {
+            float sz = 0.0f;
+            bool const shz = GuideStepZ(bot, run, step, sz);
+            if (BotTravelMgr::InReach(bot, step.WorldX, step.WorldY, sz, stepArrive, shz))
+                passedTo = count;
+        }
+        for (uint32 j = count; passedTo == UINT32_MAX && j-- > run.GuidePathIdx + 1; )
+        {
+            BotGuideStep const& later = (*path)[j];
+            if (later.InstanceMap != run.MapId || bot->GetExactDist2d(later.WorldX, later.WorldY) > BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS)
+                continue;
+            float lz = 0.0f;
+            bool const lhz = GuideStepZ(bot, run, later, lz);
+            if (BotTravelMgr::InReach(bot, later.WorldX, later.WorldY, lz, BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS, lhz))
+                passedTo = j;
+        }
+        while (passedTo != UINT32_MAX && run.GuidePathIdx < std::min(passedTo, count))
+        {
+            GuidePathRow(bot, run, (*path)[run.GuidePathIdx], run.GuidePathIdx, count, now, "passed");
+            nextWaypoint();
+        }
     }
     for (uint32 guard = 0; run.GuidePathIdx < count && guard < count; ++guard)
     {
