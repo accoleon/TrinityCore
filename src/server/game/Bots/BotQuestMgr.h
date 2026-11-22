@@ -441,6 +441,14 @@ private:
         BotGuideRoute const* VehicleLegRewindRoute = nullptr;
         uint32 VehicleLegRewindQuest = 0;
         uint32 VehicleLegRewinds = 0;
+        // Item 1176: the bot's last vehicle exit was its own (DriveControlledVehicle's leave): a vehicle the bot left is
+        // not "lost", so no rewind to its leg follows. Cleared on the next seat.
+        bool SelfLeftVehicle = false;
+        // Item 1176: a `use` row's vehicle spell (a seat's bar ability: Horseman's Call 52362) - the step it was cast on
+        // and when, so the bot holds seated while the quest's credit comes and recasts only once the spell is ready.
+        uint32 VehicleRowCastStep = UINT32_MAX;
+        uint32 VehicleRowCastMs = 0;
+        bool VehicleRowCastOk = false;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
@@ -1877,7 +1885,16 @@ private:
     /// A guide leg marked `|invehicle`: board the quest vehicle a player would (a spellclick
     /// creature within 30 yd that accepts this bot), then hold while seated, casting the
     /// vehicle's spells via UseQuestVehicleSpell. False when there is no such vehicle.
-    bool DriveVehicleLeg(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 1176: with \a carrySpell the bot boards a spellclick vehicle whose own spells (creature_template_spell)
+    /// carry that spell, for a `use` row whose ability is that vehicle's bar (Horseman's Call 52362 on the Acherus
+    /// Deathcharger 28782): the search reaches BOT_CREATURE_SEARCH_RANGE and the seat does not advance the row.
+    bool DriveVehicleLeg(Player* bot, State& state, BotGuideStep const& step, uint32 carrySpell = 0);
+    /// Item 1176: a `use` row with no item while the bot steers a vehicle: the row's ability is one of the vehicle's
+    /// spells (the row's spell_id, else its pet-bar slot, else the bar's first spell that is neither a speed buff nor
+    /// aimed at a unit). The vehicle is driven into the spell's required area (SpellCastingRequirements) or to the row's
+    /// point, the spell is cast there and the bot holds seated while the quest's credit comes. False when the vehicle
+    /// carries no such spell.
+    bool UseVehicleRowSpell(Player* bot, State& state, BotGuideStep const& step, Creature* vehicle);
     /// The bot is seated in a vehicle its seat lets it control: drive it to the step's point
     /// and leave it on arrival. False when the bot controls no vehicle.
     bool DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step);
