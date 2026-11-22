@@ -256,13 +256,14 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 if (cOwner)
                 {
                     cOwner->SetCannotReachTarget(true);
-                    // Item 1160: a closed door left it no path (it stands at the door): the evade follows as for any NOPATH.
-                    if (success && _path->GetDoorCut().Cut && !_shortReported)
+                    // Item 1160: no path to its victim (a closed door, or none on the navmesh): the evade follows
+                    // CREATURE_NOPATH_EVADE_TIME later; the victim bot gets the row once per chase.
+                    if (!_shortReported)
                         if (Player const* bot = BotDoorRows::AsBot(target))
                         {
                             _shortReported = true;
-                            BotDoorRows::Unreachable(bot, cOwner, uint32(_path->GetPathType()), _path->GetDoorCut().DoorSpawnId,
-                                owner->GetExactDist(target), 0);
+                            BotDoorRows::Unreachable(bot, cOwner, success ? uint32(_path->GetPathType()) : 0u,
+                                _path->GetDoorCut().Cut ? _path->GetDoorCut().DoorSpawnId : 0, owner->GetExactDist(target), 0);
                         }
                 }
                 owner->StopMoving();
