@@ -951,7 +951,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_REP_BOT_LEVEL_HISTORY, "REPLACE INTO bot_level_history (guid, level, played_s, reached_at, name) VALUES (?, ?, ?, NOW(), ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_INS_BOT_LEVEL_SEED, "INSERT IGNORE INTO bot_level_history (guid, level, played_s, reached_at, name) VALUES (?, ?, ?, NOW(), ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_SEL_BOT_LEVEL_HISTORY, "SELECT played_s FROM bot_level_history WHERE guid = ? AND level = ?", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED, "SELECT DISTINCT route_key FROM bot_route_history WHERE guid = ? AND exit_reason IN ('reselect', 'park')", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED, "SELECT DISTINCT route_key FROM bot_route_history WHERE guid = ? AND exit_reason IN ('reselect', 'park', 'next_chain')", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ROUTE_HISTORY_DEATHS, "SELECT route_key, level_exit, deaths FROM bot_route_history WHERE guid = ? AND deaths > 0 AND exit_reason <> 'goal_change'", CONNECTION_SYNCH);
 
     // Bots (local): the persisted roster. `enabled` is the pool's desired state
@@ -993,6 +993,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // only `verified = 1` rows may steer a bot. The `kind` is printed by
     // `.bots navlinks list` and carries no behaviour (`jump`/`walk`/`drop`/`climb`).
     PrepareStatement(CHAR_SEL_BOT_NAV_LINKS, "SELECT id, map_id, from_x, from_y, from_z, to_x, to_y, to_z, radius, bidirectional, kind FROM bot_nav_link WHERE verified = 1", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_CHAIN_JUMPS, "SELECT DISTINCT s.guide, j.target_guide FROM bot_guide_step_jump j JOIN bot_guide_step s ON s.id = j.step_id WHERE j.target_guide IS NOT NULL AND j.target_guide <> '' AND j.target_guide <> s.guide", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_NEXT, "SELECT source, guide, next_guide FROM bot_guide_next WHERE next_guide <> ''", CONNECTION_SYNCH);
     // The zone each guide uses, aggregated: the map a guide's content is on is
     // the majority of these, and knowing it up front lets route selection keep a

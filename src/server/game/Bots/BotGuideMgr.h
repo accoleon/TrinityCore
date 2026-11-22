@@ -823,6 +823,7 @@ private:
     /// \a faction can walk ('Both' rows always; \a faction 0 loads every row).
     void LoadRouteSteps(BotGuideRoute& route, uint8 faction);
     void LoadRouteJumps(BotGuideRoute& route);     // item 861
+    void OrderGuideChains();                        // item 1115: chain order inside a band
     void LoadStepDefects();                         // item 887: bot_guide_step_defect (owner guide) + the stale-row guard
 
     /// Load (or return the already-loaded) route for \a key and \a faction: the
@@ -830,8 +831,10 @@ private:
     /// copies of a zone (see `FactionOf`).
     BotGuideRoute const* LoadRoute(std::string const& source, std::string const& key, uint8 faction = 0);
 
-    /// In the loader's own order (`priority DESC, id ASC`): the most advanced band
-    /// first, the hand-authored race starter guides first of all.
+    /// In the loader's order (`priority DESC, id ASC`): the most advanced band
+    /// first, the hand-authored race starter guides first of all; inside a band a
+    /// guide chain (`bot_guide_next`, `|next` jumps) is rewritten into story order
+    /// by `OrderGuideChains`.
     std::vector<BotGuideCandidate> _guideCandidates;
     /// guide key -> the index of its selection row in `_guideCandidates` (the
     /// first row wins). A route loaded *by key* - a chain successor, a persisted
