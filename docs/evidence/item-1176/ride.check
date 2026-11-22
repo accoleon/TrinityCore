@@ -7,3 +7,8 @@ db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=73 AND quest=
 # compiled rows (order 33 spell_id 52264 / npc_id 28653 / pet_action 1), guids 74-76
 db "SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Death Knight Starter' AND step_order=33 AND spell_id=52264 AND npc_id=28653 AND pet_action=1" == 2
 db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (74,75,76) AND quest=12680" == 3
+# re-run: 12687 Into the Realm of Shadows (compiled order 36: spell_id 52362, pet_action 1)
+db "SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Death Knight Starter' AND step_order=36 AND spell_id=52362 AND pet_action=1" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 80 AND 91 AND quest=12687" >= 6
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 92 AND 95 AND quest=12680" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 92 AND 95 AND quest=12687" == 4
