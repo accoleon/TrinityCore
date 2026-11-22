@@ -2,5 +2,8 @@
 db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 65 AND 72 AND quest=12680" == 8
 db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 69 AND 72 AND quest=12680" == 4
 db "SELECT COUNT(*) FROM character_queststatus WHERE guid BETWEEN 65 AND 72 AND quest=12680" == 0
-db "SELECT COUNT(*) FROM bot_stopped WHERE guid BETWEEN 65 AND 72" == 0
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid BETWEEN 65 AND 76" == 0
 db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=73 AND quest=12680" == 1
+# compiled rows (order 33 spell_id 52264 / npc_id 28653 / pet_action 1), guids 74-76
+db "SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Death Knight Starter' AND step_order=33 AND spell_id=52264 AND npc_id=28653 AND pet_action=1" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (74,75,76) AND quest=12680" == 3
