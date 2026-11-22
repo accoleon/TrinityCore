@@ -18,6 +18,7 @@
 #include "BotEventLog.h"
 #include "Config.h"
 #include "Creature.h"
+#include "MotionMaster.h"
 #include "GitRevision.h"
 #include "Log.h"
 #include "ObjectGuid.h"
@@ -843,7 +844,7 @@ Player const* BotDoorRows::AsBot(Unit const* unit)
 }
 
 void BotDoorRows::Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
-    float x, float y, float z, uint32 pathType)
+    float x, float y, float z, uint32 pathType, float dstX, float dstY, float dstZ)
 {
     if (!bot || !mover || !sBotEventLog->Enabled())
         return;
@@ -853,6 +854,8 @@ void BotDoorRows::Cut(Player const* bot, Unit const* mover, char const* via, uin
     BotEvent("Travel", "door", "cut").Bot(bot).Str("unit", mover->GetGUID().ToString()).UInt("entry", creature ? creature->GetEntry() : 0)
         .Str("name", mover->GetName()).Str("via", via).UInt("door_spawn", doorSpawnId).UInt("door_entry", doorEntry)
         .Real("cut_x", x).Real("cut_y", y).Real("cut_z", z).UInt("path_type", pathType)
+        .Real("dst_x", dstX).Real("dst_y", dstY).Real("dst_z", dstZ)
+        .UInt("motion", uint32(mover->GetMotionMaster()->GetCurrentMovementGeneratorType()))
         .Real("unit_x", mover->GetPositionX()).Real("unit_y", mover->GetPositionY()).Real("unit_z", mover->GetPositionZ()).Emit();
 }
 

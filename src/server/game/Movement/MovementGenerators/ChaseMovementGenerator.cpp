@@ -254,7 +254,17 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
             if (!success || (_path->GetPathType() & (PATHFIND_NOPATH /* | PATHFIND_INCOMPLETE*/)))
             {
                 if (cOwner)
+                {
                     cOwner->SetCannotReachTarget(true);
+                    // Item 1160: a closed door left it no path (it stands at the door): the evade follows as for any NOPATH.
+                    if (success && _path->GetDoorCut().Cut && !_shortReported)
+                        if (Player const* bot = BotDoorRows::AsBot(target))
+                        {
+                            _shortReported = true;
+                            BotDoorRows::Unreachable(bot, cOwner, uint32(_path->GetPathType()), _path->GetDoorCut().DoorSpawnId,
+                                owner->GetExactDist(target), 0);
+                        }
+                }
                 owner->StopMoving();
                 return true;
             }
