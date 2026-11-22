@@ -1,0 +1,16 @@
+Item 1162 Phase B - eval/i1162-on-i1160 (9e68018648: slice-i1162 f30c7cf0e3 merged with slice/slice-i1160 173a1287cb),
+built and run in slice-i1162, never landed. 5 all-bot finder parties for dungeon 8 (3 Alliance, 2 Horde), read about
+16 min into the runs and stopped there (time budget); phase-b.txt is the readout (phase-b.py, item 1160's holds.py rule
+over every door spawn).
+
+party (faction, puller)      bosses (minute)                      deaths wipes  door.cut >10 s  longest hold (door)   Cell Door 224816
+Party-...01 (A, Bertren)     Ashbury 5.3, Silverlaine 14.1        4      1      1               55.0 s (224812)       none
+Party-...02 (A, Landazar)    Ashbury 5.9, Silverlaine 12.5        0      0      1               33.8 s (224824)       1: 0.4 s
+Party-...03 (A, Nathan)      none                                 0      0      4               795.1 s (224824)      1: 0.5 s
+Party-...04 (H, Figgam)      none                                 9      2      7               346.5 s (224824)      none
+Party-...05 (H, Welsk)       Ashbury 7.9                          6      2      0               8.4 s (224824)        none
+pooled: 52 door.cut clusters, 13 over 10 s, worst 795.1 s on the Courtyard Door 224824. No party at the spiral-stair gap.
+
+Party-...03: its tank Nathan stands at (-240.1, 2156.3, 90.6) chasing a target at (-241.9, 2137.2, 100.1) whose path is
+cut at the closed Courtyard Door 224824 (Travel.door.cut via path, motion 5 = chase); Group.wedge.wedge
+false_combat / tank_no_fightable 38 rows 05:39:01-05:51:58, never cleared.

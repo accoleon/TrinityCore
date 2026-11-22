@@ -1,0 +1,83 @@
+# run 4: binary 0b50f917e3 (slice tip code), boot 2026-11-22 05:25 UTC, stopped at 05:35 for Phase B; Alliance Party-0-000000000001, Horde Party-0-000000000002
+== Party-0-000000000001
+-- guide resolved (run.enter what=guide): guide steps faction only_false heroic
+Dungeon Guides\Classic Dungeons\Shadowfang Keep | 61 | 1 | 14 | 0
+-- Guide.route.dungeon_loaded nearest the run start: faction steps both_rows faction_rows other_faction_rows path_steps path_points
+1 | 61 | 0 | 61 | 0 | 12 | 77
+-- Guide.step.point_z (order waypoint action npc x y z rule has_z terrain_z uimap minute)
+2 | -1 | objective | - | -234.8 | 2150.0 | 90.62 | single | 1 | 73.78 | 310 | 0.0
+2 | 0 | goto | - | -220.3 | 2131.0 | 80.75 | single | 1 | 73.79 | 310 | 0.0
+2 | 2 | goto | - | -203.6 | 2099.6 | 76.89 | single | 1 | 73.79 | 310 | 1.1
+2 | 3 | goto | - | -189.2 | 2140.9 | 83.17 | walkable | 1 | 73.78 | 310 | 1.1
+2 | 4 | goto | - | -213.9 | 2142.3 | 90.62 | walkable | 1 | 73.78 | 310 | 3.9
+2 | 5 | goto | - | -234.8 | 2150.0 | 90.62 | single | 1 | 73.78 | 310 | 3.9
+3 | -1 | kill | Baron Ashbury | -256.2 | 2117.3 | 81.18 | walkable | 1 | 73.79 | 310 | 6.2
+-- Travel.steer.path_waypoint[_skipped] (type order idx/points x y z rule d2 dz s reason minute)
+path_waypoint_skipped | 2 | 0/6 | -220.3 | 2131.0 | 80.75 | single | 30.8 | -1.92 | 66.9 | passed | 1.1
+path_waypoint_skipped | 2 | 1/6 | -221.4 | 2109.5 | 0.0 | none | 18.9 | 0.0 | 0.0 | passed | 1.1
+path_waypoint | 2 | 2/6 | -203.6 | 2099.6 | 76.89 | single | 6.0 | 1.94 | 0.0 | - | 1.1
+path_waypoint_skipped | 2 | 3/6 | -189.2 | 2140.9 | 83.17 | walkable | 20.7 | 7.46 | 164.8 | passed | 3.9
+path_waypoint | 2 | 4/6 | -213.9 | 2142.3 | 90.62 | walkable | 4.2 | 0.0 | 0.0 | - | 3.9
+path_waypoint_skipped | 2 | 5/6 | -234.8 | 2150.0 | 90.62 | single | 7.6 | -3.0 | 71.9 | passed | 5.1
+-- waypoint rows per order (order reached skipped points)
+2 | 2 | 4 | 6
+-- boss kills (name minute)
+-- guide steps done / failed other than quest rows and only_false (type order action npc reason minute)
+done | 2 | objective | - | - | 6.2
+-- only_false rows (order step_id failing)
+3 | 1088 | alt 0: heroic_dung
+3 | 1090 | alt 0: heroic_dung
+3 | 1091 | alt 0: heroic_dung
+7 | 1099 | alt 0: heroic_dung
+7 | 1101 | alt 0: heroic_dung
+10 | 1111 | alt 0: heroic_dung
+10 | 1113 | alt 0: heroic_dung
+10 | 1114 | alt 0: heroic_dung
+10 | 1115 | alt 0: heroic_dung
+10 | 1116 | alt 0: heroic_dung
+16 | 1127 | alt 0: heroic_dung
+16 | 1128 | alt 0: heroic_dung
+16 | 1129 | alt 0: heroic_dung
+21 | 1140 | alt 0: heroic_dung
+-- deaths, run end
+deaths | 0
+end | no_human | 7.8
+== Party-0-000000000002
+-- guide resolved (run.enter what=guide): guide steps faction only_false heroic
+Dungeon Guides\Classic Dungeons\Shadowfang Keep | 66 | 2 | 14 | 0
+-- Guide.route.dungeon_loaded nearest the run start: faction steps both_rows faction_rows other_faction_rows path_steps path_points
+2 | 66 | 0 | 66 | 0 | 12 | 76
+-- Guide.step.point_z (order waypoint action npc x y z rule has_z terrain_z uimap minute)
+2 | -1 | objective | - | -234.8 | 2150.0 | 90.62 | single | 1 | 73.78 | 310 | 0.0
+2 | 0 | goto | - | -221.4 | 2109.5 | 76.89 | walkable | 1 | 73.79 | 310 | 0.0
+2 | 1 | goto | - | -203.6 | 2099.6 | 76.89 | single | 1 | 73.79 | 310 | 0.5
+2 | 2 | goto | - | -189.2 | 2140.9 | 83.17 | walkable | 1 | 73.78 | 310 | 0.6
+2 | 3 | goto | - | -213.9 | 2142.3 | 90.62 | walkable | 1 | 73.78 | 310 | 2.1
+2 | 4 | goto | - | -234.8 | 2150.0 | 90.62 | single | 1 | 73.78 | 310 | 4.1
+-- Travel.steer.path_waypoint[_skipped] (type order idx/points x y z rule d2 dz s reason minute)
+path_waypoint | 2 | 0/5 | -221.4 | 2109.5 | 76.89 | walkable | 6.0 | 0.0 | 30.2 | - | 0.5
+path_waypoint | 2 | 1/5 | -203.6 | 2099.6 | 76.89 | single | 6.0 | 0.0 | 2.9 | - | 0.6
+path_waypoint | 2 | 2/5 | -189.2 | 2140.9 | 83.17 | walkable | 6.0 | -1.67 | 92.6 | - | 2.1
+path_waypoint | 2 | 3/5 | -213.9 | 2142.3 | 90.62 | walkable | 2.9 | 0.0 | 123.3 | - | 4.1
+-- waypoint rows per order (order reached skipped points)
+2 | 4 | 0 | 5
+-- boss kills (name minute)
+-- guide steps done / failed other than quest rows and only_false (type order action npc reason minute)
+-- only_false rows (order step_id failing)
+3 | 207320 | alt 0: heroic_dung
+3 | 207322 | alt 0: heroic_dung
+3 | 207323 | alt 0: heroic_dung
+7 | 207332 | alt 0: heroic_dung
+7 | 207334 | alt 0: heroic_dung
+10 | 207345 | alt 0: heroic_dung
+10 | 207347 | alt 0: heroic_dung
+10 | 207348 | alt 0: heroic_dung
+10 | 207349 | alt 0: heroic_dung
+10 | 207350 | alt 0: heroic_dung
+16 | 207362 | alt 0: heroic_dung
+16 | 207363 | alt 0: heroic_dung
+16 | 207364 | alt 0: heroic_dung
+21 | 207376 | alt 0: heroic_dung
+-- deaths, run end
+deaths | 0
+end | no_human | 7.8

@@ -1,0 +1,23 @@
+# `.bots guide floor Landazar <order> Dungeon Guides\Classic Dungeons\Shadowfang Keep` (BotGuideMgr::ResolveCoordinate per
+# row, from where the bot stands), slice-i1162 binary 0b50f917e3, 2026-11-22 05:33 UTC; Landazar (Alliance tank) at
+# (-210.8, 2205.6, 79.8) map 33. First row of each order (Alliance row id, then the Horde copy's row id where it has one).
+Bot 'Landazar' at (-210.8, 2205.6, 79.8) map 33 flying 0 in_air 0:
+o2   index 4 step_id 1084 action 8 force_walk 0: resolved (-234.83, 2150.03, 90.62) rule single
+o2   index 5 step_id 207316 action 8 force_walk 0: resolved (-234.83, 2150.03, 90.62) rule single
+o3   index 6 step_id 1085 action 4 force_walk 0: resolved (-256.21, 2117.25, 81.18) rule walkable
+o3   index 13 step_id 207317 action 4 force_walk 0: resolved (-256.21, 2117.25, 81.18) rule walkable
+o5   index 27 step_id 1095 action 8 force_walk 0: resolved (-176.56, 2221.22, 79.77) rule single
+o6   index 29 step_id 1096 action 8 force_walk 0: resolved (-239.06, 2277.56, 75.00) rule walkable
+o7   index 31 step_id 1097 action 4 force_walk 0: resolved (-265.40, 2293.71, 76.15) rule walkable
+o8   index 50 step_id 1106 action 8 force_walk 0: resolved (-294.51, 2305.45, 90.61) rule fallback-ground
+o9   index 52 step_id 1107 action 8 force_walk 0: resolved (-249.63, 2262.45, 100.89) rule walkable
+o10   index 54 step_id 1108 action 4 force_walk 0: resolved (-222.61, 2256.11, 102.76) rule fallback-target
+o11   index 73 step_id 1117 action 8 force_walk 0: resolved (-233.17, 2228.09, 93.54) rule fallback-ground
+o12   index 77 step_id 1118 action 8 force_walk 0: resolved (-240.26, 2188.32, 96.88) rule fallback-ground
+o14   index 83 step_id 1122 action 8 force_walk 0: resolved (-152.35, 2174.70, 99.88) rule single
+o15   index 85 step_id 1123 action 8 force_walk 0: resolved (-168.01, 2181.05, 129.26) rule fallback-ground
+o16   index 87 step_id 1124 action 4 force_walk 0: resolved (-146.77, 2173.58, 127.95) rule single
+o18   index 106 step_id 1133 action 8 force_walk 0: resolved (-168.42, 2181.81, 138.70) rule single
+o19   index 108 step_id 1134 action 8 force_walk 0: resolved (-170.11, 2182.17, 151.91) rule single
+o20   index 110 step_id 1135 action 8 force_walk 0: resolved (-108.60, 2158.36, 155.68) rule fallback-ground
+o21   index 112 step_id 1136 action 4 force_walk 0: resolved (-81.74, 2156.97, 155.68) rule fallback-target

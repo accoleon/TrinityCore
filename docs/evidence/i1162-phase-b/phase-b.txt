@@ -1,0 +1,81 @@
+# Phase B: eval/i1162-on-i1160 (9e68018648 = slice f30c7cf0e3 + slice/slice-i1160 173a1287cb), boot 2026-11-22 05:35 UTC, 5 all-bot finder parties for dungeon 8 (Bot.AutoLogin.Min/Max 25, QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5); read at 2026-11-22T05:52:08Z, about 16 min into the runs (stopped there: time budget)
+== Party-0-000000000001 faction 1 puller Bertren members Bertren,Yani,Manos,Alonso,Kai
+   span 15.8 min; bosses Baron Ashbury 5.3; Baron Silverlaine 14.1; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 4; wipes 1; door.cut clusters 7; longest hold 55.0 s door 224812 (Kai); holds over 10 s 1
+   Cell Door 224816 holds 0: []
+   rows at the spiral-stair gap (-181.5, 2185.2, z 98.6-114.7): 0 (last at minute None)
+== Party-0-000000000002 faction 1 puller Landazar members Landazar,Agamand,Kalvin,Kenton,Danath
+   span 15.8 min; bosses Baron Ashbury 5.9; Baron Silverlaine 12.5; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 0; wipes 0; door.cut clusters 12; longest hold 33.8 s door 224824 (Agamand); holds over 10 s 1
+   Cell Door 224816 holds 1: [0.4]
+   rows at the spiral-stair gap (-181.5, 2185.2, z 98.6-114.7): 0 (last at minute None)
+== Party-0-000000000004 faction 2 puller Figgam members Figgam,Sydney,Geoffrey,Pyag,Fenrisar
+   span 15.8 min; bosses Baron Ashbury -; Baron Silverlaine -; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 9; wipes 2; door.cut clusters 17; longest hold 362.3 s door 224824 (Figgam); holds over 10 s 7
+   Cell Door 224816 holds 0: []
+   rows at the spiral-stair gap (-181.5, 2185.2, z 98.6-114.7): 0 (last at minute None)
+== Party-0-000000000005 faction 2 puller Welsk members Welsk,Morbent,Horace,Domgak,Iku
+   span 15.8 min; bosses Baron Ashbury 7.9; Baron Silverlaine -; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 6; wipes 2; door.cut clusters 5; longest hold 8.4 s door 224824 (Iku); holds over 10 s 0
+   Cell Door 224816 holds 0: []
+   rows at the spiral-stair gap (-181.5, 2185.2, z 98.6-114.7): 0 (last at minute None)
+== Party-0-000000000003 faction 1 puller Nathan members Nathan,Rodney,Jorn,Oren,Johan
+   span 15.8 min; bosses Baron Ashbury -; Baron Silverlaine -; Commander Springvale -; Lord Walden -; Lord Godfrey -; all five: no
+   deaths 0; wipes 0; door.cut clusters 11; longest hold 807.2 s door 224824 (Nathan); holds over 10 s 4
+   Cell Door 224816 holds 1: [0.5]
+   rows at the spiral-stair gap (-181.5, 2185.2, z 98.6-114.7): 0 (last at minute None)
+pooled door.cut clusters 52; over 10 s 13; worst 807.2 s door 224824
+
+# Guide.step.point_z per party, step points only (order action npc z rule has_z terrain_z)
+== Party-0-000000000001
+2 | objective | - | 90.62 | single | 1 | 73.78
+3 | kill | Baron Ashbury | 81.18 | walkable | 1 | 73.79
+5 | objective | - | 79.77 | single | 1 | 73.78
+6 | objective | - | 75.0 | fallback-ground | 1 | 70.9
+== Party-0-000000000002
+2 | objective | - | 90.62 | single | 1 | 73.78
+3 | kill | Baron Ashbury | 81.18 | walkable | 1 | 73.79
+5 | objective | - | 79.77 | single | 1 | 73.78
+6 | objective | - | 75.0 | fallback-ground | 1 | 70.9
+7 | kill | Baron Silverlaine | 76.15 | walkable | 1 | 3.53
+8 | objective | - | 90.61 | walkable | 1 | -11.69
+9 | objective | - | 100.89 | walkable | 1 | 36.35
+== Party-0-000000000003
+2 | objective | - | 90.62 | single | 1 | 73.78
+3 | kill | Baron Ashbury | 81.18 | walkable | 1 | 73.79
+== Party-0-000000000004
+2 | objective | - | 90.62 | single | 1 | 73.78
+3 | kill | Baron Ashbury | 81.18 | walkable | 1 | 73.79
+5 | objective | - | 79.77 | single | 1 | 73.78
+6 | objective | - | 70.9 | fallback-ground | 1 | 70.9
+7 | kill | Baron Silverlaine | 76.15 | fallback-target | 1 | 3.53
+8 | objective | - | 90.61 | fallback-ground | 1 | -11.69
+== Party-0-000000000005
+2 | objective | - | 90.62 | single | 1 | 73.78
+3 | kill | Baron Ashbury | 81.18 | walkable | 1 | 73.79
+5 | objective | - | 79.77 | single | 1 | 73.78
+
+# Travel.steer.path_waypoint[_skipped] per party and order (order reached skipped points reasons)
+== Party-0-000000000001
+2 | 5 | 1 | 6 | passed
+5 | 5 | 1 | 6 | passed
+6 | 3 | 0 | 4 | 
+== Party-0-000000000002
+2 | 4 | 2 | 6 | no_progress,passed
+5 | 1 | 5 | 6 | passed
+6 | 3 | 1 | 4 | passed
+8 | 0 | 4 | 4 | passed
+9 | 2 | 1 | 3 | passed
+== Party-0-000000000003
+2 | 3 | 3 | 6 | passed
+== Party-0-000000000004
+2 | 3 | 0 | 5 | 
+5 | 2 | 4 | 6 | passed,no_progress
+6 | 0 | 4 | 4 | no_progress
+== Party-0-000000000005
+2 | 3 | 2 | 5 | passed
+5 | 5 | 0 | 6 | 
+
+# Party-0-000000000003's tank Nathan (guid 74): Group.wedge.wedge rows and its last Travel.door.cut row
+38|05:39:01|05:51:58|false_combat|tank_no_fightable
+{"unit":"Player-1-0000004A","entry":0,"name":"Nathan","via":"path","door_spawn":224824,"door_entry":18895,"cut_x":-240.13250732421875,"cut_y":2156.30322265625,"cut_z":90.62400817871094,"path_type":8,"dst_x":-241.85899353027344,"dst_y":2137.18994140625,"dst_z":100.11199951171875,"motion":5,"unit_x":-240.13250732421875,"unit_y":2156.30322265625,"unit_z":90.62400817871094}
