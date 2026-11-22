@@ -3,3 +3,4 @@ db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 65 AN
 db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 69 AND 72 AND quest=12680" == 4
 db "SELECT COUNT(*) FROM character_queststatus WHERE guid BETWEEN 65 AND 72 AND quest=12680" == 0
 db "SELECT COUNT(*) FROM bot_stopped WHERE guid BETWEEN 65 AND 72" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=73 AND quest=12680" == 1
