@@ -117,6 +117,14 @@ namespace
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
     constexpr float FALL_OFFMESH_MIN_YD = 2.0f; // hovering this far above the ground and off the navmesh falls too
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
+    // Item 1166: a bot whose feet are on a surface without headroom (UnstoodDropFloor) falls to the standable floor under
+    // it when the nearest polygon (UNSTOOD_POLY_BOX_YD box) lies more than UNSTOOD_OFF_MESH_YD under it (the walk validator's
+    // line tolerance: it is not on the navmesh), that floor is within UNSTOOD_LAND_MESH_YD of the polygon and the drop is
+    // at most UNSTOOD_DROP_MAX_YD (a player's fall takes damage from 14.57 yd, Player::HandleFall).
+    constexpr float UNSTOOD_POLY_BOX_YD = 1.5f;
+    constexpr float UNSTOOD_OFF_MESH_YD = 2.5f;
+    constexpr float UNSTOOD_LAND_MESH_YD = 2.0f;
+    constexpr float UNSTOOD_DROP_MAX_YD = 12.0f;
     constexpr float FAR_PATH_GAIN_YD = 2.0f;    // item 967: a partial navmesh path a far leg walks ends this much closer (EndGap3D)
     // A far leg's navmesh path cut at the polygon cap (MAX_PATH_LENGTH) whose end lies no nearer the target is walked when
     // the navmesh connects the bot to the target (CappedWayReaches): its search budget, and how long and how near the
@@ -988,6 +996,8 @@ namespace
     constexpr float FLOOR_EXIT_GAIN_YD = 2.0f;
     constexpr float FLOOR_EXIT_ISLAND_YD = 20.0f;
     constexpr int FLOOR_EXIT_ISLAND_POLYS = 6;
+    constexpr float FLOOR_EXIT_CLOSED_YD = 80.0f;    // item 1166: the closed-island search's reach (FloorExitMesh)
+    constexpr int FLOOR_EXIT_CLOSED_POLYS = 256;
     constexpr float FLOOR_EXIT_LAND_PAST_YD = 0.5f;  // the landing is taken this far past the ledge (clear of its edge)
     constexpr float FLOOR_EXIT_NO_POLY_YD = 1000.0f; // the polygon distance of a point with none in the search box
     constexpr uint32 FLOOR_EXIT_RETRY_MS = 10000;    // a refused plan is not searched again sooner at the same spot
@@ -1033,15 +1043,31 @@ namespace
         dtPolyRef ref = 0;
         if (!dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &ref, closest)) || !ref)
             return FloorMesh::None;
+        // Item 1166: Detour admits a polygon by its bounds; its closest point can lie further below than `vert` (the
+        // polygon 4.7 yd under the bot on a slab of the Okril'lon camp, Blasted Lands): that polygon is another floor's.
+        if (std::fabs(closest[1] - z) > vert)
+            return FloorMesh::None;
         dtPolyRef polys[FLOOR_EXIT_ISLAND_POLYS];
         float cost[FLOOR_EXIT_ISLAND_POLYS];
         int count = 0;
         if (!dtStatusSucceed(query->findPolysAroundCircle(ref, closest, FLOOR_EXIT_ISLAND_YD, &filter, polys, nullptr, cost, &count, FLOOR_EXIT_ISLAND_POLYS)))
             return FloorMesh::Island;
-        if (count >= FLOOR_EXIT_ISLAND_POLYS)
+        bool goesOn = count >= FLOOR_EXIT_ISLAND_POLYS;
+        for (int i = 0; i < count && !goesOn; ++i)
+            goesOn = cost[i] >= FLOOR_EXIT_ISLAND_YD * 0.5f;
+        if (!goesOn)
+            return FloorMesh::Island;
+        // Item 1166: a closed piece of navmesh: every polygon it links to lies within FLOOR_EXIT_CLOSED_YD / 2 of walk though
+        // the search may go out to FLOOR_EXIT_CLOSED_YD (the 17 polygons of the stair landing at (2754.6, -2486.9, 88.9) by
+        // the Plaguewood building in Eastern Plaguelands, cut from the floor it runs on to: every path from it ends on it).
+        std::vector<dtPolyRef> wide(FLOOR_EXIT_CLOSED_POLYS);
+        std::vector<float> wideCost(FLOOR_EXIT_CLOSED_POLYS);
+        int wideCount = 0;
+        if (!dtStatusSucceed(query->findPolysAroundCircle(ref, closest, FLOOR_EXIT_CLOSED_YD, &filter, wide.data(), nullptr, wideCost.data(),
+            &wideCount, FLOOR_EXIT_CLOSED_POLYS)) || wideCount >= FLOOR_EXIT_CLOSED_POLYS)
             return FloorMesh::Usable;
-        for (int i = 0; i < count; ++i)
-            if (cost[i] >= FLOOR_EXIT_ISLAND_YD * 0.5f)
+        for (int i = 0; i < wideCount; ++i)
+            if (wideCost[i] >= FLOOR_EXIT_CLOSED_YD * 0.5f)
                 return FloorMesh::Usable;
         return FloorMesh::Island;
     }
@@ -1708,7 +1734,25 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             probe.CalculatePath(x, y, z, false);
             offMesh = (probe.GetPathType() & PATHFIND_FARFROMPOLY_START) != 0;
         }
-        if (hover || offMesh)
+        // Item 1166: feet on a surface the bot cannot stand on (the underside of a floor slab, the inside of a model: the
+        // revive point at (-11058.65, -3488.50, 69.81) under a slab of the Okril'lon camp, Blasted Lands, 4.86 yd over the
+        // navmesh) with the navmesh's floor under it and none at its own height. The probe above starts over the slab and
+        // reads its top as the ground, and every path starts on the polygon below, whose first segment the walk validator
+        // refuses as a fall: the bot falls to that floor first, as a player would. A bot on the navmesh (a ramp, a stair
+        // whose treads lie over the mesh) never reaches the vmap probes.
+        float unstood = std::numeric_limits<float>::quiet_NaN();
+        if (!hover && !offMesh)
+        {
+            BotSteer::PolyHit const below = NearestPoly(NavQuery(bot->GetMap(), bot->GetPhaseShift(), bx, by), bx, by, bz,
+                { UNSTOOD_POLY_BOX_YD }, UNSTOOD_DROP_MAX_YD);
+            if (below.Found && bz - below.Z > UNSTOOD_OFF_MESH_YD)
+            {
+                float const floor = UnstoodDropFloor(bot->GetMap(), bot->GetPhaseShift(), bx, by, bz, UNSTOOD_DROP_MAX_YD);
+                if (!std::isnan(floor) && bz - floor > FALL_OFFMESH_MIN_YD && std::fabs(floor - below.Z) <= UNSTOOD_LAND_MESH_YD)
+                    unstood = floor;
+            }
+        }
+        if (hover || offMesh || !std::isnan(unstood))
         {
             if (events && !st.DstShortcut)
             {
@@ -1721,14 +1765,16 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 std::lock_guard<std::mutex> lock(StateLock);
                 BlockedRuns.erase(guid);
             }
-            motion->LaunchMoveSpline([bx, by, land](Movement::MoveSplineInit& init)
+            float const fallTo = (hover || offMesh) ? land : unstood;
+            motion->LaunchMoveSpline([bx, by, fallTo](Movement::MoveSplineInit& init)
             {
-                init.MoveTo(bx, by, land, false);
+                init.MoveTo(bx, by, fallTo, false);
                 init.SetFall();
             }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
             if (events)
                 BotEvent("Travel", "steer", "fall").Bot(bot).Str("caller", caller)
-                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("land_z", land).Bool("over_water", overWater).Real("drop", bz - land).Str("why", hover ? "hover" : "off_mesh")
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("land_z", fallTo).Bool("over_water", overWater).Real("drop", bz - fallTo)
+                    .Str("why", hover ? "hover" : offMesh ? "off_mesh" : "unstood")
                     .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none")
                     .Real("x", bx).Real("y", by).Real("z", bz).Bool("flying", bot->IsFlying())
                     .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
@@ -1741,7 +1787,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 issue->Issued = true;
                 issue->X = bx;
                 issue->Y = by;
-                issue->Z = land;
+                issue->Z = fallTo;
                 issue->Leg = true;
             }
             return true;
@@ -2727,6 +2773,28 @@ bool BotSteer::HasHeadroom(Map* map, PhaseShift const& phaseShift, float x, floa
 {
     return map->isInLineOfSight(phaseShift, x, y, z + SURFACE_EPS_YD, x, y, z + SURFACE_HEADROOM_YD, LINEOFSIGHT_ALL_CHECKS,
         VMAP::ModelIgnoreFlags::M2);
+}
+
+float BotSteer::UnstoodDropFloor(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float maxDrop)
+{
+    float const nan = std::numeric_limits<float>::quiet_NaN();
+    // The surface at the feet: the first one at or under z (a probe from just above it).
+    float const feet = map->GetHeight(phaseShift, x, y, z + SURFACE_EPS_YD, true, UNSTOOD_FEET_YD + SURFACE_EPS_YD);
+    if (!(feet > INVALID_HEIGHT) || z - feet > UNSTOOD_FEET_YD || HasHeadroom(map, phaseShift, x, y, feet))
+        return nan;
+    // The next surface down must be standable: a second surface without headroom is more geometry in the way.
+    float const floor = map->GetHeight(phaseShift, x, y, feet - SURFACE_EPS_YD, true, maxDrop);
+    if (!(floor > INVALID_HEIGHT) || floor >= feet || z - floor > maxDrop || !HasHeadroom(map, phaseShift, x, y, floor))
+        return nan;
+    return floor;
+}
+
+float BotSteer::NavFloorZ(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float box, float vert)
+{
+    PolyHit const hit = NearestPoly(NavQuery(map, phaseShift, x, y), x, y, z, { box }, vert);
+    if (!hit.Found || std::fabs(hit.Z - z) > vert)
+        return std::numeric_limits<float>::quiet_NaN();
+    return hit.Z;
 }
 
 BotSteer::SurfaceRead BotSteer::ReadSurface(Map* map, PhaseShift const& phaseShift, float x, float y, float z)

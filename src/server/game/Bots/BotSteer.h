@@ -201,6 +201,17 @@ namespace BotSteer
     };
     TC_GAME_API PolyHit NearestPoly(dtNavMeshQuery const* query, float x, float y, float z, std::initializer_list<float> boxes, float vert);
 
+    /// Item 1166: the floor under a position whose feet are on a surface it cannot stand on - the surface at its feet
+    /// (within UNSTOOD_FEET_YD under z) has geometry within SURFACE_HEADROOM_YD over it (the underside of a floor slab, the
+    /// inside of a model) - when the next surface down, within \a maxDrop of z, is standable (HasHeadroom) and nothing else
+    /// lies between. NaN when the feet's surface is standable, or no standable floor is in reach.
+    constexpr float UNSTOOD_FEET_YD = 0.3f;
+    TC_GAME_API float UnstoodDropFloor(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float maxDrop);
+    /// Item 1166: the navmesh's own height at (x, y) near \a z: the closest point of the nearest polygon within \a box
+    /// (2D) x \a vert, when that point lies within \a vert of z (Detour's search box admits a polygon by its bounds, whose
+    /// closest point can lie further off: the polygon under a model surface 4.7 yd below the bot). NaN when none.
+    TC_GAME_API float NavFloorZ(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float box, float vert);
+
     /// The navmesh query for (x, y) on `map` (the phase's terrain map); null when the mmaps are not loaded.
     TC_GAME_API dtNavMeshQuery const* NavQuery(Map* map, PhaseShift const& phaseShift, float x, float y, uint32* meshMapId = nullptr);
 

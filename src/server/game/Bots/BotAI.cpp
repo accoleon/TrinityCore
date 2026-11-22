@@ -5277,6 +5277,9 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     // (within the offset's reach) than the corpse by at least half the radius. No candidate keeps the corpse's own spot.
     static constexpr float BEARINGS_DEG[] = { 0.0f, 30.0f, -30.0f, 60.0f, -60.0f, 90.0f, -90.0f, 120.0f, -120.0f };
     static constexpr float RADIUS_SHARES[] = { 1.0f, 0.66f, 0.4f };
+    // Item 1166: a candidate's floor lies within REVIVE_MESH_VERT_YD of a navmesh polygon within REVIVE_MESH_BOX_YD of it.
+    static constexpr float REVIVE_MESH_BOX_YD = 1.5f;
+    static constexpr float REVIVE_MESH_VERT_YD = 2.0f;
     uint32& tried = search.Tried;
     uint32& noFloor = search.NoFloor;
     uint32& noWalk = search.NoWalk;
@@ -5303,6 +5306,16 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
             }
             float const height = me->GetMap()->GetHeight(me->GetPhaseShift(), cx, cy, corpseZ + 5.0f, true, 30.0f);
             if (!std::isfinite(height) || height <= INVALID_HEIGHT || std::fabs(height - corpseZ) > std::max(6.0f, r * 0.5f))
+            {
+                ++noFloor;
+                continue;
+            }
+            // Item 1166: the floor must be one the bot stands on, on the navmesh. The probe from over the corpse reads the
+            // underside of a slab as a floor (Hrdruid revived at (-11058.65, -3488.50, 69.81) under a slab of the Okril'lon
+            // camp, Blasted Lands, 4.86 yd over the navmesh), and a model's top the navmesh does not cover the same way; the
+            // path check below accepts either, its end lifted onto that surface.
+            if (!BotSteer::HasHeadroom(me->GetMap(), me->GetPhaseShift(), cx, cy, height)
+                || std::isnan(BotSteer::NavFloorZ(me->GetMap(), me->GetPhaseShift(), cx, cy, height, REVIVE_MESH_BOX_YD, REVIVE_MESH_VERT_YD)))
             {
                 ++noFloor;
                 continue;
