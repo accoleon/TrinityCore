@@ -349,6 +349,7 @@ public:
     /// bot below the expansion's maximum level and `None` at max level. A
     /// `Leveling` goal is also reported as `None` once the bot reaches max level.
     BotGoal GetBotGoal(Player* bot) const;
+    void RemoveSkippedCreationStun(Player* player);
 
     /// Persist a new goal for the named bot (works offline too). Also updates
     /// the in-memory cache so a logged-in bot answers `state goal` immediately.
