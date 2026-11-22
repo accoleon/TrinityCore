@@ -1137,7 +1137,15 @@ namespace
                 tries += Trinity::StringFormat("[drop:{:.1f}]", drop);
                 continue;
             }
-            bool const onMesh = FloorExitOnMesh(query, lx, ly, lz);
+            // A landing on a scrap of navmesh is never taken: the ledge round Lion's Rest's hall at (-8789, 851, 105.6) is one
+            // polygon walled in at knee height, a pit no bearing walks out of.
+            FloorMesh const landMesh = FloorExitMesh(query, lx, ly, lz, FLOOR_EXIT_ON_BOX_YD, FLOOR_EXIT_ON_VERT_YD);
+            if (landMesh == FloorMesh::Island)
+            {
+                tries += "[land:island]";
+                continue;
+            }
+            bool const onMesh = landMesh == FloorMesh::Usable;
             float const landDist = onMesh ? 0.0f : FloorExitPolyDist(query, lx, ly, lz);
             // Off the navmesh, a landing off it too is progress when it lies nearer a polygon; from a scrap of navmesh any
             // drop is (each one lands lower), the landing nearest a polygon first.
@@ -1146,10 +1154,13 @@ namespace
                 tries += Trinity::StringFormat("[land:{:.1f}/{:.1f}]", landDist, botPolyDist);
                 continue;
             }
-            // The walk to the ledge is judged as a walk (its line against the floor). The drop leaves the ground, as a
-            // jump does: its line (over the edge at the floor's height, then straight down) must clear the geometry at knee
-            // and head height - the walker's own rays would run from the ledge's lip to the landing's ground through it.
-            Movement::PointsArray const line = { G3D::Vector3(bx, by, bz), G3D::Vector3(r.EndX, r.EndY, r.EndZ),
+            // The walk to the ledge is judged as a walk (its line against the floor), along the bearing the floor was walked
+            // on (its samples and slides are the floor walk's; the walker's last point may lie a slide to the side). The drop
+            // leaves the ground, as a jump does: its line (over the edge at the floor's height, then straight down) must clear
+            // the geometry at knee and head height - the walker's own rays would run from the ledge's lip to the landing's
+            // ground through it.
+            G3D::Vector3 const ledge(bx + ca * r.WalkedYd, by + sa * r.WalkedYd, r.EndZ);
+            Movement::PointsArray const line = { G3D::Vector3(bx, by, bz), ledge,
                 G3D::Vector3(lx, ly, r.EndZ), G3D::Vector3(lx, ly, lz) };
             BotWalkValidator::Result const w = BotWalkValidator::Validate(bot, { line[0], line[1] });
             if (w.Validated && !w.Ok())
