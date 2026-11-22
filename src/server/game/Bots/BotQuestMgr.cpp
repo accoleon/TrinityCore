@@ -3709,25 +3709,72 @@ namespace
         return creature && creature->IsGossip() && creature->GetScriptId() && creature->GetAIName() != "SmartAI";
     }
 
-    /// Item 761: the option of the bot's open gossip menu whose GossipOptionID is the step's `|gossip N`
-    /// (Zygor's `Select _"I'm ready."_ |gossip 122851`); nullptr when the step names none or the menu does not offer it.
-    GossipMenuItem const* FindStepGossipOption(Player* bot, BotGuideStep const& step)
+    /// Item 1167: the step names a gossip option to pick - by GossipOptionID (`|gossip N`) or by its text
+    /// (`Select _"<text>"_`).
+    bool StepNamesGossipOption(BotGuideStep const& step)
     {
-        if (!bot || !step.GossipOptionId)
+        return step.GossipOptionId != 0 || !step.GossipOptionText.empty();
+    }
+
+    /// Item 1167: \a text without its leading and trailing whitespace.
+    std::string_view TrimGossipText(std::string_view text)
+    {
+        constexpr std::string_view space = " \t\r\n";
+        size_t const first = text.find_first_not_of(space);
+        if (first == std::string_view::npos)
+            return {};
+        return text.substr(first, text.find_last_not_of(space) - first + 1);
+    }
+
+    /// Item 761 / 1167: the option of \a menu with GossipOptionID \a gossipOptionId, else the one whose OptionText equals
+    /// \a text (case-insensitive, surrounding whitespace trimmed). This world DB's gossip_menu_option rows mostly carry
+    /// negative placeholder GossipOptionIDs, not the retail ids Zygor's `|gossip N` names, so the text is the match that
+    /// holds there. \a pickedBy gets "step_gossip_id" or "step_gossip_text"; nullptr when neither matches.
+    GossipMenuItem const* FindGossipOptionByIdOrText(GossipMenu const& menu, int32 gossipOptionId, std::string_view text,
+        char const** pickedBy = nullptr)
+    {
+        if (gossipOptionId)
+            if (GossipMenuItem const* item = menu.GetItem(gossipOptionId))
+            {
+                if (pickedBy)
+                    *pickedBy = "step_gossip_id";
+                return item;
+            }
+        std::string_view const wanted = TrimGossipText(text);
+        if (wanted.empty())
             return nullptr;
-        return bot->PlayerTalkClass->GetGossipMenu().GetItem(step.GossipOptionId);
+        for (GossipMenuItem const& item : menu.GetMenuItems())
+            if (StringEqualI(TrimGossipText(item.OptionText), wanted))
+            {
+                if (pickedBy)
+                    *pickedBy = "step_gossip_text";
+                return &item;
+            }
+        return nullptr;
+    }
+
+    /// Item 761: the option of the bot's open gossip menu the step names - by its `|gossip N` GossipOptionID
+    /// (Zygor's `Select _"I'm ready."_ |gossip 122851`), else (item 1167) by its `Select _"<text>"_`; nullptr when the
+    /// step names none or the menu does not offer it. \a pickedBy gets the matcher that picked.
+    GossipMenuItem const* FindStepGossipOption(Player* bot, BotGuideStep const& step, char const** pickedBy = nullptr)
+    {
+        if (!bot || !StepNamesGossipOption(step))
+            return nullptr;
+        return FindGossipOptionByIdOrText(bot->PlayerTalkClass->GetGossipMenu(), step.GossipOptionId, step.GossipOptionText, pickedBy);
     }
 
     /// The step's `|gossip N` names a Chromie Time option of the creature's own menus (GossipOptionNpc::ChromieTimeNpc:
     /// the option opens the ChromieTime interaction a client answers with its timeline).
-    bool IsChromieTimeGossipOption(uint32 npcEntry, int32 gossipOptionId)
+    bool IsChromieTimeGossipOption(uint32 npcEntry, int32 gossipOptionId, std::string_view gossipOptionText = {})
     {
-        CreatureTemplate const* tmpl = gossipOptionId ? sObjectMgr->GetCreatureTemplate(npcEntry) : nullptr;
+        std::string_view const wanted = TrimGossipText(gossipOptionText);
+        CreatureTemplate const* tmpl = (gossipOptionId || !wanted.empty()) ? sObjectMgr->GetCreatureTemplate(npcEntry) : nullptr;
         if (!tmpl)
             return false;
         for (uint32 menuId : tmpl->GossipMenuIds)
             for (auto const& [menu, item] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
-                if (item.GossipOptionID == gossipOptionId && item.OptionNpc == GossipOptionNpc::ChromieTimeNpc)
+                if (item.OptionNpc == GossipOptionNpc::ChromieTimeNpc && ((gossipOptionId && item.GossipOptionID == gossipOptionId)
+                    || (!wanted.empty() && StringEqualI(TrimGossipText(item.OptionText), wanted))))
                     return true;
         return false;
     }
@@ -3804,31 +3851,33 @@ namespace
     /// Item 761: after a gameobject's use opened its gossip (a goober's gossipID, or its script's menu), pick the
     /// option the step names by GossipOptionID through the handler a client's pick drives. False when the step
     /// names none or the open menu does not offer it (the use's own effect is then all the click does).
-    bool SelectGameObjectGossipOption(Player* bot, GameObject* go, int32 gossipOptionId, uint32 questId)
+    bool SelectGameObjectGossipOption(Player* bot, GameObject* go, int32 gossipOptionId, uint32 questId, std::string_view gossipOptionText = {})
     {
-        if (!bot || !go || !gossipOptionId)
+        if (!bot || !go || (!gossipOptionId && TrimGossipText(gossipOptionText).empty()))
             return false;
         GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
         uint32 const menuId = menu.GetMenuId();
-        GossipMenuItem const* item = menu.GetItem(gossipOptionId);
+        char const* pickedBy = "";
+        GossipMenuItem const* item = FindGossipOptionByIdOrText(menu, gossipOptionId, gossipOptionText, &pickedBy);
         if (!item)
         {
             // An empty menu: the use opened no gossip (an activated waygate teleports instead); nothing to say.
             if (!menu.Empty())
                 InteractEvBot("gossip", bot, go->GetEntry(), go->GetGUID(), questId, "no_option").Int("option", gossipOptionId).Int("menu", menuId)
-                    .UInt("options", menu.GetMenuItemCount()).Emit();
+                    .Str("step_option_text", std::string(gossipOptionText)).UInt("options", menu.GetMenuItemCount()).Emit();
             return false;
         }
         std::string const text = item->OptionText;
+        int32 const pickedOptionId = item->GossipOptionID;
         WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
         select.GossipUnit = go->GetGUID();
-        select.GossipOptionID = gossipOptionId;
+        select.GossipOptionID = pickedOptionId;
         select.GossipID = int32(menuId);
         ObjectGuid const goGuid = go->GetGUID();
         uint32 const goEntry = go->GetEntry();
         bot->GetSession()->HandleGossipSelectOptionOpcode(select);
-        InteractEvBot("gossip", bot, goEntry, goGuid, questId, "picked").Int("option", gossipOptionId).Int("menu", menuId)
-            .Str("option_text", text).Emit();
+        InteractEvBot("gossip", bot, goEntry, goGuid, questId, "picked").Int("option", pickedOptionId).Int("menu", menuId)
+            .Str("picked_by", pickedBy).Str("option_text", text).Emit();
         FollowGameObjectGossipChain(bot, goGuid, goEntry, menuId, questId);
         return true;
     }
@@ -7141,7 +7190,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // credits it on (`Player::TalkedToCreature`), and Zygor emits the talk
             // step for exactly that objective (`talk with Wrathion |q 66577/1`).
             // Chromie's "Select a timeline" (the Chromie Time guide's dispatch step): the bot picks its timeline there.
-            if (step.NpcId && !step.QuestId && IsChromieTimeGossipOption(step.NpcId, step.GossipOptionId)
+            if (step.NpcId && !step.QuestId && IsChromieTimeGossipOption(step.NpcId, step.GossipOptionId, step.GossipOptionText)
                 && ChooseChromieTimeline(bot, state, step))
                 break;      // walking to the NPC, retrying, or chose and advanced
 
@@ -13578,7 +13627,7 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
     return false;          // an item source no loot table in this world can hand out
 }
 
-bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint, int32 gossipOptionId)
+bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint, int32 gossipOptionId, std::string_view gossipOptionText)
 {
     if (!bot || !questId)
         return false;
@@ -13666,7 +13715,7 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
             .Str("name", go->GetName()).Emit();
         go->Use(bot);
         BotReportGameObjectUse(bot, go);
-        SelectGameObjectGossipOption(bot, go, gossipOptionId, questId);
+        SelectGameObjectGossipOption(bot, go, gossipOptionId, questId, gossipOptionText);
     }
 
     // Re-read the progress: Use() may have credited the objective (the goober
@@ -13989,7 +14038,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     BotReportGameObjectUse(bot, go);
     // Item 761: the use opened the object's gossip; the option the guide names is the interaction (Zygor's
     // `click Deactivated Waygate` + `Select _"<Gently tap the center of the waypoint.>"_ |gossip 122852`).
-    SelectGameObjectGossipOption(bot, go, step.GossipOptionId, step.QuestId);
+    SelectGameObjectGossipOption(bot, go, step.GossipOptionId, step.QuestId, step.GossipOptionText);
 
     // The use's own credit may land later than this tick: the object's spell, the scene it plays or a script's
     // delayed credit. A client's player waits for it; so does the step, once per step, before the by-entry
@@ -14088,7 +14137,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
         if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature))
             continue;
         // Item 761: a C++-scripted gossip NPC has no SmartAI row; the step's `|gossip N` names its option.
-        if (GetSmartGossipSelects(creature).empty() && !(step.GossipOptionId && IsCppGossipCreature(creature)))
+        if (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature)))
             continue;
         // The step's text names the NPC (`with Highlord Darion Mograine`): prefer it.
         bool const named = !step.NpcName.empty() && step.NpcName.find(creature->GetName()) != std::string::npos;
@@ -14130,8 +14179,8 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
     // Item 761: the option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
-    GossipMenuItem const* pick = FindStepGossipOption(bot, step);
-    bool const byStepId = pick != nullptr;
+    char const* pickedBy = "smart_ai";
+    GossipMenuItem const* pick = FindStepGossipOption(bot, step, &pickedBy);
     for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
     {
         if (pick)
@@ -14147,7 +14196,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
         state.ObjectiveCreditStalled = true;
         DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest "
-            + std::to_string(step.QuestId), "step gossip option " + std::to_string(step.GossipOptionId));
+            + std::to_string(step.QuestId), "step gossip option " + std::to_string(step.GossipOptionId) + " / '" + step.GossipOptionText + "'");
         return false;
     }
 
@@ -14168,7 +14217,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     state.LastInteractNpcId = npc->GetEntry();
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, after != before ? "credited" : "credits_nothing")
-        .UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", optionId).Str("picked_by", byStepId ? "step_gossip_id" : "smart_ai")
+        .UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", optionId).Str("picked_by", pickedBy)
         .Str("option_text", pickText).Int("total_from", before).Int("total_to", after).Emit();
 
     if (after == before)
@@ -14198,7 +14247,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     // A SmartAI NPC's gossip-select rows name its option; a C++-scripted one (item 761) is picked by the step's
     // `|gossip N` (blank: the match below finds nothing and says so).
     CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(step.NpcId);
-    if (!tmpl || (tmpl->AIName != "SmartAI" && !(step.GossipOptionId && tmpl->ScriptID)))
+    if (!tmpl || (tmpl->AIName != "SmartAI" && !(StepNamesGossipOption(step) && tmpl->ScriptID)))
         return false;
 
     // The nearest idle one: alive, friendly, out of combat and not resetting (one that just sparred is evading home).
@@ -14210,7 +14259,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
         if (!creature->IsAlive() || !creature->IsGossip() || creature->IsInCombat() || creature->IsInEvadeMode()
             || creature->HasUnitState(UNIT_STATE_EVADE) || creature->GetExactDist(creature->GetHomePosition()) > 2.0f
             || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
-            || (GetSmartGossipSelects(creature).empty() && !(step.GossipOptionId && IsCppGossipCreature(creature))))
+            || (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature))))
             continue;
         if (!npc || bot->GetDistance(creature) < bot->GetDistance(npc))
             npc = creature;
@@ -14237,8 +14286,8 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
     // Item 761: the option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
-    GossipMenuItem const* pick = FindStepGossipOption(bot, step);
-    bool const byStepId = pick != nullptr;
+    char const* pickedBy = "smart_ai";
+    GossipMenuItem const* pick = FindStepGossipOption(bot, step, &pickedBy);
     for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
     {
         if (pick)
@@ -14253,7 +14302,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
         state.ObjectiveCreditStalled = true;
         DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest " + std::to_string(questId),
-            "step gossip option " + std::to_string(step.GossipOptionId));
+            "step gossip option " + std::to_string(step.GossipOptionId) + " / '" + step.GossipOptionText + "'");
         return false;
     }
 
@@ -14277,7 +14326,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
         int32 const afterBound = GetQuestObjectiveTotal(bot, questId);
         InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, afterBound != before ? "credited" : "credits_nothing")
             .Str("kind", "bound_step").UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", pickedOptionId)
-            .Str("picked_by", byStepId ? "step_gossip_id" : "smart_ai").Str("option_text", text)
+            .Str("picked_by", pickedBy).Str("option_text", text)
             .Int("total_from", before).Int("total_to", afterBound).UInt("attempt", state.PaidGossipAttempts).UInt("attempts_max", BOT_PAID_GOSSIP_MAX_ATTEMPTS).Emit();
     }
     return true;    // what the option starts (a fight) credits later; the talk row repeats while the quest is incomplete
@@ -14570,11 +14619,12 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             if (choices.empty())
                 break;
             // Item 761: the option the guide names by GossipOptionID, else a player's random choice.
-            GossipMenuItem const* choice = FindStepGossipOption(bot, step);
+            char const* choiceBy = "random";
+            GossipMenuItem const* choice = FindStepGossipOption(bot, step, &choiceBy);
             if (!choice)
                 choice = Trinity::Containers::SelectRandomContainerElement(choices);
             InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, "picked")
-                .Str("kind", "scripted_pick").UInt("menu", shownMenu).UInt("option", choice->OrderIndex).Str("option_text", choice->OptionText).Emit();
+                .Str("kind", "scripted_pick").Str("picked_by", choiceBy).UInt("menu", shownMenu).UInt("option", choice->OrderIndex).Str("option_text", choice->OptionText).Emit();
             WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
             select.GossipUnit = npc->GetGUID();
             select.GossipOptionID = choice->GossipOptionID;
@@ -14595,7 +14645,8 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
     // Item 761: the option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
-    GossipMenuItem const* pick = FindStepGossipOption(bot, step);
+    char const* pickedBy = "smart_ai";
+    GossipMenuItem const* pick = FindStepGossipOption(bot, step, &pickedBy);
     for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
     {
         if (pick)
@@ -14609,7 +14660,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         bot->PlayerTalkClass->SendCloseGossip();
         DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest " + std::to_string(questId),
-            "step gossip option " + std::to_string(step.GossipOptionId));
+            "step gossip option " + std::to_string(step.GossipOptionId) + " / '" + step.GossipOptionText + "'");
         return false;
     }
 
@@ -14628,7 +14679,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     state.LastInteractNpcId = npc->GetEntry();
     int32 const after = GetQuestObjectiveTotal(bot, questId);
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, after != before ? "credited" : "credits_nothing")
-        .UInt("menu", menuId).UInt("option", orderIndex).Str("option_text", pickText).Int("total_from", before).Int("total_to", after).Emit();
+        .UInt("menu", menuId).UInt("option", orderIndex).Str("picked_by", pickedBy).Str("option_text", pickText).Int("total_from", before).Int("total_to", after).Emit();
 
     if (after == before)
         return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
@@ -16084,7 +16135,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // "walk to the hint coordinate and time out" before this. Tried after the
     // quest-item path above, which is the content's own way of doing some of
     // these, and before the AREATRIGGER handling below.
-    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, 0, step.GossipOptionId))
+    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, 0, step.GossipOptionId, step.GossipOptionText))
         return;
 
     // A TALKTO objective ("speak with Wrathion") is credited by talking to the
@@ -16767,7 +16818,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // `Use`, then `Player::KillCreditGO` - roadmap item 40's path), and then the
     // spawn-less MONSTER objective the object *delivers* (item 99's path, which needs
     // no script now that the entry is known).
-    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, step.GameObjectId, step.GossipOptionId))
+    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, step.GameObjectId, step.GossipOptionId, step.GossipOptionText))
         return;
 
     if (step.QuestId && CreditGameObjectDeliveredObjective(bot, state, step))
@@ -19585,7 +19636,7 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), questId, "used").UInt("gameobject", go->GetEntry()).Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
-    SelectGameObjectGossipOption(bot, go, step.GossipOptionId, questId);    // item 761
+    SelectGameObjectGossipOption(bot, go, step.GossipOptionId, questId, step.GossipOptionText);    // item 761, 1167
     return true;
 }
 
