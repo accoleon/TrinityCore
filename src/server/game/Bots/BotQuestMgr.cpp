@@ -18214,7 +18214,9 @@ namespace
     /// 35231 starts path 35231 5 s after the summon and ejects the rider at the end: the rider only casts.
     bool VehicleRunsOwnPath(Creature const* vehicle)
     {
-        if (vehicle->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
+        // Item 1176: a waypoint generator counts while it moves the vehicle: an Acherus Deathcharger 28782 left by its
+        // Dark Rider kept a stalled one, and the bot that boarded it sat at the stable without the leg completing.
+        if (vehicle->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE && !vehicle->movespline->Finalized())
             return true;
         if (vehicle->GetAIName() != "SmartAI")
             return false;
