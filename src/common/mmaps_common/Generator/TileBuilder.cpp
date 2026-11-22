@@ -549,6 +549,12 @@ namespace MMAP
                 // This allows to walk on the ropes to the pillars
                 config.walkableRadius = 0;
                 break;
+            // Shadowfang Keep
+            case 33:
+                // The ramp from the loft (-118.8, 2173.9, 112.7) down to the upper hallway (-103.5, 2167.8, 105) is
+                // eroded shut at a radius of 2 cells, which leaves Lord Walden's section with no link to the lower keep
+                config.walkableRadius = 1;
+                break;
             // Blackfathom Deeps
             case 48:
                 // Reduce the chance to have underground levels
