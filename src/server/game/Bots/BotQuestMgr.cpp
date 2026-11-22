@@ -7050,6 +7050,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!step.InVehicle && DriveControlledVehicle(bot, state, step))
         return;
 
+    // Item 1176: a `use` row whose spell is a spellclick vehicle's own (Horseman's Call 52362 of the Acherus Deathcharger
+    // 28782 - the Alliance copy of 12687 has no `|invehicle` row before it) boards that vehicle first, as a player does.
+    if (!step.InVehicle && step.Action == BotGuideAction::Use && !step.ItemId && step.SpellId && !bot->GetVehicle()
+        && DriveVehicleLeg(bot, state, step, step.SpellId))
+        return;
+
     if (step.InVehicle)
     {
         // A quest vehicle the bot can board the way a player does - right-clicking a
@@ -17260,6 +17266,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
 
     if (!vehicle || vehicle->GetCharmerGUID() != bot->GetGUID())
         return false;
+    state.SelfLeftVehicle = false;
 
     // Item 1069: the vehicle the step's scene item summoned for the bot (the Incense Burner's 79586 summons Vision of the
     // Past 42693 and seats its caster) runs the scene: it is neither driven to the step's point nor left. The step's own
@@ -17309,10 +17316,18 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
             InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), 0, "left").Str("why", "spells_serve_no_open_objective").Emit();
             state.HasMoveTarget = false;
             state.WeaponVehicle.Clear();
+            state.SelfLeftVehicle = true;
             bot->ExitVehicle();
             return true;
         }
     }
+
+    // Item 1176: a `use` row with no item is the vehicle's own ability (Horseman's Call 52362 for 12687, whose quest has no
+    // objective for EngageFromQuestVehicle to serve): cast where the spell may be cast, and never leave the vehicle for
+    // it. Left at the row's point, the bot rewound to the leg, re-boarded and left again until the rewind cap.
+    if (!holdSeated && step.Action == BotGuideAction::Use && !step.ItemId)
+        if (Creature* const driven = vehicle->ToCreature(); driven && UseVehicleRowSpell(bot, state, step, driven))
+            return true;
 
     float x = 0.0f, y = 0.0f, z = 0.0f;
     if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
@@ -17348,11 +17363,12 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), 0, "left")
         .Str("why", step.HasCoordinate() ? "arrived_at_point" : "no_point_to_drive_to").Emit();
     state.HasMoveTarget = false;
+    state.SelfLeftVehicle = true;
     bot->ExitVehicle();
     return true;
 }
 
-bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const& step)
+bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const& step, uint32 carrySpell)
 {
     uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
     if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
@@ -17409,6 +17425,13 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         state.RideClickCount = 0;
         state.RideClickOutcome.clear();
         state.RidePick.Clear();
+        state.SelfLeftVehicle = false;
+        // Item 1176: boarded for a `use` row's vehicle spell: the row itself is ridden (DriveControlledVehicle).
+        if (carrySpell)
+        {
+            RefreshStepBudget(state, getMSTime());
+            return true;
+        }
 
         // Item 1176: a vehicle the seat lets the bot steer (its charmer is the bot: the Havenshire horses' 52263 for
         // 12680), that runs no path of its own (Crowley's Horse 35231 does), is not fixed in place (a cannon), not
@@ -17425,7 +17448,8 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
             std::list<Creature*> around;
             ridden->GetCreatureListWithEntryInGrid(around, 0, 100.0f);
             for (Creature const* creature : around)
-                if (creature->IsAlive() && creature->IsElite() && creature->IsHostileTo(bot)
+                if (creature->IsAlive() && creature->IsElite() && creature->IsHostileTo(bot) && !creature->IsVehicle()
+                    && !creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK)
                     && (!nearestElite || ridden->GetExactDist2d(creature) < ridden->GetExactDist2d(nearestElite)))
                     nearestElite = creature;
             InteractEv("ride", bot, state, ridden->GetEntry(), ridden->GetGUID(), questId, "leg_done")
@@ -17460,20 +17484,24 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         bot->GetCreatureListWithEntryInGrid(around, 0, BOT_VEHICLE_PICK_RANGE + 60.0f);
         for (Creature const* creature : around)
         {
-            if (!creature->IsAlive() || !creature->IsElite() || !creature->IsHostileTo(bot) || creature->IsInEvadeMode())
+            // The vehicles themselves are what the bot boards, never a threat (an Acherus Deathcharger 28782 is elite).
+            if (!creature->IsAlive() || !creature->IsElite() || !creature->IsHostileTo(bot) || creature->IsInEvadeMode()
+                || creature->IsVehicle() || creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
                 continue;
-            EliteWatch watch{ creature, creature->GetAttackDistance(bot), creature->GetSpeed(creature->IsWalking() ? MOVE_WALK : MOVE_RUN), {} };
+            WaypointPath const* path = creature->GetWaypointPathId() ? sWaypointMgr->GetPath(creature->GetWaypointPathId()) : nullptr;
+            // A patrol moves at its path's pace (Kitrik's path 10276400 is walked), anything else at its current gait.
+            bool const walks = path ? path->MoveType == WaypointMoveType::Walk : creature->IsWalking();
+            EliteWatch watch{ creature, creature->GetAttackDistance(bot), creature->GetSpeed(walks ? MOVE_WALK : MOVE_RUN), {} };
             watch.Reach.push_back(creature->GetPosition());
-            if (uint32 const pathId = creature->GetWaypointPathId())
-                if (WaypointPath const* path = sWaypointMgr->GetPath(pathId))
-                    for (WaypointNode const& node : path->Nodes)
-                        watch.Reach.emplace_back(node.X, node.Y, node.Z);
+            if (path)
+                for (WaypointNode const& node : path->Nodes)
+                    watch.Reach.emplace_back(node.X, node.Y, node.Z);
             elites.push_back(std::move(watch));
         }
     }
     bool hasRideDest = false;
     float rideDestX = 0.0f, rideDestY = 0.0f, rideDestZ = 0.0f;
-    if (!elites.empty() && state.Route)
+    if (state.Route)
         for (uint32 i = state.Step + 1; i < state.Route->Steps.size() && i <= state.Step + 3 && !hasRideDest; ++i)
         {
             BotGuideStep const& next = state.Route->Steps[i];
@@ -17531,15 +17559,36 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     // Not seated yet: a creature the bot may spellclick - one clear of the hostile elites first, then the last
     // talked-to NPC's entry (the guide's `talk` line before an `|invehicle` leg names it), then the nearest; with no
     // clear one, the one farthest from their reach.
+    // Item 1176: beside the vehicles in reach of the bot, those around the leg's point on its side toward the guide's next
+    // point (the Havenshire stable's northeast fence, toward Death's Breach): a bot arriving from the west otherwise saw
+    // only the horses on Kitrik's spawn and patrol nodes 1-2.
+    float legX = 0.0f, legY = 0.0f, legZ = 0.0f;
+    bool const hasLeg = !carrySpell && step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId()
+        && sBotGuideMgr->ResolveCoordinate(bot, step, legX, legY, legZ);
+    float const searchRange = carrySpell ? BOT_CREATURE_SEARCH_RANGE
+        : hasLeg ? std::min(BOT_CREATURE_SEARCH_RANGE, bot->GetExactDist2d(legX, legY) + BOT_VEHICLE_PICK_RANGE * 1.5f) : BOT_VEHICLE_PICK_RANGE;
+    auto inPickArea = [&](Creature const* creature)
+    {
+        if (carrySpell || bot->GetExactDist2d(creature) <= BOT_VEHICLE_PICK_RANGE)
+            return true;
+        if (!hasLeg || creature->GetExactDist2d(legX, legY) > BOT_VEHICLE_PICK_RANGE * 1.5f)
+            return false;
+        if (!hasRideDest)
+            return creature->GetExactDist2d(legX, legY) <= BOT_VEHICLE_PICK_RANGE;
+        return (creature->GetPositionX() - legX) * (rideDestX - legX) + (creature->GetPositionY() - legY) * (rideDestY - legY) > 0.0f;
+    };
     std::list<Creature*> creatures;
-    bot->GetCreatureListWithEntryInGrid(creatures, 0, BOT_VEHICLE_PICK_RANGE);
+    bot->GetCreatureListWithEntryInGrid(creatures, 0, searchRange);
     Creature* best = nullptr;
     uint32 bestSpell = 0;
     float bestClear = 0.0f;
+    bool bestBound = false, bestIsClear = false, bestKept = false, bestNamed = false;
     uint32 candidates = 0;
     for (Creature* creature : creatures)
     {
-        if (!creature->IsAlive() || !creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(creature))
+        if (!creature->IsAlive() || !creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(creature) || !inPickArea(creature))
+            continue;
+        if (carrySpell && std::find(std::begin(creature->m_spells), std::end(creature->m_spells), carrySpell) == std::end(creature->m_spells))
             continue;
 
         uint32 clickSpell = 0;
@@ -17555,21 +17604,28 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
 
         ++candidates;
         float const clear = elites.empty() ? std::numeric_limits<float>::max() : clearance(creature, nullptr);
-        // The vehicle already walked to stays the pick while it is clear (a patrol's step does not flip it).
-        if (creature->GetGUID() == state.RidePick && clear >= BOT_VEHICLE_CLEAR_YD)
-        {
-            best = creature;
-            bestSpell = clickSpell;
-            bestClear = clear;
-            break;
-        }
         bool const isClear = clear >= BOT_VEHICLE_CLEAR_YD;
-        bool const bestIsClear = best && bestClear >= BOT_VEHICLE_CLEAR_YD;
+        // Item 1176: a vehicle the bot's quest state alone lets it board (its spellclick carries conditions the bot
+        // meets: the Acherus Deathcharger 28782's 52280 needs 12687 taken) or one carrying a spell a following row of
+        // the quest names ranks first: the Havenshire horses stand clickable around the 12687 leg's point too.
+        bool bound = sConditionMgr->HasConditionsForSpellClickEvent(creature->GetEntry(), clickSpell);
+        if (!bound && state.Route)
+            for (uint32 i = state.Step; i < state.Route->Steps.size() && i <= state.Step + 3 && !bound; ++i)
+            {
+                BotGuideStep const& row = state.Route->Steps[i];
+                if (row.SpellId && row.QuestId == questId
+                    && std::find(std::begin(creature->m_spells), std::end(creature->m_spells), row.SpellId) != std::end(creature->m_spells))
+                    bound = true;
+            }
+        bool const kept = creature->GetGUID() == state.RidePick;
         bool const named = creature->GetEntry() == state.LastInteractNpcId;
-        bool const bestNamed = best && best->GetEntry() == state.LastInteractNpcId;
         bool better = !best;
-        if (!better && isClear != bestIsClear)
+        if (!better && bound != bestBound)
+            better = bound;
+        else if (!better && isClear != bestIsClear)
             better = isClear;
+        else if (!better && isClear && kept != bestKept)
+            better = kept;              // the vehicle already walked to stays the pick while it is clear
         else if (!better && !isClear)
             better = clear > bestClear;
         else if (!better)
@@ -17579,6 +17635,10 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
             best = creature;
             bestSpell = clickSpell;
             bestClear = clear;
+            bestBound = bound;
+            bestIsClear = isClear;
+            bestKept = kept;
+            bestNamed = named;
         }
     }
 
@@ -17599,7 +17659,8 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
             clearance(best, &worst);
         InteractEv("ride", bot, state, best->GetEntry(), best->GetGUID(), questId, "picked")
             .UInt("candidates", candidates).UInt("elites", uint32(elites.size()))
-            .Real("clearance_yd", elites.empty() ? -1.0f : bestClear)
+            .Real("clearance_yd", elites.empty() ? -1.0f : bestClear).Bool("clear", bestIsClear).Bool("quest_bound", bestBound)
+            .Real("search_yd", searchRange).UInt("carry_spell", carrySpell)
             .UInt("elite_entry", worst ? worst->Elite->GetEntry() : 0)
             .Real("elite_yd", worst ? best->GetExactDist2d(worst->Elite) : -1.0f)
             .Real("bot_yd", bot->GetExactDist2d(best)).Real("x", best->GetPositionX()).Real("y", best->GetPositionY()).Emit();
@@ -18435,6 +18496,153 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
     return VehicleEngage::Driving;
 }
 
+namespace
+{
+    /// Item 1176: \a spellInfo is a self speed buff (Gallop 52268: aura 31 on the caster).
+    bool IsSelfSpeedBuff(SpellInfo const* spellInfo)
+    {
+        if (!spellInfo->IsPositive())
+            return false;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (effect.IsAura() && effect.TargetA.GetTarget() == TARGET_UNIT_CASTER
+                && (effect.ApplyAuraName == SPELL_AURA_MOD_INCREASE_SPEED || effect.ApplyAuraName == SPELL_AURA_MOD_SPEED_ALWAYS
+                    || effect.ApplyAuraName == SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED || effect.ApplyAuraName == SPELL_AURA_MOD_SPEED_NOT_STACK))
+                return true;
+        return false;
+    }
+
+    /// Item 1176: a vehicle row spell's cast is held for this long while the quest's credit comes (refreshing the budget).
+    constexpr uint32 BOT_VEHICLE_ROW_HOLD_MS = 20000;
+    constexpr uint32 BOT_VEHICLE_ROW_RECAST_MS = 5000;
+}
+
+bool BotQuestMgr::UseVehicleRowSpell(Player* bot, State& state, BotGuideStep const& step, Creature* vehicle)
+{
+    uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
+    if (!questId || !state.Route || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    auto onBar = [&](uint32 id) { return id && std::find(std::begin(vehicle->m_spells), std::end(vehicle->m_spells), id) != std::end(vehicle->m_spells); };
+
+    uint32 spellId = 0;
+    char const* source = "";
+    if (step.SpellId)
+    {
+        if (!onBar(step.SpellId))
+            return false;           // the row's spell is not this vehicle's
+        spellId = step.SpellId;
+        source = "row_spell";
+    }
+    else if (step.PetAction >= 1 && step.PetAction <= MAX_CREATURE_SPELLS && vehicle->m_spells[step.PetAction - 1])
+    {
+        spellId = vehicle->m_spells[step.PetAction - 1];
+        source = "pet_action";
+    }
+    else
+        for (uint32 id : vehicle->m_spells)
+        {
+            SpellInfo const* info = id ? sSpellMgr->GetSpellInfo(id, vehicle->GetMap()->GetDifficultyID()) : nullptr;
+            if (!info || IsSelfSpeedBuff(info) || (info->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK))
+                continue;
+            spellId = id;
+            source = "bar_first";
+            break;
+        }
+    SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, vehicle->GetMap()->GetDifficultyID()) : nullptr;
+    if (!spellInfo)
+        return false;
+
+    uint32 const now = getMSTime();
+    std::vector<uint32> const areas = spellInfo->RequiredAreasID > 0 ? sDB2Manager.GetAreasForGroup(spellInfo->RequiredAreasID) : std::vector<uint32>();
+    auto inRequired = [&](uint32 areaId)
+    {
+        if (areas.empty())
+            return true;
+        for (uint32 area : areas)
+            if (DB2Manager::IsInArea(areaId, area))
+                return true;
+        return false;
+    };
+
+    // Where it is cast: here when the vehicle stands in the spell's required area; else the row's point, then the
+    // following rows' points, the first that lies inside it (a spell with no area requirement is cast at the row's point).
+    bool castHere = !areas.empty() && inRequired(vehicle->GetAreaId());
+    float tx = 0.0f, ty = 0.0f, tz = 0.0f;
+    uint32 targetArea = 0;
+    bool haveTarget = false;
+    if (!castHere)
+        for (uint32 i = state.Step; i < state.Route->Steps.size() && i <= state.Step + 4 && !haveTarget; ++i)
+        {
+            BotGuideStep const& row = state.Route->Steps[i];
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (!row.HasCoordinate() || !row.HasMapId || row.MapId != bot->GetMapId() || !sBotGuideMgr->ResolveCoordinate(bot, row, x, y, z))
+                continue;
+            uint32 const area = vehicle->GetMap()->GetAreaId(vehicle->GetPhaseShift(), x, y, z);
+            if (inRequired(area))
+            {
+                haveTarget = true;
+                tx = x;
+                ty = y;
+                tz = z;
+                targetArea = area;
+            }
+            if (areas.empty())
+                break;              // no area: the row's own point only
+        }
+    if (!castHere && !haveTarget)
+    {
+        DiagStep(bot, state, "vehicle spell " + std::to_string(spellId) + " for the row needs area group " + std::to_string(spellInfo->RequiredAreasID)
+            + " and no row point ahead lies in it");
+        return false;
+    }
+    if (!castHere && vehicle->GetDistance(tx, ty, tz) <= BOT_ARRIVE_RANGE * 2.0f)
+        castHere = true;
+    if (!castHere)
+    {
+        if (!state.HasMoveTarget || std::fabs(state.MoveX - tx) > 1.0f || std::fabs(state.MoveY - ty) > 1.0f || vehicle->movespline->Finalized())
+        {
+            state.HasMoveTarget = true;
+            state.MoveX = tx;
+            state.MoveY = ty;
+            state.MoveZ = tz;
+            vehicle->GetMotionMaster()->MovePoint(0, tx, ty, tz, true);
+            InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), questId, "driving")
+                .Str("why", areas.empty() ? "row_point" : "spell_required_area").UInt("spell", spellId)
+                .UInt("required_areas", spellInfo->RequiredAreasID).UInt("target_area", targetArea).UInt("vehicle_area", vehicle->GetAreaId())
+                .Real("to_x", tx).Real("to_y", ty).Real("yd", vehicle->GetDistance(tx, ty, tz)).Emit();
+        }
+        CastVehicleSpeedSpell(bot, state, vehicle, vehicle->GetDistance(tx, ty, tz));
+        if (!vehicle->movespline->Finalized())
+            RefreshStepBudget(state, now);
+        return true;
+    }
+
+    // In place: stop, cast when the spell is ready, and hold seated while the quest's credit comes.
+    if (state.HasMoveTarget && vehicle->isMoving())
+        vehicle->StopMoving();
+    state.HasMoveTarget = false;
+    bool const castThisStep = state.VehicleRowCastStep == state.Step && state.VehicleRowCastMs;
+    if (!vehicle->HasUnitState(UNIT_STATE_CASTING) && !vehicle->GetSpellHistory()->HasCooldown(spellInfo)
+        && (!castThisStep || getMSTimeDiff(state.VehicleRowCastMs, now) >= BOT_VEHICLE_ROW_RECAST_MS))
+    {
+        SpellCastResult const result = vehicle->CastSpell(vehicle, spellId, CastSpellExtraArgs());
+        InteractEv("cast", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
+            .Str("kind", "vehicle_row_spell").Str("source", source).UInt("spell", spellId).UInt("cast_result", uint32(result))
+            .UInt("area", vehicle->GetAreaId()).UInt("required_areas", spellInfo->RequiredAreasID)
+            .Real("x", vehicle->GetPositionX()).Real("y", vehicle->GetPositionY()).Emit();
+        state.VehicleRowCastStep = state.Step;
+        state.VehicleRowCastMs = now;
+        if (result == SPELL_CAST_OK)
+            state.VehicleRowCastOk = true;
+        else if (!castThisStep)
+            state.VehicleRowCastOk = false;
+    }
+    DiagStep(bot, state, "seated on '" + vehicle->GetName() + "' after its spell " + std::to_string(spellId) + "; holding for quest "
+        + std::to_string(questId) + "'s credit");
+    if (state.VehicleRowCastOk && state.VehicleRowCastStep == state.Step && getMSTimeDiff(state.VehicleRowCastMs, now) < BOT_VEHICLE_ROW_HOLD_MS)
+        RefreshStepBudget(state, now);
+    return true;
+}
+
 bool BotQuestMgr::CastVehicleSpeedSpell(Player* bot, State& state, Creature* vehicle, float remaining)
 {
     constexpr float BOT_VEHICLE_SPEED_MIN_YD = 25.0f;
@@ -18479,6 +18687,9 @@ bool BotQuestMgr::RewindToVehicleLeg(Player* bot, State& state, BotGuideStep con
         }
     }
     if (leg == UINT32_MAX)
+        return false;
+    // Only a lost vehicle (a death, a despawn, an ejection) is ridden again: one the bot left itself was done with.
+    if (state.SelfLeftVehicle)
         return false;
     if (state.VehicleLegRewindRoute != state.Route || state.VehicleLegRewindQuest != questId)
     {
