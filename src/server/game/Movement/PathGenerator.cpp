@@ -1230,15 +1230,24 @@ void PathGenerator::AddCorridorHeightPoints(float* pathPoints, uint32& pointCoun
         return;
 
     // The corridor polygon's floor under (x, z) (recast order): the corridor is walked in order from `hint`.
+    // The corridor's polygons are crossed in order, and a stair that turns over itself (a spiral) has polygons of two
+    // floors over the same (x, z): the floor is read on the first polygon at or after the last one matched (a few ahead
+    // at most), never on one the line already left - an earlier one can be the floor under or over it.
+    static constexpr uint32 FLOOR_SEARCH_POLYS = 12;
+    // A sample whose floor rises or drops more than a 50 degree slope plus one step-up from the previous sample is
+    // another floor's polygon, not this line's: it is not used.
+    static constexpr float TAN_MAX_SLOPE = 1.1917536f;
+    static constexpr float STEP_UP_YD = 1.0f;
     uint32 hint = 0;
     auto floorAt = [&](float const* pos, float& h) -> bool
     {
-        for (uint32 k = 0; k < _polyLength; ++k)
+        uint32 const from = hint ? hint - 1 : 0;
+        uint32 const to = std::min<uint32>(_polyLength, hint + FLOOR_SEARCH_POLYS);
+        for (uint32 idx = from; idx < to; ++idx)
         {
-            uint32 const idx = (hint + k) % _polyLength;
             if (dtStatusSucceed(_navMeshQuery->getPolyHeight(_pathPolyRefs[idx], pos, &h)))
             {
-                hint = idx;
+                hint = std::max(hint, idx);
                 return true;
             }
         }
@@ -1260,13 +1269,23 @@ void PathGenerator::AddCorridorHeightPoints(float* pathPoints, uint32& pointCoun
         {
             // The floor at each sample along a -> b; NaN where no corridor polygon is under it.
             std::vector<P> samples(steps + 1);
+            float const sampleLen = len / float(steps);
+            float lastH = a.v[1];
+            uint32 lastK = 0;
             for (uint32 k = 0; k <= steps; ++k)
             {
                 float const t = float(k) / float(steps);
                 P& q = samples[k];
                 dtVlerp(q.v, a.v, b.v, t);
                 float h = 0.0f;
-                q.v[1] = floorAt(q.v, h) ? h : std::numeric_limits<float>::quiet_NaN();
+                if (k && floorAt(q.v, h) && std::fabs(h - lastH) <= float(k - lastK) * sampleLen * TAN_MAX_SLOPE + STEP_UP_YD)
+                {
+                    q.v[1] = h;
+                    lastH = h;
+                    lastK = k;
+                }
+                else
+                    q.v[1] = std::numeric_limits<float>::quiet_NaN();
             }
             samples.front() = a;
             samples.back() = b;
