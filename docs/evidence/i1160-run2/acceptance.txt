@@ -1,0 +1,74 @@
+== Party-0-000000000006
+members: Koby,Bailby,Justus,Gannet,Morlune
+roles: Koby=Tank,Bailby=Healer,Justus=Dps,Gannet=Dps,Morlune=Dps
+entered: 2026-11-22 00:40:55Z  ashbury_kill: 2026-11-22 00:43:56Z
+1 rows_y_gt_2163_before_kill: 0
+1 at5572_enter_before_kill: 0
+2 door_cut_224824_before_kill (unit, via, path_type, n, max cut_y):
+   Koby | 0 | path | 4 | 6 | 2158.0
+2 door_cut_other_doors_before_kill: 224816:1
+3 formation_skip_before_kill: 0
+4 per_pull: 0,6,2,6,1,0,2,2,1,2,0
+5 door_cut_224824_after_kill: 0
+5 first_at5572_enter_after_kill: 2026-11-22 00:44:07
+== Party-0-000000000007
+members: Clayton,Haldane,Regis,Rodney,Jonathan
+roles: Clayton=Tank,Haldane=Healer,Regis=Dps,Rodney=Dps,Jonathan=Dps
+entered: 2026-11-22 00:40:55Z  ashbury_kill: noneZ
+1 rows_y_gt_2163_before_kill: 0
+1 at5572_enter_before_kill: 0
+2 door_cut_224824_before_kill (unit, via, path_type, n, max cut_y):
+   Clayton | 0 | path | 4 | 4 | 2158.0
+   Clayton | 0 | path | 8 | 294 | 2156.4
+   Jonathan | 0 | path | 4 | 1 | 2156.7
+   Jonathan | 0 | path | 8 | 293 | 2156.3
+   Regis | 0 | path | 4 | 1 | 2156.7
+   Regis | 0 | path | 8 | 293 | 2156.3
+   Rodney | 0 | path | 4 | 1 | 2156.5
+   Rodney | 0 | path | 8 | 293 | 2156.3
+2 door_cut_other_doors_before_kill: 
+3 formation_skip_before_kill: 0
+4 per_pull: 0,6,2,3,4,2,0,4,0
+5 door_cut_224824_after_kill: n/a
+5 first_at5572_enter_after_kill: n/a
+== Party-0-000000000008
+members: Kaylan,Clinton,Wymon,Walton,Barthilas
+roles: Kaylan=Tank,Clinton=Healer,Wymon=Dps,Walton=Dps,Barthilas=Dps
+entered: 2026-11-22 00:40:55Z  ashbury_kill: 2026-11-22 00:44:07Z
+1 rows_y_gt_2163_before_kill: 0
+1 at5572_enter_before_kill: 0
+2 door_cut_224824_before_kill (unit, via, path_type, n, max cut_y):
+   Barthilas | 0 | path | 4 | 1 | 2156.4
+   Kaylan | 0 | path | 4 | 3 | 2158.0
+2 door_cut_other_doors_before_kill: 
+3 formation_skip_before_kill: 0
+4 per_pull: 8,5,0,6,2,1,1,0
+5 door_cut_224824_after_kill: 0
+5 first_at5572_enter_after_kill: 2026-11-22 00:44:36
+== Party-0-000000000009
+members: Daniel,Daician,Nelson,Tanner,Caleb
+roles: Daniel=Tank,Daician=Healer,Nelson=Dps,Tanner=Dps,Caleb=Dps
+entered: 2026-11-22 00:40:55Z  ashbury_kill: 2026-11-22 00:43:16Z
+1 rows_y_gt_2163_before_kill: 0
+1 at5572_enter_before_kill: 0
+2 door_cut_224824_before_kill (unit, via, path_type, n, max cut_y):
+   Daniel | 0 | path | 4 | 4 | 2158.0
+2 door_cut_other_doors_before_kill: 
+3 formation_skip_before_kill: 0
+4 per_pull: 4,0,3,6,1,3,3,2
+5 door_cut_224824_after_kill: 0
+5 first_at5572_enter_after_kill: 2026-11-22 00:43:26
+== Party-0-00000000000A
+members: Elgar,Lars,Keifer,Sebastian,Dallin
+roles: Elgar=Tank,Lars=Healer,Keifer=Dps,Sebastian=Dps,Dallin=Dps
+entered: 2026-11-22 00:40:55Z  ashbury_kill: 2026-11-22 00:43:38Z
+1 rows_y_gt_2163_before_kill: 0
+1 at5572_enter_before_kill: 0
+2 door_cut_224824_before_kill (unit, via, path_type, n, max cut_y):
+   Dallin | 0 | path | 4 | 1 | 2156.6
+   Elgar | 0 | path | 4 | 7 | 2158.0
+2 door_cut_other_doors_before_kill: 
+3 formation_skip_before_kill: 0
+4 per_pull: 6,1,0,7,5,2,2,0
+5 door_cut_224824_after_kill: 0
+5 first_at5572_enter_after_kill: 2026-11-22 00:43:49

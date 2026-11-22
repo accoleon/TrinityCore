@@ -1,0 +1,83 @@
+== Party-0-000000000006  span 30.9 min
+-- guide steps done (step action npc minutes)
+2 objective - 3.1;3 kill Baron Ashbury 3.1;5 objective - 5.7;6 objective - 8.1;7 kill Baron Silverlaine 8.1;8 objective - 8.8;10 kill Commander Springvale 11.2;11 objective - 13.7;14 objective - 20.6;15 objective - 22.5;16 kill Lord Walden 22.5;18 objective - 22.9;19 objective - 24.1;20 objective - 25.9;
+-- steps failed other than quest rows (step npc reason count first-minute)
+9 - no_progress 1 10.0;12 - no_progress 1 14.8;21 Lord Godfrey no_progress 1 26.9;
+-- boss kills (name minute)
+Baron Ashbury 3.0;Baron Silverlaine 7.3;Commander Springvale 11.1;Lord Walden 22.4;
+-- pulls: count, pack sizes in order, kills
+50 2,4,1,1,1,1,2,1,2,2,1,2,6,1,1,1,1,1,4,1,1,1,4,4,1,1,4,3,1,1,1,1,2,1,1,1,1,1,1,7,1,1,5,5,6,2,3,4,3,3
+kills 117
+-- run end
+-- per pull before Ashbury: 0,6,2,6,1,0,2,2,1,2,0
+== Party-0-000000000006 members [74, 79, 84, 85, 86]
+   to Ashbury:   3.0 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+               damage taken 650 (215/min) done 20801 (6892/min) heal 0 | member fight ends {'evade': 2, 'won': 57}
+    whole run:  31.0 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+               damage taken 24767 (799/min) done 105707 (3410/min) heal 23306 | member fight ends {'evade': 2, 'won': 283}
+== Party-0-000000000007  span 30.9 min
+-- guide steps done (step action npc minutes)
+
+-- steps failed other than quest rows (step npc reason count first-minute)
+
+-- boss kills (name minute)
+
+-- pulls: count, pack sizes in order, kills
+9 1,4,1,4,3,3,1,7,2
+kills 18
+-- run end
+-- per pull before Ashbury: 0,6,2,3,4,2,0,4,0
+== Party-0-000000000007 members [75, 80, 87, 88, 89]
+   to Ashbury:  31.0 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+               damage taken 391 (13/min) done 4870 (157/min) heal 0 | member fight ends {'won': 29}
+== Party-0-000000000008  span 31.0 min
+-- guide steps done (step action npc minutes)
+2 objective - 4.3;3 kill Baron Ashbury 4.3;5 objective - 6.8;6 objective - 9.5;7 kill Baron Silverlaine 9.5;8 objective - 10.1;10 kill Commander Springvale 12.8;11 objective - 13.7;12 objective - 14.3;14 objective - 19.6;
+-- steps failed other than quest rows (step npc reason count first-minute)
+9 - no_progress 1 11.3;15 - no_progress 1 20.6;16 Lord Walden no_progress 1 21.6;18 - no_progress 1 22.6;19 - no_progress 1 23.6;20 - no_progress 1 24.6;21 Lord Godfrey no_progress 1 25.6;
+-- boss kills (name minute)
+Baron Ashbury 3.2;Baron Silverlaine 8.6;Commander Springvale 12.7;
+-- pulls: count, pack sizes in order, kills
+45 2,5,1,6,1,2,1,1,1,2,2,1,1,1,5,4,1,7,1,1,4,1,5,4,1,1,4,1,2,1,4,1,3,1,3,1,1,1,5,1,1,6,1,4,3
+kills 107
+-- run end
+-- per pull before Ashbury: 8,5,0,6,2,1,1,0
+== Party-0-000000000008 members [76, 81, 90, 91, 92]
+   to Ashbury:   3.2 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+               damage taken 4544 (1422/min) done 23106 (7230/min) heal 4460 | member fight ends {'won': 43}
+    whole run:  31.0 min | deaths 2 wipes 0 attackers-at-death [4, 5] killers {'Dread Scryer': 1, 'Dark Creeper': 1}
+               damage taken 39571 (1276/min) done 124161 (4004/min) heal 45477 | member fight ends {'won': 262, 'died': 2, 'evade': 5}
+== Party-0-000000000009  span 30.9 min
+-- guide steps done (step action npc minutes)
+2 objective - 2.4;3 kill Baron Ashbury 2.4;5 objective - 5.3;6 objective - 7.4;7 kill Baron Silverlaine 7.4;8 objective - 8.1;10 kill Commander Springvale 10.4;11 objective - 11.7;12 objective - 12.3;14 objective - 17.8;15 objective - 20.0;16 kill Lord Walden 20.0;18 objective - 21.3;19 objective - 22.4;20 objective - 23.3;
+-- steps failed other than quest rows (step npc reason count first-minute)
+9 - no_progress 1 9.3;21 Lord Godfrey no_progress 1 24.3;
+-- boss kills (name minute)
+Baron Ashbury 2.3;Baron Silverlaine 6.8;Commander Springvale 10.4;Lord Walden 19.4;
+-- pulls: count, pack sizes in order, kills
+45 2,1,2,1,1,1,2,3,1,2,1,2,1,1,4,1,7,1,5,1,4,1,5,1,4,3,1,1,1,1,1,1,7,1,1,2,1,4,2,3,4,3,3,2,5
+kills 117
+-- run end
+-- per pull before Ashbury: 4,0,3,6,1,3,3,2
+== Party-0-000000000009 members [77, 82, 93, 94, 95]
+   to Ashbury:   2.3 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+               damage taken 797 (340/min) done 20367 (8686/min) heal 1380 | member fight ends {'evade': 2, 'won': 44}
+    whole run:  31.0 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+               damage taken 24622 (794/min) done 100159 (3230/min) heal 26655 | member fight ends {'evade': 2, 'won': 236}
+== Party-0-00000000000A  span 30.2 min
+-- guide steps done (step action npc minutes)
+2 objective - 1.9;3 kill Baron Ashbury 2.8;5 objective - 5.3;6 objective - 7.3;7 kill Baron Silverlaine 7.3;8 objective - 8.6;10 kill Commander Springvale 11.4;11 objective - 12.8;12 objective - 13.4;14 objective - 17.9;15 objective - 18.9;16 kill Lord Walden 18.9;18 objective - 19.4;19 objective - 20.6;20 objective - 22.7;
+-- steps failed other than quest rows (step npc reason count first-minute)
+9 - no_progress 1 9.8;21 Lord Godfrey no_progress 1 23.7;
+-- boss kills (name minute)
+Baron Ashbury 2.7;Baron Silverlaine 7.2;Commander Springvale 11.3;Lord Walden 18.9;
+-- pulls: count, pack sizes in order, kills
+47 4,1,1,2,1,2,2,1,1,5,2,1,4,1,1,1,1,4,1,1,3,1,5,1,6,1,1,2,1,2,1,1,1,1,1,1,7,1,1,1,1,4,4,3,3,1,2
+kills 117
+-- run end
+-- per pull before Ashbury: 6,1,0,7,5,2,2,0
+== Party-0-00000000000A members [78, 83, 96, 97, 98]
+   to Ashbury:   2.7 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+               damage taken 3108 (1143/min) done 48506 (17845/min) heal 8951 | member fight ends {'evade': 2, 'won': 38}
+    whole run:  31.0 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+               damage taken 41679 (1344/min) done 262106 (8453/min) heal 125125 | member fight ends {'evade': 2, 'won': 256}

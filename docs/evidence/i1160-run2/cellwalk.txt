@@ -1,0 +1,9 @@
+# Cell Door 224816 (entry 18935, (-244.14, 2134.41, 81.06), DB state 1) client walk, slice-i1160c (bots tip binary),
+# character Rayna (.gm on, .cheat god on), fresh Shadowfang Keep instance. Autorun (Num_Lock) from a .go xyz start;
+# positions are the server's record of the client's own movement (saveall + characters row): UnitPosition and
+# C_Map.GetPlayerMapPosition answer nil inside an instance (.wth eval req=2 / req=4 replies), so .wth cannot read it.
+# cellwalk.sh <label> "<x y z map o>" <seconds>
+east (o 0, 4 s):           start -250 2133.3 81.18 0     end -244.21 2136.75 81.18 0     (slid 3.45 yd north along the door plane, stopped)
+toward-target (o 0.562, 4 s): start -250 2133.3 81.18 0.56  end -244.21 2136.95 81.18 0.56  (stopped at x -244.21)
+north-of-door-east (o 0, 3 s): start -247 2138.5 81.18 0    end -243.38 2139.15 81.18 0     (wall of the passage's north end)
+verdict: the client collides at x ~ -244.2 on the bots' line y 2133.3 and on the line toward (-234.6, 2143.0, 87.9); the cut on 224816 is not a false positive.
