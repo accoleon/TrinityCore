@@ -1295,6 +1295,26 @@ namespace
         return targets;
     }
 
+    /// The creature entries an item spell's own target selection accepts: an effect's `conditions`
+    /// (CONDITION_OBJECT_ENTRY_GUID on a unit) name where the item works (51769 Emblazon Runeblade ->
+    /// 28481 Runeforge; 79436 Wake Harvest Golem -> 42381; 65455 Nature's Fury -> 2002-2005), whatever the
+    /// effect's target type.
+    std::vector<uint32> SpellConditionCreatureEntries(SpellInfo const* spellInfo)
+    {
+        std::vector<uint32> entries;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if (!effect.IsEffect() || !effect.ImplicitTargetConditions)
+                continue;
+            for (Condition const& condition : *effect.ImplicitTargetConditions)
+                if (condition.ConditionType == CONDITION_OBJECT_ENTRY_GUID && condition.ConditionValue1 == TYPEID_UNIT
+                    && condition.ConditionValue2 && !condition.NegativeCondition
+                    && std::find(entries.begin(), entries.end(), condition.ConditionValue2) == entries.end())
+                    entries.push_back(condition.ConditionValue2);
+        }
+        return entries;
+    }
+
     /// Item 1168: FindNearestOfEntries (alive, any faction) skipping the creatures in \a skip - the ones this step's item
     /// use already landed on.
     Creature* FindNearestOfEntriesExcept(Player* bot, std::vector<uint32> const& entries, float range, std::set<ObjectGuid> const* skip)
@@ -18478,20 +18498,8 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     if (SpellReagentsMissing(bot, item, spellInfo))
         return false;           // item 1021: the spell's reagents are still being collected
 
-    // The creature entries the spell's own target selection accepts: an effect's `conditions`
-    // (CONDITION_OBJECT_ENTRY_GUID on a unit) name where the item works (51769 Emblazon Runeblade ->
-    // 28481 Runeforge; 79436 Wake Harvest Golem -> 42381), whatever the effect's target type.
-    std::vector<uint32> entries;
-    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
-    {
-        if (!effect.IsEffect() || !effect.ImplicitTargetConditions)
-            continue;
-        for (Condition const& condition : *effect.ImplicitTargetConditions)
-            if (condition.ConditionType == CONDITION_OBJECT_ENTRY_GUID && condition.ConditionValue1 == TYPEID_UNIT
-                && condition.ConditionValue2 && !condition.NegativeCondition
-                && std::find(entries.begin(), entries.end(), condition.ConditionValue2) == entries.end())
-                entries.push_back(condition.ConditionValue2);
-    }
+    // The creature entries the spell's own target selection accepts (its conditions).
+    std::vector<uint32> entries = SpellConditionCreatureEntries(spellInfo);
     // Item 893: no condition names a creature, but the spell summons the open objective's own creature
     // and that summon's SmartAI acts on creatures in range (57991 Westfall Stew -> 79450 summons 42617,
     // whose "just summoned" rows set data on the homeless within 8 yd; each one that eats credits 42617).
@@ -20922,6 +20930,18 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         || step->Action == BotGuideAction::Click || step->Action == BotGuideAction::Talk
         || step->Action == BotGuideAction::Target))
         hints.Protected.push_back(step->NpcId);
+    // Item 1168: a `use` row without a creature whose item spell's conditions name the creatures it works on
+    // (46716 Ireroot Seeds -> 65455 -> the 2002-2005 sprites of quest 13946): those are the step's own targets too,
+    // not trash for the layer to pull - the step's every tick went to fighting them and none to the seeds.
+    // An attacker among them is still fought.
+    if (step && step->Action == BotGuideAction::Use && !step->NpcId && step->ItemId && hints.QuestId
+        && bot->GetQuestStatus(hints.QuestId) == QUEST_STATUS_INCOMPLETE)
+        if (Item* const item = FindUsableQuestItem(bot, step->ItemId); item && item->GetEntry() == step->ItemId)
+            if (uint32 const spellId = GetItemOnUseSpell(item))
+                if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
+                    for (uint32 entry : SpellConditionCreatureEntries(spellInfo))
+                        if (std::find(hints.Protected.begin(), hints.Protected.end(), entry) == hints.Protected.end())
+                            hints.Protected.push_back(entry);
     hints.EventActors = ScriptedEventActorEntries(bot, state, step);
     hints.HoldPosition = (step && step->HasScriptedEvent() && state.EventStep == step->Order && state.EventPhase == 1)
         || bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
