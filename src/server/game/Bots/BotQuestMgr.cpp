@@ -18616,6 +18616,52 @@ bool BotQuestMgr::UseVehicleRowSpell(Player* bot, State& state, BotGuideStep con
         return true;
     }
 
+    // The creature the spell summons (its own SPELL_EFFECT_SUMMON, or one of the spell it triggers or force-casts):
+    // Horseman's Call 52362 force-casts Call Salanar 52363 on the rider, which summons Salanar the Horseman 28788 in
+    // front of him; that Salanar credits 12687 for a vehicle charmed by the player within 5 yd of him. Once summoned
+    // for this bot it is driven up to, as the player rides up to him.
+    std::vector<uint32> summoned;
+    auto addSummons = [&](SpellInfo const* info, auto const& self, uint32 depth) -> void
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (effect.Effect == SPELL_EFFECT_SUMMON && effect.MiscValue > 0)
+                summoned.push_back(uint32(effect.MiscValue));
+            else if (depth < 2 && effect.TriggerSpell && (effect.Effect == SPELL_EFFECT_FORCE_CAST || effect.Effect == SPELL_EFFECT_TRIGGER_SPELL
+                || effect.Effect == SPELL_EFFECT_FORCE_CAST_WITH_VALUE || effect.Effect == SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE))
+                if (SpellInfo const* next = sSpellMgr->GetSpellInfo(effect.TriggerSpell, vehicle->GetMap()->GetDifficultyID()))
+                    self(next, self, depth + 1);
+        }
+    };
+    addSummons(spellInfo, addSummons, 0);
+    Creature* summon = nullptr;
+    for (uint32 entry : summoned)
+    {
+        std::list<Creature*> found;
+        vehicle->GetCreatureListWithEntryInGrid(found, entry, 60.0f);
+        for (Creature* candidate : found)
+            if (candidate->IsAlive() && candidate->IsSummon()
+                && (candidate->ToTempSummon()->GetSummonerGUID() == bot->GetGUID() || candidate->ToTempSummon()->GetSummonerGUID() == vehicle->GetGUID())
+                && (!summon || vehicle->GetExactDist2d(candidate) < vehicle->GetExactDist2d(summon)))
+                summon = candidate;
+    }
+    if (summon && vehicle->GetExactDist2d(summon) > 2.5f)
+    {
+        if (!state.HasMoveTarget || std::fabs(state.MoveX - summon->GetPositionX()) > 1.0f || std::fabs(state.MoveY - summon->GetPositionY()) > 1.0f
+            || vehicle->movespline->Finalized())
+        {
+            state.HasMoveTarget = true;
+            state.MoveX = summon->GetPositionX();
+            state.MoveY = summon->GetPositionY();
+            state.MoveZ = summon->GetPositionZ();
+            vehicle->GetMotionMaster()->MovePoint(0, state.MoveX, state.MoveY, state.MoveZ, true);
+            InteractEv("ride", bot, state, summon->GetEntry(), summon->GetGUID(), questId, "approach_summon")
+                .UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).Real("yd", vehicle->GetExactDist2d(summon)).Emit();
+        }
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
     // In place: stop, cast when the spell is ready, and hold seated while the quest's credit comes.
     if (state.HasMoveTarget && vehicle->isMoving())
         vehicle->StopMoving();
