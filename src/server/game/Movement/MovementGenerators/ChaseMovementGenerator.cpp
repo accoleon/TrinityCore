@@ -80,6 +80,7 @@ bool ChaseMovementGenerator::Initialize(Unit* /*owner*/)
 
     _path = nullptr;
     _lastTargetPosition.reset();
+    ResetShortPath(0.0f);
     return true;
 }
 
@@ -123,6 +124,33 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
         if (cOwner->IsIgnoringChaseRange())
             minRange = minTarget = maxRange = maxTarget = 0.0f;
 
+    // Item 1160: a creature on a short path (it ends before the victim) that stands out of reach without closing in.
+    bool stalled = false;
+    if (Creature* cOwner = owner->ToCreature(); cOwner && _shortPath)
+    {
+        float const dist = owner->GetExactDist(target);
+        bool const inReach = owner->IsWithinMeleeRange(target) || PositionOkay(owner, target, {}, maxRange, {});
+        bool const standing = !owner->HasUnitState(UNIT_STATE_CHASE_MOVE) || owner->movespline->Finalized();
+        if (inReach || dist < _shortBestDist - SHORT_PATH_PROGRESS_YD)
+        {
+            _shortStallMs = 0;
+            _shortBestDist = dist;
+        }
+        else if (standing)
+            _shortStallMs += diff;
+        stalled = _shortStallMs >= SHORT_PATH_STALL_MS;
+        if (stalled)
+        {
+            cOwner->SetCannotReachTarget(true);
+            if (!_shortReported)
+            {
+                _shortReported = true;
+                if (Player const* bot = BotDoorRows::AsBot(target))
+                    BotDoorRows::Unreachable(bot, cOwner, _shortPathType, _shortDoorSpawn, dist, _shortStallMs);
+            }
+        }
+    }
+
     // periodically check if we're already in the expected range...
     _rangeCheckTimer.Update(diff);
     if (_rangeCheckTimer.Passed())
@@ -134,6 +162,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
             _path = nullptr;
             if (Creature* cOwner = owner->ToCreature())
                 cOwner->SetCannotReachTarget(false);
+            ResetShortPath(owner->GetExactDist(target));
             owner->StopMoving();
             owner->SetInFront(target);
             DoMovementInform(owner, target);
@@ -147,7 +176,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
         RemoveFlag(MOVEMENTGENERATOR_FLAG_INFORM_ENABLED);
         _path = nullptr;
         if (Creature* cOwner = owner->ToCreature())
-            cOwner->SetCannotReachTarget(false);
+            cOwner->SetCannotReachTarget(stalled);
         owner->ClearUnitState(UNIT_STATE_CHASE_MOVE);
         owner->SetInFront(target);
         DoMovementInform(owner, target);
@@ -226,8 +255,24 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
             if (shortenPath)
                 _path->ShortenPathUntilDist(PositionToVector3(target->GetPosition()), maxTarget);
 
+            // Item 1160: a path that ends short of the victim is watched for a stall; a full one clears the watch.
             if (cOwner)
-                cOwner->SetCannotReachTarget(false);
+            {
+                bool const shortPath = (_path->GetPathType() & PATHFIND_INCOMPLETE) || _path->GetDoorCut().Cut;
+                if (!shortPath)
+                    ResetShortPath(owner->GetExactDist(target));
+                else if (!_shortPath)
+                {
+                    ResetShortPath(owner->GetExactDist(target));
+                    _shortPath = true;
+                }
+                if (shortPath)
+                {
+                    _shortPathType = uint32(_path->GetPathType());
+                    _shortDoorSpawn = _path->GetDoorCut().Cut ? _path->GetDoorCut().DoorSpawnId : 0;
+                }
+                cOwner->SetCannotReachTarget(stalled && shortPath);
+            }
 
             bool walk = false;
             if (cOwner && !cOwner->IsPet())
@@ -258,6 +303,16 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
 
     // and then, finally, we're done for the tick
     return true;
+}
+
+void ChaseMovementGenerator::ResetShortPath(float dist)
+{
+    _shortPath = false;
+    _shortPathType = 0;
+    _shortDoorSpawn = 0;
+    _shortStallMs = 0;
+    _shortBestDist = dist;
+    _shortReported = false;
 }
 
 void ChaseMovementGenerator::Deactivate(Unit* owner)

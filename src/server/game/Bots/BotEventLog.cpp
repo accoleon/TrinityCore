@@ -898,3 +898,29 @@ int BotDoorRows::CutBotPoint(Player const* bot, float& x, float& y, float& z, ch
     }
     return result;
 }
+
+void BotDoorRows::Unreachable(Player const* bot, Creature const* creature, uint32 pathType, uint64 doorSpawnId, float dist, uint32 stallMs)
+{
+    if (!bot || !creature || !sBotEventLog->Enabled())
+        return;
+    if (!DoorRowDue(creature->GetGUID(), doorSpawnId | (uint64(1) << 62), bot->GetGUID().GetCounter()))
+        return;
+    BotEvent("Combat", "target", "unreachable").Bot(bot).Str("unit", creature->GetGUID().ToString()).UInt("entry", creature->GetEntry())
+        .Str("name", creature->GetName()).UInt("spawn_id", creature->GetSpawnId()).UInt("path_type", pathType).UInt("door_spawn", doorSpawnId)
+        .Real("dist", dist).UInt("stall_ms", stallMs)
+        .Real("unit_x", creature->GetPositionX()).Real("unit_y", creature->GetPositionY()).Real("unit_z", creature->GetPositionZ()).Emit();
+}
+
+void BotDoorRows::Around(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry, uint32 pathType,
+    float endX, float endY, float endZ)
+{
+    if (!bot || !mover || !sBotEventLog->Enabled())
+        return;
+    if (!DoorRowDue(mover->GetGUID(), doorSpawnId | (uint64(3) << 61), bot->GetGUID().GetCounter()))
+        return;
+    Creature const* const creature = mover->ToCreature();
+    BotEvent("Travel", "door", "around").Bot(bot).Str("unit", mover->GetGUID().ToString()).UInt("entry", creature ? creature->GetEntry() : 0)
+        .Str("via", via).UInt("door_spawn", doorSpawnId).UInt("door_entry", doorEntry).UInt("path_type", pathType)
+        .Real("end_x", endX).Real("end_y", endY).Real("end_z", endZ)
+        .Real("unit_x", mover->GetPositionX()).Real("unit_y", mover->GetPositionY()).Real("unit_z", mover->GetPositionZ()).Emit();
+}

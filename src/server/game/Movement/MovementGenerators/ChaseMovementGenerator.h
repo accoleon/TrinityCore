@@ -58,6 +58,19 @@ class ChaseMovementGenerator : public MovementGenerator, public AbstractFollower
         TimeTracker _rangeCheckTimer;
         bool _movingTowards = true;
         bool _mutualChase = true;
+
+        // Item 1160: a creature whose path ends short of its victim (PATHFIND_INCOMPLETE, or cut before a closed door) and
+        // that stands out of attack reach without closing in for SHORT_PATH_STALL_MS is set cannot-reach, so the
+        // CREATURE_NOPATH_EVADE_TIME evade resets it as it does a NOPATH chase.
+        static constexpr uint32 SHORT_PATH_STALL_MS = 5000;
+        static constexpr float SHORT_PATH_PROGRESS_YD = 1.0f;
+        bool _shortPath = false;
+        uint32 _shortPathType = 0;
+        uint64 _shortDoorSpawn = 0;
+        uint32 _shortStallMs = 0;
+        float _shortBestDist = 0.0f;
+        bool _shortReported = false;
+        void ResetShortPath(float dist);
 };
 
 #endif
