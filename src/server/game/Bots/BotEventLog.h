@@ -232,6 +232,14 @@ namespace BotDoorRows
     /// assist because its path to \a bot is cut by the door.
     TC_GAME_API void FormationSkip(Player const* bot, Creature const* member, Creature const* leader, uint64 formationId,
         uint64 doorSpawnId, uint32 doorEntry);
+    /// Combat.target.unreachable on \a bot: \a creature chasing it on a path that ends short (type \a pathType; cut before
+    /// door \a doorSpawnId, 0 = none) stood out of reach without closing in for \a stallMs, and is set cannot-reach (its
+    /// evade follows CREATURE_NOPATH_EVADE_TIME later). Once per creature and bot per DOOR_ROW_MS.
+    TC_GAME_API void Unreachable(Player const* bot, Creature const* creature, uint32 pathType, uint64 doorSpawnId, float dist, uint32 stallMs);
+    /// Travel.door.around on \a bot: \a mover's path search met the crossing of closed door \a doorSpawnId and the path it
+    /// returned goes around it (type \a pathType, \a via path or chase).
+    TC_GAME_API void Around(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry, uint32 pathType,
+        float endX, float endY, float endZ);
     /// A bot's own move that skips PathGenerator (a raw spline, a straight point move; \a points starts where the bot
     /// starts) cut before the first closed door it crosses (PathGenerator::CutPointsAtClosedDoor), with a Travel.door.cut
     /// row on the bot. 0: no door crossed; 1: \a points now ends before the door; 2: nothing is left (do not move).
