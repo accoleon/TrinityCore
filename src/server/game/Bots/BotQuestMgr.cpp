@@ -420,6 +420,9 @@ namespace
     // every attempt pays the option's own price, so the retry is throttled instead
     // of running on all four action ticks a second.
     constexpr uint32 BOT_PAID_GOSSIP_RETRY_MS = 1000;
+    // Item 1167: a bound talk row's gossip pick that credited nothing at once is not repeated for this long - the NPC's
+    // answer to it is still on its way (the Death Knight Initiate 28406 turns hostile and attacks 5 s after the duel pick).
+    constexpr uint32 BOT_STEP_GOSSIP_ANSWER_MS = 7000;
     // A launch from a quest vehicle (Forsaken Catapult 36283's Launch 68659): the seat change, the eject at 1.5 s and the
     // jump at 2.5 s (spell_ioc_launch), then the flight - the bot holds that long before its next vehicle decision.
     constexpr uint32 BOT_VEHICLE_LAUNCH_HOLD_MS = 10000;
@@ -3716,18 +3719,31 @@ namespace
         return step.GossipOptionId != 0 || !step.GossipOptionText.empty();
     }
 
-    /// Item 1167: \a text without its leading and trailing whitespace.
-    std::string_view TrimGossipText(std::string_view text)
+    /// Item 1167: \a text as a gossip text match compares it: leading and trailing whitespace dropped and every internal
+    /// whitespace run collapsed to one space (Zygor's "I am ready, Highlord.  Let the siege of Light's Hope begin!" carries
+    /// a doubled space the core's OptionText does not).
+    std::string NormalizeGossipText(std::string_view text)
     {
-        constexpr std::string_view space = " \t\r\n";
-        size_t const first = text.find_first_not_of(space);
-        if (first == std::string_view::npos)
-            return {};
-        return text.substr(first, text.find_last_not_of(space) - first + 1);
+        std::string out;
+        out.reserve(text.size());
+        bool pendingSpace = false;
+        for (char c : text)
+        {
+            if (c == ' ' || c == '\t' || c == '\r' || c == '\n')
+            {
+                pendingSpace = !out.empty();
+                continue;
+            }
+            if (pendingSpace)
+                out.push_back(' ');
+            pendingSpace = false;
+            out.push_back(c);
+        }
+        return out;
     }
 
     /// Item 761 / 1167: the option of \a menu with GossipOptionID \a gossipOptionId, else the one whose OptionText equals
-    /// \a text (case-insensitive, surrounding whitespace trimmed). This world DB's gossip_menu_option rows mostly carry
+    /// \a text (case-insensitive, after NormalizeGossipText on both). This world DB's gossip_menu_option rows mostly carry
     /// negative placeholder GossipOptionIDs, not the retail ids Zygor's `|gossip N` names, so the text is the match that
     /// holds there. \a pickedBy gets "step_gossip_id" or "step_gossip_text"; nullptr when neither matches.
     GossipMenuItem const* FindGossipOptionByIdOrText(GossipMenu const& menu, int32 gossipOptionId, std::string_view text,
@@ -3740,11 +3756,11 @@ namespace
                     *pickedBy = "step_gossip_id";
                 return item;
             }
-        std::string_view const wanted = TrimGossipText(text);
+        std::string const wanted = NormalizeGossipText(text);
         if (wanted.empty())
             return nullptr;
         for (GossipMenuItem const& item : menu.GetMenuItems())
-            if (StringEqualI(TrimGossipText(item.OptionText), wanted))
+            if (StringEqualI(NormalizeGossipText(item.OptionText), wanted))
             {
                 if (pickedBy)
                     *pickedBy = "step_gossip_text";
@@ -3767,14 +3783,14 @@ namespace
     /// the option opens the ChromieTime interaction a client answers with its timeline).
     bool IsChromieTimeGossipOption(uint32 npcEntry, int32 gossipOptionId, std::string_view gossipOptionText = {})
     {
-        std::string_view const wanted = TrimGossipText(gossipOptionText);
+        std::string const wanted = NormalizeGossipText(gossipOptionText);
         CreatureTemplate const* tmpl = (gossipOptionId || !wanted.empty()) ? sObjectMgr->GetCreatureTemplate(npcEntry) : nullptr;
         if (!tmpl)
             return false;
         for (uint32 menuId : tmpl->GossipMenuIds)
             for (auto const& [menu, item] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
                 if (item.OptionNpc == GossipOptionNpc::ChromieTimeNpc && ((gossipOptionId && item.GossipOptionID == gossipOptionId)
-                    || (!wanted.empty() && StringEqualI(TrimGossipText(item.OptionText), wanted))))
+                    || (!wanted.empty() && StringEqualI(NormalizeGossipText(item.OptionText), wanted))))
                     return true;
         return false;
     }
@@ -3853,7 +3869,7 @@ namespace
     /// names none or the open menu does not offer it (the use's own effect is then all the click does).
     bool SelectGameObjectGossipOption(Player* bot, GameObject* go, int32 gossipOptionId, uint32 questId, std::string_view gossipOptionText = {})
     {
-        if (!bot || !go || (!gossipOptionId && TrimGossipText(gossipOptionText).empty()))
+        if (!bot || !go || (!gossipOptionId && NormalizeGossipText(gossipOptionText).empty()))
             return false;
         GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
         uint32 const menuId = menu.GetMenuId();
@@ -9012,6 +9028,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.PaidGossipAttempts = 0;
     state.LastPaidGossipMs = 0;
     state.StepGossipTotal = -1;
+    state.StepGossipAnswerMs = 0;
     state.GoUseBefore = -1;
     state.GoUseEntry = 0;
     state.CastBefore = -1;
@@ -14243,6 +14260,14 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
             + " given up (" + std::to_string(state.PaidGossipAttempts) + " attempt(s))");
         return false;
     }
+    // Item 1167: the last pick credited nothing at once; what it started (a duel's countdown) is still answering.
+    if (state.StepGossipAnswerMs && getMSTimeDiff(state.StepGossipAnswerMs, getMSTime()) < BOT_STEP_GOSSIP_ANSWER_MS)
+    {
+        DiagStep(bot, state, "scripted gossip of npc " + std::to_string(step.NpcId) + " for quest " + std::to_string(questId)
+            + ": waiting for the NPC's answer to the last pick");
+        return true;
+    }
+    state.StepGossipAnswerMs = 0;
 
     // A SmartAI NPC's gossip-select rows name its option; a C++-scripted one (item 761) is picked by the step's
     // `|gossip N` (blank: the match below finds nothing and says so).
@@ -14324,6 +14349,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     state.LastInteractNpcId = npc->GetEntry();
     {
         int32 const afterBound = GetQuestObjectiveTotal(bot, questId);
+        state.StepGossipAnswerMs = afterBound != before ? 0 : now;
         InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, afterBound != before ? "credited" : "credits_nothing")
             .Str("kind", "bound_step").UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", pickedOptionId)
             .Str("picked_by", pickedBy).Str("option_text", text)
@@ -15531,6 +15557,30 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // 42417): one still immune is waited for, never "credited" or reported as interaction_no_credit.
         if (step.HasScriptedEvent())
             return;
+        // Item 1167: a bound kill row naming the creature its group's talk row picks a gossip option of: the pick is what
+        // turns it (the Death Knight Initiate 28406's duel; its credit spell 52994 gives 29025 at the end of the fight, so
+        // the compiler names the caster). Friendly until then, it is the talk row's to start and the target layer's to
+        // fight once it attacks: the row holds and the group's other rows act, instead of failing as a no-credit talk.
+        if (step.Bound && questId && state.Route)
+        {
+            uint32 first = 0, end = 0;
+            BoundGroupRange(state, state.Step, first, end);
+            bool talkRowStartsIt = false;
+            for (uint32 i = first; i < end && !talkRowStartsIt; ++i)
+            {
+                BotGuideStep const& row = state.Route->Steps[i];
+                talkRowStartsIt = i != state.Step && row.Action == BotGuideAction::Talk && StepNamesGossipOption(row)
+                    && (row.NpcId == target->GetEntry()
+                        || std::find(row.TargetIds.begin(), row.TargetIds.end(), target->GetEntry()) != row.TargetIds.end());
+            }
+            if (talkRowStartsIt)
+            {
+                DiagStep(bot, state, "bound kill row: '" + target->GetName() + "' (entry " + std::to_string(target->GetEntry())
+                    + ") is friendly until its group's talk row picks its gossip option; the talk row acts");
+                HoldBoundRow(bot, state, step, questId, target->GetEntry(), /*walkToPoint*/ false);
+                return;
+            }
+        }
         if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
             && !IsQuestStarterCreature(questId, target->GetEntry())
             && !IsQuestEnderCreature(questId, target->GetEntry()))

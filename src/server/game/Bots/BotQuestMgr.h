@@ -651,6 +651,9 @@ private:
         // CreditStepQuestSmartGossip: the quest's objective total at its last pick; a pick after the total grew
         // starts the attempt count over (the cap counts picks that credited nothing). -1 = none yet. Cleared by Advance.
         int32 StepGossipTotal = -1;
+        // Item 1167: when CreditStepQuestSmartGossip's last pick credited nothing at once (0 = none): the pick is not repeated
+        // for BOT_STEP_GOSSIP_ANSWER_MS while what it started answers. Cleared by Advance.
+        uint32 StepGossipAnswerMs = 0;
 
         // A step-point gameobject use in flight (roadmap item 506): the objective
         // total before the use (-1 = none), the object's entry and the use time.
