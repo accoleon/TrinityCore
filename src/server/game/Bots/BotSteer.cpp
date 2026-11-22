@@ -237,6 +237,23 @@ namespace
             || why == BotWalkValidator::Reason::StepUp;
     }
 
+    // Item 1164: a walk escape launches its candidate past the ray refusal, and the walk validator stops at that first
+    // refusal: nothing judged the rest of the path. An INCOMPLETE path whose end polygon is another floor's (the roof of
+    // Lion's Rest's hall over the street, 53 yd above it) ends in a straight segment from the start polygon's last corner
+    // up to that floor; Walkable's grade check takes a last segment up to WALKABLE_GRADE (70 degrees), so from 19 yd away
+    // that line passed, and the escaped leg (its surface line refused, MovePoint to the target) carried a walking bot up
+    // through the air to the target. An escape launches only a path whose every segment climbs or drops no steeper than
+    // the client's walkable slope (tan 50 degrees) plus a step-up.
+    constexpr float ESCAPE_GRADE = 1.1917536f;  // tan 50 deg, the client's steepest walkable facet (BotWalkValidator)
+    constexpr float ESCAPE_STEP_YD = 1.0f;      // a player's step-up
+    bool EscapeClimbOk(Movement::PointsArray const& pts)
+    {
+        for (size_t i = 1; i < pts.size(); ++i)
+            if (std::fabs(pts[i].z - pts[i - 1].z) > std::hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) * ESCAPE_GRADE + ESCAPE_STEP_YD)
+                return false;
+        return true;
+    }
+
     // Per-bot walk_reject event throttle (under StateLock).
     std::unordered_map<ObjectGuid, uint32> WalkRejectEmitMs;
     constexpr uint32 WALK_REJECT_EMIT_MS = 1000;
@@ -268,7 +285,7 @@ namespace
             if (tally.Judged == 1)
                 tally.FirstRayRefused = true;
         }
-        bool const escape = ray && tally.Judged == 1 && tally.AllowEscape && !tally.Escaped;
+        bool const escape = ray && tally.Judged == 1 && tally.AllowEscape && !tally.Escaped && EscapeClimbOk(pts);
         bool const enforce = mode == BotWalkValidator::Mode::Enforce && !escape;
         if (tries)
             *tries += Trinity::StringFormat(" walk:{}:{}@{}", candidate, BotWalkValidator::ReasonName(r.Why), r.Segment);
@@ -939,6 +956,186 @@ namespace
             flare.z = std::max(z, floor > INVALID_HEIGHT ? floor : z) + AIR_UNDER_YD;
         }
         return true;
+    }
+}
+
+namespace
+{
+    // Item 1164: a bot standing on a floor the navmesh has no polygon on (the indoor floor of Lion's Rest's hall in
+    // Stormwind, wmo group 27400 at z 115.5, whose nearest polygon is the hall floor 17.5 yd below) gets no walk: every
+    // navmesh path starts at that polygon under the floor (FARFROMPOLY_START) and the walk validator refuses it
+    // below_ground, the flight leg refuses a start inside a building, and no mount is allowed indoors. A player there walks
+    // the floor itself: along it to where the navmesh is, or to its edge and down a drop he survives. When every candidate
+    // was refused and no polygon lies within FLOOR_EXIT_OFF_BOX_YD x FLOOR_EXIT_OFF_VERT_YD of the bot, the floor is walked
+    // along FLOOR_EXIT_BEARINGS bearings (the target's first, then alternately either side of it), each judged by the walk
+    // validator on the probed ground (FollowGround) up to FLOOR_EXIT_REACH_YD. A bearing's walked part is searched every
+    // FLOOR_EXIT_SAMPLE_YD for a point on the navmesh (a polygon within FLOOR_EXIT_ON_BOX_YD x FLOOR_EXIT_ON_VERT_YD); a
+    // bearing that ends at a ledge (the validator's Fall) gives a drop of at most FLOOR_EXIT_DROP_MAX_YD whose landing is
+    // on the navmesh, or lies FLOOR_EXIT_GAIN_YD nearer a polygon than the bot does (the next call walks on from there). The
+    // first point on the navmesh in bearing order is walked, else the landing nearest a polygon; the leg is an away leg
+    // (Issue::AwayLeg) for the walk watchdogs. A bot on the navmesh, or with any accepted candidate, never reaches this.
+    constexpr float FLOOR_EXIT_OFF_BOX_YD = 3.0f;
+    constexpr float FLOOR_EXIT_OFF_VERT_YD = 5.0f;
+    constexpr float FLOOR_EXIT_ON_BOX_YD = 1.5f;
+    constexpr float FLOOR_EXIT_ON_VERT_YD = 2.0f;
+    constexpr uint32 FLOOR_EXIT_BEARINGS = 16;
+    constexpr float FLOOR_EXIT_REACH_YD = 40.0f;
+    constexpr float FLOOR_EXIT_SAMPLE_YD = 2.0f;
+    // A player's fall takes damage from 14.57 yd (Player::HandleFall); the drop stays under it.
+    constexpr float FLOOR_EXIT_DROP_MAX_YD = 12.0f;
+    constexpr float FLOOR_EXIT_GAIN_YD = 2.0f;
+    constexpr float FLOOR_EXIT_LAND_PAST_YD = 0.5f;  // the landing is taken this far past the ledge (clear of its edge)
+    constexpr float FLOOR_EXIT_NO_POLY_YD = 1000.0f; // the polygon distance of a point with none in the search box
+    constexpr uint32 FLOOR_EXIT_RETRY_MS = 10000;    // a refused plan is not searched again sooner at the same spot
+    constexpr float FLOOR_EXIT_RETRY_YD = 2.0f;
+
+    struct FloorExitRefusal
+    {
+        uint32 MapId = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        uint32 UntilMs = 0;
+    };
+    std::unordered_map<ObjectGuid, FloorExitRefusal> FloorExitRefusals;   // under StateLock
+
+    struct FloorExitPlan
+    {
+        Movement::PointsArray Path;     // the spline: the bot, the floor walk, and for a drop the ledge, over it, the landing
+        char const* Kind = "";          // `walk` (a point on the navmesh on the floor) or `drop`
+        bool OnMesh = false;            // the leg ends on the navmesh
+        float PolyDist = FLOOR_EXIT_NO_POLY_YD;     // the leg end's distance to its nearest polygon
+        int32 BearingDeg = 0;           // the bearing walked, relative to the target's
+        float DropYd = 0.0f;
+    };
+
+    // The distance from (x, y, z) to the nearest polygon, growing box 3/10/25 yd (25 yd vertical); FLOOR_EXIT_NO_POLY_YD
+    // when none.
+    float FloorExitPolyDist(dtNavMeshQuery const* query, float x, float y, float z)
+    {
+        BotSteer::PolyHit const hit = BotSteer::NearestPoly(query, x, y, z, { 3.0f, 10.0f, 25.0f }, 25.0f);
+        return hit.Found ? hit.Dist : FLOOR_EXIT_NO_POLY_YD;
+    }
+
+    bool FloorExitOnMesh(dtNavMeshQuery const* query, float x, float y, float z)
+    {
+        return BotSteer::NearestPoly(query, x, y, z, { FLOOR_EXIT_ON_BOX_YD }, FLOOR_EXIT_ON_VERT_YD).Found;
+    }
+
+    // The bot stands off the navmesh: no polygon within FLOOR_EXIT_OFF_BOX_YD x FLOOR_EXIT_OFF_VERT_YD.
+    bool FloorExitApplies(Player* bot, dtNavMeshQuery const*& query)
+    {
+        if (bot->GetTransport() || bot->GetVehicle() || bot->IsFlying() || bot->IsInWater()
+            || BotWalkValidator::CurrentMode() != BotWalkValidator::Mode::Enforce || !BotWalkValidator::AppliesTo(bot))
+            return false;
+        query = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY());
+        if (!query)
+            return false;
+        return !BotSteer::NearestPoly(query, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+            { FLOOR_EXIT_OFF_BOX_YD }, FLOOR_EXIT_OFF_VERT_YD).Found;
+    }
+
+    bool PlanFloorExit(Player* bot, dtNavMeshQuery const* query, float x, float y, FloorExitPlan& plan, float& botPolyDist, std::string& tries)
+    {
+        Map* const map = bot->GetMap();
+        PhaseShift const& ps = bot->GetPhaseShift();
+        float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
+        botPolyDist = FloorExitPolyDist(query, bx, by, bz);
+        float const toTarget = std::atan2(y - by, x - bx);
+        bool found = false;
+        FloorExitPlan best;
+        for (uint32 k = 0; k < FLOOR_EXIT_BEARINGS; ++k)
+        {
+            // 0, +1, -1, +2, -2, ... sectors from the target's bearing.
+            int32 const sector = (k % 2) ? int32(k + 1) / 2 : -int32(k / 2);
+            int32 const deg = sector * int32(360 / FLOOR_EXIT_BEARINGS);
+            float const a = toTarget + float(deg) * float(M_PI) / 180.0f;
+            float const ca = std::cos(a), sa = std::sin(a);
+            BotWalkValidator::Options follow;
+            follow.FollowGround = true;
+            BotWalkValidator::Result const r = BotWalkValidator::Validate(bot,
+                { G3D::Vector3(bx, by, bz), G3D::Vector3(bx + ca * FLOOR_EXIT_REACH_YD, by + sa * FLOOR_EXIT_REACH_YD, bz) }, follow);
+            if (!r.Validated)
+            {
+                tries += Trinity::StringFormat("{}{}:unjudged", tries.empty() ? "" : " ", deg);
+                return false;   // no ground under the bot that matches it (a hover): the fall handles it
+            }
+            float const walked = std::hypot(r.EndX - bx, r.EndY - by);
+            tries += Trinity::StringFormat("{}{}:{}@{:.1f}", tries.empty() ? "" : " ", deg, BotWalkValidator::ReasonName(r.Why), walked);
+
+            // A point of the walked part on the navmesh.
+            for (float s = FLOOR_EXIT_SAMPLE_YD; s <= walked + 0.01f; s += FLOOR_EXIT_SAMPLE_YD)
+            {
+                float const f = std::min(s, walked) / std::max(walked, 0.01f);
+                float const px = bx + (r.EndX - bx) * f, py = by + (r.EndY - by) * f;
+                float const lineZ = bz + (r.EndZ - bz) * f;
+                float const pz = map->GetHeight(ps, px, py, lineZ + 1.5f, true, 5.0f);
+                if (!(pz > INVALID_HEIGHT) || !FloorExitOnMesh(query, px, py, pz))
+                    continue;
+                Movement::PointsArray const line = { G3D::Vector3(bx, by, bz), G3D::Vector3(px, py, pz) };
+                BotWalkValidator::Result const w = BotWalkValidator::Validate(bot, line);
+                if (w.Validated && !w.Ok())
+                {
+                    tries += Trinity::StringFormat("[walk@{:.0f}:{}]", s, BotWalkValidator::ReasonName(w.Why));
+                    break;
+                }
+                plan.Path = line;
+                plan.Kind = "walk";
+                plan.OnMesh = true;
+                plan.PolyDist = 0.0f;
+                plan.BearingDeg = deg;
+                tries += Trinity::StringFormat("[mesh@{:.0f}]", s);
+                return true;
+            }
+
+            if (r.Why != BotWalkValidator::Reason::Fall)
+                continue;
+            // A ledge: the drop to the floor below, landed FLOOR_EXIT_LAND_PAST_YD past the edge when that floor goes on.
+            float lx = r.X + ca * FLOOR_EXIT_LAND_PAST_YD, ly = r.Y + sa * FLOOR_EXIT_LAND_PAST_YD;
+            float lz = map->GetHeight(ps, lx, ly, r.GroundZ + 1.0f, true, 3.0f);
+            if (!(lz > INVALID_HEIGHT) || std::fabs(lz - r.GroundZ) > 1.0f)
+            {
+                lx = r.X;
+                ly = r.Y;
+                lz = r.GroundZ;
+            }
+            float const drop = r.EndZ - lz;
+            if (drop > FLOOR_EXIT_DROP_MAX_YD)
+            {
+                tries += Trinity::StringFormat("[drop:{:.1f}]", drop);
+                continue;
+            }
+            bool const onMesh = FloorExitOnMesh(query, lx, ly, lz);
+            float const landDist = onMesh ? 0.0f : FloorExitPolyDist(query, lx, ly, lz);
+            if (!onMesh && !(landDist < botPolyDist - FLOOR_EXIT_GAIN_YD))
+            {
+                tries += Trinity::StringFormat("[land:{:.1f}/{:.1f}]", landDist, botPolyDist);
+                continue;
+            }
+            Movement::PointsArray const line = { G3D::Vector3(bx, by, bz), G3D::Vector3(r.EndX, r.EndY, r.EndZ),
+                G3D::Vector3(lx, ly, r.EndZ), G3D::Vector3(lx, ly, lz) };
+            BotWalkValidator::Options dropOptions;
+            dropOptions.DeliberateDrop = true;
+            BotWalkValidator::Result const w = BotWalkValidator::Validate(bot, line, dropOptions);
+            if (w.Validated && !w.Ok())
+            {
+                tries += Trinity::StringFormat("[drop_walk:{}@{}]", BotWalkValidator::ReasonName(w.Why), w.Segment);
+                continue;
+            }
+            tries += Trinity::StringFormat("[drop:{:.1f}:land:{:.1f}]", drop, landDist);
+            if (found && !(landDist < best.PolyDist))
+                continue;
+            found = true;
+            best.Path = line;
+            best.Kind = "drop";
+            best.OnMesh = onMesh;
+            best.PolyDist = landDist;
+            best.BearingDeg = deg;
+            best.DropYd = drop;
+            if (onMesh)
+                break;  // the first landing on the navmesh in bearing order
+        }
+        if (found)
+            plan = best;
+        return found;
     }
 }
 
@@ -1955,6 +2152,91 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     if (!accepted && crossNavLink(true, tries + walkTries))
         return true;
 
+    // Item 1164: off the navmesh with every candidate refused - the floor the bot stands on is walked to the navmesh
+    // (PlanFloorExit).
+    dtNavMeshQuery const* floorQuery = nullptr;
+    if (!accepted && FloorExitApplies(bot, floorQuery))
+    {
+        bool retryHeld = false;
+        {
+            std::lock_guard<std::mutex> lock(StateLock);
+            auto const it = FloorExitRefusals.find(guid);
+            if (it != FloorExitRefusals.end())
+            {
+                if (it->second.MapId == bot->GetMapId() && now < it->second.UntilMs
+                    && bot->GetExactDist(it->second.X, it->second.Y, it->second.Z) <= FLOOR_EXIT_RETRY_YD)
+                    retryHeld = true;
+                else
+                    FloorExitRefusals.erase(it);
+            }
+        }
+        FloorExitPlan plan;
+        float botPolyDist = FLOOR_EXIT_NO_POLY_YD;
+        std::string exitTries;
+        uint32 const planStart = getMSTime();
+        bool const planned = !retryHeld && PlanFloorExit(bot, floorQuery, x, y, plan, botPolyDist, exitTries);
+        uint32 const planMs = getMSTimeDiff(planStart, getMSTime());
+        if (!retryHeld && events)
+            BotEvent("Travel", "steer", "floor_exit").Bot(bot).Str("caller", caller).Str("result", planned ? plan.Kind : "refused")
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("x", bx).Real("y", by).Real("z", bz)
+                .Real("poly_dist", botPolyDist).Real("end_poly_dist", planned ? plan.PolyDist : -1.0f).Bool("on_mesh", planned && plan.OnMesh)
+                .Int("bearing_deg", planned ? plan.BearingDeg : 0).Real("drop", planned ? plan.DropYd : 0.0f)
+                .Real("end_x", planned ? plan.Path.back().x : 0.0f).Real("end_y", planned ? plan.Path.back().y : 0.0f)
+                .Real("end_z", planned ? plan.Path.back().z : 0.0f).UInt("points", planned ? uint32(plan.Path.size()) : 0)
+                .UInt("plan_ms", planMs).Str("tries", exitTries).Emit();
+        if (!planned && !retryHeld)
+        {
+            std::lock_guard<std::mutex> lock(StateLock);
+            FloorExitRefusals[guid] = { bot->GetMapId(), bx, by, bz, now + FLOOR_EXIT_RETRY_MS };
+        }
+        if (planned)
+        {
+            G3D::Vector3 const end = plan.Path.back();
+            {
+                std::lock_guard<std::mutex> lock(StateLock);
+                BlockedRuns.erase(guid);
+                FloorExitRefusals.erase(guid);
+            }
+            st.BlockedUntilMs = 0;
+            st.LegIsFar = false;        // the leg is not re-issued while it runs
+            st.LegX = end.x;
+            st.LegY = end.y;
+            st.LegZ = end.z;
+            st.TurnDeg = 0;
+            st.LegPathType = uint32(PATHFIND_NOT_USING_PATH);
+            st.LegIssuedMs = now;
+            st.AirLeg = false;
+            st.AirLand = false;
+            ++st.Legs;
+            Movement::PointsArray const exitPath = plan.Path;
+            motion->LaunchMoveSpline([exitPath](Movement::MoveSplineInit& init)
+            {
+                init.MovebyPath(exitPath);
+            }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+            if (events)
+                BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller).Str("surface_leg", "floor_exit")
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
+                    .Real("leg_x", end.x).Real("leg_y", end.y).Real("leg_z", end.z)
+                    .Int("turn_deg", plan.BearingDeg).UInt("leg", st.Legs).Bool("far", false).Real("d2", d2)
+                    .UInt("path_type", st.LegPathType).UInt("points", uint32(plan.Path.size())).Real("path_len", PathLength(plan.Path))
+                    .Str("leg_cause", !std::strcmp(plan.Kind, "drop") ? "floor_exit_drop" : "floor_exit_walk")
+                    .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Str("tries", tries + walkTries).Emit();
+            if (issue)
+            {
+                issue->Issued = true;
+                issue->X = end.x;
+                issue->Y = end.y;
+                issue->Z = end.z;
+                issue->Leg = true;
+                issue->AwayLeg = true;
+                issue->Blocked = false;
+            }
+            std::lock_guard<std::mutex> lock(StateLock);
+            States[guid] = st;
+            return true;
+        }
+    }
+
     if (!accepted)
     {
         if (issue)
@@ -2729,6 +3011,7 @@ void BotSteer::Forget(ObjectGuid guid)
     NavLinkPendingHops.erase(guid);
     NavLinkApproaches.erase(guid);
     InFlightHeld.erase(guid);
+    FloorExitRefusals.erase(guid);
 }
 
 bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)
