@@ -434,6 +434,13 @@ private:
         uint64 RideClickAttempt = 0;
         std::string RideClickOutcome;
         ObjectGuid RideSeatedVehicle;
+        // Item 1176: the spellclick vehicle DriveVehicleLeg walks to (kept while it stays clear of hostile elites, so a
+        // patrol's step does not flip the pick every tick), and the rewinds a `use` row without an item made to its
+        // quest's `|invehicle` leg after the bot lost the vehicle (route, quest and count; capped).
+        ObjectGuid RidePick;
+        BotGuideRoute const* VehicleLegRewindRoute = nullptr;
+        uint32 VehicleLegRewindQuest = 0;
+        uint32 VehicleLegRewinds = 0;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
@@ -1874,6 +1881,14 @@ private:
     /// The bot is seated in a vehicle its seat lets it control: drive it to the step's point
     /// and leave it on arrival. False when the bot controls no vehicle.
     bool DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 1176: a vehicle the bot drives casts its own self speed buff (Gallop 52268 on the Havenshire horses: an
+    /// aura-31 SPELL_AURA_MOD_INCREASE_SPEED on the vehicle) while it has \a remaining yards to go, as a player presses
+    /// the bar button on a long ride. True when a spell was cast.
+    bool CastVehicleSpeedSpell(Player* bot, State& state, Creature* vehicle, float remaining);
+    /// Item 1176: a `use` row with no item, its quest still open, while the bot sits in no vehicle: the quest's
+    /// `|invehicle` leg a few rows before it boarded the vehicle whose spell the row is (Deliver Stolen Horse 52264 for
+    /// 12680), and the vehicle is gone (a death, a despawn). The cursor goes back to that leg. True when it rewound.
+    bool RewindToVehicleLeg(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
     /// Item 934: a step with a Zygor `|petaction N` while the bot possesses a unit (Unit::isPossessed, charmer = bot):
     /// the bot's body stays put, the unit is flown to the step's point once it is controllable, and slot N of its pet
     /// bar is fired through WorldSession::HandlePetAction (the client's CMSG_PET_ACTION). Without the unit the bot
