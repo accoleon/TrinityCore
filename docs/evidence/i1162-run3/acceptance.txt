@@ -1,0 +1,37 @@
+Item 1162 run 3 - 5-party Shadowfang Keep (dungeon 8), eval/i1162-on-i1160 = slice/slice-i1162 723949d9ba + slice/slice-i1160 fa579093b1
+(merge 1733e235b3; banner "TrinityCore rev. 1733e235b36c ... (eval/i1162-on-i1160 branch)"), slice-i1162's own data clone, map 33 tiles
+md5sum -c against stacks/evidence-archive-2026-11-21/docs/evidence/i1160-mmaps/case33/MD5SUMS: 24 OK, 0 failed.
+Guide data: build/scratch-1162-new4 (compiler f090537) imported with import-routes.sh; boot line: map 33 faction 1: 61 steps, 77 path
+waypoints in 12 steps; faction 2: 61 steps, 76 path waypoints in 12 steps. Kill rows on map 33: 5 per faction, npc_id set on all 10.
+Run window: run_id 17, 40 min from the first run enter (06:58:18 UTC). Readout: readout-run3.py -> readout.txt.
+Parties: 3 (A, Nathan), 2 (A, Landazar), 6 (A, Bertren), 4 (H, Figgam), 5 (H, Welsk); 7 (Figgam's 3 left after his run stood down),
+8 and 9 are re-formations, not counted.
+
+Horde trace (horde-trace.txt): the two Undead members of each Horde party carry Rigor Mortis 73523 (SpellEffect aura 12 = stun,
+remainTime -1), cast at creation by world.playercreateinfo_cast_spell (raceMask 16, createMode 0) and never removed by the bot path.
+Run 2: Sydney 80, Geoffrey 81 (party 4), Morbent 85, Horace 86 (party 5) role_set_deferred why=stunned at entry and never left
+(-228.2, 2111.4) for the whole run. Run 3: Sydney and Geoffrey the same; Morbent and Horace died at minute 0.26/0.51 (run 16's wipe
+relocation put them in a pack) and revived at the entrance at 0.61 without the aura. Party 5 then killed all five bosses on the
+Horde copy (Ashbury 5.2 ... Godfrey 39.5); party 4 (healer Sydney stunned) killed none: 28 deaths, 3 wipes, regroup holding on
+"'Sydney' is 41 yd back". Run 2's party-4 Geoffrey holds (motion 8, dst (-256.2, 2117.25, 93.69)) are door.cut rows of a stunned
+bot: dst z 93.69 is a floor candidate of the walkable-floor probe (BotGuideMgr.cpp WalkLength / FindWalkableFloor), cut at the
+Courtyard Door by PathGenerator::EmitDoorCutRow; it appears in no Guide.step.point_z row (Ashbury's is 81.18).
+
+Done-when criteria
+1. Every guide step resolves to its floor's z within 3 yd (party 3 and 5 Guide.step.point_z, step's own point):
+   order 2 90.62 (ref 90.7), 3 Ashbury 81.18 target-floor (81.26), 14 99.88 (99.7), 15 129.26 (129.3), 16 Walden 127.95 target-floor
+   (128.78), 19 151.91 (152.0), 21 Godfrey 155.68 target-floor (155.80; run 2 150.3). PASS
+2. Path waypoints walked in order, Travel rows per waypoint: 33 party-orders of path_waypoint[_skipped] rows, 0 out of idx order
+   (waypoint-order.txt); party 3 orders 2,5,6,8,9,11,12,14,15,18,19,20 and party 5 the Horde orders all have rows. PASS
+3a. Every party kills all five bosses: party 3 yes, party 5 yes, party 2 Ashbury only (36.6), party 6 Ashbury and Silverlaine
+   (run stood down on its wipe policy at 33.9), party 4 none. FAIL (2 of 5)
+3b. No Travel.door.cut hold over 10 s: party 3 2 (follow, Cell Doors 224812/224811), party 2 6 (Courtyard Door 224824 chase/idle
+   probe of Fetid Ghoul 370936 on the balcony z 100.1 and Wailing Guardsman behind the door, 345-351 s; Cell Door 224812 follow),
+   party 6 3 (follow, 224812), party 4 3 (window-end artifacts: Sydney stunned; Pyag and Fenrisar left map 33 at 8.6),
+   party 5 2 (224812 follow 38.9 s; 224824 probe 17.7 s). FAIL
+4. Compiler tests: selftest.sh exit 0 at f090537 (compiler-selftest.txt). PASS
+   Regenerated set changes no leveling row: scratch-1162-base2 vs scratch-1162-new4 routes.jsonl, instance_map null, every field
+   with conditions: 187303 / 187303 rows, 0 only in base, 0 only in new (leveling-rows.txt). PASS
+Attackers per pull window before Ashbury: party 3 median 2 worst 9, party 5 median 2 worst 22 (first window: the run-16 relocation),
+party 6 median 2 worst 6; pooled 25 windows of 3/5/6 median 2 worst 22. Deaths in the window: P3 0, P5 9, P2 4 (Stone Sleeper on the
+outer wall, the tank's guide walk from z 97.8 at (-215.1, 2145.7)), P6 12 (Shadow Charger, Wailing Guardsman packs), P4 28, P7 16.
