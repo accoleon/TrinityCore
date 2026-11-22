@@ -1568,6 +1568,7 @@ class TC_GAME_API ObjectMgr
         }
         uint32 GetCreatureTrainerForGossipOption(uint32 creatureId, uint32 gossipMenuId, uint32 gossipOptionId) const;
 
+        CacheVendorItemContainer const& GetCacheVendorItemContainer() const { return _cacheVendorItemStore; }
         VendorItemData const* GetNpcVendorItemList(uint32 entry) const
         {
             CacheVendorItemContainer::const_iterator iter = _cacheVendorItemStore.find(entry);

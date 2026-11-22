@@ -351,6 +351,12 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
             return ItemSearchCallbackResult::Continue;
         if (item->GetSellPrice(bot, true) == 0)
             return ItemSearchCallbackResult::Continue;
+        // Item 890: an item a quest in the log still uses (held 1/1 included) is not surplus.
+        if (bot->GetQuestObjectiveForItem(proto->GetId(), /*onlyIncomplete*/ false) || bot->HasQuestForItem(proto->GetId()))
+        {
+            EmitKept(bot, item, proto, "quest_item", 0, 0, 0.0f, false);
+            return ItemSearchCallbackResult::Continue;
+        }
 
         if (advisor)
         {

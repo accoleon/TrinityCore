@@ -1895,6 +1895,9 @@ private:
     /// the hearthstone through the player path (`WorldSession::SendBindPoint`).
     void DoHome(Player* bot, State& state, BotGuideStep const& step);
     void DoBuy(Player* bot, State& state, BotGuideStep const& step);
+    enum class BuyResult { Done, Walking, Failed };
+    BuyResult BuyCore(Player* bot, State& state, BotGuideStep const& step, char const* from, char const*& failReason, float const* point = nullptr);
+    static std::vector<uint32> const& GetItemGoldVendors(uint32 itemId);
 
     /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
     /// quest id immediately before the `collect ... |q <quest>/<objective>` step

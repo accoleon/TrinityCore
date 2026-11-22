@@ -15844,7 +15844,35 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         if (FindStepHuntItem(bot, step, itemId)
             && GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty())
         {
-            std::string const detail = DescribeMissingDropSource(itemId);
+            std::string detail = DescribeMissingDropSource(itemId);
+
+            // Item 890: a gold vendor with a spawn on this map sells the item: buy it here (the step stays
+            // current; the next tick finds the objective complete).
+            uint32 vendorEntry = 0;
+            float vx = 0.0f, vy = 0.0f, vz = 0.0f, bestDist = 0.0f;
+            for (uint32 entry : GetItemGoldVendors(itemId))
+            {
+                float x = 0.0f, y = 0.0f, z = 0.0f;
+                if (!FindCreatureSpawn(bot, entry, x, y, z))
+                    continue;
+                float const d = (x - bot->GetPositionX()) * (x - bot->GetPositionX()) + (y - bot->GetPositionY()) * (y - bot->GetPositionY());
+                if (!vendorEntry || d < bestDist)
+                {
+                    vendorEntry = entry; vx = x; vy = y; vz = z; bestDist = d;
+                }
+            }
+            if (vendorEntry)
+            {
+                BotGuideStep buy = step;
+                buy.Action = BotGuideAction::Buy;
+                buy.ItemId = itemId;
+                buy.NpcId = vendorEntry;
+                float const pt[3] = { vx, vy, vz };
+                char const* reason = "";
+                if (BuyCore(bot, state, buy, "collect_fallback", reason, pt) != BuyResult::Failed)
+                    return;
+                detail += std::string("; vendor fallback: ") + reason;
+            }
             RecordProblem(bot, state, step.QuestId, PROBLEM_NO_DROP_SOURCE, detail);
             FailStep(bot, state, step.QuestId, PROBLEM_NO_DROP_SOURCE,
                 "nothing in this world loots item " + std::to_string(itemId) + ": " + detail);
@@ -16369,6 +16397,14 @@ void BotQuestMgr::DoHome(Player* bot, State& state, BotGuideStep const& step)
 
 void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
 {
+    // The buy step: any outcome but a walk moves the route on (a failure is one event, then the step is skipped).
+    char const* reason = "";
+    if (BuyCore(bot, state, step, "buy_step", reason) != BuyResult::Walking)
+        Advance(bot, state);
+}
+
+BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideStep const& step, char const* from, char const*& failReason, float const* point)
+{
     uint32 const itemId = step.ItemId;
     uint32 const vendorEntry = step.NpcId;
     uint32 const questId = step.QuestId;
@@ -16376,9 +16412,10 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
     // One outcome: a structured event, then the route moves on (never FailStep).
     auto skip = [&](char const* reason)
     {
-        BotEvent("Guide", "buy", reason).Bot(bot).UInt("item_id", itemId).UInt("vendor", vendorEntry)
-            .UInt("quest_id", questId).UInt("count", 0).UInt("copper", 0).Emit();
-        Advance(bot, state);
+        GuideEv("buy", reason, bot, state).UInt("item_id", itemId).UInt("vendor", vendorEntry)
+            .UInt("quest_id", questId).UInt("count", 0).UInt("copper", 0).Str("from", from).Emit();
+        failReason = reason;
+        return BuyResult::Failed;
     };
 
     if (!vendorEntry || !itemId)
@@ -16397,12 +16434,18 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
     if (want <= 0)
     {
         DiagStep(bot, state, "buy step: the bot already holds the item");
-        Advance(bot, state);
-        return;
+        return BuyResult::Done;
     }
 
     float x = 0.0f, y = 0.0f, z = 0.0f;
-    bool const havePoint = sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
+    bool havePoint = false;
+    if (point)
+    {
+        x = point[0]; y = point[1]; z = point[2];
+        havePoint = true;
+    }
+    else
+        havePoint = sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
     float const px = havePoint ? x : bot->GetPositionX();
     float const py = havePoint ? y : bot->GetPositionY();
     float const pz = havePoint ? z : bot->GetPositionZ();
@@ -16426,7 +16469,7 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
         {
             DiagStep(bot, state, "walking to the vendor point for a buy step", std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away");
             WalkToTarget(bot, state, x, y, z);
-            return;
+            return BuyResult::Walking;
         }
         return skip("no_vendor");
     }
@@ -16436,7 +16479,7 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
         DiagStep(bot, state, "walking to vendor '" + vendor->GetName() + "' (entry " + std::to_string(vendorEntry) + ") to buy",
             std::to_string(uint32(bot->GetDistance(vendor))) + " yd away");
         WalkToTarget(bot, state, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ());
-        return;
+        return BuyResult::Walking;
     }
 
     ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
@@ -16491,9 +16534,26 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
     if (!bought)
         return skip("buy_refused");
 
-    BotEvent("Guide", "buy", "bought").Bot(bot).UInt("item_id", itemId).UInt("vendor", vendorEntry)
-        .UInt("quest_id", questId).UInt("count", bought).UInt("copper", spent).Emit();
-    Advance(bot, state);
+    GuideEv("buy", "bought", bot, state).UInt("item_id", itemId).UInt("vendor", vendorEntry)
+        .UInt("quest_id", questId).UInt("count", bought).UInt("copper", spent).Str("from", from).Emit();
+    return BuyResult::Done;
+}
+
+/// Item 890: item -> gold-priced vendor entries, built once from the vendor store.
+std::vector<uint32> const& BotQuestMgr::GetItemGoldVendors(uint32 itemId)
+{
+    static std::unordered_map<uint32, std::vector<uint32>> const index = []
+    {
+        std::unordered_map<uint32, std::vector<uint32>> out;
+        for (auto const& [entry, data] : sObjectMgr->GetCacheVendorItemContainer())
+            for (VendorItem const& vi : data.m_items)
+                if (vi.Type == ITEM_VENDOR_TYPE_ITEM && !vi.ExtendedCost)
+                    out[vi.item].push_back(entry);
+        return out;
+    }();
+    static std::vector<uint32> const none;
+    auto itr = index.find(itemId);
+    return itr == index.end() ? none : itr->second;
 }
 
 void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
