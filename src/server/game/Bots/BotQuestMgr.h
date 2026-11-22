@@ -454,6 +454,10 @@ private:
         // (not picked again).
         uint32 RideSeatedMs = 0;
         GuidSet RideSkip;
+        // Item 1176: the wait for a vehicle clear of the elites (route, step and start), once per step.
+        BotGuideRoute const* RideWaitRoute = nullptr;
+        uint32 RideWaitStep = UINT32_MAX;
+        uint32 RideWaitMs = 0;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
