@@ -25,6 +25,7 @@
 #include "BotGroupEvent.h"
 #include "AbstractFollower.h"
 #include "BotGuideMgr.h"
+#include "BotGuideCondition.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotRotationMgr.h"
@@ -56,6 +57,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstring>
 #include <mutex>
 #include <unordered_map>
 
@@ -361,6 +363,10 @@ namespace
     constexpr float BOT_DUNGEON_GUIDE_ARRIVE_RADIUS = 8.0f;
     // Item 1105: how long a guide step's resolved point height (GuideStepZ) is kept before it is resolved again.
     constexpr uint32 BOT_DUNGEON_GUIDE_Z_MS = 2000;
+    // Item 1162: how close the puller has to be to a Zygor `path` waypoint (which names no tolerance) to count as there.
+    constexpr float BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS = 5.0f;
+    // Item 1162: how far the resolved height of the row walked to has to move before a new Guide.step.point_z row.
+    constexpr float BOT_DUNGEON_GUIDE_Z_LOG_YD = 1.0f;
     /// ... and how long the party holds a step's point whose outcome the run
     /// cannot observe (an event spawn, a door click, a talk) before moving on.
     /// Long enough for the event to start and its wave to be pulled.
@@ -2554,10 +2560,12 @@ bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool mov
     else if (BotGuideStep const* const step = CurrentGuideStep(run);
              step && step->HasWorldCoordinate && step->InstanceMap == run.MapId)
     {
-        tx = step->WorldX;
-        ty = step->WorldY;
-        // Item 1105: the floor the guide walk goes to (GuideStepZ), the terrain's top when it does not resolve.
-        GuideStepZ(bot, run, *step, tz);
+        // Item 1162: the row the guide walk heads for (the step's next `path` waypoint, else its point) on its floor.
+        BotGuideStep const& walkTarget = GuideWalkTarget(run, *step);
+        tx = walkTarget.WorldX;
+        ty = walkTarget.WorldY;
+        // Item 1105: the floor the guide walk goes to (GuideStepZ).
+        GuideStepZ(bot, run, walkTarget, tz);
     }
     else
         return false;
@@ -2903,7 +2911,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             if (run.GuideClockOrder != step->Order)
             {
                 for (BotGuideStep const& row : run.Guide->Steps)
-                    if (row.Order == step->Order && IsUncompletableGuideStep(row))
+                    if (row.Order == step->Order && IsUncompletableGuideStep(row) && !run.GuideOnlyFalse.count(row.StepId))
                         LogSkippedGuideRow(bot, run, row);
 
                 run.GuideClockOrder = step->Order;
@@ -3959,8 +3967,16 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
         return;
 
     run.GuideResolved = true;
-    run.Guide = sBotGuideMgr->GetDungeonRoute(run.MapId);
+    // Item 1162: the party's own copy of the guide - its leader's faction (the resolving member's when the leader is
+    // not online), with the guide's `Both` rows.
+    Player const* factionOf = bot;
+    if (Group const* group = bot->GetGroup())
+        if (Player const* leader = ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID()))
+            factionOf = leader;
+    uint8 const faction = BotGuideMgr::FactionOf(factionOf);
+    run.Guide = sBotGuideMgr->GetDungeonRoute(run.MapId, faction);
     run.Guided = run.Guide != nullptr;
+    run.GuideOnlyFalse.clear();
 
     if (!run.Guided)
     {
@@ -3972,8 +3988,24 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
         return;
     }
 
+    // Item 1162: a row whose `|only if` the party fails is not this run's (`heroic_dung()` tips on a normal run, and the
+    // reverse). Evaluated once, on the resolving member, with the leveling rule for a row the server cannot read (an
+    // `unparsed` atom is true: the row is kept).
+    for (BotGuideStep const& step : run.Guide->Steps)
+    {
+        if (!step.HasOnly)
+            continue;
+        std::string failing;
+        if (EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, &failing))
+            continue;
+        run.GuideOnlyFalse.insert(step.StepId);
+        DungeonGuideRow("failed", bot, run.Guide->Key, step, run.Group, run.InstanceId).Str("reason", "only_false")
+            .UInt("step_id", step.StepId).Str("failing", failing).Str("then", "skipped").Emit();
+    }
+
     RunBlockRow("enter", bot, run.DungeonId, run.Group, run.InstanceId).Str("what", "guide").Str("guide", run.Guide->Key)
-        .UInt("steps", run.Guide->Steps.size()).Emit();
+        .UInt("steps", run.Guide->Steps.size()).UInt("faction", faction).UInt("only_false", uint32(run.GuideOnlyFalse.size()))
+        .Bool("heroic", bot->GetMap() && bot->GetMap()->IsHeroic()).Emit();
 }
 
 BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
@@ -3994,7 +4026,7 @@ BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
     int bestScore = -1;
     for (BotGuideStep const& step : run.Guide->Steps)
     {
-        if (step.Order < run.GuideOrder || !IsActionableGuideStep(step))
+        if (step.Order < run.GuideOrder || !IsActionableGuideStep(step) || run.GuideOnlyFalse.count(step.StepId))
             continue;
 
         int score = 0;
@@ -4044,7 +4076,7 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     uint32 const from = current ? current->Order : run.GuideOrder;
     uint32 next = UINT32_MAX;
     for (BotGuideStep const& step : run.Guide->Steps)
-        if (step.Order > from && step.Order < next && IsActionableGuideStep(step))
+        if (step.Order > from && step.Order < next && IsActionableGuideStep(step) && !run.GuideOnlyFalse.count(step.StepId))
             next = step.Order;
 
     if (next == UINT32_MAX)
@@ -4062,12 +4094,14 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     // current order (a run's opening quest rows) are said here too; the current
     // order's own rows were said when the run entered it.
     for (BotGuideStep const& step : run.Guide->Steps)
-        if (step.Order >= run.GuideOrder && step.Order != from && step.Order < next && IsUncompletableGuideStep(step))
+        if (step.Order >= run.GuideOrder && step.Order != from && step.Order < next && IsUncompletableGuideStep(step)
+            && !run.GuideOnlyFalse.count(step.StepId))
             LogSkippedGuideRow(bot, run, step);
 
     run.GuideOrder = next;
     run.GuideInPlaceMs = 0;
     run.GuideMoveLogOrder = UINT32_MAX;
+    run.GuideMoveTarget = nullptr;
     // The new order's give-up clocks start when the run first acts on it.
     run.GuideClockOrder = UINT32_MAX;
 }
@@ -4241,30 +4275,148 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, BotGuideStep const& step, 
 bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z) const
 {
     uint32 const now = getMSTime();
-    if (run.GuideZOrder != step.Order || !run.GuideZMs || getMSTimeDiff(run.GuideZMs, now) >= BOT_DUNGEON_GUIDE_Z_MS)
+    if (run.GuideZStep != &step || !run.GuideZMs || getMSTimeDiff(run.GuideZMs, now) >= BOT_DUNGEON_GUIDE_Z_MS)
     {
-        run.GuideZOrder = step.Order;
+        run.GuideZStep = &step;
         run.GuideZMs = now ? now : 1;
         float x = 0.0f, y = 0.0f, rz = 0.0f;
+        char const* rule = "none";
         // ResolveCoordinate reads the bot's own map: only a bot on the step's instance map resolves the step's floor.
-        run.GuideHasZ = bot->GetMapId() == step.InstanceMap && step.HasCoordinate()
-            && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, rz) && std::isfinite(rz);
-        if (run.GuideHasZ)
-            run.GuideZ = rz;
-        else
+        bool const onMap = bot->GetMapId() == step.InstanceMap;
+        bool resolved = onMap && step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, rz, &rule)
+            && std::isfinite(rz);
+        // Item 1162: ResolveCoordinate's last rule (`ground`) is the terrain's top over (x, y) - in a dungeon the
+        // ground under the building, not a floor of it. Such a step, and one that does not resolve, takes the floor
+        // over the full height range nearest its named target's spawn (judged on that floor), else nearest the bot
+        // (judged in 2D).
+        bool hasZ = resolved;
+        if (resolved && !std::strcmp(rule, "ground"))
+            resolved = hasZ = false;
+        if (!resolved && onMap && sBotGuideMgr->ResolveDungeonFloor(bot, step, rz, &rule))
         {
+            resolved = true;
+            hasZ = !std::strcmp(rule, "any-target");
+        }
+        if (!resolved)
+        {
+            rz = bot->GetPositionZ();
+            rule = "bot";
+        }
+        run.GuideHasZ = hasZ;
+        run.GuideZ = rz;
+        run.GuideZRule = rule;
+
+        // Item 1162: one `Guide.step.point_z` row per row walked to, and again when its height moves: the step order,
+        // the point, the height and the rule that chose it, beside the terrain's top the walk used to aim at.
+        if (onMap && (run.GuideZLoggedStep != &step || std::fabs(run.GuideZLogged - rz) > BOT_DUNGEON_GUIDE_Z_LOG_YD
+            || std::strcmp(run.GuideZLoggedRule, rule)))
+        {
+            run.GuideZLoggedStep = &step;
+            run.GuideZLogged = rz;
+            run.GuideZLoggedRule = rule;
             float const top = bot->GetMap()->GetHeight(bot->GetPhaseShift(), step.WorldX, step.WorldY, MAX_HEIGHT);
-            run.GuideZ = std::isfinite(top) && top > -10000.0f ? top : bot->GetPositionZ();
+            std::vector<BotGuideStep> const* path = run.Guide ? run.Guide->PathAt(step.Order) : nullptr;
+            int64 waypoint = -1;
+            if (path && &step >= path->data() && &step < path->data() + path->size())
+                waypoint = int64(&step - path->data());
+            DungeonGuideRow("point_z", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
+                .UInt("step_id", step.StepId).Int("waypoint", waypoint).Real("x", step.WorldX).Real("y", step.WorldY)
+                .Real("z", rz).Str("rule", rule).Bool("has_z", hasZ).Real("terrain_z", std::isfinite(top) ? top : 0.0f)
+                .UInt("uimap", step.LocUiMap).Real("bot_z", bot->GetPositionZ())
+                .Real("bot_d2", bot->GetExactDist2d(step.WorldX, step.WorldY)).Emit();
         }
     }
     z = run.GuideZ;
     return run.GuideHasZ;
 }
 
+BotGuideStep const& BotDungeonMgr::GuideWalkTarget(Run const& run, BotGuideStep const& step) const
+{
+    std::vector<BotGuideStep> const* path = run.Guide ? run.Guide->PathAt(step.Order) : nullptr;
+    if (!path)
+        return step;
+    // An order the cursor has not been moved onto yet starts at its first waypoint.
+    uint32 const idx = run.GuidePathOrder == step.Order ? run.GuidePathIdx : 0u;
+    return idx < path->size() ? (*path)[idx] : step;
+}
+
+void BotDungeonMgr::GuidePathRow(Player* bot, Run const& run, BotGuideStep const& point, uint32 idx, uint32 count, uint32 now,
+    char const* skipReason) const
+{
+    BotTravelMgr::TargetMeasure const m = BotTravelMgr::Measure(bot, point.WorldX, point.WorldY,
+        run.GuideZStep == &point ? run.GuideZ : bot->GetPositionZ());
+    BotEvent ev("Travel", "steer", skipReason ? "path_waypoint_skipped" : "path_waypoint");
+    ev.Bot(bot);
+    GroupJoinKey(ev, run.Group, run.InstanceId);
+    ev.Str("guide", run.Guide ? run.Guide->Key : std::string()).UInt("step", point.Order).UInt("step_id", point.StepId)
+        .UInt("idx", idx).UInt("points", count).UInt("map", point.InstanceMap).Real("x", point.WorldX).Real("y", point.WorldY)
+        .Real("z", run.GuideZStep == &point ? run.GuideZ : 0.0f).Bool("has_z", run.GuideZStep == &point && run.GuideHasZ)
+        .Str("rule", run.GuideZStep == &point ? run.GuideZRule : "none").UInt("uimap", point.LocUiMap).Real("d2", m.D2)
+        .Real("dz", m.Dz).Real("s", run.GuidePathMs ? getMSTimeDiff(run.GuidePathMs, now) / 1000.0 : 0.0);
+    if (skipReason)
+        ev.Str("reason", skipReason).Real("idle_s", run.GuideProgressMs ? getMSTimeDiff(run.GuideProgressMs, now) / 1000.0 : 0.0)
+            .Real("best", run.GuideBestDistance);
+    ev.Emit();
+}
+
+void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& step, uint32 now, uint32 walkTimeoutMs)
+{
+    std::vector<BotGuideStep> const* path = run.Guide ? run.Guide->PathAt(step.Order) : nullptr;
+    if (!path)
+        return;
+    uint32 const count = uint32(path->size());
+    auto nextWaypoint = [&]()
+    {
+        ++run.GuidePathIdx;
+        run.GuidePathMs = now ? now : 1;
+        // A new target restarts the walk's progress measures (WalkToGuideStep: GuideBestDistance 0).
+        run.GuideBestDistance = 0.0f;
+        run.GuideProgressMs = now;
+    };
+    if (run.GuidePathOrder != step.Order)
+    {
+        run.GuidePathOrder = step.Order;
+        run.GuidePathIdx = 0;
+        run.GuidePathMs = now ? now : 1;
+    }
+    for (uint32 guard = 0; run.GuidePathIdx < count && guard < count; ++guard)
+    {
+        BotGuideStep const& point = (*path)[run.GuidePathIdx];
+        if (point.InstanceMap != run.MapId)
+        {
+            GuidePathRow(bot, run, point, run.GuidePathIdx, count, now, "other_map");
+            nextWaypoint();
+            continue;
+        }
+        float z = 0.0f;
+        bool const hasZ = GuideStepZ(bot, run, point, z);
+        if (BotTravelMgr::InReach(bot, point.WorldX, point.WorldY, z, BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS, hasZ))
+        {
+            GuidePathRow(bot, run, point, run.GuidePathIdx, count, now, nullptr);
+            nextWaypoint();
+            continue;
+        }
+        // A waypoint the party gets no closer to for half the step's walk timeout is skipped, so the step's own
+        // give-up clock never ends the step on a waypoint.
+        if (walkTimeoutMs && run.GuideBestDistance > 0.0f && run.GuideProgressMs && now - run.GuideProgressMs >= walkTimeoutMs / 2)
+        {
+            GuidePathRow(bot, run, point, run.GuidePathIdx, count, now, "no_progress");
+            nextWaypoint();
+            continue;
+        }
+        break;
+    }
+}
+
 bool BotDungeonMgr::GuideStepAhead(Player* bot, Run const& run, BotGuideStep const& step) const
 {
     if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
         return false;
+
+    // Item 1162: a `path` waypoint still to walk is a walk ahead.
+    BotGuideStep const& target = GuideWalkTarget(run, step);
+    if (&target != &step)
+        return true;
 
     // Item 1105: arrived = within the radius and on the point's floor (BotTravelMgr::InReach), 2D when the step's
     // floor does not resolve.
@@ -4285,13 +4437,20 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
         return false;
 
+    // Item 1162: the step's `path` waypoints are walked first, in idx order (AdvanceGuidePath moves past the ones
+    // reached or skipped); the walk below heads for the next one, else for the step's own point.
+    uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
+    AdvanceGuidePath(bot, run, step, now, walkTimeoutMs);
+    BotGuideStep const& target = GuideWalkTarget(run, step);
+    bool const toWaypoint = &target != &step;
+
     // Item 1105: the step's floor (GuideStepZ) when it resolves on the instance map; arrived = within the radius and on
     // that floor (BotTravelMgr::InReach), 2D otherwise. The walk below goes to that height too.
     float const arrive = std::max(step.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
     float destZ = 0.0f;
-    bool const hasZ = GuideStepZ(bot, run, step, destZ);
+    bool const hasZ = GuideStepZ(bot, run, target, destZ);
 
-    if (BotTravelMgr::InReach(bot, step.WorldX, step.WorldY, destZ, arrive, hasZ))
+    if (!toWaypoint && BotTravelMgr::InReach(bot, step.WorldX, step.WorldY, destZ, arrive, hasZ))
     {
         if (!run.GuideInPlaceMs)
             run.GuideInPlaceMs = now;
@@ -4307,7 +4466,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     // 201). Item 1105: its measures are the walk watchdog's (ReadWalkProgress: the
     // 3D distance, the navmesh path left while the puller is off the point's
     // floor), never the flat 2D distance; GuideBestDistance 0 restarts them.
-    BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, step.WorldX, step.WorldY, destZ, now, run.GuideGauge);
+    BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, target.WorldX, target.WorldY, destZ, now, run.GuideGauge);
     float const distance = prog.M.D2;
     if (run.GuideBestDistance <= 0.0f)
     {
@@ -4336,7 +4495,8 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
         if (stepChanged)
             DungeonGuideRow("open", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
                 .Str("objective", name).UInt("step_map", run.MapId).Real("step_x", step.WorldX).Real("step_y", step.WorldY)
-                .Int("floor", int64(step.Floor)).Real("distance", distance).UInt("followed", run.GuideKilled.size()).Emit();
+                .Int("floor", int64(step.Floor)).Real("distance", distance).UInt("followed", run.GuideKilled.size())
+                .UInt("path_points", run.Guide && run.Guide->PathAt(step.Order) ? uint32(run.Guide->PathAt(step.Order)->size()) : 0u).Emit();
     }
 
     if (movementOverridden)
@@ -4347,14 +4507,17 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     // traversal hop instead of leaving the party lip-stuck on the step. The probe
     // only ever happens from inside a mouth, and only NOPATH/INCOMPLETE commits -
     // otherwise the walk below is untouched.
-    if (TryNavLinkCross(bot, step.WorldX, step.WorldY, destZ, "guide"))
+    if (TryNavLinkCross(bot, target.WorldX, target.WorldY, destZ, "guide"))
         return true;
 
-    bool const samePath = run.GuideMoveLogOrder == step.Order
+    bool const samePath = run.GuideMoveLogOrder == step.Order && run.GuideMoveTarget == &target
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
 
     if (!samePath)
-        BotSteer::MoveTo(bot, step.WorldX, step.WorldY, destZ, "dungeon_guide");
+    {
+        BotSteer::MoveTo(bot, target.WorldX, target.WorldY, destZ, toWaypoint ? "dungeon_guide_path" : "dungeon_guide");
+        run.GuideMoveTarget = &target;
+    }
 
     return true;
 }
@@ -4514,14 +4677,22 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
         run.RouteProgressMs = now ? now : 1;
         run.RouteBestDistance = 0.0f;
         run.RouteMoveLogMs = 0;
+        run.RouteFloorMs = 0;
     }
 
-    // The walk's target height: the anchor's floor, else (a NULL world_z) the terrain's top at it.
+    // The walk's target height: the anchor's floor. Item 1162: a NULL world_z is the floor at the anchor nearest the
+    // leader over the full height range (BotGuideMgr::NearestFloorAt), never the terrain's top (the ground under a
+    // building), else the leader's height; re-read every BOT_DUNGEON_GUIDE_Z_MS and when the anchor changes.
     float destZ = anchorZ;
     if (!anchorHasZ)
     {
-        float const top = bot->GetMap()->GetHeight(bot->GetPhaseShift(), anchorX, anchorY, MAX_HEIGHT);
-        destZ = std::isfinite(top) && top > -10000.0f ? top : bot->GetPositionZ();
+        if (!run.RouteFloorMs || getMSTimeDiff(run.RouteFloorMs, now) >= BOT_DUNGEON_GUIDE_Z_MS)
+        {
+            run.RouteFloorMs = now ? now : 1;
+            if (!sBotGuideMgr->NearestFloorAt(bot, anchorX, anchorY, bot->GetPositionZ(), run.RouteFloorZ))
+                run.RouteFloorZ = bot->GetPositionZ();
+        }
+        destZ = run.RouteFloorZ;
     }
 
     // Arrived (item 1105: within the radius and on the anchor's floor, BotTravelMgr::InReach): consume a table row, and
@@ -4697,7 +4868,7 @@ void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player
     // dungeon block sit at the same step order as the boss they are about.
     for (BotGuideStep const& tip : run.Guide->Steps)
     {
-        if (tip.Order != order || tip.Action != BotGuideAction::Tip || tip.Tip.empty())
+        if (tip.Order != order || tip.Action != BotGuideAction::Tip || tip.Tip.empty() || run.GuideOnlyFalse.count(tip.StepId))
             continue;
 
         // The party's chat: once per line, through the role's own speaker.
