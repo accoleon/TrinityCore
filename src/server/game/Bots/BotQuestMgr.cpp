@@ -16424,12 +16424,26 @@ BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideS
     // Want: the objective's amount (the row's 1-based ObjectiveIndex, as everywhere else) less what the bot holds.
     int64 required = 1;
     if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
-        if (step.ObjectiveIndex >= 1 && size_t(step.ObjectiveIndex) <= quest->GetObjectives().size())
+    {
+        auto const& objectives = quest->GetObjectives();
+        QuestObjective const* found = nullptr;
+        if (step.ObjectiveIndex >= 1 && size_t(step.ObjectiveIndex) <= objectives.size())
         {
-            QuestObjective const& objective = quest->GetObjectives()[size_t(step.ObjectiveIndex - 1)];
+            QuestObjective const& objective = objectives[size_t(step.ObjectiveIndex - 1)];
             if (objective.Type == QUEST_OBJECTIVE_ITEM && uint32(objective.ObjectID) == itemId)
-                required = objective.Amount;
+                found = &objective;
         }
+        // The collect fallback's row names another objective: take the quest's item objective for this item.
+        if (!found)
+            for (QuestObjective const& objective : objectives)
+                if (objective.Type == QUEST_OBJECTIVE_ITEM && uint32(objective.ObjectID) == itemId)
+                {
+                    found = &objective;
+                    break;
+                }
+        if (found)
+            required = found->Amount;
+    }
     int64 const want = required - int64(bot->GetItemCount(itemId));
     if (want <= 0)
     {
