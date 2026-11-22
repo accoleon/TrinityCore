@@ -1077,6 +1077,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.GossipOptionId  = f[48].IsNull() ? 0 : f[48].GetInt32();        // item 761: Zygor's `|gossip N`
             step.ItemCount      = f[50].IsNull() ? 0u : f[50].GetUInt32();      // item 1021
             step.ForceWalk       = !f[49].IsNull() && f[49].GetUInt8() != 0;     // item 1059: Zygor's `|walk`
+            step.GossipOptionText = f[52].IsNull() ? std::string() : f[52].GetString();  // item 1167: Zygor's `Select _"<text>"_`
             // Item 1162: the copy the row belongs to (a dungeon guide carries one per faction where they differ).
             if (!f[51].IsNull())
             {

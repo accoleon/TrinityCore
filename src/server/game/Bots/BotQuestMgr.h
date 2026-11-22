@@ -1588,7 +1588,7 @@ private:
     /// names the one to click - and the direct credit stays scoped to it
     /// (`KillCreditGO(goEntryHint)`), so an objective naming a different object is
     /// not credited by clicking this one.
-    bool CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint = 0, int32 gossipOptionId = 0);
+    bool CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint = 0, int32 gossipOptionId = 0, std::string_view gossipOptionText = {});
 
     /// Accept or turn in \a step's quest at the gameobject \a goEntry: walk to it,
     /// run the core's own `GameObject::Use` (what a client's right-click runs, and

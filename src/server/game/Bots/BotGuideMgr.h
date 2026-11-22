@@ -178,6 +178,9 @@ struct BotGuideStep
     /// Item 761: Zygor's `|gossip <GossipOptionID>` on the step (`Select _"I'm ready."_ |gossip 122851`): the offered
     /// gossip option the bot picks at the step's NPC or object before its SmartAI match (0 = none).
     int32 GossipOptionId = 0;
+    /// Item 1167: Zygor's `Select _"<text>"_` on the step (`bot_guide_step.gossip_option_text`): the offered gossip option
+    /// whose OptionText equals it is picked when none carries GossipOptionId (empty = none).
+    std::string GossipOptionText;
     uint32 DingLevel = 0;                               // `ding` step's level gate (item 775; 0 = none)
     /// Item 484: a *bound* row - one action line of a Zygor step bound to the step's `|q` objective
     /// (`bot_guide_step.bound`). It is done only when its complete condition holds (or its quest is
