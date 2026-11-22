@@ -514,11 +514,14 @@ void BotGuideMgr::Load()
 
             // First row wins: the query is ordered by `priority DESC, id ASC`, so
             // the index names the same row selection reads first when a key has
-            // more than one (a race starter expanded per race).
+            // more than one (a race starter expanded per race). `OrderGuideChains`
+            // below then puts a band's guide chain in story order and rebuilds it.
             _candidateByKey.emplace(candidate.Key, _guideCandidates.size());
             _guideCandidates.push_back(std::move(candidate));
         } while (mapResult->NextRow());
     }
+
+    OrderGuideChains();
 
     // The instance-map key of the compiled *dungeon* guides. Only the key is read
     // here (one row per instance map): a run loads its own map's guide on demand,
@@ -608,6 +611,170 @@ void BotGuideMgr::Load()
         .UInt("spawns", huntSpawns).Emit();
 
     LoadStepDefects();
+}
+
+void BotGuideMgr::OrderGuideChains()
+{
+    // Item 1115: `priority` is min_level*1000 + min(steps, 999), so inside one band the step count decided
+    // which guide of a chain came first. Rewrite each chain's candidate positions into story order.
+    std::set<std::pair<std::string, std::string>> jumps;
+    if (PreparedQueryResult res = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_CHAIN_JUMPS)))
+        do
+        {
+            Field* f = res->Fetch();
+            jumps.emplace(f[0].GetString(), f[1].GetString());
+        } while (res->NextRow());
+    for (auto const& [guide, next] : _nextGuide)
+        jumps.emplace(guide, next);
+
+    using Band = std::pair<uint16, uint16>;
+    // members: one per key (first index), Kind Zone, Race 0
+    std::map<std::string, std::size_t> member;
+    std::map<std::string, std::set<Band>> bandsOfKey; // any race/kind
+    for (std::size_t i = 0; i < _guideCandidates.size(); ++i)
+    {
+        BotGuideCandidate const& c = _guideCandidates[i];
+        bandsOfKey[c.Key].emplace(c.MinLevel, c.MaxLevel);
+        if (c.Kind == BotGuideKind::Zone && c.Race == 0)
+            member.emplace(c.Key, i);
+    }
+    auto bandOf = [&](std::string const& k) { BotGuideCandidate const& c = _guideCandidates[member.at(k)]; return Band(c.MinLevel, c.MaxLevel); };
+
+    std::map<std::string, std::vector<std::string>> succ, pred;
+    std::set<std::string> entry;
+    for (auto const& [a, b] : jumps)
+    {
+        if (a == b)
+            continue;
+        auto bItr = member.find(b);
+        if (bItr == member.end())
+            continue;
+        Band const bb = bandOf(b);
+        if (member.contains(a) && bandOf(a) == bb)
+        {
+            succ[a].push_back(b);
+            pred[b].push_back(a);
+        }
+        else if (!bandsOfKey.contains(a) || !bandsOfKey[a].contains(bb))
+            entry.insert(b);
+    }
+
+    // weakly connected components over in-group edges
+    std::set<std::string> seen;
+    uint32 components = 0;
+    uint32 moved = 0;
+    for (auto const& [start, startIdx] : member)
+    {
+        if (seen.contains(start) || (!succ.contains(start) && !pred.contains(start)))
+            continue;
+        std::vector<std::string> comp;
+        std::vector<std::string> stack{start};
+        seen.insert(start);
+        while (!stack.empty())
+        {
+            std::string cur = stack.back();
+            stack.pop_back();
+            comp.push_back(cur);
+            for (auto const* adj : { &succ, &pred })
+                if (auto itr = adj->find(cur); itr != adj->end())
+                    for (std::string const& n : itr->second)
+                        if (seen.insert(n).second)
+                            stack.push_back(n);
+        }
+        std::ranges::sort(comp, [&](std::string const& l, std::string const& r) { return member[l] < member[r]; });
+
+        std::vector<std::string> heads;
+        for (std::string const& k : comp)
+            if (entry.contains(k))
+                heads.push_back(k);
+        if (heads.empty())
+            for (std::string const& k : comp)
+                if (!pred.contains(k))
+                    heads.push_back(k);
+        if (heads.empty())
+        {
+            std::string best;
+            std::size_t bestCount = 0;
+            for (std::string const& k : comp)
+            {
+                std::set<std::string> distinct(pred[k].begin(), pred[k].end());
+                if (distinct.size() > bestCount)
+                {
+                    bestCount = distinct.size();
+                    best = k;
+                }
+            }
+            heads.push_back(best);
+        }
+
+        std::map<std::string, uint32> depth;
+        std::deque<std::string> queue;
+        for (std::string const& h : heads)
+            if (depth.emplace(h, 0).second)
+                queue.push_back(h);
+        uint32 maxDepth = 0;
+        while (!queue.empty())
+        {
+            std::string cur = queue.front();
+            queue.pop_front();
+            if (auto itr = succ.find(cur); itr != succ.end())
+                for (std::string const& n : itr->second)
+                    if (depth.emplace(n, depth[cur] + 1).second)
+                    {
+                        maxDepth = std::max(maxDepth, depth[n]);
+                        queue.push_back(n);
+                    }
+        }
+        for (std::string const& k : comp)
+            if (!depth.contains(k))
+                depth[k] = maxDepth + 1;
+
+        std::vector<std::size_t> positions;
+        for (std::string const& k : comp)
+            positions.push_back(member[k]);
+        std::ranges::sort(positions);
+        std::vector<std::string> ordered = comp;
+        std::ranges::sort(ordered, [&](std::string const& l, std::string const& r)
+        {
+            return depth[l] != depth[r] ? depth[l] < depth[r] : member[l] < member[r];
+        });
+
+        std::vector<BotGuideCandidate> rows;
+        for (std::string const& k : ordered)
+            rows.push_back(_guideCandidates[member[k]]);
+
+        bool changed = false;
+        std::string listing;
+        std::map<std::string, std::size_t> oldPos = member;
+        for (std::size_t i = 0; i < positions.size(); ++i)
+        {
+            if (ordered[i] != comp[i])
+            {
+                changed = true;
+                ++moved;
+            }
+            if (i)
+                listing += " | ";
+            listing += ordered[i] + " d" + std::to_string(depth[ordered[i]]) + " was " + std::to_string(oldPos[ordered[i]]);
+        }
+        if (!changed)
+            continue;
+        for (std::size_t i = 0; i < positions.size(); ++i)
+            _guideCandidates[positions[i]] = std::move(rows[i]);
+        ++components;
+        Band const band = bandOf(ordered.front());
+        // the members map is stale for moved keys: refresh them so later components read current positions
+        for (std::size_t i = 0; i < positions.size(); ++i)
+            member[ordered[i]] = positions[i];
+        BotEvent("Debug", "startup", "guide_chain_order").By("framework").UInt("min_level", band.first).UInt("max_level", band.second)
+            .UInt("members", ordered.size()).Str("order", listing).Emit();
+    }
+
+    _candidateByKey.clear();
+    for (std::size_t i = 0; i < _guideCandidates.size(); ++i)
+        _candidateByKey.emplace(_guideCandidates[i].Key, i);
+
+    BotEvent("Debug", "startup", "guide_chain_order").By("framework").UInt("components", components).UInt("moved", moved).Emit();
 }
 
 void BotGuideMgr::LoadStepDefects()
@@ -1445,7 +1612,8 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
     // not a walk, so it stays a fallback here. The candidates come in the selection
     // table's order (`priority DESC`): the most advanced band the guide's own steps
     // declare first, with the hand-authored race starter guides ahead of all of
-    // them - so a level-5 human gets `Human Starter` and a level-40 one gets the
+    // them; inside one band a guide chain (intro -> zone -> zone) is in chain order
+    // (`OrderGuideChains`), not in step-count order - so a level-5 human gets `Human Starter` and a level-40 one gets the
     // latest zone it qualifies for, rather than the starter guide it outgrew.
     // Two passes over the band-matching candidates, because a guide whose zone
     // coordinates do not resolve to a map cannot be placed: a guide the bot is
