@@ -859,6 +859,9 @@ private:
     std::map<std::string, std::size_t> _routeIndex;
     /// guide key -> Zygor `next` guide key.
     std::map<std::string, std::string> _nextGuide;
+    /// Item 1115: chain member key -> index into `_chainMembers` (its component), and each component's member keys.
+    std::map<std::string, uint32> _chainComponent;
+    std::vector<std::vector<std::string>> _chainMembers;
     /// guide key -> the map its content is on (majority of its zone coordinates),
     /// loaded for *every* guide in one aggregate query. Route selection uses it to
     /// keep a bot on the map it is standing on - including through the guide

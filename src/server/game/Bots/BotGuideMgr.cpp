@@ -617,6 +617,8 @@ void BotGuideMgr::OrderGuideChains()
 {
     // Item 1115: `priority` is min_level*1000 + min(steps, 999), so inside one band the step count decided
     // which guide of a chain came first. Rewrite each chain's candidate positions into story order.
+    _chainComponent.clear();
+    _chainMembers.clear();
     std::set<std::pair<std::string, std::string>> jumps;
     if (PreparedQueryResult res = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_CHAIN_JUMPS)))
         do
@@ -728,6 +730,12 @@ void BotGuideMgr::OrderGuideChains()
         for (std::string const& k : comp)
             if (!depth.contains(k))
                 depth[k] = maxDepth + 1;
+
+        // every component with an in-group edge: selection reads it at run time (a chain member counts as on
+        // the map its chain starts on)
+        for (std::string const& k : comp)
+            _chainComponent[k] = uint32(_chainMembers.size());
+        _chainMembers.push_back(comp);
 
         std::vector<std::size_t> positions;
         for (std::string const& k : comp)
@@ -1609,12 +1617,17 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
 
     // Prefer a candidate whose content is on the map the bot is standing on. A
     // guide from another continent is a trip (the route travel: portal/boat/taxi),
-    // not a walk, so it stays a fallback here. The candidates come in the selection
-    // table's order (`priority DESC`): the most advanced band the guide's own steps
-    // declare first, with the hand-authored race starter guides ahead of all of
-    // them; inside one band a guide chain (intro -> zone -> zone) is in chain order
-    // (`OrderGuideChains`), not in step-count order - so a level-5 human gets `Human Starter` and a level-40 one gets the
-    // latest zone it qualifies for, rather than the starter guide it outgrew.
+    // not a walk, so it stays a fallback here.
+    // The candidates come in the selection table's order (`priority DESC`): the most
+    // advanced band the guide's own steps declare first, with the hand-authored race
+    // starter guides ahead of all of them. So a level-5 human gets `Human Starter`
+    // and a level-40 one gets the latest zone it qualifies for, rather than the
+    // starter guide it outgrew.
+    // Inside one band a guide chain (intro -> zone -> zone) is in chain order
+    // (`OrderGuideChains`), not in step-count order.
+    // A chain member counts as on the bot's map when its chain starts there: any
+    // member of its component has a start map equal to the bot's map. The Dragonflight
+    // intro opens in Stormwind but its chain is on the Dragon Isles.
     // Two passes over the band-matching candidates, because a guide whose zone
     // coordinates do not resolve to a map cannot be placed: a guide the bot is
     // standing on is the answer, and a map-less one is only a guess - it must not
@@ -1733,7 +1746,20 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
                 && (candidateMap == BotGuideRoute::MAP_UNKNOWN || (onBotMap && sameMapOk)
                     || (!onBotMap && routerReaches())))
                 fallbacks.push_back(&candidate);
-            bool const wanted = (pass == 0) ? (onBotMap && sameMapOk)
+            // A chain member whose own start map is elsewhere but whose chain starts on the bot's map: wanted
+            // when the router reaches its start (the bot's own-map check does not apply to it).
+            bool chainOnMap = false;
+            if (!onBotMap)
+                if (auto const comp = _chainComponent.find(candidate.Key); comp != _chainComponent.end())
+                    for (std::string const& memberKey : _chainMembers[comp->second])
+                        if (auto const ms = _guideStartMaps.find(memberKey); ms != _guideStartMaps.end()
+                            && (ms->second == mapId || (transportMap >= 0 && ms->second == uint32(transportMap))))
+                        {
+                            chainOnMap = true;
+                            break;
+                        }
+            bool const wanted = (pass == 0) ? ((onBotMap && sameMapOk)
+                                                  || (chainOnMap && candidateMap != BotGuideRoute::MAP_UNKNOWN && !refusedMaps.count(candidateMap) && routerReaches()))
                                             : candidateMap == BotGuideRoute::MAP_UNKNOWN;
             if (!wanted)
                 continue;
@@ -1749,7 +1775,8 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
                 BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).UInt("steps", uint32(route->Steps.size())).Str("via", "level_match")
                     .UInt("level", level).UInt("map", route->MapId).UInt("content_min", contentMin).UInt("band_min", candidate.MinLevel)
                     .UInt("band_max", candidate.MaxLevel).UInt("skipped_content_above", refusals.ContentAboveCount)
-                    .UInt("skipped_prereq", refusals.PrerequisiteCount).UInt("skipped_unreachable", refusals.UnreachableCount).Emit();
+                    .UInt("skipped_prereq", refusals.PrerequisiteCount).UInt("skipped_unreachable", refusals.UnreachableCount)
+                    .Bool("chain_on_map", chainOnMap).Emit();
                 return route;
             }
         }
