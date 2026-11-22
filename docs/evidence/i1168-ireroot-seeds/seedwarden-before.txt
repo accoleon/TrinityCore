@@ -1,0 +1,13 @@
+# Pre-fix-of-the-target-layer runs of Seedwarden on b3e23b962f (step 107 failed twice, no seed use) and the Guide.step.hold rows on 097651d190
+1879|2026-11-22 11:26:26|Guide.quest.problem|{"step":107,"quest":13946,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 0 after 30000 ms; objective 265120 (creature 34440) credit sources: smart_scripts action 33 on creature 2002, creature 2003, creature 2004, creature 2005","recorded":true,"first_sighting":false}
+1880|2026-11-22 11:26:26|Guide.step.failed|{"guide":"Leveling Guides\\Starter Guides\\Night Elf Starter","step":107,"zygor_step":48,"action":"use","quest_id":13946,"reason":"objective_no_credit","detail":"objective total 0 after 30000 ms in place","framework_attempts":1,"then":"relog"}
+1902|2026-11-22 11:26:27|Combat.rest.start|{"rest_id":1,"seg":1,"step":107,"hp":65.59355926513672,"mana":63.48314666748047,"line_pct":0,"opened_by":"ready_gate"}
+2024|2026-11-22 11:26:58|Guide.quest.problem|{"step":107,"quest":13946,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 0 after 30000 ms; objective 265120 (creature 34440) credit sources: smart_scripts action 33 on creature 2002, creature 2003, creature 2004, creature 2005","recorded":true,"first_sighting":false}
+2026|2026-11-22 11:26:58|Guide.step.failed|{"guide":"Leveling Guides\\Starter Guides\\Night Elf Starter","step":107,"zygor_step":48,"action":"use","quest_id":13946,"reason":"objective_no_credit","detail":"objective total 0 after 30000 ms in place","framework_attempts":2,"then":"stop"}
+4486|2026-11-22 11:32:18|Combat.rest.start|{"rest_id":1,"seg":1,"step":107,"hp":76.05633544921875,"mana":82.6966323852539,"line_pct":0,"opened_by":"ready_gate"}
+5620|2026-11-22 11:33:59|Guide.step.hold|{"step":107,"kind":"target_layer","held_ms":101143,"uncharged_ms":82479,"step_uncharged_ms":82479,"interact_charged_ms":0}
+5622|2026-11-22 11:33:59|Combat.rest.start|{"rest_id":2,"seg":1,"step":107,"hp":98.18913269042969,"mana":12.696629524230957,"line_pct":0,"opened_by":"ready_gate"}
+6442|2026-11-22 11:35:46|Guide.step.hold|{"step":107,"kind":"target_layer","held_ms":107070,"uncharged_ms":107070,"step_uncharged_ms":189549,"interact_charged_ms":253}
+6602|2026-11-22 11:36:05|Guide.step.hold|{"step":107,"kind":"target_layer","held_ms":18395,"uncharged_ms":18395,"step_uncharged_ms":207944,"interact_charged_ms":504}
+6605|2026-11-22 11:36:05|Combat.rest.start|{"rest_id":3,"seg":1,"step":107,"hp":70.62374114990234,"mana":70.89888000488281,"line_pct":0,"opened_by":"ready_gate"}
+7149|2026-11-22 11:36:54|Guide.step.hold|{"step":107,"kind":"target_layer","held_ms":49297,"uncharged_ms":49297,"step_uncharged_ms":257241,"interact_charged_ms":755}
