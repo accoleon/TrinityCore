@@ -449,6 +449,7 @@ private:
         uint32 VehicleRowCastStep = UINT32_MAX;
         uint32 VehicleRowCastMs = 0;
         bool VehicleRowCastOk = false;
+        uint32 VehicleRowSummonDiagStep = UINT32_MAX;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
