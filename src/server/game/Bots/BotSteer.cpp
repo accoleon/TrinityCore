@@ -975,7 +975,9 @@ namespace
     // first point on the navmesh in bearing order is walked, else the landing nearest a polygon; the leg is an away leg
     // (Issue::AwayLeg) for the walk watchdogs. A bot on the navmesh, or with any accepted candidate, never reaches this.
     constexpr float FLOOR_EXIT_OFF_BOX_YD = 3.0f;
-    constexpr float FLOOR_EXIT_OFF_VERT_YD = 5.0f;
+    // A polygon further below or above the bot than the walk validator's line tolerance (its Z_TOL_BELOW_YD) is another
+    // floor's: the ledge round Lion's Rest's hall at z 103.8 has the hall floor's polygon 4.8 yd under it.
+    constexpr float FLOOR_EXIT_OFF_VERT_YD = 2.5f;
     constexpr float FLOOR_EXIT_ON_BOX_YD = 1.5f;
     constexpr float FLOOR_EXIT_ON_VERT_YD = 2.0f;
     constexpr uint32 FLOOR_EXIT_BEARINGS = 16;
@@ -984,6 +986,8 @@ namespace
     // A player's fall takes damage from 14.57 yd (Player::HandleFall); the drop stays under it.
     constexpr float FLOOR_EXIT_DROP_MAX_YD = 12.0f;
     constexpr float FLOOR_EXIT_GAIN_YD = 2.0f;
+    constexpr float FLOOR_EXIT_ISLAND_YD = 20.0f;
+    constexpr int FLOOR_EXIT_ISLAND_POLYS = 6;
     constexpr float FLOOR_EXIT_LAND_PAST_YD = 0.5f;  // the landing is taken this far past the ledge (clear of its edge)
     constexpr float FLOOR_EXIT_NO_POLY_YD = 1000.0f; // the polygon distance of a point with none in the search box
     constexpr uint32 FLOOR_EXIT_RETRY_MS = 10000;    // a refused plan is not searched again sooner at the same spot
@@ -1015,13 +1019,41 @@ namespace
         return hit.Found ? hit.Dist : FLOOR_EXIT_NO_POLY_YD;
     }
 
-    bool FloorExitOnMesh(dtNavMeshQuery const* query, float x, float y, float z)
+    // What the navmesh offers at (x, y, z): no polygon within box x vert, a polygon whose island is a scrap (fewer than
+    // FLOOR_EXIT_ISLAND_POLYS polygons within FLOOR_EXIT_ISLAND_YD along the mesh, none of them FLOOR_EXIT_ISLAND_YD / 2
+    // of walk away: the single polygon on the ledge round Lion's Rest's hall at z 105, which the watchdog's island
+    // search reads as 1 node), or a polygon on a navmesh that goes on (usable).
+    enum class FloorMesh { None, Island, Usable };
+    FloorMesh FloorExitMesh(dtNavMeshQuery const* query, float x, float y, float z, float box, float vert)
     {
-        return BotSteer::NearestPoly(query, x, y, z, { FLOOR_EXIT_ON_BOX_YD }, FLOOR_EXIT_ON_VERT_YD).Found;
+        dtQueryFilter filter;
+        float const point[3] = { y, z, x };
+        float const extents[3] = { box, vert, box };
+        float closest[3] = { 0.0f, 0.0f, 0.0f };
+        dtPolyRef ref = 0;
+        if (!dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &ref, closest)) || !ref)
+            return FloorMesh::None;
+        dtPolyRef polys[FLOOR_EXIT_ISLAND_POLYS];
+        float cost[FLOOR_EXIT_ISLAND_POLYS];
+        int count = 0;
+        if (!dtStatusSucceed(query->findPolysAroundCircle(ref, closest, FLOOR_EXIT_ISLAND_YD, &filter, polys, nullptr, cost, &count, FLOOR_EXIT_ISLAND_POLYS)))
+            return FloorMesh::Island;
+        if (count >= FLOOR_EXIT_ISLAND_POLYS)
+            return FloorMesh::Usable;
+        for (int i = 0; i < count; ++i)
+            if (cost[i] >= FLOOR_EXIT_ISLAND_YD * 0.5f)
+                return FloorMesh::Usable;
+        return FloorMesh::Island;
     }
 
-    // The bot stands off the navmesh: no polygon within FLOOR_EXIT_OFF_BOX_YD x FLOOR_EXIT_OFF_VERT_YD.
-    bool FloorExitApplies(Player* bot, dtNavMeshQuery const*& query)
+    bool FloorExitOnMesh(dtNavMeshQuery const* query, float x, float y, float z)
+    {
+        return FloorExitMesh(query, x, y, z, FLOOR_EXIT_ON_BOX_YD, FLOOR_EXIT_ON_VERT_YD) == FloorMesh::Usable;
+    }
+
+    // The bot stands off the navmesh (no polygon within FLOOR_EXIT_OFF_BOX_YD x FLOOR_EXIT_OFF_VERT_YD) or on a scrap of it
+    // (FloorExitMesh's Island).
+    bool FloorExitApplies(Player* bot, dtNavMeshQuery const*& query, bool& onIsland)
     {
         if (bot->GetTransport() || bot->GetVehicle() || bot->IsFlying() || bot->IsInWater()
             || BotWalkValidator::CurrentMode() != BotWalkValidator::Mode::Enforce || !BotWalkValidator::AppliesTo(bot))
@@ -1029,11 +1061,13 @@ namespace
         query = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY());
         if (!query)
             return false;
-        return !BotSteer::NearestPoly(query, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-            { FLOOR_EXIT_OFF_BOX_YD }, FLOOR_EXIT_OFF_VERT_YD).Found;
+        FloorMesh const mesh = FloorExitMesh(query, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+            FLOOR_EXIT_OFF_BOX_YD, FLOOR_EXIT_OFF_VERT_YD);
+        onIsland = mesh == FloorMesh::Island;
+        return mesh != FloorMesh::Usable;
     }
 
-    bool PlanFloorExit(Player* bot, dtNavMeshQuery const* query, float x, float y, FloorExitPlan& plan, float& botPolyDist, std::string& tries)
+    bool PlanFloorExit(Player* bot, dtNavMeshQuery const* query, bool onIsland, float x, float y, FloorExitPlan& plan, float& botPolyDist, std::string& tries)
     {
         Map* const map = bot->GetMap();
         PhaseShift const& ps = bot->GetPhaseShift();
@@ -1105,19 +1139,31 @@ namespace
             }
             bool const onMesh = FloorExitOnMesh(query, lx, ly, lz);
             float const landDist = onMesh ? 0.0f : FloorExitPolyDist(query, lx, ly, lz);
-            if (!onMesh && !(landDist < botPolyDist - FLOOR_EXIT_GAIN_YD))
+            // Off the navmesh, a landing off it too is progress when it lies nearer a polygon; from a scrap of navmesh any
+            // drop is (each one lands lower), the landing nearest a polygon first.
+            if (!onMesh && !onIsland && !(landDist < botPolyDist - FLOOR_EXIT_GAIN_YD))
             {
                 tries += Trinity::StringFormat("[land:{:.1f}/{:.1f}]", landDist, botPolyDist);
                 continue;
             }
+            // The walk to the ledge is judged as a walk (its line against the floor). The drop leaves the ground, as a
+            // jump does: its line (over the edge at the floor's height, then straight down) must clear the geometry at knee
+            // and head height - the walker's own rays would run from the ledge's lip to the landing's ground through it.
             Movement::PointsArray const line = { G3D::Vector3(bx, by, bz), G3D::Vector3(r.EndX, r.EndY, r.EndZ),
                 G3D::Vector3(lx, ly, r.EndZ), G3D::Vector3(lx, ly, lz) };
-            BotWalkValidator::Options dropOptions;
-            dropOptions.DeliberateDrop = true;
-            BotWalkValidator::Result const w = BotWalkValidator::Validate(bot, line, dropOptions);
+            BotWalkValidator::Result const w = BotWalkValidator::Validate(bot, { line[0], line[1] });
             if (w.Validated && !w.Ok())
             {
-                tries += Trinity::StringFormat("[drop_walk:{}@{}]", BotWalkValidator::ReasonName(w.Why), w.Segment);
+                tries += Trinity::StringFormat("[ledge_walk:{}]", BotWalkValidator::ReasonName(w.Why));
+                continue;
+            }
+            BotWalkValidator::Options jump;
+            jump.FromPath = true;
+            jump.Jump = true;
+            BotWalkValidator::Result const j = BotWalkValidator::Validate(bot, { line[1], line[2], line[3] }, jump);
+            if (j.Validated && !j.Ok())
+            {
+                tries += Trinity::StringFormat("[drop_line:{}@{}]", BotWalkValidator::ReasonName(j.Why), j.Segment);
                 continue;
             }
             tries += Trinity::StringFormat("[drop:{:.1f}:land:{:.1f}]", drop, landDist);
@@ -2155,7 +2201,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     // Item 1164: off the navmesh with every candidate refused - the floor the bot stands on is walked to the navmesh
     // (PlanFloorExit).
     dtNavMeshQuery const* floorQuery = nullptr;
-    if (!accepted && FloorExitApplies(bot, floorQuery))
+    bool floorIsland = false;
+    // A cast that movement would break holds the exit, as it holds a walk (point_held): the spline would break it.
+    if (!accepted && !bot->HasUnitState(UNIT_STATE_NOT_MOVE) && !bot->IsMovementPreventedByCasting()
+        && FloorExitApplies(bot, floorQuery, floorIsland))
     {
         bool retryHeld = false;
         {
@@ -2174,12 +2223,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         float botPolyDist = FLOOR_EXIT_NO_POLY_YD;
         std::string exitTries;
         uint32 const planStart = getMSTime();
-        bool const planned = !retryHeld && PlanFloorExit(bot, floorQuery, x, y, plan, botPolyDist, exitTries);
+        bool const planned = !retryHeld && PlanFloorExit(bot, floorQuery, floorIsland, x, y, plan, botPolyDist, exitTries);
         uint32 const planMs = getMSTimeDiff(planStart, getMSTime());
         if (!retryHeld && events)
             BotEvent("Travel", "steer", "floor_exit").Bot(bot).Str("caller", caller).Str("result", planned ? plan.Kind : "refused")
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("x", bx).Real("y", by).Real("z", bz)
-                .Real("poly_dist", botPolyDist).Real("end_poly_dist", planned ? plan.PolyDist : -1.0f).Bool("on_mesh", planned && plan.OnMesh)
+                .Bool("on_island", floorIsland).Real("poly_dist", botPolyDist).Real("end_poly_dist", planned ? plan.PolyDist : -1.0f).Bool("on_mesh", planned && plan.OnMesh)
                 .Int("bearing_deg", planned ? plan.BearingDeg : 0).Real("drop", planned ? plan.DropYd : 0.0f)
                 .Real("end_x", planned ? plan.Path.back().x : 0.0f).Real("end_y", planned ? plan.Path.back().y : 0.0f)
                 .Real("end_z", planned ? plan.Path.back().z : 0.0f).UInt("points", planned ? uint32(plan.Path.size()) : 0)
