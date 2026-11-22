@@ -1154,15 +1154,15 @@ namespace
                 tries += Trinity::StringFormat("[land:{:.1f}/{:.1f}]", landDist, botPolyDist);
                 continue;
             }
-            // The walk to the ledge is judged as a walk (its line against the floor), along the bearing the floor was walked
-            // on (its samples and slides are the floor walk's; the walker's last point may lie a slide to the side). The drop
-            // leaves the ground, as a jump does: its line (over the edge at the floor's height, then straight down) must clear
-            // the geometry at knee and head height - the walker's own rays would run from the ledge's lip to the landing's
-            // ground through it.
+            // The walk to the ledge is the floor walk itself, judged again the same way (on the probed ground, along its
+            // bearing: the walker's last point may lie a slide to the side) and launched on the floor's surface
+            // (BuildSurfacePath). A line from the bot's z judged against the ground reads the floor's own lip as a wall (the
+            // pit at (-8789, 848.5, 106.9) round Lion's Rest's hall: ledge_walk knee_hit on the one bearing out). The drop
+            // leaves the ground, as a jump does: its line (over the edge at the floor's height, then straight down) must
+            // clear the geometry at knee and head height - the walker's own rays would run from the ledge's lip to the
+            // landing's ground through it.
             G3D::Vector3 const ledge(bx + ca * r.WalkedYd, by + sa * r.WalkedYd, r.EndZ);
-            Movement::PointsArray const line = { G3D::Vector3(bx, by, bz), ledge,
-                G3D::Vector3(lx, ly, r.EndZ), G3D::Vector3(lx, ly, lz) };
-            BotWalkValidator::Result const w = BotWalkValidator::Validate(bot, { line[0], line[1] });
+            BotWalkValidator::Result const w = BotWalkValidator::Validate(bot, { G3D::Vector3(bx, by, bz), ledge }, follow);
             if (w.Validated && !w.Ok())
             {
                 tries += Trinity::StringFormat("[ledge_walk:{}]", BotWalkValidator::ReasonName(w.Why));
@@ -1171,12 +1171,18 @@ namespace
             BotWalkValidator::Options jump;
             jump.FromPath = true;
             jump.Jump = true;
-            BotWalkValidator::Result const j = BotWalkValidator::Validate(bot, { line[1], line[2], line[3] }, jump);
+            BotWalkValidator::Result const j = BotWalkValidator::Validate(bot, { ledge, G3D::Vector3(lx, ly, r.EndZ), G3D::Vector3(lx, ly, lz) }, jump);
             if (j.Validated && !j.Ok())
             {
                 tries += Trinity::StringFormat("[drop_line:{}@{}]", BotWalkValidator::ReasonName(j.Why), j.Segment);
                 continue;
             }
+            Movement::PointsArray line;
+            BotSteer::BuildSurfacePath(map, ps, { G3D::Vector3(bx, by, bz), ledge }, line);
+            if (line.size() < 2)
+                line = { G3D::Vector3(bx, by, bz), ledge };
+            line.push_back(G3D::Vector3(lx, ly, r.EndZ));
+            line.push_back(G3D::Vector3(lx, ly, lz));
             tries += Trinity::StringFormat("[drop:{:.1f}:land:{:.1f}]", drop, landDist);
             if (found && !(landDist < best.PolyDist))
                 continue;
