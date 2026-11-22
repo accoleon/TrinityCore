@@ -7055,6 +7055,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!step.InVehicle && step.Action == BotGuideAction::Use && !step.ItemId && step.SpellId && !bot->GetVehicle()
         && DriveVehicleLeg(bot, state, step, step.SpellId))
         return;
+    if (!step.InVehicle && step.Action == BotGuideAction::Use && !step.ItemId && bot->GetVehicle()
+        && LeaveUncontrolledRide(bot, state, step.QuestId ? step.QuestId : state.CurrentQuest))
+        return;
 
     if (step.InVehicle)
     {
@@ -17368,6 +17371,29 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     return true;
 }
 
+bool BotQuestMgr::LeaveUncontrolledRide(Player* bot, State& state, uint32 questId)
+{
+    constexpr uint32 BOT_RIDE_NO_CONTROL_MS = 8000;
+    Unit* const base = bot->GetVehicleBase();
+    Creature* const vehicle = base ? base->ToCreature() : nullptr;
+    if (!vehicle || vehicle->GetCharmerGUID() == bot->GetGUID() || vehicle->GetVehicleBase() || VehicleRunsOwnPath(vehicle)
+        || !vehicle->movespline->Finalized() || !state.RideSeatedMs || state.RideSeatedVehicle != vehicle->GetGUID()
+        || getMSTimeDiff(state.RideSeatedMs, getMSTime()) < BOT_RIDE_NO_CONTROL_MS)
+        return false;
+    VehicleSeatEntry const* const seat = bot->GetVehicle() ? bot->GetVehicle()->GetSeatForPassenger(bot) : nullptr;
+    if (!seat || !seat->HasFlag(VEHICLE_SEAT_FLAG_CAN_CONTROL))
+        return false;               // a passenger seat: someone else drives
+    InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), questId, "left").Str("why", "seat_gives_no_control")
+        .Str("vehicle_charmer", vehicle->GetCharmerGUID().ToString()).UInt("seated_ms", getMSTimeDiff(state.RideSeatedMs, getMSTime())).Emit();
+    state.RideSkip.insert(vehicle->GetGUID());
+    state.RideSeatedVehicle.Clear();
+    state.RideSeatedMs = 0;
+    state.RidePick.Clear();
+    state.HasMoveTarget = false;
+    bot->ExitVehicle();
+    return true;
+}
+
 bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const& step, uint32 carrySpell)
 {
     uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
@@ -17419,9 +17445,13 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         if (seatedOn && state.RideSeatedVehicle != seatedOn->GetGUID())
         {
             state.RideSeatedVehicle = seatedOn->GetGUID();
+            state.RideSeatedMs = getMSTime();
             InteractEv("ride", bot, state, seatedOn->GetEntry(), seatedOn->GetGUID(), questId, "seated").Int("seat", int32(bot->GetTransSeat()))
-                .UInt("clicks", state.RideClickCount).Emit();
+                .UInt("clicks", state.RideClickCount).Str("vehicle_charmer", seatedOn->GetCharmerGUID().ToString())
+                .Bool("bot_controls", seatedOn->GetCharmerGUID() == bot->GetGUID()).Emit();
         }
+        if (LeaveUncontrolledRide(bot, state, questId))
+            return true;
         state.RideClickCount = 0;
         state.RideClickOutcome.clear();
         state.RidePick.Clear();
@@ -17586,7 +17616,8 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     uint32 candidates = 0;
     for (Creature* creature : creatures)
     {
-        if (!creature->IsAlive() || !creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(creature) || !inPickArea(creature))
+        if (!creature->IsAlive() || !creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(creature) || !inPickArea(creature)
+            || state.RideSkip.count(creature->GetGUID()))
             continue;
         if (carrySpell && std::find(std::begin(creature->m_spells), std::end(creature->m_spells), carrySpell) == std::end(creature->m_spells))
             continue;
@@ -17619,6 +17650,13 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
             }
         bool const kept = creature->GetGUID() == state.RidePick;
         bool const named = creature->GetEntry() == state.LastInteractNpcId;
+        // A vehicle past the bot's own reach (around the leg point, toward the next row) is walked to only when it is
+        // clear: the walk across the paddock to a horse that is no safer pulled Citizens of Havenshire onto the bot.
+        if (!bound && !isClear && !carrySpell && bot->GetExactDist2d(creature) > BOT_VEHICLE_PICK_RANGE)
+            continue;
+        // The vehicle already walked to keeps the pick unless another is clearly better (a 10 yd margin while neither
+        // is clear): a patrol's step otherwise flipped the pick between horses every tick.
+        constexpr float BOT_VEHICLE_PICK_MARGIN_YD = 10.0f;
         bool better = !best;
         if (!better && bound != bestBound)
             better = bound;
@@ -17627,7 +17665,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         else if (!better && isClear && kept != bestKept)
             better = kept;              // the vehicle already walked to stays the pick while it is clear
         else if (!better && !isClear)
-            better = clear > bestClear;
+            better = clear + (kept ? BOT_VEHICLE_PICK_MARGIN_YD : 0.0f) > bestClear + (bestKept ? BOT_VEHICLE_PICK_MARGIN_YD : 0.0f);
         else if (!better)
             better = (named && !bestNamed) || (named == bestNamed && bot->GetDistance(creature) < bot->GetDistance(best));
         if (better)

@@ -450,6 +450,10 @@ private:
         uint32 VehicleRowCastMs = 0;
         bool VehicleRowCastOk = false;
         uint32 VehicleRowSummonDiagStep = UINT32_MAX;
+        // Item 1176: when the bot took its current seat, and the vehicles it left because the seat gave it no control
+        // (not picked again).
+        uint32 RideSeatedMs = 0;
+        GuidSet RideSkip;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
@@ -1896,6 +1900,10 @@ private:
     /// point, the spell is cast there and the bot holds seated while the quest's credit comes. False when the vehicle
     /// carries no such spell.
     bool UseVehicleRowSpell(Player* bot, State& state, BotGuideStep const& step, Creature* vehicle);
+    /// Item 1176: seated for a ride the bot should steer (an `|invehicle` leg, a `use` row's vehicle spell) in a vehicle
+    /// that neither obeys it (its charmer is not the bot) nor carries it (not moving, no path of its own, not carried)
+    /// for BOT_RIDE_NO_CONTROL_MS: the bot leaves it and does not pick it again. True when it left.
+    bool LeaveUncontrolledRide(Player* bot, State& state, uint32 questId);
     /// The bot is seated in a vehicle its seat lets it control: drive it to the step's point
     /// and leave it on arrival. False when the bot controls no vehicle.
     bool DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step);
