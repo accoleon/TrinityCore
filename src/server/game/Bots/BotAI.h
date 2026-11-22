@@ -667,6 +667,9 @@ private:
     /// active movement (the melee chase leaves it alone until it ends).
     uint32 _nextTankStepMs = 0;
     bool _tankStepActive = false;
+    // Item 1160 (diagnostic): the last update's position and the last spline id NoteSplineLift read.
+    struct LiftDiag { bool Has = false; uint32 Map = 0; float X = 0.0f, Y = 0.0f, Z = 0.0f; uint32 SplineId = 0; } _liftDiag;
+    void NoteSplineLift();
     /// Next re-issue of a ranged stand-off the enemy has walked inside of (the
     /// active chase never re-reads its own range - `BOT_COMBAT_BAND_RETRY_MS`).
     uint32 _nextBandRetryMs = 0;

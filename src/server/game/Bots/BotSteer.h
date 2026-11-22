@@ -176,6 +176,10 @@ namespace BotSteer
     constexpr float GROUND_SNAP_REACH_YD = SURFACE_STEP_UP_YD + GROUND_SNAP_TOLERANCE_YD;
     static_assert(GROUND_SNAP_REACH_YD < SURFACE_HEADROOM_YD, "the ground snap must not reach the next floor");
     TC_GAME_API float GroundSnapZ(Map* map, PhaseShift const& phaseShift, float x, float y, float splineZ, float currentZ);
+    /// Item 1160 (diagnostic, no behaviour): a GroundSnapZ that stores a bot's spline position GROUND_SNAP_LIFT_REPORT_YD or
+    /// more above the spline's own point writes Movement.snap.lift: once per spline, and again each half yard higher.
+    constexpr float GROUND_SNAP_LIFT_REPORT_YD = 1.0f;
+    TC_GAME_API void NoteGroundSnap(Player const* bot, float x, float y, float splineZ, float currentZ, float snappedZ);
 
     /// Chase/follow beyond the horizon: when `target` is more than STEER_HORIZON_YD (2D) away the bot steers to
     /// its current position through MoveTo and this returns true, so the caller skips its MoveChase/MoveFollow.

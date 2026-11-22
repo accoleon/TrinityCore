@@ -308,6 +308,34 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 }
             }
 
+            // Item 1160 (diagnostic, no behaviour): a chase path of (or on) a bot that rises above its mover, or a target above
+            // it - the requested point, its source, the path's end and polygons.
+            if (Player const* bot = BotDoorRows::AsBot(owner) ? BotDoorRows::AsBot(owner) : (cOwner ? BotDoorRows::AsBot(target) : nullptr))
+            {
+                Movement::PointsArray const& pts = _path->GetPath();
+                float maxZ = -100000.0f;
+                uint32 maxI = 0;
+                for (uint32 i = 0; i < pts.size(); ++i)
+                    if (pts[i].z > maxZ)
+                    {
+                        maxZ = pts[i].z;
+                        maxI = i;
+                    }
+                float const oz = owner->GetPositionZ();
+                if (maxZ > oz + 1.5f || target->GetPositionZ() > oz + 1.5f || z > oz + 1.5f)
+                {
+                    G3D::Vector3 const& end = _path->GetActualEndPosition();
+                    BotEvent("Movement", "chase", "lift").Bot(bot).Str("mover", owner == bot ? "bot" : "creature").Str("mover_name", owner->GetName())
+                        .UInt("mover_entry", owner->GetEntry()).Real("ox", owner->GetPositionX()).Real("oy", owner->GetPositionY()).Real("oz", oz)
+                        .Str("target", target->GetName()).UInt("target_entry", target->GetEntry())
+                        .Real("tx", target->GetPositionX()).Real("ty", target->GetPositionY()).Real("tz", target->GetPositionZ())
+                        .Real("dx", x).Real("dy", y).Real("dz", z).Str("dest", shortenPath ? "center" : "near_point").Bool("angle", bool(angle))
+                        .Bool("toward", moveToward).UInt("path_type", uint32(_path->GetPathType())).UInt("points", pts.size())
+                        .Real("max_z", maxZ).UInt("max_i", maxI).Real("max_x", pts.empty() ? 0.0f : pts[maxI].x).Real("max_y", pts.empty() ? 0.0f : pts[maxI].y)
+                        .Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z).Str("poly", _path->DescribePolyDiag()).Emit();
+                }
+            }
+
             owner->AddUnitState(UNIT_STATE_CHASE_MOVE);
             AddFlag(MOVEMENTGENERATOR_FLAG_INFORM_ENABLED);
 
