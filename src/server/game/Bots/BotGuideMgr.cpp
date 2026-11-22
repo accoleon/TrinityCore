@@ -610,6 +610,27 @@ void BotGuideMgr::Load()
     BotEvent("Debug", "startup", "guide_hunt_points").By("framework").UInt("points", huntZygor + huntSpawns).UInt("zygor", huntZygor)
         .UInt("spawns", huntSpawns).Emit();
 
+    // Item 1162: the Zygor `path` waypoints of the dungeon steps - a plain query like the hunt points above, so an
+    // older characters DB without the table loads none.
+    uint32 pathPoints = 0;
+    if (QueryResult pathResult = CharacterDatabase.Query(
+        "SELECT step_id, idx, map_id, x, y, loc_uimap FROM bot_guide_step_path ORDER BY step_id, idx"))
+    {
+        do
+        {
+            Field* f = pathResult->Fetch();
+            BotGuidePathRow point;
+            point.Idx = f[1].GetUInt16();
+            point.MapId = f[2].GetUInt16();
+            point.X = f[3].GetFloat();
+            point.Y = f[4].GetFloat();
+            point.LocUiMap = f[5].IsNull() ? 0u : f[5].GetUInt32();
+            _stepPaths[f[0].GetUInt32()].push_back(point);
+            ++pathPoints;
+        } while (pathResult->NextRow());
+    }
+    BotEvent("Debug", "startup", "guide_step_paths").By("framework").UInt("points", pathPoints).UInt("steps", uint32(_stepPaths.size())).Emit();
+
     LoadStepDefects();
 }
 
@@ -880,23 +901,26 @@ std::vector<BotGuideHuntPoint> const* BotGuideMgr::GetHuntPoints(uint32 stepId) 
     return itr == _huntPoints.end() ? nullptr : &itr->second;
 }
 
-BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap)
+BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap, uint8 faction)
 {
     if (!instanceMap)
         return nullptr;
 
     std::lock_guard<std::recursive_mutex> lock(_cacheMutex);
-    auto cached = _dungeonRouteIndex.find(instanceMap);
+    auto cached = _dungeonRouteIndex.find({ instanceMap, faction });
     if (cached != _dungeonRouteIndex.end())
-        return &_dungeonRoutes[cached->second];
+    {
+        BotGuideRoute const& route = _dungeonRoutes[cached->second];
+        return route.Steps.empty() ? nullptr : &route;
+    }
 
     auto key = _dungeonGuideKeys.find(instanceMap);
     if (key == _dungeonGuideKeys.end())
         return nullptr;
 
-    // Loaded through the same loader a leveling route uses, with faction 0 (a
-    // dungeon guide is compiled as `Both`: its body is the same for either
-    // faction, and the loader's faction filter passes every `Both` row).
+    // Loaded through the same loader a leveling route uses. Item 1162: a dungeon guide whose Alliance and Horde
+    // bodies differ compiles one copy per faction (identical bodies stay `Both`), and the two copies share one
+    // step_order space, so the party's faction is loaded with the `Both` rows and the cache is per (map, faction).
     //
     // Cache the *miss* too (an empty route) so a map whose guide has no imported
     // steps is not re-queried every tick: `_dungeonRouteIndex` is the cache, and a
@@ -905,32 +929,77 @@ BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap)
     route.Source = key->second.Source;
     route.Key = key->second.Guide;
     route.MapId = instanceMap;
-    LoadRouteSteps(route, 0);
+    route.Faction = faction;
+    LoadRouteSteps(route, faction);
+
+    // Item 1162: each order's `path` waypoints, from the order's first row that carries them (the compiler puts them
+    // on the step's first located non-tip row), as located `goto` rows of their own.
+    uint32 pathPoints = 0;
+    for (BotGuideStep const& step : route.Steps)
+    {
+        auto const rows = _stepPaths.find(step.StepId);
+        if (rows == _stepPaths.end() || route.Paths.count(step.Order))
+            continue;
+        std::vector<BotGuideStep>& points = route.Paths[step.Order];
+        for (BotGuidePathRow const& row : rows->second)
+        {
+            BotGuideStep point;
+            point.StepId = step.StepId;
+            point.Order = step.Order;
+            point.Action = BotGuideAction::Goto;
+            point.Faction = step.Faction;
+            point.InstanceMap = row.MapId;
+            point.HasMapId = true;
+            point.MapId = row.MapId;
+            point.HasWorldCoordinate = true;
+            point.WorldX = row.X;
+            point.WorldY = row.Y;
+            point.LocSource = BotGuideLocSource::Zone;
+            point.LocUiMap = row.LocUiMap;
+            point.GuideText = Trinity::StringFormat("path waypoint {}", row.Idx);
+            points.push_back(std::move(point));
+            ++pathPoints;
+        }
+    }
 
     std::size_t const index = _dungeonRoutes.size();
     _dungeonRoutes.push_back(std::move(route));
-    _dungeonRouteIndex.emplace(instanceMap, index);
+    _dungeonRouteIndex.emplace(std::make_pair(instanceMap, faction), index);
 
     BotGuideRoute const& loaded = _dungeonRoutes[index];
     if (loaded.Steps.empty())
     {
         BotEvent("Guide", "route", "dungeon_loaded").Str("result", "empty").Str("reason", "no_steps").Str("guide", key->second.Guide)
-            .UInt("map", instanceMap).Emit();
+            .UInt("map", instanceMap).UInt("faction", faction).Emit();
         return nullptr;
     }
 
     uint32 bosses = 0;
     uint32 tips = 0;
+    uint32 bothRows = 0;
+    uint32 factionRows = 0;
+    uint32 otherRows = 0;
     for (BotGuideStep const& step : loaded.Steps)
     {
         if (step.Action == BotGuideAction::Kill)
             ++bosses;
         else if (step.Action == BotGuideAction::Tip)
             ++tips;
+        if (!step.Faction)
+            ++bothRows;
+        else if (step.Faction == faction)
+            ++factionRows;
+        else
+            ++otherRows;
     }
 
+    // Item 1162: the rows per copy - `other_faction_rows` is 0 unless the guide was loaded with faction 0.
     BotEvent("Guide", "route", "dungeon_loaded").Str("result", "loaded").UInt("map", instanceMap).Str("guide", loaded.Key)
-        .Str("source", loaded.Source).UInt("steps", uint32(loaded.Steps.size())).UInt("kill_steps", bosses).UInt("tips", tips).Emit();
+        .Str("source", loaded.Source).UInt("faction", faction).UInt("steps", uint32(loaded.Steps.size())).UInt("kill_steps", bosses)
+        .UInt("tips", tips).UInt("both_rows", bothRows).UInt("faction_rows", factionRows).UInt("other_faction_rows", otherRows)
+        .UInt("path_steps", uint32(loaded.Paths.size())).UInt("path_points", pathPoints).Emit();
+    TC_LOG_INFO("server.loading", "BotGuideMgr: dungeon guide '{}' map {} faction {}: {} steps ({} Both, {} faction, {} other faction), {} path waypoints in {} steps",
+        loaded.Key, instanceMap, faction, loaded.Steps.size(), bothRows, factionRows, otherRows, pathPoints, loaded.Paths.size());
 
     return &loaded;
 }
@@ -1008,6 +1077,12 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.GossipOptionId  = f[48].IsNull() ? 0 : f[48].GetInt32();        // item 761: Zygor's `|gossip N`
             step.ItemCount      = f[50].IsNull() ? 0u : f[50].GetUInt32();      // item 1021
             step.ForceWalk       = !f[49].IsNull() && f[49].GetUInt8() != 0;     // item 1059: Zygor's `|walk`
+            // Item 1162: the copy the row belongs to (a dungeon guide carries one per faction where they differ).
+            if (!f[51].IsNull())
+            {
+                std::string_view const rowFaction = f[51].GetStringView();
+                step.Faction = rowFaction == "Alliance" ? 1 : rowFaction == "Horde" ? 2 : 0;
+            }
             // Item 916: every id of a multi-id target line (`29565,29567`); NULL = the single NpcId/GameObjectId.
             if (!f[46].IsNull())
                 for (std::string_view token : Trinity::Tokenize(f[46].GetStringView(), ',', false))
@@ -2505,6 +2580,36 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         *ruleOut = "ground";
     if (all.size() > 1)
         LogFloorChoice(bot, step, x, y, all, "ground", z);
+    return true;
+}
+
+bool BotGuideMgr::NearestFloorAt(Player* bot, float x, float y, float refZ, float& z) const
+{
+    if (!bot || !bot->GetMap())
+        return false;
+    std::vector<FloorProbe> all;
+    ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, all);
+    if (all.empty())
+        return false;
+    std::vector<float> floors;
+    for (FloorProbe const& f : all)
+        floors.push_back(f.Z);
+    std::vector<float> standable;
+    OnMeshFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, floors, standable);
+    z = NearestFloor(standable.empty() ? floors : standable, refZ);
+    return true;
+}
+
+bool BotGuideMgr::ResolveDungeonFloor(Player* bot, BotGuideStep const& step, float& z, char const** ruleOut) const
+{
+    if (!bot || !step.HasWorldCoordinate)
+        return false;
+    float tx, ty, tz;
+    bool const target = FindTargetSnap(bot->GetMapId(), step, tx, ty, tz);
+    if (!NearestFloorAt(bot, step.WorldX, step.WorldY, target ? tz : bot->GetPositionZ(), z))
+        return false;
+    if (ruleOut)
+        *ruleOut = target ? "any-target" : "any-bot";
     return true;
 }
 

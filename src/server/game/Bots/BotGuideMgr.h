@@ -104,6 +104,7 @@ enum class BotGuideCondKind : uint8
     AreaZone, AreaSub, Aura, InVehicle, InScenario, Walking, Indoors, ChromieTime, Achievement,
     Phase, SpellKnown, GameEvent, UiMap, PlayerCondition, WorldStateExpression,   // item 745
     Always, Money, WmoArea,   // item 674: the compiler's `always`, `money` (copper) and `wmo_area` (WMOAreaTable id, compared by name)
+    HeroicDung,               // item 1162: Zygor's heroic_dung() - the bot's dungeon map is on a heroic difficulty
     Count_
 };
 
@@ -136,6 +137,7 @@ enum class BotGuideEventEnd : uint8 { None, VehicleExit, TargetsAttackable, Cred
 struct BotGuideStep
 {
     uint32 StepId = 0;                                  // bot_guide_step.id
+    uint8 Faction = 0;                                  // bot_guide_step.faction: 0 Both, 1 Alliance, 2 Horde
     uint32 MapId = 0;                                   // map the compiler placed the step on
     bool HasMapId = false;
     uint32 AreaId = 0;
@@ -330,6 +332,17 @@ struct BotGuideHuntPoint
     bool Spawns = false;         // source 'spawns' (else 'zygor')
 };
 
+/// Item 1162: one row of `characters.bot_guide_step_path` - a Zygor `path` waypoint of a dungeon step, walked in idx
+/// order before the step's own point.
+struct BotGuidePathRow
+{
+    uint32 Idx = 0;
+    uint32 MapId = 0;
+    float X = 0.0f;
+    float Y = 0.0f;
+    uint32 LocUiMap = 0;         // 0 = NULL
+};
+
 /// One floor at a step point's (x, y): its height and the UiMap the client maps it to (0 = none).
 struct BotGuideFloorProbe { float Z = 0.0f; uint32 UiMap = 0; };
 
@@ -385,6 +398,16 @@ struct BotGuideRoute
     std::vector<BotGuideStep> Steps;
     /// Item 861: Zygor step_order -> its jumps, in `ord` order (`bot_guide_step_jump`).
     std::map<uint32, std::vector<BotGuideStepJump>> Jumps;
+    /// Item 1162 (dungeon routes only): Zygor step_order -> its `path` waypoints (`bot_guide_step_path`), in idx order,
+    /// each a located `goto` row of its own (InstanceMap/MapId the waypoint's map, LocUiMap its floor's UiMap) so its
+    /// floor is resolved the way a step point's is. The rows' addresses are stable for the route's lifetime.
+    std::map<uint32, std::vector<BotGuideStep>> Paths;
+
+    std::vector<BotGuideStep> const* PathAt(uint32 order) const
+    {
+        auto itr = Paths.find(order);
+        return itr == Paths.end() || itr->second.empty() ? nullptr : &itr->second;
+    }
 
     std::vector<BotGuideStepJump> const* JumpsAt(uint32 order) const
     {
@@ -616,6 +639,13 @@ public:
     /// the height is sampled from the terrain. Returns false when the coordinate cannot be resolved.
     /// Item 1059: \a ruleOut, when given, is the floor rule that chose z (`single`, `walkable`, `fallback-ground`, `snap`, ...).
     bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut = nullptr) const;
+    /// Item 1162: the floor at (\a x, \a y) over the full height range (every floor ProbeFloors finds; of them the ones
+    /// with a navmesh polygon when any has one) nearest \a refZ. False when no floor is found.
+    bool NearestFloorAt(Player* bot, float x, float y, float refZ, float& z) const;
+    /// Item 1162: a dungeon step's floor when ResolveCoordinate's floor rules leave it on the terrain's top (`ground`):
+    /// NearestFloorAt the step's named target spawn (FindTargetSnap, \a ruleOut `any-target`), else the bot
+    /// (`any-bot`). False when no floor is found.
+    bool ResolveDungeonFloor(Player* bot, BotGuideStep const& step, float& z, char const** ruleOut) const;
     /// Item 867 rule 2: the spawn of the step's named target within Bot.Questing.TargetSnapYd of its point.
     bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const;
     /// Item 867 rule 1: of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
@@ -729,7 +759,10 @@ public:
     /// compiled dungeon guide, which is the control case: the run falls back to
     /// the proximity pack finder. The returned pointer is stable for the lifetime
     /// of the manager.
-    BotGuideRoute const* GetDungeonRoute(uint32 instanceMap);
+    /// Item 1162: the guide's rows for \a faction (1 = Alliance, 2 = Horde) plus its `Both` rows - a dungeon guide
+    /// compiles one copy per faction where the faction bodies differ - cached per (map, faction); faction 0 loads
+    /// every row.
+    BotGuideRoute const* GetDungeonRoute(uint32 instanceMap, uint8 faction);
 
     /// How many instance maps have a compiled dungeon guide (`.bots dungeon
     /// status` and the startup line report it).
@@ -901,7 +934,9 @@ private:
     /// instance map -> the loaded dungeon route. A `std::deque` so the pointers
     /// handed to `BotDungeonMgr` stay valid when another map's guide is loaded.
     std::deque<BotGuideRoute> _dungeonRoutes;
-    std::map<uint32, std::size_t> _dungeonRouteIndex;
+    std::map<std::pair<uint32, uint8>, std::size_t> _dungeonRouteIndex;     // (instance map, faction) -> _dungeonRoutes
+    /// Item 1162: bot_guide_step.id -> its `path` waypoints (`bot_guide_step_path`), loaded once by `Load`.
+    std::unordered_map<uint32, std::vector<BotGuidePathRow>> _stepPaths;
     /// instance map -> the authored instance-route waypoints
     /// (`bot_instance_route`, roadmap item 49). Loaded once by `Load`; a map
     /// absent here has none and the runtime falls back to the map-wide nearest

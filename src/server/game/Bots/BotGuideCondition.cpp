@@ -64,6 +64,7 @@ namespace
         { "player_condition", BotGuideCondKind::PlayerCondition },
         { "world_state_expression", BotGuideCondKind::WorldStateExpression },
         { "always", BotGuideCondKind::Always }, { "money", BotGuideCondKind::Money }, { "wmo_area", BotGuideCondKind::WmoArea },
+        { "heroic_dung", BotGuideCondKind::HeroicDung },
     };
 
     constexpr size_t KindCount = size_t(BotGuideCondKind::Count_);
@@ -249,6 +250,14 @@ namespace
                 WMOAreaTableEntry const* have = DB2Manager::GetWMOAreaTable(w->RootId, w->NameSetId, w->GroupId, true);
                 if (!have) return BotCondValue::False;
                 return B(strcmp(have->AreaName[DEFAULT_LOCALE], want->AreaName[DEFAULT_LOCALE]) == 0);
+            }
+            // Item 1162: Zygor's heroic_dung() (no argument) - the dungeon the bot stands in is on a heroic
+            // difficulty (Map::IsHeroic); unknown outside a dungeon.
+            case K::HeroicDung:
+            {
+                Map const* map = bot->GetMap();
+                if (!map || !map->IsDungeon()) return BotCondValue::Unknown;
+                return B(map->IsHeroic());
             }
             case K::Unparsed:
             case K::Unknown:

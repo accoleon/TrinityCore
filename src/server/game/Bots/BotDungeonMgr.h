@@ -618,12 +618,27 @@ private:
         /// path left while the puller is off the point's floor); `GuideBestDistance` 0 restarts them.
         BotWalkGauge GuideGauge;
         /// Item 1105: the current step's point height (GuideStepZ): the floor sBotGuideMgr->ResolveCoordinate resolves
-        /// at the step's point on the instance map, re-read every BOT_DUNGEON_GUIDE_Z_MS. `GuideZOrder` is the step
-        /// it was read for (UINT32_MAX = none).
-        mutable uint32 GuideZOrder = UINT32_MAX;
+        /// at the step's point on the instance map, re-read every BOT_DUNGEON_GUIDE_Z_MS. Item 1162: `GuideZStep` is the
+        /// row it was read for (a step, or one of its `path` waypoints; nullptr = none), `GuideZRule` the floor rule
+        /// that chose it, and the `Logged` trio what the last `Guide.step.point_z` row said.
+        mutable BotGuideStep const* GuideZStep = nullptr;
         mutable uint32 GuideZMs = 0;
         mutable float GuideZ = 0.0f;
         mutable bool GuideHasZ = false;
+        mutable char const* GuideZRule = "none";
+        mutable BotGuideStep const* GuideZLoggedStep = nullptr;
+        mutable float GuideZLogged = 0.0f;
+        mutable char const* GuideZLoggedRule = "none";
+        /// Item 1162: the `path` waypoint cursor of the step order `GuidePathOrder` (UINT32_MAX = none): the index of
+        /// the next waypoint to walk, and when it became the one walked to. `GuideMoveTarget` is the row the walk's
+        /// point move was issued for (a waypoint change re-issues it within one order).
+        uint32 GuidePathOrder = UINT32_MAX;
+        uint32 GuidePathIdx = 0;
+        uint32 GuidePathMs = 0;
+        BotGuideStep const* GuideMoveTarget = nullptr;
+        /// Item 1162: the guide rows (bot_guide_step.id) whose `|only if` the party fails (heroic tips on a normal run,
+        /// and the reverse), evaluated once when the guide resolves: never acted on, never announced.
+        std::set<uint32> GuideOnlyFalse;
         /// bot guid -> the last tactic line handed to it (inspectable state).
         std::map<ObjectGuid, std::string> MemberTips;
 
@@ -644,6 +659,9 @@ private:
         bool RouteKeyIsRow = false;
         bool RouteKeySet = false;
         uint32 RouteProgressMs = 0;
+        /// Item 1162: a NULL world_z anchor's floor (BotGuideMgr::NearestFloorAt) and when it was read (0 = not yet).
+        float RouteFloorZ = 0.0f;
+        uint32 RouteFloorMs = 0;
         /// The best of the route walk's progress measure in use (BotTravelMgr::WalkBestInUse; 0 = not measured, which
         /// restarts RouteGauge), item 1105: never a flat 2D distance.
         float RouteBestDistance = 0.0f;
@@ -968,6 +986,17 @@ private:
     /// walk's old target) when the bot is not on the step's map or the coordinate does not resolve: the step is then
     /// judged in 2D.
     bool GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z) const;
+
+    /// Item 1162: the row the guide walk heads for on \a step - the order's next `path` waypoint
+    /// (`BotGuideRoute::PathAt`) not yet reached or skipped, else \a step itself.
+    BotGuideStep const& GuideWalkTarget(Run const& run, BotGuideStep const& step) const;
+    /// Item 1162: move the waypoint cursor onto \a step's order (a new order starts at its first waypoint) and past
+    /// the waypoints the walk is done with: reached (`Travel.steer.path_waypoint`), or skipped
+    /// (`Travel.steer.path_waypoint_skipped`: another map, or no progress for half the walk timeout).
+    void AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& step, uint32 now, uint32 walkTimeoutMs);
+    /// Item 1162: the `Travel.steer.path_waypoint[_skipped]` row of waypoint \a idx of \a step's order.
+    void GuidePathRow(Player* bot, Run const& run, BotGuideStep const& point, uint32 idx, uint32 count, uint32 now,
+        char const* skipReason) const;
 
     // --- the instance-route fallback (roadmap item 49, F1) ----------------
 
