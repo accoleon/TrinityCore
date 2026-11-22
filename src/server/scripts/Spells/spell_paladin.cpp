@@ -134,7 +134,11 @@ enum PaladinSpells
     SPELL_PALADIN_HOLY_SHOCK_DAMAGE              = 25912,
     SPELL_PALADIN_HOLY_SHOCK_HEALING             = 25914,
     SPELL_PALADIN_HOLY_LIGHT                     = 82326,
-    SPELL_PALADIN_INFUSION_OF_LIGHT_ENERGIZE     = 356717,
+    SPELL_PALADIN_INFUSION_OF_LIGHT              = 54149,
+    SPELL_PALADIN_DIVINE_REVELATIONS             = 387808,
+    SPELL_PALADIN_DIVINE_REVELATIONS_ENERGIZE    = 387812,
+    SPELL_PALADIN_JUDGMENT_HOLY                  = 275773,
+    SPELL_PALADIN_HAMMER_OF_WRATH_HOLY           = 1241413,
     SPELL_PALADIN_IMMUNE_SHIELD_MARKER           = 61988, // Serverside
     SPELL_PALADIN_ITEM_HEALING_TRANCE            = 37706,
     SPELL_PALADIN_JUDGMENT_GAIN_HOLY_POWER       = 220637,
@@ -1431,38 +1435,98 @@ private:
 };
 
 // 54149 - Infusion of Light
+// One charge (Inflorescence of the Sunwell 392907 adds one through SpellModOp::ProcCharges); each consumer takes one.
+// Consumers: Flash of Light, whose cast carries the aura's modifiers (effects 0, 2 and 7: healing, power cost, cast
+// time), and Judgment 275773 / Hammer of Wrath 1241413, which no effect's class mask covers (the spell_proc row's family
+// mask lets them reach the aura): effect 5 is the empowered Judgment's additional Holy Power, and Divine Revelations
+// 387808 refunds effect 0 / 1000 percent of maximum mana through 387812 on that consumption only. Holy Light 82326 does
+// not consume it (effect 1 and its energize 356717 are not used). Effect 3 (Greater Judgment's extra prevention) and
+// effects 4 and 6 have no handler.
 class spell_pal_infusion_of_light : public AuraScript
 {
-    static constexpr flag128 HolyLightSpellClassMask = { 0, 0, 0x400 };
-
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_INFUSION_OF_LIGHT_ENERGIZE });
+        return ValidateSpellInfo({ SPELL_PALADIN_DIVINE_REVELATIONS_ENERGIZE })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_7 }, { SPELL_PALADIN_DIVINE_REVELATIONS, EFFECT_0 } });
+    }
+
+    static bool IsJudgmentConsumer(ProcEventInfo const& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == SPELL_PALADIN_JUDGMENT_HOLY || spellInfo->Id == SPELL_PALADIN_HAMMER_OF_WRATH_HOLY);
+    }
+
+    bool IsFlashOfLightConsumer(ProcEventInfo const& eventInfo) const
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        return procSpell && procSpell->m_appliedMods.contains(GetAura());
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return IsFlashOfLightConsumer(eventInfo) || IsJudgmentConsumer(eventInfo);
     }
 
     bool CheckFlashOfLightProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
-        return eventInfo.GetProcSpell() && eventInfo.GetProcSpell()->m_appliedMods.find(GetAura()) != eventInfo.GetProcSpell()->m_appliedMods.end();
+        return IsFlashOfLightConsumer(eventInfo);
     }
 
-    bool CheckHolyLightProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    bool CheckJudgmentProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
-        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->IsAffected(SPELLFAMILY_PALADIN, HolyLightSpellClassMask);
+        return IsJudgmentConsumer(eventInfo);
     }
 
-    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    bool CheckNoProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
     {
-        eventInfo.GetActor()->CastSpell(eventInfo.GetActor(), SPELL_PALADIN_INFUSION_OF_LIGHT_ENERGIZE,
-            CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(eventInfo.GetProcSpell()));
+        return false;
+    }
+
+    void HandleJudgmentProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+
+        caster->EnergizeBySpell(caster, GetSpellInfo(), aurEff->GetAmountAsInt(), POWER_HOLY_POWER);
+
+        if (AuraEffect const* revelations = caster->GetAuraEffect(SPELL_PALADIN_DIVINE_REVELATIONS, EFFECT_0))
+            caster->CastSpell(caster, SPELL_PALADIN_DIVINE_REVELATIONS_ENERGIZE, CastSpellExtraArgs(aurEff)
+                .AddSpellBP0(revelations->GetAmount() / 1000.0));
     }
 
     void Register() override
     {
+        DoCheckProc += AuraCheckProcFn(spell_pal_infusion_of_light::CheckProc);
+
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckFlashOfLightProc, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER);
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckFlashOfLightProc, EFFECT_2, SPELL_AURA_ADD_FLAT_MODIFIER);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckFlashOfLightProc, EFFECT_7, SPELL_AURA_ADD_PCT_MODIFIER);
 
-        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckHolyLightProc, EFFECT_1, SPELL_AURA_DUMMY);
-        OnEffectProc += AuraEffectProcFn(spell_pal_infusion_of_light::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckNoProc, EFFECT_1, SPELL_AURA_DUMMY);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckNoProc, EFFECT_3, SPELL_AURA_DUMMY);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckNoProc, EFFECT_4, SPELL_AURA_DUMMY);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckNoProc, EFFECT_6, SPELL_AURA_DUMMY);
+
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_infusion_of_light::CheckJudgmentProc, EFFECT_5, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_infusion_of_light::HandleJudgmentProc, EFFECT_5, SPELL_AURA_DUMMY);
+    }
+};
+
+// 387808 - Divine Revelations
+// Effect 0 is a SPELL_AURA_DUMMY carrying TriggerSpell 387812, which the core's dummy-proc path would cast on every
+// spell and melee ability the aura's ProcTypeMask covers. The refund belongs to Infusion of Light's Judgment / Hammer
+// of Wrath consumption only (spell_pal_infusion_of_light casts 387812 there), so this aura never procs on its own.
+// Effect 1 (Flash of Light's additional healing while empowered) has no handler.
+class spell_pal_divine_revelations : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_divine_revelations::CheckProc);
     }
 };
 
@@ -3053,12 +3117,23 @@ class spell_pal_shield_of_the_righteous : public SpellScript
     }
 };
 
-// 415091 - Shield of the Righteous (Holy): returns mana through 1270617 (ENERGIZE mana, scaling class -2), once per cast
+// 415091 - Shield of the Righteous (Holy): returns mana through 1270617 (ENERGIZE mana, scaling class -2), once per cast,
+// and effect 3 (SPELL_EFFECT_DUMMY, no target) moves Holy Shock 20473's cooldown by its amount in milliseconds (2000):
+// SpellHistory::ModifyCooldown shifts the charge recovery of its charge category 2179 as well as any spell cooldown
 class spell_pal_holy_shield_of_the_righteous : public SpellScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_HOLY_SHIELD_OF_THE_RIGHTEOUS_MANA });
+        return ValidateSpellInfo({ SPELL_PALADIN_HOLY_SHIELD_OF_THE_RIGHTEOUS_MANA, SPELL_PALADIN_HOLY_SHOCK })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_3 } })
+            && spellInfo->GetEffect(EFFECT_3).IsEffect(SPELL_EFFECT_DUMMY);
+    }
+
+    void ReduceHolyShockCooldown() const
+    {
+        Unit* caster = GetCaster();
+        int32 const reductionMs = int32(GetEffectInfo(EFFECT_3).CalcValue(caster));
+        caster->GetSpellHistory()->ModifyCooldown(SPELL_PALADIN_HOLY_SHOCK, Milliseconds(-reductionMs));
     }
 
     void ReturnMana()
@@ -3077,6 +3152,7 @@ class spell_pal_holy_shield_of_the_righteous : public SpellScript
     void Register() override
     {
         AfterCast += SpellCastFn(spell_pal_holy_shield_of_the_righteous::ReturnMana);
+        AfterCast += SpellCastFn(spell_pal_holy_shield_of_the_righteous::ReduceHolyShockCooldown);
     }
 };
 
@@ -3704,6 +3780,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_hammer_of_wrath);
     RegisterSpellScript(spell_pal_hand_of_sacrifice);
     RegisterSpellScript(spell_pal_infusion_of_light);
+    RegisterSpellScript(spell_pal_divine_revelations);
     RegisterSpellScript(spell_pal_moment_of_glory);
     RegisterSpellScript(spell_pal_judgment);
     RegisterSpellScript(spell_pal_judgment_of_justice);
