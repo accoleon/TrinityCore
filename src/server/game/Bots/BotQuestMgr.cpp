@@ -1315,8 +1315,10 @@ namespace
         return entries;
     }
 
-    /// Item 1168: FindNearestOfEntries (alive, any faction) skipping the creatures in \a skip - the ones this step's item
-    /// use already landed on.
+    /// Item 1168: FindNearestOfEntries (alive, any faction) preferring a creature not in \a skip - the ones this step's
+    /// item use already landed on. With none of those left it falls back to the nearest one: a creature whose credit
+    /// repeats takes every use (28521 Nass, the one summon 12630's item is used on 10 times), and one that is spent
+    /// ends the step through NoteItemUseResult's no-credit streak.
     Creature* FindNearestOfEntriesExcept(Player* bot, std::vector<uint32> const& entries, float range, std::set<ObjectGuid> const* skip)
     {
         if (!skip || skip->empty())
@@ -1339,7 +1341,7 @@ namespace
                 }
             }
         }
-        return best;
+        return best ? best : FindNearestOfEntries(bot, entries, range, /*attackableOnly*/ false);
     }
 
     /// Item 1021: true when the bot lacks a reagent item of the spell (Spell::CheckCast refuses
