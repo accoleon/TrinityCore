@@ -1,0 +1,35 @@
+# Item 1160 part 5 - the Zygor step-15 route into Lord Walden's section (ZygorDungeonAllianceMOP.lua 2935-2942,
+# map Shadowfang Keep/3, UiMap 312; world x = -91.6 - b/100*101.6, y = 2256.2 - a/100*152.43).
+# Client walk (slice-i1160c, Rayna, GM on): one .go to point 3 (-137.5, 2181.2, 113.4) at the start, then no .go;
+# facing by Left/Right key taps checked against the saved orientation, running by holding both mouse buttons
+# (archive part5/client-walker.py); position = saveall + characters row after each run.
+#   pt3 loft            -> (-135.65, 2181.50, 112.69)
+#   pt4 east of loft    -> (-120.35, 2174.59, 112.69)   loft floor
+#   pt5 ramp down east  -> (-104.80, 2168.37, 105.16)   34 deg ramp then 19 deg ramp, z 112.7 -> 105.2
+#   pt6 hallway         -> (-108.15, 2156.15, 101.52)
+#   pt7 hallway west    -> (-126.96, 2157.33, 101.53)
+#   pt8 ramp up west    -> (-158.89, 2169.01, 109.19) then (-172.80, 2174.65, 109.25)   floor 109
+#   pt9..14 spiral      -> (-172.90, 2185.36, 111.03) (-181.39, 2189.21, 113.53) (-183.79, 2179.23, 116.42)
+#                          (-173.30, 2179.20, 119.42) (-177.67, 2188.77, 122.64) (-184.88, 2181.19, 125.91)
+#   (-178.5, 2174.8)    -> (-179.36, 2176.23, 127.75)   (straight line pt14 -> step 15 goto hits the spiral's column)
+#   step 15 goto        -> (-170.77, 2179.82, 129.26)   Lord Walden's floor
+# The client walks the whole route; the loft (navmesh half L) and Lord Walden's section (half U) are one walkable piece.
+# .bots navpath per consecutive pair (guide-legs.sh), data/ navmesh (default generator, md5 0033_32_27 d5c48155...):
+#   first pair the navmesh does not join: pt4 (-120.35, 2174.59, 112.69) -> pt5 (-104.80, 2168.37, 105.16)
+#   any: status=ok|partial searched=1024 reached=0 end=(-115.2, 2171.7, 109.5); gen: type=4 end=(-115.2, 2171.7, 109.2)
+#   every other pair joins (status=ok reached=1).
+# Where: the ramp east of the loft is two collision pieces of the keep WMO (cross.py on the generator's --debugOutput
+# map0033_32_27.obj and on the WMO dump): a 34 deg piece from the loft (x -120, z 112.7) to x -114.6 (z 108.94) and a
+# 19 deg piece from there to the hallway landing; the seam runs y 2170.8..2173.9, the floor is continuous across it
+# (both at 108.94), walls 3.2-3.3 yd apart, headroom over 4 yd. On the default navmesh both pieces carry polygons
+# (points on each side resolve to 3,2#2981 and 3,2#2987 within 0.6 yd) that share no edge at the seam.
+# Generator variants on this pair (install-variant + probe): walkableRadius 1 joins it (r1; relaxed = radius 1 + climb 8
+# + height 5 + minRegion 100); walkableClimb 8, walkableHeight 4, minRegionArea 100 alone do not; radius 0 + climb 10 +
+# height 3 + maxAngle 75 (max) does not. So the erosion at the default walkableRadius 2 cells (0.53 yd) removes the cells
+# along the seam; what makes the seam cells border cells for rcErodeWalkableArea (the vertical end face of the 34 deg piece
+# that reaches the floor top at x -114.55, and the 19 deg piece's underside 0.7 yd below the 34 deg floor) was not
+# confirmed from the compact heightfield.
+# Fix (TileBuilder::GetMapSpecificConfig, case 33: walkableRadius = 1, as Blade's Edge Arena takes 0): map 33 rebuilt
+# into the slice's data clone only (archive i1160-mmaps/case33, MD5SUMS; 0033_32_27 f5bdb121...). Probes on it:
+#   every guide pair status=ok reached=1 (guide-legs-case33.log), stair-probe.sh: foot -> stair, landing -> Lord Walden,
+#   Lord Walden -> landing all type=1 reached (they were partial on every earlier variant without radius 1).
