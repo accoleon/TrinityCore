@@ -952,6 +952,28 @@ public:
         if (verb && StringEqualI(*verb, "victim"))
         {
             bool const withRest = restWord && StringEqualI(*restWord, "rest");
+            // Item 1160: `.bots target <bot> victim spawn <spawnId>` names the creature and engages it with the bot (the
+            // state a pulled aggro leaves), for a staged unreachable-creature check.
+            bool const bySpawn = restWord && StringEqualI(*restWord, "spawn");
+            if (bySpawn)
+            {
+                Creature* creature = restSeconds ? bot->GetMap()->GetCreatureBySpawnId(*restSeconds) : nullptr;
+                if (!creature || !creature->IsAlive())
+                {
+                    handler->SendSysMessage("Usage: .bots target <bot> victim spawn <spawnId> (a living creature on the bot's map)");
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+                bot->Attack(creature, false);
+                creature->EngageWithTarget(bot);
+                std::string const said = Trinity::StringFormat("Bot '{}' victim '{}' (entry {}, spawn {}, {:.1f} yd); creature in combat {}, its victim {}",
+                    bot->GetName(), creature->GetName(), creature->GetEntry(), *restSeconds, bot->GetDistance(creature),
+                    creature->IsInCombat() ? 1 : 0, creature->GetVictim() ? creature->GetVictim()->GetName() : std::string("none"));
+                handler->SendSysMessage(said);
+                BotEvent("Debug", "test", "target").Bot(bot).By("gm").UInt("victim_entry", creature->GetEntry()).UInt("victim_spawn", *restSeconds)
+                    .Str("victim_guid", creature->GetGUID().ToString()).Real("distance", bot->GetDistance(creature)).Emit();
+                return true;
+            }
             if ((restWord && !withRest) || (withRest && !restSeconds))
             {
                 handler->SendSysMessage("Usage: .bots target <bot> victim [rest <seconds>]");
@@ -3020,6 +3042,10 @@ public:
         G3D::Vector3 const to(x, y, z);
         std::string const wide = path.DescribeLongPath(from, to, nodes.value_or(65535), polys.value_or(8192), corners.value_or(24));
         std::string const prod = path.DescribeLongPath(from, to, 1024, MAX_PATH_LENGTH, corners.value_or(24));
+        // Item 1160: the same wider search with every polygon flag allowed (is a NAV_* flag what separates the two ends?).
+        path.SetProbeAnyFlags(true);
+        std::string const any = path.DescribeLongPath(from, to, nodes.value_or(65535), polys.value_or(8192), corners.value_or(24));
+        path.SetProbeAnyFlags(false);
         G3D::Vector3 const& pe = path.GetActualEndPosition();
         Movement::PointsArray const& pts = path.GetPath();
         G3D::Vector3 const last = pts.empty() ? from : pts.back();
@@ -3029,10 +3055,11 @@ public:
             from.x, from.y, from.z, x, y, z));
         handler->SendSysMessage("  wide: " + wide);
         handler->SendSysMessage("  prod: " + prod);
+        handler->SendSysMessage("  any : " + any);
         handler->SendSysMessage("  gen : " + gen);
         BotEvent("Travel", "steer", "nav_path").Bot(bot).By("gm").UInt("map", bot->GetMapId())
             .Real("x", from.x).Real("y", from.y).Real("z", from.z).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
-            .Str("wide", wide).Str("prod", prod).Str("gen", gen).Emit();
+            .Str("wide", wide).Str("prod", prod).Str("any", any).Str("gen", gen).Emit();
         return true;
     }
 

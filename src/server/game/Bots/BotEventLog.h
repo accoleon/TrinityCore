@@ -227,7 +227,7 @@ namespace BotDoorRows
     TC_GAME_API Player const* AsBot(Unit const* unit);
     /// Travel.door.cut on \a bot: \a mover's path (type \a pathType, from \a via) now ends at (x, y, z) before the door.
     TC_GAME_API void Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
-        float x, float y, float z, uint32 pathType);
+        float x, float y, float z, uint32 pathType, float dstX = 0.0f, float dstY = 0.0f, float dstZ = 0.0f);
     /// Travel.door.formation_skip on \a bot: \a member of the formation led by \a leader (spawn \a formationId) did not
     /// assist because its path to \a bot is cut by the door.
     TC_GAME_API void FormationSkip(Player const* bot, Creature const* member, Creature const* leader, uint64 formationId,
