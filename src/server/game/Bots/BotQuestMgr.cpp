@@ -18645,6 +18645,20 @@ bool BotQuestMgr::UseVehicleRowSpell(Player* bot, State& state, BotGuideStep con
                 && (!summon || vehicle->GetExactDist2d(candidate) < vehicle->GetExactDist2d(summon)))
                 summon = candidate;
     }
+    // Diagnostic: what the summon's own sight test reads of the vehicle once beside it (once per step).
+    if (summon && vehicle->GetExactDist2d(summon) <= 6.0f && state.VehicleRowSummonDiagStep != state.Step)
+    {
+        state.VehicleRowSummonDiagStep = state.Step;
+        Unit const* charmer = vehicle->GetCharmer();
+        InteractEv("ride", bot, state, summon->GetEntry(), summon->GetGUID(), questId, "beside_summon")
+            .Real("exact_yd", vehicle->GetExactDist(summon)).Real("dz", vehicle->GetPositionZ() - summon->GetPositionZ())
+            .Bool("within_5", summon->IsWithinDistInMap(vehicle, 5.0f)).Bool("ai_enabled", summon->IsAIEnabled())
+            .Bool("sees_vehicle", summon->CanSeeOrDetect(vehicle, { .DistanceCheck = true }))
+            .Bool("same_phase", summon->InSamePhase(vehicle)).Bool("vehicle_is_vehicle", vehicle->IsVehicle())
+            .Str("vehicle_charmer", charmer ? charmer->GetGUID().ToString() : std::string("none"))
+            .Bool("summon_engaged", summon->IsEngaged()).Bool("sightless", summon->HasUnitState(UNIT_STATE_SIGHTLESS))
+            .Bool("vehicle_needs_notify", vehicle->isNeedNotify(NOTIFY_VISIBILITY_CHANGED)).Emit();
+    }
     if (summon && vehicle->GetExactDist2d(summon) > 2.5f)
     {
         if (!state.HasMoveTarget || std::fabs(state.MoveX - summon->GetPositionX()) > 1.0f || std::fabs(state.MoveY - summon->GetPositionY()) > 1.0f

@@ -837,6 +837,13 @@ bool WorldObject::CheckPrivateObjectOwnerVisibility(WorldObject const* seer) con
     if (_privateObjectOwner == seer->GetPrivateObjectOwner())
         return true;
 
+    // A unit the owner charms: the vehicle a player steers sees that player's private summons (Salanar the Horseman
+    // 28788, summoned by Call Salanar 52363 with SummonProperties 490 "only visible to summoner", credits 12687 from
+    // MoveInLineOfSight for the player's Acherus Deathcharger within 5 yd - a sight test that failed for the vehicle)
+    if (Unit const* unitSeer = seer->ToUnit())
+        if (!unitSeer->GetCharmerGUID().IsEmpty() && unitSeer->GetCharmerGUID() == _privateObjectOwner)
+            return true;
+
     if (Player const* playerSeer = seer->ToPlayer())
         if (playerSeer->IsInGroup(_privateObjectOwner))
             return true;
