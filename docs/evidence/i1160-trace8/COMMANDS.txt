@@ -1,0 +1,26 @@
+# Item 1160 trace 8 - exact commands, run from the repo root (/home/accoleon/wowmidnight), in this order.
+./stack.sh up slice-i1160                       # worldserver 9f6f0134258b; tree HEAD fb9bcc56d7 adds evidence only
+./stack.sh new slice-i1160c --with-client --from slice/slice-i1160 --bots 1 --no-wait
+./dev-loop.sh --stack slice-i1160c              # rev ok: slice-i1160c runs fb9bcc56d766
+# navmesh probes: case33 tiles (the slice data clone as held: 0033_32_27 f5bdb12142f2a475349b3f9c4c58b58f)
+docs/evidence/i1160-trace8/probe.sh slice-i1160            > probe-case33.log
+docs/evidence/i1160-mmaps/guide-legs.sh slice-i1160        > guide-legs-case33.log
+# default tiles into the slice clone (source read only), restart, same probes
+cp /home/accoleon/wowmidnight/data/mmaps/0033* stacks/active/slice-i1160/data/mmaps/ && ./dev-loop.sh --stack slice-i1160 --sql
+docs/evidence/i1160-trace8/probe.sh slice-i1160            > probe-default.log
+docs/evidence/i1160-mmaps/guide-legs.sh slice-i1160        > guide-legs-default.log
+# client (slice-i1160c): ./client.sh slice-i1160c launch --wait 300; enter-world; type '.gm on'; type '.go xyz -212.9 2140.1 90.8 33'
+#   walk (i):  SLICE=slice-i1160c CHAR=Mabel TRIES=4 python3 docs/evidence/i1160-trace8/client-walker.py -212.9,2140.1 -213.0,2135.5 -219.2,2138.9 -223.0,2142.0 -241.9,2137.2
+#   walk (ii): type '.go xyz -258.2 2118.0 100.3 33', then client-walker.py over route c and the navmesh corners (client-walks.txt names each leg)
+# collision heights: tools/observe/observe slice-i1160 console 'bots walkprobe Doortest X Y 97.6' (Doortest teleported into map 33 first)
+# case33 restored, restart, probe2
+cp stacks/evidence-archive-2026-11-21/docs/evidence/i1160-mmaps/case33/0033* stacks/active/slice-i1160/data/mmaps/ && ./dev-loop.sh --stack slice-i1160 --sql
+docs/evidence/i1160-trace8/probe2.sh slice-i1160           > probe2-case33.log
+# off-mesh experiment: default generator (promoted image, its other 22 tiles byte-identical to data/mmaps) + one link
+docker run --rm --user 1000:1000 -v /home/accoleon/wowmidnight/data:/data:ro -v $PWD/stacks/active/slice-i1160/mmaps-work/offmesh-loft:/out \
+  --entrypoint /usr/local/bin/mmaps_generator trinitycore/trinitycore:5fab0f5c9206 --input /data --output /out --silent --offMeshInput /out/offmesh.txt 33
+cp stacks/active/slice-i1160/mmaps-work/offmesh-loft/mmaps/0033* stacks/active/slice-i1160/data/mmaps/ && ./dev-loop.sh --stack slice-i1160 --sql
+docs/evidence/i1160-mmaps/guide-legs.sh slice-i1160        > guide-legs-offmesh.log
+docs/evidence/i1160-trace8/probe.sh slice-i1160            > probe-offmesh.log
+# end state: case33 tiles back in stacks/active/slice-i1160/data/mmaps (md5 list TILES-MD5.txt, "case33")
+cp stacks/evidence-archive-2026-11-21/docs/evidence/i1160-mmaps/case33/0033* stacks/active/slice-i1160/data/mmaps/

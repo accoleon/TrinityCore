@@ -1,0 +1,62 @@
+# Item 1160 trace 8 - does the walkableRadius 1 map 33 navmesh (case33) join places a client cannot walk between?
+# Probes: probe.sh / probe2.sh / i1160-mmaps/guide-legs.sh (.bots navpath; any = plain search, every flag; gen = the bot's
+# PathGenerator: door-cost search + closed-door cut). Full per-probe numbers: probe-table.txt, probe2-case33.txt.
+#
+# probe (from -> to)                                 default tiles                    case33 tiles
+# a1 floor (-212.9,2140.1,90.6) -> ramp top 94.9      reached: ep snaps to floor        NOT reached: ep 3,2#2413 z94.9 is not in the
+#                                                     poly 3,2#2013 z90.9 (no poly at   floor's piece (searched 1759, closest z99.1
+#                                                     94.9); gen type 1                 above); gen type 4 stops on floor 90.6
+# a2 ramp top -> rampart (-241.9,2137.2,100.1)        reached from 3,2#2010 z99.5       NOT reached: island of 6 polys (searched=6,
+#                                                     (upper hall piece), len 112       x-219..-208 y2133..2139 z94.8..95.9)
+# a3 floor -> rampart                                 plain reached (523 yd, through    same (plain 523 yd via the door); gen type 4
+#                                                     the Courtyard Door); gen type 4   cut at (-239.1,2156.9,90.6)
+#                                                     cut at (-239.6,2156.7,90.6)
+# a4 ramp top -> floor                                reached (612 yd, via door)        NOT reached (searched 6)
+# b1 rampart -> above Ashbury (-255.9,2115.9,100.0)   reached, type 1                   reached, type 1
+# b2 rampart -> Ashbury (-256.2,2117.25,81.2)         plain reached (541 yd via door);  same
+#                                                     gen type 4
+# b3 ramp top -> step 2 point (-234.8,2150.0,90.6)    reached (588 yd)                  NOT reached (searched 6)
+# c1 (-258.2,2118.0,100) -> (-259.3,2149.6,92.5)      reached type 1                    reached type 1
+# c2 -> (-250.3,2156.6,92.5)                          reached type 1                    reached type 1
+# c3 -> (-253.7,2169.0,93.9)                          reached type 1                    reached type 1
+# c5 (-253.7,2169.0) -> courtyard (-231.8,2182.4,79.7) plain reached (396 yd wall route) plain reached (402 yd wall route); gen
+#                                                     gen type 4 at 74-poly cap        type 4 at the 74-poly cap
+# d1 floor (-236.7,2150.0,90.6) -> courtyard          plain reached 37 yd through the   same: plain 36.5 yd through the door;
+#                                                     door; door-cost gen type 4 cut    door-cost gen type 4 cut at (-239.6,2156.4)
+#                                                     at (-240.0,2156.5,90.6)
+# f1 party 09 stall (-213.4,2136.3,94.4) -> wp5       reached from 3,2#1731 z99.2       NOT reached: start 3,2#2061 on the island
+#   (-176.6,2221.2,79.8)                              (485 yd)                          (searched 6, end (-207.5,2134.4,95.4))
+# e  guide step-15 legs (12 pairs)                    11 reached, pt4->pt5 loft seam    12/12 reached, all gen type 1
+#                                                     not reached
+# probe2 (case33): the run 7 tank's raised spots above the entrance hall - (-235,2150,101) (-216,2147,97.6) (-209,2142,103.5)
+#   (-217,2142,100.6) (-223,2142,98.9) (-213,2137.1,99.1) - all belong to the rampart's piece (gen type 1 from the rampart,
+#   len 113-142 via (-221.5,2105.6,100.1)); from the floor only plain via the door (594 yd). The default mesh joins the same
+#   upper hall surface to the rampart too (a2 default from 3,2#2010 z99.5). The step-back point from (-213.0,2138.5,90.6)
+#   snaps to floor polys on case33 (s1 -> 3,2#2411 z91.1, s2 -> 3,2#2037 z91.1): the probe does not reproduce the lift.
+#
+# Collision (.bots walkprobe, first vmap surface below z 97.6), x -198..-222, y 2131..2143: a broken surface at z 93.0..97.5
+# over the hall (e.g. (-213,2137) 94.84, (-216,2137) 94.75, (-219,2137) 96.30, (-213,2140) 97.26), with the floor 90.62 at
+# (-216,2140) (-213,2143); at (-213.0,2137.1) the surfaces are 90.63 (floor), 94.90, 99.13. The client walks under them.
+#
+# Client (slice-i1160c, Mabel, GM on, fresh instance, Courtyard Door closed; client-walks.txt):
+# (i) floor -> ramp: (-212.93,2140.78,90.62) -> (-212.81,2136.31,90.63) = under the 94.9 polygon, the client stays on the
+#     floor; -> (-218.74,2138.42,90.97) -> (-223.17,2141.0,90.62) -> toward the rampart it drops to (-239.04,2142.36,87.01),
+#     (-241.59,2137.64,87.01): 13 yd below the rampart point. Back east it stops at (-233.12,2140.68,87.01) (a step down
+#     it cannot climb). No walk from the floor rises onto the 94.9 surface or the rampart.
+# (ii) route c with the door closed: (-258.2,2118.0,100.03) -> (-258.15,2138.14,100.03) -> (-266.93,2144.14,96.14) ->
+#     (-267.57,2147.82,95.88) -> (-259.75,2150.15,93.1) -> (-251.39,2154.25,91.11) -> (-250.15,2156.71,92.54) ->
+#     (-253.49,2168.4,93.94); a straight leg to the courtyard stops at the rail (-239.9,2181.86,93.93); the navmesh's wall route
+#     walks: (-241.29,2190.14,97.35) -> (-235.43,2215.12,97.35) -> (-233.22,2226.2,93.54) -> (-243.62,2232.02,96.96) ->
+#     (-249.24,2239.53,100.9) -> (-250.84,2261.91,100.89) -> (-295.64,2286.86,96.9) -> stair (-293.69,2298.38,90.86) ->
+#     (-285.92,2296.66,87.52) -> (-281.99,2292.37,83.06) -> courtyard (-272.16,2287.01,78.79) -> (-214.51,2263.25,76.2) ->
+#     (-178.33,2223.47,79.62) -> (-212.97,2195.22,80.67) -> (-231.0,2182.36,79.75) = the courtyard point inside the door.
+#     Route c and the wall route are real walkable geometry around the closed door and exist on both tile sets.
+#
+# Connections only on case33: the loft ramp seam pt4 (-120.35,2174.59,112.69) -> pt5 (-104.80,2168.37,105.16) (the client
+# walked it in part 5). Pieces only on case33: the 6-polygon island 3,2#2060/2061/2412/2413.. at x-219..-208 y2133..2139
+# z94.6..97.0 over the entrance hall, joined to nothing (a client cannot reach it: walk (i)); it is where party 09's tank
+# stalled (f1) and where party 0A's tank stood at 89.5 s. No probe found a case33-only connection a client cannot walk.
+#
+# Off-mesh (default generator + offmesh.txt link pt4 -> pt5; only 0033_32_27 and 0033.mmap differ from data/mmaps):
+#   guide legs: 12/12 any reached; the seam leg's gen is type 33 (NORMAL|SHORT), 74/74 points (point_cap), end
+#   (-116.6,2173.1,110.4) left 14.2 - the bot's smooth path does not cross the link. Ramp/rampart probes equal default.
