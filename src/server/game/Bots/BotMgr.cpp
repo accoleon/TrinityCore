@@ -393,6 +393,8 @@ void BotMgr::Update(uint32 diff)
         player->SetPlayerAI(new BotAI(player));
         BotEvent("Pool", "login", "attached").Bot(player).Emit();
 
+        RemoveSkippedCreationStun(player);
+
         // Item 827: a bot saved under the world (off the navmesh, no floor under it, the ground far above)
         // never gets a path; the login probe moves it out before its first walk.
         if (player->IsInWorld())
@@ -2171,6 +2173,36 @@ bool BotMgr::InviteBotToGroup(Player* inviter, std::string const& name, std::str
 
     error = Trinity::StringFormat("Could not invite bot '{}' (party full, you are not the leader, or the invite was refused).", bot->GetName());
     return false;
+}
+
+/// Item 1173: Rigor Mortis (73523, Undead) and Stasis (365560, Dracthyr) are cast at first login and
+/// removed by the starter intro (Agatha's quest 24959 accept; the Dracthyr login scene). A bot that will
+/// not run that intro keeps the stun for ever: one above the level its race and class are created at (the
+/// intro is the first action, before any XP), or one whose goal runs no guide route (only Questing does;
+/// Leveling follows a player, the rest are instance/PvP/dig goals).
+void BotMgr::RemoveSkippedCreationStun(Player* player)
+{
+    static constexpr uint32 CreationStuns[] = { 73523, 365560 };
+    if (!player->IsInWorld())
+        return;
+
+    for (uint32 spellId : CreationStuns)
+    {
+        if (!player->HasAura(spellId))
+            continue;
+
+        uint8 const startLevel = player->GetStartLevel(player->GetRace(), player->GetClass(), {});
+        char const* reason = nullptr;
+        if (player->GetLevel() > startLevel)
+            reason = "level";
+        else if (GetBotGoal(player) != BotGoal::Questing)
+            reason = "goal";
+        if (!reason)
+            continue;
+
+        player->RemoveAurasDueToSpell(spellId);
+        BotEvent("Pool", "login", "creation_stun_removed").Bot(player).Int("spell", spellId).Str("reason", reason).Emit();
+    }
 }
 
 BotGoal BotMgr::GetBotGoal(Player* bot) const
