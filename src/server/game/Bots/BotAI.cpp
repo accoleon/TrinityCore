@@ -590,7 +590,7 @@ void BotAI::UpdateAI(uint32 diff)
     BotSteer::NoteAirLanding(me);
     // Item 1059: the position on the surface it walks on, before any layer (or the next heartbeat / cast) reads it.
     BotSteer::KeepOnSurface(me);
-    // Item 1160 (diagnostic, no behaviour): a spline whose points rise above the bot, and a z jump between two updates.
+    // Item 1160 (diagnostic, no behaviour): a z jump of more than 1.5 yd between two updates (Movement.z.jump).
     NoteSplineLift();
     // Item 913: a `.bots moveto` staging run owns the bot's update until it ends, whatever its goal.
     if (sBotQuestMgr->UpdateMoveTo(me))
@@ -6879,25 +6879,6 @@ void BotAI::NoteSplineLift()
     _liftDiag.X = me->GetPositionX();
     _liftDiag.Y = me->GetPositionY();
     _liftDiag.Z = z;
-    if (!live || spline->GetId() == _liftDiag.SplineId)
-        return;
-    _liftDiag.SplineId = spline->GetId();
-    auto const& points = spline->_Spline();
-    int32 maxI = points.first();
-    for (int32 i = points.first(); i <= points.last(); ++i)
-        if (points.getPoint(i).z > points.getPoint(maxI).z)
-            maxI = i;
-    G3D::Vector3 const& top = points.getPoint(maxI);
-    if (top.z < z + 1.5f)
-        return;
-    G3D::Vector3 const& first = points.getPoint(points.first());
-    G3D::Vector3 const& last = points.getPoint(points.last());
-    BotEvent("Movement", "spline", "lift").Bot(me).UInt("spline_id", spline->GetId()).UInt("motion", uint32(type))
-        .Bool("tank_step", _tankStepActive).Int("points", points.last() - points.first() + 1).Int("max_i", maxI - points.first())
-        .Real("first_x", first.x).Real("first_y", first.y).Real("first_z", first.z)
-        .Real("max_x", top.x).Real("max_y", top.y).Real("max_z", top.z)
-        .Real("last_x", last.x).Real("last_y", last.y).Real("last_z", last.z)
-        .Real("floor_at_max", me->GetMap()->GetHeight(me->GetPhaseShift(), top.x, top.y, z + Z_OFFSET_FIND_HEIGHT, true, 10.0f)).Emit();
 }
 
 bool BotAI::RelaunchSplineWithFacing(float angle)
