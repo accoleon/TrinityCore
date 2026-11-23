@@ -609,6 +609,11 @@ private:
         uint32 HuntSpawnItemId = 0;             // the item objective it belongs to
         struct HuntSpawnPoint { float X, Y, Z; };
         std::vector<HuntSpawnPoint> HuntEmptiedSpawns;
+        // Chests the item hunt skips for the step (item 1151): guids that gave
+        // `Items.loot.empty`, and guids already reported as `Items.loot.skip`.
+        uint32 EmptiedChestStep = UINT32_MAX;   // state.Step the two lists belong to
+        std::vector<ObjectGuid> EmptiedChests;
+        std::vector<ObjectGuid> SkipReportedChests;
         bool HasMoveTarget = false;
         float MoveX = 0.0f;
         float MoveY = 0.0f;
@@ -1352,6 +1357,10 @@ private:
     /// *corpse* back to the spawn of \a entry nearest to it - a creature that
     /// wandered still marks the spawn it came from. See the fields' comment.
     static bool IsEmptiedHuntSpawn(State const& state, float x, float y, float z);
+    /// True when the item hunt must not open \a go (item 1151): it gave nothing in
+    /// this step, or its SmartAI credits a quest and the step does not name its
+    /// entry (\a allowEntries). Emits `Items.loot.skip` the first time per chest.
+    static bool ItemHuntSkipsChest(Player* bot, State& state, GameObject* go, std::vector<uint32> const& allowEntries);
     static void RememberEmptiedHuntSpawnPoint(State& state, float x, float y, float z);
     void RememberEmptiedHuntSpawn(Player* bot, State& state, uint32 entry, float x, float y, float z);
 
