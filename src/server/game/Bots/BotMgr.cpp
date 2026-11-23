@@ -1057,6 +1057,11 @@ void BotMgr::LandFromFall(Player* bot)
     bool const hasFloor = floor > INVALID_HEIGHT;
     float const height = hasFloor ? z - (floor + bot->GetHoverOffset()) : 0.0f;
     uint32 const flags = uint32(bot->GetUnitMovementFlags());
+    // A fall over water ends on its surface (the steer fall lands there, as a player floats): a bot on the surface
+    // reads liquid status WATER_WALK, which IsInWater() does not count, and the floor under it is the bed.
+    LiquidData liquid;
+    bool const onSurface = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), x, y, z, {}, &liquid) != LIQUID_MAP_NO_WATER
+        && (!hasFloor || liquid.level > floor) && z - liquid.level <= BOT_LANDED_HEIGHT_YD;
 
     // Where a client's fall would end: on the floor, in water, on the deck of the transport it rides.
     // With no floor under it at all there is nothing to fall to, and the flag is not left to refuse
@@ -1064,7 +1069,7 @@ void BotMgr::LandFromFall(Player* bot)
     char const* landedOn = nullptr;
     if (bot->GetTransport())
         landedOn = "transport";
-    else if (bot->IsInWater())
+    else if (bot->IsInWater() || onSurface)
         landedOn = "water";
     else if (!hasFloor)
         landedOn = "no_floor";
