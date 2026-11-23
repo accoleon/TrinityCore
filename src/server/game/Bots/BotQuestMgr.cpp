@@ -8311,7 +8311,8 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
         if (!satisfied)
             break;                              // the live frontier: stop here
         // Item 1059: a `|walk` row is walked through, not skipped, while a row after it still needs doing.
-        if (step.ForceWalk && ForceWalkLeadsIn(bot, state, state.Step, questId))
+        // Item 1147: except a walk out of a building for a bot already out of it (PassWalkOutRow).
+        if (step.ForceWalk && ForceWalkLeadsIn(bot, state, state.Step, questId) && !PassWalkOutRow(bot, state, state.Step))
             break;
 
         if (step.QuestId)
@@ -10125,6 +10126,118 @@ bool BotQuestMgr::ForceWalkLeadsIn(Player* bot, State const& state, uint32 index
             return true;
     }
     return false;
+}
+
+bool BotQuestMgr::PassWalkOutRow(Player* bot, State& state, uint32 index)
+{
+    // Item 1147: Westfall order 55 `Leave the tower |goto 69.96,74.06 < 10 |walk` (Mortwake's Tower's door): the walk out
+    // of the tower is kept while the turn-in after it needs doing (ForceWalkLeadsIn) and is walked on foot (MoveToArriving:
+    // no flight on a `|walk` row). A bot already outdoors (back from a graveyard, a relog, a recovery) walked to the door
+    // through the Moonbrook Mercenaries' camp in front of it and died there. A bot out of the building has nothing to
+    // walk out of: the row is passed. A row leading in, and a bot under cover, keep the walk.
+    constexpr uint32 WALK_OUT_ROWS = 4;         // rows searched each side of the `|walk` row for the two points
+    if (!state.Route || index >= state.Route->Steps.size())
+        return false;
+    BotGuideStep const& row = state.Route->Steps[index];
+    if (!row.ForceWalk || !row.HasCoordinate() || !row.HasMapId || row.MapId != bot->GetMapId())
+        return false;
+    if (!bot->IsAlive() || bot->GetVehicle() || bot->GetTransport() || bot->IsBeingTeleported())
+        return false;
+    Map* const map = bot->GetMap();
+    PhaseShift const& ps = bot->GetPhaseShift();
+    float const radius = row.ArriveRadius > 0.0f ? row.ArriveRadius : BOT_ARRIVE_RANGE;
+    if (state.WalkOutRoute != state.Route || state.WalkOutRow != int32(index))
+    {
+        state.WalkOutRoute = state.Route;
+        state.WalkOutRow = int32(index);
+        state.WalkOutLeadsOut = false;
+        state.WalkOutKeptLogged = false;
+        state.WalkOutPrev = state.WalkOutNext = -1;
+        state.WalkOutPrevIndoor = state.WalkOutNextIndoor = false;
+        // A point's column from its highest surface down: a tower's top floor, its inner floors and the terrain under
+        // them are one column, whatever floor the bot would be routed to.
+        auto const indoorColumn = [&](BotGuideStep const& r)
+        {
+            float const ground = map->GetHeight(ps, r.WorldX, r.WorldY, MAX_HEIGHT);
+            float const base = ground > INVALID_HEIGHT ? ground : bot->GetPositionZ();
+            float const top = map->GetHeight(ps, r.WorldX, r.WorldY, base + 150.0f, true, 300.0f);
+            return BotSteer::IndoorColumn(map, ps, r.WorldX, r.WorldY, top > INVALID_HEIGHT ? top : base);
+        };
+        // A row at the `|walk` row's own point (a location the compiler inherited from it) tells nothing about the way.
+        auto const usable = [&](BotGuideStep const& r)
+        {
+            return r.HasCoordinate() && r.HasMapId && r.MapId == row.MapId
+                && std::hypot(r.WorldX - row.WorldX, r.WorldY - row.WorldY) > radius;
+        };
+        for (uint32 i = index; i-- > 0 && index - i <= WALK_OUT_ROWS;)
+            if (usable(state.Route->Steps[i]))
+            {
+                state.WalkOutPrev = int32(i);
+                break;
+            }
+        for (uint32 i = index + 1, seen = 0; i < state.Route->Steps.size() && seen < WALK_OUT_ROWS; ++i)
+        {
+            BotGuideStep const& r = state.Route->Steps[i];
+            if (r.ForceWalk)
+                continue;
+            ++seen;
+            if (usable(r))
+            {
+                state.WalkOutNext = int32(i);
+                break;
+            }
+        }
+        if (state.WalkOutPrev >= 0 && state.WalkOutNext >= 0)
+        {
+            state.WalkOutPrevIndoor = indoorColumn(state.Route->Steps[state.WalkOutPrev]);
+            state.WalkOutNextIndoor = indoorColumn(state.Route->Steps[state.WalkOutNext]);
+            state.WalkOutLeadsOut = state.WalkOutPrevIndoor && !state.WalkOutNextIndoor;
+        }
+    }
+    if (!state.WalkOutLeadsOut)
+        return false;
+    float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
+    bool const indoors = BotSteer::IndoorsAt(map, ps, bx, by, bz);
+    bool const inColumn = !indoors && BotSteer::IndoorColumn(map, ps, bx, by, bz);
+    auto const fill = [&](BotEvent& ev)
+    {
+        ev.UInt("row", index).UInt("step_id", row.StepId).Real("row_x", row.WorldX).Real("row_y", row.WorldY).Real("radius", radius)
+            .Int("prev_row", state.WalkOutPrev).Bool("prev_indoor_column", state.WalkOutPrevIndoor)
+            .Int("next_row", state.WalkOutNext).Bool("next_indoor_column", state.WalkOutNextIndoor)
+            .Real("x", bx).Real("y", by).Real("z", bz).Bool("bot_indoors", indoors).Bool("bot_indoor_column", inColumn)
+            .Real("row_dist", bot->GetExactDist2d(row.WorldX, row.WorldY));
+    };
+    if (indoors || inColumn)
+    {
+        if (!state.WalkOutKeptLogged)
+        {
+            state.WalkOutKeptLogged = true;
+            BotEvent ev = GuideEv("step", "walk_out", bot, state);
+            ev.Str("phase", "kept");
+            fill(ev);
+            ev.Emit();
+        }
+        return false;
+    }
+    BotEvent ev = GuideEv("step", "walk_out", bot, state);
+    ev.Str("phase", "passed");
+    fill(ev);
+    ev.Emit();
+    state.WalkOutPassedRoute = state.Route;
+    state.WalkOutPassedRow = int32(index);
+    state.WalkOutPassedX = row.WorldX;
+    state.WalkOutPassedY = row.WorldY;
+    state.WalkOutPassedRadius = radius;
+    return true;
+}
+
+bool BotQuestMgr::AtPassedWalkOutPoint(State const& state, BotGuideStep const& step) const
+{
+    constexpr uint32 WALK_OUT_ROWS = 4;
+    return step.Action == BotGuideAction::Talk && !step.QuestId && step.HasCoordinate()
+        && state.WalkOutPassedRoute == state.Route && state.WalkOutPassedRow >= 0 && state.Step > uint32(state.WalkOutPassedRow)
+        && state.Step - uint32(state.WalkOutPassedRow) <= WALK_OUT_ROWS
+        && std::hypot(step.WorldX - state.WalkOutPassedX, step.WorldY - state.WalkOutPassedY) <= state.WalkOutPassedRadius;
 }
 
 BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly,
@@ -12135,6 +12248,20 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
         && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_COMPLETE && !bot->IsQuestRewarded(step.QuestId))
         return;
 
+    // Item 1147: a quest-less `talk` row at the door point of a walk out passed for a bot out of the building (Westfall
+    // order 55's talk to Agent Kearnen 7024, its location inherited from `Leave the tower |walk`): no trip back to the door.
+    if (AtPassedWalkOutPoint(state, step))
+    {
+        if (state.TravelCheckStep != state.Step)
+        {
+            state.TravelCheckStep = state.Step;
+            state.TravelCheckMs = getMSTime();
+            GuideEv("step", "walk_out", bot, state).Str("phase", "no_trip").UInt("row", uint32(state.WalkOutPassedRow))
+                .Str("action", ActionName(step.Action)).UInt("npc_id", step.NpcId)
+                .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Emit();
+        }
+        return;
+    }
     // A bot riding a transport plans no trip when the step's target rides the same
     // transport, whatever the step's coordinate says: the guide point is a copy of the
     // target elsewhere (the NPE ship's Jaina is located at her beach spawn) or a

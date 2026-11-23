@@ -534,6 +534,18 @@ private:
         bool WalkInPassed = false;
         float WalkInX = 0.0f, WalkInY = 0.0f, WalkInZ = 0.0f, WalkInRadius = 0.0f;
         uint32 WalkInCheckMs = 0;
+        // Item 1147: PassWalkOutRow - the `force_walk` row last judged (route, row), whether it leads out of a building (the
+        // rows each side it was judged by and their indoor-column verdicts), whether its kept event was written, and the
+        // row last passed (its point and radius: a later quest-less `talk` row at that point plans no trip there).
+        BotGuideRoute const* WalkOutRoute = nullptr;
+        int32 WalkOutRow = -1;
+        bool WalkOutLeadsOut = false;
+        bool WalkOutKeptLogged = false;
+        int32 WalkOutPrev = -1, WalkOutNext = -1;
+        bool WalkOutPrevIndoor = false, WalkOutNextIndoor = false;
+        BotGuideRoute const* WalkOutPassedRoute = nullptr;
+        int32 WalkOutPassedRow = -1;
+        float WalkOutPassedX = 0.0f, WalkOutPassedY = 0.0f, WalkOutPassedRadius = 0.0f;
         uint8 SelfBuffPendingKind = 0;
         uint32 SelfBuffPendingSpell = 0;
         uint32 SelfBuffPendingItem = 0;
@@ -1223,6 +1235,14 @@ private:
     /// Item 1059: a satisfied `force_walk` row the rows after it still need (one of them, up to the next `force_walk`
     /// row, is not satisfied): the walk in (or out) is not skipped as done.
     bool ForceWalkLeadsIn(Player* bot, State const& state, uint32 index, uint32 lastQuest) const;
+    /// Item 1147: a `force_walk` row that leads out of a building (the nearest preceding row with a point on its map lies in
+    /// an indoor WMO column, BotSteer::IndoorColumn, and the next non-`force_walk` row with a point away from it does not)
+    /// is passed for a bot already out of it (alive, on the row's map, no vehicle or transport, neither indoors nor in an
+    /// indoor column where it stands). True when the row is passed (one Guide.step.walk_out row).
+    bool PassWalkOutRow(Player* bot, State& state, uint32 index);
+    /// Item 1147: a quest-less `talk` row at the point of the `force_walk` row PassWalkOutRow passed (the location the
+    /// compiler inherited from it) is no place to go back to: its action records the NPC only.
+    bool AtPassedWalkOutPoint(State const& state, BotGuideStep const& step) const;
 
     /// `MoveTo` for a target the bot must stand *on*, not within
     /// `BOT_ARRIVE_RANGE` of. A gameobject's interaction volume can be smaller
