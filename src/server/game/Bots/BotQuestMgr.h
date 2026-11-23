@@ -460,6 +460,7 @@ private:
         BotGuideRoute const* RideWaitRoute = nullptr;
         uint32 RideWaitStep = UINT32_MAX;
         uint32 RideWaitMs = 0;
+        uint32 RideNoneStep = UINT32_MAX;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
