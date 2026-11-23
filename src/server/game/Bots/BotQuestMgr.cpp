@@ -3458,7 +3458,47 @@ namespace
     /// The grid search (`WorldObject::FindNearestGameObject`) is the same one the
     /// creature hunt uses and already filters on phase, so a gameobject the bot
     /// cannot see is never picked (roadmap item 10).
-    GameObject* FindItemSourceGameObject(Player* bot, uint32 itemId, float range, bool withoutQuest = false)
+    /// True when the gameobject entry's SmartAI credits a quest (item 1151): a
+    /// call-areaexplored / call-groupevent / kill-credit action, or a cast of a spell
+    /// with a Kill Credit, Kill Credit2 or Quest Complete effect. Computed once per
+    /// entry from smart_scripts and the spell data.
+    bool GameObjectScriptCreditsQuest(uint32 entry)
+    {
+        static std::unordered_map<uint32, bool> cache;
+        auto const it = cache.find(entry);
+        if (it != cache.end())
+            return it->second;
+
+        bool credits = false;
+        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_GAMEOBJECT))
+        {
+            switch (holder.GetActionType())
+            {
+                case SMART_ACTION_CALL_AREAEXPLOREDOREVENTHAPPENS:
+                case SMART_ACTION_CALL_GROUPEVENTHAPPENS:
+                case SMART_ACTION_CALL_KILLEDMONSTER:
+                    credits = true;
+                    break;
+                case SMART_ACTION_CAST:
+                case SMART_ACTION_SELF_CAST:
+                case SMART_ACTION_CROSS_CAST:
+                    if (SpellInfo const* info = sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE))
+                        credits = info->HasEffect(SPELL_EFFECT_KILL_CREDIT) || info->HasEffect(SPELL_EFFECT_KILL_CREDIT2)
+                            || info->HasEffect(SPELL_EFFECT_QUEST_COMPLETE);
+                    break;
+                default:
+                    break;
+            }
+            if (credits)
+                break;
+        }
+
+        cache.emplace(entry, credits);
+        return credits;
+    }
+
+    GameObject* FindItemSourceGameObject(Player* bot, uint32 itemId, float range, bool withoutQuest = false,
+        std::function<bool(GameObject*)> const& skip = {})
     {
         GameObject* nearest = nullptr;
         float nearestDistance = 0.0f;
@@ -3467,6 +3507,8 @@ namespace
         {
             GameObject* go = bot->FindNearestGameObject(entry, range, true);
             if (!go || !go->InSamePhase(bot))
+                continue;
+            if (skip && skip(go))
                 continue;
 
             // A multi-item objective (8 bundles of wood) needs eight gameobjects:
@@ -9219,6 +9261,9 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.HuntSpawnStep = UINT32_MAX;
     state.HuntSpawnItemId = 0;
     state.HuntEmptiedSpawns.clear();
+    state.EmptiedChestStep = UINT32_MAX;
+    state.EmptiedChests.clear();
+    state.SkipReportedChests.clear();
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
@@ -13731,6 +13776,34 @@ void BotQuestMgr::NoteLootedCorpse(Player* bot, State& state, Creature* killed)
             killed->GetPositionX(), killed->GetPositionY(), killed->GetPositionZ());
 }
 
+bool BotQuestMgr::ItemHuntSkipsChest(Player* bot, State& state, GameObject* go, std::vector<uint32> const& allowEntries)
+{
+    if (!go)
+        return false;
+
+    char const* why = nullptr;
+    if (state.EmptiedChestStep == state.Step && std::ranges::find(state.EmptiedChests, go->GetGUID()) != state.EmptiedChests.end())
+        why = "emptied";
+    else if (GameObjectScriptCreditsQuest(go->GetEntry()) && std::ranges::find(allowEntries, go->GetEntry()) == allowEntries.end())
+        why = "quest_script";
+    if (!why)
+        return false;
+
+    if (state.EmptiedChestStep != state.Step)
+    {
+        state.EmptiedChestStep = state.Step;
+        state.EmptiedChests.clear();
+        state.SkipReportedChests.clear();
+    }
+    if (std::ranges::find(state.SkipReportedChests, go->GetGUID()) == state.SkipReportedChests.end())
+    {
+        state.SkipReportedChests.push_back(go->GetGUID());
+        BotEvent("Items", "loot", "skip").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("why", why)
+            .UInt("entry", go->GetEntry()).UInt("guid", go->GetGUID().GetCounter()).Emit();
+    }
+    return true;
+}
+
 bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go, uint32 questId, uint32 itemId)
 {
     if (!bot || !go)
@@ -13762,7 +13835,16 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // tick searches for another spawn, and let the caller carry on with the step
     // (the objective stays as it was).
     BotEvent("Items", "loot", "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("entry", go->GetEntry())
-        .UInt("item", itemId).Emit();
+        .UInt("guid", go->GetGUID().GetCounter()).UInt("item", itemId).Emit();
+    // Remembered for the step (item 1151): the item hunt does not pick this chest again.
+    if (state.EmptiedChestStep != state.Step)
+    {
+        state.EmptiedChestStep = state.Step;
+        state.EmptiedChests.clear();
+        state.SkipReportedChests.clear();
+    }
+    if (std::ranges::find(state.EmptiedChests, go->GetGUID()) == state.EmptiedChests.end())
+        state.EmptiedChests.push_back(go->GetGUID());
     state.GameObjectTarget.Clear();
     return false;
 }
@@ -14036,10 +14118,13 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
             if (source)
                 if (Loot const* loot = source->GetLootForPlayer(bot); loot && loot->isLooted())
                     source = nullptr;      // already emptied it
+            if (source && ItemHuntSkipsChest(bot, state, source, step.GameObjectEntries()))
+                source = nullptr;
         }
 
         if (!source)
-            source = FindItemSourceGameObject(bot, itemId, BOT_QUEST_ITEM_SEARCH_RANGE, /*withoutQuest*/ true);
+            source = FindItemSourceGameObject(bot, itemId, BOT_QUEST_ITEM_SEARCH_RANGE, /*withoutQuest*/ true,
+                [&](GameObject* chest) { return ItemHuntSkipsChest(bot, state, chest, step.GameObjectEntries()); });
 
         if (source)
         {
@@ -16582,10 +16667,13 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     if (source)
                         if (Loot const* loot = source->GetLootForPlayer(bot); loot && loot->isLooted())
                             source = nullptr;   // already emptied it
+                    if (source && ItemHuntSkipsChest(bot, state, source, step.GameObjectEntries()))
+                        source = nullptr;
                 }
 
                 if (!source)
-                    source = FindItemSourceGameObject(bot, itemId, BOT_QUEST_ITEM_SEARCH_RANGE);
+                    source = FindItemSourceGameObject(bot, itemId, BOT_QUEST_ITEM_SEARCH_RANGE, false,
+                        [&](GameObject* chest) { return ItemHuntSkipsChest(bot, state, chest, step.GameObjectEntries()); });
 
                 if (source)
                 {
@@ -17423,8 +17511,10 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         if (lootItem)
         {
             GameObject* source = go;
-            if (Loot const* loot = source->GetLootForPlayer(bot); loot && loot->isLooted())
-                source = FindItemSourceGameObject(bot, lootItem, BOT_QUEST_ITEM_SEARCH_RANGE);   // emptied: the next spawn
+            bool const looted = [&] { Loot const* loot = source->GetLootForPlayer(bot); return loot && loot->isLooted(); }();
+            if (looted || ItemHuntSkipsChest(bot, state, source, step.GameObjectEntries()))
+                source = FindItemSourceGameObject(bot, lootItem, BOT_QUEST_ITEM_SEARCH_RANGE, false,   // emptied: the next spawn
+                    [&](GameObject* chest) { return ItemHuntSkipsChest(bot, state, chest, step.GameObjectEntries()); });
 
             if (source)
             {
