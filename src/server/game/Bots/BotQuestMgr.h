@@ -534,18 +534,14 @@ private:
         bool WalkInPassed = false;
         float WalkInX = 0.0f, WalkInY = 0.0f, WalkInZ = 0.0f, WalkInRadius = 0.0f;
         uint32 WalkInCheckMs = 0;
-        // Item 1147: PassWalkOutRow - the `force_walk` row last judged (route, row), whether it leads out of a building (the
-        // rows each side it was judged by and their indoor-column verdicts), whether its kept event was written, and the
-        // row last passed (its point and radius: a later quest-less `talk` row at that point plans no trip there).
+        // Item 1147: WalkRowLeadsOut - the `force_walk` row last judged (route, row), whether it leads out of a building (the
+        // rows each side it was judged by and their indoor-column verdicts); whether PassWalkOutRow's kept event was written.
         BotGuideRoute const* WalkOutRoute = nullptr;
         int32 WalkOutRow = -1;
         bool WalkOutLeadsOut = false;
         bool WalkOutKeptLogged = false;
         int32 WalkOutPrev = -1, WalkOutNext = -1;
         bool WalkOutPrevIndoor = false, WalkOutNextIndoor = false;
-        BotGuideRoute const* WalkOutPassedRoute = nullptr;
-        int32 WalkOutPassedRow = -1;
-        float WalkOutPassedX = 0.0f, WalkOutPassedY = 0.0f, WalkOutPassedRadius = 0.0f;
         uint8 SelfBuffPendingKind = 0;
         uint32 SelfBuffPendingSpell = 0;
         uint32 SelfBuffPendingItem = 0;
@@ -1240,9 +1236,13 @@ private:
     /// is passed for a bot already out of it (alive, on the row's map, no vehicle or transport, neither indoors nor in an
     /// indoor column where it stands). True when the row is passed (one Guide.step.walk_out row).
     bool PassWalkOutRow(Player* bot, State& state, uint32 index);
-    /// Item 1147: a quest-less `talk` row at the point of the `force_walk` row PassWalkOutRow passed (the location the
-    /// compiler inherited from it) is no place to go back to: its action records the NPC only.
-    bool AtPassedWalkOutPoint(State const& state, BotGuideStep const& step) const;
+    /// Item 1147: whether the `force_walk` row at \a index leads out of a building (PassWalkOutRow's two points); judged
+    /// once per (route, row). WalkInFirst takes no such row for a way in.
+    bool WalkRowLeadsOut(Player* bot, State& state, uint32 index);
+    /// Item 1147: a quest-less `talk` row at the point of the nearest preceding `force_walk` row (within 4 rows) that leads
+    /// out of a building (the location the compiler inherited from it): that row's index, else -1. No trip goes there: the
+    /// talk's action records the NPC only.
+    int32 WalkOutPointRow(Player* bot, State& state, BotGuideStep const& step);
 
     /// `MoveTo` for a target the bot must stand *on*, not within
     /// `BOT_ARRIVE_RANGE` of. A gameobject's interaction volume can be smaller
