@@ -712,6 +712,9 @@ private:
         int32 VictimLos = -1;
     };
     PartySight _partySight;
+    /// Item 1134: when each victim last got a `sight_hitsphere` row (throttle).
+    std::unordered_map<ObjectGuid, uint32> _hitSphereNoteMs;
+    void NoteHitSphereSight(Unit* victim);
     void TrackPartySight(uint32 now);
     /// Item 1160: a creature the bot is in combat with only through its own `SetInCombatWith` (the pull's and the
     /// assist's open: the creature never engaged, nobody is on its threat list, so its chase and the core's no-path
