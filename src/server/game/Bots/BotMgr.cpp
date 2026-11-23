@@ -2074,6 +2074,8 @@ void BotMgr::EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name
     }
     CharacterDatabase.CommitTransaction(trans);
 
+    // Item 1117: the character's named talent build choice (memory and bot_talent_override).
+    sBotTalentMgr->SetOverride(guid, "");
     sBotPoolMgr->ForgetBot(guid);
     BotEvent("Pool", "roster", "deleted").Guid(guid).By("gm").Str("name", name).UInt("account", accountId).Emit();
 }
