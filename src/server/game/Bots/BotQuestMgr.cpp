@@ -21539,6 +21539,12 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     // and leaves the objective area alone (12680's ride step engaged every mob in the Havenshire paddock - a Havenshire
     // Stallion among them - while Stable Master Kitrik 28683's patrol closed in).
     hints.ObjectiveLeg = step && !step->InVehicle && IsObjectiveLegAction(step->Action);
+    // Item 1178: a step that acts at its point - a click, a use, a cast, or boarding an `|invehicle` leg's vehicle -
+    // plays the approach lane planner near that point (BotTargetMgr: the lane's pullable mobs cleared from the edge,
+    // an elite's reach waited out) instead of the objective area's sweep or the travelling block's walk-through.
+    hints.Approach = step && !hints.Grinding && !bot->GetVehicleBase()
+        && (step->InVehicle || step->Action == BotGuideAction::Click || step->Action == BotGuideAction::Use
+            || step->Action == BotGuideAction::Cast);
     hints.Order = step ? step->Order : 0;
     if (step && !hints.QuestId)
         hints.QuestId = ResolveStepQuest(state, *step);
@@ -21575,7 +21581,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     }
 
     // The hunt point: the guide's coordinate, else the nearest spawn of the step's first objective.
-    if (step && hints.ObjectiveLeg)
+    if (step && (hints.ObjectiveLeg || hints.Approach))
     {
         float x = 0.0f;
         float y = 0.0f;
@@ -21603,6 +21609,16 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
             }
         }
     }
+
+    // Item 1178: an `|invehicle` leg's action point is the vehicle the leg picked (DriveVehicleLeg's RidePick).
+    if (step && hints.Approach && step->InVehicle && !state.RidePick.IsEmpty())
+        if (Creature const* const pick = ObjectAccessor::GetCreature(*bot, state.RidePick))
+        {
+            hints.HasPoint = true;
+            hints.X = pick->GetPositionX();
+            hints.Y = pick->GetPositionY();
+            hints.Z = pick->GetPositionZ();
+        }
 
     // The heading the approach corridor looks along: where the bot is walking, else the hunt point.
     hints.HasHeading = state.HasMoveTarget || hints.HasPoint;

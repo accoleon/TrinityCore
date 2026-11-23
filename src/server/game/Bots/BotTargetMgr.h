@@ -21,6 +21,7 @@
 #include "BotRotationDsl.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "G3D/Vector3.h"
 #include <deque>
 #include <map>
 #include <set>
@@ -40,6 +41,7 @@ enum class BotSituation : uint8
     ObjectiveArea,
     Grinding,
     GrabAndGo,      // item 813: a step that takes one thing and leaves
+    Approach,       // item 1178: the way in to an action point among hostiles (a click, a use, a vehicle)
     Count
 };
 
@@ -69,6 +71,7 @@ struct BotTargetHints
     bool HasHeading = false;                // where the bot is walking (the approach corridor)
     float HeadingX = 0.0f;
     float HeadingY = 0.0f;
+    bool Approach = false;                  // item 1178: the step acts at its point (click/use/cast/ride): the lane planner owns the way in
     bool GrabAndGo = false;                 // item 813: the step takes one thing (a click, a single drop or kill, a one-use)
     bool GrabChecked = false;               // ... worked out (once per step)
     bool Grinding = false;                  // a level grind owns the step (item 775)
@@ -138,6 +141,19 @@ struct BotTargetState
     uint32 WalkQueries = 0;                 // path queries since `WalkStatSinceMs` (`Combat.target.walk_cost`)
     uint32 WalkHits = 0;                    // cache answers since then
     uint32 WalkStatSinceMs = 0;
+
+    // Item 1178: the approach lane - the navmesh path to the step's action point, the pullable creatures whose aggro
+    // reach covers it (the in_the_way set while the situation is `approach`) and the avoid creature holding the bot.
+    std::vector<G3D::Vector3> Lane;
+    uint32 LaneMs = 0;
+    uint32 LaneStep = UINT32_MAX;
+    float LaneToX = 0.0f, LaneToY = 0.0f;
+    std::vector<ObjectGuid> LaneBlockers;
+    bool LaneHold = false;
+    uint32 LaneHoldSinceMs = 0;
+    bool LaneHoldSpent = false;             // Bot.Approach.HoldMaxMs ran out on this step: the bot goes
+    ObjectGuid LaneHoldBy;
+    std::string LaneKey;                    // what was last logged as `Combat.approach.lane`
 
     // Item 813: grab_and_go's leaving phase. `GrabHeld` keeps the situation grab_and_go past its step (after the
     // grab with an attacker still on the bot) or past the break-off's walk, until the bot is out of combat;

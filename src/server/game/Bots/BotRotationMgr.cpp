@@ -894,7 +894,7 @@ namespace BotRotationDsl
         G_DispelMagicCurse, G_DispelMagicDiseasePoison, G_DispelMagicPoison,
         G_DispelDiseasePoisonMagic,
         G_HammerOfJusticeTarget, G_HamstringTarget, G_LowestFriend, G_PrescienceTarget,
-        G_Caught, G_Reach, G_Leaving,
+        G_Caught, G_Reach, G_Leaving, G_ApproachHold,
         // item 666: the consumables gates
         G_SelfManaPct, G_Eating, G_Drinking,
         // item 668: carried count of a use_item category (the conjure rules' stock gate)
@@ -1097,6 +1097,8 @@ namespace BotRotationDsl
         { "reach",                   G_Reach,                false },
         // Item 813: grab_and_go's leaving phase holds (`BotTargetMgr::UpdateGrab`); both evaluators answer it.
         { "leaving",                 G_Leaving,              false },
+        // Item 1178: the approach lane planner holds the bot outside an avoid creature's reach (target blocks only).
+        { "approach_hold",           G_ApproachHold,         false },
         { "distance",                G_ElemDistance,         true  },
         { "pack",                    G_ElemPack,             true  },
         { "is_objective",            G_ElemIsObjective,      true  },
@@ -2347,6 +2349,7 @@ namespace BotRotationDsl
                 case G_Caught:              return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Caught));
                 case G_Reach:               return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Reach));
                 case G_Leaving:             return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Leaving));
+                case G_ApproachHold:        return Value::Num(ctx.Source.BotFactOf(bot, BotFact::ApproachHold));
                 case G_SelfHpPct:           return Value::Num(int64(bot->GetHealthPct()));
                 // Item 666: 100 for a bot without a mana pool, so a `self_mana_pct < N` rule never fires for it.
                 case G_SelfManaPct:         return Value::Num(bot->GetMaxPower(POWER_MANA) > 0 ? int64(bot->GetPowerPct(POWER_MANA)) : 100);

@@ -242,7 +242,7 @@ namespace BotRotationDsl
 
     /// Item 810: the bot-level facts only a target block reads (`caught`, `reach`); item 813's `leaving`
     /// is read by both (the rotation's source answers it from the quest controller's target state).
-    enum class BotFact : uint8 { Caught, Reach, Leaving };
+    enum class BotFact : uint8 { Caught, Reach, Leaving, ApproachHold };  // item 1178: `approach_hold`
 
     /// One element of an aggregate set: a unit, or an aura (an aura set's).
     struct Element
