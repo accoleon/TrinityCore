@@ -1,0 +1,160 @@
+# python3 -I docs/evidence/i1160-run10/acceptance.py <archived window sqlite, md5 676cb02f2a2303a9e45594e99a566c9b>
+== Party-0-000000000006 members Bailby,Gannet,Justus,Koby,Morlune entry 1795393823873
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 4.1, 'Baron Silverlaine': 9.0, 'Commander Springvale': 14.1, 'Lord Walden': 22.5, 'Lord Godfrey': 27.8}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [2, 5, 1, 1, 3, 1, 1, 1, 2, 1] max 5 | per-pull creatures [0, 8, 1, 5, 1, 3, 3, 1, 2, 0] median 1.5 worst 8
+  (d) == Party-0-000000000006 members [85, 84, 79, 74, 86]
+         to Ashbury:   4.1 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 1331 (328/min) done 31437 (7758/min) heal 0 | member fight ends {'won': 41}
+          whole run:  34.5 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 63646 (1845/min) done 150294 (4357/min) heal 60109 | member fight ends {'won': 234}
+  (e) Cell Door 224816 hold s [0.6, 2.0, 9.8, 10.2] max 10.2
+  seam link 10 Travel.navlink.cross (via, result): {}
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 9
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 1 bots 1 span s 0.0 | stranded_member wedge rows 0
+  run end [('finder_complete', 32.9)]
+== Party-0-000000000007 members Clayton,Haldane,Jonathan,Regis,Rodney entry 1795393823874
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 4.1, 'Baron Silverlaine': 10.1, 'Commander Springvale': 13.8, 'Lord Walden': 22.2, 'Lord Godfrey': 26.7}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 2, 1, 5, 1, 4, 1, 2, 1] max 5 | per-pull creatures [3, 5, 0, 2, 6, 5, 1, 2, 2, 1, 0] median 2 worst 6
+  (d) == Party-0-000000000007 members [89, 88, 80, 75, 87]
+         to Ashbury:   4.1 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 5730 (1406/min) done 24825 (6090/min) heal 5025 | member fight ends {'won': 40}
+          whole run:  34.3 min | deaths 1 wipes 0 attackers-at-death [6] killers {'Corpse Eater': 1}
+                     damage taken 91283 (2665/min) done 135568 (3958/min) heal 104344 | member fight ends {'won': 202, 'evade': 5, 'died': 1}
+  (e) Cell Door 224816 hold s [4.0, 9.6, 10.0] max 10.0
+  seam link 10 Travel.navlink.cross (via, result): {}
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 20
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 67 bots 2 span s 230.1 | stranded_member wedge rows 0
+  run end [('finder_complete', 31.7)]
+== Party-0-000000000008 members Barthilas,Clinton,Kaylan,Walton,Wymon entry 1795393823874
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 4.2, 'Baron Silverlaine': 12.6, 'Commander Springvale': 17.4, 'Lord Walden': 25.6, 'Lord Godfrey': 31.0}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 2, 2, 1, 4, 4, 1, 2, 1] max 5 | per-pull creatures [0, 6, 0, 4, 1, 3, 4, 4, 2, 2, 0] median 2 worst 6
+  (d) == Party-0-000000000008 members [91, 90, 81, 76, 92]
+         to Ashbury:   4.2 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 3108 (741/min) done 30427 (7250/min) heal 2001 | member fight ends {'won': 45}
+          whole run:  34.5 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 94380 (2736/min) done 171499 (4972/min) heal 82935 | member fight ends {'won': 257}
+  (e) Cell Door 224816 hold s [17.9] max 17.9
+  seam link 10 Travel.navlink.cross (via, result): {}
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 14
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 142 bots 5 span s 27.9 | stranded_member wedge rows 0
+  run end []
+== Party-0-000000000009 members Caleb,Daician,Daniel,Nelson,Tanner entry 1795393823874
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 3.5, 'Baron Silverlaine': 9.2, 'Commander Springvale': 14.2, 'Lord Walden': 23.1, 'Lord Godfrey': 28.6}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 6, 1, 3, 2, 1] max 6 | per-pull creatures [0, 6, 6, 6, 4, 2, 2, 0] median 3.0 worst 6
+  (d) == Party-0-000000000009 members [94, 93, 82, 77, 95]
+         to Ashbury:   3.5 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 3863 (1098/min) done 20927 (5947/min) heal 3130 | member fight ends {'won': 24}
+          whole run:  34.5 min | deaths 4 wipes 1 attackers-at-death [3, 4, 5, 5] killers {'Shadowy Attendant': 2, 'Haunted Servitor': 1, 'Baron Silverlaine': 1}
+                     damage taken 99711 (2892/min) done 97271 (2822/min) heal 75988 | member fight ends {'won': 215, 'died': 4}
+  (e) Cell Door 224816 hold s [0.7, 7.5, 10.1] max 10.1
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'refused'): 3}
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 13
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 568 bots 4 span s 286.8 | stranded_member wedge rows 0
+  run end [('finder_complete', 33.7)]
+== Party-0-00000000000A members Dallin,Elgar,Keifer,Lars,Sebastian entry 1795393823878
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 3.2, 'Baron Silverlaine': 8.6, 'Commander Springvale': 12.0, 'Lord Walden': 18.7, 'Lord Godfrey': 23.1}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [2, 3, 1, 1, 1, 5, 1, 3, 2, 1] max 5 | per-pull creatures [6, 3, 2, 1, 0, 5, 4, 2, 2, 0] median 2.0 worst 6
+  (d) == Party-0-00000000000A members [97, 96, 83, 78, 98]
+         to Ashbury:   3.2 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 6713 (2068/min) done 78781 (24269/min) heal 12283 | member fight ends {'won': 49}
+          whole run:  34.5 min | deaths 1 wipes 0 attackers-at-death [1] killers {'Shadowy Attendant': 1}
+                     damage taken 131036 (3798/min) done 269735 (7818/min) heal 215158 | member fight ends {'won': 195, 'died': 1}
+  (e) Cell Door 224816 hold s [2.7, 10.0] max 10.0
+  seam link 10 Travel.navlink.cross (via, result): {}
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 11
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 265 bots 5 span s 97.5 | stranded_member wedge rows 0
+  run end [('finder_complete', 28.2)]
+== pooled per-pull before Ashbury: n 50 median 2.0 worst 8
+Movement.snap.lift rows 16490 over 34.5 min = 478.0/min
+Movement.z.jump rows 3421 over 34.5 min = 99.2/min
+snap.lift rows where the snapped z rose above both spline + 1.5 and current + 0.05 (the rule's bound broken): rows 0 bots 0
+snap.lift rows with lift > 2.5 (bot z above its spline by more than 2.5 yd), by rounded spot:
+  at (-170.0, 2217.0) rows 963 bots 3 max lift 6.39 max above floor_z 6.88 max rise over current 0.011 snapped z 80.46..80.67
+  at (-172.0, 2216.0) rows 406 bots 2 max lift 5.77 max above floor_z 6.69 max rise over current 0.005 snapped z 80.36..80.48
+  at (-265.0, 2291.0) rows 258 bots 3 max lift 14.87 max above floor_z 75.75 max rise over current 0.003 snapped z 75.61..75.96
+  at (-132.0, 2190.0) rows 254 bots 6 max lift 2.99 max above floor_z 3.53 max rise over current 0.05 snapped z 116.47..116.66
+  at (-266.0, 2291.0) rows 176 bots 3 max lift 19.66 max above floor_z 77.24 max rise over current 0.019 snapped z 75.85..76.15
+  at (-224.0, 2099.0) rows 158 bots 3 max lift 6.2 max above floor_z 27.53 max rise over current 0.0 snapped z 97.39..97.39
+  at (-267.0, 2292.0) rows 122 bots 4 max lift 18.35 max above floor_z 78.14 max rise over current 0.0 snapped z 76.15..76.15
+  at (-172.0, 2217.0) rows 121 bots 1 max lift 5.72 max above floor_z 6.66 max rise over current 0.003 snapped z 80.4..80.45
+  at (-266.0, 2290.0) rows 105 bots 1 max lift 9.17 max above floor_z 77.1 max rise over current 0.013 snapped z 75.85..76.15
+  at (-266.0, 2292.0) rows 100 bots 2 max lift 21.53 max above floor_z 77.17 max rise over current 0.018 snapped z 76.08..76.15
+  at (-254.0, 2288.0) rows 93 bots 3 max lift 6.06 max above floor_z 39.72 max rise over current 0.001 snapped z 76.37..76.38
+  at (-177.0, 2177.0) rows 77 bots 4 max lift 3.08 max above floor_z 35.47 max rise over current 0.0 snapped z 109.26..109.26
+  at (-265.0, 2292.0) rows 76 bots 1 max lift 6.78 max above floor_z 75.11 max rise over current 0.017 snapped z 75.63..76.07
+  at (-267.0, 2288.0) rows 71 bots 2 max lift 7.34 max above floor_z 78.2 max rise over current 0.002 snapped z 76.14..76.15
+  at (-177.0, 2176.0) rows 70 bots 4 max lift 3.52 max above floor_z 35.47 max rise over current 0.0 snapped z 109.26..109.26
+  at (-266.0, 2289.0) rows 54 bots 1 max lift 4.93 max above floor_z 77.26 max rise over current 0.012 snapped z 75.73..75.99
+  at (-255.0, 2288.0) rows 53 bots 3 max lift 5.9 max above floor_z 44.19 max rise over current 0.001 snapped z 76.38..76.4
+  at (-178.0, 2176.0) rows 53 bots 4 max lift 4.16 max above floor_z 35.47 max rise over current 0.0 snapped z 109.26..109.26
+  at (-267.0, 2289.0) rows 51 bots 2 max lift 4.69 max above floor_z 78.4 max rise over current 0.012 snapped z 76.01..76.15
+  at (-133.0, 2188.0) rows 35 bots 3 max lift 3.11 max above floor_z 3.72 max rise over current 0.009 snapped z 116.78..116.85
+  at (-268.0, 2292.0) rows 33 bots 2 max lift 13.52 max above floor_z 78.6 max rise over current 0.0 snapped z 76.15..76.15
+  at (-171.0, 2217.0) rows 31 bots 3 max lift 5.82 max above floor_z 6.82 max rise over current 0.006 snapped z 80.45..80.61
+  at (-181.0, 2185.0) rows 28 bots 4 max lift 3.7 max above floor_z 5.31 max rise over current 0.017 snapped z 103.15..103.68
+  at (-268.0, 2289.0) rows 27 bots 1 max lift 5.47 max above floor_z 78.92 max rise over current 0.0 snapped z 76.15..76.15
+  at (-132.0, 2189.0) rows 27 bots 3 max lift 3.66 max above floor_z 3.8 max rise over current 0.046 snapped z 116.5..116.93
+  at (-269.0, 2290.0) rows 20 bots 1 max lift 3.81 max above floor_z 80.06 max rise over current 0.0 snapped z 76.15..76.15
+  at (-257.0, 2289.0) rows 16 bots 1 max lift 2.86 max above floor_z 54.15 max rise over current -0.001 snapped z 76.36..76.38
+  at (-249.0, 2283.0) rows 16 bots 1 max lift 18.98 max above floor_z 30.69 max rise over current 0.0 snapped z 75.0..75.0
+  at (-132.0, 2186.0) rows 16 bots 1 max lift 3.91 max above floor_z 3.97 max rise over current 0.01 snapped z 118.35..118.48
+  at (-132.0, 2187.0) rows 16 bots 1 max lift 3.31 max above floor_z 5.15 max rise over current 0.03 snapped z 118.11..118.34
+  at (-132.0, 2185.0) rows 15 bots 1 max lift 4.44 max above floor_z 5.46 max rise over current 0.011 snapped z 118.48..118.59
+  at (-248.0, 2283.0) rows 14 bots 1 max lift 10.0 max above floor_z 29.98 max rise over current 0.0 snapped z 75.0..75.0
+  at (-134.0, 2183.0) rows 14 bots 1 max lift 4.61 max above floor_z 5.04 max rise over current -0.054 snapped z 117.38..118.17
+  at (-268.0, 2290.0) rows 13 bots 1 max lift 4.52 max above floor_z 79.33 max rise over current 0.0 snapped z 76.15..76.15
+  at (-267.0, 2291.0) rows 12 bots 2 max lift 6.22 max above floor_z 77.45 max rise over current 0.0 snapped z 76.15..76.15
+  at (-133.0, 2183.0) rows 12 bots 1 max lift 4.75 max above floor_z 5.37 max rise over current -0.026 snapped z 118.22..118.51
+  at (-189.0, 2180.0) rows 11 bots 3 max lift 3.65 max above floor_z 42.09 max rise over current 0.001 snapped z 115.85..115.87
+  at (-256.0, 2288.0) rows 10 bots 1 max lift 3.34 max above floor_z 47.14 max rise over current -0.001 snapped z 76.39..76.4
+  at (-132.0, 2188.0) rows 10 bots 4 max lift 3.32 max above floor_z 4.95 max rise over current 0.029 snapped z 116.85..118.09
+  at (-255.0, 2289.0) rows 9 bots 1 max lift 4.2 max above floor_z 42.04 max rise over current -0.0 snapped z 76.38..76.38
+  at (-180.0, 2184.0) rows 9 bots 2 max lift 4.97 max above floor_z 7.91 max rise over current 0.025 snapped z 104.69..105.38
+  at (-133.0, 2184.0) rows 9 bots 1 max lift 4.79 max above floor_z 5.53 max rise over current 0.004 snapped z 118.53..118.66
+  at (-132.0, 2184.0) rows 9 bots 1 max lift 4.7 max above floor_z 5.52 max rise over current 0.008 snapped z 118.6..118.65
+  at (-267.0, 2293.0) rows 8 bots 1 max lift 3.45 max above floor_z 77.43 max rise over current 0.0 snapped z 76.15..76.15
+  at (-133.0, 2187.0) rows 8 bots 3 max lift 2.6 max above floor_z 3.65 max rise over current 0.009 snapped z 116.76..116.78
+  at (-175.0, 2182.0) rows 7 bots 2 max lift 5.84 max above floor_z 6.62 max rise over current 0.011 snapped z 102.53..102.74
+  at (-256.0, 2289.0) rows 6 bots 1 max lift 3.03 max above floor_z 48.9 max rise over current -0.001 snapped z 76.38..76.39
+  at (-270.0, 2291.0) rows 5 bots 1 max lift 2.68 max above floor_z 80.48 max rise over current 0.0 snapped z 76.15..76.15
+  at (-269.0, 2291.0) rows 5 bots 1 max lift 2.88 max above floor_z 80.27 max rise over current 0.0 snapped z 76.15..76.15
+  at (-176.0, 2182.0) rows 5 bots 2 max lift 4.15 max above floor_z 6.19 max rise over current 0.049 snapped z 102.48..102.75
+  at (-115.0, 2170.0) rows 5 bots 4 max lift 3.16 max above floor_z 4.22 max rise over current -0.007 snapped z 107.81..108.02
+  at (-179.0, 2183.0) rows 4 bots 2 max lift 6.0 max above floor_z 7.66 max rise over current -0.025 snapped z 104.38..105.06
+  at (-144.0, 2175.0) rows 4 bots 1 max lift 4.2 max above floor_z 4.2 max rise over current 0.0 snapped z 155.68..155.68
+  at (-114.0, 2169.0) rows 4 bots 4 max lift 3.74 max above floor_z 4.44 max rise over current -0.008 snapped z 107.6..107.74
+  at (-188.0, 2180.0) rows 3 bots 3 max lift 2.58 max above floor_z 42.07 max rise over current 0.0 snapped z 115.84..115.85
+  at (-174.0, 2182.0) rows 3 bots 2 max lift 6.75 max above floor_z 6.82 max rise over current 0.01 snapped z 102.78..102.88
+  at (-143.0, 2175.0) rows 3 bots 1 max lift 5.58 max above floor_z 5.94 max rise over current 0.0 snapped z 155.68..155.68
+  at (-114.0, 2170.0) rows 3 bots 3 max lift 3.2 max above floor_z 4.16 max rise over current -0.007 snapped z 107.7..107.75
+  at (-179.0, 2174.0) rows 2 bots 1 max lift 2.57 max above floor_z 4.48 max rise over current 0.0 snapped z 109.26..109.26
+  at (-172.0, 2178.0) rows 2 bots 2 max lift 7.41 max above floor_z 7.43 max rise over current 0.021 snapped z 101.95..102.02
+  at (-171.0, 2177.0) rows 2 bots 2 max lift 7.91 max above floor_z 7.89 max rise over current 0.021 snapped z 102.25..102.34
+  at (-171.0, 2216.0) rows 2 bots 1 max lift 5.41 max above floor_z 6.71 max rise over current -0.009 snapped z 80.49..80.5
+  at (-222.0, 2146.0) rows 1 bots 1 max lift 2.61 max above floor_z 9.78 max rise over current 0.049 snapped z 100.41..100.41
+  at (-179.0, 2184.0) rows 1 bots 1 max lift 4.97 max above floor_z 7.84 max rise over current 0.02 snapped z 105.27..105.27
+  at (-178.0, 2175.0) rows 1 bots 1 max lift 3.78 max above floor_z 6.93 max rise over current 0.0 snapped z 109.26..109.26
+  at (-178.0, 2182.0) rows 1 bots 1 max lift 6.13 max above floor_z 6.45 max rise over current 0.0 snapped z 103.81..103.81
+  at (-178.0, 2183.0) rows 1 bots 1 max lift 6.48 max above floor_z 6.96 max rise over current -0.038 snapped z 104.14..104.14
+  at (-177.0, 2182.0) rows 1 bots 1 max lift 5.67 max above floor_z 5.74 max rise over current 0.0 snapped z 102.83..102.83
+  at (-172.0, 2179.0) rows 1 bots 1 max lift 6.9 max above floor_z 6.9 max rise over current 0.02 snapped z 101.76..101.76
+  at (-133.0, 2189.0) rows 1 bots 1 max lift 2.65 max above floor_z 3.36 max rise over current -0.07 snapped z 116.49..116.49
+z.jump rows with dz > 2.5 (up), by rounded spot:
+  at (-133.0, 2190.0) rows 187 bots 6 max dz 2.8 z 115.63..115.93 falling 0
+  at (-134.0, 2186.0) rows 7 bots 3 max dz 3.51 z 116.54..116.64 falling 0
+  at (-122.0, 2174.0) rows 5 bots 1 max dz 3.29 z 117.03..117.35 falling 0
+  at (-228.0, 2141.0) rows 4 bots 4 max dz 2.87 z 96.61..96.63 falling 0
+  at (-135.0, 2184.0) rows 3 bots 2 max dz 3.4 z 116.46..116.54 falling 0
+  at (-133.0, 2189.0) rows 2 bots 2 max dz 3.1 z 115.71..116.23 falling 0
+  at (-147.0, 2176.0) rows 1 bots 1 max dz 2.78 z 155.68..155.68 falling 0
+  at (-132.0, 2190.0) rows 1 bots 1 max dz 3.5 z 116.64..116.64 falling 0

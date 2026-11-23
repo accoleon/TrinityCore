@@ -1,0 +1,26 @@
+# Item 1160 run 10 - commands, from the repo root (/home/accoleon/wowmidnight), in order.
+# default map 33 tiles into the slice data clone (source read only), md5 check: TILES-MD5-default.txt (== data/mmaps)
+cp data/mmaps/0033* stacks/active/slice-i1160/data/mmaps/
+# nav link: validated against the default tiles, written as a bots-branch characters migration
+dev-tools/nav-links/bin/nav-links --links docs/evidence/i1160-run10/nav-link-candidate.json --mmaps /home/accoleon/wowmidnight/data/mmaps --report   # nav-links-validator.txt
+tools/sql-migration/wow-sql-migration next --tree stacks/active/slice-i1160/tree --stack slice-i1160 --db characters --stream tree --slug bot_nav_link_shadowfang_loft_ramp
+dev-tools/nav-links/bin/nav-links --links docs/evidence/i1160-run10/nav-link-candidate.json --mmaps /home/accoleon/wowmidnight/data/mmaps --write tree/sql/updates/characters/master/2026_11_22_03_characters_bot_nav_link_shadowfang_loft_ramp.sql --force
+tools/sql-migration/wow-sql-migration check --tree stacks/active/slice-i1160/tree --stack slice-i1160          # verdict: ok
+# staging: Bot.AutoLogin.Min/Max 0 and QueueWithoutPlayer 0, restart; every roster bot on map 33 moved while offline
+./dev-loop.sh --stack slice-i1160 --sql
+tools/observe/observe slice-i1160 console "bots teleport <name> -9465 62 56 0"      # the 25 roster bots saved on map 33
+tools/observe/observe slice-i1160 console "bots logout Doortest"; tools/observe/observe slice-i1160 console "bots logout Botwarrior"   # parked
+# staging keys (Bot.AutoLogin.Min/Max 25, QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5), restart at 1795393739085 ms; binary 29cd0cc956bb (stack.sh rev ok)
+./dev-loop.sh --stack slice-i1160 --sql
+# gates: gates.txt; run until all 5 parties killed Lord Godfrey (entry + 31.0 min); window archived (RAW-WINDOWS.md)
+python3 -I docs/evidence/i1160-run10/acceptance.py <window>          # acceptance.txt
+# Mortwake's Tower (item 1065's acceptance) on build 22fa6dacc6 (Movement.snap.lift removed), Bot.Questing.Debug = 1 and no auto-login for that boot only
+./dev-loop.sh --stack slice-i1160
+tools/observe/observe slice-i1160 console "bots login Doortest"
+tools/observe/observe slice-i1160 console "bots teleport Doortest -11125.1 576.5 34.0 0"
+tools/observe/observe slice-i1160 console "bots moveto Doortest -11131.5 551.97 70.4 180 steer"
+tools/observe/observe slice-i1160 console "bots moveto Doortest -11128.0 568.07 35.96 180 steer"
+sh docs/evidence/i1160-run10/tower.sh <tower window> 1795395987000 1795396338000      # tower-1065.txt
+# probes at the loft (read only): the surfaces in the column at (-133.0, 2187.1) are 116.79 and 113.13; none at (-130, 2190)
+tools/observe/observe slice-i1160 console "bots walkprobe Elgar -133.0 2187.1 125|117.5|116.5|115.6|114.5|113.5"
+tools/observe/observe slice-i1160 console "bots walkprobe Elgar -130.0 2190.0 117.5|116.6|115.2"
