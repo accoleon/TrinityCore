@@ -1,0 +1,45 @@
+### p-1 (since 1795423298440 until 1795423392714)
+bot Kholya (guid 86) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795423314342     69.2    67.4    97%    24   26    1 False won
+
+TOTAL windows 1 alive 69.2s busy 67.4s share 97.3%; casts heal 24 damage 26 other 1; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Kholyb (guid 87) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795423321447     63.3    61.9    98%    23   18    4 False won
+
+TOTAL windows 1 alive 63.3s busy 61.9s share 97.7%; casts heal 23 damage 18 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-2 (since 1795423392717 until 1795423486963)
+bot Kholya (guid 86) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795423443004     34.8    34.1    98%    10   15    1 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.1s share 98.0%; casts heal 10 damage 15 other 1; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Kholyb (guid 87) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795423444205     34.8    34.7   100%    17    7    2 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.7s share 99.6%; casts heal 17 damage 7 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-3 (since 1795423495417 until 1795423589715)
+bot Kholya (guid 86) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795423545736     34.8    33.5    96%    15   10    1 False evade
+
+TOTAL windows 1 alive 34.8s busy 33.5s share 96.2%; casts heal 15 damage 10 other 1; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+bot Kholyb (guid 87) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795423546941     34.8    34.6    99%    16    7    3 False evade
+
+TOTAL windows 1 alive 34.8s busy 34.6s share 99.3%; casts heal 16 damage 7 other 3; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)

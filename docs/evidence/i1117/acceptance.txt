@@ -1,0 +1,10 @@
+PASS  1  db  2 == 2  SELECT COUNT(*) FROM updates WHERE name IN ('2026_11_23_01_c
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_11_23_01_wor
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM bot_talent_named_build WHERE spec_id = 
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM bot_talent_override o JOIN characters c
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM bot_talent_override o JOIN characters c
+PASS  6  db  3 == 3  SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1
+PASS  7  log  3 >= 3  Holy Armaments: Kholyb next cast is 432472
+PASS  8  log  5 >= 3  Holy Armaments: Kholyb next cast is 432459
+PASS  9  log  2 >= 0  Holy Armaments: Kholya next cast
+check: 9 passed, 0 failed
