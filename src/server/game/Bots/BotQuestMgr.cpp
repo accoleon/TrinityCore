@@ -5732,6 +5732,9 @@ bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 tim
     job.Walk = mode == "walk";
     job.Steer = mode == "steer";
     job.StartMs = getMSTime();
+    // Item 1152: a new run plans from a fresh steer state. A state kept from an earlier run to the same target (its wider
+    // search's way, WideActive) sends the leg down a plan made for where the bot stood then.
+    BotSteer::Forget(bot->GetGUID());
     BotSteer::GetLegStats(bot->GetGUID(), job.Base);
     job.TimeoutMs = std::max<uint32>(timeoutSec, 1) * IN_MILLISECONDS;
     std::lock_guard<std::mutex> lock(_moveToMutex);

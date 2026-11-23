@@ -2979,6 +2979,8 @@ bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float
                 return false;
             }
 
+            // Item 1152: a placed bot steers from a fresh state; a plan made where it stood before is not reused.
+            BotSteer::Forget(bot->GetGUID());
             BotEvent("Travel", "teleport", "teleported").Bot(bot).By("gm").Str("source", source).UInt("to_map", mapId)
                 .Real("to_x", x).Real("to_y", y).Real("to_z", z).Bool("offline", false).Bool("flight_ended", flightEnded).Emit();
             return true;
