@@ -1002,6 +1002,7 @@ private:
     uint32 _stintSinceMs = 0;
     uint32 _stintCount = 0;
     float _stintApart = 0.0f;
+    uint32 _stepAsideRefusedMs = 0;      // item 1160: the last Combat.spacing.step_aside "refused" row (one per 10 s)
     /// The dungeon death rule's own clock (roadmap item 218): when this death was
     /// first seen and how long the policy decided to hold the corpse for.
     uint32 _dungeonDeathSinceMs = 0;
