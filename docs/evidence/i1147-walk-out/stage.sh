@@ -1,7 +1,7 @@
 #!/bin/bash
 # Item 1147 staging, one pass: 26290 complete, the bot placed at <x y z>, staged at Westfall order 55 (step 115), plus the
 # front Mercenary alive read. Appends "time PST | command | answer" to console-reads.txt beside this script.
-# usage: stage.sh <label> <bot> <x> <y> <z>   |   stage.sh --mercs <label>   |   stage.sh --con <label> '<console line>'
+# usage: [KEEP_POTION=1: no aura 79528 removal] stage.sh <label> <bot> <x> <y> <z>   |   stage.sh --mercs <label>   |   stage.sh --con <label> '<console line>'
 cd /home/accoleon/wowmidnight || exit 1
 OUT=$(dirname "$(readlink -f "$0")")/console-reads.txt
 S=slice-i1147
@@ -14,5 +14,8 @@ if [ "$1" = --con ]; then echo "## $2" >> "$OUT"; con "$3"; exit 0; fi
 label=$1 b=$2 x=$3 y=$4 z=$5
 echo "## $label" >> "$OUT"
 mercs
-con ".bots quest $b remove 26290"; con ".bots quest $b add 26290"; con ".bots quest $b complete 26290"; con ".bots aura $b 79528 remove"
+# The guide is staged before the quest edits: on another route the bot's AbandonUnwantedQuests sweep drops 26290 (no step
+# of that route names it); staged again after them so the cursor stands on step 115 with 26290 complete.
+con ".bots place $b 0 $x $y $z"; con ".bots guide stage $b 55 $G"
+con ".bots quest $b remove 26290"; con ".bots quest $b add 26290"; con ".bots quest $b complete 26290"; [ -n "$KEEP_POTION" ] || con ".bots aura $b 79528 remove"
 con ".bots place $b 0 $x $y $z"; con ".bots guide stage $b 55 $G"; con ".bots position $b"

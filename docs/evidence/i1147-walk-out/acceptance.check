@@ -1,0 +1,4 @@
+# Item 1147: after saveall - both pass bots (Phillip guid 12, Yves guid 17) hold 26290 rewarded (the last pass's turn-in)
+# and no longer hold it in the log.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (12,17) AND quest = 26290" == 2
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid IN (12,17) AND quest = 26290" == 0
