@@ -1,0 +1,6 @@
+Party-0-000000000002: boss_kill=no pulls=26 walk_clear=16 pack median 2.5 linked median 2.5 linked_puller_pool median 1.0 | pack1 3 followed-by-engaged(pack>=2) 0 | attackers median 1.0 (windows 26) | deaths 0 wipes 0
+   pack1 pull NOT pack<linked_puller_pool: pull_n 5 Randolph Moloch pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 14 Lord Overheat pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 26 Hogger pack 1 linked 1 linked_puller_pool 1
+Party-0-000000000001: boss_kill=yes pulls=26 walk_clear=14 pack median 3.0 linked median 3.0 linked_puller_pool median 1.0 | pack1 0 followed-by-engaged(pack>=2) 0 | attackers median 1 (windows 25) | deaths 0 wipes 0
+POOLED walk_clear pulls 30 pack median 3.0 linked median 3.0 | pack-1 pulls 3 followed by engaged pack>=2: 0 | attackers median 1 worst 8 | wipes 0
