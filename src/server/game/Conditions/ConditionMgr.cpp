@@ -1268,6 +1268,37 @@ bool ConditionMgr::HasConditionsForSpellClickEvent(uint32 creatureId, uint32 spe
     return false;
 }
 
+bool ConditionMgr::SpellClickEventConditionsNameQuest(uint32 creatureId, uint32 spellId, uint32 questId) const
+{
+    if (!questId)
+        return false;
+    auto itr = ConditionStore[CONDITION_SOURCE_TYPE_SPELL_CLICK_EVENT].find({ creatureId, int32(spellId), 0 });
+    if (itr == ConditionStore[CONDITION_SOURCE_TYPE_SPELL_CLICK_EVENT].end())
+        return false;
+    for (Condition const& condition : *itr->second)
+    {
+        switch (condition.ConditionType)
+        {
+            case CONDITION_QUESTREWARDED:
+            case CONDITION_QUESTTAKEN:
+            case CONDITION_QUEST_NONE:
+            case CONDITION_QUEST_COMPLETE:
+            case CONDITION_DAILY_QUEST_DONE:
+            case CONDITION_QUESTSTATE:
+                if (condition.ConditionValue1 == questId)
+                    return true;
+                break;
+            case CONDITION_QUEST_OBJECTIVE_PROGRESS:
+                if (QuestObjective const* objective = sObjectMgr->GetQuestObjective(condition.ConditionValue1); objective && objective->QuestID == questId)
+                    return true;
+                break;
+            default:
+                break;
+        }
+    }
+    return false;
+}
+
 bool ConditionMgr::IsObjectMeetingVehicleSpellConditions(uint32 creatureId, uint32 spellId, Player const* player, Unit const* vehicle) const
 {
     auto itr = ConditionStore[CONDITION_SOURCE_TYPE_VEHICLE_SPELL].find({ creatureId, int32(spellId), 0 });
