@@ -1098,7 +1098,7 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     // criteria credits). With the key off this costs one bool read.
     if (sBotCombatMetrics->IsEnabled())
         sBotCombatMetrics->OnDamage(attacker, victim, killed ? health : damageTaken, damagetype, spellProto);
-    // Item 1130: a healer-spec bot's hit, the same applied amount (`Combat.damage.done`).
+    // Item 1130, item 1122: a bot's hit (any specialization), the same applied amount (`Combat.damage.done`).
     BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed);
 
     // The healer's projected-health window (`Bot.Heal.PredictMs`, item 766): the same applied

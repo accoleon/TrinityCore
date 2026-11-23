@@ -962,9 +962,6 @@ void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 d
     Player* const bot = CreditedBot(attacker);
     if (!bot)
         return;
-    ChrSpecializationEntry const* const spec = bot->GetPrimarySpecializationEntry();
-    if (!spec || spec->GetRole() != ChrSpecializationRole::Healer)
-        return;
     char const* kind = "melee";
     switch (DamageEffectType(damageType))
     {
