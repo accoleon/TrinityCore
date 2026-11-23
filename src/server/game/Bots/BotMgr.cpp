@@ -281,7 +281,15 @@ void BotMgr::Update(uint32 diff)
     // is a later reconcile's, never one in the same tick as the logout.
     for (auto const& [guid, reason] : sBotQuestMgr->TakePendingLogouts())
         if (IsBotLoggedIn(guid))
+        {
+            // Item 1155: a bot a GM logged in by name stays online and halted where it stopped.
+            if (IsGmLoginHeld(guid))
+            {
+                BotEvent("Pool", "hold", "kept").Guid(guid).By("bot").Str("reason", reason).Emit();
+                continue;
+            }
             LogoutBot(guid, reason, "bot");
+        }
 
     // `.bots delete` of an online bot: erase it once World has dropped its session.
     if (!_pendingDeletes.empty())
@@ -1874,6 +1882,10 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
     }
     _botSessions.erase(itr);
     _areaTriggerPresence.erase(guid);
+    {
+        std::lock_guard<std::mutex> holdLock(_gmLoginHoldMutex);
+        _gmLoginHold.erase(guid);
+    }
 
     // Persist the questing frontier before the cursor cache is dropped: the
     // throttled writes can lag the live cursor by a tick or two, and a logout
@@ -1966,7 +1978,17 @@ bool BotMgr::LoginBotByName(std::string const& name, std::string& error)
         return false;
     }
 
+    {
+        std::lock_guard<std::mutex> holdLock(_gmLoginHoldMutex);
+        _gmLoginHold.insert(entry->Guid);
+    }
     return true;
+}
+
+bool BotMgr::IsGmLoginHeld(ObjectGuid guid) const
+{
+    std::lock_guard<std::mutex> holdLock(_gmLoginHoldMutex);
+    return _gmLoginHold.count(guid) != 0;
 }
 
 bool BotMgr::LogoutBotByName(std::string const& name, std::string& error, bool* wasOffline)

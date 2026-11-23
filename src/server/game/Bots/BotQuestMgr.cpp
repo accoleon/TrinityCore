@@ -6511,7 +6511,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
 
     // Item 775: a failed step queued this bot's logout (relog retry or stop) - nothing runs
-    // until it lands. A stopped bot a GM logged in by hand stays online and idle, stop kept.
+    // until it lands. A stopped bot a GM logged in by name (`.bots login`) keeps its session:
+    // the drain skips its logout (Pool.hold.kept), so it stays online, halted and the stop kept.
     if (state.Halted)
         return;
     if (IsStepStopped(bot->GetGUID()))

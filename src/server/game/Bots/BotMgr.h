@@ -320,6 +320,11 @@ public:
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool LoginBotByName(std::string const& name, std::string& error);
 
+    /// Item 1155: true while \a guid is a bot a GM logged in by name this session (`.bots login`).
+    /// The pool's over_max cap and the quest controller's step/route logouts leave it online; only
+    /// `.bots logout` or a server restart ends it. In memory only, dropped by `LogoutBot`.
+    bool IsGmLoginHeld(ObjectGuid guid) const;
+
     /// Resolve an existing bot character by name and log it out.
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool LogoutBotByName(std::string const& name, std::string& error, bool* wasOffline = nullptr);
@@ -729,6 +734,8 @@ private:
         uint32 NotBeforeMs = 0;
     };
     std::vector<PendingBotDelete> _pendingDeletes;
+    mutable std::mutex _gmLoginHoldMutex;
+    std::set<ObjectGuid> _gmLoginHold;  // guarded by _gmLoginHoldMutex
     void EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name);
     /// Bots whose resurrect request was answered but whose stand-up has not landed
     /// yet: `Player::ResurrectUsingRequestData` starts the world port (or the near
