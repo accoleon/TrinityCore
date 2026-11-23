@@ -20,6 +20,7 @@
 #include "Vehicle.h"
 #include <mutex>
 #include <unordered_map>
+#include <unordered_set>
 #include "BotSteer.h"
 #include "BotArchaeologyMgr.h"
 #include "BotEventLog.h"
@@ -578,6 +579,8 @@ void BotAI::UpdateAI(uint32 diff)
     TrackCombat(getMSTime());
     // Item 1072: an in-instance damage dealer's line of sight to the party healer, tank and victim.
     TrackPartySight(getMSTime());
+    // Item 1160: a creature the bot opened on that never engaged and that it can neither see nor reach is let go.
+    DropUnreachableUnengaged(getMSTime());
     // Item 1072: a damage dealer's spot belongs to one fight; the next one starts with a new pick.
     if (_dpsSpot.Has && !me->IsInCombat())
         _dpsSpot = DpsSpot();
@@ -1934,6 +1937,10 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     // The same validity test every other attack in the framework uses (never a
     // friendly, never an unattackable, never a GM).
     if (!me->IsValidAttackTarget(target))
+        return false;
+
+    // Item 1160: a creature this bot dropped as unreachable and never engaged is left alone.
+    if (HoldsUnreachable(me, target->GetGUID()))
         return false;
 
     Group* const group = me->GetGroup();
@@ -3294,6 +3301,140 @@ void BotAI::NoteBotEngage(Player* bot, Unit* target)
     {
         ai->_evBotEngageMs = getMSTime();
         ai->_evBotEngageGuid = target->GetGUID();
+    }
+}
+
+namespace
+{
+    // Item 1160: how long a creature the bot is in combat with stays un-engaged, out of the bot's sight and off its
+    // navmesh path (without the bot getting nearer) before the bot drops it; how often that is read, and how long the
+    // bot then leaves the creature alone.
+    constexpr uint32 BOT_UNREACHABLE_UNENGAGED_MS = 4000;
+    constexpr uint32 BOT_UNREACHABLE_CHECK_MS = 1000;
+    constexpr uint32 BOT_UNREACHABLE_FORGET_MS = 120000;
+    constexpr float BOT_UNREACHABLE_PROGRESS_YD = 1.0f;
+    // A path that ends farther than this from the creature does not reach it.
+    constexpr float BOT_UNREACHABLE_PATH_END_YD = 5.0f;
+}
+
+bool BotAI::HoldsUnreachable(Player* bot, ObjectGuid const& guid)
+{
+    if (!bot)
+        return false;
+    BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+    if (!ai)
+        return false;
+    auto const itr = ai->_unreachableDropped.find(guid);
+    return itr != ai->_unreachableDropped.end() && getMSTimeDiff(itr->second, getMSTime()) < BOT_UNREACHABLE_FORGET_MS;
+}
+
+void BotAI::DropUnreachableUnengaged(uint32 now)
+{
+    if (_unreachableCheckMs && getMSTimeDiff(_unreachableCheckMs, now) < BOT_UNREACHABLE_CHECK_MS)
+        return;
+    _unreachableCheckMs = now ? now : 1;
+
+    for (auto itr = _unreachableDropped.begin(); itr != _unreachableDropped.end();)
+        itr = getMSTimeDiff(itr->second, now) >= BOT_UNREACHABLE_FORGET_MS ? _unreachableDropped.erase(itr) : std::next(itr);
+
+    if (!me->IsAlive() || !me->IsInWorld() || me->GetCombatManager().GetPvECombatRefs().empty())
+    {
+        _unreachableWatch.clear();
+        return;
+    }
+
+    struct Drop
+    {
+        ObjectGuid Guid;
+        uint32 PathType = 0;
+        uint64 DoorSpawn = 0;
+        float Dist = 0.0f;
+        uint32 StallMs = 0;
+    };
+    std::vector<Drop> drops;
+    std::unordered_set<ObjectGuid> watched;
+
+    for (auto const& [guid, ref] : me->GetCombatManager().GetPvECombatRefs())
+    {
+        Creature* const creature = ref->GetOther(me)->ToCreature();
+        if (!creature || !creature->IsAlive() || !creature->IsInWorld())
+            continue;
+        // An engaged creature runs its own chase, and the core's no-path evade ends a fight it cannot reach.
+        if (creature->IsEngaged() || creature->GetThreatManager().IsThreatenedBy(me, true))
+            continue;
+        // In sight, the bot's spells reach it, and the first that lands engages it.
+        if (me->IsWithinLOSInMap(creature))
+            continue;
+
+        PathGenerator path(me);
+        bool const built = path.CalculatePath(creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), false);
+        G3D::Vector3 const& end = path.GetActualEndPosition();
+        bool const reaches = built && !(path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) && !path.GetDoorCut().Cut
+            && creature->GetExactDist(end.x, end.y, end.z) <= BOT_UNREACHABLE_PATH_END_YD;
+        if (reaches)
+            continue;
+
+        watched.insert(guid);
+        float const dist = me->GetExactDist(creature);
+        auto [watch, fresh] = _unreachableWatch.try_emplace(guid);
+        if (fresh || dist < watch->second.BestDist - BOT_UNREACHABLE_PROGRESS_YD)
+        {
+            watch->second.SinceMs = now ? now : 1;
+            watch->second.BestDist = dist;
+            continue;
+        }
+
+        uint32 const stallMs = getMSTimeDiff(watch->second.SinceMs, now);
+        if (stallMs < BOT_UNREACHABLE_UNENGAGED_MS)
+            continue;
+
+        Drop drop;
+        drop.Guid = guid;
+        drop.PathType = built ? uint32(path.GetPathType()) : 0u;
+        drop.DoorSpawn = path.GetDoorCut().Cut ? path.GetDoorCut().DoorSpawnId : 0;
+        drop.Dist = dist;
+        drop.StallMs = stallMs;
+        drops.push_back(drop);
+    }
+
+    for (auto itr = _unreachableWatch.begin(); itr != _unreachableWatch.end();)
+        itr = watched.count(itr->first) ? std::next(itr) : _unreachableWatch.erase(itr);
+
+    for (Drop const& drop : drops)
+    {
+        _unreachableWatch.erase(drop.Guid);
+        _unreachableDropped[drop.Guid] = now ? now : 1;
+
+        Creature* const creature = ObjectAccessor::GetCreature(*me, drop.Guid);
+        if (!creature)
+            continue;
+
+        bool const wasVictim = me->GetVictim() == creature;
+        if (_assistTarget == drop.Guid)
+            StopPartyAssist("it never engaged and the bot can neither see nor walk to it");
+        if (me->GetVictim() == creature)
+            me->AttackStop();
+        if (MotionMaster* const motion = me->GetMotionMaster();
+            motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            if (AbstractFollower const* const chase = dynamic_cast<AbstractFollower const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+                chase && chase->GetTarget() == creature)
+                motion->Remove(CHASE_MOTION_TYPE);
+
+        auto const& refs = me->GetCombatManager().GetPvECombatRefs();
+        bool ended = false;
+        if (auto const ref = refs.find(drop.Guid); ref != refs.end())
+        {
+            ref->second->EndCombat();
+            ended = true;
+        }
+
+        BotEvent("Combat", "target", "unreachable").Bot(me).Str("side", "bot").Str("unit", drop.Guid.ToString())
+            .UInt("entry", creature->GetEntry()).Str("name", creature->GetName()).UInt("spawn_id", creature->GetSpawnId())
+            .UInt("path_type", drop.PathType).UInt("door_spawn", drop.DoorSpawn).Real("dist", drop.Dist).UInt("stall_ms", drop.StallMs)
+            .Bool("creature_in_combat", creature->IsInCombat()).Bool("was_victim", wasVictim).Bool("combat_ended", ended)
+            .Bool("bot_in_combat", me->IsInCombat()).UInt("combat_refs_left", uint32(refs.size()))
+            .Real("unit_x", creature->GetPositionX()).Real("unit_y", creature->GetPositionY()).Real("unit_z", creature->GetPositionZ())
+            .Str("reset", "dropped").Emit();
     }
 }
 

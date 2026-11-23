@@ -713,6 +713,20 @@ private:
     };
     PartySight _partySight;
     void TrackPartySight(uint32 now);
+    /// Item 1160: a creature the bot is in combat with only through its own `SetInCombatWith` (the pull's and the
+    /// assist's open: the creature never engaged, nobody is on its threat list, so its chase and the core's no-path
+    /// evade never run) that the bot can neither see nor walk to for `BOT_UNREACHABLE_UNENGAGED_MS`: the bot ends
+    /// that combat, stops attacking it and leaves it alone for `BOT_UNREACHABLE_FORGET_MS`.
+    void DropUnreachableUnengaged(uint32 now);
+    struct UnreachableWatch
+    {
+        uint32 SinceMs = 0;
+        float BestDist = 0.0f;
+    };
+    std::unordered_map<ObjectGuid, UnreachableWatch> _unreachableWatch;
+    /// When the bot dropped each creature it leaves alone.
+    std::unordered_map<ObjectGuid, uint32> _unreachableDropped;
+    uint32 _unreachableCheckMs = 0;
     /// @return the party's living tank and healer on this bot's map (either nullptr when none).
     void ResolvePartySightRoles(Player*& healer, Player*& tank) const;
 
@@ -951,6 +965,9 @@ private:
 public:
     /// True while the bot's party assist holds a living target: that target is the bot's victim for the tick.
     static bool PartyAssistHoldsTarget(Player* bot);
+    /// Item 1160: true while `bot` leaves `guid` alone as a creature it could neither see nor walk to and that never
+    /// engaged (`DropUnreachableUnengaged`): the assist, the pull's re-open and the pull pick pass it over.
+    static bool HoldsUnreachable(Player* bot, ObjectGuid const& guid);
 private:
     uint32 _evBotEngageMs = 0;
     ObjectGuid _evLethalGuid;
