@@ -1,0 +1,9 @@
+db "SELECT COUNT(*) FROM updates WHERE name IN ('2026_11_23_01_characters_bot_talent_named_build.sql','2026_11_23_02_characters_bot_rotation_i1117.sql')" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_23_01_world_spell_pal_holy_armaments.sql'" == 1
+db "SELECT COUNT(*) FROM bot_talent_named_build WHERE spec_id = 65" == 2
+db "SELECT COUNT(*) FROM bot_talent_override o JOIN characters c ON c.guid = o.guid WHERE c.name = 'Kholyb' AND o.build_name = 'holy-lightsmith-mplus'" == 1
+db "SELECT COUNT(*) FROM bot_talent_override o JOIN characters c ON c.guid = o.guid WHERE c.name = 'Kholya'" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1289728, 432459, 432472)" == 3
+log Server.log "Holy Armaments: Kholyb next cast is 432472" >= 3
+log Server.log "Holy Armaments: Kholyb next cast is 432459" >= 3
+log Server.log "Holy Armaments: Kholya next cast" >= 0
