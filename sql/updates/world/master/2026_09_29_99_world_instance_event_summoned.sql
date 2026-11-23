@@ -26,7 +26,7 @@
 --      carries its provenance. A candidate with no summon site is a *missing
 --      spawn* (items 69/219), never masked here.
 --
--- Verified for this file: maps 90, 229, 552, 560, 595, 604 - and in each of them
+-- Verified for this file: maps 33, 90, 229, 552, 560, 595, 604 - and in each of them
 -- the rows below cover **every** unkillable encounter the map's script knows, which
 -- is what the count consumes (an event-summoned encounter is never DONE, so it
 -- must be excluded once and only once). ***Map 34 (The Stockade) has NO rows:***
@@ -119,3 +119,11 @@ INSERT INTO `instance_event_summoned` (`map`, `entry`, `source_script`) VALUES
 -- authored here.)
 INSERT INTO `instance_event_summoned` (`map`, `entry`, `source_script`) VALUES
 (604, 29932, 'src/server/scripts/Northrend/Gundrak/instance_gundrak.cpp (the Dwellers event, SummonCreature(NPC_ECK_THE_FEROCIOUS, EckSpawnPoint))');
+
+-- map 33 Shadowfang Keep: Apothecary Hummel (36296) has one spawn, creature guid
+-- 146623, and it belongs to game_event 8 (Love is in the Air), so outside the
+-- holiday no static spawn exists; his fight starts from gossip
+-- (boss_apothecary_hummel.cpp), which a clientless party never opens. The map's
+-- other five encounters have static spawns.
+INSERT INTO `instance_event_summoned` (`map`, `entry`, `source_script`) VALUES
+(33, 36296, 'game_event 8 (Love is in the Air) holiday-only spawn, creature guid 146623; the fight starts from gossip (boss_apothecary_hummel.cpp), encounter BOSS_APOTHECARY_HUMMEL/2879');
