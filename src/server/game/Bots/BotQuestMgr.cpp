@@ -11431,17 +11431,20 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
     }
 
     constexpr float EXIT_MOVED_YD = 50.0f;
-    constexpr float EXIT_TELEPORTED_YD = 10.0f;
+    constexpr float EXIT_LANDED_YD = 5.0f;
     constexpr uint32 EXIT_USE_WAIT_MS = 10 * IN_MILLISECONDS;
     constexpr uint32 EXIT_WALK_MAX_MS = 90 * IN_MILLISECONDS;   // the search admits an object within 150 yd by navmesh
     GameObject* go = ObjectAccessor::GetGameObject(*bot, state.ExitObject);
     if (state.ExitObjectUsedMs)
     {
         // The use's teleport moved the bot: the step's travel plans again from the landing. Item 1150: an island's way
-        // out can land near its object (the Armory's down portal: 21 yd, a floor below), so a move of EXIT_TELEPORTED_YD
-        // from where the bot used it counts too (the bot stands still while it waits the use out).
-        if (!go || bot->GetMapId() != go->GetMapId() || bot->GetExactDist(go) > EXIT_MOVED_YD
-            || bot->GetExactDist(state.ExitObjectUsedFrom) > EXIT_TELEPORTED_YD)
+        // out can land near its object (the Armory's down portal: 21 yd, a floor below), so standing at the object's
+        // landing counts too.
+        WorldLocation landing;
+        uint32 landingSpell = 0;
+        bool const landed = go && TeleportObjectLanding(go, landing, landingSpell) && landing.GetMapId() == bot->GetMapId()
+            && bot->GetExactDist(landing) < EXIT_LANDED_YD;
+        if (!go || bot->GetMapId() != go->GetMapId() || bot->GetExactDist(go) > EXIT_MOVED_YD || landed)
         {
             BotEvent("Travel", "executor", "exit_object").Bot(bot).Str("what", "took").UInt("map", bot->GetMapId())
                 .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).UInt("area", bot->GetAreaId()).Emit();
@@ -11482,8 +11485,11 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
     if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsInCombat())
         return true;
 
+    // Item 1150: the use's spell has a cast time (Translocate 1235254: 3 s) that a walk still running from the step's
+    // own travel breaks: the bot stands still for it, as the island recovery does for the Hearthstone.
+    bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
+    bot->StopMoving();
     state.ExitObjectUsedMs = getMSTime();
-    state.ExitObjectUsedFrom = bot->GetPosition();
     BotEvent("Travel", "executor", "exit_object").Bot(bot).Str("what", "use").Str("object", go->GetName()).UInt("entry", go->GetEntry())
         .Real("x", go->GetPositionX()).Real("y", go->GetPositionY()).Real("z", go->GetPositionZ()).Emit();
     go->Use(bot);

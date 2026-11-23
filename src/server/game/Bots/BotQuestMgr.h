@@ -1017,7 +1017,6 @@ private:
         uint32 NowayWaitMs = 0;
         ObjectGuid ExitObject;
         uint32 ExitObjectUsedMs = 0;
-        Position ExitObjectUsedFrom;       // where the bot stood when it used it (item 1150: a landing near the object)
         uint32 ExitObjectChosenMs = 0;     // when it was chosen: the walk to it is bounded
         /// Item 1006: the step the island recovery was taken on (once per step: a second off-island stall on the same
         /// step closes hop_failed).
