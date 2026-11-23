@@ -720,7 +720,8 @@ namespace
         }
         G3D::Vector3 const botPos(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         uint32 const refreshMs = uint32(std::max(250, sConfigMgr->GetIntDefault("Bot.Approach.LaneRefreshMs", 1000)));
-        if (state.LanePlanned && !newStep && state.LaneMs && now - state.LaneMs < refreshMs)
+        // In a fight the lane stands as planned (the block answers the attackers); it is re-planned once the fight ends.
+        if (state.LanePlanned && !newStep && state.LaneMs && (now - state.LaneMs < refreshMs || bot->IsInCombat()))
         {
             // Between plans the walk shortens the way to the block and to the first reach.
             float const walked = state.Lane.empty() ? 0.0f : std::hypot(botPos.x - state.Lane.front().x, botPos.y - state.Lane.front().y);
@@ -810,7 +811,9 @@ namespace
             return keptOk && (state.LanePick.IsEmpty() ? std::hypot(t.X - state.LanePickPos.x, t.Y - state.LanePickPos.y) < 2.0f
                 : t.Guid == state.LanePick);
         };
-        float const keepBonus = 10.0f;
+        // The lane walked so far stays the pick unless another is cheaper by Bot.Approach.SwitchCostYd: creatures that
+        // wander in and out of a lane's reach otherwise flipped the pick between detours every plan.
+        float const keepBonus = Cfg("Bot.Approach.SwitchCostYd", 25.0f);
         for (size_t i = 0; i < targets.size(); ++i)
         {
             LaneCandidate lane;
@@ -1535,8 +1538,10 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     state.LastFullDecisionMs = now;
 
     // Item 1178: the approach lane planner, within Bot.Approach.PlanRangeYd of the step's action point.
+    // An approach under way keeps its plan out to half as far again (a fight on the lane's start walks the bot back).
     if (hints.Approach && hints.HasPoint && !bot->GetVehicleBase()
-        && bot->GetExactDist2d(hints.X, hints.Y) <= Cfg("Bot.Approach.PlanRangeYd", 150.0f))
+        && bot->GetExactDist2d(hints.X, hints.Y) <= Cfg("Bot.Approach.PlanRangeYd", 150.0f)
+            * (state.LaneEntered && state.LaneStep == hints.Step ? 1.5f : 1.0f))
         PlanLanes(bot, state, hints, now);
     else if (state.LanePlanned)
     {
