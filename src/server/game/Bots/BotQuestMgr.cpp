@@ -11341,15 +11341,34 @@ bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest,
     constexpr float EXIT_MIN_JUMP = 50.0f;          // a landing next to the bot is no way out
     constexpr float EXIT_MAX_JUMP = 1000.0f;        // a way out lands nearby (the vault's: 565 yd); a portal to another zone is no exit
     constexpr float EXIT_UNDER_TERRAIN = 10.0f;     // the bot stands this far under the map's terrain
+    constexpr uint32 EXIT_ISLAND_NODES = 4096;      // the island test's budget: a small island is searched whole
+    constexpr uint32 EXIT_ISLAND_POLYS = 8192;
     exit = nullptr;
     if (!bot)
         return false;
     // The enclosed place the travel data does not know lies under the map's terrain (the Vault of Memory's floor is
     // 475 yd under the Dornogal surface): a bot on the surface or in a city built on it (Valdrakken, Stormwind) takes
     // the router's own trip, never a teleporter that stands nearby.
+    // Item 1150: or the bot stands on a navmesh island the destination is not on (the Quel'Danas Armory's top floor,
+    // reached only by the Translocation Portal 540373; the router's walk links are 2D and plan a straight walk off it):
+    // a search from the bot that exhausts its island without reaching the destination. Such a place's way out may land
+    // close by (the down portal 540376 lands 21 yd away, a floor below), so the landing's distance is not asked; the
+    // landing still has to be off the bot's island and the router has to go on from it.
     float const terrain = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY());
-    if (terrain <= INVALID_HEIGHT || terrain < bot->GetPositionZ() + EXIT_UNDER_TERRAIN)
-        return false;
+    bool const underTerrain = terrain > INVALID_HEIGHT && terrain >= bot->GetPositionZ() + EXIT_UNDER_TERRAIN;
+    bool islandExit = false;
+    if (!underTerrain)
+    {
+        if (dest.GetMapId() != bot->GetMapId())
+            return false;
+        PathGenerator path(bot);
+        PathGenerator::LongPathResult const island = path.SearchLongPath(
+            G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()),
+            G3D::Vector3(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ()), EXIT_ISLAND_NODES, EXIT_ISLAND_POLYS);
+        if (!island.OffIsland())
+            return false;
+        islandExit = true;
+    }
 
     std::list<GameObject*> objects;
     bot->GetGameObjectListWithEntryInGrid(objects, 0, EXIT_SEARCH_RANGE);
@@ -11367,7 +11386,8 @@ bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest,
             || !TeleportObjectLanding(go, where, spellId))
             continue;
         // An enclosed place's way out lands on the same map, somewhere the bot cannot walk to from here.
-        if (where.GetMapId() != bot->GetMapId() || bot->GetExactDist(where) < EXIT_MIN_JUMP || bot->GetExactDist(where) > EXIT_MAX_JUMP)
+        if (where.GetMapId() != bot->GetMapId() || (!islandExit && bot->GetExactDist(where) < EXIT_MIN_JUMP)
+            || bot->GetExactDist(where) > EXIT_MAX_JUMP)
             continue;
         // ... and stands where the bot walks to: an object the navmesh does not reach from here is not this place's exit.
         {
@@ -11411,13 +11431,17 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
     }
 
     constexpr float EXIT_MOVED_YD = 50.0f;
+    constexpr float EXIT_TELEPORTED_YD = 10.0f;
     constexpr uint32 EXIT_USE_WAIT_MS = 10 * IN_MILLISECONDS;
     constexpr uint32 EXIT_WALK_MAX_MS = 90 * IN_MILLISECONDS;   // the search admits an object within 150 yd by navmesh
     GameObject* go = ObjectAccessor::GetGameObject(*bot, state.ExitObject);
     if (state.ExitObjectUsedMs)
     {
-        // The use's teleport moved the bot: the step's travel plans again from the landing.
-        if (!go || bot->GetMapId() != go->GetMapId() || bot->GetExactDist(go) > EXIT_MOVED_YD)
+        // The use's teleport moved the bot: the step's travel plans again from the landing. Item 1150: an island's way
+        // out can land near its object (the Armory's down portal: 21 yd, a floor below), so a move of EXIT_TELEPORTED_YD
+        // from where the bot used it counts too (the bot stands still while it waits the use out).
+        if (!go || bot->GetMapId() != go->GetMapId() || bot->GetExactDist(go) > EXIT_MOVED_YD
+            || bot->GetExactDist(state.ExitObjectUsedFrom) > EXIT_TELEPORTED_YD)
         {
             BotEvent("Travel", "executor", "exit_object").Bot(bot).Str("what", "took").UInt("map", bot->GetMapId())
                 .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).UInt("area", bot->GetAreaId()).Emit();
@@ -11459,6 +11483,7 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
         return true;
 
     state.ExitObjectUsedMs = getMSTime();
+    state.ExitObjectUsedFrom = bot->GetPosition();
     BotEvent("Travel", "executor", "exit_object").Bot(bot).Str("what", "use").Str("object", go->GetName()).UInt("entry", go->GetEntry())
         .Real("x", go->GetPositionX()).Real("y", go->GetPositionY()).Real("z", go->GetPositionZ()).Emit();
     go->Use(bot);
