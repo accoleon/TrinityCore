@@ -1,0 +1,16 @@
+# Item 1160 run 12 - commands, from the repo root (/home/accoleon/wowmidnight), in order.
+./stack.sh up slice-i1160 ; ./dev-loop.sh --stack slice-i1160     # stack was down; deploy at tree 3137f7c0bd
+# diagnostic 6cb2d5fb4c built; staged ghoul party BEFORE the fix (staged-before.txt):
+#   bots.conf Min 0 / Max 5, PartiesPerDungeon 1, QueueWithoutPlayer 1; tools/observe/observe slice-i1160 console "bots logout Botwarrior"
+./stack.sh party slice-i1160 Clayton,Haldane,Jonathan,Regis,Rodney
+tools/observe/observe slice-i1160 console "bots teleport <name> -228 2147 90.6 33"     # x5 at 1795402964048 ms
+# fixes 3517a93e6b + aa2c0d9ac2 built (./dev-loop.sh --stack slice-i1160); staged ghoul party AFTER the fix (staged-after.txt), fresh instance:
+tools/observe/observe slice-i1160 console "bots teleport <name> -228 2147 90.6 33"     # x5 at 1795403414133 ms
+# run 12 staging: Min/Max 0, QueueWithoutPlayer 0, PartiesPerDungeon 5, reload config, "bots logout <name>" x5; roster rows on map 33: 0
+#   (tools/observe/observe slice-i1160 db "SELECT c.name, c.map, c.online FROM characters c WHERE c.map=33" -> no row); Botwarrior, Doortest parked offline
+#   Max 25, reload config; ./stack.sh party slice-i1160 <the run 11 roster of 25: Bailby,Gannet,Justus,Koby,Morlune,Clayton,Haldane,Jonathan,Regis,Rodney,Barthilas,Clinton,Kaylan,Walton,Wymon,Caleb,Daician,Daniel,Nelson,Tanner,Dallin,Elgar,Keifer,Lars,Sebastian>
+#   staging keys: Bot.AutoLogin.Min/Max 25, Bot.Dungeon.QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5 (every other Bot.* key as bots.conf)
+tools/sql-migration/wow-sql-migration check --tree stacks/active/slice-i1160/tree --stack slice-i1160     # verdict: ok
+./dev-loop.sh --stack slice-i1160 --force      # 1795403959278 ms; ./stack.sh rev: rev ok: slice-i1160 runs aa2c0d9ac226 (its tree HEAD)
+# gates: gates.txt; run until all 5 parties killed Lord Godfrey (35.3 min); window archived (RAW-WINDOWS.md)
+python3 -I docs/evidence/i1160-run12/acceptance.py <window>          # acceptance.txt
