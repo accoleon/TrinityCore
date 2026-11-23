@@ -636,10 +636,12 @@ void BotAI::UpdateAI(uint32 diff)
         return;
     }
 
-    // Keep the bot's equipment repaired. Bots have no vendor to visit, so this
-    // is a simulated free repair; without it a weapon eventually breaks and the
-    // bot silently stops being able to use weapon abilities (Slam returns
-    // SPELL_FAILED_EQUIPPED_ITEM_CLASS for a broken weapon).
+    // Keep the bot's equipment repaired. A questing bot repairs at a vendor
+    // (BotVendorMgr); this call is the free repair for the other two cases: the
+    // global simulated one (Bot.AutoRepair.Enabled) and the per-bot instance one
+    // (Bot.AutoRepair.Instance, out of combat on a dungeon or raid map, where the
+    // vendor and mount trips are refused). A broken weapon silently stops weapon
+    // abilities (Slam returns SPELL_FAILED_EQUIPPED_ITEM_CLASS).
     uint32 const now = getMSTime();
     if (now >= _nextRepairCheckMs)
     {

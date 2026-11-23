@@ -544,8 +544,18 @@ void BotLootMgr::RepairEquipment(Player* bot)
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
 
+    // Two cases: the global simulated repair (Bot.AutoRepair.Enabled), or the
+    // per-bot instance repair (Bot.AutoRepair.Instance): out of combat on a
+    // dungeon or raid map, where no vendor or mount trip is possible.
+    char const* how = "simulated";
     if (!sConfigMgr->GetBoolDefault("Bot.AutoRepair.Enabled", false))
-        return;
+    {
+        Map* map = bot->GetMap();
+        if (!sConfigMgr->GetBoolDefault("Bot.AutoRepair.Instance", true) || !map
+            || !(map->IsNonRaidDungeon() || map->IsRaid()) || bot->IsInCombat())
+            return;
+        how = "instance";
+    }
 
     // Remember whether anything critical was broken so the event can be logged;
     // DurabilityRepairAll(false, ...) itself is a no-op when nothing is damaged.
@@ -566,9 +576,10 @@ void BotLootMgr::RepairEquipment(Player* bot)
     if (!damaged)
         return;
 
-    // Simulated free repair: the bot has no vendor to visit (see SellSurplus).
+    // Free repair: the global simulated one has no vendor to visit (see SellSurplus);
+    // the instance one has none reachable inside the dungeon.
     bot->DurabilityRepairAll(false, 1.0f, false);
 
-    BotEvent("Items", "repair", "repaired").Bot(bot).Str("how", "simulated").UInt("copper", 0).Bool("broken", wasBroken)
+    BotEvent("Items", "repair", "repaired").Bot(bot).Str("how", how).UInt("map", bot->GetMapId()).UInt("copper", 0).Bool("broken", wasBroken)
         .UInt("left_copper", 0).UInt("vendor", 0).Emit();
 }
