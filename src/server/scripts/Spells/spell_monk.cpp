@@ -106,6 +106,7 @@ enum MonkSpells
     SPELL_MONK_CRANE_STYLE_AREA                         = 446264,
     SPELL_MONK_GUST_OF_MISTS_HEAL                       = 191894,
     SPELL_MONK_HEALING_ELIXIR_HEAL                      = 428439,
+    SPELL_MONK_MASTERY_GUST_OF_MISTS                    = 117907,
     SPELL_MONK_MISTY_COALESCENCE                        = 1268817,
     SPELL_MONK_ROLL                                     = 109132,
     SPELL_MONK_SILENT_SANCTUARY_HEAL                    = 1266720,
@@ -1691,6 +1692,34 @@ class spell_monk_mastery_gust_of_mists : public AuraScript
     }
 };
 
+// 191894 - Gust of Mists
+// The heal's own bonus coefficient is a 0.001 placeholder: Mastery: Gust of Mists 117907 EFFECT_2 (a flat SpellModOp::BonusCoefficient
+// modifier on class mask word 3 0x4000, 0.31185 per mastery point; EFFECT_0, the tooltip's percent, is 100 times it) carries the
+// coefficient. Unit::SpellHealingBonusDone applies BonusCoefficient modifiers to the coefficient times 100, so the core adds a
+// hundredth of it; the heal here is the healing power times the full coefficient.
+class spell_monk_gust_of_mists_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_MASTERY_GUST_OF_MISTS, EFFECT_2 } });
+    }
+
+    void CalcHealing(SpellEffectInfo const& effectInfo, Unit* /*victim*/, int32& /*healing*/, int32& flatMod, float& /*pctMod*/) const
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* mastery = caster->GetAuraEffect(SPELL_MONK_MASTERY_GUST_OF_MISTS, EFFECT_2);
+        if (!mastery)
+            return;
+        float const coefficient = effectInfo.BonusCoefficient + float(mastery->GetAmount());
+        flatMod = int32(float(caster->SpellBaseHealingBonusDone(GetSpellInfo()->GetSchoolMask())) * coefficient);
+    }
+
+    void Register() override
+    {
+        CalcHealing += SpellCalcHealingFn(spell_monk_gust_of_mists_heal::CalcHealing);
+    }
+};
+
 // 116645 - Teachings of the Monastery
 // "Tiger Palm causes your next Blackout Kick to strike an additional time dealing $228649s1 Physical damage, stacking up to
 // $202090u. Blackout Kick has a $s1% chance to reset the remaining cooldown on Rising Sun Kick." The spell_proc row (hit phase,
@@ -2016,14 +2045,15 @@ class spell_monk_way_of_the_crane_spinning_crane_kick : public SpellScript
     {
         Unit* caster = GetCaster();
         AuraEffect const* pct = caster->GetAuraEffect(SPELL_MONK_WAY_OF_THE_CRANE, EFFECT_0);
-        AuraEffect const* targets = caster->GetAuraEffect(SPELL_MONK_WAY_OF_THE_CRANE, EFFECT_3);
-        if (!pct || !targets || _damage <= 0)
+        if (!pct || _damage <= 0)
             return;
+        // EFFECT_3 is a plain dummy effect (no aura): its value is read from the spell
+        int32 const targets = sSpellMgr->AssertSpellInfo(SPELL_MONK_WAY_OF_THE_CRANE, DIFFICULTY_NONE)->GetEffect(EFFECT_3).CalcValueAsInt(caster);
         int32 const heal = int32(CalculatePct(_damage, pct->GetAmount()));
         caster->CastSpell(caster, SPELL_MONK_WAY_OF_THE_CRANE_HEAL, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell(),
-            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, heal }, { SPELLVALUE_MAX_TARGETS, targets->GetAmountAsInt() } }
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, heal }, { SPELLVALUE_MAX_TARGETS, std::max(targets, 1) } }
         });
         TC_LOG_INFO("spells.cast", "MonkMistweaver: Way of the Crane 388779 of {}: Spinning Crane Kick 107270 dealt {} -> 389325 heal {} ({}%)",
             caster->GetName(), _damage, heal, pct->GetAmountAsInt());
@@ -2238,6 +2268,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_crane_style_rising_sun_kick);
     RegisterSpellScript(spell_monk_crashing_momentum);
     RegisterSpellScript(spell_monk_damage_share_heal);
+    RegisterSpellScript(spell_monk_gust_of_mists_heal);
     RegisterSpellScript(spell_monk_healing_elixir);
     RegisterSpellScript(spell_monk_mastery_gust_of_mists);
     RegisterSpellScript(spell_monk_silent_sanctuary);
