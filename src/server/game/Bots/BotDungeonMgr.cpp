@@ -734,7 +734,9 @@ namespace
 
     /// Item 1078: the creatures a pull on \a head draws in - the pack the pull
     /// commits to. The head and the creatures of \a pool within \a packRadius of
-    /// it (the cluster the party fights directly), then **one hop** of assistance
+    /// it and in its line of sight (the cluster the party fights directly; a
+    /// creature behind a wall, such as a prisoner in its cell, is not drawn into
+    /// the fight by the head's), then **one hop** of assistance
     /// from them by the core's own rule, plus their `creature_formations` members.
     /// A creature that enters a fight calls the creatures `AnyAssistCreatureInRangeCheck`
     /// accepts (`Creature::CallAssistance`): within `CreatureFamilyAssistanceRadius`
@@ -754,7 +756,7 @@ namespace
         std::set<Creature*> in{ head };
         for (Unit* unit : pool)
             if (Creature* const creature = unit ? unit->ToCreature() : nullptr)
-                if (!in.count(creature) && head->IsWithinDist(creature, packRadius))
+                if (!in.count(creature) && head->IsWithinDist(creature, packRadius) && head->IsWithinLOSInMap(creature))
                 {
                     members.push_back(creature);
                     in.insert(creature);
