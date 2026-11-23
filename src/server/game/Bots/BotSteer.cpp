@@ -3010,7 +3010,25 @@ float BotSteer::GroundSnapZ(Map* map, PhaseShift const& ps, float x, float y, fl
 {
     BotPerf::Scope const perfScope(BotPerf::Id::GroundSnap);
     float const bottom = splineZ - SURFACE_PATH_REACH_YD;
-    float from = std::max(splineZ, currentZ) + GROUND_SNAP_REACH_YD;
+    // Item 1160: the reach is measured from the spline, never from the bot's own z. A search from currentZ + reach let
+    // each update step up to 1.5 yd over the last one, so the lift above the spline grew without a bound (Shadowfang
+    // Keep: 80.89 -> 82.04 over a 78.6 spline, 91.00 -> 93.26 -> 94.01 onto the overhead surfaces of the entrance hall).
+    float const cap = splineZ + GROUND_SNAP_REACH_YD;
+    // A bot already standing above the cap (the spline's line dives under the floor it walks, toward a lower corner)
+    // stays on that floor while it is under its feet: the first standable surface at or under currentZ, down to the
+    // cap. Only SURFACE_EPS_YD over currentZ is read, so this never steps up onto another surface; at the floor's edge
+    // nothing is found and the search below takes it down to the surface under the spline.
+    if (currentZ > cap)
+    {
+        float const top = currentZ + SURFACE_EPS_YD;
+        float const h = map->GetHeight(ps, x, y, top, true, top - cap);
+        if (h > INVALID_HEIGHT && h >= cap && h <= top && HasHeadroom(map, ps, x, y, h))
+        {
+            BotPerf::CountActed(BotPerf::Id::GroundSnap);
+            return h;
+        }
+    }
+    float from = cap;
     // Down the column from the top of the reach: a surface without headroom is a slab's underside (or a surface under
     // a low model), passed for the next one under it.
     for (uint32 i = 0; i < 4 && from > bottom; ++i)

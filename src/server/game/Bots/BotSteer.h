@@ -166,10 +166,13 @@ namespace BotSteer
     /// Item 1065: the z a bot's walking spline position is stored at, the way a client's collision puts its feet on the
     /// surface every frame. Unit::UpdateSplinePosition stores the straight-line point between two spline points as the
     /// bot's position, with no collision and no step-up, so on a stair it runs under or over the treads. The snapped z
-    /// is the highest standable surface (HasHeadroom: not a slab's underside) at or under max(splineZ, currentZ) +
-    /// GROUND_SNAP_REACH_YD and no lower than splineZ - SURFACE_PATH_REACH_YD. currentZ (the position before this update)
-    /// keeps the bot on its tread until its xy crosses the edge: a riser is one jump up, and going down the lower tread
-    /// is taken as soon as the xy passes the edge. NaN when no standable surface is in that range (the z is left alone).
+    /// is the highest standable surface (HasHeadroom: not a slab's underside) at or under splineZ + GROUND_SNAP_REACH_YD
+    /// and no lower than splineZ - SURFACE_PATH_REACH_YD: a riser is one jump up, and going down the lower tread is taken
+    /// as soon as the xy passes the edge. The lift over the spline is bounded by the reach whatever the bot's own z, so
+    /// successive updates cannot step it higher and higher (item 1160). currentZ (the position before this update) only
+    /// keeps a bot above that reach on the floor it already stands on: the first standable surface at or under currentZ
+    /// (never above it by more than SURFACE_EPS_YD), down to the reach, until its xy leaves that floor. NaN when no
+    /// standable surface is in range (the z is left alone).
     /// The tolerance covers Mortwake's Tower's highest risers (0.83-1.0 yd, which a client climbs) with 0.5 yd left
     /// under SURFACE_HEADROOM_YD, so the next turn of a spiral stair (more than the headroom above) is never taken.
     constexpr float GROUND_SNAP_TOLERANCE_YD = 0.5f;
