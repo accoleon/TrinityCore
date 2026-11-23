@@ -271,18 +271,43 @@ namespace
     // pick that found no angle seeing the healer is not re-run for this long.
     constexpr uint32 BOT_MELEE_SPOT_NONE_RETRY_MS = 5000;
 
-    /// Line of sight between a unit whose eye is at (\a x, \a y, \a ez) and \a unit, at \a unit's eye height
-    /// and in both directions (a model's back faces can hide a ray one way only); M2s ignored as spells do.
+    /// Line of sight between a unit whose eye is at (\a x, \a y, \a ez) and \a unit, in both directions (a model's
+    /// back faces can hide a ray one way only); M2s ignored as spells do. The far end is the point the core's spell
+    /// line of sight aims at (`WorldObject::IsWithinLOSInMap`): a player's position at eye height, and for any other
+    /// unit its hit-sphere point toward the eye (`Unit::GetHitSpherePointFor`, the centre of the model moved toward
+    /// the viewer by its combat reach), so a boss whose model centre sits inside geometry is still seen.
     bool BotEyesMeetAt(Map const* map, PhaseShift const& phase, float x, float y, float ez, float ux, float uy, float uz)
     {
         return map->isInLineOfSight(phase, x, y, ez, ux, uy, uz, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
             && map->isInLineOfSight(phase, ux, uy, uz, x, y, ez, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
     }
 
+    /// The point of \a unit that a viewer with its eye at (\a x, \a y, \a ez) aims at.
+    void BotSightPoint(Unit const* unit, float x, float y, float ez, bool hitSphere, float& ux, float& uy, float& uz)
+    {
+        if (hitSphere && unit->GetTypeId() != TYPEID_PLAYER)
+            unit->GetHitSpherePointFor({ x, y, ez }, ux, uy, uz);
+        else
+        {
+            ux = unit->GetPositionX();
+            uy = unit->GetPositionY();
+            uz = unit->GetPositionZ() + unit->GetCollisionHeight();
+        }
+    }
+
     bool BotEyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit)
     {
-        return BotEyesMeetAt(map, phase, x, y, ez, unit->GetPositionX(), unit->GetPositionY(),
-            unit->GetPositionZ() + unit->GetCollisionHeight());
+        float ux, uy, uz;
+        BotSightPoint(unit, x, y, ez, true, ux, uy, uz);
+        return BotEyesMeetAt(map, phase, x, y, ez, ux, uy, uz);
+    }
+
+    /// The test before the hit-sphere point: the unit's model centre at eye height (diagnostic only).
+    bool BotEyesMeetCentre(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit)
+    {
+        float ux, uy, uz;
+        BotSightPoint(unit, x, y, ez, false, ux, uy, uz);
+        return BotEyesMeetAt(map, phase, x, y, ez, ux, uy, uz);
     }
 
     // Item 1072: a melee damage dealer's spots around its victim, relative to the victim's facing, in order: behind
@@ -3632,6 +3657,29 @@ void BotAI::ResolvePartySightRoles(Player*& healer, Player*& tank) const
             }
 }
 
+/// Item 1134 diagnostic: the stand or melee test is about to decide on \a victim and the old centre-point test fails
+/// where the hit-sphere test passes. One row per victim per 5 s.
+void BotAI::NoteHitSphereSight(Unit* victim)
+{
+    if (!victim || victim->GetTypeId() == TYPEID_PLAYER || !me->IsInWorld())
+        return;
+    uint32 const now = getMSTime();
+    auto it = _hitSphereNoteMs.find(victim->GetGUID());
+    if (it != _hitSphereNoteMs.end() && getMSTimeDiff(it->second, now) < 5000)
+        return;
+    float const ez = me->GetPositionZ() + me->GetCollisionHeight();
+    if (BotEyesMeetCentre(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), ez, victim)
+        || !BotEyesMeet(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), ez, victim))
+        return;
+    _hitSphereNoteMs[victim->GetGUID()] = now;
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "sight_hitsphere").Str("victim", victim->GetName())
+        .UInt("victim_entry", victim->GetEntry())
+        .Real("victim_x", victim->GetPositionX()).Real("victim_y", victim->GetPositionY())
+        .Real("victim_z", victim->GetPositionZ()).Real("victim_height", victim->GetCollisionHeight())
+        .Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Real("z", me->GetPositionZ())
+        .Real("victim_yd", me->GetExactDist(victim)).UInt("map", me->GetMapId()).Emit();
+}
+
 void BotAI::TrackPartySight(uint32 now)
 {
     if (!sBotEventLog->Enabled())
@@ -4119,6 +4167,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     };
 
     char const* const reason = misses(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), 0.0f);
+    NoteHitSphereSight(target);
     if (!reason)
     {
         _stand.MissSinceMs = 0;
@@ -4317,6 +4366,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         .Str("rule", "stand").Str("reason", reason).Str("lost", lostName)
         .Str("lost_unit", lostNow ? lostNow->GetName() : std::string("none"))
         .Str("victim", target->GetName()).Real("victim_yd", picked ? target->GetExactDist(pick.X, pick.Y, pick.Z) : me->GetExactDist(target))
+        .Real("victim_x", target->GetPositionX()).Real("victim_y", target->GetPositionY())
+        .Real("victim_z", target->GetPositionZ()).Real("victim_height", target->GetCollisionHeight())
         .Real("spell_range", needs.empty() ? 0.0f : needs.front().Range)
         .Str("healer", healer ? healer->GetName() : std::string("none"))
         .Str("tank", tank ? tank->GetName() : std::string("none"))
@@ -4373,6 +4424,7 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
     if (!casting && now >= _dpsSpot.NextMs && me->IsWithinMeleeRange(target))
     {
         float const ez = me->GetPositionZ() + me->GetCollisionHeight();
+        NoteHitSphereSight(target);
         if (!BotEyesMeet(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), ez, target))
             lost = "victim";
         else if (!BotEyesMeetAt(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), ez,
@@ -4500,6 +4552,8 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         _dpsSpot.Tolerance = BOT_MELEE_BEHIND_TOLERANCE;
         BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "dps_spot_none").Str("posture", "melee").Str("lost", lost)
             .Str("reason", reason).Str("victim", target->GetName()).Str("healer", healer->GetName())
+            .Real("victim_x", target->GetPositionX()).Real("victim_y", target->GetPositionY())
+            .Real("victim_z", target->GetPositionZ()).Real("victim_height", target->GetCollisionHeight())
             .Str("tank", tank ? tank->GetName() : std::string("none")).UInt("candidates", considered).Emit();
         return;
     }
