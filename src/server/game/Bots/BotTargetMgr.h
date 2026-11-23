@@ -190,6 +190,21 @@ struct BotTargetState
     bool LaneActed = false;                 // `Combat.approach.act` was written for this step
     bool LaneRunForVehicle = false;         // caught short of the vehicle, nearer to it than the way back: the bot boards
     std::string LaneKey;                    // what was last logged as `Combat.approach.lane`
+    bool LaneAtPoint = false;               // the bot stands at the action point (along the lane and in 3D interaction reach)
+    float LaneLeftYd = -1.0f;               // ... the navmesh walk from the bot to it, measured when within reach of it in 3D
+    bool LaneRunRefused = false;            // `Combat.approach.run_refused` was written for this fight
+    ObjectGuid LaneBoardWaitBy;             // the avoid creature the boarding last waited out (`ride board_wait`)
+    ObjectGuid LaneBackOffBy;               // the hold creature the bot last backed off from (`Combat.approach.back_off`)
+    /// Item 1178: the lane as walked on this step (the bot's positions every few yards since the approach started): the
+    /// cleared way in, which is the way out.
+    std::vector<G3D::Vector3> LaneTrail;
+    // Item 1178: leaving by the same lane - after the step's action (the object clicked, the vehicle boarded), the walk
+    // (or the ride) goes back along LaneLeaveTrail until the bot (its vehicle) is outside every threat's reach.
+    bool LaneLeaveActive = false;
+    std::vector<G3D::Vector3> LaneLeaveTrail;
+    size_t LaneLeaveIdx = 0;
+    uint32 LaneLeaveSinceMs = 0;
+    uint32 LaneLeaveFromStep = UINT32_MAX;
 
     // Item 813: grab_and_go's leaving phase. `GrabHeld` keeps the situation grab_and_go past its step (after the
     // grab with an attacker still on the bot) or past the break-off's walk, until the bot is out of combat;
@@ -281,6 +296,13 @@ public:
     /// Item 1178: the bot is on an approach lane (the situation `approach`): it walks, it does not mount.
     static bool IsApproaching(BotTargetState const& state) { return state.Situation == BotSituation::Approach && state.LaneEntered; }
     /// Item 1178: the planner's chosen vehicle for an `|invehicle` leg (empty when it has none for this step).
+    /// Item 1178: the next point of the way out by the cleared lane for \a mover (the bot, or the vehicle it drives), while
+    /// it still stands in a threat's reach after the step's action; false once outside every reach (the leave ends).
+    /// Starts the leave when the bot is seated on the vehicle the lane went to.
+    static bool LeaveWaypoint(Player* bot, Unit* mover, BotTargetState& state, G3D::Vector3& out);
+    /// Item 1178: the avoid creature (an elite while solo, above the bot's level, a boss) whose current reach, with
+    /// Bot.Approach.HoldMarginYd (and Bot.Approach.PatrolMarginYd for a patrol), covers the walk from \a from to \a to.
+    static Creature* AvoidCovering(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to, float* lineYd = nullptr);
     static ObjectGuid ApproachPick(BotTargetState const& state, uint32 step)
     {
         return state.LaneStep == step && state.LanePlanned && state.LaneHasPick ? state.LanePick : ObjectGuid::Empty;
