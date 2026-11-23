@@ -1,0 +1,22 @@
+# Staged ghoul reproduction, AFTER the fix (binary aa2c0d9ac2 tree, built uncommitted at the time).
+# Staging: the same five in a fresh instance (restart, re-queue), entered 1795403363000 ms; 'bots teleport <name> -228 2147 90.6 33' at T0 = 1795403414133 ms, before any pull.
+## deaths and pulls from T0 (s from T0 | bot | row | payload)
+11.9|Jonathan|death.died|{"cause":"creature","env_type":0,"killer_entry":47134,"killer_guid":"Creature-0-1-33-0-47134-0000000061","killer_name":"Corpse Eater","killer_level":18,"killer_raw_level":30,"killer_max_hp":21894,"bot
+14.6|Haldane|death.died|{"cause":"creature","env_type":0,"killer_entry":47232,"killer_guid":"Creature-0-1-33-0-47232-00000000DC","killer_name":"Ghostly Cook","killer_level":18,"killer_raw_level":30,"killer_max_hp":21894,"bot
+14.8|Clayton|death.died|{"cause":"creature","env_type":0,"killer_entry":47134,"killer_guid":"Creature-0-1-33-0-47134-0000000060","killer_name":"Corpse Eater","killer_level":18,"killer_raw_level":30,"killer_max_hp":21894,"bot
+26.4|Regis|death.died|{"cause":"creature","env_type":0,"killer_entry":47231,"killer_guid":"Creature-0-1-33-0-47231-00000000E6","killer_name":"Shadowy Attendant","killer_level":18,"killer_raw_level":30,"killer_max_hp":17516
+35.6|Haldane|death.died|{"cause":"creature","env_type":0,"killer_entry":47134,"killer_guid":"Creature-0-1-33-0-47134-0000000058","killer_name":"Corpse Eater","killer_level":18,"killer_raw_level":30,"killer_max_hp":21894,"bot
+42.8|Jonathan|death.died|{"cause":"creature","env_type":0,"killer_entry":47131,"killer_guid":"Creature-0-1-33-0-47131-000000005C","killer_name":"Frantic Geist","killer_level":18,"killer_raw_level":30,"killer_max_hp":4379,"bot
+43.0|Rodney|death.died|{"cause":"creature","env_type":0,"killer_entry":47231,"killer_guid":"Creature-0-1-33-0-47231-00000000B5","killer_name":"Shadowy Attendant","killer_level":18,"killer_raw_level":30,"killer_max_hp":17516
+48.4|Regis|death.died|{"cause":"creature","env_type":0,"killer_entry":47131,"killer_guid":"Creature-0-1-33-0-47131-000000005E","killer_name":"Frantic Geist","killer_level":18,"killer_raw_level":30,"killer_max_hp":4379,"bot
+57.1|Clayton|death.died|{"cause":"creature","env_type":0,"killer_entry":47231,"killer_guid":"Creature-0-1-33-0-47231-00000000B5","killer_name":"Shadowy Attendant","killer_level":18,"killer_raw_level":30,"killer_max_hp":17516
+79.2|Rodney|death.died|{"cause":"creature","env_type":0,"killer_entry":47131,"killer_guid":"Creature-0-1-33-0-47131-000000006A","killer_name":"Frantic Geist","killer_level":18,"killer_raw_level":30,"killer_max_hp":4379,"bot
+90.1|Clayton|death.died|{"cause":"creature","env_type":0,"killer_entry":47134,"killer_guid":"Creature-0-1-33-0-47134-0000000058","killer_name":"Corpse Eater","killer_level":18,"killer_raw_level":30,"killer_max_hp":21894,"bot
+99.6|Rodney|death.died|{"cause":"creature","env_type":0,"killer_entry":47134,"killer_guid":"Creature-0-1-33-0-47134-000000000C","killer_name":"Corpse Eater","killer_level":18,"killer_raw_level":30,"killer_max_hp":21894,"bot
+99.9|Jonathan|death.died|{"cause":"creature","env_type":0,"killer_entry":3875,"killer_guid":"Creature-0-1-33-0-3875-00000000E3","killer_name":"Haunted Servitor","killer_level":18,"killer_raw_level":30,"killer_max_hp":21894,"b
+111.4|Haldane|death.died|{"cause":"creature","env_type":0,"killer_entry":3887,"killer_guid":"Creature-0-1-33-0-3887-0000000097","killer_name":"Baron Silverlaine","killer_level":20,"killer_raw_level":32,"killer_max_hp":162241,
+114.4|Clayton|death.died|{"cause":"creature","env_type":0,"killer_entry":47134,"killer_guid":"Creature-0-1-33-0-47134-000000000C","killer_name":"Corpse Eater","killer_level":18,"killer_raw_level":30,"killer_max_hp":21894,"bot
+## rows naming Fetid Ghoul: 0; bot-side Combat.target.unreachable rows: 0
+## creature-side Combat.target.unreachable rows (creatures chasing the dead members' ghosts, stopped at the Courtyard Door 224824): 33
+## the staged run, read with "bots dungeon status" at about T0 + 110 s: Party-0-000000000001 puller Clayton, 0 pull(s), 2 kill(s), 17 death(s)
+## reading: a teleport into the uncleared courtyard aggroed every pack there at once (Corpse Eaters, Frantic Geists, Shadowy Attendants, a Ghostly Cook): 13 deaths in 100 s; the ghoul was never opened on. The staging cannot isolate the ghoul.
