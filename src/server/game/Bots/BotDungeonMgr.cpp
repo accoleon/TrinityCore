@@ -2689,6 +2689,46 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         if (!anyAlive)
             return false;
 
+        // Item 1160: every member left standing is one the puller dropped as unreachable and never engaged
+        // (`BotAI::DropUnreachableUnengaged`): the pack is given up on now, not after the close-in timeout.
+        if (std::all_of(run.PackAlive.begin(), run.PackAlive.end(), [bot](std::pair<ObjectGuid const, bool> const& entry)
+            { return !entry.second || BotAI::HoldsUnreachable(bot, entry.first); }))
+        {
+            Creature* const left = [&]() -> Creature*
+            {
+                for (auto const& [guid, alive] : run.PackAlive)
+                    if (alive)
+                        if (Creature* const creature = ObjectAccessor::GetCreature(*bot, guid))
+                            return creature;
+                return nullptr;
+            }();
+            BotEvent row = RunRow("pull", "pull", bot, run.Group, run.InstanceId);
+            row.Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", "unreachable")
+                .Real("seconds", (now - run.PackStartedMs) / 1000.0);
+            if (left)
+                row.UInt("entry", left->GetEntry()).Str("name", left->GetName()).Real("distance", bot->GetDistance(left));
+            row.Emit();
+
+            for (auto const& [guid, alive] : run.PackAlive)
+                if (alive && run.PullSkip.insert(guid).second)
+                    if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
+                        RunRow("pull", "skip", bot, run.Group, run.InstanceId).UInt("entry", member->GetEntry())
+                            .Str("name", member->GetName()).UInt("guide_step", run.GuideClockOrder)
+                            .Str("reason", "unreachable").Emit();
+
+            run.Pack.clear();
+            run.PackAlive.clear();
+            run.PackHealth.clear();
+            run.PackClearedLogged = false;
+            run.PackClearedMs = 0;
+            run.PackStartedMs = 0;
+            run.PackIdleMs = 0;
+            run.PackLastTickMs = 0;
+            run.PackEngaged = false;
+            run.PackWalkClear = false;
+            return false;
+        }
+
         // The close-in watchdog: the puller has to be *in* the fight by now. A
         // pack it never reaches (a mob behind a wall, a navmesh that changed
         // under the pull) would otherwise hold the run for ever, with the puller
@@ -3936,6 +3976,10 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         if (onTheWay && run.PullSkip.count(creature->GetGUID()))
             continue;
 
+        // Item 1160: nor is a creature the puller dropped as unreachable and never engaged.
+        if (BotAI::HoldsUnreachable(bot, creature->GetGUID()))
+            continue;
+
         std::vector<ObjectGuid> pack = packOf(creature);
 
         // The density gate (roadmap item 226): the one pass-over decision both
@@ -5068,6 +5112,9 @@ Creature* BotDungeonMgr::NearestAlivePackMember(Player* bot, Run& run) const
     {
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
         if (!IsFightableHostile(bot, creature))
+            continue;
+        // Item 1160: a member the puller dropped as unreachable and never engaged is not re-opened on.
+        if (BotAI::HoldsUnreachable(bot, guid))
             continue;
 
         float const distance = bot->GetDistance(creature);
