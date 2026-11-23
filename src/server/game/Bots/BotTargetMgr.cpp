@@ -946,12 +946,16 @@ namespace
         else if (!state.LaneBlockedSinceMs)
             state.LaneBlockedSinceMs = now;
 
-        // The lane's pulls (a blocked lane's up to its block), nearest first.
+        // The lane's pulls (a blocked lane's up to its block) within Bot.Approach.PullAheadYd of the bot: the lane is cleared
+        // as it is walked, one pull at a time - a pull 135 yd up the lane walked the bot past everything between. At the
+        // action point nothing is pulled: the step acts (a click, a seat) instead.
         state.LaneBlockers.clear();
         std::string pulls;
+        float const pullAhead = Cfg("Bot.Approach.PullAheadYd", 40.0f);
+        bool const atPoint = std::hypot(pick.X - botPos.x, pick.Y - botPos.y) <= 6.0f;
         for (auto const& [c, along] : best->Pulls)
         {
-            if (blocked && along >= best->BlockAlong)
+            if ((blocked && along >= best->BlockAlong) || along > pullAhead || atPoint)
                 continue;
             state.LaneBlockers.push_back(c->GetGUID());
             if (pulls.size() < 160)
@@ -1012,7 +1016,8 @@ namespace
         uint32 const holdMaxMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.HoldMaxMs", 120000)));
         uint32 const packWaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.PackWaitMs", 30000)));
         Creature* const blockBy = state.LaneBlocked ? ObjectAccessor::GetCreature(*bot, state.LaneBlockBy) : nullptr;
-        bool hold = state.LaneBlocked && blockBy && state.LaneBlockAlongYd <= lookahead && !bot->IsInCombat() && !state.LaneHoldSpent;
+        bool const atPoint = state.LaneHasPick && bot->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y) <= 6.0f;
+        bool hold = state.LaneBlocked && blockBy && state.LaneBlockAlongYd <= lookahead && !bot->IsInCombat() && !state.LaneHoldSpent && !atPoint;
         if (hold && !state.LaneHold)
         {
             state.LaneHoldSinceMs = now;
