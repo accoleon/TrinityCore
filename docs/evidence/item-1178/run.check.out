@@ -1,0 +1,5 @@
+FAIL  2  db  0 == 8  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+FAIL  3  db  0 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+FAIL  4  db  0 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  5  db  0 >= 0  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+check: 1 passed, 3 failed

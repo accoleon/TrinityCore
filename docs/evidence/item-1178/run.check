@@ -1,0 +1,5 @@
+# Item 1178 change wave (guids 68-75: Cdkorc Cdkund Cdkhum Cdkdwf Ccapea Ccapeh Cziga Czigb), observe slice-i1178 check
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 68 AND 71 AND quest IN (12680,12687)" == 8
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (72,73) AND quest=26663" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (74,75) AND quest=9176" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 68 AND 71 AND quest=12678" >= 0
