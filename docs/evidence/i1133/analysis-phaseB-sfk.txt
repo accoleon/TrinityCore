@@ -1,0 +1,21 @@
+Party-0-000000000003: boss_kill=yes pulls=39 walk_clear=16 pack median 3.0 linked median 3.0 linked_puller_pool median 1.0 | pack1 6 followed-by-engaged(pack>=2) 2 | attackers median 2.0 (windows 36) | deaths 1 wipes 0
+   pack1 pull NOT pack<linked_puller_pool: pull_n 8 Baron Ashbury pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 9 Mindless Horror pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 11 Mindless Horror pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 21 Spitebone Skeleton pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 23 Commander Springvale pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 39 Lord Godfrey pack 1 linked 1 linked_puller_pool 1
+Party-0-000000000004: boss_kill=no pulls=33 walk_clear=16 pack median 3.0 linked median 3.0 linked_puller_pool median 1.0 | pack1 2 followed-by-engaged(pack>=2) 1 | attackers median 2.0 (windows 32) | deaths 3 wipes 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 9 Mindless Horror pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 13 Haunted Servitor pack 1 linked 1 linked_puller_pool 1
+Party-0-000000000005: boss_kill=no pulls=43 walk_clear=19 pack median 2 linked median 2 linked_puller_pool median 1 | pack1 5 followed-by-engaged(pack>=2) 0 | attackers median 2 (windows 37) | deaths 0 wipes 0
+   pack1 pull NOT pack<linked_puller_pool: pull_n 17 Baron Silverlaine pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 22 Commander Springvale pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 32 Stone Sleeper pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 34 Spitebone Guardian pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 43 Lord Godfrey pack 1 linked 1 linked_puller_pool 1
+POOLED walk_clear pulls 51 pack median 3 linked median 3 | pack-1 pulls 13 followed by engaged pack>=2: 3 | attackers median 2 worst 9 | wipes 1
+wipe event ('Party-0-000000000004', 1795455674131, '{"group":"Party-0-000000000004","instance_id":6,"result":"detected","dead":3,"members":4,"window_deaths":3,"window_s":30,"encounter":false,"wipe_n":1}')
+wipe event ('Party-0-000000000004', 1795455674131, '{"group":"Party-0-000000000004","instance_id":6,"result":"regroup","dead":3,"members":4,"distance":139.75440979003906,"radius":10,"wipe_n":1}')
+wipe event ('Party-0-000000000004', 1795455682160, '{"group":"Party-0-000000000004","instance_id":6,"result":"relocated","stuck_s":8.028,"reachable":false}')
+wipe event ('Party-0-000000000004', 1795455682170, '{"group":"Party-0-000000000004","instance_id":6,"result":"regrouped","seconds":8.039,"radius":10,"wipe_n":1}')

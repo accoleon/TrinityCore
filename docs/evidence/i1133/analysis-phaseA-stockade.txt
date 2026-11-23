@@ -1,0 +1,9 @@
+Party-0-000000000005: boss_kill=yes pulls=26 walk_clear=18 pack median 3.0 linked median 3.0 linked_puller_pool median 1.0 | pack1 4 followed-by-engaged(pack>=2) 0 | attackers median 2.0 (windows 24) | deaths 0 wipes 0
+   pack1 pull NOT pack<linked_puller_pool: pull_n 5 Rumbling Earth pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 17 Vicious Thug pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 19 Slag Fury pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 22 Lord Overheat pack 1 linked 1 linked_puller_pool 1
+Party-0-000000000006: boss_kill=yes pulls=31 walk_clear=19 pack median 3 linked median 3 linked_puller_pool median 1 | pack1 2 followed-by-engaged(pack>=2) 0 | attackers median 2 (windows 27) | deaths 0 wipes 0
+   pack1 pull NOT pack<linked_puller_pool: pull_n 7 Randolph Moloch pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 18 Lord Overheat pack 1 linked 1 linked_puller_pool 1
+POOLED walk_clear pulls 37 pack median 3 linked median 3 | pack-1 pulls 6 followed by engaged pack>=2: 0 | attackers median 2 worst 9 | wipes 0
