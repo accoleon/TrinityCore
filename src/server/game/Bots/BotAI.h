@@ -724,8 +724,13 @@ private:
         float BestDist = 0.0f;
     };
     std::unordered_map<ObjectGuid, UnreachableWatch> _unreachableWatch;
-    /// When the bot dropped each creature it leaves alone.
-    std::unordered_map<ObjectGuid, uint32> _unreachableDropped;
+    /// When and where the bot dropped each creature it leaves alone.
+    struct UnreachableDrop
+    {
+        uint32 Ms = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+    };
+    std::unordered_map<ObjectGuid, UnreachableDrop> _unreachableDropped;
     uint32 _unreachableCheckMs = 0;
     /// @return the party's living tank and healer on this bot's map (either nullptr when none).
     void ResolvePartySightRoles(Player*& healer, Player*& tank) const;
@@ -966,7 +971,8 @@ public:
     /// True while the bot's party assist holds a living target: that target is the bot's victim for the tick.
     static bool PartyAssistHoldsTarget(Player* bot);
     /// Item 1160: true while `bot` leaves `guid` alone as a creature it could neither see nor walk to and that never
-    /// engaged (`DropUnreachableUnengaged`): the assist, the pull's re-open and the pull pick pass it over.
+    /// engaged (`DropUnreachableUnengaged`): the assist, the pull's re-open and the pull pick pass it over. It lapses
+    /// once the creature engages or moves `BOT_UNREACHABLE_MOVED_YD` from where it was dropped (a patrol walking in).
     static bool HoldsUnreachable(Player* bot, ObjectGuid const& guid);
 private:
     uint32 _evBotEngageMs = 0;
