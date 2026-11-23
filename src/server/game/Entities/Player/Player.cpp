@@ -1743,8 +1743,15 @@ void Player::Regenerate(Powers power)
         SetPower(power, curValue);
     else
     {
+        int32 const oldValue = m_unitData->Power[powerIndex];
+
         // throttle packet sending
         const_cast<int32&>(m_unitData->Power[powerIndex]) = curValue;
+
+        // Item 1144: this write skips SetPower and its power-change aura triggers; the out-of-combat Arcane Charges
+        // decay (PowerType 16 RegenPeace) lowers the power here.
+        if (oldValue != curValue)
+            sScriptMgr->OnPlayerPowerChange(this, power, oldValue, curValue);
     }
 }
 
