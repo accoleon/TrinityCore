@@ -1,0 +1,18 @@
+# Item 1160 trace 9 - commands, from the repo root (/home/accoleon/wowmidnight), in order.
+./stack.sh up slice-i1160
+./dev-loop.sh --stack slice-i1160            # diagnostics commit d7a98cf5e6 (Movement.snap.lift / chase.lift / spline.lift / z.jump, step_back dest)
+# the first boot logged the bots in at their run 7 saved positions (some on raised surfaces): not used.
+# case33 tiles (0033_32_27 f5bdb12142f2a475349b3f9c4c58b58f): a restart for fresh instance copies, then every bot to the spot
+./dev-loop.sh --stack slice-i1160 --sql
+for b in Koby Clayton Kaylan Daniel Elgar Bailby Haldane Clinton Daician Lars Justus Gannet Morlune Regis Rodney Jonathan Wymon Walton Barthilas Nelson Tanner Caleb Keifer Sebastian Dallin; do
+  tools/observe/observe slice-i1160 console "bots teleport $b -213.4 2136.5 90.6 33"; done      # t = 1795392332504
+# collision columns on the run 7 lift line (Doortest teleported into map 33; it is sent back out after ~1 min)
+tools/observe/observe slice-i1160 console "bots teleport Doortest -212.47 2138.77 90.7 33"
+docs/evidence/i1160-trace9/column.sh slice-i1160 X Y      # 18 points (-212.47,2138.77) -> (-212.68,2135.70): columns-run7-lift-line.txt
+tools/observe/observe slice-i1160 console "bots walkprobe Doortest -212.68 2135.7 92.13|93.6|95.5"   # 91.00 / 93.26 / 94.01
+# default tiles into the slice data clone (source read only), restart, same staging
+cp /home/accoleon/wowmidnight/data/mmaps/0033* stacks/active/slice-i1160/data/mmaps/ && ./dev-loop.sh --stack slice-i1160 --sql
+# (same teleport loop; t = 1795392765292)
+docs/evidence/i1160-trace9/counts.sh stacks/active/slice-i1160/logs/worldserver/bots-events.sqlite FROM TO LABEL   # counts.txt
+# end state: case33 back in the slice data clone (TILES-MD5-restored.txt == trace8 TILES-MD5.txt "case33")
+cp stacks/evidence-archive-2026-11-21/docs/evidence/i1160-mmaps/case33/0033* stacks/active/slice-i1160/data/mmaps/

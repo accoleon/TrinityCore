@@ -1,0 +1,20 @@
+== case33 window [1795392332504, 1795392718595] ms
+bots fighting Frantic Geist within 8 yd of (-213.4,2136.5)|3
+island rows (x -219..-208, y 2133..2139, z > 93): rows, bots|0|0
+raised hall rows (x -225..-200, y 2128..2148, z > 92.5, not the ramp x > -206): rows, bots|0|0
+Movement.snap.lift rows (snapped >= spline + 1)|2519
+snap step-ups (snapped > current + 0.8)|89
+snap climbs above the spline > 2.5 yd while rising|8|7
+bot chase paths above the mover (Movement.chase.lift mover=bot, max_z > oz + 1.5) in the hall|156
+step_back points above z0 + 1.5|0
+step_back rows|102
+== default window [1795392765292, 1795392865298] ms
+bots fighting Frantic Geist within 8 yd of (-213.4,2136.5)|8
+island rows (x -219..-208, y 2133..2139, z > 93): rows, bots|0|0
+raised hall rows (x -225..-200, y 2128..2148, z > 92.5, not the ramp x > -206): rows, bots|0|0
+Movement.snap.lift rows (snapped >= spline + 1)|283
+snap step-ups (snapped > current + 0.8)|7
+snap climbs above the spline > 2.5 yd while rising|0|0
+bot chase paths above the mover (Movement.chase.lift mover=bot, max_z > oz + 1.5) in the hall|0
+step_back points above z0 + 1.5|0
+step_back rows|48
