@@ -1,0 +1,26 @@
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_23_02_world
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM spell_script_names WHERE spell_id=38957
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM spell_proc WHERE SpellId=388218
+PASS  8  db  6 == 6  SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (117907, 11
+PASS  11  log  0 == 0  Spell `389579`|spell_monk_save_them_all
+PASS  12  log  0 == 0  ERROR.*spell_monk_(mastery_gust|teachings|ancient|damage_sha
+PASS  14  log  240 > 0  MonkMistweaver: Gust of Mists 191894 of Mwhe\w+ on \w+ after
+PASS  15  log  0 == 0  MonkMistweaver: Gust of Mists 191894 of Mwhe\w+ on \w+ after
+PASS  17  log  1038 > 0  MonkMistweaver: Teachings of the Monastery 202090 of Mwhe\w+
+PASS  18  log  0 == 0  MonkMistweaver: Teachings of the Monastery 202090 of Mwhe\w+
+PASS  19  log  329 > 0  MonkMistweaver: Teachings of the Monastery 202090 of Mwhe\w+
+PASS  20  log  194 > 0  MonkMistweaver: Teachings of the Monastery 116645 of Mwhe\w+
+PASS  22  log  3544 > 0  MonkMistweaver: Ancient Teachings 388023 of Mwhe\w+: [0-9]+ 
+PASS  23  log  0 == 0  MonkMistweaver: Ancient Teachings 388023 of Mwhe\w+: [0-9]+ 
+PASS  24  log  0 == 0  MonkMistweaver: heal 388024 of Mwhe\w+ for [0-9]+ split over
+PASS  26  log  396 > 0  MonkMistweaver: Crane Style 446260 of Mwhe\w+ after 107428: 
+PASS  27  log  484 > 0  MonkMistweaver: Crane Style 446260 of Mwhe\w+ after (100784|
+PASS  29  log  1879 > 0  MonkMistweaver: Misty Coalescence 1268817 of Mwhe\w+: 119611
+PASS  30  log  51 > 0  MonkMistweaver: Misty Coalescence 1268817 of Mwhe\w+: 119611
+PASS  32  log  224 > 0  MonkMistweaver: Way of the Crane 388779 of Mwhe\w+: Spinning
+PASS  33  log  335 > 0  MonkMistweaver: Way of the Crane 388779 of Mwhe\w+: Blackout
+PASS  35  log  0 >= 0  MonkMistweaver: Life Cocoon 116849 of Mwhe\w+ absorb [0-9]+ 
+PASS  36  log  192 > 0  MonkMistweaver: Healing Elixir 122280 of Mwhe\w+ consumed
+PASS  37  log  0 >= 0  MonkMistweaver: Chi Warding 1277444 of Mwhe\w+
+PASS  39  log  90 >= 0  MonkMistweaver: Silent Sanctuary 1266720 of Mw\w+
+check: 25 passed, 0 failed

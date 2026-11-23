@@ -1,4 +1,4 @@
-"""Item 1140 read of a slice run: analyze.py <sqlite> <run_id> <server_log_segment> [hall_seconds=600] [from_t_ms=0] [aura_samples|-].
+"""Item 1140 read of a slice run: analyze.py <sqlite> <run_id> <server_log_segment> [hall_seconds=600] [from_t_ms=0] [aura_samples|-] [start_t_ms].
 Per party (the group the Mistweaver healer Mwhe* entered map 34 with), over the first map 34 entry + hall_seconds (sqlite rows) and the
 whole Server.log segment given (its `MonkMistweaver:` lines carry no timestamp: the segment is cut at the window's boundaries):
 (1) Gust of Mists: the healer's Renewing Mist 115151 / Enveloping Mist 124682 casts vs `Gust of Mists 191894 ... after 115151|124682`
@@ -20,6 +20,7 @@ db = sqlite3.connect(f'file:{sys.argv[1]}?mode=ro', uri=True); RUN = int(sys.arg
 HALL = int(sys.argv[4]) * 1000 if len(sys.argv) > 4 else 600000
 FROM = int(sys.argv[5]) if len(sys.argv) > 5 else 0
 SAMPLES = sys.argv[6] if len(sys.argv) > 6 and sys.argv[6] != '-' else None
+START = int(sys.argv[7]) if len(sys.argv) > 7 else 0   # the window starts here instead of at the first map 34 entry (a part of a run)
 rows = db.execute("select e.t, b.name, e.feature, e.type, e.payload, e.map, e.id from event e join bot b using(guid) "
                   "where run_id=? order by e.t, e.id", (RUN,)).fetchall()
 _pc = {}
@@ -69,7 +70,7 @@ if SAMPLES:
 
 pooled = collections.Counter()
 for h in HEALERS:
-    g = group_of[h]; mem = members[g]; tank = tank_of[h]; t0 = first_enter[g]; t1 = t0 + HALL
+    g = group_of[h]; mem = members[g]; tank = tank_of[h]; t0 = max(first_enter[g], START); t1 = t0 + HALL
     win = [r for r in rows if t0 <= r[0] <= t1 and r[5] == 34]
     mine = [r for r in win if r[1] == h]
     casts = [r for r in mine if r[2] == 'rotation' and r[3] in CAST]
