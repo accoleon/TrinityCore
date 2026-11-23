@@ -1,0 +1,28 @@
+# sh docs/evidence/i1160-run10/tower.sh <archived tower window, md5 e55bebb4c76a142a9a934df3208ff834> 1795395987000 1795396338000
+# staging: bots login Doortest; bots teleport Doortest -11125.1 576.5 34.0 0; bots moveto Doortest -11131.5 551.97 70.4 180 steer (t 1795395987823); bots moveto Doortest -11128.0 568.07 35.96 180 steer (t 1795396165812); Bot.Questing.Debug = 1 for this boot only
+== the walk: steer moveto rows and the z range walked in the tower box
+t|x|y|z|to_x|to_y|to_z|mode
+1795395988970|-11125.1|576.5|34.0|-11131.5|551.969970703125|70.400001525878906|steer
+1795396166958|-11131.5|552.0|70.4|-11128|568.07000732421875|35.959999084472656|steer
+rows|min_z|max_z
+497|34.54|70.4
+== surface.under in the tower box (walk window)
+n|max_depth|max_above|depth_gt02|above_gt02
+0||||
+== surface.walk in the tower box (walk window): max_above per live-spline second
+rows|samples|max_above|rows_above_gt02|fly_spline_samples
+54|4981|0.0|0|0
+== steer legs in the box by surface_leg (walk window)
+surface_leg|n
+surface|1
+== walk_reject (walk window, anywhere), per bot
+name|walk_reject|x|y
+Botwarrior|6|-8892.1|-124.0
+== Movement.z.jump in the box (walk window)
+n|max_abs_dz
+2|1.58
+== perf (walk window): ground_snap, surface_path, keep_on_surface
+timer|windows|calls|acted|mean_us|p99_us|max_us
+ground_snap|6|25798|2768|4.16|16|23
+keep_on_surface|6|70087|0|3.72|16|41
+surface_path|6|56|21|28.96|280|280
