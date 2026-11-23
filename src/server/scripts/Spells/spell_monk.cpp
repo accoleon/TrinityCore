@@ -1256,7 +1256,8 @@ std::vector<Unit*> GroupMembersNearInjuredFirst(Unit* caster, float radius, uint
 // fill the rest, as the core's smart heals do (Trinity::SelectRandomInjuredTargets).
 uint32 CastCraneStyleGusts(Unit* caster, uint32 count, uint32 bySpell)
 {
-    float const radius = sSpellMgr->AssertSpellInfo(SPELL_MONK_CRANE_STYLE_AREA, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcRadius(caster).Max;
+    // 446264 EFFECT_0's radius indexes are 0 and 23: the area target's (second) one is the 40 yd
+    float const radius = sSpellMgr->AssertSpellInfo(SPELL_MONK_CRANE_STYLE_AREA, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
     uint32 injured = 0;
     std::vector<Unit*> targets = GroupMembersNearInjuredFirst(caster, radius, &injured);
     if (targets.size() > count)
@@ -1326,7 +1327,8 @@ class spell_monk_renewing_mist_hot : public AuraScript
         if (remaining < aurEff->GetPeriod())
             return;
 
-        float const radius = sSpellMgr->AssertSpellInfo(SPELL_MONK_RENEWING_MIST_JUMP, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcRadius(caster).Max;
+        // EFFECT_1's radius indexes are 12 (100 yd, the TARGET_DEST_TARGET_ALLY target) and 9 (20 yd, the area target): $119607A2 is 20 yd
+        float const radius = sSpellMgr->AssertSpellInfo(SPELL_MONK_RENEWING_MIST_JUMP, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
         Unit* next = nullptr;
         for (Unit* member : MistweaverGroupMembers(caster))
         {

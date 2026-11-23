@@ -1,0 +1,67 @@
+
+== party of Mwhea (Party-0-000000000006) tank Mwtbma, members ['Mwhea', 'Mwmaga', 'Mwmagb', 'Mwmagc', 'Mwtbma'], window 600 s from t=1795456958447
+  (1) Gust of Mists: casts Renewing Mist 34 / Enveloping Mist 5; Server.log gusts after 115151 34 / after 124682 5 / after another spell 0; casts with a 191894 row on the cast target within 1 s 38 of 39; 191894 rows 169
+  (2) Teachings: Tiger Palm casts 139, stack lines 139 (max stacks 3); Blackout Kick casts 44, consumes 45 of 135 stacks {3: 45}; 228649 damage rows 128; impacts rolled 176, hits 36 (20.5%, logged chance ['20']%), Rising Sun Kick on cooldown at 123 impacts, resets 29
+  (3) Ancient Teachings: procs 373, damage 87675 -> heal 21770 (24.83%, logged ['25']%, max targets ['5']); by spell {'185099': 58, '100780': 139, '100784': 45, '228649': 131}; 388024 casts by target count {0: 11, 1: 253, 2: 108, 3: 1}; rows: qualifying damage 87278 (368 rows), 388024 heal rows 466 amount 22400 (25.7% incl. crits, casts with no injured member heal nobody), targets per row-group max 3
+  (4) Crane Style: Rising Sun Kick casts 58, Crane Style lines after 107428 59, gusts per kick {2: 9, 1: 50} (injured in range {1: 14, 2: 3, 0: 42}); procs after {'107270': 19, '100784': 45, '228649': 1} with gusts {1: 65}; all targets distinct True
+  (5) Misty Coalescence: tick lines 396, members carrying 119611 -> bonus [(1, 15), (2, 30), (3, 45)], per count {1: 227, 2: 168, 3: 1}; non-crit 119611 tick amounts {27: 104, 29: 90, 30: 28, 31: 75, 32: 3, 33: 42, 34: 7}
+  (6) Way of the Crane: Tiger Palm casts 139, 100780 damage rows 139 (1.00 per cast); Spinning Crane Kick casts 27, pulses with a heal 0, dealt 0 -> 389325 0 (0%), 389325 rows 0 amount 0; Blackout Kick extra-target hits 0 at []% (dealt 0 of full 0)
+  (7) Life Cocoon casts 0; absorb lines []
+  (8) Healing Elixir lines 21 {'excess elixir': 21} (health % at a below-threshold drink []), 428439 rows 20 effective 451; Chi Warding lines 0, 1277446 rows 0 (heal / damage 0/0); Silent Sanctuary lines 1, 1266720 rows 1 effective 72
+  (9) Crashing Momentum 450334 samples {'absent': 33}; Roll 109132 casts 0; 202090 samples {'absent': 21, 'present': 12}
+  (10) Renewing Mist 115151: {('cast_verified', 119611, ''): 34}
+  (11) Group.wipe detected 0; deaths 0 (); healer mana end 3870/3870 (100%), lowest 3525 (91%)
+
+== party of Mwheb (Party-0-000000000007) tank Mwtwar, members ['Mwheb', 'Mwmagd', 'Mwmage', 'Mwmagf', 'Mwtwar'], window 600 s from t=1795456958447
+  (1) Gust of Mists: casts Renewing Mist 32 / Enveloping Mist 4; Server.log gusts after 115151 33 / after 124682 4 / after another spell 0; casts with a 191894 row on the cast target within 1 s 36 of 36; 191894 rows 169
+  (2) Teachings: Tiger Palm casts 125, stack lines 127 (max stacks 3); Blackout Kick casts 38, consumes 38 of 114 stacks {3: 38}; 228649 damage rows 111; impacts rolled 149, hits 31 (20.8%, logged chance ['20']%), Rising Sun Kick on cooldown at 116 impacts, resets 20
+  (3) Ancient Teachings: procs 331, damage 76444 -> heal 19004 (24.86%, logged ['25']%, max targets ['5']); by spell {'185099': 55, '100780': 127, '100784': 38, '228649': 111}; 388024 casts by target count {0: 26, 1: 198, 2: 82, 3: 25}; rows: qualifying damage 76858 (328 rows), 388024 heal rows 434 amount 18001 (23.4% incl. crits, casts with no injured member heal nobody), targets per row-group max 3
+  (4) Crane Style: Rising Sun Kick casts 54, Crane Style lines after 107428 55, gusts per kick {2: 11, 1: 44} (injured in range {0: 44, 1: 11}); procs after {'107270': 30, '100784': 38, '228649': 1} with gusts {1: 69}; all targets distinct True
+  (5) Misty Coalescence: tick lines 381, members carrying 119611 -> bonus [(1, 15), (2, 30), (3, 45)], per count {1: 235, 2: 145, 3: 1}; non-crit 119611 tick amounts {26: 193, 28: 7, 30: 83, 31: 45, 33: 4, 34: 1}
+  (6) Way of the Crane: Tiger Palm casts 125, 100780 damage rows 125 (1.00 per cast); Spinning Crane Kick casts 45, pulses with a heal 0, dealt 0 -> 389325 0 (0%), 389325 rows 0 amount 0; Blackout Kick extra-target hits 0 at []% (dealt 0 of full 0)
+  (7) Life Cocoon casts 0; absorb lines []
+  (8) Healing Elixir lines 21 {'excess elixir': 21} (health % at a below-threshold drink []), 428439 rows 20 effective 1318; Chi Warding lines 0, 1277446 rows 0 (heal / damage 0/0); Silent Sanctuary lines 0, 1266720 rows 0 effective 0
+  (9) Crashing Momentum 450334 samples {'absent': 33}; Roll 109132 casts 0; 202090 samples {'absent': 11, 'present': 22}
+  (10) Renewing Mist 115151: {('cast_verified', 119611, ''): 32}
+  (11) Group.wipe detected 0; deaths 0 (); healer mana end 3870/3870 (100%), lowest 3390 (88%)
+
+== party of Mwhec (Party-0-000000000008) tank Mwtpal, members ['Mwhec', 'Mwmagg', 'Mwmagh', 'Mwmagi', 'Mwtpal'], window 600 s from t=1795456958446
+  (1) Gust of Mists: casts Renewing Mist 30 / Enveloping Mist 7; Server.log gusts after 115151 30 / after 124682 7 / after another spell 0; casts with a 191894 row on the cast target within 1 s 34 of 37; 191894 rows 158
+  (2) Teachings: Tiger Palm casts 118, stack lines 120 (max stacks 3); Blackout Kick casts 37, consumes 37 of 111 stacks {3: 37}; 228649 damage rows 99; impacts rolled 136, hits 23 (16.9%, logged chance ['20']%), Rising Sun Kick on cooldown at 103 impacts, resets 20
+  (3) Ancient Teachings: procs 307, damage 72175 -> heal 17936 (24.85%, logged ['25']%, max targets ['5']); by spell {'185099': 51, '100780': 120, '100784': 37, '228649': 99}; 388024 casts by target count {0: 8, 1: 232, 2: 66, 3: 1}; rows: qualifying damage 72677 (305 rows), 388024 heal rows 365 amount 18188 (25.0% incl. crits, casts with no injured member heal nobody), targets per row-group max 3
+  (4) Crane Style: Rising Sun Kick casts 51, Crane Style lines after 107428 51, gusts per kick {2: 8, 1: 43} (injured in range {0: 44, 1: 7}); procs after {'107270': 25, '100784': 36, '228649': 1} with gusts {1: 62}; all targets distinct True
+  (5) Misty Coalescence: tick lines 360, members carrying 119611 -> bonus [(1, 15), (2, 30), (3, 45)], per count {1: 270, 2: 71, 3: 19}; non-crit 119611 tick amounts {26: 100, 28: 131, 30: 40, 31: 16, 32: 11, 33: 1, 34: 12, 35: 6, 37: 2}
+  (6) Way of the Crane: Tiger Palm casts 118, 100780 damage rows 118 (1.00 per cast); Spinning Crane Kick casts 36, pulses with a heal 0, dealt 0 -> 389325 0 (0%), 389325 rows 0 amount 0; Blackout Kick extra-target hits 0 at []% (dealt 0 of full 0)
+  (7) Life Cocoon casts 0; absorb lines []
+  (8) Healing Elixir lines 20 {'excess elixir': 20} (health % at a below-threshold drink []), 428439 rows 19 effective 663; Chi Warding lines 0, 1277446 rows 0 (heal / damage 0/0); Silent Sanctuary lines 0, 1266720 rows 0 effective 0
+  (9) Crashing Momentum 450334 samples {'absent': 33}; Roll 109132 casts 0; 202090 samples {'absent': 14, 'present': 19}
+  (10) Renewing Mist 115151: {('cast_verified', 119611, ''): 30}
+  (11) Group.wipe detected 0; deaths 0 (); healer mana end 3845/3870 (99%), lowest 3503 (91%)
+
+== party of Mwhed (Party-0-000000000009) tank Mwtdru, members ['Mwhed', 'Mwmagj', 'Mwmagk', 'Mwmagl', 'Mwtdru'], window 600 s from t=1795456958446
+  (1) Gust of Mists: casts Renewing Mist 29 / Enveloping Mist 12; Server.log gusts after 115151 30 / after 124682 12 / after another spell 0; casts with a 191894 row on the cast target within 1 s 38 of 41; 191894 rows 152
+  (2) Teachings: Tiger Palm casts 97, stack lines 98 (max stacks 3); Blackout Kick casts 30, consumes 30 of 90 stacks {3: 30}; 228649 damage rows 84; impacts rolled 114, hits 24 (21.1%, logged chance ['20']%), Rising Sun Kick on cooldown at 84 impacts, resets 20
+  (3) Ancient Teachings: procs 262, damage 62476 -> heal 15525 (24.85%, logged ['25']%, max targets ['5']); by spell {'185099': 50, '100780': 98, '100784': 30, '228649': 84}; 388024 casts by target count {0: 2, 1: 196, 2: 64}; rows: qualifying damage 63017 (260 rows), 388024 heal rows 321 amount 16554 (26.3% incl. crits, casts with no injured member heal nobody), targets per row-group max 2
+  (4) Crane Style: Rising Sun Kick casts 49, Crane Style lines after 107428 50, gusts per kick {2: 8, 1: 42} (injured in range {0: 40, 1: 9, 2: 1}); procs after {'107270': 22, '100784': 30, '228649': 2} with gusts {1: 54}; all targets distinct True
+  (5) Misty Coalescence: tick lines 352, members carrying 119611 -> bonus [(1, 15), (2, 30)], per count {1: 243, 2: 109}; non-crit 119611 tick amounts {26: 88, 28: 65, 30: 33, 31: 44, 32: 13, 33: 32, 34: 4, 36: 25, 38: 6, 39: 1}
+  (6) Way of the Crane: Tiger Palm casts 97, 100780 damage rows 97 (1.00 per cast); Spinning Crane Kick casts 24, pulses with a heal 0, dealt 0 -> 389325 0 (0%), 389325 rows 0 amount 0; Blackout Kick extra-target hits 0 at []% (dealt 0 of full 0)
+  (7) Life Cocoon casts 0; absorb lines []
+  (8) Healing Elixir lines 21 {'excess elixir': 21} (health % at a below-threshold drink []), 428439 rows 20 effective 1087; Chi Warding lines 0, 1277446 rows 0 (heal / damage 0/0); Silent Sanctuary lines 0, 1266720 rows 0 effective 0
+  (9) Crashing Momentum 450334 samples {'absent': 33}; Roll 109132 casts 0; 202090 samples {'absent': 13, 'present': 20}
+  (10) Renewing Mist 115151: {('cast_verified', 119611, ''): 29}
+  (11) Group.wipe detected 0; deaths 0 (); healer mana end 3870/3870 (100%), lowest 3336 (86%)
+
+== party of Mwhee (Party-0-00000000000A) tank Mwtdek, members ['Mwhee', 'Mwmagn', 'Mwmago', 'Mwmags', 'Mwtdek'], window 600 s from t=1795456958447
+  (1) Gust of Mists: casts Renewing Mist 34 / Enveloping Mist 10; Server.log gusts after 115151 34 / after 124682 10 / after another spell 0; casts with a 191894 row on the cast target within 1 s 37 of 44; 191894 rows 177
+  (2) Teachings: Tiger Palm casts 107, stack lines 109 (max stacks 3); Blackout Kick casts 33, consumes 34 of 102 stacks {3: 34}; 228649 damage rows 95; impacts rolled 132, hits 27 (20.5%, logged chance ['20']%), Rising Sun Kick on cooldown at 101 impacts, resets 19
+  (3) Ancient Teachings: procs 291, damage 68424 -> heal 17006 (24.85%, logged ['25']%, max targets ['5']); by spell {'185099': 50, '100780': 109, '100784': 34, '228649': 98}; 388024 casts by target count {0: 71, 1: 176, 2: 43, 3: 1}; rows: qualifying damage 68906 (286 rows), 388024 heal rows 262 amount 13826 (20.1% incl. crits, casts with no injured member heal nobody), targets per row-group max 3
+  (4) Crane Style: Rising Sun Kick casts 51, Crane Style lines after 107428 52, gusts per kick {2: 19, 1: 33} (injured in range {0: 43, 2: 3, 1: 6}); procs after {'107270': 31, '100784': 33, '228649': 2} with gusts {1: 66}; all targets distinct True
+  (5) Misty Coalescence: tick lines 400, members carrying 119611 -> bonus [(1, 15), (2, 30), (3, 45), (4, 60)], per count {1: 215, 2: 170, 3: 14, 4: 1}; non-crit 119611 tick amounts {26: 65, 28: 90, 30: 64, 31: 18, 32: 38, 33: 28, 34: 9, 35: 4, 36: 17, 37: 6, 46: 3, 53: 2, 57: 1}
+  (6) Way of the Crane: Tiger Palm casts 107, 100780 damage rows 107 (1.00 per cast); Spinning Crane Kick casts 43, pulses with a heal 0, dealt 0 -> 389325 0 (0%), 389325 rows 0 amount 0; Blackout Kick extra-target hits 0 at []% (dealt 0 of full 0)
+  (7) Life Cocoon casts 1; absorb lines [('4033', '7260', '80')]
+  (8) Healing Elixir lines 21 {'excess elixir': 21} (health % at a below-threshold drink []), 428439 rows 20 effective 2505; Chi Warding lines 0, 1277446 rows 0 (heal / damage 0/0); Silent Sanctuary lines 2, 1266720 rows 2 effective 302
+  (9) Crashing Momentum 450334 samples {'absent': 33}; Roll 109132 casts 0; 202090 samples {'absent': 17, 'present': 16}
+  (10) Renewing Mist 115151: {('cast_verified', 119611, ''): 34}
+  (11) Group.wipe detected 0; deaths 0 (); healer mana end 3842/3870 (99%), lowest 3451 (89%)
+
+== pooled: Teachings reset hits 141 of 707 impacts (19.9%); stacks consumed 552, 228649 rows 517; Ancient Teachings heal / damage 91241/367194 (24.85%)
