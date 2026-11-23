@@ -259,6 +259,8 @@ namespace
     // spell's effect delivers (a summoned NPC walking to its stalker, Gilneas' Knocking
     // 67869) before it clicks the next instance.
     constexpr uint32 BOT_CLICK_CREDIT_WAIT_MS = 12000;
+    /// Item 1150: uses a quest-less click on a teleporting spellcaster object gets while its cast keeps being interrupted.
+    constexpr uint8 BOT_CLICK_TELEPORT_USES = 3;
 
     // The spell a gameobject's lock names as its key (LOCK_KEY_SPELL), the one a
     // client's click casts at the object (WorldSession::HandleCastSpellOpcode lets a
@@ -17185,6 +17187,23 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore)
             return;
 
+        // A quest-less use whose spell teleports, and the bot still stands where the cast started: the cast was
+        // interrupted (an attacker's hit, a pull), so the object is used again rather than the step advanced with
+        // the bot left on the wrong floor. Three uses per step, then the step advances as before.
+        if (!step.QuestId && state.ClickCastUseStep == state.Step && state.ClickCastUses < BOT_CLICK_TELEPORT_USES
+            && bot->GetExactDist(state.ClickCastFrom) < 2.0f)
+            if (GameObjectTemplate const* info = sObjectMgr->GetGameObjectTemplate(step.GameObjectId);
+                info && info->type == GAMEOBJECT_TYPE_SPELLCASTER)
+                if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(info->spellCaster.spell, bot->GetMap()->GetDifficultyID());
+                    spell && (spell->HasEffect(SPELL_EFFECT_TELEPORT_UNITS)
+                        || spell->HasEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN)))
+                {
+                    InteractEv("click", bot, state, step.GameObjectId, ObjectGuid::Empty, 0, "cast_interrupted")
+                        .UInt("spell", spell->Id).UInt("uses", state.ClickCastUses).Emit();
+                    state.ClickCastStep = UINT32_MAX;
+                    return;     // the next tick uses the object again
+                }
+
         if (!step.QuestId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
         {
             InteractEv("click", bot, state, step.GameObjectId, ObjectGuid::Empty, step.QuestId, step.QuestId ? "lock_key_finished" : "cast_finished")
@@ -17420,6 +17439,13 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         state.ClickCastStep = state.Step;
         state.ClickCastMs = nowMs;
         state.ClickCastBefore = 0;
+        if (state.ClickCastUseStep != state.Step)
+        {
+            state.ClickCastUseStep = state.Step;
+            state.ClickCastUses = 0;
+        }
+        ++state.ClickCastUses;
+        state.ClickCastFrom = bot->GetPosition();
         InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), 0, "cast_started").Str("kind", "use_spell")
             .UInt("spell", useSpell).UInt("cast_ms", uint32(useSpellInfo->CalcCastTime())).Emit();
         return;

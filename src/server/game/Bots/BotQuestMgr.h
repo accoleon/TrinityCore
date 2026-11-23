@@ -818,6 +818,12 @@ private:
         uint32 ClickCastStep = UINT32_MAX;
         uint32 ClickCastMs = 0;
         int32 ClickCastBefore = -1;
+        // A quest-less use of a spellcaster object whose spell teleports (item 1150): where the bot stood when the
+        // cast started, and how many uses this step has had, so a cast an attack interrupted is used again instead
+        // of being taken for the teleport.
+        Position ClickCastFrom;
+        uint32 ClickCastUseStep = UINT32_MAX;
+        uint8 ClickCastUses = 0;
         // A `click` step whose object's use credited nothing on the spot: the step index whose use already had
         // BOT_CLICK_CREDIT_WAIT_MS for a credit its spell, scene or script delivers later (the Nether Crucible's
         // spell plays scene 1061, whose start credits quest 39050) before the by-entry fallback applies.
