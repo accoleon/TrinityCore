@@ -26,6 +26,7 @@
 #include "Group.h"
 #include "Log.h"
 #include "Map.h"
+#include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Player.h"
@@ -330,6 +331,15 @@ void BotWedgeMgr::Update(uint32 now)
             classification = "false_combat";
             detail = "tank_no_fightable";
             tail = Trinity::StringFormat("the tank is in combat but nothing fightable is attacking it");
+            // Item 1160: the tank's victim as the core holds it - in combat, engaged (a threat list), its motion and
+            // the counts of its threat list and combat references - so the row says which side holds the fight.
+            if (Unit* const victim = tank->GetVictim())
+                tail += Trinity::StringFormat("; victim '{}' in combat {}, engaged {}, motion {}, threat list {}, combat refs {}, tank combat refs {}",
+                    victim->GetName(), victim->IsInCombat() ? 1 : 0, victim->IsEngaged() ? 1 : 0,
+                    uint32(victim->GetMotionMaster()->GetCurrentMovementGeneratorType()),
+                    uint32(victim->GetThreatManager().GetThreatListSize()),
+                    uint32(victim->GetCombatManager().GetPvECombatRefs().size()),
+                    uint32(tank->GetCombatManager().GetPvECombatRefs().size()));
         }
         else if (spread > splitYards)
         {
