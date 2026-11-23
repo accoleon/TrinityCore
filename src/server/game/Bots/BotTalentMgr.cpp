@@ -16,7 +16,7 @@
 #include "TraitMgr.h"
 #include "TraitPackets.h"
 #include "WorldSession.h"
-#include "Containers.h"
+#include "MapUtils.h"
 #include "StringFormat.h"
 #include "Util.h"
 #include <algorithm>
