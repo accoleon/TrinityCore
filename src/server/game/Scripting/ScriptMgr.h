@@ -89,6 +89,7 @@ enum BattlegroundTypeId : uint32;
 enum Difficulty : int16;
 enum DuelCompleteType : uint8;
 enum Emote : uint32;
+enum Powers : int8;
 enum QuestStatus : uint8;
 enum RemoveMethod : uint8;
 enum ShutdownExitCode : uint32;
@@ -759,6 +760,10 @@ class TC_GAME_API PlayerScript : public ScriptObject
         // Called when a player logs in.
         virtual void OnLogin(Player* player, bool firstLogin);
 
+        // Called after a write of a player's power: Unit::SetPower (after its power-change aura triggers) and the
+        // throttled regeneration write of Player::Regenerate, which bypasses SetPower.
+        virtual void OnPowerChange(Player* player, Powers power, int32 oldValue, int32 newValue);
+
         // Called when a player logs out.
         virtual void OnLogout(Player* player);
 
@@ -1238,6 +1243,7 @@ class TC_GAME_API ScriptMgr
         void OnPlayerTextEmote(Player* player, uint32 textEmote, uint32 emoteNum, ObjectGuid guid);
         void OnPlayerSpellCast(Player* player, Spell* spell, bool skipCheck);
         void OnPlayerLogin(Player* player, bool firstLogin);
+        void OnPlayerPowerChange(Player* player, Powers power, int32 oldValue, int32 newValue);
         void OnPlayerLogout(Player* player);
         void OnPlayerCreate(Player* player);
         void OnPlayerDelete(ObjectGuid guid, uint32 accountId);

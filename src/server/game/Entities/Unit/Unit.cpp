@@ -10448,6 +10448,10 @@ void Unit::SetPower(Powers power, int32 val, bool withPowerUpdate /*= true*/)
     // group update
     if (Player* player = ToPlayer())
     {
+        // Item 1144: players only - a script that keeps an aura in step with a power (the Arcane Charge 36032 stacks
+        // with the Arcane Charges) sees every write, including one at an unchanged value.
+        sScriptMgr->OnPlayerPowerChange(player, power, oldPower, val);
+
         if (player->GetGroup())
             player->SetGroupUpdateFlag(GROUP_UPDATE_FLAG_CUR_POWER);
     }

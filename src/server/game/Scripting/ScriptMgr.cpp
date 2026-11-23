@@ -2102,6 +2102,11 @@ void ScriptMgr::OnPlayerLogin(Player* player, bool firstLogin)
     FOREACH_SCRIPT(PlayerScript)->OnLogin(player, firstLogin);
 }
 
+void ScriptMgr::OnPlayerPowerChange(Player* player, Powers power, int32 oldValue, int32 newValue)
+{
+    FOREACH_SCRIPT(PlayerScript)->OnPowerChange(player, power, oldValue, newValue);
+}
+
 void ScriptMgr::OnPlayerLogout(Player* player)
 {
     FOREACH_SCRIPT(PlayerScript)->OnLogout(player);
@@ -2984,6 +2989,10 @@ void PlayerScript::OnSpellCast(Player* /*player*/, Spell* /*spell*/, bool /*skip
 }
 
 void PlayerScript::OnLogin(Player* /*player*/, bool /*firstLogin*/)
+{
+}
+
+void PlayerScript::OnPowerChange(Player* /*player*/, Powers /*power*/, int32 /*oldValue*/, int32 /*newValue*/)
 {
 }
 

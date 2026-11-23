@@ -51,6 +51,7 @@ enum MageSpells
     SPELL_MAGE_ARCANE_BARRAGE                    = 44425,
     SPELL_MAGE_ARCANE_BLAST                      = 30451,
     SPELL_MAGE_ARCANE_CHARGE                     = 36032,
+    SPELL_MAGE_ARCANE_CHARGE_PASSIVE             = 190427,
     SPELL_MAGE_ARCANE_EXPLOSION                  = 1449,
     SPELL_MAGE_ARCANE_MAGE                       = 137021,
     SPELL_MAGE_ARCANE_MISSILES                   = 5143,
@@ -446,6 +447,59 @@ class spell_mage_arcane_charge_clear : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_mage_arcane_charge_clear::RemoveArcaneCharge, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Item 1144: keeps the Arcane Charge 36032 stacks (Arcane Blast / Arcane Barrage per-charge damage and cost) equal to
+// the Arcane Charges power (16). Arcane Charge 190427 casts 36032 only when the power rises through 1/2/3/4 and its
+// Loss effect clears it only at 0 (195302), so a drop that stops above 0 - the out-of-combat decay (PowerType 16
+// RegenPeace), written by Player::Regenerate without SetPower - leaves the stacks high, and a power restored at login
+// can sit without the aura. This only corrects the count after every power-16 write; the DB2 triggers stay.
+class spell_mage_arcane_charge_sync : public PlayerScript
+{
+public:
+    spell_mage_arcane_charge_sync() : PlayerScript("spell_mage_arcane_charge_sync") { }
+
+    void OnPowerChange(Player* player, Powers power, int32 oldValue, int32 /*newValue*/) override
+    {
+        if (power == POWER_ARCANE_CHARGES)
+            Sync(player, player->IsInWorld() ? "world" : "load", oldValue);
+    }
+
+    void OnLogin(Player* player, bool /*firstLogin*/) override
+    {
+        if (player->GetClass() == CLASS_MAGE)
+            Sync(player, "login", -1);
+    }
+
+private:
+    static void Sync(Player* player, char const* phase, int32 oldValue)
+    {
+        int32 const charges = player->GetPower(POWER_ARCANE_CHARGES);
+        Aura* charge = player->GetAura(SPELL_MAGE_ARCANE_CHARGE);
+        int32 const stacks = charge ? charge->GetStackAmount() : 0;
+        bool const inWorld = player->IsInWorld();
+
+        // `Bot.Debug.SpellHits`: one row per correction, plus the power restore at load (before the player is in world,
+        // where nothing is changed: the login call corrects it once the player is on the map) and the login reading.
+        if ((stacks != charges || !inWorld || oldValue < 0) && ArcaneChargeRead::Wanted(player))
+            BotEvent("Combat", "metrics", "arcane_sync").Bot(player).Str("phase", phase).Int("old", oldValue)
+                .Int("charges", charges).Int("stacks", stacks).Bool("passive", player->HasAura(SPELL_MAGE_ARCANE_CHARGE_PASSIVE))
+                .Emit();
+
+        if (stacks == charges || !inWorld)
+            return;
+
+        if (charges <= 0 || !player->HasAura(SPELL_MAGE_ARCANE_CHARGE_PASSIVE))
+        {
+            player->RemoveAurasDueToSpell(SPELL_MAGE_ARCANE_CHARGE);
+            return;
+        }
+
+        if (!charge)
+            charge = player->AddAura(SPELL_MAGE_ARCANE_CHARGE, player);
+        if (charge)
+            charge->SetStackAmount(uint8(std::min<int32>(charges, charge->GetSpellInfo()->StackAmount)));
     }
 };
 
@@ -2620,6 +2674,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_arcane_barrage);
     RegisterSpellScript(spell_mage_arcane_blast);
     RegisterSpellScript(spell_mage_arcane_charge_clear);
+    new spell_mage_arcane_charge_sync();
     RegisterSpellScript(spell_mage_arcane_explosion);
     RegisterSpellScript(spell_mage_arcane_missiles);
     RegisterSpellScript(spell_mage_arcane_missiles_damage);
