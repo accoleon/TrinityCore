@@ -651,10 +651,7 @@ void Unit::UpdateSplinePosition()
         {
             float const z = BotSteer::GroundSnapZ(GetMap(), GetPhaseShift(), loc.x, loc.y, loc.z, GetPositionZ());
             if (!std::isnan(z))
-            {
-                BotSteer::NoteGroundSnap(ToPlayer(), loc.x, loc.y, loc.z, GetPositionZ(), z);   // item 1160 diagnostic
                 loc.z = z;
-            }
         }
     }
 

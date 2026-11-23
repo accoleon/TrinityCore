@@ -3047,38 +3047,6 @@ float BotSteer::GroundSnapZ(Map* map, PhaseShift const& ps, float x, float y, fl
     return std::numeric_limits<float>::quiet_NaN();
 }
 
-namespace
-{
-    // Item 1160 (diagnostic): the last Movement.snap.lift row per bot (its spline id and lift).
-    struct SnapLiftReport { uint32 SplineId = 0; float Lift = 0.0f; };
-    std::mutex SnapLiftLock;
-    std::unordered_map<ObjectGuid, SnapLiftReport> SnapLiftReports;
-}
-
-void BotSteer::NoteGroundSnap(Player const* bot, float x, float y, float splineZ, float currentZ, float snappedZ)
-{
-    float const lift = snappedZ - splineZ;
-    if (lift < GROUND_SNAP_LIFT_REPORT_YD || !sBotEventLog->Enabled())
-        return;
-    uint32 const splineId = bot->movespline->GetId();
-    {
-        std::lock_guard<std::mutex> lock(SnapLiftLock);
-        SnapLiftReport& r = SnapLiftReports[bot->GetGUID()];
-        if (r.SplineId == splineId && lift < r.Lift + 0.5f)
-            return;
-        r.SplineId = splineId;
-        r.Lift = lift;
-    }
-    G3D::Vector3 const& end = bot->movespline->FinalDestination();
-    MotionMaster const* const motion = bot->GetMotionMaster();
-    BotEvent("Movement", "snap", "lift").Bot(bot).Real("x", x).Real("y", y).Real("spline_z", splineZ).Real("current_z", currentZ)
-        .Real("snapped_z", snappedZ).Real("lift", lift).Real("from_z", std::max(splineZ, currentZ) + GROUND_SNAP_REACH_YD)
-        .Real("floor_z", bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, splineZ + Z_OFFSET_FIND_HEIGHT, true, 10.0f))
-        .UInt("spline_id", splineId).Int("spline_idx", bot->movespline->_currentSplineIdx()).Int("spline_last", bot->movespline->_Spline().last())
-        .Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
-        .UInt("motion", uint32(motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE))).Emit();
-}
-
 void BotSteer::KeepOnSurface(Player* bot)
 {
     // The Travel.surface.under diagnostic only: every probe below is skipped unless Bot.Questing.Debug is on.
