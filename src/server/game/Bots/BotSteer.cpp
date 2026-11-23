@@ -2475,6 +2475,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     // walk as before (MovePoint).
     uint32 surfaceAdded = 0;
     char const* surfaceLeg = "point";
+    // Item 1152 (diagnostic): the launched points' shortest segment the core's MoveSplineInitArgs::_checkPathLengths judges
+    // (path[1..], under 0.1 yd the launch is refused), the door cut's answer, and whether a spline runs after the launch call.
+    float segMin = -1.0f;
+    uint32 segShort = 0;
+    int doorCut = -1;
     {
         Movement::PointsArray surface;
         // A cast that movement would break (a mount's cast time) holds the walk: MovePoint's generator waits for it
@@ -2492,7 +2497,16 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             {
                 surface.front() = G3D::Vector3(bx, by, bz);
                 // Item 1160: the surface line ends before a closed door it would cross.
-                if (BotDoorRows::CutBotMove(bot, surface, "surface") != 2)
+                doorCut = BotDoorRows::CutBotMove(bot, surface, "surface");
+                for (size_t i = 1; i + 1 < surface.size(); ++i)
+                {
+                    float const seg = (surface[i + 1] - surface[i]).length();
+                    if (segMin < 0.0f || seg < segMin)
+                        segMin = seg;
+                    if (seg * seg < 0.01f)
+                        ++segShort;
+                }
+                if (doorCut != 2)
                     motion->LaunchMoveSpline([surface](Movement::MoveSplineInit& init)
                     {
                         init.MovebyPath(surface);
@@ -2532,7 +2546,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             .UInt("walk_steps", walk.Last.Steps).Bool("walk_enclosed", walk.Last.Enclosed).Bool("walk_escape", walk.Escaped).Real("walk_max_below", walk.Last.MaxBelow).Real("walk_max_above", walk.Last.MaxAbove)
             .Str("walk_tries", walkTries).Str("far_plan", farPlan).Real("end_to_dst", endToDst).Str("tries", tries)
             .Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying())
-            .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
+            .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING))
+            .Real("seg_min", segMin).UInt("seg_short", segShort).Int("door_cut", doorCut)
+            .Bool("point_was_running", pointRunning).Bool("same_target", sameTarget)
+            .Bool("spline_launched", !bot->movespline->Finalized())
+            .UInt("active_mgen", uint32(motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
+            .Bool("mounted", bot->IsMounted()).Bool("casting", bot->HasUnitState(UNIT_STATE_CASTING)).Emit();
 
     if (issue)
     {
