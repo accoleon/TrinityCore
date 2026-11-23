@@ -91,6 +91,9 @@ namespace
         int32 WideSearched = 0;
         Movement::PointsArray WidePath;
         bool WideActive = false;        // a leg on that way was issued for this target
+        bool LegWatch = false;          // item 1152: the current leg is a launched surface/path spline or its MovePoint
+        float LegFromX = 0.0f, LegFromY = 0.0f, LegFromZ = 0.0f;  // fallback, judged by whether it moved the bot from here
+        uint32 DeadLegs = 0;            // consecutive watched legs that ended with the bot where they were launched
     };
 
     std::mutex StateLock;
@@ -138,6 +141,40 @@ namespace
     // distance - the stairs and floors of Greymane Manor around Queen Mia 36606) is planned again from where the bot
     // stands this often: a few yards on, the same target can plan as the short partial path it is.
     constexpr uint32 SHORT_LEG_REPLAN_MS = 2000;
+
+    // Item 1152: MoveSplineInitArgs::_checkPathLengths refuses a spline with a segment under 0.1 yd among path[1..]
+    // (MoveSplineInit::Launch returns 0, the generator is dropped). A launched path keeps no segment under this.
+    constexpr float SPLINE_MIN_SEGMENT_YD = 0.15f;
+    // A watched leg that ended with the bot within this of where it was launched did not run (its end lies farther).
+    constexpr float DEAD_LEG_YD = 0.1f;
+
+    // Drops the points of \a pts within SPLINE_MIN_SEGMENT_YD of the last point kept (the first and the last point stay:
+    // a last point too close to the one before it replaces that one). Returns the number of points dropped.
+    uint32 DropShortSegments(Movement::PointsArray& pts)
+    {
+        if (pts.size() <= 2)
+            return 0;
+        size_t const before = pts.size();
+        Movement::PointsArray out;
+        out.reserve(before);
+        out.push_back(pts.front());
+        for (size_t i = 1; i < before; ++i)
+        {
+            if ((pts[i] - out.back()).length() >= SPLINE_MIN_SEGMENT_YD)
+                out.push_back(pts[i]);
+            else if (i + 1 == before)
+            {
+                if (out.size() >= 2)
+                    out.back() = pts[i];
+                else
+                    out.push_back(pts[i]);
+            }
+        }
+        while (out.size() > 2 && (out.back() - out[out.size() - 2]).length() < SPLINE_MIN_SEGMENT_YD)
+            out.erase(out.end() - 2);
+        pts = std::move(out);
+        return uint32(before - pts.size());
+    }
 
     float PathLength(Movement::PointsArray const& pts)
     {
@@ -1389,6 +1426,39 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         bool const shortLegDue = !st.LegIsFar && (st.LegPathType & PATHFIND_SHORT) && getMSTimeDiff(st.LegIssuedMs, now) >= SHORT_LEG_REPLAN_MS;
         if ((pointRunning || airRunning) && !shortLegDue && (!st.LegIsFar || bot->GetExactDist2d(st.LegX, st.LegY) > LEG_REPLAN_YD))
             return false;
+        // Item 1152: a watched leg that has ended with the bot still where it was launched never ran (the core refused its
+        // spline, or the walk did not start); re-planned at once it is launched again every tick, without end. The next
+        // leg is the navmesh walk (MovePoint); when that one did not run either, the target is blocked for
+        // BLOCKED_RETRY_MS (one Travel.steer.blocked per BLOCKED_EMIT_MS).
+        if (st.LegWatch && !pointRunning)
+        {
+            st.LegWatch = false;
+            if (bot->GetExactDist(st.LegFromX, st.LegFromY, st.LegFromZ) <= DEAD_LEG_YD
+                && std::hypot(st.LegX - st.LegFromX, st.LegY - st.LegFromY) > DEAD_LEG_YD)
+            {
+                if (++st.DeadLegs >= 2)
+                {
+                    if (issue)
+                        issue->Blocked = true;
+                    st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
+                    if (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS)
+                    {
+                        st.BlockedEmitMs = now;
+                        if (events)
+                            BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
+                                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", bot->GetExactDist2d(x, y)).UInt("legs", st.Legs)
+                                .Str("tries", "dead_leg").UInt("dead_legs", st.DeadLegs)
+                                .Real("leg_x", st.LegX).Real("leg_y", st.LegY).Real("leg_z", st.LegZ)
+                                .Bool("flying", bot->IsFlying()).Bool("can_fly", bot->CanFly()).Bool("swimming", bot->IsInWater()).Emit();
+                    }
+                    std::lock_guard<std::mutex> lock(StateLock);
+                    States[guid] = st;
+                    return false;
+                }
+            }
+            else
+                st.DeadLegs = 0;
+        }
         if (st.BlockedUntilMs && now < st.BlockedUntilMs)
             return false;
     }
@@ -1651,13 +1721,17 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         uint32 const points = uint32(path.size());
         // Item 1160: the air leg ends before a closed door it would cross.
         Movement::PointsArray airPath = path;
+        // Item 1152: and keeps no segment the core's spline check refuses.
         if (BotDoorRows::CutBotMove(bot, airPath, "air_leg") != 2)
+        {
+            DropShortSegments(airPath);
             motion->LaunchMoveSpline([airPath, flySpeed](Movement::MoveSplineInit& init)
             {
                 init.MovebyPath(airPath);
                 init.SetFly();
                 init.SetVelocity(flySpeed);
             }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+        }
 
         st.BlockedUntilMs = 0;
         st.LegIsFar = far;
@@ -1667,6 +1741,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         st.TurnDeg = 0;
         st.LegPathType = 0;
         st.LegIssuedMs = now;
+        st.LegWatch = false;
         st.AirLeg = true;
         st.AirLand = land;
         st.AirEndX = end.x;
@@ -1849,6 +1924,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         st.TurnDeg = 0;
         st.LegPathType = plan.Hop ? uint32(PATHFIND_NOT_USING_PATH) : uint32(PATHFIND_NORMAL);
         st.LegIssuedMs = now;
+        st.LegWatch = false;
         ++st.Legs;
         // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk. Item 1069: a drop
         // hop is its two-segment spline (over the edge, then down), a point movement like the walk's surface legs.
@@ -1857,10 +1933,14 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         {
             Movement::PointsArray dropPath = plan.DropPath;
             if (BotDoorRows::CutBotMove(bot, dropPath, "nav_link_drop") != 2)
+            {
+                // Item 1152: no segment the core's spline check refuses.
+                DropShortSegments(dropPath);
                 motion->LaunchMoveSpline([dropPath](Movement::MoveSplineInit& init)
                 {
                     init.MovebyPath(dropPath);
                 }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+            }
         }
         else if (plan.Hop)
         {
@@ -2333,10 +2413,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             st.TurnDeg = 0;
             st.LegPathType = uint32(PATHFIND_NOT_USING_PATH);
             st.LegIssuedMs = now;
+            st.LegWatch = false;
             st.AirLeg = false;
             st.AirLand = false;
             ++st.Legs;
-            Movement::PointsArray const exitPath = plan.Path;
+            Movement::PointsArray exitPath = plan.Path;
+            DropShortSegments(exitPath);
             motion->LaunchMoveSpline([exitPath](Movement::MoveSplineInit& init)
             {
                 init.MovebyPath(exitPath);
@@ -2421,6 +2503,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     st.TurnDeg = turn;
     st.LegPathType = uint32(pathType);
     st.LegIssuedMs = now;
+    st.LegWatch = false;
+    st.LegFromX = bx;
+    st.LegFromY = by;
+    st.LegFromZ = bz;
     st.AirLeg = false;
     st.AirLand = false;
     ++st.Legs;
@@ -2475,11 +2561,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     // walk as before (MovePoint).
     uint32 surfaceAdded = 0;
     char const* surfaceLeg = "point";
-    // Item 1152 (diagnostic): the launched points' shortest segment the core's MoveSplineInitArgs::_checkPathLengths judges
-    // (path[1..], under 0.1 yd the launch is refused), the door cut's answer, and whether a spline runs after the launch call.
+    // Item 1152: the points the core's spline check would refuse (DropShortSegments) and the launched points' shortest
+    // segment after that, for the leg row.
+    uint32 segDropped = 0;
     float segMin = -1.0f;
-    uint32 segShort = 0;
-    int doorCut = -1;
     {
         Movement::PointsArray surface;
         // A cast that movement would break (a mount's cast time) holds the walk: MovePoint's generator waits for it
@@ -2487,6 +2572,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // interrupt the cast.
         if (bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting())
             surfaceLeg = "point_held";
+        // Item 1152: the last spline leg to this target did not run: the navmesh walk instead.
+        else if (st.DeadLegs)
+            surfaceLeg = "spline_dead";
         else if (legPath.size() >= 2)
         {
             surfaceAdded = BuildSurfacePath(bot->GetMap(), bot->GetPhaseShift(), legPath, surface);
@@ -2497,32 +2585,35 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             {
                 surface.front() = G3D::Vector3(bx, by, bz);
                 // Item 1160: the surface line ends before a closed door it would cross.
-                doorCut = BotDoorRows::CutBotMove(bot, surface, "surface");
-                for (size_t i = 1; i + 1 < surface.size(); ++i)
+                if (BotDoorRows::CutBotMove(bot, surface, "surface") != 2)
                 {
-                    float const seg = (surface[i + 1] - surface[i]).length();
-                    if (segMin < 0.0f || seg < segMin)
-                        segMin = seg;
-                    if (seg * seg < 0.01f)
-                        ++segShort;
-                }
-                if (doorCut != 2)
+                    segDropped = DropShortSegments(surface);
+                    for (size_t i = 1; i + 1 < surface.size(); ++i)
+                    {
+                        float const seg = (surface[i + 1] - surface[i]).length();
+                        if (segMin < 0.0f || seg < segMin)
+                            segMin = seg;
+                    }
                     motion->LaunchMoveSpline([surface](Movement::MoveSplineInit& init)
                     {
                         init.MovebyPath(surface);
                     }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+                    st.LegWatch = true;
+                }
                 surfaceLeg = surfaceAdded ? "surface" : "path";
             }
             else
                 surfaceLeg = "surface_refused";
         }
-        if (!std::strcmp(surfaceLeg, "point") || !std::strcmp(surfaceLeg, "point_held") || !std::strcmp(surfaceLeg, "surface_refused"))
+        if (!std::strcmp(surfaceLeg, "point") || !std::strcmp(surfaceLeg, "point_held") || !std::strcmp(surfaceLeg, "surface_refused")
+            || !std::strcmp(surfaceLeg, "spline_dead"))
         {
             // Item 1070: a leg set aside from a teleport trigger whose surface line was refused is blocked (the walk
             // validator refused the detour; MovePoint's own path would cross the trigger).
-            if (avoidedTrigger && !std::strcmp(surfaceLeg, "surface_refused"))
+            if (avoidedTrigger && (!std::strcmp(surfaceLeg, "surface_refused") || !std::strcmp(surfaceLeg, "spline_dead")))
                 return triggerBlocked("detour_refused");
             motion->MovePoint(0, px, py, pz);
+            st.LegWatch = !std::strcmp(surfaceLeg, "spline_dead");
         }
     }
 
@@ -2547,11 +2638,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             .Str("walk_tries", walkTries).Str("far_plan", farPlan).Real("end_to_dst", endToDst).Str("tries", tries)
             .Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying())
             .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING))
-            .Real("seg_min", segMin).UInt("seg_short", segShort).Int("door_cut", doorCut)
-            .Bool("point_was_running", pointRunning).Bool("same_target", sameTarget)
-            .Bool("spline_launched", !bot->movespline->Finalized())
-            .UInt("active_mgen", uint32(motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
-            .Bool("mounted", bot->IsMounted()).Bool("casting", bot->HasUnitState(UNIT_STATE_CASTING)).Emit();
+            .UInt("seg_dropped", segDropped).Real("seg_min", segMin).UInt("dead_legs", st.DeadLegs).Emit();
 
     if (issue)
     {
