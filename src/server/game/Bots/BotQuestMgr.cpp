@@ -3465,6 +3465,10 @@ namespace
     bool GameObjectScriptCreditsQuest(uint32 entry)
     {
         static std::unordered_map<uint32, bool> cache;
+        // Bots update on the map threads: the lock covers the lookup and the fill,
+        // as GetItemSourceGameObjects' cache does.
+        static std::mutex cacheMutex;
+        std::lock_guard<std::mutex> lock(cacheMutex);
         auto const it = cache.find(entry);
         if (it != cache.end())
             return it->second;
