@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=84 AND quest=86848" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=84 AND quest=89012" == 1
+db world "SELECT COUNT(*) FROM spell_target_position WHERE ID=1235253 AND EffectIndex=1 AND MapID=2858 AND ABS(PositionX-11464.6)<0.05 AND ABS(PositionY+4371.4)<0.05 AND ABS(PositionZ-48.34)<0.05" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_17_01_world_i1091_quel_danas_stage_c.sql' AND hash='6408747BED8F49A8074EDF3A654E866D2D3C65E9'" == 1
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE src_line IN ('overlay:2','overlay:3') AND kind=1 AND db_ref_type=2 AND src_map=2858 AND db_ref_id IN (540373,540376)" == 2
+db "SELECT COUNT(*) FROM bot_travel_edge" == 3784
