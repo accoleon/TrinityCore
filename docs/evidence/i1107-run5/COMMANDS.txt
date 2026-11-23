@@ -1,0 +1,5 @@
+# item 1107 run 5. Roster: 25 bots created with .bots create (human; 5 warriors, 5 priests, 5 mages, 5 rogues, 5 hunters), `character level <n> 18`, `bots chromietime <n> cata`.
+# Staging keys in the slice's bots.conf: Bot.AutoLogin.Min/Max 25, QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5.
+# Start state: bots logged out, teleported (parked) to map 0 (-8913 554 94), ./stack.sh party <25 names> --no-wait, docker restart wow-slice-i1107-worldserver; no row on map 33.
+python3 -I docs/evidence/i1107-run5/acceptance.py <window>      # acceptance-*.txt (run 1160-run12 script, unchanged)
+python3 -I docs/evidence/i1107-run5/legruns.py <window> <entry>  # legruns-*.txt
