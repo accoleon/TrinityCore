@@ -1,0 +1,23 @@
+$ dev-tools/nav-links/bin/nav-links --links docs/evidence/i1160-run10/nav-link-candidate.json --mmaps /home/accoleon/wowmidnight/data/mmaps --report
+nav-links report mode: 1 link pair(s), cap 74 polygons, tolerance 7y, mmaps /home/accoleon/wowmidnight/data/mmaps
+nothing was written: no DB, no file, no mmap change
+
+map   33  NEEDED_OVER_CAP INCOMPLETE       Shadowfang Keep loft ramp: from the loft down to the upper hallway on the Zygor guide's step-15 route to Lord Walden; the default navmesh splits the ramp between polygons 3,2#2981 and 3,2#2987 (item 1160)
+    from (  -120.350,  2174.590,   112.690) -> tile(3,2)#2980 dheight 0.019
+    to   (  -104.800,  2168.370,   105.160) -> tile(3,2)#3142 dheight 0.566
+    no corridor within 74 polygons (271 polygons explored); the core would truncate here
+
+summary: NEEDED_OVER_CAP=1
+cost: tiles loaded 2, portal edges unresolved 0, portal edges matched by fallback direction 0
+
+$ (same, --mmaps stacks/active/slice-i1160/data/mmaps: the slice data clone, md5-equal to data/mmaps for map 33)
+nav-links report mode: 1 link pair(s), cap 74 polygons, tolerance 7y, mmaps stacks/active/slice-i1160/data/mmaps
+nothing was written: no DB, no file, no mmap change
+
+map   33  NEEDED_OVER_CAP INCOMPLETE       Shadowfang Keep loft ramp: from the loft down to the upper hallway on the Zygor guide's step-15 route to Lord Walden; the default navmesh splits the ramp between polygons 3,2#2981 and 3,2#2987 (item 1160)
+    from (  -120.350,  2174.590,   112.690) -> tile(3,2)#2980 dheight 0.019
+    to   (  -104.800,  2168.370,   105.160) -> tile(3,2)#3142 dheight 0.566
+    no corridor within 74 polygons (271 polygons explored); the core would truncate here
+
+summary: NEEDED_OVER_CAP=1
+cost: tiles loaded 2, portal edges unresolved 0, portal edges matched by fallback direction 0
