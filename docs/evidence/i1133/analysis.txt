@@ -1,0 +1,27 @@
+Party-0-000000000002: godfrey_kill=yes pulls=42 walk_clear=13 pack median 2 linked median 2 linked_puller_pool median 1 | pack1 6 followed-by-engaged(pack>=2) 0 | attackers median 1 (windows 39) | deaths 0 wipes 0
+   pack1 pull NOT pack<linked_puller_pool: pull_n 9 Mindless Horror pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 10 Haunted Servitor pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 17 Baron Silverlaine pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 19 Spitebone Skeleton pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 24 Spitebone Skeleton pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 42 Lord Godfrey pack 1 linked 1 linked_puller_pool 1
+Party-0-000000000003: godfrey_kill=yes pulls=35 walk_clear=13 pack median 5 linked median 5 linked_puller_pool median 1 | pack1 4 followed-by-engaged(pack>=2) 1 | attackers median 3 (windows 31) | deaths 0 wipes 0
+   pack1 pull NOT pack<linked_puller_pool: pull_n 8 Mindless Horror pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 10 Mindless Horror pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 34 Pustulant Monstrosity pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 35 Lord Godfrey pack 1 linked 1 linked_puller_pool 1
+Party-0-000000000004: godfrey_kill=yes pulls=35 walk_clear=17 pack median 3 linked median 3 linked_puller_pool median 1 | pack1 5 followed-by-engaged(pack>=2) 1 | attackers median 2 (windows 33) | deaths 1 wipes 0
+   pack1 pull NOT pack<linked_puller_pool: pull_n 6 Mindless Horror pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 15 Baron Silverlaine pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 17 Spitebone Skeleton pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 27 Spitebone Guardian pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 35 Lord Godfrey pack 1 linked 1 linked_puller_pool 1
+Party-0-000000000006: godfrey_kill=yes pulls=36 walk_clear=20 pack median 3.0 linked median 3.0 linked_puller_pool median 1.0 | pack1 7 followed-by-engaged(pack>=2) 1 | attackers median 3.0 (windows 36) | deaths 0 wipes 0
+   pack1 pull NOT pack<linked_puller_pool: pull_n 7 Mindless Horror pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 8 Mindless Horror pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 9 Haunted Servitor pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 13 Baron Silverlaine pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 16 Spitebone Skeleton pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 18 Commander Springvale pack 1 linked 1 linked_puller_pool 1
+   pack1 pull NOT pack<linked_puller_pool: pull_n 35 Pustulant Monstrosity pack 1 linked 1 linked_puller_pool 1
+POOLED walk_clear pulls 63 pack median 3 linked median 3 | pack-1 pulls 22 followed by engaged pack>=2: 3 | attackers median 2 worst 7 | wipes 0
