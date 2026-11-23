@@ -600,8 +600,11 @@ void BotPoolMgr::Reconcile()
         }
         else if (sBotMgr->IsBotLoggedIn(guid))
         {
-            // Max is a hard cap: a bot beyond it is logged out (Max was lowered,
-            // or an operator logged in a higher-guid bot by hand).
+            // Max is a hard cap: a bot beyond it is logged out (Max was lowered). A bot a GM
+            // logged in by name this session (`.bots login`) is outside the cap: it stays
+            // online until `.bots logout`, and it neither pushes another bot out nor brings one up.
+            if (sBotMgr->IsGmLoginHeld(guid))
+                continue;
             sBotMgr->LogoutBot(guid, "over_max", "framework");
         }
     }
