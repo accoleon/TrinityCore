@@ -23,13 +23,13 @@
 -- 1 link row(s):
 --
 --   map   rollup           verdict         polys   length  link
---     33  NEEDED_OVER_CAP INCOMPLETE        271    0.0y  Shadowfang Keep loft ramp: from the loft down to the upper hallway on the Zygor guide's step-15 route to Lord Walden; the default navmesh splits the ramp between polygons 3,2#2981 and 3,2#2987 (item 1160)
+--     33  NEEDED_OVER_CAP INCOMPLETE        271    0.0y  Shadowfang Keep loft ramp: from the loft down to the upper hallway on the Zygor guide's step-15 route to Lord Walden; the default navmesh splits the ramp: mouths on polygons 3,2#2980 and 3,2#3142, no corridor within the cap (item 1160)
 --
 
 INSERT INTO `bot_nav_link`
   (`map_id`, `from_x`, `from_y`, `from_z`, `to_x`, `to_y`, `to_z`, `radius`, `bidirectional`, `kind`, `comment`, `verified`, `created_by`)
 VALUES
-  (33, -120.35, 2174.59, 112.69, -104.8, 2168.37, 105.16, 3, 1, 'walk', 'Shadowfang Keep loft ramp: from the loft down to the upper hallway on the Zygor guide''s step-15 route to Lord Walden; the default navmesh splits the ramp between polygons 3,2#2981 and 3,2#2987 (item 1160)', 1, 'slice-i1160')
+  (33, -120.35, 2174.59, 112.69, -104.8, 2168.37, 105.16, 3, 1, 'walk', 'Shadowfang Keep loft ramp: from the loft down to the upper hallway on the Zygor guide''s step-15 route to Lord Walden; the default navmesh splits the ramp: mouths on polygons 3,2#2980 and 3,2#3142, no corridor within the cap (item 1160)', 1, 'slice-i1160')
 AS `new`
 ON DUPLICATE KEY UPDATE
   `radius` = `new`.`radius`,
