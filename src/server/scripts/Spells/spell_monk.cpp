@@ -1234,31 +1234,42 @@ std::pair<float, uint32> MistyCoalescenceBonus(Unit* caster)
     return { float(most->GetAmount()) * std::min(float(covered), full) / full, covered };
 }
 
-// Injured, alive members of the caster's group (the caster alone when it has no group) within `radius` of the caster, in a random
-// order.
-std::vector<Unit*> InjuredGroupMembersNear(Unit* caster, float radius)
+// Alive members of the caster's group (the caster alone when it has no group) within `radius` of the caster and in its line of
+// sight: the injured ones first, each part in a random order.
+std::vector<Unit*> GroupMembersNearInjuredFirst(Unit* caster, float radius, uint32* injuredCount)
 {
     std::vector<Unit*> injured;
+    std::vector<Unit*> healthy;
     for (Unit* member : MistweaverGroupMembers(caster))
-        if (!member->IsFullHealth() && caster->IsWithinDistInMap(member, radius) && caster->IsWithinLOSInMap(member))
-            injured.push_back(member);
+        if (caster->IsWithinDistInMap(member, radius) && caster->IsWithinLOSInMap(member))
+            (member->IsFullHealth() ? healthy : injured).push_back(member);
     Trinity::Containers::RandomShuffle(injured);
+    Trinity::Containers::RandomShuffle(healthy);
+    if (injuredCount)
+        *injuredCount = uint32(injured.size());
+    injured.insert(injured.end(), healthy.begin(), healthy.end());
     return injured;
 }
 
-// Casts Gust of Mists 191894 on up to `count` distinct injured group members within the Crane Style radius (446264 EFFECT_0,
-// radius index 23 = 40 yd).
+// Crane Style 446260: Gust of Mists 191894 on `count` distinct group members within the Crane Style radius (446264 EFFECT_0, radius
+// index 23 = 40 yd). The client text names allies, not injured allies: injured members are picked first and full-health members
+// fill the rest, as the core's smart heals do (Trinity::SelectRandomInjuredTargets).
 uint32 CastCraneStyleGusts(Unit* caster, uint32 count, uint32 bySpell)
 {
     float const radius = sSpellMgr->AssertSpellInfo(SPELL_MONK_CRANE_STYLE_AREA, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcRadius(caster).Max;
-    std::vector<Unit*> injured = InjuredGroupMembersNear(caster, radius);
-    if (injured.size() > count)
-        injured.resize(count);
-    for (Unit* target : injured)
+    uint32 injured = 0;
+    std::vector<Unit*> targets = GroupMembersNearInjuredFirst(caster, radius, &injured);
+    if (targets.size() > count)
+        targets.resize(count);
+    std::string names;
+    for (Unit* target : targets)
+    {
         caster->CastSpell(target, SPELL_MONK_GUST_OF_MISTS_HEAL, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
-    TC_LOG_INFO("spells.cast", "MonkMistweaver: Crane Style 446260 of {} after {}: Gust of Mists 191894 on {} of {} wanted", caster->GetName(),
-        bySpell, injured.size(), count);
-    return uint32(injured.size());
+        names += (names.empty() ? "" : ",") + target->GetName();
+    }
+    TC_LOG_INFO("spells.cast", "MonkMistweaver: Crane Style 446260 of {} after {}: Gust of Mists 191894 on {} of {} wanted ({} injured in range) [{}]",
+        caster->GetName(), bySpell, targets.size(), count, injured, names);
+    return uint32(targets.size());
 }
 }
 
@@ -1744,10 +1755,18 @@ class spell_monk_teachings_of_the_monastery : public AuraScript
             }
         }
 
-        bool const onCooldown = monk->GetSpellHistory()->HasCooldown(SPELL_MONK_RISING_SUN_KICK);
+        // Rising Sun Kick recovers through its charge category (SpellCategories ChargeCategory 1518: 1 charge, 10 s).
+        SpellHistory* history = monk->GetSpellHistory();
+        uint32 const chargeCategory = sSpellMgr->AssertSpellInfo(SPELL_MONK_RISING_SUN_KICK, DIFFICULTY_NONE)->ChargeCategoryId;
+        bool const onCooldown = history->HasCooldown(SPELL_MONK_RISING_SUN_KICK)
+            || (chargeCategory && history->GetCharges(chargeCategory) < history->GetMaxCharges(chargeCategory));
         bool const reset = roll_chance(aurEff->GetAmount());
         if (reset && onCooldown)
-            monk->GetSpellHistory()->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
+        {
+            history->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
+            if (chargeCategory)
+                history->ResetCharges(chargeCategory);
+        }
         TC_LOG_INFO("spells.cast", "MonkMistweaver: Teachings of the Monastery 116645 of {} Blackout Kick {} impact on {}: reset roll {} ({}%), Rising Sun Kick {}",
             monk->GetName(), spellId, victim->GetName(), reset ? "hit" : "miss", aurEff->GetAmountAsInt(),
             !onCooldown ? "ready" : reset ? "cooldown reset" : "on cooldown");
@@ -1806,8 +1825,9 @@ class spell_monk_ancient_teachings : public AuraScript
 
 // 388024 - Ancient Teachings, 389325 - Way of the Crane
 // Both heal TARGET_UNIT_SRC_AREA_ALLY around the monk (radius index 23 = 40 yd) for the amount the proc passes in EFFECT_0's base
-// points (SPELL_ATTR3_IGNORE_CASTER_MODIFIERS: it is already a share of the damage dealt). The heal goes to up to
-// SPELLVALUE_MAX_TARGETS injured members of the monk's group and is split evenly among them.
+// points (SPELL_ATTR3_IGNORE_CASTER_MODIFIERS: it is already a share of the damage dealt), split evenly among up to
+// SPELLVALUE_MAX_TARGETS members of the monk's group. Ancient Teachings heals "injured allies" only; Way of the Crane heals "nearby
+// allies": injured members first, full-health members fill the rest (Trinity::SelectRandomInjuredTargets).
 class spell_monk_damage_share_heal : public SpellScript
 {
     void FilterTargets(std::list<WorldObject*>& targets)
@@ -1815,15 +1835,19 @@ class spell_monk_damage_share_heal : public SpellScript
         Unit* caster = GetCaster();
         Player* player = caster->ToPlayer();
         bool const grouped = player && player->GetGroup();
-        targets.remove_if([caster, grouped](WorldObject const* object)
+        bool const injuredOnly = GetSpellInfo()->Id == SPELL_MONK_ANCIENT_TEACHINGS_HEAL;
+        targets.remove_if([caster, grouped, injuredOnly](WorldObject const* object)
         {
             Unit const* unit = object->ToUnit();
-            if (!unit || !unit->IsAlive() || unit->IsFullHealth())
+            if (!unit || !unit->IsAlive() || (injuredOnly && unit->IsFullHealth()))
                 return true;
             return grouped ? !unit->IsInRaidWith(caster) : unit != caster;
         });
         if (uint32 const maxTargets = GetSpellValue()->MaxAffectedTargets; maxTargets && targets.size() > maxTargets)
+        {
+            Trinity::SelectRandomInjuredTargets(targets, maxTargets, true, caster);
             Trinity::Containers::RandomResize(targets, maxTargets);
+        }
         _targets = uint32(targets.size());
     }
 
