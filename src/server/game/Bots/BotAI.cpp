@@ -5315,8 +5315,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // Item 1107: an escape already reached is held, not re-issued. The point generator ends on arrival, so a test on the
     // running generator alone re-issued the leg at the bot's own position on every tick for as long as the threat stayed
     // picked. A spot within the arrival radius of the previous order is the same order (the spot jitters between
-    // updates); a bot within the arrival radius of the spot (2D, same floor) has arrived and stands. The held spot stays
-    // only while IsEscapeSpotSafe passes above; an unsafe one is replaced by a new pick and moved to.
+    // updates); a bot within the arrival radius of the spot (2D; the escape spot carries no z of its own) has arrived
+    // and stands. The held spot stays only while IsEscapeSpotSafe passes above; an unsafe one is replaced by a new pick
+    // and moved to.
     constexpr float HAZARD_SPOT_ARRIVED_YD = 1.5f;
     bool const sameSpot = _hazardHasMove
         && std::hypot(_hazardMoveX - x, _hazardMoveY - y) < HAZARD_SPOT_ARRIVED_YD;
