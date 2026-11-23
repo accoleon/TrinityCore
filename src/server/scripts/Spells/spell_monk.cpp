@@ -1704,7 +1704,7 @@ class spell_monk_gust_of_mists_heal : public SpellScript
         return ValidateSpellEffect({ { SPELL_MONK_MASTERY_GUST_OF_MISTS, EFFECT_2 } });
     }
 
-    void CalcHealing(SpellEffectInfo const& effectInfo, Unit* /*victim*/, int32& /*healing*/, int32& flatMod, float& /*pctMod*/) const
+    void CalcMasteryHealing(SpellEffectInfo const& effectInfo, Unit* /*victim*/, int32& /*healing*/, int32& flatMod, float& /*pctMod*/) const
     {
         Unit* caster = GetCaster();
         AuraEffect const* mastery = caster->GetAuraEffect(SPELL_MONK_MASTERY_GUST_OF_MISTS, EFFECT_2);
@@ -1716,7 +1716,7 @@ class spell_monk_gust_of_mists_heal : public SpellScript
 
     void Register() override
     {
-        CalcHealing += SpellCalcHealingFn(spell_monk_gust_of_mists_heal::CalcHealing);
+        CalcHealing += SpellCalcHealingFn(spell_monk_gust_of_mists_heal::CalcMasteryHealing);
     }
 };
 
