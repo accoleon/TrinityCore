@@ -5312,18 +5312,30 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
     float const z = me->GetPositionZ();
 
-    // Don't reset an in-flight path to the same destination every tick.
-    bool const samePath = _hazardHasMove
-        && std::fabs(_hazardMoveX - x) < 0.5f
-        && std::fabs(_hazardMoveY - y) < 0.5f
+    // Item 1107: an escape already reached is held, not re-issued. The point generator ends on arrival, so a test on the
+    // running generator alone re-issued the leg at the bot's own position on every tick for as long as the threat stayed
+    // picked. A spot within the arrival radius of the previous order is the same order (the spot jitters between
+    // updates); a bot within the arrival radius of the spot (2D, same floor) has arrived and stands. The held spot stays
+    // only while IsEscapeSpotSafe passes above; an unsafe one is replaced by a new pick and moved to.
+    constexpr float HAZARD_SPOT_ARRIVED_YD = 1.5f;
+    bool const sameSpot = _hazardHasMove
+        && std::hypot(_hazardMoveX - x, _hazardMoveY - y) < HAZARD_SPOT_ARRIVED_YD;
+    bool const inFlight = sameSpot
         && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    bool const arrivedAtSpot = BotTravelMgr::InReach(me, x, y, z, HAZARD_SPOT_ARRIVED_YD);
 
-    if (!samePath)
+    if (!inFlight && !arrivedAtSpot)
     {
         _hazardHasMove = true;
         _hazardMoveX = x;
         _hazardMoveY = y;
         BotSteer::MoveTo(me, x, y, z, "hazard");
+    }
+    else if (!sameSpot)
+    {
+        _hazardHasMove = true;
+        _hazardMoveX = x;
+        _hazardMoveY = y;
     }
 
     return true;
