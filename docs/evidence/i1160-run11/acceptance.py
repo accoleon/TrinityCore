@@ -5,7 +5,10 @@ import sqlite3, sys, json, statistics, subprocess, collections
 W = sys.argv[1]
 BASE = '/home/accoleon/wowmidnight/stacks/evidence-archive-2026-11-21/docs/evidence/i1160-baseline'
 c = sqlite3.connect('file:' + W + '?mode=ro', uri=True)
-G = [r[0] for r in c.execute("select json_extract(payload,'$.group') from event where feature='run' and type='enter' and map=33 group by 1 order by min(t)")]
+# The staged finder parties: the groups whose first entry lies within 60 s of the first entry (a later re-queue of a
+# finished member forms a new group, which is not one of the staged five).
+_E0 = c.execute("select min(t) from event where feature='run' and type='enter' and map=33").fetchone()[0]
+G = [r[0] for r in c.execute("select json_extract(payload,'$.group') from event where feature='run' and type='enter' and map=33 group by 1 having min(t) <= ? order by 1", (_E0 + 60000,))]
 BOSSES = ['Baron Ashbury', 'Baron Silverlaine', 'Commander Springvale', 'Lord Walden', 'Lord Godfrey']
 SEAM_LINK = 10
 one = lambda sql, *a: c.execute(sql, a).fetchone()[0]

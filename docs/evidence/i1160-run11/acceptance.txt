@@ -1,0 +1,132 @@
+# python3 -I docs/evidence/i1160-run11/acceptance.py <archived window sqlite, md5 1356a84e770884961bdf512d5c3ccd32>
+== Party-0-000000000006 members Bailby,Gannet,Justus,Koby,Morlune entry 1795399280569
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 4.3, 'Baron Silverlaine': 9.9, 'Commander Springvale': 13.5, 'Lord Walden': 21.9, 'Lord Godfrey': 26.3}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 7, 6, 1, 3, 3] max 7 | per-pull creatures [0, 6, 0, 2, 6, 3, 3, 2] median 2.5 worst 6
+  (d) == Party-0-000000000006 members [86, 85, 79, 74, 84]
+         to Ashbury:   4.3 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 1537 (361/min) done 25360 (5962/min) heal 2043 | member fight ends {'won': 16}
+          whole run:  45.0 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 71036 (1579/min) done 137462 (3055/min) heal 79045 | member fight ends {'won': 192}
+  (e) Cell Door 224816 hold s [11.1, 15.3] max 15.3
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'hop'): 1, ('dungeon', 'crossed'): 1}
+  link 10 cross rows by member: [('Koby', 'crossed', 1), ('Koby', 'hop', 1)]
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 0.0 s (None)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 32.5 s (Bailby)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 0.6 s (Koby)
+  Combat.spacing.step_aside rows by phase: {'end': 147, 'flipped': 28, 'refused': 2, 'start': 150}
+  Combat.spacing.step_back rows with ledge_refused > 0: 3
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 10
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 2 bots 2 span s 0.6 | stranded_member wedge rows 0
+  run end [('finder_complete', 31.4)]
+== Party-0-000000000007 members Clayton,Haldane,Jonathan,Regis,Rodney entry 1795399280568
+  (a) boss kills, minutes from entry: {'Baron Ashbury': None, 'Baron Silverlaine': None, 'Commander Springvale': None, 'Lord Walden': None, 'Lord Godfrey': None}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 7, 5, 6, 1] max 7 | per-pull creatures [2, 5, 0, 1, 6, 4, 0] median 2 worst 6
+  (d) == Party-0-000000000007 members [89, 87, 80, 75, 88]
+         to Ashbury:  45.0 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 2817 (63/min) done 6693 (149/min) heal 2152 | member fight ends {'won': 26}
+  (e) Cell Door 224816 hold s [] max None
+  seam link 10 Travel.navlink.cross (via, result): {}
+  link 10 cross rows by member: []
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 0.0 s (None)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 0.0 s (None)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 0.0 s (None)
+  Combat.spacing.step_aside rows by phase: {'end': 13, 'flipped': 3, 'refused': 1, 'start': 12}
+  Combat.spacing.step_back rows with ledge_refused > 0: 0
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 0
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 0 bots 0 span s None | stranded_member wedge rows 0
+  run end []
+== Party-0-000000000008 members Barthilas,Clinton,Kaylan,Walton,Wymon entry 1795399280568
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 4.3, 'Baron Silverlaine': 11.1, 'Commander Springvale': 15.6, 'Lord Walden': 25.0, 'Lord Godfrey': 30.1}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [3, 4, 3, 1, 5, 2, 1, 3, 2, 1] max 5 | per-pull creatures [5, 4, 3, 0, 6, 2, 1, 3, 2, 0] median 2.5 worst 6
+  (d) == Party-0-000000000008 members [92, 90, 81, 76, 91]
+         to Ashbury:   4.3 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 3435 (806/min) done 31686 (7439/min) heal 2606 | member fight ends {'won': 52}
+          whole run:  45.0 min | deaths 1 wipes 0 attackers-at-death [6] killers {'Corpse Eater': 1}
+                     damage taken 98292 (2185/min) done 171910 (3821/min) heal 74409 | member fight ends {'won': 309, 'died': 1}
+  (e) Cell Door 224816 hold s [8.6] max 8.6
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'hop'): 2, ('dungeon', 'crossed'): 2}
+  link 10 cross rows by member: [('Barthilas', 'crossed', 1), ('Barthilas', 'hop', 1), ('Kaylan', 'crossed', 1), ('Kaylan', 'hop', 1)]
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 0.6 s (Walton)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 32.5 s (Clinton)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 15.8 s (Barthilas)
+  Combat.spacing.step_aside rows by phase: {'end': 136, 'flipped': 32, 'refused': 3, 'start': 138}
+  Combat.spacing.step_back rows with ledge_refused > 0: 6
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 22
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 42 bots 3 span s 14.2 | stranded_member wedge rows 0
+  run end [('finder_complete', 35.1)]
+== Party-0-000000000009 members Caleb,Daician,Daniel,Nelson,Tanner entry 1795399280568
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 3.7, 'Baron Silverlaine': 9.0, 'Commander Springvale': 12.7, 'Lord Walden': 21.9, 'Lord Godfrey': 26.9}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 1, 1, 1, 3, 2, 1] max 5 | per-pull creatures [0, 6, 4, 1, 4, 3, 3, 2, 0] median 3 worst 6
+  (d) == Party-0-000000000009 members [95, 93, 82, 77, 94]
+         to Ashbury:   3.7 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 1030 (279/min) done 31344 (8503/min) heal 0 | member fight ends {'won': 28}
+          whole run:  45.0 min | deaths 1 wipes 0 attackers-at-death [7] killers {'Mindless Horror': 1}
+                     damage taken 109213 (2427/min) done 134011 (2978/min) heal 106445 | member fight ends {'won': 201, 'died': 1}
+  (e) Cell Door 224816 hold s [10.8, 10.8] max 10.8
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'hop'): 1, ('dungeon', 'crossed'): 1}
+  link 10 cross rows by member: [('Daniel', 'crossed', 1), ('Daniel', 'hop', 1)]
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 16.2 s (Caleb)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 0.0 s (None)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 0.8 s (Daniel)
+  Combat.spacing.step_aside rows by phase: {'end': 173, 'flipped': 131, 'refused': 9, 'start': 176}
+  Combat.spacing.step_back rows with ledge_refused > 0: 7
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 9
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 192 bots 5 span s 177.1 | stranded_member wedge rows 0
+  run end [('finder_complete', 32.0)]
+== Party-0-00000000000A members Dallin,Elgar,Keifer,Lars,Sebastian entry 1795399280574
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 3.2, 'Baron Silverlaine': 8.8, 'Commander Springvale': 12.3, 'Lord Walden': 29.6, 'Lord Godfrey': 34.4}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 1, 1, 5, 3, 2, 1] max 5 | per-pull creatures [0, 7, 0, 1, 5, 5, 4, 2, 0] median 2 worst 7
+  (d) == Party-0-00000000000A members [98, 96, 83, 78, 97]
+         to Ashbury:   3.2 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 7349 (2310/min) done 73752 (23180/min) heal 15613 | member fight ends {'won': 47}
+          whole run:  45.0 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 152176 (3383/min) done 357837 (7954/min) heal 250867 | member fight ends {'won': 222}
+  (e) Cell Door 224816 hold s [10.0] max 10.0
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'hop'): 1, ('dungeon', 'crossed'): 1}
+  link 10 cross rows by member: [('Elgar', 'crossed', 1), ('Elgar', 'hop', 1)]
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 98.2 s (Elgar)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 2.8 s (Lars)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 0.5 s (Elgar)
+  Combat.spacing.step_aside rows by phase: {'end': 232, 'flipped': 72, 'refused': 8, 'start': 236}
+  Combat.spacing.step_back rows with ledge_refused > 0: 1
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 14
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 179 bots 3 span s 111.3 | stranded_member wedge rows 0
+  run end [('finder_complete', 39.5)]
+== pooled per-pull before Ashbury: n 43 median 2 worst 7
+Movement.snap.lift rows 0 over 45.0 min = 0.0/min
+Movement.z.jump rows 2901 over 45.0 min = 64.5/min
+snap.lift rows where the snapped z rose above both spline + 1.5 and current + 0.05 (the rule's bound broken): rows 0 bots 0
+snap.lift rows with lift > 2.5 (bot z above its spline by more than 2.5 yd), by rounded spot:
+z.jump rows by rounded spot (top 15):
+  at (-167.0, 2176.0) rows 495 bots 1 z 103.22..105.86
+  at (-177.0, 2182.0) rows 236 bots 2 z 97.07..99.14
+  at (-161.0, 2176.0) rows 141 bots 1 z 103.72..105.82
+  at (-131.0, 2189.0) rows 125 bots 2 z 113.13..115.2
+  at (-179.0, 2181.0) rows 103 bots 2 z 97.7..100.11
+  at (-150.0, 2185.0) rows 100 bots 1 z 106.34..108.41
+  at (-133.0, 2190.0) rows 91 bots 2 z 113.13..115.81
+  at (-130.0, 2189.0) rows 77 bots 2 z 113.13..115.19
+  at (-181.0, 2185.0) rows 76 bots 5 z 97.99..103.44
+  at (-135.0, 2161.0) rows 72 bots 1 z 94.04..96.12
+  at (-183.0, 2182.0) rows 56 bots 1 z 98.06..100.12
+  at (-166.0, 2176.0) rows 56 bots 1 z 103.14..105.27
+  at (-183.0, 2181.0) rows 55 bots 1 z 98.06..100.12
+  at (-132.0, 2190.0) rows 52 bots 2 z 113.13..116.88
+  at (-162.0, 2176.0) rows 48 bots 2 z 99.88..105.8
+z.jump rows with dz > 2.5 (up), by rounded spot:
+  at (-133.0, 2190.0) rows 37 bots 1 max dz 2.68 z 115.64..115.81 falling 0
+  at (-228.0, 2141.0) rows 4 bots 4 max dz 2.84 z 96.59..96.62 falling 0
+  at (-159.0, 2183.0) rows 2 bots 1 max dz 2.56 z 105.22..105.28 falling 0
+  at (-135.0, 2175.0) rows 1 bots 1 max dz 2.56 z 94.69..94.69 falling 0
+  at (-135.0, 2184.0) rows 1 bots 1 max dz 3.34 z 116.47..116.47 falling 0
+  at (-132.0, 2190.0) rows 1 bots 1 max dz 3.54 z 116.67..116.67 falling 0
