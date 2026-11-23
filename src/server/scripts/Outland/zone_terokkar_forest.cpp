@@ -22,6 +22,7 @@
 #include "Map.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
+#include "SpellMgr.h"
 #include "SpellScript.h"
 
 /*######
@@ -322,6 +323,13 @@ class spell_terokkar_translocation_firewing_point : public SpellScript
 
     void HandleScript(SpellEffIndex /*effIndex*/)
     {
+        // Silvermoon's Translocation Portal 540373 (map 2858) casts Translocate 1235253, whose effect 0 force-casts
+        // 29129 and whose effect 1 is its own teleport: the Firewing Point tower teleport (map 530) applies only to a
+        // caster already on the map it lands on.
+        if (SpellTargetPosition const* dest = sSpellMgr->GetSpellTargetPosition(_triggeredSpellId, EFFECT_0);
+            dest && dest->GetMapId() != GetHitUnit()->GetMapId())
+            return;
+
         GetHitUnit()->CastSpell(GetHitUnit(), _triggeredSpellId);
     }
 
