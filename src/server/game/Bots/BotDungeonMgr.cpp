@@ -2317,9 +2317,9 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     if (auto const held = _navApproach.find(bot->GetGUID()); held != _navApproach.end())
     {
         NavApproach const& a = held->second;
+        // The point in 2D: the walk's floor read (GuideStepZ) of one guide point can change with where the bot stands.
         bool const sameTarget = std::fabs(a.Tx - tx) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
-            && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
-            && std::fabs(a.Tz - tz) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS;
+            && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS;
         float const toMouth = bot->GetExactDist(a.Nx, a.Ny, a.Nz);
         if (sameTarget && now < a.UntilMs && toMouth > a.Radius)
         {
@@ -2612,6 +2612,15 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     hop.Ny = nearY;
     hop.Nz = nearZ;
     _navHops[bot->GetGUID()] = hop;
+
+    // Item 1160: a near-mouth approach that led here ends with the hop.
+    if (auto const held = _navApproach.find(bot->GetGUID()); held != _navApproach.end())
+    {
+        BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", held->second.LinkId)
+            .Str("result", held->second.LinkId == chosen->Id ? "crossing" : "crossing_other").Str("reason", reason ? reason : "")
+            .Real("to_mouth", bot->GetExactDist(held->second.Nx, held->second.Ny, held->second.Nz)).Emit();
+        _navApproach.erase(held);
+    }
 
     BotEvent("Travel", "navlink", "cross").Bot(bot).Str("via", "dungeon").UInt("link", chosen->Id).Str("kind", chosen->Kind)
         .Str("result", "hop").Str("reason", hop.Reason)
