@@ -1,0 +1,89 @@
+# Item 1147 acceptance on build aecc1351b9 (slice-i1147), generated 2026-11-23 12:33:56 PST
+== outdoor pass A (spot 2: -11090.0, 545.0) | Yves | 12:26:52 .. 12:27:01 PST
+5740 | 12:26:52.343 | Guide.step.walk_out | (-11090.0, 545.0, 33.0) | passed row 115 prev_indoor_column=1 next_indoor_column=0 bot_indoors=0 bot_indoor_column=0 row_dist=44.5
+5746 | 12:26:52.844 | Guide.step.walk_in | (-11090.0, 545.0, 33.0) | walk_out_row row 115
+5747 | 12:26:52.844 | Guide.step.walk_out | (-11090.0, 545.0, 33.0) | no_trip row 115
+5748 | 12:26:52.844 | Guide.step.done | (-11090.0, 545.0, 33.0) | step 116 ms 501
+5752 | 12:26:53.094 | Guide.step.walk_in | (-11090.0, 545.0, 33.0) | walk_out_row row 115
+5826 | 12:26:58.128 | Travel.flight.walk_line | (-11086.7, 556.3, 35.6) | hostiles 1: 834 spawn 274518 at 9.2 yd
+5827 | 12:26:58.128 | Travel.flight.leg | (-11086.7, 556.3, 35.6) | launched 82 yd to (-11042.1, 625.1)
+5878 | 12:27:00.872 | Travel.flight.leg | (-11042.1, 625.1, 36.9) | landed 0 yd to (-11042.1, 625.1)
+5882 | 12:27:00.892 | Guide.step.done | (-11042.1, 625.1, 36.9) | step 117 ms 7798
+-- travel plans / steer legs toward the door point (-11128.0, 568.1) after step 115 was passed or done:
+0
+== outdoor pass B (spot 1: -11106.6, 551.8; Mercenary engaged at the spot) | Phillip | 12:27:03 .. 12:27:39 PST
+5914 | 12:27:03.189 | Guide.step.walk_out | (-11106.6, 551.8, 33.9) | passed row 115 prev_indoor_column=1 next_indoor_column=0 bot_indoors=0 bot_indoor_column=0 row_dist=26.9
+5917 | 12:27:03.390 | Combat.rotation.engage | (-11106.6, 551.8, 33.9) | 42656 Creature-0-1-0-0-42656-000000001D bot at 10.8 yd
+6199 | 12:27:32.374 | Guide.step.walk_in | (-11020.6, 487.1, 21.3) | walk_out_row row 115
+6200 | 12:27:32.374 | Guide.step.walk_out | (-11020.6, 487.1, 21.3) | no_trip row 115
+6201 | 12:27:32.375 | Guide.step.done | (-11020.6, 487.1, 21.3) | step 116 ms 32709
+6204 | 12:27:32.625 | Guide.step.walk_in | (-11020.9, 485.8, 21.7) | walk_out_row row 115
+6208 | 12:27:32.625 | Travel.executor.mount | (-11020.9, 485.8, 21.7) | mounted=1 mount 12 s beats walk 18 s over 141 yd (spell 130092, casting)
+6213 | 12:27:34.134 | Travel.flight.walk_line | (-11020.9, 485.8, 21.7) | hostiles 2: 833 spawn 274303 at 5.8 yd, 834 spawn 274518 at 15.5 yd
+6214 | 12:27:34.134 | Travel.flight.leg | (-11020.9, 485.8, 21.7) | launched 141 yd to (-11042.1, 625.1)
+6217 | 12:27:38.250 | Travel.flight.leg | (-11042.1, 625.1, 36.9) | landed 0 yd to (-11042.1, 625.1)
+6221 | 12:27:38.410 | Guide.step.done | (-11042.1, 625.1, 36.9) | step 117 ms 5785
+6227 | 12:27:38.662 | Travel.flight.leg | (-11042.1, 625.1, 36.9) | launched 681 yd to (-10504.7, 1042.9)
+-- travel plans / steer legs toward the door point (-11128.0, 568.1) after step 115 was passed or done:
+0
+== outdoor pass C (spot 2: -11090.0, 545.0) | Phillip | 12:28:36 .. 12:28:46 PST
+6624 | 12:28:36.249 | Guide.step.walk_out | (-11090.0, 545.0, 33.0) | passed row 115 prev_indoor_column=1 next_indoor_column=0 bot_indoors=0 bot_indoor_column=0 row_dist=44.5
+6629 | 12:28:36.249 | Guide.step.walk_in | (-11090.0, 545.0, 33.0) | walk_out_row row 115
+6630 | 12:28:36.249 | Guide.step.walk_out | (-11090.0, 545.0, 33.0) | no_trip row 115
+6631 | 12:28:36.249 | Guide.step.done | (-11090.0, 545.0, 33.0) | step 116 ms 0
+6634 | 12:28:36.502 | Guide.step.walk_in | (-11090.0, 545.0, 33.0) | walk_out_row row 115
+6673 | 12:28:42.536 | Travel.flight.walk_line | (-11086.7, 556.3, 35.6) | hostiles 1: 834 spawn 274518 at 9.2 yd
+6674 | 12:28:42.536 | Travel.flight.leg | (-11086.7, 556.3, 35.6) | launched 82 yd to (-11042.1, 625.1)
+6676 | 12:28:45.287 | Travel.flight.leg | (-11042.1, 625.1, 36.9) | landed 0 yd to (-11042.1, 625.1)
+6680 | 12:28:45.299 | Guide.step.done | (-11042.1, 625.1, 36.9) | step 117 ms 8797
+6686 | 12:28:45.549 | Travel.flight.leg | (-11042.1, 625.1, 36.9) | launched 681 yd to (-10504.7, 1042.9)
+-- travel plans / steer legs toward the door point (-11128.0, 568.1) after step 115 was passed or done:
+0
+== inside pass D (top floor; aura 79528 removed) | Yves | 12:28:25 .. 12:30:40 PST
+6688 | 12:28:47.464 | Combat.rotation.engage | (-11149.5, 553.0, 39.0) | 42656 Creature-0-1-0-0-42656-000000001F attacked at 8.4 yd
+7234 | 12:30:00.603 | Guide.step.done | (-11132.2, 560.8, 36.0) | step 115 ms 101403
+7237 | 12:30:00.862 | Guide.step.walk_in | (-11131.3, 562.4, 36.0) | walk_out_row row 115
+7238 | 12:30:00.862 | Guide.step.walk_out | (-11131.3, 562.4, 36.0) | no_trip row 115
+7239 | 12:30:00.862 | Guide.step.done | (-11131.3, 562.4, 36.0) | step 116 ms 0
+7245 | 12:30:01.114 | Guide.step.walk_in | (-11130.4, 563.9, 36.0) | walk_out_row row 115
+7249 | 12:30:01.114 | Travel.executor.mount | (-11130.4, 563.9, 36.0) | mounted=0 indoors (area 5289): no mount
+7253 | 12:30:01.465 | Combat.rotation.engage | (-11128.7, 565.7, 36.0) | 42656 Creature-0-1-0-0-42656-000000000D attacked at 6.2 yd
+7679 | 12:30:33.777 | Combat.death.died | (-11022.2, 599.9, 30.1) | killer 833 Coyote Packleader
+7748 | 12:30:39.293 | Guide.step.done | (-11038.2, 619.9, 36.9) | step 117 ms 38180
+-- travel plans / steer legs toward the door point (-11128.0, 568.1) after step 115 was passed or done:
+0
+== inside pass E (top floor; the bot's own Potion of Shrouding kept) | Yves | 12:32:07 .. 12:32:45 PST
+8419 | 12:32:38.259 | Guide.step.done | (-11133.9, 560.3, 36.0) | step 115 ms 35964
+8422 | 12:32:38.510 | Guide.step.walk_in | (-11132.8, 561.7, 36.0) | walk_out_row row 115
+8423 | 12:32:38.510 | Guide.step.walk_out | (-11132.8, 561.7, 36.0) | no_trip row 115
+8424 | 12:32:38.510 | Guide.step.done | (-11132.8, 561.7, 36.0) | step 116 ms 0
+8431 | 12:32:38.762 | Guide.step.walk_in | (-11131.7, 563.2, 36.0) | walk_out_row row 115
+8435 | 12:32:38.762 | Travel.executor.mount | (-11131.7, 563.2, 36.0) | mounted=0 indoors (area 5289): no mount
+8457 | 12:32:39.775 | Travel.executor.mount | (-11126.5, 567.9, 35.9) | mounted=1 mount 11 s beats walk 15 s over 102 yd (spell 130092, casting)
+8463 | 12:32:41.283 | Travel.flight.walk_line | (-11126.5, 567.9, 35.9) | hostiles 4: 42656 spawn 274396 at 2.3 yd, 42656 spawn 274301 at 3.0 yd, 42656 spawn 274391 at 9.6 yd, 42656 spawn 274395 at 10.8 yd
+8464 | 12:32:41.283 | Travel.flight.leg | (-11126.5, 567.9, 35.9) | launched 102 yd to (-11042.1, 625.1)
+8474 | 12:32:44.328 | Travel.flight.leg | (-11042.1, 625.1, 36.9) | landed 0 yd to (-11042.1, 625.1)
+8478 | 12:32:44.552 | Guide.step.done | (-11042.1, 625.1, 36.9) | step 117 ms 5790
+8489 | 12:32:44.804 | Travel.flight.leg | (-11042.1, 625.1, 36.9) | launched 681 yd to (-10504.7, 1042.9)
+-- travel plans / steer legs toward the door point (-11128.0, 568.1) after step 115 was passed or done:
+0
+== inside pass F (top floor; the bot's own Potion of Shrouding kept) | Phillip | 12:32:16 .. 12:32:45 PST
+8425 | 12:32:38.762 | Guide.step.done | (-11133.0, 561.5, 36.0) | step 115 ms 26680
+8441 | 12:32:39.014 | Guide.step.walk_in | (-11131.8, 563.1, 36.0) | walk_out_row row 115
+8442 | 12:32:39.014 | Guide.step.walk_out | (-11131.8, 563.1, 36.0) | no_trip row 115
+8443 | 12:32:39.014 | Guide.step.done | (-11131.8, 563.1, 36.0) | step 116 ms 0
+8446 | 12:32:39.265 | Guide.step.walk_in | (-11130.5, 564.7, 36.0) | walk_out_row row 115
+8450 | 12:32:39.265 | Travel.executor.mount | (-11130.5, 564.7, 36.0) | mounted=0 indoors (area 5289): no mount
+8460 | 12:32:40.025 | Travel.executor.mount | (-11125.9, 568.8, 35.9) | mounted=1 mount 9 s beats walk 13 s over 101 yd (spell 130092, casting)
+8472 | 12:32:41.535 | Travel.flight.walk_line | (-11125.9, 568.8, 35.9) | hostiles 4: 42656 spawn 274396 at 2.0 yd, 42656 spawn 274301 at 2.5 yd, 42656 spawn 274391 at 9.3 yd, 42656 spawn 274395 at 11.3 yd
+8473 | 12:32:41.535 | Travel.flight.leg | (-11125.9, 568.8, 35.9) | launched 101 yd to (-11042.1, 625.1)
+8479 | 12:32:44.561 | Travel.flight.leg | (-11042.1, 625.1, 36.9) | landed 0 yd to (-11042.1, 625.1)
+8483 | 12:32:44.804 | Guide.step.done | (-11042.1, 625.1, 36.9) | step 117 ms 5539
+-- travel plans / steer legs toward the door point (-11128.0, 568.1) after step 115 was passed or done:
+0
+== Guide.step.failed step_kills_bot / any death by 42656, whole run (12:23:00 .. now)
+3182 | 12:23:00.684 | Phillip | Guide.step.failed | {"guide":"Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)","step":0,"zygor_step":1,"action":"acce
+4159 | 12:24:09.748 | Yves | Combat.death.died | {"cause":"creature","env_type":0,"killer_entry":42656,"killer_guid":"Creature-0-1-0-0-42656-0000000B07","killer_name":"Mercenary","killer_level":30,"killer_raw_
+4264 | 12:24:28.423 | Yves | Combat.death.died | {"cause":"creature","env_type":0,"killer_entry":42656,"killer_guid":"Creature-0-1-0-0-42656-0000000AF6","killer_name":"Mercenary","killer_level":30,"killer_raw_
+5632 | 12:26:40.801 | Phillip | Combat.death.died | {"cause":"creature","env_type":0,"killer_entry":42656,"killer_guid":"Creature-0-1-0-0-42656-000000001D","killer_name":"Mercenary","killer_level":30,"killer_raw_
+(end; empty above = none)
