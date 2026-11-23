@@ -5646,6 +5646,14 @@ bool BotQuestMgr::IsResting(Player const* bot) const
     return stp && stp->RestActive && getMSTime() - stp->RestHeldMs < 3 * ACTION_INTERVAL_MS;
 }
 
+bool BotQuestMgr::IsApproaching(Player const* bot) const
+{
+    if (!bot)
+        return false;
+    State* const stp = FindState(bot->GetGUID());
+    return stp && BotTargetMgr::IsApproaching(stp->Layer);
+}
+
 bool BotQuestMgr::IsLeaving(Player const* bot) const
 {
     if (!bot)
@@ -7022,7 +7030,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // an attacker is on), not a retreat's.
     bool const grabAdvanced = state.Layer.Situation == BotSituation::GrabAndGo && !state.Layer.GrabHeld
         && TargetHintKey(state, &step) != state.Layer.SituationStep;
-    if (!state.Layer.Leaving && !grabAdvanced && RetreatFromFight(bot, state))
+    // Item 1178: a bot caught short of its vehicle on the approach lane runs for the seat instead.
+    if (!state.Layer.Leaving && !grabAdvanced && !state.Layer.LaneRunForVehicle && RetreatFromFight(bot, state))
         return;
 
     // Item 810: the target layer owns every fight - the attackers, the party's, whatever stands in
@@ -17690,6 +17699,26 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         }
     }
 
+    // Item 1178: the approach lane planner's vehicle for this leg (BotTargetMgr: the cheapest lane no elite's reach covers,
+    // its pulls and its hold are the target layer's) replaces the leg's own pick and its wait for a clear vehicle.
+    bool planned = false;
+    if (!carrySpell)
+        if (ObjectGuid const plannedGuid = BotTargetMgr::ApproachPick(state.Layer, TargetHintKey(state, &step)); !plannedGuid.IsEmpty())
+            if (Creature* const vehicle = ObjectAccessor::GetCreature(*bot, plannedGuid); vehicle && vehicle->IsAlive()
+                && vehicle->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && !state.RideSkip.count(plannedGuid))
+                for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(vehicle->GetEntry()))
+                    if (info.IsFitToRequirements(bot, vehicle)
+                        && sConditionMgr->IsObjectMeetingSpellClickConditions(vehicle->GetEntry(), info.spellId, bot, vehicle))
+                    {
+                        planned = true;
+                        best = vehicle;
+                        bestSpell = info.spellId;
+                        bestClear = elites.empty() ? std::numeric_limits<float>::max() : clearance(vehicle, nullptr);
+                        bestIsClear = true;
+                        bestBound = sConditionMgr->HasConditionsForSpellClickEvent(vehicle->GetEntry(), info.spellId);
+                        break;
+                    }
+
     if (!best)
         return false;
 
@@ -17732,7 +17761,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         InteractEv("ride", bot, state, best->GetEntry(), best->GetGUID(), questId, "picked")
             .UInt("candidates", candidates).UInt("elites", uint32(elites.size()))
             .Real("clearance_yd", elites.empty() ? -1.0f : bestClear).Bool("clear", bestIsClear).Bool("quest_bound", bestBound)
-            .Real("search_yd", searchRange).UInt("carry_spell", carrySpell)
+            .Real("search_yd", searchRange).UInt("carry_spell", carrySpell).Bool("planner", planned)
             .UInt("elite_entry", worst ? worst->Elite->GetEntry() : 0)
             .Real("elite_yd", worst ? best->GetExactDist2d(worst->Elite) : -1.0f)
             .Real("bot_yd", bot->GetExactDist2d(best)).Real("x", best->GetPositionX()).Real("y", best->GetPositionY()).Emit();
@@ -21610,15 +21639,82 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         }
     }
 
-    // Item 1178: an `|invehicle` leg's action point is the vehicle the leg picked (DriveVehicleLeg's RidePick).
-    if (step && hints.Approach && step->InVehicle && !state.RidePick.IsEmpty())
-        if (Creature const* const pick = ObjectAccessor::GetCreature(*bot, state.RidePick))
+    // Item 1178: the approach's alternative action points, every 2 s - an `|invehicle` leg's spellclick vehicles around
+    // its point (the ones the bot's quest state binds first, as DriveVehicleLeg ranks them), a click step's gameobject
+    // spawns around its point - and the guide's next point (the lane's exit leg). The lane planner picks among them.
+    if (step && hints.Approach && hints.HasPoint && (!hints.ApproachTargetsMs || getMSTimeDiff(hints.ApproachTargetsMs, now) >= 2000))
+    {
+        hints.ApproachTargetsMs = now;
+        hints.ApproachTargets.clear();
+        hints.ApproachVehicle = false;
+        float const toPoint = bot->GetExactDist2d(hints.X, hints.Y);
+        float const searchYd = std::min(150.0f, toPoint + 50.0f);
+        if (step->InVehicle && toPoint <= 150.0f)
         {
-            hints.HasPoint = true;
-            hints.X = pick->GetPositionX();
-            hints.Y = pick->GetPositionY();
-            hints.Z = pick->GetPositionZ();
+            uint32 const legQuest = step->QuestId ? step->QuestId : state.CurrentQuest;
+            std::list<Creature*> creatures;
+            bot->GetCreatureListWithEntryInGrid(creatures, 0, searchYd);
+            std::vector<std::pair<bool, Creature*>> found;
+            for (Creature* creature : creatures)
+            {
+                if (!creature->IsAlive() || !creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(creature)
+                    || state.RideSkip.count(creature->GetGUID()) || creature->GetExactDist2d(hints.X, hints.Y) > 50.0f
+                    || (creature->GetVehicleKit() && creature->GetVehicleKit()->IsVehicleInUse()))
+                    continue;
+                uint32 clickSpell = 0;
+                for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(creature->GetEntry()))
+                    if (info.IsFitToRequirements(bot, creature)
+                        && sConditionMgr->IsObjectMeetingSpellClickConditions(creature->GetEntry(), info.spellId, bot, creature))
+                    {
+                        clickSpell = info.spellId;
+                        break;
+                    }
+                if (!clickSpell)
+                    continue;
+                bool bound = sConditionMgr->HasConditionsForSpellClickEvent(creature->GetEntry(), clickSpell);
+                if (!bound && state.Route)
+                    for (uint32 i = state.Step; i < state.Route->Steps.size() && i <= state.Step + 3 && !bound; ++i)
+                    {
+                        BotGuideStep const& row = state.Route->Steps[i];
+                        if (row.SpellId && row.QuestId == legQuest
+                            && std::find(std::begin(creature->m_spells), std::end(creature->m_spells), row.SpellId) != std::end(creature->m_spells))
+                            bound = true;
+                    }
+                found.emplace_back(bound, creature);
+            }
+            bool const anyBound = std::any_of(found.begin(), found.end(), [](auto const& f) { return f.first; });
+            for (auto const& [bound, creature] : found)
+                if (bound || !anyBound)
+                    hints.ApproachTargets.push_back(BotTargetHints::ApproachTarget{ creature->GetGUID(),
+                        creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ() });
+            hints.ApproachVehicle = !hints.ApproachTargets.empty();
         }
+        else if (step->Action == BotGuideAction::Click && toPoint <= 150.0f)
+        {
+            std::vector<uint32> const entries = step->GameObjectEntries();
+            std::list<GameObject*> objects;
+            bot->GetGameObjectListWithEntryInGrid(objects, 0, searchYd);
+            for (GameObject* object : objects)
+                if (object->isSpawned() && std::find(entries.begin(), entries.end(), object->GetEntry()) != entries.end()
+                    && object->GetExactDist2d(hints.X, hints.Y) <= 25.0f)
+                    hints.ApproachTargets.push_back(BotTargetHints::ApproachTarget{ object->GetGUID(),
+                        object->GetPositionX(), object->GetPositionY(), object->GetPositionZ() });
+        }
+        hints.HasExit = false;
+        if (state.Route)
+            for (uint32 i = state.Step + 1; i < state.Route->Steps.size() && i <= state.Step + 3 && !hints.HasExit; ++i)
+            {
+                BotGuideStep const& next = state.Route->Steps[i];
+                float nx = 0.0f, ny = 0.0f, nz = 0.0f;
+                if (next.HasCoordinate() && next.HasMapId && next.MapId == bot->GetMapId() && sBotGuideMgr->ResolveCoordinate(bot, next, nx, ny, nz)
+                    && std::hypot(nx - hints.X, ny - hints.Y) > 5.0f)
+                {
+                    hints.HasExit = true;
+                    hints.ExitX = nx;
+                    hints.ExitY = ny;
+                }
+            }
+    }
 
     // The heading the approach corridor looks along: where the bot is walking, else the hunt point.
     hints.HasHeading = state.HasMoveTarget || hints.HasPoint;
@@ -22079,6 +22175,12 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             if (bot->isMoving())
                 bot->StopMoving();
             state.HasMoveTarget = false;
+            return true;
+        case BotTargetDecision::Kind::Walk:
+            // Item 1178: the approach lane goes round a block through a detour point; the step walks on from there.
+            if (bot->GetVictim())
+                StopCombat(bot, state);
+            MoveToArriving(bot, state, decision.WalkX, decision.WalkY, decision.WalkZ, 2.0f, /*allowFly*/ false, "approach");
             return true;
         case BotTargetDecision::Kind::Yield:
             break;

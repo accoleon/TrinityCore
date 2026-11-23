@@ -72,6 +72,21 @@ struct BotTargetHints
     float HeadingX = 0.0f;
     float HeadingY = 0.0f;
     bool Approach = false;                  // item 1178: the step acts at its point (click/use/cast/ride): the lane planner owns the way in
+    /// Item 1178: the step's alternative action points - the spellclick vehicles of an `|invehicle` leg, the spawns of a
+    /// click step's gameobject around its point. Empty: the point (X, Y, Z) is the only one.
+    struct ApproachTarget
+    {
+        ObjectGuid Guid;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Z = 0.0f;
+    };
+    std::vector<ApproachTarget> ApproachTargets;
+    bool ApproachVehicle = false;           // ... they are vehicles (the bot boards one: run for it when caught short of it)
+    uint32 ApproachTargetsMs = 0;           // when they were last collected
+    bool HasExit = false;                   // the guide's next point (the lane's exit leg)
+    float ExitX = 0.0f;
+    float ExitY = 0.0f;
     bool GrabAndGo = false;                 // item 813: the step takes one thing (a click, a single drop or kill, a one-use)
     bool GrabChecked = false;               // ... worked out (once per step)
     bool Grinding = false;                  // a level grind owns the step (item 775)
@@ -142,17 +157,38 @@ struct BotTargetState
     uint32 WalkHits = 0;                    // cache answers since then
     uint32 WalkStatSinceMs = 0;
 
-    // Item 1178: the approach lane - the navmesh path to the step's action point, the pullable creatures whose aggro
-    // reach covers it (the in_the_way set while the situation is `approach`) and the avoid creature holding the bot.
+    // Item 1178: the approach lane planner. `Lane` is the chosen lane (a navmesh path from the bot to the chosen action
+    // point, through a detour point when it goes around a block); `LaneBlockers` its pullable creatures (the in_the_way
+    // set while the situation is `approach`); `LaneHold` the wait at the last point before a block no lane avoids.
     std::vector<G3D::Vector3> Lane;
-    uint32 LaneMs = 0;
+    uint32 LaneMs = 0;                      // the last full plan (Bot.Approach.LaneRefreshMs)
     uint32 LaneStep = UINT32_MAX;
-    float LaneToX = 0.0f, LaneToY = 0.0f;
     std::vector<ObjectGuid> LaneBlockers;
+    bool LanePlanned = false;               // a plan exists for this step (within Bot.Approach.PlanRangeYd of the point)
+    float LaneEntryYd = -1.0f;              // the walk from the bot to the first creature's reach on the lane (-1: none)
+    bool LaneHasPick = false;               // the chosen action point
+    ObjectGuid LanePick;                    // ... its vehicle or gameobject (empty: the step's point)
+    G3D::Vector3 LanePickPos;
+    bool LaneDetour = false;                // the lane goes through a detour point the bot has not reached yet
+    G3D::Vector3 LaneDetourPos;
+    std::string LaneKind;                   // direct / left / right / around_left / around_right / kept
+    float LaneCost = 0.0f;
+    bool LaneBlocked = false;               // no unblocked lane: the cheapest one is blocked
+    ObjectGuid LaneBlockBy;
+    std::string LaneBlockWhy;               // pack / elite / level / boss
+    float LaneBlockAlongYd = 0.0f;          // the walk from the bot to the block on that lane
+    float LaneBlockLineYd = 0.0f;
+    uint32 LaneBlockedSinceMs = 0;
+    bool LanePackPull = false;              // Bot.Approach.PackWaitMs held at a pack: its creatures are pulled now
     bool LaneHold = false;
     uint32 LaneHoldSinceMs = 0;
     bool LaneHoldSpent = false;             // Bot.Approach.HoldMaxMs ran out on this step: the bot goes
     ObjectGuid LaneHoldBy;
+    std::string LaneHoldWhy;
+    bool LaneEntered = false;               // the approach started on this step (LaneStartX/Y: where)
+    float LaneStartX = 0.0f, LaneStartY = 0.0f;
+    bool LaneActed = false;                 // `Combat.approach.act` was written for this step
+    bool LaneRunForVehicle = false;         // caught short of the vehicle, nearer to it than the way back: the bot boards
     std::string LaneKey;                    // what was last logged as `Combat.approach.lane`
 
     // Item 813: grab_and_go's leaving phase. `GrabHeld` keeps the situation grab_and_go past its step (after the
@@ -196,9 +232,12 @@ struct BotTargetState
 /// The layer's answer for one tick.
 struct BotTargetDecision
 {
-    enum class Kind : uint8 { Yield, Engage, Rest, Hold };
+    enum class Kind : uint8 { Yield, Engage, Rest, Hold, Walk };   // item 1178: Walk - the approach lane's detour point
 
     Kind Verb = Kind::Yield;
+    float WalkX = 0.0f;
+    float WalkY = 0.0f;
+    float WalkZ = 0.0f;
     Creature* Target = nullptr;
     uint8 RestPct = 0;
     bool RestMana = false;   // item 666: `rest mana <pct>` - RestPct is a mana percentage
@@ -239,6 +278,13 @@ public:
 
     /// Item 813: the `leaving` gate - grab_and_go's leaving phase holds (both evaluators read it).
     static bool IsLeaving(BotTargetState const& state) { return state.Leaving; }
+    /// Item 1178: the bot is on an approach lane (the situation `approach`): it walks, it does not mount.
+    static bool IsApproaching(BotTargetState const& state) { return state.Situation == BotSituation::Approach && state.LaneEntered; }
+    /// Item 1178: the planner's chosen vehicle for an `|invehicle` leg (empty when it has none for this step).
+    static ObjectGuid ApproachPick(BotTargetState const& state, uint32 step)
+    {
+        return state.LaneStep == step && state.LanePlanned && state.LaneHasPick ? state.LanePick : ObjectGuid::Empty;
+    }
 
     /// Item 813: the console hook `.bots target <name> leave` - start an `after_grab` leaving now, on the bot's
     /// current step, as a step advance off a grab_and_go step with an attacker on would. False (and \a error)
