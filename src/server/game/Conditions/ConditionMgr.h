@@ -342,6 +342,9 @@ class TC_GAME_API ConditionMgr
         bool HasConditionsForNotGroupedEntry(ConditionSourceType sourceType, uint32 entry) const;
         bool IsObjectMeetingSpellClickConditions(uint32 creatureId, uint32 spellId, WorldObject const* clicker, WorldObject const* target) const;
         bool HasConditionsForSpellClickEvent(uint32 creatureId, uint32 spellId) const;
+        /// True when a condition of the creature's spellclick event for \a spellId names \a questId (taken, complete, rewarded,
+        /// none, state, or one of its objectives): the click is bound to that quest, not merely conditioned.
+        bool SpellClickEventConditionsNameQuest(uint32 creatureId, uint32 spellId, uint32 questId) const;
         bool IsObjectMeetingVehicleSpellConditions(uint32 creatureId, uint32 spellId, Player const* player, Unit const* vehicle) const;
         bool IsObjectMeetingSmartEventConditions(int64 entryOrGuid, uint32 eventId, uint32 sourceType, Unit const* unit, WorldObject const* baseObject) const;
         bool IsObjectMeetingVendorItemConditions(uint32 creatureId, uint32 itemId, Player const* player, Creature const* vendor) const;

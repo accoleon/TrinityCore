@@ -370,6 +370,41 @@ namespace
         return found;
     }
 
+    /// Item 1178: the spell (or one it triggers, two levels deep) summons a creature whose template has a vehicle.
+    bool SpellSummonsVehicle(uint32 spellId, Difficulty difficulty, uint32 depth = 0)
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, difficulty);
+        if (!info)
+            return false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            switch (effect.Effect)
+            {
+                case SPELL_EFFECT_SUMMON:
+                    if (CreatureTemplate const* summoned = sObjectMgr->GetCreatureTemplate(uint32(effect.MiscValue)); summoned && summoned->VehicleId)
+                        return true;
+                    break;
+                case SPELL_EFFECT_TRIGGER_SPELL:
+                case SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE:
+                case SPELL_EFFECT_FORCE_CAST:
+                case SPELL_EFFECT_FORCE_CAST_WITH_VALUE:
+                    if (depth < 2 && effect.TriggerSpell && effect.TriggerSpell != spellId
+                        && SpellSummonsVehicle(effect.TriggerSpell, difficulty, depth + 1))
+                        return true;
+                    break;
+                default:
+                    break;
+            }
+        return false;
+    }
+
+    /// Item 1178: a spellclick that can seat the bot on a vehicle: the creature has a vehicle kit, or its click spell
+    /// summons a vehicle. The Scourge Gryphons 29501/29488 at Death's Breach (no VehicleId; 54575/54568 fly the clicker
+    /// away) were picked as 12680's ride: five clicks, each 'no vehicle kit', then vehicle_not_seated.
+    bool SpellClickSeatsOnVehicle(Creature const* creature, uint32 clickSpell)
+    {
+        return creature->GetVehicleKit() || SpellSummonsVehicle(clickSpell, creature->GetMap()->GetDifficultyID());
+    }
+
     // Consider a movement step complete this close to its destination.
     constexpr float BOT_ARRIVE_RANGE = 3.0f;
 
@@ -17635,13 +17670,21 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     float legX = 0.0f, legY = 0.0f, legZ = 0.0f;
     // Only once the bot is at the leg (within BOT_VEHICLE_PICK_RANGE of its point): from afar the bot walks the routed
     // way to the point first - a straight walk at a horse 120 yd off crossed Havenshire's mobs.
-    bool const hasLeg = !carrySpell && step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId()
-        && sBotGuideMgr->ResolveCoordinate(bot, step, legX, legY, legZ) && bot->GetExactDist2d(legX, legY) <= BOT_VEHICLE_PICK_RANGE;
+    bool const legResolved = !carrySpell && step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId()
+        && sBotGuideMgr->ResolveCoordinate(bot, step, legX, legY, legZ);
+    bool const hasLeg = legResolved && bot->GetExactDist2d(legX, legY) <= BOT_VEHICLE_PICK_RANGE;
     float const searchRange = carrySpell ? BOT_CREATURE_SEARCH_RANGE
         : hasLeg ? std::min(BOT_CREATURE_SEARCH_RANGE, bot->GetExactDist2d(legX, legY) + BOT_VEHICLE_PICK_RANGE * 1.5f) : BOT_VEHICLE_PICK_RANGE;
     auto inPickArea = [&](Creature const* creature)
     {
-        if (carrySpell || bot->GetExactDist2d(creature) <= BOT_VEHICLE_PICK_RANGE)
+        if (carrySpell)
+            return true;
+        // Item 1178: far from a leg whose point is known, nothing around the bot is the leg's ride: the bot walks the
+        // routed way to the point and picks there. At Death's Breach, 270 yd from 12680's stable, the Scourge Gryphons
+        // in reach were picked.
+        if (legResolved && !hasLeg)
+            return false;
+        if (bot->GetExactDist2d(creature) <= BOT_VEHICLE_PICK_RANGE)
             return true;
         if (!hasLeg || creature->GetExactDist2d(legX, legY) > BOT_VEHICLE_PICK_RANGE * 1.5f)
             return false;
@@ -17674,6 +17717,9 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
             }
         if (!clickSpell)
             continue;
+        // Item 1178: a creature whose click seats no one is no ride for the leg.
+        if (!SpellClickSeatsOnVehicle(creature, clickSpell))
+            continue;
 
         ++candidates;
         float const clear = elites.empty() ? std::numeric_limits<float>::max() : clearance(creature, nullptr);
@@ -17681,7 +17727,9 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         // Item 1176: a vehicle the bot's quest state alone lets it board (its spellclick carries conditions the bot
         // meets: the Acherus Deathcharger 28782's 52280 needs 12687 taken) or one carrying a spell a following row of
         // the quest names ranks first: the Havenshire horses stand clickable around the 12687 leg's point too.
-        bool bound = sConditionMgr->HasConditionsForSpellClickEvent(creature->GetEntry(), clickSpell);
+        // Item 1178: bound only by a condition that names the leg's quest: the Scourge Gryphon 29501's 54575 (class Death
+        // Knight) and 29488's 54568 (12670 rewarded) were counted bound for 12680.
+        bool bound = sConditionMgr->SpellClickEventConditionsNameQuest(creature->GetEntry(), clickSpell, questId);
         if (!bound && state.Route)
             for (uint32 i = state.Step; i < state.Route->Steps.size() && i <= state.Step + 3 && !bound; ++i)
             {
@@ -17738,7 +17786,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
                         bestSpell = info.spellId;
                         bestClear = elites.empty() ? std::numeric_limits<float>::max() : clearance(vehicle, nullptr);
                         bestIsClear = true;
-                        bestBound = sConditionMgr->HasConditionsForSpellClickEvent(vehicle->GetEntry(), info.spellId);
+                        bestBound = sConditionMgr->SpellClickEventConditionsNameQuest(vehicle->GetEntry(), info.spellId, questId);
                         break;
                     }
 
@@ -21714,9 +21762,10 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
                         clickSpell = info.spellId;
                         break;
                     }
-                if (!clickSpell)
+                // Item 1178: the leg's rides only: a click that seats on a vehicle, bound by a condition naming the quest.
+                if (!clickSpell || !SpellClickSeatsOnVehicle(creature, clickSpell))
                     continue;
-                bool bound = sConditionMgr->HasConditionsForSpellClickEvent(creature->GetEntry(), clickSpell);
+                bool bound = sConditionMgr->SpellClickEventConditionsNameQuest(creature->GetEntry(), clickSpell, legQuest);
                 if (!bound && state.Route)
                     for (uint32 i = state.Step; i < state.Route->Steps.size() && i <= state.Step + 3 && !bound; ++i)
                     {
