@@ -1,0 +1,233 @@
+# python3 -I docs/evidence/i1160-run12/acceptance.py <archived window sqlite, md5 6c3ee59967287aa1b42d78ebfa5c107c>
+== Party-0-000000000001 members Bailby,Gannet,Justus,Koby,Morlune entry 1795403986139
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 5.8, 'Baron Silverlaine': 11.0, 'Commander Springvale': 15.1, 'Lord Walden': 22.2, 'Lord Godfrey': 27.2}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 2, 1, 3, 1, 1, 2, 1] max 5 | per-pull creatures [0, 6, 4, 2, 0, 4, 4, 1, 2, 0] median 2.0 worst 6
+  (d) == Party-0-000000000001 members [86, 85, 84, 74, 79]
+         to Ashbury:   5.8 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 3174 (544/min) done 16507 (2827/min) heal 4086 | member fight ends {'won': 25}
+          whole run:  35.8 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 80345 (2242/min) done 114653 (3199/min) heal 75415 | member fight ends {'won': 205}
+  (e) Cell Door 224816 hold s, entry to Lord Godfrey's kill: [] max None | after it: [9.8, 10.4] max 10.4
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'hop'): 1, ('dungeon', 'crossed'): 1}
+  link 10 cross rows by member: [('Koby', 'crossed', 1), ('Koby', 'hop', 1)]
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 0.0 s (None)
+      out of combat: 0.0 s (None)
+      in combat: 0.0 s (None)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 33.3 s (Bailby)
+      out of combat: 5.8 s (Bailby)
+      in combat: 8.2 s (Bailby)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 0.2 s (Koby)
+      out of combat: 0.0 s (None)
+      in combat: 0.2 s (Koby)
+  Combat.spacing.step_aside rows by phase: {'end': 115, 'flipped': 30, 'refused': 3, 'start': 118}
+  Combat.spacing.step_back rows with ledge_refused > 0: 2
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 10
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 6 bots 3 span s 0.7 | stranded_member wedge rows 0
+  Combat.target.unreachable rows (side, creature, spawn, rows, bots): []
+  pull gave_up (reason, creature, rows): [(None, 'Dark Creeper', 1), (None, 'Frantic Geist', 3), (None, 'Spitebone Flayer', 1)]
+  Travel.navlink.approach rows (result, link, rows): []
+  false_combat tank_no_fightable wedge rows: 3
+  run end [('finder_complete', 32.3)]
+== Party-0-000000000002 members Clayton,Haldane,Jonathan,Regis,Rodney entry 1795403986138
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 5.0, 'Baron Silverlaine': 11.2, 'Commander Springvale': 16.6, 'Lord Walden': 29.9, 'Lord Godfrey': 35.3}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 2, 1, 1, 3, 3, 3, 2, 1] max 5 | per-pull creatures [0, 6, 2, 4, 1, 0, 3, 3, 5, 2, 0] median 2 worst 6
+  (d) == Party-0-000000000002 members [89, 88, 80, 75, 87]
+         to Ashbury:   5.0 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 9574 (1902/min) done 20793 (4130/min) heal 10091 | member fight ends {'won': 39}
+          whole run:  35.8 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 103400 (2889/min) done 127384 (3559/min) heal 90694 | member fight ends {'won': 217, 'evade': 6}
+  (e) Cell Door 224816 hold s, entry to Lord Godfrey's kill: [] max None | after it: [] max None
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'hop'): 1, ('dungeon', 'crossed'): 1}
+  link 10 cross rows by member: [('Clayton', 'crossed', 1), ('Clayton', 'hop', 1)]
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 4.8 s (Jonathan)
+      out of combat: 0.0 s (None)
+      in combat: 4.8 s (Jonathan)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 6.0 s (Haldane)
+      out of combat: 0.0 s (None)
+      in combat: 6.0 s (Haldane)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 0.2 s (Clayton)
+      out of combat: 0.0 s (None)
+      in combat: 0.2 s (Clayton)
+  Combat.spacing.step_aside rows by phase: {'end': 114, 'flipped': 74, 'refused': 1, 'start': 114}
+  Combat.spacing.step_back rows with ledge_refused > 0: 10
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 2
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 43 bots 3 span s 340.5 | stranded_member wedge rows 0
+  Combat.target.unreachable rows (side, creature, spawn, rows, bots): [('bot', 'Dark Creeper', 371064, 5, 'Clayton,Haldane,Regis,Rodney,Jonathan'), ('bot', 'Dark Creeper', 371060, 1, 'Clayton'), ('bot', 'Dark Creeper', 371061, 1, 'Clayton'), ('bot', 'Dark Creeper', 371063, 1, 'Clayton')]
+    bot-side drop +1295.0s Clayton Dark Creeper 371064 path_type 4 door 0 dist 44.3 stall_ms 4021 combat_ended True bot_in_combat True refs_left 3
+    bot-side drop +1295.0s Clayton Dark Creeper 371063 path_type 4 door 0 dist 45.0 stall_ms 4021 combat_ended True bot_in_combat True refs_left 2
+    bot-side drop +1295.0s Clayton Dark Creeper 371060 path_type 4 door 0 dist 45.2 stall_ms 4021 combat_ended True bot_in_combat True refs_left 1
+    bot-side drop +1295.0s Clayton Dark Creeper 371061 path_type 4 door 0 dist 44.9 stall_ms 4021 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1297.0s Jonathan Dark Creeper 371064 path_type 4 door 0 dist 50.6 stall_ms 4022 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1297.0s Regis Dark Creeper 371064 path_type 4 door 0 dist 61.3 stall_ms 4021 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1299.0s Rodney Dark Creeper 371064 path_type 4 door 0 dist 54.8 stall_ms 4021 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1299.0s Haldane Dark Creeper 371064 path_type 4 door 0 dist 70.3 stall_ms 4018 combat_ended True bot_in_combat False refs_left 0
+  pull gave_up (reason, creature, rows): [(None, 'Corpse Eater', 2), (None, 'Dark Creeper', 1), (None, 'Deathsworn Captain', 1), (None, 'Frantic Geist', 3), (None, 'Haunted Servitor', 2), (None, 'Mindless Horror', 3), (None, 'Pustulant Monstrosity', 1), (None, 'Shadowy Attendant', 2), (None, 'Tormented Officer', 1), ('unreachable', 'Dark Creeper', 1)]
+  Travel.navlink.approach rows (result, link, rows): [('target_changed', 10, 1), ('timed_out', 10, 2), ('walking', 10, 3)]
+    approach +1443.5s Clayton link 10 from (-134.8, 2173.3, 94.0) near (-120.3, 2174.6) own_type 4 own_gap 11.8 far_gap 0.0 to_mouth 23.7
+    approach +1591.5s Clayton link 10 from (-153.4, 2168.4, 94.0) near (-120.3, 2174.6) own_type 4 own_gap 11.8 far_gap 0.0 to_mouth 38.4
+    approach +1609.6s Clayton link 10 from (-142.8, 2170.5, 97.7) near (-120.3, 2174.6) own_type 4 own_gap 15.7 far_gap 0.0 to_mouth 27.3
+  false_combat tank_no_fightable wedge rows: 13
+  run end []
+== Party-0-000000000003 members Barthilas,Clinton,Kaylan,Walton,Wymon entry 1795403986138
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 4.9, 'Baron Silverlaine': 11.9, 'Commander Springvale': 17.7, 'Lord Walden': 28.3, 'Lord Godfrey': 34.3}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 3, 1, 2, 2, 1, 2, 3, 3] max 5 | per-pull creatures [0, 6, 4, 3, 2, 3, 2, 0, 1, 3, 2] median 2 worst 6
+  (d) == Party-0-000000000003 members [91, 90, 81, 76, 92]
+         to Ashbury:   4.9 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 3969 (815/min) done 34913 (7167/min) heal 2618 | member fight ends {'won': 54}
+          whole run:  35.8 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 147617 (4118/min) done 201878 (5632/min) heal 144615 | member fight ends {'won': 259, 'evade': 10}
+  (e) Cell Door 224816 hold s, entry to Lord Godfrey's kill: [] max None | after it: [] max None
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'hop'): 1, ('dungeon', 'crossed'): 1}
+  link 10 cross rows by member: [('Kaylan', 'crossed', 1), ('Kaylan', 'hop', 1)]
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 9.6 s (Kaylan)
+      out of combat: 1.1 s (Kaylan)
+      in combat: 2.8 s (Clinton)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 22.6 s (Clinton)
+      out of combat: 0.0 s (None)
+      in combat: 22.6 s (Clinton)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 62.8 s (Kaylan)
+      out of combat: 0.0 s (None)
+      in combat: 62.8 s (Kaylan)
+  Combat.spacing.step_aside rows by phase: {'end': 83, 'flipped': 56, 'refused': 5, 'start': 84}
+  Combat.spacing.step_back rows with ledge_refused > 0: 6
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 13
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 26 bots 3 span s 10.9 | stranded_member wedge rows 0
+  Combat.target.unreachable rows (side, creature, spawn, rows, bots): [('bot', 'Dark Creeper', 371064, 5, 'Kaylan,Clinton,Wymon,Walton,Barthilas'), ('bot', 'Spitebone Guardian', 371035, 5, 'Kaylan,Clinton,Wymon,Walton,Barthilas'), ('bot', 'Dark Creeper', 371060, 1, 'Kaylan'), ('bot', 'Dark Creeper', 371061, 1, 'Kaylan'), ('bot', 'Dark Creeper', 371063, 1, 'Kaylan'), ('creature', 'Spitebone Guardian', 371035, 1, 'Kaylan')]
+    bot-side drop +1405.6s Kaylan Dark Creeper 371064 path_type 4 door 0 dist 35.3 stall_ms 4020 combat_ended True bot_in_combat True refs_left 3
+    bot-side drop +1405.6s Kaylan Dark Creeper 371063 path_type 4 door 0 dist 35.9 stall_ms 4020 combat_ended True bot_in_combat True refs_left 2
+    bot-side drop +1405.6s Kaylan Dark Creeper 371060 path_type 4 door 0 dist 36.0 stall_ms 4020 combat_ended True bot_in_combat True refs_left 1
+    bot-side drop +1405.6s Kaylan Dark Creeper 371061 path_type 4 door 0 dist 35.5 stall_ms 4020 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1408.7s Walton Dark Creeper 371064 path_type 4 door 0 dist 46.8 stall_ms 4020 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1408.7s Wymon Dark Creeper 371064 path_type 4 door 0 dist 49.7 stall_ms 4021 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1408.7s Clinton Dark Creeper 371064 path_type 4 door 0 dist 49.1 stall_ms 4021 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1411.7s Barthilas Dark Creeper 371064 path_type 4 door 0 dist 64.0 stall_ms 4016 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1421.8s Kaylan Spitebone Guardian 371035 path_type 4 door 0 dist 12.2 stall_ms 4017 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1424.9s Barthilas Spitebone Guardian 371035 path_type 4 door 0 dist 22.0 stall_ms 4028 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1424.9s Walton Spitebone Guardian 371035 path_type 4 door 0 dist 43.7 stall_ms 4027 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1424.9s Wymon Spitebone Guardian 371035 path_type 4 door 0 dist 43.3 stall_ms 4027 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1424.9s Clinton Spitebone Guardian 371035 path_type 4 door 0 dist 25.8 stall_ms 4028 combat_ended True bot_in_combat False refs_left 0
+  pull gave_up (reason, creature, rows): [(None, 'Corpse Eater', 3), (None, 'Deathsworn Captain', 1), (None, 'Frantic Geist', 1), (None, 'Haunted Servitor', 3), (None, 'Mindless Horror', 2), (None, 'Shadowy Attendant', 1), (None, 'Spitebone Flayer', 1), (None, 'Stone Sleeper', 1), ('unreachable', 'Dark Creeper', 1), ('unreachable', 'Spitebone Guardian', 2)]
+  Travel.navlink.approach rows (result, link, rows): []
+  false_combat tank_no_fightable wedge rows: 5
+  run end []
+== Party-0-000000000004 members Caleb,Daician,Daniel,Nelson,Tanner entry 1795403986149
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 4.1, 'Baron Silverlaine': 9.4, 'Commander Springvale': 14.7, 'Lord Walden': 21.5, 'Lord Godfrey': 26.2}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [1, 5, 1, 1, 1, 1, 1, 6, 3] max 6 | per-pull creatures [0, 6, 3, 1, 5, 1, 0, 4, 2] median 2 worst 6
+  (d) == Party-0-000000000004 members [94, 93, 82, 77, 95]
+         to Ashbury:   4.1 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 4318 (1045/min) done 30071 (7280/min) heal 3892 | member fight ends {'won': 45, 'evade': 5}
+          whole run:  35.8 min | deaths 1 wipes 0 attackers-at-death [4] killers {'Shadowy Attendant': 1}
+                     damage taken 146518 (4088/min) done 129865 (3623/min) heal 141949 | member fight ends {'won': 213, 'evade': 6, 'died': 1}
+  (e) Cell Door 224816 hold s, entry to Lord Godfrey's kill: [15.9] max 15.9 | after it: [7.9, 9.5] max 9.5
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'hop'): 3, ('dungeon', 'crossed'): 3}
+  link 10 cross rows by member: [('Caleb', 'crossed', 1), ('Caleb', 'hop', 1), ('Daniel', 'crossed', 1), ('Daniel', 'hop', 1), ('Tanner', 'crossed', 1), ('Tanner', 'hop', 1)]
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 0.0 s (None)
+      out of combat: 0.0 s (None)
+      in combat: 0.0 s (None)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 2.1 s (Daician)
+      out of combat: 0.0 s (None)
+      in combat: 2.1 s (Daician)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 20.5 s (Caleb)
+      out of combat: 0.0 s (None)
+      in combat: 20.5 s (Caleb)
+  Combat.spacing.step_aside rows by phase: {'end': 112, 'flipped': 27, 'refused': 5, 'start': 115}
+  Combat.spacing.step_back rows with ledge_refused > 0: 5
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 10
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 1 bots 1 span s 0.0 | stranded_member wedge rows 0
+  Combat.target.unreachable rows (side, creature, spawn, rows, bots): [('bot', 'Fetid Ghoul', 370936, 5, 'Daniel,Daician,Nelson,Tanner,Caleb'), ('bot', 'Fetid Ghoul', 370949, 1, 'Daniel'), ('bot', 'Sorcerous Skeleton', 370935, 1, 'Daniel'), ('bot', 'Spitebone Guardian', 371035, 1, 'Daniel')]
+    bot-side drop +123.9s Daniel Fetid Ghoul 370936 path_type 8 door 224824 dist 21.4 stall_ms 4020 combat_ended True bot_in_combat True refs_left 1
+    bot-side drop +123.9s Daniel Sorcerous Skeleton 370935 path_type 8 door 224824 dist 23.4 stall_ms 4020 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +126.9s Daician Fetid Ghoul 370936 path_type 4 door 224824 dist 17.4 stall_ms 4014 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +127.0s Nelson Fetid Ghoul 370936 path_type 8 door 224824 dist 21.3 stall_ms 4015 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +127.0s Caleb Fetid Ghoul 370936 path_type 8 door 224824 dist 21.3 stall_ms 4015 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +127.0s Tanner Fetid Ghoul 370936 path_type 8 door 224824 dist 21.4 stall_ms 4015 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +129.0s Daniel Fetid Ghoul 370949 path_type 8 door 224824 dist 25.5 stall_ms 4013 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1108.0s Daniel Spitebone Guardian 371035 path_type 4 door 0 dist 39.3 stall_ms 4019 combat_ended True bot_in_combat False refs_left 0
+  pull gave_up (reason, creature, rows): [(None, 'Dark Creeper', 1), (None, 'Frantic Geist', 2), (None, 'Haunted Servitor', 1), (None, 'Spitebone Flayer', 2), (None, 'Spitebone Skeleton', 1), ('unreachable', 'Fetid Ghoul', 1), ('unreachable', 'Spitebone Guardian', 11)]
+  Travel.navlink.approach rows (result, link, rows): []
+  false_combat tank_no_fightable wedge rows: 4
+  run end [('finder_complete', 31.3)]
+== Party-0-000000000005 members Dallin,Elgar,Keifer,Lars,Sebastian entry 1795403986149
+  (a) boss kills, minutes from entry: {'Baron Ashbury': 3.6, 'Baron Silverlaine': 11.1, 'Commander Springvale': 15.4, 'Lord Walden': 25.0, 'Lord Godfrey': 31.0}
+  (b) before Ashbury: member rows at y > 2163 0 (max y None), areatrigger 5572 enter 0
+  (c) before Ashbury: packs [4, 2, 1, 2, 1, 1, 1, 1, 2, 1] max 4 | per-pull creatures [6, 2, 5, 2, 3, 1, 4, 1, 2, 0] median 2.0 worst 6
+  (d) == Party-0-000000000005 members [97, 96, 83, 78, 98]
+         to Ashbury:   3.6 min | deaths 0 wipes 0 attackers-at-death [] killers {}
+                     damage taken 6903 (1917/min) done 73798 (20495/min) heal 13233 | member fight ends {'won': 48}
+          whole run:  35.8 min | deaths 1 wipes 0 attackers-at-death [4] killers {'Shadowy Attendant': 1}
+                     damage taken 211416 (5898/min) done 335004 (9346/min) heal 378042 | member fight ends {'won': 225, 'died': 1, 'evade': 10}
+  (e) Cell Door 224816 hold s, entry to Lord Godfrey's kill: [] max None | after it: [3.0, 15.9] max 15.9
+  seam link 10 Travel.navlink.cross (via, result): {('dungeon', 'hop'): 1, ('dungeon', 'crossed'): 1}
+  link 10 cross rows by member: [('Elgar', 'crossed', 1), ('Elgar', 'hop', 1)]
+  (f) longest stay within 4 yd of loft (-134.4, 2182.8, 113.1): 10.9 s (Elgar)
+      out of combat: 0.0 s (None)
+      in combat: 8.3 s (Sebastian)
+  (f) longest stay within 4 yd of mouth A (-120.35, 2174.59, 112.69): 2.1 s (Lars)
+      out of combat: 0.0 s (None)
+      in combat: 2.1 s (Lars)
+  (f) longest stay within 4 yd of mouth B (-104.8, 2168.37, 105.16): 0.1 s (Elgar)
+      out of combat: 0.0 s (None)
+      in combat: 0.1 s (Elgar)
+  Combat.spacing.step_aside rows by phase: {'end': 142, 'flipped': 37, 'refused': 16, 'start': 142}
+  Combat.spacing.step_back rows with ledge_refused > 0: 6
+  island box rows (x -219..-208, y 2133..2139, z > 93): rows 0 bots 0
+  walk_reject within 3 yd of (-176.3, 2179.1) 0, of (-233.6, 2218.6) 0, anywhere 15
+  near (-134.4, 2182.8, 113.1) within 4 yd: rows 36 bots 5 span s 59.6 | stranded_member wedge rows 0
+  Combat.target.unreachable rows (side, creature, spawn, rows, bots): [('bot', 'Dark Creeper', 371064, 5, 'Elgar,Lars,Keifer,Sebastian,Dallin'), ('bot', 'Spitebone Guardian', 371035, 5, 'Elgar,Lars,Keifer,Sebastian,Dallin'), ('bot', 'Dark Creeper', 371060, 2, 'Elgar,Lars'), ('bot', 'Dark Creeper', 371061, 2, 'Elgar,Lars'), ('bot', 'Dark Creeper', 371063, 2, 'Elgar,Lars')]
+    bot-side drop +1204.5s Elgar Dark Creeper 371063 path_type 4 door 0 dist 37.8 stall_ms 4022 combat_ended True bot_in_combat True refs_left 3
+    bot-side drop +1204.5s Elgar Dark Creeper 371064 path_type 4 door 0 dist 37.1 stall_ms 4022 combat_ended True bot_in_combat True refs_left 2
+    bot-side drop +1204.5s Elgar Dark Creeper 371060 path_type 4 door 0 dist 37.8 stall_ms 4022 combat_ended True bot_in_combat True refs_left 1
+    bot-side drop +1204.5s Elgar Dark Creeper 371061 path_type 4 door 0 dist 37.4 stall_ms 4022 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1206.5s Sebastian Dark Creeper 371064 path_type 68 door 0 dist 39.4 stall_ms 4024 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1206.5s Lars Dark Creeper 371061 path_type 4 door 0 dist 49.5 stall_ms 4024 combat_ended True bot_in_combat True refs_left 3
+    bot-side drop +1206.5s Lars Dark Creeper 371060 path_type 4 door 0 dist 49.5 stall_ms 4024 combat_ended True bot_in_combat True refs_left 2
+    bot-side drop +1206.5s Lars Dark Creeper 371063 path_type 4 door 0 dist 49.0 stall_ms 4024 combat_ended True bot_in_combat True refs_left 1
+    bot-side drop +1206.5s Lars Dark Creeper 371064 path_type 4 door 0 dist 48.5 stall_ms 4024 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1206.6s Keifer Dark Creeper 371064 path_type 68 door 0 dist 38.8 stall_ms 4025 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1208.5s Dallin Dark Creeper 371064 path_type 4 door 0 dist 50.3 stall_ms 4017 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1217.6s Dallin Spitebone Guardian 371035 path_type 4 door 0 dist 20.9 stall_ms 4019 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1220.6s Sebastian Spitebone Guardian 371035 path_type 4 door 0 dist 11.7 stall_ms 4021 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1220.6s Keifer Spitebone Guardian 371035 path_type 8 door 224839 dist 38.7 stall_ms 4022 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1221.6s Elgar Spitebone Guardian 371035 path_type 4 door 0 dist 9.0 stall_ms 4022 combat_ended True bot_in_combat False refs_left 0
+    bot-side drop +1224.6s Lars Spitebone Guardian 371035 path_type 4 door 0 dist 17.5 stall_ms 4017 combat_ended True bot_in_combat False refs_left 0
+  pull gave_up (reason, creature, rows): [(None, 'Dread Scryer', 1), (None, 'Mindless Horror', 1), ('unreachable', 'Dark Creeper', 1), ('unreachable', 'Spitebone Guardian', 1)]
+  Travel.navlink.approach rows (result, link, rows): []
+  false_combat tank_no_fightable wedge rows: 3
+  run end []
+== pooled per-pull before Ashbury: n 51 median 2 worst 6
+Movement.snap.lift rows 0 over 35.8 min = 0.0/min
+Movement.z.jump rows 1035 over 35.8 min = 28.9/min
+snap.lift rows where the snapped z rose above both spline + 1.5 and current + 0.05 (the rule's bound broken): rows 0 bots 0
+snap.lift rows with lift > 2.5 (bot z above its spline by more than 2.5 yd), by rounded spot:
+z.jump rows by rounded spot (top 15):
+  at (-133.0, 2190.0) rows 164 bots 3 z 113.13..115.83
+  at (-131.0, 2189.0) rows 148 bots 4 z 113.13..115.2
+  at (-130.0, 2189.0) rows 95 bots 4 z 113.13..115.2
+  at (-128.0, 2187.0) rows 61 bots 2 z 113.13..115.2
+  at (-132.0, 2189.0) rows 59 bots 6 z 113.13..117.39
+  at (-127.0, 2186.0) rows 47 bots 2 z 113.13..115.2
+  at (-132.0, 2190.0) rows 41 bots 4 z 113.13..116.93
+  at (-129.0, 2189.0) rows 35 bots 4 z 113.13..115.2
+  at (-127.0, 2185.0) rows 33 bots 2 z 113.13..115.2
+  at (-132.0, 2188.0) rows 31 bots 2 z 113.13..115.2
+  at (-128.0, 2188.0) rows 30 bots 2 z 113.13..115.2
+  at (-187.0, 2175.0) rows 19 bots 6 z 114.57..116.68
+  at (-156.0, 2178.0) rows 17 bots 7 z 101.85..103.85
+  at (-127.0, 2187.0) rows 17 bots 2 z 113.13..115.19
+  at (-86.0, 2145.0) rows 16 bots 13 z 144.92..146.55
+z.jump rows with dz > 2.5 (up), by rounded spot:
+  at (-133.0, 2190.0) rows 54 bots 3 max dz 2.69 z 115.63..115.83 falling 0
+  at (-228.0, 2141.0) rows 2 bots 2 max dz 2.86 z 96.62..96.62 falling 0
+  at (-261.0, 2131.0) rows 1 bots 1 max dz 3.44 z 104.02..104.02 falling 0
+  at (-177.0, 2229.0) rows 1 bots 1 max dz 3.35 z 77.13..77.13 falling 0
+  at (-153.0, 2169.0) rows 1 bots 1 max dz 3.32 z 94.04..94.04 falling 0
+  at (-132.0, 2190.0) rows 1 bots 1 max dz 3.56 z 116.69..116.69 falling 0
+  at (-125.0, 2167.0) rows 1 bots 1 max dz 2.87 z 94.99..94.99 falling 0
