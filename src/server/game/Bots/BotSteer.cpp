@@ -1429,8 +1429,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // Item 1152: a watched leg that has ended with the bot still where it was launched never ran (the core refused its
         // spline, or the walk did not start); re-planned at once it is launched again every tick, without end. The next
         // leg is the navmesh walk (MovePoint); when that one did not run either, the target is blocked for
-        // BLOCKED_RETRY_MS (one Travel.steer.blocked per BLOCKED_EMIT_MS).
-        if (st.LegWatch && !pointRunning)
+        // BLOCKED_RETRY_MS (one Travel.steer.blocked per BLOCKED_EMIT_MS). The leg is judged only once its generator is gone:
+        // a point generator still on top is waiting for the MotionMaster's next update to initialize (a second call in the
+        // same tick) or held by a cast, not dead.
+        if (st.LegWatch && !pointRunning && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
         {
             st.LegWatch = false;
             if (bot->GetExactDist(st.LegFromX, st.LegFromY, st.LegFromZ) <= DEAD_LEG_YD
