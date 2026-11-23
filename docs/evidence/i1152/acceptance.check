@@ -1,0 +1,2 @@
+# Item 1152 acceptance on the fixed build (2ff1a7763e): no spline refused by the core's segment check this boot.
+log Server.log "_checkPathLengths" == 0
