@@ -96,7 +96,8 @@ namespace
     /// (`LinkedPack`), because a trimmed pack is not what the pull fights - the
     /// Shadowfang Keep courtyard group of eight came to pulls committed to five.
     constexpr int32 BOT_DUNGEON_MAX_PACK = 0;
-    /// Item 1078: how far around a guide target `CollectPackAround` looks for the
+    /// How far around a head (a guide target, or the head `PickNextPack` chose,
+    /// whatever its distance from the puller) the pack pool is gathered, for the
     /// creatures its one assistance hop can reach (`PackRadius` + the core's
     /// `CreatureFamilyAssistanceRadius`, with room to spare).
     constexpr float BOT_DUNGEON_LINK_POOL_YARDS = 40.0f;
@@ -3064,6 +3065,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // Which pull path chose `target` (the pull row's `picker`): the guide's own
     // target, the guided walk's clear-the-way pick, or the proximity finder.
     char const* picker = "";
+    run.PackLinked = 0;
+    run.PackLinkedPuller = 0;
 
     // Roadmap item 226: the density gate's own measurement, taken once per pull
     // decision. Both paths below (the guide's target and the proximity finder)
@@ -3274,8 +3277,9 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // Roadmap item 1026: a guided walk clears its way. While the step's
             // point is still ahead, what stands on the way - a fightable hostile
             // within `Bot.Dungeon.WalkClearRange` of the puller and in its line
-            // of sight, i.e. what aggros on a party walking past it - is pulled
-            // first, through the same pull path as any other pack (the gather
+            // of sight, i.e. what aggros on a party walking past it - heads the
+            // pull (its pack is the whole linked group around that head, whatever
+            // the range or sight) and is pulled first, through the same pull path as any other pack (the gather
             // hold, the pull row, `OpenOn`). Candidates the density gate refused
             // all of hold the walk where it stands instead of marching the party
             // on into them; with nothing on the way the walk goes on as before.
@@ -3389,9 +3393,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.PackLastTickMs = now;
     run.PackEngaged = false;
     run.PackWalkClear = std::string_view(picker) == "walk_clear";
+    if (std::string_view(picker) == "guide")
+        run.PackLinked = run.PackLinkedPuller = uint32(run.Pack.size());
 
     RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").Str("picker", picker).UInt("entry", target->GetEntry())
-        .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("pull_n", run.Pulls)
+        .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("linked", run.PackLinked)
+        .UInt("linked_puller_pool", run.PackLinkedPuller).UInt("pull_n", run.Pulls)
         .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY())
         .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
     run.PullRefused.clear();
@@ -3979,35 +3986,46 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
 
     // The pack a pull commits to (`LinkedPack`): the head, the fightable creatures
     // within `Bot.Dungeon.PackRadius` of it and the ones they call to their side.
-    // `Bot.Dungeon.MaxPackSize` > 0 trims it (it never refuses the pull since
-    // roadmap item 226 - a boss's room is one cluster by construction, which is
-    // exactly what the 95 693 pass-overs were); 0, the default, keeps it whole.
+    // The pool is gathered around the *head* (`BOT_DUNGEON_LINK_POOL_YARDS`, the
+    // way `CollectPackAround` does), not taken from the head candidates: the
+    // candidates are limited to the pull range of the puller (and, on the walk, to
+    // its line of sight), and a head at that range's edge has its assistants
+    // behind it, beyond it. A creature the puller holds as unreachable is not in
+    // the pool, and a creature of `run.PullSkip` joins only while it is in combat
+    // with a party member. `Bot.Dungeon.MaxPackSize` > 0 trims the pack (it never
+    // refuses the pull - a boss's room is one cluster by construction); 0, the
+    // default, keeps it whole.
+    float const linkPoolRadius = std::max(packRadius, BOT_DUNGEON_LINK_POOL_YARDS);
+    auto const skipFiltered = [&](std::vector<Unit*>& pool, Creature* head)
+    {
+        if (!onTheWay || run.PullSkip.empty())
+            return;
+
+        pool.erase(std::remove_if(pool.begin(), pool.end(), [&](Unit* other)
+        {
+            if (other == head || !run.PullSkip.count(other->GetGUID()))
+                return false;
+            if (Group* const group = bot->GetGroup())
+                for (GroupReference const& reference : group->GetMembers())
+                    if (other->IsInCombatWith(reference.GetSource()))
+                        return false;
+            return true;
+        }), pool.end());
+    };
+    auto const headPool = [&](Creature* head)
+    {
+        PackCandidateCheck const around{ bot, head->GetPositionX(), head->GetPositionY(), linkPoolRadius * linkPoolRadius };
+        std::vector<Unit*> pool;
+        Trinity::UnitListSearcher poolSearcher(bot->GetPhaseShift(), pool, around);
+        Cell::VisitAllObjects(head->GetPositionX(), head->GetPositionY(), bot->GetMap(), poolSearcher, linkPoolRadius);
+        pool.erase(std::remove_if(pool.begin(), pool.end(),
+            [bot](Unit const* unit) { return BotAI::HoldsUnreachable(bot, unit->GetGUID()); }), pool.end());
+        skipFiltered(pool, head);
+        return pool;
+    };
     auto const packOf = [&](Creature* head)
     {
-        // Roadmap item 1082: a skipped creature joins a pack only when it is
-        // already in combat with the party.
-        if (onTheWay && !run.PullSkip.empty())
-        {
-            std::vector<Unit*> pool;
-            pool.reserve(candidates.size());
-            for (Unit* other : candidates)
-            {
-                if (other != head && run.PullSkip.count(other->GetGUID()))
-                {
-                    bool fighting = false;
-                    if (Group* const group = bot->GetGroup())
-                        for (GroupReference const& reference : group->GetMembers())
-                            if (other->IsInCombatWith(reference.GetSource()))
-                                fighting = true;
-                    if (!fighting)
-                        continue;
-                }
-                pool.push_back(other);
-            }
-            return LinkedPack(bot, head, pool, packRadius, maxPack);
-        }
-
-        return LinkedPack(bot, head, candidates, packRadius, maxPack);
+        return LinkedPack(bot, head, headPool(head), packRadius, maxPack);
     };
 
     // The puller has to be able to *walk* to it. A flat distance does not answer
@@ -4232,6 +4250,13 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             ++run.PullRefused["on_path_blocked"];
             continue;
         }
+
+        // The pull row's `linked`: the whole one-hop group over the head's pool; `linked_puller_pool`: what the same
+        // rule gives over the candidates limited to the puller's range (and sight, on the walk).
+        run.PackLinked = uint32(LinkedPack(bot, creature, headPool(creature), packRadius, 0).size());
+        std::vector<Unit*> pullerPool = candidates;
+        skipFiltered(pullerPool, creature);
+        run.PackLinkedPuller = uint32(LinkedPack(bot, creature, pullerPool, packRadius, 0).size());
 
         outPack = std::move(pack);
         return creature;

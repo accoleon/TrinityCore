@@ -400,6 +400,10 @@ private:
         /// when one of these drops or a member dies (progress on the pack).
         std::map<ObjectGuid, uint64> PackHealth;
         bool PackWalkClear = false;
+        /// The pull row's `linked` (the one-hop group over the head's pool, MaxPackSize ignored) and
+        /// `linked_puller_pool` (the same rule over the puller-limited candidates).
+        uint32 PackLinked = 0;
+        uint32 PackLinkedPuller = 0;
         /// Roadmap item 1082: creatures of walk-clear packs given up on during the
         /// current guide step; `PickNextPack(onTheWay)` passes over them.
         std::set<ObjectGuid> PullSkip;
