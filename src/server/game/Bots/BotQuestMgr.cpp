@@ -17342,6 +17342,29 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         }
     }
 
+    // Item 1178: boarded at the end of an approach lane: the ride leaves by that lane (BotTargetMgr::LeaveWaypoint) until the
+    // vehicle is outside every threat's reach, then drives on to the step's point. Straight at the guide's next point, the
+    // Havenshire horse rode through the paddock past Stable Master Kitrik 28683.
+    if (!holdSeated)
+        if (G3D::Vector3 leave; BotTargetMgr::LeaveWaypoint(bot, vehicle, state.Layer, leave))
+        {
+            if (!state.HasMoveTarget || std::fabs(state.MoveX - leave.x) > 1.0f || std::fabs(state.MoveY - leave.y) > 1.0f
+                || vehicle->movespline->Finalized())
+            {
+                state.HasMoveTarget = true;
+                state.MoveX = leave.x;
+                state.MoveY = leave.y;
+                state.MoveZ = leave.z;
+                vehicle->GetMotionMaster()->MovePoint(0, leave.x, leave.y, leave.z, true);
+                DiagStep(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+                    + ") out by the approach lane", std::to_string(uint32(vehicle->GetDistance(leave.x, leave.y, leave.z))) + " yd to its next point");
+            }
+            if (Creature* const driven = vehicle->ToCreature())
+                CastVehicleSpeedSpell(bot, state, driven, vehicle->GetDistance(leave.x, leave.y, leave.z));
+            RefreshStepBudget(state, getMSTime());
+            return true;
+        }
+
     // Item 1176: a `use` row with no item is the vehicle's own ability (Horseman's Call 52362 for 12687, whose quest has no
     // objective for EngageFromQuestVehicle to serve): cast where the spell may be cast, and never leave the vehicle for
     // it. Left at the row's point, the bot rewound to the leg, re-boarded and left again until the rewind cap.
@@ -17787,6 +17810,28 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
 
     if (bot->isMoving())
         bot->StopMoving();
+
+    // Item 1178: the planner's vehicle is boarded only while no avoid creature's reach (with the hold margins, at its
+    // current position) covers it: the lane's hold backs the bot off meanwhile (BotTargetMgr). Seated within Stable Master
+    // Kitrik 28683's reach, the bot took his hits on the horse and died.
+    if (planned && !state.Layer.LaneHoldSpent)
+    {
+        float line = -1.0f;
+        G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        G3D::Vector3 const at(best->GetPositionX(), best->GetPositionY(), best->GetPositionZ());
+        if (Creature* const avoid = BotTargetMgr::AvoidCovering(bot, from, at, &line))
+        {
+            if (state.Layer.LaneBoardWaitBy != avoid->GetGUID())
+                InteractEv("ride", bot, state, best->GetEntry(), best->GetGUID(), questId, "board_wait")
+                    .UInt("avoid_entry", avoid->GetEntry()).Str("avoid_guid", avoid->GetGUID().ToString())
+                    .Real("avoid_yd", best->GetExactDist2d(avoid)).Real("avoid_line_yd", line).Bool("in_combat", bot->IsInCombat()).Emit();
+            state.Layer.LaneBoardWaitBy = avoid->GetGUID();
+            DiagStep(bot, state, "waiting to board '" + best->GetName() + "': '" + avoid->GetName() + "' (entry "
+                + std::to_string(avoid->GetEntry()) + ") covers it");
+            RefreshStepBudget(state, getMSTime());
+            return true;
+        }
+    }
 
     // Item 904: one click per interval; the previous click's seat join runs on the bot's next update, so a seat that
     // comes is seen above before the next click. Each click that finds the bot still unseated counts; the fifth gives up.
