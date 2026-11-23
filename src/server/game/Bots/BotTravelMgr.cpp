@@ -17,6 +17,7 @@
 
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
+#include "BotAggroMap.h"
 #include "BotSteer.h"
 #include "BotVendorMgr.h"
 #include "BotEventLog.h"
@@ -1208,7 +1209,7 @@ uint32 BotTravelMgr::HostilesOnWalkLine(Player* bot, float x, float y, float z, 
         float const cx = c->GetPositionX(), cy = c->GetPositionY(), cz = c->GetPositionZ();
         // The reach CanStartAttack tests (IsWithinDistInMap: the aggro radius, the creature's combat distance and both
         // combat reaches), and its height rule for a creature that cannot fly.
-        float const reach = c->GetAttackDistance(bot) + c->GetCombatReach() + bot->GetCombatReach();
+        float const reach = BotAggroMap::Reach(c, bot);
         if (reach <= 0.0f)
             continue;
         // The target lies among them: the flight lands there too, so it avoids nothing.
