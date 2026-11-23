@@ -11356,19 +11356,26 @@ bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest,
     // landing still has to be off the bot's island and the router has to go on from it.
     float const terrain = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY());
     bool const underTerrain = terrain > INVALID_HEIGHT && terrain >= bot->GetPositionZ() + EXIT_UNDER_TERRAIN;
-    bool islandExit = false;
-    if (!underTerrain)
+    bool const islandExit = !underTerrain;
+    if (islandExit && dest.GetMapId() != bot->GetMapId())
+        return false;
+    // The island search runs once, and only when a teleport object near the bot lands on this map: a routed trip on
+    // open ground (every trip start that walks or flies asks this) pays for a grid scan, not a 4096-node search.
+    bool islandTested = false;
+    bool islandOff = false;
+    auto offIsland = [&]() -> bool
     {
-        if (dest.GetMapId() != bot->GetMapId())
-            return false;
-        PathGenerator path(bot);
-        PathGenerator::LongPathResult const island = path.SearchLongPath(
-            G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()),
-            G3D::Vector3(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ()), EXIT_ISLAND_NODES, EXIT_ISLAND_POLYS);
-        if (!island.OffIsland())
-            return false;
-        islandExit = true;
-    }
+        if (!islandTested)
+        {
+            islandTested = true;
+            PathGenerator path(bot);
+            if (!path.SearchLongPath(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()),
+                    G3D::Vector3(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ()), EXIT_ISLAND_NODES, EXIT_ISLAND_POLYS).OffIsland())
+                return false;
+            islandOff = true;
+        }
+        return islandOff;
+    };
 
     std::list<GameObject*> objects;
     bot->GetGameObjectListWithEntryInGrid(objects, 0, EXIT_SEARCH_RANGE);
@@ -11389,6 +11396,8 @@ bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest,
         if (where.GetMapId() != bot->GetMapId() || (!islandExit && bot->GetExactDist(where) < EXIT_MIN_JUMP)
             || bot->GetExactDist(where) > EXIT_MAX_JUMP)
             continue;
+        if (islandExit && !offIsland())
+            return false;   // the bot's island reaches the destination: no exit is needed
         // ... and stands where the bot walks to: an object the navmesh does not reach from here is not this place's exit.
         {
             PathGenerator path(bot);
