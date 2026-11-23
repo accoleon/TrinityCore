@@ -16,6 +16,12 @@
 -- this file is the data. `verified` is whatever the candidate carried: the
 -- validator proves polygon topology, not that a crossing survives in-game.
 --
+-- Verified (`verified` = 1) by crossings in item 1160 run 11: 5 Travel.navlink.cross
+-- result crossed of 5 hops on this link (4 of the 5 staged Shadowfang Keep parties;
+-- the fifth never left Baron Ashbury's door), every hop walked from the loft mouth
+-- down the ramp to the hallway mouth in 1.9-2.7 s
+-- (docs/evidence/i1160-run11/acceptance.txt).
+--
 -- Idempotent: rows upsert on (map_id + both mouths), the table's unique key, so
 -- re-applying an edited file updates the rows it names instead of duplicating
 -- them. A link this file later drops is not deleted by re-applying it.

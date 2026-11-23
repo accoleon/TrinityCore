@@ -1,0 +1,13 @@
+# Item 1160 run 11 - commands, from the repo root (/home/accoleon/wowmidnight), in order.
+# fixes 1 (d1c0971c95) and 2 (9e22e915c0) built; Bot.AutoLogin.Min/Max 0 and QueueWithoutPlayer 0 in the slice bots.conf
+./dev-loop.sh --stack slice-i1160
+./stack.sh up slice-i1160     # the stack was down; first boot refused the nav link migration (comment over VARCHAR(255)), comment shortened, updater re-applied it
+tools/sql-migration/wow-sql-migration check --tree stacks/active/slice-i1160/tree --stack slice-i1160     # verdict: ok
+tools/observe/observe slice-i1160 console "bots teleport <name> -9465 62 56 0"   # the 10 roster bots saved on map 33 (Koby Clayton Kaylan Daniel Elgar Clinton Daician Wymon Walton Barthilas), all offline: "is parked; moved to"
+tools/observe/observe slice-i1160 console "bots logout Botwarrior"               # Doortest was already offline
+tools/observe/observe slice-i1160 db "SELECT COUNT(*) FROM characters WHERE map=33"   # 0
+# staging keys: Bot.AutoLogin.Min/Max 25, Bot.Dungeon.QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5 (every other Bot.* key as bots.conf)
+./dev-loop.sh --stack slice-i1160 --sql
+./dev-loop.sh --stack slice-i1160 --force      # the binary carries tree HEAD 089ee2dffa19 (./stack.sh rev: rev ok)
+# gates: gates.txt; run until all 5 parties killed Lord Godfrey or 45 min from entry; window archived (RAW-WINDOWS.md)
+python3 -I docs/evidence/i1160-run11/acceptance.py <window>          # acceptance.txt
