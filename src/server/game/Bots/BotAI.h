@@ -101,8 +101,8 @@ public:
     /// `Unit::HealBySpell` or a periodic tick from `AuraEffect::HandlePeriodicHealAurasTick` - after `Unit::DealHeal`,
     /// with the amount, effective, overheal and absorbed parts. A non-bot healer returns after the owner lookup.
     static void NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic);
-    /// Item 1130: one `Combat.damage.done` row per hit a healer-spec bot deals (`Unit::DealDamage`): what a healer's
-    /// damage spells add while nobody needs healing. Any other attacker returns after the owner lookup.
+    /// Item 1130: one `Combat.damage.done` row per hit a bot (or its pet or guardian) deals (`Unit::DealDamage`): the applied
+    /// amount, the figure `BotCombatMetrics::OnDamage` adds to `dealt` for the bot itself. A non-bot attacker returns after the owner lookup.
     static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 damageType, SpellInfo const* spellInfo, bool killed);
 
     /// Item 1142: `Combat.damage.taken`, one row per combat log packet the core builds for a hit on a bot, written from
