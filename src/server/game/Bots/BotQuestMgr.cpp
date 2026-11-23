@@ -17673,7 +17673,9 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     bool const legResolved = !carrySpell && step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId()
         && sBotGuideMgr->ResolveCoordinate(bot, step, legX, legY, legZ);
     bool const hasLeg = legResolved && bot->GetExactDist2d(legX, legY) <= BOT_VEHICLE_PICK_RANGE;
-    float const searchRange = carrySpell ? BOT_CREATURE_SEARCH_RANGE
+    // Item 1178: a `use` row's vehicle spell names its vehicle: the Acherus Deathchargers 28782 stand 125 yd and more from
+    // 12687's point, past BOT_CREATURE_SEARCH_RANGE, so no candidate was found and the row failed objective_no_credit.
+    float const searchRange = carrySpell ? BOT_CREATURE_SEARCH_RANGE * 3.0f
         : hasLeg ? std::min(BOT_CREATURE_SEARCH_RANGE, bot->GetExactDist2d(legX, legY) + BOT_VEHICLE_PICK_RANGE * 1.5f) : BOT_VEHICLE_PICK_RANGE;
     auto inPickArea = [&](Creature const* creature)
     {
@@ -17791,7 +17793,29 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
                     }
 
     if (!best)
+    {
+        if (carrySpell && state.RideNoneStep != state.Step)
+        {
+            state.RideNoneStep = state.Step;
+            uint32 flagged = 0, seen = 0, withSpell = 0, alive = 0, fits = 0;
+            for (Creature* creature : creatures)
+            {
+                if (!creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+                    continue;
+                ++flagged;
+                if (creature->IsAlive()) ++alive;
+                if (bot->CanSeeOrDetect(creature)) ++seen;
+                if (std::find(std::begin(creature->m_spells), std::end(creature->m_spells), carrySpell) != std::end(creature->m_spells)) ++withSpell;
+                for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(creature->GetEntry()))
+                    if (info.IsFitToRequirements(bot, creature) && sConditionMgr->IsObjectMeetingSpellClickConditions(creature->GetEntry(), info.spellId, bot, creature))
+                        ++fits;
+            }
+            InteractEv("ride", bot, state, 0, ObjectGuid::Empty, questId, "no_candidate").UInt("carry_spell", carrySpell)
+                .UInt("listed", uint32(creatures.size())).UInt("flagged", flagged).UInt("alive", alive).UInt("seen", seen)
+                .UInt("with_spell", withSpell).UInt("fits", fits).Real("search_yd", searchRange).Emit();
+        }
         return false;
+    }
 
     // Item 1176: no vehicle is clear of the elites: the bot waits where it stands, out of their reach, for up to
     // BOT_RIDE_WAIT_CLEAR_MS (a patrol moves on: Kitrik's loop takes about 100 s), then takes the least exposed one.
