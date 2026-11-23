@@ -17673,9 +17673,9 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     bool const legResolved = !carrySpell && step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId()
         && sBotGuideMgr->ResolveCoordinate(bot, step, legX, legY, legZ);
     bool const hasLeg = legResolved && bot->GetExactDist2d(legX, legY) <= BOT_VEHICLE_PICK_RANGE;
-    // Item 1178: a `use` row's vehicle spell names its vehicle: the Acherus Deathchargers 28782 stand 125 yd and more from
-    // 12687's point, past BOT_CREATURE_SEARCH_RANGE, so no candidate was found and the row failed objective_no_credit.
-    float const searchRange = carrySpell ? BOT_CREATURE_SEARCH_RANGE * 3.0f
+    // Item 1178: a `use` row's vehicle spell names its vehicle; once phased (aura 52359 from Salanar's accept) the Acherus
+    // Deathchargers 28782 stand within BOT_CREATURE_SEARCH_RANGE (ride bot_yd 9.3 and 39.4), so the normal range finds them.
+    float const searchRange = carrySpell ? BOT_CREATURE_SEARCH_RANGE
         : hasLeg ? std::min(BOT_CREATURE_SEARCH_RANGE, bot->GetExactDist2d(legX, legY) + BOT_VEHICLE_PICK_RANGE * 1.5f) : BOT_VEHICLE_PICK_RANGE;
     auto inPickArea = [&](Creature const* creature)
     {
