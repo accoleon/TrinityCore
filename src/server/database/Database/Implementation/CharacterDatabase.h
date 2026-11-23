@@ -827,6 +827,11 @@ enum CharacterDatabaseStatements : uint32
     CHAR_REP_CHARACTER_BOT_ROTATION,
     // Bots (local): ordered, per-rank combat talent purchases.
     CHAR_SEL_BOT_TALENT_BUILD,
+    // Bots (local): named builds (client loadout export strings) and the per-character choice of one.
+    CHAR_SEL_BOT_TALENT_NAMED_BUILD,
+    CHAR_SEL_BOT_TALENT_OVERRIDE,
+    CHAR_REP_BOT_TALENT_OVERRIDE,
+    CHAR_DEL_BOT_TALENT_OVERRIDE,
 
     MAX_CHARACTERDATABASE_STATEMENTS
 };

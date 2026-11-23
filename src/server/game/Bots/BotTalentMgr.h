@@ -13,6 +13,8 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <mutex>
+#include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -20,9 +22,25 @@ class Player;
 
 // The order in bot_talent_build is purchase order, not an unordered list of
 // nodes. One row is one paid rank, including repeated rows for multi-rank nodes.
+//
+// A named build (`bot_talent_named_build`) is a client loadout export string
+// (version 2), decoded at Load into the same one-step-per-rank list in node
+// order. A character's choice of one (`bot_talent_override`, `.bots talents`)
+// replaces the spec's build while the bot's primary spec equals the named
+// build's; the paid ranks are rebuilt from the core grants plus that build
+// only, so ranks of the previous build are removed.
 class BotTalentMgr
 {
 public:
+    struct NamedBuildInfo
+    {
+        std::string Name;
+        uint32 Spec = 0;
+        std::string Source;
+        uint32 HeroSubTree = 0;
+        uint32 Ranks = 0;
+    };
+
     static BotTalentMgr* instance();
 
     void Load();
@@ -31,6 +49,17 @@ public:
     /// True when `bot_talent_build` holds a (validated) build for \a specId.
     /// `_builds` is filled once by `Load` at startup and only read afterwards.
     bool HasBuild(uint32 specId) const;
+
+    /// The decoded named builds of \a specId (every spec when 0). `_named` is
+    /// filled by Load only.
+    std::vector<NamedBuildInfo> GetNamedBuilds(uint32 specId) const;
+    /// The named build \a name, or false when no valid build has that name.
+    bool FindNamedBuild(std::string_view name, NamedBuildInfo* info) const;
+    /// The character's named build override ("" when none).
+    std::string GetOverride(ObjectGuid guid);
+    /// Sets (or with "" clears) the character's override, in memory and in
+    /// `bot_talent_override`. The bot's next out-of-combat UpdateBot applies it.
+    void SetOverride(ObjectGuid guid, std::string const& name);
 
 private:
     struct Step
@@ -45,13 +74,25 @@ private:
         uint32 Spec = 0;
         int32 Config = 0;
         bool Pending = false;
+        std::string Build;
     };
+
+    struct NamedBuild
+    {
+        NamedBuildInfo Info;
+        std::vector<Step> Steps;
+    };
+
+    NamedBuild const* FindNamed(std::string_view name) const;
 
     std::unordered_map<uint32, std::vector<Step>> _builds;
     /// Guards _checked: UpdateBot runs on map workers, StopBot/Load on the world thread.
     /// Never held across a call into the Player, the world or another manager.
     std::mutex _checkedLock;
     std::unordered_map<ObjectGuid, CheckedState> _checked;
+    std::vector<NamedBuild> _named;
+    /// Guarded by _checkedLock: the GM command writes it on the world thread.
+    std::unordered_map<ObjectGuid, std::string> _overrides;
 };
 
 #define sBotTalentMgr BotTalentMgr::instance()
