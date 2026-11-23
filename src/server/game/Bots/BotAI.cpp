@@ -3315,6 +3315,8 @@ namespace
     constexpr float BOT_UNREACHABLE_PROGRESS_YD = 1.0f;
     // A path that ends farther than this from the creature does not reach it.
     constexpr float BOT_UNREACHABLE_PATH_END_YD = 5.0f;
+    // A dropped creature that moved this far from where it was dropped is judged afresh.
+    constexpr float BOT_UNREACHABLE_MOVED_YD = 5.0f;
 }
 
 bool BotAI::HoldsUnreachable(Player* bot, ObjectGuid const& guid)
@@ -3325,7 +3327,14 @@ bool BotAI::HoldsUnreachable(Player* bot, ObjectGuid const& guid)
     if (!ai)
         return false;
     auto const itr = ai->_unreachableDropped.find(guid);
-    return itr != ai->_unreachableDropped.end() && getMSTimeDiff(itr->second, getMSTime()) < BOT_UNREACHABLE_FORGET_MS;
+    if (itr == ai->_unreachableDropped.end() || getMSTimeDiff(itr->second.Ms, getMSTime()) >= BOT_UNREACHABLE_FORGET_MS)
+        return false;
+    // A creature that engaged (it fights someone: its chase and the core's evade hold it) or walked off its spot (a
+    // patrol, which may walk to the party) is no longer the one the bot dropped.
+    if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid))
+        if (creature->IsEngaged() || creature->GetExactDist(itr->second.X, itr->second.Y, itr->second.Z) > BOT_UNREACHABLE_MOVED_YD)
+            return false;
+    return true;
 }
 
 void BotAI::DropUnreachableUnengaged(uint32 now)
@@ -3335,7 +3344,7 @@ void BotAI::DropUnreachableUnengaged(uint32 now)
     _unreachableCheckMs = now ? now : 1;
 
     for (auto itr = _unreachableDropped.begin(); itr != _unreachableDropped.end();)
-        itr = getMSTimeDiff(itr->second, now) >= BOT_UNREACHABLE_FORGET_MS ? _unreachableDropped.erase(itr) : std::next(itr);
+        itr = getMSTimeDiff(itr->second.Ms, now) >= BOT_UNREACHABLE_FORGET_MS ? _unreachableDropped.erase(itr) : std::next(itr);
 
     if (!me->IsAlive() || !me->IsInWorld() || me->GetCombatManager().GetPvECombatRefs().empty())
     {
@@ -3403,11 +3412,16 @@ void BotAI::DropUnreachableUnengaged(uint32 now)
     for (Drop const& drop : drops)
     {
         _unreachableWatch.erase(drop.Guid);
-        _unreachableDropped[drop.Guid] = now ? now : 1;
 
         Creature* const creature = ObjectAccessor::GetCreature(*me, drop.Guid);
         if (!creature)
             continue;
+
+        UnreachableDrop& dropped = _unreachableDropped[drop.Guid];
+        dropped.Ms = now ? now : 1;
+        dropped.X = creature->GetPositionX();
+        dropped.Y = creature->GetPositionY();
+        dropped.Z = creature->GetPositionZ();
 
         bool const wasVictim = me->GetVictim() == creature;
         if (_assistTarget == drop.Guid)

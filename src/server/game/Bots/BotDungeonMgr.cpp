@@ -3943,6 +3943,11 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
             [bot](Unit const* unit) { return !bot->IsWithinLOSInMap(unit); }), candidates.end());
 
+    // Item 1160: a creature the puller dropped as unreachable and never engaged is neither a head, a pack member nor
+    // the first on a path (a patrol on the way was picked and given up ten times in a second).
+    candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
+        [bot](Unit const* unit) { return BotAI::HoldsUnreachable(bot, unit->GetGUID()); }), candidates.end());
+
     // The cluster a candidate is the head of: the fightable creatures standing
     // within `Bot.Dungeon.PackRadius`. The pack is what the pull actually draws
     // in: `Bot.Dungeon.MaxPackSize` now *bounds* the members this pull commits to
@@ -4132,9 +4137,6 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         if (onTheWay && run.PullSkip.count(creature->GetGUID()))
             continue;
 
-        // Item 1160: nor is a creature the puller dropped as unreachable and never engaged.
-        if (BotAI::HoldsUnreachable(bot, creature->GetGUID()))
-            continue;
 
         std::vector<ObjectGuid> pack = packOf(creature);
 
