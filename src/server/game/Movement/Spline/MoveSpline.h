@@ -139,6 +139,15 @@ namespace Movement
         bool Finalized() const { return splineflags.Done; }
         bool isCyclic() const { return splineflags.Cyclic; }
         bool isFalling() const { return splineflags.Falling; }
+        /// A finished spline keeps the Falling flag it was launched with, so `isFalling()` stays true after
+        /// the fall arrived. Clears it on a finalized spline; a live spline is untouched. True when it cleared one.
+        bool ClearFinishedFall()
+        {
+            if (!splineflags.Done || !splineflags.Falling)
+                return false;
+            splineflags.Falling = false;
+            return true;
+        }
         bool isTurning() const { return splineflags.Turning; }
         bool isFlying() const { return splineflags.Flying || splineflags.Catmullrom; }
         bool isParabolic() const { return splineflags.Parabolic || splineflags.JumpOrientationFixed; }

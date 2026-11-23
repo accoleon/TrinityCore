@@ -1037,8 +1037,13 @@ namespace
 
 void BotMgr::LandFromFall(Player* bot)
 {
-    if (!bot || !bot->IsInWorld() || bot->GetTeleportState() != TeleportState::NotTeleporting
-        || !bot->HasUnitMovementFlag(MovementFlags(MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR)))
+    if (!bot || !bot->IsInWorld() || bot->GetTeleportState() != TeleportState::NotTeleporting)
+        return;
+
+    // A finished fall spline keeps its Falling flag (`MoveSpline::_Finalize` sets Done only), and
+    // `Unit::IsFalling` reads it: such a bot is still falling to the dungeon finder until this lands it.
+    bool const finishedFall = bot->movespline->Finalized() && bot->movespline->isFalling();
+    if (!finishedFall && !bot->HasUnitMovementFlag(MovementFlags(MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR)))
         return;
 
     // A fall or a jump still under way lands by itself: its spline ends at the floor.
@@ -1086,9 +1091,10 @@ void BotMgr::LandFromFall(Player* bot)
 
     bot->SetFall(false);
     bot->SetFallInformation(0, z);
+    bool const clearedSpline = bot->movespline->ClearFinishedFall();
     BotEvent("Travel", "fall", "landed").Bot(bot).By("framework").Str("on", landedOn).Real("z", z)
         .Real("floor_z", hasFloor ? floor : 0.0f).Real("height", height).UInt("flags", flags)
-        .Str("spline", liveSpline ? "live" : "none").Emit();
+        .Str("spline", liveSpline ? "live" : (clearedSpline ? "finished_fall" : "none")).Emit();
 }
 
 void BotMgr::LandFromStoppedLeap(Player* bot)
