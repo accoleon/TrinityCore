@@ -48,6 +48,7 @@
 #include "Map.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
+#include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Player.h"
@@ -350,6 +351,16 @@ namespace
     constexpr float BOT_DUNGEON_NAV_ARRIVE_YARDS = 3.0f;
     constexpr uint32 BOT_DUNGEON_NAV_REPROBE_MS = 1000;
     constexpr uint32 BOT_DUNGEON_NAV_REEMIT_MS = 250;
+    /// Item 1160: the near-mouth approach (`TryNavLinkApproach`): how often a bot outside every mouth probes for one,
+    /// how far (3D) a near mouth may be, how short of the target the bot's own path must stop, how much nearer the far
+    /// side's path must end (PlanNavLink's NAV_LINK_GAIN_YD), how long one approach may last, and how near the
+    /// target of a held approach must stay.
+    constexpr uint32 BOT_DUNGEON_NAV_APPROACH_PROBE_MS = 2000;
+    constexpr float BOT_DUNGEON_NAV_APPROACH_YARDS = 40.0f;
+    constexpr float BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS = 5.0f;
+    constexpr float BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS = 2.0f;
+    constexpr uint32 BOT_DUNGEON_NAV_APPROACH_MS = 20000;
+    constexpr float BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS = 2.0f;
     /// Roadmap item 367, Phase 2b (the dead-end probe): how long a bot may stand
     /// within a yard of where it was before it is treated as *stuck* and the
     /// crossing is asked against the target it cannot close on. Four seconds is
@@ -2273,6 +2284,151 @@ bool BotDungeonMgr::IsCrossing(Player* bot) const
 {
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     return bot && _navHops.find(bot->GetGUID()) != _navHops.end();
+}
+
+bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz, char const* reason)
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+    if (!sConfigMgr->GetBoolDefault("Bot.Travel.NavLink.Enabled", true))
+        return false;
+    if (_navHops.find(bot->GetGUID()) != _navHops.end())
+        return false;
+    if (_botRun.find(bot->GetGUID()) == _botRun.end())
+        return false;
+
+    std::map<uint32, std::vector<NavLink>>::const_iterator const map = _navLinks.find(bot->GetMapId());
+    if (map == _navLinks.end() || map->second.empty())
+        return false;
+
+    uint32 const now = getMSTime();
+    float const bx = bot->GetPositionX();
+    float const by = bot->GetPositionY();
+    float const bz = bot->GetPositionZ();
+    auto gap = [](G3D::Vector3 const& end, float x, float y, float z)
+    {
+        return std::sqrt((end.x - x) * (end.x - x) + (end.y - y) * (end.y - y) + (end.z - z) * (end.z - z));
+    };
+
+    // An approach held for this target: walk on to the near mouth until the bot stands in it (TryNavLinkCross,
+    // asked first at every emit site, takes the link there) or the approach's time is up.
+    if (auto const held = _navApproach.find(bot->GetGUID()); held != _navApproach.end())
+    {
+        NavApproach const& a = held->second;
+        bool const sameTarget = std::fabs(a.Tx - tx) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
+            && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
+            && std::fabs(a.Tz - tz) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS;
+        float const toMouth = bot->GetExactDist(a.Nx, a.Ny, a.Nz);
+        if (sameTarget && now < a.UntilMs && toMouth > a.Radius)
+        {
+            if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || bot->movespline->Finalized())
+                BotSteer::MoveTo(bot, a.Nx, a.Ny, a.Nz, "dungeon_navlink_approach");
+            return true;
+        }
+        BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", a.LinkId)
+            .Str("result", toMouth <= a.Radius ? "in_mouth" : !sameTarget ? "target_changed" : "timed_out")
+            .Str("reason", reason ? reason : "").Real("to_mouth", toMouth).Emit();
+        // A link reached or given up on is not approached again within the crossing's cooldown.
+        uint32 const cooldownMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Travel.NavLink.CooldownSeconds", 15))) * 1000;
+        if (toMouth > a.Radius)
+            _navLinkCooldown[bot->GetGUID()][a.LinkId] = now + cooldownMs;
+        _navApproach.erase(held);
+        return false;
+    }
+
+    uint32& probeMs = _navApproachProbeMs[bot->GetGUID()];
+    if (probeMs && getMSTimeDiff(probeMs, now) < BOT_DUNGEON_NAV_APPROACH_PROBE_MS)
+        return false;
+    probeMs = now ? now : 1;
+
+    // The bot's own walk: one that reaches the target, or stops within a few yards of it, needs no link; nor does a
+    // corridor cut at PathGenerator's polygon cap (its end is only the first stretch of a long walk).
+    PathGenerator own(bot);
+    bool const built = own.CalculatePath(bx, by, bz, tx, ty, tz);
+    PathType const ownType = own.GetPathType();
+    if (built && ownType == PATHFIND_NORMAL)
+        return false;
+    if ((ownType & PATHFIND_INCOMPLETE) && own.GetPolyLength() >= MAX_PATH_LENGTH)
+        return false;
+    float const ownGap = (!built || (ownType & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)))
+        ? bot->GetExactDist(tx, ty, tz) : gap(own.GetActualEndPosition(), tx, ty, tz);
+    if (ownGap <= BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS)
+        return false;
+
+    std::map<uint32, uint32> const& cooldowns = _navLinkCooldown[bot->GetGUID()];
+
+    NavLink const* best = nullptr;
+    float bestFarGap = 0.0f, bestWalk = 0.0f;
+    float nX = 0.0f, nY = 0.0f, nZ = 0.0f, fX = 0.0f, fY = 0.0f, fZ = 0.0f;
+    uint32 considered = 0;
+
+    auto consider = [&](NavLink const& link, float nx, float ny, float nz, float ox, float oy, float oz)
+    {
+        float const toNear = bot->GetExactDist(nx, ny, nz);
+        // In the mouth the crossing decides; past the reach, the mouth serves another part of the map.
+        if (toNear <= link.Radius || toNear > BOT_DUNGEON_NAV_APPROACH_YARDS)
+            return;
+        if (auto const cd = cooldowns.find(link.Id); cd != cooldowns.end() && now < cd->second)
+            return;
+        ++considered;
+
+        // The far side must end nearer the target than the bot's own walk does.
+        PathGenerator farSide(bot);
+        farSide.CalculatePath(ox, oy, oz, tx, ty, tz);
+        if (farSide.GetPathType() & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY_START | PATHFIND_NOT_USING_PATH))
+            return;
+        float const farGap = gap(farSide.GetActualEndPosition(), tx, ty, tz);
+        if (farGap >= ownGap - BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS || (best && farGap >= bestFarGap))
+            return;
+
+        // The walk to the near mouth: a NORMAL path on the bot's own part of the mesh, ending in the mouth.
+        PathGenerator toMouth(bot);
+        toMouth.CalculatePath(bx, by, bz, nx, ny, nz);
+        if (toMouth.GetPathType() != PATHFIND_NORMAL || gap(toMouth.GetActualEndPosition(), nx, ny, nz) > link.Radius)
+            return;
+
+        best = &link;
+        bestFarGap = farGap;
+        bestWalk = toNear;
+        nX = nx; nY = ny; nZ = nz;
+        fX = ox; fY = oy; fZ = oz;
+    };
+
+    for (NavLink const& link : map->second)
+    {
+        consider(link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz);
+        if (link.Bidirectional && link.Kind != "drop")
+            consider(link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az);
+    }
+
+    if (!best)
+        return false;
+
+    NavApproach approach;
+    approach.LinkId = best->Id;
+    approach.Tx = tx;
+    approach.Ty = ty;
+    approach.Tz = tz;
+    approach.Nx = nX;
+    approach.Ny = nY;
+    approach.Nz = nZ;
+    approach.Radius = best->Radius;
+    approach.UntilMs = now + BOT_DUNGEON_NAV_APPROACH_MS;
+    _navApproach[bot->GetGUID()] = approach;
+
+    BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", best->Id).Str("kind", best->Kind)
+        .Str("result", "walking").Str("reason", reason ? reason : "")
+        .Real("from_x", bx).Real("from_y", by).Real("from_z", bz)
+        .Real("near_x", nX).Real("near_y", nY).Real("near_z", nZ)
+        .Real("far_x", fX).Real("far_y", fY).Real("far_z", fZ)
+        .Real("target_x", tx).Real("target_y", ty).Real("target_z", tz)
+        .UInt("own_path_type", uint32(ownType)).Real("own_gap", ownGap).Real("far_gap", bestFarGap)
+        .Real("to_mouth", bestWalk).UInt("mouths", considered).Emit();
+
+    BotSteer::MoveTo(bot, nX, nY, nZ, "dungeon_navlink_approach");
+    return true;
 }
 
 bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, char const* reason)
@@ -4689,6 +4845,15 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     if (TryNavLinkCross(bot, target.WorldX, target.WorldY, destZ, "guide"))
         return true;
 
+    // Item 1160: outside every mouth, a walk that stops short goes to the near mouth of a link whose far side ends
+    // nearer the point (Shadowfang Keep's loft: the walk to Lord Walden stopped 10-12 yd short, 101 legs, 18 yd from
+    // the loft ramp's mouth).
+    if (TryNavLinkApproach(bot, target.WorldX, target.WorldY, destZ, "guide"))
+    {
+        run.GuideMoveTarget = nullptr;
+        return true;
+    }
+
     bool const samePath = run.GuideMoveLogOrder == step.Order && run.GuideMoveTarget == &target
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
 
@@ -5805,6 +5970,8 @@ void BotDungeonMgr::ClearNavState(ObjectGuid guid)
     _navHops.erase(guid);
     _navLinkCooldown.erase(guid);
     _navProbeMs.erase(guid);
+    _navApproach.erase(guid);
+    _navApproachProbeMs.erase(guid);
     _navStall.erase(guid);
 }
 

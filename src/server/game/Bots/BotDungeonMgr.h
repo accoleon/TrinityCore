@@ -290,6 +290,13 @@ public:
     /// call it. \a reason names the caller in the hop's log line.
     bool TryNavLinkCross(Player* bot, float tx, float ty, float tz, char const* reason);
 
+    /// Item 1160: the walk to a link's near mouth, for a bot *outside* every mouth whose own navmesh path to
+    /// (tx, ty, tz) stops short. A mouth within reach of a NORMAL walk qualifies when the path from the link's far
+    /// mouth ends nearer the target than the bot's own path does (BotSteer's PlanNavLink rule, which the open world
+    /// alone used). Returns true while the bot walks to the mouth (the caller emits no move of its own); once in the
+    /// mouth, `TryNavLinkCross` takes the link. \a reason names the caller in the `Travel.navlink.approach` row.
+    bool TryNavLinkApproach(Player* bot, float tx, float ty, float tz, char const* reason);
+
 private:
     BotDungeonMgr() = default;
     ~BotDungeonMgr() = default;
@@ -1311,6 +1318,18 @@ private:
     /// When each bot last asked the pathfinder from a link mouth, so the
     /// re-probe cadence is per bot. Erased with the rest of its state.
     std::map<ObjectGuid, uint32> _navProbeMs;
+    /// Item 1160: a near-mouth approach a bot is walking (`TryNavLinkApproach`), for one target, and when the bot
+    /// last probed for one. Erased with the rest of its state.
+    struct NavApproach
+    {
+        uint32 LinkId = 0;
+        float Tx = 0.0f, Ty = 0.0f, Tz = 0.0f;
+        float Nx = 0.0f, Ny = 0.0f, Nz = 0.0f;
+        float Radius = 0.0f;
+        uint32 UntilMs = 0;
+    };
+    std::map<ObjectGuid, NavApproach> _navApproach;
+    std::map<ObjectGuid, uint32> _navApproachProbeMs;
     /// Per-bot stall sample for the dead-end probe (Phase 2b): where the bot last
     /// stood and when it last moved more than a yard. Erased with the rest.
     struct NavWatch
