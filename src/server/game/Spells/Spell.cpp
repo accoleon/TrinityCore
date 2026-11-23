@@ -3304,6 +3304,11 @@ void Spell::DoSpellEffectHit(Unit* unit, SpellEffectInfo const& spellEffectInfo,
                 {
                     hitInfo.HitAura = aura->ToUnitAura();
 
+                    // Item 1140: an aura a script's triggered cast applies (Renewing Mist 115151 -> 119611) is the outcome of the
+                    // bot's original cast; the rotation's cast check matches it by the original cast id.
+                    if (!m_originalCastId.IsEmpty())
+                        sBotRotationMgr->NoteTriggeredAura(caster, m_originalCastId, unit, m_spellInfo->Id);
+
                     hitInfo.HitAura->SetDiminishGroup(hitInfo.DRGroup);
 
                     if (!m_spellValue->Duration)

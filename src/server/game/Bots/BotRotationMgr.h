@@ -203,6 +203,20 @@ struct BotRotationState
         int32 PowerBefore = -1;       // item 1012: the bot's primary power before the cast (Runic Power x10 for a Death Knight)
         int32 RunesBefore = -1;       // item 1012: a Death Knight's ready runes before the cast (-1 for every other class)
         int64 PoolBefore = -1;        // item 1125: the bot's Stagger pool before a Purifying Brew (-1: the check reads health and aura)
+        /// Item 1140: a cast whose only effects are scripted dummies / triggers aimed at an ally (Renewing Mist 115151) is read
+        /// from the aura its triggered spell applies to the target - matched by this cast id, never by health.
+        ObjectGuid TriggerCastId;
+        bool TriggeredAuraOnly = false;
+    };
+
+    /// Item 1140 - an aura a triggered spell of the bot applied (`Spell::DoSpellEffectHit` ->
+    /// `BotRotationMgr::NoteTriggeredAura`), keyed by the cast id of the spell that triggered it.
+    struct ObservedTriggeredAura
+    {
+        ObjectGuid OriginalCastId;
+        ObjectGuid Target;
+        uint32 AuraSpellId = 0;
+        uint32 Ms = 0;
     };
 
     /// Item 933 - the core cancelled one of the bot's casts before it finished
@@ -277,6 +291,8 @@ struct BotRotationState
     std::deque<ObservedMiss> ObservedMisses;
     /// Item 933: the core's cancels of the bot's casts; guarded by `ObservedMissLock` too.
     std::deque<ObservedCancel> ObservedCancels;
+    /// Item 1140: auras applied by the bot's triggered spells; guarded by `ObservedMissLock` too.
+    std::deque<ObservedTriggeredAura> ObservedTriggeredAuras;
     std::mutex ObservedMissLock;
 
     /// Forget everything (what `BotRotationMgr::StopBot` did to the per-bot maps).
@@ -301,6 +317,7 @@ struct BotRotationState
         std::lock_guard<std::mutex> lock(ObservedMissLock);
         ObservedMisses.clear();
         ObservedCancels.clear();
+        ObservedTriggeredAuras.clear();
     }
 };
 
@@ -363,6 +380,10 @@ public:
     /// Item 933: called from `Spell::cancel` for a cast cancelled while preparing or launched,
     /// and (item 964) from `Spell::_cast` when the cast-end check fails (`BotCastCancelSite::CastEnd`).
     void NoteSpellCancel(Spell const* spell, SpellCastResult result);
+    /// Item 1140: called from `Spell::DoSpellEffectHit` when a triggered spell (one with an original cast id) applies or
+    /// refreshes an aura on \a target; for a bot caster the record lets `VerifyPendingCasts` read a scripted cast
+    /// (Renewing Mist 115151 -> 119611) by the aura its triggered spell applied.
+    void NoteTriggeredAura(WorldObject* caster, ObjectGuid originalCastId, Unit const* target, uint32 auraSpellId);
 
     /// Load (or derive) the persisted rotation override for a bot. Called from
     /// BotMgr::LoginBot before the bot enters the world.

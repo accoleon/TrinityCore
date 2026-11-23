@@ -296,6 +296,29 @@ namespace
         return false;
     }
 
+    // Item 1140: a cast whose effects are scripted dummies or triggers aimed at an ally (Renewing Mist 115151: two dummies on
+    // TARGET_UNIT_TARGET_ALLY, its script casts 119611) has no effect of its own to read; what it does is the aura its
+    // triggered spell applies to that ally, matched to this cast by the triggered spell's original cast id.
+    bool SpellEffectTriggersOnAlly(SpellInfo const* info)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsEffect(SPELL_EFFECT_DUMMY) && !effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL))
+                continue;
+            switch (effect.TargetA.GetTarget())
+            {
+                case TARGET_UNIT_TARGET_ALLY:
+                case TARGET_UNIT_TARGET_PARTY:
+                case TARGET_UNIT_TARGET_RAID:
+                case TARGET_UNIT_TARGET_ANY:
+                    return true;
+                default:
+                    break;
+            }
+        }
+        return false;
+    }
+
     // Roadmap item 323, part 1: whether a spell's effect is observable by the post-cast check - a
     // health change or an aura. A summon, a teleport, a dispel or a quest cast moves neither, so
     // those are *not* verified rather than reported as "did nothing": the check must not lie.
@@ -8225,12 +8248,29 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
 {
     // Every early return names its reason, so an accepted rotation cast always reaches a result line.
     char const* skipReason = nullptr;
+    bool triggeredAuraOnly = false;
     if (!target)
         skipReason = "no target";
     else if (!spellInfo)
         skipReason = "no spell info";
     else if (poolBefore < 0 && !SpellEffectIsObservable(spellInfo))
-        skipReason = "no observable effect (no aura, damage or heal effect)";
+    {
+        triggeredAuraOnly = SpellEffectTriggersOnAlly(spellInfo);
+        if (!triggeredAuraOnly)
+            skipReason = "no observable effect (no aura, damage or heal effect)";
+    }
+
+    // Item 1140: the cast id the triggered spell carries as its original cast id. An instant cast is still the bot's current
+    // generic spell (finished, or launched with a missile) right after CastSpell returns; a cast-time spell is the preparing one.
+    ObjectGuid triggerCastId;
+    if (triggeredAuraOnly)
+    {
+        if (Spell const* current = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+            if (current->m_spellInfo && current->m_spellInfo->Id == spellInfo->Id)
+                triggerCastId = current->m_castId;
+        if (triggerCastId.IsEmpty())
+            skipReason = "no observable effect of its own and no cast id to match its triggered aura";
+    }
     if (skipReason)
     {
         BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
@@ -8268,7 +8308,26 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     // strike's DUMMY effect, Chaos Strike): its outcome on that target is the health it removes.
     bool const positive = spellInfo->IsPositive() && !bot->IsValidAttackTarget(target);
     queue.push_back(PendingCast{ target->GetGUID(), spellId, healthBefore,
-        positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0, nullptr, powerBefore, runesBefore, poolBefore });
+        positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0, nullptr, powerBefore, runesBefore, poolBefore,
+        triggerCastId, triggeredAuraOnly });
+}
+
+void BotRotationMgr::NoteTriggeredAura(WorldObject* caster, ObjectGuid originalCastId, Unit const* target, uint32 auraSpellId)
+{
+    // Called for every aura a triggered spell applies; a non-bot pays the two tests below.
+    if (originalCastId.IsEmpty() || !caster || caster->GetTypeId() != TYPEID_PLAYER || !target)
+        return;
+    Player* const bot = caster->ToPlayer();
+    if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
+        return;
+    BotRotationState* const state = FindState(bot);
+    if (!state)
+        return;
+
+    std::lock_guard<std::mutex> lock(state->ObservedMissLock);
+    if (state->ObservedTriggeredAuras.size() >= BOT_CAST_MISS_QUEUE_MAX)
+        state->ObservedTriggeredAuras.pop_front();
+    state->ObservedTriggeredAuras.push_back(BotRotationState::ObservedTriggeredAura{ originalCastId, target->GetGUID(), auraSpellId, getMSTime() });
 }
 
 namespace
@@ -8285,6 +8344,32 @@ namespace
             case BotCastCancelSite::CastEnd:  return "cast end (Spell::_cast: the cast-end CheckCast failed)";
             default:                          return "interrupt (Unit::InterruptSpell/InterruptNonMeleeSpells)";
         }
+    }
+
+    // Item 1140: the aura a triggered spell of this cast id applied to this target, consumed; records past the miss window go.
+    Optional<uint32> TakeObservedTriggeredAura(BotRotationState& state, ObjectGuid castId, ObjectGuid target)
+    {
+        if (castId.IsEmpty())
+            return {};
+        uint32 const now = getMSTime();
+        Optional<uint32> found;
+        std::lock_guard<std::mutex> lock(state.ObservedMissLock);
+        for (auto entry = state.ObservedTriggeredAuras.begin(); entry != state.ObservedTriggeredAuras.end();)
+        {
+            if (!found && entry->OriginalCastId == castId && entry->Target == target)
+            {
+                found = entry->AuraSpellId;
+                entry = state.ObservedTriggeredAuras.erase(entry);
+                continue;
+            }
+            if (getMSTimeDiff(entry->Ms, now) > BOT_CAST_MISS_WINDOW_MS)
+            {
+                entry = state.ObservedTriggeredAuras.erase(entry);
+                continue;
+            }
+            ++entry;
+        }
+        return found;
     }
 
     // Item 933: the cancel record for one cast id, consumed; nothing when the core never cancelled it.
@@ -8532,6 +8617,27 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
                 .Int("pool_from", pending.PoolBefore).Int("pool_to", poolAfter).Str("site", pending.Site)
                 .Str("why", cleared ? "" : (pending.PoolBefore > 0 ? "the Stagger pool did not drop by a quarter" : "no Stagger pool at the cast"))
                 .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now))
+                .Int("power_before", pending.PowerBefore).Int("runes_before", pending.RunesBefore).Emit();
+            continue;
+        }
+
+        // Item 1140: a scripted cast with no effect of its own (Renewing Mist 115151) is read only from the aura its triggered
+        // spell applied to the target with this cast's id as the original cast id - a health change from anyone else's heal
+        // cannot verify it.
+        if (pending.TriggeredAuraOnly)
+        {
+            Optional<uint32> const triggeredAura = TakeObservedTriggeredAura(state, pending.TriggerCastId, pending.Target);
+            if (triggeredAura)
+                TakeObservedMiss(state, pending.Target, pending.SpellId);
+            SpellMissInfo const coreMiss = triggeredAura ? SPELL_MISS_NONE : TakeObservedMiss(state, pending.Target, pending.SpellId);
+            BotEvent("Combat", "rotation", triggeredAura ? "cast_verified" : "cast_unverified")
+                .Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+                .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("target", target->GetName())
+                .UInt("triggered_aura", triggeredAura ? *triggeredAura : 0).Bool("aura", bool(triggeredAura)).Str("site", pending.Site)
+                .Str("why", triggeredAura ? std::string() : coreMiss != SPELL_MISS_NONE
+                    ? Trinity::StringFormat("the core's hit result for this cast was {} - a legitimate no-effect, not a silent no-op", SpellMissInfoName(coreMiss))
+                    : std::string("no aura from the cast's triggered spell on the target"))
+                .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now)).UInt("deferrals", pending.Deferrals)
                 .Int("power_before", pending.PowerBefore).Int("runes_before", pending.RunesBefore).Emit();
             continue;
         }
