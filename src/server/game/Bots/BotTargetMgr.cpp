@@ -642,6 +642,26 @@ namespace
             if (BotAggroMap::CoversPath(c, bot, state.Lane, 0, line))
                 pullable.push_back(c);
         }
+        // A pullable creature with more than Bot.Approach.MaxPackNeighbours other threats within Bot.Approach.PackRadiusYd
+        // is a pack: its pull brings them all (the Deatholme Darkmages stand 6-8 yd apart), so it is not pulled. A pack
+        // stands where it stands - nothing to wait out - so it holds nobody either.
+        float const packYd = Cfg("Bot.Approach.PackRadiusYd", 9.0f);
+        uint32 const maxNeighbours = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.MaxPackNeighbours", 1)));
+        uint32 packs = 0;
+        for (auto itr = pullable.begin(); itr != pullable.end();)
+        {
+            uint32 neighbours = 0;
+            for (Unit* other : CreaturesAround(*itr, packYd))
+                if (other != *itr && BotAggroMap::IsThreat(other->ToCreature(), bot))
+                    ++neighbours;
+            if (neighbours > maxNeighbours)
+            {
+                ++packs;
+                itr = pullable.erase(itr);
+            }
+            else
+                ++itr;
+        }
 
         // The hold: the nearest avoid creature whose reach covers the lane ahead.
         Creature* holdBy = nullptr;
@@ -672,7 +692,7 @@ namespace
                 continue;   // its pull would bring the avoid creature: the hold covers it
             state.LaneBlockers.push_back(c->GetGUID());
             if (blockerList.size() < 160)
-                blockerList += Trinity::StringFormat("{}{}@{:.0f}", blockerList.empty() ? "" : ",", c->GetEntry(), bot->GetDistance(c));
+                blockerList += Trinity::StringFormat("{}{}", blockerList.empty() ? "" : ",", c->GetEntry());
         }
 
         bool hold = holdBy && !bot->IsInCombat() && !state.LaneHoldSpent;
@@ -719,14 +739,14 @@ namespace
         if ((!state.LaneBlockers.empty() || hold) && (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !bot->IsFlying())
             BotTravelMgr::Dismount(bot);
 
-        std::string const key = Trinity::StringFormat("{}|{}|{}", blockerList, hold ? holdBy->GetEntry() : 0, uint32(avoid.size()));
+        std::string const key = Trinity::StringFormat("{}|{}|{}|{}", blockerList, hold ? holdBy->GetEntry() : 0, uint32(avoid.size()), packs);
         if (key != state.LaneKey)
         {
             state.LaneKey = key;
             BotEvent("Combat", "approach", "lane").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
                 .Real("lane_yd", laneYd).UInt("points", uint32(state.Lane.size())).Real("to_x", tx).Real("to_y", ty)
                 .UInt("cost", uint32(state.LaneBlockers.size()) + (hold ? 1000u : 0u)).UInt("blockers", uint32(state.LaneBlockers.size()))
-                .Str("pulls", blockerList).UInt("avoid", uint32(avoid.size())).Bool("hold", hold)
+                .Str("pulls", blockerList).UInt("avoid", uint32(avoid.size())).UInt("packs", packs).Bool("hold", hold)
                 .UInt("hold_entry", hold ? holdBy->GetEntry() : 0).Emit();
         }
     }
