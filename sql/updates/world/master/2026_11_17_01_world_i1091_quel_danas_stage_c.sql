@@ -199,9 +199,12 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 553910, 1, 0, 47, 0, 86848, 8, 0, '', 0, 0, 0, '', 'Netherstrand Longbow: only with Light''s Arsenal 86848 in progress');
 -- Translocation Portals 540373 (middle floor to the top floor) and 540376 (top floor back), spells 1235253 / 1235254
 -- (Effect 252 teleport, target 17 = spell_target_position). The destinations are the portal GO's own landing spot.
+-- 1235253 lands on the top floor 3 yd west of the down portal 540376, where the floor's collision, the Orb of
+-- Translocation's floor and the navmesh are (vmap 48.33, gameobject floor 48.13, a polygon at 48.5); the top floor's
+-- edge lies at x ~11462, and a landing at (11461.5, -4371.0) is over the open well, whose ground is z 19.7 (item 1150).
 DELETE FROM `spell_target_position` WHERE (`ID` = 1235253 AND `EffectIndex` = 1) OR (`ID` = 1235254 AND `EffectIndex` = 0);
 INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `OrderIndex`, `MapID`, `PositionX`, `PositionY`, `PositionZ`, `Orientation`, `VerifiedBuild`) VALUES
-(1235253, 1, 0, 2858, 11461.5, -4371.0, 48.3, 4.0516, 0),
+(1235253, 1, 0, 2858, 11464.6, -4371.4, 48.34, 4.0516, 0),
 (1235254, 0, 0, 2858, 11456.0, -4364.5, 29.4, 0.4637, 0);
 
 -- ---------------------------------------------------------------- sentinels (91274)
