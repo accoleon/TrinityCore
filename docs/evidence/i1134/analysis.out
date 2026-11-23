@@ -1,0 +1,18 @@
+k|grp|n
+silverlaine fights|Party-0-000000000001|1
+silverlaine fights|Party-0-000000000002|1
+silverlaine fights|Party-0-000000000003|1
+silverlaine fights|Party-0-000000000004|1
+silverlaine fights|Party-0-000000000005|1
+silverlaine fights|Party-0-000000000006|1
+silverlaine fights|Party-0-000000000007|1
+silverlaine fights|Party-0-000000000008|1
+k|n|no_xyz|within10
+sl lost_sight rows|0||
+k|v|map|n|bots
+all dps_spot_none lost_sight|Corpse Eater|33|2|2
+all dps_spot_none lost_sight|Fetid Ghoul|33|8|4
+all dps_spot_none lost_sight|Frantic Geist|33|83|3
+k|v|map|n|bots|minyd|maxyd
+sight_hitsphere|Frantic Geist|33|3|3|2.8|4.5
+sight_hitsphere|Haunted Servitor|33|2|2|15.9|17.7

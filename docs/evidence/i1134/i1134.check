@@ -1,0 +1,3 @@
+# Item 1134: no line-of-sight spell failure anywhere in the run (baseline 0).
+log Server.log "SPELL_FAILED_LINE_OF_SIGHT" == 0
+log Bots.log "SPELL_FAILED_LINE_OF_SIGHT" == 0
