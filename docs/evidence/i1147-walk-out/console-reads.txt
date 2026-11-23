@@ -1,0 +1,62 @@
+## setup
+12:19:39 | .levelup Halsey 21 | Command 'levelup Halsey 21' does not exist 
+## setup
+12:19:40 | .levelup Fanley 21 | Command 'levelup Fanley 21' does not exist 
+## setup
+12:19:41 | .bots position Halsey | Bot 'Halsey' is parked at (-9360.2, -1279.3, 60.9) map 0, orientation 1.97. (parked: the saved position, i.e. where the next login starts) 
+## setup
+12:21:05 | character level Halsey 30 | You changed level of Halsey to 30. 
+## setup
+12:21:06 | character level Fanley 30 | You changed level of Fanley to 30. 
+## setup
+12:21:07 | .bots position Halsey | Bot 'Halsey' is online at (-9351.7, -1310.3, 59.7) map 0, orientation 3.79.   area: terrain area 88 zone 12 (terrain map 0); bot area 88 zone 12   ground: vmap 59.67, no-vmap 59.67, from top 59.67; grid [49, 34]; flying 0 can_fly 0 swimming 0   fall: falling 0 (flag falling 0, falling_far 0), jumping 0, spline finalized falling 0; movement flags 0x0   transport: none; server ms 142779   navmesh (map 0): nearest poly box 3 yd: poly at (-9351.7, -1310.3, 60.0), 0.3 yd away   surface: 59.67 (under by 0.00, headroom 1), floor below 59.67; outdoors 1, wmo group -1   underworld: no (floor below 59.67, top-down ground 59.67, poly within 5 yd 0.3 yd) 
+## setup
+12:21:07 | front Mercenary respawn rows (dead = row with respawnTime > now) for 274301,274391,274395,274396,274401 | none: all alive
+## outdoor pass 1 Halsey (build 506a002282)
+12:21:13 | front Mercenary respawn rows (dead = row with respawnTime > now) for 274301,274391,274395,274396,274401 | none: all alive
+12:21:14 | .bots quest Halsey remove 26290 | Bot 'Halsey' quest 26290 remove: status 0 (none) 
+12:21:15 | .bots quest Halsey add 26290 | Bot 'Halsey' quest 26290 add: status 0 (none) 
+12:21:16 | .bots quest Halsey complete 26290 | Bot 'Halsey' does not have quest 26290. 
+12:21:18 | .bots aura Halsey 79528 remove | aura 79528: absent 
+12:21:19 | .bots place Halsey 0 -11106.6 551.8 33.9 | Bot 'Halsey' placed at (-11106.60, 551.80, 33.90) map 0 (exact point). 
+12:21:20 | .bots guide stage Halsey 55 | Bot 'Halsey' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Elwynn Forest (1-70)' step_order 55 (index 126) 
+12:21:21 | .bots position Halsey | Bot 'Halsey' is online at (-11099.5, 545.5, 33.5) map 0, orientation 5.56.   area: terrain area 40 zone 40 (terrain map 0); bot area 40 zone 40   ground: vmap 33.51, no-vmap 33.51, from top 60.63; grid [52, 30]; flying 0 can_fly 0 swimming 0   fall: falling 0 (flag falling 0, falling_far 0), jumping 0, spline finalized falling 0; movement flags 0x0   transport: none; server ms 157014   navmesh (map 0): nearest poly box 3 yd: poly at (-11099.5, 545.5, 33.9), 0.4 yd away   surface: 33.51 (under by 0.00, headroom 1), floor below 33.51; outdoors 1, wmo group -1   underworld: no (floor below 33.51, top-down ground 60.63, poly within 5 yd 0.4 yd) 
+## outdoor pass 1 Fanley (build 506a002282)
+12:21:21 | front Mercenary respawn rows (dead = row with respawnTime > now) for 274301,274391,274395,274396,274401 | none: all alive
+12:21:23 | .bots quest Fanley remove 26290 | Bot 'Fanley' quest 26290 remove: status 0 (none) 
+12:21:24 | .bots quest Fanley add 26290 | Bot 'Fanley' quest 26290 add: status 0 (none) 
+12:21:25 | .bots quest Fanley complete 26290 | Bot 'Fanley' does not have quest 26290. 
+12:21:26 | .bots aura Fanley 79528 remove | aura 79528: absent 
+12:21:27 | .bots place Fanley 0 -11090.0 545.0 34.0 | Bot 'Fanley' placed at (-11090.00, 545.00, 34.00) map 0 (exact point). 
+12:21:29 | .bots guide stage Fanley 55 | Bot 'Fanley' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Elwynn Forest (1-70)' step_order 55 (index 126) 
+12:21:30 | .bots position Fanley | Bot 'Fanley' is online at (-11090.0, 545.0, 34.0) map 0, orientation 0.75.   area: terrain area 40 zone 40 (terrain map 0); bot area 40 zone 40   ground: vmap 32.56, no-vmap 32.56, from top 58.90; grid [52, 30]; flying 0 can_fly 0 swimming 0   fall: falling 0 (flag falling 0, falling_far 0), jumping 0, spline finalized falling 0; movement flags 0x0   transport: none; server ms 165564   navmesh (map 0): nearest poly box 3 yd: poly at (-11091.9, 544.9, 33.9), 1.9 yd away   surface: 32.56 (under by 0.00, headroom 1), floor below 32.56; outdoors 1, wmo group -1   underworld: no (floor below 32.56, top-down ground 58.90, poly within 5 yd 1.9 yd) 
+## setup
+12:21:58 | character level Phillip 30 | You changed level of Phillip to 30. 
+## setup
+12:21:59 | character level Yves 30 | You changed level of Yves to 30. 
+## setup
+12:22:04 | .bots resume Phillip | Bot 'Phillip' resumed: its stop is cleared and it retries the same step. 
+## setup
+12:22:05 | .bots resume Yves | Bot 'Yves' resumed: its stop is cleared and it retries the same step. 
+## setup
+12:22:56 | .bots position Phillip | Bot 'Phillip' is online at (-5769.4, -1700.1, 360.2) map 0, orientation 3.51.   area: terrain area 134 zone 1 (terrain map 1190); bot area 134 zone 1   ground: vmap 360.22, no-vmap 360.22, from top 360.22; grid [42, 35]; flying 0 can_fly 0 swimming 0   fall: falling 0 (flag falling 0, falling_far 0), jumping 0, spline live falling 0; movement flags 0x1   transport: none; server ms 251829   navmesh (map 1190): nearest poly box 3 yd: poly at (-5769.4, -1700.1, 360.9), 0.7 yd away   surface: 360.22 (under by 0.00, headroom 1), floor below 360.22; outdoors 1, wmo group -1   underworld: no (floor below 360.22, top-down ground 360.22, poly within 5 yd 0.7 yd) 
+## setup
+12:22:57 | .bots position Yves | Bot 'Yves' is online at (-5714.5, -1682.8, 361.0) map 0, orientation 2.72.   area: terrain area 134 zone 1 (terrain map 1190); bot area 134 zone 1   ground: vmap 361.01, no-vmap -200000.00, from top 377.48; grid [42, 35]; flying 0 can_fly 0 swimming 0   fall: falling 0 (flag falling 0, falling_far 0), jumping 0, spline finalized falling 0; movement flags 0x400   transport: none; server ms 253039   navmesh (map 1190): nearest poly box 3 yd: poly at (-5714.5, -1682.8, 361.4), 0.3 yd away   surface: 361.01 (under by 0.00, headroom 1), floor below 361.01; outdoors 0, wmo group 7241   underworld: no (floor below 361.01, top-down ground 377.48, poly within 5 yd 0.3 yd) 
+## outdoor pass 1 Phillip (build 506a002282)
+12:23:01 | front Mercenary respawn rows (dead = row with respawnTime > now) for 274301,274391,274395,274396,274401 | none: all alive
+12:23:02 | .bots quest Phillip remove 26290 | Bot 'Phillip' is not online. 
+12:23:03 | .bots quest Phillip add 26290 | Bot 'Phillip' quest 26290 add: status 3 (incomplete) 
+12:23:05 | .bots quest Phillip complete 26290 | Bot 'Phillip' quest 26290 complete: status 1 (complete) 
+12:23:06 | .bots aura Phillip 79528 remove | aura 79528: absent 
+12:23:07 | .bots place Phillip 0 -11106.6 551.8 33.9 | Bot 'Phillip' placed at (-11106.60, 551.80, 33.90) map 0 (exact point). 
+12:23:08 | .bots guide stage Phillip 55 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70) | Bot 'Phillip' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 55 (index 115) 
+12:23:09 | .bots position Phillip | Bot 'Phillip' is online at (-11096.4, 563.8, 34.4) map 0, orientation 0.87.   area: terrain area 40 zone 40 (terrain map 1190); bot area 40 zone 40   ground: vmap 34.37, no-vmap 34.37, from top 34.37; grid [52, 30]; flying 0 can_fly 1 swimming 0   fall: falling 0 (flag falling 0, falling_far 0), jumping 0, spline live falling 0; movement flags 0x800001   transport: none; server ms 265123   navmesh (map 1190): nearest poly box 3 yd: poly at (-11096.4, 563.8, 34.8), 0.4 yd away   surface: 34.37 (under by 0.00, headroom 1), floor below 34.37; outdoors 1, wmo group -1   underworld: no (floor below 34.37, top-down ground 34.37, poly within 5 yd 0.4 yd) 
+## outdoor pass 1 Yves (build 506a002282)
+12:23:10 | front Mercenary respawn rows (dead = row with respawnTime > now) for 274301,274391,274395,274396,274401 | none: all alive
+12:23:11 | .bots quest Yves remove 26290 | Bot 'Yves' quest 26290 remove: status 0 (none) 
+12:23:12 | .bots quest Yves add 26290 | Bot 'Yves' quest 26290 add: status 3 (incomplete) 
+12:23:13 | .bots quest Yves complete 26290 | Bot 'Yves' quest 26290 complete: status 1 (complete) 
+12:23:14 | .bots aura Yves 79528 remove | aura 79528: absent 
+12:23:16 | .bots place Yves 0 -11090.0 545.0 33.0 | Bot 'Yves' placed at (-11090.00, 545.00, 33.00) map 0 (exact point). 
+12:23:17 | .bots guide stage Yves 55 Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70) | Bot 'Yves' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 55 (index 115) 
+12:23:18 | .bots position Yves | Bot 'Yves' is online at (-11090.0, 545.0, 33.0) map 0, orientation 5.89.   area: terrain area 40 zone 40 (terrain map 1190); bot area 40 zone 40   ground: vmap 32.56, no-vmap 32.56, from top 58.90; grid [52, 30]; flying 0 can_fly 0 swimming 0   fall: falling 0 (flag falling 0, falling_far 0), jumping 0, spline finalized falling 0; movement flags 0x0   transport: none; server ms 273693   navmesh (map 1190): nearest poly box 3 yd: poly at (-11091.9, 544.9, 33.9), 2.1 yd away   surface: 32.56 (under by 0.00, headroom 1), floor below 32.56; outdoors 1, wmo group -1   underworld: no (floor below 32.56, top-down ground 58.90, poly within 5 yd 2.1 yd) 
