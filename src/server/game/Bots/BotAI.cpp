@@ -1611,11 +1611,50 @@ void BotAI::UpdateSpacing(uint32 now)
             && otherMotion != POINT_MOTION_TYPE && otherMotion != MAX_MOTION_TYPE)
             continue;
 
-        float const angle = SpacingAngleForGuid(me->GetGUID());
-        float const x = other->GetPositionX() + std::cos(angle) * BOT_SPACING_STEP_YARDS;
-        float const y = other->GetPositionY() + std::sin(angle) * BOT_SPACING_STEP_YARDS;
-        float z = other->GetPositionZ();
-        me->UpdateGroundPositionZ(x, y, z);
+        // Item 1160: the point stays on the floor the bot stands on. The other bot's z resolved at a point 1.6 yd out
+        // finds the surface far below when that point lies off a ledge (Shadowfang Keep, before Baron Ashbury: from
+        // 87.0 at (-237.5, 2142.6) the point resolved to 73.78, the terrain under the keep, and the walk there was cut
+        // at Cell Door 224816). A point whose floor is more than a step-up from the bot's own is refused; the other
+        // side is tried, else the step is skipped.
+        float myFloor = me->GetFloorZ();
+        if (!(myFloor > INVALID_HEIGHT))
+            myFloor = me->GetPositionZ();
+        float const baseAngle = SpacingAngleForGuid(me->GetGUID());
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        float refusedZ = 0.0f;
+        uint32 side = 0;
+        bool onFloor = false;
+        for (; side < 2 && !onFloor; ++side)
+        {
+            float const angle = side ? Position::NormalizeOrientation(baseAngle + float(M_PI)) : baseAngle;
+            x = other->GetPositionX() + std::cos(angle) * BOT_SPACING_STEP_YARDS;
+            y = other->GetPositionY() + std::sin(angle) * BOT_SPACING_STEP_YARDS;
+            z = other->GetPositionZ();
+            me->UpdateGroundPositionZ(x, y, z);
+            if (std::fabs(z - myFloor) <= BotSteer::SURFACE_STEP_UP_YD)
+                onFloor = true;
+            else if (!side)
+                refusedZ = z;
+        }
+        if (!onFloor)
+        {
+            if (!_stepAsideRefusedMs || getMSTimeDiff(_stepAsideRefusedMs, now) >= 10000)
+            {
+                _stepAsideRefusedMs = now ? now : 1;
+                auto const ctx = sBotQuestMgr->GetCombatContext(me);
+                BotEvent("Combat", "spacing", "step_aside").Bot(me).Span(ctx.Attempt, ctx.Trip)
+                    .Str("phase", "refused").UInt("other_entry", other->GetEntry()).Str("other_guid", other->GetGUID().ToString())
+                    .Real("floor_z", myFloor).Real("point_z", refusedZ).Real("other_side_z", z).Emit();
+            }
+            break;
+        }
+        if (side == 2)
+        {
+            auto const ctx = sBotQuestMgr->GetCombatContext(me);
+            BotEvent("Combat", "spacing", "step_aside").Bot(me).Span(ctx.Attempt, ctx.Trip)
+                .Str("phase", "flipped").UInt("other_entry", other->GetEntry()).Str("other_guid", other->GetGUID().ToString())
+                .Real("floor_z", myFloor).Real("point_z", refusedZ).Real("x", x).Real("y", y).Real("z", z).Emit();
+        }
         BotSteer::MoveTo(me, x, y, z, "spacing");
 
         // Item 832: one start row per pair per stint, then one end row with the step-aside count.
@@ -4617,6 +4656,10 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     float orientation = me->GetOrientation();
     bool found = false;
     float x = x0, y = y0, z = z0;
+    float floor0 = me->GetFloorZ();
+    if (!(floor0 > INVALID_HEIGHT))
+        floor0 = z0;
+    uint32 ledgeRefused = 0;
     for (uint32 i = 0; i < 6; ++i)
     {
         if (i)
@@ -4627,6 +4670,14 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
         z = z0;
         if (me->IsWithinLOS(x, y, z))
         {
+            // Item 1160: the step stays on the floor the tank stands on; a bearing whose point resolves more than a
+            // step-up off it (off a ledge, onto the floor below) is refused like one out of sight.
+            me->UpdateAllowedPositionZ(x, y, z);
+            if (std::fabs(z - floor0) > BotSteer::SURFACE_STEP_UP_YD)
+            {
+                ++ledgeRefused;
+                continue;
+            }
             found = true;
             break;
         }
@@ -4634,8 +4685,6 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
 
     if (!found)
         return false;
-
-    me->UpdateAllowedPositionZ(x, y, z);
 
     // It keeps facing its victim from the new spot (a point move turns a unit along its path).
     float const face = Position::NormalizeOrientation(std::atan2(target->GetPositionY() - y, target->GetPositionX() - x));
@@ -4645,7 +4694,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     // Item 1160 (diagnostic): the point's x/y/z after UpdateAllowedPositionZ and the z it started from.
     BotEvent("Combat", "spacing", "step_back").Bot(me).Str("what", "step").Str("target", target->GetName()).UInt("entry", target->GetEntry())
         .Int("outside_arc", behind).Int("attackers", attackers).Real("step_yd", stepYd)
-        .Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("z0", z0).Emit();
+        .Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("z0", z0).UInt("ledge_refused", ledgeRefused).Emit();
     return true;
 }
 
