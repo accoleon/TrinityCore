@@ -160,6 +160,8 @@ public:
     bool IsResting(Player const* bot) const;
     /// Item 813: the target layer's grab_and_go leaving phase holds (the rotation's `leaving` gate).
     bool IsLeaving(Player const* bot) const;
+    /// Item 1178: the bot walks an approach lane (BotTargetMgr's `approach` situation): no mount.
+    bool IsApproaching(Player const* bot) const;
     /// Item 669: a `rest ready` window is open (and fresh) - its rule holds the bot until it is
     /// `ready_for_combat`, whatever the rule's entry condition reads by then.
     bool IsReadyRestOpen(Player const* bot) const;

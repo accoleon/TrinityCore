@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <string_view>
 #include <set>
 
 namespace
@@ -50,10 +51,15 @@ namespace
         "when any(attackers, true) -> engage lowest_hp(attackers, distance <= reach + 5)\n"
         "when any(attackers, true) -> engage nearest(attackers, true)\n"
         "when any(party_fights, true) -> engage nearest(party_fights, true)\n"
-        "when not in_combat and self_hp_pct < 80 -> rest 80\n"
+        "when not in_combat and self_hp_pct < 80 -> rest ready\n"
+        "when not in_combat and (self_mana_pct < 60 or drinking) -> rest ready\n"
+        "when any(in_range, pack <= 1) -> engage edge(in_range, pack <= 1)\n"
+        "when not in_combat and any(in_the_way, pack <= 1) -> engage edge(in_the_way, pack <= 1)\n"
+        "when not in_combat and any(objectives, pack <= 1) -> engage edge(objectives, pack <= 1)\n"
+        "when not in_combat and self_hp_pct < 95 -> rest 95\n"
         "when any(in_range, true) -> engage edge(in_range, true)\n"
-        "when any(in_the_way, true) -> engage edge(in_the_way, true)\n"
-        "when any(objectives, true) -> engage edge(objectives, true)\n";
+        "when not in_combat and any(in_the_way, true) -> engage edge(in_the_way, true)\n"
+        "when not in_combat and any(objectives, true) -> engage edge(objectives, true)\n";
     char const* const BUILTIN_TRAVEL =
         "when caught -> engage lowest_hp(attackers, distance <= reach + 5)\n"
         "when caught -> engage nearest(attackers, true)\n"
@@ -70,16 +76,17 @@ namespace
         "when not in_combat and (self_mana_pct < 60 or drinking) -> rest ready\n"
         "when not leaving and any(objectives, true) -> engage nearest(objectives, true)\n";
 
-    // Item 1178: the approach block (`bot_rotations_dsl/_targeting/approach.dsl`): answer what is on the bot, rest to
-    // full, pull the lane's pullable creatures (in_the_way is the lane's set) one at a time from the edge, then hold
-    // where the lane enters an avoid creature's reach until its current position no longer covers the lane.
+    // Item 1178: the approach block - the rules of `bot_rotations_dsl/_targeting/approach.dsl`: answer what is on the
+    // bot, rest to 95%, hold while the lane planner holds (`approach_hold`), then pull the lane's pullable creatures
+    // (in_the_way is the lane's set) one at a time from the edge, only out of combat.
     char const* const BUILTIN_APPROACH =
         "when any(attackers, true) -> engage lowest_hp(attackers, distance <= reach + 5)\n"
         "when any(attackers, true) -> engage nearest(attackers, true)\n"
         "when any(party_fights, true) -> engage nearest(party_fights, true)\n"
-        "when not in_combat and self_hp_pct < 80 -> rest 80\n"
-        "when any(in_the_way, true) -> engage edge(in_the_way, true)\n"
-        "when approach_hold -> noop\n";
+        "when not in_combat and self_hp_pct < 95 -> rest 95\n"
+        "when not in_combat and (self_mana_pct < 60 or drinking) -> rest ready\n"
+        "when approach_hold -> noop\n"
+        "when not in_combat and any(in_the_way, true) -> engage edge(in_the_way, true)\n";
 
     // Item 813: an attacker that has been in melee of a leaving bot and faster than it for this long has
     // caught it (`fight_back`). The leaving starts in melee of what is on the bot, so the class kit's
@@ -580,29 +587,118 @@ namespace
 
 namespace
 {
-    /// Item 1178: the approach lane planner. The lane is the navmesh path from the bot to the step's action point; each
-    /// threat around it is pullable or avoid (BotAggroMap::Classify). The pullable ones whose aggro reach covers the
-    /// lane - and that stand outside every avoid creature's reach, so their pull brings no elite - are the lane's
-    /// blockers (the approach block's in_the_way); an avoid creature whose current reach (plus Bot.Approach.HoldMarginYd)
-    /// covers the lane within Bot.Approach.HoldLookaheadYd ahead of the bot holds it there, out of combat, until it
-    /// moves off (a patrol) or Bot.Approach.HoldMaxMs passes.
-    void UpdateLane(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now)
+    /// Item 1178: one hostile creature around an approach: its aggro reach of the bot, and whether a lane may cover it.
+    struct LaneThreat
     {
-        float const tx = hints.X, ty = hints.Y, tz = hints.Z;
-        uint32 const refreshMs = uint32(std::max(250, sConfigMgr->GetIntDefault("Bot.Approach.LaneRefreshMs", 1000)));
-        bool const newStep = state.LaneStep != hints.Step;
-        if (newStep || state.Lane.empty() || now - state.LaneMs >= refreshMs || std::hypot(tx - state.LaneToX, ty - state.LaneToY) > 3.0f)
+        Creature* C = nullptr;
+        float Reach = 0.0f;
+        bool Blocks = false;            // an avoid creature, a pack, or one standing in an avoid creature's reach
+        char const* Why = "pullable";   // pullable / elite / level / boss / pack
+        bool Patrol = false;
+    };
+
+    /// Item 1178: one candidate lane - a navmesh path to one action point, straight or through a detour point.
+    struct LaneCandidate
+    {
+        std::vector<G3D::Vector3> Path;
+        size_t Target = 0;
+        std::string Kind;
+        bool HasDetour = false;
+        G3D::Vector3 Detour;
+        float LengthYd = 0.0f;
+        float ExitYd = 0.0f;
+        std::vector<std::pair<Creature*, float>> Pulls;     // a pullable creature covering the lane, and the walk to it
+        bool Blocked = false;
+        LaneThreat const* BlockBy = nullptr;
+        float BlockAlong = 0.0f;
+        float BlockLine = 0.0f;
+        float EntryAlong = -1.0f;       // the walk to the first reach of any threat (-1: the lane enters none)
+        float Cost = 0.0f;
+    };
+
+    float PathYd(std::vector<G3D::Vector3> const& path)
+    {
+        float yd = 0.0f;
+        for (size_t i = 0; i + 1 < path.size(); ++i)
+            yd += (path[i + 1] - path[i]).length();
+        return yd;
+    }
+
+    /// The navmesh walk from \a from (the bot itself when \a fromBot) to \a to. A path the mesh ends short of \a to by at
+    /// most \a slackYd ends with the straight step to \a to; \a straight: a walk with no mesh path is the straight line.
+    bool NavPath(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to, bool fromBot, float slackYd, bool straight,
+        std::vector<G3D::Vector3>& out)
+    {
+        PathGenerator path(bot);
+        if (fromBot)
+            path.CalculatePath(to.x, to.y, to.z, false);
+        else
+            path.CalculatePath(from.x, from.y, from.z, to.x, to.y, to.z, false);
+        Movement::PointsArray const& pts = path.GetPath();
+        bool const none = pts.size() < 2 || (path.GetPathType() & PATHFIND_NOPATH);
+        if (!none)
         {
-            PathGenerator path(bot);
-            path.CalculatePath(tx, ty, tz, false);
-            Movement::PointsArray const& pts = path.GetPath();
-            state.Lane.assign(pts.begin(), pts.end());
-            if (state.Lane.size() < 2 || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)))
-                state.Lane = { G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(tx, ty, tz) };
-            state.LaneMs = now;
-            state.LaneToX = tx;
-            state.LaneToY = ty;
+            out.assign(pts.begin(), pts.end());
+            float const shortYd = std::hypot(out.back().x - to.x, out.back().y - to.y);
+            if (shortYd <= 1.0f)
+                return true;
+            if (shortYd <= slackYd)
+            {
+                out.push_back(to);
+                return true;
+            }
         }
+        if (!straight)
+            return false;
+        out = { fromBot ? G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()) : from, to };
+        return true;
+    }
+
+    void EvalLane(Player* bot, LaneCandidate& lane, std::vector<LaneThreat> const& threats, float margin, float patrolMargin, float pullCost)
+    {
+        lane.LengthYd = PathYd(lane.Path);
+        lane.Pulls.clear();
+        lane.Blocked = false;
+        lane.BlockBy = nullptr;
+        lane.EntryAlong = -1.0f;
+        for (LaneThreat const& t : threats)
+        {
+            float line = 0.0f, along = 0.0f;
+            bool const covered = BotAggroMap::CoversPath(t.C, bot, lane.Path, 0, line, &along);
+            if (covered && (lane.EntryAlong < 0.0f || along < lane.EntryAlong))
+                lane.EntryAlong = along;
+            if (t.Blocks)
+            {
+                float bline = 0.0f, balong = 0.0f;
+                if (BotAggroMap::CoversPath(t.C, bot, lane.Path, 0, bline, &balong, margin + (t.Patrol ? patrolMargin : 0.0f))
+                    && (!lane.Blocked || balong < lane.BlockAlong))
+                {
+                    lane.Blocked = true;
+                    lane.BlockBy = &t;
+                    lane.BlockAlong = balong;
+                    lane.BlockLine = bline;
+                }
+            }
+            else if (covered)
+                lane.Pulls.emplace_back(t.C, along);
+        }
+        lane.Cost = lane.LengthYd + lane.ExitYd + pullCost * float(lane.Pulls.size());
+    }
+
+    /// Item 1178: the approach lane planner. Every Bot.Approach.LaneRefreshMs while the bot is within
+    /// Bot.Approach.PlanRangeYd of the step's action point, it lists the threats around the way (BotAggroMap: pullable,
+    /// or blocking - an elite while solo, a creature above the bot's level, a pack of more than
+    /// Bot.Approach.MaxPackNeighbours, one in an avoid creature's reach), builds the candidate lanes - the navmesh path to
+    /// each action point (several vehicles, several gameobject spawns) and, around what covers the cheapest ones, paths
+    /// through detour points at reach + Bot.Approach.DetourMarginYd on either side of each blocking creature and of all
+    /// of them at once - and takes the cheapest lane no blocking creature's reach (+ Bot.Approach.HoldMarginYd) covers:
+    /// cost = its yards + Bot.Approach.PullCostYd per pull + the exit leg toward the guide's next point. With none
+    /// unblocked the bot walks the cheapest lane to Bot.Approach.HoldLookaheadYd short of its block and holds there
+    /// (`approach_hold`), out of combat, re-planning each refresh: a patrol moves on; a pack held for
+    /// Bot.Approach.PackWaitMs is pulled from its edge (rested); an elite held for Bot.Approach.HoldMaxMs is gone through.
+    void PlanLanes(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now)
+    {
+        bool const newStep = state.LaneStep != hints.Step;
         if (newStep)
         {
             state.LaneStep = hints.Step;
@@ -611,106 +707,335 @@ namespace
             state.LaneHoldBy.Clear();
             state.LaneHoldSinceMs = 0;
             state.LaneHoldSpent = false;
+            state.LaneHoldWhy.clear();
+            state.LanePackPull = false;
+            state.LaneBlockedSinceMs = 0;
+            state.LaneDetour = false;
+            state.LaneHasPick = false;
+            state.LanePick.Clear();
+            state.LaneEntered = false;
+            state.LaneActed = false;
+            state.LaneRunForVehicle = false;
+            state.LaneMs = 0;
         }
-
-        float laneYd = 0.0f;
-        for (size_t i = 0; i + 1 < state.Lane.size(); ++i)
-            laneYd += (state.Lane[i + 1] - state.Lane[i]).length();
-
-        int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
-        float const lookahead = Cfg("Bot.Approach.HoldLookaheadYd", 20.0f);
-        float const margin = Cfg("Bot.Approach.HoldMarginYd", 5.0f);
-        uint32 const holdMaxMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.HoldMaxMs", 120000)));
-        std::set<uint32> protectedEntries(hints.Protected.begin(), hints.Protected.end());
-
-        std::vector<Creature*> pullable;
-        std::vector<Creature*> avoid;
-        std::vector<char const*> avoidWhy;
-        for (Unit* unit : CreaturesAround(bot, std::min(200.0f, laneYd + 50.0f)))
+        G3D::Vector3 const botPos(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        uint32 const refreshMs = uint32(std::max(250, sConfigMgr->GetIntDefault("Bot.Approach.LaneRefreshMs", 1000)));
+        if (state.LanePlanned && !newStep && state.LaneMs && now - state.LaneMs < refreshMs)
         {
-            Creature* const c = unit->ToCreature();
-            if (!BotAggroMap::IsThreat(c, bot) || protectedEntries.count(c->GetEntry()) || !Fightable(bot, c, &hints.EventActors))
-                continue;
-            char const* why = "";
-            if (BotAggroMap::Classify(c, bot, above, why) == BotAggroMap::Kind::Avoid)
-            {
-                avoid.push_back(c);
-                avoidWhy.push_back(why);
-                continue;
-            }
-            float line = 0.0f;
-            if (BotAggroMap::CoversPath(c, bot, state.Lane, 0, line))
-                pullable.push_back(c);
+            // Between plans the walk shortens the way to the block and to the first reach.
+            float const walked = state.Lane.empty() ? 0.0f : std::hypot(botPos.x - state.Lane.front().x, botPos.y - state.Lane.front().y);
+            if (state.LaneBlocked)
+                state.LaneBlockAlongYd = std::max(0.0f, state.LaneBlockAlongYd - walked);
+            if (state.LaneEntryYd > 0.0f)
+                state.LaneEntryYd = std::max(0.0f, state.LaneEntryYd - walked);
+            if (!state.Lane.empty())
+                state.Lane.front() = botPos;
+            return;
         }
-        // A pullable creature with more than Bot.Approach.MaxPackNeighbours other threats within Bot.Approach.PackRadiusYd
-        // is a pack: its pull brings them all (the Deatholme Darkmages stand 6-8 yd apart), so it is not pulled. A pack
-        // stands where it stands - nothing to wait out - so it holds nobody either.
+        state.LaneMs = now;
+        state.LanePlanned = true;
+
+        float const margin = Cfg("Bot.Approach.HoldMarginYd", 5.0f);
+        float const patrolMargin = Cfg("Bot.Approach.PatrolMarginYd", 8.0f);
+        float const detourMargin = Cfg("Bot.Approach.DetourMarginYd", 8.0f);
+        float const pullCost = Cfg("Bot.Approach.PullCostYd", 30.0f);
         float const packYd = Cfg("Bot.Approach.PackRadiusYd", 9.0f);
         uint32 const maxNeighbours = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.MaxPackNeighbours", 1)));
-        uint32 packs = 0;
-        for (auto itr = pullable.begin(); itr != pullable.end();)
+        int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+
+        // The action points: the step's alternatives (nearest first, at most six), else its point.
+        std::vector<BotTargetHints::ApproachTarget> targets = hints.ApproachTargets;
+        std::sort(targets.begin(), targets.end(), [&](BotTargetHints::ApproachTarget const& a, BotTargetHints::ApproachTarget const& b)
+            { return std::hypot(a.X - botPos.x, a.Y - botPos.y) < std::hypot(b.X - botPos.x, b.Y - botPos.y); });
+        if (targets.size() > 6)
+            targets.resize(6);
+        if (targets.empty())
+            targets.push_back(BotTargetHints::ApproachTarget{ ObjectGuid::Empty, hints.X, hints.Y, hints.Z });
+        float farYd = 0.0f;
+        for (BotTargetHints::ApproachTarget const& t : targets)
+            farYd = std::max(farYd, std::hypot(t.X - botPos.x, t.Y - botPos.y));
+
+        // The threats: blocking or pullable.
+        std::set<uint32> const protectedEntries(hints.Protected.begin(), hints.Protected.end());
+        std::vector<LaneThreat> threats;
+        for (Unit* unit : CreaturesAround(bot, std::min(200.0f, farYd + 60.0f)))
         {
+            Creature* const c = unit->ToCreature();
+            if (!BotAggroMap::IsThreat(c, bot) || protectedEntries.count(c->GetEntry()))
+                continue;
+            LaneThreat t;
+            t.C = c;
+            t.Reach = BotAggroMap::Reach(c, bot);
+            t.Patrol = BotAggroMap::IsPatrol(c);
+            char const* why = "pullable";
+            if (BotAggroMap::Classify(c, bot, above, why) == BotAggroMap::Kind::Avoid)
+            {
+                t.Blocks = true;
+                t.Why = why;
+            }
+            threats.push_back(t);
+        }
+        for (LaneThreat& t : threats)
+        {
+            if (t.Blocks)
+                continue;
+            for (LaneThreat const& a : threats)
+                if (a.Blocks && a.Why != std::string_view("pack") && a.C->GetExactDist(t.C) <= a.Reach + margin)
+                {
+                    t.Blocks = true;    // its pull brings the avoid creature
+                    t.Why = a.Why;
+                    break;
+                }
+            if (t.Blocks || state.LanePackPull)
+                continue;
             uint32 neighbours = 0;
-            for (Unit* other : CreaturesAround(*itr, packYd))
-                if (other != *itr && BotAggroMap::IsThreat(other->ToCreature(), bot))
+            for (LaneThreat const& o : threats)
+                if (o.C != t.C && o.C->GetExactDist(t.C) <= packYd)
                     ++neighbours;
             if (neighbours > maxNeighbours)
             {
-                ++packs;
-                itr = pullable.erase(itr);
+                t.Blocks = true;
+                t.Why = "pack";
             }
-            else
-                ++itr;
         }
 
-        // The hold: the nearest avoid creature whose reach covers the lane ahead.
-        Creature* holdBy = nullptr;
-        char const* holdWhy = "";
-        float holdLine = 0.0f, holdAlong = 0.0f;
-        for (size_t i = 0; i < avoid.size(); ++i)
+        // The candidates: the direct lane to each action point.
+        std::vector<LaneCandidate> lanes;
+        lanes.reserve(64);
+        auto exitYd = [&](BotTargetHints::ApproachTarget const& t)
+            { return hints.HasExit ? std::hypot(hints.ExitX - t.X, hints.ExitY - t.Y) : 0.0f; };
+        bool const keptOk = !newStep && state.LaneHasPick;
+        auto isKept = [&](BotTargetHints::ApproachTarget const& t)
         {
-            float line = 0.0f, along = 0.0f;
-            if (BotAggroMap::CoversPath(avoid[i], bot, state.Lane, 0, line, &along, margin) && along <= lookahead
-                && (!holdBy || along < holdAlong))
+            return keptOk && (state.LanePick.IsEmpty() ? std::hypot(t.X - state.LanePickPos.x, t.Y - state.LanePickPos.y) < 2.0f
+                : t.Guid == state.LanePick);
+        };
+        float const keepBonus = 10.0f;
+        for (size_t i = 0; i < targets.size(); ++i)
+        {
+            LaneCandidate lane;
+            lane.Target = i;
+            lane.Kind = "direct";
+            lane.ExitYd = exitYd(targets[i]);
+            G3D::Vector3 const to(targets[i].X, targets[i].Y, targets[i].Z);
+            NavPath(bot, botPos, to, true, 10.0f, true, lane.Path);
+            EvalLane(bot, lane, threats, margin, patrolMargin, pullCost);
+            if (isKept(targets[i]) && !state.LaneDetour)
+                lane.Cost -= keepBonus;
+            lanes.push_back(std::move(lane));
+        }
+
+        // Detours: around what covers the two cheapest direct lanes that are blocked or pull.
+        Map* const map = bot->GetMap();
+        auto tryDetour = [&](size_t target, G3D::Vector3 point, std::string kind, bool kept)
+        {
+            float const ground = map->GetHeight(bot->GetPhaseShift(), point.x, point.y, point.z + 10.0f, true, 50.0f);
+            if (ground <= INVALID_HEIGHT)
+                return;
+            point.z = ground;
+            for (LaneThreat const& t : threats)
+                if (t.Blocks && t.C->GetExactDist2d(point.x, point.y) < t.Reach + margin)
+                    return;     // the detour point itself is in a blocking reach
+            G3D::Vector3 const to(targets[target].X, targets[target].Y, targets[target].Z);
+            LaneCandidate lane;
+            lane.Target = target;
+            lane.Kind = std::move(kind);
+            lane.ExitYd = exitYd(targets[target]);
+            std::vector<G3D::Vector3> second;
+            if (!NavPath(bot, botPos, point, true, 4.0f, false, lane.Path) || !NavPath(bot, point, to, false, 10.0f, false, second))
+                return;
+            lane.HasDetour = true;
+            lane.Detour = point;
+            lane.Path.insert(lane.Path.end(), second.begin() + 1, second.end());
+            EvalLane(bot, lane, threats, margin, patrolMargin, pullCost);
+            if (kept)
+                lane.Cost -= keepBonus;
+            lanes.push_back(std::move(lane));
+        };
+        if (keptOk && state.LaneDetour)
+            for (size_t i = 0; i < targets.size(); ++i)
+                if (isKept(targets[i]))
+                    tryDetour(i, state.LaneDetourPos, "kept", true);
+
+        std::vector<size_t> order(targets.size());
+        for (size_t i = 0; i < order.size(); ++i)
+            order[i] = i;
+        std::sort(order.begin(), order.end(), [&](size_t a, size_t b)
+            { return lanes[a].Cost + (lanes[a].Blocked ? 10000.0f : 0.0f) < lanes[b].Cost + (lanes[b].Blocked ? 10000.0f : 0.0f); });
+        for (size_t k = 0; k < order.size() && k < 2; ++k)
+        {
+            LaneCandidate const direct = lanes[order[k]];
+            if (!direct.Blocked && direct.Pulls.empty())
+                continue;
+            G3D::Vector3 const to(targets[direct.Target].X, targets[direct.Target].Y, targets[direct.Target].Z);
+            float dx = to.x - botPos.x, dy = to.y - botPos.y;
+            float const len = std::hypot(dx, dy);
+            if (len < 5.0f)
+                continue;
+            dx /= len;
+            dy /= len;
+            float const nx = -dy, ny = dx;
+            // What covers the direct lane (with the hold margin for a blocking creature), nearest first, at most three.
+            std::vector<std::pair<float, LaneThreat const*>> covering;
+            for (LaneThreat const& t : threats)
             {
-                holdBy = avoid[i];
-                holdWhy = avoidWhy[i];
-                holdLine = line;
-                holdAlong = along;
+                float line = 0.0f, along = 0.0f;
+                if (BotAggroMap::CoversPath(t.C, bot, direct.Path, 0, line, &along, t.Blocks ? margin + (t.Patrol ? patrolMargin : 0.0f) : 0.0f))
+                    covering.emplace_back(along, &t);
+            }
+            std::sort(covering.begin(), covering.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+            if (covering.size() > 3)
+                covering.resize(3);
+            if (covering.empty())
+                continue;
+            float left = -std::numeric_limits<float>::max(), right = std::numeric_limits<float>::max(), alongSum = 0.0f;
+            for (auto const& [along, t] : covering)
+            {
+                float const ox = t->C->GetPositionX() - botPos.x, oy = t->C->GetPositionY() - botPos.y;
+                float const lateral = ox * nx + oy * ny;
+                float const extra = t->Reach + detourMargin + (t->Blocks && t->Patrol ? patrolMargin : 0.0f);
+                left = std::max(left, lateral + extra);
+                right = std::min(right, lateral - extra);
+                alongSum += ox * dx + oy * dy;
+                for (float side : { 1.0f, -1.0f })
+                    tryDetour(direct.Target, G3D::Vector3(t->C->GetPositionX() + nx * side * extra, t->C->GetPositionY() + ny * side * extra,
+                        t->C->GetPositionZ()), Trinity::StringFormat("{}_{}", side > 0.0f ? "left" : "right", t->C->GetEntry()), false);
+            }
+            if (covering.size() > 1)
+            {
+                float const along = std::clamp(alongSum / float(covering.size()), 5.0f, std::max(5.0f, len - 5.0f));
+                float const z = covering.front().second->C->GetPositionZ();
+                tryDetour(direct.Target, G3D::Vector3(botPos.x + dx * along + nx * left, botPos.y + dy * along + ny * left, z), "around_left", false);
+                tryDetour(direct.Target, G3D::Vector3(botPos.x + dx * along + nx * right, botPos.y + dy * along + ny * right, z), "around_right", false);
             }
         }
 
+        // The pick: the cheapest unblocked lane; with none, the cheapest blocked one is walked up to its block.
+        LaneCandidate const* best = nullptr;
+        for (LaneCandidate const& lane : lanes)
+            if (!lane.Blocked && (!best || lane.Cost < best->Cost))
+                best = &lane;
+        bool const blocked = !best;
+        if (blocked)
+            for (LaneCandidate const& lane : lanes)
+                if (lane.Kind == "direct" && (!best || lane.Cost < best->Cost))
+                    best = &lane;
+        if (!best)
+            return;
+
+        BotTargetHints::ApproachTarget const& pick = targets[best->Target];
+        state.Lane = best->Path;
+        state.LaneHasPick = true;
+        state.LanePick = pick.Guid;
+        state.LanePickPos = G3D::Vector3(pick.X, pick.Y, pick.Z);
+        state.LaneDetour = best->HasDetour && std::hypot(best->Detour.x - botPos.x, best->Detour.y - botPos.y) > 4.0f;
+        state.LaneDetourPos = best->Detour;
+        state.LaneKind = best->Kind;
+        state.LaneCost = best->Cost;
+        state.LaneBlocked = blocked;
+        state.LaneBlockBy = blocked && best->BlockBy ? best->BlockBy->C->GetGUID() : ObjectGuid::Empty;
+        state.LaneBlockWhy = blocked && best->BlockBy ? best->BlockBy->Why : "";
+        state.LaneBlockAlongYd = blocked ? best->BlockAlong : 0.0f;
+        state.LaneBlockLineYd = blocked ? best->BlockLine : 0.0f;
+        state.LaneEntryYd = best->EntryAlong;
+        if (!blocked)
+            state.LaneBlockedSinceMs = 0;
+        else if (!state.LaneBlockedSinceMs)
+            state.LaneBlockedSinceMs = now;
+
+        // The lane's pulls (a blocked lane's up to its block), nearest first.
         state.LaneBlockers.clear();
-        std::string blockerList;
-        for (Creature* c : pullable)
+        std::string pulls;
+        for (auto const& [c, along] : best->Pulls)
         {
-            bool nearAvoid = false;
-            for (Creature* a : avoid)
-                if (a->GetExactDist(c) <= BotAggroMap::Reach(a, bot) + margin)
-                    nearAvoid = true;
-            if (nearAvoid)
-                continue;   // its pull would bring the avoid creature: the hold covers it
+            if (blocked && along >= best->BlockAlong)
+                continue;
             state.LaneBlockers.push_back(c->GetGUID());
-            if (blockerList.size() < 160)
-                blockerList += Trinity::StringFormat("{}{}", blockerList.empty() ? "" : ",", c->GetEntry());
+            if (pulls.size() < 160)
+                pulls += Trinity::StringFormat("{}{}", pulls.empty() ? "" : ",", c->GetEntry());
         }
 
-        bool hold = holdBy && !bot->IsInCombat() && !state.LaneHoldSpent;
+        std::string const key = Trinity::StringFormat("{}|{}|{}|{}|{}", best->Kind, best->Target, pulls,
+            blocked ? state.LaneBlockWhy : "", blocked && best->BlockBy ? best->BlockBy->C->GetEntry() : 0);
+        if (key != state.LaneKey)
+        {
+            state.LaneKey = key;
+            std::string rejected;
+            for (LaneCandidate const& lane : lanes)
+            {
+                if (&lane == best || rejected.size() > 600)
+                    continue;
+                rejected += Trinity::StringFormat("{}{}@t{}:{:.0f}", rejected.empty() ? "" : ";", lane.Kind, lane.Target, lane.Cost);
+                if (lane.Blocked && lane.BlockBy)
+                    rejected += Trinity::StringFormat(":blocked={}:{}@{:.0f}", lane.BlockBy->Why, lane.BlockBy->C->GetEntry(), lane.BlockAlong);
+                else if (!lane.Pulls.empty())
+                    rejected += Trinity::StringFormat(":pulls={}", lane.Pulls.size());
+            }
+            uint32 blocking = 0;
+            for (LaneThreat const& t : threats)
+                blocking += t.Blocks ? 1 : 0;
+            BotEvent("Combat", "approach", "lane").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
+                .Str("lane", best->Kind).UInt("target", uint32(best->Target)).Str("target_guid", pick.Guid.ToString())
+                .Real("to_x", pick.X).Real("to_y", pick.Y).Real("lane_yd", best->LengthYd).Real("exit_yd", best->ExitYd)
+                .Real("cost", best->Cost).UInt("points", uint32(best->Path.size())).Bool("detour", best->HasDetour)
+                .Real("detour_x", best->HasDetour ? best->Detour.x : 0.0f).Real("detour_y", best->HasDetour ? best->Detour.y : 0.0f)
+                .UInt("pulls_n", uint32(state.LaneBlockers.size())).Str("pulls", pulls).Bool("blocked", blocked)
+                .Str("block_why", state.LaneBlockWhy).UInt("block_entry", blocked && best->BlockBy ? best->BlockBy->C->GetEntry() : 0)
+                .Real("block_along_yd", state.LaneBlockAlongYd).Real("entry_yd", best->EntryAlong)
+                .UInt("threats", uint32(threats.size())).UInt("blocking", blocking).UInt("candidates", uint32(lanes.size()))
+                .Str("rejected", rejected).Bool("pack_pull", state.LanePackPull).Emit();
+        }
+    }
+
+    /// Item 1178: the approach under way (the situation is `approach`): on foot, the hold at the block's last point
+    /// before it, the pack wait and the elite's give-up, and the act at the action point.
+    void UpdateLane(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now)
+    {
+        if (!state.LaneEntered)
+        {
+            state.LaneEntered = true;
+            state.LaneStartX = bot->GetPositionX();
+            state.LaneStartY = bot->GetPositionY();
+            BotEvent("Combat", "approach", "enter").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
+                .Real("entry_yd", state.LaneEntryYd).Str("lane", state.LaneKind).Bool("mounted", bot->IsMounted())
+                .Bool("blocked", state.LaneBlocked).UInt("pulls_n", uint32(state.LaneBlockers.size()))
+                .Real("to_target_yd", state.LaneHasPick ? bot->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y) : -1.0f).Emit();
+        }
+        // The bot walks the lane: mounted, it outran nothing and rode its pulls into the next camp.
+        if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !bot->IsFlying())
+            BotTravelMgr::Dismount(bot);
+
+        float const lookahead = Cfg("Bot.Approach.HoldLookaheadYd", 10.0f);
+        uint32 const holdMaxMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.HoldMaxMs", 120000)));
+        uint32 const packWaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.PackWaitMs", 30000)));
+        Creature* const blockBy = state.LaneBlocked ? ObjectAccessor::GetCreature(*bot, state.LaneBlockBy) : nullptr;
+        bool hold = state.LaneBlocked && blockBy && state.LaneBlockAlongYd <= lookahead && !bot->IsInCombat() && !state.LaneHoldSpent;
         if (hold && !state.LaneHold)
         {
             state.LaneHoldSinceMs = now;
-            state.LaneHoldBy = holdBy->GetGUID();
+            state.LaneHoldBy = blockBy->GetGUID();
+            state.LaneHoldWhy = state.LaneBlockWhy;
             BotEvent("Combat", "approach", "hold").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
-                .UInt("entry", holdBy->GetEntry()).Str("guid", holdBy->GetGUID().ToString()).Str("why", holdWhy)
-                .Bool("patrol", BotAggroMap::IsPatrol(holdBy)).Real("reach", BotAggroMap::Reach(holdBy, bot))
-                .Real("to_target_yd", holdBy->GetExactDist2d(tx, ty)).Real("to_lane_yd", holdLine).Real("lane_along_yd", holdAlong)
-                .Real("bot_yd", bot->GetDistance(holdBy)).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
+                .UInt("entry", blockBy->GetEntry()).Str("guid", blockBy->GetGUID().ToString()).Str("why", state.LaneBlockWhy)
+                .Bool("patrol", BotAggroMap::IsPatrol(blockBy)).Real("reach", BotAggroMap::Reach(blockBy, bot))
+                .Real("to_target_yd", blockBy->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y)).Real("to_lane_yd", state.LaneBlockLineYd)
+                .Real("lane_along_yd", state.LaneBlockAlongYd).Real("bot_yd", bot->GetDistance(blockBy)).Str("lane", state.LaneKind)
+                .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
         }
-        else if (hold && holdMaxMs && now - state.LaneHoldSinceMs >= holdMaxMs)
+        else if (hold && state.LaneHoldWhy == "pack" && packWaitMs && now - state.LaneHoldSinceMs >= packWaitMs && !state.LanePackPull)
+        {
+            // A pack that stays: no other lane gets round it, so it is pulled from its edge, rested.
+            BotEvent("Combat", "approach", "pack_pull").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
+                .UInt("held_ms", now - state.LaneHoldSinceMs).UInt("entry", blockBy->GetEntry()).Real("bot_yd", bot->GetDistance(blockBy)).Emit();
+            state.LanePackPull = true;
+            state.LaneMs = 0;
+            hold = false;
+        }
+        else if (hold && state.LaneHoldWhy != "pack" && holdMaxMs && now - state.LaneHoldSinceMs >= holdMaxMs)
         {
             BotEvent("Combat", "approach", "abort").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
-                .Str("why", "hold_max").UInt("held_ms", now - state.LaneHoldSinceMs).UInt("entry", holdBy->GetEntry())
-                .Real("to_target_yd", holdBy->GetExactDist2d(tx, ty)).Real("to_lane_yd", holdLine).Emit();
+                .Str("why", "hold_max").UInt("held_ms", now - state.LaneHoldSinceMs).UInt("entry", blockBy->GetEntry())
+                .Real("to_target_yd", blockBy->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y)).Real("to_lane_yd", state.LaneBlockLineYd).Emit();
             state.LaneHoldSpent = true;
             hold = false;
         }
@@ -718,36 +1043,49 @@ namespace
         {
             // The go verdict: where the creature that held the bot stands now against its reach of the lane and target.
             Creature* const was = ObjectAccessor::GetCreature(*bot, state.LaneHoldBy);
-            float line = -1.0f;
-            float laneMin = std::numeric_limits<float>::max();
+            float laneMin = -1.0f;
             if (was)
                 for (size_t i = 0; i + 1 < state.Lane.size(); ++i)
                 {
+                    float line = 0.0f;
                     BotAggroMap::CoversSegment(was, bot, state.Lane[i], state.Lane[i + 1], line);
-                    laneMin = std::min(laneMin, line);
+                    laneMin = laneMin < 0.0f ? line : std::min(laneMin, line);
                 }
             BotEvent("Combat", "approach", "go").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
-                .UInt("held_ms", now - state.LaneHoldSinceMs).UInt("entry", was ? was->GetEntry() : 0)
+                .UInt("held_ms", now - state.LaneHoldSinceMs).UInt("entry", was ? was->GetEntry() : 0).Str("why", state.LaneHoldWhy)
                 .Real("reach", was ? BotAggroMap::Reach(was, bot) : -1.0f)
-                .Real("to_target_yd", was ? was->GetExactDist2d(tx, ty) : -1.0f)
-                .Real("to_lane_yd", was && laneMin < std::numeric_limits<float>::max() ? laneMin : -1.0f)
+                .Real("to_target_yd", was ? was->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y) : -1.0f)
+                .Real("to_lane_yd", laneMin).Str("lane", state.LaneKind).Bool("blocked", state.LaneBlocked)
                 .Bool("in_combat", bot->IsInCombat()).UInt("blockers", uint32(state.LaneBlockers.size())).Emit();
         }
         state.LaneHold = hold;
 
-        // Item 1178: the bot walks the lane on foot: mounted, it outran nothing and rode its pulls into the next camp.
-        if ((!state.LaneBlockers.empty() || hold) && (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !bot->IsFlying())
-            BotTravelMgr::Dismount(bot);
-
-        std::string const key = Trinity::StringFormat("{}|{}|{}|{}", blockerList, hold ? holdBy->GetEntry() : 0, uint32(avoid.size()), packs);
-        if (key != state.LaneKey)
+        // The act: the bot reaches the chosen action point - where every avoid creature stands against its reach of it and
+        // of the lane walked.
+        if (!state.LaneActed && state.LaneHasPick && bot->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y) <= 6.0f)
         {
-            state.LaneKey = key;
-            BotEvent("Combat", "approach", "lane").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
-                .Real("lane_yd", laneYd).UInt("points", uint32(state.Lane.size())).Real("to_x", tx).Real("to_y", ty)
-                .UInt("cost", uint32(state.LaneBlockers.size()) + (hold ? 1000u : 0u)).UInt("blockers", uint32(state.LaneBlockers.size()))
-                .Str("pulls", blockerList).UInt("avoid", uint32(avoid.size())).UInt("packs", packs).Bool("hold", hold)
-                .UInt("hold_entry", hold ? holdBy->GetEntry() : 0).Emit();
+            state.LaneActed = true;
+            std::string avoid;
+            int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+            for (Unit* unit : CreaturesAround(bot, 80.0f))
+            {
+                Creature* const c = unit->ToCreature();
+                char const* why = "";
+                if (!BotAggroMap::IsThreat(c, bot) || BotAggroMap::Classify(c, bot, above, why) != BotAggroMap::Kind::Avoid || avoid.size() > 300)
+                    continue;
+                float laneMin = -1.0f;
+                for (size_t i = 0; i + 1 < state.Lane.size(); ++i)
+                {
+                    float line = 0.0f;
+                    BotAggroMap::CoversSegment(c, bot, state.Lane[i], state.Lane[i + 1], line);
+                    laneMin = laneMin < 0.0f ? line : std::min(laneMin, line);
+                }
+                avoid += Trinity::StringFormat("{}{}:{}:reach={:.1f}:to_target={:.1f}:to_lane={:.1f}", avoid.empty() ? "" : ";", c->GetEntry(), why,
+                    BotAggroMap::Reach(c, bot), c->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y), laneMin);
+            }
+            BotEvent("Combat", "approach", "act").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
+                .Str("target_guid", state.LanePick.ToString()).Str("lane", state.LaneKind).Bool("in_combat", bot->IsInCombat())
+                .UInt("attackers", uint32(bot->getAttackers().size())).Real("hp_pct", bot->GetHealthPct()).Str("avoid", avoid).Emit();
         }
     }
 }
@@ -863,8 +1201,11 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
     float score = 0.0f;
     if (hints.Grinding)
         wanted = BotSituation::Grinding;
-    else if (hints.Approach && hints.HasPoint && !bot->GetVehicleBase()
-        && bot->GetExactDist2d(hints.X, hints.Y) <= Cfg("Bot.Approach.Range", 60.0f))
+    // Item 1178: the approach starts where the planned lane first enters a threat's reach (Bot.Approach.EntryLeadYd ahead
+    // of it) and holds for the rest of the step; a lane that enters no reach plays the step's own situation.
+    else if (hints.Approach && hints.HasPoint && !bot->GetVehicleBase() && state.LanePlanned && state.LaneStep == hints.Step
+        && ((state.Situation == BotSituation::Approach && state.SituationStep == hints.Step)
+            || (state.LaneEntryYd >= 0.0f && state.LaneEntryYd <= Cfg("Bot.Approach.EntryLeadYd", 25.0f))))
         wanted = BotSituation::Approach;
     else if (hints.ObjectiveLeg)
     {
@@ -910,7 +1251,8 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
 
     // The minimum dwell keeps the edge from flapping; a new step is classified at once.
     uint32 const dwell = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.Area.DwellMs", 10000)));
-    if (state.SituationStep == hints.Step && state.SituationSinceMs && now - state.SituationSinceMs < dwell)
+    // Item 1178: the approach starts at once - the next yards walk into a reach.
+    if (wanted != BotSituation::Approach && state.SituationStep == hints.Step && state.SituationSinceMs && now - state.SituationSinceMs < dwell)
         return;
 
     BotEvent("Combat", "target", "situation").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
@@ -1192,13 +1534,24 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         return BotTargetDecision();
     state.LastFullDecisionMs = now;
 
+    // Item 1178: the approach lane planner, within Bot.Approach.PlanRangeYd of the step's action point.
+    if (hints.Approach && hints.HasPoint && !bot->GetVehicleBase()
+        && bot->GetExactDist2d(hints.X, hints.Y) <= Cfg("Bot.Approach.PlanRangeYd", 150.0f))
+        PlanLanes(bot, state, hints, now);
+    else if (state.LanePlanned)
+    {
+        state.LanePlanned = false;
+        state.LaneDetour = false;
+        state.LaneRunForVehicle = false;
+    }
     UpdateSituation(bot, state, hints, now);
-    if (state.Situation == BotSituation::Approach && hints.Approach)
+    if (state.Situation == BotSituation::Approach && hints.Approach && state.LanePlanned)
         UpdateLane(bot, state, hints, now);
     else
     {
         state.LaneHold = false;
         state.LaneBlockers.clear();
+        state.LaneRunForVehicle = false;
     }
     bool const caught = IsCaught(bot, state, now);
 
@@ -1335,6 +1688,39 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         decision.IsObjective = state.TargetIsObjective;
     }
 
+    // Item 1178: on the approach lane. Caught short of the vehicle with it nearer than the way back, the bot runs for it
+    // (the spellclick seat takes a bot in combat) instead of fighting in the camp; out of the fight, a lane through a
+    // detour point is walked to that point first (the step's own walk goes straight at its point).
+    if (state.Situation == BotSituation::Approach && state.LanePlanned)
+    {
+        bool run = false;
+        float toPick = -1.0f, back = -1.0f;
+        if (hints.ApproachVehicle && state.LaneHasPick && !bot->getAttackers().empty())
+        {
+            toPick = bot->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y);
+            back = std::hypot(bot->GetPositionX() - state.LaneStartX, bot->GetPositionY() - state.LaneStartY);
+            run = toPick < back && toPick <= Cfg("Bot.Approach.RunForVehicleYd", 40.0f);
+        }
+        if (run)
+        {
+            if (!state.LaneRunForVehicle)
+                BotEvent("Combat", "approach", "run_for_vehicle").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
+                    .UInt("zygor_step", hints.Order).Str("target_guid", state.LanePick.ToString()).Real("to_target_yd", toPick)
+                    .Real("back_yd", back).UInt("attackers", uint32(bot->getAttackers().size())).Real("hp_pct", bot->GetHealthPct()).Emit();
+            decision = BotTargetDecision();
+        }
+        state.LaneRunForVehicle = run;
+        if (state.LaneDetour && bot->GetExactDist2d(state.LaneDetourPos.x, state.LaneDetourPos.y) <= 4.0f)
+            state.LaneDetour = false;
+        if (!run && decision.Verb == BotTargetDecision::Kind::Yield && state.LaneDetour && !state.LaneHold)
+        {
+            decision.Verb = BotTargetDecision::Kind::Walk;
+            decision.WalkX = state.LaneDetourPos.x;
+            decision.WalkY = state.LaneDetourPos.y;
+            decision.WalkZ = state.LaneDetourPos.z;
+        }
+    }
+
     // Item 867: an engaged creature the bot neither hits nor closes on is dropped. Item 1068: closing on it is
     // its walk distance shrinking (a yard at a time); hitting it is its attacking the bot, or the bot standing
     // in its reach with sight of it. The tracker follows the creature: a yield keeps it, so a pick dropped and
@@ -1403,7 +1789,8 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         BotSituationName(state.Situation),
         decision.Verb == BotTargetDecision::Kind::Engage ? "engage"
             : decision.Verb == BotTargetDecision::Kind::Rest ? "rest"
-            : decision.Verb == BotTargetDecision::Kind::Hold ? "hold" : "yield",
+            : decision.Verb == BotTargetDecision::Kind::Hold ? "hold"
+            : decision.Verb == BotTargetDecision::Kind::Walk ? "walk" : "yield",
         decision.Target ? decision.Target->GetName() : std::string(decision.Verb == BotTargetDecision::Kind::Rest
             ? Trinity::StringFormat("to {}%", uint32(decision.RestPct)) : "-"),
         decision.Target ? Trinity::StringFormat(", entry {}, {:.0f} yd, {:.0f}% hp{}", decision.Target->GetEntry(),
@@ -1420,7 +1807,8 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         ev.Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).Str("situation", BotSituationName(state.Situation))
             .Str("verb", decision.Verb == BotTargetDecision::Kind::Engage ? "engage"
                 : decision.Verb == BotTargetDecision::Kind::Rest ? "rest"
-                : decision.Verb == BotTargetDecision::Kind::Hold ? "hold" : "yield");
+                : decision.Verb == BotTargetDecision::Kind::Hold ? "hold"
+                : decision.Verb == BotTargetDecision::Kind::Walk ? "walk" : "yield");
         if (decision.Target)
             ev.UInt("entry", decision.Target->GetEntry()).Str("guid", decision.Target->GetGUID().ToString())
                 .Str("name", decision.Target->GetName()).Real("distance", bot->GetDistance(decision.Target))
