@@ -136,12 +136,12 @@ public:
     /// inventory item the gear advisor would not keep. Ignores Bot.AutoSell.Enabled.
     static void CollectSurplus(Player* bot, std::vector<Item*>& out);
 
-    /// Keep the bot's equipment repaired. Bots have no vendor to visit, so the
-    /// repair is simulated and free (like SellSurplus's simulated vendor sale):
-    /// every damaged item the bot has equipped or carries is restored to full
-    /// durability. Without this, weapons eventually break and the bot silently
-    /// stops being able to use weapon abilities. Gated by
-    /// `Bot.AutoRepair.Enabled`; a no-op when nothing is damaged.
+    /// Keep the bot's equipment repaired. A questing bot repairs at a
+    /// vendor (BotVendorMgr); this free repair covers two cases: the global
+    /// simulated one (`Bot.AutoRepair.Enabled`, how = simulated) and the per-bot
+    /// instance one (`Bot.AutoRepair.Instance`, how = instance: out of combat on
+    /// a dungeon or raid map, where no vendor is reachable). Every damaged
+    /// equipped item is restored to full durability; a no-op when nothing is damaged.
     void RepairEquipment(Player* bot);
 
 private:
