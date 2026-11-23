@@ -58,6 +58,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <mutex>
 #include <unordered_map>
 
@@ -2315,6 +2316,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // matched, so this pass only selects and the path is asked once below.
     NavLink const* chosen = nullptr;
     float farX = 0.0f, farY = 0.0f, farZ = 0.0f;
+    float nearX = 0.0f, nearY = 0.0f, nearZ = 0.0f;
 
     auto inMouth = [&](NavLink const& link, float nx, float ny, float nz, float ox, float oy, float oz)
     {
@@ -2328,6 +2330,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
             return;
         chosen = &link;
         farX = ox; farY = oy; farZ = oz;
+        nearX = nx; nearY = ny; nearZ = nz;
     };
 
     for (NavLink const& link : map->second)
@@ -2367,10 +2370,42 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         float const startDist = std::sqrt(sx * sx + sy * sy + sz * sz);
         float const endDist = std::sqrt(ex * ex + ey * ey + ez * ez);
         commit = endDist >= startDist - 1.0f;
+
+        // Item 1160: a bot in a mouth whose navmesh walk to the far mouth stops short of it stands where the mesh does
+        // not cross (Shadowfang Keep's loft ramp: the default navmesh splits the ramp, and the walk from the loft mouth to
+        // the hallway mouth is INCOMPLETE). Its INCOMPLETE path toward the target can still end nearer the target (a
+        // corridor elsewhere, cut about 10 yd on), which the rule above reads as progress, so the link was never taken.
+        // The link is taken when the far side's walk to the target ends nearer the target than the bot's own path does.
+        if (!commit)
+        {
+            PathGenerator toFar(bot);
+            toFar.CalculatePath(bx, by, bz, farX, farY, farZ);
+            G3D::Vector3 const& farEnd = toFar.GetActualEndPosition();
+            float const fdx = farEnd.x - farX, fdy = farEnd.y - farY, fdz = farEnd.z - farZ;
+            bool const meshCrosses = toFar.GetPathType() == PATHFIND_NORMAL
+                && std::sqrt(fdx * fdx + fdy * fdy + fdz * fdz) <= chosen->Radius;
+            if (!meshCrosses)
+            {
+                PathGenerator farSide(bot);
+                farSide.CalculatePath(farX, farY, farZ, tx, ty, tz);
+                G3D::Vector3 const& sideEnd = farSide.GetActualEndPosition();
+                float const gx = sideEnd.x - tx, gy = sideEnd.y - ty, gz = sideEnd.z - tz;
+                float const farGap = (farSide.GetPathType() & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY_START))
+                    ? std::numeric_limits<float>::max() : std::sqrt(gx * gx + gy * gy + gz * gz);
+                commit = farGap < endDist - 1.0f;
+            }
+        }
     }
 
     if (!commit)
         return false;
+
+    // Item 1160: a `walk` link is a walk (a ramp, stairs): from where the bot stands in the mouth to the near mouth on
+    // its own floor, then along the link to the far mouth, judged by the client's ground rules like any walked leg. The
+    // jump line straight from the bot to the far mouth ran into the loft floor before the ramp's lip (a bot 3 yd behind
+    // the near mouth on the level loft: the line's knee height falls below the floor within 1.5 yd, knee_hit).
+    bool const walkLink = chosen->Kind == "walk";
+    bool const viaMouth = walkLink && std::hypot(bx - nearX, by - nearY) > 0.5f;
 
     // Item 914: the hop is a deliberate jump/drop along a straight spline: its line must clear geometry at knee
     // and head height (BotWalkValidator, Jump). A refused link is not launched; its cooldown still applies.
@@ -2378,9 +2413,11 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         BotWalkValidator::Mode const walkMode = BotWalkValidator::CurrentMode();
         if (walkMode != BotWalkValidator::Mode::Off && !bot->GetTransport() && !bot->GetVehicle())
         {
-            Movement::PointsArray const hopPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(farX, farY, farZ) };
+            Movement::PointsArray hopPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(farX, farY, farZ) };
+            if (viaMouth)
+                hopPath.insert(hopPath.begin() + 1, G3D::Vector3(nearX, nearY, nearZ));
             BotWalkValidator::Options walkOptions;
-            walkOptions.Jump = true;
+            walkOptions.Jump = !walkLink;
             BotWalkValidator::Result const verdict = BotWalkValidator::Validate(bot, hopPath, walkOptions);
             if (!verdict.Ok())
             {
@@ -2414,18 +2451,22 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     hop.Fx = bx;
     hop.Fy = by;
     hop.Fz = bz;
+    hop.ViaMouth = viaMouth;
+    hop.Nx = nearX;
+    hop.Ny = nearY;
+    hop.Nz = nearZ;
     _navHops[bot->GetGUID()] = hop;
 
     BotEvent("Travel", "navlink", "cross").Bot(bot).Str("via", "dungeon").UInt("link", chosen->Id).Str("kind", chosen->Kind)
         .Str("result", "hop").Str("reason", hop.Reason)
         .Real("from_x", bx).Real("from_y", by).Real("from_z", bz)
-        .Real("far_x", farX).Real("far_y", farY).Real("far_z", farZ).Emit();
+        .Real("far_x", farX).Real("far_y", farY).Real("far_z", farZ).Bool("via_mouth", viaMouth).Emit();
 
     // The straight no-pathfind spline: `generatePath = false` is exactly the
     // fallback `PointMovementGenerator` takes on its own when a path is NOPATH,
     // sent deliberately here.
-    // Item 1160: the hop ends before a closed door it would cross.
-    float hx = farX, hy = farY, hz = farZ;
+    // Item 1160: the hop ends before a closed door it would cross; a walk hop's first leg ends at the near mouth.
+    float hx = viaMouth ? nearX : farX, hy = viaMouth ? nearY : farY, hz = viaMouth ? nearZ : farZ;
     if (BotDoorRows::CutBotPoint(bot, hx, hy, hz, "dungeon_nav_link") != 2)
         bot->GetMotionMaster()->MovePoint(0, hx, hy, hz, false);
     return true;
@@ -2490,10 +2531,24 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     bool const pointsToHop = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
     bool const finalized = bot->movespline && bot->movespline->Finalized();
 
-    if (!hop.ReemitMs || getMSTimeDiff(hop.ReemitMs, now) >= BOT_DUNGEON_NAV_REEMIT_MS || !pointsToHop || finalized)
+    // Item 1160: a walk hop's first leg ends at the near mouth (within half a yard, or once the bot stands no further
+    // from the far mouth than the near mouth does); the next emit walks the link itself.
+    bool legSwitched = false;
+    if (hop.ViaMouth)
+    {
+        float const mouthToFar = std::hypot(hop.Nx - hop.Tx, hop.Ny - hop.Ty);
+        if (std::hypot(bot->GetPositionX() - hop.Nx, bot->GetPositionY() - hop.Ny) <= 0.5f
+            || std::hypot(bot->GetPositionX() - hop.Tx, bot->GetPositionY() - hop.Ty) <= mouthToFar)
+        {
+            hop.ViaMouth = false;
+            legSwitched = true;
+        }
+    }
+
+    if (legSwitched || !hop.ReemitMs || getMSTimeDiff(hop.ReemitMs, now) >= BOT_DUNGEON_NAV_REEMIT_MS || !pointsToHop || finalized)
     {
         hop.ReemitMs = now ? now : 1;
-        float hx = hop.Tx, hy = hop.Ty, hz = hop.Tz;
+        float hx = hop.ViaMouth ? hop.Nx : hop.Tx, hy = hop.ViaMouth ? hop.Ny : hop.Ty, hz = hop.ViaMouth ? hop.Nz : hop.Tz;
         if (BotDoorRows::CutBotPoint(bot, hx, hy, hz, "dungeon_nav_link") != 2)
             bot->GetMotionMaster()->MovePoint(0, hx, hy, hz, false);
     }
