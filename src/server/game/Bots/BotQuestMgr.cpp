@@ -17180,14 +17180,16 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         if (bot->IsNonMeleeSpellCast(false))
             return;
 
-        if (getMSTimeDiff(state.ClickCastMs, nowMs) < BOT_CLICK_CREDIT_WAIT_MS
+        // A quest-less use's cast (item 1150) waits for no credit: its effect is the step.
+        if (step.QuestId && getMSTimeDiff(state.ClickCastMs, nowMs) < BOT_CLICK_CREDIT_WAIT_MS
             && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore)
             return;
 
         if (!step.QuestId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
         {
-            InteractEv("click", bot, state, step.GameObjectId, ObjectGuid::Empty, step.QuestId, "lock_key_finished")
-                .Int("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Emit();
+            InteractEv("click", bot, state, step.GameObjectId, ObjectGuid::Empty, step.QuestId, step.QuestId ? "lock_key_finished" : "cast_finished")
+                .Int("total_to", GetQuestObjectiveTotal(bot, step.QuestId))
+                .Real("z", bot->GetPositionZ()).Emit();
             Advance(bot, state);
             return;
         }
@@ -17397,9 +17399,31 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // objectives are ones no path could move. Use the object - the step *is* the
     // click - and move on: a credit nothing can deliver is the quest's own give-up
     // path's business (`objective_no_credit`), and holding the step only delays it.
+    // Item 1150: a spellcaster object (GAMEOBJECT_TYPE_SPELLCASTER) makes its user cast the object's spell, and a
+    // spell with a cast time is refused while moving and interrupted by a move (the Translocation Portal 540373 casts
+    // teleport 1235253, 3 s). The walk that brought the bot stops first; a quest-less use then holds its step until
+    // the cast ends, since the next step's walk or pull would break it.
+    uint32 const useSpell = go->GetGoType() == GAMEOBJECT_TYPE_SPELLCASTER ? go->GetGOInfo()->spellCaster.spell : 0;
+    SpellInfo const* const useSpellInfo = useSpell ? sSpellMgr->GetSpellInfo(useSpell, bot->GetMap()->GetDifficultyID()) : nullptr;
+    if (useSpellInfo && useSpellInfo->CalcCastTime() > 0 && bot->isMoving())
+    {
+        bot->StopMoving();
+        return;
+    }
+
     InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, step.QuestId ? "used_no_credit" : "used").Str("kind", "plain_use").Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
+    if (!step.QuestId && useSpellInfo && bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+        && bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)->GetSpellInfo()->Id == useSpell)
+    {
+        state.ClickCastStep = state.Step;
+        state.ClickCastMs = nowMs;
+        state.ClickCastBefore = 0;
+        InteractEv("click", bot, state, go->GetEntry(), go->GetGUID(), 0, "cast_started").Str("kind", "use_spell")
+            .UInt("spell", useSpell).UInt("cast_ms", uint32(useSpellInfo->CalcCastTime())).Emit();
+        return;
+    }
     Advance(bot, state);
 }
 
