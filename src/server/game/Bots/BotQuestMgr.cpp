@@ -3505,24 +3505,30 @@ namespace
 
         for (uint32 entry : GetItemSourceGameObjects(itemId, withoutQuest))
         {
-            GameObject* go = bot->FindNearestGameObject(entry, range, true);
-            if (!go || !go->InSamePhase(bot))
-                continue;
-            if (skip && skip(go))
-                continue;
-
-            // A multi-item objective (8 bundles of wood) needs eight gameobjects:
-            // the one just emptied must not be picked again, or the hunt would
-            // stand at it until the step watchdog fired.
-            if (Loot const* loot = go->GetLootForPlayer(bot))
-                if (loot->isLooted())
+            // Every spawned instance, not only the nearest: a chest the hunt skips
+            // (item 1151) must not hide the entry's other spawns.
+            std::list<GameObject*> spawns;
+            bot->GetGameObjectListWithEntryInGrid(spawns, entry, range);
+            for (GameObject* go : spawns)
+            {
+                if (!go || !go->isSpawned() || !go->InSamePhase(bot))
+                    continue;
+                if (skip && skip(go))
                     continue;
 
-            float const distance = bot->GetDistance(go);
-            if (!nearest || distance < nearestDistance)
-            {
-                nearest = go;
-                nearestDistance = distance;
+                // A multi-item objective (8 bundles of wood) needs eight gameobjects:
+                // the one just emptied must not be picked again, or the hunt would
+                // stand at it until the step watchdog fired.
+                if (Loot const* loot = go->GetLootForPlayer(bot))
+                    if (loot->isLooted())
+                        continue;
+
+                float const distance = bot->GetDistance(go);
+                if (!nearest || distance < nearestDistance)
+                {
+                    nearest = go;
+                    nearestDistance = distance;
+                }
             }
         }
 
