@@ -1,0 +1,122 @@
+== run 4: arcane_read rows
+  spell 30451: 1040 rows, 0 with charges != stacks
+  spell 44425: 696 rows, 0 with charges != stacks
+  total 1736, mismatched 0
+== primary-hit damage by stacks at the cast (median, n)
+  spell 30451 stacks 0: median 231 n 272
+  spell 30451 stacks 1: median 391 n 259
+  spell 30451 stacks 2: median 553 n 259
+  spell 30451 stacks 3: median 713 n 250
+  spell 44425 stacks 1: median 269 n 34
+  spell 44425 stacks 2: median 395 n 5
+  spell 44425 stacks 3: median 532 n 6
+  spell 44425 stacks 4: median 662 n 284
+== arcane_sync corrections / login rows, each with the next three arcane_read rows of that mage
+1795457493864 Kmagi arcane_sync map 34 {"phase":"login","old":-1,"charges":0,"stacks":0,"passive":true}
+    +40.7s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 660, 'primary': True}
+    +91.8s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 0, 'stacks': 0, 'damage': 233, 'primary': True}
+    +92.2s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 1, 'stacks': 1, 'damage': 106, 'primary': False}
+1795457493871 Kmagh arcane_sync map 34 {"phase":"login","old":-1,"charges":3,"stacks":3,"passive":true}
+    +17.4s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 267, 'primary': False}
+    +17.4s arcane_read {'spell': 44425, 'victim': 'Shifty Thief', 'charges': 4, 'stacks': 4, 'damage': 260, 'primary': False}
+    +17.4s arcane_read {'spell': 44425, 'victim': 'Shifty Thief', 'charges': 4, 'stacks': 4, 'damage': 265, 'primary': False}
+1795457494227 Kmaga arcane_sync map 34 {"phase":"login","old":-1,"charges":3,"stacks":3,"passive":true}
+    +6.4s arcane_read {'spell': 30451, 'victim': 'Petty Criminal', 'charges': 3, 'stacks': 3, 'damage': 700, 'primary': True}
+    +7.1s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 266, 'primary': False}
+    +7.3s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 264, 'primary': False}
+1795457494232 Kmagb arcane_sync map 34 {"phase":"login","old":-1,"charges":3,"stacks":3,"passive":true}
+    +9.6s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 3, 'stacks': 3, 'damage': 724, 'primary': True}
+    +10.1s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 260, 'primary': False}
+    +10.3s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 267, 'primary': False}
+1795457494236 Kmagc arcane_sync map 34 {"phase":"login","old":-1,"charges":2,"stacks":2,"passive":true}
+    +6.7s arcane_read {'spell': 30451, 'victim': 'Petty Criminal', 'charges': 2, 'stacks': 2, 'damage': 554, 'primary': True}
+    +10.5s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 3, 'stacks': 3, 'damage': 700, 'primary': True}
+    +11.0s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 268, 'primary': False}
+1795457494241 Kmagd arcane_sync map 0 {"phase":"login","old":-1,"charges":0,"stacks":0,"passive":true}
+    +67.6s arcane_read {'spell': 30451, 'victim': 'Petty Criminal', 'charges': 0, 'stacks': 0, 'damage': 235, 'primary': True}
+    +71.2s arcane_read {'spell': 30451, 'victim': 'Petty Criminal', 'charges': 1, 'stacks': 1, 'damage': 390, 'primary': True}
+    +75.0s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 2, 'stacks': 2, 'damage': 548, 'primary': True}
+1795457494246 Kmage arcane_sync map 0 {"phase":"login","old":-1,"charges":0,"stacks":0,"passive":true}
+    +67.5s arcane_read {'spell': 30451, 'victim': 'Petty Criminal', 'charges': 0, 'stacks': 0, 'damage': 235, 'primary': True}
+    +71.7s arcane_read {'spell': 30451, 'victim': 'Petty Criminal', 'charges': 1, 'stacks': 1, 'damage': 395, 'primary': True}
+    +73.6s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 2, 'stacks': 2, 'damage': 559, 'primary': True}
+1795457494250 Kmagf arcane_sync map 0 {"phase":"login","old":-1,"charges":2,"stacks":2,"passive":true}
+    +71.3s arcane_read {'spell': 30451, 'victim': 'Petty Criminal', 'charges': 0, 'stacks': 0, 'damage': 235, 'primary': True}
+    +75.4s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 1, 'stacks': 1, 'damage': 393, 'primary': True}
+    +79.3s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 2, 'stacks': 2, 'damage': 543, 'primary': True}
+1795457494256 Kmagg arcane_sync map 34 {"phase":"login","old":-1,"charges":3,"stacks":3,"passive":true}
+    +2.3s arcane_read {'spell': 44425, 'victim': 'Vicious Thug', 'charges': 4, 'stacks': 4, 'damage': 266, 'primary': False}
+    +2.3s arcane_read {'spell': 44425, 'victim': 'Shifty Thief', 'charges': 4, 'stacks': 4, 'damage': 268, 'primary': False}
+    +2.4s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 265, 'primary': False}
+1795457528858 Kmagf arcane_sync map 0 {"phase":"world","old":2,"charges":1,"stacks":2,"passive":true}
+    +36.6s arcane_read {'spell': 30451, 'victim': 'Petty Criminal', 'charges': 0, 'stacks': 0, 'damage': 235, 'primary': True}
+    +40.8s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 1, 'stacks': 1, 'damage': 393, 'primary': True}
+    +44.7s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 2, 'stacks': 2, 'damage': 543, 'primary': True}
+1795457535469 Kmaga logout map 34 {"reason":"parked"}
+1795457540954 Kmaga arcane_sync map 34 {"phase":"login","old":-1,"charges":2,"stacks":2,"passive":true}
+    +3.4s arcane_read {'spell': 30451, 'victim': 'Riverpaw Poacher', 'charges': 2, 'stacks': 2, 'damage': 555, 'primary': True}
+    +5.1s arcane_read {'spell': 30451, 'victim': 'Riverpaw Poacher', 'charges': 3, 'stacks': 3, 'damage': 722, 'primary': True}
+    +6.0s arcane_read {'spell': 44425, 'victim': 'Riverpaw Poacher', 'charges': 4, 'stacks': 4, 'damage': 674, 'primary': True}
+1795457569320 Kmagd arcane_sync map 0 {"phase":"map","old":-1,"charges":3,"stacks":0,"passive":true}
+    +16.5s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 3, 'stacks': 3, 'damage': 723, 'primary': True}
+    +17.3s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 266, 'primary': False}
+    +17.3s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 671, 'primary': True}
+1795457583956 Kmagd arcane_sync map 34 {"phase":"map","old":-1,"charges":3,"stacks":0,"passive":true}
+    +1.9s arcane_read {'spell': 30451, 'victim': 'Rowdy Troublemaker', 'charges': 3, 'stacks': 3, 'damage': 723, 'primary': True}
+    +2.7s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 266, 'primary': False}
+    +2.7s arcane_read {'spell': 44425, 'victim': 'Rowdy Troublemaker', 'charges': 4, 'stacks': 4, 'damage': 671, 'primary': True}
+1795457941063 Kmagh arcane_sync map 0 {"phase":"map","old":-1,"charges":1,"stacks":0,"passive":true}
+    +68.3s arcane_read {'spell': 44425, 'victim': 'Enraged Fire Elemental', 'charges': 4, 'stacks': 4, 'damage': 270, 'primary': False}
+    +68.3s arcane_read {'spell': 44425, 'victim': 'Riverpaw Poacher', 'charges': 4, 'stacks': 4, 'damage': 266, 'primary': False}
+    +68.3s arcane_read {'spell': 44425, 'victim': 'Riverpaw Basher', 'charges': 4, 'stacks': 4, 'damage': 657, 'primary': True}
+1795457999163 Kmagf arcane_sync map 0 {"phase":"map","old":-1,"charges":1,"stacks":0,"passive":true}
+    +140.4s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 0, 'stacks': 0, 'damage': 228, 'primary': True}
+    +142.5s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 1, 'stacks': 1, 'damage': 391, 'primary': True}
+    +144.4s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 2, 'stacks': 2, 'damage': 547, 'primary': True}
+1795458000246 Kmagb arcane_sync map 0 {"phase":"map","old":-1,"charges":1,"stacks":0,"passive":true}
+    +122.5s arcane_read {'spell': 30451, 'victim': 'Enraged Fire Elemental', 'charges': 0, 'stacks': 0, 'damage': 233, 'primary': True}
+    +126.6s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 1, 'stacks': 1, 'damage': 400, 'primary': True}
+    +128.5s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 2, 'stacks': 2, 'damage': 556, 'primary': True}
+1795458001332 Kmagi arcane_sync map 0 {"phase":"map","old":-1,"charges":4,"stacks":0,"passive":true}
+    +62.3s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 0, 'stacks': 0, 'damage': 229, 'primary': True}
+    +64.3s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 1, 'stacks': 1, 'damage': 391, 'primary': True}
+    +66.2s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 2, 'stacks': 2, 'damage': 558, 'primary': True}
+1795458002418 Kmaga arcane_sync map 0 {"phase":"map","old":-1,"charges":2,"stacks":0,"passive":true}
+    +124.6s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 0, 'stacks': 0, 'damage': 226, 'primary': True}
+    +126.7s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 1, 'stacks': 1, 'damage': 387, 'primary': True}
+    +128.6s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 2, 'stacks': 2, 'damage': 555, 'primary': True}
+1795458036333 Kmagi arcane_sync map 0 {"phase":"world","old":4,"charges":3,"stacks":4,"passive":true}
+    +27.3s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 0, 'stacks': 0, 'damage': 229, 'primary': True}
+    +29.3s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 1, 'stacks': 1, 'damage': 391, 'primary': True}
+    +31.2s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 2, 'stacks': 2, 'damage': 558, 'primary': True}
+1795458037418 Kmaga arcane_sync map 0 {"phase":"world","old":2,"charges":1,"stacks":2,"passive":true}
+    +89.6s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 0, 'stacks': 0, 'damage': 226, 'primary': True}
+    +91.7s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 1, 'stacks': 1, 'damage': 387, 'primary': True}
+    +93.6s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 2, 'stacks': 2, 'damage': 555, 'primary': True}
+1795458041331 Kmagi arcane_sync map 0 {"phase":"world","old":3,"charges":2,"stacks":3,"passive":true}
+    +22.3s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 0, 'stacks': 0, 'damage': 229, 'primary': True}
+    +24.3s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 1, 'stacks': 1, 'damage': 391, 'primary': True}
+    +26.2s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 2, 'stacks': 2, 'damage': 558, 'primary': True}
+1795458046330 Kmagi arcane_sync map 0 {"phase":"world","old":2,"charges":1,"stacks":2,"passive":true}
+    +17.3s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 0, 'stacks': 0, 'damage': 229, 'primary': True}
+    +19.3s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 1, 'stacks': 1, 'damage': 391, 'primary': True}
+    +21.2s arcane_read {'spell': 30451, 'victim': 'Searing Destroyer', 'charges': 2, 'stacks': 2, 'damage': 558, 'primary': True}
+1795458130281 Kmagb arcane_sync map 0 {"phase":"map","old":-1,"charges":3,"stacks":0,"passive":true}
+    +46.8s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 1, 'stacks': 1, 'damage': 382, 'primary': True}
+    +48.7s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 2, 'stacks': 2, 'damage': 555, 'primary': True}
+    +50.4s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 3, 'stacks': 3, 'damage': 708, 'primary': True}
+1795458131366 Kmagg arcane_sync map 0 {"phase":"map","old":-1,"charges":3,"stacks":0,"passive":true}
+1795458165285 Kmagb arcane_sync map 0 {"phase":"world","old":3,"charges":2,"stacks":3,"passive":true}
+    +11.8s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 1, 'stacks': 1, 'damage': 382, 'primary': True}
+    +13.7s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 2, 'stacks': 2, 'damage': 555, 'primary': True}
+    +15.4s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 3, 'stacks': 3, 'damage': 708, 'primary': True}
+1795458165787 Kmagg arcane_sync map 0 {"phase":"world","old":3,"charges":2,"stacks":3,"passive":true}
+1795458170280 Kmagb arcane_sync map 0 {"phase":"world","old":2,"charges":1,"stacks":2,"passive":true}
+    +6.8s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 1, 'stacks': 1, 'damage': 382, 'primary': True}
+    +8.7s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 2, 'stacks': 2, 'damage': 555, 'primary': True}
+    +10.4s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 3, 'stacks': 3, 'damage': 708, 'primary': True}
+1795458170784 Kmagg arcane_sync map 0 {"phase":"world","old":2,"charges":1,"stacks":2,"passive":true}
+1795458174968 Kmagb arcane_sync map 34 {"phase":"map","old":-1,"charges":1,"stacks":0,"passive":true}
+    +2.1s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 1, 'stacks': 1, 'damage': 382, 'primary': True}
+    +4.0s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 2, 'stacks': 2, 'damage': 555, 'primary': True}
+    +5.7s arcane_read {'spell': 30451, 'victim': 'Slag Fury', 'charges': 3, 'stacks': 3, 'damage': 708, 'primary': True}
