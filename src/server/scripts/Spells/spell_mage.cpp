@@ -453,8 +453,9 @@ class spell_mage_arcane_charge_clear : public SpellScript
 // Item 1144: keeps the Arcane Charge 36032 stacks (Arcane Blast / Arcane Barrage per-charge damage and cost) equal to
 // the Arcane Charges power (16). Arcane Charge 190427 casts 36032 only when the power rises through 1/2/3/4 and its
 // Loss effect clears it only at 0 (195302), so a drop that stops above 0 - the out-of-combat decay (PowerType 16
-// RegenPeace), written by Player::Regenerate without SetPower - leaves the stacks high, and a power restored at login
-// can sit without the aura. This only corrects the count after every power-16 write; the DB2 triggers stay.
+// RegenPeace), written by Player::Regenerate without SetPower - leaves the stacks high, and a far teleport removes the
+// aura (LeaveWorld interrupt) while the power stays. This only corrects the count after every power-16 write and on
+// entering a map; the DB2 triggers stay (at login they rebuild the unsaved aura from the restored power).
 class spell_mage_arcane_charge_sync : public PlayerScript
 {
 public:
@@ -470,6 +471,14 @@ public:
     {
         if (player->GetClass() == CLASS_MAGE)
             Sync(player, "login", -1);
+    }
+
+    // 36032 carries the LeaveWorld interrupt flag, so Unit::RemoveFromWorld drops it on every far teleport (a dungeon
+    // entry or exit) while the power stays: Map::AddPlayerToMap calls this once the player is back in world.
+    void OnMapChanged(Player* player) override
+    {
+        if (player->GetClass() == CLASS_MAGE)
+            Sync(player, "map", -1);
     }
 
 private:
