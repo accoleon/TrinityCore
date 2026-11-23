@@ -44,6 +44,7 @@ EndScriptData */
 #include "BotSteer.h"
 #include "BotRotationMgr.h"
 #include "BotSpecMgr.h"
+#include "BotTalentMgr.h"
 #include "BotTravelMgr.h"
 #include "BotWalkValidator.h"
 #include "GameObjectModel.h"
@@ -642,6 +643,9 @@ public:
             // Item 1033: the party enemy ability timeline.
             { "timeline", HandleBotsTimelineCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
+            // Item 1117: `.bots talents <bot> [<build>|clear|list]` - a named talent build (client export string) in
+            // place of the spec's build, kept per character until cleared.
+            { "talents", HandleBotsTalentsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
             { "wedge", HandleBotsWedgeCommand, rbac::RBAC_PERM_COMMAND_BOTS_WEDGE, Console::Yes },
             { "gear", HandleBotsGearCommand, rbac::RBAC_PERM_COMMAND_BOTS_GEAR, Console::Yes },
@@ -1755,6 +1759,91 @@ public:
     /// `.bots spec rebalance [apply]` - plan (no argument) or apply the one-time
     /// move of idle, unpinned, online damage bots into short tank/heal roles
     /// until the online roles reach round(0.2 N) tanks and healers.
+    // .bots talents <bot> [<build>|clear|list] (item 1117): `list` (or no argument) prints the named builds of the
+    // bot's specialization and its current override; `<build>` makes an online bot of that specialization use the
+    // named build in place of its spec's `bot_talent_build`; `clear` returns it to the spec's build. The choice is
+    // kept in `bot_talent_override` across relogs and restarts; BotTalentMgr applies it on the bot's next
+    // out-of-combat update (the `Combat spec talent` event names the build).
+    static bool HandleBotsTalentsCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> const& arg)
+    {
+        std::string normalized(botName);
+        if (!normalizePlayerName(normalized))
+        {
+            handler->SendSysMessage("Invalid character name.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalized);
+        if (!entry)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No character named '{}' exists.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Player* bot = nullptr;
+        if (WorldSession* session = sBotMgr->GetBotSession(entry->Guid))
+            bot = session->GetPlayer();
+        if (!bot && !sBotSpecMgr->IsRosterBot(entry->Guid))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Character '{}' is not a bot.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        uint32 const specId = bot ? uint32(bot->GetPrimarySpecialization()) : sBotSpecMgr->GetKnownSpec(entry->Guid);
+        std::string const current = sBotTalentMgr->GetOverride(entry->Guid);
+
+        if (!arg || StringEqualI(*arg, "list"))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' spec {} ({}): override '{}'.", normalized, specId,
+                BotRotationMgr::GetSpecName(specId), current.empty() ? "none - the spec's build" : current));
+            std::vector<BotTalentMgr::NamedBuildInfo> const builds = sBotTalentMgr->GetNamedBuilds(specId);
+            if (builds.empty())
+                handler->SendSysMessage("  no named build for this specialization.");
+            for (BotTalentMgr::NamedBuildInfo const& build : builds)
+                handler->SendSysMessage(Trinity::StringFormat("  {}{}: spec {}, hero subtree {}, {} ranks - {}", build.Name,
+                    StringEqualI(build.Name, current) ? " (current)" : "", build.Spec, build.HeroSubTree, build.Ranks, build.Source));
+            return true;
+        }
+
+        if (StringEqualI(*arg, "clear"))
+        {
+            sBotTalentMgr->SetOverride(entry->Guid, "");
+            BotEvent("Combat", "spec", "talent_override").Guid(entry->Guid).By("gm").Str("build", "").Str("previous", current).Emit();
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}': override '{}' cleared; the spec's build applies on its next out-of-combat update.",
+                normalized, current.empty() ? "none" : current));
+            return true;
+        }
+
+        BotTalentMgr::NamedBuildInfo info;
+        if (!sBotTalentMgr->FindNamedBuild(*arg, &info))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No named talent build '{}' (`.bots talents {} list`).", *arg, normalized));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not logged in; a named build is set on an online bot.", normalized));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (info.Spec != specId)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Build '{}' is for spec {}; bot '{}' is spec {}.", info.Name, info.Spec, normalized, specId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        sBotTalentMgr->SetOverride(entry->Guid, info.Name);
+        BotEvent("Combat", "spec", "talent_override").Bot(bot).By("gm").Str("build", info.Name).Str("previous", current).Emit();
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}': named build '{}' set (was '{}'); it applies on the bot's next out-of-combat update{}.",
+            normalized, info.Name, current.empty() ? "none" : current, bot->IsInCombat() ? " (the bot is in combat now)" : ""));
+        return true;
+    }
+
     static bool HandleBotsSpecCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> const& specArg)
     {
         if (StringEqualI(botName, "rebalance"))

@@ -1033,6 +1033,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROTATION, "SELECT spec_id, strategy FROM character_bot_rotation WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_REP_CHARACTER_BOT_ROTATION, "REPLACE INTO character_bot_rotation (guid, spec_id, strategy) VALUES (?, ?, ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_SEL_BOT_TALENT_BUILD, "SELECT spec_id, step_order, trait_node_id, trait_node_entry_id FROM bot_talent_build ORDER BY spec_id, step_order", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_TALENT_NAMED_BUILD, "SELECT name, spec_id, export_string, source FROM bot_talent_named_build ORDER BY name", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_TALENT_OVERRIDE, "SELECT guid, build_name FROM bot_talent_override", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_REP_BOT_TALENT_OVERRIDE, "REPLACE INTO bot_talent_override (guid, build_name) VALUES (?, ?)", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_BOT_TALENT_OVERRIDE, "DELETE FROM bot_talent_override WHERE guid = ?", CONNECTION_ASYNC);
 }
 
 std::string GetAccountBankItemsQuery(std::string const& authSchema, uint32 battlenetAccountId)

@@ -16,8 +16,12 @@
 #include "TraitMgr.h"
 #include "TraitPackets.h"
 #include "WorldSession.h"
+#include "Containers.h"
+#include "StringFormat.h"
+#include "Util.h"
 #include <algorithm>
 #include <limits>
+#include <map>
 #include <unordered_set>
 
 namespace
@@ -50,6 +54,206 @@ WorldPackets::Traits::TraitEntry* FindEntry(WorldPackets::Traits::TraitConfig& c
         return value.TraitNodeID == node && value.TraitNodeEntryID == entry;
     });
     return itr == config.Entries.end() ? nullptr : &*itr;
+}
+
+// The client's talent loadout export string (Blizzard_ClassTalentImportExport,
+// version 2): base64 characters of 6 bits each, read least-significant bit
+// first; a multi-bit field is little-endian across them.
+class ExportBitReader
+{
+public:
+    explicit ExportBitReader(std::string_view text)
+    {
+        static constexpr std::string_view Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        for (char c : text)
+        {
+            std::size_t const value = Alphabet.find(c);
+            if (value == std::string_view::npos)
+            {
+                Invalid = true;
+                return;
+            }
+            _values.push_back(uint8(value));
+        }
+    }
+
+    uint32 Read(uint32 bits)
+    {
+        uint32 value = 0;
+        for (uint32 i = 0; i < bits; ++i, ++_pos)
+        {
+            std::size_t const index = _pos / 6;
+            if (index >= _values.size())
+            {
+                Overrun = true;
+                return 0;
+            }
+            value |= uint32((_values[index] >> (_pos % 6)) & 1) << i;
+        }
+        return value;
+    }
+
+    std::size_t BitsLeft() const { return _values.size() * 6 > _pos ? _values.size() * 6 - _pos : 0; }
+
+    bool Invalid = false;
+    bool Overrun = false;
+
+private:
+    std::vector<uint8> _values;
+    std::size_t _pos = 0;
+};
+
+struct DecodedExport
+{
+    std::vector<std::pair<int32, int32>> Ranks;   // one (node, entry) per paid rank, node id order
+    uint32 Selected = 0;
+    uint32 Purchased = 0;
+    uint32 Granted = 0;
+    uint32 HeroSubTree = 0;
+    std::map<uint32, uint32> SelectedBySubTree;   // TraitSubTreeID -> selected nodes (0 = class/spec)
+    std::size_t BitsLeft = 0;
+    std::string Error;
+};
+
+// Every TraitNode of the class tree in ascending node id: isSelected 1 bit; if
+// selected, isPurchased 1 bit (selected and not purchased = granted, no
+// purchase); if purchased, isPartiallyRanked 1 bit (then the rank in 6 bits,
+// else the node's maximum) and isChoiceNode 1 bit (then the entry index in 2
+// bits, in TraitNodeXTraitNodeEntry.Index order).
+DecodedExport DecodeExportString(std::string_view text, uint32 specId, uint32 treeId)
+{
+    DecodedExport out;
+    ExportBitReader reader(text);
+    if (reader.Invalid)
+    {
+        out.Error = "bad_character";
+        return out;
+    }
+
+    uint32 const version = reader.Read(8);
+    uint32 const exportSpec = reader.Read(16);
+    for (uint32 i = 0; i < 16; ++i)
+        reader.Read(8);   // tree hash; zeros in a hand-made string, not checked
+    if (version != 2)
+    {
+        out.Error = Trinity::StringFormat("version_{}", version);
+        return out;
+    }
+    if (exportSpec != specId)
+    {
+        out.Error = Trinity::StringFormat("spec_{}", exportSpec);
+        return out;
+    }
+
+    std::vector<TraitNodeEntry const*> nodes;
+    for (TraitNodeEntry const* node : sTraitNodeStore)
+        if (node->TraitTreeID == treeId)
+            nodes.push_back(node);
+    std::ranges::sort(nodes, {}, &TraitNodeEntry::ID);
+
+    std::unordered_map<uint32, std::vector<std::pair<int32, int32>>> nodeEntries;   // node -> (Index, entry)
+    for (TraitNodeXTraitNodeEntryEntry const* link : sTraitNodeXTraitNodeEntryStore)
+        nodeEntries[link->TraitNodeID].emplace_back(link->Index, link->TraitNodeEntryID);
+    for (auto& [nodeId, entries] : nodeEntries)
+        std::ranges::sort(entries);
+
+    std::vector<uint32> heroNodes;   // purchased nodes' subtrees, checked against the selection below
+    for (TraitNodeEntry const* node : nodes)
+    {
+        if (!reader.Read(1))
+            continue;
+        ++out.Selected;
+        ++out.SelectedBySubTree[uint32(node->TraitSubTreeID)];
+        if (!reader.Read(1))
+        {
+            ++out.Granted;
+            continue;
+        }
+
+        ++out.Purchased;
+        bool const partial = reader.Read(1) != 0;
+        uint32 const partialRank = partial ? reader.Read(6) : 0;
+        bool const choice = reader.Read(1) != 0;
+        uint32 const choiceIndex = choice ? reader.Read(2) : 0;
+        if (reader.Overrun)
+            break;
+
+        auto entriesItr = nodeEntries.find(node->ID);
+        if (entriesItr == nodeEntries.end() || entriesItr->second.empty())
+        {
+            out.Error = Trinity::StringFormat("node_{}_no_entry", node->ID);
+            return out;
+        }
+        std::vector<std::pair<int32, int32>> const& entries = entriesItr->second;
+
+        if (node->GetType() == TraitNodeType::Tiered)
+        {
+            // One rank count over the entries in Index order.
+            int32 total = 0;
+            for (auto const& [index, entryId] : entries)
+                if (TraitNodeEntryEntry const* entry = sTraitNodeEntryStore.LookupEntry(entryId))
+                    total += entry->MaxRanks;
+            int32 want = partial ? int32(partialRank) : total;
+            if (want <= 0 || want > total)
+            {
+                out.Error = Trinity::StringFormat("node_{}_rank_{}", node->ID, want);
+                return out;
+            }
+            for (auto const& [index, entryId] : entries)
+            {
+                TraitNodeEntryEntry const* entry = sTraitNodeEntryStore.LookupEntry(entryId);
+                for (int32 r = 0; entry && r < entry->MaxRanks && want > 0; ++r, --want)
+                    out.Ranks.emplace_back(int32(node->ID), entryId);
+            }
+        }
+        else
+        {
+            if (choiceIndex >= entries.size())
+            {
+                out.Error = Trinity::StringFormat("node_{}_choice_{}", node->ID, choiceIndex);
+                return out;
+            }
+            int32 const entryId = entries[choiceIndex].second;
+            TraitNodeEntryEntry const* entry = sTraitNodeEntryStore.LookupEntry(entryId);
+            int32 const want = !entry ? 0 : partial ? int32(partialRank) : entry->MaxRanks;
+            if (!entry || want <= 0 || want > entry->MaxRanks)
+            {
+                out.Error = Trinity::StringFormat("node_{}_rank_{}", node->ID, want);
+                return out;
+            }
+            if (node->GetType() == TraitNodeType::SubTreeSelection)
+                out.HeroSubTree = uint32(entry->TraitSubTreeID);
+            for (int32 r = 0; r < want; ++r)
+                out.Ranks.emplace_back(int32(node->ID), entryId);
+        }
+
+        if (node->TraitSubTreeID)
+            heroNodes.push_back(uint32(node->TraitSubTreeID));
+    }
+
+    if (reader.Overrun)
+    {
+        out.Error = "truncated";
+        return out;
+    }
+    for (uint32 subTree : heroNodes)
+    {
+        if (subTree != out.HeroSubTree)
+        {
+            out.Error = Trinity::StringFormat("hero_node_in_subtree_{}_selected_{}", subTree, out.HeroSubTree);
+            return out;
+        }
+    }
+    out.BitsLeft = reader.BitsLeft();
+    return out;
+}
+
+std::string SubTreeCounts(std::map<uint32, uint32> const& counts)
+{
+    std::string text;
+    for (auto const& [subTree, count] : counts)
+        text += Trinity::StringFormat("{}{}:{}", text.empty() ? "" : ",", subTree, count);
+    return text;
 }
 }
 
@@ -84,52 +288,191 @@ void BotTalentMgr::Load()
     }
 
     // Empty table is normal before the local build compiler has been run.
-    PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_TALENT_BUILD));
-    if (!result)
+    auto loadSpecBuilds = [&]()
     {
-        BotEvent("Debug", "startup", "talent_builds").By("framework").UInt("builds", 0).Emit();
-        return;
-    }
-
-    std::unordered_set<uint32> rejected;
-    uint32 rows = 0;
-    do
-    {
-        Field* fields = result->Fetch();
-        uint32 specId = fields[0].GetUInt32();
-        uint32 nodeId = fields[2].GetUInt32();
-        uint32 entryId = fields[3].GetUInt32();
-        ++rows;
-
-        if (rejected.contains(specId))
-            continue;
-
-        ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
-        TraitNodeEntry const* node = sTraitNodeStore.LookupEntry(nodeId);
-        WorldPackets::Traits::TraitEntry candidate;
-        candidate.TraitNodeID = int32(nodeId);
-        candidate.TraitNodeEntryID = int32(entryId);
-        candidate.Rank = 1;
-        if (nodeId > uint32(std::numeric_limits<int32>::max()) || entryId > uint32(std::numeric_limits<int32>::max())
-            || !spec || !node || !classTrees[spec->ClassID].contains(node->TraitTreeID)
-            || !TraitMgr::IsValidEntry(candidate))
+        PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_TALENT_BUILD));
+        if (!result)
         {
-            _builds.erase(specId);
-            rejected.insert(specId);
-            BotEvent("Debug", "startup", "talent_builds").By("framework").Str("problem", "invalid_node").UInt("spec", specId).UInt("node", nodeId).UInt("entry", entryId).Emit();
-            continue;
+            BotEvent("Debug", "startup", "talent_builds").By("framework").UInt("builds", 0).Emit();
+            return;
         }
 
-        _builds[specId].push_back({ int32(nodeId), int32(entryId) });
-    } while (result->NextRow());
+        std::unordered_set<uint32> rejected;
+        uint32 rows = 0;
+        do
+        {
+            Field* fields = result->Fetch();
+            uint32 specId = fields[0].GetUInt32();
+            uint32 nodeId = fields[2].GetUInt32();
+            uint32 entryId = fields[3].GetUInt32();
+            ++rows;
 
-    BotEvent("Debug", "startup", "talent_builds").By("framework").UInt("builds", _builds.size()).UInt("purchase_steps", rows).UInt("rejected", rejected.size()).Emit();
+            if (rejected.contains(specId))
+                continue;
+
+            ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
+            TraitNodeEntry const* node = sTraitNodeStore.LookupEntry(nodeId);
+            WorldPackets::Traits::TraitEntry candidate;
+            candidate.TraitNodeID = int32(nodeId);
+            candidate.TraitNodeEntryID = int32(entryId);
+            candidate.Rank = 1;
+            if (nodeId > uint32(std::numeric_limits<int32>::max()) || entryId > uint32(std::numeric_limits<int32>::max())
+                || !spec || !node || !classTrees[spec->ClassID].contains(node->TraitTreeID)
+                || !TraitMgr::IsValidEntry(candidate))
+            {
+                _builds.erase(specId);
+                rejected.insert(specId);
+                BotEvent("Debug", "startup", "talent_builds").By("framework").Str("problem", "invalid_node").UInt("spec", specId).UInt("node", nodeId).UInt("entry", entryId).Emit();
+                continue;
+            }
+
+            _builds[specId].push_back({ int32(nodeId), int32(entryId) });
+        } while (result->NextRow());
+
+        BotEvent("Debug", "startup", "talent_builds").By("framework").UInt("builds", _builds.size()).UInt("purchase_steps", rows).UInt("rejected", rejected.size()).Emit();
+    };
+    loadSpecBuilds();
+
+    // Named builds: a client export string per row, decoded against the spec's
+    // class tree. A string that does not decode is refused whole.
+    _named.clear();
+    if (PreparedQueryResult named = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_TALENT_NAMED_BUILD)))
+    {
+        do
+        {
+            Field* fields = named->Fetch();
+            NamedBuild build;
+            build.Info.Name = fields[0].GetString();
+            build.Info.Spec = fields[1].GetUInt32();
+            std::string const exportString = fields[2].GetString();
+            build.Info.Source = fields[3].GetString();
+
+            ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(build.Info.Spec);
+            std::unordered_set<uint32> const* trees = spec ? Trinity::Containers::MapGetValuePtr(classTrees, spec->ClassID) : nullptr;
+            if (!trees || trees->size() != 1)
+            {
+                BotEvent("Debug", "startup", "talent_named_build").By("framework").Str("build", build.Info.Name).UInt("spec", build.Info.Spec)
+                    .Str("problem", !trees ? "no_class_tree" : "several_class_trees").Emit();
+                continue;
+            }
+            uint32 const treeId = *trees->begin();
+
+            DecodedExport decoded = DecodeExportString(exportString, build.Info.Spec, treeId);
+            if (decoded.Error.empty())
+            {
+                for (auto const& [node, entry] : decoded.Ranks)
+                {
+                    WorldPackets::Traits::TraitEntry candidate;
+                    candidate.TraitNodeID = node;
+                    candidate.TraitNodeEntryID = entry;
+                    candidate.Rank = 1;
+                    if (!TraitMgr::IsValidEntry(candidate))
+                    {
+                        decoded.Error = Trinity::StringFormat("invalid_entry_{}_{}", node, entry);
+                        break;
+                    }
+                    build.Steps.push_back({ node, entry });
+                }
+            }
+
+            BotEvent event("Debug", "startup", "talent_named_build");
+            event.By("framework").Str("build", build.Info.Name).UInt("spec", build.Info.Spec).UInt("tree", treeId)
+                .UInt("selected", decoded.Selected).UInt("purchased", decoded.Purchased).UInt("granted", decoded.Granted)
+                .UInt("ranks", decoded.Ranks.size()).UInt("hero_subtree", decoded.HeroSubTree)
+                .UInt("hero_nodes", decoded.SelectedBySubTree[decoded.HeroSubTree])
+                .Str("selected_by_subtree", SubTreeCounts(decoded.SelectedBySubTree)).UInt("bits_left", decoded.BitsLeft);
+            if (!decoded.Error.empty())
+            {
+                event.Str("problem", decoded.Error).Emit();
+                continue;
+            }
+            event.Emit();
+
+            build.Info.HeroSubTree = decoded.HeroSubTree;
+            build.Info.Ranks = uint32(build.Steps.size());
+            _named.push_back(std::move(build));
+        } while (named->NextRow());
+    }
+
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        _overrides.clear();
+        if (PreparedQueryResult overrides = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_TALENT_OVERRIDE)))
+        {
+            do
+            {
+                Field* fields = overrides->Fetch();
+                _overrides[ObjectGuid::Create<HighGuid::Player>(fields[0].GetUInt64())] = fields[1].GetString();
+            } while (overrides->NextRow());
+        }
+    }
+    std::size_t overrideCount = 0;
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        overrideCount = _overrides.size();
+    }
+    BotEvent("Debug", "startup", "talent_named_builds").By("framework").UInt("builds", _named.size()).UInt("overrides", overrideCount).Emit();
 }
 
 bool BotTalentMgr::HasBuild(uint32 specId) const
 {
     // Read-only, like the lookup in UpdateBot: `_builds` is written by Load only.
     return _builds.find(specId) != _builds.end();
+}
+
+BotTalentMgr::NamedBuild const* BotTalentMgr::FindNamed(std::string_view name) const
+{
+    auto itr = std::ranges::find_if(_named, [&](NamedBuild const& build) { return StringEqualI(build.Info.Name, name); });
+    return itr == _named.end() ? nullptr : &*itr;
+}
+
+std::vector<BotTalentMgr::NamedBuildInfo> BotTalentMgr::GetNamedBuilds(uint32 specId) const
+{
+    std::vector<NamedBuildInfo> builds;
+    for (NamedBuild const& build : _named)
+        if (!specId || build.Info.Spec == specId)
+            builds.push_back(build.Info);
+    return builds;
+}
+
+bool BotTalentMgr::FindNamedBuild(std::string_view name, NamedBuildInfo* info) const
+{
+    NamedBuild const* build = FindNamed(name);
+    if (build && info)
+        *info = build->Info;
+    return build != nullptr;
+}
+
+std::string BotTalentMgr::GetOverride(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> guard(_checkedLock);
+    auto itr = _overrides.find(guid);
+    return itr == _overrides.end() ? std::string() : itr->second;
+}
+
+void BotTalentMgr::SetOverride(ObjectGuid guid, std::string const& name)
+{
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        if (name.empty())
+            _overrides.erase(guid);
+        else
+            _overrides[guid] = name;
+    }
+
+    if (name.empty())
+    {
+        CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_BOT_TALENT_OVERRIDE);
+        stmt->setUInt64(0, guid.GetCounter());
+        CharacterDatabase.Execute(stmt);
+    }
+    else
+    {
+        CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_BOT_TALENT_OVERRIDE);
+        stmt->setUInt64(0, guid.GetCounter());
+        stmt->setString(1, name);
+        CharacterDatabase.Execute(stmt);
+    }
 }
 
 void BotTalentMgr::StopBot(ObjectGuid guid)
@@ -144,9 +487,37 @@ void BotTalentMgr::UpdateBot(Player* bot)
         return;
 
     uint32 const specId = uint32(bot->GetPrimarySpecialization());
-    auto build = _builds.find(specId);
-    if (build == _builds.end())
+    ObjectGuid const checkedGuid = bot->GetGUID();
+
+    // Work on private copies; the maps are only touched under the lock, never
+    // while calling into the Player.
+    CheckedState checked;
+    std::string overrideName;
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        auto checkedItr = _checked.find(checkedGuid);
+        if (checkedItr != _checked.end())
+            checked = checkedItr->second;
+        auto overrideItr = _overrides.find(checkedGuid);
+        if (overrideItr != _overrides.end())
+            overrideName = overrideItr->second;
+    }
+
+    // A named build applies only while the bot's primary spec is the build's;
+    // otherwise the spec's own build does.
+    NamedBuild const* named = overrideName.empty() ? nullptr : FindNamed(overrideName);
+    if (named && named->Info.Spec != specId)
+        named = nullptr;
+
+    std::vector<Step> const* steps = nullptr;
+    if (named)
+        steps = &named->Steps;
+    else if (auto build = _builds.find(specId); build != _builds.end())
+        steps = &build->second;
+    if (!steps)
         return;
+    std::string const buildName = named ? named->Info.Name : std::string("spec");
+    char const* const mode = named ? "named" : "spec";
 
     ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
     if (!spec || spec->ClassID != bot->GetClass())
@@ -159,14 +530,6 @@ void BotTalentMgr::UpdateBot(Player* bot)
         || !(existing->CombatConfigFlags & AsUnderlyingType(TraitCombatConfigFlags::ActiveForSpec))))
         return;
 
-    // Work on a private copy and write it back on every exit; the map is only
-    // touched under the lock, never while calling into the Player.
-    ObjectGuid const checkedGuid = bot->GetGUID();
-    CheckedState checked;
-    {
-        std::lock_guard<std::mutex> guard(_checkedLock);
-        checked = _checked[checkedGuid];
-    }
     struct CheckedWriteBack
     {
         std::mutex& Lock;
@@ -189,28 +552,54 @@ void BotTalentMgr::UpdateBot(Player* bot)
             if (!existing || !IsBotOwned(*existing))
                 return;
 
-            BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", 0).UInt("level", bot->GetLevel()).Str("mode", "selection").Emit();
+            BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", 0).UInt("level", bot->GetLevel())
+                .Str("mode", mode).Str("build", checked.Build).Str("phase", "selection").Emit();
         }
         checked.Pending = false;
     }
 
-    if (checked.Level == bot->GetLevel() && checked.Spec == specId && checked.Config == configId)
+    if (checked.Level == bot->GetLevel() && checked.Spec == specId && checked.Config == configId && checked.Build == buildName)
         return;
 
     // The core creates empty active-for-spec configs at login. A nonempty
     // unmarked one is an existing human-selected build, not ours to edit.
     if (existing && !IsBotOwned(*existing) && !IsUntouched(*existing))
     {
-        checked = { bot->GetLevel(), specId, configId, false };
+        checked = { bot->GetLevel(), specId, configId, false, buildName };
         return;
     }
 
     if (bot->IsInCombat())
         return;
 
+    // The build's rank per (node, entry). A paid rank the build does not have
+    // (the previous build's, after `.bots talents` or a clear) means the paid
+    // ranks are rebuilt from the grants plus this build only.
+    std::unordered_map<uint64, int32> wanted;
+    for (Step const& step : *steps)
+        ++wanted[(uint64(uint32(step.Node)) << 32) | uint32(step.Entry)];
+    bool replace = false;
+    if (existing)
+        for (UF::TraitEntry const& entry : existing->Entries)
+            if (entry.Rank > 0)
+                if (int32 const* want = Trinity::Containers::MapGetValuePtr(wanted, (uint64(uint32(entry.TraitNodeID)) << 32) | uint32(entry.TraitNodeEntryID));
+                    !want || *want < entry.Rank)
+                    replace = true;
+
     WorldPackets::Traits::TraitConfig selection;
     if (existing)
+    {
         selection = WorldPackets::Traits::TraitConfig(*existing);
+        if (replace)
+        {
+            // Keep the subtree records (ValidateConfig marks them inactive and
+            // refills the ones that still have entries), so the old hero tree
+            // is deactivated rather than left active in the player's fields.
+            selection.Entries.clear();
+            for (WorldPackets::Traits::TraitSubTreeCache& subTree : selection.SubTrees)
+                subTree.Entries.clear();
+        }
+    }
     else
     {
         selection.Type = TraitConfigType::Combat;
@@ -223,50 +612,94 @@ void BotTalentMgr::UpdateBot(Player* bot)
     // Core-owned grants may become available as the bot levels. Supply them
     // before validating paid ranks, just as the player's login/new-config path
     // does; the grants themselves do not count as bot-selected purchases.
-    for (UF::TraitEntry const& grant : TraitMgr::GetGrantedTraitEntriesForConfig(selection, bot))
+    auto mergeGrants = [&](WorldPackets::Traits::TraitConfig& config)
     {
-        WorldPackets::Traits::TraitEntry* entry = FindEntry(selection, grant.TraitNodeID, grant.TraitNodeEntryID);
-        if (!entry)
+        bool added = false;
+        for (UF::TraitEntry const& grant : TraitMgr::GetGrantedTraitEntriesForConfig(config, bot))
         {
-            selection.Entries.emplace_back(grant);
-            continue;
+            WorldPackets::Traits::TraitEntry* entry = FindEntry(config, grant.TraitNodeID, grant.TraitNodeEntryID);
+            if (!entry)
+            {
+                config.Entries.emplace_back(grant);
+                added = true;
+                continue;
+            }
+            if (entry->GrantedRanks != grant.GrantedRanks)
+                added = true;
+            entry->GrantedRanks = grant.GrantedRanks;
         }
-        entry->GrantedRanks = grant.GrantedRanks;
-    }
+        return added;
+    };
+    mergeGrants(selection);
 
+    // An export string carries no purchase order, and a compiled build's order
+    // can name a rank before its parent at one level: buy by repeated passes
+    // of the prefix rule until a pass adds nothing. A step names the rank it
+    // is in the build (its n-th row of that node entry); an already held rank
+    // is skipped.
     uint32 applied = 0;
-    std::unordered_map<uint64, uint32> rankInBuild;
-    for (Step const& step : build->second)
+    for (;;)
     {
-        uint64 const key = (uint64(uint32(step.Node)) << 32) | uint32(step.Entry);
-        uint32 const targetRank = ++rankInBuild[key];
-        if (WorldPackets::Traits::TraitEntry* current = FindEntry(selection, step.Node, step.Entry))
-            if (current->Rank + current->GrantedRanks >= int32(targetRank))
+        uint32 passApplied = 0;
+        std::unordered_map<uint64, uint32> rankInBuild;
+        for (Step const& step : *steps)
+        {
+            uint64 const key = (uint64(uint32(step.Node)) << 32) | uint32(step.Entry);
+            uint32 const targetRank = ++rankInBuild[key];
+            if (WorldPackets::Traits::TraitEntry* current = FindEntry(selection, step.Node, step.Entry))
+                if (current->Rank + current->GrantedRanks >= int32(targetRank))
+                    continue;
+
+            WorldPackets::Traits::TraitConfig next = selection;
+            WorldPackets::Traits::TraitEntry* entry = FindEntry(next, step.Node, step.Entry);
+            if (!entry)
+            {
+                entry = &next.Entries.emplace_back();
+                entry->TraitNodeID = step.Node;
+                entry->TraitNodeEntryID = step.Entry;
+            }
+            ++entry->Rank;
+
+            // A build interleaves class, specialization and hero trees, whose
+            // currencies unlock at different levels. One unaffordable step must
+            // not hide valid purchases in another tree; retry it next level.
+            // Validation also checks tier gates, parents, choices and rank limits.
+            if (TraitMgr::ValidateConfig(next, bot) != TraitMgr::LearnResult::Ok)
                 continue;
 
-        WorldPackets::Traits::TraitConfig next = selection;
-        WorldPackets::Traits::TraitEntry* entry = FindEntry(next, step.Node, step.Entry);
-        if (!entry)
-        {
-            entry = &next.Entries.emplace_back();
-            entry->TraitNodeID = step.Node;
-            entry->TraitNodeEntryID = step.Entry;
+            selection = std::move(next);
+            ++passApplied;
         }
-        ++entry->Rank;
-
-        // A build interleaves class, specialization and hero trees, whose
-        // currencies unlock at different levels. One unaffordable step must
-        // not hide valid purchases in another tree; retry it next level.
-        // Validation also checks tier gates, parents, choices and rank limits.
-        if (TraitMgr::ValidateConfig(next, bot) != TraitMgr::LearnResult::Ok)
-            continue;
-
-        selection = std::move(next);
-        ++applied;
+        applied += passApplied;
+        if (!passApplied)
+            break;
     }
 
-    checked = { bot->GetLevel(), specId, configId, false };
-    if (!applied)
+    // A grant can depend on the purchases (a hero tree's keystone on its
+    // selection node): merge them once more and keep the result if it validates.
+    if (applied)
+    {
+        WorldPackets::Traits::TraitConfig regranted = selection;
+        if (mergeGrants(regranted) && TraitMgr::ValidateConfig(regranted, bot) == TraitMgr::LearnResult::Ok)
+            selection = std::move(regranted);
+    }
+
+    // Every rank of a named build lands at the level its currencies allow;
+    // name the node of any rank left over.
+    std::string leftNodes;
+    uint32 leftRanks = 0;
+    for (auto const& [key, want] : wanted)
+    {
+        WorldPackets::Traits::TraitEntry const* held = FindEntry(selection, int32(key >> 32), int32(key & 0xFFFFFFFF));
+        int32 const have = held ? held->Rank + held->GrantedRanks : 0;
+        if (have >= want)
+            continue;
+        leftRanks += uint32(want - have);
+        leftNodes += Trinity::StringFormat("{}{}", leftNodes.empty() ? "" : ",", uint32(key >> 32));
+    }
+
+    checked = { bot->GetLevel(), specId, configId, false, buildName };
+    if (!applied && !replace)
         return;
 
     if (existing)
@@ -296,5 +729,7 @@ void BotTalentMgr::UpdateBot(Player* bot)
         checked.Config = selection.ID;
     }
 
-    BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", applied).UInt("level", bot->GetLevel()).Str("mode", "ranks").Emit();
+    BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", applied).UInt("level", bot->GetLevel())
+        .Str("mode", mode).Str("build", buildName).Bool("replaced", replace).UInt("left_ranks", leftRanks).Str("left_nodes", leftNodes)
+        .UInt("hero_subtree", uint32(bot->m_playerData->CurrentCombatTraitConfigSubTreeID)).Emit();
 }

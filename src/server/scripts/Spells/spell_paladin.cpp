@@ -42,6 +42,9 @@
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include "WorldSession.h"
+#include <array>
+#include <span>
 
 enum PaladinSpells
 {
@@ -3737,6 +3740,110 @@ private:
     std::vector<Unit*> _allies;
 };
 
+// Item 1117: Holy Armaments (Lightsmith; TraitDefinition 141558, talent passive 1289728 = one DUMMY aura, visible spell
+// Holy Bulwark 432459). Nothing in the client data teaches the button or swaps it; retail does it server-side with the
+// "Holy Armament(s) Override" auras (SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS): in the Holy Bulwark state 1289890 / 1289892
+// put Holy Bulwark on Divine Toll 375576 / Holy Prism 114165; in the Sacred Weapon state 1289922 / 1289943 put Sacred
+// Weapon 432472 on them and 432478 puts it on Holy Bulwark itself. A cast of either armament swaps the state; both share
+// charge category 2220 (2 charges, 60 s), which the core's charge history already handles.
+namespace HolyArmaments
+{
+    constexpr uint32 SPELL_HOLY_BULWARK = 432459;
+    constexpr uint32 SPELL_SACRED_WEAPON = 432472;
+    constexpr uint32 SPELL_SACRED_WEAPON_ON_BULWARK = 432478;
+    constexpr std::array<uint32, 2> BulwarkStateOverrides = { 1289890, 1289892 };
+    constexpr std::array<uint32, 3> SacredStateOverrides = { 1289922, 1289943, SPELL_SACRED_WEAPON_ON_BULWARK };
+
+    void SetState(Unit* paladin, bool sacredWeaponNext)
+    {
+        for (uint32 spellId : sacredWeaponNext ? std::span<uint32 const>(BulwarkStateOverrides) : std::span<uint32 const>(SacredStateOverrides))
+            paladin->RemoveAurasDueToSpell(spellId);
+        for (uint32 spellId : sacredWeaponNext ? std::span<uint32 const>(SacredStateOverrides) : std::span<uint32 const>(BulwarkStateOverrides))
+            if (!paladin->HasAura(spellId))
+                paladin->CastSpell(paladin, spellId, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        TC_LOG_DEBUG("spells.paladin", "Holy Armaments: {} next cast is {}", paladin->GetName(),
+            sacredWeaponNext ? SPELL_SACRED_WEAPON : SPELL_HOLY_BULWARK);
+    }
+
+    void ClearState(Unit* paladin)
+    {
+        for (uint32 spellId : BulwarkStateOverrides)
+            paladin->RemoveAurasDueToSpell(spellId);
+        for (uint32 spellId : SacredStateOverrides)
+            paladin->RemoveAurasDueToSpell(spellId);
+    }
+}
+
+// 1289728 - Holy Armaments (talent passive): teaches the Holy Bulwark button and keeps one armament state; the state
+// auras are saved with the character, so a relog keeps the next armament.
+class spell_pal_holy_armaments_talent : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ HolyArmaments::SPELL_HOLY_BULWARK, HolyArmaments::SPELL_SACRED_WEAPON })
+            && ValidateSpellInfo(HolyArmaments::BulwarkStateOverrides)
+            && ValidateSpellInfo(HolyArmaments::SacredStateOverrides);
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* paladin = GetTarget()->ToPlayer();
+        if (!paladin)
+            return;
+
+        paladin->AddTemporarySpell(HolyArmaments::SPELL_HOLY_BULWARK);
+        HolyArmaments::SetState(paladin, paladin->HasAura(HolyArmaments::SPELL_SACRED_WEAPON_ON_BULWARK));
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* paladin = GetTarget()->ToPlayer();
+        if (!paladin)
+            return;
+
+        paladin->RemoveTemporarySpell(HolyArmaments::SPELL_HOLY_BULWARK);
+        // A logout removes every aura after the save: keep the saved state for the next login.
+        if (paladin->GetSession() && paladin->GetSession()->PlayerLogout())
+            return;
+        HolyArmaments::ClearState(paladin);
+        TC_LOG_DEBUG("spells.paladin", "Holy Armaments: {} lost the talent, armament overrides removed", paladin->GetName());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_holy_armaments_talent::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pal_holy_armaments_talent::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 432459 - Holy Bulwark: the next armament is Sacred Weapon.
+class spell_pal_holy_bulwark_cast : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        HolyArmaments::SetState(GetCaster(), true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_holy_bulwark_cast::HandleAfterCast);
+    }
+};
+
+// 432472 - Sacred Weapon: the next armament is Holy Bulwark.
+class spell_pal_sacred_weapon_cast : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        HolyArmaments::SetState(GetCaster(), false);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_sacred_weapon_cast::HandleAfterCast);
+    }
+};
+
 void AddSC_paladin_spell_scripts()
 {
     RegisterSpellScript(spell_pal_a_just_reward);
@@ -3827,4 +3934,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_t30_2p_protection_bonus_heal);
     RegisterSpellScript(spell_pal_wake_of_ashes);
     RegisterSpellScript(spell_pal_zeal);
+    RegisterSpellScript(spell_pal_holy_armaments_talent);
+    RegisterSpellScript(spell_pal_holy_bulwark_cast);
+    RegisterSpellScript(spell_pal_sacred_weapon_cast);
 }
