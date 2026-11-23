@@ -1,0 +1,8 @@
+# Item 1178 run 2, change wave 3 (slice/slice-i1178 a907330885): guids 96-99 Wdkorc Wdkund Wdkhum Wdkdwf, 100-101 Wcapea Wcapeh, 102-103 Wziga Wzigb
+# (a) 12680 and 12687 turned in by the 4 Death Knights
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid BETWEEN 96 AND 99 AND quest IN (12680,12687)" == 8
+# (b) 26663 by both Cape bots, 9176 by both Ghostlands bots
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (100,101) AND quest=26663" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (102,103) AND quest=9176" == 2
+# (c) the 12678 kill rows credit (objective counts on the log or the quest rewarded)
+db "SELECT COUNT(*) FROM character_queststatus_objectives WHERE guid BETWEEN 96 AND 99 AND quest=12678 AND data > 0" >= 1

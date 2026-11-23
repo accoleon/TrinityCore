@@ -1,0 +1,2 @@
+# Item 1178 run 2 raw windows
+- stacks/evidence-archive-2026-11-23/docs/evidence/item-1178/run2/bots-events.sqlite (slice-i1178 events: run 6 baseline 85a36a0db5 guids 76-79, run 8 change wave 1 guids 80-87 (aborted, quest add before guide stage), run 9 wave 2 guids 88-95 (aborted for a rebuild), run 10 change wave 3 a907330885 guids 96-103 and the step_order 32 probe guids 104-105) md5 281f22ec5b3ed02a28dd32658204b4f2
