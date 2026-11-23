@@ -2171,6 +2171,14 @@ SpellCastResult SpellInfo::CheckShapeshift(uint32 form) const
 
 SpellCastResult SpellInfo::CheckLocation(uint32 map_id, uint32 zone_id, uint32 area_id, Player const* player) const
 {
+    // The 12.0 Quel'Danas Scenario (the Midnight intro) keeps the player on its map: as on retail, a spell that
+    // teleports to the homebind (Hearthstone, TARGET_DEST_HOME) fails with "You are in the wrong zone".
+    constexpr uint32 MAP_QUELDANAS_SCENARIO = 2858;
+    if (map_id == MAP_QUELDANAS_SCENARIO)
+        for (SpellEffectInfo const& spellEffectInfo : _effects)
+            if (spellEffectInfo.IsEffect() && (spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_HOME || spellEffectInfo.TargetB.GetTarget() == TARGET_DEST_HOME))
+                return SPELL_FAILED_INCORRECT_AREA;
+
     // normal case
     if (RequiredAreasID > 0)
     {
