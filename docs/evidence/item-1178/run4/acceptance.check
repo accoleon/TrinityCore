@@ -1,0 +1,3 @@
+# item 1178 run 4: 12680 turn-ins by the four Vpdkrune copies, 12687 turn-ins by the two Vpdkrunf copies (characters DB after saveall)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Vrca','Vrcb','Vrcc','Vrcd') AND r.quest=12680" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Vfca','Vfcb') AND r.quest=12687" == 2
