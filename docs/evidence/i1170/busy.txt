@@ -1,0 +1,122 @@
+### p-1 Qholya (since 1795492027793 until 1795492165959)
+bot Qholya (guid 87) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492057007      2.6     2.6   100%     1    1    0 False won
+       2  1795492101186     37.1    37.1   100%    10   15    2 False evade
+
+TOTAL windows 2 alive 39.7s busy 39.7s share 100.0%; casts heal 11 damage 16 other 2; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-1 Qholyb (since 1795492027793 until 1795492165959)
+bot Qholyb (guid 88) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492105416     34.1    20.4    60%     1   13    1 False evade
+           gap   11685 ms +2.7s: no_rule_matched 2.7s
+           gap   15870 ms +3.9s: no_rule_matched 3.9s
+           gap   25402 ms +2.7s: no_rule_matched 2.7s
+           gap   29586 ms +4.1s: no_rule_matched 4.1s
+
+TOTAL windows 1 alive 34.1s busy 20.4s share 59.9%; casts heal 1 damage 13 other 1; died in 0
+idle attribution (gaps > GCD):
+     13.4s    4 gap(s)  no_rule_matched
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-1 Qholyc (since 1795492027793 until 1795492165959)
+bot Qholyc (guid 89) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492103568     37.1    37.1   100%    10   15    3 False evade
+
+TOTAL windows 1 alive 37.1s busy 37.1s share 99.9%; casts heal 10 damage 15 other 3; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-2 Qholya (since 1795492165962 until 1795492297073)
+bot Qholya (guid 87) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492232283     37.1    36.9   100%    11   13    4 False evade
+
+TOTAL windows 1 alive 37.1s busy 36.9s share 99.5%; casts heal 11 damage 13 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-2 Qholyb (since 1795492165962 until 1795492297073)
+bot Qholyb (guid 88) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+no windows
+### p-2 Qholyc (since 1795492165962 until 1795492297073)
+bot Qholyc (guid 89) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492234657     37.1    36.9   100%     9   15    4 False evade
+
+TOTAL windows 1 alive 37.1s busy 36.9s share 99.5%; casts heal 9 damage 15 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-3 Qholya (since 1795492297076 until 1795492428229)
+bot Qholya (guid 87) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492363439     37.1    37.0   100%    12   12    4 False evade
+
+TOTAL windows 1 alive 37.1s busy 37.0s share 99.6%; casts heal 12 damage 12 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-3 Qholyb (since 1795492297076 until 1795492428229)
+bot Qholyb (guid 88) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492364624     37.1    37.1   100%    11   13    4 False evade
+
+TOTAL windows 1 alive 37.1s busy 37.1s share 99.8%; casts heal 11 damage 13 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-3 Qholyc (since 1795492297076 until 1795492428229)
+bot Qholyc (guid 89) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492365821     37.1    37.0   100%    11   13    4 False evade
+
+TOTAL windows 1 alive 37.1s busy 37.0s share 99.6%; casts heal 11 damage 13 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-4 Qholya (since 1795492428232 until 1795492559622)
+bot Qholya (guid 87) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492494579     37.2    37.1   100%    11   13    4 False evade
+
+TOTAL windows 1 alive 37.2s busy 37.1s share 99.6%; casts heal 11 damage 13 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-4 Qholyb (since 1795492428232 until 1795492559622)
+bot Qholyb (guid 88) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492495787     37.2    37.2   100%    10   14    4 False evade
+
+TOTAL windows 1 alive 37.2s busy 37.2s share 99.8%; casts heal 10 damage 14 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-4 Qholyc (since 1795492428232 until 1795492559622)
+bot Qholyc (guid 89) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492496993     37.2    37.1   100%    10   14    4 False evade
+
+TOTAL windows 1 alive 37.2s busy 37.1s share 99.8%; casts heal 10 damage 14 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-5 Qholya (since 1795492617706 until 1795492749854)
+bot Qholya (guid 87) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492684859     37.2    37.1   100%    11   13    4 False evade
+
+TOTAL windows 1 alive 37.2s busy 37.1s share 99.7%; casts heal 11 damage 13 other 4; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-5 Qholyb (since 1795492617706 until 1795492749854)
+bot Qholyb (guid 88) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492686076     37.2    37.1   100%     9   16    3 False evade
+
+TOTAL windows 1 alive 37.2s busy 37.1s share 99.7%; casts heal 9 damage 16 other 3; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
+### p-5 Qholyc (since 1795492617706 until 1795492749854)
+bot Qholyc (guid 89) run all
+  window          start  alive_s  busy_s  share  heal  dmg  oth  died result
+       1  1795492687259     37.2    37.1   100%     9   16    3 False evade
+
+TOTAL windows 1 alive 37.2s busy 37.1s share 99.8%; casts heal 9 damage 16 other 3; died in 0
+idle attribution (gaps > GCD):
+SPELL_FAILED_NO_POWER: 0 cast_refused row(s), 0 idle event(s)
