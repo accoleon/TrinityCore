@@ -250,6 +250,9 @@ private:
         bool Pending = false;
         /// Milliseconds until that login is judged.
         uint32 PendingIn = 0;
+        /// The bot session of the same game account the last deferral waited on (one event per holder).
+        ObjectGuid DeferredHolder;
+        bool Deferred = false;
     };
 
     void LoadRoster();

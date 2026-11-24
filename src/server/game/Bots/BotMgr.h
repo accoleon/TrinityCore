@@ -383,6 +383,16 @@ public:
     WorldSession* GetBotSession(ObjectGuid guid) const;
     bool IsBotLoggedIn(ObjectGuid guid) const;
 
+    /// World keys its sessions by game account id, so a second session of an account replaces (and
+    /// deletes) the first. True when a login of a character of \a gameAccountId would do that: another
+    /// bot session of the account (\a holder), or a World session of it that is not a bot session
+    /// already logged out through LogoutBot (\a holder stays empty). World thread only.
+    bool IsAccountInUse(uint32 gameAccountId, ObjectGuid except, ObjectGuid& holder) const;
+
+    /// World::AddSession_ is about to delete \a old, the bot session of an account a real client logs in
+    /// to: log the bot out through LogoutBot so `_botSessions` does not keep the deleted session.
+    void ReleaseSessionForAccount(WorldSession* old, char const* by);
+
     /// The bot's persisted guide-route cursor, or nullptr when it has none.
     /// Loaded on login (LoadBotRoute) and validated against the bot's current
     /// goal by the caller, which is what makes a goal change reselect the route.

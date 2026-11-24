@@ -368,6 +368,11 @@ void World::AddSession_(WorldSession* s)
 
     //NOTE - Still there is race condition in WorldSession* being used in the Sockets
 
+    // a bot session this replaces is logged out through BotMgr, which would otherwise keep the deleted session
+    if (WorldSession* oldBot = FindSession(s->GetAccountId()))
+        if (oldBot->IsBotSession())
+            sBotMgr->ReleaseSessionForAccount(oldBot, "world");
+
     ///- kick already loaded player with same account (if any) and remove session
     ///- if player is in loading and want to load again, return
     if (!RemoveSession(s->GetAccountId()))
