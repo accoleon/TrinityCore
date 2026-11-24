@@ -23,6 +23,8 @@ for b in ${P}dkorc:Horde ${P}dkund:Horde ${P}dkhum:Alliance ${P}dkdwf:Alliance; 
   IFS=: read n f <<< "$b"
   for q in $(turnins "Death Knight Starter" $f 32); do echo "$n reward $q: $(C ".bots quest $n reward $q")"; done
   for q in $(accepts "Death Knight Starter" $f 32); do echo "$n add $q: $(C ".bots quest $n add $q")"; done
+  # 12678 (step_order 29-30, kill) and 12679 (31, collect) as the route leaves them at step_order 32: complete.
+  C ".bots quest $n complete 12678"; C ".bots quest $n complete 12679"
   C ".bots quest $n remove 12680"
   C ".bots teleport $n creature 28647"
   C ".bots guide stage $n 32 $DK"

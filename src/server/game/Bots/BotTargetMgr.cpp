@@ -839,9 +839,15 @@ namespace
         }
 
         // Detours: around what covers the two cheapest direct lanes that are blocked or pull.
+        // Item 1184: at most Bot.Approach.MaxDetours of them are pathed (two navmesh queries each) - the kept detour, then
+        // the cheapest direct lane's nearest covering creatures first; a full plan's p95 passed 2 ms with 8 bots at ~16.
         Map* const map = bot->GetMap();
+        uint32 const maxDetours = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.MaxDetours", 8)));
+        uint32 detours = 0;
         auto tryDetour = [&](size_t target, G3D::Vector3 point, std::string kind, bool kept)
         {
+            if (detours >= maxDetours)
+                return;
             float const ground = map->GetHeight(bot->GetPhaseShift(), point.x, point.y, point.z + 10.0f, true, 50.0f);
             if (ground <= INVALID_HEIGHT)
                 return;
@@ -849,6 +855,7 @@ namespace
             for (LaneThreat const& t : threats)
                 if (t.Blocks && t.C->GetExactDist2d(point.x, point.y) < t.Reach + margin)
                     return;     // the detour point itself is in a blocking reach
+            ++detours;
             G3D::Vector3 const to(targets[target].X, targets[target].Y, targets[target].Z);
             LaneCandidate lane;
             lane.Target = target;
@@ -1110,7 +1117,8 @@ namespace
         // (with its margins) covers the point still holds it - the bot backs off along the lane (Decide).
         // Item 1184: a hold that is up when a fight starts stays up through it (the bot fights outside the hold creature's
         // reach, Decide) unless the hold creature itself is in the fight; no hold starts in a fight.
-        bool const holdThroughFight = state.LaneHold && blockBy && blockBy->GetGUID() == state.LaneHoldBy && !HoldCreatureFights(bot, blockBy);
+        Creature* const holdBy = state.LaneHold ? ObjectAccessor::GetCreature(*bot, state.LaneHoldBy) : nullptr;
+        bool const holdThroughFight = state.LaneHold && blockBy && !HoldCreatureFights(bot, blockBy) && !HoldCreatureFights(bot, holdBy);
         bool hold = state.LaneBlocked && blockBy && state.LaneBlockAlongYd <= lookahead && (!bot->IsInCombat() || holdThroughFight)
             && !state.LaneHoldSpent && !(atPoint && state.LaneBlockWhy == "pack");
         if (hold && !state.LaneHold)
@@ -1124,6 +1132,21 @@ namespace
                 .Real("to_target_yd", blockBy->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y)).Real("to_lane_yd", state.LaneBlockLineYd)
                 .Real("lane_along_yd", state.LaneBlockAlongYd).Real("bot_yd", bot->GetDistance(blockBy)).Str("lane", state.LaneKind)
                 .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
+        }
+        else if (hold && blockBy->GetGUID() != state.LaneHoldBy)
+        {
+            // Item 1184: a re-plan moved the block to another creature while held (a back-off walked the bot onto a lane
+            // another creature covers): the hold is now on it - the back-off and the fight's reach test that creature. The
+            // hold's clock (Bot.Approach.HoldMaxMs) runs on.
+            BotEvent("Combat", "approach", "hold").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
+                .UInt("entry", blockBy->GetEntry()).Str("guid", blockBy->GetGUID().ToString()).Str("why", state.LaneBlockWhy)
+                .Bool("patrol", BotAggroMap::IsPatrol(blockBy)).Real("reach", BotAggroMap::Reach(blockBy, bot))
+                .Real("to_target_yd", blockBy->GetExactDist2d(state.LanePickPos.x, state.LanePickPos.y)).Real("to_lane_yd", state.LaneBlockLineYd)
+                .Real("lane_along_yd", state.LaneBlockAlongYd).Real("bot_yd", bot->GetDistance(blockBy)).Str("lane", state.LaneKind)
+                .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).UInt("switched_from", state.LaneHoldBy.GetEntry())
+                .UInt("held_ms", now - state.LaneHoldSinceMs).Emit();
+            state.LaneHoldBy = blockBy->GetGUID();
+            state.LaneHoldWhy = state.LaneBlockWhy;
         }
         else if (hold && state.LaneHoldWhy == "pack" && packWaitMs && now - state.LaneHoldSinceMs >= packWaitMs && !state.LanePackPull)
         {
