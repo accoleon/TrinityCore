@@ -1143,6 +1143,8 @@ private:
     /// Item 1191: `encounter` is set when the order is linked to a boss of the instance's script and that boss is DONE.
     bool GuideStepDone(Player* bot, Run const& run, BotGuideStep const& step, uint32 now,
         DungeonEncounterEntry const*& encounter) const;
+    /// Item 1191: the ending phase says the done row of an order whose boss died in the run's last tick.
+    void FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now);
     /// Item 1191: the instance boss a `kill` order with no npc id names by name (nullptr = not linked); `bossIndex`
     /// is its index in the InstanceScript. Read-only, nothing cached.
     DungeonEncounterEntry const* GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,

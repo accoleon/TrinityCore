@@ -1253,6 +1253,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     if (run.Ending)
     {
+        FinishLinkedGuideSteps(bot, run, now);
         UpdateEnding(bot, run, now);
         return;
     }
@@ -3769,7 +3770,32 @@ void BotDungeonMgr::UpdateWipeDowned(Player* bot, Run& run, uint32 now)
     // still standing - but once that pack is paid (or the run ended without one)
     // every member must still be taken out, however they are.
     if (run.Ending)
+    {
+        FinishLinkedGuideSteps(bot, run, now);
         UpdateEnding(bot, run, now);
+    }
+}
+
+void BotDungeonMgr::FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now)
+{
+    // Item 1191: the final boss's death enters the ending phase in the same tick, before the guide loop runs again,
+    // so the order linked to that boss would never get its `done` row. The run's tank says it here.
+    if (!run.Guided || !run.Guide || run.Tank != bot->GetGUID())
+        return;
+
+    for (uint32 guard = 0; guard < 8; ++guard)
+    {
+        BotGuideStep const* step = CurrentGuideStep(run);
+        DungeonEncounterEntry const* encounter = nullptr;
+        if (!step || !GuideStepDone(bot, run, *step, now, encounter) || !encounter)
+            return;
+
+        auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
+        doneRow.UInt("ms", run.GuideStepMs ? getMSTimeDiff(run.GuideStepMs, now) : 0);
+        doneRow.UInt("encounter", encounter->ID).Str("encounter_name", encounter->Name[LOCALE_enUS]).Str("by", "encounter");
+        doneRow.Emit();
+        AdvanceGuide(bot, run);
+    }
 }
 
 bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movementOverridden)
