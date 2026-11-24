@@ -9902,15 +9902,27 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         // A MONSTER objective whose creature *is* the talk line's NPC (a rescue/interaction NPC:
         // `clicknpc Injured Stormwind Infantry##50047 |q 28813/1`): the interaction credit the
         // objective step used to make after this leg (DoHint's retired LastInteractNpcId block).
+        // A MONSTER objective on a credit-only creature (no spawn anywhere: Light's Arsenal's "[DNT] Kill Credit" 240919)
+        // is counted by the spellclick creature the line names (the weapon 240963): its spell click is the interaction,
+        // the rule CreditNpcGossipObjective's creditsNpc applies. No direct kill credit for it: the NPC is not the
+        // objective's creature.
         bool needsInteraction = false;
+        bool creditOnlySpellClick = false;
+        bool const npcHasSpellClick = sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).begin()
+            != sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).end();
         if (Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr)
             for (QuestObjective const& objective : quest->GetObjectives())
-                if (objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == step.NpcId
-                    && bot->GetQuestObjectiveData(objective) < objective.Amount)
+            {
+                if (objective.Type != QUEST_OBJECTIVE_MONSTER || bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                    continue;
+                if (uint32(objective.ObjectID) == step.NpcId)
                     needsInteraction = true;
+                else if (npcHasSpellClick && GetCreatureSpawnPoints(uint32(objective.ObjectID)).empty())
+                    creditOnlySpellClick = true;
+            }
 
         // The client's own interaction first: the NPC's spellclick or its scripted gossip option.
-        if (needsInteraction && CreditNpcGossipObjective(bot, state, step, false))
+        if ((needsInteraction || creditOnlySpellClick) && CreditNpcGossipObjective(bot, state, step, false))
             return;
 
         if (needsInteraction)
