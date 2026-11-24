@@ -1,0 +1,53 @@
+# item 1163 (b), Luminous Wings 86806: Andra right-clicks an Empowered Dragonhawk 237221 at the pixel where the client's
+# mouseover names it, is seated on the vehicle 240226, the ridden vehicle is killed with GM damage, and then:
+# the player carries neither 1224696 nor 1224705 (.list auras id, read back from the client's chat frame), and the next
+# 237221 click seats the player again without a relog (UnitInVehicle / UnitName("vehicle") / the vehicle action bar).
+# Staging: stage.test (level 80, 89012 rewarded). The second teleport inside map 2858 applies phase 26780.
+wth-char Andra
+type "/wth overlay off"
+type ".cheat god off"
+type ".quest remove 86806"
+type ".quest add 86806"
+type ".go xyz 10735 -4250 17.69 2858"
+sleep 4
+type ".go xyz 10710 -4246 17.69 2858 0"
+sleep 4
+type ".gps"
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 250
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover"),n=UnitName("mouseover")}' 'results[0].g' ~= '237221'
+expect 'eval return {v=UnitInVehicle("player")}' 'results[0].v' == false
+click 640 250 right
+sleep 3
+expect 'eval return {v=UnitInVehicle("player"),n=UnitName("vehicle")}' 'results[0].v' == true
+expect 'eval return {n=UnitName("vehicle"),g=UnitGUID("vehicle")}' 'results[0].g' ~= '240226'
+type "/target vehicle"
+sleep 1
+expect target guid ~= '240226'
+type ".damage 999999999"
+sleep 3
+assert-log 'Empowered Dragonhawk .*ride end \(died\), summoner Player-1-00000004, first true, summoner has 1224696 true' >= 1
+type "/cleartarget"
+type ".list auras id 1224696"
+sleep 1
+expect 'eval local f=ChatFrame1 local m=f:GetMessageInfo(f:GetNumMessages()) return {m=m,h=m:find("^Target unit has %d+ auras:$")~=nil}' 'results[0].h' == true
+type ".list auras id 1224705"
+sleep 1
+expect 'eval local f=ChatFrame1 local m=f:GetMessageInfo(f:GetNumMessages()) return {m=m,h=m:find("^Target unit has %d+ auras:$")~=nil}' 'results[0].h' == true
+expect 'eval return {v=UnitInVehicle("player"),d=UnitIsDead("player")}' 'results[0].v' == false
+type ".go xyz 10710 -4246 17.69 2858 0"
+sleep 4
+type ".gps"
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 250
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover"),n=UnitName("mouseover")}' 'results[0].g' ~= '237221'
+click 640 250 right
+sleep 3
+expect 'eval return {v=UnitInVehicle("player"),n=UnitName("vehicle")}' 'results[0].v' == true
+expect 'eval return {n=UnitName("vehicle"),g=UnitGUID("vehicle")}' 'results[0].n' == 'Empowered Dragonhawk'
+expect 'eval return {a=UnitHasVehicleUI("player"),b=HasVehicleActionBar()}' 'results[0].b' == true
+shot b-fixed-reseated
