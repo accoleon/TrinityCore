@@ -1,0 +1,12 @@
+log Server.log "Hammer of Wrath 1241288: caster Qholya wings 31884 -> override 1241410 applied" >= 1
+log Server.log "Hammer of Wrath 1241288: caster Qholyb wings 31884 -> override 1241410 applied" >= 1
+log Server.log "Hammer of Wrath 1241288: caster Qholyc wings 31884 -> override 1241410 applied" >= 1
+log Server.log "DEBUGTEMP1171 cast: Qholya spell 1241413" >= 1
+log Server.log "DEBUGTEMP1171 cast: Qholyb spell 1241413" >= 1
+log Server.log "DEBUGTEMP1171 cast: Qholyc spell 1241413" >= 1
+log Server.log "DEBUGTEMP1171 infusion consumed: Qholya by spell 1241413" >= 1
+log Server.log "DEBUGTEMP1171 infusion consumed: Qholyb by spell 1241413" >= 1
+log Server.log "DEBUGTEMP1171 infusion consumed: Qholyc by spell 1241413" >= 1
+log Server.log "DEBUGTEMP1171 energize: Qholy. spell 387812 amount 1250 power 0 mana [0-9]+ max_mana 250000" >= 3
+log Server.log "DEBUGTEMP1171 cast: Qholy. spell 24275 " == 0
+log Server.log "DEBUGTEMP1171 cast: Qholy. spell 275773" >= 1
