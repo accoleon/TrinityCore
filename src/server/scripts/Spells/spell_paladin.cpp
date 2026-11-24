@@ -1566,7 +1566,7 @@ class spell_pal_hammer_of_wrath_wings : public AuraScript
 // effect 0's replacement.
 class spell_pal_hammer_of_wrath_override : public AuraScript
 {
-    void CalculateHolyReplacement(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/) const
+    void CalculateHolyReplacement(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
     {
         Unit* owner = GetUnitOwner();
         Player* player = owner ? owner->ToPlayer() : nullptr;
