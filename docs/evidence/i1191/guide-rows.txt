@@ -1,0 +1,25 @@
+11-24 00:40:08.283 Hrdruid Guide.step.open 008 {'step': 0}
+11-24 00:40:35.635 Hrdruid Guide.step.done 008 {'step': 0, 'ms': 52292}
+11-24 00:40:35.635 Hrdruid Guide.step.failed 008 {'step': 1, 'reason': 'quest_row'}
+11-24 00:40:35.636 Hrdruid Guide.step.open 008 {'step': 2}
+11-24 00:44:39.161 Wgwarr Guide.step.done 007 {'step': 2, 'ms': 56499}
+11-24 00:44:39.161 Wgwarr Guide.step.open 007 {'step': 3}
+11-24 00:45:50.865 Wgwarr Guide.step.done 007 {'step': 3, 'ms': 71704}
+11-24 00:46:03.302 Wgwarr Guide.step.open 007 {'step': 4}
+11-24 00:47:21.229 Wgdruid Guide.step.done 009 {'step': 0, 'ms': 27880}
+11-24 00:47:21.229 Wgdruid Guide.step.failed 009 {'step': 1, 'reason': 'quest_row'}
+11-24 00:47:21.230 Wgdruid Guide.step.open 009 {'step': 2}
+11-24 00:51:58.247 Wgwarr Guide.step.done 007 {'step': 4, 'ms': 367381}
+11-24 00:52:23.254 Wgwarr Guide.step.done 007 {'step': 5, 'ms': 25007}
+11-24 00:52:23.254 Wgwarr Guide.step.open 007 {'step': 6}
+11-24 00:54:06.043 Wgwarr Guide.step.done 007 {'step': 6, 'ms': 102790}
+11-24 00:54:06.044 Wgwarr Guide.step.open 007 {'step': 7}
+11-24 00:57:28.279 Zenet Group.pull.kill 007 {'entry': 17537}
+11-24 00:57:43.585 Hrdruid Guide.step.done 00A {'step': 0, 'ms': 25235}
+11-24 00:57:43.585 Hrdruid Guide.step.failed 00A {'step': 1, 'reason': 'quest_row'}
+11-24 00:57:43.586 Hrdruid Guide.step.open 00A {'step': 2}
+11-24 00:58:01.606 Zenet Group.pull.kill 007 {'entry': 17536}
+11-24 00:58:01.613 Wgwarr Guide.step.done 007 {'step': 7, 'ms': 235570, 'encounter': 1892, 'encounter_name': 'Vazruden the Herald', 'by': 'encounter'}
+11-24 00:58:37.437 Hrwarr Guide.step.done 00B {'step': 0, 'ms': 28082}
+11-24 00:58:37.437 Hrwarr Guide.step.failed 00B {'step': 1, 'reason': 'quest_row'}
+11-24 00:58:37.437 Hrwarr Guide.step.open 00B {'step': 2}
