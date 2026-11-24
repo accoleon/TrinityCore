@@ -1566,7 +1566,7 @@ class spell_pal_hammer_of_wrath_wings : public AuraScript
 // effect 0's replacement.
 class spell_pal_hammer_of_wrath_override : public AuraScript
 {
-    void CalculateHolyReplacement(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/) const
+    void CalculateHolyReplacement(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
     {
         Unit* owner = GetUnitOwner();
         Player* player = owner ? owner->ToPlayer() : nullptr;
@@ -1637,6 +1637,34 @@ private:
     }
 };
 
+// DEBUGTEMP1171 (removed before handing back): one line per 1241413 / 24275 / 275773 cast and per 387812 hit.
+class spell_pal_debugtemp1171_cast : public SpellScript
+{
+    void HandleCast()
+    {
+        Unit* caster = GetCaster();
+        if (caster->GetTypeId() != TYPEID_PLAYER)
+            return;
+        TC_LOG_ERROR("spells.paladin", "DEBUGTEMP1171 cast: {} spell {} holy_power {} infusion54149 {} mana {}/{}", caster->GetName(), GetSpellInfo()->Id,
+            caster->GetPower(POWER_HOLY_POWER), caster->HasAura(54149) ? 1 : 0, caster->GetPower(POWER_MANA), caster->GetMaxPower(POWER_MANA));
+    }
+
+    void HandleHit()
+    {
+        if (GetSpellInfo()->Id != 387812)
+            return;
+        Unit* caster = GetCaster();
+        TC_LOG_ERROR("spells.paladin", "DEBUGTEMP1171 revelations: {} spell 387812 amount {} max_mana {}", caster->GetName(), GetEffectValue(),
+            caster->GetMaxPower(POWER_MANA));
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_pal_debugtemp1171_cast::HandleCast);
+        AfterHit += SpellHitFn(spell_pal_debugtemp1171_cast::HandleHit);
+    }
+};
+
 // 54149 - Infusion of Light
 // One charge (Inflorescence of the Sunwell 392907 adds one through SpellModOp::ProcCharges); each consumer takes one.
 // Consumers: Flash of Light, whose cast carries the aura's modifiers (effects 0, 2 and 7: healing, power cost, cast
@@ -1685,10 +1713,11 @@ class spell_pal_infusion_of_light : public AuraScript
         return false;
     }
 
-    void HandleJudgmentProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    void HandleJudgmentProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
         Unit* caster = GetTarget();
+        TC_LOG_ERROR("spells.paladin", "DEBUGTEMP1171 infusion consumed: {} by spell {} holy_power {} amount {}", caster->GetName(), eventInfo.GetSpellInfo()->Id, caster->GetPower(POWER_HOLY_POWER), aurEff->GetAmountAsInt());
 
         caster->EnergizeBySpell(caster, GetSpellInfo(), aurEff->GetAmountAsInt(), POWER_HOLY_POWER);
 
@@ -4451,6 +4480,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_hammer_of_wrath);
     RegisterSpellScript(spell_pal_hand_of_sacrifice);
     RegisterSpellScript(spell_pal_infusion_of_light);
+    RegisterSpellScript(spell_pal_debugtemp1171_cast);
     RegisterSpellScript(spell_pal_divine_revelations);
     RegisterSpellScript(spell_pal_moment_of_glory);
     RegisterSpellScript(spell_pal_judgment);
