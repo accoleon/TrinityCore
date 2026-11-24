@@ -258,15 +258,8 @@ float PathDoorFilter::getCost(float const* pa, float const* pb,
         a -= reach;
         b += reach;
     }
-    GameObject const* door;
+    if (GameObject const* door = _map->GetClosedDoorOnSegment(*_phaseShift, a, b))
     {
-        // Item 1181: one search step's door ray (BotPerf path_door_ray; acted = a closed door was hit).
-        BotPerf::Scope const rayScope(BotPerf::Id::PathDoorRay);
-        door = _map->GetClosedDoorOnSegment(*_phaseShift, a, b);
-    }
-    if (door)
-    {
-        BotPerf::CountActed(BotPerf::Id::PathDoorRay);
         _doorMet = door;
         return cost + DOOR_CROSSING_COST;
     }
