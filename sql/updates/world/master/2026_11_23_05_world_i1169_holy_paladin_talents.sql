@@ -20,4 +20,4 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- Divine Guidance: a Holy Power spender cast (the spell-cost proc of Selfless Healer 85804, same phase and hit masks)
 DELETE FROM `spell_proc` WHERE `SpellId` = 433106;
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellFamilyMask3`, `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(433106, 0, 10, 0, 0, 0, 0, 87312, 0, 7, 1, 1027, 4, 0, 0, 0, 0, 0);
+(433106, 0, 10, 0, 0, 0, 0, 87312, 0, 7, 1, 1027, 4, 0, 0, 100, 0, 0);

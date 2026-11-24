@@ -4160,7 +4160,7 @@ class spell_pal_beacon_of_the_savior : public AuraScript
 
         // "transfers ... if it heals a target past maximum health"
         if (uint32(amount) > missing)
-            if (Unit* lowest = LowestHealth(PartyAllies(paladin, Range, false)); lowest && lowest != holder)
+            if (Unit* lowest = LowestHealth(PartyAllies(paladin, Range, false)); lowest && lowest != holder && lowest->GetHealthPct() < holder->GetHealthPct())
                 MoveSavior(paladin, holder, lowest, "overheal");
     }
 
