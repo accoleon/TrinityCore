@@ -7010,6 +7010,10 @@ void Unit::SendEnergizeSpellLog(Unit* victim, uint32 spellID, int32 damage, int3
 
 void Unit::EnergizeBySpell(Unit* victim, SpellInfo const* spellInfo, int32 damage, Powers powerType)
 {
+    // DEBUGTEMP1171: every energize on a Holy Paladin.
+    if (Player const* holy = victim->ToPlayer(); holy && holy->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly)
+        TC_LOG_ERROR("spells.paladin", "DEBUGTEMP1171 energize: {} spell {} amount {} power {} mana {} max_mana {} holy_power {}", holy->GetName(), spellInfo->Id,
+            damage, int32(powerType), holy->GetPower(POWER_MANA), holy->GetMaxPower(POWER_MANA), holy->GetPower(POWER_HOLY_POWER));
     if (Player* player = victim->ToPlayer())
         if (PowerTypeEntry const* powerTypeEntry = sDB2Manager.GetPowerTypeEntry(powerType))
             if (powerTypeEntry->GetFlags().HasFlag(PowerTypeFlags::UseRegenInterrupt))
