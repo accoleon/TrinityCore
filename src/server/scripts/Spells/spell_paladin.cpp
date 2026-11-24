@@ -1482,10 +1482,10 @@ struct spell_pal_hammer_of_the_righteous : public SpellScript
     }
 };
 
-// Hammer of Wrath (1241288, Retribution class talent): Hammer of Wrath 24275 is never learned; it is Judgment's override
+// Hammer of Wrath (1241288, Retribution and Holy class talent): Hammer of Wrath 24275 is never learned; it is Judgment's override
 // while wings are up. The client data's override aura 1241410 (OVERRIDE_ACTIONBAR_SPELLS: Judgment 20271 -> 24275,
 // 275773 -> 24275, 275773 -> 1241413, 406957 -> 1279408) is applied by nothing, so it is applied here while any of the
-// wings auras is on a Retribution paladin with the talent. Each wings aura also carries ABILITY_IGNORE_AURASTATE on 24275's
+// wings auras is on a Retribution or Holy paladin with the talent. Each wings aura also carries ABILITY_IGNORE_AURASTATE on 24275's
 // class mask, which lifts its target-below-20% requirement for the window.
 enum PaladinHammerOfWrath
 {
@@ -1517,7 +1517,8 @@ class spell_pal_hammer_of_wrath_wings : public AuraScript
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
         Player* player = GetTarget()->ToPlayer();
-        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::PaladinRetribution)
+        if (!player || (player->GetPrimarySpecialization() != ChrSpecialization::PaladinRetribution
+            && player->GetPrimarySpecialization() != ChrSpecialization::PaladinHoly))
             return;
 
         if (!player->HasSpell(SPELL_PALADIN_HOW_TALENT))
@@ -1556,6 +1557,29 @@ class spell_pal_hammer_of_wrath_wings : public AuraScript
     {
         AfterEffectApply += AuraEffectApplyFn(spell_pal_hammer_of_wrath_wings::HandleApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_pal_hammer_of_wrath_wings::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1241410 - Hammer of Wrath override
+// The aura effects are walked newest-first (Unit::_RegisterAuraEffect push_front), so Holy's Judgment 275773 would resolve
+// through effect 2 (-> 24275, Retribution's hammer) before effect 0 (-> 1241413). Outside Retribution effect 2 takes
+// effect 0's replacement.
+class spell_pal_hammer_of_wrath_override : public AuraScript
+{
+    void CalculateHolyReplacement(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/) const
+    {
+        Unit* owner = GetUnitOwner();
+        Player* player = owner ? owner->ToPlayer() : nullptr;
+        if (!player || player->GetPrimarySpecialization() == ChrSpecialization::PaladinRetribution)
+            return;
+
+        if (AuraEffect const* holy = GetEffect(EFFECT_0))
+            amount = holy->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_hammer_of_wrath_override::CalculateHolyReplacement, EFFECT_2, SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS);
     }
 };
 
@@ -4423,6 +4447,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_grand_crusader_buff);
     RegisterSpellScript(spell_pal_hammer_of_the_righteous);
     RegisterSpellScript(spell_pal_hammer_of_wrath_wings);
+    RegisterSpellScript(spell_pal_hammer_of_wrath_override);
     RegisterSpellScript(spell_pal_hammer_of_wrath);
     RegisterSpellScript(spell_pal_hand_of_sacrifice);
     RegisterSpellScript(spell_pal_infusion_of_light);
