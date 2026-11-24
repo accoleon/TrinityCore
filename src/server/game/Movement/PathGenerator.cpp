@@ -1529,6 +1529,100 @@ std::string PathGenerator::DescribeLongPath(G3D::Vector3 const& start, G3D::Vect
     return out;
 }
 
+uint64 PathGenerator::PolyOf(G3D::Vector3 const& point) const
+{
+    if (!_navMesh)
+        return 0;
+    dtNavMeshQuery query;
+    if (dtStatusFailed(query.init(_navMesh, 64)))
+        return 0;
+    float const p[VERTEX_SIZE] = { point.y, point.z, point.x };
+    float closest[VERTEX_SIZE];
+    dtPolyRef ref = INVALID_POLYREF;
+    float extents[VERTEX_SIZE] = { 3.0f, 5.0f, 3.0f };
+    if (dtStatusSucceed(query.findNearestPoly(p, extents, &_filter, &ref, closest)) && ref != INVALID_POLYREF)
+        return ref;
+    extents[1] = 50.0f;
+    if (dtStatusSucceed(query.findNearestPoly(p, extents, &_filter, &ref, closest)) && ref != INVALID_POLYREF)
+        return ref;
+    return 0;
+}
+
+// Item 1195: the polygons connected to the point's own (the filter's flags; off-mesh links followed), the same
+// completeness test as SearchLongPath's UnloadedEdges: a visited polygon edge toward a tile the navmesh does not hold
+// means the flood has not seen the whole island.
+PathGenerator::IslandFlood PathGenerator::FloodIsland(G3D::Vector3 const& start, uint32 maxPolys) const
+{
+    IslandFlood res;
+    uint64 const first = PolyOf(start);
+    if (!first || !_navMesh)
+        return res;
+    res.Ran = true;
+    res.Start = first;
+    std::vector<dtPolyRef> stack{ first };
+    res.Polys.insert(first);
+    bool overflow = false;
+    while (!stack.empty())
+    {
+        dtPolyRef const ref = stack.back();
+        stack.pop_back();
+        dtMeshTile const* tile = nullptr;
+        dtPoly const* poly = nullptr;
+        if (dtStatusFailed(_navMesh->getTileAndPolyByRef(ref, &tile, &poly)) || !tile || !tile->header || !poly)
+            continue;
+        for (unsigned int k = poly->firstLink; k != DT_NULL_LINK; k = tile->links[k].next)
+        {
+            dtPolyRef const nref = tile->links[k].ref;
+            if (!nref || res.Polys.count(nref))
+                continue;
+            dtMeshTile const* ntile = nullptr;
+            dtPoly const* npoly = nullptr;
+            if (dtStatusFailed(_navMesh->getTileAndPolyByRef(nref, &ntile, &npoly)) || !ntile || !npoly)
+                continue;
+            if (!_filter.passFilter(nref, ntile, npoly))
+                continue;
+            if (res.Polys.size() >= maxPolys)
+            {
+                overflow = true;
+                continue;
+            }
+            res.Polys.insert(nref);
+            stack.push_back(nref);
+        }
+        if (poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION)
+            continue;
+        for (int j = 0; j < int(poly->vertCount); ++j)
+        {
+            if (!(poly->neis[j] & DT_EXT_LINK))
+                continue;
+            bool linked = false;
+            for (unsigned int k = poly->firstLink; k != DT_NULL_LINK; k = tile->links[k].next)
+                if (tile->links[k].edge == j)
+                {
+                    linked = true;
+                    break;
+                }
+            if (linked)
+                continue;
+            int nx = tile->header->x, ny = tile->header->y;
+            switch (poly->neis[j] & 0xff)
+            {
+                case 0: ++nx; break;
+                case 2: ++ny; break;
+                case 4: --nx; break;
+                case 6: --ny; break;
+                default: continue;
+            }
+            dtMeshTile const* neighbours[4];
+            if (_navMesh->getTilesAt(nx, ny, neighbours, 4) > 0)
+                continue;
+            ++res.UnloadedEdges;
+        }
+    }
+    res.Complete = !overflow && !res.UnloadedEdges;
+    return res;
+}
+
 PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
     std::string* describe, uint32 corners, Movement::PointsArray* path) const
 {
