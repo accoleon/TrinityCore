@@ -648,6 +648,17 @@ private:
             float LoggedZ = 0.0f;
         };
         mutable std::map<BotGuideStep const*, GuideZEntry> GuideZCache;
+        /// Item 1182: per waypoint path id, whether every node of the path was reached from the puller
+        /// (`PatrolReachable`), when that was asked and where the puller stood.
+        struct PatrolReachEntry
+        {
+            uint32 Ms = 0;
+            float X = 0.0f;
+            float Y = 0.0f;
+            float Z = 0.0f;
+            bool Reached = false;
+        };
+        std::map<uint32, PatrolReachEntry> PatrolReachCache;
         /// Item 1162: the `path` waypoint cursor of the step order `GuidePathOrder` (UINT32_MAX = none): the index of
         /// the next waypoint to walk, and when it became the one walked to. `GuideMoveTarget` is the row the walk's
         /// point move was issued for (a waypoint change re-issues it within one order).
@@ -970,6 +981,18 @@ private:
     Creature* PickNextPack(Player* bot, Run& run, PullDensity const& density,
         std::vector<ObjectGuid>& outPack, float range, bool onTheWay = false, uint32* densityRefused = nullptr,
         bool engagedOnly = false);
+
+    /// Item 1182: a creature that walks a waypoint path (its own, or its formation leader's) counts as reachable only
+    /// when the puller's path reaches every node of that path: the pull opens combat at any distance the tick it picks,
+    /// so a reach test of where a patrol stands at that instant says nothing about where it walks next. True for a
+    /// creature that walks no path. The verdict is kept per path id in `run.PatrolReachCache`.
+    bool PatrolReachable(Player* bot, Run& run, Creature* creature) const;
+
+    /// Item 1182: the pack members the pull commits to that the puller cannot reach (`PickNextPack`'s reach test, and
+    /// `PatrolReachable`) are left out of \a pack, each counted on the pull row as `refused.member_unreachable`, so
+    /// the re-open never opens on one. \a head and the creatures in \a engaged (already fighting the party) are kept.
+    void DropUnreachableMembers(Player* bot, Run& run, Creature* head, std::vector<ObjectGuid>& pack,
+        std::set<ObjectGuid> const& engaged) const;
 
     // --- the compiled dungeon guide (roadmap item 49's guide slice) ---------
 
