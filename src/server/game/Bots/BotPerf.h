@@ -71,8 +71,7 @@ namespace BotPerf
         KeepOnSurface,          // BotSteer::KeepOnSurface, one bot update (map threads): the Travel.surface.under diagnostic only
         SurfacePath,            // BotSteer::BuildSurfacePath, one walking leg (map threads); acted = the leg's points follow the surface off its line
         GroundSnap,             // BotSteer::GroundSnapZ, one bot spline position update (map threads); acted = the position's z was moved
-        PathDoorSearch,         // PathGenerator::BuildPolyPath with the closed-door cost filter set (map threads), the door rays and a plain re-search included; acted = the search met a closed door
-        PathDoorRay,            // Map::GetClosedDoorOnSegment from PathDoorFilter::getCost, one search step (map threads); acted = a closed door was hit
+        PathDoorSearch,         // PathGenerator::BuildPolyPath with the closed-door cost filter set (map threads), the door rays (about 31 ns each, too short to time per call) and a plain re-search included; acted = the search met a closed door
         PathDoorPlain,          // the plain (no door cost) re-search of a door-cost path (map threads); acted = it reached the end polygon
         PathDoorOutOfNodes,     // count only (0 us): a door-cost findPath that ran out of search nodes; acted = the plain re-search reached the end polygon and replaced its corridor
         COUNT
