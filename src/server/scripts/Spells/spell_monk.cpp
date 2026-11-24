@@ -1656,7 +1656,8 @@ class spell_monk_invigorating_mists_heal : public SpellScript
 // 117907 - Mastery: Gust of Mists
 // "Renewing Mist and Enveloping Mist cause a gust of healing mists, instantly healing the primary target for $191894s1." EFFECT_0
 // and EFFECT_1 are dummies with no trigger spell; EFFECT_2 adds the mastery-scaled bonus coefficient to 191894 (class mask word 3
-// 0x4000). The spell_proc row (hit phase) and the check below limit it to the monk's own Renewing Mist 115151 / Enveloping Mist
+// 0x4000; 191894's own coefficient is a 0.001 placeholder, so the flat modifier of 0.31185 per mastery point is the coefficient).
+// The spell_proc row (hit phase) and the check below limit it to the monk's own Renewing Mist 115151 / Enveloping Mist
 // 124682 cast, which hits one target: Vivify, Soothing Mist and Rising Sun Kick give no gust.
 class spell_monk_mastery_gust_of_mists : public AuraScript
 {
@@ -1689,34 +1690,6 @@ class spell_monk_mastery_gust_of_mists : public AuraScript
     {
         DoCheckProc += AuraCheckProcFn(spell_monk_mastery_gust_of_mists::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_monk_mastery_gust_of_mists::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
-    }
-};
-
-// 191894 - Gust of Mists
-// The heal's own bonus coefficient is a 0.001 placeholder: Mastery: Gust of Mists 117907 EFFECT_2 (a flat SpellModOp::BonusCoefficient
-// modifier on class mask word 3 0x4000, 0.31185 per mastery point; EFFECT_0, the tooltip's percent, is 100 times it) carries the
-// coefficient. Unit::SpellHealingBonusDone applies BonusCoefficient modifiers to the coefficient times 100, so the core adds a
-// hundredth of it; the heal here is the healing power times the full coefficient.
-class spell_monk_gust_of_mists_heal : public SpellScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellEffect({ { SPELL_MONK_MASTERY_GUST_OF_MISTS, EFFECT_2 } });
-    }
-
-    void CalcMasteryHealing(SpellEffectInfo const& effectInfo, Unit* /*victim*/, int32& /*healing*/, int32& flatMod, float& /*pctMod*/) const
-    {
-        Unit* caster = GetCaster();
-        AuraEffect const* mastery = caster->GetAuraEffect(SPELL_MONK_MASTERY_GUST_OF_MISTS, EFFECT_2);
-        if (!mastery)
-            return;
-        float const coefficient = effectInfo.BonusCoefficient + float(mastery->GetAmount());
-        flatMod = int32(float(caster->SpellBaseHealingBonusDone(GetSpellInfo()->GetSchoolMask())) * coefficient);
-    }
-
-    void Register() override
-    {
-        CalcHealing += SpellCalcHealingFn(spell_monk_gust_of_mists_heal::CalcMasteryHealing);
     }
 };
 
@@ -2268,7 +2241,6 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_crane_style_rising_sun_kick);
     RegisterSpellScript(spell_monk_crashing_momentum);
     RegisterSpellScript(spell_monk_damage_share_heal);
-    RegisterSpellScript(spell_monk_gust_of_mists_heal);
     RegisterSpellScript(spell_monk_healing_elixir);
     RegisterSpellScript(spell_monk_mastery_gust_of_mists);
     RegisterSpellScript(spell_monk_silent_sanctuary);

@@ -211,7 +211,7 @@ bool AreaTrigger::Create(AreaTriggerCreatePropertiesId areaTriggerCreateProperti
         if (Player const* modOwner = caster->GetSpellModOwner())
         {
             float multiplier = 1.0f;
-            int32 flat = 0;
+            float flat = 0.0f;
             modOwner->GetSpellModValues(spellInfo, SpellModOp::Radius, spell, *m_areaTriggerData->BoundsRadius2D, &flat, &multiplier);
             if (multiplier != 1.0f)
             {

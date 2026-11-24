@@ -1056,7 +1056,7 @@ void AuraEffect::CalculateSpellMod()
         case SPELL_AURA_ADD_FLAT_MODIFIER:
             if (!m_spellmod)
                 m_spellmod = new SpellFlatModifierByClassMask(SpellModOp(GetMiscValue()), GetId(), GetBase(), GetSpellEffectInfo().SpellClassMask);
-            static_cast<SpellFlatModifierByClassMask*>(m_spellmod)->value = GetAmountAsInt();
+            static_cast<SpellFlatModifierByClassMask*>(m_spellmod)->value = float(GetAmount());
             break;
         case SPELL_AURA_ADD_PCT_MODIFIER:
             if (!m_spellmod)
