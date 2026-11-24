@@ -71,6 +71,10 @@ namespace BotPerf
         KeepOnSurface,          // BotSteer::KeepOnSurface, one bot update (map threads): the Travel.surface.under diagnostic only
         SurfacePath,            // BotSteer::BuildSurfacePath, one walking leg (map threads); acted = the leg's points follow the surface off its line
         GroundSnap,             // BotSteer::GroundSnapZ, one bot spline position update (map threads); acted = the position's z was moved
+        PathDoorSearch,         // PathGenerator::BuildPolyPath with the closed-door cost filter set (map threads), the door rays and a plain re-search included; acted = the search met a closed door
+        PathDoorRay,            // Map::GetClosedDoorOnSegment from PathDoorFilter::getCost, one search step (map threads); acted = a closed door was hit
+        PathDoorPlain,          // the plain (no door cost) re-search of a door-cost path (map threads); acted = it reached the end polygon
+        PathDoorOutOfNodes,     // count only (0 us): a door-cost findPath that ran out of search nodes; acted = its corridor did not reach the end polygon
         COUNT
     };
 
@@ -192,6 +196,17 @@ namespace BotPerf
     {
         if (IsEnabled())
             g_timers[static_cast<std::size_t>(id)].Acted.fetch_add(1, std::memory_order_relaxed);
+    }
+
+    /// Count one zero-duration call (a counter timer), and its `acted` when `acted` is set (a no-op while disabled).
+    inline void CountCall(Id id, bool acted)
+    {
+        if (!IsEnabled())
+            return;
+        Timer& timer = g_timers[static_cast<std::size_t>(id)];
+        timer.Record(0);
+        if (acted)
+            timer.Acted.fetch_add(1, std::memory_order_relaxed);
     }
 
     /// Re-read Bot.Perf.Enable / Bot.Perf.WindowSeconds. Enabling starts a fresh window.
