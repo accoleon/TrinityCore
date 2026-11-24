@@ -6705,6 +6705,15 @@ void BotAI::NoteCastPrepared(Spell const* spell)
     if (!ai)
         return;
     BotCastSite const site = BotCastSiteScope::Current();
+    // Item 1192: a client stands (CMSG_STAND_STATE_CHANGE) before it casts from a seat; a bot has no client, so
+    // stand here, ahead of cast(), so the Standing-interrupt food aura ends and procs (not while sitting) fire.
+    if (!spell->IsTriggered() && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_SITTING) && !ai->me->IsStandState())
+    {
+        uint32 const before = uint32(ai->me->GetStandState());
+        ai->me->SetStandState(UNIT_STAND_STATE_STAND);
+        BotEvent("Combat", "rotation", "stand").Bot(ai->me).UInt("spell", spell->GetSpellInfo()->Id)
+            .UInt("stand_before", before).Str("site", BotCastSiteName(site)).Emit();
+    }
     if (spell->GetCurrentContainer() == CURRENT_AUTOREPEAT_SPELL || spell->IsAutoRepeat())
     {
         // The repeats `Unit::_UpdateAutoRepeatSpell` prepares run outside any scope: keep the starter's.
