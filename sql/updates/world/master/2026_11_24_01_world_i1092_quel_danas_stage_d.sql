@@ -103,6 +103,12 @@ UPDATE `creature_template` SET `ScriptName` = 'npc_quel_danas_suns_ember' WHERE 
 -- (stage B/C's faction 14, level scaling 2718); health and damage stay the DB2 values
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` IN (241615, 244047, 241617, 259731, 244053, 244088);
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 2718 WHERE `DifficultyID` = 0 AND `ContentTuningID` = 0 AND `Entry` IN (241615, 244047, 241617, 259731, 244053, 244088);
+-- the 91 Voidswarm Reserves 259731 standing over the plaza are the reserve behind the front, scenery here: civilian
+-- (flags_extra 0x2: no fight started, no call for help answered) and immune to players (unit_flags 0x100), so an area
+-- spell cast at the front draws none of them. Hostile and attackable, one fight at the step point drew 12-19 of them
+-- onto a level-80 player through Consecration, Blessed Hammer and Avenger's Shield, and the player died within
+-- 30-40 s each time. The bar fills from the other three entries: 13 Voidborn Intruders alone fill it (8 points each).
+UPDATE `creature_template` SET `flags_extra` = `flags_extra` | 2, `unit_flags` = `unit_flags` | 256 WHERE `entry` = 259731;
 DELETE FROM `creature_text` WHERE `CreatureID` = 244088;
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
 (244088, 0, 0, 'Pray to your petty well. It will not save you from Xal''atath!', 14, 0, 100, 0, 0, 0, 0, 0, 'Imperatus - aggro');
