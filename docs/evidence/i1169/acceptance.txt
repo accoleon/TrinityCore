@@ -1,0 +1,189 @@
+=== pull p-1 (before the Divine Guidance proc-chance fix): 419 DEBUGTEMP1169 lines
+Qholya Savior holder moves: 5
+    sample: Beacon of the Savior Qholya holder none -> Qtanka reason none_held (hp% -1 -> 69) applied 1
+Qholya Savior 53652 transfers: 21
+    sample: Beacon of the Savior Qholya transfer 53652 to Qmagea: source spell 1265595 on Qmageb healed 11966, 25% = 2991, holder missing health 0 (overheal 1)
+Qholya Savior 1245369 absorbs: 11
+    sample: Beacon of the Savior Qholya absorb 1245369 on Qmagea: amount 4618 (spell power 1549)
+Qholya Selfless Healer 469435 (ally heal): 7
+    sample: Selfless Healer Qholya 469435 self heal 4445 = 10% of 44457 (spell 19750 on Qtanka)
+Qholya Holy light heal on ally with selfless: 7
+    sample: Holy light heal Qholya spell 19750 on Qtanka: base 4888 pct x1.060 -> x1.749 (selfless 1 compassion 1), heal 44457
+Qholya Holy light heal self-cast (selfless 0): 1
+    sample: Holy light heal Qholya spell 19750 on Qholya (self): base 4888 pct x1.060 -> x1.060 (selfless 0 compassion 0), heal 9091
+Qholya Moment of Compassion FoL on Beacon of Light target: 7
+    sample: Holy light heal Qholya spell 19750 on Qtanka: base 4888 pct x1.060 -> x1.749 (selfless 1 compassion 1), heal 44457
+Qholya Valiance: 9
+    sample: Valiance Qholya consumed 54149: category 2220 recovery remaining 34881 -> 31881 ms (-3000), charges 1
+Qholya Solidarity cast: 2
+    sample: Solidarity Qholya armament 432459 cast on Qtanka: buff 432496 also cast on Qholya
+Qholya Solidarity verified: 2
+    sample: Solidarity Qholya armament 432459 buff 432496: target Qtanka has 1, shared Qholya has 1
+Qholya Shining Righteousness 414448: 11
+    sample: Shining Righteousness Qholya 415091 first target Frenzied Berserker: cast 414448
+Qholya Shining Righteousness DP roll: 11
+    sample: Shining Righteousness Qholya 415091 Divine Purpose roll chance 35 -> 1
+Qholya Shining Righteousness 223819 activated: 5
+    sample: Shining Righteousness Qholya 223819 Divine Purpose activated by 415091
+Qholya Greater Judgment applied: 8
+    sample: Greater Judgment Qholya Judgment on Frenzied Berserker: 414019 applied 1 shield 7481 (spell power 1549)
+Qholya Divine Guidance stacks: 0
+Qholya Divine Guidance consumed: 0
+Qholya Light's Conviction: 16
+    sample: Light's Conviction Qholya Holy Shock on enemy Goblin Assassin: cost 5000 refund 2500 (50%) mana 245000 -> 247500
+Qholyb Savior holder moves: 4
+    sample: Beacon of the Savior Qholyb holder none -> Qmageb reason none_held (hp% -1 -> 53) applied 1
+Qholyb Savior 53652 transfers: 21
+    sample: Beacon of the Savior Qholyb transfer 53652 to Qmageb: source spell 1265595 on Stormwind Infantry healed 11396, 25% = 2849, holder missing health 0 (overheal 1)
+Qholyb Savior 1245369 absorbs: 10
+    sample: Beacon of the Savior Qholyb absorb 1245369 on Qmageb: amount 4618 (spell power 1549)
+Qholyb Selfless Healer 469435 (ally heal): 6
+    sample: Selfless Healer Qholyb 469435 self heal 7615 = 10% of 76159 (spell 19750 on Qtankb)
+Qholyb Holy light heal on ally with selfless: 7
+    sample: Holy light heal Qholyb spell 19750 on Qtankb: base 4888 pct x1.060 -> x1.166 (selfless 1 compassion 0), heal 76159
+Qholyb Holy light heal self-cast (selfless 0): 1
+    sample: Holy light heal Qholyb spell 19750 on Qholyb (self): base 4888 pct x1.060 -> x1.060 (selfless 0 compassion 0), heal 32137
+Qholyb Moment of Compassion FoL on Beacon of Light target: 6
+    sample: Holy light heal Qholyb spell 19750 on Qtankb: base 4888 pct x1.060 -> x1.749 (selfless 1 compassion 1), heal 18499
+Qholyb Valiance: 4
+    sample: Valiance Qholyb consumed 54149: category 2220 recovery remaining 0 -> 0 ms (-3000), charges 2
+Qholyb Solidarity cast: 4
+    sample: Solidarity Qholyb armament 432459 cast on Qtankb: buff 432496 also cast on Qholyb
+Qholyb Solidarity verified: 4
+    sample: Solidarity Qholyb armament 432459 buff 432496: target Qtankb has 1, shared Qholyb has 1
+Qholyb Shining Righteousness 414448: 10
+    sample: Shining Righteousness Qholyb 415091 first target Frenzied Berserker: cast 414448
+Qholyb Shining Righteousness DP roll: 10
+    sample: Shining Righteousness Qholyb 415091 Divine Purpose roll chance 35 -> 0
+Qholyb Shining Righteousness 223819 activated: 2
+    sample: Shining Righteousness Qholyb 223819 Divine Purpose activated by 415091
+Qholyb Greater Judgment applied: 9
+    sample: Greater Judgment Qholyb Judgment on Goblin Assassin: 414019 applied 1 shield 7481 (spell power 1549)
+Qholyb Divine Guidance stacks: 0
+Qholyb Divine Guidance consumed: 0
+Qholyb Light's Conviction: 15
+    sample: Light's Conviction Qholyb Holy Shock on enemy Blackrock Spy: cost 5000 refund 2500 (50%) mana 245000 -> 247500
+Qholyc Savior holder moves: 5
+    sample: Beacon of the Savior Qholyc holder none -> Qmagec reason none_held (hp% -1 -> 100) applied 1
+Qholyc Savior 53652 transfers: 12
+    sample: Beacon of the Savior Qholyc transfer 53652 to Qmagec: source spell 403460 on Qtankc healed 2867, 25% = 716, holder missing health 0 (overheal 1)
+Qholyc Savior 1245369 absorbs: 9
+    sample: Beacon of the Savior Qholyc absorb 1245369 on Qmagec: amount 4901 (spell power 1644)
+Qholyc Selfless Healer 469435 (ally heal): 6
+    sample: Selfless Healer Qholyc 469435 self heal 3958 = 10% of 39583 (spell 19750 on Qmagec)
+Qholyc Holy light heal on ally with selfless: 6
+    sample: Holy light heal Qholyc spell 19750 on Qmagec: base 5188 pct x1.060 -> x1.166 (selfless 1 compassion 0), heal 39583
+Qholyc Holy light heal self-cast (selfless 0): 1
+    sample: Holy light heal Qholyc spell 19750 on Qholyc (self): base 5188 pct x1.060 -> x1.060 (selfless 0 compassion 0), heal 30115
+Qholyc Moment of Compassion FoL on Beacon of Light target: 5
+    sample: Holy light heal Qholyc spell 19750 on Qtankc: base 5188 pct x1.060 -> x1.749 (selfless 1 compassion 1), heal 26369
+Qholyc Valiance: 9
+    sample: Valiance Qholyc consumed 54149: category 2220 recovery remaining 0 -> 0 ms (-3000), charges 2
+Qholyc Solidarity cast: 4
+    sample: Solidarity Qholyc armament 432459 cast on Qtankc: buff 432496 also cast on Qholyc
+Qholyc Solidarity verified: 4
+    sample: Solidarity Qholyc armament 432459 buff 432496: target Qtankc has 1, shared Qholyc has 1
+Qholyc Shining Righteousness 414448: 10
+    sample: Shining Righteousness Qholyc 415091 first target Frenzied Berserker: cast 414448
+Qholyc Shining Righteousness DP roll: 10
+    sample: Shining Righteousness Qholyc 415091 Divine Purpose roll chance 35 -> 0
+Qholyc Shining Righteousness 223819 activated: 3
+    sample: Shining Righteousness Qholyc 223819 Divine Purpose activated by 415091
+Qholyc Greater Judgment applied: 7
+    sample: Greater Judgment Qholyc Judgment on Frenzied Berserker: 414019 applied 1 shield 7940 (spell power 1644)
+Qholyc Divine Guidance stacks: 0
+Qholyc Divine Guidance consumed: 0
+Qholyc Light's Conviction: 13
+    sample: Light's Conviction Qholyc Holy Shock on enemy Blackrock Invader: cost 5000 refund 2500 (50%) mana 245000 -> 247500
+=== pull p-2 (40 s hurt): 349 DEBUGTEMP1169 lines
+Qholya Savior holder moves: 2
+    sample: Beacon of the Savior Qholya holder Qtanka -> Qmagea reason overheal (hp% 100 -> 86) applied 1
+Qholya Savior 53652 transfers: 12
+    sample: Beacon of the Savior Qholya transfer 53652 to Qtanka: source spell 403460 on Qmagea healed 3035, 25% = 758, holder missing health 0 (overheal 1)
+Qholya Savior 1245369 absorbs: 10
+    sample: Beacon of the Savior Qholya absorb 1245369 on Qtanka: amount 4485 (spell power 1504)
+Qholya Selfless Healer 469435 (ally heal): 11
+    sample: Selfless Healer Qholya 469435 self heal 5378 = 10% of 53786 (spell 19750 on Qtanka)
+Qholya Holy light heal on ally with selfless: 11
+    sample: Holy light heal Qholya spell 19750 on Qtanka: base 4746 pct x1.060 -> x1.749 (selfless 1 compassion 1), heal 53786
+Qholya Holy light heal self-cast (selfless 0): 2
+    sample: Holy light heal Qholya spell 19750 on Qholya (self): base 4746 pct x1.060 -> x1.060 (selfless 0 compassion 0), heal 27249
+Qholya Moment of Compassion FoL on Beacon of Light target: 11
+    sample: Holy light heal Qholya spell 19750 on Qtanka: base 4746 pct x1.060 -> x1.749 (selfless 1 compassion 1), heal 53786
+Qholya Valiance: 8
+    sample: Valiance Qholya consumed 54149: category 2220 recovery remaining 6716 -> 3716 ms (-3000), charges 0
+Qholya Solidarity cast: 3
+    sample: Solidarity Qholya armament 432459 cast on Qtanka: buff 432496 also cast on Qholya
+Qholya Solidarity verified: 3
+    sample: Solidarity Qholya armament 432459 buff 432496: target Qtanka has 1, shared Qholya has 1
+Qholya Shining Righteousness 414448: 8
+    sample: Shining Righteousness Qholya 415091 first target Frenzied Berserker: cast 414448
+Qholya Shining Righteousness DP roll: 8
+    sample: Shining Righteousness Qholya 415091 Divine Purpose roll chance 35 -> 0
+Qholya Shining Righteousness 223819 activated: 2
+    sample: Shining Righteousness Qholya 223819 Divine Purpose activated by 415091
+Qholya Greater Judgment applied: 7
+    sample: Greater Judgment Qholya Judgment on Frenzied Berserker: 414019 applied 1 shield 7264 (spell power 1504)
+Qholya Divine Guidance stacks: 10
+    sample: Divine Guidance Qholya spender 415091: 460822 stacks 2 (max 5)
+Qholya Divine Guidance consumed: 6
+    sample: Divine Guidance Qholya consumed 2 stacks (max 5): spell power 1504 per stack 3579 total 7158, damage 7158 to each of 1 enemies, heal 7158 (100%) on up to 3 allies
+Qholya Light's Conviction: 10
+    sample: Light's Conviction Qholya Holy Shock on enemy Frenzied Berserker: cost 5000 refund 2500 (50%) mana 245000 -> 247500
+Qholyb Savior holder moves: 0
+Qholyb Savior 53652 transfers: 4
+    sample: Beacon of the Savior Qholyc transfer 53652 to Qtankc: source spell 403460 on Qholyb healed 3207, 25% = 801, holder missing health 0 (overheal 1)
+Qholyb Savior 1245369 absorbs: 0
+Qholyb Selfless Healer 469435 (ally heal): 0
+Qholyb Holy light heal on ally with selfless: 0
+Qholyb Holy light heal self-cast (selfless 0): 0
+Qholyb Moment of Compassion FoL on Beacon of Light target: 0
+Qholyb Valiance: 0
+Qholyb Solidarity cast: 0
+Qholyb Solidarity verified: 0
+Qholyb Shining Righteousness 414448: 1
+    sample: Shining Righteousness Qholyb 415091 first target Riverpaw Brute: cast 414448
+Qholyb Shining Righteousness DP roll: 1
+    sample: Shining Righteousness Qholyb 415091 Divine Purpose roll chance 35 -> 0
+Qholyb Shining Righteousness 223819 activated: 0
+Qholyb Greater Judgment applied: 3
+    sample: Greater Judgment Qholyb Judgment on Harvest Watcher: 414019 applied 1 shield 7264 (spell power 1504)
+Qholyb Divine Guidance stacks: 1
+    sample: Divine Guidance Qholyb spender 415091: 460822 stacks 1 (max 5)
+Qholyb Divine Guidance consumed: 1
+    sample: Divine Guidance Qholyb consumed 1 stacks (max 5): spell power 1504 per stack 3579 total 3579, damage 3579 to each of 1 enemies, heal 3579 (100%) on up to 3 allies
+Qholyb Light's Conviction: 2
+    sample: Light's Conviction Qholyb Holy Shock on enemy Riverpaw Brute: cost 5000 refund 2500 (50%) mana 175078 -> 177578
+Qholyc Savior holder moves: 2
+    sample: Beacon of the Savior Qholyc holder Qtankc -> Qmagec reason overheal (hp% 100 -> 98) applied 1
+Qholyc Savior 53652 transfers: 22
+    sample: Beacon of the Savior Qholyc transfer 53652 to Qtankc: source spell 403460 on Qmageb healed 6414, 25% = 1603, holder missing health 0 (overheal 1)
+Qholyc Savior 1245369 absorbs: 7
+    sample: Beacon of the Savior Qholyc absorb 1245369 on Qtankc: amount 4758 (spell power 1596)
+Qholyc Selfless Healer 469435 (ally heal): 6
+    sample: Selfless Healer Qholyc 469435 self heal 4181 = 10% of 41819 (spell 19750 on Qtankc)
+Qholyc Holy light heal on ally with selfless: 6
+    sample: Holy light heal Qholyc spell 19750 on Qtankc: base 5036 pct x1.060 -> x1.749 (selfless 1 compassion 1), heal 41819
+Qholyc Holy light heal self-cast (selfless 0): 0
+Qholyc Moment of Compassion FoL on Beacon of Light target: 6
+    sample: Holy light heal Qholyc spell 19750 on Qtankc: base 5036 pct x1.060 -> x1.749 (selfless 1 compassion 1), heal 41819
+Qholyc Valiance: 3
+    sample: Valiance Qholyc consumed 54149: category 2220 recovery remaining 19078 -> 16078 ms (-3000), charges 0
+Qholyc Solidarity cast: 3
+    sample: Solidarity Qholyc armament 432459 cast on Qtankc: buff 432496 also cast on Qholyc
+Qholyc Solidarity verified: 3
+    sample: Solidarity Qholyc armament 432459 buff 432496: target Qtankc has 1, shared Qholyc has 1
+Qholyc Shining Righteousness 414448: 7
+    sample: Shining Righteousness Qholyc 415091 first target Frenzied Berserker: cast 414448
+Qholyc Shining Righteousness DP roll: 7
+    sample: Shining Righteousness Qholyc 415091 Divine Purpose roll chance 35 -> 0
+Qholyc Shining Righteousness 223819 activated: 1
+    sample: Shining Righteousness Qholyc 223819 Divine Purpose activated by 415091
+Qholyc Greater Judgment applied: 6
+    sample: Greater Judgment Qholyc Judgment on Frenzied Berserker: 414019 applied 1 shield 7708 (spell power 1596)
+Qholyc Divine Guidance stacks: 10
+    sample: Divine Guidance Qholyc spender 415091: 460822 stacks 1 (max 5)
+Qholyc Divine Guidance consumed: 6
+    sample: Divine Guidance Qholyc consumed 1 stacks (max 5): spell power 1596 per stack 3798 total 3798, damage 3798 to each of 1 enemies, heal 3798 (100%) on up to 3 allies
+Qholyc Light's Conviction: 11
+    sample: Light's Conviction Qholyc Holy Shock on enemy Frenzied Berserker: cost 5000 refund 2500 (50%) mana 245000 -> 247500
