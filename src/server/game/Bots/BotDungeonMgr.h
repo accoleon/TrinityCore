@@ -34,6 +34,8 @@ class Player;
 class Unit;
 struct BotGuideRoute;
 struct BotGuideStep;
+struct DungeonEncounterEntry;
+class InstanceScript;
 struct BotInstanceRoutePoint;
 
 /// Roadmap item 49, the first slice of `BotGoal::Dungeoning`: a party that is
@@ -1138,7 +1140,13 @@ private:
     /// the run has killed, or a step whose outcome the run cannot observe (an
     /// event, a talk, a click) once the party has held its point for
     /// `GUIDE_ARRIVE_HOLD_MS`.
-    bool GuideStepDone(Run const& run, BotGuideStep const& step, uint32 now) const;
+    /// Item 1191: `encounter` is set when the order is linked to a boss of the instance's script and that boss is DONE.
+    bool GuideStepDone(Player* bot, Run const& run, BotGuideStep const& step, uint32 now,
+        DungeonEncounterEntry const*& encounter) const;
+    /// Item 1191: the instance boss a `kill` order with no npc id names by name (nullptr = not linked); `bossIndex`
+    /// is its index in the InstanceScript. Read-only, nothing cached.
+    DungeonEncounterEntry const* GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,
+        InstanceScript*& script, uint32& bossIndex) const;
 
     /// Whether every other alive member of the run stands within
     /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for

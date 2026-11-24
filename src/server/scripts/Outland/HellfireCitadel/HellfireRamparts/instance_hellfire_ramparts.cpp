@@ -40,7 +40,7 @@ static constexpr DungeonEncounterData encounters[] =
 {
     { DATA_WATCHKEEPER_GARGOLMAR, {{ 1893 }} },
     { DATA_OMOR_THE_UNSCARRED, {{ 1891 }} },
-    { DATA_VAZRUDEN, {{ 1892 }} }
+    { DATA_VAZRUDEN_THE_HERALD, {{ 1892 }} }
 };
 
 class instance_ramparts : public InstanceMapScript
