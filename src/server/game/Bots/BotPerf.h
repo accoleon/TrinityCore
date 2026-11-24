@@ -74,7 +74,7 @@ namespace BotPerf
         PathDoorSearch,         // PathGenerator::BuildPolyPath with the closed-door cost filter set (map threads), the door rays and a plain re-search included; acted = the search met a closed door
         PathDoorRay,            // Map::GetClosedDoorOnSegment from PathDoorFilter::getCost, one search step (map threads); acted = a closed door was hit
         PathDoorPlain,          // the plain (no door cost) re-search of a door-cost path (map threads); acted = it reached the end polygon
-        PathDoorOutOfNodes,     // count only (0 us): a door-cost findPath that ran out of search nodes; acted = its corridor did not reach the end polygon
+        PathDoorOutOfNodes,     // count only (0 us): a door-cost findPath that ran out of search nodes; acted = the plain re-search reached the end polygon and replaced its corridor
         COUNT
     };
 
