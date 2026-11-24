@@ -1518,15 +1518,26 @@ public:
     }
 
     /// `.bots quest <bot> add <questId>`: `.quest add` on the bot (CanAddQuest + AddQuestAndCheckCompletion).
+    /// A non-repeatable quest the bot has already turned in has its rewarded flag cleared first (also when the
+    /// quest is already active, which repairs a bot left with both): a real character never holds a quest in
+    /// the log and rewarded at once, and the guide engine reads the rewarded flag as "done".
     static bool HandleBotsQuestAddCommand(ChatHandler* handler, std::string_view botName, uint32 questId)
     {
         Player* bot = FindStagedBot(handler, botName);
         Quest const* quest = bot ? FindStagedQuest(handler, questId) : nullptr;
         if (!quest)
             return false;
+        bool cleared = false;
+        if (!quest->IsRepeatable() && bot->IsQuestRewarded(questId))
+        {
+            bot->RemoveRewardedQuest(questId);
+            cleared = true;
+        }
         if (!bot->IsActiveQuest(questId) && bot->CanAddQuest(quest, true))
             bot->AddQuestAndCheckCompletion(quest, nullptr);
         ReportQuestStatus(handler, bot, questId, "add");
+        if (cleared)
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' quest {}: rewarded flag cleared.", bot->GetName(), questId));
         if (std::string note; sBotQuestMgr->RestageAfterQuestEdit(bot, questId, note))
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' {}.", bot->GetName(), note));
         return true;
