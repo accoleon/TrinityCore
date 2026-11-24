@@ -657,7 +657,8 @@ public:
     float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors,
         char const** how = nullptr) const;
     /// Item 980: an `objective` step takes the floor of its quest objective's target spawn, when one of \a floors is.
-    bool PreferObjectiveTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const;
+    /// Item 1092: so does a step that names its target (accept, turnin, talk, kill).
+    bool PreferTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const;
     /// Item 1008: an `objective` step takes the floor of \a floors that lies inside a scripted or quest-bound
     /// AreaTrigger.db2 trigger on the bot's map at the step's (x, y), when those floors are one level; false otherwise.
     bool PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors, float& z) const;
