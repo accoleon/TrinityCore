@@ -221,6 +221,7 @@ namespace Paladin1169
     constexpr uint32 SPELL_MOMENT_OF_COMPASSION          = 387786;
     constexpr uint32 SPELL_GREATER_JUDGMENT              = 231644;
     constexpr uint32 SPELL_GREATER_JUDGMENT_SHIELD       = 414019;
+    constexpr uint32 SPELL_TOWER_OF_RADIANCE_ENERGIZE    = 88852;
 
     // The amount of a talent effect: from the live aura, else from the spell data when the paladin knows the talent.
     Optional<int32> TalentAmount(Unit const* unit, uint32 spellId, SpellEffIndex effIndex)
@@ -4253,6 +4254,68 @@ class spell_pal_selfless_healer_holy : public AuraScript
     }
 };
 
+// 231642 - Tower of Radiance: casting Flash of Light or Holy Light grants e0 Holy Power. Retail grants it through 88852 (an
+// energize on the caster), once per cast whatever the heal does (overheals and any target count), so the proc is the cast phase.
+class spell_pal_tower_of_radiance : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_TOWER_OF_RADIANCE_ENERGIZE });
+    }
+
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == SPELL_FLASH_OF_LIGHT || spellInfo->Id == SPELL_PALADIN_HOLY_LIGHT);
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = eventInfo.GetActor();
+        paladin->CastSpell(paladin, SPELL_TOWER_OF_RADIANCE_ENERGIZE, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_tower_of_radiance::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_tower_of_radiance::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// DEBUGTEMP1170 (removed before handing back): one line per Flash of Light / Holy Light cast, one per 88852 energize.
+class spell_pal_debugtemp1170_cast : public SpellScript
+{
+    void HandleCast()
+    {
+        Unit* caster = GetCaster();
+        if (caster->GetTypeId() != TYPEID_PLAYER)
+            return;
+        TC_LOG_ERROR("spells.paladin", "DEBUGTEMP1170 cast: {} spell {} triggered {} holy_power {}", caster->GetName(), GetSpellInfo()->Id,
+            GetSpell()->IsTriggered() ? 1 : 0, caster->GetPower(POWER_HOLY_POWER));
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_pal_debugtemp1170_cast::HandleCast);
+    }
+};
+
+class spell_pal_debugtemp1170_energize : public SpellScript
+{
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        TC_LOG_ERROR("spells.paladin", "DEBUGTEMP1170 energize: {} spell {} amount {} power 9 holy_power {}", caster->GetName(), GetSpellInfo()->Id,
+            GetEffectValue(), caster->GetPower(POWER_HOLY_POWER));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pal_debugtemp1170_energize::HandleAfterHit);
+    }
+};
+
 // 275773 - Judgment (Holy). Greater Judgment (231644): the judged enemy's next <shield> damage dealt is prevented (414019 on it).
 class spell_pal_greater_judgment : public SpellScript
 {
@@ -4450,6 +4513,9 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_beacon_of_the_savior_absorb);
     RegisterSpellScript(spell_pal_holy_light_heals);
     RegisterSpellScript(spell_pal_selfless_healer_holy);
+    RegisterSpellScript(spell_pal_tower_of_radiance);
+    RegisterSpellScript(spell_pal_debugtemp1170_cast);
+    RegisterSpellScript(spell_pal_debugtemp1170_energize);
     RegisterSpellScript(spell_pal_greater_judgment);
     RegisterSpellScript(spell_pal_greater_judgment_shield);
     RegisterSpellScript(spell_pal_divine_guidance);
