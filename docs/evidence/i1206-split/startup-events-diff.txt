@@ -1,0 +1,15 @@
+345c345
+< pool_online {"started":4,"target":8}
+---
+> pool_online {"started":5,"target":8}
+358,359c358
+< stops_cleanup {"deleted":0,"build":"939b533372cb"}
+< stops_row {"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Dun Morogh (1-70)","step":32,"reason":"hop_failed"}
+---
+> stops_cleanup {"deleted":4,"build":"a36d5582189c"}
+363,365c362
+< stops_row {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","step":2,"reason":"no_route"}
+< stops_row {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":74,"reason":"objective_no_credit"}
+< stops {"stopped":6}
+---
+> stops {"stopped":3}

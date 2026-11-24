@@ -1,0 +1,6 @@
+{
+ "ns": "BotRotationDetail",
+ "header": "The helpers both BotRotationMgr*.cpp parts use: the types, tables and constants are defined here, the functions\n// are declared here and defined in BotRotationMgr.cpp. Only BotRotationMgr*.cpp include this header.",
+ "BotRotationMgr": "BotRotationMgr: the spell helpers, the rotation DSL (gate table, parser, evaluator), Load, bot state, interrupt\n// claims and ranks, strategy/rotation/spec/role selection. The combat tick is in BotRotationMgrTick.cpp; the helpers\n// both parts use are in BotRotationMgrInternal.h.",
+ "BotRotationMgrTick": "BotRotationMgr: the combat tick - incoming-damage prediction and the timeline, heals and heal swaps, derived spells,\n// resurrects, unit resolution, cast verification and cancels, RunDslRotation, kick assignment, UpdateBot."
+}

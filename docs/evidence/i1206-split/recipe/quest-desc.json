@@ -1,0 +1,8 @@
+{
+ "ns": "BotQuestDetail",
+ "header": "The helpers more than one BotQuestMgr*.cpp part uses: the types, templates and constants are defined here, the\n// functions are declared here and defined in BotQuestMgrTravel.cpp. Only BotQuestMgr*.cpp include this header.",
+ "BotQuestMgr": "BotQuestMgr: lifecycle and state - UpdateBot, activity, stop/resume, step satisfaction, route cursor and history,\n// SelectRouteFor, Advance, step jumps, bound rows, hunt points. The other parts: BotQuestMgrTravel.cpp,\n// BotQuestMgrActions.cpp, BotQuestMgrUse.cpp; their shared helpers: BotQuestMgrInternal.h.",
+ "BotQuestMgrTravel": "BotQuestMgr: movement and travel - MoveTo, walk-in/walk-out, travel phases and budgets, spawn lookup, DoGoto, travel\n// plans, the router, transports, StartStepTravel, the quest-log sweep; and the shared helpers of BotQuestMgrInternal.h.",
+ "BotQuestMgrActions": "BotQuestMgr: quest actions - DoAccept, DoTurnIn, loot, gameobject/item quest sources, objective credit, Chromie Time,\n// area triggers, RestInPlace, DoKill, DoHint, DoHome, DoBuy, DoClick.",
+ "BotQuestMgrUse": "BotQuestMgr: vehicles and possess, DoUse, summon/scene items, self buffs, scripted events, CastStepSpell, quest-item\n// use, rewinds, StopCombat/AvoidHazards, the target layer, the loot queue, RetreatFromFight; and BotWorldIndex."
+}
