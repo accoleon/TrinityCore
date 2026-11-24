@@ -149,27 +149,28 @@ INSERT INTO `creature_queststarter` (`id`, `quest`, `VerifiedBuild`) VALUES (236
 -- cursor; the creature catches the mouse, so a client never reaches the plaque beneath it). Each weapon is a spellclick:
 -- the clicker casts the weapon ability (aura-4 self dummy) on itself, and the creature's SmartAI on spellclick (the
 -- invoker is the clicker) casts 1226382 (credit 240919, Weapons collected) and gives the weapon item (the hidden
--- 86848 item objective). The item is what stops a second click on the same weapon: the click conditions need 86848
--- in progress and the clicker lacking that weapon's item.
+-- 86848 item objective). The item objectives carry QUEST_OBJECTIVE_FLAG_2_QUEST_BOUND_ITEM (Flags2 1): the item only
+-- counts the objective and is never stored in the bags, so the click conditions read that objective (progress 0)
+-- rather than the item: 86848 in progress and the weapon's item objective not yet counted.
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 16777216, `AIName` = 'SmartAI' WHERE `entry` IN (240915,240921,240950,240958,240963,240965,241012);
 DELETE FROM `npc_spellclick_spells` WHERE `npc_entry` IN (240915,240921,240950,240958,240963,240965,241012);
 INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `user_type`) VALUES (240915, 1226216, 3, 0), (240921, 1226232, 3, 0), (240950, 1226304, 3, 0), (240958, 1226316, 3, 0), (240963, 1226342, 3, 0), (240965, 1226351, 3, 0), (241012, 1226491, 3, 0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 18 AND `SourceGroup` IN (240915,240921,240950,240958,240963,240965,241012);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (18, 240915, 1226216, 0, 0, 47, 0, 86848, 8, 0, '', 0, 0, 0, '', 'Infinity Blades: spellclick only with Light''s Arsenal 86848 in progress'),
-(18, 240915, 1226216, 0, 0, 2, 0, 238844, 1, 0, '', 1, 0, 0, '', 'Infinity Blades: spellclick only while the clicker lacks the weapon item'),
+(18, 240915, 1226216, 0, 0, 48, 0, 459773, 0, 0, '', 0, 0, 0, '', 'Infinity Blades: spellclick only while objective 459773 (weapon item 238844) is 0'),
 (18, 240921, 1226232, 0, 0, 47, 0, 86848, 8, 0, '', 0, 0, 0, '', 'Cosmic Infuser: spellclick only with Light''s Arsenal 86848 in progress'),
-(18, 240921, 1226232, 0, 0, 2, 0, 238842, 1, 0, '', 1, 0, 0, '', 'Cosmic Infuser: spellclick only while the clicker lacks the weapon item'),
+(18, 240921, 1226232, 0, 0, 48, 0, 459774, 0, 0, '', 0, 0, 0, '', 'Cosmic Infuser: spellclick only while objective 459774 (weapon item 238842) is 0'),
 (18, 240950, 1226304, 0, 0, 47, 0, 86848, 8, 0, '', 0, 0, 0, '', 'Devastation: spellclick only with Light''s Arsenal 86848 in progress'),
-(18, 240950, 1226304, 0, 0, 2, 0, 238843, 1, 0, '', 1, 0, 0, '', 'Devastation: spellclick only while the clicker lacks the weapon item'),
+(18, 240950, 1226304, 0, 0, 48, 0, 459777, 0, 0, '', 0, 0, 0, '', 'Devastation: spellclick only while objective 459777 (weapon item 238843) is 0'),
 (18, 240958, 1226316, 0, 0, 47, 0, 86848, 8, 0, '', 0, 0, 0, '', 'Netherstrand Longbow: spellclick only with Light''s Arsenal 86848 in progress'),
-(18, 240958, 1226316, 0, 0, 2, 0, 238846, 1, 0, '', 1, 0, 0, '', 'Netherstrand Longbow: spellclick only while the clicker lacks the weapon item'),
+(18, 240958, 1226316, 0, 0, 48, 0, 459771, 0, 0, '', 0, 0, 0, '', 'Netherstrand Longbow: spellclick only while objective 459771 (weapon item 238846) is 0'),
 (18, 240963, 1226342, 0, 0, 47, 0, 86848, 8, 0, '', 0, 0, 0, '', 'Staff of Disintegration: spellclick only with Light''s Arsenal 86848 in progress'),
-(18, 240963, 1226342, 0, 0, 2, 0, 238845, 1, 0, '', 1, 0, 0, '', 'Staff of Disintegration: spellclick only while the clicker lacks the weapon item'),
+(18, 240963, 1226342, 0, 0, 48, 0, 459772, 0, 0, '', 0, 0, 0, '', 'Staff of Disintegration: spellclick only while objective 459772 (weapon item 238845) is 0'),
 (18, 240965, 1226351, 0, 0, 47, 0, 86848, 8, 0, '', 0, 0, 0, '', 'Warp Slicer: spellclick only with Light''s Arsenal 86848 in progress'),
-(18, 240965, 1226351, 0, 0, 2, 0, 238807, 1, 0, '', 1, 0, 0, '', 'Warp Slicer: spellclick only while the clicker lacks the weapon item'),
+(18, 240965, 1226351, 0, 0, 48, 0, 459758, 0, 0, '', 0, 0, 0, '', 'Warp Slicer: spellclick only while objective 459758 (weapon item 238807) is 0'),
 (18, 241012, 1226491, 0, 0, 47, 0, 86848, 8, 0, '', 0, 0, 0, '', 'Scourgebane: spellclick only with Light''s Arsenal 86848 in progress'),
-(18, 241012, 1226491, 0, 0, 2, 0, 238890, 1, 0, '', 1, 0, 0, '', 'Scourgebane: spellclick only while the clicker lacks the weapon item');
+(18, 241012, 1226491, 0, 0, 48, 0, 459781, 0, 0, '', 0, 0, 0, '', 'Scourgebane: spellclick only while objective 459781 (weapon item 238890) is 0');
 DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (240915,240921,240950,240958,240963,240965,241012);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `comment`) VALUES
 (240915, 0, 0, 1, 73, 0, 100, 0, 0, 0, 0, 0, 0, 85, 1226382, 2, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Infinity Blades: on spellclick - the clicker casts 1226382 (credit 240919, Weapons collected)'),
