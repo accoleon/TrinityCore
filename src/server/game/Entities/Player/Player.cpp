@@ -24033,7 +24033,7 @@ template <class T>
 void Player::ApplySpellMod(SpellInfo const* spellInfo, SpellModOp op, T& basevalue, Spell* spell /*= nullptr*/) const
 {
     float totalmul = 1.0f;
-    int32 totalflat = 0;
+    float totalflat = 0.0f;
 
     this->GetSpellModValues(spellInfo, op, spell, basevalue, &totalflat, &totalmul);
 
