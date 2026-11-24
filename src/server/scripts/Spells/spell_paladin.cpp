@@ -4303,7 +4303,7 @@ class spell_pal_debugtemp1170_cast : public SpellScript
 
 class spell_pal_debugtemp1170_energize : public SpellScript
 {
-    void HandleAfterHit()
+    void HandleEnergize(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
         TC_LOG_ERROR("spells.paladin", "DEBUGTEMP1170 energize: {} spell {} amount {} power 9 holy_power {}", caster->GetName(), GetSpellInfo()->Id,
@@ -4312,7 +4312,7 @@ class spell_pal_debugtemp1170_energize : public SpellScript
 
     void Register() override
     {
-        AfterHit += SpellHitFn(spell_pal_debugtemp1170_energize::HandleAfterHit);
+        OnEffectHitTarget += SpellEffectFn(spell_pal_debugtemp1170_energize::HandleEnergize, EFFECT_0, SPELL_EFFECT_ENERGIZE);
     }
 };
 
