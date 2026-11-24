@@ -691,14 +691,14 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
                             _pathPolyRefs + prefixPolyLength - 1,    // [out] path
                             (int*)&suffixPolyLength,
                             MAX_PATH_LENGTH - prefixPolyLength);   // max number of polygons in output path
-            // Item 1181: a door-cost search that ran out of nodes (BotPerf path_door_out_of_nodes; acted = short of the end).
-            if (_filter.HasDoors() && (dtResult & DT_OUT_OF_NODES))
-                BotPerf::CountCall(BotPerf::Id::PathDoorOutOfNodes,
-                    !suffixPolyLength || _pathPolyRefs[prefixPolyLength - 1 + suffixPolyLength - 1] != endPoly);
-            // Item 1181: a partial door-cost suffix that met a closed door is searched again without the door cost.
-            if (NeedsPlainResearch(dtResult, suffixPolyLength))
-                PlainResearch(suffixStartPoly, endPoly, suffixEndPoint, endPoint, _pathPolyRefs + prefixPolyLength - 1, suffixPolyLength,
+            // Item 1181: a partial door-cost suffix that met a closed door is searched again without the door cost; a door-cost
+            // search that ran out of nodes is counted (BotPerf path_door_out_of_nodes; acted = the plain corridor replaced it).
+            bool const outOfNodes = _filter.HasDoors() && (dtResult & DT_OUT_OF_NODES);
+            bool const replaced = NeedsPlainResearch(dtResult, suffixPolyLength)
+                && PlainResearch(suffixStartPoly, endPoly, suffixEndPoint, endPoint, _pathPolyRefs + prefixPolyLength - 1, suffixPolyLength,
                     MAX_PATH_LENGTH - prefixPolyLength, dtResult);
+            if (outOfNodes)
+                BotPerf::CountCall(BotPerf::Id::PathDoorOutOfNodes, replaced);
         }
 
         if (!suffixPolyLength || dtStatusFailed(dtResult))
@@ -806,12 +806,13 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
                             _pathPolyRefs,     // [out] path
                             (int*)&_polyLength,
                             MAX_PATH_LENGTH);   // max number of polygons in output path
-            // Item 1181: a door-cost search that ran out of nodes (BotPerf path_door_out_of_nodes; acted = short of the end).
-            if (_filter.HasDoors() && (dtResult & DT_OUT_OF_NODES))
-                BotPerf::CountCall(BotPerf::Id::PathDoorOutOfNodes, !_polyLength || _pathPolyRefs[_polyLength - 1] != endPoly);
-            // Item 1181: a partial door-cost corridor that met a closed door is searched again without the door cost.
-            if (NeedsPlainResearch(dtResult, _polyLength))
-                PlainResearch(startPoly, endPoly, startPoint, endPoint, _pathPolyRefs, _polyLength, MAX_PATH_LENGTH, dtResult);
+            // Item 1181: a partial door-cost corridor that met a closed door is searched again without the door cost; a door-cost
+            // search that ran out of nodes is counted (BotPerf path_door_out_of_nodes; acted = the plain corridor replaced it).
+            bool const outOfNodes = _filter.HasDoors() && (dtResult & DT_OUT_OF_NODES);
+            bool const replaced = NeedsPlainResearch(dtResult, _polyLength)
+                && PlainResearch(startPoly, endPoly, startPoint, endPoint, _pathPolyRefs, _polyLength, MAX_PATH_LENGTH, dtResult);
+            if (outOfNodes)
+                BotPerf::CountCall(BotPerf::Id::PathDoorOutOfNodes, replaced);
         }
 
         if (!_polyLength || dtStatusFailed(dtResult))
