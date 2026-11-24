@@ -2028,9 +2028,15 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             {
                 state.LaneBackOffCombat = false;
                 // Outside the reach: what stands inside it is not engaged; the nearest attacker outside it is, else the bot
-                // stands (an attacker in melee follows it out).
+                // stands (an attacker in melee follows it out). One the bot hits from where it stands - in its melee range, or
+                // a ranged bot's reach - is fought: a melee attacker on the reach's side of a bot that cannot leave it was
+                // otherwise never answered.
                 auto inside = [&](Unit const* u) { return u->GetExactDist(by) <= zone; };
-                auto canHit = [&](Unit const* u) { return facts.Reach() > 8.0f && bot->GetDistance(u) <= facts.Reach() && bot->IsWithinLOSInMap(u); };
+                auto canHit = [&](Unit const* u)
+                {
+                    return bot->IsWithinMeleeRange(u)
+                        || (facts.Reach() > 8.0f && bot->GetDistance(u) <= facts.Reach() && bot->IsWithinLOSInMap(u));
+                };
                 if (decision.Verb != BotTargetDecision::Kind::Engage && bot->GetVictim() && bot->GetVictim() != by
                     && inside(bot->GetVictim()) && !canHit(bot->GetVictim()))
                 {
