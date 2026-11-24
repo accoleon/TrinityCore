@@ -1,0 +1,13 @@
+timer windows calls acted mean_us worst_p99_us max_us core_pct_mean core_pct_max
+path_door_search 10 382710 4326 17.950 512 3147 1.1449 4.0400
+path_door_ray 10 9008942 37968 0.036 2 236 0.0535 0.2086
+path_door_plain 10 4190 883 66.124 256 277 0.0462 0.1700
+path_door_out_of_nodes 4 313 0 0.000 0 0 0.0000 0.0000
+sample rows 59: update_diff_ms median 1 p95 2 max 2
+ws_cpu_cores rows 59: median 0.267 max 0.806
+map 33 bot legs by path_type: path_type legs end_to_dst>2
+1 722 4
+4 4 1
+door rows: type via path_type rows
+cut path 4 6
+cut path 8 4

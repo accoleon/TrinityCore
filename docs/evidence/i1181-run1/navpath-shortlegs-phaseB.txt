@@ -1,0 +1,28 @@
+# Phase A's short type-4 bot legs (Travel/steer/leg path_type 4, end_to_dst 2-42 yd, no door row), probed with Doorprobe on 83c7b74a77
+# in a fresh instance (every door closed). Console replies with the path corners, the searched box, the poly labels and the gen tail
+# trimmed (sed -E 's/ path: .*//; s/searched_box=[^ ]* //; s/ nav=33.*//; s/sp=[^ ]* ep=[^ ]* //; s/unloaded_edges=0 //').
+# wide (65535 nodes) and any (every polygon flag) do not reach: the targets are on another navmesh island, not behind a door.
+Bot 'Doorprobe' teleported from (-228.2, 2111.4) map 33 to (-168.0, 2181.1, 77.3) map 33 (the given coordinates).
+navpath map 33 (-168.0,2181.1,77.3) -> (-168.0,2181.1,129.3)
+  wide: nodes=65535 maxpolys=8192 status=ok|partial searched=292 npolys=11 last=3,2#2470:f1a11 reached=0 corners=8 len=38.4 z=77.6..91.9 end=(-162.1,2170.4,89.2)
+  prod: nodes=1024 maxpolys=74 status=ok|partial searched=292 npolys=11 last=3,2#2470:f1a11 reached=0 corners=8 len=38.4 z=77.6..91.9 end=(-162.1,2170.4,89.2)
+  any : nodes=65535 maxpolys=8192 status=ok|partial searched=292 npolys=11 last=3,2#2470:f1a11 reached=0 corners=8 len=38.4 z=77.6..91.9 end=(-162.1,2170.4,89.2)
+  gen : type=4 points=11 polys=11 end=(-162.1,2170.4,88.8) last=(-162.1,2170.4,88.8)
+Bot 'Doorprobe' teleported from (-168.0, 2181.1) map 33 to (-158.7, 2182.9, 81.4) map 33 (the given coordinates).
+navpath map 33 (-158.7,2182.9,81.4) -> (-153.7,2188.2,100.6)
+  wide: nodes=65535 maxpolys=8192 status=ok|partial searched=292 npolys=3 last=3,2#2541:f1a11 reached=0 corners=2 len=8.0 z=82.0..87.4 end=(-156.0,2177.6,87.4)
+  prod: nodes=1024 maxpolys=74 status=ok|partial searched=292 npolys=3 last=3,2#2541:f1a11 reached=0 corners=2 len=8.0 z=82.0..87.4 end=(-156.0,2177.6,87.4)
+  any : nodes=65535 maxpolys=8192 status=ok|partial searched=292 npolys=3 last=3,2#2541:f1a11 reached=0 corners=2 len=8.0 z=82.0..87.4 end=(-156.0,2177.6,87.4)
+  gen : type=4 points=3 polys=3 end=(-156.0,2177.6,86.9) last=(-156.0,2177.6,86.9)
+Bot 'Doorprobe' teleported from (-158.7, 2182.9) map 33 to (-149.1, 2172.9, 92.2) map 33 (the given coordinates).
+navpath map 33 (-149.1,2172.9,92.2) -> (-146.8,2173.6,128.0)
+  wide: nodes=65535 maxpolys=8192 status=ok|partial searched=292 npolys=1 last=3,2#2730:f1a11 reached=0 corners=2 len=1.2 z=92.3..92.4 end=(-148.1,2172.3,92.3)
+  prod: nodes=1024 maxpolys=74 status=ok|partial searched=292 npolys=1 last=3,2#2730:f1a11 reached=0 corners=2 len=1.2 z=92.3..92.4 end=(-148.1,2172.3,92.3)
+  any : nodes=65535 maxpolys=8192 status=ok|partial searched=292 npolys=1 last=3,2#2730:f1a11 reached=0 corners=2 len=1.2 z=92.3..92.4 end=(-148.1,2172.3,92.3)
+  gen : type=4 points=2 polys=2 end=(-149.2,2172.9,92.2) last=(-149.2,2172.9,92.2)
+Bot 'Doorprobe' teleported from (-149.1, 2172.9) map 33 to (-161.0, 2176.4, 101.3) map 33 (the given coordinates).
+navpath map 33 (-161.0,2176.4,101.3) -> (-118.8,2173.9,92.1)
+  wide: nodes=65535 maxpolys=8192 status=ok|partial searched=6 npolys=1 last=3,2#2549:f1a11 reached=0 corners=2 len=6.7 z=100.0..101.8 end=(-160.0,2182.9,101.8)
+  prod: nodes=1024 maxpolys=74 status=ok|partial searched=6 npolys=1 last=3,2#2549:f1a11 reached=0 corners=2 len=6.7 z=100.0..101.8 end=(-160.0,2182.9,101.8)
+  any : nodes=65535 maxpolys=8192 status=ok|partial searched=6 npolys=1 last=3,2#2549:f1a11 reached=0 corners=2 len=6.7 z=100.0..101.8 end=(-160.0,2182.9,101.8)
+  gen : type=4 points=4 polys=1 end=(-160.0,2182.9,101.5) last=(-160.0,2182.9,101.5)
