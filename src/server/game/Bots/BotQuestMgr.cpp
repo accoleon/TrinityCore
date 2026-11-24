@@ -15149,7 +15149,7 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
                 InteractEv("cast", bot, state, uint32(objective->ObjectID), ObjectGuid::Empty, step.QuestId,
                     result == SPELL_CAST_OK ? (after != before ? "credited" : "cast") : "cast_failed")
                     .Str("kind", "override_spell").UInt("spell", spellId).UInt("override", uint32(aurEff->GetMiscValue()))
-                    .UInt("aura", aurEff->GetId()).UInt("objective", objective->ID).Int("result", int32(result)).Emit();
+                    .UInt("aura", aurEff->GetId()).UInt("objective", objective->ID).Int("cast_result", int32(result)).Emit();
                 DiagStep(bot, state, "cast the extra action button's spell for the objective",
                     Trinity::StringFormat("spell {} (override {} from aura {}) objective {} result {}", spellId,
                         aurEff->GetMiscValue(), aurEff->GetId(), objective->ID, uint32(result)));

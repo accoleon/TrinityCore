@@ -1,0 +1,49 @@
+# item 1092 client acceptance, part 3 (the exit and the portals): Andra on map 0 at the open-world Sunwell entrance
+# after stage-d-sunwell.test (its turn-in press came while the client was still in combat from the Sunwell and opened
+# nothing; this file starts at that press).
+wth-char Andra
+key Escape
+sleep 3
+expect 'eval return {c=UnitAffectingCombat("player"),b=GetBindingKey("INTERACTTARGET")}' 'results[0].b' == 'F11'
+# ---- the exit: Liadrin 241068 (86852 ender), Lor'themar Theron 236779 (86733 giver)
+type "/wth overlay off"
+type "/target Lady Liadrin"
+expect target name == 'Lady Liadrin'
+key F11
+sleep 2
+expect 'eval return {q=GetQuestID(),r=QuestFrameRewardPanel:IsShown()}' 'results[0].q' == 86852
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86852)}' 'results[0].c' == true
+type "/target Lor'themar Theron"
+expect target name == "Lor'themar Theron"
+key F11
+sleep 2
+expect 'eval return {q=GetQuestID(),d=QuestFrameDetailPanel:IsShown()}' 'results[0].q' == 86733
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {l=C_QuestLog.GetLogIndexForQuestID(86733)~=nil}' 'results[0].l' == true
+# ---- the portals: 613810 in the Stormwind portal room, 523593 in Silvermoon
+type ".go xyz -9090.6 877.23 68.14 0 3.14"
+sleep 8
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 250
+sleep 1
+expect 'eval return {t=GameTooltip:IsShown() and GameTooltipTextLeft1:GetText() or "none"}' 'results[0].t' == 'Portal to Silvermoon City'
+click 640 250 right
+sleep 10
+expect 'eval return {z=GetZoneText()}' 'results[0].z' == 'Silvermoon City'
+expect 'eval local x,y=UnitPosition("player") return {x=math.floor(x),y=math.floor(y),m=select(8,GetInstanceInfo())}' 'results[0].x' == 8547
+expect 'eval local x,y=UnitPosition("player") return {x=math.floor(x),y=math.floor(y),m=select(8,GetInstanceInfo())}' 'results[0].m' == 0
+type ".go xyz 8559.5 -4814.5 45.6 0 0.32"
+sleep 4
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 250
+sleep 1
+expect 'eval return {t=GameTooltip:IsShown() and GameTooltipTextLeft1:GetText() or "none"}' 'results[0].t' == 'Portal to Stormwind'
+click 640 250 right
+sleep 10
+expect 'eval return {z=GetZoneText()}' 'results[0].z' == 'Stormwind City'
+shot stormwind-back
