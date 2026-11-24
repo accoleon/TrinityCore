@@ -23813,11 +23813,11 @@ int32 Player::IsAffectedBySpellmod(SpellInfo const* spellInfo, SpellModifier con
     return spellInfo->IsAffectedBySpellMod(mod);
 }
 
-void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell* spell, double base, int32* flat, float* pct) const
+void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell* spell, double base, float* flat, float* pct) const
 {
     ASSERT(flat && pct);
 
-    *flat = 0;
+    *flat = 0.0f;
     *pct = 1.0f;
 
     if (!spellInfo->IsAffectedBySpellMods())
@@ -23956,7 +23956,7 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
         if (!applyCount)
             continue;
 
-        int32 value = static_cast<SpellFlatModifierByClassMask*>(mod)->value;
+        float value = static_cast<SpellFlatModifierByClassMask*>(mod)->value;
         if (value == 0)
             continue;
 

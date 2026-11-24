@@ -19,7 +19,6 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_monk_mastery_gust
     'spell_monk_healing_elixir', 'spell_monk_chi_warding', 'spell_monk_silent_sanctuary', 'spell_monk_crashing_momentum', 'spell_monk_save_them_all');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (117907, 'spell_monk_mastery_gust_of_mists'),
-(191894, 'spell_monk_gust_of_mists_heal'),
 (116645, 'spell_monk_teachings_of_the_monastery'),
 (388023, 'spell_monk_ancient_teachings'),
 (388024, 'spell_monk_damage_share_heal'),

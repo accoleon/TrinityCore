@@ -4233,7 +4233,7 @@ Optional<SpellPowerCost> SpellInfo::CalcPowerCost(SpellPowerEntry const* power, 
             else
             {
                 // optional cost ignores flat modifiers
-                int32 flatMod = 0;
+                float flatMod = 0.0f;
                 float pctMod = 1.0f;
                 modOwner->GetSpellModValues(this, *mod, spell, powerCost, &flatMod, &pctMod);
                 powerCost = int32(powerCost * pctMod);
