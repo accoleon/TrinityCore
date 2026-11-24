@@ -5,6 +5,10 @@
 wth-char Andra
 type "/wth overlay off"
 type ".cheat god on"
+# the INTERACTTARGET key (F11) is bound out of combat, in Stormwind, and saved per character (SetBinding is refused in combat)
+type ".go xyz -9041.6 917.3 66.69 0"
+sleep 8
+expect 'eval local ok=SetBinding("F11","INTERACTTARGET") SaveBindings(2) return {ok=ok,b=GetBindingKey("INTERACTTARGET")}' 'results[0].b' == 'F11'
 type ".quest remove 86733"
 type ".quest remove 86852"
 type ".quest remove 86850"

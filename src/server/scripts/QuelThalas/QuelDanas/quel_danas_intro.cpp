@@ -342,11 +342,11 @@ namespace Ritual
     // The Void comes out of the Sunwell plaza (east) toward the entrance Liadrin holds (west).
     static Position const WaveSpawns[] =
     {
-        { 11030.0f, -4606.0f, 34.20f, 3.14f },
-        { 11030.0f, -4630.0f, 34.20f, 3.14f },
-        { 11040.0f, -4618.0f, 34.20f, 3.14f },
+        { 11030.0f, -4606.0f, 34.00f, 3.14f },
+        { 11030.0f, -4630.0f, 34.00f, 3.14f },
+        { 11040.0f, -4618.0f, 34.12f, 3.14f },
     };
-    static Position const ImperatusSpawn = { 11084.90f, -4618.64f, 34.20f, 3.238f };
+    static Position const ImperatusSpawn = { 11084.90f, -4618.64f, 34.12f, 3.238f };
     static constexpr float ParticipantRange = 250.0f;    // a player farther than this from Liadrin has left the Sunwell
     static constexpr float CreditRange = 150.0f;         // Imperatus' death counts for participants this close to him
     static constexpr uint32 WaveIntervalMs = 20000;
@@ -354,6 +354,7 @@ namespace Ritual
     static constexpr uint32 EmptyResetMs = 30000;
     static constexpr uint32 ImperatusRespawnMs = 15000;
     static constexpr uint32 SceneFallbackMs = 60000;     // the teleport when no client completes the Sunwell scene
+    static constexpr uint32 LiadrinGossipMenu = 38691;   // option 0 (132924) 'Nothing will get past me!'
 }
 
 // 237278 - Lady Liadrin at the Sunwell: the ritual controller. Gossip 132924 ('Nothing will get past me!') credits
@@ -374,7 +375,7 @@ struct npc_quel_danas_liadrin_sunwell : public ScriptedAI
 
     bool OnGossipSelect(Player* player, uint32 menuId, uint32 gossipListId) override
     {
-        if (menuId != me->GetGossipMenuId() || gossipListId != 0)
+        if (menuId != Ritual::LiadrinGossipMenu || gossipListId != 0)
             return false;
 
         CloseGossipMenuFor(player);
