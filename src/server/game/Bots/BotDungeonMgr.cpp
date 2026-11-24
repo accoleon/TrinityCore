@@ -34,6 +34,7 @@
 #include "ChatPackets.h"
 #include "Config.h"
 #include "Creature.h"
+#include "CreatureGroups.h"
 #include "GameObject.h"
 #include "DatabaseEnv.h"
 #include "GridNotifiers.h"
@@ -54,6 +55,7 @@
 #include "Player.h"
 #include "StringFormat.h"
 #include "Timer.h"
+#include "WaypointManager.h"
 #include "World.h"
 #include <algorithm>
 #include <cctype>
@@ -136,6 +138,15 @@ namespace
     /// picked that way, and the puller chased the partial path for the whole
     /// `Bot.Dungeon.PullTimeoutSeconds` through the courtyard's packs.
     constexpr float BOT_DUNGEON_PULL_REACH_YARDS = 5.0f;
+    /// Item 1182: a partial path's last segment that climbs or drops more than this, and more than twice its length on
+    /// the ground, is not a walk: it is the end point Detour appends at the destination's own height (see
+    /// `PullPointReach`).
+    constexpr float BOT_DUNGEON_PULL_SNAP_CLIMB_YARDS = 2.5f;
+    /// Item 1182: how long a patrol's verdict (every node of its waypoint path reached from the puller) is kept, and how
+    /// far the puller may move from where it was asked before it is asked again. Door states change during a run (the
+    /// Courtyard Door opens when Baron Ashbury dies), so the verdict is short-lived.
+    constexpr uint32 BOT_DUNGEON_PATROL_REACH_MS = 10000;
+    constexpr float BOT_DUNGEON_PATROL_REACH_MOVED_YARDS = 15.0f;
     /// Item 1078: how far beyond a creature's own aggro radius
     /// (`Creature::GetAttackDistance`) the puller's path counts as passing it -
     /// the party walks a few yards to either side of the puller's line - and how
@@ -730,6 +741,87 @@ namespace
         for (std::pair<std::string const, uint32> const& count : counts)
             json += Trinity::StringFormat("{}{}:{}", json.size() > 1 ? "," : "", BotEvent::Quote(count.first), count.second);
         return json + "}";
+    }
+
+    /// Item 1078 / 1182: the pull's reach test - whether the puller's own path (the core's `PathGenerator`, the one a
+    /// movement generator walks) ends within \a reachYards of a point. `Snapped` is a partial path whose end point is
+    /// not a walk: when the last polygon of a `PATHFIND_INCOMPLETE` corridor lies under (or over) the destination,
+    /// Detour's closest point on that polygon's boundary is the destination itself, height included, so the path's last
+    /// segment rises straight to the creature (Shadowfang Keep: from the step-14 floor at z 100 to a Dark Creeper on
+    /// waypoint path 29684800 at z 141.6, and from the stair landing at z 113.1 to five of its nodes at z 145-150; the
+    /// bot-side drop in `BotAI::DropUnreachableUnengaged` calls the same paths unreachable). The end is then judged where
+    /// that segment starts. `DoorCut` is a path the closed-door cut ends before a door.
+    enum class PullReach { Yes, NoPath, Short, Snapped, DoorCut, Patrol };
+
+    char const* PullReachKey(PullReach reach)
+    {
+        switch (reach)
+        {
+            case PullReach::NoPath: return "no_path";
+            case PullReach::Short: return "path_short";
+            case PullReach::Snapped: return "end_snapped";
+            case PullReach::DoorCut: return "door_cut";
+            case PullReach::Patrol: return "patrol_unreachable";
+            default: return "reached";
+        }
+    }
+
+    PullReach PullPointReach(Player* bot, float x, float y, float z, float reachYards, Movement::PointsArray* outPoints)
+    {
+        PathGenerator path(bot);
+        bool reachable = path.CalculatePath(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), x, y, z);
+        PathType const type = path.GetPathType();
+        if (reachable)
+            reachable = !(type & (PATHFIND_NOPATH | PATHFIND_BLANK));
+        if (!reachable)
+            return PullReach::NoPath;
+        if (path.GetDoorCut().Cut)
+            return PullReach::DoorCut;
+
+        Movement::PointsArray const& points = path.GetPath();
+        if (outPoints)
+            *outPoints = points;
+        if (points.empty())
+            return PullReach::Yes;
+
+        G3D::Vector3 end = points.back();
+        bool snapped = false;
+        if ((type & PATHFIND_INCOMPLETE) && points.size() >= 2)
+        {
+            G3D::Vector3 const& before = points[points.size() - 2];
+            float const climb = std::fabs(end.z - before.z);
+            float const ground = std::hypot(end.x - before.x, end.y - before.y);
+            if (climb > BOT_DUNGEON_PULL_SNAP_CLIMB_YARDS && climb > 2.0f * ground)
+            {
+                end = before;
+                snapped = true;
+            }
+        }
+
+        float const dx = end.x - x;
+        float const dy = end.y - y;
+        float const dz = end.z - z;
+        if (dx * dx + dy * dy + dz * dz <= reachYards * reachYards)
+            return PullReach::Yes;
+        return snapped ? PullReach::Snapped : PullReach::Short;
+    }
+
+    /// Item 1182: the waypoint path a creature walks - its own (`WAYPOINT_MOTION_TYPE`), or its formation leader's - or 0.
+    /// A creature in combat walks no path (its chase holds it).
+    uint32 PatrolPathOf(Creature* creature)
+    {
+        if (!creature || creature->IsInCombat() || creature->IsEngaged())
+            return 0;
+        Creature const* walker = creature;
+        if (CreatureGroup const* const formation = creature->GetFormation())
+            if (Creature const* const leader = formation->GetLeader())
+                if (leader != creature && leader->IsAlive() && leader->IsInWorld())
+                    walker = leader;
+        if (uint32 const current = walker->GetCurrentWaypointInfo().second)
+            return current;
+        if (walker->GetDefaultMovementType() == WAYPOINT_MOTION_TYPE)
+            return walker->GetWaypointPathId();
+        return 0;
     }
 
     /// Item 1078: the creatures a pull on \a head draws in - the pack the pull
@@ -3378,6 +3470,11 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.WaitLogMs = 0;
     run.NoPackLogMs = 0;
 
+    // Item 1182: the pack the pull commits to holds only the creatures the puller can reach - the head's own reach
+    // test, once per commit, on every other member (the creatures already fighting the party are kept: they are in
+    // the fight whatever the pull does). The re-open (`NearestAlivePackMember`) never opens on one left out.
+    DropUnreachableMembers(bot, run, target, pack, density.EngagedGuids);
+
     ++run.Pulls;
     run.Pack = std::move(pack);
     run.PackAlive.clear();
@@ -4039,29 +4136,16 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     // path that stops short - a creature on a wall or a floor the mesh does not
     // join - is not one the puller can close on, and walking it only drags the
     // party through whatever lies under it.
-    enum class Reach { Yes, NoPath, Short };
-    auto const reaches = [bot](Creature* creature, Movement::PointsArray& points)
+    // Item 1182: the path's end is judged where the walk ends (`PullPointReach`: a partial path's appended end at the
+    // creature's own height is not), and a creature that walks a waypoint path is reachable only when every node of
+    // that path is (`PatrolReachable`).
+    auto const reaches = [this, bot, &run](Creature* creature, Movement::PointsArray& points)
     {
-        PathGenerator path(bot);
-        bool reachable = path.CalculatePath(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-            creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ());
-
-        if (reachable)
-        {
-            PathType const type = path.GetPathType();
-            reachable = !(type & (PATHFIND_NOPATH | PATHFIND_BLANK));
-        }
-
-        if (!reachable)
-            return Reach::NoPath;
-
-        points = path.GetPath();
-        if (points.empty())
-            return Reach::Yes;
-
-        G3D::Vector3 const& end = points.back();
-        return creature->GetExactDist(end.x, end.y, end.z) <= bot->GetMeleeRange(creature) + BOT_DUNGEON_PULL_REACH_YARDS
-            ? Reach::Yes : Reach::Short;
+        PullReach const reach = PullPointReach(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+            bot->GetMeleeRange(creature) + BOT_DUNGEON_PULL_REACH_YARDS, &points);
+        if (reach != PullReach::Yes)
+            return reach;
+        return PatrolReachable(bot, run, creature) ? PullReach::Yes : PullReach::Patrol;
     };
 
     // Item 1078: the group the puller's path passes before it reaches the pack.
@@ -4190,9 +4274,9 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         ++probed;
 
         Movement::PointsArray points;
-        Reach const reach = reaches(creature, points);
+        PullReach const reach = reaches(creature, points);
 
-        if (reach != Reach::Yes)
+        if (reach != PullReach::Yes)
         {
             // Roadmap item 367: a pack the on-mesh pathfinder cannot reach *from
             // a link mouth* is exactly what an authored traversal link is for.
@@ -4200,7 +4284,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             if (TryNavLinkCross(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), "nopath"))
                 return nullptr;
 
-            ++run.PullRefused[reach == Reach::NoPath ? "no_path" : "path_short"];
+            ++run.PullRefused[PullReachKey(reach)];
             continue;
         }
 
@@ -4235,8 +4319,9 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             }
 
             Movement::PointsArray firstPoints;
-            if (reaches(first, firstPoints) != Reach::Yes)
+            if (PullReach const firstReach = reaches(first, firstPoints); firstReach != PullReach::Yes)
             {
+                ++run.PullRefused[Trinity::StringFormat("on_path_{}", PullReachKey(firstReach))];
                 blocked = true;
                 break;
             }
@@ -4265,6 +4350,79 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     }
 
     return nullptr;
+}
+
+bool BotDungeonMgr::PatrolReachable(Player* bot, Run& run, Creature* creature) const
+{
+    uint32 const pathId = PatrolPathOf(creature);
+    if (!pathId)
+        return true;
+    WaypointPath const* const path = sWaypointMgr->GetPath(pathId);
+    if (!path || path->Nodes.empty())
+        return true;
+
+    uint32 const now = getMSTime();
+    Run::PatrolReachEntry& entry = run.PatrolReachCache[pathId];
+    if (entry.Ms && getMSTimeDiff(entry.Ms, now) < BOT_DUNGEON_PATROL_REACH_MS
+        && bot->GetExactDist(entry.X, entry.Y, entry.Z) <= BOT_DUNGEON_PATROL_REACH_MOVED_YARDS)
+        return entry.Reached;
+
+    // Every node once (a path walked out and back lists its nodes twice); the first node the puller cannot reach
+    // settles it.
+    float const reachYards = bot->GetMeleeRange(creature) + BOT_DUNGEON_PULL_REACH_YARDS;
+    std::set<std::tuple<int32, int32, int32>> asked;
+    bool reached = true;
+    uint32 nodes = 0;
+    uint32 failedNode = 0;
+    PullReach failed = PullReach::Yes;
+    for (WaypointNode const& node : path->Nodes)
+    {
+        if (!asked.emplace(int32(std::lround(node.X)), int32(std::lround(node.Y)), int32(std::lround(node.Z))).second)
+            continue;
+        ++nodes;
+        PullReach const reach = PullPointReach(bot, node.X, node.Y, node.Z, reachYards, nullptr);
+        if (reach != PullReach::Yes)
+        {
+            reached = false;
+            failedNode = node.Id;
+            failed = reach;
+            break;
+        }
+    }
+
+    entry.Ms = now ? now : 1;
+    entry.X = bot->GetPositionX();
+    entry.Y = bot->GetPositionY();
+    entry.Z = bot->GetPositionZ();
+    entry.Reached = reached;
+
+    RunRow("pull", "patrol", bot, run.Group, run.InstanceId).UInt("path", pathId).UInt("entry", creature->GetEntry())
+        .Str("name", creature->GetName()).UInt("spawn_id", creature->GetSpawnId()).Bool("reached", reached)
+        .UInt("nodes_asked", nodes).UInt("failed_node", failedNode).Str("failed_reach", reached ? "" : PullReachKey(failed))
+        .Emit();
+    return reached;
+}
+
+void BotDungeonMgr::DropUnreachableMembers(Player* bot, Run& run, Creature* head, std::vector<ObjectGuid>& pack,
+    std::set<ObjectGuid> const& engaged) const
+{
+    pack.erase(std::remove_if(pack.begin(), pack.end(), [&](ObjectGuid const& guid)
+    {
+        if ((head && guid == head->GetGUID()) || engaged.count(guid))
+            return false;
+        Creature* const member = ObjectAccessor::GetCreature(*bot, guid);
+        if (!member || !member->IsAlive())
+            return false;
+        PullReach reach = PullPointReach(bot, member->GetPositionX(), member->GetPositionY(), member->GetPositionZ(),
+            bot->GetMeleeRange(member) + BOT_DUNGEON_PULL_REACH_YARDS, nullptr);
+        if (reach == PullReach::Yes && !PatrolReachable(bot, run, member))
+            reach = PullReach::Patrol;
+        if (reach == PullReach::Yes)
+            return false;
+        ++run.PullRefused["member_unreachable"];
+        ++run.PullRefused[Trinity::StringFormat("member_{}", PullReachKey(reach))];
+        return true;
+    }), pack.end());
 }
 
 void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
