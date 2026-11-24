@@ -22650,6 +22650,9 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             }
             break;
         case BotTargetDecision::Kind::Hold:
+            // Item 1184: held in a fight, the bot does not chase what stands in the hold creature's reach.
+            if (decision.StopAttack && bot->GetVictim())
+                StopCombat(bot, state);
             if (bot->isMoving())
                 bot->StopMoving();
             state.HasMoveTarget = false;
