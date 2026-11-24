@@ -504,12 +504,14 @@ private:
         }
     }
 
+    /// A living participant within \a range of \a pos whose progress bar is not full yet, at random; null when none is.
     Player* RandomParticipantNear(Position const& pos, float range) const
     {
         std::vector<Player*> near;
         for (ObjectGuid const& guid : _participants)
             if (Player* player = ObjectAccessor::GetPlayer(*me, guid))
-                if (player->GetMap() == me->GetMap() && player->IsAlive() && player->GetExactDist(pos) <= range)
+                if (player->GetMap() == me->GetMap() && player->IsAlive() && player->GetExactDist(pos) <= range
+                    && !player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveVoidForcesRepelled))
                     near.push_back(player);
         return near.empty() ? nullptr : Trinity::Containers::SelectRandomContainerElement(near);
     }
@@ -562,6 +564,11 @@ private:
                 if (summon->IsAlive() && summon->GetEntry() != Creatures::Imperatus)
                     ++alive;
         if (alive >= Ritual::MaxWaveAlive)
+            return;
+        // The waves are the bar: they come for a participant whose bar is still filling. Once every participant's bar is
+        // full nothing more comes, and a player walking to Imperatus is not held at the entrance by a new wave every
+        // 20 s (a bot with a full bar fought them for minutes and never reached him).
+        if (!RandomParticipantNear(*me, Ritual::ParticipantRange))
             return;
 
         for (Position const& pos : Ritual::WaveSpawns)
