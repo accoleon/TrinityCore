@@ -1,0 +1,22 @@
+# item 1163 staging: Andra (guid 4, Human Paladin, Alliance) on the slice's client account, level 80, A Safe Path 89012
+# rewarded (phase 26780), Luminous Wings 86806 taken; ends at the Silver Landing dragonhawks.
+wth-char Andra
+click 640 535
+type ".cheat god on"
+type ".character level Andra 80"
+sleep 2
+type ".quest remove 86806"
+type ".quest remove 89012"
+type ".quest add 89012"
+type ".quest complete 89012"
+type ".quest reward 89012"
+sleep 1
+type ".quest add 86806"
+type ".go xyz 10726 -4246 17.69 2858"
+sleep 6
+type ".gps"
+sleep 1
+expect 'eval return {l=UnitLevel("player"),f=UnitFactionGroup("player")}' 'results[0].l' == 80
+expect 'eval return {v=C_QuestLog.IsQuestFlaggedCompleted(89012)}' 'results[0].v' == true
+expect questlog '[questID=86806].isComplete' == false
+expect 'eval return {m=select(8,GetInstanceInfo())}' 'results[0].m' == 2858
