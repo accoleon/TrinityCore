@@ -222,8 +222,6 @@ namespace Paladin1169
     constexpr uint32 SPELL_GREATER_JUDGMENT              = 231644;
     constexpr uint32 SPELL_GREATER_JUDGMENT_SHIELD       = 414019;
 
-#define I1169_LOG(fmt, ...) TC_LOG_DEBUG("spells.paladin", "DEBUGTEMP1169 " fmt __VA_OPT__(,) __VA_ARGS__)
-
     // The amount of a talent effect: from the live aura, else from the spell data when the paladin knows the talent.
     Optional<int32> TalentAmount(Unit const* unit, uint32 spellId, SpellEffIndex effIndex)
     {
@@ -284,9 +282,6 @@ namespace Paladin1169
         if (from)
             from->RemoveAurasDueToSpell(SPELL_BEACON_OF_THE_SAVIOR, paladin->GetGUID());
         paladin->CastSpell(to, SPELL_BEACON_OF_THE_SAVIOR, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
-        I1169_LOG("Beacon of the Savior {} holder {} -> {} (hp% {:.0f} -> {:.0f}) applied {}", paladin->GetName(),
-            from ? from->GetName() : "none", to->GetName(), from ? from->GetHealthPct() : -1.0f, to->GetHealthPct(),
-            to->HasAura(SPELL_BEACON_OF_THE_SAVIOR, paladin->GetGUID()) ? 1 : 0);
     }
 
     // Holy Armaments' Solidarity: the armament buff also lands on the paladin (cast on an ally) or on a nearby ally (cast on self).
@@ -313,17 +308,6 @@ namespace Paladin1169
         }
 
         paladin->CastSpell(other, buffId, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
-        ObjectGuid const paladinGuid = paladin->GetGUID();
-        ObjectGuid const targetGuid = target->GetGUID();
-        ObjectGuid const otherGuid = other->GetGUID();
-        paladin->m_Events.AddEventAtOffset([paladin, paladinGuid, targetGuid, otherGuid, buffId]()
-        {
-            Unit* t = ObjectAccessor::GetUnit(*paladin, targetGuid);
-            Unit* o = ObjectAccessor::GetUnit(*paladin, otherGuid);
-            I1169_LOG("Solidarity {} buff {}: target {} has {}, shared {} has {}", paladin->GetName(), buffId,
-                t ? t->GetName() : "gone", t && t->HasAura(buffId, paladinGuid) ? 1 : 0,
-                o ? o->GetName() : "gone", o && o->HasAura(buffId, paladinGuid) ? 1 : 0);
-        }, Milliseconds(2500));
     }
 
     // Divine Guidance: the paladin's next Consecration (a hand cast or Righteous Judgment's) spends the 460822 stacks, deals
@@ -372,8 +356,6 @@ namespace Paladin1169
         int32 const heal = CalculatePct(total, *healPct);
         paladin->CastSpell(paladin, SPELL_DIVINE_GUIDANCE_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
             .AddSpellMod(SPELLVALUE_BASE_POINT0, heal).AddSpellMod(SPELLVALUE_MAX_TARGETS, *maxAllies));
-        I1169_LOG("Divine Guidance {} consumed {} stacks: total {}, damage {} (433808) to each of {} enemies, heal {} (1310389) on up to {} allies",
-            paladin->GetName(), count, total, share, enemies.size(), heal, *maxAllies);
     }
 }
 
@@ -838,29 +820,20 @@ class spell_pal_divine_purpose : public AuraScript
         if (!procSpell->HasPowerTypeCost(POWER_HOLY_POWER))
             return false;
 
-        bool const first = roll_chance(aurEff->GetAmount());
-        if (procSpell->GetSpellInfo()->Id == SPELL_HOLY_SHIELD_OF_THE_RIGHTEOUS)
-            I1169_LOG("Shining Righteousness {} 415091 own Divine Purpose roll chance {} -> {}", eventInfo.GetActor()->GetName(), aurEff->GetAmount(), first ? 1 : 0);
-        if (first)
+        if (roll_chance(aurEff->GetAmount()))
             return true;
 
         // Shining Righteousness (414443): Holy's Shield of the Righteous has a second, independent chance to activate Divine
         // Purpose (retail Lightsmith runs: Divine Purpose follows 36-45% of Shield of the Righteous casts, 1 - 0.85 x 0.65 = 44.75%)
         if (procSpell->GetSpellInfo()->Id == SPELL_HOLY_SHIELD_OF_THE_RIGHTEOUS)
             if (Optional<int32> const shining = TalentAmount(eventInfo.GetActor(), SPELL_SHINING_RIGHTEOUSNESS, EFFECT_0))
-            {
-                bool const second = roll_chance(*shining);
-                I1169_LOG("Shining Righteousness {} 415091 second roll chance {} -> {}", eventInfo.GetActor()->GetName(), *shining, second ? 1 : 0);
-                return second;
-            }
+                return roll_chance(*shining);
 
         return false;
     }
 
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
     {
-        if (eventInfo.GetProcSpell()->GetSpellInfo()->Id == SPELL_HOLY_SHIELD_OF_THE_RIGHTEOUS)
-            I1169_LOG("Shining Righteousness {} 223819 Divine Purpose activated by 415091", eventInfo.GetActor()->GetName());
         eventInfo.GetActor()->CastSpell(eventInfo.GetActor(), SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED,
             CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_IN_PROGRESS).SetTriggeringSpell(eventInfo.GetProcSpell()));
     }
@@ -1712,23 +1685,11 @@ class spell_pal_infusion_of_light : public AuraScript
             return;
 
         SpellHistory* history = paladin->GetSpellHistory();
-        int32 const before = history->GetChargeRecoveryRemaining(bulwark->ChargeCategoryId);
         history->ModifyChargeRecoveryTime(bulwark->ChargeCategoryId, Milliseconds(-*valiance));
-        I1169_LOG("Valiance {} consumed 54149: category {} recovery remaining {} -> {} ms (-{}), charges {}", paladin->GetName(),
-            bulwark->ChargeCategoryId, before, history->GetChargeRecoveryRemaining(bulwark->ChargeCategoryId), *valiance,
-            history->GetCharges(bulwark->ChargeCategoryId));
-    }
-
-    // DEBUGTEMP1118: each consumption (charge already taken) and the consuming spell.
-    void LogConsume(ProcEventInfo& eventInfo)
-    {
-        TC_LOG_DEBUG("spells.paladin", "DEBUGTEMP1118 iol_consume: {} by spell {} charges_left {} max_charges {}", GetTarget()->GetName(),
-            eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, uint32(GetCharges()), uint32(GetAura()->CalcMaxCharges()));
     }
 
     void Register() override
     {
-        OnProc += AuraProcFn(spell_pal_infusion_of_light::LogConsume);
         DoCheckProc += AuraCheckProcFn(spell_pal_infusion_of_light::CheckProc);
         AfterProc += AuraProcFn(spell_pal_infusion_of_light::HandleValiance);
 
@@ -2093,10 +2054,7 @@ class spell_pal_holy_shock : public SpellScript
                     if (Optional<int32> const cost = GetSpell()->GetPowerTypeCostAmount(POWER_MANA))
                     {
                         int32 const refund = CalculatePct(*cost, *refundPct);
-                        int32 const before = caster->GetPower(POWER_MANA);
                         caster->EnergizeBySpell(caster, GetSpellInfo(), refund, POWER_MANA);
-                        I1169_LOG("Light's Conviction {} Holy Shock on enemy {}: cost {} refund {} ({}%) mana {} -> {}", caster->GetName(),
-                            unitTarget->GetName(), *cost, refund, *refundPct, before, caster->GetPower(POWER_MANA));
                     }
             }
         }
@@ -3391,7 +3349,6 @@ class spell_pal_holy_shield_of_the_righteous : public SpellScript
             return;
 
         caster->CastSpell(target, SPELL_SHINING_RIGHTEOUSNESS_DAMAGE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
-        I1169_LOG("Shining Righteousness {} 415091 first target {}: cast 414448", caster->GetName(), target->GetName());
     }
 
     bool _firstStruck = false;
@@ -3400,17 +3357,7 @@ class spell_pal_holy_shield_of_the_righteous : public SpellScript
     {
         Unit* caster = GetCaster();
         int32 const reductionMs = int32(GetEffectInfo(EFFECT_3).CalcValue(caster));
-        // DEBUGTEMP1118: Holy Shock's recharge (charge category 2179) and spell cooldown around the reduction.
-        SpellHistory const* history = caster->GetSpellHistory();
-        SpellInfo const* holyShock = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_HOLY_SHOCK, caster->GetMap()->GetDifficultyID());
-        int32 const rechargeBefore = history->GetChargeRecoveryRemaining(holyShock->ChargeCategoryId);
-        int32 const chargesBefore = history->GetCharges(holyShock->ChargeCategoryId);
-        int64 const cooldownBefore = int64(duration_cast<Milliseconds>(history->GetRemainingCooldown(holyShock)).count());
         caster->GetSpellHistory()->ModifyCooldown(SPELL_PALADIN_HOLY_SHOCK, Milliseconds(-reductionMs));
-        TC_LOG_DEBUG("spells.paladin", "DEBUGTEMP1118 sotr_holy_shock: {} reduction {} ms recharge {} -> {} ms charges {} -> {} (max {}) cooldown {} -> {} ms",
-            caster->GetName(), reductionMs, rechargeBefore, history->GetChargeRecoveryRemaining(holyShock->ChargeCategoryId), chargesBefore,
-            history->GetCharges(holyShock->ChargeCategoryId), history->GetMaxCharges(holyShock->ChargeCategoryId), cooldownBefore,
-            int64(duration_cast<Milliseconds>(history->GetRemainingCooldown(holyShock)).count()));
     }
 
     void ReturnMana()
@@ -4172,9 +4119,6 @@ class spell_pal_beacon_of_the_savior : public AuraScript
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.AddSpellMod(SPELLVALUE_BASE_POINT0, amount);
         paladin->CastSpell(holder, SPELL_PALADIN_BEACON_OF_LIGHT_HEAL, args);
-        I1169_LOG("Beacon of the Savior {} transfer 53652 to {}: source spell {} on {} healed {}, {}% = {}, holder missing health {}",
-            paladin->GetName(), holder->GetName(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, eventInfo.GetActionTarget()->GetName(),
-            sourceHeal, percent->GetAmount(), amount, missing);
 
         // "transfers ... if it heals a target past maximum health"
         if (uint32(amount) > missing)
@@ -4189,11 +4133,7 @@ class spell_pal_beacon_of_the_savior : public AuraScript
         {
             // "While in combat": the beacon (and its transfers) end with the paladin's combat
             if (Unit* holder = FindSaviorHolder(paladin))
-            {
                 holder->RemoveAurasDueToSpell(SPELL_BEACON_OF_THE_SAVIOR, paladin->GetGUID());
-                I1169_LOG("Beacon of the Savior {} left combat: 1244893 removed from {} (still held {})", paladin->GetName(), holder->GetName(),
-                    holder->HasAura(SPELL_BEACON_OF_THE_SAVIOR, paladin->GetGUID()) ? 1 : 0);
-            }
             return;
         }
 
@@ -4237,8 +4177,6 @@ class spell_pal_beacon_of_the_savior_absorb : public AuraScript
             return;
 
         paladin->CastSpell(holder, SPELL_BEACON_OF_THE_SAVIOR_ABSORB, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
-        AuraEffect const* absorb = holder->GetAuraEffect(SPELL_BEACON_OF_THE_SAVIOR_ABSORB, EFFECT_0, paladin->GetGUID());
-        I1169_LOG("Beacon of the Savior {} absorb 1245369 on {}: amount {}", paladin->GetName(), holder->GetName(), absorb ? absorb->GetAmount() : -1);
     }
 
     void Register() override
@@ -4267,15 +4205,8 @@ class spell_pal_holy_light_heals : public SpellScript
                     pctMod *= 1.0f + float(*compassion) / 100.0f;
     }
 
-    void LogHeal()
-    {
-        I1169_LOG("Holy light heal {} spell {} on {}{}: heal {}", GetCaster()->GetName(), GetSpellInfo()->Id, GetHitUnit()->GetName(),
-            GetHitUnit() == GetCaster() ? " (self)" : "", GetHitHeal());
-    }
-
     void Register() override
     {
-        AfterHit += SpellHitFn(spell_pal_holy_light_heals::LogHeal);
         CalcHealing += SpellCalcHealingFn(spell_pal_holy_light_heals::CalcBonus);
     }
 };
@@ -4399,8 +4330,6 @@ class spell_pal_divine_guidance : public AuraScript
     {
         Unit* paladin = GetTarget();
         paladin->CastSpell(paladin, SPELL_DIVINE_GUIDANCE_STACKS, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
-        Aura const* stacks = paladin->GetAura(SPELL_DIVINE_GUIDANCE_STACKS);
-        I1169_LOG("Divine Guidance {} 460822 stacks {}", paladin->GetName(), stacks ? stacks->GetStackAmount() : 0);
     }
 
     void Register() override

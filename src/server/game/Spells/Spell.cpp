@@ -3936,14 +3936,6 @@ void Spell::_cast(bool skipCheck)
 
     PrepareTriggersExecutedOnHit();
 
-    // DEBUGTEMP1118: every cast of a Holy Paladin, with Infusion of Light 54149's charges at the cast.
-    if (Player const* holy = m_caster->ToPlayer(); holy && holy->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly)
-    {
-        Aura const* infusion = holy->GetAura(54149);
-        TC_LOG_DEBUG("spells.paladin", "DEBUGTEMP1118 cast: {} spell {} triggered {} iol_charges {} mana {} max_mana {}", holy->GetName(), m_spellInfo->Id,
-            IsTriggered() ? 1 : 0, infusion ? int32(infusion->GetCharges()) : -1, holy->GetPower(POWER_MANA), holy->GetMaxPower(POWER_MANA));
-    }
-
     CallScriptOnCastHandlers();
 
     // traded items have trade slot instead of guid in m_itemTargetGUID
