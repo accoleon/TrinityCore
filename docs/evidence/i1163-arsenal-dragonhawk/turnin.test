@@ -1,0 +1,30 @@
+# item 1163 (a), Light's Arsenal 86848 turn-in: after arsenal.test (7/7 Weapons collected), Andra right-clicks Lady
+# Liadrin 237253 at the pixel her mouseover names, the quest frame's progress panel Continue and the reward panel's
+# Complete Quest button (both measured with /wth ui select: x 21..134, y 549..570) are clicked, and the server's
+# character_queststatus_rewarded row is read after a console saveall.
+wth-char Andra
+expect questlog '[questID=86848].isComplete' == true
+type ".go xyz 11380 -4380.61 16.33 2858"
+sleep 4
+type ".go xyz 11386.4 -4380.61 16.33 2858 0"
+sleep 4
+type ".gps"
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 300
+sleep 1
+expect 'eval return {n=UnitName("mouseover"),g=UnitGUID("mouseover")}' 'results[0].g' ~= '237253'
+click 640 300 right
+sleep 3
+expect 'eval return {s=QuestFrame:IsShown(),q=GetQuestID(),p=QuestFrameProgressPanel:IsShown()}' 'results[0].p' == true
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86848
+click 77 560
+sleep 2
+expect 'eval return {r=QuestFrameRewardPanel:IsShown(),q=GetQuestID()}' 'results[0].r' == true
+click 77 560
+sleep 3
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86848),l=C_QuestLog.GetLogIndexForQuestID(86848)}' 'results[0].c' == true
+console saveall
+wait-db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=4 AND quest=86848" == 1 20
+assert-db "SELECT COUNT(*) FROM character_queststatus WHERE guid=4 AND quest=86848" == 0
+shot arsenal-turned-in

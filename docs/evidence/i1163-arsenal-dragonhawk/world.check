@@ -1,0 +1,17 @@
+db world "SELECT COUNT(*) FROM creature WHERE id=237253 AND map=2858" >= 1
+db world "SELECT GROUP_CONCAT(DISTINCT PhaseId) FROM creature WHERE id=237253 AND map=2858" ~= 26780
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE id=237253 AND quest=86848" == 1
+db world "SELECT COUNT(*) FROM creature_questender WHERE id=237253 AND quest=86848" == 1
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry IN (240915,240921,240950,240958,240963,240965,241012) AND cast_flags=3" == 7
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=18 AND SourceGroup IN (240915,240921,240950,240958,240963,240965,241012)" == 14
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid IN (240915,240921,240950,240958,240963,240965,241012)" == 14
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (240915,240921,240950,240958,240963,240965,241012) AND npcflag & 16777216 AND AIName='SmartAI' AND unit_flags & 0x02000000 = 0" == 7
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=1 AND entryorguid IN (553835,553839,553846,553848,553851,553852,553910)" == 0
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=22 AND SourceEntry IN (553835,553839,553846,553848,553851,553852,553910)" == 0
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry IN (553835,553839,553846,553848,553851,553852,553910)" == 0
+db world "SELECT COUNT(*) FROM gameobject_template WHERE entry IN (553835,553839,553846,553848,553851,553852,553910) AND type=9 AND AIName=''" == 7
+db world "SELECT COUNT(*) FROM gameobject_template_addon WHERE entry IN (553835,553839,553846,553848,553851,553852,553910) AND flags & 16" == 7
+db world "SELECT COUNT(*) FROM gameobject WHERE id IN (553835,553839,553846,553848,553851,553852,553910) AND map=2858" == 7
+db world "SELECT state FROM updates WHERE name='2026_11_17_01_world_i1091_quel_danas_stage_c.sql'" == RELEASED
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=18 AND ConditionTypeOrReference=48 AND ConditionValue3=0 AND SourceGroup IN (240915,240921,240950,240958,240963,240965,241012) AND ConditionValue1 IN (459773,459774,459777,459771,459772,459758,459781)" == 7
+db world "SELECT COUNT(*) FROM quest_objectives WHERE ID IN (459773,459774,459777,459771,459772,459758,459781) AND Flags2 & 1" == 7

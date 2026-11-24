@@ -1,0 +1,11 @@
+# item 1163 acceptance rows and lines after arsenal.test + turnin.test (run: tools/observe/observe slice-i1163 check --since-boot <this file>)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=4 AND quest=86848" == 1
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=4 AND quest=86848" == 0
+log Server.log "HandleSpellClick 240963 spell 1226342: handled true" >= 1
+log Server.log "HandleSpellClick 240915 spell 1226216: handled true" >= 1
+log Server.log "HandleSpellClick 241012 spell 1226491: handled true" >= 1
+log Server.log "HandleSpellClick 240950 spell 1226304: handled true" >= 1
+log Server.log "HandleSpellClick 240958 spell 1226316: handled true" >= 1
+log Server.log "HandleSpellClick 240921 spell 1226232: handled true" >= 1
+log Server.log "HandleSpellClick 240965 spell 1226351: handled true" >= 1
+log Server.log "HandleSpellClick 24(0915|0921|0950|0958|0963|0965|1012) spell \d+: (handled false|conditions failed)" == 0
