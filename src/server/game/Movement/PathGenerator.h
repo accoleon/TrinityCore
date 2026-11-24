@@ -227,6 +227,20 @@ class TC_GAME_API PathGenerator
         void EmitDoorCutRow() const;
         // Item 1160: the closed door the plain search's path (no door cost) crosses for the last CalculatePath, nullptr when none.
         GameObject const* PlainPathDoor() const;
+        // Item 1181: a door-cost findPath that met a closed door and returned a partial corridor (DT_PARTIAL_RESULT: out of
+        // nodes, its last polygon is the visited one nearest the end, which can lie before the door) is searched again with
+        // the plain filter (no door cost); the plain corridor replaces \a polys / \a polyCount / \a status when it reaches
+        // \a endPoly, so CutAtClosedDoor cuts it at the door. Returns whether it replaced them. Sets _plainSearched.
+        bool PlainResearch(dtPolyRef startPoly, dtPolyRef endPoly, float const* startPoint, float const* endPoint, dtPolyRef* polys,
+            uint32& polyCount, uint32 maxPolys, dtStatus& status);
+        // Item 1181: whether the door-cost corridor of this findPath result needs the plain re-search (PlainResearch).
+        bool NeedsPlainResearch(dtStatus status, uint32 polyCount) const;
+        bool _plainSearched = false;        // item 1181: the last BuildPolyPath ran the plain re-search (PlainPathDoor is not run again)
+        GameObject const* _plainDoor = nullptr; // item 1181: the closed door the re-search's corridor crosses when it did not reach (PlainPathDoor's answer)
+        // Item 1160: the first closed door on the straight path along \a polys, nullptr when none.
+        GameObject const* CorridorDoor(float const* startPoint, float const* endPoint, dtPolyRef const* polys, int polyCount) const;
+        // Item 1160: whether a door row may be written about this generator's path: a bot's own, or a creature's whose victim is a bot.
+        bool WritesDoorRows() const;
 
         struct PolyDiag
         {
