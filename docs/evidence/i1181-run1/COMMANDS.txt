@@ -1,0 +1,18 @@
+# Item 1181 run 1 - commands, from the repo root (/home/accoleon/wowmidnight), in order.
+./stack.sh new slice-i1181 --bots 2 --no-wait                       # off bots b7aa040425
+# timers f5d419d48d: ./dev-loop.sh --stack slice-i1181 --force; ./stack.sh rev -> rev ok f5d419d48d65
+tools/observe/observe slice-i1181 console "bots create Doorprobe 1 1 0"                     # probe bot (human warrior)
+tools/observe/observe slice-i1181 console "bots create random <race> <class> 0"            # x25: 5 warriors (1 1), 5 priests (1 5), 5 mages (1 8), 5 rogues (1 4), 5 hunters (3 3)
+#   bots.conf Min 0 / Max 26, reload config; ./stack.sh party slice-i1181 Doorprobe,<the 25>
+tools/observe/observe slice-i1181 console "bots goal <name> none"; "character level <name> 15"; "bots chromietime <name> cata"   # each of the 26
+# Phase A navpath pairs (fresh instance, every door closed): docs/evidence/i1181-run1/navpath-pairs.sh slice-i1181 Doorprobe > navpath-phaseA.txt
+# Phase A parties: ./stack.sh party slice-i1181 <the 25> (Doorprobe disabled);
+#   bots.conf staging keys Bot.AutoLogin.Min/Max 25, Bot.Dungeon.QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5 (Bot.Perf.Enable was already 1); reload config
+#   entry 1795499339492 ms; tools/observe/observe slice-i1181 sample --interval 10 --count 120 (sample-phaseA.jsonl); window [1795499339492, 1795500539492)
+#   after the window: .bots navpath <party bot> <cell target> from the courtyard (navpath-partybots-phaseA.txt)
+# fix 83c7b74a77: ./dev-loop.sh --stack slice-i1181 --force; rev ok 83c7b74a7714; the restart re-queued the same 25 (staging keys unchanged)
+#   Phase B entry 1795500745895 ms; sample --interval 10 --count 120 (sample-phaseB.jsonl); window [1795500745895, 1795501945895)
+#   after the window: QueueWithoutPlayer 0, Max 26, reload config, bots login Doorprobe; navpath-pairs.sh -> navpath-phaseB.txt; the short-leg probes -> navpath-shortlegs-phaseB.txt
+# counter 0efd4b3e12 (path_door_out_of_nodes acted = the plain corridor replaced it): ./dev-loop.sh --stack slice-i1181 --force; rev ok 0efd4b3e1267
+#   ./stack.sh party slice-i1181 <the 25>; QueueWithoutPlayer 1, Max 25, reload config; diagnostic window C, 10 min (sample-windowC.jsonl)
+python3 -I docs/evidence/i1181-run1/summarize.py <window sqlite> <sample jsonl> <from_ms> <to_ms>     # phaseA-summary.txt, phaseB-summary.txt, windowC-summary.txt
