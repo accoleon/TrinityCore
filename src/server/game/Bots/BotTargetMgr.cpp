@@ -5,6 +5,7 @@
 #include "BotAI.h"
 #include "BotAggroMap.h"
 #include "BotEventLog.h"
+#include "BotPerf.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
 #include "BotTravelMgr.h"
@@ -722,6 +723,7 @@ namespace
             state.LaneRunRefused = false;
             state.LaneBoardWaitBy.Clear();
             state.LaneBackOffBy.Clear();
+            state.LaneBackOffCombat = false;
             state.LaneTrail.clear();
         }
         G3D::Vector3 const botPos(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
@@ -741,6 +743,8 @@ namespace
         }
         state.LaneMs = now;
         state.LanePlanned = true;
+        BotPerf::CountActed(BotPerf::Id::ApproachPlan);
+        BotPerf::Scope const perfFull(BotPerf::Id::ApproachPlanFull);
 
         float const margin = Cfg("Bot.Approach.HoldMarginYd", 5.0f);
         float const patrolMargin = Cfg("Bot.Approach.PatrolMarginYd", 8.0f);
@@ -1042,6 +1046,12 @@ namespace
         return true;
     }
 
+    /// Item 1184: the hold creature is in the bot's fight (it attacks the bot, or the bot attacks it): the hold ends.
+    bool HoldCreatureFights(Player* bot, Creature* by)
+    {
+        return by && (bot->getAttackers().count(by) || bot->GetVictim() == by || by->GetVictim() == bot);
+    }
+
     /// Item 1178: starts leaving by the same lane (\a why: the step changed after the act, or the bot sat on its vehicle).
     void StartLeave(Player* bot, BotTargetState& state, char const* why)
     {
@@ -1098,8 +1108,11 @@ namespace
         state.LaneAtPoint = atPoint;
         // At the action point a pack's hold yields to the step (the bot is already there); an avoid creature whose reach
         // (with its margins) covers the point still holds it - the bot backs off along the lane (Decide).
-        bool hold = state.LaneBlocked && blockBy && state.LaneBlockAlongYd <= lookahead && !bot->IsInCombat() && !state.LaneHoldSpent
-            && !(atPoint && state.LaneBlockWhy == "pack");
+        // Item 1184: a hold that is up when a fight starts stays up through it (the bot fights outside the hold creature's
+        // reach, Decide) unless the hold creature itself is in the fight; no hold starts in a fight.
+        bool const holdThroughFight = state.LaneHold && blockBy && blockBy->GetGUID() == state.LaneHoldBy && !HoldCreatureFights(bot, blockBy);
+        bool hold = state.LaneBlocked && blockBy && state.LaneBlockAlongYd <= lookahead && (!bot->IsInCombat() || holdThroughFight)
+            && !state.LaneHoldSpent && !(atPoint && state.LaneBlockWhy == "pack");
         if (hold && !state.LaneHold)
         {
             state.LaneHoldSinceMs = now;
@@ -1692,10 +1705,12 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
 
     // Idle - nothing on the bot, nothing picked, nothing to rest for: the world scan is repeated at
     // most every `Bot.Target.IdleDecisionMs` (the scans are grid visits at the quest tick's 4 Hz).
+    // Item 1184: the last decision's verb, not a substring of its key: a Walk (the approach back-off, the detour, the
+    // leave) has an empty target and rule line 0, so its key `s|4||0|block` also held `|0|` and the next 750 ms yielded
+    // to the step's own walk toward its point.
     uint32 const idleMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.IdleDecisionMs", 750)));
     if (state.Target.IsEmpty() && bot->getAttackers().empty() && !bot->IsInCombat()
-        && state.LastFullDecisionMs && now - state.LastFullDecisionMs < idleMs
-        && state.LastDecisionKey.find(Trinity::StringFormat("|{}|", uint8(BotTargetDecision::Kind::Yield))) != std::string::npos)
+        && state.LastFullDecisionMs && now - state.LastFullDecisionMs < idleMs && state.LastDecisionYield)
         return BotTargetDecision();
     state.LastFullDecisionMs = now;
 
@@ -1708,7 +1723,11 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     if (hints.Approach && hints.HasPoint && !bot->GetVehicleBase()
         && bot->GetExactDist2d(hints.X, hints.Y) <= Cfg("Bot.Approach.PlanRangeYd", 150.0f)
             * (state.LaneEntered && state.LaneStep == hints.Step ? 1.5f : 1.0f))
+    {
+        // Item 1184: the planner's cost (`BOTPERF approach_plan`; acted = a full plan past the refresh early return).
+        BotPerf::Scope const perfScope(BotPerf::Id::ApproachPlan);
         PlanLanes(bot, state, hints, now);
+    }
     else if (state.LanePlanned)
     {
         state.LanePlanned = false;
@@ -1918,28 +1937,110 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         }
         // Held while the avoid creature's reach (with its margins) covers where the bot stands - a patrol walked up to the
         // hold, or the hold is the action point itself: the bot backs off along the lane it walked, out of that reach.
-        if (state.LaneHold && bot->getAttackers().empty() && !bot->IsInCombat()
-            && (decision.Verb == BotTargetDecision::Kind::Hold || decision.Verb == BotTargetDecision::Kind::Yield))
-            if (Creature* const by = ObjectAccessor::GetCreature(*bot, state.LaneHoldBy))
+        Creature* const by = state.LaneHold ? ObjectAccessor::GetCreature(*bot, state.LaneHoldBy) : nullptr;
+        bool const fight = bot->IsInCombat() || !bot->getAttackers().empty();
+        if (!by || !fight || run)
+            state.LaneBackOffCombat = false;
+        if (by && !fight && (decision.Verb == BotTargetDecision::Kind::Hold || decision.Verb == BotTargetDecision::Kind::Yield))
+        {
+            float const extra = Cfg("Bot.Approach.HoldMarginYd", 5.0f) + (BotAggroMap::IsPatrol(by) ? Cfg("Bot.Approach.PatrolMarginYd", 8.0f) : 0.0f);
+            G3D::Vector3 back;
+            if (bot->GetExactDist(by) <= BotAggroMap::Reach(by, bot) + extra && TrailPointOutside(bot, state, by, extra, back)
+                && std::hypot(back.x - bot->GetPositionX(), back.y - bot->GetPositionY()) > 2.0f)
             {
-                float const extra = Cfg("Bot.Approach.HoldMarginYd", 5.0f) + (BotAggroMap::IsPatrol(by) ? Cfg("Bot.Approach.PatrolMarginYd", 8.0f) : 0.0f);
-                G3D::Vector3 back;
-                if (bot->GetExactDist(by) <= BotAggroMap::Reach(by, bot) + extra && TrailPointOutside(bot, state, by, extra, back)
-                    && std::hypot(back.x - bot->GetPositionX(), back.y - bot->GetPositionY()) > 2.0f)
+                if (state.LaneBackOffBy != by->GetGUID())
+                    BotEvent("Combat", "approach", "back_off").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
+                        .UInt("entry", by->GetEntry()).Str("guid", by->GetGUID().ToString()).Str("why", state.LaneHoldWhy)
+                        .Real("bot_yd", bot->GetExactDist(by)).Real("reach", BotAggroMap::Reach(by, bot)).Real("extra_yd", extra)
+                        .Real("to_x", back.x).Real("to_y", back.y).Bool("at_point", state.LaneAtPoint).Bool("in_combat", false)
+                        .UInt("attackers", 0).Emit();
+                state.LaneBackOffBy = by->GetGUID();
+                decision = BotTargetDecision();
+                decision.Verb = BotTargetDecision::Kind::Walk;
+                decision.WalkX = back.x;
+                decision.WalkY = back.y;
+                decision.WalkZ = back.z;
+            }
+        }
+        // Item 1184: held and in a fight (the hold creature is not in it - UpdateLane ends the hold when it is). Within the
+        // hold creature's reach + margins the bot walks out along the lane as walked (a melee attacker follows it) to a
+        // point Bot.Approach.FightClearYd further out, and fights only from there: a back-off under way runs to that point
+        // before anything is engaged (the walk stops the bot's attack; re-engaging at the edge looped stop/attack). A
+        // target standing inside that reach is never engaged nor chased: the bot holds outside it - a ranged bot shoots one
+        // within its own reach.
+        else if (by && fight && !run)
+        {
+            float const extra = Cfg("Bot.Approach.HoldMarginYd", 5.0f) + (BotAggroMap::IsPatrol(by) ? Cfg("Bot.Approach.PatrolMarginYd", 8.0f) : 0.0f);
+            float const clear = std::max(0.0f, Cfg("Bot.Approach.FightClearYd", 3.0f));
+            float const zone = BotAggroMap::Reach(by, bot) + extra;
+            float const botYd = bot->GetExactDist(by);
+            G3D::Vector3 back;
+            bool walk = false;
+            if ((botYd <= zone || state.LaneBackOffCombat) && TrailPointOutside(bot, state, by, extra + clear, back)
+                && std::hypot(back.x - bot->GetPositionX(), back.y - bot->GetPositionY()) > 2.0f)
+                walk = true;
+            if (walk)
+            {
+                if (!state.LaneBackOffCombat)
                 {
-                    if (state.LaneBackOffBy != by->GetGUID())
-                        BotEvent("Combat", "approach", "back_off").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
-                            .UInt("entry", by->GetEntry()).Str("guid", by->GetGUID().ToString()).Str("why", state.LaneHoldWhy)
-                            .Real("bot_yd", bot->GetExactDist(by)).Real("reach", BotAggroMap::Reach(by, bot)).Real("extra_yd", extra)
-                            .Real("to_x", back.x).Real("to_y", back.y).Bool("at_point", state.LaneAtPoint).Emit();
-                    state.LaneBackOffBy = by->GetGUID();
+                    std::string attackers;
+                    for (Unit* a : bot->getAttackers())
+                        if (a && a->IsAlive() && attackers.size() < 120)
+                            attackers += Trinity::StringFormat("{}{}@{:.1f}", attackers.empty() ? "" : ",", a->GetEntry(), a->GetExactDist(by));
+                    BotEvent("Combat", "approach", "back_off").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
+                        .UInt("entry", by->GetEntry()).Str("guid", by->GetGUID().ToString()).Str("why", state.LaneHoldWhy)
+                        .Real("bot_yd", botYd).Real("reach", BotAggroMap::Reach(by, bot)).Real("extra_yd", extra + clear)
+                        .Real("to_x", back.x).Real("to_y", back.y).Bool("at_point", state.LaneAtPoint).Bool("in_combat", true)
+                        .UInt("attackers", uint32(bot->getAttackers().size())).Str("attackers_at", attackers).Emit();
+                }
+                state.LaneBackOffCombat = true;
+                state.LaneBackOffBy = by->GetGUID();
+                decision = BotTargetDecision();
+                decision.Verb = BotTargetDecision::Kind::Walk;
+                decision.WalkX = back.x;
+                decision.WalkY = back.y;
+                decision.WalkZ = back.z;
+            }
+            else
+            {
+                state.LaneBackOffCombat = false;
+                // Outside the reach: what stands inside it is not engaged; the nearest attacker outside it is, else the bot
+                // stands (an attacker in melee follows it out).
+                auto inside = [&](Unit const* u) { return u->GetExactDist(by) <= zone; };
+                auto canHit = [&](Unit const* u) { return facts.Reach() > 8.0f && bot->GetDistance(u) <= facts.Reach() && bot->IsWithinLOSInMap(u); };
+                if (decision.Verb != BotTargetDecision::Kind::Engage && bot->GetVictim() && bot->GetVictim() != by
+                    && inside(bot->GetVictim()) && !canHit(bot->GetVictim()))
+                {
                     decision = BotTargetDecision();
-                    decision.Verb = BotTargetDecision::Kind::Walk;
-                    decision.WalkX = back.x;
-                    decision.WalkY = back.y;
-                    decision.WalkZ = back.z;
+                    decision.Verb = BotTargetDecision::Kind::Hold;
+                    decision.StopAttack = true;
+                }
+                else if (decision.Verb == BotTargetDecision::Kind::Engage && decision.Target && decision.Target != by
+                    && inside(decision.Target) && !canHit(decision.Target))
+                {
+                    Creature* alt = nullptr;
+                    for (Unit* a : bot->getAttackers())
+                    {
+                        Creature* const c = a ? a->ToCreature() : nullptr;
+                        if (!c || !c->IsAlive() || c == by || !bot->IsValidAttackTarget(c) || (inside(c) && !canHit(c)))
+                            continue;
+                        if (!alt || bot->GetExactDist(c) < bot->GetExactDist(alt))
+                            alt = c;
+                    }
+                    if (alt)
+                    {
+                        decision.Target = alt;
+                        decision.IsObjective = facts.IsObjectiveEntry(alt->GetEntry());
+                    }
+                    else
+                    {
+                        decision = BotTargetDecision();
+                        decision.Verb = BotTargetDecision::Kind::Hold;
+                        decision.StopAttack = true;
+                    }
                 }
             }
+        }
     }
 
     // Item 1178: leaving by the same lane - nothing on the bot: it walks back along the lane it cleared until it is outside
@@ -2038,6 +2139,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     std::string const key = Trinity::StringFormat("{}|{}|{}|{}|{}", uint8(state.Situation), uint8(decision.Verb),
         decision.Target ? decision.Target->GetGUID().ToString() : std::string(), decision.RuleLine, block.Name);
     state.LastDecision = line;
+    state.LastDecisionYield = decision.Verb == BotTargetDecision::Kind::Yield;
     if (key != state.LastDecisionKey)
     {
         BotEvent ev("Combat", "target", "decision");

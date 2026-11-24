@@ -111,6 +111,7 @@ struct BotTargetState
     std::string Block;                      // the block that is playing
     std::string LastDecision;               // for `.bots target`
     std::string LastDecisionKey;            // what changed decides whether it is logged
+    bool LastDecisionYield = false;         // item 1184: the last full decision yielded (the idle shortcut's test)
     uint32 Candidates[4] = { 0, 0, 0, 0 };  // in_the_way / objectives / party_fights / in_range sizes, last decision
 
     // Item 811: the odometer of a stint in a fighting situation (objective_area, grinding) on one step -
@@ -195,6 +196,7 @@ struct BotTargetState
     bool LaneRunRefused = false;            // `Combat.approach.run_refused` was written for this fight
     ObjectGuid LaneBoardWaitBy;             // the avoid creature the boarding last waited out (`ride board_wait`)
     ObjectGuid LaneBackOffBy;               // the hold creature the bot last backed off from (`Combat.approach.back_off`)
+    bool LaneBackOffCombat = false;         // item 1184: held and in a fight, the bot walks out of the hold creature's reach
     /// Item 1178: the lane as walked on this step (the bot's positions every few yards since the approach started): the
     /// cleared way in, which is the way out.
     std::vector<G3D::Vector3> LaneTrail;
@@ -259,6 +261,7 @@ struct BotTargetDecision
     bool RestReady = false;  // item 669: `rest ready` - the rest holds until ready_for_combat
     uint32 RuleLine = 0;
     bool IsObjective = false;
+    bool StopAttack = false; // item 1184: a Hold that also drops the bot's attack (its victim stands in a hold creature's reach)
 };
 
 class TC_GAME_API BotTargetMgr

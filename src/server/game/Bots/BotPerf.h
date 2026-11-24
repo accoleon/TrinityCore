@@ -74,6 +74,8 @@ namespace BotPerf
         PathDoorSearch,         // PathGenerator::BuildPolyPath with the closed-door cost filter set (map threads), the door rays (about 31 ns each, too short to time per call) and a plain re-search included; acted = the search met a closed door
         PathDoorPlain,          // the plain (no door cost) re-search of a door-cost path (map threads); acted = it reached the end polygon
         PathDoorOutOfNodes,     // count only (0 us): a door-cost findPath that ran out of search nodes; acted = the plain re-search reached the end polygon and replaced its corridor
+        ApproachPlan,           // BotTargetMgr PlanLanes, one call (map threads); acted = a full plan (past the Bot.Approach.LaneRefreshMs early return)
+        ApproachPlanFull,       // the full plans of ApproachPlan alone: their own mean / p95 / max
         COUNT
     };
 
