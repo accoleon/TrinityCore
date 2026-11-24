@@ -5244,6 +5244,17 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx2 |= SPELL_ATTR2_ALLOW_DEAD_TARGET;
     });
 
+    // Greater Judgment shield: spell_pal_greater_judgment puts it on the judged enemy with Unit::AddAura. DB2 makes effect 0
+    // SPELL_EFFECT_APPLY_AREA_AURA_FRIEND, which gets no static application (UnitAura::AddStaticApplication) and whose area
+    // search (TARGET_CHECK_ALLY to the paladin) never selects an enemy, so the enemy never held it
+    ApplySpellFix({ 414019 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_0, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->Effect = SPELL_EFFECT_APPLY_AURA;
+        });
+    });
+
     // Earthquake
     ApplySpellFix({ 61882 }, [](SpellInfo* spellInfo)
     {

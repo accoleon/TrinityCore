@@ -219,6 +219,8 @@ namespace Paladin1169
     constexpr uint32 SPELL_HOLY_PALADIN_PASSIVE          = 137029;
     constexpr uint32 SPELL_LIGHTS_CONVICTION             = 414073;
     constexpr uint32 SPELL_MOMENT_OF_COMPASSION          = 387786;
+    constexpr uint32 SPELL_GREATER_JUDGMENT              = 231644;
+    constexpr uint32 SPELL_GREATER_JUDGMENT_SHIELD       = 414019;
 
     // The amount of a talent effect: from the live aura, else from the spell data when the paladin knows the talent.
     Optional<int32> TalentAmount(Unit const* unit, uint32 spellId, SpellEffIndex effIndex)
@@ -818,14 +820,16 @@ class spell_pal_divine_purpose : public AuraScript
         if (!procSpell->HasPowerTypeCost(POWER_HOLY_POWER))
             return false;
 
-        // Shining Righteousness (414443): Holy's Shield of the Righteous has its own chance to activate Divine Purpose
-        int32 chance = aurEff->GetAmount();
-        bool const shield = procSpell->GetSpellInfo()->Id == SPELL_HOLY_SHIELD_OF_THE_RIGHTEOUS;
-        if (shield)
-            if (Optional<int32> const shining = TalentAmount(eventInfo.GetActor(), SPELL_SHINING_RIGHTEOUSNESS, EFFECT_0))
-                chance = *shining;
+        if (roll_chance(aurEff->GetAmount()))
+            return true;
 
-        return roll_chance(chance);
+        // Shining Righteousness (414443): Holy's Shield of the Righteous has a second, independent chance to activate Divine
+        // Purpose (retail Lightsmith runs: Divine Purpose follows 36-45% of Shield of the Righteous casts, 1 - 0.85 x 0.65 = 44.75%)
+        if (procSpell->GetSpellInfo()->Id == SPELL_HOLY_SHIELD_OF_THE_RIGHTEOUS)
+            if (Optional<int32> const shining = TalentAmount(eventInfo.GetActor(), SPELL_SHINING_RIGHTEOUSNESS, EFFECT_0))
+                return roll_chance(*shining);
+
+        return false;
     }
 
     void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
@@ -4126,7 +4130,12 @@ class spell_pal_beacon_of_the_savior : public AuraScript
     {
         Unit* paladin = GetTarget();
         if (!paladin->IsAlive() || !paladin->IsInCombat())
+        {
+            // "While in combat": the beacon (and its transfers) end with the paladin's combat
+            if (Unit* holder = FindSaviorHolder(paladin))
+                holder->RemoveAurasDueToSpell(SPELL_BEACON_OF_THE_SAVIOR, paladin->GetGUID());
             return;
+        }
 
         std::vector<Unit*> const allies = PartyAllies(paladin, Range, false);
         Unit* lowest = LowestHealth(allies);
@@ -4177,65 +4186,129 @@ class spell_pal_beacon_of_the_savior_absorb : public AuraScript
 };
 
 // 19750 - Flash of Light / 82326 - Holy Light
-// Selfless Healer (469434): e0 percent more effective on allies (not on self-casts), e1 percent of the healing done also heals
-// the paladin through 469435. Both effects are read as the client's description gives them; no Holy-spec aura modifies them
-// (469434 has no class mask and 137029 carries no effect aimed at it). Moment of Compassion (387786): Flash of Light heals for
-// e0 percent more on a target carrying the paladin's Beacon of Light.
+// Selfless Healer (469434): e0 percent more effective on allies (not on self-casts). The live aura amounts are what a Holy
+// paladin gets (spec modifiers bring 30/40 down to 10/10), so they are read from the aura. Moment of Compassion (387786): Flash
+// of Light heals for e0 percent more on a target carrying the paladin's Beacon of Light.
 class spell_pal_holy_light_heals : public SpellScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellInfo({ SPELL_SELFLESS_HEALER_HEAL });
-    }
-
     void CalcBonus(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*heal*/, int32& /*flatMod*/, float& pctMod)
     {
         Unit* caster = GetCaster();
-        _victim = victim;
-        _selfless = false;
 
         if (victim != caster)
             if (Optional<int32> const selfless = TalentAmount(caster, SPELL_SELFLESS_HEALER_HOLY, EFFECT_0))
-            {
                 pctMod *= 1.0f + float(*selfless) / 100.0f;
-                _selfless = true;
-            }
 
         if (GetSpellInfo()->Id == SPELL_FLASH_OF_LIGHT)
             if (Optional<int32> const compassion = TalentAmount(caster, SPELL_MOMENT_OF_COMPASSION, EFFECT_0))
                 if (victim->HasAura(SPELL_PALADIN_BEACON_OF_LIGHT, caster->GetGUID()))
-                {
                     pctMod *= 1.0f + float(*compassion) / 100.0f;
-                }
-    }
-
-    void HandleAfterHit()
-    {
-        Unit* caster = GetCaster();
-        Unit* target = GetHitUnit();
-        if (!target || target != _victim)
-            return;
-
-        int32 const healed = GetHitHeal();
-
-        if (!_selfless || healed <= 0)
-            return;
-        Optional<int32> const share = TalentAmount(caster, SPELL_SELFLESS_HEALER_HOLY, EFFECT_1);
-        if (!share)
-            return;
-
-        int32 const selfHeal = CalculatePct(healed, *share);
-        caster->CastSpell(caster, SPELL_SELFLESS_HEALER_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, selfHeal));
     }
 
     void Register() override
     {
         CalcHealing += SpellCalcHealingFn(spell_pal_holy_light_heals::CalcBonus);
-        AfterHit += SpellHitFn(spell_pal_holy_light_heals::HandleAfterHit);
+    }
+};
+
+// 469434 - Selfless Healer (Holy): e1 percent of a Flash of Light / Holy Light heal on an ally also heals the paladin through
+// 469435. The share is of the heal before overhealing, crits included (retail: 469435 is 10.2% of the raw Flash of Light / Holy
+// Light healing on others in all 10 Warcraft Logs runs), so it is read from the proc's HealInfo, not the spell's effective heal.
+class spell_pal_selfless_healer_holy : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SELFLESS_HEALER_HEAL })
+            && ValidateSpellEffect({ { SPELL_SELFLESS_HEALER_HOLY, EFFECT_1 } });
     }
 
-    Unit* _victim = nullptr;
-    bool _selfless = false;
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        if (!healInfo || !healInfo->GetHeal() || !healInfo->GetSpellInfo())
+            return false;
+        uint32 const spellId = healInfo->GetSpellInfo()->Id;
+        if (spellId != SPELL_FLASH_OF_LIGHT && spellId != SPELL_PALADIN_HOLY_LIGHT)
+            return false;
+        return eventInfo.GetActionTarget() && eventInfo.GetActionTarget() != eventInfo.GetActor();
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = eventInfo.GetActor();
+        int32 const selfHeal = CalculatePct(int32(eventInfo.GetHealInfo()->GetHeal()), aurEff->GetAmount());
+        if (selfHeal <= 0)
+            return;
+        paladin->CastSpell(paladin, SPELL_SELFLESS_HEALER_HEAL, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, selfHeal));
+        TC_LOG_DEBUG("spells.paladin", "Selfless Healer: {} 469435 self heal {} = {}% of spell {} raw heal {} on {}", paladin->GetName(),
+            selfHeal, aurEff->GetAmount(), eventInfo.GetHealInfo()->GetSpellInfo()->Id, eventInfo.GetHealInfo()->GetHeal(),
+            eventInfo.GetActionTarget()->GetName());
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_selfless_healer_holy::CheckProc, EFFECT_1, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_selfless_healer_holy::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// 275773 - Judgment (Holy). Greater Judgment (231644): the judged enemy's next <shield> damage dealt is prevented (414019 on it).
+class spell_pal_greater_judgment : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_GREATER_JUDGMENT_SHIELD });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !TalentAmount(caster, SPELL_GREATER_JUDGMENT, EFFECT_0))
+            return;
+
+        Aura* shield = caster->AddAura(SPELL_GREATER_JUDGMENT_SHIELD, target);
+        AuraEffect const* effect = shield ? shield->GetEffect(EFFECT_0) : nullptr;
+        TC_LOG_DEBUG("spells.paladin", "Greater Judgment: {} Judgment on {}: 414019 held {} shield {}", caster->GetName(), target->GetName(),
+            target->HasAura(SPELL_GREATER_JUDGMENT_SHIELD, caster->GetGUID()) ? 1 : 0, effect ? effect->GetAmountAsInt() : -1);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pal_greater_judgment::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 414019 - Greater Judgment: SPELL_AURA_SCHOOL_ABSORB on the judged enemy (effect 0 is made SPELL_EFFECT_APPLY_AURA in
+// SpellMgr::LoadSpellInfoCorrections). Its budget is spent by the damage the enemy DEALS (Unit::CalcAbsorbResist's attacker-side
+// block, as Blessed Hammer's 204301 budget); it absorbs nothing the enemy takes.
+class spell_pal_greater_judgment_shield : public AuraScript
+{
+    // $shield = $SPH * 231644s1 / 100 * (1 + versatility)
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        Optional<int32> const percent = TalentAmount(caster, SPELL_GREATER_JUDGMENT, EFFECT_0);
+        amount = CalculatePct(caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), percent.value_or(0));
+        if (Player const* player = caster->ToPlayer())
+            AddPct(amount, player->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + player->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY));
+    }
+
+    void NoVictimAbsorb(AuraEffect* /*aurEff*/, DamageInfo& /*dmgInfo*/, uint32& absorbAmount)
+    {
+        PreventDefaultAction();
+        absorbAmount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_greater_judgment_shield::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_pal_greater_judgment_shield::NoVictimAbsorb, EFFECT_0);
+    }
 };
 
 // 433106 - Divine Guidance: each Holy Power spender cast adds a 460822 stack; the next Consecration spends them
@@ -4376,6 +4449,9 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_beacon_of_the_savior);
     RegisterSpellScript(spell_pal_beacon_of_the_savior_absorb);
     RegisterSpellScript(spell_pal_holy_light_heals);
+    RegisterSpellScript(spell_pal_selfless_healer_holy);
+    RegisterSpellScript(spell_pal_greater_judgment);
+    RegisterSpellScript(spell_pal_greater_judgment_shield);
     RegisterSpellScript(spell_pal_divine_guidance);
     RegisterSpellScript(spell_pal_divine_guidance_consecration);
 }
