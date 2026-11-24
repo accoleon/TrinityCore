@@ -3320,10 +3320,15 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // complete announced nothing while every other order did.
             AnnounceGuideStep(run, *step, bot);
 
-            if (GuideStepDone(run, *step, now))
+            DungeonEncounterEntry const* doneEncounter = nullptr;
+            if (GuideStepDone(bot, run, *step, now, doneEncounter))
             {
-                DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
-                    .UInt("ms", run.GuideStepMs ? getMSTimeDiff(run.GuideStepMs, now) : 0).Emit();
+                auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
+                doneRow.UInt("ms", run.GuideStepMs ? getMSTimeDiff(run.GuideStepMs, now) : 0);
+                // Item 1191: an order linked to an instance boss is done by that encounter reaching DONE.
+                if (doneEncounter)
+                    doneRow.UInt("encounter", doneEncounter->ID).Str("encounter_name", doneEncounter->Name[LOCALE_enUS]).Str("by", "encounter");
+                doneRow.Emit();
 
                 AdvanceGuide(bot, run);
                 step = CurrentGuideStep(run);
@@ -3335,6 +3340,17 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // `kill`), after `Bot.Dungeon.GuideWalkTimeoutSeconds` without
             // progress. Named, and the cursor moves on - a guide row may never
             // hold the run for ever.
+            {
+                // Item 1191: a linked order's boss in progress is the party's progress.
+                InstanceScript* linkedScript = nullptr;
+                uint32 linkedBoss = 0;
+                if (GuideLinkedEncounter(bot, run, *step, linkedScript, linkedBoss) && linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
+                {
+                    run.GuideProgressMs = now;
+                    run.GuideStepMs = now;
+                }
+            }
+
             if (walkTimeoutMs && run.GuideStepMs)
             {
                 bool const noPoint = !step->HasWorldCoordinate || step->InstanceMap != run.MapId;
@@ -4517,8 +4533,80 @@ BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
     return best;
 }
 
-bool BotDungeonMgr::GuideStepDone(Run const& run, BotGuideStep const& step, uint32 now) const
+DungeonEncounterEntry const* BotDungeonMgr::GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,
+    InstanceScript*& script, uint32& bossIndex) const
 {
+    // Item 1191: an order with no kill row naming an npc id and a kill row naming only a boss (Zygor's
+    // `Defeat Tribunal of Ages`) is linked to the instance boss whose encounter name it matches.
+    script = nullptr;
+    if (!bot || !run.Guide || step.Action != BotGuideAction::Kill)
+        return nullptr;
+
+    std::string rowName;
+    for (BotGuideStep const& row : run.Guide->Steps)
+    {
+        if (row.Order != step.Order || row.Action != BotGuideAction::Kill)
+            continue;
+        if (!row.NpcEntries().empty())
+            return nullptr;
+        if (rowName.empty() && !row.NpcName.empty())
+            rowName = row.NpcName;
+    }
+    if (rowName.empty())
+        return nullptr;
+
+    Map* map = bot->GetMap();
+    InstanceMap* instanceMap = map ? map->ToInstanceMap() : nullptr;
+    InstanceScript* instance = instanceMap ? instanceMap->GetInstanceScript() : nullptr;
+    if (!instance)
+        return nullptr;
+
+    auto norm = [](std::string text)
+    {
+        std::transform(text.begin(), text.end(), text.begin(), [](unsigned char ch) { return char(std::tolower(ch)); });
+        if (text.rfind("the ", 0) == 0)
+            text.erase(0, 4);
+        return text;
+    };
+    std::string const wanted = norm(rowName);
+    for (uint32 i = 0; i < instance->GetEncounterCount(); ++i)
+    {
+        DungeonEncounterEntry const* encounter = instance->GetBossDungeonEncounter(i);
+        if (!encounter)
+            continue;
+        char const* raw = encounter->Name[LOCALE_enUS];
+        std::string const name = norm(raw ? raw : "");
+        if (name.empty())
+            continue;
+        if (wanted == name || wanted.rfind(name + " ", 0) == 0)
+        {
+            script = instance;
+            bossIndex = i;
+            return encounter;
+        }
+    }
+    return nullptr;
+}
+
+bool BotDungeonMgr::GuideStepDone(Player* bot, Run const& run, BotGuideStep const& step, uint32 now,
+    DungeonEncounterEntry const*& encounter) const
+{
+    encounter = nullptr;
+    {
+        InstanceScript* script = nullptr;
+        uint32 bossIndex = 0;
+        if (DungeonEncounterEntry const* linked = GuideLinkedEncounter(bot, run, step, script, bossIndex))
+        {
+            // Item 1191: a linked order is done by its boss, and never by the arrival hold.
+            if (script->GetBossState(bossIndex) == DONE)
+            {
+                encounter = linked;
+                return true;
+            }
+            return false;
+        }
+    }
+
     // A kill the run can see: the creature entry the guide names has died in this
     // run (the counter is fed by `CreditKillBook`'s booked kills, whatever pulled them).
     if (step.Action == BotGuideAction::Kill && step.NpcId)
