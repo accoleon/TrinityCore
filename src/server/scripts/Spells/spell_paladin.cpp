@@ -4283,39 +4283,6 @@ class spell_pal_tower_of_radiance : public AuraScript
     }
 };
 
-// DEBUGTEMP1170 (removed before handing back): one line per Flash of Light / Holy Light cast, one per 88852 energize.
-class spell_pal_debugtemp1170_cast : public SpellScript
-{
-    void HandleCast()
-    {
-        Unit* caster = GetCaster();
-        if (caster->GetTypeId() != TYPEID_PLAYER)
-            return;
-        TC_LOG_ERROR("spells.paladin", "DEBUGTEMP1170 cast: {} spell {} triggered {} holy_power {}", caster->GetName(), GetSpellInfo()->Id,
-            GetSpell()->IsTriggered() ? 1 : 0, caster->GetPower(POWER_HOLY_POWER));
-    }
-
-    void Register() override
-    {
-        OnCast += SpellCastFn(spell_pal_debugtemp1170_cast::HandleCast);
-    }
-};
-
-class spell_pal_debugtemp1170_energize : public SpellScript
-{
-    void HandleEnergize(SpellEffIndex /*effIndex*/)
-    {
-        Unit* caster = GetCaster();
-        TC_LOG_ERROR("spells.paladin", "DEBUGTEMP1170 energize: {} spell {} amount {} power 9 holy_power {}", caster->GetName(), GetSpellInfo()->Id,
-            GetEffectValue(), caster->GetPower(POWER_HOLY_POWER));
-    }
-
-    void Register() override
-    {
-        OnEffectHitTarget += SpellEffectFn(spell_pal_debugtemp1170_energize::HandleEnergize, EFFECT_0, SPELL_EFFECT_ENERGIZE);
-    }
-};
-
 // 275773 - Judgment (Holy). Greater Judgment (231644): the judged enemy's next <shield> damage dealt is prevented (414019 on it).
 class spell_pal_greater_judgment : public SpellScript
 {
@@ -4514,8 +4481,6 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_holy_light_heals);
     RegisterSpellScript(spell_pal_selfless_healer_holy);
     RegisterSpellScript(spell_pal_tower_of_radiance);
-    RegisterSpellScript(spell_pal_debugtemp1170_cast);
-    RegisterSpellScript(spell_pal_debugtemp1170_energize);
     RegisterSpellScript(spell_pal_greater_judgment);
     RegisterSpellScript(spell_pal_greater_judgment_shield);
     RegisterSpellScript(spell_pal_divine_guidance);
