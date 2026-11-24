@@ -15,25 +15,69 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "AreaTrigger.h"
+#include "AreaTriggerAI.h"
+#include "Containers.h"
 #include "Creature.h"
 #include "Log.h"
+#include "Map.h"
+#include "MapReference.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "ScriptedGossip.h"
 #include "SpellScript.h"
 #include "TemporarySummon.h"
 
-// Isle of Quel'Danas (map 2858) Midnight introduction, stage C: Luminous Wings (86806).
+// Isle of Quel'Danas (map 2858) Midnight introduction, stage C: Luminous Wings (86806); stage D: Wrath Unleashed
+// (86849), Broken Sun (86850), Light's Last Stand (86852).
 namespace Scripts::QuelThalas::QuelDanas
 {
 namespace Quests
 {
     static constexpr uint32 DistressedCivilianCredit = 241823;
+
+    static constexpr uint32 WrathUnleashed = 86849;
+    static constexpr uint32 ObjectiveAidTuralyon = 461107;
+    static constexpr uint32 ObjectiveChannelTheLight = 462948;
+
+    static constexpr uint32 BrokenSun = 86850;
+    static constexpr uint32 LadyLiadrinLeavesCredit = 243175;
+
+    static constexpr uint32 LightsLastStand = 86852;
+    static constexpr uint32 ObjectiveSpeakWithLiadrin = 460172;
+    static constexpr uint32 ObjectiveVoidForcesRepelled = 465289; // the progress bar
+    static constexpr uint32 ObjectiveImperatusSlain = 460174;
+    static constexpr uint32 ObjectiveRtcDone = 460184;
+    static constexpr uint32 SpeakWithLiadrinCredit = 241575;
+    static constexpr uint32 SunsEmberCredit = 252627;
 }
 namespace Spells
 {
     static constexpr uint32 SummonSunwellDragonhawk = 1224696; // linked summon aura on the rider, summons the vehicle 240226
     static constexpr uint32 SummonSunwellDragonhawkVehicle = 1224705; // summons 240226 and puts an aura-4 dummy on the caster
+
+    // 86849
+    static constexpr uint32 ChannelLightOverride = 1243706;     // OVERRIDE_SPELLS 3389: the extra action button, Channel Light 1243718
+    static constexpr uint32 ChannelLightChannel = 1243714;      // forced by 1243718: root + pacify 10 s, triggers 1243735 after 4 s
+    static constexpr uint32 BehemothRetreatScene = 1227168;     // PLAY_SCENE 3634
+    static constexpr uint32 DriveBackVorasiusCredit = 1227170;  // KILL_CREDIT 241382
+
+    // 86850
+    static constexpr uint32 ArriveAtTheSunwell = 1240346;       // SEND_EVENT 98282 + KILL_CREDIT 241610
+    static constexpr uint32 TeleportToTheSunwell = 1240328;     // TELEPORT_UNITS, spell_target_position
+
+    // 86852
+    static constexpr uint32 SunwellScene = 1227608;             // PLAY_SCENE 3641
+    static constexpr uint32 SceneCompleteTeleport = 1261257;    // KILL_CREDIT 241622 + TELEPORT_UNITS to map 0
+    static constexpr uint32 SunsEmberBuff = 1256237;
+}
+namespace Creatures
+{
+    static constexpr uint32 Imperatus = 244088;
+    static constexpr uint32 VoidbornIntruder = 241615;
+    static constexpr uint32 VoidmarkedIntruder = 244053;
 }
 
 // 240226 - Empowered Dragonhawk: the player-controlled vehicle summoned by spell 1224705. It flies (Vehicle row 8831 has
@@ -173,6 +217,439 @@ class spell_quel_danas_grappling_rope : public SpellScript
         OnEffectHitTarget += SpellEffectFn(spell_quel_danas_grappling_rope::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
+
+// ---------------------------------------------------------------- stage D, Wrath Unleashed (86849)
+
+// areatrigger 99401103 - the circle of light at the harbor (bunny 247619 with its circle aura 1243724). A player who
+// stands in it after aiding Turalyon (objective 461107) and before channelling (462948) holds the override 1243706:
+// the client shows Channel Light 1243718 on the extra action button. The circle is re-read every half second, so a
+// player already standing in it when Turalyon's credit lands gets the button without leaving and re-entering.
+struct at_quel_danas_light_circle : AreaTriggerAI
+{
+    at_quel_danas_light_circle(AreaTrigger* areatrigger) : AreaTriggerAI(areatrigger), _timer(0) { }
+
+    static bool CanChannel(Player const* player)
+    {
+        return player->GetQuestStatus(Quests::WrathUnleashed) == QUEST_STATUS_INCOMPLETE
+            && player->IsQuestObjectiveComplete(Quests::WrathUnleashed, Quests::ObjectiveAidTuralyon)
+            && !player->IsQuestObjectiveComplete(Quests::WrathUnleashed, Quests::ObjectiveChannelTheLight);
+    }
+
+    static void Refresh(Player* player)
+    {
+        bool const can = CanChannel(player);
+        bool const has = player->HasAura(Spells::ChannelLightOverride);
+        if (can && !has)
+        {
+            player->CastSpell(player, Spells::ChannelLightOverride, true);
+            TC_LOG_INFO("scripts.quel_danas", "Light circle: {} gets the Channel Light button", player->GetGUID().ToString());
+        }
+        else if (!can && has)
+            player->RemoveAurasDueToSpell(Spells::ChannelLightOverride);
+    }
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        if (Player* player = unit->ToPlayer())
+            Refresh(player);
+    }
+
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
+    {
+        if (Player* player = unit->ToPlayer())
+            player->RemoveAurasDueToSpell(Spells::ChannelLightOverride);
+    }
+
+    void OnUpdate(uint32 diff) override
+    {
+        _timer += diff;
+        if (_timer < 500)
+            return;
+        _timer = 0;
+
+        for (ObjectGuid const& guid : at->GetInsideUnits())
+            if (guid.IsPlayer())
+                if (Player* player = ObjectAccessor::GetPlayer(*at, guid))
+                    Refresh(player);
+    }
+
+private:
+    uint32 _timer;
+};
+
+// 1243735 - Play the Scene (credit 247613, triggered 4 s into Channel Light): the Voidwake Behemoth's retreat, scene 3634.
+class spell_quel_danas_channel_light_scene : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        if (Player* player = GetCaster()->ToPlayer())
+            if (player->GetQuestStatus(Quests::WrathUnleashed) == QUEST_STATUS_INCOMPLETE)
+                player->CastSpell(player, Spells::BehemothRetreatScene, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_quel_danas_channel_light_scene::HandleAfterCast);
+    }
+};
+
+// scene 3634 (package 4581 Behemoth_Retreat_IGC): Vorasius is driven back (credit 241382); the channel ends.
+class scene_quel_danas_behemoth_retreat : public SceneScript
+{
+public:
+    scene_quel_danas_behemoth_retreat() : SceneScript("scene_quel_danas_behemoth_retreat") { }
+
+    static void Finish(Player* player)
+    {
+        TC_LOG_INFO("scripts.quel_danas", "Behemoth retreat scene 3634 ended for {}: credit 241382", player->GetGUID().ToString());
+        player->RemoveAurasDueToSpell(Spells::ChannelLightOverride);
+        player->RemoveAurasDueToSpell(Spells::ChannelLightChannel);
+        if (player->GetQuestStatus(Quests::WrathUnleashed) == QUEST_STATUS_INCOMPLETE)
+            player->CastSpell(player, Spells::DriveBackVorasiusCredit, true);
+    }
+
+    void OnSceneComplete(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override { Finish(player); }
+    void OnSceneCancel(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override { Finish(player); }
+};
+
+// ---------------------------------------------------------------- stage D, Broken Sun (86850)
+
+// scene 3704 (package 4629 Intro_Flyaway_Timeline_STM, played by 1240327 from the Empowered Dragonhawk 237388 click):
+// Liadrin leaves (243175), the flight arrives at the Sunwell (1240346, credit 241610) and lands the player there (1240328).
+class scene_quel_danas_flyaway : public SceneScript
+{
+public:
+    scene_quel_danas_flyaway() : SceneScript("scene_quel_danas_flyaway") { }
+
+    static void Finish(Player* player)
+    {
+        if (player->GetQuestStatus(Quests::BrokenSun) != QUEST_STATUS_INCOMPLETE)
+            return;
+        TC_LOG_INFO("scripts.quel_danas", "Flyaway scene 3704 ended for {}: credits 243175 241610, teleport to the Sunwell", player->GetGUID().ToString());
+        player->KilledMonsterCredit(Quests::LadyLiadrinLeavesCredit);
+        player->CastSpell(player, Spells::ArriveAtTheSunwell, true);
+        player->CastSpell(player, Spells::TeleportToTheSunwell, true);
+    }
+
+    void OnSceneComplete(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override { Finish(player); }
+    void OnSceneCancel(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override { Finish(player); }
+};
+
+// ---------------------------------------------------------------- stage D, Light's Last Stand (86852)
+
+namespace Ritual
+{
+    // The Void comes out of the Sunwell plaza (east) toward the entrance Liadrin holds (west).
+    static Position const WaveSpawns[] =
+    {
+        { 11030.0f, -4606.0f, 34.20f, 3.14f },
+        { 11030.0f, -4630.0f, 34.20f, 3.14f },
+        { 11040.0f, -4618.0f, 34.20f, 3.14f },
+    };
+    static Position const ImperatusSpawn = { 11084.90f, -4618.64f, 34.20f, 3.238f };
+    static constexpr float ParticipantRange = 250.0f;    // a player farther than this from Liadrin has left the Sunwell
+    static constexpr float CreditRange = 150.0f;         // Imperatus' death counts for participants this close to him
+    static constexpr uint32 WaveIntervalMs = 20000;
+    static constexpr uint32 MaxWaveAlive = 9;
+    static constexpr uint32 EmptyResetMs = 30000;
+    static constexpr uint32 ImperatusRespawnMs = 15000;
+    static constexpr uint32 SceneFallbackMs = 60000;     // the teleport when no client completes the Sunwell scene
+}
+
+// 237278 - Lady Liadrin at the Sunwell: the ritual controller. Gossip 132924 ('Nothing will get past me!') credits
+// 241575 and joins the player to the ritual (starting it when nobody holds it): waves of Voidborn Intruders 241615 come
+// at the entrance; the quest's progress bar (465289) fills from the four Void entries' kills (the core's
+// PART_OF_PROGRESS_BAR objectives). When a participant's bar is full Imperatus 244088 is summoned; his death credits
+// each participant with a full bar near him and plays the Sunwell scene (3641), whose end credits 241622 and
+// teleports the player to the open-world Sunwell entrance (1261257). The ritual resets once no participant is left.
+struct npc_quel_danas_liadrin_sunwell : public ScriptedAI
+{
+    npc_quel_danas_liadrin_sunwell(Creature* creature) : ScriptedAI(creature), _summons(creature) { ResetRitual(); }
+
+    void JustAppeared() override
+    {
+        me->SetImmuneToNPC(true);
+        ResetRitual();
+    }
+
+    bool OnGossipSelect(Player* player, uint32 menuId, uint32 gossipListId) override
+    {
+        if (menuId != me->GetGossipMenuId() || gossipListId != 0)
+            return false;
+
+        CloseGossipMenuFor(player);
+        if (player->GetQuestStatus(Quests::LightsLastStand) != QUEST_STATUS_INCOMPLETE)
+            return true;
+
+        if (!player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveSpeakWithLiadrin))
+            player->KilledMonsterCredit(Quests::SpeakWithLiadrinCredit);
+        _participants.insert(player->GetGUID());
+        TC_LOG_INFO("scripts.quel_danas", "Sunwell ritual: {} joins ({} participants, running {})", player->GetGUID().ToString(),
+            _participants.size(), _running);
+        if (!_running)
+        {
+            _running = true;
+            _waveTimer = 3000;
+            _checkTimer = 0;
+            _emptyTimer = 0;
+            _imperatusTimer = 0;
+        }
+        return true;
+    }
+
+    void JustSummoned(Creature* summon) override
+    {
+        _summons.Summon(summon);
+    }
+
+    void SummonedCreatureDespawn(Creature* summon) override
+    {
+        _summons.Despawn(summon);
+        if (summon->GetGUID() == _imperatus)
+            _imperatus.Clear();
+    }
+
+    void SummonedCreatureDies(Creature* summon, Unit* /*killer*/) override
+    {
+        if (summon->GetEntry() != Creatures::Imperatus)
+            return;
+
+        _imperatus.Clear();
+        _imperatusTimer = Ritual::ImperatusRespawnMs;
+
+        for (ObjectGuid const& guid : _participants)
+        {
+            Player* player = ObjectAccessor::GetPlayer(*me, guid);
+            if (!player || player->GetMap() != me->GetMap() || !player->IsWithinDist(summon, Ritual::CreditRange))
+                continue;
+            if (player->GetQuestStatus(Quests::LightsLastStand) == QUEST_STATUS_NONE
+                || !player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveVoidForcesRepelled))
+                continue;
+
+            player->KilledMonsterCredit(Creatures::Imperatus);
+            TC_LOG_INFO("scripts.quel_danas", "Sunwell ritual: Imperatus slain, {} gets the Sunwell scene", player->GetGUID().ToString());
+            player->m_Events.AddEventAtOffset([player]()
+            {
+                player->CastSpell(player, Spells::SunwellScene, true);
+            }, 3s);
+            // a client that never completes the scene still leaves the Sunwell
+            player->m_Events.AddEventAtOffset([player]()
+            {
+                if (player->GetMapId() == 2858 && player->GetQuestStatus(Quests::LightsLastStand) != QUEST_STATUS_NONE
+                    && !player->IsQuestRewarded(Quests::LightsLastStand)
+                    && !player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveRtcDone))
+                {
+                    TC_LOG_INFO("scripts.quel_danas", "Sunwell ritual: no Sunwell scene end for {} after {} s, the exit teleport", player->GetGUID().ToString(), Ritual::SceneFallbackMs / 1000);
+                    player->CastSpell(player, Spells::SceneCompleteTeleport, true);
+                }
+            }, Milliseconds(Ritual::SceneFallbackMs));
+        }
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _checkTimer += diff;
+        if (_checkTimer >= 1000)
+        {
+            _checkTimer = 0;
+            AdoptSpokenPlayers();
+            if (!_running)
+                return;
+            CheckParticipants();
+            if (!_running)
+                return;
+        }
+        if (!_running)
+            return;
+
+        if (_waveTimer <= diff)
+        {
+            _waveTimer = Ritual::WaveIntervalMs;
+            SendWave();
+        }
+        else
+            _waveTimer -= diff;
+
+        if (_imperatusTimer > diff)
+            _imperatusTimer -= diff;
+        else
+            _imperatusTimer = 0;
+    }
+
+private:
+    // A player who spoke with Liadrin before the ritual last reset (a relog, a server restart, the reset after everyone
+    // left) has the gossip's credit already and no option to pick: being at the Sunwell with the ritual's objectives
+    // open joins the ritual again.
+    void AdoptSpokenPlayers()
+    {
+        for (MapReference const& ref : me->GetMap()->GetPlayers())
+        {
+            Player* player = ref.GetSource();
+            if (!player || _participants.contains(player->GetGUID()) || !player->IsWithinDist(me, Ritual::ParticipantRange)
+                || player->GetQuestStatus(Quests::LightsLastStand) != QUEST_STATUS_INCOMPLETE
+                || !player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveSpeakWithLiadrin)
+                || player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveImperatusSlain))
+                continue;
+            _participants.insert(player->GetGUID());
+            TC_LOG_INFO("scripts.quel_danas", "Sunwell ritual: {} rejoins (spoke with Liadrin earlier), {} participants",
+                player->GetGUID().ToString(), _participants.size());
+            if (!_running)
+            {
+                _running = true;
+                _waveTimer = 3000;
+                _emptyTimer = 0;
+                _imperatusTimer = 0;
+            }
+        }
+    }
+
+    Player* RandomParticipantNear(Position const& pos, float range) const
+    {
+        std::vector<Player*> near;
+        for (ObjectGuid const& guid : _participants)
+            if (Player* player = ObjectAccessor::GetPlayer(*me, guid))
+                if (player->GetMap() == me->GetMap() && player->IsAlive() && player->GetExactDist(pos) <= range)
+                    near.push_back(player);
+        return near.empty() ? nullptr : Trinity::Containers::SelectRandomContainerElement(near);
+    }
+
+    void CheckParticipants()
+    {
+        bool imperatusWanted = false;
+        for (auto itr = _participants.begin(); itr != _participants.end();)
+        {
+            Player* player = ObjectAccessor::GetPlayer(*me, *itr);
+            if (!player || player->GetMap() != me->GetMap() || !player->IsWithinDist(me, Ritual::ParticipantRange)
+                || player->GetQuestStatus(Quests::LightsLastStand) != QUEST_STATUS_INCOMPLETE)
+            {
+                itr = _participants.erase(itr);
+                continue;
+            }
+            if (player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveVoidForcesRepelled)
+                && !player->IsQuestObjectiveComplete(Quests::LightsLastStand, Quests::ObjectiveImperatusSlain))
+                imperatusWanted = true;
+            ++itr;
+        }
+
+        if (_participants.empty())
+        {
+            _emptyTimer += 1000;
+            if (_emptyTimer >= Ritual::EmptyResetMs)
+            {
+                TC_LOG_INFO("scripts.quel_danas", "Sunwell ritual: nobody left at the Sunwell, reset");
+                ResetRitual();
+            }
+            return;
+        }
+        _emptyTimer = 0;
+
+        if (imperatusWanted && _imperatus.IsEmpty() && !_imperatusTimer)
+        {
+            if (TempSummon* imperatus = me->SummonCreature(Creatures::Imperatus, Ritual::ImperatusSpawn, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 30s))
+            {
+                _imperatus = imperatus->GetGUID();
+                TC_LOG_INFO("scripts.quel_danas", "Sunwell ritual: the bar is full, Imperatus {} appears", _imperatus.ToString());
+            }
+        }
+    }
+
+    void SendWave()
+    {
+        uint32 alive = 0;
+        for (ObjectGuid const& guid : _summons)
+            if (Creature* summon = ObjectAccessor::GetCreature(*me, guid))
+                if (summon->IsAlive() && summon->GetEntry() != Creatures::Imperatus)
+                    ++alive;
+        if (alive >= Ritual::MaxWaveAlive)
+            return;
+
+        for (Position const& pos : Ritual::WaveSpawns)
+        {
+            uint32 const entry = urand(0, 3) ? Creatures::VoidbornIntruder : Creatures::VoidmarkedIntruder;
+            TempSummon* attacker = me->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 90s);
+            if (!attacker)
+                continue;
+            attacker->SetHomePosition(*me);
+            if (Player* target = RandomParticipantNear(*me, 120.0f))
+                attacker->AI()->AttackStart(target);
+            else
+                attacker->GetMotionMaster()->MovePoint(0, me->GetPositionX() + 15.0f, me->GetPositionY(), me->GetPositionZ());
+        }
+    }
+
+    void ResetRitual()
+    {
+        _summons.DespawnAll();
+        _participants.clear();
+        _imperatus.Clear();
+        _running = false;
+        _waveTimer = 0;
+        _checkTimer = 0;
+        _emptyTimer = 0;
+        _imperatusTimer = 0;
+    }
+
+    SummonList _summons;
+    GuidUnorderedSet _participants;
+    ObjectGuid _imperatus;
+    bool _running = false;
+    uint32 _waveTimer = 0;
+    uint32 _checkTimer = 0;
+    uint32 _emptyTimer = 0;
+    uint32 _imperatusTimer = 0;
+};
+
+// 244088 - Imperatus: summoned by the ritual; his aggro line.
+struct npc_quel_danas_imperatus : public ScriptedAI
+{
+    npc_quel_danas_imperatus(Creature* creature) : ScriptedAI(creature) { }
+
+    void JustEngagedWith(Unit* /*who*/) override
+    {
+        Talk(0);
+    }
+};
+
+// 252627 - Sun's Ember: a player on Light's Last Stand who steps on it is empowered (1256237, optional credit 252627).
+struct npc_quel_danas_suns_ember : public ScriptedAI
+{
+    npc_quel_danas_suns_ember(Creature* creature) : ScriptedAI(creature) { }
+
+    void MoveInLineOfSight(Unit* who) override
+    {
+        Player* player = who->ToPlayer();
+        if (!player || !player->IsAlive() || !me->IsWithinDist(player, 3.0f)
+            || player->GetQuestStatus(Quests::LightsLastStand) != QUEST_STATUS_INCOMPLETE)
+            return;
+
+        player->CastSpell(player, Spells::SunsEmberBuff, true);
+        player->KilledMonsterCredit(Quests::SunsEmberCredit);
+        me->DespawnOrUnsummon(0s, 30s);
+    }
+
+    void UpdateAI(uint32 /*diff*/) override { }
+};
+
+// scene 3641 (package 4582 'IGC SUN - The Sunwell'), played by 1227608 after Imperatus' death: its end credits 241622
+// and teleports the player to the open-world Sunwell entrance (1261257).
+class scene_quel_danas_sunwell : public SceneScript
+{
+public:
+    scene_quel_danas_sunwell() : SceneScript("scene_quel_danas_sunwell") { }
+
+    static void Finish(Player* player)
+    {
+        if (player->GetMapId() == 2858 && player->GetQuestStatus(Quests::LightsLastStand) != QUEST_STATUS_NONE
+            && !player->IsQuestRewarded(Quests::LightsLastStand))
+        {
+            TC_LOG_INFO("scripts.quel_danas", "Sunwell scene 3641 ended for {}: credit 241622, teleport to map 0", player->GetGUID().ToString());
+            player->CastSpell(player, Spells::SceneCompleteTeleport, true);
+        }
+    }
+
+    void OnSceneComplete(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override { Finish(player); }
+    void OnSceneCancel(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override { Finish(player); }
+};
 }
 
 void AddSC_quel_danas_intro()
@@ -181,4 +658,13 @@ void AddSC_quel_danas_intro()
     RegisterCreatureAI(npc_quel_danas_empowered_dragonhawk);
     RegisterSpellScript(spell_quel_danas_grappling_rope);
     new player_quel_danas_dragonhawk_cleanup();
+
+    RegisterAreaTriggerAI(at_quel_danas_light_circle);
+    RegisterSpellScript(spell_quel_danas_channel_light_scene);
+    new scene_quel_danas_behemoth_retreat();
+    new scene_quel_danas_flyaway();
+    RegisterCreatureAI(npc_quel_danas_liadrin_sunwell);
+    RegisterCreatureAI(npc_quel_danas_imperatus);
+    RegisterCreatureAI(npc_quel_danas_suns_ember);
+    new scene_quel_danas_sunwell();
 }

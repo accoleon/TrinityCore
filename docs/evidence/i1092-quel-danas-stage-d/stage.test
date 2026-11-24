@@ -1,0 +1,18 @@
+# item 1092 staging: Andra (guid 4, Human Paladin, Alliance, level 90) on the slice's client account. The template had
+# the whole line rewarded; the quests under test (86849 86850 86852 86733) are removed (moved back to never taken, not
+# completed or credited) and Wrath Unleashed 86849 is taken from Turalyon 236978 through the client's quest frame in
+# 86849.test. The prerequisites (86811, 86848 ...) stay rewarded from the template.
+wth-char Andra
+type "/wth overlay off"
+type ".cheat god on"
+type ".quest remove 86733"
+type ".quest remove 86852"
+type ".quest remove 86850"
+type ".quest remove 86849"
+sleep 1
+type ".go xyz 11391 -4385 16.4 2858"
+sleep 8
+type ".gps"
+expect 'eval return {m=select(8,GetInstanceInfo())}' 'results[0].m' == 2858
+expect 'eval return {a=C_QuestLog.IsQuestFlaggedCompleted(86811),b=C_QuestLog.IsQuestFlaggedCompleted(86848),c=C_QuestLog.IsQuestFlaggedCompleted(86849)}' 'results[0].b' == true
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86849),d=C_QuestLog.IsQuestFlaggedCompleted(86852)}' 'results[0].c' == false
