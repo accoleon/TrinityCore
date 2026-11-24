@@ -112,6 +112,8 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     Map const* const map = _source->IsInWorld() ? _source->GetMap() : nullptr;
     _filter.SetDoors(map && map->HasDoors() && map->Instanceable() ? map : nullptr, &_source->GetPhaseShift());
     _doorAround = DoorAround();
+    _plainSearched = false;
+    _plainDoor = nullptr;
 
     if (_filter.HasDoors())
     {
@@ -129,16 +131,16 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
 
     // The search met a closed door and its path does not cross one. Whether it went around a door is the plain search's
     // answer (no door cost): one more search, only for a path a bot row may be written about - a bot's own, or a creature's
-    // whose victim is a bot.
+    // whose victim is a bot. Item 1181: when BuildPolyPath already ran that plain search (PlainResearch), its answer is
+    // kept (_plainDoor: the door its corridor crosses when it did not reach; none when its corridor became the path) and
+    // the search is not run again.
     if (_filter.GetDoorMet() && !_doorCut.Cut && !(_type & PATHFIND_NOPATH))
     {
-        Unit const* const unit = _source->ToUnit();
-        Player const* const bot = BotDoorRows::AsBot(unit);
-        bool const creatureOnBot = unit && unit->ToCreature() && BotDoorRows::AsBot(unit->GetVictim());
-        if (bot || creatureOnBot)
+        Player const* const bot = BotDoorRows::AsBot(_source->ToUnit());
+        if (WritesDoorRows())
         {
             _filter.SetDoors(nullptr, nullptr);
-            if (GameObject const* door = PlainPathDoor())
+            if (GameObject const* door = _plainSearched ? _plainDoor : PlainPathDoor())
             {
                 _doorAround.DoorSpawnId = door->GetSpawnId();
                 _doorAround.DoorEntry = door->GetEntry();
@@ -170,6 +172,19 @@ GameObject const* PathGenerator::PlainPathDoor() const
     }
     if (polys[polyCount - 1] == _diag.EndPoly)
         BotPerf::CountActed(BotPerf::Id::PathDoorPlain);
+    return CorridorDoor(startPoint, endPoint, polys, polyCount);
+}
+
+bool PathGenerator::WritesDoorRows() const
+{
+    Unit const* const unit = _source->ToUnit();
+    return BotDoorRows::AsBot(unit) || (unit && unit->ToCreature() && BotDoorRows::AsBot(unit->GetVictim()));
+}
+
+GameObject const* PathGenerator::CorridorDoor(float const* startPoint, float const* endPoint, dtPolyRef const* polys, int polyCount) const
+{
+    if (polyCount < 1 || !_source->IsInWorld())
+        return nullptr;
     float points[MAX_POINT_PATH_LENGTH * VERTEX_SIZE];
     int pointCount = 0;
     if (dtStatusFailed(_navMeshQuery->findStraightPath(startPoint, endPoint, polys, polyCount, points, nullptr, nullptr, &pointCount,
@@ -184,6 +199,41 @@ GameObject const* PathGenerator::PlainPathDoor() const
             return door;
     }
     return nullptr;
+}
+
+bool PathGenerator::NeedsPlainResearch(dtStatus status, uint32 polyCount) const
+{
+    // A corridor cut to the polygon budget (DT_BUFFER_TOO_SMALL) whose search did reach the end is not partial: it is the
+    // door-cost route's first polygons, and the plain search would answer no better.
+    return _filter.HasDoors() && _filter.GetDoorMet() && (dtStatusFailed(status) || !polyCount || (status & DT_PARTIAL_RESULT));
+}
+
+bool PathGenerator::PlainResearch(dtPolyRef startPoly, dtPolyRef endPoly, float const* startPoint, float const* endPoint, dtPolyRef* polys,
+    uint32& polyCount, uint32 maxPolys, dtStatus& status)
+{
+    _plainSearched = true;
+    if (!maxPolys || maxPolys > MAX_PATH_LENGTH)
+        return false;
+    dtQueryFilter const plain = _filter;    // the base filter: the NAV_* flags, no door cost
+    dtPolyRef found[MAX_PATH_LENGTH];
+    int foundCount = 0;
+    dtStatus foundStatus;
+    {
+        BotPerf::Scope const plainScope(BotPerf::Id::PathDoorPlain);
+        foundStatus = _navMeshQuery->findPath(startPoly, endPoly, startPoint, endPoint, &plain, found, &foundCount, int(maxPolys));
+    }
+    if (dtStatusFailed(foundStatus) || foundCount < 1 || found[foundCount - 1] != endPoly)
+    {
+        // The door-cost corridor stays; whether it went around a door is this plain corridor's answer (PlainPathDoor).
+        if (dtStatusSucceed(foundStatus) && foundCount > 0 && WritesDoorRows())
+            _plainDoor = CorridorDoor(startPoint, endPoint, found, foundCount);
+        return false;
+    }
+    BotPerf::CountActed(BotPerf::Id::PathDoorPlain);
+    memcpy(polys, found, foundCount * sizeof(dtPolyRef));
+    polyCount = uint32(foundCount);
+    status = foundStatus;
+    return true;
 }
 
 float PathDoorFilter::getCost(float const* pa, float const* pb,
@@ -645,6 +695,10 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
             if (_filter.HasDoors() && (dtResult & DT_OUT_OF_NODES))
                 BotPerf::CountCall(BotPerf::Id::PathDoorOutOfNodes,
                     !suffixPolyLength || _pathPolyRefs[prefixPolyLength - 1 + suffixPolyLength - 1] != endPoly);
+            // Item 1181: a partial door-cost suffix that met a closed door is searched again without the door cost.
+            if (NeedsPlainResearch(dtResult, suffixPolyLength))
+                PlainResearch(suffixStartPoly, endPoly, suffixEndPoint, endPoint, _pathPolyRefs + prefixPolyLength - 1, suffixPolyLength,
+                    MAX_PATH_LENGTH - prefixPolyLength, dtResult);
         }
 
         if (!suffixPolyLength || dtStatusFailed(dtResult))
@@ -755,6 +809,9 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
             // Item 1181: a door-cost search that ran out of nodes (BotPerf path_door_out_of_nodes; acted = short of the end).
             if (_filter.HasDoors() && (dtResult & DT_OUT_OF_NODES))
                 BotPerf::CountCall(BotPerf::Id::PathDoorOutOfNodes, !_polyLength || _pathPolyRefs[_polyLength - 1] != endPoly);
+            // Item 1181: a partial door-cost corridor that met a closed door is searched again without the door cost.
+            if (NeedsPlainResearch(dtResult, _polyLength))
+                PlainResearch(startPoly, endPoly, startPoint, endPoint, _pathPolyRefs, _polyLength, MAX_PATH_LENGTH, dtResult);
         }
 
         if (!_polyLength || dtStatusFailed(dtResult))
