@@ -10,11 +10,11 @@ for n in "$@"; do
   bo_c=$(q "select count(*) from event where guid=$g and feature='approach' and type='back_off' and json_extract(payload,'$.in_combat')=1")
   bo_n=$(q "select count(*) from event where guid=$g and feature='approach' and type='back_off' and coalesce(json_extract(payload,'$.in_combat'),0)=0")
   gos=$(q "select group_concat(json_extract(payload,'$.entry')||':ic='||json_extract(payload,'$.in_combat'),' ') from event where guid=$g and feature='approach' and type='go'")
-  forced=$(q "select count(*) from event where guid=$g and subsystem='Debug' and payload like '%28577%' and feature like '%enemy%'")
+  forced=$(q "select count(*) from event where guid=$g and feature='test' and type='enemycast'")
   kh=$(q "select count(*) from event where guid=$g and subsystem='Combat' and feature='damage' and type='taken' and json_extract(payload,'$.source_entry')=28683")
   ka=$(q "select count(*) from event where guid=$g and subsystem='Combat' and feature='target' and type='attack' and json_extract(payload,'$.entry')=28683")
-  ride=$(q "select group_concat(json_extract(payload,'$.result'),',') from event where guid=$g and feature='interact' and type='ride'")
+  ride=$(q "select count(*) from event where guid=$g and feature='interact' and type='ride' and json_extract(payload,'$.result')='seated' and json_extract(payload,'$.quest')=12680")
   done12680=$(q "select count(*) from event where guid=$g and subsystem='Guide' and feature='step' and type='done' and json_extract(payload,'$.zygor_step')=32")
-  deaths=$(q "select count(*) from event where guid=$g and feature='death'")
-  echo "$n guid=$g holds=$holds [$eliteholds] back_off(in_combat)=$bo_c back_off(out)=$bo_n go=[$gos] kitrik_hits=$kh kitrik_attack=$ka ride=[$ride] step32_done=$done12680 deaths=$deaths"
+  deaths=$(q "select count(*) from event where guid=$g and feature='death' and type='died'")
+  echo "$n guid=$g holds=$holds [$eliteholds] back_off(in_combat)=$bo_c back_off(out)=$bo_n go=[$gos] kitrik_hits=$kh kitrik_attack=$ka forced=$forced seated_12680=$ride step32_done=$done12680 deaths=$deaths"
 done
