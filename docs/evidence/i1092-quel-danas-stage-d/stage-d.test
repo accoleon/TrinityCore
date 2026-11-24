@@ -1,0 +1,94 @@
+# item 1092 client acceptance: Andra (guid 4, Human Paladin, Alliance, level 90) plays stage D after stage.test (the
+# quests under test removed, at the Sun's Reach Sanctum). Every quest step is the client's own: a quest giver or gossip
+# NPC is targeted with /target and used with the INTERACTTARGET key (bound to F11 here), the quest frame and gossip are
+# answered through the client's quest/gossip API, the extra action button with /click ExtraActionButton1, the Void
+# forces and Imperatus are fought with the paladin's own abilities typed as /cast, and the portals are right-clicked at
+# a pixel whose GameTooltip names them. Travel between the quest points is .go xyz (staging); the scenes and the exit
+# teleports are the server's.
+wth-char Andra
+type "/wth overlay off"
+expect 'eval return {b=GetBindingKey("INTERACTTARGET")}' 'results[0].b' == 'F11'
+# ---- 86849 Wrath Unleashed: accept from Turalyon 236978
+type ".go xyz 11388.0 -4385.61 16.33 2858 0"
+sleep 4
+type "/target High Exarch Turalyon"
+key F11
+sleep 2
+expect 'eval return {q=GetQuestID(),d=QuestFrameDetailPanel:IsShown()}' 'results[0].q' == 86849
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect questlog '[questID=86849].objectives[0].finished' == false
+# Turalyon 237255 at the harbor: gossip 133285 (Aid Turalyon); the character stands in the circle of light
+type ".go xyz 11724.0 -4396.0 8.6 2858 0.4"
+sleep 5
+type "/target High Exarch Turalyon"
+expect target name == 'High Exarch Turalyon'
+key F11
+sleep 2
+expect 'eval local o=C_GossipInfo.GetOptions() return {id=o[1] and o[1].gossipOptionID}' 'results[0].id' == 133285
+expect 'eval C_GossipInfo.SelectOption(133285) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect questlog '[questID=86849].objectives[0].finished' == true
+expect questlog '[questID=86849].objectives[1].finished' == false
+# the circle's override 1243706: the extra action button holds Channel Light 1243718
+sleep 1
+expect 'eval local t,id=GetActionInfo(ExtraActionButton1.action) return {id=id,s=ExtraActionBarFrame:IsShown()}' 'results[0].id' == 1243718
+expect 'eval return {s=ExtraActionBarFrame:IsShown()}' 'results[0].s' == true
+type "/click ExtraActionButton1"
+sleep 3
+expect questlog '[questID=86849].objectives[1].finished' == true
+# 4 s into the channel the Behemoth retreat (scene 3634) plays; its end drives Vorasius back
+wait-log 'Behemoth retreat scene 3634 ended for Player-1-00000004' 1 180
+sleep 1
+expect questlog '[questID=86849].objectives[2].finished' == true
+expect questlog '[questID=86849].isComplete' == true
+expect 'eval return {s=ExtraActionBarFrame:IsShown()}' 'results[0].s' == false
+# turn in at Liadrin 237277, take Broken Sun 86850
+type ".go xyz 11717.9 -4400.28 8.6 2858 0"
+sleep 4
+type "/target Lady Liadrin"
+key F11
+sleep 2
+expect 'eval return {q=GetQuestID(),r=QuestFrameRewardPanel:IsShown()}' 'results[0].q' == 86849
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {c=C_QuestLog.IsQuestFlaggedCompleted(86849)}' 'results[0].c' == true
+key F11
+sleep 2
+expect 'eval return {q=GetQuestID(),d=QuestFrameDetailPanel:IsShown()}' 'results[0].q' == 86850
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+# ---- 86850 Broken Sun: the Empowered Dragonhawk 237388 (spellclick 1240327: scene 3704 + credit 237388)
+type ".go xyz 11613.6 -4206.0 19.19 2858 1.2"
+sleep 4
+type "/target Empowered Dragonhawk"
+expect target name == 'Empowered Dragonhawk'
+key F11
+sleep 3
+expect questlog '[questID=86850].objectives[0].finished' == true
+wait-log 'Flyaway scene 3704 ended for Player-1-00000004' 1 180
+sleep 6
+expect questlog '[questID=86850].isComplete' == true
+expect 'eval local x,y=UnitPosition("player") return {x=math.floor(x),y=math.floor(y),m=select(8,GetInstanceInfo())}' 'results[0].x' == 10779
+expect 'eval local x,y=UnitPosition("player") return {x=math.floor(x),y=math.floor(y),m=select(8,GetInstanceInfo())}' 'results[0].m' == 2858
+# Liadrin 237278 at the Sunwell (phase 26781): turn in 86850, take Light's Last Stand 86852, start the ritual
+type ".go xyz 10897.6 -4620.6 37.67 2858 0"
+sleep 4
+type "/target Lady Liadrin"
+key F11
+sleep 2
+expect 'eval return {q=GetQuestID(),r=QuestFrameRewardPanel:IsShown()}' 'results[0].q' == 86850
+expect 'eval GetQuestReward(1) return {ok=true}' 'results[0].ok' == true
+sleep 2
+key F11
+sleep 2
+expect 'eval return {q=GetQuestID(),d=QuestFrameDetailPanel:IsShown()}' 'results[0].q' == 86852
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+key F11
+sleep 2
+expect 'eval local o=C_GossipInfo.GetOptions() return {id=o[1] and o[1].gossipOptionID}' 'results[0].id' == 132924
+expect 'eval C_GossipInfo.SelectOption(132924) return {ok=true}' 'results[0].ok' == true
+assert-log 'Sunwell ritual: Player-1-00000004 joins' >= 1
+expect questlog '[questID=86852].objectives[0].finished' == true
+expect 'eval return {p=GetQuestProgressBarPercent(86852)}' 'results[0].p' == 0
