@@ -1829,6 +1829,16 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
         return true;
     }
 
+    {
+        ObjectGuid holder;
+        if (IsAccountInUse(gameAccountId, guid, holder))
+        {
+            BotEvent("Pool", "login", "refused").Guid(guid).By(by).Str("reason", "account_in_use").UInt("account", gameAccountId)
+                .Str("holder", holder.ToString()).Emit();
+            return false;
+        }
+    }
+
     std::string gameAccountName;
     if (!AccountMgr::GetName(gameAccountId, gameAccountName))
     {
@@ -1965,6 +1975,23 @@ bool BotMgr::LoginBotByName(std::string const& name, std::string& error)
     {
         error = Trinity::StringFormat("Could not resolve the Battle.net email for character '{}'.", entry->Name);
         return false;
+    }
+
+    {
+        ObjectGuid holder;
+        if (IsAccountInUse(gameAccountId, entry->Guid, holder))
+        {
+            std::string holderName;
+            if (!holder.IsEmpty() && sCharacterCache->GetCharacterNameByGuid(holder, holderName))
+                error = Trinity::StringFormat("Character '{}' shares game account {} with '{}', which is online; log it out first.",
+                    entry->Name, gameAccountId, holderName);
+            else
+                error = Trinity::StringFormat("Character '{}' shares game account {} with a session that is online; log it out first.",
+                    entry->Name, gameAccountId);
+            BotEvent("Pool", "login", "refused").Guid(entry->Guid).By("gm").Str("reason", "account_in_use").UInt("account", gameAccountId)
+                .Str("holder", holder.ToString()).Emit();
+            return false;
+        }
     }
 
     // `.bots login` is how an operator adds a bot to the pool: the character
@@ -2790,6 +2817,43 @@ bool BotMgr::IsBotLoggedIn(ObjectGuid guid) const
 {
     auto itr = _botSessions.find(guid);
     return itr != _botSessions.end() && itr->second->GetPlayer() != nullptr;
+}
+
+bool BotMgr::IsAccountInUse(uint32 gameAccountId, ObjectGuid except, ObjectGuid& holder) const
+{
+    holder = ObjectGuid::Empty;
+
+    // Covers a session still in World's add queue, not yet in World::m_sessions.
+    for (auto const& [guid, session] : _botSessions)
+    {
+        if (guid != except && session->GetAccountId() == gameAccountId)
+        {
+            holder = guid;
+            return true;
+        }
+    }
+
+    WorldSession* other = sWorld->FindSession(gameAccountId);
+    if (!other)
+        return false;
+
+    // A bot session already logged out through LogoutBot is safe for World::AddSession_ to delete.
+    return !(other->IsBotSession() && other->IsBotLogoutRequested() && !other->PlayerLoading());
+}
+
+void BotMgr::ReleaseSessionForAccount(WorldSession* old, char const* by)
+{
+    if (!old || !old->IsBotSession() || old->IsBotLogoutRequested() || old->PlayerLoading())
+        return;
+
+    for (auto const& [guid, session] : _botSessions)
+    {
+        if (session == old)
+        {
+            LogoutBot(guid, "account_login", by);
+            return;
+        }
+    }
 }
 
 bool BotMgr::GetBotLocation(std::string const& name, BotLocation& location, std::string& error)

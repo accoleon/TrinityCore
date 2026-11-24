@@ -622,6 +622,24 @@ bool BotPoolMgr::AttemptLogin(BotRosterEntry const& entry)
     }
 
     LoginState& state = _logins[entry.Guid];
+
+    // A game account holds one session in World: a character whose account-mate is online waits, it
+    // has not failed.
+    ObjectGuid holder;
+    if (sBotMgr->IsAccountInUse(entry.GameAccountId, entry.Guid, holder))
+    {
+        state.Pending = false;
+        state.RetryIn = LOGIN_RETRY_MS;
+        if (!state.Deferred || state.DeferredHolder != holder)
+            BotEvent("Pool", "login", "deferred").Guid(entry.Guid).By("framework").Str("reason", "account_in_use")
+                .UInt("account", entry.GameAccountId).Str("holder", holder.ToString()).Emit();
+        state.Deferred = true;
+        state.DeferredHolder = holder;
+        return false;
+    }
+    state.Deferred = false;
+    state.DeferredHolder = ObjectGuid::Empty;
+
     state.Pending = true;
     state.PendingIn = LOGIN_GRACE_MS;
 
