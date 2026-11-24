@@ -17,6 +17,7 @@
 
 #include "PathGenerator.h"
 #include "BotEventLog.h"
+#include "BotPerf.h"
 #include "Creature.h"
 #include "DetourCommon.h"
 #include "DetourNavMeshQuery.h"
@@ -112,7 +113,18 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     _filter.SetDoors(map && map->HasDoors() && map->Instanceable() ? map : nullptr, &_source->GetPhaseShift());
     _doorAround = DoorAround();
 
-    BuildPolyPath(start, dest);
+    if (_filter.HasDoors())
+    {
+        // Item 1181: the door-cost search's time (BotPerf path_door_search; acted = it met a closed door).
+        {
+            BotPerf::Scope const doorSearchScope(BotPerf::Id::PathDoorSearch);
+            BuildPolyPath(start, dest);
+        }
+        if (_filter.GetDoorMet())
+            BotPerf::CountActed(BotPerf::Id::PathDoorSearch);
+    }
+    else
+        BuildPolyPath(start, dest);
     CutAtClosedDoor();
 
     // The search met a closed door and its path does not cross one. Whether it went around a door is the plain search's
@@ -149,9 +161,15 @@ GameObject const* PathGenerator::PlainPathDoor() const
     float const endPoint[VERTEX_SIZE] = { _endPosition.y, _endPosition.z, _endPosition.x };
     dtPolyRef polys[MAX_PATH_LENGTH];
     int polyCount = 0;
-    if (dtStatusFailed(_navMeshQuery->findPath(_diag.StartPoly, _diag.EndPoly, startPoint, endPoint, &plain, polys, &polyCount, MAX_PATH_LENGTH))
-        || polyCount < 1)
-        return nullptr;
+    {
+        // Item 1181: the plain re-search's time (BotPerf path_door_plain; acted = it reached the end polygon).
+        BotPerf::Scope const plainScope(BotPerf::Id::PathDoorPlain);
+        if (dtStatusFailed(_navMeshQuery->findPath(_diag.StartPoly, _diag.EndPoly, startPoint, endPoint, &plain, polys, &polyCount, MAX_PATH_LENGTH))
+            || polyCount < 1)
+            return nullptr;
+    }
+    if (polys[polyCount - 1] == _diag.EndPoly)
+        BotPerf::CountActed(BotPerf::Id::PathDoorPlain);
     float points[MAX_POINT_PATH_LENGTH * VERTEX_SIZE];
     int pointCount = 0;
     if (dtStatusFailed(_navMeshQuery->findStraightPath(startPoint, endPoint, polys, polyCount, points, nullptr, nullptr, &pointCount,
@@ -190,8 +208,15 @@ float PathDoorFilter::getCost(float const* pa, float const* pb,
         a -= reach;
         b += reach;
     }
-    if (GameObject const* door = _map->GetClosedDoorOnSegment(*_phaseShift, a, b))
+    GameObject const* door;
     {
+        // Item 1181: one search step's door ray (BotPerf path_door_ray; acted = a closed door was hit).
+        BotPerf::Scope const rayScope(BotPerf::Id::PathDoorRay);
+        door = _map->GetClosedDoorOnSegment(*_phaseShift, a, b);
+    }
+    if (door)
+    {
+        BotPerf::CountActed(BotPerf::Id::PathDoorRay);
         _doorMet = door;
         return cost + DOOR_CROSSING_COST;
     }
@@ -616,6 +641,10 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
                             _pathPolyRefs + prefixPolyLength - 1,    // [out] path
                             (int*)&suffixPolyLength,
                             MAX_PATH_LENGTH - prefixPolyLength);   // max number of polygons in output path
+            // Item 1181: a door-cost search that ran out of nodes (BotPerf path_door_out_of_nodes; acted = short of the end).
+            if (_filter.HasDoors() && (dtResult & DT_OUT_OF_NODES))
+                BotPerf::CountCall(BotPerf::Id::PathDoorOutOfNodes,
+                    !suffixPolyLength || _pathPolyRefs[prefixPolyLength - 1 + suffixPolyLength - 1] != endPoly);
         }
 
         if (!suffixPolyLength || dtStatusFailed(dtResult))
@@ -723,6 +752,9 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
                             _pathPolyRefs,     // [out] path
                             (int*)&_polyLength,
                             MAX_PATH_LENGTH);   // max number of polygons in output path
+            // Item 1181: a door-cost search that ran out of nodes (BotPerf path_door_out_of_nodes; acted = short of the end).
+            if (_filter.HasDoors() && (dtResult & DT_OUT_OF_NODES))
+                BotPerf::CountCall(BotPerf::Id::PathDoorOutOfNodes, !_polyLength || _pathPolyRefs[_polyLength - 1] != endPoly);
         }
 
         if (!_polyLength || dtStatusFailed(dtResult))

@@ -68,6 +68,10 @@ char const* Name(Id id)
         case Id::KeepOnSurface:         return "keep_on_surface";
         case Id::SurfacePath:           return "surface_path";
         case Id::GroundSnap:            return "ground_snap";
+        case Id::PathDoorSearch:        return "path_door_search";
+        case Id::PathDoorRay:           return "path_door_ray";
+        case Id::PathDoorPlain:         return "path_door_plain";
+        case Id::PathDoorOutOfNodes:    return "path_door_out_of_nodes";
         case Id::COUNT:                 break;
     }
     return "unknown";

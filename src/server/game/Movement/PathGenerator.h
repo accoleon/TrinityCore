@@ -50,6 +50,8 @@ public:
     void SetDoors(Map const* map, PhaseShift const* phaseShift) { _map = map; _phaseShift = phaseShift; _doorMet = nullptr; }
     // The last closed door a step of the search crossed (valid until the map changes it).
     GameObject const* GetDoorMet() const { return _doorMet; }
+    // Whether the search pays for closed doors (SetDoors was given a map).
+    bool HasDoors() const { return _map != nullptr; }
 
 private:
     Map const* _map = nullptr;
