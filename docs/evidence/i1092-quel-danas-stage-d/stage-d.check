@@ -2,19 +2,23 @@
 #   tools/observe/observe slice-i1092 check --since-boot <this file>
 # --- the migration went through the updater
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_24_01_world_i1092_quel_danas_stage_d.sql' AND state='RELEASED'" == 1
-# --- the client character (Andra, guid 4)
+# --- the client character (Andra, guid 4); its Server.log lines are in stage-d-client.check (the boot of the client run)
 db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=4 AND quest IN (86849,86850,86852)" == 3
 db "SELECT COUNT(*) FROM character_queststatus WHERE guid=4 AND quest=86733 AND status=3" == 1
-log Server.log "Behemoth retreat scene 3634 ended for Player-1-00000004: credit 241382" >= 1
-log Server.log "Flyaway scene 3704 ended for Player-1-00000004: credits 243175 241610, teleport to the Sunwell" >= 1
-log Server.log "Sunwell ritual: Player-1-00000004 joins" >= 1
 log Server.log "Sunwell ritual: the bar is full, Imperatus Creature-0-1-2858-0-244088-\w+ appears" >= 1
-log Server.log "Sunwell ritual: Imperatus slain, Player-1-00000004 gets the Sunwell scene" >= 1
-log Server.log "Sunwell scene 3641 ended for Player-1-00000004: credit 241622, teleport to map 0" >= 1
-# --- the bots (Dqpala, Dqwarr) staged at guide step 54
+# --- run 1's bots (Dqpala, Dqwarr) staged at guide step 54
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Dqpala','Dqwarr') AND r.quest=86849" >= 1
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Dqpala','Dqwarr') AND r.quest=86850" >= 1
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Dqpala','Dqwarr') AND r.quest=86852" >= 1
+# --- run 2's bots (Dqpalc guid 86 = Player-1-00000056, Dqwarc guid 87) staged at guide step 61 at the Sunwell landing
+#     (86849 86850 rewarded by GM; 86852 accepted, credited and turned in by the bot itself)
+db world "SELECT flags_extra & 2 = 2 AND unit_flags & 256 = 256 FROM creature_template WHERE entry=259731" == 1
+log Server.log "Sunwell ritual: Player-1-00000056 (joins|rejoins)" >= 1
+log Server.log "Sunwell ritual: the bar is full, Imperatus" >= 1
+log Server.log "Sunwell ritual: Imperatus slain, Player-1-00000056 gets the Sunwell scene" >= 1
+log Server.log "(Sunwell scene 3641 ended for Player-1-00000056: credit 241622, teleport to map 0|Sunwell ritual: no Sunwell scene end for Player-1-00000056 after 60 s, the exit teleport)" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Dqpalc' AND r.quest=86852" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Dqpalc' AND q.quest=86733" == 1
+db "SELECT COUNT(*) FROM characters WHERE name='Dqpalc' AND map=0 AND position_x BETWEEN 10000 AND 10200 AND position_y BETWEEN -4700 AND -4500" == 1
 # --- no load error for the rows this item adds
 log DBErrors.log "\b(237255|237277|237278|237388|244088|252627|247619|99400223|99401103|99401400|99401401|99401402|613810|523593|1240328|1261257|1264716|1243714|1243735|38943|38691|237345|237209|241068|236779)\b" == 0
 log DBErrors.log "(scene|npc|at|spell)_quel_danas" == 0

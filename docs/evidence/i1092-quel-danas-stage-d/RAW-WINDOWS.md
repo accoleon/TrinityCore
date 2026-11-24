@@ -14,3 +14,14 @@
 | stage-d-20261124T092855Z.wth.log | d4f9e36056fd82b0b110b58b83e25ba7 | stage-d.test run (86849, 86850, 86852 taken; failed at a wait-log armed after its line) |
 | stage-d-exit-20261124T095034Z.wth.log | 8b173f0681d47cfcfc3d3fd53d4025a3 | stage-d-exit.test run, exit 0 |
 | stage-d-sunwell-20261124T093930Z.wth.log | afa13f3fe2ef043420a0b3af8598e8d4 | stage-d-sunwell.test run (failed at the turn-in press, client still in combat) |
+
+## run 2
+
+| file | md5 | what |
+|---|---|---|
+| run2-bots-events.sqlite | bf9fc9fbbcacf8d0eb6216e6745d9f57 | bot telemetry (runs 1-12 of this slice): floor diag, Dqpalc/Dqwarc run |
+| run2-Server-final-boot.log | 7185d3050901887d5ba5a062318c881c | Server.log of the boot of the bot acceptance (c1ef1c5da1) |
+| run2-Server.log.2026-11-24_15-07-31 | ccf8879a07c18b7e0fbace06fcd88bbd | Server.log of an earlier run-2 boot |
+| run2-Server.log.2026-11-24_15-10-30 | be5567c093565950d89cc134f54de697 | Server.log of an earlier run-2 boot |
+| run2-Server.log.2026-11-24_15-16-33 | 8915f9f45c45ff7d901e2d3c02e6d12c | Server.log of an earlier run-2 boot |
+| run2-Server.log.2026-11-24_15-21-36 | 3427dc3dd87e7316be9fd2b059ebf0fa | Server.log of an earlier run-2 boot |

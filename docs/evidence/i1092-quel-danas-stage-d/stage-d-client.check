@@ -1,0 +1,8 @@
+# item 1092 client acceptance, Server.log lines: run in the boot that ran stage-d.test and stage-d-sunwell.test
+#   (run 1; that boot's Server.log is archived, RAW-WINDOWS.md)
+#   tools/observe/observe slice-i1092 check --since-boot <this file>
+log Server.log "Behemoth retreat scene 3634 ended for Player-1-00000004: credit 241382" >= 1
+log Server.log "Flyaway scene 3704 ended for Player-1-00000004: credits 243175 241610, teleport to the Sunwell" >= 1
+log Server.log "Sunwell ritual: Player-1-00000004 joins" >= 1
+log Server.log "Sunwell ritual: Imperatus slain, Player-1-00000004 gets the Sunwell scene" >= 1
+log Server.log "Sunwell scene 3641 ended for Player-1-00000004: credit 241622, teleport to map 0" >= 1

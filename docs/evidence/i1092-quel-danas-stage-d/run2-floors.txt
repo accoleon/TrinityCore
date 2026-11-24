@@ -1,0 +1,114 @@
+# item 1092 run 2: '.bots guide floor <bot> <order> Midnight Intro & Campaign (Story Only)' per step, Dqwarc teleported to each spot
+# before = binary fab1053f3b (rule 1 walkable), after = 9da1f74cf6 (PreferTargetFloor, rule named-target)
+
+## before-landing
+Bot 'Dqwarr' teleported from (10779.6, -4589.0) map 2858 to (10779.6, -4589.0, 35.4) map 2858 (the given coordinates).
+[55] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[55]   index 93 step_id 156453 action 10 force_walk 0: resolved (11726.90, -4393.98, 8.60) rule snap
+[56] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[56]   index 94 step_id 156454 action 8 force_walk 0: resolved (11724.56, -4398.29, 8.52) rule ground
+[57] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[57]   index 95 step_id 156455 action 8 force_walk 0: resolved (11724.56, -4398.29, 8.52) rule ground
+[58] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[58]   index 96 step_id 156456 action 10 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[58]   index 97 step_id 156457 action 3 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[58]   index 98 step_id 156458 action 2 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[59] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[59]   index 99 step_id 156459 action 10 force_walk 0: resolved (11616.10, -4203.24, 19.19) rule snap
+[61] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[61]   index 101 step_id 156461 action 10 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[61]   index 102 step_id 156462 action 3 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[61]   index 103 step_id 156463 action 2 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[62] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[62]   index 104 step_id 156464 action 10 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[62]   index 105 step_id 156465 action 10 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[63] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[63]   index 106 step_id 156466 action 4 force_walk 0: resolved (11000.97, -4615.38, 34.01) rule walkable
+[64] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[64]   index 107 step_id 156467 action 4 force_walk 0: resolved (11080.61, -4617.99, 34.12) rule walkable
+
+## before-harbor
+Bot 'Dqwarr' teleported from (10779.6, -4589.0) map 2858 to (11391.0, -4385.0, 16.4) map 2858 (the given coordinates).
+[55] Bot 'Dqwarr' at (11391.0, -4385.0, 16.4) map 2858 flying 0 in_air 0:
+[55]   index 93 step_id 156453 action 10 force_walk 0: resolved (11726.90, -4393.98, 8.60) rule snap
+[56] Bot 'Dqwarr' at (11391.0, -4385.0, 16.4) map 2858 flying 0 in_air 0:
+[56]   index 94 step_id 156454 action 8 force_walk 0: resolved (11724.56, -4398.29, 8.52) rule ground
+[57] Bot 'Dqwarr' at (11391.0, -4385.0, 16.4) map 2858 flying 0 in_air 0:
+[57]   index 95 step_id 156455 action 8 force_walk 0: resolved (11724.56, -4398.29, 8.52) rule ground
+[58] Bot 'Dqwarr' at (11391.0, -4385.0, 16.4) map 2858 flying 0 in_air 0:
+[58]   index 96 step_id 156456 action 10 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[58]   index 97 step_id 156457 action 3 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[58]   index 98 step_id 156458 action 2 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[59] Bot 'Dqwarr' at (11391.0, -4385.0, 16.2) map 2858 flying 0 in_air 0:
+[59]   index 99 step_id 156459 action 10 force_walk 0: resolved (11616.10, -4203.24, 19.19) rule snap
+[61] Bot 'Dqwarr' at (11391.0, -4385.0, 16.2) map 2858 flying 0 in_air 0:
+[61]   index 101 step_id 156461 action 10 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[61]   index 102 step_id 156462 action 3 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[61]   index 103 step_id 156463 action 2 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[62] Bot 'Dqwarr' at (11391.0, -4385.0, 16.2) map 2858 flying 0 in_air 0:
+[62]   index 104 step_id 156464 action 10 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[62]   index 105 step_id 156465 action 10 force_walk 0: resolved (10900.44, -4620.59, 21.33) rule walkable
+[63] Bot 'Dqwarr' at (11391.0, -4385.0, 16.2) map 2858 flying 0 in_air 0:
+[63]   index 106 step_id 156466 action 4 force_walk 0: resolved (11000.97, -4615.38, 21.25) rule walkable
+[64] Bot 'Dqwarr' at (11391.0, -4385.0, 16.2) map 2858 flying 0 in_air 0:
+[64]   index 107 step_id 156467 action 4 force_walk 0: resolved (11080.61, -4617.99, 24.68) rule walkable
+
+## after-landing
+Bot 'Dqwarr' teleported from (11396.1, -4384.2) map 2858 to (10779.6, -4589.0, 35.4) map 2858 (the given coordinates).
+[55] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[55]   index 93 step_id 156453 action 10 force_walk 0: resolved (11726.90, -4393.98, 8.60) rule snap
+[56] Bot 'Dqwarr' at (10779.6, -4589.0, 35.4) map 2858 flying 0 in_air 0:
+[56]   index 94 step_id 156454 action 8 force_walk 0: resolved (11724.56, -4398.29, 8.52) rule ground
+[57] Bot 'Dqwarr' at (10781.1, -4590.0, 35.4) map 2858 flying 0 in_air 0:
+[57]   index 95 step_id 156455 action 8 force_walk 0: resolved (11724.56, -4398.29, 8.52) rule ground
+[58] Bot 'Dqwarr' at (10781.1, -4590.0, 35.4) map 2858 flying 0 in_air 0:
+[58]   index 96 step_id 156456 action 10 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[58]   index 97 step_id 156457 action 3 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[58]   index 98 step_id 156458 action 2 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[59] Bot 'Dqwarr' at (10797.1, -4593.1, 35.4) map 2858 flying 0 in_air 0:
+[59]   index 99 step_id 156459 action 10 force_walk 0: resolved (11616.10, -4203.24, 19.19) rule snap
+[61] Bot 'Dqwarr' at (10813.5, -4596.4, 36.7) map 2858 flying 0 in_air 0:
+[61]   index 101 step_id 156461 action 10 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[61]   index 102 step_id 156462 action 3 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[61]   index 103 step_id 156463 action 2 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[62] Bot 'Dqwarr' at (10830.0, -4599.7, 36.7) map 2858 flying 0 in_air 0:
+[62]   index 104 step_id 156464 action 10 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[62]   index 105 step_id 156465 action 10 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[63] Bot 'Dqwarr' at (10838.6, -4601.4, 36.8) map 2858 flying 0 in_air 0:
+[63]   index 106 step_id 156466 action 4 force_walk 0: resolved (11000.97, -4615.38, 34.01) rule walkable
+[64] Bot 'Dqwarr' at (10847.3, -4603.2, 36.7) map 2858 flying 0 in_air 0:
+[64]   index 107 step_id 156467 action 4 force_walk 0: resolved (11080.61, -4617.99, 34.12) rule walkable
+
+## after-harbor
+Bot 'Dqwarr' teleported from (10855.9, -4604.9) map 2858 to (11391.0, -4385.0, 16.4) map 2858 (the given coordinates).
+[55] Bot 'Dqwarr' at (11389.1, -4387.4, 16.2) map 2858 flying 0 in_air 0:
+[55]   index 93 step_id 156453 action 10 force_walk 0: resolved (11726.90, -4393.98, 8.60) rule snap
+[56] Bot 'Dqwarr' at (11389.1, -4387.4, 16.2) map 2858 flying 0 in_air 0:
+[56]   index 94 step_id 156454 action 8 force_walk 0: resolved (11724.56, -4398.29, 8.52) rule ground
+[57] Bot 'Dqwarr' at (11389.1, -4387.4, 16.2) map 2858 flying 0 in_air 0:
+[57]   index 95 step_id 156455 action 8 force_walk 0: resolved (11724.56, -4398.29, 8.52) rule ground
+[58] Bot 'Dqwarr' at (11393.4, -4392.8, 16.2) map 2858 flying 0 in_air 0:
+[58]   index 96 step_id 156456 action 10 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[58]   index 97 step_id 156457 action 3 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[58]   index 98 step_id 156458 action 2 force_walk 0: resolved (11720.90, -4400.28, 8.59) rule snap
+[59] Bot 'Dqwarr' at (11398.8, -4399.7, 16.2) map 2858 flying 0 in_air 0:
+[59]   index 99 step_id 156459 action 10 force_walk 0: resolved (11616.10, -4203.24, 19.19) rule snap
+[61] Bot 'Dqwarr' at (11400.5, -4403.9, 16.2) map 2858 flying 0 in_air 0:
+[61]   index 101 step_id 156461 action 10 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[61]   index 102 step_id 156462 action 3 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[61]   index 103 step_id 156463 action 2 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[62] Bot 'Dqwarr' at (11392.2, -4401.1, 16.2) map 2858 flying 0 in_air 0:
+[62]   index 104 step_id 156464 action 10 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[62]   index 105 step_id 156465 action 10 force_walk 0: resolved (10900.44, -4620.59, 37.59) rule named-target
+[63] Bot 'Dqwarr' at (11383.9, -4398.4, 16.2) map 2858 flying 0 in_air 0:
+[63]   index 106 step_id 156466 action 4 force_walk 0: resolved (11000.97, -4615.38, 21.25) rule walkable
+[64] Bot 'Dqwarr' at (11375.5, -4395.6, 16.2) map 2858 flying 0 in_air 0:
+[64]   index 107 step_id 156467 action 4 force_walk 0: resolved (11080.61, -4617.99, 24.68) rule walkable
+
+## the floor diag (Bot.Questing.Debug = 1) from the landing before the fix, Guide.step.floor event 14632 (run 8)
+{"zygor_step":62,"step_id":156465,"quest":86852,"x":10900.439453125,"y":-4620.5908203125,"uimap":2566,"from_x":10779.599609375,"from_y":-4589,"from_z":35.400001525878906,"origin_found":true,"origin_projected":true,"origin_x":10842.390625,"origin_y":-4605.4150390625,"origin_z":33.009437561035156,"flying":false,"floors":"z 186.38 ui 2537^ mesh 0 path 8 len 165.2 end_off 0.0; z 76.07 ui 2566* mesh 0 path 132 len 63.5 end_off 54.9; z 37.59 ui 2566* mesh 1 path 4 len 63.5 end_off 16.4; z 21.33 ui 2566* mesh 1 path 1 len 62.6 end_off 0.0","rule":"walkable","z":21.329591751098633}
+
+## the same step from the landing after the fix, event 19439 (run 10) and the walk it planned, 19441/19443
+{"zygor_step":61,"step_id":156463,"quest":86852,"x":10900.439453125,"y":-4620.5908203125,"uimap":2566,"from_x":10779.599609375,"from_y":-4589,"from_z":35.400001525878906,"origin_found":true,"origin_projected":true,"origin_x":10842.390625,"origin_y":-4605.4150390625,"origin_z":33.009437561035156,"flying":false,"floors":"z 186.38 ui 2537^ mesh 0 path 8 len 165.2 end_off 0.0; z 76.07 ui 2566* mesh 0 path 132 len 63.5 end_off 54.9; z 37.59 ui 2566* mesh 1 path 4 len 63.5 end_off 16.4; z 21.33 ui 2566* mesh 1 path 1 len 62.6 end_off 0.0","rule":"named-target","z":37.5870361328125}
+{"from_map":2858,"from_x":10779.599609375,"from_y":-4589,"from_z":35.400001525878906,"from_uimap":2432,"to_map":2858,"to_x":10900.439453125,"to_y":-4620.5908203125,"to_z":37.5870361328125,"to_uimap":2566,"found":true,"hops":1,"expanded":2,"ms":0,"us":203,"links":5,"cost_s":21.411592483520508}
+{"trip_no":2,"hop":1,"hops":1,"kind":"walk","edge_id":0,"title":"walk","cost_s":21.411592483520508,"dst_x":10900.439453125,"dst_y":-4620.5908203125,"z_given":37.5870361328125,"z_used":37.5870361328125,"z_source":"given","d2":124.90095520019531,"bot_z":35.400001525878906}
