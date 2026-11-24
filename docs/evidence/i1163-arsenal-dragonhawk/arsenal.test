@@ -1,0 +1,288 @@
+# item 1163 (a), Light's Arsenal 86848: Andra (level 80, Alliance; stage.test) takes 86848 from Lady Liadrin 237253 through
+# the client, then right-clicks each of the 7 floating weapon creatures at a pixel where the client's own mouseover and
+# GameTooltip name it (read with .wth before every press): objective 459702 (Weapons collected, 240919) goes 0 -> 7, one
+# step per weapon, read from the client (C_QuestLog) and from the server's rows after a console saveall
+# (character_queststatus_objectives objective 0, and the weapon's quest-bound item objective). A second click on the Staff of Disintegration leaves the count at 1.
+# Staging (GM, outside the mechanic): 86848 removed (its objective rows go with it), 86811 in the log (the 86848
+# offer condition), .cheat god on, the Shadowguard mobs around the weapons GM-damaged, SetView(2) after each teleport
+# (camera behind the character), the client's own click-to-move on (autoInteract 1, its default: with it off the client
+# sent no click for Infinity Blades at 3 yd).
+# Pixels measured on this slice with move + mouseover (hover.sh probes).
+# The Cosmic Infuser 240921 spawn (z 44.49) is 2.7 yd under its plaque (z 47.20) on the top floor: the top floor cannot
+# hover it, the well floor below it can (11455.5, -4378.3). Scourgebane is clicked from its platform (11345.3, -4460.0, 30.89):
+# from the ground floor under it the client hovers it but sends no click (out of its interact range).
+wth-char Andra
+type "/wth overlay off"
+type "/cleartarget"
+type ".cheat god on"
+expect 'eval SetCVar("autoInteract",1) return {a=GetCVar("autoInteract")}' 'results[0].a' == '1'
+type ".quest remove 86848"
+type ".quest add 86811"
+sleep 1
+expect 'eval return {r=C_QuestLog.IsQuestFlaggedCompleted(86848),l=C_QuestLog.GetLogIndexForQuestID(86848)}' 'results[0].r' == false
+# Lady Liadrin 237253: the quest is taken through the client (right-click, then the quest frame's Accept button)
+type ".go xyz 11380 -4380.61 16.33 2858"
+sleep 4
+type ".go xyz 11386.4 -4380.61 16.33 2858 0"
+sleep 4
+type ".gps"
+type "/cleartarget"
+type "/target Shadowguard Pillager"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Spoiler"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Fatestealer"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Voidfront Pummeler"
+type ".damage 99999999"
+type "/cleartarget"
+sleep 1
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 300
+sleep 1
+expect 'eval return {n=UnitName("mouseover"),g=UnitGUID("mouseover")}' 'results[0].g' ~= '237253'
+click 640 300 right
+sleep 2
+expect 'eval return {s=QuestFrame:IsShown(),q=GetQuestID()}' 'results[0].q' == 86848
+click 57 560
+sleep 2
+expect questlog '[questID=86848].objectives[0].numFulfilled' == 0
+console saveall
+wait-db "SELECT COUNT(*) FROM character_queststatus WHERE guid=4 AND quest=86848 AND status=3" == 1 20
+# 1/7 Staff of Disintegration 240963 (ability 1226342, item 238845)
+type ".go xyz 11447.4 -4366.1 19.95 2858 0"
+sleep 4
+type ".gps"
+type "/cleartarget"
+type "/target Shadowguard Pillager"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Spoiler"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Fatestealer"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Voidfront Pummeler"
+type ".damage 99999999"
+type "/cleartarget"
+sleep 1
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 700 250
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover"),n=UnitName("mouseover"),t=GameTooltipTextLeft1:GetText(),l2=GameTooltipTextLeft2:GetText(),l3=GameTooltipTextLeft3:GetText()}' 'results[0].g' ~= '240963'
+click 700 250 right
+sleep 2
+# a swallowed click is repeated: once the weapon is counted the server stops offering its spellclick
+click 700 250 right
+sleep 2
+expect questlog '[questID=86848].objectives[0].numFulfilled' == 1
+console saveall
+wait-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=0" == 1 20
+assert-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=3" == 1
+# the same weapon a second time: the click condition (objective 459772, item 238845, at 0) refuses it; the count stays 1
+click 700 250 right
+sleep 2
+expect questlog '[questID=86848].objectives[0].numFulfilled' == 1
+console saveall
+wait-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=0" == 1 20
+assert-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=3" == 1
+# 2/7 Infinity Blades 240915 (ability 1226216, item 238844)
+type ".go xyz 11351.3 -4469.5 20.94 2858 0"
+sleep 4
+type ".gps"
+type "/cleartarget"
+type "/target Shadowguard Pillager"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Spoiler"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Fatestealer"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Voidfront Pummeler"
+type ".damage 99999999"
+type "/cleartarget"
+sleep 1
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 320
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover"),n=UnitName("mouseover"),t=GameTooltipTextLeft1:GetText(),l2=GameTooltipTextLeft2:GetText(),l3=GameTooltipTextLeft3:GetText()}' 'results[0].g' ~= '240915'
+click 640 320 right
+sleep 2
+# a swallowed click is repeated: once the weapon is counted the server stops offering its spellclick
+click 640 320 right
+sleep 2
+expect questlog '[questID=86848].objectives[0].numFulfilled' == 2
+console saveall
+wait-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=0" == 2 20
+assert-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=4" == 1
+# 3/7 Scourgebane 241012 (ability 1226491, item 238890)
+type ".go xyz 11345.3 -4460.0 30.89 2858 5.52"
+sleep 4
+type ".gps"
+type "/cleartarget"
+type "/target Shadowguard Pillager"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Spoiler"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Fatestealer"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Voidfront Pummeler"
+type ".damage 99999999"
+type "/cleartarget"
+sleep 1
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 300
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover"),n=UnitName("mouseover"),t=GameTooltipTextLeft1:GetText(),l2=GameTooltipTextLeft2:GetText(),l3=GameTooltipTextLeft3:GetText()}' 'results[0].g' ~= '241012'
+click 640 300 right
+sleep 2
+# a swallowed click is repeated: once the weapon is counted the server stops offering its spellclick
+click 640 300 right
+sleep 2
+expect questlog '[questID=86848].objectives[0].numFulfilled' == 3
+console saveall
+wait-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=0" == 3 20
+assert-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=8" == 1
+# 4/7 Devastation 240950 (ability 1226304, item 238843)
+type ".go xyz 11345.0 -4474.0 45.9 2858 0"
+sleep 4
+type ".gps"
+type "/cleartarget"
+type "/target Shadowguard Pillager"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Spoiler"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Fatestealer"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Voidfront Pummeler"
+type ".damage 99999999"
+type "/cleartarget"
+sleep 1
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 250
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover"),n=UnitName("mouseover"),t=GameTooltipTextLeft1:GetText(),l2=GameTooltipTextLeft2:GetText(),l3=GameTooltipTextLeft3:GetText()}' 'results[0].g' ~= '240950'
+click 640 250 right
+sleep 2
+# a swallowed click is repeated: once the weapon is counted the server stops offering its spellclick
+click 640 250 right
+sleep 2
+expect questlog '[questID=86848].objectives[0].numFulfilled' == 4
+console saveall
+wait-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=0" == 4 20
+assert-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=6" == 1
+# 5/7 Netherstrand Longbow 240958 (ability 1226316, item 238846)
+type ".go xyz 11351.9 -4443.9 46.0 2858 0"
+sleep 4
+type ".gps"
+type "/cleartarget"
+type "/target Shadowguard Pillager"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Spoiler"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Fatestealer"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Voidfront Pummeler"
+type ".damage 99999999"
+type "/cleartarget"
+sleep 1
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 250
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover"),n=UnitName("mouseover"),t=GameTooltipTextLeft1:GetText(),l2=GameTooltipTextLeft2:GetText(),l3=GameTooltipTextLeft3:GetText()}' 'results[0].g' ~= '240958'
+click 640 250 right
+sleep 2
+# a swallowed click is repeated: once the weapon is counted the server stops offering its spellclick
+click 640 250 right
+sleep 2
+expect questlog '[questID=86848].objectives[0].numFulfilled' == 5
+console saveall
+wait-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=0" == 5 20
+assert-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=2" == 1
+# 6/7 Cosmic Infuser 240921 (ability 1226232, item 238842)
+type ".go xyz 11455.5 -4378.3 19.95 2858 0"
+sleep 4
+type ".gps"
+type "/cleartarget"
+type "/target Shadowguard Pillager"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Spoiler"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Fatestealer"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Voidfront Pummeler"
+type ".damage 99999999"
+type "/cleartarget"
+sleep 1
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 660 190
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover"),n=UnitName("mouseover"),t=GameTooltipTextLeft1:GetText(),l2=GameTooltipTextLeft2:GetText(),l3=GameTooltipTextLeft3:GetText()}' 'results[0].g' ~= '240921'
+click 660 190 right
+sleep 2
+# a swallowed click is repeated: once the weapon is counted the server stops offering its spellclick
+click 660 190 right
+sleep 2
+expect questlog '[questID=86848].objectives[0].numFulfilled' == 6
+console saveall
+wait-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=0" == 6 20
+assert-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=5" == 1
+# 7/7 Warp Slicer 240965 (ability 1226351, item 238807)
+type ".go xyz 11465.1 -4508.1 52.9 2858 0"
+sleep 4
+type ".gps"
+type "/cleartarget"
+type "/target Shadowguard Pillager"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Spoiler"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Shadowguard Fatestealer"
+type ".damage 99999999"
+type "/cleartarget"
+type "/target Voidfront Pummeler"
+type ".damage 99999999"
+type "/cleartarget"
+sleep 1
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 250
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover"),n=UnitName("mouseover"),t=GameTooltipTextLeft1:GetText(),l2=GameTooltipTextLeft2:GetText(),l3=GameTooltipTextLeft3:GetText()}' 'results[0].g' ~= '240965'
+click 640 250 right
+sleep 2
+# a swallowed click is repeated: once the weapon is counted the server stops offering its spellclick
+click 640 250 right
+sleep 2
+expect questlog '[questID=86848].objectives[0].numFulfilled' == 7
+console saveall
+wait-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=0" == 7 20
+assert-db "SELECT data FROM character_queststatus_objectives WHERE guid=4 AND quest=86848 AND objective=1" == 1
+expect questlog '[questID=86848].isComplete' == true
+shot arsenal-7-of-7

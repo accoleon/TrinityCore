@@ -1,0 +1,45 @@
+# item 1163 (a) Light's Arsenal 86848: key lines of arsenal.test (03:34:47-03:40:47) and turnin.test (03:42:01) (archived raw files, RAW-WINDOWS.md). Times UTC 2026-11-24.
+# One CMSG_SPELL_CLICK per weapon. The repeat click after each credit and the deliberate second click on the Staff sent no packet:
+# once the objective is counted, the click condition fails for this player and ViewerDependentValue<NpcFlagsTag> (CanSeeSpellClickOn) drops UNIT_NPC_FLAG_SPELLCLICK from what the client sees.
+Opcode.log:14882: 2026-11-24T03:35:42.490Z C->S [CMSG_QUEST_GIVER_ACCEPT_QUEST 0x3E002D (4063277)] size=19 account=1 char=A
+Opcode.log:15005: 2026-11-24T03:36:21.957Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+Opcode.log:15009: 2026-11-24T03:36:21.957Z S->C [SMSG_QUEST_UPDATE_ADD_CREDIT 0x65000C (6619148)] size=18 account=1 char=An
+Opcode.log:15187: 2026-11-24T03:37:09.024Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+Opcode.log:15191: 2026-11-24T03:37:09.025Z S->C [SMSG_QUEST_UPDATE_ADD_CREDIT 0x65000C (6619148)] size=18 account=1 char=An
+Opcode.log:15328: 2026-11-24T03:37:50.948Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=14 account=1 char=Andra
+Opcode.log:15332: 2026-11-24T03:37:50.949Z S->C [SMSG_QUEST_UPDATE_ADD_CREDIT 0x65000C (6619148)] size=18 account=1 char=An
+Opcode.log:15455: 2026-11-24T03:38:32.715Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+Opcode.log:15459: 2026-11-24T03:38:32.716Z S->C [SMSG_QUEST_UPDATE_ADD_CREDIT 0x65000C (6619148)] size=18 account=1 char=An
+Opcode.log:15580: 2026-11-24T03:39:14.483Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+Opcode.log:15584: 2026-11-24T03:39:14.484Z S->C [SMSG_QUEST_UPDATE_ADD_CREDIT 0x65000C (6619148)] size=18 account=1 char=An
+Opcode.log:15746: 2026-11-24T03:39:56.822Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+Opcode.log:15750: 2026-11-24T03:39:56.823Z S->C [SMSG_QUEST_UPDATE_ADD_CREDIT 0x65000C (6619148)] size=18 account=1 char=An
+Opcode.log:15907: 2026-11-24T03:40:37.983Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+Opcode.log:15911: 2026-11-24T03:40:37.984Z S->C [SMSG_QUEST_UPDATE_ADD_CREDIT 0x65000C (6619148)] size=18 account=1 char=An
+Opcode.log:16081: 2026-11-24T03:41:42.352Z C->S [CMSG_QUEST_GIVER_REQUEST_REWARD 0x3E0030 (4063280)] size=18 account=1 char
+Opcode.log:16209: 2026-11-24T03:42:28.452Z C->S [CMSG_QUEST_GIVER_REQUEST_REWARD 0x3E0030 (4063280)] size=18 account=1 char
+Opcode.log:16220: 2026-11-24T03:42:31.918Z C->S [CMSG_QUEST_GIVER_CHOOSE_REWARD 0x3E002F (4063279)] size=29 account=1 char=
+Opcode.log:16226: 2026-11-24T03:42:31.919Z S->C [SMSG_QUEST_GIVER_QUEST_COMPLETE 0x650003 (6619139)] size=30 account=1 char
+fixed-boot3-Server.log:16235: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-240963-000000001A -> 240963
+fixed-boot3-Server.log:16236: DEBUGHandleSpellClick 240963 spell 1226342: handled true
+fixed-boot3-Server.log:16249: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-240915-0000000013 -> 240915
+fixed-boot3-Server.log:16250: DEBUGHandleSpellClick 240915 spell 1226216: handled true
+fixed-boot3-Server.log:16261: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-241012-000000001C -> 241012
+fixed-boot3-Server.log:16262: DEBUGHandleSpellClick 241012 spell 1226491: handled true
+fixed-boot3-Server.log:16273: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-240950-0000000030 -> 240950
+fixed-boot3-Server.log:16274: DEBUGHandleSpellClick 240950 spell 1226304: handled true
+fixed-boot3-Server.log:16285: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-240958-0000000015 -> 240958
+fixed-boot3-Server.log:16286: DEBUGHandleSpellClick 240958 spell 1226316: handled true
+fixed-boot3-Server.log:16297: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-240921-0000000014 -> 240921
+fixed-boot3-Server.log:16298: DEBUGHandleSpellClick 240921 spell 1226232: handled true
+fixed-boot3-Server.log:16309: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-240965-0000000031 -> 240965
+fixed-boot3-Server.log:16310: DEBUGHandleSpellClick 240965 spell 1226351: handled true
+
+## the client's hover read before each press (arsenal wth log)
+arsenal-20261124T033447Z.wth.log:48:INFO WTH reply req=115 player=Andra ok=1 json={"results":[{"g":"Creature-0-1-2858-0-240963-000000001A","l2":"Light's Arsenal","l3":"0/7 Weapons collected","n":"Staff of Disintegration","t":"Staff of Disintegration"}]}
+arsenal-20261124T033447Z.wth.log:72:INFO WTH reply req=119 player=Andra ok=1 json={"results":[{"g":"Creature-0-1-2858-0-240915-0000000013","l2":"Light's Arsenal","l3":"1/7 Weapons collected","n":"Infinity Blades","t":"Infinity Blades"}]}
+arsenal-20261124T033447Z.wth.log:90:INFO WTH reply req=122 player=Andra ok=1 json={"results":[{"g":"Creature-0-1-2858-0-241012-000000001C","l2":"Light's Arsenal","l3":"2/7 Weapons collected","n":"Scourgebane","t":"Scourgebane"}]}
+arsenal-20261124T033447Z.wth.log:108:INFO WTH reply req=125 player=Andra ok=1 json={"results":[{"g":"Creature-0-1-2858-0-240950-0000000030","l2":"Light's Arsenal","l3":"3/7 Weapons collected","n":"Devastation","t":"Devastation"}]}
+arsenal-20261124T033447Z.wth.log:126:INFO WTH reply req=128 player=Andra ok=1 json={"results":[{"g":"Creature-0-1-2858-0-240958-0000000015","l2":"Light's Arsenal","l3":"4/7 Weapons collected","n":"Netherstrand Longbow","t":"Netherstrand Longbow"}]}
+arsenal-20261124T033447Z.wth.log:144:INFO WTH reply req=131 player=Andra ok=1 json={"results":[{"g":"Creature-0-1-2858-0-240921-0000000014","l2":"Light's Arsenal","l3":"5/7 Weapons collected","n":"Cosmic Infuser","t":"Cosmic Infuser"}]}
+arsenal-20261124T033447Z.wth.log:162:INFO WTH reply req=134 player=Andra ok=1 json={"results":[{"g":"Creature-0-1-2858-0-240965-0000000031","l2":"Light's Arsenal","l3":"6/7 Weapons collected","n":"Warp Slicer","t":"Warp Slicer"}]}

@@ -1,0 +1,49 @@
+# item 1163 (b) Luminous Wings 86806: key lines (archived raw files, RAW-WINDOWS.md). Times UTC 2026-11-24.
+# Loggers spells.click and scripts.quel_danas at debug (slice worldserver.conf); opcode trace on.
+
+## unfixed build f6c5fc8428 (boot 1): seated, vehicle killed, rider stays seated in the corpse; after the exit both ride auras stay; the re-click is a refresh
+unfixed-Server.log:73: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-237221-0000000044 -> 237221
+unfixed-Server.log:74: DEBUGHandleSpellClick 237221 spell 1224696: handled true
+unfixed-Server.log:89: INFO WTH reply req=14 player=Andra ok=1 json={"results":[[["120:id: 1256936 eff: 6 amount: -10.00","121:Target unit has 122 auras:","122:id: 1224696 |cffffffff|Hspell:1224696|h[Summon Sunwell Dragonhawk]|h|r effmask: 1 charges: 0 stack: 1 slot 119 duration: -1 maxduration: -1   caster: player Player-1-00000004","123:Target unit has 1 auras of type 428:","124:id: 1224696 eff: 0 amount: 1.00","125:Target unit has 122 a
+unfixed-Server.log:93: INFO WTH reply req=16 player=Andra ok=1 json={"results":[{"d":false,"v":true}]}
+unfixed-Server.log:100: INFO WTH reply req=18 player=Andra ok=1 json={"results":[{"d":true,"hp":"<secret>","n":"Empowered Dragonhawk","v":true}]}
+unfixed-Server.log:106: INFO WTH reply req=20 player=Andra ok=1 json={"results":[[["id: 1224705 eff: 1 amount: 0.00","Target unit has 121 auras:","id: 1224696 |cffffffff|Hspell:1224696|h[Summon Sunwell Dragonhawk]|h|r effmask: 1 charges: 0 stack: 1 slot 119 duration: -1 maxduration: -1   caster: player Player-1-0000","Target unit has 1 auras of type 428:","id: 1224696 eff: 0 amount: 1.00","Target unit has 121 auras:"]]]}
+unfixed-Server.log:112: INFO WTH reply req=21 player=Andra ok=1 json={"results":[[["NPC Flags: 0.","DisplayID: 129701 (Native: 129701).","Compatibility Mode: 0","Level: 80.","EquipmentId: 0 (Original: 0).","Health (base): 944200. (max): 944200. (current): 0.","Movement type: , HoverInitiallyEnabled: false, Chase: Run, Random: Walk, InteractionPauseTimer: 180000","Unit Flags: 16777224","UNIT_FLAG_PLAYER_CONTROLLED (0x8)","UNIT_FLAG_POSSESSED
+unfixed-Server.log:125: INFO WTH reply req=22 player=Andra ok=1 json={"results":[{"v":false}]}
+unfixed-Server.log:128: INFO WTH reply req=23 player=Andra ok=1 json={"results":[[["Target unit has 120 auras:","id: 1224696 |cffffffff|Hspell:1224696|h[Summon Sunwell Dragonhawk]|h|r effmask: 1 charges: 0 stack: 1 slot 119 duration: -1 maxduration: -1   caster: ","Target unit has 1 auras of type 428:","id: 1224696 eff: 0 amount: 1.00","Target unit has 120 auras:","id: 1224705 |cffffffff|Hspell:1224705|h[Summon Sunwell Dragonhawk]|h|r effma
+unfixed-Server.log:134: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-237221-0000000044 -> 237221
+unfixed-Server.log:135: DEBUGHandleSpellClick 237221 spell 1224696: handled true
+unfixed-Server.log:137: INFO WTH reply req=27 player=Andra ok=1 json={"results":[{"v":false}]}
+unfixed-Server.log:138: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-237221-0000000045 -> 237221
+unfixed-Server.log:139: DEBUGHandleSpellClick 237221 spell 1224696: handled false
+unfixed-Server.log:140: INFO WTH reply req=28 player=Andra ok=1 json={"results":[{"v":false}]}
+unfixed-GM.log:18: 2026-11-24_02:46:39 Command: damage 999999999 [Player: Andra (Player-1-00000004) (Account: 1) X: 10725.698 Y: 
+unfixed-GM.log:21: 2026-11-24_02:47:20 Command: list auras id 173426 [Player: Andra (Player-1-00000004) (Account: 1) X: 10725.698
+unfixed-GM.log:22: 2026-11-24_02:48:02 Command: npc info [Player: Andra (Player-1-00000004) (Account: 1) X: 10725.698 Y: -4245.73
+unfixed-Opcode.log:1423: 2026-11-24T02:45:38.670Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+unfixed-Opcode.log:2275: 2026-11-24T02:49:41.444Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+unfixed-Opcode.log:2285: 2026-11-24T02:49:45.843Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+
+## fixed build f35f1aef11 (boot 2): dragonhawk-death.test
+fixed-boot2-Server.log:16123: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-237221-0000000044 -> 237221
+fixed-boot2-Server.log:16124: DEBUGHandleSpellClick 237221 spell 1224696: handled true
+fixed-boot2-Server.log:16126: INFO WTH reply req=14 player=Andra ok=1 json={"results":[{"n":"Empowered Dragonhawk","v":true}]}
+fixed-boot2-Server.log:16127: INFO WTH reply req=15 player=Andra ok=1 json={"results":[{"g":"Vehicle-0-1-2858-0-240226-0000000271","n":"Empowered Dragonhawk"}]}
+fixed-boot2-Server.log:16129: INFO WTH reply req=16 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Vehicle-0-1-2858-0-240226-0000000271","health":"<secret>","healthMax":944200,"isPlayer":false,"level":80,"name":"Empowered Dragonhawk","reaction":5}
+fixed-boot2-Server.log:16130: DEBUGEmpowered Dragonhawk Vehicle-0-1-2858-0-240226-0000000271: ride end (died), summoner Player-1-00000004, first true, summoner has 1224696 true / 1224705 true
+fixed-boot2-Server.log:16131: DEBUGEmpowered Dragonhawk Vehicle-0-1-2858-0-240226-0000000271: ride end (despawn), summoner Player-1-00000004, first false, summoner has 1224696 false / 1224705 true
+fixed-boot2-Server.log:16132: DEBUGEmpowered Dragonhawk Vehicle-0-1-2858-0-240226-0000000271: ride end (passenger left the seat), summoner Player-1-00000004, first false, summoner has 1224696 false / 1224705 true
+fixed-boot2-Server.log:16134: INFO WTH reply req=17 player=Andra ok=1 json={"results":[{"h":true,"m":"Target unit has 41 auras:"}]}
+fixed-boot2-Server.log:16136: INFO WTH reply req=18 player=Andra ok=1 json={"results":[{"h":true,"m":"Target unit has 41 auras:"}]}
+fixed-boot2-Server.log:16137: INFO WTH reply req=19 player=Andra ok=1 json={"results":[{"d":false,"v":false}]}
+fixed-boot2-Server.log:16141: INFO WTH reply req=21 player=Andra ok=1 json={"results":[{"g":"Creature-0-1-2858-0-237221-0000000044","n":"Empowered Dragonhawk"}]}
+fixed-boot2-Server.log:16143: DEBUGCMSG_SPELL_CLICK from Andra on Creature-0-1-2858-0-237221-0000000044 -> 237221
+fixed-boot2-Server.log:16144: DEBUGHandleSpellClick 237221 spell 1224696: handled true
+fixed-boot2-Server.log:16145: INFO WTH reply req=22 player=Andra ok=1 json={"results":[{"n":"Empowered Dragonhawk","v":true}]}
+fixed-boot2-Server.log:16146: INFO WTH reply req=23 player=Andra ok=1 json={"results":[{"g":"Vehicle-0-1-2858-0-240226-0000000272","n":"Empowered Dragonhawk"}]}
+fixed-boot2-Server.log:16147: INFO WTH reply req=24 player=Andra ok=1 json={"results":[{"a":true,"b":true}]}
+fixed-boot2-Server.log:16158: DEBUGEmpowered Dragonhawk Vehicle-0-1-2858-0-240226-0000000272: ride end (passenger left the seat), summoner Player-1-00000004, first true, summoner has 1224696 true / 1224705 true
+fixed-boot2-Server.log:16159: DEBUGEmpowered Dragonhawk Vehicle-0-1-2858-0-240226-0000000272: ride end (despawn), summoner Player-1-00000004, first false, summoner has 1224696 false / 1224705 true
+GM.log:45: 2026-11-24_02:56:24 Command: damage 999999999 [Player: Andra (Player-1-00000004) (Account: 1) X: 10725.698 Y: 
+Opcode.log:3301: 2026-11-24T02:56:16.108Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
+Opcode.log:3448: 2026-11-24T02:56:53.666Z C->S [CMSG_SPELL_CLICK 0x3E002A (4063274)] size=15 account=1 char=Andra
