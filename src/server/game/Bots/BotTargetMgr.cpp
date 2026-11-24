@@ -2296,7 +2296,8 @@ std::string BotTargetMgr::Describe(Player* bot, BotTargetState const& state, Bot
         "candidates (last decision): {} in the way, {} objective(s), {} party fight(s), {} in range; {} attacker(s) now\n"
         "projection: time to die {:.1f} s, time to kill {:.1f} s, {} sample(s){}\n"
         "area: {}\n"
-        "grab: {}",
+        "grab: {}\n"
+        "approach: {}",
         BotSituationName(state.Situation), state.Score, state.SituationStep,
         state.SituationSinceMs ? float(getMSTime() - state.SituationSinceMs) / 1000.0f : 0.0f, state.Block,
         state.LastRunMs ? getMSTime() - state.LastRunMs : 0,
@@ -2321,5 +2322,10 @@ std::string BotTargetMgr::Describe(Player* bot, BotTargetState const& state, Bot
                     state.LeaveAttackers, state.LeaveMaxLevelDiff)
                     : std::string(state.GrabHeld ? (state.FoughtBack ? "held: fighting back" : "held: left, in combat") : "approach (before the grab)"),
                 state.BreakOffs,
-                state.BreakOffStep == UINT32_MAX ? -1 : int64(state.BreakOffStep)));
+                state.BreakOffStep == UINT32_MAX ? -1 : int64(state.BreakOffStep)),
+        // Item 1184: the lane hold (`approach: hold <entry> <why> ...`).
+        !state.LanePlanned ? std::string("-") : state.LaneHold
+            ? Trinity::StringFormat("hold {} {} {} ms{}", state.LaneHoldBy.GetEntry(), state.LaneHoldWhy, getMSTime() - state.LaneHoldSinceMs,
+                state.LaneBackOffCombat ? ", backing off in a fight" : "")
+            : Trinity::StringFormat("lane {}{}", state.LaneKind, state.LaneBlocked ? " blocked" : ""));
 }
