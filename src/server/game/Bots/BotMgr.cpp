@@ -82,7 +82,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
-#include <regex>
+#include <string_view>
 #include <limits>
 #include <chrono>
 #include <mutex>
@@ -625,10 +625,160 @@ namespace
 
     /// Longest a bot holds a scene for its scripted waits before it sends the remaining events at once.
     constexpr uint32 SCENE_TRIGGER_MAX_DELAY_MS = 30 * IN_MILLISECONDS;
+
+    /// `str` with every Lua line comment (`--` to the end of its line, the newline kept) removed. A `--` inside
+    /// a string literal counts as a comment too, and a `--[[ ]]` block loses only its first line.
+    std::string StripSceneLuaComments(std::string const& lua)
+    {
+        std::string out;
+        out.reserve(lua.size());
+        std::size_t pos = 0;
+        while (pos < lua.size())
+        {
+            std::size_t const dash = lua.find("--", pos);
+            if (dash == std::string::npos)
+            {
+                out.append(lua, pos, std::string::npos);
+                break;
+            }
+            out.append(lua, pos, dash - pos);
+            pos = lua.find('\n', dash + 2);
+            if (pos == std::string::npos)
+                break;
+        }
+        return out;
+    }
+
+    bool IsSceneLuaSpace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f'; }
+    bool IsSceneLuaDigit(char c) { return c >= '0' && c <= '9'; }
+    bool IsSceneLuaWordChar(char c) { return IsSceneLuaDigit(c) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; }
+
+    std::size_t SkipSceneLuaSpace(std::string_view text, std::size_t pos)
+    {
+        while (pos < text.size() && IsSceneLuaSpace(text[pos]))
+            ++pos;
+        return pos;
+    }
+
+    /// `<name>\s*\(\s*"<arg>"\s*\)` at \a pos: the end of the call, \a arg the text between the quotes (no quote
+    /// inside; empty only when \a allowEmpty). 0 when the text at \a pos is not that call.
+    std::size_t MatchSceneLuaStringCall(std::string_view text, std::size_t pos, std::string_view name, bool allowEmpty, std::string_view& arg)
+    {
+        if (text.substr(pos, name.size()) != name)
+            return 0;
+        pos = SkipSceneLuaSpace(text, pos + name.size());
+        if (pos >= text.size() || text[pos] != '(')
+            return 0;
+        pos = SkipSceneLuaSpace(text, pos + 1);
+        if (pos >= text.size() || text[pos] != '"')
+            return 0;
+        std::size_t const close = text.find('"', pos + 1);
+        if (close == std::string_view::npos || (!allowEmpty && close == pos + 1))
+            return 0;
+        arg = text.substr(pos + 1, close - pos - 1);
+        pos = SkipSceneLuaSpace(text, close + 1);
+        if (pos >= text.size() || text[pos] != ')')
+            return 0;
+        return pos + 1;
+    }
+
+    /// `Wait\s*\(\s*<number>\s*\)` at \a pos, the number `[0-9]*\.?[0-9]+`: the end of the call, \a number its text.
+    /// 0 when the text at \a pos is not that call.
+    std::size_t MatchSceneLuaWait(std::string_view text, std::size_t pos, std::string_view& number)
+    {
+        if (text.substr(pos, 4) != "Wait")
+            return 0;
+        pos = SkipSceneLuaSpace(text, pos + 4);
+        if (pos >= text.size() || text[pos] != '(')
+            return 0;
+        pos = SkipSceneLuaSpace(text, pos + 1);
+        std::size_t const start = pos;
+        while (pos < text.size() && IsSceneLuaDigit(text[pos]))
+            ++pos;
+        if (pos < text.size() && text[pos] == '.')
+        {
+            std::size_t const fraction = ++pos;
+            while (pos < text.size() && IsSceneLuaDigit(text[pos]))
+                ++pos;
+            if (pos == fraction)
+                return 0;
+        }
+        else if (pos == start)
+            return 0;
+        number = text.substr(start, pos - start);
+        pos = SkipSceneLuaSpace(text, pos);
+        if (pos >= text.size() || text[pos] != ')')
+            return 0;
+        return pos + 1;
+    }
+
+    /// The `TriggerServerEvent` calls of a scene package's Lua, in source order, each with the `Wait(<s>)` seconds
+    /// before it (capped at \a maxDelayMs) and the last `WaitForTrigger("<x>")` since the previous event. Comments
+    /// are stripped first. A `Wait` counts only after a character that is none of a word character, `:` or `.`
+    /// (`self:Wait(timer)` and `foo.Wait(1)` are not scene time), or at the start of the text; that character
+    /// belongs to the call, so a `Wait` straight after a matched call's `)` does not count. Calls do not overlap:
+    /// the scan resumes after a matched call.
+    std::vector<BotMgr::SceneTriggerEvent> ScanSceneLuaTriggers(std::string const& luaWithComments, uint32 maxDelayMs)
+    {
+        constexpr std::string_view waitName = "Wait";
+        constexpr std::string_view triggerName = "TriggerServerEvent";
+        std::string const stripped = StripSceneLuaComments(luaWithComments);
+        std::string_view const text = stripped;
+        std::vector<BotMgr::SceneTriggerEvent> list;
+        float delaySeconds = 0.0f;
+        std::string waitFor;
+        std::size_t pos = 0;      // the end of the last matched call
+        std::size_t nextWait = text.find(waitName);
+        std::size_t nextTrigger = text.find(triggerName);
+        while (nextWait != std::string_view::npos || nextTrigger != std::string_view::npos)
+        {
+            std::string_view arg;
+            std::size_t end = 0;
+            // A `Wait` call starts at the character before it; whichever call starts first is the one matched.
+            std::size_t const waitStart = nextWait == std::string_view::npos ? nextWait : (nextWait ? nextWait - 1 : 0);
+            if (waitStart != std::string_view::npos && (nextTrigger == std::string_view::npos || waitStart < nextTrigger))
+            {
+                std::size_t const at = nextWait;
+                if (at == 0 || (at > pos && text[at - 1] != ':' && text[at - 1] != '.' && !IsSceneLuaWordChar(text[at - 1])))
+                {
+                    if ((end = MatchSceneLuaWait(text, at, arg)) != 0)
+                        delaySeconds += std::stof(std::string(arg));
+                }
+                if (!end && (end = MatchSceneLuaStringCall(text, at, "WaitForTrigger", true, arg)) != 0)
+                    waitFor = arg;
+                if (!end)
+                    nextWait = text.find(waitName, at + 1);
+            }
+            else
+            {
+                std::size_t const at = nextTrigger;
+                if ((end = MatchSceneLuaStringCall(text, at, triggerName, false, arg)) != 0)
+                {
+                    BotMgr::SceneTriggerEvent& event = list.emplace_back();
+                    event.Name = arg;
+                    event.DelayMs = std::min(uint32(delaySeconds * 1000.0f), maxDelayMs);
+                    event.WaitFor = waitFor;
+                    waitFor.clear();
+                }
+                else
+                    nextTrigger = text.find(triggerName, at + 1);
+            }
+            if (end)
+            {
+                pos = end;
+                if (nextWait != std::string_view::npos && nextWait < pos)
+                    nextWait = text.find(waitName, pos);
+                if (nextTrigger != std::string_view::npos && nextTrigger < pos)
+                    nextTrigger = text.find(triggerName, pos);
+            }
+        }
+        return list;
+    }
 }
 
 void BotMgr::BuildSceneTriggerIndex()
 {
+    uint32 const startMs = getMSTime();
     _sceneTriggerIndex.clear();
 
     std::unordered_map<uint32, std::vector<SceneScriptPackageMemberEntry const*>> members;
@@ -641,11 +791,6 @@ void BotMgr::BuildSceneTriggerIndex()
             return a->OrderIndex < b->OrderIndex;
         });
 
-    // Source order of the three calls that matter to the server: `Wait(<s>)` (time), `WaitForTrigger("<x>")`
-    // (a block on a trigger) and `TriggerServerEvent("<NAME>")` (the CMSG_SCENE_TRIGGER_EVENT a client sends).
-    static std::regex const callRe(R"re((?:^|[^\w:.])Wait\s*\(\s*([0-9]*\.?[0-9]+)\s*\)|WaitForTrigger\s*\(\s*"([^"]*)"\s*\)|TriggerServerEvent\s*\(\s*"([^"]+)"\s*\))re");
-    static std::regex const commentRe(R"re(--[^\n]*)re");
-
     uint32 events = 0;
     for (SceneScriptPackageEntry const* package : sSceneScriptPackageStore)
     {
@@ -654,35 +799,17 @@ void BotMgr::BuildSceneTriggerIndex()
         if (lua.find("TriggerServerEvent") == std::string::npos)
             continue;
 
-        lua = std::regex_replace(lua, commentRe, "");
-        std::vector<SceneTriggerEvent> list;
-        float delaySeconds = 0.0f;
-        std::string waitFor;
-        for (std::sregex_iterator itr(lua.begin(), lua.end(), callRe), end; itr != end; ++itr)
-        {
-            std::smatch const& call = *itr;
-            if (call[1].matched)
-                delaySeconds += std::stof(call[1].str());
-            else if (call[2].matched)
-                waitFor = call[2].str();
-            else if (call[3].matched)
-            {
-                SceneTriggerEvent& event = list.emplace_back();
-                event.Name = call[3].str();
-                event.DelayMs = std::min(uint32(delaySeconds * 1000.0f), SCENE_TRIGGER_MAX_DELAY_MS);
-                event.WaitFor = waitFor;
-                waitFor.clear();
-            }
-        }
-
+        // Source order of the three calls that matter to the server: `Wait(<s>)` (time), `WaitForTrigger("<x>")`
+        // (a block on a trigger) and `TriggerServerEvent("<NAME>")` (the CMSG_SCENE_TRIGGER_EVENT a client sends).
+        std::vector<SceneTriggerEvent> list = ScanSceneLuaTriggers(lua, SCENE_TRIGGER_MAX_DELAY_MS);
         if (list.empty())
             continue;
         events += list.size();
         _sceneTriggerIndex.emplace(package->ID, std::move(list));
     }
 
-    TC_LOG_INFO("server.loading", ">> Bot scene triggers: {} TriggerServerEvent calls in {} scene packages ({} package members)",
-        events, _sceneTriggerIndex.size(), sSceneScriptPackageMemberStore.GetNumRows());
+    TC_LOG_INFO("server.loading", ">> Bot scene triggers: {} TriggerServerEvent calls in {} scene packages ({} package members) in {} ms",
+        events, _sceneTriggerIndex.size(), sSceneScriptPackageMemberStore.GetNumRows(), GetMSTimeDiffToNow(startMs));
 }
 
 std::vector<BotMgr::SceneTriggerEvent> const* BotMgr::GetSceneTriggerEvents(uint32 sceneScriptPackageId) const
