@@ -1,0 +1,19 @@
+$ tools/observe/observe slice-i1092 check --since-boot stacks/active/slice-i1092/tree/docs/evidence/i1092-quel-danas-stage-d/stage-d.check   (after console saveall, boot of c1ef1c5da1)
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_24_01_world
+PASS  6  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM character_queststatus WHERE guid=4 AND 
+PASS  8  log  1 >= 1  Sunwell ritual: the bar is full, Imperatus Creature-0-1-2858
+PASS  10  db  2 >= 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  11  db  2 >= 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  14  db  1 == 1  SELECT flags_extra & 2 = 2 AND unit_flags & 256 = 256 FROM c
+PASS  15  log  1 >= 1  Sunwell ritual: Player-1-00000056 (joins|rejoins)
+PASS  16  log  1 >= 1  Sunwell ritual: the bar is full, Imperatus
+PASS  17  log  1 >= 1  Sunwell ritual: Imperatus slain, Player-1-00000056 gets the 
+PASS  18  log  1 >= 1  (Sunwell scene 3641 ended for Player-1-00000056: credit 2416
+PASS  19  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  20  db  1 == 1  SELECT COUNT(*) FROM character_queststatus q JOIN characters
+PASS  21  db  1 == 1  SELECT COUNT(*) FROM characters WHERE name='Dqpalc' AND map=
+PASS  23  log  0 == 0  \b(237255|237277|237278|237388|244088|252627|247619|99400223
+PASS  24  log  0 == 0  (scene|npc|at|spell)_quel_danas
+PASS  25  log  0 == 0  ERROR.*quel_danas
+check: 17 passed, 0 failed

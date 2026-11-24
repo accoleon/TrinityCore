@@ -42,3 +42,66 @@ bots give Dqpala 237725; bots gear Dqpala
 bots give Dqwarr 237725; bots gear Dqwarr
 bots guide stage Dqpala 54 Leveling Guides\Midnight (80-90)\Story Campaigns\Midnight Intro & Campaign (Story Only)   (after gear, 01:38 PST)
 bots guide stage Dqwarr 54 Leveling Guides\Midnight (80-90)\Story Campaigns\Midnight Intro & Campaign (Story Only)   (after gear, 01:38 PST)
+
+# --- run 2 (Dqpalc Human Paladin, Dqwarc Human Warrior, created this run), staged at step 61 at the Sunwell landing
+bots create Dqpalc 1 2; bots create Dqwarc 1 1; bots login Dqpalc; bots login Dqwarc
+character level Dqpalc 80
+bots give Dqpalc 237617
+bots give Dqpalc 237618
+bots give Dqpalc 237619
+bots give Dqpalc 237620
+bots give Dqpalc 237621
+bots give Dqpalc 237622
+bots give Dqpalc 237725
+bots gear Dqpalc
+bots quest Dqpalc reward 91281
+bots quest Dqpalc reward 88719
+bots quest Dqpalc reward 86769
+bots quest Dqpalc reward 86770
+bots quest Dqpalc reward 89271
+bots quest Dqpalc reward 86780
+bots quest Dqpalc reward 86805
+bots quest Dqpalc reward 89012
+bots quest Dqpalc reward 86806
+bots quest Dqpalc reward 86807
+bots quest Dqpalc reward 91274
+bots quest Dqpalc reward 86834
+bots quest Dqpalc reward 86811
+bots quest Dqpalc reward 86848
+bots quest Dqpalc reward 86849
+bots quest Dqpalc reward 86850
+bots goal Dqpalc questing
+bots guide stage Dqpalc 61 Leveling Guides\Midnight (80-90)\Story Campaigns\Midnight Intro & Campaign (Story Only)
+bots teleport Dqpalc 10779.6 -4589 35.4 2858
+bots position Dqpalc
+character level Dqwarc 80
+bots give Dqwarc 237617
+bots give Dqwarc 237618
+bots give Dqwarc 237619
+bots give Dqwarc 237620
+bots give Dqwarc 237621
+bots give Dqwarc 237622
+bots give Dqwarc 237725
+bots gear Dqwarc
+bots quest Dqwarc reward 91281
+bots quest Dqwarc reward 88719
+bots quest Dqwarc reward 86769
+bots quest Dqwarc reward 86770
+bots quest Dqwarc reward 89271
+bots quest Dqwarc reward 86780
+bots quest Dqwarc reward 86805
+bots quest Dqwarc reward 89012
+bots quest Dqwarc reward 86806
+bots quest Dqwarc reward 86807
+bots quest Dqwarc reward 91274
+bots quest Dqwarc reward 86834
+bots quest Dqwarc reward 86811
+bots quest Dqwarc reward 86848
+bots quest Dqwarc reward 86849
+bots quest Dqwarc reward 86850
+bots goal Dqwarc questing
+bots guide stage Dqwarc 61 Leveling Guides\Midnight (80-90)\Story Campaigns\Midnight Intro & Campaign (Story Only)
+bots teleport Dqwarc 10779.6 -4589 35.4 2858
+bots position Dqwarc
+bots guide stage Dqwarc 61 Leveling Guides\Midnight (80-90)\Story Campaigns\Midnight Intro & Campaign (Story Only)   (again after the teleport: staged on map 0 the step failed no_route)
+saveall
