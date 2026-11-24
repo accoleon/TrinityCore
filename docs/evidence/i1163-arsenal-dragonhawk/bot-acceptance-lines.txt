@@ -49,3 +49,39 @@ current    3  11-24 03:57:32.516  1622  Guide.step.open                bot      
 current    3  11-24 03:57:38.910  1638  Travel.executor.trip_close     bot          7     3  {"trip_no":1,"outcome":"arrived","detail":"","ms":6295,"hops_done":1,"hops":1,"replans":0}
 current    3  11-24 03:57:38.910  1639  Guide.step.bound               bot          7        {"step":77,"kind":"wait_respawn","action":"talk","quest":86848,"entry":240963,"respawn_s":7200,"budget_ms":10800000}
 ## bots position Arsenalpal after 03:58: (11450.4, -4366.1, 19.7) map 2858 - at the Staff of Disintegration 240963 (11450.36, -4366.10, 20.36); no CMSG/HandleSpellClick from the bot in Server.log
+
+# ===== run 2: build e74b3725a3 (DoBoundTalk creditOnlySpellClick), same routes (not re-imported). Times UTC 2026-11-24.
+# worldserver --version: TrinityCore rev. e74b3725a3fa 2026-11-23 20:01:52 -0800 (slice/slice-i1163 branch)
+# staging: bots goal Arsenalpal none; bots quest Arsenalpal remove 86848 / add 86848; bots teleport Arsenalpal 11380 -4380.61 16.33 2858,
+# then 11390.4 -4380.61 16.33 2858; bots goal Arsenalpal questing; bots guide stage Arsenalpal 43 <Story Only guide> at 04:03:09. 86811 NOT added:
+# the 86811 kill rows were passed (step_order 50 skipped: step 84 -> 86; 52: Guide.step.bound kind complete quest 86811 at 04:07:15).
+# Before the staging, the restarted bot resumed its old cursor and clicked the Staff once (bot-run2-Server.log:15955); the remove/add reset it (objective 1 -> 0, event 2154).
+
+## telemetry (tools/telemetry/telemetry slice-i1163 timeline Arsenalpal --utc --full; raw bot-run2-bots-events.sqlite)
+
+## Cosmic Infuser 240921 (spawn 11462.5, -4378.3, 44.49): the click at 04:03:26.270 came 2.5 s after the Translocate landing (11464.6, -4371.4, 48.34),
+## on a surface leg clamped to z 48.34 (event 2247); the next plan starts at the bot's position (11465.75, -4374.43, 46.93) (event 2256, 04:03:26.551):
+## 5.0 yd 2D / 5.6 yd 3D from the creature, 2.4 yd above it (CreditNpcGossipObjective's submerged-NPC rule).
+
+## Server.log (raw bot-run2-Server.log)
+bot-run2-Server.log:15955:DEBUGHandleSpellClick 240963 spell 1226342: handled true
+bot-run2-Server.log:16014:DEBUGHandleSpellClick 240963 spell 1226342: handled true
+bot-run2-Server.log:16017:DEBUGHandleSpellClick 240921 spell 1226232: handled true
+bot-run2-Server.log:16019:DEBUGHandleSpellClick 240915 spell 1226216: handled true
+bot-run2-Server.log:16021:DEBUGHandleSpellClick 241012 spell 1226491: handled true
+bot-run2-Server.log:16022:DEBUGHandleSpellClick 240958 spell 1226316: handled true
+bot-run2-Server.log:16023:DEBUGHandleSpellClick 240950 spell 1226304: handled true
+bot-run2-Server.log:16323:DEBUGHandleSpellClick 240965 spell 1226351: handled true
+
+## tools/observe/observe slice-i1163 check --since-boot bot.check (after console saveall, 04:14)
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  0 == 0  SELECT COUNT(*) FROM character_queststatus q JOIN characters
+PASS  4  log  2 >= 1  HandleSpellClick 240963 spell 1226342: handled true
+PASS  5  log  1 == 1  HandleSpellClick 240921 spell 1226232: handled true
+PASS  6  log  1 == 1  HandleSpellClick 240915 spell 1226216: handled true
+PASS  7  log  1 == 1  HandleSpellClick 241012 spell 1226491: handled true
+PASS  8  log  1 == 1  HandleSpellClick 240958 spell 1226316: handled true
+PASS  9  log  1 == 1  HandleSpellClick 240950 spell 1226304: handled true
+PASS  10  log  1 == 1  HandleSpellClick 240965 spell 1226351: handled true
+check: 9 passed, 0 failed
+## objective 0 = 7 is the event above (from 6 to 7 at 04:07:15); the rows are gone after the turn-in (character_queststatus 86848 count 0).
