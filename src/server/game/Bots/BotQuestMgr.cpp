@@ -12510,7 +12510,8 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     // Item 761: a trip that starts by walking or flying across this map from an enclosed place the travel data does not
     // know (the Vault of Memory under Dornogal reads as Isle of Dorn to the router, so it plans a straight leg through the
     // rock): the same-map teleport object a player takes out, when the navmesh cannot walk the bot to its landing.
-    if (state.ExitObjectStep != state.Step && (r.Hops[0].Kind == "walk" || r.Hops[0].Kind == "fly"))
+    // Item 1195: not for a plan the router's navmesh island rule shaped - its own same-map portal hop leaves the island.
+    if (state.ExitObjectStep != state.Step && !r.IslandShaped && (r.Hops[0].Kind == "walk" || r.Hops[0].Kind == "fly"))
     {
         GameObject* exit = nullptr;
         WorldLocation landing;

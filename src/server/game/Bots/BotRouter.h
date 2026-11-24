@@ -57,6 +57,13 @@ struct BotRouterResult
     uint32 FromUiMap = 0;                   // the UiMaps Plan resolved for its start and end node
     uint32 ToUiMap = 0;
     uint32 Links = 0;                       // implicit-link checks made (CanLink calls, or precomputed entries tried)
+    // Item 1195: the navmesh island rule (a walk link between two floors of one place is dropped). Searches = island
+    // floods run; Dropped = walk links it cut; Shaped = it was active, cut a link and the plan uses a same-map portal hop.
+    uint32 IslandSearches = 0;
+    uint32 IslandDropped = 0;
+    bool IslandStart = false;               // the start's island is complete and holds a same-map portal endpoint
+    bool IslandEnd = false;
+    bool IslandShaped = false;
 };
 
 class TC_GAME_API BotRouter
@@ -185,6 +192,7 @@ private:
     std::unordered_map<uint32, uint32> _uiContinent;   // bot_travel_uimap: uimap -> continent
     uint32 ContinentOf(uint32 uiMap) const;
     std::unordered_map<uint32, std::vector<uint32>> _byMap;
+    std::unordered_map<uint32, std::vector<uint32>> _portalNodes;      // item 1195: per map, the persistent nodes that end a same-map portal-like edge
     std::vector<std::vector<ImplicitLink>> _links;                      // per persistent node, in _byMap order
     std::vector<uint32> _linkGates;
     std::unordered_map<uint64, std::vector<GateRef>> _greenByPair;     // (A<<32|B) -> rows, TwoWay reverse included

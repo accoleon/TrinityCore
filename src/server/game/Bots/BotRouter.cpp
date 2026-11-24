@@ -15,6 +15,7 @@
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "Map.h"
+#include "PathGenerator.h"
 #include "Player.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
@@ -26,6 +27,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <memory>
 #include <queue>
 #include <sstream>
 
@@ -163,6 +165,8 @@ namespace
     constexpr float COST_PORTAL = 10.0f;            // E:LibRover-1.0.lua:148
     constexpr float WALK_RUNSPEED = 1.0f;           // maxspeedinzone default run (E:LibRover-1.0.lua:4754)
 
+    constexpr float ISLAND_RULE_YD = 150.0f;        // item 1195: a same-map portal endpoint this near starts the island rule
+    constexpr uint32 ISLAND_RULE_POLYS = 4096;      // its flood budget (BotTravelMgr's ISLAND_QUICK_NODES)
     float Dist2D(float ax, float ay, float bx, float by) { return std::sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)); }
 }
 
@@ -744,6 +748,24 @@ void BotRouter::BuildImplicitLinks()
     for (uint32 i = 0; i < _walls.size(); ++i)
         _wallsByUi[_walls[i].UiMap].push_back(i);
 
+    _portalNodes.clear();
+    for (auto const& [map, list] : _byMap)
+        for (uint32 u : list)
+            for (Link const& l : _nodes[u].Out)
+            {
+                if (!l.Portal || l.Edge >= _edges.size() || _nodes[l.To].Map != map)
+                    continue;
+                uint8 const k = _edges[l.Edge].Kind;
+                if (!((k >= 1 && k <= 4) || k == 10))
+                    continue;
+                for (uint32 x : { u, l.To })
+                {
+                    auto& v = _portalNodes[map];
+                    if (std::find(v.begin(), v.end(), x) == v.end())
+                        v.push_back(x);
+                }
+            }
+
     _links.assign(_nodes.size(), {});
     _linkGates.clear();
     _linkCount = 0;
@@ -882,6 +904,119 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         return res;
     }
 
+    // Item 1195: the navmesh island rule. A walk link is dropped when one end lies on a complete navmesh island that
+    // holds a same-map portal endpoint and the other end's polygon is not on it (the Quel'Danas Armory's top floor).
+    // Only a plan with a same-map portal endpoint within ISLAND_RULE_YD of its start or end searches; every other
+    // plan runs no search. Incomplete (unknown) islands restrict nothing.
+    struct IslandInfo { PathGenerator::IslandFlood F; bool HoldsPortal = false; };
+    std::vector<IslandInfo> islands;
+    std::unordered_map<uint64, uint32> islandByPoly;      // a polygon -> index in islands (complete islands: every member)
+    std::unordered_map<uint32, uint64> nodePoly;          // node -> its polygon (0 none)
+    std::unordered_map<uint32, int32> nodeIsland;         // node -> islands index, -1 no complete island
+    bool islandRule = false;
+    std::unique_ptr<PathGenerator> islandPath;
+    std::vector<uint32> const* portalNodes = nullptr;
+    if (bot && bot->IsInWorld() && bot->GetMapId() == start.Map)
+        if (auto pit = _portalNodes.find(start.Map); pit != _portalNodes.end())
+        {
+            for (uint32 pn : pit->second)
+            {
+                Node const& p = _nodes[pn];
+                if ((Dist2D(p.X, p.Y, start.X, start.Y) < ISLAND_RULE_YD) || (end.Map == start.Map && Dist2D(p.X, p.Y, end.X, end.Y) < ISLAND_RULE_YD))
+                {
+                    islandRule = true;
+                    portalNodes = &pit->second;
+                    break;
+                }
+            }
+        }
+    if (islandRule)
+        islandPath = std::make_unique<PathGenerator>(bot);
+    auto polyOf = [&](uint32 i) -> uint64
+    {
+        auto it = nodePoly.find(i);
+        if (it != nodePoly.end())
+            return it->second;
+        Node const& nd = node(i);
+        uint64 const poly = nd.Map == start.Map ? islandPath->PolyOf(G3D::Vector3(nd.X, nd.Y, nd.Z)) : 0;
+        nodePoly[i] = poly;
+        return poly;
+    };
+    // The complete island a node stands on (islands index), -1 when its island is unknown or it holds no portal endpoint.
+    auto islandOf = [&](uint32 i) -> int32
+    {
+        auto it = nodeIsland.find(i);
+        if (it != nodeIsland.end())
+            return it->second;
+        int32 idx = -1;
+        uint64 const poly = polyOf(i);
+        if (poly)
+        {
+            auto bp = islandByPoly.find(poly);
+            if (bp != islandByPoly.end())
+                idx = bp->second;
+            else
+            {
+                Node const& nd = node(i);
+                IslandInfo info;
+                info.F = islandPath->FloodIsland(G3D::Vector3(nd.X, nd.Y, nd.Z), ISLAND_RULE_POLYS);
+                ++res.IslandSearches;
+                if (info.F.Ran && info.F.Complete)
+                {
+                    for (uint32 pn : *portalNodes)
+                        if (uint64 pp = polyOf(pn); pp && info.F.Polys.count(pp))
+                        {
+                            info.HoldsPortal = true;
+                            break;
+                        }
+                    idx = int32(islands.size());
+                    for (uint64 m : info.F.Polys)
+                        islandByPoly[m] = uint32(idx);
+                    islands.push_back(std::move(info));
+                }
+                else
+                    islandByPoly[poly] = UINT32_MAX;      // unknown: remembered, no restriction
+            }
+            if (idx == int32(UINT32_MAX))
+                idx = -1;
+            else if (idx >= 0 && !islands[idx].HoldsPortal)
+                idx = -1;
+        }
+        nodeIsland[i] = idx;
+        return idx;
+    };
+    auto islandBlocked = [&](uint32 u, uint32 v) -> bool
+    {
+        if (!islandRule)
+            return false;
+        Node const& a = node(u);
+        Node const& b = node(v);
+        if (a.Map != start.Map || b.Map != start.Map)
+            return false;
+        bool blocked = false;
+        if (int32 ia = islandOf(u); ia >= 0)
+        {
+            uint64 const pb = polyOf(v);
+            blocked = pb && !islands[ia].F.Polys.count(pb);
+        }
+        if (!blocked)
+            if (int32 ib = islandOf(v); ib >= 0)
+            {
+                uint64 const pa = polyOf(u);
+                blocked = pa && !islands[ib].F.Polys.count(pa);
+            }
+        if (blocked)
+            ++res.IslandDropped;
+        return blocked;
+    };
+    if (islandRule)
+    {
+        // The start and end islands decide the plan's flags; searching them here also keeps the order of searches fixed.
+        res.IslandStart = islandOf(S) >= 0;
+        if (end.Map == start.Map)
+            res.IslandEnd = islandOf(E) >= 0;
+    }
+
     std::vector<double> dist(n0 + 2, 1e18);
     std::vector<int64> parent(n0 + 2, -1);
     std::vector<int64> via(n0 + 2, -1);             // edge row used (-1 = implicit walk)
@@ -943,7 +1078,7 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
 
         auto tryLink = [&](uint32 v)
         {
-            if (closed[v] || !CanLink(cx, a, u, node(v), v)) return;
+            if (closed[v] || !CanLink(cx, a, u, node(v), v) || islandBlocked(u, v)) return;
             Node const& b = node(v);
             relax(u, v, Dist2D(a.X, a.Y, b.X, b.Y) / (WALK_RUNSPEED * BASE_MOVEMENT_SPEED) * COSTMOD_WALK, -1);
         };
@@ -954,7 +1089,7 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
             {
                 if (closed[l.To]) continue;
                 ++cx.Links;
-                if (LinkOpen(cx, l)) relax(u, l.To, l.Cost, -1);
+                if (LinkOpen(cx, l) && !islandBlocked(u, l.To)) relax(u, l.To, l.Cost, -1);
             }
         }
         else if (auto it = _byMap.find(a.Map); it != _byMap.end())
@@ -998,6 +1133,10 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         h.Kind = portal ? "portal" : "walk";
         res.Hops.push_back(std::move(h));
     }
+    if (res.IslandDropped)
+        for (BotRouterHop const& h : res.Hops)
+            if (h.Kind == "portal" && h.Src.Map == h.Dst.Map)
+                res.IslandShaped = true;
     return res;
 }
 
@@ -1065,6 +1204,8 @@ BotRouterResult BotRouter::Reach(Player* bot, uint32 map, float x, float y, floa
         .UInt("to_map", map).Real("to_x", x).Real("to_y", y).Real("to_z", z).UInt("to_uimap", r.ToUiMap)
         .Bool("found", r.Found).UInt("hops", r.Hops.size()).UInt("expanded", r.Expanded)
         .UInt("ms", getMSTimeDiff(t0, getMSTime())).UInt("us", us).UInt("links", r.Links).Real("cost_s", r.TotalS)
+        .UInt("island_searches", r.IslandSearches).UInt("island_dropped", r.IslandDropped).Bool("island_start", r.IslandStart)
+        .Bool("island_end", r.IslandEnd).Bool("island_shaped", r.IslandShaped)
         .Emit();
     return r;
 }

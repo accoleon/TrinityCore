@@ -23,6 +23,7 @@
 #include "MMapDefines.h"
 #include "MoveSplineInitArgs.h"
 #include <G3D/Vector3.h>
+#include <unordered_set>
 #include <string>
 #include <vector>
 
@@ -179,6 +180,21 @@ class TC_GAME_API PathGenerator
         // left empty when no corridor was found.
         LongPathResult SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
             std::string* describe = nullptr, uint32 corners = 0, Movement::PointsArray* path = nullptr) const;
+
+        // Item 1195: the navmesh island of a point. Flood visits the polygons reachable from the point's nearest polygon
+        // (this generator's filter, off-mesh links followed) up to \a maxPolys. Complete is the SearchLongPath
+        // OffIsland completeness: the flood ended inside the budget and no visited polygon borders an unloaded tile.
+        // An incomplete island is unknown, never a restriction. PolyOf is the polygon a point maps to (0 = none).
+        struct IslandFlood
+        {
+            bool Ran = false;
+            bool Complete = false;
+            uint64 Start = 0;
+            uint32 UnloadedEdges = 0;
+            std::unordered_set<uint64> Polys;
+        };
+        IslandFlood FloodIsland(G3D::Vector3 const& start, uint32 maxPolys) const;
+        uint64 PolyOf(G3D::Vector3 const& point) const;
 
         // shortens the path until the destination is the specified distance from the target point
         void ShortenPathUntilDist(G3D::Vector3 const& target, float dist);
