@@ -1,0 +1,23 @@
+# Item 1182 run 1 - commands, from the repo root (/home/accoleon/wowmidnight), in order.
+./stack.sh new slice-i1182 --bots 25 --no-wait                       # bots @ b7aa040425; binary b7aa040425 already deployed
+# trace of item 2 (navpath-trace.txt), binary b7aa040425, one bot in a fresh instance (doors as spawned):
+tools/observe/observe slice-i1182 console "bots goal Halsey none"
+tools/observe/observe slice-i1182 console "bots teleport Halsey -152.4 2174.7 99.9 33"
+tools/observe/observe slice-i1182 console "bots navpath Halsey <x> <y> <z>"      # nodes of path 29684800 and 29682800
+tools/observe/observe slice-i1182 console "bots teleport Halsey -132.0 2189.0 113.1 33"
+tools/observe/observe slice-i1182 console "bots navpath Halsey <x> <y> <z>"      # nodes of path 29684800
+tools/observe/observe slice-i1182 console "bots teleport Halsey -8833.4 628.4 94.0 0"   # off map 33 before the run
+# fix 106667dda5 built: ./dev-loop.sh --stack slice-i1182
+# roster: 25 new human bots, guid order 5 warriors, 5 priests, 4 mages, 4 warlocks, 4 hunters, 3 rogues
+tools/observe/observe slice-i1182 console "bots create random 1 <class> 0"     # x25: Nielas Nandis Fletcher Geoff Paul | Kalvin Gage Bruce Iridian Galan | Clayton Jonah Graham Jairund | Geros Lamarre Alexios Miccah | Genn Kaylan Devon Dallin | Cedrick Sebastian Willifred
+# bots.conf Bot.AutoLogin.Min 0 / Max 25; reload config; "bots goal <name> none" x25
+./stack.sh party slice-i1182 Nielas,Nandis,Fletcher,Geoff,Paul,Kalvin,Gage,Bruce,Iridian,Galan,Clayton,Jonah,Graham,Jairund,Geros,Lamarre,Alexios,Miccah,Genn,Kaylan,Devon,Dallin,Cedrick,Sebastian,Willifred
+tools/observe/observe slice-i1182 console "character level <name> 18"          # x25
+tools/observe/observe slice-i1182 console "bots chromietime <name> cata"       # x25
+# saveall; characters rows level 18 x25; roster rows on map 33: 0 (SELECT name FROM characters WHERE map=33 -> no row)
+# staging keys: Bot.AutoLogin.Min/Max 25, Bot.Dungeon.QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5 (every other Bot.* key as configs/bots.d/bots.conf)
+tools/sql-migration/wow-sql-migration check --tree stacks/active/slice-i1182/tree --stack slice-i1182     # verdict: ok (no SQL added)
+./dev-loop.sh --stack slice-i1182 --force      # 1795499670595 ms; ready 1795499697833 ms; ./stack.sh rev: rev ok: slice-i1182 runs 106667dda546 (its tree HEAD)
+# five parties entered map 33 at 1795499698809..810 ms; run until all 5 parties killed Lord Godfrey; window archived (RAW-WINDOWS.md)
+python3 -I docs/evidence/i1182-run1/acceptance.py <window>          # acceptance.txt
+# window: rows 1795499670595..1795501708394 ms of logs/worldserver/bots-events.sqlite copied to the archive (RAW-WINDOWS.md); all 5 parties killed Lord Godfrey by +32.2 min
