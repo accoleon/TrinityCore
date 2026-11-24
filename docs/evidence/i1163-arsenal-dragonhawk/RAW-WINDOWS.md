@@ -23,3 +23,5 @@ Slice slice-i1163, 2026-11-24 UTC (2026-11-23 PST). Boot 1 = base build f6c5fc84
 | `stacks/evidence-archive-2026-11-23/docs/evidence/i1163-arsenal-dragonhawk/20261123-191029-m-cosmic-below.png` | `dcadb190028942c247e909525b1c715a` | 4917 | 1313696 | measurement shots 03:01-03:10 |
 | `stacks/evidence-archive-2026-11-23/docs/evidence/i1163-arsenal-dragonhawk/20261123-194047-arsenal-7-of-7.png` | `e421403e2f7d78e53e6f70406757d117` | 5657 | 1461112 | arsenal.test 03:34:47 |
 | `stacks/evidence-archive-2026-11-23/docs/evidence/i1163-arsenal-dragonhawk/20261123-194237-arsenal-turned-in.png` | `d900f06f114b16fac4008dbe86b11f7e` | 6206 | 1646546 | turnin.test 03:42:01 |
+| `stacks/evidence-archive-2026-11-23/docs/evidence/i1163-arsenal-dragonhawk/bot-compile-import.log` | `dda3829bc74c67d6a68d701a258e1651` | 3565 | 484585 | bot acceptance 03:46-04:00 UTC (compile + import against the slice; Arsenalpal's events) |
+| `stacks/evidence-archive-2026-11-23/docs/evidence/i1163-arsenal-dragonhawk/bot-bots-events.sqlite` | `06fbb6e25952ba45e6fa14bc816a8586` | 2041 | 610304 | bot acceptance 03:46-04:00 UTC (compile + import against the slice; Arsenalpal's events) |
