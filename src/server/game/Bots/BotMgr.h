@@ -321,8 +321,9 @@ public:
     bool LoginBotByName(std::string const& name, std::string& error);
 
     /// Item 1155: true while \a guid is a bot a GM logged in by name this session (`.bots login`).
-    /// The pool's over_max cap and the quest controller's step/route logouts leave it online; only
-    /// `.bots logout` or a server restart ends it. In memory only, dropped by `LogoutBot`.
+    /// The pool's over_max cap and the quest controller's step/route logouts leave it online;
+    /// a logout of the bot for any reason (`LogoutBot`, e.g. `.bots logout`) ends it. In memory only,
+    /// so a server restart drops it.
     bool IsGmLoginHeld(ObjectGuid guid) const;
 
     /// Resolve an existing bot character by name and log it out.
