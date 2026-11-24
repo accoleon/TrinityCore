@@ -906,116 +906,98 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
 
     // Item 1195: the navmesh island rule. A walk link is dropped when one end lies on a complete navmesh island that
     // holds a same-map portal endpoint and the other end's polygon is not on it (the Quel'Danas Armory's top floor).
-    // Only a plan with a same-map portal endpoint within ISLAND_RULE_YD of its start or end searches; every other
-    // plan runs no search. Incomplete (unknown) islands restrict nothing.
-    struct IslandInfo { PathGenerator::IslandFlood F; bool HoldsPortal = false; };
-    std::vector<IslandInfo> islands;
-    std::unordered_map<uint64, uint32> islandByPoly;      // a polygon -> index in islands (complete islands: every member)
+    // Only a plan with a same-map portal endpoint within ISLAND_RULE_YD of its start or end searches, and it searches
+    // only from the start, the end and those endpoints, before the search below: every other node is a polygon lookup.
+    // A plan whose searches find no such island runs the rest exactly as before. Incomplete (unknown) islands restrict
+    // nothing; a node with no z (z 0: a travel row or a guide point without one) has no polygon and is never restricted.
+    std::vector<PathGenerator::IslandFlood> islands;
+    std::unordered_map<uint64, uint32> islandByPoly;      // a polygon -> index in islands (islands holding a portal endpoint)
     std::unordered_map<uint32, uint64> nodePoly;          // node -> its polygon (0 none)
-    std::unordered_map<uint32, int32> nodeIsland;         // node -> islands index, -1 no complete island
     bool islandRule = false;
     std::unique_ptr<PathGenerator> islandPath;
+    std::vector<uint32> seeds;
     std::vector<uint32> const* portalNodes = nullptr;
     if (bot && bot->IsInWorld() && bot->GetMapId() == start.Map)
         if (auto pit = _portalNodes.find(start.Map); pit != _portalNodes.end())
         {
+            portalNodes = &pit->second;
             for (uint32 pn : pit->second)
             {
                 Node const& p = _nodes[pn];
                 if ((Dist2D(p.X, p.Y, start.X, start.Y) < ISLAND_RULE_YD) || (end.Map == start.Map && Dist2D(p.X, p.Y, end.X, end.Y) < ISLAND_RULE_YD))
-                {
-                    islandRule = true;
-                    portalNodes = &pit->second;
-                    break;
-                }
+                    seeds.push_back(pn);
             }
         }
-    if (islandRule)
-        islandPath = std::make_unique<PathGenerator>(bot);
     auto polyOf = [&](uint32 i) -> uint64
     {
         auto it = nodePoly.find(i);
         if (it != nodePoly.end())
             return it->second;
         Node const& nd = node(i);
-        uint64 const poly = nd.Map == start.Map ? islandPath->PolyOf(G3D::Vector3(nd.X, nd.Y, nd.Z)) : 0;
+        uint64 const poly = nd.Map == start.Map && (i == S || nd.Z != 0.0f) ? islandPath->PolyOf(G3D::Vector3(nd.X, nd.Y, nd.Z)) : 0;
         nodePoly[i] = poly;
         return poly;
     };
-    // The complete island a node stands on (islands index), -1 when its island is unknown or it holds no portal endpoint.
     auto islandOf = [&](uint32 i) -> int32
     {
-        auto it = nodeIsland.find(i);
-        if (it != nodeIsland.end())
-            return it->second;
-        int32 idx = -1;
         uint64 const poly = polyOf(i);
-        if (poly)
-        {
-            auto bp = islandByPoly.find(poly);
-            if (bp != islandByPoly.end())
-                idx = bp->second;
-            else
-            {
-                Node const& nd = node(i);
-                IslandInfo info;
-                info.F = islandPath->FloodIsland(G3D::Vector3(nd.X, nd.Y, nd.Z), ISLAND_RULE_POLYS);
-                ++res.IslandSearches;
-                if (info.F.Ran && info.F.Complete)
-                {
-                    for (uint32 pn : *portalNodes)
-                        if (uint64 pp = polyOf(pn); pp && info.F.Polys.count(pp))
-                        {
-                            info.HoldsPortal = true;
-                            break;
-                        }
-                    idx = int32(islands.size());
-                    for (uint64 m : info.F.Polys)
-                        islandByPoly[m] = uint32(idx);
-                    islands.push_back(std::move(info));
-                }
-                else
-                    islandByPoly[poly] = UINT32_MAX;      // unknown: remembered, no restriction
-            }
-            if (idx == int32(UINT32_MAX))
-                idx = -1;
-            else if (idx >= 0 && !islands[idx].HoldsPortal)
-                idx = -1;
-        }
-        nodeIsland[i] = idx;
-        return idx;
+        if (!poly)
+            return -1;
+        auto it = islandByPoly.find(poly);
+        return it == islandByPoly.end() ? -1 : int32(it->second);
     };
+    if (!seeds.empty())
+    {
+        islandPath = std::make_unique<PathGenerator>(bot);
+        seeds.insert(seeds.begin(), S);
+        if (end.Map == start.Map)
+            seeds.insert(seeds.begin() + 1, E);
+        std::unordered_set<uint64> searched;              // polygons of islands already searched (any outcome)
+        for (uint32 seed : seeds)
+        {
+            uint64 const poly = polyOf(seed);
+            if (!poly || searched.count(poly))
+                continue;
+            Node const& nd = node(seed);
+            PathGenerator::IslandFlood f = islandPath->FloodIsland(G3D::Vector3(nd.X, nd.Y, nd.Z), ISLAND_RULE_POLYS);
+            ++res.IslandSearches;
+            searched.insert(poly);
+            if (!f.Ran || !f.Complete)
+                continue;
+            searched.insert(f.Polys.begin(), f.Polys.end());
+            bool holdsPortal = false;
+            for (uint32 pn : *portalNodes)
+                if (uint64 const pp = polyOf(pn); pp && f.Polys.count(pp))
+                {
+                    holdsPortal = true;
+                    break;
+                }
+            if (!holdsPortal)
+                continue;
+            uint32 const idx = uint32(islands.size());
+            for (uint64 m : f.Polys)
+                islandByPoly.emplace(m, idx);
+            islands.push_back(std::move(f));
+        }
+        islandRule = !islands.empty();
+        res.IslandStart = islandOf(S) >= 0;
+        res.IslandEnd = end.Map == start.Map && islandOf(E) >= 0;
+    }
     auto islandBlocked = [&](uint32 u, uint32 v) -> bool
     {
         if (!islandRule)
             return false;
-        Node const& a = node(u);
-        Node const& b = node(v);
-        if (a.Map != start.Map || b.Map != start.Map)
+        if (node(u).Map != start.Map || node(v).Map != start.Map)
             return false;
-        bool blocked = false;
-        if (int32 ia = islandOf(u); ia >= 0)
-        {
-            uint64 const pb = polyOf(v);
-            blocked = pb && !islands[ia].F.Polys.count(pb);
-        }
-        if (!blocked)
-            if (int32 ib = islandOf(v); ib >= 0)
-            {
-                uint64 const pa = polyOf(u);
-                blocked = pa && !islands[ib].F.Polys.count(pa);
-            }
-        if (blocked)
-            ++res.IslandDropped;
-        return blocked;
+        int32 const ia = islandOf(u), ib = islandOf(v);
+        if (ia == ib || (ia < 0 && ib < 0))
+            return false;
+        // One end is on an island holding a portal endpoint; the other is elsewhere, unless its polygon is unknown.
+        if ((ia >= 0 && !polyOf(v)) || (ib >= 0 && !polyOf(u)))
+            return false;
+        ++res.IslandDropped;
+        return true;
     };
-    if (islandRule)
-    {
-        // The start and end islands decide the plan's flags; searching them here also keeps the order of searches fixed.
-        res.IslandStart = islandOf(S) >= 0;
-        if (end.Map == start.Map)
-            res.IslandEnd = islandOf(E) >= 0;
-    }
 
     std::vector<double> dist(n0 + 2, 1e18);
     std::vector<int64> parent(n0 + 2, -1);
@@ -1133,7 +1115,8 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         h.Kind = portal ? "portal" : "walk";
         res.Hops.push_back(std::move(h));
     }
-    if (res.IslandDropped)
+    // The plan leaves the start's island through a same-map portal the rule made it take.
+    if (res.IslandStart && res.IslandDropped)
         for (BotRouterHop const& h : res.Hops)
             if (h.Kind == "portal" && h.Src.Map == h.Dst.Map)
                 res.IslandShaped = true;

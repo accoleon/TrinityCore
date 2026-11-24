@@ -58,7 +58,8 @@ struct BotRouterResult
     uint32 ToUiMap = 0;
     uint32 Links = 0;                       // implicit-link checks made (CanLink calls, or precomputed entries tried)
     // Item 1195: the navmesh island rule (a walk link between two floors of one place is dropped). Searches = island
-    // floods run; Dropped = walk links it cut; Shaped = it was active, cut a link and the plan uses a same-map portal hop.
+    // floods run; Dropped = walk links it cut; Shaped = the start is on such an island, a link was cut and the plan uses a
+    // same-map portal hop (the exit-object branch leaves such a plan alone).
     uint32 IslandSearches = 0;
     uint32 IslandDropped = 0;
     bool IslandStart = false;               // the start's island is complete and holds a same-map portal endpoint
