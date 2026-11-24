@@ -2398,7 +2398,7 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
             break;
         case BotGuideAction::Objective:
             // Item 980: the creature or gameobject the step's quest objective names (QUEST_OBJECTIVE_MONSTER /
-            // TALKTO / GAMEOBJECT). Only its floor is used (PreferObjectiveTargetFloor); rule 2 keeps its
+            // TALKTO / GAMEOBJECT). Only its floor is used (PreferTargetFloor); rule 2 keeps its
             // point for the actions above.
             if (step.QuestId && step.ObjectiveIndex >= 1)
                 if (QuestObjective const* objective = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
@@ -2454,11 +2454,27 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
 /// the spawn's z. The point stays the step's: only the floor is taken. A war room over the terrain (Stormwind Keep, area
 /// 6292 over area 1519) is the case: the navmesh walks the bot to the terrain 2 yd under the room's floor, a floor whose
 /// area phases out the objective's trigger, while the objective's creature stands on the room's floor.
-bool BotGuideMgr::PreferObjectiveTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const
+/// Item 1092: a step that names its target the same way (accept, turnin, talk, kill: FindTargetSnap) takes that spawn's
+/// floor too. The walk judge measures from a projected origin (WalkOrigin), which for a bot far off lands on whatever
+/// level lies under its own height there: from the Sunwell landing it put the origin on a ledge under the Sunwell
+/// Ramparts deck, and 'talk to Lady Liadrin' (Midnight Intro & Campaign order 61) chose the terrain 16 yd under the
+/// deck she stands on - a point no walk from the deck reaches.
+bool BotGuideMgr::PreferTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const
 {
     constexpr float OBJECTIVE_FLOOR_YD = 3.0f;
-    if (step.Action != BotGuideAction::Objective || floors.size() < 2)
+    if (floors.size() < 2)
         return false;
+    switch (step.Action)
+    {
+        case BotGuideAction::Objective:
+        case BotGuideAction::Accept:
+        case BotGuideAction::TurnIn:
+        case BotGuideAction::Talk:
+        case BotGuideAction::Kill:
+            break;
+        default:
+            return false;
+    }
     float tx, ty, tz;
     if (!FindTargetSnap(bot->GetMapId(), step, tx, ty, tz))
         return false;
@@ -2535,8 +2551,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
             z = floors.front();
             rule = "single";
         }
-        else if (PreferObjectiveTargetFloor(bot, step, floors, z))
-            rule = "objective-target";
+        else if (PreferTargetFloor(bot, step, floors, z))
+            rule = step.Action == BotGuideAction::Objective ? "objective-target" : "named-target";
         else if (PreferAreaTriggerFloor(bot, step, x, y, floors, z))
             rule = "area-trigger";
         else if (!floors.empty())
@@ -2586,8 +2602,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         if (floors.size() > 1)
         {
             char const* rule = nullptr;
-            if (PreferObjectiveTargetFloor(bot, step, floors, z))
-                rule = "objective-target-parent";
+            if (PreferTargetFloor(bot, step, floors, z))
+                rule = step.Action == BotGuideAction::Objective ? "objective-target-parent" : "named-target-parent";
             else if (PreferAreaTriggerFloor(bot, step, x, y, floors, z))
                 rule = "area-trigger-parent";
             else
