@@ -705,6 +705,13 @@ private:
         // priced option credits nothing at all. Cleared by Advance.
         uint32 PaidGossipAttempts = 0;
         uint32 LastPaidGossipMs = 0;
+        // Item 1092: the last extra-action-button cast (a spell an OVERRIDE_SPELLS aura grants) made for an objective of
+        // OverrideCastQuest, and when; the step waits for what the cast started (a forced channel, a scene) instead of
+        // casting again. Kept across steps of the same quest (the cast's later credit belongs to the next step's objective).
+        uint32 OverrideCastQuest = 0;
+        uint32 OverrideCastSpell = 0;
+        uint32 OverrideCastObjective = 0;
+        uint32 OverrideCastMs = 0;
         // CreditStepQuestSmartGossip: the quest's objective total at its last pick; a pick after the total grew
         // starts the attempt count over (the cap counts picks that credited nothing). -1 = none yet. Cleared by Advance.
         int32 StepGossipTotal = -1;
@@ -1831,6 +1838,10 @@ private:
     /// Item 981: an objective step of a quest with an open MONSTER objective that a script-summoned, spell-clickable
     /// creature the bot sees credits (Vision of Sailor's Memory 139645): walk to it and click it. True while it walks/clicks.
     bool CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 1092: at the step's point, an OVERRIDE_SPELLS aura's spell (the client's extra action button) whose effects
+    /// - directly or through FORCE_CAST/TRIGGER_SPELL - credit an open objective of the step's quest is cast through the
+    /// normal Spell path, once per credit; then the step waits while what the cast started (a channel, a scene) runs.
+    bool CastOverrideSpellForObjective(Player* bot, State& state, BotGuideStep const& step);
     /// A bound `talk` row naming an NPC that no objective of its incomplete quest names (Zygor `talk Awakened
     /// Machinist |q 79202/1` + `Select "Let's spar!"`): the credit comes from what the NPC's SmartAI gossip option
     /// starts (a spar, an event), so open the gossip of the nearest idle, friendly NPC of that entry and pick the

@@ -1,0 +1,45 @@
+# item 1092, Wrath Unleashed 86849 through the client (Andra, after stage.test): accept from Turalyon 236978 at the
+# Sanctum (right-click, the quest frame's Accept), Turalyon 237255's gossip 133285 at the harbor (Aid Turalyon), the
+# circle of light's extra action button (Channel Light 1243718, /click ExtraActionButton1), the Behemoth retreat scene
+# 3634 (Drive back Vorasius), the turn-in at Liadrin 237277 and Broken Sun 86850 taken from her.
+# Pixels: the NPC is 6 yd east of the character (.go xyz ... 0 faces east), SetView(2); the mouseover is read before
+# every right-click.
+wth-char Andra
+type "/cleartarget"
+type ".go xyz 11384.9 -4385.61 16.33 2858 0"
+sleep 4
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 330
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover")}' 'results[0].g' ~= '236978'
+click 640 330 right
+sleep 2
+expect 'eval return {q=GetQuestID()}' 'results[0].q' == 86849
+click 57 560
+sleep 2
+expect questlog '[questID=86849].objectives[0].finished' == false
+# Turalyon 237255 at the harbor
+type ".go xyz 11720.9 -4394.0 8.6 2858 0"
+sleep 5
+expect 'eval SetView(2) return {ok=true}' 'results[0].ok' == true
+sleep 2
+move 640 330
+sleep 1
+expect 'eval return {g=UnitGUID("mouseover")}' 'results[0].g' ~= '237255'
+click 640 330 right
+sleep 2
+expect 'eval local o=C_GossipInfo.GetOptions() return {id=o[1] and o[1].gossipOptionID,t=o[1] and o[1].name}' 'results[0].id' == 133285
+expect 'eval C_GossipInfo.SelectOption(133285) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect questlog '[questID=86849].objectives[0].finished' == true
+# standing in the circle (4.4 yd from bunny 247619): the override 1243706 and the extra action button
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1243706)~=nil,x=HasExtraActionBar()}' 'results[0].a' == true
+expect 'eval return {x=HasExtraActionBar(),s=C_Spell.GetSpellName(1243718)}' 'results[0].x' == true
+type "/click ExtraActionButton1"
+sleep 3
+expect questlog '[questID=86849].objectives[1].finished' == true
+# the channel's 4 s trigger plays scene 3634; its end drives Vorasius back
+sleep 40
+expect questlog '[questID=86849].isComplete' == true
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(1243706)~=nil,x=HasExtraActionBar()}' 'results[0].a' == false

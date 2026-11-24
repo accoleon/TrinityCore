@@ -82,6 +82,7 @@
 #include "SharedDefines.h"
 #include "SmartScriptMgr.h"
 #include "Spell.h"
+#include "SceneMgr.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
@@ -499,6 +500,10 @@ namespace
     // every attempt pays the option's own price, so the retry is throttled instead
     // of running on all four action ticks a second.
     constexpr uint32 BOT_PAID_GOSSIP_RETRY_MS = 1000;
+    // Item 1092: an extra action button cast (CastOverrideSpellForObjective): the step waits this long after it for a
+    // delayed trigger or a scene to start, and does not repeat the same cast for the same objective within the retry.
+    constexpr uint32 BOT_OVERRIDE_CAST_SETTLE_MS = 8000;
+    constexpr uint32 BOT_OVERRIDE_CAST_RETRY_MS = 15000;
     // Item 1167: a bound talk row's gossip pick that credited nothing at once is not repeated for this long - the NPC's
     // answer to it is still on its way (the Death Knight Initiate 28406 turns hostile and attacks 5 s after the duel pick).
     constexpr uint32 BOT_STEP_GOSSIP_ANSWER_MS = 7000;
@@ -15026,6 +15031,136 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     return true;    // the credit may land on a later tick; retried up to the attempt cap
 }
 
+namespace
+{
+    /// Item 1092: whether \a spellInfo credits creature \a creditEntry (KILL_CREDIT / KILL_CREDIT2 on that entry), directly
+    /// or through the spells it forces or triggers on its caster (FORCE_CAST, FORCE_CAST_2, FORCE_CAST_WITH_VALUE,
+    /// TRIGGER_SPELL, TRIGGER_SPELL_WITH_VALUE), up to three links deep.
+    bool SpellChainCreditsCreature(SpellInfo const* spellInfo, uint32 creditEntry, Difficulty difficulty, uint32 depth = 0)
+    {
+        if (!spellInfo || depth > 3)
+            return false;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            switch (effect.Effect)
+            {
+                case SPELL_EFFECT_KILL_CREDIT:
+                case SPELL_EFFECT_KILL_CREDIT2:
+                    if (effect.MiscValue > 0 && uint32(effect.MiscValue) == creditEntry)
+                        return true;
+                    break;
+                case SPELL_EFFECT_FORCE_CAST:
+                case SPELL_EFFECT_FORCE_CAST_2:
+                case SPELL_EFFECT_FORCE_CAST_WITH_VALUE:
+                case SPELL_EFFECT_TRIGGER_SPELL:
+                case SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE:
+                    if (effect.TriggerSpell && effect.TriggerSpell != spellInfo->Id
+                        && SpellChainCreditsCreature(sSpellMgr->GetSpellInfo(effect.TriggerSpell, difficulty), creditEntry, difficulty, depth + 1))
+                        return true;
+                    break;
+                default:
+                    break;
+            }
+        }
+        return false;
+    }
+}
+
+bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.QuestId)
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    if (!quest || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    uint16 const slot = bot->FindQuestSlot(step.QuestId);
+    if (slot >= MAX_QUEST_LOG_SIZE)
+        return false;
+
+    // The open MONSTER objectives the bot can complete now (a SEQUENCED one waits for the objective before it).
+    std::vector<QuestObjective const*> open;
+    for (QuestObjective const& objective : quest->Objectives)
+        if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0 && objective.StorageIndex >= 0
+            && !bot->IsQuestObjectiveComplete(slot, quest, objective) && bot->IsQuestObjectiveCompletable(slot, quest, objective))
+            open.push_back(&objective);
+    if (open.empty())
+        return false;
+
+    uint32 const now = getMSTime();
+    bool const castThisQuest = state.OverrideCastQuest == step.QuestId && state.OverrideCastMs;
+
+    // What an earlier cast started is still running: its channel/cast, a scene it played (the bot's scene completes
+    // from SceneMgr's tick), or the first seconds after it (a delayed trigger such as 1243714's 4 s scene trigger).
+    if (castThisQuest)
+    {
+        uint32 const since = getMSTimeDiff(state.OverrideCastMs, now);
+        bool const scene = bot->GetSceneMgr().GetActiveSceneCount() > 0;
+        if (bot->HasUnitState(UNIT_STATE_CASTING) || scene || since < BOT_OVERRIDE_CAST_SETTLE_MS)
+        {
+            if (bot->isMoving())
+                bot->StopMoving();
+            DiagStep(bot, state, "waiting for the extra action button's cast to deliver the objective",
+                Trinity::StringFormat("spell {} for objective {}, {} ms ago, scene {}", state.OverrideCastSpell,
+                    state.OverrideCastObjective, since, scene ? "playing" : "none"));
+            return true;
+        }
+    }
+
+    // The spells the bot's OVERRIDE_SPELLS auras grant (OverrideSpellData), each checked against the open objectives.
+    for (AuraEffect const* aurEff : bot->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_SPELLS))
+    {
+        OverrideSpellDataEntry const* data = sOverrideSpellDataStore.LookupEntry(uint32(aurEff->GetMiscValue()));
+        if (!data)
+            continue;
+        for (uint32 spellId : data->Spells)
+        {
+            SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID()) : nullptr;
+            if (!spellInfo)
+                continue;
+            for (QuestObjective const* objective : open)
+            {
+                if (!SpellChainCreditsCreature(spellInfo, uint32(objective->ObjectID), bot->GetMap()->GetDifficultyID()))
+                    continue;
+
+                // once per credit: the same spell for the same objective is not cast again while it may still land
+                if (castThisQuest && state.OverrideCastSpell == spellId && state.OverrideCastObjective == objective->ID
+                    && getMSTimeDiff(state.OverrideCastMs, now) < BOT_OVERRIDE_CAST_RETRY_MS)
+                {
+                    DiagStep(bot, state, "extra action button cast made, its credit has not landed yet",
+                        Trinity::StringFormat("spell {} objective {}", spellId, objective->ID));
+                    return true;
+                }
+                if (bot->HasUnitState(UNIT_STATE_CASTING))
+                    return true;
+                if (HoldForLanding(bot, state))
+                    return true;
+                if (bot->isMoving())
+                    bot->StopMoving();
+                if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                    BotTravelMgr::Dismount(bot);
+
+                int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+                SpellCastResult const result = bot->CastSpell(bot, spellId, CastSpellExtraArgs(TRIGGERED_NONE));
+                state.OverrideCastQuest = step.QuestId;
+                state.OverrideCastSpell = spellId;
+                state.OverrideCastObjective = objective->ID;
+                state.OverrideCastMs = now;
+                int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
+                InteractEv("cast", bot, state, uint32(objective->ObjectID), ObjectGuid::Empty, step.QuestId,
+                    result == SPELL_CAST_OK ? (after != before ? "credited" : "cast") : "cast_failed")
+                    .Str("kind", "override_spell").UInt("spell", spellId).UInt("override", uint32(aurEff->GetMiscValue()))
+                    .UInt("aura", aurEff->GetId()).UInt("objective", objective->ID).Int("result", int32(result)).Emit();
+                DiagStep(bot, state, "cast the extra action button's spell for the objective",
+                    Trinity::StringFormat("spell {} (override {} from aura {}) objective {} result {}", spellId,
+                        aurEff->GetMiscValue(), aurEff->GetId(), objective->ID, uint32(result)));
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance)
 {
     if (!bot || !step.NpcId || state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
@@ -16895,6 +17030,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             if (!step.QuestId || !AwaitsQuestCompletionEvent(bot, step.QuestId))
                 DiagStep(bot, state, "objective hint reached, nothing left to credit");
         }
+
+        // Item 1092: an extra action button (an OVERRIDE_SPELLS aura the point gives) whose spell credits an open
+        // objective of the step's quest is pressed here, and the step waits while what it started runs.
+        if (atPoint && step.QuestId && CastOverrideSpellForObjective(bot, state, step))
+            return;
 
         // Item 1008: a quest completed by an event (QUEST_FLAGS_COMPLETION_EVENT / COMPLETION_AREA_TRIGGER) whose
         // objectives are all done - quest 26290 has none - is credited by what happens at the point: trigger 5994's
