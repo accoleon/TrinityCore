@@ -2065,6 +2065,45 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
             hammerEff->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
     }
 
+    // Greater Judgment: the judged enemy's 414019 shield is a budget of the damage it deals (spell_pal_greater_judgment_shield
+    // keeps it from absorbing damage the enemy takes)
+    constexpr uint32 SPELL_PALADIN_GREATER_JUDGMENT_SHIELD = 414019;
+    if (Unit* attacker = damageInfo.GetAttacker(); attacker && attacker != damageInfo.GetVictim() && damageInfo.GetDamage() > 0)
+    {
+        AuraEffect* shieldEff = attacker->GetAuraEffect(SPELL_PALADIN_GREATER_JUDGMENT_SHIELD, EFFECT_0);
+        if (shieldEff && (shieldEff->GetMiscValue() & damageInfo.GetSchoolMask()))
+        {
+            Unit* victim = damageInfo.GetVictim();
+            int32 const budget = shieldEff->GetAmountAsInt();
+            uint32 const before = damageInfo.GetDamage();
+            int32 const shieldAbsorb = std::clamp(budget, 0, int32(before));
+            damageInfo.AbsorbDamage(shieldAbsorb);
+            shieldEff->ChangeAmount(budget - shieldAbsorb);
+
+            if (shieldAbsorb)
+            {
+                WorldPackets::CombatLog::SpellAbsorbLog absorbLog;
+                absorbLog.Attacker = attacker->GetGUID();
+                absorbLog.Victim = victim->GetGUID();
+                absorbLog.Caster = shieldEff->GetCasterGUID();
+                absorbLog.AbsorbedSpellID = damageInfo.GetSpellInfo() ? damageInfo.GetSpellInfo()->Id : 0;
+                absorbLog.AbsorbSpellID = SPELL_PALADIN_GREATER_JUDGMENT_SHIELD;
+                absorbLog.Absorbed = shieldAbsorb;
+                absorbLog.OriginalDamage = damageInfo.GetOriginalDamage();
+                absorbLog.LogData.Initialize(victim);
+                victim->SendCombatLogMessage(&absorbLog);
+                BotAI::NoteAbsorbPart(victim, SPELL_PALADIN_GREATER_JUDGMENT_SHIELD, uint32(shieldAbsorb));
+            }
+
+            TC_LOG_DEBUG("spells.paladin", "Greater Judgment: 414019 on {} (entry {}) hit on {} spell {} damage {} absorbed {} budget {} -> {}",
+                attacker->GetName(), attacker->GetEntry(), victim->GetName(), damageInfo.GetSpellInfo() ? damageInfo.GetSpellInfo()->Id : 0,
+                before, shieldAbsorb, budget, budget - shieldAbsorb);
+
+            if (shieldEff->GetAmount() <= 0)
+                shieldEff->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
+        }
+    }
+
     // absorb by mana cost
     AuraEffectVector vManaShieldCopy = CopyAuraEffectList(damageInfo.GetVictim()->GetAuraEffectsByType(SPELL_AURA_MANA_SHIELD));
     for (auto itr = vManaShieldCopy.begin(); (itr != vManaShieldCopy.end()) && (damageInfo.GetDamage() > 0); ++itr)
