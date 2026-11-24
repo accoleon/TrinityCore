@@ -1,0 +1,79 @@
+1795503129763 approach_plan       approaching=0 calls=114 acted=58 mean_us=32 p95_us=128 max_us=177 core_pct=0.0061 us_per_bot_s=60.7
+1795503129763 approach_plan_full  approaching=0 calls=58 acted=0 mean_us=60 p95_us=174 max_us=174 core_pct=0.0058 us_per_bot_s=57.5 us_per_full_plan=60
+1795503189763 approach_plan       approaching=0 calls=24 acted=12 mean_us=45 p95_us=157 max_us=157 core_pct=0.0018 us_per_bot_s=17.9
+1795503189763 approach_plan_full  approaching=0 calls=12 acted=0 mean_us=86 p95_us=156 max_us=156 core_pct=0.0017 us_per_bot_s=17.2 us_per_full_plan=86
+1795503249763 approach_plan       approaching=2 calls=87 acted=15 mean_us=190 p95_us=2048 max_us=2171 core_pct=0.0276 us_per_bot_s=138.0
+1795503249763 approach_plan_full  approaching=2 calls=15 acted=0 mean_us=1094 p95_us=2169 max_us=2169 core_pct=0.0274 us_per_bot_s=136.8 us_per_full_plan=1094
+1795503309763 approach_plan       approaching=1 calls=152 acted=13 mean_us=50 p95_us=512 max_us=1216 core_pct=0.0126 us_per_bot_s=125.8
+1795503309763 approach_plan_full  approaching=1 calls=13 acted=0 mean_us=561 p95_us=1215 max_us=1215 core_pct=0.0122 us_per_bot_s=121.5 us_per_full_plan=561
+1795503369763 approach_plan       approaching=1 calls=72 acted=10 mean_us=83 p95_us=1024 max_us=1201 core_pct=0.0099 us_per_bot_s=99.3
+1795503369763 approach_plan_full  approaching=1 calls=10 acted=0 mean_us=584 p95_us=1199 max_us=1199 core_pct=0.0097 us_per_bot_s=97.2 us_per_full_plan=584
+1795503429763 approach_plan       approaching=1 calls=45 acted=8 mean_us=67 p95_us=512 max_us=634 core_pct=0.0050 us_per_bot_s=50.4
+1795503429763 approach_plan_full  approaching=1 calls=8 acted=0 mean_us=369 p95_us=632 max_us=632 core_pct=0.0049 us_per_bot_s=49.2 us_per_full_plan=369
+1795503489764 approach_plan       approaching=1 calls=97 acted=16 mean_us=62 p95_us=577 max_us=577 core_pct=0.0101 us_per_bot_s=100.7
+1795503489764 approach_plan_full  approaching=1 calls=16 acted=0 mean_us=367 p95_us=575 max_us=575 core_pct=0.0098 us_per_bot_s=97.9 us_per_full_plan=367
+1795503549764 approach_plan       approaching=0 calls=78 acted=43 mean_us=49 p95_us=128 max_us=225 core_pct=0.0063 us_per_bot_s=63.1
+1795503549764 approach_plan_full  approaching=0 calls=43 acted=0 mean_us=85 p95_us=222 max_us=222 core_pct=0.0061 us_per_bot_s=60.6 us_per_full_plan=85
+1795503609764 approach_plan       approaching=3 calls=217 acted=114 mean_us=62 p95_us=256 max_us=718 core_pct=0.0223 us_per_bot_s=74.5
+1795503609764 approach_plan_full  approaching=3 calls=114 acted=0 mean_us=115 p95_us=512 max_us=717 core_pct=0.0218 us_per_bot_s=72.6 us_per_full_plan=115
+1795503669764 approach_plan       approaching=2 calls=117 acted=35 mean_us=43 p95_us=256 max_us=641 core_pct=0.0084 us_per_bot_s=42.0
+1795503669764 approach_plan_full  approaching=2 calls=35 acted=0 mean_us=139 p95_us=638 max_us=638 core_pct=0.0081 us_per_bot_s=40.6 us_per_full_plan=139
+1795503729765 approach_plan       approaching=1 calls=57 acted=29 mean_us=1142 p95_us=4096 max_us=4353 core_pct=0.1085 us_per_bot_s=1085.1
+1795503729765 approach_plan_full  approaching=1 calls=29 acted=0 mean_us=2241 p95_us=4351 max_us=4351 core_pct=0.1083 us_per_bot_s=1083.3 us_per_full_plan=2241
+1795503789765 approach_plan       approaching=2 calls=306 acted=22 mean_us=94 p95_us=2048 max_us=2059 core_pct=0.0481 us_per_bot_s=240.3
+1795503789765 approach_plan_full  approaching=2 calls=22 acted=0 mean_us=1289 p95_us=2048 max_us=2058 core_pct=0.0473 us_per_bot_s=236.4 us_per_full_plan=1289
+1795503849764 approach_plan       approaching=2 calls=177 acted=41 mean_us=170 p95_us=1024 max_us=1150 core_pct=0.0501 us_per_bot_s=250.4
+1795503849764 approach_plan_full  approaching=2 calls=41 acted=0 mean_us=726 p95_us=1149 max_us=1149 core_pct=0.0496 us_per_bot_s=248.2 us_per_full_plan=726
+1795503909764 approach_plan       approaching=3 calls=415 acted=93 mean_us=259 p95_us=2048 max_us=2149 core_pct=0.1791 us_per_bot_s=597.1
+1795503909764 approach_plan_full  approaching=3 calls=93 acted=0 mean_us=1149 p95_us=2048 max_us=2147 core_pct=0.1781 us_per_bot_s=593.6 us_per_full_plan=1149
+1795503969765 approach_plan       approaching=1 calls=208 acted=56 mean_us=251 p95_us=1454 max_us=1454 core_pct=0.0871 us_per_bot_s=871.2
+1795503969765 approach_plan_full  approaching=1 calls=56 acted=0 mean_us=928 p95_us=1454 max_us=1454 core_pct=0.0866 us_per_bot_s=865.7 us_per_full_plan=928
+1795504113308 approach_plan       approaching=0 calls=84 acted=43 mean_us=30 p95_us=128 max_us=141 core_pct=0.0042 us_per_bot_s=41.9
+1795504113308 approach_plan_full  approaching=0 calls=43 acted=0 mean_us=55 p95_us=128 max_us=140 core_pct=0.0039 us_per_bot_s=39.1 us_per_full_plan=55
+1795504173308 approach_plan       approaching=0 calls=241 acted=124 mean_us=40 p95_us=128 max_us=168 core_pct=0.0162 us_per_bot_s=161.8
+1795504173308 approach_plan_full  approaching=0 calls=124 acted=0 mean_us=75 p95_us=165 max_us=165 core_pct=0.0155 us_per_bot_s=155.3 us_per_full_plan=75
+1795504233309 approach_plan       approaching=3 calls=100 acted=46 mean_us=43 p95_us=211 max_us=211 core_pct=0.0072 us_per_bot_s=24.0
+1795504233309 approach_plan_full  approaching=3 calls=46 acted=0 mean_us=91 p95_us=210 max_us=210 core_pct=0.0069 us_per_bot_s=23.1 us_per_full_plan=91
+1795504293309 approach_plan       approaching=0 calls=8 acted=4 mean_us=28 p95_us=76 max_us=76 core_pct=0.0004 us_per_bot_s=3.7
+1795504293309 approach_plan_full  approaching=0 calls=4 acted=0 mean_us=53 p95_us=74 max_us=74 core_pct=0.0004 us_per_bot_s=3.5 us_per_full_plan=52
+1795504353308 approach_plan       approaching=2 calls=243 acted=65 mean_us=359 p95_us=2048 max_us=2851 core_pct=0.1452 us_per_bot_s=726.1
+1795504353308 approach_plan_full  approaching=2 calls=65 acted=0 mean_us=1335 p95_us=2850 max_us=2850 core_pct=0.1446 us_per_bot_s=722.9 us_per_full_plan=1335
+1795504413308 approach_plan       approaching=1 calls=105 acted=2 mean_us=13 p95_us=4 max_us=619 core_pct=0.0022 us_per_bot_s=22.1
+1795504413308 approach_plan_full  approaching=1 calls=2 acted=0 mean_us=583 p95_us=618 max_us=618 core_pct=0.0019 us_per_bot_s=19.4 us_per_full_plan=582
+1795504473309 approach_plan       approaching=1 calls=77 acted=31 mean_us=676 p95_us=2441 max_us=2441 core_pct=0.0868 us_per_bot_s=868.0
+1795504473309 approach_plan_full  approaching=1 calls=31 acted=0 mean_us=1676 p95_us=2440 max_us=2440 core_pct=0.0866 us_per_bot_s=865.9 us_per_full_plan=1676
+1795504533310 approach_plan       approaching=2 calls=98 acted=25 mean_us=173 p95_us=1024 max_us=1370 core_pct=0.0282 us_per_bot_s=141.1
+1795504533310 approach_plan_full  approaching=2 calls=25 acted=0 mean_us=671 p95_us=1368 max_us=1368 core_pct=0.0280 us_per_bot_s=139.8 us_per_full_plan=671
+1795504593310 approach_plan       approaching=0 calls=8 acted=6 mean_us=43 p95_us=111 max_us=111 core_pct=0.0006 us_per_bot_s=5.7
+1795504593310 approach_plan_full  approaching=0 calls=6 acted=0 mean_us=54 p95_us=108 max_us=108 core_pct=0.0005 us_per_bot_s=5.4 us_per_full_plan=54
+1795504653309 approach_plan       approaching=0 calls=7 acted=4 mean_us=27 p95_us=52 max_us=52 core_pct=0.0003 us_per_bot_s=3.1
+1795504653309 approach_plan_full  approaching=0 calls=4 acted=0 mean_us=43 p95_us=51 max_us=51 core_pct=0.0003 us_per_bot_s=2.9 us_per_full_plan=43
+1795504833310 approach_plan       approaching=2 calls=123 acted=19 mean_us=19 p95_us=128 max_us=444 core_pct=0.0040 us_per_bot_s=19.9
+1795504833310 approach_plan_full  approaching=2 calls=19 acted=0 mean_us=115 p95_us=442 max_us=442 core_pct=0.0036 us_per_bot_s=18.2 us_per_full_plan=115
+1795504893310 approach_plan       approaching=3 calls=413 acted=148 mean_us=145 p95_us=1574 max_us=1574 core_pct=0.0995 us_per_bot_s=331.6
+1795504893310 approach_plan_full  approaching=3 calls=148 acted=0 mean_us=399 p95_us=1573 max_us=1573 core_pct=0.0983 us_per_bot_s=327.7 us_per_full_plan=399
+1795504953310 approach_plan       approaching=3 calls=306 acted=74 mean_us=55 p95_us=256 max_us=1549 core_pct=0.0282 us_per_bot_s=94.0
+1795504953310 approach_plan_full  approaching=3 calls=74 acted=0 mean_us=222 p95_us=1548 max_us=1548 core_pct=0.0274 us_per_bot_s=91.4 us_per_full_plan=222
+1795505013309 approach_plan       approaching=1 calls=151 acted=34 mean_us=212 p95_us=1752 max_us=1752 core_pct=0.0535 us_per_bot_s=534.6
+1795505013309 approach_plan_full  approaching=1 calls=34 acted=0 mean_us=935 p95_us=1750 max_us=1750 core_pct=0.0530 us_per_bot_s=529.6 us_per_full_plan=935
+1795505073309 approach_plan       approaching=0 calls=10 acted=0 mean_us=2 p95_us=6 max_us=6 core_pct=0.0000 us_per_bot_s=0.3
+1795505193309 approach_plan       approaching=1 calls=64 acted=18 mean_us=623 p95_us=3315 max_us=3315 core_pct=0.0665 us_per_bot_s=665.0
+1795505193309 approach_plan_full  approaching=1 calls=18 acted=0 mean_us=2211 p95_us=3313 max_us=3313 core_pct=0.0663 us_per_bot_s=663.2 us_per_full_plan=2211
+1795505253310 approach_plan       approaching=1 calls=153 acted=19 mean_us=142 p95_us=1772 max_us=1772 core_pct=0.0361 us_per_bot_s=360.9
+1795505253310 approach_plan_full  approaching=1 calls=19 acted=0 mean_us=1125 p95_us=1770 max_us=1770 core_pct=0.0356 us_per_bot_s=356.4 us_per_full_plan=1125
+1795505373309 approach_plan       approaching=0 calls=7 acted=4 mean_us=46 p95_us=89 max_us=89 core_pct=0.0005 us_per_bot_s=5.4
+1795505373309 approach_plan_full  approaching=0 calls=4 acted=0 mean_us=78 p95_us=87 max_us=87 core_pct=0.0005 us_per_bot_s=5.2 us_per_full_plan=78
+1795505493309 approach_plan       approaching=0 calls=70 acted=17 mean_us=20 p95_us=97 max_us=97 core_pct=0.0023 us_per_bot_s=23.1
+1795505493309 approach_plan_full  approaching=0 calls=17 acted=0 mean_us=74 p95_us=95 max_us=95 core_pct=0.0021 us_per_bot_s=21.0 us_per_full_plan=74
+1795505853310 approach_plan       approaching=2 calls=318 acted=77 mean_us=416 p95_us=3538 max_us=3538 core_pct=0.2204 us_per_bot_s=1102.1
+1795505853310 approach_plan_full  approaching=2 calls=77 acted=0 mean_us=1711 p95_us=3536 max_us=3536 core_pct=0.2195 us_per_bot_s=1097.7 us_per_full_plan=1711
+1795505913310 approach_plan       approaching=1 calls=45 acted=10 mean_us=151 p95_us=1024 max_us=1225 core_pct=0.0113 us_per_bot_s=113.1
+1795505913310 approach_plan_full  approaching=1 calls=10 acted=0 mean_us=671 p95_us=1223 max_us=1223 core_pct=0.0112 us_per_bot_s=111.8 us_per_full_plan=671
+1795505973311 approach_plan       approaching=0 calls=32 acted=17 mean_us=50 p95_us=126 max_us=126 core_pct=0.0027 us_per_bot_s=26.8
+1795505973311 approach_plan_full  approaching=0 calls=17 acted=0 mean_us=91 p95_us=124 max_us=124 core_pct=0.0026 us_per_bot_s=25.8 us_per_full_plan=91
+1795506033310 approach_plan       approaching=0 calls=5 acted=3 mean_us=26 p95_us=45 max_us=45 core_pct=0.0002 us_per_bot_s=2.2
+1795506033310 approach_plan_full  approaching=0 calls=3 acted=0 mean_us=41 p95_us=44 max_us=44 core_pct=0.0002 us_per_bot_s=2.0 us_per_full_plan=41
+1795506093310 approach_plan       approaching=1 calls=91 acted=4 mean_us=15 p95_us=8 max_us=350 core_pct=0.0023 us_per_bot_s=23.4
+1795506093310 approach_plan_full  approaching=1 calls=4 acted=0 mean_us=311 p95_us=348 max_us=348 core_pct=0.0021 us_per_bot_s=20.8 us_per_full_plan=311
+1795506153310 approach_plan       approaching=1 calls=163 acted=4 mean_us=15 p95_us=4 max_us=862 core_pct=0.0042 us_per_bot_s=41.7
+1795506153310 approach_plan_full  approaching=1 calls=4 acted=0 mean_us=561 p95_us=861 max_us=861 core_pct=0.0037 us_per_bot_s=37.4 us_per_full_plan=561
