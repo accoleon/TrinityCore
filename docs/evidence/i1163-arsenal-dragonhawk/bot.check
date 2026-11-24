@@ -1,0 +1,10 @@
+# item 1163 bot acceptance (Arsenalpal, guid 84) after console saveall: tools/observe/observe slice-i1163 check --since-boot <this file>
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Arsenalpal' AND r.quest=86848" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Arsenalpal' AND q.quest=86848" == 0
+log Server.log "HandleSpellClick 240963 spell 1226342: handled true" >= 1
+log Server.log "HandleSpellClick 240921 spell 1226232: handled true" == 1
+log Server.log "HandleSpellClick 240915 spell 1226216: handled true" == 1
+log Server.log "HandleSpellClick 241012 spell 1226491: handled true" == 1
+log Server.log "HandleSpellClick 240958 spell 1226316: handled true" == 1
+log Server.log "HandleSpellClick 240950 spell 1226304: handled true" == 1
+log Server.log "HandleSpellClick 240965 spell 1226351: handled true" == 1
