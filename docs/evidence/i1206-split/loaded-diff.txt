@@ -1,0 +1,9 @@
+loaded lines: ref 268 new 268
+loaded counts: identical
+ERROR lines: ref 309 new 313
+13a14,17
+> ERRORSendPerksProgramActivityUpdate: player=NAME MonthStart=1772377200 MonthEnd=1798642800 ActivityCount=168
+> ERRORSendPerksProgramActivityUpdate: player=NAME MonthStart=1772377200 MonthEnd=1798642800 ActivityCount=168
+> ERRORSendPerksProgramActivityUpdate: player=NAME MonthStart=1772377200 MonthEnd=1798642800 ActivityCount=168
+> ERRORSendPerksProgramActivityUpdate: player=NAME MonthStart=1772377200 MonthEnd=1798642800 ActivityCount=168
+boot ERROR lines without the per-login SendPerksProgramActivityUpdate line: identical set

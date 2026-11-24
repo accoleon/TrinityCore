@@ -1,0 +1,4 @@
+# item 1206: the split binary boots like the unsplit one and keeps running (observe <slice> check --since-boot <file>)
+log Server.log ">> Loaded" == 268
+log Server.log ">> Loaded 22 bot_dispel_skip rows" == 1
+log Server.log "ASSERTION FAILED|Segmentation fault|Crash|FATAL" == 0

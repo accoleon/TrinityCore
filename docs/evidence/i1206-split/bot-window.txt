@@ -1,0 +1,47 @@
+              ev                 ref_run3  split_run6
+-------------------------------  --------  ----------
+Combat.rotation.cast                    8           0
+Combat.rotation.cast_refused            5           1
+Combat.rotation.cast_unverified         2           0
+Combat.rotation.cast_verified           7           0
+Combat.rotation.engage                  2           1
+Combat.rotation.fight_end               2           0
+Guide.cursor.resumed                    9          13
+Guide.cursor.skipped                    6           6
+Guide.interact.gossip                   9           9
+Guide.interact.ride                     0           2
+Guide.quest.problem                     5           7
+Guide.step.bound                        6           6
+Guide.step.done                         6           6
+Guide.step.failed                       6          10
+Guide.step.hold                         1           0
+Guide.step.open                        14          17
+Guide.step.retry                        4           5
+Guide.step.stuck                        5          12
+Guide.step.walk_in                    156         153
+Pool.login.attached                     9          13
+Pool.logout.logout                      6          10
+Travel.executor.trip_close              6           6
+Travel.executor.trip_open               7           8
+run_id  bots_with_events  events
+------  ----------------  ------
+     3                11     776
+     6                11     840
+
+-- rotation and guide-step events, whole runs: 3 (unsplit, pool 8, 14 min), 6 (split, pool 8, 14 min), 7 (split, pool 16, 8 min)
+              ev                 run3  run6  run7
+-------------------------------  ----  ----  ----
+Combat.rotation.cast                8     0     0
+Combat.rotation.cast_refused        5     1     0
+Combat.rotation.cast_unverified     2     0     0
+Combat.rotation.cast_verified       7     0     1
+Combat.rotation.engage              2     1     0
+Combat.rotation.fight_end           2     0     0
+Guide.step.done                     6     6    16
+Guide.step.failed                   9    13     8
+Guide.step.open                    14    17    32
+
+-- the split binary's rotation events
+6|14:05:02|engage|{"entry":2011,"guid":"Creature-0-1-1-0-2011-000000090A","name":"Gnarlpine Augur","started_by":"attacked","distance":10.277506828308105,"bot_hp":100,"target_hp":
+6|14:05:02|cast_refused|{"strategy":"native","spell":"8921","result":"SPELL_FAILED_BAD_TARGETS","result_id":13,"site":"BotRotationMgrTick.cpp:4744","line":107}
+7|14:19:49|cast_verified|{"spell":6673,"target_entry":0,"target":"Hrwarr","hp_from":1708,"hp_to":1708,"aura":true,"site":"BotRotationMgrTick.cpp:4708","cast_distance":0,"read_distance":

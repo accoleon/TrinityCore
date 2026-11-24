@@ -1,0 +1,156 @@
+comment          +// BotQuestMgr: lifecycle and state - UpdateBot, activity, stop/resume, step satisfaction, route cursor and history,
+comment          +// SelectRouteFor, Advance, step jumps, bound rows, hunt points. The other parts: BotQuestMgrTravel.cpp,
+comment          +// BotQuestMgrActions.cpp, BotQuestMgrUse.cpp; their shared helpers: BotQuestMgrInternal.h.
+include          +#include "BotQuestMgrInternal.h"
+using-directive  +using namespace BotQuestDetail;
+comment          +// BotQuestMgr: quest actions - DoAccept, DoTurnIn, loot, gameobject/item quest sources, objective credit, Chromie Time,
+comment          +// area triggers, RestInPlace, DoKill, DoHint, DoHome, DoBuy, DoClick.
+include          +#include "BotQuestMgrInternal.h"
+using-directive  +using namespace BotQuestDetail;
+comment          +// The helpers more than one BotQuestMgr*.cpp part uses: the types, templates and constants are defined here, the
+comment          +// functions are declared here and defined in BotQuestMgrTravel.cpp. Only BotQuestMgr*.cpp include this header.
+preprocessor     +#ifndef TRINITYCORE_BOT_QUEST_MGR_INTERNAL_H
+preprocessor     +#define TRINITYCORE_BOT_QUEST_MGR_INTERNAL_H
+namespace/brace  +namespace BotQuestDetail
+declaration      +    bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y, float z);
+declaration      +    BotEvent GuideEvBot(char const* feature, char const* type, Player const* bot);
+declaration      +    bool IsCoordinateOnlyObjective(BotGuideStep const& step);
+declaration      +    bool IsCompletableArrivalRow(BotGuideStep const& step);
+declaration      +    bool AtArrivalRowPoint(Player* bot, BotGuideStep const& step);
+declaration      +    BotGuideStep const* WalkRowBefore(BotGuideRoute const& route, uint32 index);
+declaration      +    bool OnStepMap(Player const* bot, uint32 mapId);
+declaration      +    uint32 StepTargetMap(BotGuideRoute const* route, uint32 step);
+declaration      +    uint32 ConfigSecondsToMs(char const* option, uint32 defaultSeconds);
+declaration      +    std::vector<BotCreatureSpawnPoint> const& GetCreatureSpawnPoints(uint32 entry);
+declaration      +    Creature* FindNearestOfEntries(Player* bot, std::vector<uint32> const& entries, float range, bool attackableOnly);
+declaration      +    char const* ActionName(BotGuideAction action);
+declaration      +    uint32 GetItemOnUseSpell(Item* item);
+declaration      +    Item* FindUsableQuestItem(Player* bot, uint32 preferredItemId = 0);
+declaration      +    bool SpellReagentsMissing(Player* bot, Item* castItem, SpellInfo const* spellInfo);
+declaration      +    bool IsQuestItemForQuest(Item* item, uint32 onUseSpell, Quest const* quest, uint32 guideItemId);
+declaration      +    int32 GetQuestObjectiveTotal(Player* bot, uint32 questId);
+declaration      +    std::string DescribeTravelTarget(Player* bot, BotGuideStep const& step);
+declaration      +    char const* QuestStatusName(QuestStatus status);
+declaration      +    uint32 NeverOfferedPrerequisiteHead(Player* bot, Quest const* quest);
+declaration      +        uint32 beforeStep = UINT32_MAX);
+declaration      +    bool IsQuestEnderCreature(uint32 questId, uint32 npcEntry);
+declaration      +        uint32 beforeStep = UINT32_MAX);
+declaration      +    bool HasIncompleteInteractionObjective(Player* bot, uint32 questId);
+declaration      +    std::string DescribeUnhandledObjectives(Player* bot, uint32 questId);
+declaration      +    void SortUnique(std::vector<uint32>& v);
+declaration      +    bool HasGameObjectLootSource(uint32 itemId);
+declaration      +    std::vector<uint32> const& GetItemSourceGameObjects(uint32 itemId, bool withoutQuest = false);
+declaration      +    bool CreatureEntryIsSpawned(uint32 entry);
+declaration      +    std::vector<uint32> GetSpawnlessMonsterObjectives(Player* bot, uint32 questId);
+declaration      +    bool GameObjectIsScripted(GameObject* go);
+declaration      +    bool IsOppositeFactionPortal(Player* bot, GameObject* go);
+declaration      +    GameObject* FindObjectiveGameObject(Player* bot, float x, float y, float z, float range);
+declaration      +    std::string NormalizeGossipText(std::string_view text);
+declaration      +        char const** pickedBy = nullptr);
+declaration      +    bool SelectGameObjectGossipOption(Player* bot, GameObject* go, int32 gossipOptionId, uint32 questId, std::string_view gossipOptionText = {});
+declaration      +    bool FindIncompleteItemObjective(Player* bot, uint32 questId, uint32& itemId);
+declaration      +    bool IsCollectSourceItemStep(BotGuideStep const& step);
+declaration      +    uint32 SourceItemCollectCount(BotGuideStep const& step);
+declaration      +    std::vector<uint32> const& GetItemSourceCreatures(uint32 itemId, bool withoutQuest = false);
+declaration      +    PhasedSpawnInfo const& GetPhasedSpawnInfo(std::string const& table, uint32 entry);
+declaration      +    std::unordered_map<uint32, std::vector<uint32>> const& GetKillCreditIndex();
+declaration      +    std::vector<uint32> const& GetKillCreditCreatures(uint32 creditEntry);
+declaration      +    std::unordered_map<uint32, std::vector<SaiCreditSource>> const& GetSaiCreditIndex();
+declaration      +    std::unordered_map<uint32, std::vector<uint32>> const& GetSpellCreditIndex();
+declaration      +    std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex();
+declaration      +    bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective);
+declaration      +    std::string DescribeUndeliverableObjective(uint32 objectiveId, uint32 entry);
+declaration      +    std::string DescribeUndeliverableObjectives(Player* bot, uint32 questId);
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+declaration      +    bool IsPureTurnInQuest(Quest const* quest);
+namespace/brace  +} // namespace BotQuestDetail
+preprocessor     +#endif // TRINITYCORE_BOT_QUEST_MGR_INTERNAL_H
+comment          +// BotQuestMgr: movement and travel - MoveTo, walk-in/walk-out, travel phases and budgets, spawn lookup, DoGoto, travel
+comment          +// plans, the router, transports, StartStepTravel, the quest-log sweep; and the shared helpers of BotQuestMgrInternal.h.
+include          +#include "BotQuestMgrInternal.h"
+using-directive  +using namespace BotQuestDetail;
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+declaration      +    Item* FindUsableQuestItem(Player* bot, uint32 preferredItemId /*= 0*/)
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+declaration      +    uint32 GetBlockingDependentPrevious(Player* bot, Quest const* quest, BotGuideRoute const* route /*= nullptr*/,
+declaration      +        uint32 beforeStep /*= UINT32_MAX*/)
+declaration      +    bool IsQuestEnderCreature(uint32 questId, uint32 npcEntry)
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+declaration      +    uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest, BotGuideRoute const* route /*= nullptr*/,
+declaration      +        uint32 beforeStep /*= UINT32_MAX*/)
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+declaration      +    std::vector<uint32> const& GetItemSourceGameObjects(uint32 itemId, bool withoutQuest /*= false*/)
+declaration      +        char const** pickedBy /*= nullptr*/)
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+declaration      +    bool SelectGameObjectGossipOption(Player* bot, GameObject* go, int32 gossipOptionId, uint32 questId, std::string_view gossipOptionText /*= {}*/)
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+declaration      +    std::vector<uint32> const& GetItemSourceCreatures(uint32 itemId, bool withoutQuest /*= false*/)
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+namespace/brace  +namespace BotQuestDetail
+namespace/brace  +} // namespace BotQuestDetail
+comment          +// BotQuestMgr: vehicles and possess, DoUse, summon/scene items, self buffs, scripted events, CastStepSpell, quest-item
+comment          +// use, rewinds, StopCombat/AvoidHazards, the target layer, the loot queue, RetreatFromFight; and BotWorldIndex.
+include          +#include "BotQuestMgrInternal.h"
+using-directive  +using namespace BotQuestDetail;
+comment          +// BotRotationMgr: the spell helpers, the rotation DSL (gate table, parser, evaluator), Load, bot state, interrupt
+comment          +// claims and ranks, strategy/rotation/spec/role selection. The combat tick is in BotRotationMgrTick.cpp; the helpers
+comment          +// both parts use are in BotRotationMgrInternal.h.
+include          +#include "BotRotationMgrInternal.h"
+using-directive  +using namespace BotRotationDetail;
+namespace/brace  +namespace BotRotationDetail
+namespace/brace  +} // namespace BotRotationDetail
+namespace/brace  +namespace BotRotationDetail
+namespace/brace  +} // namespace BotRotationDetail
+namespace/brace  +namespace BotRotationDetail
+declaration      +bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
+namespace/brace  +} // namespace BotRotationDetail
+namespace/brace  +namespace BotRotationDetail
+declaration      +bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule)
+namespace/brace  +} // namespace BotRotationDetail
+comment          +// The helpers both BotRotationMgr*.cpp parts use: the types, tables and constants are defined here, the functions
+comment          +// are declared here and defined in BotRotationMgr.cpp. Only BotRotationMgr*.cpp include this header.
+preprocessor     +#ifndef TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
+preprocessor     +#define TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
+namespace/brace  +namespace BotRotationDetail
+declaration      +    int64 InterruptWindowMs(Unit* bot, uint8& rank, bool& scheduled);
+declaration      +    Spell* FindInterruptibleCast(Unit* victim, Unit* bot, int64 maxRemainingMs, int64& remainingMs);
+declaration      +    bool IsCastingInterruptible(Unit* victim, Unit* bot);
+declaration      +    bool IsDirectHealingSpell(SpellInfo const* spellInfo);
+namespace/brace  +} // namespace BotRotationDetail
+declaration      +    uint32 DoNotDispelAuraOn(Unit const* unit, DispelType type);
+namespace/brace  +} // namespace BotRotationDsl
+namespace/brace  +namespace BotRotationDetail
+declaration      +    bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate);
+declaration      +    bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule);
+namespace/brace  +} // namespace BotRotationDetail
+preprocessor     +#endif // TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
+comment          +// BotRotationMgr: the combat tick - incoming-damage prediction and the timeline, heals and heal swaps, derived spells,
+comment          +// resurrects, unit resolution, cast verification and cancels, RunDslRotation, kick assignment, UpdateBot.
+include          +#include "BotRotationMgrInternal.h"
+using-directive  +using namespace BotRotationDetail;
