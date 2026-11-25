@@ -143,6 +143,7 @@ enum PaladinSpells
     SPELL_PALADIN_DIVINE_REVELATIONS_ENERGIZE    = 387812,
     SPELL_PALADIN_JUDGMENT_HOLY                  = 275773,
     SPELL_PALADIN_HAMMER_OF_WRATH_HOLY           = 1241413,
+    SPELL_PALADIN_SEEK_DELIVERANCE               = 1271016,
     SPELL_PALADIN_IMMUNE_SHIELD_MARKER           = 61988, // Serverside
     SPELL_PALADIN_ITEM_HEALING_TRANCE            = 37706,
     SPELL_PALADIN_JUDGMENT_GAIN_HOLY_POWER       = 220637,
@@ -1496,6 +1497,52 @@ enum PaladinHammerOfWrath
     SPELL_PALADIN_HOW_CRUSADE                    = 231895,
     SPELL_PALADIN_HOW_RADIANT_GLORY_WRATH        = 454351,
     SPELL_PALADIN_HOW_RADIANT_GLORY_CRUSADE      = 454373
+};
+
+// 31884 - Avenging Wrath
+// Seek Deliverance 1271016 rides on two Avenging Wrath effects no client spell modifies: effect 9 (SPELL_AURA_MASTERY, base 0)
+// takes Seek Deliverance's effect 2 as a malus cancelling its effect 0 mastery, effect 12 (SPELL_AURA_MOD_SPEED_ALWAYS, base 30)
+// is Seek Deliverance's effect 1 movement speed. Without the talent both are 0.
+class spell_pal_avenging_wrath_seek_deliverance : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { SPELL_PALADIN_SEEK_DELIVERANCE, EFFECT_2 }, { spellInfo->Id, EFFECT_12 } })
+            && spellInfo->GetEffect(EFFECT_9).IsAura(SPELL_AURA_MASTERY)
+            && spellInfo->GetEffect(EFFECT_12).IsAura(SPELL_AURA_MOD_SPEED_ALWAYS);
+    }
+
+    void CalcMastery(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        AuraEffect const* seek = GetUnitOwner()->GetAuraEffect(SPELL_PALADIN_SEEK_DELIVERANCE, EFFECT_2);
+        amount = seek ? -seek->GetAmount() : 0;
+    }
+
+    void CalcSpeed(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        AuraEffect const* seek = GetUnitOwner()->GetAuraEffect(SPELL_PALADIN_SEEK_DELIVERANCE, EFFECT_1);
+        amount = seek ? seek->GetAmount() : 0;
+    }
+
+    void LogState(AuraEffect const* /*aurEff*/, AuraEffectHandleModes mode) const
+    {
+        // effects apply/unapply in index order, so at effect 12 both 9 and 12 are in place (apply) or gone (remove)
+        Player* player = GetTarget()->ToPlayer();
+        if (!player)
+            return;
+        TC_LOG_INFO("spells.paladin", "Seek Deliverance 1271016: {} Avenging Wrath {} -> talent {} mastery effect {} speed effect {} Mastery {:.2f} run speed rate {:.2f}",
+            player->GetName(), (mode & AURA_EFFECT_HANDLE_REAL) && !GetAura()->IsRemoved() && player->HasAura(GetId()) ? "on" : "off", player->HasAura(SPELL_PALADIN_SEEK_DELIVERANCE),
+            GetEffect(EFFECT_9) ? GetEffect(EFFECT_9)->GetAmount() : 0, GetEffect(EFFECT_12) ? GetEffect(EFFECT_12)->GetAmount() : 0,
+            float(player->m_activePlayerData->Mastery), player->GetSpeedRate(MOVE_RUN));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_avenging_wrath_seek_deliverance::CalcMastery, EFFECT_9, SPELL_AURA_MASTERY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_avenging_wrath_seek_deliverance::CalcSpeed, EFFECT_12, SPELL_AURA_MOD_SPEED_ALWAYS);
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_avenging_wrath_seek_deliverance::LogState, EFFECT_12, SPELL_AURA_MOD_SPEED_ALWAYS, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pal_avenging_wrath_seek_deliverance::LogState, EFFECT_12, SPELL_AURA_MOD_SPEED_ALWAYS, AURA_EFFECT_HANDLE_REAL);
+    }
 };
 
 // 31884 - Avenging Wrath, 231895 - Crusade, 454351 / 454373 - Avenging Wrath / Crusade (Radiant Glory)
@@ -4499,6 +4546,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_grand_crusader_buff);
     RegisterSpellScript(spell_pal_hammer_of_the_righteous);
     RegisterSpellScript(spell_pal_hammer_of_wrath_wings);
+    RegisterSpellScript(spell_pal_avenging_wrath_seek_deliverance);
     RegisterSpellScript(spell_pal_hammer_of_wrath_override);
     RegisterSpellScript(spell_pal_hammer_of_wrath);
     RegisterSpellScript(spell_pal_hand_of_sacrifice);
