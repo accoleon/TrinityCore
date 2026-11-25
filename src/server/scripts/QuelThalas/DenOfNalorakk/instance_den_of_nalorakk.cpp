@@ -90,17 +90,21 @@ constexpr uint32 SAFE_LOC_ENTRANCE            = 912190; // the Instance Portal, 
 constexpr uint32 SAFE_LOC_WING_WAYSTONE       = 912191; // Waystone 247012 beside the wing pyre (sniffed spawn)
 constexpr uint32 SAFE_LOC_HOARDMONGER_WAYSTONE = 912192; // the Waystone past The Hoardmonger's arena (authored)
 constexpr uint32 SAFE_LOC_HUB_WAYSTONE        = 912193; // the Waystone beside the hub pyre (authored)
+constexpr uint32 SAFE_LOC_SNOW_PYRE           = 912194; // beside the snow Ethereal Pyre (spawn group 12190)
 
 // Stage by stage (the doc's sections 1, 3 and 5): before the dream the entrance; in the dream the Waystone the party
 // last passed ("New Respawn Point" at the wing arrival, video G 0:30; "Discovery: Waystone" past The Hoardmonger,
-// video A 5:37); after the Sentinel of Winter the hub Waystone (video A 12:13), where the Cave Door is open.
+// video A 5:37); after the return from the dream the hub Waystone (video A 12:13), where the Cave Door is open.
 // The dream is entered by a pyre, not on foot, so a player who dies there before The Hoardmonger is dead comes back at
 // the wing Waystone once anyone has woken in the dream (instance data): from the entrance it could only walk back to
-// the hub pyre and meditate again.
-uint32 CheckpointFor(bool hoardmongerDone, bool sentinelDone, bool dreamEntered)
+// the hub pyre and meditate again. Between the Sentinel of Winter's death and the first wake at the hub the Cave Door is
+// still shut, so the hub would be a dead end: the checkpoint is beside the snow pyre, the way back.
+uint32 CheckpointFor(bool hoardmongerDone, bool sentinelDone, bool dreamEntered, bool caveDoorOpen)
 {
-    if (sentinelDone)
+    if (caveDoorOpen)
         return SAFE_LOC_HUB_WAYSTONE;
+    if (sentinelDone)
+        return SAFE_LOC_SNOW_PYRE;
     if (hoardmongerDone)
         return SAFE_LOC_HOARDMONGER_WAYSTONE;
     if (dreamEntered)
@@ -219,19 +223,19 @@ public:
         Optional<uint32> ComputeEntranceLocationForCompletedEncounters(uint32 completedEncountersMask) const override
         {
             return CheckpointFor(IsEncounterCompletedInMaskByBossId(completedEncountersMask, DATA_THE_HOARDMONGER),
-                IsEncounterCompletedInMaskByBossId(completedEncountersMask, DATA_SENTINEL_OF_WINTER), _dreamEntered != 0);
+                IsEncounterCompletedInMaskByBossId(completedEncountersMask, DATA_SENTINEL_OF_WINTER), _dreamEntered != 0, _caveDoorOpen != 0);
         }
 
         void UpdateCheckpoint()
         {
             uint32 checkpoint = CheckpointFor(GetBossState(DATA_THE_HOARDMONGER) == DONE, GetBossState(DATA_SENTINEL_OF_WINTER) == DONE,
-                _dreamEntered != 0);
+                _dreamEntered != 0, _caveDoorOpen != 0);
             if (checkpoint == GetEntranceLocation())
                 return;
 
             SetEntranceLocation(checkpoint);
-            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: checkpoint is now world_safe_locs {} (The Hoardmonger {}, Sentinel of Winter {}, dream entered {})",
-                checkpoint, uint32(GetBossState(DATA_THE_HOARDMONGER)), uint32(GetBossState(DATA_SENTINEL_OF_WINTER)), uint32(_dreamEntered));
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: checkpoint is now world_safe_locs {} (The Hoardmonger {}, Sentinel of Winter {}, dream entered {}, Cave Door open {})",
+                checkpoint, uint32(GetBossState(DATA_THE_HOARDMONGER)), uint32(GetBossState(DATA_SENTINEL_OF_WINTER)), uint32(_dreamEntered), uint32(_caveDoorOpen));
         }
 
         void OnCreatureCreate(Creature* creature) override
@@ -367,6 +371,7 @@ public:
             }
 
             _caveDoorOpen = 1;
+            UpdateCheckpoint();
             if (GameObject* door = GetGameObject(DATA_CAVE_DOOR))
             {
                 door->SetGoState(GO_STATE_ACTIVE);
