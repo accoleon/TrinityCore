@@ -699,20 +699,63 @@ namespace
         return uint32(std::floor(delay * 1000.0f));
     }
 
+    /// Item 1028: a `bot_boss_event_cast` row's target kind as a PredictTarget: victim, random (split over the
+    /// members in range), aoe and self (the spell's own area; no area damage effect, no share), spellinfo as
+    /// `UnitAI::DoCast(spell)` resolves it from the spell's AISpellInfo; -2 for other (no prediction).
+    int32 BossCastTarget(Creature* creature, uint32 spellId, BotHealPredict::BossTarget kind)
+    {
+        switch (kind)
+        {
+            case BotHealPredict::BossTarget::Victim:
+                return PT_VICTIM;
+            case BotHealPredict::BossTarget::Random:
+                return PT_RANDOM;
+            case BotHealPredict::BossTarget::Aoe:
+            case BotHealPredict::BossTarget::Self:
+                return PT_AREA;
+            case BotHealPredict::BossTarget::SpellInfo:
+            {
+                AISpellInfoType const* const aiInfo = GetAISpellInfo(spellId, creature->GetMap()->GetDifficultyID());
+                switch (aiInfo ? aiInfo->target : AITARGET_SELF)
+                {
+                    case AITARGET_VICTIM:
+                        return PT_VICTIM;
+                    case AITARGET_ENEMY:
+                        return PT_RANDOM;
+                    case AITARGET_DEBUFF:
+                        // The victim unless it carries the aura already, then a random enemy without it.
+                        return creature->GetVictim() && !creature->GetVictim()->HasAura(spellId) ? PT_VICTIM : PT_RANDOM;
+                    default:
+                        return PT_AREA;
+                }
+            }
+            case BotHealPredict::BossTarget::Other:
+            default:
+                return -2;
+        }
+    }
+
+    /// The learned per-cast damage total of \a creature's \a spellId on one player (0 when none was learned).
+    float LearnedCastTotal(Creature* creature, uint32 spellId)
+    {
+        float total = 0.0f, hits = 0.0f, duration = 0.0f;
+        uint32 casts = 0;
+        if (!sBotHealPredict->LearnedCast(creature->GetEntry(), spellId, uint8(creature->GetMap()->GetDifficultyID()), total, hits, duration, casts))
+            return 0.0f;
+        return std::max(0.0f, total);
+    }
+
     /// Item 1028: the casts a BossAI/WorldBossAI script's EventMap will start within \a horizonMs: each
     /// pending phase-active event of the creature's ScriptName with rows in `bot_boss_event_cast`, one
-    /// prediction per cast call (the table's `site`). The alternative spells of one call (a ternary, a
-    /// difficulty or random pick) are cast one at a time, so one of them is kept: the one with a learned
-    /// per-cast damage for (the creature's entry, the spell, the map difficulty), the largest learned total
-    /// when several have one, else the lowest spell id. Only the kept spell holds the boss: `BossAI::UpdateAI`
-    /// runs nothing while the boss is casting, so an event waits for the cast in progress (\a busyMs) and for
-    /// the kept casts of the events due before it. The table's target kind becomes a PredictTarget:
-    /// victim, random (split over the members in range), aoe and self (the spell's own area; no area
-    /// damage effect, no prediction), spellinfo as `UnitAI::DoCast(spell)` resolves it from the spell's
-    /// AISpellInfo, other is skipped. A spell with a learned per-cast damage on a player is predicted; else
-    /// a positive spell or one with no hit-damage effect or periodic damage aura (a buff, a pure aura) is
-    /// skipped. The learned damage covers a dummy spell whose script casts the damage as a second spell
-    /// credited to it, which SpellInfo reads as positive (Echoing Maul 1242860).
+    /// prediction per cast call (the table's `site`). The alternative spells of one call (a member variable
+    /// the script reassigns, a ternary, a difficulty pick) are cast one at a time, so one of them is kept: the
+    /// one this creature cast most recently, else the lowest spell id. Only the kept spell holds the boss:
+    /// `BossAI::UpdateAI` runs nothing while the boss is casting, so an event waits for the cast in progress
+    /// (\a busyMs) and for the kept casts of the events due before it. The target kind maps through
+    /// BossCastTarget. A spell with a learned per-cast damage on a player is predicted; else a positive spell
+    /// or one with no hit-damage effect or periodic damage aura (a buff, a pure aura) is skipped. The learned
+    /// damage covers a dummy spell whose script casts the damage as a second spell credited to it, which
+    /// SpellInfo reads as positive (Echoing Maul 1242860).
     void CollectBossEventCasts(Creature* creature, EventMap const& events, uint32 busyMs, uint32 horizonMs,
         std::vector<PredictedCast>& out)
     {
@@ -723,7 +766,6 @@ namespace
         // (`BossAI::UpdateAI` returns while the boss is casting), so each event starts at the later of its own
         // due time and the end of the casts before it.
         uint32 freeAtMs = busyMs;
-        uint8 const difficulty = uint8(creature->GetMap()->GetDifficultyID());
         for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
         {
             if (!events.IsPhaseActive(pending.Phase))
@@ -732,26 +774,21 @@ namespace
             if (!casts)
                 continue;
             uint32 const startMs = std::max<uint32>(uint32(pending.Due.count()), freeAtMs);
-            // One alternative per cast call (site): the learned one with the largest per-cast total, else the
-            // lowest spell id.
+            // One alternative per cast call (site): the one this creature cast last, else the lowest spell id.
             struct Kept
             {
                 BotHealPredict::BossCast const* Cast = nullptr;
-                float LearnedTotal = 0.0f;      // 0: no learned per-cast damage
+                uint32 LastCastMs = 0;          // 0: not cast by this creature
             };
             std::vector<Kept> kept;
             for (BotHealPredict::BossCast const& boss : *casts)
             {
-                float total = 0.0f, hits = 0.0f, duration = 0.0f;
-                uint32 learnedCasts = 0;
-                if (!sBotHealPredict->LearnedCast(creature->GetEntry(), boss.SpellId, difficulty, total, hits, duration, learnedCasts))
-                    total = 0.0f;
-                total = std::max(0.0f, total);
+                uint32 const last = sBotHealPredict->LastCastMs(creature->GetGUID(), boss.SpellId);
                 auto const site = std::find_if(kept.begin(), kept.end(), [&boss](Kept const& k) { return k.Cast->Site == boss.Site; });
                 if (site == kept.end())
-                    kept.push_back({ &boss, total });
-                else if (total > site->LearnedTotal || (total == site->LearnedTotal && boss.SpellId < site->Cast->SpellId))
-                    *site = { &boss, total };
+                    kept.push_back({ &boss, last });
+                else if (last > site->LastCastMs || (last == site->LastCastMs && boss.SpellId < site->Cast->SpellId))
+                    *site = { &boss, last };
             }
             for (Kept const& keep : kept)
             {
@@ -770,48 +807,14 @@ namespace
                     damages = damages || IsHitDamageEffect(effect)
                         || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE
                             || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH));
-                if (!(keep.LearnedTotal > 0.0f || (damages && !info->IsPositive())))
+                if (!(LearnedCastTotal(creature, boss.SpellId) > 0.0f || (damages && !info->IsPositive())))
                     continue;
                 if (creature->IsSilenced(info->GetSchoolMask()) && info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE)
                     continue;
 
-                int32 target = PT_AREA;
-                switch (boss.Target)
-                {
-                    case BotHealPredict::BossTarget::Victim:
-                        target = PT_VICTIM;
-                        break;
-                    case BotHealPredict::BossTarget::Random:
-                        target = PT_RANDOM;
-                        break;
-                    case BotHealPredict::BossTarget::Aoe:
-                    case BotHealPredict::BossTarget::Self:
-                        target = PT_AREA;
-                        break;
-                    case BotHealPredict::BossTarget::SpellInfo:
-                    {
-                        AISpellInfoType const* const aiInfo = GetAISpellInfo(boss.SpellId, creature->GetMap()->GetDifficultyID());
-                        switch (aiInfo ? aiInfo->target : AITARGET_SELF)
-                        {
-                            case AITARGET_VICTIM:
-                                target = PT_VICTIM;
-                                break;
-                            case AITARGET_ENEMY:
-                                target = PT_RANDOM;
-                                break;
-                            case AITARGET_DEBUFF:
-                                // The victim unless it carries the aura already, then a random enemy without it.
-                                target = creature->GetVictim() && !creature->GetVictim()->HasAura(boss.SpellId) ? PT_VICTIM : PT_RANDOM;
-                                break;
-                            default:
-                                target = PT_AREA;
-                                break;
-                        }
-                        break;
-                    }
-                    case BotHealPredict::BossTarget::Other:
-                        continue;
-                }
+                int32 const target = BossCastTarget(creature, boss.SpellId, boss.Target);
+                if (target == -2)
+                    continue;
 
                 PredictedCast cast;
                 cast.EventId = pending.Id;
@@ -1561,6 +1564,27 @@ namespace
                 bool damaging = false;
                 for (TL::Target const& target : entry.Targets)
                     damaging = damaging || target.HitDamage > 0.0f || target.Total > 0.0f;
+                // A boss's dummy cast whose script casts the damage as a second spell credited to it (Echoing Maul
+                // 1242860) carries no unit target and no damage effect, so the cast bar alone shares it with nobody:
+                // the learned per-cast damage lands where the boss script's cast call aims (its
+                // `bot_boss_event_cast` target kind).
+                if (!damaging)
+                    if (Creature* const creature = enemy->ToCreature())
+                        if (!creature->GetScriptName().empty() && LearnedCastTotal(creature, info->Id) > 0.0f)
+                        {
+                            BotHealPredict::BossTarget kind;
+                            if (sBotHealPredict->BossSpellTarget(creature->GetScriptName(), info->Id, kind))
+                            {
+                                int32 const target = BossCastTarget(creature, info->Id, kind);
+                                if (target != -2)
+                                {
+                                    entry.Targets.clear();
+                                    fillTargets(entry, enemy, info, spell, remaining, target, 0.0f, 100, entry.Channeled ? remaining : 0);
+                                    for (TL::Target const& member : entry.Targets)
+                                        damaging = damaging || member.HitDamage > 0.0f || member.Total > 0.0f;
+                                }
+                            }
+                        }
                 // Item 1033 phase B: an interruptible heal or crowd-control cast with no damage is an entry too, so
                 // the kick assignment ranks it.
                 std::string kickWhat;
