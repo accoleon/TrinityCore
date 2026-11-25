@@ -192,19 +192,28 @@ public:
             LoadDoorData(doorData);
             LoadDungeonEncounterData(encounters);
             instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_ACQUIRED, 0, false);
-            SetEntranceLocation(SAFE_LOC_ENTRANCE);
         }
 
         void Create() override
         {
             InstanceScript::Create();
             UpdateCheckpoint();
+            LogTraversalState("created");
         }
 
         void AfterDataLoad() override
         {
             instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_ACQUIRED, int32(std::min<uint32>(_offeringsGathered, OFFERINGS_REQUIRED)), false);
             UpdateCheckpoint();
+            LogTraversalState("loaded");
+        }
+
+        void LogTraversalState(char const* how) const
+        {
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: instance {} {} - Offerings Acquired {}/{}, bosses {}/{}/{}, Cave Door open {}, Nalorakk's trial {}, dream entered {}, checkpoint world_safe_locs {}",
+                instance->GetInstanceId(), how, uint32(_offeringsGathered), uint32(OFFERINGS_REQUIRED), uint32(GetBossState(DATA_THE_HOARDMONGER)),
+                uint32(GetBossState(DATA_SENTINEL_OF_WINTER)), uint32(GetBossState(DATA_NALORAKK)), uint32(_caveDoorOpen), uint32(_nalorakkTrial),
+                uint32(_dreamEntered), GetEntranceLocation());
         }
 
         Optional<uint32> ComputeEntranceLocationForCompletedEncounters(uint32 completedEncountersMask) const override
@@ -254,7 +263,11 @@ public:
             InstanceScript::OnGameObjectCreate(go);
 
             if (go->GetEntry() == GO_CAVE_DOOR)
+            {
                 go->SetGoState(_caveDoorOpen ? GO_STATE_ACTIVE : GO_STATE_READY);
+                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Cave Door {} spawned in instance {} (go state {})", go->GetSpawnId(),
+                    instance->GetInstanceId(), uint32(go->GetGoState()));
+            }
         }
 
         uint32 GetData(uint32 type) const override
