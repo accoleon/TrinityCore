@@ -1,0 +1,15 @@
+# 1d (continued, the same fresh instance): The Hoardmonger at 0/6 is not attackable on the client; the widget reads 0/6.
+# A typed line is sometimes lost (most often the first after a loading screen): the teleport is sent twice and checked.
+type .go xyz 4250.0 -5240.0 109.3 2825 3.9
+key Return
+sleep 3
+type .go xyz 4250.0 -5240.0 109.3 2825 3.9
+key Return
+sleep 4
+expect 'eval return {m=C_Map.GetBestMapForUnit("player")}' 'results[0].m' == 2514
+console '.wth do Rayna target The Hoardmonger'
+sleep 1
+expect 'eval return {e=UnitExists("target"),a=UnitCanAttack("player","target")}' 'results[0].e' == true
+expect 'eval return {e=UnitExists("target"),a=UnitCanAttack("player","target")}' 'results[0].a' == false
+expect 'eval local t=C_UIWidgetManager.GetAllWidgetsBySetID(C_UIWidgetManager.GetTopCenterWidgetSetID()) local s="" for _,w in ipairs(t) do local i=C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo(w.widgetID) if i then s=s..i.text end end return {s=s}' '$ok' == 1
+expect 'eval return {v=C_UIWidgetManager and GetWorldStateValue and 1 or 0}' '$ok' == 1

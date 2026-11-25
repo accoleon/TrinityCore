@@ -1,0 +1,14 @@
+# 1b, the client side: the Cave Door (570512, spawn 11000008, x 4527.7) lets the client walk through. Click-to-move on
+# the floor beyond the doorway (the client's own movement and collision), then the saved position is past the door.
+type .go xyz 4508.0 -4907.0 13.6 2825 0.0
+sleep 4
+expect 'eval SetCVar("autoInteract","1") return {a=GetCVar("autoInteract")}' 'results[0].a' == '1'
+click 640 285 right
+sleep 8
+click 640 285 right
+sleep 8
+expect 'eval SetCVar("autoInteract","0") return {a=GetCVar("autoInteract")}' 'results[0].a' == '0'
+console saveall
+sleep 2
+db "SELECT 'after-walk', map, ROUND(position_x,2), ROUND(position_y,2), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+assert-db "SELECT map=2825 AND position_x>4530 FROM characters WHERE name='Rayna'" == 1

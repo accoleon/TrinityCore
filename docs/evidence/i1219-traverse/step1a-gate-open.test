@@ -1,0 +1,9 @@
+# 1a (after the six offerings, gathered by right-click on each - pointer driven, see the run report): the client's own
+# widget reads 6/6 and The Hoardmonger is attackable on the client.
+type .go xyz 4250.0 -5240.0 109.3 2825 3.9
+sleep 5
+console '.wth do Rayna target The Hoardmonger'
+sleep 1
+expect 'eval return {e=UnitExists("target"),a=UnitCanAttack("player","target")}' 'results[0].e' == true
+expect 'eval return {e=UnitExists("target"),a=UnitCanAttack("player","target")}' 'results[0].a' == true
+expect 'eval local t=C_UIWidgetManager.GetAllWidgetsBySetID(C_UIWidgetManager.GetTopCenterWidgetSetID()) local s="" for _,w in ipairs(t) do local i=C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo(w.widgetID) if i then s=s..i.text end end return {s=s}' 'results[0].s' ~= 'Offerings Acquired: 6/6'
