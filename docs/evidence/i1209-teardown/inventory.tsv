@@ -1,0 +1,126 @@
+header:line	enclosing	member	tag
+src/server/game/Bots/BotAI.h:726	BotAI	_unreachableWatch	bot-state: owner BotAI
+src/server/game/Bots/BotAI.h:733	BotAI	_unreachableDropped	bot-state: owner BotAI
+src/server/game/Bots/BotAI.h:943	BotAI	_hazardRefusedLogged	bot-state: owner BotAI
+src/server/game/Bots/BotArchaeologyMgr.h:101	BotArchaeologyMgr	_states	bot-state: teardown BotArchaeologyMgr::StopBot
+src/server/game/Bots/BotCombatMetrics.h:156	BotCombatMetrics/BotTotals	DealtTo	bot-state: owner BotTotals
+src/server/game/Bots/BotCombatMetrics.h:158	BotCombatMetrics/BotTotals	TakenFrom	bot-state: owner BotTotals
+src/server/game/Bots/BotCombatMetrics.h:167	BotCombatMetrics/RunMetrics	Bots	bot-state: owner RunMetrics
+src/server/game/Bots/BotCombatMetrics.h:168	BotCombatMetrics/RunMetrics	Units	bot-state: owner RunMetrics
+src/server/game/Bots/BotCombatMetrics.h:179	BotCombatMetrics/RunMetrics	TauntWindows	bot-state: owner RunMetrics
+src/server/game/Bots/BotCombatMetrics.h:181	BotCombatMetrics/RunMetrics	Taunted	bot-state: owner RunMetrics
+src/server/game/Bots/BotCombatMetrics.h:223	BotCombatMetrics	_runs	bot-state: lock _mutex
+src/server/game/Bots/BotCombatMetrics.h:225	BotCombatMetrics	_botRun	bot-state: teardown BotCombatMetrics::StopBot
+src/server/game/Bots/BotDungeonMgr.h:366	BotDungeonMgr/Run	PackAlive	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:382	BotDungeonMgr/Run	Book	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:383	BotDungeonMgr/Run	BookCounted	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:384	BotDungeonMgr/Run	Lootable	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:406	BotDungeonMgr/Run	PackHealth	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:414	BotDungeonMgr/Run	PullSkip	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:420	BotDungeonMgr/Run	Alive	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:424	BotDungeonMgr/Run	RecoveringSinceMs	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:470	BotDungeonMgr/Run	ConjurePlaced	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:471	BotDungeonMgr/Run	ConjureTaken	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:472	BotDungeonMgr/Run	ConjureWalks	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:473	BotDungeonMgr/Run	ConjureRetryMs	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:508	BotDungeonMgr/Run	EntrySeen	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:563	BotDungeonMgr/Run	WipeStrand	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:679	BotDungeonMgr/Run	MemberTips	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:718	BotDungeonMgr/Run	RouteSkippedSpawns	bot-state: owner Run
+src/server/game/Bots/BotDungeonMgr.h:939	BotDungeonMgr/PullDensity	EngagedGuids	bot-state: owner PullDensity
+src/server/game/Bots/BotDungeonMgr.h:1346	BotDungeonMgr	_runs	bot-state: lock _runMutex
+src/server/game/Bots/BotDungeonMgr.h:1348	BotDungeonMgr	_botRun	bot-state: teardown BotDungeonMgr::LeaveRun
+src/server/game/Bots/BotDungeonMgr.h:1358	BotDungeonMgr	_navHops	bot-state: teardown BotDungeonMgr::ClearNavState
+src/server/game/Bots/BotDungeonMgr.h:1359	BotDungeonMgr	_navLinkCooldown	bot-state: teardown BotDungeonMgr::ClearNavState
+src/server/game/Bots/BotDungeonMgr.h:1362	BotDungeonMgr	_navProbeMs	bot-state: teardown BotDungeonMgr::ClearNavState
+src/server/game/Bots/BotDungeonMgr.h:1373	BotDungeonMgr	_navApproach	bot-state: teardown BotDungeonMgr::ClearNavState
+src/server/game/Bots/BotDungeonMgr.h:1374	BotDungeonMgr	_navApproachProbeMs	bot-state: teardown BotDungeonMgr::ClearNavState
+src/server/game/Bots/BotDungeonMgr.h:1384	BotDungeonMgr	_navStall	bot-state: teardown BotDungeonMgr::ClearNavState
+src/server/game/Bots/BotFightMgr.h:88	BotFightMgr/Fight	Current	bot-state: owner Fight
+src/server/game/Bots/BotGearMgr.h:328	BotGearMgr	_statMismatchLogged	bot-state: teardown BotGearMgr::StopBot
+src/server/game/Bots/BotGearMgr.h:330	BotGearMgr	_nextScanMs	bot-state: teardown BotGearMgr::StopBot
+src/server/game/Bots/BotGearMgr.h:342	BotGearMgr	_roleSets	bot-state: teardown BotGearMgr::StopBot
+src/server/game/Bots/BotGearMgr.h:345	BotGearMgr	_roleSetDeferred	bot-state: teardown BotGearMgr::StopBot
+src/server/game/Bots/BotGuideMgr.h:925	BotGuideMgr	_floorCache	bot-state: teardown BotGuideMgr::StopBot
+src/server/game/Bots/BotGuideMgr.h:926	BotGuideMgr	_floorDiagAt	bot-state: teardown BotGuideMgr::StopBot
+src/server/game/Bots/BotGuideMgr.h:928	BotGuideMgr	_refusedMaps	bot-state: teardown BotGuideMgr::ClearRefusedMaps
+src/server/game/Bots/BotHealPredict.h:173	BotHealPredict	_entries	bot-state: teardown BotHealPredict::Forget
+src/server/game/Bots/BotHealPredict.h:208	BotHealPredict	_roots	bot-state: lock _rootLock
+src/server/game/Bots/BotHealPredict.h:210	BotHealPredict	_instances	bot-state: lock _learnedLock
+src/server/game/Bots/BotLfgMgr.h:774	BotLfgMgr	_deferredSpecRestore	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:778	BotLfgMgr	_savedSeats	bot-state: kept world-thread the seat a shutdown saved, adopted by the bot's next login
+src/server/game/Bots/BotLfgMgr.h:780	BotLfgMgr	_seatRows	bot-state: kept world-thread the bots with a bot_lfg_seat_restore row, cleared when the login adopts it
+src/server/game/Bots/BotLfgMgr.h:825	BotLfgMgr/HumanFill	Bots	bot-state: owner HumanFill
+src/server/game/Bots/BotLfgMgr.h:856	BotLfgMgr	_assignment	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:861	BotLfgMgr	_waitKeptLogged	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:863	BotLfgMgr	_fills	bot-state: lock world-thread
+src/server/game/Bots/BotLfgMgr.h:867	BotLfgMgr	_refusedUntilMs	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:875	BotLfgMgr	_seenProposals	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:878	BotLfgMgr	_staleDungeonSinceMs	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:883	BotLfgMgr	_staleReturnTried	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:894	BotLfgMgr	_refusedLfgTeleports	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:907	BotLfgMgr	_humanDungeonGroups	bot-state: lock world-thread
+src/server/game/Bots/BotLfgMgr.h:916	BotLfgMgr/ResurrectedRun	Positions	bot-state: owner ResurrectedRun
+src/server/game/Bots/BotLfgMgr.h:918	BotLfgMgr	_resurrectedRuns	bot-state: lock world-thread
+src/server/game/Bots/BotLfgMgr.h:925	BotLfgMgr	_botsToSendOut	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:934	BotLfgMgr	_parkedBots	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:938	BotLfgMgr	_staleHumanDungeonSinceMs	bot-state: lock world-thread
+src/server/game/Bots/BotLfgMgr.h:943	BotLfgMgr	_noFillReasonLogged	bot-state: lock world-thread
+src/server/game/Bots/BotLfgMgr.h:948	BotLfgMgr	_candidateLogged	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:950	BotLfgMgr	_queueKeptLogged	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:959	BotLfgMgr	_heldBots	bot-state: teardown BotLfgMgr::StopBot
+src/server/game/Bots/BotLfgMgr.h:967	BotLfgMgr	_generationGaveUp	bot-state: lock world-thread
+src/server/game/Bots/BotLfgMgr.h:973	BotLfgMgr	_reuseTried	bot-state: lock world-thread
+src/server/game/Bots/BotMgr.h:694	BotMgr	_botMovieStart	bot-state: teardown BotMgr::StopBot
+src/server/game/Bots/BotMgr.h:718	BotMgr	_areaTriggerPresence	bot-state: teardown BotMgr::StopBot
+src/server/game/Bots/BotMgr.h:738	BotMgr	_botSessions	bot-state: teardown BotMgr::LogoutBot
+src/server/game/Bots/BotMgr.h:745	BotMgr	_bagsEnsured	bot-state: teardown BotMgr::StopBot
+src/server/game/Bots/BotMgr.h:758	BotMgr	_gmLoginHold	bot-state: teardown BotMgr::StopBot
+src/server/game/Bots/BotMgr.h:767	BotMgr	_resurrectAnswered	bot-state: teardown BotMgr::StopBot
+src/server/game/Bots/BotMgr.h:770	BotMgr	_leapMarks	bot-state: teardown BotMgr::StopBot
+src/server/game/Bots/BotMgr.h:772	BotMgr	_botGoals	bot-state: teardown BotMgr::StopBot
+src/server/game/Bots/BotMgr.h:774	BotMgr	_botRoutes	bot-state: teardown BotMgr::StopBot
+src/server/game/Bots/BotPoolMgr.h:282	BotPoolMgr	_roster	bot-state: kept world-thread the persisted roster (character_bot_roster) the pool logs bots in from
+src/server/game/Bots/BotPoolMgr.h:284	BotPoolMgr	_logins	bot-state: kept world-thread the pool's login retry bookkeeping, which brings an enabled bot back after a logout
+src/server/game/Bots/BotPoolMgr.h:287	BotPoolMgr	_held	bot-state: kept world-thread a wait fill's hold, released by SetBotHeld, SetBotEnabled off or SetBotStaged
+src/server/game/Bots/BotQuestMgr.h:461	BotQuestMgr/State	RideSkip	bot-state: owner State
+src/server/game/Bots/BotQuestMgr.h:499	BotQuestMgr/State	VehicleTargetSkip	bot-state: owner State
+src/server/game/Bots/BotQuestMgr.h:814	BotQuestMgr/State	ItemUseSeeded	bot-state: owner State
+src/server/game/Bots/BotQuestMgr.h:2301	BotQuestMgr	_stuckSnap	bot-state: teardown BotQuestMgr::ForgetProgress
+src/server/game/Bots/BotQuestMgr.h:2310	BotQuestMgr	_states	bot-state: teardown BotQuestMgr::StopBot
+src/server/game/Bots/BotQuestMgr.h:2328	BotQuestMgr	_moveTo	bot-state: teardown BotQuestMgr::StopBot
+src/server/game/Bots/BotQuestMgr.h:2332	BotQuestMgr	_pendingGoalChange	bot-state: teardown BotQuestMgr::StopBot
+src/server/game/Bots/BotQuestMgr.h:2339	BotQuestMgr	_stopped	bot-state: kept _stopMutex a stopped bot (its bot_stopped row), loaded for every bot at boot and cleared only by the resume
+src/server/game/Bots/BotQuestMgr.h:2343	BotQuestMgr	_teleported	bot-state: teardown BotQuestMgr::StopBot
+src/server/game/Bots/BotRotationMgr.h:809	BotRotationMgr	_predictLogged	bot-state: teardown BotRotationMgr::StopBot
+src/server/game/Bots/BotRotationMgr.h:1132	BotRotationMgr	_resurrectSpells	bot-state: teardown BotRotationMgr::StopBot
+src/server/game/Bots/BotRotationMgr.h:1154	BotRotationMgr	_storedRotation	bot-state: kept _storedMutex the persisted rotation override (character_bot_rotation), also set offline by the GM command
+src/server/game/Bots/BotRotationMgr.h:1156	BotRotationMgr	_storedStrategy	bot-state: kept _storedMutex the persisted strategy override (character_bot_rotation), also set offline by the GM command
+src/server/game/Bots/BotRotationMgr.h:1162	BotRotationMgr	_interruptRank	bot-state: teardown BotRotationMgr::StopBot
+src/server/game/Bots/BotRotationMgr.h:1180	BotRotationMgr/InterruptClaim	SkipLogged	bot-state: owner InterruptClaim
+src/server/game/Bots/BotRotationMgr.h:1190	BotRotationMgr	_stepIn	bot-state: teardown BotRotationMgr::StopBot
+src/server/game/Bots/BotRotationMgr.h:1192	BotRotationMgr	_kickEngageMs	bot-state: teardown BotRotationMgr::StopBot
+src/server/game/Bots/BotRotationMgr.h:1194	BotRotationMgr	_kickPassBuilt	bot-state: lock _interruptMutex
+src/server/game/Bots/BotRotationMgr.h:1196	BotRotationMgr	_interruptClaims	bot-state: lock _interruptMutex
+src/server/game/Bots/BotRotationMgr.h:1201	BotRotationMgr	_interruptInjected	bot-state: lock _interruptMutex
+src/server/game/Bots/BotSpecMgr.h:199	BotSpecMgr	_bots	bot-state: kept _lock the roster-wide spec cache the diversity counts are built from
+src/server/game/Bots/BotSpecMgr.h:203	BotSpecMgr	_nextCheckMs	bot-state: teardown BotSpecMgr::StopBot
+src/server/game/Bots/BotSpecMgr.h:206	BotSpecMgr	_choicePicks	bot-state: teardown BotSpecMgr::StopBot
+src/server/game/Bots/BotTalentMgr.h:95	BotTalentMgr	_checked	bot-state: teardown BotTalentMgr::StopBot
+src/server/game/Bots/BotTalentMgr.h:98	BotTalentMgr	_overrides	bot-state: kept _checkedLock the operator's talent build override, loaded from the database for every bot at Load
+src/server/game/Bots/BotTargetMgr.h:130	BotTargetState	AttackerSinceMs	bot-state: owner BotTargetState
+src/server/game/Bots/BotTargetMgr.h:139	BotTargetState	Excluded	bot-state: owner BotTargetState
+src/server/game/Bots/BotTargetMgr.h:156	BotTargetState	WalkCache	bot-state: owner BotTargetState
+src/server/game/Bots/BotTargetMgr.h:242	BotTargetState	EnemyHp	bot-state: owner BotTargetState
+src/server/game/Bots/BotTimeline.h:273	BotTimeline/Fight	DeadlyEmitMs	bot-state: owner Fight
+src/server/game/Bots/BotTimeline.h:311	BotTimeline	_groupDeadlySince	bot-state: lock _lock
+src/server/game/Bots/BotTimeline.h:312	BotTimeline	_groupDeadlyLastMs	bot-state: lock _lock
+src/server/game/Bots/BotTimeline.h:316	BotTimeline	_fights	bot-state: lock _lock
+src/server/game/Bots/BotTimeline.h:318	BotTimeline	_heals	bot-state: lock _lock
+src/server/game/Bots/BotTravelMgr.h:461	BotTravelMgr	_shortLegByBot	bot-state: teardown BotTravelMgr::StopBot
+src/server/game/Bots/BotTravelMgr.h:466	BotTravelMgr	_flightByBot	bot-state: teardown BotTravelMgr::StopBot
+src/server/game/Bots/BotTravelMgr.h:471	BotTravelMgr	_mountSpellByBot	bot-state: teardown BotTravelMgr::StopBot
+src/server/game/Bots/BotTravelMgr.h:476	BotTravelMgr	_nextMountCheckMs	bot-state: teardown BotTravelMgr::StopBot
+src/server/game/Bots/BotTravelMgr.h:481	BotTravelMgr	_badHops	bot-state: teardown BotTravelMgr::StopBot
+src/server/game/Bots/BotVendorMgr.h:146	BotVendorMgr	_state	bot-state: teardown BotVendorMgr::StopBot
+src/server/game/Bots/BotVendorMgr.h:147	BotVendorMgr	_visits	bot-state: teardown BotVendorMgr::StopBot
