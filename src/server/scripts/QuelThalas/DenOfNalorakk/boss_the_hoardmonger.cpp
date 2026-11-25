@@ -154,18 +154,34 @@ struct boss_the_hoardmonger : public BossAI
 
     void CastResourcefulMeasures()
     {
-        _movingToPile = false;
-        _atPile = false;
-        TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts Resourceful Measures (1235072) at pile {} ({}% health)", _lastPileEntry, me->GetHealthPct());
-        DoCastSelf(SPELL_RESOURCEFUL_MEASURES);
+        SpellCastResult result = DoCastSelf(SPELL_RESOURCEFUL_MEASURES);
+        TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts Resourceful Measures (1235072) at pile {} ({}% health): result {}", _lastPileEntry, me->GetHealthPct(), uint32(result));
+        if (result == SPELL_CAST_OK)
+        {
+            _movingToPile = false;
+            _atPile = false;
+            return;
+        }
+
+        // A refused cast is tried again on the next update, and applied by hand after three refusals.
+        if (++_castTries >= 3)
+        {
+            _movingToPile = false;
+            _atPile = false;
+            ApplyEmpowerment();
+        }
     }
 
-    // Resourceful Measures finished casting: on Normal the newest pile replaces the previous empowerment.
+    // Resourceful Measures finished casting.
     void OnSpellCast(SpellInfo const* spell) override
     {
-        if (spell->Id != SPELL_RESOURCEFUL_MEASURES)
-            return;
+        if (spell->Id == SPELL_RESOURCEFUL_MEASURES)
+            ApplyEmpowerment();
+    }
 
+    // On Normal the newest pile replaces the previous empowerment.
+    void ApplyEmpowerment()
+    {
         me->RemoveAurasDueToSpell(SPELL_OVERFLOWING_SUPPLIES);
         _bellowSpell = SPELL_RAVENOUS_BELLOW;
         _slamSpell = SPELL_EARTHSHATTER_SLAM;
@@ -184,6 +200,8 @@ struct boss_the_hoardmonger : public BossAI
             default:
                 break;
         }
+
+        TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger is empowered by pile {}: bellow {}, slam {}", _lastPileEntry, _bellowSpell, _slamSpell);
 
         // The ability this pile replaced comes up 5 s later instead of waiting for the 30 s repeat.
         if (_lastPileEntry == NPC_BONE_PILE)
@@ -215,6 +233,7 @@ struct boss_the_hoardmonger : public BossAI
         _lastPileEntry = best->GetEntry();
         _movingToPile = true;
         _atPile = false;
+        _castTries = 0;
         _moveTimer = 0;
         _pilePos = best->GetPosition();
         me->GetMotionMaster()->MovePoint(POINT_PILE, _pilePos);
@@ -285,6 +304,7 @@ private:
     uint32 _measuresStarted = 0;
     bool _movingToPile = false;
     bool _atPile = false;
+    uint32 _castTries = 0;
     uint32 _moveTimer = 0;
     Position _pilePos;
     uint32 _lastPileEntry = 0;
@@ -383,7 +403,8 @@ class spell_hoardmonger_bonespike_slam : public SpellScript
     void HandleSpikes(SpellEffIndex /*effIndex*/) const
     {
         Unit* caster = GetCaster();
-        for (float distance : { 8.0f, 16.0f, 24.0f, 32.0f })
+        TC_LOG_INFO("spells.cast.hoardmonger", "Bonespike Slam plants Bonespike areatriggers (1235192) along the cone");
+        for (float distance : { 5.0f, 8.0f, 12.0f, 16.0f, 20.0f, 26.0f })
         {
             for (float angle : { -0.35f, 0.0f, 0.35f })
             {
