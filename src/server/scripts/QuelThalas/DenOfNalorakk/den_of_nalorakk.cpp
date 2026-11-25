@@ -24,6 +24,8 @@
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
+#include "SpellInfo.h"
+#include "StringFormat.h"
 #include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
 
@@ -57,22 +59,49 @@ struct go_den_of_nalorakk_ethereal_pyre : public GameObjectAI
     }
 };
 
+bool IsBarrelOfApplesGameObject(uint32 entry)
+{
+    return entry == GO_BARREL_OF_APPLES_1 || entry == GO_BARREL_OF_APPLES_2 || entry == GO_BARREL_OF_APPLES_3 || entry == GO_BARREL_OF_APPLES_4;
+}
+
 // 244941, 245750 Berry Bush; 245716 Barrel of Apples; 245638, 245698 Salmon Pool - the dream's offerings (spellclick).
 // Each spawn counts once toward 'Offerings Acquired: x/6'. The berry bush calls down a Keen-Eyed Striker.
+// A Barrel of Apples creature stands inside a Barrel of Apples gameobject, which is what the client interacts with
+// (the creature is untargetable by the client): the gameobject's open (go_den_of_nalorakk_barrel_of_apples) gathers
+// the creature's offering, so the offering is counted by the creature's spawn whichever of the two was used.
 struct npc_den_of_nalorakk_offering : public ScriptedAI
 {
     npc_den_of_nalorakk_offering(Creature* creature) : ScriptedAI(creature) { }
 
     void OnSpellClick(Unit* clicker, bool spellClickHandled) override
     {
-        Player* player = clicker->ToPlayer();
-        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} gathers {} {} (spawn {}), spellclick handled {}",
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} spellclicks {} {} (spawn {}), spellclick handled {}",
             clicker->GetName(), me->GetName(), me->GetEntry(), me->GetSpawnId(), spellClickHandled ? 1 : 0);
-        if (!player)
+        if (Player* player = clicker->ToPlayer())
+            Gather(player, nullptr);
+    }
+
+    void Gather(Player* player, GameObject* source)
+    {
+        if (!me->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
             return;
+
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} gathers {} {} (spawn {}) through {}", player->GetName(), me->GetName(),
+            me->GetEntry(), me->GetSpawnId(), source ? Trinity::StringFormat("gameobject {} (spawn {})", source->GetEntry(), source->GetSpawnId()) : std::string("its spellclick"));
 
         me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
         me->RemoveAurasDueToSpell(SPELL_LOOTABLE_OFFERING_VISUAL);
+
+        if (me->GetEntry() == NPC_BARREL_OF_APPLES && !source)
+        {
+            std::list<GameObject*> barrels;
+            FindGameObjectOptions options;
+            options.GameObjectType = GAMEOBJECT_TYPE_GOOBER;
+            me->GetGameObjectListWithOptionsInGrid(barrels, 3.0f, options);
+            for (GameObject* barrel : barrels)
+                if (IsBarrelOfApplesGameObject(barrel->GetEntry()))
+                    barrel->SetFlag(GO_FLAG_NOT_SELECTABLE);
+        }
 
         if (me->GetEntry() == NPC_BERRY_BUSH_A || me->GetEntry() == NPC_BERRY_BUSH_B)
         {
@@ -88,6 +117,30 @@ struct npc_den_of_nalorakk_offering : public ScriptedAI
     }
 
     void UpdateAI(uint32 /*diff*/) override { }
+};
+
+// 613253, 613254, 613256, 613262 - Barrel of Apples (goober, lock 4281). The client's right-click casts Gather Apples
+// 1239300 on it (CMSG_CAST_SPELL, 3 s cast; its open-lock effect hits the gameobject): that gathers the Barrel of
+// Apples creature 245716 standing in it.
+struct go_den_of_nalorakk_barrel_of_apples : public GameObjectAI
+{
+    go_den_of_nalorakk_barrel_of_apples(GameObject* go) : GameObjectAI(go) { }
+
+    void SpellHit(WorldObject* caster, SpellInfo const* spellInfo) override
+    {
+        Player* player = caster->ToPlayer();
+        if (!player || me->HasFlag(GO_FLAG_NOT_SELECTABLE))
+            return;
+
+        Creature* offering = me->FindNearestCreature(NPC_BARREL_OF_APPLES, 3.0f);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} opens Barrel of Apples {} (spawn {}) with spell {}, offering creature {}",
+            player->GetName(), me->GetEntry(), me->GetSpawnId(), spellInfo->Id, offering ? offering->GetSpawnId() : 0);
+
+        me->SetFlag(GO_FLAG_NOT_SELECTABLE);
+        if (offering && offering->IsAIEnabled())
+            if (npc_den_of_nalorakk_offering* ai = dynamic_cast<npc_den_of_nalorakk_offering*>(offering->AI()))
+                ai->Gather(player, me);
+    }
 };
 
 // 244889 - Loa Speaker Nanea. In the dream she only speaks (the instance plays her lines); beside the snow pyre (her
@@ -141,6 +194,7 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
 void AddSC_den_of_nalorakk()
 {
     RegisterGameObjectAI(go_den_of_nalorakk_ethereal_pyre);
+    RegisterGameObjectAI(go_den_of_nalorakk_barrel_of_apples);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_offering);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_loa_speaker_nanea);
 }
