@@ -2200,8 +2200,10 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                         return walk(hop.Src, HOP_NEAR_SOURCE_YD);
                     return fail(HopFailReason::NoSpawnedObject, "no spawned gameobject " + std::to_string(hop.RefId) + " near the hop source");
                 }
-                if (HorizontalDistance(bot, go->GetPosition()) > PORTAL_USE_RANGE_YD)
-                    return walk(here(go->GetPosition()), PORTAL_USE_RANGE_YD);
+                // The gossip select is gated by the gameobject's own interact distance (its display box plus the
+                // interaction distance, the client's click gate): walk up to it, to the object's own point.
+                if (!go->IsWithinDistInMap(bot))
+                    return walk(here(go->GetPosition()), 1.0f);
                 if (!prepareAction("gameobject gossip"))
                     return HopOutcome::Failed;
                 go->Use(bot);

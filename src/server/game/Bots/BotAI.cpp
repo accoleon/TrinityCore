@@ -1860,6 +1860,12 @@ void BotAI::UpdateInstanceParty()
             && sBotDungeonMgr->TryNavLinkCross(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
             return;
 
+        // Item 1221: a follower whose anchor stands where its own walk does not reach (the anchor crossed a `use` link,
+        // the Den's Ethereal Pyre) walks to the near mouth of the link that ends nearer the anchor and crosses it there.
+        if (anchor && me->GetDistance(anchor) > BOT_NAV_HOP_MIN_ANCHOR_YARDS
+            && sBotDungeonMgr->TryNavLinkApproach(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
+            return;
+
         FollowPartyAnchor();
     }
 

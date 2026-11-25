@@ -30,6 +30,7 @@
 #include "BotLootMgr.h"
 #include "BotRotationMgr.h"
 #include "BotTravelMgr.h"
+#include "WorldStateMgr.h"
 #include "CellImpl.h"
 #include "ChatPackets.h"
 #include "Config.h"
@@ -379,6 +380,9 @@ namespace
     /// target of a held approach must stay.
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_PROBE_MS = 2000;
     constexpr float BOT_DUNGEON_NAV_APPROACH_YARDS = 40.0f;
+    // Item 1221: a `use` link's object is where the server's script puts it (the Den's pyre is 70+ yd from the entrance
+    // landing): its mouth is approached from this far.
+    constexpr float BOT_DUNGEON_NAV_USE_APPROACH_YARDS = 250.0f;
     constexpr float BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS = 5.0f;
     constexpr float BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS = 2.0f;
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_MS = 20000;
@@ -2532,8 +2536,13 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         return false;
     if ((ownType & PATHFIND_INCOMPLETE) && own.GetPolyLength() >= MAX_PATH_LENGTH)
         return false;
-    float const ownGap = (!built || (ownType & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)))
+    float ownGap = (!built || (ownType & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)))
         ? bot->GetExactDist(tx, ty, tz) : gap(own.GetActualEndPosition(), tx, ty, tz);
+    // Item 1221: a walk that never leaves the bot's own polygon (the Den's entrance landing: the target is on another
+    // island, the path is the one polygon) ends at the target in GetActualEndPosition; the bot's own gap to the target is
+    // what the walk left.
+    if ((ownType & PATHFIND_INCOMPLETE) && own.GetPolyLength() <= 1)
+        ownGap = bot->GetExactDist(tx, ty, tz);
     if (ownGap <= BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS)
         return false;
 
@@ -2548,7 +2557,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     {
         float const toNear = bot->GetExactDist(nx, ny, nz);
         // In the mouth the crossing decides; past the reach, the mouth serves another part of the map.
-        if (toNear <= link.Radius || toNear > BOT_DUNGEON_NAV_APPROACH_YARDS)
+        if (toNear <= link.Radius || toNear > (link.UseType ? BOT_DUNGEON_NAV_USE_APPROACH_YARDS : BOT_DUNGEON_NAV_APPROACH_YARDS))
             return;
         if (auto const cd = cooldowns.find(link.Id); cd != cooldowns.end() && now < cd->second)
             return;
@@ -2575,7 +2584,6 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         nX = nx; nY = ny; nZ = nz;
         fX = ox; fY = oy; fZ = oz;
     };
-
     for (NavLink const& link : map->second)
     {
         consider(link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz);
@@ -5258,7 +5266,7 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
     Map* const map = bot->GetMap();
     if (!map)
         return false;
-    int32 const have = map->GetWorldStateValue(int32(gate->WsId));
+    int32 const have = WorldStateMgr::GetValue(int32(gate->WsId), map);
     if (have >= gate->WsValue)
     {
         if (run.GateDoneLogged.insert(gate->BossEntry).second)
