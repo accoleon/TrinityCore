@@ -1,0 +1,27 @@
+PASS  5  log  2 >= 2  Den of Nalorakk: instance [0-9]+ created - Offerings Acquire
+PASS  6  log  2 >= 2  Den of Nalorakk: Cave Door 11000008 spawned in instance [0-9
+PASS  8  log  4 >= 4  Rayna opens Barrel of Apples 6132[0-9]+ \(spawn 110000(15|16
+PASS  9  log  4 >= 4  Rayna gathers Barrel of Apples 245716 \(spawn 110004(79|53|9
+PASS  10  log  1 >= 1  Rayna gathers Berry Bush 244941 \(spawn 11000478\) through i
+PASS  11  log  1 >= 1  Rayna gathers Salmon Pool 245698 \(spawn 11000498\) through 
+PASS  12  log  1 >= 1  Offerings Acquired: 6/6 \(world state 28803\)
+PASS  13  log  1 >= 1  Offerings Acquired 6/6 - The Hoardmonger .* is attackable \(
+PASS  15  log  1 >= 1  checkpoint is now world_safe_locs 912191 \(The Hoardmonger 0
+PASS  16  log  1 >= 1  Den of Nalorakk: boss 0 state 3 \(DungeonEncounter 3207\)
+PASS  17  log  1 >= 1  checkpoint is now world_safe_locs 912192 \(The Hoardmonger 3
+PASS  18  log  1 >= 1  Den of Nalorakk: boss 1 state 3 \(DungeonEncounter 3208\)
+PASS  19  log  1 >= 1  checkpoint is now world_safe_locs 912194 \(The Hoardmonger 3
+PASS  21  log  1 >= 1  Rayna selects option 0 of menu 40088 at Ethereal Pyre 616428
+PASS  22  log  1 >= 1  Rayna wakes in the hub at \(4486.4, -4911.8, 13.4\)
+PASS  23  log  1 >= 1  Cave Door 11000008 opens \(go state 0\)
+PASS  24  log  1 >= 1  checkpoint is now world_safe_locs 912193 \(The Hoardmonger 3
+PASS  26  log  1 >= 1  Den of Nalorakk: Nalorakk defeated at
+PASS  27  log  1 >= 1  Den of Nalorakk: boss 2 state 3 \(DungeonEncounter 3209\)
+PASS  28  log  1 >= 1  LFGDungeons 3051 .Den of Nalorakk. has no FinalEncounterID.*
+FAIL  29  log  0 >= 1  dungeon 3051 is not random or seasonal|Player: .* dungeon 30
+PASS  31  db  5 == 5  SELECT COUNT(*) FROM world_safe_locs WHERE ID BETWEEN 912190
+PASS  32  db  3 == 3  SELECT COUNT(*) FROM creature WHERE id=247012 AND map=2825
+PASS  33  db  3 == 3  SELECT COUNT(*) FROM instance_spawn_groups WHERE instanceMap
+PASS  34  db  4 == 4  SELECT COUNT(*) FROM gameobject_template WHERE entry IN (613
+PASS  35  db  2 == 2  SELECT COUNT(*) FROM updates WHERE name IN ('2026_11_25_15_w
+check: 25 passed, 1 failed
