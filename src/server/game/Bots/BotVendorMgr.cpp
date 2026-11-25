@@ -109,14 +109,15 @@ void BotVendorMgr::StopBot(ObjectGuid guid)
     // `BotState` reference, is not running.
     std::lock_guard<std::mutex> lock(_stateMutex);
     _state.erase(guid);
-    _visits.erase(guid);
+    // `_visits` is kept: the revisit guard's verdict on a vendor (unreachable, nothing new to sell) holds for its
+    // 10 minutes across a step relog, or the relogged bot walks straight back to it.
 }
 
 std::size_t BotVendorMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
-    kept = 0;
     std::lock_guard<std::mutex> lock(_stateMutex);
-    return _state.count(guid) + _visits.count(guid);
+    kept = _visits.count(guid);
+    return _state.count(guid);
 }
 
 void BotVendorMgr::Load()

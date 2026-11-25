@@ -121,6 +121,6 @@ src/server/game/Bots/BotTravelMgr.h:461	BotTravelMgr	_shortLegByBot	bot-state: t
 src/server/game/Bots/BotTravelMgr.h:466	BotTravelMgr	_flightByBot	bot-state: teardown BotTravelMgr::StopBot
 src/server/game/Bots/BotTravelMgr.h:471	BotTravelMgr	_mountSpellByBot	bot-state: teardown BotTravelMgr::StopBot
 src/server/game/Bots/BotTravelMgr.h:476	BotTravelMgr	_nextMountCheckMs	bot-state: teardown BotTravelMgr::StopBot
-src/server/game/Bots/BotTravelMgr.h:481	BotTravelMgr	_badHops	bot-state: teardown BotTravelMgr::StopBot
+src/server/game/Bots/BotTravelMgr.h:481	BotTravelMgr	_badHops	bot-state: kept _stateMutex the 5-minute router skip list of failed hops (item 748), outlives a step relog and expires by time
 src/server/game/Bots/BotVendorMgr.h:146	BotVendorMgr	_state	bot-state: teardown BotVendorMgr::StopBot
-src/server/game/Bots/BotVendorMgr.h:147	BotVendorMgr	_visits	bot-state: teardown BotVendorMgr::StopBot
+src/server/game/Bots/BotVendorMgr.h:147	BotVendorMgr	_visits	bot-state: kept _stateMutex the 10-minute revisit guard (an unreachable vendor), outlives a step relog and expires by time
