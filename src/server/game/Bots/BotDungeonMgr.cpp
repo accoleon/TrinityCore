@@ -360,6 +360,16 @@ namespace
     ///     (the march's emit sites run every tick, and a path is not free);
     ///   * how often the straight spline is re-emitted while the hop lasts.
     constexpr uint32 BOT_DUNGEON_NAV_CROSS_DEADLINE_MS = 12000;
+    // Item 1221: a `use` crossing walks to the object, uses it and waits out the server's script (Den of Nalorakk: the
+    // meditation is 3 s, then the teleport): 45 s from the commit.
+    constexpr uint32 BOT_DUNGEON_NAV_USE_DEADLINE_MS = 45000;
+    constexpr uint32 BOT_DUNGEON_NAV_USE_RETRY_MS = 1000;
+    // Item 1221: the dungeon gate: how close the puller stands to a spawn before a member uses it, how long a gate may
+    // hold its step, and the failed uses after which a spawn is given up.
+    constexpr float BOT_DUNGEON_GATE_ARRIVE_YARDS = 8.0f;
+    constexpr uint32 BOT_DUNGEON_GATE_MAX_MS = 900000;
+    constexpr uint32 BOT_DUNGEON_GATE_SETTLE_MS = 2000;
+    constexpr uint32 BOT_DUNGEON_GATE_MAX_FAILS = 5;
     constexpr float BOT_DUNGEON_NAV_ARRIVE_YARDS = 3.0f;
     constexpr uint32 BOT_DUNGEON_NAV_REPROBE_MS = 1000;
     constexpr uint32 BOT_DUNGEON_NAV_REEMIT_MS = 250;
@@ -2327,6 +2337,18 @@ void BotDungeonMgr::LoadNavLinks(bool reload)
             link.Radius = fields[8].GetFloat();
             link.Bidirectional = fields[9].GetUInt8() != 0;
             link.Kind = fields[10].IsNull() ? std::string() : fields[10].GetString();
+            // Item 1221: kind `use` names the object to use (gameobject | creature) and, optionally, its gossip option.
+            if (!fields[11].IsNull() && !fields[12].IsNull())
+            {
+                std::string const useType = fields[11].GetString();
+                link.UseType = useType == "gameobject" ? 1 : useType == "creature" ? 2 : 0;
+                link.UseEntry = fields[12].GetUInt32();
+                link.HasGossip = !fields[13].IsNull() && !fields[14].IsNull();
+                link.GossipMenu = fields[13].IsNull() ? 0 : fields[13].GetUInt32();
+                link.GossipOption = fields[14].IsNull() ? 0 : fields[14].GetUInt32();
+            }
+            if (link.Kind == "use" && !link.UseType)
+                continue;       // a use link that names nothing to use cannot be crossed
 
             // Item 967: map 0 (Eastern Kingdoms) is a map like any other; only a mouth without a radius is skipped.
             if (link.Radius <= 0.0f)
@@ -2351,6 +2373,68 @@ void BotDungeonMgr::LoadNavLinks(bool reload)
         ev.By(reload ? "gm" : "framework");
         ev.Emit();
     }
+}
+
+void BotDungeonMgr::LoadDungeonGates(bool reload)
+{
+    std::map<uint32, std::vector<DungeonGate>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_GATES)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            uint32 const mapId = fields[0].GetUInt32();
+            uint32 const boss = fields[1].GetUInt32();
+            std::string const type = fields[2].GetString();
+            GateUse use;
+            use.UseType = type == "gameobject" ? 1 : type == "creature" ? 2 : 0;
+            use.Entry = fields[3].GetUInt32();
+            use.HasGossip = !fields[4].IsNull() && !fields[5].IsNull();
+            use.GossipMenu = fields[4].IsNull() ? 0 : fields[4].GetUInt32();
+            use.GossipOption = fields[5].IsNull() ? 0 : fields[5].GetUInt32();
+            if (!use.UseType || !use.Entry)
+                continue;
+
+            std::vector<DungeonGate>& gates = fresh[mapId];
+            auto it = std::find_if(gates.begin(), gates.end(), [boss](DungeonGate const& g) { return g.BossEntry == boss; });
+            if (it == gates.end())
+            {
+                DungeonGate gate;
+                gate.MapId = mapId;
+                gate.BossEntry = boss;
+                gate.WsId = fields[6].GetUInt32();
+                gate.WsValue = fields[7].GetInt32();
+                gates.push_back(std::move(gate));
+                it = gates.end() - 1;
+            }
+            it->Uses.push_back(use);
+            ++rows;
+        } while (result->NextRow());
+    }
+
+    {
+        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+        _gates.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "dungeon_gates").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", rows).Emit();
+}
+
+std::vector<BotDungeonMgr::DungeonGate> BotDungeonMgr::CopyDungeonGates(uint32 mapId) const
+{
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    auto const it = _gates.find(mapId);
+    return it == _gates.end() ? std::vector<DungeonGate>() : it->second;
+}
+
+std::vector<uint32> BotDungeonMgr::GetGateMaps() const
+{
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    std::vector<uint32> maps;
+    for (auto const& m : _gates)
+        maps.push_back(m.first);
+    return maps;
 }
 
 std::vector<BotDungeonMgr::NavLink> const& BotDungeonMgr::GetNavLinks(uint32 mapId) const
@@ -2657,13 +2741,13 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // jump line straight from the bot to the far mouth ran into the loft floor before the ramp's lip (a bot 3 yd behind
     // the near mouth on the level loft: the line's knee height falls below the floor within 1.5 yd, knee_hit).
     bool const walkLink = chosen->Kind == "walk";
-    bool const viaMouth = walkLink && std::hypot(bx - nearX, by - nearY) > 0.5f;
+    bool const viaMouth = chosen->UseType == 0 && walkLink && std::hypot(bx - nearX, by - nearY) > 0.5f;
 
     // Item 914: the hop is a deliberate jump/drop along a straight spline: its line must clear geometry at knee
     // and head height (BotWalkValidator, Jump). A refused link is not launched; its cooldown still applies.
     {
         BotWalkValidator::Mode const walkMode = BotWalkValidator::CurrentMode();
-        if (walkMode != BotWalkValidator::Mode::Off && !bot->GetTransport() && !bot->GetVehicle())
+        if (chosen->UseType == 0 && walkMode != BotWalkValidator::Mode::Off && !bot->GetTransport() && !bot->GetVehicle())
         {
             Movement::PointsArray hopPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(farX, farY, farZ) };
             if (viaMouth)
@@ -2696,8 +2780,13 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     hop.Ty = farY;
     hop.Tz = farZ;
     hop.LinkId = chosen->Id;
-    hop.UntilMs = now + BOT_DUNGEON_NAV_CROSS_DEADLINE_MS;
+    hop.UntilMs = now + (chosen->UseType ? BOT_DUNGEON_NAV_USE_DEADLINE_MS : BOT_DUNGEON_NAV_CROSS_DEADLINE_MS);
     hop.ReemitMs = now ? now : 1;
+    hop.UseType = chosen->UseType;
+    hop.UseEntry = chosen->UseEntry;
+    hop.HasGossip = chosen->HasGossip;
+    hop.GossipMenu = chosen->GossipMenu;
+    hop.GossipOption = chosen->GossipOption;
     hop.Kind = chosen->Kind;
     hop.Reason = reason ? reason : "";
     hop.Fx = bx;
@@ -2718,10 +2807,21 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         _navApproach.erase(held);
     }
 
-    BotEvent("Travel", "navlink", "cross").Bot(bot).Str("via", "dungeon").UInt("link", chosen->Id).Str("kind", chosen->Kind)
-        .Str("result", "hop").Str("reason", hop.Reason)
-        .Real("from_x", bx).Real("from_y", by).Real("from_z", bz)
-        .Real("far_x", farX).Real("far_y", farY).Real("far_z", farZ).Bool("via_mouth", viaMouth).Emit();
+    {
+        BotEvent ev("Travel", "navlink", "cross");
+        ev.Bot(bot).Str("via", "dungeon").UInt("link", chosen->Id).Str("kind", chosen->Kind)
+            .Str("result", "hop").Str("reason", hop.Reason)
+            .Real("from_x", bx).Real("from_y", by).Real("from_z", bz)
+            .Real("far_x", farX).Real("far_y", farY).Real("far_z", farZ).Bool("via_mouth", viaMouth);
+        if (chosen->UseType)
+            ev.Str("use_type", chosen->UseType == 1 ? "gameobject" : "creature").UInt("use_entry", chosen->UseEntry)
+                .UInt("gossip_menu", chosen->GossipMenu).UInt("gossip_option", chosen->GossipOption);
+        ev.Emit();
+    }
+
+    // Item 1221: a `use` link is crossed by using the object (UpdateCross drives it): no spline.
+    if (chosen->UseType)
+        return true;
 
     // The straight no-pathfind spline: `generatePath = false` is exactly the
     // fallback `PointMovementGenerator` takes on its own when a path is NOPATH,
@@ -2749,6 +2849,12 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
             .Str("reason", hop.Reason)
             .Real("from_x", hop.Fx).Real("from_y", hop.Fy).Real("from_z", hop.Fz)
             .Real("far_x", hop.Tx).Real("far_y", hop.Ty).Real("far_z", hop.Tz);
+        if (hop.UseType)
+        {
+            ev.Str("use_type", hop.UseType == 1 ? "gameobject" : "creature").UInt("use_entry", hop.UseEntry)
+                .UInt("gossip_menu", hop.GossipMenu).UInt("gossip_option", hop.GossipOption).Bool("used", hop.Used)
+                .Str("use_summary", hop.LastSummary).Str("use_fail", hop.LastFail);
+        }
         return ev;
     };
 
@@ -2770,6 +2876,61 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     float const dy = bot->GetPositionY() - hop.Ty;
     float const dz = bot->GetPositionZ() - hop.Tz;
     float const distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+
+    // Item 1221: a `use` hop. The bot walks to the object, uses it through the core's own handlers and then only waits:
+    // no spline, nothing that fights the server's teleport. Crossed = at the far mouth; timed_out = the deadline.
+    if (hop.UseType)
+    {
+        if (distance <= BOT_DUNGEON_NAV_ARRIVE_YARDS)
+        {
+            crossRow("crossed").Real("distance", distance).Emit();
+            _navHops.erase(it);
+            return true;
+        }
+        if (now >= hop.UntilMs)
+        {
+            crossRow("timed_out").Real("distance", distance).UInt("after_s", BOT_DUNGEON_NAV_USE_DEADLINE_MS / 1000).Emit();
+            _navHops.erase(it);
+            return true;
+        }
+        if (hop.Used || bot->IsBeingTeleported() || (hop.NextTryMs && now < hop.NextTryMs))
+            return true;
+
+        BotTravelMgr::PlanHop plan;
+        plan.Kind = hop.HasGossip ? 4 : (hop.UseType == 1 ? 1 : 2);
+        plan.HasSrc = true;
+        plan.Src = WorldLocation(bot->GetMapId(), hop.Nx, hop.Ny, hop.Nz, 0.0f);
+        plan.RefType = hop.UseType == 1 ? 2 : 1;
+        plan.RefId = hop.UseEntry;
+        plan.HasGossip = hop.HasGossip;
+        plan.GossipMenuId = hop.GossipMenu;
+        plan.GossipOptionId = hop.GossipOption;
+        plan.Title = "dungeon nav link use";
+        WorldLocation walkTo;
+        float walkArrive = 0.0f;
+        std::string summary;
+        BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
+        BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(bot, plan, walkTo, walkArrive, summary, reason);
+        if (outcome == BotTravelMgr::HopOutcome::Walk)
+        {
+            if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || bot->movespline->Finalized())
+                BotSteer::MoveTo(bot, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_navlink_use");
+        }
+        else if (outcome == BotTravelMgr::HopOutcome::Executed)
+        {
+            hop.Used = true;
+            hop.LastSummary = summary;
+            BotEvent("Travel", "navlink", "use").Bot(bot).Str("via", "dungeon").UInt("link", hop.LinkId)
+                .Str("use_type", hop.UseType == 1 ? "gameobject" : "creature").UInt("use_entry", hop.UseEntry)
+                .UInt("gossip_menu", hop.GossipMenu).UInt("gossip_option", hop.GossipOption).Str("summary", summary).Emit();
+        }
+        else
+        {
+            hop.LastFail = std::string(BotTravelMgr::HopFailReasonName(reason)) + ": " + summary;
+            hop.NextTryMs = now + BOT_DUNGEON_NAV_USE_RETRY_MS;
+        }
+        return true;
+    }
 
     if (distance <= BOT_DUNGEON_NAV_ARRIVE_YARDS)
     {
@@ -3394,7 +3555,11 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // hold, the pull row, `OpenOn`). Candidates the density gate refused
             // all of hold the walk where it stands instead of marching the party
             // on into them; with nothing on the way the walk goes on as before.
-            if (walkClearRange > 0.0f && !IsCrossing(bot) && GuideStepAhead(bot, run, *step))
+            // Item 1221: a dungeon gate (`bot_dungeon_gate`) holds the step that kills its boss: the walk and the walk
+            // clear aim at the gate's next spawn, and the member nearest it uses it.
+            GateTarget gate;
+            bool const gateActive = GateEval(bot, run, *step, now, gate);
+            if (walkClearRange > 0.0f && !IsCrossing(bot) && (gateActive ? !gate.Arrived : GuideStepAhead(bot, run, *step)))
             {
                 uint32 refusedOnTheWay = 0;
                 target = PickNextPack(bot, run, density, pack, walkClearRange, /*onTheWay=*/true, &refusedOnTheWay);
@@ -3430,7 +3595,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 }
             }
 
-            if (WalkToGuideStep(bot, run, *step, now, movementOverridden))
+            if (gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, *step, now, movementOverridden))
                 return false;
 
             target = PickGuideTarget(bot, *step, density, pack);
@@ -5069,6 +5234,208 @@ bool BotDungeonMgr::GuideStepAhead(Player* bot, Run const& run, BotGuideStep con
     float z = 0.0f;
     bool const hasZ = GuideStepZ(bot, run, step, z);
     return !BotTravelMgr::InReach(bot, step.WorldX, step.WorldY, z, arrive, hasZ);
+}
+
+bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, uint32 now, GateTarget& out)
+{
+    if (step.Action != BotGuideAction::Kill || !run.Guided)
+        return false;
+    std::vector<DungeonGate> const gates = CopyDungeonGates(run.MapId);
+    if (gates.empty())
+        return false;
+
+    std::vector<uint32> const entries = step.NpcEntries();
+    DungeonGate const* gate = nullptr;
+    for (DungeonGate const& g : gates)
+        if (g.BossEntry == step.NpcId || std::find(entries.begin(), entries.end(), g.BossEntry) != entries.end())
+        {
+            gate = &g;
+            break;
+        }
+    if (!gate || run.GateGaveUp.count(gate->BossEntry))
+        return false;
+
+    Map* const map = bot->GetMap();
+    if (!map)
+        return false;
+    int32 const have = map->GetWorldStateValue(int32(gate->WsId));
+    if (have >= gate->WsValue)
+    {
+        if (run.GateDoneLogged.insert(gate->BossEntry).second)
+            RunRow("gate", "done", bot, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("world_state", gate->WsId)
+                .Int("value", have).Int("needed", gate->WsValue).UInt("uses", run.GateUses)
+                .Real("s", run.GateStartMs ? getMSTimeDiff(run.GateStartMs, now) / 1000.0 : 0.0).Emit();
+        return false;
+    }
+
+    auto giveUp = [&](char const* why)
+    {
+        run.GateGaveUp.insert(gate->BossEntry);
+        RunRow("gate", "failed", bot, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("world_state", gate->WsId)
+            .Int("value", have).Int("needed", gate->WsValue).UInt("uses", run.GateUses).Str("reason", why).Emit();
+        return false;
+    };
+
+    if (!run.GateStartMs)
+        run.GateStartMs = now ? now : 1;
+    if (getMSTimeDiff(run.GateStartMs, now) > BOT_DUNGEON_GATE_MAX_MS)
+        return giveUp("timeout");
+
+    if (run.GateBuiltBoss != gate->BossEntry)
+    {
+        run.GateBuiltBoss = gate->BossEntry;
+        run.GateSpawns.clear();
+        for (uint32 i = 0; i < gate->Uses.size(); ++i)
+        {
+            GateUse const& use = gate->Uses[i];
+            if (use.UseType == 2)
+            {
+                for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+                    if (data.id == use.Entry && data.mapId == run.MapId)
+                        run.GateSpawns.push_back({ (uint64(2) << 56) | spawnId, 2, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
+            }
+            else
+            {
+                for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
+                    if (data.id == use.Entry && data.mapId == run.MapId)
+                        run.GateSpawns.push_back({ (uint64(1) << 56) | spawnId, 1, use.Entry, i, data.spawnPoint.GetPositionX(), data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
+            }
+        }
+        RunRow("gate", "open", bot, run.Group, run.InstanceId).UInt("boss", gate->BossEntry).UInt("world_state", gate->WsId)
+            .Int("value", have).Int("needed", gate->WsValue).UInt("spawns", run.GateSpawns.size()).Emit();
+    }
+
+    Run::GateSpawn const* pick = nullptr;
+    float best = 0.0f;
+    for (Run::GateSpawn const& sp : run.GateSpawns)
+    {
+        if (run.GateUsed.count(sp.Key))
+            continue;
+        if (sp.Type == 2)
+            if (Creature* live = map->GetCreatureBySpawnId(sp.Key & 0xFFFFFFFFFFFFFFull))
+                if (!live->IsAlive())
+                    continue;
+        float const d = std::hypot(sp.X - bot->GetPositionX(), sp.Y - bot->GetPositionY());
+        if (sp.Key == run.GateCur) { pick = &sp; break; }
+        if (!pick || d < best) { pick = &sp; best = d; }
+    }
+    if (!pick)
+        return giveUp("no_spawn_left");
+
+    run.GateCur = pick->Key;
+    // The gate holds the guide step: its give-up clocks do not run while the gate works.
+    run.GuideProgressMs = now;
+    run.GuideStepMs = now;
+    out.Gate = *gate;
+    out.Spawn = *pick;
+    out.Arrived = std::hypot(pick->X - bot->GetPositionX(), pick->Y - bot->GetPositionY()) <= BOT_DUNGEON_GATE_ARRIVE_YARDS;
+    return true;
+}
+
+bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint32 now, bool movementOverridden)
+{
+    if (IsCrossing(bot))
+        return true;
+    if (now < run.GateSettleMs)
+        return true;
+
+    Run::GateSpawn const& sp = gate.Spawn;
+    if (!gate.Arrived)
+    {
+        if (movementOverridden)
+            return true;
+        if (TryNavLinkCross(bot, sp.X, sp.Y, sp.Z, "gate"))
+            return true;
+        if (TryNavLinkApproach(bot, sp.X, sp.Y, sp.Z, "gate"))
+            return true;
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || bot->movespline->Finalized()
+            || !run.GateMoveMs || getMSTimeDiff(run.GateMoveMs, now) >= 2000)
+        {
+            run.GateMoveMs = now ? now : 1;
+            BotSteer::MoveTo(bot, sp.X, sp.Y, sp.Z, "dungeon_gate");
+        }
+        return true;
+    }
+
+    // Arrived: the puller stands, the member nearest the spawn uses it.
+    HoldAnchor(bot, movementOverridden);
+    if (run.GateTryMs && getMSTimeDiff(run.GateTryMs, now) < 250)
+        return true;
+    run.GateTryMs = now ? now : 1;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return true;
+    Player* user = nullptr;
+    float best = 0.0f;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != bot->GetMapId() || !member->IsAlive() || IsCrossing(member))
+            continue;
+        if (_botRun.find(member->GetGUID()) == _botRun.end())
+            continue;
+        float const d = std::hypot(sp.X - member->GetPositionX(), sp.Y - member->GetPositionY());
+        if (!user || d < best)
+        {
+            user = member;
+            best = d;
+        }
+    }
+    if (!user)
+        return true;
+
+    GateUse const& use = gate.Gate.Uses[sp.UseIdx];
+    BotTravelMgr::PlanHop plan;
+    plan.Kind = use.HasGossip ? 4 : (use.UseType == 1 ? 1 : 2);
+    plan.HasSrc = true;
+    plan.Src = WorldLocation(run.MapId, sp.X, sp.Y, sp.Z, 0.0f);
+    plan.RefType = use.UseType == 1 ? 2 : 1;
+    plan.RefId = use.Entry;
+    plan.HasGossip = use.HasGossip;
+    plan.GossipMenuId = use.GossipMenu;
+    plan.GossipOptionId = use.GossipOption;
+    plan.Title = "dungeon gate use";
+    WorldLocation walkTo;
+    float walkArrive = 0.0f;
+    std::string summary;
+    BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
+    BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(user, plan, walkTo, walkArrive, summary, reason);
+    auto row = [&](char const* result)
+    {
+        BotEvent ev = RunRow("gate", "use", user, run.Group, run.InstanceId);
+        ev.Str("result", result).UInt("boss", gate.Gate.BossEntry).Str("use_type", use.UseType == 1 ? "gameobject" : "creature")
+            .UInt("use_entry", use.Entry).UInt("spawn", sp.Key & 0xFFFFFFFFFFFFFFull).Real("x", sp.X).Real("y", sp.Y).Real("z", sp.Z)
+            .Str("summary", summary);
+        return ev;
+    };
+    if (outcome == BotTravelMgr::HopOutcome::Walk)
+    {
+        if (!user->IsInCombat() && (user->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || user->movespline->Finalized()))
+            BotSteer::MoveTo(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_gate_use");
+    }
+    else if (outcome == BotTravelMgr::HopOutcome::Executed)
+    {
+        run.GateUsed.insert(sp.Key);
+        run.GateCur = 0;
+        ++run.GateUses;
+        run.GateSettleMs = now + BOT_DUNGEON_GATE_SETTLE_MS;
+        row("used").Emit();
+    }
+    else
+    {
+        bool const fatal = BotTravelMgr::IsDeterministic(reason);
+        uint32 const fails = reason == BotTravelMgr::HopFailReason::Combat ? run.GateFails[sp.Key] : ++run.GateFails[sp.Key];
+        if (fatal || fails >= BOT_DUNGEON_GATE_MAX_FAILS)
+        {
+            run.GateUsed.insert(sp.Key);
+            run.GateCur = 0;
+            row("gave_up").Str("reason", BotTravelMgr::HopFailReasonName(reason)).UInt("fails", fails).Emit();
+        }
+        else if (fails == 1)
+            row("refused").Str("reason", BotTravelMgr::HopFailReasonName(reason)).Emit();
+    }
+    return true;
 }
 
 bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now,

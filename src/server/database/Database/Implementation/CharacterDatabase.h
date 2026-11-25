@@ -815,6 +815,7 @@ enum CharacterDatabaseStatements : uint32
     // the author's in-game confirmation, and the offline validator proves
     // polygon topology, never that a crossing survives in-game.
     CHAR_SEL_BOT_NAV_LINKS,
+    CHAR_SEL_BOT_DUNGEON_GATES,     // item 1221
 
     // Bots (local): ability rotations (M4). One loader: the strategy rows carry
     // the policy *and* the rotation (`bot_rotation_strategies`); the retired

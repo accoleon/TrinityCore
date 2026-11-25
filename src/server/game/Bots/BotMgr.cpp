@@ -188,6 +188,7 @@ void BotMgr::Initialize()
     // event-summoned bosses for the same reason - it is a fact about instance
     // maps, not about a run. `.bots navlinks reload` re-runs this at runtime.
     sBotDungeonMgr->LoadNavLinks();
+    sBotDungeonMgr->LoadDungeonGates();
 
     // Load the compiled ability rotations (M4) for the same reason.
     sBotRotationMgr->Load();
