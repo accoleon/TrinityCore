@@ -9,7 +9,7 @@ expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateCha
 type .die
 sleep 2
 assert-log 'Den of Nalorakk: boss 0 state 3 \(DungeonEncounter 3207\)' >= 1
-assert-log 'Den of Nalorakk: checkpoint is now world_safe_locs 912192 \(The Hoardmonger 3, Sentinel of Winter 0, dream entered 1\)' >= 1
+assert-log 'Den of Nalorakk: checkpoint is now world_safe_locs 912192 \(The Hoardmonger 3, Sentinel of Winter 0, dream entered 1(, Cave Door open 0)?\)' >= 1
 # die on the way to the Sentinel of Winter
 expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .go xyz 4475.4 -5237.0 60.0 2825 0
