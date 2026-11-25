@@ -1,7 +1,9 @@
 # 1d (continued, the same fresh instance): The Hoardmonger at 0/6 is not attackable on the client; the widget reads 0/6.
 # The teleport is sent twice and checked.
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .go xyz 4250.0 -5240.0 109.3 2825 3.9
 sleep 3
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .go xyz 4250.0 -5240.0 109.3 2825 3.9
 sleep 4
 expect 'eval return {m=C_Map.GetBestMapForUnit("player")}' 'results[0].m' == 2514

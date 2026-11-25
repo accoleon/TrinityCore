@@ -1,5 +1,6 @@
 # 1a (after the six offerings, gathered by right-click on each - pointer driven, see the run report): the client's own
 # widget reads 6/6 and The Hoardmonger is attackable on the client.
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .go xyz 4250.0 -5240.0 109.3 2825 3.9
 sleep 5
 console '.wth do Rayna target The Hoardmonger'

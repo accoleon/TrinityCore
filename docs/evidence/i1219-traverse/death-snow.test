@@ -2,17 +2,21 @@
 # Sentinel of Winter killed (.die) -> checkpoint 912194 beside the snow pyre; die in the snow arena, release, come back
 # there (the Cave Door is still shut). The pyre's meditation is then driven separately (right-click, gossip 135010).
 expect 'eval SetCVar("autoInteract","0") return {a=GetCVar("autoInteract")}' 'results[0].a' == '0'
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .gm on
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .go xyz 4580.0 -5205.0 52.5 2825 0
 sleep 5
 console '.wth do Rayna target Sentinel of Winter'
 sleep 1
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .die
 sleep 2
 assert-log 'Den of Nalorakk: boss 1 state 3 \(DungeonEncounter 3208\)' >= 1
 assert-log 'Den of Nalorakk: checkpoint is now world_safe_locs 912194 \(The Hoardmonger [03], Sentinel of Winter 3, dream entered [01], Cave Door open 0\)' >= 1
 console '.wth do Rayna target player'
 sleep 1
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .die
 sleep 2
 expect 'eval return {d=UnitIsDeadOrGhost("player")}' 'results[0].d' == true
