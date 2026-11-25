@@ -1,0 +1,16 @@
+# 2, stage "in the dream, The Hoardmonger alive": die beside the Salmon Pool, release, come back at the wing Waystone
+# checkpoint (world_safe_locs 912191, 4341.5, -4937.5, 104.02) alive.
+console '.wth do Rayna target player'
+type .go xyz 4250.0 -5169.0 98.8 2825 0
+sleep 4
+sleep 1
+type .die
+sleep 2
+expect 'eval return {d=UnitIsDeadOrGhost("player")}' 'results[0].d' == true
+expect 'eval RepopMe() return {ok=true}' 'results[0].ok' == true
+sleep 4
+expect 'eval return {d=UnitIsDeadOrGhost("player"),m=C_Map.GetBestMapForUnit("player")}' 'results[0].d' == false
+console saveall
+sleep 2
+db "SELECT map, ROUND(position_x,2), ROUND(position_y,2), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+assert-db "SELECT map=2825 AND ABS(position_x-4341.5)<1 AND ABS(position_y+4937.5)<1 FROM characters WHERE name='Rayna'" == 1

@@ -1,0 +1,98 @@
+nav-links report mode: 23 route pair(s), cap 74 polygons, tolerance 7y, mmaps /home/accoleon/wowmidnight/data/mmaps
+nothing was written: no DB, no file, no mmap change
+
+map 2825  FOLLOWABLE      NORMAL           dream-arrival-to-hoardmonger
+    from (  4349.800, -4951.100,   104.940) -> tile(4,4)#1764 dheight 0.4
+    to   (  4316.600, -4958.400,   100.600) -> tile(4,4)#1350 dheight 2.742
+    corridor found in 4 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           dream-arrival-to-hoardmonger
+    from (  4316.600, -4958.400,   100.600) -> tile(4,4)#1350 dheight 2.742
+    to   (  4297.000, -4982.300,    96.300) -> tile(4,4)#966 dheight 0.097
+    corridor found in 6 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           dream-arrival-to-hoardmonger
+    from (  4297.000, -4982.300,    96.300) -> tile(4,4)#966 dheight 0.097
+    to   (  4248.100, -5169.500,    98.600) -> tile(4,3)#5489 dheight 0.331
+    corridor found in 26 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           dream-arrival-to-hoardmonger
+    from (  4248.100, -5169.500,    98.600) -> tile(4,3)#5489 dheight 0.331
+    to   (  4242.400, -5250.650,   109.040) -> tile(4,3)#4805 dheight 0.229
+    corridor found in 11 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           wing-waystone-912191-to-hoardmonger
+    from (  4341.500, -4937.500,   104.020) -> tile(4,4)#1780 dheight 0.832
+    to   (  4316.600, -4958.400,   100.600) -> tile(4,4)#1350 dheight 2.742
+    corridor found in 5 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           wing-waystone-912191-to-hoardmonger
+    from (  4316.600, -4958.400,   100.600) -> tile(4,4)#1350 dheight 2.742
+    to   (  4297.000, -4982.300,    96.300) -> tile(4,4)#966 dheight 0.097
+    corridor found in 6 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           wing-waystone-912191-to-hoardmonger
+    from (  4297.000, -4982.300,    96.300) -> tile(4,4)#966 dheight 0.097
+    to   (  4248.100, -5169.500,    98.600) -> tile(4,3)#5489 dheight 0.331
+    corridor found in 26 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           wing-waystone-912191-to-hoardmonger
+    from (  4248.100, -5169.500,    98.600) -> tile(4,3)#5489 dheight 0.331
+    to   (  4242.400, -5250.650,   109.040) -> tile(4,3)#4805 dheight 0.229
+    corridor found in 11 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hoardmonger-to-sentinel
+    from (  4242.400, -5250.650,   109.040) -> tile(4,3)#4805 dheight 0.229
+    to   (  4252.000, -5284.000,   109.520) -> tile(4,3)#5420 dheight 0.37
+    corridor found in 5 polygons (cap 74)
+map 2825  OVER_CAP        INCOMPLETE       hoardmonger-to-sentinel
+    from (  4252.000, -5284.000,   109.520) -> tile(4,3)#5420 dheight 0.37
+    to   (  4587.100, -5213.500,    52.180) -> tile(4,4)#6467 dheight 0.223
+    no corridor within 74 polygons (4534 polygons explored); the core would truncate here
+map 2825  OVER_CAP        INCOMPLETE       hoardmonger-waystone-912192-to-sentinel
+    from (  4252.000, -5284.000,   109.520) -> tile(4,3)#5420 dheight 0.37
+    to   (  4587.100, -5213.500,    52.180) -> tile(4,4)#6467 dheight 0.223
+    no corridor within 74 polygons (4534 polygons explored); the core would truncate here
+map 2825  FOLLOWABLE      NORMAL           hub-to-cave-door-to-arena
+    from (  4410.670, -4919.940,    18.710) -> tile(4,4)#2579 dheight 0.557
+    to   (  4486.400, -4911.800,    13.400) -> tile(4,4)#4378 dheight 0.096
+    corridor found in 14 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hub-to-cave-door-to-arena
+    from (  4486.400, -4911.800,    13.400) -> tile(4,4)#4378 dheight 0.096
+    to   (  4506.600, -4908.600,    13.600) -> tile(4,4)#4849 dheight 0.212
+    corridor found in 7 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hub-to-cave-door-to-arena
+    from (  4506.600, -4908.600,    13.600) -> tile(4,4)#4849 dheight 0.212
+    to   (  4574.700, -4898.700,   -10.000) -> tile(4,4)#6269 dheight 2.721
+    corridor found in 15 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hub-to-cave-door-to-arena
+    from (  4574.700, -4898.700,   -10.000) -> tile(4,4)#6269 dheight 2.721
+    to   (  4618.700, -4888.300,   -21.900) -> tile(4,4)#7151 dheight 0.142
+    corridor found in 7 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hub-to-cave-door-to-arena
+    from (  4618.700, -4888.300,   -21.900) -> tile(4,4)#7151 dheight 0.142
+    to   (  4640.900, -4863.900,   -28.600) -> tile(4,4)#7614 dheight 0.233
+    corridor found in 5 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hub-to-cave-door-to-arena
+    from (  4640.900, -4863.900,   -28.600) -> tile(4,4)#7614 dheight 0.233
+    to   (  4695.000, -4886.800,   -26.300) -> tile(4,4)#9125 dheight 0.098
+    corridor found in 12 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hub-to-cave-door-to-arena
+    from (  4695.000, -4886.800,   -26.300) -> tile(4,4)#9125 dheight 0.098
+    to   (  4777.200, -4874.200,   -39.000) -> tile(4,4)#10592 dheight 0.327
+    corridor found in 14 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hub-to-cave-door-to-arena
+    from (  4777.200, -4874.200,   -39.000) -> tile(4,4)#10592 dheight 0.327
+    to   (  4934.500, -4851.000,   -32.700) -> tile(4,5)#2741 dheight 0.392
+    corridor found in 22 polygons (cap 74)
+map 2825  UNANCHORED      FARFROMPOLY_END  hub-to-cave-door-to-arena
+    from (  4934.500, -4851.000,   -32.700) -> tile(4,5)#2741 dheight 0.392
+    to   (  4957.300, -4844.600,   -23.400) -> off-mesh
+    no navmesh polygon within 7y of the end point
+map 2825  FOLLOWABLE      NORMAL           hub-waystone-912193-to-arena
+    from (  4486.400, -4908.500,    13.400) -> tile(4,4)#4377 dheight 0.528
+    to   (  4506.600, -4908.600,    13.600) -> tile(4,4)#4849 dheight 0.212
+    corridor found in 5 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hub-waystone-912193-to-arena
+    from (  4506.600, -4908.600,    13.600) -> tile(4,4)#4849 dheight 0.212
+    to   (  4574.700, -4898.700,   -10.000) -> tile(4,4)#6269 dheight 2.721
+    corridor found in 15 polygons (cap 74)
+map 2825  FOLLOWABLE      NORMAL           hub-waystone-912193-to-arena
+    from (  4574.700, -4898.700,   -10.000) -> tile(4,4)#6269 dheight 2.721
+    to   (  4618.700, -4888.300,   -21.900) -> tile(4,4)#7151 dheight 0.142
+    corridor found in 7 polygons (cap 74)
+
+summary: FOLLOWABLE=20, OVER_CAP=2, UNANCHORED=1
+cost: tiles loaded 12, portal edges unresolved 16, portal edges matched by fallback direction 0
