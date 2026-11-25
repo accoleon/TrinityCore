@@ -1,0 +1,42 @@
+nav-links report mode: 9 route pair(s), cap 74 polygons, tolerance 7y, mmaps /home/accoleon/wowmidnight/data/mmaps
+nothing was written: no DB, no file, no mmap change
+
+map 2825  OVER_CAP        INCOMPLETE       probe-hoard-sentinel
+    from (  4252.000, -5284.000,     0.000) -> tile(4,3)#5420 dheight 109.89
+    to   (  4289.200, -5276.200,     0.000) -> tile(4,4)#722 dheight 160.858
+    no corridor within 74 polygons (4534 polygons explored); the core would truncate here
+map 2825  BLOCKED         NOPATH           probe-hoard-sentinel
+    from (  4289.200, -5276.200,     0.000) -> tile(4,4)#722 dheight 160.858
+    to   (  4326.500, -5268.300,     0.000) -> tile(4,4)#1159 dheight 129.219
+    start and end are on the mesh but disconnected (116 polygons in the reachable component)
+map 2825  BLOCKED         NOPATH           probe-hoard-sentinel
+    from (  4326.500, -5268.300,     0.000) -> tile(4,4)#1159 dheight 129.219
+    to   (  4363.700, -5260.500,     0.000) -> tile(4,4)#1932 dheight 161.717
+    start and end are on the mesh but disconnected (47 polygons in the reachable component)
+map 2825  UNANCHORED      FARFROMPOLY_END  probe-hoard-sentinel
+    from (  4363.700, -5260.500,     0.000) -> tile(4,4)#1932 dheight 161.717
+    to   (  4400.900, -5252.700,     0.000) -> off-mesh
+    no navmesh polygon within 7y of the end point
+map 2825  UNANCHORED      FARFROMPOLY_START probe-hoard-sentinel
+    from (  4400.900, -5252.700,     0.000) -> off-mesh
+    to   (  4438.200, -5244.800,     0.000) -> tile(4,4)#3110 dheight 66.647
+    no navmesh polygon within 7y of the start point
+map 2825  FOLLOWABLE      NORMAL           probe-hoard-sentinel
+    from (  4438.200, -5244.800,     0.000) -> tile(4,4)#3110 dheight 66.647
+    to   (  4475.400, -5237.000,     0.000) -> tile(4,4)#3600 dheight 59.794
+    corridor found in 4 polygons (cap 74)
+map 2825  UNANCHORED      FARFROMPOLY_END  probe-hoard-sentinel
+    from (  4475.400, -5237.000,     0.000) -> tile(4,4)#3600 dheight 59.794
+    to   (  4512.600, -5229.200,     0.000) -> off-mesh
+    no navmesh polygon within 7y of the end point
+map 2825  UNANCHORED      FARFROMPOLY_START probe-hoard-sentinel
+    from (  4512.600, -5229.200,     0.000) -> off-mesh
+    to   (  4549.900, -5221.300,     0.000) -> tile(4,4)#5558 dheight 53.571
+    no navmesh polygon within 7y of the start point
+map 2825  FOLLOWABLE      NORMAL           probe-hoard-sentinel
+    from (  4549.900, -5221.300,     0.000) -> tile(4,4)#5558 dheight 53.571
+    to   (  4587.100, -5213.500,     0.000) -> tile(4,4)#6467 dheight 52.403
+    corridor found in 3 polygons (cap 74)
+
+summary: BLOCKED=2, FOLLOWABLE=2, OVER_CAP=1, UNANCHORED=4
+cost: tiles loaded 12, portal edges unresolved 4, portal edges matched by fallback direction 0
