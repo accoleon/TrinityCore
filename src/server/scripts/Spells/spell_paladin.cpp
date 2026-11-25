@@ -1553,7 +1553,8 @@ class spell_pal_avenging_wrath_seek_deliverance : public AuraScript
 enum PaladinCrusadeHaste
 {
     SPELL_PALADIN_CRUSADE_HASTE_TALENT           = 1253598,
-    SPELL_PALADIN_CRUSADE_HASTE_RADIANT_GLORY_AW = 454351
+    SPELL_PALADIN_CRUSADE_HASTE_RADIANT_GLORY_AW = 454351,
+    SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF    = 408458  // free-spender buff of Divine Purpose 408459
 };
 
 // A spender made free (Divine Purpose, Empyrean Power, Shining Light) pays 0 Holy Power but counts as its base 3; a Hammer of
@@ -1676,7 +1677,7 @@ class spell_pal_crusade_haste : public AuraScript
         bool lightsDeliverance = false;
         for (Aura const* mod : procSpell->m_appliedMods)
         {
-            if (mod->GetId() == SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED)
+            if (mod->GetId() == SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED || mod->GetId() == SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF)
                 return false;
             if (mod->GetId() == SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE)
                 lightsDeliverance = true;
