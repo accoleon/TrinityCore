@@ -27,6 +27,7 @@
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "SpellScript.h"
+#include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
 
 namespace
@@ -52,7 +53,7 @@ enum NalorakkMisc : uint32
 
     AT_FORCEFUL_ROAR                = 39693, // areatrigger_create_properties Id (IsCustom = 1)
 
-    ECHOES_PER_FURY                 = 3
+    ECHOES_PER_FURY                 = 2
 };
 
 constexpr int32 MAX_ENERGY          = 100;
@@ -130,7 +131,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         _state = ECHO_STOPPED;
         me->StopMoving();
         me->GetMotionMaster()->Clear();
-        _slashTimer = 5s;
+        _slashTimer = 8s;
     }
 
     void UpdateAI(uint32 diff) override
@@ -181,7 +182,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         {
             TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Spectral Slash {} on {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_SPECTRAL_SLASH), player->GetName());
             DoCast(player, SPELL_SPECTRAL_SLASH, TRIGGERED_FULL_MASK);
-            _slashTimer = 6s;
+            _slashTimer = 12s; // the dot lasts 12 s and stacks
         }
         else
             _slashTimer = 1s;
@@ -292,7 +293,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
         float angle = me->GetAbsoluteAngle(zuljarra);
         for (uint32 i = 0; i < ECHOES_PER_FURY; ++i)
         {
-            float lateral = (float(i) - float(ECHOES_PER_FURY - 1) / 2.0f) * 6.0f;
+            float lateral = (float(i) - float(ECHOES_PER_FURY - 1) / 2.0f) * 4.0f;
             float x = me->GetPositionX() + 5.0f * std::cos(angle) + lateral * std::cos(angle + float(M_PI) / 2.0f);
             float y = me->GetPositionY() + 5.0f * std::sin(angle) + lateral * std::sin(angle + float(M_PI) / 2.0f);
             if (Creature* echo = me->SummonCreature(NPC_ECHO_OF_NALORAKK, x, y, me->GetPositionZ(), angle, TEMPSUMMON_MANUAL_DESPAWN))
@@ -404,16 +405,26 @@ class spell_nalorakk_echoing_maul : public SpellScript
         return ValidateSpellInfo({ SPELL_ECHOING_MAUL_DAMAGE });
     }
 
-    void HandleDummy(SpellEffIndex /*effIndex*/)
+    void HandleAfterCast()
     {
-        // The explicit target (the tank) marks the dest the 8 yd area damage lands on.
-        if (Unit* target = GetExplTargetUnit())
-            GetCaster()->CastSpell(target->GetPosition(), SPELL_ECHOING_MAUL_DAMAGE, TRIGGERED_FULL_MASK);
+        // The dummy effect names no target, so the cast carries none: Echoing Maul marks the tank, which is
+        // the victim of Nalorakk (and of the boss that summoned an Echo). The 8 yd area damage lands on it.
+        Unit* caster = GetCaster();
+        Unit* target = caster->GetVictim();
+        if (!target)
+            if (TempSummon* summon = caster->ToTempSummon())
+                if (Unit* summoner = summon->GetSummonerUnit())
+                    target = summoner->GetVictim();
+        if (!target)
+            return;
+
+        SpellCastResult result = caster->CastSpell(target->GetPosition(), SPELL_ECHOING_MAUL_DAMAGE, TRIGGERED_FULL_MASK);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] {} {}: Echoing Maul lands on {}, area damage {} result {}", GameTime::GetGameTimeMS(), caster->GetName(), caster->GetGUID().ToString(), target->GetName(), uint32(SPELL_ECHOING_MAUL_DAMAGE), uint32(result));
     }
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_nalorakk_echoing_maul::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_nalorakk_echoing_maul::HandleAfterCast);
     }
 };
 
