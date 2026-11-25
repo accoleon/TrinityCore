@@ -1,0 +1,8 @@
+character-pick-rayna
+enter-world
+wait-bar 30
+type .gm on
+type .levelup 72
+sleep 3
+console 'saveall'
+wait-db "SELECT level FROM characters WHERE guid=2" == 90 30

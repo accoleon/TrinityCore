@@ -1,0 +1,4 @@
+character-pick-rayna
+enter-world
+wait-bar 30
+assert-db "SELECT name FROM characters WHERE guid=8 AND online=1" == Rayna
