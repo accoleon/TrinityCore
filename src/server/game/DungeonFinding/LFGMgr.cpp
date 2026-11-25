@@ -111,10 +111,11 @@ LFGDungeonData::LFGDungeonData(LFGDungeonsEntry const* dbc) : id(dbc->ID), name(
 
     if (JournalEncounterEntry const* journalEncounter = sJournalEncounterStore.LookupEntry(dbc->FinalEncounterID))
         finalDungeonEncounterId = journalEncounter->DungeonEncounterID;
-    else if (!dbc->FinalEncounterID && !dbc->ScenarioID && !raid && mapEntry)
+    else if (!dbc->FinalEncounterID && !dbc->ScenarioID && !seasonal && !raid && mapEntry)
     {
         // A 5-player dungeon row without a FinalEncounterID (every Midnight dungeon, The Stonevault) never finishes
-        // on a kill: its final encounter is the last boss in the dungeon's Encounter Journal instead.
+        // on a kill: its final encounter is the last boss in the dungeon's Encounter Journal instead. A seasonal row
+        // (a holiday boss on a dungeon's map) is left out: its boss is not the map's journal's last.
         finalDungeonEncounterId = GetLastJournalDungeonEncounter(mapEntry->ID);
         if (finalDungeonEncounterId)
             TC_LOG_DEBUG("lfg", "LFGDungeons {} ({}) has no FinalEncounterID: its final encounter is the journal's last boss, DungeonEncounter {}",
