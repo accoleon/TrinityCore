@@ -126,8 +126,10 @@ public:
     float LandedShare(uint32 entry, uint8 difficulty, bool victimTank) const;
     bool LearnedCast(uint32 entry, uint32 spellId, uint8 difficulty, float& total, float& hits, float& durationMs, uint32& casts) const;
     /// A creature's cast starting (`Spell::cast`): remembers the cast's root spell so a spell it triggers
-    /// is credited to it.
+    /// is credited to it, and when the creature last cast that spell.
     void NoteCast(Spell const* spell);
+    /// Game time (ms) of \a caster's last `Spell::cast` of \a spellId within the last 10 minutes; 0 when none.
+    uint32 LastCastMs(ObjectGuid caster, uint32 spellId) const;
     /// The spell whose hit is being dealt on this thread (`Spell::DoDamageAndTriggers`), null outside it.
     static void SetHitSpell(Spell const* spell);
     /// Close the cast instances that have been idle (world thread, once a second).
@@ -152,6 +154,8 @@ public:
     void LoadBossEvents();
     /// The casts of \a scriptName's event \a eventId; null when the script or the event has none.
     std::vector<BossCast> const* BossEventCasts(std::string const& scriptName, uint32 eventId) const;
+    /// How \a scriptName's event casts pick the target of \a spellId (its first row); false when no row has it.
+    bool BossSpellTarget(std::string const& scriptName, uint32 spellId, BossTarget& target) const;
     /// The periodic flush clock (`BotMgr::Update`, world thread).
     void Update(uint32 diff);
 
@@ -210,6 +214,8 @@ private:
     mutable std::mutex _rootLock;
     // bot-state: lock _rootLock
     std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> _roots;   // cast id -> (root spell, ms)
+    // bot-state: lock _rootLock
+    std::map<std::pair<ObjectGuid, uint32>, uint32> _lastCasts;         // (caster, spell) -> ms of its last cast
     // bot-state: lock _learnedLock
     std::map<InstanceKey, CastInstance> _instances;                     // under _learnedLock
     using LearnedKey = std::tuple<uint32, uint32, uint8>;
@@ -226,6 +232,7 @@ private:
     // Item 1028: written at boot, read by the rotation ticks.
     mutable std::shared_mutex _bossLock;
     std::unordered_map<std::string, std::unordered_map<uint32, std::vector<BossCast>>> _bossEvents;
+    std::unordered_map<std::string, std::unordered_map<uint32, BossTarget>> _bossSpells;  // script -> spell -> target
 };
 
 #define sBotHealPredict BotHealPredict::instance()

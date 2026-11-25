@@ -91,6 +91,8 @@ namespace
 {
     thread_local Spell const* tlHitSpell = nullptr;
     constexpr uint32 CAST_ROOT_KEEP_MS = 30000;
+    // A creature's last cast of a spell is kept this long (one fight and its reset).
+    constexpr uint32 LAST_CAST_KEEP_MS = 600000;
 
     // The period of the spell's periodic damage aura (0: none).
     uint32 PeriodicDamagePeriodMs(SpellInfo const* info)
@@ -127,6 +129,18 @@ void BotHealPredict::NoteCast(Spell const* spell)
     if (_roots.size() > 256)
         std::erase_if(_roots, [now](auto const& e) { return now - e.second.second > CAST_ROOT_KEEP_MS; });
     _roots[spell->m_castId] = { root, now };
+    if (_lastCasts.size() > 1024)
+        std::erase_if(_lastCasts, [now](auto const& e) { return now - e.second > LAST_CAST_KEEP_MS; });
+    _lastCasts[{ caster->GetGUID(), spell->GetSpellInfo()->Id }] = now;
+}
+
+uint32 BotHealPredict::LastCastMs(ObjectGuid caster, uint32 spellId) const
+{
+    std::lock_guard<std::mutex> lock(_rootLock);
+    auto const found = _lastCasts.find({ caster, spellId });
+    if (found == _lastCasts.end() || GameTime::GetGameTimeMS() - found->second > LAST_CAST_KEEP_MS)
+        return 0;
+    return found->second;
 }
 
 uint32 BotHealPredict::RootOf(Spell const* spell) const
@@ -334,6 +348,7 @@ void BotHealPredict::LoadBossEvents()
     {
         std::unique_lock<std::shared_mutex> lock(_bossLock);
         _bossEvents.clear();
+        _bossSpells.clear();
         if (QueryResult result = CharacterDatabase.Query("SELECT script_name, event_id, spell_id, site, CAST(target_kind AS CHAR) FROM bot_boss_event_cast"))
         {
             do
@@ -345,6 +360,7 @@ void BotHealPredict::LoadBossEvents()
                 if (kind == kinds.end())
                     continue;
                 _bossEvents[fields[0].GetString()][fields[1].GetUInt32()].push_back({ fields[2].GetUInt32(), fields[3].GetUInt8(), BossTarget(kind - kinds.begin()) });
+                _bossSpells[fields[0].GetString()].try_emplace(fields[2].GetUInt32(), BossTarget(kind - kinds.begin()));
                 ++count;
             } while (result->NextRow());
         }
@@ -362,6 +378,19 @@ std::vector<BotHealPredict::BossCast> const* BotHealPredict::BossEventCasts(std:
         return nullptr;
     auto const event = script->second.find(eventId);
     return event == script->second.end() ? nullptr : &event->second;
+}
+
+bool BotHealPredict::BossSpellTarget(std::string const& scriptName, uint32 spellId, BossTarget& target) const
+{
+    std::shared_lock<std::shared_mutex> lock(_bossLock);
+    auto const script = _bossSpells.find(scriptName);
+    if (script == _bossSpells.end())
+        return false;
+    auto const spell = script->second.find(spellId);
+    if (spell == script->second.end())
+        return false;
+    target = spell->second;
+    return true;
 }
 
 void BotHealPredict::FlushLearned(bool direct)
