@@ -15,10 +15,64 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "AreaTrigger.h"
+#include "AreaTriggerAI.h"
 #include "InstanceScript.h"
+#include "ObjectAccessor.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "SpellAuraEffects.h"
+#include "SpellMgr.h"
+#include "SpellScript.h"
 #include "den_of_nalorakk.h"
+
+enum HoardmongerSpells
+{
+    SPELL_SPOILED_SUPPLIES          = 1234233,
+    SPELL_SPOILED_SUPPLIES_THROW    = 1234734,
+    SPELL_ROTTEN_MUSHROOM           = 1234740,
+    SPELL_PUTRID_BURST              = 1245593,
+    SPELL_TOXIC_SPORES              = 1234846,
+    SPELL_RAVENOUS_BELLOW           = 1234681,
+    SPELL_EARTHSHATTER_SLAM         = 1234021,
+    SPELL_RESOURCEFUL_MEASURES      = 1235072,
+    SPELL_BONESPIKE_SLAM            = 1235129,
+    SPELL_BONESPIKE                 = 1235192,
+    SPELL_BONESPIKED                = 1235405,
+    SPELL_HEARTY_BELLOW             = 1235125,
+    SPELL_OVERFLOWING_SUPPLIES      = 1235105
+};
+
+enum HoardmongerCreatures
+{
+    NPC_BONE_PILE                   = 244036,
+    NPC_MEAT_PILE                   = 244041,
+    NPC_MUSHROOM_PILE               = 244061,
+    NPC_PATH_HELPER                 = 257117
+};
+
+enum HoardmongerEvents
+{
+    EVENT_ENERGY_TICK = 1,
+    EVENT_RAVENOUS_BELLOW,
+    EVENT_EARTHSHATTER_SLAM
+};
+
+enum HoardmongerMisc
+{
+    POINT_PILE                      = 1,
+    ENERGY_MAX                = 100
+};
+
+// Health percentages at which Resourceful Measures is cast (DB2 spell 1309912 points 90/70/40).
+static constexpr std::array<float, 3> MeasuresHealthPct = { 90.0f, 70.0f, 40.0f };
+
+// Cadence is not sniffed past the opening timers: each of the two casts repeats every 30 s, the length of one energy cycle
+// (0 -> 100 energy in 30 s, Spoiled Supplies at 100).
+static constexpr Milliseconds BellowOpening = 6s;
+static constexpr Milliseconds SlamOpening = 16s;
+static constexpr Milliseconds AbilityRepeat = 30s;
+static constexpr Milliseconds EnergyStep = 300ms;
 
 // 241812 - The Hoardmonger
 struct boss_the_hoardmonger : public BossAI
@@ -31,17 +85,32 @@ struct boss_the_hoardmonger : public BossAI
         // The spawn is immune to players until its trial opens; that introduction is not scripted, so the
         // boss can be engaged as soon as it stands in its room.
         me->SetImmuneToPC(false);
+        me->SetPowerType(POWER_ENERGY);
+        me->SetMaxPower(POWER_ENERGY, ENERGY_MAX);
+        me->SetPower(POWER_ENERGY, 0);
+        me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
+        _measuresDone = 0;
+        _measuresDue = 0;
+        _movingToPile = false;
+        _usedPiles.clear();
+        _bellowSpell = SPELL_RAVENOUS_BELLOW;
+        _slamSpell = SPELL_EARTHSHATTER_SLAM;
     }
 
     void JustEngagedWith(Unit* who) override
     {
         BossAI::JustEngagedWith(who);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_ENGAGE, me, 1);
+
+        events.ScheduleEvent(EVENT_ENERGY_TICK, EnergyStep);
+        events.ScheduleEvent(EVENT_RAVENOUS_BELLOW, BellowOpening);
+        events.ScheduleEvent(EVENT_EARTHSHATTER_SLAM, SlamOpening);
     }
 
     void EnterEvadeMode(EvadeReason /*why*/) override
     {
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
+        summons.DespawnAll();
         _EnterEvadeMode();
         _DespawnAtEvade();
     }
@@ -51,9 +120,308 @@ struct boss_the_hoardmonger : public BossAI
         _JustDied();
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
     }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        while (_measuresDone + _measuresDue < MeasuresHealthPct.size() && me->HealthBelowPctDamaged(MeasuresHealthPct[_measuresDone + _measuresDue], damage))
+            ++_measuresDue;
+    }
+
+    void JustSummoned(Creature* summon) override
+    {
+        summons.Summon(summon);
+    }
+
+    void MovementInform(uint32 type, uint32 id) override
+    {
+        if (type != POINT_MOTION_TYPE || id != POINT_PILE || !_movingToPile)
+            return;
+
+        _movingToPile = false;
+        me->SetFacingToObject(me->GetVictim() ? static_cast<WorldObject*>(me->GetVictim()) : me);
+        DoCastSelf(SPELL_RESOURCEFUL_MEASURES);
+    }
+
+    // Resourceful Measures finished casting: on Normal the newest pile replaces the previous empowerment.
+    void OnSpellCast(SpellInfo const* spell) override
+    {
+        if (spell->Id != SPELL_RESOURCEFUL_MEASURES)
+            return;
+
+        me->RemoveAurasDueToSpell(SPELL_OVERFLOWING_SUPPLIES);
+        _bellowSpell = SPELL_RAVENOUS_BELLOW;
+        _slamSpell = SPELL_EARTHSHATTER_SLAM;
+
+        switch (_lastPileEntry)
+        {
+            case NPC_BONE_PILE:
+                _slamSpell = SPELL_BONESPIKE_SLAM;
+                break;
+            case NPC_MEAT_PILE:
+                _bellowSpell = SPELL_HEARTY_BELLOW;
+                break;
+            case NPC_MUSHROOM_PILE:
+                DoCastSelf(SPELL_OVERFLOWING_SUPPLIES, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+                break;
+            default:
+                break;
+        }
+
+        ++_measuresDone;
+        if (Unit* victim = me->GetVictim())
+            AttackStart(victim);
+    }
+
+    bool StartResourcefulMeasures()
+    {
+        Creature* best = nullptr;
+        for (uint32 entry : { NPC_BONE_PILE, NPC_MEAT_PILE, NPC_MUSHROOM_PILE })
+        {
+            if (_usedPiles.contains(entry))
+                continue;
+            Creature* pile = me->FindNearestCreature(entry, 300.0f, false);
+            if (pile && (!best || me->GetExactDist(pile) < me->GetExactDist(best)))
+                best = pile;
+        }
+        if (!best)
+        {
+            --_measuresDue;
+            ++_measuresDone;
+            return false;
+        }
+
+        --_measuresDue;
+        _usedPiles.insert(best->GetEntry());
+        _lastPileEntry = best->GetEntry();
+        _movingToPile = true;
+        me->GetMotionMaster()->MovePoint(POINT_PILE, best->GetPosition());
+        return true;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (!UpdateVictim())
+            return;
+
+        if (_movingToPile)
+            return;
+
+        events.Update(diff);
+
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        if (_measuresDue && StartResourcefulMeasures())
+            return;
+
+        switch (events.ExecuteEvent())
+        {
+            case EVENT_ENERGY_TICK:
+            {
+                uint32 energy = me->GetPower(POWER_ENERGY) + 1;
+                if (energy >= ENERGY_MAX)
+                {
+                    me->SetPower(POWER_ENERGY, 0);
+                    DoCastSelf(SPELL_SPOILED_SUPPLIES);
+                }
+                else
+                    me->SetPower(POWER_ENERGY, energy);
+                events.Repeat(EnergyStep);
+                break;
+            }
+            case EVENT_RAVENOUS_BELLOW:
+                DoCastSelf(_bellowSpell);
+                events.Repeat(AbilityRepeat);
+                break;
+            case EVENT_EARTHSHATTER_SLAM:
+                DoCastVictim(_slamSpell);
+                events.Repeat(AbilityRepeat);
+                break;
+            default:
+                break;
+        }
+
+        DoMeleeAttackIfReady();
+    }
+
+private:
+    uint32 _measuresDone = 0;
+    uint32 _measuresDue = 0;
+    bool _movingToPile = false;
+    uint32 _lastPileEntry = 0;
+    std::set<uint32> _usedPiles;
+    uint32 _bellowSpell = SPELL_RAVENOUS_BELLOW;
+    uint32 _slamSpell = SPELL_EARTHSHATTER_SLAM;
+};
+
+// 1234233 - Spoiled Supplies
+// The periodic-trigger effect names no spell: each tick throws a Spoiled Supplies hit at a random player and/or a Rotten
+// Mushroom at a random player's feet. Odd ticks throw the hit, even ticks the mushroom; with Overflowing Supplies every tick
+// also throws a mushroom.
+class spell_hoardmonger_spoiled_supplies : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SPOILED_SUPPLIES_THROW, SPELL_ROTTEN_MUSHROOM, SPELL_OVERFLOWING_SUPPLIES });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+
+        Creature* boss = GetTarget()->ToCreature();
+        if (!boss || !boss->IsAIEnabled())
+            return;
+
+        Unit* target = boss->AI()->SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true, true);
+        if (!target)
+            return;
+
+        bool oddTick = aurEff->GetTickNumber() & 1;
+        if (oddTick)
+            boss->CastSpell(target, SPELL_SPOILED_SUPPLIES_THROW, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                .TriggeringAura = aurEff
+            });
+
+        if (!oddTick || boss->HasAura(SPELL_OVERFLOWING_SUPPLIES))
+        {
+            Unit* spot = boss->AI()->SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true, true);
+            if (spot)
+                boss->CastSpell(spot->GetPosition(), SPELL_ROTTEN_MUSHROOM, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                    .TriggeringAura = aurEff
+                });
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_hoardmonger_spoiled_supplies::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 1245593 - Putrid Burst: every player the burst reaches gets Toxic Spores (dummy effect).
+class spell_hoardmonger_putrid_burst : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_TOXIC_SPORES });
+    }
+
+    void HandleSpores(SpellEffIndex /*effIndex*/) const
+    {
+        if (Unit* target = GetHitUnit())
+            GetCaster()->CastSpell(target, SPELL_TOXIC_SPORES, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_hoardmonger_putrid_burst::HandleSpores, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1235129 - Bonespike Slam: the dummy effect plants Bonespike areatriggers along the cone.
+class spell_hoardmonger_bonespike_slam : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_BONESPIKE });
+    }
+
+    void HandleSpikes(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        for (float distance : { 8.0f, 16.0f, 24.0f, 32.0f })
+        {
+            for (float angle : { -0.35f, 0.0f, 0.35f })
+            {
+                Position pos = caster->GetPosition();
+                pos.RelocateOffset(Position(distance * std::cos(angle), distance * std::sin(angle), 0.0f, 0.0f));
+                caster->CastSpell(pos, SPELL_BONESPIKE, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                    .TriggeringSpell = GetSpell()
+                });
+            }
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_hoardmonger_bonespike_slam::HandleSpikes, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 37715 - Rotten Mushroom: a player stepping on it gets Toxic Spores and destroys it; one nobody touches bursts when its
+// 12 s duration ends (Putrid Burst).
+struct at_hoardmonger_rotten_mushroom : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        if (_consumed || !unit->IsPlayer() || !unit->IsAlive())
+            return;
+
+        Unit* caster = at->GetCaster();
+        if (!caster)
+            return;
+
+        _consumed = true;
+        caster->CastSpell(unit, SPELL_TOXIC_SPORES, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        DespawnHelper();
+        at->Remove();
+    }
+
+    void OnRemove() override
+    {
+        if (_consumed)
+            return;
+
+        _consumed = true;
+        DespawnHelper();
+        if (Unit* caster = at->GetCaster())
+            caster->CastSpell(at->GetPosition(), SPELL_PUTRID_BURST, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+    }
+
+private:
+    void DespawnHelper() const
+    {
+        if (Creature* helper = at->FindNearestCreature(NPC_PATH_HELPER, 1.5f))
+            helper->DespawnOrUnsummon();
+    }
+
+    bool _consumed = false;
+};
+
+// 37759 - Bonespike: a unit standing in it gets Bonespiked.
+struct at_hoardmonger_bonespike : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        if (!unit->IsPlayer())
+            return;
+
+        Unit* caster = at->GetCaster();
+        if (!caster || unit->HasAura(SPELL_BONESPIKED))
+            return;
+
+        caster->CastSpell(unit, SPELL_BONESPIKED, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+    }
 };
 
 void AddSC_boss_the_hoardmonger()
 {
     RegisterDenOfNalorakkCreatureAI(boss_the_hoardmonger);
+
+    RegisterSpellScript(spell_hoardmonger_spoiled_supplies);
+    RegisterSpellScript(spell_hoardmonger_putrid_burst);
+    RegisterSpellScript(spell_hoardmonger_bonespike_slam);
+    RegisterAreaTriggerAI(at_hoardmonger_rotten_mushroom);
+    RegisterAreaTriggerAI(at_hoardmonger_bonespike);
 }
