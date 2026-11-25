@@ -1,0 +1,27 @@
+# Item 1219, Sentinel of Winter Normal abilities (observe i1219-winter check --since-boot <this file>), run Rd = the boot's only boss fight.
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_25_12_world_den_of_nalorakk_sentinel.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1235548,1235623,1235783)" == 3
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE IsCustom=0 AND Id IN (37676,37817,40573,43142) AND ScriptName<>''" == 4
+db world "SELECT COUNT(*) FROM creature_template WHERE (entry,ScriptName) IN ((244696,'npc_sentinel_raging_squall'),(244759,'npc_sentinel_fractured_shivercore'),(244100,'boss_sentinel_of_winter'))" == 3
+# (a) the boss's casts
+log "Sentinel of Winter casts spell 1235548," >= 1
+log "Sentinel of Winter starts spell 1235623," >= 1
+log "Sentinel of Winter casts spell 1235635," >= 1
+log "Sentinel of Winter starts spell 1235783," >= 1
+log "Sentinel of Winter casts spell 1235795," >= 2
+log "Sentinel of Winter starts spell 1235656," >= 1
+log "Sentinel of Winter casts spell 1235658," >= 8
+# (b) effects: Glacial Torment dot (1235549), squall impact + hit, Shivercore adds, Snowdrift, Tempest outside-the-eye dot and push
+log "Sentinel of Winter casts spell 1235549," >= 5
+log "summoned Raging Squall \(entry 244696\), level 90" >= 1
+log "summoned Fractured Shivercore \(entry 244759\), level 90" >= 2
+log "Snowdrift \(areatrigger 37676\) created" >= 1
+log "Snowdrift: Rd[a-z]+ entered, aura 1235841 applied true" >= 1
+log "Snowdrift: Rd[a-z]+ left, aura removed" >= 1
+log "Frozen Tempest tick: .* outside aura true" >= 1
+log "Frozen Tempest tick: .*, pushed" >= 1
+log "Sentinel of Winter casts spell 1297749," >= 1
+# (c) the kill is a console reading (runs.txt); the encounter state in the boss's own log lines
+log "Sentinel of Winter casts spell 1235656," >= 1
+# (d) no new errors for the new rows, spells, areatriggers
+log "(ERROR|Error).*(1235[0-9]{3}|37676|37817|40573|43142|244696|244759|sentinel)" == 0

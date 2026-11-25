@@ -126,6 +126,12 @@ struct boss_sentinel_of_winter : public BossAI
             spell->Id, me->GetLevel(), me->GetHealth(), me->GetMaxHealth());
     }
 
+    void OnSpellCast(SpellInfo const* spell) override
+    {
+        TC_LOG_INFO("spells.cast", "Sentinel of Winter casts spell {}, level {}, health {}/{}",
+            spell->Id, me->GetLevel(), me->GetHealth(), me->GetMaxHealth());
+    }
+
     void JustSummoned(Creature* summon) override
     {
         BossAI::JustSummoned(summon);
@@ -389,10 +395,14 @@ struct at_sentinel_tempest_storm : AreaTriggerAI
             if (!player || !player->IsAlive())
                 continue;
 
-            if (player->GetExactDist2d(caster) > EYE_RADIUS && !player->HasAura(SPELL_FROZEN_TEMPEST_OUTSIDE))
+            float dist = player->GetExactDist2d(caster);
+            if (dist > EYE_RADIUS && !player->HasAura(SPELL_FROZEN_TEMPEST_OUTSIDE))
                 caster->CastSpell(player, SPELL_FROZEN_TEMPEST_OUTSIDE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
 
-            if (player->HasAura(SPELL_SNOWDRIFT_AURA))
+            bool held = player->HasAura(SPELL_SNOWDRIFT_AURA);
+            TC_LOG_INFO("spells.cast", "Frozen Tempest tick: {} {:.1f} yd from the boss (eye {} yd), outside aura {}, snowdrift {}, {}",
+                player->GetName(), dist, EYE_RADIUS, player->HasAura(SPELL_FROZEN_TEMPEST_OUTSIDE), held, held ? "not pushed" : "pushed");
+            if (held)
                 continue;
 
             player->KnockbackFrom(caster->GetPosition(), TEMPEST_KNOCKBACK_XY, TEMPEST_KNOCKBACK_Z);
@@ -412,6 +422,7 @@ struct at_sentinel_snowdrift : AreaTriggerAI
     {
         // 1234314 has no duration of its own: the drift lasts while the boss fights.
         at->SetDuration(-1);
+        TC_LOG_INFO("spells.cast", "Snowdrift (areatrigger 37676) created at {:.1f} {:.1f} {:.1f}", at->GetPositionX(), at->GetPositionY(), at->GetPositionZ());
     }
 
     void OnUpdate(uint32 /*diff*/) override
@@ -424,12 +435,17 @@ struct at_sentinel_snowdrift : AreaTriggerAI
     void OnUnitEnter(Unit* unit) override
     {
         if (unit->IsPlayer())
+        {
             unit->CastSpell(unit, SPELL_SNOWDRIFT_AURA, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            TC_LOG_INFO("spells.cast", "Snowdrift: {} entered, aura {} applied {}, speed rate {:.2f}", unit->GetName(), uint32(SPELL_SNOWDRIFT_AURA),
+                unit->HasAura(SPELL_SNOWDRIFT_AURA), unit->GetSpeedRate(MOVE_RUN));
+        }
     }
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        unit->RemoveAurasDueToSpell(SPELL_SNOWDRIFT_AURA);
+        if (unit->RemoveAurasDueToSpell(SPELL_SNOWDRIFT_AURA), unit->IsPlayer())
+            TC_LOG_INFO("spells.cast", "Snowdrift: {} left, aura removed, speed rate {:.2f}", unit->GetName(), unit->GetSpeedRate(MOVE_RUN));
     }
 };
 
