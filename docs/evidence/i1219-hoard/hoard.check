@@ -1,0 +1,19 @@
+# Item 1219 The Hoardmonger Normal abilities: run `tools/observe/observe i1219-hoard check --since-boot docs/evidence/i1219-hoard/hoard.check` right after a kill.
+log Server.log "Hoardmonger casts Spoiled Supplies \(1234233\) at 100 energy" >= 2
+log Server.log "Hoardmonger casts Ravenous Bellow \(1234681\)" >= 1
+log Server.log "Hoardmonger casts Earthshatter Slam \(1234021\)" >= 1
+log Server.log "Resourceful Measures \(1235072\) at pile 244036 .*result 0" == 1
+log Server.log "Resourceful Measures \(1235072\) at pile 244041 .*result 0" == 1
+log Server.log "Resourceful Measures \(1235072\) at pile 244061 .*result 0" == 1
+log Server.log "empowered by pile 244036: bellow 1234681, slam 1235129" == 1
+log Server.log "empowered by pile 244041: bellow 1235125, slam 1234021" == 1
+log Server.log "empowered by pile 244061: bellow 1234681, slam 1234021" == 1
+log Server.log "Hoardmonger casts Bonespike Slam \(1235129\)" >= 1
+log Server.log "Hoardmonger casts Hearty Bellow \(1235125\)" >= 1
+log Server.log "Rotten Mushroom stepped on by .*: Toxic Spores \(1234846\)" >= 1
+log Server.log "Rotten Mushroom bursts: Putrid Burst \(1245593\)" >= 1
+log Server.log "Bonespike entered by .*: Bonespiked \(1235405\)" >= 1
+log Server.log "(37715|37759|1234233|1245593|1235129|1235192|1235072|Hoardmonger).*(ERROR|Invalid|invalid)" == 0
+log DBErrors.log "(37715|37759|241812|257117|244584)" == 0
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id IN (37715,37759) AND IsCustom=0 AND ScriptName LIKE 'at_hoardmonger_%'" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1234233,1245593,1235129)" == 3
