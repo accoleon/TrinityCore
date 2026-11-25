@@ -45,6 +45,45 @@
 namespace lfg
 {
 
+namespace
+{
+// The last boss of the one Encounter Journal instance on a dungeon map: the journal encounter with the highest
+// OrderIndex, as its DungeonEncounter. 0 when no journal instance, or more than one, sits on the map.
+uint32 GetLastJournalDungeonEncounter(uint32 mapId)
+{
+    JournalInstanceEntry const* mapJournalInstance = nullptr;
+    for (JournalInstanceEntry const* journalInstance : sJournalInstanceStore)
+    {
+        if (journalInstance->MapID != mapId)
+            continue;
+
+        if (mapJournalInstance)
+            return 0;
+
+        mapJournalInstance = journalInstance;
+    }
+
+    if (!mapJournalInstance)
+        return 0;
+
+    JournalEncounterEntry const* lastJournalEncounter = nullptr;
+    for (JournalEncounterEntry const* journalEncounter : sJournalEncounterStore)
+    {
+        if (journalEncounter->JournalInstanceID != mapJournalInstance->ID || !journalEncounter->DungeonEncounterID)
+            continue;
+
+        DungeonEncounterEntry const* dungeonEncounter = sDungeonEncounterStore.LookupEntry(journalEncounter->DungeonEncounterID);
+        if (!dungeonEncounter || dungeonEncounter->MapID != mapId)
+            continue;
+
+        if (!lastJournalEncounter || journalEncounter->OrderIndex > lastJournalEncounter->OrderIndex)
+            lastJournalEncounter = journalEncounter;
+    }
+
+    return lastJournalEncounter ? lastJournalEncounter->DungeonEncounterID : 0;
+}
+}
+
 LFGDungeonData::LFGDungeonData() : id(0), name(), map(0), type(0), expansion(0), group(0), contentTuningId(0),
     difficulty(DIFFICULTY_NONE), seasonal(false), x(0.0f), y(0.0f), z(0.0f), o(0.0f), requiredItemLevel(0), finalDungeonEncounterId(0),
     tanksNeeded(LFG_TANKS_NEEDED), healersNeeded(LFG_HEALERS_NEEDED), dpsNeeded(LFG_DPS_NEEDED), raid(false)
@@ -72,6 +111,15 @@ LFGDungeonData::LFGDungeonData(LFGDungeonsEntry const* dbc) : id(dbc->ID), name(
 
     if (JournalEncounterEntry const* journalEncounter = sJournalEncounterStore.LookupEntry(dbc->FinalEncounterID))
         finalDungeonEncounterId = journalEncounter->DungeonEncounterID;
+    else if (!dbc->FinalEncounterID && !dbc->ScenarioID && !raid && mapEntry)
+    {
+        // A 5-player dungeon row without a FinalEncounterID (every Midnight dungeon, The Stonevault) never finishes
+        // on a kill: its final encounter is the last boss in the dungeon's Encounter Journal instead.
+        finalDungeonEncounterId = GetLastJournalDungeonEncounter(mapEntry->ID);
+        if (finalDungeonEncounterId)
+            TC_LOG_DEBUG("lfg", "LFGDungeons {} ({}) has no FinalEncounterID: its final encounter is the journal's last boss, DungeonEncounter {}",
+                id, name, finalDungeonEncounterId);
+    }
 }
 
 LFGMgr::LFGMgr() : m_QueueTimer(0), m_lfgProposalId(1),

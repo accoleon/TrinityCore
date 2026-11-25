@@ -30,6 +30,12 @@ void AddSC_harandar_chapter_1_of_caves_and_cradles();
 void AddSC_boss_kystia_manaheart();
 void AddSC_instance_murder_row();
 
+// Den of Nalorakk
+void AddSC_boss_the_hoardmonger();
+void AddSC_boss_sentinel_of_winter();
+void AddSC_boss_nalorakk_loa_of_war();
+void AddSC_instance_den_of_nalorakk();
+
 // The name of this function should match:
 // void Add${NameOfDirectory}Scripts()
 void AddQuelThalasScripts()
@@ -46,4 +52,10 @@ void AddQuelThalasScripts()
     // Murder Row
     AddSC_boss_kystia_manaheart();
     AddSC_instance_murder_row();
+
+    // Den of Nalorakk
+    AddSC_boss_the_hoardmonger();
+    AddSC_boss_sentinel_of_winter();
+    AddSC_boss_nalorakk_loa_of_war();
+    AddSC_instance_den_of_nalorakk();
 }
