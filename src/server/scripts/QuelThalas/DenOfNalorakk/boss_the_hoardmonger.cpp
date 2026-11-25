@@ -94,6 +94,7 @@ struct boss_the_hoardmonger : public BossAI
         _measuresCrossed = 0;
         _measuresStarted = 0;
         _movingToPile = false;
+        _atPile = false;
         _usedPiles.clear();
         _bellowSpell = SPELL_RAVENOUS_BELLOW;
         _slamSpell = SPELL_EARTHSHATTER_SLAM;
@@ -140,14 +141,21 @@ struct boss_the_hoardmonger : public BossAI
             ArriveAtPile();
     }
 
+    // The cast waits until the boss stands still: a 1 s cast fails while the boss still moves.
     void ArriveAtPile()
     {
-        if (!_movingToPile)
+        if (!_movingToPile || _atPile)
             return;
 
-        _movingToPile = false;
+        _atPile = true;
         me->GetMotionMaster()->Clear();
         me->StopMoving();
+    }
+
+    void CastResourcefulMeasures()
+    {
+        _movingToPile = false;
+        _atPile = false;
         TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts Resourceful Measures (1235072) at pile {} ({}% health)", _lastPileEntry, me->GetHealthPct());
         DoCastSelf(SPELL_RESOURCEFUL_MEASURES);
     }
@@ -206,6 +214,7 @@ struct boss_the_hoardmonger : public BossAI
         _usedPiles.insert(best->GetEntry());
         _lastPileEntry = best->GetEntry();
         _movingToPile = true;
+        _atPile = false;
         _moveTimer = 0;
         _pilePos = best->GetPosition();
         me->GetMotionMaster()->MovePoint(POINT_PILE, _pilePos);
@@ -219,10 +228,12 @@ struct boss_the_hoardmonger : public BossAI
 
         if (_movingToPile)
         {
-            // A point movement that the path cannot finish still ends in the cast after 10 s.
+            // A point movement that the path cannot finish still ends in the cast after 20 s.
             _moveTimer += diff;
-            if (me->GetExactDist(_pilePos) < 3.0f || _moveTimer > 10000)
+            if (!_atPile && (me->GetExactDist(_pilePos) < 3.0f || _moveTimer > 20000))
                 ArriveAtPile();
+            else if (_atPile && !me->isMoving() && !me->HasUnitState(UNIT_STATE_CASTING))
+                CastResourcefulMeasures();
             return;
         }
 
@@ -273,6 +284,7 @@ private:
     uint32 _measuresCrossed = 0;
     uint32 _measuresStarted = 0;
     bool _movingToPile = false;
+    bool _atPile = false;
     uint32 _moveTimer = 0;
     Position _pilePos;
     uint32 _lastPileEntry = 0;
