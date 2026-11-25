@@ -1,0 +1,17 @@
+# 2, after the first wake at the hub (Cave Door open): checkpoint 912193. Die on the far side of the Cave Door, release,
+# come back at the hub Waystone.
+assert-log 'Den of Nalorakk: checkpoint is now world_safe_locs 912193 \(The Hoardmonger 0, Sentinel of Winter 3, dream entered 0, Cave Door open 1\)' >= 1
+type .go xyz 4618.7 -4888.3 -21.6 2825 0
+sleep 4
+console '.wth do Rayna target player'
+sleep 1
+type .die
+sleep 2
+expect 'eval return {d=UnitIsDeadOrGhost("player")}' 'results[0].d' == true
+expect 'eval RepopMe() return {ok=true}' 'results[0].ok' == true
+sleep 5
+expect 'eval return {d=UnitIsDeadOrGhost("player")}' 'results[0].d' == false
+console saveall
+sleep 2
+db "SELECT 'after-hub-return', map, ROUND(position_x,2), ROUND(position_y,2), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+assert-db "SELECT map=2825 AND ABS(position_x-4486.4)<1 AND ABS(position_y+4908.5)<1 FROM characters WHERE name='Rayna'" == 1

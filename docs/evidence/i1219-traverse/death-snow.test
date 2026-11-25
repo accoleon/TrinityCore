@@ -1,0 +1,25 @@
+# 2, the stage between the Sentinel of Winter's death and the first wake at the hub (fresh instance after the rebuild):
+# Sentinel of Winter killed (.die) -> checkpoint 912194 beside the snow pyre; die in the snow arena, release, come back
+# there (the Cave Door is still shut). The pyre's meditation is then driven separately (right-click, gossip 135010).
+expect 'eval SetCVar("autoInteract","0") return {a=GetCVar("autoInteract")}' 'results[0].a' == '0'
+type .gm on
+type .go xyz 4580.0 -5205.0 52.5 2825 0
+sleep 5
+console '.wth do Rayna target Sentinel of Winter'
+sleep 1
+type .die
+sleep 2
+assert-log 'Den of Nalorakk: boss 1 state 3 \(DungeonEncounter 3208\)' >= 1
+assert-log 'Den of Nalorakk: checkpoint is now world_safe_locs 912194 \(The Hoardmonger 0, Sentinel of Winter 3, dream entered 0, Cave Door open 0\)' >= 1
+console '.wth do Rayna target player'
+sleep 1
+type .die
+sleep 2
+expect 'eval return {d=UnitIsDeadOrGhost("player")}' 'results[0].d' == true
+expect 'eval RepopMe() return {ok=true}' 'results[0].ok' == true
+sleep 5
+expect 'eval return {d=UnitIsDeadOrGhost("player")}' 'results[0].d' == false
+console saveall
+sleep 2
+db "SELECT 'after-sentinel-door-shut', map, ROUND(position_x,2), ROUND(position_y,2), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+assert-db "SELECT map=2825 AND ABS(position_x-4588.0)<1 AND ABS(position_y+5181.0)<1 FROM characters WHERE name='Rayna'" == 1
