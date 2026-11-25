@@ -1,5 +1,6 @@
 # 1b, the client side: the Cave Door (570512, spawn 11000008, x 4527.7) lets the client walk through. Click-to-move on
 # the floor beyond the doorway (the client's own movement and collision), then the saved position is past the door.
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .go xyz 4508.0 -4907.0 13.6 2825 0.0
 sleep 4
 expect 'eval SetCVar("autoInteract","1") return {a=GetCVar("autoInteract")}' 'results[0].a' == '1'

@@ -1,0 +1,35 @@
+# Item 1219 run 2 acceptance (Server.log of the boot the full run used, tests driven by /tmp fullrun orchestration:
+# step1d-fresh, step1d-gate, the hub pyre, death-dream, six offerings by right-click, step1a-gate-open,
+# death-hoardmonger, death-snow, the snow pyre, death-hub, step1b-door-walk, step1c-chest).
+# 1d: a fresh instance (login, then the re-entry after .instance unbind all + Reset all instances)
+log "Den of Nalorakk: instance [0-9]+ created - Offerings Acquired 0/6, bosses 0/0/0, Cave Door open 0, Nalorakk.s trial 0, dream entered 0, checkpoint world_safe_locs 912190" >= 2
+log "Den of Nalorakk: Cave Door 11000008 spawned in instance [0-9]+ \(go state 1\)" >= 2
+# 1a: the six offerings through the client's own clicks
+log "Rayna opens Barrel of Apples 6132[0-9]+ \(spawn 110000(15|16|17|18)\) with spell 1239300" >= 4
+log "Rayna gathers Barrel of Apples 245716 \(spawn 110004(79|53|92|69)\) through gameobject" >= 4
+log "Rayna gathers Berry Bush 244941 \(spawn 11000478\) through its spellclick" >= 1
+log "Rayna gathers Salmon Pool 245698 \(spawn 11000498\) through its spellclick" >= 1
+log "Offerings Acquired: 6/6 \(world state 28803\)" >= 1
+log "Offerings Acquired 6/6 - The Hoardmonger .* is attackable \(immune to players 0\)" >= 1
+# 2: the checkpoint at each stage
+log "checkpoint is now world_safe_locs 912191 \(The Hoardmonger 0, Sentinel of Winter 0, dream entered 1, Cave Door open 0\)" >= 1
+log "Den of Nalorakk: boss 0 state 3 \(DungeonEncounter 3207\)" >= 1
+log "checkpoint is now world_safe_locs 912192 \(The Hoardmonger 3, Sentinel of Winter 0, dream entered 1, Cave Door open 0\)" >= 1
+log "Den of Nalorakk: boss 1 state 3 \(DungeonEncounter 3208\)" >= 1
+log "checkpoint is now world_safe_locs 912194 \(The Hoardmonger 3, Sentinel of Winter 3, dream entered 1, Cave Door open 0\)" >= 1
+# 1b: the snow pyre back to the hub, the Cave Door opens
+log "Rayna selects option 0 of menu 40088 at Ethereal Pyre 616428" >= 1
+log "Rayna wakes in the hub at \(4486.4, -4911.8, 13.4\)" >= 1
+log "Cave Door 11000008 opens \(go state 0\)" >= 1
+log "checkpoint is now world_safe_locs 912193 \(The Hoardmonger 3, Sentinel of Winter 3, dream entered 1, Cave Door open 1\)" >= 1
+# 1c: Nalorakk defeated at 1% and the chest; the finder's completion line (not reached: no finder group, see the report)
+log "Den of Nalorakk: Nalorakk defeated at" >= 1
+log "Den of Nalorakk: boss 2 state 3 \(DungeonEncounter 3209\)" >= 1
+log "LFGDungeons 3051 .Den of Nalorakk. has no FinalEncounterID.* DungeonEncounter 3209" >= 1
+log "dungeon 3051 is not random or seasonal|Player: .* dungeon 3051" >= 1
+# data
+db world "SELECT COUNT(*) FROM world_safe_locs WHERE ID BETWEEN 912190 AND 912194 AND MapID=2825" == 5
+db world "SELECT COUNT(*) FROM creature WHERE id=247012 AND map=2825" == 3
+db world "SELECT COUNT(*) FROM instance_spawn_groups WHERE instanceMapId=2825 AND spawnGroupId IN (12190,12191,12192)" == 3
+db world "SELECT COUNT(*) FROM gameobject_template WHERE entry IN (613253,613254,613256,613262) AND ScriptName='go_den_of_nalorakk_barrel_of_apples'" == 4
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_11_25_15_world_den_of_nalorakk_checkpoints.sql','2026_11_25_16_world_den_of_nalorakk_barrel_of_apples.sql')" == 2

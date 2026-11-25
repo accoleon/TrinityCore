@@ -1,6 +1,7 @@
 # 1c, the part that does not need the finder: Nalorakk's trial and 1% defeat (GM-driven kills) -> encounter 3209 DONE
 # -> Chest of Proven Valor 584540 (spawn 12190001, spawn group 12191) spawned, read back with .gobject near on the client.
 expect 'eval SetCVar("autoInteract","0") return {a=GetCVar("autoInteract")}' 'results[0].a' == '0'
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .go xyz 4962.0 -4845.0 -23.4 2825 0
 sleep 5
 assert-log 'conversation 921909 started by Zul.jarra \(3 actors\)' >= 1
@@ -8,18 +9,22 @@ sleep 9
 assert-log 'Loa Speaker Nanea .* turns hostile \(faction 14, immune to players 0\)' >= 1
 console '.wth do Rayna target Loa Speaker Nanea'
 sleep 1
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .die
 sleep 3
 assert-log 'Nalorakk.s trial state 3' >= 1
 wait-log "Nalorakk .* is attackable" 1 60
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .go xyz 5005.0 -4846.0 -23.4 2825 0
 sleep 3
 console '.wth do Rayna target Nalorakk'
 sleep 1
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .damage 2000000000
 sleep 3
 assert-log 'Den of Nalorakk: Nalorakk defeated at' >= 1
 assert-log 'Den of Nalorakk: boss 2 state 3 \(DungeonEncounter 3209\)' >= 1
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then ChatEdit_DeactivateChat(e) end return {ok=true}' '$ok' == 1
 type .gobject near 15
 sleep 2
 expect 'eval local f=ChatFrame1 local r={} for i=math.max(1,f:GetNumMessages()-12),f:GetNumMessages() do local m=f:GetMessageInfo(i) if m:find("584540") then r[#r+1]=m end end return {r=r,n=#r}' 'results[0].n' >= 1
