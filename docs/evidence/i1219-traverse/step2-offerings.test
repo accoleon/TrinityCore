@@ -1,0 +1,60 @@
+# Step 2: the six offerings (spellclick creatures) -> 'Offerings Acquired: x/6' -> The Hoardmonger attackable.
+# Each: GM teleport beside it, secure target (.wth do), interact key (INTERACTTARGET on F).
+expect 'eval return {v=GetCVar("SoftTargetInteract")}' '$ok' == 1
+type .go xyz 4306.5 -5178.6 100.4 2825 0
+key Return
+sleep 3
+console '.wth do Rayna target Barrel of Apples'
+sleep 2
+key f
+sleep 3
+assert-log 'gathers Barrel of Apples [0-9]+ \(spawn 11000453\)' >= 1
+assert-log 'Offerings Acquired: 1/6' >= 1
+type .go xyz 4345.8 -5170.2 104.6 2825 0
+key Return
+sleep 3
+console '.wth do Rayna target Barrel of Apples'
+sleep 2
+key f
+sleep 3
+assert-log 'gathers Barrel of Apples [0-9]+ \(spawn 11000479\)' >= 1
+assert-log 'Offerings Acquired: 2/6' >= 1
+type .go xyz 4113.0 -5127.0 104.8 2825 0
+key Return
+sleep 3
+console '.wth do Rayna target Barrel of Apples'
+sleep 2
+key f
+sleep 3
+assert-log 'gathers Barrel of Apples [0-9]+ \(spawn 11000469\)' >= 1
+assert-log 'Offerings Acquired: 3/6' >= 1
+type .go xyz 4121.5 -5115.1 101.4 2825 0
+key Return
+sleep 3
+console '.wth do Rayna target Barrel of Apples'
+sleep 2
+key f
+sleep 3
+assert-log 'gathers Barrel of Apples [0-9]+ \(spawn 11000492\)' >= 1
+assert-log 'Offerings Acquired: 4/6' >= 1
+type .go xyz 4245.6 -5169.5 98.8 2825 0
+key Return
+sleep 3
+console '.wth do Rayna target Salmon Pool'
+sleep 2
+key f
+sleep 3
+assert-log 'gathers Salmon Pool [0-9]+ \(spawn 11000498\)' >= 1
+assert-log 'Offerings Acquired: 5/6' >= 1
+type .go xyz 4294.5 -4982.3 96.5 2825 0
+key Return
+sleep 3
+console '.wth do Rayna target Berry Bush'
+sleep 2
+key f
+sleep 3
+assert-log 'gathers Berry Bush [0-9]+ \(spawn 11000478\)' >= 1
+assert-log 'Offerings Acquired: 6/6' >= 1
+assert-log 'Offerings Acquired 6/6 - The Hoardmonger .* is attackable \(immune to players 0\)' >= 1
+assert-log 'conversation 921906 started' >= 1
+expect 'eval local t=C_UIWidgetManager.GetAllWidgetsBySetID(C_UIWidgetManager.GetTopCenterWidgetSetID()) local s="" for _,w in ipairs(t) do local i=C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo(w.widgetID) if i then s=s..i.text end end return {s=s}' '$ok' == 1

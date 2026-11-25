@@ -1,0 +1,16 @@
+# Step 1: Zul'jarra's lines at the hub pyre, then the hub Ethereal Pyre's gossip moves the player into the dream.
+type .go xyz 4486.4 -4911.8 13.4 2825 3.14
+key Return
+wait-log 'conversation 921901 started by Zul.jarra' 1 20
+sleep 2
+key f
+sleep 2
+expect 'eval local o=C_GossipInfo.GetOptions() return {n=#o,id=o[1] and o[1].gossipOptionID,t=o[1] and o[1].name}' 'results[0].id' == 135009
+expect 'eval C_GossipInfo.SelectOption(135009) return {ok=true}' 'results[0].ok' == true
+wait-log 'meditates at Ethereal Pyre 616377' 1 10
+wait-log 'Rayna wakes in the dream at \(4349.8, -4951.1, 104.9\) map 2825' 1 15
+wait-log 'conversation 921902 started by Loa Speaker Nanea' 1 10
+sleep 2
+console saveall
+sleep 2
+assert-db "SELECT CONCAT(map,':',ROUND(position_x),':',ROUND(position_y)) FROM characters WHERE name='Rayna'" == '2825:4350:-4951'

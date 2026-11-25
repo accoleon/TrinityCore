@@ -1,0 +1,21 @@
+# Item 1219 traversal acceptance (Server.log of this boot).
+log "Den of Nalorakk: conversation 921901 started by Zul'jarra|Zul'jarra says: Dis must be de fire" >= 0
+log "Den of Nalorakk: Rayna selects option 0 of menu 40087 at Ethereal Pyre 616377" >= 1
+log "Den of Nalorakk: Rayna wakes in the dream at \(4349.8, -4951.1, 104.9\) map 2825" >= 1
+log "Den of Nalorakk: conversation 921902 started by Loa Speaker Nanea" >= 1
+log "Offerings Acquired: 6/6" >= 1
+log "Den of Nalorakk: boss 0 state 3 \(DungeonEncounter 3207\)" >= 1
+log "Den of Nalorakk: boss 1 state 3 \(DungeonEncounter 3208\)" >= 1
+log "Den of Nalorakk: conversation 921908 started by Loa Speaker Nanea .* at \(4587.0, -5185.5, 52.2\)" >= 1
+log "Den of Nalorakk: Rayna wakes in the hub" >= 1
+log "Den of Nalorakk: Cave Door 11000008 opens" >= 1
+log "Den of Nalorakk: conversation 921909 started by Zul'jarra \(3 actors\)" >= 1
+log "Loa Speaker Nanea .* turns hostile" >= 1
+log "Den of Nalorakk: conversation 921910 started by Nalorakk \(2 actors\)" >= 1
+log "Den of Nalorakk: Nalorakk .* is attackable \(immune to players 0\)" >= 1
+log "Den of Nalorakk: Nalorakk defeated at" >= 1
+log "Den of Nalorakk: Nalorakk faction 35 immune to players 1, encounter 3209 state 3" >= 1
+log "LFGDungeons 3051 .Den of Nalorakk. has no FinalEncounterID.* DungeonEncounter 3209" >= 1
+db world "SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry=135694" == 9
+db world "SELECT COUNT(*) FROM instance_spawn_groups WHERE instanceMapId=2825 AND spawnGroupId IN (12190,12191)" == 2
+db world "SELECT COUNT(*) FROM conversation_template WHERE Id BETWEEN 921901 AND 921910" == 10
