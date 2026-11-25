@@ -1,0 +1,62 @@
+# Telemetry excerpt (archived bots-events.sqlite, md5 68d33006c3f86dc2806c8ed8d44eea33): boss kills, loot, finder finish and run end
+# per dungeon-finder party on map 2825. Query:
+# SELECT e.id, datetime(e.t/1000,'unixepoch') utc, b.name, e.subsystem||'.'||e.feature||'.'||e.type ev, substr(e.payload,1,260) FROM event e JOIN bot b ON b.guid=e.guid WHERE e.map=2825 AND ((e.subsystem='Group' AND e.feature='pull' AND e.type='kill') OR (e.subsystem='Items' AND e.feature='loot') OR (e.subsystem='Group' AND e.type='end') OR (e.feature='pull' AND e.type='pull' AND e.payload LIKE '%"entry":246404%' AND json_extract(e.payload,'$.group')='Party-0-000000000002') OR (e.feature='finder' AND e.type='queue' AND json_extract(e.payload,'$.lfg_state')='finished-dungeon')) AND json_extract(e.payload,'$.group') IS NOT NULL ORDER BY e.id
+31686|2026-11-25 05:23:38|Ramageb|Group.pull.kill|{"group":"Party-0-000000000002","instance_id":2,"entry":241812,"name":"The Hoardmonger","guid":"Creature-0-1-2825-0-241812-00000000D3","spawn_id":11000640,"kill_n":1,"booked":true,"in_pack":true}
+33014|2026-11-25 05:24:11|Raheal|Group.pull.kill|{"group":"Party-0-000000000002","instance_id":2,"entry":245855,"name":"Spirit of Hunger","guid":"Creature-0-1-2825-0-245855-00000000A8","spawn_id":11000593,"kill_n":2,"booked":true,"in_pack":true}
+33557|2026-11-25 05:24:22|Ramagec|Group.pull.kill|{"group":"Party-0-000000000002","instance_id":2,"entry":241809,"name":"Curious Yearling","guid":"Creature-0-1-2825-0-241809-000000009C","spawn_id":11000567,"kill_n":3,"booked":true,"in_pack":true}
+34278|2026-11-25 05:24:34|Ratank|Group.pull.kill|{"group":"Party-0-000000000002","instance_id":2,"entry":241809,"name":"Curious Yearling","guid":"Creature-0-1-2825-0-241809-0000000098","spawn_id":11000557,"kill_n":4,"booked":true,"in_pack":true}
+34406|2026-11-25 05:24:37|Ratank|Group.pull.kill|{"group":"Party-0-000000000002","instance_id":2,"entry":241808,"name":"Territorial Matriarch","guid":"Creature-0-1-2825-0-241808-0000000095","spawn_id":11000551,"kill_n":5,"booked":true,"in_pack":true}
+39349|2026-11-25 05:26:57|Ramageb|Group.pull.kill|{"group":"Party-0-000000000002","instance_id":2,"entry":244100,"name":"Sentinel of Winter","guid":"Creature-0-1-2825-0-244100-000000006D","spawn_id":12190000,"kill_n":6,"booked":true,"in_pack":true}
+40447|2026-11-25 05:27:58|Ratank|Group.pull.pull|{"group":"Party-0-000000000002","instance_id":2,"result":"pulling","picker":"engaged","entry":246404,"name":"Nalorakk","pack":1,"linked":1,"linked_puller_pool":1,"pull_n":6,"target_x":5015.9599609375,"target_y":-4846,"refused":{}}
+41605|2026-11-25 05:29:19|Ratank|Group.pull.pull|{"group":"Party-0-000000000002","instance_id":2,"result":"pulling","picker":"engaged","entry":246404,"name":"Nalorakk","pack":1,"linked":1,"linked_puller_pool":1,"pull_n":7,"target_x":5015.9599609375,"target_y":-4846,"refused":{}}
+43627|2026-11-25 05:30:48|Raheal|Group.pull.kill|{"group":"Party-0-000000000002","instance_id":2,"entry":246404,"name":"Nalorakk","guid":"Creature-0-1-2825-0-246404-00000000E7","spawn_id":11000646,"kill_n":7,"booked":true,"in_pack":true}
+43657|2026-11-25 05:30:51|Ratank|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000002","instance_id":2,"result":"kept","lfg_state":"finished-dungeon","roles":2}
+43658|2026-11-25 05:30:51|Raheal|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000002","instance_id":2,"result":"kept","lfg_state":"finished-dungeon","roles":4}
+43659|2026-11-25 05:30:51|Ramagea|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000002","instance_id":2,"result":"kept","lfg_state":"finished-dungeon","roles":8}
+43660|2026-11-25 05:30:51|Ramageb|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000002","instance_id":2,"result":"kept","lfg_state":"finished-dungeon","roles":8}
+43661|2026-11-25 05:30:51|Ramagec|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000002","instance_id":2,"result":"kept","lfg_state":"finished-dungeon","roles":8}
+43663|2026-11-25 05:30:53|Ramagec|Group.run.end|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000002","instance_id":2,"ended_by":"finished","why":"the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance 
+51631|2026-11-25 05:43:36|Rcheal|Group.pull.kill|{"group":"Party-0-000000000006","instance_id":17,"entry":241812,"name":"The Hoardmonger","guid":"Creature-0-1-2825-0-241812-00000000D3","spawn_id":11000640,"kill_n":1,"booked":true,"in_pack":true}
+55297|2026-11-25 05:44:55|Raheal|Group.pull.kill|{"group":"Party-0-000000000007","instance_id":18,"entry":244100,"name":"Sentinel of Winter","guid":"Creature-0-1-2825-0-244100-000000006D","spawn_id":12190000,"kill_n":1,"booked":true,"in_pack":true}
+56738|2026-11-25 05:45:26|Ramagec|Group.pull.kill|{"group":"Party-0-000000000006","instance_id":17,"entry":244100,"name":"Sentinel of Winter","guid":"Creature-0-1-2825-0-244100-000000006D","spawn_id":12190000,"kill_n":2,"booked":true,"in_pack":true}
+60585|2026-11-25 05:46:50|Rcmageb|Group.pull.kill|{"group":"Party-0-000000000007","instance_id":18,"entry":241812,"name":"The Hoardmonger","guid":"Creature-0-1-2825-0-241812-00000000DE","spawn_id":11000640,"kill_n":2,"booked":true,"in_pack":true}
+61222|2026-11-25 05:47:06|Ramagec|Group.pull.kill|{"group":"Party-0-000000000006","instance_id":17,"entry":246404,"name":"Nalorakk","guid":"Creature-0-1-2825-0-246404-00000000DD","spawn_id":11000646,"kill_n":3,"booked":true,"in_pack":true}
+61420|2026-11-25 05:47:10|Ratank|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000006","instance_id":17,"result":"kept","lfg_state":"finished-dungeon","roles":2}
+61421|2026-11-25 05:47:10|Ramagea|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000006","instance_id":17,"result":"kept","lfg_state":"finished-dungeon","roles":8}
+61422|2026-11-25 05:47:10|Ramageb|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000006","instance_id":17,"result":"kept","lfg_state":"finished-dungeon","roles":8}
+61423|2026-11-25 05:47:10|Ramagec|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000006","instance_id":17,"result":"kept","lfg_state":"finished-dungeon","roles":8}
+61424|2026-11-25 05:47:10|Rcheal|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000006","instance_id":17,"result":"kept","lfg_state":"finished-dungeon","roles":4}
+61479|2026-11-25 05:47:11|Rcheal|Group.run.end|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000006","instance_id":17,"ended_by":"finished","why":"the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance
+64057|2026-11-25 05:48:38|Raheal|Group.pull.kill|{"group":"Party-0-000000000007","instance_id":18,"entry":246404,"name":"Nalorakk","guid":"Creature-0-1-2825-0-246404-00000000E7","spawn_id":11000646,"kill_n":3,"booked":true,"in_pack":true}
+64086|2026-11-25 05:48:40|Raheal|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000007","instance_id":18,"result":"kept","lfg_state":"finished-dungeon","roles":4}
+64087|2026-11-25 05:48:40|Rctank|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000007","instance_id":18,"result":"kept","lfg_state":"finished-dungeon","roles":2}
+64088|2026-11-25 05:48:40|Rcmagea|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000007","instance_id":18,"result":"kept","lfg_state":"finished-dungeon","roles":8}
+64089|2026-11-25 05:48:40|Rcmageb|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000007","instance_id":18,"result":"kept","lfg_state":"finished-dungeon","roles":8}
+64090|2026-11-25 05:48:40|Rcmagec|Group.finder.queue|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000007","instance_id":18,"result":"kept","lfg_state":"finished-dungeon","roles":8}
+64115|2026-11-25 05:48:43|Rcmagec|Group.run.end|{"lfg_dungeon":3051,"map":2825,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"Party-0-000000000007","instance_id":18,"ended_by":"finished","why":"the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance
+
+# Boss corpse loot events (Items.loot.*, map 2825; no group field):
+31687|2026-11-25 05:23:38|Ramagec|Items.loot.looted|{"from":"dungeon","entry":241812,"guid":211,"name":"The Hoardmonger","quest":0,"item":0}
+39372|2026-11-25 05:26:58|Ratank|Items.loot.looted|{"from":"dungeon","entry":244100,"guid":109,"name":"Sentinel of Winter","quest":0,"item":0}
+43652|2026-11-25 05:30:49|Ramagec|Items.loot.looted|{"from":"dungeon","entry":246404,"guid":231,"name":"Nalorakk","quest":0,"item":0}
+51632|2026-11-25 05:43:36|Ramagec|Items.loot.looted|{"from":"dungeon","entry":241812,"guid":211,"name":"The Hoardmonger","quest":0,"item":0}
+55298|2026-11-25 05:44:55|Rctank|Items.loot.looted|{"from":"dungeon","entry":244100,"guid":109,"name":"Sentinel of Winter","quest":0,"item":0}
+56739|2026-11-25 05:45:26|Rcheal|Items.loot.looted|{"from":"dungeon","entry":244100,"guid":109,"name":"Sentinel of Winter","quest":0,"item":0}
+60586|2026-11-25 05:46:50|Rcmageb|Items.loot.looted|{"from":"dungeon","entry":241812,"guid":222,"name":"The Hoardmonger","quest":0,"item":0}
+61223|2026-11-25 05:47:06|Rcheal|Items.loot.left|{"item":250229,"count":1,"reason":"inv_full","result":51}
+61287|2026-11-25 05:47:07|Rcheal|Items.loot.left|{"item":250229,"count":1,"reason":"inv_full","result":51}
+61324|2026-11-25 05:47:08|Rcheal|Items.loot.left|{"item":250229,"count":1,"reason":"inv_full","result":51}
+61363|2026-11-25 05:47:09|Rcheal|Items.loot.left|{"item":250229,"count":1,"reason":"inv_full","result":51}
+61430|2026-11-25 05:47:10|Rcheal|Items.loot.left|{"item":250229,"count":1,"reason":"inv_full","result":51}
+64059|2026-11-25 05:48:38|Rcmagea|Items.loot.looted|{"from":"dungeon","entry":246404,"guid":231,"name":"Nalorakk","quest":0,"item":0}
+
+# Loot rows readback after saveall (characters.item_instance, items from creature_loot_template 241812/244100/246404):
+name	itemEntry	guid
+Ramagec	251144	947394
+Ratank	251154	947397
+Ramagec	250229	947410
+Ramagec	251144	947621
+Rctank	251155	947623
+Rcheal	251149	947624
+Rcmageb	251143	947637
+Rcmagea	250229	947652

@@ -1,0 +1,14 @@
+# Item 1219 acceptance, static half (observe slice-i1219 check --since-boot <this file>); the run half (kills, loot,
+# finder completion per party) is in runs.txt and server-lines.txt, from the archived raw windows (RAW-WINDOWS.md).
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_24_07_world_den_of_nalorakk.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM instance_template WHERE map=2825 AND script='instance_den_of_nalorakk'" == 1
+db world "SELECT COUNT(*) FROM creature_template WHERE (entry,ScriptName) IN ((241812,'boss_the_hoardmonger'),(244100,'boss_sentinel_of_winter'),(246404,'boss_nalorakk_loa_of_war'))" == 3
+db world "SELECT COUNT(*) FROM creature WHERE guid=12190000 AND id=244100 AND map=2825 AND spawnDifficulties='1,2,8,23,205'" == 1
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry IN (241812,244100,246404) AND DifficultyID=0 AND LootID=Entry" == 3
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry IN (241812,244100,246404)" == 24
+# The finder resolves Den of Nalorakk Normal's final encounter to Nalorakk's DungeonEncounter; seasonal rows are left out.
+log "LFGDungeons 3051 \(Den of Nalorakk\) has no FinalEncounterID: its final encounter is the journal's last boss, DungeonEncounter 3209" == 1
+log "LFGDungeons (285|286|287|288) \(" == 0
+log "has no FinalEncounterID" == 207
+# Loot from the migration's rows in the dungeon-finder parties' bags (after saveall).
+db "SELECT COUNT(*) FROM item_instance WHERE itemEntry IN (250248,251143,251144,251145,251146,251147,251148,250244,251149,251150,251151,251152,251153,251154,251155,250229,251156,251158,251159,251160,251173,251214,256737,264332)" >= 8
