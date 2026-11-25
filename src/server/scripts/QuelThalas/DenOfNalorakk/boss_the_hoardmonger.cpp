@@ -88,6 +88,7 @@ struct boss_the_hoardmonger : public BossAI
         me->SetPowerType(POWER_ENERGY);
         me->SetMaxPower(POWER_ENERGY, ENERGY_MAX);
         me->SetPower(POWER_ENERGY, 0);
+        _energy = 0;
         me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
         _measuresDone = 0;
         _measuresDue = 0;
@@ -218,14 +219,15 @@ struct boss_the_hoardmonger : public BossAI
         {
             case EVENT_ENERGY_TICK:
             {
-                uint32 energy = me->GetPower(POWER_ENERGY) + 1;
-                if (energy >= ENERGY_MAX)
+                // The count is kept here and mirrored to the energy bar: the cadence does not depend on the bar's write.
+                if (++_energy >= ENERGY_MAX)
                 {
+                    _energy = 0;
                     me->SetPower(POWER_ENERGY, 0);
                     DoCastSelf(SPELL_SPOILED_SUPPLIES);
                 }
                 else
-                    me->SetPower(POWER_ENERGY, energy);
+                    me->SetPower(POWER_ENERGY, _energy);
                 events.Repeat(EnergyStep);
                 break;
             }
@@ -245,6 +247,7 @@ struct boss_the_hoardmonger : public BossAI
     }
 
 private:
+    uint32 _energy = 0;
     uint32 _measuresDone = 0;
     uint32 _measuresDue = 0;
     bool _movingToPile = false;
