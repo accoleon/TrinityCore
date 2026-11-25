@@ -85,7 +85,7 @@ public:
         bool Retreated = false;
         uint32 Kills = 0;
         float Peak = 0.0f;
-        std::map<ObjectGuid, Combatant> Current;
+        std::map<ObjectGuid, Combatant> Current;   // bot-state: owner Fight
         std::vector<Event> Events;
     };
 

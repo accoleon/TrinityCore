@@ -2002,6 +2002,139 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
     return true;
 }
 
+namespace
+{
+    /// Item 1209: what a teardown entry's stop call gets from LogoutBot.
+    struct BotTeardownContext
+    {
+        ObjectGuid Guid;
+        Player* Bot = nullptr;   // the session's player, still in the world (LogoutPlayer runs after the list)
+        bool Shutdown = false;   // the worldserver's own shutdown (`BotMgr::Shutdown`)
+    };
+
+    /// One manager's per-bot teardown: its stop call and its count (`CountBotState`: the teardown-tagged
+    /// members still holding the guid; `kept` the kept-tagged ones).
+    struct BotTeardownEntry
+    {
+        char const* Manager;
+        void (*Stop)(BotTeardownContext const& ctx);
+        std::size_t (*Count)(ObjectGuid guid, std::size_t& kept);
+    };
+
+    /// Item 1209: the one teardown list `BotMgr::LogoutBot` walks, in this order. Every guid-keyed member a
+    /// header tags `// bot-state: teardown <Class>::<Function>` is erased by one of these stops (or a function
+    /// one of them calls). Pool stays after Lfg: `BotLfgMgr::StopBot`'s spec restore (item 518) has run, so
+    /// the roster keeps the spec the character is saved with, not the finder's role spec.
+    BotTeardownEntry const BOT_TEARDOWN[] =
+    {
+        { "BotMgr",
+            [](BotTeardownContext const& ctx) { sBotMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotMgr->CountBotState(guid, kept); } },
+        { "Quest",
+            [](BotTeardownContext const& ctx) { sBotQuestMgr->StopBot(ctx.Guid, ctx.Shutdown ? "shutdown" : "logout"); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotQuestMgr->CountBotState(guid, kept); } },
+        { "Guide",
+            [](BotTeardownContext const& ctx) { sBotGuideMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotGuideMgr->CountBotState(guid, kept); } },
+        { "Rotation",
+            [](BotTeardownContext const& ctx) { sBotRotationMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotRotationMgr->CountBotState(guid, kept); } },
+        { "Spec",
+            [](BotTeardownContext const& ctx) { sBotSpecMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotSpecMgr->CountBotState(guid, kept); } },
+        { "Talent",
+            [](BotTeardownContext const& ctx) { sBotTalentMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotTalentMgr->CountBotState(guid, kept); } },
+        { "Gear",
+            [](BotTeardownContext const& ctx) { sBotGearMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotGearMgr->CountBotState(guid, kept); } },
+        { "Loot",
+            [](BotTeardownContext const& ctx) { BotLootMgr::StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return BotLootMgr::CountBotState(guid, kept); } },
+        { "Travel",
+            [](BotTeardownContext const& ctx) { sBotTravelMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotTravelMgr->CountBotState(guid, kept); } },
+        { "Archaeology",
+            [](BotTeardownContext const& ctx) { sBotArchaeologyMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotArchaeologyMgr->CountBotState(guid, kept); } },
+        { "Lfg",
+            [](BotTeardownContext const& ctx) { sBotLfgMgr->StopBot(ctx.Guid, ctx.Shutdown); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotLfgMgr->CountBotState(guid, kept); } },
+        { "Dungeon",
+            [](BotTeardownContext const& ctx) { sBotDungeonMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotDungeonMgr->CountBotState(guid, kept); } },
+        { "Vendor",
+            [](BotTeardownContext const& ctx) { sBotVendorMgr->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotVendorMgr->CountBotState(guid, kept); } },
+        { "CombatMetrics",
+            [](BotTeardownContext const& ctx) { sBotCombatMetrics->StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotCombatMetrics->CountBotState(guid, kept); } },
+        { "HealPredict",
+            [](BotTeardownContext const& ctx) { sBotHealPredict->Forget(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotHealPredict->CountBotState(guid, kept); } },
+        { "Steer",
+            [](BotTeardownContext const& ctx) { BotSteer::StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return BotSteer::CountBotState(guid, kept); } },
+        { "Pool",
+            [](BotTeardownContext const& ctx)
+            {
+                sBotPoolMgr->MarkBotLogout(ctx.Guid, ctx.Bot ? uint32(ctx.Bot->GetPrimarySpecialization()) : 0);
+            },
+            [](ObjectGuid guid, std::size_t& kept) { return sBotPoolMgr->CountBotState(guid, kept); } },
+    };
+}
+
+void BotMgr::StopBot(ObjectGuid guid)
+{
+    _areaTriggerPresence.erase(guid);   // world thread only (Update and LogoutBot)
+    {
+        std::lock_guard<std::mutex> holdLock(_gmLoginHoldMutex);
+        _gmLoginHold.erase(guid);
+    }
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        _botGoals.erase(guid);
+        _botRoutes.erase(guid);
+        // Forget the completed bag pass: the next login re-runs it (idempotently, so
+        // nothing is duplicated), which is also how a bot logged in dead the first
+        // time gets its bags on the login that finds it alive.
+        _bagsEnsured.erase(guid);
+        // A stopped leap's fall ends with the session: the next login starts unmarked.
+        _leapMarks.erase(guid);
+        // A resurrect answered and not yet landed ends with the session: the next login answers afresh.
+        _resurrectAnswered.erase(guid);
+    }
+    {
+        std::lock_guard<std::mutex> movieLock(_botMovieMutex);
+        _botMovieStart.erase(guid.GetCounter());
+    }
+}
+
+std::size_t BotMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = 0;
+    std::size_t left = 0;
+    left += _botSessions.count(guid);
+    left += _areaTriggerPresence.count(guid);
+    {
+        std::lock_guard<std::mutex> holdLock(_gmLoginHoldMutex);
+        left += _gmLoginHold.count(guid);
+    }
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        left += _botGoals.count(guid);
+        left += _botRoutes.count(guid);
+        left += _bagsEnsured.count(guid);
+        left += _leapMarks.count(guid);
+        left += _resurrectAnswered.count(guid);
+    }
+    {
+        std::lock_guard<std::mutex> movieLock(_botMovieMutex);
+        left += _botMovieStart.count(guid.GetCounter());
+    }
+    return left;
+}
+
 void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool save /*= true*/)
 {
     auto itr = _botSessions.find(guid);
@@ -2018,11 +2151,6 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
         ev.By(by).Str("reason", reason).Emit();
     }
     _botSessions.erase(itr);
-    _areaTriggerPresence.erase(guid);
-    {
-        std::lock_guard<std::mutex> holdLock(_gmLoginHoldMutex);
-        _gmLoginHold.erase(guid);
-    }
 
     // Persist the questing frontier before the cursor cache is dropped: the
     // throttled writes can lag the live cursor by a tick or two, and a logout
@@ -2031,31 +2159,19 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
         if (Player* player = session->GetPlayer())
             sBotQuestMgr->FlushRouteCursor(player);
 
+    // Item 1209: every manager's per-bot state goes through BOT_TEARDOWN, in order. Each entry is counted
+    // before and after its stop: `left` is what a relog would find (0 when the teardown is complete), `kept`
+    // the state the manager keeps across a logout on purpose.
+    BotTeardownContext const ctx{ guid, session->GetPlayer(), std::string_view(reason) == "shutdown" };
+    for (BotTeardownEntry const& entry : BOT_TEARDOWN)
     {
-        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
-        _botGoals.erase(guid);
-        _botRoutes.erase(guid);
-        // Forget the completed bag pass: the next login re-runs it (idempotently, so
-        // nothing is duplicated), which is also how a bot logged in dead the first
-        // time gets its bags on the login that finds it alive.
-        _bagsEnsured.erase(guid);
-        // A stopped leap's fall ends with the session: the next login starts unmarked.
-        _leapMarks.erase(guid);
+        std::size_t keptBefore = 0;
+        std::size_t const before = entry.Count(guid, keptBefore);
+        entry.Stop(ctx);
+        std::size_t kept = 0;
+        std::size_t const left = entry.Count(guid, kept);
+        BotEvent("Pool", "teardown", entry.Manager).Guid(guid).UInt("before", before).UInt("left", left).UInt("kept", kept).Emit();
     }
-    sBotQuestMgr->StopBot(guid, std::string_view(reason) == "shutdown" ? "shutdown" : "logout");
-    sBotRotationMgr->StopBot(guid);
-    sBotSpecMgr->StopBot(guid);
-    sBotTalentMgr->StopBot(guid);
-    sBotGearMgr->StopBot(guid);
-    BotLootMgr::StopBot(guid);
-    sBotTravelMgr->StopBot(guid);
-    sBotArchaeologyMgr->StopBot(guid);
-    sBotLfgMgr->StopBot(guid, std::string_view(reason) == "shutdown");
-    sBotDungeonMgr->StopBot(guid);
-
-    // After `BotLfgMgr::StopBot`: its spec restore (item 518) has run, so the roster
-    // keeps the spec the character is saved with, not the finder's role spec.
-    sBotPoolMgr->MarkBotLogout(guid, session->GetPlayer() ? uint32(session->GetPlayer()->GetPrimarySpecialization()) : 0);
 
     if (session->GetPlayer())
         session->LogoutPlayer(save);

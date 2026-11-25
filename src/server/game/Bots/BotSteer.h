@@ -110,6 +110,11 @@ namespace BotSteer
     /// Drop the bot's steering state (target, leg, blocked back-off): its next MoveTo plans afresh. A walk that something
     /// else ended (item 942: a carried ride) must not be taken for the one still running toward the same target.
     TC_GAME_API void Forget(ObjectGuid guid);
+    /// Item 1209: the Steer entry of BotMgr::LogoutBot's teardown list: `Forget` plus the per-bot state a new run
+    /// keeps (the walk escape, the walk_reject throttle, the crossed nav link's cooldown, the surface window).
+    TC_GAME_API void StopBot(ObjectGuid guid);
+    /// Item 1209: how many of the per-bot tables (BotSteer.cpp) still hold \a guid; \a kept receives 0.
+    TC_GAME_API std::size_t CountBotState(ObjectGuid guid, std::size_t& kept);
     /// Item 931: an air leg that ends on the ground or the water surface clears MOVEMENTFLAG_FLYING once its spline
     /// finalized at that end (Travel.steer.air_land), so the next MoveTo steers on the ground. Called every bot update
     /// and at the start of MoveTo; free while no such leg is pending.

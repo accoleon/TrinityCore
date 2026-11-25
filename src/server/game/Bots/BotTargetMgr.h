@@ -127,7 +127,7 @@ struct BotTargetState
     float LastPosY = 0.0f;
 
     // `caught` (travelling): the first moment each attacker was seen on the bot.
-    std::map<ObjectGuid, uint32> AttackerSinceMs;
+    std::map<ObjectGuid, uint32> AttackerSinceMs;   // bot-state: owner BotTargetState
     float TargetPickDistance = 0.0f;        // how far the pick stood when it was made (straight line, events only)
     uint32 TargetPickMs = 0;
     bool TargetIsObjective = false;
@@ -136,7 +136,7 @@ struct BotTargetState
     // Item 867: a creature the layer engaged that the bot neither hit nor closed on (its walk distance did not
     // shrink) is excluded until the step changes (Bot.Target.UnreachableMs). Item 1068: the tracker follows
     // the creature, not the decision - a yield keeps it; a new pick or the creature's death ends it.
-    std::set<ObjectGuid> Excluded;
+    std::set<ObjectGuid> Excluded;   // bot-state: owner BotTargetState
     uint32 ExcludedStep = UINT32_MAX;
     ObjectGuid UnhitTarget;
     uint32 UnhitSinceMs = 0;
@@ -153,7 +153,7 @@ struct BotTargetState
         float BotX = 0.0f, BotY = 0.0f, BotZ = 0.0f;
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
     };
-    std::map<ObjectGuid, WalkEntry> WalkCache;
+    std::map<ObjectGuid, WalkEntry> WalkCache;   // bot-state: owner BotTargetState
     uint32 WalkQueries = 0;                 // path queries since `WalkStatSinceMs` (`Combat.target.walk_cost`)
     uint32 WalkHits = 0;                    // cache answers since then
     uint32 WalkStatSinceMs = 0;
@@ -238,6 +238,7 @@ struct BotTargetState
         double Taken = 0.0;
     };
     std::deque<Sample> Samples;
+    // bot-state: owner BotTargetState
     std::map<ObjectGuid, uint64> EnemyHp;   // last seen health of every attacker
     double Dealt = 0.0;
     double Taken = 0.0;

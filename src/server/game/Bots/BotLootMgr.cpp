@@ -313,6 +313,13 @@ void BotLootMgr::StopBot(ObjectGuid guid)
     KeptWritten.erase(guid);
 }
 
+std::size_t BotLootMgr::CountBotState(ObjectGuid guid, std::size_t& kept)
+{
+    kept = 0;
+    std::lock_guard<std::mutex> guard(KeptLock);
+    return KeptWritten.count(guid);
+}
+
 void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
 {
     // The gear advisor owns the "keep it" decision. The quality ceiling is only

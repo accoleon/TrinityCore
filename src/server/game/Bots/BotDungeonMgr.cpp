@@ -6390,6 +6390,20 @@ void BotDungeonMgr::StopBot(ObjectGuid guid)
     LeaveRun(guid, ObjectAccessor::FindConnectedPlayer(guid));
 }
 
+std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = 0;
+    std::size_t left = 0;
+    {
+        std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+        left += _botRun.count(guid);
+    }
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    left += _navHops.count(guid) + _navLinkCooldown.count(guid) + _navProbeMs.count(guid) + _navApproach.count(guid)
+        + _navApproachProbeMs.count(guid) + _navStall.count(guid);
+    return left;
+}
+
 void BotDungeonMgr::Update()
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);

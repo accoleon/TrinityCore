@@ -4706,6 +4706,12 @@ void BotLfgMgr::StopBot(ObjectGuid guid, bool shutdown)
     _noFillReasonLogged.erase(guid);
     _generationGaveUp.erase(guid);
     _reuseTried.erase(guid);
+    // Item 1209: the on-change log state and the instance watches of the bot end with the session too.
+    _waitKeptLogged.erase(guid);
+    _queueKeptLogged.erase(guid);
+    std::erase_if(_candidateLogged, [guid](auto const& entry) { return entry.first.first == guid; });
+    _botsToSendOut.erase(guid);
+    _parkedBots.erase(guid);
     // A bot that left the world is not a seat any more; `SyncPoolHolds` would release
     // it on its next pass, and doing it here keeps the pool's own view current for the
     // rest of this tick.
@@ -4715,6 +4721,16 @@ void BotLfgMgr::StopBot(ObjectGuid guid, bool shutdown)
     // A fill must not keep a name that has left, or the release would look for it.
     for (std::map<ObjectGuid, HumanFill>::iterator it = _fills.begin(); it != _fills.end(); ++it)
         it->second.Bots.erase(guid);
+}
+
+std::size_t BotLfgMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = _savedSeats.count(guid) + _seatRows.count(guid);
+    return _deferredSpecRestore.count(guid) + _assignment.count(guid) + _waitKeptLogged.count(guid)
+        + _refusedUntilMs.count(guid) + _seenProposals.count(guid) + _staleDungeonSinceMs.count(guid)
+        + _staleReturnTried.count(guid) + _refusedLfgTeleports.count(guid) + _botsToSendOut.count(guid)
+        + _parkedBots.count(guid) + _queueKeptLogged.count(guid) + _heldBots.count(guid)
+        + (std::ranges::any_of(_candidateLogged, [guid](auto const& entry) { return entry.first.first == guid; }) ? 1 : 0);
 }
 
 uint8 BotLfgMgr::GetRole(ObjectGuid guid) const

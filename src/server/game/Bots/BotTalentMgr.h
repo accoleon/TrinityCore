@@ -46,6 +46,9 @@ public:
     void Load();
     void UpdateBot(Player* bot);
     void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_checked`); \a kept receives the
+    /// kept-tagged ones (`_overrides`). Under `_checkedLock`.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
     /// True when `bot_talent_build` holds a (validated) build for \a specId.
     /// `_builds` is filled once by `Load` at startup and only read afterwards.
     bool HasBuild(uint32 specId) const;
@@ -88,11 +91,11 @@ private:
     std::unordered_map<uint32, std::vector<Step>> _builds;
     /// Guards _checked: UpdateBot runs on map workers, StopBot/Load on the world thread.
     /// Never held across a call into the Player, the world or another manager.
-    std::mutex _checkedLock;
-    std::unordered_map<ObjectGuid, CheckedState> _checked;
+    mutable std::mutex _checkedLock;
+    std::unordered_map<ObjectGuid, CheckedState> _checked;   // bot-state: teardown BotTalentMgr::StopBot
     std::vector<NamedBuild> _named;
     /// Guarded by _checkedLock: the GM command writes it on the world thread.
-    std::unordered_map<ObjectGuid, std::string> _overrides;
+    std::unordered_map<ObjectGuid, std::string> _overrides;   // bot-state: kept _checkedLock the operator's talent build override, loaded from the database for every bot at Load
 };
 
 #define sBotTalentMgr BotTalentMgr::instance()

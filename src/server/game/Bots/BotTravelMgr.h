@@ -424,8 +424,12 @@ public:
     FlightPlan PlanFlightLine(Player const* bot, float x, float y, float z, bool covered = false, G3D::Vector3 const* from = nullptr) const;
     void NoteArrival(Player* bot);
 
-    /// Forget a bot's travel bookkeeping (logout).
+    /// Forget a bot's travel bookkeeping (logout): its mount maps, its flight leg, its short-leg verdict and
+    /// its bad hops (item 1209: a launched leg left over would make NoteArrival report a false landing).
     void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones
+    /// (none). Under `_stateMutex`.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
 private:
     BotTravelMgr() = default;
@@ -454,25 +458,26 @@ private:
     /// Item 1066: the last HostilesOnWalkLine verdict for a short leg, per bot, reused for SHORT_LEG_CHECK_MS on the same
     /// target (TryFlyTo is asked every tick while the bot walks a short leg mounted).
     struct ShortLegCheck { float X = 0, Y = 0; uint32 AtMs = 0; uint32 Hostiles = 0; std::string Who; };
-    std::unordered_map<ObjectGuid, ShortLegCheck> _shortLegByBot;
+    std::unordered_map<ObjectGuid, ShortLegCheck> _shortLegByBot;   // bot-state: teardown BotTravelMgr::StopBot
     /// Item 1059: the point a leg to an indoor target (x, y, z) is cut back to: on the leg's approach line (target ->
     /// bot), within 40 yd of the target, the first with open sky over it and a navmesh polygon under it. False (with
     /// \a why) when there is none.
     bool CutBackToOpenSky(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const;
-    std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
+    std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;   // bot-state: teardown BotTravelMgr::StopBot
 
     /// Per-bot mount bookkeeping: the summon spell the bot can use here (`0` = no
     /// mount resolvable in this area yet) and when the next check may run; the AI tick
     /// fills it (`EnsureMountAbility`).
-    std::unordered_map<ObjectGuid, uint32> _mountSpellByBot;
+    std::unordered_map<ObjectGuid, uint32> _mountSpellByBot;   // bot-state: teardown BotTravelMgr::StopBot
     /// Battle.net accounts whose collection was granted the warband mount this run (item 474):
     /// each bot session loads its own CollectionMgr copy, so the account row alone cannot say
     /// that a sibling bot just granted it.
     std::unordered_set<uint32> _warbandMountGranted;
-    std::unordered_map<ObjectGuid, uint32> _nextMountCheckMs;
+    std::unordered_map<ObjectGuid, uint32> _nextMountCheckMs;   // bot-state: teardown BotTravelMgr::StopBot
     /// Item 436: guards _mountSpellByBot / _nextMountCheckMs (written from
     /// the map-update threads' bot ticks).
     mutable std::recursive_mutex _stateMutex;
+    // bot-state: teardown BotTravelMgr::StopBot
     mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms
 
     bool _loaded = false;

@@ -105,6 +105,13 @@ bool BotArchaeologyMgr::HasState(ObjectGuid guid)
     return _states.find(guid) != _states.end();
 }
 
+std::size_t BotArchaeologyMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = 0;
+    std::lock_guard<std::mutex> lock(_stateMutex);
+    return _states.count(guid);
+}
+
 void BotArchaeologyMgr::OnBotResurrected(Player* bot)
 {
     if (!bot)

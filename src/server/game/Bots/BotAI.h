@@ -723,14 +723,14 @@ private:
         uint32 SinceMs = 0;
         float BestDist = 0.0f;
     };
-    std::unordered_map<ObjectGuid, UnreachableWatch> _unreachableWatch;
+    std::unordered_map<ObjectGuid, UnreachableWatch> _unreachableWatch;   // bot-state: owner BotAI
     /// When and where the bot dropped each creature it leaves alone.
     struct UnreachableDrop
     {
         uint32 Ms = 0;
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
     };
-    std::unordered_map<ObjectGuid, UnreachableDrop> _unreachableDropped;
+    std::unordered_map<ObjectGuid, UnreachableDrop> _unreachableDropped;   // bot-state: owner BotAI
     uint32 _unreachableCheckMs = 0;
     /// @return the party's living tank and healer on this bot's map (either nullptr when none).
     void ResolvePartySightRoles(Player*& healer, Player*& tank) const;
@@ -940,7 +940,7 @@ private:
     /// Roadmap item 195: the hazard sources the refusal line has already named for
     /// this bot (refused on the previous tick), so a bot that refuses the same
     /// mechanic on every tick logs the refusal once per streak instead of on every tick.
-    GuidSet _hazardRefusedLogged;
+    GuidSet _hazardRefusedLogged;   // bot-state: owner BotAI
     /// Roadmap item 770: the ground effect the last manoeuvre left, and when - it
     /// re-triggers only from inside its own radius for a moment after.
     ObjectGuid _hazardClearedSource;

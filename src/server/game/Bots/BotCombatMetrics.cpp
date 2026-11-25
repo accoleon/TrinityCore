@@ -197,6 +197,19 @@ void BotCombatMetrics::OnDamage(Unit* attacker, Unit* victim, uint32 damage, Dam
     }
 }
 
+void BotCombatMetrics::StopBot(ObjectGuid guid)
+{
+    std::lock_guard<std::recursive_mutex> metricsLock(_mutex);
+    _botRun.erase(guid);
+}
+
+std::size_t BotCombatMetrics::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = 0;
+    std::lock_guard<std::recursive_mutex> metricsLock(_mutex);
+    return _botRun.count(guid);
+}
+
 void BotCombatMetrics::UpdateRun(Player* bot)
 {
     // Gated here, not only at the call site: this is the tick that registers the

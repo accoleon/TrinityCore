@@ -316,6 +316,14 @@ public:
     /// \a save = false skips the character save and the route-cursor flush (a bot about to be deleted).
     void LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool save = true);
 
+    /// Item 1209: BotMgr's own entry in LogoutBot's teardown list: erases the bot's area trigger presence,
+    /// login hold, goal and route caches, bag pass mark, leap mark, resurrect answer and movie clock.
+    /// World thread (LogoutBot).
+    void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged BotMgr members still hold \a guid; \a kept receives the count of
+    /// kept-tagged ones (BotMgr has none). Each member is read under its own lock.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
+
     /// Resolve an existing character by name and log it in with a bot session.
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool LoginBotByName(std::string const& name, std::string& error);
@@ -683,8 +691,8 @@ private:
     /// (`Player::GetMovie`) is completed through `WorldSession::HandleCompleteMovie` once it has played for
     /// BOT_MOVIE_HOLD_MS, so `PlayerScript::OnMovieComplete` runs as it does for a client.
     void CompleteBotMovie(Player* bot, WorldSession* session);
-    std::unordered_map<ObjectGuid::LowType, std::pair<uint32 /*movie*/, uint32 /*startMs*/>> _botMovieStart;
-    std::mutex _botMovieMutex;
+    std::unordered_map<ObjectGuid::LowType, std::pair<uint32 /*movie*/, uint32 /*startMs*/>> _botMovieStart;   // bot-state: teardown BotMgr::StopBot
+    mutable std::mutex _botMovieMutex;
     /// Build `_areaTriggerIndex` from sAreaTriggerStore (Initialize; read-only afterwards).
     void BuildAreaTriggerIndex();
 
@@ -707,7 +715,7 @@ private:
         uint32 PortRetries = 0;             // ... and how many re-sends it has had
     };
     /// World thread only (BotMgr::Update and LogoutBot).
-    std::map<ObjectGuid, AreaTriggerPresence> _areaTriggerPresence;
+    std::map<ObjectGuid, AreaTriggerPresence> _areaTriggerPresence;   // bot-state: teardown BotMgr::StopBot
 
     /// Load a bot's persisted goal into the cache; if it has no row yet,
     /// derive the default and persist it. Called from LoginBot.
@@ -727,14 +735,14 @@ private:
     /// database primary key is the same tuple, so the set mirrors the table.
     static std::string MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass);
 
-    std::map<ObjectGuid, WorldSession*> _botSessions;
+    std::map<ObjectGuid, WorldSession*> _botSessions;   // bot-state: teardown BotMgr::LogoutBot
     /// Bots whose bag pass (`EnsureBotBags`) has completed: it ran at a moment
     /// the bot could actually take items (alive, out of combat - the core's own
     /// CanEquipItem gate), so there is nothing left to retry for this session.
     /// A bot that logs in dead keeps running the pass each tick until it is
     /// resurrected, and the guid leaves the set on logout so the next login
     /// re-runs the pass (which is idempotent - that is what makes a relog safe).
-    std::set<ObjectGuid> _bagsEnsured;
+    std::set<ObjectGuid> _bagsEnsured;   // bot-state: teardown BotMgr::StopBot
     /// `.bots delete` of an online bot: logged out without a save, erased by Update() once its
     /// session has left World and a grace period has passed (the session's last async writes).
     struct PendingBotDelete
@@ -746,6 +754,7 @@ private:
     };
     std::vector<PendingBotDelete> _pendingDeletes;
     mutable std::mutex _gmLoginHoldMutex;
+    // bot-state: teardown BotMgr::StopBot
     std::set<ObjectGuid> _gmLoginHold;  // guarded by _gmLoginHoldMutex
     void EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name);
     /// Bots whose resurrect request was answered but whose stand-up has not landed
@@ -755,14 +764,14 @@ private:
     /// actually alive - that transition is where the stand-up line is printed
     /// once. It never outlives the request: a bot that is alive, or whose request
     /// is gone, leaves the set.
-    std::set<ObjectGuid> _resurrectAnswered;
+    std::set<ObjectGuid> _resurrectAnswered;   // bot-state: teardown BotMgr::StopBot
     /// Item 1079: a bot seen JUMPING/CHARGING -> {cause, fall launched, launch time ms}; guarded by _tablesMutex.
     struct LeapMark { char const* cause; bool falling; uint32 startMs; uint32 launches; };
-    std::map<ObjectGuid, LeapMark> _leapMarks;
+    std::map<ObjectGuid, LeapMark> _leapMarks;   // bot-state: teardown BotMgr::StopBot
     /// Persisted goal per bot, mirroring `character_bot_goal`.
-    std::map<ObjectGuid, BotGoal> _botGoals;
+    std::map<ObjectGuid, BotGoal> _botGoals;   // bot-state: teardown BotMgr::StopBot
     /// Persisted guide-route cursor per bot, mirroring `character_bot_route`.
-    std::map<ObjectGuid, BotRouteCursor> _botRoutes;
+    std::map<ObjectGuid, BotRouteCursor> _botRoutes;   // bot-state: teardown BotMgr::StopBot
     /// Known quest defects of `bot_problematic_quests`, as MakeProblemKey
     /// strings. Loaded once at Initialize; a miss means "first sighting".
     std::set<std::string> _botProblems;

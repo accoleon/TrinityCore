@@ -103,6 +103,22 @@ BotVendorMgr* BotVendorMgr::instance()
     return &instance;
 }
 
+void BotVendorMgr::StopBot(ObjectGuid guid)
+{
+    // World thread (BotMgr::LogoutBot), outside the map update: the bot's own tick, the only user of its
+    // `BotState` reference, is not running.
+    std::lock_guard<std::mutex> lock(_stateMutex);
+    _state.erase(guid);
+    _visits.erase(guid);
+}
+
+std::size_t BotVendorMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = 0;
+    std::lock_guard<std::mutex> lock(_stateMutex);
+    return _state.count(guid) + _visits.count(guid);
+}
+
 void BotVendorMgr::Load()
 {
     _byMap.clear();

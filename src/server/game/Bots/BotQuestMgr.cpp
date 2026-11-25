@@ -2675,6 +2675,41 @@ BotQuestMgr::State& BotQuestMgr::StateFor(ObjectGuid guid)
 
 void BotQuestMgr::StopBot(ObjectGuid guid, char const* endedBy)
 {
+    // Item 1209: a `.bots moveto` run ends with the session, as its own result does: the immunity the run set goes
+    // back while the player is still in the world (LogoutBot calls this before LogoutPlayer), and a relog does not
+    // resume the stale run.
+    {
+        Optional<MoveToJob> job;
+        {
+            std::lock_guard<std::mutex> moveLock(_moveToMutex);
+            if (auto itr = _moveTo.find(guid); itr != _moveTo.end())
+            {
+                job = itr->second;
+                _moveTo.erase(itr);
+            }
+        }
+        if (job)
+        {
+            Player* const bot = ObjectAccessor::FindConnectedPlayer(guid);
+            bool const inWorld = bot && bot->IsInWorld();
+            if (inWorld && job->ImmuneSet && !job->PrevImmune)
+                bot->SetImmuneToNPC(false);
+            BotEvent ev("Travel", "moveto", "result");
+            if (inWorld)
+                ev.Bot(bot);
+            else
+                ev.Guid(guid);
+            ev.Str("outcome", endedBy).Bool("walk", job->Walk).Bool("steer", job->Steer)
+                .Real("dst_x", job->X).Real("dst_y", job->Y).Real("dst_z", job->Z)
+                .Bool("immune_restored", inWorld && job->ImmuneSet && !job->PrevImmune)
+                .UInt("ms", getMSTime() - job->StartMs).Emit();
+        }
+    }
+    {
+        std::lock_guard<std::mutex> teleportLock(_teleportMutex);
+        _teleported.erase(guid);
+    }
+
     std::lock_guard<std::mutex> lock(_statesMutex);
     if (_pendingGoalChange.erase(guid))
         --_pendingGoalChangeCount;
@@ -2703,6 +2738,33 @@ void BotQuestMgr::StopBot(ObjectGuid guid, char const* endedBy)
     _states.erase(guid);
     sBotGuideMgr->ClearRefusedMaps(guid);
     ForgetProgress(guid);
+}
+
+std::size_t BotQuestMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    std::size_t left = 0;
+    {
+        std::lock_guard<std::mutex> lock(_statesMutex);
+        left += _states.count(guid);
+        left += _pendingGoalChange.count(guid);
+    }
+    {
+        std::lock_guard<std::mutex> lock(_moveToMutex);
+        left += _moveTo.count(guid);
+    }
+    {
+        std::lock_guard<std::mutex> lock(_teleportMutex);
+        left += _teleported.count(guid);
+    }
+    {
+        std::lock_guard<std::mutex> lock(_stuckMutex);
+        left += _stuckSnap.count(guid);
+    }
+    {
+        std::lock_guard<std::mutex> lock(_stopMutex);
+        kept = _stopped.count(guid);
+    }
+    return left;
 }
 
 // --- Item 829: per-update accounting ---------------------------------------------

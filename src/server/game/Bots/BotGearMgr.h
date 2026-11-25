@@ -224,6 +224,9 @@ public:
 
     /// Drop per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_nextScanMs`, `_roleSets`,
+    /// `_roleSetDeferred`, `_statMismatchLogged`); \a kept receives the kept-tagged ones (none). Under `_stateLock`.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     /// Whether \a specId dual wields without Titan's Grip: the hands are planned as a two-hander against
     /// a pair of one-handers (`PlanHands`).
@@ -322,9 +325,9 @@ private:
     mutable std::mutex _stateLock;
     /// Item 518 Part E: the (bot, item entry, spec) a wrong-main-stat line was
     /// logged for, so the gear pass logs it once.
-    mutable std::set<std::tuple<ObjectGuid, uint32, uint32>> _statMismatchLogged;
+    mutable std::set<std::tuple<ObjectGuid, uint32, uint32>> _statMismatchLogged;   // bot-state: teardown BotGearMgr::StopBot
     /// Throttle state per bot.
-    std::map<ObjectGuid, uint32> _nextScanMs;
+    std::map<ObjectGuid, uint32> _nextScanMs;   // bot-state: teardown BotGearMgr::StopBot
     /// The set last provisioned for a bot, and at which level (roadmap item 95):
     /// the conjuring pass runs once per (seat, spec, level) - re-running it every
     /// 5 s scan would re-walk the item store and the bags for nothing. A bot with
@@ -336,10 +339,10 @@ private:
         uint32 Spec = 0;
         uint8 Level = 0;
     };
-    std::map<ObjectGuid, RoleSetState> _roleSets;
+    std::map<ObjectGuid, RoleSetState> _roleSets;   // bot-state: teardown BotGearMgr::StopBot
     /// Item 1123: bots whose conjuring pass is waiting for `GearChangeBlocker` to clear, so the
     /// `Items.gear.role_set_deferred` row is written once per wait, not once per scan.
-    std::set<ObjectGuid> _roleSetDeferred;
+    std::set<ObjectGuid> _roleSetDeferred;   // bot-state: teardown BotGearMgr::StopBot
     bool _loaded = false;
 };
 

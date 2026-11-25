@@ -575,6 +575,11 @@ public:
     /// one per guide on that continent.
     void NoteTravelRefused(ObjectGuid guid, uint32 mapId);
     void ClearRefusedMaps(ObjectGuid guid);
+    /// Item 1209: the bot's entry in BotMgr::LogoutBot's teardown list: its refused maps (`ClearRefusedMaps`)
+    /// and its UI-map floor choices (`_floorCache`, `_floorDiagAt`, keyed by (bot, step)).
+    void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones (none).
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     /// The level the guide's content starts at, from the index built at Load
     /// (the `ContentTuning` band of each of its steps' quests / kill targets).
@@ -911,14 +916,15 @@ private:
     /// Item 751: the first located step's world point per guide (the router's target for "can the bot reach it").
     struct GuideStartPoint { uint32 Map = 0; float X = 0.0f, Y = 0.0f; uint32 UiMap = 0; };
     std::map<std::string, GuideStartPoint> _guideStartPoints;
-    std::mutex _refusedMapsMutex;
+    mutable std::mutex _refusedMapsMutex;
     struct SnapResult { bool Found = false; float X = 0.0f, Y = 0.0f, Z = 0.0f; };
     mutable std::mutex _snapMutex;
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _snapCache;
     struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; char const* How = "walk"; };
     mutable std::mutex _floorMutex;
-    mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;
-    mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, uint32> _floorDiagAt;
+    mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;   // bot-state: teardown BotGuideMgr::StopBot
+    mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, uint32> _floorDiagAt;   // bot-state: teardown BotGuideMgr::StopBot
+    // bot-state: teardown BotGuideMgr::ClearRefusedMaps
     std::map<ObjectGuid, std::set<uint32>> _refusedMaps;   // item 614: session-only
     /// guide key -> the level its content starts at (the min over its steps of
     /// the `ContentTuning` band min, and the max of the band max). Built in the

@@ -131,6 +131,9 @@ public:
 
     /// Item 834: forget the bot's `Items.bags.kept` record at logout.
     static void StopBot(ObjectGuid guid);
+    /// Item 1209: 1 while the bot's `Items.bags.kept` record (`KeptWritten`, BotLootMgr.cpp) holds \a guid;
+    /// \a kept receives 0 (nothing is kept). Under `KeptLock`.
+    static std::size_t CountBotState(ObjectGuid guid, std::size_t& kept);
 
     /// The shared sell predicate (SellSurplus and the BotVendorMgr visit): every
     /// inventory item the gear advisor would not keep. Ignores Bot.AutoSell.Enabled.

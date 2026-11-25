@@ -85,6 +85,13 @@ public:
     /// @return true while the visit owns the bot's movement.
     bool Update(Player* bot, Position const* heading = nullptr);
 
+    /// Item 1209: the bot's entry in BotMgr::LogoutBot's teardown list: its visit state (a walk, a yak summon, a
+    /// walk-out or a hearth in progress) and its visit history. A relog starts with no visit.
+    void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_state`, `_visits`); \a kept receives the
+    /// kept-tagged ones (none). Under `_stateMutex`.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
+
 private:
     BotVendorMgr() = default;
 
@@ -135,9 +142,9 @@ private:
 
     // _byMap is built once in Load() at startup and only read afterwards: no lock.
     std::unordered_map<uint32, std::vector<Spawn>> _byMap;
-    std::mutex _stateMutex; // guards _state and _visits (map-update threads)
-    std::unordered_map<ObjectGuid, BotState> _state;
-    std::unordered_map<ObjectGuid, std::unordered_map<ObjectGuid::LowType, Visit>> _visits;
+    mutable std::mutex _stateMutex; // guards _state and _visits (map-update threads)
+    std::unordered_map<ObjectGuid, BotState> _state;   // bot-state: teardown BotVendorMgr::StopBot
+    std::unordered_map<ObjectGuid, std::unordered_map<ObjectGuid::LowType, Visit>> _visits;   // bot-state: teardown BotVendorMgr::StopBot
 };
 
 #define sBotVendorMgr BotVendorMgr::instance()

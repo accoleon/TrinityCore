@@ -270,7 +270,7 @@ private:
         uint32 Entries = 0;             // entries added over the fight
         uint32 MaxEntries = 0;
         uint32 DeadlyEvents = 0;
-        std::unordered_map<ObjectGuid, uint32> DeadlyEmitMs;
+        std::unordered_map<ObjectGuid, uint32> DeadlyEmitMs;   // bot-state: owner Fight
         ListPtr Last;
     };
     using CacheKey = std::pair<ObjectGuid, uint64>;
@@ -308,14 +308,14 @@ private:
     std::vector<GroupClaim> _groupClaims;
     uint64 _nextClaimId = 1;
     std::vector<Watch> _watches;
-    std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlySince;
-    std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlyLastMs;
+    std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlySince;   // bot-state: lock _lock
+    std::map<std::pair<ObjectGuid, uint64>, uint32> _groupDeadlyLastMs;   // bot-state: lock _lock
     std::map<std::string, uint32> _throttle;
     std::map<std::string, std::pair<uint32, uint32>> _since;   // key -> (first on, last on)
     mutable std::mutex _lock;
-    std::map<CacheKey, Fight> _fights;
+    std::map<CacheKey, Fight> _fights;   // bot-state: lock _lock
     struct HealEvent { uint32 Ms; uint64 Amount; };
-    std::map<std::pair<ObjectGuid, ObjectGuid>, std::vector<HealEvent>> _heals;
+    std::map<std::pair<ObjectGuid, ObjectGuid>, std::vector<HealEvent>> _heals;   // bot-state: lock _lock
 };
 
 #define sBotTimeline BotTimeline::instance()

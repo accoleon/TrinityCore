@@ -80,6 +80,9 @@ public:
     /// spec bookkeeping is *not* dropped: the bot stays a roster bot whose
     /// persisted specialization is what the counts describe.
     void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_nextCheckMs`, `_choicePicks`); \a kept
+    /// receives the kept-tagged ones (`_bots`). Under `_lock`.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     /// Whether \a bot still sits on its class's `Initial` pseudo-spec (the only
     /// state this policy acts on).
@@ -193,14 +196,14 @@ private:
     /// StopBot/Load/commands on the world thread. Never held across a call into
     /// the Player, the world or another manager.
     mutable std::mutex _lock;
-    std::map<ObjectGuid, BotSpec> _bots;
+    std::map<ObjectGuid, BotSpec> _bots;   // bot-state: kept _lock the roster-wide spec cache the diversity counts are built from
     std::map<uint8, std::map<uint32, uint32>> _counts;
 
     /// Earliest next decision time per bot (the 5 s cadence).
-    std::map<ObjectGuid, uint32> _nextCheckMs;
+    std::map<ObjectGuid, uint32> _nextCheckMs;   // bot-state: teardown BotSpecMgr::StopBot
 
     /// The specialization a bot picked in a PlayerChoice, until it holds it (guarded by _lock).
-    std::map<ObjectGuid, uint32> _choicePicks;
+    std::map<ObjectGuid, uint32> _choicePicks;   // bot-state: teardown BotSpecMgr::StopBot
 
     /// Tank/heal specs already warned about (no rotation / no talent build) since
     /// the last `Load`.

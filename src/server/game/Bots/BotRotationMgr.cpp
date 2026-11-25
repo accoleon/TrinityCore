@@ -3154,8 +3154,39 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
         std::lock_guard<std::mutex> lock(_resurrectMutex);
         _resurrectSpells.erase(guid);
     }
+    {
+        std::lock_guard<std::mutex> lock(_predictLogMutex);
+        _predictLogged.erase(guid);
+    }
     std::lock_guard<std::mutex> lock(_interruptMutex);
     _interruptRank.erase(guid);
+    // Item 1209: a step-in walk and the kick engage clock end with the session.
+    _stepIn.erase(guid);
+    _kickEngageMs.erase(guid);
+}
+
+std::size_t BotRotationMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    std::size_t left = 0;
+    {
+        std::lock_guard<std::mutex> lock(_resurrectMutex);
+        left += _resurrectSpells.count(guid);
+    }
+    {
+        std::lock_guard<std::mutex> lock(_predictLogMutex);
+        left += _predictLogged.count(guid);
+    }
+    {
+        std::lock_guard<std::mutex> lock(_interruptMutex);
+        left += _interruptRank.count(guid);
+        left += _stepIn.count(guid);
+        left += _kickEngageMs.count(guid);
+    }
+    {
+        std::shared_lock<std::shared_mutex> lock(_storedMutex);
+        kept = _storedRotation.count(guid) + _storedStrategy.count(guid);
+    }
+    return left;
 }
 
 namespace
