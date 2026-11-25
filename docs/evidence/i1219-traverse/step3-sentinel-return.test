@@ -1,0 +1,21 @@
+# Step 2 (gate side, offerings not clicked): The Hoardmonger cannot be attacked at 0/6.
+type .go xyz 4250.0 -5240.0 109.3 2825 3.9
+key Return
+sleep 3
+console '.wth do Rayna target The Hoardmonger'
+sleep 1
+expect 'eval return {n=UnitName("target"),a=UnitCanAttack("player","target")}' 'results[0].a' == false
+# Step 3: Sentinel of Winter killed (GM .die) -> snow pyre + Nanea's spirit (spawn group 12190) -> 85313
+type .go xyz 4580.0 -5205.0 52.5 2825 0
+key Return
+sleep 3
+console '.wth do Rayna target Sentinel of Winter'
+sleep 1
+type .die
+key Return
+sleep 3
+assert-log 'Den of Nalorakk: boss 1 state 3 \(DungeonEncounter 3208\)' >= 1
+assert-log 'conversation 921908 started by Loa Speaker Nanea' >= 1
+type .go xyz 4589.5 -5181.0 52.4 2825 3.14
+key Return
+sleep 4

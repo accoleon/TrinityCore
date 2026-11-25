@@ -1,0 +1,21 @@
+PASS  2  log  0 >= 0  Den of Nalorakk: conversation 921901 started by Zul'jarra|Zu
+PASS  3  log  1 >= 1  Den of Nalorakk: Rayna selects option 0 of menu 40087 at Eth
+PASS  4  log  1 >= 1  Den of Nalorakk: Rayna wakes in the dream at \(4349.8, -4951
+PASS  5  log  1 >= 1  Den of Nalorakk: conversation 921902 started by Loa Speaker 
+FAIL  6  log  0 >= 1  Offerings Acquired: 6/6
+PASS  7  log  1 >= 1  Den of Nalorakk: boss 0 state 3 \(DungeonEncounter 3207\)
+PASS  8  log  1 >= 1  Den of Nalorakk: boss 1 state 3 \(DungeonEncounter 3208\)
+PASS  9  log  1 >= 1  Den of Nalorakk: conversation 921908 started by Loa Speaker 
+FAIL  10  log  0 >= 1  Den of Nalorakk: Rayna wakes in the hub
+FAIL  11  log  0 >= 1  Den of Nalorakk: Cave Door 11000008 opens
+PASS  12  log  1 >= 1  Den of Nalorakk: conversation 921909 started by Zul'jarra \(
+PASS  13  log  1 >= 1  Loa Speaker Nanea .* turns hostile
+PASS  14  log  1 >= 1  Den of Nalorakk: conversation 921910 started by Nalorakk \(2
+PASS  15  log  1 >= 1  Den of Nalorakk: Nalorakk .* is attackable \(immune to playe
+PASS  16  log  1 >= 1  Den of Nalorakk: Nalorakk defeated at
+PASS  17  log  1 >= 1  Den of Nalorakk: Nalorakk faction 35 immune to players 1, en
+FAIL  18  log  0 >= 1  LFGDungeons 3051 .Den of Nalorakk. has no FinalEncounterID.*
+PASS  19  db  9 == 9  SELECT COUNT(*) FROM gameobject_loot_template WHERE Entry=13
+PASS  20  db  2 == 2  SELECT COUNT(*) FROM instance_spawn_groups WHERE instanceMap
+PASS  21  db  10 == 10  SELECT COUNT(*) FROM conversation_template WHERE Id BETWEEN 
+check: 16 passed, 4 failed
