@@ -1,0 +1,6 @@
+# Item 1219 knockback: bot knockbacks run the MotionMaster spline (observe slice-i1219-knock check --since-boot this file)
+log Bots.log "knockback spell 1235641 .* dist 10\.37" >= 3
+log Bots.log "knockback spell 1235125 .* dist (20\.7|5\.)" >= 3
+log Bots.log "knockback spell 0 " >= 3
+log Bots.log "knockback_landed landing" >= 40
+log Server.log "ERROR.*[Kk]nockback" == 0

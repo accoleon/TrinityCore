@@ -581,6 +581,22 @@ void BotAI::UpdateAI(uint32 diff)
     // Item 1020: the facing hold of a cast in progress, first: it re-faces the target before any
     // layer reads the bot's facing and releases a hold whose cast is gone (the bot left the world).
     UpdateFaceHold();
+    if (_knockback.Active && me->IsInWorld()
+        && getMSTime() >= (_knockback.Landed ? _knockback.DueMs : _knockback.LandMs))
+    {
+        char const* const phase = _knockback.Landed ? "after_2s" : "landing";
+        if (_knockback.Landed)
+            _knockback.Active = false;
+        _knockback.Landed = true;
+        float const floorZ = me->GetMap()->GetHeight(me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ() + 2.0f);
+        uint32 const motion = uint32(me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE));
+        double const distDest = std::hypot(me->GetPositionX() - _knockback.X, me->GetPositionY() - _knockback.Y);
+        BotEvent("Combat", "knockback", "landed").Bot(me).Str("phase", phase)
+            .Real("x", me->GetPositionX()).Real("y", me->GetPositionY()).Real("z", me->GetPositionZ()).Real("floor_z", floorZ)
+            .Real("dest_dist", distDest).Bool("in_combat", me->IsInCombat()).UInt("motion", motion).Bool("spline", me->IsSplineEnabled()).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' knockback_landed {} at ({:.2f}, {:.2f}, {:.2f}) floor {:.2f} dest_dist {:.2f} in_combat {} motion {} spline {}",
+            me->GetName(), phase, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), floorZ, distDest, me->IsInCombat(), motion, me->IsSplineEnabled());
+    }
     if (!me->IsInWorld())
     {
         StopFollow();
@@ -6777,6 +6793,15 @@ void BotAI::FaceForAction(Player* bot, WorldObject const* target)
         return;
     }
     bot->SetInFront(target);
+}
+
+void BotAI::NoteKnockback(Unit* unit, float destX, float destY, float destZ, uint32 flightMs)
+{
+    BotAI* const ai = BotAIOfPlayerUnit(unit);
+    if (!ai)
+        return;
+    uint32 const now = getMSTime();
+    ai->_knockback = { true, false, now + flightMs + 150, now + 2000, destX, destY, destZ };
 }
 
 void BotAI::NoteSwingResult(Unit* attacker, uint8 attType, int32 err)

@@ -1,0 +1,6 @@
+PASS  2  log  6 >= 3  knockback spell 1235641 .* dist 10\.37
+PASS  3  log  5 >= 3  knockback spell 1235125 .* dist (20\.7|5\.)
+PASS  4  log  30 >= 3  knockback spell 0 
+PASS  5  log  40 >= 40  knockback_landed landing
+PASS  6  log  0 == 0  ERROR.*[Kk]nockback
+check: 5 passed, 0 failed
