@@ -1,0 +1,51 @@
+# tools/telemetry/telemetry i1209 timeline Vpdkrunf --since "2026-11-24 18:05:30" --until "2026-11-24 18:07:10" --full --limit 0
+file     run  time                  id  event                         by         att  trip  payload
+current    3  11-24 18:05:37.191  1326  Travel.steer.moveto           gm                    {"x":2340,"y":-5700,"z":110,"timeout_s":300,"mode":"walk"}
+current    3  11-24 18:05:37.192  1327  Travel.moveto.start           bot                   {"mode":"walk","x":2202.348388671875,"y":-5659.14453125,"z":120.11843872070312,"dst_x":2340,"dst_y":-5700,"dst_z":110,"dst_ground_z":153.92007446289062,"prev_immune":false,"flying":false,"in_water":false}
+current    3  11-24 18:05:37.192  1328  Travel.moveto.mount           bot                   {"mounted":true,"summary":"mount 14 s beats walk 21 s over 144 yd (spell 130092, casting)"}
+current    3  11-24 18:05:38.701  1329  Travel.steer.leg              bot                   {"caller":"moveto","surface_leg":"surface","surface_added":25,"dst_x":2340,"dst_y":-5700,"dst_z":110,"leg_x":2268.501708984375,"leg_y":-5685.2509765625,"leg_z":151.9474334716797,"turn_deg":0,"leg":1,"far":true,"d2":143.58668518066406,"path_type":132,"points":19,"path_len":80.0000228881836,"leg_cause":"none"
+current    3  11-24 18:05:42.478  1330  Pool.roster.disabled          gm                    {"why":"gm_logout","account":28}
+current    3  11-24 18:05:42.478  1331  Pool.logout.logout            gm                    {"reason":"parked"}
+current    3  11-24 18:05:42.478  1332  Pool.teardown.BotMgr          bot                   {"before":4,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1333  Travel.moveto.result          bot                   {"outcome":"logout","walk":true,"steer":false,"dst_x":2340,"dst_y":-5700,"dst_z":110,"immune_restored":true,"ms":5288}
+current    3  11-24 18:05:42.478  1334  Pool.teardown.Quest           bot                   {"before":3,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1335  Pool.teardown.Guide           bot                   {"before":0,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1336  Pool.teardown.Rotation        bot                   {"before":0,"left":0,"kept":2}
+current    3  11-24 18:05:42.478  1337  Pool.teardown.Spec            bot                   {"before":1,"left":0,"kept":1}
+current    3  11-24 18:05:42.478  1338  Pool.teardown.Talent          bot                   {"before":1,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1339  Pool.teardown.Gear            bot                   {"before":2,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1340  Pool.teardown.Loot            bot                   {"before":0,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1341  Pool.teardown.Travel          bot                   {"before":2,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1342  Archaeology.state.stopped     bot                   {"erased":false}
+current    3  11-24 18:05:42.478  1343  Pool.teardown.Archaeology     bot                   {"before":0,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1344  Pool.teardown.Lfg             bot                   {"before":0,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1345  Pool.teardown.Dungeon         bot                   {"before":0,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1346  Pool.teardown.Vendor          bot                   {"before":1,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1347  Pool.teardown.CombatMetrics   bot                   {"before":0,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1348  Pool.teardown.HealPredict     bot                   {"before":0,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1349  Pool.teardown.Steer           bot                   {"before":1,"left":0,"kept":0}
+current    3  11-24 18:05:42.478  1350  Pool.teardown.Pool            bot                   {"before":0,"left":0,"kept":2}
+current    3  11-24 18:05:56.118  1351  Pool.roster.enabled           gm                    {"why":"gm_login","account":28}
+current    3  11-24 18:05:56.119  1352  Guide.selection.goal_applied  bot                   {"result":"applied","goal":"none"}
+current    3  11-24 18:05:56.119  1353  Pool.login.holder_queued      framework             {"account":28}
+current    3  11-24 18:05:56.119  1354  Pool.login.requested          gm                    {"reason":"gm_login","account":28}
+current    3  11-24 18:05:56.123  1355  Pool.login.holder_ready       framework             {"account":28}
+current    3  11-24 18:05:56.132  1356  Pool.login.attached           bot                   {}
+current    3  11-24 18:07:07.033  1363  Guide.selection.goal_set      gm                    {"from":"none","to":"questing"}
+current    3  11-24 18:07:07.036  1364  Guide.cursor.dropped          bot                   {"step":-1,"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","cursor_step":74,"reason":"goal_changed","recorded_goal":"none","goal":"questing"}
+current    3  11-24 18:07:07.037  1365  Guide.selection.history       bot                   {"finished":[],"deadly":["Leveling Guides\\Starter Guides\\Death Knight Starter"],"deadly_deaths":3}
+current    3  11-24 18:07:07.037  1366  Guide.selection.selected      bot                   {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":69,"via":"chromie_time_choice","from":"select","record":16,"level":10,"map":609}
+current    3  11-24 18:07:07.037  1367  Guide.selection.selected      bot                   {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":69}
+current    3  11-24 18:07:07.037  1368  Guide.quest.given_up          bot                   {"step":0,"quest":12687,"reason":"no step of the current route names it, so the slot is dead weight (the log held 4 of 35 slots); swept on the bot's own clock (0 credited objective(s), 4 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+current    3  11-24 18:07:07.037  1369  Guide.quest.given_up          bot                   {"step":0,"quest":12711,"reason":"no step of the current route names it, so the slot is dead weight (the log held 4 of 35 slots); swept on the bot's own clock (0 credited objective(s), 4 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+current    3  11-24 18:07:07.037  1370  Guide.quest.given_up          bot                   {"step":0,"quest":12679,"reason":"no step of the current route names it, so the slot is dead weight (the log held 4 of 35 slots); swept on the bot's own clock (15 credited objective(s), 4 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+current    3  11-24 18:07:07.037  1371  Guide.quest.given_up          bot                   {"step":0,"quest":12678,"reason":"no step of the current route names it, so the slot is dead weight (the log held 4 of 35 slots); swept on the bot's own clock (20 credited objective(s), 4 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+current    3  11-24 18:07:07.037  1372  Guide.step.skipped            bot                   {"step":0,"guide":"Leveling Guides\\Starter Guides\\Chromie Time","zygor_step":0,"action":"talk","kind":"cond_only_false","step_map":0}
+current    3  11-24 18:07:07.037  1373  Guide.step.skipped            bot                   {"step":1,"guide":"Leveling Guides\\Starter Guides\\Chromie Time","zygor_step":0,"action":"turnin","kind":"cond_only_false","step_map":0}
+current    3  11-24 18:07:07.037  1374  Combat.target.decision        bot                   {"situation":"travelling","verb":"yield","rule":"avoid_unless_caught","line":0,"bot_hp":100,"candidates":{"attackers":0,"party_fights":0,"in_the_way":0,"objectives":0,"in_range":0}}
+current    3  11-24 18:07:07.037  1375  Travel.plan.planned           bot                   {"from_map":609,"from_x":2246.573974609375,"from_y":-5676.5966796875,"from_z":139.98049926757812,"from_uimap":124,"to_map":0,"to_x":-8196.4599609375,"to_y":745.3989868164062,"to_z":0,"to_uimap":84,"found":false,"hops":0,"expanded":1,"ms":0,"us":162,"links":1,"cost_s":0,"island_searches":0,"island_dropped":0
+current    3  11-24 18:07:07.038  1376  Pool.park.parked              framework             {"kind":"stop","stop_kind":"route","guide":"Leveling Guides\\Starter Guides\\Chromie Time","step":2,"reason":"no_route","detail":"from map 609 (2247, -5677) to map 0 (-8196, 745) for guide 'Leveling Guides\\Starter Guides\\Chromie Time' step 2: the router finds no route","quest_id":0,"attempts":1}
+current    3  11-24 18:07:07.038  1377  Guide.step.failed             bot                   {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","step":2,"quest_id":0,"reason":"no_route","detail":"from map 609 (2247, -5677) to map 0 (-8196, 745) for guide 'Leveling Guides\\Starter Guides\\Chromie Time' step 2: the router finds no route","then":"stop"}
+current    3  11-24 18:07:07.038  1378  Pool.hold.kept                bot                   {"reason":"route_stopped"}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry i1209 files)
+spans: tools/telemetry/telemetry i1209@<file> attempts Vpdkrunf --run <run> | tools/telemetry/telemetry i1209@<file> trips Vpdkrunf --run <run>
