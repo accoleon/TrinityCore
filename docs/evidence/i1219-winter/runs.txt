@@ -1,0 +1,34 @@
+# Item 1219 Sentinel of Winter, run Rd (finder party Rdtank, Rdheal, Rdmagea, Rdmageb, Rdmagec; level 90; Normal, difficulty 1).
+# Raw windows: RAW-WINDOWS.md. Console readings (observe i1219-winter console, verbatim):
+> instance getbossstate 1 Rdtank   (during the fight)
+Boss id 1 state is 1 (IN_PROGRESS).
+> instance getbossstate 1 Rdtank   (after the kill)
+Boss id 1 state is 3 (DONE).
+
+# Boss kill and party deaths (telemetry, bots-events.sqlite):
+36969|2026-11-25 06:51:34|{"group":"Party-0-000000000004","instance_id":2,"entry":244100,"name":"Sentinel of Winter","guid":"Creature-0-1-2825-0-244100-000000006D","spawn_id":12190000,"kill_n":5,"booked":true,"in_pack":true}
+deaths in the fight (event.feature='death', ids 33875..36969): 0
+killed flags on damage taken: 0
+
+# Damage per ability on the bots (Combat.damage.taken, source_entry 244100/244696/244759, hit as % of the victim's max_hp):
+spell|source|hits|avg_dmg|avg_pct|max_pct|first_utc
+1235549|Sentinel of Winter|36|13275.0|3.9|5.8|2026-11-25 06:49:25
+1235795|Sentinel of Winter|7|68126.0|21.1|28.2|2026-11-25 06:49:45
+1235829|Fractured Shivercore|10|18995.0|5.6|7.4|2026-11-25 06:49:50
+1235658|Sentinel of Winter|45|7813.0|2.3|3.0|2026-11-25 06:50:11
+1297749|Sentinel of Winter|14|31234.0|9.9|11.2|2026-11-25 06:50:12
+1235635|Sentinel of Winter|3|46815.0|14.6|25.2|2026-11-25 06:50:35
+1235641|Raging Squall|20|33447.0|9.7|14.2|2026-11-25 06:50:35
+
+# Winter's Shroud timeline entries (the Shivercore's cast bar, Combat.timeline.entry):
+34400|2026-11-25 06:49:45|added|Fractured Shivercore|0|melee|70
+34401|2026-11-25 06:49:45|added|Fractured Shivercore|0|melee|70
+34442|2026-11-25 06:49:46|added|Fractured Shivercore|1235829|Winter's Shroud|3960
+34443|2026-11-25 06:49:46|added|Fractured Shivercore|1235829|Winter's Shroud|3960
+34548|2026-11-25 06:49:49|removed|Fractured Shivercore|1235829|Winter's Shroud|540
+34566|2026-11-25 06:49:50|removed|Fractured Shivercore|1235829|Winter's Shroud|137
+34673|2026-11-25 06:49:54|added|Fractured Shivercore|1235829|Winter's Shroud|3910
+34768|2026-11-25 06:49:57|removed|Fractured Shivercore|1235829|Winter's Shroud|684
+
+# Bots avoiding the Snowdrift hazard (Combat.avoid.hazard):
+38|2026-11-25 06:50:04
