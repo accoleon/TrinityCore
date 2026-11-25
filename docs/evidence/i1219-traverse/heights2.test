@@ -1,0 +1,44 @@
+# Ground heights at the run-2 checkpoint points (.go xyz x y takes the ground z; saveall; read the saved position).
+type .go xyz 4341.5 -4937.5
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'wing_waystone_rp', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+type .go xyz 4256.0 -5290.0
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'hoard_waystone', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+type .go xyz 4252.0 -5284.0
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'hoard_waystone_rp', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+type .go xyz 4486.0 -4905.5
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'hub_waystone', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+type .go xyz 4488.0 -4909.0
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'hub_waystone_rp', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+# The hub is a cave (.go xyz x y takes the roof): give z a little above the hub pyre's 13.37 and let the character settle.
+type .go xyz 4486.0 -4905.5 14.5
+key Return
+sleep 4
+console saveall
+sleep 2
+db "SELECT 'hub_waystone_z', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+type .go xyz 4488.0 -4909.5 14.5
+key Return
+sleep 4
+console saveall
+sleep 2
+db "SELECT 'hub_waystone_rp_z', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"

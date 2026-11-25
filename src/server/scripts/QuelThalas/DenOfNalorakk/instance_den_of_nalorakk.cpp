@@ -81,6 +81,32 @@ constexpr std::array<uint32, 3> OfferingConversations =
 {
     CONVERSATION_NANEA_OFFERING_1, CONVERSATION_NANEA_OFFERING_2, CONVERSATION_NANEA_OFFERING_3
 };
+
+// Checkpoints: the world_safe_locs a player who releases comes back at (Player::RepopAtGraveyard ->
+// Player::GetDungeonEntrance -> Player::GetInstanceEntrance -> InstanceScript::GetEntranceLocation). Map 2825 has no
+// graveyard and no areatrigger_teleport row, so without one a released player stays a ghost where it died.
+// Rows in sql/updates/world/master (den_of_nalorakk_checkpoints).
+constexpr uint32 SAFE_LOC_ENTRANCE            = 912190; // the Instance Portal, where the party arrives
+constexpr uint32 SAFE_LOC_WING_WAYSTONE       = 912191; // Waystone 247012 beside the wing pyre (sniffed spawn)
+constexpr uint32 SAFE_LOC_HOARDMONGER_WAYSTONE = 912192; // the Waystone past The Hoardmonger's arena (authored)
+constexpr uint32 SAFE_LOC_HUB_WAYSTONE        = 912193; // the Waystone beside the hub pyre (authored)
+
+// Stage by stage (the doc's sections 1, 3 and 5): before the dream the entrance; in the dream the Waystone the party
+// last passed ("New Respawn Point" at the wing arrival, video G 0:30; "Discovery: Waystone" past The Hoardmonger,
+// video A 5:37); after the Sentinel of Winter the hub Waystone (video A 12:13), where the Cave Door is open.
+// The dream is entered by a pyre, not on foot, so a player who dies there before The Hoardmonger is dead comes back at
+// the wing Waystone once anyone has woken in the dream (instance data): from the entrance it could only walk back to
+// the hub pyre and meditate again.
+uint32 CheckpointFor(bool hoardmongerDone, bool sentinelDone, bool dreamEntered)
+{
+    if (sentinelDone)
+        return SAFE_LOC_HUB_WAYSTONE;
+    if (hoardmongerDone)
+        return SAFE_LOC_HOARDMONGER_WAYSTONE;
+    if (dreamEntered)
+        return SAFE_LOC_WING_WAYSTONE;
+    return SAFE_LOC_ENTRANCE;
+}
 }
 
 using namespace DenOfNalorakkTraversal;
@@ -157,7 +183,8 @@ public:
         instance_den_of_nalorakk_InstanceMapScript(InstanceMap* map) : InstanceScript(map),
             _offeringsGathered(*this, "OfferingsGathered", 0),
             _caveDoorOpen(*this, "CaveDoorOpen", 0),
-            _nalorakkTrial(*this, "NalorakkTrial", TRIAL_NOT_STARTED)
+            _nalorakkTrial(*this, "NalorakkTrial", TRIAL_NOT_STARTED),
+            _dreamEntered(*this, "DreamEntered", 0)
         {
             SetHeaders(DataHeader);
             SetBossNumber(EncounterCount);
@@ -165,11 +192,37 @@ public:
             LoadDoorData(doorData);
             LoadDungeonEncounterData(encounters);
             instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_ACQUIRED, 0, false);
+            SetEntranceLocation(SAFE_LOC_ENTRANCE);
+        }
+
+        void Create() override
+        {
+            InstanceScript::Create();
+            UpdateCheckpoint();
         }
 
         void AfterDataLoad() override
         {
             instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_ACQUIRED, int32(std::min<uint32>(_offeringsGathered, OFFERINGS_REQUIRED)), false);
+            UpdateCheckpoint();
+        }
+
+        Optional<uint32> ComputeEntranceLocationForCompletedEncounters(uint32 completedEncountersMask) const override
+        {
+            return CheckpointFor(IsEncounterCompletedInMaskByBossId(completedEncountersMask, DATA_THE_HOARDMONGER),
+                IsEncounterCompletedInMaskByBossId(completedEncountersMask, DATA_SENTINEL_OF_WINTER), _dreamEntered != 0);
+        }
+
+        void UpdateCheckpoint()
+        {
+            uint32 checkpoint = CheckpointFor(GetBossState(DATA_THE_HOARDMONGER) == DONE, GetBossState(DATA_SENTINEL_OF_WINTER) == DONE,
+                _dreamEntered != 0);
+            if (checkpoint == GetEntranceLocation())
+                return;
+
+            SetEntranceLocation(checkpoint);
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: checkpoint is now world_safe_locs {} (The Hoardmonger {}, Sentinel of Winter {}, dream entered {})",
+                checkpoint, uint32(GetBossState(DATA_THE_HOARDMONGER)), uint32(GetBossState(DATA_SENTINEL_OF_WINTER)), uint32(_dreamEntered));
         }
 
         void OnCreatureCreate(Creature* creature) override
@@ -229,6 +282,11 @@ public:
                     GatherOffering(data);
                     break;
                 case DATA_DREAM_ARRIVAL:
+                    if (!_dreamEntered)
+                    {
+                        _dreamEntered = 1;
+                        UpdateCheckpoint();
+                    }
                     if (!_dreamGreeted)
                     {
                         _dreamGreeted = true;
@@ -380,6 +438,7 @@ public:
 
             TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: boss {} state {} (DungeonEncounter {})", type, uint32(state),
                 type == DATA_THE_HOARDMONGER ? 3207 : type == DATA_SENTINEL_OF_WINTER ? 3208 : 3209);
+            UpdateCheckpoint();
             return true;
         }
 
@@ -387,6 +446,7 @@ public:
         PersistentInstanceScriptValue<uint32> _offeringsGathered;
         PersistentInstanceScriptValue<uint32> _caveDoorOpen;
         PersistentInstanceScriptValue<uint32> _nalorakkTrial;
+        PersistentInstanceScriptValue<uint32> _dreamEntered;
         std::set<uint32> _gatheredSpawns;
         ObjectGuid _naneaWing;
         ObjectGuid _naneaArena;
