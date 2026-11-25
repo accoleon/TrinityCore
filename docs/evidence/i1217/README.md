@@ -7,3 +7,7 @@
 - Run: rounds.sh 8 (a summoned Frenzied Berserker 248684 per bot per round, the bots' own rotation).
 - acceptance.check passes on this boot (9/9). Every Crusade bot has Radiant Glory, so its wings are 454351; 31884 appears only
   on the bots without Crusade. No `re-applied` line: Radiant Glory's 454351 never re-triggered while active in this run.
+- Review re-run on 3aa81460de (rounds.sh 4): 42 `spent 0 (free, Light's Deliverance)` lines on 427453, every one with the haste
+  effect unchanged; 48 paid Hammer of Light and 142 paid Final Verdict lines (spent 3); 0 `spent 3 (free)` lines. The bots'
+  Divine Purpose is 408459 (`bots knows` = 1; 223817 = 0), which has no spell_script_names row, so Divine Purpose 223819 is
+  never applied and no free spender other than Light's Deliverance occurs. acceptance.check (free-spender split) passes 13/13.

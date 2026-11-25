@@ -12,5 +12,11 @@ log "Crusade 1253598: \w+ wings [0-9]+ spell [0-9]+ spent 3( \(free\))? haste ef
 log "Crusade 1253598: \w+ wings [0-9]+ spell [0-9]+ spent .* haste effect [0-9]+ -> (2[1-9]|[3-9][0-9])" == 0
 # reached 20 and stayed there while spending
 log "Crusade 1253598: \w+ wings [0-9]+ spell [0-9]+ spent [0-9]+.* haste effect 20 -> 20 " >= 3
-# a free spender (Holy Power cost present, 0 paid) counts 3
-log "Crusade 1253598: \w+ wings [0-9]+ spell [0-9]+ spent 3 \(free\)" >= 1
+# A free spender (Holy Power cost present, 0 paid) counts 3, except a Hammer of Light 427453 made free by Light's Deliverance
+# 433732 without Divine Purpose 223819 in the cast's applied mods: it counts 0 and leaves the haste effect unchanged.
+log "Crusade 1253598: \w+ wings [0-9]+ spell 427453 spent 0 \(free, Light's Deliverance\) haste effect ([0-9]+) -> \1 " >= 1
+# ... and none of them changes the amount (the amount is always one of 2, 8, 14, 20 here)
+log "Crusade 1253598: \w+ wings [0-9]+ spell [0-9]+ spent 0 \(free, Light's Deliverance\) haste effect (2 -> ([013-9]|[0-9]{2})|8 -> ([0-79]|[0-9]{2})|14 -> ([0-9]|1[0-35-9]|[2-9][0-9])|20 -> ([0-9]|1[0-9]|2[1-9]|[3-9][0-9])) " == 0
+log "Crusade 1253598: \w+ wings [0-9]+ spell [0-9]+ spent 0 \(free, Light's Deliverance\)" >= 1
+log "Crusade 1253598: \w+ wings [0-9]+ spell [0-9]+ spent 0 haste" == 0
+log "Crusade 1253598: \w+ wings [0-9]+ spell [0-9]+ spent [12] " == 0
