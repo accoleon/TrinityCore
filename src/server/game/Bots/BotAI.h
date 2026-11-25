@@ -215,6 +215,9 @@ public:
     /// bad-facing episode; the next accepted swing, a victim change or the combat's end closes it
     /// with one `swing_bad_facing` line.
     static void NoteSwingResult(Unit* attacker, uint8 attType, int32 err);
+    /// Item 1219: a knockback spline was launched on the bot toward \a dest; the AI tick two seconds later
+    /// logs where the bot stands (`knockback_landed`).
+    static void NoteKnockback(Unit* unit, float destX, float destY, float destZ, uint32 flightMs);
     /// Item 1058: a bot's cast refused with SPELL_FAILED_UNIT_NOT_INFRONT or SPELL_FAILED_NOT_INFRONT.
     /// \a phase is `start` (`Spell::prepare`), `end` (`Spell::_cast`'s cast-end check) or `autorepeat`
     /// (`Unit::_UpdateAutoRepeatSpell`); any other result or a non-bot caster returns at once.
@@ -820,6 +823,17 @@ private:
         float RestoreAngle = 0.0f, RestoreAngleTol = 0.0f;
     };
     FaceHold _faceHold;
+
+    /// Item 1219: the knockback whose landing the AI tick logs two seconds after its launch.
+    struct KnockbackWatch
+    {
+        bool Active = false;
+        bool Landed = false;
+        uint32 LandMs = 0;
+        uint32 DueMs = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+    };
+    KnockbackWatch _knockback;
 
     /// Item 1058: the swing bad-facing episode open on the bot's melee swing (`NoteSwingResult`).
     struct SwingFacing

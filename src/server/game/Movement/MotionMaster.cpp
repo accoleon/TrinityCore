@@ -16,6 +16,7 @@
  */
 
 #include "MotionMaster.h"
+#include "BotAI.h"
 #include "BotEventLog.h"
 #include "Creature.h"
 #include "CreatureAISelector.h"
@@ -852,6 +853,7 @@ void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, floa
             bot->GetName(), spellId, origin.GetPositionX(), origin.GetPositionY(), origin.GetPositionZ(), speedXY, speedZ,
             start.GetPositionX(), start.GetPositionY(), start.GetPositionZ(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
             start.GetExactDist2d(dest));
+        BotAI::NoteKnockback(bot, dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), uint32(2.0f * moveTimeHalf * 1000.0f));
     }
 
     std::function<void(Movement::MoveSplineInit&)> initializer = [=, effect = (spellEffectExtraData ? Optional<Movement::SpellEffectExtraData>(*spellEffectExtraData) : Optional<Movement::SpellEffectExtraData>())](Movement::MoveSplineInit& init)
