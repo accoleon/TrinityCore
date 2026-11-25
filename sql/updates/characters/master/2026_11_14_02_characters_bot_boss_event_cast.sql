@@ -1264,6 +1264,7 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`target_k
 ('boss_nalorakk',9,42398,'self','src/server/scripts/EasternKingdoms/ZulAman/boss_nalorakk.cpp:363'),
 ('boss_nalorakk',10,42377,'self','src/server/scripts/EasternKingdoms/ZulAman/boss_nalorakk.cpp:368'),
 ('boss_nalorakk',11,45078,'self','src/server/scripts/EasternKingdoms/ZulAman/boss_nalorakk.cpp:373'),
+('boss_nalorakk_loa_of_war',3,1255385,'self','src/server/scripts/QuelThalas/DenOfNalorakk/boss_nalorakk_loa_of_war.cpp:373'),
 ('boss_nefarian',3,22686,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:545'),
 ('boss_nefarian',5,22539,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:541'),
 ('boss_nefarian',6,7068,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_nefarian.cpp:549'),
@@ -1419,9 +1420,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`target_k
 ('boss_rage_winterchill',2,31250,'random','src/server/scripts/Kalimdor/CavernsOfTime/BattleForMountHyjal/boss_rage_winterchill.cpp:144'),
 ('boss_rage_winterchill',3,31256,'self','src/server/scripts/Kalimdor/CavernsOfTime/BattleForMountHyjal/boss_rage_winterchill.cpp:148'),
 ('boss_rage_winterchill',4,31258,'random','src/server/scripts/Kalimdor/CavernsOfTime/BattleForMountHyjal/boss_rage_winterchill.cpp:153'),
-('boss_rage_winterchill',5,26662,'self','src/server/scripts/Kalimdor/CavernsOfTime/BattleForMountHyjal/boss_rage_winterchill.cpp:157'),
-('boss_ragnaros',1,20565,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_ragnaros.cpp:278');
+('boss_rage_winterchill',5,26662,'self','src/server/scripts/Kalimdor/CavernsOfTime/BattleForMountHyjal/boss_rage_winterchill.cpp:157');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`target_kind`,`source`) VALUES
+('boss_ragnaros',1,20565,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_ragnaros.cpp:278'),
 ('boss_ragnaros',2,20566,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_ragnaros.cpp:282'),
 ('boss_ragnaros',3,21154,'random','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_ragnaros.cpp:287'),
 ('boss_ragnaros',4,21908,'self','src/server/scripts/EasternKingdoms/BlackrockMountain/MoltenCore/boss_ragnaros.cpp:291'),
@@ -1620,9 +1621,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`target_k
 ('boss_skeram',3,2,'self','src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_skeram.cpp:172'),
 ('boss_skeram',4,26194,'victim','src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_skeram.cpp:178'),
 ('boss_slabhide',3,80803,'random','src/server/scripts/Maelstrom/Stonecore/boss_slabhide.cpp:239'),
-('boss_slabhide',4,80807,'self','src/server/scripts/Maelstrom/Stonecore/boss_slabhide.cpp:243'),
-('boss_slabhide',7,80656,'self','src/server/scripts/Maelstrom/Stonecore/boss_slabhide.cpp:261');
+('boss_slabhide',4,80807,'self','src/server/scripts/Maelstrom/Stonecore/boss_slabhide.cpp:243');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`target_kind`,`source`) VALUES
+('boss_slabhide',7,80656,'self','src/server/scripts/Maelstrom/Stonecore/boss_slabhide.cpp:261'),
 ('boss_slabhide',9,92305,'self','src/server/scripts/Maelstrom/Stonecore/boss_slabhide.cpp:279'),
 ('boss_slagmaw',1,119434,'random','src/server/scripts/Kalimdor/RagefireChasm/boss_slagmaw.cpp:120'),
 ('boss_soulbound_goliath',1,260508,'victim','src/server/scripts/KulTiras/WaycrestManor/boss_soulbound_goliath.cpp:170'),
@@ -1821,9 +1822,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`target_k
 ('boss_urom',3,59377,'aoe','src/server/scripts/Northrend/Nexus/Oculus/boss_urom.cpp:249'),
 ('boss_urom',4,51112,'spellinfo','src/server/scripts/Northrend/Nexus/Oculus/boss_urom.cpp:242'),
 ('boss_vaelastrasz',6,23461,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_vaelastrasz.cpp:172'),
-('boss_vaelastrasz',7,23462,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_vaelastrasz.cpp:176'),
-('boss_vaelastrasz',9,19983,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_vaelastrasz.cpp:169');
+('boss_vaelastrasz',7,23462,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_vaelastrasz.cpp:176');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`target_kind`,`source`) VALUES
+('boss_vaelastrasz',9,19983,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_vaelastrasz.cpp:169'),
 ('boss_vaelastrasz',10,18173,'other','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_vaelastrasz.cpp:193'),
 ('boss_vaelastrasz',11,18173,'victim','src/server/scripts/EasternKingdoms/BlackrockMountain/BlackwingLair/boss_vaelastrasz.cpp:201'),
 ('boss_varos',1,50785,'self','src/server/scripts/Northrend/Nexus/Oculus/boss_varos.cpp:117'),
@@ -2022,9 +2023,9 @@ INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`target_k
 ('npc_toc_rogue',5,66178,'victim','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1741'),
 ('npc_toc_rogue',6,65954,'victim','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1749'),
 ('npc_toc_rogue',7,65957,'victim','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1753'),
-('npc_toc_rogue',8,65962,'victim','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1757'),
-('npc_toc_shadow_priest',1,65542,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1109');
+('npc_toc_rogue',8,65962,'victim','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1757');
 INSERT INTO `bot_boss_event_cast` (`script_name`,`event_id`,`spell_id`,`target_kind`,`source`) VALUES
+('npc_toc_shadow_priest',1,65542,'other','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1109'),
 ('npc_toc_shadow_priest',2,65490,'random','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1114'),
 ('npc_toc_shadow_priest',3,65541,'random','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1119'),
 ('npc_toc_shadow_priest',4,65492,'victim','src/server/scripts/Northrend/CrusadersColiseum/TrialOfTheCrusader/boss_faction_champions.cpp:1123'),
