@@ -25,6 +25,7 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "den_of_nalorakk.h"
+#include "Log.h"
 
 enum HoardmongerSpells
 {
@@ -90,8 +91,8 @@ struct boss_the_hoardmonger : public BossAI
         me->SetPower(POWER_ENERGY, 0);
         _energy = 0;
         me->RemoveUnitFlag2(UNIT_FLAG2_REGENERATE_POWER);
-        _measuresDone = 0;
-        _measuresDue = 0;
+        _measuresCrossed = 0;
+        _measuresStarted = 0;
         _movingToPile = false;
         _usedPiles.clear();
         _bellowSpell = SPELL_RAVENOUS_BELLOW;
@@ -124,8 +125,8 @@ struct boss_the_hoardmonger : public BossAI
 
     void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
     {
-        while (_measuresDone + _measuresDue < MeasuresHealthPct.size() && me->HealthBelowPctDamaged(MeasuresHealthPct[_measuresDone + _measuresDue], damage))
-            ++_measuresDue;
+        while (_measuresCrossed < MeasuresHealthPct.size() && me->HealthBelowPctDamaged(MeasuresHealthPct[_measuresCrossed], damage))
+            ++_measuresCrossed;
     }
 
     void JustSummoned(Creature* summon) override
@@ -135,11 +136,19 @@ struct boss_the_hoardmonger : public BossAI
 
     void MovementInform(uint32 type, uint32 id) override
     {
-        if (type != POINT_MOTION_TYPE || id != POINT_PILE || !_movingToPile)
+        if (type == POINT_MOTION_TYPE && id == POINT_PILE)
+            ArriveAtPile();
+    }
+
+    void ArriveAtPile()
+    {
+        if (!_movingToPile)
             return;
 
         _movingToPile = false;
-        me->SetFacingToObject(me->GetVictim() ? static_cast<WorldObject*>(me->GetVictim()) : me);
+        me->GetMotionMaster()->Clear();
+        me->StopMoving();
+        TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts Resourceful Measures (1235072) at pile {} ({}% health)", _lastPileEntry, me->GetHealthPct());
         DoCastSelf(SPELL_RESOURCEFUL_MEASURES);
     }
 
@@ -168,7 +177,12 @@ struct boss_the_hoardmonger : public BossAI
                 break;
         }
 
-        ++_measuresDone;
+        // The ability this pile replaced comes up 5 s later instead of waiting for the 30 s repeat.
+        if (_lastPileEntry == NPC_BONE_PILE)
+            events.RescheduleEvent(EVENT_EARTHSHATTER_SLAM, 5s);
+        else if (_lastPileEntry == NPC_MEAT_PILE)
+            events.RescheduleEvent(EVENT_RAVENOUS_BELLOW, 5s);
+
         if (Unit* victim = me->GetVictim())
             AttackStart(victim);
     }
@@ -180,22 +194,21 @@ struct boss_the_hoardmonger : public BossAI
         {
             if (_usedPiles.contains(entry))
                 continue;
-            Creature* pile = me->FindNearestCreature(entry, 300.0f, false);
+            Creature* pile = me->FindNearestCreature(entry, 300.0f);
             if (pile && (!best || me->GetExactDist(pile) < me->GetExactDist(best)))
                 best = pile;
         }
+        ++_measuresStarted;
         if (!best)
-        {
-            --_measuresDue;
-            ++_measuresDone;
             return false;
-        }
 
-        --_measuresDue;
+        TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger walks to pile {} ({} yd) at {}% health", best->GetEntry(), me->GetExactDist(best), me->GetHealthPct());
         _usedPiles.insert(best->GetEntry());
         _lastPileEntry = best->GetEntry();
         _movingToPile = true;
-        me->GetMotionMaster()->MovePoint(POINT_PILE, best->GetPosition());
+        _moveTimer = 0;
+        _pilePos = best->GetPosition();
+        me->GetMotionMaster()->MovePoint(POINT_PILE, _pilePos);
         return true;
     }
 
@@ -205,14 +218,20 @@ struct boss_the_hoardmonger : public BossAI
             return;
 
         if (_movingToPile)
+        {
+            // A point movement that the path cannot finish still ends in the cast after 10 s.
+            _moveTimer += diff;
+            if (me->GetExactDist(_pilePos) < 3.0f || _moveTimer > 10000)
+                ArriveAtPile();
             return;
+        }
 
         events.Update(diff);
 
         if (me->HasUnitState(UNIT_STATE_CASTING))
             return;
 
-        if (_measuresDue && StartResourcefulMeasures())
+        if (_measuresStarted < _measuresCrossed && StartResourcefulMeasures())
             return;
 
         switch (events.ExecuteEvent())
@@ -224,6 +243,7 @@ struct boss_the_hoardmonger : public BossAI
                 {
                     _energy = 0;
                     me->SetPower(POWER_ENERGY, 0);
+                    TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts Spoiled Supplies (1234233) at 100 energy");
                     DoCastSelf(SPELL_SPOILED_SUPPLIES);
                 }
                 else
@@ -232,10 +252,12 @@ struct boss_the_hoardmonger : public BossAI
                 break;
             }
             case EVENT_RAVENOUS_BELLOW:
+                TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _bellowSpell == SPELL_RAVENOUS_BELLOW ? "Ravenous Bellow" : "Hearty Bellow", _bellowSpell);
                 DoCastSelf(_bellowSpell);
                 events.Repeat(AbilityRepeat);
                 break;
             case EVENT_EARTHSHATTER_SLAM:
+                TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _slamSpell == SPELL_EARTHSHATTER_SLAM ? "Earthshatter Slam" : "Bonespike Slam", _slamSpell);
                 DoCastVictim(_slamSpell);
                 events.Repeat(AbilityRepeat);
                 break;
@@ -248,9 +270,11 @@ struct boss_the_hoardmonger : public BossAI
 
 private:
     uint32 _energy = 0;
-    uint32 _measuresDone = 0;
-    uint32 _measuresDue = 0;
+    uint32 _measuresCrossed = 0;
+    uint32 _measuresStarted = 0;
     bool _movingToPile = false;
+    uint32 _moveTimer = 0;
+    Position _pilePos;
     uint32 _lastPileEntry = 0;
     std::set<uint32> _usedPiles;
     uint32 _bellowSpell = SPELL_RAVENOUS_BELLOW;
@@ -259,7 +283,7 @@ private:
 
 // 1234233 - Spoiled Supplies
 // The periodic-trigger effect names no spell: each tick throws a Spoiled Supplies hit at a random player and/or a Rotten
-// Mushroom at a random player's feet. Odd ticks throw the hit, even ticks the mushroom; with Overflowing Supplies every tick
+// Mushroom at a spot near a random player. Odd ticks throw the hit, even ticks the mushroom; with Overflowing Supplies every tick
 // also throws a mushroom.
 class spell_hoardmonger_spoiled_supplies : public AuraScript
 {
@@ -289,12 +313,21 @@ class spell_hoardmonger_spoiled_supplies : public AuraScript
 
         if (!oddTick || boss->HasAura(SPELL_OVERFLOWING_SUPPLIES))
         {
+            // The mushroom lands 6-12 yd from a random player, not under it: a player has to walk onto it.
             Unit* spot = boss->AI()->SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true, true);
             if (spot)
-                boss->CastSpell(spot->GetPosition(), SPELL_ROTTEN_MUSHROOM, CastSpellExtraArgsInit{
+            {
+                float angle = frand(0.0f, 2.0f * float(M_PI));
+                float distance = frand(6.0f, 12.0f);
+                float x = spot->GetPositionX() + distance * std::cos(angle);
+                float y = spot->GetPositionY() + distance * std::sin(angle);
+                float z = spot->GetPositionZ();
+                boss->UpdateGroundPositionZ(x, y, z);
+                boss->CastSpell(Position(x, y, z), SPELL_ROTTEN_MUSHROOM, CastSpellExtraArgsInit{
                     .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
                     .TriggeringAura = aurEff
                 });
+            }
         }
     }
 
@@ -374,6 +407,7 @@ struct at_hoardmonger_rotten_mushroom : AreaTriggerAI
             return;
 
         _consumed = true;
+        TC_LOG_INFO("spells.cast.hoardmonger", "Rotten Mushroom stepped on by {}: Toxic Spores (1234846)", unit->GetName());
         caster->CastSpell(unit, SPELL_TOXIC_SPORES, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
         DespawnHelper();
         at->Remove();
@@ -385,6 +419,7 @@ struct at_hoardmonger_rotten_mushroom : AreaTriggerAI
             return;
 
         _consumed = true;
+        TC_LOG_INFO("spells.cast.hoardmonger", "Rotten Mushroom bursts: Putrid Burst (1245593)");
         DespawnHelper();
         if (Unit* caster = at->GetCaster())
             caster->CastSpell(at->GetPosition(), SPELL_PUTRID_BURST, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
@@ -414,7 +449,15 @@ struct at_hoardmonger_bonespike : AreaTriggerAI
         if (!caster || unit->HasAura(SPELL_BONESPIKED))
             return;
 
+        TC_LOG_INFO("spells.cast.hoardmonger", "Bonespike entered by {}: Bonespiked (1235405)", unit->GetName());
         caster->CastSpell(unit, SPELL_BONESPIKED, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+    }
+
+    // Bonespiked has no duration: it lasts while the unit stays in the spike.
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
+    {
+        if (unit->HasAura(SPELL_BONESPIKED))
+            unit->RemoveAurasDueToSpell(SPELL_BONESPIKED);
     }
 };
 
