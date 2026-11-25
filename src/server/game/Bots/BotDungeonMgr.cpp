@@ -383,6 +383,8 @@ namespace
     // Item 1221: a `use` link's object is where the server's script puts it (the Den's pyre is 70+ yd from the entrance
     // landing): its mouth is approached from this far.
     constexpr float BOT_DUNGEON_NAV_USE_APPROACH_YARDS = 250.0f;
+    // ... and the walk there is allowed 2 minutes (a fight on the way holds it), and is not put on cooldown when it ends.
+    constexpr uint32 BOT_DUNGEON_NAV_USE_APPROACH_MS = 120000;
     constexpr float BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS = 5.0f;
     constexpr float BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS = 2.0f;
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_MS = 20000;
@@ -2502,8 +2504,14 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     {
         NavApproach const& a = held->second;
         // The point in 2D: the walk's floor read (GuideStepZ) of one guide point can change with where the bot stands.
-        bool const sameTarget = std::fabs(a.Tx - tx) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
-            && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS;
+        // Item 1221: the walk to a `use` link's mouth is held while the target moves (a follower's anchor stands on the far
+        // side and walks on): the mouth is where the bot must go either way.
+        bool approachUse = false;
+        for (NavLink const& l : map->second)
+            if (l.Id == a.LinkId)
+                approachUse = l.UseType != 0;
+        bool const sameTarget = approachUse || (std::fabs(a.Tx - tx) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
+            && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS);
         float const toMouth = bot->GetExactDist(a.Nx, a.Ny, a.Nz);
         if (sameTarget && now < a.UntilMs && toMouth > a.Radius)
         {
@@ -2516,7 +2524,11 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
             .Str("reason", reason ? reason : "").Real("to_mouth", toMouth).Emit();
         // A link reached or given up on is not approached again within the crossing's cooldown.
         uint32 const cooldownMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Travel.NavLink.CooldownSeconds", 15))) * 1000;
-        if (toMouth > a.Radius)
+        bool useLink = false;
+        for (NavLink const& l : map->second)
+            if (l.Id == a.LinkId)
+                useLink = l.UseType != 0;
+        if (toMouth > a.Radius && !useLink)
             _navLinkCooldown[bot->GetGUID()][a.LinkId] = now + cooldownMs;
         _navApproach.erase(held);
         return false;
@@ -2603,7 +2615,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.Ny = nY;
     approach.Nz = nZ;
     approach.Radius = best->Radius;
-    approach.UntilMs = now + BOT_DUNGEON_NAV_APPROACH_MS;
+    approach.UntilMs = now + (best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
     _navApproach[bot->GetGUID()] = approach;
 
     BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", best->Id).Str("kind", best->Kind)
