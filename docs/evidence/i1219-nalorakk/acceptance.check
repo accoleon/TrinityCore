@@ -1,0 +1,16 @@
+log Server.log "Nalorakk: Echoing Maul 1242860 on Ratank result 0" >= 2
+log Server.log "Echo of Nalorakk Creature-0-1-2825-0-247301-[0-9A-F]+: Echoing Maul 1242860 on" >= 2
+log Server.log "Echoing Maul lands on .*area damage 1242887 result 0" >= 2
+log Server.log "Nalorakk: Fury of the War God 1243002 at 100 energy" >= 2
+log Server.log "Concussive Shock 1243063 on Zul'jarra .* spawn 11000494" >= 2
+log Server.log "Nalorakk: Echo of Nalorakk .* charges Zul'jarra \(level 90" >= 4
+log Server.log "Echo of Nalorakk .*: Echoing Fury 1243408 on" >= 2
+log Server.log "Echo of Nalorakk .*: Spectral Slash 1255577 on" >= 2
+log Server.log "Nalorakk: Forceful Roar areatrigger 39693 created 1" >= 2
+log Server.log "Forceful Roar pushes" >= 5
+log Server.log "Fury of the War God ends, Zul'jarra recovers" >= 2
+log DBErrors.log "1243011|1255385|39693|247301|246409|1242860|wrong typeid" == 0
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1242860,1243011,1243025,1255385) AND ScriptName LIKE 'spell_nalorakk_%'" == 4
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=39693 AND IsCustom=1" == 1
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=13 AND SourceEntry=1243011 AND ConditionValue1=5" == 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (246409,247301) AND ScriptName LIKE 'npc_nalorakk_%'" == 2
