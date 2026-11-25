@@ -55,6 +55,12 @@
 #include "World.h"
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
+
+namespace
+{
+// TimeEvent id -> Unix UTC start time, from world.time_event (WSE_FUNCTION_TIME_EVENT_PASSED)
+std::unordered_map<uint32, time_t> g_timeEventStartTimes;
+}
 #include "WowTime.h"
 #include <map>
 #include <random>
@@ -1393,6 +1399,17 @@ void ConditionMgr::LoadConditions(bool isReload)
 
     Clean();
     g_uselessConditionValues.clear();
+
+    g_timeEventStartTimes.clear();
+    if (QueryResult teResult = WorldDatabase.Query("SELECT `ID`, `StartTime` FROM `time_event`"))
+    {
+        do
+        {
+            Field* teFields = teResult->Fetch();
+            g_timeEventStartTimes[teFields[0].GetUInt32()] = teFields[1].GetInt64();
+        } while (teResult->NextRow());
+    }
+    TC_LOG_INFO("server.loading", ">> Loaded {} time events", g_timeEventStartTimes.size());
 
     //must clear all custom handled cases (groupped types) before reload
     if (isReload)
@@ -3727,9 +3744,13 @@ static constexpr int32(* const WorldStateExpressionFunctions[WSE_FUNCTION_MAX])(
     },
 
     // WSE_FUNCTION_TIME_EVENT_PASSED
-    [](Map const* /*map*/, uint32 /*arg1*/, uint32 /*arg2*/) -> int32
+    [](Map const* /*map*/, uint32 arg1, uint32 /*arg2*/) -> int32
     {
-        return 0;
+        // start times are server data (world.time_event); an id without a row has not passed
+        auto itr = g_timeEventStartTimes.find(arg1);
+        if (itr == g_timeEventStartTimes.end())
+            return 0;
+        return GameTime::GetGameTime() >= itr->second ? 1 : 0;
     },
 };
 
