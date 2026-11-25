@@ -15,15 +15,36 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "Conversation.h"
+#include "ConversationDataStore.h"
+#include "Creature.h"
+#include "CreatureAI.h"
+#include "GameObject.h"
 #include "InstanceScript.h"
+#include "Log.h"
+#include "Map.h"
+#include "Player.h"
 #include "ScriptMgr.h"
+#include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
+#include <set>
+
+// The traversal (docs/reference/den-of-nalorakk.md): hub pyre -> the dream (six offerings, The Hoardmonger, Sentinel
+// of Winter) -> the snow pyre back to the hub -> Cave Door -> Nalorakk's arena (Loa Speaker Nanea's trial, Nalorakk
+// defeated at 1% health).
 
 static constexpr ObjectData creatureData[] =
 {
     { BOSS_THE_HOARDMONGER,    DATA_THE_HOARDMONGER    },
     { BOSS_SENTINEL_OF_WINTER, DATA_SENTINEL_OF_WINTER },
-    { BOSS_NALORAKK,           DATA_NALORAKK           }
+    { BOSS_NALORAKK,           DATA_NALORAKK           },
+    { 0,                       0                       }
+};
+
+static constexpr ObjectData gameObjectData[] =
+{
+    { GO_CAVE_DOOR, DATA_CAVE_DOOR },
+    { 0,            0              }
 };
 
 static constexpr DungeonEncounterData const encounters[] =
@@ -40,6 +61,92 @@ static constexpr DoorData doorData[] =
     { GO_VINE_DOOR, DATA_NALORAKK, EncounterDoorBehavior::OpenWhenNotInProgress }
 };
 
+namespace DenOfNalorakkTraversal
+{
+// Pyre spell visuals (client data; no sniff): Fade to Black 1239421 (screen effect 2308, among the Den's offering
+// spells 1239xxx) and the sleeping "Zzz" 1236801 while the player sits asleep.
+constexpr uint32 SPELL_FADE_TO_BLACK    = 1239421;
+constexpr uint32 SPELL_SLEEP_ZZZ        = 1236801;
+constexpr Milliseconds MeditateDuration = 3s;
+
+// Zygor's teleport links (LibRover data_dungeons.lua): hub pyre -> /1 19.54,55.31 = (4349.8, -4951.1) in the dream;
+// the snow pyre -> /0 50.84,34.71 = (4486.4, -4911.8) at the hub pyre. z: the ground there (.go xyz x y, 104.94) and
+// the hub pyre's own z.
+Position const DreamArrival = { 4349.8f, -4951.1f, 104.94f, 3.45f };
+Position const HubArrival   = { 4486.4f, -4911.8f, 13.40f, 3.14f };
+
+// Nanea answers each offering; which of her three lines plays at which count is not known: A's order (300984, 300982,
+// 300983) is used and repeats.
+constexpr std::array<uint32, 3> OfferingConversations =
+{
+    CONVERSATION_NANEA_OFFERING_1, CONVERSATION_NANEA_OFFERING_2, CONVERSATION_NANEA_OFFERING_3
+};
+}
+
+using namespace DenOfNalorakkTraversal;
+
+Conversation* StartDenOfNalorakkConversation(uint32 conversationId, Unit* creator, Position const& pos, std::initializer_list<Unit*> actors)
+{
+    if (!creator)
+        return nullptr;
+
+    Conversation* conversation = Conversation::CreateConversation(conversationId, creator, pos, ObjectGuid::Empty, nullptr, false);
+    if (!conversation)
+    {
+        TC_LOG_ERROR("scripts.nalorakk", "Den of Nalorakk: conversation {} has no template", conversationId);
+        return nullptr;
+    }
+
+    uint32 index = 0;
+    for (Unit* actor : actors)
+    {
+        if (actor)
+            conversation->AddActor(int32(actor->GetEntry()), index, actor->GetGUID());
+        else
+            conversation->AddActor(int32(NPC_LOA_SPEAKER_NANEA), index, ConversationActorType::TalkingHead, NPC_LOA_SPEAKER_NANEA, DISPLAY_LOA_SPEAKER_NANEA);
+        ++index;
+    }
+
+    if (!conversation->Start())
+    {
+        TC_LOG_ERROR("scripts.nalorakk", "Den of Nalorakk: conversation {} failed to start", conversationId);
+        delete conversation;
+        return nullptr;
+    }
+
+    TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: conversation {} started by {} ({} actors) at ({:.1f}, {:.1f}, {:.1f})",
+        conversationId, creator->GetName(), index, pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ());
+    return conversation;
+}
+
+void DenOfNalorakkMeditate(Player* player, uint32 pyreEntry)
+{
+    bool toDream = pyreEntry == GO_HUB_PYRE;
+    Position const& dest = toDream ? DreamArrival : HubArrival;
+
+    TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} meditates at Ethereal Pyre {} ({:.1f}, {:.1f}, {:.1f}) -> {}",
+        player->GetName(), pyreEntry, player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(), toDream ? "the dream" : "the hub");
+
+    player->CastSpell(player, SPELL_SLEEP_ZZZ, true);
+    player->CastSpell(player, SPELL_FADE_TO_BLACK, true);
+    player->SetStandState(UNIT_STAND_STATE_SLEEP);
+
+    player->m_Events.AddEventAtOffset([player, dest, toDream]()
+    {
+        player->RemoveAurasDueToSpell(SPELL_SLEEP_ZZZ);
+        player->SetStandState(UNIT_STAND_STATE_STAND);
+        if (player->GetMapId() != 2825)
+            return;
+
+        player->NearTeleportTo(dest);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} wakes in {} at ({:.1f}, {:.1f}, {:.1f}) map {}",
+            player->GetName(), toDream ? "the dream" : "the hub", dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), player->GetMapId());
+
+        if (InstanceScript* instance = player->GetInstanceScript())
+            instance->SetData(toDream ? DATA_DREAM_ARRIVAL : DATA_HUB_RETURN, 1);
+    }, MeditateDuration);
+}
+
 class instance_den_of_nalorakk : public InstanceMapScript
 {
 public:
@@ -47,14 +154,246 @@ public:
 
     struct instance_den_of_nalorakk_InstanceMapScript : public InstanceScript
     {
-        instance_den_of_nalorakk_InstanceMapScript(InstanceMap* map) : InstanceScript(map)
+        instance_den_of_nalorakk_InstanceMapScript(InstanceMap* map) : InstanceScript(map),
+            _offeringsGathered(*this, "OfferingsGathered", 0),
+            _caveDoorOpen(*this, "CaveDoorOpen", 0),
+            _nalorakkTrial(*this, "NalorakkTrial", TRIAL_NOT_STARTED)
         {
             SetHeaders(DataHeader);
             SetBossNumber(EncounterCount);
-            LoadObjectData(creatureData, {});
+            LoadObjectData(creatureData, gameObjectData);
             LoadDoorData(doorData);
             LoadDungeonEncounterData(encounters);
+            instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_ACQUIRED, 0, false);
         }
+
+        void AfterDataLoad() override
+        {
+            instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_ACQUIRED, int32(std::min<uint32>(_offeringsGathered, OFFERINGS_REQUIRED)), false);
+        }
+
+        void OnCreatureCreate(Creature* creature) override
+        {
+            InstanceScript::OnCreatureCreate(creature);
+
+            switch (creature->GetEntry())
+            {
+                case NPC_LOA_SPEAKER_NANEA:
+                    // The wing spawn (4316.6, -4958.4) greets the party in the dream; the arena one is the trial.
+                    if (creature->GetPositionZ() < 0.0f)
+                        _naneaArena = creature->GetGUID();
+                    else if (creature->GetPositionY() > -5000.0f)
+                        _naneaWing = creature->GetGUID();
+                    break;
+                case NPC_ZULJARRA_DN:
+                    if (creature->GetPositionZ() < 0.0f)
+                        _zuljarraArena = creature->GetGUID();
+                    else
+                        _zuljarraHub = creature->GetGUID();
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        void OnGameObjectCreate(GameObject* go) override
+        {
+            InstanceScript::OnGameObjectCreate(go);
+
+            if (go->GetEntry() == GO_CAVE_DOOR)
+                go->SetGoState(_caveDoorOpen ? GO_STATE_ACTIVE : GO_STATE_READY);
+        }
+
+        uint32 GetData(uint32 type) const override
+        {
+            switch (type)
+            {
+                case DATA_OFFERINGS_COUNT:
+                    return _offeringsGathered;
+                case DATA_CAVE_DOOR_OPEN:
+                    return _caveDoorOpen;
+                case DATA_ZULJARRA_HUB_INTRO:
+                    return _zuljarraHubIntro ? 1 : 0;
+                case DATA_NALORAKK_TRIAL:
+                    return _nalorakkTrial;
+                default:
+                    return 0;
+            }
+        }
+
+        void SetData(uint32 type, uint32 data) override
+        {
+            switch (type)
+            {
+                case DATA_OFFERING:
+                    GatherOffering(data);
+                    break;
+                case DATA_DREAM_ARRIVAL:
+                    if (!_dreamGreeted)
+                    {
+                        _dreamGreeted = true;
+                        if (Creature* nanea = instance->GetCreature(_naneaWing))
+                            StartDenOfNalorakkConversation(CONVERSATION_NANEA_DREAM, nanea, nanea->GetPosition(), { nanea });
+                    }
+                    break;
+                case DATA_HUB_RETURN:
+                    OpenCaveDoor();
+                    break;
+                case DATA_ZULJARRA_HUB_INTRO:
+                    _zuljarraHubIntro = data != 0;
+                    break;
+                case DATA_NALORAKK_TRIAL:
+                    SetNalorakkTrial(NalorakkTrialState(data));
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        void GatherOffering(uint32 spawnId)
+        {
+            if (!_gatheredSpawns.insert(spawnId).second || _offeringsGathered >= OFFERINGS_REQUIRED)
+                return;
+
+            _offeringsGathered = _offeringsGathered + 1;
+            uint32 count = _offeringsGathered;
+            DoUpdateWorldState(WORLD_STATE_OFFERINGS_ACQUIRED, int32(count));
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: offering from spawn {} gathered, Offerings Acquired: {}/{} (world state {})",
+                spawnId, count, uint32(OFFERINGS_REQUIRED), uint32(WORLD_STATE_OFFERINGS_ACQUIRED));
+
+            Creature* hoardmonger = GetCreature(DATA_THE_HOARDMONGER);
+            Creature* nanea = instance->GetCreature(_naneaWing);
+            Unit* creator = nanea ? static_cast<Unit*>(nanea) : static_cast<Unit*>(hoardmonger);
+            if (count < OFFERINGS_REQUIRED)
+            {
+                if (creator)
+                    StartDenOfNalorakkConversation(OfferingConversations[(count - 1) % OfferingConversations.size()], creator, creator->GetPosition(), { nullptr });
+                return;
+            }
+
+            // 6/6: the Avatars of Starvation stir (the emote is not in broadcast_text: the text from the video), Nanea
+            // tells of the Hoardmonger and the boss can be engaged.
+            if (hoardmonger)
+            {
+                hoardmonger->TextEmote("Avatars of Starvation sense a surplus of supplies and twitch in anticipation of a feast!", nullptr, true);
+                hoardmonger->SetImmuneToPC(false);
+                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Offerings Acquired 6/6 - The Hoardmonger {} is attackable (immune to players {})",
+                    hoardmonger->GetGUID().ToString(), hoardmonger->IsImmuneToPC() ? 1 : 0);
+            }
+            if (creator)
+                StartDenOfNalorakkConversation(CONVERSATION_NANEA_HOARDMONGER, creator, creator->GetPosition(), { nullptr });
+        }
+
+        void OpenCaveDoor()
+        {
+            // Inferred (the doc's section 4): the door opens when the party wakes back at the hub after the Sentinel of
+            // Winter; a return before that leaves it shut.
+            if (_caveDoorOpen || GetBossState(DATA_SENTINEL_OF_WINTER) != DONE)
+            {
+                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: hub return - Cave Door stays {} (Sentinel of Winter state {})",
+                    _caveDoorOpen ? "open" : "closed", uint32(GetBossState(DATA_SENTINEL_OF_WINTER)));
+                return;
+            }
+
+            _caveDoorOpen = 1;
+            if (GameObject* door = GetGameObject(DATA_CAVE_DOOR))
+            {
+                door->SetGoState(GO_STATE_ACTIVE);
+                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Cave Door {} opens (go state {})", door->GetSpawnId(), uint32(door->GetGoState()));
+            }
+        }
+
+        void SetNalorakkTrial(NalorakkTrialState state)
+        {
+            if (uint32(state) <= _nalorakkTrial || GetBossState(DATA_NALORAKK) == DONE)
+                return;
+
+            _nalorakkTrial = state;
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Nalorakk's trial state {}", uint32(state));
+
+            Creature* zuljarra = instance->GetCreature(_zuljarraArena);
+            Creature* nanea = instance->GetCreature(_naneaArena);
+            Creature* nalorakk = GetCreature(DATA_NALORAKK);
+
+            switch (state)
+            {
+                case TRIAL_INTRO:
+                {
+                    Milliseconds hostileAfter = 8s;
+                    if (zuljarra && nanea && nalorakk)
+                        if (Conversation* conversation = StartDenOfNalorakkConversation(CONVERSATION_NALORAKK_ARENA, zuljarra, zuljarra->GetPosition(), { zuljarra, nanea, nalorakk }))
+                            if (Milliseconds const* start = conversation->GetLineStartTime(LOCALE_enUS, 85317))
+                                hostileAfter = *start;
+                    // She turns on the party once her line (85316) is said.
+                    if (nanea)
+                        nanea->m_Events.AddEventAtOffset([this]() { SetNalorakkTrial(TRIAL_NANEA_FIGHT); }, hostileAfter);
+                    break;
+                }
+                case TRIAL_NANEA_FIGHT:
+                    if (nanea && nanea->IsAIEnabled())
+                        nanea->AI()->DoAction(ACTION_NANEA_START_TRIAL);
+                    break;
+                case TRIAL_PASSED:
+                {
+                    Milliseconds attackableAfter = 10s;
+                    if (nanea && nalorakk)
+                        if (Conversation* conversation = StartDenOfNalorakkConversation(CONVERSATION_NANEA_DEFEATED, nalorakk, nanea->GetPosition(), { nanea, nalorakk }))
+                            attackableAfter = conversation->GetLastLineEndTime(LOCALE_enUS);
+                    if (nalorakk)
+                        nalorakk->m_Events.AddEventAtOffset([nalorakk]()
+                        {
+                            if (nalorakk->IsAIEnabled())
+                                nalorakk->AI()->DoAction(ACTION_NALORAKK_TRIAL_PASSED);
+                        }, attackableAfter);
+                    break;
+                }
+                default:
+                    break;
+            }
+        }
+
+        void OnUnitDeath(Unit* unit) override
+        {
+            Creature* creature = unit->ToCreature();
+            if (!creature)
+                return;
+
+            switch (creature->GetEntry())
+            {
+                case BOSS_THE_HOARDMONGER:
+                    if (Creature* nanea = instance->GetCreature(_naneaWing))
+                        StartDenOfNalorakkConversation(CONVERSATION_NANEA_HOARD_DEAD, nanea, creature->GetPosition(), { nullptr });
+                    break;
+                case NPC_LOA_SPEAKER_NANEA:
+                    if (creature->GetGUID() == _naneaArena)
+                        SetNalorakkTrial(TRIAL_PASSED);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        bool SetBossState(uint32 type, EncounterState state) override
+        {
+            if (!InstanceScript::SetBossState(type, state))
+                return false;
+
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: boss {} state {} (DungeonEncounter {})", type, uint32(state),
+                type == DATA_THE_HOARDMONGER ? 3207 : type == DATA_SENTINEL_OF_WINTER ? 3208 : 3209);
+            return true;
+        }
+
+    private:
+        PersistentInstanceScriptValue<uint32> _offeringsGathered;
+        PersistentInstanceScriptValue<uint32> _caveDoorOpen;
+        PersistentInstanceScriptValue<uint32> _nalorakkTrial;
+        std::set<uint32> _gatheredSpawns;
+        ObjectGuid _naneaWing;
+        ObjectGuid _naneaArena;
+        ObjectGuid _zuljarraHub;
+        ObjectGuid _zuljarraArena;
+        bool _dreamGreeted = false;
+        bool _zuljarraHubIntro = false;
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const override

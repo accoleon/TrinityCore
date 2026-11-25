@@ -19,6 +19,7 @@
 #define DEF_DEN_OF_NALORAKK_H_
 
 #include "CreatureAIImpl.h"
+#include <initializer_list>
 
 #define DNScriptName "instance_den_of_nalorakk"
 #define DataHeader "DenOfNalorakk"
@@ -30,7 +31,28 @@ enum DenOfNalorakkDataTypes
     // Encounters
     DATA_THE_HOARDMONGER     = 0,
     DATA_SENTINEL_OF_WINTER  = 1,
-    DATA_NALORAKK            = 2
+    DATA_NALORAKK            = 2,
+
+    // Traversal (instance_den_of_nalorakk.cpp)
+    DATA_OFFERING            = 10, // SetData: an offering creature (spawn id) was gathered
+    DATA_OFFERINGS_COUNT,          // GetData: offerings gathered so far (0..6)
+    DATA_DREAM_ARRIVAL,            // SetData: a player woke in the dream at the wing pyre
+    DATA_HUB_RETURN,               // SetData: a player woke back at the hub pyre
+    DATA_CAVE_DOOR_OPEN,           // GetData: the Cave Door was opened by the return from the dream
+    DATA_ZULJARRA_HUB_INTRO,       // Get/SetData: Zul'jarra's lines at the hub pyre played
+    DATA_NALORAKK_TRIAL,           // Get/SetData: NalorakkTrialState
+    DATA_CAVE_DOOR,                // ObjectData: Cave Door 570512
+    DATA_ZULJARRA_ARENA,           // ObjectData: Zul'jarra in Nalorakk's arena
+    DATA_NANEA_WING,               // ObjectData: Loa Speaker Nanea at the wing pyre
+    DATA_NANEA_ARENA               // ObjectData: Loa Speaker Nanea in Nalorakk's arena
+};
+
+enum NalorakkTrialState : uint32
+{
+    TRIAL_NOT_STARTED        = 0,
+    TRIAL_INTRO              = 1, // conversation 85315 playing, Nanea not yet hostile
+    TRIAL_NANEA_FIGHT        = 2, // Nanea hostile
+    TRIAL_PASSED             = 3  // Nanea killed: Nalorakk attackable
 };
 
 enum DenOfNalorakkCreatureIds
@@ -38,13 +60,62 @@ enum DenOfNalorakkCreatureIds
     // Bosses
     BOSS_THE_HOARDMONGER     = 241812,
     BOSS_SENTINEL_OF_WINTER  = 244100,
-    BOSS_NALORAKK            = 246404
+    BOSS_NALORAKK            = 246404,
+
+    NPC_LOA_SPEAKER_NANEA    = 244889,
+    NPC_ZULJARRA_DN          = 246409,
+    NPC_KEEN_EYED_STRIKER    = 245752,
+    NPC_BERRY_BUSH_A         = 244941,
+    NPC_BERRY_BUSH_B         = 245750
 };
 
 enum DenOfNalorakkGameObjectIds
 {
-    GO_VINE_DOOR             = 581781
+    GO_VINE_DOOR             = 581781,
+    GO_CAVE_DOOR             = 570512,
+    GO_HUB_PYRE              = 616377,
+    GO_WING_PYRE             = 613266,
+    GO_SNOW_PYRE             = 616428,
+    GO_CHEST_OF_PROVEN_VALOR = 584540
 };
+
+enum DenOfNalorakkMisc
+{
+    WORLD_STATE_OFFERINGS_ACQUIRED = 28803, // UiWidgetStringSource "Offerings Acquired: %28803w/6"
+    OFFERINGS_REQUIRED             = 6,
+
+    // Conversation templates (private ids: retail's conversation ids are not known); the first line of each is the
+    // ConversationLine head from docs/reference/den-of-nalorakk.md.
+    CONVERSATION_ZULJARRA_HUB_PYRE = 921901, // 85403 -> 85404
+    CONVERSATION_NANEA_DREAM       = 921902, // 85500 -> 85501 -> 85502
+    CONVERSATION_NANEA_OFFERING_1  = 921903, // 89337 (300984)
+    CONVERSATION_NANEA_OFFERING_2  = 921904, // 89333 (300982)
+    CONVERSATION_NANEA_OFFERING_3  = 921905, // 89336 (300983)
+    CONVERSATION_NANEA_HOARDMONGER = 921906, // 85219 -> 85220
+    CONVERSATION_NANEA_HOARD_DEAD  = 921907, // 85222
+    CONVERSATION_NANEA_SENTINEL    = 921908, // 85313 -> 85314
+    CONVERSATION_NALORAKK_ARENA    = 921909, // 85315 -> 85316 -> 85317
+    CONVERSATION_NANEA_DEFEATED    = 921910, // 85318 -> 85320
+    CONVERSATION_NALORAKK_TRIAL    = 921911, // 84848 (296841)
+    CONVERSATION_NALORAKK_DEFEATED = 921912, // 84955 (296883)
+
+    ACTION_NANEA_START_TRIAL       = 1,
+    ACTION_NALORAKK_TRIAL_PASSED   = 2,
+
+    DISPLAY_LOA_SPEAKER_NANEA      = 138584
+};
+
+class Player;
+class Unit;
+class Conversation;
+struct Position;
+
+// A conversation whose line actors are given in ActorIndex order: a unit is a world-object actor, a null unit takes
+// Loa Speaker Nanea's talking head (her dream lines are heard anywhere in the dream).
+Conversation* StartDenOfNalorakkConversation(uint32 conversationId, Unit* creator, Position const& pos, std::initializer_list<Unit*> actors);
+
+// The Ethereal Pyre's meditation: sleep, fade to black and wake at the destination.
+void DenOfNalorakkMeditate(Player* player, uint32 pyreEntry);
 
 template <class AI, class T>
 inline AI* GetDenOfNalorakkAI(T* obj)

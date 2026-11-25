@@ -55,6 +55,7 @@ enum NalorakkMisc : uint32
 };
 
 constexpr int32 MAX_ENERGY          = 100;
+constexpr uint32 FACTION_FRIENDLY   = 35;
 constexpr int32 ENERGY_PER_SECOND   = 4; // 100 energy = 25 s, the Fury of the War God opening timer
 
 enum NalorakkEvents : uint32
@@ -81,9 +82,36 @@ constexpr float ROAR_PUSH_FORCE      = -5.0f;
 
 // 246409 - Zul'jarra
 // Concussive Shock must not kill her: the Echoes only make her scream.
+// At the hub pyre she speaks as a player reaches it (85403 -> 85404); in Nalorakk's arena a player's arrival starts the
+// trial (85315, instance_den_of_nalorakk.cpp).
 struct npc_nalorakk_zuljarra : public ScriptedAI
 {
     npc_nalorakk_zuljarra(Creature* creature) : ScriptedAI(creature) { }
+
+    static constexpr float HubPyreRange = 15.0f;
+    static constexpr float ArenaArrivalRange = 30.0f;
+
+    void MoveInLineOfSight(Unit* who) override
+    {
+        Player* player = who->ToPlayer();
+        InstanceScript* instance = me->GetInstanceScript();
+        if (!player || !instance)
+            return;
+
+        if (me->GetPositionZ() >= 0.0f)
+        {
+            if (!instance->GetData(DATA_ZULJARRA_HUB_INTRO) && me->IsWithinDist(player, HubPyreRange))
+            {
+                instance->SetData(DATA_ZULJARRA_HUB_INTRO, 1);
+                StartDenOfNalorakkConversation(CONVERSATION_ZULJARRA_HUB_PYRE, me, me->GetPosition(), { me });
+            }
+            return;
+        }
+
+        if (instance->GetData(DATA_NALORAKK_TRIAL) == TRIAL_NOT_STARTED && instance->GetBossState(DATA_NALORAKK) != DONE
+            && me->IsWithinDist(player, ArenaArrivalRange))
+            instance->SetData(DATA_NALORAKK_TRIAL, TRIAL_INTRO);
+    }
 
     void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
     {
@@ -201,12 +229,70 @@ struct boss_nalorakk_loa_of_war : public BossAI
     void Reset() override
     {
         _Reset();
-        // The spawn is immune to players until its trial opens; that introduction is not scripted, so the
-        // boss can be engaged as soon as it stands in its room.
-        me->SetImmuneToPC(false);
         me->SetPowerType(POWER_ENERGY);
         me->SetMaxPower(POWER_ENERGY, MAX_ENERGY);
         me->SetPower(POWER_ENERGY, 0);
+
+        // Defeated, he stays standing and friendly; until Loa Speaker Nanea's trial is passed he cannot be engaged.
+        if (instance->GetBossState(DATA_NALORAKK) == DONE)
+            SetDefeatedLook();
+        else
+            me->SetImmuneToPC(instance->GetData(DATA_NALORAKK_TRIAL) != TRIAL_PASSED);
+    }
+
+    void SetDefeatedLook()
+    {
+        _defeated = true;
+        me->SetFaction(FACTION_FRIENDLY);
+        me->SetImmuneToAll(true);
+        me->SetReactState(REACT_PASSIVE);
+    }
+
+    void DoAction(int32 action) override
+    {
+        if (action != ACTION_NALORAKK_TRIAL_PASSED || _defeated)
+            return;
+
+        StartDenOfNalorakkConversation(CONVERSATION_NALORAKK_TRIAL, me, me->GetPosition(), { me });
+        me->SetImmuneToPC(false);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Nalorakk {} is attackable (immune to players {})", me->GetGUID().ToString(), me->IsImmuneToPC() ? 1 : 0);
+    }
+
+    // At 1% health Nalorakk is defeated, not killed (docs/reference/den-of-nalorakk.md, Completion): he turns friendly,
+    // the encounter is DONE (DungeonEncounter 3209, the journal's last boss: LFGMgr finishes the finder run on it) and
+    // the Chest of Proven Valor appears (spawn group on Nalorakk DONE).
+    void Defeat()
+    {
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Nalorakk defeated at {}/{} health", me->GetHealth(), me->GetMaxHealth());
+        EndFury();
+        events.Reset();
+        summons.DespawnAll();
+        me->InterruptNonMeleeSpells(true);
+        me->RemoveAllAuras();
+        SetDefeatedLook();
+        me->AttackStop();
+        me->CombatStop(true);
+        instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
+        StartDenOfNalorakkConversation(CONVERSATION_NALORAKK_DEFEATED, me, me->GetPosition(), { me });
+        instance->SetBossState(DATA_NALORAKK, DONE);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Nalorakk faction {} immune to players {}, encounter 3209 state {}",
+            me->GetFaction(), me->IsImmuneToPC() ? 1 : 0, uint32(instance->GetBossState(DATA_NALORAKK)));
+    }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (_defeated)
+        {
+            damage = 0;
+            return;
+        }
+
+        uint64 floor = std::max<uint64>(me->CountPctFromMaxHealth(1), 1);
+        if (me->GetHealth() <= floor + damage)
+        {
+            damage = me->GetHealth() > floor ? uint32(me->GetHealth() - floor) : 0;
+            me->m_Events.AddEventAtOffset([this]() { if (!_defeated) Defeat(); }, 0ms);
+        }
     }
 
     void JustEngagedWith(Unit* who) override
@@ -220,6 +306,9 @@ struct boss_nalorakk_loa_of_war : public BossAI
 
     void EnterEvadeMode(EvadeReason /*why*/) override
     {
+        if (_defeated)
+            return;
+
         EndFury();
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
         _EnterEvadeMode();
@@ -393,6 +482,9 @@ struct boss_nalorakk_loa_of_war : public BossAI
 
         DoMeleeAttackIfReady();
     }
+
+private:
+    bool _defeated = false;
 };
 
 // 1242860 - Echoing Maul

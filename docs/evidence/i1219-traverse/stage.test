@@ -1,0 +1,11 @@
+# Staging: GM Rayna to level 90, GM mode, into Den of Nalorakk (map 2825, Normal) at the entrance portal.
+type .gm on
+key Return
+type .levelup 78
+key Return
+sleep 2
+type .go xyz 4410.67 -4919.94 18.71 2825
+key Return
+wait-log 'WTH|' 1 2
+sleep 8
+expect 'eval return {m=select(8,GetInstanceInfo()),d=select(3,GetInstanceInfo()),l=UnitLevel("player")}' 'results[0].m' == 2825

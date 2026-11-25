@@ -1,0 +1,31 @@
+# Ground heights at the authored points (.go xyz x y takes the ground z; saveall; read the saved position).
+type .go xyz 4349.8 -4951.1
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'wing_arrival', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+type .go xyz 4583.8 -5181.0
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'snow_pyre', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+type .go xyz 4587.0 -5185.5
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'snow_spirit', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+type .go xyz 4986.0 -4845.5
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'arena_nanea', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+type .go xyz 5008.0 -4838.0
+key Return
+sleep 3
+console saveall
+sleep 2
+db "SELECT 'arena_chest', ROUND(position_x,1), ROUND(position_y,1), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
