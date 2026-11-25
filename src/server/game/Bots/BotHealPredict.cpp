@@ -334,17 +334,17 @@ void BotHealPredict::LoadBossEvents()
     {
         std::unique_lock<std::shared_mutex> lock(_bossLock);
         _bossEvents.clear();
-        if (QueryResult result = CharacterDatabase.Query("SELECT script_name, event_id, spell_id, CAST(target_kind AS CHAR) FROM bot_boss_event_cast"))
+        if (QueryResult result = CharacterDatabase.Query("SELECT script_name, event_id, spell_id, site, CAST(target_kind AS CHAR) FROM bot_boss_event_cast"))
         {
             do
             {
                 Field* const fields = result->Fetch();
-                std::string const kindName = fields[3].GetString();
+                std::string const kindName = fields[4].GetString();
                 static constexpr std::array<std::string_view, 6> kinds = { "victim", "random", "aoe", "self", "spellinfo", "other" };
                 auto const kind = std::find(kinds.begin(), kinds.end(), kindName);
                 if (kind == kinds.end())
                     continue;
-                _bossEvents[fields[0].GetString()][fields[1].GetUInt32()].push_back({ fields[2].GetUInt32(), BossTarget(kind - kinds.begin()) });
+                _bossEvents[fields[0].GetString()][fields[1].GetUInt32()].push_back({ fields[2].GetUInt32(), fields[3].GetUInt8(), BossTarget(kind - kinds.begin()) });
                 ++count;
             } while (result->NextRow());
         }

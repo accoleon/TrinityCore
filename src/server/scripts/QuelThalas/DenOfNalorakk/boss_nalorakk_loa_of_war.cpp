@@ -416,7 +416,10 @@ class spell_nalorakk_echoing_maul : public SpellScript
         if (!target)
             return;
 
-        SpellCastResult result = caster->CastSpell(target->GetPosition(), SPELL_ECHOING_MAUL_DAMAGE, TRIGGERED_FULL_MASK);
+        // The area damage is credited to this Echoing Maul cast (its m_originalCastId), so the bot heal
+        // predictor learns Echoing Maul's per-cast damage.
+        SpellCastResult result = caster->CastSpell(target->GetPosition(), SPELL_ECHOING_MAUL_DAMAGE,
+            CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
         TC_LOG_INFO("scripts.nalorakk", "[{}] {} {}: Echoing Maul lands on {}, area damage {} result {}", GameTime::GetGameTimeMS(), caster->GetName(), caster->GetGUID().ToString(), target->GetName(), uint32(SPELL_ECHOING_MAUL_DAMAGE), uint32(result));
     }
 
