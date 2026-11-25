@@ -66,7 +66,8 @@ enum DenOfNalorakkCreatureIds
     NPC_ZULJARRA_DN          = 246409,
     NPC_KEEN_EYED_STRIKER    = 245752,
     NPC_BERRY_BUSH_A         = 244941,
-    NPC_BERRY_BUSH_B         = 245750
+    NPC_BERRY_BUSH_B         = 245750,
+    NPC_BARREL_OF_APPLES     = 245716
 };
 
 enum DenOfNalorakkGameObjectIds
@@ -76,7 +77,12 @@ enum DenOfNalorakkGameObjectIds
     GO_HUB_PYRE              = 616377,
     GO_WING_PYRE             = 613266,
     GO_SNOW_PYRE             = 616428,
-    GO_CHEST_OF_PROVEN_VALOR = 584540
+    GO_CHEST_OF_PROVEN_VALOR = 584540,
+    // Barrel of Apples (goober, lock 4281 -> Gather Apples 1239300), one entry per spawn
+    GO_BARREL_OF_APPLES_1    = 613253,
+    GO_BARREL_OF_APPLES_2    = 613254,
+    GO_BARREL_OF_APPLES_3    = 613256,
+    GO_BARREL_OF_APPLES_4    = 613262
 };
 
 enum DenOfNalorakkMisc
