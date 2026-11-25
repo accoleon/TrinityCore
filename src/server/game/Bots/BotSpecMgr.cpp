@@ -782,6 +782,15 @@ void BotSpecMgr::StopBot(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> guard(_lock);
     _nextCheckMs.erase(guid);
+    // Item 1209: a PlayerChoice pick not yet held ends with the session.
+    _choicePicks.erase(guid);
+}
+
+std::size_t BotSpecMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    std::lock_guard<std::mutex> guard(_lock);
+    kept = _bots.count(guid);
+    return _nextCheckMs.count(guid) + _choicePicks.count(guid);
 }
 
 Optional<uint32> BotSpecMgr::SetSpec(Player* bot, uint32 specId, std::string& error)

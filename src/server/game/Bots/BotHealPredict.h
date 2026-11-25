@@ -70,8 +70,11 @@ public:
     void OnDamage(Unit const* victim, uint64 damage);
     /// Healing \a target really received (the effective gain, overheal excluded).
     void OnHeal(Unit const* target, uint64 heal);
-    /// Drop \a guid's window (logout).
+    /// Drop \a guid's window (logout: the HealPredict entry of BotMgr::LogoutBot's teardown list).
     void Forget(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_entries`); \a kept receives the
+    /// kept-tagged ones (none). Under `_lock`.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     /// One player's window now: the sums over the buckets still inside the last
     /// 5 s, and the time the window actually covers (from its first event, at most
@@ -167,7 +170,7 @@ private:
 
     uint32 _predictMs = 0;
     mutable std::mutex _lock;
-    std::unordered_map<ObjectGuid, Entry> _entries;
+    std::unordered_map<ObjectGuid, Entry> _entries;   // bot-state: teardown BotHealPredict::Forget
 
     // Item 995: the learned store. Written from the map threads (`DealDamage`), read by every
     // healer's rotation tick and flushed from the world thread: one shared_mutex, a write holds
@@ -201,7 +204,9 @@ private:
     void CloseInstance(CastInstance const& instance);
     uint32 RootOf(Spell const* spell) const;
     mutable std::mutex _rootLock;
+    // bot-state: lock _rootLock
     std::unordered_map<ObjectGuid, std::pair<uint32, uint32>> _roots;   // cast id -> (root spell, ms)
+    // bot-state: lock _learnedLock
     std::map<InstanceKey, CastInstance> _instances;                     // under _learnedLock
     using LearnedKey = std::tuple<uint32, uint32, uint8>;
     bool _incoming = true;

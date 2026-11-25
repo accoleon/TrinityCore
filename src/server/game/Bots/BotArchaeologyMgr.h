@@ -44,6 +44,9 @@ public:
     void UpdateBot(Player* bot, uint32 diff);
 
     void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_states`); \a kept receives the
+    /// kept-tagged ones (none). Under `_stateMutex`.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     /// Item 443: the corpse recovery stood \a bot back up - one death at its current dig site.
     void OnBotResurrected(Player* bot);
@@ -93,7 +96,8 @@ private:
     static bool IsSiteBlacklisted(State const& state, uint32 siteId, uint32 now);
     bool LeaveHostileSite(Player* bot, State& state, uint32 now);
 
-    std::mutex _stateMutex;
+    mutable std::mutex _stateMutex;
+    // bot-state: teardown BotArchaeologyMgr::StopBot
     std::unordered_map<ObjectGuid, State> _states; // guarded by _stateMutex
 };
 

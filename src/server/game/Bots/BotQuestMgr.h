@@ -219,6 +219,9 @@ public:
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
     /// \a endedBy: what the bot's open segment ends as (`logout` | `shutdown`).
     void StopBot(ObjectGuid guid, char const* endedBy = "logout");
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_states`, `_pendingGoalChange`, `_moveTo`,
+    /// `_teleported`, `_stuckSnap`); \a kept receives the kept-tagged ones (`_stopped`). Each under its own lock.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
     /// Item 829: the per-update accounting. Classifies what \a bot does this update, adds the elapsed ms to that class,
     /// the 2D move to the odometer and keeps the bot's segment row. Called once per bot update from BotAI::UpdateAI.
     void UpdateActivity(Player* bot);
@@ -455,7 +458,7 @@ private:
         // Item 1176: when the bot took its current seat, and the vehicles it left because the seat gave it no control
         // (not picked again).
         uint32 RideSeatedMs = 0;
-        GuidSet RideSkip;
+        GuidSet RideSkip;   // bot-state: owner State
         // Item 1176: the wait for a vehicle clear of the elites (route, step and start), once per step.
         BotGuideRoute const* RideWaitRoute = nullptr;
         uint32 RideWaitStep = UINT32_MAX;
@@ -493,7 +496,7 @@ private:
         /// Item 705: the targets a quest vehicle's spell is not aimed at again, with the getMSTime() they were set
         /// (expire after BOT_VEHICLE_TARGET_SKIP_MS): one it already hit (Throw Torch: the stalker despawns 3 s later)
         /// and one the server refused as out of range.
-        std::map<ObjectGuid, uint32> VehicleTargetSkip;
+        std::map<ObjectGuid, uint32> VehicleTargetSkip;   // bot-state: owner State
         ObjectGuid AttackTarget;
         // Item 810: the target layer's memory, the hints the step gives it, and the corpses its
         // kills left to loot (with the time each died).
@@ -808,7 +811,7 @@ private:
         // Item 1168: the creatures this step's item use landed on (SPELL_CAST_OK), same key as the streak above. The next
         // pick skips them: a creature whose SmartAI SPELLHIT credit is NOT_REPEATABLE credits once per life (a respawn has
         // a new guid).
-        std::set<ObjectGuid> ItemUseSeeded;
+        std::set<ObjectGuid> ItemUseSeeded;   // bot-state: owner State
         uint32 ItemSelfCastMs = 0;     // item 484: last cast of a self-crediting quest item
 
         // The step whose quest item was already used *on itself* (the summon/credit shape of
@@ -2294,6 +2297,7 @@ public:
 private:
     void TrackProgress(Player* bot, State& state, uint32 now);
     void ForgetProgress(ObjectGuid guid);
+    // bot-state: teardown BotQuestMgr::ForgetProgress
     std::map<ObjectGuid, std::pair<uint32, StuckInfo>> _stuckSnap;   // last-publish ms, info
     mutable std::mutex _stuckMutex;
 public:
@@ -2303,7 +2307,7 @@ public:
     void ConsumeGoalChange(Player* bot);
 private:
 
-    std::map<ObjectGuid, State> _states;
+    std::map<ObjectGuid, State> _states;   // bot-state: teardown BotQuestMgr::StopBot
     /// A `.bots moveto` run (staging). Written by the console, read and advanced by the bot's update.
     struct MoveToJob
     {
@@ -2320,20 +2324,24 @@ private:
         uint32 Samples = 0, BelowGround = 0, Overhang = 0, SolidHit = 0, BlockedTicks = 0, LastLegs = 0, LastLegPathType = 0;
         uint32 Flying = 0, Walking = 0, Holding = 0, CastTicks = 0, Water = 0, BelowGround81 = 0;
     };
+    // bot-state: teardown BotQuestMgr::StopBot
     std::map<ObjectGuid, MoveToJob> _moveTo;          // guarded by _moveToMutex
-    std::mutex _moveToMutex;
+    mutable std::mutex _moveToMutex;
     bool RunMoveTo(Player* bot, State& state);
+    // bot-state: teardown BotQuestMgr::StopBot
     std::set<ObjectGuid> _pendingGoalChange;          // guarded by _statesMutex
     std::atomic<uint32> _pendingGoalChangeCount{ 0 };
     /// Item 436: guards the shape of _states (find/insert/erase) against concurrent
     /// map-update threads; State nodes are address-stable.
     mutable std::mutex _statesMutex;
     /// Item 775: the stopped bots (`bot_stopped`) and the logouts `FailStep` queued.
+    // bot-state: kept _stopMutex a stopped bot (its bot_stopped row), loaded for every bot at boot and cleared only by the resume
     std::set<ObjectGuid> _stopped;                    // guarded by _stopMutex
     std::vector<std::pair<ObjectGuid, char const*>> _pendingLogouts;  // guarded by _stopMutex
     mutable std::mutex _stopMutex;
+    // bot-state: teardown BotQuestMgr::StopBot
     std::set<ObjectGuid> _teleported;                 // guarded by _teleportMutex: NoteTeleport / TakeTeleport
-    std::mutex _teleportMutex;
+    mutable std::mutex _teleportMutex;
     State* FindState(ObjectGuid guid) const;
     State& StateFor(ObjectGuid guid);
 };

@@ -500,6 +500,13 @@ void BotHealPredict::Forget(ObjectGuid guid)
     _entries.erase(guid);
 }
 
+std::size_t BotHealPredict::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = 0;
+    std::lock_guard<std::mutex> lock(_lock);
+    return _entries.count(guid);
+}
+
 BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const
 {
     Window window;

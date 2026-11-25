@@ -1634,6 +1634,14 @@ void BotGearMgr::StopBot(ObjectGuid guid)
     std::erase_if(_statMismatchLogged, [guid](auto const& key) { return std::get<0>(key) == guid; });
 }
 
+std::size_t BotGearMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = 0;
+    std::lock_guard<std::mutex> guard(_stateLock);
+    return _nextScanMs.count(guid) + _roleSets.count(guid) + _roleSetDeferred.count(guid)
+        + (std::ranges::any_of(_statMismatchLogged, [guid](auto const& key) { return std::get<0>(key) == guid; }) ? 1 : 0);
+}
+
 bool BotGearMgr::IsRoleLegal(ItemTemplate const* proto, uint32 specId, uint8 level) const
 {
     if (!proto || HasSpecialTuning(proto))

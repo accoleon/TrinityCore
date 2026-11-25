@@ -481,6 +481,13 @@ void BotTalentMgr::StopBot(ObjectGuid guid)
     _checked.erase(guid);
 }
 
+std::size_t BotTalentMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    std::lock_guard<std::mutex> guard(_checkedLock);
+    kept = _overrides.count(guid);
+    return _checked.count(guid);
+}
+
 void BotTalentMgr::UpdateBot(Player* bot)
 {
     if (!bot || !bot->GetSession() || !bot->GetSession()->IsBotSession() || bot->GetLevel() < 10)

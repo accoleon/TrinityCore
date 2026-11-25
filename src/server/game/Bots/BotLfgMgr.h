@@ -289,6 +289,9 @@ public:
     /// `dungeon` / `finished-dungeon` then keeps its seat spec and era, and its seat
     /// and pending restore are saved in `bot_lfg_seat_restore` for its next login.
     void StopBot(ObjectGuid guid, bool shutdown = false);
+    /// Item 1209: how many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones
+    /// (`_savedSeats`, `_seatRows`). World thread, like every table here.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     /// The finder has just *sent* a join proposal to \a guid (roadmap item 220):
     /// called from `LFGMgr::Update` at the moment `SendLfgUpdateProposal` would
@@ -768,13 +771,13 @@ private:
 
     /// Restores `RestoreAfterLfg` could not do yet because the bot was in combat
     /// (guid -> the spec to go back to); retried from `UpdateBot`.
-    std::map<ObjectGuid, uint32> _deferredSpecRestore;
+    std::map<ObjectGuid, uint32> _deferredSpecRestore;   // bot-state: teardown BotLfgMgr::StopBot
 
     /// Item 1099: `bot_lfg_seat_restore` rows read at boot and not yet adopted by a
     /// login (guid -> the seat), whether they were read, and the bots that have a row.
-    std::map<ObjectGuid, Assignment> _savedSeats;
+    std::map<ObjectGuid, Assignment> _savedSeats;   // bot-state: kept world-thread the seat a shutdown saved, adopted by the bot's next login
     bool _savedSeatsLoaded = false;
-    std::set<ObjectGuid> _seatRows;
+    std::set<ObjectGuid> _seatRows;   // bot-state: kept world-thread the bots with a bot_lfg_seat_restore row, cleared when the login adopts it
 
     /// One LFG dungeon run a real player is in, as `CheckHumanDungeonRuns` tracks
     /// it: the human it belongs to, and the dungeon the run was for.
@@ -819,7 +822,7 @@ private:
         /// or a relog leaves no `Player` to read it from).
         std::string HumanName;
         uint32 TargetDungeonId = 0;
-        std::map<ObjectGuid, FillBot> Bots;
+        std::map<ObjectGuid, FillBot> Bots;   // bot-state: owner HumanFill
         uint32 NextAttemptMs = 0;
         /// True once the wait itself is no longer live (cancelled, disconnected,
         /// relogged, or resolved into a group) while bots of this fill are still
@@ -850,18 +853,18 @@ private:
     /// Next allowed human sweep (the whole sweep, not per bot).
     uint32 _nextHumanSweepMs = 0;
     /// The bots this manager keeps queued: bot -> what it queued them for.
-    std::map<ObjectGuid, Assignment> _assignment;
+    std::map<ObjectGuid, Assignment> _assignment;   // bot-state: teardown BotLfgMgr::StopBot
     /// The dungeon `ReleaseUnheldQueueEntries` last named a bot as still
     /// intersecting a live wait for, so the 2 s sweep - and the assignment
     /// `QueueParty` rewrites every attempt - does not repeat that line. Pruned
     /// alongside `_assignment`.
-    std::map<ObjectGuid, uint32> _waitKeptLogged;
+    std::map<ObjectGuid, uint32> _waitKeptLogged;   // bot-state: teardown BotLfgMgr::StopBot
     /// The fills it keeps alive, one per waiting human.
-    std::map<ObjectGuid, HumanFill> _fills;
+    std::map<ObjectGuid, HumanFill> _fills;   // bot-state: lock world-thread
     /// Bots the finder refused (level/gear/timeline lock, deserter aura, ...) and
     /// the time before which they are not tried again, so a party with one locked
     /// member seats a replacement instead of retrying the locked bot forever.
-    std::map<ObjectGuid, uint32> _refusedUntilMs;
+    std::map<ObjectGuid, uint32> _refusedUntilMs;   // bot-state: teardown BotLfgMgr::StopBot
     /// Proposal the bot has seen and when, so the answer is deferred (and so a
     /// *new* proposal restarts the stagger instead of reusing the old one).
     struct SeenProposal
@@ -869,15 +872,15 @@ private:
         uint32 Id = 0;
         uint32 SeenMs = 0;
     };
-    std::map<ObjectGuid, SeenProposal> _seenProposals;
+    std::map<ObjectGuid, SeenProposal> _seenProposals;   // bot-state: teardown BotLfgMgr::StopBot
     /// When the watchdog first saw a bot's dungeon claim contradicted by its own map
     /// (`CheckStuckDungeonState`); absent while the claim and the map agree.
-    std::map<ObjectGuid, uint32> _staleDungeonSinceMs;
+    std::map<ObjectGuid, uint32> _staleDungeonSinceMs;   // bot-state: teardown BotLfgMgr::StopBot
     /// Item 979: off-map members of a live run `CheckStuckDungeonState` already sent back in,
     /// and the LFG group (the run) they were sent back into: one return per run, so a return the
     /// core ejects again (a leftover instance) cannot repeat; a second stale reading in the same
     /// group makes the member leave the run alone.
-    std::map<ObjectGuid, ObjectGuid> _staleReturnTried;
+    std::map<ObjectGuid, ObjectGuid> _staleReturnTried;   // bot-state: teardown BotLfgMgr::StopBot
     /// Bots whose teleport into a run was refused for a state that ends by itself (their own
     /// teleport pending, falling, jumping), and where the re-send stands (`RetryRefusedLfgTeleport`).
     struct RefusedLfgTeleport
@@ -888,7 +891,7 @@ private:
         uint32 Tries = 0;
         uint32 NextTryMs = 0;
     };
-    std::map<ObjectGuid, RefusedLfgTeleport> _refusedLfgTeleports;
+    std::map<ObjectGuid, RefusedLfgTeleport> _refusedLfgTeleports;   // bot-state: teardown BotLfgMgr::StopBot
 
     struct PendingLeave
     {
@@ -901,7 +904,7 @@ private:
     /// The LFG dungeon runs real players are in, group guid -> the human (roadmap
     /// item 129). Refreshed from the live sessions on every human sweep; an entry
     /// is dropped once its run is gone and acted on once its human has left it.
-    std::map<ObjectGuid, HumanDungeonGroup> _humanDungeonGroups;
+    std::map<ObjectGuid, HumanDungeonGroup> _humanDungeonGroups;   // bot-state: lock world-thread
     /// The resurrected runs `CheckResurrectedLfgRuns` is watching, group guid ->
     /// when the run was first seen to hold no real player's session, and where
     /// each of its members was standing then (a run whose bots are still moving is
@@ -910,16 +913,16 @@ private:
     struct ResurrectedRun
     {
         uint32 SinceMs = 0;
-        std::map<ObjectGuid, std::array<float, 3>> Positions;
+        std::map<ObjectGuid, std::array<float, 3>> Positions;   // bot-state: owner ResurrectedRun
     };
-    std::map<ObjectGuid, ResurrectedRun> _resurrectedRuns;
+    std::map<ObjectGuid, ResurrectedRun> _resurrectedRuns;   // bot-state: lock world-thread
     /// The throttled sweep of the finder's own stale records (`UpdateFinderJanitor`),
     /// which runs even with `Bot.Dungeon.Enabled` off.
     uint32 _nextJanitorSweepMs = 0;
     /// Bots a roll-out took out of a run that were still inside its instance at
     /// that moment, and when the manager first tried to send them out
     /// (`CheckBotsSentOut` retries every sweep until they are off the map).
-    std::map<ObjectGuid, uint32> _botsToSendOut;
+    std::map<ObjectGuid, uint32> _botsToSendOut;   // bot-state: teardown BotLfgMgr::StopBot
     /// A bot parked inside an instance in no group and in no LFG state, and where
     /// it stood when that was first seen (`CheckBotsLeftInInstances`); a bot that
     /// moves is watched afresh.
@@ -928,23 +931,23 @@ private:
         uint32 SinceMs = 0;
         std::array<float, 3> Position = { 0.0f, 0.0f, 0.0f };
     };
-    std::map<ObjectGuid, ParkedBot> _parkedBots;
+    std::map<ObjectGuid, ParkedBot> _parkedBots;   // bot-state: teardown BotLfgMgr::StopBot
     /// When the watchdog first saw a *player's* dungeon claim contradicted by
     /// their own map and group (`CheckStuckHumanState`); absent while the claim
     /// and the world agree.
-    std::map<ObjectGuid, uint32> _staleHumanDungeonSinceMs;
+    std::map<ObjectGuid, uint32> _staleHumanDungeonSinceMs;   // bot-state: lock world-thread
     /// The last "this wait cannot be filled" reason logged for a waiting player, so a
     /// sweep that keeps re-planning an unfillable wait names the reason once instead
     /// of every attempt. Keyed by the waiting player; cleared as soon as a fill for
     /// them applies (or on logout).
-    std::map<ObjectGuid, std::string> _noFillReasonLogged;
+    std::map<ObjectGuid, std::string> _noFillReasonLogged;   // bot-state: lock world-thread
     /// Item 833, the structured log's on-change state (world thread only, like every table here): the last
     /// `finder.candidate` (verdict|reason|detail) per bot and configured dungeon (`QueueParty` walks each one every
     /// attempt, so a per-bot key would flip between them), the last `finder.queue result=short` seated/size per
     /// dungeon, and the last LFG state a `finder.queue result=kept` row was written for per bot.
-    std::map<std::pair<ObjectGuid, uint32>, std::string> _candidateLogged;
+    std::map<std::pair<ObjectGuid, uint32>, std::string> _candidateLogged;   // bot-state: teardown BotLfgMgr::StopBot
     std::map<uint32, std::string> _shortLogged;
-    std::map<ObjectGuid, uint8> _queueKeptLogged;
+    std::map<ObjectGuid, uint8> _queueKeptLogged;   // bot-state: teardown BotLfgMgr::StopBot
     /// The bots this manager is creating for waits, oldest first (roadmap item 173).
     /// One entry per in-flight request, so a sweep that re-plans a wait while its bot
     /// is being created does not start a second one for the same slot.
@@ -953,7 +956,7 @@ private:
     std::vector<std::shared_ptr<BotLfgGeneration>> _generations;
     /// The bots this sweep asked the pool to hold (`BotPoolMgr::SetBotHeld`), so the
     /// next sweep can release the ones that stopped qualifying.
-    std::set<ObjectGuid> _heldBots;
+    std::set<ObjectGuid> _heldBots;   // bot-state: teardown BotLfgMgr::StopBot
     /// Slots whose generated bot was never seated within
     /// `BOT_LFG_GENERATION_SEAT_TIMEOUT_MS`, per waiting human, as an
     /// `lfg::LfgRoles` mask. `PlanGeneration` reports one instead of creating a
@@ -961,13 +964,13 @@ private:
     /// data gap (`CandidateLevelFits`, the era or the finder's locks), and retrying
     /// it would grow the roster by one bot per timeout without ever filling the
     /// slot. Cleared when the wait ends (a fresh wait starts clean) and on logout.
-    mutable std::map<ObjectGuid, uint8> _generationGaveUp;
+    mutable std::map<ObjectGuid, uint8> _generationGaveUp;   // bot-state: lock world-thread
     /// Offline pool members a wait has already drafted for reuse (roadmap item 220),
     /// per waiting human: a member a reuse request woke and the fill never seated is
     /// not drafted again for the same wait - the next sweep drafts the next match,
     /// and a character is created only once the matches run out. Cleared with
     /// `_generationGaveUp` when the wait ends.
-    std::map<ObjectGuid, std::set<ObjectGuid>> _reuseTried;
+    std::map<ObjectGuid, std::set<ObjectGuid>> _reuseTried;   // bot-state: lock world-thread
 };
 
 #define sBotLfgMgr BotLfgMgr::instance()

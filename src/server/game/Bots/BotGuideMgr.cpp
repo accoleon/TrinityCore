@@ -1661,6 +1661,29 @@ void BotGuideMgr::ClearRefusedMaps(ObjectGuid guid)
     _refusedMaps.erase(guid);
 }
 
+void BotGuideMgr::StopBot(ObjectGuid guid)
+{
+    ClearRefusedMaps(guid);
+    std::lock_guard<std::mutex> lock(_floorMutex);
+    std::erase_if(_floorCache, [guid](auto const& entry) { return entry.first.first == guid; });
+    std::erase_if(_floorDiagAt, [guid](auto const& entry) { return entry.first.first == guid; });
+}
+
+std::size_t BotGuideMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = 0;
+    std::size_t left = 0;
+    {
+        std::lock_guard<std::mutex> lock(_refusedMapsMutex);
+        left += _refusedMaps.count(guid);
+    }
+    std::lock_guard<std::mutex> lock(_floorMutex);
+    auto const ofBot = [guid](auto const& entry) { return entry.first.first == guid; };
+    left += std::ranges::any_of(_floorCache, ofBot) ? 1 : 0;
+    left += std::ranges::any_of(_floorDiagAt, ofBot) ? 1 : 0;
+    return left;
+}
+
 bool BotGuideMgr::SameMapStartReachable(Player* bot, std::string const& key, uint32 map, std::unordered_map<std::string, bool>& memo)
 {
     if (auto const m = memo.find(key); m != memo.end())

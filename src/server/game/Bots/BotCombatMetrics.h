@@ -111,6 +111,13 @@ public:
     /// is playing, per-bot deaths, and the fixed-interval threat block.
     void UpdateRun(Player* bot);
 
+    /// Item 1209: the bot's entry in BotMgr::LogoutBot's teardown list: its run membership (`_botRun`). Its
+    /// totals stay in the run's book (`RunMetrics::Bots`) for the run's summary; a relog registers it again.
+    void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_botRun`); \a kept receives the
+    /// kept-tagged ones (none). Under `_mutex`.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
+
     /// The run's own end (`BotDungeonMgr::EndRun`): write the summary and drop
     /// the run's book. \a pulls/\a kills/\a deaths/\a seconds are the run's own
     /// counters, passed in rather than counted a second time.
@@ -145,7 +152,9 @@ private:
         std::string Strategy;
         Counter Dealt;
         Counter Taken;
+        // bot-state: owner BotTotals
         std::map<ObjectGuid, Counter> DealtTo;   // victim guid  -> dealt
+        // bot-state: owner BotTotals
         std::map<ObjectGuid, Counter> TakenFrom; // attacker guid -> taken
         bool Alive = true;
         uint32 Deaths = 0;
@@ -155,8 +164,8 @@ private:
     struct RunMetrics
     {
         uint32 MapId = 0;
-        std::map<ObjectGuid, BotTotals> Bots;
-        std::map<ObjectGuid, NamedUnit> Units;
+        std::map<ObjectGuid, BotTotals> Bots;   // bot-state: owner RunMetrics
+        std::map<ObjectGuid, NamedUnit> Units;   // bot-state: owner RunMetrics
         uint32 NextThreatMs = 0;
         /// Item 998: an open taunt window per (member, enemy) - the member's taunt aura
         /// (`SPELL_AURA_MOD_TAUNT`) is on the enemy - with the reads it opened on.
@@ -167,9 +176,9 @@ private:
             uint32 StartDealt = 0;
             int32 Pct = 0;
         };
-        std::map<std::pair<ObjectGuid, ObjectGuid>, TauntWindow> TauntWindows;
+        std::map<std::pair<ObjectGuid, ObjectGuid>, TauntWindow> TauntWindows;   // bot-state: owner RunMetrics
         /// (member, enemy) pairs where the member's taunt aura was on the enemy at some tick.
-        std::set<std::pair<ObjectGuid, ObjectGuid>> Taunted;
+        std::set<std::pair<ObjectGuid, ObjectGuid>> Taunted;   // bot-state: owner RunMetrics
     };
 
     /// The bot's own guid when \a unit is a bot of a run this manager is
@@ -209,8 +218,10 @@ private:
     /// Item 445: OnDamage (Unit::DealDamage) and UpdateRun/EndRun (BotDungeonMgr::UpdateBot) all run on
     /// map worker threads; this guards `_runs`/`_botRun` and everything a RunMetrics& points into.
     /// Never held while calling into BotDungeonMgr (it is taken *after* `_runMutex`).
-    std::recursive_mutex _mutex;
+    mutable std::recursive_mutex _mutex;
+    // bot-state: lock _mutex
     std::map<ObjectGuid, RunMetrics> _runs;   // group guid -> the run's book
+    // bot-state: teardown BotCombatMetrics::StopBot
     std::map<ObjectGuid, ObjectGuid> _botRun; // bot guid   -> its run's group guid
 };
 

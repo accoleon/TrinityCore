@@ -193,6 +193,9 @@ public:
     /// `primarySpecialization` is the bot's spec at the logout, kept for the offline
     /// pool reuse (item 856).
     void MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization);
+    /// Item 1209: the Pool entry of BotMgr::LogoutBot's teardown list counts 0 teardown-tagged members; \a kept
+    /// receives how many kept-tagged ones hold \a guid (`_roster`, `_logins`, `_held`). World thread.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     bool IsActive() const { return _active && !_stopped; }
     BotPoolStatus GetStatus() const;
@@ -276,12 +279,12 @@ private:
 
     /// Persisted roster, mirroring `character_bot_roster` (ordered by guid, so
     /// every pass works in a stable order).
-    std::map<ObjectGuid, BotRosterEntry> _roster;
+    std::map<ObjectGuid, BotRosterEntry> _roster;   // bot-state: kept world-thread the persisted roster (character_bot_roster) the pool logs bots in from
     /// Retry bookkeeping per bot the pool tried to log in.
-    std::map<ObjectGuid, LoginState> _logins;
+    std::map<ObjectGuid, LoginState> _logins;   // bot-state: kept world-thread the pool's login retry bookkeeping, which brings an enabled bot back after a logout
     /// Enabled bots that are kept online beyond `Bot.AutoLogin.Max` because a
     /// wait's fill holds them (`SetBotHeld`).
-    std::set<ObjectGuid> _held;
+    std::set<ObjectGuid> _held;   // bot-state: kept world-thread a wait fill's hold, released by SetBotHeld, SetBotEnabled off or SetBotStaged
     uint32 _min = 0;
     uint32 _max = 0;
     bool _active = false;

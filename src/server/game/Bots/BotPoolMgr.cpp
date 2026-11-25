@@ -823,6 +823,12 @@ void BotPoolMgr::MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization)
     CharacterDatabase.Execute(stmt);
 }
 
+std::size_t BotPoolMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+{
+    kept = _roster.count(guid) + _logins.count(guid) + _held.count(guid);
+    return 0;
+}
+
 void BotPoolMgr::WriteRosterRow(BotRosterEntry const& entry)
 {
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPS_BOT_ROSTER);

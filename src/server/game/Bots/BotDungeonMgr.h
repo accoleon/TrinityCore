@@ -101,6 +101,9 @@ public:
     /// Forget a bot (it logged out): its membership and its alive flag go with
     /// it, so the run stops counting a bot that is gone.
     void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_botRun` and the nav tables); \a kept
+    /// receives the kept-tagged ones (none). `_runMutex`, then `_navMutex`, never nested.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     /// Called every world tick from `BotMgr::Update` (throttled): close the runs
     /// whose party is gone - including a member the core took out of the world
@@ -360,7 +363,7 @@ private:
         /// puller opened on, and which of them are still alive (a death is the
         /// transition, so the kill is logged once).
         std::vector<ObjectGuid> Pack;
-        std::map<ObjectGuid, bool> PackAlive;
+        std::map<ObjectGuid, bool> PackAlive;   // bot-state: owner Run
         /// The run's *kill book* (roadmap items 205/210): what the party actually
         /// killed in this instance, by guid - and not only what the puller
         /// committed to. `CreditKillBook` credits the book, so a boss the *assist*
@@ -376,9 +379,9 @@ private:
             uint32 Entry = 0;
             std::string Name;
         };
-        std::map<ObjectGuid, BookEntry> Book;
-        std::set<ObjectGuid> BookCounted;
-        std::set<ObjectGuid> Lootable;
+        std::map<ObjectGuid, BookEntry> Book;   // bot-state: owner Run
+        std::set<ObjectGuid> BookCounted;   // bot-state: owner Run
+        std::set<ObjectGuid> Lootable;   // bot-state: owner Run
         /// When the book last observed the party's surroundings and when the loot
         /// pass last ran (`BOT_DUNGEON_BOOK_SCAN_MS` /
         /// `BOT_DUNGEON_LOOT_INTERVAL_MS`). Both are per *run*, so a five-member
@@ -400,7 +403,7 @@ private:
         bool PackEngaged = false;
         /// Last tick's health of each pack member: the close-in clock resets only
         /// when one of these drops or a member dies (progress on the pack).
-        std::map<ObjectGuid, uint64> PackHealth;
+        std::map<ObjectGuid, uint64> PackHealth;   // bot-state: owner Run
         bool PackWalkClear = false;
         /// The pull row's `linked` (the one-hop group over the head's pool, MaxPackSize ignored) and
         /// `linked_puller_pool` (the same rule over the puller-limited candidates).
@@ -408,17 +411,17 @@ private:
         uint32 PackLinkedPuller = 0;
         /// Roadmap item 1082: creatures of walk-clear packs given up on during the
         /// current guide step; `PickNextPack(onTheWay)` passes over them.
-        std::set<ObjectGuid> PullSkip;
+        std::set<ObjectGuid> PullSkip;   // bot-state: owner Run
         uint32 Pulls = 0;
         uint32 Kills = 0;
         uint32 Deaths = 0;
         /// Every member's alive flag at its last observed tick: death is a
         /// transition, and it is observed from whoever is still alive.
-        std::map<ObjectGuid, bool> Alive;
+        std::map<ObjectGuid, bool> Alive;   // bot-state: owner Run
         /// When each member was last seen dead, so the next pull waits its corpse
         /// recovery out - and only that (`BOT_DUNGEON_RECOVERY_HOLD_MS`). Written on the
         /// death transition, erased the tick the member is alive again.
-        std::map<ObjectGuid, uint32> RecoveringSinceMs;
+        std::map<ObjectGuid, uint32> RecoveringSinceMs;   // bot-state: owner Run
         /// True/False = what the last cohesion line said, -1 = nothing said yet.
         int8 Gathered = -1;
         uint32 CohesionLogMs = 0;
@@ -464,10 +467,10 @@ private:
             uint32 UsedMs = 0;
             std::string PlacerName;
         };
-        std::map<ObjectGuid, ConjurePlacement> ConjurePlaced;
-        std::set<std::pair<ObjectGuid, ObjectGuid>> ConjureTaken;
-        std::map<ObjectGuid, ConjureWalk> ConjureWalks;
-        std::map<std::pair<ObjectGuid, ObjectGuid>, uint32> ConjureRetryMs;
+        std::map<ObjectGuid, ConjurePlacement> ConjurePlaced;   // bot-state: owner Run
+        std::set<std::pair<ObjectGuid, ObjectGuid>> ConjureTaken;   // bot-state: owner Run
+        std::map<ObjectGuid, ConjureWalk> ConjureWalks;   // bot-state: owner Run
+        std::map<std::pair<ObjectGuid, ObjectGuid>, uint32> ConjureRetryMs;   // bot-state: owner Run
         uint32 ConjureHoldSinceMs = 0;
         bool ConjureTimedOut = false;
         /// Roadmap item 261, the *human leash* - the hold the team owes a person
@@ -502,7 +505,7 @@ private:
         bool Entry = false;
         uint32 EntrySinceMs = 0;
         uint32 EntryLogMs = 0;
-        std::map<ObjectGuid, std::pair<float, float>> EntrySeen;
+        std::map<ObjectGuid, std::pair<float, float>> EntrySeen;   // bot-state: owner Run
         /// The run's start line is once-only.
         bool StartLogged = false;
         uint32 StartedMs = 0;
@@ -557,7 +560,7 @@ private:
             uint32 ProbeMs = 0;
             float BestYards = 0.0f;
         };
-        std::map<ObjectGuid, StrandClock> WipeStrand;
+        std::map<ObjectGuid, StrandClock> WipeStrand;   // bot-state: owner Run
 
         // --- the ending phase (the finish half of roadmap item 49) ------------
         //
@@ -673,7 +676,7 @@ private:
         /// and the reverse), evaluated once when the guide resolves: never acted on, never announced.
         std::set<uint32> GuideOnlyFalse;
         /// bot guid -> the last tactic line handed to it (inspectable state).
-        std::map<ObjectGuid, std::string> MemberTips;
+        std::map<ObjectGuid, std::string> MemberTips;   // bot-state: owner Run
 
         // --- the instance-route fallback (roadmap item 49) --------------------
         //
@@ -712,7 +715,7 @@ private:
         bool RouteMoveKeySet = false;
         /// The spawn anchors this run has given up on (unreachable), so the
         /// nearest-live pick does not choose the same one for ever.
-        std::set<ObjectGuid::LowType> RouteSkippedSpawns;
+        std::set<ObjectGuid::LowType> RouteSkippedSpawns;   // bot-state: owner Run
     };
 
     /// The party's tank in `bot`'s run: the finder's role for this run, else the
@@ -933,7 +936,7 @@ private:
         float Radius = 0.0f;
         /// The guids counted in `Engaged`, so the nearby scan can leave those out
         /// (they are already in the fight).
-        std::set<ObjectGuid> EngagedGuids;
+        std::set<ObjectGuid> EngagedGuids;   // bot-state: owner PullDensity
         /// How many candidates this measurement's gate has refused so far, so the
         /// caller can say *why* the run holds when the whole pick was passed over
         /// (mutable: the gate is a query, and this is its own tally).
@@ -1339,7 +1342,9 @@ private:
     /// Lock order: _runMutex -> BotCombatMetrics::_mutex -> _navMutex; nothing that holds the
     /// metrics mutex calls back into this manager (BotCombatMetrics takes IsDrivingRun *before* its lock).
     mutable std::recursive_mutex _runMutex;
+    // bot-state: lock _runMutex
     std::map<ObjectGuid, Run> _runs;          // group guid -> the run
+    // bot-state: teardown BotDungeonMgr::LeaveRun
     std::map<ObjectGuid, ObjectGuid> _botRun; // bot guid   -> its run's group guid
     /// The event-summoned bosses of every map that has rows in
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
@@ -1350,11 +1355,11 @@ private:
     std::map<uint32, std::vector<NavLink>> _navLinks;
     /// The nav-link hops in flight, by bot guid, and each bot's per-(bot, link)
     /// cooldown (link id -> the ms it may next be used). Both erased in `StopBot`.
-    std::map<ObjectGuid, NavHop> _navHops;
-    std::map<ObjectGuid, std::map<uint32, uint32>> _navLinkCooldown;
+    std::map<ObjectGuid, NavHop> _navHops;   // bot-state: teardown BotDungeonMgr::ClearNavState
+    std::map<ObjectGuid, std::map<uint32, uint32>> _navLinkCooldown;   // bot-state: teardown BotDungeonMgr::ClearNavState
     /// When each bot last asked the pathfinder from a link mouth, so the
     /// re-probe cadence is per bot. Erased with the rest of its state.
-    std::map<ObjectGuid, uint32> _navProbeMs;
+    std::map<ObjectGuid, uint32> _navProbeMs;   // bot-state: teardown BotDungeonMgr::ClearNavState
     /// Item 1160: a near-mouth approach a bot is walking (`TryNavLinkApproach`), for one target, and when the bot
     /// last probed for one. Erased with the rest of its state.
     struct NavApproach
@@ -1365,8 +1370,8 @@ private:
         float Radius = 0.0f;
         uint32 UntilMs = 0;
     };
-    std::map<ObjectGuid, NavApproach> _navApproach;
-    std::map<ObjectGuid, uint32> _navApproachProbeMs;
+    std::map<ObjectGuid, NavApproach> _navApproach;   // bot-state: teardown BotDungeonMgr::ClearNavState
+    std::map<ObjectGuid, uint32> _navApproachProbeMs;   // bot-state: teardown BotDungeonMgr::ClearNavState
     /// Per-bot stall sample for the dead-end probe (Phase 2b): where the bot last
     /// stood and when it last moved more than a yard. Erased with the rest.
     struct NavWatch
@@ -1376,7 +1381,7 @@ private:
         float Z = 0.0f;
         uint32 LastMoveMs = 0;
     };
-    std::map<ObjectGuid, NavWatch> _navStall;
+    std::map<ObjectGuid, NavWatch> _navStall;   // bot-state: teardown BotDungeonMgr::ClearNavState
     /// Item 436: guards the per-bot nav tables above (written from map-update threads).
     mutable std::recursive_mutex _navMutex;
     uint32 _nextPruneMs = 0;

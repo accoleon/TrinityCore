@@ -369,6 +369,10 @@ public:
 
     /// Drop per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_resurrectSpells`, `_interruptRank`,
+    /// `_stepIn`, `_kickEngageMs`, `_predictLogged`); \a kept receives the kept-tagged ones (`_storedRotation`,
+    /// `_storedStrategy`). Each under its own lock.
+    std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     /// Record the core's own hit result for \a caster's cast on \a target (roadmap item 323,
     /// follow-up). Called from the core's hit path (`Spell::TargetInfo::PreprocessTarget`,
@@ -802,7 +806,7 @@ private:
     /// event id and due second), so one prediction is one `Combat.heal.enemy_timer` event. Every healer's map
     /// thread writes it.
     mutable std::mutex _predictLogMutex;
-    mutable std::unordered_map<ObjectGuid, std::unordered_map<uint64, uint32>> _predictLogged;
+    mutable std::unordered_map<ObjectGuid, std::unordered_map<uint64, uint32>> _predictLogged;   // bot-state: teardown BotRotationMgr::StopBot
     /// Guards `_resurrectSpells`: `ResurrectSpellOf` asks it of *other* party members, humans
     /// included, so it is not the asking bot's own state.
     mutable std::mutex _resurrectMutex;
@@ -1125,7 +1129,7 @@ private:
     /// Roadmap item 247: each player's resurrect spell cache, from its own spellbook
     /// (`GetResurrectSpells`), keyed by guid and dropped on logout. Not on `BotAI`: item 251 asks
     /// it of *other* party members, humans included - guarded by `_resurrectMutex`.
-    std::map<ObjectGuid, ResurrectSpells> _resurrectSpells;
+    std::map<ObjectGuid, ResurrectSpells> _resurrectSpells;   // bot-state: teardown BotRotationMgr::StopBot
 
     using DerivedSpells = BotRotationState::DerivedSpells;   // item 438: per bot, on `BotAI`
 
@@ -1147,15 +1151,15 @@ private:
     std::string _defaultStrategy;
 
     std::map<uint8, uint32> _classDefaultSpec;
-    std::map<ObjectGuid, uint32> _storedRotation;
+    std::map<ObjectGuid, uint32> _storedRotation;   // bot-state: kept _storedMutex the persisted rotation override (character_bot_rotation), also set offline by the GM command
     /// Per-bot strategy override (`""` = the config default), `character_bot_rotation.strategy`.
-    std::map<ObjectGuid, std::string> _storedStrategy;
+    std::map<ObjectGuid, std::string> _storedStrategy;   // bot-state: kept _storedMutex the persisted strategy override (character_bot_rotation), also set offline by the GM command
     // (Item 438: the per-bot throttle `_nextActionMs` is `BotRotationState::NextActionMs`.)
 
     /// Roadmap item 355: the interrupt rank of every member of a driven run's
     /// party (0..N-1 for the interrupt-capable, 0xFF otherwise), keyed by guid.
     /// Assigned by `RefreshInterruptRanks`, read by `IsCastingInterruptible`.
-    std::map<ObjectGuid, uint8> _interruptRank;
+    std::map<ObjectGuid, uint8> _interruptRank;   // bot-state: teardown BotRotationMgr::StopBot
 
     /// Roadmap item 355 (the kick claim): one enemy cast instance a bot has committed
     /// an interrupt to, keyed by the victim's guid. `CastId` is the enemy
@@ -1173,7 +1177,7 @@ private:
         std::string HolderName;
         uint32 ExpireMs = 0;
         uint32 KickIssuedMs = 0;   // getMSTime() the accepted kick was issued (0 = not yet)
-        std::set<ObjectGuid> SkipLogged;
+        std::set<ObjectGuid> SkipLogged;   // bot-state: owner InterruptClaim
         // Item 1033 phase B: the claim was taken by the party's kick assignment, not by a bot's own cast.
         bool Assigned = false;
         bool StepIn = false;
@@ -1182,15 +1186,19 @@ private:
     };
     /// Item 1033 phase B: a melee bot that left its victim to kick a caster and the victim it returns to.
     struct StepInState { ObjectGuid Caster; ObjectGuid Previous; uint32 StartMs = 0; uint32 LastMoveMs = 0; };
+    // bot-state: teardown BotRotationMgr::StopBot
     std::map<ObjectGuid, StepInState> _stepIn;               // by bot guid
+    // bot-state: teardown BotRotationMgr::StopBot
     std::map<ObjectGuid, uint32> _kickEngageMs;              // by bot guid: the last engage of an assigned bot with no victim
+    // bot-state: lock _interruptMutex
     std::map<std::pair<ObjectGuid, uint64>, uint32> _kickPassBuilt;   // (party, map) -> the list's BuiltMs last assigned
+    // bot-state: lock _interruptMutex
     std::map<ObjectGuid, InterruptClaim> _interruptClaims;   // by victim guid
 
     // Roadmap item 355 fault injection: cast ids whose first claim already simulated a miss
     // (`Bot.Debug.InterruptClaimMiss`), by cast id, value the injector's own expiry, so a later
     // taker of the same cast instance really casts. Pruned with the claims.
-    std::map<ObjectGuid, uint32> _interruptInjected;
+    std::map<ObjectGuid, uint32> _interruptInjected;   // bot-state: lock _interruptMutex
 
     // Item 438: the heal swap's per-bot clock (`_lastSwapCastId`/`_nextSwapMs`), the skip-reason
     // log throttle (`_skipLogLevel`/`_skipLogged`) and the refusal throttle (`_refusalLogged`) are

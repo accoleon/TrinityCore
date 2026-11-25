@@ -3292,6 +3292,35 @@ void BotSteer::Forget(ObjectGuid guid)
     FloorExitRefusals.erase(guid);
 }
 
+void BotSteer::StopBot(ObjectGuid guid)
+{
+    Forget(guid);
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        WalkEscapeRuns.erase(guid);
+        WalkRejectEmitMs.erase(guid);
+        NavLinkCooldowns.erase(guid);
+    }
+    std::lock_guard<std::mutex> lock(SurfaceLock);
+    SurfaceWindows.erase(guid);
+    OpenSurfaceWindows.store(SurfaceWindows.size(), std::memory_order_relaxed);
+}
+
+std::size_t BotSteer::CountBotState(ObjectGuid guid, std::size_t& kept)
+{
+    kept = 0;
+    std::size_t left = 0;
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        left += AirLandings.count(guid) + States.count(guid) + BlockedRuns.count(guid) + InFlightHeld.count(guid)
+            + WalkEscapeRuns.count(guid) + WalkRejectEmitMs.count(guid) + NavLinkCooldowns.count(guid)
+            + NavLinkPendingHops.count(guid) + NavLinkApproaches.count(guid) + FloorExitRefusals.count(guid);
+    }
+    std::lock_guard<std::mutex> lock(SurfaceLock);
+    left += SurfaceWindows.count(guid);
+    return left;
+}
+
 bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)
 {
     UnderworldProbe const probe = ProbeUnderworld(bot);
