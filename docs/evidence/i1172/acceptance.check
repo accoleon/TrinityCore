@@ -1,0 +1,12 @@
+# Item 1172 acceptance (observe i1172 check --since-boot <this file>), after parties.sh/create.sh/partyc.sh, GM parties Ra (map 2874) / Rb (map 2825), finder party Rc.
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_24_08_world_midnight_normal_dungeon_gates.sql' AND state='RELEASED'" == 1
+db world "SELECT COUNT(*) FROM world_state WHERE ID IN (27090,29709,27557,28389,28334,29798,29213,28608,30612) AND DefaultValue=1 AND MapIDs IS NULL" == 9
+db world "SELECT COUNT(*) FROM world_state WHERE ID IN (30166,23325)" == 0
+# Maisara: party Ra in map 2874, group dungeon difficulty 1 (after saveall)
+db "SELECT COUNT(*) FROM characters c JOIN group_member m ON m.memberGuid=c.guid JOIN `groups` g ON g.guid=m.guid WHERE c.name IN ('Ratank','Raheal','Ramagea','Ramageb','Ramagec') AND c.map=2874 AND g.difficulty=1" == 5
+# Den of Nalorakk: GM party Rb
+db "SELECT COUNT(*) FROM characters c JOIN group_member m ON m.memberGuid=c.guid JOIN `groups` g ON g.guid=m.guid WHERE c.name IN ('Rbtank','Rbheal','Rbmagea','Rbmageb','Rbmagec') AND c.map=2825 AND g.difficulty=1" == 5
+# Finder party Rc
+log Server.log "LFG group Party-0-[0-9]+ made for dungeon 3051 \(Den of Nalorakk\): 5 members, raid no, raid difficulty 14, dungeon difficulty 1, 5 to teleport\." >= 1
+db "SELECT COUNT(*) FROM characters c JOIN group_member m ON m.memberGuid=c.guid JOIN `groups` g ON g.guid=m.guid WHERE c.name IN ('Rctank','Rcheal','Rcmagea','Rcmageb','Rcmagec') AND c.map=2825 AND g.difficulty=1" == 5
+log Server.log "TRANSFER_ABORT_DIFFICULTY" == 0
