@@ -1,0 +1,104 @@
+# Combat.timeline.entry state=added, caster_entry 241812 (The Hoardmonger), every boot of this slice; boot 1 = 18:02-18:14 UTC, boot 2 = 18:14-18:18, boot 3 (final binary 106ec0337c) = 18:18 on.
+# sqlite3 -readonly stacks/active/slice-i1048/logs/worldserver/bots-events.sqlite "SELECT id, time, spell, source, event, due_ms, land_ms, targets ..."
+id|utc|spell|source|event|due_ms|land_ms|targets
+12149|18:08:14.880|1234681|boss_event|2|3000|6000|Hatank share 1.00 impact_ms 6000 hit 51804 total 143194 hits 11.0 duration_ms 10000
+12205|18:08:17.906|1234681|cast_bar|0|0|2979|Hatank share 1.00 impact_ms 2979 hit 53006 total 145816 hits 11.0 duration_ms 10000
+12454|18:08:25.960|1234021|boss_event|3|1920|5920|Hatank share 1.00 impact_ms 5920 hit 153570 total 153570 hits 1.0 duration_ms 0
+12513|18:08:27.968|1234021|cast_bar|0|0|3920|Hatank share 1.00 impact_ms 3920 hit 150509 total 150509 hits 1.0 duration_ms 0
+13401|18:08:45.056|1234681|boss_event|2|2830|5830|Hatank share 1.00 impact_ms 5830 hit 53246 total 143756 hits 11.0 duration_ms 10000
+15977|18:10:14.500|1234681|boss_event|2|2867|5867|Hamagec share 1.00 impact_ms 5867 hit 39004 total 108534 hits 11.0 duration_ms 10000; Hamageb share 1.00 impact_ms 5867 
+16126|18:10:17.525|1234681|cast_bar|0|0|2849|Hamagec share 1.00 impact_ms 2849 hit 38959 total 106829 hits 11.0 duration_ms 10000; Hamageb share 1.00 impact_ms 2849 
+16569|18:10:25.429|1234021|boss_event|3|1939|5939|Hamagec share 1.00 impact_ms 5939 hit 153588 total 153588 hits 1.0 duration_ms 0; Hamageb share 1.00 impact_ms 5939 hit 
+17356|18:10:37.507|1234021|boss_event|3|1804|5804|Hamagec share 1.00 impact_ms 5804 hit 153039 total 153039 hits 1.0 duration_ms 0; Hamageb share 1.00 impact_ms 5804 hit 
+17481|18:10:39.321|1235129|cast_bar|0|0|3990|Hamagec share 1.00 impact_ms 3990 hit 153173 total 153173 hits 1.0 duration_ms 0; Hamageb share 1.00 impact_ms 3990 hit 
+18469|18:10:52.004|1234681|boss_event|2|2805|5805|Hamagec share 1.00 impact_ms 5805 hit 53351 total 148151 hits 11.0 duration_ms 10000; Hamageb share 1.00 impact_ms 5805 
+18863|18:10:58.855|1234681|boss_event|2|2952|5952|Hamagec share 1.00 impact_ms 5952 hit 39399 total 109329 hits 11.0 duration_ms 10000; Hamageb share 1.00 impact_ms 5952 
+19030|18:11:01.884|1234681|cast_bar|0|0|2930|Hamagec share 1.00 impact_ms 2930 hit 38379 total 108879 hits 11.0 duration_ms 10000; Hamageb share 1.00 impact_ms 2930 
+19710|18:11:17.591|1235129|boss_event|3|1950|5950|Hamagec share 1.00 impact_ms 5950 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast deadly; Hamage
+19820|18:11:19.607|1234021|cast_bar|0|0|3940|Hamagec share 1.00 impact_ms 3940 hit 153682 total 153682 hits 1.0 duration_ms 0; Hamageb share 1.00 impact_ms 3940 hit 
+19869|18:11:20.611|1234681|boss_event|2|2937|5937|Hamagec share 1.00 impact_ms 5937 hit 51890 total 146130 hits 11.0 duration_ms 10000; Hamageb share 1.00 impact_ms 5937 
+19979|18:11:23.628|1235125|cast_bar|0|0|2930|Hamagec share 1.00 impact_ms 2930 hit 53175 total 145725 hits 11.0 duration_ms 10000; Hamageb share 1.00 impact_ms 2930 
+20627|18:11:47.591|1235129|boss_event|3|1957|5957|Hamagec share 1.00 impact_ms 5957 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamageb share
+20732|18:11:53.627|1235125|cast_bar|0|0|2940|Hamagec share 1.00 impact_ms 2940 hit 32613 total 122596 hits 9.6 duration_ms 9592 learned_hit learned_cast; Hamageb sha
+21400|18:12:24.634|1235129|boss_event|3|1814|5814|Hamagec share 1.00 impact_ms 5814 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamageb share
+21457|18:12:26.449|1234021|cast_bar|0|0|4000|Hamagec share 1.00 impact_ms 4000 hit 23114 total 23114 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamageb share 1
+21485|18:12:27.655|1235125|boss_event|2|2812|5812|Hamagec share 1.00 impact_ms 5812 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast; Hamageb s
+21538|18:12:30.475|1234681|cast_bar|0|0|3000|Hamagec share 1.00 impact_ms 3000 hit 39309 total 108829 hits 11.0 duration_ms 10000; Hamageb share 1.00 impact_ms 3000 
+22018|18:12:54.603|1235129|boss_event|3|1846|5846|Hamagec share 1.00 impact_ms 5846 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast deadly; Hamage
+22059|18:12:56.608|1234021|cast_bar|0|0|3840|Hamagec share 1.00 impact_ms 3840 hit 36135 total 36135 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamageb share 1
+22084|18:12:57.620|1235125|boss_event|2|2854|5854|Hamagec share 1.00 impact_ms 5854 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast; Hamageb s
+22143|18:13:00.632|1234681|cast_bar|0|0|2850|Hamagec share 1.00 impact_ms 2850 hit 33244 total 85814 hits 10.8 duration_ms 10750 learned_hit learned_cast; Hamageb sh
+22382|18:13:25.960|1235129|boss_event|3|488|4488|Hatank share 1.00 impact_ms 4488 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast
+22388|18:13:26.562|1234021|cast_bar|0|0|3890|Hatank share 1.00 impact_ms 3890 hit 75635 total 75635 hits 1.0 duration_ms 0 learned_hit learned_cast
+22397|18:13:27.565|1235125|boss_event|2|2917|5917|Hatank share 1.00 impact_ms 5917 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast
+22416|18:13:30.577|1234681|cast_bar|0|0|2910|Hatank share 1.00 impact_ms 2910 hit 39090 total 72700 hits 8.1 duration_ms 7875 learned_hit learned_cast
+22526|18:13:54.503|1235129|boss_event|3|1950|5950|Hatank share 1.00 impact_ms 5950 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast
+22535|18:13:56.508|1234021|cast_bar|0|0|3950|Hatank share 1.00 impact_ms 3950 hit 75635 total 75635 hits 1.0 duration_ms 0 learned_hit learned_cast
+22542|18:13:57.514|1235125|boss_event|2|2974|5974|Hatank share 1.00 impact_ms 5974 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast
+22552|18:14:00.524|1234681|cast_bar|0|0|2970|Hatank share 1.00 impact_ms 2970 hit 36190 total 70090 hits 8.4 duration_ms 8223 learned_hit learned_cast
+22659|18:14:24.643|1235129|boss_event|3|1814|5814|Hatank share 1.00 impact_ms 5814 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast
+22681|18:14:26.655|1234021|cast_bar|0|0|3810|Hatank share 1.00 impact_ms 3810 hit 75635 total 75635 hits 1.0 duration_ms 0 learned_hit learned_cast
+22689|18:14:27.659|1235125|boss_event|2|2835|5835|Hatank share 1.00 impact_ms 5835 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast
+22701|18:14:30.679|1234681|cast_bar|0|0|2817|Hatank share 1.00 impact_ms 2817 hit 36190 total 65995 hits 8.6 duration_ms 8401 learned_hit learned_cast
+24967|18:16:24.824|1235125|boss_event|2|2818|5818|Hamageb share 1.00 impact_ms 5818 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast; Hamagec s
+25021|18:16:27.836|1234681|cast_bar|0|0|2808|Hamageb share 1.00 impact_ms 2808 hit 34008 total 64110 hits 8.6 duration_ms 8456 learned_hit learned_cast; Hamagec shar
+25218|18:16:35.663|1235129|boss_event|3|1979|5979|Hamageb share 1.00 impact_ms 5979 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamagec share
+25281|18:16:37.669|1234021|cast_bar|0|0|3980|Hamageb share 1.00 impact_ms 3980 hit 75635 total 75635 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamagec share 1
+25558|18:16:51.311|1235129|boss_event|3|1801|5801|Hamageb share 1.00 impact_ms 5801 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamagec share
+25592|18:16:53.119|1235129|cast_bar|0|0|4000|Hamageb share 1.00 impact_ms 4000 hit 117353 total 117353 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamagec share
+25797|18:17:00.148|1235125|boss_event|2|2964|5964|Hamageb share 1.00 impact_ms 5964 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast; Hamagec s
+25884|18:17:03.160|1234681|cast_bar|0|0|2960|Hamageb share 1.00 impact_ms 2960 hit 34008 total 64110 hits 8.6 duration_ms 8456 learned_hit learned_cast; Hamagec shar
+26399|18:17:21.220|1235129|boss_event|3|1900|5900|Hamageb share 1.00 impact_ms 5900 hit 120710 total 120710 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamagec share
+26442|18:17:23.224|1235129|cast_bar|0|0|3899|Hamageb share 1.00 impact_ms 3899 hit 120710 total 120710 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamagec share
+26630|18:17:30.247|1235125|boss_event|2|2873|5873|Hamageb share 1.00 impact_ms 5873 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast deadly; Ha
+26721|18:17:33.254|1234681|cast_bar|0|0|2869|Hamageb share 1.00 impact_ms 2869 hit 34409 total 66070 hits 9.1 duration_ms 8999 learned_hit learned_cast deadly; Hamag
+27161|18:17:55.921|1235125|boss_event|2|2835|5835|Hamagec share 1.00 impact_ms 5835 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast; Hatank sh
+27208|18:17:58.926|1235125|cast_bar|0|0|2839|Hamagec share 1.00 impact_ms 2839 hit 37638 total 106182 hits 10.1 duration_ms 10106 learned_hit learned_cast deadly; Ha
+27248|18:18:01.536|1235129|boss_event|3|1979|5979|Hamagec share 1.00 impact_ms 5979 hit 122564 total 122564 hits 1.0 duration_ms 0 learned_hit learned_cast; Hatank share 
+27297|18:18:03.539|1234021|cast_bar|0|0|3980|Hatank share 1.00 impact_ms 3980 hit 93014 total 93014 hits 1.0 duration_ms 0 learned_hit learned_cast
+30335|18:19:42.640|1235125|boss_event|2|2825|5825|Hamagec share 1.00 impact_ms 5825 hit 38606 total 95183 hits 9.4 duration_ms 9359 learned_hit learned_cast; Haheal share
+30380|18:19:45.654|1234681|cast_bar|0|0|2819|Hamagec share 1.00 impact_ms 2819 hit 36033 total 66027 hits 8.8 duration_ms 8647 learned_hit learned_cast; Haheal share
+30581|18:19:53.494|1235129|boss_event|3|1971|5971|Hamagec share 1.00 impact_ms 5971 hit 122564 total 122564 hits 1.0 duration_ms 0 learned_hit learned_cast; Haheal share 
+30838|18:20:07.378|1235129|boss_event|3|1862|5862|Hamagec share 1.00 impact_ms 5862 hit 122564 total 122564 hits 1.0 duration_ms 0 learned_hit learned_cast; Haheal share 
+30883|18:20:09.390|1235129|cast_bar|0|0|3850|Hamagec share 1.00 impact_ms 3850 hit 122564 total 122564 hits 1.0 duration_ms 0 learned_hit learned_cast; Haheal share 
+31074|18:20:17.029|1235125|boss_event|2|2811|5811|Hamagec share 1.00 impact_ms 5811 hit 38606 total 95183 hits 9.4 duration_ms 9359 learned_hit learned_cast; Haheal share
+31159|18:20:20.038|1234681|cast_bar|0|0|2809|Hamagec share 1.00 impact_ms 2809 hit 36908 total 74086 hits 9.2 duration_ms 9100 learned_hit learned_cast; Haheal share
+31493|18:20:37.321|1235129|boss_event|3|1919|5919|Hamagec share 1.00 impact_ms 5919 hit 119601 total 119601 hits 1.0 duration_ms 0 learned_hit learned_cast deadly; Hatank
+31547|18:20:39.327|1235129|cast_bar|0|0|3920|Hamagec share 1.00 impact_ms 3920 hit 119601 total 119601 hits 1.0 duration_ms 0 learned_hit learned_cast deadly; Hatank
+31700|18:20:46.963|1235125|boss_event|2|2884|5884|Hamagec share 1.00 impact_ms 5884 hit 38606 total 95183 hits 9.4 duration_ms 9359 learned_hit learned_cast; Hatank share
+31737|18:20:49.977|1234681|cast_bar|0|0|2880|Hamagec share 1.00 impact_ms 2880 hit 37340 total 82930 hits 9.4 duration_ms 9324 learned_hit learned_cast; Hatank share
+31918|18:21:03.638|1235125|boss_event|2|2833|5833|Hatank share 1.00 impact_ms 5833 hit 38606 total 95183 hits 9.4 duration_ms 9359 learned_hit learned_cast; Hamageb share
+31940|18:21:06.657|1235125|cast_bar|0|0|2818|Hatank share 1.00 impact_ms 2818 hit 38606 total 95183 hits 9.4 duration_ms 9359 learned_hit learned_cast; Hamageb share
+32016|18:21:13.490|1235129|boss_event|3|1992|5992|Hatank share 1.00 impact_ms 5992 hit 119601 total 119601 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamageb share 
+32080|18:21:20.336|1235129|boss_event|3|1882|5882|Hatank share 1.00 impact_ms 5882 hit 119601 total 119601 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamageb share 
+32103|18:21:22.345|1234021|cast_bar|0|0|3880|Hatank share 1.00 impact_ms 3880 hit 93014 total 93014 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamageb share 1.
+32390|18:21:33.575|1235125|boss_event|2|2900|5900|Hatank share 1.00 impact_ms 5900 hit 37323 total 89891 hits 9.6 duration_ms 9611 learned_hit learned_cast; Hamageb share
+32435|18:21:36.592|1235125|cast_bar|0|0|2889|Hatank share 1.00 impact_ms 2889 hit 37323 total 89891 hits 9.6 duration_ms 9611 learned_hit learned_cast; Hamageb share
+32694|18:21:50.266|1235129|boss_event|3|1959|5959|Hatank share 1.00 impact_ms 5959 hit 119601 total 119601 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamageb share 
+32717|18:21:52.273|1234021|cast_bar|0|0|3960|Hatank share 1.00 impact_ms 3960 hit 93014 total 93014 hits 1.0 duration_ms 0 learned_hit learned_cast; Hamageb share 1.
+33078|18:22:06.340|1235125|boss_event|2|2928|5928|Hatank share 1.00 impact_ms 5928 hit 36441 total 89462 hits 9.8 duration_ms 9796 learned_hit learned_cast; Hamageb share
+33166|18:22:09.354|1235125|cast_bar|0|0|2929|Hatank share 1.00 impact_ms 2929 hit 36441 total 89462 hits 9.8 duration_ms 9796 learned_hit learned_cast; Hamageb share
+33472|18:22:20.408|1235129|boss_event|3|1825|5825|Hatank share 1.00 impact_ms 5825 hit 119601 total 119601 hits 1.0 duration_ms 0 learned_hit learned_cast
+33515|18:22:22.419|1234021|cast_bar|0|0|3818|Hatank share 1.00 impact_ms 3818 hit 94363 total 94363 hits 1.0 duration_ms 0 learned_hit learned_cast
+33821|18:22:36.466|1235125|boss_event|2|2817|5817|Hatank share 1.00 impact_ms 5817 hit 36441 total 89462 hits 9.8 duration_ms 9796 learned_hit learned_cast
+33893|18:22:39.289|1235125|cast_bar|0|0|3000|Hatank share 1.00 impact_ms 3000 hit 36441 total 89462 hits 9.8 duration_ms 9796 learned_hit learned_cast
+34036|18:22:52.765|1235129|boss_event|3|1970|5970|Hatank share 1.00 impact_ms 5970 hit 119601 total 119601 hits 1.0 duration_ms 0 learned_hit learned_cast
+34050|18:22:54.769|1234021|cast_bar|0|0|3980|Hatank share 1.00 impact_ms 3980 hit 95587 total 95587 hits 1.0 duration_ms 0 learned_hit learned_cast
+34151|18:23:06.433|1235125|boss_event|2|2856|5856|Hatank share 1.00 impact_ms 5856 hit 35167 total 86508 hits 9.9 duration_ms 9871 learned_hit learned_cast
+34182|18:23:09.446|1235125|cast_bar|0|0|2849|Hatank share 1.00 impact_ms 2849 hit 35167 total 86508 hits 9.9 duration_ms 9871 learned_hit learned_cast
+
+# per (spell, source, event): count of added entries; 1234233 Spoiled Supplies never appears with source boss_event
+spell|source|event|n
+0|melee|0|4
+1234021|boss_event|3|3
+1234021|cast_bar|0|13
+1234681|boss_event|2|6
+1234681|cast_bar|0|14
+1235125|boss_event|2|17
+1235125|cast_bar|0|8
+1235129|boss_event|3|19
+1235129|cast_bar|0|5
+
+# event-3 occurrences with two Slam predictions live at once (boss_event 1234021 and 1235129 both added and not removed): 0 expected
+both_live
+0

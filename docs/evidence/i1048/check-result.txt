@@ -1,0 +1,16 @@
+PASS  1  db  2046 == 2046  SELECT COUNT(*) FROM bot_boss_event_cast
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='
+PASS  8  db  0 == 0  SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='
+PASS  9  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_14_02_chara
+PASS  10  db  16 >= 1  SELECT casts FROM bot_enemy_spell_damage WHERE entry=246404 
+PASS  11  db  1 == 1  SELECT avg_cast_damage > 0 FROM bot_enemy_spell_damage WHERE
+PASS  12  db  0 == 0  SELECT casts FROM bot_enemy_spell_damage WHERE entry=246404 
+PASS  13  log  1 == 1  Bot heal prediction: loaded 2046 boss event cast rows
+PASS  14  log  3 >= 1  Nalorakk Creature-0-1-2825-0-246404-[0-9A-F]+: Echoing Maul 
+PASS  15  log  8 >= 2  The Hoardmonger casts (Earthshatter|Bonespike) Slam
+check: 15 passed, 0 failed
