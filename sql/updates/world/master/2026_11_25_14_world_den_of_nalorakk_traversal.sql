@@ -11,7 +11,7 @@ UPDATE `gameobject_template` SET `ScriptName`='go_den_of_nalorakk_ethereal_pyre'
 UPDATE `creature_template` SET `ScriptName`='npc_den_of_nalorakk_offering' WHERE `entry` IN (244941,245750,245716,245638,245698);
 UPDATE `creature_template` SET `ScriptName`='npc_den_of_nalorakk_loa_speaker_nanea' WHERE `entry`=244889;
 
--- Conversations. Retail's conversation ids are not known (no sniff): private ids 921901-921912. Each starts at the
+-- Conversations. Retail's conversation ids are not known (no sniff): private ids 921901-921910. Each starts at the
 -- ConversationLine head the doc names; the core follows NextConversationLineID (its 16-bit value plus 65536 for these
 -- lines), which gives the doc's chains 85403->85404, 85500->85501->85502, 85219->85220, 85313->85314,
 -- 85315->85316->85317, 85318->85320. The actors are added by the script (ActorIdx order).
@@ -26,9 +26,7 @@ INSERT INTO `conversation_template` (`Id`,`FirstLineId`,`TextureKitId`,`Flags`,`
 (921907,85222,0,0,'',0), -- Nanea: The Hoardmonger killed
 (921908,85313,0,0,'',0), -- Nanea's spirit beside the snow pyre after the Sentinel of Winter
 (921909,85315,0,0,'',0), -- Nalorakk's arena: Zul'jarra, Nanea, Nalorakk
-(921910,85318,0,0,'',0), -- Loa Speaker Nanea killed: Nanea, Nalorakk
-(921911,84848,0,0,'',0), -- Nalorakk: the last trial is at hand
-(921912,84955,0,0,'',0); -- Nalorakk defeated
+(921910,85318,0,0,'',0); -- Loa Speaker Nanea killed: Nanea, Nalorakk
 DELETE FROM `conversation_line_template` WHERE `Id` IN (85403,85404,85500,85501,85502,89333,89336,89337,85219,85220,85222,85313,85314,85315,85316,85317,85318,85320,84848,84955);
 INSERT INTO `conversation_line_template` (`Id`,`UiCameraID`,`ActorIdx`,`Flags`,`ChatType`,`VerifiedBuild`) VALUES
 (85403,0,0,0,0,0), -- Zul'jarra 297847 "Dis must be de fire Lilaju spoke of."
@@ -48,9 +46,14 @@ INSERT INTO `conversation_line_template` (`Id`,`UiCameraID`,`ActorIdx`,`Flags`,`
 (85316,0,1,0,0,0), -- Nanea 297502 "Hold. Before ya face de loa, ya must face an' kill... me."
 (85317,0,2,0,0,0), -- Nalorakk 297503
 (85318,0,0,0,0,0), -- Nanea 297514 "Well done, Amani cub..."
-(85320,0,1,0,0,0), -- Nalorakk 297520
-(84848,0,0,0,0,0), -- Nalorakk 296841 "The last trial is at hand..."
-(84955,0,0,0,0,0); -- Nalorakk 296883 "Well done. Your strength rivals mine. The dream... ends."
+(85320,0,1,0,0,0); -- Nalorakk 297520
+
+-- Nalorakk's two lines after the trial are ConversationLines 84848 / 84955, but each is the second line of a chain
+-- (84847 -> 84848, 84954 -> 84955) whose first line's text (296840 / 296882) no source shows: they are his texts.
+DELETE FROM `creature_text` WHERE `CreatureID`=246404 AND `GroupID` IN (0,1);
+INSERT INTO `creature_text` (`CreatureID`,`GroupID`,`ID`,`Text`,`Type`,`Language`,`Probability`,`Emote`,`Duration`,`Sound`,`SoundPlayType`,`BroadcastTextId`,`TextRange`,`comment`) VALUES
+(246404,0,0,'The last trial is at hand. Ready to test your strength and face my claws?',14,0,100,0,0,0,0,296841,0,'Nalorakk - trial passed'),
+(246404,1,0,'Well done. Your strength rivals mine. The dream... ends.',12,0,100,0,0,0,0,296883,0,'Nalorakk - defeated');
 
 -- Spawns no data source has (the doc's Open list); positions authored:
 --   Loa Speaker Nanea in Nalorakk's arena - APPROXIMATE: halfway between Zul'jarra (4957.3, -4844.6) and Nalorakk

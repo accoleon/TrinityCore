@@ -55,6 +55,12 @@ enum NalorakkMisc : uint32
 };
 
 constexpr int32 MAX_ENERGY          = 100;
+
+enum NalorakkTexts : uint8
+{
+    SAY_TRIAL_PASSED                = 0, // 296841 (yell)
+    SAY_DEFEATED                    = 1  // 296883
+};
 constexpr int32 ENERGY_PER_SECOND   = 4; // 100 energy = 25 s, the Fury of the War God opening timer
 
 enum NalorakkEvents : uint32
@@ -252,7 +258,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
         if (action != ACTION_NALORAKK_TRIAL_PASSED || _defeated)
             return;
 
-        StartDenOfNalorakkConversation(CONVERSATION_NALORAKK_TRIAL, me, me->GetPosition(), { me });
+        Talk(SAY_TRIAL_PASSED);
         me->SetImmuneToPC(false);
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Nalorakk {} is attackable (immune to players {})", me->GetGUID().ToString(), me->IsImmuneToPC() ? 1 : 0);
     }
@@ -272,7 +278,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
         me->AttackStop();
         me->CombatStop(true);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
-        StartDenOfNalorakkConversation(CONVERSATION_NALORAKK_DEFEATED, me, me->GetPosition(), { me });
+        Talk(SAY_DEFEATED);
         instance->SetBossState(DATA_NALORAKK, DONE);
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Nalorakk faction {} immune to players {}, encounter 3209 state {}",
             me->GetFaction(), me->IsImmuneToPC() ? 1 : 0, uint32(instance->GetBossState(DATA_NALORAKK)));
