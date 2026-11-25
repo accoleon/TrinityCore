@@ -55,7 +55,6 @@ enum NalorakkMisc : uint32
 };
 
 constexpr int32 MAX_ENERGY          = 100;
-constexpr uint32 FACTION_FRIENDLY   = 35;
 constexpr int32 ENERGY_PER_SECOND   = 4; // 100 energy = 25 s, the Fury of the War God opening timer
 
 enum NalorakkEvents : uint32

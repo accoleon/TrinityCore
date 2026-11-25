@@ -30,7 +30,6 @@
 namespace DenOfNalorakkTraversalScripts
 {
 constexpr uint32 SPELL_LOOTABLE_OFFERING_VISUAL = 1279403; // [DNT] Lootable Offering Visual (template aura)
-constexpr uint32 FACTION_MONSTER = 16;
 
 // The snow pyre and Nanea's spirit (spawn group on Sentinel of Winter DONE) stand at Zygor's exit link start
 // (4583.8, -5181.0).
