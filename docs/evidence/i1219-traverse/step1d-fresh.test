@@ -1,29 +1,22 @@
 # 1d: a fresh instance after .instance unbind all + the client's Reset all instances, re-entered at the Instance Portal:
 # offerings 0/6, The Hoardmonger not attackable, Cave Door closed (go state 1 = READY), trial not started.
 type .gm on
-key Return
 expect 'eval return {l=UnitLevel("player")}' 'results[0].l' == 90
 type .go xyz -8833.4 628.6 94.0 0
-key Return
 sleep 3
 type .go xyz -8833.4 628.6 94.0 0
-key Return
 sleep 10
 expect 'eval local _,_,_,_,_,_,_,m=GetInstanceInfo() return {m=m}' 'results[0].m' == 0
 type .instance unbind all
-key Return
 sleep 1
 type .instance unbind all
-key Return
 sleep 2
 expect 'eval ResetInstances() return {ok=true}' 'results[0].ok' == true
 sleep 3
-# A typed line right after an eval is sometimes lost (the chat box): the teleport is sent twice.
+# The teleport is sent twice (a second one to the same spot is harmless).
 type .go xyz 4410.67 -4919.94 18.71 2825
-key Return
 sleep 3
 type .go xyz 4410.67 -4919.94 18.71 2825
-key Return
 sleep 8
 # The created line is written as the first teleport lands (the second may come after it): counted, not waited on.
 assert-log 'Den of Nalorakk: instance [0-9]+ created - Offerings Acquired 0/6, bosses 0/0/0, Cave Door open 0, Nalorakk.s trial 0, dream entered 0, checkpoint world_safe_locs 912190' >= 1

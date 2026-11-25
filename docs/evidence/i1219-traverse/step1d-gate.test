@@ -1,10 +1,8 @@
 # 1d (continued, the same fresh instance): The Hoardmonger at 0/6 is not attackable on the client; the widget reads 0/6.
-# A typed line is sometimes lost (most often the first after a loading screen): the teleport is sent twice and checked.
+# The teleport is sent twice and checked.
 type .go xyz 4250.0 -5240.0 109.3 2825 3.9
-key Return
 sleep 3
 type .go xyz 4250.0 -5240.0 109.3 2825 3.9
-key Return
 sleep 4
 expect 'eval return {m=C_Map.GetBestMapForUnit("player")}' 'results[0].m' == 2514
 console '.wth do Rayna target The Hoardmonger'
