@@ -122,20 +122,20 @@ struct boss_sentinel_of_winter : public BossAI
 
     void OnSpellStart(SpellInfo const* spell) override
     {
-        TC_LOG_INFO("spells.cast", "Sentinel of Winter starts spell {}, level {}, health {}/{}",
+        TC_LOG_DEBUG("spells.cast", "Sentinel of Winter starts spell {}, level {}, health {}/{}",
             spell->Id, me->GetLevel(), me->GetHealth(), me->GetMaxHealth());
     }
 
     void OnSpellCast(SpellInfo const* spell) override
     {
-        TC_LOG_INFO("spells.cast", "Sentinel of Winter casts spell {}, level {}, health {}/{}",
+        TC_LOG_DEBUG("spells.cast", "Sentinel of Winter casts spell {}, level {}, health {}/{}",
             spell->Id, me->GetLevel(), me->GetHealth(), me->GetMaxHealth());
     }
 
     void JustSummoned(Creature* summon) override
     {
         BossAI::JustSummoned(summon);
-        TC_LOG_INFO("spells.cast", "Sentinel of Winter summoned {} (entry {}), level {}, health {}",
+        TC_LOG_DEBUG("spells.cast", "Sentinel of Winter summoned {} (entry {}), level {}, health {}",
             summon->GetName(), summon->GetEntry(), summon->GetLevel(), summon->GetMaxHealth());
     }
 
@@ -400,13 +400,21 @@ struct at_sentinel_tempest_storm : AreaTriggerAI
                 caster->CastSpell(player, SPELL_FROZEN_TEMPEST_OUTSIDE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
 
             bool held = player->HasAura(SPELL_SNOWDRIFT_AURA);
-            TC_LOG_INFO("spells.cast", "Frozen Tempest tick: {} {:.1f} yd from the boss (eye {} yd), outside aura {}, snowdrift {}, {}",
+            TC_LOG_DEBUG("spells.cast", "Frozen Tempest tick: {} {:.1f} yd from the boss (eye {} yd), outside aura {}, snowdrift {}, {}",
                 player->GetName(), dist, EYE_RADIUS, player->HasAura(SPELL_FROZEN_TEMPEST_OUTSIDE), held, held ? "not pushed" : "pushed");
             if (held)
                 continue;
 
             player->KnockbackFrom(caster->GetPosition(), TEMPEST_KNOCKBACK_XY, TEMPEST_KNOCKBACK_Z);
         }
+    }
+
+    void OnRemove() override
+    {
+        // 1297749 has no duration of its own: it ends with the storm, whichever of the storm's last tick and the
+        // boss's EVENT_TEMPEST_END comes later.
+        if (InstanceScript* instance = at->GetInstanceScript())
+            instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_FROZEN_TEMPEST_OUTSIDE);
     }
 
 private:
@@ -422,7 +430,7 @@ struct at_sentinel_snowdrift : AreaTriggerAI
     {
         // 1234314 has no duration of its own: the drift lasts while the boss fights.
         at->SetDuration(-1);
-        TC_LOG_INFO("spells.cast", "Snowdrift (areatrigger 37676) created at {:.1f} {:.1f} {:.1f}", at->GetPositionX(), at->GetPositionY(), at->GetPositionZ());
+        TC_LOG_DEBUG("spells.cast", "Snowdrift (areatrigger 37676) created at {:.1f} {:.1f} {:.1f}", at->GetPositionX(), at->GetPositionY(), at->GetPositionZ());
     }
 
     void OnUpdate(uint32 /*diff*/) override
@@ -437,15 +445,16 @@ struct at_sentinel_snowdrift : AreaTriggerAI
         if (unit->IsPlayer())
         {
             unit->CastSpell(unit, SPELL_SNOWDRIFT_AURA, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-            TC_LOG_INFO("spells.cast", "Snowdrift: {} entered, aura {} applied {}, speed rate {:.2f}", unit->GetName(), uint32(SPELL_SNOWDRIFT_AURA),
+            TC_LOG_DEBUG("spells.cast", "Snowdrift: {} entered, aura {} applied {}, speed rate {:.2f}", unit->GetName(), uint32(SPELL_SNOWDRIFT_AURA),
                 unit->HasAura(SPELL_SNOWDRIFT_AURA), unit->GetSpeedRate(MOVE_RUN));
         }
     }
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
-        if (unit->RemoveAurasDueToSpell(SPELL_SNOWDRIFT_AURA), unit->IsPlayer())
-            TC_LOG_INFO("spells.cast", "Snowdrift: {} left, aura removed, speed rate {:.2f}", unit->GetName(), unit->GetSpeedRate(MOVE_RUN));
+        unit->RemoveAurasDueToSpell(SPELL_SNOWDRIFT_AURA);
+        if (unit->IsPlayer())
+            TC_LOG_DEBUG("spells.cast", "Snowdrift: {} left, aura removed, speed rate {:.2f}", unit->GetName(), unit->GetSpeedRate(MOVE_RUN));
     }
 };
 
