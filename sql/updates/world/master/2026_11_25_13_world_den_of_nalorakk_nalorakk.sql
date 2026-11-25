@@ -14,7 +14,7 @@ INSERT INTO `spell_script_names` (`spell_id`,`ScriptName`) VALUES
 -- Fury of the War God (1243011) effect 0 targets TARGET_UNIT_DEST_AREA_ENTRY (100 yd): Zul'jarra.
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=13 AND `SourceEntry`=1243011;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`,`SourceGroup`,`SourceEntry`,`SourceId`,`ElseGroup`,`ConditionTypeOrReference`,`ConditionTarget`,`ConditionValue1`,`ConditionValue2`,`ConditionValue3`,`ConditionStringValue1`,`NegativeCondition`,`ErrorType`,`ErrorTextId`,`ScriptName`,`Comment`) VALUES
-(13,1,1243011,0,0,51,0,3,246409,0,'',0,0,0,'','Fury of the War God - effect 0 targets Zul''jarra');
+(13,1,1243011,0,0,51,0,3,246409,11000494,'',0,0,0,'','Fury of the War God - effect 0 targets the arena Zul''jarra (spawn 11000494)');
 
 -- Forceful Roar (1255385) effect 179 names areatrigger 39693, which has no create properties row: a 30 yd sphere that
 -- pushes the players inside it away from its centre for the spell's 3 s duration (AreaTriggerAI at_nalorakk_forceful_roar).

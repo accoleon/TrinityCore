@@ -20,6 +20,8 @@
 #include "Creature.h"
 #include "CreatureAIImpl.h"
 #include "InstanceScript.h"
+#include "GameTime.h"
+#include "Log.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
@@ -61,7 +63,8 @@ enum NalorakkEvents : uint32
     EVENT_ENERGY = 1,
     EVENT_ECHOING_MAUL,
     EVENT_FORCEFUL_ROAR,
-    EVENT_END_FURY
+    EVENT_END_FURY,
+    EVENT_FURY_CHECK
 };
 
 enum EchoStates : uint8
@@ -118,6 +121,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         if (_state != ECHO_STOPPED || me->HasUnitState(UNIT_STATE_CASTING))
             return;
         me->SetFacingToObject(tank);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Echoing Maul {} on {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_ECHOING_MAUL), tank->GetName());
         DoCast(tank, SPELL_ECHOING_MAUL);
     }
 
@@ -142,6 +146,7 @@ struct npc_nalorakk_echo : public ScriptedAI
             if (Player* player = me->SelectNearestPlayer(ECHO_INTERCEPT_RANGE))
             {
                 Stop();
+                TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Echoing Fury {} on {} (max health {})", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_ECHOING_FURY), player->GetName(), player->GetMaxHealth());
                 DoCast(player, SPELL_ECHOING_FURY, TRIGGERED_FULL_MASK);
                 return;
             }
@@ -151,6 +156,7 @@ struct npc_nalorakk_echo : public ScriptedAI
                 if (me->GetExactDist2d(zuljarra) <= ECHO_REACH_RANGE)
                 {
                     Stop();
+                    TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {} reached Zul'jarra: Demoralizing Scream {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_DEMORALIZING_SCREAM));
                     zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, TRIGGERED_FULL_MASK);
                     return;
                 }
@@ -173,6 +179,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         }
         if (Player* player = me->SelectNearestPlayer(ECHO_SLASH_RANGE))
         {
+            TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Spectral Slash {} on {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_SPECTRAL_SLASH), player->GetName());
             DoCast(player, SPELL_SPECTRAL_SLASH, TRIGGERED_FULL_MASK);
             _slashTimer = 6s;
         }
@@ -251,24 +258,32 @@ struct boss_nalorakk_loa_of_war : public BossAI
     {
         Creature* zuljarra = GetZuljarra();
         if (!zuljarra)
+        {
+            TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Fury of the War God ready but Zul'jarra ({}) is not within 150 yd", GameTime::GetGameTimeMS(), uint32(NPC_ZULJARRA));
             return;
+        }
 
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Fury of the War God {} at 100 energy, Zul'jarra {} at ({:.1f}, {:.1f})", GameTime::GetGameTimeMS(), uint32(SPELL_FURY_OF_THE_WAR_GOD), zuljarra->GetGUID().ToString(), zuljarra->GetPositionX(), zuljarra->GetPositionY());
         me->SetPower(POWER_ENERGY, 0);
         DoCastSelf(SPELL_FURY_OF_THE_WAR_GOD, TRIGGERED_FULL_MASK);
         // The charge's destination is Zul'jarra (spell_condition); the charge movement is suppressed
         // (spell_nalorakk_fury_charge) and its arrival trigger 1243025 calls FuryImpact.
         me->CastSpell(zuljarra, SPELL_FURY_CHARGE, TRIGGERED_FULL_MASK);
         ScheduleCycle();
+        // The Fury aura is channelled: it ends when the last Echo has stopped (500 ms checks), 12 s at the latest.
         events.ScheduleEvent(EVENT_END_FURY, 12s);
+        events.ScheduleEvent(EVENT_FURY_CHECK, 1s);
     }
 
     // Nalorakk headbutts Zul'jarra into Concussive Shock, the previous Echoes vanish and new ones charge her.
     void FuryImpact(Unit* target)
     {
+        // The charge's arrival trigger also lands on Nalorakk himself (its target A is the caster): only Zul'jarra counts.
         Creature* zuljarra = target ? target->ToCreature() : nullptr;
-        if (!zuljarra)
+        if (!zuljarra || zuljarra->GetEntry() != NPC_ZULJARRA)
             return;
 
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Concussive Shock {} on Zul'jarra {} spawn {} level {} (health {}/{})", GameTime::GetGameTimeMS(), uint32(SPELL_CONCUSSIVE_SHOCK), zuljarra->GetGUID().ToString(), zuljarra->GetSpawnId(), uint32(zuljarra->GetLevel()), zuljarra->GetHealth(), zuljarra->GetMaxHealth());
         DoCast(zuljarra, SPELL_CONCUSSIVE_SHOCK, TRIGGERED_FULL_MASK);
         zuljarra->SetUnitFlag(UNIT_FLAG_STUNNED);
 
@@ -282,15 +297,35 @@ struct boss_nalorakk_loa_of_war : public BossAI
             float y = me->GetPositionY() + 5.0f * std::sin(angle) + lateral * std::sin(angle + float(M_PI) / 2.0f);
             if (Creature* echo = me->SummonCreature(NPC_ECHO_OF_NALORAKK, x, y, me->GetPositionZ(), angle, TEMPSUMMON_MANUAL_DESPAWN))
                 if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
-                    echoAI->StartCharge(zuljarra);
+                {
+                echoAI->StartCharge(zuljarra);
+                TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echo of Nalorakk {} charges Zul'jarra (level {}, health {})", GameTime::GetGameTimeMS(), echo->GetGUID().ToString(), uint32(echo->GetLevel()), echo->GetMaxHealth());
+            }
         }
+    }
+
+    bool AnyEchoCharging() const
+    {
+        for (ObjectGuid const& guid : summons)
+            if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
+                if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK)
+                    if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
+                        if (!echoAI->IsSettled())
+                            return true;
+        return false;
     }
 
     void EndFury()
     {
+        events.CancelEvent(EVENT_END_FURY);
+        events.CancelEvent(EVENT_FURY_CHECK);
         me->RemoveAurasDueToSpell(SPELL_FURY_OF_THE_WAR_GOD);
         if (Creature* zuljarra = GetZuljarra())
+        {
+            if (zuljarra->HasUnitFlag(UNIT_FLAG_STUNNED))
+                TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Fury of the War God ends, Zul'jarra recovers (health {}/{})", GameTime::GetGameTimeMS(), zuljarra->GetHealth(), zuljarra->GetMaxHealth());
             zuljarra->RemoveUnitFlag(UNIT_FLAG_STUNNED);
+        }
     }
 
     void CastEchoingMaul()
@@ -299,7 +334,8 @@ struct boss_nalorakk_loa_of_war : public BossAI
         if (!tank)
             return;
 
-        DoCast(tank, SPELL_ECHOING_MAUL);
+        SpellCastResult result = DoCast(tank, SPELL_ECHOING_MAUL);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echoing Maul {} on {} result {} energy {} echoes {}", GameTime::GetGameTimeMS(), uint32(SPELL_ECHOING_MAUL), tank->GetName(), uint32(result), me->GetPower(POWER_ENERGY), summons.size());
         for (ObjectGuid const& guid : summons)
             if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
                 if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK)
@@ -334,10 +370,19 @@ struct boss_nalorakk_loa_of_war : public BossAI
                     if (me->HasUnitState(UNIT_STATE_CASTING))
                         events.Repeat(500ms);
                     else
-                        DoCastSelf(SPELL_FORCEFUL_ROAR);
+                    {
+                        SpellCastResult result = DoCastSelf(SPELL_FORCEFUL_ROAR);
+                        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Forceful Roar {} result {}", GameTime::GetGameTimeMS(), uint32(SPELL_FORCEFUL_ROAR), uint32(result));
+                    }
                     break;
                 case EVENT_END_FURY:
                     EndFury();
+                    break;
+                case EVENT_FURY_CHECK:
+                    if (AnyEchoCharging())
+                        events.Repeat(500ms);
+                    else
+                        EndFury();
                     break;
                 default:
                     break;
@@ -414,7 +459,8 @@ class spell_nalorakk_forceful_roar : public SpellScript
         // Effect 179 names areatrigger 39693, which is a custom areatrigger_create_properties row.
         PreventHitDefaultEffect(effIndex);
         Unit* caster = GetCaster();
-        AreaTrigger::CreateAreaTrigger({ AT_FORCEFUL_ROAR, true }, caster->GetPosition(), GetSpellInfo()->CalcDuration(caster), caster, nullptr);
+        AreaTrigger* at = AreaTrigger::CreateAreaTrigger({ AT_FORCEFUL_ROAR, true }, caster->GetPosition(), GetSpellInfo()->CalcDuration(caster), caster, nullptr);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Forceful Roar areatrigger {} created {}", GameTime::GetGameTimeMS(), uint32(AT_FORCEFUL_ROAR), at ? 1 : 0);
     }
 
     void Register() override
@@ -433,6 +479,7 @@ struct at_nalorakk_forceful_roar : AreaTriggerAI
         if (!unit->IsPlayer())
             return;
 
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Forceful Roar pushes {}", GameTime::GetGameTimeMS(), unit->GetName());
         unit->ApplyMovementForce(at->GetGUID(), at->GetPosition(), ROAR_PUSH_FORCE, MovementForceType::Gravity);
     }
 
