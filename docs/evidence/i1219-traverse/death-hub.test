@@ -1,6 +1,6 @@
 # 2, after the first wake at the hub (Cave Door open): checkpoint 912193. Die on the far side of the Cave Door, release,
 # come back at the hub Waystone.
-assert-log 'Den of Nalorakk: checkpoint is now world_safe_locs 912193 \(The Hoardmonger 0, Sentinel of Winter 3, dream entered 0, Cave Door open 1\)' >= 1
+assert-log 'Den of Nalorakk: checkpoint is now world_safe_locs 912193 \(The Hoardmonger [03], Sentinel of Winter 3, dream entered [01], Cave Door open 1\)' >= 1
 type .go xyz 4618.7 -4888.3 -21.6 2825 0
 sleep 4
 console '.wth do Rayna target player'

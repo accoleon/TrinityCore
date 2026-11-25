@@ -1,0 +1,25 @@
+# 2, stage "The Hoardmonger dead": he is killed (GM .die on him, he is attackable at 6/6) -> checkpoint 912192 (the
+# Waystone past his arena); die on the way to the Sentinel of Winter, release, come back there.
+type .go xyz 4250.0 -5240.0 109.3 2825 3.9
+sleep 4
+console '.wth do Rayna target The Hoardmonger'
+sleep 1
+type .die
+sleep 2
+assert-log 'Den of Nalorakk: boss 0 state 3 \(DungeonEncounter 3207\)' >= 1
+assert-log 'Den of Nalorakk: checkpoint is now world_safe_locs 912192 \(The Hoardmonger 3, Sentinel of Winter 0, dream entered 1\)' >= 1
+# die on the way to the Sentinel of Winter
+type .go xyz 4475.4 -5237.0 60.0 2825 0
+sleep 4
+console '.wth do Rayna target player'
+sleep 1
+type .die
+sleep 2
+expect 'eval return {d=UnitIsDeadOrGhost("player")}' 'results[0].d' == true
+expect 'eval RepopMe() return {ok=true}' 'results[0].ok' == true
+sleep 4
+expect 'eval return {d=UnitIsDeadOrGhost("player")}' 'results[0].d' == false
+console saveall
+sleep 2
+db "SELECT 'after-hoardmonger', map, ROUND(position_x,2), ROUND(position_y,2), ROUND(position_z,2) FROM characters WHERE name='Rayna'"
+assert-db "SELECT map=2825 AND ABS(position_x-4252.0)<1 AND ABS(position_y+5284.0)<1 FROM characters WHERE name='Rayna'" == 1
