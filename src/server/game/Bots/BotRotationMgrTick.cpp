@@ -701,11 +701,17 @@ namespace
 
     /// Item 1028: the casts a BossAI/WorldBossAI script's EventMap will start within \a horizonMs: each
     /// pending phase-active event of the creature's ScriptName with rows in `bot_boss_event_cast`, one
-    /// prediction per damaging spell. `BossAI::UpdateAI` runs nothing while the boss is casting, so an event
-    /// waits for the cast in progress (\a busyMs) and for the casts of the events due before it. The table's target kind becomes a PredictTarget:
+    /// prediction per cast call (the table's `site`). The alternative spells of one call (a ternary, a
+    /// difficulty or random pick) are cast one at a time, so one of them is kept: the one with a learned
+    /// per-cast damage for (the creature's entry, the spell, the map difficulty), the largest learned total
+    /// when several have one, else the lowest spell id. Only the kept spell holds the boss: `BossAI::UpdateAI`
+    /// runs nothing while the boss is casting, so an event waits for the cast in progress (\a busyMs) and for
+    /// the kept casts of the events due before it. The table's target kind becomes a PredictTarget:
     /// victim, random (split over the members in range), aoe and self (the spell's own area; no area
     /// damage effect, no prediction), spellinfo as `UnitAI::DoCast(spell)` resolves it from the spell's
-    /// AISpellInfo, other is skipped. A positive spell or one with no hit-damage effect or periodic damage aura (a buff, a pure aura) is skipped.
+    /// AISpellInfo, other is skipped. A positive spell is skipped, and so is one with no hit-damage effect,
+    /// no periodic damage aura and no learned per-cast damage (a buff, a pure aura); a learned per-cast
+    /// damage covers a spell whose damage a script casts as a second spell credited to it (a dummy effect).
     void CollectBossEventCasts(Creature* creature, EventMap const& events, uint32 busyMs, uint32 horizonMs,
         std::vector<PredictedCast>& out)
     {
@@ -716,6 +722,7 @@ namespace
         // (`BossAI::UpdateAI` returns while the boss is casting), so each event starts at the later of its own
         // due time and the end of the casts before it.
         uint32 freeAtMs = busyMs;
+        uint8 const difficulty = uint8(creature->GetMap()->GetDifficultyID());
         for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
         {
             if (!events.IsPhaseActive(pending.Phase))
@@ -724,15 +731,38 @@ namespace
             if (!casts)
                 continue;
             uint32 const startMs = std::max<uint32>(uint32(pending.Due.count()), freeAtMs);
+            // One alternative per cast call (site): the learned one with the largest per-cast total, else the
+            // lowest spell id.
+            struct Kept
+            {
+                BotHealPredict::BossCast const* Cast = nullptr;
+                float LearnedTotal = 0.0f;      // 0: no learned per-cast damage
+            };
+            std::vector<Kept> kept;
             for (BotHealPredict::BossCast const& boss : *casts)
             {
+                float total = 0.0f, hits = 0.0f, duration = 0.0f;
+                uint32 learnedCasts = 0;
+                if (!sBotHealPredict->LearnedCast(creature->GetEntry(), boss.SpellId, difficulty, total, hits, duration, learnedCasts))
+                    total = 0.0f;
+                total = std::max(0.0f, total);
+                auto const site = std::find_if(kept.begin(), kept.end(), [&boss](Kept const& k) { return k.Cast->Site == boss.Site; });
+                if (site == kept.end())
+                    kept.push_back({ &boss, total });
+                else if (total > site->LearnedTotal || (total == site->LearnedTotal && boss.SpellId < site->Cast->SpellId))
+                    *site = { &boss, total };
+            }
+            for (Kept const& keep : kept)
+            {
+                BotHealPredict::BossCast const& boss = *keep.Cast;
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(boss.SpellId, creature->GetMap()->GetDifficultyID());
                 if (!info)
                     continue;
                 freeAtMs = std::max<uint32>(freeAtMs, startMs + info->CalcCastTime());
-                // Harmful and damaging: a hit-damage effect, or a periodic damage aura (a ground area such as
-                // Rain of Fire included). Buffs (positive spells) and pure auras are skipped.
-                bool damages = false;
+                // Harmful and damaging: a hit-damage effect, a periodic damage aura (a ground area such as
+                // Rain of Fire included), or a learned per-cast damage (a dummy whose script casts the damage
+                // spell credited to it). Buffs (positive spells) and pure auras are skipped.
+                bool damages = keep.LearnedTotal > 0.0f;
                 for (SpellEffectInfo const& effect : info->GetEffects())
                     damages = damages || IsHitDamageEffect(effect)
                         || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE

@@ -139,9 +139,13 @@ public:
     /// Item 1028: `characters.bot_boss_event_cast`, the spells a BossAI/WorldBossAI script casts at one of its
     /// EventMap event ids. `TargetKind` is the table's enum in its order.
     enum class BossTarget : uint8 { Victim = 0, Random, Aoe, Self, SpellInfo, Other };
+    /// One row: the spell, its cast call (\a Site, numbered in source order within the event; the alternative
+    /// spells of one call - a ternary, a difficulty or random pick - share it and only one of them is cast)
+    /// and how that call picks its target.
     struct BossCast
     {
         uint32 SpellId;
+        uint8 Site;
         BossTarget Target;
     };
     /// Read the table (boot); logs the row count.
