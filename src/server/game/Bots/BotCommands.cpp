@@ -2270,7 +2270,10 @@ public:
         }
 
         if (StringEqualI(subcommand, "reload"))
+        {
             sBotDungeonMgr->LoadNavLinks(true);
+            sBotDungeonMgr->LoadDungeonGates(true);
+        }
 
         std::vector<uint32> const maps = sBotDungeonMgr->GetNavLinkMaps();
         if (maps.empty())
@@ -2289,6 +2292,11 @@ public:
                     link.Id, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz,
                     link.Radius, link.Bidirectional ? "bidirectional" : "one-way", link.Kind.c_str());
         }
+
+        for (uint32 const mapId : sBotDungeonMgr->GetGateMaps())
+            for (BotDungeonMgr::DungeonGate const& gate : sBotDungeonMgr->CopyDungeonGates(mapId))
+                handler->PSendSysMessage("Map %u: gate of boss %u, world state %u >= %d, %u spawn entr(ies).",
+                    mapId, gate.BossEntry, gate.WsId, gate.WsValue, uint32(gate.Uses.size()));
 
         return true;
     }

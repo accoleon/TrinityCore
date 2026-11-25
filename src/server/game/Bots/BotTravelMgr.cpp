@@ -2144,8 +2144,70 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             }
             return enterAreaTrigger(pick);
         }
-        case 4:     // gossip option of a creature
+        case 4:     // gossip option of a creature, or (item 1221) of a gameobject
         {
+            // The one gossip exchange both targets share: open the menu the way a client's right-click does (the caller has
+            // already sent the hello), pick the option by its OrderIndex and select it with the target's own guid.
+            auto chooseGossip = [&](ObjectGuid unit, std::string const& label) -> HopOutcome
+            {
+                GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
+                uint32 const menuId = menu.GetMenuId();
+                GossipMenuItem const* pick = nullptr;
+                for (GossipMenuItem const& item : menu.GetMenuItems())
+                    if (menuId == hop.GossipMenuId && item.OrderIndex == hop.GossipOptionId)
+                        pick = &item;
+                if (!pick)
+                {
+                    uint32 const offered = uint32(menu.GetMenuItems().size());
+                    bot->PlayerTalkClass->SendCloseGossip();
+                    return fail(HopFailReason::NoGossipOption, label + " offers menu "
+                        + std::to_string(menuId) + " (" + std::to_string(offered) + " option(s)), not menu " + std::to_string(hop.GossipMenuId)
+                        + " option " + std::to_string(hop.GossipOptionId));
+                }
+                std::string const text = pick->OptionText;
+                WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+                select.GossipUnit = unit;
+                select.GossipOptionID = pick->GossipOptionID;
+                select.GossipID = int32(menuId);
+                bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+                summary = "chose gossip menu " + std::to_string(menuId) + " option " + std::to_string(hop.GossipOptionId) + " '" + text + "' of " + label;
+                return HopOutcome::Executed;
+            };
+
+            if (hop.RefType == 2)
+            {
+                // Item 1221: a gameobject's gossip (the Den of Nalorakk Ethereal Pyre). The spawned object nearest the hop's
+                // source; the bot walks into use range of it, `Use` opens its gossip menu, the option is selected by the
+                // gameobject's guid.
+                GameObject* go = nullptr;
+                float best = 0.0f;
+                std::list<GameObject*> found;
+                bot->GetGameObjectListWithEntryInGrid(found, hop.RefId, PORTAL_SEARCH_RANGE_YD);
+                for (GameObject* candidate : found)
+                {
+                    if (!candidate || !candidate->isSpawned() || !candidate->InSamePhase(bot))
+                        continue;
+                    float const d = candidate->GetDistance(hop.Src);
+                    if (!go || d < best)
+                    {
+                        go = candidate;
+                        best = d;
+                    }
+                }
+                if (!go)
+                {
+                    if (!InReach(bot, hop.Src, HOP_NEAR_SOURCE_YD, hop.HasSrcZ))
+                        return walk(hop.Src, HOP_NEAR_SOURCE_YD);
+                    return fail(HopFailReason::NoSpawnedObject, "no spawned gameobject " + std::to_string(hop.RefId) + " near the hop source");
+                }
+                if (HorizontalDistance(bot, go->GetPosition()) > PORTAL_USE_RANGE_YD)
+                    return walk(here(go->GetPosition()), PORTAL_USE_RANGE_YD);
+                if (!prepareAction("gameobject gossip"))
+                    return HopOutcome::Failed;
+                go->Use(bot);
+                return chooseGossip(go->GetGUID(), "gameobject " + std::to_string(hop.RefId) + " '" + go->GetName() + "'");
+            }
+
             HopOutcome out = HopOutcome::Failed;
             Creature* target = reachCreature(out);
             if (!target)
@@ -2155,29 +2217,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
             hello.Unit = target->GetGUID();
             bot->GetSession()->HandleGossipHelloOpcode(hello);
-            GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
-            uint32 const menuId = menu.GetMenuId();
-            GossipMenuItem const* pick = nullptr;
-            for (GossipMenuItem const& item : menu.GetMenuItems())
-                if (menuId == hop.GossipMenuId && item.OrderIndex == hop.GossipOptionId)
-                    pick = &item;
-            if (!pick)
-            {
-                uint32 const offered = uint32(menu.GetMenuItems().size());
-                bot->PlayerTalkClass->SendCloseGossip();
-                return fail(HopFailReason::NoGossipOption, "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' offers menu "
-                    + std::to_string(menuId) + " (" + std::to_string(offered) + " option(s)), not menu " + std::to_string(hop.GossipMenuId)
-                    + " option " + std::to_string(hop.GossipOptionId));
-            }
-            std::string const text = pick->OptionText;
-            WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
-            select.GossipUnit = target->GetGUID();
-            select.GossipOptionID = pick->GossipOptionID;
-            select.GossipID = int32(menuId);
-            bot->GetSession()->HandleGossipSelectOptionOpcode(select);
-            summary = "chose gossip menu " + std::to_string(menuId) + " option " + std::to_string(hop.GossipOptionId) + " '" + text + "' of creature "
-                + std::to_string(hop.RefId) + " '" + target->GetName() + "'";
-            return HopOutcome::Executed;
+            return chooseGossip(target->GetGUID(), "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "'");
         }
         case 11:    // flight from a flight master
         {

@@ -258,7 +258,39 @@ public:
         float Radius = 0.0f;
         bool Bidirectional = false;
         std::string Kind;
+        /// Item 1221: kind `use` - the object the crossing uses near mouth A (`UseType` 1 gameobject, 2 creature, 0 =
+        /// a physical link), with the gossip option to choose when `HasGossip`.
+        uint8 UseType = 0;
+        uint32 UseEntry = 0;
+        bool HasGossip = false;
+        uint32 GossipMenu = 0;
+        uint32 GossipOption = 0;
     };
+
+    /// Item 1221: one `characters.bot_dungeon_gate` boss - the objects the party uses before the boss's guide step
+    /// runs, and the world state that says the gate is done (`WsId` >= `WsValue`).
+    struct GateUse
+    {
+        uint8 UseType = 0;          // 1 gameobject, 2 creature
+        uint32 Entry = 0;
+        bool HasGossip = false;
+        uint32 GossipMenu = 0;
+        uint32 GossipOption = 0;
+    };
+    struct DungeonGate
+    {
+        uint32 MapId = 0;
+        uint32 BossEntry = 0;
+        uint32 WsId = 0;
+        int32 WsValue = 0;
+        std::vector<GateUse> Uses;
+    };
+
+    /// (Re)load `characters.bot_dungeon_gate`; at world init and by `.bots navlinks reload`. Swapped whole.
+    void LoadDungeonGates(bool reload = false);
+    /// The gates of \a mapId (for `.bots navlinks list`).
+    std::vector<DungeonGate> CopyDungeonGates(uint32 mapId) const;
+    std::vector<uint32> GetGateMaps() const;
 
     /// (Re)load `characters.bot_nav_link` (`verified = 1` only). Called once at
     /// world init (`BotMgr::Initialize`, beside the other managers' loads) and
@@ -328,6 +360,17 @@ private:
         float Nx = 0.0f;
         float Ny = 0.0f;
         float Nz = 0.0f;
+        // Item 1221: a `use` hop (UseType != 0): the bot uses the object near mouth A (Nx, Ny, Nz), then waits (no spline)
+        // until the server's script puts it at the far mouth (Tx, Ty, Tz) or UntilMs.
+        uint8 UseType = 0;
+        uint32 UseEntry = 0;
+        bool HasGossip = false;
+        uint32 GossipMenu = 0;
+        uint32 GossipOption = 0;
+        bool Used = false;
+        uint32 NextTryMs = 0;
+        std::string LastSummary;
+        std::string LastFail;
     };
 
     /// One dungeon run: the group, the puller, the pack being fought and the
@@ -623,6 +666,23 @@ private:
         /// Creature entries the run has killed, so a `kill` step the guide names
         /// is recognised as done.
         std::set<uint32> GuideKilled;
+        /// Item 1221: the dungeon gate in progress (`bot_dungeon_gate`): the spawns of the gate's entries on the map
+        /// (built once), the ones used or given up (key = type << 56 | spawn id), the chosen one, the gate bosses whose
+        /// done row is written, and the use in flight.
+        struct GateSpawn { uint64 Key = 0; uint8 Type = 0; uint32 Entry = 0; uint32 UseIdx = 0; float X = 0, Y = 0, Z = 0; };
+        std::vector<GateSpawn> GateSpawns;
+        uint32 GateBuiltBoss = 0;
+        std::set<uint64> GateUsed;
+        std::map<uint64, uint32> GateFails;
+        std::set<uint32> GateDoneLogged;
+        std::set<uint32> GateGaveUp;
+        uint64 GateCur = 0;
+        uint32 GateStartMs = 0;
+        uint32 GateSettleMs = 0;
+        uint32 GateTryMs = 0;
+        uint32 GateMoveMs = 0;
+        uint32 GateUses = 0;
+        bool GateHeld = false;
         /// The order the three give-up clocks below belong to; they reset when
         /// the run starts acting on a new one. `GuideStepMs` is when the run
         /// began acting on the order's step, `GuideProgressMs` when the walk to
@@ -1024,6 +1084,20 @@ private:
     /// which case the tick's pull is skipped.
     bool WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now, bool movementOverridden);
 
+    /// Item 1221: the dungeon gate holding \a step (a kill step of a gate's boss) while its world state is short. True
+    /// while the gate is open: \a gate names the chosen spawn. False (with the done / gave-up row written once) when the
+    /// step may proceed.
+    struct GateTarget
+    {
+        DungeonGate Gate;
+        Run::GateSpawn Spawn;
+        bool Arrived = false;
+    };
+    bool GateEval(Player* bot, Run& run, BotGuideStep const& step, uint32 now, GateTarget& out);
+    /// One tick of the gate: the puller marches to the chosen spawn (nav links, near-mouth approach), then the member
+    /// nearest it uses it through `BotTravelMgr::ExecutePlanHop`. Always true while the gate is open.
+    bool GateAct(Player* bot, Run& run, GateTarget const& gate, uint32 now, bool movementOverridden);
+
     /// The step's point is on this instance map and the puller is still beyond
     /// its arrive radius - the walk `WalkToGuideStep` would make this tick
     /// (roadmap item 1026: what the walk's clear-the-way pick is asked for).
@@ -1353,6 +1427,8 @@ private:
     /// The authored traversal links of every map that has `verified = 1` rows in
     /// `characters.bot_nav_link` (map id -> its links). Swapped whole on reload.
     std::map<uint32, std::vector<NavLink>> _navLinks;
+    /// Item 1221: the dungeon gates by map; swapped whole on reload, under `_navMutex`.
+    std::map<uint32, std::vector<DungeonGate>> _gates;
     /// The nav-link hops in flight, by bot guid, and each bot's per-(bot, link)
     /// cooldown (link id -> the ms it may next be used). Both erased in `StopBot`.
     std::map<ObjectGuid, NavHop> _navHops;   // bot-state: teardown BotDungeonMgr::ClearNavState
