@@ -1,0 +1,31 @@
+# Server.log excerpts (archived files, md5 in RAW-WINDOWS.md)
+## Server.log.2026-11-25_05-18-11
+DEBUGLFGDungeons 3051 (Den of Nalorakk) has no FinalEncounterID: its final encounter is the journal's last boss, DungeonEncounter 3209
+## Server.log.2026-11-25_05-31-16
+DEBUGGroup: Party-0-000000000002, Player: Player-1-00000054 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000002, Player: Player-1-00000055 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000002, Player: Player-1-00000056 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000002, Player: Player-1-00000057 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000002, Player: Player-1-00000058 dungeon 3051 is not random or seasonal
+INFO LFG group Party-0-000000000002 made for dungeon 3051 (Den of Nalorakk): 5 members, raid no, raid difficulty 14, dungeon difficulty 1, 5 to teleport.
+INFO LFG group Party-0-000000000003 made for dungeon 3051 (Den of Nalorakk): 5 members, raid no, raid difficulty 14, dungeon difficulty 1, 5 to teleport.
+## Server.log.2026-11-25_05-41-25
+## Server.log.2026-11-25_05-48-53
+DEBUGGroup: Party-0-000000000006, Player: Player-1-00000054 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000006, Player: Player-1-00000056 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000006, Player: Player-1-00000057 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000006, Player: Player-1-00000058 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000006, Player: Player-1-00000060 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000007, Player: Player-1-00000055 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000007, Player: Player-1-0000005F dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000007, Player: Player-1-00000061 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000007, Player: Player-1-00000062 dungeon 3051 is not random or seasonal
+DEBUGGroup: Party-0-000000000007, Player: Player-1-00000063 dungeon 3051 is not random or seasonal
+INFO LFG group Party-0-000000000006 made for dungeon 3051 (Den of Nalorakk): 5 members, raid no, raid difficulty 14, dungeon difficulty 1, 5 to teleport.
+INFO LFG group Party-0-000000000007 made for dungeon 3051 (Den of Nalorakk): 5 members, raid no, raid difficulty 14, dungeon difficulty 1, 5 to teleport.
+INFO LFG group Party-0-000000000008 made for dungeon 3051 (Den of Nalorakk): 5 members, raid no, raid difficulty 14, dungeon difficulty 1, 5 to teleport.
+INFO LFG group Party-0-000000000009 made for dungeon 3051 (Den of Nalorakk): 5 members, raid no, raid difficulty 14, dungeon difficulty 1, 5 to teleport.
+## Server.log.2026-11-25_after-rebuild
+DEBUGLFGDungeons 3051 (Den of Nalorakk) has no FinalEncounterID: its final encounter is the journal's last boss, DungeonEncounter 3209
+## Server.log.2026-11-25_after-rebuild: fallback rows resolved
+207
