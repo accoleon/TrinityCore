@@ -16,6 +16,7 @@
  */
 
 #include "MotionMaster.h"
+#include "BotEventLog.h"
 #include "Creature.h"
 #include "CreatureAISelector.h"
 #include "DB2Stores.h"
@@ -28,6 +29,7 @@
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Player.h"
+#include "WorldSession.h"
 #include "ScriptSystem.h"
 #include "Types.h"
 #include <boost/container/static_vector.hpp>
@@ -800,12 +802,13 @@ int32 MotionMaster::MoveCharge(PathGenerator const& path, Optional<float> speed 
     return init.Launch();
 }
 
-void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, float speedZ, float angle /*= M_PI*/, Movement::SpellEffectExtraData const* spellEffectExtraData /*= nullptr*/)
+void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, float speedZ, float angle /*= M_PI*/, Movement::SpellEffectExtraData const* spellEffectExtraData /*= nullptr*/, uint32 spellId /*= 0*/)
 {
     if (std::abs(speedXY) < 0.01f && std::abs(speedZ) < 0.01f)
         return;
 
     Position dest = _owner->GetPosition();
+    Position const start = dest;
     float o = (dest == origin ? 0.0f : _owner->GetRelativeAngle(origin)) + angle;
     if (speedXY < 0)
     {
@@ -835,6 +838,20 @@ void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, floa
         // sniffs confirmed that it is always 0.5, no matter what the max height is
         path.push_back(PositionToVector3(dest.GetPositionWithOffset({ 0.0f, 0.0f, 0.5f })));
         path.push_back(PositionToVector3(dest));
+    }
+
+    if (Player* bot = _owner->ToPlayer(); bot && bot->GetSession()->IsBotSession())
+    {
+        // One row per bot knockback: the spell (0 = a script's own call), the origin, the speeds and the flight's ends.
+        BotEvent("Combat", "knockback", "started").Bot(bot).UInt("spell", spellId)
+            .Real("origin_x", origin.GetPositionX()).Real("origin_y", origin.GetPositionY()).Real("origin_z", origin.GetPositionZ())
+            .Real("speed_xy", speedXY).Real("speed_z", speedZ)
+            .Real("from_x", start.GetPositionX()).Real("from_y", start.GetPositionY()).Real("from_z", start.GetPositionZ())
+            .Real("to_x", dest.GetPositionX()).Real("to_y", dest.GetPositionY()).Real("to_z", dest.GetPositionZ()).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' knockback spell {} origin ({:.1f}, {:.1f}, {:.1f}) speedXY {:.2f} speedZ {:.2f} from ({:.2f}, {:.2f}, {:.2f}) to ({:.2f}, {:.2f}, {:.2f}) dist {:.2f}",
+            bot->GetName(), spellId, origin.GetPositionX(), origin.GetPositionY(), origin.GetPositionZ(), speedXY, speedZ,
+            start.GetPositionX(), start.GetPositionY(), start.GetPositionZ(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
+            start.GetExactDist2d(dest));
     }
 
     std::function<void(Movement::MoveSplineInit&)> initializer = [=, effect = (spellEffectExtraData ? Optional<Movement::SpellEffectExtraData>(*spellEffectExtraData) : Optional<Movement::SpellEffectExtraData>())](Movement::MoveSplineInit& init)

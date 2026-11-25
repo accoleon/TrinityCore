@@ -12947,7 +12947,7 @@ void Unit::SendMoveKnockBack(Player* player, float speedXY, float speedZ, float 
     player->GetSession()->SendPacket(moveKnockBack.Write());
 }
 
-void Unit::KnockbackFrom(Position const& origin, float speedXY, float speedZ, float angle /*= M_PI*/, Movement::SpellEffectExtraData const* spellEffectExtraData /*= nullptr*/)
+void Unit::KnockbackFrom(Position const& origin, float speedXY, float speedZ, float angle /*= M_PI*/, Movement::SpellEffectExtraData const* spellEffectExtraData /*= nullptr*/, uint32 spellId /*= 0*/)
 {
     Player* player = ToPlayer();
     if (!player)
@@ -12960,8 +12960,12 @@ void Unit::KnockbackFrom(Position const& origin, float speedXY, float speedZ, fl
         }
     }
 
-    if (!player)
-        GetMotionMaster()->MoveKnockbackFrom(origin, speedXY, speedZ, angle, spellEffectExtraData);
+    // A bot session has no client to fly the arc and acknowledge SMSG_MOVE_KNOCK_BACK, so a knocked-back bot would stay
+    // where it stood: it takes the creature path, a MotionMaster spline (EFFECT_MOTION_TYPE, highest priority) that
+    // supersedes its chase / point movement for the flight. The cast is not stopped: a real client's knockback does
+    // not stop one either, and a cast that cannot run while moving ends through Spell::Update's own movement check.
+    if (!player || (player == this && player->GetSession()->IsBotSession()))
+        GetMotionMaster()->MoveKnockbackFrom(origin, speedXY, speedZ, angle, spellEffectExtraData, spellId);
     else
     {
         float o = (GetPosition() == origin ? GetOrientation() : GetAbsoluteAngle(origin)) + angle;
