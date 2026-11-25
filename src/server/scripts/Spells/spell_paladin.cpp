@@ -1556,7 +1556,8 @@ enum PaladinCrusadeHaste
     SPELL_PALADIN_CRUSADE_HASTE_RADIANT_GLORY_AW = 454351
 };
 
-// A spender made free (Divine Purpose, Empyrean Power, Shining Light) pays 0 Holy Power but counts as its base 3
+// A spender made free (Divine Purpose, Empyrean Power, Shining Light) pays 0 Holy Power but counts as its base 3; a Hammer of
+// Light made free by Light's Deliverance 433732 alone counts 0 (SimulationCraft holy_power_consumer_t: num_hopo_spent)
 static constexpr int32 CRUSADE_FREE_SPENDER_HOLY_POWER = 3;
 
 static AuraEffect* GetCrusadeWingsHasteEffect(Unit const* unit)
@@ -1639,7 +1640,8 @@ class spell_pal_avenging_wrath_crusade_haste : public AuraScript
 
 // 1253598 - Crusade
 // Procs on every successful cast (DB2 ProcTypeMask2 PROC_FLAG_2_CAST_SUCCESSFUL); acts on a cast with a Holy Power cost while the
-// owner has Avenging Wrath 31884 or 454351. The Holy Power spent is what the spender paid, or 3 for a spender made free.
+// owner has Avenging Wrath 31884 or 454351. The Holy Power spent is what the spender paid, 3 for a spender made free, 0 for a
+// Hammer of Light made free by Light's Deliverance.
 class spell_pal_crusade_haste : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -1661,12 +1663,30 @@ class spell_pal_crusade_haste : public AuraScript
         if (!cost || *cost < 0)
             return {};
 
-        return *cost > 0 ? *cost : CRUSADE_FREE_SPENDER_HOLY_POWER;
+        if (*cost > 0)
+            return *cost;
+
+        return IsLightsDeliveranceFree(procSpell) ? 0 : CRUSADE_FREE_SPENDER_HOLY_POWER;
+    }
+
+    // The cost modifiers that applied to the cast are in Spell::m_appliedMods (Player::ApplyModToSpell from CalcPowerCost); the
+    // 433732 aura may already be gone from the owner, its charge dropped in this same cast-phase proc pass
+    static bool IsLightsDeliveranceFree(Spell const* procSpell)
+    {
+        bool lightsDeliverance = false;
+        for (Aura const* mod : procSpell->m_appliedMods)
+        {
+            if (mod->GetId() == SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED)
+                return false;
+            if (mod->GetId() == SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE)
+                lightsDeliverance = true;
+        }
+        return lightsDeliverance;
     }
 
     bool CheckEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
-        return HolyPowerSpent(eventInfo) && GetCrusadeWingsHasteEffect(GetTarget());
+        return HolyPowerSpent(eventInfo).has_value() && GetCrusadeWingsHasteEffect(GetTarget());
     }
 
     void HandleEffectProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
@@ -1678,6 +1698,7 @@ class spell_pal_crusade_haste : public AuraScript
             return;
 
         bool const free = eventInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_HOLY_POWER).value_or(0) == 0;
+        bool const lightsDeliverance = free && *spent == 0;
         int32 const cap = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmountAsInt() : 0;
         int32 const before = haste->GetAmountAsInt();
         int32 const after = std::min(before + aurEff->GetAmountAsInt() * *spent, std::max(cap, before));
@@ -1687,7 +1708,7 @@ class spell_pal_crusade_haste : public AuraScript
             haste->ChangeAmount(after);
 
         TC_LOG_INFO("spells.paladin", "Crusade 1253598: {} wings {} spell {} spent {}{} haste effect {} -> {} (cap {}) ModHaste {:.4f} -> {:.4f} haste {:.2f}% -> {:.2f}%",
-            target->GetName(), haste->GetId(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, *spent, free ? " (free)" : "",
+            target->GetName(), haste->GetId(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, *spent, lightsDeliverance ? " (free, Light's Deliverance)" : free ? " (free)" : "",
             before, haste->GetAmountAsInt(), cap, modHasteBefore, float(target->m_unitData->ModHaste), hastePctBefore, CrusadeHastePct(target));
     }
 
