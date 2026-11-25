@@ -1648,43 +1648,46 @@ class spell_pal_crusade_haste : public AuraScript
             && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
-    bool CheckEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    // Holy Power the cast spent: absent for a spell without a Holy Power cost (Hammer of Light's cleave); a cost present but 0 is a
+    // spender made free. Read from the event in both hooks: a cast triggered while another aura's proc runs re-enters
+    // CheckEffectProc for its own event before this aura's OnEffectProc, so a value kept between the two would be the wrong cast's.
+    static Optional<int32> HolyPowerSpent(ProcEventInfo const& eventInfo)
     {
-        _spent = 0;
         Spell const* procSpell = eventInfo.GetProcSpell();
         if (!procSpell)
-            return false;
+            return {};
 
-        // present (possibly 0) when the spell has a Holy Power cost; absent for a spell without one (Hammer of Light's cleave)
         Optional<int32> const cost = procSpell->GetPowerTypeCostAmount(POWER_HOLY_POWER);
         if (!cost || *cost < 0)
-            return false;
+            return {};
 
-        if (!GetCrusadeWingsHasteEffect(GetTarget()))
-            return false;
+        return *cost > 0 ? *cost : CRUSADE_FREE_SPENDER_HOLY_POWER;
+    }
 
-        _spent = *cost > 0 ? *cost : CRUSADE_FREE_SPENDER_HOLY_POWER;
-        return true;
+    bool CheckEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        return HolyPowerSpent(eventInfo) && GetCrusadeWingsHasteEffect(GetTarget());
     }
 
     void HandleEffectProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
     {
         Unit* target = GetTarget();
         AuraEffect* haste = GetCrusadeWingsHasteEffect(target);
-        if (!haste)
+        Optional<int32> const spent = HolyPowerSpent(eventInfo);
+        if (!haste || !spent)
             return;
 
+        bool const free = eventInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_HOLY_POWER).value_or(0) == 0;
         int32 const cap = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmountAsInt() : 0;
         int32 const before = haste->GetAmountAsInt();
-        int32 const after = std::min(before + aurEff->GetAmountAsInt() * _spent, std::max(cap, before));
+        int32 const after = std::min(before + aurEff->GetAmountAsInt() * *spent, std::max(cap, before));
         float const modHasteBefore = target->m_unitData->ModHaste;
         float const hastePctBefore = CrusadeHastePct(target);
         if (after != before)
             haste->ChangeAmount(after);
 
         TC_LOG_INFO("spells.paladin", "Crusade 1253598: {} wings {} spell {} spent {}{} haste effect {} -> {} (cap {}) ModHaste {:.4f} -> {:.4f} haste {:.2f}% -> {:.2f}%",
-            target->GetName(), haste->GetId(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, _spent,
-            eventInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_HOLY_POWER).value_or(0) == 0 ? " (free)" : "",
+            target->GetName(), haste->GetId(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, *spent, free ? " (free)" : "",
             before, haste->GetAmountAsInt(), cap, modHasteBefore, float(target->m_unitData->ModHaste), hastePctBefore, CrusadeHastePct(target));
     }
 
@@ -1693,8 +1696,6 @@ class spell_pal_crusade_haste : public AuraScript
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_crusade_haste::CheckEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_pal_crusade_haste::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
-
-    int32 _spent = 0;
 };
 
 // 31884 - Avenging Wrath, 231895 - Crusade, 454351 / 454373 - Avenging Wrath / Crusade (Radiant Glory)
