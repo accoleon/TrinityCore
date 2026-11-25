@@ -1,0 +1,9 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_24_08_world
+PASS  3  db  9 == 9  SELECT COUNT(*) FROM world_state WHERE ID IN (27090,29709,27
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM world_state WHERE ID IN (30166,23325)
+PASS  6  db  5 == 5  SELECT COUNT(*) FROM characters c JOIN group_member m ON m.m
+PASS  8  db  5 == 5  SELECT COUNT(*) FROM characters c JOIN group_member m ON m.m
+PASS  10  log  1 >= 1  LFG group Party-0-[0-9]+ made for dungeon 3051 \(Den of Nalo
+PASS  11  db  5 == 5  SELECT COUNT(*) FROM characters c JOIN group_member m ON m.m
+PASS  12  log  0 == 0  TRANSFER_ABORT_DIFFICULTY
+check: 8 passed, 0 failed
