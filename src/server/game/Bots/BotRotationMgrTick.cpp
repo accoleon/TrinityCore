@@ -709,9 +709,10 @@ namespace
     /// the kept casts of the events due before it. The table's target kind becomes a PredictTarget:
     /// victim, random (split over the members in range), aoe and self (the spell's own area; no area
     /// damage effect, no prediction), spellinfo as `UnitAI::DoCast(spell)` resolves it from the spell's
-    /// AISpellInfo, other is skipped. A positive spell is skipped, and so is one with no hit-damage effect,
-    /// no periodic damage aura and no learned per-cast damage (a buff, a pure aura); a learned per-cast
-    /// damage covers a spell whose damage a script casts as a second spell credited to it (a dummy effect).
+    /// AISpellInfo, other is skipped. A spell with a learned per-cast damage on a player is predicted; else
+    /// a positive spell or one with no hit-damage effect or periodic damage aura (a buff, a pure aura) is
+    /// skipped. The learned damage covers a dummy spell whose script casts the damage as a second spell
+    /// credited to it, which SpellInfo reads as positive (Echoing Maul 1242860).
     void CollectBossEventCasts(Creature* creature, EventMap const& events, uint32 busyMs, uint32 horizonMs,
         std::vector<PredictedCast>& out)
     {
@@ -759,15 +760,17 @@ namespace
                 if (!info)
                     continue;
                 freeAtMs = std::max<uint32>(freeAtMs, startMs + info->CalcCastTime());
-                // Harmful and damaging: a hit-damage effect, a periodic damage aura (a ground area such as
-                // Rain of Fire included), or a learned per-cast damage (a dummy whose script casts the damage
-                // spell credited to it). Buffs (positive spells) and pure auras are skipped.
-                bool damages = keep.LearnedTotal > 0.0f;
+                // Harmful and damaging: a hit-damage effect or a periodic damage aura (a ground area such as Rain
+                // of Fire included) on a spell that is not positive. Buffs (positive spells) and pure auras are
+                // skipped. A learned per-cast damage on a player is damaging whatever SpellInfo's positivity says:
+                // a dummy with no target (Echoing Maul 1242860) reads as positive, and its script casts the damage
+                // spell credited to it.
+                bool damages = false;
                 for (SpellEffectInfo const& effect : info->GetEffects())
                     damages = damages || IsHitDamageEffect(effect)
                         || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE
                             || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH));
-                if (!damages || info->IsPositive())
+                if (!(keep.LearnedTotal > 0.0f || (damages && !info->IsPositive())))
                     continue;
                 if (creature->IsSilenced(info->GetSchoolMask()) && info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE)
                     continue;
