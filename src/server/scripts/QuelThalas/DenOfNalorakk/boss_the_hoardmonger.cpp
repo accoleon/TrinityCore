@@ -155,7 +155,7 @@ struct boss_the_hoardmonger : public BossAI
     void CastResourcefulMeasures()
     {
         SpellCastResult result = DoCastSelf(SPELL_RESOURCEFUL_MEASURES);
-        TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts Resourceful Measures (1235072) at pile {} ({}% health): result {}", _lastPileEntry, me->GetHealthPct(), uint32(result));
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts Resourceful Measures (1235072) at pile {} ({}% health): result {}", _lastPileEntry, me->GetHealthPct(), uint32(result));
         if (result == SPELL_CAST_OK)
         {
             _movingToPile = false;
@@ -177,6 +177,18 @@ struct boss_the_hoardmonger : public BossAI
     {
         if (spell->Id == SPELL_RESOURCEFUL_MEASURES)
             ApplyEmpowerment();
+    }
+
+    // Resourceful Measures is interruptible (SpellInterrupts InterruptFlags 41): a kicked cast gives no empowerment, and
+    // the boss, whose movement stopped at the pile, goes back to its target.
+    void OnSpellFailed(SpellInfo const* spell) override
+    {
+        if (spell->Id != SPELL_RESOURCEFUL_MEASURES)
+            return;
+
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger's Resourceful Measures at pile {} was interrupted", _lastPileEntry);
+        if (Unit* victim = me->GetVictim())
+            AttackStart(victim);
     }
 
     // On Normal the newest pile replaces the previous empowerment.
@@ -201,7 +213,7 @@ struct boss_the_hoardmonger : public BossAI
                 break;
         }
 
-        TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger is empowered by pile {}: bellow {}, slam {}", _lastPileEntry, _bellowSpell, _slamSpell);
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger is empowered by pile {}: bellow {}, slam {}", _lastPileEntry, _bellowSpell, _slamSpell);
 
         // The ability this pile replaced comes up 5 s later instead of waiting for the 30 s repeat.
         if (_lastPileEntry == NPC_BONE_PILE)
@@ -228,7 +240,7 @@ struct boss_the_hoardmonger : public BossAI
         if (!best)
             return false;
 
-        TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger walks to pile {} ({} yd) at {}% health", best->GetEntry(), me->GetExactDist(best), me->GetHealthPct());
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger walks to pile {} ({} yd) at {}% health", best->GetEntry(), me->GetExactDist(best), me->GetHealthPct());
         _usedPiles.insert(best->GetEntry());
         _lastPileEntry = best->GetEntry();
         _movingToPile = true;
@@ -273,7 +285,7 @@ struct boss_the_hoardmonger : public BossAI
                 {
                     _energy = 0;
                     me->SetPower(POWER_ENERGY, 0);
-                    TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts Spoiled Supplies (1234233) at 100 energy");
+                    TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts Spoiled Supplies (1234233) at 100 energy");
                     DoCastSelf(SPELL_SPOILED_SUPPLIES);
                 }
                 else
@@ -282,12 +294,12 @@ struct boss_the_hoardmonger : public BossAI
                 break;
             }
             case EVENT_RAVENOUS_BELLOW:
-                TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _bellowSpell == SPELL_RAVENOUS_BELLOW ? "Ravenous Bellow" : "Hearty Bellow", _bellowSpell);
+                TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _bellowSpell == SPELL_RAVENOUS_BELLOW ? "Ravenous Bellow" : "Hearty Bellow", _bellowSpell);
                 DoCastSelf(_bellowSpell);
                 events.Repeat(AbilityRepeat);
                 break;
             case EVENT_EARTHSHATTER_SLAM:
-                TC_LOG_INFO("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _slamSpell == SPELL_EARTHSHATTER_SLAM ? "Earthshatter Slam" : "Bonespike Slam", _slamSpell);
+                TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _slamSpell == SPELL_EARTHSHATTER_SLAM ? "Earthshatter Slam" : "Bonespike Slam", _slamSpell);
                 DoCastVictim(_slamSpell);
                 events.Repeat(AbilityRepeat);
                 break;
@@ -403,7 +415,7 @@ class spell_hoardmonger_bonespike_slam : public SpellScript
     void HandleSpikes(SpellEffIndex /*effIndex*/) const
     {
         Unit* caster = GetCaster();
-        TC_LOG_INFO("spells.cast.hoardmonger", "Bonespike Slam plants Bonespike areatriggers (1235192) along the cone");
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "Bonespike Slam plants Bonespike areatriggers (1235192) along the cone");
         for (float distance : { 5.0f, 8.0f, 12.0f, 16.0f, 20.0f, 26.0f })
         {
             for (float angle : { -0.35f, 0.0f, 0.35f })
@@ -440,7 +452,7 @@ struct at_hoardmonger_rotten_mushroom : AreaTriggerAI
             return;
 
         _consumed = true;
-        TC_LOG_INFO("spells.cast.hoardmonger", "Rotten Mushroom stepped on by {}: Toxic Spores (1234846)", unit->GetName());
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "Rotten Mushroom stepped on by {}: Toxic Spores (1234846)", unit->GetName());
         caster->CastSpell(unit, SPELL_TOXIC_SPORES, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
         DespawnHelper();
         at->Remove();
@@ -452,10 +464,14 @@ struct at_hoardmonger_rotten_mushroom : AreaTriggerAI
             return;
 
         _consumed = true;
-        TC_LOG_INFO("spells.cast.hoardmonger", "Rotten Mushroom bursts: Putrid Burst (1245593)");
         DespawnHelper();
-        if (Unit* caster = at->GetCaster())
-            caster->CastSpell(at->GetPosition(), SPELL_PUTRID_BURST, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        // A mushroom removed with the fight over (the boss dead or evading) does not burst.
+        Unit* caster = at->GetCaster();
+        if (!caster || !caster->IsAlive() || !caster->IsInCombat())
+            return;
+
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "Rotten Mushroom bursts: Putrid Burst (1245593)");
+        caster->CastSpell(at->GetPosition(), SPELL_PUTRID_BURST, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
     }
 
 private:
@@ -482,7 +498,7 @@ struct at_hoardmonger_bonespike : AreaTriggerAI
         if (!caster || unit->HasAura(SPELL_BONESPIKED))
             return;
 
-        TC_LOG_INFO("spells.cast.hoardmonger", "Bonespike entered by {}: Bonespiked (1235405)", unit->GetName());
+        TC_LOG_DEBUG("spells.cast.hoardmonger", "Bonespike entered by {}: Bonespiked (1235405)", unit->GetName());
         caster->CastSpell(unit, SPELL_BONESPIKED, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
     }
 
