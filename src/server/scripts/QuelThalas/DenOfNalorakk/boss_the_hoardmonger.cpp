@@ -83,9 +83,9 @@ struct boss_the_hoardmonger : public BossAI
     void Reset() override
     {
         _Reset();
-        // The spawn is immune to players until its trial opens; that introduction is not scripted, so the
-        // boss can be engaged as soon as it stands in its room.
-        me->SetImmuneToPC(false);
+        // The spawn is immune to players until the six offerings are gathered (instance_den_of_nalorakk.cpp,
+        // 'Offerings Acquired: x/6').
+        me->SetImmuneToPC(instance->GetData(DATA_OFFERINGS_COUNT) < OFFERINGS_REQUIRED);
         me->SetPowerType(POWER_ENERGY);
         me->SetMaxPower(POWER_ENERGY, ENERGY_MAX);
         me->SetPower(POWER_ENERGY, 0);
