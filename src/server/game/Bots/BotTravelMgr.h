@@ -477,7 +477,7 @@ private:
     /// Item 436: guards _mountSpellByBot / _nextMountCheckMs (written from
     /// the map-update threads' bot ticks).
     mutable std::recursive_mutex _stateMutex;
-    // bot-state: teardown BotTravelMgr::StopBot
+    // bot-state: kept _stateMutex the 5-minute router skip list of failed hops (item 748), outlives a step relog and expires by time
     mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms
 
     bool _loaded = false;

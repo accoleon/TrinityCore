@@ -1690,15 +1690,16 @@ void BotTravelMgr::StopBot(ObjectGuid guid)
     _nextMountCheckMs.erase(guid);
     _flightByBot.erase(guid);
     _shortLegByBot.erase(guid);
-    _badHops.erase(guid);
+    // `_badHops` is kept: a hop that failed for this bot stays skipped for its 5 minutes across a step relog, or the
+    // relogged bot plans the same failing hop again.
 }
 
 std::size_t BotTravelMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
-    kept = 0;
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    kept = _badHops.count(guid);
     return _mountSpellByBot.count(guid) + _nextMountCheckMs.count(guid) + _flightByBot.count(guid)
-        + _shortLegByBot.count(guid) + _badHops.count(guid);
+        + _shortLegByBot.count(guid);
 }
 
 #include "GameEventMgr.h"

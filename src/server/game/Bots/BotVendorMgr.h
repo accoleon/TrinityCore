@@ -144,7 +144,7 @@ private:
     std::unordered_map<uint32, std::vector<Spawn>> _byMap;
     mutable std::mutex _stateMutex; // guards _state and _visits (map-update threads)
     std::unordered_map<ObjectGuid, BotState> _state;   // bot-state: teardown BotVendorMgr::StopBot
-    std::unordered_map<ObjectGuid, std::unordered_map<ObjectGuid::LowType, Visit>> _visits;   // bot-state: teardown BotVendorMgr::StopBot
+    std::unordered_map<ObjectGuid, std::unordered_map<ObjectGuid::LowType, Visit>> _visits;   // bot-state: kept _stateMutex the 10-minute revisit guard (an unreachable vendor), outlives a step relog and expires by time
 };
 
 #define sBotVendorMgr BotVendorMgr::instance()
