@@ -1,0 +1,61 @@
+# Boot 5, party Nb at Nalorakk 246404. Echoing Maul 1242860: boss_event and cast_bar timeline entries (added/removed), the hits
+# (Combat.damage.taken 1242887 from 246404, every victim), and the healer Nbheal's (guid 101) heal casts and death.
+id|utc|what|guid|state|source|event|due_ms|land_ms|original|absorbed|spell|heal_target|targets
+58193|18:38:37.742|Combat.heal.cast|101||||||||17|Nbtank|
+58222|18:38:39.305|Combat.timeline.entry||added|boss_event|2|1952|5952|||1242860||Nbtank share 1.00 impact_ms 5952 hit 0 total 37129 hits 1.0 duration_ms 0 learned_cast
+58275|18:38:41.315|Combat.timeline.entry||added|cast_bar|0|0|3948|||1242860||Nbtank share 1.00 impact_ms 3948 hit 0 total 37129 hits 1.0 duration_ms 0 learned_cast
+58276|18:38:41.315|Combat.timeline.entry||removed|boss_event|2|144|4144|||1242860||Nbtank share 1.00 impact_ms 4144 hit 0 total 37129 hits 1.0 duration_ms 0 learned_cast
+58351|18:38:44.336|Combat.timeline.entry||added|boss_event|2|1921|5921|||1242860||Nbtank share 1.00 impact_ms 5921 hit 0 total 37129 hits 1.0 duration_ms 0 learned_cast
+58358|18:38:45.262|Combat.damage.taken|107||Nalorakk||||39434|0|1242887||
+58359|18:38:45.262|Combat.damage.taken|105||Nalorakk||||38392|0|1242887||
+58360|18:38:45.262|Combat.damage.taken|103||Nalorakk||||37359|0|1242887||
+58361|18:38:45.262|Combat.damage.taken|101||Nalorakk||||40715|0|1242887||
+58364|18:38:45.343|Combat.timeline.entry||removed|cast_bar|0|0|122|||1242860||Nbmagea share 1.00 impact_ms 122 hit 0 total 37129 hits 1.0 duration_ms 0 learned_cast
+58365|18:38:45.343|Combat.timeline.entry||removed|boss_event|2|1116|5116|||1242860||Nbmagea share 1.00 impact_ms 5116 hit 0 total 37129 hits 1.0 duration_ms 0 learned_cast
+58387|18:38:45.981|Combat.heal.cast|101||||||||33206|Nbheal|
+58393|18:38:46.180|Combat.heal.cast|101||||||||2061|Nbheal|
+58791|18:38:55.262|Combat.death.died|101||||||||||
+59205|18:39:04.462|Combat.timeline.entry||added|boss_event|2|1943|5943|||1242860||Nbtank share 1.00 impact_ms 5943 hit 0 total 37498 hits 1.0 duration_ms 0 learned_cast
+59330|18:39:06.476|Combat.timeline.entry||added|cast_bar|0|0|3930|||1242860||Nbtank share 1.00 impact_ms 3930 hit 0 total 37498 hits 1.0 duration_ms 0 learned_cast
+59331|18:39:06.476|Combat.timeline.entry||removed|boss_event|2|130|4130|||1242860||Nbtank share 1.00 impact_ms 4130 hit 0 total 37498 hits 1.0 duration_ms 0 learned_cast
+59522|18:39:09.493|Combat.timeline.entry||added|boss_event|2|1911|5911|||1242860||Nbtank share 1.00 impact_ms 5911 hit 0 total 37498 hits 1.0 duration_ms 0 learned_cast
+59540|18:39:10.401|Combat.damage.taken|107||Nalorakk||||51263|0|1242887||
+59541|18:39:10.401|Combat.damage.taken|105||Nalorakk||||52057|0|1242887||
+59542|18:39:10.401|Combat.damage.taken|103||Nalorakk||||51202|0|1242887||
+59543|18:39:10.401|Combat.damage.taken|98||Nalorakk||||42896|0|1242887||
+59557|18:39:10.501|Combat.timeline.entry||removed|cast_bar|0|0|109|||1242860||Nbtank share 1.00 impact_ms 109 hit 0 total 37498 hits 1.0 duration_ms 0 learned_cast
+59622|18:39:11.517|Combat.timeline.entry||added|cast_bar|0|0|3890|||1242860||Nbtank share 1.00 impact_ms 3890 hit 0 total 37498 hits 1.0 duration_ms 0 learned_cast
+59623|18:39:11.517|Combat.timeline.entry||removed|boss_event|2|87|4087|||1242860||Nbtank share 1.00 impact_ms 4087 hit 0 total 37498 hits 1.0 duration_ms 0 learned_cast
+59824|18:39:15.401|Combat.damage.taken|107||Nalorakk||||9141|0|1242887||
+59825|18:39:15.401|Combat.damage.taken|98||Nalorakk||||44065|0|1242887||
+59832|18:39:15.562|Combat.timeline.entry||removed|cast_bar|0|0|47|||1242860||Nbtank share 1.00 impact_ms 47 hit 0 total 39728 hits 1.0 duration_ms 0 learned_cast
+60415|18:39:29.640|Combat.timeline.entry||added|boss_event|2|1905|5905|||1242860||Nbtank share 1.00 impact_ms 5905 hit 0 total 38404 hits 1.0 duration_ms 0 learned_cast
+60493|18:39:31.649|Combat.timeline.entry||added|cast_bar|0|0|3899|||1242860||Nbtank share 1.00 impact_ms 3899 hit 0 total 38404 hits 1.0 duration_ms 0 learned_cast
+60494|18:39:31.649|Combat.timeline.entry||removed|boss_event|2|99|4099|||1242860||Nbtank share 1.00 impact_ms 4099 hit 0 total 38404 hits 1.0 duration_ms 0 learned_cast
+60611|18:39:34.666|Combat.timeline.entry||added|boss_event|2|1879|5879|||1242860||Nbtank share 1.00 impact_ms 5879 hit 0 total 38404 hits 1.0 duration_ms 0 learned_cast
+60660|18:39:35.542|Combat.damage.taken|98||Nalorakk||||41320|0|1242887||
+60661|18:39:35.542|Combat.damage.taken|107||Nalorakk||||53791|0|1242887||
+60668|18:39:35.672|Combat.timeline.entry||removed|cast_bar|0|0|77|||1242860||Nbtank share 1.00 impact_ms 77 hit 0 total 38404 hits 1.0 duration_ms 0 learned_cast
+60715|18:39:36.675|Combat.timeline.entry||added|cast_bar|0|0|3879|||1242860||Nbtank share 1.00 impact_ms 3879 hit 0 total 38404 hits 1.0 duration_ms 0 learned_cast
+60716|18:39:36.675|Combat.timeline.entry||removed|boss_event|2|71|4071|||1242860||Nbtank share 1.00 impact_ms 4071 hit 0 total 38404 hits 1.0 duration_ms 0 learned_cast
+60896|18:39:40.553|Combat.damage.taken|98||Nalorakk||||21263|0|1242887||
+60903|18:39:40.704|Combat.timeline.entry||removed|cast_bar|0|0|51|||1242860||Nbtank share 1.00 impact_ms 51 hit 0 total 39312 hits 1.0 duration_ms 0 learned_cast
+61334|18:39:54.771|Combat.timeline.entry||added|boss_event|2|1894|5894|||1242860||Nbtank share 1.00 impact_ms 5894 hit 0 total 38410 hits 1.0 duration_ms 0 learned_cast
+61376|18:39:56.784|Combat.timeline.entry||added|cast_bar|0|0|3889|||1242860||Nbtank share 1.00 impact_ms 3889 hit 0 total 38410 hits 1.0 duration_ms 0 learned_cast
+61377|18:39:56.784|Combat.timeline.entry||removed|boss_event|2|82|4082|||1242860||Nbtank share 1.00 impact_ms 4082 hit 0 total 38410 hits 1.0 duration_ms 0 learned_cast
+61441|18:39:59.807|Combat.timeline.entry||added|boss_event|2|1859|5859|||1242860||Nbtank share 1.00 impact_ms 5859 hit 0 total 38410 hits 1.0 duration_ms 0 learned_cast
+61470|18:40:00.670|Combat.damage.taken|98||Nalorakk||||39545|0|1242887||
+
+# Server-boot5.log Nalorakk Maul lines
+16172:2026-11-25_18:38:41 INFO [275778] Nalorakk: Echoing Maul 1242860 on Nbtank result 0 energy 16 echoes 0
+16173:2026-11-25_18:38:45 INFO [279787] Nalorakk Creature-0-1-2825-0-246404-0000000009: Echoing Maul lands on Nbmagea, area damage 1242887 result 0
+16175:2026-11-25_18:38:46 INFO [280775] Nalorakk: Echoing Maul 1242860 on Nbmagea result 172 energy 36 echoes 0
+16195:2026-11-25_18:39:06 INFO [300921] Nalorakk: Echoing Maul 1242860 on Nbtank result 0 energy 16 echoes 2
+16201:2026-11-25_18:39:10 INFO [304926] Nalorakk Creature-0-1-2825-0-246404-0000000009: Echoing Maul lands on Nbtank, area damage 1242887 result 0
+16202:2026-11-25_18:39:11 INFO [305923] Nalorakk: Echoing Maul 1242860 on Nbtank result 0 energy 36 echoes 2
+16208:2026-11-25_18:39:15 INFO [309926] Nalorakk Creature-0-1-2825-0-246404-0000000009: Echoing Maul lands on Nbtank, area damage 1242887 result 0
+16224:2026-11-25_18:39:31 INFO [326063] Nalorakk: Echoing Maul 1242860 on Nbtank result 0 energy 16 echoes 2
+16228:2026-11-25_18:39:35 INFO [330067] Nalorakk Creature-0-1-2825-0-246404-0000000009: Echoing Maul lands on Nbtank, area damage 1242887 result 0
+16230:2026-11-25_18:39:36 INFO [331070] Nalorakk: Echoing Maul 1242860 on Nbtank result 0 energy 36 echoes 2
+16239:2026-11-25_18:39:40 INFO [335079] Nalorakk Creature-0-1-2825-0-246404-0000000009: Echoing Maul lands on Nbtank, area damage 1242887 result 0
+16258:2026-11-25_18:39:56 INFO [351189] Nalorakk: Echoing Maul 1242860 on Nbtank result 0 energy 16 echoes 2

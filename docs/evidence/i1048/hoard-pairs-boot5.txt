@@ -1,0 +1,61 @@
+# Boot 5 (binary 01c845bc80, Server.log timestamped UTC), party Hb, The Hoardmonger 241812.
+# python3 docs/evidence/i1048/hoard_pairs.py stacks/evidence-archive-2026-11-25/docs/evidence/i1048/bots-events-boot5.sqlite stacks/evidence-archive-2026-11-25/docs/evidence/i1048/Server-boot5.log '2026-11-25 18:37:17'
+entry_id | entry_utc | event | predicted | rule (last cast, else lowest) | cast (Server.log line) | cast_utc | cast bar | match | note
+58543 | 18:38:49.618 | 2 | 1234681 | 1234681 | 1234681 (line 16178) | 18:38:52 | yes | yes | 
+59564 | 18:39:10.553 | 3 | 1234021 | 1234021 | 1235129 (line 16205) | 18:39:12 | yes | NO | first cast of an alternative the boss had not cast since its last change
+60239 | 18:39:25.672 | 2 | 1234681 | 1234681 | 1234681 (line 16222) | 18:39:28 | yes | yes | 
+61041 | 18:39:46.786 | 3 | 1235129 | 1235129 | 1234021 (line 16247) | 18:39:48 | yes | NO | first cast of an alternative the boss had not cast since its last change
+61196 | 18:39:49.797 | 2 | 1234681 | 1234681 | 1235125 (line 16254) | 18:39:52 | NO (failed) | NO | first cast of an alternative the boss had not cast since its last change
+61758 | 18:40:16.776 | 3 | 1234021 | 1234021 | 1234021 (line 16264) | 18:40:18 | yes | yes | 
+61843 | 18:40:19.796 | 2 | 1234681 | 1234681 | 1235125 (line 16265) | 18:40:22 | yes | NO | first cast of an alternative the boss had not cast since its last change
+62614 | 18:40:57.830 | 3 | 1234021 | 1234021 | 1234021 (line 16273) | 18:40:59 | yes | yes | 
+62709 | 18:41:00.856 | 2 | 1235125 | 1235125 | 1234681 (line 16274) | 18:41:03 | yes | NO | first cast of an alternative the boss had not cast since its last change
+63260 | 18:41:27.826 | 3 | 1234021 | 1234021 | 1234021 (line 16276) | 18:41:29 | NO (failed) | yes | 
+63347 | 18:41:32.461 | 2 | 1234681 | 1234681 | 1234681 (line 16277) | 18:41:33 | yes | yes | 
+63518 | 18:41:57.810 | 3 | 1234021 | 1234021 | 1234021 (line 16284) | 18:41:59 | yes | yes | 
+63534 | 18:42:00.832 | 2 | 1234681 | 1234681 | 1234681 (line 16285) | 18:42:03 | yes | yes | 
+63632 | 18:42:27.806 | 3 | 1234021 | 1234021 | 1234021 (line 16293) | 18:42:29 | yes | yes | 
+63640 | 18:42:30.825 | 2 | 1234681 | 1234681 | 1234681 (line 16294) | 18:42:33 | NO (failed) | yes | 
+63706 | 18:42:57.757 | 3 | 1234021 | 1234021 | 1234021 (line 16296) | 18:42:59 | yes | yes | 
+63722 | 18:43:00.767 | 2 | 1234681 | 1234681 | 1234681 (line 16301) | 18:43:03 | yes | yes | 
+64062 | 18:43:27.737 | 3 | 1234021 | 1234021 | 1234021 (line 16309) | 18:43:29 | yes | yes | 
+64127 | 18:43:30.753 | 2 | 1234681 | 1234681 | 1234681 (line 16310) | 18:43:33 | yes | yes | 
+
+counts: {'match': 14, 'after_change': 5, 'mismatch': 0, 'no_cast': 0}
+predicted == rule on 19 of 19 rows
+
+# Server-boot5.log: every Hoardmonger line from the pull (casts, piles, empowerment)
+16178:2026-11-25_18:38:52 DEBUGThe Hoardmonger casts Ravenous Bellow (1234681)
+16186:2026-11-25_18:39:00 DEBUGThe Hoardmonger walks to pile 244036 (30.086975 yd) at 89.81806% health
+16194:2026-11-25_18:39:06 DEBUGThe Hoardmonger casts Resourceful Measures (1235072) at pile 244036 (86.56267% health): result 0
+16198:2026-11-25_18:39:07 DEBUGThe Hoardmonger is empowered by pile 244036: bellow 1234681, slam 1235129
+16205:2026-11-25_18:39:12 DEBUGThe Hoardmonger casts Bonespike Slam (1235129)
+16222:2026-11-25_18:39:28 DEBUGThe Hoardmonger casts Ravenous Bellow (1234681)
+16223:2026-11-25_18:39:31 DEBUGThe Hoardmonger casts Spoiled Supplies (1234233) at 100 energy
+16233:2026-11-25_18:39:38 DEBUGThe Hoardmonger walks to pile 244041 (52.745308 yd) at 68.534645% health
+16242:2026-11-25_18:39:44 DEBUGThe Hoardmonger casts Resourceful Measures (1235072) at pile 244041 (65.93538% health): result 0
+16245:2026-11-25_18:39:45 DEBUGThe Hoardmonger is empowered by pile 244041: bellow 1235125, slam 1234021
+16247:2026-11-25_18:39:48 DEBUGThe Hoardmonger casts Earthshatter Slam (1234021)
+16254:2026-11-25_18:39:52 DEBUGThe Hoardmonger casts Hearty Bellow (1235125)
+16264:2026-11-25_18:40:18 DEBUGThe Hoardmonger casts Earthshatter Slam (1234021)
+16265:2026-11-25_18:40:22 DEBUGThe Hoardmonger casts Hearty Bellow (1235125)
+16266:2026-11-25_18:40:25 DEBUGThe Hoardmonger casts Spoiled Supplies (1234233) at 100 energy
+16267:2026-11-25_18:40:38 DEBUGThe Hoardmonger walks to pile 244061 (57.85884 yd) at 39.892624% health
+16271:2026-11-25_18:40:49 DEBUGThe Hoardmonger casts Resourceful Measures (1235072) at pile 244061 (35.096554% health): result 0
+16272:2026-11-25_18:40:50 DEBUGThe Hoardmonger is empowered by pile 244061: bellow 1234681, slam 1234021
+16273:2026-11-25_18:40:59 DEBUGThe Hoardmonger casts Earthshatter Slam (1234021)
+16274:2026-11-25_18:41:03 DEBUGThe Hoardmonger casts Ravenous Bellow (1234681)
+16275:2026-11-25_18:41:21 DEBUGThe Hoardmonger casts Spoiled Supplies (1234233) at 100 energy
+16276:2026-11-25_18:41:29 DEBUGThe Hoardmonger casts Earthshatter Slam (1234021)
+16277:2026-11-25_18:41:33 DEBUGThe Hoardmonger casts Ravenous Bellow (1234681)
+16284:2026-11-25_18:41:59 DEBUGThe Hoardmonger casts Earthshatter Slam (1234021)
+16285:2026-11-25_18:42:03 DEBUGThe Hoardmonger casts Ravenous Bellow (1234681)
+16286:2026-11-25_18:42:07 DEBUGThe Hoardmonger casts Spoiled Supplies (1234233) at 100 energy
+16293:2026-11-25_18:42:29 DEBUGThe Hoardmonger casts Earthshatter Slam (1234021)
+16294:2026-11-25_18:42:33 DEBUGThe Hoardmonger casts Ravenous Bellow (1234681)
+16295:2026-11-25_18:42:47 DEBUGThe Hoardmonger casts Spoiled Supplies (1234233) at 100 energy
+16296:2026-11-25_18:42:59 DEBUGThe Hoardmonger casts Earthshatter Slam (1234021)
+16301:2026-11-25_18:43:03 DEBUGThe Hoardmonger casts Ravenous Bellow (1234681)
+16309:2026-11-25_18:43:29 DEBUGThe Hoardmonger casts Earthshatter Slam (1234021)
+16310:2026-11-25_18:43:33 DEBUGThe Hoardmonger casts Ravenous Bellow (1234681)
+16311:2026-11-25_18:43:37 DEBUGThe Hoardmonger casts Spoiled Supplies (1234233) at 100 energy

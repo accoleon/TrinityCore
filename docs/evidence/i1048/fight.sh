@@ -7,6 +7,10 @@ set -- $ALL; T=$1; H=$2; M1=$3; M2=$4; M3=$5
 at() { awk "BEGIN{printf \"%.2f %.2f\", $X-$1, $Y+$2}"; }
 # The bot pool logs idle bots out: log the party in first.
 for b in $ALL; do $C "bots mode $b staged" "bots login $b" >/dev/null; done
+# A questing bot on the Midnight guide fails step 0 (quest 91281 no_starter) and the pool logs it out (step_relog,
+# step_stopped): the GM party has goal none, as item 1219 GM party had.
+(cd /home/accoleon/wowmidnight && tools/observe/observe slice-i1048 wait --online $(echo $ALL | tr " " ",") --timeout 120 >/dev/null)
+for b in $ALL; do $C "bots goal $b none" >/dev/null; done
 (cd /home/accoleon/wowmidnight && tools/observe/observe slice-i1048 wait --online $(echo $ALL | tr ' ' ',') --timeout 120 >/dev/null) || exit 1
 for b in $ALL; do $C "revive $b" "bots set $b hp 100" >/dev/null; done
 for b in $H $M1 $M2 $M3; do $C "bots set $b power 0 1000000" >/dev/null; done

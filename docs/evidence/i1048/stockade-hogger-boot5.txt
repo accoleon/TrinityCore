@@ -1,0 +1,17 @@
+# Boot 5: Stockade, party Su (level 32) - Hogger 46254 Vicious Slice 86604 boss_event entries and the Slice's hits
+id|utc|what|state|source|event|due_ms|kind|outcome|targets
+63872|18:43:19.164|Combat.timeline.entry|added|boss_event|1|4027|||Sutank share 1.00 impact_ms 4027 hit 202 total 459 hits 3.3 duration_ms 6286 learned_hit l
+63951|18:43:22.900|Combat.damage.taken||Hogger|||spell|normal|
+63953|18:43:22.979|Combat.timeline.entry|removed|boss_event|1|127|||Sutank share 1.00 impact_ms 127 hit 202 total 459 hits 3.3 duration_ms 6286 learned_hit le
+63970|18:43:23.180|Combat.timeline.entry|added|boss_event|1|5836|||Sutank share 1.00 impact_ms 5836 hit 212 total 459 hits 3.3 duration_ms 6286 learned_hit l
+64080|18:43:29.013|Combat.damage.taken||Hogger|||spell|normal|
+64081|18:43:29.023|Combat.timeline.entry|removed|boss_event|1|192|||Sutank share 1.00 impact_ms 192 hit 212 total 459 hits 3.3 duration_ms 6286 learned_hit le
+64128|18:43:30.832|Combat.timeline.entry|added|boss_event|1|5980|||Sutank share 1.00 impact_ms 5980 hit 233 total 459 hits 3.3 duration_ms 6286 learned_hit l
+64257|18:43:36.803|Combat.damage.taken||Hogger|||spell|block|
+64313|18:43:40.138|Combat.damage.taken||Hogger|||spell|normal|
+64315|18:43:40.287|Combat.timeline.entry|removed|boss_event|1|60|||Sutank share 1.00 impact_ms 60 hit 233 total 721 hits 3.9 duration_ms 7265 learned_hit lea
+64320|18:43:41.092|Combat.timeline.entry|added|boss_event|1|5875|||Sutank share 1.00 impact_ms 5875 hit 233 total 721 hits 3.9 duration_ms 7265 learned_hit l
+64401|18:43:46.963|Combat.damage.taken||Hogger|||spell|block|
+64402|18:43:47.134|Combat.timeline.entry|removed|boss_event|1|36|||Sutank share 1.00 impact_ms 36 hit 233 total 721 hits 3.9 duration_ms 7265 learned_hit lea
+64418|18:43:47.739|Combat.timeline.entry|added|boss_event|1|5862|||Sutank share 1.00 impact_ms 5862 hit 246 total 721 hits 3.9 duration_ms 7265 learned_hit l
+64504|18:43:53.606|Combat.damage.taken||Hogger|||spell|normal|

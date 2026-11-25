@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Item 1028 regression party (P=St): a Protection Warrior tank and a Discipline Priest at level 20, placed at the Stockade
+# Item 1028 regression party (P=St): a Protection Warrior tank and a Discipline Priest at level 20 (32 on the second run: the level-20 party died to the scaled adds), placed at the Stockade
 # entrance (66, 2, -23) cross-map, then `bots teleport` in-map to Hogger's room (46254 at 158.0, 116.6, -35.1).
 D=$(dirname "$0"); C=$D/con.sh
 T=${P:-St}tank; H=${P:-St}heal
