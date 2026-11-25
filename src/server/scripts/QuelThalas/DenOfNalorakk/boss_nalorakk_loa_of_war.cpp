@@ -293,7 +293,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
         float angle = me->GetAbsoluteAngle(zuljarra);
         for (uint32 i = 0; i < ECHOES_PER_FURY; ++i)
         {
-            float lateral = (float(i) - float(ECHOES_PER_FURY - 1) / 2.0f) * 4.0f;
+            float lateral = (float(i) - float(ECHOES_PER_FURY - 1) / 2.0f) * 8.0f;
             float x = me->GetPositionX() + 5.0f * std::cos(angle) + lateral * std::cos(angle + float(M_PI) / 2.0f);
             float y = me->GetPositionY() + 5.0f * std::sin(angle) + lateral * std::sin(angle + float(M_PI) / 2.0f);
             if (Creature* echo = me->SummonCreature(NPC_ECHO_OF_NALORAKK, x, y, me->GetPositionZ(), angle, TEMPSUMMON_MANUAL_DESPAWN))
