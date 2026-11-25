@@ -1,0 +1,15 @@
+db "SELECT COUNT(*) FROM bot_boss_event_cast" == 2046
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_the_hoardmonger' AND event_id=3 AND site=0" == 2
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_the_hoardmonger' AND event_id=2 AND site=0 AND spell_id IN (1234681,1235125) AND target_kind='self'" == 2
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_the_hoardmonger' AND event_id=3 AND spell_id IN (1234021,1235129) AND target_kind='victim'" == 2
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_the_hoardmonger' AND event_id=1" == 0
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_nalorakk_loa_of_war' AND event_id=2 AND spell_id=1242860 AND target_kind='victim'" == 1
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_nalorakk_loa_of_war' AND event_id=3 AND spell_id=1255385" == 1
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_nalorakk_loa_of_war' AND event_id=1" == 0
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_14_02_characters_bot_boss_event_cast.sql'" == 1
+db "SELECT casts FROM bot_enemy_spell_damage WHERE entry=246404 AND spell_id=1242860 AND difficulty=1" >= 1
+db "SELECT avg_cast_damage > 0 FROM bot_enemy_spell_damage WHERE entry=246404 AND spell_id=1242860 AND difficulty=1" == 1
+db "SELECT casts FROM bot_enemy_spell_damage WHERE entry=246404 AND spell_id=1242887 AND difficulty=1" == 0
+log Bots.log "Bot heal prediction: loaded 2046 boss event cast rows" == 1
+log Server.log "Nalorakk Creature-0-1-2825-0-246404-[0-9A-F]+: Echoing Maul lands on Natank, area damage 1242887 result 0" >= 1
+log Server.log "The Hoardmonger casts (Earthshatter|Bonespike) Slam" >= 2

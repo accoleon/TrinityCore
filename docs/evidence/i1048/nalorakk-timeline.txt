@@ -1,0 +1,55 @@
+# Boot 3 (binary 106ec0337c, started 18:18:12 UTC; GameTime ms 0 = 18:18:12.0 UTC from learn_cast first_ms 22095 <-> damage.taken 18:18:34.068).
+# Nalorakk 246404 / Echo 247301: Combat.timeline.entry (added and removed), Combat.damage.taken of 1242887, Combat.heal.learn_cast of 1242860, 18:18:12-18:19:30 UTC
+id|utc|what|state|caster_entry|entry|spell|source|event|due_ms|land_ms|original|total|first_ms|casts|targets
+28750|18:18:28.197|Combat.timeline.entry|added|246404||1242860|boss_event|2|1874|5874|||||Natank share 1.00 impact_ms 5874 hit 0 total 38405 hits 1.0 duration_ms 0 learned_cast
+28815|18:18:30.205|Combat.timeline.entry|removed|246404||1242860|boss_event|2|67|4067|||||Natank share 1.00 impact_ms 4067 hit 0 total 38405 hits 1.0 duration_ms 0 learned_cast
+28868|18:18:33.222|Combat.timeline.entry|added|246404||1242860|boss_event|2|1850|5850|||||Natank share 1.00 impact_ms 5850 hit 0 total 38405 hits 1.0 duration_ms 0 learned_cast
+28879|18:18:34.068|Combat.damage.taken|||246404|1242887|Nalorakk||||43052||||
+28907|18:18:35.232|Combat.timeline.entry|removed|246404||1242860|boss_event|2|39|4039|||||Natank share 1.00 impact_ms 4039 hit 0 total 38405 hits 1.0 duration_ms 0 learned_cast
+28947|18:18:37.189|Combat.heal.learn_cast|||246404|1242860||||||43052|22095|12|
+28974|18:18:38.248|Combat.timeline.entry|added|246404||1255385|boss_event|3|3823|5823|||||
+28981|18:18:39.072|Combat.damage.taken|||246404|1242887|Nalorakk||||30251||||
+29019|18:18:42.188|Combat.heal.learn_cast|||246404|1242860||||||30251|27099|13|
+29020|18:18:42.197|Combat.timeline.entry|removed|246404||1255385|boss_event|3|75|2075|||||
+29232|18:18:54.486|Combat.timeline.entry|added|246404||1242860|boss_event|2|1845|5845|||||Natank share 1.00 impact_ms 5845 hit 0 total 38135 hits 1.0 duration_ms 0 learned_cast
+29301|18:18:56.501|Combat.timeline.entry|removed|246404||1242860|boss_event|2|33|4033|||||Natank share 1.00 impact_ms 4033 hit 0 total 38135 hits 1.0 duration_ms 0 learned_cast
+29385|18:18:59.517|Combat.timeline.entry|added|246404||1242860|boss_event|2|1814|5814|||||Natank share 1.00 impact_ms 5814 hit 0 total 38135 hits 1.0 duration_ms 0 learned_cast
+29402|18:19:00.325|Combat.timeline.entry|removed|246404||1242860|boss_event|2|1209|5209|||||Natank share 1.00 impact_ms 5209 hit 0 total 38135 hits 1.0 duration_ms 0 learned_cast
+29403|18:19:00.335|Combat.damage.taken|||247301|1242887|Echo of Nalorakk||||37378||||
+29404|18:19:00.335|Combat.damage.taken|||247301|1242887|Echo of Nalorakk||||0||||
+29562|18:19:03.190|Combat.heal.learn_cast|||247301|1242860||||||37378|48362|19|
+29713|18:19:04.337|Combat.timeline.entry|added|246404||1255385|boss_event|3|3994|5994|||||
+29734|18:19:05.331|Combat.damage.taken|||247301|1242887|Echo of Nalorakk||||41622||||
+29735|18:19:05.331|Combat.damage.taken|||247301|1242887|Echo of Nalorakk||||39791||||
+29828|18:19:08.190|Combat.heal.learn_cast|||247301|1242860||||||39791|53358|20|
+29829|18:19:08.190|Combat.heal.learn_cast|||247301|1242860||||||41622|53358|21|
+29831|18:19:08.354|Combat.timeline.entry|removed|246404||1255385|boss_event|3|178|2178|||||
+29981|18:19:19.643|Combat.timeline.entry|added|246404||1242860|boss_event|2|1812|5812|||||Natank share 1.00 impact_ms 5812 hit 0 total 38135 hits 1.0 duration_ms 0 learned_cast
+30008|18:19:21.654|Combat.timeline.entry|removed|246404||1242860|boss_event|2|4|4004|||||Natank share 1.00 impact_ms 4004 hit 0 total 38135 hits 1.0 duration_ms 0 learned_cast
+30045|18:19:24.464|Combat.timeline.entry|added|246404||1242860|boss_event|2|1991|5991|||||Natank share 1.00 impact_ms 5991 hit 0 total 38135 hits 1.0 duration_ms 0 learned_cast
+30073|18:19:25.458|Combat.damage.taken|||247301|1242887|Echo of Nalorakk||||31268||||
+30074|18:19:25.458|Combat.damage.taken|||247301|1242887|Echo of Nalorakk||||42051||||
+30075|18:19:25.458|Combat.damage.taken|||247301|1242887|Echo of Nalorakk||||30807||||
+30076|18:19:25.458|Combat.damage.taken|||247301|1242887|Echo of Nalorakk||||41792||||
+30077|18:19:25.458|Combat.damage.taken|||246404|1242887|Nalorakk||||28648||||
+30078|18:19:25.458|Combat.damage.taken|||246404|1242887|Nalorakk||||41326||||
+30093|18:19:26.476|Combat.timeline.entry|removed|246404||1242860|boss_event|2|180|4180|||||Naheal share 1.00 impact_ms 4180 hit 0 total 38135 hits 1.0 duration_ms 0 learned_cast
+30106|18:19:28.395|Combat.heal.learn_cast|||246404|1242860||||||28648|73485|14|
+30107|18:19:28.395|Combat.heal.learn_cast|||246404|1242860||||||41326|73485|15|
+30108|18:19:28.395|Combat.heal.learn_cast|||247301|1242860||||||30807|73485|22|
+30109|18:19:28.395|Combat.heal.learn_cast|||247301|1242860||||||41792|73485|23|
+30110|18:19:28.395|Combat.heal.learn_cast|||247301|1242860||||||42051|73485|24|
+30148|18:19:29.496|Combat.timeline.entry|added|246404||1255385|boss_event|3|3959|5959|||||
+
+# Before the fix of commit 106ec0337c (boot 2, binary 46a0afef24, 18:14:43-18:18:11): no boss_event entry for 1242860 although the learned row existed (IsPositive skip)
+spell|source|n
+0|melee|1
+1255385|boss_event|4
+
+# Healer Naheal (guid 86) around the first boot-3 Maul (cast start 18:18:30.1, hit 18:18:34.068)
+utc|what|payload
+18:18:29.140|Combat.rotation.cast_verified|{"spell":589,"target_entry":246404,"target":"Nalorakk","hp_from":7563630,"hp_to":7562981,"aura":true,"site":"BotRotationMgrTick.cpp:4741","cast_distance":17.100
+18:18:30.285|Combat.rotation.cast_unverified|{"spell":47540,"site":"BotRotationMgrTick.cpp:4741","why":"no observable effect of its own and no cast id to match its triggered aura","power_before":241065,"ru
+18:18:34.038|Combat.rotation.cast_verified|{"spell":8092,"target_entry":246404,"target":"Nalorakk","hp_from":7523724,"hp_to":7500461,"aura":false,"site":"BotRotationMgrTick.cpp:4741","cast_distance":17.1
+18:18:34.991|Combat.rotation.cast|{"what":"override","spell":17,"cast_id":1253593}
+18:18:34.991|Combat.heal.cast|{"target":"Natank","spell":17,"band_pct":100,"now_pct":65.4129867553711,"projected_pct":59.99237823486328,"net_pct_per_sec":-2.168243169784546,"window_hits":1,"

@@ -1,0 +1,16 @@
+# Item 1028 regression, boot 3: Stockade (map 34) party Sttank (Protection Warrior) + Stheal (Discipline Priest), level 20; Hogger 46254 Vicious Slice 86604
+# boss_event entries for 86604 and the Combat.damage.taken of 86604 (kind spell = the cast's hit; periodic = its bleed)
+id|utc|what|state|source|event|due_ms|kind|outcome|targets
+32774|18:21:55.665|Combat.timeline.entry|added|boss_event|1|3665|||Stheal share 1.00 impact_ms 3665 hit 203 total 315 hits 3.3 duration_ms 6664 learned_hit learned_cas
+32867|18:21:58.992|Combat.damage.taken||Hogger|||spell|normal|
+32873|18:21:59.074|Combat.timeline.entry|removed|boss_event|1|122|||Sttank share 1.00 impact_ms 122 hit 203 total 315 hits 3.3 duration_ms 6664 learned_hit learned_cast
+33012|18:22:03.495|Combat.timeline.entry|added|boss_event|1|5948|||Sttank share 1.00 impact_ms 5948 hit 200 total 315 hits 3.3 duration_ms 6664 learned_hit learned_cas
+33172|18:22:09.434|Combat.damage.taken||Hogger|||spell|normal|
+33173|18:22:09.524|Combat.timeline.entry|removed|boss_event|1|120|||Sttank share 1.00 impact_ms 120 hit 200 total 315 hits 3.3 duration_ms 6664 learned_hit learned_cast
+33325|18:22:14.753|Combat.timeline.entry|added|boss_event|1|5964|||Sttank share 1.00 impact_ms 5964 hit 177 total 391 hits 3.5 duration_ms 7000 learned_hit learned_cas
+33479|18:22:20.709|Combat.damage.taken||Hogger|||spell|miss|
+33481|18:22:20.779|Combat.timeline.entry|removed|boss_event|1|138|||Sttank share 1.00 impact_ms 138 hit 177 total 443 hits 3.6 duration_ms 7200 learned_hit learned_cast
+33588|18:22:25.607|Combat.timeline.entry|added|boss_event|1|5825|||Sttank share 1.00 impact_ms 5825 hit 177 total 443 hits 3.6 duration_ms 7200 learned_hit learned_cas
+33700|18:22:31.423|Combat.damage.taken||Hogger|||spell|block|
+33703|18:22:31.623|Combat.timeline.entry|removed|boss_event|1|9|||Sttank share 1.00 impact_ms 9 hit 177 total 443 hits 3.6 duration_ms 7200 learned_hit learned_cast
+33827|18:22:36.636|Combat.timeline.entry|added|boss_event|1|6000|||Sttank share 1.00 impact_ms 6000 hit 180 total 443 hits 3.6 duration_ms 7200 learned_hit learned_cas
