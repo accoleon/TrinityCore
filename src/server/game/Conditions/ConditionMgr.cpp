@@ -55,18 +55,19 @@
 #include "World.h"
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
-
-namespace
-{
-// TimeEvent id -> Unix UTC start time, from world.time_event (WSE_FUNCTION_TIME_EVENT_PASSED)
-std::unordered_map<uint32, time_t> g_timeEventStartTimes;
-}
 #include "WowTime.h"
 #include <map>
 #include <random>
 #include <set>
 #include <string>
 #include <tuple>
+#include <unordered_map>
+
+namespace
+{
+// TimeEvent id -> Unix UTC start time, from world.time_event (WSE_FUNCTION_TIME_EVENT_PASSED)
+std::unordered_map<uint32, time_t> g_timeEventStartTimes;
+}
 
 namespace
 {
