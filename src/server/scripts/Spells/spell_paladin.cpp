@@ -1545,6 +1545,158 @@ class spell_pal_avenging_wrath_seek_deliverance : public AuraScript
     }
 };
 
+// Crusade 1253598 (Retribution talent): "Avenging Wrath now grants you $s1% Haste. Each Holy Power spent during Avenging Wrath
+// increases Haste by an additional $s1%, up to $s2%." Avenging Wrath 31884 and Radiant Glory's Avenging Wrath 454351 carry that
+// haste on effect 10 (SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE, base 3), which no client spell modifies and whose tooltip shows
+// it only with Crusade. Without Crusade effect 10 is 0; with Crusade it starts at Crusade effect 0 and spell_pal_crusade_haste
+// raises it by Crusade effect 0 per Holy Power spent, capped at Crusade effect 1.
+enum PaladinCrusadeHaste
+{
+    SPELL_PALADIN_CRUSADE_HASTE_TALENT           = 1253598,
+    SPELL_PALADIN_CRUSADE_HASTE_RADIANT_GLORY_AW = 454351
+};
+
+// A spender made free (Divine Purpose, Empyrean Power, Shining Light) pays 0 Holy Power but counts as its base 3
+static constexpr int32 CRUSADE_FREE_SPENDER_HOLY_POWER = 3;
+
+static AuraEffect* GetCrusadeWingsHasteEffect(Unit const* unit)
+{
+    for (uint32 wings : { uint32(SPELL_PALADIN_AVENGING_WRATH), uint32(SPELL_PALADIN_CRUSADE_HASTE_RADIANT_GLORY_AW) })
+        if (AuraEffect* haste = unit->GetAuraEffect(wings, EFFECT_10))
+            return haste;
+    return nullptr;
+}
+
+// ModHaste is the melee attack-time multiplier (1 / (1 + haste)); the percent is what the character sheet shows
+static float CrusadeHastePct(Unit const* unit)
+{
+    float const modHaste = unit->m_unitData->ModHaste;
+    return modHaste > 0.0f ? (1.0f / modHaste - 1.0f) * 100.0f : 0.0f;
+}
+
+// 31884 - Avenging Wrath, 454351 - Avenging Wrath (Radiant Glory)
+class spell_pal_avenging_wrath_crusade_haste : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { SPELL_PALADIN_CRUSADE_HASTE_TALENT, EFFECT_1 }, { spellInfo->Id, EFFECT_10 } })
+            && spellInfo->GetEffect(EFFECT_10).IsAura(SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE);
+    }
+
+    void CalcHaste(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        // Re-applying the active aura (Radiant Glory re-triggering 454351, a recast) runs Aura::SetStackAmount, which recalculates
+        // every effect regardless of canBeRecalculated: keep the haste the Holy Power spent so far has built
+        if (_initialized)
+        {
+            amount = aurEff->GetAmount();
+            return;
+        }
+
+        _initialized = true;
+        AuraEffect const* crusade = GetUnitOwner()->GetAuraEffect(SPELL_PALADIN_CRUSADE_HASTE_TALENT, EFFECT_0);
+        amount = crusade ? crusade->GetAmount() : 0;
+    }
+
+    void CaptureHasteBefore(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _modHasteBefore = GetTarget()->m_unitData->ModHaste;
+        _hastePctBefore = CrusadeHastePct(GetTarget());
+    }
+
+    void LogApply(AuraEffect const* aurEff, AuraEffectHandleModes mode) const
+    {
+        Unit* target = GetTarget();
+        if (mode & AURA_EFFECT_HANDLE_REAL)
+            TC_LOG_INFO("spells.paladin", "Crusade 1253598: {} wings {} applied, Crusade {}, haste effect {} ModHaste {:.4f} -> {:.4f} haste {:.2f}% -> {:.2f}%",
+                target->GetName(), GetId(), target->HasAura(SPELL_PALADIN_CRUSADE_HASTE_TALENT) ? "yes" : "no", aurEff->GetAmountAsInt(),
+                _modHasteBefore, float(target->m_unitData->ModHaste), _hastePctBefore, CrusadeHastePct(target));
+        else
+            TC_LOG_INFO("spells.paladin", "Crusade 1253598: {} wings {} re-applied, duration {} ms, haste effect kept {} ModHaste {:.4f} haste {:.2f}%",
+                target->GetName(), GetId(), GetDuration(), aurEff->GetAmountAsInt(), float(target->m_unitData->ModHaste), CrusadeHastePct(target));
+    }
+
+    void LogRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        TC_LOG_INFO("spells.paladin", "Crusade 1253598: {} wings {} removed, haste effect {} ModHaste {:.4f} haste {:.2f}%",
+            target->GetName(), GetId(), aurEff->GetAmountAsInt(), float(target->m_unitData->ModHaste), CrusadeHastePct(target));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_avenging_wrath_crusade_haste::CalcHaste, EFFECT_10, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE);
+        OnEffectApply += AuraEffectApplyFn(spell_pal_avenging_wrath_crusade_haste::CaptureHasteBefore, EFFECT_10, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_avenging_wrath_crusade_haste::LogApply, EFFECT_10, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pal_avenging_wrath_crusade_haste::LogRemove, EFFECT_10, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    bool _initialized = false;
+    float _modHasteBefore = 0.0f;
+    float _hastePctBefore = 0.0f;
+};
+
+// 1253598 - Crusade
+// Procs on every successful cast (DB2 ProcTypeMask2 PROC_FLAG_2_CAST_SUCCESSFUL); acts on a cast with a Holy Power cost while the
+// owner has Avenging Wrath 31884 or 454351. The Holy Power spent is what the spender paid, or 3 for a spender made free.
+class spell_pal_crusade_haste : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_AVENGING_WRATH, SPELL_PALADIN_CRUSADE_HASTE_RADIANT_GLORY_AW })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        _spent = 0;
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell)
+            return false;
+
+        // present (possibly 0) when the spell has a Holy Power cost; absent for a spell without one (Hammer of Light's cleave)
+        Optional<int32> const cost = procSpell->GetPowerTypeCostAmount(POWER_HOLY_POWER);
+        if (!cost || *cost < 0)
+            return false;
+
+        if (!GetCrusadeWingsHasteEffect(GetTarget()))
+            return false;
+
+        _spent = *cost > 0 ? *cost : CRUSADE_FREE_SPENDER_HOLY_POWER;
+        return true;
+    }
+
+    void HandleEffectProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        Unit* target = GetTarget();
+        AuraEffect* haste = GetCrusadeWingsHasteEffect(target);
+        if (!haste)
+            return;
+
+        int32 const cap = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmountAsInt() : 0;
+        int32 const before = haste->GetAmountAsInt();
+        int32 const after = std::min(before + aurEff->GetAmountAsInt() * _spent, std::max(cap, before));
+        float const modHasteBefore = target->m_unitData->ModHaste;
+        float const hastePctBefore = CrusadeHastePct(target);
+        if (after != before)
+            haste->ChangeAmount(after);
+
+        TC_LOG_INFO("spells.paladin", "Crusade 1253598: {} wings {} spell {} spent {}{} haste effect {} -> {} (cap {}) ModHaste {:.4f} -> {:.4f} haste {:.2f}% -> {:.2f}%",
+            target->GetName(), haste->GetId(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, _spent,
+            eventInfo.GetProcSpell()->GetPowerTypeCostAmount(POWER_HOLY_POWER).value_or(0) == 0 ? " (free)" : "",
+            before, haste->GetAmountAsInt(), cap, modHasteBefore, float(target->m_unitData->ModHaste), hastePctBefore, CrusadeHastePct(target));
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_crusade_haste::CheckEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_crusade_haste::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    int32 _spent = 0;
+};
+
 // 31884 - Avenging Wrath, 231895 - Crusade, 454351 / 454373 - Avenging Wrath / Crusade (Radiant Glory)
 class spell_pal_hammer_of_wrath_wings : public AuraScript
 {
@@ -4547,6 +4699,8 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_hammer_of_the_righteous);
     RegisterSpellScript(spell_pal_hammer_of_wrath_wings);
     RegisterSpellScript(spell_pal_avenging_wrath_seek_deliverance);
+    RegisterSpellScript(spell_pal_avenging_wrath_crusade_haste);
+    RegisterSpellScript(spell_pal_crusade_haste);
     RegisterSpellScript(spell_pal_hammer_of_wrath_override);
     RegisterSpellScript(spell_pal_hammer_of_wrath);
     RegisterSpellScript(spell_pal_hand_of_sacrifice);
