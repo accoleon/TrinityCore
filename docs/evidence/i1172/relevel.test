@@ -1,0 +1,7 @@
+type .gm off
+type .levelup -3
+sleep 2
+type .levelup 3
+sleep 2
+console 'saveall'
+sleep 3
