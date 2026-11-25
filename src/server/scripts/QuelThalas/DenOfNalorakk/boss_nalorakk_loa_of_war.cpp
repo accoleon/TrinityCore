@@ -51,8 +51,6 @@ enum NalorakkMisc : uint32
     NPC_ECHO_OF_NALORAKK            = 247301,
     NPC_ZULJARRA                    = 246409,
 
-    AT_FORCEFUL_ROAR                = 39693, // areatrigger_create_properties Id (IsCustom = 1)
-
     ECHOES_PER_FURY                 = 2
 };
 
@@ -462,25 +460,7 @@ class spell_nalorakk_fury_impact : public SpellScript
     }
 };
 
-// 1255385 - Forceful Roar
-class spell_nalorakk_forceful_roar : public SpellScript
-{
-    void HandleAreaTrigger(SpellEffIndex effIndex)
-    {
-        // Effect 179 names areatrigger 39693, which is a custom areatrigger_create_properties row.
-        PreventHitDefaultEffect(effIndex);
-        Unit* caster = GetCaster();
-        AreaTrigger* at = AreaTrigger::CreateAreaTrigger({ AT_FORCEFUL_ROAR, true }, caster->GetPosition(), GetSpellInfo()->CalcDuration(caster), caster, nullptr);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Forceful Roar areatrigger {} created {}", GameTime::GetGameTimeMS(), uint32(AT_FORCEFUL_ROAR), at ? 1 : 0);
-    }
-
-    void Register() override
-    {
-        OnEffectLaunch += SpellEffectFn(spell_nalorakk_forceful_roar::HandleAreaTrigger, EFFECT_0, SPELL_EFFECT_CREATE_AREATRIGGER);
-    }
-};
-
-// Id - 39693 (custom)
+// 39693 - Forceful Roar (created by 1255385 effect 0)
 struct at_nalorakk_forceful_roar : AreaTriggerAI
 {
     at_nalorakk_forceful_roar(AreaTrigger* areatrigger) : AreaTriggerAI(areatrigger) { }
@@ -518,6 +498,5 @@ void AddSC_boss_nalorakk_loa_of_war()
     RegisterSpellScript(spell_nalorakk_echoing_maul);
     RegisterSpellScript(spell_nalorakk_fury_charge);
     RegisterSpellScript(spell_nalorakk_fury_impact);
-    RegisterSpellScript(spell_nalorakk_forceful_roar);
     RegisterAreaTriggerAI(at_nalorakk_forceful_roar);
 }
