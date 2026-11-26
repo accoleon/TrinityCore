@@ -3,13 +3,14 @@
 -- Ids are named by UISplashScreen.RequiredTimeEventPassed, MythicPlusSeason.StartTimeEvent, LFGDungeons
 -- RequiredPlayerConditionId and the WorldStateExpression windows that pair them; dates from the sources named per row.
 -- Legacy dungeons are open to enter; the finder rotation and keystones are separate from these gates.
+-- Time event 260 (Dragonflight Season 1 start, 2022-12-13) has no row: its only gate is PlayerCondition 105396, Mythic Keystone (difficulty 8)
+-- of six Dragonflight dungeons outside the Midnight Season 2 rotation, which stay closed on Mythic Keystone. 260 stays in the DELETE.
 DELETE FROM `time_event` WHERE `ID` IN (121,149,248,254,260,294,350,353,356,362,364,422,574,576,600,606,680,869,870,1116,1216,1380,1738);
 INSERT INTO `time_event` (`ID`,`StartTime`,`Comment`) VALUES
 (121,1607439600,'2020-12-08 15:00 UTC Shadowlands Season 1 start (MythicPlusSeason 71 StartTimeEvent; TrinityCore CriteriaHandler.cpp HasTimeEventPassed case 121, December 8 2020)'),
 (149,1646146800,'2022-03-01 15:00 UTC Shadowlands Season 3 start (UISplashScreen 44, MythicPlusSeason 80; patch 9.2 Season 3, warcraft.wiki.gg)'),
 (248,1659452400,'2022-08-02 15:00 UTC Shadowlands Season 4 start (UISplashScreen 46, MythicPlusSeason 91; warcraft.wiki.gg Shadowlands Season 4)'),
 (254,1669676400,'2022-11-28 23:00 UTC Dragonflight launch (UISplashScreen 49, MythicPlusSeason 94; 3:00 pm PST)'),
-(260,1670943600,'2022-12-13 15:00 UTC Dragonflight Season 1 start (UISplashScreen 50, MythicPlusSeason 93; Blizzard post 23877462)'),
 (294,1683644400,'2023-05-09 15:00 UTC Dragonflight Season 2 start (UISplashScreen 58, MythicPlusSeason 97; warcraft.wiki.gg Dragonflight Season 2)'),
 (350,1699974000,'2023-11-14 15:00 UTC Dragonflight Season 3 start (UISplashScreen 62, MythicPlusSeason 98; warcraft.wiki.gg Dragonflight Season 3)'),
 (353,1713884400,'2024-04-23 15:00 UTC Dragonflight Season 4 start (UISplashScreen 64, MythicPlusSeason 100; warcraft.wiki.gg Dragonflight Season 4)'),
