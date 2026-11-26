@@ -1,0 +1,5 @@
+PASS  4  log  1 == 1  LFG group Party-0-0+1 made for dungeon 3051 \(Den of Nalorak
+PASS  5  log  5 == 5  Player (Cotanka|Coheala|Comagea|Comageb|Comagec) entered map
+FAIL  7  log  0 >= 1  Nalorakk defeated
+FAIL  8  log  0 >= 1  lfg.dungeon.finish|finished dungeon 3051
+check: 2 passed, 2 failed

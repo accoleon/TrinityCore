@@ -1,0 +1,19 @@
+# phase B attempt 2 (build 233739f60b): b-summary.py --since-ms 1795671766250 --until-ms 1795676144054; instances 6, 11, 12 are finder groups the requeue formed while their members were still leaving the last run (party_gone at 0 s), not runs
+group | instance | tank | ended_by | done | seconds | deaths | wipes | gate uses | ooc strung-out s | gave_up | failed checks
+Party-0-000000000001 | 1 | Cotanka | finished | 3/3 | 1347 | 0 | 0 | 6 | 36.7 | 0 | -
+Party-0-000000000003 | 3 | Cotankb | finished | 3/3 | 1302 | 0 | 0 | 6 | 15.0 | 0 | -
+Party-0-000000000004 | 4 | Cotankc | finished | 3/3 | 1323 | 0 | 0 | 6 | 34.9 | 0 | abilities_all_seen
+Party-0-000000000005 | 5 | Cotankb | finished | 3/3 | 1314 | 0 | 0 | 6 | 19.9 | 0 | -
+Party-0-000000000006 | 6 | Cotankc | party_gone | 0/3 | 0 | 0 | 0 | 0 | 0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,gate_uses_after_gathered,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-000000000007 | 7 | Cotanka | finished | 3/3 | 1450 | 0 | 0 | 6 | 24.8 | 0 | -
+Party-0-000000000008 | 8 | Cotankc | finished | 3/3 | 1424 | 0 | 0 | 6 | 147.5 | 1 | gave_up_0,ooc_strung_out_back_in_10s
+Party-0-00000000000A | 10 | Cotankb | finished | 3/3 | 1378 | 0 | 0 | 6 | 39.2 | 0 | -
+Party-0-00000000000B | 11 | Cotanka | party_gone | 0/3 | 1 | 0 | 0 | 0 | 0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,gate_uses_after_gathered,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-00000000000C | 12 | Cotankc | party_gone | 0/3 | 0 | 0 | 0 | 0 | 0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,gate_uses_after_gathered,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-00000000000D | 13 | Cotanka | finished | 3/3 | 1385 | 0 | 0 | 6 | 29.3 | 0 | -
+Party-0-00000000000E | 14 | Cotankc | finished | 3/3 | 1422 | 0 | 0 | 6 | 46.6 | 0 | -
+Party-0-00000000000F | 15 | Cotankb | party_gone | 0/3 | 0 | 0 | 0 | 0 | 0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,gate_uses_after_gathered,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-000000000010 | 16 | Cotankb | None | None/None | None | None | None | 2 | 4.9 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-000000000011 | 17 | Cotanka | None | None/None | None | None | None | 1 | 1.2 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-000000000012 | 18 | Cotankc | None | None/None | None | None | None | 1 | 0.6 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+runs 16, all checks pass 7

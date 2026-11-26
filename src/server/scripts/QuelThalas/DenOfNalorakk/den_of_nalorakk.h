@@ -73,6 +73,7 @@ enum DenOfNalorakkCreatureIds
 enum DenOfNalorakkGameObjectIds
 {
     GO_VINE_DOOR             = 581781,
+    GO_WATER_DOOR            = 531150,
     GO_CAVE_DOOR             = 570512,
     GO_HUB_PYRE              = 616377,
     GO_WING_PYRE             = 613266,

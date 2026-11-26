@@ -56,9 +56,13 @@ static constexpr DungeonEncounterData const encounters[] =
 
 // Vine Door (4954.7, -4853.3, -23.0) stands in the entrance of Nalorakk's arena, between the Grizzled
 // Warbringers and Nalorakk, beside Zul'jarra.
+// Water Door (4241.7, -5284.2, 109.6) stands behind The Hoardmonger's arena and closes the cave tunnel the party walks
+// on to Sentinel of Winter (docs/reference/den-of-nalorakk.md, the dream stretch): it opens when The Hoardmonger is
+// DONE, and the dream's only walkable way to Sentinel of Winter runs through it.
 static constexpr DoorData doorData[] =
 {
-    { GO_VINE_DOOR, DATA_NALORAKK, EncounterDoorBehavior::OpenWhenNotInProgress }
+    { GO_VINE_DOOR,  DATA_NALORAKK,        EncounterDoorBehavior::OpenWhenNotInProgress },
+    { GO_WATER_DOOR, DATA_THE_HOARDMONGER, EncounterDoorBehavior::OpenWhenDone }
 };
 
 namespace DenOfNalorakkTraversal
@@ -332,6 +336,7 @@ public:
 
             _offeringsGathered = _offeringsGathered + 1;
             uint32 count = _offeringsGathered;
+            // World state 28803 is a map world state (world_state MapIDs 2825): the value is this instance's.
             DoUpdateWorldState(WORLD_STATE_OFFERINGS_ACQUIRED, int32(count));
             TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: offering from spawn {} gathered, Offerings Acquired: {}/{} (world state {})",
                 spawnId, count, uint32(OFFERINGS_REQUIRED), uint32(WORLD_STATE_OFFERINGS_ACQUIRED));

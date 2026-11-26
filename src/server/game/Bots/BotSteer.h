@@ -196,6 +196,7 @@ namespace BotSteer
     constexpr float UNDERWORLD_GROUND_POLY_YD = 3.0f;   // the ground target needs a poly this close
     constexpr float UNDERWORLD_SPOT_YD = 5.0f;          // blocked runs within this of one spot count together
     constexpr uint32 UNDERWORLD_BLOCKED_RUNS = 3;       // consecutive Travel.steer.blocked before the probe
+    constexpr float UNDERWORLD_INSTANCE_POLY_YD = 100.0f; // item 1219: an instance's widened nearest-floor search
     constexpr float UNDERWORLD_ABOVE_YD = 10.0f;        // item 1086: the nearest poly this far below an off-mesh bot is "above"
 
     /// The nearest navmesh poly to (x, y, z): the first growing horizontal box in `boxes` (vertical extent

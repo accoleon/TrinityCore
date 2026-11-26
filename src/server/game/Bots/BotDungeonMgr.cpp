@@ -189,6 +189,14 @@ namespace
     /// Item 1179: the party's melee spread round a target the tank fights: the yards the chase test adds to every
     /// un-engaged hostile's aggro radius around the target's point.
     constexpr float BOT_DUNGEON_PARTY_SPREAD_YD = 8.0f;
+    /// Item 1219: the conjure search radius (item 869's Refreshment Table / Soulwell place detection and take). It
+    /// is an object search, not the party's spacing: a member within the gather radius of the anchor on one side
+    /// stands up to twice that from a table a placer put down on the other, so it keeps the 30 yd it always had.
+    constexpr float BOT_DUNGEON_CONJURE_RADIUS = 30.0f;
+    /// Item 1219: a walk hold, once begun, ends only when every member is within this fraction of the gather radius
+    /// (12 yd -> 8 yd). Released at the radius itself, the anchor stepped on the tick a trailing follower crossed back
+    /// inside it, the shape flipped to strung out again, and the party crept along with one member at the radius edge.
+    constexpr float BOT_DUNGEON_WALK_RELEASE_FRACTION = 2.0f / 3.0f;
     /// Roadmap item 227, the gather hold's own bound. The hold had none: run 1 of
     /// the item-211 measurement wedged ~30 minutes on
     /// `holds the pull for the party: 3 of 5 member(s) within 30 yd ('Levelbot' is
@@ -1306,13 +1314,14 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     if (UpdateConjure(bot, run, now, movementOverridden))
         return;
 
+    // Item 1219: the cohesion row is written before the puller acts, so a gate use or a pull in this tick reads
+    // after the shape it was decided on (the leash's own end below takes the whole tick: the run has been left and
+    // `run` must not be touched again).
+    LogPartyCohesion(bot, run, now);
+
     if (run.Tank == bot->GetGUID())
-        // The leash's own end takes the whole tick: the run has been left and
-        // `run` must not be touched again (the cohesion line below reads it).
         if (UpdatePuller(bot, run, now, movementOverridden))
             return;
-
-    LogPartyCohesion(bot, run, now);
 }
 
 namespace
@@ -1367,7 +1376,7 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
         return false;
     }
 
-    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+    float const radius = BOT_DUNGEON_CONJURE_RADIUS;
 
     // --- place detection: an object of ours whose creator is a member --------
     for (ConjureObject const& object : CONJURE_OBJECTS)
@@ -1543,7 +1552,7 @@ std::vector<std::string> BotDungeonMgr::ConjurePending(Player* bot, Run const& r
     if (!group)
         return pending;
 
-    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+    float const radius = BOT_DUNGEON_CONJURE_RADIUS;
 
     for (GroupReference const& reference : group->GetMembers())
     {
@@ -1933,7 +1942,11 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     for (ObjectGuid const& guid : run.Pack)
     {
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
-        run.PackAlive[guid] = creature && creature->IsAlive();
+        // Item 1219: a boss defeated by turning friendly (Nalorakk 246404 ends at 1% as a friend of the party) is out of
+        // the fight although alive: kept as alive, the pack never cleared and the run's ending never began (run 5:
+        // finished-dungeon at 04:17:44, then the party stood at Nalorakk with `false_combat` wedge rows).
+        run.PackAlive[guid] = creature && creature->IsAlive()
+            && !(creature->IsFriendlyTo(bot) && !bot->IsValidAttackTarget(creature));
     }
 
     bool const anyAlive = std::any_of(run.PackAlive.begin(), run.PackAlive.end(),
@@ -2572,9 +2585,13 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     PathType const ownType = own.GetPathType();
     if (built && ownType == PATHFIND_NORMAL)
         return false;
-    if ((ownType & PATHFIND_INCOMPLETE) && own.GetPolyLength() >= MAX_PATH_LENGTH)
-        return false;
-    float ownGap = (!built || (ownType & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)))
+    // Item 1219: a corridor cut at the polygon cap is only the first stretch of a long walk, so it does not say the
+    // walk is short - but a `use` link (an object the party uses to travel, the Den's snow Ethereal Pyre back to the
+    // hub) may still be the way: the long walk around it is what the followers took instead (run 4, the long way back
+    // through the tunnel and the dream). Such a walk is measured by the bot's straight-line gap to the target and only
+    // `use` links are considered; the far-side check below still has to put the far mouth nearer the target.
+    bool const capped = (ownType & PATHFIND_INCOMPLETE) && own.GetPolyLength() >= MAX_PATH_LENGTH;
+    float ownGap = (capped || !built || (ownType & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)))
         ? bot->GetExactDist(tx, ty, tz) : gap(own.GetActualEndPosition(), tx, ty, tz);
     // Item 1221: a walk that never leaves the bot's own polygon (the Den's entrance landing: the target is on another
     // island, the path is the one polygon) ends at the target in GetActualEndPosition; the bot's own gap to the target is
@@ -2596,6 +2613,12 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         float const toNear = bot->GetExactDist(nx, ny, nz);
         // In the mouth the crossing decides; past the reach, the mouth serves another part of the map.
         if (toNear <= link.Radius || toNear > (link.UseType ? BOT_DUNGEON_NAV_USE_APPROACH_YARDS : BOT_DUNGEON_NAV_APPROACH_YARDS))
+            return;
+        // Item 1219: past the polygon cap only a `use` link is a way (above), and only one whose far mouth itself
+        // stands nearer the target than the bot does: a long walk that passes a use mouth whose far side merely
+        // paths somewhere toward the target does not take it.
+        if (capped && (!link.UseType
+            || std::sqrt((ox - tx) * (ox - tx) + (oy - ty) * (oy - ty) + (oz - tz) * (oz - tz)) >= ownGap - BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS))
             return;
         if (auto const cd = cooldowns.find(link.Id); cd != cooldowns.end() && now < cd->second)
             return;
@@ -2796,6 +2819,23 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
 
     if (!commit)
         return false;
+
+    // Item 1219: the run's anchor does not start a `use` link's hop (the Den's hub and snow Ethereal Pyres) ahead of
+    // its party: in the near mouth it stands until every living bot member passes the walk's question (within
+    // `Bot.Dungeon.PartyGatherRadius`, none mid-hop), with the gather hold's bound and rows (hold = use_link). A party
+    // left behind in a fight's last seconds crossed after it or not at all (run 4: the anchor alone at the hub). The
+    // probe cadence is not spent while it holds, so the hop goes the tick the party has closed up.
+    if (chosen->UseType)
+    {
+        std::map<ObjectGuid, ObjectGuid>::const_iterator const key = _botRun.find(bot->GetGUID());
+        std::map<ObjectGuid, Run>::iterator const entry = key != _botRun.end() ? _runs.find(key->second) : _runs.end();
+        if (entry != _runs.end() && entry->second.Tank == bot->GetGUID()
+            && GatherHold(bot, entry->second, now, /*beforeWalk=*/true, "use_link", /*movementOverridden=*/false) == PartyHoldDecision::Hold)
+        {
+            probeMs = 0;
+            return true;
+        }
+    }
 
     // Item 1160: a `walk` link is a walk (a ramp, stairs): from where the bot stands in the mouth to the near mouth on
     // its own floor, then along the link to the far mouth, judged by the client's ground rules like any walked leg. The
@@ -6133,11 +6173,15 @@ Creature* BotDungeonMgr::NearestAlivePackMember(Player* bot, Run& run) const
 }
 
 bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstName, float& outWorstDistance,
-    uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind) const
+    uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind, bool walk, uint32* outCrossing,
+    Player** outWorst, float radiusOverride) const
 {
-    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+    float const radius = radiusOverride > 0.0f ? radiusOverride
+        : std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
 
     outRecovering = false;
+    if (outCrossing)
+        *outCrossing = 0;
 
     Group* const group = bot->GetGroup();
     if (!group)
@@ -6156,6 +6200,20 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
             continue;
 
         ++outMembers;
+
+        // Item 1219: the walk's question - a living bot member that stands somewhere. A member on the floor, a real
+        // player (the human leash's subject) and a member whose navigation-link hop is in flight are not measured.
+        if (walk)
+        {
+            if (!member->IsAlive() || IsRealPlayer(member))
+                continue;
+            if (IsCrossing(member))
+            {
+                if (outCrossing)
+                    ++*outCrossing;
+                continue;
+            }
+        }
 
         // A member on the floor is *waited for*: the party does not open the next pack while one of
         // its own is recovering from corpse recovery. That is what the 2026-09-29 Stockade runs
@@ -6193,6 +6251,8 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
             outWorstName = member->GetName();
             if (!sight && outBlind && outBlind->empty())
                 *outBlind = member->GetName();
+            if (outWorst)
+                *outWorst = member;
         }
     }
 
@@ -6837,10 +6897,12 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
 
     ResetHumanLeash(run);
 
-    // And the walk's own hold is the human's alone: a *bot* straggler has never
-    // held the walk - only the pull - and it must not start now, so the item-227
-    // rule below is not even measured for a walk.
-    if (beforeWalk)
+    // Item 1219: out of combat the walk waits for the party too - every living bot member within
+    // `Bot.Dungeon.PartyGatherRadius` of the anchor, a member mid-crossing a navigation link left out (its hop
+    // lands it at the far mouth, where the anchor that crossed first stands held). The anchor in a fight (a
+    // member escaping a hazard is the fight's, not the walk's) or mid-hop itself (a hold would cut the hop's
+    // spline) walks as before.
+    if (beforeWalk && (bot->IsInCombat() || IsCrossing(bot)))
         return PartyHoldDecision::Advance;
 
     // Item 1179: the engaged pick is a fight already on - the creatures are hitting the party - so the gather
@@ -6851,14 +6913,32 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
         return PartyHoldDecision::Advance;
     }
 
+    return GatherHold(bot, run, now, beforeWalk, beforeWalk ? "walk" : "pull", movementOverridden);
+}
+
+BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run, uint32 now, bool beforeWalk, char const* holdName,
+    bool movementOverridden)
+{
     // --- the item-227 gather hold: a *bot* straggler (or nobody at all) ------
     std::string worstName;
     float worstDistance = 0.0f;
     uint32 near = 0, members = 0;
     bool recovering = false;
     std::string blind;
+    uint32 crossing = 0;
+    Player* worst = nullptr;
 
-    if (PartyGathered(bot, run, worstName, worstDistance, near, members, recovering, &blind))
+    // Item 1219: a walk hold already running releases at the tighter radius (BOT_DUNGEON_WALK_RELEASE_FRACTION).
+    float const releaseRadius = beforeWalk && run.GatherHoldSinceMs
+        ? std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)) * BOT_DUNGEON_WALK_RELEASE_FRACTION
+        : 0.0f;
+    bool const gathered = PartyGathered(bot, run, worstName, worstDistance, near, members, recovering, &blind, beforeWalk, &crossing,
+        &worst,
+        releaseRadius);
+    // A member whose hop is in flight lands at the link's far mouth: the walk waits there for it (the anchor that
+    // crossed first stands at that mouth) instead of walking on while it is in the air - the same hold and bound.
+    bool const waitCrossing = beforeWalk && gathered && crossing;
+    if (gathered && !waitCrossing)
     {
         run.GatherHoldSinceMs = 0;
         run.GatherTimedOut = false;
@@ -6884,17 +6964,39 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
 
     if (!expired)
     {
+        if (beforeWalk)
+        {
+            // The walk stands where it is while the party closes up: a point move still in flight is stopped, and
+            // the walk's give-up clocks (the guide step's, the route anchor's) are the party's regroup, not a
+            // stall - the hold's own bound is shorter than either.
+            HoldAnchor(bot, movementOverridden);
+            run.GuideProgressMs = now;
+            if (run.RouteProgressMs)
+                run.RouteProgressMs = now ? now : 1;
+        }
+
         if (!run.WaitLogMs || getMSTimeDiff(run.WaitLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
         {
             run.WaitLogMs = now;
-            std::string const why = recovering
+            std::string const why = waitCrossing
+                ? Trinity::StringFormat("{} member(s) mid-crossing a navigation link", crossing)
+                : recovering
                 ? Trinity::StringFormat("'{}' is recovering from corpse recovery, {:.0f} yd back", worstName, worstDistance)
                 : blind == worstName
-                    ? Trinity::StringFormat("'{}' is {:.0f} yd back, out of line of sight", worstName, worstDistance)
-                    : Trinity::StringFormat("'{}' is {:.0f} yd back", worstName, worstDistance);
-            RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "holding").UInt("near", near)
-                .UInt("members", members).Real("radius", gatherRadius).Str("why", why)
-                .UInt("timeout_s", gatherTimeoutMs / 1000).Emit();
+                ? Trinity::StringFormat("'{}' is {:.0f} yd back, out of line of sight", worstName, worstDistance)
+                : Trinity::StringFormat("'{}' is {:.0f} yd back", worstName, worstDistance);
+            BotEvent row = RunRow("lead", "regroup", bot, run.Group, run.InstanceId);
+            row.Str("result", "holding").Str("hold", holdName)
+                .UInt("near", near).UInt("members", members).UInt("crossing", crossing).Real("radius", gatherRadius).Str("why", why)
+                .UInt("timeout_s", gatherTimeoutMs / 1000);
+            // Item 1219: what the straggler is doing while it is waited for - its movement generator, whether its
+            // spline has ended (standing), its fight - so a hold that does not end says why from its own row.
+            if (worst && worst->IsInWorld())
+                row.UInt("straggler_motion", uint32(worst->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
+                    .Bool("straggler_standing", worst->movespline->Finalized()).Bool("straggler_in_combat", worst->IsInCombat())
+                    .Real("straggler_x", worst->GetPositionX()).Real("straggler_y", worst->GetPositionY())
+                    .Real("straggler_z", worst->GetPositionZ());
+            row.Emit();
         }
 
         return PartyHoldDecision::Hold;
@@ -6905,8 +7007,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     if (!run.GatherTimedOut)
     {
         run.GatherTimedOut = true;
-        RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("near", near)
-            .UInt("members", members).Real("radius", gatherRadius).Str("straggler", worstName)
+        RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("hold", holdName)
+            .UInt("near", near).UInt("members", members).Real("radius", gatherRadius).Str("straggler", worstName)
             .Real("straggler_yd", worstDistance).UInt("timeout_s", gatherTimeoutMs / 1000).Emit();
     }
 
@@ -7249,15 +7351,27 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
     if (run.Tank != bot->GetGUID())
         return;
 
+    // Item 1219: the anchor's own hop in flight puts it at the hop's position, not where it stands: the shape is
+    // read again when it lands.
+    if (IsCrossing(bot))
+        return;
+
+    // Item 1219: the shape is the walk's question (`PartyGathered` \a walk: every living bot member not mid-crossing
+    // within the radius), so a row reads exactly as the walk hold decides; `in_combat` (the anchor's) tells fight
+    // spacing from the walk's, `crossing` the members whose hop is in flight.
     std::string worstName;
     float worstDistance = 0.0f;
     uint32 near = 0, members = 0;
     bool recovering = false;
-    bool const gathered = PartyGathered(bot, run, worstName, worstDistance, near, members, recovering);
+    uint32 crossing = 0;
+    bool const gathered = PartyGathered(bot, run, worstName, worstDistance, near, members, recovering, nullptr, /*walk=*/true, &crossing);
 
     float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
 
-    int8 const state = gathered ? 1 : 0;
+    // Item 1219: a strung-out party changes shape when the anchor's fight starts or ends (2 = strung out in a fight,
+    // 0 = out of one), so an out-of-combat strung-out interval starts at a row of its own.
+    bool const inCombat = bot->IsInCombat();
+    int8 const state = gathered ? 1 : (inCombat ? 2 : 0);
     bool const transition = run.Gathered != state;
 
     if (!transition && (gathered || now < run.CohesionLogMs))
@@ -7271,11 +7385,12 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
         return;
     if (gathered)
         RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "gathered").UInt("near", near)
-            .UInt("members", members).Real("radius", radius).Bool("pack_engaged", !run.Pack.empty()).Emit();
+            .UInt("members", members).UInt("crossing", crossing).Real("radius", radius).Bool("pack_engaged", !run.Pack.empty())
+            .Bool("in_combat", inCombat).Emit();
     else
         RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "strung_out").UInt("near", near)
-            .UInt("members", members).Real("radius", radius).Str("straggler", worstName).Real("straggler_yd", worstDistance)
-            .Bool("recovering", recovering).Emit();
+            .UInt("members", members).UInt("crossing", crossing).Real("radius", radius).Str("straggler", worstName)
+            .Real("straggler_yd", worstDistance).Bool("recovering", recovering).Bool("in_combat", inCombat).Emit();
 }
 
 void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)

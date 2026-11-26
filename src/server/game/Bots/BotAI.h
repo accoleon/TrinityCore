@@ -643,6 +643,13 @@ private:
     float _meleeGateAngle = 0.0f;
     /// Item 1179: the pet gate's next test (`BotDungeonMgr::OpenAllowed`, kind `pet`).
     uint32 _petGateNextMs = 0;
+    /// Item 1219: when the follow was last re-issued for a follower standing far behind a still anchor.
+    uint32 _followRepathMs = 0;
+    /// Item 1219: the follow re-issues that left the bot on one spot, that spot, and the unstick walk's deadline.
+    uint32 _followNudges = 0;
+    float _followNudgeX = 0.0f;
+    float _followNudgeY = 0.0f;
+    uint32 _followUnstickUntilMs = 0;
     /// What the last in-instance tick logged: -1 nothing yet, 0 no member to
     /// follow (holding position), 1 following one. Only the *transition*
     /// is logged, so a dungeon session produces one line, not one per tick.

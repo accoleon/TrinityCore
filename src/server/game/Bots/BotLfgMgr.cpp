@@ -1746,7 +1746,8 @@ void BotLfgMgr::SendBotOutOfInstance(Player* bot, std::string const& when)
     // far teleport lands on its own tick, and a bot that could not be teleported at
     // the moment its run ended (a teleport still in flight, a map it is not on yet)
     // is retried by `CheckBotsSentOut` until it is off the instance map.
-    _botsToSendOut[bot->GetGUID()] = getMSTime();
+    // Item 1219: the instance it has to leave goes with it, so a retry never takes the bot out of a later run.
+    _botsToSendOut[bot->GetGUID()] = { getMSTime(), bot->GetMap() && bot->GetMap()->IsDungeon() ? bot->GetInstanceId() : 0 };
 
     SendBotOutOfInstanceIfStuck(bot, when);
 }
@@ -1837,7 +1838,7 @@ bool BotLfgMgr::SendBotOutOfInstanceIfStuck(Player* bot, std::string const& when
 
 void BotLfgMgr::CheckBotsSentOut()
 {
-    for (std::map<ObjectGuid, uint32>::iterator it = _botsToSendOut.begin(); it != _botsToSendOut.end();)
+    for (std::map<ObjectGuid, SendOut>::iterator it = _botsToSendOut.begin(); it != _botsToSendOut.end();)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayer(it->first);
         if (!bot)
@@ -1846,7 +1847,16 @@ void BotLfgMgr::CheckBotsSentOut()
             continue;
         }
 
-        uint32 const waitedMs = getMSTimeDiff(it->second, getMSTime());
+        // Item 1219: a bot standing in another instance than the one its run ended in is in a later run (the finder
+        // seated it again): that instance is not this send-out's to leave. Run 7 -> instance 11 of the item 1219 soak:
+        // the retry 2 s after the run ended teleported the new run's party out (`party_gone`, 0 s).
+        if (bot->IsInWorld() && bot->GetMap()->IsDungeon() && it->second.InstanceId && bot->GetInstanceId() != it->second.InstanceId)
+        {
+            it = _botsToSendOut.erase(it);
+            continue;
+        }
+
+        uint32 const waitedMs = getMSTimeDiff(it->second.SinceMs, getMSTime());
         if (!SendBotOutOfInstanceIfStuck(bot, Trinity::StringFormat("{} s after the run ended", (waitedMs + 500) / 1000)))
         {
             ++it;                                     // a teleport out is in flight
@@ -2428,6 +2438,15 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
         if (bot->GetGroup())
         {
             EmitCandidate(bot, dungeonId, "not_candidate", "in_group");
+            continue;
+        }
+
+        // Item 1219: a bot whose way out of its last run is still pending (`_botsToSendOut`) is not seated again until
+        // it is out: seated at once, the finder's teleport put it in the next instance and the pending send-out then
+        // took it out of that one.
+        if (_botsToSendOut.count(info.Guid))
+        {
+            EmitCandidate(bot, dungeonId, "not_candidate", "leaving_run");
             continue;
         }
 

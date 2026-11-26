@@ -1,0 +1,12 @@
+# run 3 (build 2792b6f351): tally.py --since-ms 1795660115231 --until-ms 1795661022106; ended by QueueWithoutPlayer = 0 after the walk to Sentinel of Winter turned to the Cave Door
+== Party-0-000000000001 instance 1  members Coheala Comagea Comageb Comagec Cotanka
+   end: no_human done 1/3 seconds 908 deaths 0 wipes 0 pulls 21
+   kills (s after enter): {'The Hoardmonger': 676.887}   finished-dungeon at None s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 110, 'Hoardmonger Earthshatter Slam': 5, 'Hoardmonger Spoiled Supplies': 13}  missing: ['Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 22 intervals, 15.7 s, worst 2.348 s; over 10 s without a crossing: 0 []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 0 []
+   Travel.door.cut before Sentinel of Winter by door entry: {'570512': 14}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 55.3 yd
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=FAIL walk_through_water_door=FAIL

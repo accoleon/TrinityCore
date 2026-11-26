@@ -1,0 +1,16 @@
+# run 5 (build 0785c635b4, guides recompiled with step-path-overrides.tsv): tally.py --since-ms 1795665193356 --until-ms 1795666951485; ended by QueueWithoutPlayer = 0 after finished-dungeon (the party stood at Nalorakk: the run's ending never began)
+== Party-0-000000000001 instance 1  members Coheala Comagea Comageb Comagec Cotanka
+   end: finished done 3/3 seconds 1759 deaths 0 wipes 0 pulls 25
+   kills (s after enter): {'The Hoardmonger': 723.296, 'Sentinel of Winter': 1089.992}   finished-dungeon at 1469.897 s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 165, 'Hoardmonger Earthshatter Slam': 2, 'Hoardmonger Spoiled Supplies': 18, 'Sentinel Raging Squall': 22, 'Sentinel Shattering Frostspike': 4, 'Sentinel Frozen Tempest': 14, 'Sentinel Glacial Torment': 27, 'Nalorakk Echoing Maul': 40, 'Nalorakk Fury of the War God': 29}  missing: []
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 1 [{'t': 1795666081676, 'hold': 'walk', 'straggler': 'Comageb', 'yd': 15.035419464111328}]
+   out-of-combat strung-out: 23 intervals, 146.0 s, worst 129.095 s; over 10 s without a crossing: 1 [{'start': 1795666036667, 'straggler': 'Comageb', 'yd': 15.0, 'crossing_members': 0, 'end': 1795666165762, 'seconds': 129.095, 'crossing': False}]
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 1 [{'start_utc_ms': 1795666036667, 'seconds': 129.1, 'parts': 1, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 15.8 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Coheala', 'Comagea', 'Comageb', 'Comagec', 'Cotanka']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '61.7(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=PASS gave_up_0=FAIL gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=FAIL zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+exit=1

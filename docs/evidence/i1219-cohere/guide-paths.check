@@ -1,0 +1,5 @@
+# Item 1219: the slice's compiled Den guide carries the step-path-overrides.tsv walks (main 64054ec), 9 + 9 rows.
+db "SELECT COUNT(*) FROM bot_guide_step_path p JOIN bot_guide_step s ON s.id=p.step_id WHERE s.guide LIKE '%Den of Nalorakk%'" == 18
+db "SELECT COUNT(*) FROM bot_guide_step_path p JOIN bot_guide_step s ON s.id=p.step_id WHERE s.guide LIKE '%Den of Nalorakk%' AND s.npc_id=244100" == 9
+db "SELECT COUNT(*) FROM bot_guide_step_path p JOIN bot_guide_step s ON s.id=p.step_id WHERE s.guide LIKE '%Den of Nalorakk%' AND s.npc_id=246404" == 9
+db "SELECT GROUP_CONCAT(CONCAT(p.idx,':',ROUND(p.x,1),',',ROUND(p.y,1),'@',p.loc_uimap) ORDER BY p.idx) FROM bot_guide_step_path p JOIN bot_guide_step s ON s.id=p.step_id WHERE s.guide LIKE '%Den of Nalorakk%' AND s.npc_id=246404" ~= "^0:4527.7,-4905.7@2513"

@@ -1,0 +1,9 @@
+PASS  3  log  1 == 1  LFG group Party-0-0+1 made for dungeon 3051 \(Den of Nalorak
+PASS  4  log  1 >= 1  Den of Nalorakk: Offerings Acquired 6/6
+PASS  5  log  1 >= 1  Den of Nalorakk: boss 0 state 3
+PASS  6  log  1 >= 1  Den of Nalorakk: boss 1 state 3
+PASS  7  log  1 >= 1  Den of Nalorakk: Cave Door [0-9]+ opens
+PASS  8  log  1 == 1  Den of Nalorakk: Nalorakk defeated at 75636/7563630 health
+PASS  9  log  1 >= 1  Den of Nalorakk: boss 2 state 3
+PASS  10  log  5 == 5  meditates at Ethereal Pyre 616428
+check: 8 passed, 0 failed

@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM characters WHERE online=1" == 5
+db "SELECT COUNT(*) FROM characters WHERE map=2825" == 0
+db "SELECT COUNT(*) FROM group_member" == 0
+db "SELECT COUNT(*) FROM character_instance_lock" == 0
+db world "SELECT state FROM gameobject WHERE guid=11000011 AND id=531150" == 1
+db world "SELECT type FROM gameobject_template WHERE entry=531150" == 0

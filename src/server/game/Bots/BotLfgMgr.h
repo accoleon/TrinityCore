@@ -922,7 +922,9 @@ private:
     /// Bots a roll-out took out of a run that were still inside its instance at
     /// that moment, and when the manager first tried to send them out
     /// (`CheckBotsSentOut` retries every sweep until they are off the map).
-    std::map<ObjectGuid, uint32> _botsToSendOut;   // bot-state: teardown BotLfgMgr::StopBot
+    /// Item 1219: when the run ended and the instance the bot has to leave (0 = not on a dungeon map then).
+    struct SendOut { uint32 SinceMs = 0; uint32 InstanceId = 0; };
+    std::map<ObjectGuid, SendOut> _botsToSendOut;   // bot-state: teardown BotLfgMgr::StopBot
     /// A bot parked inside an instance in no group and in no LFG state, and where
     /// it stood when that was first seen (`CheckBotsLeftInInstances`); a bot that
     /// moves is watched afresh.
