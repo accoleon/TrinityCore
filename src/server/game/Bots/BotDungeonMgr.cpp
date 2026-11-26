@@ -19,6 +19,7 @@
 #include "BotEventLog.h"
 #include "BotWalkValidator.h"
 #include "BotAI.h"
+#include "Random.h"
 #include "BotSteer.h"
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
@@ -180,6 +181,8 @@ namespace
     constexpr float BOT_DUNGEON_CLEAR_SPOT_MARGIN = 5.0f;
     constexpr float BOT_DUNGEON_CLEAR_SPOT_HEIGHT = 6.0f;
     constexpr float BOT_DUNGEON_HOLD_SPOT_BACK_YD = 25.0f;
+    /// Item 1234: the farthest a member's own point in a nav link's mouth lies from the mouth coordinate.
+    constexpr float BOT_DUNGEON_NAV_APPROACH_SPREAD_YD = 2.5f;
     constexpr float BOT_DUNGEON_TRAIL_STEP_YD = 3.0f;
     constexpr size_t BOT_DUNGEON_TRAIL_POINTS = 24;
     constexpr uint32 BOT_DUNGEON_HOLD_SPOT_WAIT_MS = 8000;
@@ -2570,7 +2573,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         if (sameTarget && now < a.UntilMs && toMouth > a.Radius)
         {
             if (DungeonMoveNeedsIssue(bot))
-                BotSteer::MoveTo(bot, a.Nx, a.Ny, a.Nz, "dungeon_navlink_approach");
+                BotSteer::MoveTo(bot, a.Px, a.Py, a.Pz, "dungeon_navlink_approach");
             return true;
         }
         BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", a.LinkId)
@@ -2680,6 +2683,32 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.Nz = nZ;
     approach.Radius = best->Radius;
     approach.UntilMs = now + (best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
+    // Item 1234: every member walks to a point of its own inside the mouth, not the mouth coordinate (the Den's pyre
+    // mouths: 244 of 316 out-of-combat stacks under 0.1 yd were members who all walked to one mouth point). A random
+    // bearing and offset within half the radius (at most BOT_DUNGEON_NAV_APPROACH_SPREAD_YD), on the navmesh along a
+    // straight walk from the mouth, away from the other members and their spots; the mouth itself when none passes.
+    approach.Px = nX;
+    approach.Py = nY;
+    approach.Pz = nZ;
+    {
+        float const reach = std::min(BOT_DUNGEON_NAV_APPROACH_SPREAD_YD, best->Radius * 0.5f);
+        for (uint32 draw = 0; draw < 8 && reach > 0.5f; ++draw)
+        {
+            float const a = frand(0.0f, float(2.0 * M_PI));
+            float const r = frand(0.5f, reach);
+            float px = nX + std::cos(a) * r, py = nY + std::sin(a) * r, pz = nZ;
+            bool hit = false;
+            if (!BotSteer::MeshRay(bot->GetMap(), bot->GetPhaseShift(), nX, nY, nZ, px, py, pz, hit) || hit
+                || std::fabs(pz - nZ) > 2.0f || BotAI::SpotCrowded(bot, px, py, 0.5f))
+                continue;
+            approach.Px = px;
+            approach.Py = py;
+            approach.Pz = pz;
+            break;
+        }
+        if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
+            ai->ClaimSpot(approach.Px, approach.Py);
+    }
     _navApproach[bot->GetGUID()] = approach;
 
     BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", best->Id).Str("kind", best->Kind)
@@ -2689,9 +2718,10 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         .Real("far_x", fX).Real("far_y", fY).Real("far_z", fZ)
         .Real("target_x", tx).Real("target_y", ty).Real("target_z", tz)
         .UInt("own_path_type", uint32(ownType)).Real("own_gap", ownGap).Real("far_gap", bestFarGap)
-        .Real("to_mouth", bestWalk).UInt("mouths", considered).Emit();
+        .Real("to_mouth", bestWalk).UInt("mouths", considered)
+        .Real("point_x", approach.Px).Real("point_y", approach.Py).Real("point_z", approach.Pz).Emit();
 
-    BotSteer::MoveTo(bot, nX, nY, nZ, "dungeon_navlink_approach");
+    BotSteer::MoveTo(bot, approach.Px, approach.Py, approach.Pz, "dungeon_navlink_approach");
     return true;
 }
 
@@ -6462,6 +6492,21 @@ bool BotDungeonMgr::InRunOnMap(Player const* bot) const
         return false;
     std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(runIt->second);
     return entry != _runs.end() && entry->second.MapId == bot->GetMapId();
+}
+
+Creature* BotDungeonMgr::FollowNextTarget(Player* member) const
+{
+    if (!member || !member->GetMap() || !member->GetMap()->IsDungeon())
+        return nullptr;
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(member->GetGUID());
+    if (runIt == _botRun.end())
+        return nullptr;
+    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.MapId != member->GetMapId() || entry->second.Pack.empty())
+        return nullptr;
+    Creature* const head = ObjectAccessor::GetCreature(*member, entry->second.Pack.front());
+    return head && head->IsAlive() && !head->IsInCombat() ? head : nullptr;
 }
 
 bool BotDungeonMgr::MemberMoveAllowed(Player* bot, float x, float y, float z, char const* kind, float extraYd, bool log)

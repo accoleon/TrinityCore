@@ -109,7 +109,10 @@ namespace
     // the radius below which two parked bots count as "on one spot", the step to the side, and the
     // range a mob must come inside for a ranged member to back off instead of trading hits.
     constexpr uint32 BOT_SPACING_SWEEP_MS = 2000;
-    constexpr float BOT_SPACING_OVERLAP_YARDS = 1.2f;
+    // Item 1234: the step-aside is for bots that share no party (the auto-login pool at a camp) standing on one spot:
+    // party members pick their own stop and stand points apart (`BotAI::SpotCrowded`), and the 1.2 yd this was replaced
+    // the follow on ordinary overlap (about 2070 of 3396 starts in one Den soak were 0.5-1.2 yd apart).
+    constexpr float BOT_SPACING_OVERLAP_YARDS = 0.4f;
     constexpr float BOT_SPACING_STEP_YARDS = 1.6f;
     constexpr float BOT_SPACING_MELEE_ON_CASTER_YARDS = 6.0f;
 
@@ -248,6 +251,10 @@ namespace
     // Candidate bearings per ring, and how many of the best-scored candidates get a real path (the
     // `PathGenerator` call is the expensive part of a pick).
     constexpr uint32 BOT_HEALER_SPOT_BEARINGS = 16;
+    // Item 1234: how far a ring candidate may lie off its ring and a path candidate off its path point (random, drawn
+    // once per pick).
+    constexpr float BOT_SPOT_RING_JITTER_YD = 0.75f;
+    constexpr float BOT_SPOT_PATH_JITTER_YD = 0.75f;
     constexpr uint32 BOT_HEALER_SPOT_PATHS = 8;
     // A mob "in melee of the healer" for the re-pick and the score: its reach plus this margin.
     constexpr float BOT_HEALER_SPOT_MELEE_MARGIN = 3.0f;
@@ -927,6 +934,17 @@ Player* BotAI::FollowPartyAnchor()
         _followUnstickUntilMs = 0;
     }
 
+    // Item 1234: in an instance the follower stands on a stop point picked by tests along the anchor's walked trail
+    // (`UpdateStopFollow`), not on the slot arc's point beside the anchor: the arc's point lay off the navmesh over a
+    // hole in Den of Nalorakk while the tank turned a corner, and its follow path ended on a dead-end lobe. The stop's
+    // tests include the follow gate's aggro radius (`MemberMoveAllowed`, kind `follow`).
+    if (me->GetMap()->IsDungeon())
+    {
+        _followGateHeld = false;
+        UpdateStopFollow(anchor, now);
+        return anchor;
+    }
+
     FollowSlot const slot = ResolveFollowSlot(me, anchor);
 
     // Item 1179: in a dungeon run the slot point keeps out of every un-engaged hostile's aggro radius.
@@ -1074,6 +1092,514 @@ bool BotAI::FollowGateHolds(Player* anchor, float slotAngle)
             .Real("slot_x", sx).Real("slot_y", sy).Real("x", found ? pick.X : me->GetPositionX()).Real("y", found ? pick.Y : me->GetPositionY())
             .Real("anchor_yd", found ? anchor->GetExactDist2d(pick.X, pick.Y) : me->GetExactDist2d(anchor)).UInt("tested", tested).Emit();
     return true;
+}
+
+namespace
+{
+    /// Item 1234: a follower's stop point in an instance (`BotAI::UpdateStopFollow`). The stop is re-tested this often ...
+    constexpr uint32 BOT_STOP_TEST_MS = 250;
+    /// ... a follow layer that did not run for this long (a fight, a hop, a hazard) starts afresh: the follower first
+    /// tests the spot it stands on.
+    constexpr uint32 BOT_STOP_RESUME_MS = 1500;
+    /// The band round the anchor (2D, from its position): a stop is picked at `Bot.Follow.Distance` + BOT_STOP_WANT_YD
+    /// plus a random 0 .. BOT_STOP_WANT_SPREAD_YD along the anchor's trail, no nearer than `Bot.Follow.Distance` +
+    /// BOT_STOP_NEAR_YD, and fails when the anchor stands more than `Bot.Follow.Distance` + BOT_STOP_FAR_YD from it (a
+    /// spot the follower already stands on: + BOT_STOP_HERE_FAR_YD). The relaxed pass (no candidate passed) reaches
+    /// BOT_STOP_RELAXED_FAR_YD, inside the walk hold's release radius.
+    constexpr float BOT_STOP_NEAR_YD = 1.0f;
+    constexpr float BOT_STOP_WANT_YD = 2.5f;
+    constexpr float BOT_STOP_WANT_SPREAD_YD = 1.5f;
+    constexpr float BOT_STOP_FAR_YD = 7.0f;
+    constexpr float BOT_STOP_HERE_FAR_YD = 5.0f;
+    constexpr float BOT_STOP_RELAXED_FAR_YD = 7.5f;
+    /// A stop's floor lies within this of the anchor's z.
+    constexpr float BOT_STOP_Z_YD = 5.0f;
+    /// The random offset of a candidate round its trail point: a bearing and BOT_STOP_JITTER_MIN_YD .. _MAX_YD.
+    constexpr float BOT_STOP_JITTER_MIN_YD = 0.3f;
+    constexpr float BOT_STOP_JITTER_MAX_YD = 1.0f;
+    /// A candidate this close (2D) to another member or another member's claimed spot is drawn again.
+    constexpr float BOT_STOP_SPREAD_YD = 0.3f;
+    /// The follower is at its stop within this (2D).
+    constexpr float BOT_STOP_ARRIVED_YD = 0.8f;
+    /// Walks that ended short of a stop without moving the bot before the stop is dropped, and dropped stops in a row
+    /// before the unstick walk to the anchor's own position.
+    constexpr uint32 BOT_STOP_SHORT_WALKS = 2;
+    constexpr uint32 BOT_STOP_UNREACHED_PICKS = 3;
+    /// The anchor's trail: one point every BOT_STOP_TRAIL_STEP_YD, the last BOT_STOP_TRAIL_POINTS; a jump of more than
+    /// BOT_STOP_TRAIL_JUMP_YD (a teleport, a fight the follower did not watch) starts it again. Candidates are taken
+    /// along it up to BOT_STOP_TRAIL_BACK_YD from the anchor.
+    constexpr float BOT_STOP_TRAIL_STEP_YD = 1.5f;
+    constexpr size_t BOT_STOP_TRAIL_POINTS = 40;
+    constexpr float BOT_STOP_TRAIL_JUMP_YD = 15.0f;
+    constexpr float BOT_STOP_TRAIL_BACK_YD = 16.0f;
+    /// The run's next target is part of the sight test when it stands within this of the candidate and the anchor sees it.
+    constexpr float BOT_STOP_NEXT_TARGET_YD = 40.0f;
+    /// A `none` pick row at most this often.
+    constexpr uint32 BOT_STOP_NONE_RELOG_MS = 5000;
+
+    /// The point \a s yards back along the polyline \a line (the anchor first); false past its end.
+    bool PointAlong(std::vector<std::array<float, 3>> const& line, float s, float& x, float& y, float& z)
+    {
+        if (line.empty())
+            return false;
+        float walked = 0.0f;
+        for (size_t i = 1; i < line.size(); ++i)
+        {
+            float const seg = std::hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+            if (walked + seg >= s && seg > 0.0f)
+            {
+                float const f = (s - walked) / seg;
+                x = line[i - 1][0] + (line[i][0] - line[i - 1][0]) * f;
+                y = line[i - 1][1] + (line[i][1] - line[i - 1][1]) * f;
+                z = line[i - 1][2] + (line[i][2] - line[i - 1][2]) * f;
+                return true;
+            }
+            walked += seg;
+        }
+        return false;
+    }
+}
+
+bool BotAI::SpotCrowded(Player const* me, float x, float y, float minYd, bool ownSpot)
+{
+    Group const* const group = me ? me->GetGroup() : nullptr;
+    if (!group)
+        return false;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player const* const member = reference.GetSource();
+        if (!member || member == me || !member->IsInWorld() || member->GetMap() != me->GetMap())
+            continue;
+        if (std::hypot(member->GetPositionX() - x, member->GetPositionY() - y) < minYd
+            && (!ownSpot || member->GetGUID().GetCounter() < me->GetGUID().GetCounter()))
+            return true;
+        float cx = 0.0f, cy = 0.0f;
+        if (BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()))
+            if (ai->GetClaimedSpot(cx, cy) && std::hypot(cx - x, cy - y) < minYd
+                && (!ownSpot || member->GetGUID().GetCounter() < me->GetGUID().GetCounter()))
+                return true;
+    }
+    return false;
+}
+
+void BotAI::NoteAnchorTrail(Player* anchor)
+{
+    std::array<float, 3> const here{ anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ() };
+    if (_anchorTrailOf != anchor->GetGUID())
+    {
+        _anchorTrail.clear();
+        _anchorTrailOf = anchor->GetGUID();
+    }
+    if (!_anchorTrail.empty())
+    {
+        std::array<float, 3> const& last = _anchorTrail.back();
+        float const step = std::hypot(here[0] - last[0], here[1] - last[1]);
+        if (step > BOT_STOP_TRAIL_JUMP_YD || std::fabs(here[2] - last[2]) > BOT_STOP_TRAIL_JUMP_YD)
+            _anchorTrail.clear();
+        else if (step < BOT_STOP_TRAIL_STEP_YD)
+            return;
+    }
+    _anchorTrail.push_back(here);
+    while (_anchorTrail.size() > BOT_STOP_TRAIL_POINTS)
+        _anchorTrail.pop_front();
+}
+
+char const* BotAI::StopFails(Player* anchor, float x, float y, float z, float hi)
+{
+    if (std::hypot(anchor->GetPositionX() - x, anchor->GetPositionY() - y) > hi)
+        return "band";
+    if (std::fabs(anchor->GetPositionZ() - z) > BOT_STOP_Z_YD)
+        return "z";
+    // The navmesh carries a straight walk from the anchor to it: a point over a hole or past a wall is not a stop.
+    float rx = x, ry = y, rz = z;
+    bool hit = false;
+    if (BotSteer::MeshRay(me->GetMap(), me->GetPhaseShift(), anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(),
+            rx, ry, rz, hit, 0.0f)
+        && hit && std::hypot(rx - x, ry - y) > BOT_STOP_ARRIVED_YD)
+        return "ray";
+    if (!BotEyesMeet(me->GetMap(), me->GetPhaseShift(), x, y, z + me->GetCollisionHeight(), anchor))
+        return "sight";
+    if (!sBotDungeonMgr->MemberMoveAllowed(me, x, y, z, "follow", 0.0f, false))
+        return "aggro";
+    return nullptr;
+}
+
+void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
+{
+    MotionMaster* const motion = me->GetMotionMaster();
+    // A follow generator another path installed gives way to the stop.
+    if (me->HasUnitState(UNIT_STATE_FOLLOW))
+        motion->Remove(FOLLOW_MOTION_TYPE);
+
+    bool const newTarget = _followTarget != anchor->GetGUID();
+    bool const fresh = newTarget || !_following || !_stop.LastMs || getMSTimeDiff(_stop.LastMs, now) > BOT_STOP_RESUME_MS;
+    if (fresh)
+    {
+        char const* const why = newTarget || !_following ? "start" : "resume";
+        _followTarget = anchor->GetGUID();
+        _following = true;
+        if (!newTarget && (!_followResumeLogMs || getMSTimeDiff(_followResumeLogMs, now) >= BOT_FOLLOW_RESUME_RELOG_MS))
+        {
+            _followResumeLogMs = now ? now : 1;
+            _followEventKey.clear();
+        }
+        EmitFollow("following", anchor, 0, 0, why);
+        _stop = FollowStop();
+        _stopReplans = 0;
+    }
+    _stop.LastMs = now ? now : 1;
+    NoteAnchorTrail(anchor);
+
+    // An anchor past the steering horizon is walked to (the far leg's own planner), as the follow generator did.
+    if (me->GetExactDist2d(anchor) > BotSteer::STEER_HORIZON_YD)
+    {
+        _stop.Has = false;
+        BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow");
+        return;
+    }
+
+    if (now < _stop.NextTestMs)
+        return;
+    _stop.NextTestMs = now + BOT_STOP_TEST_MS;
+
+    float const followDistance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
+    if (_stop.Has)
+    {
+        char const* const fail = StopFails(anchor, _stop.X, _stop.Y, _stop.Z, followDistance + BOT_STOP_FAR_YD
+            + (_stop.Tier >= 2 ? BOT_STOP_RELAXED_FAR_YD - BOT_STOP_FAR_YD : 0.0f));
+        if (!fail)
+        {
+            WalkToStop(anchor, now);
+            return;
+        }
+        _stopLastFail = fail;
+        ++_stopReplans;
+        _stop.Has = false;
+    }
+    PickFollowStop(anchor, now, fresh);
+    if (_stop.Has)
+        WalkToStop(anchor, now);
+}
+
+void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
+{
+    float const followDistance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
+    float const nearYd = followDistance + BOT_STOP_NEAR_YD;
+    float const farYd = followDistance + BOT_STOP_FAR_YD;
+    float const relaxedYd = followDistance + BOT_STOP_RELAXED_FAR_YD;
+    Map* const map = me->GetMap();
+    PhaseShift const& phase = me->GetPhaseShift();
+    float const ax = anchor->GetPositionX(), ay = anchor->GetPositionY(), az = anchor->GetPositionZ();
+
+    // The soft tests: the party healer's reach and the run's next target in sight (when the anchor sees it).
+    float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
+    Player* healer = nullptr;
+    Player* tank = nullptr;
+    ResolvePartySightRoles(healer, tank);
+    bool const meHealer = HoldsHealerPosture(me);
+    std::vector<Player*> members;
+    if (meHealer)
+        if (Group* const group = me->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* member = reference.GetSource())
+                    if (member != me && member->IsAlive() && member->IsInMap(me))
+                        members.push_back(member);
+    Creature* next = sBotDungeonMgr->FollowNextTarget(me);
+    if (next && !anchor->IsWithinLOSInMap(next))
+        next = nullptr;
+    auto softFails = [&](float x, float y, float z) -> char const*
+    {
+        if (healer && healer != me && healer->GetExactDist(x, y, z) > healRange)
+            return "heal";
+        if (meHealer)
+            for (Player* member : members)
+                if (member->GetExactDist(x, y, z) > healRange)
+                    return "heal";
+        if (next && next->GetExactDist2d(x, y) <= BOT_STOP_NEXT_TARGET_YD
+            && !BotEyesMeet(map, phase, x, y, z + me->GetCollisionHeight(), next))
+            return "next_target";
+        return nullptr;
+    };
+
+    std::map<std::string, uint32> fails;
+    uint32 tested = 0;
+    auto take = [&](float x, float y, float z, char const* from, uint32 tier)
+    {
+        _stop = FollowStop();
+        _stop.Has = true;
+        _stop.X = x;
+        _stop.Y = y;
+        _stop.Z = z;
+        _stop.From = from;
+        _stop.Tier = tier;
+        _stop.Tested = tested;
+        _stop.LastMs = now ? now : 1;
+        _stop.NextTestMs = now + BOT_STOP_TEST_MS;
+        ClaimSpot(x, y);
+    };
+
+    // A follower that stands (no walk in flight) where every test passes stays there.
+    float const mx = me->GetPositionX(), my = me->GetPositionY(), mz = me->GetPositionZ();
+    if (me->movespline->Finalized())
+    {
+        ++tested;
+        float const d = std::hypot(mx - ax, my - ay);
+        char const* why = d < nearYd ? "near" : nullptr;
+        if (!why)
+            why = StopFails(anchor, mx, my, mz, followDistance + BOT_STOP_HERE_FAR_YD);
+        if (!why && SpotCrowded(me, mx, my, BOT_STOP_SPREAD_YD, true))
+            why = "crowded";
+        if (!why)
+            why = softFails(mx, my, mz);
+        if (!why)
+        {
+            take(mx, my, mz, "here", 0);
+            return;
+        }
+        ++fails[std::string("here_") + why];
+    }
+
+    // The anchor's walked route, the anchor first: a stop on it goes through the door and round the corner it took.
+    std::vector<std::array<float, 3>> line;
+    line.push_back({ ax, ay, az });
+    for (auto it = _anchorTrail.rbegin(); it != _anchorTrail.rend(); ++it)
+        if (std::hypot((*it)[0] - line.back()[0], (*it)[1] - line.back()[1]) > 0.05f)
+            line.push_back(*it);
+
+    float const want = followDistance + BOT_STOP_WANT_YD + frand(0.0f, BOT_STOP_WANT_SPREAD_YD);
+    std::vector<float> along;
+    along.push_back(want);
+    for (float k = 1.0f; k <= BOT_STOP_TRAIL_BACK_YD; k += 1.0f)
+    {
+        if (want + k <= BOT_STOP_TRAIL_BACK_YD)
+            along.push_back(want + k);
+        if (want - k >= nearYd)
+            along.push_back(want - k);
+    }
+
+    struct Base { float X, Y, Z; char const* From; };
+    std::vector<Base> bases;
+    for (float s : along)
+    {
+        float bx, by, bz;
+        if (PointAlong(line, s, bx, by, bz))
+            bases.push_back({ bx, by, bz, "trail" });
+    }
+    // A trail too short for the band (the anchor just arrived, or stood still): points round the anchor on the follower's
+    // side, at a random bearing within a third of a turn either way.
+    if (bases.size() < 4)
+    {
+        float const toMe = std::atan2(my - ay, mx - ax);
+        for (uint32 i = 0; i < 10; ++i)
+        {
+            float const a = toMe + frand(-float(M_PI) / 3.0f, float(M_PI) / 3.0f);
+            float const r = want + frand(-1.0f, 1.0f);
+            bases.push_back({ ax + std::cos(a) * r, ay + std::sin(a) * r, az, "ring" });
+        }
+    }
+
+    bool haveHard = false, haveRelaxed = false;
+    Base hard{}, relaxed{};
+    for (Base const& base : bases)
+    {
+        for (uint32 draw = 0; draw < 2; ++draw)
+        {
+            ++tested;
+            float const a = frand(0.0f, float(2.0 * M_PI));
+            float const r = frand(BOT_STOP_JITTER_MIN_YD, BOT_STOP_JITTER_MAX_YD);
+            float x = base.X + std::cos(a) * r, y = base.Y + std::sin(a) * r, z = base.Z;
+            bool hit = false;
+            if (!BotSteer::MeshRay(map, phase, ax, ay, az, x, y, z, hit))
+            {
+                ++fails["no_mesh"];
+                continue;
+            }
+            float const d = std::hypot(x - ax, y - ay);
+            if (d < nearYd)
+            {
+                ++fails["near"];
+                continue;
+            }
+            if (d > relaxedYd)
+            {
+                ++fails["band"];
+                continue;
+            }
+            if (SpotCrowded(me, x, y, BOT_STOP_SPREAD_YD))
+            {
+                ++fails["crowded"];
+                continue;
+            }
+            if (char const* why = StopFails(anchor, x, y, z, relaxedYd))
+            {
+                ++fails[why];
+                continue;
+            }
+            if (d > farYd)
+            {
+                if (!haveRelaxed)
+                {
+                    haveRelaxed = true;
+                    relaxed = { x, y, z, base.From };
+                }
+                ++fails["far"];
+                continue;
+            }
+            if (char const* why = softFails(x, y, z))
+            {
+                if (!haveHard)
+                {
+                    haveHard = true;
+                    hard = { x, y, z, base.From };
+                }
+                ++fails[why];
+                continue;
+            }
+            take(x, y, z, base.From, 0);
+            return;
+        }
+    }
+    if (haveHard)
+    {
+        take(hard.X, hard.Y, hard.Z, hard.From, 1);
+        return;
+    }
+    if (haveRelaxed)
+    {
+        take(relaxed.X, relaxed.Y, relaxed.Z, relaxed.From, 2);
+        return;
+    }
+
+    // Nothing passes: the follower stands, and one far behind the anchor walks to the anchor's own position (the walk
+    // hold waits for it there).
+    bool const far = me->GetExactDist2d(anchor) > relaxedYd;
+    if (!_stopNoneLogMs || getMSTimeDiff(_stopNoneLogMs, now) >= BOT_STOP_NONE_RELOG_MS)
+    {
+        _stopNoneLogMs = now ? now : 1;
+        std::string why;
+        for (auto const& f : fails)
+            why += Trinity::StringFormat("{}{}:{}", why.empty() ? "" : ",", f.first, f.second);
+        Group const* group = me->GetGroup();
+        BotEvent ev("Group", "follow", "stop");
+        ev.Bot(me);
+        GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+        ev.Str("phase", "none").Str("anchor", anchor->GetName()).Real("anchor_yd", me->GetExactDist2d(anchor))
+            .UInt("tested", tested).UInt("trail", uint32(line.size())).Str("fails", why).Bool("to_anchor", far)
+            .Bool("fresh", fresh).Emit();
+    }
+    if (far)
+    {
+        _stop = FollowStop();
+        _stop.LastMs = now ? now : 1;
+        BotSteer::MoveTo(me, ax, ay, az, "follow_stop_anchor");
+    }
+    else if (me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+    {
+        me->GetMotionMaster()->Remove(CHASE_MOTION_TYPE);
+        me->StopMoving();
+    }
+}
+
+void BotAI::WalkToStop(Player* anchor, uint32 now)
+{
+    MotionMaster* const motion = me->GetMotionMaster();
+    float const off = std::hypot(me->GetPositionX() - _stop.X, me->GetPositionY() - _stop.Y);
+    MovementGenerator const* const active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    bool const ownWalk = _stop.Move && active && static_cast<void const*>(active) == _stop.Move
+        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    if (off <= BOT_STOP_ARRIVED_YD && (!ownWalk || me->movespline->Finalized()))
+    {
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+        {
+            motion->Remove(CHASE_MOTION_TYPE);
+            me->StopMoving();
+        }
+        if (!_stop.Arrived)
+        {
+            _stop.Arrived = true;
+            _stopUnreached = 0;
+            // One row per stop reached: where, how it was picked, whether the follower standing there sees the anchor,
+            // and the nearest other member (the spread).
+            float nearest = -1.0f;
+            std::string nearestName;
+            if (Group const* const group = me->GetGroup())
+                for (GroupReference const& reference : group->GetMembers())
+                    if (Player const* member = reference.GetSource())
+                        if (member != me && member->IsInWorld() && member->GetMap() == me->GetMap())
+                        {
+                            float const d = me->GetExactDist2d(member);
+                            if (nearest < 0.0f || d < nearest)
+                            {
+                                nearest = d;
+                                nearestName = member->GetName();
+                            }
+                        }
+            bool const sees = BotEyesMeet(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(),
+                me->GetPositionZ() + me->GetCollisionHeight(), anchor);
+            Group const* group = me->GetGroup();
+            BotEvent ev("Group", "follow", "stop");
+            ev.Bot(me);
+            GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+            ev.Str("phase", "arrived").Str("from", _stop.From).UInt("tier", _stop.Tier).UInt("tested", _stop.Tested)
+                .Str("anchor", anchor->GetName()).Real("anchor_yd", me->GetExactDist2d(anchor)).Bool("anchor_los", sees)
+                .Real("nearest_yd", nearest).Str("nearest", nearestName).UInt("replans", _stopReplans)
+                .Str("last_fail", _stopLastFail).Bool("in_combat", me->IsInCombat())
+                .Real("stop_x", _stop.X).Real("stop_y", _stop.Y).Real("stop_z", _stop.Z).Emit();
+            _stopReplans = 0;
+        }
+        return;
+    }
+    if (ownWalk && !me->movespline->Finalized())
+        return;
+    // A held walk (a cast, a root) resumes on its own.
+    if (ownWalk && (me->HasUnitState(UNIT_STATE_NOT_MOVE) || me->IsMovementPreventedByCasting()))
+        return;
+    if (_stop.Issued)
+    {
+        // The last walk ended (or never started) short of the stop.
+        if (std::hypot(me->GetPositionX() - _stop.IssueX, me->GetPositionY() - _stop.IssueY) < 1.0f)
+            ++_stop.Short;
+        if (_stop.Short >= BOT_STOP_SHORT_WALKS)
+        {
+            _stopLastFail = "unreached";
+            ++_stopReplans;
+            _stop.Has = false;
+            if (++_stopUnreached >= BOT_STOP_UNREACHED_PICKS)
+                StopUnstick(anchor, now, "unreached");
+            return;
+        }
+    }
+    _stop.Issued = true;
+    _stop.IssueX = me->GetPositionX();
+    _stop.IssueY = me->GetPositionY();
+    BotSteer::Issue issue;
+    BotSteer::MoveTo(me, _stop.X, _stop.Y, _stop.Z, "follow_stop", &issue, 0.2f);
+    MovementGenerator const* const now_active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    _stop.Move = issue.Issued && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE ? now_active : nullptr;
+    if (!issue.Issued)
+        ++_stop.Short;
+}
+
+void BotAI::StopUnstick(Player* anchor, uint32 now, char const* why)
+{
+    PathGenerator path(me);
+    path.CalculatePath(_stop.X, _stop.Y, _stop.Z, false);
+    Group const* group = me->GetGroup();
+    BotEvent ev("Group", "follow", "unstick");
+    ev.Bot(me);
+    GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+    ev.Str("anchor", anchor->GetName()).Real("anchor_yd", me->GetExactDist(anchor)).UInt("nudges", _stopUnreached)
+        .Str("why", why).Str("mode", "stop")
+        .Real("slot_x", _stop.X).Real("slot_y", _stop.Y).Real("slot_z", _stop.Z).UInt("slot_path_type", uint32(path.GetPathType()))
+        .Real("slot_path_end_x", path.GetActualEndPosition().x).Real("slot_path_end_y", path.GetActualEndPosition().y)
+        .Real("slot_path_end_z", path.GetActualEndPosition().z)
+        .Real("anchor_x", anchor->GetPositionX()).Real("anchor_y", anchor->GetPositionY()).Real("anchor_z", anchor->GetPositionZ())
+        .Emit();
+    _stopUnreached = 0;
+    _stop = FollowStop();
+    _stop.LastMs = now ? now : 1;
+    _followUnstickUntilMs = now + BOT_FOLLOW_UNSTICK_MS;
+    BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow_unstick");
 }
 
 namespace
@@ -1817,6 +2343,9 @@ void BotAI::UpdateSpacing(uint32 now)
         if (other->GetGUID().GetCounter() >= me->GetGUID().GetCounter())
             continue;                       // the higher guid yields; a lower guid pushes this bot
         if (other->GetVictim() || other->HasUnitState(UNIT_STATE_CASTING))
+            continue;
+        // Item 1234: two members of one party spread by their own spot pickers, not by this step.
+        if (me->GetGroup() && me->GetGroup() == other->GetGroup())
             continue;
         // Item 618: the centre distance, not `GetDistance` - that one subtracts both players'
         // combat reach (1.5 each) and clamps at 0, so the test fired up to 4.2 yd apart and
@@ -4070,10 +4599,17 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
     };
     std::vector<Candidate> candidates;
 
+    uint32 crowded = 0;
     auto consider = [&](float x, float y, float z, bool current)
     {
         if (anchor->GetExactDist(x, y, z) > healRange || !sees(anchor, x, y, z) || picker.InTeleportTrigger(x, y, z))
             return;
+        // Item 1234: not on another member nor on the spot another member picked.
+        if (SpotCrowded(me, x, y, BOT_STOP_SPREAD_YD, current))
+        {
+            ++crowded;
+            return;
+        }
         Candidate c{ x, y, z, false, 0, 0, false, 0, me->GetExactDist(x, y, z), current ? 0.0f : -1.0f, current };
         Position const at(x, y, z);
         c.Frontal = enemy && enemy != anchor && enemy->HasInArc(float(2.0 * M_PI / 3.0), &at);
@@ -4097,11 +4633,15 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
         if (radius < 5.0f || radius > healRange - 3.0f)
             continue;
         ++rings;
+        // Item 1234: the ring's bearings turned by a random phase drawn once per pick, and each point a random distance
+        // off the ring, so two members picking round one anchor do not land on one fixed bearing's point.
+        float const phase = frand(0.0f, float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS));
         for (uint32 i = 0; i < BOT_HEALER_SPOT_BEARINGS; ++i)
         {
-            float const angle = float(i) * float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS);
+            float const angle = phase + float(i) * float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS);
             float x, y, z;
-            if (!picker.Ground(anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), radius, angle, x, y, z))
+            if (!picker.Ground(anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(),
+                    radius + frand(-BOT_SPOT_RING_JITTER_YD, BOT_SPOT_RING_JITTER_YD), angle, x, y, z))
                 continue;
             consider(x, y, z, false);
         }
@@ -4152,12 +4692,13 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
     _healerSpotAnchorPos = anchor->GetPosition();
     _healerSpot.Relocate(pick->X, pick->Y, pick->Z);
     _healerSpotValid = true;
+    ClaimSpot(pick->X, pick->Y);
     BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "healer_spot").Str("anchor", anchor->GetName())
         .Str("anchor_role", role).Str("reason", reason).Real("tank_yd", anchor->GetExactDist(pick->X, pick->Y, pick->Z))
         .UInt("members_los", pick->MembersSeen).UInt("members", uint32(members.size()))
         .Str("enemy", enemy ? enemy->GetName() : std::string("none")).UInt("enemy_los", pick->EnemySeen ? 1 : 0)
         .UInt("frontal", pick->Frontal ? 1 : 0).UInt("melee", pick->Melee).Real("walk_yd", pick->Walk)
-        .UInt("kept", pick->Current ? 1 : 0).UInt("candidates", uint32(candidates.size())).UInt("rings", rings)
+        .UInt("kept", pick->Current ? 1 : 0).UInt("candidates", uint32(candidates.size())).UInt("rings", rings).UInt("crowded", crowded)
         .Real("x", pick->X).Real("y", pick->Y).Real("z", pick->Z).Emit();
     return true;
 }
@@ -4370,7 +4911,14 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         return nullptr;
     };
 
-    char const* const reason = misses(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), 0.0f);
+    char const* reason = misses(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), 0.0f);
+    // Item 1234: a stand on another member (the higher guid of two moves) or on another member's picked spot is a miss.
+    if (!reason && SpotCrowded(me, me->GetPositionX(), me->GetPositionY(), BOT_STOP_SPREAD_YD, true))
+    {
+        reason = "crowded";
+        lost = "crowded";
+        lostUnit = nullptr;
+    }
     if (!reason)
     {
         _stand.MissSinceMs = 0;
@@ -4441,9 +4989,16 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     std::vector<Candidate> candidates;
     uint32 considered = 0;
     uint32 restingRejected = 0;
+    uint32 crowdedRejected = 0;
     auto consider = [&](float x, float y, float z, char const* from)
     {
         ++considered;
+        // Item 1234: not on another member nor on the spot another member picked.
+        if (SpotCrowded(me, x, y, BOT_STOP_SPREAD_YD))
+        {
+            ++crowdedRejected;
+            return;
+        }
         if (misses(x, y, z, BOT_ENGAGE_RANGE_MARGIN) || picker.InTeleportTrigger(x, y, z))
             return;
         if (nearResting(x, y, z, false))
@@ -4453,15 +5008,29 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         }
         candidates.push_back({ x, y, z, me->GetExactDist(x, y, z), -1.0f, false, from });
     };
+    // Item 1234: each ring's bearings are turned by a random phase drawn once per pick and each point lies a random
+    // distance off the ring; a path point is moved by a random offset. Two members picking at once round one victim or
+    // along one walk no longer take the same fixed point.
     auto ring = [&](Unit const* centre, float radius, char const* from)
     {
+        float const phase = frand(0.0f, float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS));
         for (uint32 i = 0; i < BOT_HEALER_SPOT_BEARINGS; ++i)
         {
-            float const angle = float(i) * float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS);
+            float const angle = phase + float(i) * float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS);
             float x, y, z;
-            if (picker.Ground(centre->GetPositionX(), centre->GetPositionY(), centre->GetPositionZ(), radius, angle, x, y, z))
+            if (picker.Ground(centre->GetPositionX(), centre->GetPositionY(), centre->GetPositionZ(),
+                    radius + frand(-BOT_SPOT_RING_JITTER_YD, BOT_SPOT_RING_JITTER_YD), angle, x, y, z))
                 consider(x, y, z, from);
         }
+    };
+    auto considerJittered = [&](G3D::Vector3 const& p, char const* from)
+    {
+        float x, y, z;
+        if (picker.Ground(p.x, p.y, p.z, frand(0.0f, BOT_SPOT_PATH_JITTER_YD), frand(0.0f, float(2.0 * M_PI)), x, y, z)
+            && std::fabs(z - p.z) <= 1.5f)
+            consider(x, y, z, from);
+        else
+            consider(p.x, p.y, p.z, from);
     };
     // The points of the walk to \a to, every `BOT_STAND_PATH_STEP_YARDS`.
     auto pathPoints = [&](Unit const* to, std::vector<G3D::Vector3>& out)
@@ -4505,13 +5074,13 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     {
         pathPoints(lostNow, walk);
         for (G3D::Vector3 const& p : walk)
-            consider(p.x, p.y, p.z, "path_lost");
+            considerJittered(p, "path_lost");
     }
     if (towardTank && towardTank != lostNow)
     {
         pathPoints(towardTank, walk);
         for (G3D::Vector3 const& p : walk)
-            consider(p.x, p.y, p.z, "path_tank");
+            considerJittered(p, "path_tank");
     }
 
     // The shortest walk (whole yards: a strict weak ordering); its real path must not cross a resting creature's
@@ -4578,7 +5147,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         .UInt("needs", uint32(needs.size())).Str("from", pick.From).UInt("fallback", fallback ? 1 : 0).UInt("kept", 0)
         .Real("walk_yd", picked ? (pick.Walk >= 0.0f ? pick.Walk : pick.Straight) : 0.0f)
         .UInt("candidates", considered).UInt("passed", uint32(candidates.size())).UInt("pathed", tried)
-        .UInt("resting_rejected", restingRejected).UInt("resting_walk_rejected", restingWalkRejected)
+        .UInt("resting_rejected", restingRejected).UInt("resting_walk_rejected", restingWalkRejected).UInt("crowded", crowdedRejected)
         .UInt("resting", uint32(restingNear.size())).UInt("resting_around", uint32(resting.size()))
         .Real("x", picked ? pick.X : me->GetPositionX()).Real("y", picked ? pick.Y : me->GetPositionY())
         .Real("z", picked ? pick.Z : me->GetPositionZ()).Emit();
@@ -4597,6 +5166,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     }
     _stand.NextPickMs = now + BOT_HEALER_SPOT_REPICK_MS;
     _stand.MissSinceMs = 0;
+    ClaimSpot(pick.X, pick.Y);
     motion->MovePoint(0, pick.X, pick.Y, pick.Z);
     _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
     return true;
@@ -5771,6 +6341,16 @@ void BotAI::StopFollow()
         me->GetMotionMaster()->Remove(FOLLOW_MOTION_TYPE);
         me->StopMoving();
     }
+    // Item 1234: the walk to a follow stop ends with the follow (the stand or the chase that replaces it starts here).
+    MotionMaster* const motion = me->GetMotionMaster();
+    MovementGenerator const* const active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+    if (_stop.Move && active && static_cast<void const*>(active) == _stop.Move
+        && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    _stop = FollowStop();
 }
 
 /// Roadmap item 218 (R4): move a corpse's revive point out of the camp that killed

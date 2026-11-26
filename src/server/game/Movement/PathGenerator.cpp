@@ -883,18 +883,16 @@ bool PathGenerator::TruncatedPathClosesDistance(float const* pathPoints, uint32 
     if (pointCount < 2)
         return false;
 
+    // Horizontal distance only (roadmap item 1234). Detour's axis order is (y, z, x): index 1 is the height, and the
+    // smoother writes its points at the polygon's height plus 0.5, so a stall on the start point (moveAlongSurface does
+    // not move, every point lands on the start) still read as progress when that height lay nearer the end's z than the
+    // start's - Den of Nalorakk, from (4234.12,-5565.93,63.80) to (4239.54,-5577.86,66.54): 74 points on the start,
+    // kept as NORMAL|SHORT and walked as a zero-length spline. A stall now falls through to the corridor's own corners.
+    // A truncated path must close at least TRUNCATED_PATH_MIN_PROGRESS_YD of horizontal distance.
     float const* const last = &pathPoints[(pointCount - 1) * VERTEX_SIZE];
-    float toEnd = 0.0f, fromEnd = 0.0f;
-    for (uint32 i = 0; i < VERTEX_SIZE; ++i)
-    {
-        // detour's axis order is (y, z, x); the permutation is irrelevant to the comparison
-        float const dl = last[i] - endPoint[i];
-        float const ds = startPoint[i] - endPoint[i];
-        toEnd += dl * dl;
-        fromEnd += ds * ds;
-    }
-
-    return toEnd < fromEnd;
+    auto dist2d = [](float const* a, float const* b) { return std::sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[2] - b[2]) * (a[2] - b[2])); };
+    constexpr float TRUNCATED_PATH_MIN_PROGRESS_YD = 0.5f;
+    return dist2d(last, endPoint) < dist2d(startPoint, endPoint) - TRUNCATED_PATH_MIN_PROGRESS_YD;
 }
 
 void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoint)

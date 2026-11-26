@@ -26,6 +26,8 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <array>
+#include <deque>
 
 class Player;
 class Spell;
@@ -235,9 +237,71 @@ public:
     /// Item 512: this bot's open fight record (owned by its map thread; BotFightMgr).
     std::unique_ptr<BotFightMgr::Fight>& FightSlot() { return _fight; }
 
+    /// Item 1234: the point this bot has chosen to stand on (its follow stop, its fight stand, the healer's spot, a
+    /// nav-link mouth point), for the other members' spread test (`SpotCrowded`). False when it has none.
+    bool GetClaimedSpot(float& x, float& y) const
+    {
+        if (!_claim.Has)
+            return false;
+        x = _claim.X;
+        y = _claim.Y;
+        return true;
+    }
+    void ClaimSpot(float x, float y) { _claim.Has = true; _claim.X = x; _claim.Y = y; }
+    /// Item 1234: (x, y) lies within \a minYd (2D) of another party member on \a me's map, or of the spot another member
+    /// claimed (`GetClaimedSpot`). \a ownSpot: (x, y) is where \a me stands now; a member standing there yields only when
+    /// its guid is the higher one (one of two stacked bots moves, not both).
+    static bool SpotCrowded(Player const* me, float x, float y, float minYd, bool ownSpot = false);
+
 private:
     std::unique_ptr<BotFightMgr::Fight> _fight;
     std::unique_ptr<BotRotationState> _rotationState;
+
+    struct ClaimedSpot
+    {
+        bool Has = false;
+        float X = 0.0f, Y = 0.0f;
+    };
+    ClaimedSpot _claim;
+
+    /// Item 1234: a follower's stop point in an instance (`UpdateStopFollow`), in place of `FollowMovementGenerator` and
+    /// the slot arc. The follower stands while its stop passes the tests (`StopFails`); when it fails it walks to the
+    /// first point along the anchor's walked trail that passes (`PickFollowStop`). The random bearing and offset of a
+    /// stop are drawn once, when it is picked.
+    struct FollowStop
+    {
+        bool Has = false;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        char const* From = "";
+        uint32 Tier = 0;
+        uint32 Tested = 0;
+        uint32 NextTestMs = 0;
+        uint32 LastMs = 0;            ///< the last update the follow layer ran this (a gap is a resume)
+        bool Issued = false;          ///< a walk to it was issued
+        float IssueX = 0.0f, IssueY = 0.0f;
+        uint32 Short = 0;             ///< walks that ended (or were refused) short of it without moving the bot
+        bool Arrived = false;
+        void const* Move = nullptr;   ///< the point move the walk installed (compared by identity)
+    };
+    FollowStop _stop;
+    /// Stops dropped as unreached in a row (the unstick after `BOT_STOP_UNREACHED_PICKS`), re-plans since the last arrival
+    /// and the reason the last held stop failed; the last `none` row.
+    uint32 _stopUnreached = 0;
+    uint32 _stopReplans = 0;
+    char const* _stopLastFail = "";
+    uint32 _stopNoneLogMs = 0;
+    /// Item 1234: the anchor's walked positions as this follower saw them, newest last.
+    std::deque<std::array<float, 3>> _anchorTrail;   // bot-state: owner BotAI
+    ObjectGuid _anchorTrailOf;
+    /// Item 1234: the follow in an instance (true: this owns the tick's movement).
+    void UpdateStopFollow(Player* anchor, uint32 now);
+    void NoteAnchorTrail(Player* anchor);
+    /// Why a stop at (x, y, z) fails for \a anchor ("band", "z", "ray", "sight", "aggro"), nullptr when it passes.
+    /// \a hi is the band's far edge.
+    char const* StopFails(Player* anchor, float x, float y, float z, float hi);
+    void PickFollowStop(Player* anchor, uint32 now, bool fresh);
+    void WalkToStop(Player* anchor, uint32 now);
+    void StopUnstick(Player* anchor, uint32 now, char const* why);
 
     void StartFollow(Unit* target, char const* why = "start");
     void StopFollow();
