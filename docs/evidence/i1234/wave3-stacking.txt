@@ -1,0 +1,43 @@
+## Group.follow.unstick
+unstick rows 0, within 10 yd of (4234.1,-5565.9): 0
+## regroup gave_up
+gave_up rows 0
+## ooc holding stretches over 30 s (one straggler, consecutive holding rows)
+stretches over 30 s: 0
+## step_aside starts (ooc, 15 s after enter excluded)
+step_aside starts 0 (excluded after enter 0)
+## follow stops
+arrived 2054; anchor_los false 1 (0.05%); nearest member < 0.1 yd 9, < 0.3 yd 66
+  tiers {0: 1794, 3: 259, 1: 1}; from {'ring': 305, 'here': 593, 'mouth': 94, 'trail': 803, 'keep': 259}; last_fail before arrival {'': 36, 'band': 1510, 'mouth': 71, 'sight': 2, 'z': 111, 'ray': 314, 'unreached': 10}
+  out-of-sight stops (from, tier, anchor_yd): [('mouth', 0, 8.0)]
+  none rows 170
+## nav-link approach points (pairwise per link per instance within 60 s)
+  inst 1 link 11: 1 points, pair yd []
+  inst 1 link 12: 1 points, pair yd []
+  inst 10 link 11: 1 points, pair yd []
+  inst 11 link 11: 1 points, pair yd []
+  inst 12 link 11: 1 points, pair yd []
+  inst 13 link 11: 1 points, pair yd []
+  inst 14 link 11: 1 points, pair yd []
+  inst 15 link 11: 1 points, pair yd []
+  inst 16 link 11: 1 points, pair yd []
+  inst 17 link 11: 1 points, pair yd []
+  inst 18 link 11: 1 points, pair yd []
+  inst 2 link 11: 1 points, pair yd []
+  inst 2 link 12: 1 points, pair yd []
+  inst 3 link 11: 1 points, pair yd []
+  inst 3 link 12: 1 points, pair yd []
+  inst 4 link 11: 1 points, pair yd []
+  inst 4 link 12: 1 points, pair yd []
+  inst 5 link 11: 1 points, pair yd []
+  inst 5 link 12: 1 points, pair yd []
+  inst 6 link 11: 1 points, pair yd []
+  inst 6 link 12: 1 points, pair yd []
+  inst 7 link 11: 1 points, pair yd []
+  inst 7 link 12: 1 points, pair yd []
+  inst 8 link 11: 1 points, pair yd []
+  inst 8 link 12: 1 points, pair yd []
+  inst 9 link 11: 1 points, pair yd []
+  inst 9 link 12: 1 points, pair yd []
+## fights: member pairs under 0.05 yd, 250 ms buckets of damage-event positions, per instance
+pairs 27886, under 0.05 yd 25; {('Comageb', 'Comagec'): 8, ('Comagia', 'Comagib'): 4, ('Comagfa', 'Comagfb'): 4, ('Comagia', 'Comagic'): 2, ('Comagib', 'Comagic'): 2, ('Comagea', 'Comagec'): 1, ('Comagea', 'Comageb'): 1, ('Cohealc', 'Cotankc'): 1, ('Comagca', 'Comagcc'): 1, ('Comagda', 'Comagdc'): 1}

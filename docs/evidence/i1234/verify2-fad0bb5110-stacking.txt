@@ -1,0 +1,33 @@
+## Group.follow.unstick
+  Comageb inst 1 at (4246.9,-5164.6) {"group":"Party-0-000000000001","instance_id":1,"anchor":"Cotanka","anchor_yd":15.100981712341309,"nudges":2,"slot_x":4258.80859375,"slot_y":-5167.2080078125,"slot_z":97.95478820800781,"slot_path_type
+  Comageb inst 1 at (4246.9,-5164.6) {"group":"Party-0-000000000001","instance_id":1,"anchor":"Cotanka","anchor_yd":15.100981712341309,"nudges":2,"slot_x":4258.80859375,"slot_y":-5167.2080078125,"slot_z":97.95478820800781,"slot_path_type
+  Comageb inst 1 at (4246.9,-5164.6) {"group":"Party-0-000000000001","instance_id":1,"anchor":"Cotanka","anchor_yd":15.100981712341309,"nudges":2,"slot_x":4258.80859375,"slot_y":-5167.2080078125,"slot_z":97.95478820800781,"slot_path_type
+  Cohealb inst 2 at (4248.1,-5164.3) {"group":"Party-0-000000000002","instance_id":2,"anchor":"Cotankb","anchor_yd":15.159285545349121,"nudges":2,"slot_x":4258.515625,"slot_y":-5164.955078125,"slot_z":97.88919067382812,"slot_path_type":1
+  Cohealb inst 2 at (4248.1,-5164.3) {"group":"Party-0-000000000002","instance_id":2,"anchor":"Cotankb","anchor_yd":15.159285545349121,"nudges":2,"slot_x":4258.515625,"slot_y":-5164.955078125,"slot_z":97.88919067382812,"slot_path_type":1
+  Cohealb inst 2 at (4248.1,-5164.3) {"group":"Party-0-000000000002","instance_id":2,"anchor":"Cotankb","anchor_yd":15.159285545349121,"nudges":2,"slot_x":4258.515625,"slot_y":-5164.955078125,"slot_z":97.88919067382812,"slot_path_type":1
+  Comagea inst 7 at (4248.9,-5162.8) {"group":"Party-0-000000000007","instance_id":7,"anchor":"Cotanka","anchor_yd":15.545939445495605,"nudges":2,"slot_x":4261.55078125,"slot_y":-5167.22900390625,"slot_z":97.90899658203125,"slot_path_typ
+  Comagea inst 7 at (4248.9,-5162.8) {"group":"Party-0-000000000007","instance_id":7,"anchor":"Cotanka","anchor_yd":15.545939445495605,"nudges":2,"slot_x":4261.55078125,"slot_y":-5167.22900390625,"slot_z":97.90899658203125,"slot_path_typ
+  Comagea inst 7 at (4248.9,-5162.8) {"group":"Party-0-000000000007","instance_id":7,"anchor":"Cotanka","anchor_yd":15.545939445495605,"nudges":2,"slot_x":4261.55078125,"slot_y":-5167.22900390625,"slot_z":97.90899658203125,"slot_path_typ
+  Comageh inst 9 at (4234.1,-5565.9) {"group":"Party-0-000000000009","instance_id":9,"anchor":"Cotankc","anchor_yd":15.080135345458984,"nudges":2,"slot_x":4237.78369140625,"slot_y":-5575.18896484375,"slot_z":64.61210632324219,"slot_path_
+  Comageh inst 9 at (4234.1,-5565.9) {"group":"Party-0-000000000009","instance_id":9,"anchor":"Cotankc","anchor_yd":15.080135345458984,"nudges":2,"slot_x":4237.78369140625,"slot_y":-5575.18896484375,"slot_z":64.61210632324219,"slot_path_
+  Comageh inst 9 at (4234.1,-5565.9) {"group":"Party-0-000000000009","instance_id":9,"anchor":"Cotankc","anchor_yd":15.080135345458984,"nudges":2,"slot_x":4237.78369140625,"slot_y":-5575.18896484375,"slot_z":64.61210632324219,"slot_path_
+  Comageh inst 9 at (4234.1,-5565.9) {"group":"Party-0-000000000009","instance_id":9,"anchor":"Cotankc","anchor_yd":15.080135345458984,"nudges":2,"slot_x":4237.78369140625,"slot_y":-5575.18896484375,"slot_z":64.61210632324219,"slot_path_
+  Comageh inst 9 at (4234.1,-5565.9) {"group":"Party-0-000000000009","instance_id":9,"anchor":"Cotankc","anchor_yd":15.080135345458984,"nudges":2,"slot_x":4237.78369140625,"slot_y":-5575.18896484375,"slot_z":64.61210632324219,"slot_path_
+  Comageh inst 9 at (4234.1,-5565.9) {"group":"Party-0-000000000009","instance_id":9,"anchor":"Cotankc","anchor_yd":15.080135345458984,"nudges":2,"slot_x":4237.78369140625,"slot_y":-5575.18896484375,"slot_z":64.61210632324219,"slot_path_
+  Comageh inst 9 at (4234.1,-5565.9) {"group":"Party-0-000000000009","instance_id":9,"anchor":"Cotankc","anchor_yd":15.080135345458984,"nudges":2,"slot_x":4237.78369140625,"slot_y":-5575.18896484375,"slot_z":64.61210632324219,"slot_path_
+unstick rows 16, within 10 yd of (4234.1,-5565.9): 7
+## regroup gave_up
+   {'group': 'Party-0-000000000009', 'instance_id': 9, 'result': 'gave_up', 'hold': 'walk', 'near': 4, 'members': 5, 'radius': 12, 'straggler': 'Comageh', 'straggler_yd': 12.005135536193848, 'timeout_s': 45}
+gave_up rows 1
+## ooc holding stretches over 30 s (one straggler, consecutive holding rows)
+stretches over 30 s: 0
+## step_aside starts (ooc, 15 s after enter excluded)
+step_aside starts 252 (excluded after enter 39)
+## follow stops
+arrived 0; anchor_los false 0 (0.00%); nearest member < 0.1 yd 0, < 0.3 yd 0
+  tiers {}; from {}; last_fail before arrival {}
+  out-of-sight stops (from, tier, anchor_yd): []
+  none rows 0
+## nav-link approach points (pairwise per link per instance within 60 s)
+## fights: member pairs under 0.05 yd, 250 ms buckets of damage-event positions, per instance
+pairs 19514, under 0.05 yd 59; {('Comaged', 'Comagef'): 20, ('Comaged', 'Comagee'): 19, ('Comageg', 'Comageh'): 14, ('Comageb', 'Comagec'): 6}

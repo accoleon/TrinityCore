@@ -9,3 +9,7 @@
   the Den guides were imported into the slice database (`DB_CONTAINER=wow-slice-i1234-db tools/guide-compiler/import-routes.sh`;
   Den step path rows: step 17474 Sentinel of Winter 9, step 17482 Nalorakk 9). `wave2-tally.txt` and `wave2-stacking.txt`
   are read from it.
+- `stacks/evidence-archive-2026-11-26/docs/evidence/i1234/bots-events.i1234-029fa7fba5.sqlite` md5 3a496f6b3f3cf4061a6890ea8cc213b5: wave 3, build
+  029fa7fba5, 9 finder parties from 1795728020662 to the QueueWithoutPlayer = 0 reload. `wave3-tally.txt`,
+  `wave3-stacking.txt`, `wave3-walk-rejects.txt`, `wave3-mouth.txt` are read from it; `verify2-*` and `wave2-*` are the
+  same scripts on the item 1219 verify2 log (fad0bb5110, since 1795680402092) and on wave 2.
