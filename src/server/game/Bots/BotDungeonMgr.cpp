@@ -4543,6 +4543,22 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         if (onTheWay && run.PullSkip.count(creature->GetGUID()))
             continue;
 
+        // Item 1179: a later guide step's kill target (Baron Silverlaine, step 7 of Shadowfang Keep, 28-31 yd from
+        // the step-6 point) heads no walk-clear or proximity pull while its aggro radius does not reach the
+        // puller: it is in sight, not on the way, and the guide takes the party to it in its own order (the
+        // guide picker, `PickGuideTarget`). The engaged pick is a fight already on and is not filtered.
+        if (!engagedOnly && run.Guided && run.Guide
+            && creature->GetExactDist2d(bot) > creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN
+            && std::any_of(run.Guide->Steps.begin(), run.Guide->Steps.end(), [&](BotGuideStep const& step)
+                {
+                    return step.Action == BotGuideAction::Kill && step.Order > run.GuideOrder
+                        && (step.NpcId ? step.NpcId == creature->GetEntry() : (!step.NpcName.empty() && step.NpcName == creature->GetName()));
+                }))
+        {
+            ++run.PullRefused["later_step_kill"];
+            continue;
+        }
+
 
         std::vector<ObjectGuid> pack = packOf(creature);
 
