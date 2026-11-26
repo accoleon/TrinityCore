@@ -21,6 +21,7 @@
 #include "BotTravelMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <array>
 #include <deque>
 #include <map>
 #include <mutex>
@@ -182,6 +183,18 @@ public:
     /// the settle saw her move). A bot outside a run this manager drives has no run
     /// entry at all, so nothing outside a dungeon run can be suspended.
     bool HumanLeashHolds(Player* bot) const;
+
+    /// Item 1179, the tank's hold spot: whether the run's tank holds the fight it opened at the spot it picked
+    /// when the pull opened (`PickHoldSpot`) instead of chasing \a target. True when this call took the tank's
+    /// movement for the tick (it walks back to the spot, or stands on it facing \a target): the pack is engaged
+    /// and \a target is away from the spot, inside the spot's wait (`BOT_DUNGEON_HOLD_SPOT_WAIT_MS`) or standing
+    /// where an un-engaged hostile's aggro radius reaches. False leaves the caller's chase in charge.
+    bool TankHoldsSpot(Player* tank, Unit* target);
+    /// Item 1179: whether the run's tank may move to (\a x, \a y, \a z): no un-engaged hostile's aggro radius
+    /// (`Creature::GetAttackDistance` + `BOT_DUNGEON_CLEAR_SPOT_MARGIN`, in its line of sight) reaches the point.
+    /// A refusal writes a throttled `Group.pull.move_refused` row naming \a what. True for any bot that is not a
+    /// run's tank.
+    bool TankMoveAllowed(Player* tank, float x, float y, float z, char const* what);
 
     /// Roadmap item 869, the rotation gate `first_gather`: `bot` is a member of a
     /// run this manager drives on the run's map, the run has opened no pull yet,
@@ -448,6 +461,22 @@ private:
         /// when one of these drops or a member dies (progress on the pack).
         std::map<ObjectGuid, uint64> PackHealth;   // bot-state: owner Run
         bool PackWalkClear = false;
+        /// Item 1179, the hold spot the tank picked when the current pack was pulled: where it holds the fight
+        /// (no un-engaged hostile's aggro radius reaches it), when the pack was first seen fighting the party
+        /// (`HoldOpenedMs`, the wait's start), and the rows' throttles.
+        bool HoldSpotSet = false;
+        float HoldX = 0.0f;
+        float HoldY = 0.0f;
+        float HoldZ = 0.0f;
+        uint32 HoldOpenedMs = 0;
+        bool HoldReturnLogged = false;
+        uint32 MoveRefusedLogMs = 0;
+        /// Item 1179: the tank's trail out of combat, newest last, one point every `BOT_DUNGEON_TRAIL_STEP_YD`;
+        /// the hold spot's candidates behind the pull point.
+        std::deque<std::array<float, 3>> Trail;   // bot-state: owner Run
+        /// Item 1179: creatures seen fighting the party during the current pull that are not in `Pack` (one
+        /// `Group.pull.add` row each).
+        std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
         /// The pull row's `linked` (the one-hop group over the head's pool, MaxPackSize ignored) and
         /// `linked_puller_pool` (the same rule over the puller-limited candidates).
         uint32 PackLinked = 0;
@@ -1238,8 +1267,25 @@ private:
     /// (`Bot.Dungeon.GatherTimeoutSeconds`) and the stricter human leash
     /// (roadmap item 261) - lives in `PartyHoldHolds`: this predicate stays the
     /// party's honest state, the decision is the caller's.
+    /// Item 1179: a member inside the radius without line of sight to \a bot is a straggler too; \a outBlind
+    /// (optional) names the first such member.
     bool PartyGathered(Player* bot, Run& run, std::string& outWorstName, float& outWorstDistance,
-        uint32& outNear, uint32& outMembers, bool& outRecovering) const;
+        uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind = nullptr) const;
+    /// Item 1179: the gather state the pull row carries - the furthest living member from \a bot (any
+    /// distance) and whether every living member has line of sight to it.
+    void MeasureGather(Player* bot, Run const& run, float& outWorstYd, std::string& outWorstName, bool& outAllSight,
+        uint32& outLiving) const;
+    /// Item 1179: no un-engaged hostile (alive, aggressive, not in combat, not in `run.Pack`) reaches the point
+    /// with its aggro radius plus `BOT_DUNGEON_CLEAR_SPOT_MARGIN` in its line of sight. \a outNearest /
+    /// \a outMargin: the creature with the smallest margin (distance minus that radius; negative = reaches).
+    bool ClearOfUnengaged(Player* bot, Run const& run, float x, float y, float z, Creature*& outNearest,
+        float& outMargin) const;
+    /// Item 1179: picks the run's hold spot for the pull opening on \a head (the tank's own point, then its
+    /// trail back) and writes the `Group.pull.hold_spot` row.
+    void PickHoldSpot(Player* bot, Run& run, Creature* head);
+    bool TankHoldsSpotLocked(Player* tank, Run& run, Unit* target);
+    /// Item 1179: one `Group.pull.add` row per creature fighting the party that is not in the committed pack.
+    void NoteAdds(Player* bot, Run& run, PullDensity const& live);
 
     /// What the run's party hold decided (roadmap items 227 and 261).
     enum class PartyHoldDecision
@@ -1294,7 +1340,7 @@ private:
     std::vector<std::string> ConjurePending(Player* bot, Run const& run) const;
 
     PartyHoldDecision PartyHoldHolds(Player* bot, Run& run, uint32 now, bool beforeWalk,
-        bool movementOverridden);
+        bool movementOverridden, bool engaged = false);
 
     /// The human leash's own hold (roadmap item 261): the throttled call, the
     /// wait, the announced give-up, its grace - and, when they are all spent, the

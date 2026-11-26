@@ -165,7 +165,23 @@ namespace
     /// pack: the pull waits for the party rather than leaving it behind (the
     /// same shape as the quest layer's `Bot.Assist.Leash`, but this one holds the
     /// puller *before* the fight instead of dropping a target after it).
-    constexpr float BOT_DUNGEON_GATHER_RADIUS = 30.0f;
+    /// Item 1179: 15 yd, every member in line of sight of the tank (`PartyGathered`). At 30 yd a Shadowfang Keep
+    /// pull opened with the healer 34-38 yd from the tank once it walked in, and the tank died out of its reach.
+    constexpr float BOT_DUNGEON_GATHER_RADIUS = 15.0f;
+    /// Item 1179, the tank's hold spot. The margin on an un-engaged hostile's aggro radius
+    /// (`Creature::GetAttackDistance`) a hold spot, a chase or a step back has to stay out of; the height band of
+    /// that test; how far back along its trail the tank looks for a spot; the trail's spacing and length; how
+    /// long the tank waits on the spot for a pack member that holds range before it may chase one standing clear;
+    /// how close to the spot a target counts as at it; and the refused-move row's throttle.
+    constexpr float BOT_DUNGEON_CLEAR_SPOT_MARGIN = 5.0f;
+    constexpr float BOT_DUNGEON_CLEAR_SPOT_HEIGHT = 6.0f;
+    constexpr float BOT_DUNGEON_HOLD_SPOT_BACK_YD = 25.0f;
+    constexpr float BOT_DUNGEON_TRAIL_STEP_YD = 3.0f;
+    constexpr size_t BOT_DUNGEON_TRAIL_POINTS = 24;
+    constexpr uint32 BOT_DUNGEON_HOLD_SPOT_WAIT_MS = 8000;
+    constexpr float BOT_DUNGEON_HOLD_SPOT_AT_YD = 2.5f;
+    constexpr float BOT_DUNGEON_HOLD_SPOT_REACH_YD = 6.0f;
+    constexpr uint32 BOT_DUNGEON_MOVE_REFUSED_RELOG_MS = 3000;
     /// Roadmap item 227, the gather hold's own bound. The hold had none: run 1 of
     /// the item-211 measurement wedged ~30 minutes on
     /// `holds the pull for the party: 3 of 5 member(s) within 30 yd ('Levelbot' is
@@ -3129,6 +3145,18 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     float const pullRangeYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
     uint32 const pullRange = uint32(pullRangeYards);
 
+    // Item 1179: the tank's trail out of combat, the hold spot's candidates behind the next pull point.
+    if (!bot->IsInCombat() && bot->GetMapId() == run.MapId)
+    {
+        std::array<float, 3> const here{ bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() };
+        if (run.Trail.empty() || bot->GetExactDist(run.Trail.back()[0], run.Trail.back()[1], run.Trail.back()[2]) >= BOT_DUNGEON_TRAIL_STEP_YD)
+        {
+            run.Trail.push_back(here);
+            while (run.Trail.size() > BOT_DUNGEON_TRAIL_POINTS)
+                run.Trail.pop_front();
+        }
+    }
+
     if (!run.Pack.empty())
     {
         // Roadmap item 1026: a pack being fought or looted is not a stuck walk.
@@ -3206,6 +3234,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // a pack it has not reached.
         {
             PullDensity const live = MeasurePullDensity(bot, run);
+            NoteAdds(bot, run, live);
             if (live.MaxEngaged && live.Engaged >= live.MaxEngaged
                 && std::none_of(run.Pack.begin(), run.Pack.end(),
                     [&live](ObjectGuid const& guid) { return live.EngagedGuids.count(guid) != 0; }))
@@ -3677,7 +3706,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // terms it has always had: 30 yd and 45 s, after which the pull opens without
     // it and the assist re-acquires whoever catches up. Both live in
     // `PartyHoldHolds`, asked here exactly where the old gather check sat.
-    switch (PartyHoldHolds(bot, run, now, /*beforeWalk=*/false, movementOverridden))
+    switch (PartyHoldHolds(bot, run, now, /*beforeWalk=*/false, movementOverridden,
+        /*engaged=*/std::string_view(picker) == "engaged"))
     {
         case PartyHoldDecision::Advance:
             break;
@@ -3715,12 +3745,30 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     if (std::string_view(picker) == "guide")
         run.PackLinked = run.PackLinkedPuller = uint32(run.Pack.size());
 
+    // Item 1179: the gather state at the moment the pull opens, and the committed pack by spawn id.
+    float gatherWorstYd = 0.0f;
+    std::string gatherWorstName;
+    bool gatherAllSight = true;
+    uint32 gatherLiving = 0;
+    MeasureGather(bot, run, gatherWorstYd, gatherWorstName, gatherAllSight, gatherLiving);
+    std::string packSpawns;
+    for (ObjectGuid const& guid : run.Pack)
+        if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
+            packSpawns += Trinity::StringFormat("{}{}", packSpawns.empty() ? "" : ",", member->GetSpawnId());
+
     RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").Str("picker", picker).UInt("entry", target->GetEntry())
         .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("linked", run.PackLinked)
         .UInt("linked_puller_pool", run.PackLinkedPuller).UInt("pull_n", run.Pulls)
         .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY())
+        .Real("target_yd", bot->GetDistance(target)).Real("tank_hp_pct", bot->GetHealthPct())
+        .Real("gather_worst_yd", gatherWorstYd).Str("gather_worst", gatherWorstName).Bool("gather_all_sight", gatherAllSight)
+        .UInt("gather_living", gatherLiving).Real("gather_radius", std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)))
+        .Bool("gather_timed_out", run.GatherTimedOut).Str("pack_spawns", packSpawns)
         .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
     run.PullRefused.clear();
+
+    run.AddsSeen.clear();
+    PickHoldSpot(bot, run, target);
 
     OpenOn(bot, target, movementOverridden);
     return false;
@@ -6048,7 +6096,7 @@ Creature* BotDungeonMgr::NearestAlivePackMember(Player* bot, Run& run) const
 }
 
 bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstName, float& outWorstDistance,
-    uint32& outNear, uint32& outMembers, bool& outRecovering) const
+    uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind) const
 {
     float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
 
@@ -6097,20 +6145,352 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
         }
 
         float const distance = bot->GetDistance(member);
-        if (distance <= radius)
+        // Item 1179: inside the radius is not enough - a member behind a wall or round a corner cannot heal or
+        // help the tank the moment it opens. A dead member past its recovery hold is not waited for at all.
+        bool const sight = !member->IsAlive() || member->IsWithinLOSInMap(bot);
+        if (distance <= radius && sight)
             ++outNear;
-        else if (distance > outWorstDistance)
+        else if (std::max(distance, 0.1f) > outWorstDistance)
         {
-            outWorstDistance = distance;
+            outWorstDistance = std::max(distance, 0.1f);
             outWorstName = member->GetName();
+            if (!sight && outBlind && outBlind->empty())
+                *outBlind = member->GetName();
         }
     }
 
     return !outRecovering && outWorstDistance <= 0.0f;
 }
 
+void BotDungeonMgr::MeasureGather(Player* bot, Run const& run, float& outWorstYd, std::string& outWorstName,
+    bool& outAllSight, uint32& outLiving) const
+{
+    outWorstYd = 0.0f;
+    outWorstName.clear();
+    outAllSight = true;
+    outLiving = 1;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return;
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member == bot || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
+            continue;
+
+        ++outLiving;
+        float const distance = bot->GetDistance(member);
+        if (distance > outWorstYd)
+        {
+            outWorstYd = distance;
+            outWorstName = member->GetName();
+        }
+        if (!member->IsWithinLOSInMap(bot))
+            outAllSight = false;
+    }
+}
+
+bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float y, float z, Creature*& outNearest,
+    float& outMargin) const
+{
+    outNearest = nullptr;
+    outMargin = std::numeric_limits<float>::max();
+
+    struct Check
+    {
+        Player* Bot;
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            return IsFightableHostile(Bot, creature) && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE);
+        }
+    } check{ bot };
+
+    std::vector<Unit*> found;
+    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
+    // `GetAttackDistance` is clamped by the core at 45 yd.
+    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, 45.0f + BOT_DUNGEON_CLEAR_SPOT_MARGIN);
+
+    bool clear = true;
+    for (Unit* unit : found)
+    {
+        Creature* const creature = unit->ToCreature();
+        if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end())
+            continue;
+        if (std::fabs(creature->GetPositionZ() - z) > BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
+            continue;
+
+        float const reach = creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN;
+        float const margin = creature->GetExactDist2d(x, y) - reach;
+        if (margin < 0.0f && !creature->IsWithinLOS(x, y, z + 2.0f))
+            continue;   // inside the radius but it cannot see the point: it does not aggro from there
+
+        if (margin < outMargin)
+        {
+            outMargin = margin;
+            outNearest = creature;
+        }
+        if (margin < 0.0f)
+            clear = false;
+    }
+
+    return clear;
+}
+
+void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
+{
+    run.HoldSpotSet = false;
+    run.HoldOpenedMs = 0;
+    run.HoldReturnLogged = false;
+
+    // The candidates: where the tank stands now (the point the party gathered on), then its own trail back,
+    // newest first, up to `BOT_DUNGEON_HOLD_SPOT_BACK_YD` from here. Every one of them is a point the tank walked.
+    std::vector<std::array<float, 3>> candidates;
+    candidates.push_back({ bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() });
+    for (auto it = run.Trail.rbegin(); it != run.Trail.rend(); ++it)
+    {
+        if (bot->GetExactDist((*it)[0], (*it)[1], (*it)[2]) > BOT_DUNGEON_HOLD_SPOT_BACK_YD)
+            break;
+        candidates.push_back(*it);
+    }
+
+    uint32 tried = 0;
+    Creature* bestNearest = nullptr;
+    float bestMargin = -std::numeric_limits<float>::max();
+    size_t bestIndex = 0;
+    bool found = false;
+    for (size_t i = 0; i < candidates.size(); ++i)
+    {
+        ++tried;
+        Creature* nearest = nullptr;
+        float margin = 0.0f;
+        bool const clear = ClearOfUnengaged(bot, run, candidates[i][0], candidates[i][1], candidates[i][2], nearest, margin);
+        if (clear)
+        {
+            bestIndex = i;
+            bestNearest = nearest;
+            bestMargin = margin;
+            found = true;
+            break;
+        }
+        // None clear: the one with the widest margin is the spot.
+        if (margin > bestMargin)
+        {
+            bestMargin = margin;
+            bestNearest = nearest;
+            bestIndex = i;
+        }
+    }
+
+    run.HoldSpotSet = true;
+    run.HoldX = candidates[bestIndex][0];
+    run.HoldY = candidates[bestIndex][1];
+    run.HoldZ = candidates[bestIndex][2];
+
+    BotEvent row = RunRow("pull", "hold_spot", bot, run.Group, run.InstanceId);
+    row.Str("result", found ? "clear" : "none_clear").UInt("pull_n", run.Pulls).Real("spot_x", run.HoldX)
+        .Real("spot_y", run.HoldY).Real("spot_z", run.HoldZ).Real("back_yd", bot->GetExactDist(run.HoldX, run.HoldY, run.HoldZ))
+        .UInt("candidates", uint32(candidates.size())).UInt("tried", tried)
+        .Real("head_yd", head ? head->GetExactDist(run.HoldX, run.HoldY, run.HoldZ) : 0.0f);
+    if (bestNearest)
+        row.UInt("nearest_entry", bestNearest->GetEntry()).Str("nearest_name", bestNearest->GetName())
+            .UInt("nearest_spawn", uint32(bestNearest->GetSpawnId()))
+            .Real("nearest_yd", bestNearest->GetExactDist2d(run.HoldX, run.HoldY))
+            .Real("nearest_aggro_yd", bestNearest->GetAttackDistance(bot)).Real("margin_yd", bestMargin);
+    row.Emit();
+}
+
+bool BotDungeonMgr::TankMoveAllowed(Player* tank, float x, float y, float z, char const* what)
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    if (!tank)
+        return true;
+
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(tank->GetGUID());
+    if (runIt == _botRun.end())
+        return true;
+    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.Tank != tank->GetGUID() || entry->second.MapId != tank->GetMapId())
+        return true;
+
+    Run& run = entry->second;
+    Creature* nearest = nullptr;
+    float margin = 0.0f;
+    if (ClearOfUnengaged(tank, run, x, y, z, nearest, margin))
+        return true;
+
+    uint32 const now = getMSTime();
+    if (!run.MoveRefusedLogMs || getMSTimeDiff(run.MoveRefusedLogMs, now) >= BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
+    {
+        run.MoveRefusedLogMs = now;
+        BotEvent row = RunRow("pull", "move_refused", tank, run.Group, run.InstanceId);
+        row.Str("what", what).UInt("pull_n", run.Pulls).Real("dest_x", x).Real("dest_y", y).Real("dest_z", z);
+        if (nearest)
+            row.UInt("nearest_entry", nearest->GetEntry()).Str("nearest_name", nearest->GetName())
+                .UInt("nearest_spawn", uint32(nearest->GetSpawnId())).Real("nearest_yd", nearest->GetExactDist2d(x, y))
+                .Real("nearest_aggro_yd", nearest->GetAttackDistance(tank)).Real("margin_yd", margin);
+        row.Emit();
+    }
+    return false;
+}
+
+bool BotDungeonMgr::TankHoldsSpot(Player* tank, Unit* target)
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    if (!tank || !target)
+        return false;
+
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(tank->GetGUID());
+    if (runIt == _botRun.end())
+        return false;
+    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.Tank != tank->GetGUID() || entry->second.MapId != tank->GetMapId())
+        return false;
+
+    return TankHoldsSpotLocked(tank, entry->second, target);
+}
+
+bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
+{
+    if (!tank->IsAlive() || run.Wipe || run.Ending || IsCrossing(tank))
+        return false;
+    if (tank->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED) || tank->GetVehicle())
+        return false;
+
+    uint32 const now = getMSTime();
+    Group* const group = tank->GetGroup();
+
+    // The fight is on once a member of the pack (or the target) has a party member as its victim: the opener has
+    // landed and the pack is coming. Before that the opener walks in (`OpenOn`).
+    auto const fightingParty = [group](Unit const* unit)
+    {
+        Unit const* const victim = unit ? unit->GetVictim() : nullptr;
+        Player const* const player = victim ? victim->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        return player && group && player->GetGroup() == group;
+    };
+
+    bool opened = fightingParty(target);
+    if (!opened)
+        for (ObjectGuid const& guid : run.Pack)
+            if (Creature const* const member = ObjectAccessor::GetCreature(*tank, guid))
+                if (member->IsAlive() && fightingParty(member))
+                {
+                    opened = true;
+                    break;
+                }
+
+    bool const inReach = tank->IsWithinMeleeRange(target);
+
+    // A target the tank cannot reach without walking into an un-engaged creature's aggro radius is not chased,
+    // spot or no spot: the tank holds where it is (or at the spot) and the target comes to it or is killed from
+    // range.
+    bool safeTarget = true;
+    if (!inReach)
+    {
+        Creature* nearest = nullptr;
+        float margin = 0.0f;
+        safeTarget = ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), nearest, margin);
+        if (!safeTarget && opened)
+            TankMoveAllowed(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase");
+    }
+
+    bool hold = false;
+    if (run.HoldSpotSet && !run.Pack.empty() && opened)
+    {
+        if (!run.HoldOpenedMs)
+            run.HoldOpenedMs = now ? now : 1;
+
+        bool const targetAtSpot = target->GetExactDist2d(run.HoldX, run.HoldY) <= BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach();
+        bool const waiting = getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS;
+        hold = !targetAtSpot && (waiting || !safeTarget);
+    }
+    else if (!safeTarget && opened)
+        hold = true;
+
+    if (!hold)
+        return false;
+
+    MotionMaster* const motion = tank->GetMotionMaster();
+    float const toSpot = run.HoldSpotSet ? tank->GetExactDist(run.HoldX, run.HoldY, run.HoldZ) : 0.0f;
+
+    if (run.HoldSpotSet && toSpot > BOT_DUNGEON_HOLD_SPOT_AT_YD)
+    {
+        if (!run.HoldReturnLogged)
+        {
+            run.HoldReturnLogged = true;
+            RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "returning").UInt("pull_n", run.Pulls)
+                .Real("spot_x", run.HoldX).Real("spot_y", run.HoldY).Real("spot_yd", toSpot).Str("target", target->GetName())
+                .UInt("entry", target->GetEntry()).Bool("target_clear", safeTarget).Emit();
+        }
+
+        bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
+            && tank->isMoving();
+        if (!pointing)
+            motion->MovePoint(0, run.HoldX, run.HoldY, run.HoldZ, true);
+        return true;
+    }
+
+    // On the spot (or no spot and nothing safe to chase): stand, facing the target.
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        tank->StopMoving();
+    }
+    BotAI::FaceForAction(tank, target);
+    return true;
+}
+
+void BotDungeonMgr::NoteAdds(Player* bot, Run& run, PullDensity const& live)
+{
+    if (run.Pack.empty())
+        return;
+
+    float const assist = sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS);
+    for (ObjectGuid const& guid : live.EngagedGuids)
+    {
+        if (std::find(run.Pack.begin(), run.Pack.end(), guid) != run.Pack.end() || !run.AddsSeen.insert(guid).second)
+            continue;
+
+        Creature* const add = ObjectAccessor::GetCreature(*bot, guid);
+        if (!add)
+            continue;
+
+        // How it may have come: an assist call or a formation of a pack member (the core brings those in), else
+        // proximity (it saw a member).
+        char const* link = "none";
+        float packYd = std::numeric_limits<float>::max();
+        for (ObjectGuid const& memberGuid : run.Pack)
+            if (Creature* const member = ObjectAccessor::GetCreature(*bot, memberGuid))
+            {
+                packYd = std::min(packYd, member->GetExactDist2d(add));
+                if (member->GetFormation() && member->GetFormation() == add->GetFormation())
+                    link = "formation";
+                else if (std::string_view(link) == "none" && assist > 0.0f && member->GetFaction() == add->GetFaction()
+                    && member->IsWithinDist(add, assist, true, false, false))
+                    link = "assist";
+            }
+
+        float nearestMemberYd = bot->GetExactDist2d(add);
+        if (Group* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource())
+                    if (member->IsInWorld() && member->GetMapId() == run.MapId && member->IsAlive())
+                        nearestMemberYd = std::min(nearestMemberYd, member->GetExactDist2d(add));
+
+        RunRow("pull", "add", bot, run.Group, run.InstanceId).UInt("pull_n", run.Pulls).UInt("entry", add->GetEntry())
+            .Str("name", add->GetName()).UInt("spawn_id", uint32(add->GetSpawnId())).Str("link", link)
+            .Real("tank_yd", bot->GetExactDist2d(add)).Real("nearest_member_yd", nearestMemberYd)
+            .Real("pack_yd", packYd == std::numeric_limits<float>::max() ? -1.0f : packYd)
+            .Real("x", add->GetPositionX()).Real("y", add->GetPositionY())
+            .Str("victim", add->GetVictim() ? add->GetVictim()->GetName() : std::string()).Emit();
+    }
+}
+
 BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run& run, uint32 now,
-    bool beforeWalk, bool movementOverridden)
+    bool beforeWalk, bool movementOverridden, bool engaged)
 {
     // --- the party's real player, whenever the run has one (roadmap item 261) --
     //
@@ -6243,13 +6623,22 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     if (beforeWalk)
         return PartyHoldDecision::Advance;
 
+    // Item 1179: the engaged pick is a fight already on - the creatures are hitting the party - so the gather
+    // hold does not keep the tank standing in it.
+    if (engaged)
+    {
+        run.GatherHoldSinceMs = 0;
+        return PartyHoldDecision::Advance;
+    }
+
     // --- the item-227 gather hold: a *bot* straggler (or nobody at all) ------
     std::string worstName;
     float worstDistance = 0.0f;
     uint32 near = 0, members = 0;
     bool recovering = false;
+    std::string blind;
 
-    if (PartyGathered(bot, run, worstName, worstDistance, near, members, recovering))
+    if (PartyGathered(bot, run, worstName, worstDistance, near, members, recovering, &blind))
     {
         run.GatherHoldSinceMs = 0;
         run.GatherTimedOut = false;
@@ -6280,7 +6669,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
             run.WaitLogMs = now;
             std::string const why = recovering
                 ? Trinity::StringFormat("'{}' is recovering from corpse recovery, {:.0f} yd back", worstName, worstDistance)
-                : Trinity::StringFormat("'{}' is {:.0f} yd back", worstName, worstDistance);
+                : blind == worstName
+                    ? Trinity::StringFormat("'{}' is {:.0f} yd back, out of line of sight", worstName, worstDistance)
+                    : Trinity::StringFormat("'{}' is {:.0f} yd back", worstName, worstDistance);
             RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "holding").UInt("near", near)
                 .UInt("members", members).Real("radius", gatherRadius).Str("why", why)
                 .UInt("timeout_s", gatherTimeoutMs / 1000).Emit();
@@ -6705,6 +7096,11 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
     AbstractFollower* const chase = chasing
         ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE))
         : nullptr;
+
+    // Item 1179: once the pack is fighting, the tank holds the fight at its hold spot instead of chasing into the
+    // room.
+    if (TankHoldsSpot(bot, target))
+        return;
 
     if (chase && chase->GetTarget() == target)
         return;

@@ -4595,6 +4595,11 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         if (!stepping)
             _tankStepActive = false;
 
+        // Item 1179: in a dungeon run the tank holds the fight at the spot it picked when the pull opened, and
+        // does not chase a target standing where an un-engaged creature's aggro radius reaches.
+        if (!stepping && isTank && sBotDungeonMgr->TankHoldsSpot(me, target))
+            return;
+
         if (!stepping && isTank && TankStepBack(target, inReach, uint32(tankBehind), tankAttackers))
             return;
 
@@ -4851,6 +4856,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     if (!(floor0 > INVALID_HEIGHT))
         floor0 = z0;
     uint32 ledgeRefused = 0;
+    uint32 aggroRefused = 0;
     for (uint32 i = 0; i < 6; ++i)
     {
         if (i)
@@ -4869,6 +4875,12 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
                 ++ledgeRefused;
                 continue;
             }
+            // Item 1179: a step into an un-engaged creature's aggro radius is refused like one off a ledge.
+            if (!sBotDungeonMgr->TankMoveAllowed(me, x, y, z, "step_back"))
+            {
+                ++aggroRefused;
+                continue;
+            }
             found = true;
             break;
         }
@@ -4885,7 +4897,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     // Item 1160 (diagnostic): the point's x/y/z after UpdateAllowedPositionZ and the z it started from.
     BotEvent("Combat", "spacing", "step_back").Bot(me).Str("what", "step").Str("target", target->GetName()).UInt("entry", target->GetEntry())
         .Int("outside_arc", behind).Int("attackers", attackers).Real("step_yd", stepYd)
-        .Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("z0", z0).UInt("ledge_refused", ledgeRefused).Emit();
+        .Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("z0", z0).UInt("ledge_refused", ledgeRefused).UInt("aggro_refused", aggroRefused).Emit();
     return true;
 }
 
