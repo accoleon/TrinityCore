@@ -2720,7 +2720,22 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     // reference's own rule); NORMAL never commits.
     bool commit = false;
     if (!reachable || (type & (PATHFIND_NOPATH | PATHFIND_BLANK | PATHFIND_FARFROMPOLY)))
+    {
         commit = true;
+        // A `use` link is not a free hop: with no path from here, the bot uses it only when the far mouth gets it
+        // nearer the target than it stands (a NOPATH from the far side means no).
+        if (chosen->UseType)
+        {
+            PathGenerator farSide(bot);
+            farSide.CalculatePath(farX, farY, farZ, tx, ty, tz);
+            G3D::Vector3 const& sideEnd = farSide.GetActualEndPosition();
+            float const gx = sideEnd.x - tx, gy = sideEnd.y - ty, gz = sideEnd.z - tz;
+            float const farGap = (farSide.GetPathType() & (PATHFIND_NOPATH | PATHFIND_BLANK | PATHFIND_FARFROMPOLY | PATHFIND_FARFROMPOLY_START))
+                ? std::numeric_limits<float>::max() : std::sqrt(gx * gx + gy * gy + gz * gz);
+            float const sx = bx - tx, sy = by - ty, sz = bz - tz;
+            commit = farGap < std::sqrt(sx * sx + sy * sy + sz * sz) - 1.0f;
+        }
+    }
     else if (type & PATHFIND_INCOMPLETE)
     {
         G3D::Vector3 const& end = path.GetActualEndPosition();
