@@ -1265,7 +1265,24 @@ namespace
     }
 }
 
-bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue, float sameTargetYd)
+uint32 BotSteer::LiftSnappedPathPoints(Map* map, PhaseShift const& phaseShift, Movement::PointsArray& pts)
+{
+    uint32 lifted = 0;
+    for (size_t i = 1; i + 1 < pts.size(); ++i)
+    {
+        G3D::Vector3& p = pts[i];
+        float const lineZ = 0.5f * (pts[i - 1].z + pts[i + 1].z);
+        float const navZ = NavFloorZ(map, phaseShift, p.x, p.y, std::max(lineZ, p.z), 0.5f, 6.0f);
+        if (!std::isfinite(navZ) || p.z >= navZ - SURFACE_STEP_UP_YD)
+            continue;
+        float const ground = map->GetHeight(phaseShift, p.x, p.y, navZ + 3.0f, true, 6.0f);
+        p.z = (ground > INVALID_HEIGHT && std::fabs(ground - navZ) <= 3.0f) ? ground : navZ;
+        ++lifted;
+    }
+    return lifted;
+}
+
+bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue, float sameTargetYd, bool straightPath)
 {
     if (issue)
         *issue = Issue();
@@ -2108,6 +2125,30 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         bool const wideHeld = st.WideActive && path.GetPathType() != PATHFIND_NORMAL;
         if (wideHeld)
             tryWide(path);
+        // Item 1234: the corridor's straight path first, its snapped points lifted back onto the surface (LiftSnappedPathPoints).
+        if (straightPath && !accepted && !wideHeld)
+        {
+            PathGenerator straight(bot);
+            straight.SetUseStraightPath(true);
+            straight.CalculatePath(x, y, z, false);
+            if (straight.GetPathType() == PATHFIND_NORMAL && straight.GetPath().size() >= 2 && !hereLeg(straight.GetPath(), x, y, z))
+            {
+                Movement::PointsArray pts = straight.GetPath();
+                uint32 const lifted = LiftSnappedPathPoints(bot->GetMap(), bot->GetPhaseShift(), pts);
+                if (WalkOk(bot, pts, uint32(straight.GetPathType()), caller, lifted ? "straight_lifted" : "straight", walk, &walkTries))
+                {
+                    accepted = true;
+                    legPath = pts;
+                    endToDst = pathEndGap(pts);
+                    pathType = straight.GetPathType();
+                    legCause = ShortcutCause(straight);
+                    points = pts.size();
+                    pathLen = PathLength(pts);
+                }
+                else
+                    tries += Trinity::StringFormat("{}straight:{}:lifted{}", tries.empty() ? "" : " ", uint32(straight.GetPathType()), lifted);
+            }
+        }
         bool const directHere = Walkable(bot, path) && hereLeg(path.GetPath(), x, y, z);
         if (!accepted && Walkable(bot, path) && !directHere && WalkOk(bot, path, caller, "direct", walk, &walkTries))
         {

@@ -1303,6 +1303,11 @@ private:
     DungeonEncounterEntry const* GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,
         InstanceScript*& script, uint32& bossIndex) const;
 
+    /// Item 1234: the run's tank has left the first gather for \a bot: it is off the run's map, farther than
+    /// `Bot.Dungeon.PartyGatherRadius` from \a bot, in a use link's mouth, walking a nav-link approach or mid-hop. A member's
+    /// take walk to a party object then ends and no new one starts (`UpdateConjure`), so the take does not walk a follower
+    /// back to the table while the tank uses the hub's Ethereal Pyre.
+    bool TankLeftGather(Player const* bot, Run const& run) const;
     /// Whether every other alive member of the run stands within
     /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for
     /// before it opens on the next pack. \a outWorstName / \a outWorstDistance

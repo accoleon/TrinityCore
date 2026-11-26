@@ -106,7 +106,18 @@ namespace BotSteer
     /// Steers `bot` toward (x, y, z). Returns true when a new point movement was issued. The same target
     /// (within `sameTargetYd`) is not re-issued while its point movement runs, except to take the next leg
     /// when the bot is within LEG_REPLAN_YD of the current leg point. `caller` is a static string tag.
-    TC_GAME_API bool MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue = nullptr, float sameTargetYd = 0.5f);
+    /// Item 1234: \a straightPath plans the leg inside the horizon from the corridor's straight path first
+    /// (PathGenerator::SetUseStraightPath: findStraightPath corners plus the corridor height points), its interior points
+    /// lifted to the standable surface over their polygon when the core's height probe snapped them to a floor below
+    /// (LiftSnappedPathPoints); the smooth path is the fallback.
+    TC_GAME_API bool MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue = nullptr, float sameTargetYd = 0.5f,
+        bool straightPath = false);
+    /// Item 1234: an interior point of \a pts lying more than SURFACE_STEP_UP_YD under the navmesh polygon at its (x, y) -
+    /// PathGenerator::NormalizePath probes the height from the point's polygon height + 0.5, which starts under a
+    /// collision surface the navmesh lies 2-4 yd under (Den of Nalorakk, (4234.13,-5550.41): polygon 61.58, ground 63.41,
+    /// snapped to 46.57) - takes the standable surface found from 3 yd over the polygon, else the polygon's height.
+    /// Returns the number of points lifted.
+    TC_GAME_API uint32 LiftSnappedPathPoints(Map* map, PhaseShift const& phaseShift, Movement::PointsArray& pts);
     /// Drop the bot's steering state (target, leg, blocked back-off): its next MoveTo plans afresh. A walk that something
     /// else ended (item 942: a carried ride) must not be taken for the one still running toward the same target.
     TC_GAME_API void Forget(ObjectGuid guid);
