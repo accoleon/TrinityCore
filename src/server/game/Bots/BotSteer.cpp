@@ -2815,6 +2815,25 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
         }
     }
 
+    // Item 1219: in an instance the top-down ground at (x, y) is often the roof over the dungeon (the Den of
+    // Nalorakk: a bot that fell at 4593.7,-5094.6,33.9 was put on the mountain top at z 210.7 while the nearest
+    // floor polygon was 65 yd away at z 77.5). There the floor the bot fell from is the nearest navmesh polygon in
+    // 3D (the probe's growing box, widened once when the 50 yd box found none); the ground is kept only when it is
+    // at least as near as that polygon.
+    if (probe.Under && bot->GetMap()->Instanceable())
+    {
+        PolyHit nearest = probe.Nearest;
+        if (!nearest.Found)
+            nearest = NearestPoly(NavQuery(bot->GetMap(), bot->GetPhaseShift(), fx, fy), fx, fy, fz,
+                { UNDERWORLD_INSTANCE_POLY_YD }, UNDERWORLD_INSTANCE_POLY_YD);
+        float const groundYd = method ? std::fabs(probe.GroundZ - fz) : std::numeric_limits<float>::max();
+        if (nearest.Found && nearest.Dist < groundYd)
+        {
+            method = "nearest_poly";
+            to.WorldRelocate(mapId, nearest.X, nearest.Y, nearest.Z, bot->GetOrientation());
+        }
+    }
+
     // b) the nearest graveyard for the bot's team, c) the homebind
     if (!method)
         to = SafeSpot(bot, method);

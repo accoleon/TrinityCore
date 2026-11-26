@@ -1,0 +1,8 @@
+# Item 1219 phase A (one organic Den of Nalorakk Normal finder run), Server.log half; the run window is the rotated Server.log.2026-11-26_02-20-13 (02:00:23-02:20:13 UTC: reload config rolls the logs).
+# The cohesion half (strung-out intervals, regroup gave_up, gate uses after gathered, Movement.z.jump) is in the bot
+# event log, which this check cannot read: tally.py prints it with a PASS/FAIL verdict per item.
+log Server.log.2026-11-26_02-20-13 "LFG group Party-0-0+1 made for dungeon 3051 \(Den of Nalorakk\).*dungeon difficulty 1" == 1
+log Server.log.2026-11-26_02-20-13 "Player (Cotanka|Coheala|Comagea|Comageb|Comagec) entered map 2825 instance" == 5
+# the boss kills and the completion
+log Server.log.2026-11-26_02-20-13 "Nalorakk defeated" >= 1
+log Server.log.2026-11-26_02-20-13 "lfg.dungeon.finish|finished dungeon 3051" >= 1

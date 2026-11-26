@@ -1293,10 +1293,17 @@ private:
     /// (`Bot.Dungeon.GatherTimeoutSeconds`) and the stricter human leash
     /// (roadmap item 261) - lives in `PartyHoldHolds`: this predicate stays the
     /// party's honest state, the decision is the caller's.
+    ///
+    /// Item 1219: \a walk asks the walk's question instead - every *living bot* member that is not mid-crossing a
+    /// navigation link (`IsCrossing`) within the radius. A member on the floor, one whose hop is in flight (its
+    /// position is the hop's, not where it will stand) and a real player (the human leash's own subject) do not
+    /// count; \a outCrossing (optional) is the number of members left out mid-crossing. \a radiusOverride (> 0)
+    /// replaces the gather radius: a running walk hold releases at a tighter one.
     /// Item 1179: a member inside the radius without line of sight to \a bot is a straggler too; \a outBlind
     /// (optional) names the first such member.
     bool PartyGathered(Player* bot, Run& run, std::string& outWorstName, float& outWorstDistance,
-        uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind = nullptr) const;
+        uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind = nullptr, bool walk = false,
+        uint32* outCrossing = nullptr, Player** outWorst = nullptr, float radiusOverride = 0.0f) const;
     /// Item 1179: the gather state the pull row carries - the furthest living member from \a bot (any
     /// distance) and whether every living member has line of sight to it.
     void MeasureGather(Player* bot, Run const& run, float& outWorstYd, std::string& outWorstName, bool& outAllSight,
@@ -1341,11 +1348,12 @@ private:
     ///     and `Bot.Dungeon.HumanLeashGraceSeconds` more before the run leaves.
     ///     It holds the *walk* as well as the pull: the anchor does not advance
     ///     ("not move anymore until the player comes closer").
-    ///   * a **bot**: the item-227 gather hold, untouched - radius
-    ///     `Bot.Dungeon.PartyGatherRadius`, deadline `Bot.Dungeon.GatherTimeoutSeconds`
-    ///     - and only the *pull* is held by it. A bot straggler has never held
-    ///     the walk and does not start now, which is why \a beforeWalk returns
-    ///     `Advance` for it.
+    ///   * a **bot**: the item-227 gather hold - radius
+    ///     `Bot.Dungeon.PartyGatherRadius`, deadline `Bot.Dungeon.GatherTimeoutSeconds`.
+    ///     It holds the pull, and (item 1219) out of combat the *walk* too: the guide walk, the gate walk and use,
+    ///     the walk clear and the route wait for a living bot member more than the radius away that is not
+    ///     mid-crossing a navigation link (`PartyGathered`'s \a walk question). The anchor in combat or mid-hop is
+    ///     never held. The same bound and the same `regroup holding/gave_up` rows (`hold` = walk / pull).
     ///
     /// The human rule is asked first and wins whenever it applies: her leash is
     /// stricter than the gather radius, so a held leash *is* an ungathered party,
@@ -1367,6 +1375,12 @@ private:
 
     PartyHoldDecision PartyHoldHolds(Player* bot, Run& run, uint32 now, bool beforeWalk,
         bool movementOverridden, bool engaged = false);
+    /// The item-227 gather hold for a *bot* straggler, bounded by `Bot.Dungeon.GatherTimeoutSeconds`, with its
+    /// `Group.lead.regroup` holding / gave_up rows (`hold` = \a holdName). \a beforeWalk asks the walk's question
+    /// (`PartyGathered` \a walk) and stands the anchor while it holds. `PartyHoldHolds` asks it for the walk and the
+    /// pull; item 1219 also asks it before the anchor starts a `use` link's hop (`TryNavLinkCross`, "use_link").
+    PartyHoldDecision GatherHold(Player* bot, Run& run, uint32 now, bool beforeWalk, char const* holdName,
+        bool movementOverridden);
 
     /// The human leash's own hold (roadmap item 261): the throttled call, the
     /// wait, the announced give-up, its grace - and, when they are all spent, the

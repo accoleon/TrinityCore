@@ -1,0 +1,12 @@
+# run 4 (build 5e094e1802): tally.py --since-ms 1795661152458 --until-ms 1795662432410; ended by QueueWithoutPlayer = 0 after the return pyre split the party
+== Party-0-000000000001 instance 1  members Coheala Comagea Comageb Comagec Cotanka
+   end: None done None/None seconds None deaths None wipes None pulls None
+   kills (s after enter): {'The Hoardmonger': 687.944, 'Sentinel of Winter': 935.507}   finished-dungeon at None s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 165, 'Hoardmonger Earthshatter Slam': 4, 'Hoardmonger Spoiled Supplies': 23, 'Sentinel Glacial Torment': 36, 'Sentinel Shattering Frostspike': 4, 'Sentinel Frozen Tempest': 16, 'Sentinel Raging Squall': 2}  missing: ['Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 1 [{'t': 1795662145698, 'hold': 'walk', 'straggler': 'Coheala', 'yd': 578.0470581054688}]
+   out-of-combat strung-out: 28 intervals, 117.6 s, worst 61.708 s; over 10 s without a crossing: 1 [{'start': 1795662333740, 'straggler': 'Comageb', 'yd': 247.9, 'crossing_members': 0, 'end': 1795662369218, 'seconds': 35.478, 'crossing': False}]
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 2 [{'start_utc_ms': 1795662100689, 'seconds': 61.7, 'parts': 1, 'crossing': True}, {'start_utc_ms': 1795662333740, 'seconds': 35.5, 'parts': 1, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 3.0 yd
+   Movement.z.jump |dz|>20: 3 [(1795662263829, 'Coheala', 176.8), (1795662323685, 'Comagec', -26.9), (1795662328245, 'Comagea', -28.5)]
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=FAIL gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=FAIL zjumps_0=FAIL no_cave_door_cut_before_sentinel=PASS walk_through_water_door=PASS

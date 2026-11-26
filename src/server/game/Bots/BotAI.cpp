@@ -425,6 +425,19 @@ namespace
     // (with the fresh numbers) once per this interval.
     constexpr uint32 BOT_ASSIST_HOLD_RELOG_MS = 10000;
 
+    /// Item 1219: a following bot standing farther than `Bot.Follow.Distance` plus this from its anchor, out of combat,
+    /// re-issues its follow (at most every `BOT_FOLLOW_REPATH_MS`): the follow generator paths again only when its
+    /// target moves, and the dungeon walk's party hold keeps the anchor still until that follower has closed up.
+    constexpr float BOT_FOLLOW_REPATH_SLACK_YARDS = 6.0f;
+    constexpr uint32 BOT_FOLLOW_REPATH_MS = 2000;
+    /// Item 1219: after this many re-issued follows without the bot moving, it walks to the anchor's own position
+    /// (BotSteer::MoveTo, "follow_unstick") and then follows again.
+    constexpr uint32 BOT_FOLLOW_UNSTICK_NUDGES = 2;
+    constexpr uint32 BOT_FOLLOW_UNSTICK_MS = 8000;
+    /// Item 1219: a step-aside point is on the navmesh when a polygon lies this close in 2D and in z.
+    constexpr float BOT_SPACING_MESH_2D_YD = 0.5f;
+    constexpr float BOT_SPACING_MESH_Z_YD = 1.5f;
+
     /// Whether a player is a *real* player rather than another bot. Bot sessions
     /// are flagged at login (`BotMgr::LoginBot`), and that one flag is what the
     /// whole framework - including `BotLfgMgr`'s human side - tests for, so a
@@ -904,6 +917,16 @@ Player* BotAI::FollowPartyAnchor()
     // single point of a party of one. Re-derive the slot every tick and re-issue
     // the chase when it moved - a member joining or leaving moves every follower
     // behind it, and they walk to their new places.
+    // Item 1219: the unstick walk (below) owns the movement until its spline ends or its time is up.
+    uint32 const now = getMSTime();
+    if (_followUnstickUntilMs)
+    {
+        if (now < _followUnstickUntilMs && !me->IsInCombat()
+            && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && !me->movespline->Finalized())
+            return anchor;
+        _followUnstickUntilMs = 0;
+    }
+
     FollowSlot const slot = ResolveFollowSlot(me, anchor);
 
     // Item 1179: in a dungeon run the slot point keeps out of every un-engaged hostile's aggro radius.
@@ -911,6 +934,7 @@ Player* BotAI::FollowPartyAnchor()
         return anchor;
 
     bool const following = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
+    float const followDistance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
     // Item 1179: a follow re-issued after another generator replaced it (the fight's chase, a step aside) is the
     // `resume` row: the walk back to the slot after a fight is a move like any other and is named.
     if (_followTarget != anchor->GetGUID())
@@ -919,6 +943,51 @@ Player* BotAI::FollowPartyAnchor()
         StartFollow(anchor, "resume");
     else if (slot.Angle != _followSlotAngle)
         StartFollow(anchor, "slot");
+    else if (!me->IsInCombat() && me->movespline->Finalized()
+        && me->GetExactDist2d(anchor) > followDistance + BOT_FOLLOW_REPATH_SLACK_YARDS)
+    {
+        // Item 1219: `FollowMovementGenerator` paths again only when its target moves. A follower whose last path
+        // ended short of the anchor (a fight's step-aside, a ledge, a path cut at a polygon edge) stands where it
+        // stopped for as long as the anchor stands - and the anchor's walk now waits for it out of combat. The
+        // standing follower re-issues its follow, at most every `BOT_FOLLOW_REPATH_MS`, so it paths from where it is.
+        if (!_followRepathMs || getMSTimeDiff(_followRepathMs, now) >= BOT_FOLLOW_REPATH_MS)
+        {
+            // A re-issue that left the bot where the last one did counts toward the unstick; one that moved it resets it.
+            bool const stood = _followNudges && std::hypot(me->GetPositionX() - _followNudgeX, me->GetPositionY() - _followNudgeY) < 0.5f;
+            _followNudges = stood ? _followNudges + 1 : 1;
+            _followNudgeX = me->GetPositionX();
+            _followNudgeY = me->GetPositionY();
+            _followRepathMs = now ? now : 1;
+
+            if (_followNudges > BOT_FOLLOW_UNSTICK_NUDGES)
+            {
+                // The follow does not move it (run 5: Comageb on an off-mesh step-aside spot, 129 s): one row with what
+                // the follow generator would path to - its slot point beside the anchor and the PathType from here -
+                // then a walk to the anchor's own position, after which the follow is re-issued.
+                float tx = 0.0f, ty = 0.0f, tz = 0.0f;
+                anchor->GetNearPoint(me, tx, ty, tz, followDistance, anchor->ToAbsoluteAngle(_followSlotAngle));
+                PathGenerator path(me);
+                path.CalculatePath(tx, ty, tz, false);
+                Group const* group = me->GetGroup();
+                BotEvent ev("Group", "follow", "unstick");
+                ev.Bot(me);
+                GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+                ev.Str("anchor", anchor->GetName()).Real("anchor_yd", me->GetExactDist(anchor)).UInt("nudges", _followNudges - 1)
+                    .Real("slot_x", tx).Real("slot_y", ty).Real("slot_z", tz).UInt("slot_path_type", uint32(path.GetPathType()))
+                    .Real("slot_path_end_x", path.GetActualEndPosition().x).Real("slot_path_end_y", path.GetActualEndPosition().y)
+                    .Real("slot_path_end_z", path.GetActualEndPosition().z)
+                    .Real("anchor_x", anchor->GetPositionX()).Real("anchor_y", anchor->GetPositionY()).Real("anchor_z", anchor->GetPositionZ())
+                    .Emit();
+                _followNudges = 0;
+                _followUnstickUntilMs = now + BOT_FOLLOW_UNSTICK_MS;
+                BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow_unstick");
+                return anchor;
+            }
+            StartFollow(anchor, "repath");
+        }
+    }
+    else if (me->IsInCombat() || me->GetExactDist2d(anchor) <= followDistance + BOT_FOLLOW_REPATH_SLACK_YARDS)
+        _followNudges = 0;  // a spline in flight between two re-issues does not reset the count: only being near does
 
     return anchor;
 }
@@ -1773,6 +1842,8 @@ void BotAI::UpdateSpacing(uint32 now)
         float refusedZ = 0.0f;
         uint32 side = 0;
         bool onFloor = false;
+        bool offMesh = false;
+        dtNavMeshQuery const* const navQuery = BotSteer::NavQuery(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY());
         for (; side < 2 && !onFloor; ++side)
         {
             float const angle = side ? Position::NormalizeOrientation(baseAngle + float(M_PI)) : baseAngle;
@@ -1781,8 +1852,23 @@ void BotAI::UpdateSpacing(uint32 now)
             z = other->GetPositionZ();
             me->UpdateGroundPositionZ(x, y, z);
             if (std::fabs(z - myFloor) <= BotSteer::SURFACE_STEP_UP_YD)
+            {
+                // Item 1219: the point must also be on the navmesh - a polygon within BOT_SPACING_MESH_2D_YD of it in
+                // 2D and a step-up in z. A floor the client stands on that the mesh does not cover is a spot no path
+                // leaves: from (4234.23,-5567.53,63.76) in Den of Nalorakk the follow never moved the bot again
+                // (run 5, 129 s 15 yd behind its held anchor).
                 onFloor = true;
-            else if (!side)
+                if (navQuery)
+                {
+                    BotSteer::PolyHit const hit = BotSteer::NearestPoly(navQuery, x, y, z, { BOT_SPACING_MESH_2D_YD },
+                        BOT_SPACING_MESH_Z_YD);
+                    onFloor = hit.Found && std::hypot(hit.X - x, hit.Y - y) <= BOT_SPACING_MESH_2D_YD
+                        && std::fabs(hit.Z - z) <= BOT_SPACING_MESH_Z_YD;
+                    if (!onFloor)
+                        offMesh = true;
+                }
+            }
+            if (!onFloor && !side)
                 refusedZ = z;
         }
         if (!onFloor)
@@ -1793,7 +1879,7 @@ void BotAI::UpdateSpacing(uint32 now)
                 auto const ctx = sBotQuestMgr->GetCombatContext(me);
                 BotEvent("Combat", "spacing", "step_aside").Bot(me).Span(ctx.Attempt, ctx.Trip)
                     .Str("phase", "refused").UInt("other_entry", other->GetEntry()).Str("other_guid", other->GetGUID().ToString())
-                    .Real("floor_z", myFloor).Real("point_z", refusedZ).Real("other_side_z", z).Emit();
+                    .Real("floor_z", myFloor).Real("point_z", refusedZ).Real("other_side_z", z).Bool("off_mesh", offMesh).Emit();
             }
             break;
         }
@@ -1818,7 +1904,7 @@ void BotAI::UpdateSpacing(uint32 now)
             auto const ctx = sBotQuestMgr->GetCombatContext(me);
             BotEvent("Combat", "spacing", "step_aside").Bot(me).Span(ctx.Attempt, ctx.Trip)
                 .Str("phase", "start").UInt("other_entry", other->GetEntry()).Str("other_guid", other->GetGUID().ToString())
-                .Real("apart_yd", _stintApart).Emit();
+                .Real("apart_yd", _stintApart).Real("x", x).Real("y", y).Real("z", z).Bool("mesh_checked", navQuery != nullptr).Emit();
         }
         ++_stintCount;
         steppedAside = true;

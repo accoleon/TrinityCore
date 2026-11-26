@@ -1,0 +1,10 @@
+# Item 1219 phase A run 6 (build 002ff9f720), the Server.log half; the run window is the rotated Server.log.2026-11-26_04-57-01
+# (04:30:23-04:57:01 UTC; it also holds the start of instances 2 and 3). The event-log half is tally.py (run6-tally.txt).
+log Server.log.2026-11-26_04-57-01 "LFG group Party-0-0+1 made for dungeon 3051 \(Den of Nalorakk\).*dungeon difficulty 1" == 1
+log Server.log.2026-11-26_04-57-01 "Den of Nalorakk: Offerings Acquired 6/6" >= 1
+log Server.log.2026-11-26_04-57-01 "Den of Nalorakk: boss 0 state 3" >= 1
+log Server.log.2026-11-26_04-57-01 "Den of Nalorakk: boss 1 state 3" >= 1
+log Server.log.2026-11-26_04-57-01 "Den of Nalorakk: Cave Door [0-9]+ opens" >= 1
+log Server.log.2026-11-26_04-57-01 "Den of Nalorakk: Nalorakk defeated at 75636/7563630 health" == 1
+log Server.log.2026-11-26_04-57-01 "Den of Nalorakk: boss 2 state 3" >= 1
+log Server.log.2026-11-26_04-57-01 "meditates at Ethereal Pyre 616428" == 5

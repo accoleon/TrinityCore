@@ -1,0 +1,17 @@
+# run 6 (build 002ff9f720): tally.py --since-ms 1795667422166 --until-ms 1795668847676 (its Group.run.end; the finder then formed instances 2 and 3 with QueueWithoutPlayer = 1)
+== Party-0-000000000001 instance 1  members Coheala Comagea Comageb Comagec Cotanka
+   end: finished done 3/3 seconds 1424 deaths 0 wipes 0 pulls 26
+   kills (s after enter): {'The Hoardmonger': 722.402, 'Sentinel of Winter': 1036.003}   finished-dungeon at 1419.948 s
+   abilities hitting the party: {'Hoardmonger Earthshatter Slam': 3, 'Hoardmonger Ravenous Bellow': 110, 'Hoardmonger Spoiled Supplies': 13, 'Sentinel Raging Squall': 17, 'Sentinel Shattering Frostspike': 6, 'Sentinel Frozen Tempest': 21, 'Sentinel Glacial Torment': 27, 'Nalorakk Echoing Maul': 38, 'Nalorakk Fury of the War God': 29}  missing: []
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 36 intervals, 28.0 s, worst 1.807 s; over 10 s without a crossing: 0 []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 0 []
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 15.8 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Coheala', 'Comagea', 'Comageb', 'Comagec', 'Cotanka']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '13.5(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   step_aside starts 46 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z 13.5; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=PASS gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS cave_door_point_z_hub=PASS step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+exit=0

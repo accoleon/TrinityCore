@@ -1,0 +1,9 @@
+# phase B attempt 1 (build 9c52d7770c): b-summary.py --since-ms 1795669290565 --until-ms 1795671616081; round 2 (instances 4-6) and the SFK party (instance 7) stopped with QueueWithoutPlayer = 0 for 233739f60b
+group | instance | tank | ended_by | done | seconds | deaths | wipes | gate uses | ooc strung-out s | gave_up | failed checks
+Party-0-000000000001 | 1 | Cotanka | finished | 3/3 | 1351 | 0 | 0 | 6 | 20.6 | 0 | -
+Party-0-000000000003 | 3 | Cotankc | finished | 3/3 | 1415 | 0 | 0 | 6 | 35.2 | 0 | -
+Party-0-000000000002 | 2 | Cotankb | finished | 3/3 | 1326 | 0 | 0 | 6 | 34.7 | 0 | -
+Party-0-000000000004 | 4 | Cotankb | no_human | 1/3 | 996 | 0 | 0 | 6 | 149.2 | 1 | three_bosses,finished_dungeon,abilities_all_seen,gave_up_0,ooc_strung_out_back_in_10s,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub
+Party-0-000000000005 | 5 | Cotanka | no_human | 1/3 | 971 | 0 | 0 | 6 | 159.1 | 1 | three_bosses,finished_dungeon,abilities_all_seen,gave_up_0,ooc_strung_out_back_in_10s,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub
+Party-0-000000000006 | 6 | Cotankc | no_human | 1/3 | 906 | 0 | 0 | 6 | 17.9 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub
+runs 6, all checks pass 3
