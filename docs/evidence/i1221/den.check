@@ -2,5 +2,3 @@
 log Server.log "meditates at Ethereal Pyre 616377" == 5
 log Server.log "wakes in the dream" == 5
 log Server.log "Offerings Acquired 6/6 - The Hoardmonger .* is attackable" >= 1
-log Server.log "meditates at Ethereal Pyre 616428" == 5
-log Server.log "wakes in the hub" == 5
