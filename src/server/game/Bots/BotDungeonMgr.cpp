@@ -4528,6 +4528,19 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         return best;
     };
 
+    // Item 1179: a creature named by a later Kill step of the run's guide, whose aggro radius (plus margin) does not
+    // reach the puller. Asked of every candidate and of every creature the path substitutes for it (`firstOnPath`).
+    auto const laterStepKill = [&](Creature* creature) -> bool
+    {
+        return run.Guided && run.Guide
+            && creature->GetExactDist2d(bot) > creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN
+            && std::any_of(run.Guide->Steps.begin(), run.Guide->Steps.end(), [&](BotGuideStep const& step)
+                {
+                    return step.Action == BotGuideAction::Kill && step.Order > run.GuideOrder
+                        && (step.NpcId ? step.NpcId == creature->GetEntry() : (!step.NpcName.empty() && step.NpcName == creature->GetName()));
+                });
+    };
+
     uint32 probed = 0;
     for (Unit* unit : candidates)
     {
@@ -4549,18 +4562,11 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         // the step-6 point) heads no walk-clear or proximity pull while its aggro radius does not reach the
         // puller: it is in sight, not on the way, and the guide takes the party to it in its own order (the
         // guide picker, `PickGuideTarget`). The engaged pick is a fight already on and is not filtered.
-        if (!engagedOnly && run.Guided && run.Guide
-            && creature->GetExactDist2d(bot) > creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN
-            && std::any_of(run.Guide->Steps.begin(), run.Guide->Steps.end(), [&](BotGuideStep const& step)
-                {
-                    return step.Action == BotGuideAction::Kill && step.Order > run.GuideOrder
-                        && (step.NpcId ? step.NpcId == creature->GetEntry() : (!step.NpcName.empty() && step.NpcName == creature->GetName()));
-                }))
+        if (!engagedOnly && laterStepKill(creature))
         {
             ++run.PullRefused["later_step_kill"];
             continue;
         }
-
 
         std::vector<ObjectGuid> pack = packOf(creature);
 
@@ -4619,6 +4625,14 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             }
 
             visited.insert(first->GetGUID());
+
+            // The path's first group is the head instead: a later guide step's kill target is no head either.
+            if (!engagedOnly && laterStepKill(first))
+            {
+                ++run.PullRefused["later_step_kill"];
+                blocked = true;
+                break;
+            }
 
             if (std::string const why = density.Refusal(bot, first); !why.empty())
             {
