@@ -10,3 +10,7 @@ log "Divine Purpose buff 408458: Qdp[a-h] applied \(charges 1\)" >= 33
 log "Divine Purpose 408459: Qdp[a-h] spell 383328 paid 0 \(free yes\)" >= 20
 # (d) no 223819 on these bots
 log "Divine Purpose buff 223819" == 0
+# Re-run on build 692c4e0da7 (kept on spell 429826); per-bot sequence: python3 -I docs/evidence/i1218/sequence.py <Server.log> (output sequence.out)
+# (a) 570 rolls, 50 proc yes = 8.8%, Wilson 95% interval 6.7-11.4%
+# (d) the cleave 429826 keeps the buff
+log "Divine Purpose buff 408458: Qdp[a-h] kept on spell 429826 \(no Holy Power cost\)" >= 1
