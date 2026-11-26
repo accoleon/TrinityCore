@@ -809,9 +809,23 @@ class spell_pal_divine_auxiliary : public SpellScript
 };
 
 // 408458 - Divine Purpose (Retribution free-spender buff), 223819 - Divine Purpose (Holy, Protection): logs each application
-// and removal on the owner, the player-visible fact that the roll of spell_pal_divine_purpose became the buff
+// and removal on the owner, the player-visible fact that the roll of spell_pal_divine_purpose became the buff.
+// 408458's charge drops only on a Holy Power spender: its effect 1 damage modifier (class mask word 4 0x18000) also matches
+// Hammer of Light's cleave 429826 (word 4 0x10000), which has no Holy Power cost and would otherwise consume a buff its own
+// driver 427453 just rolled (SimulationCraft hammer_of_light_cleave_t: doesnt_consume_dp, "The driver consumes DP").
 class spell_pal_divine_purpose_buff : public AuraScript
 {
+    bool CheckSpenderProc(ProcEventInfo& eventInfo) const
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (procSpell && procSpell->HasPowerTypeCost(POWER_HOLY_POWER))
+            return true;
+
+        TC_LOG_DEBUG("spells.paladin", "Divine Purpose buff {}: {} kept on spell {} (no Holy Power cost)", GetId(),
+            GetTarget()->GetName(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
+        return false;
+    }
+
     void OnApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
         TC_LOG_DEBUG("spells.paladin", "Divine Purpose buff {}: {} applied (charges {})", GetId(), GetTarget()->GetName(), GetCharges());
@@ -824,6 +838,8 @@ class spell_pal_divine_purpose_buff : public AuraScript
 
     void Register() override
     {
+        if (m_scriptSpellId == SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF)
+            DoCheckProc += AuraCheckProcFn(spell_pal_divine_purpose_buff::CheckSpenderProc);
         AfterEffectApply += AuraEffectApplyFn(spell_pal_divine_purpose_buff::OnApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_pal_divine_purpose_buff::OnRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
     }
