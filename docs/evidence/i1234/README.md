@@ -16,3 +16,11 @@ offerings, `Group.gate.failed reason=timeout`). The three hub-pyre stragglers (C
 Refreshment Table take (`Group.run.conjure result=no_item`, retried every 10 s, `ConjureOwnsMovement`) walks them back to the
 table while the tank uses the pyre. A new standing spot at (4234.3,-5546.4): every walk south is refused below_ground
 (the path from there is 36 yd long and its segment 1 runs 4 yd under the ground), 128 unstick rows, three walk-hold gave_ups.
+
+## Wave 3 (build 029fa7fba5)
+
+Stop-follow walks plan the corridor's straight path first (`BotSteer::MoveTo` straightPath, interior points lifted by
+`LiftSnappedPathPoints`); the first gather's take ends once the tank left the gather and a `no_item` take is not retried.
+9 of 9 runs finished 3/3 in 1363-1454 s, 0 gave_up, 0 unstick, 0 out-of-combat holds over 30 s, 45 of 45 link 11
+crossings. Left: 24 follow_stop `straight` legs refused below_ground near (4235,-5545), where the leg's end point (the
+stop's polygon height) was itself snapped to the floor below (end z 46.2); the follower walked another leg each time.
