@@ -1,0 +1,4 @@
+gate_eval.py <now>: every MapDifficultyXCondition PlayerCondition WorldStateExpression, before = TE_BASE (te_midnight.json, item 1172's 11 ids), after = TE_DATES (te_all.json, + the 23 ids of 2026_11_25_17_world_pre_midnight_time_events.sql), WS_SET {"21577":1}, ws_live.tsv = item 1172's slice DB after boot.
+now = 2026-11-25 20:00 UTC: 60 changes, all open, none closed (gate_eval_after.out).
+te_ids.py lists the time events each MapDifficultyXCondition uses.
+Undated time events (no row = not passed): 117, 363, 365-370, 383, 423, 424, 445, 451, 577, 642-648, 650, 651, 653, 667, 681, 1228, 1886, 1901 - the client data names no content or patch for them; 383, 424 (Dragonflight Sparks of Life AdventureJournal rows) and 1228 reach a PlayerCondition, none a MapDifficultyXCondition or LFGDungeons row.
