@@ -720,6 +720,8 @@ private:
     float _followNudgeX = 0.0f;
     float _followNudgeY = 0.0f;
     uint32 _followUnstickUntilMs = 0;
+    /// Item 1179: the pet's area autocast spells the gate holds off (given back when nothing un-engaged is in reach).
+    std::vector<uint32> _petAreaHeld;
     /// What the last in-instance tick logged: -1 nothing yet, 0 no member to
     /// follow (holding position), 1 following one. Only the *transition*
     /// is logged, so a dungeon session produces one line, not one per tick.

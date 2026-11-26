@@ -56,6 +56,7 @@
 #include "PathGenerator.h"
 #include "Pet.h"
 #include "Player.h"
+#include "SpellInfo.h"
 #include "StringFormat.h"
 #include "ThreatManager.h"
 #include "Timer.h"
@@ -202,6 +203,9 @@ namespace
     /// (12 yd -> 8 yd). Released at the radius itself, the anchor stepped on the tick a trailing follower crossed back
     /// inside it, the shape flipped to strung out again, and the party crept along with one member at the radius edge.
     constexpr float BOT_DUNGEON_WALK_RELEASE_FRACTION = 2.0f / 3.0f;
+    /// Item 1179: the yards an area spell's radius is widened by when a non-tank's area spell is tested against the
+    /// creatures that are not fighting the party (the caster or its pet moves between two tests).
+    constexpr float BOT_DUNGEON_AREA_OPEN_MARGIN = 5.0f;
     /// Roadmap item 227, the gather hold's own bound. The hold had none: run 1 of
     /// the item-211 measurement wedged ~30 minutes on
     /// `holds the pull for the party: 3 of 5 member(s) within 30 yd ('Levelbot' is
@@ -7299,6 +7303,97 @@ bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
             if (pet->getAttackers().count(const_cast<Unit*>(target)))
                 return true;
     }
+    return false;
+}
+
+float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered)
+{
+    casterCentered = false;
+    if (!spell)
+        return 0.0f;
+    float radius = 0.0f;
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+    {
+        if (!effect.IsEffect())
+            continue;
+        for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+        {
+            SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
+            if (target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA || target.GetCheckType() != TARGET_CHECK_ENEMY)
+                continue;
+            float const r = effect.CalcRadius(caster, index).Max;
+            if (r > radius)
+            {
+                radius = r;
+                casterCentered = effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER
+                    || effect.TargetA.GetTarget() == TARGET_DEST_CASTER;
+            }
+        }
+    }
+    return radius;
+}
+
+bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log)
+{
+    if (!bot || radius <= 0.0f || !bot->GetMap() || !bot->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(bot))
+        return true;
+
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
+    if (runIt == _botRun.end())
+        return true;
+    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
+        return true;
+    Run& run = entry->second;
+    if (run.Tank.IsEmpty() || run.Tank == bot->GetGUID())
+        return true;
+    Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+    Group* const group = bot->GetGroup();
+    if (!tank || !tank->IsAlive() || !tank->IsInWorld() || tank->GetMap() != bot->GetMap() || !group)
+        return true;
+
+    struct Check
+    {
+        Player* Bot;
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            return IsFightableHostile(Bot, creature) && !creature->IsCritter();
+        }
+    } check{ bot };
+    std::vector<Unit*> found;
+    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
+    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, radius + BOT_DUNGEON_AREA_OPEN_MARGIN + 10.0f);
+
+    Creature* hit = nullptr;
+    for (Unit* unit : found)
+    {
+        Creature* const creature = unit->ToCreature();
+        if (creature->GetExactDist(x, y, z) > radius + creature->GetCombatReach() + BOT_DUNGEON_AREA_OPEN_MARGIN)
+            continue;
+        if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || FightsParty(creature, group))
+            continue;
+        hit = creature;
+        break;
+    }
+    if (!hit)
+        return true;
+    if (!log)
+        return false;
+
+    uint32 const now = getMSTime();
+    std::pair<uint32, uint32>& throttle = run.OpenRefusedBy[bot->GetGUID()];
+    ++throttle.second;
+    if (throttle.first && getMSTimeDiff(throttle.first, now) < BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
+        return false;
+    throttle.first = now ? now : 1;
+    RunRow("pull", "open_refused", bot, run.Group, run.InstanceId).Str("kind", kind).Str("role", MemberRole(bot))
+        .UInt("refused", throttle.second).UInt("pull_n", run.Pulls).UInt("spell", spellId).Real("radius", radius)
+        .Str("target", hit->GetName()).UInt("entry", hit->GetEntry()).UInt("spawn_id", uint32(hit->GetSpawnId()))
+        .Str("target_guid", hit->GetGUID().ToString()).Real("target_yd", hit->GetExactDist(x, y, z))
+        .Real("tank_yd", tank->GetExactDist(hit)).Bool("in_pack", false).Bool("in_combat", hit->IsInCombat()).Emit();
+    throttle.second = 0;
     return false;
 }
 
