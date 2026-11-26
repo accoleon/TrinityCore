@@ -1,0 +1,41 @@
+window stacks/evidence-archive-2026-11-22/docs/evidence/i1160-run10/bots-events-i1160-run10-window.sqlite  first entry 1795393823873  radius 15.0  position age 2000 ms
+== Party-0-000000000006 members Gannet,Justus,Bailby,Koby,Morlune entry 1795393823873
+  gather: non-engaged pulls 35 (engaged 12); worst member yd at open median 10.4 max 30.0; over 15 yd 10; member positions unknown 63
+  extra creatures per non-engaged pull: [6, 4, 4, 0, 0, 5, 0, 0, 10, 4, 4, 0, 1, 0, 0, 3, 0, 3, 0, 0, 1, 0, 0, 6, 0, 5, 0, 0, 5, 0, 0, 0, 0, 1, 0] total 62 pulls>0 15
+  Group.pull.add rows by link: {}; proximity adds (link none): []
+  baron: first damage 463.8 s, step 7 entered 589.0 s, before step 7: True, pull at that time ('walk_clear', 3887)
+  wipes detected 0; run end ended_by finder_complete deaths 0 pulls 47 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': 4.1, 'Baron Silverlaine': 9.0, 'Commander Springvale': 14.1, 'Lord Walden': 22.5, 'Lord Godfrey': 27.8}
+== Party-0-000000000007 members Jonathan,Rodney,Haldane,Clayton,Regis entry 1795393823874
+  gather: non-engaged pulls 33 (engaged 19); worst member yd at open median 9.9 max 38.3; over 15 yd 11; member positions unknown 64
+  extra creatures per non-engaged pull: [5, 1, 5, 2, 1, 0, 5, 1, 1, 5, 4, 0, 0, 0, 0, 0, 10, 0, 0, 0, 3, 0, 0, 6, 0, 5, 0, 0, 5, 3, 3, 1, 0] total 66 pulls>0 18
+  Group.pull.add rows by link: {}; proximity adds (link none): []
+  baron: first damage 520.0 s, step 7 entered 664.2 s, before step 7: True, pull at that time ('walk_clear', 3887)
+  wipes detected 0; run end ended_by finder_complete deaths 0 pulls 52 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': 4.1, 'Baron Silverlaine': 10.1, 'Commander Springvale': 13.8, 'Lord Walden': 22.2, 'Lord Godfrey': 26.7}
+== Party-0-000000000008 members Walton,Wymon,Clinton,Kaylan,Barthilas entry 1795393823874
+  gather: non-engaged pulls 32 (engaged 24); worst member yd at open median 8.9 max 25.5; over 15 yd 7; member positions unknown 60
+  extra creatures per non-engaged pull: [5, 3, 3, 0, 1, 0, 7, 0, 1, 8, 0, 1, 4, 0, 2, 7, 0, 1, 0, 2, 0, 0, 7, 5, 0, 0, 5, 0, 4, 1, 1, 0] total 68 pulls>0 19
+  Group.pull.add rows by link: {}; proximity adds (link none): []
+  baron: first damage 666.4 s, step 7 entered 830.2 s, before step 7: True, pull at that time ('walk_clear', 3887)
+  wipes detected 0; run end ended_by None deaths None pulls None wipes None
+  boss kills (min from entry): {'Baron Ashbury': 4.2, 'Baron Silverlaine': 12.6, 'Commander Springvale': 17.4, 'Lord Walden': 25.6, 'Lord Godfrey': 31.0}
+== Party-0-000000000009 members Tanner,Nelson,Daician,Daniel,Caleb entry 1795393823874
+  gather: non-engaged pulls 28 (engaged 15); worst member yd at open median 6.7 max 26.4; over 15 yd 4; member positions unknown 62
+  extra creatures per non-engaged pull: [5, 7, 3, 0, 0, 8, 1, 5, 4, 5, 0, 2, 6, 0, 0, 2, 2, 1, 7, 5, 0, 0, 5, 4, 2, 0, 1, 0] total 75 pulls>0 19
+  Group.pull.add rows by link: {}; proximity adds (link none): []
+  baron: first damage 422.3 s, step 7 entered 692.4 s, before step 7: True, pull at that time ('walk_clear', 47231)
+  wipes detected 1; run end ended_by finder_complete deaths 4 pulls 43 wipes 1
+  boss kills (min from entry): {'Baron Ashbury': 3.5, 'Baron Silverlaine': 9.2, 'Commander Springvale': 14.2, 'Lord Walden': 23.1, 'Lord Godfrey': 28.6}
+== Party-0-00000000000A members Sebastian,Keifer,Lars,Elgar,Dallin entry 1795393823878
+  gather: non-engaged pulls 32 (engaged 16); worst member yd at open median 9.25 max 26.2; over 15 yd 8; member positions unknown 57
+  extra creatures per non-engaged pull: [4, 1, 4, 3, 0, 0, 6, 0, 1, 5, 4, 5, 3, 1, 0, 3, 1, 0, 2, 1, 6, 0, 5, 0, 0, 5, 0, 0, 0, 0, 1, 0] total 61 pulls>0 19
+  Group.pull.add rows by link: {}; proximity adds (link none): []
+  baron: first damage 436.5 s, step 7 entered 574.7 s, before step 7: True, pull at that time ('engaged', 3887)
+  wipes detected 0; run end ended_by finder_complete deaths 1 pulls 48 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': 3.2, 'Baron Silverlaine': 8.6, 'Commander Springvale': 12.0, 'Lord Walden': 18.7, 'Lord Godfrey': 23.1}
+== pooled
+  non-engaged pulls 160; worst member yd median 9.2 max 38.3; pulls over 15 yd 40
+  pull-row gather over radius 0, pull-row all_sight false 0
+  extra creatures total 332 in 90 pulls; Group.pull.add link=none 0
+  parties engaging Baron Silverlaine before step 7: 5 of 5; wipes 1
