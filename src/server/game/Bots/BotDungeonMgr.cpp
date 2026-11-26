@@ -2505,6 +2505,21 @@ std::vector<uint32> BotDungeonMgr::GetNavLinkMaps() const
     return maps;
 }
 
+namespace
+{
+// A walk's re-issue test: true when no point walk runs (another generator, or its spline ended). A cast or a NOT_MOVE
+// state holds the point walk's own generator (PointMovementGenerator waits, INTERRUPTED, and resumes the walk on the
+// first update after the hold), so a held walk is not issued again: each new MovePoint replaced it with the same leg.
+bool DungeonMoveNeedsIssue(Player* bot)
+{
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+        return true;
+    if (!bot->movespline->Finalized())
+        return false;
+    return !(bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting());
+}
+}
+
 bool BotDungeonMgr::IsCrossing(Player* bot) const
 {
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
@@ -2554,7 +2569,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         float const toMouth = bot->GetExactDist(a.Nx, a.Ny, a.Nz);
         if (sameTarget && now < a.UntilMs && toMouth > a.Radius)
         {
-            if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || bot->movespline->Finalized())
+            if (DungeonMoveNeedsIssue(bot))
                 BotSteer::MoveTo(bot, a.Nx, a.Ny, a.Nz, "dungeon_navlink_approach");
             return true;
         }
@@ -3014,7 +3029,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
         BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(bot, plan, walkTo, walkArrive, summary, reason);
         if (outcome == BotTravelMgr::HopOutcome::Walk)
         {
-            if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || bot->movespline->Finalized())
+            if (DungeonMoveNeedsIssue(bot))
                 BotSteer::MoveTo(bot, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_navlink_use");
         }
         else if (outcome == BotTravelMgr::HopOutcome::Executed)
@@ -5537,7 +5552,7 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
             return true;
         if (TryNavLinkApproach(bot, sp.X, sp.Y, sp.Z, "gate"))
             return true;
-        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || bot->movespline->Finalized()
+        if (DungeonMoveNeedsIssue(bot)
             || !run.GateMoveMs || getMSTimeDiff(run.GateMoveMs, now) >= 2000)
         {
             run.GateMoveMs = now ? now : 1;
@@ -5613,7 +5628,7 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     };
     if (outcome == BotTravelMgr::HopOutcome::Walk)
     {
-        if (!user->IsInCombat() && (user->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || user->movespline->Finalized()))
+        if (!user->IsInCombat() && (DungeonMoveNeedsIssue(user)))
             BotSteer::MoveTo(user, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), "dungeon_gate_use");
     }
     else if (outcome == BotTravelMgr::HopOutcome::Executed)
