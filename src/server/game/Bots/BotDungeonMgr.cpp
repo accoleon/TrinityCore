@@ -165,9 +165,11 @@ namespace
     /// pack: the pull waits for the party rather than leaving it behind (the
     /// same shape as the quest layer's `Bot.Assist.Leash`, but this one holds the
     /// puller *before* the fight instead of dropping a target after it).
-    /// Item 1179: 15 yd, every member in line of sight of the tank (`PartyGathered`). At 30 yd a Shadowfang Keep
+    /// Item 1179: 12 yd, every member in line of sight of the tank (`PartyGathered`). At 30 yd a Shadowfang Keep
     /// pull opened with the healer 34-38 yd from the tank once it walked in, and the tank died out of its reach.
-    constexpr float BOT_DUNGEON_GATHER_RADIUS = 15.0f;
+    /// Item 1179: how long the tank holds against one unsafe target that does not come closer.
+    constexpr uint32 BOT_DUNGEON_UNSAFE_HOLD_MS = 15000;
+    constexpr float BOT_DUNGEON_GATHER_RADIUS = 12.0f;
     /// Item 1179, the tank's hold spot. The margin on an un-engaged hostile's aggro radius
     /// (`Creature::GetAttackDistance`) a hold spot, a chase or a step back has to stay out of; the height band of
     /// that test; how far back along its trail the tank looks for a spot; the trail's spacing and length; how
@@ -6260,6 +6262,9 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
     run.HoldSpotSet = false;
     run.HoldOpenedMs = 0;
     run.HoldReturnLogged = false;
+    run.HoldTarget = ObjectGuid::Empty;
+    run.HoldTargetSinceMs = 0;
+    run.HoldReleasedTarget = ObjectGuid::Empty;
 
     // The candidates: where the tank stands now (the point the party gathered on), then its own trail back,
     // newest first, up to `BOT_DUNGEON_HOLD_SPOT_BACK_YD` from here. Every one of them is a point the tank walked.
@@ -6424,6 +6429,48 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
     }
     else if (!safeTarget && opened)
         hold = true;
+
+    // The unsafe-target hold is bounded: a target that stays inside an un-engaged creature's aggro radius and
+    // does not come closer for `BOT_DUNGEON_UNSAFE_HOLD_MS` is let go (the tank then chases or fights it as
+    // before), once per target, with a `hold_spot result=released` row.
+    if (hold && !safeTarget)
+    {
+        float const tankYd = tank->GetExactDist2d(target);
+        if (run.HoldReleasedTarget == target->GetGUID())
+            hold = false;
+        else
+        {
+            if (run.HoldTarget != target->GetGUID())
+            {
+                run.HoldTarget = target->GetGUID();
+                run.HoldTargetSinceMs = now ? now : 1;
+                run.HoldTargetBestYd = tankYd;
+            }
+            else if (tankYd < run.HoldTargetBestYd - 2.0f)
+            {
+                run.HoldTargetBestYd = tankYd;
+                run.HoldTargetSinceMs = now ? now : 1;
+            }
+            if (hold && getMSTimeDiff(run.HoldTargetSinceMs, now) >= BOT_DUNGEON_UNSAFE_HOLD_MS)
+            {
+                run.HoldReleasedTarget = target->GetGUID();
+                hold = false;
+                Creature* nearest = nullptr;
+                float margin = 0.0f;
+                ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), nearest, margin);
+                BotEvent row = RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId);
+                row.Str("result", "released").UInt("pull_n", run.Pulls).Str("target", target->GetName())
+                    .UInt("entry", target->GetEntry()).Real("tank_yd", tankYd)
+                    .Real("spot_yd", run.HoldSpotSet ? target->GetExactDist2d(run.HoldX, run.HoldY) : -1.0f)
+                    .UInt("held_ms", getMSTimeDiff(run.HoldTargetSinceMs, now));
+                if (nearest)
+                    row.UInt("nearest_entry", nearest->GetEntry()).Str("nearest_name", nearest->GetName())
+                        .UInt("nearest_spawn", uint32(nearest->GetSpawnId())).Real("nearest_yd", nearest->GetExactDist2d(target))
+                        .Real("nearest_aggro_yd", nearest->GetAttackDistance(tank)).Real("margin_yd", margin);
+                row.Emit();
+            }
+        }
+    }
 
     if (!hold)
         return false;
