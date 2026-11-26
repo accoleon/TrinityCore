@@ -211,6 +211,9 @@ public:
     static bool FightsParty(Unit const* target, Group const* group);
     /// Item 1179: \a bot is a member of a dungeon run on the run's map (the movement and opener gates apply).
     bool InRunOnMap(Player const* bot) const;
+    /// Item 1234: the creature the run of \a member is heading for out of combat - the head of the pack it picked, alive
+    /// and not fighting - for the follow stop's sight test; nullptr when none is known (no run, no pack, a fight on).
+    Creature* FollowNextTarget(Player* member) const;
 
     /// Roadmap item 869, the rotation gate `first_gather`: `bot` is a member of a
     /// run this manager drives on the run's map, the run has opened no pull yet,
@@ -1531,6 +1534,9 @@ private:
         uint32 LinkId = 0;
         float Tx = 0.0f, Ty = 0.0f, Tz = 0.0f;
         float Nx = 0.0f, Ny = 0.0f, Nz = 0.0f;
+        /// Item 1234: the member's own point inside the mouth (a random point within the link's radius that is on the
+        /// navmesh and away from the other members' spots), walked to instead of the mouth coordinate.
+        float Px = 0.0f, Py = 0.0f, Pz = 0.0f;
         float Radius = 0.0f;
         uint32 UntilMs = 0;
     };

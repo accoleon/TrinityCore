@@ -221,6 +221,16 @@ namespace BotSteer
     /// closest point can lie further off: the polygon under a model surface 4.7 yd below the bot). NaN when none.
     TC_GAME_API float NavFloorZ(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float box, float vert);
 
+    /// Item 1234: the straight walk along the navmesh surface from (ax, ay, az) toward (x, y) - Detour's raycast from the
+    /// polygon under the start (within MESH_RAY_START_2D_YD in 2D and MESH_RAY_START_Z_YD in z), the formation clip
+    /// mod-playerbots makes with `Map::CheckCollisionAndGetValidCoords`. False when no polygon lies under the start.
+    /// \a hit says the ray met the mesh's edge (a hole, a wall) before (x, y); (x, y, z) then receive the reached point
+    /// pulled back \a pullBack yards toward the start, and in every case z is the height of the polygon the ray ends on.
+    constexpr float MESH_RAY_START_2D_YD = 1.5f;
+    constexpr float MESH_RAY_START_Z_YD = 3.0f;
+    TC_GAME_API bool MeshRay(Map* map, PhaseShift const& phaseShift, float ax, float ay, float az, float& x, float& y, float& z,
+        bool& hit, float pullBack = 0.3f);
+
     /// The navmesh query for (x, y) on `map` (the phase's terrain map); null when the mmaps are not loaded.
     TC_GAME_API dtNavMeshQuery const* NavQuery(Map* map, PhaseShift const& phaseShift, float x, float y, uint32* meshMapId = nullptr);
 

@@ -2934,6 +2934,54 @@ float BotSteer::UnstoodDropFloor(Map* map, PhaseShift const& phaseShift, float x
     return floor;
 }
 
+bool BotSteer::MeshRay(Map* map, PhaseShift const& phaseShift, float ax, float ay, float az, float& x, float& y, float& z,
+    bool& hit, float pullBack)
+{
+    hit = false;
+    dtNavMeshQuery const* const query = NavQuery(map, phaseShift, ax, ay);
+    if (!query)
+        return false;
+    dtQueryFilter filter;
+    // Detour's axis order is (y, z, x).
+    float const start[3] = { ay, az, ax };
+    float const extents[3] = { MESH_RAY_START_2D_YD, MESH_RAY_START_Z_YD, MESH_RAY_START_2D_YD };
+    float startPt[3] = { 0.0f, 0.0f, 0.0f };
+    dtPolyRef startRef = 0;
+    if (!dtStatusSucceed(query->findNearestPoly(start, extents, &filter, &startRef, startPt)) || !startRef
+        || std::fabs(startPt[1] - az) > MESH_RAY_START_Z_YD)
+        return false;
+    float const end[3] = { y, startPt[1], x };
+    float t = 0.0f;
+    float normal[3] = { 0.0f, 0.0f, 0.0f };
+    dtPolyRef polys[64];
+    int count = 0;
+    if (!dtStatusSucceed(query->raycast(startRef, startPt, end, &filter, &t, normal, polys, &count, 64)))
+        return false;
+    float const length = std::hypot(end[0] - startPt[0], end[2] - startPt[2]);
+    float reach = 1.0f;
+    if (t <= 1.0f)
+    {
+        hit = true;
+        reach = length > 0.0f ? std::max(0.0f, t - pullBack / length) : 0.0f;
+    }
+    float at[3] = { startPt[0] + (end[0] - startPt[0]) * reach, startPt[1], startPt[2] + (end[2] - startPt[2]) * reach };
+    // The polygon the ray ends on gives the height; a point pulled back may lie on an earlier one of the visited corridor.
+    float height = startPt[1];
+    bool found = false;
+    for (int i = count - 1; i >= 0 && !found; --i)
+        found = dtStatusSucceed(query->getPolyHeight(polys[i], at, &height));
+    if (!found)
+    {
+        float closest[3] = { at[0], at[1], at[2] };
+        if (count > 0 && dtStatusSucceed(query->closestPointOnPoly(polys[count - 1], at, closest, nullptr)))
+            height = closest[1];
+    }
+    x = at[2];
+    y = at[0];
+    z = height;
+    return true;
+}
+
 float BotSteer::NavFloorZ(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float box, float vert)
 {
     PolyHit const hit = NearestPoly(NavQuery(map, phaseShift, x, y), x, y, z, { box }, vert);
