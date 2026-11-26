@@ -1,0 +1,18 @@
+# Item 1179 run 1 - commands, from the repo root, in order. Slice slice-i1179, build 44fda24e98.
+./stack.sh new slice-i1179 --bots 25 --no-wait
+./dev-loop.sh --stack slice-i1179                      # build 44fda24e98 (stack.sh status: binary rev 44fda24e984b)
+# roster: 25 bots, human; 5 warriors (class 1), 5 priests (5), 5 mages (8), 5 hunters (3), 5 warlocks (9)
+tools/observe/observe slice-i1179 console "bots create random 1 <class>"          # x25: Fletcher..Genn (guids 93-117)
+tools/observe/observe slice-i1179 console "bots goal <name> none"                 # x25
+tools/observe/observe slice-i1179 console "character level <name> 18"             # x25
+tools/observe/observe slice-i1179 console "bots chromietime <name> cata"          # x25
+./stack.sh party slice-i1179 Fletcher,Ashton,Lashan,Clement,Moroes,Leland,Fordred,Holden,Nolen,Ander,Leroy,Haiden,Manadar,Conjurus,Apollo,Piotyr,Cedrick,Geros,Koby,Wymon,Jack,Jaaron,Elgar,Warin,Genn --no-wait
+# staging keys in the slice bots.conf: Bot.AutoLogin.Min/Max 25, Bot.Dungeon.QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5, PartyGatherRadius 15
+./dev-loop.sh --stack slice-i1179 --sql               # restart at 1795661935626 ms; the five finder parties entered fresh instances 1-5 at +1.2 s
+# window (after all five parties killed Lord Godfrey) and analysis
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1179/logs/worldserver/bots-events.sqlite <window> 1795661935626
+python3 -I docs/evidence/i1179-run1/cohesion.py <window> 15                 # cohesion-run1.txt
+python3 -I docs/evidence/i1179-run1/cohesion.py <i1160 run N window> 15     # cohesion-baseline-i1160-runN.txt (N = 10, 11, 12)
+tools/observe/observe slice-i1179 db --database world "select c.guid, c.id, c.position_x, c.position_y, c.position_z, c.MovementType, c.wander_distance, ifnull(cf.leaderGUID,0), ifnull(l.MovementType,-1) from creature c left join creature_formations cf on cf.memberGUID=c.guid left join creature l on l.guid=cf.leaderGUID where c.guid in (<add spawn ids>)"   # add-spawns-world.tsv
+python3 -I docs/evidence/i1179-run1/adds.py <window> docs/evidence/i1179-run1/add-spawns-world.tsv   # adds-run1.txt
+# then: commit 54477382f5 (later-step kill filter), built and deployed, not run
