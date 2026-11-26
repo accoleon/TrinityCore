@@ -1575,7 +1575,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     {
         _stop = FollowStop();
         _stop.LastMs = now ? now : 1;
-        BotSteer::MoveTo(me, ax, ay, az, "follow_stop_anchor");
+        BotSteer::MoveTo(me, ax, ay, az, "follow_stop_anchor", nullptr, 0.5f, /*straightPath=*/true);
     }
     else if (me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
     {
@@ -1657,7 +1657,7 @@ void BotAI::WalkToStop(Player* anchor, uint32 now)
     _stop.IssueX = me->GetPositionX();
     _stop.IssueY = me->GetPositionY();
     BotSteer::Issue issue;
-    BotSteer::MoveTo(me, _stop.X, _stop.Y, _stop.Z, "follow_stop", &issue, 0.2f);
+    BotSteer::MoveTo(me, _stop.X, _stop.Y, _stop.Z, "follow_stop", &issue, 0.2f, /*straightPath=*/true);
     MovementGenerator const* const now_active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
     _stop.Move = issue.Issued && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE ? now_active : nullptr;
     if (!issue.Issued)
@@ -1683,7 +1683,8 @@ void BotAI::StopUnstick(Player* anchor, uint32 now, char const* why)
     _stop = FollowStop();
     _stop.LastMs = now ? now : 1;
     _followUnstickUntilMs = now + BOT_FOLLOW_UNSTICK_MS;
-    BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow_unstick");
+    BotSteer::MoveTo(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow_unstick", nullptr, 0.5f,
+        /*straightPath=*/true);
 }
 
 namespace

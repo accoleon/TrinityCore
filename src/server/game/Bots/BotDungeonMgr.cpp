@@ -1178,8 +1178,9 @@ bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
         return false;
 
     Run const& r = entry->second;
+    // Item 1234: a take walk ends when the tank leaves the gather (UpdateConjure drops it on the member's next update).
     if (r.ConjureWalks.count(bot->GetGUID()))
-        return true;
+        return !TankLeftGather(bot, r);
 
     // A placer that still owes its object stands still for the cast.
     if (r.MapId != bot->GetMapId() || r.Pulls || r.Wipe || r.Ending || r.ConjureTimedOut
@@ -1416,7 +1417,8 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
     }
 
     // --- the take ------------------------------------------------------------
-    if (bot->IsInCombat())
+    // Item 1234: once the tank has left the gather, no take walk runs or starts: the follower follows.
+    if (bot->IsInCombat() || TankLeftGather(bot, run))
     {
         run.ConjureWalks.erase(guid);
         return false;
@@ -1542,12 +1544,37 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
         RunRow("run", "conjure", bot, run.Group, run.InstanceId).Str("result", "no_item").UInt("item", take.Item)
             .UInt("go", take.Entry).Str("owner", take.PlacerName).UInt("spell", go->GetGOInfo()->spellCaster.spell)
             .UInt("retry_s", CONJURE_TAKE_RETRY_MS / 1000).Emit();
-        run.ConjureRetryMs[key] = now;
+        // Item 1234: a use that gave nothing is not tried again at this gather (the 10 s retry walked the Den's healers
+        // back to the Refreshment Table while the tank used the hub's Ethereal Pyre: 16-17 no_item rows each).
+        run.ConjureTaken.insert(key);
         run.ConjureWalks.erase(walk);
         return false;
     }
 
     return true;
+}
+
+bool BotDungeonMgr::TankLeftGather(Player const* bot, Run const& run) const
+{
+    if (!bot || run.Tank.IsEmpty() || run.Tank == bot->GetGUID())
+        return false;
+    Player const* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
+    if (!tank || !tank->IsInWorld())
+        return false;
+    if (tank->GetMap() != bot->GetMap())
+        return true;
+    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+    if (bot->GetExactDist2d(tank) > radius)
+        return true;
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    if (_navHops.count(tank->GetGUID()) || _navApproach.count(tank->GetGUID()))
+        return true;
+    std::map<uint32, std::vector<NavLink>>::const_iterator const links = _navLinks.find(bot->GetMapId());
+    if (links != _navLinks.end())
+        for (NavLink const& link : links->second)
+            if (link.UseType && tank->GetExactDist(link.Ax, link.Ay, link.Az) <= link.Radius)
+                return true;
+    return false;
 }
 
 std::vector<std::string> BotDungeonMgr::ConjurePending(Player* bot, Run const& run) const
