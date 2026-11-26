@@ -470,6 +470,12 @@ private:
         float HoldZ = 0.0f;
         uint32 HoldOpenedMs = 0;
         bool HoldReturnLogged = false;
+        /// Item 1179: the unsafe-target hold's bound: the target held against, when the hold on it began, its
+        /// closest distance to the tank so far, and the target the hold was released for.
+        ObjectGuid HoldTarget;
+        uint32 HoldTargetSinceMs = 0;
+        float HoldTargetBestYd = 0.0f;
+        ObjectGuid HoldReleasedTarget;
         uint32 MoveRefusedLogMs = 0;
         /// Item 1179: the tank's trail out of combat, newest last, one point every `BOT_DUNGEON_TRAIL_STEP_YD`;
         /// the hold spot's candidates behind the pull point.
