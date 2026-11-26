@@ -1,0 +1,31 @@
+== Party-0-00000000000B Nielas,Austen,Kashel,Nandis,Anselm
+  move_refused: healer/follow rows 10 refusals 19, melee/follow rows 22 refusals 69, melee/melee_chase rows 87 refusals 290, tank/chase rows 71 refusals 15572, tank/step_back rows 1 refusals 10
+  open_refused: healer/assist rows 51 refusals 9871, melee/assist rows 152 refusals 29421
+  combat intervals 31; stalls >15 s (no damage) 15: [('Austen', 5, 13.4, 18.7), ('Anselm', 4, 18.6, 26.5), ('Nielas', 1, 355.9, 15.1), ('Anselm', 4, 563.3, 17.1), ('Austen', 5, 911.0, 56.6), ('Nielas', 1, 1043.2, 40.1), ('Austen', 5, 1054.3, 29.0), ('Nielas', 1, 1349.3, 53.9), ('Kashel', 4, 1349.3, 35.8), ('Nandis', 4, 1349.5, 37.0), ('Anselm', 4, 1349.8, 35.2), ('Nielas', 1, 1631.8, 18.3), ('Austen', 5, 1706.8, 15.0), ('Nielas', 1, 1734.3, 22.2), ('Austen', 5, 1734.3, 20.5)]
+  stalls >15 s (no damage, no heal) 14: [('Anselm', 4, 18.6, 26.5), ('Nielas', 1, 355.9, 15.1), ('Anselm', 4, 563.3, 17.1), ('Austen', 5, 911.0, 56.6), ('Nielas', 1, 1043.2, 40.1), ('Austen', 5, 1054.3, 29.0), ('Nielas', 1, 1349.3, 53.9), ('Kashel', 4, 1349.3, 35.8), ('Nandis', 4, 1349.5, 37.0), ('Anselm', 4, 1349.8, 35.2), ('Nielas', 1, 1631.8, 18.3), ('Austen', 5, 1706.8, 15.0), ('Nielas', 1, 1734.3, 22.2), ('Austen', 5, 1734.3, 18.9)]
+  steps over 180 s: [(5, 273.4, 260.6), (14, 1087.4, 203.7)]
+== Party-0-00000000000C Jeremiah,Gannet,Paul,Tenn,Ballador
+  move_refused: healer/follow rows 3 refusals 3, melee/follow rows 8 refusals 24, melee/melee_chase rows 79 refusals 358, ranged/follow rows 4 refusals 4, tank/chase rows 47 refusals 9444, tank/step_back rows 1 refusals 100
+  open_refused: healer/assist rows 57 refusals 11561, melee/assist rows 114 refusals 23122, ranged/assist rows 57 refusals 11587
+  combat intervals 30; stalls >15 s (no damage) 20: [('Gannet', 5, 10.2, 28.3), ('Gannet', 5, 573.7, 43.8), ('Gannet', 5, 649.0, 115.0), ('Gannet', 5, 800.8, 28.8), ('Gannet', 5, 859.6, 25.0), ('Gannet', 5, 891.1, 19.8), ('Paul', 4, 1025.6, 20.9), ('Tenn', 4, 1029.8, 16.7), ('Jeremiah', 1, 1120.7, 16.7), ('Gannet', 5, 1120.7, 25.3), ('Ballador', 3, 1120.7, 19.8), ('Jeremiah', 1, 1239.6, 20.9), ('Jeremiah', 1, 1668.7, 30.6), ('Gannet', 5, 1668.7, 22.7), ('Gannet', 5, 1698.4, 23.4), ('Tenn', 4, 1691.7, 15.7), ('Ballador', 3, 1675.3, 29.9), ('Gannet', 5, 1762.2, 21.0), ('Jeremiah', 1, 1857.3, 20.8), ('Gannet', 5, 1856.7, 22.1)]
+  stalls >15 s (no damage, no heal) 17: [('Gannet', 5, 573.7, 43.8), ('Gannet', 5, 649.0, 115.0), ('Gannet', 5, 859.6, 25.0), ('Paul', 4, 1025.6, 20.9), ('Tenn', 4, 1029.8, 16.7), ('Jeremiah', 1, 1120.7, 16.7), ('Gannet', 5, 1120.7, 21.6), ('Ballador', 3, 1120.7, 19.8), ('Jeremiah', 1, 1239.6, 20.9), ('Jeremiah', 1, 1668.7, 30.6), ('Gannet', 5, 1668.7, 20.5), ('Gannet', 5, 1698.4, 23.4), ('Tenn', 4, 1691.7, 15.7), ('Ballador', 3, 1675.3, 29.9), ('Gannet', 5, 1762.2, 21.0), ('Jeremiah', 1, 1857.3, 20.8), ('Gannet', 5, 1856.7, 20.4)]
+  steps over 180 s: [(2, 0.0, 195.7), (5, 304.1, 187.6), (14, 1189.9, 203.2)]
+== Party-0-00000000000D Geoff,Marn,Gunnar,Barraud,Wayne
+  move_refused: healer/follow rows 7 refusals 9, melee/follow rows 6 refusals 11, melee/melee_chase rows 26 refusals 86, ranged/follow rows 15 refusals 26, tank/chase rows 43 refusals 8828
+  open_refused: healer/assist rows 65 refusals 13738, melee/assist rows 65 refusals 13738, ranged/assist rows 130 refusals 27502
+  combat intervals 34; stalls >15 s (no damage) 12: [('Marn', 5, 27.1, 16.7), ('Marn', 5, 449.3, 16.5), ('Wayne', 3, 899.3, 15.6), ('Marn', 5, 966.8, 65.1), ('Geoff', 1, 1103.8, 20.0), ('Marn', 5, 1117.8, 21.2), ('Marn', 5, 1595.6, 21.0), ('Wayne', 3, 1595.6, 25.9), ('Geoff', 1, 1698.6, 19.8), ('Barraud', 3, 1765.8, 16.0), ('Barraud', 3, 1781.8, 24.1), ('Barraud', 3, 1811.6, 44.8)]
+  stalls >15 s (no damage, no heal) 9: [('Marn', 5, 27.1, 16.5), ('Wayne', 3, 899.3, 15.6), ('Marn', 5, 966.8, 65.1), ('Geoff', 1, 1103.8, 20.0), ('Wayne', 3, 1595.6, 25.9), ('Geoff', 1, 1698.6, 19.8), ('Barraud', 3, 1765.8, 16.0), ('Barraud', 3, 1781.8, 24.1), ('Barraud', 3, 1811.6, 44.8)]
+  steps over 180 s: [(5, 268.9, 275.5), (14, 1142.9, 201.1)]
+== Party-0-00000000000E Marlon,Galan,Jorn,Everard,Bruce
+  move_refused: healer/follow rows 6 refusals 8, ranged/follow rows 14 refusals 17, tank/chase rows 34 refusals 4979
+  open_refused: healer/assist rows 53 refusals 10875, ranged/assist rows 159 refusals 32648
+  combat intervals 28; stalls >15 s (no damage) 12: [('Galan', 5, 18.5, 15.3), ('Galan', 5, 469.5, 31.7), ('Galan', 5, 545.4, 15.2), ('Galan', 5, 583.0, 23.7), ('Galan', 5, 626.3, 18.2), ('Galan', 5, 647.5, 15.3), ('Galan', 5, 753.4, 19.8), ('Marlon', 1, 787.1, 19.6), ('Galan', 5, 836.6, 20.7), ('Marlon', 1, 1224.5, 28.9), ('Galan', 5, 1234.2, 19.3), ('Marlon', 1, 1347.8, 18.3)]
+  stalls >15 s (no damage, no heal) 5: [('Galan', 5, 469.5, 20.7), ('Marlon', 1, 787.1, 19.6), ('Marlon', 1, 1224.5, 28.9), ('Galan', 5, 1234.2, 19.3), ('Marlon', 1, 1347.8, 18.3)]
+  steps over 180 s: []
+== Party-0-00000000000F Kuthbert,Granis,Berenger,Edward,Sebastian
+  move_refused: healer/follow rows 5 refusals 6, ranged/follow rows 13 refusals 17, tank/chase rows 47 refusals 9436
+  open_refused: healer/assist rows 51 refusals 10249, ranged/assist rows 153 refusals 30767
+  combat intervals 29; stalls >15 s (no damage) 11: [('Granis', 5, 10.7, 19.8), ('Granis', 5, 73.0, 32.7), ('Berenger', 9, 95.0, 16.5), ('Granis', 5, 504.6, 23.3), ('Granis', 5, 649.5, 25.4), ('Granis', 5, 723.3, 38.4), ('Granis', 5, 906.0, 17.5), ('Kuthbert', 1, 1324.0, 29.9), ('Kuthbert', 1, 1420.1, 21.3), ('Granis', 5, 1418.4, 16.1), ('Granis', 5, 1441.5, 19.9)]
+  stalls >15 s (no damage, no heal) 7: [('Granis', 5, 73.1, 19.1), ('Berenger', 9, 95.0, 16.5), ('Granis', 5, 744.6, 17.0), ('Kuthbert', 1, 1324.0, 29.9), ('Kuthbert', 1, 1420.1, 21.3), ('Granis', 5, 1419.5, 15.0), ('Granis', 5, 1441.5, 19.9)]
+  steps over 180 s: [(5, 238.4, 183.3)]
+== pooled {('move_refused', 'melee', 'follow'): 104, ('move_refused', 'healer', 'follow'): 45, ('move_refused', 'melee', 'melee_chase'): 734, ('move_refused', 'tank', 'chase'): 48259, ('move_refused', 'tank', 'step_back'): 110, ('open_refused', 'melee', 'assist'): 66281, ('open_refused', 'healer', 'assist'): 56294, 'stall': 70, 'stall_heal': 52, 'longstep': 8, ('move_refused', 'ranged', 'follow'): 64, ('open_refused', 'ranged', 'assist'): 102504}
