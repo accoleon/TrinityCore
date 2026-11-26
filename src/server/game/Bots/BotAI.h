@@ -290,6 +290,12 @@ private:
     uint32 _stopReplans = 0;
     char const* _stopLastFail = "";
     uint32 _stopNoneLogMs = 0;
+    /// Item 1234: while the anchor stands in a use link's near mouth, a stop lies within this of the mouth (2D).
+    struct StopMouth
+    {
+        bool Has = false;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f, R = 0.0f;
+    } _stopMouth;
     /// Item 1234: the anchor's walked positions as this follower saw them, newest last.
     std::deque<std::array<float, 3>> _anchorTrail;   // bot-state: owner BotAI
     ObjectGuid _anchorTrailOf;

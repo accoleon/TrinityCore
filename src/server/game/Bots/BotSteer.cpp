@@ -2941,7 +2941,11 @@ bool BotSteer::MeshRay(Map* map, PhaseShift const& phaseShift, float ax, float a
     dtNavMeshQuery const* const query = NavQuery(map, phaseShift, ax, ay);
     if (!query)
         return false;
+    // A bot's own path filter (PathGenerator::CreateFilter for a bot session): ground and water, never magma or slime,
+    // plus the map's forced flags.
     dtQueryFilter filter;
+    filter.setIncludeFlags(uint16(NAV_GROUND | NAV_WATER) | map->GetForceEnabledNavMeshFilterFlags());
+    filter.setExcludeFlags(map->GetForceDisabledNavMeshFilterFlags());
     // Detour's axis order is (y, z, x).
     float const start[3] = { ay, az, ax };
     float const extents[3] = { MESH_RAY_START_2D_YD, MESH_RAY_START_Z_YD, MESH_RAY_START_2D_YD };

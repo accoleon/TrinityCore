@@ -183,6 +183,8 @@ namespace
     constexpr float BOT_DUNGEON_HOLD_SPOT_BACK_YD = 25.0f;
     /// Item 1234: the farthest a member's own point in a nav link's mouth lies from the mouth coordinate.
     constexpr float BOT_DUNGEON_NAV_APPROACH_SPREAD_YD = 2.5f;
+    /// Item 1234: how long after the run's tank used a use link its followers on the near side walk to that link.
+    constexpr uint32 BOT_DUNGEON_USE_FOLLOW_MS = 120000;
     constexpr float BOT_DUNGEON_TRAIL_STEP_YD = 3.0f;
     constexpr size_t BOT_DUNGEON_TRAIL_POINTS = 24;
     constexpr uint32 BOT_DUNGEON_HOLD_SPOT_WAIT_MS = 8000;
@@ -2920,6 +2922,18 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     }
 
     cooldowns[chosen->Id] = now + cooldownMs;
+
+    // Item 1234: the run's tank using a use link: its followers on the near side walk into that mouth (FollowUseLink).
+    if (chosen->UseType)
+    {
+        std::map<ObjectGuid, ObjectGuid>::const_iterator const key = _botRun.find(bot->GetGUID());
+        std::map<ObjectGuid, Run>::iterator const entry = key != _botRun.end() ? _runs.find(key->second) : _runs.end();
+        if (entry != _runs.end() && entry->second.Tank == bot->GetGUID())
+        {
+            entry->second.TankUseLinkId = chosen->Id;
+            entry->second.TankUseLinkMs = now ? now : 1;
+        }
+    }
 
     NavHop hop;
     hop.Tx = farX;
@@ -6507,6 +6521,53 @@ Creature* BotDungeonMgr::FollowNextTarget(Player* member) const
         return nullptr;
     Creature* const head = ObjectAccessor::GetCreature(*member, entry->second.Pack.front());
     return head && head->IsAlive() && !head->IsInCombat() ? head : nullptr;
+}
+
+BotDungeonMgr::UseLinkHint BotDungeonMgr::FollowUseLink(Player* member, Player* anchor) const
+{
+    UseLinkHint hint;
+    if (!member || !anchor || !member->GetMap() || !member->GetMap()->IsDungeon())
+        return hint;
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(member->GetGUID());
+    if (runIt == _botRun.end())
+        return hint;
+    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.MapId != member->GetMapId())
+        return hint;
+    Run const& run = entry->second;
+    if (auto const held = _navApproach.find(member->GetGUID()); held != _navApproach.end())
+    {
+        hint.What = UseLinkHint::Approach;
+        hint.LinkId = held->second.LinkId;
+        return hint;
+    }
+    std::map<uint32, std::vector<NavLink>>::const_iterator const links = _navLinks.find(member->GetMapId());
+    if (links == _navLinks.end())
+        return hint;
+    uint32 const now = getMSTime();
+    for (NavLink const& link : links->second)
+    {
+        if (!link.UseType)
+            continue;
+        float const toNear = std::hypot(member->GetPositionX() - link.Ax, member->GetPositionY() - link.Ay);
+        float const toFar = std::hypot(member->GetPositionX() - link.Bx, member->GetPositionY() - link.By);
+        if (anchor->GetExactDist(link.Ax, link.Ay, link.Az) <= link.Radius)
+            hint.What = UseLinkHint::InMouth;
+        else if (run.TankUseLinkId == link.Id && run.TankUseLinkMs && getMSTimeDiff(run.TankUseLinkMs, now) < BOT_DUNGEON_USE_FOLLOW_MS
+            && toNear < toFar && member->GetExactDist2d(anchor) > 15.0f)
+            hint.What = UseLinkHint::Crossed;
+        else
+            continue;
+        hint.LinkId = link.Id;
+        hint.Nx = link.Ax;
+        hint.Ny = link.Ay;
+        hint.Nz = link.Az;
+        hint.Radius = link.Radius;
+        return hint;
+    }
+    return hint;
 }
 
 bool BotDungeonMgr::MemberMoveAllowed(Player* bot, float x, float y, float z, char const* kind, float extraYd, bool log)
