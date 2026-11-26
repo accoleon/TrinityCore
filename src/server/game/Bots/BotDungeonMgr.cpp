@@ -5346,6 +5346,16 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
         return giveUp("no_spawn_left");
 
     float const toPick = std::hypot(pick->X - bot->GetPositionX(), pick->Y - bot->GetPositionY());
+    // A puller crossing a pyre (or walking to its mouth) makes no yard toward a spawn on the far side: the stall clock
+    // is refreshed, not spent, while a use link is being approached or crossed.
+    bool pyreWork = IsCrossing(bot);
+    if (!pyreWork)
+    {
+        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+        pyreWork = _navApproach.find(bot->GetGUID()) != _navApproach.end();
+    }
+    if (pyreWork && run.GateCur == pick->Key && run.GateBestMs)
+        run.GateBestMs = now ? now : 1;
     if (run.GateCur != pick->Key || !run.GateBestMs || toPick < run.GateBest - 1.0f)
     {
         run.GateBest = toPick;
