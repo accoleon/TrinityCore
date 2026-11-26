@@ -214,6 +214,19 @@ public:
     /// Item 1234: the creature the run of \a member is heading for out of combat - the head of the pack it picked, alive
     /// and not fighting - for the follow stop's sight test; nullptr when none is known (no run, no pack, a fight on).
     Creature* FollowNextTarget(Player* member) const;
+    /// Item 1234: a use link (an object the party uses to travel) that owns a follower's movement. `InMouth`: the run's
+    /// anchor stands in the link's near mouth, so the follower's stop lies inside that mouth. `Crossed`: the anchor used the
+    /// link within `BOT_DUNGEON_USE_FOLLOW_MS` and the follower is still on the near side, so it walks into the mouth and
+    /// takes the link (TryNavLinkCross) instead of following the anchor's position. `Approach`: a nav-link approach walk
+    /// of this member is held.
+    struct UseLinkHint
+    {
+        enum Kind : uint8 { None, InMouth, Crossed, Approach } What = None;
+        uint32 LinkId = 0;
+        float Nx = 0.0f, Ny = 0.0f, Nz = 0.0f;
+        float Radius = 0.0f;
+    };
+    UseLinkHint FollowUseLink(Player* member, Player* anchor) const;
 
     /// Roadmap item 869, the rotation gate `first_gather`: `bot` is a member of a
     /// run this manager drives on the run's map, the run has opened no pull yet,
@@ -503,6 +516,9 @@ private:
         /// Item 1179: the tank's trail out of combat, newest last, one point every `BOT_DUNGEON_TRAIL_STEP_YD`;
         /// the hold spot's candidates behind the pull point.
         std::deque<std::array<float, 3>> Trail;   // bot-state: owner Run
+        /// Item 1234: the use link the run's tank last started to use, and when.
+        uint32 TankUseLinkId = 0;
+        uint32 TankUseLinkMs = 0;
         /// Item 1179: creatures seen fighting the party during the current pull that are not in `Pack` (one
         /// `Group.pull.add` row each).
         std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run

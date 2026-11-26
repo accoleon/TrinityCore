@@ -1112,6 +1112,12 @@ namespace
     constexpr float BOT_STOP_FAR_YD = 7.0f;
     constexpr float BOT_STOP_HERE_FAR_YD = 5.0f;
     constexpr float BOT_STOP_RELAXED_FAR_YD = 7.5f;
+    /// Item 1234: a follower with no passing candidate keeps its own spot within this (plus `Bot.Follow.Distance`) when it
+    /// sees the anchor; a stop the raycast pulled back is judged against the near edge less a trail step, never below
+    /// BOT_STOP_CLIPPED_NEAR_MIN_YD; a stop in a use link's mouth lies within this fraction of the link's radius.
+    constexpr float BOT_STOP_KEEP_FAR_YD = 10.0f;
+    constexpr float BOT_STOP_CLIPPED_NEAR_MIN_YD = 1.5f;
+    constexpr float BOT_STOP_MOUTH_FRACTION = 0.8f;
     /// A stop's floor lies within this of the anchor's z.
     constexpr float BOT_STOP_Z_YD = 5.0f;
     /// The random offset of a candidate round its trail point: a bearing and BOT_STOP_JITTER_MIN_YD .. _MAX_YD.
@@ -1210,6 +1216,8 @@ char const* BotAI::StopFails(Player* anchor, float x, float y, float z, float hi
         return "band";
     if (std::fabs(anchor->GetPositionZ() - z) > BOT_STOP_Z_YD)
         return "z";
+    if (_stopMouth.Has && std::hypot(x - _stopMouth.X, y - _stopMouth.Y) > _stopMouth.R)
+        return "mouth";
     // The navmesh carries a straight walk from the anchor to it: a point over a hole or past a wall is not a stop.
     float rx = x, ry = y, rz = z;
     bool hit = false;
@@ -1250,6 +1258,62 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     _stop.LastMs = now ? now : 1;
     NoteAnchorTrail(anchor);
 
+    // Item 1234: a use link (the Den's Ethereal Pyres) owns the walk while it applies. A held nav-link approach walk runs
+    // alone (the stop follow neither walks nor re-plans over it); after the anchor used the link, a follower still on the
+    // near side walks to its own point in that mouth, where TryNavLinkCross takes the link, instead of toward the anchor's
+    // position on the far side; while the anchor stands in the mouth, every stop lies inside it.
+    BotDungeonMgr::UseLinkHint const useLink = sBotDungeonMgr->FollowUseLink(me, anchor);
+    _stopMouth = StopMouth();
+    if (useLink.What == BotDungeonMgr::UseLinkHint::Approach)
+    {
+        _stop.Has = false;
+        return;
+    }
+    if (useLink.What != BotDungeonMgr::UseLinkHint::None)
+    {
+        _stopMouth.Has = true;
+        _stopMouth.X = useLink.Nx;
+        _stopMouth.Y = useLink.Ny;
+        _stopMouth.Z = useLink.Nz;
+        _stopMouth.R = std::max(1.0f, useLink.Radius * BOT_STOP_MOUTH_FRACTION);
+    }
+    if (useLink.What == BotDungeonMgr::UseLinkHint::Crossed)
+    {
+        if (_stop.Has && std::hypot(_stop.X - useLink.Nx, _stop.Y - useLink.Ny) <= _stopMouth.R)
+        {
+            WalkToStop(anchor, now);
+            return;
+        }
+        if (now < _stop.NextTestMs)
+            return;
+        float px = useLink.Nx, py = useLink.Ny, pz = useLink.Nz;
+        for (uint32 draw = 0; draw < 8; ++draw)
+        {
+            float const a = frand(0.0f, float(2.0 * M_PI));
+            float const r = frand(0.5f, std::max(0.6f, _stopMouth.R * 0.75f));
+            float x = useLink.Nx + std::cos(a) * r, y = useLink.Ny + std::sin(a) * r, z = useLink.Nz;
+            bool hit = false;
+            if (!BotSteer::MeshRay(me->GetMap(), me->GetPhaseShift(), useLink.Nx, useLink.Ny, useLink.Nz, x, y, z, hit) || hit
+                || SpotCrowded(me, x, y, BOT_STOP_SPREAD_YD))
+                continue;
+            px = x;
+            py = y;
+            pz = z;
+            break;
+        }
+        _stop = FollowStop();
+        _stop.Has = true;
+        _stop.X = px;
+        _stop.Y = py;
+        _stop.Z = pz;
+        _stop.From = "use_link";
+        _stop.LastMs = now ? now : 1;
+        _stop.NextTestMs = now + BOT_STOP_TEST_MS;
+        ClaimSpot(px, py);
+        WalkToStop(anchor, now);
+        return;
+    }
+
     // An anchor past the steering horizon is walked to (the far leg's own planner), as the follow generator did.
     if (me->GetExactDist2d(anchor) > BotSteer::STEER_HORIZON_YD)
     {
@@ -1265,8 +1329,8 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     float const followDistance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
     if (_stop.Has)
     {
-        char const* const fail = StopFails(anchor, _stop.X, _stop.Y, _stop.Z, followDistance + BOT_STOP_FAR_YD
-            + (_stop.Tier >= 2 ? BOT_STOP_RELAXED_FAR_YD - BOT_STOP_FAR_YD : 0.0f));
+        char const* const fail = StopFails(anchor, _stop.X, _stop.Y, _stop.Z, followDistance
+            + (_stop.Tier >= 3 ? BOT_STOP_KEEP_FAR_YD : _stop.Tier >= 2 ? BOT_STOP_RELAXED_FAR_YD : BOT_STOP_FAR_YD));
         if (!fail)
         {
             WalkToStop(anchor, now);
@@ -1379,6 +1443,14 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
 
     struct Base { float X, Y, Z; char const* From; };
     std::vector<Base> bases;
+    // The anchor stands in a use link's mouth: the stop is a point of that mouth.
+    if (_stopMouth.Has)
+        for (uint32 i = 0; i < 12; ++i)
+        {
+            float const a = frand(0.0f, float(2.0 * M_PI));
+            float const r = frand(0.0f, _stopMouth.R * 0.7f);
+            bases.push_back({ _stopMouth.X + std::cos(a) * r, _stopMouth.Y + std::sin(a) * r, _stopMouth.Z, "mouth" });
+        }
     for (float s : along)
     {
         float bx, by, bz;
@@ -1415,9 +1487,12 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
                 continue;
             }
             float const d = std::hypot(x - ax, y - ay);
-            if (d < nearYd)
+            // A point the raycast pulled back (a wall or a mesh edge next to the anchor) is judged at the pulled-back
+            // point against the band's near edge less one trail step.
+            if (d < (hit ? std::max(BOT_STOP_CLIPPED_NEAR_MIN_YD, nearYd - BOT_STOP_TRAIL_STEP_YD) : nearYd)
+                && !_stopMouth.Has)
             {
-                ++fails["near"];
+                ++fails[hit ? "near_clipped" : "near"];
                 continue;
             }
             if (d > relaxedYd)
@@ -1470,9 +1545,13 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         return;
     }
 
-    // Nothing passes: the follower stands, and one far behind the anchor walks to the anchor's own position (the walk
-    // hold waits for it there).
-    bool const far = me->GetExactDist2d(anchor) > relaxedYd;
+    // Nothing passes: a follower whose own spot sees the anchor (and is no farther than BOT_STOP_KEEP_FAR_YD, out of every
+    // resting creature's reach) keeps it as its stop; any other walks to the anchor's own position (the walk hold waits for
+    // it there).
+    bool const keep = std::hypot(mx - ax, my - ay) <= followDistance + BOT_STOP_KEEP_FAR_YD
+        && BotEyesMeet(map, phase, mx, my, mz + me->GetCollisionHeight(), anchor)
+        && sBotDungeonMgr->MemberMoveAllowed(me, mx, my, mz, "follow", 0.0f, false);
+    bool const far = !keep;
     if (!_stopNoneLogMs || getMSTimeDiff(_stopNoneLogMs, now) >= BOT_STOP_NONE_RELOG_MS)
     {
         _stopNoneLogMs = now ? now : 1;
@@ -1485,7 +1564,12 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
         ev.Str("phase", "none").Str("anchor", anchor->GetName()).Real("anchor_yd", me->GetExactDist2d(anchor))
             .UInt("tested", tested).UInt("trail", uint32(line.size())).Str("fails", why).Bool("to_anchor", far)
-            .Bool("fresh", fresh).Emit();
+            .Bool("kept", keep).Bool("fresh", fresh).Emit();
+    }
+    if (keep)
+    {
+        take(mx, my, mz, "keep", 3);
+        return;
     }
     if (far)
     {
