@@ -195,6 +195,22 @@ public:
     /// A refusal writes a throttled `Group.pull.move_refused` row naming \a what. True for any bot that is not a
     /// run's tank.
     bool TankMoveAllowed(Player* tank, float x, float y, float z, char const* what);
+    /// Item 1179: whether \a bot, any member of a dungeon run on the run's map, may move to (\a x, \a y, \a z): no
+    /// un-engaged hostile's aggro radius (`Creature::GetAttackDistance` + `BOT_DUNGEON_CLEAR_SPOT_MARGIN` + \a extraYd,
+    /// in its line of sight) reaches the point. A refusal writes a `Group.pull.move_refused` row naming the member's
+    /// role and the move's \a kind, throttled per member (\a log false: a candidate test, no row). True for a bot
+    /// outside a run.
+    bool MemberMoveAllowed(Player* bot, float x, float y, float z, char const* kind, float extraYd = 0.0f, bool log = true);
+    /// Item 1179, only the tank opens: false when \a bot is a non-tank member of a dungeon run on the run's map, the
+    /// run's tank is alive on that map, and \a target is a hostile creature that is not already fighting the party
+    /// (`FightsParty`). A refusal writes a `Group.pull.open_refused` row naming the role and \a kind (assist, engage,
+    /// rotation, pet), throttled per member. True everywhere else.
+    bool OpenAllowed(Player* bot, Unit* target, char const* kind);
+    /// Item 1179: \a target fights \a group: its victim is a member or a member's pet or guardian, a member or a
+    /// member's pet carries threat on it, or it is attacking a member.
+    static bool FightsParty(Unit const* target, Group const* group);
+    /// Item 1179: \a bot is a member of a dungeon run on the run's map (the movement and opener gates apply).
+    bool InRunOnMap(Player const* bot) const;
 
     /// Roadmap item 869, the rotation gate `first_gather`: `bot` is a member of a
     /// run this manager drives on the run's map, the run has opened no pull yet,
@@ -477,6 +493,10 @@ private:
         float HoldTargetBestYd = 0.0f;
         ObjectGuid HoldReleasedTarget;
         uint32 MoveRefusedLogMs = 0;
+        /// Item 1179: per member, the last `Group.pull.move_refused` / `Group.pull.open_refused` row's time and the
+        /// refusals counted since it (the rows are throttled per member, the count is not lost).
+        std::map<ObjectGuid, std::pair<uint32, uint32>> MoveRefusedBy;   // bot-state: owner Run
+        std::map<ObjectGuid, std::pair<uint32, uint32>> OpenRefusedBy;   // bot-state: owner Run
         /// Item 1179: the tank's trail out of combat, newest last, one point every `BOT_DUNGEON_TRAIL_STEP_YD`;
         /// the hold spot's candidates behind the pull point.
         std::deque<std::array<float, 3>> Trail;   // bot-state: owner Run
@@ -1285,7 +1305,7 @@ private:
     /// with its aggro radius plus `BOT_DUNGEON_CLEAR_SPOT_MARGIN` in its line of sight. \a outNearest /
     /// \a outMargin: the creature with the smallest margin (distance minus that radius; negative = reaches).
     bool ClearOfUnengaged(Player* bot, Run const& run, float x, float y, float z, Creature*& outNearest,
-        float& outMargin) const;
+        float& outMargin, float extraYd = 0.0f) const;
     /// Item 1179: picks the run's hold spot for the pull opening on \a head (the tank's own point, then its
     /// trail back) and writes the `Group.pull.hold_spot` row.
     void PickHoldSpot(Player* bot, Run& run, Creature* head);

@@ -53,8 +53,10 @@
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
+#include "Pet.h"
 #include "Player.h"
 #include "StringFormat.h"
+#include "ThreatManager.h"
 #include "Timer.h"
 #include "WaypointManager.h"
 #include "World.h"
@@ -184,6 +186,9 @@ namespace
     constexpr float BOT_DUNGEON_HOLD_SPOT_AT_YD = 2.5f;
     constexpr float BOT_DUNGEON_HOLD_SPOT_REACH_YD = 6.0f;
     constexpr uint32 BOT_DUNGEON_MOVE_REFUSED_RELOG_MS = 3000;
+    /// Item 1179: the party's melee spread round a target the tank fights: the yards the chase test adds to every
+    /// un-engaged hostile's aggro radius around the target's point.
+    constexpr float BOT_DUNGEON_PARTY_SPREAD_YD = 8.0f;
     /// Roadmap item 227, the gather hold's own bound. The hold had none: run 1 of
     /// the item-211 measurement wedged ~30 minutes on
     /// `holds the pull for the party: 3 of 5 member(s) within 30 yd ('Levelbot' is
@@ -6225,7 +6230,7 @@ void BotDungeonMgr::MeasureGather(Player* bot, Run const& run, float& outWorstYd
 }
 
 bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float y, float z, Creature*& outNearest,
-    float& outMargin) const
+    float& outMargin, float extraYd) const
 {
     outNearest = nullptr;
     outMargin = std::numeric_limits<float>::max();
@@ -6243,7 +6248,7 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
     std::vector<Unit*> found;
     Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
     // `GetAttackDistance` is clamped by the core at 45 yd.
-    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, 45.0f + BOT_DUNGEON_CLEAR_SPOT_MARGIN);
+    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, 45.0f + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd);
 
     bool clear = true;
     for (Unit* unit : found)
@@ -6254,7 +6259,7 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
         if (std::fabs(creature->GetPositionZ() - z) > BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
             continue;
 
-        float const reach = creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN;
+        float const reach = creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
         float const margin = creature->GetExactDist2d(x, y) - reach;
         if (margin < 0.0f && !creature->IsWithinLOS(x, y, z + 2.0f))
             continue;   // inside the radius but it cannot see the point: it does not aggro from there
@@ -6350,24 +6355,157 @@ bool BotDungeonMgr::TankMoveAllowed(Player* tank, float x, float y, float z, cha
     if (entry == _runs.end() || entry->second.Tank != tank->GetGUID() || entry->second.MapId != tank->GetMapId())
         return true;
 
+    return MemberMoveAllowed(tank, x, y, z, what);
+}
+
+namespace
+{
+    /// Item 1179: the member's role on the refusal rows: tank, healer, melee or ranged.
+    char const* MemberRole(Player* bot)
+    {
+        if (sBotLfgMgr->IsPartyTank(bot))
+            return "tank";
+        switch (BotAI::ResolveCombatPosture(bot))
+        {
+            case BotAI::CombatPosture::Healer: return "healer";
+            case BotAI::CombatPosture::Ranged: return "ranged";
+            default: return BotAI::IsMeleeHealer(bot) ? "healer" : "melee";
+        }
+    }
+}
+
+bool BotDungeonMgr::InRunOnMap(Player const* bot) const
+{
+    if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return false;
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
+    if (runIt == _botRun.end())
+        return false;
+    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(runIt->second);
+    return entry != _runs.end() && entry->second.MapId == bot->GetMapId();
+}
+
+bool BotDungeonMgr::MemberMoveAllowed(Player* bot, float x, float y, float z, char const* kind, float extraYd, bool log)
+{
+    if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return true;
+
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
+    if (runIt == _botRun.end())
+        return true;
+    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
+        return true;
+
     Run& run = entry->second;
     Creature* nearest = nullptr;
     float margin = 0.0f;
-    if (ClearOfUnengaged(tank, run, x, y, z, nearest, margin))
+    if (ClearOfUnengaged(bot, run, x, y, z, nearest, margin, extraYd))
+        return true;
+    if (!log)
+        return false;
+
+    uint32 const now = getMSTime();
+    std::pair<uint32, uint32>& throttle = run.MoveRefusedBy[bot->GetGUID()];
+    ++throttle.second;
+    // The tank's own rows keep the run-wide clock they always had; every other member has its own.
+    bool const isTank = run.Tank == bot->GetGUID();
+    uint32& lastMs = isTank ? run.MoveRefusedLogMs : throttle.first;
+    if (lastMs && getMSTimeDiff(lastMs, now) < BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
+        return false;
+    lastMs = now ? now : 1;
+
+    BotEvent row = RunRow("pull", "move_refused", bot, run.Group, run.InstanceId);
+    row.Str("what", kind).Str("kind", kind).Str("role", MemberRole(bot)).UInt("refused", throttle.second)
+        .UInt("pull_n", run.Pulls).Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("extra_yd", extraYd)
+        .Real("from_yd", bot->GetExactDist(x, y, z));
+    throttle.second = 0;
+    if (nearest)
+        row.UInt("nearest_entry", nearest->GetEntry()).Str("nearest_name", nearest->GetName())
+            .UInt("nearest_spawn", uint32(nearest->GetSpawnId())).Real("nearest_yd", nearest->GetExactDist2d(x, y))
+            .Real("nearest_aggro_yd", nearest->GetAttackDistance(bot)).Real("margin_yd", margin);
+    row.Emit();
+    return false;
+}
+
+bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
+{
+    if (!target || !group)
+        return false;
+
+    auto const partyUnit = [group](Unit const* unit)
+    {
+        Player const* const player = unit ? unit->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        return player && player->GetGroup() == group;
+    };
+
+    if (partyUnit(target->GetVictim()))
+        return true;
+
+    if (ThreatManager::CanHaveThreatList(target))
+        for (ThreatReference const* ref : target->GetThreatManager().GetUnsortedThreatList())
+            if (ref->GetThreat() > 0.0f && partyUnit(ref->GetVictim()))
+                return true;
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player const* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMap() != target->GetMap())
+            continue;
+        if (member->getAttackers().count(const_cast<Unit*>(target)))
+            return true;
+        if (Pet const* const pet = member->GetPet())
+            if (pet->getAttackers().count(const_cast<Unit*>(target)))
+                return true;
+    }
+    return false;
+}
+
+bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
+{
+    if (!bot || !target || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return true;
+    Creature* const creature = target->ToCreature();
+    if (!creature || creature->IsPet() || creature->IsControlledByPlayer() || !creature->IsAlive() || !bot->IsValidAttackTarget(creature))
+        return true;
+    if (sBotLfgMgr->IsPartyTank(bot))
+        return true;
+
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
+    if (runIt == _botRun.end())
+        return true;
+    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
+        return true;
+
+    Run& run = entry->second;
+    if (run.Tank.IsEmpty() || run.Tank == bot->GetGUID())
+        return true;
+    Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
+    if (!tank || !tank->IsAlive() || !tank->IsInWorld() || tank->GetMap() != bot->GetMap())
+        return true;
+
+    Group* const group = bot->GetGroup();
+    if (!group || FightsParty(creature, group))
         return true;
 
     uint32 const now = getMSTime();
-    if (!run.MoveRefusedLogMs || getMSTimeDiff(run.MoveRefusedLogMs, now) >= BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
-    {
-        run.MoveRefusedLogMs = now;
-        BotEvent row = RunRow("pull", "move_refused", tank, run.Group, run.InstanceId);
-        row.Str("what", what).UInt("pull_n", run.Pulls).Real("dest_x", x).Real("dest_y", y).Real("dest_z", z);
-        if (nearest)
-            row.UInt("nearest_entry", nearest->GetEntry()).Str("nearest_name", nearest->GetName())
-                .UInt("nearest_spawn", uint32(nearest->GetSpawnId())).Real("nearest_yd", nearest->GetExactDist2d(x, y))
-                .Real("nearest_aggro_yd", nearest->GetAttackDistance(tank)).Real("margin_yd", margin);
-        row.Emit();
-    }
+    std::pair<uint32, uint32>& throttle = run.OpenRefusedBy[bot->GetGUID()];
+    ++throttle.second;
+    if (throttle.first && getMSTimeDiff(throttle.first, now) < BOT_DUNGEON_MOVE_REFUSED_RELOG_MS)
+        return false;
+    throttle.first = now ? now : 1;
+
+    RunRow("pull", "open_refused", bot, run.Group, run.InstanceId).Str("kind", kind).Str("role", MemberRole(bot))
+        .UInt("refused", throttle.second).UInt("pull_n", run.Pulls).Str("target", creature->GetName())
+        .UInt("entry", creature->GetEntry()).UInt("spawn_id", uint32(creature->GetSpawnId()))
+        .Str("target_guid", creature->GetGUID().ToString()).Real("target_yd", bot->GetExactDist(creature))
+        .Real("tank_yd", tank->GetExactDist(creature)).Bool("in_pack", std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end())
+        .Bool("in_combat", creature->IsInCombat()).Emit();
+    throttle.second = 0;
     return false;
 }
 
@@ -6426,9 +6564,13 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
     {
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        safeTarget = ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), nearest, margin);
+        // Item 1179: the party fights where the tank holds the target - the melee members stand round it - so the
+        // point and that spread (`BOT_DUNGEON_PARTY_SPREAD_YD` more) must be out of every un-engaged aggro radius.
+        safeTarget = ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), nearest, margin,
+            BOT_DUNGEON_PARTY_SPREAD_YD);
         if (!safeTarget && opened)
-            TankMoveAllowed(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase");
+            MemberMoveAllowed(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase",
+                BOT_DUNGEON_PARTY_SPREAD_YD);
     }
 
     bool hold = false;
@@ -6471,7 +6613,8 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
                 hold = false;
                 Creature* nearest = nullptr;
                 float margin = 0.0f;
-                ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), nearest, margin);
+                ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), nearest, margin,
+                    BOT_DUNGEON_PARTY_SPREAD_YD);
                 BotEvent row = RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId);
                 row.Str("result", "released").UInt("pull_n", run.Pulls).Str("target", target->GetName())
                     .UInt("entry", target->GetEntry()).Real("tank_yd", tankYd)
