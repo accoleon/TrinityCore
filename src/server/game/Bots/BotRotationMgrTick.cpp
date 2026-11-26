@@ -4523,6 +4523,19 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("only_tank_opens", castId, rule.Line);
             continue;
         }
+        // ... and an area spell does not start where it would reach one (Multi-Shot, Shuriken Storm, a pet's area).
+        if (!castInfo->IsPositive())
+        {
+            bool casterCentered = false;
+            float const areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
+            Unit const* const centre = casterCentered || castTarget == bot ? static_cast<Unit const*>(bot) : castTarget;
+            if (areaRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, centre->GetPositionX(), centre->GetPositionY(),
+                    centre->GetPositionZ(), areaRadius, "rotation_area", castInfo->Id))
+            {
+                noteBlocked("only_tank_opens", castId, rule.Line);
+                continue;
+            }
+        }
         if (castTarget != bot)
         {
             BotAI::FaceForAction(bot, castTarget);

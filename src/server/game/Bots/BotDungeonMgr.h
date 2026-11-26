@@ -206,6 +206,15 @@ public:
     /// (`FightsParty`). A refusal writes a `Group.pull.open_refused` row naming the role and \a kind (assist, engage,
     /// rotation, pet), throttled per member. True everywhere else.
     bool OpenAllowed(Player* bot, Unit* target, char const* kind);
+    /// Item 1179, only the tank opens, for an area spell: false when \a bot is a non-tank member of a dungeon run on the
+    /// run's map with its tank alive and a hostile creature that is not already fighting the party and not in the
+    /// committed pack stands within \a radius (plus its combat reach and `BOT_DUNGEON_AREA_OPEN_MARGIN`) of (\a x,
+    /// \a y, \a z): the spell would open on it. A refusal writes the throttled `Group.pull.open_refused` row (\a kind,
+    /// \a spellId) unless \a log is false.
+    bool AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log = true);
+    /// Item 1179: the largest radius of \a spell's area effects that select enemies (0 when it has none) for
+    /// \a caster; \a casterCentered: that area is centred on the caster rather than on its target.
+    static float EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered);
     /// Item 1179: \a target fights \a group: its victim is a member or a member's pet or guardian, a member or a
     /// member's pet carries threat on it, or it is attacking a member.
     static bool FightsParty(Unit const* target, Group const* group);

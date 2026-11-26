@@ -719,6 +719,46 @@ void BotAI::UpdateAI(uint32 diff)
                     charm->SetIsFollowing(true);
                 }
             }
+
+            // ... and its area spells (the Voidwalker's Consuming Shadows, 12 yd round the pet: run 3 party 0E's
+            // pulled Baron Silverlaine) are not cast, nor channelled on, while they reach such a creature: the
+            // autocast is held off and given back once nothing un-engaged is in reach.
+            std::vector<SpellInfo const*> areaSpells;
+            for (uint8 pos = 0; pos < pet->GetPetAutoSpellSize(); ++pos)
+                if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(pet->GetPetAutoSpellOnPos(pos), pet->GetMap()->GetDifficultyID()))
+                    areaSpells.push_back(info);
+            for (uint32 const held : _petAreaHeld)
+                if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(held, pet->GetMap()->GetDifficultyID()))
+                    if (std::find(areaSpells.begin(), areaSpells.end(), info) == areaSpells.end())
+                        areaSpells.push_back(info);
+            for (SpellInfo const* const info : areaSpells)
+            {
+                bool centred = false;
+                float const radius = BotDungeonMgr::EnemyAreaRadius(info, pet, centred);
+                if (radius <= 0.0f || info->IsPositive())
+                    continue;
+                bool const isHeld = std::find(_petAreaHeld.begin(), _petAreaHeld.end(), info->Id) != _petAreaHeld.end();
+                bool const allowed = pet->IsAlive() && sBotDungeonMgr->AreaOpenAllowed(me, pet->GetPositionX(), pet->GetPositionY(),
+                    pet->GetPositionZ(), radius, "pet_area", info->Id, !isHeld);
+                if (!allowed && !isHeld)
+                {
+                    pet->ToggleAutocast(info, false);
+                    if (CharmInfo* const charm = pet->GetCharmInfo())
+                        charm->SetSpellAutocast(info, false);
+                    _petAreaHeld.push_back(info->Id);
+                }
+                else if (allowed && isHeld)
+                {
+                    pet->ToggleAutocast(info, true);
+                    if (CharmInfo* const charm = pet->GetCharmInfo())
+                        charm->SetSpellAutocast(info, true);
+                    std::erase(_petAreaHeld, info->Id);
+                }
+                if (!allowed)
+                    for (CurrentSpellTypes type : { CURRENT_CHANNELED_SPELL, CURRENT_GENERIC_SPELL })
+                        if (Spell const* const current = pet->GetCurrentSpell(type); current && current->GetSpellInfo()->Id == info->Id)
+                            pet->InterruptSpell(type);
+            }
         }
     }
 
