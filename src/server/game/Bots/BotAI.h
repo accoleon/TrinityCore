@@ -239,8 +239,17 @@ private:
     std::unique_ptr<BotFightMgr::Fight> _fight;
     std::unique_ptr<BotRotationState> _rotationState;
 
-    void StartFollow(Unit* target);
+    void StartFollow(Unit* target, char const* why = "start");
     void StopFollow();
+    /// Item 1179: in a dungeon run the follow's slot point (and any point the follower walks instead) keeps out of
+    /// every un-engaged hostile's aggro radius (`BotDungeonMgr::MemberMoveAllowed`, kind `follow`). True while the
+    /// slot is refused and this call owns the tick's movement (a walk to the nearest allowed point near the anchor,
+    /// or a stand).
+    bool FollowGateHolds(Player* anchor, float slotAngle);
+    /// Item 1179: in a dungeon run a non-tank melee member's chase point keeps out of every un-engaged hostile's
+    /// aggro radius (kind `melee_chase`): the wanted angle, else the nearest allowed angle round the target (written
+    /// back into \a angle / \a tolerance, \a angled set), else a stand. True when it stands this tick.
+    bool MeleeGateHolds(Unit* target, float& angle, float& tolerance, bool& angled);
 
     /// Which player the bot walks behind, or nullptr when there is none. The
     /// group's leader when it is a real player, else the party's first real
@@ -620,6 +629,20 @@ private:
     /// party's arc has one slot per follower, so a follower whose slot moved -
     /// a member joined or left the group - is re-issued its chase angle.
     float _followSlotAngle = 0.0f;
+    /// Item 1179: the follow gate's state (`FollowGateHolds`): the next test, whether the slot is refused, and the
+    /// last `resume` follow row.
+    uint32 _followGateNextMs = 0;
+    bool _followGateHeld = false;
+    uint32 _followResumeLogMs = 0;
+    /// Item 1179: the melee chase gate's state (`MeleeGateHolds`): the next test, the target it was made for, whether
+    /// it stands, and the angle it picked (`_meleeGateAngled`: an alternative angle replaces the wanted one).
+    uint32 _meleeGateNextMs = 0;
+    ObjectGuid _meleeGateTarget;
+    bool _meleeGateHeld = false;
+    bool _meleeGateAngled = false;
+    float _meleeGateAngle = 0.0f;
+    /// Item 1179: the pet gate's next test (`BotDungeonMgr::OpenAllowed`, kind `pet`).
+    uint32 _petGateNextMs = 0;
     /// What the last in-instance tick logged: -1 nothing yet, 0 no member to
     /// follow (holding position), 1 following one. Only the *transition*
     /// is logged, so a dungeon session produces one line, not one per tick.

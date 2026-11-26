@@ -54,6 +54,7 @@
 #include "Map.h"
 #include "ObjectMgr.h"
 #include "ObjectAccessor.h"
+#include "CharmInfo.h"
 #include "Pet.h"
 #include "Player.h"
 #include "PathGenerator.h"
@@ -87,6 +88,11 @@ namespace
     // leader would make its bot run ahead of the person it follows to hold the
     // place - overtaking her in a corridor. Behind-only keeps every bot trailing.
     constexpr float BOT_FOLLOW_ARC_SPAN = float(M_PI) / 2.0f;
+    /// Item 1179: the follow and melee chase gates re-test their point this often; the follow gate tests at most this
+    /// many alternative points per test; a `resume` follow row is written at most this often.
+    constexpr uint32 BOT_FOLLOW_GATE_TEST_MS = 500;
+    constexpr uint32 BOT_FOLLOW_GATE_MAX_TESTS = 16;
+    constexpr uint32 BOT_FOLLOW_RESUME_RELOG_MS = 3000;
 
     // How far a follower may sit off its own slot angle before it walks back, as
     // a fraction of the slot width. `MoveFollow`'s own tolerance is a quarter turn
@@ -689,6 +695,25 @@ void BotAI::UpdateAI(uint32 diff)
             pet->SetReactState(REACT_DEFENSIVE);
             BotEvent("Combat", "rotation", "pet_stance").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry()).Emit();
         }
+
+        // Item 1179: only the tank opens - a non-tank's pet does not fight a creature that is not already fighting the
+        // party while the run's tank is alive (`PetAI` takes the owner's victim and its own picks); it comes back.
+        if (now >= _petGateNextMs)
+        {
+            _petGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
+            if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
+                && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
+            {
+                pet->AttackStop();
+                pet->GetMotionMaster()->Clear();
+                pet->GetMotionMaster()->MoveFollow(me, PET_FOLLOW_DIST, pet->GetFollowAngle());
+                if (CharmInfo* const charm = pet->GetCharmInfo())
+                {
+                    charm->SetIsCommandAttack(false);
+                    charm->SetIsFollowing(true);
+                }
+            }
+        }
     }
 
     // Autogearing is a general layer too: whatever the goal, wear looted
@@ -880,11 +905,106 @@ Player* BotAI::FollowPartyAnchor()
     // the chase when it moved - a member joining or leaving moves every follower
     // behind it, and they walk to their new places.
     FollowSlot const slot = ResolveFollowSlot(me, anchor);
+
+    // Item 1179: in a dungeon run the slot point keeps out of every un-engaged hostile's aggro radius.
+    if (FollowGateHolds(anchor, slot.Angle))
+        return anchor;
+
     bool const following = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
-    if (_followTarget != anchor->GetGUID() || !following || slot.Angle != _followSlotAngle)
-        StartFollow(anchor);
+    // Item 1179: a follow re-issued after another generator replaced it (the fight's chase, a step aside) is the
+    // `resume` row: the walk back to the slot after a fight is a move like any other and is named.
+    if (_followTarget != anchor->GetGUID())
+        StartFollow(anchor, "start");
+    else if (!following)
+        StartFollow(anchor, "resume");
+    else if (slot.Angle != _followSlotAngle)
+        StartFollow(anchor, "slot");
 
     return anchor;
+}
+
+bool BotAI::FollowGateHolds(Player* anchor, float slotAngle)
+{
+    if (!me->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(me) || !sBotDungeonMgr->InRunOnMap(me))
+    {
+        _followGateHeld = false;
+        return false;
+    }
+
+    uint32 const now = getMSTime();
+    if (now < _followGateNextMs)
+        return _followGateHeld;
+    _followGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
+
+    // The point `FollowMovementGenerator` walks to: the follow distance plus both combat reaches from the anchor, on
+    // the slot's bearing relative to the anchor's facing.
+    float const distance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f) + me->GetCombatReach() + anchor->GetCombatReach();
+    float const bearing = anchor->GetOrientation() + slotAngle;
+    float const sx = anchor->GetPositionX() + std::cos(bearing) * distance;
+    float const sy = anchor->GetPositionY() + std::sin(bearing) * distance;
+    float const sz = anchor->GetPositionZ();
+    if (sBotDungeonMgr->MemberMoveAllowed(me, sx, sy, sz, "follow"))
+    {
+        if (_followGateHeld)
+        {
+            _followGateHeld = false;
+            // The follow below is re-issued (the walk or stand this gate installed replaced it).
+            me->GetMotionMaster()->Remove(POINT_MOTION_TYPE);
+        }
+        return false;
+    }
+
+    // Refused: the nearest point round the anchor, inside the party's gather radius, that is allowed, on the floor
+    // and in the anchor's sight; with none, the bot stands where it is.
+    struct Alt { float X, Y, Z, Off; };
+    std::vector<Alt> alts;
+    for (float radius : { 3.0f, 5.0f, 8.0f, 11.0f })
+        for (uint32 i = 0; i < 12; ++i)
+        {
+            float const a = float(i) * float(2.0 * M_PI) / 12.0f;
+            float const x = anchor->GetPositionX() + std::cos(a) * radius;
+            float const y = anchor->GetPositionY() + std::sin(a) * radius;
+            alts.push_back({ x, y, anchor->GetPositionZ(), std::hypot(x - sx, y - sy) + std::hypot(x - me->GetPositionX(), y - me->GetPositionY()) * 0.25f });
+        }
+    std::sort(alts.begin(), alts.end(), [](Alt const& l, Alt const& r) { return l.Off < r.Off; });
+    bool found = false;
+    Alt pick{};
+    uint32 tested = 0;
+    for (Alt const& alt : alts)
+    {
+        float const z = me->GetMap()->GetHeight(me->GetPhaseShift(), alt.X, alt.Y, alt.Z + 3.0f, true, 8.0f);
+        if (!std::isfinite(z) || z <= INVALID_HEIGHT || std::fabs(z - alt.Z) > 3.0f)
+            continue;
+        if (++tested > BOT_FOLLOW_GATE_MAX_TESTS)
+            break;
+        if (!anchor->IsWithinLOS(alt.X, alt.Y, z + 2.0f) || !sBotDungeonMgr->MemberMoveAllowed(me, alt.X, alt.Y, z, "follow", 0.0f, false))
+            continue;
+        pick = { alt.X, alt.Y, z, alt.Off };
+        found = true;
+        break;
+    }
+
+    bool const wasHeld = _followGateHeld;
+    _followGateHeld = true;
+    MotionMaster* const motion = me->GetMotionMaster();
+    if (me->HasUnitState(UNIT_STATE_FOLLOW))
+        motion->Remove(FOLLOW_MOTION_TYPE);
+    if (found)
+    {
+        if (me->GetExactDist2d(pick.X, pick.Y) > 1.5f)
+            motion->MovePoint(0, pick.X, pick.Y, pick.Z);
+    }
+    else if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
+        || motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+    {
+        motion->MoveIdle();
+        me->StopMoving();
+    }
+    if (!wasHeld)
+        BotEvent("Group", "follow", "gate").Bot(me).Str("what", found ? "alternative" : "stand").Str("anchor", anchor->GetName())
+            .Real("slot_x", sx).Real("slot_y", sy).Real("x", found ? pick.X : me->GetPositionX()).Real("y", found ? pick.Y : me->GetPositionY())
+            .Real("anchor_yd", found ? anchor->GetExactDist2d(pick.X, pick.Y) : me->GetExactDist2d(anchor)).UInt("tested", tested).Emit();
+    return true;
 }
 
 namespace
@@ -3046,6 +3166,15 @@ bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
     // "the assist is not chasing anything right now": the caller re-issues the
     // follow, which is both the posture that cannot pull and the one that keeps
     // the follower with the party instead of parked in the mob's face.
+    // Item 1179: only the tank opens. A non-tank in a dungeon run with its tank alive does not attack a creature that
+    // is not already fighting the party (the tank's pull target walked to, a Skull mark on an idle mob): it waits,
+    // following, for the tank's opener.
+    if (!sBotDungeonMgr->OpenAllowed(me, target, "assist"))
+    {
+        StopAssistAttack();
+        return false;
+    }
+
     if (AssistHoldsForThreat(target, anchor))
     {
         StopAssistAttack();
@@ -3626,6 +3755,10 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
     // while `IsMounted()`); the client dismounts when the player attacks.
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
+
+    // Item 1179: only the tank opens in a dungeon run (`BotDungeonMgr::OpenAllowed`).
+    if (!sBotDungeonMgr->OpenAllowed(bot, target, "engage"))
+        return;
 
     // Item 832: the bot's own attack (`Combat.rotation.engage` started_by=bot).
     NoteBotEngage(bot, target);
@@ -4369,6 +4502,13 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         _stand.NextPickMs = now + BOT_STAND_NONE_RETRY_MS;
         return true;
     }
+    // Item 1179: the stand (the fallback walks above test no resting creature) keeps out of un-engaged aggro radii;
+    // a refused one is not walked to and the bot stands.
+    if (!sBotDungeonMgr->MemberMoveAllowed(me, pick.X, pick.Y, pick.Z, healerPosture ? "healer_spot" : "ranged_spot"))
+    {
+        _stand.NextPickMs = now + BOT_STAND_NONE_RETRY_MS;
+        return true;
+    }
     _stand.NextPickMs = now + BOT_HEALER_SPOT_REPICK_MS;
     _stand.MissSinceMs = 0;
     motion->MovePoint(0, pick.X, pick.Y, pick.Z);
@@ -4558,6 +4698,88 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         .UInt("candidates", considered).Real("x", x).Real("y", y).Real("z", z).Emit();
 }
 
+bool BotAI::MeleeGateHolds(Unit* target, float& angle, float& tolerance, bool& angled)
+{
+    if (!me->GetMap()->IsDungeon() || !sBotDungeonMgr->InRunOnMap(me))
+    {
+        _meleeGateHeld = false;
+        _meleeGateAngled = false;
+        return false;
+    }
+
+    uint32 const now = getMSTime();
+    if (target->GetGUID() != _meleeGateTarget)
+    {
+        _meleeGateTarget = target->GetGUID();
+        _meleeGateNextMs = 0;
+        _meleeGateHeld = false;
+        _meleeGateAngled = false;
+    }
+
+    if (now >= _meleeGateNextMs)
+    {
+        _meleeGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
+        // The chase's stand: melee reach from the target on the chase's angle (relative to the target's facing, as
+        // `ChaseAngle` is); a plain chase comes in on the bot's own side.
+        float const reach = std::max(0.5f, target->GetCombatReach() + me->GetCombatReach() * 0.5f);
+        float const wantRel = angled ? angle : target->GetRelativeAngle(me);
+        auto const pointAt = [&](float rel, float& x, float& y)
+        {
+            float const a = target->GetOrientation() + rel;
+            x = target->GetPositionX() + std::cos(a) * reach;
+            y = target->GetPositionY() + std::sin(a) * reach;
+        };
+        float x = 0.0f, y = 0.0f;
+        pointAt(wantRel, x, y);
+        if (sBotDungeonMgr->MemberMoveAllowed(me, x, y, target->GetPositionZ(), "melee_chase"))
+        {
+            _meleeGateHeld = false;
+            _meleeGateAngled = false;
+        }
+        else
+        {
+            bool found = false;
+            for (uint32 k = 1; k <= 6 && !found; ++k)
+                for (float sign : { 1.0f, -1.0f })
+                {
+                    float const rel = Position::NormalizeOrientation(wantRel + sign * float(k) * float(M_PI) / 6.0f);
+                    pointAt(rel, x, y);
+                    if (sBotDungeonMgr->MemberMoveAllowed(me, x, y, target->GetPositionZ(), "melee_chase", 0.0f, false))
+                    {
+                        _meleeGateAngle = rel;
+                        found = true;
+                        break;
+                    }
+                    if (k == 6)
+                        break;   // pi from both sides is one point
+                }
+            _meleeGateHeld = !found;
+            _meleeGateAngled = found;
+        }
+    }
+
+    if (_meleeGateHeld)
+    {
+        MotionMaster* const motion = me->GetMotionMaster();
+        MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+        {
+            motion->MoveIdle();
+            me->StopMoving();
+        }
+        _meleeChaseGenerator = nullptr;
+        FaceForAction(me, target);
+        return true;
+    }
+    if (_meleeGateAngled)
+    {
+        angle = _meleeGateAngle;
+        tolerance = BOT_DPS_MELEE_SIDE_TOLERANCE;
+        angled = true;
+    }
+    return false;
+}
+
 void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
 {
     MotionMaster* const motion = me->GetMotionMaster();
@@ -4616,7 +4838,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // or one of another target, is not ours and is replaced; ours is never re-issued
             // while it holds (`MoveChase` restarts the generator).
             Unit* const targetVictim = target->GetVictim();
-            bool const wantBehind = !isTank && targetVictim && targetVictim != me
+            bool wantBehind = !isTank && targetVictim && targetVictim != me
                 && sConfigMgr->GetBoolDefault("Bot.Combat.MeleeBehind", true, true);
             bool const ownChase = chase && chase->GetTarget() == target
                 && static_cast<MovementGenerator const*>(_meleeChaseGenerator)
@@ -4632,6 +4854,15 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 PickMeleeDpsAngle(target, wantAngle, wantTolerance);
             else
                 _dpsSpot = DpsSpot();
+            // Item 1179: in a dungeon run a non-tank's chase point keeps out of un-engaged aggro radii: an allowed
+            // angle round the target replaces the wanted one, or the bot stands.
+            if (!isTank)
+            {
+                bool angled = wantBehind;
+                if (MeleeGateHolds(target, wantAngle, wantTolerance, angled))
+                    return;
+                wantBehind = angled;
+            }
             bool const installedAngle = installedBehind && std::fabs(_meleeChaseAngle - wantAngle) < 0.01f;
 
             bool issue = false;
@@ -4661,7 +4892,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     {
                         if (!installedBehind)
                             BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "take_spot_behind").Str("target", target->GetName())
-                                .UInt("entry", target->GetEntry()).Str("victim", targetVictim->GetName()).Emit();
+                                .UInt("entry", target->GetEntry()).Str("victim", targetVictim ? targetVictim->GetName() : std::string("none"))
+                                .Bool("gate_angle", _meleeGateAngled).Emit();
                         motion->MoveChase(target, {}, ChaseAngle(wantAngle, wantTolerance));
                     }
                     else
@@ -5390,7 +5622,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     return true;
 }
 
-void BotAI::StartFollow(Unit* target)
+void BotAI::StartFollow(Unit* target, char const* why)
 {
     _followTarget = target->GetGUID();
     _following = true;
@@ -5405,7 +5637,18 @@ void BotAI::StartFollow(Unit* target)
     FollowSlot const slot = ResolveFollowSlot(me, target);
     _followSlotAngle = slot.Angle;
 
-    EmitFollow("following", target, slot.Index, slot.Followers, "start");
+    // Item 1179: a resume to the same target is written too (at most every `BOT_FOLLOW_RESUME_RELOG_MS`): the
+    // dedup key below would hide the walk back to the slot after a fight.
+    if (std::strcmp(why, "resume") == 0)
+    {
+        uint32 const now = getMSTime();
+        if (!_followResumeLogMs || getMSTimeDiff(_followResumeLogMs, now) >= BOT_FOLLOW_RESUME_RELOG_MS)
+        {
+            _followResumeLogMs = now ? now : 1;
+            _followEventKey.clear();
+        }
+    }
+    EmitFollow("following", target, slot.Index, slot.Followers, why);
 
     if (!BotSteer::SteerBeyondHorizon(me, target, "follow"))
         me->GetMotionMaster()->MoveFollow(target, distance, ChaseAngle(slot.Angle, slot.Tolerance));
@@ -5557,6 +5800,10 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     float y = 0.0f;
     float z = 0.0f;
     bool found = false;
+    // Item 1179: in a dungeon run the first pass also keeps the point out of every un-engaged hostile's aggro radius
+    // (`BotDungeonMgr::MemberMoveAllowed`, kind `revive`); the second is the search as it was.
+    bool const gated = sBotDungeonMgr->InRunOnMap(me);
+    for (int pass = gated ? 0 : 1; pass < 2 && !found; ++pass)
     for (float share : RADIUS_SHARES)
     {
         float const r = offset * share;
@@ -5568,7 +5815,8 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
             float const angle = awayAngle + bearingDeg * float(M_PI) / 180.0f;
             float const cx = corpseX + std::cos(angle) * r;
             float const cy = corpseY + std::sin(angle) * r;
-            if (nearestHostileDistance(cx, cy) < corpseClearance + r * 0.5f)
+            if (nearestHostileDistance(cx, cy) < corpseClearance + r * 0.5f
+                || (pass == 0 && !sBotDungeonMgr->MemberMoveAllowed(me, cx, cy, corpseZ, "revive", 0.0f, false)))
             {
                 ++notClear;
                 continue;

@@ -21,6 +21,7 @@
 #include "BotRotationMgr.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
+#include "BotDungeonMgr.h"
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
@@ -4514,6 +4515,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteBlocked("do_not_dispel", castId, rule.Line);
                 continue;
             }
+        }
+        // Item 1179: only the tank opens - a non-tank's hostile spell does not start on a creature that is not already
+        // fighting the party while the run's tank is alive (`BotDungeonMgr::OpenAllowed`).
+        if (castTarget != bot && !castInfo->IsPositive() && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
+        {
+            noteBlocked("only_tank_opens", castId, rule.Line);
+            continue;
         }
         if (castTarget != bot)
         {
