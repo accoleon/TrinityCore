@@ -1,0 +1,2 @@
+# i1179 run 3 raw window
+stacks/evidence-archive-2026-11-25/docs/evidence/i1179-run3/bots-events-i1179-run3-window.sqlite md5 9f094c3897e04837eebac01e7f7f7a07, t0 1795668510451 ms (first event of the boot of 8d1197820a47), parties 0B-0F are the five finder parties (new bots guids 143-167, entered fresh instances 1-5 at +3.4 s); groups 10, 11, 12, 15 are re-queues after the runs and are not evidence.

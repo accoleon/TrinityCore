@@ -1,0 +1,19 @@
+# Item 1179 run 3 - commands, from the repo root, in order. Slice slice-i1179.
+./dev-loop.sh --stack slice-i1179 --force             # build 8d1197820a (worldserver --version: rev. 8d1197820a47)
+tools/observe/observe slice-i1179 console "bots create random 1 <class>"   # x25: warriors 1 x5, priests 5 x5, rogues 4 x5, hunters 3 x5, warlocks 9 x5 (Nielas..Sebastian, guids 143-167)
+tools/observe/observe slice-i1179 console "character level <name> 18"      # x25
+tools/observe/observe slice-i1179 console "bots chromietime <name> cata"   # x25
+tools/observe/observe slice-i1179 console "bots goal <name> none"          # x25
+tools/observe/observe slice-i1179 console "bots resume <name>"             # x25 (all answered 'is not stopped')
+./stack.sh party slice-i1179 Nielas,...,Sebastian --no-wait              # roster: exactly those 25
+# staging keys unchanged in the slice bots.conf: Bot.AutoLogin.Min/Max 25, Bot.Dungeon.QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5, PartyGatherRadius 12
+./dev-loop.sh --stack slice-i1179 --sql               # fresh boot; first event 1795668510451; parties 0B-0F entered instances 1-5 at 1795668513802..813
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1179/logs/worldserver/bots-events.sqlite <window> 1795668510451
+python3 -I docs/evidence/i1179-run3/cohesion.py <window> 12 2000 1795668510451          # cohesion-run3.txt (checks 1, 2, 3, boss kills, deaths)
+python3 -I docs/evidence/i1179-run3/opener.py <window> 1795668510451 <0B..0F>          # opener-run3.txt (check 4)
+python3 -I docs/evidence/i1179-run3/opener.py <run 2 window> 1795664657000 <06..0A>    # opener-run2-baseline.txt
+python3 -I docs/evidence/i1179-run3/stall.py <window> 1795668510451 <0B..0F>           # stall-run3.txt (check 6)
+python3 -I docs/evidence/i1179-run3/stall.py <run 2 window> 1795664657000 <06..0A>     # stall-run2-baseline.txt
+tools/observe/observe slice-i1179 db --database world "select c.guid, c.id, ... where c.guid in (<add spawn ids>)"   # add-spawns-world.tsv
+python3 -I docs/evidence/i1179-run1/adds.py <window> docs/evidence/i1179-run3/add-spawns-world.tsv   # adds-run3-all.txt (check 5: rows 'party 0B'..'0F' with 'still')
+# then: commit 6b35d1ef8f (area-spell gate), built and deployed, not run
