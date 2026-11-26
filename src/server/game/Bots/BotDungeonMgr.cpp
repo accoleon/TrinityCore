@@ -6242,7 +6242,10 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
         float const distance = bot->GetDistance(member);
         // Item 1179: inside the radius is not enough - a member behind a wall or round a corner cannot heal or
         // help the tank the moment it opens. A dead member past its recovery hold is not waited for at all.
-        bool const sight = !member->IsAlive() || member->IsWithinLOSInMap(bot);
+        // Item 1219: the walk's question is distance only - a follower walking behind the anchor round a bend is in
+        // its place; the sight test is the pull's (the c5f5673afb verification: 21 of 24 walk gave_ups had the
+        // straggler 1.5-3.8 yd back 'out of line of sight', 45 s each).
+        bool const sight = walk || !member->IsAlive() || member->IsWithinLOSInMap(bot);
         if (distance <= radius && sight)
             ++outNear;
         else if (std::max(distance, 0.1f) > outWorstDistance)
