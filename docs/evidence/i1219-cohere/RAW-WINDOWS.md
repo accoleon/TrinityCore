@@ -54,3 +54,17 @@ Verify run (build c5f5673afb, three all-bot finder parties, instances 1-9; 07:06
 | bots-events.cohere-c5f5673afb.sqlite | 29fb5fe86313b502f266d1f5e69cc73a | event log (run_id 17 from 1795676774954 ms); verify-report.txt, verify-summary.txt, verify-tally.txt derive from it |
 | Server.log.2026-11-26_08-04-00 | 525920945806066f031a350c5f68ed55 | Server.log window of the verify run |
 | Bots.log.2026-11-26_08-04-00 | fa82306d5fdff4be22da525886d5a599 | Bots.log window of the verify run |
+
+Verify2 run (build fad0bb5110, run_id 19 from 1795680402092 ms; 08:06-09:00 UTC):
+
+| file | md5 | what |
+|---|---|---|
+| bots-events.cohere-fad0bb5110.sqlite | 97bc89cd9a41744a4fb43848d6fa4538 | verify2 window |
+| Server.log.2026-11-26_09-00-27 | 6ba4c4e700598a984ef0ec82144bd84f | verify2 window |
+| Bots.log.2026-11-26_09-00-27 | b75c224d4dd26570ce91df3915fbbde2 | verify2 window |
+| Bots.log.2026-11-26_08-06-50 | 98a2f286dd4049f76edec7fd46d5f56c | verify2 window |
+| Server.log.2026-11-26_08-06-50 | ad5e44ad5a3680195ee63b1fa348b8c3 | verify2 window |
+| Bots.log.2026-11-26_08-33-46 | f977886b52b5863b078db297225f0e1e | verify2 window |
+| Server.log.2026-11-26_08-33-46 | 3866b36536260cfbc0e9e321b6ce1dd2 | verify2 window |
+| Bots.log.2026-11-26_08-34-21 | c3b26a58a00527a980a649297877305f | verify2 window |
+| Server.log.2026-11-26_08-34-21 | f4c4d304b1dcd15585d5323ceb035046 | verify2 window |

@@ -1,0 +1,14 @@
+group | instance | tank | ended_by | done | seconds | deaths | wipes | gate uses | ooc strung-out s | gave_up | failed checks
+Party-0-000000000001 | 1 | Cotanka | finished | 3/3 | 1419 | 0 | 0 | 6 | 36.1 | 0 | -
+Party-0-000000000003 | 3 | Cotankc | finished | 3/3 | 1407 | 0 | 0 | 6 | 16.7 | 0 | abilities_all_seen
+Party-0-000000000002 | 2 | Cotankb | finished | 3/3 | 1519 | 0 | 0 | 6 | 42.9 | 0 | abilities_all_seen
+Party-0-000000000004 | 4 | Cotankc | no_human | 0/3 | 205 | 0 | 0 | 2 | 0.6 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,walk_through_water_door
+Party-0-000000000005 | 5 | Cotanka | no_human | 0/3 | 194 | 0 | 0 | 1 | 10.1 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,walk_through_water_door
+Party-0-000000000006 | 6 | Cotankb | no_human | 0/3 | 95 | 0 | 0 | 1 | 1.8 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,walk_through_water_door
+Party-0-000000000007 | 7 | Cotanka | finished | 3/3 | 1559 | 2 | 0 | 6 | 68.0 | 0 | abilities_all_seen
+Party-0-000000000008 | 8 | Cotankb | finished | 3/3 | 1432 | 0 | 0 | 6 | 17.5 | 0 | -
+Party-0-000000000009 | 9 | Cotankc | finished | 3/3 | 1545 | 2 | 0 | 6 | 152.9 | 1 | gave_up_0,ooc_strung_out_back_in_10s
+Party-0-00000000000A | 10 | Cotankb | no_human | 0/3 | 132 | 0 | 0 | 1 | 0.6 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,walk_through_water_door
+Party-0-00000000000B | 11 | Cotankc | no_human | 0/3 | 17 | 0 | 0 | 0 | 0.6 | 0 | three_bosses,finished_dungeon,abilities_all_seen,gate_uses_after_gathered,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,walk_through_water_door
+Party-0-00000000000C | 12 | Cotanka | no_human | 0/3 | 1 | 0 | 0 | 0 | 0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,gate_uses_after_gathered,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,walk_through_water_door
+runs 12, all checks pass 2
