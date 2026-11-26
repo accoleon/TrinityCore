@@ -370,6 +370,9 @@ namespace
     constexpr float BOT_DUNGEON_GATE_ARRIVE_YARDS = 8.0f;
     constexpr uint32 BOT_DUNGEON_GATE_MAX_MS = 900000;
     constexpr uint32 BOT_DUNGEON_GATE_SETTLE_MS = 2000;
+    // A spawn the puller gets no nearer than a yard to in this long (the approach to a use link ended without a crossing,
+    // or the walk cannot reach it) is given up, so the march never walks at an unreachable target for ever.
+    constexpr uint32 BOT_DUNGEON_GATE_STALL_MS = 120000;
     constexpr uint32 BOT_DUNGEON_GATE_MAX_FAILS = 5;
     constexpr float BOT_DUNGEON_NAV_ARRIVE_YARDS = 3.0f;
     constexpr uint32 BOT_DUNGEON_NAV_REPROBE_MS = 1000;
@@ -5342,6 +5345,22 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
     if (!pick)
         return giveUp("no_spawn_left");
 
+    float const toPick = std::hypot(pick->X - bot->GetPositionX(), pick->Y - bot->GetPositionY());
+    if (run.GateCur != pick->Key || !run.GateBestMs || toPick < run.GateBest - 1.0f)
+    {
+        run.GateBest = toPick;
+        run.GateBestMs = now ? now : 1;
+    }
+    else if (getMSTimeDiff(run.GateBestMs, now) >= BOT_DUNGEON_GATE_STALL_MS)
+    {
+        run.GateUsed.insert(pick->Key);
+        run.GateCur = 0;
+        run.GateBestMs = 0;
+        RunRow("gate", "use", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("reason", "stalled")
+            .UInt("boss", gate->BossEntry).UInt("use_entry", pick->Entry).UInt("spawn", pick->Key & 0xFFFFFFFFFFFFFFull)
+            .Real("best_yd", run.GateBest).Emit();
+        return GateEval(bot, run, step, now, out);
+    }
     run.GateCur = pick->Key;
     // The gate holds the guide step: its give-up clocks do not run while the gate works.
     run.GuideProgressMs = now;

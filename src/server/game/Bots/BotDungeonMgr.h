@@ -677,6 +677,8 @@ private:
         std::set<uint32> GateDoneLogged;
         std::set<uint32> GateGaveUp;
         uint64 GateCur = 0;
+        float GateBest = 0.0f;      // the puller's best 2D distance to the chosen spawn
+        uint32 GateBestMs = 0;      // when it last improved by a yard or more
         uint32 GateStartMs = 0;
         uint32 GateSettleMs = 0;
         uint32 GateTryMs = 0;
