@@ -5464,7 +5464,20 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     float walkArrive = 0.0f;
     std::string summary;
     BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
-    BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(user, plan, walkTo, walkArrive, summary, reason);
+    Map* const gateMap = user->GetMap();
+    int32 const wsBefore = gateMap ? WorldStateMgr::GetValue(int32(gate.Gate.WsId), gateMap) : 0;
+    BotTravelMgr::HopOutcome outcome = sBotTravelMgr->ExecutePlanHop(user, plan, walkTo, walkArrive, summary, reason);
+    // A use is judged by its effect: the world state rose, or the creature lost its spellclick flag. A refused
+    // spellclick whose script still gathered (Barrel of Apples) is a use.
+    if (outcome != BotTravelMgr::HopOutcome::Walk && outcome != BotTravelMgr::HopOutcome::Executed && gateMap)
+    {
+        bool effect = WorldStateMgr::GetValue(int32(gate.Gate.WsId), gateMap) > wsBefore;
+        if (!effect && sp.Type == 2)
+            if (Creature* live = gateMap->GetCreatureBySpawnId(sp.Key & 0xFFFFFFFFFFFFFFull))
+                effect = !live->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+        if (effect)
+            outcome = BotTravelMgr::HopOutcome::Executed;
+    }
     auto row = [&](char const* result)
     {
         BotEvent ev = RunRow("gate", "use", user, run.Group, run.InstanceId);
