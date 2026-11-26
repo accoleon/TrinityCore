@@ -1,0 +1,12 @@
+# Item 1218 acceptance: Retribution Divine Purpose 408459 rolls and applies 408458.
+# Run: tools/observe/observe slice-i1218 check --since-boot stacks/active/slice-i1218/tree/docs/evidence/i1218/acceptance.check
+# (a) at least 300 rolls on Holy Power spenders; 45 of 417 yes = 10.8%, binomial 95% interval 7.8-13.8%
+log "Divine Purpose 408459: Qdp[a-h] spell (383328|53385|427453) paid" >= 300
+log "Divine Purpose 408459: Qdp[a-h] spell [0-9]+ paid [0-9]+ \(free (yes|no)\) proc yes" >= 33
+log "Divine Purpose 408459: Qdp[a-h] spell [0-9]+ paid [0-9]+ \(free (yes|no)\) proc yes" <= 58
+# (b) the buff 408458 is applied by the aura script on the owner, once per proc yes (the 408458 line is the aura's own, not the roll's)
+log "Divine Purpose buff 408458: Qdp[a-h] applied \(charges 1\)" >= 33
+# (c) the following spender pays 0 with 408458 in its applied mods
+log "Divine Purpose 408459: Qdp[a-h] spell 383328 paid 0 \(free yes\)" >= 20
+# (d) no 223819 on these bots
+log "Divine Purpose buff 223819" == 0

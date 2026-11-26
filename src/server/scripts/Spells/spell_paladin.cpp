@@ -83,6 +83,8 @@ enum PaladinSpells
     SPELL_PALADIN_DIVINE_AUXILIARY_ENERGIZE      = 408386,
     SPELL_PALADIN_DIVINE_AUXILIARY_TALENT        = 406158,
     SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED       = 223819,
+    SPELL_PALADIN_RETRIBUTION_DIVINE_PURPOSE     = 408459,
+    SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF    = 408458, // free-spender buff of Retribution's Divine Purpose 408459
     SPELL_PALADIN_DIVINE_STEED_HUMAN             = 221883,
     SPELL_PALADIN_DIVINE_STEED_DWARF             = 276111,
     SPELL_PALADIN_DIVINE_STEED_DRAENEI           = 221887,
@@ -806,12 +808,39 @@ class spell_pal_divine_auxiliary : public SpellScript
     }
 };
 
-// 223817 - Divine Purpose
+// 408458 - Divine Purpose (Retribution free-spender buff), 223819 - Divine Purpose (Holy, Protection): logs each application
+// and removal on the owner, the player-visible fact that the roll of spell_pal_divine_purpose became the buff
+class spell_pal_divine_purpose_buff : public AuraScript
+{
+    void OnApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        TC_LOG_DEBUG("spells.paladin", "Divine Purpose buff {}: {} applied (charges {})", GetId(), GetTarget()->GetName(), GetCharges());
+    }
+
+    void OnRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        TC_LOG_DEBUG("spells.paladin", "Divine Purpose buff {}: {} removed (mode {})", GetId(), GetTarget()->GetName(), uint32(GetTargetApplication()->GetRemoveMode()));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_divine_purpose_buff::OnApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pal_divine_purpose_buff::OnRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 223817 - Divine Purpose (Holy, Protection; free-spender buff 223819)
+// 408459 - Divine Purpose (Retribution, base 10; free-spender buff 408458)
 class spell_pal_divine_purpose : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED });
+        return ValidateSpellInfo({ SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED, SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF });
+    }
+
+    static uint32 TriggeredSpellId(AuraEffect const* aurEff)
+    {
+        return aurEff->GetId() == SPELL_PALADIN_RETRIBUTION_DIVINE_PURPOSE ? SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF : SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED;
     }
 
     bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
@@ -823,7 +852,20 @@ class spell_pal_divine_purpose : public AuraScript
         if (!procSpell->HasPowerTypeCost(POWER_HOLY_POWER))
             return false;
 
-        if (roll_chance(aurEff->GetAmount()))
+        bool const rolled = roll_chance(aurEff->GetAmount());
+        if (aurEff->GetId() == SPELL_PALADIN_RETRIBUTION_DIVINE_PURPOSE)
+        {
+            bool free = false;
+            for (Aura const* mod : procSpell->m_appliedMods)
+                if (mod->GetId() == SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED || mod->GetId() == SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF)
+                    free = true;
+            Optional<int32> const paid = procSpell->GetPowerTypeCostAmount(POWER_HOLY_POWER);
+            TC_LOG_DEBUG("spells.paladin", "Divine Purpose {}: {} spell {} paid {} (free {}) proc {}", aurEff->GetId(),
+                eventInfo.GetActor()->GetName(), procSpell->GetSpellInfo()->Id, paid.value_or(0),
+                free ? "yes" : "no", rolled ? "yes" : "no");
+        }
+
+        if (rolled)
             return true;
 
         // Shining Righteousness (414443): Holy's Shield of the Righteous has a second, independent chance to activate Divine
@@ -835,9 +877,9 @@ class spell_pal_divine_purpose : public AuraScript
         return false;
     }
 
-    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
     {
-        eventInfo.GetActor()->CastSpell(eventInfo.GetActor(), SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED,
+        eventInfo.GetActor()->CastSpell(eventInfo.GetActor(), TriggeredSpellId(aurEff),
             CastSpellExtraArgs(TRIGGERED_IGNORE_CAST_IN_PROGRESS).SetTriggeringSpell(eventInfo.GetProcSpell()));
     }
 
@@ -1553,8 +1595,7 @@ class spell_pal_avenging_wrath_seek_deliverance : public AuraScript
 enum PaladinCrusadeHaste
 {
     SPELL_PALADIN_CRUSADE_HASTE_TALENT           = 1253598,
-    SPELL_PALADIN_CRUSADE_HASTE_RADIANT_GLORY_AW = 454351,
-    SPELL_PALADIN_CRUSADE_DIVINE_PURPOSE_BUFF    = 408458  // free-spender buff of Divine Purpose 408459
+    SPELL_PALADIN_CRUSADE_HASTE_RADIANT_GLORY_AW = 454351
 };
 
 // A spender made free (Divine Purpose, Empyrean Power, Shining Light) pays 0 Holy Power but counts as its base 3; a Hammer of
@@ -4703,6 +4744,7 @@ void AddSC_paladin_spell_scripts()
     RegisterAreaTriggerAI(areatrigger_pal_consecration);
     RegisterSpellScript(spell_pal_divine_auxiliary);
     RegisterSpellScript(spell_pal_divine_purpose);
+    RegisterSpellScript(spell_pal_divine_purpose_buff);
     RegisterSpellScript(spell_pal_divine_shield);
     RegisterSpellScript(spell_pal_divine_steed);
     RegisterSpellScript(spell_pal_divine_storm);
