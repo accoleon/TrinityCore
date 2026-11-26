@@ -1,0 +1,96 @@
+# Item 1219 verify on c5f5673afb (finder boot 07:06 UTC, run_id 17, since-ms 1795676774954)
+Rounds: instances 1-3 (round 1), 4-6 (round 2), 7-9 (round 3, cut by QueueWithoutPlayer=0: ended_by no_human, not counted).
+
+## gate rows per instance (first row type:value:uses)
+1|open:0: use:: use:: use:: use:: use:: use:: done:6:6
+2|open:0: use:: use:: use:: use:: use:: use:: done:6:6
+3|open:0: use:: use:: use:: use:: use:: use:: done:6:6
+4|open:0: use:: use:: use:: use:: use:: use:: done:6:6
+5|open:0: use:: use:: use:: use:: use:: use:: done:6:6
+6|open:0: use:: use:: use:: use:: use:: use:: done:6:6
+7|open:0: use:: use::
+8|open:0: use::
+9|open:0:
+
+## regroup holding/gave_up by hold, instances 1-6 (instance|result|hold|count)
+1|gave_up|walk|3
+1|holding|pull|2
+1|holding|walk|25
+2|gave_up|walk|4
+2|holding|pull|1
+2|holding|walk|27
+3|gave_up|walk|4
+3|holding|pull|3
+3|holding|walk|31
+4|gave_up|walk|7
+4|holding|pull|2
+4|holding|walk|36
+5|gave_up|walk|3
+5|holding|pull|3
+5|holding|walk|24
+6|gave_up|walk|3
+6|holding|pull|3
+6|holding|walk|28
+
+## holding rows whose why is out of line of sight (all instances)
+197|119
+
+## gave_up rows (instance|s after boot|straggler|yd)
+1|353|Comagec|2.5
+1|677|Coheala|2.0
+1|928|Comageb|2.0
+2|289|Comagee|3.1
+2|439|Cohealb|3.3
+2|942|Comagee|2.0
+2|1016|Comagef|12.0
+3|418|Cohealc|3.3
+3|533|Comageg|3.8
+3|919|Comagei|2.0
+3|992|Comageh|12.0
+4|1897|Comagec|2.3
+4|1989|Comageb|2.2
+4|2136|Coheala|2.4
+4|2594|Comageb|2.0
+4|2696|Coheala|2.0
+4|2749|Comagec|2.9
+4|2806|Comagec|11.9
+5|1883|Comageh|2.6
+5|2109|Comageh|1.5
+5|2546|Comageg|2.0
+6|1918|Comagee|2.6
+6|2560|Comaged|2.1
+6|2620|Comagee|2.9
+7|3411|Comageh|2.7
+
+## run end ended_by
+finished|6
+no_human|3
+
+## finder candidate reasons
+in_group|45
+leaving_run|10
+locked|5
+open|30
+
+## candidate rows leaving_run / open (s after boot|reason|count)
+1581|open|5
+1611|open|5
+1646|open|5
+3177|open|5
+3237|leaving_run|5
+3242|open|5
+3428|leaving_run|5
+3433|open|5
+
+## per-run summary
+group | instance | tank | ended_by | done | seconds | deaths | wipes | gate uses | ooc strung-out s | gave_up | failed checks
+Party-0-000000000003 | 3 | Cotankc | finished | 3/3 | 1608 | 0 | 0 | 6 | 331.0 | 4 | abilities_all_seen,gave_up_0,ooc_strung_out_back_in_10s
+Party-0-000000000001 | 1 | Cotanka | finished | 3/3 | 1574 | 0 | 0 | 6 | 173.8 | 3 | abilities_all_seen,gave_up_0,ooc_strung_out_back_in_10s
+Party-0-000000000002 | 2 | Cotankb | finished | 3/3 | 1642 | 0 | 0 | 6 | 256.5 | 4 | abilities_all_seen,gave_up_0,ooc_strung_out_back_in_10s
+Party-0-000000000004 | 4 | Cotanka | finished | 3/3 | 1844 | 0 | 0 | 6 | 404.2 | 7 | gave_up_0,ooc_strung_out_back_in_10s
+Party-0-000000000005 | 5 | Cotankc | finished | 3/3 | 1563 | 0 | 0 | 6 | 156.2 | 3 | gave_up_0,ooc_strung_out_back_in_10s
+Party-0-000000000006 | 6 | Cotankb | finished | 3/3 | 1590 | 0 | 0 | 6 | 175.2 | 3 | gave_up_0,ooc_strung_out_back_in_10s
+Party-0-000000000007 | 7 | Cotankc | no_human | 0/3 | 289 | 0 | 0 | 2 | 47.6 | 1 | three_bosses,finished_dungeon,abilities_all_seen,gave_up_0,ooc_strung_out_back_in_10s,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,walk_through_water_door
+Party-0-000000000008 | 8 | Cotankb | no_human | 0/3 | 224 | 0 | 0 | 1 | 32.1 | 0 | three_bosses,finished_dungeon,abilities_all_seen,ooc_strung_out_back_in_10s,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,walk_through_water_door
+Party-0-000000000009 | 9 | Cotanka | no_human | 0/3 | 33 | 0 | 0 | 0 | 0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,gate_uses_after_gathered,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,walk_through_water_door
+runs 9, all checks pass 0

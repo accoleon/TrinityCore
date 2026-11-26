@@ -46,3 +46,11 @@ Run 6 (phase A pass, build 002ff9f720) and phase B (attempt 1 on 9c52d7770c, att
 | Server.log.2026-11-26_05-42-47 | b11ef90972c17af01dfbae3e29baa045 | the 233739f60b boot |
 | Server.log.2026-11-26_06-55-45 | e09a6e7613766bfefd0b01f4bbaf7464 | phase B attempt 2 and the SFK spot check (05:42:47-06:55:45 UTC) |
 | Bots.log.2026-11-26_05-30-01 / _05-40-17 / _06-55-45 | 525c04f4e5f0f0c2a5a114db529d74d8 / 4721bc62f6494623ac1e9e5fe89cb22a / c93781edcb2c8f6e6a46eca511fe66b4 | the same windows' Bots.log |
+
+Verify run (build c5f5673afb, three all-bot finder parties, instances 1-9; 07:06-08:04 UTC):
+
+| file | md5 | what |
+|---|---|---|
+| bots-events.cohere-c5f5673afb.sqlite | 29fb5fe86313b502f266d1f5e69cc73a | event log (run_id 17 from 1795676774954 ms); verify-report.txt, verify-summary.txt, verify-tally.txt derive from it |
+| Server.log.2026-11-26_08-04-00 | 525920945806066f031a350c5f68ed55 | Server.log window of the verify run |
+| Bots.log.2026-11-26_08-04-00 | fa82306d5fdff4be22da525886d5a599 | Bots.log window of the verify run |
