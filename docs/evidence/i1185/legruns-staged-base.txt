@@ -1,0 +1,16 @@
+runs 1624; runs of more than 20 legs: 2
+per caller: {'dungeon_navlink_approach': 2}
+  guid 108 dungeon_navlink_approach legs 33 35.31 s at +1338.8 s dst (-120.3499984741211, 2174.590087890625, 112.69000244140625)
+  guid 91 dungeon_navlink_approach legs 102 1.01 s at +1416.8 s dst (-120.3499984741211, 2174.590087890625, 112.69000244140625)
+navlink approach 'walking' rows: legs of that bot (caller dungeon_navlink_approach) within 2 s after
+  +1314.5 s guid 90 legs in 2 s 1
+  +1330.6 s guid 90 legs in 2 s 1
+  +1338.8 s guid 93 legs in 2 s 1
+  +1338.8 s guid 106 legs in 2 s 1
+  +1338.8 s guid 107 legs in 2 s 17
+  +1338.8 s guid 108 legs in 2 s 32
+  +1370.0 s guid 107 legs in 2 s 1
+  +1374.1 s guid 108 legs in 2 s 1
+  +1374.1 s guid 106 legs in 2 s 1
+  +1374.1 s guid 93 legs in 2 s 1
+  +1416.8 s guid 91 legs in 2 s 102

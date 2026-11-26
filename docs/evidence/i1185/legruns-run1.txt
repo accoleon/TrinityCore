@@ -1,0 +1,9 @@
+runs 1985; runs of more than 20 legs: 5
+per caller: {'quest': 5}
+  guid 75 quest legs 22 187.01 s at +32.6 s dst (3618.570068359375, -1162.9200439453125, 138.73500061035156)
+  guid 74 quest legs 22 195.87 s at +30.7 s dst (3618.570068359375, -1162.9200439453125, 138.73500061035156)
+  guid 70 quest legs 22 195.68 s at +31.2 s dst (3618.570068359375, -1162.9200439453125, 138.73500061035156)
+  guid 72 quest legs 21 188.91 s at +31.4 s dst (3618.570068359375, -1162.9200439453125, 138.73500061035156)
+  guid 71 quest legs 22 195.94 s at +31.7 s dst (3618.570068359375, -1162.9200439453125, 138.73500061035156)
+navlink approach 'walking' rows: legs of that bot (caller dungeon_navlink_approach) within 2 s after
+  +1762.5 s guid 104 legs in 2 s 1
