@@ -1,0 +1,255 @@
+== Party-0-000000000001 instance 1  members Coheala Comagaa Comagab Comagac Cotanka
+   end: finished done 3/3 seconds 1482 deaths 0 wipes 0 pulls 27
+   kills (s after enter): {'The Hoardmonger': 783.083, 'Sentinel of Winter': 1069.185}   finished-dungeon at 1480.382 s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 164, 'Hoardmonger Earthshatter Slam': 7, 'Hoardmonger Spoiled Supplies': 18, 'Sentinel Glacial Torment': 54, 'Sentinel Shattering Frostspike': 11, 'Sentinel Frozen Tempest': 9, 'Sentinel Raging Squall': 14, 'Nalorakk Echoing Maul': 46, 'Nalorakk Fury of the War God': 30}  missing: []
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 19 intervals, 23.1 s, worst 18.497 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: [18.5]
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 1 [{'start_utc_ms': 1795726489625, 'seconds': 18.5, 'parts': 1, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 0.6 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Coheala', 'Comagaa', 'Comagab', 'Comagac', 'Cotanka']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '13.5(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z 13.5; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=PASS gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS cave_door_point_z_hub=PASS step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+== Party-0-000000000003 instance 3  members Cohealc Comagca Comagcb Comagcc Cotankc
+   end: finished done 3/3 seconds 1567 deaths 0 wipes 0 pulls 25
+   kills (s after enter): {'The Hoardmonger': 849.528, 'Sentinel of Winter': 1143.874}   finished-dungeon at 1565.382 s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 110, 'Hoardmonger Earthshatter Slam': 2, 'Hoardmonger Spoiled Supplies': 18, 'Sentinel Glacial Torment': 54, 'Sentinel Raging Squall': 21, 'Sentinel Shattering Frostspike': 2, 'Nalorakk Echoing Maul': 100, 'Nalorakk Fury of the War God': 30}  missing: ['Sentinel Frozen Tempest']
+   gate uses 6, not after a gathered row: 1 [{'t': 1795726098885, 'user': 'Cotankc', 'use_entry': 244941, 'after': 'strung_out', 'after_in_combat': False}]
+   regroup gave_up rows: 2 [{'t': 1795726091169, 'hold': 'walk', 'straggler': 'Cohealc', 'yd': 119.45976257324219}, {'t': 1795726904139, 'hold': 'walk', 'straggler': 'Comagcc', 'yd': 12.043784141540527}]
+   out-of-combat strung-out: 23 intervals, 269.9 s, worst 133.923 s; over 10 s without a crossing: 3 [{'start': 1795726017107, 'straggler': 'Cohealc', 'yd': 12.1, 'crossing_members': 0, 'end': 1795726027861, 'seconds': 10.754, 'crossing': False, 'gate_use': False}, {'start': 1795726029475, 'straggler': 'Cohealc', 'yd': 12.0, 'crossing_members': 0, 'end': 1795726041976, 'seconds': 12.501, 'crossing': False, 'gate_use': False}, {'start': 1795726859130, 'straggler': 'Comagcc', 'yd': 12.0, 'crossing_members': 0, 'end': 1795726993053, 'seconds': 133.923, 'crossing': False, 'gate_use': False}]; over 10 s while the straggler used an offering: [17.9]
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 5 [{'start_utc_ms': 1795725989516, 'seconds': 52.5, 'parts': 6, 'crossing': False}, {'start_utc_ms': 1795726046164, 'seconds': 52.7, 'parts': 1, 'crossing': True}, {'start_utc_ms': 1795726109840, 'seconds': 14.0, 'parts': 1, 'crossing': True}, {'start_utc_ms': 1795726558728, 'seconds': 17.9, 'parts': 1, 'crossing': False}, {'start_utc_ms': 1795726859130, 'seconds': 133.9, 'parts': 1, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 0.5 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Cohealc', 'Comagca', 'Comagcb', 'Comagcc', 'Cotankc']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '13.5(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 42; Cave Door path point z 13.5; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=FAIL gave_up_0=FAIL gate_uses_after_gathered=FAIL ooc_strung_out_back_in_10s=FAIL zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS cave_door_point_z_hub=PASS step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+== Party-0-000000000004 instance 4  members Coheald Comagda Comagdb Comagdc Cotankd
+   end: finished done 3/3 seconds 1502 deaths 4 wipes 1 pulls 24
+   kills (s after enter): {'The Hoardmonger': 723.206, 'Sentinel of Winter': 1010.986}   finished-dungeon at 1485.39 s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 165, 'Hoardmonger Earthshatter Slam': 6, 'Hoardmonger Spoiled Supplies': 12, 'Sentinel Glacial Torment': 54, 'Sentinel Raging Squall': 6, 'Sentinel Frozen Tempest': 18, 'Sentinel Shattering Frostspike': 2, 'Nalorakk Echoing Maul': 146, 'Nalorakk Fury of the War God': 69}  missing: []
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 1 [{'t': 1795726777670, 'hold': 'walk', 'straggler': 'Coheald', 'yd': 12.06593132019043}]
+   out-of-combat strung-out: 14 intervals, 153.3 s, worst 133.933 s; over 10 s without a crossing: 1 [{'start': 1795726732668, 'straggler': 'Coheald', 'yd': 12.1, 'crossing_members': 0, 'end': 1795726866601, 'seconds': 133.933, 'crossing': False, 'gate_use': False}]; over 10 s while the straggler used an offering: [17.8]
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 2 [{'start_utc_ms': 1795726434659, 'seconds': 17.8, 'parts': 1, 'crossing': False}, {'start_utc_ms': 1795726732668, 'seconds': 133.9, 'parts': 1, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 0.1 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Coheald', 'Comagda', 'Comagdb', 'Comagdc', 'Cotankd']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '13.5(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 43; Cave Door path point z 13.5; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=PASS gave_up_0=FAIL gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=FAIL zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS cave_door_point_z_hub=PASS step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+== Party-0-000000000002 instance 2  members Cohealb Comagba Comagbb Comagbc Cotankb
+   end: finished done 3/3 seconds 1588 deaths 0 wipes 0 pulls 25
+   kills (s after enter): {'The Hoardmonger': 857.573, 'Sentinel of Winter': 1150.312}   finished-dungeon at 1585.382 s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 165, 'Hoardmonger Earthshatter Slam': 10, 'Hoardmonger Spoiled Supplies': 23, 'Sentinel Raging Squall': 18, 'Sentinel Shattering Frostspike': 4, 'Sentinel Frozen Tempest': 13, 'Sentinel Glacial Torment': 27, 'Nalorakk Echoing Maul': 113, 'Nalorakk Fury of the War God': 41}  missing: []
+   gate uses 6, not after a gathered row: 1 [{'t': 1795726083289, 'user': 'Cotankb', 'use_entry': 244941, 'after': 'strung_out', 'after_in_combat': False}]
+   regroup gave_up rows: 1 [{'t': 1795726075571, 'hold': 'walk', 'straggler': 'Cohealb', 'yd': 118.28717803955078}]
+   out-of-combat strung-out: 22 intervals, 95.2 s, worst 52.729 s; over 10 s without a crossing: 1 [{'start': 1795726014354, 'straggler': 'Cohealb', 'yd': 12.0, 'crossing_members': 0, 'end': 1795726025763, 'seconds': 11.409, 'crossing': False, 'gate_use': False}]; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 3 [{'start_utc_ms': 1795726014354, 'seconds': 11.4, 'parts': 1, 'crossing': False}, {'start_utc_ms': 1795726030570, 'seconds': 52.7, 'parts': 1, 'crossing': True}, {'start_utc_ms': 1795726092220, 'seconds': 11.0, 'parts': 1, 'crossing': True}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 1.1 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Cohealb', 'Comagba', 'Comagbb', 'Comagbc', 'Cotankb']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '13.5(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z 13.5; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=PASS gave_up_0=FAIL gate_uses_after_gathered=FAIL ooc_strung_out_back_in_10s=FAIL zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS cave_door_point_z_hub=PASS step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+== Party-0-000000000005 instance 5  members Coheale Comagea Comageb Comagec Cotanke
+   end: finished done 3/3 seconds 1420 deaths 0 wipes 0 pulls 26
+   kills (s after enter): {'The Hoardmonger': 745.929, 'Sentinel of Winter': 987.678}   finished-dungeon at 1419.916 s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 110, 'Hoardmonger Earthshatter Slam': 9, 'Hoardmonger Spoiled Supplies': 29, 'Sentinel Raging Squall': 25, 'Sentinel Shattering Frostspike': 7, 'Sentinel Glacial Torment': 27, 'Nalorakk Echoing Maul': 100, 'Nalorakk Fury of the War God': 33}  missing: ['Sentinel Frozen Tempest']
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 13 intervals, 20.4 s, worst 18.046 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: [18.0]
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 1 [{'start_utc_ms': 1795726458777, 'seconds': 18.0, 'parts': 1, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 0.2 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Coheale', 'Comagea', 'Comageb', 'Comagec', 'Cotanke']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '13.5(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z 13.5; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS cave_door_point_z_hub=PASS step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+== Party-0-000000000006 instance 6  members Cohealf Comagfa Comagfb Comagfc Cotankf
+   end: finished done 3/3 seconds 1437 deaths 0 wipes 0 pulls 25
+   kills (s after enter): {'The Hoardmonger': 732.643, 'Sentinel of Winter': 1014.588}   finished-dungeon at 1434.917 s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 165, 'Hoardmonger Earthshatter Slam': 6, 'Hoardmonger Spoiled Supplies': 23, 'Sentinel Raging Squall': 19, 'Sentinel Shattering Frostspike': 5, 'Sentinel Glacial Torment': 27, 'Nalorakk Fury of the War God': 43, 'Nalorakk Echoing Maul': 73}  missing: ['Sentinel Frozen Tempest']
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 1 [{'t': 1795726788246, 'hold': 'walk', 'straggler': 'Comagfb', 'yd': 11.516390800476074}]
+   out-of-combat strung-out: 18 intervals, 94.4 s, worst 88.95 s; over 10 s without a crossing: 1 [{'start': 1795726788328, 'straggler': 'Comagfb', 'yd': 12.0, 'crossing_members': 0, 'end': 1795726877278, 'seconds': 88.95, 'crossing': False, 'gate_use': False}]; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 1 [{'start_utc_ms': 1795726788328, 'seconds': 89.0, 'parts': 1, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 0.3 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Cohealf', 'Comagfa', 'Comagfb', 'Comagfc', 'Cotankf']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '13.5(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 43; Cave Door path point z 13.5; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=FAIL gave_up_0=FAIL gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=FAIL zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS cave_door_point_z_hub=PASS step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+== Party-0-000000000007 instance 7  members Cohealg Comagga Comaggb Comaggc Cotankg
+   end: finished done 3/3 seconds 1413 deaths 2 wipes 0 pulls 26
+   kills (s after enter): {'The Hoardmonger': 741.066, 'Sentinel of Winter': 980.956}   finished-dungeon at 1409.456 s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 110, 'Hoardmonger Earthshatter Slam': 6, 'Hoardmonger Spoiled Supplies': 23, 'Sentinel Glacial Torment': 46, 'Sentinel Raging Squall': 14, 'Sentinel Shattering Frostspike': 7, 'Sentinel Frozen Tempest': 19, 'Nalorakk Echoing Maul': 75, 'Nalorakk Fury of the War God': 45}  missing: []
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 16 intervals, 22.0 s, worst 18.549 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: [18.5]
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 1 [{'start_utc_ms': 1795726454046, 'seconds': 18.5, 'parts': 1, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 0.7 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Cohealg', 'Comagga', 'Comaggb', 'Comaggc', 'Cotankg']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '13.5(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z 13.5; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=PASS gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS cave_door_point_z_hub=PASS step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+== Party-0-000000000008 instance 8  members Cohealh Comagha Comaghb Comaghc Cotankh
+   end: finished done 3/3 seconds 1424 deaths 1 wipes 0 pulls 25
+   kills (s after enter): {'The Hoardmonger': 728.407, 'Sentinel of Winter': 1009.507}   finished-dungeon at 1424.533 s
+   abilities hitting the party: {'Hoardmonger Ravenous Bellow': 110, 'Hoardmonger Earthshatter Slam': 6, 'Hoardmonger Spoiled Supplies': 18, 'Sentinel Glacial Torment': 46, 'Sentinel Shattering Frostspike': 5, 'Sentinel Frozen Tempest': 15, 'Sentinel Raging Squall': 9, 'Nalorakk Echoing Maul': 118, 'Nalorakk Fury of the War God': 25}  missing: []
+   gate uses 6, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 20 intervals, 26.1 s, worst 17.072 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: [17.1]
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 1 [{'start_utc_ms': 1795726432467, 'seconds': 17.1, 'parts': 1, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 0.8 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 5 ['Cohealh', 'Comagha', 'Comaghb', 'Comaghc', 'Cotankh']; the anchor's hop came after a gathered row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)', 1: '109.5(walkable)', 2: '75.9(walkable)', 3: '73.6(single)', 4: '93.4(single)', 5: '97.0(walkable)', 6: '84.9(single)', 7: '80.4(single)', 8: '52.2(single)'}, '3': {0: '13.5(any-bot)', 1: '-7.7(single)', 2: '-22.3(any-bot)', 3: '-26.5(any-bot)', 4: '-55.0(walkable)', 5: '-52.3(fallback-ground)', 6: '-23.3(walkable)', 7: '-23.4(walkable)', 8: '-23.4(walkable)'}}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z 13.5; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=PASS finished_dungeon=PASS abilities_all_seen=PASS gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=PASS anchor_hop_after_gathered=PASS path_rows_walked=PASS cave_door_point_z_hub=PASS step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=PASS
+== Party-0-000000000009 instance 9  members Coheali Comagia Comagib Comagic Cotanki
+   end: no_human done 0/3 seconds 1641 deaths 0 wipes 0 pulls 24
+   kills (s after enter): {}   finished-dungeon at None s
+   abilities hitting the party: {}  missing: ['Hoardmonger Ravenous Bellow', 'Hoardmonger Earthshatter Slam', 'Hoardmonger Spoiled Supplies', 'Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 5, not after a gathered row: 1 [{'t': 1795726099679, 'user': 'Cotanki', 'use_entry': 244941, 'after': 'strung_out', 'after_in_combat': False}]
+   regroup gave_up rows: 2 [{'t': 1795726091966, 'hold': 'walk', 'straggler': 'Coheali', 'yd': 118.00707244873047}, {'t': 1795727081555, 'hold': 'pull', 'straggler': 'Comagia', 'yd': 5.87409782409668}]
+   out-of-combat strung-out: 23 intervals, 118.9 s, worst 52.729 s; over 10 s without a crossing: 3 [{'start': 1795726004322, 'straggler': 'Coheali', 'yd': 12.0, 'crossing_members': 0, 'end': 1795726014475, 'seconds': 10.153, 'crossing': False, 'gate_use': False}, {'start': 1795726016205, 'straggler': 'Coheali', 'yd': 12.0, 'crossing_members': 0, 'end': 1795726028734, 'seconds': 12.529, 'crossing': False, 'gate_use': False}, {'start': 1795726030411, 'straggler': 'Coheali', 'yd': 12.1, 'crossing_members': 0, 'end': 1795726042807, 'seconds': 12.396, 'crossing': False, 'gate_use': False}]; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 3 [{'start_utc_ms': 1795725989576, 'seconds': 53.2, 'parts': 6, 'crossing': False}, {'start_utc_ms': 1795726046960, 'seconds': 52.7, 'parts': 1, 'crossing': True}, {'start_utc_ms': 1795726109994, 'seconds': 12.9, 'parts': 1, 'crossing': True}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 160.4 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 0 []; the anchor's hop came after a None row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {'2': {0: '109.0(single)'}, '3': {0: '111.1(any-bot)'}}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z 111.1; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=FAIL gate_uses_after_gathered=FAIL ooc_strung_out_back_in_10s=FAIL zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=FAIL anchor_hop_after_gathered=FAIL path_rows_walked=PASS cave_door_point_z_hub=FAIL step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=FAIL
+== Party-0-00000000000A instance 10  members Cohealg Comagga Comaggb Comaggc Cotankg
+   end: no_human done 0/3 seconds 226 deaths 0 wipes 0 pulls 7
+   kills (s after enter): {}   finished-dungeon at None s
+   abilities hitting the party: {}  missing: ['Hoardmonger Ravenous Bellow', 'Hoardmonger Earthshatter Slam', 'Hoardmonger Spoiled Supplies', 'Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 2, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 1 intervals, 0.3 s, worst 0.28 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 0 []
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 301.8 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 0 []; the anchor's hop came after a None row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z None; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=FAIL anchor_hop_after_gathered=FAIL path_rows_walked=FAIL cave_door_point_z_hub=FAIL step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=FAIL
+== Party-0-00000000000B instance 11  members Coheale Comagea Comageb Comagec Cotanke
+   end: no_human done 0/3 seconds 216 deaths 0 wipes 0 pulls 7
+   kills (s after enter): {}   finished-dungeon at None s
+   abilities hitting the party: {}  missing: ['Hoardmonger Ravenous Bellow', 'Hoardmonger Earthshatter Slam', 'Hoardmonger Spoiled Supplies', 'Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 2, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 1 intervals, 1.1 s, worst 1.123 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 0 []
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 296.8 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 0 []; the anchor's hop came after a None row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z None; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=FAIL anchor_hop_after_gathered=FAIL path_rows_walked=FAIL cave_door_point_z_hub=FAIL step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=FAIL
+== Party-0-00000000000C instance 12  members Cohealh Comagha Comaghb Comaghc Cotankh
+   end: no_human done 0/3 seconds 211 deaths 0 wipes 0 pulls 6
+   kills (s after enter): {}   finished-dungeon at None s
+   abilities hitting the party: {}  missing: ['Hoardmonger Ravenous Bellow', 'Hoardmonger Earthshatter Slam', 'Hoardmonger Spoiled Supplies', 'Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 1, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 1 intervals, 0.3 s, worst 0.33 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 0 []
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 318.0 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 0 []; the anchor's hop came after a None row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z None; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=FAIL anchor_hop_after_gathered=FAIL path_rows_walked=FAIL cave_door_point_z_hub=FAIL step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=FAIL
+== Party-0-00000000000D instance 13  members Cohealf Comagfa Comagfb Comagfc Cotankf
+   end: no_human done 0/3 seconds 201 deaths 0 wipes 0 pulls 6
+   kills (s after enter): {}   finished-dungeon at None s
+   abilities hitting the party: {}  missing: ['Hoardmonger Ravenous Bellow', 'Hoardmonger Earthshatter Slam', 'Hoardmonger Spoiled Supplies', 'Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 2, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 2 intervals, 0.3 s, worst 0.27 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 0 []
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 320.4 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 0 []; the anchor's hop came after a None row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z None; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=FAIL anchor_hop_after_gathered=FAIL path_rows_walked=FAIL cave_door_point_z_hub=FAIL step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=FAIL
+== Party-0-00000000000E instance 14  members Coheala Comagaa Comagab Comagac Cotanka
+   end: no_human done 0/3 seconds 156 deaths 0 wipes 0 pulls 5
+   kills (s after enter): {}   finished-dungeon at None s
+   abilities hitting the party: {}  missing: ['Hoardmonger Ravenous Bellow', 'Hoardmonger Earthshatter Slam', 'Hoardmonger Spoiled Supplies', 'Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 1, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 1 intervals, 0.1 s, worst 0.062 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 0 []
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 321.5 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 0 []; the anchor's hop came after a None row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z None; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=FAIL anchor_hop_after_gathered=FAIL path_rows_walked=FAIL cave_door_point_z_hub=FAIL step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=FAIL
+== Party-0-00000000000F instance 15  members Coheald Comagda Comagdb Comagdc Cotankd
+   end: no_human done 0/3 seconds 136 deaths 0 wipes 0 pulls 4
+   kills (s after enter): {}   finished-dungeon at None s
+   abilities hitting the party: {}  missing: ['Hoardmonger Ravenous Bellow', 'Hoardmonger Earthshatter Slam', 'Hoardmonger Spoiled Supplies', 'Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 1, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 0 intervals, 0 s, worst 0.0 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 0 []
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 317.3 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 0 []; the anchor's hop came after a None row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z None; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=PASS ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=FAIL anchor_hop_after_gathered=FAIL path_rows_walked=FAIL cave_door_point_z_hub=FAIL step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=FAIL
+== Party-0-000000000010 instance 16  members Cohealc Comagca Comagcb Comagcc Cotankc
+   end: no_human done 0/3 seconds 71 deaths 0 wipes 0 pulls 0
+   kills (s after enter): {}   finished-dungeon at None s
+   abilities hitting the party: {}  missing: ['Hoardmonger Ravenous Bellow', 'Hoardmonger Earthshatter Slam', 'Hoardmonger Spoiled Supplies', 'Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 0, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 5 intervals, 27.6 s, worst 11.85 s; over 10 s without a crossing: 1 [{'start': 1795727585687, 'straggler': 'Cohealc', 'yd': 12.1, 'crossing_members': 0, 'end': 1795727597537, 'seconds': 11.85, 'crossing': False, 'gate_use': False}]; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 1 [{'start_utc_ms': 1795727567337, 'seconds': 30.2, 'parts': 4, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 437.5 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 0 []; the anchor's hop came after a None row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z None; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=FAIL ooc_strung_out_back_in_10s=FAIL zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=FAIL anchor_hop_after_gathered=FAIL path_rows_walked=FAIL cave_door_point_z_hub=FAIL step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=FAIL
+== Party-0-000000000011 instance 17  members Cohealb Comagba Comagbb Comagbc Cotankb
+   end: no_human done 0/3 seconds 51 deaths 0 wipes 0 pulls 0
+   kills (s after enter): {}   finished-dungeon at None s
+   abilities hitting the party: {}  missing: ['Hoardmonger Ravenous Bellow', 'Hoardmonger Earthshatter Slam', 'Hoardmonger Spoiled Supplies', 'Sentinel Glacial Torment', 'Sentinel Raging Squall', 'Sentinel Shattering Frostspike', 'Sentinel Frozen Tempest', 'Nalorakk Echoing Maul', 'Nalorakk Fury of the War God']
+   gate uses 0, not after a gathered row: 0 []
+   regroup gave_up rows: 0 []
+   out-of-combat strung-out: 4 intervals, 9.1 s, worst 4.798 s; over 10 s without a crossing: 0 []; over 10 s while the straggler used an offering: []
+   trailing stretches (strung-out intervals < 3 s apart merged) over 10 s: 1 [{'start_utc_ms': 1795727587436, 'seconds': 10.1, 'parts': 3, 'crossing': False}]
+   Travel.door.cut before Sentinel of Winter by door entry: {}; nearest member row to the Water Door tunnel (4241,-5300) after The Hoardmonger: 431.6 yd
+   snow pyre (link 12) crossed after Sentinel of Winter: 0 []; the anchor's hop came after a None row
+   guide step path rows walked (guide step: waypoint -> z(rule)): {}
+   underworld recoveries: []
+   step_aside starts 0 (without a navmesh check: 0); Group.follow.unstick rows 0; Cave Door path point z None; members out of the instance (Group.run.leave left_run) all: True
+   Movement.z.jump |dz|>20: 0 []
+   verdict: three_bosses=FAIL finished_dungeon=FAIL abilities_all_seen=FAIL gave_up_0=PASS gate_uses_after_gathered=FAIL ooc_strung_out_back_in_10s=PASS zjumps_0=PASS no_cave_door_cut_before_sentinel=PASS link12_5_of_5=FAIL anchor_hop_after_gathered=FAIL path_rows_walked=FAIL cave_door_point_z_hub=FAIL step_aside_on_mesh=PASS run_ended_and_left=PASS underworld_landing_near_floor=PASS walk_through_water_door=FAIL
