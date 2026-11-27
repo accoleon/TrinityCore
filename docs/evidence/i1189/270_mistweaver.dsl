@@ -27,8 +27,8 @@ include _shared/leaving_monk.dsl
 # A Mana Tea channel (aura 115294 on the monk) is cut when its next tick would overflow the mana pool, or when a member
 # drops to 50 percent.
 when has_aura(115294) and (max_power(0) - power(0) < effect_value(115294, 0) or any(party_members, hp_pct <= 50)) -> cancel_channel
-# Item 1189: the bot casts nothing while it channels (only cancel_channel rules are asked), so Celestial Conduit 443028 runs to its end -
-# where Unity Within 443589 auto-casts 443591 - unless a member is projected deadly.
+# Item 1189: Celestial Conduit 443028 is cut only when a member is projected deadly; otherwise it runs to its end, where Unity Within
+# 443589 auto-casts 443591 unless the bot recast it through the override 443592 during the channel.
 when has_aura(443028) and any(party_members, deadly) -> cancel_channel
 when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
 # step 0: 116705 Spear Hand Strike
