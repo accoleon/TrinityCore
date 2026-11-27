@@ -1,0 +1,3 @@
+# i1232 run 2 raw window
+stacks/evidence-archive-2026-11-27/docs/evidence/i1232-run2/bots-events-i1232-run2-window.sqlite md5 65d75f419a4b2edad02296f4e0d279f0, t0 1795813462954 ms (first event of the boot of the worldserver rev 3e2e84a950b0), parties Party-0-000000000006..0A (new bots Nelson..Jessie, guids 118-142) entered fresh instances 1-5 at +3.0 s at the entrance (-228, 2111, 77); groups 0B-0F are re-queues after the runs and are not evidence.
+Run 1's window (the trace's input): stacks/evidence-archive-2026-11-27/docs/evidence/i1232-run1/bots-events-i1232-run1-window.sqlite md5 3ae9518e746cea58ad8c0fe29ce8e9cc, t0 1795809145874.
