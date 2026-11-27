@@ -57,11 +57,13 @@
 #include "Pet.h"
 #include "Player.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "StringFormat.h"
 #include "ThreatManager.h"
 #include "Timer.h"
 #include "WaypointManager.h"
 #include "World.h"
+#include "WorldSession.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -7312,30 +7314,97 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
     if (!spell)
         return 0.0f;
     float radius = 0.0f;
-    for (SpellEffectInfo const& effect : spell->GetEffects())
+    // Item 1233: a self aura that triggers an area spell on every tick (the Felguard's Felstorm 89751 -> 89753, a
+    // periodic trigger on the caster) reaches what its triggered spell reaches: one level of trigger is followed.
+    auto const scan = [&](SpellInfo const* info, auto const& self, bool followTriggers) -> void
     {
-        if (!effect.IsEffect())
-            continue;
-        for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+        for (SpellEffectInfo const& effect : info->GetEffects())
         {
-            SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
-            if (target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA || target.GetCheckType() != TARGET_CHECK_ENEMY)
+            if (!effect.IsEffect())
                 continue;
-            float const r = effect.CalcRadius(caster, index).Max;
-            if (r > radius)
+            if (followTriggers && effect.TriggerSpell && effect.TriggerSpell != info->Id
+                && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL)
+                    || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)))
+                if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, info->Difficulty))
+                    self(triggered, self, false);
+            for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
             {
-                radius = r;
-                casterCentered = effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER
-                    || effect.TargetA.GetTarget() == TARGET_DEST_CASTER;
+                SpellImplicitTargetInfo const& target = index == SpellTargetIndex::TargetA ? effect.TargetA : effect.TargetB;
+                if (target.GetSelectionCategory() != TARGET_SELECT_CATEGORY_AREA || target.GetCheckType() != TARGET_CHECK_ENEMY)
+                    continue;
+                float const r = effect.CalcRadius(caster, index).Max;
+                if (r > radius)
+                {
+                    radius = r;
+                    casterCentered = effect.TargetA.GetReferenceType() == TARGET_REFERENCE_TYPE_CASTER
+                        || effect.TargetA.GetTarget() == TARGET_DEST_CASTER;
+                }
             }
         }
-    }
+    };
+    scan(spell, scan, true);
     return radius;
+}
+
+bool BotDungeonMgr::PetAreaAllowed(Unit* pet, SpellInfo const* spell, Unit const* target)
+{
+    if (!pet || !spell || !pet->IsInWorld() || !pet->GetMap() || !pet->GetMap()->IsDungeon())
+        return true;
+    Player* const owner = pet->GetCharmerOrOwnerPlayerOrPlayerItself();
+    if (!owner || owner == pet || !owner->GetSession() || !owner->GetSession()->IsBotSession())
+        return true;
+    bool centred = false;
+    float const radius = EnemyAreaRadius(spell, pet, centred);
+    if (radius <= 0.0f)
+        return true;
+    Unit const* const centre = centred || !target ? pet : target;
+    return AreaOpenAllowed(owner, centre->GetPositionX(), centre->GetPositionY(), centre->GetPositionZ(), radius, "pet_area", spell->Id);
+}
+
+void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo const* spell, uint32 missCondition)
+{
+    if (!caster || !victim || !spell || victim->GetTypeId() != TYPEID_UNIT || !victim->GetMap() || !victim->GetMap()->IsDungeon())
+        return;
+    Unit* const casterUnit = caster->ToUnit();
+    Player* const owner = casterUnit ? casterUnit->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+    if (!owner || !owner->GetSession() || !owner->GetSession()->IsBotSession() || owner->GetMap() != victim->GetMap())
+        return;
+    Creature* const creature = victim->ToCreature();
+    if (creature->IsCritter() || creature->IsPet() || creature->IsControlledByPlayer())
+        return;
+    Group* const group = owner->GetGroup();
+    if (!group)
+        return;
+
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(owner->GetGUID());
+    if (runIt == _botRun.end())
+        return;
+    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.MapId != owner->GetMapId())
+        return;
+    Run& run = entry->second;
+    if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || FightsParty(creature, group))
+        return;
+    // One row per creature per run: the hit that opens it (it fights the party from this hit on).
+    if (!run.OpenHitSeen.insert(creature->GetGUID()).second)
+        return;
+
+    bool centred = false;
+    float const radius = EnemyAreaRadius(spell, casterUnit, centred);
+    Player* const tank = run.Tank.IsEmpty() ? nullptr : ObjectAccessor::GetPlayer(*owner, run.Tank);
+    RunRow("pull", "area_hit", owner, run.Group, run.InstanceId).Str("role", MemberRole(owner))
+        .UInt("spell", spell->Id).Bool("area", radius > 0.0f).Real("radius", radius)
+        .Str("caster", casterUnit->GetName()).UInt("caster_entry", casterUnit->GetEntry()).Bool("pet", casterUnit != owner)
+        .Str("target", creature->GetName()).UInt("entry", creature->GetEntry()).UInt("spawn_id", uint32(creature->GetSpawnId()))
+        .Str("target_guid", creature->GetGUID().ToString()).Bool("in_combat", creature->IsInCombat()).UInt("miss", missCondition)
+        .Real("caster_yd", casterUnit->GetExactDist(creature)).Real("tank_yd", tank ? tank->GetExactDist(creature) : -1.0f)
+        .UInt("pull_n", run.Pulls).UInt("pack", uint32(run.Pack.size())).Emit();
 }
 
 bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log)
 {
-    if (!bot || radius <= 0.0f || !bot->GetMap() || !bot->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(bot))
+    if (!bot || radius <= 0.0f || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return true;
 
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
@@ -7346,7 +7415,10 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
     if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
         return true;
     Run& run = entry->second;
-    if (run.Tank.IsEmpty() || run.Tank == bot->GetGUID())
+    // Item 1233: the tank's own area spell is tested too, on the same terms: the pull's committed pack (`run.Pack`,
+    // set in `Pull` before the tank engages) and whatever already fights the party are allowed - its opening Thunder
+    // Clap on the pack goes - and a creature beside them that neither is refuses.
+    if (run.Tank.IsEmpty())
         return true;
     Player* const tank = ObjectAccessor::GetPlayer(*bot, run.Tank);
     Group* const group = bot->GetGroup();

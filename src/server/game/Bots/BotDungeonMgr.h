@@ -215,6 +215,16 @@ public:
     /// Item 1179: the largest radius of \a spell's area effects that select enemies (0 when it has none) for
     /// \a caster; \a casterCentered: that area is centred on the caster rather than on its target.
     static float EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered);
+    /// Item 1233: false when \a pet is the pet (or guardian) of a bot in a dungeon run and \a spell, an area spell that
+    /// selects enemies (its own or a periodic trigger's), would reach a creature `AreaOpenAllowed` refuses (kind
+    /// `pet_area`), centred on the pet or on \a target. `PetAI::UpdateAI` skips the autocast for that tick and stops a
+    /// channel of it; the pet's saved autocast state is never changed. True everywhere else.
+    bool PetAreaAllowed(Unit* pet, SpellInfo const* spell, Unit const* target);
+    /// Item 1233: \a caster (a bot member or a member's pet, guardian or totem) is about to put \a victim in combat with
+    /// \a spell (`Spell::TargetInfo::PreprocessTarget`, before `SetInCombatWith`): when \a victim is a non-critter
+    /// creature neither in the pull's committed pack nor fighting the party, one throttled `Group.pull.area_hit` row
+    /// (spell, area, caster, pet, target entry and spawn id) - once per creature per run.
+    void NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo const* spell, uint32 missCondition);
     /// Item 1179: \a target fights \a group: its victim is a member or a member's pet or guardian, a member or a
     /// member's pet carries threat on it, or it is attacking a member.
     static bool FightsParty(Unit const* target, Group const* group);
@@ -541,6 +551,9 @@ private:
         /// Item 1179: creatures seen fighting the party during the current pull that are not in `Pack` (one
         /// `Group.pull.add` row each).
         std::set<ObjectGuid> AddsSeen;   // bot-state: owner Run
+        /// Item 1233: creatures a member's or a member's pet's spell opened on outside the pack (one
+        /// `Group.pull.area_hit` row each, for the run).
+        std::set<ObjectGuid> OpenHitSeen;   // bot-state: owner Run
         /// The pull row's `linked` (the one-hop group over the head's pool, MaxPackSize ignored) and
         /// `linked_puller_pool` (the same rule over the puller-limited candidates).
         uint32 PackLinked = 0;
