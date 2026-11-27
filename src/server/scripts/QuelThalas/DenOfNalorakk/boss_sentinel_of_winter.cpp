@@ -145,15 +145,14 @@ struct boss_sentinel_of_winter : public BossAI
     }
 
     // A refused cast is not lost: the event runs again after CAST_RETRY. The log line names the SpellCastResult
-    // and the boss's state that refused it (a stun gives SPELL_FAILED_PREVENTED_BY_MECHANIC from
-    // Spell::CheckCasterAuras).
-    bool CastEvent(uint32 eventId, char const* name, uint32 spellId)
+    // and the boss's state after the attempt; a refused cast leaves that state as it was (a stun gives
+    // SPELL_FAILED_PREVENTED_BY_MECHANIC from Spell::CheckCasterAuras). The caller passes DoCastAOE's result so
+    // the cast stays in the event's case, where tools/boss-event-compiler reads it.
+    bool CastEvent(uint32 eventId, char const* name, uint32 spellId, SpellCastResult result)
     {
-        std::string before = DescribeState();
-        SpellCastResult result = DoCastAOE(spellId);
         bool const cast = result == SPELL_CAST_OK;
         LogLine(Trinity::StringFormat("event {} spell {} result {}{} | {}", name, spellId, uint32(result),
-            cast ? "" : Trinity::StringFormat(" (refused, the event runs again in {} ms)", CAST_RETRY.count()), before));
+            cast ? "" : Trinity::StringFormat(" (refused, the event runs again in {} ms)", CAST_RETRY.count()), DescribeState()));
         if (cast && me->HasUnitState(UNIT_STATE_CASTING))
             _pendingSpell = spellId;
         if (!cast)
@@ -210,18 +209,18 @@ struct boss_sentinel_of_winter : public BossAI
             switch (eventId)
             {
                 case EVENT_GLACIAL_TORMENT:
-                    CastEvent(eventId, "Glacial Torment", SPELL_GLACIAL_TORMENT);
+                    CastEvent(eventId, "Glacial Torment", SPELL_GLACIAL_TORMENT, DoCastAOE(SPELL_GLACIAL_TORMENT));
                     break;
                 case EVENT_RAGING_SQUALL:
-                    CastEvent(eventId, "Raging Squall", SPELL_RAGING_SQUALL);
+                    CastEvent(eventId, "Raging Squall", SPELL_RAGING_SQUALL, DoCastAOE(SPELL_RAGING_SQUALL));
                     break;
                 case EVENT_SHATTERING_FROSTSPIKE:
-                    CastEvent(eventId, "Shattering Frostspike", SPELL_SHATTERING_FROSTSPIKE);
+                    CastEvent(eventId, "Shattering Frostspike", SPELL_SHATTERING_FROSTSPIKE, DoCastAOE(SPELL_SHATTERING_FROSTSPIKE));
                     break;
                 case EVENT_FROZEN_TEMPEST:
                     // The boss holds still at the centre of the eye while the storm lasts; the next cycle starts
                     // from the storm, so a refused Frozen Tempest schedules neither.
-                    if (!CastEvent(eventId, "Frozen Tempest", SPELL_FROZEN_TEMPEST))
+                    if (!CastEvent(eventId, "Frozen Tempest", SPELL_FROZEN_TEMPEST, DoCastAOE(SPELL_FROZEN_TEMPEST)))
                         break;
                     me->SetControlled(true, UNIT_STATE_ROOT);
                     events.ScheduleEvent(EVENT_TEMPEST_END, TEMPEST_CAST_AND_AURA);
