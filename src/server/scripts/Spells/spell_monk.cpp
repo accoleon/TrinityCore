@@ -2530,6 +2530,22 @@ class spell_monk_lifecycles : public SpellScript
     }
 };
 
+// 197915 - Lifecycles, 197916 / 197919 - Lifecycles (the buffs)
+// The three carry ProcCharges 1 and proc masks (helpful spell / melee ability), so the first such proc would consume the passive talent
+// itself and each buff on any spell. spell_monk_lifecycles consumes the buffs on the spells the client text names; these never proc.
+class spell_monk_lifecycles_charges : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_lifecycles_charges::CheckProc);
+    }
+};
+
 // 107428 - Rising Sun Kick, 124682 - Enveloping Mist (Rapid Diffusion 388847)
 // "Rising Sun Kick and Enveloping Mist apply Renewing Mist for $s1 seconds to an ally within $r yds." EFFECT_0 (6) is the duration in
 // seconds, the talent's range (index 5, 40 yd) the reach: an injured group member without the monk's 119611 first, then one with the
@@ -3156,6 +3172,7 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_invoke_chi_ji_gust_heal);
     RegisterSpellScript(spell_monk_chi_cocoon);
     RegisterSpellScript(spell_monk_lifecycles);
+    RegisterSpellScript(spell_monk_lifecycles_charges);
     RegisterSpellScript(spell_monk_rapid_diffusion);
     RegisterSpellScript(spell_monk_pool_of_mists);
     RegisterSpellScript(spell_monk_mistline);
