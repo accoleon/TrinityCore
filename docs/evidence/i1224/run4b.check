@@ -1,0 +1,9 @@
+# item 1224 run 4b (faction 16 for 245567/272074, Effigy zone combat on summon): observe slice-i1224 check --since-boot
+db world "SELECT faction FROM creature_template WHERE entry=245567" == 16
+db world "SELECT faction FROM creature_template WHERE entry=272074" == 16
+log Server.log "spell id 1246825 source 248666" >= 1
+log Server.log "Spell 1246821 Trigger 1246825" >= 1
+log Server.log "SPELL_GO id=1238801" >= 1
+log Server.log "Aura: 1238801 Effect: 0 put to unit" >= 1
+log Server.log "SET_IN_COMBAT_WITH_ZONE: Creature Creature-0-1-2825-0-245567" >= 1
+log DBErrors.log "(245567|248666|272074|1246825|1238801)" == 0
