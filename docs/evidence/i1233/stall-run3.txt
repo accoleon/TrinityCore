@@ -1,0 +1,31 @@
+== Party-0-00000000000D Apollo,Nielas,Payton,Isaac,Kaylan
+  move_refused: melee/melee_chase rows 76 refusals 265, tank/chase rows 41 refusals 7587
+  open_refused: healer/assist rows 62 refusals 12650, melee/assist rows 185 refusals 36407, melee/rotation_area rows 30 refusals 1791, tank/rotation_area rows 2 refusals 3
+  combat intervals 30; stalls >15 s (no damage) 11: [('Nielas', 5, 122.6, 18.4), ('Nielas', 5, 355.9, 32.1), ('Isaac', 4, 651.3, 20.0), ('Nielas', 5, 736.7, 31.1), ('Payton', 4, 936.8, 26.3), ('Kaylan', 4, 945.5, 21.9), ('Nielas', 5, 1104.6, 16.6), ('Nielas', 5, 1636.5, 32.2), ('Apollo', 1, 1720.0, 17.4), ('Nielas', 5, 1856.4, 22.9), ('Isaac', 4, 1746.7, 270.7)]
+  stalls >15 s (no damage, no heal) 11: [('Nielas', 5, 122.6, 18.4), ('Nielas', 5, 355.9, 15.3), ('Isaac', 4, 651.3, 20.0), ('Nielas', 5, 739.1, 27.1), ('Payton', 4, 936.8, 26.3), ('Kaylan', 4, 945.5, 21.9), ('Nielas', 5, 1104.6, 16.6), ('Nielas', 5, 1636.5, 27.9), ('Apollo', 1, 1720.0, 17.4), ('Nielas', 5, 1856.4, 22.9), ('Isaac', 4, 1746.7, 270.7)]
+  steps over 180 s: [(6, 439.9, 274.1), (14, 1084.9, 204.9), (21, 1724.3, 298.1)]
+== Party-0-00000000000E Austen,Duncan,Dallin,Galan,Warren
+  move_refused: melee/melee_chase rows 35 refusals 89, tank/chase rows 39 refusals 8272
+  open_refused: healer/assist rows 38 refusals 7234, melee/assist rows 76 refusals 13296, melee/rotation_area rows 21 refusals 1319, ranged/assist rows 38 refusals 7254, tank/rotation_area rows 1 refusals 1
+  combat intervals 22; stalls >15 s (no damage) 9: [('Duncan', 5, 48.2, 35.8), ('Duncan', 5, 169.1, 102.9), ('Duncan', 5, 301.0, 28.6), ('Duncan', 5, 493.5, 24.2), ('Duncan', 5, 550.9, 55.8), ('Duncan', 5, 828.6, 16.1), ('Duncan', 5, 1021.6, 19.8), ('Duncan', 5, 1111.0, 33.9), ('Galan', 4, 1127.6, 17.3)]
+  stalls >15 s (no damage, no heal) 4: [('Duncan', 5, 169.1, 102.9), ('Duncan', 5, 560.3, 29.0), ('Duncan', 5, 590.1, 16.6), ('Galan', 4, 1127.6, 17.3)]
+  steps over 180 s: [(5, 276.0, 186.1), (6, 462.1, 228.5), (14, 1148.9, 495.1), (15, 1644.0, 510.1)]
+== Party-0-00000000000F Jed,Jonathan,Harold,Justus,Kalvin
+  move_refused: melee/melee_chase rows 26 refusals 105, tank/chase rows 36 refusals 7376
+  open_refused: healer/assist rows 57 refusals 10699, melee/assist rows 57 refusals 10699, ranged/assist rows 114 refusals 20792, ranged/rotation_area rows 22 refusals 688, tank/rotation_area rows 4 refusals 30
+  combat intervals 29; stalls >15 s (no damage) 6: [('Jonathan', 5, 156.3, 110.6), ('Jonathan', 5, 389.8, 19.4), ('Jed', 1, 496.3, 15.3), ('Jonathan', 5, 682.5, 33.0), ('Jed', 1, 1625.2, 20.7), ('Jed', 1, 1676.7, 15.3)]
+  stalls >15 s (no damage, no heal) 5: [('Jonathan', 5, 156.3, 110.6), ('Jed', 1, 496.3, 15.3), ('Jonathan', 5, 700.1, 15.4), ('Jed', 1, 1625.2, 20.7), ('Jed', 1, 1676.7, 15.3)]
+  steps over 180 s: [(14, 1001.9, 189.0)]
+== Party-0-000000000010 Guillaume,Filmore,Saidin,Iridian,Gage
+  move_refused: tank/chase rows 34 refusals 6042
+  open_refused: healer/assist rows 65 refusals 14157, healer/rotation_area rows 3 refusals 79, ranged/assist rows 195 refusals 40155, ranged/rotation_area rows 22 refusals 2553, tank/rotation_area rows 2 refusals 2
+  combat intervals 31; stalls >15 s (no damage) 11: [('Filmore', 5, 95.7, 22.8), ('Filmore', 5, 322.2, 15.6), ('Filmore', 5, 402.2, 29.2), ('Filmore', 5, 594.5, 29.1), ('Filmore', 5, 711.8, 18.2), ('Filmore', 5, 788.2, 32.4), ('Filmore', 5, 849.0, 21.0), ('Filmore', 5, 1237.2, 17.2), ('Filmore', 5, 1350.5, 17.0), ('Guillaume', 1, 1430.6, 33.9), ('Filmore', 5, 1530.8, 31.6)]
+  stalls >15 s (no damage, no heal) 2: [('Filmore', 5, 794.1, 16.2), ('Guillaume', 1, 1430.6, 33.9)]
+  steps over 180 s: [(14, 874.0, 191.3)]
+== Party-0-000000000011 Cedric,Fletcher,Sage,Everard,Todd
+  move_refused: tank/chase rows 39 refusals 7358
+  open_refused: healer/assist rows 65 refusals 13534, ranged/assist rows 193 refusals 39361, ranged/rotation_area rows 14 refusals 1332, tank/rotation_area rows 6 refusals 30
+  combat intervals 33; stalls >15 s (no damage) 5: [('Fletcher', 5, 11.4, 35.9), ('Todd', 9, 17.7, 34.5), ('Cedric', 1, 805.4, 16.6), ('Fletcher', 5, 1023.0, 36.4), ('Fletcher', 5, 1224.7, 21.3)]
+  stalls >15 s (no damage, no heal) 4: [('Todd', 9, 17.7, 34.5), ('Cedric', 1, 805.4, 16.6), ('Fletcher', 5, 1023.0, 36.4), ('Fletcher', 5, 1224.7, 21.3)]
+  steps over 180 s: [(2, 0.0, 183.1), (14, 1063.4, 213.7)]
+== pooled {('move_refused', 'tank', 'chase'): 36635, ('move_refused', 'melee', 'melee_chase'): 459, ('open_refused', 'melee', 'assist'): 60402, ('open_refused', 'healer', 'assist'): 58274, ('open_refused', 'melee', 'rotation_area'): 3110, ('open_refused', 'tank', 'rotation_area'): 66, 'stall': 42, 'stall_heal': 26, 'longstep': 11, ('open_refused', 'ranged', 'assist'): 107562, ('open_refused', 'ranged', 'rotation_area'): 4573, ('open_refused', 'healer', 'rotation_area'): 79}
