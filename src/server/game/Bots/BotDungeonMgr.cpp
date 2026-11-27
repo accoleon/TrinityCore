@@ -882,6 +882,90 @@ namespace
         return 0;
     }
 
+
+    /// Item 1232: how far a patrol's path (or a wanderer's wander area) comes to a point. `Distance` is the nearest
+    /// 2D distance of the path's segments (nodes included) at the point's height, or of the wander area's home;
+    /// `Reach` the aggro radius plus `BOT_DUNGEON_CLEAR_SPOT_MARGIN` plus the extra (plus the wander distance);
+    /// `Reaches` is Distance <= Reach with a line of sight from the path's nearest point.
+    struct RoamThreat
+    {
+        float Distance = std::numeric_limits<float>::max();
+        float Reach = 0.0f;
+        uint32 PathId = 0;
+        float Wander = 0.0f;
+        bool Reaches = false;
+    };
+
+    /// False for a creature that walks no path and wanders nowhere (or is already fighting).
+    bool RoamThreatOf(Player* bot, Creature* creature, float x, float y, float z, float extraYd, RoamThreat& out)
+    {
+        out = RoamThreat();
+        if (!creature || creature->IsInCombat() || creature->IsEngaged())
+            return false;
+
+        float const reach = creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
+        if (uint32 const pathId = PatrolPathOf(creature))
+        {
+            WaypointPath const* const path = sWaypointMgr->GetPath(pathId);
+            if (!path || path->Nodes.empty())
+                return false;
+
+            out.PathId = pathId;
+            out.Reach = reach;
+            float bestPx = 0.0f;
+            float bestPy = 0.0f;
+            float bestPz = 0.0f;
+            for (size_t i = 0; i < path->Nodes.size(); ++i)
+            {
+                WaypointNode const& a = path->Nodes[i];
+                WaypointNode const& b = path->Nodes[i + 1 < path->Nodes.size() ? i + 1 : i];
+                float const dx = b.X - a.X;
+                float const dy = b.Y - a.Y;
+                float const lenSq = dx * dx + dy * dy;
+                float const t = lenSq > 0.0f ? std::clamp(((x - a.X) * dx + (y - a.Y) * dy) / lenSq, 0.0f, 1.0f) : 0.0f;
+                float const px = a.X + t * dx;
+                float const py = a.Y + t * dy;
+                float const pz = a.Z + t * (b.Z - a.Z);
+                if (std::fabs(pz - z) > BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
+                    continue;
+                float const d = std::hypot(px - x, py - y);
+                if (d < out.Distance)
+                {
+                    out.Distance = d;
+                    bestPx = px;
+                    bestPy = py;
+                    bestPz = pz;
+                }
+            }
+            if (out.Distance == std::numeric_limits<float>::max())
+                return false;
+            out.Reaches = out.Distance <= reach
+                && bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), bestPx, bestPy, bestPz + 2.0f, x, y, z + 2.0f,
+                    LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
+            return true;
+        }
+
+        Creature const* walker = creature;
+        if (CreatureGroup const* const formation = creature->GetFormation())
+            if (Creature const* const leader = formation->GetLeader())
+                if (leader != creature && leader->IsAlive() && leader->IsInWorld())
+                    walker = leader;
+        if (walker->GetDefaultMovementType() != RANDOM_MOTION_TYPE || walker->GetWanderDistance() <= 0.0f)
+            return false;
+
+        Position const& home = walker->GetHomePosition();
+        if (std::fabs(home.GetPositionZ() - z) > BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
+            return false;
+        out.Wander = walker->GetWanderDistance();
+        out.Reach = reach + out.Wander;
+        out.Distance = std::hypot(home.GetPositionX() - x, home.GetPositionY() - y);
+        out.Reaches = out.Distance <= out.Reach;
+        return true;
+    }
+
+    /// Item 1232: how far out a patrol or wanderer is looked for (a path's nodes are far from where it stands now).
+    constexpr float BOT_DUNGEON_ROAM_SEARCH_YARDS = 120.0f;
+
     /// Item 1078: the creatures a pull on \a head draws in - the pack the pull
     /// commits to. The head and the creatures of \a pool within \a packRadius of
     /// it and in its line of sight (the cluster the party fights directly; a
@@ -3857,6 +3941,10 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.WaitLogMs = 0;
     run.NoPackLogMs = 0;
 
+    // Item 1232: a patrol or wanderer whose path or wander area reaches the spot is pulled first, as its own pack.
+    if (std::string_view(picker) != "engaged")
+        PatrolFirst(bot, run, density, target, pack, picker);
+
     // Item 1182: the pack the pull commits to holds only the creatures the puller can reach - the head's own reach
     // test, once per commit, on every other member (the creatures already fighting the party are kept: they are in
     // the fight whatever the pull does). The re-open (`NearestAlivePackMember`) never opens on one left out.
@@ -4861,6 +4949,156 @@ bool BotDungeonMgr::PatrolReachable(Player* bot, Run& run, Creature* creature) c
         .UInt("nodes_asked", nodes).UInt("failed_node", failedNode).Str("failed_reach", reached ? "" : PullReachKey(failed))
         .Emit();
     return reached;
+}
+
+void BotDungeonMgr::PatrolFirst(Player* bot, Run& run, PullDensity const& density, Creature*& target,
+    std::vector<ObjectGuid>& pack, char const* picker)
+{
+    if (!target)
+        return;
+
+    struct Check
+    {
+        Player* Bot;
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            return IsFightableHostile(Bot, creature) && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE);
+        }
+    } check{ bot };
+
+    std::vector<Unit*> found;
+    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
+    Cell::VisitAllObjects(bot->GetPositionX(), bot->GetPositionY(), bot->GetMap(), searcher, BOT_DUNGEON_ROAM_SEARCH_YARDS);
+
+    // The nearest threat first: the smallest margin to the tank's spot or to the head the pull is about to open on.
+    struct Candidate
+    {
+        Creature* Roamer;
+        RoamThreat Threat;
+        float Margin;
+        char const* Spot;
+    };
+    std::vector<Candidate> threats;
+    for (Unit* unit : found)
+    {
+        Creature* const creature = unit->ToCreature();
+        if (creature == target || std::find(pack.begin(), pack.end(), creature->GetGUID()) != pack.end()
+            || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()
+            || BotAI::HoldsUnreachable(bot, creature->GetGUID()))
+            continue;
+
+        RoamThreat atTank;
+        RoamThreat atHead;
+        bool const tank = RoamThreatOf(bot, creature, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0.0f, atTank)
+            && atTank.Reaches;
+        bool const head = RoamThreatOf(bot, creature, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), 0.0f, atHead)
+            && atHead.Reaches;
+        if (!tank && !head)
+            continue;
+        float const tankMargin = tank ? atTank.Distance - atTank.Reach : std::numeric_limits<float>::max();
+        float const headMargin = head ? atHead.Distance - atHead.Reach : std::numeric_limits<float>::max();
+        if (tankMargin <= headMargin)
+            threats.push_back({ creature, atTank, tankMargin, "tank" });
+        else
+            threats.push_back({ creature, atHead, headMargin, "head" });
+    }
+    if (threats.empty())
+        return;
+
+    std::sort(threats.begin(), threats.end(), [](Candidate const& l, Candidate const& r) { return l.Margin < r.Margin; });
+
+    float const packRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PackRadius", BOT_DUNGEON_PACK_RADIUS));
+    uint32 const maxPack = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.MaxPackSize", BOT_DUNGEON_MAX_PACK)));
+    float const linkPoolRadius = std::max(packRadius, BOT_DUNGEON_LINK_POOL_YARDS);
+
+    auto const laterStepKill = [&](Creature const* creature) -> bool
+    {
+        return run.Guided && run.Guide
+            && std::any_of(run.Guide->Steps.begin(), run.Guide->Steps.end(), [&](BotGuideStep const& step)
+                {
+                    return step.Action == BotGuideAction::Kill && step.Order > run.GuideOrder
+                        && (step.NpcId ? step.NpcId == creature->GetEntry() : (!step.NpcName.empty() && step.NpcName == creature->GetName()));
+                });
+    };
+
+    for (Candidate const& candidate : threats)
+    {
+        Creature* const roamer = candidate.Roamer;
+
+        std::string refused;
+        std::vector<ObjectGuid> roamPack;
+        if (laterStepKill(roamer))
+            refused = "later_step_kill";
+        else if (std::string const why = density.Refusal(bot, roamer); !why.empty())
+            refused = "density";
+        else
+        {
+            struct Around
+            {
+                Player* Bot;
+                float X;
+                float Y;
+                float RadiusSq;
+                bool operator()(Unit* unit) const
+                {
+                    Creature* const creature = unit ? unit->ToCreature() : nullptr;
+                    if (!IsFightableHostile(Bot, creature))
+                        return false;
+                    float const dx = creature->GetPositionX() - X;
+                    float const dy = creature->GetPositionY() - Y;
+                    return dx * dx + dy * dy <= RadiusSq;
+                }
+            } const around{ bot, roamer->GetPositionX(), roamer->GetPositionY(), linkPoolRadius * linkPoolRadius };
+            std::vector<Unit*> pool;
+            Trinity::UnitListSearcher poolSearcher(bot->GetPhaseShift(), pool, around);
+            Cell::VisitAllObjects(roamer->GetPositionX(), roamer->GetPositionY(), bot->GetMap(), poolSearcher, linkPoolRadius);
+            pool.erase(std::remove_if(pool.begin(), pool.end(),
+                [bot](Unit const* unit) { return BotAI::HoldsUnreachable(bot, unit->GetGUID()); }), pool.end());
+            roamPack = LinkedPack(bot, roamer, pool, packRadius, maxPack);
+
+            for (ObjectGuid const& guid : roamPack)
+                if (Creature const* const member = ObjectAccessor::GetCreature(*bot, guid))
+                    if (laterStepKill(member))
+                        refused = "pack_later_step_kill";
+
+            if (refused.empty())
+            {
+                PullReach reach = PullPointReach(bot, roamer->GetPositionX(), roamer->GetPositionY(), roamer->GetPositionZ(),
+                    bot->GetMeleeRange(roamer) + BOT_DUNGEON_PULL_REACH_YARDS, nullptr);
+                if (reach == PullReach::Yes && !PatrolReachable(bot, run, roamer))
+                    reach = PullReach::Patrol;
+                if (reach != PullReach::Yes)
+                    refused = PullReachKey(reach);
+            }
+        }
+
+        if (!refused.empty())
+        {
+            if (run.PatrolFirstRefused.insert(roamer->GetGUID()).second)
+                RunRow("pull", "patrol_first_refused", bot, run.Group, run.InstanceId).Str("why", refused)
+                    .UInt("head_entry", target->GetEntry()).UInt("head_spawn", uint32(target->GetSpawnId()))
+                    .UInt("entry", roamer->GetEntry()).Str("name", roamer->GetName()).UInt("spawn_id", uint32(roamer->GetSpawnId()))
+                    .UInt("path", candidate.Threat.PathId).Real("wander_yd", candidate.Threat.Wander)
+                    .Real("path_yd", candidate.Threat.Distance).Real("reach_yd", candidate.Threat.Reach)
+                    .Str("spot", candidate.Spot).Str("picker", picker).Emit();
+            continue;
+        }
+
+        RunRow("pull", "patrol_first", bot, run.Group, run.InstanceId).UInt("pull_n", run.Pulls + 1)
+            .UInt("head_entry", target->GetEntry()).Str("head_name", target->GetName())
+            .UInt("head_spawn", uint32(target->GetSpawnId()))
+            .UInt("entry", roamer->GetEntry()).Str("name", roamer->GetName()).UInt("spawn_id", uint32(roamer->GetSpawnId()))
+            .UInt("path", candidate.Threat.PathId).Real("wander_yd", candidate.Threat.Wander)
+            .Real("path_yd", candidate.Threat.Distance).Real("reach_yd", candidate.Threat.Reach)
+            .Real("roamer_yd", bot->GetExactDist2d(roamer)).UInt("pack", uint32(roamPack.size()))
+            .Str("spot", candidate.Spot).Str("picker", picker).Emit();
+
+        run.PackLinked = run.PackLinkedPuller = uint32(roamPack.size());
+        target = roamer;
+        pack = std::move(roamPack);
+        return;
+    }
 }
 
 void BotDungeonMgr::DropUnreachableMembers(Player* bot, Run& run, Creature* head, std::vector<ObjectGuid>& pack,
@@ -6421,8 +6659,9 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
 
     std::vector<Unit*> found;
     Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
-    // `GetAttackDistance` is clamped by the core at 45 yd.
-    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, 45.0f + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd);
+    // `GetAttackDistance` is clamped by the core at 45 yd. Item 1232: a patrol or wanderer is looked for further out
+    // (its path or wander area, not where it stands now, is what reaches the point).
+    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, BOT_DUNGEON_ROAM_SEARCH_YARDS + extraYd);
 
     bool clear = true;
     for (Unit* unit : found)
@@ -6430,13 +6669,27 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
         Creature* const creature = unit->ToCreature();
         if (std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end())
             continue;
-        if (std::fabs(creature->GetPositionZ() - z) > BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
-            continue;
 
-        float const reach = creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
-        float const margin = creature->GetExactDist2d(x, y) - reach;
-        if (margin < 0.0f && !creature->IsWithinLOS(x, y, z + 2.0f))
-            continue;   // inside the radius but it cannot see the point: it does not aggro from there
+        float margin = std::numeric_limits<float>::max();
+        if (std::fabs(creature->GetPositionZ() - z) <= BOT_DUNGEON_CLEAR_SPOT_HEIGHT
+            && creature->GetExactDist2d(x, y) <= 45.0f + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd)
+        {
+            float const reach = creature->GetAttackDistance(bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
+            margin = creature->GetExactDist2d(x, y) - reach;
+            if (margin < 0.0f && !creature->IsWithinLOS(x, y, z + 2.0f))
+                margin = std::numeric_limits<float>::max();   // inside the radius but it cannot see the point: no aggro from there
+        }
+
+        RoamThreat roam;
+        if (RoamThreatOf(bot, creature, x, y, z, extraYd, roam))
+        {
+            float const roamMargin = roam.Distance - roam.Reach;
+            if (roamMargin >= 0.0f || roam.Reaches)
+                margin = std::min(margin, roamMargin);
+        }
+
+        if (margin == std::numeric_limits<float>::max())
+            continue;
 
         if (margin < outMargin)
         {
