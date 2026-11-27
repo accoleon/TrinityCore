@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+D=$(dirname "$0"); C=$D/con.sh; . $D/parties9.sh
+for b in $NEW; do $C "character level $b 90"; done
+cd /home/accoleon/wowmidnight && tools/observe/observe slice-i1235 wait --for 5 >/dev/null; cd - >/dev/null
+for b in $NEW_TANKS; do $C "bots spec $b 73"; done
+for b in $NEW_HEALS; do $C "bots spec $b 65"; done
+for b in $NEW_MAGES; do $C "bots spec $b 64"; done
