@@ -1,0 +1,33 @@
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_26_03_world
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_26_01_chara
+PASS  6  db  37 >= 23  SELECT COUNT(*) FROM spell_script_names WHERE ScriptName LIK
+PASS  7  db  2 == 2  SELECT COUNT(*) FROM spell_proc WHERE (SpellId=343818 AND Sp
+PASS  9  log  0 == 0  ERROR.*spell_monk_(invoke_chi_ji|chi_cocoon|lifecycles|rapid
+PASS  11  log  9 > 0  MonkMistweaver: Invoke Chi-Ji 325197 of Mmhe[a-z]+: 343818 a
+PASS  12  log  6 > 0  MonkMistweaver: Invoke Chi-Ji 343818 of Mmhe[a-z]+ after (10
+PASS  13  log  0 == 0  MonkMistweaver: Invoke Chi-Ji 343818 of Mmhe[a-z]+ after [0-
+PASS  14  log  18 > 0  MonkMistweaver: Gust of Mists 343819 of Mmhe[a-z]+ heals [A-
+PASS  16  log  9 > 0  MonkMistweaver: Celestial Harmony 343655 of Mmhe[a-z]+: Chi 
+PASS  17  log  9 > 0  MonkMistweaver: Celestial Harmony 343655 of Mmhe[a-z]+: Teac
+PASS  19  log  27 > 0  MonkMistweaver: Lifecycles 197915 of Mmhe[a-z]+: (197916 con
+PASS  20  log  0 == 0  MonkMistweaver: Lifecycles 197915 of Mmhe[a-z]+: [0-9]+ cons
+PASS  22  log  20 > 0  MonkMistweaver: Rapid Diffusion 388847 of Mmhe[a-z]+ after 1
+PASS  23  log  152 > 0  MonkMistweaver: Rapid Diffusion 388847 of Mmhe[a-z]+ after 1
+PASS  25  log  10 > 0  MonkMistweaver: Pool of Mists 173841 of Mmhe[a-z]+: 115151 r
+PASS  26  log  11 > 0  MonkMistweaver: Pool of Mists 173841 of Mmhe[a-z]+: 107428 r
+PASS  28  log  2407 > 0  MonkMistweaver: Mistline 1280297 of Mmhe[a-z]+: 119611 on [A
+PASS  30  log  138 > 0  MonkMistweaver: Mist Caller 1266811 of Mmhe[a-z]+: Gust of M
+PASS  32  log  5 > 0  MonkMistweaver: Morning Breeze 1277302 of Mmhe[a-z]+: Thunde
+PASS  33  log  20 > 0  MonkMistweaver: Morning Breeze 1277302 of Mmhe[a-z]+: Rising
+PASS  35  log  26 > 0  MonkMistweaver: Secret Infusion 388491 of Mmhe[a-z]+: Thunde
+PASS  36  log  0 == 0  MonkMistweaver: Secret Infusion 388491 of Mmhe[a-z]+: Thunde
+PASS  39  log  10 > 0  MonkMistweaver: Emperor's Elixir 1268807 of Mmhe[a-z]+: empo
+PASS  40  log  8 > 0  MonkMistweaver: Emperor's Elixir 1268807 of Mmhe[a-z]+: empo
+PASS  41  log  18 > 0  MonkMistweaver: Ancient Teachings 388023 of Mmhe[a-z]+: [0-9
+PASS  43  log  8 > 0  MonkMistweaver: Thunder Focus Tea 116680 of Mmhe[a-z]+ Risin
+PASS  45  log  1 > 0  MonkMistweaver: Yu'lon's Grace 414131 of Mm[a-z]+: 414143 ab
+PASS  46  log  0 == 0  MonkMistweaver: Yu'lon's Grace 414131 of Mm[a-z]+: 414143 ab
+PASS  48  log  2 > 0  MonkMistweaver: Dance of Chi-Ji 438443 of Mmhe[a-z]+ consume
+PASS  49  log  8 > 0  MonkMistweaver: Dance of Chi-Ji 438439 of Mmhe[a-z]+: Spinni
+PASS  51  log  0 >= 0  MonkMistweaver: Dome of Mist 202577 of Mmhe[a-z]+
+check: 32 passed, 0 failed
