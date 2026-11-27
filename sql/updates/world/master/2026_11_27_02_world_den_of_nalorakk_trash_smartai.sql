@@ -14,7 +14,7 @@ INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulti
 (245145,0,1,0,'',0,0,100,0,0,30000,24000,27500,0,11,1246860,0,0,1,0,'Bonded Beasttamer - In Combat - Cast ''Bestial Wrath'' (mythic+ logs n 386 casts/100 units; db2,wcl,wowhead)'),
 (245146,0,0,0,'',0,0,100,0,0,9000,23000,23500,0,11,1246957,0,0,1,0,'Grizzled Warbringer - In Combat - Cast ''Primal Echo'' (mythic+ logs n 288 casts/90 units; mdt,littlewigs,db2,wcl)'),
 (245146,0,1,0,'',0,0,100,0,6000,14500,18000,23500,0,11,1246986,0,0,1,0,'Grizzled Warbringer - In Combat - Cast ''Poison Spear Volley'' (mythic+ logs n 261 casts/77 units; mdt,db2,wcl)'),
-(245567,0,0,0,'',0,0,100,0,0,0,6000,6500,0,11,1238801,0,0,1,0,'Starvation Effigy - In Combat - Cast ''Insatiable Hunger'' (mythic+ logs n 204 casts/117 units; mdt,littlewigs,dbm,db2,wcl,wowhead)'),
+(245567,0,0,0,'',60,0,100,0,0,0,6000,6500,0,11,1238801,0,0,1,0,'Starvation Effigy - Update (in or out of combat: faction 35 never engages) - Cast ''Insatiable Hunger'' (mythic+ logs n 204 casts/117 units; mdt,littlewigs,dbm,db2,wcl,wowhead)'),
 (245752,0,0,0,'',0,0,100,0,0,9000,20000,23000,0,11,1238440,0,0,6,0,'Keen-Eyed Striker - In Combat - Cast ''Razor Dive'' (mythic+ logs n 6 casts/2 units; db2,wcl,wowhead; edited)'),
 (245752,0,1,0,'',4,0,100,0,0,0,0,0,0,11,1239394,0,0,1,0,'Keen-Eyed Striker - On Aggro - Cast ''Scavenge'' (mythic+ logs n 29 casts/29 units; mdt,db2,wcl,wowhead)'),
 (245855,0,0,0,'',0,0,100,0,4000,7000,25500,27500,0,11,1238687,0,0,1,0,'Spirit of Hunger - In Combat - Cast ''Feast of Misery'' (mythic+ logs n 108 casts/48 units; mdt,littlewigs,dbm,db2,wcl,wowhead)'),
