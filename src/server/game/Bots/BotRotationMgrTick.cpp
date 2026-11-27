@@ -3776,6 +3776,19 @@ void BotRotationMgr::NoteTriggeredAura(WorldObject* caster, ObjectGuid originalC
     state->ObservedTriggeredAuras.push_back(BotRotationState::ObservedTriggeredAura{ originalCastId, target->GetGUID(), auraSpellId, getMSTime() });
 }
 
+void BotRotationMgr::NoteHealLanded(Player* bot, uint32 spellId, Unit const* target)
+{
+    if (!bot || !target || !spellId)
+        return;
+    BotRotationState* const state = FindState(bot);
+    if (!state)
+        return;
+    std::lock_guard<std::mutex> lock(state->ObservedMissLock);
+    if (state->ObservedHeals.size() >= BOT_CAST_MISS_QUEUE_MAX)
+        state->ObservedHeals.pop_front();
+    state->ObservedHeals.push_back(BotRotationState::ObservedHeal{ spellId, target->GetGUID(), getMSTime() });
+}
+
 namespace
 {
     thread_local BotCastCancelSite tlCancelSite = BotCastCancelSite::Interrupt;
@@ -3811,6 +3824,30 @@ namespace
             if (getMSTimeDiff(entry->Ms, now) > BOT_CAST_MISS_WINDOW_MS)
             {
                 entry = state.ObservedTriggeredAuras.erase(entry);
+                continue;
+            }
+            ++entry;
+        }
+        return found;
+    }
+
+    // Item 1239: a direct heal of this spell the bot landed on anyone within the miss window, consumed; older records go.
+    Optional<ObjectGuid> TakeObservedHeal(BotRotationState& state, uint32 spellId)
+    {
+        uint32 const now = getMSTime();
+        Optional<ObjectGuid> found;
+        std::lock_guard<std::mutex> lock(state.ObservedMissLock);
+        for (auto entry = state.ObservedHeals.begin(); entry != state.ObservedHeals.end();)
+        {
+            if (!found && entry->SpellId == spellId)
+            {
+                found = entry->Target;
+                entry = state.ObservedHeals.erase(entry);
+                continue;
+            }
+            if (getMSTimeDiff(entry->Ms, now) > BOT_CAST_MISS_WINDOW_MS)
+            {
+                entry = state.ObservedHeals.erase(entry);
                 continue;
             }
             ++entry;
@@ -4092,7 +4129,11 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         bool const auraLanded = target->HasAura(pending.SpellId);
         bool const healthMoved = pending.Positive ? healthAfter > pending.HealthBefore : healthAfter < pending.HealthBefore;
 
-        if (healthMoved || auraLanded)
+        // Item 1239: an area heal cast on the bot itself reads the caster's own health; at full health that moves
+        // nothing while the heal landed on the party, so the heal records of this spell count too.
+        bool const healLanded = !healthMoved && !auraLanded && pending.Positive && TakeObservedHeal(state, pending.SpellId);
+
+        if (healthMoved || auraLanded || healLanded)
         {
             // Consume the record this cast's own hit path may have written: a *partial* block still
             // delivers `PreprocessTarget`'s `MissCondition` into `NoteSpellMiss` *and* moves health,
@@ -4101,7 +4142,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             TakeObservedMiss(state, pending.Target, pending.SpellId);
             BotEvent("Combat", "rotation", "cast_verified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
                 .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("target", target->GetName())
-                .UInt("hp_from", pending.HealthBefore).UInt("hp_to", healthAfter).Bool("aura", auraLanded).Str("site", pending.Site)
+                .UInt("hp_from", pending.HealthBefore).UInt("hp_to", healthAfter).Bool("aura", auraLanded).Bool("heal_landed", healLanded).Str("site", pending.Site)
                 .Real("cast_distance", pending.CastDistance).Real("read_distance", bot->GetDistance(target)).UInt("deferrals", pending.Deferrals)
                 .Str("deferred_by", pending.Deferrals ? (pending.DeferredBy ? pending.DeferredBy : "the cast's end") : "")
                 .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now))

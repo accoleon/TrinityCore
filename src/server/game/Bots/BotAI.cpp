@@ -1743,6 +1743,13 @@ namespace
 
 void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
 {
+    // Item 1239: a direct heal the bot's own spell landed on any unit verifies an area heal (always, events or not).
+    if (!periodic && healInfo.GetSpellInfo() && healInfo.GetHealer() && healInfo.GetHealer()->GetTypeId() == TYPEID_PLAYER)
+    {
+        Player* const healerPlayer = healInfo.GetHealer()->ToPlayer();
+        if (healerPlayer->GetSession() && healerPlayer->GetSession()->IsBotSession())
+            sBotRotationMgr->NoteHealLanded(healerPlayer, healInfo.GetSpellInfo()->Id, healInfo.GetTarget());
+    }
     if (!sBotEventLog->HealAmountsEnabled())
         return;
     Unit* const healer = healInfo.GetHealer();

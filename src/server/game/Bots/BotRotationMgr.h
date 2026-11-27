@@ -293,6 +293,14 @@ struct BotRotationState
     std::deque<ObservedCancel> ObservedCancels;
     /// Item 1140: auras applied by the bot's triggered spells; guarded by `ObservedMissLock` too.
     std::deque<ObservedTriggeredAura> ObservedTriggeredAuras;
+    /// Item 1239: direct heals the bot's own spells landed (spell id, target, time); guarded by `ObservedMissLock` too.
+    struct ObservedHeal
+    {
+        uint32 SpellId = 0;
+        ObjectGuid Target;
+        uint32 Ms = 0;
+    };
+    std::deque<ObservedHeal> ObservedHeals;
     std::mutex ObservedMissLock;
 
     /// Forget everything (what `BotRotationMgr::StopBot` did to the per-bot maps).
@@ -318,6 +326,7 @@ struct BotRotationState
         ObservedMisses.clear();
         ObservedCancels.clear();
         ObservedTriggeredAuras.clear();
+        ObservedHeals.clear();
     }
 };
 
@@ -388,6 +397,9 @@ public:
     /// refreshes an aura on \a target; for a bot caster the record lets `VerifyPendingCasts` read a scripted cast
     /// (Renewing Mist 115151 -> 119611) by the aura its triggered spell applied.
     void NoteTriggeredAura(WorldObject* caster, ObjectGuid originalCastId, Unit const* target, uint32 auraSpellId);
+    /// Item 1239: called from `BotAI::NoteHealDone` for a direct heal a bot's own spell landed on any unit; the record lets
+    /// `VerifyPendingCasts` verify an area heal cast on the bot itself (Restoral 388615) when the bot is at full health.
+    void NoteHealLanded(Player* bot, uint32 spellId, Unit const* target);
 
     /// Load (or derive) the persisted rotation override for a bot. Called from
     /// BotMgr::LoginBot before the bot enters the world.
