@@ -1,0 +1,6 @@
+# Item 1235: the Den immunity migration applied through the updater and the eight entries carry -164.
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_26_02_world_den_of_nalorakk_boss_immunities.sql'" == 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (241812,244100,246404,245855,245146,244889,241869,250478) AND CreatureImmunitiesId=-164" == 8
+db world "SELECT GROUP_CONCAT(CONCAT(entry,':',CreatureImmunitiesId) ORDER BY entry) FROM creature_template WHERE entry IN (241812,244100,246404,245855,245146,244889,241869,250478)" ~= "^241812:-164,241869:-164,244100:-164,244889:-164,245146:-164,245855:-164,246404:-164,250478:-164$"
+db world "SELECT MechanicsMask FROM creature_immunities WHERE ID=-164" == 1234599606
+log Server.log "Loaded SpellInfo immunity infos" >= 1
