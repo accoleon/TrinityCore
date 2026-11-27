@@ -2696,8 +2696,8 @@ class spell_monk_mistline : public AuraScript
     }
 };
 
-// 116670 - Vivify (Mist Caller 1266811)
-// "Vivify and Sheilun's Gift trigger a Gust of Mist on yourself." Vivify casts Gust of Mists 191894 on the monk.
+// 116670 - Vivify, 399491 - Sheilun's Gift (Mist Caller 1266811)
+// "Vivify and Sheilun's Gift trigger a Gust of Mist on yourself." Each casts Gust of Mists 191894 on the monk.
 class spell_monk_mist_caller : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override

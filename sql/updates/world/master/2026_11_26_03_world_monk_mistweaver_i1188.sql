@@ -4,7 +4,7 @@
 --   maximum health) and 4 Teachings of the Monastery 202090 stacks on invoke.
 -- Lifecycles 197915 (Vivify / Enveloping Mist / Rising Sun Kick; 197915 / 197916 / 197919 never proc: their DB2 ProcCharges 1 let the first
 --   helpful spell or melee ability consume the passive and the buffs), Rapid Diffusion 388847 (Rising Sun Kick / Enveloping Mist), Pool of Mists
---   173841 (Renewing Mist / Rising Sun Kick charge recovery), Mistline 1280297 (119611), Mist Caller 1266811 (Vivify), Morning Breeze
+--   173841 (Renewing Mist / Rising Sun Kick charge recovery), Mistline 1280297 (119611), Mist Caller 1266811 (Vivify, Sheilun's Gift), Morning Breeze
 --   1277302 (Thunder Focus Tea cast, Rising Sun Kick 185099 damage), Secret Infusion 388491 and Emperor's Elixir 1268807 (Thunder Focus
 --   Tea's consumer; Jadefire Stomp 1248812 / 1248815), Yu'lon's Grace 414131, Dance of Chi-Ji 438439 (101546 / 107270), Dome of Mist
 --   202577 (124682 dispel).
@@ -30,6 +30,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (107428, 'spell_monk_pool_of_mists'),
 (119611, 'spell_monk_mistline'),
 (116670, 'spell_monk_mist_caller'),
+(399491, 'spell_monk_mist_caller'),
 (116680, 'spell_monk_morning_breeze_reset'),
 (185099, 'spell_monk_morning_breeze_damage'),
 (116680, 'spell_monk_secret_infusion'),
