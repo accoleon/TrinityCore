@@ -836,6 +836,18 @@ bool SpellHistory::IsSchoolLocked(SpellSchoolMask schoolMask) const
     return false;
 }
 
+SpellHistory::Duration SpellHistory::GetRemainingSchoolLockout(SpellSchoolMask schoolMask) const
+{
+    TimePoint now = time_point_cast<Duration>(GameTime::GetTime<Clock>());
+    Duration remaining = Duration::zero();
+    for (uint32 i = 0; i < MAX_SPELL_SCHOOL; ++i)
+        if (SpellSchoolMask(1 << i) & schoolMask)
+            if (_schoolLockouts[i] > now)
+                remaining = std::max(remaining, std::chrono::duration_cast<Duration>(_schoolLockouts[i] - now));
+
+    return remaining;
+}
+
 void SpellHistory::ConsumeCharge(uint32 chargeCategoryId)
 {
     if (!sSpellCategoryStore.LookupEntry(chargeCategoryId))

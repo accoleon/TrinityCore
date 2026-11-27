@@ -42,6 +42,7 @@
 #include "Random.h"
 #include "ScriptActions.h"
 #include "SmartAI.h"
+#include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellAuras.h"
 #include "TemporarySummon.h"
@@ -570,7 +571,7 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
             if (e.action.cast.targetsLimit > 0 && targets.size() > e.action.cast.targetsLimit)
                 Trinity::Containers::RandomResize(targets, e.action.cast.targetsLimit);
 
-            bool failedSpellCast = false, successfulSpellCast = false;
+            bool failedSpellCast = false, successfulSpellCast = false, failedOtherThanNotReady = false;
 
             CastSpellExtraArgs args;
             if (e.action.cast.castFlags & SMARTCAST_TRIGGERED)
@@ -616,7 +617,11 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
                 }
 
                 if (spellCastFailed)
+                {
                     failedSpellCast = true;
+                    if (result != SPELL_FAILED_NOT_READY)
+                        failedOtherThanNotReady = true;
+                }
                 else
                     successfulSpellCast = true;
 
@@ -631,6 +636,17 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
             if (failedSpellCast && !successfulSpellCast)
             {
                 RetryLater(e, true);
+                // A school lockout cannot end earlier: wait it out instead of retrying every update
+                if (me && !failedOtherThanNotReady)
+                {
+                    SpellInfo const* castInfo = sSpellMgr->GetSpellInfo(e.action.cast.spell, me->GetMap()->GetDifficultyID());
+                    if (castInfo && !castInfo->HasAttribute(SPELL_ATTR9_IGNORE_SCHOOL_LOCKOUT) && (castInfo->PreventionType & SPELL_PREVENTION_TYPE_SILENCE))
+                    {
+                        int64 lockoutMs = std::chrono::duration_cast<std::chrono::milliseconds>(me->GetSpellHistory()->GetRemainingSchoolLockout(castInfo->GetSchoolMask())).count();
+                        if (lockoutMs > 1)
+                            e.timer = uint32(lockoutMs);
+                    }
+                }
                 // Don't execute linked events
                 return;
             }
