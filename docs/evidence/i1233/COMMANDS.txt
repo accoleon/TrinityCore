@@ -28,3 +28,10 @@ python3 -I docs/evidence/i1179-run3/stall.py <run1 window> 1795812195460        
 ./dev-loop.sh --stack slice-i1233 --force                                   # boot run_id 6, rev. 97a7c1f01136; t0 1795814647372; parties 08-0C entered at +1.5 s
 # same window / cohesion / opener / stall commands with t0 1795814647372 -> *-run2.txt
 python3 -I docs/evidence/i1233/stallgeo.py <window> <stall-runN.txt>       # per stall: refusal rows and 2D / 3D distance to its target
+
+## run 3 (3e0167080c+, pet rules of 77059eb): fresh bots Apollo..Todd (guids 143-167)
+python3 tools/rotation-dsl/compile_dsl.py --write --out /tmp/i1233_all.sql   # native 265, 266, 267 sections -> 2026_11_27_02_characters_bot_rotation_i1233.sql (hash 8D859B40...), check verdict ok
+./dev-loop.sh --stack slice-i1233 --sql ; ./dev-loop.sh --stack slice-i1233 --force   # the seeded host binary 1dfd72ef34da was not the tree build; rebuilt, rev. 3e0167080cc9+
+tools/observe/observe slice-i1233 console "bots create random 1 <class id>"   # class ids: warrior 1 x5, priest 5 x5, rogue 4 x5, hunter 3 x5, warlock 9 x5 (the console takes the numeric class)
+# level 18, chromietime cata, goal none, resume x25; ./stack.sh party slice-i1233 <25 names> --no-wait; t0 1795817234119
+python3 -I docs/evidence/i1179-run1/window.py <live store> <run3 window> 1795817234119 ; cohesion.py / stall.py as run 2 -> cohesion-run3.txt, stall-run3.txt

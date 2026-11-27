@@ -1,0 +1,51 @@
+window stacks/evidence-archive-2026-11-27/docs/evidence/i1233/bots-events-i1233-run3-window.sqlite  first entry 1795817252875  radius 12.0  position age 2000 ms
+== Party-0-00000000000D members Apollo,Nielas,Payton,Isaac,Kaylan entry 1795817252875
+  gather: non-engaged pulls 31 (engaged 8); worst member yd at open median 11.8 max 19.0; over 12 yd 13; member positions unknown 24
+  gather (pull row): gather_worst_yd max 10.8 over 12 0; all_sight false 0 of 31
+  gather failures (s, pull_n, worst yd, all_sight, worst member, blind, Travel.door.cut on Cell Door spawn 224812 by the worst member in the 60 s before): []
+  extra creatures per non-engaged pull: [1, 0, 0, 1, 0, 0, 6, 0, 1, 5, 0, 2, 4, 0, 2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 1, 0, 0, 1, 0] total 29 pulls>0 12
+  Group.pull.add rows by link: {'assist': 4, 'none': 31}; proximity adds (link none): [(4, 'Frantic Geist', 'none', 15.1, 12.1), (7, 'Frantic Geist', 'none', 12.1, 28.5), (7, 'Frantic Geist', 'none', 14.7, 28.6), (7, 'Frantic Geist', 'none', 14.5, 29.3), (7, 'Frantic Geist', 'none', 13.5, 26.8), (7, 'Frantic Geist', 'none', 14.0, 29.8), (8, 'Mindless Horror', 'none', 19.7, 17.9), (8, 'Haunted Servitor', 'none', 18.9, 15.9), (8, 'Haunted Servitor', 'none', 19.8, 19.6), (10, 'Haunted Servitor', 'none', 30.6, 17.0), (12, 'Frantic Geist', 'none', 16.7, 15.8), (12, 'Frantic Geist', 'none', 15.6, 14.7), (12, 'Frantic Geist', 'none', 16.2, 15.1), (12, 'Frantic Geist', 'none', 15.3, 14.2), (12, 'Frantic Geist', 'none', 17.3, 16.3), (14, 'Shadowy Attendant', 'none', 12.2, 15.4), (14, 'Baron Silverlaine', 'none', 50.7, 19.7), (16, 'Haunted Servitor', 'none', 13.2, 37.9), (16, 'Wailing Guardsman', 'none', 12.8, 40.5), (16, 'Shadowy Attendant', 'none', 13.3, 37.7), (17, 'Spitebone Skeleton', 'none', 13.7, 16.1), (19, 'Tormented Officer', 'none', 10.2, 4.1), (19, 'Tormented Officer', 'none', 8.1, 3.0), (27, 'Frantic Geist', 'none', 31.5, 9.8), (27, 'Frantic Geist', 'none', 30.2, 10.6), (32, 'Spitebone Guardian', 'none', 18.9, 22.8), (33, 'Dark Creeper', 'none', 10.3, 33.4), (33, 'Dark Creeper', 'none', 10.5, 32.2), (33, 'Dark Creeper', 'none', 11.1, 35.0), (33, 'Dark Creeper', 'none', 11.7, 34.4), (37, 'Pustulant Monstrosity', 'none', 33.8, 17.4)]
+  baron: first damage 533.4 s, step 7 entered 714.0 s, before step 7: True, pull at that time ('walk_clear', 47231)
+  wipes detected 0; run end ended_by finished deaths 0 pulls 39 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': 4.3, 'Baron Silverlaine': 10.4, 'Commander Springvale': 15.4, 'Lord Walden': 24.9, 'Lord Godfrey': 33.6}
+== Party-0-00000000000E members Austen,Duncan,Dallin,Galan,Warren entry 1795817252875
+  gather: non-engaged pulls 22 (engaged 3); worst member yd at open median 12.649999999999999 max 16.8; over 12 yd 12; member positions unknown 26
+  gather (pull row): gather_worst_yd max 11.7 over 12 0; all_sight false 0 of 22
+  gather failures (s, pull_n, worst yd, all_sight, worst member, blind, Travel.door.cut on Cell Door spawn 224812 by the worst member in the 60 s before): []
+  extra creatures per non-engaged pull: [1, 4, 0, 1, 0, 0, 7, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0] total 16 pulls>0 6
+  Group.pull.add rows by link: {'assist': 2, 'none': 15}; proximity adds (link none): [(2, 'Frantic Geist', 'none', 16.0, 13.9), (2, 'Corpse Eater', 'none', 20.7, 18.6), (2, 'Frantic Geist', 'none', 19.8, 16.5), (2, 'Frantic Geist', 'none', 26.2, 23.2), (7, 'Mindless Horror', 'none', 15.6, 17.2), (8, 'Haunted Servitor', 'none', 15.8, 10.6), (8, 'Frantic Geist', 'none', 14.3, 15.3), (8, 'Frantic Geist', 'none', 15.3, 16.7), (8, 'Frantic Geist', 'none', 15.7, 16.9), (8, 'Frantic Geist', 'none', 13.6, 15.1), (8, 'Frantic Geist', 'none', 15.8, 16.9), (9, 'Haunted Servitor', 'none', 15.3, 14.2), (15, 'Shadowy Attendant', 'none', 20.0, 14.9), (20, 'Tormented Officer', 'none', 16.4, 4.1), (20, 'Tormented Officer', 'none', 14.1, 3.0)]
+  baron: first damage 706.9 s, step 7 entered 690.6 s, before step 7: False, pull at that time ('walk_clear', 3887)
+  wipes detected 0; run end ended_by None deaths None pulls None wipes None
+  boss kills (min from entry): {'Baron Ashbury': 4.5, 'Baron Silverlaine': 13.2, 'Commander Springvale': 16.8, 'Lord Walden': None, 'Lord Godfrey': None}
+== Party-0-00000000000F members Jed,Jonathan,Harold,Justus,Kalvin entry 1795817252875
+  gather: non-engaged pulls 30 (engaged 4); worst member yd at open median 12.350000000000001 max 19.3; over 12 yd 16; member positions unknown 15
+  gather (pull row): gather_worst_yd max 11.8 over 12 0; all_sight false 0 of 30
+  gather failures (s, pull_n, worst yd, all_sight, worst member, blind, Travel.door.cut on Cell Door spawn 224812 by the worst member in the 60 s before): []
+  extra creatures per non-engaged pull: [1, 0, 1, 0, 0, 0, 1, 0, 5, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0] total 14 pulls>0 8
+  Group.pull.add rows by link: {'assist': 1, 'none': 15}; proximity adds (link none): [(3, 'Frantic Geist', 'none', 14.7, 11.4), (7, 'Haunted Servitor', 'none', 33.7, 16.7), (9, 'Frantic Geist', 'none', 12.7, 14.9), (9, 'Frantic Geist', 'none', 12.3, 14.5), (9, 'Frantic Geist', 'none', 12.0, 14.2), (9, 'Frantic Geist', 'none', 11.2, 13.3), (9, 'Frantic Geist', 'none', 13.3, 15.5), (11, 'Haunted Servitor', 'none', 15.7, 5.7), (11, 'Haunted Servitor', 'none', 11.8, 1.7), (16, 'Tormented Officer', 'none', 15.4, 4.1), (16, 'Tormented Officer', 'none', 13.2, 3.0), (28, 'Dark Creeper', 'none', 3.4, 34.4), (28, 'Dark Creeper', 'none', 3.0, 33.1), (28, 'Dark Creeper', 'none', 4.5, 35.5), (28, 'Dark Creeper', 'none', 4.8, 35.3)]
+  baron: first damage 566.4 s, step 7 entered 566.4 s, before step 7: False, pull at that time ('walk_clear', 3887)
+  wipes detected 0; run end ended_by finished deaths 0 pulls 34 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': 4.4, 'Baron Silverlaine': 11.1, 'Commander Springvale': 14.9, 'Lord Walden': 24.1, 'Lord Godfrey': 29.8}
+== Party-0-000000000010 members Guillaume,Filmore,Saidin,Iridian,Gage entry 1795817252875
+  gather: non-engaged pulls 32 (engaged 4); worst member yd at open median 12.5 max 18.1; over 12 yd 18; member positions unknown 10
+  gather (pull row): gather_worst_yd max 11.6 over 12 0; all_sight false 0 of 32
+  gather failures (s, pull_n, worst yd, all_sight, worst member, blind, Travel.door.cut on Cell Door spawn 224812 by the worst member in the 60 s before): []
+  extra creatures per non-engaged pull: [1, 0, 0, 0, 0, 0, 5, 1, 0, 5, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0] total 16 pulls>0 7
+  Group.pull.add rows by link: {'assist': 3, 'none': 19}; proximity adds (link none): [(7, 'Mindless Horror', 'none', 16.4, 13.7), (8, 'Haunted Servitor', 'none', 15.2, 18.4), (8, 'Frantic Geist', 'none', 9.3, 11.2), (8, 'Frantic Geist', 'none', 9.3, 10.9), (8, 'Frantic Geist', 'none', 7.9, 10.1), (8, 'Frantic Geist', 'none', 9.1, 10.4), (10, 'Haunted Servitor', 'none', 15.4, 18.1), (12, 'Frantic Geist', 'none', 13.1, 13.3), (12, 'Frantic Geist', 'none', 12.3, 12.5), (12, 'Frantic Geist', 'none', 12.1, 12.7), (12, 'Frantic Geist', 'none', 11.3, 11.6), (12, 'Frantic Geist', 'none', 13.4, 13.9), (19, 'Tormented Officer', 'none', 15.7, 4.1), (19, 'Tormented Officer', 'none', 13.5, 3.0), (29, 'Spitebone Guardian', 'none', 17.8, 18.9), (30, 'Dark Creeper', 'none', 11.1, 34.4), (30, 'Dark Creeper', 'none', 11.2, 33.2), (30, 'Dark Creeper', 'none', 11.7, 35.6), (30, 'Dark Creeper', 'none', 12.3, 35.2)]
+  baron: first damage 512.6 s, step 7 entered 488.1 s, before step 7: False, pull at that time ('walk_clear', 3887)
+  wipes detected 0; run end ended_by finished deaths 1 pulls 36 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': 3.6, 'Baron Silverlaine': 9.6, 'Commander Springvale': 12.7, 'Lord Walden': 21.1, 'Lord Godfrey': 26.0}
+== Party-0-000000000011 members Cedric,Fletcher,Sage,Everard,Todd entry 1795817252878
+  gather: non-engaged pulls 32 (engaged 5); worst member yd at open median 12.399999999999999 max 17.6; over 12 yd 16; member positions unknown 15
+  gather (pull row): gather_worst_yd max 11.9 over 12 0; all_sight false 0 of 32
+  gather failures (s, pull_n, worst yd, all_sight, worst member, blind, Travel.door.cut on Cell Door spawn 224812 by the worst member in the 60 s before): []
+  extra creatures per non-engaged pull: [3, 0, 0, 0, 0, 2, 0, 0, 5, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 5, 0, 1, 0, 0, 0, 0, 0, 0, 0] total 18 pulls>0 6
+  Group.pull.add rows by link: {'none': 10, 'assist': 7}; proximity adds (link none): [(1, 'Frantic Geist', 'none', 5.6, 11.0), (2, 'Corpse Eater', 'none', 11.7, 10.1), (8, 'Haunted Servitor', 'none', 27.0, 12.2), (12, 'Frantic Geist', 'none', 13.2, 13.3), (12, 'Frantic Geist', 'none', 12.7, 12.7), (12, 'Frantic Geist', 'none', 12.5, 12.8), (12, 'Frantic Geist', 'none', 11.7, 11.8), (12, 'Frantic Geist', 'none', 13.7, 13.9), (19, 'Tormented Officer', 'none', 14.3, 3.0), (19, 'Tormented Officer', 'none', 24.4, 15.8)]
+  baron: first damage 589.2 s, step 7 entered 572.4 s, before step 7: False, pull at that time ('walk_clear', 3887)
+  wipes detected 0; run end ended_by finished deaths 0 pulls 37 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': 4.4, 'Baron Silverlaine': 11.1, 'Commander Springvale': 15.2, 'Lord Walden': 25.3, 'Lord Godfrey': 30.4}
+== pooled
+  non-engaged pulls 147; worst member yd median 12.3 max 19.3; pulls over 12 yd 75
+  pull-row gather over radius 0, pull-row all_sight false 0
+  extra creatures total 93 in 39 pulls; Group.pull.add link=none 90
+  parties engaging Baron Silverlaine before step 7: 1 of 5; wipes 0
