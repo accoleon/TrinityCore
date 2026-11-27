@@ -1,0 +1,56 @@
+# item 1189: tools/observe/observe slice-i1189 check docs/evidence/i1189/acceptance.check (log lines: the current Server.log, which starts at the
+# window's boot; regexes are POSIX extended). Numbers in the lines are checked against the DB2 rows named in each comment.
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_27_01_world_monk_mistweaver_i1189.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_11_27_01_characters_bot_rotation_i1189.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (443028, 443039, 443038, 443591, 443294, 1262667, 443421, 443087, 460127, 457917, 322118, 325197, 443112, 443113, 443571, 1260511, 1260680, 1260565, 1260617, 185099) AND ScriptName IN ('spell_monk_celestial_conduit', 'spell_monk_celestial_conduit_tick', 'spell_monk_unity_within', 'spell_monk_heart_of_the_jade_serpent', 'spell_monk_heart_of_the_jade_serpent_buff', 'spell_monk_courage_of_the_white_tiger', 'spell_monk_courage_of_the_white_tiger_claw', 'spell_monk_courage_of_the_white_tiger_invoke', 'spell_monk_strength_of_the_black_ox', 'spell_monk_strength_of_the_black_ox_absorb', 'spell_monk_inner_compass', 'spell_monk_spiritfont_proc', 'spell_monk_spiritfont_buff', 'spell_monk_spiritfont_soothing_mist', 'spell_monk_rising_sun_kick_modifiers')" == 20
+db world "SELECT COUNT(*) FROM spell_proc WHERE (SpellId=1260680 AND SpellFamilyMask0=0x80000000 AND SpellFamilyMask1=0x200000) OR (SpellId=443112 AND SpellFamilyMask2=0x8000 AND Charges=1)" == 2
+log "ERROR.*spell_monk_(celestial_conduit|unity_within|heart_of_the_jade_serpent|courage_of_the_white_tiger|strength_of_the_black_ox|inner_compass|spiritfont|rising_sun_kick_modifiers|teachings_of_the_monastery)" == 0
+# (1) Celestial Conduit 443028: 4000 ms (SpellDuration 35), EFFECT_2 5 targets, EFFECT_5 20 yd; 1 s ticks of 443039 / 443038
+log "MonkMistweaver: Celestial Conduit 443028 of Mwheal[a-z]+: channel [0-9]+ ms, up to 5 injured allies within 20 yd" > 0
+log "MonkMistweaver: Celestial Conduit 443028 of Mwheal[a-z]+ tick: heal 443039 on [1-5] target\(s\)" > 0
+log "MonkMistweaver: Celestial Conduit 443028 of Mwheal[a-z]+ tick: heal 443039 on ([6-9]|[1-9][0-9]+) target" == 0
+log "MonkMistweaver: Celestial Conduit 443028 of Mwheal[a-z]+ tick: damage 443038 on [1-9][0-9]* target" > 0
+# Path of the Falling Star 1273154: EFFECT_0 +100 single target, EFFECT_1 -20 per extra target
+log "tick: (heal|damage) 4430(39|38) on 1 target\(s\) .*Path of the Falling Star 1273154 \+100%" > 0
+log "tick: (heal|damage) 4430(39|38) on 2 target\(s\) .*Path of the Falling Star 1273154 \+([0-79][0-9]?|8[1-9])%" == 0
+# Jade Sanctuary 443059: EFFECT_0 -15 damage taken (443028 EFFECT_1), EFFECT_1 +10 heal (443028 EFFECT_3); linger 448508 8000 ms (SpellDuration 31), -15
+log "Jade Sanctuary 443059 known: damage taken -15%, heal 10% of maximum health" > 0
+log "MonkMistweaver: Jade Sanctuary 443059 of Mwheal[a-z]+: Celestial Conduit ended \(mode [0-9]+\), linger 448508 applied for 8000 ms, damage taken -15%" > 0
+# (2) Unity Within 443589: override 443592 (aura 332, 443028 -> 443591), 443591 EFFECT_0 200, auto-cast at the end
+log "MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: override 443592 applied" > 0
+log "MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: auto-cast 443591 at Celestial Conduit's end" > 0
+log "MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: 443591 calls the August Celestials at 200%" > 0
+log "Xuen's claw 457917 at 200% hits" > 0
+# (3) Heart of the Jade Serpent 443294 EFFECT_0 8000 on Thunder Focus Tea; 443421 EFFECT_1 +75 recovery, EFFECT_7 +10 haste (Flowing Wisdom 1262672)
+log "MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a-z]+ by 443294 116680: 443421 applied for 8000 ms, cooldown recovery \+75%, haste \+10%" > 0
+# Yu'lon's Avatar 1262667 EFFECT_0 4000 on Vivify 116670 / Sheilun's Gift 399491
+log "MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a-z]+ by Yu'lon's Avatar 1262667 (116670|399491): 443421 applied for 4000 ms" > 0
+# (4) Courage of the White Tiger 443087: Xuen's claw 457917, the ally heal at EFFECT_1 100% of the damage; 460127 (SpellDuration 9 = 30000 ms) on invoke
+log "MonkMistweaver: Courage of the White Tiger 443087 of Mwheal[a-z]+: Xuen's claw 457917 at 100% hits [A-Za-z' ,-]+ for [1-9][0-9]*, heals [A-Za-z]+ for [1-9][0-9]* \(100% of the damage" > 0
+log "MonkMistweaver: Courage of the White Tiger 443087 of Mwheal[a-z]+: invoke (322118|325197) grants 460127 applied for 30000 ms" > 0
+# Strength of the Black Ox 443112: EFFECT_0 -50 cast time, 30000 ms (SpellDuration 9); 443113 EFFECT_2 5 allies; Stampede of the Ancients 1262756 EFFECT_1 +400
+log "MonkMistweaver: Strength of the Black Ox 443110 of Mwheal[a-z]+ after Xuen's assist .*: 443112 applied for 30000 ms, next Enveloping Mist cast time -50%" > 0
+log "MonkMistweaver: Strength of the Black Ox 443110 of Mwheal[a-z]+: 443112 consumed by Enveloping Mist 124682 on [A-Za-z]+: 443113 on [1-5] of 5 allies, absorb [0-9]+ each, primary [0-9]+ -> [0-9]+ \(Stampede of the Ancients 1262756 \+400%\)" > 0
+log "443113 on ([6-9]|[1-9][0-9]+) of 5 allies" == 0
+log "443112 consumed by a non-Enveloping-Mist spell" == 0
+# (5) Inner Compass 443571: EFFECT_0 period 8000; each alignment +2 (443572 / 443575 / 443574 / 443576 EFFECT_0 2)
+log "Inner Compass 443571 of Mwheal[a-z]+ \(8 s tick\): alignment 443572 applied \+2%" > 0
+log "Inner Compass 443571 of Mwheal[a-z]+ \(8 s tick\): alignment 443575 applied \+2%" > 0
+log "Inner Compass 443571 of Mwheal[a-z]+ \(8 s tick\): alignment 443574 applied \+2%" > 0
+log "Inner Compass 443571 of Mwheal[a-z]+ \(8 s tick\): alignment 443576 applied \+2%" > 0
+# Chi-Ji's Swiftness 443566 -> 443569 EFFECT_0 +15, 3000 ms (SpellDuration 27)
+log "MonkMistweaver: Chi-Ji's Swiftness 443566 of Mwheal[a-z]+ after [A-Za-z']+'s assist: 443569 applied speed \+15% for 3000 ms" > 0
+# (6) Xuen's Guidance 442687 EFFECT_0 15
+log "MonkMistweaver: Xuen's Guidance 442687 of Mwheal[a-z]+: 15% refund roll won" > 0
+# (7) Spiritfont 1260511 (Rising Sun Kick 107428 / Vivify 116670) and 1260680 (Thunder Focus Tea 116680 only)
+log "MonkMistweaver: Spiritfont 1260511 of Mwheal[a-z]+: proc from (107428|116670) activates 1260565" > 0
+log "MonkMistweaver: Spiritfont 1260680 of Mwheal[a-z]+: proc from 116680 activates 1260565" > 0
+log "MonkMistweaver: Spiritfont 1260680 of Mwheal[a-z]+: proc from ([0-9]{1,5}|[0-9]{7,}|[02-9][0-9]{5}|1[02-9][0-9]{4}|11[0-57-9][0-9]{3}|116[0-57-9][0-9]{2}|1166[0-79][0-9]|11668[1-9]) " == 0
+# 1260565 EFFECT_2 -50 cast time; 1260670 8000 ms (SpellDuration 31); 1260511 EFFECT_0 20%, EFFECT_1 5 allies
+log "MonkMistweaver: Spiritfont 1260511 of Mwheal[a-z]+: 1260565 next Enveloping Mist cast time -50%, 1260670 applied for 8000 ms, Soothing Mist 1260617 at 20% on [1-5] of 5 wanted" > 0
+log "Soothing Mist 1260617 at 20% on ([6-9]|[1-9][0-9]+) of" == 0
+log "MonkMistweaver: Spiritfont 1260511 of Mwheal[a-z]+: 1260565 consumed by Enveloping Mist 124682" > 0
+# 1260680 EFFECT_0 30% of a Chi Cocoon 1260681 (EFFECT_1 36% of maximum health)
+log "MonkMistweaver: Spiritfont 1260680 of Mwheal[a-z]+: Chi Cocoon 1260681 at 30% \(36% of [0-9]+ maximum health = [1-9][0-9]*\) on [1-5] of" > 0
+# (8) Yu'lon's Knowledge 443625 EFFECT_0 +15, Spiritfont 1260677 EFFECT_1 +10 on Rising Sun Kick 185099 (class mask word 1 0x80), applied by the core
+log "MonkMistweaver: Yu'lon's Knowledge 443625 of Mwheal[a-z]+: Rising Sun Kick 185099 on .* damage modifier x1\.[1-9][0-9]+ \(443625 \+15%, Spiritfont 1260677 \+10%" > 0

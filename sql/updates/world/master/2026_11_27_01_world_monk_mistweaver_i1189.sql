@@ -36,7 +36,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 
 -- Spiritfont 1260680 (proc trigger 1260565, DB2 ProcTypeMask2 0x4 = any successful cast): only Thunder Focus Tea 116680 (class mask
 -- word 0 0x80000000, word 1 0x200000) activates it, at the cast phase.
-DELETE FROM `spell_proc` WHERE `SpellId` = 1260680;
+-- Strength of the Black Ox 443112 (an add-percent-modifier aura, which gets no proc entry from its DB2 ProcTypeMask 0x4010 alone): its one
+-- charge goes to the Enveloping Mist 124682 cast (class mask word 2 0x8000) that used its cast-time modifier.
+DELETE FROM `spell_proc` WHERE `SpellId` IN (1260680, 443112);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellFamilyMask3`,
     `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(1260680, 0, 53, 0x80000000, 0x200000, 0, 0, 0, 0x4, 7, 1, 0, 0, 0, 0, 0, 0, 0);
+(1260680, 0, 53, 0x80000000, 0x200000, 0, 0, 0, 0x4, 7, 1, 0, 0, 0, 0, 0, 0, 0),
+(443112, 0, 53, 0, 0, 0x8000, 0, 0x4000, 0, 7, 1, 0, 0x8, 0, 0, 0, 0, 1);
