@@ -1,0 +1,64 @@
+(1) Invoke Chi-Ji 325197
+  invokes per healer: Mmheaa=2, Mmheab=2, Mmheac=2, Mmhead=2, Mmheae=1
+  343818 applied / ms: applied 12000=9
+  gust procs per kick spell: 100784=2, 185099=4
+  gusts per proc: 3=6
+  allies per proc / wanted: 2/2=6
+  343819 heal lines: 18, amounts min/median/max: 1103/1247/1493
+(2) Celestial Harmony 343655
+  cocoons applied / wanted: 5/5=9
+  absorb percent: 12=9
+  absorb == pct x max health: True
+  202090 stacks after invoke: 4=9
+(3) Lifecycles 197915
+  buff applied by spell: 107428->197916=4, 116670->197919=29, 124682->197916=28
+  buff consumed by spell: 197916 by 116670=18, 197919 by 107428=1, 197919 by 124682=8
+  Mana Tea stacks granted: 1=27
+(4) Rapid Diffusion 388847
+  applications per spell: 107428=20, 124682=152
+  duration set / aura read back: 6000/6000=172
+(5) Pool of Mists 173841
+  casts per spell: 107428=20, 115151=23
+  with a charge recovering (before - after ms): 107428: 1000=11, 115151: 1000=4, 115151: 360=1, 115151: 362=2, 115151: 363=1, 115151: 364=1, 115151: 613=1
+  own max charges after the cast (115151 -> 3 with the third charge): 107428: 1=20, 115151: 3=23
+(6) Mistline 1280297
+  bonus percent: 500=4851
+  lines 4851; after == before x 6 (+500%, 4 decimals): 4851
+  carriers on the line: 1=2444, 2=1682, 3=503, 4=156, 5=66
+(7) Mist Caller 1266811
+  191894 on self per healer: Mmheaa=29, Mmheab=33, Mmheac=25, Mmhead=27, Mmheae=24
+(8) Morning Breeze 1277302 / Thunder Focus Tea
+  resets (before -> after): 0/1 recovering -> 1/1 0 ms=5, 1/1 ready -> 1/1 0 ms=8
+  185099 Mastery bonus percent: 19.0=20
+  TFT Rising Sun Kick recovery before - after (ms): 9000=8
+  TFT consumed by: 107428=8, 115151=8, 124682=10
+(9) Secret Infusion 388491
+  consumer -> stat +%: 107428->388500 +8=8, 115151->388497 +8=8, 124682->388498 +8=10
+(10) Emperor's Elixir 1268807
+  Soothing Mist (result, channel aura): 0 absent=10
+  Soothing Mist 500 ms later (aura, channeling): present 115175=10
+  Jadefire Stomp 1248812 (result): 0=8
+  1248815 hits: 18
+  Ancient Teachings share for 1248815: 20=18
+(11) Yu'lon's Grace 414131
+  step in % of maximum health: 1.0=59
+  largest share per monk (%): Mmheaa=6.0, Mmheab=6.0, Mmheac=8.0, Mmhead=4.0, Mmheae=6.0, Mmtbma=10.0
+(12) Dance of Chi-Ji 438439
+  438443 consumed per healer: Mmheaa=1, Mmheab=1
+  pulses at bonus: 400=8
+(13) Dome of Mist 202577
+  205655 lines: 0
+(14) bots-events
+  cast_verified 325197: Mmheaa=2, Mmheab=2, Mmheac=2, Mmhead=2, Mmheae=1
+  cast_verified 388615: none
+  cast_verified 116680: Mmheaa=3, Mmheab=2, Mmheac=2, Mmhead=3, Mmheae=3
+  cast_verified 124682: Mmheaa=29, Mmheab=30, Mmheac=29, Mmhead=32, Mmheae=32
+  cast_verified 116670: Mmheaa=29, Mmheab=33, Mmheac=25, Mmhead=27, Mmheae=24
+  Group wipe rows: 0
+  death rows: 0
+(15) aura samples
+  Mmheaa: 115867 max stacks 6 max e0 12, 202090 max stacks 4 max e0 4, 414143 max stacks 1 max e0 1932
+  Mmheab: 115867 max stacks 5 max e0 10, 414143 max stacks 1 max e0 1288
+  Mmheac: 115867 max stacks 2 max e0 4, 202090 max stacks 1 max e0 1, 414143 max stacks 1 max e0 1610
+  Mmhead: 115867 max stacks 1 max e0 2, 414143 max stacks 1 max e0 1288
+  Mmheae: 115867 max stacks 1 max e0 2, 414143 max stacks 1 max e0 1932

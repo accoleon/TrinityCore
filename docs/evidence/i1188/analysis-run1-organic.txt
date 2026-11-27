@@ -1,0 +1,64 @@
+(1) Invoke Chi-Ji 325197
+  invokes per healer: none
+  343818 applied / ms: none
+  gust procs per kick spell: none
+  gusts per proc: none
+  allies per proc / wanted: none
+  343819 heal lines: 0, amounts min/median/max: -
+(2) Celestial Harmony 343655
+  cocoons applied / wanted: none
+  absorb percent: none
+  absorb == pct x max health: -
+  202090 stacks after invoke: none
+(3) Lifecycles 197915
+  buff applied by spell: 107428->197916=4
+  buff consumed by spell: none
+  Mana Tea stacks granted: none
+(4) Rapid Diffusion 388847
+  applications per spell: 107428=21
+  duration set / aura read back: 6000/6000=21
+(5) Pool of Mists 173841
+  casts per spell: 107428=21, 115151=24
+  with a charge recovering (before - after ms): 107428: 1000=12, 115151: 1000=11
+  own max charges after the cast (115151 -> 3 with the third charge): 107428: 1=21, 115151: 3=24
+(6) Mistline 1280297
+  bonus percent: none
+  lines 0; after == before x 6 (+500%, 4 decimals): 0
+  carriers on the line: none
+(7) Mist Caller 1266811
+  191894 on self per healer: none
+(8) Morning Breeze 1277302 / Thunder Focus Tea
+  resets (before -> after): none
+  185099 Mastery bonus percent: 19.0=21
+  TFT Rising Sun Kick recovery before - after (ms): none
+  TFT consumed by: none
+(9) Secret Infusion 388491
+  consumer -> stat +%: none
+(10) Emperor's Elixir 1268807
+  Soothing Mist (result, channel aura): none
+  Soothing Mist 500 ms later (aura, channeling): none
+  Jadefire Stomp 1248812 (result): none
+  1248815 hits: 0
+  Ancient Teachings share for 1248815: none
+(11) Yu'lon's Grace 414131
+  step in % of maximum health: 0.9=1, 1.0=50, 1.1=2
+  largest share per monk (%): Mmheaa=6.0, Mmheab=6.0, Mmheac=3.0, Mmhead=4.0, Mmheae=6.0, Mmtbma=10.0
+(12) Dance of Chi-Ji 438439
+  438443 consumed per healer: Mmheaa=3, Mmheab=1, Mmheac=1, Mmhead=2, Mmheae=1
+  pulses at bonus: 400=32
+(13) Dome of Mist 202577
+  205655 lines: 0
+(14) bots-events
+  cast_verified 325197: none
+  cast_verified 388615: none
+  cast_verified 116680: none
+  cast_verified 124682: none
+  cast_verified 116670: none
+  Group wipe rows: 0
+  death rows: 0
+(15) aura samples
+  Mmheaa: 115867 max stacks 3 max e0 6, 202090 max stacks 2 max e0 2, 414143 max stacks 1 max e0 1942, 438443 max stacks 1 max e0 0
+  Mmheab: 115867 max stacks 2 max e0 4, 202090 max stacks 3 max e0 3, 414143 max stacks 1 max e0 1942, 438443 max stacks 1 max e0 0
+  Mmheac: 115867 max stacks 1 max e0 2, 202090 max stacks 2 max e0 2, 414143 max stacks 1 max e0 976, 438443 max stacks 1 max e0 0
+  Mmhead: 115867 max stacks 1 max e0 2, 202090 max stacks 2 max e0 2, 414143 max stacks 1 max e0 1298, 438443 max stacks 1 max e0 0
+  Mmheae: 115867 max stacks 2 max e0 4, 202090 max stacks 1 max e0 1, 414143 max stacks 1 max e0 1942, 438443 max stacks 1 max e0 0
