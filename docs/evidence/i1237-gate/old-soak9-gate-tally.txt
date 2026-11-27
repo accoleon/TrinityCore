@@ -1,0 +1,6 @@
+instance | tank | gate done | gate failed | gate.use gave_up | regroup gave_up (hold:straggler) | holds past 60 s without gave_up | sight rows
+1 | Cotanka | 6/6 at 642s | - | - | - | - | 0
+2 | Cotankb | 6/6 at 636s | - | - | - | - | 0
+3 | Cotankc | 6/6 at 639s | - | - | - | - | 0
+4 | Cotankd | None | timeout value 5 | stalled spawn 11000479 33.0yd; stalled spawn 11000492 202.1yd | pull:Codpsa 6yd | pull 505s to its gave_up | 0
+5 | Cotanke | 6/6 at 652s | - | - | - | - | 0
