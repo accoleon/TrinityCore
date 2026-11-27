@@ -55,6 +55,10 @@ when knows(325197) and knows(388023) and ready(325197) and in_combat and victim 
 when knows(116670) and ready(116670) and target_projected_hp_pct <= 49 -> cast 116670 party_member
 # Thunder Focus Tea when a member is below 80 percent; the next row spends it on the instant Enveloping Mist.
 when knows(116680) and ready(116680) and in_combat and not has_aura(116680) and any(party_members, hp_pct <= 80) -> cast 116680 self
+# Item 1188: with Emperor's Elixir 1268807 the empowered Rising Sun Kick releases a Jadefire Stomp that heals through Ancient Teachings
+# (and Morning Breeze 1277302 resets its cooldown on the Thunder Focus Tea cast): Thunder Focus Tea goes on Rising Sun Kick while nobody is
+# at or below 50 percent, else on the instant Enveloping Mist below.
+when knows(1268807) and knows(107428) and ready(107428) and has_aura(116680) and victim and in_combat and not any(party_members, hp_pct <= 50) -> cast 107428 victim
 when knows(124682) and ready(124682) and has_aura(116680) and target_projected_hp_pct < 85 -> cast 124682 party_member
 # Thunder Focus Tea up and nobody hurt: spend it on Renewing Mist (duration +10 s) on the tank.
 when knows(115151) and ready(115151) and has_aura(116680) and group_tank -> cast 115151 group_tank
