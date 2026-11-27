@@ -228,3 +228,78 @@ aura 744: absent
 aura 3436: absent
 2026-11-27T23:46:03Z bots aura Rheal 744
 aura 744: absent
+## restart with heal_landed verifier (commit 6e3d8b505c); error baseline Server.log ERROR count 309
+## window 6
+2026-11-27T23:48:54Z bots enemycast Rtank 1284 0 8
+enemycast Rtank entry 1284 spell 0 at 8.0 yd: result 0 | Rtank hp 38883/38883 mana 28805/28805 holypower 0
+2026-11-27T23:49:02Z bots aura Rdpsa 744 add
+aura 744 effects 0=22
+2026-11-27T23:49:03Z bots aura Rdpsc 744 add
+aura 744 effects 0=22
+2026-11-27T23:49:05Z bots aura Rheal 744 add
+aura 744 effects 0=22
+2026-11-27T23:49:06Z bots aura Rdpsb 3436 add
+aura 3436 effects 0=5 1=-5 2=1
+2026-11-27T23:49:07Z bots aura Rtank 3436 add
+aura 3436 effects 0=5 1=-5 2=1
+## BEFORE
+2026-11-27T23:49:08Z bots aura Rdpsa 744
+aura 744 Poison: present stacks 1 remaining 8944ms caster Rdpsa
+aura 744 effects 0=22
+2026-11-27T23:49:09Z bots aura Rdpsc 744
+aura 744 Poison: present stacks 1 remaining 8945ms caster Rdpsc
+aura 744 effects 0=22
+2026-11-27T23:49:11Z bots aura Rheal 744
+aura 744 Poison: present stacks 1 remaining 8942ms caster Rheal
+aura 744 effects 0=22
+2026-11-27T23:49:12Z bots aura Rdpsb 3436
+aura 3436 Wandering Plague: present stacks 1 remaining 23937ms caster Rdpsb
+aura 3436 effects 0=5 1=-5 2=1
+2026-11-27T23:49:13Z bots hurt Rdpsa 20 4
+hurt Rdpsa 20.0%/s for 4 s: Rdpsa hp 24138/26819 mana 28805/28805 holypower 0
+2026-11-27T23:49:14Z bots hurt Rdpsb 20 4
+hurt Rdpsb 20.0%/s for 4 s: Rdpsb hp 28071/31190 mana 28805/28805 holypower 0
+2026-11-27T23:49:15Z bots hurt Rdpsc 20 4
+hurt Rdpsc 20.0%/s for 4 s: Rdpsc hp 27878/30975 mana 0/0 holypower 0
+2026-11-27T23:49:17Z bots hurt Rtank 20 4
+hurt Rtank 20.0%/s for 4 s: Rtank hp 28342/36933 mana 28805/28805 holypower 0
+## AFTER
+2026-11-27T23:49:21Z bots aura Rdpsa 744
+aura 744: absent
+2026-11-27T23:49:22Z bots aura Rdpsc 744
+aura 744: absent
+2026-11-27T23:49:23Z bots aura Rheal 744
+aura 744: absent
+2026-11-27T23:49:25Z bots aura Rdpsb 3436
+aura 3436: absent
+2026-11-27T23:49:26Z bots aura Rtank 3436
+aura 3436: absent
+## window 7 (poison applied after the hurts, just before the cast)
+2026-11-27T23:52:10Z bots enemycast Rtank 1284 0 8
+enemycast Rtank entry 1284 spell 0 at 8.0 yd: result 0 | Rtank hp 38883/38883 mana 28805/28805 holypower 0
+2026-11-27T23:52:18Z bots hurt Rdpsa 20 4
+hurt Rdpsa 20.0%/s for 4 s: Rdpsa hp 24138/26819 mana 28805/28805 holypower 0
+2026-11-27T23:52:20Z bots hurt Rdpsb 20 4
+hurt Rdpsb 20.0%/s for 4 s: Rdpsb hp 29546/32828 mana 28805/28805 holypower 0
+2026-11-27T23:52:21Z bots hurt Rdpsc 20 4
+hurt Rdpsc 20.0%/s for 4 s: Rdpsc hp 27878/30975 mana 0/0 holypower 0
+2026-11-27T23:52:22Z bots hurt Rtank 20 4
+hurt Rtank 20.0%/s for 4 s: Rtank hp 30799/38883 mana 28805/28805 holypower 0
+2026-11-27T23:52:23Z bots aura Rdpsa 744 add
+aura 744 effects 0=22
+2026-11-27T23:52:24Z bots aura Rdpsc 744 add
+aura 744 effects 0=22
+2026-11-27T23:52:26Z bots aura Rheal 744 add
+aura 744 effects 0=22
+## BEFORE
+2026-11-27T23:52:27Z bots aura Rheal 744
+aura 744 Poison: present stacks 1 remaining 13792ms caster Rheal
+aura 744 effects 0=22
+## AFTER
+2026-11-27T23:52:28Z bots aura Rdpsa 744
+aura 744: absent
+2026-11-27T23:52:29Z bots aura Rdpsc 744
+aura 744: absent
+2026-11-27T23:52:30Z bots aura Rheal 744
+aura 744 Poison: present stacks 1 remaining 10160ms caster Rheal
+aura 744 effects 0=22
