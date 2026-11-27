@@ -1,0 +1,23 @@
+# Item 1232 run 2 - slice slice-i1232, worldserver rev 3e2e84a950b0 (rebased onto bots a42266455d; fix commits 327d6346be, 3e2e84a950)
+# trace of run 1 first (before the fix):
+tools/observe/observe slice-i1232 db --database world "select PathId,NodeId,PositionX,PositionY,PositionZ,Delay from waypoint_path_node where PathId in (<run 1 patrol paths>)"   # waypoint-nodes-world.tsv
+tools/observe/observe slice-i1232 db --database world "select c.guid,c.id,c.position_x,...,ifnull(ca.PathId,0) from creature c left join creature_formations cf ... left join creature_addon ca ... where c.map=33"   # sfk-creatures-world.tsv
+python3 -I docs/evidence/i1232-run2/trace.py <run 1 window> waypoint-nodes-world.tsv sfk-creatures-world.tsv 1795809145874   # trace-engaged-adds.txt
+python3 -I docs/evidence/i1232-run2/offpath.py waypoint-nodes-world.tsv <trace output>                                     # tail of trace-engaged-adds.txt
+# build
+./dev-loop.sh --stack slice-i1232            # x3 (fix, then the gone/switched change); ./stack.sh rev: runs 3e2e84a950b0 (its tree HEAD)
+# staging. Run 1's bots (Gregory..Duncan) logged back in where run 1 left them, inside Shadowfang Keep: a first boot (run_id 8 in the
+# store, t0 1795812998336) started every party mid-dungeon (run.enter at (-191, 2259) for party 5), so it is not evidence; new bots:
+tools/observe/observe slice-i1232 console "bots create random 1 <class>"   # x25 warriors 1 x5, priests 5 x5, rogues 4 x5, hunters 3 x5, warlocks 9 x5 (Nelson..Jessie, guids 118-142)
+tools/observe/observe slice-i1232 console "character level <name> 18" ; "bots chromietime <name> cata" ; "bots goal <name> none" ; "bots resume <name>"   # x25 (resume: 'is not stopped')
+./stack.sh party slice-i1232 Nelson,Arthas,Bruce,Paul,Damone,Robert,Danath,Tanner,Devon,Elgar,Layton,Mitchell,Ethon,Wayne,Curtis,Arlan,Padrik,Jorn,Thibault,Sten,Fordred,Aimery,Corey,Sage,Jessie --no-wait   # roster: exactly those 25
+# slice bots.conf unchanged: Bot.AutoLogin.Min/Max 25, Bot.Dungeon.QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5, PartyGatherRadius 12
+./dev-loop.sh --stack slice-i1232 --sql      # fresh boot; t0 = 1795813462954
+# analysis
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1232/logs/worldserver/bots-events.sqlite <window> 1795813462954
+python3 -I docs/evidence/i1179-run3/cohesion.py <window> 12 2000 1795813462954                       # cohesion-run2.txt (boss kills, deaths, wipes, Baron before step 7)
+python3 -I docs/evidence/i1179-run3/stall.py <window> 1795813462954 Party-0-000000000006,...,0A        # stall-run2.txt
+tools/observe/observe slice-i1232 db --database world "select c.guid, c.id, ... where c.guid in (<link=none add spawns>)"   # add-spawns-world.tsv
+python3 -I docs/evidence/i1179-run1/adds.py <window> docs/evidence/i1232-run2/add-spawns-world.tsv     # adds-run2.txt (rows 'party 06'..'0A'; 0B-0F are re-queues)
+python3 -I docs/evidence/i1232-run2/metrics.py <window> docs/evidence/i1232-run2/sfk-creatures-world.tsv Party-0-000000000006,...,0A   # metrics-run2.txt
+python3 -I docs/evidence/i1232-run2/metrics.py <run 1 window> docs/evidence/i1232-run2/sfk-creatures-world.tsv Party-0-000000000001,...,05   # metrics-run1-baseline.txt
