@@ -22,9 +22,11 @@ log "MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: auto-cast 443591 at Ce
 log "MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: 443591 calls the August Celestials at 200%" > 0
 log "Xuen's claw 457917 at 200% hits" > 0
 # (3) Heart of the Jade Serpent 443294 EFFECT_0 8000 on Thunder Focus Tea; 443421 EFFECT_1 +75 recovery, EFFECT_7 +10 haste (Flowing Wisdom 1262672)
-log "MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a-z]+ by 443294 116680: 443421 applied for 8000 ms, cooldown recovery \+75%, haste \+10%" > 0
+log "MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a-z]+ by 443294 116680: 443421 applied for 8000 ms at 100%, cooldown recovery \+75%, haste \+10%" > 0
+# Unity Within 443591 calls Yu'lon at 200%: 443421's recovery and haste doubled
+log "MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a-z]+ by Unity Within 443591: 443421 applied for 8000 ms at 200%, cooldown recovery \+150%, haste \+20%" > 0
 # Yu'lon's Avatar 1262667 EFFECT_0 4000 on Vivify 116670 / Sheilun's Gift 399491
-log "MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a-z]+ by Yu'lon's Avatar 1262667 (116670|399491): 443421 applied for 4000 ms" > 0
+log "MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a-z]+ by Yu'lon's Avatar 1262667 (116670|399491): 443421 applied for 4000 ms at 100%" > 0
 # (4) Courage of the White Tiger 443087: Xuen's claw 457917, the ally heal at EFFECT_1 of the damage (DB2 100; Mistweaver Monk 1258138 EFFECT_22
 #     adds +100 to label 3429's second effect, so the live value is 200); 460127 (SpellDuration 9 = 30000 ms) on invoke
 log "MonkMistweaver: Courage of the White Tiger 443087 of Mwheal[a-z]+: Xuen's claw 457917 at 100% hits [A-Za-z' ,-]+ for [1-9][0-9]*, heals [A-Za-z]+ for [1-9][0-9]* \(200% of the damage, DB2 base 100%" > 0
@@ -57,3 +59,5 @@ log "MonkMistweaver: Spiritfont 1260680 of Mwheal[a-z]+: Chi Cocoon 1260681 at 3
 #     Spiritfont 1260670's label 5729 modifiers are up) on Rising Sun Kick 185099 (class mask word 1 0x80), applied by the core unaided
 log "MonkMistweaver: Yu'lon's Knowledge 443625 of Mwheal[a-z]+: Rising Sun Kick 185099 on .* damage modifier x[0-9.]+ \(443625 \+15%, Spiritfont 1260677 \+20%, 1260670 inactive\)" > 0
 log "MonkMistweaver: Yu'lon's Knowledge 443625 of Mwheal[a-z]+: Rising Sun Kick 185099 on .* damage modifier x[0-9.]+ \(443625 \+15%, Spiritfont 1260677 \+30%, 1260670 active\)" > 0
+# Xuen's claw only on an enemy in the fight: no "no enemy" line while the monk is out of combat is checked by the run; a claw never
+# pulls a pack (the run's report states the pull count against the guide's pack order)

@@ -3192,16 +3192,23 @@ int32 PathOfTheFallingStarBonus(Unit const* caster, uint32 count)
     return std::max(0, bonus->GetAmountAsInt() - step->GetAmountAsInt() * int32(count - 1));
 }
 
-// The nearest attackable enemy of the monk within `range`: its victim first.
+// The nearest enemy the monk is in combat with within `range`, its victim first. Only engaged enemies: a hostile creature that is not
+// in the fight (the next dungeon pack) is never picked, so an out-of-combat Vivify's Xuen claw does not pull it.
 Unit* MonkEnemyNear(Unit* monk, float range)
 {
     if (Unit* victim = monk->GetVictim())
-        if (victim->IsAlive() && monk->IsValidAttackTarget(victim) && monk->IsWithinDistInMap(victim, range))
+        if (victim->IsAlive() && monk->IsInCombatWith(victim) && monk->IsValidAttackTarget(victim) && monk->IsWithinDistInMap(victim, range))
             return victim;
     Unit* found = nullptr;
-    Trinity::NearestAttackableUnitInObjectRangeCheck check(monk, monk, range);
-    Trinity::UnitLastSearcher<Trinity::NearestAttackableUnitInObjectRangeCheck> searcher(monk, found, check);
-    Cell::VisitAllObjects(monk, searcher, range);
+    float best = range;
+    for (auto const& [guid, ref] : monk->GetCombatManager().GetPvECombatRefs())
+    {
+        Unit* enemy = ref->GetOther(monk);
+        if (!enemy->IsAlive() || !monk->IsValidAttackTarget(enemy) || !monk->IsWithinDistInMap(enemy, best))
+            continue;
+        best = monk->GetDistance(enemy);
+        found = enemy;
+    }
     return found;
 }
 
@@ -3254,11 +3261,13 @@ void ChiJisSwiftnessAfterAssist(Unit* monk, char const* celestial)
 }
 
 // Yu'lon's assist: Heart of the Jade Serpent 443421 for `durationMs` (443294 EFFECT_0 8000 on Thunder Focus Tea, Yu'lon's Avatar
-// 1262667 EFFECT_0 4000 on Vivify / Sheilun's Gift). A longer running 443421 is kept.
-void HeartOfTheJadeSerpent(Unit* monk, int32 durationMs, char const* source)
+// 1262667 EFFECT_0 4000 on Vivify / Sheilun's Gift) at `pct` effectiveness (Yu'lon's Avatar EFFECT_1 100, Unity Within 443591 200): the
+// cooldown recovery effects (EFFECT_1/2/3/6/8, 75) and Flowing Wisdom's haste (EFFECT_7) scale with it. A longer running 443421 is kept
+// unless this assist is stronger.
+void HeartOfTheJadeSerpent(Unit* monk, int32 durationMs, int32 pct, char const* source)
 {
     Aura const* running = monk->GetAura(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF);
-    if (running && running->GetDuration() >= durationMs)
+    if (running && running->GetDuration() >= durationMs && pct <= 100)
     {
         TC_LOG_INFO("spells.cast", "MonkMistweaver: Heart of the Jade Serpent 443294 of {} by {}: 443421 kept ({} ms left >= {} ms)",
             monk->GetName(), source, running->GetDuration(), durationMs);
@@ -3268,11 +3277,15 @@ void HeartOfTheJadeSerpent(Unit* monk, int32 durationMs, char const* source)
         .TriggerFlags = TRIGGERED_FULL_MASK,
         .SpellValueOverrides = { { SPELLVALUE_DURATION, durationMs } }
     });
-    Aura const* buff = monk->GetAura(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF);
+    Aura* buff = monk->GetAura(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF);
+    if (buff && pct != 100)
+        for (SpellEffIndex index : { EFFECT_1, EFFECT_2, EFFECT_3, EFFECT_6, EFFECT_7, EFFECT_8 })
+            if (AuraEffect* effect = buff->GetEffect(index))
+                effect->ChangeAmount(CalculatePct(effect->GetAmountAsInt(), pct));
     AuraEffect const* recovery = monk->GetAuraEffect(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF, EFFECT_1);
     AuraEffect const* haste = monk->GetAuraEffect(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF, EFFECT_7);
-    TC_LOG_INFO("spells.cast", "MonkMistweaver: Heart of the Jade Serpent 443294 of {} by {}: 443421 {} for {} ms, cooldown recovery +{}%, haste +{}% (Flowing Wisdom 1262672 {})",
-        monk->GetName(), source, buff ? "applied" : "missing", buff ? buff->GetDuration() : 0, recovery ? recovery->GetAmount() : 0,
+    TC_LOG_INFO("spells.cast", "MonkMistweaver: Heart of the Jade Serpent 443294 of {} by {}: 443421 {} for {} ms at {}%, cooldown recovery +{}%, haste +{}% (Flowing Wisdom 1262672 {})",
+        monk->GetName(), source, buff ? "applied" : "missing", buff ? buff->GetDuration() : 0, pct, recovery ? recovery->GetAmount() : 0,
         haste ? haste->GetAmount() : 0, monk->HasAura(SPELL_MONK_FLOWING_WISDOM) ? "known" : "not known");
     ChiJisSwiftnessAfterAssist(monk, "Yu'lon");
 }
@@ -3451,7 +3464,7 @@ class spell_monk_unity_within : public SpellScript
             XuenAssist(monk, enemy, pct, "Unity Within 443591");
         if (monk->HasAura(SPELL_MONK_HEART_OF_THE_JADE_SERPENT))
             HeartOfTheJadeSerpent(monk, sSpellMgr->AssertSpellInfo(SPELL_MONK_HEART_OF_THE_JADE_SERPENT, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValueAsInt(monk),
-                "Unity Within 443591");
+                pct, "Unity Within 443591");
     }
 
     void Register() override
@@ -3484,7 +3497,9 @@ class spell_monk_heart_of_the_jade_serpent : public AuraScript
     {
         std::string const source = Trinity::StringFormat("{} {}", GetId() == SPELL_MONK_HEART_OF_THE_JADE_SERPENT ? "443294" : "Yu'lon's Avatar 1262667",
             eventInfo.GetSpellInfo()->Id);
-        HeartOfTheJadeSerpent(GetTarget(), aurEff->GetAmountAsInt(), source.c_str());
+        // 443294 is full strength; Yu'lon's Avatar 1262667 "at $s2% effectiveness" (EFFECT_1)
+        AuraEffect const* effectiveness = GetId() == SPELL_MONK_YULONS_AVATAR ? GetAura()->GetEffect(EFFECT_1) : nullptr;
+        HeartOfTheJadeSerpent(GetTarget(), aurEff->GetAmountAsInt(), effectiveness ? effectiveness->GetAmountAsInt() : 100, source.c_str());
     }
 
     void Register() override
@@ -3533,7 +3548,9 @@ class spell_monk_courage_of_the_white_tiger : public AuraScript
     {
         Unit* monk = GetTarget();
         Unit* target = eventInfo.GetActionTarget();
-        Unit* enemy = target && monk->IsValidAttackTarget(target) ? target : nullptr;
+        // Tiger Palm's own target was attacked on purpose; any other target must already be in the fight (MonkEnemyNear's rule)
+        bool const attacked = eventInfo.GetSpellInfo()->Id == SPELL_MONK_TIGER_PALM || (target && monk->IsInCombatWith(target));
+        Unit* enemy = target && attacked && monk->IsValidAttackTarget(target) ? target : nullptr;
         std::string const source = Trinity::StringFormat("{} {}", GetId() == SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY ? "460127 (guaranteed)" : "chance",
             eventInfo.GetSpellInfo()->Id);
         XuenAssist(monk, enemy, 100, source.c_str());
