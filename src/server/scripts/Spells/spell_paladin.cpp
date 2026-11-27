@@ -80,6 +80,8 @@ enum PaladinSpells
     SPELL_PALADIN_CONSECRATION_DAMAGE            = 81297,
     SPELL_PALADIN_CONSECRATION_PROTECTION_AURA   = 188370,
     SPELL_PALADIN_CRUSADING_STRIKES_ENERGIZE     = 406834,
+    SPELL_PALADIN_CRUSADING_STRIKES_MARKER       = 406833,
+    SPELL_PALADIN_CRUSADING_STRIKES_DAMAGE       = 408385,
     SPELL_PALADIN_DIVINE_AUXILIARY_ENERGIZE      = 408386,
     SPELL_PALADIN_DIVINE_AUXILIARY_TALENT        = 406158,
     SPELL_PALADIN_DIVINE_PURPOSE_TRIGGERED       = 223819,
@@ -427,28 +429,59 @@ class spell_pal_ardent_defender : public AuraScript
     }
 };
 
-// 267344 - Art of War
+// 406064 - Art of War
+// EFFECT_0: base proc chance on a melee auto attack, EFFECT_1: chance added on a critical hit.
+// Blade of Justice uses charges (ChargeCategory), so RestoreCharge replaces ResetCooldown.
 class spell_pal_art_of_war : public AuraScript
 {
-    bool Validate(SpellInfo const* /*spellInfo*/) override
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_ART_OF_WAR_TRIGGERED, SPELL_PALADIN_BLADE_OF_JUSTICE });
+        return ValidateSpellInfo({ SPELL_PALADIN_ART_OF_WAR_TRIGGERED, SPELL_PALADIN_BLADE_OF_JUSTICE })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
-    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
-        return roll_chance(aurEff->GetAmount());
+        // auto attacks only: no proc spell, or the Crusading Strikes swing
+        if (SpellInfo const* procSpell = eventInfo.GetSpellInfo())
+            if (procSpell->Id != SPELL_PALADIN_CRUSADING_STRIKES_DAMAGE)
+                return false;
+
+        int32 chance = aurEff->GetAmountAsInt();
+        bool crit = (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) != 0;
+        if (crit)
+            if (AuraEffect const* critBonus = GetEffect(EFFECT_1))
+                chance += critBonus->GetAmountAsInt();
+
+        return roll_chance(chance);
     }
 
-    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    bool CheckCritBonus(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
     {
-        GetTarget()->GetSpellHistory()->ResetCooldown(SPELL_PALADIN_BLADE_OF_JUSTICE, true);
-        GetTarget()->CastSpell(GetTarget(), SPELL_PALADIN_ART_OF_WAR_TRIGGERED, TRIGGERED_IGNORE_CAST_IN_PROGRESS);
+        // EFFECT_1 only adds crit chance; it never counts as the proccing effect
+        return false;
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* target = GetTarget();
+        SpellHistory* history = target->GetSpellHistory();
+        uint32 category = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_BLADE_OF_JUSTICE, GetCastDifficulty())->ChargeCategoryId;
+        history->RestoreCharge(category);
+
+        target->CastSpell(target, SPELL_PALADIN_ART_OF_WAR_TRIGGERED, CastSpellExtraArgsInit
+        {
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = eventInfo.GetProcSpell()
+        });
     }
 
     void Register() override
     {
         DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_art_of_war::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_art_of_war::CheckCritBonus, EFFECT_1, SPELL_AURA_DUMMY);
         OnEffectProc += AuraEffectProcFn(spell_pal_art_of_war::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
@@ -755,28 +788,47 @@ class spell_pal_crusader_might : public AuraScript
     }
 };
 
-// 406833 - Crusading Strikes
-class spell_pal_crusading_strikes : public AuraScript
+// 408385 - Crusading Strikes (the swing); EFFECT_1 (DUMMY) gives 1 Holy Power every second hit.
+// 406833 is the marker aura: the first hit applies it, the second consumes it.
+class spell_pal_crusading_strikes : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_CRUSADING_STRIKES_ENERGIZE });
+        return ValidateSpellInfo({ SPELL_PALADIN_CRUSADING_STRIKES_MARKER, SPELL_PALADIN_CRUSADING_STRIKES_ENERGIZE });
     }
 
-    void HandleEffectProc(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    void HandleDummy(SpellEffIndex /*effIndex*/)
     {
-        if (GetStackAmount() == 2)
+        Unit* caster = GetCaster();
+        CastSpellExtraArgs args(CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR });
+        if (caster->HasAura(SPELL_PALADIN_CRUSADING_STRIKES_MARKER))
         {
-            GetTarget()->CastSpell(GetTarget(), SPELL_PALADIN_CRUSADING_STRIKES_ENERGIZE, aurEff);
-
-            // this spell has weird proc order dependency set up in db2 data so we do removal manually
-            Remove();
+            caster->CastSpell(caster, SPELL_PALADIN_CRUSADING_STRIKES_ENERGIZE, args);
+            caster->RemoveAurasDueToSpell(SPELL_PALADIN_CRUSADING_STRIKES_MARKER);
+        }
+        else
+        {
+            caster->CastSpell(caster, SPELL_PALADIN_CRUSADING_STRIKES_MARKER, args);
         }
     }
 
     void Register() override
     {
-        AfterEffectApply += AuraEffectApplyFn(spell_pal_crusading_strikes::HandleEffectProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        OnEffectHit += SpellEffectFn(spell_pal_crusading_strikes::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 406833 - Crusading Strikes marker: other melee hits must not consume its proc charges
+class spell_pal_crusading_strikes_marker : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_crusading_strikes_marker::CheckProc);
     }
 };
 
@@ -4756,6 +4808,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_blinding_light);
     RegisterSpellScript(spell_pal_crusader_might);
     RegisterSpellScript(spell_pal_crusading_strikes);
+    RegisterSpellScript(spell_pal_crusading_strikes_marker);
     RegisterSpellScript(spell_pal_consecration);
     RegisterAreaTriggerAI(areatrigger_pal_consecration);
     RegisterSpellScript(spell_pal_divine_auxiliary);
