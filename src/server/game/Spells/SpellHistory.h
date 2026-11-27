@@ -195,6 +195,7 @@ public:
     // School lockouts
     void LockSpellSchool(SpellSchoolMask schoolMask, Duration lockoutTime);
     bool IsSchoolLocked(SpellSchoolMask schoolMask) const;
+    Duration GetRemainingSchoolLockout(SpellSchoolMask schoolMask) const;
 
     // Charges
     void ConsumeCharge(uint32 chargeCategoryId);
