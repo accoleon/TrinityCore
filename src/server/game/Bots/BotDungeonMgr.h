@@ -431,8 +431,16 @@ private:
         /// Item 833: the pull candidates passed over since the last `Group.pull.pull` row, per reason (the per-tick
         /// `passes over` refusals write no row of their own; their counts go on the next pull row).
         mutable std::map<std::string, uint32> PullRefused;
-        /// Item 1232: the patrols and wanderers `PatrolFirst` refused, so each refusal is written once per run.
+        /// Item 1232: the patrols and wanderers `PatrolGate` refused to pull first, so each refusal is written once per run.
         std::set<ObjectGuid> PatrolFirstRefused;
+        /// Item 1232: the patrol the pull waits on (`PatrolGate` case a), since when, its last evaluation, and the
+        /// roamers whose wait ended (away or gave up) for the pull about to commit; cleared when a pull commits.
+        ObjectGuid PatrolWaitRoamer;
+        uint32 PatrolWaitSinceMs = 0;
+        uint32 PatrolWaitEvalMs = 0;
+        uint32 PatrolWaitTotalSinceMs = 0;
+        std::set<ObjectGuid> PatrolWaitDone;
+        std::set<ObjectGuid> PatrolInPack;
         /// Item 833: how the run ended, latched where the end is decided (finished / finder_complete / wipe_policy /
         /// human_leash) and written on the run's one `Group.run.end` row when it closes; the last boss count the run
         /// read (`FullClear`); the route anchor the last `lead.drive result=advancing` row named.
@@ -1138,13 +1146,17 @@ private:
         std::vector<ObjectGuid>& outPack, float range, bool onTheWay = false, uint32* densityRefused = nullptr,
         bool engagedOnly = false);
 
-    /// Item 1232: before the pull commits on \a target, a patrol (its path) or a wanderer (its wander area) that
-    /// reaches the tank's spot or the pack's head with its aggro radius, is un-engaged and is not in \a pack is
-    /// pulled first, as its own pack: \a target and \a pack become it and its `LinkedPack`, and a
-    /// `Group.pull.patrol_first` row names both. A later guide step's kill target, a refusal of the density gate and an
-    /// unreachable patrol are refused instead (`Group.pull.patrol_first_refused`, once per creature per run).
-    void PatrolFirst(Player* bot, Run& run, PullDensity const& density, Creature*& target, std::vector<ObjectGuid>& pack,
-        char const* picker);
+    /// Item 1232: before the pull commits on \a target, a patrol (its waypoint path) or a wanderer (its wander area) that
+    /// reaches the planned fight (the tank's spot with `BOT_DUNGEON_PARTY_SPREAD_YD`, or the head) and is un-engaged and
+    /// not in \a pack: (b) pulled alone first (`Group.pull.patrol_first`; \a target and \a pack become it and its
+    /// formation) when its `LinkedPack` is only its formation, no other un-engaged creature's aggro or assist radius
+    /// covers it, the tank's spot or the tank's walk to it, and the tank reaches it; else (a) the pull waits
+    /// (`Group.pull.patrol_wait` begin, then end `away` / `gave_up`) until the patrol walks away out of reach with an
+    /// estimated walk back of at least `BOT_DUNGEON_PATROL_WAIT_RETURN_MS` plus `..._PER_MEMBER_MS` per pack member,
+    /// at most `BOT_DUNGEON_PATROL_WAIT_MAX_MS`. A wanderer (no path to walk away along) that cannot be pulled alone
+    /// is added to \a pack (`patrol_wait result=in_pack`). False = hold this tick (the caller anchors the tank).
+    bool PatrolGate(Player* bot, Run& run, PullDensity const& density, Creature*& target, std::vector<ObjectGuid>& pack,
+        char const* picker, uint32 now);
 
     /// Item 1182: a creature that walks a waypoint path (its own, or its formation leader's) counts as reachable only
     /// when the puller's path reaches every node of that path: the pull opens combat at any distance the tick it picks,
@@ -1358,8 +1370,13 @@ private:
     /// Item 1179: no un-engaged hostile (alive, aggressive, not in combat, not in `run.Pack`) reaches the point
     /// with its aggro radius plus `BOT_DUNGEON_CLEAR_SPOT_MARGIN` in its line of sight. \a outNearest /
     /// \a outMargin: the creature with the smallest margin (distance minus that radius; negative = reaches).
+    /// Item 1232: a patrol's path or a wanderer's area that reaches the point counts too. \a roamFar: looked for up to
+    /// `BOT_DUNGEON_ROAM_SEARCH_YARDS` away with \a roamExtraYd more reach (the hold spot, the patrol gate); otherwise
+    /// (a member's move) only a roamer now within its reach plus `BOT_DUNGEON_ROAM_NEAR_YD` of the point. \a exclude:
+    /// creatures not counted (the patrol the gate would pull alone).
     bool ClearOfUnengaged(Player* bot, Run const& run, float x, float y, float z, Creature*& outNearest,
-        float& outMargin, float extraYd = 0.0f) const;
+        float& outMargin, float extraYd = 0.0f, bool roamFar = false, float roamExtraYd = 0.0f,
+        std::vector<ObjectGuid> const* exclude = nullptr) const;
     /// Item 1179: picks the run's hold spot for the pull opening on \a head (the tank's own point, then its
     /// trail back) and writes the `Group.pull.hold_spot` row.
     void PickHoldSpot(Player* bot, Run& run, Creature* head);
