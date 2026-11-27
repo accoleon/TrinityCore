@@ -4523,8 +4523,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("only_tank_opens", castId, rule.Line);
             continue;
         }
-        // ... and an area spell does not start where it would reach one (Multi-Shot, Shuriken Storm, a pet's area).
-        if (!castInfo->IsPositive())
+        // ... and an area spell does not start where it would reach one (Multi-Shot, Shuriken Storm, a pet's area). Item
+        // 1233: any spell with an enemy area (its own or a periodic trigger's - a self aura reads as positive), the
+        // tank's too (`AreaOpenAllowed` lets the tank's pack and whatever fights the party through).
         {
             bool casterCentered = false;
             float const areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);

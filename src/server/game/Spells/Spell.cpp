@@ -16,6 +16,7 @@
  */
 
 #include "BotEventLog.h"
+#include "BotDungeonMgr.h"
 #include "Spell.h"
 #include "AzeriteEmpoweredItem.h"
 #include "Battlefield.h"
@@ -2774,7 +2775,11 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
         _spellHitTarget = spell->m_caster->ToUnit();
 
     if (spell->m_originalCaster && MissCondition != SPELL_MISS_EVADE && !spell->m_originalCaster->IsFriendlyTo(unit) && (!spell->m_spellInfo->IsPositive() || spell->m_spellInfo->HasEffect(SPELL_EFFECT_DISPEL)) && (spell->m_spellInfo->HasInitialAggro() || unit->IsEngaged()))
+    {
+        // Item 1233: a bot member's (or its pet's) spell about to open on a creature outside the pull (`Group.pull.area_hit`).
+        sBotDungeonMgr->NoteOpenHit(spell->m_originalCaster, unit, spell->m_spellInfo, uint32(MissCondition));
         unit->SetInCombatWith(spell->m_originalCaster);
+    }
 
     // if target is flagged for pvp also flag caster if a player
     // but respect current pvp rules (buffing/healing npcs flagged for pvp only flags you if they are in combat)

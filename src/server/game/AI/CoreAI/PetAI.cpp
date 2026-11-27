@@ -17,9 +17,11 @@
 
 #include "PetAI.h"
 #include "AIException.h"
+#include "BotDungeonMgr.h"
 #include "CharmInfo.h"
 #include "Creature.h"
 #include "Errors.h"
+#include "GameTime.h"
 #include "Group.h"
 #include "Log.h"
 #include "Map.h"
@@ -31,6 +33,7 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "WorldSession.h"
 
 int32 PetAI::Permissible(Creature const* creature)
 {
@@ -102,6 +105,24 @@ void PetAI::UpdateAI(uint32 diff)
             HandleReturnMovement();
     }
 
+    // Item 1233: a bot's pet in a dungeon run does not cast an area spell that reaches a creature not fighting the
+    // party (`BotDungeonMgr::PetAreaAllowed`): a channel of one already going (the Voidwalker's Consuming Shadows, the
+    // Felguard's Felstorm) is stopped, tested every 500 ms. Only this tick's cast is affected; the autocast state stays.
+    bool const botPet = owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
+        && me->GetMap()->IsDungeon();
+    if (botPet && me->HasUnitState(UNIT_STATE_CASTING))
+    {
+        uint32 const nowMs = GameTime::GetGameTimeMS();
+        if (nowMs >= _botAreaChannelTestMs)
+        {
+            _botAreaChannelTestMs = nowMs + 500;
+            for (CurrentSpellTypes type : { CURRENT_CHANNELED_SPELL, CURRENT_GENERIC_SPELL })
+                if (Spell const* const current = me->GetCurrentSpell(type))
+                    if (!sBotDungeonMgr->PetAreaAllowed(me, current->GetSpellInfo(), me->GetVictim()))
+                        me->InterruptSpell(type);
+        }
+    }
+
     // Autocast (cast only in combat or persistent spells in any state)
     if (!me->HasUnitState(UNIT_STATE_CASTING))
     {
@@ -123,6 +144,25 @@ void PetAI::UpdateAI(uint32 diff)
             // check spell cooldown
             if (!me->GetSpellHistory()->IsReady(spellInfo))
                 continue;
+
+            // Item 1233: a bot's pet's area autocast that would reach a creature not fighting the party is skipped for
+            // this tick (re-tested after 500 ms); the autocast stays on.
+            if (botPet)
+            {
+                uint32 const nowMs = GameTime::GetGameTimeMS();
+                auto const held = std::find_if(_botAreaRefusedUntil.begin(), _botAreaRefusedUntil.end(),
+                    [spellID](std::pair<uint32, uint32> const& entry) { return entry.first == spellID; });
+                if (held != _botAreaRefusedUntil.end() && nowMs < held->second)
+                    continue;
+                if (!sBotDungeonMgr->PetAreaAllowed(me, spellInfo, me->GetVictim()))
+                {
+                    if (held != _botAreaRefusedUntil.end())
+                        held->second = nowMs + 500;
+                    else
+                        _botAreaRefusedUntil.emplace_back(spellID, nowMs + 500);
+                    continue;
+                }
+            }
 
             if (spellInfo->IsPositive())
             {
