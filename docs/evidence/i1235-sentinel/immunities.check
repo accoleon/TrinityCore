@@ -1,7 +1,7 @@
-# Item 1235: the Den immunity migration applied through the updater and the eight entries carry -100001 (-164 without snare).
+# Item 1235: the Den immunity migration applied through the updater and the nine entries carry upstream's -172.
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_26_02_world_den_of_nalorakk_boss_immunities.sql'" == 1
-db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (241812,244100,246404,245855,245146,244889,241869,250478) AND CreatureImmunitiesId=-100001" == 8
-db world "SELECT GROUP_CONCAT(CONCAT(entry,':',CreatureImmunitiesId) ORDER BY entry) FROM creature_template WHERE entry IN (241812,244100,246404,245855,245146,244889,241869,250478)" ~= "^241812:-100001,241869:-100001,244100:-100001,244889:-100001,245146:-100001,245855:-100001,246404:-100001,250478:-100001$"
-db world "SELECT MechanicsMask FROM creature_immunities WHERE ID=-100001" == 1234597558
-log Server.log "Loaded SpellInfo immunity infos" >= 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (241812,244100,246404,245855,245146,244889,241869,250478,245567) AND CreatureImmunitiesId=-172" == 9
+db world "SELECT GROUP_CONCAT(CONCAT(entry,':',CreatureImmunitiesId) ORDER BY entry) FROM creature_template WHERE entry IN (241812,244100,246404,245855,245146,244889,241869,250478,245567)" ~= "^241812:-172,241869:-172,244100:-172,244889:-172,245146:-172,245567:-172,245855:-172,246404:-172,250478:-172$"
+db world "SELECT MechanicsMask FROM creature_immunities WHERE ID=-172" == 1234599670
 db world "SELECT CreatureImmunitiesId FROM creature_template WHERE entry=244759" == 0
+log Server.log "Loaded SpellInfo immunity infos" >= 1

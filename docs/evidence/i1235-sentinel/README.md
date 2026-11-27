@@ -21,13 +21,17 @@ Cotankb cast it 3.3 s before the 1999815 refusal (both inside the 4 s stun).
 
 ## Fix
 
-- `sql/updates/world/master/2026_11_26_01_world_den_of_nalorakk_sentinel_immunities.sql`: 244100
-  `CreatureImmunitiesId = -164`, the boss immunity set upstream gives most of its dungeon bosses (it includes stun,
-  not interrupt).
+- `sql/updates/world/master/2026_11_26_02_world_den_of_nalorakk_boss_immunities.sql`: upstream's
+  `creature_immunities` -172 (MechanicsMask 1234599670, which is -164 plus grip) on the three bosses (241812, 244100,
+  246404), the five creatures Method's guide lists as immune to crowd control (245855, 245146, 244889, 241869,
+  250478) and Starvation Effigy 245567. Source: Warcraft Logs IMMUNE results in 12 top Mythic+ runs (snare, grip,
+  root, stun, silence and disorient are all IMMUNE on these). Fractured Shivercore 244759 keeps no immunity.
+  `immunities.check` -> `immunities-check.txt` reads it back.
 - `boss_sentinel_of_winter.cpp`: a refused cast schedules its event again 500 ms later and logs the
   SpellCastResult; Frozen Tempest roots the boss and schedules the next cycle only once its cast started. INFO
   `scripts.nalorakk` lines log each event (spell, result, boss state), spell start/cast/failed, a cast cancelled
-  without OnSpellCast, and Glacial Torment's selected targets and hits. The slice's worldserver.conf needs
+  without OnSpellCast, and Glacial Torment's selected targets and hits. `boss_the_hoardmonger.cpp` logs each ability
+  event's SpellCastResult at INFO (Nalorakk's script already logs its own). The slice's worldserver.conf needs
   `Logger.scripts.nalorakk=3,Console Server`, because `Logger.root` is 5 (error).
 
 ## Files
