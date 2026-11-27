@@ -115,6 +115,35 @@ enum MonkSpells
     SPELL_MONK_TIGER_PALM                               = 100780,
     SPELL_MONK_WAY_OF_THE_CRANE                         = 388779,
     SPELL_MONK_WAY_OF_THE_CRANE_HEAL                    = 389325,
+    SPELL_MONK_INVOKE_CHI_JI                            = 325197,
+    SPELL_MONK_INVOKE_CHI_JI_AURA                       = 343818,
+    SPELL_MONK_INVOKE_CHI_JI_GUST                       = 343819,
+    SPELL_MONK_CELESTIAL_HARMONY                        = 343655,
+    SPELL_MONK_CHI_COCOON                               = 406139,
+    SPELL_MONK_LIFECYCLES                               = 197915,
+    SPELL_MONK_LIFECYCLES_VIVIFY                        = 197916,
+    SPELL_MONK_LIFECYCLES_ENVELOPING_MIST               = 197919,
+    SPELL_MONK_RAPID_DIFFUSION                          = 388847,
+    SPELL_MONK_POOL_OF_MISTS                            = 173841,
+    SPELL_MONK_MISTLINE                                 = 1280297,
+    SPELL_MONK_MIST_CALLER                              = 1266811,
+    SPELL_MONK_MORNING_BREEZE                           = 1277302,
+    SPELL_MONK_RISING_SUN_KICK_DAMAGE                   = 185099,
+    SPELL_MONK_SECRET_INFUSION                          = 388491,
+    SPELL_MONK_SECRET_INFUSION_HASTE                    = 388497,
+    SPELL_MONK_SECRET_INFUSION_CRIT                     = 388498,
+    SPELL_MONK_SECRET_INFUSION_VERSATILITY              = 388500,
+    SPELL_MONK_EMPERORS_ELIXIR                          = 1268807,
+    SPELL_MONK_JADEFIRE_STOMP_RELEASE                   = 1248812,
+    SPELL_MONK_JADEFIRE_STOMP_DAMAGE                    = 1248815,
+    SPELL_MONK_YULONS_GRACE                             = 414131,
+    SPELL_MONK_YULONS_GRACE_ABSORB                      = 414143,
+    SPELL_MONK_DANCE_OF_CHI_JI                          = 438439,
+    SPELL_MONK_DANCE_OF_CHI_JI_BUFF                     = 438443,
+    SPELL_MONK_SPINNING_CRANE_KICK                      = 101546,
+    SPELL_MONK_SPINNING_CRANE_KICK_DAMAGE               = 107270,
+    SPELL_MONK_DOME_OF_MIST                             = 202577,
+    SPELL_MONK_DOME_OF_MIST_ABSORB                      = 205655,
 };
 
 // 399226 - Burst of Life (attached to 116849 - Life Cocoon)
@@ -1465,8 +1494,20 @@ class spell_monk_thunder_focus_tea : public AuraScript
         Unit* target = GetTarget();
         uint32 spellId = eventInfo.GetSpellInfo()->Id;
         if (spellId == SPELL_MONK_RISING_SUN_KICK)
+        {
+            // Rising Sun Kick recovers through its charge category (SpellCategories ChargeCategory 1518: 1 charge, 10 s), so
+            // ModifyCooldown on the spell is a no-op: the reduction moves the charge's recovery.
             if (AuraEffect const* cooldownMod = GetEffect(EFFECT_0))
-                target->GetSpellHistory()->ModifyCooldown(SPELL_MONK_RISING_SUN_KICK, Milliseconds(cooldownMod->GetAmountAsInt()));
+            {
+                SpellHistory* history = target->GetSpellHistory();
+                uint32 const chargeCategory = sSpellMgr->AssertSpellInfo(SPELL_MONK_RISING_SUN_KICK, DIFFICULTY_NONE)->ChargeCategoryId;
+                int32 const before = history->GetChargeRecoveryRemaining(chargeCategory);
+                history->ModifyChargeRecoveryTime(chargeCategory, Milliseconds(cooldownMod->GetAmountAsInt()));
+                TC_LOG_INFO("spells.cast", "MonkMistweaver: Thunder Focus Tea 116680 of {} Rising Sun Kick charge category {} recovery {} ms -> {} ms ({} ms), charges {}/{}",
+                    target->GetName(), chargeCategory, before, history->GetChargeRecoveryRemaining(chargeCategory), cooldownMod->GetAmountAsInt(),
+                    history->GetCharges(chargeCategory), history->GetMaxCharges(chargeCategory));
+            }
+        }
 
         TC_LOG_INFO("spells.cast", "MonkMistweaver: Thunder Focus Tea 116680 of {} consumed by {}", target->GetName(), spellId);
     }
@@ -1807,7 +1848,17 @@ class spell_monk_ancient_teachings : public AuraScript
         Unit* monk = GetTarget();
         AuraEffect const* targets = GetEffect(EFFECT_1);
         uint32 const damage = eventInfo.GetDamageInfo()->GetDamage();
-        int32 const heal = int32(CalculatePct(damage, aurEff->GetAmount()));
+        // Emperor's Elixir 1268807: "Releases a Jadefire Stomp infront of you that transfers damage into Ancient Teachings at $s2%
+        // effectiveness" - its Jadefire Stomp 1248815 (word 0 0x4000) heals for EFFECT_1 (20%) of the damage.
+        float share = aurEff->GetAmount();
+        if (eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_JADEFIRE_STOMP_DAMAGE)
+        {
+            AuraEffect const* elixir = monk->GetAuraEffect(SPELL_MONK_EMPERORS_ELIXIR, EFFECT_1);
+            if (!elixir)
+                return;
+            share = elixir->GetAmount();
+        }
+        int32 const heal = int32(CalculatePct(damage, share));
         if (heal <= 0 || !targets)
             return;
 
@@ -1817,7 +1868,7 @@ class spell_monk_ancient_teachings : public AuraScript
             .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, heal }, { SPELLVALUE_MAX_TARGETS, targets->GetAmountAsInt() } }
         });
         TC_LOG_INFO("spells.cast", "MonkMistweaver: Ancient Teachings 388023 of {}: {} damage by {} -> 388024 heal {} ({}%) over up to {}",
-            monk->GetName(), damage, eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, heal, aurEff->GetAmountAsInt(), targets->GetAmountAsInt());
+            monk->GetName(), damage, eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0, heal, int32(share), targets->GetAmountAsInt());
     }
 
     void Register() override
@@ -2196,6 +2247,858 @@ class spell_monk_crashing_momentum : public AuraScript
     }
 };
 
+// Mistweaver: the talents a Mistweaver learns at levels 33-69 from its Zygor build whose effects are dummies.
+
+namespace
+{
+// Thunder Focus Tea 116680's consumers (its spell_proc row and spell_monk_thunder_focus_tea::CheckProc).
+bool IsThunderFocusTeaConsumer(SpellInfo const* spellInfo)
+{
+    if (!spellInfo)
+        return false;
+    switch (spellInfo->Id)
+    {
+        case SPELL_MONK_ENVELOPING_MIST:
+        case SPELL_MONK_RENEWING_MIST_CAST:
+        case SPELL_MONK_RISING_SUN_KICK:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// The charge state of a charge category for the log lines: "<charges>/<max>, <ms to the next charge> ms".
+std::string ChargeState(SpellHistory const* history, uint32 chargeCategory)
+{
+    return Trinity::StringFormat("{}/{} charges, {} ms to the next", history->GetCharges(chargeCategory), history->GetMaxCharges(chargeCategory),
+        history->GetChargeRecoveryRemaining(chargeCategory));
+}
+
+uint32 ChargeCategoryOf(uint32 spellId)
+{
+    return sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE)->ChargeCategoryId;
+}
+
+std::string NamesOf(std::vector<Unit*> const& units)
+{
+    std::string names;
+    for (Unit const* unit : units)
+        names += (names.empty() ? "" : ",") + unit->GetName();
+    return names;
+}
+}
+
+// 325197 - Invoke Chi-Ji, the Red Crane
+// "Summon an effigy of Chi-Ji for $d that kicks up $s2 Gust of Mists when you Blackout Kick, Rising Sun Kick, or Spinning Crane Kick,
+// healing up to $343818s3 allies for ${$343819s1*$s6/100}." The summon (166949, SummonProperties 3733) has no AI and nothing applies
+// 343818, the aura whose proc (ProcTypeMask 0x10010) carries the gusts and whose EFFECT_0 / EFFECT_1 give the movement-impairing
+// immunity of the client text. The cast applies 343818 to the monk for the invoke's duration (25 s).
+// Celestial Harmony 343655: "When activated, Yu'lon and Chi-Ji apply Chi Cocoons to $406139s3 targets within $406139r yds, absorbing
+// $<newshield> damage for $406139d. Chi-Ji grants $s4 stacks of Teachings of the Monastery when invoked." 406139 EFFECT_2 (5) is the
+// target count, EFFECT_1 (24) the absorb in percent of the monk's maximum health, EFFECT_0's area radius (index 23, 40 yd) the range;
+// 343655 EFFECT_3 (4) the 202090 stacks.
+class spell_monk_invoke_chi_ji : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_INVOKE_CHI_JI_AURA, SPELL_MONK_TEACHINGS_OF_THE_MONASTERY_STACKS })
+            && ValidateSpellEffect({ { SPELL_MONK_CHI_COCOON, EFFECT_2 }, { SPELL_MONK_CELESTIAL_HARMONY, EFFECT_3 } });
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        int32 const duration = GetSpellInfo()->GetMaxDuration();
+        monk->CastSpell(monk, SPELL_MONK_INVOKE_CHI_JI_AURA, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_DURATION, duration } }
+        });
+        Aura const* chiJi = monk->GetAura(SPELL_MONK_INVOKE_CHI_JI_AURA);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Invoke Chi-Ji 325197 of {}: 343818 {} for {} ms", monk->GetName(),
+            chiJi ? "applied" : "missing", chiJi ? chiJi->GetDuration() : 0);
+
+        if (!monk->HasAura(SPELL_MONK_CELESTIAL_HARMONY))
+            return;
+
+        SpellInfo const* cocoon = sSpellMgr->AssertSpellInfo(SPELL_MONK_CHI_COCOON, DIFFICULTY_NONE);
+        float const radius = cocoon->GetEffect(EFFECT_0).CalcRadius(monk, SpellTargetIndex::TargetB).Max;
+        int32 const count = cocoon->GetEffect(EFFECT_2).CalcValueAsInt(monk);
+        int32 const pct = cocoon->GetEffect(EFFECT_1).CalcValueAsInt(monk);
+        int32 const absorb = int32(CalculatePct(monk->GetMaxHealth(), pct));
+        uint32 injured = 0;
+        std::vector<Unit*> targets = GroupMembersNearInjuredFirst(monk, radius, &injured);
+        if (targets.size() > uint32(std::max(count, 0)))
+            targets.resize(std::max(count, 0));
+        for (Unit* target : targets)
+            monk->CastSpell(target, SPELL_MONK_CHI_COCOON, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell(),
+                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, absorb } }
+            });
+        uint32 cocooned = 0;
+        for (Unit* target : targets)
+            if (target->HasAura(SPELL_MONK_CHI_COCOON, monk->GetGUID()))
+                ++cocooned;
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Celestial Harmony 343655 of {}: Chi Cocoon 406139 absorb {} ({}% of {} maximum health) on {} of {} wanted within {:.0f} yd ({} injured) [{}]",
+            monk->GetName(), absorb, pct, monk->GetMaxHealth(), cocooned, count, radius, injured, NamesOf(targets));
+
+        AuraEffect const* stacks = monk->GetAuraEffect(SPELL_MONK_CELESTIAL_HARMONY, EFFECT_3);
+        if (!stacks || stacks->GetAmountAsInt() <= 0)
+            return;
+        monk->CastSpell(monk, SPELL_MONK_TEACHINGS_OF_THE_MONASTERY_STACKS, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        if (Aura* teachings = monk->GetAura(SPELL_MONK_TEACHINGS_OF_THE_MONASTERY_STACKS))
+        {
+            teachings->SetStackAmount(uint8(std::min<uint32>(stacks->GetAmountAsInt(), teachings->CalcMaxStackAmount())));
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Celestial Harmony 343655 of {}: Teachings of the Monastery 202090 now {} stacks (Invoke Chi-Ji)",
+                monk->GetName(), teachings->GetStackAmount());
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_invoke_chi_ji::HandleAfterCast);
+    }
+};
+
+// 343818 - Invoke Chi-Ji, the Red Crane (the monk's aura while Chi-Ji is out)
+// "Blackout Kick, Rising Sun Kick, or Spinning Crane Kick cause Chi-ji to heal the $s3 nearest allies with $325197s2 Gust of Mists for
+// $343819s1." EFFECT_2 (2) is the ally count, 325197 EFFECT_1 (3) the gusts per kick. The spell_proc row passes Blackout Kick (word 0
+// 0x10), Spinning Crane Kick 107270 (word 0 0x100) and Rising Sun Kick 185099 (word 1 0x80) damage; one kick is one cast: Blackout
+// Kick 100784 (not the Teachings strikes 228649), the Rising Sun Kick hit and every pulse of one Spinning Crane Kick channel share
+// the cast they came from, which procs once. The gusts go round the nearest allies within 343819's range.
+class spell_monk_invoke_chi_ji_gusts : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_INVOKE_CHI_JI_GUST }) && ValidateSpellEffect({ { SPELL_MONK_INVOKE_CHI_JI, EFFECT_5 } })
+            && ValidateSpellEffect({ { SPELL_MONK_INVOKE_CHI_JI_AURA, EFFECT_2 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spell || !spellInfo)
+            return false;
+        switch (spellInfo->Id)
+        {
+            case SPELL_MONK_BLACKOUT_KICK:
+            case SPELL_MONK_RISING_SUN_KICK_DAMAGE:
+            case SPELL_MONK_SPINNING_CRANE_KICK_DAMAGE:
+                break;
+            default:
+                return false;
+        }
+        ObjectGuid const kick = !spell->m_originalCastId.IsEmpty() ? spell->m_originalCastId : spell->m_castId;
+        if (kick == _lastKick)
+            return false;
+        _lastKick = kick;
+        return true;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo) const
+    {
+        Unit* monk = GetTarget();
+        SpellInfo const* gust = sSpellMgr->AssertSpellInfo(SPELL_MONK_INVOKE_CHI_JI_GUST, DIFFICULTY_NONE);
+        int32 const gusts = sSpellMgr->AssertSpellInfo(SPELL_MONK_INVOKE_CHI_JI, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValueAsInt(monk);
+        int32 const allies = GetSpellInfo()->GetEffect(EFFECT_2).CalcValueAsInt(monk);
+        float const range = gust->GetMaxRange(true, monk);
+
+        std::vector<Unit*> targets;
+        for (Unit* member : MistweaverGroupMembers(monk))
+            if (monk->IsWithinDistInMap(member, range) && monk->IsWithinLOSInMap(member))
+                targets.push_back(member);
+        std::sort(targets.begin(), targets.end(), [monk](Unit const* a, Unit const* b) { return monk->GetExactDist2dSq(a) < monk->GetExactDist2dSq(b); });
+        if (targets.size() > uint32(std::max(allies, 0)))
+            targets.resize(std::max(allies, 0));
+        if (targets.empty())
+            return;
+
+        for (int32 i = 0; i < gusts; ++i)
+            monk->CastSpell(targets[i % targets.size()], SPELL_MONK_INVOKE_CHI_JI_GUST, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Invoke Chi-Ji 343818 of {} after {}: Gust of Mists 343819 x{} on {} nearest of {} wanted within {:.0f} yd [{}]",
+            monk->GetName(), eventInfo.GetSpellInfo()->Id, gusts, targets.size(), allies, range, NamesOf(targets));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_invoke_chi_ji_gusts::CheckProc);
+        OnProc += AuraProcFn(spell_monk_invoke_chi_ji_gusts::HandleProc);
+    }
+
+    ObjectGuid _lastKick;
+};
+
+// 343819 - Gust of Mists (Invoke Chi-Ji)
+// "${$343819s1*$s6/100}": Chi-Ji's gust heals for 325197 EFFECT_5 (50%) of 343819's amount (the Mastery: Gust of Mists coefficient,
+// 117907 EFFECT_2 on class mask word 3 0x4000, as 191894).
+class spell_monk_invoke_chi_ji_gust_heal : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_INVOKE_CHI_JI, EFFECT_5 } });
+    }
+
+    void CalcChiJiShare(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        int32 const pct = sSpellMgr->AssertSpellInfo(SPELL_MONK_INVOKE_CHI_JI, DIFFICULTY_NONE)->GetEffect(EFFECT_5).CalcValueAsInt(GetCaster());
+        ApplyPct(pctMod, pct);
+    }
+
+    void LogHeal() const
+    {
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Gust of Mists 343819 of {} heals {} for {} (Chi-Ji)", GetCaster()->GetName(),
+            GetHitUnit()->GetName(), GetHitHeal());
+    }
+
+    void Register() override
+    {
+        CalcHealing += SpellCalcHealingFn(spell_monk_invoke_chi_ji_gust_heal::CalcChiJiShare);
+        AfterHit += SpellHitFn(spell_monk_invoke_chi_ji_gust_heal::LogHeal);
+    }
+};
+
+// 406139 - Chi Cocoon
+// EFFECT_0's second target is TARGET_UNIT_DEST_AREA_ALLY (40 yd): Celestial Harmony picks the members and casts one cocoon on each, so
+// the area part keeps the cast's own target only.
+class spell_monk_chi_cocoon : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        WorldObject* explicitTarget = GetExplTargetWorldObject();
+        targets.remove_if([explicitTarget](WorldObject const* object) { return object != explicitTarget; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_chi_cocoon::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// 116670 - Vivify, 124682 - Enveloping Mist, 107428 - Rising Sun Kick (Lifecycles 197915)
+// "Vivify has a $s2% chance to cause your next Rising Sun Kick or Enveloping Mist to generate $s1 stack of Mana Tea. Enveloping Mist
+// and Rising Sun Kick have a $s3% chance to cause your next Vivify to generate $s1 stack of Mana Tea." (EFFECT_0 1, EFFECT_1 20,
+// EFFECT_2 20.) Vivify consumes 197916 for one 115867 stack and rolls EFFECT_1 for 197919; Enveloping Mist / Rising Sun Kick consume
+// 197919 and roll EFFECT_2 for 197916.
+class spell_monk_lifecycles : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_LIFECYCLES_VIVIFY, SPELL_MONK_LIFECYCLES_ENVELOPING_MIST, SPELL_MONK_MANA_TEA_STACKS })
+            && ValidateSpellEffect({ { SPELL_MONK_LIFECYCLES, EFFECT_2 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_LIFECYCLES) && !GetSpell()->IsTriggered();
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        bool const vivify = GetSpellInfo()->Id == SPELL_MONK_VIVIFY;
+        uint32 const consumed = vivify ? SPELL_MONK_LIFECYCLES_VIVIFY : SPELL_MONK_LIFECYCLES_ENVELOPING_MIST;
+        uint32 const granted = vivify ? SPELL_MONK_LIFECYCLES_ENVELOPING_MIST : SPELL_MONK_LIFECYCLES_VIVIFY;
+        AuraEffect const* teaStacks = monk->GetAuraEffect(SPELL_MONK_LIFECYCLES, EFFECT_0);
+        AuraEffect const* chance = monk->GetAuraEffect(SPELL_MONK_LIFECYCLES, vivify ? EFFECT_1 : EFFECT_2);
+        if (!teaStacks || !chance)
+            return;
+
+        if (AuraEffect const* buff = monk->GetAuraEffect(consumed, EFFECT_0))
+        {
+            int32 const stacks = std::max(buff->GetAmountAsInt(), teaStacks->GetAmountAsInt());
+            monk->RemoveAurasDueToSpell(consumed);
+            for (int32 i = 0; i < stacks; ++i)
+                monk->CastSpell(monk, SPELL_MONK_MANA_TEA_STACKS, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            Aura const* tea = monk->GetAura(SPELL_MONK_MANA_TEA_STACKS);
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Lifecycles 197915 of {}: {} consumed by {} -> Mana Tea 115867 +{} now {} stacks",
+                monk->GetName(), consumed, GetSpellInfo()->Id, stacks, tea ? tea->GetStackAmount() : 0);
+        }
+
+        if (roll_chance(chance->GetAmount()))
+        {
+            monk->CastSpell(monk, granted, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Lifecycles 197915 of {}: {} ({}% roll) applied {}", monk->GetName(), GetSpellInfo()->Id,
+                chance->GetAmountAsInt(), granted);
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_lifecycles::HandleAfterCast);
+    }
+};
+
+// 107428 - Rising Sun Kick, 124682 - Enveloping Mist (Rapid Diffusion 388847)
+// "Rising Sun Kick and Enveloping Mist apply Renewing Mist for $s1 seconds to an ally within $r yds." EFFECT_0 (6) is the duration in
+// seconds, the talent's range (index 5, 40 yd) the reach: an injured group member without the monk's 119611 first, then one with the
+// shortest remaining 119611. The duration is set (SPELLVALUE_DURATION), so Thunder Focus Tea's +10 s does not apply to it.
+class spell_monk_rapid_diffusion : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_RENEWING_MIST, SPELL_MONK_RAPID_DIFFUSION });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_RAPID_DIFFUSION) && !GetSpell()->IsTriggered();
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        AuraEffect const* seconds = monk->GetAuraEffect(SPELL_MONK_RAPID_DIFFUSION, EFFECT_0);
+        if (!seconds)
+            return;
+        float const range = sSpellMgr->AssertSpellInfo(SPELL_MONK_RAPID_DIFFUSION, DIFFICULTY_NONE)->GetMaxRange(true, monk);
+        Unit* target = nullptr;
+        int32 shortest = std::numeric_limits<int32>::max();
+        for (Unit* member : GroupMembersNearInjuredFirst(monk, range, nullptr))
+        {
+            Aura const* mist = member->GetAura(SPELL_MONK_RENEWING_MIST, monk->GetGUID());
+            if (!mist)
+            {
+                target = member;
+                break;
+            }
+            if (mist->GetDuration() < shortest)
+            {
+                shortest = mist->GetDuration();
+                target = member;
+            }
+        }
+        if (!target)
+            return;
+
+        int32 const duration = seconds->GetAmountAsInt() * IN_MILLISECONDS;
+        monk->CastSpell(target, SPELL_MONK_RENEWING_MIST, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_DURATION, duration } }
+        });
+        Aura const* mist = target->GetAura(SPELL_MONK_RENEWING_MIST, monk->GetGUID());
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Rapid Diffusion 388847 of {} after {}: Renewing Mist 119611 on {} ({:.0f}% health) for {} ms (aura {} ms)",
+            monk->GetName(), GetSpellInfo()->Id, target->GetName(), target->GetHealthPct(), duration, mist ? mist->GetDuration() : 0);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_rapid_diffusion::HandleAfterCast);
+    }
+};
+
+// 115151 - Renewing Mist, 107428 - Rising Sun Kick (Pool of Mists 173841)
+// "Renewing Mist now has ${$s5+$m1} charges and reduces the remaining cooldown of Rising Sun Kick by ${$s3/1000}.1 sec. Rising Sun
+// Kick now reduces the remaining cooldown of Renewing Mist by ${$s4/1000}.1 sec." EFFECT_0 (SPELL_AURA_MOD_MAX_CHARGES, category 1517)
+// is the third charge, applied by the core. Both spells recover through charge categories (Renewing Mist 1517, Rising Sun Kick 1518):
+// a Renewing Mist cast moves 1518's recovery by EFFECT_2 (1000 ms), a Rising Sun Kick cast 1517's by EFFECT_3 (1000 ms).
+class spell_monk_pool_of_mists : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_RISING_SUN_KICK, SPELL_MONK_RENEWING_MIST_CAST })
+            && ValidateSpellEffect({ { SPELL_MONK_POOL_OF_MISTS, EFFECT_3 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_POOL_OF_MISTS) && !GetSpell()->IsTriggered();
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        bool const renewingMist = GetSpellInfo()->Id == SPELL_MONK_RENEWING_MIST_CAST;
+        AuraEffect const* reduction = monk->GetAuraEffect(SPELL_MONK_POOL_OF_MISTS, renewingMist ? EFFECT_2 : EFFECT_3);
+        if (!reduction)
+            return;
+        uint32 const other = renewingMist ? SPELL_MONK_RISING_SUN_KICK : SPELL_MONK_RENEWING_MIST_CAST;
+        uint32 const chargeCategory = ChargeCategoryOf(other);
+        SpellHistory* history = monk->GetSpellHistory();
+        std::string const before = ChargeState(history, chargeCategory);
+        history->ModifyChargeRecoveryTime(chargeCategory, Milliseconds(-reduction->GetAmountAsInt()));
+        uint32 const ownCategory = ChargeCategoryOf(GetSpellInfo()->Id);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Pool of Mists 173841 of {}: {} reduces {} (charge category {}) by {} ms: {} -> {}; {} charge category {} {}",
+            monk->GetName(), GetSpellInfo()->Id, other, chargeCategory, reduction->GetAmountAsInt(), before, ChargeState(history, chargeCategory),
+            GetSpellInfo()->Id, ownCategory, ChargeState(history, ownCategory));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_pool_of_mists::HandleAfterCast);
+    }
+};
+
+// 119611 - Renewing Mist (Mistline 1280297)
+// "Renewing Mist's healing is increased by $s1% on your lowest health ally with its effect." (EFFECT_0, 500): a tick on the group member
+// with the lowest health percentage among those carrying the monk's 119611 heals for 6 times its amount.
+class spell_monk_mistline : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_MISTLINE });
+    }
+
+    static Unit* LowestCarrier(Unit* caster)
+    {
+        Unit* lowest = nullptr;
+        for (Unit* member : MistweaverGroupMembers(caster))
+            if (member->HasAura(SPELL_MONK_RENEWING_MIST, caster->GetGUID()) && (!lowest || member->GetHealthPct() < lowest->GetHealthPct()))
+                lowest = member;
+        return lowest;
+    }
+
+    void CalcBonus(AuraEffect const* /*aurEff*/, Unit* victim, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        AuraEffect const* bonus = caster->GetAuraEffect(SPELL_MONK_MISTLINE, EFFECT_0);
+        if (bonus && LowestCarrier(caster) == victim)
+            AddPct(pctMod, bonus->GetAmount());
+    }
+
+    void LogBonus(AuraEffect const* aurEff) const
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        AuraEffect const* bonus = caster->GetAuraEffect(SPELL_MONK_MISTLINE, EFFECT_0);
+        if (!bonus || LowestCarrier(caster) != GetTarget())
+            return;
+        uint32 carriers = 0;
+        for (Unit* member : MistweaverGroupMembers(caster))
+            if (member->HasAura(SPELL_MONK_RENEWING_MIST, caster->GetGUID()))
+                ++carriers;
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Mistline 1280297 of {}: 119611 tick on {} ({:.0f}% health, lowest of {} carriers) +{}% (base amount {})",
+            caster->GetName(), GetTarget()->GetName(), GetTarget()->GetHealthPct(), carriers, bonus->GetAmountAsInt(), aurEff->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_monk_mistline::CalcBonus, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_mistline::LogBonus, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+};
+
+// 116670 - Vivify (Mist Caller 1266811)
+// "Vivify and Sheilun's Gift trigger a Gust of Mist on yourself." Vivify casts Gust of Mists 191894 on the monk.
+class spell_monk_mist_caller : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_MIST_CALLER, SPELL_MONK_GUST_OF_MISTS_HEAL });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_MIST_CALLER) && !GetSpell()->IsTriggered();
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        monk->CastSpell(monk, SPELL_MONK_GUST_OF_MISTS_HEAL, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringSpell = GetSpell() });
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Mist Caller 1266811 of {}: Gust of Mists 191894 on self after {} ({:.0f}% health)", monk->GetName(),
+            GetSpellInfo()->Id, monk->GetHealthPct());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_mist_caller::HandleAfterCast);
+    }
+};
+
+// 116680 - Thunder Focus Tea (Morning Breeze 1277302, the cast)
+// "Thunder Focus Tea resets its cooldown": casting Thunder Focus Tea resets Rising Sun Kick (charge category 1518).
+class spell_monk_morning_breeze_reset : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_MORNING_BREEZE, SPELL_MONK_RISING_SUN_KICK });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_MORNING_BREEZE);
+    }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        SpellHistory* history = monk->GetSpellHistory();
+        uint32 const chargeCategory = ChargeCategoryOf(SPELL_MONK_RISING_SUN_KICK);
+        std::string const before = ChargeState(history, chargeCategory);
+        history->ResetCooldown(SPELL_MONK_RISING_SUN_KICK, true);
+        history->ResetCharges(chargeCategory);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Morning Breeze 1277302 of {}: Thunder Focus Tea resets Rising Sun Kick (charge category {}): {} -> {}",
+            monk->GetName(), chargeCategory, before, ChargeState(history, chargeCategory));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_morning_breeze_reset::HandleAfterCast);
+    }
+};
+
+// 185099 - Rising Sun Kick (Morning Breeze 1277302, the damage)
+// "Rising Sun Kick's damage is increased by your Mastery rating": the damage is increased by the monk's Mastery (the character sheet's
+// Mastery value, ActivePlayerData::Mastery) in percent.
+class spell_monk_morning_breeze_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_MORNING_BREEZE });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(SPELL_MONK_MORNING_BREEZE) && GetCaster()->GetTypeId() == TYPEID_PLAYER;
+    }
+
+    void CalcMasteryBonus(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod)
+    {
+        _mastery = *GetCaster()->ToPlayer()->m_activePlayerData->Mastery;
+        AddPct(pctMod, _mastery);
+    }
+
+    void LogDamage() const
+    {
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Morning Breeze 1277302 of {}: Rising Sun Kick 185099 on {} +{:.1f}% (Mastery) -> {} damage",
+            GetCaster()->GetName(), GetHitUnit()->GetName(), _mastery, GetHitDamage());
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_morning_breeze_damage::CalcMasteryBonus);
+        AfterHit += SpellHitFn(spell_monk_morning_breeze_damage::LogDamage);
+    }
+
+    float _mastery = 0.0f;
+};
+
+// 116680 - Thunder Focus Tea (Secret Infusion 388491)
+// "After using Thunder Focus Tea, your next spell gives $s1% of a stat. Only one stat increase may be active at once: Enveloping Mist:
+// Critical strike, Renewing Mist: Haste, Rising Sun Kick: Versatility." EFFECT_0 (4) is the percent; the consumer of the empowered
+// Thunder Focus Tea applies 388498 / 388497 / 388500 with it and removes the other two.
+class spell_monk_secret_infusion : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_SECRET_INFUSION_CRIT, SPELL_MONK_SECRET_INFUSION_HASTE, SPELL_MONK_SECRET_INFUSION_VERSATILITY });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        return IsThunderFocusTeaConsumer(eventInfo.GetSpellInfo());
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo) const
+    {
+        Unit* monk = GetTarget();
+        AuraEffect const* pct = monk->GetAuraEffect(SPELL_MONK_SECRET_INFUSION, EFFECT_0);
+        if (!pct)
+            return;
+        uint32 stat = 0;
+        switch (eventInfo.GetSpellInfo()->Id)
+        {
+            case SPELL_MONK_ENVELOPING_MIST: stat = SPELL_MONK_SECRET_INFUSION_CRIT; break;
+            case SPELL_MONK_RENEWING_MIST_CAST: stat = SPELL_MONK_SECRET_INFUSION_HASTE; break;
+            case SPELL_MONK_RISING_SUN_KICK: stat = SPELL_MONK_SECRET_INFUSION_VERSATILITY; break;
+            default: return;
+        }
+        for (uint32 spellId : { SPELL_MONK_SECRET_INFUSION_CRIT, SPELL_MONK_SECRET_INFUSION_HASTE, SPELL_MONK_SECRET_INFUSION_VERSATILITY })
+            if (spellId != stat)
+                monk->RemoveAurasDueToSpell(spellId);
+        monk->CastSpell(monk, stat, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, pct->GetAmountAsInt() } }
+        });
+        AuraEffect const* applied = monk->GetAuraEffect(stat, EFFECT_0);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Secret Infusion 388491 of {}: Thunder Focus Tea consumed by {} -> {} +{}%", monk->GetName(),
+            eventInfo.GetSpellInfo()->Id, stat, applied ? applied->GetAmountAsInt() : 0);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_secret_infusion::CheckProc);
+        OnProc += AuraProcFn(spell_monk_secret_infusion::HandleProc);
+    }
+};
+
+// 116680 - Thunder Focus Tea (Emperor's Elixir 1268807)
+// "Thunder Focus Tea now empowers Enveloping Mist and Rising Sun Kick further. Enveloping Mist: Begins a channel of Soothing Mist onto
+// your target. Rising Sun Kick: Releases a Jadefire Stomp infront of you that transfers damage into Ancient Teachings at $s2%
+// effectiveness." The empowered Enveloping Mist channels Soothing Mist 115175 on its target; the empowered Rising Sun Kick casts
+// Jadefire Stomp 1248812 (spell_monk_jadefire_stomp_release), whose 1248815 damage Ancient Teachings takes at EFFECT_1 (20%).
+// The proc runs at the consumer's finish phase, so the casts wait for the next update.
+class spell_monk_emperors_elixir : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_SOOTHING_MIST, SPELL_MONK_JADEFIRE_STOMP_RELEASE, SPELL_MONK_EMPERORS_ELIXIR });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        return IsThunderFocusTeaConsumer(eventInfo.GetSpellInfo());
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo) const
+    {
+        Unit* monk = GetTarget();
+        if (!monk->HasAura(SPELL_MONK_EMPERORS_ELIXIR))
+            return;
+        uint32 const consumer = eventInfo.GetSpellInfo()->Id;
+        if (consumer == SPELL_MONK_RENEWING_MIST_CAST)
+            return;
+        Spell const* spell = eventInfo.GetProcSpell();
+        Unit* explicitTarget = spell ? spell->m_targets.GetUnitTarget() : nullptr;
+        ObjectGuid const targetGuid = explicitTarget ? explicitTarget->GetGUID() : ObjectGuid::Empty;
+        monk->m_Events.AddEventAtOffset([monk, consumer, targetGuid]()
+        {
+            if (!monk->IsAlive())
+                return;
+            if (consumer == SPELL_MONK_ENVELOPING_MIST)
+            {
+                Unit* target = ObjectAccessor::GetUnit(*monk, targetGuid);
+                if (!target || !target->IsAlive())
+                    return;
+                SpellCastResult const result = monk->CastSpell(target, SPELL_MONK_SOOTHING_MIST, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_POWER_COST | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_DONT_REPORT_CAST_ERROR
+                });
+                TC_LOG_INFO("spells.cast", "MonkMistweaver: Emperor's Elixir 1268807 of {}: empowered Enveloping Mist -> Soothing Mist 115175 on {}: result {}, channel aura {}",
+                    monk->GetName(), target->GetName(), uint32(result), target->HasAura(SPELL_MONK_SOOTHING_MIST, monk->GetGUID()) ? "present" : "absent");
+                return;
+            }
+            Unit* victim = targetGuid.IsEmpty() ? monk->GetVictim() : ObjectAccessor::GetUnit(*monk, targetGuid);
+            SpellCastResult const result = monk->CastSpell(victim ? victim : monk, SPELL_MONK_JADEFIRE_STOMP_RELEASE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Emperor's Elixir 1268807 of {}: empowered Rising Sun Kick -> Jadefire Stomp 1248812 toward {}: result {}",
+                monk->GetName(), victim ? victim->GetName() : "nobody", uint32(result));
+        }, 1ms);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_emperors_elixir::CheckProc);
+        OnProc += AuraProcFn(spell_monk_emperors_elixir::HandleProc);
+    }
+};
+
+// 1248812 - Jadefire Stomp
+// "You release a Jadefire Stomp, dealing $1248815s1 damage to $s2 enemies in front of you." EFFECT_0 is a dummy on the caster's
+// position (5): it casts the 1248815 cone (TARGET_UNIT_CONE_ENEMY_24) once, capped at that many enemies.
+class spell_monk_jadefire_stomp_release : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_JADEFIRE_STOMP_DAMAGE });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* monk = GetCaster();
+        int32 const maxTargets = GetEffectValue();
+        monk->CastSpell(monk, SPELL_MONK_JADEFIRE_STOMP_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .SpellValueOverrides = { { SPELLVALUE_MAX_TARGETS, std::max(maxTargets, 1) } }
+        });
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_monk_jadefire_stomp_release::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1248815 - Jadefire Stomp (damage): logs each hit, for the Ancient Teachings share.
+class spell_monk_jadefire_stomp_damage : public SpellScript
+{
+    void LogHit() const
+    {
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Jadefire Stomp 1248815 of {} hits {} for {}", GetCaster()->GetName(), GetHitUnit()->GetName(),
+            GetHitDamage());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_monk_jadefire_stomp_damage::LogHit);
+    }
+};
+
+// 414131 - Yu'lon's Grace
+// "Find resilience in the flow of chi in battle, gaining a magic absorb shield for ${$s1/10}.1% of your max health every $t sec in
+// combat, stacking up to $s2%." EFFECT_0 is a 3 s periodic trigger with no trigger spell (10, tenths of a percent: 1.0%), EFFECT_1
+// (10) the most in percent. Each tick in combat grows 414143 (a 30 s magic absorb) by 1% of the maximum health, up to 10%.
+class spell_monk_yulons_grace : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_YULONS_GRACE_ABSORB }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* monk = GetTarget();
+        AuraEffect const* cap = GetEffect(EFFECT_1);
+        if (!cap || !monk->IsAlive() || !monk->IsInCombat())
+            return;
+
+        int64 const maxHealth = int64(monk->GetMaxHealth());
+        int32 const step = int32(maxHealth * aurEff->GetAmountAsInt() / 1000);
+        int32 const most = int32(CalculatePct(maxHealth, cap->GetAmountAsInt()));
+        AuraEffect* shield = monk->GetAuraEffect(SPELL_MONK_YULONS_GRACE_ABSORB, EFFECT_0, monk->GetGUID());
+        int32 const before = shield ? shield->GetAmountAsInt() : 0;
+        int32 const after = std::min(before + step, most);
+        if (shield)
+        {
+            shield->ChangeAmount(after);
+            shield->GetBase()->RefreshDuration();
+        }
+        else
+            monk->CastSpell(monk, SPELL_MONK_YULONS_GRACE_ABSORB, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringAura = aurEff,
+                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, after } }
+            });
+        AuraEffect const* now = monk->GetAuraEffect(SPELL_MONK_YULONS_GRACE_ABSORB, EFFECT_0, monk->GetGUID());
+        int32 const amount = now ? now->GetAmountAsInt() : 0;
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Yu'lon's Grace 414131 of {}: 414143 absorb {} -> {} ({:.1f}% of {} maximum health, most {} = {}%)",
+            monk->GetName(), before, amount, maxHealth ? 100.0 * amount / maxHealth : 0.0, maxHealth, most, cap->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_yulons_grace::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// 101546 - Spinning Crane Kick (Dance of Chi-Ji 438439, the channel)
+// "Your next Spinning Crane Kick deals an additional $438439s1% damage." (438439 EFFECT_0, 400.) A channel that starts with 438443 on
+// the monk consumes it; every 107270 pulse of that channel deals 400% more (spell_monk_dance_of_chi_ji_damage).
+class spell_monk_dance_of_chi_ji_channel : public AuraScript
+{
+public:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_DANCE_OF_CHI_JI_BUFF }) && ValidateSpellEffect({ { SPELL_MONK_DANCE_OF_CHI_JI, EFFECT_0 } });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* monk = GetTarget();
+        if (!monk->HasAura(SPELL_MONK_DANCE_OF_CHI_JI_BUFF))
+            return;
+        monk->RemoveAurasDueToSpell(SPELL_MONK_DANCE_OF_CHI_JI_BUFF);
+        AuraEffect const* bonus = monk->GetAuraEffect(SPELL_MONK_DANCE_OF_CHI_JI, EFFECT_0);
+        BonusPct = bonus ? bonus->GetAmountAsInt() : sSpellMgr->AssertSpellInfo(SPELL_MONK_DANCE_OF_CHI_JI, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValueAsInt(monk);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Dance of Chi-Ji 438443 of {} consumed by Spinning Crane Kick 101546: +{}% damage this channel (438443 now {})",
+            monk->GetName(), BonusPct, monk->HasAura(SPELL_MONK_DANCE_OF_CHI_JI_BUFF) ? "present" : "absent");
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (BonusPct > 0)
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Dance of Chi-Ji 438443 of {}: Spinning Crane Kick channel ended, {} pulses at +{}%, {} damage",
+                GetTarget()->GetName(), Pulses, BonusPct, Damage);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_monk_dance_of_chi_ji_channel::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_monk_dance_of_chi_ji_channel::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    int32 BonusPct = 0;
+    uint32 Pulses = 0;
+    int64 Damage = 0;
+};
+
+// 107270 - Spinning Crane Kick (Dance of Chi-Ji 438439, the damage): the pulses of a channel that consumed 438443.
+class spell_monk_dance_of_chi_ji_damage : public SpellScript
+{
+    spell_monk_dance_of_chi_ji_channel* Channel() const
+    {
+        Aura* channel = GetCaster()->GetAura(SPELL_MONK_SPINNING_CRANE_KICK, GetCaster()->GetGUID());
+        return channel ? channel->GetScript<spell_monk_dance_of_chi_ji_channel>() : nullptr;
+    }
+
+    void CalcDanceBonus(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (spell_monk_dance_of_chi_ji_channel const* channel = Channel(); channel && channel->BonusPct > 0)
+            AddPct(pctMod, channel->BonusPct);
+    }
+
+    void SumDamage()
+    {
+        _damage += std::max(GetHitDamage(), 0);
+    }
+
+    void HandleAfterCast() const
+    {
+        spell_monk_dance_of_chi_ji_channel* channel = Channel();
+        if (!channel || channel->BonusPct <= 0)
+            return;
+        ++channel->Pulses;
+        channel->Damage += _damage;
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Dance of Chi-Ji 438439 of {}: Spinning Crane Kick 107270 pulse {} at +{}%: {} damage",
+            GetCaster()->GetName(), channel->Pulses, channel->BonusPct, _damage);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_dance_of_chi_ji_damage::CalcDanceBonus);
+        AfterHit += SpellHitFn(spell_monk_dance_of_chi_ji_damage::SumDamage);
+        AfterCast += SpellCastFn(spell_monk_dance_of_chi_ji_damage::HandleAfterCast);
+    }
+
+    int32 _damage = 0;
+};
+
+// 124682 - Enveloping Mist (Dome of Mist 202577)
+// "Enveloping Mist transforms $s1% of its remaining periodic healing into a Dome of Mist when dispelled." EFFECT_0 (80): a dispel of the
+// monk's Enveloping Mist casts 205655 (an absorb) on its target for 80% of the heal its remaining ticks would have done.
+class spell_monk_dome_of_mist : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_DOME_OF_MIST, SPELL_MONK_DOME_OF_MIST_ABSORB });
+    }
+
+    void HandleDispel(DispelInfo* /*dispelInfo*/)
+    {
+        Unit* monk = GetCaster();
+        Unit* target = GetUnitOwner();
+        if (!monk || !target)
+            return;
+        AuraEffect const* pct = monk->GetAuraEffect(SPELL_MONK_DOME_OF_MIST, EFFECT_0);
+        AuraEffect const* hot = GetEffect(EFFECT_0);
+        if (!pct || !hot)
+            return;
+        int32 const tick = target->SpellHealingBonusTaken(monk, GetSpellInfo(),
+            monk->SpellHealingBonusDone(target, GetSpellInfo(), std::max(hot->GetAmountAsInt(), 0), DOT, hot->GetSpellEffectInfo(), 1, nullptr, hot), DOT);
+        int64 const remaining = int64(tick) * hot->GetRemainingTicks();
+        int32 const absorb = int32(CalculatePct(remaining, pct->GetAmount()));
+        if (absorb <= 0)
+            return;
+        monk->CastSpell(target, SPELL_MONK_DOME_OF_MIST_ABSORB, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, absorb } }
+        });
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Dome of Mist 202577 of {}: Enveloping Mist dispelled from {}, {} ticks x {} left -> 205655 absorb {} ({}%)",
+            monk->GetName(), target->GetName(), hot->GetRemainingTicks(), tick, absorb, pct->GetAmountAsInt());
+    }
+
+    void Register() override
+    {
+        OnDispel += AuraDispelFn(spell_monk_dome_of_mist::HandleDispel);
+    }
+};
+
 void AddSC_monk_spell_scripts()
 {
     RegisterSpellScript(spell_monk_blackout_kick);
@@ -2248,4 +3151,23 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_way_of_the_crane_blackout_kick);
     RegisterSpellScript(spell_monk_way_of_the_crane_spinning_crane_kick);
     RegisterSpellScript(spell_monk_way_of_the_crane_tiger_palm);
+    RegisterSpellScript(spell_monk_invoke_chi_ji);
+    RegisterSpellScript(spell_monk_invoke_chi_ji_gusts);
+    RegisterSpellScript(spell_monk_invoke_chi_ji_gust_heal);
+    RegisterSpellScript(spell_monk_chi_cocoon);
+    RegisterSpellScript(spell_monk_lifecycles);
+    RegisterSpellScript(spell_monk_rapid_diffusion);
+    RegisterSpellScript(spell_monk_pool_of_mists);
+    RegisterSpellScript(spell_monk_mistline);
+    RegisterSpellScript(spell_monk_mist_caller);
+    RegisterSpellScript(spell_monk_morning_breeze_reset);
+    RegisterSpellScript(spell_monk_morning_breeze_damage);
+    RegisterSpellScript(spell_monk_secret_infusion);
+    RegisterSpellScript(spell_monk_emperors_elixir);
+    RegisterSpellScript(spell_monk_jadefire_stomp_release);
+    RegisterSpellScript(spell_monk_jadefire_stomp_damage);
+    RegisterSpellScript(spell_monk_yulons_grace);
+    RegisterSpellScript(spell_monk_dance_of_chi_ji_channel);
+    RegisterSpellScript(spell_monk_dance_of_chi_ji_damage);
+    RegisterSpellScript(spell_monk_dome_of_mist);
 }
