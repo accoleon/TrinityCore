@@ -544,14 +544,27 @@ private:
         uint32 CohesionLogMs = 0;
         uint32 WaitLogMs = 0;
         uint32 NoPackLogMs = 0;
+        /// Item 1237: the last `Group.lead.sight` row (the core's one-way, M2-blocked line of sight and the shared
+        /// two-way eye test disagreeing on a member), throttled per run.
+        uint32 SightLogMs = 0;
         /// Roadmap item 227, the gather hold's bound. When the current hold
         /// began (the tick the pull waited for the party) and whether its bound
         /// (`Bot.Dungeon.GatherTimeoutSeconds`) has already been spent - after it
         /// the pull proceeds *without* the straggler, and the clock stays spent
         /// until the party gathers again, so one hold gives up once and says so
         /// once, however many pulls it covers.
-        uint32 GatherHoldSinceMs = 0;
-        bool GatherTimedOut = false;
+        /// Item 1237: each hold keeps its own clock - the walk's (distance only), the pull's (distance and sight) and
+        /// the `use` link's - so a pass of one never restarts another's bound. A tick that asks the walk (passes) and
+        /// then the pull (holds) used to reset the one shared clock every tick, and the pull hold never expired.
+        struct GatherClock
+        {
+            uint32 SinceMs = 0;     // when this hold began; 0 = not holding
+            uint32 AskedMs = 0;     // the last tick that asked it (a gap past BOT_DUNGEON_GATHER_HOLD_GAP_MS is a new hold)
+            bool TimedOut = false;  // its bound has been spent and said
+        };
+        GatherClock WalkGather;
+        GatherClock PullGather;
+        GatherClock LinkGather;
         /// Item 1078, the engaged hold: when the run began holding its walk and
         /// its next pull because creatures were still fighting the party and none
         /// of them was one the puller could open on, and whether its bound
@@ -1403,7 +1416,8 @@ private:
     /// `Group.lead.regroup` holding / gave_up rows (`hold` = \a holdName). \a beforeWalk asks the walk's question
     /// (`PartyGathered` \a walk) and stands the anchor while it holds. `PartyHoldHolds` asks it for the walk and the
     /// pull; item 1219 also asks it before the anchor starts a `use` link's hop (`TryNavLinkCross`, "use_link").
-    PartyHoldDecision GatherHold(Player* bot, Run& run, uint32 now, bool beforeWalk, char const* holdName,
+    /// Item 1237: \a clock is the hold's own (`Run::WalkGather` / `PullGather` / `LinkGather`).
+    PartyHoldDecision GatherHold(Player* bot, Run& run, Run::GatherClock& clock, uint32 now, bool beforeWalk, char const* holdName,
         bool movementOverridden);
 
     /// The human leash's own hold (roadmap item 261): the throttled call, the
