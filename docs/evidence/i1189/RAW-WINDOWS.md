@@ -22,3 +22,12 @@ a7552c345a7b935fbaa7c02c8bddb229  window1-3b08f14b90/Server.log
 4ee48326d5e0dd6d22fce374e12f9d7a  window3-fa180a9fb9/Server.log
 6edf7df54174736dfa839cfb725f0f1d  window3-fa180a9fb9/Server-monkmistweaver.log
 ```
+
+- window4-f5774e14bb: build f5774e14bb (e54e27246d + the Celestial Conduit channel hold rows), 9 finder parties (7 full, 2 short:
+  item 1242), no `.bots hurt` staging, check-window4.txt (41 passed, 0 failed), channels-window4.txt, claws-window4.txt
+
+```
+3b8ec480eef70b494216ebfe960bfea8  window4-f5774e14bb/bots-events.sqlite
+343411010264be9b0d4a703f2fe7040b  window4-f5774e14bb/Server.log
+ca000ca8cc5aded54b823b7663e80309  window4-f5774e14bb/Server-monkmistweaver.log
+```

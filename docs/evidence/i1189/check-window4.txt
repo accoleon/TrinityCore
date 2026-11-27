@@ -1,0 +1,42 @@
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_27_01_world
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_27_01_chara
+PASS  5  db  20 == 20  SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (4
+PASS  6  db  2 == 2  SELECT COUNT(*) FROM spell_proc WHERE (SpellId=1260680 AND S
+PASS  7  log  0 == 0  ERROR.*spell_monk_(celestial_conduit|unity_within|heart_of_t
+PASS  9  log  4 > 0  MonkMistweaver: Celestial Conduit 443028 of Mwheal[a-z]+: ch
+PASS  10  log  16 > 0  MonkMistweaver: Celestial Conduit 443028 of Mwheal[a-z]+ tic
+PASS  11  log  0 == 0  MonkMistweaver: Celestial Conduit 443028 of Mwheal[a-z]+ tic
+PASS  12  log  20 > 0  MonkMistweaver: Celestial Conduit 443028 of Mwheal[a-z]+ tic
+PASS  14  log  24 > 0  tick: (heal|damage) 4430(39|38) on 1 target\(s\) .*Path of t
+PASS  15  log  0 == 0  tick: (heal|damage) 4430(39|38) on 2 target\(s\) .*Path of t
+PASS  17  log  4 > 0  Jade Sanctuary 443059 known: damage taken -15%, heal 10% of 
+PASS  18  log  4 > 0  MonkMistweaver: Jade Sanctuary 443059 of Mwheal[a-z]+: Celes
+PASS  20  log  4 > 0  MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: overrid
+PASS  23  log  4 > 0  MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: (auto-c
+PASS  24  log  4 > 0  MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: 443591 
+PASS  25  log  4 > 0  Xuen's claw 457917 at 200% hits
+PASS  27  log  16 > 0  MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a
+PASS  29  log  4 > 0  MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a
+PASS  31  log  13 > 0  MonkMistweaver: Heart of the Jade Serpent 443294 of Mwheal[a
+PASS  34  log  449 > 0  MonkMistweaver: Courage of the White Tiger 443087 of Mwheal[
+PASS  35  log  10 > 0  MonkMistweaver: Courage of the White Tiger 443087 of Mwheal[
+PASS  37  log  453 > 0  MonkMistweaver: Strength of the Black Ox 443110 of Mwheal[a-
+PASS  38  log  51 > 0  MonkMistweaver: Strength of the Black Ox 443110 of Mwheal[a-
+PASS  39  log  0 == 0  443113 on ([6-9]|[1-9][0-9]+) of 5 allies
+PASS  40  log  0 == 0  443112 consumed by a non-Enveloping-Mist spell
+PASS  42  log  288 > 0  Inner Compass 443571 of Mwheal[a-z]+ \(8 s tick\): alignment
+PASS  43  log  297 > 0  Inner Compass 443571 of Mwheal[a-z]+ \(8 s tick\): alignment
+PASS  44  log  297 > 0  Inner Compass 443571 of Mwheal[a-z]+ \(8 s tick\): alignment
+PASS  45  log  297 > 0  Inner Compass 443571 of Mwheal[a-z]+ \(8 s tick\): alignment
+PASS  47  log  486 > 0  MonkMistweaver: Chi-Ji's Swiftness 443566 of Mwheal[a-z]+ af
+PASS  49  log  82 > 0  MonkMistweaver: Xuen's Guidance 442687 of Mwheal[a-z]+: 15% 
+PASS  51  log  126 > 0  MonkMistweaver: Spiritfont 1260511 of Mwheal[a-z]+: proc fro
+PASS  52  log  16 > 0  MonkMistweaver: Spiritfont 1260680 of Mwheal[a-z]+: proc fro
+PASS  53  log  0 == 0  MonkMistweaver: Spiritfont 1260680 of Mwheal[a-z]+: proc fro
+PASS  55  log  129 > 0  MonkMistweaver: Spiritfont 1260511 of Mwheal[a-z]+: 1260565 
+PASS  56  log  0 == 0  Soothing Mist 1260617 at 20% on ([6-9]|[1-9][0-9]+) of
+PASS  57  log  28 > 0  MonkMistweaver: Spiritfont 1260511 of Mwheal[a-z]+: 1260565 
+PASS  59  log  142 > 0  MonkMistweaver: Spiritfont 1260680 of Mwheal[a-z]+: Chi Coco
+PASS  62  log  478 > 0  MonkMistweaver: Yu'lon's Knowledge 443625 of Mwheal[a-z]+: R
+PASS  63  log  197 > 0  MonkMistweaver: Yu'lon's Knowledge 443625 of Mwheal[a-z]+: R
+check: 41 passed, 0 failed

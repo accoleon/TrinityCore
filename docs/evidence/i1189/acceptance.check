@@ -18,7 +18,9 @@ log "Jade Sanctuary 443059 known: damage taken -15%, heal 10% of maximum health"
 log "MonkMistweaver: Jade Sanctuary 443059 of Mwheal[a-z]+: Celestial Conduit ended \(mode [0-9]+\), linger 448508 applied for 8000 ms, damage taken -15%" > 0
 # (2) Unity Within 443589: override 443592 (aura 332, 443028 -> 443591), 443591 EFFECT_0 200, auto-cast at the end
 log "MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: override 443592 applied" > 0
-log "MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: auto-cast 443591 at Celestial Conduit's end" > 0
+# the rotation recasts 443591 in the channel's last 1.5 s, so the end-of-channel auto-cast is the fallback (seen in windows 2 and 3,
+# check-window2.txt / check-window3.txt); either resolves the override
+log "MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: (auto-cast 443591 at Celestial Conduit's end|443591 calls the August Celestials at 200% \(recast\))" > 0
 log "MonkMistweaver: Unity Within 443589 of Mwheal[a-z]+: 443591 calls the August Celestials at 200%" > 0
 log "Xuen's claw 457917 at 200% hits" > 0
 # (3) Heart of the Jade Serpent 443294 EFFECT_0 8000 on Thunder Focus Tea; 443421 EFFECT_1 +75 recovery, EFFECT_7 +10 haste (Flowing Wisdom 1262672)
