@@ -1,0 +1,28 @@
+# build 491cd93f68, 9 finder parties at once, --since-ms 1795751878258 (until 1795753538893); Server.log window Server.log.2026-11-27_04-25-38 (rotated by the closing reload config)
+game time -> unix offset 1795751856354
+instance | tank | fight s | GT events/refused/cast/landed casts (targets hit) | GT dot rows (not miss) | Raging Squall ev/cast | Frostspike ev/cast | Frozen Tempest ev/cast | refusals
+9 | Cotanki | 83 | 2/0/2/2 (6) | 54 (54) | 2/2 | 2/2 | 1/1 | -
+8 | Cotankh | 83 | 2/0/2/2 (6) | 46 (45) | 2/2 | 2/2 | 1/1 | -
+7 | Cotankg | 83 | 2/0/2/2 (6) | 54 (54) | 2/2 | 2/2 | 1/1 | -
+3 | Cotankc | 83 | 2/0/2/2 (6) | 54 (54) | 2/2 | 2/2 | 1/1 | -
+1 | Cotanka | 82 | 2/0/2/2 (6) | 54 (54) | 2/2 | 2/1 | 1/1 | -
+6 | Cotankf | 83 | 2/0/2/2 (6) | 54 (54) | 2/2 | 2/2 | 1/1 | -
+2 | Cotankb | 83 | 2/0/2/2 (6) | 54 (54) | 2/2 | 2/2 | 1/1 | -
+5 | Cotanke | 83 | 2/0/2/2 (6) | 46 (45) | 2/2 | 2/2 | 1/1 | -
+The Hoardmonger events per instance (ability, outcome: count):
+  1: Bellow cast: 4, Slam cast: 4, Spoiled Supplies cast: 1
+  2: Bellow cast: 3, Slam cast: 3, Spoiled Supplies cast: 1
+  3: Bellow cast: 4, Slam cast: 3, Spoiled Supplies cast: 2
+  5: Bellow cast: 4, Slam cast: 3, Spoiled Supplies cast: 1
+  6: Bellow cast: 4, Slam cast: 3, Spoiled Supplies cast: 1
+  7: Bellow cast: 3, Slam cast: 3, Spoiled Supplies cast: 1
+  8: Bellow cast: 4, Slam cast: 4, Spoiled Supplies cast: 1
+  9: Bellow cast: 4, Slam cast: 3, Spoiled Supplies cast: 1
+Nalorakk events, all instances: Echoing Maul cast: 81, Forceful Roar cast: 34
+refused events (any SpellCastResult other than 0) in the window:
+0
+Sentinel lines with stunned 1:
+0
+Nalorakk|8
+Sentinel of Winter|16
+The Hoardmonger|19

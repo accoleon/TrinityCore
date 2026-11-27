@@ -44,3 +44,12 @@ Cotankb cast it 3.3 s before the 1999815 refusal (both inside the 4 s stun).
   `DB_CONTAINER=wow-slice-i1235-db tools/guide-compiler/import-routes.sh` imports them).
 - `soak3x3-partial-tally.txt`: the first round of the 3x3 layout on the fixed build (3 runs, stopped when the soak
   switched to nine parties at once). `soak9-tally.txt` / `soak9-runs.txt`: the acceptance round.
+
+## Acceptance round (build 491cd93f68, 9 parties at once)
+
+8 of 9 runs finished 3/3. In all 8, Glacial Torment had 2 events, 2 casts and 2 landed casts with 3 targets each,
+and 45-54 rows of 1235549. In the window no boss event was refused (0 lines with a non-zero result) and no Sentinel
+line shows `stunned 1`, although the tanks cast Shield Charge 385952 on The Hoardmonger 19 times, on the Sentinel 16
+times and on Nalorakk 8 times. Instance 4 (Cotankd) never summoned The Hoardmonger: the offering gate stalled 33 yd
+from the last Barrel of Apples (spawn 11000479, `gate.use gave_up reason stalled`, then `gate.failed value 5/6
+timeout`). That is a bot framework defect, not this item's, so the run had no Sentinel fight.

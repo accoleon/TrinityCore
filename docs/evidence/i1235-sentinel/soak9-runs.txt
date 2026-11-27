@@ -1,0 +1,19 @@
+# build 491cd93f68: b-summary.py --since-ms 1795751878258 --until-ms 1795753538893
+group | instance | tank | ended_by | done | seconds | deaths | wipes | gate uses | ooc strung-out s | gave_up | failed checks
+Party-0-000000000001 | 1 | Cotanka | finished | 3/3 | 1428 | 0 | 0 | 6 | 5.1 | 0 | -
+Party-0-000000000003 | 3 | Cotankc | finished | 3/3 | 1430 | 1 | 0 | 6 | 3.5 | 0 | -
+Party-0-000000000002 | 2 | Cotankb | finished | 3/3 | 1508 | 5 | 1 | 6 | 3.9 | 0 | -
+Party-0-000000000004 | 4 | Cotankd | None | None/None | None | None | None | 5 | 1.9 | 1 | three_bosses,finished_dungeon,abilities_all_seen,gave_up_0,link12_5_of_5,anchor_hop_after_gathered,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-000000000005 | 5 | Cotanke | finished | 3/3 | 1495 | 0 | 0 | 6 | 21.5 | 0 | -
+Party-0-000000000006 | 6 | Cotankf | finished | 3/3 | 1439 | 0 | 0 | 6 | 23.1 | 0 | -
+Party-0-000000000007 | 7 | Cotankg | finished | 3/3 | 1414 | 0 | 0 | 6 | 3.5 | 0 | -
+Party-0-000000000008 | 8 | Cotankh | finished | 3/3 | 1404 | 0 | 0 | 6 | 23.1 | 0 | -
+Party-0-000000000009 | 9 | Cotanki | finished | 3/3 | 1388 | 0 | 0 | 6 | 22.9 | 0 | -
+Party-0-00000000000A | 10 | Cotanki | None | None/None | None | None | None | 2 | 0.1 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-00000000000B | 11 | Cotankh | None | None/None | None | None | None | 2 | 1.2 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-00000000000C | 12 | ? | None | None/None | None | None | None | 2 | 0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-00000000000D | 13 | Cotanka | None | None/None | None | None | None | 2 | 1.0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-00000000000E | 14 | Cotankc | None | None/None | None | None | None | 1 | 0.3 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-00000000000F | 15 | Cotankg | None | None/None | None | None | None | 1 | 0.0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+Party-0-000000000010 | 16 | Cotanke | None | None/None | None | None | None | 1 | 0 | 0 | three_bosses,finished_dungeon,abilities_all_seen,link12_5_of_5,anchor_hop_after_gathered,path_rows_walked,cave_door_point_z_hub,run_ended_and_left,walk_through_water_door
+runs 16, all checks pass 8
