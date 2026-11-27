@@ -3205,12 +3205,12 @@ Unit* MonkEnemyNear(Unit* monk, float range)
     return found;
 }
 
-// The group member within `range` with the lowest health percent (injured only), or nullptr.
+// The group member within `range` with the lowest health percent (the monk itself when every member is at full health).
 Unit* MostInjuredMemberNear(Unit* monk, float range)
 {
-    Unit* best = nullptr;
+    Unit* best = monk;
     for (Unit* member : MistweaverGroupMembers(monk))
-        if (!member->IsFullHealth() && monk->IsWithinDistInMap(member, range) && (!best || member->GetHealthPct() < best->GetHealthPct()))
+        if (monk->IsWithinDistInMap(member, range) && member->GetHealthPct() < best->GetHealthPct())
             best = member;
     return best;
 }
@@ -3333,19 +3333,21 @@ class spell_monk_celestial_conduit : public AuraScript
                 monk->GetName(), uint32(removeMode), linger ? "applied" : "missing", linger ? linger->GetDuration() : 0, reduction ? reduction->GetAmount() : 0);
         }
 
-        if (!monk->HasAura(SPELL_MONK_UNITY_WITHIN_OVERRIDE))
+        if (!monk->HasAura(SPELL_MONK_UNITY_WITHIN))
             return;
-        // a recast of 443591 interrupts the channel before its own cast removes the override: decide once that cast is through
-        monk->m_Events.AddEventAtOffset([monk, removeMode]()
+        if (!monk->HasAura(SPELL_MONK_UNITY_WITHIN_OVERRIDE))
         {
-            if (!monk->HasAura(SPELL_MONK_UNITY_WITHIN_OVERRIDE) || !monk->IsAlive())
-                return;
-            monk->RemoveAurasDueToSpell(SPELL_MONK_UNITY_WITHIN_OVERRIDE);
-            Unit* target = MonkEnemyNear(monk, 40.0f);
-            TC_LOG_INFO("spells.cast", "MonkMistweaver: Unity Within 443589 of {}: auto-cast 443591 at Celestial Conduit's end (mode {}) on {}",
-                monk->GetName(), uint32(removeMode), target ? target->GetName() : monk->GetName());
-            monk->CastSpell(target ? target : monk, SPELL_MONK_UNITY_WITHIN_CAST, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
-        }, 200ms);
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Unity Within 443589 of {}: Celestial Conduit ended (mode {}) with 443591 already used",
+                monk->GetName(), uint32(removeMode));
+            return;
+        }
+        // "Unity Within is automatically cast when Celestial Conduit ends if not used before expiration": the channel ran out (the
+        // recast of 443591 does not end it); an interrupted or cancelled channel also ends it, so the override is spent there too
+        monk->RemoveAurasDueToSpell(SPELL_MONK_UNITY_WITHIN_OVERRIDE);
+        Unit* target = MonkEnemyNear(monk, 40.0f);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Unity Within 443589 of {}: auto-cast 443591 at Celestial Conduit's end (mode {}) on {}",
+            monk->GetName(), uint32(removeMode), target ? target->GetName() : monk->GetName());
+        monk->CastSpell(target ? target : monk, SPELL_MONK_UNITY_WITHIN_CAST, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
     }
 
     void Register() override
@@ -3574,9 +3576,10 @@ class spell_monk_courage_of_the_white_tiger_claw : public SpellScript
             monk->HealBySpell(healInfo);
             healed = healInfo.GetEffectiveHeal();
         }
-        TC_LOG_INFO("spells.cast", "MonkMistweaver: Courage of the White Tiger 443087 of {}: Xuen's claw 457917 at {}% hits {} for {}, heals {} for {} ({}% of the damage, {} effective)",
-            monk->GetName(), Effectiveness(), GetHitUnit()->GetName(), damage, ally ? ally->GetName() : "nobody (no injured ally)",
-            CalculatePct(damage, pct), pct, healed);
+        // 443087 EFFECT_1 is 100 in DB2; Mistweaver Monk 1258138 EFFECT_22 adds +100 to label 3429's second effect (200)
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Courage of the White Tiger 443087 of {}: Xuen's claw 457917 at {}% hits {} for {}, heals {} for {} ({}% of the damage, DB2 base {}%, {} effective)",
+            monk->GetName(), Effectiveness(), GetHitUnit()->GetName(), damage, ally ? ally->GetName() : "nobody",
+            CalculatePct(damage, pct), pct, int32(sSpellMgr->AssertSpellInfo(SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER, DIFFICULTY_NONE)->GetEffect(EFFECT_1).BasePoints), healed);
         ChiJisSwiftnessAfterAssist(monk, "Xuen");
     }
 
