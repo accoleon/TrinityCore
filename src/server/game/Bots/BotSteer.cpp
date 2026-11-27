@@ -1445,6 +1445,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->movespline->Finalized()
             && (bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting()))
             return false;
+        // Item 1236: a bot standing within 0.5 yd of the target it was already steering to has arrived; with no walk running,
+        // a leg of no length is not planned again every update (follow_stop_anchor re-issued one per tick at the anchor's spot).
+        if (!pointRunning && !airRunning && bot->GetExactDist2d(x, y) <= 0.5f && std::fabs(bot->GetPositionZ() - z) <= 3.0f)
+            return false;
         bool const shortLegDue = !st.LegIsFar && (st.LegPathType & PATHFIND_SHORT) && getMSTimeDiff(st.LegIssuedMs, now) >= SHORT_LEG_REPLAN_MS;
         if ((pointRunning || airRunning) && !shortLegDue && (!st.LegIsFar || bot->GetExactDist2d(st.LegX, st.LegY) > LEG_REPLAN_YD))
             return false;
