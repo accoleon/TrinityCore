@@ -2308,7 +2308,9 @@ class spell_monk_invoke_chi_ji : public SpellScript
     void HandleAfterCast() const
     {
         Unit* monk = GetCaster();
-        int32 const duration = GetSpellInfo()->GetMaxDuration();
+        // the invoke's own aura on the monk carries the modified duration (Gift of the Celestials 388212 EFFECT_1: -13 s)
+        Aura const* invoke = monk->GetAura(SPELL_MONK_INVOKE_CHI_JI, monk->GetGUID());
+        int32 const duration = invoke ? invoke->GetDuration() : GetSpellInfo()->GetMaxDuration();
         monk->CastSpell(monk, SPELL_MONK_INVOKE_CHI_JI_AURA, CastSpellExtraArgsInit{
             .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringSpell = GetSpell(),
@@ -2324,7 +2326,9 @@ class spell_monk_invoke_chi_ji : public SpellScript
         SpellInfo const* cocoon = sSpellMgr->AssertSpellInfo(SPELL_MONK_CHI_COCOON, DIFFICULTY_NONE);
         float const radius = cocoon->GetEffect(EFFECT_0).CalcRadius(monk, SpellTargetIndex::TargetB).Max;
         int32 const count = cocoon->GetEffect(EFFECT_2).CalcValueAsInt(monk);
+        // EFFECT_1 with the monk's modifiers (Gift of the Celestials 388212 EFFECT_4: -12 on label 4551)
         int32 const pct = cocoon->GetEffect(EFFECT_1).CalcValueAsInt(monk);
+        int32 const basePct = int32(cocoon->GetEffect(EFFECT_1).BasePoints);
         int32 const absorb = int32(CalculatePct(monk->GetMaxHealth(), pct));
         uint32 injured = 0;
         std::vector<Unit*> targets = GroupMembersNearInjuredFirst(monk, radius, &injured);
@@ -2340,8 +2344,8 @@ class spell_monk_invoke_chi_ji : public SpellScript
         for (Unit* target : targets)
             if (target->HasAura(SPELL_MONK_CHI_COCOON, monk->GetGUID()))
                 ++cocooned;
-        TC_LOG_INFO("spells.cast", "MonkMistweaver: Celestial Harmony 343655 of {}: Chi Cocoon 406139 absorb {} ({}% of {} maximum health) on {} of {} wanted within {:.0f} yd ({} injured) [{}]",
-            monk->GetName(), absorb, pct, monk->GetMaxHealth(), cocooned, count, radius, injured, NamesOf(targets));
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Celestial Harmony 343655 of {}: Chi Cocoon 406139 absorb {} ({}% of {} maximum health; base {}%) on {} of {} wanted within {:.0f} yd ({} injured) [{}]",
+            monk->GetName(), absorb, pct, monk->GetMaxHealth(), basePct, cocooned, count, radius, injured, NamesOf(targets));
 
         AuraEffect const* stacks = monk->GetAuraEffect(SPELL_MONK_CELESTIAL_HARMONY, EFFECT_3);
         if (!stacks || stacks->GetAmountAsInt() <= 0)
@@ -2446,6 +2450,7 @@ class spell_monk_invoke_chi_ji_gust_heal : public SpellScript
         ApplyPct(pctMod, pct);
     }
 
+    // OnHit: the heal is final here (before crit, absorbs and overheal); AfterHit reads it after it was dealt (0)
     void LogHeal() const
     {
         TC_LOG_INFO("spells.cast", "MonkMistweaver: Gust of Mists 343819 of {} heals {} for {} (Chi-Ji)", GetCaster()->GetName(),
@@ -2455,7 +2460,7 @@ class spell_monk_invoke_chi_ji_gust_heal : public SpellScript
     void Register() override
     {
         CalcHealing += SpellCalcHealingFn(spell_monk_invoke_chi_ji_gust_heal::CalcChiJiShare);
-        AfterHit += SpellHitFn(spell_monk_invoke_chi_ji_gust_heal::LogHeal);
+        OnHit += SpellHitFn(spell_monk_invoke_chi_ji_gust_heal::LogHeal);
     }
 };
 
@@ -2681,7 +2686,7 @@ class spell_monk_mistline : public AuraScript
             if (member->HasAura(SPELL_MONK_RENEWING_MIST, caster->GetGUID()))
                 ++carriers;
         // runs for the tick and for spell_monk_renewing_mist_hot's overheal estimate of the same tick
-        TC_LOG_INFO("spells.cast", "MonkMistweaver: Mistline 1280297 of {}: 119611 on {} ({:.0f}% health, lowest of {} carriers) +{}%: heal {} x{:.2f} -> x{:.2f}",
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Mistline 1280297 of {}: 119611 on {} ({:.0f}% health, lowest of {} carriers) +{}%: heal {} x{:.4f} -> x{:.4f}",
             caster->GetName(), victim->GetName(), victim->GetHealthPct(), carriers, bonus->GetAmountAsInt(), healing, before, pctMod);
     }
 
@@ -2877,8 +2882,20 @@ class spell_monk_emperors_elixir : public AuraScript
                 SpellCastResult const result = monk->CastSpell(target, SPELL_MONK_SOOTHING_MIST, CastSpellExtraArgsInit{
                     .TriggerFlags = TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_POWER_COST | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_IGNORE_CAST_TIME | TRIGGERED_DONT_REPORT_CAST_ERROR
                 });
-                TC_LOG_INFO("spells.cast", "MonkMistweaver: Emperor's Elixir 1268807 of {}: empowered Enveloping Mist -> Soothing Mist 115175 on {}: result {}, channel aura {}",
-                    monk->GetName(), target->GetName(), uint32(result), target->HasAura(SPELL_MONK_SOOTHING_MIST, monk->GetGUID()) ? "present" : "absent");
+                Spell const* channel = monk->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+                TC_LOG_INFO("spells.cast", "MonkMistweaver: Emperor's Elixir 1268807 of {}: empowered Enveloping Mist -> Soothing Mist 115175 on {}: result {}, channel aura {}, channeling {}",
+                    monk->GetName(), target->GetName(), uint32(result), target->HasAura(SPELL_MONK_SOOTHING_MIST, monk->GetGUID()) ? "present" : "absent",
+                    channel ? channel->GetSpellInfo()->Id : 0);
+                ObjectGuid const soothedGuid = target->GetGUID();
+                monk->m_Events.AddEventAtOffset([monk, soothedGuid]()
+                {
+                    Unit* soothed = ObjectAccessor::GetUnit(*monk, soothedGuid);
+                    Aura const* mist = soothed ? soothed->GetAura(SPELL_MONK_SOOTHING_MIST, monk->GetGUID()) : nullptr;
+                    Spell const* still = monk->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+                    TC_LOG_INFO("spells.cast", "MonkMistweaver: Emperor's Elixir 1268807 of {}: Soothing Mist 115175 500 ms later: aura on {} {} ({} ms left), channeling {}",
+                        monk->GetName(), soothed ? soothed->GetName() : "nobody", mist ? "present" : "absent", mist ? mist->GetDuration() : 0,
+                        still ? still->GetSpellInfo()->Id : 0);
+                }, 500ms);
                 return;
             }
             Unit* victim = targetGuid.IsEmpty() ? monk->GetVictim() : ObjectAccessor::GetUnit(*monk, targetGuid);

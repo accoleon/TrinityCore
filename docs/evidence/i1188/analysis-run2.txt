@@ -1,0 +1,64 @@
+(1) Invoke Chi-Ji 325197
+  invokes per healer: Mmheaa=2, Mmheab=1, Mmheac=2, Mmhead=1, Mmheae=2
+  343818 applied / ms: applied 25000=8
+  gust procs per kick spell: 100784=2, 107270=4, 185099=3
+  gusts per proc: 3=9
+  allies per proc / wanted: 2/2=9
+  343819 heal lines: 27, amounts min/median/max: 0/0/0
+(2) Celestial Harmony 343655
+  cocoons applied / wanted: 4/5=1, 5/5=7
+  absorb percent: 12=8
+  absorb == pct x max health: True
+  202090 stacks after invoke: 4=8
+(3) Lifecycles 197915
+  buff applied by spell: 107428->197916=3, 116670->197919=7, 124682->197916=9
+  buff consumed by spell: 197916 by 116670=1, 197919 by 124682=7
+  Mana Tea stacks granted: 1=8
+(4) Rapid Diffusion 388847
+  applications per spell: 107428=12, 124682=39
+  duration set / aura read back: 6000/6000=51
+(5) Pool of Mists 173841
+  casts per spell: 107428=12, 115151=25
+  with a charge recovering (before - after ms): 107428: 1000=8, 115151: 1000=3
+  own max charges after the cast (115151 -> 3 with the third charge): 107428: 1=12, 115151: 3=25
+(6) Mistline 1280297
+  bonus percent: 500=3612
+  lines 3612; after == before x 6 (+500%, 4 decimals): 86
+  carriers on the line: 1=2315, 2=1051, 3=218, 4=28
+(7) Mist Caller 1266811
+  191894 on self per healer: Mmheaa=7, Mmheab=10, Mmheac=9, Mmhead=7, Mmheae=4
+(8) Morning Breeze 1277302 / Thunder Focus Tea
+  resets (before -> after): 0/1 recovering -> 1/1 0 ms=5, 1/1 ready -> 1/1 0 ms=6
+  185099 Mastery bonus percent: 19.0=12
+  TFT Rising Sun Kick recovery before - after (ms): none
+  TFT consumed by: 115151=11, 124682=11
+(9) Secret Infusion 388491
+  consumer -> stat +%: 115151->388497 +8=11, 124682->388498 +8=11
+(10) Emperor's Elixir 1268807
+  Soothing Mist (result, channel aura): 0 absent=11
+  Soothing Mist 500 ms later (aura, channeling): none
+  Jadefire Stomp 1248812 (result): none
+  1248815 hits: 0
+  Ancient Teachings share for 1248815: none
+(11) Yu'lon's Grace 414131
+  step in % of maximum health: 0.0=1, 1.0=62
+  largest share per monk (%): Mmheaa=8.0, Mmheab=3.0, Mmheac=6.0, Mmhead=8.0, Mmheae=8.0, Mmtbma=10.0
+(12) Dance of Chi-Ji 438439
+  438443 consumed per healer: Mmheaa=1, Mmheab=2, Mmheae=1
+  pulses at bonus: 400=15
+(13) Dome of Mist 202577
+  205655 lines: 0
+(14) bots-events
+  cast_verified 325197: Mmheaa=2, Mmheab=1, Mmheac=2, Mmhead=1, Mmheae=2
+  cast_verified 388615: none
+  cast_verified 116680: Mmheaa=3, Mmheab=1, Mmheac=2, Mmhead=2, Mmheae=3
+  cast_verified 124682: Mmheaa=8, Mmheab=7, Mmheac=8, Mmhead=9, Mmheae=7
+  cast_verified 116670: Mmheaa=7, Mmheab=10, Mmheac=9, Mmhead=7, Mmheae=4
+  Group wipe rows: 0
+  death rows: 0
+(15) aura samples
+  Mmheaa: 115867 max stacks 4 max e0 8, 202090 max stacks 4 max e0 4, 343818 max stacks 1 max e0 1, 414143 max stacks 1 max e0 2576
+  Mmheab: 115867 max stacks 1 max e0 2, 202090 max stacks 4 max e0 4, 343818 max stacks 1 max e0 1, 414143 max stacks 1 max e0 966
+  Mmheac: 115867 max stacks 3 max e0 6, 202090 max stacks 4 max e0 4, 343818 max stacks 1 max e0 1, 414143 max stacks 1 max e0 1288
+  Mmhead: 115867 max stacks 2 max e0 4, 202090 max stacks 1 max e0 1, 343818 max stacks 1 max e0 1, 414143 max stacks 1 max e0 2576
+  Mmheae: 115867 max stacks 4 max e0 8, 202090 max stacks 4 max e0 4, 343818 max stacks 1 max e0 1, 414143 max stacks 1 max e0 2576

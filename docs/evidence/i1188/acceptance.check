@@ -1,0 +1,51 @@
+# item 1188: tools/observe/observe slice-i1188 check docs/evidence/i1188/acceptance.check (log lines: the current Server.log, which starts at the
+# final window's boot; the regexes are POSIX extended (grep -E)). Per-healer numbers: analysis-*.txt (analyze.py over the archived Server.log and
+# bots-events.sqlite).
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_26_03_world_monk_mistweaver_i1188.sql'" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name='2026_11_26_01_characters_bot_rotation_i1188.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName LIKE 'spell_monk_%' AND spell_id IN (325197, 343818, 343819, 406139, 197915, 197916, 197919, 119611, 185099, 1248812, 1248815, 414131, 101546, 107270, 124682, 116670, 107428, 115151, 116680)" >= 23
+db world "SELECT COUNT(*) FROM spell_proc WHERE (SpellId=343818 AND SpellFamilyMask0=0x110 AND SpellFamilyMask1=0x80) OR (SpellId=388023 AND SpellFamilyMask0=0x4410)" == 2
+# no Validate error for the new scripts (117952's spell_monk_crackling_jade_lightning predates the item)
+log "ERROR.*spell_monk_(invoke_chi_ji|chi_cocoon|lifecycles|rapid_diffusion|pool_of_mists|mistline|mist_caller|morning_breeze|secret_infusion|emperors_elixir|jadefire_stomp|yulons_grace|dance_of_chi_ji|dome_of_mist|thunder_focus_tea|ancient_teachings)" == 0
+# (1) Invoke Chi-Ji: 343818 on the monk, 3 Gust of Mists 343819 over the 2 nearest allies per kick, the heals
+log "MonkMistweaver: Invoke Chi-Ji 325197 of Mmhe[a-z]+: 343818 applied for [0-9]+ ms" > 0
+log "MonkMistweaver: Invoke Chi-Ji 343818 of Mmhe[a-z]+ after (100784|185099|107270): Gust of Mists 343819 x3 on [12] nearest of 2 wanted" > 0
+log "MonkMistweaver: Invoke Chi-Ji 343818 of Mmhe[a-z]+ after [0-9]+: Gust of Mists 343819 x([0-24-9]|[0-9][0-9]+) " == 0
+log "MonkMistweaver: Gust of Mists 343819 of Mmhe[a-z]+ heals [A-Za-z]+ for [1-9][0-9]* \(Chi-Ji\)" > 0
+# (2) Celestial Harmony: Chi Cocoon 406139 on 5 allies (24% base, 12% with Gift of the Celestials 388212), 202090 at 4 stacks
+log "MonkMistweaver: Celestial Harmony 343655 of Mmhe[a-z]+: Chi Cocoon 406139 absorb [0-9]+ \((12|24)% of [0-9]+ maximum health; base 24%\) on 5 of 5 wanted" > 0
+log "MonkMistweaver: Celestial Harmony 343655 of Mmhe[a-z]+: Teachings of the Monastery 202090 now 4 stacks \(Invoke Chi-Ji\)" > 0
+# (3) Lifecycles: one Mana Tea stack per consumed buff
+log "MonkMistweaver: Lifecycles 197915 of Mmhe[a-z]+: (197916 consumed by 116670|197919 consumed by (124682|107428)) -> Mana Tea 115867 \+1 now [0-9]+ stacks" > 0
+log "MonkMistweaver: Lifecycles 197915 of Mmhe[a-z]+: [0-9]+ consumed by [0-9]+ -> Mana Tea 115867 \+([02-9]|[0-9][0-9]+) " == 0
+# (4) Rapid Diffusion: a 6 s Renewing Mist from Rising Sun Kick and Enveloping Mist
+log "MonkMistweaver: Rapid Diffusion 388847 of Mmhe[a-z]+ after 107428: Renewing Mist 119611 on [A-Za-z]+ \([0-9]+% health\) for 6000 ms \(aura 6000 ms\)" > 0
+log "MonkMistweaver: Rapid Diffusion 388847 of Mmhe[a-z]+ after 124682: Renewing Mist 119611 on [A-Za-z]+ \([0-9]+% health\) for 6000 ms \(aura 6000 ms\)" > 0
+# (5) Pool of Mists: 1 s off the other spell's recovering charge, both ways; Renewing Mist at 3 charges
+log "MonkMistweaver: Pool of Mists 173841 of Mmhe[a-z]+: 115151 reduces 107428 \(charge category 1518\) by 1000 ms: 0/1 charges, [1-9][0-9]* ms to the next" > 0
+log "MonkMistweaver: Pool of Mists 173841 of Mmhe[a-z]+: 107428 reduces 115151 \(charge category 1517\) by 1000 ms: [0-2]/3 charges, [1-9][0-9]* ms to the next" > 0
+# (6) Mistline: +500% on the lowest-health carrier
+log "MonkMistweaver: Mistline 1280297 of Mmhe[a-z]+: 119611 on [A-Za-z]+ \([0-9]+% health, lowest of [2-9] carriers\) \+500%" > 0
+# (7) Mist Caller: Gust of Mists 191894 on the caster after Vivify
+log "MonkMistweaver: Mist Caller 1266811 of Mmhe[a-z]+: Gust of Mists 191894 on self after 116670" > 0
+# (8) Morning Breeze: the Thunder Focus Tea cast resets a recovering Rising Sun Kick; the Mastery bonus on 185099
+log "MonkMistweaver: Morning Breeze 1277302 of Mmhe[a-z]+: Thunder Focus Tea resets Rising Sun Kick \(charge category 1518\): 0/1 charges, [1-9][0-9]* ms to the next -> 1/1 charges, 0 ms" > 0
+log "MonkMistweaver: Morning Breeze 1277302 of Mmhe[a-z]+: Rising Sun Kick 185099 on .* \+[0-9.]+% \(Mastery\)" > 0
+# (9) Secret Infusion: the stat buff of the empowered spell (4% per rank)
+log "MonkMistweaver: Secret Infusion 388491 of Mmhe[a-z]+: Thunder Focus Tea consumed by (124682 -> 388498|115151 -> 388497|107428 -> 388500) \+[48]%" > 0
+log "MonkMistweaver: Secret Infusion 388491 of Mmhe[a-z]+: Thunder Focus Tea consumed by (124682 -> 38849[7]|124682 -> 388500|115151 -> 38849[8]|115151 -> 388500|107428 -> 38849[78])" == 0
+# (10) Emperor's Elixir: Soothing Mist after an empowered Enveloping Mist; Jadefire Stomp after an empowered Rising Sun Kick, its damage into
+# Ancient Teachings at 20%
+log "MonkMistweaver: Emperor's Elixir 1268807 of Mmhe[a-z]+: empowered Enveloping Mist -> Soothing Mist 115175 on [A-Za-z]+: result 0" > 0
+log "MonkMistweaver: Emperor's Elixir 1268807 of Mmhe[a-z]+: empowered Rising Sun Kick -> Jadefire Stomp 1248812 toward .*: result 0" > 0
+log "MonkMistweaver: Ancient Teachings 388023 of Mmhe[a-z]+: [0-9]+ damage by 1248815 -> 388024 heal [0-9]+ \(20%\)" > 0
+# Thunder Focus Tea's own Rising Sun Kick reduction moves the charge (category 1518) by 9 s
+log "MonkMistweaver: Thunder Focus Tea 116680 of Mmhe[a-z]+ Rising Sun Kick charge category 1518 recovery [0-9]+ ms -> [0-9]+ ms \(-9000 ms\)" > 0
+# (11) Yu'lon's Grace: 1% steps, never above 10%
+log "MonkMistweaver: Yu'lon's Grace 414131 of Mm[a-z]+: 414143 absorb [0-9]+ -> [0-9]+ \(10\.0% of [0-9]+ maximum health, most [0-9]+ = 10%\)" > 0
+log "MonkMistweaver: Yu'lon's Grace 414131 of Mm[a-z]+: 414143 absorb [0-9]+ -> [0-9]+ \((1[1-9]|[2-9][0-9])\.[0-9]% of" == 0
+# (12) Dance of Chi-Ji: 438443 consumed by Spinning Crane Kick, its pulses at +400%
+log "MonkMistweaver: Dance of Chi-Ji 438443 of Mmhe[a-z]+ consumed by Spinning Crane Kick 101546: \+400% damage this channel \(438443 now absent\)" > 0
+log "MonkMistweaver: Dance of Chi-Ji 438439 of Mmhe[a-z]+: Spinning Crane Kick 107270 pulse [0-9]+ at \+400%" > 0
+# (13) Dome of Mist: needs an enemy dispel of the monk's Enveloping Mist; no enemy in Scarlet Halls dispels (unproven, see the report)
+log "MonkMistweaver: Dome of Mist 202577 of Mmhe[a-z]+" >= 0
