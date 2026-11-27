@@ -15,3 +15,6 @@ damage only); the healer's rotation then cast 443028 itself.
 
 DB2 values against the live ones: 443087 EFFECT_1 100 -> 200 (Mistweaver Monk 1258138 EFFECT_22 +100 on label 3429); 1260677 EFFECT_1
 10 -> 20 (30 while 1260670 is up, its +50% on label 5729); 1260681 EFFECT_1 36 -> 24.
+
+Window 3 (build fa180a9fb9, no staging): Celestial Conduit, Path of the Falling Star, Jade Sanctuary and Unity Within came from the
+rotation (row at 3 members at or below 90 percent, conduit-threshold.txt); acceptance.check 41 passed, 0 failed.
