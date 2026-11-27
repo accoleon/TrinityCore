@@ -2666,36 +2666,28 @@ class spell_monk_mistline : public AuraScript
         return lowest;
     }
 
-    void CalcBonus(AuraEffect const* /*aurEff*/, Unit* victim, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    void CalcBonus(AuraEffect const* /*aurEff*/, Unit* victim, int32& healing, int32& /*flatMod*/, float& pctMod) const
     {
         Unit* caster = GetCaster();
         if (!caster)
             return;
         AuraEffect const* bonus = caster->GetAuraEffect(SPELL_MONK_MISTLINE, EFFECT_0);
-        if (bonus && LowestCarrier(caster) == victim)
-            AddPct(pctMod, bonus->GetAmount());
-    }
-
-    void LogBonus(AuraEffect const* aurEff) const
-    {
-        Unit* caster = GetCaster();
-        if (!caster)
+        if (!bonus || LowestCarrier(caster) != victim)
             return;
-        AuraEffect const* bonus = caster->GetAuraEffect(SPELL_MONK_MISTLINE, EFFECT_0);
-        if (!bonus || LowestCarrier(caster) != GetTarget())
-            return;
+        float const before = pctMod;
+        AddPct(pctMod, bonus->GetAmount());
         uint32 carriers = 0;
         for (Unit* member : MistweaverGroupMembers(caster))
             if (member->HasAura(SPELL_MONK_RENEWING_MIST, caster->GetGUID()))
                 ++carriers;
-        TC_LOG_INFO("spells.cast", "MonkMistweaver: Mistline 1280297 of {}: 119611 tick on {} ({:.0f}% health, lowest of {} carriers) +{}% (base amount {})",
-            caster->GetName(), GetTarget()->GetName(), GetTarget()->GetHealthPct(), carriers, bonus->GetAmountAsInt(), aurEff->GetAmountAsInt());
+        // runs for the tick and for spell_monk_renewing_mist_hot's overheal estimate of the same tick
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Mistline 1280297 of {}: 119611 on {} ({:.0f}% health, lowest of {} carriers) +{}%: heal {} x{:.2f} -> x{:.2f}",
+            caster->GetName(), victim->GetName(), victim->GetHealthPct(), carriers, bonus->GetAmountAsInt(), healing, before, pctMod);
     }
 
     void Register() override
     {
         DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_monk_mistline::CalcBonus, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
-        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_mistline::LogBonus, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
     }
 };
 
@@ -2976,11 +2968,16 @@ class spell_monk_yulons_grace : public AuraScript
             shield->GetBase()->RefreshDuration();
         }
         else
+        {
             monk->CastSpell(monk, SPELL_MONK_YULONS_GRACE_ABSORB, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringAura = aurEff,
                 .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, after } }
             });
+            // the cast adds the caster's absorb bonuses (versatility) to the base points: the shield is a share of the maximum health
+            if (AuraEffect* applied = monk->GetAuraEffect(SPELL_MONK_YULONS_GRACE_ABSORB, EFFECT_0, monk->GetGUID()))
+                applied->ChangeAmount(after);
+        }
         AuraEffect const* now = monk->GetAuraEffect(SPELL_MONK_YULONS_GRACE_ABSORB, EFFECT_0, monk->GetGUID());
         int32 const amount = now ? now->GetAmountAsInt() : 0;
         TC_LOG_INFO("spells.cast", "MonkMistweaver: Yu'lon's Grace 414131 of {}: 414143 absorb {} -> {} ({:.1f}% of {} maximum health, most {} = {}%)",
