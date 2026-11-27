@@ -3535,13 +3535,20 @@ class spell_monk_courage_of_the_white_tiger : public AuraScript
         return ValidateSpellInfo({ SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_CLAW });
     }
 
-    bool CheckProc(ProcEventInfo& eventInfo) const
+    bool CheckProc(ProcEventInfo& eventInfo)
     {
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         if (!spell || (spell->Id != SPELL_MONK_TIGER_PALM && spell->Id != SPELL_MONK_VIVIFY && spell->Id != SPELL_MONK_SHEILUNS_GIFT))
             return false;
-        // the guaranteed activation 460127 carries this cast
-        return GetId() == SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY || !GetTarget()->HasAura(SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY);
+        if (GetId() == SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY)
+            return true;
+        // One activation per cast: a cast raises more than one proc event (Tiger Palm's damage and its helpful self effect), so the
+        // cast the guaranteed 460127 took, or this talent already rolled, is not rolled again once 460127's charge is gone.
+        ObjectGuid const castId = eventInfo.GetProcSpell() ? eventInfo.GetProcSpell()->m_castId : ObjectGuid::Empty;
+        if (!castId.IsEmpty() && castId == _castId)
+            return false;
+        _castId = castId;
+        return !GetTarget()->HasAura(SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY);
     }
 
     void HandleProc(ProcEventInfo& eventInfo) const
@@ -3561,6 +3568,8 @@ class spell_monk_courage_of_the_white_tiger : public AuraScript
         DoCheckProc += AuraCheckProcFn(spell_monk_courage_of_the_white_tiger::CheckProc);
         OnProc += AuraProcFn(spell_monk_courage_of_the_white_tiger::HandleProc);
     }
+
+    ObjectGuid _castId;
 };
 
 // 457917 - Courage of the White Tiger (Xuen's claw): "healing a nearby ally for $443087s2% of the damage done" (EFFECT_1 100), the
