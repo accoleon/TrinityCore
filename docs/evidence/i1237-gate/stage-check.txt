@@ -1,0 +1,11 @@
+PASS  1  db  45 == 45  SELECT COUNT(*) FROM characters WHERE online=1
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM characters WHERE map=2825
+PASS  3  db  0 == 0  SELECT COUNT(*) FROM group_member
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM character_instance_lock
+PASS  5  db  1 == 1  SELECT state FROM gameobject WHERE guid=11000011 AND id=5311
+PASS  6  db  0 == 0  SELECT type FROM gameobject_template WHERE entry=531150
+PASS  7  db  18 == 18  SELECT COUNT(*) FROM bot_guide_step_path p JOIN bot_guide_st
+PASS  8  db  9 == 9  SELECT COUNT(*) FROM bot_guide_step_path p JOIN bot_guide_st
+PASS  9  db  9 == 9  SELECT COUNT(*) FROM bot_guide_step_path p JOIN bot_guide_st
+PASS  10  db  0:4527.7,-4905.7@2513,1:4574.7,-4898.7@2513,2:4621.5,-4894@2513,3:4721,-4885.3@2513,4:4825.2,-4868.4@2513,5:4910.2,-4863.9@2513,6:4954.7,-4853.3@2513,7:4986,-4845.5@2513,8:5016,-4846@2513 ~= ^0:4527.7,-4905.7@2513  SELECT GROUP_CONCAT(CONCAT(p.idx,':',ROUND(p.x,1),',',ROUND(
+check: 10 passed, 0 failed

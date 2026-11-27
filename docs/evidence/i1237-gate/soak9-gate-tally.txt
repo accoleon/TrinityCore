@@ -1,0 +1,12 @@
+# build e3dbb2d80d: gate-tally.py bots-events.sqlite --since-ms 1795756359304 --until-ms 1795757289629
+instance | tank | gate done | gate failed | gate.use gave_up | regroup gave_up (hold:straggler) | holds past 60 s without gave_up | sight rows
+1 | Cotanka | 6/6 at 659s | - | - | - | - | 1
+2 | Cotankb | 6/6 at 635s | - | - | - | - | 1
+3 | Cotankc | 6/6 at 644s | - | - | - | - | 1
+4 | Cotankd | 6/6 at 680s | - | - | - | - | 0
+5 | Cotanke | 6/6 at 662s | - | - | - | - | 1
+6 | Cotankf | 6/6 at 681s | - | - | - | - | 1
+7 | Cotankg | 6/6 at 602s | - | - | - | - | 1
+8 | Cotankh | 6/6 at 625s | - | - | - | - | 0
+9 | Cotanki | 6/6 at 643s | - | - | - | - | 1
+gate done in 9 of 9 instances
