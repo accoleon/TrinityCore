@@ -1,0 +1,13 @@
+# Item 1232 run 1 - slice slice-i1232, worldserver rev 2e30ff19043f (fix commit on slice/slice-i1232)
+./stack.sh new slice-i1232 --bots 25 --no-wait
+./dev-loop.sh --stack slice-i1232 ; ./dev-loop.sh --stack slice-i1232 --force
+# slice bots.conf: Bot.AutoLogin.Min/Max 25, Bot.Dungeon.QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5, PartyGatherRadius 12
+tools/observe/observe slice-i1232 console "bots create random 1 <class>"   # x25 warriors 1, priests 5, rogues 4, hunters 3, warlocks 9, x5 each (Gregory..Duncan)
+tools/observe/observe slice-i1232 console "character level <name> 18" ; "bots chromietime <name> cata" ; "bots goal <name> none" ; "bots resume <name>"   # x25
+./stack.sh party slice-i1232 Gregory,...,Duncan --no-wait
+./dev-loop.sh --stack slice-i1232 --sql     # fresh boot; t0 = 1795809145874
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1232/logs/worldserver/bots-events.sqlite <window> 1795809145874
+python3 -I docs/evidence/i1179-run3/cohesion.py <window> 12 2000 1795809145874   # cohesion-run1.txt
+python3 -I docs/evidence/i1179-run3/stall.py <window> 1795809145874 Party-0-000000000001,...05   # stall-run1.txt
+tools/observe/observe slice-i1232 db --database world "select c.guid, c.id, ... where c.guid in (<link=none add spawns>)"   # add-spawns-world.tsv
+python3 -I docs/evidence/i1179-run1/adds.py <window> docs/evidence/i1232-run1/add-spawns-world.tsv   # adds-run1.txt
