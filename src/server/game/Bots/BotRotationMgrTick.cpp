@@ -3831,22 +3831,31 @@ namespace
         return found;
     }
 
-    // Item 1239: a direct heal of this spell the bot landed on anyone within the miss window, consumed; older records go.
-    Optional<ObjectGuid> TakeObservedHeal(BotRotationState& state, uint32 spellId)
+    // Item 1239: a direct heal of this spell the bot landed on anyone at or after the cast was enqueued, consumed.
+    // Records past the miss window go, and so does a record of the same spell from before the cast, so a heal that
+    // verified an earlier cast by health cannot verify a later one.
+    Optional<ObjectGuid> TakeObservedHeal(BotRotationState& state, uint32 spellId, uint32 enqueueMs)
     {
         uint32 const now = getMSTime();
+        uint32 const sinceEnqueue = getMSTimeDiff(enqueueMs, now);
         Optional<ObjectGuid> found;
         std::lock_guard<std::mutex> lock(state.ObservedMissLock);
         for (auto entry = state.ObservedHeals.begin(); entry != state.ObservedHeals.end();)
         {
-            if (!found && entry->SpellId == spellId)
+            if (getMSTimeDiff(entry->Ms, now) > BOT_CAST_MISS_WINDOW_MS)
             {
-                found = entry->Target;
                 entry = state.ObservedHeals.erase(entry);
                 continue;
             }
-            if (getMSTimeDiff(entry->Ms, now) > BOT_CAST_MISS_WINDOW_MS)
+            if (entry->SpellId == spellId)
             {
+                if (getMSTimeDiff(enqueueMs, entry->Ms) <= sinceEnqueue)
+                {
+                    if (!found)
+                        found = entry->Target;
+                    entry = state.ObservedHeals.erase(entry);
+                    continue;
+                }
                 entry = state.ObservedHeals.erase(entry);
                 continue;
             }
@@ -4131,7 +4140,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
 
         // Item 1239: an area heal cast on the bot itself reads the caster's own health; at full health that moves
         // nothing while the heal landed on the party, so the heal records of this spell count too.
-        bool const healLanded = !healthMoved && !auraLanded && pending.Positive && TakeObservedHeal(state, pending.SpellId);
+        bool const healLanded = !healthMoved && !auraLanded && pending.Positive && TakeObservedHeal(state, pending.SpellId, pending.EnqueueMs);
 
         if (healthMoved || auraLanded || healLanded)
         {
