@@ -5208,7 +5208,8 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
                 .UInt("return_ms", course->ReturnMs == std::numeric_limits<uint32>::max() ? 0 : course->ReturnMs)
                 .Bool("never_returns", course->ReturnMs == std::numeric_limits<uint32>::max()).UInt("need_ms", needMs);
         row.Emit();
-        if (roamer)
+        // A patrol that only stopped reaching the fight (the tank or the head moved) is asked again next time.
+        if (roamer && std::string_view(result) != "gone" && std::string_view(result) != "switched")
             run.PatrolWaitDone.insert(roamer->GetGUID());
         run.PatrolWaitRoamer = ObjectGuid::Empty;
         run.PatrolWaitSinceMs = 0;
