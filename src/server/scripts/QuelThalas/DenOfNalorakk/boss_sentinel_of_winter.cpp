@@ -70,6 +70,7 @@ constexpr Milliseconds TIMER_RAGING_SQUALL         = 13s;
 constexpr Milliseconds TIMER_SHATTERING_FROSTSPIKE = 25s;
 constexpr Milliseconds TIMER_FROZEN_TEMPEST        = 50s;
 constexpr Milliseconds TEMPEST_CAST_AND_AURA       = 12s;
+constexpr Milliseconds CAST_RETRY                  = 500ms;
 
 constexpr float EYE_RADIUS = 10.0f;         // areatrigger 40573 (37817 on the other difficulties)
 constexpr float TEMPEST_KNOCKBACK_XY = 4.0f;
@@ -140,16 +141,24 @@ struct boss_sentinel_of_winter : public BossAI
 
     void LogLine(std::string const& what) const
     {
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {}: {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), what);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), me->GetInstanceId(), what);
     }
 
-    void CastEvent(char const* name, uint32 spellId)
+    // A refused cast is not lost: the event runs again after CAST_RETRY. The log line names the SpellCastResult
+    // and the boss's state that refused it (a stun gives SPELL_FAILED_PREVENTED_BY_MECHANIC from
+    // Spell::CheckCasterAuras).
+    bool CastEvent(uint32 eventId, char const* name, uint32 spellId)
     {
         std::string before = DescribeState();
         SpellCastResult result = DoCastAOE(spellId);
-        LogLine(Trinity::StringFormat("event {} spell {} result {} | {}", name, spellId, uint32(result), before));
-        if (result == SPELL_CAST_OK && me->HasUnitState(UNIT_STATE_CASTING))
+        bool const cast = result == SPELL_CAST_OK;
+        LogLine(Trinity::StringFormat("event {} spell {} result {}{} | {}", name, spellId, uint32(result),
+            cast ? "" : Trinity::StringFormat(" (refused, the event runs again in {} ms)", CAST_RETRY.count()), before));
+        if (cast && me->HasUnitState(UNIT_STATE_CASTING))
             _pendingSpell = spellId;
+        if (!cast)
+            events.ScheduleEvent(eventId, CAST_RETRY);
+        return cast;
     }
 
     void OnSpellStart(SpellInfo const* spell) override
@@ -201,18 +210,20 @@ struct boss_sentinel_of_winter : public BossAI
             switch (eventId)
             {
                 case EVENT_GLACIAL_TORMENT:
-                    CastEvent("Glacial Torment", SPELL_GLACIAL_TORMENT);
+                    CastEvent(eventId, "Glacial Torment", SPELL_GLACIAL_TORMENT);
                     break;
                 case EVENT_RAGING_SQUALL:
-                    CastEvent("Raging Squall", SPELL_RAGING_SQUALL);
+                    CastEvent(eventId, "Raging Squall", SPELL_RAGING_SQUALL);
                     break;
                 case EVENT_SHATTERING_FROSTSPIKE:
-                    CastEvent("Shattering Frostspike", SPELL_SHATTERING_FROSTSPIKE);
+                    CastEvent(eventId, "Shattering Frostspike", SPELL_SHATTERING_FROSTSPIKE);
                     break;
                 case EVENT_FROZEN_TEMPEST:
-                    // The boss holds still at the centre of the eye while the storm lasts.
+                    // The boss holds still at the centre of the eye while the storm lasts; the next cycle starts
+                    // from the storm, so a refused Frozen Tempest schedules neither.
+                    if (!CastEvent(eventId, "Frozen Tempest", SPELL_FROZEN_TEMPEST))
+                        break;
                     me->SetControlled(true, UNIT_STATE_ROOT);
-                    CastEvent("Frozen Tempest", SPELL_FROZEN_TEMPEST);
                     events.ScheduleEvent(EVENT_TEMPEST_END, TEMPEST_CAST_AND_AURA);
                     ScheduleCycle(TEMPEST_CAST_AND_AURA);
                     break;
@@ -331,15 +342,15 @@ class spell_sentinel_glacial_torment : public SpellScript
         std::string names;
         for (WorldObject const* target : targets)
             names += (names.empty() ? "" : ",") + target->GetName();
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {}: Glacial Torment {} selected {} targets [{}]", GameTime::GetGameTimeMS(),
-            GetCaster()->GetGUID().ToString(), GetSpellInfo()->Id, targets.size(), names);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Glacial Torment {} selected {} targets [{}]", GameTime::GetGameTimeMS(),
+            GetCaster()->GetGUID().ToString(), GetCaster()->GetInstanceId(), GetSpellInfo()->Id, targets.size(), names);
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
         SpellCastResult result = GetCaster()->CastSpell(GetHitUnit(), SPELL_GLACIAL_TORMENT_DOT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {}: Glacial Torment {} hit {}, damage over time {} result {}", GameTime::GetGameTimeMS(),
-            GetCaster()->GetGUID().ToString(), GetSpellInfo()->Id, GetHitUnit()->GetName(), uint32(SPELL_GLACIAL_TORMENT_DOT), uint32(result));
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Glacial Torment {} hit {}, damage over time {} result {}", GameTime::GetGameTimeMS(),
+            GetCaster()->GetGUID().ToString(), GetCaster()->GetInstanceId(), GetSpellInfo()->Id, GetHitUnit()->GetName(), uint32(SPELL_GLACIAL_TORMENT_DOT), uint32(result));
     }
 
     void Register() override
@@ -366,8 +377,8 @@ class spell_sentinel_raging_squall : public SpellScript
             return;
 
         Unit* target = caster->AI()->SelectTarget(SelectTargetMethod::Random, 0, 0.0f, true);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {}: Raging Squall impact {} at {}", GameTime::GetGameTimeMS(),
-            caster->GetGUID().ToString(), uint32(SPELL_RAGING_SQUALL_IMPACT), target ? target->GetName() : std::string("no target"));
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Raging Squall impact {} at {}", GameTime::GetGameTimeMS(),
+            caster->GetGUID().ToString(), caster->GetInstanceId(), uint32(SPELL_RAGING_SQUALL_IMPACT), target ? target->GetName() : std::string("no target"));
         if (target)
             caster->CastSpell(target->GetPosition(), SPELL_RAGING_SQUALL_IMPACT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
@@ -398,8 +409,8 @@ class spell_sentinel_shattering_frostspike : public SpellScript
             [this](Unit* unit) { return unit->IsPlayer() && unit->GetGUID() != _firstTarget; });
         if (!target)
             target = caster->AI()->SelectTarget(SelectTargetMethod::Random, 0, 0.0f, true);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {}: Shattering Frostspike impact {} at {}", GameTime::GetGameTimeMS(),
-            caster->GetGUID().ToString(), uint32(SPELL_FROSTSPIKE_IMPACT), target ? target->GetName() : std::string("no target"));
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Shattering Frostspike impact {} at {}", GameTime::GetGameTimeMS(),
+            caster->GetGUID().ToString(), caster->GetInstanceId(), uint32(SPELL_FROSTSPIKE_IMPACT), target ? target->GetName() : std::string("no target"));
         if (!target)
             return;
 
