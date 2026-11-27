@@ -82,4 +82,26 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    main(sys.argv)
+
+
+def other_bosses(log):
+    """The Hoardmonger's ability events per instance and Nalorakk's Echoing Maul / Forceful Roar results (its lines
+    carry no instance id), each split into cast (result 0) and refused (any other SpellCastResult)."""
+    hoard = re.compile(r"^INFO \[\d+\] The Hoardmonger \S+ instance (\d+): event (\S+(?: \S+)?) spell \d+ result (\d+) \| stunned (\d)")
+    nal = re.compile(r"^INFO \[\d+\] Nalorakk: (Echoing Maul|Forceful Roar) \d+ .*result (\d+)")
+    per = collections.defaultdict(collections.Counter)
+    nals = collections.Counter()
+    for raw in open(log, errors="replace"):
+        if (m := hoard.match(raw)):
+            per[int(m.group(1))][(m.group(2), "cast" if m.group(3) == "0" else f"refused {m.group(3)} stunned {m.group(4)}")] += 1
+        elif (m := nal.match(raw)):
+            nals[(m.group(1), "cast" if m.group(2) == "0" else f"refused {m.group(2)}")] += 1
+    print("The Hoardmonger events per instance (ability, outcome: count):")
+    for inst in sorted(per):
+        print(f"  {inst}: " + ", ".join(f"{a} {o}: {n}" for (a, o), n in sorted(per[inst].items())))
+    print("Nalorakk events, all instances: " + (", ".join(f"{a} {o}: {n}" for (a, o), n in sorted(nals.items())) or "none"))
+
+
+if __name__ == "__main__" and "--others" in sys.argv:
+    other_bosses(sys.argv[1])
