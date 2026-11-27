@@ -25,6 +25,7 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "den_of_nalorakk.h"
+#include "GameTime.h"
 #include "Log.h"
 
 enum HoardmongerSpells
@@ -150,6 +151,14 @@ struct boss_the_hoardmonger : public BossAI
         _atPile = true;
         me->GetMotionMaster()->Clear();
         me->StopMoving();
+    }
+
+    // Item 1235: each ability event's SpellCastResult with the boss's stun state, at INFO on scripts.nalorakk.
+    void LogEventCast(char const* name, uint32 spellId, SpellCastResult result) const
+    {
+        TC_LOG_INFO("scripts.nalorakk", "[{}] The Hoardmonger {} instance {}: event {} spell {} result {} | stunned {} casting {}",
+            GameTime::GetGameTimeMS(), me->GetGUID().ToString(), me->GetInstanceId(), name, spellId, uint32(result),
+            me->HasUnitState(UNIT_STATE_STUNNED) ? 1 : 0, me->HasUnitState(UNIT_STATE_CASTING) ? 1 : 0);
     }
 
     void CastResourcefulMeasures()
@@ -286,7 +295,7 @@ struct boss_the_hoardmonger : public BossAI
                     _energy = 0;
                     me->SetPower(POWER_ENERGY, 0);
                     TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts Spoiled Supplies (1234233) at 100 energy");
-                    DoCastSelf(SPELL_SPOILED_SUPPLIES);
+                    LogEventCast("Spoiled Supplies", SPELL_SPOILED_SUPPLIES, DoCastSelf(SPELL_SPOILED_SUPPLIES));
                 }
                 else
                     me->SetPower(POWER_ENERGY, _energy);
@@ -295,12 +304,12 @@ struct boss_the_hoardmonger : public BossAI
             }
             case EVENT_RAVENOUS_BELLOW:
                 TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _bellowSpell == SPELL_RAVENOUS_BELLOW ? "Ravenous Bellow" : "Hearty Bellow", _bellowSpell);
-                DoCastSelf(_bellowSpell);
+                LogEventCast("Bellow", _bellowSpell, DoCastSelf(_bellowSpell));
                 events.Repeat(AbilityRepeat);
                 break;
             case EVENT_EARTHSHATTER_SLAM:
                 TC_LOG_DEBUG("spells.cast.hoardmonger", "The Hoardmonger casts {} ({})", _slamSpell == SPELL_EARTHSHATTER_SLAM ? "Earthshatter Slam" : "Bonespike Slam", _slamSpell);
-                DoCastVictim(_slamSpell);
+                LogEventCast("Slam", _slamSpell, DoCastVictim(_slamSpell));
                 events.Repeat(AbilityRepeat);
                 break;
             default:

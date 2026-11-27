@@ -1,0 +1,6 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_26_02_world
+PASS  3  db  8 == 8  SELECT COUNT(*) FROM creature_template WHERE entry IN (24181
+PASS  4  db  241812:-164,241869:-164,244100:-164,244889:-164,245146:-164,245855:-164,246404:-164,250478:-164 ~= ^241812:-164,241869:-164,244100:-164,244889:-164,245146:-164,245855:-164,246404:-164,250478:-164$  SELECT GROUP_CONCAT(CONCAT(entry,':',CreatureImmunitiesId) O
+PASS  5  db  1234599606 == 1234599606  SELECT MechanicsMask FROM creature_immunities WHERE ID=-164
+PASS  6  log  1 >= 1  Loaded SpellInfo immunity infos
+check: 5 passed, 0 failed
