@@ -13,3 +13,12 @@ a7552c345a7b935fbaa7c02c8bddb229  window1-3b08f14b90/Server.log
 8959601ca5ff0c169b1c5f8f80999ea1  window2-d1a2661226/Server.log
 5d18b2b91a9e44d306f089d7cc413ceb  window2-d1a2661226/Server-monkmistweaver.log
 ```
+
+- window3-fa180a9fb9: build fa180a9fb9 (cd761dbbe2 + the Celestial Conduit row at 3 members at or below 90 percent), 9 finder
+  parties, no `.bots hurt` staging (last staged hurt event 16:30:29 UTC, before this boot), check-window3.txt (41 passed, 0 failed)
+
+```
+6704fbb1037bb6aefce954609ead7146  window3-fa180a9fb9/bots-events.sqlite
+4ee48326d5e0dd6d22fce374e12f9d7a  window3-fa180a9fb9/Server.log
+6edf7df54174736dfa839cfb725f0f1d  window3-fa180a9fb9/Server-monkmistweaver.log
+```
