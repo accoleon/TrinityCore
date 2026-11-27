@@ -5507,6 +5507,32 @@ bool BotAI::MeleeGateHolds(Unit* target, float& angle, float& tolerance, bool& a
     return false;
 }
 
+bool BotAI::ChaseFallsShort(Unit* target)
+{
+    uint32 const now = getMSTime();
+    if (target->GetGUID() == _chaseShortTarget && now < _chaseShortTestMs)
+        return _chaseShort;
+    if (target->GetGUID() != _chaseShortTarget)
+        _chaseShortLogged = false;
+    _chaseShortTarget = target->GetGUID();
+    _chaseShortTestMs = now + 2000;
+
+    PathGenerator path(me);
+    bool const ok = path.CalculatePath(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), false);
+    G3D::Vector3 const end = path.GetPath().empty() ? path.GetActualEndPosition() : path.GetPath().back();
+    float const gap = target->GetExactDist(end.x, end.y, end.z);
+    uint32 const type = uint32(path.GetPathType());
+    _chaseShort = (!ok || (type & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH))) && gap > me->GetMeleeRange(target);
+    if (_chaseShort && !_chaseShortLogged)
+    {
+        _chaseShortLogged = true;
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "chase_short").Str("target", target->GetName())
+            .UInt("entry", target->GetEntry()).UInt("path_type", type).UInt("polys", uint32(path.GetPolyLength()))
+            .Real("end_gap", gap).Real("distance", me->GetExactDist(target)).Real("dz", target->GetPositionZ() - me->GetPositionZ()).Emit();
+    }
+    return _chaseShort;
+}
+
 void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
 {
     MotionMaster* const motion = me->GetMotionMaster();
@@ -5613,7 +5639,13 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 // An installed chase may be motionless after its spline is rejected,
                 // and a chase of the *previous* assist target must not hold this one
                 // at a distance. Retry at most every two seconds while stuck.
-                if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+                // Item 1233: a chase whose navmesh path ends short of the target (run 3 party 0B pull 32: the tank stood
+                // 54 s on the ledge 8.6 yd over the Spitebone Guardian it fought, the corridor down longer than the
+                // 74-polygon search) is steered along the wider search's way instead.
+                bool const steered = BotSteer::SteerBeyondHorizon(me, target, "chase");
+                if (!steered && !inReach && ChaseFallsShort(target))
+                    BotSteer::MoveTo(me, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase_short", nullptr, 5.0f);
+                else if (!steered)
                 {
                     if (wantBehind)
                     {

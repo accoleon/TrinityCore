@@ -320,6 +320,12 @@ private:
     /// aggro radius (kind `melee_chase`): the wanted angle, else the nearest allowed angle round the target (written
     /// back into \a angle / \a tolerance, \a angled set), else a stand. True when it stands this tick.
     bool MeleeGateHolds(Unit* target, float& angle, float& tolerance, bool& angled);
+    /// Item 1233: whether the melee chase of \a target falls short of it: the navmesh path from the bot ends more than melee
+    /// range from the target (PATHFIND_INCOMPLETE - the corridor is longer than the core's MAX_PATH_LENGTH polygons, as
+    /// from a ledge to the floor under it - or PATHFIND_NOPATH). The chase generator walks such a path to its truncated end
+    /// and stands there; the caller steers (`BotSteer::MoveTo`, whose wider search walks the long way) instead. Tested at
+    /// most every 2 s per target.
+    bool ChaseFallsShort(Unit* target);
 
     /// Which player the bot walks behind, or nullptr when there is none. The
     /// group's leader when it is a real player, else the party's first real
@@ -758,6 +764,11 @@ private:
     uint32 _combatPostureLogMs = 0;
     /// Next retry after a chase is installed but stationary outside melee reach.
     uint32 _nextMeleeChaseRetryMs = 0;
+    /// Item 1233: `ChaseFallsShort`'s last answer, its target and the next test's time; whether its row was written.
+    ObjectGuid _chaseShortTarget;
+    uint32 _chaseShortTestMs = 0;
+    bool _chaseShort = false;
+    bool _chaseShortLogged = false;
     /// Item 767: the chase the melee branch last installed (compared by identity: a chase another
     /// path installed is not this one) and whether it was the angled one behind the target.
     /// `AbstractFollower` does not expose a chase's angle, so the branch remembers it.
