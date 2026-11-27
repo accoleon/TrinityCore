@@ -214,6 +214,9 @@ namespace
     /// step's own 60 s bound (`BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS`) so a held
     /// gather never costs the run the step it is on.
     constexpr int32 BOT_DUNGEON_GATHER_TIMEOUT_SECONDS = 45;
+    /// Item 1237: a gather hold not asked for this long has ended (the run walked, fought or left the question):
+    /// the next ask starts a new hold with a fresh bound. A hold asked every tick keeps its clock.
+    constexpr uint32 BOT_DUNGEON_GATHER_HOLD_GAP_MS = 5000;
     /// Roadmap item 261, the *human leash*. The gather hold above waits for the
     /// *party*; a person inside it is a different fact with a different rule,
     /// because she has no compiled route to fall back on and no server-side
@@ -2904,7 +2907,8 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         std::map<ObjectGuid, ObjectGuid>::const_iterator const key = _botRun.find(bot->GetGUID());
         std::map<ObjectGuid, Run>::iterator const entry = key != _botRun.end() ? _runs.find(key->second) : _runs.end();
         if (entry != _runs.end() && entry->second.Tank == bot->GetGUID()
-            && GatherHold(bot, entry->second, now, /*beforeWalk=*/true, "use_link", /*movementOverridden=*/false) == PartyHoldDecision::Hold)
+            && GatherHold(bot, entry->second, entry->second.LinkGather, now, /*beforeWalk=*/true, "use_link",
+                /*movementOverridden=*/false) == PartyHoldDecision::Hold)
         {
             probeMs = 0;
             return true;
@@ -3896,7 +3900,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         .Real("target_yd", bot->GetDistance(target)).Real("tank_hp_pct", bot->GetHealthPct())
         .Real("gather_worst_yd", gatherWorstYd).Str("gather_worst", gatherWorstName).Bool("gather_all_sight", gatherAllSight)
         .UInt("gather_living", gatherLiving).Real("gather_radius", std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)))
-        .Bool("gather_timed_out", run.GatherTimedOut).Str("pack_spawns", packSpawns)
+        .Bool("gather_timed_out", run.PullGather.TimedOut).Str("pack_spawns", packSpawns)
         .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
     run.PullRefused.clear();
 
@@ -6331,7 +6335,28 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
         // Item 1219: the walk's question is distance only - a follower walking behind the anchor round a bend is in
         // its place; the sight test is the pull's (the c5f5673afb verification: 21 of 24 walk gave_ups had the
         // straggler 1.5-3.8 yd back 'out of line of sight', 45 s each).
-        bool const sight = walk || !member->IsAlive() || member->IsWithinLOSInMap(bot);
+        // Item 1237: the pull's sight test is the follower's own stop test and spell line of sight
+        // (`BotSteer::UnitsEyesMeet`: two-way, eye height, M2s ignored). The core's `IsWithinLOSInMap` default is one
+        // way and M2-blocked, so a follower stopped at a doodad it sees past was "out of line of sight" to the pull
+        // and held it (spawn 11000479's barrel); where the two disagree the run says so once per relog.
+        bool sight = walk || !member->IsAlive();
+        if (!sight)
+        {
+            sight = BotSteer::UnitsEyesMeet(bot, member);
+            if (distance <= radius && (!run.SightLogMs || getMSTimeDiff(run.SightLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS))
+            {
+                bool const core = member->IsWithinLOSInMap(bot);
+                if (core != sight)
+                {
+                    run.SightLogMs = now ? now : 1;
+                    RunRow("lead", "sight", bot, run.Group, run.InstanceId).Str("member", member->GetName())
+                        .Bool("core_los", core).Bool("eyes_meet", sight).Real("yd", distance)
+                        .Real("x", member->GetPositionX()).Real("y", member->GetPositionY()).Real("z", member->GetPositionZ())
+                        .Real("tank_x", bot->GetPositionX()).Real("tank_y", bot->GetPositionY()).Real("tank_z", bot->GetPositionZ())
+                        .Emit();
+                }
+            }
+        }
         if (distance <= radius && sight)
             ++outNear;
         else if (std::max(distance, 0.1f) > outWorstDistance)
@@ -6373,7 +6398,7 @@ void BotDungeonMgr::MeasureGather(Player* bot, Run const& run, float& outWorstYd
             outWorstYd = distance;
             outWorstName = member->GetName();
         }
-        if (!member->IsWithinLOSInMap(bot))
+        if (!BotSteer::UnitsEyesMeet(bot, member))
             outAllSight = false;
     }
 }
@@ -7060,16 +7085,25 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     // hold does not keep the tank standing in it.
     if (engaged)
     {
-        run.GatherHoldSinceMs = 0;
+        run.PullGather.SinceMs = 0;
         return PartyHoldDecision::Advance;
     }
 
-    return GatherHold(bot, run, now, beforeWalk, beforeWalk ? "walk" : "pull", movementOverridden);
+    return GatherHold(bot, run, beforeWalk ? run.WalkGather : run.PullGather, now, beforeWalk, beforeWalk ? "walk" : "pull",
+        movementOverridden);
 }
 
-BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run, uint32 now, bool beforeWalk, char const* holdName,
-    bool movementOverridden)
+BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run, Run::GatherClock& clock, uint32 now, bool beforeWalk,
+    char const* holdName, bool movementOverridden)
 {
+    // Item 1237: a hold the run stopped asking (it walked on, fought, left the question) is over; the next ask is a new one.
+    if (clock.SinceMs && clock.AskedMs && getMSTimeDiff(clock.AskedMs, now) > BOT_DUNGEON_GATHER_HOLD_GAP_MS)
+    {
+        clock.SinceMs = 0;
+        clock.TimedOut = false;
+    }
+    clock.AskedMs = now ? now : 1;
+
     // --- the item-227 gather hold: a *bot* straggler (or nobody at all) ------
     std::string worstName;
     float worstDistance = 0.0f;
@@ -7080,7 +7114,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     Player* worst = nullptr;
 
     // Item 1219: a walk hold already running releases at the tighter radius (BOT_DUNGEON_WALK_RELEASE_FRACTION).
-    float const releaseRadius = beforeWalk && run.GatherHoldSinceMs
+    float const releaseRadius = beforeWalk && clock.SinceMs
         ? std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)) * BOT_DUNGEON_WALK_RELEASE_FRACTION
         : 0.0f;
     bool const gathered = PartyGathered(bot, run, worstName, worstDistance, near, members, recovering, &blind, beforeWalk, &crossing,
@@ -7091,8 +7125,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     bool const waitCrossing = beforeWalk && gathered && crossing;
     if (gathered && !waitCrossing)
     {
-        run.GatherHoldSinceMs = 0;
-        run.GatherTimedOut = false;
+        clock.SinceMs = 0;
+        clock.TimedOut = false;
         return PartyHoldDecision::Advance;
     }
 
@@ -7108,10 +7142,10 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     // by `BotAI::FollowPartyAnchor` and joins the fight like any other).
     uint32 const gatherTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GatherTimeoutSeconds", BOT_DUNGEON_GATHER_TIMEOUT_SECONDS))) * 1000u;
 
-    if (!run.GatherHoldSinceMs)
-        run.GatherHoldSinceMs = now;
+    if (!clock.SinceMs)
+        clock.SinceMs = now ? now : 1;
 
-    bool const expired = gatherTimeoutMs && getMSTimeDiff(run.GatherHoldSinceMs, now) >= gatherTimeoutMs;
+    bool const expired = gatherTimeoutMs && getMSTimeDiff(clock.SinceMs, now) >= gatherTimeoutMs;
 
     if (!expired)
     {
@@ -7155,9 +7189,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
 
     // The bound is spent: say so once, naming the straggler and its distance,
     // and let the caller open the pull.
-    if (!run.GatherTimedOut)
+    if (!clock.TimedOut)
     {
-        run.GatherTimedOut = true;
+        clock.TimedOut = true;
         RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("hold", holdName)
             .UInt("near", near).UInt("members", members).Real("radius", gatherRadius).Str("straggler", worstName)
             .Real("straggler_yd", worstDistance).UInt("timeout_s", gatherTimeoutMs / 1000).Emit();

@@ -2975,6 +2975,32 @@ float BotSteer::UnstoodDropFloor(Map* map, PhaseShift const& phaseShift, float x
     return floor;
 }
 
+bool BotSteer::EyesMeetAt(Map const* map, PhaseShift const& phase, float x, float y, float ez, float ux, float uy, float uz)
+{
+    return map->isInLineOfSight(phase, x, y, ez, ux, uy, uz, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
+        && map->isInLineOfSight(phase, ux, uy, uz, x, y, ez, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
+}
+
+bool BotSteer::EyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit)
+{
+    float ux, uy, uz;
+    if (unit->GetTypeId() == TYPEID_PLAYER)
+    {
+        ux = unit->GetPositionX();
+        uy = unit->GetPositionY();
+        uz = unit->GetPositionZ() + unit->GetCollisionHeight();
+    }
+    else
+        unit->GetHitSpherePointFor({ x, y, ez }, ux, uy, uz);
+    return EyesMeetAt(map, phase, x, y, ez, ux, uy, uz);
+}
+
+bool BotSteer::UnitsEyesMeet(Unit const* viewer, Unit const* unit)
+{
+    return EyesMeet(viewer->GetMap(), viewer->GetPhaseShift(), viewer->GetPositionX(), viewer->GetPositionY(),
+        viewer->GetPositionZ() + viewer->GetCollisionHeight(), unit);
+}
+
 bool BotSteer::MeshRay(Map* map, PhaseShift const& phaseShift, float ax, float ay, float az, float& x, float& y, float& z,
     bool& hit, float pullBack)
 {

@@ -284,29 +284,15 @@ namespace
     // pick that found no angle seeing the healer is not re-run for this long.
     constexpr uint32 BOT_MELEE_SPOT_NONE_RETRY_MS = 5000;
 
-    /// Line of sight between a unit whose eye is at (\a x, \a y, \a ez) and \a unit, in both directions (a model's
-    /// back faces can hide a ray one way only); M2s ignored as spells do. The far end is the point the core's spell
-    /// line of sight aims at (`WorldObject::IsWithinLOSInMap`): a player's position at eye height, and for any other
-    /// unit its hit-sphere point toward the eye (`WorldObject::GetHitSpherePointFor`, the centre of the model moved toward
-    /// the viewer by its combat reach), so a boss whose model centre sits inside geometry is still seen.
+    /// The shared two-way eye-height sight test (`BotSteer::EyesMeetAt` / `BotSteer::EyesMeet`).
     bool BotEyesMeetAt(Map const* map, PhaseShift const& phase, float x, float y, float ez, float ux, float uy, float uz)
     {
-        return map->isInLineOfSight(phase, x, y, ez, ux, uy, uz, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
-            && map->isInLineOfSight(phase, ux, uy, uz, x, y, ez, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
+        return BotSteer::EyesMeetAt(map, phase, x, y, ez, ux, uy, uz);
     }
 
     bool BotEyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit)
     {
-        float ux, uy, uz;
-        if (unit->GetTypeId() == TYPEID_PLAYER)
-        {
-            ux = unit->GetPositionX();
-            uy = unit->GetPositionY();
-            uz = unit->GetPositionZ() + unit->GetCollisionHeight();
-        }
-        else
-            unit->GetHitSpherePointFor({ x, y, ez }, ux, uy, uz);
-        return BotEyesMeetAt(map, phase, x, y, ez, ux, uy, uz);
+        return BotSteer::EyesMeet(map, phase, x, y, ez, unit);
     }
 
     // Item 1072: a melee damage dealer's spots around its victim, relative to the victim's facing, in order: behind

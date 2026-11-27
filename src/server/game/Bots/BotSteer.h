@@ -242,6 +242,16 @@ namespace BotSteer
     TC_GAME_API bool MeshRay(Map* map, PhaseShift const& phaseShift, float ax, float ay, float az, float& x, float& y, float& z,
         bool& hit, float pullBack = 0.3f);
 
+    /// Line of sight between a unit whose eye is at (\a x, \a y, \a ez) and \a unit, in both directions (a model's
+    /// back faces can hide a ray one way only); M2s ignored as spells do (Spell::CheckCast). The far end is the point
+    /// the core's spell line of sight aims at (`WorldObject::IsWithinLOSInMap`): a player's position at eye height, and
+    /// for any other unit its hit-sphere point toward the eye (`WorldObject::GetHitSpherePointFor`). The follow stop
+    /// test, the spot pickers and the dungeon run's gather hold all ask this one test.
+    TC_GAME_API bool EyesMeetAt(Map const* map, PhaseShift const& phase, float x, float y, float ez, float ux, float uy, float uz);
+    TC_GAME_API bool EyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit);
+    /// EyesMeet from \a viewer's own eye (its position plus its collision height) to \a unit.
+    TC_GAME_API bool UnitsEyesMeet(Unit const* viewer, Unit const* unit);
+
     /// The navmesh query for (x, y) on `map` (the phase's terrain map); null when the mmaps are not loaded.
     TC_GAME_API dtNavMeshQuery const* NavQuery(Map* map, PhaseShift const& phaseShift, float x, float y, uint32* meshMapId = nullptr);
 
