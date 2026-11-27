@@ -1,0 +1,31 @@
+== Party-0-000000000003 Aironus,Quin,Daelin,Bailby,Karsh
+  move_refused: melee/melee_chase rows 82 refusals 328, tank/chase rows 52 refusals 11564
+  open_refused: healer/assist rows 52 refusals 9624, melee/assist rows 156 refusals 25008, melee/rotation_area rows 50 refusals 4363, tank/rotation_area rows 5 refusals 7
+  combat intervals 28; stalls >15 s (no damage) 12: [('Quin', 5, 10.5, 28.2), ('Karsh', 4, 19.4, 19.3), ('Quin', 5, 204.7, 73.5), ('Aironus', 1, 542.3, 19.0), ('Aironus', 1, 616.7, 85.0), ('Quin', 5, 568.5, 69.7), ('Daelin', 4, 545.9, 17.7), ('Aironus', 1, 911.2, 15.6), ('Quin', 5, 1125.9, 15.1), ('Bailby', 4, 1403.8, 23.6), ('Aironus', 1, 1786.1, 20.4), ('Quin', 5, 1834.4, 106.2)]
+  stalls >15 s (no damage, no heal) 10: [('Karsh', 4, 19.4, 19.3), ('Quin', 5, 204.7, 73.5), ('Aironus', 1, 542.3, 19.0), ('Aironus', 1, 616.7, 85.0), ('Quin', 5, 568.5, 64.8), ('Daelin', 4, 545.9, 17.7), ('Aironus', 1, 911.2, 15.6), ('Bailby', 4, 1403.8, 23.6), ('Aironus', 1, 1786.1, 20.4), ('Quin', 5, 1834.4, 106.2)]
+  steps over 180 s: [(2, 0.0, 183.0), (5, 282.3, 240.5), (6, 522.8, 188.5), (14, 1144.9, 219.8)]
+== Party-0-000000000004 Judd,Morlune,Adin,Hadrian,Anders
+  move_refused: melee/melee_chase rows 36 refusals 105, tank/chase rows 41 refusals 8747
+  open_refused: healer/assist rows 62 refusals 12633, melee/assist rows 124 refusals 23736, melee/rotation_area rows 31 refusals 1771, ranged/assist rows 62 refusals 11792, ranged/rotation_area rows 16 refusals 919, tank/rotation_area rows 17 refusals 54
+  combat intervals 32; stalls >15 s (no damage) 9: [('Morlune', 5, 11.8, 20.6), ('Morlune', 5, 747.6, 24.2), ('Morlune', 5, 819.0, 16.6), ('Anders', 3, 1114.7, 27.0), ('Morlune', 5, 1291.6, 15.1), ('Judd', 1, 1593.8, 20.3), ('Judd', 1, 1615.6, 15.2), ('Judd', 1, 1641.5, 18.6), ('Morlune', 5, 1641.9, 118.1)]
+  stalls >15 s (no damage, no heal) 9: [('Morlune', 5, 747.6, 24.2), ('Morlune', 5, 819.4, 16.2), ('Anders', 3, 1114.7, 27.0), ('Morlune', 5, 1291.6, 15.1), ('Judd', 1, 1593.8, 20.3), ('Judd', 1, 1615.6, 15.2), ('Judd', 1, 1641.5, 18.6), ('Morlune', 5, 1641.9, 19.0), ('Morlune', 5, 1662.9, 97.1)]
+  steps over 180 s: [(14, 1030.1, 197.4)]
+== Party-0-000000000005 Miccah,Thibault,Joel,Vale,Marius
+  move_refused: melee/melee_chase rows 16 refusals 57, tank/chase rows 55 refusals 12673
+  open_refused: healer/assist rows 61 refusals 11944, melee/assist rows 61 refusals 11973, ranged/assist rows 122 refusals 23034, ranged/rotation_area rows 19 refusals 912, tank/rotation_area rows 8 refusals 25
+  combat intervals 32; stalls >15 s (no damage) 3: [('Marius', 3, 1380.8, 31.8), ('Miccah', 1, 1717.8, 20.4), ('Marius', 3, 1783.5, 124.4)]
+  stalls >15 s (no damage, no heal) 3: [('Marius', 3, 1380.8, 31.8), ('Miccah', 1, 1717.8, 20.4), ('Marius', 3, 1783.5, 124.4)]
+  steps over 180 s: [(2, 0.0, 189.7), (5, 299.8, 189.3), (6, 489.0, 194.3), (14, 1158.6, 207.2)]
+== Party-0-000000000006 Errol,Alden,Varien,Edward,Wymon
+  move_refused: tank/chase rows 39 refusals 7260
+  open_refused: healer/assist rows 60 refusals 11748, ranged/assist rows 180 refusals 35044, ranged/pet_area rows 1 refusals 204, ranged/rotation_area rows 1 refusals 37, tank/rotation_area rows 3 refusals 5
+  combat intervals 33; stalls >15 s (no damage) 14: [('Alden', 5, 10.9, 34.8), ('Alden', 5, 65.7, 20.4), ('Edward', 9, 70.8, 15.2), ('Alden', 5, 422.7, 16.7), ('Alden', 5, 490.1, 23.4), ('Alden', 5, 554.4, 30.6), ('Alden', 5, 854.2, 35.1), ('Alden', 5, 1098.9, 28.3), ('Alden', 5, 1218.0, 23.9), ('Alden', 5, 1373.3, 24.7), ('Alden', 5, 1494.0, 20.6), ('Errol', 1, 1849.9, 15.3), ('Alden', 5, 1921.7, 25.8), ('Alden', 5, 1967.0, 24.8)]
+  stalls >15 s (no damage, no heal) 3: [('Edward', 9, 70.8, 15.2), ('Alden', 5, 563.0, 22.1), ('Errol', 1, 1849.9, 15.3)]
+  steps over 180 s: [(2, 0.0, 185.5), (5, 275.8, 190.0), (6, 465.8, 201.5), (14, 1199.0, 229.3)]
+== Party-0-000000000007 Andromath,Benedict,Xander,Nandis,Oren
+  move_refused: tank/chase rows 28 refusals 5783
+  open_refused: healer/assist rows 65 refusals 13955, ranged/assist rows 195 refusals 40407, ranged/rotation_area rows 18 refusals 1553, tank/rotation_area rows 8 refusals 21
+  combat intervals 30; stalls >15 s (no damage) 6: [('Benedict', 5, 10.6, 25.2), ('Andromath', 1, 447.5, 17.2), ('Benedict', 5, 689.9, 24.1), ('Nandis', 9, 784.3, 15.3), ('Andromath', 1, 1352.2, 19.4), ('Benedict', 5, 1695.5, 97.4)]
+  stalls >15 s (no damage, no heal) 4: [('Andromath', 1, 447.5, 17.2), ('Nandis', 9, 784.3, 15.3), ('Andromath', 1, 1352.2, 19.4), ('Benedict', 5, 1695.5, 97.4)]
+  steps over 180 s: [(6, 384.4, 180.9), (14, 1015.9, 259.8)]
+== pooled {('move_refused', 'tank', 'chase'): 46027, ('move_refused', 'melee', 'melee_chase'): 490, ('open_refused', 'melee', 'assist'): 60717, ('open_refused', 'healer', 'assist'): 59904, ('open_refused', 'melee', 'rotation_area'): 6134, ('open_refused', 'tank', 'rotation_area'): 112, 'stall': 44, 'stall_heal': 29, 'longstep': 15, ('open_refused', 'ranged', 'assist'): 110277, ('open_refused', 'ranged', 'rotation_area'): 3421, ('open_refused', 'ranged', 'pet_area'): 204}
