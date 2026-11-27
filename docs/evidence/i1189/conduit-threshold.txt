@@ -1,0 +1,10 @@
+boss: 1024 in-combat healer-seconds, 14 fights (healer engage..fight_end), staged hurt +40 s excluded
+  count>=3 at 80       22 s  (2.1%)  per party 2 s, fights reached 4
+  count>=2 at 80       46 s  (4.5%)  per party 5 s, fights reached 5
+  count>=3 at 90      110 s  (10.7%)  per party 12 s, fights reached 11
+  count>=2 at 85       79 s  (7.7%)  per party 9 s, fights reached 7
+trash: 6875 in-combat healer-seconds, 417 fights (healer engage..fight_end), staged hurt +40 s excluded
+  count>=3 at 80        0 s  (0.0%)  per party 0 s, fights reached 0
+  count>=2 at 80        0 s  (0.0%)  per party 0 s, fights reached 0
+  count>=3 at 90        6 s  (0.1%)  per party 1 s, fights reached 2
+  count>=2 at 85        2 s  (0.0%)  per party 0 s, fights reached 2

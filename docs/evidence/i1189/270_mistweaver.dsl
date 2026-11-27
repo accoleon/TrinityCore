@@ -55,8 +55,9 @@ when knows(388615) and ready(388615) and in_combat and count(party_members, hp_p
 when knows(325197) and knows(388023) and ready(325197) and in_combat and victim and any(party_members, hp_pct <= 80) -> cast 325197
 # Item 1189: Celestial Conduit 443028 (Conduit of the Celestials, 90 s): a 4 s channel that heals up to 5 injured allies within 20 yd
 # every second (the engine resolves it through Unity Within's override 443592 -> 443591 while that is up), in combat when 3 members are
-# at or below 80 percent.
-when knows(443028) and ready(443028) and in_combat and count(party_members, hp_pct <= 80) >= 3 -> cast 443028
+# at or below 90 percent: in Den of Nalorakk that held in 11 of 14 boss fights and 2 of 417 trash pulls (3 at 80: 4 boss fights, no
+# trash pull; docs/evidence/i1189/conduit-threshold.txt).
+when knows(443028) and ready(443028) and in_combat and count(party_members, hp_pct <= 90) >= 3 -> cast 443028
 
 # Emergency: Vivify on a member projected below 50 percent (any mana).
 when knows(116670) and ready(116670) and target_projected_hp_pct <= 49 -> cast 116670 party_member
