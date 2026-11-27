@@ -1,0 +1,30 @@
+# Item 1233 - commands, from the repo root, in order. Slice slice-i1233 (branch slice/slice-i1233).
+./stack.sh new slice-i1233 --bots 25 --no-wait
+git -C stacks/active/slice-i1233/tree cherry-pick 6b35d1ef8f            # conflicts in BotAI.h / BotDungeonMgr.cpp: both sides kept
+# code: 978251a5b9 (area gate: tank, PetAI, area_hit), 6828a5b5b9 (characters update), 8d2ac60aff (chase_short)
+tools/sql-migration/wow-sql-migration next --tree stacks/active/slice-i1233/tree --stack slice-i1233 --db characters --stream tree --slug bot_rotation_i1233
+python3 tools/rotation-dsl/compile_dsl.py --write --out <tmp>                # spec 265 and 267 native sections -> 2026_11_27_02_characters_bot_rotation_i1233.sql
+tools/sql-migration/wow-sql-migration check --tree stacks/active/slice-i1233/tree --stack slice-i1233   # verdict: ok
+# slice bots.conf: Bot.AutoLogin.Min/Max 25 (already), Bot.Dungeon.QueueWithoutPlayer 0->1, Bot.Dungeon.DungeonId 0->8, Bot.Dungeon.PartiesPerDungeon 1->5, Bot.Dungeon.PartyGatherRadius 12 (already)
+
+## run 1 (8d2ac60aff5e)
+tools/observe/observe slice-i1233 console "bots create random 1 <class>"   # x25: warriors 1 x5, priests 5 x5, rogues 4 x5, hunters 3 x5, warlocks 9 x5 (Aironus..Oren, guids 93-117)
+tools/observe/observe slice-i1233 console "character level <name> 18"      # x25
+tools/observe/observe slice-i1233 console "bots chromietime <name> cata"   # x25
+tools/observe/observe slice-i1233 console "bots goal <name> none"          # x25
+tools/observe/observe slice-i1233 console "bots resume <name>"             # x25 (all answered 'is not stopped')
+./stack.sh party slice-i1233 Aironus,...,Oren --no-wait                    # roster: exactly those 25
+./dev-loop.sh --stack slice-i1233 --force                                   # boot run_id 4, worldserver --version rev. 8d2ac60aff5e; t0 1795812195460; parties 03-07 entered at +2.8 s
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1233/logs/worldserver/bots-events.sqlite <run1 window> 1795812195460
+python3 -I docs/evidence/i1179-run3/cohesion.py <run1 window> 12 2000 1795812195460   # cohesion-run1.txt
+python3 -I docs/evidence/i1179-run3/opener.py <run1 window> 1795812195460              # opener-run1.txt
+python3 -I docs/evidence/i1179-run3/stall.py <run1 window> 1795812195460               # stall-run1.txt
+# area-hit-run1.txt, chase-short-run1.txt: sqlite3 selects of Group.pull.area_hit and Combat.spacing.posture what=chase_short
+# then: commit 97a7c1f011 (area_hit skips a dead victim; unsafe hold kept at an encounter boss)
+
+## run 2 (97a7c1f01136): fresh bots, same staging
+# x25 create/level/chromietime/goal/resume as above (Darren..Ballador, guids 118-142)
+./stack.sh party slice-i1233 Darren,...,Ballador --no-wait
+./dev-loop.sh --stack slice-i1233 --force                                   # boot run_id 6, rev. 97a7c1f01136; t0 1795814647372; parties 08-0C entered at +1.5 s
+# same window / cohesion / opener / stall commands with t0 1795814647372 -> *-run2.txt
+python3 -I docs/evidence/i1233/stallgeo.py <window> <stall-runN.txt>       # per stall: refusal rows and 2D / 3D distance to its target
