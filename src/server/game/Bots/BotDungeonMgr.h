@@ -537,6 +537,9 @@ private:
         uint32 HoldTargetSinceMs = 0;
         float HoldTargetBestYd = 0.0f;
         ObjectGuid HoldReleasedTarget;
+        /// Item 1233: the target whose unsafe hold was kept past `BOT_DUNGEON_UNSAFE_HOLD_MS` because the aggro radius it
+        /// stands in is an encounter boss's (one `hold_spot result=kept_boss` row per target).
+        ObjectGuid HoldBossKeptTarget;
         uint32 MoveRefusedLogMs = 0;
         /// Item 1179: per member, the last `Group.pull.move_refused` / `Group.pull.open_refused` row's time and the
         /// refusals counted since it (the rows are throttled per member, the count is not lost).

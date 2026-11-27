@@ -751,6 +751,26 @@ namespace
         return false;
     }
 
+    /// Item 1233: \a creature is an encounter boss: the dungeon-boss flag, a boss AI the instance script maps to a dungeon
+    /// encounter, or the creature the script's object data holds for one of its boss ids (Shadowfang Keep's Baron
+    /// Silverlaine 3887 has neither the flag nor a script: `creatureData` maps it to BOSS_BARON_SILVERLAINE).
+    bool IsEncounterBoss(Creature* creature)
+    {
+        if (!creature)
+            return false;
+        if (creature->IsDungeonBoss())
+            return true;
+        InstanceScript* const script = creature->GetInstanceScript();
+        if (!script)
+            return false;
+        if (script->GetBossDungeonEncounter(creature))
+            return true;
+        for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
+            if (script->GetObjectGuid(id) == creature->GetGUID())
+                return true;
+        return false;
+    }
+
     /// Item 833: a Group row about `bot` with the run's join key (`group`, `instance_id`).
     BotEvent RunRow(char const* feature, char const* type, Player const* bot, ObjectGuid const& group, uint32 instanceId,
         char const* by = "bot")
@@ -7064,6 +7084,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
     run.HoldTarget = ObjectGuid::Empty;
     run.HoldTargetSinceMs = 0;
     run.HoldReleasedTarget = ObjectGuid::Empty;
+    run.HoldBossKeptTarget = ObjectGuid::Empty;
 
     // The candidates: where the tank stands now (the point the party gathered on), then its own trail back,
     // newest first, up to `BOT_DUNGEON_HOLD_SPOT_BACK_YD` from here. Every one of them is a point the tank walked.
@@ -7370,7 +7391,9 @@ void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo con
     if (!owner || !owner->GetSession() || !owner->GetSession()->IsBotSession() || owner->GetMap() != victim->GetMap())
         return;
     Creature* const creature = victim->ToCreature();
-    if (creature->IsCritter() || creature->IsPet() || creature->IsControlledByPlayer())
+    // A dead creature is no opener: a projectile or a splash that lands after the killing blow (run 1: all 8 rows of
+    // the first build were on a creature its party had killed 0-0.6 s before) puts nothing in combat.
+    if (!creature->IsAlive() || creature->IsCritter() || creature->IsPet() || creature->IsControlledByPlayer())
         return;
     Group* const group = owner->GetGroup();
     if (!group)
@@ -7613,7 +7636,26 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
                 run.HoldTargetBestYd = tankYd;
                 run.HoldTargetSinceMs = now ? now : 1;
             }
+            // Item 1233: the release never walks the tank into an encounter boss's aggro radius (run 1 party 03: released
+            // after 15 s on a Shadowy Attendant 17 yd from Baron Silverlaine, the chase pulled the Baron at 562 s, guide
+            // step 7 at 711 s). The hold is kept; the party fights the target where it stands.
+            Creature* bossNear = nullptr;
             if (hold && getMSTimeDiff(run.HoldTargetSinceMs, now) >= BOT_DUNGEON_UNSAFE_HOLD_MS)
+            {
+                float bossMargin = 0.0f;
+                if (!ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), bossNear,
+                        bossMargin, BOT_DUNGEON_PARTY_SPREAD_YD) && bossNear && !IsEncounterBoss(bossNear))
+                    bossNear = nullptr;
+                if (bossNear && run.HoldBossKeptTarget != target->GetGUID())
+                {
+                    run.HoldBossKeptTarget = target->GetGUID();
+                    RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "kept_boss").UInt("pull_n", run.Pulls)
+                        .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Real("tank_yd", tankYd)
+                        .UInt("boss_entry", bossNear->GetEntry()).Str("boss", bossNear->GetName())
+                        .Real("boss_yd", bossNear->GetExactDist2d(target)).Real("margin_yd", bossMargin).Emit();
+                }
+            }
+            if (hold && !bossNear && getMSTimeDiff(run.HoldTargetSinceMs, now) >= BOT_DUNGEON_UNSAFE_HOLD_MS)
             {
                 run.HoldReleasedTarget = target->GetGUID();
                 hold = false;
