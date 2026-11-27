@@ -1440,6 +1440,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
         // A direct walk is never re-issued while it runs (the MoveToArriving rule); a horizon leg
         // hands over to the next one when it ended or the bot is within LEG_REPLAN_YD of its point.
+        // Item 1236: a point walk held by a cast (the PointMovementGenerator waits, its spline Finalized) is not re-issued:
+        // the generator relaunches the walk on its first update after the hold, and a MovePoint every update restarts it.
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->movespline->Finalized()
+            && (bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting()))
+            return false;
         bool const shortLegDue = !st.LegIsFar && (st.LegPathType & PATHFIND_SHORT) && getMSTimeDiff(st.LegIssuedMs, now) >= SHORT_LEG_REPLAN_MS;
         if ((pointRunning || airRunning) && !shortLegDue && (!st.LegIsFar || bot->GetExactDist2d(st.LegX, st.LegY) > LEG_REPLAN_YD))
             return false;
@@ -2539,7 +2544,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     }
 
     st.BlockedUntilMs = 0;
-    st.LegIsFar = far;
+    // Item 1236: a far leg whose point is already within LEG_REPLAN_YD of the bot is not a hand-over leg: marked far it was
+    // replanned every update (the hand-over test is true at once); it runs as a direct leg and is replanned when it ends.
+    st.LegIsFar = far && std::hypot(px - bx, py - by) > LEG_REPLAN_YD;
     st.LegX = px;
     st.LegY = py;
     st.LegZ = pz;
