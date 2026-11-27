@@ -30,6 +30,12 @@ when has_aura(115294) and (max_power(0) - power(0) < effect_value(115294, 0) or 
 # Item 1189: Celestial Conduit 443028 is cut only when a member is projected deadly; otherwise it runs to its end, where Unity Within
 # 443589 auto-casts 443591 unless the bot recast it through the override 443592 during the channel.
 when has_aura(443028) and any(party_members, deadly) -> cancel_channel
+# 443028 carries SPELL_ATTR5_ALLOW_ACTIONS_DURING_CHANNEL (SpellMisc Attributes[5] 0x2201), so the bot is not held as casting and
+# its next heal / damage row cancels the channel (window 3: Renewing Mist, Mana Tea and Rising Sun Kick ended 6 of 7 channels after
+# 1-3 ticks). In its last 1.5 s the bot recasts it through Unity Within's override 443592 (443028 -> 443591); otherwise it casts
+# nothing while the channel runs.
+when has_aura(443028) and has_aura(443592) and self_aura_remaining(443028) <= 1500 -> cast 443028
+when has_aura(443028) -> noop
 when in_combat and role == tank and untaunted_enemy and ready(taunt) -> cast taunt untaunted
 # step 0: 116705 Spear Hand Strike
 when knows(116705) and self_level >= 18 and ready(116705) and victim and in_combat and interruptible_caster -> cast 116705 victim
