@@ -40,6 +40,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include <array>
 
 enum MonkSpells
 {
@@ -144,6 +145,44 @@ enum MonkSpells
     SPELL_MONK_SPINNING_CRANE_KICK_DAMAGE               = 107270,
     SPELL_MONK_DOME_OF_MIST                             = 202577,
     SPELL_MONK_DOME_OF_MIST_ABSORB                      = 205655,
+    SPELL_MONK_CELESTIAL_CONDUIT                        = 443028,
+    SPELL_MONK_CELESTIAL_CONDUIT_DAMAGE                 = 443038,
+    SPELL_MONK_CELESTIAL_CONDUIT_HEAL                   = 443039,
+    SPELL_MONK_PATH_OF_THE_FALLING_STAR                 = 1273154,
+    SPELL_MONK_JADE_SANCTUARY                           = 443059,
+    SPELL_MONK_JADE_SANCTUARY_LINGER                    = 448508,
+    SPELL_MONK_UNITY_WITHIN                             = 443589,
+    SPELL_MONK_UNITY_WITHIN_OVERRIDE                    = 443592,
+    SPELL_MONK_UNITY_WITHIN_CAST                        = 443591,
+    SPELL_MONK_HEART_OF_THE_JADE_SERPENT                = 443294,
+    SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF           = 443421,
+    SPELL_MONK_YULONS_AVATAR                            = 1262667,
+    SPELL_MONK_FLOWING_WISDOM                           = 1262672,
+    SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER               = 443087,
+    SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_CLAW          = 457917,
+    SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY         = 460127,
+    SPELL_MONK_STRENGTH_OF_THE_BLACK_OX                 = 443110,
+    SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_BUFF            = 443112,
+    SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_ABSORB          = 443113,
+    SPELL_MONK_STAMPEDE_OF_THE_ANCIENTS                 = 1262756,
+    SPELL_MONK_INNER_COMPASS                            = 443571,
+    SPELL_MONK_CRANE_STANCE                             = 443572,
+    SPELL_MONK_TIGER_STANCE                             = 443575,
+    SPELL_MONK_OX_STANCE                                = 443574,
+    SPELL_MONK_SERPENT_STANCE                           = 443576,
+    SPELL_MONK_CHI_JIS_SWIFTNESS                        = 443566,
+    SPELL_MONK_CHI_JIS_SWIFTNESS_BUFF                   = 443569,
+    SPELL_MONK_XUENS_GUIDANCE                           = 442687,
+    SPELL_MONK_SPIRITFONT                               = 1260511,
+    SPELL_MONK_SPIRITFONT_BUFF                          = 1260565,
+    SPELL_MONK_SPIRITFONT_ACTIVE                        = 1260670,
+    SPELL_MONK_SPIRITFONT_SOOTHING_MIST                 = 1260617,
+    SPELL_MONK_SPIRITFONT_TFT                           = 1260680,
+    SPELL_MONK_SPIRITFONT_CHI_COCOON                    = 1260681,
+    SPELL_MONK_SPIRITFONT_BONUS                         = 1260677,
+    SPELL_MONK_YULONS_KNOWLEDGE                         = 443625,
+    SPELL_MONK_INVOKE_YULON                             = 322118,
+    SPELL_MONK_SHEILUNS_GIFT                            = 399491,
 };
 
 // 399226 - Burst of Life (attached to 116849 - Life Cocoon)
@@ -1797,6 +1836,16 @@ class spell_monk_teachings_of_the_monastery : public AuraScript
                 }
                 TC_LOG_INFO("spells.cast", "MonkMistweaver: Teachings of the Monastery 202090 of {} consumed {} stacks by Blackout Kick on {}",
                     monk->GetName(), count, victim->GetName());
+                // Xuen's Guidance 442687: "Teachings of the Monastery has a $s1% chance to refund a charge when consumed" (EFFECT_0 15)
+                if (AuraEffect const* guidance = monk->GetAuraEffect(SPELL_MONK_XUENS_GUIDANCE, EFFECT_0))
+                {
+                    bool const refund = roll_chance(guidance->GetAmountAsInt());
+                    if (refund)
+                        monk->CastSpell(monk, SPELL_MONK_TEACHINGS_OF_THE_MONASTERY_STACKS, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+                    Aura const* left = monk->GetAura(SPELL_MONK_TEACHINGS_OF_THE_MONASTERY_STACKS);
+                    TC_LOG_INFO("spells.cast", "MonkMistweaver: Xuen's Guidance 442687 of {}: {}% refund roll {} after {} stacks consumed, now {} stacks",
+                        monk->GetName(), guidance->GetAmount(), refund ? "won" : "lost", count, left ? left->GetStackAmount() : 0);
+                }
             }
         }
 
@@ -3129,6 +3178,752 @@ class spell_monk_dome_of_mist : public AuraScript
     }
 };
 
+// Item 1189: the Conduit of the Celestials hero tree and Spiritfont (levels 71-90 of the bot's Mistweaver build).
+namespace
+{
+// The healing / damage multiplier Path of the Falling Star 1273154 gives Celestial Conduit's tick on `count` targets: "+$s1% when
+// striking a single target. Each additional target reduces this bonus by $s2%" (EFFECT_0 100, EFFECT_1 20). Returns the bonus %.
+int32 PathOfTheFallingStarBonus(Unit const* caster, uint32 count)
+{
+    AuraEffect const* bonus = caster->GetAuraEffect(SPELL_MONK_PATH_OF_THE_FALLING_STAR, EFFECT_0);
+    AuraEffect const* step = caster->GetAuraEffect(SPELL_MONK_PATH_OF_THE_FALLING_STAR, EFFECT_1);
+    if (!bonus || !step || count == 0)
+        return 0;
+    return std::max(0, bonus->GetAmountAsInt() - step->GetAmountAsInt() * int32(count - 1));
+}
+
+// The nearest attackable enemy of the monk within `range`: its victim first.
+Unit* MonkEnemyNear(Unit* monk, float range)
+{
+    if (Unit* victim = monk->GetVictim())
+        if (victim->IsAlive() && monk->IsValidAttackTarget(victim) && monk->IsWithinDistInMap(victim, range))
+            return victim;
+    Unit* found = nullptr;
+    Trinity::NearestAttackableUnitInObjectRangeCheck check(monk, monk, range);
+    Trinity::UnitLastSearcher<Trinity::NearestAttackableUnitInObjectRangeCheck> searcher(monk, found, check);
+    Cell::VisitAllObjects(monk, searcher, range);
+    return found;
+}
+
+// The group member within `range` with the lowest health percent (injured only), or nullptr.
+Unit* MostInjuredMemberNear(Unit* monk, float range)
+{
+    Unit* best = nullptr;
+    for (Unit* member : MistweaverGroupMembers(monk))
+        if (!member->IsFullHealth() && monk->IsWithinDistInMap(member, range) && (!best || member->GetHealthPct() < best->GetHealthPct()))
+            best = member;
+    return best;
+}
+
+// Xuen's assist (Courage of the White Tiger 443087): "Xuen claws a nearby enemy for $457917s1 Physical damage, healing a nearby ally for
+// $s2% of the damage done." The claw's own script heals; `pct` is the effectiveness (Unity Within 443591: 200). After the assist,
+// Strength of the Black Ox 443110 grants 443112 and Chi-Ji's Swiftness 443566 grants 443569.
+void XuenAssist(Unit* monk, Unit* enemy, int32 pct, char const* source)
+{
+    if (!enemy)
+        enemy = MonkEnemyNear(monk, 40.0f);
+    if (!enemy)
+    {
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Courage of the White Tiger 443087 of {} by {}: no enemy within 40 yd", monk->GetName(), source);
+        return;
+    }
+    monk->CastSpell(enemy, SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_CLAW, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK,
+        .CustomArg = pct
+    });
+    if (monk->HasAura(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX))
+    {
+        monk->CastSpell(monk, SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        Aura const* ox = monk->GetAura(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_BUFF);
+        AuraEffect const* castTime = monk->GetAuraEffect(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_BUFF, EFFECT_0);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Strength of the Black Ox 443110 of {} after Xuen's assist ({}): 443112 {} for {} ms, next Enveloping Mist cast time {}%",
+            monk->GetName(), source, ox ? "applied" : "missing", ox ? ox->GetDuration() : 0, castTime ? castTime->GetAmount() : 0);
+    }
+}
+
+// Any celestial's assist: Chi-Ji's Swiftness 443566 "by $443569s1% for $443569d after being assisted by any Celestial".
+void ChiJisSwiftnessAfterAssist(Unit* monk, char const* celestial)
+{
+    if (!monk->HasAura(SPELL_MONK_CHI_JIS_SWIFTNESS))
+        return;
+    monk->CastSpell(monk, SPELL_MONK_CHI_JIS_SWIFTNESS_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    Aura const* buff = monk->GetAura(SPELL_MONK_CHI_JIS_SWIFTNESS_BUFF);
+    AuraEffect const* speed = monk->GetAuraEffect(SPELL_MONK_CHI_JIS_SWIFTNESS_BUFF, EFFECT_0);
+    TC_LOG_INFO("spells.cast", "MonkMistweaver: Chi-Ji's Swiftness 443566 of {} after {}'s assist: 443569 {} speed +{}% for {} ms",
+        monk->GetName(), celestial, buff ? "applied" : "missing", speed ? speed->GetAmount() : 0, buff ? buff->GetDuration() : 0);
+}
+
+// Yu'lon's assist: Heart of the Jade Serpent 443421 for `durationMs` (443294 EFFECT_0 8000 on Thunder Focus Tea, Yu'lon's Avatar
+// 1262667 EFFECT_0 4000 on Vivify / Sheilun's Gift). A longer running 443421 is kept.
+void HeartOfTheJadeSerpent(Unit* monk, int32 durationMs, char const* source)
+{
+    Aura const* running = monk->GetAura(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF);
+    if (running && running->GetDuration() >= durationMs)
+    {
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Heart of the Jade Serpent 443294 of {} by {}: 443421 kept ({} ms left >= {} ms)",
+            monk->GetName(), source, running->GetDuration(), durationMs);
+        return;
+    }
+    monk->CastSpell(monk, SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK,
+        .SpellValueOverrides = { { SPELLVALUE_DURATION, durationMs } }
+    });
+    Aura const* buff = monk->GetAura(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF);
+    AuraEffect const* recovery = monk->GetAuraEffect(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF, EFFECT_1);
+    AuraEffect const* haste = monk->GetAuraEffect(SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF, EFFECT_7);
+    TC_LOG_INFO("spells.cast", "MonkMistweaver: Heart of the Jade Serpent 443294 of {} by {}: 443421 {} for {} ms, cooldown recovery +{}%, haste +{}% (Flowing Wisdom 1262672 {})",
+        monk->GetName(), source, buff ? "applied" : "missing", buff ? buff->GetDuration() : 0, recovery ? recovery->GetAmount() : 0,
+        haste ? haste->GetAmount() : 0, monk->HasAura(SPELL_MONK_FLOWING_WISDOM) ? "known" : "not known");
+    ChiJisSwiftnessAfterAssist(monk, "Yu'lon");
+}
+}
+
+// 443028 - Celestial Conduit (the channel's aura on the monk)
+// "radiate ${$443039s1*$s7} healing onto up to $s3 injured allies and ${$443038s1*$s7} Nature damage onto enemies within $s6 yds over
+// $d, reduced beyond $s3 targets." EFFECT_0 is a 1 s periodic trigger with no trigger spell (EffectTriggerSpell 0): each tick casts
+// the heal 443039 and the damage 443038 (their scripts pick the targets). Jade Sanctuary 443059 is two label 3378 modifiers on this
+// spell (EFFECT_1 damage taken -15%, EFFECT_3 heal 10% of maximum health) the core applies; its linger 448508 starts at the end.
+// Unity Within 443589: the channel grants the override 443592 (443028 -> 443591); left unused, 443591 is cast at the end.
+class spell_monk_celestial_conduit : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_CELESTIAL_CONDUIT_HEAL, SPELL_MONK_CELESTIAL_CONDUIT_DAMAGE, SPELL_MONK_JADE_SANCTUARY_LINGER,
+            SPELL_MONK_UNITY_WITHIN_OVERRIDE, SPELL_MONK_UNITY_WITHIN_CAST })
+            && ValidateSpellEffect({ { SPELL_MONK_CELESTIAL_CONDUIT, EFFECT_6 } });
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* monk = GetTarget();
+        AuraEffect const* reduction = GetAura()->GetEffect(EFFECT_1);
+        AuraEffect const* targets = GetAura()->GetEffect(EFFECT_2);
+        AuraEffect const* radius = GetAura()->GetEffect(EFFECT_5);
+        int32 const healPct = GetSpellInfo()->GetEffect(EFFECT_3).CalcValueAsInt(monk);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Celestial Conduit 443028 of {}: channel {} ms, up to {} injured allies within {} yd; Jade Sanctuary 443059 {}: damage taken {}%, heal {}% of maximum health ({} / {})",
+            monk->GetName(), GetAura()->GetDuration(), targets ? targets->GetAmount() : 0, radius ? radius->GetAmount() : 0,
+            monk->HasAura(SPELL_MONK_JADE_SANCTUARY) ? "known" : "not known", reduction ? reduction->GetAmount() : 0, healPct, monk->GetHealth(), monk->GetMaxHealth());
+
+        if (monk->HasAura(SPELL_MONK_UNITY_WITHIN))
+        {
+            monk->CastSpell(monk, SPELL_MONK_UNITY_WITHIN_OVERRIDE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Unity Within 443589 of {}: override 443592 {} (Celestial Conduit 443028 -> 443591)",
+                monk->GetName(), monk->HasAura(SPELL_MONK_UNITY_WITHIN_OVERRIDE) ? "applied" : "missing");
+        }
+    }
+
+    void HandleTick(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* monk = GetTarget();
+        monk->CastSpell(monk, SPELL_MONK_CELESTIAL_CONDUIT_HEAL, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringAura = aurEff });
+        monk->CastSpell(monk, SPELL_MONK_CELESTIAL_CONDUIT_DAMAGE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK, .TriggeringAura = aurEff });
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* monk = GetTarget();
+        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
+        if (monk->HasAura(SPELL_MONK_JADE_SANCTUARY))
+        {
+            monk->CastSpell(monk, SPELL_MONK_JADE_SANCTUARY_LINGER, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            Aura const* linger = monk->GetAura(SPELL_MONK_JADE_SANCTUARY_LINGER);
+            AuraEffect const* reduction = monk->GetAuraEffect(SPELL_MONK_JADE_SANCTUARY_LINGER, EFFECT_0);
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Jade Sanctuary 443059 of {}: Celestial Conduit ended (mode {}), linger 448508 {} for {} ms, damage taken {}%",
+                monk->GetName(), uint32(removeMode), linger ? "applied" : "missing", linger ? linger->GetDuration() : 0, reduction ? reduction->GetAmount() : 0);
+        }
+
+        if (!monk->HasAura(SPELL_MONK_UNITY_WITHIN_OVERRIDE))
+            return;
+        // a recast of 443591 interrupts the channel before its own cast removes the override: decide once that cast is through
+        monk->m_Events.AddEventAtOffset([monk, removeMode]()
+        {
+            if (!monk->HasAura(SPELL_MONK_UNITY_WITHIN_OVERRIDE) || !monk->IsAlive())
+                return;
+            monk->RemoveAurasDueToSpell(SPELL_MONK_UNITY_WITHIN_OVERRIDE);
+            Unit* target = MonkEnemyNear(monk, 40.0f);
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Unity Within 443589 of {}: auto-cast 443591 at Celestial Conduit's end (mode {}) on {}",
+                monk->GetName(), uint32(removeMode), target ? target->GetName() : monk->GetName());
+            monk->CastSpell(target ? target : monk, SPELL_MONK_UNITY_WITHIN_CAST, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        }, 200ms);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_monk_celestial_conduit::AfterApply, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_celestial_conduit::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_monk_celestial_conduit::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 443039 - Celestial Conduit (heal) / 443038 - Celestial Conduit (damage)
+// The heal goes to up to 443028 EFFECT_2 ($s3 = 5) injured allies within 443028 EFFECT_5 ($s6 = 20 yd; 443039's own radius index 9 is
+// 20 yd), the most injured first. The damage hits every enemy of 443038's area, "reduced beyond $s3 targets" (square root of
+// $s3 / n when the spell carries no SqrtDamageAndHealingDiminishing of its own). Path of the Falling Star 1273154 adds its bonus by
+// the tick's target count.
+class spell_monk_celestial_conduit_tick : public SpellScript
+{
+    bool IsHeal() const { return GetSpellInfo()->Id == SPELL_MONK_CELESTIAL_CONDUIT_HEAL; }
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* monk = GetCaster();
+        AuraEffect const* cap = monk->GetAuraEffect(SPELL_MONK_CELESTIAL_CONDUIT, EFFECT_2);
+        _cap = cap ? std::max(1, cap->GetAmountAsInt()) : 5;
+        _found = uint32(targets.size());
+        if (IsHeal())
+        {
+            targets.remove_if([](WorldObject const* object)
+            {
+                Unit const* unit = object->ToUnit();
+                return !unit || unit->IsFullHealth() || !unit->IsAlive();
+            });
+            _found = uint32(targets.size());
+            targets.sort([](WorldObject const* a, WorldObject const* b) { return a->ToUnit()->GetHealthPct() < b->ToUnit()->GetHealthPct(); });
+            if (targets.size() > _cap)
+                targets.resize(_cap);
+        }
+        _count = uint32(targets.size());
+        _bonus = PathOfTheFallingStarBonus(monk, _count);
+        _sqrt = 1.0f;
+        if (!IsHeal() && _count > _cap && !GetSpellInfo()->SqrtDamageAndHealingDiminishing.MaxTargets)
+            _sqrt = std::sqrt(float(_cap) / float(_count));
+
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Celestial Conduit 443028 of {} tick: {} {} on {} target(s) ({} in range{}, cap {}), Path of the Falling Star 1273154 +{}%, reduced x{:.3f}",
+            monk->GetName(), IsHeal() ? "heal" : "damage", GetSpellInfo()->Id, _count, _found, IsHeal() ? " injured" : "", _cap, _bonus, _sqrt);
+    }
+
+    void Calc(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*amount*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= (1.0f + float(_bonus) / 100.0f) * _sqrt;
+    }
+
+    void LogHit() const
+    {
+        if (IsHeal())
+            TC_LOG_DEBUG("spells.cast", "MonkMistweaver: Celestial Conduit 443039 of {} heals {} for {}", GetCaster()->GetName(), GetHitUnit()->GetName(), GetHitHeal());
+    }
+
+    void Register() override
+    {
+        if (m_scriptSpellId == SPELL_MONK_CELESTIAL_CONDUIT_HEAL)
+        {
+            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_celestial_conduit_tick::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ALLY);
+            CalcHealing += SpellCalcDamageFn(spell_monk_celestial_conduit_tick::Calc);
+        }
+        else
+        {
+            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_celestial_conduit_tick::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+            CalcDamage += SpellCalcDamageFn(spell_monk_celestial_conduit_tick::Calc);
+        }
+        AfterHit += SpellHitFn(spell_monk_celestial_conduit_tick::LogHit);
+    }
+
+    uint32 _cap = 5;
+    uint32 _found = 0;
+    uint32 _count = 0;
+    int32 _bonus = 0;
+    float _sqrt = 1.0f;
+};
+
+// 443591 - Unity Within ("call upon all of the August Celestials at once to assist you at $s1% effectiveness", EFFECT_0 200)
+// The assists are the hero tree's own celestial effects the monk knows: Xuen's claw (Courage of the White Tiger 443087, then
+// Strength of the Black Ox 443110's 443112), Yu'lon's Heart of the Jade Serpent 443421 (443294's 8 s) and Chi-Ji's Swiftness 443569.
+class spell_monk_unity_within : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_HEART_OF_THE_JADE_SERPENT, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_MONK_UNITY_WITHIN_OVERRIDE, SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_CLAW });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* monk = GetCaster();
+        monk->RemoveAurasDueToSpell(SPELL_MONK_UNITY_WITHIN_OVERRIDE);
+        int32 const pct = GetEffectValue();
+        Unit* enemy = GetHitUnit() && monk->IsValidAttackTarget(GetHitUnit()) ? GetHitUnit() : nullptr;
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Unity Within 443589 of {}: 443591 calls the August Celestials at {}% ({})",
+            monk->GetName(), pct, GetSpell()->IsTriggered() ? "auto-cast" : "recast");
+        if (monk->HasAura(SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER))
+            XuenAssist(monk, enemy, pct, "Unity Within 443591");
+        if (monk->HasAura(SPELL_MONK_HEART_OF_THE_JADE_SERPENT))
+            HeartOfTheJadeSerpent(monk, sSpellMgr->AssertSpellInfo(SPELL_MONK_HEART_OF_THE_JADE_SERPENT, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValueAsInt(monk),
+                "Unity Within 443591");
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_monk_unity_within::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 443294 - Heart of the Jade Serpent: "Thunder Focus Tea calls upon Yu'lon ... for ${$s1/1000} sec" (EFFECT_0 8000).
+// 1262667 - Yu'lon's Avatar: "Vivify and Sheilun's Gift have a chance to trigger Heart of the Jade Serpent for ${$s1/1000} sec at
+// $s2% effectiveness" (EFFECT_0 4000, EFFECT_1 100; SpellProcsPerMinute 148). Both proc on a successful cast (ProcTypeMask2 0x4).
+class spell_monk_heart_of_the_jade_serpent : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_HEART_OF_THE_JADE_SERPENT_BUFF });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return false;
+        if (GetId() == SPELL_MONK_HEART_OF_THE_JADE_SERPENT)
+            return spell->Id == SPELL_MONK_THUNDER_FOCUS_TEA;
+        return spell->Id == SPELL_MONK_VIVIFY || spell->Id == SPELL_MONK_SHEILUNS_GIFT;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo) const
+    {
+        std::string const source = Trinity::StringFormat("{} {}", GetId() == SPELL_MONK_HEART_OF_THE_JADE_SERPENT ? "443294" : "Yu'lon's Avatar 1262667",
+            eventInfo.GetSpellInfo()->Id);
+        HeartOfTheJadeSerpent(GetTarget(), aurEff->GetAmountAsInt(), source.c_str());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_heart_of_the_jade_serpent::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_monk_heart_of_the_jade_serpent::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 443421 - Heart of the Jade Serpent (buff): EFFECT_7's haste (10) is Flowing Wisdom 1262672's ("increases your haste by $443421s8%
+// while active"); without the talent it is 0.
+class spell_monk_heart_of_the_jade_serpent_buff : public AuraScript
+{
+    void CalcHaste(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        Unit const* caster = GetCaster();
+        if (!caster || !caster->HasAura(SPELL_MONK_FLOWING_WISDOM))
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_monk_heart_of_the_jade_serpent_buff::CalcHaste, EFFECT_7, SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE);
+    }
+};
+
+// 443087 - Courage of the White Tiger: "Tiger Palm, Vivify, and Sheilun's Gift have a chance to cause Xuen to claw a nearby enemy"
+// (SpellProcsPerMinute 144). 460127 (one charge) is the guaranteed next activation after Invoke Yu'lon / Invoke Chi-Ji.
+class spell_monk_courage_of_the_white_tiger : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_CLAW });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || (spell->Id != SPELL_MONK_TIGER_PALM && spell->Id != SPELL_MONK_VIVIFY && spell->Id != SPELL_MONK_SHEILUNS_GIFT))
+            return false;
+        // the guaranteed activation 460127 carries this cast
+        return GetId() == SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY || !GetTarget()->HasAura(SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo) const
+    {
+        Unit* monk = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        Unit* enemy = target && monk->IsValidAttackTarget(target) ? target : nullptr;
+        std::string const source = Trinity::StringFormat("{} {}", GetId() == SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY ? "460127 (guaranteed)" : "chance",
+            eventInfo.GetSpellInfo()->Id);
+        XuenAssist(monk, enemy, 100, source.c_str());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_courage_of_the_white_tiger::CheckProc);
+        OnProc += AuraProcFn(spell_monk_courage_of_the_white_tiger::HandleProc);
+    }
+};
+
+// 457917 - Courage of the White Tiger (Xuen's claw): "healing a nearby ally for $443087s2% of the damage done" (EFFECT_1 100), the
+// most injured group member within 40 yd. The cast's custom argument is the assist's effectiveness percent (Unity Within: 200).
+class spell_monk_courage_of_the_white_tiger_claw : public SpellScript
+{
+    int32 Effectiveness() const
+    {
+        if (int32 const* pct = std::any_cast<int32>(&GetSpell()->m_customArg))
+            return *pct;
+        return 100;
+    }
+
+    void CalcClaw(SpellEffectInfo const& /*effInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= float(Effectiveness()) / 100.0f;
+    }
+
+    void AfterClaw() const
+    {
+        Unit* monk = GetCaster();
+        int32 const damage = GetHitDamage();
+        AuraEffect const* share = monk->GetAuraEffect(SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER, EFFECT_1);
+        int32 const pct = share ? share->GetAmountAsInt() : 100;
+        Unit* ally = MostInjuredMemberNear(monk, 40.0f);
+        uint32 healed = 0;
+        if (ally && damage > 0)
+        {
+            HealInfo healInfo(monk, ally, uint32(CalculatePct(damage, pct)), GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
+            monk->HealBySpell(healInfo);
+            healed = healInfo.GetEffectiveHeal();
+        }
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Courage of the White Tiger 443087 of {}: Xuen's claw 457917 at {}% hits {} for {}, heals {} for {} ({}% of the damage, {} effective)",
+            monk->GetName(), Effectiveness(), GetHitUnit()->GetName(), damage, ally ? ally->GetName() : "nobody (no injured ally)",
+            CalculatePct(damage, pct), pct, healed);
+        ChiJisSwiftnessAfterAssist(monk, "Xuen");
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_monk_courage_of_the_white_tiger_claw::CalcClaw);
+        AfterHit += SpellHitFn(spell_monk_courage_of_the_white_tiger_claw::AfterClaw);
+    }
+};
+
+// 322118 - Invoke Yu'lon, the Jade Serpent / 325197 - Invoke Chi-Ji, the Red Crane: Courage of the White Tiger 443087 "Invoke Yu'lon,
+// the Jade Serpent or Invoke Chi-Ji, the Red Crane guarantees your next cast activates this effect" (460127).
+class spell_monk_courage_of_the_white_tiger_invoke : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY });
+    }
+
+    bool Load() override { return GetCaster()->HasAura(SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER); }
+
+    void HandleAfterCast() const
+    {
+        Unit* monk = GetCaster();
+        monk->CastSpell(monk, SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        Aura const* ready = monk->GetAura(SPELL_MONK_COURAGE_OF_THE_WHITE_TIGER_READY);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Courage of the White Tiger 443087 of {}: invoke {} grants 460127 {} for {} ms",
+            monk->GetName(), GetSpellInfo()->Id, ready ? "applied" : "missing", ready ? ready->GetDuration() : 0);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_monk_courage_of_the_white_tiger_invoke::HandleAfterCast);
+    }
+};
+
+// 443112 - Strength of the Black Ox: "Your next Enveloping Mist's cast time is reduced by $s1% and causes Niuzao to grant an absorb
+// shield to $443113s3 nearby allies" (EFFECT_0 -50 cast time on class mask word 2 0x8000; 443113 EFFECT_2 5). The DB2 proc (one charge,
+// ProcTypeMask 0x4010) would let any spell consume it: only Enveloping Mist 124682 does. Stampede of the Ancients 1262756: "$s2% more
+// effective on your primary target" (EFFECT_1 400), the Enveloping Mist's target.
+class spell_monk_strength_of_the_black_ox : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_ABSORB, EFFECT_2 }, { SPELL_MONK_STAMPEDE_OF_THE_ANCIENTS, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_ENVELOPING_MIST;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        _consumed = true;
+        Unit* monk = GetTarget();
+        Unit* primary = eventInfo.GetActionTarget() ? eventInfo.GetActionTarget() : monk;
+        monk->CastSpell(primary, SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_ABSORB, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        int32 const want = sSpellMgr->AssertSpellInfo(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_ABSORB, DIFFICULTY_NONE)->GetEffect(EFFECT_2).CalcValueAsInt(monk);
+        uint32 shielded = 0;
+        int32 absorb = 0;
+        for (Unit* member : MistweaverGroupMembers(monk))
+            if (AuraEffect const* shield = member->GetAuraEffect(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_ABSORB, EFFECT_0, monk->GetGUID()))
+            {
+                ++shielded;
+                if (member != primary)
+                    absorb = shield->GetAmountAsInt();
+            }
+        int32 primaryBefore = 0;
+        int32 primaryAfter = 0;
+        int32 stampede = 0;
+        if (AuraEffect* shield = primary->GetAuraEffect(SPELL_MONK_STRENGTH_OF_THE_BLACK_OX_ABSORB, EFFECT_0, monk->GetGUID()))
+        {
+            primaryBefore = primaryAfter = shield->GetAmountAsInt();
+            if (AuraEffect const* bonus = monk->GetAuraEffect(SPELL_MONK_STAMPEDE_OF_THE_ANCIENTS, EFFECT_1))
+            {
+                stampede = bonus->GetAmountAsInt();
+                primaryAfter = int32(primaryBefore + CalculatePct(int64(primaryBefore), stampede));
+                shield->ChangeAmount(primaryAfter);
+            }
+        }
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Strength of the Black Ox 443110 of {}: 443112 consumed by Enveloping Mist 124682 on {}: 443113 on {} of {} allies, absorb {} each, primary {} -> {} (Stampede of the Ancients 1262756 +{}%)",
+            monk->GetName(), primary->GetName(), shielded, want, absorb, primaryBefore, primaryAfter, stampede);
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        AuraRemoveMode const mode = GetTargetApplication()->GetRemoveMode();
+        if (!_consumed && mode != AURA_REMOVE_BY_EXPIRE && mode != AURA_REMOVE_BY_DEATH)
+            TC_LOG_INFO("spells.cast", "MonkMistweaver: Strength of the Black Ox 443110 of {}: 443112 consumed by a non-Enveloping-Mist spell (mode {})",
+                GetTarget()->GetName(), uint32(mode));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_strength_of_the_black_ox::CheckProc);
+        OnProc += AuraProcFn(spell_monk_strength_of_the_black_ox::HandleProc);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_monk_strength_of_the_black_ox::AfterRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    bool _consumed = false;
+};
+
+// 443113 - Strength of the Black Ox (absorb): "$443113s3 nearby allies" (EFFECT_2 5), the primary target first, then injured members.
+class spell_monk_strength_of_the_black_ox_absorb : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        int32 const count = GetEffectInfo(EFFECT_2).CalcValueAsInt(GetCaster());
+        Trinity::SelectRandomInjuredTargets(targets, std::max(count, 1), true, GetExplTargetUnit());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_monk_strength_of_the_black_ox_absorb::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ALLY);
+    }
+};
+
+// 443571 - Inner Compass: "You switch between alignments every $t1 sec, increasing a corresponding secondary stat by $443572s1%"
+// (EFFECT_0 periodic dummy 8000 ms): Crane 443572 (haste), Tiger 443575 (critical strike), Ox 443574 (versatility), Serpent 443576
+// (mastery), in that order.
+class spell_monk_inner_compass : public AuraScript
+{
+    static constexpr std::array<uint32, 4> Stances = { SPELL_MONK_CRANE_STANCE, SPELL_MONK_TIGER_STANCE, SPELL_MONK_OX_STANCE, SPELL_MONK_SERPENT_STANCE };
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_CRANE_STANCE, SPELL_MONK_TIGER_STANCE, SPELL_MONK_OX_STANCE, SPELL_MONK_SERPENT_STANCE });
+    }
+
+    void Switch(char const* why)
+    {
+        Unit* target = GetTarget();
+        for (uint32 stance : Stances)
+            target->RemoveAurasDueToSpell(stance);
+        uint32 const stance = Stances[_next];
+        _next = (_next + 1) % Stances.size();
+        target->CastSpell(target, stance, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        AuraEffect const* stat = target->GetAuraEffect(stance, EFFECT_0);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Inner Compass 443571 of {} ({}): alignment {} {} +{}%",
+            target->GetName(), why, stance, stat ? "applied" : "missing", stat ? stat->GetAmount() : 0);
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) { Switch("learned"); }
+    void HandleTick(AuraEffect const* /*aurEff*/) { Switch("8 s tick"); }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        for (uint32 stance : Stances)
+            GetTarget()->RemoveAurasDueToSpell(stance);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_monk_inner_compass::AfterApply, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_inner_compass::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_monk_inner_compass::AfterRemove, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    std::size_t _next = 0;
+};
+
+// 1260511 - Spiritfont: "Rising Sun Kick and Vivify have a chance to activate Spiritfont" (SpellProcsPerMinute 86).
+// 1260680 - Spiritfont: "Thunder Focus Tea activates Spiritfont" (EFFECT_0 proc trigger 1260565; its spell_proc row and this check
+// keep it to Thunder Focus Tea 116680).
+class spell_monk_spiritfont_proc : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_SPIRITFONT_BUFF });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return false;
+        if (GetId() == SPELL_MONK_SPIRITFONT_TFT)
+            return spell->Id == SPELL_MONK_THUNDER_FOCUS_TEA;
+        return spell->Id == SPELL_MONK_RISING_SUN_KICK || spell->Id == SPELL_MONK_VIVIFY;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo) const
+    {
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont {} of {}: proc from {} activates 1260565", GetId(), GetTarget()->GetName(),
+            eventInfo.GetSpellInfo()->Id);
+        if (GetId() == SPELL_MONK_SPIRITFONT)
+            GetTarget()->CastSpell(GetTarget(), SPELL_MONK_SPIRITFONT_BUFF, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_monk_spiritfont_proc::CheckProc);
+        OnProc += AuraProcFn(spell_monk_spiritfont_proc::HandleProc);
+    }
+};
+
+// 1260565 - Spiritfont (the activation): "your next Enveloping Mist's cast time is reduced by $1260565s3% and channel Soothing Mist from
+// you onto up to $s2 allies at $s1% effectiveness for $1260670d" (1260511 EFFECT_0 20, EFFECT_1 5; 1260565 EFFECT_2 -50; 1260670 8 s).
+// The activation starts 1260670 and the Soothing Mists 1260617 on the injured members first; with 1260680 each of them also gets a Chi
+// Cocoon 1260681 at 1260680 EFFECT_0 (30)% of a Chi Cocoon (1260681 EFFECT_1 36% of the monk's maximum health). Only Enveloping Mist
+// consumes it.
+class spell_monk_spiritfont_buff : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MONK_SPIRITFONT_ACTIVE, SPELL_MONK_SPIRITFONT_SOOTHING_MIST })
+            && ValidateSpellEffect({ { SPELL_MONK_SPIRITFONT_CHI_COCOON, EFFECT_1 }, { SPELL_MONK_SPIRITFONT, EFFECT_1 } });
+    }
+
+    void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* monk = GetTarget();
+        SpellInfo const* talent = sSpellMgr->AssertSpellInfo(SPELL_MONK_SPIRITFONT, DIFFICULTY_NONE);
+        int32 const pct = talent->GetEffect(EFFECT_0).CalcValueAsInt(monk);
+        int32 const count = talent->GetEffect(EFFECT_1).CalcValueAsInt(monk);
+        monk->CastSpell(monk, SPELL_MONK_SPIRITFONT_ACTIVE, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+        Aura const* active = monk->GetAura(SPELL_MONK_SPIRITFONT_ACTIVE);
+        int32 const duration = active ? active->GetDuration() : 8000;
+
+        uint32 injured = 0;
+        std::vector<Unit*> targets = GroupMembersNearInjuredFirst(monk, 40.0f, &injured);
+        if (targets.size() > uint32(std::max(count, 0)))
+            targets.resize(std::max(count, 0));
+        for (Unit* target : targets)
+            monk->CastSpell(target, SPELL_MONK_SPIRITFONT_SOOTHING_MIST, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .SpellValueOverrides = { { SPELLVALUE_DURATION, duration } }
+            });
+        uint32 misted = 0;
+        for (Unit* target : targets)
+            if (target->HasAura(SPELL_MONK_SPIRITFONT_SOOTHING_MIST, monk->GetGUID()))
+                ++misted;
+        AuraEffect const* castTime = GetAura()->GetEffect(EFFECT_2);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont 1260511 of {}: 1260565 next Enveloping Mist cast time {}%, 1260670 {} for {} ms, Soothing Mist 1260617 at {}% on {} of {} wanted ({} injured) [{}]",
+            monk->GetName(), castTime ? castTime->GetAmount() : 0, active ? "applied" : "missing", duration, pct, misted, count, injured, NamesOf(targets));
+
+        AuraEffect const* cocoonPct = monk->GetAuraEffect(SPELL_MONK_SPIRITFONT_TFT, EFFECT_0);
+        if (!cocoonPct)
+            return;
+        int32 const fullPct = sSpellMgr->AssertSpellInfo(SPELL_MONK_SPIRITFONT_CHI_COCOON, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValueAsInt(monk);
+        int32 const absorb = int32(CalculatePct(CalculatePct(monk->GetMaxHealth(), fullPct), cocoonPct->GetAmountAsInt()));
+        uint32 cocooned = 0;
+        for (Unit* target : targets)
+        {
+            monk->CastSpell(target, SPELL_MONK_SPIRITFONT_CHI_COCOON, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, absorb } }
+            });
+            if (target->HasAura(SPELL_MONK_SPIRITFONT_CHI_COCOON, monk->GetGUID()))
+                ++cocooned;
+        }
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont 1260680 of {}: Chi Cocoon 1260681 at {}% ({}% of {} maximum health = {}) on {} of {} Spiritfont targets",
+            monk->GetName(), cocoonPct->GetAmount(), fullPct, monk->GetMaxHealth(), absorb, cocooned, targets.size());
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_ENVELOPING_MIST;
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont 1260511 of {}: 1260565 consumed by Enveloping Mist 124682", GetTarget()->GetName());
+        GetAura()->Remove();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_monk_spiritfont_buff::AfterApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        DoCheckProc += AuraCheckProcFn(spell_monk_spiritfont_buff::CheckProc);
+        OnProc += AuraProcFn(spell_monk_spiritfont_buff::HandleProc);
+    }
+};
+
+// 1260617 - Soothing Mist (Spiritfont's): at 1260511 EFFECT_0 (20)% effectiveness. "If Spiritfont's Soothing Mists heal a full health
+// target, they will jump to another injured ally": a tick on a full-health target moves the mist to an injured member within 40 yd
+// that has none, with the time left.
+class spell_monk_spiritfont_soothing_mist : public AuraScript
+{
+    void CalcHeal(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit const* caster = GetCaster();
+        int32 const pct = caster ? sSpellMgr->AssertSpellInfo(SPELL_MONK_SPIRITFONT, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValueAsInt(caster) : 20;
+        pctMod *= float(pct) / 100.0f;
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !target->IsFullHealth())
+            return;
+        Unit* next = nullptr;
+        for (Unit* member : MistweaverGroupMembers(caster))
+            if (!member->IsFullHealth() && !member->HasAura(SPELL_MONK_SPIRITFONT_SOOTHING_MIST, caster->GetGUID()) && caster->IsWithinDistInMap(member, 40.0f)
+                && (!next || member->GetHealthPct() < next->GetHealthPct()))
+                next = member;
+        if (!next)
+            return;
+        int32 const left = GetAura()->GetDuration();
+        PreventDefaultAction();
+        caster->CastSpell(next, SPELL_MONK_SPIRITFONT_SOOTHING_MIST, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .SpellValueOverrides = { { SPELLVALUE_DURATION, left } }
+        });
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Spiritfont 1260511 of {}: Soothing Mist 1260617 jumps from full-health {} to {} with {} ms left",
+            caster->GetName(), target->GetName(), next->GetName(), left);
+        GetAura()->Remove();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_monk_spiritfont_soothing_mist::CalcHeal, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_monk_spiritfont_soothing_mist::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+};
+
+// 185099 - Rising Sun Kick (damage): logs the HealingAndDamage modifier the core applies from Yu'lon's Knowledge 443625 ("Rising Sun Kick
+// damage increased by $s1%", EFFECT_0 15) and Spiritfont 1260677 (EFFECT_1 10, +$s3 = 50% while 1260670 is active) - both are class
+// mask word 1 0x80 percent modifiers the core applies unaided; this script only reads them.
+class spell_monk_rising_sun_kick_modifiers : public SpellScript
+{
+    bool Load() override
+    {
+        return GetCaster()->GetTypeId() == TYPEID_PLAYER
+            && (GetCaster()->HasAura(SPELL_MONK_YULONS_KNOWLEDGE) || GetCaster()->HasAura(SPELL_MONK_SPIRITFONT_BONUS));
+    }
+
+    void LogModifier() const
+    {
+        Player const* monk = GetCaster()->ToPlayer();
+        float multiplier = 1.0f;
+        monk->ApplySpellMod(GetSpellInfo(), SpellModOp::HealingAndDamage, multiplier);
+        AuraEffect const* knowledge = monk->GetAuraEffect(SPELL_MONK_YULONS_KNOWLEDGE, EFFECT_0);
+        AuraEffect const* spiritfont = monk->GetAuraEffect(SPELL_MONK_SPIRITFONT_BONUS, EFFECT_1);
+        TC_LOG_INFO("spells.cast", "MonkMistweaver: Yu'lon's Knowledge 443625 of {}: Rising Sun Kick 185099 on {} damage modifier x{:.4f} (443625 +{}%, Spiritfont 1260677 +{}%, 1260670 {})",
+            monk->GetName(), GetHitUnit()->GetName(), multiplier, knowledge ? knowledge->GetAmount() : 0, spiritfont ? spiritfont->GetAmount() : 0,
+            monk->HasAura(SPELL_MONK_SPIRITFONT_ACTIVE) ? "active" : "inactive");
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_monk_rising_sun_kick_modifiers::LogModifier);
+    }
+};
+
 void AddSC_monk_spell_scripts()
 {
     RegisterSpellScript(spell_monk_blackout_kick);
@@ -3201,4 +3996,19 @@ void AddSC_monk_spell_scripts()
     RegisterSpellScript(spell_monk_dance_of_chi_ji_channel);
     RegisterSpellScript(spell_monk_dance_of_chi_ji_damage);
     RegisterSpellScript(spell_monk_dome_of_mist);
+    RegisterSpellScript(spell_monk_celestial_conduit);
+    RegisterSpellScript(spell_monk_celestial_conduit_tick);
+    RegisterSpellScript(spell_monk_unity_within);
+    RegisterSpellScript(spell_monk_heart_of_the_jade_serpent);
+    RegisterSpellScript(spell_monk_heart_of_the_jade_serpent_buff);
+    RegisterSpellScript(spell_monk_courage_of_the_white_tiger);
+    RegisterSpellScript(spell_monk_courage_of_the_white_tiger_claw);
+    RegisterSpellScript(spell_monk_courage_of_the_white_tiger_invoke);
+    RegisterSpellScript(spell_monk_strength_of_the_black_ox);
+    RegisterSpellScript(spell_monk_strength_of_the_black_ox_absorb);
+    RegisterSpellScript(spell_monk_inner_compass);
+    RegisterSpellScript(spell_monk_spiritfont_proc);
+    RegisterSpellScript(spell_monk_spiritfont_buff);
+    RegisterSpellScript(spell_monk_spiritfont_soothing_mist);
+    RegisterSpellScript(spell_monk_rising_sun_kick_modifiers);
 }
