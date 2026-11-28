@@ -6494,10 +6494,44 @@ bool BotAI::UpdateCombatHazardAvoidance()
             // when that is clearly better than where the bot stands. Trash keeps the refusal below.
             if (bossFight)
             {
-                float const currentScore = BotHazard::ScoreSpotDepth(relaxed, query.BotX, query.BotY);
+                // The other members (where they stand, or the escape / drop spot they walk to) are shapes too: the
+                // largest spell-area radius plus a yard, so the least-bad spots do not stack the party on one spot.
+                BotHazard::EscapeQuery spread = relaxed;
+                float const spreadYd = std::max(BotHazard::GetLargestAreaRadius() + 1.0f, BOT_BOSS_SPREAD_MIN_YD) - spread.Clearance;
+                if (Group const* const group = me->GetGroup())
+                    for (GroupReference const& reference : group->GetMembers())
+                    {
+                        Player* const member = reference.GetSource();
+                        if (!member || member == me || !member->IsAlive() || !member->IsInMap(me) || me->GetExactDist2d(member) > 60.0f)
+                            continue;
+                        BotHazard::EscapeShape shape;
+                        shape.X = member->GetPositionX();
+                        shape.Y = member->GetPositionY();
+                        if (BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()))
+                            if (!ai->GetCarriedSpot(shape.X, shape.Y))
+                                ai->GetHazardSpot(shape.X, shape.Y);
+                        shape.Radius = spreadYd;
+                        spread.Shapes.push_back(shape);
+                    }
+                float const currentScore = BotHazard::ScoreSpotDepth(spread, query.BotX, query.BotY);
                 uint32 leastCandidates = 0;
                 std::vector<float> scores;
-                std::vector<BotHazard::EscapeSpot> const least = BotHazard::ChooseLeastBadSpots(relaxed, currentScore, leastCandidates, &scores);
+                std::vector<BotHazard::EscapeSpot> least = BotHazard::ChooseLeastBadSpots(spread, currentScore, leastCandidates, &scores);
+                // The spot already picked stays while it is within LEAST_BAD_GAIN of the best one (no flapping between
+                // two near-equal spots).
+                if (!least.empty() && _hazardLeastBadSource == candidate->Source->GetGUID())
+                {
+                    float const keptScore = BotHazard::ScoreSpotDepth(spread, _hazardLeastBadX, _hazardLeastBadY);
+                    if (keptScore <= scores.front() + BotHazard::LEAST_BAD_GAIN && keptScore < currentScore - BotHazard::LEAST_BAD_GAIN)
+                    {
+                        BotHazard::EscapeSpot kept = least.front();
+                        kept.X = _hazardLeastBadX;
+                        kept.Y = _hazardLeastBadY;
+                        kept.Travel = std::hypot(kept.X - query.BotX, kept.Y - query.BotY);
+                        least.insert(least.begin(), kept);
+                        scores.insert(scores.begin(), keptScore);
+                    }
+                }
                 uint32 leastQueries = 0;
                 for (size_t i = 0; i < least.size(); ++i)
                 {
@@ -6524,7 +6558,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                         _hazardLeastBadY = y;
                         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "least_bad").Str("source", BotHazard::GetSourceName(*candidate))
                             .UInt("spell_id", candidate->SpellId).UInt("reach_entry", candidate->ReachEntry).Real("radius", candidate->Radius)
-                            .Real("score_now", currentScore).Real("score_spot", scores[i]).UInt("shapes", uint32(relaxed.Shapes.size()))
+                            .Real("score_now", currentScore).Real("score_spot", scores[i]).UInt("shapes", uint32(spread.Shapes.size()))
                             .UInt("candidates", leastCandidates).UInt("better", uint32(least.size())).Real("spot_x", x).Real("spot_y", y)
                             .Real("travel_yd", spot.Travel).Real("victim_yd", chosenVictimYd).Emit();
                     }
@@ -7039,6 +7073,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         _carriedMoving = false;
         _carriedRefusedLogged = false;
         _carriedNarrow = false;
+        _carriedLeastBad = false;
     }
 
     BotHazard::CarriedQuery query;
@@ -7197,6 +7232,14 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             narrowed.Base.Shapes[baseShapes + i].Radius = memberShapes[i].Radius - (memberRadius - carried.Radius) - me->GetCombatReach();
     };
     bool keep = _carriedHasSpot && BotHazard::IsCarriedSpotSafe(query, _carriedX, _carriedY);
+    if (!keep && _carriedHasSpot && _carriedLeastBad)
+    {
+        // A least-bad drop is kept while no member stands inside the area at it.
+        keep = true;
+        for (BotHazard::EscapeShape const& shape : memberShapes)
+            if (std::hypot(_carriedX - shape.X, _carriedY - shape.Y) <= carried.Radius + 0.5f)
+                keep = false;
+    }
     if (!keep && _carriedHasSpot && _carriedNarrow && gatherReach)
     {
         BotHazard::CarriedQuery narrowed = query;
@@ -7246,10 +7289,78 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 z = spotZ;
                 chosen = spot.Kind == BotHazard::EscapeKind::Straight ? "gather" : (narrow ? "ring_area_only" : "ring");
                 _carriedNarrow = narrow;
+                _carriedLeastBad = false;
                 break;
             }
             if (chosen)
                 break;
+        }
+
+        // Item 1266: in a boss encounter a drop with no fully safe spot still goes to the spot with the most clearance:
+        // the fewest members inside the area (each member counts more than every other shape together), then the
+        // fewest other shapes (the earlier drops' reach, the effects), then the shallowest depth, the earlier drops'
+        // side as the tie-break; only a spot clearly better than where the bearer stands.
+        if (!chosen && InBossEncounter(me, me->GetVictim()))
+        {
+            size_t const memberEnd = baseShapes + memberShapes.size();
+            auto score = [&](float px, float py)
+            {
+                float total = 0.0f;
+                for (size_t i = 0; i < query.Base.Shapes.size(); ++i)
+                {
+                    BotHazard::EscapeShape const& shape = query.Base.Shapes[i];
+                    float const edge = shape.Radius + query.Base.Clearance;
+                    float const yd = std::hypot(px - shape.X, py - shape.Y);
+                    if (shape.Frontal || yd > edge)
+                        continue;
+                    bool const member = i >= baseShapes && i < memberEnd;
+                    total += (member ? 10000.0f : 100.0f) + (edge - yd);
+                }
+                if (query.HasSide)
+                    total += std::hypot(px - query.SideX, py - query.SideY) * 0.05f;
+                return total;
+            };
+            float const now = score(query.Base.BotX, query.Base.BotY);
+            std::vector<std::pair<float, std::pair<float, float>>> ranked;
+            for (float const radius : { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f, 18.0f, 21.0f, 24.0f })
+                for (uint32 i = 0; i < BotHazard::RING_ANGLES; ++i)
+                {
+                    float const angle = float(2.0 * M_PI) * float(i) / float(BotHazard::RING_ANGLES);
+                    float const px = query.Base.BotX + std::cos(angle) * radius;
+                    float const py = query.Base.BotY + std::sin(angle) * radius;
+                    ++candidates;
+                    if (query.MaxTravel > 0.0f && radius > query.MaxTravel)
+                        continue;
+                    if (query.HasAnchor && std::hypot(px - query.AnchorX, py - query.AnchorY) > query.AnchorRange)
+                        continue;
+                    if (query.Base.HasArena && std::hypot(px - query.Base.ArenaX, py - query.Base.ArenaY) > query.Base.ArenaRadius)
+                        continue;
+                    if (query.Base.HasVictim && std::hypot(px - query.Base.VictimX, py - query.Base.VictimY) > query.Base.HoldLimit)
+                        continue;
+                    if (float const value = score(px, py); value < now - BotHazard::LEAST_BAD_GAIN)
+                        ranked.push_back({ value + radius * 0.01f, { px, py } });
+                }
+            std::stable_sort(ranked.begin(), ranked.end(), [](auto const& left, auto const& right) { return left.first < right.first; });
+            uint32 queries = 0;
+            for (auto const& [value, spot] : ranked)
+            {
+                if (queries++ >= BOT_HAZARD_SPOT_QUERIES * 2)
+                    break;
+                float spotZ = 0.0f;
+                if (!EscapeSpotUsable(me, hold, spot.first, spot.second, spotZ))
+                    continue;
+                if (anchor && !anchor->IsWithinLOS(spot.first, spot.second, spotZ + 2.0f))
+                    continue;
+                x = spot.first;
+                y = spot.second;
+                z = spotZ;
+                chosen = "least_bad";
+                _carriedLeastBad = true;
+                BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried_least_bad").UInt("spell_id", carried.Row->TriggerSpellId)
+                    .Real("score_now", now).Real("score_spot", value).UInt("better", uint32(ranked.size())).Real("spot_x", x).Real("spot_y", y)
+                    .Real("nearest_member_yd", nearestMemberYd(x, y)).Emit();
+                break;
+            }
         }
 
         if (!chosen)
