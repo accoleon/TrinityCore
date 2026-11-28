@@ -261,6 +261,11 @@ namespace BotHazard
         float PrimaryX = 0.0f;
         float PrimaryY = 0.0f;
         std::vector<EscapeShape> Shapes;
+        // A boss encounter's arena (`bot_boss_arena`): no spot outside it.
+        bool HasArena = false;
+        float ArenaX = 0.0f;
+        float ArenaY = 0.0f;
+        float ArenaRadius = 0.0f;
     };
 
     struct EscapeSpot
@@ -385,8 +390,20 @@ namespace BotHazard
         float TargetReach = 0.0f;
     };
 
-    /// Read both tables (boot); logs the row counts.
+    /// `bot_boss_arena`: the floor a boss encounter is fought on (`HasCentre` false: the boss's home position).
+    struct BossArenaRow
+    {
+        uint32 Entry = 0;
+        float Radius = 0.0f;
+        bool HasCentre = false;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Z = 0.0f;
+    };
+
+    /// Read the creature tables and `bot_boss_arena` (boot); logs the row counts.
     void LoadCreatureRows();
+    BossArenaRow const* GetBossArena(uint32 entry);
     CreatureReachRow const* GetCreatureReach(uint32 entry);
     CreatureChargeRow const* GetCreatureCharge(uint32 entry);
     bool HasCreatureChargeRows();
@@ -415,6 +432,10 @@ namespace BotHazard
         float AnchorX = 0.0f;
         float AnchorY = 0.0f;
         float AnchorRange = 0.0f;
+        bool HasArena = false;          // a boss encounter's arena: the spot stays inside it
+        float ArenaX = 0.0f;
+        float ArenaY = 0.0f;
+        float ArenaRadius = 0.0f;
     };
 
     struct ChargeAssignment

@@ -4979,6 +4979,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // (within Bot.Dungeon.PartyGatherRadius of the tank) stands every member inside the fight's areas. Trash keeps
     // the item 1078 stand.
     bool const bossFight = InBossEncounter(me, target);
+    // ... and inside the boss's `bot_boss_arena` row when it has one.
+    float arenaX = 0.0f, arenaY = 0.0f, arenaRadius = 0.0f;
+    bool const hasArena = bossFight && ResolveBossArena(me, target, arenaX, arenaY, arenaRadius);
     float const bandMax = healerPosture ? healRange : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
     float const bandMin = bossFight ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
     float const spread = bossFight ? std::max(BotHazard::GetLargestAreaRadius() + 1.0f, BOT_BOSS_SPREAD_MIN_YD) : BOT_STOP_SPREAD_YD;
@@ -5003,7 +5006,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
                                 nearestMember = yd;
             BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "boss_stand_sample").Str("posture", healerPosture ? "healer" : "ranged")
                 .UInt("entry", target->GetEntry()).UInt("at_s", _bossSampleStage ? 30 : 0).Real("victim_yd", me->GetExactDist2d(target))
-                .Real("band_min", bandMin).Real("band_max", bandMax).Real("spread", spread).Real("nearest_member_yd", nearestMember).Emit();
+                .Real("band_min", bandMin).Real("band_max", bandMax).Real("spread", spread).Real("nearest_member_yd", nearestMember)
+                .Bool("arena", hasArena).Real("arena_yd", hasArena ? std::hypot(me->GetPositionX() - arenaX, me->GetPositionY() - arenaY) : 0.0f)
+                .Real("arena_radius", arenaRadius).Emit();
             ++_bossSampleStage;
         }
     }
@@ -5020,6 +5025,12 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             lostUnit = target;
             lost = "band";
             return "inside_band";
+        }
+        if (hasArena && std::hypot(x - arenaX, y - arenaY) > arenaRadius + (margin > 0.0f ? 0.0f : 1.0f))
+        {
+            lostUnit = target;
+            lost = "arena";
+            return "outside_arena";
         }
         for (Need const& need : needs)
         {
@@ -5053,7 +5064,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // The miss has to last (a mob running in, a member passing a pillar), and no walk starts during a cast or a
     // facing hold (a player's own movement breaks the cast).
     // Item 1266: a boss encounter's band or spread miss is a mechanic to meet - it does not wait for a cast.
-    bool const bossMiss = bossFight && (reason == std::string_view("inside_band") || reason == std::string_view("crowded"));
+    bool const bossMiss = bossFight && (reason == std::string_view("inside_band") || reason == std::string_view("crowded")
+        || reason == std::string_view("outside_arena"));
     if (getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS || now < _stand.NextPickMs
         || (!bossMiss && (_faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false))))
         return true;
@@ -6104,6 +6116,39 @@ bool BotAI::InBossEncounter(Player const* bot, Unit const* victim)
     return instance && instance->IsEncounterInProgress();
 }
 
+bool BotAI::ResolveBossArena(Player const* bot, Unit const* victim, float& x, float& y, float& radius)
+{
+    // The victim's row, else the row of what the party's tank fights (a healer holds no victim).
+    std::vector<Unit const*> bosses{ victim };
+    if (Group const* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource())
+                if (member->IsInMap(bot) && sBotLfgMgr->IsPartyTank(member))
+                    bosses.push_back(member->GetVictim());
+    for (Unit const* boss : bosses)
+    {
+        Creature const* const creature = boss ? boss->ToCreature() : nullptr;
+        if (!creature || !creature->IsAlive() || creature->GetMap() != bot->GetMap())
+            continue;
+        BotHazard::BossArenaRow const* const row = BotHazard::GetBossArena(creature->GetEntry());
+        if (!row || !InBossEncounter(bot, creature))
+            continue;
+        if (row->HasCentre)
+        {
+            x = row->X;
+            y = row->Y;
+        }
+        else
+        {
+            x = creature->GetHomePosition().GetPositionX();
+            y = creature->GetHomePosition().GetPositionY();
+        }
+        radius = row->Radius;
+        return true;
+    }
+    return false;
+}
+
 bool BotAI::CastHoldsInPlace(Player const* bot, SpellInfo const* spell)
 {
     if (!bot || !spell || bot->CanCastSpellWhileMoving(spell))
@@ -6189,6 +6234,25 @@ bool BotAI::UpdateCombatHazardAvoidance()
     query.BotX = me->GetPositionX();
     query.BotY = me->GetPositionY();
     VictimHold const hold = GetVictimHold(me);
+    // Item 1266: a boss encounter with a `bot_boss_arena` row keeps every spot (escape, carried drop) inside it.
+    query.HasArena = ResolveBossArena(me, hold.Has ? hold.Victim : nullptr, query.ArenaX, query.ArenaY, query.ArenaRadius);
+    // Every 5 s in an arena: where the member stands (the run's tally reads the spread and the centre distance).
+    if (query.HasArena && getMSTimeDiff(_arenaSampleMs, getMSTime()) >= 5000)
+    {
+        _arenaSampleMs = getMSTime();
+        float nearestMember = -1.0f;
+        if (Group* const group = me->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource())
+                    if (member != me && member->IsAlive() && member->IsInMap(me))
+                        if (float const yd = me->GetExactDist2d(member); nearestMember < 0.0f || yd < nearestMember)
+                            nearestMember = yd;
+        CombatPosture const posture = ResolveCombatPosture(me);
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "arena_sample")
+            .Str("role", sBotLfgMgr->IsPartyTank(me) ? "tank" : sBotRotationMgr->IsPartyHealer(me) ? "healer" : posture == CombatPosture::Melee ? "melee" : "ranged")
+            .Real("arena_yd", std::hypot(query.BotX - query.ArenaX, query.BotY - query.ArenaY)).Real("arena_radius", query.ArenaRadius)
+            .Real("nearest_member_yd", nearestMember).Real("victim_yd", hold.Has ? me->GetExactDist2d(hold.Victim) : -1.0f).Emit();
+    }
     if (hold.Has)
     {
         query.HasVictim = true;
@@ -6706,6 +6770,14 @@ bool BotAI::UpdateChargeBlock()
                         blocker.AnchorX = tank->GetPositionX();
                         blocker.AnchorY = tank->GetPositionY();
                         blocker.AnchorRange = std::max(sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f) - CHARGE_HEAL_RANGE_MARGIN, 5.0f);
+                    }
+                    float ax = 0.0f, ay = 0.0f, ar = 0.0f;
+                    if (ResolveBossArena(member, member->GetVictim(), ax, ay, ar))
+                    {
+                        blocker.HasArena = true;
+                        blocker.ArenaX = ax;
+                        blocker.ArenaY = ay;
+                        blocker.ArenaRadius = ar;
                     }
                     blockers.push_back(blocker);
                 }

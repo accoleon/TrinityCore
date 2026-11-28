@@ -502,6 +502,9 @@ public:
     /// Item 1266: whether \a bot fights a boss encounter: \a victim is a dungeon or world boss, or the instance has an
     /// encounter in progress.
     static bool InBossEncounter(Player const* bot, Unit const* victim);
+    /// Item 1266: the `bot_boss_arena` row of the boss \a bot fights (its victim's, else the party tank's victim's) in a
+    /// boss encounter: the centre (the row's, else the boss's home position) and radius.
+    static bool ResolveBossArena(Player const* bot, Unit const* victim, float& x, float& y, float& radius);
 private:
 
     /// Item 768: the raid target icons the in-instance assist reads. The ordered icon list of this bot's role
@@ -1119,6 +1122,7 @@ private:
     ObjectGuid _bossSampleVictim;                           // item 1266: boss_stand_sample lines
     uint32 _bossSampleStartMs = 0;
     uint32 _bossSampleStage = 0;
+    uint32 _arenaSampleMs = 0;                              // item 1266: arena_sample lines
     ObjectGuid _blockRunner;
     uint32 _blockEntry = 0;
     uint32 _blockTargetEntry = 0;
