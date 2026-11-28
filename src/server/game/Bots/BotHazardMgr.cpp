@@ -359,6 +359,7 @@ namespace
     /// `bot_hazard_spell_area`, by trigger spell: written once at boot (`LoadSpellAreas`), read by every map thread.
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_auraAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_castAreas;
+    float g_largestAreaRadius = 0.0f;
     /// `bot_hazard_creature_reach` / `bot_hazard_creature_charge`, by creature entry: written once at boot.
     std::unordered_map<uint32, BotHazard::CreatureReachRow> g_creatureReach;
     std::unordered_map<uint32, BotHazard::CreatureChargeRow> g_creatureCharge;
@@ -577,8 +578,17 @@ void BotHazard::LoadSpellAreas()
             ++count;
         } while (result->NextRow());
     }
-    TC_LOG_INFO("bots", "Bot hazards: loaded {} spell area rows (bot_hazard_spell_area)", count);
+    g_largestAreaRadius = 0.0f;
+    for (auto const* rows : { &g_auraAreas, &g_castAreas })
+        for (auto const& [spellId, row] : *rows)
+            g_largestAreaRadius = std::max(g_largestAreaRadius, GetAreaSpellRadius(row.AreaSpellId, nullptr));
+    TC_LOG_INFO("bots", "Bot hazards: loaded {} spell area rows (bot_hazard_spell_area), largest area radius {:.1f}", count, g_largestAreaRadius);
     BotEvent("Debug", "startup", "hazard_spell_area_load").By("framework").UInt("rows", count).Emit();
+}
+
+float BotHazard::GetLargestAreaRadius()
+{
+    return g_largestAreaRadius;
 }
 
 float BotHazard::GetAreaSpellRadius(uint32 areaSpellId, WorldObject const* caster)

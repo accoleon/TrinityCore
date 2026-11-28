@@ -66,6 +66,7 @@
 #include "StringFormat.h"
 #include "ThreatManager.h"
 #include "Timer.h"
+#include "InstanceScript.h"
 #include "TemporarySummon.h"
 #include <algorithm>
 #include <climits>
@@ -1112,6 +1113,9 @@ namespace
     constexpr float BOT_STOP_JITTER_MAX_YD = 1.0f;
     /// A candidate this close (2D) to another member or another member's claimed spot is drawn again.
     constexpr float BOT_STOP_SPREAD_YD = 0.3f;
+    // Item 1266: a boss encounter's ranged members and healer stand at least this far apart when no spell-area row
+    // names a wider area.
+    constexpr float BOT_BOSS_SPREAD_MIN_YD = 5.0f;
     /// The follower is at its stop within this (2D).
     constexpr float BOT_STOP_ARRIVED_YD = 0.8f;
     /// Walks that ended short of a stop without moving the bot before the stop is dropped, and dropped stops in a row
@@ -4969,6 +4973,41 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             needs.push_back({ healer, healRange, "healer" });
     }
 
+    // Item 1266: in a boss encounter the stand is a spot in the bot's own band of the target - Bot.Heal.Range for the
+    // healer, its casting reach for a damage dealer, no nearer than BOT_COMBAT_BAND_MIN of it - and apart from every
+    // other member by more than the largest spell-area row radius (else BOT_BOSS_SPREAD_MIN_YD): the pre-pull gather
+    // (within Bot.Dungeon.PartyGatherRadius of the tank) stands every member inside the fight's areas. Trash keeps
+    // the item 1078 stand.
+    bool const bossFight = InBossEncounter(me, target);
+    float const bandMax = healerPosture ? healRange : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+    float const bandMin = bossFight ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
+    float const spread = bossFight ? std::max(BotHazard::GetLargestAreaRadius() + 1.0f, BOT_BOSS_SPREAD_MIN_YD) : BOT_STOP_SPREAD_YD;
+    // Item 1266: the stand's distance to a boss at its first tick on it and 30 s later (the run's tally reads both).
+    if (bossFight)
+    {
+        if (_bossSampleVictim != target->GetGUID())
+        {
+            _bossSampleVictim = target->GetGUID();
+            _bossSampleStartMs = now;
+            _bossSampleStage = 0;
+        }
+        uint32 const since = getMSTimeDiff(_bossSampleStartMs, now);
+        if (_bossSampleStage == 0 || (_bossSampleStage == 1 && since >= 30000))
+        {
+            float nearestMember = -1.0f;
+            if (Group* const group = me->GetGroup())
+                for (GroupReference const& reference : group->GetMembers())
+                    if (Player* const member = reference.GetSource())
+                        if (member != me && member->IsAlive() && member->IsInMap(me))
+                            if (float const yd = me->GetExactDist2d(member); nearestMember < 0.0f || yd < nearestMember)
+                                nearestMember = yd;
+            BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "boss_stand_sample").Str("posture", healerPosture ? "healer" : "ranged")
+                .UInt("entry", target->GetEntry()).UInt("at_s", _bossSampleStage ? 30 : 0).Real("victim_yd", me->GetExactDist2d(target))
+                .Real("band_min", bandMin).Real("band_max", bandMax).Real("spread", spread).Real("nearest_member_yd", nearestMember).Emit();
+            ++_bossSampleStage;
+        }
+    }
+
     BotSpotPicker picker(me);
     Unit* lostUnit = nullptr;
     char const* lost = "";
@@ -4976,6 +5015,12 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // \a margin is taken off every range (a candidate point keeps it, so a step of the unit does not undo the move).
     auto misses = [&](float x, float y, float z, float margin) -> char const*
     {
+        if (bandMin > 0.0f && target->GetExactDist2d(x, y) < bandMin - (margin > 0.0f ? 0.0f : 1.0f))
+        {
+            lostUnit = target;
+            lost = "band";
+            return "inside_band";
+        }
         for (Need const& need : needs)
         {
             char const* miss = need.U->GetExactDist(x, y, z) > need.Range - margin ? "out_of_range"
@@ -4992,7 +5037,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 
     char const* reason = misses(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), 0.0f);
     // Item 1234: a stand on another member (the higher guid of two moves) or on another member's picked spot is a miss.
-    if (!reason && SpotCrowded(me, me->GetPositionX(), me->GetPositionY(), BOT_STOP_SPREAD_YD, true))
+    if (!reason && SpotCrowded(me, me->GetPositionX(), me->GetPositionY(), spread, true))
     {
         reason = "crowded";
         lost = "crowded";
@@ -5007,8 +5052,10 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         _stand.MissSinceMs = now;
     // The miss has to last (a mob running in, a member passing a pillar), and no walk starts during a cast or a
     // facing hold (a player's own movement breaks the cast).
+    // Item 1266: a boss encounter's band or spread miss is a mechanic to meet - it does not wait for a cast.
+    bool const bossMiss = bossFight && (reason == std::string_view("inside_band") || reason == std::string_view("crowded"));
     if (getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS || now < _stand.NextPickMs
-        || _faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false))
+        || (!bossMiss && (_faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false))))
         return true;
     Unit* const lostNow = lostUnit;
     char const* const lostName = lost;
@@ -5073,7 +5120,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     {
         ++considered;
         // Item 1234: not on another member nor on the spot another member picked.
-        if (SpotCrowded(me, x, y, BOT_STOP_SPREAD_YD))
+        if (SpotCrowded(me, x, y, spread))
         {
             ++crowdedRejected;
             return;
@@ -5134,6 +5181,9 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     // round the tank at `Bot.Heal.SpotDistance` (the healer), and the walk towards the unit it lost and the tank.
     for (float radius : { 4.0f, 8.0f, 12.0f })
         ring(me, radius, "near");
+    if (bossFight)
+        for (float const fraction : { 0.3f, 0.7f })
+            ring(target, bandMin + (bandMax - bandMin) * fraction, "boss_band");
     if (!healerPosture)
     {
         for (float radius = spellRange - BOT_ENGAGE_RANGE_MARGIN; radius >= 8.0f; radius -= 6.0f)
@@ -5214,7 +5264,8 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
 
     char const* const what = healerPosture ? (picked ? "healer_spot" : "healer_spot_none") : (picked ? "dps_spot" : "dps_spot_none");
     BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", what).Str("posture", healerPosture ? "healer" : "ranged")
-        .Str("rule", "stand").Str("reason", reason).Str("lost", lostName)
+        .Str("rule", "stand").Str("reason", reason).Str("lost", lostName).Bool("boss", bossFight).Real("band_min", bandMin)
+        .Real("spread", spread)
         .Str("lost_unit", lostNow ? lostNow->GetName() : std::string("none"))
         .Str("victim", target->GetName()).Real("victim_yd", picked ? target->GetExactDist(pick.X, pick.Y, pick.Z) : me->GetExactDist(target))
         .Real("victim_x", target->GetPositionX()).Real("victim_y", target->GetPositionY())
@@ -5246,6 +5297,17 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     _stand.NextPickMs = now + BOT_HEALER_SPOT_REPICK_MS;
     _stand.MissSinceMs = 0;
     ClaimSpot(pick.X, pick.Y);
+    // Item 1266: the hazard rule's cast cut (cancel unless 500 ms or less is left) for a boss encounter's band walk.
+    if (bossMiss && me->IsMovementPreventedByCasting())
+        for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        {
+            Spell* const spell = me->GetCurrentSpell(slot);
+            if (!spell || me->CanCastSpellWhileMoving(spell->GetSpellInfo()) || spell->GetTimer() <= 500)
+                continue;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cancel_cast").UInt("spell", spell->GetSpellInfo()->Id)
+                .UInt("left_ms", uint32(std::max(spell->GetTimer(), 0))).Str("source", "boss_band").Emit();
+            me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
+        }
     motion->MovePoint(0, pick.X, pick.Y, pick.Z);
     _stand.Move = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
     return true;
@@ -6033,6 +6095,15 @@ namespace
     }
 }
 
+bool BotAI::InBossEncounter(Player const* bot, Unit const* victim)
+{
+    if (Creature const* const creature = victim ? victim->ToCreature() : nullptr)
+        if (creature->IsDungeonBoss() || creature->IsWorldBoss())
+            return true;
+    InstanceScript const* const instance = bot->GetInstanceScript();
+    return instance && instance->IsEncounterInProgress();
+}
+
 bool BotAI::CastHoldsInPlace(Player const* bot, SpellInfo const* spell)
 {
     if (!bot || !spell || bot->CanCastSpellWhileMoving(spell))
@@ -6056,6 +6127,30 @@ bool BotAI::UpdateCombatHazardAvoidance()
         return false;
 
     std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+
+    // Item 1266: one line per reach-row creature each time this bot starts seeing it as a hazard (first seen, or seen
+    // again after a gap - a charge - or casting where it was not), so the log shows every member sees each one.
+    {
+        uint32 const seenNow = getMSTime();
+        for (BotHazard::Hazard const& hazard : hazards)
+        {
+            if (!hazard.ReachEntry || !hazard.Source)
+                continue;
+            Creature const* const creature = hazard.Source->ToCreature();
+            Spell const* const cast = creature ? creature->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr;
+            uint32 const castId = cast ? cast->GetSpellInfo()->Id : 0;
+            ReachSeen& seen = _reachSeen[hazard.Source->GetGUID()];
+            if (!seen.LastMs || getMSTimeDiff(seen.LastMs, seenNow) > 1000 || seen.CastId != castId)
+                BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "reach_seen").UInt("entry", hazard.ReachEntry)
+                    .Str("source_guid", hazard.Source->GetGUID().ToString()).Real("radius", hazard.Radius)
+                    .UInt("casting", castId).Bool("first", !seen.LastMs).Real("yd", me->GetExactDist2d(hazard.Source))
+                    .Bool("friendly", creature && creature->IsFriendlyTo(me)).Emit();
+            seen.LastMs = seenNow;
+            seen.CastId = castId;
+        }
+        if (_reachSeen.size() > 64)
+            std::erase_if(_reachSeen, [seenNow](auto const& entry) { return getMSTimeDiff(entry.second.LastMs, seenNow) > 60000; });
+    }
 
     // This tick's candidates: the hazards `Worst` can rank, plus - while a
     // manoeuvre is already under way - the one it is leaving, whose own cause ends
@@ -6182,6 +6277,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     float chosenVictimYd = 0.0f;
     bool chosenKeepsPosture = true;
     bool chosenHoldRelaxed = false;
+    bool const bossFight = hold.Has && InBossEncounter(me, hold.Victim);
     GuidSet refusedNow;
 
     while (!candidates.empty())
@@ -6275,11 +6371,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
             break;
         }
 
-        // Item 1266: a hazard a data row names (a creature reach row, a spell-area cast row) is a mechanic the fight
-        // expects the bot to walk out of, not one it fights inside of: when no spot keeps the victim hold, a ranged
-        // bot (or a healer) may go out to its own casting reach of the victim, and a melee bot - the tank included,
-        // whose victim follows it - may leave melee. Every other hazard keeps the hold.
-        if (candidate->IsDataRow() && hold.Has)
+        // Item 1266: a hazard a data row names (a creature reach row, a spell-area cast row), and every hazard during a
+        // boss encounter (`InBossEncounter`), is a mechanic the fight expects the bot to walk out of, not one it fights
+        // inside of: when no spot keeps the victim hold, a ranged bot (or a healer) may go out to its own casting reach
+        // of the victim, and a melee bot - the tank included, whose victim follows it - may leave melee. Any other
+        // hazard keeps the item 195 hold.
+        if ((candidate->IsDataRow() || bossFight) && hold.Has)
         {
             CombatPosture const posture = ResolveCombatPosture(me);
             BotHazard::EscapeQuery relaxed = query;
