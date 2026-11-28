@@ -1,0 +1,37 @@
+== Party-0-000000000002
+  link=none adds 8 by kind {'still': 4, 'patrol': 4}; patrol+wander 4
+  planned head joins a patrol_first swap: 0 (swaps 1)
+  link=none adds in engaged pulls: 0 {}
+  patrol_first 1; patrol_first_refused 8 {'pack_linked': 4, 'covered': 3, 'spot_not_clear': 1}
+  patrol_wait {'begin': 6, 'first': 1, 'gone': 4, 'in_pack': 2, 'gave_up': 1}; ended waits with wait_ms>0: n 6 median 4519.5 max 30307
+  wanderers planned in (in_pack) 2, killed by the party in this run 2
+== Party-0-000000000003
+  link=none adds 6 by kind {'patrol': 1, 'wander': 2, 'still': 3}; patrol+wander 3
+  planned head joins a patrol_first swap: 0 (swaps 1)
+  link=none adds in engaged pulls: 4 {'wander': 2, 'still': 2}
+  patrol_first 1; patrol_first_refused 19 {'pack_linked': 12, 'covered': 5, 'spot_not_clear': 1, 'walk_not_clear': 1}
+  patrol_wait {'begin': 15, 'gone': 10, 'in_pack': 4, 'first': 1, 'gave_up': 1}; ended waits with wait_ms>0: n 12 median 3267.5 max 30156
+  wanderers planned in (in_pack) 4, killed by the party in this run 4
+== Party-0-000000000004
+  link=none adds 11 by kind {'still': 6, 'wander': 1, 'patrol': 4}; patrol+wander 5
+  planned head joins a patrol_first swap: 0 (swaps 0)
+  link=none adds in engaged pulls: 0 {}
+  patrol_first 0; patrol_first_refused 14 {'pack_linked': 12, 'covered': 1, 'spot_not_clear': 1}
+  patrol_wait {'begin': 12, 'gone': 9, 'in_pack': 4, 'away': 1, 'gave_up': 1}; ended waits with wait_ms>0: n 11 median 3980 max 30304
+  wanderers planned in (in_pack) 4, killed by the party in this run 4
+== Party-0-000000000005
+  link=none adds 5 by kind {'patrol': 2, 'wander': 1, 'still': 2}; patrol+wander 3
+  planned head joins a patrol_first swap: 0 (swaps 0)
+  link=none adds in engaged pulls: 0 {}
+  patrol_first 0; patrol_first_refused 12 {'pack_linked': 10, 'covered': 2}
+  patrol_wait {'begin': 7, 'gone': 6, 'in_pack': 5, 'gave_up': 1}; ended waits with wait_ms>0: n 7 median 5538 max 30316
+  wanderers planned in (in_pack) 5, killed by the party in this run 5
+== Party-0-000000000006
+  link=none adds 8 by kind {'patrol': 6, 'still': 2}; patrol+wander 6
+  planned head joins a patrol_first swap: 0 (swaps 0)
+  link=none adds in engaged pulls: 1 {'patrol': 1}
+  patrol_first 0; patrol_first_refused 10 {'pack_linked': 4, 'covered': 3, 'spot_not_clear': 2, 'walk_not_clear': 1}
+  patrol_wait {'begin': 9, 'in_pack': 1, 'gone': 3, 'away': 1, 'gave_up': 1}; ended waits with wait_ms>0: n 5 median 3513 max 30297
+  wanderers planned in (in_pack) 1, killed by the party in this run 1
+== pooled {'adds': 38, 'patrol': 17, 'wander': 4, 'still': 17, 'head_join': 0, 'engaged_adds': 5, 'patrol_first': 2, 'refused': 63, 'in_pack': 16, 'wait_begin': 49, 'wait_first': 2, 'wait_gone': 32, 'wait_in_pack': 16, 'wait_gave_up': 5, 'wait_away': 2}
+   patrol+wander link=none adds 21 ; waits ended with wait_ms>0: n 41 median 4468 max 30316
