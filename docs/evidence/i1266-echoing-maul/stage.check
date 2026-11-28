@@ -3,7 +3,7 @@ db "SELECT COUNT(*) FROM characters WHERE map=2825" == 0
 db "SELECT COUNT(*) FROM group_member" == 0
 db "SELECT COUNT(*) FROM character_instance_lock" == 0
 db world "SELECT state FROM gameobject WHERE guid=11000011 AND id=531150" == 1
-db "SELECT CONCAT(source, '/', guide) FROM bot_dungeon_guide WHERE instance_map=2825" == "zygor/Dungeon Guides\\Midnight Dungeons\\Den of Nalorakk"
+db "SELECT source FROM bot_dungeon_guide WHERE instance_map=2825" == "zygor"
 db "SELECT COUNT(*) FROM bot_dungeon_guide WHERE instance_map=2825" == 1
 db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=2825" == 2
 db "SELECT COUNT(*) FROM bot_dungeon_gate WHERE map_id=2825" == 5

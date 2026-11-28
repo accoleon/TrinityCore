@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM updates WHERE name IN ('2026_11_28_01_characters_bot_hazard_spell_area.sql','2026_11_14_02_characters_bot_boss_event_cast.sql') AND state='RELEASED'" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_28_01_world_den_of_nalorakk_echoing_maul_marks.sql'" == 1
+db "SELECT COUNT(*) FROM bot_hazard_spell_area WHERE (trigger_spell_id=1242869 AND trigger_kind='aura' AND area_spell_id=1242887) OR (trigger_spell_id=1242976 AND trigger_kind='cast' AND area_spell_id=1242887)" == 2
+db "SELECT COUNT(*) FROM bot_boss_event_cast WHERE script_name='boss_nalorakk_loa_of_war' AND spell_id=1242860 AND target_kind='victim'" == 1
