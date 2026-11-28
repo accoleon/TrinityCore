@@ -1085,9 +1085,17 @@ class spell_pal_divine_storm : public SpellScript
         }
     }
 
+    void LogHit() const
+    {
+        bool const empowered = std::any_cast<EmpyreanLegacyDivineStormData>(&GetSpell()->m_customArg) != nullptr;
+        TC_LOG_DEBUG("spells.paladin", "Divine Storm 53385 hit: caster {} target {} damage {} empyrean_legacy {}", GetCaster()->GetName(),
+            GetHitUnit()->GetGUID().ToString(), GetHitDamage(), empowered ? 1 : 0);
+    }
+
     void Register() override
     {
         OnCast += SpellCastFn(spell_pal_divine_storm::HandleOnCast);
+        AfterHit += SpellHitFn(spell_pal_divine_storm::LogHit);
         CalcDamage += SpellCalcDamageFn(spell_pal_divine_storm::HandleDamage);
     }
 };
