@@ -210,6 +210,8 @@ void BotMgr::Initialize()
     sBotHealPredict->LoadBossEvents();
     // Item 1266: the auras and casts that end in an area spell at a known centre (bot_hazard_spell_area).
     BotHazard::LoadSpellAreas();
+    // Item 1266: the creatures kept away from and stood in the way of (bot_hazard_creature_reach / _charge).
+    BotHazard::LoadCreatureRows();
     // Item 1033: the party enemy ability timeline keys.
     sBotTimeline->Load();
     sBotFightMgr->ReloadConfig();

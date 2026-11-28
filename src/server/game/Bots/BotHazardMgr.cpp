@@ -35,6 +35,7 @@
 #include "GameTime.h"
 #include "Group.h"
 #include "Map.h"
+#include "MoveSpline.h"
 #include "Util.h"
 #include <algorithm>
 #include <atomic>
@@ -358,6 +359,189 @@ namespace
     /// `bot_hazard_spell_area`, by trigger spell: written once at boot (`LoadSpellAreas`), read by every map thread.
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_auraAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_castAreas;
+    /// `bot_hazard_creature_reach` / `bot_hazard_creature_charge`, by creature entry: written once at boot.
+    std::unordered_map<uint32, BotHazard::CreatureReachRow> g_creatureReach;
+    std::unordered_map<uint32, BotHazard::CreatureChargeRow> g_creatureCharge;
+}
+
+void BotHazard::LoadCreatureRows()
+{
+    g_creatureReach.clear();
+    g_creatureCharge.clear();
+    if (QueryResult result = CharacterDatabase.Query("SELECT entry, reach, still_only FROM bot_hazard_creature_reach"))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            CreatureReachRow row;
+            row.Entry = fields[0].GetUInt32();
+            row.Reach = fields[1].GetFloat();
+            row.StillOnly = fields[2].GetUInt8() != 0;
+            if (row.Reach <= 0.0f)
+            {
+                TC_LOG_ERROR("bots", "bot_hazard_creature_reach: entry {} has reach {}, row skipped", row.Entry, row.Reach);
+                continue;
+            }
+            g_creatureReach[row.Entry] = row;
+        } while (result->NextRow());
+    }
+    if (QueryResult result = CharacterDatabase.Query("SELECT entry, target_entry, summoner_aura_id, intercept_range, target_reach FROM bot_hazard_creature_charge"))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            CreatureChargeRow row;
+            row.Entry = fields[0].GetUInt32();
+            row.TargetEntry = fields[1].GetUInt32();
+            row.SummonerAuraId = fields[2].GetUInt32();
+            row.InterceptRange = fields[3].GetFloat();
+            row.TargetReach = fields[4].GetFloat();
+            if (row.SummonerAuraId && !sSpellMgr->GetSpellInfo(row.SummonerAuraId, DIFFICULTY_NONE))
+            {
+                TC_LOG_ERROR("bots", "bot_hazard_creature_charge: entry {} names aura {} which does not exist, row skipped", row.Entry, row.SummonerAuraId);
+                continue;
+            }
+            g_creatureCharge[row.Entry] = row;
+        } while (result->NextRow());
+    }
+    TC_LOG_INFO("bots", "Bot hazards: loaded {} creature reach rows, {} creature charge rows", uint32(g_creatureReach.size()), uint32(g_creatureCharge.size()));
+    BotEvent("Debug", "startup", "hazard_creature_load").By("framework").UInt("reach_rows", uint32(g_creatureReach.size()))
+        .UInt("charge_rows", uint32(g_creatureCharge.size())).Emit();
+}
+
+BotHazard::CreatureReachRow const* BotHazard::GetCreatureReach(uint32 entry)
+{
+    auto const row = g_creatureReach.find(entry);
+    return row == g_creatureReach.end() ? nullptr : &row->second;
+}
+
+BotHazard::CreatureChargeRow const* BotHazard::GetCreatureCharge(uint32 entry)
+{
+    auto const row = g_creatureCharge.find(entry);
+    return row == g_creatureCharge.end() ? nullptr : &row->second;
+}
+
+bool BotHazard::HasCreatureChargeRows()
+{
+    return !g_creatureCharge.empty();
+}
+
+std::vector<uint32> BotHazard::GetCreatureChargeEntries()
+{
+    std::vector<uint32> entries;
+    for (auto const& [entry, row] : g_creatureCharge)
+        entries.push_back(entry);
+    return entries;
+}
+
+std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeBlocks(std::vector<ChargeRunner> const& runners, std::vector<ChargeBlocker> const& blockers)
+{
+    // The blocker's first steps (the order reaching it, the path starting) and how far ahead of the runner it must
+    // stand on the spot.
+    constexpr float REACTION_SEC = 0.4f;
+    constexpr float AHEAD_SEC = 0.3f;
+    constexpr float PATH_STEP_YD = 1.5f;
+    // The spot stays this far short of where the runner would stop at the target.
+    constexpr float TARGET_SHORT_YD = 1.0f;
+
+    struct Best
+    {
+        bool Found = false;
+        bool Feasible = false;
+        ChargeAssignment Pick;
+    };
+
+    auto best = [&](ChargeRunner const& runner, ChargeBlocker const& blocker)
+    {
+        Best out;
+        float const dx = runner.TargetX - runner.X;
+        float const dy = runner.TargetY - runner.Y;
+        float const length = std::hypot(dx, dy);
+        float const end = length - runner.Row->TargetReach - TARGET_SHORT_YD;
+        if (length < 0.1f || end <= 0.0f || runner.Speed <= 0.0f || blocker.Speed <= 0.0f)
+            return out;
+
+        float const ux = dx / length;
+        float const uy = dy / length;
+        float bestScore = std::numeric_limits<float>::max();
+        float lateScore = std::numeric_limits<float>::max();
+        for (float s = 0.0f;; s = std::min(s + PATH_STEP_YD, end))
+        {
+            float const x = runner.X + ux * s;
+            float const y = runner.Y + uy * s;
+            if (!blocker.HasAnchor || std::hypot(x - blocker.AnchorX, y - blocker.AnchorY) <= blocker.AnchorRange)
+            {
+                // The runner stops once it is within its intercept range of the blocker: it is caught that much
+                // before it reaches the spot.
+                float const runnerSec = std::max(s - runner.Row->InterceptRange, 0.0f) / runner.Speed;
+                float const blockerSec = std::hypot(x - blocker.X, y - blocker.Y) / blocker.Speed + REACTION_SEC;
+                bool const feasible = blockerSec + AHEAD_SEC <= runnerSec
+                    || std::hypot(x - blocker.X, y - blocker.Y) <= runner.Row->InterceptRange + runner.Reach - 1.0f;
+                if (feasible && blockerSec < bestScore)
+                {
+                    bestScore = blockerSec;
+                    out.Found = out.Feasible = true;
+                    out.Pick = { blocker.Guid, runner.Guid, 0, x, y, blockerSec, runnerSec, length - s, false };
+                }
+                else if (!out.Feasible && blockerSec - runnerSec < lateScore)
+                {
+                    lateScore = blockerSec - runnerSec;
+                    out.Found = true;
+                    out.Pick = { blocker.Guid, runner.Guid, 0, x, y, blockerSec, runnerSec, length - s, true };
+                }
+            }
+            if (s >= end)
+                break;
+        }
+        return out;
+    };
+
+    // Nearest its target first.
+    std::vector<uint32> order(runners.size());
+    for (uint32 i = 0; i < order.size(); ++i)
+        order[i] = i;
+    auto arrival = [&runners](uint32 i)
+    {
+        ChargeRunner const& runner = runners[i];
+        return std::max(std::hypot(runner.TargetX - runner.X, runner.TargetY - runner.Y) - runner.Row->TargetReach, 0.0f)
+            / std::max(runner.Speed, 0.1f);
+    };
+    std::stable_sort(order.begin(), order.end(), [&](uint32 left, uint32 right) { return arrival(left) < arrival(right); });
+
+    std::vector<ChargeAssignment> plan;
+    std::vector<bool> taken(blockers.size(), false);
+    std::vector<bool> covered(runners.size(), false);
+    for (bool const latePass : { false, true })
+        for (uint32 const index : order)
+        {
+            if (covered[index])
+                continue;
+            int32 chosen = -1;
+            Best pick;
+            for (uint32 b = 0; b < blockers.size(); ++b)
+            {
+                if (taken[b])
+                    continue;
+                Best const candidate = best(runners[index], blockers[b]);
+                if (!candidate.Found || (!latePass && !candidate.Feasible))
+                    continue;
+                bool const better = chosen < 0
+                    || (latePass ? candidate.Pick.BlockerSec - candidate.Pick.RunnerSec < pick.Pick.BlockerSec - pick.Pick.RunnerSec
+                                 : candidate.Pick.BlockerSec < pick.Pick.BlockerSec);
+                if (better)
+                {
+                    chosen = int32(b);
+                    pick = candidate;
+                }
+            }
+            if (chosen < 0)
+                continue;
+            taken[chosen] = true;
+            covered[index] = true;
+            pick.Pick.RunnerIndex = index;
+            plan.push_back(pick.Pick);
+        }
+    return plan;
 }
 
 void BotHazard::LoadSpellAreas()
@@ -458,7 +642,9 @@ BotHazard::EscapeChoice BotHazard::ChooseCarriedSpot(CarriedQuery const& query)
         spot.Travel = std::hypot(x - query.Base.BotX, y - query.Base.BotY);
         spot.VictimYd = query.Base.HasVictim ? std::hypot(x - query.Base.VictimX, y - query.Base.VictimY) : 0.0f;
         float key = spot.Travel;
-        if (!query.Gather.empty())
+        if (query.HasAway)
+            key -= std::hypot(x - query.AwayX, y - query.AwayY);
+        else if (!query.Gather.empty())
         {
             float nearest = std::numeric_limits<float>::max();
             for (auto const& [gx, gy] : query.Gather)
@@ -508,6 +694,7 @@ namespace
         float Radius = 0.0f;
         uint32 SpellId = 0;             // a spell-area cast row: the area spell
         uint32 TriggerSpellId = 0;      // ... and the cast in progress
+        uint32 ReachEntry = 0;          // a creature reach row
     };
 
     /// A creature casting a front-arc spell right now; whether it is hostile to a bot and in reach of it is
@@ -601,6 +788,13 @@ namespace
                         scan.Creatures.push_back({ creature, BotHazard::GetAreaSpellRadius(row->second.AreaSpellId, creature),
                             row->second.AreaSpellId, row->second.TriggerSpellId });
 
+            // A creature that strikes the nearest player within its reach (a `bot_hazard_creature_reach` row): a
+            // ground effect of that radius centred on it (while it stands still, for a still_only row).
+            if (!g_creatureReach.empty())
+                if (auto const row = g_creatureReach.find(creature->GetEntry()); row != g_creatureReach.end())
+                    if (!row->second.StillOnly || creature->movespline->Finalized())
+                        scan.Creatures.push_back({ creature, row->second.Reach, 0, 0, row->second.Entry });
+
             float coneRadius = 0.0f;
             float halfAngle = 0.0f;
             if (!BotHazard::GetUnitConeGeometry(creature, coneRadius, halfAngle))
@@ -644,6 +838,7 @@ namespace
             {
                 BotHazard::Hazard hazard{ creature.Source, creature.Radius, false, 0.0f, 0.0f, creature.SpellId };
                 hazard.TriggerSpellId = creature.TriggerSpellId;
+                hazard.ReachEntry = creature.ReachEntry;
                 hazards.push_back(hazard);
             }
 
@@ -988,7 +1183,8 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
                 radii.push_back(query.PreferMin + (query.HoldLimit - query.PreferMin) * fraction);
     }
     else
-        radii = { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f };
+        // Out to 21 yd: a creature reach row is a 10 yd reach plus both combat reaches and the clearance.
+        radii = { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f, 18.0f, 21.0f };
 
     for (float const radius : radii)
         for (uint32 i = 0; i < RING_ANGLES; ++i)
