@@ -1822,7 +1822,7 @@ class spell_warr_second_wind_458245 : public AuraScript
             return;
 
         float threshold = float(thresholdEffect->GetAmount());
-        float healthPct = GetTarget()->GetHealthPct();
+        float healthPct = GetUnitOwner()->GetHealthPct();
         if (threshold <= 0.0f || healthPct >= threshold)
         {
             aurEff->SetAmount(0);
