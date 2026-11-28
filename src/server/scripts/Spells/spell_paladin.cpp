@@ -4199,8 +4199,8 @@ class spell_pal_light_of_the_titans_hot : public AuraScript
 {
     void HandleTick(AuraEffect const* aurEff)
     {
-        TC_LOG_DEBUG("spells.paladin", "Light of the Titans: tick {} on {} amount {}", aurEff->GetTickNumber(),
-            GetTarget()->GetName(), aurEff->GetAmount());
+        TC_LOG_DEBUG("spells.paladin", "Light of the Titans: tick {} on {} amount {}", aurEff->GetTickNumber(), GetTarget()->GetName(),
+            aurEff->GetAmount());
     }
 
     void Register() override
