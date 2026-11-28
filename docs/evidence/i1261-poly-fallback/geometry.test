@@ -1,0 +1,26 @@
+# geometry at the four points of item 1261, GM flying so the position holds the query z
+type .gm fly on
+type .go xyz 4924.8 -4857.6 -42.4 2825
+sleep 3
+type .gps
+type .mmap loc
+sleep 1
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=n-13,n-9 do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
+type .go xyz 4930.1 -4854.4 -34 2825
+sleep 3
+type .gps
+type .mmap loc
+sleep 1
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=n-13,n-9 do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
+type .go xyz 5013.9 -4842.8 -23.4 2825
+sleep 3
+type .gps
+type .mmap loc
+sleep 1
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=n-13,n-9 do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
+type .go xyz 5007 -4846 -23.4 2825
+sleep 3
+type .gps
+type .mmap loc
+sleep 1
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=n-13,n-9 do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'

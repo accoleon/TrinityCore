@@ -1,0 +1,31 @@
+# vmap floor and 5-yd navmesh poly at the Grizzled Warbringer spawns and the walkway
+type .go xyz 4934.54 -4851.01 -32.68 2825
+sleep 3
+type .gps
+type .mmap loc
+sleep 1
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=n-13,n do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
+type .go xyz 4930.26 -4860.06 -33.93 2825
+sleep 3
+type .gps
+type .mmap loc
+sleep 1
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=n-13,n do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
+type .go xyz 4939.99 -4854.52 -32.74 2825
+sleep 3
+type .gps
+type .mmap loc
+sleep 1
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=n-13,n do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
+type .go xyz 4927.5 -4856 -38 2825
+sleep 3
+type .gps
+type .mmap loc
+sleep 1
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=n-13,n do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
+type .go xyz 4920 -4858 -46 2825
+sleep 3
+type .gps
+type .mmap loc
+sleep 1
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=n-13,n do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
