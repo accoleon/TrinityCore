@@ -20,10 +20,12 @@
 #include "Creature.h"
 #include "CreatureAI.h"
 #include "G3DPosition.hpp"
+#include "Log.h"
 #include "MotionMaster.h"
 #include "MoveSpline.h"
 #include "MoveSplineInit.h"
 #include "PathGenerator.h"
+#include "StringFormat.h"
 #include "Unit.h"
 
 static bool HasLostTarget(Unit* owner, Unit* target)
@@ -236,6 +238,25 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 owner->UpdateAllowedPositionZ(x, y, z);
 
             bool success = _path->CalculatePath(x, y, z, owner->CanFly());
+            // Item 1261 trace: a chase whose destination or path drops more than 8 yd below the mover.
+            {
+                float const ownerZ = owner->GetPositionZ();
+                float minZ = z;
+                for (G3D::Vector3 const& p : _path->GetPath())
+                    minZ = std::min(minZ, p.z);
+                if (minZ < ownerZ - 8.0f)
+                {
+                    std::string pts;
+                    for (G3D::Vector3 const& p : _path->GetPath())
+                        pts += Trinity::StringFormat("({:.1f},{:.1f},{:.1f})", p.x, p.y, p.z);
+                    float tx, ty, tz;
+                    target->GetPosition(tx, ty, tz);
+                    TC_LOG_INFO("mmaps.chasedrop", "ChaseDrop mover={} ({}) at ({:.1f},{:.1f},{:.1f}) target={} at ({:.1f},{:.1f},{:.1f}) toward={} angle={} dest=({:.1f},{:.1f},{:.1f}) ok={} type={} pts={} {}",
+                        owner->GetName(), owner->GetGUID().ToString(), owner->GetPositionX(), owner->GetPositionY(), ownerZ,
+                        target->GetName(), tx, ty, tz, moveToward ? 1 : 0, angle ? 1 : 0, x, y, z, success ? 1 : 0,
+                        uint32(_path->GetPathType()), pts, _path->DescribePolyDiag());
+                }
+            }
             // Item 1160: a closed door cut the path (PathGenerator::CutAtClosedDoor): INCOMPLETE walks up to the door,
             // NOPATH (standing at it) is the cannot-reach below, as against a wall. A creature's cut is a row on the bot it chases.
             if (success && cOwner && _path->GetDoorCut().Cut)
