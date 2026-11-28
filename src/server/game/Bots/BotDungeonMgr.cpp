@@ -999,8 +999,11 @@ namespace
     /// the hold spot and the patrol gate count every path.
     constexpr float BOT_DUNGEON_ROAM_NEAR_YD = 12.0f;
     /// Item 1249: a member's move counts a waypoint patrol only when `PatrolCourseOf`'s walk brings it into reach of
-    /// the point within this (a patrol whose walk cannot be estimated counts as before).
-    constexpr uint32 BOT_DUNGEON_ROAM_NEAR_MS = 10000;
+    /// the point within the expected rest of the fight (a patrol whose walk cannot be estimated counts as before):
+    /// `..._PER_PACK_MS` per living creature of the pulled pack, clamped to `..._MIN_MS` .. `..._MAX_MS`.
+    constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_PER_PACK_MS = 5000;
+    constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_MIN_MS = 10000;
+    constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_MAX_MS = 30000;
     /// Item 1232, the patrol gate's wait (case a): the pull commits on the planned pack once the patrol walks away with
     /// an estimated walk back into reach of at least this plus `..._PER_MEMBER_MS` per pack member; the wait is capped.
     constexpr uint32 BOT_DUNGEON_PATROL_WAIT_RETURN_MS = 15000;
@@ -7039,6 +7042,16 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
     Cell::VisitAllObjects(x, y, bot->GetMap(), searcher,
         roamFar ? std::max(stillSearch, BOT_DUNGEON_ROAM_SEARCH_YARDS + extraYd + roamExtraYd) : stillSearch);
 
+    // Item 1249: the patrol horizon is the expected rest of the fight, counted once per call.
+    uint32 livingPack = 0;
+    if (!roamFar)
+        for (ObjectGuid const& guid : run.Pack)
+            if (Creature* const member = ObjectAccessor::GetCreature(*bot, guid))
+                if (member->IsAlive())
+                    ++livingPack;
+    uint32 const roamHorizonMs = std::clamp(BOT_DUNGEON_ROAM_HORIZON_PER_PACK_MS * livingPack,
+        BOT_DUNGEON_ROAM_HORIZON_MIN_MS, BOT_DUNGEON_ROAM_HORIZON_MAX_MS);
+
     bool clear = true;
     for (Unit* unit : found)
     {
@@ -7067,7 +7080,7 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
             std::vector<RoamSpot> const here{ RoamSpot{ x, y, z, extraYd } };
             PatrolCourse course;
             if (PatrolCourseOf(creature, roam.PathId, creature->GetAttackDistance(bot), here, course)
-                && course.ReturnMs > BOT_DUNGEON_ROAM_NEAR_MS)
+                && course.ReturnMs > roamHorizonMs)
                 roamCounts = false;
         }
         if (roamCounts)
