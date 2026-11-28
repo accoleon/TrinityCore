@@ -6466,7 +6466,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             uint32 relaxedQueries = 0;
             for (BotHazard::EscapeSpot const& spot : relaxedChoice.Safe)
             {
-                if (relaxedQueries++ >= BOT_HAZARD_SPOT_QUERIES)
+                if (relaxedQueries++ >= BOT_HAZARD_SPOT_QUERIES * 2)
                     break;
                 if (EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ))
                 {
@@ -6646,6 +6646,15 @@ namespace
         std::vector<BotHazard::ChargeAssignment> Assignments;
         std::vector<BotHazard::ChargeRunner> Runners;
         uint32 Blockers = 0;
+        uint32 LoggedSignature = 0;     // the block_plan line's (listed, moving, aura, runners) last logged
+    };
+
+    /// Why the creatures of a charge row are or are not runners (the block_plan line).
+    struct ChargeScan
+    {
+        uint32 Listed = 0;
+        uint32 Moving = 0;
+        uint32 Aura = 0;
     };
 
     constexpr int64 CHARGE_PLAN_TTL_MS = 250;
@@ -6658,7 +6667,7 @@ namespace
     std::unordered_map<ObjectGuid, ChargePlan> g_chargePlans;   // by group
 
     /// The charging creatures around \a bot: a charge row's entry, moving, while its summoner carries the row's aura.
-    std::vector<BotHazard::ChargeRunner> CollectChargeRunners(Player* bot)
+    std::vector<BotHazard::ChargeRunner> CollectChargeRunners(Player* bot, ChargeScan& scan)
     {
         std::vector<BotHazard::ChargeRunner> runners;
         std::list<Creature*> creatures;
@@ -6667,8 +6676,12 @@ namespace
         for (Creature* creature : creatures)
         {
             BotHazard::CreatureChargeRow const* const row = BotHazard::GetCreatureCharge(creature->GetEntry());
-            if (!row || !creature->IsAlive() || creature->movespline->Finalized())
+            if (!row || !creature->IsAlive())
                 continue;
+            ++scan.Listed;
+            if (creature->movespline->Finalized())
+                continue;
+            ++scan.Moving;
             if (row->SummonerAuraId)
             {
                 TempSummon const* const summon = creature->ToTempSummon();
@@ -6676,6 +6689,7 @@ namespace
                 if (!summoner || !summoner->HasAura(row->SummonerAuraId))
                     continue;
             }
+            ++scan.Aura;
             Creature const* const target = creature->FindNearestCreature(row->TargetEntry, CHARGE_TARGET_RANGE, true);
             if (!target)
                 continue;
@@ -6740,7 +6754,8 @@ bool BotAI::UpdateChargeBlock()
         if (now - plan.MadeMs >= CHARGE_PLAN_TTL_MS)
         {
             plan.MadeMs = now;
-            plan.Runners = CollectChargeRunners(me);
+            ChargeScan scan;
+            plan.Runners = CollectChargeRunners(me, scan);
             plan.Assignments.clear();
             plan.Blockers = 0;
             if (!plan.Runners.empty())
@@ -6784,6 +6799,14 @@ bool BotAI::UpdateChargeBlock()
                 plan.Blockers = uint32(blockers.size());
                 plan.Assignments = BotHazard::PlanChargeBlocks(plan.Runners, blockers);
             }
+            // One line each time the plan's inputs change shape (a charge starting, Echoes stopping).
+            uint32 const signature = (std::min<uint32>(scan.Moving, 255) << 16) | (std::min<uint32>(scan.Aura, 255) << 8)
+                | std::min<uint32>(uint32(plan.Assignments.size()), 255);
+            if (scan.Moving && signature != plan.LoggedSignature)
+                BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "block_plan").UInt("listed", scan.Listed)
+                    .UInt("moving", scan.Moving).UInt("with_aura", scan.Aura).UInt("runners", uint32(plan.Runners.size()))
+                    .UInt("blockers", plan.Blockers).UInt("assignments", uint32(plan.Assignments.size())).Emit();
+            plan.LoggedSignature = signature;
         }
         runnerCount = uint32(plan.Runners.size());
         blockerCount = plan.Blockers;
