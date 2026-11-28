@@ -449,11 +449,12 @@ namespace BotHazard
         float RunnerSec = 0.0f;         // the runner's run there
         float TargetYd = 0.0f;          // the spot's distance to the target
         bool Late = false;              // no spot on the path the blocker reaches first: the least late one
+        uint32 Covers = 1;              // the runners the spot stops (the cover pass)
     };
 
-    /// One blocker per runner where possible, the runner nearest its target first: each takes the spot on the
-    /// runner's remaining path it reaches soonest ahead of the runner; runners no blocker can beat get the
-    /// remaining blockers, least late first.
+    /// The cover pass first: each free blocker in turn takes the spot (on a runner's remaining path) that stops the most
+    /// runners it reaches ahead of - near the target the paths converge, so one spot stops several. The runners left
+    /// get the remaining blockers, least late first (Late).
     std::vector<ChargeAssignment> PlanChargeBlocks(std::vector<ChargeRunner> const& runners, std::vector<ChargeBlocker> const& blockers);
 
     /// Shared per-party scan counters (roadmap item 770): scans run vs reused.

@@ -1,0 +1,20 @@
+instance | fights | defeated | evades | maul casts | marks/cast | expiries | removed | expiry nearest >8 yd | nearest median | echoes dropped | echo 1242976 casts | fury sends | blasts | mean targets/blast | 1242887 hits per member, first 60 s of each fight | same, first fight only
+1 | 1 | 0 | 1 | 24 | {1: 10, 2: 8, 3: 6} | 44 | 0 | 37/44 | 22.0 | 44 | 86 | [6, 12, 12, 9, 5, 6, 8, 6, 4, 4, 6, 7] | 119 | 0.76 | {'Coheald': 5, 'Comagea': 3, 'Comageb': 4, 'Comagec': 6, 'Cotanka': 2} | {'Coheald': 5, 'Comagea': 3, 'Comageb': 4, 'Comagec': 6, 'Cotanka': 2}
+2 | 2 | 0 | 1 | 20 | {0: 4, 1: 4, 3: 12} | 40 | 0 | 32/40 | 14.1 | 40 | 81 | [6, 12, 12, 8, 2, 6, 12, 12, 8] | 116 | 0.55 | {'Coheale': 10, 'Comaged': 8, 'Comagee': 11, 'Comagef': 14, 'Cotankb': 2} | {'Coheale': 6, 'Comaged': 6, 'Comagee': 6, 'Comagef': 9}
+3 | 2 | 0 | 2 | 18 | {0: 4, 1: 2, 2: 2, 3: 10} | 36 | 0 | 24/36 | 13.7 | 36 | 68 | [6, 12, 10, 4, 6, 12, 12] | 104 | 0.58 | {'Cohealf': 10, 'Comageg': 9, 'Comageh': 6, 'Comagei': 9, 'Cotankc': 6} | {'Cohealf': 5, 'Comageg': 6, 'Comageh': 4, 'Comagei': 4, 'Cotankc': 3}
+4 | 1 | 0 | 1 | 12 | {0: 3, 1: 3, 3: 6} | 21 | 0 | 20/21 | 14.5 | 21 | 48 | [6, 12, 12, 8] | 67 | 0.58 | {'Codpsa': 7, 'Codpsb': 6, 'Codpsc': 10, 'Cohealg': 4} | {'Codpsa': 7, 'Codpsb': 6, 'Codpsc': 10, 'Cohealg': 4}
+5 | 2 | 0 | 1 | 15 | {0: 4, 1: 2, 3: 9} | 29 | 0 | 27/29 | 15.5 | 29 | 52 | [6, 12, 12, 8, 2, 6] | 75 | 0.43 | {'Codpsd': 5, 'Codpse': 6, 'Codpsf': 6, 'Cohealh': 6, 'Cotanke': 1} | {'Codpsd': 3, 'Codpse': 3, 'Codpsf': 3, 'Cohealh': 3, 'Cotanke': 1}
+6 | 1 | 0 | 1 | 14 | {1: 8, 3: 6} | 23 | 3 | 19/23 | 12.9 | 23 | 44 | [6, 12, 10, 6, 3, 3] | 61 | 0.57 | {'Codpsg': 6, 'Codpsh': 4, 'Codpsi': 3, 'Coheali': 4, 'Cotankf': 3} | {'Codpsg': 6, 'Codpsh': 4, 'Codpsi': 3, 'Coheali': 4, 'Cotankf': 3}
+7 | 1 | 0 | 1 | 24 | {1: 12, 2: 6, 3: 6} | 42 | 0 | 32/42 | 32.5 | 42 | 82 | [6, 12, 12, 8, 4, 6, 7, 5, 4, 4, 6] | 114 | 0.90 | {'Codpsj': 3, 'Codpsk': 7, 'Codpsl': 7, 'Coheala': 6, 'Cotankg': 1} | {'Codpsj': 3, 'Codpsk': 7, 'Codpsl': 7, 'Coheala': 6, 'Cotankg': 1}
+8 | 1 | 0 | 1 | 8 | {1: 2, 3: 6} | 20 | 0 | 14/20 | 12.0 | 20 | 42 | [6, 12, 12] | 56 | 0.70 | {'Codpsm': 8, 'Codpsn': 5, 'Codpso': 4, 'Cohealb': 5, 'Cotankh': 3} | {'Codpsm': 8, 'Codpsn': 5, 'Codpso': 4, 'Cohealb': 5, 'Cotankh': 3}
+
+instance | fights | fury sends total | Echoing Fury intercepts | reached Zul'jarra | reached per Fury | Spectral Slash lines | per member | slash per member per fight-minute (engage to last script line)
+1 | 1 | 85 | 42 {'Coheald': 13, 'Comagea': 9, 'Comageb': 3, 'Comagec': 4, 'Cotanka': 13} | 41 | 3.42 | 30 | {'Coheald': 8, 'Comagea': 7, 'Comageb': 9, 'Comagec': 3, 'Cotanka': 3} | 1.18
+2 | 2 | 78 | 40 {'Coheale': 9, 'Comaged': 6, 'Comagee': 6, 'Comagef': 12, 'Cotankb': 7} | 38 | 4.22 | 37 | {'Coheale': 7, 'Comaged': 8, 'Comagee': 6, 'Comagef': 11, 'Cotankb': 5} | 1.31
+3 | 2 | 62 | 32 {'Cohealf': 6, 'Comageg': 7, 'Comageh': 4, 'Comagei': 10, 'Cotankc': 5} | 30 | 4.29 | 31 | {'Cohealf': 7, 'Comageg': 5, 'Comageh': 8, 'Comagei': 3, 'Cotankc': 8} | 1.24
+4 | 1 | 38 | 19 {'Codpsa': 3, 'Codpsb': 3, 'Codpsc': 8, 'Cohealg': 2, 'Cotankd': 3} | 19 | 4.75 | 22 | {'Codpsa': 4, 'Codpsb': 5, 'Codpsc': 6, 'Cohealg': 3, 'Cotankd': 4} | 0.95
+5 | 2 | 46 | 17 {'Codpsd': 4, 'Codpse': 1, 'Codpsf': 3, 'Cohealh': 7, 'Cotanke': 2} | 29 | 4.83 | 18 | {'Codpsd': 3, 'Codpse': 3, 'Codpsf': 4, 'Cohealh': 4, 'Cotanke': 4} | 0.58
+6 | 1 | 40 | 20 {'Codpsg': 5, 'Codpsh': 3, 'Codpsi': 3, 'Coheali': 4, 'Cotankf': 5} | 20 | 3.33 | 24 | {'Codpsg': 5, 'Codpsh': 4, 'Codpsi': 4, 'Coheali': 8, 'Cotankf': 3} | 1.63
+7 | 1 | 74 | 40 {'Codpsj': 6, 'Codpsk': 1, 'Codpsl': 7, 'Coheala': 9, 'Cotankg': 17} | 34 | 3.09 | 24 | {'Codpsj': 3, 'Codpsk': 4, 'Codpsl': 8, 'Coheala': 8, 'Cotankg': 1} | 0.96
+8 | 1 | 30 | 18 {'Codpsm': 5, 'Codpsn': 1, 'Codpso': 5, 'Cohealb': 5, 'Cotankh': 2} | 12 | 4.00 | 38 | {'Codpsm': 6, 'Codpsn': 4, 'Codpso': 6, 'Cohealb': 8, 'Cotankh': 14} | 1.38
+pooled | fights 11 | defeated 0 | fury sends 453 over 58 Furies | intercepts 228 | reached Zul'jarra 223 (3.84 per Fury) | Spectral Slash 224 (1.12 per member per fight-minute)
