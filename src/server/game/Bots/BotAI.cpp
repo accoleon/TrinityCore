@@ -6098,7 +6098,7 @@ namespace
 bool BotAI::InBossEncounter(Player const* bot, Unit const* victim)
 {
     if (Creature const* const creature = victim ? victim->ToCreature() : nullptr)
-        if (creature->IsDungeonBoss() || creature->IsWorldBoss())
+        if (creature->IsDungeonBoss() || creature->isWorldBoss())
             return true;
     InstanceScript const* const instance = bot->GetInstanceScript();
     return instance && instance->IsEncounterInProgress();
