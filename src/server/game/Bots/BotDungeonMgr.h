@@ -1397,7 +1397,9 @@ private:
     /// \a outMargin: the creature with the smallest margin (distance minus that radius; negative = reaches).
     /// Item 1232: a patrol's path or a wanderer's area that reaches the point counts too. \a roamFar: looked for up to
     /// `BOT_DUNGEON_ROAM_SEARCH_YARDS` away with \a roamExtraYd more reach (the hold spot, the patrol gate); otherwise
-    /// (a member's move) only a roamer now within its reach plus `BOT_DUNGEON_ROAM_NEAR_YD` of the point. \a exclude:
+    /// (a member's move) only a roamer now within its reach plus `BOT_DUNGEON_ROAM_NEAR_YD` of the point, a waypoint
+    /// patrol only when its walk reaches the point within `BOT_DUNGEON_ROAM_NEAR_MS`, a wanderer's reach being its aggro
+    /// radius plus \a extraYd plus the larger of `BOT_DUNGEON_CLEAR_SPOT_MARGIN` and its wander distance. \a exclude:
     /// creatures not counted (the patrol the gate would pull alone).
     bool ClearOfUnengaged(Player* bot, Run const& run, float x, float y, float z, Creature*& outNearest,
         float& outMargin, float extraYd = 0.0f, bool roamFar = false, float roamExtraYd = 0.0f,

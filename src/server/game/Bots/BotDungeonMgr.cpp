@@ -911,8 +911,9 @@ namespace
 
     /// Item 1232: how far a patrol's path (or a wanderer's wander area) comes to a point. `Distance` is the nearest
     /// 2D distance of the path's segments (nodes included) at the point's height, or of the wander area's home;
-    /// `Reach` the aggro radius plus `BOT_DUNGEON_CLEAR_SPOT_MARGIN` plus the extra (plus the wander distance);
-    /// `Reaches` is Distance <= Reach with a line of sight from the path's nearest point.
+    /// `Reach` the aggro radius plus the extra plus `BOT_DUNGEON_CLEAR_SPOT_MARGIN` (a wanderer: plus its wander
+    /// distance, or with \a nearMove the larger of the two); `Reaches` is Distance <= Reach with a line of sight from
+    /// the path's nearest point.
     struct RoamThreat
     {
         float Distance = std::numeric_limits<float>::max();
@@ -923,7 +924,8 @@ namespace
     };
 
     /// False for a creature that walks no path and wanders nowhere (or is already fighting).
-    bool RoamThreatOf(Player* bot, Creature* creature, float x, float y, float z, float extraYd, RoamThreat& out)
+    bool RoamThreatOf(Player* bot, Creature* creature, float x, float y, float z, float extraYd, RoamThreat& out,
+        bool nearMove = false)
     {
         out = RoamThreat();
         if (!creature || creature->IsInCombat() || creature->IsEngaged())
@@ -983,7 +985,9 @@ namespace
         if (std::fabs(home.GetPositionZ() - z) > BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
             return false;
         out.Wander = walker->GetWanderDistance();
-        out.Reach = reach + out.Wander;
+        out.Reach = nearMove
+            ? creature->GetAttackDistance(bot) + extraYd + std::max(BOT_DUNGEON_CLEAR_SPOT_MARGIN, out.Wander)
+            : reach + out.Wander;
         out.Distance = std::hypot(home.GetPositionX() - x, home.GetPositionY() - y);
         out.Reaches = out.Distance <= out.Reach;
         return true;
@@ -991,9 +995,12 @@ namespace
 
     /// Item 1232: how far out a patrol or wanderer is looked for (a path's nodes are far from where it stands now).
     constexpr float BOT_DUNGEON_ROAM_SEARCH_YARDS = 120.0f;
-    /// Item 1232: a member's move counts a roamer's path only when the roamer stands within its reach plus this of the
-    /// point now (it walks in while the member stands there); the hold spot and the patrol gate count every path.
+    /// Item 1232: a member's move counts a roamer only when it stands within its reach plus this of the point now;
+    /// the hold spot and the patrol gate count every path.
     constexpr float BOT_DUNGEON_ROAM_NEAR_YD = 12.0f;
+    /// Item 1249: a member's move counts a waypoint patrol only when `PatrolCourseOf`'s walk brings it into reach of
+    /// the point within this (a patrol whose walk cannot be estimated counts as before).
+    constexpr uint32 BOT_DUNGEON_ROAM_NEAR_MS = 10000;
     /// Item 1232, the patrol gate's wait (case a): the pull commits on the planned pack once the patrol walks away with
     /// an estimated walk back into reach of at least this plus `..._PER_MEMBER_MS` per pack member; the wait is capped.
     constexpr uint32 BOT_DUNGEON_PATROL_WAIT_RETURN_MS = 15000;
@@ -7052,8 +7059,18 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
         }
 
         RoamThreat roam;
-        if (RoamThreatOf(bot, creature, x, y, z, extraYd + (roamFar ? roamExtraYd : 0.0f), roam)
-            && (roamFar || creature->GetExactDist2d(x, y) <= roam.Reach + BOT_DUNGEON_ROAM_NEAR_YD))
+        bool roamCounts = RoamThreatOf(bot, creature, x, y, z, extraYd + (roamFar ? roamExtraYd : 0.0f), roam, !roamFar)
+            && (roamFar || creature->GetExactDist2d(x, y) <= roam.Reach + BOT_DUNGEON_ROAM_NEAR_YD);
+        if (roamCounts && !roamFar && roam.PathId)
+        {
+            // A member's move: a patrol counts only when its walk reaches the point soon.
+            std::vector<RoamSpot> const here{ RoamSpot{ x, y, z, extraYd } };
+            PatrolCourse course;
+            if (PatrolCourseOf(creature, roam.PathId, creature->GetAttackDistance(bot), here, course)
+                && course.ReturnMs > BOT_DUNGEON_ROAM_NEAR_MS)
+                roamCounts = false;
+        }
+        if (roamCounts)
         {
             float const roamMargin = roam.Distance - roam.Reach;
             if (roamMargin >= 0.0f || roam.Reaches)
