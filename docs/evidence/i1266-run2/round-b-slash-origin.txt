@@ -1,0 +1,14 @@
+after_intercept_on_other 156
+before_any_fury_own_bearer 23
+before_any_fury_other 19
+after_fury_reached_zuljarra_or_stopped 14
+after_intercept_on_interceptor 12
+total 224
+i1 30 {'after_intercept_on_other': 14, 'after_fury_reached_zuljarra_or_stopped': 7, 'before_any_fury_own_bearer': 5, 'after_intercept_on_interceptor': 3, 'before_any_fury_other': 1}
+i2 37 {'after_intercept_on_other': 17, 'before_any_fury_own_bearer': 12, 'before_any_fury_other': 4, 'after_intercept_on_interceptor': 3, 'after_fury_reached_zuljarra_or_stopped': 1}
+i3 31 {'after_intercept_on_other': 21, 'before_any_fury_other': 6, 'before_any_fury_own_bearer': 2, 'after_intercept_on_interceptor': 1, 'after_fury_reached_zuljarra_or_stopped': 1}
+i4 22 {'after_intercept_on_other': 21, 'after_intercept_on_interceptor': 1}
+i5 18 {'after_intercept_on_other': 11, 'before_any_fury_other': 3, 'after_intercept_on_interceptor': 2, 'before_any_fury_own_bearer': 1, 'after_fury_reached_zuljarra_or_stopped': 1}
+i6 24 {'after_intercept_on_other': 14, 'before_any_fury_other': 3, 'before_any_fury_own_bearer': 3, 'after_fury_reached_zuljarra_or_stopped': 2, 'after_intercept_on_interceptor': 2}
+i7 24 {'after_intercept_on_other': 23, 'after_fury_reached_zuljarra_or_stopped': 1}
+i8 38 {'after_intercept_on_other': 35, 'before_any_fury_other': 2, 'after_fury_reached_zuljarra_or_stopped': 1}

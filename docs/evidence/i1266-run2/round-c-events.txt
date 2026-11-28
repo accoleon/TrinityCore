@@ -1,0 +1,33 @@
+instance | block | block_end:next | block_end:no_charger | block_end:none | block_end:unassigned | block_late | cancel_cast | cancel_cast:Echo of Nalorakk | cancel_cast:Magma Totem | cancel_cast:block | cancel_cast:boss_band | cancel_cast:carried | carried:in_place | carried:ring | carried:ring_area_only | carried_no_spot | escape_too_far | escape_too_far_echo | finish_cast | finish_cast:grace | other_escape_hold_relaxed | reach_escape | reach_escape_hold_relaxed | reach_seen_again | reach_seen_casting_1242976 | reach_seen_first | reach_seen_friendly
+1 | 11 | 2 | 0 | 0 | 9 | 8 | 10 | 1 | 2 | 1 | 6 | 0 | 1 | 12 | 11 | 11 | 72 | 68 | 0 | 0 | 21 | 55 | 19 | 219 | 93 | 74 | 0
+2 | 11 | 3 | 1 | 0 | 7 | 6 | 7 | 0 | 0 | 1 | 6 | 0 | 0 | 13 | 4 | 14 | 66 | 66 | 0 | 0 | 30 | 48 | 10 | 261 | 100 | 92 | 0
+3 | 59 | 38 | 4 | 2 | 15 | 34 | 10 | 1 | 0 | 2 | 7 | 0 | 0 | 10 | 4 | 25 | 193 | 193 | 1 | 1 | 44 | 281 | 122 | 586 | 236 | 149 | 0
+4 | 43 | 23 | 2 | 3 | 15 | 25 | 6 | 1 | 0 | 0 | 5 | 0 | 6 | 13 | 2 | 19 | 196 | 196 | 3 | 3 | 37 | 224 | 99 | 467 | 202 | 133 | 0
+5 | 20 | 10 | 3 | 0 | 7 | 9 | 6 | 0 | 0 | 0 | 5 | 1 | 0 | 11 | 4 | 15 | 113 | 113 | 0 | 0 | 12 | 316 | 201 | 316 | 110 | 90 | 0
+6 | 29 | 17 | 1 | 0 | 11 | 16 | 8 | 0 | 1 | 0 | 6 | 1 | 4 | 20 | 8 | 17 | 35 | 35 | 0 | 0 | 29 | 243 | 178 | 379 | 135 | 115 | 0
+7 | 35 | 20 | 2 | 3 | 10 | 24 | 9 | 0 | 0 | 0 | 8 | 1 | 2 | 10 | 36 | 22 | 129 | 129 | 0 | 0 | 8 | 135 | 53 | 442 | 195 | 123 | 0
+8 | 20 | 11 | 1 | 0 | 8 | 14 | 7 | 1 | 0 | 0 | 6 | 0 | 0 | 12 | 2 | 10 | 37 | 37 | 0 | 0 | 22 | 117 | 69 | 227 | 101 | 87 | 0
+9 | 28 | 18 | 3 | 2 | 5 | 24 | 9 | 2 | 0 | 0 | 7 | 0 | 1 | 6 | 17 | 15 | 120 | 120 | 1 | 1 | 10 | 184 | 83 | 375 | 172 | 96 | 0
+pooled | 256 | 142 | 17 | 10 | 87 | 160 | 72 | 6 | 3 | 4 | 56 | 3 | 14 | 107 | 88 | 148 | 961 | 957 | 5 | 5 | 213 | 1603 | 834 | 3272 | 1344 | 959 | 0
+
+instance | boss_stand_sample (posture, at_s): n, median yd, min yd
+1 | ranged@0s n=3 med=28.8 min=27.9; ranged@30s n=3 med=31.1 min=26.9
+2 | ranged@0s n=3 med=24.0 min=23.6; ranged@30s n=3 med=22.8 min=21.6
+3 | ranged@0s n=3 med=19.3 min=19.3; ranged@30s n=3 med=28.4 min=18.3
+4 | ranged@0s n=3 med=24.8 min=22.8; ranged@30s n=3 med=12.1 min=7.3
+5 | ranged@0s n=3 med=27.1 min=26.5; ranged@30s n=3 med=8.4 min=8.3
+6 | ranged@0s n=3 med=25.1 min=24.4; ranged@30s n=3 med=32.1 min=22.5
+7 | ranged@0s n=3 med=18.3 min=17.2; ranged@30s n=3 med=30.7 min=28.9
+8 | ranged@0s n=3 med=22.3 min=22.3; ranged@30s n=3 med=23.2 min=22.0
+9 | ranged@0s n=3 med=26.0 min=25.5; ranged@30s n=3 med=7.3 min=7.0
+
+instance | arena_sample per role (every 5 s in the arena, within 45 yd of its centre): n, median / max yd to the arena centre, median / min yd to the nearest member, median yd to the victim
+1 | healer n=11 centre 17.4/25.5 member 15.4/5.9 victim 8.0; ranged n=40 centre 10.7/40.7 member 8.3/0.9 victim 23.8; tank n=3 centre 10.5/10.5 member 8.2/8.1 victim 7.6
+2 | healer n=11 centre 11.5/24.0 member 10.2/4.1 victim 8.1; ranged n=40 centre 12.0/27.3 member 9.2/0.2 victim 21.8; tank n=3 centre 8.3/8.3 member 8.7/6.9 victim 7.6
+3 | healer n=26 centre 20.2/33.9 member 10.9/1.2 victim 7.4; ranged n=59 centre 16.3/41.7 member 8.7/0.5 victim 21.7; tank n=8 centre 35.5/40.4 member 229.3/7.7 victim 7.4
+4 | healer n=26 centre 23.6/43.8 member 7.7/0.7 victim 11.5; ranged n=69 centre 18.0/44.9 member 8.2/0.3 victim 20.1; tank n=27 centre 18.0/27.6 member 72.1/8.7 victim 7.8
+5 | healer n=9 centre 18.4/27.1 member 8.5/1.0 victim 8.1; ranged n=45 centre 14.1/27.1 member 7.8/0.5 victim 20.0; tank n=3 centre 10.5/12.1 member 8.8/8.5 victim 7.6
+6 | healer n=19 centre 19.2/44.0 member 7.6/1.0 victim 17.5; ranged n=51 centre 20.1/43.9 member 6.7/0.0 victim 23.3; tank n=20 centre 13.7/35.0 member 146.7/9.8 victim 7.6
+7 | healer n=21 centre 20.2/28.2 member 9.7/0.8 victim 8.0; ranged n=61 centre 13.7/27.3 member 9.0/0.4 victim 21.6; tank n=10 centre 17.8/24.6 member 371.0/6.0 victim 7.8
+8 | healer n=11 centre 18.0/43.8 member 10.2/0.1 victim 8.1; ranged n=36 centre 11.8/44.0 member 8.0/0.0 victim 20.8; tank n=13 centre 20.8/38.0 member 277.0/8.5 victim 10.6
+9 | healer n=19 centre 24.1/30.6 member 11.2/0.2 victim 6.3; ranged n=47 centre 14.2/36.6 member 9.3/0.2 victim 20.3; tank n=5 centre 8.9/32.0 member 9.3/6.7 victim 8.9

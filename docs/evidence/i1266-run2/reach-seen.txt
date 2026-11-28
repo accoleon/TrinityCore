@@ -1,0 +1,35 @@
+members of the 5 that logged the sighting, per Echo (key: instance + creature guid):
+  dropped by a mark expiry 255 {1: 18, 2: 16, 3: 6, 4: 11, 5: 204}
+  stopped by an Echoing Fury interception, seen again after the charge 161 {0: 2, 1: 15, 2: 8, 3: 11, 4: 13, 5: 112}
+  casting 1242976 (result 0) 240 {0: 9, 1: 66, 2: 6, 3: 24, 4: 29, 5: 106}
+friendly=true lines: 0
+
+example (1, 'Creature-0-1-2825-0-247301-000000014D')
+  Server.log: INFO [1405091] i1 Nalorakk: Echoing Maul mark expires on Comagec at (5004.2, -4822.8): nearest other player Comagea at 17.6 yd, 0 within 8 yd, area damage 1242887 result 0, Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D
+  Server.log: INFO [1415101] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D: Spectral Slash 1255577 on Comageb
+  Server.log: INFO [1417968] i1 Nalorakk: Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D charges Zul'jarra from (5004.2, -4822.8) fury 1 (level 90, health 1167227)
+  Server.log: INFO [1418712] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D: Echoing Fury 1243408 on Coheald (max health 319680)
+  Server.log: INFO [1422163] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D: Echoing Maul 1242976 at (4997.2, -4826.1) result 0 furies 1
+  Server.log: INFO [1426163] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D: Echoing Maul lands at (4997.2, -4826.1), area damage 1242887 result 0
+  Server.log: INFO [1427155] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D: Echoing Maul 1242976 at (4997.2, -4826.1) result 0 furies 1
+  Server.log: INFO [1431159] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D: Echoing Maul lands at (4997.2, -4826.1), area damage 1242887 result 0
+  Server.log: INFO [1434699] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D: Spectral Slash 1255577 on Comagec
+  Server.log: INFO [1443077] i1 Nalorakk: Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D charges Zul'jarra from (4997.2, -4826.1) fury 2 (level 90, health 1167227)
+  Server.log: INFO [1446984] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D vanishes after 2 Furies of the War God
+  Server.log: INFO [1446984] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D reached Zul'jarra: Demoralizing Scream 1262253
+  Server.log: INFO [1447224] i1 Echo of Nalorakk Creature-0-1-2825-0-247301-000000014D: Echoing Maul 1242976 at (4960.0, -4843.3) result 0 furies 2
+  event first: t=1795898762462 guid=105 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":true,"yd":23.979406356811523,"friendly":false}
+  event first: t=1795898762462 guid=92 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":true,"yd":0,"friendly":false}
+  event first: t=1795898762463 guid=90 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":true,"yd":17.613489151000977,"friendly":false}
+  event first: t=1795898762463 guid=84 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":true,"yd":28.45829963684082,"friendly":false}
+  event first: t=1795898766351 guid=91 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":true,"yd":41.41861343383789,"friendly":false}
+  event casting: t=1795898779524 guid=92 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":1242976,"first":false,"yd":18.19159698486328,"friendly":false}
+  event casting: t=1795898779524 guid=91 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":1242976,"first":false,"yd":21.49704360961914,"friendly":false}
+  event casting: t=1795898779524 guid=90 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":1242976,"first":false,"yd":24.225496292114258,"friendly":false}
+  event casting: t=1795898779524 guid=84 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":1242976,"first":false,"yd":17.93045425415039,"friendly":false}
+  event casting: t=1795898779534 guid=105 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":1242976,"first":false,"yd":19.181835174560547,"friendly":false}
+  event again: t=1795898783525 guid=92 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":false,"yd":20.503232955932617,"friendly":false}
+  event again: t=1795898783525 guid=91 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":false,"yd":41.79159927368164,"friendly":false}
+  event again: t=1795898783525 guid=90 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":false,"yd":24.225496292114258,"friendly":false}
+  event again: t=1795898783525 guid=84 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":false,"yd":17.93045425415039,"friendly":false}
+  event again: t=1795898783534 guid=105 {"what":"reach_seen","entry":247301,"source_guid":"Creature-0-1-2825-0-247301-000000014D","radius":10,"casting":0,"first":false,"yd":18.859237670898438,"friendly":false}

@@ -6655,6 +6655,7 @@ namespace
         uint32 Listed = 0;
         uint32 Moving = 0;
         uint32 Aura = 0;
+        uint32 Prepared = 0;
     };
 
     constexpr int64 CHARGE_PLAN_TTL_MS = 250;
@@ -6679,17 +6680,25 @@ namespace
             if (!row || !creature->IsAlive())
                 continue;
             ++scan.Listed;
+            TempSummon const* const summon = creature->ToTempSummon();
+            Unit const* const summoner = summon ? summon->GetSummonerUnit() : nullptr;
             if (creature->movespline->Finalized())
-                continue;
-            ++scan.Moving;
-            if (row->SummonerAuraId)
             {
-                TempSummon const* const summon = creature->ToTempSummon();
-                Unit const* const summoner = summon ? summon->GetSummonerUnit() : nullptr;
-                if (!summoner || !summoner->HasAura(row->SummonerAuraId))
+                // Still: a runner already when its charge is about to come (the summoner's power at the row's mark,
+                // the aura not yet up), so the blockers stand on the paths when it starts.
+                if (!row->PreparePowerPct || !summoner || !summoner->IsAlive() || !summoner->IsInCombat()
+                    || (row->SummonerAuraId && summoner->HasAura(row->SummonerAuraId))
+                    || summoner->GetPowerPct(summoner->GetPowerType()) < float(row->PreparePowerPct))
                     continue;
+                ++scan.Prepared;
             }
-            ++scan.Aura;
+            else
+            {
+                ++scan.Moving;
+                if (row->SummonerAuraId && (!summoner || !summoner->HasAura(row->SummonerAuraId)))
+                    continue;
+                ++scan.Aura;
+            }
             Creature const* const target = creature->FindNearestCreature(row->TargetEntry, CHARGE_TARGET_RANGE, true);
             if (!target)
                 continue;
@@ -6800,11 +6809,11 @@ bool BotAI::UpdateChargeBlock()
                 plan.Assignments = BotHazard::PlanChargeBlocks(plan.Runners, blockers);
             }
             // One line each time the plan's inputs change shape (a charge starting, Echoes stopping).
-            uint32 const signature = (std::min<uint32>(scan.Moving, 255) << 16) | (std::min<uint32>(scan.Aura, 255) << 8)
-                | std::min<uint32>(uint32(plan.Assignments.size()), 255);
-            if (scan.Moving && signature != plan.LoggedSignature)
+            uint32 const signature = (std::min<uint32>(scan.Prepared, 255) << 24) | (std::min<uint32>(scan.Moving, 255) << 16)
+                | (std::min<uint32>(scan.Aura, 255) << 8) | std::min<uint32>(uint32(plan.Assignments.size()), 255);
+            if ((scan.Moving || scan.Prepared) && signature != plan.LoggedSignature)
                 BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "block_plan").UInt("listed", scan.Listed)
-                    .UInt("moving", scan.Moving).UInt("with_aura", scan.Aura).UInt("runners", uint32(plan.Runners.size()))
+                    .UInt("moving", scan.Moving).UInt("with_aura", scan.Aura).UInt("prepared", scan.Prepared).UInt("runners", uint32(plan.Runners.size()))
                     .UInt("blockers", plan.Blockers).UInt("assignments", uint32(plan.Assignments.size())).Emit();
             plan.LoggedSignature = signature;
         }
