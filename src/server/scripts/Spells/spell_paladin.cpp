@@ -1119,8 +1119,19 @@ class spell_pal_word_of_glory : public SpellScript
         GetSpell()->ReducePowerCost(POWER_MANA, free->GetAmount());
     }
 
+    void LogHeal() const
+    {
+        Unit* caster = GetCaster();
+        if (GetHitUnit() != caster)
+            return;
+        SpellInfo const* gp = sSpellMgr->GetSpellInfo(SPELL_PALADIN_GUIDED_PRAYER, DIFFICULTY_NONE);
+        TC_LOG_INFO("spells.paladin", "Word of Glory self heal t={} {} by_guided_prayer {} health_before {}/{} holy_power {}", GameTime::GetGameTime(), GetHitHeal(),
+            gp && GetSpell()->IsTriggeredByAura(gp), caster->GetHealth(), caster->GetMaxHealth(), caster->GetPower(POWER_HOLY_POWER));
+    }
+
     void Register() override
     {
+        OnHit += SpellHitFn(spell_pal_word_of_glory::LogHeal);
         CalcHealing += SpellCalcHealingFn(spell_pal_word_of_glory::CalculateHealing);
         OnCast += SpellCastFn(spell_pal_word_of_glory::RemoveSelfCastManaCost);
     }
@@ -1149,8 +1160,9 @@ class spell_pal_guided_prayer : public AuraScript
         PreventDefaultAction();
         Unit* target = GetTarget();
         // CastSpellExtraArgs(aurEff) keeps TRIGGERED_FULL_MASK: no Holy Power cost, cast time or global cooldown
+        TC_LOG_INFO("spells.paladin", "Guided Prayer: t={} proc at {}/{} health, holy power {}", GameTime::GetGameTime(), target->GetHealth(), target->GetMaxHealth(), target->GetPower(POWER_HOLY_POWER));
         target->CastSpell(target, SPELL_PALADIN_WORD_OF_GLORY, CastSpellExtraArgs(aurEff));
-        TC_LOG_INFO("spells.paladin", "Guided Prayer: Word of Glory cast by {} at {} health", target->GetGUID().ToString(), target->GetHealth());
+        TC_LOG_INFO("spells.paladin", "Guided Prayer: cast done, health {}/{}, holy power {}", target->GetHealth(), target->GetMaxHealth(), target->GetPower(POWER_HOLY_POWER));
     }
 
     void Register() override
