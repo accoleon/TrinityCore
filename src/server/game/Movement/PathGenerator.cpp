@@ -949,6 +949,13 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
     {
         // First point is start position, append end position
         dtVcopy(&pathPoints[1 * VERTEX_SIZE], endPoint);
+        // Item 1261: an INCOMPLETE one-polygon corridor ends on that polygon (FindSmoothPath's clamp), not at the raw end.
+        if (_type & PATHFIND_INCOMPLETE)
+        {
+            float closest[VERTEX_SIZE];
+            if (dtStatusSucceed(_navMeshQuery->closestPointOnPoly(_pathPolyRefs[0], endPoint, closest, nullptr)))
+                dtVcopy(&pathPoints[1 * VERTEX_SIZE], closest);
+        }
         pointCount++;
     }
     // A point path that ran to its budget is *truncated*, not broken. FindSmoothPath cannot say
@@ -1034,10 +1041,47 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
     TC_LOG_DEBUG("maps.mmaps", "++ PathGenerator::BuildPointPath path type {} size {} poly-size {}", _type, pointCount, _polyLength);
 }
 
-void PathGenerator::NormalizePath()
+bool PathGenerator::RecoverGroundSurface(WorldObject const* source, float x, float y, float refZ, float& z)
 {
+    if (!source || z >= refZ - SURFACE_MISS_DROP_YD || source->GetTransport())
+        return false;
+    Unit const* unit = source->ToUnit();
+    if (!unit || unit->CanFly() || unit->IsFlying() || unit->IsInWater())
+        return false;
+    float const floor = source->GetMapHeight(x, y, refZ + SURFACE_RESEARCH_UP_YD);
+    if (floor <= INVALID_HEIGHT || floor < refZ - SURFACE_MISS_DROP_YD)
+        return false;
+    z = floor + unit->GetHoverOffset();
+    return true;
+}
+
+void PathGenerator::NormalizePath(bool navmeshPoints)
+{
+    Unit const* unit = _source->ToUnit();
+    // Item 1261: a ground unit on a navmesh point - not one that flies, swims or rides a transport (RecoverGroundSurface).
+    bool const ground = navmeshPoints && unit && !unit->CanFly() && !unit->IsFlying() && !unit->IsInWater() && !_source->GetTransport();
     for (uint32 i = 0; i < _pathPoints.size(); ++i)
-        _source->UpdateAllowedPositionZ(_pathPoints[i].x, _pathPoints[i].y, _pathPoints[i].z);
+    {
+        G3D::Vector3& p = _pathPoints[i];
+        float const navZ = p.z;
+        float groundZ = navZ;
+        _source->UpdateAllowedPositionZ(p.x, p.y, p.z, &groundZ);
+        // A point put on a liquid surface (max_z above the ground) is the swimmer's height, not a ground search.
+        if (!ground || p.z != groundZ || p.z >= navZ - SURFACE_MISS_DROP_YD)
+            continue;
+
+        float const searched = p.z;
+        char const* how = "kept_navmesh";
+        if (RecoverGroundSurface(_source, p.x, p.y, navZ, p.z))
+            how = "surface";
+        else if (p.z < navZ - NAVMESH_KEEP_DROP_YD)
+            p.z = navZ;
+        else
+            how = "ground";
+        TC_LOG_DEBUG("mmaps.chasedrop", "NormalizeMove mover={} ({}) at ({:.1f},{:.1f},{:.1f}) pt={}/{} ({:.1f},{:.1f}) navZ={:.1f} search={:.1f} -> {:.1f} {} type={} poly={}",
+            _source->GetName(), _source->GetGUID().ToString(), _source->GetPositionX(), _source->GetPositionY(), _source->GetPositionZ(),
+            i, _pathPoints.size(), p.x, p.y, navZ, searched, p.z, how, uint32(_type), _polyLength);
+    }
 }
 
 void PathGenerator::BuildShortcut()
@@ -1053,7 +1097,7 @@ void PathGenerator::BuildShortcut()
     _pathPoints[0] = GetStartPosition();
     _pathPoints[1] = GetActualEndPosition();
 
-    NormalizePath();
+    NormalizePath(false);
 
     _type = PATHFIND_SHORTCUT;
 }
@@ -1263,6 +1307,14 @@ dtStatus PathGenerator::FindSmoothPath(float const* startPos, float const* endPo
         // Case where the path is on the same poly
         dtVcopy(iterPos, startPos);
         dtVcopy(targetPos, endPos);
+        // Item 1261: a one-polygon INCOMPLETE corridor does not hold the end; walk to the polygon's point nearest it, as the
+        // multi-polygon case walks to its last polygon's boundary, never to the raw end (a chase spot 30 yd under a walkway).
+        if (_type & PATHFIND_INCOMPLETE)
+        {
+            float closest[VERTEX_SIZE];
+            if (dtStatusSucceed(_navMeshQuery->closestPointOnPoly(polys[0], endPos, closest, nullptr)))
+                dtVcopy(targetPos, closest);
+        }
     }
 
     dtVcopy(&smoothPath[nsmoothPath*VERTEX_SIZE], iterPos);
