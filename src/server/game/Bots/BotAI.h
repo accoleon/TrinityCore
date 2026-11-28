@@ -486,6 +486,15 @@ public:
     /// Whether the in-instance hazard escape is under way (a ground hazard or a held
     /// front arc this bot is leaving): the rotation starts no cast that holds it in place.
     bool IsHazardEscaping() const { return _hazardAvoidActive || _carriedMoving || _blockMoving; }
+    /// Item 1266: the spot this bot's hazard escape walks to; false with none.
+    bool GetHazardSpot(float& x, float& y) const
+    {
+        if (!_hazardAvoidActive || !_hazardHasMove)
+            return false;
+        x = _hazardMoveX;
+        y = _hazardMoveY;
+        return true;
+    }
     /// Item 1266: the spot this bot is taking a carried area (a `bot_hazard_spell_area` aura row) to; false when it
     /// carries none - another bearer keeps its own drop clear of it.
     bool GetCarriedSpot(float& x, float& y) const
@@ -1112,6 +1121,7 @@ private:
     bool _carriedMoving = false;
     bool _carriedRefusedLogged = false;
     bool _carriedNarrow = false;
+    bool _carriedLeastBad = false;      // item 1266: the spot is a boss encounter's least-bad drop
     /// Item 1266: the charge-block episode (one per charger the plan gives this bot).
     struct ReachSeen
     {
