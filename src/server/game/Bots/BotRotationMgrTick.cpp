@@ -120,6 +120,8 @@ namespace
     // generous window costs nothing (one small record) and keeps a missile's travel time from
     // throwing the answer away.
     constexpr uint32 BOT_CAST_MISS_WINDOW_MS = 10000;
+    // Item 1239: an instant cast's heal lands inside CastSpell, before the check is queued; 250 ms is far below any healing spell's global cooldown.
+    constexpr uint32 BOT_HEAL_BEFORE_ENQUEUE_SLACK_MS = 250;
 
     // Cap on the records kept per bot, exactly like the pending-cast queue's.
     constexpr size_t BOT_CAST_MISS_QUEUE_MAX = 16;
@@ -3831,9 +3833,10 @@ namespace
         return found;
     }
 
-    // Item 1239: a direct heal of this spell the bot landed on anyone at or after the cast was enqueued, consumed.
-    // Records past the miss window go, and so does a record of the same spell from before the cast, so a heal that
-    // verified an earlier cast by health cannot verify a later one.
+    // Item 1239: a direct heal of this spell the bot landed on anyone at or after the cast was enqueued, or at most
+    // BOT_HEAL_BEFORE_ENQUEUE_SLACK_MS before it (an instant cast heals inside CastSpell), consumed. Records past the
+    // miss window go, and so does a same-spell record from before that, so a heal that verified an earlier cast by
+    // health cannot verify a later one.
     Optional<ObjectGuid> TakeObservedHeal(BotRotationState& state, uint32 spellId, uint32 enqueueMs)
     {
         uint32 const now = getMSTime();
@@ -3849,7 +3852,7 @@ namespace
             }
             if (entry->SpellId == spellId)
             {
-                if (getMSTimeDiff(enqueueMs, entry->Ms) <= sinceEnqueue)
+                if (getMSTimeDiff(enqueueMs, entry->Ms) <= sinceEnqueue || getMSTimeDiff(entry->Ms, enqueueMs) <= BOT_HEAL_BEFORE_ENQUEUE_SLACK_MS)
                 {
                     if (!found)
                         found = entry->Target;
