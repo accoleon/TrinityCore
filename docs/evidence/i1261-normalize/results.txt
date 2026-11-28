@@ -1,0 +1,32 @@
+$ observe slice-i1261 check --since-boot docs/evidence/i1261-normalize/staged.check
+PASS  2  log  88 > 0  NormalizeMove .* pt=[0-9]+/[0-9]+ \(49[2-5][0-9][.][0-9],-48
+PASS  3  log  0 == 0  NormalizeMove .* pt=[0-9]+/[0-9]+ \(49[2-5][0-9][.][0-9],-48
+PASS  4  log  0 == 0  ChaseDrop mover=.* at \(49[2-9][0-9][.][0-9],-48[0-9][0-9][.
+check: 3 passed, 0 failed
+
+$ walkway-drops.py baseline-Server.log
+chase_drop_below_-45 82 {'Loa Speaker Nanea': 62, 'Dntankd': 20}
+normalize_drop_below_-45 82 {'Loa Speaker Nanea': 62, 'Dntankd': 20}
+normalize_moves_all 382
+normalize_walkway_outcome {'grid': 82}
+
+$ walkway-drops.py fixed-staged-party-Server.log
+chase_drop_below_-45 0 {}
+normalize_drop_below_-45 0 {}
+normalize_moves_all 290
+normalize_walkway_outcome {'surface': 88}
+
+$ party-z.py bots-events.i1261-run2.sqlite '2026-11-28 04:52:49'
+bot_z Dnheala -56.1 -23.3 0 1473
+bot_z Dnheald -56.2 -23.3 0 898
+bot_z Dnmagea -56.3 -23.3 0 2100
+bot_z Dnmageb -56.2 -23.3 0 1700
+bot_z Dnmagec -56.2 -23.3 0 1994
+bot_z Dnmagej -56.1 -23.3 0 1295
+bot_z Dnmagek -56.3 -23.3 0 1200
+bot_z Dnmagel -56.3 -23.3 0 1238
+bot_z Dntanka -39.4 -23.3 0 1025
+bot_z Dntankd -55.3 -23.3 0 562
+rows_below_-60 0
+nalorakk 2026-11-28 05:06:27 Dntankd Group.pull.pull {"group":"Party-0-000000000004","instance_id":4,"result":"pulling","picker":"walk_clear","entry":246404,"name":"Nalorakk","pack":1,"linked":1,"linked_puller_poo
+nalorakk 2026-11-28 05:08:51 Dntanka Group.pull.pull {"group":"Party-0-000000000001","instance_id":1,"result":"pulling","picker":"guide","entry":246404,"name":"Nalorakk","pack":1,"linked":1,"linked_puller_pool":1,
