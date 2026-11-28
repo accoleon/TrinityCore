@@ -1,0 +1,3 @@
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=403530 AND HitMask=4096" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=403530 AND ScriptName='spell_pal_punishment'" == 1
+log Server.log "Punishment 403530: Punab .* with (96231|31935), cast 204019" >= 10
