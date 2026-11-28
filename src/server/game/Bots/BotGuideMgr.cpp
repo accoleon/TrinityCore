@@ -538,6 +538,11 @@ void BotGuideMgr::Load()
             key.Guide  = dungeonFields[2].GetString();
             BotEvent("Debug", "startup", "dungeon_guide_key").By("framework").UInt("map", dungeonFields[0].GetUInt32()).Str("guide", key.Guide)
                 .Str("source", key.Source).Emit();
+            // A native key is never replaced by a non-native one (a stale import of
+            // another source sorts after 'native' and must not take the map back).
+            auto existing = _dungeonGuideKeys.find(dungeonFields[0].GetUInt32());
+            if (existing != _dungeonGuideKeys.end() && existing->second.Source == "native" && key.Source != "native")
+                continue;
             _dungeonGuideKeys[dungeonFields[0].GetUInt32()] = std::move(key);
         } while (dungeonResult->NextRow());
     }
