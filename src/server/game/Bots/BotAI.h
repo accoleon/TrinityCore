@@ -484,7 +484,7 @@ public:
     static Unit* TankThreatPick(Player* bot);
     /// Whether the in-instance hazard escape is under way (a ground hazard or a held
     /// front arc this bot is leaving): the rotation starts no cast that holds it in place.
-    bool IsHazardEscaping() const { return _hazardAvoidActive || _carriedMoving; }
+    bool IsHazardEscaping() const { return _hazardAvoidActive || _carriedMoving || _blockMoving; }
     /// Item 1266: the spot this bot is taking a carried area (a `bot_hazard_spell_area` aura row) to; false when it
     /// carries none - another bearer keeps its own drop clear of it.
     bool GetCarriedSpot(float& x, float& y) const
@@ -636,6 +636,10 @@ private:
     /// the area to a spot more than its radius plus a margin from every other member before the aura expires.
     /// \a query is the tick's hazard query (the effect shapes); @return true while it owns the movement.
     bool UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& query);
+    /// Item 1266: a non-tank bot stands on the path of a creature charging a target (a `bot_hazard_creature_charge`
+    /// row), one bot per charger from the party's shared plan (`BotHazard::PlanChargeBlocks`); @return true while it
+    /// owns the movement.
+    bool UpdateChargeBlock();
 
     /// General, goal-independent corpse recovery. Returns true while the bot is
     /// dead/a ghost (the caller must skip everything else); false once alive.
@@ -1100,6 +1104,18 @@ private:
     bool _carriedHasSpot = false;
     bool _carriedMoving = false;
     bool _carriedRefusedLogged = false;
+    bool _carriedNarrow = false;
+    /// Item 1266: the charge-block episode (one per charger the plan gives this bot).
+    ObjectGuid _blockRunner;
+    uint32 _blockEntry = 0;
+    uint32 _blockTargetEntry = 0;
+    uint32 _blockAuraId = 0;
+    uint32 _blockAssignments = 0;
+    bool _blockActive = false;
+    bool _blockMoving = false;
+    bool _blockHasMove = false;
+    float _blockMoveX = 0.0f;
+    float _blockMoveY = 0.0f;        // the spot was chosen with the members kept out of the area's radius only
     float _carriedX = 0.0f;
     float _carriedY = 0.0f;
     /// Start of the current death/ghost recovery, 0 when alive.

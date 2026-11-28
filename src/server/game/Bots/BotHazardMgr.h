@@ -92,8 +92,10 @@ namespace BotHazard
         bool Inside = true;             // an area trigger the bot is NOT inside is only a shape to avoid
                                         // (`CollectShared`); `Collect` never reports one
         uint32 TriggerSpellId = 0;      // a `bot_hazard_spell_area` cast row: the cast in progress (SpellId is its area spell)
+        uint32 ReachEntry = 0;          // a `bot_hazard_creature_reach` row: the creature's entry (Radius is its reach)
+        /// A hazard a data row names (a spell-area cast row or a creature reach row).
+        bool IsDataRow() const { return TriggerSpellId != 0 || ReachEntry != 0; }
     };
-
 
     /// A persistent area aura (dynamic object) is dangerous when its spell is
     /// hostile or deals damage. Positive ground effects (e.g. a healing circle)
@@ -331,9 +333,10 @@ namespace BotHazard
 
     /// Where a bearer drops its area: outside every member shape (`EscapeQuery::Shapes`, with `Clearance`) and every
     /// effect, within the hold of the victim (when HasVictim), within `AnchorRange` of the anchor (when HasAnchor: the
-    /// party's healer, or the tank for the healer itself) and within `MaxTravel` of the bot. Ranked: nearest a gather
-    /// point when there is one (an earlier drop's creature), else farthest from the other members' centroid, then
-    /// shortest travel.
+    /// party's healer, or the tank for the healer itself) and within `MaxTravel` of the bot. Ranked: farthest from the
+    /// away point when there is one (the target the dropped creature later charges), else nearest a gather point (an
+    /// earlier drop's creature, when no reach row keeps the bot out of it), else farthest from the other members'
+    /// centroid, then shortest travel.
     struct CarriedQuery
     {
         EscapeQuery Base;
@@ -346,6 +349,11 @@ namespace BotHazard
         float CentroidX = 0.0f;
         float CentroidY = 0.0f;
         std::vector<std::pair<float, float>> Gather;
+        // A spot far from this point ranks first (the target the dropped creature later charges, when a charge
+        // row names it): the drop goes to the room edge away from it.
+        bool HasAway = false;
+        float AwayX = 0.0f;
+        float AwayY = 0.0f;
     };
 
     /// Whether a spot satisfies every constraint of \a query (geometry only).
@@ -354,6 +362,76 @@ namespace BotHazard
     /// The candidate spots, best first (geometry only); `EscapeSpot::Kind` is Ring for a spot around the bot and
     /// Straight for one beside a gather point.
     EscapeChoice ChooseCarriedSpot(CarriedQuery const& query);
+
+    // ---- Creature rows (characters.bot_hazard_creature_reach / bot_hazard_creature_charge) ---------------------
+    /// A creature that strikes the nearest player within `Reach` yd (`StillOnly`: only while it is not moving).
+    struct CreatureReachRow
+    {
+        uint32 Entry = 0;
+        float Reach = 0.0f;
+        bool StillOnly = false;
+    };
+
+    /// A creature that, while its summoner carries `SummonerAuraId`, runs at the nearest `TargetEntry` and stops on
+    /// the first player within `InterceptRange` yd of it, else at `TargetReach` yd of the target.
+    struct CreatureChargeRow
+    {
+        uint32 Entry = 0;
+        uint32 TargetEntry = 0;
+        uint32 SummonerAuraId = 0;
+        float InterceptRange = 0.0f;
+        float TargetReach = 0.0f;
+    };
+
+    /// Read both tables (boot); logs the row counts.
+    void LoadCreatureRows();
+    CreatureReachRow const* GetCreatureReach(uint32 entry);
+    CreatureChargeRow const* GetCreatureCharge(uint32 entry);
+    bool HasCreatureChargeRows();
+    std::vector<uint32> GetCreatureChargeEntries();
+
+    /// The charge-block plan's inputs (geometry only): a charging creature and a bot that can stand in its way.
+    struct ChargeRunner
+    {
+        ObjectGuid Guid;
+        CreatureChargeRow const* Row = nullptr;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float TargetX = 0.0f;
+        float TargetY = 0.0f;
+        float Speed = 0.0f;             // yd/s
+        float Reach = 0.0f;             // the runner's and a player's combat reach, added to InterceptRange
+    };
+
+    struct ChargeBlocker
+    {
+        ObjectGuid Guid;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Speed = 0.0f;             // yd/s
+        bool HasAnchor = false;         // the healer: the spot stays within AnchorRange of the anchor (the tank)
+        float AnchorX = 0.0f;
+        float AnchorY = 0.0f;
+        float AnchorRange = 0.0f;
+    };
+
+    struct ChargeAssignment
+    {
+        ObjectGuid Blocker;
+        ObjectGuid Runner;
+        uint32 RunnerIndex = 0;
+        float X = 0.0f;                 // where the blocker stands: on the runner's path
+        float Y = 0.0f;
+        float BlockerSec = 0.0f;        // the blocker's walk there
+        float RunnerSec = 0.0f;         // the runner's run there
+        float TargetYd = 0.0f;          // the spot's distance to the target
+        bool Late = false;              // no spot on the path the blocker reaches first: the least late one
+    };
+
+    /// One blocker per runner where possible, the runner nearest its target first: each takes the spot on the
+    /// runner's remaining path it reaches soonest ahead of the runner; runners no blocker can beat get the
+    /// remaining blockers, least late first.
+    std::vector<ChargeAssignment> PlanChargeBlocks(std::vector<ChargeRunner> const& runners, std::vector<ChargeBlocker> const& blockers);
 
     /// Shared per-party scan counters (roadmap item 770): scans run vs reused.
     struct ScanStats

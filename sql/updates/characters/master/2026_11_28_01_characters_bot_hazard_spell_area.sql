@@ -2,8 +2,10 @@
 -- (BotHazardMgr: dynamic objects, hazard-aura creatures, area triggers, front arcs) cannot see before the area lands.
 --   trigger_kind 'aura': an aura on a bot that, when it expires, lands area_spell_id at the bearer. The bearer takes it to
 --     a spot more than the area's radius (area_spell_id's SpellInfo) plus a margin from every other party member before
---     the aura's remaining duration runs out (BotAI::UpdateCarriedAreaAvoidance). gather_entry: the creature an earlier
---     expiry left behind; a bearer drops beside one when it can.
+--     the aura's remaining duration runs out (BotAI::UpdateCarriedAreaAvoidance). gather_entry: the creature an expiry
+--     leaves behind. With a bot_hazard_creature_reach row for it, the bearer keeps earlier ones and the members out of
+--     its reach and, with a bot_hazard_creature_charge row, drops it far from the target it charges; with neither, the
+--     bearer drops beside an earlier one when it can.
 --   trigger_kind 'cast': a creature cast that, when it completes, lands area_spell_id around the caster. While the cast
 --     is in progress the caster is a ground hazard of the area's radius (BotHazardMgr ScanWorld).
 CREATE TABLE IF NOT EXISTS `bot_hazard_spell_area` (

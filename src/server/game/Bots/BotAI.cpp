@@ -66,6 +66,7 @@
 #include "StringFormat.h"
 #include "ThreatManager.h"
 #include "Timer.h"
+#include "TemporarySummon.h"
 #include <algorithm>
 #include <climits>
 #include <cstring>
@@ -6168,6 +6169,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _carriedAuraCast.Clear();
     }
 
+    // Item 1266: a creature charging a party target (a `bot_hazard_creature_charge` row) is met on its path.
+    if (UpdateChargeBlock())
+        return true;
+
     BotHazard::Hazard const* threat = nullptr;
     float x = 0.0f;
     float y = 0.0f;
@@ -6176,6 +6181,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     uint32 chosenSafe = 0;
     float chosenVictimYd = 0.0f;
     bool chosenKeepsPosture = true;
+    bool chosenHoldRelaxed = false;
     GuidSet refusedNow;
 
     while (!candidates.empty())
@@ -6269,6 +6275,58 @@ bool BotAI::UpdateCombatHazardAvoidance()
             break;
         }
 
+        // Item 1266: a hazard a data row names (a creature reach row, a spell-area cast row) is a mechanic the fight
+        // expects the bot to walk out of, not one it fights inside of: when no spot keeps the victim hold, a ranged
+        // bot (or a healer) may go out to its own casting reach of the victim, and a melee bot - the tank included,
+        // whose victim follows it - may leave melee. Every other hazard keeps the hold.
+        if (candidate->IsDataRow() && hold.Has)
+        {
+            CombatPosture const posture = ResolveCombatPosture(me);
+            BotHazard::EscapeQuery relaxed = query;
+            VictimHold relaxedHold = hold;
+            if (posture == CombatPosture::Melee)
+            {
+                relaxed.HasVictim = false;
+                relaxed.HasPreferArc = false;
+                relaxed.PreferMin = 0.0f;
+                relaxedHold.Has = false;
+            }
+            else
+            {
+                float const castRange = posture == CombatPosture::Healer
+                    ? sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f)
+                    : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+                relaxed.HoldLimit = std::max(hold.Limit, castRange + me->GetCombatReach() + hold.Victim->GetCombatReach());
+                relaxedHold.Limit = relaxed.HoldLimit;
+                relaxedHold.InMelee = false;
+            }
+
+            BotHazard::EscapeChoice const relaxedChoice = BotHazard::ChooseEscapeSpot(relaxed);
+            uint32 relaxedQueries = 0;
+            for (BotHazard::EscapeSpot const& spot : relaxedChoice.Safe)
+            {
+                if (relaxedQueries++ >= BOT_HAZARD_SPOT_QUERIES)
+                    break;
+                if (EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ))
+                {
+                    threat = candidate;
+                    x = spot.X;
+                    y = spot.Y;
+                    chosenKind = spot.Kind;
+                    chosenCandidates = relaxedChoice.Candidates;
+                    chosenSafe = uint32(relaxedChoice.Safe.size());
+                    chosenVictimYd = std::hypot(x - query.VictimX, y - query.VictimY);
+                    chosenKeepsPosture = false;
+                    chosenHoldRelaxed = true;
+                    // The kept-spot test below measures against this limit: a melee bot's relaxed spot has none.
+                    _hazardHoldLimit = relaxed.HasVictim ? relaxed.HoldLimit : std::numeric_limits<float>::max();
+                    break;
+                }
+            }
+            if (threat)
+                break;
+        }
+
         // This one cannot be left: drop it and ask the next candidate.
         LogEscapeRefused(me, *candidate, hold, choice.Candidates, uint32(choice.Safe.size()), _hazardRefusedLogged, refusedNow);
         candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
@@ -6314,10 +6372,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .Bool("keeps_posture", chosenKeepsPosture).Emit();
         else
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "ground").Str("source", source).Str("spell", spell)
-                .UInt("spell_id", threat->SpellId).UInt("trigger_spell_id", threat->TriggerSpellId).Real("radius", threat->Radius)
+                .UInt("spell_id", threat->SpellId).UInt("trigger_spell_id", threat->TriggerSpellId).UInt("reach_entry", threat->ReachEntry)
+                .Real("radius", threat->Radius)
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
                 .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
-                .Bool("keeps_posture", chosenKeepsPosture).Emit();
+                .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed).Emit();
     }
 
     // A cast that holds the bot in place (PointMovementGenerator.cpp:66/:153 refuse to launch
@@ -6416,6 +6475,213 @@ bool BotAI::UpdateCombatHazardAvoidance()
     return true;
 }
 
+namespace
+{
+    /// Item 1266: one party's charge-block plan (`BotHazard::PlanChargeBlocks`), made by the first member to ask and
+    /// read by the others until it is CHARGE_PLAN_TTL_MS old, so every member works from the same assignment.
+    struct ChargePlan
+    {
+        int64 MadeMs = 0;
+        std::vector<BotHazard::ChargeAssignment> Assignments;
+        std::vector<BotHazard::ChargeRunner> Runners;
+        uint32 Blockers = 0;
+    };
+
+    constexpr int64 CHARGE_PLAN_TTL_MS = 250;
+    constexpr float CHARGE_SCAN_RANGE = 100.0f;
+    constexpr float CHARGE_TARGET_RANGE = 150.0f;
+    constexpr float CHARGE_MEMBER_RANGE = 80.0f;
+    constexpr float CHARGE_HEAL_RANGE_MARGIN = 3.0f;
+
+    std::mutex g_chargePlanLock;
+    std::unordered_map<ObjectGuid, ChargePlan> g_chargePlans;   // by group
+
+    /// The charging creatures around \a bot: a charge row's entry, moving, while its summoner carries the row's aura.
+    std::vector<BotHazard::ChargeRunner> CollectChargeRunners(Player* bot)
+    {
+        std::vector<BotHazard::ChargeRunner> runners;
+        std::list<Creature*> creatures;
+        for (uint32 const entry : BotHazard::GetCreatureChargeEntries())
+            bot->GetCreatureListWithEntryInGrid(creatures, entry, CHARGE_SCAN_RANGE);
+        for (Creature* creature : creatures)
+        {
+            BotHazard::CreatureChargeRow const* const row = BotHazard::GetCreatureCharge(creature->GetEntry());
+            if (!row || !creature->IsAlive() || creature->movespline->Finalized())
+                continue;
+            if (row->SummonerAuraId)
+            {
+                TempSummon const* const summon = creature->ToTempSummon();
+                Unit const* const summoner = summon ? summon->GetSummonerUnit() : nullptr;
+                if (!summoner || !summoner->HasAura(row->SummonerAuraId))
+                    continue;
+            }
+            Creature const* const target = creature->FindNearestCreature(row->TargetEntry, CHARGE_TARGET_RANGE, true);
+            if (!target)
+                continue;
+            BotHazard::ChargeRunner runner;
+            runner.Guid = creature->GetGUID();
+            runner.Row = row;
+            runner.X = creature->GetPositionX();
+            runner.Y = creature->GetPositionY();
+            runner.TargetX = target->GetPositionX();
+            runner.TargetY = target->GetPositionY();
+            runner.Speed = creature->GetSpeed(MOVE_RUN);
+            runner.Reach = creature->GetCombatReach() + bot->GetCombatReach();
+            runners.push_back(runner);
+        }
+        return runners;
+    }
+}
+
+bool BotAI::UpdateChargeBlock()
+{
+    constexpr float BLOCK_SPOT_ARRIVED_YD = 1.0f;
+    constexpr float BLOCK_SPOT_MOVED_YD = 1.5f;
+    constexpr int32 BLOCK_CAST_GRACE_MS = 300;
+
+    auto endBlock = [this](char const* why)
+    {
+        if (!_blockActive)
+            return;
+        float chargerYd = -1.0f;
+        bool chargerMoving = false;
+        if (Creature const* const charger = ObjectAccessor::GetCreature(*me, _blockRunner))
+        {
+            chargerYd = me->GetExactDist2d(charger);
+            chargerMoving = !charger->movespline->Finalized();
+        }
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "block_end").Str("why", why).UInt("entry", _blockEntry)
+            .UInt("target_entry", _blockTargetEntry).UInt("aura_id", _blockAuraId).Real("charger_yd", chargerYd)
+            .Bool("charger_moving", chargerMoving).UInt("assignments", _blockAssignments).Emit();
+        _blockActive = false;
+        _blockMoving = false;
+        _blockRunner.Clear();
+        _blockAssignments = 0;
+    };
+
+    Group const* const group = me->GetGroup();
+    if (!BotHazard::HasCreatureChargeRows() || !group || !me->IsInCombat() || sBotLfgMgr->IsPartyTank(me))
+    {
+        endBlock("none");
+        return false;
+    }
+
+    int64 const now = GameTime::GetGameTimeMS();
+    BotHazard::ChargeAssignment mine;
+    bool found = false;
+    uint32 runnerCount = 0;
+    uint32 blockerCount = 0;
+    BotHazard::CreatureChargeRow const* row = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_chargePlanLock);
+        std::erase_if(g_chargePlans, [now](auto const& entry) { return now - entry.second.MadeMs > 5000; });
+        ChargePlan& plan = g_chargePlans[group->GetGUID()];
+        if (now - plan.MadeMs >= CHARGE_PLAN_TTL_MS)
+        {
+            plan.MadeMs = now;
+            plan.Runners = CollectChargeRunners(me);
+            plan.Assignments.clear();
+            plan.Blockers = 0;
+            if (!plan.Runners.empty())
+            {
+                Player* tank = nullptr;
+                for (GroupReference const& reference : group->GetMembers())
+                    if (Player* const member = reference.GetSource())
+                        if (member->IsAlive() && member->IsInMap(me) && sBotLfgMgr->IsPartyTank(member))
+                            tank = member;
+
+                std::vector<BotHazard::ChargeBlocker> blockers;
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    Player* const member = reference.GetSource();
+                    if (!member || !member->IsAlive() || !member->IsInMap(me) || member == tank
+                        || me->GetExactDist2d(member) > CHARGE_MEMBER_RANGE || !dynamic_cast<BotAI*>(member->GetAI()))
+                        continue;
+                    BotHazard::ChargeBlocker blocker;
+                    blocker.Guid = member->GetGUID();
+                    blocker.X = member->GetPositionX();
+                    blocker.Y = member->GetPositionY();
+                    blocker.Speed = member->GetSpeed(MOVE_RUN);
+                    // The healer keeps the tank inside its own reach.
+                    if (tank && sBotRotationMgr->IsPartyHealer(member))
+                    {
+                        blocker.HasAnchor = true;
+                        blocker.AnchorX = tank->GetPositionX();
+                        blocker.AnchorY = tank->GetPositionY();
+                        blocker.AnchorRange = std::max(sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f) - CHARGE_HEAL_RANGE_MARGIN, 5.0f);
+                    }
+                    blockers.push_back(blocker);
+                }
+                plan.Blockers = uint32(blockers.size());
+                plan.Assignments = BotHazard::PlanChargeBlocks(plan.Runners, blockers);
+            }
+        }
+        runnerCount = uint32(plan.Runners.size());
+        blockerCount = plan.Blockers;
+        for (BotHazard::ChargeAssignment const& assignment : plan.Assignments)
+            if (assignment.Blocker == me->GetGUID())
+            {
+                mine = assignment;
+                row = plan.Runners[assignment.RunnerIndex].Row;
+                found = true;
+                break;
+            }
+    }
+
+    if (!found)
+    {
+        endBlock(runnerCount ? "unassigned" : "no_charger");
+        return false;
+    }
+
+    // The healer's spot also keeps its line of sight to the party's tank (the plan holds it inside the tank's reach).
+    float z = me->GetPositionZ();
+    me->UpdateAllowedPositionZ(mine.X, mine.Y, z);
+
+    if (!_blockActive || _blockRunner != mine.Runner)
+    {
+        endBlock("next");
+        _blockActive = true;
+        _blockRunner = mine.Runner;
+        _blockEntry = row->Entry;
+        _blockTargetEntry = row->TargetEntry;
+        _blockAuraId = row->SummonerAuraId;
+        _blockHasMove = false;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "block").UInt("entry", row->Entry).UInt("target_entry", row->TargetEntry)
+            .UInt("aura_id", row->SummonerAuraId).Real("spot_x", mine.X).Real("spot_y", mine.Y).Real("travel_yd", me->GetExactDist2d(mine.X, mine.Y))
+            .Real("bot_sec", mine.BlockerSec).Real("charger_sec", mine.RunnerSec).Real("target_yd", mine.TargetYd).Bool("late", mine.Late)
+            .UInt("chargers", runnerCount).UInt("blockers", blockerCount).Emit();
+    }
+    ++_blockAssignments;
+
+    bool const arrived = me->GetExactDist2d(mine.X, mine.Y) <= BLOCK_SPOT_ARRIVED_YD;
+    _blockMoving = !arrived;
+    if (arrived)
+        return true;
+
+    if (me->IsMovementPreventedByCasting())
+        for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        {
+            Spell* const spell = me->GetCurrentSpell(slot);
+            if (!spell || me->CanCastSpellWhileMoving(spell->GetSpellInfo()) || spell->GetTimer() <= BLOCK_CAST_GRACE_MS)
+                continue;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cancel_cast").UInt("spell", spell->GetSpellInfo()->Id)
+                .UInt("left_ms", uint32(std::max(spell->GetTimer(), 0))).Str("source", "block").Emit();
+            me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
+        }
+
+    // The plan moves the spot along the path as the charger runs: a new order only once it has moved.
+    if (!_blockHasMove || std::hypot(_blockMoveX - mine.X, _blockMoveY - mine.Y) > BLOCK_SPOT_MOVED_YD
+        || me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+    {
+        _blockHasMove = true;
+        _blockMoveX = mine.X;
+        _blockMoveY = mine.Y;
+        BotSteer::MoveTo(me, mine.X, mine.Y, z, "charge_block");
+    }
+    return true;
+}
+
 bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& hazardQuery)
 {
     // Past the area's radius plus a member's combat reach, this much more: members move while the aura runs.
@@ -6426,6 +6692,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     constexpr float CARRIED_HEAL_RANGE_MARGIN = 3.0f;
     constexpr float CARRIED_MEMBER_RANGE = 60.0f;
     constexpr float CARRIED_GATHER_RANGE = 40.0f;
+    constexpr float CARRIED_AWAY_RANGE = 150.0f;
     constexpr float CARRIED_SPOT_ARRIVED_YD = 1.5f;
     constexpr int32 CARRIED_CAST_GRACE_MS = 500;
 
@@ -6438,6 +6705,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         _carriedHasSpot = false;
         _carriedMoving = false;
         _carriedRefusedLogged = false;
+        _carriedNarrow = false;
     }
 
     BotHazard::CarriedQuery query;
@@ -6468,6 +6736,16 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         hold.Has = false;
     }
 
+    // The creature the drop leaves behind (the row's gather_entry): when a reach row names it, the members are kept
+    // out of its reach as well as out of the area (a drop that clears only the area moves them all once it lands),
+    // earlier drops are kept out of the bot's own spot, and when a charge row names it the spot farthest from the
+    // target it later charges ranks first (the room edge away from it). A member spacing that finds no spot falls
+    // back to the area's radius alone.
+    BotHazard::CreatureReachRow const* const gatherReach = carried.Row->GatherEntry ? BotHazard::GetCreatureReach(carried.Row->GatherEntry) : nullptr;
+    BotHazard::CreatureChargeRow const* const gatherCharge = carried.Row->GatherEntry ? BotHazard::GetCreatureCharge(carried.Row->GatherEntry) : nullptr;
+    float const memberRadius = gatherReach ? std::max(carried.Radius, gatherReach->Reach) : carried.Radius;
+    size_t const baseShapes = query.Base.Shapes.size();
+
     Player* healer = nullptr;
     Player* tank = nullptr;
     float sumX = 0.0f;
@@ -6497,7 +6775,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             BotHazard::EscapeShape shape;
             shape.X = mx;
             shape.Y = my;
-            shape.Radius = carried.Radius + member->GetCombatReach();
+            shape.Radius = memberRadius + member->GetCombatReach() + (gatherReach ? me->GetCombatReach() : 0.0f);
             query.Base.Shapes.push_back(shape);
             sumX += member->GetPositionX();
             sumY += member->GetPositionY();
@@ -6527,19 +6805,39 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     float const speed = me->GetSpeed(MOVE_RUN);
     query.MaxTravel = std::max(1.0f, speed * float(std::max(carried.RemainingMs - CARRIED_REACTION_MS, 0)) / 1000.0f);
 
+    std::vector<BotHazard::EscapeShape> memberShapes(query.Base.Shapes.begin() + baseShapes, query.Base.Shapes.end());
     if (carried.Row->GatherEntry)
     {
         std::list<Creature*> gather;
-        me->GetCreatureListWithEntryInGrid(gather, carried.Row->GatherEntry, CARRIED_GATHER_RANGE);
+        me->GetCreatureListWithEntryInGrid(gather, carried.Row->GatherEntry, gatherReach ? CARRIED_MEMBER_RANGE : CARRIED_GATHER_RANGE);
         for (Creature const* creature : gather)
-            if (creature->IsAlive())
+        {
+            if (!creature->IsAlive())
+                continue;
+            if (gatherReach)
+            {
+                BotHazard::EscapeShape shape;
+                shape.X = creature->GetPositionX();
+                shape.Y = creature->GetPositionY();
+                shape.Radius = gatherReach->Reach + me->GetCombatReach() + creature->GetCombatReach();
+                query.Base.Shapes.push_back(shape);
+            }
+            else
                 query.Gather.emplace_back(creature->GetPositionX(), creature->GetPositionY());
+        }
     }
+    if (gatherCharge)
+        if (Creature const* const target = me->FindNearestCreature(gatherCharge->TargetEntry, CARRIED_AWAY_RANGE, true))
+        {
+            query.HasAway = true;
+            query.AwayX = target->GetPositionX();
+            query.AwayY = target->GetPositionY();
+        }
 
-    auto nearestMemberYd = [&query](float x, float y)
+    auto nearestMemberYd = [&memberShapes](float x, float y)
     {
         float nearest = -1.0f;
-        for (BotHazard::EscapeShape const& shape : query.Base.Shapes)
+        for (BotHazard::EscapeShape const& shape : memberShapes)
         {
             float const yd = std::hypot(x - shape.X, y - shape.Y);
             if (nearest < 0.0f || yd < nearest)
@@ -6549,7 +6847,18 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     };
 
     // The spot already ordered stays while it still clears everybody.
-    bool const keep = _carriedHasSpot && BotHazard::IsCarriedSpotSafe(query, _carriedX, _carriedY);
+    auto narrowMembers = [&](BotHazard::CarriedQuery& narrowed)
+    {
+        for (size_t i = 0; i < memberShapes.size(); ++i)
+            narrowed.Base.Shapes[baseShapes + i].Radius = memberShapes[i].Radius - (memberRadius - carried.Radius) - me->GetCombatReach();
+    };
+    bool keep = _carriedHasSpot && BotHazard::IsCarriedSpotSafe(query, _carriedX, _carriedY);
+    if (!keep && _carriedHasSpot && _carriedNarrow && gatherReach)
+    {
+        BotHazard::CarriedQuery narrowed = query;
+        narrowMembers(narrowed);
+        keep = BotHazard::IsCarriedSpotSafe(narrowed, _carriedX, _carriedY);
+    }
     if (!keep)
     {
         float x = 0.0f;
@@ -6565,14 +6874,23 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             chosen = "in_place";
         }
         else
+            for (bool const narrow : { false, true })
         {
+            // The second pass: the members kept out of the area's radius only.
+            if (narrow)
+            {
+                if (!gatherReach)
+                    break;
+                narrowMembers(query);
+            }
             BotHazard::EscapeChoice const choice = BotHazard::ChooseCarriedSpot(query);
             candidates = choice.Candidates;
             safe = uint32(choice.Safe.size());
             uint32 queries = 0;
             for (BotHazard::EscapeSpot const& spot : choice.Safe)
             {
-                if (queries++ >= BOT_HAZARD_SPOT_QUERIES * 2)
+                // The away ranking puts the room's far edge first, past which no spot is walkable.
+                if (queries++ >= BOT_HAZARD_SPOT_QUERIES * 4)
                     break;
                 float spotZ = 0.0f;
                 if (!EscapeSpotUsable(me, hold, spot.X, spot.Y, spotZ))
@@ -6582,9 +6900,12 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 x = spot.X;
                 y = spot.Y;
                 z = spotZ;
-                chosen = spot.Kind == BotHazard::EscapeKind::Straight ? "gather" : "ring";
+                chosen = spot.Kind == BotHazard::EscapeKind::Straight ? "gather" : (narrow ? "ring_area_only" : "ring");
+                _carriedNarrow = narrow;
                 break;
             }
+            if (chosen)
+                break;
         }
 
         if (!chosen)
@@ -6611,7 +6932,9 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             .UInt("candidates", candidates).UInt("safe", safe).Real("spot_x", x).Real("spot_y", y).Real("spot_z", z)
             .Real("travel_yd", std::hypot(x - query.Base.BotX, y - query.Base.BotY)).Real("max_travel_yd", query.MaxTravel)
             .Real("nearest_member_yd", nearestMemberYd(x, y)).Real("nearest_member_now_yd", nearestMemberYd(query.Base.BotX, query.Base.BotY))
-            .Bool("anchor", anchor != nullptr).UInt("gather", uint32(query.Gather.size())).Emit();
+            .Bool("anchor", anchor != nullptr).UInt("gather", uint32(query.Gather.size())).Bool("away", query.HasAway)
+            .Real("away_yd", query.HasAway ? std::hypot(x - query.AwayX, y - query.AwayY) : 0.0f)
+            .UInt("kept_out", uint32(query.Base.Shapes.size() - baseShapes - memberShapes.size())).Emit();
     }
 
     float z = me->GetPositionZ();
