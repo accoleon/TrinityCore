@@ -1,0 +1,13 @@
+# Item 1249 - slice slice-i1249, fix commit 32577b0974 (BotDungeonMgr.cpp ClearOfUnengaged roamFar=false)
+./stack.sh new slice-i1249 --bots 2 --no-wait ; ./dev-loop.sh --stack slice-i1249
+# bots: observe console "bots create random 1 <class id>" x25 (warrior 1, priest 5, rogue 4, hunter 3, warlock 9; Darren..Reese), then character level 18 / bots chromietime cata / bots goal none / bots resume per bot
+# slice bots.conf: Bot.AutoLogin.Min/Max 25, QueueWithoutPlayer 1, DungeonId 8, PartiesPerDungeon 5; observe console 'reload config'
+./stack.sh party slice-i1249 Darren,Errol,...,Reese --no-wait ; ./dev-loop.sh --stack slice-i1249 --sql   # fresh boot, t0 1795837064318
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1249/logs/worldserver/bots-events.sqlite <window> 1795837064318
+python3 -I docs/evidence/i1249/split.py <window> 05,06,07,08,09      # split-i1249.txt (roam_only 4554)
+python3 -I docs/evidence/i1249/refuse.py <window>                      # refuse-i1249.txt
+python3 -I docs/evidence/i1249/godfrey.py <window>                     # godfrey-i1249.txt
+python3 -I docs/evidence/i1249/phases.py <window>                      # phases-i1249.txt
+python3 -I docs/evidence/i1232-run2/metrics.py <window> docs/evidence/i1232-run2/sfk-creatures-world.tsv Party-0-000000000005,...09   # metrics-i1249.txt
+python3 -I docs/evidence/i1179-run1/adds.py <window> docs/evidence/i1232-run2/add-spawns-world.tsv   # adds-i1249.txt
+python3 -I docs/evidence/i1179-run3/cohesion.py <window> 12 2000 1795837064318 (party 05) and ... 1795837130000 (parties 06-09)   # cohesion-i1249*.txt

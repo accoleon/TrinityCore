@@ -1,0 +1,36 @@
+window /home/accoleon/wowmidnight/stacks/evidence-archive-2026-11-27/docs/evidence/i1249/bots-events-i1249-window.sqlite  first entry 1795837066157  radius 12.0  position age 2000 ms
+== Party-0-000000000002 members Errol entry 1795837066157
+  gather: non-engaged pulls 0 (engaged 0); worst member yd at open median None max None; over 12 yd 0; member positions unknown 0
+  extra creatures per non-engaged pull: [] total 0 pulls>0 0
+  Group.pull.add rows by link: {}; proximity adds (link none): []
+  baron: first damage None s, step 7 entered None s, before step 7: False, pull at that time None
+  wipes detected 0; run end ended_by tankless deaths 0 pulls 0 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': None, 'Baron Silverlaine': None, 'Commander Springvale': None, 'Lord Walden': None, 'Lord Godfrey': None}
+== Party-0-000000000003 members Cayne,Gage,Benedict entry 1795837066158
+  gather: non-engaged pulls 0 (engaged 0); worst member yd at open median None max None; over 12 yd 0; member positions unknown 0
+  extra creatures per non-engaged pull: [] total 0 pulls>0 0
+  Group.pull.add rows by link: {}; proximity adds (link none): []
+  baron: first damage None s, step 7 entered None s, before step 7: False, pull at that time None
+  wipes detected 0; run end ended_by tankless deaths 0 pulls 0 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': None, 'Baron Silverlaine': None, 'Commander Springvale': None, 'Lord Walden': None, 'Lord Godfrey': None}
+== Party-0-000000000004 members Cedric,Anselm,Dalar entry 1795837066158
+  gather: non-engaged pulls 0 (engaged 0); worst member yd at open median None max None; over 12 yd 0; member positions unknown 0
+  extra creatures per non-engaged pull: [] total 0 pulls>0 0
+  Group.pull.add rows by link: {}; proximity adds (link none): []
+  baron: first damage None s, step 7 entered None s, before step 7: False, pull at that time None
+  wipes detected 0; run end ended_by tankless deaths 0 pulls 0 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': None, 'Baron Silverlaine': None, 'Commander Springvale': None, 'Lord Walden': None, 'Lord Godfrey': None}
+== Party-0-000000000005 members Darren,Lamarre,Aedelas,Leroy,Landazar entry 1795837067043
+  gather: non-engaged pulls 28 (engaged 9); worst member yd at open median 10.45 max 21.9; over 12 yd 10; member positions unknown 25
+  gather (pull row): gather_worst_yd max 11.9 over 12 0; all_sight false 0 of 28
+  gather failures (s, pull_n, worst yd, all_sight, worst member, blind, Travel.door.cut on Cell Door spawn 224812 by the worst member in the 60 s before): []
+  extra creatures per non-engaged pull: [0, 2, 0, 0, 0, 5, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 6, 1, 1, 0, 0, 0, 0, 0] total 19 pulls>0 7
+  Group.pull.add rows by link: {'assist': 3, 'none': 12}; proximity adds (link none): [(1, 'Frantic Geist', 'none', 23.3, 12.3), (1, 'Corpse Eater', 'none', 27.6, 10.3), (1, 'Frantic Geist', 'none', 18.6, 18.2), (3, 'Frantic Geist', 'none', 14.7, 14.9), (14, 'Shadowy Attendant', 'none', 14.5, 4.0), (19, 'Tormented Officer', 'none', 16.3, 4.1), (19, 'Tormented Officer', 'none', 14.0, 3.0), (29, 'Spitebone Guardian', 'none', 18.8, 22.6), (31, 'Dark Creeper', 'none', 7.9, 33.5), (31, 'Dark Creeper', 'none', 8.0, 32.3), (31, 'Dark Creeper', 'none', 8.6, 34.7), (31, 'Dark Creeper', 'none', 9.0, 34.3)]
+  baron: first damage 746.9 s, step 7 entered 724.8 s, before step 7: False, pull at that time ('walk_clear', 3887)
+  wipes detected 0; run end ended_by finished deaths 0 pulls 37 wipes 0
+  boss kills (min from entry): {'Baron Ashbury': 4.5, 'Baron Silverlaine': 14.0, 'Commander Springvale': 18.2, 'Lord Walden': 27.7, 'Lord Godfrey': 32.9}
+== pooled
+  non-engaged pulls 28; worst member yd median 10.45 max 21.9; pulls over 12 yd 10
+  pull-row gather over radius 0, pull-row all_sight false 0
+  extra creatures total 19 in 7 pulls; Group.pull.add link=none 12
+  parties engaging Baron Silverlaine before step 7: 0 of 4; wipes 0
