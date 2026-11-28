@@ -522,6 +522,7 @@ namespace
     CurvePointsContainer _curvePoints;
     EmotesTextSoundContainer _emoteTextSounds;
     std::unordered_map<std::pair<uint32 /*level*/, int32 /*expansion*/>, ExpectedStatEntry const*> _expectedStatsByLevel;
+    int32 _activeMythicPlusMilestoneSeason = 0;
     std::unordered_map<uint32 /*contentTuningId*/, std::vector<ContentTuningXExpectedEntry const*>> _expectedStatModsByContentTuning;
     FactionTeamContainer _factionTeams;
     std::unordered_map<uint32, std::set<FriendshipRepReactionEntry const*, DB2Manager::FriendshipRepReactionEntryComparator>> _friendshipRepReactions;
@@ -2544,6 +2545,22 @@ struct ExpectedStatModReducer
 
     int32 ActiveMilestoneSeason = 0;
 };
+
+void DB2Manager::InitializeActiveMythicPlusSeason(int32 milestoneSeasonOverride)
+{
+    MythicPlusSeasonEntry const* active = nullptr;
+    for (MythicPlusSeasonEntry const* season : sMythicPlusSeasonStore)
+        if (season->ExpansionLevel == CURRENT_EXPANSION && (!active || season->MilestoneSeason > active->MilestoneSeason))
+            active = season;
+
+    if (milestoneSeasonOverride)
+        _activeMythicPlusMilestoneSeason = milestoneSeasonOverride;
+    else
+        _activeMythicPlusMilestoneSeason = active ? active->MilestoneSeason : 0;
+
+    TC_LOG_INFO("server.loading", "Active Mythic+ season: id {} milestone season {}{}", active ? active->ID : 0, _activeMythicPlusMilestoneSeason,
+        milestoneSeasonOverride ? " (MythicPlus.MilestoneSeason override)" : "");
+}
 
 float DB2Manager::EvaluateExpectedStat(ExpectedStatType stat, uint32 level, int32 expansion, uint32 contentTuningId, Classes unitClass, int32 mythicPlusMilestoneSeason) const
 {

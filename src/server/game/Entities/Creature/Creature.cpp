@@ -3144,6 +3144,16 @@ void Creature::ApplyLevelScaling()
 
     int32 contentTuningId = creatureDifficulty->ContentTuningID;
 
+    // a creature without its own row for the map's difficulty uses a row reached through the fallback chain (Mythic Keystone -> Mythic -> Heroic -> Normal -> 0):
+    // that row's tuning is the one of another difficulty, so the map difficulty's tuning replaces it
+    if (!IsCritter() && !IsPet())
+    {
+        if (!GetCreatureTemplate()->difficultyStore.contains(GetMap()->GetDifficultyID()))
+            if (MapDifficultyEntry const* mapDifficulty = GetMap()->GetMapDifficulty())
+                if (mapDifficulty->ContentTuningID)
+                    contentTuningId = mapDifficulty->ContentTuningID;
+    }
+
     if (!contentTuningId && !IsCritter())
     {
         if (MapDifficultyEntry const* mapDifficulty = GetMap()->GetMapDifficulty())
@@ -3197,7 +3207,7 @@ uint64 Creature::GetMaxHealthByLevel(uint8 level) const
 {
     CreatureTemplate const* cInfo = GetCreatureTemplate();
     CreatureDifficulty const* creatureDifficulty = GetCreatureDifficulty();
-    double baseHealth = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::CreatureHealth, level, creatureDifficulty->GetHealthScalingExpansion(), m_unitData->ContentTuningID, Classes(cInfo->unit_class), 0);
+    double baseHealth = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::CreatureHealth, level, creatureDifficulty->GetHealthScalingExpansion(), m_unitData->ContentTuningID, Classes(cInfo->unit_class), sDB2Manager.GetActiveMythicPlusMilestoneSeason());
     return std::ceil(baseHealth * creatureDifficulty->HealthModifier);
 }
 
@@ -3215,7 +3225,7 @@ float Creature::GetBaseDamageForLevel(uint8 level) const
 {
     CreatureTemplate const* cInfo = GetCreatureTemplate();
     CreatureDifficulty const* creatureDifficulty = GetCreatureDifficulty();
-    return sDB2Manager.EvaluateExpectedStat(ExpectedStatType::CreatureAutoAttackDps, level, creatureDifficulty->GetHealthScalingExpansion(), m_unitData->ContentTuningID, Classes(cInfo->unit_class), 0);
+    return sDB2Manager.EvaluateExpectedStat(ExpectedStatType::CreatureAutoAttackDps, level, creatureDifficulty->GetHealthScalingExpansion(), m_unitData->ContentTuningID, Classes(cInfo->unit_class), sDB2Manager.GetActiveMythicPlusMilestoneSeason());
 }
 
 float Creature::GetDamageMultiplierForTarget(WorldObject const* target) const
@@ -3232,7 +3242,7 @@ float Creature::GetBaseArmorForLevel(uint8 level) const
 {
     CreatureTemplate const* cInfo = GetCreatureTemplate();
     CreatureDifficulty const* creatureDifficulty = GetCreatureDifficulty();
-    float baseArmor = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::CreatureArmor, level, creatureDifficulty->GetHealthScalingExpansion(), m_unitData->ContentTuningID, Classes(cInfo->unit_class), 0);
+    float baseArmor = sDB2Manager.EvaluateExpectedStat(ExpectedStatType::CreatureArmor, level, creatureDifficulty->GetHealthScalingExpansion(), m_unitData->ContentTuningID, Classes(cInfo->unit_class), sDB2Manager.GetActiveMythicPlusMilestoneSeason());
     return baseArmor * creatureDifficulty->ArmorModifier;
 }
 
