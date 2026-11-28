@@ -104,6 +104,7 @@ enum PaladinSpells
     SPELL_PALADIN_ENDURING_JUDGEMENT             = 40472,
     SPELL_PALADIN_ETERNAL_FLAME                  = 156322,
     SPELL_PALADIN_WORD_OF_GLORY_RANK_2           = 315921,
+    SPELL_PALADIN_GUIDED_PRAYER                  = 404357,
     SPELL_PALADIN_EXECUTION_SENTENCE_DAMAGE      = 387113,
     SPELL_PALADIN_EXECUTION_SENTENCE_11_SECONDS  = 406919,
     SPELL_PALADIN_EXECUTION_SENTENCE_8_SECONDS   = 386579,
@@ -1088,12 +1089,18 @@ class spell_pal_word_of_glory : public SpellScript
         if (victim != caster)
             return;
 
-        AuraEffect const* bonus = caster->GetAuraEffect(SPELL_PALADIN_WORD_OF_GLORY_RANK_2, EFFECT_0);
-        if (!bonus || !caster->GetMaxHealth())
-            return;
+        if (AuraEffect const* bonus = caster->GetAuraEffect(SPELL_PALADIN_WORD_OF_GLORY_RANK_2, EFFECT_0))
+            if (caster->GetMaxHealth())
+            {
+                float missingFraction = float(caster->GetMaxHealth() - std::min(caster->GetHealth(), caster->GetMaxHealth())) / float(caster->GetMaxHealth());
+                AddPct(pctMod, bonus->GetAmount() * missingFraction);
+            }
 
-        float missingFraction = float(caster->GetMaxHealth() - std::min(caster->GetHealth(), caster->GetMaxHealth())) / float(caster->GetMaxHealth());
-        AddPct(pctMod, bonus->GetAmount() * missingFraction);
+        // Guided Prayer: the free cast it triggers heals for its effectiveness percent of the whole heal
+        if (SpellInfo const* guidedPrayer = sSpellMgr->GetSpellInfo(SPELL_PALADIN_GUIDED_PRAYER, DIFFICULTY_NONE))
+            if (GetSpell()->IsTriggeredByAura(guidedPrayer))
+                if (AuraEffect const* gp = caster->GetAuraEffect(SPELL_PALADIN_GUIDED_PRAYER, EFFECT_1))
+                    ApplyPct(pctMod, gp->GetAmount());
     }
 
     // Rank 2 (Protection) makes a self-cast free of mana. OnCast runs after target selection and before
@@ -1116,6 +1123,36 @@ class spell_pal_word_of_glory : public SpellScript
     {
         CalcHealing += SpellCalcHealingFn(spell_pal_word_of_glory::CalculateHealing);
         OnCast += SpellCastFn(spell_pal_word_of_glory::RemoveSelfCastManaCost);
+    }
+};
+
+// 404357 - Guided Prayer
+class spell_pal_guided_prayer : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_WORD_OF_GLORY })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 }, { spellInfo->Id, EFFECT_1 } });
+    }
+
+    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        return GetTarget()->HealthBelowPct(aurEff->GetAmount());
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        // CastSpellExtraArgs(aurEff) keeps TRIGGERED_FULL_MASK: no Holy Power cost, cast time or global cooldown
+        target->CastSpell(target, SPELL_PALADIN_WORD_OF_GLORY, CastSpellExtraArgs(aurEff));
+        TC_LOG_INFO("spells.paladin", "Guided Prayer: Word of Glory cast by {} at {} health", target->GetGUID().ToString(), target->GetHealth());
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_guided_prayer::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+        OnEffectProc += AuraEffectProcFn(spell_pal_guided_prayer::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
 };
 
@@ -4819,6 +4856,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_storm);
     RegisterSpellAndAuraScriptPair(spell_pal_eternal_flame, spell_pal_eternal_flame_aura);
     RegisterSpellScript(spell_pal_word_of_glory);
+    RegisterSpellScript(spell_pal_guided_prayer);
     RegisterSpellAndAuraScriptPair(spell_pal_execution_sentence, spell_pal_execution_sentence_aura);
     RegisterSpellScript(spell_pal_expurgation);
     RegisterSpellScript(spell_pal_eye_for_an_eye);
