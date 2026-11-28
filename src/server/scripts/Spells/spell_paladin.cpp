@@ -1056,6 +1056,12 @@ class spell_pal_divine_steed : public SpellScript
     }
 };
 
+// Empyrean Legacy (387170 / 387178): the bonus percent carried by the empowered Divine Storm cast (Spell::m_customArg)
+struct EmpyreanLegacyDivineStormData
+{
+    int32 BonusPct = 0;
+};
+
 // 53385 - Divine Storm
 class spell_pal_divine_storm : public SpellScript
 {
@@ -1069,9 +1075,20 @@ class spell_pal_divine_storm : public SpellScript
         GetCaster()->SendPlaySpellVisualKit(PALADIN_VISUAL_KIT_DIVINE_STORM, 0, 0);
     }
 
+    void HandleDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (EmpyreanLegacyDivineStormData const* data = std::any_cast<EmpyreanLegacyDivineStormData>(&GetSpell()->m_customArg))
+        {
+            float const before = pctMod;
+            AddPct(pctMod, data->BonusPct);
+            TC_LOG_DEBUG("spells.paladin", "Empyrean Legacy 387178: Divine Storm 53385 damage bonus {} pctMod {} -> {}", data->BonusPct, before, pctMod);
+        }
+    }
+
     void Register() override
     {
         OnCast += SpellCastFn(spell_pal_divine_storm::HandleOnCast);
+        CalcDamage += SpellCalcDamageFn(spell_pal_divine_storm::HandleDamage);
     }
 };
 
@@ -4349,6 +4366,112 @@ static void ApplyRadiantGloryAvengingWrath(Unit* caster, Spell* wakeOfAshes)
         applied ? applied->GetDuration() : 0);
 }
 
+// Empyrean Legacy (387170, Retribution talent): "Avenging Wrath empowers your next damage dealing single target Holy Power ability
+// to automatically activate Divine Storm with 25% increased effectiveness." DB2 procs 387170 on every successful cast
+// (ProcTypeMask2 CAST_SUCCESSFUL, PROC_TRIGGER_SPELL -> 387178); the script keeps only the Avenging Wrath casts, with the
+// 387441 marker (20 s) as the internal cooldown. The buff 387178 (one charge, procs on melee spell and magic spell hits)
+// is consumed by Templar's Verdict / Final Verdict / Justicar's Vengeance, which casts Divine Storm triggered.
+enum PaladinEmpyreanLegacy
+{
+    SPELL_PALADIN_EMPYREAN_LEGACY_BUFF           = 387178,
+    SPELL_PALADIN_EMPYREAN_LEGACY_COOLDOWN       = 387441,
+    SPELL_PALADIN_TEMPLARS_VERDICT_CAST          = 85256,
+    SPELL_PALADIN_FINAL_VERDICT_CAST             = 383328,
+    SPELL_PALADIN_JUSTICARS_VENGEANCE_CAST       = 215661,
+    SPELL_PALADIN_DIVINE_STORM_CAST              = 53385,
+    SPELL_PALADIN_RADIANT_GLORY_CRUSADE_AW       = 454373
+};
+
+// 387170 - Empyrean Legacy
+class spell_pal_empyrean_legacy : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_EMPYREAN_LEGACY_BUFF, SPELL_PALADIN_EMPYREAN_LEGACY_COOLDOWN });
+    }
+
+    static bool IsAvengingWrath(uint32 spellId)
+    {
+        return spellId == SPELL_PALADIN_AVENGING_WRATH || spellId == SPELL_PALADIN_RADIANT_GLORY_AVENGING_WRATH
+            || spellId == SPELL_PALADIN_CRUSADE || spellId == SPELL_PALADIN_RADIANT_GLORY_CRUSADE_AW;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || !IsAvengingWrath(spellInfo->Id))
+            return false;
+
+        Unit* caster = eventInfo.GetActor();
+        return caster && !caster->HasAura(SPELL_PALADIN_EMPYREAN_LEGACY_COOLDOWN);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* caster = eventInfo.GetActor();
+        caster->CastSpell(caster, SPELL_PALADIN_EMPYREAN_LEGACY_BUFF, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = eventInfo.GetProcSpell()
+        });
+        caster->CastSpell(caster, SPELL_PALADIN_EMPYREAN_LEGACY_COOLDOWN, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = eventInfo.GetProcSpell()
+        });
+        TC_LOG_DEBUG("spells.paladin", "Empyrean Legacy 387170 proc: caster {} Avenging Wrath {} -> 387178 applied {}", caster->GetName(),
+            eventInfo.GetSpellInfo()->Id, caster->HasAura(SPELL_PALADIN_EMPYREAN_LEGACY_BUFF));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_empyrean_legacy::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_empyrean_legacy::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 387178 - Empyrean Legacy (buff)
+class spell_pal_empyrean_legacy_buff : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_DIVINE_STORM_CAST });
+    }
+
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!procSpell || !spellInfo || !procSpell->HasPowerTypeCost(POWER_HOLY_POWER))
+            return false;
+
+        return spellInfo->Id == SPELL_PALADIN_TEMPLARS_VERDICT_CAST || spellInfo->Id == SPELL_PALADIN_FINAL_VERDICT_CAST
+            || spellInfo->Id == SPELL_PALADIN_JUSTICARS_VENGEANCE_CAST;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* caster = eventInfo.GetActor();
+        int32 const bonusPct = aurEff->GetAmount();
+        caster->CastSpell(caster, SPELL_PALADIN_DIVINE_STORM_CAST, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = eventInfo.GetProcSpell(),
+            .CustomArg = EmpyreanLegacyDivineStormData{ .BonusPct = bonusPct }
+        });
+        TC_LOG_DEBUG("spells.paladin", "Empyrean Legacy 387178 consumed: caster {} spender {} -> Divine Storm 53385 cast, bonus {}", caster->GetName(),
+            eventInfo.GetSpellInfo()->Id, bonusPct);
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_empyrean_legacy_buff::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_empyrean_legacy_buff::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 255937 - Wake of Ashes
 class spell_pal_wake_of_ashes : public SpellScript
 {
@@ -4996,6 +5119,8 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_shield);
     RegisterSpellScript(spell_pal_divine_steed);
     RegisterSpellScript(spell_pal_divine_storm);
+    RegisterSpellScript(spell_pal_empyrean_legacy);
+    RegisterSpellScript(spell_pal_empyrean_legacy_buff);
     RegisterSpellAndAuraScriptPair(spell_pal_eternal_flame, spell_pal_eternal_flame_aura);
     RegisterSpellScript(spell_pal_word_of_glory);
     RegisterSpellScript(spell_pal_guided_prayer);
