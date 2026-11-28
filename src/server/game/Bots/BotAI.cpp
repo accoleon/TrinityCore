@@ -5509,12 +5509,24 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         .UInt("candidates", considered).Real("x", x).Real("y", y).Real("z", z).Emit();
 }
 
-bool BotAI::MeleeGateHolds(Unit* target, float& angle, float& tolerance, bool& angled)
+namespace
+{
+    /// Item 1256: in the melee gate's own mode the spot is re-picked when the target stands this far from where it stood
+    /// at the pick, at most this often (a held spot is re-tested every `BOT_FOLLOW_GATE_TEST_MS`).
+    constexpr float BOT_MELEE_GATE_REPICK_YD = 1.5f;
+    constexpr uint32 BOT_MELEE_GATE_REPICK_MS = 250;
+    /// Item 1256: a member with no allowed spot at melee reach that stands inside a radius steps out up to this far, at
+    /// most this many points tested.
+    constexpr float BOT_MELEE_GATE_STEP_MAX_YD = 10.0f;
+    constexpr uint32 BOT_MELEE_GATE_STEP_MAX_TESTS = 20;
+}
+
+bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
 {
     if (!me->GetMap()->IsDungeon() || !sBotDungeonMgr->InRunOnMap(me))
     {
-        _meleeGateHeld = false;
-        _meleeGateAngled = false;
+        _meleeGateOwn = _meleeGateHeld = _meleeGateSpotSet = false;
+        _meleeGateTarget.Clear();
         return false;
     }
 
@@ -5523,72 +5535,229 @@ bool BotAI::MeleeGateHolds(Unit* target, float& angle, float& tolerance, bool& a
     {
         _meleeGateTarget = target->GetGUID();
         _meleeGateNextMs = 0;
-        _meleeGateHeld = false;
-        _meleeGateAngled = false;
+        _meleeGateOwn = _meleeGateHeld = _meleeGateSpotSet = false;
+        _meleeGateSplineId = 0;
     }
 
+    MotionMaster* const motion = me->GetMotionMaster();
+    Creature* nearest = nullptr;
+    float margin = 0.0f;
+
+    if (!_meleeGateOwn)
+    {
+        // Item 1256: the chase's own move. Its stand point turns with the target's facing (`ChaseAngle` is relative to
+        // it) and a plain chase ends where its shortened path does, so the end of every spline it runs (a re-path when the
+        // target moved or turned, a facing relaunch) is tested, not only the sampled point below.
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE && me->movespline->Initialized()
+            && !me->movespline->Finalized() && me->movespline->GetId() != _meleeGateSplineId)
+        {
+            _meleeGateSplineId = me->movespline->GetId();
+            G3D::Vector3 const end = me->movespline->FinalDestination();
+            if (!sBotDungeonMgr->MemberSpotClear(me, end.x, end.y, end.z, nearest, margin))
+            {
+                _meleeGateOwn = true;
+                MeleeGatePick(target, wantRel, "chase_end", nearest, margin, end.x, end.y, end.z);
+                return true;
+            }
+        }
+
+        if (now < _meleeGateNextMs)
+            return false;
+        _meleeGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
+
+        // The chase's stand: melee reach from the target on the wanted angle (relative to the target's facing, as
+        // `ChaseAngle` is); a plain chase comes in on the bot's own side.
+        float const reach = std::max(0.5f, target->GetCombatReach() + me->GetCombatReach() * 0.5f);
+        float const a = target->GetOrientation() + wantRel;
+        float const x = target->GetPositionX() + std::cos(a) * reach;
+        float const y = target->GetPositionY() + std::sin(a) * reach;
+        float const z = target->GetPositionZ();
+        if (!sBotDungeonMgr->MemberMoveAllowed(me, x, y, z, "melee_chase"))
+        {
+            sBotDungeonMgr->MemberSpotClear(me, x, y, z, nearest, margin);
+            _meleeGateOwn = true;
+            MeleeGatePick(target, wantRel, "wanted", nearest, margin, x, y, z);
+            return true;
+        }
+        // Item 1256: the spot the bot stands on (or passes), whatever move took it there.
+        if (!sBotDungeonMgr->MemberSpotClear(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), nearest, margin))
+        {
+            _meleeGateOwn = true;
+            MeleeGatePick(target, wantRel, "own_spot", nearest, margin, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+            return true;
+        }
+        return false;
+    }
+
+    // The gate's own mode: the bot walks to or stands on the spot it picked (fixed in world space), or stands out.
+    bool repick = false;
+    char const* why = "";
+    float testX = me->GetPositionX(), testY = me->GetPositionY(), testZ = me->GetPositionZ();
     if (now >= _meleeGateNextMs)
     {
         _meleeGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
-        // The chase's stand: melee reach from the target on the chase's angle (relative to the target's facing, as
-        // `ChaseAngle` is); a plain chase comes in on the bot's own side.
-        float const reach = std::max(0.5f, target->GetCombatReach() + me->GetCombatReach() * 0.5f);
-        float const wantRel = angled ? angle : target->GetRelativeAngle(me);
-        auto const pointAt = [&](float rel, float& x, float& y)
+        if (_meleeGateSpotSet)
+            _meleeGateSpot.GetPosition(testX, testY, testZ);
+        if (!sBotDungeonMgr->MemberSpotClear(me, testX, testY, testZ, nearest, margin))
         {
-            float const a = target->GetOrientation() + rel;
-            x = target->GetPositionX() + std::cos(a) * reach;
-            y = target->GetPositionY() + std::sin(a) * reach;
-        };
-        float x = 0.0f, y = 0.0f;
-        pointAt(wantRel, x, y);
-        if (sBotDungeonMgr->MemberMoveAllowed(me, x, y, target->GetPositionZ(), "melee_chase"))
-        {
-            _meleeGateHeld = false;
-            _meleeGateAngled = false;
+            repick = true;
+            why = _meleeGateSpotSet ? "spot" : "own_spot";
         }
+        else if (_meleeGateHeld)
+            repick = true;   // a member standing out looks for a melee spot again
+    }
+    if (!repick && _meleeGateSpotSet && !_meleeGateHeld && getMSTimeDiff(_meleeGatePickMs, now) >= BOT_MELEE_GATE_REPICK_MS
+        && target->GetExactDist(_meleeGateTargetAt) > BOT_MELEE_GATE_REPICK_YD)
+        repick = true;
+    if (repick)
+    {
+        MeleeGatePick(target, wantRel, why, nearest, margin, testX, testY, testZ);
+        return true;
+    }
+
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (active == CHASE_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+    {
+        // Another layer installed a chase: the spot's walk replaces it.
+        if (_meleeGateSpotSet && me->GetExactDist(_meleeGateSpot) > 0.5f)
+            motion->MovePoint(0, _meleeGateSpot.GetPositionX(), _meleeGateSpot.GetPositionY(), _meleeGateSpot.GetPositionZ());
         else
         {
-            bool found = false;
-            for (uint32 k = 1; k <= 6 && !found; ++k)
-                for (float sign : { 1.0f, -1.0f })
+            motion->MoveIdle();
+            me->StopMoving();
+        }
+    }
+    _meleeChaseGenerator = nullptr;
+    if (active != POINT_MOTION_TYPE || me->movespline->Finalized())
+        FaceForAction(me, target);
+    return true;
+}
+
+void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature* nearest, float margin, float testX, float testY,
+    float testZ)
+{
+    uint32 const now = getMSTime();
+    _meleeGatePickMs = now;
+    _meleeGateTargetAt = target->GetPosition();
+    bool const wasHeld = _meleeGateHeld;
+
+    // The spots at melee reach round the target, the wanted angle first, then the nearest ones either side of it.
+    BotSpotPicker picker(me);
+    float const reach = std::max(0.5f, target->GetCombatReach() + me->GetCombatReach() * 0.5f);
+    bool found = false;
+    float px = 0.0f, py = 0.0f, pz = 0.0f, pickMargin = 0.0f, offDeg = 0.0f;
+    Creature* pickNearest = nullptr;
+    uint32 tested = 0;
+    for (uint32 k = 0; k <= 6 && !found; ++k)
+        for (float sign : { 1.0f, -1.0f })
+        {
+            float const rel = wantRel + sign * float(k) * float(M_PI) / 6.0f;
+            float x, y, z;
+            if (picker.Ground(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), reach,
+                    target->GetOrientation() + rel, x, y, z)
+                && std::fabs(z - target->GetPositionZ()) <= 3.0f && picker.Sees(target, x, y, z) && !picker.InTeleportTrigger(x, y, z))
+            {
+                ++tested;
+                Creature* n = nullptr;
+                float m = 0.0f;
+                if (sBotDungeonMgr->MemberSpotClear(me, x, y, z, n, m))
                 {
-                    float const rel = Position::NormalizeOrientation(wantRel + sign * float(k) * float(M_PI) / 6.0f);
-                    pointAt(rel, x, y);
-                    if (sBotDungeonMgr->MemberMoveAllowed(me, x, y, target->GetPositionZ(), "melee_chase", 0.0f, false))
+                    px = x, py = y, pz = z, pickMargin = m, pickNearest = n, offDeg = float(k) * 30.0f;
+                    found = true;
+                    break;
+                }
+            }
+            if (k == 0 || k == 6)
+                break;   // one point for the wanted angle and for its opposite
+        }
+
+    // None: a member standing inside a radius steps out of it (away from the creature that reaches it, the shortest
+    // step first); one standing clear stands.
+    bool stepped = false;
+    if (!found)
+    {
+        Creature* hereNearest = nullptr;
+        float hereMargin = 0.0f;
+        if (!sBotDungeonMgr->MemberSpotClear(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), hereNearest, hereMargin)
+            && hereNearest)
+        {
+            float const away = hereNearest->GetAbsoluteAngle(me);
+            uint32 stepTests = 0;
+            for (float r = 2.0f; r <= BOT_MELEE_GATE_STEP_MAX_YD && !stepped && stepTests < BOT_MELEE_GATE_STEP_MAX_TESTS; r += 2.0f)
+                for (float off : { 0.0f, 0.5236f, -0.5236f, 1.0472f, -1.0472f, 1.5708f, -1.5708f })
+                {
+                    float x, y, z;
+                    if (!picker.Ground(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), r, away + off, x, y, z)
+                        || std::fabs(z - me->GetPositionZ()) > 3.0f || !me->IsWithinLOS(x, y, z + 2.0f) || picker.InTeleportTrigger(x, y, z))
+                        continue;
+                    if (++stepTests > BOT_MELEE_GATE_STEP_MAX_TESTS)
+                        break;
+                    Creature* n = nullptr;
+                    float m = 0.0f;
+                    if (sBotDungeonMgr->MemberSpotClear(me, x, y, z, n, m))
                     {
-                        _meleeGateAngle = rel;
-                        found = true;
+                        px = x, py = y, pz = z, pickMargin = m, pickNearest = n;
+                        stepped = true;
                         break;
                     }
-                    if (k == 6)
-                        break;   // pi from both sides is one point
                 }
-            _meleeGateHeld = !found;
-            _meleeGateAngled = found;
+            tested += stepTests;
         }
     }
 
-    if (_meleeGateHeld)
+    MotionMaster* const motion = me->GetMotionMaster();
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    _meleeChaseGenerator = nullptr;
+    if (found || stepped)
     {
-        MotionMaster* const motion = me->GetMotionMaster();
-        MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        _meleeGateSpotSet = true;
+        _meleeGateHeld = !found;
+        _meleeGateSpot.Relocate(px, py, pz);
+        if (me->GetExactDist(px, py, pz) > 0.5f)
+            motion->MovePoint(0, px, py, pz);
+        else if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+        {
+            motion->MoveIdle();
+            me->StopMoving();
+        }
+    }
+    else
+    {
+        _meleeGateSpotSet = false;
+        _meleeGateHeld = true;
         if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
         {
             motion->MoveIdle();
             me->StopMoving();
         }
-        _meleeChaseGenerator = nullptr;
-        FaceForAction(me, target);
-        return true;
     }
-    if (_meleeGateAngled)
+    FaceForAction(me, target);
+
+    // One row per refusal; a routine re-pick only when it leaves the bot out of melee reach.
+    if (!*why && (found || wasHeld))
+        return;
+    BotEvent row("Group", "pull", "melee_gate");
+    row.Bot(me).Str("what", found ? "spot" : (stepped ? "step_out" : "stand")).Str("why", *why ? why : "repick")
+        .Str("target", target->GetName()).UInt("target_entry", target->GetEntry())
+        .Real("test_x", testX).Real("test_y", testY).Real("test_z", testZ);
+    if (Group const* group = me->GetGroup())
+        row.Str("group", group->GetGUID().ToString());
+    if (nearest)
+        row.UInt("nearest_entry", nearest->GetEntry()).Str("nearest_name", nearest->GetName())
+            .UInt("nearest_spawn", uint32(nearest->GetSpawnId())).Real("nearest_yd", nearest->GetExactDist2d(testX, testY))
+            .Real("nearest_aggro_yd", nearest->GetAttackDistance(me)).Real("margin_yd", margin)
+            .Real("bot_yd3d", nearest->GetExactDist(me))
+            .Real("core_aggro_yd", nearest->GetAttackDistance(me) + nearest->GetCombatReach() + me->GetCombatReach());
+    row.UInt("tested", tested);
+    if (found || stepped)
     {
-        angle = _meleeGateAngle;
-        tolerance = BOT_DPS_MELEE_SIDE_TOLERANCE;
-        angled = true;
+        row.Real("x", px).Real("y", py).Real("z", pz).Real("walk_yd", me->GetExactDist(px, py, pz)).Real("angle_off_deg", offDeg)
+            .Real("victim_yd", target->GetExactDist(px, py, pz));
+        if (pickNearest)
+            row.Str("pick_nearest_name", pickNearest->GetName()).Real("pick_margin_yd", pickMargin)
+                .Real("pick_nearest_yd3d", pickNearest->GetExactDist(px, py, pz));
     }
-    return false;
+    row.Emit();
 }
 
 bool BotAI::ChaseFallsShort(Unit* target)
@@ -5691,15 +5860,11 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 PickMeleeDpsAngle(target, wantAngle, wantTolerance);
             else
                 _dpsSpot = DpsSpot();
-            // Item 1179: in a dungeon run a non-tank's chase point keeps out of un-engaged aggro radii: an allowed
-            // angle round the target replaces the wanted one, or the bot stands.
-            if (!isTank)
-            {
-                bool angled = wantBehind;
-                if (MeleeGateHolds(target, wantAngle, wantTolerance, angled))
-                    return;
-                wantBehind = angled;
-            }
+            // Item 1179: in a dungeon run a non-tank's chase point keeps out of un-engaged aggro radii. Item 1256: so do
+            // the ends of the chase's moves and the spot it stands on; a refusal hands the bot's movement for this target
+            // to the gate (a tested spot at melee reach, a step out, or a stand: `MeleeGateHolds`).
+            if (!isTank && MeleeGateHolds(target, wantBehind ? wantAngle : target->GetRelativeAngle(me)))
+                return;
             bool const installedAngle = installedBehind && std::fabs(_meleeChaseAngle - wantAngle) < 0.01f;
 
             bool issue = false;
@@ -5735,8 +5900,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     {
                         if (!installedBehind)
                             BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "take_spot_behind").Str("target", target->GetName())
-                                .UInt("entry", target->GetEntry()).Str("victim", targetVictim ? targetVictim->GetName() : std::string("none"))
-                                .Bool("gate_angle", _meleeGateAngled).Emit();
+                                .UInt("entry", target->GetEntry()).Str("victim", targetVictim ? targetVictim->GetName() : std::string("none")).Emit();
                         motion->MoveChase(target, {}, ChaseAngle(wantAngle, wantTolerance));
                     }
                     else

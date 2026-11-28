@@ -7325,6 +7325,23 @@ bool BotDungeonMgr::MemberMoveAllowed(Player* bot, float x, float y, float z, ch
     return false;
 }
 
+bool BotDungeonMgr::MemberSpotClear(Player* bot, float x, float y, float z, Creature*& outNearest, float& outMargin)
+{
+    outNearest = nullptr;
+    outMargin = std::numeric_limits<float>::max();
+    if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
+        return true;
+
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(bot->GetGUID());
+    if (runIt == _botRun.end())
+        return true;
+    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
+        return true;
+    return ClearOfUnengaged(bot, entry->second, x, y, z, outNearest, outMargin);
+}
+
 bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
 {
     if (!target || !group)
