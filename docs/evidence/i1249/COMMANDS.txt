@@ -11,3 +11,4 @@ python3 -I docs/evidence/i1249/phases.py <window>                      # phases-
 python3 -I docs/evidence/i1232-run2/metrics.py <window> docs/evidence/i1232-run2/sfk-creatures-world.tsv Party-0-000000000005,...09   # metrics-i1249.txt
 python3 -I docs/evidence/i1179-run1/adds.py <window> docs/evidence/i1232-run2/add-spawns-world.tsv   # adds-i1249.txt
 python3 -I docs/evidence/i1179-run3/cohesion.py <window> 12 2000 1795837064318 (party 05) and ... 1795837130000 (parties 06-09)   # cohesion-i1249*.txt
+# Run 2 (fix 60f5dbd569): 25 new bots Edward..Danath (run 1's 25 deleted with bots delete), same staging, t0 1795840554419; scripts as above with the run-2 window and parties 02,03,04,05,06, outputs *-run2.txt
