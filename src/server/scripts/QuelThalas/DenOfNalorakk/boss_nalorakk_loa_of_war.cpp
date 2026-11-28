@@ -395,9 +395,10 @@ struct boss_nalorakk_loa_of_war : public BossAI
         // (spell_nalorakk_fury_charge) and its arrival trigger 1243025 calls FuryImpact.
         me->CastSpell(zuljarra, SPELL_FURY_CHARGE, TRIGGERED_FULL_MASK);
         ScheduleCycle();
-        // The Fury aura is channelled: it ends when the last Echo has stopped (500 ms checks), 12 s at the latest.
+        // The Fury aura lasts while the Echoes charge: it ends when the last Echo has stopped (500 ms checks from the
+        // charge's arrival, FuryImpact, which lands 0.9-1.2 s after this - a check 1 s from here ended the Fury before
+        // the Echoes were sent), 12 s at the latest.
         events.ScheduleEvent(EVENT_END_FURY, 12s);
-        events.ScheduleEvent(EVENT_FURY_CHECK, 1s);
     }
 
     // Nalorakk headbutts Zul'jarra into Concussive Shock, the previous Echoes vanish and new ones charge her.
@@ -425,6 +426,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
                             TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echo of Nalorakk {} charges Zul'jarra from ({:.1f}, {:.1f}) fury {} (level {}, health {})", GameTime::GetGameTimeMS(), me->GetInstanceId(), echo->GetGUID().ToString(), echo->GetPositionX(), echo->GetPositionY(), echoAI->GetFuries(), uint32(echo->GetLevel()), echo->GetMaxHealth());
                         }
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God sends {} Echoes of Nalorakk at Zul'jarra", GameTime::GetGameTimeMS(), me->GetInstanceId(), sent);
+        events.ScheduleEvent(EVENT_FURY_CHECK, 500ms);
     }
 
     bool AnyEchoCharging() const
