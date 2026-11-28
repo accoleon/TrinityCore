@@ -6140,6 +6140,34 @@ bool BotAI::UpdateCombatHazardAvoidance()
         query.Shapes.push_back(shape);
     }
 
+    // Item 1266: an aura on the bot that ends in an area spell at the bot (a `bot_hazard_spell_area` aura row) is
+    // taken away from every other member before it expires; the effect shapes above are the spot's other bounds.
+    BotHazard::CarriedArea carried;
+    if (BotHazard::GetCarriedArea(me, carried))
+    {
+        if (UpdateCarriedAreaAvoidance(carried, query))
+            return true;
+    }
+    else if (_carriedActive)
+    {
+        float nearest = -1.0f;
+        if (Group const* const group = me->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource())
+                    if (member != me && member->IsAlive() && member->IsInMap(me))
+                    {
+                        float const yd = me->GetExactDist2d(member);
+                        if (nearest < 0.0f || yd < nearest)
+                            nearest = yd;
+                    }
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried_end").UInt("spell_id", _carriedSpellId)
+            .UInt("area_spell_id", _carriedAreaSpellId).Real("nearest_member_yd", nearest).Bool("had_spot", _carriedHasSpot).Emit();
+        _carriedActive = false;
+        _carriedHasSpot = false;
+        _carriedMoving = false;
+        _carriedAuraCast.Clear();
+    }
+
     BotHazard::Hazard const* threat = nullptr;
     float x = 0.0f;
     float y = 0.0f;
@@ -6286,7 +6314,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .Bool("keeps_posture", chosenKeepsPosture).Emit();
         else
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "ground").Str("source", source).Str("spell", spell)
-                .Real("radius", threat->Radius)
+                .UInt("spell_id", threat->SpellId).UInt("trigger_spell_id", threat->TriggerSpellId).Real("radius", threat->Radius)
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
                 .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
                 .Bool("keeps_posture", chosenKeepsPosture).Emit();
@@ -6385,6 +6413,228 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardMoveY = y;
     }
 
+    return true;
+}
+
+bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& hazardQuery)
+{
+    // Past the area's radius plus a member's combat reach, this much more: members move while the aura runs.
+    constexpr float CARRIED_CLEARANCE = 3.0f;
+    // Kept off the aura's remaining time when sizing how far the bot can still walk (tick and path start).
+    constexpr int32 CARRIED_REACTION_MS = 400;
+    // Inside the healer's reach by this much.
+    constexpr float CARRIED_HEAL_RANGE_MARGIN = 3.0f;
+    constexpr float CARRIED_MEMBER_RANGE = 60.0f;
+    constexpr float CARRIED_GATHER_RANGE = 40.0f;
+    constexpr float CARRIED_SPOT_ARRIVED_YD = 1.5f;
+    constexpr int32 CARRIED_CAST_GRACE_MS = 500;
+
+    if (!_carriedActive || _carriedAuraCast != carried.AuraCastId)
+    {
+        _carriedActive = true;
+        _carriedAuraCast = carried.AuraCastId;
+        _carriedSpellId = carried.Row->TriggerSpellId;
+        _carriedAreaSpellId = carried.Row->AreaSpellId;
+        _carriedHasSpot = false;
+        _carriedMoving = false;
+        _carriedRefusedLogged = false;
+    }
+
+    BotHazard::CarriedQuery query;
+    query.Base = hazardQuery;
+    query.Base.HasPrimary = false;
+    query.Base.PreferMin = 0.0f;
+    query.Base.HasPreferArc = false;
+    query.Base.Clearance = CARRIED_CLEARANCE;
+    query.Base.BotX = me->GetPositionX();
+    query.Base.BotY = me->GetPositionY();
+
+    // A ranged bot keeps its victim within its own casting reach; a melee bot (the healer's melee posture included)
+    // leaves melee for the drop and keeps only the anchor below.
+    VictimHold hold = GetVictimHold(me);
+    CombatPosture const posture = ResolveCombatPosture(me);
+    if (hold.Has && posture == CombatPosture::Ranged)
+    {
+        query.Base.HasVictim = true;
+        query.Base.VictimX = hold.Victim->GetPositionX();
+        query.Base.VictimY = hold.Victim->GetPositionY();
+        query.Base.HoldLimit = std::max(hold.Limit, sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE)
+            + me->GetCombatReach() + hold.Victim->GetCombatReach());
+        hold.InMelee = false;
+    }
+    else
+    {
+        query.Base.HasVictim = false;
+        hold.Has = false;
+    }
+
+    Player* healer = nullptr;
+    Player* tank = nullptr;
+    float sumX = 0.0f;
+    float sumY = 0.0f;
+    uint32 members = 0;
+    if (Group const* const group = me->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || member == me || !member->IsAlive() || !member->IsInMap(me) || me->GetExactDist2d(member) > CARRIED_MEMBER_RANGE)
+                continue;
+
+            // Another bearer is kept clear of where it is taking its own area, not of where it stands now.
+            float mx = member->GetPositionX();
+            float my = member->GetPositionY();
+            if (BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()))
+            {
+                float sx = 0.0f;
+                float sy = 0.0f;
+                if (ai->GetCarriedSpot(sx, sy))
+                {
+                    mx = sx;
+                    my = sy;
+                }
+            }
+
+            BotHazard::EscapeShape shape;
+            shape.X = mx;
+            shape.Y = my;
+            shape.Radius = carried.Radius + member->GetCombatReach();
+            query.Base.Shapes.push_back(shape);
+            sumX += member->GetPositionX();
+            sumY += member->GetPositionY();
+            ++members;
+            if (!healer && sBotRotationMgr->IsPartyHealer(member))
+                healer = member;
+            if (!tank && sBotLfgMgr->IsPartyTank(member))
+                tank = member;
+        }
+    if (members)
+    {
+        query.HasCentroid = true;
+        query.CentroidX = sumX / float(members);
+        query.CentroidY = sumY / float(members);
+    }
+
+    // The drop stays inside the healer's reach; the healer itself keeps the tank in its own.
+    Player* const anchor = sBotRotationMgr->IsPartyHealer(me) ? tank : healer;
+    if (anchor)
+    {
+        query.HasAnchor = true;
+        query.AnchorX = anchor->GetPositionX();
+        query.AnchorY = anchor->GetPositionY();
+        query.AnchorRange = std::max(sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f) - CARRIED_HEAL_RANGE_MARGIN, 5.0f);
+    }
+
+    float const speed = me->GetSpeed(MOVE_RUN);
+    query.MaxTravel = std::max(1.0f, speed * float(std::max(carried.RemainingMs - CARRIED_REACTION_MS, 0)) / 1000.0f);
+
+    if (carried.Row->GatherEntry)
+    {
+        std::list<Creature*> gather;
+        me->GetCreatureListWithEntryInGrid(gather, carried.Row->GatherEntry, CARRIED_GATHER_RANGE);
+        for (Creature const* creature : gather)
+            if (creature->IsAlive())
+                query.Gather.emplace_back(creature->GetPositionX(), creature->GetPositionY());
+    }
+
+    auto nearestMemberYd = [&query](float x, float y)
+    {
+        float nearest = -1.0f;
+        for (BotHazard::EscapeShape const& shape : query.Base.Shapes)
+        {
+            float const yd = std::hypot(x - shape.X, y - shape.Y);
+            if (nearest < 0.0f || yd < nearest)
+                nearest = yd;
+        }
+        return nearest;
+    };
+
+    // The spot already ordered stays while it still clears everybody.
+    bool const keep = _carriedHasSpot && BotHazard::IsCarriedSpotSafe(query, _carriedX, _carriedY);
+    if (!keep)
+    {
+        float x = 0.0f;
+        float y = 0.0f;
+        float z = me->GetPositionZ();
+        char const* chosen = nullptr;
+        uint32 candidates = 0;
+        uint32 safe = 0;
+        if (BotHazard::IsCarriedSpotSafe(query, query.Base.BotX, query.Base.BotY))
+        {
+            x = query.Base.BotX;
+            y = query.Base.BotY;
+            chosen = "in_place";
+        }
+        else
+        {
+            BotHazard::EscapeChoice const choice = BotHazard::ChooseCarriedSpot(query);
+            candidates = choice.Candidates;
+            safe = uint32(choice.Safe.size());
+            uint32 queries = 0;
+            for (BotHazard::EscapeSpot const& spot : choice.Safe)
+            {
+                if (queries++ >= BOT_HAZARD_SPOT_QUERIES * 2)
+                    break;
+                float spotZ = 0.0f;
+                if (!EscapeSpotUsable(me, hold, spot.X, spot.Y, spotZ))
+                    continue;
+                if (anchor && !anchor->IsWithinLOS(spot.X, spot.Y, spotZ + 2.0f))
+                    continue;
+                x = spot.X;
+                y = spot.Y;
+                z = spotZ;
+                chosen = spot.Kind == BotHazard::EscapeKind::Straight ? "gather" : "ring";
+                break;
+            }
+        }
+
+        if (!chosen)
+        {
+            if (!_carriedRefusedLogged)
+            {
+                _carriedRefusedLogged = true;
+                BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried_no_spot").UInt("spell_id", carried.Row->TriggerSpellId)
+                    .UInt("area_spell_id", carried.Row->AreaSpellId).Real("radius", carried.Radius).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0)))
+                    .UInt("candidates", candidates).UInt("safe", safe).Real("nearest_member_yd", nearestMemberYd(query.Base.BotX, query.Base.BotY))
+                    .Bool("anchor", anchor != nullptr).UInt("gather", uint32(query.Gather.size())).Emit();
+            }
+            _carriedHasSpot = false;
+            _carriedMoving = false;
+            return false;
+        }
+
+        _carriedHasSpot = true;
+        _carriedX = x;
+        _carriedY = y;
+        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried").UInt("spell_id", carried.Row->TriggerSpellId)
+            .Str("spell", BotHazard::GetSpellName(carried.Row->TriggerSpellId)).UInt("area_spell_id", carried.Row->AreaSpellId)
+            .Real("radius", carried.Radius).UInt("remaining_ms", uint32(std::max(carried.RemainingMs, 0))).Str("chosen", chosen)
+            .UInt("candidates", candidates).UInt("safe", safe).Real("spot_x", x).Real("spot_y", y).Real("spot_z", z)
+            .Real("travel_yd", std::hypot(x - query.Base.BotX, y - query.Base.BotY)).Real("max_travel_yd", query.MaxTravel)
+            .Real("nearest_member_yd", nearestMemberYd(x, y)).Real("nearest_member_now_yd", nearestMemberYd(query.Base.BotX, query.Base.BotY))
+            .Bool("anchor", anchor != nullptr).UInt("gather", uint32(query.Gather.size())).Emit();
+    }
+
+    float z = me->GetPositionZ();
+    me->UpdateAllowedPositionZ(_carriedX, _carriedY, z);
+    bool const arrived = BotTravelMgr::InReach(me, _carriedX, _carriedY, z, CARRIED_SPOT_ARRIVED_YD);
+    _carriedMoving = !arrived;
+    if (arrived)
+        return true;
+
+    // A cast that holds the bot in place is let finish when it is about to land, else cancelled (as the hazard
+    // escape does).
+    if (me->IsMovementPreventedByCasting())
+        for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        {
+            Spell* const spell = me->GetCurrentSpell(slot);
+            if (!spell || me->CanCastSpellWhileMoving(spell->GetSpellInfo()) || spell->GetTimer() <= CARRIED_CAST_GRACE_MS)
+                continue;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cancel_cast").UInt("spell", spell->GetSpellInfo()->Id)
+                .UInt("left_ms", uint32(std::max(spell->GetTimer(), 0))).Str("source", "carried").Emit();
+            me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
+        }
+
+    BotSteer::MoveTo(me, _carriedX, _carriedY, z, "carried_area");
     return true;
 }
 

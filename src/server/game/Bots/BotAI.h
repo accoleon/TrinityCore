@@ -484,7 +484,17 @@ public:
     static Unit* TankThreatPick(Player* bot);
     /// Whether the in-instance hazard escape is under way (a ground hazard or a held
     /// front arc this bot is leaving): the rotation starts no cast that holds it in place.
-    bool IsHazardEscaping() const { return _hazardAvoidActive; }
+    bool IsHazardEscaping() const { return _hazardAvoidActive || _carriedMoving; }
+    /// Item 1266: the spot this bot is taking a carried area (a `bot_hazard_spell_area` aura row) to; false when it
+    /// carries none - another bearer keeps its own drop clear of it.
+    bool GetCarriedSpot(float& x, float& y) const
+    {
+        if (!_carriedActive || !_carriedHasSpot)
+            return false;
+        x = _carriedX;
+        y = _carriedY;
+        return true;
+    }
     /// Whether \a spell, cast now, holds \a bot in place (the test
     /// `Unit::IsMovementPreventedByCasting` applies to a running cast).
     static bool CastHoldsInPlace(Player const* bot, SpellInfo const* spell);
@@ -622,6 +632,10 @@ private:
     /// running, so this cannot degenerate into kiting.
     /// @return true while the avoidance owns the movement generator.
     bool UpdateCombatHazardAvoidance();
+    /// Item 1266: the bot carries an aura that ends in an area spell at itself (`BotHazard::GetCarriedArea`): it takes
+    /// the area to a spot more than its radius plus a margin from every other member before the aura expires.
+    /// \a query is the tick's hazard query (the effect shapes); @return true while it owns the movement.
+    bool UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, BotHazard::EscapeQuery const& query);
 
     /// General, goal-independent corpse recovery. Returns true while the bot is
     /// dead/a ghost (the caller must skip everything else); false once alive.
@@ -1078,6 +1092,16 @@ private:
     BotHazard::EscapeKind _hazardKind = BotHazard::EscapeKind::Refused;  // item 770: how the ordered spot was chosen
     float _hazardMoveX = 0.0f;
     float _hazardMoveY = 0.0f;
+    /// Item 1266: the carried-area episode (one per aura cast): its spot, and whether the bot is still walking to it.
+    ObjectGuid _carriedAuraCast;
+    uint32 _carriedSpellId = 0;
+    uint32 _carriedAreaSpellId = 0;
+    bool _carriedActive = false;
+    bool _carriedHasSpot = false;
+    bool _carriedMoving = false;
+    bool _carriedRefusedLogged = false;
+    float _carriedX = 0.0f;
+    float _carriedY = 0.0f;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
 
