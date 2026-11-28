@@ -4126,6 +4126,89 @@ class spell_pal_t8_2p_bonus : public AuraScript
     }
 };
 
+// 378405 - Light of the Titans (Protection): Word of Glory heals for an additional effect 0 percent over 10 sec through 378412,
+// increased by effect 1 percent when cast on the paladin while it is afflicted by a harmful damage over time effect.
+class spell_pal_light_of_the_titans : public AuraScript
+{
+    static constexpr uint32 SPELL_LIGHT_OF_THE_TITANS_HOT = 378412;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_WORD_OF_GLORY })
+            && ValidateSpellEffect({ { SPELL_LIGHT_OF_THE_TITANS_HOT, EFFECT_0 }, { spellInfo->Id, EFFECT_1 } })
+            && sSpellMgr->AssertSpellInfo(SPELL_LIGHT_OF_THE_TITANS_HOT, DIFFICULTY_NONE)->GetEffect(EFFECT_0).GetPeriodicTickCount() > 0;
+    }
+
+    bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        return procSpell && procSpell->Id == SPELL_PALADIN_WORD_OF_GLORY && healInfo && healInfo->GetHeal() > 0
+            && eventInfo.GetActor() && eventInfo.GetActionTarget();
+    }
+
+    static bool HasHarmfulDot(Unit const* unit)
+    {
+        for (AuraType type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_LEECH })
+            for (AuraEffect const* effect : unit->GetAuraEffectsByType(type))
+                if (!effect->GetSpellInfo()->IsPositive())
+                    return true;
+        return false;
+    }
+
+    void HandleHotProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* caster = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        uint32 const rawHeal = eventInfo.GetHealInfo()->GetHeal();
+
+        int32 percent = aurEff->GetAmount();
+        bool dotBonus = false;
+        if (caster == target && HasHarmfulDot(caster))
+        {
+            percent += CalculatePct(percent, GetEffect(EFFECT_1)->GetAmount());
+            dotBonus = true;
+        }
+
+        SpellEffectInfo const& hotEffect = sSpellMgr->AssertSpellInfo(SPELL_LIGHT_OF_THE_TITANS_HOT, GetCastDifficulty())->GetEffect(EFFECT_0);
+        SpellEffectValue const total = CalculatePct(static_cast<SpellEffectValue>(rawHeal), percent);
+        SpellEffectValue const perTick = total / hotEffect.GetPeriodicTickCount();
+
+        CastSpellExtraArgs args(aurEff);
+        args.AddSpellBP0(perTick);
+        caster->CastSpell(target, SPELL_LIGHT_OF_THE_TITANS_HOT, args);
+        TC_LOG_DEBUG("spells.paladin", "Light of the Titans: {} on {} Word of Glory raw heal {} percent {} total {} per tick {} dot bonus {}",
+            caster->GetName(), target->GetName(), rawHeal, percent, total, perTick, dotBonus ? 1 : 0);
+    }
+
+    void Register() override
+    {
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_light_of_the_titans::CheckProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_light_of_the_titans::HandleHotProc, EFFECT_0, SPELL_AURA_DUMMY);
+        // effect 1 only carries the damage over time bonus read by effect 0
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_light_of_the_titans::CheckNever, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+
+    bool CheckNever(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/) { return false; }
+};
+
+// 378412 - Light of the Titans (heal over time)
+class spell_pal_light_of_the_titans_hot : public AuraScript
+{
+    void HandleTick(AuraEffect const* aurEff)
+    {
+        TC_LOG_DEBUG("spells.paladin", "Light of the Titans: tick {} on {} amount {}", aurEff->GetTickNumber(),
+            GetTarget()->GetName(), aurEff->GetAmount());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_light_of_the_titans_hot::HandleTick, EFFECT_0, SPELL_AURA_PERIODIC_HEAL);
+    }
+};
+
 // 405547 - Paladin Protection 10.1 Class Set 2pc
 class spell_pal_t30_2p_protection_bonus : public AuraScript
 {
@@ -4923,6 +5006,8 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_templar_s_verdict);
     RegisterSpellScript(spell_pal_t3_6p_bonus);
     RegisterSpellScript(spell_pal_t8_2p_bonus);
+    RegisterSpellScript(spell_pal_light_of_the_titans);
+    RegisterSpellScript(spell_pal_light_of_the_titans_hot);
     RegisterSpellScript(spell_pal_t30_2p_protection_bonus);
     RegisterSpellScript(spell_pal_t30_2p_protection_bonus_heal);
     RegisterSpellScript(spell_pal_wake_of_ashes);
