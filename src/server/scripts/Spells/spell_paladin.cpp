@@ -1266,6 +1266,63 @@ class spell_pal_execution_sentence_aura : public AuraScript
     }
 };
 
+// 403530 - Punishment: "Successfully interrupting an enemy with Rebuke or Avenger's Shield casts an extra Blessed Hammer / Hammer of
+// the Righteous / Holy Shock / Crusader Strike" (the text's choice follows the known talent or passive, in that order).
+// The spell_proc row gates it on PROC_HIT_INTERRUPT, which EffectInterruptCast sets on the target's ProcHitMask only when it stops a
+// cast (the effects run before TargetInfo::DoDamageAndTriggers builds the proc event); the spell id check keeps other interrupts out.
+// Effect 1 (PROC_TRIGGER_SPELL, TriggerSpell 0) is a placeholder and is swallowed.
+class spell_pal_punishment : public AuraScript
+{
+    static constexpr uint32 SPELL_REBUKE = 96231;
+    static constexpr uint32 SPELL_HAMMER_OF_THE_RIGHTEOUS = 53595;
+    static constexpr uint32 SPELL_CRUSADER_STRIKE = 35395;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_REBUKE, SPELL_PALADIN_AVENGERS_SHIELD, SPELL_PALADIN_BLESSED_HAMMER, SPELL_HAMMER_OF_THE_RIGHTEOUS,
+            SPELL_PALADIN_HOLY_SHOCK, SPELL_CRUSADER_STRIKE });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && (spellInfo->Id == SPELL_REBUKE || spellInfo->Id == SPELL_PALADIN_AVENGERS_SHIELD);
+    }
+
+    static void HandleProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
+    {
+        Unit* caster = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!caster || !target)
+            return;
+
+        Player const* player = caster->ToPlayer();
+        uint32 spellId = SPELL_CRUSADER_STRIKE;
+        if (player && player->HasSpell(SPELL_PALADIN_BLESSED_HAMMER))
+            spellId = SPELL_PALADIN_BLESSED_HAMMER;
+        else if (player && player->HasSpell(SPELL_HAMMER_OF_THE_RIGHTEOUS))
+            spellId = SPELL_HAMMER_OF_THE_RIGHTEOUS;
+        else if (player && player->HasSpell(SPELL_HOLY_PALADIN_PASSIVE))
+            spellId = SPELL_PALADIN_HOLY_SHOCK;
+
+        int32 const before = caster->GetPower(POWER_HOLY_POWER);
+        caster->CastSpell(target, spellId, CastSpellExtraArgs(aurEff));
+        TC_LOG_INFO("spells.paladin", "Punishment 403530: {} interrupted {} with {}, cast {}, Holy Power {} -> {}", caster->GetName(),
+            target->GetName(), eventInfo.GetSpellInfo()->Id, spellId, before, caster->GetPower(POWER_HOLY_POWER));
+    }
+
+    static void HandlePlaceholder(AuraScript const&, AuraEffect const* /*aurEff*/, ProcEventInfo const& /*eventInfo*/)
+    {
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_punishment::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_punishment::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_pal_punishment::HandlePlaceholder, EFFECT_1, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 // 383344 - Expurgation
 class spell_pal_expurgation : public AuraScript
 {
@@ -5024,4 +5081,5 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_greater_judgment_shield);
     RegisterSpellScript(spell_pal_divine_guidance);
     RegisterSpellScript(spell_pal_divine_guidance_consecration);
+    RegisterSpellScript(spell_pal_punishment);
 }
