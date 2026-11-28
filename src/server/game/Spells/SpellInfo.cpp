@@ -732,6 +732,11 @@ SpellEffectValue SpellEffectInfo::CalcBaseValue(WorldObject const* caster, Unit 
 
             // TODO - add expansion and content tuning id args?
             uint32 contentTuningId = _spellInfo->ContentTuningId; // content tuning should be passed as arg, the one stored in SpellInfo is fallback
+            // a creature caster with a content tuning scales by it (expansion, difficulty and season mods); other casters keep the spell's own
+            uint32 creatureTuningId = 0;
+            if (Creature const* creatureCaster = caster ? caster->ToCreature() : nullptr)
+                if (uint32 casterContentTuningId = creatureCaster->m_unitData->ContentTuningID)
+                    contentTuningId = creatureTuningId = casterContentTuningId;
             int32 expansion = -2;
             if (ContentTuningEntry const* contentTuning = sContentTuningStore.LookupEntry(contentTuningId))
                 expansion = contentTuning->ExpansionID;
@@ -742,7 +747,7 @@ SpellEffectValue SpellEffectInfo::CalcBaseValue(WorldObject const* caster, Unit 
             else if (caster && caster->IsUnit())
                 level = caster->ToUnit()->GetLevel();
 
-            value = sDB2Manager.EvaluateExpectedStat(stat, level, expansion, 0, CLASS_NONE, 0) * value / 100.0f;
+            value = sDB2Manager.EvaluateExpectedStat(stat, level, expansion, creatureTuningId, CLASS_NONE, sDB2Manager.GetActiveMythicPlusMilestoneSeason()) * value / 100.0f;
             if (!_spellInfo->HasAttribute(SPELL_ATTR12_USE_FLOAT_VALUES_FOR_SCALING_AMOUNTS))
                 value = round(value);
         }
