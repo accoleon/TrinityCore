@@ -2546,6 +2546,11 @@ struct ExpectedStatModReducer
     int32 ActiveMilestoneSeason = 0;
 };
 
+int32 DB2Manager::GetActiveMythicPlusMilestoneSeason() const
+{
+    return _activeMythicPlusMilestoneSeason;
+}
+
 void DB2Manager::InitializeActiveMythicPlusSeason(int32 milestoneSeasonOverride)
 {
     MythicPlusSeasonEntry const* active = nullptr;
