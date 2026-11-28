@@ -4092,7 +4092,9 @@ bool BotAI::IsMeleeHealer(Player* bot)
     if (!sBotRotationMgr->IsPartyHealer(bot))
         return false;
     Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(bot);
-    return rowPosture && !*rowPosture;
+    // Item 1266: in a boss encounter the party healer takes the healer band (Bot.Heal.Range, line of sight) whatever
+    // its strategy row's posture: a melee healer stands in every area the boss lands on the tank.
+    return rowPosture && !*rowPosture && !InBossEncounter(bot, bot->GetVictim());
 }
 
 bool BotAI::HoldsHealerPosture(Player* bot)
@@ -6486,6 +6488,51 @@ bool BotAI::UpdateCombatHazardAvoidance()
             }
             if (threat)
                 break;
+
+            // Item 1266: in a boss encounter a hazard with no fully safe spot is still left, to the spot with the most
+            // clearance (the fewest shapes, then the shallowest depth inside them: `BotHazard::ChooseLeastBadSpots`),
+            // when that is clearly better than where the bot stands. Trash keeps the refusal below.
+            if (bossFight)
+            {
+                float const currentScore = BotHazard::ScoreSpotDepth(relaxed, query.BotX, query.BotY);
+                uint32 leastCandidates = 0;
+                std::vector<float> scores;
+                std::vector<BotHazard::EscapeSpot> const least = BotHazard::ChooseLeastBadSpots(relaxed, currentScore, leastCandidates, &scores);
+                uint32 leastQueries = 0;
+                for (size_t i = 0; i < least.size(); ++i)
+                {
+                    if (leastQueries++ >= BOT_HAZARD_SPOT_QUERIES * 2)
+                        break;
+                    BotHazard::EscapeSpot const& spot = least[i];
+                    if (!EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ))
+                        continue;
+                    threat = candidate;
+                    x = spot.X;
+                    y = spot.Y;
+                    chosenKind = spot.Kind;
+                    chosenCandidates = leastCandidates;
+                    chosenSafe = 0;
+                    chosenVictimYd = std::hypot(x - query.VictimX, y - query.VictimY);
+                    chosenKeepsPosture = false;
+                    chosenHoldRelaxed = true;
+                    _hazardHoldLimit = relaxed.HasVictim ? relaxed.HoldLimit : std::numeric_limits<float>::max();
+                    if (_hazardLeastBadSource != candidate->Source->GetGUID()
+                        || std::hypot(_hazardLeastBadX - x, _hazardLeastBadY - y) > 1.5f)
+                    {
+                        _hazardLeastBadSource = candidate->Source->GetGUID();
+                        _hazardLeastBadX = x;
+                        _hazardLeastBadY = y;
+                        BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "least_bad").Str("source", BotHazard::GetSourceName(*candidate))
+                            .UInt("spell_id", candidate->SpellId).UInt("reach_entry", candidate->ReachEntry).Real("radius", candidate->Radius)
+                            .Real("score_now", currentScore).Real("score_spot", scores[i]).UInt("shapes", uint32(relaxed.Shapes.size()))
+                            .UInt("candidates", leastCandidates).UInt("better", uint32(least.size())).Real("spot_x", x).Real("spot_y", y)
+                            .Real("travel_yd", spot.Travel).Real("victim_yd", chosenVictimYd).Emit();
+                    }
+                    break;
+                }
+                if (threat)
+                    break;
+            }
         }
 
         // This one cannot be left: drop it and ask the next candidate.
@@ -6645,6 +6692,7 @@ namespace
         int64 MadeMs = 0;
         std::vector<BotHazard::ChargeAssignment> Assignments;
         std::vector<BotHazard::ChargeRunner> Runners;
+        std::vector<BotHazard::ChargeAssignment> Waits;   // the blockers with no runner: where they wait
         uint32 Blockers = 0;
         uint32 LoggedSignature = 0;     // the block_plan line's (listed, moving, aura, runners) last logged
     };
@@ -6656,6 +6704,11 @@ namespace
         uint32 Moving = 0;
         uint32 Aura = 0;
         uint32 Prepared = 0;
+        uint32 Waiting = 0;             // still while the summoner has the aura (not activated yet, or back home)
+        // The still creatures while a charge is coming or running (prepared or waiting) and the target they charge:
+        // the blockers wait between them (`BotHazard::PlanChargeWaits`).
+        BotHazard::ChargeWaitQuery Wait;
+        bool HasWait = false;
     };
 
     constexpr int64 CHARGE_PLAN_TTL_MS = 250;
@@ -6684,13 +6737,39 @@ namespace
             Unit const* const summoner = summon ? summon->GetSummonerUnit() : nullptr;
             if (creature->movespline->Finalized())
             {
-                // Still: a runner already when its charge is about to come (the summoner's power at the row's mark,
-                // the aura not yet up), so the blockers stand on the paths when it starts.
-                if (!row->PreparePowerPct || !summoner || !summoner->IsAlive() || !summoner->IsInCombat()
-                    || (row->SummonerAuraId && summoner->HasAura(row->SummonerAuraId))
-                    || summoner->GetPowerPct(summoner->GetPowerType()) < float(row->PreparePowerPct))
+                // Still: not a runner. While its charge is coming (the summoner's power at the row's mark, the aura not
+                // yet up) or running (the aura up: the summoner activates the still ones one at a time), it is part of
+                // the field the blockers wait in front of.
+                if (!summoner || !summoner->IsAlive() || !summoner->IsInCombat())
                     continue;
-                ++scan.Prepared;
+                bool const auraUp = row->SummonerAuraId && summoner->HasAura(row->SummonerAuraId);
+                if (auraUp)
+                    ++scan.Waiting;
+                else if (row->PreparePowerPct && summoner->GetPowerPct(summoner->GetPowerType()) >= float(row->PreparePowerPct))
+                    ++scan.Prepared;
+                else
+                    continue;
+                if (Creature const* const target = creature->FindNearestCreature(row->TargetEntry, CHARGE_TARGET_RANGE, true))
+                {
+                    if (!scan.HasWait)
+                    {
+                        scan.HasWait = true;
+                        scan.Wait.Row = row;
+                        scan.Wait.TargetX = target->GetPositionX();
+                        scan.Wait.TargetY = target->GetPositionY();
+                        scan.Wait.Reach = creature->GetCombatReach() + bot->GetCombatReach();
+                    }
+                    scan.Wait.Field.emplace_back(creature->GetPositionX(), creature->GetPositionY());
+                    if (BotHazard::CreatureReachRow const* const reach = BotHazard::GetCreatureReach(creature->GetEntry()))
+                    {
+                        BotHazard::EscapeShape shape;
+                        shape.X = creature->GetPositionX();
+                        shape.Y = creature->GetPositionY();
+                        shape.Radius = reach->Reach + creature->GetCombatReach() + bot->GetCombatReach() + BotHazard::COMBAT_SPOT_CLEARANCE;
+                        scan.Wait.KeepOut.push_back(shape);
+                    }
+                }
+                continue;
             }
             else
             {
@@ -6747,6 +6826,7 @@ bool BotAI::UpdateChargeBlock()
     if (!BotHazard::HasCreatureChargeRows() || !group || !me->IsInCombat() || sBotLfgMgr->IsPartyTank(me))
     {
         endBlock("none");
+        _blockWaiting = false;
         return false;
     }
 
@@ -6755,6 +6835,7 @@ bool BotAI::UpdateChargeBlock()
     bool found = false;
     uint32 runnerCount = 0;
     uint32 blockerCount = 0;
+    bool waiting = false;
     BotHazard::CreatureChargeRow const* row = nullptr;
     {
         std::lock_guard<std::mutex> lock(g_chargePlanLock);
@@ -6766,8 +6847,9 @@ bool BotAI::UpdateChargeBlock()
             ChargeScan scan;
             plan.Runners = CollectChargeRunners(me, scan);
             plan.Assignments.clear();
+            plan.Waits.clear();
             plan.Blockers = 0;
-            if (!plan.Runners.empty())
+            if (!plan.Runners.empty() || scan.HasWait)
             {
                 Player* tank = nullptr;
                 for (GroupReference const& reference : group->GetMembers())
@@ -6781,6 +6863,9 @@ bool BotAI::UpdateChargeBlock()
                     Player* const member = reference.GetSource();
                     if (!member || !member->IsAlive() || !member->IsInMap(me) || member == tank
                         || me->GetExactDist2d(member) > CHARGE_MEMBER_RANGE || !dynamic_cast<BotAI*>(member->GetAI()))
+                        continue;
+                    // A member taking a carried area away (a mark) is busy with it (UpdateCarriedAreaAvoidance runs first).
+                    if (BotHazard::CarriedArea carried; BotHazard::GetCarriedArea(member, carried))
                         continue;
                     BotHazard::ChargeBlocker blocker;
                     blocker.Guid = member->GetGUID();
@@ -6806,15 +6891,32 @@ bool BotAI::UpdateChargeBlock()
                     blockers.push_back(blocker);
                 }
                 plan.Blockers = uint32(blockers.size());
-                plan.Assignments = BotHazard::PlanChargeBlocks(plan.Runners, blockers);
+                if (!plan.Runners.empty())
+                    plan.Assignments = BotHazard::PlanChargeBlocks(plan.Runners, blockers);
+                // Item 1266: the blockers no runner takes wait close to the target, on the bearings of the still
+                // creatures (the summoner activates them one at a time), out of their reach.
+                if (scan.HasWait)
+                {
+                    std::vector<BotHazard::ChargeBlocker> free;
+                    for (BotHazard::ChargeBlocker const& blocker : blockers)
+                        if (std::none_of(plan.Assignments.begin(), plan.Assignments.end(),
+                                [&blocker](BotHazard::ChargeAssignment const& assignment) { return assignment.Blocker == blocker.Guid; }))
+                            free.push_back(blocker);
+                    // A runner's own still field point is gone once it runs: its spot is the runner's start.
+                    for (BotHazard::ChargeRunner const& runner : plan.Runners)
+                        scan.Wait.Field.emplace_back(runner.X, runner.Y);
+                    plan.Waits = BotHazard::PlanChargeWaits(scan.Wait, free);
+                }
             }
             // One line each time the plan's inputs change shape (a charge starting, Echoes stopping).
             uint32 const signature = (std::min<uint32>(scan.Prepared, 255) << 24) | (std::min<uint32>(scan.Moving, 255) << 16)
-                | (std::min<uint32>(scan.Aura, 255) << 8) | std::min<uint32>(uint32(plan.Assignments.size()), 255);
-            if ((scan.Moving || scan.Prepared) && signature != plan.LoggedSignature)
+                | (std::min<uint32>(scan.Aura, 255) << 8) | std::min<uint32>(uint32(plan.Assignments.size()), 15)
+                | (std::min<uint32>(uint32(plan.Waits.size()), 15) << 4);
+            if ((scan.Moving || scan.Prepared || scan.Waiting) && signature != plan.LoggedSignature)
                 BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "block_plan").UInt("listed", scan.Listed)
-                    .UInt("moving", scan.Moving).UInt("with_aura", scan.Aura).UInt("prepared", scan.Prepared).UInt("runners", uint32(plan.Runners.size()))
-                    .UInt("blockers", plan.Blockers).UInt("assignments", uint32(plan.Assignments.size())).Emit();
+                    .UInt("moving", scan.Moving).UInt("with_aura", scan.Aura).UInt("prepared", scan.Prepared).UInt("waiting", scan.Waiting)
+                    .UInt("runners", uint32(plan.Runners.size())).UInt("blockers", plan.Blockers).UInt("assignments", uint32(plan.Assignments.size()))
+                    .UInt("waits", uint32(plan.Waits.size())).Emit();
             plan.LoggedSignature = signature;
         }
         runnerCount = uint32(plan.Runners.size());
@@ -6827,19 +6929,48 @@ bool BotAI::UpdateChargeBlock()
                 found = true;
                 break;
             }
+        if (!found)
+            for (BotHazard::ChargeAssignment const& assignment : plan.Waits)
+                if (assignment.Blocker == me->GetGUID())
+                {
+                    mine = assignment;
+                    row = BotHazard::GetCreatureCharge(BotHazard::GetCreatureChargeEntries().front());
+                    waiting = true;
+                    found = true;
+                    break;
+                }
     }
 
-    if (!found)
+    if (!found || !row)
     {
         endBlock(runnerCount ? "unassigned" : "no_charger");
+        _blockWaiting = false;
         return false;
     }
+
+    // Item 1266: a wait spot (no runner of its own: the blocker stands in front of the still creatures until one runs).
+    if (waiting)
+    {
+        if (_blockActive)
+            endBlock("wait");
+        if (!_blockWaiting || std::hypot(_blockWaitX - mine.X, _blockWaitY - mine.Y) > 2.5f)
+        {
+            _blockWaiting = true;
+            _blockWaitX = mine.X;
+            _blockWaitY = mine.Y;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "block_wait").UInt("entry", row->Entry).UInt("target_entry", row->TargetEntry)
+                .Real("spot_x", mine.X).Real("spot_y", mine.Y).Real("travel_yd", me->GetExactDist2d(mine.X, mine.Y)).Real("target_yd", mine.TargetYd)
+                .UInt("covers", mine.Covers).UInt("blockers", blockerCount).Emit();
+        }
+    }
+    else
+        _blockWaiting = false;
 
     // The healer's spot also keeps its line of sight to the party's tank (the plan holds it inside the tank's reach).
     float z = me->GetPositionZ();
     me->UpdateAllowedPositionZ(mine.X, mine.Y, z);
 
-    if (!_blockActive || _blockRunner != mine.Runner)
+    if (!waiting && (!_blockActive || _blockRunner != mine.Runner))
     {
         endBlock("next");
         _blockActive = true;
@@ -6853,7 +6984,8 @@ bool BotAI::UpdateChargeBlock()
             .Real("bot_sec", mine.BlockerSec).Real("charger_sec", mine.RunnerSec).Real("target_yd", mine.TargetYd).Bool("late", mine.Late).UInt("covers", mine.Covers)
             .UInt("chargers", runnerCount).UInt("blockers", blockerCount).Emit();
     }
-    ++_blockAssignments;
+    if (!waiting)
+        ++_blockAssignments;
 
     bool const arrived = me->GetExactDist2d(mine.X, mine.Y) <= BLOCK_SPOT_ARRIVED_YD;
     _blockMoving = !arrived;
@@ -7022,10 +7154,21 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 shape.Y = creature->GetPositionY();
                 shape.Radius = gatherReach->Reach + me->GetCombatReach() + creature->GetCombatReach();
                 query.Base.Shapes.push_back(shape);
+                // Item 1266: the drop goes on the side of the room the earlier ones are on (out of their reach), so
+                // the charges come from one direction.
+                query.SideX += creature->GetPositionX();
+                query.SideY += creature->GetPositionY();
+                ++query.SideCount;
             }
             else
                 query.Gather.emplace_back(creature->GetPositionX(), creature->GetPositionY());
         }
+    }
+    if (query.SideCount)
+    {
+        query.HasSide = true;
+        query.SideX /= float(query.SideCount);
+        query.SideY /= float(query.SideCount);
     }
     if (gatherCharge)
         if (Creature const* const target = me->FindNearestCreature(gatherCharge->TargetEntry, CARRIED_AWAY_RANGE, true))
@@ -7135,6 +7278,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
             .Real("nearest_member_yd", nearestMemberYd(x, y)).Real("nearest_member_now_yd", nearestMemberYd(query.Base.BotX, query.Base.BotY))
             .Bool("anchor", anchor != nullptr).UInt("gather", uint32(query.Gather.size())).Bool("away", query.HasAway)
             .Real("away_yd", query.HasAway ? std::hypot(x - query.AwayX, y - query.AwayY) : 0.0f)
+            .Bool("side", query.HasSide).Real("side_yd", query.HasSide ? std::hypot(x - query.SideX, y - query.SideY) : 0.0f)
             .UInt("kept_out", uint32(query.Base.Shapes.size() - baseShapes - memberShapes.size())).Emit();
     }
 

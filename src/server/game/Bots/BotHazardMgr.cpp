@@ -466,6 +466,129 @@ std::vector<uint32> BotHazard::GetCreatureChargeEntries()
     return entries;
 }
 
+std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeWaits(ChargeWaitQuery const& query, std::vector<ChargeBlocker> const& blockers)
+{
+    auto wrap = [](float angle)
+    {
+        return std::remainder(angle, float(2.0 * M_PI));
+    };
+    std::vector<ChargeAssignment> plan;
+    if (!query.Row || blockers.empty() || query.Field.empty())
+        return plan;
+
+    // The wait spot is this far beyond where a runner stops at the target: every path passes it, and a blocker there
+    // stops a runner whose path passes within the intercept range (less a yard for its 150 ms steps).
+    float const waitYd = query.Row->TargetReach + 2.5f;
+    float const range = std::max(query.Row->InterceptRange + query.Reach - 1.0f, 1.0f);
+    float const halfArc = std::asin(std::min(range / waitYd, 1.0f));
+
+    std::vector<float> bearings;
+    for (auto const& [fx, fy] : query.Field)
+        bearings.push_back(std::atan2(fy - query.TargetY, fx - query.TargetX));
+
+    // Greedy cover of the field's bearings: each step the bearing (one of the field's) that covers the most uncovered
+    // ones; when every bearing is covered, the next blockers double the largest groups.
+    std::vector<bool> covered(bearings.size(), false);
+    std::vector<std::pair<float, uint32>> waits;   // (bearing, covers)
+    while (waits.size() < blockers.size())
+    {
+        int32 best = -1;
+        uint32 bestCount = 0;
+        bool const allCovered = std::all_of(covered.begin(), covered.end(), [](bool c) { return c; });
+        for (uint32 i = 0; i < bearings.size(); ++i)
+        {
+            uint32 count = 0;
+            for (uint32 j = 0; j < bearings.size(); ++j)
+                if ((allCovered || !covered[j]) && std::fabs(wrap(bearings[j] - bearings[i])) <= halfArc)
+                    ++count;
+            if (count > bestCount)
+            {
+                best = int32(i);
+                bestCount = count;
+            }
+        }
+        if (best < 0)
+            break;
+        // A doubled bearing stands a little to one side so the two blockers do not share a spot.
+        float bearing = bearings[best];
+        for (auto const& wait : waits)
+            if (std::fabs(wrap(wait.first - bearing)) < 0.2f)
+                bearing += 0.35f;
+        for (uint32 j = 0; j < bearings.size(); ++j)
+            if (std::fabs(wrap(bearings[j] - bearings[best])) <= halfArc)
+                covered[j] = true;
+        waits.push_back({ bearing, bestCount });
+    }
+
+    // Each wait spot: at waitYd on its bearing, else the nearest distance / turn off it that keeps out of every
+    // keep-out shape; the least deep one when none does.
+    auto spotFor = [&](float bearing, ChargeBlocker const& blocker, float& x, float& y)
+    {
+        float bestScore = std::numeric_limits<float>::max();
+        for (float const yd : { waitYd, waitYd + 1.5f, waitYd - 1.0f, waitYd + 3.0f })
+            for (float const turn : { 0.0f, 0.2f, -0.2f, 0.4f, -0.4f })
+            {
+                float const px = query.TargetX + std::cos(bearing + turn) * yd;
+                float const py = query.TargetY + std::sin(bearing + turn) * yd;
+                if (blocker.HasArena && std::hypot(px - blocker.ArenaX, py - blocker.ArenaY) > blocker.ArenaRadius)
+                    continue;
+                float depth = 0.0f;
+                for (EscapeShape const& shape : query.KeepOut)
+                    depth += std::max(shape.Radius - std::hypot(px - shape.X, py - shape.Y), 0.0f);
+                float const score = depth * 100.0f + std::fabs(yd - waitYd) + std::fabs(turn) * 2.0f;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    x = px;
+                    y = py;
+                }
+            }
+        return bestScore < std::numeric_limits<float>::max();
+    };
+
+    // Blockers to spots: repeatedly the closest free pair.
+    std::vector<bool> takenBlocker(blockers.size(), false);
+    std::vector<bool> takenWait(waits.size(), false);
+    for (uint32 n = 0; n < std::min(blockers.size(), waits.size()); ++n)
+    {
+        int32 bestB = -1, bestW = -1;
+        float bestYd = std::numeric_limits<float>::max(), bestX = 0.0f, bestY = 0.0f;
+        for (uint32 b = 0; b < blockers.size(); ++b)
+        {
+            if (takenBlocker[b])
+                continue;
+            for (uint32 w = 0; w < waits.size(); ++w)
+            {
+                float x = 0.0f, y = 0.0f;
+                if (takenWait[w] || !spotFor(waits[w].first, blockers[b], x, y))
+                    continue;
+                float const yd = std::hypot(x - blockers[b].X, y - blockers[b].Y);
+                if (yd < bestYd)
+                {
+                    bestYd = yd;
+                    bestB = int32(b);
+                    bestW = int32(w);
+                    bestX = x;
+                    bestY = y;
+                }
+            }
+        }
+        if (bestB < 0)
+            break;
+        takenBlocker[bestB] = true;
+        takenWait[bestW] = true;
+        ChargeAssignment assignment;
+        assignment.Blocker = blockers[bestB].Guid;
+        assignment.X = bestX;
+        assignment.Y = bestY;
+        assignment.BlockerSec = blockers[bestB].Speed > 0.0f ? bestYd / blockers[bestB].Speed : 0.0f;
+        assignment.TargetYd = std::hypot(bestX - query.TargetX, bestY - query.TargetY);
+        assignment.Covers = waits[bestW].second;
+        plan.push_back(assignment);
+    }
+    return plan;
+}
+
 std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeBlocks(std::vector<ChargeRunner> const& runners, std::vector<ChargeBlocker> const& blockers)
 {
     // The blocker's first steps (the order reaching it, the path starting) and how far ahead of the runner it must
@@ -787,6 +910,8 @@ BotHazard::EscapeChoice BotHazard::ChooseCarriedSpot(CarriedQuery const& query)
         float key = spot.Travel;
         if (query.HasAway)
             key -= std::hypot(x - query.AwayX, y - query.AwayY);
+        if (query.HasSide)
+            key += std::hypot(x - query.SideX, y - query.SideY) * 0.8f;
         else if (!query.Gather.empty())
         {
             float nearest = std::numeric_limits<float>::max();
@@ -1276,6 +1401,91 @@ bool BotHazard::KeepsEscapePosture(EscapeQuery const& query, float x, float y)
         return false;
 
     return true;
+}
+
+float BotHazard::ScoreSpotDepth(EscapeQuery const& query, float x, float y)
+{
+    uint32 inside = 0;
+    float depth = 0.0f;
+    for (EscapeShape const& shape : query.Shapes)
+    {
+        float const dx = x - shape.X;
+        float const dy = y - shape.Y;
+        float const distance = std::sqrt(dx * dx + dy * dy);
+        if (!shape.Frontal)
+        {
+            float const edge = shape.Radius + query.Clearance;
+            if (distance <= edge)
+            {
+                ++inside;
+                depth += edge - distance;
+            }
+            continue;
+        }
+        if (distance > shape.Radius)
+            continue;
+        if (distance < CONE_MIN_DISTANCE || std::fabs(WrapAngle(std::atan2(dy, dx) - shape.Facing)) <= shape.HalfAngle)
+        {
+            ++inside;
+            depth += shape.Radius - distance;
+        }
+    }
+    return float(inside) * 1000.0f + depth;
+}
+
+std::vector<BotHazard::EscapeSpot> BotHazard::ChooseLeastBadSpots(EscapeQuery const& query, float currentScore, uint32& candidates,
+    std::vector<float>* scores)
+{
+    std::vector<std::pair<std::pair<float, float>, EscapeSpot>> ranked;   // ((depth, travel), spot)
+    candidates = 0;
+    auto consider = [&](float x, float y)
+    {
+        ++candidates;
+        if (query.HasArena && std::hypot(x - query.ArenaX, y - query.ArenaY) > query.ArenaRadius)
+            return;
+        if (query.HasVictim && std::hypot(x - query.VictimX, y - query.VictimY) > query.HoldLimit)
+            return;
+        float const score = ScoreSpotDepth(query, x, y);
+        if (score > currentScore - LEAST_BAD_GAIN)
+            return;
+        EscapeSpot spot;
+        spot.X = x;
+        spot.Y = y;
+        spot.Kind = EscapeKind::Ring;
+        spot.Travel = std::hypot(x - query.BotX, y - query.BotY);
+        spot.VictimYd = query.HasVictim ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
+        spot.KeepsPosture = KeepsEscapePosture(query, x, y);
+        ranked.push_back({ { score, spot.Travel }, spot });
+    };
+
+    for (float const radius : { 3.0f, 6.0f, 9.0f, 12.0f, 15.0f, 18.0f })
+        for (uint32 i = 0; i < RING_ANGLES; ++i)
+        {
+            float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);
+            consider(query.BotX + std::cos(angle) * radius, query.BotY + std::sin(angle) * radius);
+        }
+    if (query.HasVictim)
+        for (float const fraction : { 0.98f, 0.8f, 0.6f, 0.4f, 0.2f })
+            for (uint32 i = 0; i < RING_ANGLES; ++i)
+            {
+                float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);
+                consider(query.VictimX + std::cos(angle) * query.HoldLimit * fraction, query.VictimY + std::sin(angle) * query.HoldLimit * fraction);
+            }
+
+    // Least deep first; a spot within a yard of depth of the best ranks by its travel.
+    std::stable_sort(ranked.begin(), ranked.end(), [](auto const& left, auto const& right)
+    {
+        float const l = std::floor(left.first.first), r = std::floor(right.first.first);
+        return l != r ? l < r : left.first.second < right.first.second;
+    });
+    std::vector<EscapeSpot> spots;
+    for (auto const& entry : ranked)
+    {
+        spots.push_back(entry.second);
+        if (scores)
+            scores->push_back(entry.first.first);
+    }
+    return spots;
 }
 
 BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
