@@ -1135,9 +1135,13 @@ class spell_pal_guided_prayer : public AuraScript
             && ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 }, { spellInfo->Id, EFFECT_1 } });
     }
 
-    bool CheckProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    // Aura-level check: the proc cooldown starts when the aura-level checks pass, before the effect-level ones,
+    // so a damage-taken event above the threshold must not reach it.
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
     {
-        return GetTarget()->HealthBelowPct(aurEff->GetAmount());
+        bool const below = GetTarget()->HealthBelowPct(GetEffectInfo(EFFECT_0).CalcValue(GetTarget()));
+        TC_LOG_INFO("spells.paladin", "Guided Prayer: t={} damage-taken proc event past the proc cooldown, health {}/{} below_threshold {}", GameTime::GetGameTime(), GetTarget()->GetHealth(), GetTarget()->GetMaxHealth(), below);
+        return below;
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
@@ -1151,7 +1155,7 @@ class spell_pal_guided_prayer : public AuraScript
 
     void Register() override
     {
-        DoCheckEffectProc += AuraCheckEffectProcFn(spell_pal_guided_prayer::CheckProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+        DoCheckProc += AuraCheckProcFn(spell_pal_guided_prayer::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_pal_guided_prayer::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
 };
