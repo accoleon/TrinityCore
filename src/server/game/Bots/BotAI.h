@@ -318,9 +318,16 @@ private:
     /// or a stand).
     bool FollowGateHolds(Player* anchor, float slotAngle);
     /// Item 1179: in a dungeon run a non-tank melee member's chase point keeps out of every un-engaged hostile's
-    /// aggro radius (kind `melee_chase`): the wanted angle, else the nearest allowed angle round the target (written
-    /// back into \a angle / \a tolerance, \a angled set), else a stand. True when it stands this tick.
-    bool MeleeGateHolds(Unit* target, float& angle, float& tolerance, bool& angled);
+    /// aggro radius (kind `melee_chase`). Item 1256: what is gated is where the bot ends up, not one sampled point:
+    /// the wanted point on \a wantRel (relative to the target's facing), the end of every chase spline the bot runs and
+    /// the spot it stands on are tested; the first refusal puts the bot in the gate's own mode for this target (it walks
+    /// to a tested spot at melee reach, fixed in world space, nearest the wanted angle; with none it steps out of the
+    /// radius, or stands). One `Group.pull.melee_gate` row per refusal. True while that mode owns the tick's movement.
+    bool MeleeGateHolds(Unit* target, float wantRel);
+    /// Item 1256: the gate's spot pick for \a target (`MeleeGateHolds`); \a why is the refusal that asked for it (empty: a
+    /// routine re-pick, logged only when it ends in a step out or a stand). \a nearest / \a margin: the refusal's creature.
+    void MeleeGatePick(Unit* target, float wantRel, char const* why, Creature* nearest, float margin, float testX, float testY,
+        float testZ);
     /// Item 1233: whether the melee chase of \a target falls short of it: the navmesh path from the bot ends more than melee
     /// range from the target (PATHFIND_INCOMPLETE - the corridor is longer than the core's MAX_PATH_LENGTH polygons, as
     /// from a ledge to the floor under it - or PATHFIND_NOPATH). The chase generator walks such a path to its truncated end
@@ -744,13 +751,19 @@ private:
     uint32 _followGateNextMs = 0;
     bool _followGateHeld = false;
     uint32 _followResumeLogMs = 0;
-    /// Item 1179: the melee chase gate's state (`MeleeGateHolds`): the next test, the target it was made for, whether
-    /// it stands, and the angle it picked (`_meleeGateAngled`: an alternative angle replaces the wanted one).
+    /// Item 1179: the melee chase gate's state (`MeleeGateHolds`): the next test and the target it was made for.
+    /// Item 1256: whether the gate's own mode holds for that target (`_meleeGateOwn`), the spot it picked (`_meleeGateSpot`,
+    /// valid with `_meleeGateSpotSet`; `_meleeGateHeld`: no spot, the bot stepped out or stands), the target's position at
+    /// the pick, the last pick's time and the chase spline whose end was last tested.
     uint32 _meleeGateNextMs = 0;
     ObjectGuid _meleeGateTarget;
+    bool _meleeGateOwn = false;
     bool _meleeGateHeld = false;
-    bool _meleeGateAngled = false;
-    float _meleeGateAngle = 0.0f;
+    bool _meleeGateSpotSet = false;
+    Position _meleeGateSpot;
+    Position _meleeGateTargetAt;
+    uint32 _meleeGatePickMs = 0;
+    uint32 _meleeGateSplineId = 0;
     /// Item 1179: the pet gate's next test (`BotDungeonMgr::OpenAllowed`, kind `pet`).
     uint32 _petGateNextMs = 0;
     /// Item 1219: when the follow was last re-issued for a follower standing far behind a still anchor.

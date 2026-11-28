@@ -201,6 +201,10 @@ public:
     /// role and the move's \a kind, throttled per member (\a log false: a candidate test, no row). True for a bot
     /// outside a run.
     bool MemberMoveAllowed(Player* bot, float x, float y, float z, char const* kind, float extraYd = 0.0f, bool log = true);
+    /// Item 1256: the test `MemberMoveAllowed` makes, with no row, handing back the un-engaged hostile with the smallest
+    /// margin (\a outNearest, nullptr when none is near; \a outMargin its 2D distance minus its aggro radius plus
+    /// `BOT_DUNGEON_CLEAR_SPOT_MARGIN`, negative = it reaches the point). True for a bot outside a run.
+    bool MemberSpotClear(Player* bot, float x, float y, float z, Creature*& outNearest, float& outMargin);
     /// Item 1179, only the tank opens: false when \a bot is a non-tank member of a dungeon run on the run's map, the
     /// run's tank is alive on that map, and \a target is a hostile creature that is not already fighting the party
     /// (`FightsParty`). A refusal writes a `Group.pull.open_refused` row naming the role and \a kind (assist, engage,
