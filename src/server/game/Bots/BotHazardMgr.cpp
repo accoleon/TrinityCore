@@ -363,6 +363,13 @@ namespace
     /// `bot_hazard_creature_reach` / `bot_hazard_creature_charge`, by creature entry: written once at boot.
     std::unordered_map<uint32, BotHazard::CreatureReachRow> g_creatureReach;
     std::unordered_map<uint32, BotHazard::CreatureChargeRow> g_creatureCharge;
+    std::unordered_map<uint32, BotHazard::BossArenaRow> g_bossArena;
+}
+
+BotHazard::BossArenaRow const* BotHazard::GetBossArena(uint32 entry)
+{
+    auto const row = g_bossArena.find(entry);
+    return row == g_bossArena.end() ? nullptr : &row->second;
 }
 
 void BotHazard::LoadCreatureRows()
@@ -405,7 +412,30 @@ void BotHazard::LoadCreatureRows()
             g_creatureCharge[row.Entry] = row;
         } while (result->NextRow());
     }
-    TC_LOG_INFO("bots", "Bot hazards: loaded {} creature reach rows, {} creature charge rows", uint32(g_creatureReach.size()), uint32(g_creatureCharge.size()));
+    g_bossArena.clear();
+    if (QueryResult result = CharacterDatabase.Query("SELECT entry, radius, CAST(centre_x IS NOT NULL AND centre_y IS NOT NULL AND centre_z IS NOT NULL AS SIGNED), "
+        "CAST(COALESCE(centre_x, 0) AS DOUBLE), CAST(COALESCE(centre_y, 0) AS DOUBLE), CAST(COALESCE(centre_z, 0) AS DOUBLE) FROM bot_boss_arena"))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            BossArenaRow row;
+            row.Entry = fields[0].GetUInt32();
+            row.Radius = fields[1].GetFloat();
+            row.HasCentre = fields[2].GetInt64() != 0;
+            row.X = float(fields[3].GetDouble());
+            row.Y = float(fields[4].GetDouble());
+            row.Z = float(fields[5].GetDouble());
+            if (row.Radius <= 0.0f)
+            {
+                TC_LOG_ERROR("bots", "bot_boss_arena: entry {} has radius {}, row skipped", row.Entry, row.Radius);
+                continue;
+            }
+            g_bossArena[row.Entry] = row;
+        } while (result->NextRow());
+    }
+    TC_LOG_INFO("bots", "Bot hazards: loaded {} creature reach rows, {} creature charge rows, {} boss arena rows", uint32(g_creatureReach.size()),
+        uint32(g_creatureCharge.size()), uint32(g_bossArena.size()));
     BotEvent("Debug", "startup", "hazard_creature_load").By("framework").UInt("reach_rows", uint32(g_creatureReach.size()))
         .UInt("charge_rows", uint32(g_creatureCharge.size())).Emit();
 }
@@ -470,7 +500,8 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeBlocks(std::vector
         {
             float const x = runner.X + ux * s;
             float const y = runner.Y + uy * s;
-            if (!blocker.HasAnchor || std::hypot(x - blocker.AnchorX, y - blocker.AnchorY) <= blocker.AnchorRange)
+            if ((!blocker.HasAnchor || std::hypot(x - blocker.AnchorX, y - blocker.AnchorY) <= blocker.AnchorRange)
+                && (!blocker.HasArena || std::hypot(x - blocker.ArenaX, y - blocker.ArenaY) <= blocker.ArenaRadius))
             {
                 // The runner stops once it is within its intercept range of the blocker: it is caught that much
                 // before it reaches the spot.
@@ -1099,6 +1130,8 @@ namespace
 
 bool BotHazard::IsEscapeSpotSafe(EscapeQuery const& query, float x, float y)
 {
+    if (query.HasArena && std::hypot(x - query.ArenaX, y - query.ArenaY) > query.ArenaRadius)
+        return false;
     if (query.HasVictim && std::hypot(x - query.VictimX, y - query.VictimY) > query.HoldLimit)
         return false;
 
