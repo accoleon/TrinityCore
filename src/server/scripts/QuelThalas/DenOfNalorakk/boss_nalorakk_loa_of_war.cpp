@@ -35,6 +35,7 @@
 #include "Map.h"
 #include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
+#include <limits>
 
 namespace
 {
@@ -475,8 +476,9 @@ struct boss_nalorakk_loa_of_war : public BossAI
         if (_defeated)
             return;
 
+        // Every player on the threat list (the count is a cap: 0 would select none).
         std::list<Unit*> alive;
-        SelectTargetList(alive, 0, SelectTargetMethod::Random, 0, 100.0f, true);
+        SelectTargetList(alive, std::numeric_limits<uint32>::max(), SelectTargetMethod::Random, 0, 100.0f, true);
         Unit* victim = me->GetVictim();
         bool const spareVictim = alive.size() >= MARK_SPARE_VICTIM_ALIVE;
         std::list<Unit*> candidates;
