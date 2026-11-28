@@ -303,3 +303,117 @@ aura 744: absent
 2026-11-27T23:52:30Z bots aura Rheal 744
 aura 744 Poison: present stacks 1 remaining 10160ms caster Rheal
 aura 744 effects 0=22
+## window 8 (after TakeObservedHeal fix; calls issued in parallel)
+23:55:44.474 bots enemycast Rtank 1284 0 8
+   enemycast Rtank entry 1284 spell 0 at 8.0 yd: result 0 | Rtank hp 38883/38883 mana 28805/28805 holypower 0
+## ADD
+23:55:53.767 bots aura Rdpsa 744 add
+23:55:53.767 bots aura Rdpsb 3436 add
+23:55:53.767 bots aura Rtank 3436 add
+23:55:53.767 bots aura Rdpsc 744 add
+   aura 744 Poison: present stacks 1 remaining 15000ms caster Rdpsc
+   aura 3436 Wandering Plague: present stacks 1 remaining 30000ms caster Rdpsb
+   aura 744 Poison: present stacks 1 remaining 15000ms caster Rdpsa
+   aura 3436 Wandering Plague: present stacks 1 remaining 30000ms caster Rtank
+## BEFORE
+23:55:58.256 bots aura Rdpsa 744
+23:55:58.256 bots aura Rdpsb 3436
+23:55:58.256 bots aura Rdpsc 744
+23:55:58.256 bots aura Rtank 3436
+   aura 3436 Wandering Plague: present stacks 1 remaining 28795ms caster Rtank
+   aura 744 Poison: present stacks 1 remaining 9456ms caster Rdpsc
+   aura 3436 Wandering Plague: present stacks 1 remaining 24459ms caster Rdpsb
+   aura 744 Poison: present stacks 1 remaining 9459ms caster Rdpsa
+23:56:02.718 bots hurt Rdpsb 25 3
+23:56:02.718 bots hurt Rdpsc 25 3
+23:56:02.718 bots hurt Rdpsa 25 3
+23:56:02.718 bots hurt Rtank 25 3
+   hurt Rtank 25.0%/s for 3 s: Rtank hp 27669/36933 mana 28805/28805 holypower 0
+   hurt Rdpsc 25.0%/s for 3 s: Rdpsc hp 27104/30975 mana 0/0 holypower 0
+   hurt Rdpsa 25.0%/s for 3 s: Rdpsa hp 23467/26819 mana 28805/28805 holypower 0
+   hurt Rdpsb 25.0%/s for 3 s: Rdpsb hp 27292/31190 mana 28805/28805 holypower 0
+## AFTER
+23:56:08.198 bots aura Rdpsc 744
+23:56:08.198 bots aura Rtank 3436
+23:56:08.198 bots aura Rdpsa 744
+23:56:08.199 bots aura Rdpsb 3436
+   aura 3436: absent
+   aura 3436: absent
+   aura 744: absent
+   aura 744: absent
+## window 9 (burst first, poison applied 1 s into it so >5 s remain at the cast; reads present before the cast, absent after)
+23:59:12.736 bots enemycast Rtank 1284 0 8
+   enemycast Rtank entry 1284 spell 0 at 8.0 yd: result 0 | Rtank hp 38883/38883 mana 28805/28805 holypower 0
+23:59:21.034 bots hurt Rdpsa 25 3
+23:59:21.034 bots hurt Rdpsb 25 3
+23:59:21.034 bots hurt Rtank 25 3
+23:59:21.034 bots hurt Rdpsc 25 3
+## ADD
+23:59:21.435 bots aura Rtank 3436 add
+23:59:21.435 bots aura Rdpsc 744 add
+23:59:21.435 bots aura Rdpsb 3436 add
+23:59:21.435 bots aura Rdpsa 744 add
+   hurt Rdpsa 25.0%/s for 3 s: Rdpsa hp 23467/26819 mana 28805/28805 holypower 0
+   hurt Rtank 25.0%/s for 3 s: Rtank hp 30196/38883 mana 28805/28805 holypower 0
+   hurt Rdpsc 25.0%/s for 3 s: Rdpsc hp 27104/30975 mana 0/0 holypower 0
+   hurt Rdpsb 25.0%/s for 3 s: Rdpsb hp 28725/32828 mana 28805/28805 holypower 0
+   aura 744 Poison: present stacks 1 remaining 15000ms caster Rdpsc
+   aura 3436 Wandering Plague: present stacks 1 remaining 30000ms caster Rtank
+   aura 744 Poison: present stacks 1 remaining 15000ms caster Rdpsa
+   observe: console timed out after 8s
+## BEFORE
+23:59:29.525 bots aura Rdpsa 744
+23:59:29.525 bots aura Rdpsb 3436
+23:59:29.525 bots aura Rdpsc 744
+23:59:29.526 bots aura Rtank 3436
+   aura 744: absent
+   aura 3436 Wandering Plague: present stacks 1 remaining 25665ms caster Rtank
+   aura 744 Poison: present stacks 1 remaining 10668ms caster Rdpsa
+   aura 3436 Wandering Plague: present stacks 1 remaining 25662ms caster Rdpsb
+## AFTER
+23:59:34.177 bots aura Rdpsa 744
+23:59:34.177 bots aura Rdpsb 3436
+23:59:34.177 bots aura Rdpsc 744
+23:59:34.178 bots aura Rtank 3436
+   aura 744: absent
+   aura 3436 Wandering Plague: present stacks 1 remaining 23369ms caster Rdpsb
+   aura 3436 Wandering Plague: present stacks 1 remaining 20118ms caster Rtank
+   aura 744 Poison: present stacks 1 remaining 5119ms caster Rdpsa
+## window 10: Corrosive Poison 3396 (dispel type 4, 30 s) on Rdpsa and Rdpsc, Wandering Plague 3436 on Rdpsb and Rtank; sequential calls
+00:02:24.869 bots enemycast Rtank 1284 0 8
+   enemycast Rtank entry 1284 spell 0 at 8.0 yd: result 0 | Rtank hp 38883/38883 mana 28805/28805 holypower 0
+## ADD
+00:02:33.154 bots aura Rdpsa 3396 add
+   aura 3396 Corrosive Poison: present stacks 1 remaining 30000ms caster Rdpsa
+00:02:34.365 bots aura Rdpsc 3396 add
+   aura 3396 Corrosive Poison: present stacks 1 remaining 30000ms caster Rdpsc
+00:02:35.575 bots aura Rdpsb 3436 add
+   aura 3436 Wandering Plague: present stacks 1 remaining 30000ms caster Rdpsb
+00:02:36.784 bots aura Rtank 3436 add
+   aura 3436 Wandering Plague: present stacks 1 remaining 30000ms caster Rtank
+## BEFORE (2 s before the burst)
+00:02:37.992 bots aura Rdpsa 3396
+   aura 3396 Corrosive Poison: present stacks 1 remaining 25183ms caster Rdpsa
+00:02:39.181 bots aura Rdpsc 3396
+   aura 3396 Corrosive Poison: present stacks 1 remaining 25184ms caster Rdpsc
+00:02:40.389 bots aura Rdpsb 3436
+   aura 3436 Wandering Plague: present stacks 1 remaining 25184ms caster Rdpsb
+00:02:41.603 bots aura Rtank 3436
+   aura 3436 Wandering Plague: present stacks 1 remaining 25188ms caster Rtank
+00:02:42.809 bots hurt Rdpsa 20 4
+   hurt Rdpsa 20.0%/s for 4 s: Rdpsa hp 24138/26819 mana 28805/28805 holypower 0
+00:02:44.016 bots hurt Rdpsb 20 4
+   hurt Rdpsb 20.0%/s for 4 s: Rdpsb hp 28071/31190 mana 28805/28805 holypower 0
+00:02:45.205 bots hurt Rdpsc 20 4
+   hurt Rdpsc 20.0%/s for 4 s: Rdpsc hp 27878/30975 mana 0/0 holypower 0
+00:02:46.414 bots hurt Rtank 20 4
+   hurt Rtank 20.0%/s for 4 s: Rtank hp 28882/36933 mana 28805/28805 holypower 0
+## AFTER
+00:02:50.662 bots aura Rdpsa 3396
+   aura 3396: absent
+00:02:51.871 bots aura Rdpsc 3396
+   aura 3396: absent
+00:02:53.077 bots aura Rdpsb 3436
+   aura 3436: absent
+00:02:54.283 bots aura Rtank 3436
+   aura 3436: absent
