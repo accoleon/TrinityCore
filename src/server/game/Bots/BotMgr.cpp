@@ -16,6 +16,7 @@
  */
 
 #include "BotMgr.h"
+#include "BotHazardMgr.h"
 #include "BotSteer.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
@@ -207,6 +208,8 @@ void BotMgr::Initialize()
     sBotHealPredict->LoadLearned();
     // Item 1028: the (ScriptName, EventMap event id) -> spell table of the boss-script prediction.
     sBotHealPredict->LoadBossEvents();
+    // Item 1266: the auras and casts that end in an area spell at a known centre (bot_hazard_spell_area).
+    BotHazard::LoadSpellAreas();
     // Item 1033: the party enemy ability timeline keys.
     sBotTimeline->Load();
     sBotFightMgr->ReloadConfig();

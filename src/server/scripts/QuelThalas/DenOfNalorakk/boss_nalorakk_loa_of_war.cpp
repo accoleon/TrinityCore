@@ -26,7 +26,13 @@
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "SpellAuras.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "SpellScript.h"
+#include "StringFormat.h"
+#include "Containers.h"
+#include "Map.h"
 #include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
 
@@ -34,8 +40,10 @@ namespace
 {
 enum NalorakkSpells : uint32
 {
-    SPELL_ECHOING_MAUL              = 1242860, // 4 s cast on the tank, dummy -> 1242887 at the tank's position
+    SPELL_ECHOING_MAUL              = 1242860, // 4 s cast, dummy with no target: on completion marks MARKS_PER_CAST players
+    SPELL_ECHOING_MAUL_MARK         = 1242869, // 4 s dummy aura; on expiry an Echo of Nalorakk drops at the bearer and 1242887 lands there
     SPELL_ECHOING_MAUL_DAMAGE       = 1242887, // 8 yd area damage around the dest
+    SPELL_ECHO_ECHOING_MAUL         = 1242976, // the Echo's own 4 s cast (dummy on self) -> 1242887 around the Echo
     SPELL_FURY_OF_THE_WAR_GOD       = 1243002, // self aura while the Echoes charge
     SPELL_FURY_CHARGE               = 1243011, // charge to Zul'jarra, triggers 1243025 on arrival
     SPELL_FURY_IMPACT               = 1243025, // dummy on Zul'jarra
@@ -51,7 +59,13 @@ enum NalorakkMisc : uint32
     NPC_ECHO_OF_NALORAKK            = 247301,
     NPC_ZULJARRA                    = 246409,
 
-    ECHOES_PER_FURY                 = 2
+    // The Method guide's mark count (Mythic+); the decided Normal count is the same.
+    MARKS_PER_CAST                  = 3,
+    // An Echo charges at most this many Furies of the War God: "Each Echo remains for one additional Fury of the War
+    // God, then vanishes" (1243002's description) - it vanishes when its second charge ends.
+    ECHO_FURIES                     = 2,
+    // The current victim is left out of the marks while at least this many players are alive.
+    MARK_SPARE_VICTIM_ALIVE         = 4
 };
 
 constexpr int32 MAX_ENERGY          = 100;
@@ -141,20 +155,28 @@ struct npc_nalorakk_echo : public ScriptedAI
     {
         _zuljarra = zuljarra->GetGUID();
         _state = ECHO_CHARGING;
+        ++_furies;
         me->SetSpeedRate(MOVE_RUN, 1.5f);
         me->GetMotionMaster()->MovePoint(1, zuljarra->GetPosition(), false);
     }
 
     bool IsSettled() const { return _state == ECHO_STOPPED; }
+    uint32 GetFuries() const { return _furies; }
 
-    // The Echo casts Echoing Maul on the tank whenever Nalorakk does.
-    void CastEchoingMaul(Unit* tank)
+    // A marked player's expiry drops the Echo where the player stood: it stays there.
+    void Settle()
+    {
+        Stop();
+    }
+
+    // Whenever Nalorakk casts Echoing Maul, every settled Echo casts its own (1242976): on completion 1242887 lands
+    // around the Echo itself (spell_nalorakk_echo_echoing_maul).
+    void CastEchoingMaul()
     {
         if (_state != ECHO_STOPPED || me->HasUnitState(UNIT_STATE_CASTING))
             return;
-        me->SetFacingToObject(tank);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Echoing Maul {} on {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_ECHOING_MAUL), tank->GetName());
-        DoCast(tank, SPELL_ECHOING_MAUL);
+        SpellCastResult result = DoCastSelf(SPELL_ECHO_ECHOING_MAUL);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Echoing Maul {} at ({:.1f}, {:.1f}) result {} furies {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_ECHO_ECHOING_MAUL), me->GetPositionX(), me->GetPositionY(), uint32(result), _furies);
     }
 
     void Stop()
@@ -163,6 +185,12 @@ struct npc_nalorakk_echo : public ScriptedAI
         me->StopMoving();
         me->GetMotionMaster()->Clear();
         _slashTimer = 8s;
+        // The end of its last charge: the Echo vanishes.
+        if (_furies >= ECHO_FURIES)
+        {
+            TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {} vanishes after {} Furies of the War God", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), _furies);
+            me->DespawnOrUnsummon(1s);
+        }
     }
 
     void UpdateAI(uint32 diff) override
@@ -223,6 +251,7 @@ private:
     EchoStates _state = ECHO_IDLE;
     ObjectGuid _zuljarra;
     uint32 _scanTimer = 0;
+    uint32 _furies = 0;
     Milliseconds _slashTimer = 5s;
 };
 
@@ -380,21 +409,19 @@ struct boss_nalorakk_loa_of_war : public BossAI
         DoCast(zuljarra, SPELL_CONCUSSIVE_SHOCK, TRIGGERED_FULL_MASK);
         zuljarra->SetUnitFlag(UNIT_FLAG_STUNNED);
 
-        summons.DespawnEntry(NPC_ECHO_OF_NALORAKK);
-
-        float angle = me->GetAbsoluteAngle(zuljarra);
-        for (uint32 i = 0; i < ECHOES_PER_FURY; ++i)
-        {
-            float lateral = (float(i) - float(ECHOES_PER_FURY - 1) / 2.0f) * 8.0f;
-            float x = me->GetPositionX() + 5.0f * std::cos(angle) + lateral * std::cos(angle + float(M_PI) / 2.0f);
-            float y = me->GetPositionY() + 5.0f * std::sin(angle) + lateral * std::sin(angle + float(M_PI) / 2.0f);
-            if (Creature* echo = me->SummonCreature(NPC_ECHO_OF_NALORAKK, x, y, me->GetPositionZ(), angle, TEMPSUMMON_MANUAL_DESPAWN))
-                if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
-                {
-                echoAI->StartCharge(zuljarra);
-                TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echo of Nalorakk {} charges Zul'jarra (level {}, health {})", GameTime::GetGameTimeMS(), echo->GetGUID().ToString(), uint32(echo->GetLevel()), echo->GetMaxHealth());
-            }
-        }
+        // The Echoes the marks dropped charge her; Fury summons none of its own.
+        uint32 sent = 0;
+        for (ObjectGuid const& guid : summons)
+            if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
+                if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK && echo->IsAlive())
+                    if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
+                        if (echoAI->IsSettled() && echoAI->GetFuries() < ECHO_FURIES)
+                        {
+                            echoAI->StartCharge(zuljarra);
+                            ++sent;
+                            TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echo of Nalorakk {} charges Zul'jarra from ({:.1f}, {:.1f}) fury {} (level {}, health {})", GameTime::GetGameTimeMS(), echo->GetGUID().ToString(), echo->GetPositionX(), echo->GetPositionY(), echoAI->GetFuries(), uint32(echo->GetLevel()), echo->GetMaxHealth());
+                        }
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Fury of the War God sends {} Echoes of Nalorakk at Zul'jarra", GameTime::GetGameTimeMS(), sent);
     }
 
     bool AnyEchoCharging() const
@@ -427,13 +454,81 @@ struct boss_nalorakk_loa_of_war : public BossAI
         if (!tank)
             return;
 
+        // The dummy names no target; the cast is aimed at the victim so Nalorakk keeps facing the tank. The marks are
+        // chosen when it completes (MarkPlayers).
         SpellCastResult result = DoCast(tank, SPELL_ECHOING_MAUL);
         TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echoing Maul {} on {} result {} energy {} echoes {}", GameTime::GetGameTimeMS(), uint32(SPELL_ECHOING_MAUL), tank->GetName(), uint32(result), me->GetPower(POWER_ENERGY), summons.size());
         for (ObjectGuid const& guid : summons)
             if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
-                if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK)
+                if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK && echo->IsAlive())
                     if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
-                        echoAI->CastEchoingMaul(tank);
+                        echoAI->CastEchoingMaul();
+    }
+
+    // 1242860 completed: MARKS_PER_CAST random players on the threat list take 1242869, the current victim left out
+    // while at least MARK_SPARE_VICTIM_ALIVE players are alive (the tank holds Nalorakk; with fewer alive every player
+    // is a candidate). The mark is credited to the Echoing Maul cast, so its expiry damage is too.
+    void MarkPlayers(Spell const* maul)
+    {
+        if (_defeated)
+            return;
+
+        std::list<Unit*> alive;
+        SelectTargetList(alive, 0, SelectTargetMethod::Random, 0, 100.0f, true);
+        Unit* victim = me->GetVictim();
+        bool const spareVictim = alive.size() >= MARK_SPARE_VICTIM_ALIVE;
+        std::list<Unit*> candidates;
+        for (Unit* unit : alive)
+            if (unit->IsAlive() && (!spareVictim || unit != victim))
+                candidates.push_back(unit);
+        Trinity::Containers::RandomResize(candidates, MARKS_PER_CAST);
+
+        std::string marked;
+        for (Unit* unit : candidates)
+        {
+            SpellCastResult result = me->CastSpell(unit, SPELL_ECHOING_MAUL_MARK, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(maul));
+            marked += Trinity::StringFormat("{}{} ({:.1f}, {:.1f}) result {}", marked.empty() ? "" : ", ", unit->GetName(), unit->GetPositionX(), unit->GetPositionY(), uint32(result));
+        }
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echoing Maul marks {} of {} players (victim {} spared {}): {}", GameTime::GetGameTimeMS(), uint32(candidates.size()), uint32(alive.size()), victim ? victim->GetName() : "none", spareVictim ? 1 : 0, marked);
+    }
+
+    // A mark expired on \a bearer: 1242887 lands at its position, credited to the mark's cast (its root is the Echoing
+    // Maul cast), and an Echo of Nalorakk is left there. 1242869's EffectMiscValue names 1242953, the Echo's summon, whose
+    // destination is in front of its caster; Nalorakk summons the Echo at the bearer directly, so it is his summon
+    // (Fury of the War God sends it, the encounter despawns it).
+    void DropEcho(Unit* bearer, ObjectGuid markCastId)
+    {
+        if (_defeated || !me->IsAlive() || !me->IsEngaged())
+            return;
+
+        Position const pos = bearer->GetPosition();
+        Player const* nearest = nullptr;
+        float nearestYd = 0.0f;
+        uint32 within = 0;
+        float const radius = sSpellMgr->AssertSpellInfo(SPELL_ECHOING_MAUL_DAMAGE, me->GetMap()->GetDifficultyID())->GetEffect(EFFECT_0).CalcRadius(me, SpellTargetIndex::TargetB).Max;
+        for (MapReference const& ref : me->GetMap()->GetPlayers())
+        {
+            Player const* player = ref.GetSource();
+            if (player == bearer || !player->IsAlive())
+                continue;
+            float const yd = player->GetExactDist2d(pos);
+            if (!nearest || yd < nearestYd)
+            {
+                nearest = player;
+                nearestYd = yd;
+            }
+            if (yd <= radius + player->GetCombatReach())
+                ++within;
+        }
+
+        SpellCastResult result = me->CastSpell(pos, SPELL_ECHOING_MAUL_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(markCastId));
+        Creature* echo = me->SummonCreature(NPC_ECHO_OF_NALORAKK, pos, TEMPSUMMON_MANUAL_DESPAWN);
+        if (echo)
+            if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
+                echoAI->Settle();
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echoing Maul mark expires on {} at ({:.1f}, {:.1f}): nearest other player {} at {:.1f} yd, {} within {:.0f} yd, area damage {} result {}, Echo of Nalorakk {}",
+            GameTime::GetGameTimeMS(), bearer->GetName(), pos.GetPositionX(), pos.GetPositionY(), nearest ? nearest->GetName() : "none", nearestYd, within, radius,
+            uint32(SPELL_ECHOING_MAUL_DAMAGE), uint32(result), echo ? echo->GetGUID().ToString() : "not summoned");
     }
 
     void UpdateAI(uint32 diff) override
@@ -497,32 +592,90 @@ class spell_nalorakk_echoing_maul : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_ECHOING_MAUL_DAMAGE });
+        return ValidateSpellInfo({ SPELL_ECHOING_MAUL_MARK, SPELL_ECHOING_MAUL_DAMAGE });
     }
 
     void HandleAfterCast()
     {
-        // The dummy effect names no target, so the cast carries none: Echoing Maul marks the tank, which is
-        // the victim of Nalorakk (and of the boss that summoned an Echo). The 8 yd area damage lands on it.
-        Unit* caster = GetCaster();
-        Unit* target = caster->GetVictim();
-        if (!target)
-            if (TempSummon* summon = caster->ToTempSummon())
-                if (Unit* summoner = summon->GetSummonerUnit())
-                    target = summoner->GetVictim();
-        if (!target)
+        // The dummy effect names no target: on completion Nalorakk marks the players (1242869).
+        Creature* caster = GetCaster()->ToCreature();
+        if (!caster)
             return;
-
-        // The area damage is credited to this Echoing Maul cast (its m_originalCastId), so the bot heal
-        // predictor learns Echoing Maul's per-cast damage.
-        SpellCastResult result = caster->CastSpell(target->GetPosition(), SPELL_ECHOING_MAUL_DAMAGE,
-            CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
-        TC_LOG_INFO("scripts.nalorakk", "[{}] {} {}: Echoing Maul lands on {}, area damage {} result {}", GameTime::GetGameTimeMS(), caster->GetName(), caster->GetGUID().ToString(), target->GetName(), uint32(SPELL_ECHOING_MAUL_DAMAGE), uint32(result));
+        if (boss_nalorakk_loa_of_war* ai = CAST_AI(boss_nalorakk_loa_of_war, caster->AI()))
+            ai->MarkPlayers(GetSpell());
     }
 
     void Register() override
     {
         AfterCast += SpellCastFn(spell_nalorakk_echoing_maul::HandleAfterCast);
+    }
+};
+
+// 1242869 - Echoing Maul (the mark)
+class spell_nalorakk_echoing_maul_mark : public AuraScript
+{
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* bearer = GetTarget();
+        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
+        if (removeMode != AURA_REMOVE_BY_EXPIRE)
+        {
+            TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echoing Maul mark removed from {} at ({:.1f}, {:.1f}) remove mode {}: no Echo", GameTime::GetGameTimeMS(), bearer->GetName(), bearer->GetPositionX(), bearer->GetPositionY(), uint32(removeMode));
+            return;
+        }
+
+        Creature* caster = GetCaster() ? GetCaster()->ToCreature() : nullptr;
+        if (!caster)
+            return;
+        if (boss_nalorakk_loa_of_war* ai = CAST_AI(boss_nalorakk_loa_of_war, caster->AI()))
+            ai->DropEcho(bearer, GetAura()->GetCastId());
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_nalorakk_echoing_maul_mark::AfterRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1242976 - Echoing Maul (cast by an Echo of Nalorakk)
+class spell_nalorakk_echo_echoing_maul : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_ECHOING_MAUL_DAMAGE });
+    }
+
+    void HandleAfterCast()
+    {
+        // The 8 yd area lands around the Echo itself, credited to this cast.
+        Unit* caster = GetCaster();
+        SpellCastResult result = caster->CastSpell(caster->GetPosition(), SPELL_ECHOING_MAUL_DAMAGE,
+            CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Echoing Maul lands at ({:.1f}, {:.1f}), area damage {} result {}", GameTime::GetGameTimeMS(), caster->GetGUID().ToString(), caster->GetPositionX(), caster->GetPositionY(), uint32(SPELL_ECHOING_MAUL_DAMAGE), uint32(result));
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_nalorakk_echo_echoing_maul::HandleAfterCast);
+    }
+};
+
+// 1242887 - Echoing Maul (the area damage): logs who it hits.
+class spell_nalorakk_echoing_maul_damage : public SpellScript
+{
+    void LogTargets(std::list<WorldObject*>& targets)
+    {
+        std::string names;
+        for (WorldObject const* target : targets)
+            names += Trinity::StringFormat("{}{}", names.empty() ? "" : ", ", target->GetName());
+        WorldLocation const* dest = GetExplTargetDest();
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Echoing Maul {} by {} at ({:.1f}, {:.1f}) hits {}: {}", GameTime::GetGameTimeMS(), uint32(SPELL_ECHOING_MAUL_DAMAGE), GetCaster()->GetName(),
+            dest ? dest->GetPositionX() : 0.0f, dest ? dest->GetPositionY() : 0.0f, uint32(targets.size()), names);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_nalorakk_echoing_maul_damage::LogTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
     }
 };
 
@@ -596,6 +749,9 @@ void AddSC_boss_nalorakk_loa_of_war()
     RegisterCreatureAI(npc_nalorakk_zuljarra);
     RegisterCreatureAI(npc_nalorakk_echo);
     RegisterSpellScript(spell_nalorakk_echoing_maul);
+    RegisterSpellScript(spell_nalorakk_echoing_maul_mark);
+    RegisterSpellScript(spell_nalorakk_echo_echoing_maul);
+    RegisterSpellScript(spell_nalorakk_echoing_maul_damage);
     RegisterSpellScript(spell_nalorakk_fury_charge);
     RegisterSpellScript(spell_nalorakk_fury_impact);
     RegisterAreaTriggerAI(at_nalorakk_forceful_roar);

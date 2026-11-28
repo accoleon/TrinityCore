@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_HAZARD_MGR_H
 
 #include "Define.h"
+#include "ObjectGuid.h"
 #include <string>
 #include <vector>
 
@@ -90,7 +91,9 @@ namespace BotHazard
         uint32 SpellId = 0;             // for the caller's log line
         bool Inside = true;             // an area trigger the bot is NOT inside is only a shape to avoid
                                         // (`CollectShared`); `Collect` never reports one
+        uint32 TriggerSpellId = 0;      // a `bot_hazard_spell_area` cast row: the cast in progress (SpellId is its area spell)
     };
+
 
     /// A persistent area aura (dynamic object) is dangerous when its spell is
     /// hostile or deals damage. Positive ground effects (e.g. a healing circle)
@@ -288,6 +291,69 @@ namespace BotHazard
     /// rings around the victim - or the bot when it has none - shortest travel first. An empty `Safe` means
     /// refuse.
     EscapeChoice ChooseEscapeSpot(EscapeQuery const& query);
+
+    // ---- Spell-area rows (characters.bot_hazard_spell_area) -------------------------------------------
+    // A unit-targeted aura or a cast whose end is an area spell landing at a known centre, which none of the scans
+    // above can see before it lands: an aura on a bot that, when it expires, lands `AreaSpellId` at the bearer, and a
+    // creature cast that, when it completes, lands `AreaSpellId` around the caster. The radius is the area spell's own
+    // (SpellInfo), the timing the aura's remaining duration or the cast's remaining time.
+    enum class SpellAreaCentre : uint8
+    {
+        Bearer = 0,     // `trigger_kind` aura: the area lands at the unit carrying the aura
+        Caster          // `trigger_kind` cast: the area lands around the unit casting the trigger spell
+    };
+
+    struct SpellAreaRow
+    {
+        uint32 TriggerSpellId = 0;
+        SpellAreaCentre Centre = SpellAreaCentre::Bearer;
+        uint32 AreaSpellId = 0;
+        uint32 GatherEntry = 0;         // aura rows: the creature an earlier expiry left behind, a bearer drops beside one
+    };
+
+    /// Read `characters.bot_hazard_spell_area` (boot); logs the row count.
+    void LoadSpellAreas();
+
+    /// The largest area radius of `areaSpellId`'s effects (MIN_RADIUS when it names none).
+    float GetAreaSpellRadius(uint32 areaSpellId, WorldObject const* caster);
+
+    /// An aura on the bot that ends in an area spell at the bot (an aura row).
+    struct CarriedArea
+    {
+        SpellAreaRow const* Row = nullptr;
+        ObjectGuid AuraCastId;          // tells one mark from the next
+        float Radius = 0.0f;
+        int32 RemainingMs = 0;
+    };
+
+    /// Whether `bot` carries an aura row's aura; fills \a carried.
+    bool GetCarriedArea(Player* bot, CarriedArea& carried);
+
+    /// Where a bearer drops its area: outside every member shape (`EscapeQuery::Shapes`, with `Clearance`) and every
+    /// effect, within the hold of the victim (when HasVictim), within `AnchorRange` of the anchor (when HasAnchor: the
+    /// party's healer, or the tank for the healer itself) and within `MaxTravel` of the bot. Ranked: nearest a gather
+    /// point when there is one (an earlier drop's creature), else farthest from the other members' centroid, then
+    /// shortest travel.
+    struct CarriedQuery
+    {
+        EscapeQuery Base;
+        bool HasAnchor = false;
+        float AnchorX = 0.0f;
+        float AnchorY = 0.0f;
+        float AnchorRange = 0.0f;
+        float MaxTravel = 0.0f;
+        bool HasCentroid = false;
+        float CentroidX = 0.0f;
+        float CentroidY = 0.0f;
+        std::vector<std::pair<float, float>> Gather;
+    };
+
+    /// Whether a spot satisfies every constraint of \a query (geometry only).
+    bool IsCarriedSpotSafe(CarriedQuery const& query, float x, float y);
+
+    /// The candidate spots, best first (geometry only); `EscapeSpot::Kind` is Ring for a spot around the bot and
+    /// Straight for one beside a gather point.
+    EscapeChoice ChooseCarriedSpot(CarriedQuery const& query);
 
     /// Shared per-party scan counters (roadmap item 770): scans run vs reused.
     struct ScanStats

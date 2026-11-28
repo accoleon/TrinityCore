@@ -17,6 +17,9 @@
 
 #include "BotHazardMgr.h"
 #include "AreaTrigger.h"
+#include "BotEventLog.h"
+#include "DatabaseEnv.h"
+#include "Log.h"
 #include "CellImpl.h"
 #include "Creature.h"
 #include "DB2Stores.h"
@@ -37,6 +40,7 @@
 #include <atomic>
 #include <cmath>
 #include <limits>
+#include <unordered_map>
 
 namespace
 {
@@ -351,6 +355,144 @@ bool BotHazard::GetUnitConeGeometry(Unit* caster, float& radius, float& halfAngl
 
 namespace
 {
+    /// `bot_hazard_spell_area`, by trigger spell: written once at boot (`LoadSpellAreas`), read by every map thread.
+    std::unordered_map<uint32, BotHazard::SpellAreaRow> g_auraAreas;
+    std::unordered_map<uint32, BotHazard::SpellAreaRow> g_castAreas;
+}
+
+void BotHazard::LoadSpellAreas()
+{
+    g_auraAreas.clear();
+    g_castAreas.clear();
+    uint32 count = 0;
+    if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry FROM bot_hazard_spell_area"))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            SpellAreaRow row;
+            row.TriggerSpellId = fields[0].GetUInt32();
+            std::string const kind = fields[1].GetString();
+            row.AreaSpellId = fields[2].GetUInt32();
+            row.GatherEntry = fields[3].GetUInt32();
+            if (!sSpellMgr->GetSpellInfo(row.TriggerSpellId, DIFFICULTY_NONE) || !sSpellMgr->GetSpellInfo(row.AreaSpellId, DIFFICULTY_NONE))
+            {
+                TC_LOG_ERROR("bots", "bot_hazard_spell_area: trigger spell {} or area spell {} does not exist, row skipped", row.TriggerSpellId, row.AreaSpellId);
+                continue;
+            }
+            if (kind == "aura")
+            {
+                row.Centre = SpellAreaCentre::Bearer;
+                g_auraAreas[row.TriggerSpellId] = row;
+            }
+            else
+            {
+                row.Centre = SpellAreaCentre::Caster;
+                g_castAreas[row.TriggerSpellId] = row;
+            }
+            ++count;
+        } while (result->NextRow());
+    }
+    TC_LOG_INFO("bots", "Bot hazards: loaded {} spell area rows (bot_hazard_spell_area)", count);
+    BotEvent("Debug", "startup", "hazard_spell_area_load").By("framework").UInt("rows", count).Emit();
+}
+
+float BotHazard::GetAreaSpellRadius(uint32 areaSpellId, WorldObject const* caster)
+{
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(areaSpellId, caster ? caster->GetMap()->GetDifficultyID() : DIFFICULTY_NONE);
+    if (!info)
+        return MIN_RADIUS;
+    float radius = 0.0f;
+    for (SpellEffectInfo const& effect : info->GetEffects())
+        for (SpellTargetIndex index : { SpellTargetIndex::TargetA, SpellTargetIndex::TargetB })
+            if (effect.IsTargetingArea())
+                radius = std::max(radius, effect.CalcRadius(caster, index).Max);
+    return std::max(radius, MIN_RADIUS);
+}
+
+bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
+{
+    if (g_auraAreas.empty())
+        return false;
+    for (auto const& [spellId, row] : g_auraAreas)
+    {
+        Aura const* const aura = bot->GetAura(spellId);
+        if (!aura)
+            continue;
+        Unit const* const caster = aura->GetCaster();
+        carried.Row = &row;
+        carried.AuraCastId = aura->GetCastId();
+        carried.Radius = GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot);
+        carried.RemainingMs = aura->GetDuration();
+        return true;
+    }
+    return false;
+}
+
+bool BotHazard::IsCarriedSpotSafe(CarriedQuery const& query, float x, float y)
+{
+    if (!IsEscapeSpotSafe(query.Base, x, y))
+        return false;
+    if (query.HasAnchor && std::hypot(x - query.AnchorX, y - query.AnchorY) > query.AnchorRange)
+        return false;
+    if (query.MaxTravel > 0.0f && std::hypot(x - query.Base.BotX, y - query.Base.BotY) > query.MaxTravel)
+        return false;
+    return true;
+}
+
+BotHazard::EscapeChoice BotHazard::ChooseCarriedSpot(CarriedQuery const& query)
+{
+    EscapeChoice choice;
+    std::vector<std::pair<float, EscapeSpot>> ranked;
+
+    auto consider = [&](float x, float y, EscapeKind kind)
+    {
+        ++choice.Candidates;
+        if (!IsCarriedSpotSafe(query, x, y))
+            return;
+
+        EscapeSpot spot;
+        spot.X = x;
+        spot.Y = y;
+        spot.Kind = kind;
+        spot.Travel = std::hypot(x - query.Base.BotX, y - query.Base.BotY);
+        spot.VictimYd = query.Base.HasVictim ? std::hypot(x - query.Base.VictimX, y - query.Base.VictimY) : 0.0f;
+        float key = spot.Travel;
+        if (!query.Gather.empty())
+        {
+            float nearest = std::numeric_limits<float>::max();
+            for (auto const& [gx, gy] : query.Gather)
+                nearest = std::min(nearest, std::hypot(x - gx, y - gy));
+            key += nearest * 0.5f;
+        }
+        else if (query.HasCentroid)
+            key -= std::hypot(x - query.CentroidX, y - query.CentroidY) * 0.3f;
+        ranked.push_back({ key, spot });
+    };
+
+    for (auto const& [gx, gy] : query.Gather)
+        for (float const radius : { 2.5f, 5.0f })
+            for (uint32 i = 0; i < 12; ++i)
+            {
+                float const angle = float(2.0 * M_PI) * float(i) / 12.0f;
+                consider(gx + std::cos(angle) * radius, gy + std::sin(angle) * radius, EscapeKind::Straight);
+            }
+
+    for (float const radius : { 4.0f, 7.0f, 10.0f, 13.0f, 16.0f, 20.0f, 24.0f })
+        for (uint32 i = 0; i < RING_ANGLES; ++i)
+        {
+            float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);
+            consider(query.Base.BotX + std::cos(angle) * radius, query.Base.BotY + std::sin(angle) * radius, EscapeKind::Ring);
+        }
+
+    std::stable_sort(ranked.begin(), ranked.end(), [](auto const& left, auto const& right) { return left.first < right.first; });
+    for (auto const& entry : ranked)
+        choice.Safe.push_back(entry.second);
+    return choice;
+}
+
+namespace
+{
     /// The area-trigger half of the scan that is the same for every party bot: the trigger itself, its
     /// bounding radius and the spell that makes it harmful. Whether a bot is inside is asked per bot.
     struct SharedTrigger
@@ -364,6 +506,8 @@ namespace
     {
         Creature* Source = nullptr;
         float Radius = 0.0f;
+        uint32 SpellId = 0;             // a spell-area cast row: the area spell
+        uint32 TriggerSpellId = 0;      // ... and the cast in progress
     };
 
     /// A creature casting a front-arc spell right now; whether it is hostile to a bot and in reach of it is
@@ -449,6 +593,14 @@ namespace
             if (BotHazard::GetCreatureHazardRadius(creature, radius))
                 scan.Creatures.push_back({ creature, radius });
 
+            // A cast that ends in an area around the caster (a `bot_hazard_spell_area` cast row): a ground effect
+            // centred on the caster for as long as the cast is in progress.
+            if (!g_castAreas.empty())
+                if (Spell const* const cast = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                    if (auto const row = g_castAreas.find(cast->GetSpellInfo()->Id); row != g_castAreas.end())
+                        scan.Creatures.push_back({ creature, BotHazard::GetAreaSpellRadius(row->second.AreaSpellId, creature),
+                            row->second.AreaSpellId, row->second.TriggerSpellId });
+
             float coneRadius = 0.0f;
             float halfAngle = 0.0f;
             if (!BotHazard::GetUnitConeGeometry(creature, coneRadius, halfAngle))
@@ -489,7 +641,11 @@ namespace
 
         for (SharedCreatureHazard const& creature : scan.Creatures)
             if (near(creature.Source) && !creature.Source->IsFriendlyTo(bot))
-                hazards.push_back({ creature.Source, creature.Radius, false, 0.0f, 0.0f, 0 });
+            {
+                BotHazard::Hazard hazard{ creature.Source, creature.Radius, false, 0.0f, 0.0f, creature.SpellId };
+                hazard.TriggerSpellId = creature.TriggerSpellId;
+                hazards.push_back(hazard);
+            }
 
         // A front arc the caster is *holding* on us: the spell is in flight (a 0 s cast has no window, a
         // cast time has), so the bot can still leave the arc before it lands. Collected whenever the bot is
