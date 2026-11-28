@@ -1119,19 +1119,8 @@ class spell_pal_word_of_glory : public SpellScript
         GetSpell()->ReducePowerCost(POWER_MANA, free->GetAmount());
     }
 
-    void LogHeal() const
-    {
-        Unit* caster = GetCaster();
-        if (GetHitUnit() != caster)
-            return;
-        SpellInfo const* gp = sSpellMgr->GetSpellInfo(SPELL_PALADIN_GUIDED_PRAYER, DIFFICULTY_NONE);
-        TC_LOG_INFO("spells.paladin", "Word of Glory self heal t={} {} by_guided_prayer {} health_before {}/{} holy_power {}", GameTime::GetGameTime(), GetHitHeal(),
-            gp && GetSpell()->IsTriggeredByAura(gp), caster->GetHealth(), caster->GetMaxHealth(), caster->GetPower(POWER_HOLY_POWER));
-    }
-
     void Register() override
     {
-        OnHit += SpellHitFn(spell_pal_word_of_glory::LogHeal);
         CalcHealing += SpellCalcHealingFn(spell_pal_word_of_glory::CalculateHealing);
         OnCast += SpellCastFn(spell_pal_word_of_glory::RemoveSelfCastManaCost);
     }
@@ -1150,9 +1139,8 @@ class spell_pal_guided_prayer : public AuraScript
     // so a damage-taken event above the threshold must not reach it.
     bool CheckProc(ProcEventInfo& /*eventInfo*/)
     {
-        bool const below = GetTarget()->HealthBelowPct(GetEffectInfo(EFFECT_0).CalcValue(GetTarget()));
-        TC_LOG_INFO("spells.paladin", "Guided Prayer: t={} damage-taken proc event past the proc cooldown, health {}/{} below_threshold {}", GameTime::GetGameTime(), GetTarget()->GetHealth(), GetTarget()->GetMaxHealth(), below);
-        return below;
+        AuraEffect const* threshold = GetEffect(EFFECT_0);
+        return threshold && GetTarget()->HealthBelowPct(threshold->GetAmount());
     }
 
     void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
@@ -1160,9 +1148,7 @@ class spell_pal_guided_prayer : public AuraScript
         PreventDefaultAction();
         Unit* target = GetTarget();
         // CastSpellExtraArgs(aurEff) keeps TRIGGERED_FULL_MASK: no Holy Power cost, cast time or global cooldown
-        TC_LOG_INFO("spells.paladin", "Guided Prayer: t={} proc at {}/{} health, holy power {}", GameTime::GetGameTime(), target->GetHealth(), target->GetMaxHealth(), target->GetPower(POWER_HOLY_POWER));
         target->CastSpell(target, SPELL_PALADIN_WORD_OF_GLORY, CastSpellExtraArgs(aurEff));
-        TC_LOG_INFO("spells.paladin", "Guided Prayer: cast done, health {}/{}, holy power {}", target->GetHealth(), target->GetMaxHealth(), target->GetPower(POWER_HOLY_POWER));
     }
 
     void Register() override
