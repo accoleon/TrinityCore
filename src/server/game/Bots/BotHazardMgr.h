@@ -290,6 +290,17 @@ namespace BotHazard
     /// the victim (within HoldLimit of it).
     bool IsEscapeSpotSafe(EscapeQuery const& query, float x, float y);
 
+    /// Item 1266: how deep a spot stands inside the query's shapes (0 outside all): the count of shapes it is inside
+    /// (with the clearance) times 1000 plus the summed depth in yards. The arena and the victim hold are not scored.
+    float ScoreSpotDepth(EscapeQuery const& query, float x, float y);
+
+    /// Item 1266: a boss encounter's hazard escape when no spot is fully safe - the candidate spots (the
+    /// `ChooseEscapeSpot` rings, plus rings round the bot) inside the arena and the victim hold whose depth
+    /// (`ScoreSpotDepth`) is below \a currentScore less LEAST_BAD_GAIN, least deep first, then shortest travel.
+    std::vector<EscapeSpot> ChooseLeastBadSpots(EscapeQuery const& query, float currentScore, uint32& candidates,
+        std::vector<float>* scores = nullptr);
+    constexpr float LEAST_BAD_GAIN = 0.75f;
+
     /// Whether a spot is where the combat posture keeps the bot (EscapeQuery::PreferMin / PreferArc).
     bool KeepsEscapePosture(EscapeQuery const& query, float x, float y);
 
@@ -361,6 +372,12 @@ namespace BotHazard
         bool HasAway = false;
         float AwayX = 0.0f;
         float AwayY = 0.0f;
+        // Item 1266: the earlier drops' centroid (their reach is a shape): a spot near it ranks first, so the dropped
+        // creatures stay on one side of the room.
+        bool HasSide = false;
+        float SideX = 0.0f;
+        float SideY = 0.0f;
+        uint32 SideCount = 0;
     };
 
     /// Whether a spot satisfies every constraint of \a query (geometry only).
@@ -452,6 +469,22 @@ namespace BotHazard
         bool Late = false;              // no spot on the path the blocker reaches first: the least late one
         uint32 Covers = 1;              // the runners the spot stops (the cover pass)
     };
+
+    /// Item 1266: where the blockers wait for the charges, close to the target the paths converge on: each wait spot is
+    /// at a bearing (from the target) that covers the most still creatures (\a field) a blocker there reaches across
+    /// the path of, `WaitYd` from the target, outside every \a keepOut shape (the still creatures' reach) and inside the
+    /// blocker's arena. One spot per blocker, the blockers matched to the spots nearest first. The assignment's
+    /// RunnerIndex is unused, Covers is the field creatures its bearing covers.
+    struct ChargeWaitQuery
+    {
+        CreatureChargeRow const* Row = nullptr;
+        float TargetX = 0.0f;
+        float TargetY = 0.0f;
+        float Reach = 0.0f;             // the runner's and a player's combat reach
+        std::vector<std::pair<float, float>> Field;
+        std::vector<EscapeShape> KeepOut;
+    };
+    std::vector<ChargeAssignment> PlanChargeWaits(ChargeWaitQuery const& query, std::vector<ChargeBlocker> const& blockers);
 
     /// The cover pass first: each free blocker in turn takes the spot (on a runner's remaining path) that stops the most
     /// runners it reaches ahead of - near the target the paths converge, so one spot stops several. The runners left

@@ -41,7 +41,7 @@ namespace
 {
 enum NalorakkSpells : uint32
 {
-    SPELL_ECHOING_MAUL              = 1242860, // 4 s cast, dummy with no target: on completion marks MARKS_PER_CAST players
+    SPELL_ECHOING_MAUL              = 1242860, // 4 s cast, dummy with no target: at cast start MARKS_PER_CAST players are marked
     SPELL_ECHOING_MAUL_MARK         = 1242869, // 4 s dummy aura; on expiry an Echo of Nalorakk drops at the bearer and 1242887 lands there
     SPELL_ECHOING_MAUL_DAMAGE       = 1242887, // 8 yd area damage around the dest
     SPELL_ECHO_ECHOING_MAUL         = 1242976, // the Echo's own 4 s cast (dummy on self) -> 1242887 around the Echo
@@ -70,13 +70,26 @@ enum NalorakkMisc : uint32
 };
 
 constexpr int32 MAX_ENERGY          = 100;
+// The Normal timeline as retail video shows it (docs/reference/nalorakk-echo-mechanics.md, video B 27:37-29:32): the
+// energy bar is full at Fury of the War God, empty when its channel ends and refills over ENERGY_REFILL (48 s, Fury to
+// Fury about 57 s with a 9 s channel). Echoing Maul at 12 energy (about 6 s after the channel), Forceful Roar at 48
+// (between the Mauls), the second Maul at 83 (34 s after the first), Fury at 100 (8 s after the second Maul).
+constexpr Milliseconds ENERGY_TICK  = 480ms; // 1 energy per tick: 100 energy = 48 s
+constexpr int32 ENERGY_MAUL_1       = 12;
+constexpr int32 ENERGY_ROAR         = 48;
+constexpr int32 ENERGY_MAUL_2       = 83;
+// Fury of the War God activates the settled Echoes one at a time, this far apart (video B 28:23.0-28:25.5).
+constexpr Milliseconds FURY_ACTIVATION_GAP = 500ms;
+// The channel lasts until the last activated Echo has resolved, at most this much per Echo (12 s for 6, 24 s for 12).
+constexpr Milliseconds FURY_CAP_PER_ECHO = 2s;
+// An Echo charges at a player's base run (rate 1.0).
+constexpr float ECHO_CHARGE_SPEED_RATE = 1.0f;
 
 enum NalorakkTexts : uint8
 {
     SAY_TRIAL_PASSED                = 0, // 296841 (yell)
     SAY_DEFEATED                    = 1  // 296883
 };
-constexpr int32 ENERGY_PER_SECOND   = 4; // 100 energy = 25 s, the Fury of the War God opening timer
 
 enum NalorakkEvents : uint32
 {
@@ -84,7 +97,8 @@ enum NalorakkEvents : uint32
     EVENT_ECHOING_MAUL,
     EVENT_FORCEFUL_ROAR,
     EVENT_END_FURY,
-    EVENT_FURY_CHECK
+    EVENT_FURY_CHECK,
+    EVENT_FURY_ACTIVATE
 };
 
 enum EchoStates : uint8
@@ -157,17 +171,41 @@ struct npc_nalorakk_echo : public ScriptedAI
         _zuljarra = zuljarra->GetGUID();
         _state = ECHO_CHARGING;
         ++_furies;
-        me->SetSpeedRate(MOVE_RUN, 1.5f);
+        me->SetSpeedRate(MOVE_RUN, ECHO_CHARGE_SPEED_RATE);
         me->GetMotionMaster()->MovePoint(1, zuljarra->GetPosition(), false);
     }
 
     bool IsSettled() const { return _state == ECHO_STOPPED; }
+    bool IsCharging() const { return _state == ECHO_CHARGING; }
     uint32 GetFuries() const { return _furies; }
 
-    // A marked player's expiry drops the Echo where the player stood: it stays there.
+    // A marked player's expiry drops the Echo where the player stood: it stays there, and that spot is its drop
+    // point, where it goes back to after each charge.
     void Settle()
     {
+        _drop = me->GetPosition();
         Stop();
+    }
+
+    // The charge ended (blocked by a player, Zul'jarra reached, or the channel ended): after its last charge the
+    // Echo vanishes; else it goes back to its drop point at once and is settled there again (retail: red at
+    // Zul'jarra, green at the drop point within 0.25 s, video B 28:27.5 -> 28:31).
+    void Resolve(char const* why)
+    {
+        if (_state != ECHO_CHARGING)
+            return;
+        if (_furies >= ECHO_FURIES)
+        {
+            Stop();
+            return;
+        }
+        float const fromX = me->GetPositionX();
+        float const fromY = me->GetPositionY();
+        me->StopMoving();
+        me->GetMotionMaster()->Clear();
+        me->NearTeleportTo(_drop);
+        Stop();
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {} returns to its drop point ({:.1f}, {:.1f}) from ({:.1f}, {:.1f}) after {} ({:.1f} yd), furies {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), _drop.GetPositionX(), _drop.GetPositionY(), fromX, fromY, why, _drop.GetExactDist2d(fromX, fromY), _furies);
     }
 
     // Whenever Nalorakk casts Echoing Maul, every settled Echo casts its own (1242976): on completion 1242887 lands
@@ -206,9 +244,9 @@ struct npc_nalorakk_echo : public ScriptedAI
             // The first player in the path takes Echoing Fury.
             if (Player* player = me->SelectNearestPlayer(ECHO_INTERCEPT_RANGE))
             {
-                Stop();
                 TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {}: Echoing Fury {} on {} (max health {})", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_ECHOING_FURY), player->GetName(), player->GetMaxHealth());
                 DoCast(player, SPELL_ECHOING_FURY, TRIGGERED_FULL_MASK);
+                Resolve("Echoing Fury");
                 return;
             }
 
@@ -216,9 +254,9 @@ struct npc_nalorakk_echo : public ScriptedAI
             {
                 if (me->GetExactDist2d(zuljarra) <= ECHO_REACH_RANGE)
                 {
-                    Stop();
                     TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {} reached Zul'jarra: Demoralizing Scream {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_DEMORALIZING_SCREAM));
                     zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, TRIGGERED_FULL_MASK);
+                    Resolve("Demoralizing Scream");
                     return;
                 }
                 if (!me->isMoving())
@@ -254,6 +292,7 @@ private:
     uint32 _scanTimer = 0;
     uint32 _furies = 0;
     Milliseconds _slashTimer = 5s;
+    Position _drop;
 };
 
 // 246404 - Nalorakk
@@ -336,8 +375,9 @@ struct boss_nalorakk_loa_of_war : public BossAI
         instance->SendEncounterUnit(ENCOUNTER_FRAME_ENGAGE, me, 1);
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: engaged by {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), who ? who->GetName() : "none");
         me->SetPower(POWER_ENERGY, 0);
-        events.ScheduleEvent(EVENT_ENERGY, 1s);
-        ScheduleCycle();
+        _cycleStep = 0;
+        _furyActive = false;
+        events.ScheduleEvent(EVENT_ENERGY, ENERGY_TICK);
     }
 
     void EnterEvadeMode(EvadeReason /*why*/) override
@@ -364,14 +404,34 @@ struct boss_nalorakk_loa_of_war : public BossAI
         summons.Summon(summon);
     }
 
-    // One 25 s cycle: Echoing Maul at 5 s and 10 s, Forceful Roar at 17 s, Fury of the War God at 100 energy (25 s).
-    void ScheduleCycle()
+    // One energy tick: the bar refills (not while Fury of the War God channels) and each step of the cycle runs at its
+    // energy mark once no cast holds Nalorakk (a step whose mark passed during a cast runs at the next free tick).
+    void EnergyTick()
     {
-        events.CancelEvent(EVENT_ECHOING_MAUL);
-        events.CancelEvent(EVENT_FORCEFUL_ROAR);
-        events.ScheduleEvent(EVENT_ECHOING_MAUL, 5s);
-        events.ScheduleEvent(EVENT_ECHOING_MAUL, 10s);
-        events.ScheduleEvent(EVENT_FORCEFUL_ROAR, 17s);
+        if (_furyActive)
+            return;
+        me->SetPower(POWER_ENERGY, std::min(me->GetPower(POWER_ENERGY) + 1, MAX_ENERGY));
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+        int32 const energy = me->GetPower(POWER_ENERGY);
+        if (_cycleStep == 0 && energy >= ENERGY_MAUL_1)
+        {
+            if (CastEchoingMaul())
+                _cycleStep = 1;
+        }
+        else if (_cycleStep == 1 && energy >= ENERGY_ROAR)
+        {
+            SpellCastResult result = DoCastSelf(SPELL_FORCEFUL_ROAR);
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Forceful Roar {} result {} energy {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_FORCEFUL_ROAR), uint32(result), energy);
+            _cycleStep = 2;
+        }
+        else if (_cycleStep == 2 && energy >= ENERGY_MAUL_2)
+        {
+            if (CastEchoingMaul())
+                _cycleStep = 3;
+        }
+        else if (energy >= MAX_ENERGY)
+            StartFury();
     }
 
     Creature* GetZuljarra() const
@@ -388,16 +448,17 @@ struct boss_nalorakk_loa_of_war : public BossAI
             return;
         }
 
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God {} at 100 energy, Zul'jarra {} at ({:.1f}, {:.1f})", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_FURY_OF_THE_WAR_GOD), zuljarra->GetGUID().ToString(), zuljarra->GetPositionX(), zuljarra->GetPositionY());
-        me->SetPower(POWER_ENERGY, 0);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God {} at 100 energy, Zul'jarra {} at ({:.1f}, {:.1f}), {} ms after the last Fury ended", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_FURY_OF_THE_WAR_GOD), zuljarra->GetGUID().ToString(), zuljarra->GetPositionX(), zuljarra->GetPositionY(), _lastFuryEndMs ? GameTime::GetGameTimeMS() - _lastFuryEndMs : 0);
+        // The bar stays full while the channel runs; it empties when the channel ends (EndFury).
+        _furyActive = true;
+        _furyStartMs = GameTime::GetGameTimeMS();
+        _furyQueue.clear();
+        _furyActivated = 0;
         DoCastSelf(SPELL_FURY_OF_THE_WAR_GOD, TRIGGERED_FULL_MASK);
         // The charge's destination is Zul'jarra (spell_condition); the charge movement is suppressed
         // (spell_nalorakk_fury_charge) and its arrival trigger 1243025 calls FuryImpact.
         me->CastSpell(zuljarra, SPELL_FURY_CHARGE, TRIGGERED_FULL_MASK);
-        ScheduleCycle();
-        // The Fury aura lasts while the Echoes charge: it ends when the last Echo has stopped (500 ms checks from the
-        // charge's arrival, FuryImpact, which lands 0.9-1.2 s after this - a check 1 s from here ended the Fury before
-        // the Echoes were sent), 12 s at the latest.
+        // FuryImpact sets the channel's cap from the Echo count; this one holds if the arrival never comes.
         events.ScheduleEvent(EVENT_END_FURY, 12s);
     }
 
@@ -413,37 +474,84 @@ struct boss_nalorakk_loa_of_war : public BossAI
         DoCast(zuljarra, SPELL_CONCUSSIVE_SHOCK, TRIGGERED_FULL_MASK);
         zuljarra->SetUnitFlag(UNIT_FLAG_STUNNED);
 
-        // The Echoes the marks dropped charge her; Fury summons none of its own.
-        uint32 sent = 0;
+        // The Echoes the marks dropped charge her, one at a time (oldest first), FURY_ACTIVATION_GAP apart; Fury
+        // summons none of its own.
+        _furyQueue.clear();
+        _furyActivated = 0;
+        _furyZuljarra = zuljarra->GetGUID();
         for (ObjectGuid const& guid : summons)
             if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
                 if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK && echo->IsAlive())
                     if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
                         if (echoAI->IsSettled() && echoAI->GetFuries() < ECHO_FURIES)
-                        {
-                            echoAI->StartCharge(zuljarra);
-                            ++sent;
-                            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echo of Nalorakk {} charges Zul'jarra from ({:.1f}, {:.1f}) fury {} (level {}, health {})", GameTime::GetGameTimeMS(), me->GetInstanceId(), echo->GetGUID().ToString(), echo->GetPositionX(), echo->GetPositionY(), echoAI->GetFuries(), uint32(echo->GetLevel()), echo->GetMaxHealth());
-                        }
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God sends {} Echoes of Nalorakk at Zul'jarra", GameTime::GetGameTimeMS(), me->GetInstanceId(), sent);
+                            _furyQueue.push_back(guid);
+        _furyCount = uint32(_furyQueue.size());
+        Milliseconds const cap = FURY_CAP_PER_ECHO * std::max<uint32>(_furyCount, 1);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God sends {} Echoes of Nalorakk at Zul'jarra, one every {} ms, channel cap {} ms", GameTime::GetGameTimeMS(), me->GetInstanceId(), _furyCount, uint32(FURY_ACTIVATION_GAP.count()), uint32(cap.count()));
+        events.RescheduleEvent(EVENT_END_FURY, cap);
+        events.ScheduleEvent(EVENT_FURY_ACTIVATE, 0ms);
         events.ScheduleEvent(EVENT_FURY_CHECK, 500ms);
+    }
+
+    // The next queued Echo turns to charging.
+    void ActivateNextEcho()
+    {
+        Creature* zuljarra = ObjectAccessor::GetCreature(*me, _furyZuljarra);
+        while (!_furyQueue.empty() && zuljarra)
+        {
+            ObjectGuid const guid = _furyQueue.front();
+            _furyQueue.erase(_furyQueue.begin());
+            Creature* echo = ObjectAccessor::GetCreature(*me, guid);
+            npc_nalorakk_echo* echoAI = echo && echo->IsAlive() ? CAST_AI(npc_nalorakk_echo, echo->AI()) : nullptr;
+            if (!echoAI || !echoAI->IsSettled())
+                continue;
+            echoAI->StartCharge(zuljarra);
+            ++_furyActivated;
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echo of Nalorakk {} activated {} of {} at +{} ms, charges Zul'jarra from ({:.1f}, {:.1f}) {:.1f} yd fury {} (level {}, health {})", GameTime::GetGameTimeMS(), me->GetInstanceId(), echo->GetGUID().ToString(), _furyActivated, _furyCount, GameTime::GetGameTimeMS() - _furyStartMs, echo->GetPositionX(), echo->GetPositionY(), echo->GetExactDist2d(zuljarra), echoAI->GetFuries(), uint32(echo->GetLevel()), echo->GetMaxHealth());
+            break;
+        }
+        if (!_furyQueue.empty())
+            events.ScheduleEvent(EVENT_FURY_ACTIVATE, FURY_ACTIVATION_GAP);
     }
 
     bool AnyEchoCharging() const
     {
         for (ObjectGuid const& guid : summons)
             if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
-                if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK)
+                if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK && echo->IsAlive())
                     if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
-                        if (!echoAI->IsSettled())
+                        if (echoAI->IsCharging())
                             return true;
         return false;
     }
 
-    void EndFury()
+    void EndFury(char const* why = "encounter end")
     {
         events.CancelEvent(EVENT_END_FURY);
         events.CancelEvent(EVENT_FURY_CHECK);
+        events.CancelEvent(EVENT_FURY_ACTIVATE);
+        if (_furyActive)
+        {
+            // An Echo still running when the channel ends resolves as a charge does (back to its drop point).
+            uint32 stillCharging = 0;
+            for (ObjectGuid const& guid : summons)
+                if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
+                    if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK && echo->IsAlive())
+                        if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
+                            if (echoAI->IsCharging())
+                            {
+                                ++stillCharging;
+                                echoAI->Resolve("the channel's end");
+                            }
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God channel ends ({}) after {} ms: {} of {} Echoes activated, {} not activated, {} still charging",
+                GameTime::GetGameTimeMS(), me->GetInstanceId(), why, GameTime::GetGameTimeMS() - _furyStartMs, _furyActivated, _furyCount, uint32(_furyQueue.size()), stillCharging);
+            _furyActive = false;
+            _furyQueue.clear();
+            _lastFuryEndMs = GameTime::GetGameTimeMS();
+            // The bar empties with the channel; the next cycle starts from 0.
+            me->SetPower(POWER_ENERGY, 0);
+            _cycleStep = 0;
+        }
         me->RemoveAurasDueToSpell(SPELL_FURY_OF_THE_WAR_GOD);
         if (Creature* zuljarra = GetZuljarra())
         {
@@ -453,24 +561,28 @@ struct boss_nalorakk_loa_of_war : public BossAI
         }
     }
 
-    void CastEchoingMaul()
+    bool CastEchoingMaul()
     {
         Unit* tank = me->GetVictim();
         if (!tank)
-            return;
+            return false;
 
-        // The dummy names no target; the cast is aimed at the victim so Nalorakk keeps facing the tank. The marks are
-        // chosen when it completes (MarkPlayers).
+        // The dummy names no target; the cast is aimed at the victim so Nalorakk keeps facing the tank. The marks land
+        // as the cast starts (retail: the mark circles show at cast start, video A 14:13).
         SpellCastResult result = DoCast(tank, SPELL_ECHOING_MAUL);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echoing Maul {} on {} result {} energy {} echoes {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_ECHOING_MAUL), tank->GetName(), uint32(result), me->GetPower(POWER_ENERGY), summons.size());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echoing Maul {} on {} result {} energy {} echoes {} ({} ms after the last Fury ended)", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_ECHOING_MAUL), tank->GetName(), uint32(result), me->GetPower(POWER_ENERGY), summons.size(), _lastFuryEndMs ? GameTime::GetGameTimeMS() - _lastFuryEndMs : 0);
+        if (result != SPELL_CAST_OK)
+            return false;
+        MarkPlayers(me->GetCurrentSpell(CURRENT_GENERIC_SPELL));
         for (ObjectGuid const& guid : summons)
             if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
                 if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK && echo->IsAlive())
                     if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
                         echoAI->CastEchoingMaul();
+        return true;
     }
 
-    // 1242860 completed: MARKS_PER_CAST random players on the threat list take 1242869, the current victim left out
+    // 1242860 started: MARKS_PER_CAST random players on the threat list take 1242869, the current victim left out
     // while at least MARK_SPARE_VICTIM_ALIVE players are alive (the tank holds Nalorakk; with fewer alive every player
     // is a candidate). The mark is credited to the Echoing Maul cast, so its expiry damage is too.
     void MarkPlayers(Spell const* maul)
@@ -549,34 +661,20 @@ struct boss_nalorakk_loa_of_war : public BossAI
             switch (eventId)
             {
                 case EVENT_ENERGY:
-                    events.Repeat(1s);
-                    me->SetPower(POWER_ENERGY, std::min(me->GetPower(POWER_ENERGY) + ENERGY_PER_SECOND, MAX_ENERGY));
-                    if (me->GetPower(POWER_ENERGY) >= MAX_ENERGY && !me->HasUnitState(UNIT_STATE_CASTING))
-                        StartFury();
-                    break;
-                case EVENT_ECHOING_MAUL:
-                    if (me->HasUnitState(UNIT_STATE_CASTING))
-                        events.Repeat(500ms);
-                    else
-                        CastEchoingMaul();
-                    break;
-                case EVENT_FORCEFUL_ROAR:
-                    if (me->HasUnitState(UNIT_STATE_CASTING))
-                        events.Repeat(500ms);
-                    else
-                    {
-                        SpellCastResult result = DoCastSelf(SPELL_FORCEFUL_ROAR);
-                        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Forceful Roar {} result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_FORCEFUL_ROAR), uint32(result));
-                    }
+                    events.Repeat(ENERGY_TICK);
+                    EnergyTick();
                     break;
                 case EVENT_END_FURY:
-                    EndFury();
+                    EndFury("cap");
+                    break;
+                case EVENT_FURY_ACTIVATE:
+                    ActivateNextEcho();
                     break;
                 case EVENT_FURY_CHECK:
-                    if (AnyEchoCharging())
+                    if (!_furyQueue.empty() || AnyEchoCharging())
                         events.Repeat(500ms);
                     else
-                        EndFury();
+                        EndFury("last Echo resolved");
                     break;
                 default:
                     break;
@@ -591,6 +689,14 @@ struct boss_nalorakk_loa_of_war : public BossAI
 
 private:
     bool _defeated = false;
+    bool _furyActive = false;
+    uint32 _cycleStep = 0;             // 0: first Maul due, 1: Forceful Roar due, 2: second Maul due, 3: Fury due
+    std::vector<ObjectGuid> _furyQueue; // the Echoes this Fury still activates, in order
+    ObjectGuid _furyZuljarra;
+    uint32 _furyCount = 0;
+    uint32 _furyActivated = 0;
+    int64 _furyStartMs = 0;
+    int64 _lastFuryEndMs = 0;
 };
 
 // 1242860 - Echoing Maul
@@ -603,12 +709,9 @@ class spell_nalorakk_echoing_maul : public SpellScript
 
     void HandleAfterCast()
     {
-        // The dummy effect names no target: on completion Nalorakk marks the players (1242869).
-        Creature* caster = GetCaster()->ToCreature();
-        if (!caster)
-            return;
-        if (boss_nalorakk_loa_of_war* ai = CAST_AI(boss_nalorakk_loa_of_war, caster->AI()))
-            ai->MarkPlayers(GetSpell());
+        // The dummy effect names no target: the marks (1242869) landed when the cast started
+        // (boss_nalorakk_loa_of_war::CastEchoingMaul).
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echoing Maul {} cast completes", GameTime::GetGameTimeMS(), GetCaster()->GetInstanceId(), uint32(SPELL_ECHOING_MAUL));
     }
 
     void Register() override

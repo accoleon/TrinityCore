@@ -1123,6 +1123,12 @@ private:
     uint32 _bossSampleStartMs = 0;
     uint32 _bossSampleStage = 0;
     uint32 _arenaSampleMs = 0;                              // item 1266: arena_sample lines
+    ObjectGuid _hazardLeastBadSource;                       // item 1266: the least_bad line's last pick
+    float _hazardLeastBadX = 0.0f;
+    float _hazardLeastBadY = 0.0f;
+    bool _blockWaiting = false;                             // item 1266: at a charge-block wait spot (block_wait)
+    float _blockWaitX = 0.0f;
+    float _blockWaitY = 0.0f;
     ObjectGuid _blockRunner;
     uint32 _blockEntry = 0;
     uint32 _blockTargetEntry = 0;
