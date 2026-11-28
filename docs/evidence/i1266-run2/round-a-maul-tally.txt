@@ -1,0 +1,22 @@
+instance | fights | defeated | evades | maul casts | marks/cast | expiries | removed | expiry nearest >8 yd | nearest median | echoes dropped | echo 1242976 casts | fury sends | blasts | mean targets/blast | 1242887 hits per member, first 60 s of each fight | same, first fight only
+1 | 1 | 0 | 1 | 12 | {0: 4, 1: 1, 2: 1, 3: 6} | 21 | 0 | 14/21 | 13.5 | 21 | 45 | [6, 12, 12, 9, 3] | 62 | 0.58 | {'Coheald': 3, 'Comagea': 7, 'Comageb': 5, 'Comagec': 5, 'Cotanka': 3} | {'Coheald': 3, 'Comagea': 7, 'Comageb': 5, 'Comagec': 5, 'Cotanka': 3}
+2 | 1 | 0 | 0 | 20 | {1: 10, 2: 4, 3: 6} | 36 | 0 | 20/36 | 12.5 | 36 | 68 | [6, 12, 12, 8, 4, 4, 6, 8, 6, 4] | 96 | 0.82 | {'Coheale': 5, 'Comaged': 7, 'Comagee': 9, 'Comagef': 7, 'Cotankb': 4} | {'Coheale': 5, 'Comaged': 7, 'Comagee': 9, 'Comagef': 7, 'Cotankb': 4}
+3 | 1 | 0 | 1 | 12 | {0: 4, 1: 2, 2: 1, 3: 5} | 19 | 0 | 11/19 | 10.3 | 19 | 43 | [6, 12, 11, 7] | 58 | 0.59 | {'Cohealf': 7, 'Comageg': 2, 'Comageh': 7, 'Comagei': 6, 'Cotankc': 3} | {'Cohealf': 7, 'Comageg': 2, 'Comageh': 7, 'Comagei': 6, 'Cotankc': 3}
+4 | 1 | 0 | 0 | 16 | {1: 6, 2: 6, 3: 4} | 30 | 0 | 29/30 | 18.1 | 30 | 46 | [6, 12, 10, 6, 4, 4, 6] | 68 | 0.54 | {'Codpsa': 2, 'Codpsb': 4, 'Codpsc': 4, 'Cohealg': 2, 'Cotankd': 3} | {'Codpsa': 2, 'Codpsb': 4, 'Codpsc': 4, 'Cohealg': 2, 'Cotankd': 3}
+5 | 1 | 0 | 0 | 16 | {1: 6, 2: 4, 3: 6} | 31 | 1 | 25/31 | 17.6 | 31 | 49 | [6, 12, 11, 7, 4, 4, 6] | 74 | 0.68 | {'Codpsd': 3, 'Codpse': 3, 'Codpsf': 6, 'Cohealh': 3, 'Cotanke': 3} | {'Codpsd': 3, 'Codpse': 3, 'Codpsf': 6, 'Cohealh': 3, 'Cotanke': 3}
+6 | 1 | 0 | 1 | 18 | {0: 2, 1: 8, 2: 4, 3: 4} | 28 | 0 | 21/28 | 18.7 | 28 | 53 | [6, 12, 9, 5, 5, 7, 6, 4] | 76 | 0.66 | {'Codpsg': 5, 'Codpsh': 6, 'Codpsi': 6, 'Coheali': 2, 'Cotankf': 3} | {'Codpsg': 5, 'Codpsh': 6, 'Codpsi': 6, 'Coheali': 2, 'Cotankf': 3}
+7 | 1 | 0 | 1 | 8 | {0: 3, 1: 1, 3: 4} | 12 | 1 | 5/12 | 4.2 | 12 | 20 | [6, 11, 6] | 32 | 0.84 | {'Codpsj': 6, 'Codpsk': 6, 'Codpsl': 7, 'Coheala': 3, 'Cotankg': 4} | {'Codpsj': 6, 'Codpsk': 6, 'Codpsl': 7, 'Coheala': 3, 'Cotankg': 4}
+8 | 1 | 0 | 1 | 10 | {0: 4, 3: 6} | 17 | 1 | 13/17 | 15.8 | 17 | 44 | [6, 12, 11] | 60 | 0.50 | {'Codpsm': 5, 'Codpsn': 8, 'Codpso': 3, 'Cohealb': 6, 'Cotankh': 2} | {'Codpsm': 5, 'Codpsn': 8, 'Codpso': 3, 'Cohealb': 6, 'Cotankh': 2}
+9 | 1 | 0 | 1 | 10 | {0: 4, 3: 6} | 17 | 1 | 13/17 | 13.4 | 17 | 38 | [6, 11, 11] | 54 | 0.56 | {'Codpsp': 6, 'Codpsq': 5, 'Codpsr': 5, 'Cohealc': 7, 'Cotanki': 1} | {'Codpsp': 6, 'Codpsq': 5, 'Codpsr': 5, 'Cohealc': 7, 'Cotanki': 1}
+
+instance | fights | fury sends total | Echoing Fury intercepts | reached Zul'jarra | reached per Fury | Spectral Slash lines | per member | slash per member per fight-minute (engage to last script line)
+1 | 1 | 42 | 27 {'Coheald': 6, 'Comagea': 9, 'Comageb': 2, 'Comagec': 6, 'Cotanka': 4} | 15 | 3.00 | 21 | {'Coheald': 4, 'Comagea': 3, 'Comageb': 7, 'Comagec': 2, 'Cotanka': 5} | 1.67
+2 | 1 | 70 | 34 {'Coheale': 10, 'Comaged': 10, 'Comagee': 1, 'Comagef': 2, 'Cotankb': 11} | 35 | 3.50 | 18 | {'Coheale': 4, 'Comaged': 2, 'Comagee': 4, 'Comagef': 5, 'Cotankb': 3} | 0.84
+3 | 1 | 36 | 15 {'Cohealf': 2, 'Comageg': 2, 'Comageh': 1, 'Comagei': 5, 'Cotankc': 5} | 21 | 5.25 | 20 | {'Cohealf': 1, 'Comageg': 1, 'Comageh': 2, 'Comagei': 6, 'Cotankc': 10} | 1.07
+4 | 1 | 48 | 11 {'Codpsa': 1, 'Codpsb': 2, 'Codpsc': 1, 'Cohealg': 3, 'Cotankd': 4} | 37 | 5.29 | 18 | {'Codpsa': 2, 'Codpsb': 2, 'Codpsc': 2, 'Cohealg': 10, 'Cotankd': 2} | 1.10
+5 | 1 | 50 | 21 {'Codpsd': 8, 'Codpse': 8, 'Codpsf': 2, 'Cohealh': 2, 'Cotanke': 1} | 29 | 4.14 | 28 | {'Codpsd': 4, 'Codpse': 10, 'Codpsf': 8, 'Cohealh': 4, 'Cotanke': 2} | 1.71
+6 | 1 | 54 | 20 {'Codpsg': 3, 'Codpsh': 4, 'Codpsi': 1, 'Coheali': 5, 'Cotankf': 7} | 34 | 4.25 | 20 | {'Codpsg': 5, 'Codpsh': 6, 'Codpsi': 2, 'Coheali': 5, 'Cotankf': 2} | 1.06
+7 | 1 | 23 | 3 {'Codpsj': 1, 'Coheala': 2} | 20 | 6.67 | 10 | {'Codpsj': 1, 'Codpsk': 1, 'Codpsl': 2, 'Coheala': 3, 'Cotankg': 3} | 0.52
+8 | 1 | 29 | 18 {'Codpsm': 1, 'Codpsn': 6, 'Codpso': 3, 'Cohealb': 3, 'Cotankh': 5} | 11 | 3.67 | 40 | {'Codpsm': 2, 'Codpsn': 5, 'Codpso': 5, 'Cohealb': 14, 'Cotankh': 14} | 1.71
+9 | 1 | 28 | 10 {'Codpsp': 2, 'Codpsq': 4, 'Codpsr': 1, 'Cohealc': 2, 'Cotanki': 1} | 18 | 6.00 | 27 | {'Codpsp': 2, 'Codpsq': 4, 'Cohealc': 3, 'Cotanki': 18} | 1.47
+pooled | fights 9 | defeated 0 | fury sends 380 over 50 Furies | intercepts 159 | reached Zul'jarra 220 (4.40 per Fury) | Spectral Slash 202 (1.22 per member per fight-minute)

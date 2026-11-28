@@ -6841,7 +6841,7 @@ bool BotAI::UpdateChargeBlock()
         _blockHasMove = false;
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "block").UInt("entry", row->Entry).UInt("target_entry", row->TargetEntry)
             .UInt("aura_id", row->SummonerAuraId).Real("spot_x", mine.X).Real("spot_y", mine.Y).Real("travel_yd", me->GetExactDist2d(mine.X, mine.Y))
-            .Real("bot_sec", mine.BlockerSec).Real("charger_sec", mine.RunnerSec).Real("target_yd", mine.TargetYd).Bool("late", mine.Late)
+            .Real("bot_sec", mine.BlockerSec).Real("charger_sec", mine.RunnerSec).Real("target_yd", mine.TargetYd).Bool("late", mine.Late).UInt("covers", mine.Covers)
             .UInt("chargers", runnerCount).UInt("blockers", blockerCount).Emit();
     }
     ++_blockAssignments;
