@@ -8,8 +8,8 @@ from collections import Counter
 box = lambda x, y: 4880 <= x <= 5060 and -4900 <= y <= -4800
 num = r'(-?[\d.]+)'
 cd = re.compile(r'ChaseDrop mover=(.+?) \((\S+)\) at \(' + num + ',' + num + ',' + num + r'\) .* pts=((?:\([^)]*\))+) nav=')
-nm = re.compile(r'NormalizeMove mover=(.+?) \((\S+)\) at \(' + num + ',' + num + ',' + num + r'\) pt=\d+/\d+ \(' + num + ',' + num + r'\) navZ=' + num + ' -> ' + num)
-chase, norm, normAll = Counter(), Counter(), 0
+nm = re.compile(r'NormalizeMove mover=(.+?) \((\S+)\) at \(' + num + ',' + num + ',' + num + r'\) pt=\d+/\d+ \(' + num + ',' + num + r'\) navZ=' + num + r' (?:search=-?[\d.]+ )?-> ' + num + r'(?: (\w+))?')
+chase, norm, normAll, how = Counter(), Counter(), 0, Counter()
 for line in open(sys.argv[1], errors='replace'):
     m = cd.search(line)
     if m:
@@ -22,9 +22,12 @@ for line in open(sys.argv[1], errors='replace'):
     m = nm.search(line)
     if m:
         normAll += 1
+        if m.group(10) and box(*map(float, m.group(6, 7))):
+            how[m.group(10)] += 1
         x, y, navz, after = map(float, m.group(6, 7, 8, 9))
         if box(x, y) and navz > -45 and after < -45:
             norm[m.group(1)] += 1
 print(f"chase_drop_below_-45 {sum(chase.values())} {dict(chase)}")
 print(f"normalize_drop_below_-45 {sum(norm.values())} {dict(norm)}")
 print(f"normalize_moves_all {normAll}")
+print(f"normalize_walkway_outcome {dict(how)}")

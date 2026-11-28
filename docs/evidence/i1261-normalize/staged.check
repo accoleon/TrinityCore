@@ -1,0 +1,4 @@
+# item 1261 fixed arm, staged chase on the walkway (stage-ramp.sh): the recovery fires on the walkway, no point lands on the z -63 floor
+log Server.log "NormalizeMove .* pt=[0-9]+/[0-9]+ \(49[2-5][0-9][.][0-9],-48[5-6][0-9][.][0-9]\) navZ=-[23][0-9][.][0-9] search=-6[0-9][.][0-9] -> -[23][0-9][.][0-9] surface" > 0
+log Server.log "NormalizeMove .* pt=[0-9]+/[0-9]+ \(49[2-5][0-9][.][0-9],-48[5-6][0-9][.][0-9]\) navZ=-[23][0-9][.][0-9] search=.* -> -6[0-9][.][0-9]" == 0
+log Server.log "ChaseDrop mover=.* at \(49[2-9][0-9][.][0-9],-48[0-9][0-9][.][0-9],-[23][0-9][.][0-9]\) .*pts=.*,-6[0-9][.][0-9]\)" == 0
