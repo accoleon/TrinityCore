@@ -1,0 +1,20 @@
+# item 1261 run 2: GM on foot (fly off) dropped 3 yd above each walkway point, so the client lands on the surface it collides with
+type .gm fly off
+type .go xyz 4930.26 -4860.06 -30.9 2825
+sleep 5
+type .gps
+type .mmap loc
+sleep 2
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=math.max(1,n-14),n do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
+type .go xyz 4931.0 -4858.1 -30.2 2825
+sleep 5
+type .gps
+type .mmap loc
+sleep 2
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=math.max(1,n-14),n do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'
+type .go xyz 4924.8 -4857.6 -39.4 2825
+sleep 5
+type .gps
+type .mmap loc
+sleep 2
+expect 'eval local f=ChatFrame1;local n=f:GetNumMessages();local t={};for i=math.max(1,n-14),n do t[#t+1]=f:GetMessageInfo(i) end;return t' '$' ~= 'Z:'

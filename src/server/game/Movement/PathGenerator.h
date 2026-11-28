@@ -227,6 +227,19 @@ class TC_GAME_API PathGenerator
         static constexpr float DOOR_CUT_MARGIN = 1.0f;     // how far before the door the cut path ends (plus the mover's bounding radius)
         static constexpr float DOOR_CUT_MIN_PATH = 0.5f;   // a cut path shorter than this is no path
 
+        // Item 1261: a ground unit's height search started under the surface it stands on. UpdateAllowedPositionZ searches down
+        // from z + Z_OFFSET_FIND_HEIGHT (0.5 yd); a navmesh point (and a unit walking on one) can sit 0.5-1.8 yd under the model
+        // surface (the Den of Nalorakk walkway, z -23..-42), so the search starts under it, finds no model and returns the
+        // terrain grid 30-40 yd below. When \a z (the search's answer) is more than SURFACE_MISS_DROP_YD under \a refZ, the
+        // search runs again from SURFACE_RESEARCH_UP_YD above \a refZ; a floor it finds no lower than SURFACE_MISS_DROP_YD under
+        // \a refZ replaces \a z. A unit that can fly, flies, is in water or on a transport is left alone. True when \a z changed.
+        static bool RecoverGroundSurface(WorldObject const* source, float x, float y, float refZ, float& z);
+        static constexpr float SURFACE_MISS_DROP_YD = 3.0f;
+        static constexpr float SURFACE_RESEARCH_UP_YD = 2.0f;   // plus GetMapHeight's own Z_OFFSET_FIND_HEIGHT: 2.5 yd above refZ
+        // NormalizePath keeps a navmesh point's own z when the ground search lands more than this under it and no surface
+        // was recovered near it: the navmesh was built on geometry there that the height search does not see.
+        static constexpr float NAVMESH_KEEP_DROP_YD = 8.0f;
+
     private:
 
         dtPolyRef _pathPolyRefs[MAX_PATH_LENGTH];   // array of detour polygon references
@@ -291,7 +304,7 @@ class TC_GAME_API PathGenerator
         void SetStartPosition(G3D::Vector3 const& point) { _startPosition = point; }
         void SetEndPosition(G3D::Vector3 const& point) { _actualEndPosition = point; _endPosition = point; }
         void SetActualEndPosition(G3D::Vector3 const& point) { _actualEndPosition = point; }
-        void NormalizePath();
+        void NormalizePath(bool navmeshPoints = true);
 
         void Clear()
         {

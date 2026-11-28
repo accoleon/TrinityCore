@@ -232,13 +232,17 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 // otherwise, we fall back to nearpoint finding
                 target->GetNearPoint(owner, x, y, z, (moveToward ? maxTarget : minTarget) - hitboxSum, angle ? target->ToAbsoluteAngle(angle->RelativeAngle) : target->GetAbsoluteAngle(owner));
                 shortenPath = false;
+                // Item 1261: GetNearPoint's ground search starts 0.5 yd above the target's z; at a rising walkway edge that is
+                // under the surface at the chase spot and lands on the floor 30 yd below. Search again from above the target.
+                PathGenerator::RecoverGroundSurface(owner, x, y, target->GetPositionZ(), z);
             }
 
             if (owner->IsHovering())
                 owner->UpdateAllowedPositionZ(x, y, z);
 
             bool success = _path->CalculatePath(x, y, z, owner->CanFly());
-            // Item 1261 trace: a chase whose destination or path drops more than 8 yd below the mover.
+            // Item 1261 trace (DEBUG, logger mmaps.chasedrop): a chase whose destination or path drops more than 8 yd below the mover.
+            if (sLog->ShouldLog("mmaps.chasedrop", LOG_LEVEL_DEBUG))
             {
                 float const ownerZ = owner->GetPositionZ();
                 float minZ = z;
@@ -251,7 +255,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                         pts += Trinity::StringFormat("({:.1f},{:.1f},{:.1f})", p.x, p.y, p.z);
                     float tx, ty, tz;
                     target->GetPosition(tx, ty, tz);
-                    TC_LOG_INFO("mmaps.chasedrop", "ChaseDrop mover={} ({}) at ({:.1f},{:.1f},{:.1f}) target={} at ({:.1f},{:.1f},{:.1f}) toward={} angle={} dest=({:.1f},{:.1f},{:.1f}) ok={} type={} pts={} {}",
+                    TC_LOG_DEBUG("mmaps.chasedrop", "ChaseDrop mover={} ({}) at ({:.1f},{:.1f},{:.1f}) target={} at ({:.1f},{:.1f},{:.1f}) toward={} angle={} dest=({:.1f},{:.1f},{:.1f}) ok={} type={} pts={} {}",
                         owner->GetName(), owner->GetGUID().ToString(), owner->GetPositionX(), owner->GetPositionY(), ownerZ,
                         target->GetName(), tx, ty, tz, moveToward ? 1 : 0, angle ? 1 : 0, x, y, z, success ? 1 : 0,
                         uint32(_path->GetPathType()), pts, _path->DescribePolyDiag());
