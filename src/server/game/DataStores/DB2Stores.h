@@ -519,7 +519,7 @@ public:
     static std::string_view GetDifficultyName(Difficulty difficulty);
     EmotesTextSoundEntry const* GetTextSoundEmoteFor(uint32 emote, uint8 race, uint8 gender, uint8 class_) const;
     void InitializeActiveMythicPlusSeason(int32 milestoneSeasonOverride);
-    int32 GetActiveMythicPlusMilestoneSeason() const { return _activeMythicPlusMilestoneSeason; }
+    int32 GetActiveMythicPlusMilestoneSeason() const;
     float EvaluateExpectedStat(ExpectedStatType stat, uint32 level, int32 expansion, uint32 contentTuningId, Classes unitClass, int32 mythicPlusMilestoneSeason) const;
     std::vector<uint32> const* GetFactionTeamList(uint32 faction) const;
     FriendshipRepReactionSet const* GetFriendshipRepReactions(uint32 friendshipRepID) const;
