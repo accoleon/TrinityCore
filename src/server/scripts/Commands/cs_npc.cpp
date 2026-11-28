@@ -504,7 +504,7 @@ public:
         }
         handler->PSendSysMessage(LANG_SPAWNINFO_COMPATIBILITY_MODE, target->GetRespawnCompatibilityMode());
         handler->PSendSysMessage(LANG_NPCINFO_LEVEL, target->GetLevel());
-        handler->PSendSysMessage("ContentTuningID: {} (scaling level {}-{}, delta {}), difficulty {}", *target->m_unitData->ContentTuningID, *target->m_unitData->ScalingLevelMin, *target->m_unitData->ScalingLevelMax, *target->m_unitData->ScalingLevelDelta, int32(target->GetMap()->GetDifficultyID()));
+        handler->PSendSysMessage("ContentTuningID: %d (scaling level %d-%d, delta %d), difficulty %d", int32(*target->m_unitData->ContentTuningID), int32(*target->m_unitData->ScalingLevelMin), int32(*target->m_unitData->ScalingLevelMax), int32(*target->m_unitData->ScalingLevelDelta), int32(target->GetMap()->GetDifficultyID()));
         handler->PSendSysMessage(LANG_NPCINFO_EQUIPMENT, target->GetCurrentEquipmentId(), target->GetOriginalEquipmentId());
         handler->PSendSysMessage(LANG_NPCINFO_HEALTH, target->GetCreateHealth(), std::to_string(target->GetMaxHealth()).c_str(), std::to_string(target->GetHealth()).c_str());
         handler->PSendSysMessage(LANG_NPCINFO_MOVEMENT_DATA, target->GetMovementTemplate().ToString().c_str());
