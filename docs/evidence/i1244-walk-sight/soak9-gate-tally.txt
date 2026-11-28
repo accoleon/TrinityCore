@@ -1,0 +1,18 @@
+instance | tank | gate done | gate failed | gate.use gave_up | regroup gave_up (hold:straggler) | holds past 60 s without gave_up | sight rows
+1 | Cotanka | 6/6 at 642s | - | - | - | - | 12
+2 | Cotankb | 6/6 at 698s | - | - | - | - | 12
+3 | Cotankc | 6/6 at 666s | - | - | - | - | 12
+4 | Cotankd | 6/6 at 760s | - | - | - | - | 12
+5 | Cotanke | 6/6 at 720s | - | - | - | - | 10
+6 | Cotankf | 6/6 at 707s | - | - | - | - | 16
+7 | Cotankg | 6/6 at 734s | - | - | - | - | 15
+8 | Cotankh | 6/6 at 673s | - | - | - | - | 12
+9 | Cotanki | 6/6 at 714s | - | - | - | - | 8
+10 | Cotanka | None | - | - | - | - | 6
+11 | Cotankb | None | - | - | - | - | 4
+12 | Cotankh | None | - | - | - | - | 5
+13 | Cohealb | None | - | - | - | - | 1
+14 | Cotanke | None | - | - | - | - | 3
+15 | Cotanki | None | - | - | - | - | 3
+16 | Cotankd | None | - | - | - | - | 4
+gate done in 9 of 16 instances
