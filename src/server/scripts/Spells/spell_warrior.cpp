@@ -1799,6 +1799,58 @@ class spell_warr_rumbling_earth : public SpellScript
     }
 };
 
+// 458245 - Second Wind
+class spell_warr_second_wind_458245 : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_5 } });
+    }
+
+    static void CalculateAbsorbAmount(AuraScript const&, AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        // the two absorb effects only carry the aura's data; a negative amount is never used up or removed
+        amount = -1;
+    }
+
+    void UpdateHeal(AuraEffect* aurEff)
+    {
+        AuraEffect const* thresholdEffect = GetEffect(EFFECT_1);
+        AuraEffect const* healEffect = GetEffect(EFFECT_2);
+        AuraEffect const* nearDeathEffect = GetEffect(EFFECT_3);
+        if (!thresholdEffect || !healEffect || !nearDeathEffect)
+            return;
+
+        float threshold = float(thresholdEffect->GetAmount());
+        float healthPct = GetTarget()->GetHealthPct();
+        if (threshold <= 0.0f || healthPct >= threshold)
+        {
+            aurEff->SetAmount(0);
+            return;
+        }
+
+        // heal % of max health: effect 2 at the threshold, rising to effect 3 at 0 health.
+        // The tick truncates the amount to a whole percent, so round here.
+        float pct = float(healEffect->GetAmount()) + float(nearDeathEffect->GetAmount() - healEffect->GetAmount()) * (1.0f - healthPct / threshold);
+        aurEff->SetAmount(std::round(pct));
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        // above the threshold there is no tick (and no 0-heal periodic log)
+        if (aurEff->GetAmount() <= 0)
+            PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_second_wind_458245::CalculateAbsorbAmount, EFFECT_4, SPELL_AURA_SCHOOL_ABSORB);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_second_wind_458245::CalculateAbsorbAmount, EFFECT_5, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_warr_second_wind_458245::UpdateHeal, EFFECT_0, SPELL_AURA_OBS_MOD_HEALTH);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warr_second_wind_458245::HandlePeriodic, EFFECT_0, SPELL_AURA_OBS_MOD_HEALTH);
+    }
+};
+
 // 2565 - Shield Block
 class spell_warr_shield_block : public SpellScript
 {
@@ -2448,6 +2500,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_rallying_cry);
     RegisterSpellScript(spell_warr_rampaging_ruin);
     RegisterSpellScript(spell_warr_rumbling_earth);
+    RegisterSpellScript(spell_warr_second_wind_458245);
     RegisterSpellScript(spell_warr_shield_block);
     RegisterSpellScript(spell_warr_shield_charge);
     RegisterSpellScript(spell_warr_shockwave);
