@@ -417,3 +417,23 @@ aura 744 effects 0=22
    aura 3436: absent
 00:02:54.283 bots aura Rtank 3436
    aura 3436: absent
+## window 11 (slack fix 250 ms; binary rev 352bd02c778f)
+00:06:17.337 bots enemycast Rtank 1284 0 8
+   enemycast Rtank entry 1284 spell 0 at 8.0 yd: result 0 | Rtank hp 38883/38883 mana 28805/28805 holypower 0
+00:06:25.637 bots aura Rdpsa 3396 add
+   aura 3396 Corrosive Poison: present stacks 1 remaining 30000ms caster Rdpsa
+00:06:26.846 bots aura Rdpsb 3436 add
+   aura 3436 Wandering Plague: present stacks 1 remaining 30000ms caster Rdpsb
+00:06:28.055 bots hurt Rdpsa 20 4
+   hurt Rdpsa 20.0%/s for 4 s: Rdpsa hp 24138/26819 mana 28805/28805 holypower 0
+00:06:29.262 bots hurt Rdpsb 20 4
+   hurt Rdpsb 20.0%/s for 4 s: Rdpsb hp 28071/31190 mana 28805/28805 holypower 0
+00:06:30.470 bots hurt Rdpsc 20 4
+   hurt Rdpsc 20.0%/s for 4 s: Rdpsc hp 27878/30975 mana 0/0 holypower 0
+00:06:31.681 bots hurt Rtank 20 4
+   hurt Rtank 20.0%/s for 4 s: Rtank hp 29980/38883 mana 28805/28805 holypower 0
+00:06:36.726 bots aura Rdpsa 3396
+   aura 3396: absent
+00:06:37.935 bots aura Rdpsb 3436
+   aura 3436: absent
+gap: heal done t=1795824395362, cast_verified t=1795824395663 read_ms=302 -> enqueue t=1795824395361; heal - enqueue = +1 ms
