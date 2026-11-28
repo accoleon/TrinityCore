@@ -21,6 +21,7 @@
 
 static constexpr ObjectData creatureData[] =
 {
+    { NPC_COMMANDER_LINDON,     DATA_COMMANDER_LINDON       },
     { BOSS_HOUNDMASTER_BRAUN,   DATA_HOUNDMASTER_BRAUN      },
     { BOSS_ARMSMASTER_HARLAN,   DATA_ARMSMASTER_HARLAN      },
     { BOSS_FLAMEWEAVER_KOEGLER, DATA_FLAMEWEAVER_KOEGLER    },
@@ -29,6 +30,8 @@ static constexpr ObjectData creatureData[] =
 static constexpr DoorData doorData[] =
 {
     { GO_HERODS_DOOR_HARLAN_ENCOUNTER_ENTRANCE, DATA_ARMSMASTER_HARLAN, EncounterDoorBehavior::OpenWhenNotInProgress },
+    { GO_COMMANDER_LINDON_EXIT,  DATA_COMMANDER_LINDON,  EncounterDoorBehavior::OpenWhenDone },
+    { GO_HOUNDMASTER_BRAUN_EXIT, DATA_HOUNDMASTER_BRAUN, EncounterDoorBehavior::OpenWhenDone },
 };
 
 static constexpr DungeonEncounterData encounters[] =
@@ -52,6 +55,26 @@ public:
             LoadObjectData(creatureData, {});
             LoadDoorData(doorData);
             LoadDungeonEncounterData(encounters);
+        }
+
+        // Lindon and Braun have no creature script: their death sets the state that opens their doors
+        void OnUnitDeath(Unit* unit) override
+        {
+            Creature* creature = unit->ToCreature();
+            if (!creature)
+                return;
+
+            switch (creature->GetEntry())
+            {
+                case NPC_COMMANDER_LINDON:
+                    SetBossState(DATA_COMMANDER_LINDON, DONE);
+                    break;
+                case BOSS_HOUNDMASTER_BRAUN:
+                    SetBossState(DATA_HOUNDMASTER_BRAUN, DONE);
+                    break;
+                default:
+                    break;
+            }
         }
     };
 

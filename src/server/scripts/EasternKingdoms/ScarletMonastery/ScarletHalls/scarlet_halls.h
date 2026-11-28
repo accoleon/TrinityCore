@@ -23,18 +23,23 @@
 #define DataHeader "ScarletHalls"
 #define ScarletHallsScriptName "instance_scarlet_halls"
 
-uint32 const EncounterCount = 3;
+uint32 const EncounterCount = 4;
 
 enum ScarletHallsTypes
 {
     // Encounters
     DATA_HOUNDMASTER_BRAUN      = 0,
     DATA_ARMSMASTER_HARLAN      = 1,
-    DATA_FLAMEWEAVER_KOEGLER    = 2
+    DATA_FLAMEWEAVER_KOEGLER    = 2,
+
+    // Tracked state only (no dungeon encounter): opens the tunnel door
+    DATA_COMMANDER_LINDON       = 3
 };
 
 enum ScarletHallsCreatureIds
 {
+    NPC_COMMANDER_LINDON        = 59191,
+
     // Bosses
     BOSS_HOUNDMASTER_BRAUN      = 59303,
     BOSS_ARMSMASTER_HARLAN      = 58632,
@@ -43,7 +48,9 @@ enum ScarletHallsCreatureIds
 
 enum ScarletHallsGameObjectIds
 {
-    GO_HERODS_DOOR_HARLAN_ENCOUNTER_ENTRANCE    = 210480
+    GO_HERODS_DOOR_HARLAN_ENCOUNTER_ENTRANCE    = 210480,
+    GO_COMMANDER_LINDON_EXIT                    = 212160,
+    GO_HOUNDMASTER_BRAUN_EXIT                   = 210097
 };
 
 template <class AI, class T>
