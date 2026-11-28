@@ -34,7 +34,14 @@ A round ends with `QueueWithoutPlayer = 0` + `reload config`. `stage.check` is t
   the Echoes charged, so blocks ran in instances 1-2 only. `round-a-maul-tally.txt`, `round-a-events.txt`.
 - round b (5dd541d72a, one blocker per Echo): `round-b-maul-tally.txt`, `round-b-events.txt`, `round-b-slash-origin.txt`,
   `reach-seen.txt`.
-- round c (cd2b56c52e, the cover pass): `round-c-*`.
+- round c (cd2b56c52e, the cover pass): 0 defeats in 9 fights, 3.75 reached per Fury; 160 of 256 blocks late (the
+  blockers walk from the arena as the Echoes run). `round-c-*`.
+- round d (8a28bd7ffc, the acceptance round: `bot_hazard_creature_charge.prepare_power_pct` 80 puts the blockers on the
+  paths 5 s before Fury): 1 of 9 parties cleared Nalorakk (instance 7, 3/3, 2 wipes); 4 stood down on the wipe policy
+  (1, 2, 5, 8), 4 were still in recovery when the round was stopped at 42 min (3, 4, 6, 9). Pooled over 13 fights:
+  Spectral Slash 340 (1.22 per member per fight-minute; run 1 725 in 25 fights, 1.87), reached Zul'jarra 238 over 78
+  Furies (3.05 per Fury; run 1 2.57), mark expiries with no other player within 8 yd 233/339 (run 1 358/407).
+  `round-d-*`.
 
 Tallies: `maul-tally.py <Server.log>`, `slash-origin.py <Server.log>`, `run2-events.py <sqlite> --since-ms T --until-ms T`,
 `reach-seen.py <sqlite> <Server.log> --since-ms T --until-ms T` (raw files: `RAW-WINDOWS.md`).

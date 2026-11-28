@@ -1,0 +1,7 @@
+PASS  1  db  3 == 3  SELECT COUNT(*) FROM updates WHERE name IN ('2026_11_28_01_c
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM bot_hazard_creature_reach WHERE entry=2
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM bot_hazard_creature_charge WHERE entry=
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM bot_boss_arena WHERE entry=246404 AND r
+FAIL  5  log  0 >= 1  loaded 1 creature reach rows, 1 creature charge rows, 1 boss
+FAIL  6  log  no-boot-marker >= 9  Den of Nalorakk: i\d+ Nalorakk defeated
+check: 4 passed, 2 failed
