@@ -6937,14 +6937,13 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
         float const distance = bot->GetDistance(member);
         // Item 1179: inside the radius is not enough - a member behind a wall or round a corner cannot heal or
         // help the tank the moment it opens. A dead member past its recovery hold is not waited for at all.
-        // Item 1219: the walk's question is distance only - a follower walking behind the anchor round a bend is in
-        // its place; the sight test is the pull's (the c5f5673afb verification: 21 of 24 walk gave_ups had the
-        // straggler 1.5-3.8 yd back 'out of line of sight', 45 s each).
-        // Item 1237: the pull's sight test is the follower's own stop test and spell line of sight
-        // (`BotSteer::UnitsEyesMeet`: two-way, eye height, M2s ignored). The core's `IsWithinLOSInMap` default is one
-        // way and M2-blocked, so a follower stopped at a doodad it sees past was "out of line of sight" to the pull
-        // and held it (spawn 11000479's barrel); where the two disagree the run says so once per relog.
-        bool sight = walk || !member->IsAlive();
+        // The walk and the pull ask one sight question: a member inside the radius counts as gathered only when its
+        // eyes and the puller's meet (`BotSteer::UnitsEyesMeet`: two-way, eye height, M2s ignored - the follower's own
+        // stop test and spell line of sight). A follower held for sight re-picks a stop that sees the anchor every
+        // `BOT_STOP_TEST_MS`, so the hold releases; sight is required both to start and to release the hold. The
+        // core's `IsWithinLOSInMap` default is one way and M2-blocked: where the two disagree on a member inside the
+        // radius the run says so once per relog (`Group.lead.sight`).
+        bool sight = !member->IsAlive();
         if (!sight)
         {
             sight = BotSteer::UnitsEyesMeet(bot, member);
@@ -8006,7 +8005,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
         clock.TimedOut = true;
         RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("hold", holdName)
             .UInt("near", near).UInt("members", members).Real("radius", gatherRadius).Str("straggler", worstName)
-            .Real("straggler_yd", worstDistance).UInt("timeout_s", gatherTimeoutMs / 1000).Emit();
+            .Real("straggler_yd", worstDistance).Bool("straggler_sight", blind != worstName)
+            .UInt("timeout_s", gatherTimeoutMs / 1000).Emit();
     }
 
     return PartyHoldDecision::Advance;
@@ -8353,15 +8353,16 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
     if (IsCrossing(bot))
         return;
 
-    // Item 1219: the shape is the walk's question (`PartyGathered` \a walk: every living bot member not mid-crossing
-    // within the radius), so a row reads exactly as the walk hold decides; `in_combat` (the anchor's) tells fight
+    // The shape is the walk's question (`PartyGathered` \a walk: every living bot member not mid-crossing
+    // within the radius and in line of sight), so a row reads exactly as the walk hold decides; `in_combat` (the anchor's) tells fight
     // spacing from the walk's, `crossing` the members whose hop is in flight.
     std::string worstName;
     float worstDistance = 0.0f;
     uint32 near = 0, members = 0;
     bool recovering = false;
     uint32 crossing = 0;
-    bool const gathered = PartyGathered(bot, run, worstName, worstDistance, near, members, recovering, nullptr, /*walk=*/true, &crossing);
+    std::string blind;
+    bool const gathered = PartyGathered(bot, run, worstName, worstDistance, near, members, recovering, &blind, /*walk=*/true, &crossing);
 
     float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
 
@@ -8387,7 +8388,8 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
     else
         RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "strung_out").UInt("near", near)
             .UInt("members", members).UInt("crossing", crossing).Real("radius", radius).Str("straggler", worstName)
-            .Real("straggler_yd", worstDistance).Bool("recovering", recovering).Bool("in_combat", inCombat).Emit();
+            .Real("straggler_yd", worstDistance).Bool("recovering", recovering).Bool("in_combat", inCombat)
+            .Str("blind", blind).Emit();
 }
 
 void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
