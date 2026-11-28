@@ -1,0 +1,10 @@
+## Timeline (Fury spacing start-to-start in s; the script's gap from the last channel end in s; Mauls per Fury; channel s, how it ended, Echoes)
+i14 | fights 1 defeated 0 evades 1 | Furies 3 | start-to-start [56.0, 59.9] | after channel end [47.9, 48.0] | Mauls per Fury [2, 2, 2] | Forceful Roar 3 | channels [(8.1, 'last Echo resolved', 6), (11.9, 'last Echo resolved', 12), (12.6, 'last Echo resolved', 9)]
+
+## Echoes (sent per Fury; activation gap ms median/min/max; returns by cause; vanished; intercepts; reached Zul'jarra)
+i14 | sent [6, 12, 9] | gaps n=24 med 503 min 500 max 509 | returns {'Echoing Fury': 11, 'Demoralizing Scream': 4} (median 24 yd) | vanished 12 | intercepts 13 {'Cohealb': 4, 'Comagea': 5, 'Comageb': 2, 'Cotanka': 2} | reached 14 (4.67 per Fury)
+pooled | fights 1 defeated 0 | sent 27 over 3 Furies | activation gaps med 503 ms | returns 15 | intercepts 13 | reached 14 (4.67 per Fury)
+
+## Members (Spectral Slash per member per fight-minute; mark expiries with no other player within 8 yd; 1242887 hits per member, first 60 s of each fight)
+i14 | fight-minutes 3.2 | Spectral Slash 21 {'Coheala': 6, 'Cohealb': 3, 'Comagea': 4, 'Comageb': 4, 'Cotanka': 4} = 1.31 per member-minute | Mauls 7 marks Counter({3: 5, 1: 2}) | expiries clear 12/16 | hits60 {'Coheala': 2, 'Cohealb': 2, 'Comageb': 2}
+pooled | Spectral Slash 21 = 1.31 per member per fight-minute | expiries clear 12/16

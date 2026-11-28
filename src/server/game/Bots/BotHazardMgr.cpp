@@ -466,6 +466,12 @@ std::vector<uint32> BotHazard::GetCreatureChargeEntries()
     return entries;
 }
 
+namespace
+{
+    // Item 1266: a charge target's own floor (a spot this close to it is walkable even past the arena's disc).
+    constexpr float CHARGE_TARGET_FLOOR_YD = 12.0f;
+}
+
 std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeWaits(ChargeWaitQuery const& query, std::vector<ChargeBlocker> const& blockers)
 {
     auto wrap = [](float angle)
@@ -530,7 +536,13 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeWaits(ChargeWaitQu
             {
                 float const px = query.TargetX + std::cos(bearing + turn) * yd;
                 float const py = query.TargetY + std::sin(bearing + turn) * yd;
-                if (blocker.HasArena && std::hypot(px - blocker.ArenaX, py - blocker.ArenaY) > blocker.ArenaRadius)
+                // The target may stand past the arena's disc (Zul'jarra 39 yd from the Nalorakk row's centre, radius
+                // 28): its own floor, within CHARGE_TARGET_FLOOR_YD of it, counts as the arena.
+                if (blocker.HasArena && std::hypot(px - blocker.ArenaX, py - blocker.ArenaY) > blocker.ArenaRadius
+                    && std::hypot(px - query.TargetX, py - query.TargetY) > CHARGE_TARGET_FLOOR_YD)
+                    continue;
+                // The healer waits only within its reach of the tank.
+                if (blocker.HasAnchor && std::hypot(px - blocker.AnchorX, py - blocker.AnchorY) > blocker.AnchorRange)
                     continue;
                 float depth = 0.0f;
                 for (EscapeShape const& shape : query.KeepOut)
@@ -625,7 +637,8 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeBlocks(std::vector
             float const x = runner.X + ux * s;
             float const y = runner.Y + uy * s;
             if ((!blocker.HasAnchor || std::hypot(x - blocker.AnchorX, y - blocker.AnchorY) <= blocker.AnchorRange)
-                && (!blocker.HasArena || std::hypot(x - blocker.ArenaX, y - blocker.ArenaY) <= blocker.ArenaRadius))
+                && (!blocker.HasArena || std::hypot(x - blocker.ArenaX, y - blocker.ArenaY) <= blocker.ArenaRadius
+                    || std::hypot(x - runner.TargetX, y - runner.TargetY) <= CHARGE_TARGET_FLOOR_YD))
             {
                 // The runner stops once it is within its intercept range of the blocker: it is caught that much
                 // before it reaches the spot.
@@ -725,7 +738,8 @@ std::vector<BotHazard::ChargeAssignment> BotHazard::PlanChargeBlocks(std::vector
             {
                 if (blocker.HasAnchor && std::hypot(x - blocker.AnchorX, y - blocker.AnchorY) > blocker.AnchorRange)
                     continue;
-                if (blocker.HasArena && std::hypot(x - blocker.ArenaX, y - blocker.ArenaY) > blocker.ArenaRadius)
+                if (blocker.HasArena && std::hypot(x - blocker.ArenaX, y - blocker.ArenaY) > blocker.ArenaRadius
+                    && std::hypot(x - runners[0].TargetX, y - runners[0].TargetY) > CHARGE_TARGET_FLOOR_YD)
                     continue;
                 float const walk = std::hypot(x - blocker.X, y - blocker.Y) / blocker.Speed + REACTION_SEC;
                 uint32 count = 0;
