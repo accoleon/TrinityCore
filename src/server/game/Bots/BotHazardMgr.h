@@ -315,6 +315,8 @@ namespace BotHazard
 
     /// Read `characters.bot_hazard_spell_area` (boot); logs the row count.
     void LoadSpellAreas();
+    /// The largest area radius any spell-area row lands (0 with none): a boss encounter's members spread wider than it.
+    float GetLargestAreaRadius();
 
     /// The largest area radius of `areaSpellId`'s effects (MIN_RADIUS when it names none).
     float GetAreaSpellRadius(uint32 areaSpellId, WorldObject const* caster);

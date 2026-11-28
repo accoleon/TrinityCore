@@ -28,6 +28,7 @@
 #include <vector>
 #include <array>
 #include <deque>
+#include <unordered_map>
 
 class Player;
 class Spell;
@@ -498,6 +499,9 @@ public:
     /// Whether \a spell, cast now, holds \a bot in place (the test
     /// `Unit::IsMovementPreventedByCasting` applies to a running cast).
     static bool CastHoldsInPlace(Player const* bot, SpellInfo const* spell);
+    /// Item 1266: whether \a bot fights a boss encounter: \a victim is a dungeon or world boss, or the instance has an
+    /// encounter in progress.
+    static bool InBossEncounter(Player const* bot, Unit const* victim);
 private:
 
     /// Item 768: the raid target icons the in-instance assist reads. The ordered icon list of this bot's role
@@ -1106,6 +1110,15 @@ private:
     bool _carriedRefusedLogged = false;
     bool _carriedNarrow = false;
     /// Item 1266: the charge-block episode (one per charger the plan gives this bot).
+    struct ReachSeen
+    {
+        uint32 LastMs = 0;
+        uint32 CastId = 0;
+    };
+    std::unordered_map<ObjectGuid, ReachSeen> _reachSeen;   // item 1266: the reach_seen lines
+    ObjectGuid _bossSampleVictim;                           // item 1266: boss_stand_sample lines
+    uint32 _bossSampleStartMs = 0;
+    uint32 _bossSampleStage = 0;
     ObjectGuid _blockRunner;
     uint32 _blockEntry = 0;
     uint32 _blockTargetEntry = 0;
