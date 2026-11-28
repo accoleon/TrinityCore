@@ -393,7 +393,7 @@ void BotHazard::LoadCreatureRows()
             g_creatureReach[row.Entry] = row;
         } while (result->NextRow());
     }
-    if (QueryResult result = CharacterDatabase.Query("SELECT entry, target_entry, summoner_aura_id, intercept_range, target_reach FROM bot_hazard_creature_charge"))
+    if (QueryResult result = CharacterDatabase.Query("SELECT entry, target_entry, summoner_aura_id, intercept_range, target_reach, prepare_power_pct FROM bot_hazard_creature_charge"))
     {
         do
         {
@@ -404,6 +404,7 @@ void BotHazard::LoadCreatureRows()
             row.SummonerAuraId = fields[2].GetUInt32();
             row.InterceptRange = fields[3].GetFloat();
             row.TargetReach = fields[4].GetFloat();
+            row.PreparePowerPct = fields[5].GetUInt8();
             if (row.SummonerAuraId && !sSpellMgr->GetSpellInfo(row.SummonerAuraId, DIFFICULTY_NONE))
             {
                 TC_LOG_ERROR("bots", "bot_hazard_creature_charge: entry {} names aura {} which does not exist, row skipped", row.Entry, row.SummonerAuraId);

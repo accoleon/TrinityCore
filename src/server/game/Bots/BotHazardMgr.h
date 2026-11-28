@@ -388,6 +388,7 @@ namespace BotHazard
         uint32 SummonerAuraId = 0;
         float InterceptRange = 0.0f;
         float TargetReach = 0.0f;
+        uint8 PreparePowerPct = 0;      // the summoner's power at which the still creatures already count as runners
     };
 
     /// `bot_boss_arena`: the floor a boss encounter is fought on (`HasCentre` false: the boss's home position).

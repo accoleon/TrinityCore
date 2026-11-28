@@ -7,7 +7,8 @@ Instance of a bot = its last Group.run.enter row at or before the row. Counts: C
 what=escape_too_far (all, and those whose source is Echo of Nalorakk), Combat.avoid.hazard cancel_cast / finish_cast
 (by source), block / block_end (by why), reach_seen (first sightings, and casting 1242976), ground escapes from a reach
 row (reach_entry 247301, hold_relaxed), carried picks by chosen. Combat.spacing.posture boss_stand_sample rows: the
-ranged / healer stand's distance to Nalorakk 246404 at its first tick on him and 30 s later (median, min per instance)."""
+ranged / healer stand's distance to Nalorakk 246404 at its first tick on him and 30 s later (median, min per instance).
+Combat.spacing.posture arena_sample rows: each member's distance to the bot_boss_arena centre and to its nearest member."""
 import json, sqlite3, sys, collections, statistics
 
 db = sqlite3.connect(f'file:{sys.argv[1]}?mode=ro', uri=True)
@@ -25,6 +26,7 @@ def inst(guid, t):
 
 c = collections.defaultdict(collections.Counter)
 samples = collections.defaultdict(lambda: collections.defaultdict(list))
+arena = collections.defaultdict(lambda: collections.defaultdict(list))
 q = ("SELECT t, guid, feature, type, payload FROM event WHERE map=2825 AND subsystem='Combat' AND t >= ? AND t <= ? "
      "AND ((feature='spacing' AND type IN ('step_back','posture')) OR (feature='avoid' AND type='hazard'))")
 for t, guid, feat, typ, p in db.execute(q, (since, until)):
@@ -33,6 +35,8 @@ for t, guid, feat, typ, p in db.execute(q, (since, until)):
         c[i]['escape_too_far'] += 1
         if 'Echo of Nalorakk' in str(d.get('source')):
             c[i]['escape_too_far_echo'] += 1
+    elif typ == 'posture' and w == 'arena_sample' and d.get('arena_yd', 999) <= 45:   # in the room (not a run back)
+        arena[i][d.get('role')].append((d.get('arena_yd'), d.get('nearest_member_yd'), d.get('victim_yd')))
     elif typ == 'posture' and w == 'boss_stand_sample' and d.get('entry') == 246404:
         samples[i][(d.get('posture'), d.get('at_s'))].append(d.get('victim_yd'))
     elif typ == 'hazard':
@@ -67,3 +71,11 @@ print()
 print('instance | boss_stand_sample (posture, at_s): n, median yd, min yd')
 for i in sorted(samples, key=lambda x: (x is None, x or 0)):
     print(f'{i} | ' + '; '.join(f'{k[0]}@{k[1]}s n={len(v)} med={statistics.median(v):.1f} min={min(v):.1f}' for k, v in sorted(samples[i].items())))
+print()
+print('instance | arena_sample per role (every 5 s in the arena, within 45 yd of its centre): n, median / max yd to the arena centre, median / min yd to the nearest member, median yd to the victim')
+for i in sorted(arena, key=lambda x: (x is None, x or 0)):
+    parts = []
+    for role, v in sorted(arena[i].items()):
+        a = [x[0] for x in v]; m = [x[1] for x in v if x[1] is not None and x[1] >= 0]; vy = [x[2] for x in v if x[2] is not None and x[2] >= 0]
+        parts.append(f"{role} n={len(v)} centre {statistics.median(a):.1f}/{max(a):.1f} member {statistics.median(m) if m else 0:.1f}/{min(m) if m else 0:.1f} victim {statistics.median(vy) if vy else 0:.1f}")
+    print(f'{i} | ' + '; '.join(parts))
