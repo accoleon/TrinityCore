@@ -176,7 +176,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         if (_state != ECHO_STOPPED || me->HasUnitState(UNIT_STATE_CASTING))
             return;
         SpellCastResult result = DoCastSelf(SPELL_ECHO_ECHOING_MAUL);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Echoing Maul {} at ({:.1f}, {:.1f}) result {} furies {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_ECHO_ECHOING_MAUL), me->GetPositionX(), me->GetPositionY(), uint32(result), _furies);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {}: Echoing Maul {} at ({:.1f}, {:.1f}) result {} furies {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_ECHO_ECHOING_MAUL), me->GetPositionX(), me->GetPositionY(), uint32(result), _furies);
     }
 
     void Stop()
@@ -188,7 +188,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         // The end of its last charge: the Echo vanishes.
         if (_furies >= ECHO_FURIES)
         {
-            TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {} vanishes after {} Furies of the War God", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), _furies);
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {} vanishes after {} Furies of the War God", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), _furies);
             me->DespawnOrUnsummon(1s);
         }
     }
@@ -206,7 +206,7 @@ struct npc_nalorakk_echo : public ScriptedAI
             if (Player* player = me->SelectNearestPlayer(ECHO_INTERCEPT_RANGE))
             {
                 Stop();
-                TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Echoing Fury {} on {} (max health {})", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_ECHOING_FURY), player->GetName(), player->GetMaxHealth());
+                TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {}: Echoing Fury {} on {} (max health {})", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_ECHOING_FURY), player->GetName(), player->GetMaxHealth());
                 DoCast(player, SPELL_ECHOING_FURY, TRIGGERED_FULL_MASK);
                 return;
             }
@@ -216,7 +216,7 @@ struct npc_nalorakk_echo : public ScriptedAI
                 if (me->GetExactDist2d(zuljarra) <= ECHO_REACH_RANGE)
                 {
                     Stop();
-                    TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {} reached Zul'jarra: Demoralizing Scream {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_DEMORALIZING_SCREAM));
+                    TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {} reached Zul'jarra: Demoralizing Scream {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_DEMORALIZING_SCREAM));
                     zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, TRIGGERED_FULL_MASK);
                     return;
                 }
@@ -239,7 +239,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         }
         if (Player* player = me->SelectNearestPlayer(ECHO_SLASH_RANGE))
         {
-            TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Spectral Slash {} on {}", GameTime::GetGameTimeMS(), me->GetGUID().ToString(), uint32(SPELL_SPECTRAL_SLASH), player->GetName());
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {}: Spectral Slash {} on {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_SPECTRAL_SLASH), player->GetName());
             DoCast(player, SPELL_SPECTRAL_SLASH, TRIGGERED_FULL_MASK);
             _slashTimer = 12s; // the dot lasts 12 s and stacks
         }
@@ -297,7 +297,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
     // the Chest of Proven Valor appears (spawn group on Nalorakk DONE).
     void Defeat()
     {
-        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Nalorakk defeated at {}/{} health", me->GetHealth(), me->GetMaxHealth());
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: i{} Nalorakk defeated at {}/{} health", me->GetInstanceId(), me->GetHealth(), me->GetMaxHealth());
         EndFury();
         events.Reset();
         summons.DespawnAll();
@@ -333,6 +333,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
     {
         BossAI::JustEngagedWith(who);
         instance->SendEncounterUnit(ENCOUNTER_FRAME_ENGAGE, me, 1);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: engaged by {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), who ? who->GetName() : "none");
         me->SetPower(POWER_ENERGY, 0);
         events.ScheduleEvent(EVENT_ENERGY, 1s);
         ScheduleCycle();
@@ -343,6 +344,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
         if (_defeated)
             return;
 
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: evades ({} Echoes despawn)", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(summons.size()));
         EndFury();
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
         _EnterEvadeMode();
@@ -381,11 +383,11 @@ struct boss_nalorakk_loa_of_war : public BossAI
         Creature* zuljarra = GetZuljarra();
         if (!zuljarra)
         {
-            TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Fury of the War God ready but Zul'jarra ({}) is not within 150 yd", GameTime::GetGameTimeMS(), uint32(NPC_ZULJARRA));
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God ready but Zul'jarra ({}) is not within 150 yd", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(NPC_ZULJARRA));
             return;
         }
 
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Fury of the War God {} at 100 energy, Zul'jarra {} at ({:.1f}, {:.1f})", GameTime::GetGameTimeMS(), uint32(SPELL_FURY_OF_THE_WAR_GOD), zuljarra->GetGUID().ToString(), zuljarra->GetPositionX(), zuljarra->GetPositionY());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God {} at 100 energy, Zul'jarra {} at ({:.1f}, {:.1f})", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_FURY_OF_THE_WAR_GOD), zuljarra->GetGUID().ToString(), zuljarra->GetPositionX(), zuljarra->GetPositionY());
         me->SetPower(POWER_ENERGY, 0);
         DoCastSelf(SPELL_FURY_OF_THE_WAR_GOD, TRIGGERED_FULL_MASK);
         // The charge's destination is Zul'jarra (spell_condition); the charge movement is suppressed
@@ -405,7 +407,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
         if (!zuljarra || zuljarra->GetEntry() != NPC_ZULJARRA)
             return;
 
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Concussive Shock {} on Zul'jarra {} spawn {} level {} (health {}/{})", GameTime::GetGameTimeMS(), uint32(SPELL_CONCUSSIVE_SHOCK), zuljarra->GetGUID().ToString(), zuljarra->GetSpawnId(), uint32(zuljarra->GetLevel()), zuljarra->GetHealth(), zuljarra->GetMaxHealth());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Concussive Shock {} on Zul'jarra {} spawn {} level {} (health {}/{})", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_CONCUSSIVE_SHOCK), zuljarra->GetGUID().ToString(), zuljarra->GetSpawnId(), uint32(zuljarra->GetLevel()), zuljarra->GetHealth(), zuljarra->GetMaxHealth());
         DoCast(zuljarra, SPELL_CONCUSSIVE_SHOCK, TRIGGERED_FULL_MASK);
         zuljarra->SetUnitFlag(UNIT_FLAG_STUNNED);
 
@@ -419,9 +421,9 @@ struct boss_nalorakk_loa_of_war : public BossAI
                         {
                             echoAI->StartCharge(zuljarra);
                             ++sent;
-                            TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echo of Nalorakk {} charges Zul'jarra from ({:.1f}, {:.1f}) fury {} (level {}, health {})", GameTime::GetGameTimeMS(), echo->GetGUID().ToString(), echo->GetPositionX(), echo->GetPositionY(), echoAI->GetFuries(), uint32(echo->GetLevel()), echo->GetMaxHealth());
+                            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echo of Nalorakk {} charges Zul'jarra from ({:.1f}, {:.1f}) fury {} (level {}, health {})", GameTime::GetGameTimeMS(), me->GetInstanceId(), echo->GetGUID().ToString(), echo->GetPositionX(), echo->GetPositionY(), echoAI->GetFuries(), uint32(echo->GetLevel()), echo->GetMaxHealth());
                         }
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Fury of the War God sends {} Echoes of Nalorakk at Zul'jarra", GameTime::GetGameTimeMS(), sent);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God sends {} Echoes of Nalorakk at Zul'jarra", GameTime::GetGameTimeMS(), me->GetInstanceId(), sent);
     }
 
     bool AnyEchoCharging() const
@@ -443,7 +445,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
         if (Creature* zuljarra = GetZuljarra())
         {
             if (zuljarra->HasUnitFlag(UNIT_FLAG_STUNNED))
-                TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Fury of the War God ends, Zul'jarra recovers (health {}/{})", GameTime::GetGameTimeMS(), zuljarra->GetHealth(), zuljarra->GetMaxHealth());
+                TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God ends, Zul'jarra recovers (health {}/{})", GameTime::GetGameTimeMS(), me->GetInstanceId(), zuljarra->GetHealth(), zuljarra->GetMaxHealth());
             zuljarra->RemoveUnitFlag(UNIT_FLAG_STUNNED);
         }
     }
@@ -457,7 +459,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
         // The dummy names no target; the cast is aimed at the victim so Nalorakk keeps facing the tank. The marks are
         // chosen when it completes (MarkPlayers).
         SpellCastResult result = DoCast(tank, SPELL_ECHOING_MAUL);
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echoing Maul {} on {} result {} energy {} echoes {}", GameTime::GetGameTimeMS(), uint32(SPELL_ECHOING_MAUL), tank->GetName(), uint32(result), me->GetPower(POWER_ENERGY), summons.size());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echoing Maul {} on {} result {} energy {} echoes {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_ECHOING_MAUL), tank->GetName(), uint32(result), me->GetPower(POWER_ENERGY), summons.size());
         for (ObjectGuid const& guid : summons)
             if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
                 if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK && echo->IsAlive())
@@ -489,7 +491,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
             SpellCastResult result = me->CastSpell(unit, SPELL_ECHOING_MAUL_MARK, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(maul));
             marked += Trinity::StringFormat("{}{} ({:.1f}, {:.1f}) result {}", marked.empty() ? "" : ", ", unit->GetName(), unit->GetPositionX(), unit->GetPositionY(), uint32(result));
         }
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echoing Maul marks {} of {} players (victim {} spared {}): {}", GameTime::GetGameTimeMS(), uint32(candidates.size()), uint32(alive.size()), victim ? victim->GetName() : "none", spareVictim ? 1 : 0, marked);
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echoing Maul marks {} of {} players (victim {} spared {}): {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(candidates.size()), uint32(alive.size()), victim ? victim->GetName() : "none", spareVictim ? 1 : 0, marked);
     }
 
     // A mark expired on \a bearer: 1242887 lands at its position, credited to the mark's cast (its root is the Echoing
@@ -526,8 +528,8 @@ struct boss_nalorakk_loa_of_war : public BossAI
         if (echo)
             if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
                 echoAI->Settle();
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echoing Maul mark expires on {} at ({:.1f}, {:.1f}): nearest other player {} at {:.1f} yd, {} within {:.0f} yd, area damage {} result {}, Echo of Nalorakk {}",
-            GameTime::GetGameTimeMS(), bearer->GetName(), pos.GetPositionX(), pos.GetPositionY(), nearest ? nearest->GetName() : "none", nearestYd, within, radius,
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echoing Maul mark expires on {} at ({:.1f}, {:.1f}): nearest other player {} at {:.1f} yd, {} within {:.0f} yd, area damage {} result {}, Echo of Nalorakk {}",
+            GameTime::GetGameTimeMS(), me->GetInstanceId(), bearer->GetName(), pos.GetPositionX(), pos.GetPositionY(), nearest ? nearest->GetName() : "none", nearestYd, within, radius,
             uint32(SPELL_ECHOING_MAUL_DAMAGE), uint32(result), echo ? echo->GetGUID().ToString() : "not summoned");
     }
 
@@ -560,7 +562,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
                     else
                     {
                         SpellCastResult result = DoCastSelf(SPELL_FORCEFUL_ROAR);
-                        TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Forceful Roar {} result {}", GameTime::GetGameTimeMS(), uint32(SPELL_FORCEFUL_ROAR), uint32(result));
+                        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Forceful Roar {} result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_FORCEFUL_ROAR), uint32(result));
                     }
                     break;
                 case EVENT_END_FURY:
@@ -620,7 +622,7 @@ class spell_nalorakk_echoing_maul_mark : public AuraScript
         AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
         if (removeMode != AURA_REMOVE_BY_EXPIRE)
         {
-            TC_LOG_INFO("scripts.nalorakk", "[{}] Nalorakk: Echoing Maul mark removed from {} at ({:.1f}, {:.1f}) remove mode {}: no Echo", GameTime::GetGameTimeMS(), bearer->GetName(), bearer->GetPositionX(), bearer->GetPositionY(), uint32(removeMode));
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Echoing Maul mark removed from {} at ({:.1f}, {:.1f}) remove mode {}: no Echo", GameTime::GetGameTimeMS(), bearer->GetInstanceId(), bearer->GetName(), bearer->GetPositionX(), bearer->GetPositionY(), uint32(removeMode));
             return;
         }
 
@@ -651,7 +653,7 @@ class spell_nalorakk_echo_echoing_maul : public SpellScript
         Unit* caster = GetCaster();
         SpellCastResult result = caster->CastSpell(caster->GetPosition(), SPELL_ECHOING_MAUL_DAMAGE,
             CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Echo of Nalorakk {}: Echoing Maul lands at ({:.1f}, {:.1f}), area damage {} result {}", GameTime::GetGameTimeMS(), caster->GetGUID().ToString(), caster->GetPositionX(), caster->GetPositionY(), uint32(SPELL_ECHOING_MAUL_DAMAGE), uint32(result));
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {}: Echoing Maul lands at ({:.1f}, {:.1f}), area damage {} result {}", GameTime::GetGameTimeMS(), caster->GetInstanceId(), caster->GetGUID().ToString(), caster->GetPositionX(), caster->GetPositionY(), uint32(SPELL_ECHOING_MAUL_DAMAGE), uint32(result));
     }
 
     void Register() override
@@ -669,7 +671,7 @@ class spell_nalorakk_echoing_maul_damage : public SpellScript
         for (WorldObject const* target : targets)
             names += Trinity::StringFormat("{}{}", names.empty() ? "" : ", ", target->GetName());
         WorldLocation const* dest = GetExplTargetDest();
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Echoing Maul {} by {} at ({:.1f}, {:.1f}) hits {}: {}", GameTime::GetGameTimeMS(), uint32(SPELL_ECHOING_MAUL_DAMAGE), GetCaster()->GetName(),
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echoing Maul {} by {} at ({:.1f}, {:.1f}) hits {}: {}", GameTime::GetGameTimeMS(), GetCaster()->GetInstanceId(), uint32(SPELL_ECHOING_MAUL_DAMAGE), GetCaster()->GetName(),
             dest ? dest->GetPositionX() : 0.0f, dest ? dest->GetPositionY() : 0.0f, uint32(targets.size()), names);
     }
 
@@ -723,7 +725,7 @@ struct at_nalorakk_forceful_roar : AreaTriggerAI
         if (!unit->IsPlayer())
             return;
 
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Forceful Roar pushes {}", GameTime::GetGameTimeMS(), unit->GetName());
+        TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Forceful Roar pushes {}", GameTime::GetGameTimeMS(), unit->GetInstanceId(), unit->GetName());
         unit->ApplyMovementForce(at->GetGUID(), at->GetPosition(), ROAR_PUSH_FORCE, MovementForceType::Gravity);
     }
 
