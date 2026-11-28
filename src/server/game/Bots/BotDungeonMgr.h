@@ -1378,13 +1378,13 @@ private:
     /// (roadmap item 261) - lives in `PartyHoldHolds`: this predicate stays the
     /// party's honest state, the decision is the caller's.
     ///
-    /// Item 1219: \a walk asks the walk's question instead - every *living bot* member that is not mid-crossing a
-    /// navigation link (`IsCrossing`) within the radius. A member on the floor, one whose hop is in flight (its
+    /// \a walk asks the walk's question instead - every *living bot* member that is not mid-crossing a
+    /// navigation link (`IsCrossing`) within the radius and in line of sight (the pull's test). A member on the floor, one whose hop is in flight (its
     /// position is the hop's, not where it will stand) and a real player (the human leash's own subject) do not
     /// count; \a outCrossing (optional) is the number of members left out mid-crossing. \a radiusOverride (> 0)
     /// replaces the gather radius: a running walk hold releases at a tighter one.
-    /// Item 1179: a member inside the radius without line of sight to \a bot is a straggler too; \a outBlind
-    /// (optional) names the first such member.
+    /// A member inside the radius without line of sight to \a bot (`BotSteer::UnitsEyesMeet`) is a straggler too, on
+    /// the pull and the walk alike; \a outBlind (optional) names the first such member.
     bool PartyGathered(Player* bot, Run& run, std::string& outWorstName, float& outWorstDistance,
         uint32& outNear, uint32& outMembers, bool& outRecovering, std::string* outBlind = nullptr, bool walk = false,
         uint32* outCrossing = nullptr, Player** outWorst = nullptr, float radiusOverride = 0.0f) const;
@@ -1439,9 +1439,9 @@ private:
     ///     ("not move anymore until the player comes closer").
     ///   * a **bot**: the item-227 gather hold - radius
     ///     `Bot.Dungeon.PartyGatherRadius`, deadline `Bot.Dungeon.GatherTimeoutSeconds`.
-    ///     It holds the pull, and (item 1219) out of combat the *walk* too: the guide walk, the gate walk and use,
-    ///     the walk clear and the route wait for a living bot member more than the radius away that is not
-    ///     mid-crossing a navigation link (`PartyGathered`'s \a walk question). The anchor in combat or mid-hop is
+    ///     It holds the pull, and out of combat the *walk* too: the guide walk, the gate walk and use,
+    ///     the walk clear and the route wait for a living bot member more than the radius away, or inside it
+    ///     without line of sight, that is not mid-crossing a navigation link (`PartyGathered`'s \a walk question). The anchor in combat or mid-hop is
     ///     never held. The same bound and the same `regroup holding/gave_up` rows (`hold` = walk / pull).
     ///
     /// The human rule is asked first and wins whenever it applies: her leash is
