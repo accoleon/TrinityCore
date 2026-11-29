@@ -35,6 +35,8 @@ EndScriptData */
 #include "GameTime.h"
 #include "Group.h"
 #include "BotLfgMgr.h"
+#include "BotLootMgr.h"
+#include "GameObject.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotPoolMgr.h"
@@ -640,6 +642,7 @@ public:
             { "enemycast", HandleBotsEnemyCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // Item 995: the console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
             { "enemyhp", HandleBotsEnemyHpCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "open", HandleBotsOpenCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // Item 1033: the party enemy ability timeline.
             { "timeline", HandleBotsTimelineCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
@@ -1482,6 +1485,32 @@ public:
         TC_LOG_INFO("bots", "Bot '{}' enemyhp: '{}' (entry {}, guid {}) set to {:.2f}% ({} of {})", bot->GetName(), creature->GetName(),
             entry, creature->GetSpawnId(), creature->GetHealthPct(), creature->GetHealth(), creature->GetMaxHealth());
         handler->SendSysMessage(Trinity::StringFormat("enemyhp '{}' entry {} -> {:.2f}%", creature->GetName(), entry, creature->GetHealthPct()));
+        return true;
+    }
+
+    // Item 1278: .bots open <bot> <gameobject entry> - the bot clicks the nearest spawned gameobject of that entry
+    // within 30 yd as a client does (BotLootMgr::OpenGameObject: its lock spell, else Use) and takes the loot.
+    static bool HandleBotsOpenCommand(ChatHandler* handler, std::string_view botName, uint32 entry)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        GameObject* go = bot->FindNearestGameObject(entry, 30.0f, true);
+        if (!go)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No spawned gameobject {} within 30 yd of '{}'.", entry, bot->GetName()));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::string outcome;
+        bool const took = sBotLootMgr->OpenGameObject(bot, go, outcome);
+        TC_LOG_INFO("bots", "Bot '{}' open: '{}' (entry {}, spawn {}) at {:.1f} yd in instance {}: {} -> took {}", bot->GetName(), go->GetName(), entry,
+            go->GetSpawnId(), bot->GetDistance(go), bot->GetInstanceId(), outcome, took ? 1 : 0);
+        handler->SendSysMessage(Trinity::StringFormat("open '{}' entry {} spawn {}: {} -> took {}", go->GetName(), entry, go->GetSpawnId(), outcome, took ? 1 : 0));
         return true;
     }
 

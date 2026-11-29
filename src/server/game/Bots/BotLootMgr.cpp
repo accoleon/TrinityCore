@@ -33,6 +33,7 @@
 #include "LootPackets.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "SpellInfo.h"
 #include "StringFormat.h"
 #include "World.h"
 #include "WorldPacket.h"
@@ -182,6 +183,59 @@ bool BotLootMgr::LootGameObject(Player* bot, GameObject* go)
         sBotGearMgr->TryEquipUpgrades(bot);
 
     return lootedAnything;
+}
+
+bool BotLootMgr::OpenGameObject(Player* bot, GameObject* go, std::string& outcome)
+{
+    if (!bot || !go || !bot->IsInWorld() || !bot->IsAlive())
+    {
+        outcome = "the bot is not in the world or not alive";
+        return false;
+    }
+
+    // The gate both client messages go through.
+    if (!bot->GetGameObjectIfCanInteractWith(go->GetGUID()))
+    {
+        outcome = Trinity::StringFormat("outside the interact range ({:.1f} yd, go state {})", bot->GetDistance(go), uint32(go->GetGoState()));
+        return false;
+    }
+
+    outcome = Trinity::StringFormat("go state {} lock {} loot state {}", uint32(go->GetGoState()), go->GetGOInfo()->GetLockId(), uint32(go->getLootState()));
+    Loot* loot = go->GetLootForPlayer(bot);
+    if (!loot)
+    {
+        if (SpellInfo const* spell = go->GetSpellForLock(bot))
+        {
+            SpellCastResult const result = bot->CastSpell(go, spell->Id, CastSpellExtraArgs());
+            outcome += Trinity::StringFormat(", cast lock spell {} at it: result {}", spell->Id, uint32(result));
+        }
+        else
+        {
+            go->Use(bot);
+            outcome += ", used it (no lock spell)";
+        }
+        BotReportGameObjectUse(bot, go);
+        loot = go->GetLootForPlayer(bot);
+    }
+
+    if (!loot)
+    {
+        outcome += ", no loot view yet (a cast still running opens it when it lands)";
+        return false;
+    }
+
+    outcome += Trinity::StringFormat(", loot {} holds {} item(s), gold {}:", loot->GetGUID().ToString(), uint32(loot->items.size()), loot->gold);
+    for (LootItem const& item : loot->items)
+        outcome += Trinity::StringFormat(" {}x{}{}", item.itemid, item.count, item.is_looted ? " (looted)" : "");
+
+    bool const took = StoreLootView(bot, *loot);
+    uint32 left = 0;
+    for (LootItem const& item : loot->items)
+        if (!item.is_looted)
+            ++left;
+    outcome += Trinity::StringFormat("; stored: took {} left {}", took ? 1 : 0, left);
+    bot->GetSession()->DoLootRelease(loot);
+    return took;
 }
 
 bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)

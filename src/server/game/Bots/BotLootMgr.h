@@ -99,6 +99,14 @@ public:
     /// @return true if at least one thing (money or item) was looted.
     bool LootGameObject(Player* bot, GameObject* go);
 
+    /// Item 1278: open \a go the way a client's click does and take its loot view. A locked object whose lock the
+    /// bot can open with a spell it knows (GameObject::GetSpellForLock: a key spell, or an OPEN_LOCK spell matching
+    /// a skill lock) gets that spell cast at it (CMSG_CAST_SPELL; Spell::EffectOpenLock checks the lock and opens
+    /// the loot); any other object is used (CMSG_GAMEOBJ_USE -> GameObject::Use). When the object's loot for the bot
+    /// exists the view is stored (StoreLootView) and released. \a outcome names each step and every loot item.
+    /// @return true when the loot view was found and at least one thing was taken.
+    bool OpenGameObject(Player* bot, GameObject* go, std::string& outcome);
+
     /// Simulate selling the bot's surplus to a vendor without travelling to one.
     ///
     /// "Surplus" is the gear advisor's verdict, not a quality ceiling: an item the
