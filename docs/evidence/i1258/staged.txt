@@ -1,0 +1,25 @@
+# staged: Reese (tank, guid 84) and Carl (rogue, guid 98), party Party-0-000000000006, instance 4, run_id 5; t0 1795981135656 (after the two .bots teleport lines)
+# sqlite3 logs/worldserver/bots-events.sqlite "SELECT (t-t0)/1000.0, feature.type, x,y,z, payload FROM event WHERE guid=98 AND t BETWEEN t0+158000 AND t0+172000 AND feature IN ('follow','steer','teleport','z')"
+158.551|Group.follow.follow|-140.1|2167.9|92.1|{"group":"Party-0-000000000006","instance_id":4,"state":"following","target":"Reese","target_guid":"Player-1-00000054","slot":0,"of":0,"why":"resume"}
+158.552|Group.follow.stop|-140.1|2167.9|92.1|{"group":"Party-0-000000000006","instance_id":4,"phase":"none","anchor":"Reese","anchor_yd":0.33138900995254517,"tested":23,"paths":7,"trail":7,"fails":"band:8,here_near:1,near:1,reach:6,reach_cap:7","to_anchor":false,"kept":false,"fresh":true,"cut":true,"anchor_path_type":4,"anchor_path_end_z":92.12753295898438}
+163.556|Group.follow.stop|-140.1|2167.9|92.1|{"group":"Party-0-000000000006","instance_id":4,"phase":"none","anchor":"Reese","anchor_yd":0.33138900995254517,"tested":21,"paths":7,"trail":7,"fails":"band:8,here_near:1,reach:6,reach_cap:6","to_anchor":false,"kept":false,"fresh":false,"cut":true,"anchor_path_type":4,"anchor_path_end_z":92.12753295898438}
+168.557|Group.follow.stop|-140.1|2167.9|92.1|{"group":"Party-0-000000000006","instance_id":4,"phase":"none","anchor":"Reese","anchor_yd":0.33138900995254517,"tested":23,"paths":7,"trail":7,"fails":"band:10,here_near:1,near:1,reach:6,reach_cap:5","to_anchor":false,"kept":false,"fresh":false,"cut":true,"anchor_path_type":4,"anchor_path_end_z":92.12753295898438}
+168.557|Group.follow.unstick|-140.1|2167.9|92.1|{"group":"Party-0-000000000006","instance_id":4,"anchor":"Reese","anchor_yd":4.810591697692871,"why":"cut","mode":"teleport","teleported":true,"from_x":-140.11781311035156,"from_y":2167.884765625,"from_z":92.12753295898438,"anchor_path_type":4,"anchor_path_end_x":-140.37149047851562,"anchor_path_end_y":2168.020263671875,"anchor_path_end_z":92.12753295898438,"anchor_x":-140.4490509033203,"anchor_y":2167.874755859375,"anchor_z":96.92669677734375}
+168.559|Travel.teleport.movement_dropped|-140.1|2167.9|92.1|{"motion":5,"live_spline":false,"spline_x":0,"spline_y":0,"spline_z":0,"to_x":-140.4490509033203,"to_y":2167.874755859375,"to_z":96.92669677734375}
+168.567|Movement.z.jump|-140.4|2167.9|96.9|{"from_x":-140.11781311035156,"from_y":2167.884765625,"from_z":92.12753295898438,"dz":4.799163818359375,"motion":20,"spline":false,"spline_id":0,"tank_step":false,"falling":false}
+168.567|Travel.steer.leg|-140.4|2167.9|96.9|{"caller":"follow_stop","surface_leg":"surface","surface_added":6,"dst_x":-135.00038146972656,"dst_y":2167.497314453125,"dst_z":94.55284118652344,"leg_x":-135.00038146972656,"leg_y":2167.497314453125,"leg_z":94.55284118652344,"turn_deg":0,"leg":1,"far":false,"d2":5.461726665496826,"path_type":1,"points":2,"path_len":6.176504611968994,"leg_cause":"none","dst_shortcut":"none","walk":"ok","walk_judged":1,"walk_rejected":0,"walk_us":18.264,"walk_steps":11,"walk_enclosed":false,"walk_escape":false,"walk_max_below":0.0216827392578125,"walk_max_above":1.0355758666992188,"walk_tries":"","far_plan":"","end_to_dst":0,"tries":"","can_fly":false,"flying":false,"in_water":false,"swimming":false,"seg_dropped":0,"seg_min":0.5040242075920105,"dead_legs":0}
+169.571|Group.follow.stop|-135.0|2167.5|94.0|{"group":"Party-0-000000000006","instance_id":4,"phase":"arrived","from":"ring","tier":1,"tested":21,"paths":1,"anchor":"Reese","anchor_yd":5.461726665496826,"anchor_los":true,"nearest_yd":3.7464797496795654,"nearest":"Barraud","replans":0,"last_fail":"band","in_combat":false,"stop_x":-135.00038146972656,"stop_y":2167.497314453125,"stop_z":94.55284118652344}
+
+# Reese position at the teleport
+166.757|heal.done|-140.4|2167.9|96.9
+167.756|heal.done|-140.4|2167.9|96.9
+168.75|heal.done|-140.4|2167.9|96.9
+
+# python3 -I docs/evidence/i1258/followcheck.py bots-events.sqlite 5 1795981135656 1795981315656
+Party-0-000000000006: bots [93, 98, 99, 100] | longest follow_stop/_anchor leg run 1 | runs >20: 0 []
+  none rows with reach: 10 (reach refusals summed 60) | mode=teleport rows: 3
+    teleport guid 98 at +344.9s from_z 92.1 -> anchor_z 96.9 (dz +4.8); anchor path type 4 end_z 92.1; teleported True
+    teleport guid 99 at +345.6s from_z 90.6 -> anchor_z 96.9 (dz +6.3); anchor path type 4 end_z 90.6; teleported True
+    teleport guid 100 at +345.6s from_z 90.6 -> anchor_z 96.9 (dz +6.3); anchor path type 4 end_z 90.6; teleported True
+  arrived picks 3: tested median 21 max 21; paths median 1 max 1 mean 1.00
+  none rows 10: paths median 7.0 max 7
