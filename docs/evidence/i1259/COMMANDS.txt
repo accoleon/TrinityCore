@@ -16,3 +16,13 @@ python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1259/logs/wor
 python3 -I docs/evidence/i1259/horse.py <run1 window> 1795981541940 01 02 03 04 05     # horse-run1.txt
 python3 -I docs/evidence/i1256/baron.py <run1 window> 1795981541940                   # baron-run1.txt (item 1256's check, regression)
 # baseline: horse.py on item 1256's three windows (stacks/evidence-archive-2026-11-28/docs/evidence/i1256/) -> base-i1256-run{1,2,3}.txt
+
+## run 2 (203171b3050c): fresh bots Hadrian..Marius (guids 118-142), same staging; created/levelled while run 1 played, resumed after it
+./stack.sh party slice-i1259 Hadrian,...,Marius --no-wait
+./dev-loop.sh --stack slice-i1259 --sql                                       # boot run_id 5, t0 1795983680116; parties 06-0A
+# window cut at +1520 s (Lord Godfrey not reached) before the 5933dd5890 deploy; horse.py / baron.py -> horse-run2.txt, baron-run2.txt
+# party 09 wiped on the Shadowy Attendant pack (pull 13, spot dropped at 15 yd, tank held by kept_boss) -> 5933dd5890: drop only past 25 yd
+
+## run 3 (5933dd58909d): fresh bots Leland..Quin (guids 143-167), same staging
+./stack.sh party slice-i1259 Leland,...,Quin --no-wait
+./dev-loop.sh --stack slice-i1259                                             # build + restart; boot run_id 6, rev. 5933dd58909d, t0 1795985385333; parties 0B-0F
