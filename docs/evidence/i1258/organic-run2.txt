@@ -1,0 +1,84 @@
+# organic run 2: run_id 7, boot 1795982005232 (rev b6bc4c4071, code = b04bf87347), 5 finder-formed parties 09-0D of fresh bots (guids 114-138) queued for Shadowfang Keep (dungeon 8) from fresh instances, each playing its guide from step 1; window = boot .. +2445 s
+# parties 0E-11 are the same bots re-queued after a finish (second runs, fresh instances)
+# run ends:
+Party-0-00000000000B|1861.3|finished
+Party-0-00000000000D|1926.7|finished
+Party-0-000000000009|2029.0|finished
+Party-0-00000000000C|2111.0|finished
+Party-0-00000000000A|2373.4|finished
+# python3 -I docs/evidence/i1258/followcheck.py bots-events.sqlite 7
+Party-0-000000000009: bots [119, 124, 125, 126] | longest follow_stop/_anchor leg run 3 | runs >20: 0 []
+  none rows with reach: 16 (reach refusals summed 89) | mode=teleport rows: 8
+    teleport guid 119 at +1478.2s from_z 114.0 -> anchor_z 83.4 (dz -30.7); anchor path type 4 end_z 99.9; teleported True
+    teleport guid 119 at +1514.2s from_z 92.1 -> anchor_z 94.6 (dz +2.5); anchor path type 4 end_z 92.1; teleported True
+    teleport guid 124 at +1478.5s from_z 98.0 -> anchor_z 85.0 (dz -13.1); anchor path type 4 end_z 99.9; teleported True
+    teleport guid 124 at +1514.2s from_z 92.1 -> anchor_z 94.6 (dz +2.5); anchor path type 4 end_z 92.1; teleported True
+    teleport guid 125 at +1478.4s from_z 100.9 -> anchor_z 84.4 (dz -16.5); anchor path type 4 end_z 99.9; teleported True
+    teleport guid 125 at +1514.2s from_z 92.1 -> anchor_z 94.6 (dz +2.5); anchor path type 4 end_z 92.1; teleported True
+    teleport guid 126 at +1478.5s from_z 95.9 -> anchor_z 84.7 (dz -11.1); anchor path type 4 end_z 99.9; teleported True
+    teleport guid 126 at +1514.2s from_z 92.1 -> anchor_z 94.6 (dz +2.5); anchor path type 4 end_z 92.1; teleported True
+  arrived picks 1033: tested median 26 max 27; paths median 1 max 7 mean 0.91
+  none rows 196: paths median 1.0 max 7
+Party-0-00000000000A: bots [120, 127, 128, 129] | longest follow_stop/_anchor leg run 3 | runs >20: 0 []
+  none rows with reach: 3 (reach refusals summed 18) | mode=teleport rows: 1
+    teleport guid 127 at +2044.6s from_z 86.9 -> anchor_z 154.0 (dz +67.1); anchor path type 4 end_z 95.0; teleported True
+  arrived picks 1144: tested median 26.0 max 27; paths median 1.0 max 1 mean 0.93
+  none rows 198: paths median 1.0 max 7
+Party-0-00000000000B: bots [121, 130, 131, 132] | longest follow_stop/_anchor leg run 3 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 2
+    teleport guid 130 at +1424.3s from_z 109.3 -> anchor_z 104.5 (dz -4.8); anchor path type 4 end_z 109.2; teleported True
+    teleport guid 131 at +1424.3s from_z 109.3 -> anchor_z 104.5 (dz -4.8); anchor path type 4 end_z 109.2; teleported True
+  arrived picks 956: tested median 26.0 max 27; paths median 1.0 max 2 mean 0.90
+  none rows 164: paths median 1.0 max 1
+Party-0-00000000000C: bots [122, 133, 134, 135] | longest follow_stop/_anchor leg run 4 | runs >20: 0 []
+  none rows with reach: 1 (reach refusals summed 3) | mode=teleport rows: 0
+  arrived picks 1216: tested median 27.0 max 27; paths median 1.0 max 4 mean 0.96
+  none rows 194: paths median 1.0 max 4
+Party-0-00000000000D: bots [123, 136, 137, 138] | longest follow_stop/_anchor leg run 3 | runs >20: 0 []
+  none rows with reach: 9 (reach refusals summed 54) | mode=teleport rows: 3
+    teleport guid 136 at +1500.1s from_z 109.3 -> anchor_z 101.5 (dz -7.8); anchor path type 4 end_z 109.2; teleported True
+    teleport guid 137 at +1500.1s from_z 109.3 -> anchor_z 101.5 (dz -7.8); anchor path type 4 end_z 109.2; teleported True
+    teleport guid 138 at +1500.1s from_z 109.5 -> anchor_z 101.5 (dz -8.0); anchor path type 4 end_z 109.2; teleported True
+  arrived picks 1106: tested median 26.0 max 27; paths median 1.0 max 2 mean 0.95
+  none rows 163: paths median 1 max 7
+Party-0-00000000000E: bots [121, 130, 131, 132] | longest follow_stop/_anchor leg run 2 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 236: tested median 4.5 max 27; paths median 1.0 max 2 mean 0.85
+  none rows 57: paths median 1 max 1
+Party-0-00000000000F: bots [123, 136, 137, 138] | longest follow_stop/_anchor leg run 2 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 275: tested median 26 max 27; paths median 1 max 1 mean 0.92
+  none rows 58: paths median 1.0 max 1
+Party-0-000000000010: bots [119, 124, 125, 126] | longest follow_stop/_anchor leg run 3 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 297: tested median 26 max 27; paths median 1 max 1 mean 0.91
+  none rows 51: paths median 1 max 1
+Party-0-000000000011: bots [122, 133, 134, 135] | longest follow_stop/_anchor leg run 2 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 183: tested median 26 max 27; paths median 1 max 1 mean 0.89
+  none rows 32: paths median 1.0 max 1
+Party-0-000000000012: bots [120, 127, 128, 129] | longest follow_stop/_anchor leg run 3 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 69: tested median 10 max 27; paths median 1 max 1 mean 0.86
+  none rows 17: paths median 1 max 1
+ALL: longest run 4; PASS (no run > 20 legs)
+# held-stop re-test: arrived rows by last_fail
+ray|5063
+band|1181
+z|96
+aggro|72
+|20
+sight|7
+unreached|1
+reach|1
+# teleport causes (read from each row's from/anchor/path end and the rows before it):
+# - Party 09 +1478: tank Sage dropped (Movement.z.jump dz -2.0 at -151.6,2177.3 on its dungeon_guide_path at +1468) to the z 81-87
+#   floor; followers on the z 96-114 floor, path type 4 ending z 99.9 above the tank -> teleported down to it (real cut).
+# - Party 09 +1514: Sage z.jump +2.5 back up to z 94.6 at (-134.5,2175.1) at +1504; followers on the z 92.1 floor, path type 4
+#   ending z 92.1 below -> teleported up (real cut, the same disconnected z 92 / z 94.6 ledge as the original defect).
+# - Parties 0B +1424 and 0D +1500: ranged followers put by Combat.spacing.posture dps_spot (lost_sight) on (-115.3,2171.8,109.3);
+#   path type 4 ends at the start itself (a navmesh island) -> teleported to the tank 5-8 yd below (real cut).
+# - Party 0A +2044.6 (guid 127): NOT a floor cut. Revived at the dungeon entrance (Combat.death.revived how=dungeon_entrance at
+#   +2026), 53-104 yd from the anchor on the tower (z 154); path type 4 because the corridor is longer than MAX_PATH_LENGTH
+#   (it was walking toward the anchor: -205,2114 -> -197,2144 -> -235,2169). Fixed in the next commit: a path Detour cut to
+#   MAX_PATH_LENGTH polygons, or one a closed door cut, is no floor cut.
