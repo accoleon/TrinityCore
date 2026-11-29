@@ -12,3 +12,8 @@ Archived under stacks/evidence-archive-2026-11-29/docs/evidence/i1278/ (curated 
 - Server.log.2026-11-29_08-31-31 md5 ffa7e27a44b7de0460cea0079f7da27d
 - Server.log.2026-11-29_08-38-23 md5 c79ec2dc1903c504cdb1a85e9e45cbb3
 - Bots.log md5 46a1cec61fa3ed142f5b0b3a2fdf6b6c
+
+Verification run (SQL fix 55b152e7a3), archived under stacks/evidence-archive-2026-11-29/docs/evidence/i1278/:
+
+- Server.log.verify-run md5 c6b1ca9582bebd171da71ef5e16e9eab
+- Bots.log.verify-run md5 8a96e61db3e75f492ca305231a2fc5d2
