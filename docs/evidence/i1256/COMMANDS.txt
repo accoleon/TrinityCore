@@ -1,0 +1,23 @@
+# Item 1256 - commands, from the repo root, in order. Slice slice-i1256 (branch slice/slice-i1256).
+./stack.sh new slice-i1256 --bots 25 --no-wait
+# code: 7e512fab49 (melee gate gates the chase spline's end and the member's own spot; Group.pull.melee_gate row)
+./dev-loop.sh --stack slice-i1256 ; ./dev-loop.sh --stack slice-i1256 --force    # worldserver --version rev. 7e512fab49bd
+# slice bots.conf: Bot.AutoLogin.Min/Max 25 (already), Bot.Dungeon.QueueWithoutPlayer 0->1, Bot.Dungeon.DungeonId 0->8, Bot.Dungeon.PartiesPerDungeon 1->5, Bot.Dungeon.PartyGatherRadius 12 (already)
+
+## run 1 (7e512fab49bd)
+tools/observe/observe slice-i1256 console "bots create random 1 <class id>"   # warrior 1 x5, priest 5 x5, rogue 4 x5, hunter 3 x5, warlock 9 x5 (Gunnar..Walter, guids 93-117)
+tools/observe/observe slice-i1256 console "character level <name> 18"         # x25
+tools/observe/observe slice-i1256 console "bots chromietime <name> cata"      # x25
+tools/observe/observe slice-i1256 console "bots goal <name> none"             # x25
+tools/observe/observe slice-i1256 console "bots resume <name>"                # x25 (all answered 'is not stopped')
+./stack.sh party slice-i1256 Gunnar,...,Walter --no-wait
+./dev-loop.sh --stack slice-i1256 --sql                                       # restart (the --force before it found nothing to build); boot run_id 4, t0 1795910546704
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1256/logs/worldserver/bots-events.sqlite <run1 window> 1795910546704
+python3 -I docs/evidence/i1256/baron.py <run1 window> 1795910546704                   # baron-run1.txt
+python3 -I docs/evidence/i1179-run3/cohesion.py <run1 window> 12 2000 1795910546704   # cohesion-run1.txt
+python3 -I docs/evidence/i1179-run3/stall.py <run1 window> 1795910546704              # stall-run1.txt
+
+## run 2 (7e512fab49bd): fresh bots, same staging (Carlin..Miccah, guids 118-142)
+# x25 create/level/chromietime/goal/resume as above
+./stack.sh party slice-i1256 Carlin,...,Miccah --no-wait
+./dev-loop.sh --stack slice-i1256 --sql                                       # boot run_id 5, t0 1795913142008
