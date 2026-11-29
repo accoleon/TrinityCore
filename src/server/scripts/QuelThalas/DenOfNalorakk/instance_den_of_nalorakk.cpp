@@ -161,6 +161,10 @@ void DenOfNalorakkMeditate(Player* player, uint32 pyreEntry)
     TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} meditates at Ethereal Pyre {} ({:.1f}, {:.1f}, {:.1f}) -> {}",
         player->GetName(), pyreEntry, player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(), toDream ? "the dream" : "the hub");
 
+    if (toDream && player->GetMapId() == 2825)
+        if (InstanceScript* pyreInstance = player->GetInstanceScript())
+            pyreInstance->SetData(DATA_PYRE_CLICKED, 1);
+
     player->CastSpell(player, SPELL_SLEEP_ZZZ, true);
     player->CastSpell(player, SPELL_FADE_TO_BLACK, true);
     player->SetStandState(UNIT_STAND_STATE_SLEEP);
@@ -192,7 +196,8 @@ public:
             _offeringsGathered(*this, "OfferingsGathered", 0),
             _caveDoorOpen(*this, "CaveDoorOpen", 0),
             _nalorakkTrial(*this, "NalorakkTrial", TRIAL_NOT_STARTED),
-            _dreamEntered(*this, "DreamEntered", 0)
+            _dreamEntered(*this, "DreamEntered", 0),
+            _pyreClicked(*this, "PyreClicked", 0)
         {
             SetHeaders(DataHeader);
             SetBossNumber(EncounterCount);
@@ -200,6 +205,16 @@ public:
             LoadDoorData(doorData);
             LoadDungeonEncounterData(encounters);
             instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_ACQUIRED, 0, false);
+            instance->SetWorldStateValue(WORLD_STATE_HOARDMONGER_ENGAGED, 0, false);
+            instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_SHOWN, 0, false);
+        }
+
+        void SetWidgetState(uint32 id, int32 value, char const* reason)
+        {
+            if (instance->GetWorldStateValue(id) == value)
+                return;
+            DoUpdateWorldState(id, value);
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: world state {} = {} ({})", id, value, reason);
         }
 
         void Create() override
@@ -212,6 +227,9 @@ public:
         void AfterDataLoad() override
         {
             instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_ACQUIRED, int32(std::min<uint32>(_offeringsGathered, OFFERINGS_REQUIRED)), false);
+            bool shown = _pyreClicked || _dreamEntered || _offeringsGathered > 0;
+            instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_SHOWN, shown ? 1 : 0, false);
+            instance->SetWorldStateValue(WORLD_STATE_HOARDMONGER_ENGAGED, GetBossState(DATA_THE_HOARDMONGER) == NOT_STARTED ? 0 : 1, false);
             UpdateCheckpoint();
             LogTraversalState("loaded");
         }
@@ -301,6 +319,10 @@ public:
             {
                 case DATA_OFFERING:
                     GatherOffering(data);
+                    break;
+                case DATA_PYRE_CLICKED:
+                    _pyreClicked = 1;
+                    SetWidgetState(WORLD_STATE_OFFERINGS_SHOWN, 1, "hub Ethereal Pyre clicked");
                     break;
                 case DATA_DREAM_ARRIVAL:
                     if (!_dreamEntered)
@@ -462,6 +484,11 @@ public:
             TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: boss {} state {} (DungeonEncounter {})", type, uint32(state),
                 type == DATA_THE_HOARDMONGER ? 3207 : type == DATA_SENTINEL_OF_WINTER ? 3208 : 3209);
             UpdateCheckpoint();
+            if (type == DATA_THE_HOARDMONGER)
+            {
+                bool engaged = state == IN_PROGRESS || state == DONE;
+                SetWidgetState(WORLD_STATE_HOARDMONGER_ENGAGED, engaged ? 1 : 0, engaged ? "The Hoardmonger engaged" : "The Hoardmonger reset");
+            }
             return true;
         }
 
@@ -470,6 +497,7 @@ public:
         PersistentInstanceScriptValue<uint32> _caveDoorOpen;
         PersistentInstanceScriptValue<uint32> _nalorakkTrial;
         PersistentInstanceScriptValue<uint32> _dreamEntered;
+        PersistentInstanceScriptValue<uint32> _pyreClicked;
         std::set<uint32> _gatheredSpawns;
         ObjectGuid _naneaWing;
         ObjectGuid _naneaArena;
