@@ -414,7 +414,7 @@ namespace
     // hold its step, and the failed uses after which a spawn is given up.
     constexpr float BOT_DUNGEON_GATE_ARRIVE_YARDS = 8.0f;
     constexpr uint32 BOT_DUNGEON_GATE_MAX_MS = 900000;
-    constexpr uint32 BOT_DUNGEON_GATE_SETTLE_MS = 2000;
+    constexpr uint32 BOT_DUNGEON_GATE_SETTLE_MS = 3500;   // a click's cast (Den of Nalorakk's Placing Offering, 2 s) ends before the next use
     // A spawn the puller gets no nearer than a yard to in this long (the approach to a use link ended without a crossing,
     // or the walk cannot reach it) is given up, so the march never walks at an unreachable target for ever.
     constexpr uint32 BOT_DUNGEON_GATE_STALL_MS = 120000;
@@ -6238,7 +6238,15 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
     if (IsCrossing(bot))
         return true;
     if (now < run.GateSettleMs)
+    {
+        // The click's cast (Placing Offering) breaks on movement: the user stands until it ends.
+        if (!movementOverridden && !bot->IsInCombat() && bot->HasUnitState(UNIT_STATE_CASTING))
+        {
+            bot->GetMotionMaster()->MoveIdle();
+            bot->StopMoving();
+        }
         return true;
+    }
 
     Run::GateSpawn const& sp = gate.Spawn;
     if (!gate.Arrived)

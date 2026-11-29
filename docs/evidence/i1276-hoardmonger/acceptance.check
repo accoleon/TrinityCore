@@ -1,0 +1,11 @@
+# Item 1276 acceptance (observe slice-i1276 check --since-boot docs/evidence/i1276-hoardmonger/acceptance.check)
+log Server.log "Offerings Acquired 6/6 - The Hoardmonger .* stays asleep and immune" >= 1
+log Server.log "urns armed \(offerings 6/6\): spawn group 12193 spawned, active 1" >= 1
+log Server.log "places an offering in urn" == 6
+log Server.log "avatar .* sent to urn" == 6
+log Server.log "avatar .* ate and vanishes" == 6
+log Server.log "urn .* eaten \(6/6\)" == 1
+log Server.log "all 6 urns eaten - The Hoardmonger .* wakes" == 1
+log Server.log "The Hoardmonger .* roars" >= 1
+log Server.log "The Hoardmonger .* is attackable \(immune to players 0\)" >= 1
+db world "select count(*) from world_state where ID=921911" == 1
