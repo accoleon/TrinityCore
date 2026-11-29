@@ -19,7 +19,8 @@ rows = con.execute("SELECT t, guid, feature, type, x, y, z, payload FROM event W
 t0 = con.execute("SELECT MIN(t) FROM event WHERE run_id=?", (run,)).fetchone()[0]
 names = {}
 party_of = {}
-runs = defaultdict(list)          # guid -> [(len, caller, dst, t_first)]
+members_of = defaultdict(set)
+runs = defaultdict(list)          # party -> [(guid, len, caller, dst, t_first, party)]
 cur = {}
 reach = defaultdict(int)          # party -> none rows carrying reach:N
 reach_n = defaultdict(int)        # party -> sum of reach:N
@@ -31,17 +32,21 @@ for t, guid, feat, typ, x, y, z, payload in rows:
     p = json.loads(payload)
     if "group" in p:
         party_of[guid] = p["group"]
+        members_of[p["group"]].add(guid)
     if feat == "steer":
         c = p.get("caller")
         d = (p.get("dst_x"), p.get("dst_y"), p.get("dst_z"))
         r = cur.get(guid)
+        if r and r[4] != party_of.get(guid, "?"):
+            runs[r[4]].append((guid,) + tuple(r))
+            r = cur[guid] = None
         if c in ("follow_stop", "follow_stop_anchor") and r and r[1] == c and math.hypot(d[0] - r[2][0], d[1] - r[2][1]) <= 1.0 \
                 and abs(d[2] - r[2][2]) <= 1.0:
             r[0] += 1
             continue
         if r:
-            runs[guid].append(tuple(r))
-        cur[guid] = [1, c, d, t] if c in ("follow_stop", "follow_stop_anchor") else None
+            runs[r[4]].append((guid,) + tuple(r))
+        cur[guid] = [1, c, d, t, party_of.get(guid, "?")] if c in ("follow_stop", "follow_stop_anchor") else None
         continue
     party = p.get("group", party_of.get(guid, "?"))
     if typ == "stop" and p.get("phase") == "none":
@@ -60,16 +65,16 @@ for t, guid, feat, typ, x, y, z, payload in rows:
                             p.get("anchor_path_end_z"), p.get("teleported")))
 for guid, r in cur.items():
     if r:
-        runs[guid].append(tuple(r))
+        runs[r[4]].append((guid,) + tuple(r))
 
-parties = sorted(set(party_of.values()))
+parties = sorted(set(members_of))
 worst_all = 0
 for party in parties:
-    bots = [g for g, pp in party_of.items() if pp == party]
-    worst = max((r[0] for g in bots for r in runs[g]), default=0)
+    bots = members_of[party]
+    worst = max((r[1] for r in runs[party]), default=0)
     worst_all = max(worst_all, worst)
-    over = [(g, r[0], r[1], round(r[2][0], 1), round(r[2][1], 1), round(r[2][2], 1), round((r[3] - t0) / 1000.0, 1))
-            for g in bots for r in runs[g] if r[0] > 20]
+    over = [(r[0], r[1], r[2], round(r[3][0], 1), round(r[3][1], 1), round(r[3][2], 1), round((r[4] - t0) / 1000.0, 1))
+            for r in runs[party] if r[1] > 20]
     tl, pl = tested[party], paths[party]
     print(f"{party}: bots {sorted(bots)} | longest follow_stop/_anchor leg run {worst} | runs >20: {len(over)} {over}")
     print(f"  none rows with reach: {reach[party]} (reach refusals summed {reach_n[party]}) | mode=teleport rows: {len(tele[party])}")

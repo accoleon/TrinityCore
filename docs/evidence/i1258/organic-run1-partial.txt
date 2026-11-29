@@ -1,0 +1,33 @@
+# organic run 1 (partial): run_id 5, boot 1795980959340, rev b04bf87347; parties 07-0B finder-formed from fresh instances, party 06 is the staged party (teleported at +176 s)
+# the stack was stopped at run +804 s (auto-hold at agent turn end), before the parties finished
+# python3 -I docs/evidence/i1258/followcheck.py bots-events.sqlite 5
+Party-0-000000000006: bots [93, 98, 99, 100] | longest follow_stop/_anchor leg run 2 | runs >20: 0 []
+  none rows with reach: 40 (reach refusals summed 235) | mode=teleport rows: 5
+    teleport guid 98 at +344.9s from_z 92.1 -> anchor_z 96.9 (dz +4.8); anchor path type 4 end_z 92.1; teleported True
+    teleport guid 99 at +345.6s from_z 90.6 -> anchor_z 96.9 (dz +6.3); anchor path type 4 end_z 90.6; teleported True
+    teleport guid 99 at +657.9s from_z 98.3 -> anchor_z 76.9 (dz -21.4); anchor path type 4 end_z 100.9; teleported True
+    teleport guid 100 at +345.6s from_z 90.6 -> anchor_z 96.9 (dz +6.3); anchor path type 4 end_z 90.6; teleported True
+    teleport guid 100 at +657.9s from_z 98.1 -> anchor_z 76.9 (dz -21.2); anchor path type 4 end_z 100.9; teleported True
+  arrived picks 157: tested median 26 max 27; paths median 1 max 2 mean 0.94
+  none rows 70: paths median 7.0 max 7
+Party-0-000000000007: bots [90, 101, 102, 103] | longest follow_stop/_anchor leg run 3 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 385: tested median 26 max 27; paths median 1 max 2 mean 0.93
+  none rows 64: paths median 1.0 max 1
+Party-0-000000000008: bots [91, 104, 105, 106] | longest follow_stop/_anchor leg run 3 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 227: tested median 26 max 27; paths median 1 max 1 mean 0.89
+  none rows 51: paths median 1 max 1
+Party-0-000000000009: bots [92, 96, 97, 107] | longest follow_stop/_anchor leg run 2 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 309: tested median 26 max 27; paths median 1 max 1 mean 0.83
+  none rows 55: paths median 1 max 1
+Party-0-00000000000A: bots [94, 108, 109, 110] | longest follow_stop/_anchor leg run 2 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 307: tested median 26 max 27; paths median 1 max 1 mean 0.93
+  none rows 72: paths median 1.0 max 1
+Party-0-00000000000B: bots [95, 111, 112, 113] | longest follow_stop/_anchor leg run 3 | runs >20: 0 []
+  none rows with reach: 0 (reach refusals summed 0) | mode=teleport rows: 0
+  arrived picks 293: tested median 26 max 27; paths median 1 max 1 mean 0.92
+  none rows 59: paths median 1 max 1
+ALL: longest run 3; PASS (no run > 20 legs)
