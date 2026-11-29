@@ -596,6 +596,58 @@ namespace
     /// the next offline match.
     constexpr uint32 BOT_LFG_REUSE_SEAT_TIMEOUT_MS = 10 * 1000;
 
+    /// The level part of the dungeon's MapDifficulty conditions, over plain numbers. Mirrors
+    /// `ConditionMgr::IsPlayerMeetingCondition` (ConditionMgr.cpp, the `IsAtMaxExpansionLevel` test and the
+    /// `ContentTuningID` band with `IncludeLevelDelta` / `WithinOrAboveRecord` / `InvertContentTuning`), applied to
+    /// each condition `LFGMgr::GetLockedDungeons` checks (`GetDownscaledMapDifficultyData` of the dungeon's
+    /// map and difficulty). `UseEffectiveLevel` uses the plain level: an offline member has no effective level and a
+    /// bot's equals its level (roadmap item 1273).
+    bool LevelFitsMapDifficulty(uint8 level, std::span<uint32 const> conditionalFlags, LFGDungeonsEntry const* entry, std::string& why)
+    {
+        MapDifficultyEntry const* mapDiff = sDB2Manager.GetDownscaledMapDifficultyData(entry->MapID, Difficulty(entry->DifficultyID));
+        if (!mapDiff)
+            return true;
+        DB2Manager::MapDifficultyConditionsContainer const* conditions = sDB2Manager.GetMapDifficultyConditions(mapDiff->ID);
+        if (!conditions)
+            return true;
+
+        for (auto const& pair : *conditions)
+        {
+            PlayerConditionEntry const* condition = pair.second;
+            if (!condition || condition->GetFlags().HasFlag(PlayerConditionFlags::Disabled))
+                continue;
+
+            bool fails = false;
+            if (condition->GetFlags().HasFlag(PlayerConditionFlags::IsAtMaxExpansionLevel)
+                && level < GetMaxLevelForExpansion(sWorld->getIntConfig(CONFIG_EXPANSION)))
+                fails = true;
+
+            if (!fails)
+                if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(condition->ContentTuningID, conditionalFlags))
+                {
+                    bool const delta = condition->GetFlags().HasFlag(PlayerConditionFlags::IncludeLevelDelta);
+                    uint8 const minLevel = delta ? levels->MinLevelWithDelta : levels->MinLevel;
+                    uint8 maxLevel = 0;
+                    if (!condition->GetFlags().HasFlag(PlayerConditionFlags::WithinOrAboveRecord))
+                        maxLevel = delta ? levels->MaxLevelWithDelta : levels->MaxLevel;
+
+                    if (condition->GetFlags().HasFlag(PlayerConditionFlags::InvertContentTuning))
+                        fails = (minLevel && level >= minLevel && (!maxLevel || level <= maxLevel))
+                            || (maxLevel && level <= maxLevel && (!minLevel || level >= minLevel));
+                    else
+                        fails = (minLevel && level < minLevel) || (maxLevel && level > maxLevel);
+                }
+
+            if (fails)
+            {
+                why = Trinity::StringFormat("it is level {} and dungeon {}'s map difficulty {} requires a level it does not meet (PlayerCondition {})",
+                    uint32(level), uint32(entry->ID), uint32(mapDiff->ID), uint32(condition->ID));
+                return false;
+            }
+        }
+        return true;
+    }
+
     /// The two level gates a party member for \a dungeonId has to pass, as
     /// `CandidateLevelFits` applies them (roadmap item 129), over plain numbers so an
     /// *offline* candidate - which has no `Player` yet - can be judged from the
@@ -632,6 +684,9 @@ namespace
                 uint32(std::max<int32>(levels->MinLevel, 0)), uint32(std::max<int32>(levels->MaxLevel, 0)));
             return false;
         }
+
+        if (!LevelFitsMapDifficulty(level, conditionalFlags, entry, why))
+            return false;
 
         int32 const delta = sConfigMgr->GetIntDefault("Bot.Dungeon.MaxLevelDelta", BOT_LFG_MAX_LEVEL_DELTA);
         if (delta >= 0 && int32(level) > int32(humanLevel) + delta)
@@ -4074,7 +4129,9 @@ void BotLfgMgr::PlanGeneration(BotLfgFillPlan& plan, Player const* human, uint32
         return itr == _generationGaveUp.end() ? 0 : itr->second;
     }();
 
-    auto create = [this, &plan, human, &census, team, gaveUp, &inFlight, &idle, &tried, now](uint8 role, uint32 want)
+    // One member covers at most one slot of a plan: a member put in `ToWake` is skipped by the next slot.
+    std::set<ObjectGuid> drafted = tried;
+    auto create = [this, &plan, human, &census, team, gaveUp, &inFlight, &idle, &drafted, now](uint8 role, uint32 want)
     {
         while (want--)
         {
@@ -4101,8 +4158,9 @@ void BotLfgMgr::PlanGeneration(BotLfgFillPlan& plan, Player const* human, uint32
             // online instead of a character being created for the slot.
             BotLfgFillPlan::Woken woken;
             std::string reuseWhy;
-            if (ReuseCandidateFor(role, idle, census, team, human, plan.TargetDungeonId, tried, now, woken, reuseWhy))
+            if (ReuseCandidateFor(role, idle, census, team, human, plan.TargetDungeonId, drafted, now, woken, reuseWhy))
             {
+                drafted.insert(woken.Guid);
                 ++census[woken.Class];
                 plan.ToWake.push_back(std::move(woken));
                 continue;
