@@ -17,6 +17,7 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "CombatManager.h"
 #include "Creature.h"
 #include "CreatureAIImpl.h"
 #include "InstanceScript.h"
@@ -351,6 +352,32 @@ struct boss_nalorakk_loa_of_war : public BossAI
         instance->SetBossState(DATA_NALORAKK, DONE);
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Nalorakk faction {} immune to players {}, encounter 3209 state {}",
             me->GetFaction(), me->IsImmuneToPC() ? 1 : 0, uint32(instance->GetBossState(DATA_NALORAKK)));
+        LogPlayerCombat("at the defeat");
+        me->m_Events.AddEventAtOffset([this]() { LogPlayerCombat("2 s after the defeat"); }, 2s);
+        me->m_Events.AddEventAtOffset([this]() { LogPlayerCombat("5 s after the defeat"); }, 5s);
+    }
+
+    // Every player on the map, whether in combat and each combat reference's other unit (what .debug combat prints).
+    void LogPlayerCombat(char const* when)
+    {
+        for (MapReference const& ref : me->GetMap()->GetPlayers())
+        {
+            Player* player = ref.GetSource();
+            CombatManager const& combat = player->GetCombatManager();
+            std::string refs;
+            auto describe = [&](char const* kind, CombatReference const* combatRef)
+            {
+                Unit const* other = combatRef->GetOther(player);
+                refs += Trinity::StringFormat("{}[{}] {} entry {} {} alive {} suppressed {}", refs.empty() ? "" : "; ", kind, other->GetName(),
+                    other->GetEntry(), other->GetGUID().ToString(), other->IsAlive() ? 1 : 0, combatRef->IsSuppressedFor(player) ? 1 : 0);
+            };
+            for (auto const& [guid, pvpRef] : combat.GetPvPCombatRefs())
+                describe("PvP", pvpRef);
+            for (auto const& [guid, pveRef] : combat.GetPvECombatRefs())
+                describe("PvE", pveRef);
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk combat {}: {} in combat {} (manager {}), {} PvP + {} PvE references: {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), when,
+                player->GetName(), player->IsInCombat() ? 1 : 0, combat.HasCombat() ? 1 : 0, uint32(combat.GetPvPCombatRefs().size()), uint32(combat.GetPvECombatRefs().size()), refs.empty() ? "none" : refs);
+        }
     }
 
     void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
