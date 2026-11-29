@@ -1,0 +1,25 @@
+# Item 1259: Shadowfang Keep horse pack (Fel Steed 3864 / Shadow Charger 3865, pools 493-495) per finder party.
+# out-after-open = tank out-of-melee seconds per entry from the fight's first opened tick (the hold_spot dropped/kept_far/returning row) to fight end (horse.py).
+# threat = tank max threat per pack member from its Combat.spacing.posture rows (C = Shadow Charger, F = Fel Steed, #posture target_guid).
+run rev          party  mix    hold_spot at open   out-after-open s     tank threat per member                 horse deaths  deaths  wipes  bosses  Godfrey s
+1   203171b3050c  01     0C+3F  dropped 39.6 yd     F 1.1                F#83 19915 F#85 116874                 0             0       0      5/5     1905.5
+1   203171b3050c  02     3C     dropped 37.2 yd     C 3.5                C#83 0 C#84 109316 C#85 33837          0             0       0      5/5     1939.8
+1   203171b3050c  03     2C+1F  dropped 42.3 yd     F 0.4 C 0.0          F#83 29901 C#84 65478                  0             0       0      5/5     1919.2
+1   203171b3050c  04     0C+3F  dropped 43.8 yd     F 3.1                F#83 0 F#84 116147 F#85 103093         0             0       0      5/5     2002.2
+1   203171b3050c  05     1C+2F  dropped 42.2 yd     F 1.1 C 0.0          F#83 3076 F#84 63836 C#85 68843        0             0       0      5/5     1859.3
+2   203171b3050c  06     0C+3F  dropped 35.2 yd     F 1.1                F#83 0 F#84 102394 F#85 104691         0             0       0      3/5*    -
+2   203171b3050c  07     3C     dropped 41.6 yd     C 1.4                C#83 21374 C#84 32557                  0             0       0      4/5*    -
+2   203171b3050c  08     2C+1F  dropped 35.5 yd     C 6.0 F 0.0          F#83 54512 C#84 33161 C#85 6334        0             0       0      3/5*    -
+2   203171b3050c  09     -      (wiped before)      -                    -                                      0             4       1      1/5     -   (Shadowy Attendant pack, spot dropped at 15 yd)
+2   203171b3050c  0A     2C+1F  dropped 35.1 yd     C 1.1 F 0.0          F#83 81872 C#84 354144                 0             0       0      3/5*    -
+3   5933dd58909d  0B     2C+1F  dropped 37.4 yd     C 1.2 F 0.4          F#83 317235 C#84 54040 C#85 5462       0             5       1      5/5     2186.1  (wipe: Shadowy Attendant pack, spot kept, returning 15.1 yd)
+3   5933dd58909d  0C     0C+3F  dropped 35.3 yd     F 1.1                F#83 46521 F#84 106195 F#85 112625     0             0       0      5/5     2008.6
+3   5933dd58909d  0D     2C+1F  dropped 35.1 yd     C 1.1 F 0.0          F#83 67918 C#84 0 C#85 65852           0             0       0      5/5     2038.8
+3   5933dd58909d  0E     2C+1F  dropped 35.5 yd     F 1.1 C 1.9          F#83 0 C#84 50079 C#85 42099           0             0       0      5/5     1826.5
+3   5933dd58909d  0F     1C+2F  dropped 35.3 yd     F 0.4 C 0.3          F#83 30 C#85 142860                    0             1       0      5/5     1830.4  (death: healer Caleb, cause unknown at 100% hp, before the horse pack)
+* run 2 window cut at +1520 s for the 5933dd5890 deploy.
+pooled fix: 14 horse-pack pulls, 8 with 2+ Shadow Chargers (run 1: 2 of 5, run 2: 3 of 4, run 3: 3 of 5); 0 deaths by 3864/3865; every pull dropped the spot (35-44 yd), 0 returning.
+            out-after-open on Shadow Charger: max 6.0 s, median 1.15 s (10 pulls with a Charger).
+            Lord Godfrey: run 1 median 1919.2 s (1859-2002), run 3 median 2008.6 s (1827-2186); pooled 10: median 1929.5 s.
+baseline item 1256 (base-i1256-run1..3.txt, 15 parties): 15 horse pulls, 8 with 2+ Chargers; 4 deaths by Shadow Charger; every pull 'returning' 34.8-42.1 yd;
+            out-after-open on Shadow Charger 0.0-19.6 s (median 11.0 s over 13 pulls with a Charger); Lord Godfrey median 2080.1 s (1775-2481); wipes 0.
