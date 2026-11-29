@@ -4319,13 +4319,18 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     run.GuideInPlaceMs = 0;
 
     // The latch opens when the wipe is over. A bot's corpse recovery stands it up
-    // in four seconds, so after a *regroup* the count alone is not enough - the
-    // party would pull again from inside the camp it is walking out of - and the
-    // survivors have to have re-formed at the entrance first. A *disengage* has no
-    // retreat to finish (that shape never leaves the fight), so a zero count is
-    // the whole of it: insisting on the entrance there would hold a party that is
-    // standing exactly where the encounter needs it.
-    bool const wipeOver = run.WipeShape != 1 || WipeReformed(bot, run);
+    // in four seconds, so a zero count alone is not enough in either shape. After a
+    // *regroup* the party would pull again from inside the camp it is walking out
+    // of, so the survivors have to have re-formed at the entrance first. A
+    // *disengage* is over only when the encounter has ended (the boss reset or
+    // died) and every living member stands at the entrance: closing it while the
+    // fight runs hands the revived members back to the follow, which walks them
+    // to the sealed arena door. Once the encounter has reset, a member away from
+    // the entrance goes through `WipeRegroup`, which walks it back, and R8's
+    // bound still ends a wipe that never resolves.
+    bool const wipeOver = run.WipeShape == 1 ? WipeReformed(bot, run)
+        : run.WipeShape == 0 ? (!EncounterInProgress(bot) && WipeReformed(bot, run))
+        : true;
 
     if (run.DeadOnMap == 0 && wipeOver)
     {
