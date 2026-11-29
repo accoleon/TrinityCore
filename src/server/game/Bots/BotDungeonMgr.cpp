@@ -7667,14 +7667,18 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
     // the pack first turned on the party there, with the party walked in behind it. A walk back now turns the
     // tank's back on the pack for the whole wait while the members it does not hold kill whoever they hit
     // (Shadowfang Keep's horse pack: the spot 35 yd back and a ramp away in the courtyard, 8 s walking to the ramp,
-    // ~0 threat on the Shadow Chargers, a death or more a run). When the tank's own point is as clear of un-engaged
-    // aggro radii as a picked spot, the spot is given up for this pull: the tank fights where the fight is, and the
-    // unsafe-target hold below still refuses a chase into an aggro radius.
+    // ~0 threat on the Shadow Chargers, a death or more a run). A spot farther than `BOT_DUNGEON_HOLD_SPOT_BACK_YD` -
+    // farther than the picker itself looks back along the trail - is no spot behind this fight: when the tank's own
+    // point is as clear of un-engaged aggro radii as a picked spot, the spot is given up for this pull, the tank
+    // fights where the fight is, and the unsafe-target hold below still refuses a chase into an aggro radius. A
+    // nearer spot keeps the return: the Shadowy Attendant pack under Baron Silverlaine opens 12-20 yd from its spot,
+    // and the walk back draws the casters out of the Baron's radius to the tank (run 2 party 09 wiped on the
+    // Attendants with the spot dropped at 15 yd and the tank held off the Baron, `kept_boss`).
     if (run.HoldSpotSet && !run.Pack.empty() && opened && !run.HoldOpenedMs)
     {
         run.HoldOpenedMs = now ? now : 1;
         float const fromSpot = tank->GetExactDist(run.HoldX, run.HoldY, run.HoldZ);
-        if (fromSpot > BOT_DUNGEON_HOLD_SPOT_REACH_YD)
+        if (fromSpot > BOT_DUNGEON_HOLD_SPOT_BACK_YD)
         {
             Creature* hereNearest = nullptr;
             float hereMargin = 0.0f;
