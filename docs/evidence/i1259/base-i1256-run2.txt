@@ -1,0 +1,50 @@
+== Party-0-00000000000B tank Jeremiah (143) members Jeremiah(143),Regis(148),Karsh(153),Abelard(154),Silas(155)
+  deaths 0  wipes 0  bosses 5/5  Lord Godfrey killed at 1975.0s
+  horse pull_n 13 at 601.5s: 1 Shadow Charger + 2 Fel Steed (spawns 87899,16442,16440); fight ends 654.8s (53.3 s)
+    hold_spot 601.5s result=clear spot_yd=0 target=
+    hold_spot 618.9s result=returning spot_yd=35.54616165161133 target=Fel Steed
+    tank out-of-melee s per entry (summary rows, pull to fight end): Shadow Charger 7.7, Fel Steed 26.4
+    fight opened 618.9s (17.4 s walk-in); tank out-of-melee s per entry after it: Fel Steed 10.0, Shadow Charger 6.8
+    tank max threat per pack member (posture rows): Fel Steed#83 0, Fel Steed#84 3085, Shadow Charger#85 19165
+    tank damage per pack member: Fel Steed#0054 4090, Shadow Charger#0055 7545
+== Party-0-00000000000C tank Edward (144) members Edward(144),Alonsus(149),Jairund(156),Reese(157),Fordred(158)
+  death   650.7s Alonsus killer Haunted Servitor 3875 at (-225.5,2269.6)
+  death   668.1s Edward killer Shadowy Attendant 47231 at (-218.5,2266.3)
+  death   793.5s Alonsus killer Shadow Charger 3865 at (-203.3,2229.9)
+  death  1330.4s Jairund killer Fetid Ghoul 47135 at (-243.1,2131.6)
+  deaths 4  wipes 0  bosses 5/5  Lord Godfrey killed at 2260.5s
+  horse pull_n 16 at 763.9s: 3 Shadow Charger + 0 Fel Steed (spawns 87899,87900,87898); fight ends 815.8s (51.9 s)
+    hold_spot 763.9s result=clear spot_yd=0 target=
+    hold_spot 780.9s result=returning spot_yd=37.53427505493164 target=Shadow Charger
+    tank out-of-melee s per entry (summary rows, pull to fight end): Shadow Charger 29.0
+    fight opened 780.9s (17.0 s walk-in); tank out-of-melee s per entry after it: Shadow Charger 12.7
+    tank max threat per pack member (posture rows): Shadow Charger#83 92955, Shadow Charger#84 25
+    tank damage per pack member: Shadow Charger#0053 11115, Shadow Charger#0054 1314, Shadow Charger#0055 1297
+== Party-0-00000000000D tank Ballador (145) members Ballador(145),Bruce(150),Saidin(159),Gage(160),Geoff(161)
+  deaths 0  wipes 0  bosses 5/5  Lord Godfrey killed at 2093.6s
+  horse pull_n 13 at 654.7s: 2 Shadow Charger + 1 Fel Steed (spawns 87899,87900,16440); fight ends 708.6s (53.9 s)
+    hold_spot 654.7s result=clear spot_yd=0 target=
+    hold_spot 672.3s result=returning spot_yd=35.202754974365234 target=Fel Steed
+    tank out-of-melee s per entry (summary rows, pull to fight end): Shadow Charger 28.5, Fel Steed 4.2
+    fight opened 672.3s (17.6 s walk-in); tank out-of-melee s per entry after it: Fel Steed 4.2, Shadow Charger 11.0
+    tank max threat per pack member (posture rows): Fel Steed#83 0, Shadow Charger#84 271929, Shadow Charger#85 47869
+    tank damage per pack member: Shadow Charger#0054 5458, Shadow Charger#0055 6014
+== Party-0-00000000000E tank Sage (146) members Sage(146),Aiden(151),Clinton(162),Jaaron(163),Errol(164)
+  deaths 0  wipes 0  bosses 5/5  Lord Godfrey killed at 1775.3s
+  horse pull_n 15 at 564.6s: 1 Shadow Charger + 2 Fel Steed (spawns 87899,16442,16440); fight ends 607.6s (43.0 s)
+    hold_spot 564.6s result=clear spot_yd=0 target=
+    hold_spot 582.0s result=returning spot_yd=35.27812194824219 target=Fel Steed
+    tank out-of-melee s per entry (summary rows, pull to fight end): Shadow Charger 0.9, Fel Steed 30.2
+    fight opened 582.0s (17.4 s walk-in); tank out-of-melee s per entry after it: Fel Steed 13.8, Shadow Charger 0.0
+    tank max threat per pack member (posture rows): Fel Steed#83 0, Shadow Charger#85 19252
+    tank damage per pack member: Fel Steed#0053 2410, Fel Steed#0054 4700, Shadow Charger#0055 3889
+== Party-0-00000000000F tank Zann (147) members Zann(147),Alex(152),Cedric(165),Benedict(166),Kenton(167)
+  deaths 0  wipes 0  bosses 5/5  Lord Godfrey killed at 2071.5s
+  horse pull_n 15 at 712.9s: 1 Shadow Charger + 2 Fel Steed (spawns 16441,16442,87898); fight ends 762.6s (49.7 s)
+    hold_spot 712.9s result=clear spot_yd=0 target=
+    hold_spot 730.3s result=returning spot_yd=35.09701919555664 target=Fel Steed
+    tank out-of-melee s per entry (summary rows, pull to fight end): Fel Steed 27.7, Shadow Charger 6.1
+    fight opened 730.3s (17.4 s walk-in); tank out-of-melee s per entry after it: Fel Steed 10.4, Shadow Charger 6.1
+    tank max threat per pack member (posture rows): Fel Steed#83 0, Fel Steed#84 13142, Shadow Charger#85 0
+    tank damage per pack member: Fel Steed#0053 814, Fel Steed#0054 5146, Shadow Charger#0055 4196
+pooled: {'wipes': 0, 'bosses': 25, 'horse_pulls': 5, 'deaths': 4, 'horse_deaths': 1, 'two_plus_chargers': 2}
