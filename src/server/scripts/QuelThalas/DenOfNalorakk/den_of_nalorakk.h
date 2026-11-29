@@ -45,7 +45,11 @@ enum DenOfNalorakkDataTypes
     DATA_ZULJARRA_ARENA,           // ObjectData: Zul'jarra in Nalorakk's arena
     DATA_NANEA_WING,               // ObjectData: Loa Speaker Nanea at the wing pyre
     DATA_NANEA_ARENA,              // ObjectData: Loa Speaker Nanea in Nalorakk's arena
-    DATA_PYRE_CLICKED              // SetData: a player clicked the hub Ethereal Pyre
+    DATA_PYRE_CLICKED,             // SetData: a player clicked the hub Ethereal Pyre
+    DATA_URNS_DONE,                // Get/SetData: the six Food Offering urns are eaten and The Hoardmonger is awake (persistent)
+    DATA_URNS_ARM,                 // SetData: spawn the six Food Offering urns (offerings 6/6, urns not done)
+    DATA_URN_PLACED,               // SetGuidData: a player placed an offering in the urn (guid)
+    DATA_URN_EATEN                 // SetGuidData: an Avatar of Starvation finished eating at the urn (guid)
 };
 
 enum NalorakkTrialState : uint32
@@ -68,7 +72,9 @@ enum DenOfNalorakkCreatureIds
     NPC_KEEN_EYED_STRIKER    = 245752,
     NPC_BERRY_BUSH_A         = 244941,
     NPC_BERRY_BUSH_B         = 245750,
-    NPC_BARREL_OF_APPLES     = 245716
+    NPC_BARREL_OF_APPLES     = 245716,
+    NPC_FOOD_OFFERING        = 245821, // the urns before The Hoardmonger
+    NPC_AVATAR_OF_STARVATION = 241805
 };
 
 enum DenOfNalorakkGameObjectIds
@@ -92,7 +98,14 @@ enum DenOfNalorakkMisc
     WORLD_STATE_OFFERINGS_ACQUIRED = 28803, // UiWidgetStringSource "Offerings Acquired: %28803w/6"
     WORLD_STATE_HOARDMONGER_ENGAGED = 28802, // hides the Offerings Acquired widget (WorldStateExpression 47663: 28802 == 0 && 29058 != 0)
     WORLD_STATE_OFFERINGS_SHOWN     = 29058,
+    WORLD_STATE_HOARDMONGER_AWAKE   = 921911, // server-only map world state: the urns are eaten and The Hoardmonger is attackable (bot gate)
     OFFERINGS_REQUIRED             = 6,
+
+    SPAWNGROUP_URNS                = 12193, // the six Food Offering urns (manual spawn group)
+    SPELL_FOOD_OFFERING_WAITING    = 1239489, // Food Offering: the urn's waiting look (visual 163363)
+    SPELL_PLACING_OFFERING         = 1239490, // Placing Offering: the urn's spellclick cast (2 s)
+    SPELL_SLEEP_ZZZ_HOARDMONGER    = 1236823, // [DNT] Cosmetic - Sleep Zzz (template aura of The Hoardmonger)
+    ACTION_HOARDMONGER_WAKE        = 3,
 
     // Conversation templates (private ids: retail's conversation ids are not known); the first line of each is the
     // ConversationLine head from docs/reference/den-of-nalorakk.md.

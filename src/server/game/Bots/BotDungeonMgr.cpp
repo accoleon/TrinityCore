@@ -6180,9 +6180,16 @@ bool BotDungeonMgr::GateEval(Player* bot, Run& run, BotGuideStep const& step, ui
         if (run.GateUsed.count(sp.Key))
             continue;
         if (sp.Type == 2)
+        {
             if (Creature* live = map->GetCreatureBySpawnId(sp.Key & 0xFFFFFFFFFFFFFFull))
                 if (!live->IsAlive())
                     continue;
+            // A use in a manual spawn group the instance script has not spawned yet (Den of Nalorakk's Food Offering urns
+            // appear at Offerings Acquired 6/6) is not a candidate: the gathering uses come first.
+            if (SpawnGroupTemplateData const* group = sObjectMgr->GetSpawnGroupData(SPAWN_TYPE_CREATURE, sp.Key & 0xFFFFFFFFFFFFFFull))
+                if ((group->flags & SPAWNGROUP_FLAG_MANUAL_SPAWN) && !(group->flags & SPAWNGROUP_FLAG_SYSTEM) && !map->IsSpawnGroupActive(group->groupId))
+                    continue;
+        }
         float const d = std::hypot(sp.X - bot->GetPositionX(), sp.Y - bot->GetPositionY());
         if (sp.Key == run.GateCur) { pick = &sp; break; }
         if (!pick || d < best) { pick = &sp; best = d; }

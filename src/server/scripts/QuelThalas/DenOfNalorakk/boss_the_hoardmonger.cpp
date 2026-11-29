@@ -86,7 +86,18 @@ struct boss_the_hoardmonger : public BossAI
         _Reset();
         // The spawn is immune to players until the six offerings are gathered (instance_den_of_nalorakk.cpp,
         // 'Offerings Acquired: x/6').
-        me->SetImmuneToPC(instance->GetData(DATA_OFFERINGS_COUNT) < OFFERINGS_REQUIRED);
+        // The Hoardmonger sleeps until the six Food Offering urns are eaten (DATA_URNS_DONE, persistent): a reset after that
+        // leaves him awake and attackable.
+        bool const awake = instance->GetData(DATA_URNS_DONE) != 0;
+        me->SetImmuneToPC(!awake);
+        if (awake)
+            WakeVisuals();
+        else if (instance->GetData(DATA_OFFERINGS_COUNT) >= OFFERINGS_REQUIRED)
+            me->m_Events.AddEventAtOffset([boss = me]()
+            {
+                if (InstanceScript* script = boss->GetInstanceScript())
+                    script->SetData(DATA_URNS_ARM, 1);
+            }, 1s);
         me->SetPowerType(POWER_ENERGY);
         me->SetMaxPower(POWER_ENERGY, ENERGY_MAX);
         me->SetPower(POWER_ENERGY, 0);
@@ -99,6 +110,36 @@ struct boss_the_hoardmonger : public BossAI
         _usedPiles.clear();
         _bellowSpell = SPELL_RAVENOUS_BELLOW;
         _slamSpell = SPELL_EARTHSHATTER_SLAM;
+    }
+
+    // The sleep look: the Zzz aura and the animation kit of the template addon.
+    void WakeVisuals()
+    {
+        me->RemoveAurasDueToSpell(SPELL_SLEEP_ZZZ_HOARDMONGER);
+        me->SetAIAnimKitId(0);
+    }
+
+    // The urns are eaten: he gets up, roars (an attack in that window is refused: he is still immune), then is attackable.
+    void DoAction(int32 action) override
+    {
+        if (action != ACTION_HOARDMONGER_WAKE || instance->GetData(DATA_URNS_DONE))
+            return;
+
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: The Hoardmonger {} wakes: sleep aura and pose dropped", me->GetGUID().ToString());
+        WakeVisuals();
+        me->m_Events.AddEventAtOffset([boss = me]()
+        {
+            boss->HandleEmoteCommand(EMOTE_ONESHOT_ROAR);
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: The Hoardmonger {} roars", boss->GetGUID().ToString());
+            boss->m_Events.AddEventAtOffset([boss]()
+            {
+                boss->SetImmuneToPC(false);
+                if (InstanceScript* script = boss->GetInstanceScript())
+                    script->SetData(DATA_URNS_DONE, 1);
+                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: The Hoardmonger {} is attackable (immune to players {})", boss->GetGUID().ToString(),
+                    boss->IsImmuneToPC() ? 1 : 0);
+            }, 2s);
+        }, 1500ms);
     }
 
     void JustEngagedWith(Unit* who) override
