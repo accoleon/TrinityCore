@@ -36,6 +36,7 @@ EndScriptData */
 #include "Group.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
+#include "CombatManager.h"
 #include "GameObject.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
@@ -643,6 +644,7 @@ public:
             // Item 995: the console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
             { "enemyhp", HandleBotsEnemyHpCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "open", HandleBotsOpenCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "combat", HandleBotsCombatCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             // Item 1033: the party enemy ability timeline.
             { "timeline", HandleBotsTimelineCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
@@ -1511,6 +1513,33 @@ public:
         TC_LOG_INFO("bots", "Bot '{}' open: '{}' (entry {}, spawn {}) at {:.1f} yd in instance {}: {} -> took {}", bot->GetName(), go->GetName(), entry,
             go->GetSpawnId(), bot->GetDistance(go), bot->GetInstanceId(), outcome, took ? 1 : 0);
         handler->SendSysMessage(Trinity::StringFormat("open '{}' entry {} spawn {}: {} -> took {}", go->GetName(), entry, go->GetSpawnId(), outcome, took ? 1 : 0));
+        return true;
+    }
+
+    // Item 1278: .bots combat <bot> - the bot's combat state and every PvP / PvE combat reference's other unit (what
+    // .debug combat prints for a selected unit, from the console).
+    static bool HandleBotsCombatCommand(ChatHandler* handler, std::string_view botName)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        CombatManager const& combat = bot->GetCombatManager();
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' in combat {} (manager {}), map {} instance {}: {} PvP + {} PvE references", bot->GetName(),
+            bot->IsInCombat() ? 1 : 0, combat.HasCombat() ? 1 : 0, bot->GetMapId(), bot->GetInstanceId(), combat.GetPvPCombatRefs().size(), combat.GetPvECombatRefs().size()));
+        auto describe = [&](char const* kind, CombatReference const* ref)
+        {
+            Unit const* other = ref->GetOther(bot);
+            handler->SendSysMessage(Trinity::StringFormat("[{}] {} entry {} {} alive {} at {:.1f} yd, suppressed {}", kind, other->GetName(), other->GetEntry(),
+                other->GetGUID().ToString(), other->IsAlive() ? 1 : 0, bot->GetDistance(other), ref->IsSuppressedFor(bot) ? 1 : 0));
+        };
+        for (auto const& [guid, ref] : combat.GetPvPCombatRefs())
+            describe("PvP", ref);
+        for (auto const& [guid, ref] : combat.GetPvECombatRefs())
+            describe("PvE", ref);
         return true;
     }
 
