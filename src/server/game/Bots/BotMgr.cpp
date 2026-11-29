@@ -2084,7 +2084,8 @@ namespace
         { "Pool",
             [](BotTeardownContext const& ctx)
             {
-                sBotPoolMgr->MarkBotLogout(ctx.Guid, ctx.Bot ? uint32(ctx.Bot->GetPrimarySpecialization()) : 0);
+                sBotPoolMgr->MarkBotLogout(ctx.Guid, ctx.Bot ? uint32(ctx.Bot->GetPrimarySpecialization()) : 0,
+                    ctx.Bot ? uint32(ctx.Bot->m_activePlayerData->UiChromieTimeExpansionID) : 0);
             },
             [](ObjectGuid guid, std::size_t& kept) { return sBotPoolMgr->CountBotState(guid, kept); } },
     };
@@ -3520,6 +3521,7 @@ bool BotMgr::SetBotChromieTime(std::string const& name, int32 expansionId, std::
     stmt->setUInt16(0, uint16(expansionId));
     stmt->setUInt64(1, entry->Guid.GetCounter());
     CharacterDatabase.DirectExecute(stmt);
+    sBotPoolMgr->SetRosterChromieTime(entry->Guid, uint32(expansionId));
 
     BotEvent("Guide", "selection", "chromie_time").Guid(entry->Guid).By("gm").Int("expansion", expansionId).Bool("offline", true).Emit();
     return true;
