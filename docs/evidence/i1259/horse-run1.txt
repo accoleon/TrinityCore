@@ -1,0 +1,46 @@
+== Party-0-000000000001 tank Kashel (93) members Kashel(93),Maddox(98),Geoff(103),Walton(104),Saidin(105)
+  deaths 0  wipes 0  bosses 5/5  Lord Godfrey killed at 1905.5s
+  horse pull_n 14 at 601.0s: 0 Shadow Charger + 3 Fel Steed (spawns 16441,16442,16440); fight ends 655.1s (54.1 s)
+    hold_spot 601.0s result=clear spot_yd=0 target=
+    hold_spot 619.5s result=dropped spot_yd=39.57749938964844 target=Fel Steed
+    tank out-of-melee s per entry (summary rows, pull to fight end): Fel Steed 19.5
+    fight opened 619.5s (18.5 s walk-in); tank out-of-melee s per entry after it: Fel Steed 1.1
+    tank max threat per pack member (posture rows): Fel Steed#83 19915, Fel Steed#85 116874
+    tank damage per pack member: Fel Steed#0053 6889, Fel Steed#0054 9339, Fel Steed#0055 8682
+== Party-0-000000000002 tank Keifer (94) members Keifer(94),Genn(99),Dyrius(106),Fletcher(107),Jack(108)
+  deaths 0  wipes 0  bosses 5/5  Lord Godfrey killed at 1939.8s
+  horse pull_n 14 at 622.6s: 3 Shadow Charger + 0 Fel Steed (spawns 87899,87900,87898); fight ends 670.0s (47.4 s)
+    hold_spot 622.6s result=clear spot_yd=0 target=
+    hold_spot 639.6s result=dropped spot_yd=37.178253173828125 target=Shadow Charger
+    tank out-of-melee s per entry (summary rows, pull to fight end): Shadow Charger 20.5
+    fight opened 639.6s (17.0 s walk-in); tank out-of-melee s per entry after it: Shadow Charger 3.5
+    tank max threat per pack member (posture rows): Shadow Charger#83 0, Shadow Charger#84 109316, Shadow Charger#85 33837
+    tank damage per pack member: Shadow Charger#0053 1200, Shadow Charger#0054 10550, Shadow Charger#0055 5229
+== Party-0-000000000003 tank Marlon (95) members Marlon(95),Oren(100),Carlin(109),Jorn(110),Gannet(111)
+  deaths 0  wipes 0  bosses 5/5  Lord Godfrey killed at 1919.2s
+  horse pull_n 14 at 593.3s: 2 Shadow Charger + 1 Fel Steed (spawns 16441,87900,87898); fight ends 641.3s (48.0 s)
+    hold_spot 593.3s result=clear spot_yd=0 target=
+    hold_spot 612.9s result=dropped spot_yd=42.315921783447266 target=Fel Steed
+    tank out-of-melee s per entry (summary rows, pull to fight end): Fel Steed 2.3, Shadow Charger 17.6
+    fight opened 612.9s (19.6 s walk-in); tank out-of-melee s per entry after it: Fel Steed 0.4, Shadow Charger 0.0
+    tank max threat per pack member (posture rows): Fel Steed#83 29901, Shadow Charger#84 65478
+    tank damage per pack member: Fel Steed#0053 4769, Shadow Charger#0054 6937, Shadow Charger#0055 5756
+== Party-0-000000000004 tank Carter (96) members Carter(96),Alex(101),Filmore(112),Morlune(113),Derek(114)
+  deaths 0  wipes 0  bosses 5/5  Lord Godfrey killed at 2002.2s
+  horse pull_n 13 at 686.3s: 0 Shadow Charger + 3 Fel Steed (spawns 16441,16442,16440); fight ends 753.8s (67.5 s)
+    hold_spot 686.3s result=clear spot_yd=0 target=
+    hold_spot 705.0s result=dropped spot_yd=43.750335693359375 target=Fel Steed
+    tank out-of-melee s per entry (summary rows, pull to fight end): Fel Steed 21.7
+    fight opened 705.0s (18.7 s walk-in); tank out-of-melee s per entry after it: Fel Steed 3.1
+    tank max threat per pack member (posture rows): Fel Steed#83 0, Fel Steed#84 116147, Fel Steed#85 103093
+    tank damage per pack member: Fel Steed#0053 2101, Fel Steed#0054 11885, Fel Steed#0055 9946
+== Party-0-000000000005 tank Gavinrad (97) members Gavinrad(97),Kai(102),Piotyr(115),Parker(116),Anselm(117)
+  deaths 0  wipes 0  bosses 5/5  Lord Godfrey killed at 1859.3s
+  horse pull_n 16 at 663.1s: 1 Shadow Charger + 2 Fel Steed (spawns 87899,16442,16440); fight ends 706.8s (43.7 s)
+    hold_spot 663.1s result=clear spot_yd=0 target=
+    hold_spot 682.4s result=dropped spot_yd=42.23522186279297 target=Fel Steed
+    tank out-of-melee s per entry (summary rows, pull to fight end): Shadow Charger 2.3, Fel Steed 18.1
+    fight opened 682.4s (19.3 s walk-in); tank out-of-melee s per entry after it: Fel Steed 1.1, Shadow Charger 0.0
+    tank max threat per pack member (posture rows): Fel Steed#83 3076, Fel Steed#84 63836, Shadow Charger#85 68843
+    tank damage per pack member: Fel Steed#0053 3233, Fel Steed#0054 5549, Shadow Charger#0055 9218
+pooled: {'wipes': 0, 'bosses': 25, 'horse_pulls': 5, 'two_plus_chargers': 2}

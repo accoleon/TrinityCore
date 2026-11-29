@@ -58,15 +58,22 @@ for g in sorted(groups):
         if chargers >= 2:
             pooled['two_plus_chargers'] += 1
         end = rows("select min(t) from event where guid=? and t > ? and feature='rotation' and type='fight_end'", tank, t)[0][0] or t + 120000
+        end = min(end, t + 120000)
         print(f"  horse pull_n {n} at {s(t):.1f}s: {chargers} Shadow Charger + {steeds} Fel Steed (spawns {d.get('pack_spawns')}); fight ends {s(end):.1f}s ({(end - t) / 1000:.1f} s)")
         for tt, p2 in rows("select t, payload from event where guid=? and t between ? and ? and feature='pull' and type='hold_spot'", tank, t - 100, end):
             h = json.loads(p2)
             print(f"    hold_spot {s(tt):.1f}s result={h.get('result')} spot_yd={h.get('spot_yd', h.get('back_yd'))} target={h.get('target', '')}")
+        opened = rows("select min(t) from event where guid=? and t between ? and ? and feature='pull' and type='hold_spot' and json_extract(payload,'$.result') in ('dropped','kept_far','returning')", tank, t, end)[0][0]
         out = defaultdict(float)
+        after = defaultdict(float)
         for tt, p2 in rows("select t, payload from event where guid=? and t between ? and ? and feature='spacing' and type='out_of_melee' and json_extract(payload,'$.what')='summary'", tank, t, end):
             h = json.loads(p2)
             out[h.get('enemy')] += h.get('out_s') or 0.0
+            if opened and tt > opened:
+                after[h.get('enemy')] += min(h.get('out_s') or 0.0, (tt - opened) / 1000.0)
         print("    tank out-of-melee s per entry (summary rows, pull to fight end): " + ", ".join(f"{k} {v:.1f}" for k, v in out.items()))
+        if opened:
+            print(f"    fight opened {s(opened):.1f}s ({(opened - t) / 1000:.1f} s walk-in); tank out-of-melee s per entry after it: " + ", ".join(f"{k} {v:.1f}" for k, v in after.items()))
         thr = defaultdict(float)
         last = None
         for tt, p2 in rows("select t, payload from event where guid=? and t between ? and ? and feature='spacing' and type='posture' order by t, id", tank, t, end):

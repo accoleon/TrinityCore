@@ -1,0 +1,18 @@
+# Item 1259 - commands, from the repo root, in order. Slice slice-i1259 (branch slice/slice-i1259).
+./stack.sh new slice-i1259 --bots 25 --no-wait
+# code: 203171b305 (TankHoldsSpotLocked: a fight that opens with the tank > BOT_DUNGEON_HOLD_SPOT_REACH_YD from its spot, on a clear point, drops the spot)
+./dev-loop.sh --stack slice-i1259 ; ./dev-loop.sh --stack slice-i1259 --force     # worldserver --version rev. 203171b3050c
+# slice bots.conf: Bot.AutoLogin.Min/Max 25 (already), Bot.Dungeon.QueueWithoutPlayer 0->1, Bot.Dungeon.DungeonId 0->8, Bot.Dungeon.PartiesPerDungeon 1->5
+
+## run 1 (203171b3050c): same staging as item 1256
+tools/observe/observe slice-i1259 console "bots create random 1 <class id>"   # warrior 1 x5, priest 5 x5, rogue 4 x5, hunter 3 x5, warlock 9 x5 (Kashel..Anselm, guids 93-117)
+tools/observe/observe slice-i1259 console "character level <name> 18"         # x25
+tools/observe/observe slice-i1259 console "bots chromietime <name> cata"      # x25
+tools/observe/observe slice-i1259 console "bots goal <name> none"             # x25
+tools/observe/observe slice-i1259 console "bots resume <name>"                # x25 (all answered 'is not stopped')
+./stack.sh party slice-i1259 Kashel,...,Anselm --no-wait
+./dev-loop.sh --stack slice-i1259 --sql                                       # restart; boot run_id 4, t0 1795981541940
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1259/logs/worldserver/bots-events.sqlite <run1 window> 1795981541940
+python3 -I docs/evidence/i1259/horse.py <run1 window> 1795981541940 01 02 03 04 05     # horse-run1.txt
+python3 -I docs/evidence/i1256/baron.py <run1 window> 1795981541940                   # baron-run1.txt (item 1256's check, regression)
+# baseline: horse.py on item 1256's three windows (stacks/evidence-archive-2026-11-28/docs/evidence/i1256/) -> base-i1256-run{1,2,3}.txt
