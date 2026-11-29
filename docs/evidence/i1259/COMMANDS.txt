@@ -26,3 +26,4 @@ python3 -I docs/evidence/i1256/baron.py <run1 window> 1795981541940             
 ## run 3 (5933dd58909d): fresh bots Leland..Quin (guids 143-167), same staging
 ./stack.sh party slice-i1259 Leland,...,Quin --no-wait
 ./dev-loop.sh --stack slice-i1259                                             # build + restart; boot run_id 6, rev. 5933dd58909d, t0 1795985385333; parties 0B-0F
+# window / horse.py / baron.py with t0 1795985385333, groups 0B-0F -> horse-run3.txt, baron-run3.txt; table.txt from horse-run1..3.txt and base-i1256-run1..3.txt
