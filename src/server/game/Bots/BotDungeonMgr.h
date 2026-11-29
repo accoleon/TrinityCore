@@ -188,7 +188,9 @@ public:
     /// when the pull opened (`PickHoldSpot`) instead of chasing \a target. True when this call took the tank's
     /// movement for the tick (it walks back to the spot, or stands on it facing \a target): the pack is engaged
     /// and \a target is away from the spot, inside the spot's wait (`BOT_DUNGEON_HOLD_SPOT_WAIT_MS`) or standing
-    /// where an un-engaged hostile's aggro radius reaches. False leaves the caller's chase in charge.
+    /// where an un-engaged hostile's aggro radius reaches. False leaves the caller's chase in charge. Item 1259: a
+    /// fight that opens with the tank more than `BOT_DUNGEON_HOLD_SPOT_REACH_YD` from the spot, on a point itself
+    /// clear, gives the spot up for the pull (`hold_spot result=dropped`) instead of walking the tank back to it.
     bool TankHoldsSpot(Player* tank, Unit* target);
     /// Item 1179: whether the run's tank may move to (\a x, \a y, \a z): no un-engaged hostile's aggro radius
     /// (`Creature::GetAttackDistance` + `BOT_DUNGEON_CLEAR_SPOT_MARGIN`, in its line of sight) reaches the point.
