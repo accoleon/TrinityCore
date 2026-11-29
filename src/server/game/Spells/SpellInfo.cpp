@@ -1464,7 +1464,9 @@ SpellInfo::SpellInfo(SpellNameEntry const* spellName, ::Difficulty difficulty, S
     std::ranges::transform(data.EmpowerStages, std::back_inserter(EmpowerStageThresholds), [](SpellEmpowerStageEntry const* stage) { return Milliseconds(stage->DurationMs); });
 
     // SpellEquippedItemsEntry
-    if (SpellEquippedItemsEntry const* _equipped = data.EquippedItems)
+    // ITEM_CLASS_MONEY is obsolete and no item of it can be equipped (Sow the Seeds 196226 is the only row naming it), so the row
+    // carries no equipped-item requirement: keep EquippedItemClass -1 and the masks 0 instead of failing the passive's requirement check
+    if (SpellEquippedItemsEntry const* _equipped = data.EquippedItems; _equipped && _equipped->EquippedItemClass != ITEM_CLASS_MONEY)
     {
         EquippedItemClass = _equipped->EquippedItemClass;
         EquippedItemSubClassMask = _equipped->EquippedItemSubclass;
