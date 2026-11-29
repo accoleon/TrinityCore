@@ -19,12 +19,15 @@
 #include "GameObject.h"
 #include "GameObjectAI.h"
 #include "InstanceScript.h"
+#include "MotionMaster.h"
+#include "ObjectAccessor.h"
 #include "Log.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
 #include "SpellInfo.h"
+#include "SpellScript.h"
 #include "StringFormat.h"
 #include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
@@ -191,8 +194,132 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
     }
 };
 
+// 245821 - Food Offering: the six urns before The Hoardmonger (a manual spawn group the instance spawns at Offerings Acquired
+// 6/6). The urn waits with the Food Offering aura (the yellow look); the spellclick casts Placing Offering 1239490 (2 s) and
+// the cast's completion (spell_den_of_nalorakk_placing_offering) fills it: the waiting look and the spellclick go, and the
+// instance sends an Avatar of Starvation to eat from it.
+struct npc_den_of_nalorakk_food_offering : public ScriptedAI
+{
+    npc_den_of_nalorakk_food_offering(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnSpellClick(Unit* clicker, bool spellClickHandled) override
+    {
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} spellclicks urn {} (spawn {}), cast handled {}", clicker->GetName(),
+            me->GetGUID().ToString(), me->GetSpawnId(), spellClickHandled ? 1 : 0);
+    }
+
+    void Place(Player* player)
+    {
+        if (!me->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+            return;
+
+        me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+        me->RemoveAurasDueToSpell(SPELL_FOOD_OFFERING_WAITING);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} places an offering in urn {} (spawn {})", player->GetName(), me->GetGUID().ToString(), me->GetSpawnId());
+        if (InstanceScript* instance = me->GetInstanceScript())
+            instance->SetGuidData(DATA_URN_PLACED, me->GetGUID());
+    }
+
+    void UpdateAI(uint32 /*diff*/) override { }
+};
+
+// 1239490 - Placing Offering: the cast ends on the urn the player clicked.
+class spell_den_of_nalorakk_placing_offering : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetExplTargetUnit();
+        if (!player || !target || target->GetEntry() != NPC_FOOD_OFFERING || !target->ToCreature()->IsAIEnabled())
+            return;
+
+        if (npc_den_of_nalorakk_food_offering* ai = dynamic_cast<npc_den_of_nalorakk_food_offering*>(target->ToCreature()->AI()))
+            ai->Place(player);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_den_of_nalorakk_placing_offering::HandleAfterCast);
+    }
+};
+
+// 241805 - Avatar of Starvation: sent to a filled urn, it walks there, eats and vanishes with the urn.
+struct npc_den_of_nalorakk_avatar_of_starvation : public ScriptedAI
+{
+    npc_den_of_nalorakk_avatar_of_starvation(Creature* creature) : ScriptedAI(creature) { }
+
+    enum { POINT_URN = 1, EVENT_TIMEOUT = 1, EVENT_EAT_AGAIN, EVENT_FINISHED };
+
+    void SetGUID(ObjectGuid const& guid, int32 /*id*/) override
+    {
+        Creature* urn = ObjectAccessor::GetCreature(*me, guid);
+        if (!urn)
+            return;
+
+        _urn = guid;
+        Position dest = urn->GetNearPosition(1.8f, urn->GetAbsoluteAngle(me));
+        me->SetWalk(false);
+        me->GetMotionMaster()->MovePoint(POINT_URN, dest);
+        events.ScheduleEvent(EVENT_TIMEOUT, 20s);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: avatar {} (spawn {}) sent to urn {} ({:.1f} yd away)", me->GetGUID().ToString(), me->GetSpawnId(),
+            guid.ToString(), me->GetExactDist2d(urn));
+    }
+
+    void MovementInform(uint32 type, uint32 id) override
+    {
+        if (type != POINT_MOTION_TYPE || id != POINT_URN || _eating)
+            return;
+
+        StartEating();
+    }
+
+    void StartEating()
+    {
+        _eating = true;
+        events.CancelEvent(EVENT_TIMEOUT);
+        if (Creature* urn = ObjectAccessor::GetCreature(*me, _urn))
+            me->SetFacingToObject(urn);
+        me->HandleEmoteCommand(EMOTE_ONESHOT_EAT);
+        events.ScheduleEvent(EVENT_EAT_AGAIN, 1500ms);
+        events.ScheduleEvent(EVENT_FINISHED, 3s);
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: avatar {} (spawn {}) eats at urn {}", me->GetGUID().ToString(), me->GetSpawnId(), _urn.ToString());
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        events.Update(diff);
+        switch (events.ExecuteEvent())
+        {
+            case EVENT_TIMEOUT:
+                // The walk never arrived (no path): it eats where it stands.
+                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: avatar {} did not reach urn {} in 20 s", me->GetGUID().ToString(), _urn.ToString());
+                StartEating();
+                break;
+            case EVENT_EAT_AGAIN:
+                me->HandleEmoteCommand(EMOTE_ONESHOT_EAT);
+                break;
+            case EVENT_FINISHED:
+                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: avatar {} (spawn {}) ate and vanishes", me->GetGUID().ToString(), me->GetSpawnId());
+                if (InstanceScript* instance = me->GetInstanceScript())
+                    instance->SetGuidData(DATA_URN_EATEN, _urn);
+                me->DespawnOrUnsummon(0ms, Seconds(7 * DAY));
+                break;
+            default:
+                break;
+        }
+    }
+
+private:
+    EventMap events;
+    ObjectGuid _urn;
+    bool _eating = false;
+};
+
 void AddSC_den_of_nalorakk()
 {
+    RegisterSpellScript(spell_den_of_nalorakk_placing_offering);
+    RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_food_offering);
+    RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_avatar_of_starvation);
     RegisterGameObjectAI(go_den_of_nalorakk_ethereal_pyre);
     RegisterGameObjectAI(go_den_of_nalorakk_barrel_of_apples);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_offering);

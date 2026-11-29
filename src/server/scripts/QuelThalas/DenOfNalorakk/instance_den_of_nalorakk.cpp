@@ -27,6 +27,7 @@
 #include "ScriptMgr.h"
 #include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
+#include <map>
 #include <set>
 
 // The traversal (docs/reference/den-of-nalorakk.md): hub pyre -> the dream (six offerings, The Hoardmonger, Sentinel
@@ -197,7 +198,8 @@ public:
             _caveDoorOpen(*this, "CaveDoorOpen", 0),
             _nalorakkTrial(*this, "NalorakkTrial", TRIAL_NOT_STARTED),
             _dreamEntered(*this, "DreamEntered", 0),
-            _pyreClicked(*this, "PyreClicked", 0)
+            _pyreClicked(*this, "PyreClicked", 0),
+            _urnsDone(*this, "UrnsDone", 0)
         {
             SetHeaders(DataHeader);
             SetBossNumber(EncounterCount);
@@ -207,6 +209,7 @@ public:
             instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_ACQUIRED, 0, false);
             instance->SetWorldStateValue(WORLD_STATE_HOARDMONGER_ENGAGED, 0, false);
             instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_SHOWN, 0, false);
+            instance->SetWorldStateValue(WORLD_STATE_HOARDMONGER_AWAKE, 0, false);
         }
 
         void SetWidgetState(uint32 id, int32 value, char const* reason)
@@ -230,6 +233,7 @@ public:
             bool shown = _pyreClicked || _dreamEntered || _offeringsGathered > 0;
             instance->SetWorldStateValue(WORLD_STATE_OFFERINGS_SHOWN, shown ? 1 : 0, false);
             instance->SetWorldStateValue(WORLD_STATE_HOARDMONGER_ENGAGED, GetBossState(DATA_THE_HOARDMONGER) == NOT_STARTED ? 0 : 1, false);
+            instance->SetWorldStateValue(WORLD_STATE_HOARDMONGER_AWAKE, _urnsDone ? 1 : 0, false);
             UpdateCheckpoint();
             LogTraversalState("loaded");
         }
@@ -273,6 +277,12 @@ public:
                     else if (creature->GetPositionY() > -5000.0f)
                         _naneaWing = creature->GetGUID();
                     break;
+                case NPC_AVATAR_OF_STARVATION:
+                    // The six Avatars before The Hoardmonger: each walks to an urn and eats. With the urns done they are gone.
+                    _avatars[creature->GetSpawnId()] = creature->GetGUID();
+                    if (_urnsDone)
+                        creature->m_Events.AddEventAtOffset([creature]() { creature->DespawnOrUnsummon(0ms, Seconds(7 * DAY)); }, 100ms);
+                    break;
                 case NPC_ZULJARRA_DN:
                     if (creature->GetPositionZ() < 0.0f)
                         _zuljarraArena = creature->GetGUID();
@@ -308,6 +318,8 @@ public:
                     return _zuljarraHubIntro ? 1 : 0;
                 case DATA_NALORAKK_TRIAL:
                     return _nalorakkTrial;
+                case DATA_URNS_DONE:
+                    return _urnsDone;
                 default:
                     return 0;
             }
@@ -346,9 +358,106 @@ public:
                 case DATA_NALORAKK_TRIAL:
                     SetNalorakkTrial(NalorakkTrialState(data));
                     break;
+                case DATA_URNS_ARM:
+                    ArmUrns("boss reset");
+                    break;
+                case DATA_URNS_DONE:
+                    if (data && !_urnsDone)
+                    {
+                        _urnsDone = 1;
+                        SetWidgetState(WORLD_STATE_HOARDMONGER_AWAKE, 1, "the urns are eaten, The Hoardmonger is attackable");
+                    }
+                    break;
                 default:
                     break;
             }
+        }
+
+        // Offerings Acquired 6/6: the six Food Offering urns appear (a manual spawn group). Done again for an instance
+        // loaded at 6/6 with the urns not done, which gets a fresh set (urn progress is not persisted).
+        void ArmUrns(char const* why)
+        {
+            if (_urnsDone || _offeringsGathered < OFFERINGS_REQUIRED || _urnsArmed)
+                return;
+
+            _urnsArmed = true;
+            _urnsPlaced.clear();
+            _urnsEaten = 0;
+            _avatarsSent.clear();
+            instance->SpawnGroupSpawn(SPAWNGROUP_URNS, true);
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: instance {} urns armed ({}): spawn group {} spawned, active {}", instance->GetInstanceId(), why,
+                uint32(SPAWNGROUP_URNS), instance->IsSpawnGroupActive(SPAWNGROUP_URNS) ? 1 : 0);
+        }
+
+        void SetGuidData(uint32 type, ObjectGuid guid) override
+        {
+            switch (type)
+            {
+                case DATA_URN_PLACED:
+                    UrnPlaced(guid);
+                    break;
+                case DATA_URN_EATEN:
+                    UrnEaten(guid);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        // A player filled an urn: the nearest Avatar of Starvation not yet sent walks to it (the urn is Despawned when it ate).
+        void UrnPlaced(ObjectGuid urnGuid)
+        {
+            Creature* urn = instance->GetCreature(urnGuid);
+            if (!urn || !_urnsPlaced.insert(urnGuid).second)
+                return;
+
+            Creature* best = nullptr;
+            for (auto const& [spawnId, guid] : _avatars)
+            {
+                Creature* avatar = instance->GetCreature(guid);
+                if (!avatar || !avatar->IsAlive() || _avatarsSent.contains(guid))
+                    continue;
+                if (!best || avatar->GetExactDist2d(urn) < best->GetExactDist2d(urn))
+                    best = avatar;
+            }
+
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: instance {} urn {} (spawn {}) placed ({}/{} placed), avatar {}", instance->GetInstanceId(),
+                urnGuid.ToString(), urn->GetSpawnId(), uint32(_urnsPlaced.size()), uint32(OFFERINGS_REQUIRED),
+                best ? Trinity::StringFormat("sent (spawn {})", best->GetSpawnId()) : std::string("none left: the urn is eaten at once"));
+            if (best && best->IsAIEnabled())
+            {
+                _avatarsSent.insert(best->GetGUID());
+                best->AI()->SetGUID(urnGuid, 0);
+            }
+            else
+                urn->m_Events.AddEventAtOffset([this, urnGuid]() { UrnEaten(urnGuid); }, 3s);
+        }
+
+        void UrnEaten(ObjectGuid urnGuid)
+        {
+            if (!_urnsEaten_set.insert(urnGuid).second)
+                return;
+
+            ++_urnsEaten;
+            if (Creature* urn = instance->GetCreature(urnGuid))
+                urn->DespawnOrUnsummon(0ms, Seconds(7 * DAY));
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: instance {} urn {} eaten ({}/{})", instance->GetInstanceId(), urnGuid.ToString(),
+                _urnsEaten, uint32(OFFERINGS_REQUIRED));
+            if (_urnsEaten < OFFERINGS_REQUIRED)
+                return;
+
+            // About 12 s from the last meal to the fight in the video (the wake-up is boss_the_hoardmonger.cpp).
+            Creature* hoardmonger = GetCreature(DATA_THE_HOARDMONGER);
+            TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: instance {} all {} urns eaten - The Hoardmonger {} wakes in 5 s", instance->GetInstanceId(),
+                uint32(OFFERINGS_REQUIRED), hoardmonger ? hoardmonger->GetGUID().ToString() : std::string("(absent)"));
+            if (hoardmonger)
+                hoardmonger->m_Events.AddEventAtOffset([hoardmonger]()
+                {
+                    if (hoardmonger->IsAIEnabled())
+                        hoardmonger->AI()->DoAction(ACTION_HOARDMONGER_WAKE);
+                }, 5s);
+            else
+                SetData(DATA_URNS_DONE, 1);
         }
 
         void GatherOffering(uint32 spawnId)
@@ -378,10 +487,10 @@ public:
             if (hoardmonger)
             {
                 hoardmonger->TextEmote("Avatars of Starvation sense a surplus of supplies and twitch in anticipation of a feast!", nullptr, true);
-                hoardmonger->SetImmuneToPC(false);
-                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Offerings Acquired 6/6 - The Hoardmonger {} is attackable (immune to players {})",
+                TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Offerings Acquired 6/6 - The Hoardmonger {} stays asleep and immune until the urns are eaten (immune to players {})",
                     hoardmonger->GetGUID().ToString(), hoardmonger->IsImmuneToPC() ? 1 : 0);
             }
+            ArmUrns("offerings 6/6");
             if (creator)
                 StartDenOfNalorakkConversation(CONVERSATION_NANEA_HOARDMONGER, creator, creator->GetPosition(), { nullptr });
         }
@@ -498,6 +607,13 @@ public:
         PersistentInstanceScriptValue<uint32> _nalorakkTrial;
         PersistentInstanceScriptValue<uint32> _dreamEntered;
         PersistentInstanceScriptValue<uint32> _pyreClicked;
+        PersistentInstanceScriptValue<uint32> _urnsDone;
+        std::map<ObjectGuid::LowType, ObjectGuid> _avatars;
+        std::set<ObjectGuid> _avatarsSent;
+        std::set<ObjectGuid> _urnsPlaced;
+        std::set<ObjectGuid> _urnsEaten_set;
+        uint32 _urnsEaten = 0;
+        bool _urnsArmed = false;
         std::set<uint32> _gatheredSpawns;
         ObjectGuid _naneaWing;
         ObjectGuid _naneaArena;
