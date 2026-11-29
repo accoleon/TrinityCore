@@ -5519,6 +5519,24 @@ namespace
     /// most this many points tested.
     constexpr float BOT_MELEE_GATE_STEP_MAX_YD = 10.0f;
     constexpr uint32 BOT_MELEE_GATE_STEP_MAX_TESTS = 20;
+    /// Item 1256: a member standing still this long short of its spot (more than BOT_MELEE_GATE_SHORT_YD from it, or out
+    /// of melee reach of the target) gives the spot up and picks again, never within BOT_MELEE_GATE_FAILED_YD of it.
+    constexpr uint32 BOT_MELEE_GATE_SHORT_MS = 2000;
+    constexpr float BOT_MELEE_GATE_SHORT_YD = 1.0f;
+    constexpr float BOT_MELEE_GATE_FAILED_YD = 1.5f;
+
+    /// Item 1256: the bot walks to (x, y, z) on the navmesh: a complete path that ends on the point (a spot on another
+    /// floor, under a ledge or across a gap the mesh does not join is no spot to walk to).
+    bool MeleeGateReaches(Player* bot, float x, float y, float z)
+    {
+        if (bot->GetExactDist(x, y, z) <= 0.5f)
+            return true;
+        PathGenerator path(bot);
+        if (!path.CalculatePath(x, y, z, false) || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)))
+            return false;
+        G3D::Vector3 const end = path.GetPath().empty() ? path.GetActualEndPosition() : path.GetPath().back();
+        return std::hypot(end.x - x, end.y - y) <= 1.0f && std::fabs(end.z - z) <= 2.0f;
+    }
 }
 
 bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
@@ -5535,8 +5553,9 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
     {
         _meleeGateTarget = target->GetGUID();
         _meleeGateNextMs = 0;
-        _meleeGateOwn = _meleeGateHeld = _meleeGateSpotSet = false;
+        _meleeGateOwn = _meleeGateHeld = _meleeGateSpotSet = _meleeGateFailedSet = false;
         _meleeGateSplineId = 0;
+        _meleeGateShortSinceMs = 0;
     }
 
     MotionMaster* const motion = me->GetMotionMaster();
@@ -5609,8 +5628,27 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
     if (!repick && _meleeGateSpotSet && !_meleeGateHeld && getMSTimeDiff(_meleeGatePickMs, now) >= BOT_MELEE_GATE_REPICK_MS
         && target->GetExactDist(_meleeGateTargetAt) > BOT_MELEE_GATE_REPICK_YD)
         repick = true;
+    // A walk that ended short of the spot (or a spot the target no longer stands in reach of): given up and re-picked.
+    bool const standing = !me->movespline->Initialized() || me->movespline->Finalized();
+    if (!repick && _meleeGateSpotSet && !_meleeGateHeld && standing
+        && (me->GetExactDist(_meleeGateSpot) > BOT_MELEE_GATE_SHORT_YD || !me->IsWithinMeleeRange(target)))
+    {
+        if (!_meleeGateShortSinceMs)
+            _meleeGateShortSinceMs = now ? now : 1;
+        else if (getMSTimeDiff(_meleeGateShortSinceMs, now) >= BOT_MELEE_GATE_SHORT_MS)
+        {
+            repick = true;
+            why = "unreached";
+            _meleeGateFailedSet = true;
+            _meleeGateFailed = _meleeGateSpot;
+            _meleeGateSpot.GetPosition(testX, testY, testZ);
+        }
+    }
+    else
+        _meleeGateShortSinceMs = 0;
     if (repick)
     {
+        _meleeGateShortSinceMs = 0;
         MeleeGatePick(target, wantRel, why, nearest, margin, testX, testY, testZ);
         return true;
     }
@@ -5655,12 +5693,13 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
             float x, y, z;
             if (picker.Ground(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), reach,
                     target->GetOrientation() + rel, x, y, z)
-                && std::fabs(z - target->GetPositionZ()) <= 3.0f && picker.Sees(target, x, y, z) && !picker.InTeleportTrigger(x, y, z))
+                && std::fabs(z - target->GetPositionZ()) <= 3.0f && picker.Sees(target, x, y, z) && !picker.InTeleportTrigger(x, y, z)
+                && (!_meleeGateFailedSet || _meleeGateFailed.GetExactDist(x, y, z) > BOT_MELEE_GATE_FAILED_YD))
             {
                 ++tested;
                 Creature* n = nullptr;
                 float m = 0.0f;
-                if (sBotDungeonMgr->MemberSpotClear(me, x, y, z, n, m))
+                if (sBotDungeonMgr->MemberSpotClear(me, x, y, z, n, m) && MeleeGateReaches(me, x, y, z))
                 {
                     px = x, py = y, pz = z, pickMargin = m, pickNearest = n, offDeg = float(k) * 30.0f;
                     found = true;
@@ -5694,7 +5733,7 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
                         break;
                     Creature* n = nullptr;
                     float m = 0.0f;
-                    if (sBotDungeonMgr->MemberSpotClear(me, x, y, z, n, m))
+                    if (sBotDungeonMgr->MemberSpotClear(me, x, y, z, n, m) && MeleeGateReaches(me, x, y, z))
                     {
                         px = x, py = y, pz = z, pickMargin = m, pickNearest = n;
                         stepped = true;
