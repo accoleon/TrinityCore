@@ -3992,9 +3992,11 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
         if (eraSkipped && !matchedClassLevel)
             why = "every offline pool member that fits the class, faction and level is held out by the Chromie Time era gate (its timeline does not cover the dungeon's expansion and cannot be moved)";
         else
-        why = matchedClassLevel
-            ? "every offline pool member the fill could use has already been tried for this wait"
-            : "no offline pool member can fill it (class and rotation, faction, level, or Chromie Time era gate)";
+        {
+            why = matchedClassLevel
+                ? "every offline pool member the fill could use has already been tried for this wait"
+                : "no offline pool member can fill it (class and rotation, faction, level, or Chromie Time era gate)";
+        }
         return false;
     }
 
