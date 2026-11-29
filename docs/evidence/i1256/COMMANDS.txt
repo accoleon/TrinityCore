@@ -17,7 +17,18 @@ python3 -I docs/evidence/i1256/baron.py <run1 window> 1795910546704             
 python3 -I docs/evidence/i1179-run3/cohesion.py <run1 window> 12 2000 1795910546704   # cohesion-run1.txt
 python3 -I docs/evidence/i1179-run3/stall.py <run1 window> 1795910546704              # stall-run1.txt
 
-## run 2 (7e512fab49bd): fresh bots, same staging (Carlin..Miccah, guids 118-142)
+python3 -I docs/evidence/i1256/gatestall.py <run1 window> 1795910546704 docs/evidence/i1256/stall-run1.txt   # gatestall-run1.txt
+# then: commit 2c96fed182 (a spot only where the navmesh path reaches it; a walk ending short of it gives it up)
+# a run on 7e512fab49bd with bots Carlin..Miccah (guids 118-142, boot run_id 5, t0 1795913142008) was stopped at +5 min by
+# the 2c96fed182 deploy: not evidence.
+
+## run 2 (2c96fed182b3): fresh bots Jeremiah..Kenton (guids 143-167), same staging
 # x25 create/level/chromietime/goal/resume as above
-./stack.sh party slice-i1256 Carlin,...,Miccah --no-wait
-./dev-loop.sh --stack slice-i1256 --sql                                       # boot run_id 5, t0 1795913142008
+./stack.sh party slice-i1256 Jeremiah,...,Kenton --no-wait
+./dev-loop.sh --stack slice-i1256 --force                                     # boot run_id 6, rev. 2c96fed182b3, t0 1795913445452; parties 0B-0F entered at +2.9 s
+# same window / baron / cohesion / stall / gatestall commands with t0 1795913445452 -> *-run2.txt
+
+## run 3 (2c96fed182b3): fresh bots Kalvin..Kaylan (guids 168-192), same staging
+# x25 create/level/chromietime/goal while run 2 played (the new bots stayed offline), resume after it
+./stack.sh party slice-i1256 Kalvin,...,Kaylan --no-wait
+./dev-loop.sh --stack slice-i1256 --sql                                       # boot run_id 7, rev. 2c96fed182b3, t0 1795915872321; parties 10-14
