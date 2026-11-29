@@ -1,0 +1,7 @@
+type .go creature id 241812
+sleep 3
+type /tar The Hoardmonger
+sleep 1
+type /startattack
+sleep 6
+shot hm

@@ -1,0 +1,7 @@
+type .go creature id 246404
+sleep 3
+type /tar Nalorakk
+sleep 1
+type .die
+sleep 4
+shot die3
