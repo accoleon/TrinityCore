@@ -1,0 +1,20 @@
+# Item 1257 - commands, from the repo root, in order. Slice slice-i1257 (branch slice/slice-i1257).
+./stack.sh new slice-i1257 --bots 25 --no-wait
+## trace (pre-fix binary 54424f0a59)
+tools/observe/observe slice-i1257 console '.bots place Halsey 33 -258.32 2153.23 92.55'      # Agdem (level 7) refused TRANSFER_ABORT_DIFFICULTY; Halsey level 11
+tools/observe/observe slice-i1257 console '.bots walkcheck Halsey -258.32 2153.23 92.55 -259.01 2149.16 92.47 trace'   # walkcheck-traces.txt event 2367: fall detail 2.85
+tools/observe/observe slice-i1257 console '.bots walkprobe Halsey <x> <y> <z>'               # x5 heights per sample -> walkprobe-courtyard-stairs.txt (map 33 rows only; the bot left the map once mid-batch)
+## fix 7058defa20, ./dev-loop.sh --stack slice-i1257 --force (rev ok 7058defa2009)
+tools/observe/observe slice-i1257 console '.bots walkcheck Halsey -258.32 2153.23 92.55 -259.01 2149.16 92.47 trace'   # event 14581: ok
+tools/observe/observe slice-i1257 console '.bots walkcheck Halsey -258.32 2153.23 92.55 -267.68 2148.54 95.85 trace'   # event 14609: knee_hit (the straight line crosses the banister; not the path)
+tools/observe/observe slice-i1257 console '.bots navpath Halsey -267.68 2148.54 95.85'       # type=1 points=5 via (-259.0,2149.2,93.2)
+tools/observe/observe slice-i1257 console '.bots moveto Halsey -267.68 2148.54 95.85 60 steer'   # staged-moveto-halsey.txt: arrived at (-262.76,2148.89,94.36), 0 walk_reject
+tools/observe/observe slice-i1257 console '.bots walkcheck Halsey -267.68 2148.54 95.85 -267.68 2156.54 95.85 trace'   # event 18075: fall detail 35.56 (real ledge, still refused)
+## organic run 1
+# slice bots.conf: Bot.Dungeon.QueueWithoutPlayer 0->1, Bot.Dungeon.DungeonId 0->8, Bot.Dungeon.PartiesPerDungeon 1->5
+tools/observe/observe slice-i1257 console "bots create random 1 <class id>"   # warrior 1 x5, priest 5 x5, rogue 4 x5, hunter 3 x5, warlock 9 x5 (Ashton..Johan)
+# character level <name> 18, bots chromietime <name> cata, bots goal <name> none, bots resume <name>  x25
+./stack.sh party slice-i1257 Ashton,...,Johan --no-wait
+./dev-loop.sh --stack slice-i1257 --sql    # restart for the conf; t0 1795920326340
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1257/logs/worldserver/bots-events.sqlite <window> 1795920326340
+python3 -I docs/evidence/i1257/runreport.py <window> 1795920326340 01,02,03,04,05   # run1-report.txt
