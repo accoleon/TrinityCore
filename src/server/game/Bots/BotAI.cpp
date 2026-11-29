@@ -6519,7 +6519,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 std::vector<BotHazard::EscapeSpot> least = BotHazard::ChooseLeastBadSpots(spread, currentScore, leastCandidates, &scores);
                 // The spot already picked stays while it is within LEAST_BAD_GAIN of the best one (no flapping between
                 // two near-equal spots).
-                if (!least.empty() && _hazardLeastBadSource == candidate->Source->GetGUID())
+                // Any hazard's pick counts: two overlapping Echoes take turns as the worst candidate.
+                if (!least.empty() && !_hazardLeastBadSource.IsEmpty() && getMSTimeDiff(_hazardLeastBadMs, getMSTime()) < 3000)
                 {
                     float const keptScore = BotHazard::ScoreSpotDepth(spread, _hazardLeastBadX, _hazardLeastBadY);
                     if (keptScore <= scores.front() + BotHazard::LEAST_BAD_GAIN && keptScore < currentScore - BotHazard::LEAST_BAD_GAIN)
@@ -6550,8 +6551,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
                     chosenKeepsPosture = false;
                     chosenHoldRelaxed = true;
                     _hazardHoldLimit = relaxed.HasVictim ? relaxed.HoldLimit : std::numeric_limits<float>::max();
-                    if (_hazardLeastBadSource != candidate->Source->GetGUID()
-                        || std::hypot(_hazardLeastBadX - x, _hazardLeastBadY - y) > 1.5f)
+                    bool const moved = std::hypot(_hazardLeastBadX - x, _hazardLeastBadY - y) > 1.5f;
+                    _hazardLeastBadMs = getMSTime();
+                    if (moved || _hazardLeastBadSource.IsEmpty())
                     {
                         _hazardLeastBadSource = candidate->Source->GetGUID();
                         _hazardLeastBadX = x;

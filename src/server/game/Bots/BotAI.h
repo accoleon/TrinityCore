@@ -1136,6 +1136,7 @@ private:
     ObjectGuid _hazardLeastBadSource;                       // item 1266: the least_bad line's last pick
     float _hazardLeastBadX = 0.0f;
     float _hazardLeastBadY = 0.0f;
+    uint32 _hazardLeastBadMs = 0;
     bool _blockWaiting = false;                             // item 1266: at a charge-block wait spot (block_wait)
     float _blockWaitX = 0.0f;
     float _blockWaitY = 0.0f;
