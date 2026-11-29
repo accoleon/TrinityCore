@@ -283,8 +283,13 @@ private:
         uint32 Short = 0;             ///< walks that ended (or were refused) short of it without moving the bot
         bool Arrived = false;
         void const* Move = nullptr;   ///< the point move the walk installed (compared by identity)
+        uint32 Paths = 0;             ///< reach pathfinds the pick that took it ran
+        uint32 NextReachMs = 0;       ///< item 1258: the held stop's next reach re-test
+        float ReachZ = 0.0f;          ///< the follower's z at the last reach test
     };
     FollowStop _stop;
+    /// Item 1258: when the follower's path to the anchor was first seen cut (no stop passed, out of combat); 0 = not cut.
+    uint32 _stopCutSinceMs = 0;
     /// Stops dropped as unreached in a row (the unstick after `BOT_STOP_UNREACHED_PICKS`), re-plans since the last arrival
     /// and the reason the last held stop failed; the last `none` row.
     uint32 _stopUnreached = 0;
@@ -306,6 +311,10 @@ private:
     /// Why a stop at (x, y, z) fails for \a anchor ("band", "z", "ray", "sight", "aggro"), nullptr when it passes.
     /// \a hi is the band's far edge.
     char const* StopFails(Player* anchor, float x, float y, float z, float hi);
+    /// Item 1258: a PathGenerator path from the follower reaches (x, y, z): its type has neither PATHFIND_NOPATH nor
+    /// PATHFIND_INCOMPLETE and its end lies within BOT_STOP_REACH_YD (3D). A point the follower stands on is reached
+    /// without a pathfind; `paths` counts the pathfinds run.
+    bool StopReached(float x, float y, float z, uint32& paths);
     void PickFollowStop(Player* anchor, uint32 now, bool fresh);
     void WalkToStop(Player* anchor, uint32 now);
     void StopUnstick(Player* anchor, uint32 now, char const* why);
