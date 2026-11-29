@@ -1,0 +1,68 @@
+## walk_check event id 2367
+{"kind": "trace", "map": 33, "grids_loaded": true, "probes": 27, "rays": 28, "max_below": 2.4459075927734375, "max_above": 0, "hit_x": 0, "hit_y": 0, "hit_z": 0, "hit_go": false, "slides": 2, "reason": "fall", "validated": true, "from_x": -258.32000732421875, "from_y": 2153.22998046875, "from_z": 92.55000305175781, "to_x": -259.010009765625, "to_y": 2149.159912109375, "to_z": 92.47000122070312, "segment": 1, "at_x": -258.8214416503906, "at_y": 2150.272216796875, "ground_z": 92.0982666015625, "line_z": 92.49186706542969, "detail": 2.8491973876953125, "steps": 6, "walk_us": 76.715}
+head mounted=0 collision=2.031 head_ray=1.881
+step s=0.50 seg=1 (-258.40,2152.74) walker=92.56 probe_top=94.16 g=93.07 line=92.54 clear_walker=8.00 clear_g=8.00
+step s=1.00 seg=1 (-258.49,2152.24) walker=93.07 probe_top=93.57 g=93.59 line=92.53 clear_walker=8.00 clear_g=8.00
+step s=1.50 seg=1 (-258.57,2151.75) walker=93.59 probe_top=94.09 g=94.46 line=92.52 clear_walker=8.00 clear_g=8.00
+step s=2.00 seg=1 (-258.65,2151.26) walker=94.46 probe_top=94.96 g=91.48 line=92.51 clear_walker=8.00 clear_g=8.00
+step s=2.00 seg=1 (-258.16,2151.17) walker=94.46 probe_top=94.96 g=91.46 line=92.51 clear_walker=8.00 clear_g=8.00
+step s=2.00 seg=1 (-259.15,2151.34) walker=94.46 probe_top=94.96 g=94.03 line=92.51 clear_walker=8.00 clear_g=8.00
+slide fall -> (-259.15,2151.34) g=94.03
+step s=2.50 seg=1 (-258.74,2150.77) walker=94.03 probe_top=94.53 g=91.81 line=92.50 clear_walker=8.00 clear_g=8.00
+step s=2.50 seg=1 (-258.24,2150.68) walker=94.03 probe_top=94.53 g=91.78 line=92.50 clear_walker=8.00 clear_g=8.00
+step s=2.50 seg=1 (-259.23,2150.85) walker=94.03 probe_top=94.53 g=94.95 line=92.50 clear_walker=8.00 clear_g=8.00
+slide step_up -> (-259.23,2150.85) g=94.95
+step s=3.00 seg=1 (-258.82,2150.27) walker=94.95 probe_top=95.45 g=92.10 line=92.49 clear_walker=8.00 clear_g=8.00
+step s=3.00 seg=1 (-258.33,2150.19) walker=94.95 probe_top=95.45 g=92.05 line=92.49 clear_walker=8.00 clear_g=8.00
+step s=3.00 seg=1 (-259.31,2150.36) walker=94.95 probe_top=95.45 g=92.52 line=92.49 clear_walker=8.00 clear_g=8.00
+step s=3.00 seg=1 (-257.84,2150.10) walker=94.95 probe_top=95.45 g=91.99 line=92.49 clear_walker=8.00 clear_g=8.00
+step s=3.00 seg=1 (-259.81,2150.44) walker=94.95 probe_top=95.45 g=93.14 line=92.49 clear_walker=8.00 clear_g=8.00
+FAIL fall seg=1 at=(-258.82,2150.27) ground=92.10 line=92.49 detail=2.85
+
+## walk_check event id 14581
+{"kind": "trace", "map": 33, "grids_loaded": true, "probes": 15, "rays": 22, "max_below": 1.9374237060546875, "max_above": 1.0548934936523438, "hit_x": 0, "hit_y": 0, "hit_z": 0, "hit_go": false, "slides": 1, "reason": "ok", "validated": true, "from_x": -258.32000732421875, "from_y": 2153.22998046875, "from_z": 92.55000305175781, "to_x": -259.010009765625, "to_y": 2149.159912109375, "to_z": 92.47000122070312, "segment": 0, "at_x": 0, "at_y": 0, "ground_z": 0, "line_z": 0, "detail": 0, "steps": 9, "walk_us": 68.71}
+head mounted=0 collision=2.031 head_ray=1.881
+step s=0.50 seg=1 (-258.40,2152.74) walker=92.56 probe_top=94.16 g=93.07 line=92.54 clear_walker=8.00 clear_g=8.00
+step s=1.00 seg=1 (-258.49,2152.24) walker=93.07 probe_top=93.57 g=93.59 line=92.53 clear_walker=8.00 clear_g=8.00
+step s=1.50 seg=1 (-258.57,2151.75) walker=93.59 probe_top=94.09 g=94.46 line=92.52 clear_walker=8.00 clear_g=8.00
+step s=2.00 seg=1 (-258.65,2151.26) walker=94.46 probe_top=94.96 g=91.48 line=92.51 clear_walker=8.00 clear_g=8.00
+step s=2.00 seg=1 (-258.16,2151.17) walker=94.46 probe_top=94.96 g=91.46 line=92.51 clear_walker=8.00 clear_g=8.00
+slide head_hit -> (-258.16,2151.17) g=91.46
+step s=2.50 seg=1 (-258.74,2150.77) walker=91.46 probe_top=93.05 g=91.81 line=92.50 clear_walker=8.00 clear_g=8.00
+step s=3.00 seg=1 (-258.82,2150.27) walker=91.81 probe_top=93.40 g=92.10 line=92.49 clear_walker=8.00 clear_g=8.00
+step s=3.50 seg=1 (-258.91,2149.78) walker=92.10 probe_top=93.69 g=92.26 line=92.48 clear_walker=8.00 clear_g=8.00
+step s=4.00 seg=1 (-258.99,2149.29) walker=92.26 probe_top=93.85 g=92.43 line=92.47 clear_walker=8.00 clear_g=8.00
+step s=4.13 seg=1 (-259.01,2149.16) walker=92.43 probe_top=93.58 g=92.47 line=92.47 clear_walker=8.00 clear_g=8.00
+
+## walk_check event id 18075
+{"kind": "trace", "map": 33, "grids_loaded": true, "probes": 27, "rays": 46, "max_below": 1.4539947509765625, "max_above": 1.4050216674804688, "hit_x": 0, "hit_y": 0, "hit_z": 0, "hit_go": false, "slides": 2, "reason": "fall", "validated": true, "from_x": -267.67999267578125, "from_y": 2148.5400390625, "from_z": 95.8499984741211, "to_x": -267.67999267578125, "to_y": 2156.5400390625, "to_z": 95.8499984741211, "segment": 1, "at_x": -267.67999267578125, "at_y": 2156.5400390625, "ground_z": 58.8851318359375, "line_z": 95.8499984741211, "detail": 35.559844970703125, "steps": 16, "walk_us": 106.261}
+head mounted=0 collision=2.031 head_ray=1.881
+step s=0.50 seg=1 (-267.68,2149.04) walker=95.85 probe_top=97.45 g=95.84 line=95.85 clear_walker=7.09 clear_g=8.00
+step s=1.00 seg=1 (-267.68,2149.54) walker=95.84 probe_top=97.44 g=95.83 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=1.50 seg=1 (-267.68,2150.04) walker=95.83 probe_top=97.42 g=95.82 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=2.00 seg=1 (-267.68,2150.54) walker=95.82 probe_top=97.41 g=95.80 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=2.50 seg=1 (-267.68,2151.04) walker=95.80 probe_top=97.40 g=95.79 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=3.00 seg=1 (-267.68,2151.54) walker=95.79 probe_top=97.39 g=95.78 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=3.50 seg=1 (-267.68,2152.04) walker=95.78 probe_top=97.37 g=95.77 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=4.00 seg=1 (-267.68,2152.54) walker=95.77 probe_top=97.36 g=95.75 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=4.50 seg=1 (-267.68,2153.04) walker=95.75 probe_top=97.35 g=95.74 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=5.00 seg=1 (-267.68,2153.54) walker=95.74 probe_top=97.34 g=95.73 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=5.50 seg=1 (-267.68,2154.04) walker=95.73 probe_top=97.32 g=95.72 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=6.00 seg=1 (-267.68,2154.54) walker=95.72 probe_top=97.31 g=55.74 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=6.00 seg=1 (-268.18,2154.54) walker=95.72 probe_top=97.31 g=96.73 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=6.00 seg=1 (-267.18,2154.54) walker=95.72 probe_top=97.31 g=56.39 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=6.00 seg=1 (-268.68,2154.54) walker=95.72 probe_top=97.31 g=95.22 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=6.00 seg=1 (-266.68,2154.54) walker=95.72 probe_top=97.31 g=96.89 line=95.85 clear_walker=8.00 clear_g=8.00
+slide step_up -> (-266.68,2154.54) g=96.89
+step s=6.50 seg=1 (-267.68,2155.04) walker=96.89 probe_top=97.39 g=97.30 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=7.00 seg=1 (-267.68,2155.54) walker=97.30 probe_top=97.80 g=95.26 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=7.50 seg=1 (-267.68,2156.04) walker=95.26 probe_top=96.85 g=58.03 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=7.50 seg=1 (-268.18,2156.04) walker=95.26 probe_top=96.85 g=94.44 line=95.85 clear_walker=8.00 clear_g=8.00
+slide fall -> (-268.18,2156.04) g=94.44
+step s=8.00 seg=1 (-267.68,2156.54) walker=94.44 probe_top=96.04 g=58.89 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=8.00 seg=1 (-268.18,2156.54) walker=94.44 probe_top=96.04 g=58.03 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=8.00 seg=1 (-267.18,2156.54) walker=94.44 probe_top=96.04 g=59.74 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=8.00 seg=1 (-268.68,2156.54) walker=94.44 probe_top=96.04 g=57.06 line=95.85 clear_walker=8.00 clear_g=8.00
+step s=8.00 seg=1 (-266.68,2156.54) walker=94.44 probe_top=96.04 g=60.60 line=95.85 clear_walker=8.00 clear_g=8.00
+FAIL fall seg=1 at=(-267.68,2156.54) ground=58.89 line=95.85 detail=35.56
+
