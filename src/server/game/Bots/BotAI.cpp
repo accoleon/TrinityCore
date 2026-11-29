@@ -1602,12 +1602,16 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     // it there).
     // Item 1258: the follower's own path to the anchor is cut when it is incomplete (or none) or ends on another floor
     // than the anchor's: a follower that stands below the anchor's floor neither keeps its spot nor walks at the anchor.
+    // A path Detour cut to its first MAX_PATH_LENGTH polygons (a long way round: a member walking back from the entrance
+    // after a revive) or that a closed door cut is no floor cut: that walk goes on as before.
     PathGenerator anchorPath(me);
     anchorPath.CalculatePath(ax, ay, az, false);
     ++paths;
     G3D::Vector3 const anchorEnd = anchorPath.GetActualEndPosition();
-    bool const cut = (anchorPath.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
-        || std::fabs(anchorEnd.z - az) > BOT_STOP_Z_YD;
+    bool const anchorLong = anchorPath.GetPolyLength() >= MAX_PATH_LENGTH;
+    bool const anchorDoor = anchorPath.GetDoorCut().Cut;
+    bool const cut = !anchorLong && !anchorDoor && ((anchorPath.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
+        || std::fabs(anchorEnd.z - az) > BOT_STOP_Z_YD);
     bool const keep = !cut && std::hypot(mx - ax, my - ay) <= followDistance + BOT_STOP_KEEP_FAR_YD
         && BotEyesMeet(map, phase, mx, my, mz + me->GetCollisionHeight(), anchor)
         && sBotDungeonMgr->MemberMoveAllowed(me, mx, my, mz, "follow", 0.0f, false);
@@ -1625,7 +1629,8 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         ev.Str("phase", "none").Str("anchor", anchor->GetName()).Real("anchor_yd", me->GetExactDist2d(anchor))
             .UInt("tested", tested).UInt("paths", paths).UInt("trail", uint32(line.size())).Str("fails", why)
             .Bool("to_anchor", far && !cut).Bool("kept", keep).Bool("fresh", fresh).Bool("cut", cut)
-            .UInt("anchor_path_type", uint32(anchorPath.GetPathType())).Real("anchor_path_end_z", anchorEnd.z).Emit();
+            .UInt("anchor_path_type", uint32(anchorPath.GetPathType())).Real("anchor_path_end_z", anchorEnd.z)
+            .UInt("anchor_path_polys", anchorPath.GetPolyLength()).Bool("anchor_path_door", anchorDoor).Emit();
     }
     if (keep)
     {
@@ -1655,7 +1660,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         ev.Str("anchor", anchor->GetName()).Real("anchor_yd", std::sqrt((fx - ax) * (fx - ax) + (fy - ay) * (fy - ay) + (fz - az) * (fz - az)))
             .Str("why", "cut").Str("mode", "teleport").Bool("teleported", ok)
             .Real("from_x", fx).Real("from_y", fy).Real("from_z", fz)
-            .UInt("anchor_path_type", uint32(anchorPath.GetPathType()))
+            .UInt("anchor_path_type", uint32(anchorPath.GetPathType())).UInt("anchor_path_polys", anchorPath.GetPolyLength())
             .Real("anchor_path_end_x", anchorEnd.x).Real("anchor_path_end_y", anchorEnd.y).Real("anchor_path_end_z", anchorEnd.z)
             .Real("anchor_x", ax).Real("anchor_y", ay).Real("anchor_z", az).Emit();
         _stopUnreached = 0;
