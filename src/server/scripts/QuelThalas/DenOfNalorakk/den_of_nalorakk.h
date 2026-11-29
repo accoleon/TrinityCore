@@ -44,7 +44,8 @@ enum DenOfNalorakkDataTypes
     DATA_CAVE_DOOR,                // ObjectData: Cave Door 570512
     DATA_ZULJARRA_ARENA,           // ObjectData: Zul'jarra in Nalorakk's arena
     DATA_NANEA_WING,               // ObjectData: Loa Speaker Nanea at the wing pyre
-    DATA_NANEA_ARENA               // ObjectData: Loa Speaker Nanea in Nalorakk's arena
+    DATA_NANEA_ARENA,              // ObjectData: Loa Speaker Nanea in Nalorakk's arena
+    DATA_PYRE_CLICKED              // SetData: a player clicked the hub Ethereal Pyre
 };
 
 enum NalorakkTrialState : uint32
@@ -89,6 +90,8 @@ enum DenOfNalorakkGameObjectIds
 enum DenOfNalorakkMisc
 {
     WORLD_STATE_OFFERINGS_ACQUIRED = 28803, // UiWidgetStringSource "Offerings Acquired: %28803w/6"
+    WORLD_STATE_HOARDMONGER_ENGAGED = 28802, // hides the Offerings Acquired widget (WorldStateExpression 47663: 28802 == 0 && 29058 != 0)
+    WORLD_STATE_OFFERINGS_SHOWN     = 29058,
     OFFERINGS_REQUIRED             = 6,
 
     // Conversation templates (private ids: retail's conversation ids are not known); the first line of each is the
