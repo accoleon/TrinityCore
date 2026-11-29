@@ -290,6 +290,8 @@ private:
     FollowStop _stop;
     /// Item 1258: when the follower's path to the anchor was first seen cut (no stop passed, out of combat); 0 = not cut.
     uint32 _stopCutSinceMs = 0;
+    /// Item 1258: the picks the current cut hold ran (one per BOT_STOP_TEST_MS), on the teleport row.
+    uint32 _stopCutPicks = 0;
     /// Stops dropped as unreached in a row (the unstick after `BOT_STOP_UNREACHED_PICKS`), re-plans since the last arrival
     /// and the reason the last held stop failed; the last `none` row.
     uint32 _stopUnreached = 0;
