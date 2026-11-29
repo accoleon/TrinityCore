@@ -3892,6 +3892,29 @@ uint8 BotLfgMgr::GenerationClassFor(uint8 role, std::map<uint8, uint32> const& c
     return best;
 }
 
+/// Item 1273: can an offline pool member be seated for \a dungeonId given the timeline it logs in with?
+/// Predicted record: its saved one, else the policy's at level 10..80. Same rule as `EraRecordToQueue`.
+static bool EraReachable(BotPoolIdleMember const& member, uint32 dungeonId, bool policyRecordExists)
+{
+    Optional<uint8> const expansion = sLFGMgr->GetLFGDungeonExpansion(dungeonId);
+    if (!expansion)
+        return true;
+
+    uint32 const policy = uint32(sBotMgr->GetChromieTimePolicyExpansion());
+    uint32 record = member.ChromieTimeExpansionId;
+    if (!record && policy && member.Level >= Player::ChromieTimeMinLevel && member.Level < Player::ChromieTimeDeactivationLevel)
+        record = policy;
+    if (!record)
+        return true;
+
+    UIChromieTimeExpansionInfoEntry const* info = sUIChromieTimeExpansionInfoStore.LookupEntry(record);
+    uint32 const mask = info ? uint32(info->ExpansionMask) : 0;
+    if (!mask || (mask & (1u << *expansion)))
+        return true;
+
+    return record == policy && policyRecordExists;
+}
+
 bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> const& idle,
     std::map<uint8, uint32> const& census, TeamId team, Player const* human, uint32 dungeonId,
     std::set<ObjectGuid> const& tried, uint32 now, BotLfgFillPlan::Woken& out, std::string& why) const
@@ -3903,6 +3926,7 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
     }
 
     bool matchedClassLevel = false;
+    bool eraSkipped = false;
     uint32 bestCount = 0;
     bool bestSpecMatch = false;
     for (BotPoolIdleMember const& member : idle)
@@ -3933,6 +3957,15 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
             human->GetLevel(), dungeonId, levelWhy))
             continue;
 
+        // Item 1273: the era gate. The member logs in with its saved timeline, or the policy's, and a
+        // timeline that does not cover the dungeon's expansion locks it out of the finder; a member the
+        // era could not move (`EraRecordToQueue`) is never woken.
+        if (!EraReachable(member, dungeonId, RecordCoveringExpansion(sLFGMgr->GetLFGDungeonExpansion(dungeonId).value_or(0)) != 0))
+        {
+            eraSkipped = true;
+            continue;
+        }
+
         matchedClassLevel = true;
 
         // The spec match first (roadmap item 856, the rule every picker shares): a
@@ -3956,9 +3989,12 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
 
     if (out.Guid.IsEmpty())
     {
+        if (eraSkipped && !matchedClassLevel)
+            why = "every offline pool member that fits the class, faction and level is held out by the Chromie Time era gate (its timeline does not cover the dungeon's expansion and cannot be moved)";
+        else
         why = matchedClassLevel
             ? "every offline pool member the fill could use has already been tried for this wait"
-            : "no offline pool member can fill it (class and rotation, faction, or level)";
+            : "no offline pool member can fill it (class and rotation, faction, level, or Chromie Time era gate)";
         return false;
     }
 

@@ -218,6 +218,7 @@ void BotPoolMgr::LoadRoster()
             entry.Enabled = fields[2].GetUInt8() != 0;
             entry.Staged = fields[3].GetUInt8() != 0;
             entry.PrimarySpecialization = fields[4].GetUInt32();
+            entry.ChromieTimeExpansionId = fields[5].GetUInt32();
 
             _roster[entry.Guid] = entry;
         } while (result->NextRow());
@@ -810,13 +811,21 @@ void BotPoolMgr::MarkBotLogin(ObjectGuid guid)
     CharacterDatabase.Execute(stmt);
 }
 
-void BotPoolMgr::MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization)
+void BotPoolMgr::SetRosterChromieTime(ObjectGuid guid, uint32 chromieTimeExpansionId)
+{
+    auto itr = _roster.find(guid);
+    if (itr != _roster.end())
+        itr->second.ChromieTimeExpansionId = chromieTimeExpansionId;
+}
+
+void BotPoolMgr::MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, uint32 chromieTimeExpansionId)
 {
     auto itr = _roster.find(guid);
     if (itr == _roster.end())
         return;
 
     itr->second.PrimarySpecialization = primarySpecialization;
+    itr->second.ChromieTimeExpansionId = chromieTimeExpansionId;
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_ROSTER_LOGOUT);
     stmt->setUInt64(0, guid.GetCounter());
@@ -917,7 +926,7 @@ std::vector<BotPoolIdleMember> BotPoolMgr::IdleMembers() const
         if (!cached || cached->IsDeleted)
             continue;
 
-        members.push_back(BotPoolIdleMember{ guid, cached->Name, cached->Class, cached->Race, cached->Level, entry.PrimarySpecialization });
+        members.push_back(BotPoolIdleMember{ guid, cached->Name, cached->Class, cached->Race, cached->Level, entry.PrimarySpecialization, entry.ChromieTimeExpansionId });
     }
 
     return members;

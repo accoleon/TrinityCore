@@ -42,6 +42,10 @@ struct BotRosterEntry
     /// and refreshed at the bot's logout, so the offline pool reuse can prefer a
     /// member whose spec already fills a role without a query per fill sweep.
     uint32 PrimarySpecialization = 0;
+    /// Item 1273: the saved `characters.chromieTimeExpansionId` (UIChromieTimeExpansionInfo record), read with
+    /// the roster and refreshed at logout and by an offline `.bots chromietime`, so the offline reuse can
+    /// predict the era the member logs in with.
+    uint32 ChromieTimeExpansionId = 0;
 };
 
 /// Alliance race/class coverage of the roster (`Bot.AutoLogin.CoverCombinations`).
@@ -77,6 +81,8 @@ struct BotPoolIdleMember
     uint8 Level = 0;
     /// The saved primary specialization (`BotRosterEntry::PrimarySpecialization`).
     uint32 PrimarySpecialization = 0;
+    /// The saved Chromie Time record (`BotRosterEntry::ChromieTimeExpansionId`), 0 = none.
+    uint32 ChromieTimeExpansionId = 0;
 };
 
 /// Persisted bot roster + auto-login pool (roadmap items 5/6).
@@ -192,7 +198,9 @@ public:
     void MarkBotLogin(ObjectGuid guid);
     /// `primarySpecialization` is the bot's spec at the logout, kept for the offline
     /// pool reuse (item 856).
-    void MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization);
+    void MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, uint32 chromieTimeExpansionId);
+    /// Item 1273: refresh a roster member's saved Chromie Time record after an offline write.
+    void SetRosterChromieTime(ObjectGuid guid, uint32 chromieTimeExpansionId);
     /// Item 1209: the Pool entry of BotMgr::LogoutBot's teardown list counts 0 teardown-tagged members; \a kept
     /// receives how many kept-tagged ones hold \a guid (`_roster`, `_logins`, `_held`). World thread.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
