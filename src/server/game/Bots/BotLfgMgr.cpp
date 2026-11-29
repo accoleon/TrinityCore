@@ -3571,6 +3571,18 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
             }
         }
 
+        // No online candidate can queue any of the set (every bot is level- or era-locked,
+        // or none is online): the wait still has a dungeon - the lowest resolved one the
+        // finder knows - so the eligible loop below records each bot's lock and the
+        // generation plan wakes or creates bots for the roles at the human's level.
+        if (!target)
+            for (uint32 dungeonId : plan.ResolvedDungeons)
+                if (sLFGMgr->GetLFGDungeonEntry(dungeonId))
+                {
+                    target = dungeonId;
+                    break;
+                }
+
         if (!target)
         {
             plan.Reason = Trinity::StringFormat("no bot can queue any of the {} dungeons this wait resolved to "
