@@ -386,8 +386,12 @@ struct boss_nalorakk_loa_of_war : public BossAI
             return;
 
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: evades ({} Echoes despawn)", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(summons.size()));
-        EndFury();
+        EndFury("evade");
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
+        // The Echoes are manual-despawn summons: Nalorakk's despawn below leaves them, and the respawned Nalorakk's
+        // Reset clears only its own (empty) summon list, so a wipe left them standing for the next pull (round 1:
+        // instances 1 and 4 pulled the leftover Echoes as trash and wedged in false combat).
+        summons.DespawnAll();
         _EnterEvadeMode();
         _DespawnAtEvade();
     }
