@@ -7663,12 +7663,40 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
                 BOT_DUNGEON_PARTY_SPREAD_YD);
     }
 
+    // Item 1259: the fight opened with the tank away from its spot - it walked the opener in (no ranged pull) and
+    // the pack first turned on the party there, with the party walked in behind it. A walk back now turns the
+    // tank's back on the pack for the whole wait while the members it does not hold kill whoever they hit
+    // (Shadowfang Keep's horse pack: the spot 35 yd back and a ramp away in the courtyard, 8 s walking to the ramp,
+    // ~0 threat on the Shadow Chargers, a death or more a run). When the tank's own point is as clear of un-engaged
+    // aggro radii as a picked spot, the spot is given up for this pull: the tank fights where the fight is, and the
+    // unsafe-target hold below still refuses a chase into an aggro radius.
+    if (run.HoldSpotSet && !run.Pack.empty() && opened && !run.HoldOpenedMs)
+    {
+        run.HoldOpenedMs = now ? now : 1;
+        float const fromSpot = tank->GetExactDist(run.HoldX, run.HoldY, run.HoldZ);
+        if (fromSpot > BOT_DUNGEON_HOLD_SPOT_REACH_YD)
+        {
+            Creature* hereNearest = nullptr;
+            float hereMargin = 0.0f;
+            bool const hereClear = ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(),
+                tank->GetPositionZ(), hereNearest, hereMargin, 0.0f, /*roamFar=*/true, BOT_DUNGEON_PARTY_SPREAD_YD);
+            BotEvent row = RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId);
+            row.Str("result", hereClear ? "dropped" : "kept_far").UInt("pull_n", run.Pulls)
+                .Real("spot_x", run.HoldX).Real("spot_y", run.HoldY).Real("spot_yd", fromSpot)
+                .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Bool("in_reach", inReach);
+            if (hereNearest)
+                row.UInt("nearest_entry", hereNearest->GetEntry()).Str("nearest_name", hereNearest->GetName())
+                    .UInt("nearest_spawn", uint32(hereNearest->GetSpawnId()))
+                    .Real("nearest_yd", hereNearest->GetExactDist2d(tank)).Real("margin_yd", hereMargin);
+            row.Emit();
+            if (hereClear)
+                run.HoldSpotSet = false;
+        }
+    }
+
     bool hold = false;
     if (run.HoldSpotSet && !run.Pack.empty() && opened)
     {
-        if (!run.HoldOpenedMs)
-            run.HoldOpenedMs = now ? now : 1;
-
         bool const targetAtSpot = target->GetExactDist2d(run.HoldX, run.HoldY) <= BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach();
         bool const waiting = getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS;
         hold = !targetAtSpot && (waiting || !safeTarget);
