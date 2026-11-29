@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Item 1266 run 3: per-instance Nalorakk tally from a Server.log window (scripts.nalorakk lines).
 
-    run3-tally.py Server.log [--radius 8] [--since-ms T] [--until-ms T]
+    run3-tally.py Server.log [--radius 8] [--since-ms T] [--until-ms T] [--max-instance N]
 
 Per instance: fights (engage lines), defeats, evades; Fury of the War God starts and the spacing between them (the
 script's "N ms after the last Fury ended" and start-to-start), Mauls per Fury (Mauls since the previous Fury start),
@@ -15,6 +15,8 @@ path = sys.argv[1]
 radius = float(sys.argv[sys.argv.index('--radius') + 1]) if '--radius' in sys.argv else 8.0
 since = int(sys.argv[sys.argv.index('--since-ms') + 1]) if '--since-ms' in sys.argv else 0
 until = int(sys.argv[sys.argv.index('--until-ms') + 1]) if '--until-ms' in sys.argv else 1 << 62
+# --max-instance N: only instances 1..N (a finder's next round takes the higher ids)
+maxi = int(sys.argv[sys.argv.index('--max-instance') + 1]) if '--max-instance' in sys.argv else 1 << 30
 T = r'\[(\d+)\] i(\d+) '
 R = {
     'engage': re.compile(T + r'Nalorakk: engaged by'),
@@ -47,13 +49,14 @@ for line in open(path, errors='replace'):
     if 'Nalorakk' not in line:
         continue
     if m := re_defeat.search(line):
-        inst[m[1]]['defeated'] += 1
+        if int(m[1]) <= maxi:
+            inst[m[1]]['defeated'] += 1
         continue
     m = re_t.search(line)
     if not m:
         continue
     t = int(m[1])
-    if t < since or t > until:
+    if t < since or t > until or int(m[2]) > maxi:
         continue
     d = inst[m[2]]
     if d['first_t'] is None:

@@ -40,7 +40,20 @@ clean-state gate before each round, `acceptance.check` the acceptance.
   three members stacked on one least-bad spot; a mark bearer with no safe spot dropped in place 0.1 yd from another
   bearer (2 marks on one spot, both killed); 0 `block_wait` while 6 Echoes were prepared (every wait spot near
   Zul'jarra was outside the arena disc). Fixed in 9554f1897d and 3d9619b318.
-- round (banner 3d9619b318, 9 parties): see `round-*.txt`.
+- round 1 (banner 3d9619b318, 9 parties, instances 1-9): 5 of 8 engaged parties defeated Nalorakk; instances 1 and 4
+  wiped, then pulled the Echoes their wipe left standing (`Group.pull.pull` entry 247301 after the evade) and wedged in
+  `false_combat tank_no_fightable`; instance 5 wedged before the Sentinel (Fractured Shivercore 244759, not Nalorakk).
+  Reached Zul'jarra 2.15 per Fury, Spectral Slash 1.89 per member per fight-minute, expiries clear 120/124.
+  Fixed: 68add589fe (least-bad pick kept across sources), 8e143e0ba8 (an evade despawns the Echoes).
+- round 2 (banner 8e143e0ba8, the acceptance round, instances 1-9; 10+ are the finder's next round, excluded): 9 of 9
+  parties defeated Nalorakk, 11 fights, 2 wipes (instances 3 and 7) recovered on the next pull; 0 stood down.
+  Fury start-to-start 53-65 s (after the channel end 47.8-49.8 s), 2 Mauls per Fury in every cycle; channel 5-17 s;
+  activation gap median 502 ms; reached Zul'jarra 52 over 43 Furies (1.21 per Fury; run 2 round d 3.05); intercepts 222
+  of 310 sent (run 2: 398 of 638); Spectral Slash 1.36 per member per fight-minute (run 2: 1.22); mark expiries clear of
+  8 yd 177/188 (run 2: 233/339); 1242887 hits per member in the first 60 s at most 4 (run 2: up to 15); escape_too_far
+  204 (run 2: 1101), least_bad 4252. Instance 8 reached Nalorakk 57 min in (a member 490 yd behind,
+  `Group.lead.regroup gave_up`) and its tank fought alone for 11.6 min (every Maul marked 1 player) and won.
+  `round2-*.txt`.
 
 Tallies: `run3-tally.py <Server.log>`, `run3-events.py <sqlite> --since-ms A --until-ms B`, `b-summary.py` (raw files:
 `RAW-WINDOWS.md`).
