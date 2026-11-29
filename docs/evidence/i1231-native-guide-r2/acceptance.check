@@ -1,0 +1,4 @@
+db "SELECT source FROM bot_dungeon_guide WHERE instance_map=2825" == "native"
+db "SELECT COUNT(*) FROM bot_dungeon_guide WHERE instance_map=2825" == 1
+db "SELECT COUNT(*) FROM bot_guide_step WHERE id BETWEEN 1002825000 AND 1002825019 AND source='native'" == 20
+db "SELECT state FROM updates WHERE name='2026_11_28_04_characters_bot_dungeon_guide_native_den_of_nalorakk.sql'" == "RELEASED"
