@@ -321,8 +321,9 @@ private:
     /// aggro radius (kind `melee_chase`). Item 1256: what is gated is where the bot ends up, not one sampled point:
     /// the wanted point on \a wantRel (relative to the target's facing), the end of every chase spline the bot runs and
     /// the spot it stands on are tested; the first refusal puts the bot in the gate's own mode for this target (it walks
-    /// to a tested spot at melee reach, fixed in world space, nearest the wanted angle; with none it steps out of the
-    /// radius, or stands). One `Group.pull.melee_gate` row per refusal. True while that mode owns the tick's movement.
+    /// to a tested spot at melee reach that its navmesh path reaches, fixed in world space, nearest the wanted angle; with
+    /// none it steps out of the radius, or stands; a walk that ends short of the spot gives it up). One
+    /// `Group.pull.melee_gate` row per refusal. True while that mode owns the tick's movement.
     bool MeleeGateHolds(Unit* target, float wantRel);
     /// Item 1256: the gate's spot pick for \a target (`MeleeGateHolds`); \a why is the refusal that asked for it (empty: a
     /// routine re-pick, logged only when it ends in a step out or a stand). \a nearest / \a margin: the refusal's creature.
@@ -764,6 +765,11 @@ private:
     Position _meleeGateTargetAt;
     uint32 _meleeGatePickMs = 0;
     uint32 _meleeGateSplineId = 0;
+    /// Item 1256: since when the bot stands short of its spot (or out of melee reach of the target on it), and the spot
+    /// it gave up on that way (no candidate within `BOT_MELEE_GATE_FAILED_YD` of it is picked again for this target).
+    uint32 _meleeGateShortSinceMs = 0;
+    bool _meleeGateFailedSet = false;
+    Position _meleeGateFailed;
     /// Item 1179: the pet gate's next test (`BotDungeonMgr::OpenAllowed`, kind `pet`).
     uint32 _petGateNextMs = 0;
     /// Item 1219: when the follow was last re-issued for a follower standing far behind a still anchor.
