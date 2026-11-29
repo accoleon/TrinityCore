@@ -472,7 +472,15 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                             return Verdict::Stop;   // the rest is a swim
                         return refuse(Reason::NoGround, walkerZ, GROUND_SEARCH_YD);
                     }
-                    out.Fall += walkerZ - g;
+                    // A walker more than a step-up over the line stands on a surface the spline never touches (the foot of a
+                    // sloped banister or stair stringer the probes climbed while the line stays level beside or through it):
+                    // the bot moves along the line, so stepping off that surface is the walker returning to the line's own
+                    // floor. Its depth is measured from the line, and the climb's earlier drops are not added; a floor
+                    // deeper than FALL_TOLERATED_YD under the line is still a fall.
+                    if (walkerZ - lineZ > stepUp)
+                        out.Fall = std::max(0.0f, lineZ - g);
+                    else
+                        out.Fall += walkerZ - g;
                     if (out.Fall > FALL_TOLERATED_YD && !options.DeliberateDrop)
                     {
                         if (swimAt(jx, jy, g, lineZ))
