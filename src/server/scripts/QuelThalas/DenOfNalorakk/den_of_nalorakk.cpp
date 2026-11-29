@@ -204,9 +204,14 @@ struct npc_den_of_nalorakk_food_offering : public ScriptedAI
 
     void OnSpellClick(Unit* clicker, bool spellClickHandled) override
     {
+        // The cast's explicit unit target is dropped (its targets are destinations), so the urn remembers who clicked it:
+        // the cast's end finds the urn through the caster (spell_den_of_nalorakk_placing_offering).
+        _clickers.insert(clicker->GetGUID());
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} spellclicks urn {} (spawn {}), cast handled {}", clicker->GetName(),
             me->GetGUID().ToString(), me->GetSpawnId(), spellClickHandled ? 1 : 0);
     }
+
+    bool HasClicker(ObjectGuid guid) const { return _clickers.contains(guid); }
 
     void Place(Player* player)
     {
@@ -215,30 +220,52 @@ struct npc_den_of_nalorakk_food_offering : public ScriptedAI
 
         me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
         me->RemoveAurasDueToSpell(SPELL_FOOD_OFFERING_WAITING);
+        _clickers.clear();
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} places an offering in urn {} (spawn {})", player->GetName(), me->GetGUID().ToString(), me->GetSpawnId());
         if (InstanceScript* instance = me->GetInstanceScript())
             instance->SetGuidData(DATA_URN_PLACED, me->GetGUID());
     }
 
     void UpdateAI(uint32 /*diff*/) override { }
+
+private:
+    GuidSet _clickers;
 };
 
 // 1239490 - Placing Offering: the cast ends on the urn the player clicked.
 class spell_den_of_nalorakk_placing_offering : public SpellScript
 {
+    void HandleBeforeCast()
+    {
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} starts Placing Offering ({} ms)", GetCaster()->GetName(), GetSpell()->GetCastTime());
+    }
+
     void HandleAfterCast()
     {
         Player* player = GetCaster()->ToPlayer();
-        Unit* target = GetExplTargetUnit();
-        if (!player || !target || target->GetEntry() != NPC_FOOD_OFFERING || !target->ToCreature()->IsAIEnabled())
+        if (!player)
             return;
 
-        if (npc_den_of_nalorakk_food_offering* ai = dynamic_cast<npc_den_of_nalorakk_food_offering*>(target->ToCreature()->AI()))
-            ai->Place(player);
+        // The nearest urn this player clicked.
+        std::list<Creature*> urns;
+        player->GetCreatureListWithEntryInGrid(urns, NPC_FOOD_OFFERING, 12.0f);
+        urns.sort([player](Creature const* a, Creature const* b) { return player->GetExactDist(a) < player->GetExactDist(b); });
+        for (Creature* urn : urns)
+            if (urn->IsAIEnabled())
+                if (npc_den_of_nalorakk_food_offering* ai = dynamic_cast<npc_den_of_nalorakk_food_offering*>(urn->AI()))
+                    if (ai->HasClicker(player->GetGUID()) && urn->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+                    {
+                        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} finished Placing Offering on {}", player->GetName(), urn->GetGUID().ToString());
+                        ai->Place(player);
+                        return;
+                    }
+
+        TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: {} finished Placing Offering with no clicked urn near", player->GetName());
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_den_of_nalorakk_placing_offering::HandleBeforeCast);
         AfterCast += SpellCastFn(spell_den_of_nalorakk_placing_offering::HandleAfterCast);
     }
 };
