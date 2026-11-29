@@ -1133,6 +1133,17 @@ namespace
     constexpr float BOT_STOP_NEXT_TARGET_YD = 40.0f;
     /// A `none` pick row at most this often.
     constexpr uint32 BOT_STOP_NONE_RELOG_MS = 5000;
+    /// Item 1258: a stop is taken only when the follower's own path reaches it - the path's end lies within
+    /// BOT_STOP_REACH_YD of it (3D); a follower already this close stands on it. At most BOT_STOP_REACH_PATHS pathfinds
+    /// run per pick (the rest of the candidates count as `reach_cap`). A held stop's reach is re-tested every
+    /// BOT_STOP_REACH_TEST_MS, or as soon as the follower's z moved more than BOT_STOP_REACH_STEP_Z_YD (a drop, a jump).
+    constexpr float BOT_STOP_REACH_YD = 1.5f;
+    constexpr uint32 BOT_STOP_REACH_PATHS = 6;
+    constexpr uint32 BOT_STOP_REACH_TEST_MS = 2000;
+    constexpr float BOT_STOP_REACH_STEP_Z_YD = 1.5f;
+    /// Item 1258: a follower out of combat with no stop that passes and its path to the anchor cut (another floor) holds
+    /// this long, then is teleported to the anchor's position.
+    constexpr uint32 BOT_STOP_CUT_HOLD_MS = 10000;
 
     /// The point \a s yards back along the polyline \a line (the anchor first); false past its end.
     bool PointAlong(std::vector<std::array<float, 3>> const& line, float s, float& x, float& y, float& z)
@@ -1201,6 +1212,19 @@ void BotAI::NoteAnchorTrail(Player* anchor)
         _anchorTrail.pop_front();
 }
 
+bool BotAI::StopReached(float x, float y, float z, uint32& paths)
+{
+    if (me->GetExactDist(x, y, z) <= BOT_STOP_REACH_YD)
+        return true;
+    ++paths;
+    PathGenerator path(me);
+    path.CalculatePath(x, y, z, false);
+    if (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
+        return false;
+    G3D::Vector3 const& end = path.GetActualEndPosition();
+    return std::sqrt((end.x - x) * (end.x - x) + (end.y - y) * (end.y - y) + (end.z - z) * (end.z - z)) <= BOT_STOP_REACH_YD;
+}
+
 char const* BotAI::StopFails(Player* anchor, float x, float y, float z, float hi)
 {
     if (std::hypot(anchor->GetPositionX() - x, anchor->GetPositionY() - y) > hi)
@@ -1245,6 +1269,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
         EmitFollow("following", anchor, 0, 0, why);
         _stop = FollowStop();
         _stopReplans = 0;
+        _stopCutSinceMs = 0;
     }
     _stop.LastMs = now ? now : 1;
     NoteAnchorTrail(anchor);
@@ -1320,8 +1345,17 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     float const followDistance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
     if (_stop.Has)
     {
-        char const* const fail = StopFails(anchor, _stop.X, _stop.Y, _stop.Z, followDistance
+        char const* fail = StopFails(anchor, _stop.X, _stop.Y, _stop.Z, followDistance
             + (_stop.Tier >= 3 ? BOT_STOP_KEEP_FAR_YD : _stop.Tier >= 2 ? BOT_STOP_RELAXED_FAR_YD : BOT_STOP_FAR_YD));
+        // Item 1258: the follower's own path still reaches the held stop (a slower re-test, or at once after a z change).
+        if (!fail && (now >= _stop.NextReachMs || std::fabs(me->GetPositionZ() - _stop.ReachZ) > BOT_STOP_REACH_STEP_Z_YD))
+        {
+            uint32 paths = 0;
+            _stop.NextReachMs = now + BOT_STOP_REACH_TEST_MS;
+            _stop.ReachZ = me->GetPositionZ();
+            if (!StopReached(_stop.X, _stop.Y, _stop.Z, paths))
+                fail = "reach";
+        }
         if (!fail)
         {
             WalkToStop(anchor, now);
@@ -1378,8 +1412,24 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
 
     std::map<std::string, uint32> fails;
     uint32 tested = 0;
+    // Item 1258: the follower's own path reaches the candidate, the last and costliest test, at most
+    // BOT_STOP_REACH_PATHS pathfinds per pick.
+    uint32 paths = 0;
+    auto reaches = [&](float x, float y, float z) -> bool
+    {
+        if (paths >= BOT_STOP_REACH_PATHS && me->GetExactDist(x, y, z) > BOT_STOP_REACH_YD)
+        {
+            ++fails["reach_cap"];
+            return false;
+        }
+        if (StopReached(x, y, z, paths))
+            return true;
+        ++fails["reach"];
+        return false;
+    };
     auto take = [&](float x, float y, float z, char const* from, uint32 tier)
     {
+        _stopCutSinceMs = 0;
         _stop = FollowStop();
         _stop.Has = true;
         _stop.X = x;
@@ -1388,8 +1438,11 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         _stop.From = from;
         _stop.Tier = tier;
         _stop.Tested = tested;
+        _stop.Paths = paths;
         _stop.LastMs = now ? now : 1;
         _stop.NextTestMs = now + BOT_STOP_TEST_MS;
+        _stop.NextReachMs = now + BOT_STOP_REACH_TEST_MS;
+        _stop.ReachZ = me->GetPositionZ();
         ClaimSpot(x, y);
     };
 
@@ -1406,6 +1459,8 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
             why = "crowded";
         if (!why)
             why = softFails(mx, my, mz);
+        if (!why && !StopReached(mx, my, mz, paths))
+            why = "reach";
         if (!why)
         {
             take(mx, my, mz, "here", 0);
@@ -1505,6 +1560,8 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
             {
                 if (!haveRelaxed)
                 {
+                    if (!reaches(x, y, z))
+                        continue;
                     haveRelaxed = true;
                     relaxed = { x, y, z, base.From };
                 }
@@ -1515,12 +1572,16 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
             {
                 if (!haveHard)
                 {
+                    if (!reaches(x, y, z))
+                        continue;
                     haveHard = true;
                     hard = { x, y, z, base.From };
                 }
                 ++fails[why];
                 continue;
             }
+            if (!reaches(x, y, z))
+                continue;
             take(x, y, z, base.From, 0);
             return;
         }
@@ -1539,7 +1600,15 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     // Nothing passes: a follower whose own spot sees the anchor (and is no farther than BOT_STOP_KEEP_FAR_YD, out of every
     // resting creature's reach) keeps it as its stop; any other walks to the anchor's own position (the walk hold waits for
     // it there).
-    bool const keep = std::hypot(mx - ax, my - ay) <= followDistance + BOT_STOP_KEEP_FAR_YD
+    // Item 1258: the follower's own path to the anchor is cut when it is incomplete (or none) or ends on another floor
+    // than the anchor's: a follower that stands below the anchor's floor neither keeps its spot nor walks at the anchor.
+    PathGenerator anchorPath(me);
+    anchorPath.CalculatePath(ax, ay, az, false);
+    ++paths;
+    G3D::Vector3 const anchorEnd = anchorPath.GetActualEndPosition();
+    bool const cut = (anchorPath.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
+        || std::fabs(anchorEnd.z - az) > BOT_STOP_Z_YD;
+    bool const keep = !cut && std::hypot(mx - ax, my - ay) <= followDistance + BOT_STOP_KEEP_FAR_YD
         && BotEyesMeet(map, phase, mx, my, mz + me->GetCollisionHeight(), anchor)
         && sBotDungeonMgr->MemberMoveAllowed(me, mx, my, mz, "follow", 0.0f, false);
     bool const far = !keep;
@@ -1554,12 +1623,43 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         ev.Bot(me);
         GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
         ev.Str("phase", "none").Str("anchor", anchor->GetName()).Real("anchor_yd", me->GetExactDist2d(anchor))
-            .UInt("tested", tested).UInt("trail", uint32(line.size())).Str("fails", why).Bool("to_anchor", far)
-            .Bool("kept", keep).Bool("fresh", fresh).Emit();
+            .UInt("tested", tested).UInt("paths", paths).UInt("trail", uint32(line.size())).Str("fails", why)
+            .Bool("to_anchor", far && !cut).Bool("kept", keep).Bool("fresh", fresh).Bool("cut", cut)
+            .UInt("anchor_path_type", uint32(anchorPath.GetPathType())).Real("anchor_path_end_z", anchorEnd.z).Emit();
     }
     if (keep)
     {
         take(mx, my, mz, "keep", 3);
+        return;
+    }
+    if (!cut || me->IsInCombat())
+        _stopCutSinceMs = 0;
+    else
+    {
+        // Item 1258: the cut holds the follower where it stands (no walk at an anchor it cannot reach) for
+        // BOT_STOP_CUT_HOLD_MS, then it is teleported to the anchor's position - the way the reference bots bring a
+        // follower that fell off the floor back to its master (mod-playerbots `AuriayaFallFromFloorAction`).
+        _stop = FollowStop();
+        _stop.LastMs = now ? now : 1;
+        if (!_stopCutSinceMs)
+            _stopCutSinceMs = now ? now : 1;
+        if (getMSTimeDiff(_stopCutSinceMs, now) < BOT_STOP_CUT_HOLD_MS)
+            return;
+        _stopCutSinceMs = 0;
+        float const fx = mx, fy = my, fz = mz;
+        bool const ok = BotSteer::TeleportToSafeSpot(me, WorldLocation(me->GetMapId(), ax, ay, az, anchor->GetOrientation()));
+        Group const* group = me->GetGroup();
+        BotEvent ev("Group", "follow", "unstick");
+        ev.Bot(me);
+        GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+        ev.Str("anchor", anchor->GetName()).Real("anchor_yd", std::sqrt((fx - ax) * (fx - ax) + (fy - ay) * (fy - ay) + (fz - az) * (fz - az)))
+            .Str("why", "cut").Str("mode", "teleport").Bool("teleported", ok)
+            .Real("from_x", fx).Real("from_y", fy).Real("from_z", fz)
+            .UInt("anchor_path_type", uint32(anchorPath.GetPathType()))
+            .Real("anchor_path_end_x", anchorEnd.x).Real("anchor_path_end_y", anchorEnd.y).Real("anchor_path_end_z", anchorEnd.z)
+            .Real("anchor_x", ax).Real("anchor_y", ay).Real("anchor_z", az).Emit();
+        _stopUnreached = 0;
+        _anchorTrail.clear();
         return;
     }
     if (far)
@@ -1616,7 +1716,7 @@ void BotAI::WalkToStop(Player* anchor, uint32 now)
             ev.Bot(me);
             GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
             ev.Str("phase", "arrived").Str("from", _stop.From).UInt("tier", _stop.Tier).UInt("tested", _stop.Tested)
-                .Str("anchor", anchor->GetName()).Real("anchor_yd", me->GetExactDist2d(anchor)).Bool("anchor_los", sees)
+                .UInt("paths", _stop.Paths).Str("anchor", anchor->GetName()).Real("anchor_yd", me->GetExactDist2d(anchor)).Bool("anchor_los", sees)
                 .Real("nearest_yd", nearest).Str("nearest", nearestName).UInt("replans", _stopReplans)
                 .Str("last_fail", _stopLastFail).Bool("in_combat", me->IsInCombat())
                 .Real("stop_x", _stop.X).Real("stop_y", _stop.Y).Real("stop_z", _stop.Z).Emit();
