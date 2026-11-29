@@ -413,6 +413,7 @@ struct boss_nalorakk_loa_of_war : public BossAI
             return;
 
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: evades ({} Echoes despawn)", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(summons.size()));
+        LogPlayerCombat("at the evade");
         EndFury("evade");
         instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
         // The Echoes are manual-despawn summons: Nalorakk's despawn below leaves them, and the respawned Nalorakk's
