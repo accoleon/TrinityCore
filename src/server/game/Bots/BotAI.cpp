@@ -1646,10 +1646,16 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         // follower that fell off the floor back to its master (mod-playerbots `AuriayaFallFromFloorAction`).
         _stop = FollowStop();
         _stop.LastMs = now ? now : 1;
+        _stop.NextTestMs = now + BOT_STOP_TEST_MS;
         if (!_stopCutSinceMs)
+        {
             _stopCutSinceMs = now ? now : 1;
+            _stopCutPicks = 0;
+        }
+        ++_stopCutPicks;
         if (getMSTimeDiff(_stopCutSinceMs, now) < BOT_STOP_CUT_HOLD_MS)
             return;
+        uint32 const holdMs = getMSTimeDiff(_stopCutSinceMs, now);
         _stopCutSinceMs = 0;
         float const fx = mx, fy = my, fz = mz;
         bool const ok = BotSteer::TeleportToSafeSpot(me, WorldLocation(me->GetMapId(), ax, ay, az, anchor->GetOrientation()));
@@ -1658,7 +1664,8 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         ev.Bot(me);
         GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
         ev.Str("anchor", anchor->GetName()).Real("anchor_yd", std::sqrt((fx - ax) * (fx - ax) + (fy - ay) * (fy - ay) + (fz - az) * (fz - az)))
-            .Str("why", "cut").Str("mode", "teleport").Bool("teleported", ok)
+            .Str("why", "cut").Str("mode", "teleport").Bool("teleported", ok).UInt("hold_picks", _stopCutPicks)
+            .UInt("hold_ms", holdMs)
             .Real("from_x", fx).Real("from_y", fy).Real("from_z", fz)
             .UInt("anchor_path_type", uint32(anchorPath.GetPathType())).UInt("anchor_path_polys", anchorPath.GetPolyLength())
             .Real("anchor_path_end_x", anchorEnd.x).Real("anchor_path_end_y", anchorEnd.y).Real("anchor_path_end_z", anchorEnd.z)
