@@ -1,0 +1,21 @@
+# Item 1256: Baron Silverlaine 3887 engage vs guide step 7, per finder party (baron-runN.txt, cohesion-runN.txt, gatestall-runN.txt).
+# closest = the closest 3D distance any melee member's event rows put it from the Baron's spawn between the party's first Shadowy Attendant pull and the Baron's engage; core aggro 17.5 yd.
+run rev          party  baron engage s  step7 s  before7  closest melee yd (member)  gate rows (naming Baron)  bosses
+1   7e512fab49bd  01     781.2           728.0    False    20.2 (Conjurus)            134 (3)                  5/5
+1   7e512fab49bd  02     787.6           766.5    False    22.4 (Haldane)             44 (0)                  5/5
+1   7e512fab49bd  03     795.6           768.1    False    19.0 (Nielas)              27 (1)                  5/5
+1   7e512fab49bd  04     764.0           661.4    False    no melee                   0 (0)                  5/5
+1   7e512fab49bd  05     832.2           811.4    False    no melee                   0 (0)                  5/5
+2   2c96fed182b3  0B     676.3           655.9    False    18.5 (Abelard)             100 (4)                  5/5
+2   2c96fed182b3  0C     866.5           816.9    False    19.0 (Jairund)             82 (2)                  5/5
+2   2c96fed182b3  0D     734.1           709.7    False    19.0 (Gage)                34 (1)                  5/5
+2   2c96fed182b3  0E     629.7           608.7    False    no melee                   0 (0)                  5/5
+2   2c96fed182b3  0F     788.4           763.7    False    no melee                   0 (0)                  5/5
+3   2c96fed182b3  10     741.5           727.0    False    18.7 (Todd)                64 (3)                  5/5
+3   2c96fed182b3  11     879.1           849.1    False    21.5 (Jonah)               165 (3)                  5/5
+3   2c96fed182b3  12     670.2           653.1    False    20.4 (Arthas)              20 (1)                  5/5
+3   2c96fed182b3  13     924.6           901.1    False    no melee                   0 (0)                  5/5
+3   2c96fed182b3  14     739.6           706.8    False    no melee                   0 (0)                  5/5
+pooled: 0 of 15 parties engage Baron Silverlaine before step 7 (runs 2-3 on the final rev: 0 of 10); closest melee 18.5 yd (run 2 party 0B Abelard, caught by own_spot at 18.54 yd and moved to 21.0 yd); 75 of 75 bosses; wipes 0.
+i1233 run 3 (base): 1 of 5 before step 7 (party 0D, Kaylan 17.07 yd 3D at 551.5 s).
+strict stalls (stall.py 'no damage, no heal'): run 1 63, run 2 51, run 3 52 (i1233 run 3: 26); melee stalls whose last gate row left the member out of reach: 3 / 1 / 3 (gatestall-runN.txt), all at a Dark Creeper or Shadowy Attendant pull.

@@ -32,3 +32,4 @@ python3 -I docs/evidence/i1256/gatestall.py <run1 window> 1795910546704 docs/evi
 # x25 create/level/chromietime/goal while run 2 played (the new bots stayed offline), resume after it
 ./stack.sh party slice-i1256 Kalvin,...,Kaylan --no-wait
 ./dev-loop.sh --stack slice-i1256 --sql                                       # boot run_id 7, rev. 2c96fed182b3, t0 1795915872321; parties 10-14
+# same window / baron / cohesion / stall / gatestall commands with t0 1795915872321 -> *-run3.txt; table.txt from baron-run1..3.txt
