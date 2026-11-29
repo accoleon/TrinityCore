@@ -1,2 +1,3 @@
 # i1256 raw windows
 stacks/evidence-archive-2026-11-28/docs/evidence/i1256/bots-events-i1256-run1-window.sqlite md5 0600a730a5c4d4cac12b831351fb4095, t0 1795910546704 ms (boot run_id 4, rev 7e512fab49bd); parties 01-05 are the five finder parties (bots guids 93-117).
+stacks/evidence-archive-2026-11-28/docs/evidence/i1256/bots-events-i1256-run2-window.sqlite md5 1254df4b342ec4dec9d427ce0a83aeab, t0 1795913445452 ms (boot run_id 6, rev 2c96fed182b3); parties 0B-0F are the five finder parties (bots guids 143-167); the groups 06-0A of the stopped 7e512fab49bd run (bots guids 118-142) end before this t0 and are not in it.
