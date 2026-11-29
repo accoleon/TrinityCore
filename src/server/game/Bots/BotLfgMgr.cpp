@@ -1044,10 +1044,10 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
         LeaveDungeonRun(leave.Group, leave.Bots, leave.Why);
     }
 
-    if (bots.empty())
-        return;
-
-    if (!_savedSeatsLoaded)
+    // No bot online is not "nothing to do": a real player waiting in the finder is still
+    // filled from the offline pool and by generation, so the human sweep runs with an
+    // empty online list too (the per-bot passes below are empty loops then).
+    if (!bots.empty() && !_savedSeatsLoaded)
         LoadSavedSeats();
 
     for (Player* bot : bots)
@@ -1066,7 +1066,7 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
     // The human half runs whichever way QueueWithoutPlayer is set.
     UpdateHumanQueues();
 
-    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false))
+    if (bots.empty() || !sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false))
         return;
 
     QueueParty();
