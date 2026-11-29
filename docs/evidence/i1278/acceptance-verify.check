@@ -1,0 +1,9 @@
+db world "SELECT minion FROM vehicle_template_accessory WHERE entry=245146 AND accessory_entry=245148" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_29_01_world_den_of_nalorakk_warbringer_rider.sql' AND state='RELEASED'" == 1
+log Server.log "Nalorakk defeated at" == 2
+log Server.log "Nalorakk combat 2 s after the defeat: .* in combat 1" == 0
+log Server.log "Nalorakk combat 5 s after the defeat: .* in combat 1" == 0
+log Server.log "Nalorakk combat 2 s after the defeat: .* in combat 0 \(manager 0\), 0 PvP \+ 0 PvE references: none" == 10
+log Server.log "Nalorakk combat 5 s after the defeat: .* in combat 0 \(manager 0\), 0 PvP \+ 0 PvE references: none" == 10
+log Server.log "dungeon 3051 is not random or seasonal" == 10
+log Bots.log "open: 'Chest of Proven Valor' .* cast lock spell 6247 at it: result 0, .* stored: took 1" == 2
