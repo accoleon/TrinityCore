@@ -1968,8 +1968,14 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (bot->CanUseItem(proto) != EQUIP_ERR_OK)
             continue;
 
-        uint8 const slot = SlotForInventoryType(proto->GetInventoryType());
-        if (slot == NO_SLOT)
+        // A one-hander is bucketed by the hand the spec wears it in (`GetCandidateSlots`), so a
+        // subtlety rogue's daggers compete for the main hand and its axe/mace/sword/fist for the
+        // off hand (an outlaw rogue's and an enhancement shaman's daggers for the off hand); every
+        // other inventory type keeps its own slot.
+        uint8 slot = SlotForInventoryType(proto->GetInventoryType());
+        if (proto->GetInventoryType() == INVTYPE_WEAPON)
+            slot = GetCandidateSlots(proto, bot, specId, true)[0];
+        if (slot == NO_SLOT || slot == NULL_SLOT)
             continue;
 
         // (g) the main hand of a shield spec is a one-hander.
