@@ -1,0 +1,11 @@
+# organic run: run_id 5, t0 1796009893541 (rev b60f5f21f6), 5 finder-formed parties 08-0C of fresh level-18 bots (guids 118-142, created this boot, never queued before) queued for Shadowfang Keep (dungeon 8) into fresh instances 6-10 at +151.9 s, each playing its guide from step 1; window = t0 .. +1800 s
+# python3 -I docs/evidence/i1281/sfkcheck.py bots-events.sqlite 5 118,119,120,121,122
+# run_id 5 t0 1796009893541
+Party-0-000000000008 tank Davin (118): PASS | drop jumps<=-2 near (-151.6,2177.3): 0 | wedged>60s at (-146.6,2177.8): 0 | step14->15 transit 121.1 s (step 14 done +1495.7, step 15 done +1616.8) | floor_exit rows 0 legs 0
+Party-0-000000000009 tank Eames (119): PASS | drop jumps<=-2 near (-151.6,2177.3): 0 | wedged>60s at (-146.6,2177.8): 0 | step14->15 transit 128.4 s (step 14 done +1275.0, step 15 done +1403.4) | floor_exit rows 0 legs 0
+Party-0-00000000000A tank Guillaume (120): PASS | drop jumps<=-2 near (-151.6,2177.3): 0 | wedged>60s at (-146.6,2177.8): 0 | step14->15 transit 115.7 s (step 14 done +1523.7, step 15 done +1639.4) | floor_exit rows 0 legs 0
+Party-0-00000000000B tank Thibault (121): PASS | drop jumps<=-2 near (-151.6,2177.3): 0 | wedged>60s at (-146.6,2177.8): 0 | step14->15 transit 142.3 s (step 14 done +1649.9, step 15 done +1792.2) | floor_exit rows 0 legs 0
+Party-0-00000000000C tank Lars (122): PASS | drop jumps<=-2 near (-151.6,2177.3): 0 | wedged>60s at (-146.6,2177.8): 0 | step14->15 transit 137.7 s (step 14 done +1434.5, step 15 done +1572.2) | floor_exit rows 0 legs 0
+# acceptance: pass (0 failing tank(s) of 5)
+# floor_exit rows of guids 118-142 in run 5: 0
+# lowest z of any party bot within 1.5 yd of (-146.6, 2177.85): 99.88
