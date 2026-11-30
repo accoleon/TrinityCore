@@ -1,0 +1,5 @@
+# item 1290: slice runs the committed tip, Dynamic Flight samples carry FlightCapability 1 and adv-fly flags
+log "TrinityCore rev\. b92659f4d9" >= 1
+log "skyriding sample Rayna: .*mflags 0x6.{11} fcap 1" >= 1
+log "skyriding sample Rayna: .*fcap 0" == 0
+log "did not pass Validate" <= 65
