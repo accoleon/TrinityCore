@@ -16,6 +16,8 @@
  */
 
 #include "PathGenerator.h"
+#include <chrono>
+#include <mutex>
 #include "BotEventLog.h"
 #include "BotPerf.h"
 #include "Creature.h"
@@ -1683,6 +1685,33 @@ PathGenerator::IslandFlood PathGenerator::FloodIsland(G3D::Vector3 const& start,
 PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
     std::string* describe, uint32 corners, Movement::PointsArray* path) const
 {
+    // Item 1285: the wider search's cost - calls and the slowest call per minute, one Server.log line per minute.
+    struct SearchCost
+    {
+        std::chrono::steady_clock::time_point Start = std::chrono::steady_clock::now();
+        ~SearchCost()
+        {
+            static std::mutex lock;
+            static uint32 calls = 0;
+            static int64 worstUs = 0, totalUs = 0;
+            static std::chrono::steady_clock::time_point windowStart = std::chrono::steady_clock::now();
+            auto const end = std::chrono::steady_clock::now();
+            int64 const us = std::chrono::duration_cast<std::chrono::microseconds>(end - Start).count();
+            std::lock_guard<std::mutex> guard(lock);
+            ++calls;
+            totalUs += us;
+            worstUs = std::max(worstUs, us);
+            if (end - windowStart >= std::chrono::seconds(60))
+            {
+                TC_LOG_INFO("server.worldserver", "PathGenerator::SearchLongPath cost: {} calls in {} s, worst {} us, total {} us",
+                    calls, std::chrono::duration_cast<std::chrono::seconds>(end - windowStart).count(), worstUs, totalUs);
+                calls = 0;
+                worstUs = 0;
+                totalUs = 0;
+                windowStart = end;
+            }
+        }
+    } const searchCost;
     LongPathResult res;
     if (path)
         path->clear();

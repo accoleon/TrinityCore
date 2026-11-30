@@ -524,8 +524,25 @@ namespace
         uint32 now, float arriveYd, bool& searched)
     {
         searched = false;
+        // Item 1285: a kept way that reached the target is walked on while the bot stays within CAPPED_WAY_KEEP_YD of it
+        // and the target within WIDE_KEEP_TARGET_YD of its end (re-searched every 5 yd walked, it ran one 8192-node search
+        // per follower every second of a long walk); a way that did not reach keeps the search-point rule.
+        bool onWay = false;
+        if (st.WideHas && st.WidePath.size() >= 2
+            && std::hypot(st.WidePath.back().x - x, st.WidePath.back().y - y) <= WIDE_KEEP_TARGET_YD
+            && std::fabs(st.WidePath.back().z - z) <= WIDE_KEEP_TARGET_YD)
+        {
+            G3D::Vector3 const p(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+            for (size_t i = 1; i < st.WidePath.size() && !onWay; ++i)
+            {
+                G3D::Vector3 const a = st.WidePath[i - 1], ab = st.WidePath[i] - a;
+                float const len2 = ab.squaredLength();
+                float const f = len2 > 0.0f ? std::clamp((p - a).dot(ab) / len2, 0.0f, 1.0f) : 0.0f;
+                onWay = (a + ab * f - p).length() <= CAPPED_WAY_KEEP_YD;
+            }
+        }
         if (!st.WideHas || getMSTimeDiff(st.WideMs, now) > CAPPED_WAY_KEEP_MS
-            || bot->GetExactDist(st.WideX, st.WideY, st.WideZ) > CAPPED_WAY_KEEP_YD)
+            || (!onWay && bot->GetExactDist(st.WideX, st.WideY, st.WideZ) > CAPPED_WAY_KEEP_YD))
         {
             searched = true;
             Movement::PointsArray pts;
