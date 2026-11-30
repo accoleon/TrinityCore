@@ -29,6 +29,8 @@
 #include <string>
 #include <vector>
 
+namespace G3D { class Vector3; }
+
 class Creature;
 class Group;
 class Player;
@@ -1447,10 +1449,11 @@ private:
     /// bearings, `ClearOfUnengaged`).
     bool MeleePointsRefusedForBoss(Player* tank, Run const& run, Unit* target, Creature*& outBoss) const;
     /// Item 1292: the sight pull's point for \a tank against \a target: clear of every un-engaged aggro radius plus the
-    /// party's spread, reached on the navmesh along clear points, and out of the target's line of sight (the core's test
-    /// and the bots' two-way eye test both blocked) or beyond `BOT_DUNGEON_SIGHT_RANGE_YD`. False when none.
+    /// party's spread, reached on the navmesh along clear points, and such that the target, walking its own path toward a
+    /// victim on it, first has it in line of sight within `BOT_DUNGEON_SIGHT_RANGE_YD` (\a stop) at a point itself clear of
+    /// every un-engaged aggro radius. False when none.
     bool PickSightPoint(Player* tank, Run const& run, Unit* target, float& x, float& y, float& z, uint32& tested,
-        float& walk) const;
+        float& walk, G3D::Vector3& stop) const;
     /// Item 1292: the sight pull's step for \a tank on \a target (called by `TankHoldsSpotLocked`): true while the pull
     /// holds the tank (taunt phase: it stands facing the target; moving phase: it walks to or stands on the point).
     /// Writes `Group.pull.sight_pull` rows (started / arrived / released).
