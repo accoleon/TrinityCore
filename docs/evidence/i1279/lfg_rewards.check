@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM lfg_dungeon_rewards WHERE dungeonId IN (2746,2747,2748,3226)" == 4
+db world "SELECT COUNT(*) FROM quest_template_addon WHERE ID IN (94808,94809,94811,94812) AND SpecialFlags IN (1,9)" == 4
+log Server.log "Loaded 19 lfg dungeon rewards" >= 1
+log Server.log "done dungeon 3090,  not previously done" == 5
+log DBErrors.log "lfg_dungeon_rewards|quest_template_addon.*(9480|9481)|dungeonId (2746|2747|2748|3226)" == 0
+db "SELECT COUNT(*) FROM character_queststatus_daily WHERE quest=94808" == 5
+log Server.log "SMSG_LFG_PLAYER_REWARD .*rdungeonEntry: 100666042" == 5
