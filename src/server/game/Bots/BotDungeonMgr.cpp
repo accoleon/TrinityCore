@@ -7134,6 +7134,7 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
     run.HoldTargetSinceMs = 0;
     run.HoldReleasedTarget = ObjectGuid::Empty;
     run.HoldBossKeptTarget = ObjectGuid::Empty;
+    run.HoldGateTarget = ObjectGuid::Empty;
 
     // The candidates: where the tank stands now (the point the party gathered on), then its own trail back,
     // newest first, up to `BOT_DUNGEON_HOLD_SPOT_BACK_YD` from here. Every one of them is a point the tank walked.
@@ -7625,8 +7626,10 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
     return false;
 }
 
-bool BotDungeonMgr::TankHoldsSpot(Player* tank, Unit* target)
+bool BotDungeonMgr::TankHoldsSpot(Player* tank, Unit* target, bool* gateChase)
 {
+    if (gateChase)
+        *gateChase = false;
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!tank || !target)
         return false;
@@ -7638,10 +7641,10 @@ bool BotDungeonMgr::TankHoldsSpot(Player* tank, Unit* target)
     if (entry == _runs.end() || entry->second.Tank != tank->GetGUID() || entry->second.MapId != tank->GetMapId())
         return false;
 
-    return TankHoldsSpotLocked(tank, entry->second, target);
+    return TankHoldsSpotLocked(tank, entry->second, target, gateChase);
 }
 
-bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
+bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bool* gateChase)
 {
     if (!tank->IsAlive() || run.Wipe || run.Ending || IsCrossing(tank))
         return false;
@@ -7676,15 +7679,15 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
     // spot or no spot: the tank holds where it is (or at the spot) and the target comes to it or is killed from
     // range.
     bool safeTarget = true;
+    Creature* unsafeBy = nullptr;
+    float unsafeMargin = 0.0f;
     if (!inReach)
     {
-        Creature* nearest = nullptr;
-        float margin = 0.0f;
         // Item 1179: the party fights where the tank holds the target - the melee members stand round it - so the
         // point and that spread (`BOT_DUNGEON_PARTY_SPREAD_YD` more) must be out of every un-engaged aggro radius.
-        safeTarget = ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), nearest, margin,
-            BOT_DUNGEON_PARTY_SPREAD_YD);
-        if (!safeTarget && opened)
+        safeTarget = ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), unsafeBy,
+            unsafeMargin, BOT_DUNGEON_PARTY_SPREAD_YD);
+        if (!safeTarget && opened && run.HoldGateTarget != target->GetGUID())
             MemberMoveAllowed(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase",
                 BOT_DUNGEON_PARTY_SPREAD_YD);
     }
@@ -7698,8 +7701,9 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
     // point is as clear of un-engaged aggro radii as a picked spot, the spot is given up for this pull, the tank
     // fights where the fight is, and the unsafe-target hold below still refuses a chase into an aggro radius. A
     // nearer spot keeps the return: the Shadowy Attendant pack under Baron Silverlaine opens 12-20 yd from its spot,
-    // and the walk back draws the casters out of the Baron's radius to the tank (run 2 party 09 wiped on the
-    // Attendants with the spot dropped at 15 yd and the tank held off the Baron, `kept_boss`).
+    // and the walk back was meant to draw the casters out of the Baron's radius to the tank (run 2 party 09 wiped on the
+    // Attendants with the spot dropped at 15 yd and the tank held off the Baron, `kept_boss`); item 1283 below takes
+    // the tank to them through the melee gate once the spot's wait is over.
     if (run.HoldSpotSet && !run.Pack.empty() && opened && !run.HoldOpenedMs)
     {
         run.HoldOpenedMs = now ? now : 1;
@@ -7721,6 +7725,44 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target)
             row.Emit();
             if (hereClear)
                 run.HoldSpotSet = false;
+        }
+    }
+
+    // Item 1283: a target held because the radius over its point is an encounter boss's is never released (item 1233),
+    // and a caster pack never walks to the tank (Shadowfang Keep's Shadowy Attendants under Baron Silverlaine cast from
+    // their spawn: run 3 party 0B's tank stood 67 s on its spot 36 yd off with 0 threat on every Attendant, the
+    // healing threat put the casters on the healer, wipe). The test above is one point plus the party's spread; the
+    // melee stand points round the target are tested the way a melee member's are (`BotAI::MeleeGateHolds`: the wanted
+    // point, else the nearest allowed angle at melee reach, every chase spline's end, else a stand) - the three rogues
+    // fought that pack at its spawn for 60 s without pulling the Baron. Past the spot's wait (the time any pack gets to
+    // come to the spot) the tank's chase of such a target runs through that gate instead of the hold, and keeps it
+    // while the target stays its target in this pull.
+    if (run.HoldGateTarget == target->GetGUID() && opened)
+    {
+        if (gateChase)
+            *gateChase = true;
+        return false;
+    }
+    if (!safeTarget && opened && unsafeBy && IsEncounterBoss(unsafeBy) && gateChase)
+    {
+        bool const spotWaiting = run.HoldSpotSet && !run.Pack.empty() && run.HoldOpenedMs
+            && getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS
+            && target->GetExactDist2d(run.HoldX, run.HoldY) > BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach();
+        if (!spotWaiting)
+        {
+            run.HoldGateTarget = target->GetGUID();
+            if (run.HoldBossKeptTarget != target->GetGUID())
+            {
+                run.HoldBossKeptTarget = target->GetGUID();
+                RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId).Str("result", "kept_boss").Str("then", "melee_gate")
+                    .UInt("pull_n", run.Pulls).Str("target", target->GetName()).UInt("entry", target->GetEntry())
+                    .Str("target_guid", target->GetGUID().ToString()).Real("tank_yd", tank->GetExactDist2d(target))
+                    .UInt("boss_entry", unsafeBy->GetEntry()).Str("boss", unsafeBy->GetName())
+                    .Real("boss_yd", unsafeBy->GetExactDist2d(target)).Real("margin_yd", unsafeMargin)
+                    .UInt("held_ms", run.HoldOpenedMs ? getMSTimeDiff(run.HoldOpenedMs, now) : 0).Emit();
+            }
+            *gateChase = true;
+            return false;
         }
     }
 
