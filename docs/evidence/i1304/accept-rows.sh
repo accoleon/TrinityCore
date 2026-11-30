@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Item 1304 acceptance rows from a slice's bot event sqlite (default: the live slice file): every lift/fall/landed row,
+# and Cotanka's Travel rows from each placement on (under-deck lift, north-end moveto across, far wide_path moveto south).
+DB=${1:-/home/accoleon/wowmidnight/stacks/active/slice-i1304/logs/worldserver/bots-events.sqlite}
+q() { sqlite3 -readonly "$DB" "$1"; }
+echo "== lift / fall / landed / underworld rows (t|bot|event|why|x|y|z|surface_z|mesh_z)"
+q "SELECT e.t, b.name, e.subsystem||'.'||e.feature||'.'||e.type, json_extract(e.payload,'\$.why'), json_extract(e.payload,'\$.x'), json_extract(e.payload,'\$.y'), json_extract(e.payload,'\$.z'), json_extract(e.payload,'\$.surface_z'), json_extract(e.payload,'\$.mesh_z') FROM event e JOIN bot b ON b.guid=e.guid WHERE e.type IN ('fall','landed','lift') OR (e.feature='underworld' AND e.type='recovered') ORDER BY e.t"
+echo "== Cotanka placements and Travel rows (t|event|caller|leg_cause|walk_max_below|leg_x|leg_y|leg_z|to/arrived x|y|z|outcome|below_ground)"
+q "SELECT e.t, e.subsystem||'.'||e.feature||'.'||e.type, json_extract(e.payload,'\$.caller'), json_extract(e.payload,'\$.leg_cause'), json_extract(e.payload,'\$.walk_max_below'), json_extract(e.payload,'\$.leg_x'), json_extract(e.payload,'\$.leg_y'), json_extract(e.payload,'\$.leg_z'), coalesce(json_extract(e.payload,'\$.to_x'), json_extract(e.payload,'\$.x')), coalesce(json_extract(e.payload,'\$.to_y'), json_extract(e.payload,'\$.y')), coalesce(json_extract(e.payload,'\$.to_z'), json_extract(e.payload,'\$.z')), json_extract(e.payload,'\$.outcome'), json_extract(e.payload,'\$.below_ground') FROM event e JOIN bot b ON b.guid=e.guid WHERE b.name='Cotanka' AND e.t>=1796081314000 AND e.t<=1796081530000 AND (e.type IN ('teleported','lift','leg','moveto','result','start','fall','landed'))  ORDER BY e.t"
