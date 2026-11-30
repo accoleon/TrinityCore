@@ -20,10 +20,12 @@
 
 #include "Duration.h"
 #include "MoveSplineInitArgs.h"
+#include <memory>
 #include <span>
 #include <variant>
 
 class ObjectGuid;
+class PendingDoorCut;
 class Unit;
 
 struct Position;
@@ -170,6 +172,7 @@ namespace Movement
     protected:
 
         MoveSplineInitArgs args;
+        std::unique_ptr<PendingDoorCut> _doorCut;   // item 1200: the bot's door-cut row of the path MoveTo generated, until Launch
         Unit*  unit;
     };
 

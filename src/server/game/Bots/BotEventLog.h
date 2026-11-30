@@ -226,8 +226,12 @@ namespace BotDoorRows
     /// The bot player \a unit is; nullptr when it is not a player of a bot session.
     TC_GAME_API Player const* AsBot(Unit const* unit);
     /// Travel.door.cut on \a bot: \a mover's path (type \a pathType, from \a via) now ends at (x, y, z) before the door.
+    /// Item 1200: \a launched is the row's `launched` field. 1: a spline or leg to the cut point was launched (or the move
+    /// request was acted on: a NOPATH cut stands the bot). 0: a probe - the path was searched to test a point (a hazard escape
+    /// spot, a steering candidate, a reach check) and no move followed, or the launch was refused. \a atMs: the time the cut
+    /// happened (0 = now). Launched and probe rows are deduplicated apart, so a probe never suppresses a launched row.
     TC_GAME_API void Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
-        float x, float y, float z, uint32 pathType, float dstX = 0.0f, float dstY = 0.0f, float dstZ = 0.0f);
+        float x, float y, float z, uint32 pathType, bool launched, float dstX = 0.0f, float dstY = 0.0f, float dstZ = 0.0f, int64 atMs = 0);
     /// Travel.door.formation_skip on \a bot: \a member of the formation led by \a leader (spawn \a formationId) did not
     /// assist because its path to \a bot is cut by the door.
     TC_GAME_API void FormationSkip(Player const* bot, Creature const* member, Creature const* leader, uint64 formationId,
@@ -243,6 +247,7 @@ namespace BotDoorRows
     /// A bot's own move that skips PathGenerator (a raw spline, a straight point move; \a points starts where the bot
     /// starts) cut before the first closed door it crosses (PathGenerator::CutPointsAtClosedDoor), with a Travel.door.cut
     /// row on the bot. 0: no door crossed; 1: \a points now ends before the door; 2: nothing is left (do not move).
+    /// Item 1200: a move request - every caller moves on 1 and stands on 2 - so its row is `launched` 1.
     TC_GAME_API int CutBotMove(Player const* bot, std::vector<G3D::Vector3>& points, char const* via);
     /// The same for a straight move from the bot to (x, y, z): on 1 the point is moved before the door.
     TC_GAME_API int CutBotPoint(Player const* bot, float& x, float& y, float& z, char const* via);
@@ -269,6 +274,8 @@ public:
     BotEvent& By(char const* by);
     /// The guide-step attempt and the routed trip the event belongs to (0 = none): the ids BotEventLog::Open* gave.
     BotEvent& Span(uint64 attemptId, uint64 tripId);
+    /// The event's time in ms (BotEventLog::NowMs) when it is written later than it happened (item 1200: a deferred door row).
+    BotEvent& At(int64 ms) { _atMs = ms; return *this; }
 
     BotEvent& Str(char const* key, std::string_view value);
     BotEvent& Int(char const* key, int64 value);
@@ -287,6 +294,7 @@ private:
     void Key(char const* key);
 
     bool _on;
+    int64 _atMs = 0;
     BotEventLog::Record _r;
 };
 

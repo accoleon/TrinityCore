@@ -263,12 +263,17 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
             }
             // Item 1160: a closed door cut the path (PathGenerator::CutAtClosedDoor): INCOMPLETE walks up to the door,
             // NOPATH (standing at it) is the cannot-reach below, as against a wall. A creature's cut is a row on the bot it chases.
-            if (success && cOwner && _path->GetDoorCut().Cut)
-                if (Player const* bot = BotDoorRows::AsBot(target))
-                {
-                    PathGenerator::DoorCut const& cut = _path->GetDoorCut();
-                    BotDoorRows::Cut(bot, owner, "chase", cut.DoorSpawnId, cut.DoorEntry, cut.Point.x, cut.Point.y, cut.Point.z, uint32(_path->GetPathType()));
-                }
+            // Item 1200: the row says whether the chase launched the cut path (`launched` 1) or stood at the door (NOPATH, 0).
+            auto const cutRow = [&](bool launched)
+            {
+                if (success && cOwner && _path->GetDoorCut().Cut)
+                    if (Player const* bot = BotDoorRows::AsBot(target))
+                    {
+                        PathGenerator::DoorCut const& cut = _path->GetDoorCut();
+                        BotDoorRows::Cut(bot, owner, "chase", cut.DoorSpawnId, cut.DoorEntry, cut.Point.x, cut.Point.y, cut.Point.z,
+                            uint32(_path->GetPathType()), launched);
+                    }
+            };
             if (success && cOwner && _path->GetDoorAround().DoorSpawnId)
                 if (Player const* bot = BotDoorRows::AsBot(target))
                 {
@@ -278,6 +283,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 }
             if (!success || (_path->GetPathType() & (PATHFIND_NOPATH /* | PATHFIND_INCOMPLETE*/)))
             {
+                cutRow(false);
                 if (cOwner)
                 {
                     cOwner->SetCannotReachTarget(true);
@@ -336,6 +342,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
             owner->AddUnitState(UNIT_STATE_CHASE_MOVE);
             AddFlag(MOVEMENTGENERATOR_FLAG_INFORM_ENABLED);
 
+            cutRow(true);
             Movement::MoveSplineInit init(owner);
             init.MovebyPath(_path->GetPath());
             init.SetWalk(walk);

@@ -160,6 +160,8 @@ namespace Movement
 
         unit->m_movementInfo.SetMovementFlags(moveFlags);
         move_spline.Initialize(args);
+        // Item 1200: a bot's door-cut path row is written `launched` 1 when the spline ends at the cut point.
+        PendingDoorCut::NoteLaunch(unit, G3D::Vector3(args.path.back().x, args.path.back().y, args.path.back().z));
 
         WorldPackets::Movement::MonsterMove packet;
         packet.MoverGUID = unit->GetGUID();
@@ -295,6 +297,12 @@ namespace Movement
             if (result && (!(path.GetPathType() & PATHFIND_NOPATH) || path.GetDoorCut().Cut))
             {
                 MovebyPath(path.GetPath());
+                if (path.GetDoorCut().Cut)
+                {
+                    PendingDoorCut row = path.TakeDoorCutRow();
+                    if (row.IsPending())
+                        _doorCut = std::make_unique<PendingDoorCut>(std::move(row));
+                }
                 return;
             }
         }
