@@ -738,7 +738,7 @@ class spell_warl_hand_of_guldan : public SpellScript
             if (cost.Power == POWER_SOUL_SHARDS)
                 shards += cost.Amount / 10;
 
-        return std::clamp(shards, 1, std::max(GetEffectValue(), 1));
+        return std::clamp(shards, 1, std::max(GetEffectValueAsInt(), 1));
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/) const
@@ -794,7 +794,7 @@ class spell_warl_call_dreadstalkers : public SpellScript
     void HandleDummy(SpellEffIndex /*effIndex*/) const
     {
         Unit* caster = GetCaster();
-        for (int32 i = 0; i < GetEffectValue(); ++i)
+        for (int32 i = 0; i < GetEffectValueAsInt(); ++i)
             caster->CastSpell(caster, SPELL_WARLOCK_CALL_DREADSTALKERS_SUMMON, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
                 .TriggeringSpell = GetSpell()
