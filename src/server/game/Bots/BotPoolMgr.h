@@ -295,7 +295,7 @@ private:
     /// wait's fill holds them (`SetBotHeld`).
     void EraseHeld(ObjectGuid guid);
     mutable std::mutex _heldMutex;   // guards _held (read by BotQuestMgr::UpdateBot on map threads)
-    std::set<ObjectGuid> _held;   // bot-state: kept guarded by _heldMutex, a wait fill's hold, released by SetBotHeld, SetBotEnabled off or SetBotStaged
+    std::set<ObjectGuid> _held;   // bot-state: kept _heldMutex a wait fill's hold, released by SetBotHeld, SetBotEnabled off or SetBotStaged
     uint32 _min = 0;
     uint32 _max = 0;
     bool _active = false;
