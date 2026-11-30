@@ -8700,7 +8700,16 @@ void Unit::UpdateMountCapability()
             aurEff->GetBase()->Remove();
         else if (MountCapabilityEntry const* capability = sMountCapabilityStore.LookupEntry(aurEff->GetAmountAsInt())) // aura may get removed by interrupt flag, reapply
         {
-            SetFlightCapabilityID(capability->FlightCapabilityID, true);
+            // item 1290: upstream af57892979 makes SetFlightCapabilityID drive CanAdvFly. A skyriding rider
+            // (Dynamic Flight 406095 on, no Steady Flight 404468) whose capability row carries no
+            // FlightCapability (e.g. 227 without Skyriding Basics 376777) keeps FlightCapability 1, the
+            // value HandleAuraMounted's skyriding branch set, so an area change does not drop CanAdvFly
+            int32 flightCapabilityId = capability->FlightCapabilityID;
+            if (!flightCapabilityId)
+                if (Player const* player = ToPlayer())
+                    if (player->HasAura(SPELL_DYNAMIC_FLIGHT) && !player->HasAura(404468))
+                        flightCapabilityId = 1;
+            SetFlightCapabilityID(flightCapabilityId, true);
 
             // Item 625: 11 MountCapability rows carry no speed aura (ModSpellAuraID 0, e.g. 202 for
             // mount type 204/264 and the 12.x flight types 409/410/435/438-442); casting it logged

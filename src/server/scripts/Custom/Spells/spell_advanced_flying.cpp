@@ -186,8 +186,17 @@ class spell_switch_flight : public SpellScript
             if (caster->IsMounted())
             {
                 player->UpdateDynamicFlight(false);
+                // item 1290: since upstream af57892979 the FlightCapabilityID is the advanced-flying
+                // state (SetFlightCapabilityID drives CanAdvFly; login/teleport resend CAN_ADV_FLY while
+                // it is non-zero). Re-pick the mount capability now that 404468 is on (455-457 Steady rows
+                // carry FlightCapability 0 and the steady flight speed aura), and clear any FlightCapability
+                // the skyriding branch set when the picked row has none.
+                caster->UpdateMountCapability();
+                if (caster->GetFlightCapabilityID())
+                    caster->SetFlightCapabilityID(0, true);
                 caster->SetCanAdvFly(false);
-                caster->SetCanDoubleJump(false);
+                caster->SetCanDoubleJump(caster->HasAura(SPELL_DH_DOUBLE_JUMP));
+                caster->UpdateSpeed(MOVE_FLIGHT);
             }
         }
         else
@@ -197,6 +206,9 @@ class spell_switch_flight : public SpellScript
                 caster->CastSpell(caster, SPELL_SKYRIDING_VIGOR, true);
             if (caster->IsMounted())
             {
+                // item 1290: re-pick the capability without 404468 (462 carries FlightCapability 1 and
+                // Dynamic Flight) before the explicit skyriding state below
+                caster->UpdateMountCapability();
                 player->UpdateDynamicFlight(true);
                 caster->SetCanAdvFly(true);
                 caster->SetCanDoubleJump(true);
@@ -361,7 +373,9 @@ class spell_dragonriding : public AuraScript
         if (++_samples % 3 == 0) // ~1 s at the 300 ms EFFECT_2 period
             LogSkyState(GetTarget(), "sample");
         float advFlyingVelocity = GetTarget()->GetAdvFlyingVelocity();
-        bool advFylingEnabled = GetTarget()->HasAuraType(SPELL_AURA_ADV_FLYING);
+        // item 1290: upstream af57892979 removed the SPELL_AURA_ADV_FLYING handler; advanced flying is
+        // active while the unit holds a FlightCapability (upstream's own test, Player/MovementHandler)
+        bool advFylingEnabled = GetTarget()->GetFlightCapabilityID() != 0;
 
         bool isInAir = IsAboveFloor(GetTarget());
 

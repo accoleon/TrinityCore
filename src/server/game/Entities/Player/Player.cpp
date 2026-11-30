@@ -26384,13 +26384,15 @@ void Player::UpdateDynamicFlight(bool apply)
         if (HasAura(404468))
             return;
 
-        if (!HasAuraType(SPELL_AURA_ADV_FLYING))
+        // upstream af57892979 renamed aura 446 to SPELL_AURA_BONUS_ACTION_BAR (no handler): the check is
+        // "Dynamic Flight is already on", not an aura type
+        if (!HasAura(SPELL_DYNAMIC_FLIGHT))
             AddAura(SPELL_DYNAMIC_FLIGHT, this);
     }
     else
     {
         // removal is always allowed (an aura applied while the feature was on must be removable)
-        if (HasAuraType(SPELL_AURA_ADV_FLYING))
+        if (HasAura(SPELL_DYNAMIC_FLIGHT))
             RemoveAura(SPELL_DYNAMIC_FLIGHT);
     }
 }
