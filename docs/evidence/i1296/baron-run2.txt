@@ -1,0 +1,8 @@
+window /home/accoleon/wowmidnight/stacks/evidence-archive-2026-11-30/docs/evidence/i1296/bots-events-i1296-run2-window.sqlite t0 1796068025409 first entry 1796068028523
+party  members                                   tank      baron engage s  step7 s  before7  melee (closest 3D yd to Baron, Attendant pulls..engage)  gate rows (Baron)  min gate bot_yd3d (Baron)  melee_chase refusals naming Baron  bosses killed
+06     Clark,Nelson,Silas,Warin,Yani             Clark     638.6           638.6    False    []  1 (0)  None  0  3/5
+07     Manos,Mitchell,Jonah,Malak,Rex            Manos     669.9           669.9    False    []  0 (0)  None  0  3/5
+08     Gage,Franklin,Doril,Sten,Jairund          Gage      662.5           662.5    False    []  1 (0)  None  0  3/5
+09     Alonso,Isaac,Austen,Duncan,Tenn           Alonso    628.4           602.9    False    [('Tenn', 19.9), ('Duncan', 19.9)]  55 (5)  23.4  4  3/5
+0A     Anselm,Halian,Dyrius,Keion,Ander          Anselm    647.5           623.6    False    [('Keion', 20.4), ('Dyrius', 19.5), ('Ander', 20.3)]  125 (3)  34.3  3  3/5
+pooled: parties engaging Baron Silverlaine before step 7: 0 of 5; closest melee approach to the Baron during the Attendant pulls 19.5 yd (core aggro 17.5 yd)
