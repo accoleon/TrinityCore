@@ -97,6 +97,8 @@ public:
     /// Item 832: `Unit::Kill` hands the bot's death to `Combat.death.died` - the killer where the core decides
     /// it (a creature/player, or none: environmental/self). Called before the death state is set.
     static void NoteKill(Player* bot, Unit* attacker);
+    /// Item 1284: `spell_pri_spirit_of_redemption` hands the absorbed lethal hit's attacker over (no-op for a non-bot).
+    static void NoteSpiritOfRedemption(Player* bot, Unit* attacker);
     /// Item 832: `Player::EnvironmentalDamage` stamps the tick's type and time (a death within 2 s of it with
     /// no killer is `cause=environmental`) and writes the `Combat.death.environmental` row.
     static void NoteEnvironmental(Player* bot, uint32 type, uint32 damage);
@@ -1245,6 +1247,10 @@ private:
         bool Instance = false;
     };
     EvKill _evKill;
+    EvKill _evSpiritKill;                // item 1284: the hit Spirit of Redemption absorbed; kept while the aura lasts
+    float _evSpiritHp = 100.0f;          // bot HP percent before that hit
+    uint32 _evSpiritMs = 0;              // getMSTime() of that hit
+    void FillKill(EvKill& k, Player* bot, Unit* attacker);
     uint32 _evEnvType = 0;
     uint32 _evEnvMs = 0;                 // getMSTime() of the last environmental damage tick, 0 = none
     bool _evStarted = false;             // TrackCombat has run once (a first update on a dead bot is not a death)
