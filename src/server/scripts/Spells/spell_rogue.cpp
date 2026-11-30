@@ -53,6 +53,7 @@ enum RogueSpells
     SPELL_ROGUE_CLOAKED_IN_SHADOWS_TALENT           = 382515,
     SPELL_ROGUE_CLOAKED_IN_SHADOWS_ABSORB           = 386165,
     SPELL_ROGUE_CRIPPLING_POISON                    = 3408,
+    SPELL_ROGUE_CUT_TO_THE_CHASE                    = 51667,
     SPELL_ROGUE_CRIPPLING_POISON_DEBUFF             = 3409,
     SPELL_ROGUE_DEADLY_POISON                       = 2823,
     SPELL_ROGUE_DEADLY_POISON_DEBUFF                = 2818,
@@ -410,6 +411,48 @@ class spell_rog_deepening_shadows : public AuraScript
     }
 };
 
+// 51667 - Cut to the Chase (Subtlety; called by 196819 Eviscerate and 32645 Envenom)
+// The finisher extends Slice and Dice by effect 0 seconds per combo point spent, or applies it for that long when it
+// is down (SimulationCraft `trigger_cut_to_the_chase` -> `extend_duration_or_trigger`), capped at the pandemic
+// limit of a full-length cast: (max combo points + 1) x Slice and Dice's base duration x 1.3.
+static void TriggerCutToTheChase(Unit* caster, Spell const* spell)
+{
+    if (!caster)
+        return;
+    AuraEffect const* cutToTheChase = caster->GetAuraEffect(SPELL_ROGUE_CUT_TO_THE_CHASE, EFFECT_0);
+    if (!cutToTheChase)
+        return;
+    int32 const comboPoints = GetFinishingMoveCPCost(spell).value_or(0);
+    if (comboPoints <= 0)
+        return;
+    SpellInfo const* sliceAndDiceInfo = sSpellMgr->GetSpellInfo(SPELL_ROGUE_SLICE_AND_DICE, DIFFICULTY_NONE);
+    if (!sliceAndDiceInfo)
+        return;
+
+    int32 const extendMs = cutToTheChase->GetAmountAsInt() * comboPoints * IN_MILLISECONDS;
+    int32 const capMs = int32(float((caster->GetMaxPower(POWER_COMBO_POINTS) + 1) * sliceAndDiceInfo->GetDuration()) * 1.3f);
+    Aura* sliceAndDice = caster->GetAura(SPELL_ROGUE_SLICE_AND_DICE);
+    int32 const beforeMs = sliceAndDice ? sliceAndDice->GetDuration() : 0;
+    int32 const afterMs = std::min(beforeMs + extendMs, capMs);
+    if (sliceAndDice)
+    {
+        if (afterMs > sliceAndDice->GetMaxDuration())
+            sliceAndDice->SetMaxDuration(afterMs);
+        sliceAndDice->SetDuration(afterMs);
+    }
+    else
+    {
+        CastSpellExtraArgs args;
+        args.TriggerFlags = TRIGGERED_FULL_MASK;
+        args.AddSpellMod(SPELLVALUE_DURATION, afterMs);
+        caster->CastSpell(caster, SPELL_ROGUE_SLICE_AND_DICE, args);
+    }
+    Aura const* after = caster->GetAura(SPELL_ROGUE_SLICE_AND_DICE);
+    TC_LOG_DEBUG("spells.rogue", "Cut to the Chase: caster '{}' spell {} combo_points {} per_point_s {} snd_before_ms {} snd_after_ms {} cap_ms {} applied {}",
+        caster->GetName(), spell->GetSpellInfo()->Id, comboPoints, cutToTheChase->GetAmountAsInt(), beforeMs,
+        after ? after->GetDuration() : 0, capMs, sliceAndDice ? "extend" : "trigger");
+}
+
 // 32645 - Envenom
 class spell_rog_envenom : public SpellScript
 {
@@ -421,9 +464,15 @@ class spell_rog_envenom : public SpellScript
             flatMod += t5->GetAmountAsInt();
     }
 
+    void HandleCutToTheChase()
+    {
+        TriggerCutToTheChase(GetCaster(), GetSpell());
+    }
+
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_rog_envenom::CalculateDamage);
+        AfterCast += SpellCastFn(spell_rog_envenom::HandleCutToTheChase);
     }
 };
 
@@ -438,9 +487,15 @@ class spell_rog_eviscerate : public SpellScript
             flatMod += t5->GetAmountAsInt();
     }
 
+    void HandleCutToTheChase()
+    {
+        TriggerCutToTheChase(GetCaster(), GetSpell());
+    }
+
     void Register() override
     {
         CalcDamage += SpellCalcDamageFn(spell_rog_eviscerate::CalculateDamage);
+        AfterCast += SpellCastFn(spell_rog_eviscerate::HandleCutToTheChase);
     }
 };
 

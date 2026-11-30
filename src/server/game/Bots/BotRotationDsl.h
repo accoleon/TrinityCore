@@ -165,6 +165,10 @@ namespace BotRotationDsl
         Expr const* TargetExpr = nullptr;
         /// Item 516: `empower N` - the rank an empower spell is released at; 0 = max (the core's own release).
         uint8 EmpowerRank = 0;
+        /// Item 1294: `pool` - on `cast` only: when the rule's gates pass and the bot lacks the power
+        /// the spell costs, the tick ends on this rule (no lower rule spends the power it waits for)
+        /// and the executor holds one `Combat.rotation.pool` span open until the cast or the rule drops.
+        bool Pool = false;
         /// Item 810: `rest <pct>` - the health the rest holds the bot until.
         uint8 RestPct = 0;
         /// Item 666: `rest mana <pct>` - the rest holds on the bot's mana instead of its health.

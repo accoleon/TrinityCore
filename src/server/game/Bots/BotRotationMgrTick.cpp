@@ -85,6 +85,17 @@ namespace
         auto const ctx = sBotQuestMgr->GetCombatContext(bot);
         return ev.Span(ctx.Attempt, ctx.Trip);
     }
+
+    /// Item 1294: close the open `Combat.rotation.pool` span (`outcome` cast / rule_dropped / combat_end).
+    void ClosePoolWait(Player* bot, BotRotationState& state, char const* outcome)
+    {
+        if (!state.Pool.Open)
+            return;
+        FightSpan(BotEvent("Combat", "rotation", "pool").Bot(bot), bot).Str("what", "close").UInt("spell", state.Pool.SpellId)
+            .UInt("cast_id", state.Pool.CastId).UInt("line", state.Pool.Line)
+            .UInt("waited_ms", getMSTimeDiff(state.Pool.StartMs, getMSTime())).Str("outcome", outcome).Emit();
+        state.Pool.Open = false;
+    }
 }
 
 namespace
@@ -4603,6 +4614,48 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
 
+        // Item 1294: `cast ... pool` - the rule's gates pass; when the spell costs more power than the bot
+        // has, the tick ends on this rule (no lower rule spends the power it waits for; the swing goes on)
+        // and one `Combat.rotation.pool` span covers the wait. The cost is the core's own (`CalcPowerCost`,
+        // with the bot's modifiers), read before `CastSpell`, so a pooled wait is never a NO_POWER refusal.
+        if (action.Pool)
+        {
+            Powers shortPower = POWER_MANA;
+            int32 shortNow = 0;
+            int32 shortCost = 0;
+            bool shortfall = false;
+            for (SpellPowerCost const& cost : castInfo->CalcPowerCost(bot, castInfo->GetSchoolMask()))
+                if (cost.Amount > 0 && int32(bot->GetPower(cost.Power)) < cost.Amount)
+                {
+                    shortfall = true;
+                    shortPower = cost.Power;
+                    shortNow = int32(bot->GetPower(cost.Power));
+                    shortCost = cost.Amount;
+                    break;
+                }
+            if (shortfall)
+            {
+                BotRotationState& state = StateFor(bot);
+                state.Pool.SeenThisTick = true;
+                if (state.Pool.Open && (state.Pool.CastId != castId || state.Pool.Line != rule.Line))
+                    ClosePoolWait(bot, state, "rule_dropped");
+                if (!state.Pool.Open)
+                {
+                    state.Pool.Open = true;
+                    state.Pool.SpellId = spellId;
+                    state.Pool.CastId = castId;
+                    state.Pool.Line = rule.Line;
+                    state.Pool.StartMs = getMSTime();
+                    float const regen = bot->GetPowerRegen(shortPower);
+                    uint32 const expectedMs = regen > 0.0f ? uint32(float(shortCost - shortNow) * 1000.0f / regen) : 0;
+                    FightSpan(BotEvent("Combat", "rotation", "pool").Bot(bot), bot).Str("what", "open").Str("strategy", strategyName)
+                        .UInt("spell", spellId).UInt("cast_id", castId).UInt("line", rule.Line).Int("power", int32(shortPower))
+                        .Int("power_now", shortNow).Int("cost", shortCost).Real("regen", regen).UInt("expected_ms", expectedMs).Emit();
+                }
+                return true;
+            }
+        }
+
         // Roadmap item 355 (the kick claim): capture the enemy cast instance this rule is aimed
         // at *before* the kick lands - an instant interrupt clears the victim's cast inside the
         // CastSpell call, and with it the instance the claim and the kick line are keyed on.
@@ -4678,7 +4731,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
         }
 
-        if (castId != spellId)
+        // Item 1294: the override's pre-cast line only under Bot.Rotation.Debug (an accepted override logs below).
+        if (castId != spellId && debug)
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "override").UInt("spell", spellId).UInt("cast_id", castId).Emit();
         SpellCastResult const result = castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
@@ -4712,6 +4766,18 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         if (result == SPELL_CAST_OK)
         {
+            // Item 1294: an accepted override cast (one line per cast; the pre-cast line is Bot.Rotation.Debug's).
+            if (castId != spellId && !debug)
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "override").UInt("spell", spellId).UInt("cast_id", castId).Emit();
+            // Item 1294: the pooled rule cast - its wait is over.
+            if (action.Pool)
+            {
+                BotRotationState& state = StateFor(bot);
+                state.Pool.SeenThisTick = true;
+                if (state.Pool.Open)
+                    ClosePoolWait(bot, state, state.Pool.CastId == castId && state.Pool.Line == rule.Line ? "cast" : "rule_dropped");
+            }
+
             // Item 516: hand the rule's `empower N` rank to the channel; `Spell::update` releases at N.
             if (action.EmpowerRank && castInfo->IsEmpowerSpell())
                 for (CurrentSpellTypes type : { CURRENT_CHANNELED_SPELL, CURRENT_GENERIC_SPELL })
@@ -4897,10 +4963,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
             refused.Emit();
         }
-        else if (castId != spellId)
+        else if (castId != spellId && debug)
         {
-            // An override cast prints its pre-cast line on every attempt; its refusal is closed the
-            // same way when the one-per-spell REFUSED line was written earlier.
+            // Under Bot.Rotation.Debug an override cast prints its pre-cast line on every attempt; its
+            // refusal is closed the same way when the throttled REFUSED line was written earlier (item 1294:
+            // without the debug key neither line is written, so the override follows the refusal throttle).
             char const* const resultName = SpellCastResultName(result);
             FightSpan(BotEvent("Combat", "rotation", "cast_refused").Bot(bot), bot).Bool("again", true).Str("strategy", strategyName)
                 .Str("spell", gateSpell).Str("result", resultName ? resultName : "unmapped result").UInt("result_id", uint32(result))
@@ -6035,7 +6102,14 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // its tables, so a rotation that is not DSL text has no representation left.
     if (!inCombat)
         diag(6, "out of combat (the rotation's own in_combat gates decide)");
-    if (!RunDslRotation(bot, *program, debug) && inCombat && debug)
+    // Item 1294: a pool wait whose rule did not hold (or cast) on this walk is over - another rule cast or the
+    // rule stopped matching, or the fight ended.
+    BotRotationState& poolState = StateFor(bot);
+    poolState.Pool.SeenThisTick = false;
+    bool const acted = RunDslRotation(bot, *program, debug);
+    if (poolState.Pool.Open && !poolState.Pool.SeenThisTick)
+        ClosePoolWait(bot, poolState, bot->IsInCombat() ? "rule_dropped" : "combat_end");
+    if (!acted && inCombat && debug)
         NoteRotationIdle(bot, now);
 }
 

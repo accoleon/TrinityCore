@@ -278,6 +278,18 @@ struct BotRotationState
     std::set<uint64> RefusalLogged;            // was `_refusalLogged`
     /// Item 515: NO_POWER logs once per 5 s bucket per spell; one bucket per spell (bounded), not a set key per bucket.
     std::unordered_map<uint32, uint32> NoPowerLogBucket;
+    /// Item 1294: the open `Combat.rotation.pool` span - a `cast ... pool` rule whose gates pass and whose
+    /// spell costs more power than the bot has ends the tick and waits here (one span per wait).
+    struct PoolWait
+    {
+        bool Open = false;
+        bool SeenThisTick = false;   // the pooled rule held (or cast) on this rotation walk
+        uint32 SpellId = 0;
+        uint32 CastId = 0;
+        uint32 Line = 0;
+        uint32 StartMs = 0;
+    };
+    PoolWait Pool;
     /// Item 1032: why the last in-combat rotation walk cast nothing - the first rule that wanted to cast
     /// and the gate or core result that stopped it (empty: no rule matched) - and the throttle of the
     /// `Combat.rotation.idle` event that reports it (Bot.Rotation.Debug).
@@ -317,6 +329,7 @@ struct BotRotationState
         SkipLogged.clear();
         RefusalLogged.clear();
         NoPowerLogBucket.clear();
+        Pool = PoolWait{};
         IdleWhy.clear();
         IdleSpell = 0;
         IdleLine = 0;
