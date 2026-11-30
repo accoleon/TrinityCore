@@ -294,6 +294,12 @@ void BotMgr::Update(uint32 diff)
                 BotEvent("Pool", "hold", "kept").Guid(guid).By("bot").Str("reason", reason).Emit();
                 continue;
             }
+            // Item 1286: a pool bot a Dungeon Finder wait's fill holds keeps its session.
+            if (sBotPoolMgr->IsBotHeld(guid))
+            {
+                BotEvent("Pool", "hold", "kept").Guid(guid).By("framework").Str("reason", reason).Str("why", "serving_wait").Emit();
+                continue;
+            }
             LogoutBot(guid, reason, "bot");
         }
 

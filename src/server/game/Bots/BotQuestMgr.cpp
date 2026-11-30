@@ -21,6 +21,7 @@
 
 #include "GitRevision.h"
 #include "BotQuestMgr.h"
+#include "BotPoolMgr.h"
 #include "BotConsumables.h"
 #include "BotGuideCondition.h"
 #include "BotLfgMgr.h"
@@ -1655,6 +1656,30 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     {
         state.RestExit = "assist hold";
         return;
+    }
+
+    // Item 1286: a pool bot a Dungeon Finder wait's fill holds keeps its route frozen - no step, no skip, no
+    // cursor write - so a failing step cannot queue the logout that would lose the wait its seat.
+    if (sBotPoolMgr->IsBotHeld(bot->GetGUID()))
+    {
+        if (!state.WaitHoldMs)
+        {
+            state.WaitHoldMs = now ? now : 1;
+            bot->StopMoving();
+            bot->GetMotionMaster()->MoveIdle();
+            GuideEv("step", "hold", bot, state).Str("kind", "serving_wait").Str("guide", state.Route ? state.Route->Key : std::string())
+                .UInt("step", state.Step).Emit();
+        }
+        RefreshStepBudget(state, now);
+        state.RestExit = "serving wait";
+        return;
+    }
+    if (state.WaitHoldMs)
+    {
+        uint32 const held = now - state.WaitHoldMs;
+        state.WaitHoldMs = 0;
+        GuideEv("step", "hold", bot, state).Str("kind", "wait_released").Str("guide", state.Route ? state.Route->Key : std::string())
+            .UInt("step", state.Step).UInt("held_ms", held).Emit();
     }
 
     if (TryStartFastForward(bot, state, now))
