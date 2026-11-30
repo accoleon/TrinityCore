@@ -20,10 +20,12 @@ echo
 $Q "select guid, json_extract(payload,'\$.spell') spell, type, count(*) n from event where t between $T0 and $T1 and guid between 84 and 108 and (guid-84)%5=3 and feature='rotation' and type in ('cast_verified','cast_unverified') and json_extract(payload,'\$.spell') in (688,697,712,691,30146,105174,104316) group by 1,2,3 order by 1,2"
 echo
 # summon life: per cast of Call Dreadstalkers (summon duration 12 s) / Hand of Gul'dan (Wild Imp 40 s, or until its energy is spent),
-# the last hit of that summon entry credited to the caster before the next cast of the same spell (or 60 s); the cast row is
-# written up to ~1 s after the summon's first hit, so each window is shifted back 1 s
+# the last hit of that summon entry credited to the caster before the next cast of the same spell (or 60 s; a bot's last cast
+# in the window has no next cast and is left out); the cast row is
+# written up to ~1 s after the summon's first hit, so each window is shifted back 1 s; a cast_unverified row whose why is
+# 'the core applied nothing measurable' (the dummy hit a full-health target) is a cast that summoned
 $Q "with c as (select guid, t, json_extract(payload,'\$.spell') spell, lead(t) over (partition by guid, json_extract(payload,'\$.spell') order by t) nt
-  from event where t between $T0 and $T1 and guid between 84 and 108 and (guid-84)%5=3 and feature='rotation' and type='cast_verified' and json_extract(payload,'\$.spell') in (104316,105174)),
+  from event where t between $T0 and $T1 and guid between 84 and 108 and (guid-84)%5=3 and feature='rotation' and (type='cast_verified' or (type='cast_unverified' and json_extract(payload,'\$.why') like 'the core applied nothing%')) and json_extract(payload,'\$.spell') in (104316,105174)),
 h as (select guid, t, json_extract(payload,'\$.source_entry') e from event where t between $T0 and $T1+60000 and feature='damage' and type='done' and json_extract(payload,'\$.source_entry') in (55659,98035)),
-s as (select c.spell, c.guid, c.t, (select max(h.t) from h where h.guid=c.guid and h.e=case c.spell when 104316 then 98035 else 55659 end and h.t>c.t-1000 and h.t<min(coalesce(c.nt, c.t+60000), c.t+60000)-1000) last_hit from c)
+s as (select c.spell, c.guid, c.t, (select max(h.t) from h where h.guid=c.guid and h.e=case c.spell when 104316 then 98035 else 55659 end and h.t>c.t-1000 and h.t<min(coalesce(c.nt, c.t+60000), c.t+60000)-1000) last_hit from c where c.nt is not null)
 select spell, count(*) casts, count(last_hit) with_hits, round(min((last_hit-t)/1000.0),1) min_s, round(avg((last_hit-t)/1000.0),1) avg_s, round(max((last_hit-t)/1000.0),1) max_s from s group by spell"
