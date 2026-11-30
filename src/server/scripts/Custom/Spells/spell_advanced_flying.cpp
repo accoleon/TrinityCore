@@ -56,10 +56,10 @@ static bool IsBotUnit(Unit const* unit)
 // acceptance probe (Logger.spells.skyriding at debug): position, vigor and adv-flying velocity
 static void LogSkyState(Unit const* unit, char const* tag)
 {
-    TC_LOG_DEBUG("spells.skyriding", "skyriding {} {}: pos {:.2f} {:.2f} {:.2f} o {:.3f} pitch {:.3f} vigor {}/{} advVel {:.2f} vigorAura {} cache {} mflags 0x{:X}",
+    TC_LOG_DEBUG("spells.skyriding", "skyriding {} {}: pos {:.2f} {:.2f} {:.2f} o {:.3f} pitch {:.3f} vigor {}/{} advVel {:.2f} vigorAura {} cache {} mflags 0x{:X} fcap {}",
         tag, unit->GetName(), unit->GetPositionX(), unit->GetPositionY(), unit->GetPositionZ(), unit->GetOrientation(),
         unit->m_movementInfo.pitch, unit->GetPower(POWER_ALTERNATE_MOUNT), unit->GetMaxPower(POWER_ALTERNATE_MOUNT),
-        unit->GetAdvFlyingVelocity(), unit->HasAura(SPELL_SKYRIDING_VIGOR), unit->HasAura(433547), uint64(unit->m_movementInfo.GetMovementFlags()));
+        unit->GetAdvFlyingVelocity(), unit->HasAura(SPELL_SKYRIDING_VIGOR), unit->HasAura(433547), uint64(unit->m_movementInfo.GetMovementFlags()), unit->GetFlightCapabilityID());
 }
 
 // Unit::IsInAir does not exist in this tree; same test spell_dragonriding uses for its Thrill check.
