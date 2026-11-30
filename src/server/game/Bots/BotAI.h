@@ -325,6 +325,13 @@ private:
     void PickFollowStop(Player* anchor, uint32 now, bool fresh);
     void WalkToStop(Player* anchor, uint32 now);
     void StopUnstick(Player* anchor, uint32 now, char const* why);
+    /// Item 1285: a follower far from its goal (the anchor, or the use link's mouth the anchor crossed from) that has not
+    /// cut its distance to it by BOT_STALL_GAIN_YD in BOT_STALL_MS out of combat is stuck: it asks for a nav-link approach
+    /// (`stalled`), else after BOT_STALL_LINK_ASK_MS more it is teleported to the anchor. True when this owns the tick.
+    bool UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, float gz);
+    uint32 _stallBestMs = 0;      ///< when the distance to the goal last fell by BOT_STALL_GAIN_YD (0 = not tracking)
+    float _stallBestYd = 0.0f;
+    float _stallAnchorX = 0.0f, _stallAnchorY = 0.0f, _stallAnchorZ = 0.0f;   ///< the anchor at the last sample
 
     void StartFollow(Unit* target, char const* why = "start");
     void StopFollow();

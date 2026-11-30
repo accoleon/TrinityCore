@@ -246,6 +246,16 @@ namespace
     /// step's own 60 s bound (`BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS`) so a held
     /// gather never costs the run the step it is on.
     constexpr int32 BOT_DUNGEON_GATHER_TIMEOUT_SECONDS = 45;
+    /// Item 1285: the `use` link hold (the anchor in a use link's mouth, the Den's snow Ethereal Pyre) does not give up at
+    /// the gather bound while a living member is still walking to it: the member holds a nav-link approach to that link's
+    /// mouth, or cut its distance to the anchor by BOT_DUNGEON_USE_LINK_GAIN_YD within the last BOT_DUNGEON_USE_LINK_GAIN_MS
+    /// (a member walking round a winding corridor gains by the leg; one standing at a dead end does not). The hard bound
+    /// is BOT_DUNGEON_USE_LINK_HOLD_MAX_MS from the hold's start: the Hoardmonger respawn to the snow pyre is about 600 yd
+    /// of walk (about 90 s at run speed) plus the fights on the way, and the long approach itself is allowed 300 s
+    /// (BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS).
+    constexpr float BOT_DUNGEON_USE_LINK_GAIN_YD = 5.0f;
+    constexpr uint32 BOT_DUNGEON_USE_LINK_GAIN_MS = 20000;
+    constexpr uint32 BOT_DUNGEON_USE_LINK_HOLD_MAX_MS = 300000;
     /// Item 1237: a gather hold not asked for this long has ended (the run walked, fought or left the question):
     /// the next ask starts a new hold with a fresh bound. A hold asked every tick keeps its clock.
     constexpr uint32 BOT_DUNGEON_GATHER_HOLD_GAP_MS = 5000;
@@ -455,10 +465,18 @@ namespace
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_PROBE_MS = 2000;
     constexpr float BOT_DUNGEON_NAV_APPROACH_YARDS = 40.0f;
     // Item 1221: a `use` link's object is where the server's script puts it (the Den's pyre is 70+ yd from the entrance
-    // landing): its mouth is approached from this far.
-    constexpr float BOT_DUNGEON_NAV_USE_APPROACH_YARDS = 250.0f;
+    // landing): its mouth is approached from this far. Item 1285: the Den's snow Ethereal Pyre is 352 yd (3D) from the
+    // Hoardmonger respawn (4251.6, -5283.6, 109.5) and 326 yd from the dream wing's ledge (4369.3, -4942.1, 109.4) where
+    // followers whose anchor stood in the hub were left: the reach covers the whole dream wing.
+    constexpr float BOT_DUNGEON_NAV_USE_APPROACH_YARDS = 400.0f;
     // ... and the walk there is allowed 2 minutes (a fight on the way holds it), and is not put on cooldown when it ends.
     constexpr uint32 BOT_DUNGEON_NAV_USE_APPROACH_MS = 120000;
+    // Item 1285: a walk to a `use` link's mouth whose corridor is cut at the polygon cap (the Den's dream wing to the snow
+    // pyre: about 600 yd round the south valley and the tunnel) is allowed 5 minutes; the wider corridor search
+    // (PathGenerator::SearchLongPath, BotSteer's CappedWayReaches budget) must reach the mouth's polygon from the bot.
+    constexpr uint32 BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS = 300000;
+    constexpr uint32 BOT_DUNGEON_NAV_LONG_SEARCH_NODES = 8192;
+    constexpr uint32 BOT_DUNGEON_NAV_LONG_SEARCH_POLYS = 2048;
     constexpr float BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS = 5.0f;
     constexpr float BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS = 2.0f;
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_MS = 20000;
@@ -2959,6 +2977,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     std::map<uint32, uint32> const& cooldowns = _navLinkCooldown[bot->GetGUID()];
 
     NavLink const* best = nullptr;
+    bool bestLong = false;
     float bestFarGap = 0.0f, bestWalk = 0.0f;
     float nX = 0.0f, nY = 0.0f, nZ = 0.0f, fX = 0.0f, fY = 0.0f, fZ = 0.0f;
     uint32 considered = 0;
@@ -2989,12 +3008,27 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
             return;
 
         // The walk to the near mouth: a NORMAL path on the bot's own part of the mesh, ending in the mouth.
+        // Item 1285: for a `use` link, a corridor cut at the polygon cap (a walk longer than MAX_PATH_LENGTH polygons: the
+        // Den's dream wing to the snow pyre) is the first stretch of the long walk to the mouth when the wider corridor
+        // search reaches the mouth's polygon from the bot; the walk is then BotSteer's far leg (`capped_path`), leg after leg.
         PathGenerator toMouth(bot);
         toMouth.CalculatePath(bx, by, bz, nx, ny, nz);
+        bool longWalk = false;
         if (toMouth.GetPathType() != PATHFIND_NORMAL || gap(toMouth.GetActualEndPosition(), nx, ny, nz) > link.Radius)
-            return;
+        {
+            PathType const mouthType = toMouth.GetPathType();
+            if (!link.UseType || !(mouthType & PATHFIND_INCOMPLETE) || (mouthType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH))
+                || toMouth.GetPolyLength() < MAX_PATH_LENGTH)
+                return;
+            PathGenerator::LongPathResult const r = toMouth.SearchLongPath(G3D::Vector3(bx, by, bz), G3D::Vector3(nx, ny, nz),
+                BOT_DUNGEON_NAV_LONG_SEARCH_NODES, BOT_DUNGEON_NAV_LONG_SEARCH_POLYS);
+            if (!r.Reached)
+                return;
+            longWalk = true;
+        }
 
         best = &link;
+        bestLong = longWalk;
         bestFarGap = farGap;
         bestWalk = toNear;
         nX = nx; nY = ny; nZ = nz;
@@ -3019,7 +3053,8 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.Ny = nY;
     approach.Nz = nZ;
     approach.Radius = best->Radius;
-    approach.UntilMs = now + (best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
+    approach.UntilMs = now + (bestLong ? BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS
+        : best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
     // Item 1234: every member walks to a point of its own inside the mouth, not the mouth coordinate (the Den's pyre
     // mouths: 244 of 316 out-of-combat stacks under 0.1 yd were members who all walked to one mouth point). A random
     // bearing and offset within half the radius (at most BOT_DUNGEON_NAV_APPROACH_SPREAD_YD), on the navmesh along a
@@ -3055,7 +3090,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         .Real("far_x", fX).Real("far_y", fY).Real("far_z", fZ)
         .Real("target_x", tx).Real("target_y", ty).Real("target_z", tz)
         .UInt("own_path_type", uint32(ownType)).Real("own_gap", ownGap).Real("far_gap", bestFarGap)
-        .Real("to_mouth", bestWalk).UInt("mouths", considered)
+        .Real("to_mouth", bestWalk).UInt("mouths", considered).Bool("long_walk", bestLong)
         .Real("point_x", approach.Px).Real("point_y", approach.Py).Real("point_z", approach.Pz).Emit();
 
     BotSteer::MoveTo(bot, approach.Px, approach.Py, approach.Pz, "dungeon_navlink_approach");
@@ -8596,10 +8631,74 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     // by `BotAI::FollowPartyAnchor` and joins the fight like any other).
     uint32 const gatherTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GatherTimeoutSeconds", BOT_DUNGEON_GATHER_TIMEOUT_SECONDS))) * 1000u;
 
+    bool const linkHold = &clock == &run.LinkGather;
     if (!clock.SinceMs)
+    {
         clock.SinceMs = now ? now : 1;
+        if (linkHold)
+        {
+            run.LinkHoldBest.clear();
+            run.LinkHoldExtended = false;
+        }
+    }
 
-    bool const expired = gatherTimeoutMs && getMSTimeDiff(clock.SinceMs, now) >= gatherTimeoutMs;
+    bool expired = gatherTimeoutMs && getMSTimeDiff(clock.SinceMs, now) >= gatherTimeoutMs;
+
+    // Item 1285: the `use` link hold waits past its bound for a member still walking to the anchor (a nav-link approach
+    // to the mouth the anchor stands in, or ground gained recently), up to BOT_DUNGEON_USE_LINK_HOLD_MAX_MS.
+    uint32 approaching = 0, gaining = 0;
+    std::string walkerName;
+    float walkerYd = 0.0f;
+    if (linkHold)
+    {
+        float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+        if (Group* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || member == bot || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive()
+                    || IsRealPlayer(member))
+                    continue;
+                float const yd = bot->GetExactDist(member);
+                if (yd <= radius)
+                    continue;
+                Run::LinkHoldGain& g = run.LinkHoldBest[member->GetGUID()];
+                if (!g.BestMs || yd < g.BestYd - BOT_DUNGEON_USE_LINK_GAIN_YD)
+                {
+                    g.BestYd = yd;
+                    g.BestMs = now ? now : 1;
+                }
+                bool walking = false;
+                if (auto const a = _navApproach.find(member->GetGUID()); a != _navApproach.end()
+                    && bot->GetExactDist(a->second.Nx, a->second.Ny, a->second.Nz) <= a->second.Radius)
+                {
+                    ++approaching;
+                    walking = true;
+                }
+                else if (getMSTimeDiff(g.BestMs, now) < BOT_DUNGEON_USE_LINK_GAIN_MS)
+                {
+                    ++gaining;
+                    walking = true;
+                }
+                if (walking && yd > walkerYd)
+                {
+                    walkerYd = yd;
+                    walkerName = member->GetName();
+                }
+            }
+        if (expired && (approaching || gaining) && getMSTimeDiff(clock.SinceMs, now) < BOT_DUNGEON_USE_LINK_HOLD_MAX_MS)
+        {
+            expired = false;
+            if (!run.LinkHoldExtended)
+            {
+                run.LinkHoldExtended = true;
+                RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "extended").Str("hold", holdName)
+                    .UInt("approaching", approaching).UInt("gaining", gaining).Str("walker", walkerName).Real("walker_yd", walkerYd)
+                    .Real("held_s", getMSTimeDiff(clock.SinceMs, now) / 1000.0).UInt("max_s", BOT_DUNGEON_USE_LINK_HOLD_MAX_MS / 1000).Emit();
+            }
+        }
+    }
 
     if (!expired)
     {
@@ -8628,6 +8727,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
             row.Str("result", "holding").Str("hold", holdName)
                 .UInt("near", near).UInt("members", members).UInt("crossing", crossing).Real("radius", gatherRadius).Str("why", why)
                 .UInt("timeout_s", gatherTimeoutMs / 1000);
+            if (linkHold)
+                row.UInt("approaching", approaching).UInt("gaining", gaining).Real("held_s", getMSTimeDiff(clock.SinceMs, now) / 1000.0);
             // Item 1219: what the straggler is doing while it is waited for - its movement generator, whether its
             // spline has ended (standing), its fight - so a hold that does not end says why from its own row.
             if (worst && worst->IsInWorld())
@@ -8649,7 +8750,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
         RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("hold", holdName)
             .UInt("near", near).UInt("members", members).Real("radius", gatherRadius).Str("straggler", worstName)
             .Real("straggler_yd", worstDistance).Bool("straggler_sight", blind != worstName)
-            .UInt("timeout_s", gatherTimeoutMs / 1000).Emit();
+            .UInt("timeout_s", gatherTimeoutMs / 1000).UInt("approaching", approaching).UInt("gaining", gaining)
+            .Real("held_s", getMSTimeDiff(clock.SinceMs, now) / 1000.0).Emit();
     }
 
     return PartyHoldDecision::Advance;

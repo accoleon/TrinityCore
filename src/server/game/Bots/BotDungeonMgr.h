@@ -637,6 +637,15 @@ private:
         GatherClock WalkGather;
         GatherClock PullGather;
         GatherClock LinkGather;
+        /// Item 1285: while the `use` link hold runs, each living member's nearest distance to the anchor (3D) and when it
+        /// was last cut by BOT_DUNGEON_USE_LINK_GAIN_YD: a member still gaining keeps the hold past its bound.
+        struct LinkHoldGain
+        {
+            float BestYd = 0.0f;
+            uint32 BestMs = 0;
+        };
+        std::map<ObjectGuid, LinkHoldGain> LinkHoldBest;
+        bool LinkHoldExtended = false;   // the `extended` row of this hold was written
         /// Item 1078, the engaged hold: when the run began holding its walk and
         /// its next pull because creatures were still fighting the party and none
         /// of them was one the puller could open on, and whether its bound
