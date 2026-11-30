@@ -69,3 +69,18 @@ out-of-combat stretch of a living follower more than 50 yd from its tank; pass.
 SearchLongPath cost (Server.log line per minute): 3-368 calls per minute, 1.0-1.6 ms worst single call, at most 331 ms
 total per minute (the minute the six staged parties walked); update time diff 1 ms (41 samples) / 2 ms (5 samples). No
 bots-tip baseline at 9 parties exists (item 1266 run 3's Server.log has no update-time lines).
+
+## Round 5 (c6b2b6c82b: 630013d39a fall-only z release, c6b2b6c82b stall goal change keeps the window)
+
+PartiesPerDungeon 6 from 11:38 PST: ledge parties 1, 3, 5 (`stage.py`, points within 0.7 yd of the ledge point),
+organic 2, 4, 6. No reload during the round. Per follower: `round5-ledge-rows.txt` (`ledge-rows.py`).
+
+| party | result |
+|---|---|
+| 5 (Cotanke) | 4/4 long approach link 14 at placement; approaches timed out at 300 s in the south valley and were taken again; 4/4 `cross crossed link 14 reason follow` 12:19:23-12:19:49; within 30 yd of the tank +471..+525 s. pass |
+| 3 (Cotankc) | 4/4 crossed link 14 reason follow 12:20:03-12:20:28; within 30 yd +446..+466 s. pass |
+| 1 (Cotanka) | the tank died alone in the hub (Magma Totem 248666, 12:12:55) and was revived at the dungeon entrance in the dream (12:13:21); the four's approaches released `far_no_nearer` every 2 s and then `own_path_normal`, and they met the tank in the dream (within 30 yd +207..+228 s). The tank then fell to (4237.6, -5546.6, 46.6) (`Travel.steer.fall`, 12:19:15) and all four looped on `Group.follow.unstick why=cut mode=teleport anchor_yd 0` every 10 s. Neither link 14 nor a stalled teleport. |
+
+Organic (run cut at its `Group.run.end ended_by=finished`; 3 `boss 2 state 3`): party 2 12 s, party 4 18 s, party 6
+3 s longest out-of-combat stretch more than 50 yd from the tank; 3/3 bosses each. pass.
+SearchLongPath cost per minute: 2-121 calls, worst single call 1.5 ms, at most 85 ms total in a minute.
