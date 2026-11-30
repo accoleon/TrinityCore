@@ -1,0 +1,8 @@
+window ../logs/worldserver/bots-events.sqlite t0 1796024766809 first entry 1796024769596
+party  members                                   tank      baron engage s  step7 s  before7  melee (closest 3D yd to Baron, Attendant pulls..engage)  gate rows (Baron)  min gate bot_yd3d (Baron)  melee_chase refusals naming Baron  bosses killed
+06     Hadrian,Jairund,Leland,Karsh,Ashton       Hadrian   None            None     False    [('Karsh', 34.7), ('Leland', 34.7), ('Ashton', 25.7)]  54 (4)  23.6  3  1/5
+07     Parker,Daician,Thibault,Landazar,Warin    Parker    655.8           629.0    False    [('Landazar', 20.1), ('Thibault', 19.7)]  67 (2)  35.7  2  2/5
+08     Vale,Moroes,Nandis,Anselm,Aimery          Vale      579.9           579.9    False    [('Nandis', 20.4)]  19 (1)  40.0  1  3/5
+09     Aran,Gunnar,Genn,Nelson,Clement           Aran      701.2           701.2    False    [('Genn', 20.3)]  31 (2)  22.1  1  2/5
+0A     Adorian,Nathan,Manos,Morlune,Walton       Adorian   645.7           618.2    False    []  0 (0)  None  0  2/5
+pooled: parties engaging Baron Silverlaine before step 7: 0 of 5; closest melee approach to the Baron during the Attendant pulls 19.7 yd (core aggro 17.5 yd)

@@ -1,0 +1,98 @@
+== Party-0-000000000006 tank Hadrian (118) members Hadrian(118,class 1),Jairund(123,class 5),Leland(128,class 4),Karsh(129,class 4),Ashton(130,class 4)
+  pull_n 14 at 599.2s picker walk_clear pack 5 target_yd 26.9; window to 779.2s
+    hold_spot 599.2s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 602.0s result=returning then= target=Haunted Servitor tank_yd=19.293453216552734 boss_yd= held_ms=
+    hold_spot 610.0s result=kept_boss then=melee_gate target=Shadowy Attendant tank_yd=30.995203018188477 boss_yd=19.747913360595703 held_ms=8032
+    hold_spot 616.1s result=kept_boss then=melee_gate target=Shadowy Attendant tank_yd=14.59862995147705 boss_yd=10.497095108032227 held_ms=14065
+    tank Attendant out_of_melee: closes 1 out_s 6.9; posture melee rows on Attendants 4 max threat 7; damage on 2 Attendants 1434
+    tank move_refused by kind (rows, refused sum, nearest): chase 3 62 [Baron Silverlaine]; hazard 1 2 [Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): stand/wanted 1 23.625446319580078
+    death 763.4s Jairund killer Shadowy Attendant 47231
+    death 773.6s Hadrian killer Shadowy Attendant 47231
+    death 777.6s Leland killer Shadowy Attendant 47231
+    wipe 777.6s result=detected
+    wipe 777.6s result=regroup
+  pull_n 14 at 901.6s picker None pack None target_yd 0.0; window to 1081.6s
+    tank Attendant out_of_melee: closes 0 out_s 0.0; posture melee rows on Attendants 0 max threat 0; damage on 0 Attendants 0
+    tank move_refused by kind (rows, refused sum, nearest): none
+    tank melee_gate (what/why rows min bot_yd3d): none
+  party wipes (result=detected, whole window): 1
+== Party-0-000000000007 tank Parker (119) members Parker(119,class 1),Daician(124,class 5),Thibault(131,class 4),Landazar(132,class 4),Warin(133,class 3)
+  pull_n 12 at 537.7s picker walk_clear pack 5 target_yd 27.0; window to 576.4s
+    hold_spot 537.7s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 540.2s result=returning then= target=Haunted Servitor tank_yd=18.196460723876953 boss_yd= held_ms=
+    hold_spot 551.9s result=kept_boss then=melee_gate target=Shadowy Attendant tank_yd=15.189477920532227 boss_yd=23.176530838012695 held_ms=11694
+    hold_spot 571.0s result=kept_boss then=melee_gate target=Shadowy Attendant tank_yd=16.915830612182617 boss_yd=19.747913360595703 held_ms=30866
+    tank Attendant out_of_melee: closes 4 out_s 5.9; posture melee rows on Attendants 7 max threat 60962; damage on 3 Attendants 10151
+    tank move_refused by kind (rows, refused sum, nearest): chase 3 246 [Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  pull_n 15 at 776.9s picker walk_clear pack 4 target_yd 22.3; window to 808.7s
+    hold_spot 776.9s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 778.2s result=returning then= target=Wailing Guardsman tank_yd=8.346087455749512 boss_yd= held_ms=
+    tank Attendant out_of_melee: closes 6 out_s 1.9; posture melee rows on Attendants 9 max threat 70773; damage on 2 Attendants 8467
+    tank move_refused by kind (rows, refused sum, nearest): chase 1 1 [Spitebone Skeleton]; step_back 1 94 [Spitebone Skeleton]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  party wipes (result=detected, whole window): 0
+== Party-0-000000000008 tank Vale (120) members Vale(120,class 1),Moroes(125,class 5),Nandis(134,class 3),Anselm(135,class 3),Aimery(136,class 3)
+  pull_n 11 at 428.6s picker engaged pack 3 target_yd 3.3; window to 441.3s
+    hold_spot 428.6s result=clear then= target= tank_yd= boss_yd= held_ms=
+    tank Attendant out_of_melee: closes 1 out_s 0.1; posture melee rows on Attendants 0 max threat 0; damage on 1 Attendants 5172
+    tank move_refused by kind (rows, refused sum, nearest): none
+    tank melee_gate (what/why rows min bot_yd3d): none
+  pull_n 14 at 511.8s picker walk_clear pack 1 target_yd 12.2; window to 519.6s
+    hold_spot 511.8s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 513.3s result=returning then= target=Shadowy Attendant tank_yd=9.313822746276855 boss_yd= held_ms=
+    tank Attendant out_of_melee: closes 0 out_s 0.0; posture melee rows on Attendants 0 max threat 0; damage on 1 Attendants 309
+    tank move_refused by kind (rows, refused sum, nearest): chase 3 638 [Shadowy Attendant]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  pull_n 15 at 523.6s picker walk_clear pack 4 target_yd 24.7; window to 553.6s
+    hold_spot 523.6s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 525.5s result=returning then= target=Shadowy Attendant tank_yd=17.29374885559082 boss_yd= held_ms=
+    hold_spot 536.6s result=kept_boss then=melee_gate target=Shadowy Attendant tank_yd=25.84600830078125 boss_yd=19.747913360595703 held_ms=11041
+    tank Attendant out_of_melee: closes 4 out_s 6.4; posture melee rows on Attendants 2 max threat 6; damage on 2 Attendants 8077
+    tank move_refused by kind (rows, refused sum, nearest): chase 2 115 [Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  pull_n 17 at 695.7s picker walk_clear pack 4 target_yd 22.2; window to 728.9s
+    hold_spot 695.7s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 697.5s result=returning then= target=Shadowy Attendant tank_yd=11.844742774963379 boss_yd= held_ms=
+    tank Attendant out_of_melee: closes 1 out_s 18.1; posture melee rows on Attendants 4 max threat 107740; damage on 1 Attendants 859
+    tank move_refused by kind (rows, refused sum, nearest): chase 6 1298 [Spitebone Skeleton]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  party wipes (result=detected, whole window): 0
+== Party-0-000000000009 tank Aran (121) members Aran(121,class 1),Gunnar(126,class 5),Genn(137,class 3),Nelson(138,class 9),Clement(139,class 9)
+  pull_n 12 at 628.7s picker walk_clear pack 3 target_yd 16.8; window to 661.3s
+    hold_spot 628.7s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 630.3s result=returning then= target=Shadowy Attendant tank_yd=13.390992164611816 boss_yd= held_ms=
+    hold_spot 647.3s result=kept_boss then=melee_gate target=Haunted Servitor tank_yd=15.968055725097656 boss_yd=18.959434509277344 held_ms=17000
+    tank Attendant out_of_melee: closes 0 out_s 16.2; posture melee rows on Attendants 0 max threat 0; damage on 2 Attendants 10768
+    tank move_refused by kind (rows, refused sum, nearest): chase 6 1429 [Shadowy Attendant,Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  pull_n 13 at 661.3s picker engaged pack 3 target_yd 2.2; window to 675.0s
+    hold_spot 661.3s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 667.0s result=kept_boss then=melee_gate target=Shadowy Attendant tank_yd=5.130855083465576 boss_yd=23.176530838012695 held_ms=5643
+    hold_spot 672.0s result=kept_boss then=melee_gate target=Shadowy Attendant tank_yd=7.130878448486328 boss_yd=19.747913360595703 held_ms=10639
+    tank Attendant out_of_melee: closes 1 out_s 0.0; posture melee rows on Attendants 1 max threat 73919; damage on 2 Attendants 9152
+    tank move_refused by kind (rows, refused sum, nearest): chase 3 3 [Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  party wipes (result=detected, whole window): 0
+== Party-0-00000000000A tank Adorian (122) members Adorian(122,class 1),Nathan(127,class 5),Manos(140,class 9),Morlune(141,class 9),Walton(142,class 9)
+  pull_n 14 at 442.9s picker engaged pack 1 target_yd 4.1; window to 444.8s
+    hold_spot 442.9s result=clear then= target= tank_yd= boss_yd= held_ms=
+    tank Attendant out_of_melee: closes 0 out_s 0.0; posture melee rows on Attendants 0 max threat 0; damage on 1 Attendants 1425
+    tank move_refused by kind (rows, refused sum, nearest): none
+    tank melee_gate (what/why rows min bot_yd3d): none
+  pull_n 17 at 514.7s picker walk_clear pack 2 target_yd 14.6; window to 566.7s
+    hold_spot 514.7s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 515.2s result=returning then= target=Shadowy Attendant tank_yd=3.4151105880737305 boss_yd= held_ms=
+    hold_spot 543.2s result=kept_boss then=melee_gate target=Shadowy Attendant tank_yd=37.56478500366211 boss_yd=19.747913360595703 held_ms=27997
+    tank Attendant out_of_melee: closes 1 out_s 27.9; posture melee rows on Attendants 1 max threat 8; damage on 1 Attendants 859
+    tank move_refused by kind (rows, refused sum, nearest): chase 9 2261 [Shadowy Attendant,Haunted Servitor]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  pull_n 20 at 762.1s picker walk_clear pack 4 target_yd 22.3; window to 807.4s
+    hold_spot 762.1s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 764.2s result=returning then= target=Shadowy Attendant tank_yd=13.509882926940918 boss_yd= held_ms=
+    tank Attendant out_of_melee: closes 3 out_s 23.5; posture melee rows on Attendants 4 max threat 4846; damage on 1 Attendants 2191
+    tank move_refused by kind (rows, refused sum, nearest): chase 6 1695 [Spitebone Skeleton]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  party wipes (result=detected, whole window): 0
+pooled: {'pulls': 13, 'kept_boss_pulls': 6, 'closes': 22, 'reached_or_threat': 12, 'chase_refused': 7748, 'deaths': 3, 'deaths_47231': 3, 'wipes': 1}
