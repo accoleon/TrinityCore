@@ -1817,8 +1817,11 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
 {
     float const goalYd = me->GetExactDist(gx, gy, gz);
     float const ax = anchor->GetPositionX(), ay = anchor->GetPositionY(), az = anchor->GetPositionZ();
-    // A new goal (the anchor, a mouth the anchor crossed from, an approach's mouth) starts the clock again.
-    bool const goalChanged = _stallBestMs && goal != _stallGoal;
+    // A new goal (the anchor, a mouth the anchor crossed from, an approach's mouth) keeps the window's start time and
+    // start position and re-measures the best distance to the new goal: a follower whose approach is released and taken
+    // again without moving must still reach the teleport.
+    if (_stallBestMs && goal != _stallGoal)
+        _stallBestYd = goalYd;
     _stallGoal = goal;
     bool const anchorJumped = goal != STALL_GOAL_APPROACH_MOUTH && _stallBestMs && std::sqrt((ax - _stallAnchorX) * (ax - _stallAnchorX)
         + (ay - _stallAnchorY) * (ay - _stallAnchorY) + (az - _stallAnchorZ) * (az - _stallAnchorZ)) > BOT_STALL_ANCHOR_JUMP_YD;
@@ -1826,7 +1829,7 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
     _stallAnchorY = ay;
     _stallAnchorZ = az;
     bool const moved = _stallBestMs && me->GetExactDist(_stallX, _stallY, _stallZ) > BOT_STALL_MOVE_YD;
-    if (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD || goalChanged || anchorJumped || moved || !_stallBestMs
+    if (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD || anchorJumped || moved || !_stallBestMs
         || goalYd < _stallBestYd - BOT_STALL_GAIN_YD)
     {
         _stallX = me->GetPositionX();
