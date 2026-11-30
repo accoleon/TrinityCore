@@ -2,3 +2,5 @@
 1796058010229|20711:804|1|699|4140
 1796057981520|spirit_of_redemption|15006|creature|Shadowy Attendant|7.3913044929504395
 1796058025234|spirit_of_redemption|15006|creature|Shadowy Attendant|2.5362319946289063
+1796058010229|{"source":"Shadowy Attendant","source_guid":"Creature-0-1-1-0-47231-0000000440","source_entry":47231,"spell":12739,"school":32,"kind":"spell","outcome":"normal","original":2163,"damage":804,"damage_mult":0.3721626400947571,"health_mult":1,"health_removed":105,"overkill":699,"absorbed":0,"absorbs":"20711:804","blocked":0,"resisted":0,"staggered":0,"hp":4140,"max_hp":4140,"killed":true}
+1796058025234|{"cause":"creature","env_type":0,"killer_entry":47231,"killer_guid":"Creature-0-1-1-0-47231-0000000440","killer_name":"Shadowy Attendant","killer_level":17,"killer_raw_level":30,"killer_max_hp":17516,"bot_max_hp":4140,"map":1,"x":-737.1748657226562,"y":-2248.710205078125,"z":19.91573715209961,"instance":false,"attackers":0,"hp_before":2.5362319946289062,"mana_before":100,"via":"spirit_of_redemption","spirit_ms":15006,"guide":"","step":-1,"quest_id":0,"dungeon_map":0}
