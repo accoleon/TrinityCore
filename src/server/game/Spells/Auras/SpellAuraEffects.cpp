@@ -2872,7 +2872,7 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
                     if (MountCapabilityEntry const* mountCapability = sMountCapabilityStore.LookupEntry(GetAmountAsInt()))
                         if (mountCapability->ModSpellAuraID > 0 && uint32(mountCapability->ModSpellAuraID) != SPELL_DYNAMIC_FLIGHT)
                             target->RemoveAurasDueToSpell(mountCapability->ModSpellAuraID, target->GetGUID());
-                    // no double application: UpdateDynamicFlight adds 406095 only without an ADV_FLYING aura
+                    // no double application: UpdateDynamicFlight adds 406095 only when it is not already on
                     player->UpdateDynamicFlight(true);
                     // Vigor: the DB2 CasterAuraSpell of Surge Forward / Skyward Ascent / Whirling Surge
                     if (!player->HasAura(SPELL_SKYRIDING_VIGOR))
