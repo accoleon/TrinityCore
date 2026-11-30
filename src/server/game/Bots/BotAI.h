@@ -294,6 +294,9 @@ private:
     uint32 _stopCutSinceMs = 0;
     /// Item 1258: the picks the current cut hold ran (one per BOT_STOP_TEST_MS), on the teleport row.
     uint32 _stopCutPicks = 0;
+    /// Item 1293: the last stop pick that found no stop saw the follower's own path to the anchor cut (the same verdict as
+    /// `_stopCutSinceMs`, in or out of combat); cleared by a pick that takes a stop. Opens the nav-link ask at any anchor distance.
+    bool _stopPathCut = false;
     /// Stops dropped as unreached in a row (the unstick after `BOT_STOP_UNREACHED_PICKS`), re-plans since the last arrival
     /// and the reason the last held stop failed; the last `none` row.
     uint32 _stopUnreached = 0;

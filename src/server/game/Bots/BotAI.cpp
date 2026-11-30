@@ -1442,6 +1442,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     auto take = [&](float x, float y, float z, char const* from, uint32 tier)
     {
         _stopCutSinceMs = 0;
+        _stopPathCut = false;
         _stop = FollowStop();
         _stop.Has = true;
         _stop.X = x;
@@ -1624,6 +1625,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     bool const anchorDoor = anchorPath.GetDoorCut().Cut;
     bool const cut = !anchorLong && !anchorDoor && ((anchorPath.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
         || std::fabs(anchorEnd.z - az) > BOT_STOP_Z_YD);
+    _stopPathCut = cut;
     bool const keep = !cut && std::hypot(mx - ax, my - ay) <= followDistance + BOT_STOP_KEEP_FAR_YD
         && BotEyesMeet(map, phase, mx, my, mz + me->GetCollisionHeight(), anchor)
         && sBotDungeonMgr->MemberMoveAllowed(me, mx, my, mz, "follow", 0.0f, false);
@@ -2821,15 +2823,25 @@ void BotAI::UpdateInstanceParty()
         // same hop the march does - only from a link mouth whose path to the
         // anchor is unreachable, and only when the anchor really is far, so a
         // member standing next to the puller never probes.
-        if (anchor && me->GetDistance(anchor) > BOT_NAV_HOP_MIN_ANCHOR_YARDS
+        // Item 1293: or when the last stop pick found the follower's own path to the anchor cut (Shadowfang Keep's loft:
+        // the anchor fights 9 yd away and 8.6 yd lower, under the loft, and the walk down is INCOMPLETE) - without it the
+        // follower held the cut and was teleported instead of taking the ramp's link.
+        bool const linkAsk = anchor && (_stopPathCut || me->GetDistance(anchor) > BOT_NAV_HOP_MIN_ANCHOR_YARDS);
+        if (linkAsk
             && sBotDungeonMgr->TryNavLinkCross(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
+        {
+            _stopCutSinceMs = 0;
             return;
+        }
 
         // Item 1221: a follower whose anchor stands where its own walk does not reach (the anchor crossed a `use` link,
         // the Den's Ethereal Pyre) walks to the near mouth of the link that ends nearer the anchor and crosses it there.
-        if (anchor && me->GetDistance(anchor) > BOT_NAV_HOP_MIN_ANCHOR_YARDS
+        if (linkAsk
             && sBotDungeonMgr->TryNavLinkApproach(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
+        {
+            _stopCutSinceMs = 0;
             return;
+        }
 
         FollowPartyAnchor();
     }
@@ -6103,6 +6115,20 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // to the gate (a tested spot at melee reach, a step out, or a stand: `MeleeGateHolds`).
             if ((!isTank || tankGated) && MeleeGateHolds(target, wantBehind ? wantAngle : target->GetRelativeAngle(me)))
                 return;
+
+            // Item 1293: a chase whose navmesh path ends short of the target (Shadowfang Keep's loft over the upper hallway:
+            // the walk down is INCOMPLETE and its end is the loft) takes the nav link that joins the two floors, the way the
+            // follow does: the hop from a mouth, else the walk to the near mouth of the link whose far side reaches the
+            // target. A hop then owns the movement (UpdateInstanceParty returns on IsCrossing before the assist); a held
+            // approach is driven from here every tick, ahead of the chase it replaces. ChaseFallsShort is cached 2 s, the
+            // crossing's mouth gate and re-probe and the approach's probe cadence bound the rest.
+            if (!inReach && ChaseFallsShort(target)
+                && (sBotDungeonMgr->TryNavLinkCross(me, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase")
+                    || sBotDungeonMgr->TryNavLinkApproach(me, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase")))
+            {
+                _meleeChaseGenerator = nullptr;
+                return;
+            }
             bool const installedAngle = installedBehind && std::fabs(_meleeChaseAngle - wantAngle) < 0.01f;
 
             bool issue = false;
