@@ -2780,7 +2780,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                         if (segMin < 0.0f || seg < segMin)
                             segMin = seg;
                     }
-                    motion->LaunchMoveSpline([surface](Movement::MoveSplineInit& init)
+                    // Item 1200: the generator launches the spline on the bot's next movement update, after this call returns:
+                    // the leg's door-cut row travels with the launch (MoveSplineInit::Launch writes it `launched` 1 through
+                    // PendingDoorCut::NoteLaunch); a generator dropped before its launch writes it as a probe.
+                    std::shared_ptr<PendingDoorCut> const launchRow = std::make_shared<PendingDoorCut>(std::move(legRow));
+                    motion->LaunchMoveSpline([surface, launchRow](Movement::MoveSplineInit& init)
                     {
                         init.MovebyPath(surface);
                     }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
