@@ -1667,8 +1667,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             state.WaitHoldMs = now ? now : 1;
             bot->StopMoving();
             bot->GetMotionMaster()->MoveIdle();
-            GuideEv("step", "hold", bot, state).Str("kind", "serving_wait").Str("guide", state.Route ? state.Route->Key : std::string())
-                .UInt("step", state.Step).Emit();
+            GuideEv("step", "hold", bot, state).Str("kind", "serving_wait").Str("guide", state.Route ? state.Route->Key : std::string()).Emit();
         }
         RefreshStepBudget(state, now);
         state.RestExit = "serving wait";
@@ -1679,7 +1678,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         uint32 const held = now - state.WaitHoldMs;
         state.WaitHoldMs = 0;
         GuideEv("step", "hold", bot, state).Str("kind", "wait_released").Str("guide", state.Route ? state.Route->Key : std::string())
-            .UInt("step", state.Step).UInt("held_ms", held).Emit();
+            .UInt("held_ms", held).Emit();
     }
 
     if (TryStartFastForward(bot, state, now))
