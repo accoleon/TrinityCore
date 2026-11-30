@@ -8009,7 +8009,7 @@ bool BotDungeonMgr::MeleePointsRefused(Player* tank, Run const& run, Unit* targe
 }
 
 bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, float& outX, float& outY, float& outZ,
-    uint32& tested, uint32& candidateCount, uint32& seen, float& outWalk, G3D::Vector3& outStop) const
+    uint32& tested, uint32& candidateCount, uint32& seen, float& outWalk, G3D::Vector3& outStop, float stopSpreadYd) const
 {
     tested = 0;
     outWalk = 0.0f;
@@ -8064,7 +8064,8 @@ bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, f
             continue;
         Creature* stopNearest = nullptr;
         float stopMargin = 0.0f;
-        if (!ClearOfUnengaged(tank, run, stop.x, stop.y, stop.z, stopNearest, stopMargin, BOT_DUNGEON_SIGHT_SPREAD_YD))
+        if (!ClearOfUnengaged(tank, run, stop.x, stop.y, stop.z, stopNearest, stopMargin,
+                std::max(BOT_DUNGEON_SIGHT_SPREAD_YD, stopSpreadYd)))
             continue;
         if (SightInTeleportTrigger(tank, c.X, c.Y, c.Z))
             continue;
@@ -8157,21 +8158,33 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
         if (run.SightTestMs && getMSTimeDiff(run.SightTestMs, now) < BOT_DUNGEON_SIGHT_TEST_MS)
             return false;
         run.SightTestMs = now ? now : 1;
+        // An encounter boss among the blockers of every melee point: the pull ends once the target's own point is clear and
+        // the melee gate takes the party to it. Any other blocker has no melee gate after it: the pull starts and ends on the
+        // test the tank's chase makes (the target's point with the party's spread), so it runs whenever that chase is
+        // refused and ends where the chase is allowed.
         Creature* boss = nullptr;
         Creature* blocker = nullptr;
-        if (!MeleePointsRefused(tank, run, target, boss, blocker))
-            return false;
+        float spreadYd = 0.0f;
+        if (!MeleePointsRefused(tank, run, target, boss, blocker) || !boss)
+        {
+            boss = nullptr;
+            float chaseMargin = 0.0f;
+            if (ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), blocker,
+                    chaseMargin, BOT_DUNGEON_PARTY_SPREAD_YD) || !blocker || IsEncounterBoss(blocker))
+                return false;
+            spreadYd = BOT_DUNGEON_PARTY_SPREAD_YD;
+        }
 
         float x = 0.0f, y = 0.0f, z = 0.0f, walk = 0.0f;
         uint32 tested = 0, candidateCount = 0, seen = 0;
         G3D::Vector3 stop;
-        bool const found = PickSightPoint(tank, run, target, x, y, z, tested, candidateCount, seen, walk, stop);
+        bool const found = PickSightPoint(tank, run, target, x, y, z, tested, candidateCount, seen, walk, stop, spreadYd);
         BotEvent ev = row(found ? "started" : "released");
         bossOf(ev, boss);
         if (blocker)
             ev.UInt("nearest_entry", blocker->GetEntry()).Str("nearest_name", blocker->GetName())
                 .UInt("nearest_spawn", uint32(blocker->GetSpawnId())).Real("nearest_yd", blocker->GetExactDist2d(creature));
-        ev.UInt("tested", tested).UInt("candidates", candidateCount).UInt("seen", seen);
+        ev.UInt("tested", tested).UInt("candidates", candidateCount).UInt("seen", seen).Real("spread_yd", spreadYd);
         if (found)
         {
             ev.Real("x", x).Real("y", y).Real("z", z).Real("walk_yd", walk).Real("point_target_yd", creature->GetExactDist(x, y, z))
@@ -8192,18 +8205,19 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
         run.SightY = y;
         run.SightZ = z;
         run.SightStartMs = now ? now : 1;
+        run.SightSpreadYd = spreadYd;
         run.SightPhaseMs = run.SightStartMs;
         run.SightMemberSpot.clear();
         run.SightPhase = BotAI::ThreatVictimOf(creature) == tank ? 2 : 1;
     }
     run.SightSeenMs = now ? now : 1;
 
-    // The end: the target's own point is out of every un-engaged aggro radius (the melee gate then finds melee points
-    // round it), or the bound is spent.
+    // The end: the target's own point (with the pull's spread) is out of every un-engaged aggro radius (the melee gate or
+    // the chase then reaches it), or the bound is spent.
     Creature* nearest = nullptr;
     float margin = 0.0f;
     bool const clearNow = ClearOfUnengaged(tank, run, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
-        nearest, margin);
+        nearest, margin, run.SightSpreadYd);
     bool const spent = getMSTimeDiff(run.SightStartMs, now) >= BOT_DUNGEON_SIGHT_PULL_MS;
     if (clearNow || spent)
     {
