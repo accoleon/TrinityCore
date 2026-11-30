@@ -1,0 +1,28 @@
+# run 3, final wait: Group.finder rows with id > 14161 (fresh boot of binary 317aeb8858)
+14186|queue|||||none|
+14187|fill|Tank|Kuthbert|90|1|reusing|
+14188|fill|Healer|Vale|90|1|reusing|
+14189|fill|Dps|Cedric|90|1|reusing|
+14190|fill|Dps|Fanathor|90|1|reusing|
+14197|fill|Tank|Kuthbert|90|1|waking|
+14201|fill|Healer|Vale|90|1|waking|
+14205|fill|Dps|Cedric|90|1|waking|
+14209|fill|Dps|Fanathor|90|1|waking|
+14316|fill|Dps|Cedric|90|1|ready|
+14320|queue|Dps||||queued|
+14467|queue|||||none|
+14509|fill|Dps|Cedric|90|1|not_seated|
+14510|queue|||||none|
+# counts
+reused_below_90|0
+not_seated|1
+in_flight_error|0
+distinct_names_reusing|4
+reusing_rows|4
+# stop cause for woken level-90 bots (guid 104 event 14227+)
+14259|logout|104|{"reason":"step_relog"}
+14260|BotMgr|104|{"before":4,"left":0,"kept":0}
+14261|Quest|104|{"before":1,"left":0,"kept":0}
+14262|Guide|104|{"before":0,"left":0,"kept":0}
+14263|Rotation|104|{"before":0,"left":0,"kept":2}
+14264|Spec|104|{"before":1,"left":0,"kept":1}

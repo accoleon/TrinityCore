@@ -1,0 +1,53 @@
+# run 3 Group.finder rows (bots-events.sqlite, ids)
+9104|fill|Tank|Kuthbert|90|1|waking||
+9108|fill|Healer|Vale|90|1|waking||
+9112|fill|Dps|Cedric|90|1|waking||
+9116|fill|Dps|Fanathor|90|1|waking||
+9188|fill|Tank|Kuthbert|90|1|ready||
+9189|fill|Healer|Vale|90|1|ready||
+9190|fill|Dps|Cedric|90|1|ready||
+9191|fill|Dps|Fanathor|90|1|ready||
+9192|queue|Tank||||queued||
+9193|queue|Healer||||queued||
+9194|queue|Dps||||queued||
+9195|queue|Dps||||queued||
+9199|proposal|||||sent||
+9200|proposal|||||sent||
+9201|proposal|||||sent||
+9202|proposal|||||sent||
+9203|proposal|||||accepted||
+9204|proposal|||||accepted||
+9205|proposal|||||accepted||
+9206|proposal|||||accepted||
+9212|fill|Tank|Kuthbert|90|1|seated||
+9213|fill|Healer|Vale|90|1|seated||
+9214|fill|Dps|Cedric|90|1|seated||
+9215|fill|Dps|Fanathor|90|1|seated||
+9472|queue|||||kept||entry_in_live_wait
+9473|queue|||||kept||entry_in_live_wait
+9474|queue|||||kept||entry_in_live_wait
+9475|queue|||||none||queued 0 of 1 missing slot(s): still 1 damage short, and the 1 slot(s) no candidate can cover are being filled by 1 offline pool bot(s) and 0 new bot(s) (see the to-reuse and to-generate lines)
+9476|fill|Dps|Fanathor|90|1|reusing||
+9488|fill|Dps|Fanathor|90|1|waking||
+9549|queue|||||none||queued 0 of 1 missing slot(s): still 1 damage short (see the per-bot lines)
+9658|queue|||||none||queued 0 of 3 missing slot(s): still 1 tank, 1 healer, 1 damage short, and the 2 slot(s) no candidate can cover are being filled by 2 offline pool bot(s) and 0 new bot(s) (see the to-reuse and to-gene
+9659|fill|Tank|Kuthbert|90|1|reusing||
+9660|fill|Healer|Vale|90|1|reusing||
+9691|fill|Tank|Kuthbert|90|1|waking||
+9695|fill|Healer|Vale|90|1|waking||
+9770|queue|||||none||queued 0 of 4 missing slot(s): still 1 tank, 1 healer, 2 damage short, and the 1 slot(s) no candidate can cover are being filled by 1 offline pool bot(s) and 0 new bot(s) (see the to-reuse and to-gene
+10593|queue|||||left||wait_over_released
+11356|queue|||||none||queued 0 of 4 missing slot(s): still 1 tank, 1 healer, 2 damage short, and the 4 slot(s) no candidate can cover are being filled by 4 offline pool bot(s) and 0 new bot(s) (see the to-reuse and to-gene
+11357|fill|Tank|Kuthbert|90|1|reusing||
+11358|fill|Healer|Vale|90|1|reusing||
+11359|fill|Dps|Cedric|90|1|reusing||
+11360|fill|Dps|Fanathor|90|1|reusing||
+11369|fill|Tank|Kuthbert|90|1|waking||
+11373|fill|Healer|Vale|90|1|waking||
+11377|fill|Dps|Cedric|90|1|waking||
+11381|fill|Dps|Fanathor|90|1|waking||
+11486|fill|Dps|Cedric|90|1|ready||
+11490|queue|Dps||||queued||
+11637|queue|||||none||queued 0 of 4 missing slot(s): still 1 tank, 1 healer, 2 damage short (see the per-bot lines)
+11646|fill|Dps|Cedric|90|1|not_seated||
+11647|queue|||||none||queued 0 of 4 missing slot(s): still 1 tank, 1 healer, 2 damage short, and the 1 slot(s) no candidate can cover are being filled by 0 offline pool bot(s) and 1 new bot(s) (see the to-reuse and to-gene
