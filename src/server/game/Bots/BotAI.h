@@ -1227,6 +1227,7 @@ private:
         uint32 LastMs = 0;
         uint32 CastId = 0;
     };
+    // bot-state: owner BotAI
     std::unordered_map<ObjectGuid, ReachSeen> _reachSeen;   // item 1266: the reach_seen lines
     ObjectGuid _bossSampleVictim;                           // item 1266: boss_stand_sample lines
     uint32 _bossSampleStartMs = 0;

@@ -472,15 +472,15 @@ private:
         /// `passes over` refusals write no row of their own; their counts go on the next pull row).
         mutable std::map<std::string, uint32> PullRefused;
         /// Item 1232: the patrols and wanderers `PatrolGate` refused to pull first, so each refusal is written once per run.
-        std::set<ObjectGuid> PatrolFirstRefused;
+        std::set<ObjectGuid> PatrolFirstRefused;   // bot-state: owner Run
         /// Item 1232: the patrol the pull waits on (`PatrolGate` case a), since when, its last evaluation, and the
         /// roamers whose wait ended (away or gave up) for the pull about to commit; cleared when a pull commits.
         ObjectGuid PatrolWaitRoamer;
         uint32 PatrolWaitSinceMs = 0;
         uint32 PatrolWaitEvalMs = 0;
         uint32 PatrolWaitTotalSinceMs = 0;
-        std::set<ObjectGuid> PatrolWaitDone;
-        std::set<ObjectGuid> PatrolInPack;
+        std::set<ObjectGuid> PatrolWaitDone;   // bot-state: owner Run
+        std::set<ObjectGuid> PatrolInPack;   // bot-state: owner Run
         /// Item 833: how the run ended, latched where the end is decided (finished / finder_complete / wipe_policy /
         /// human_leash) and written on the run's one `Group.run.end` row when it closes; the last boss count the run
         /// read (`FullClear`); the route anchor the last `lead.drive result=advancing` row named.
@@ -649,7 +649,7 @@ private:
             float X = 0.0f, Y = 0.0f, Z = 0.0f;   // where it stood when it last moved BOT_DUNGEON_USE_LINK_MOVE_YD
             uint32 MovedMs = 0;
         };
-        std::map<ObjectGuid, LinkHoldGain> LinkHoldBest;
+        std::map<ObjectGuid, LinkHoldGain> LinkHoldBest;   // bot-state: owner Run
         bool LinkHoldExtended = false;   // the `extended` row of this hold was written
         /// Item 1078, the engaged hold: when the run began holding its walk and
         /// its next pull because creatures were still fighting the party and none
