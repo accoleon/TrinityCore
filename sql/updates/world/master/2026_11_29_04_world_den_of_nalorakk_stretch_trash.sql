@@ -1,9 +1,10 @@
 -- Den of Nalorakk (map 2825): trash between The Hoardmonger 241812 and Sentinel of Winter 244100 (item 1274).
 -- Rows adopted as drafted (build/dungeon-recon/den-of-nalorakk-stretch/creature.sql); navmesh check: all 93 rows within 0.01 yd of the mesh and reachable from the nearest guide walk point.
 -- The stretch templates were unfinished (faction 35, ContentTuningID 0, no StaticFlags1): give them the spawned Den trash's faction 16, tuning 3906 and StaticFlags1 268435456.
+-- Snow Orb Stalker 251189 (invisible stalker models 169/11686, casts Create Bonfire 1253083 for players) keeps its faction 35.
 SET @CGUID := 12195000;
 
-UPDATE `creature_template` SET `faction`=16 WHERE `entry` IN (241869,241872,241874,241876,241911,250478,251189);
+UPDATE `creature_template` SET `faction`=16 WHERE `entry` IN (241869,241872,241874,241876,241911,250478);
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=3906, `StaticFlags1`=268435456 WHERE `Entry` IN (241869,241872,241874,241876,241911,250478,251189) AND `DifficultyID`=0;
 
 DELETE FROM `creature` WHERE `guid` BETWEEN @CGUID+0 AND @CGUID+92;
