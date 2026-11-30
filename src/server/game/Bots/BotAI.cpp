@@ -62,6 +62,7 @@
 #include "SpellHistory.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
+#include "SmartEnum.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
 #include "ThreatManager.h"
@@ -722,6 +723,17 @@ void BotAI::UpdateAI(uint32 diff)
                 }
             }
         }
+    }
+
+    // Item 1265: a core-race hunter bot never has a pet. Since 9.0.1 the client tames the first one and
+    // `playercreateinfo_cast_spell` carries a Summon Pet row (SPELL_EFFECT_CREATE_TAMED_PET) only for the allied races, and a
+    // bot never tames. With no pet at all (a dead one is the rotation's Revive Pet 982), out of combat, the bot casts its
+    // race's starter Summon Pet on itself; `Spell::EffectCreateTamedPet` creates, saves and initialises the pet. Pet
+    // utilities are learned at level 5, so the gate is Call Pet 883.
+    if (now >= _petGrantNextMs)
+    {
+        _petGrantNextMs = now + 10000;
+        TryGrantStarterPet();
     }
 
     // Autogearing is a general layer too: whatever the goal, wear looted
@@ -9582,4 +9594,80 @@ void BotAI::EndSideFacing(char const* why)
         .Real("victim_off_facing_deg", sf.VictimOffDeg).Real("move_off_facing_deg", sf.MoveOffDeg).Real("max_victim_off_facing_deg", sf.MaxVictimOffDeg)
         .UInt("duration_ms", durationMs).UInt("relaunches", sf.Relaunches).Str("end", why).UInt("unit_state", sf.UnitState)
         .UInt("spec", uint32(me->GetPrimarySpecialization())).Emit();
+}
+
+// Item 1265: the starter pet of a hunter bot that has none (see the caller in the per-update pet block).
+void BotAI::TryGrantStarterPet()
+{
+    if (me->GetClass() != CLASS_HUNTER || !me->IsAlive() || me->IsInCombat() || me->IsMounted() || me->IsInFlight()
+        || me->HasAuraType(SPELL_AURA_MOUNTED) || me->GetPet() || !me->HasSpell(883))
+        return;
+
+    PetStable const* stable = me->GetPetStable();
+    if (stable)
+        for (auto const& active : stable->ActivePets)
+            if (active)
+                return;
+
+    uint8 const race = me->GetRace();
+    uint32 spellId = 0;
+    int32 entry = 0;
+    auto tamedEntry = [](uint32 id) -> int32
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(id, DIFFICULTY_NONE);
+        if (!info)
+            return 0;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_CREATE_TAMED_PET))
+                return effect.MiscValue;
+        return 0;
+    };
+
+    // (a) the allied races' own row
+    if (PlayerInfo const* info = sObjectMgr->GetPlayerInfo(race, CLASS_HUNTER))
+        for (uint32 id : info->castSpells[size_t(PlayerCreateMode::Normal)])
+            if (int32 e = tamedEntry(id))
+            {
+                spellId = id;
+                entry = e;
+                break;
+            }
+
+    // (b) the core races' starter pets (the client's choice of the first tame), (c) Gnome and anything else: the Human one
+    if (!spellId)
+    {
+        switch (race)
+        {
+            case RACE_HUMAN: spellId = 79597; break;
+            case RACE_DWARF: spellId = 79593; break;
+            case RACE_NIGHTELF: spellId = 79602; break;
+            case RACE_DRAENEI: spellId = 79601; break;
+            case RACE_WORGEN: spellId = 79596; break;
+            case RACE_ORC: spellId = 79598; break;
+            case RACE_UNDEAD_PLAYER: spellId = 79600; break;
+            case RACE_TAUREN: spellId = 79603; break;
+            case RACE_TROLL: spellId = 79599; break;
+            case RACE_BLOODELF: spellId = 79594; break;
+            case RACE_GOBLIN: spellId = 79595; break;
+            case RACE_PANDAREN_NEUTRAL:
+            case RACE_PANDAREN_ALLIANCE:
+            case RACE_PANDAREN_HORDE: spellId = 107924; break;
+            default: spellId = 79597; break;
+        }
+        entry = tamedEntry(spellId);
+    }
+
+    BotEvent ev("Combat", "rotation", "pet_grant");
+    ev.Bot(me).UInt("spell", spellId).Int("entry", entry).UInt("race", race);
+    if (!spellId || !entry)
+    {
+        ev.Str("result", "no_spell").Emit();
+        return;
+    }
+
+    SpellCastResult const result = me->CastSpell(me, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    ev.Str("result", result == SPELL_CAST_OK ? std::string_view("granted") : std::string_view(EnumUtils::ToConstant(result)));
+    if (Pet* const pet = me->GetPet())
+        ev.Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry());
+    ev.Emit();
 }
