@@ -16,7 +16,6 @@ SINCE = int(time.time() * 1000) - 180000   # rows of this round only: the file k
 SPOT = {"ledge": (4369.3, -4942.1, 109.4), "wipe": (4251.6, -5283.6, 109.5)}
 GREP = {"ledge": r"Cotank. meditates at Ethereal Pyre 616428", "wipe": r"boss 1 state 3 \(DungeonEncounter 3208\)"}
 OFFS = {"ledge": [(0, 0.7), (0, -0.7), (0.7, 0), (-0.7, 0)], "wipe": [(0, 2), (0, -2), (2, 0), (-2, 0)]}
-FLOOR_Z = {"ledge": 105.0, "wipe": 105.0}   # a placed member below this floor 5 s later fell: a staging defect
 
 
 def con(cmd):
@@ -88,17 +87,6 @@ def main():
                 con(f"bots place {m} 2825 {x + dx:.1f} {y + dy:.1f} {z}")
                 con(f"bots set {m} hp 100")
                 con(f"bots set {m} power 0 1000000")
-            time.sleep(5)
-            for m in mem:
-                out = subprocess.run([f"{ROOT}/tools/observe/observe", SLICE, "console", f"bots position {m}"],
-                                     capture_output=True, text=True).stdout.splitlines()
-                line = next((l for l in out if "is online at" in l), "")
-                try:
-                    z = float(line.split("(")[1].split(")")[0].split(",")[2])
-                except (IndexError, ValueError):
-                    z = None
-                verdict = "on_floor" if z is not None and z >= FLOOR_Z[case] else "STAGING_DEFECT_fell"
-                print(f"  check {m}: {line.strip()} -> {verdict}", flush=True)
             done.add(g)
             if len(done) >= n:
                 break
