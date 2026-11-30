@@ -25,7 +25,8 @@ names = {g: n for g, n in c.execute("SELECT guid, name FROM bot")}
 groups = defaultdict(set)
 for g, guid in c.execute("SELECT DISTINCT json_extract(payload,'$.group'), guid FROM event WHERE t>=? AND t<? AND "
                          "subsystem='Group' AND json_extract(payload,'$.group') LIKE 'Party-%'", (since, until)):
-    groups[g].add(guid)
+    if guid is not None:
+        groups[g].add(guid)
 worst_all = 0.0
 for grp in sorted(groups):
     mem = groups[grp]

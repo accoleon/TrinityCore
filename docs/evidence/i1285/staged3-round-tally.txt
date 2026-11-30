@@ -1,0 +1,272 @@
+Party-0-000000000001 tank Cotanka bosses 2/3 (Hoardmonger,Sentinel) longest ooc >50 yd: 27 s (Coheala from +1959.0 s) PASS
+   1941.7 Cotanka  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=69
+   1950.6 Cotanka  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   1953.6 Cotanka  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   1956.7 Comagea  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1956.7 Comageb  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1956.7 Comagec  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1956.7 Coheala  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1968.9 Coheala  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=328
+   1969.5 Comagea  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=325
+   1976.1 Comageb  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=325
+   1984.7 Comagec  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=327
+   2534.3 Comageb  unstick why=unreached mode=stop teleported=None anchor_yd=23 hold_ms=None from=(5019,-4841,-23)
+   2537.0 Comagec  unstick why=unreached mode=stop teleported=None anchor_yd=23 hold_ms=None from=(5019,-4841,-23)
+   2539.2 Comageb  unstick why=unreached mode=stop teleported=None anchor_yd=22 hold_ms=None from=(5018,-4840,-23)
+   2541.9 Comagec  unstick why=unreached mode=stop teleported=None anchor_yd=22 hold_ms=None from=(5018,-4840,-23)
+   2544.1 Comageb  unstick why=unreached mode=stop teleported=None anchor_yd=22 hold_ms=None from=(5018,-4840,-23)
+   2546.8 Comagec  unstick why=unreached mode=stop teleported=None anchor_yd=22 hold_ms=None from=(5018,-4840,-23)
+   2548.9 Comageb  unstick why=unreached mode=stop teleported=None anchor_yd=22 hold_ms=None from=(5018,-4840,-23)
+   2549.2 Comagea  unstick why=unreached mode=stop teleported=None anchor_yd=23 hold_ms=None from=(5020,-4842,-23)
+   2551.7 Comagec  unstick why=unreached mode=stop teleported=None anchor_yd=22 hold_ms=None from=(5018,-4840,-23)
+   2553.8 Comageb  unstick why=unreached mode=stop teleported=None anchor_yd=22 hold_ms=None from=(5018,-4840,-23)
+   2595.2 Comagea  unstick why=unreached mode=stop teleported=None anchor_yd=2 hold_ms=None from=(4995,-4853,-23)
+   2600.2 Comagea  unstick why=unreached mode=stop teleported=None anchor_yd=3 hold_ms=None from=(4995,-4853,-23)
+   2605.2 Comagea  unstick why=unreached mode=stop teleported=None anchor_yd=3 hold_ms=None from=(4995,-4853,-23)
+   2610.1 Comagea  unstick why=unreached mode=stop teleported=None anchor_yd=3 hold_ms=None from=(4995,-4853,-23)
+   2615.0 Comagea  unstick why=unreached mode=stop teleported=None anchor_yd=2 hold_ms=None from=(4995,-4853,-23)
+Party-0-000000000002 tank Cotankb bosses 2/3 (Hoardmonger,Sentinel) longest ooc >50 yd: 96 s (Cohealb from +1980.0 s) FAIL
+   1957.8 Cotankb  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=53
+   1963.5 Cotankb  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   1966.5 Cotankb  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   1969.5 Cohealb  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1969.5 Comaged  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1969.5 Comagee  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1969.5 Comagef  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1983.3 Cohealb  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=365
+   1987.9 Comaged  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=353
+   1993.7 Comagee  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=350
+   1998.4 Comagef  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=354
+   2024.3 Cotankb  regroup gave_up hold=walk straggler=Cohealb yd=758 approaching=0 gaining=0 held_s=45.008
+   2076.3 Cotankb  regroup gave_up hold=pull straggler=Comagef yd=664 approaching=0 gaining=0 held_s=45.003
+   2260.4 Cohealb  navlink approach link=14 result=crossing reason=follow long_walk=None to_mouth=6
+   2263.5 Cohealb  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2287.9 Comaged  navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=42
+   2287.9 Comaged  navlink approach link=14 result=walking reason=follow long_walk=False to_mouth=42
+   2293.1 Comaged  navlink approach link=14 result=crossing reason=follow long_walk=None to_mouth=6
+   2293.7 Comagee  navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=80
+   2293.7 Comagee  navlink approach link=14 result=walking reason=follow long_walk=False to_mouth=80
+   2296.1 Comaged  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2298.4 Comagef  navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=48
+   2298.4 Comagef  navlink approach link=14 result=walking reason=follow long_walk=False to_mouth=48
+   2304.4 Comagee  navlink approach link=14 result=crossing reason=follow long_walk=None to_mouth=6
+   2304.4 Comagef  navlink approach link=14 result=crossing reason=follow long_walk=None to_mouth=6
+   2307.4 Comagee  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2307.4 Comagef  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2308.5 Cotankb  regroup gave_up hold=walk straggler=Comagef yd=126 approaching=0 gaining=0 held_s=45.008
+Party-0-000000000003 tank Cotankc bosses 2/3 (Hoardmonger,Sentinel) longest ooc >50 yd: 106 s (Comageg from +2516.0 s) FAIL
+   1911.5 Cotankc  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=36
+   1915.4 Cotankc  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   1918.5 Cotankc  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   1921.5 Cohealc  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1921.5 Comageg  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1921.5 Comageh  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1921.5 Comagei  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1933.8 Comageg  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=325
+   1935.3 Cohealc  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=328
+   1940.4 Comageh  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=325
+   1945.3 Comagei  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=327
+   2515.8 Comagei  navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=304
+   2515.9 Comageh  navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=304
+   2515.9 Comageg  navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=300
+   2515.9 Cohealc  navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=298
+   2515.9 Comagei  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=304
+   2515.9 Comageh  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=304
+   2515.9 Comageg  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=300
+   2515.9 Cohealc  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=298
+   2560.9 Cotankc  regroup gave_up hold=walk straggler=Comageg yd=545 approaching=0 gaining=0 held_s=45.007
+   2622.8 Cotankc  regroup gave_up hold=pull straggler=Comagei yd=660 approaching=0 gaining=0 held_s=45.003
+Party-0-000000000004 tank Cotankd bosses 2/3 (Hoardmonger,Sentinel) longest ooc >50 yd: 145 s (Codpsa from +1950.0 s) FAIL
+   1949.0 Cotankd  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=85
+   1994.8 Cotankd  regroup gave_up hold=walk straggler=Codpsa yd=449 approaching=0 gaining=0 held_s=45.005
+   2050.2 Cotankd  regroup extended hold=use_link straggler=Coheald yd=404 approaching=0 gaining=4 held_s=45.009
+   2106.4 Cotankd  regroup gave_up hold=use_link straggler=Codpsc yd=9 approaching=0 gaining=0 held_s=101.159
+   2106.4 Cotankd  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   2109.4 Cotankd  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   2112.4 Codpsc   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2112.4 Coheald  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2112.4 Codpsa   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2112.4 Codpsb   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2533.0 Cotankd  navlink approach link=13 result=walking reason=gate long_walk=False to_mouth=71
+   2572.3 Cotankd  navlink approach link=13 result=crossing reason=gate long_walk=None to_mouth=6
+   2575.5 Cotankd  navlink cross link=13 result=crossed reason=gate long_walk=None to_mouth=0
+   2578.5 Codpsc   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2578.5 Coheald  navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2578.5 Codpsa   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2578.5 Codpsb   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+Party-0-000000000005 tank Cotanke bosses 2/3 (Hoardmonger,Sentinel) longest ooc >50 yd: 124 s (Coheale from +2194.0 s) FAIL
+   2047.9 Coheale  unstick why=unreached mode=stop teleported=None anchor_yd=2 hold_ms=None from=(4534,-5216,57)
+   2048.2 Codpse   unstick why=unreached mode=stop teleported=None anchor_yd=27 hold_ms=None from=(4529,-5240,58)
+   2048.2 Codpsf   unstick why=unreached mode=stop teleported=None anchor_yd=7 hold_ms=None from=(4527,-5218,57)
+   2049.0 Codpsd   unstick why=unreached mode=stop teleported=None anchor_yd=18 hold_ms=None from=(4548,-5218,52)
+   2051.0 Codpse   unstick why=unreached mode=stop teleported=None anchor_yd=19 hold_ms=None from=(4530,-5231,57)
+   2053.1 Cotanke  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=61
+   2061.1 Cotanke  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   2064.1 Cotanke  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   2067.1 Coheale  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2067.1 Codpsd   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2067.1 Codpse   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2067.1 Codpsf   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2079.2 Codpsf   navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=331
+   2079.5 Codpsd   navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=328
+   2080.3 Codpse   navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=325
+   2082.0 Coheale  navlink approach link=14 result=walking reason=follow long_walk=True to_mouth=327
+   2238.0 Cotanke  regroup gave_up hold=walk straggler=Coheale yd=523 approaching=0 gaining=0 held_s=45.008
+   2318.4 Cotanke  regroup gave_up hold=pull straggler=Codpsd yd=501 approaching=0 gaining=0 held_s=45.007
+   2396.6 Codpse   navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=146
+   2396.6 Codpsd   navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=146
+   2396.6 Coheale  navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=13
+   2396.6 Codpse   navlink approach link=14 result=walking reason=follow long_walk=False to_mouth=146
+   2396.6 Codpsd   navlink approach link=14 result=walking reason=follow long_walk=False to_mouth=146
+   2396.6 Coheale  navlink approach link=14 result=walking reason=follow long_walk=False to_mouth=13
+   2397.5 Coheale  navlink approach link=14 result=crossing reason=follow long_walk=None to_mouth=6
+   2400.5 Coheale  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2416.9 Codpse   navlink approach link=14 result=crossing reason=follow long_walk=None to_mouth=6
+   2416.9 Codpsd   navlink approach link=14 result=crossing reason=follow long_walk=None to_mouth=6
+   2419.9 Codpse   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2419.9 Codpsd   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2438.4 Codpsf   navlink approach link=14 result=timed_out reason=follow long_walk=None to_mouth=293
+   2705.7 Cotanke  regroup gave_up hold=walk straggler=Codpse yd=7 approaching=0 gaining=0 held_s=45.006
+Party-0-000000000006 tank Cotankf bosses 2/3 (Hoardmonger,Sentinel) longest ooc >50 yd: 142 s (Codpsh from +1919.0 s) FAIL
+   1863.4 Cohealf  unstick why=unreached mode=stop teleported=None anchor_yd=12 hold_ms=None from=(4556,-5233,54)
+   1913.9 Cotankf  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=53
+   1959.0 Cotankf  regroup gave_up hold=walk straggler=Codpsg yd=475 approaching=0 gaining=0 held_s=45.001
+   2010.6 Cotankf  regroup extended hold=use_link straggler=Cohealf yd=407 approaching=0 gaining=4 held_s=45.006
+   2066.7 Cotankf  regroup gave_up hold=use_link straggler=Codpsi yd=9 approaching=0 gaining=0 held_s=101.091
+   2066.7 Cotankf  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   2069.8 Cotankf  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   2072.8 Codpsi   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2072.8 Cohealf  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2072.8 Codpsg   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2072.8 Codpsh   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2410.5 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=34 hold_ms=None from=(4965,-4847,-23)
+   2414.9 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=34 hold_ms=None from=(4966,-4849,-23)
+   2419.1 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=36 hold_ms=None from=(4966,-4849,-23)
+   2419.7 Codpsg   unstick why=unreached mode=stop teleported=None anchor_yd=37 hold_ms=None from=(4966,-4849,-23)
+   2427.2 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=38 hold_ms=None from=(4966,-4849,-23)
+   2432.2 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=38 hold_ms=None from=(4966,-4849,-23)
+   2437.5 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=39 hold_ms=None from=(4966,-4848,-23)
+   2442.6 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=38 hold_ms=None from=(4966,-4849,-23)
+   2474.3 Codpsi   unstick why=unreached mode=stop teleported=None anchor_yd=17 hold_ms=None from=(4975,-4845,-23)
+   2484.1 Codpsi   unstick why=unreached mode=stop teleported=None anchor_yd=33 hold_ms=None from=(4962,-4836,-23)
+   2488.7 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=30 hold_ms=None from=(5003,-4822,-23)
+   2489.2 Codpsi   unstick why=unreached mode=stop teleported=None anchor_yd=33 hold_ms=None from=(4961,-4837,-23)
+   2494.1 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=30 hold_ms=None from=(5003,-4822,-23)
+   2494.2 Codpsi   unstick why=unreached mode=stop teleported=None anchor_yd=32 hold_ms=None from=(4962,-4837,-23)
+   2499.5 Codpsi   unstick why=unreached mode=stop teleported=None anchor_yd=32 hold_ms=None from=(4962,-4837,-23)
+   2504.4 Codpsi   unstick why=unreached mode=stop teleported=None anchor_yd=32 hold_ms=None from=(4962,-4837,-23)
+   2504.9 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=30 hold_ms=None from=(5003,-4823,-23)
+   2543.7 Cohealf  unstick why=unreached mode=stop teleported=None anchor_yd=24 hold_ms=None from=(4978,-4868,-23)
+   2545.9 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=36 hold_ms=None from=(5024,-4857,-23)
+   2549.5 Cohealf  unstick why=unreached mode=stop teleported=None anchor_yd=24 hold_ms=None from=(4978,-4868,-23)
+   2550.8 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=35 hold_ms=None from=(5024,-4855,-23)
+   2554.8 Cohealf  unstick why=unreached mode=stop teleported=None anchor_yd=23 hold_ms=None from=(4977,-4868,-23)
+   2556.3 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=34 hold_ms=None from=(5023,-4848,-23)
+   2560.0 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=33 hold_ms=None from=(5023,-4846,-23)
+   2560.1 Cohealf  unstick why=unreached mode=stop teleported=None anchor_yd=23 hold_ms=None from=(4977,-4867,-23)
+   2563.6 Codpsh   unstick why=unreached mode=stop teleported=None anchor_yd=33 hold_ms=None from=(5022,-4846,-23)
+Party-0-000000000007 tank Cotankg bosses 2/3 (Hoardmonger,Sentinel) longest ooc >50 yd: 2 s (Cohealg from +762.0 s) PASS
+   1928.8 Cohealg  unstick why=unreached mode=stop teleported=None anchor_yd=0 hold_ms=None from=(4579,-5249,54)
+   1987.9 Cotankg  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=51
+   1994.2 Cotankg  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   1997.2 Cotankg  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   2000.2 Cohealg  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2000.2 Codpsj   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2000.2 Codpsk   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2000.2 Codpsl   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2311.6 Cotankg  regroup gave_up hold=walk straggler=Codpsl yd=7 approaching=0 gaining=0 held_s=45.002
+   2453.0 Cotankg  navlink approach link=13 result=walking reason=gate long_walk=False to_mouth=71
+   2492.3 Cotankg  navlink approach link=13 result=crossing reason=gate long_walk=None to_mouth=6
+   2495.5 Cotankg  navlink cross link=13 result=crossed reason=gate long_walk=None to_mouth=0
+   2498.5 Codpsk   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2498.5 Codpsl   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2498.5 Cohealg  navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2498.5 Codpsj   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+Party-0-000000000008 tank Cotankh bosses 2/3 (Hoardmonger,Sentinel) longest ooc >50 yd: 2 s (Cohealh from +2095.0 s) PASS
+   2083.2 Cotankh  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=65
+   2091.5 Cotankh  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   2094.5 Cotankh  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   2097.5 Cohealh  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2097.5 Codpsm   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2097.5 Codpsn   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2097.5 Codpso   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2508.0 Cotankh  navlink approach link=13 result=walking reason=gate long_walk=False to_mouth=71
+   2547.3 Cotankh  navlink approach link=13 result=crossing reason=gate long_walk=None to_mouth=6
+   2550.5 Cotankh  navlink cross link=13 result=crossed reason=gate long_walk=None to_mouth=0
+   2553.5 Cohealh  navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2553.5 Codpsm   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2553.5 Codpsn   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2553.5 Codpso   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+Party-0-000000000009 tank Cotanki bosses 2/3 (Hoardmonger,Sentinel) longest ooc >50 yd: 3 s (Coheali from +2379.0 s) PASS
+   1932.8 Cotanki  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=41
+   1937.5 Cotanki  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   1940.5 Cotanki  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   1943.5 Coheali  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1943.5 Codpsp   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1943.5 Codpsq   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1943.5 Codpsr   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2510.7 Cotanki  regroup gave_up hold=walk straggler=Codpsp yd=7 approaching=0 gaining=0 held_s=45.004
+   2560.7 Cotanki  regroup gave_up hold=walk straggler=Codpsp yd=7 approaching=0 gaining=0 held_s=45
+   2687.8 Cotanki  navlink approach link=13 result=walking reason=gate long_walk=False to_mouth=71
+Party-0-00000000000A tank Cotankg bosses 0/3 () longest ooc >50 yd: 2 s (Cohealg from +762.0 s) PASS
+   1928.8 Cohealg  unstick why=unreached mode=stop teleported=None anchor_yd=0 hold_ms=None from=(4579,-5249,54)
+   1987.9 Cotankg  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=51
+   1994.2 Cotankg  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   1997.2 Cotankg  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   2000.2 Cohealg  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2000.2 Codpsj   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2000.2 Codpsk   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2000.2 Codpsl   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2311.6 Cotankg  regroup gave_up hold=walk straggler=Codpsl yd=7 approaching=0 gaining=0 held_s=45.002
+   2453.0 Cotankg  navlink approach link=13 result=walking reason=gate long_walk=False to_mouth=71
+   2492.3 Cotankg  navlink approach link=13 result=crossing reason=gate long_walk=None to_mouth=6
+   2495.5 Cotankg  navlink cross link=13 result=crossed reason=gate long_walk=None to_mouth=0
+   2498.5 Codpsk   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2498.5 Codpsl   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2498.5 Cohealg  navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2498.5 Codpsj   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+Party-0-00000000000B tank Cotankh bosses 0/3 () longest ooc >50 yd: 2 s (Cohealh from +2095.0 s) PASS
+   2083.2 Cotankh  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=65
+   2091.5 Cotankh  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   2094.5 Cotankh  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   2097.5 Cohealh  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2097.5 Codpsm   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2097.5 Codpsn   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2097.5 Codpso   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2508.0 Cotankh  navlink approach link=13 result=walking reason=gate long_walk=False to_mouth=71
+   2547.3 Cotankh  navlink approach link=13 result=crossing reason=gate long_walk=None to_mouth=6
+   2550.5 Cotankh  navlink cross link=13 result=crossed reason=gate long_walk=None to_mouth=0
+   2553.5 Cohealh  navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2553.5 Codpsm   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2553.5 Codpsn   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2553.5 Codpso   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+Party-0-00000000000C tank Cotankd bosses 0/3 () longest ooc >50 yd: 145 s (Codpsa from +1950.0 s) FAIL
+   1949.0 Cotankd  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=85
+   1994.8 Cotankd  regroup gave_up hold=walk straggler=Codpsa yd=449 approaching=0 gaining=0 held_s=45.005
+   2050.2 Cotankd  regroup extended hold=use_link straggler=Coheald yd=404 approaching=0 gaining=4 held_s=45.009
+   2106.4 Cotankd  regroup gave_up hold=use_link straggler=Codpsc yd=9 approaching=0 gaining=0 held_s=101.159
+   2106.4 Cotankd  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   2109.4 Cotankd  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   2112.4 Codpsc   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2112.4 Coheald  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2112.4 Codpsa   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2112.4 Codpsb   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2533.0 Cotankd  navlink approach link=13 result=walking reason=gate long_walk=False to_mouth=71
+   2572.3 Cotankd  navlink approach link=13 result=crossing reason=gate long_walk=None to_mouth=6
+   2575.5 Cotankd  navlink cross link=13 result=crossed reason=gate long_walk=None to_mouth=0
+   2578.5 Codpsc   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2578.5 Coheald  navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2578.5 Codpsa   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+   2578.5 Codpsb   navlink cross link=13 result=crossed reason=follow long_walk=None to_mouth=0
+Party-0-00000000000D tank Cotanki bosses 0/3 () longest ooc >50 yd: 3 s (Coheali from +2379.0 s) PASS
+   1932.8 Cotanki  navlink approach link=14 result=walking reason=guide long_walk=False to_mouth=41
+   1937.5 Cotanki  navlink approach link=14 result=crossing reason=guide long_walk=None to_mouth=6
+   1940.5 Cotanki  navlink cross link=14 result=crossed reason=guide long_walk=None to_mouth=0
+   1943.5 Coheali  navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1943.5 Codpsp   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1943.5 Codpsq   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   1943.5 Codpsr   navlink cross link=14 result=crossed reason=follow long_walk=None to_mouth=0
+   2510.7 Cotanki  regroup gave_up hold=walk straggler=Codpsp yd=7 approaching=0 gaining=0 held_s=45.004
+   2560.7 Cotanki  regroup gave_up hold=walk straggler=Codpsp yd=7 approaching=0 gaining=0 held_s=45
+   2687.8 Cotanki  navlink approach link=13 result=walking reason=gate long_walk=False to_mouth=71
+worst over all parties: 145 s (FAIL)
