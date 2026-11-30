@@ -690,6 +690,7 @@ public:
             // Item 1049: dry run of TryFlyTo's flight plan (read-only).
             { "flyplan", HandleBotsFlyPlanCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "navpath", HandleBotsNavPathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            { "widepath", HandleBotsWidePathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "islandreload", HandleBotsIslandReloadCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
             // ground half do with this" without a fight. It reuses `.bots
@@ -3226,6 +3227,81 @@ public:
         BotEvent("Travel", "steer", "nav_path").Bot(bot).By("gm").UInt("map", bot->GetMapId())
             .Real("x", from.x).Real("y", from.y).Real("z", from.z).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
             .Str("wide", wide).Str("prod", prod).Str("any", any).Str("gen", gen).Emit();
+        return true;
+    }
+
+    /// `.bots widepath <bot> <x> <y> <z>` (item 1304) - the wider search's way from the bot to (x, y, z) as WideWay walks it
+    /// (PathGenerator::SearchLongPath, 8192 nodes, 2048 polygons: crossing vertices plus getPolyHeight fills), one line per
+    /// point with the navmesh height at its (x, y) (`nav`, NavFloorZ) and the first collision surface down from 4 yd over it
+    /// (`top`); then the surface line BuildSurfacePath makes of it, sampled every 0.5 yd for the deepest point under `top`.
+    static bool HandleBotsWidePathCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Map* const map = bot->GetMap();
+        PhaseShift const& ps = bot->GetPhaseShift();
+        PathGenerator gen(bot);
+        G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        Movement::PointsArray pts;
+        PathGenerator::LongPathResult const r = gen.SearchLongPath(from, G3D::Vector3(x, y, z), 8192, 2048, nullptr, 0, &pts);
+        handler->SendSysMessage(Trinity::StringFormat("widepath map {} ({:.2f},{:.2f},{:.2f}) -> ({:.2f},{:.2f},{:.2f}): reached={} polys={} points={}",
+            bot->GetMapId(), from.x, from.y, from.z, x, y, z, uint32(r.Reached), r.Polys, pts.size()));
+        auto top = [&](float px, float py, float pz) { return map->GetHeight(ps, px, py, pz + 4.0f, true, 8.0f); };
+        float len = 0.0f;
+        for (size_t i = 0; i < pts.size(); ++i)
+        {
+            G3D::Vector3 const& p = pts[i];
+            if (i)
+                len += (p - pts[i - 1]).length();
+            float const nav = BotSteer::NavFloorZ(map, ps, p.x, p.y, p.z, 0.5f, 6.0f);
+            float const t = top(p.x, p.y, p.z);
+            handler->SendSysMessage(Trinity::StringFormat("  p{} len={:.1f} ({:.2f},{:.2f},{:.2f}) nav={:.2f} top={:.2f} top-z={:.2f} headroom={}",
+                i, len, p.x, p.y, p.z, nav, t, t > INVALID_HEIGHT ? t - p.z : 0.0f,
+                uint32(t > INVALID_HEIGHT && BotSteer::HasHeadroom(map, ps, p.x, p.y, t))));
+            if (len > 90.0f)
+                break;
+        }
+        if (pts.size() < 2)
+            return true;
+        pts.front() = from;
+        Movement::PointsArray surface;
+        uint32 const added = BotSteer::BuildSurfacePath(map, ps, pts, surface);
+        float worst = 0.0f;
+        G3D::Vector3 worstAt = from;
+        float walked = 0.0f;
+        for (size_t i = 1; i < surface.size() && walked <= 90.0f; ++i)
+        {
+            G3D::Vector3 const a = surface[i - 1], b = surface[i];
+            float const seg = (b - a).length();
+            uint32 const n = std::max<uint32>(1, uint32(std::ceil(std::hypot(b.x - a.x, b.y - a.y) / 0.5f)));
+            for (uint32 k = 0; k < n; ++k)
+            {
+                G3D::Vector3 const p = a + (b - a) * (float(k) / float(n));
+                float const t = top(p.x, p.y, p.z);
+                if (t > INVALID_HEIGHT && t - p.z > worst)
+                {
+                    worst = t - p.z;
+                    worstAt = p;
+                }
+            }
+            walked += seg;
+        }
+        BotWalkValidator::Result const v = BotWalkValidator::Validate(bot, surface);
+        handler->SendSysMessage(Trinity::StringFormat("  surface: points={} added={} deepest_under_top={:.2f} at ({:.2f},{:.2f},{:.2f}) walk={} max_below={:.2f}",
+            surface.size(), added, worst, worstAt.x, worstAt.y, worstAt.z, BotWalkValidator::ReasonName(v.Why), v.MaxBelow));
+        for (size_t i = 0; i < surface.size() && i < 160; ++i)
+        {
+            G3D::Vector3 const& p = surface[i];
+            if (std::hypot(p.x - from.x, p.y - from.y) > 30.0f)
+                break;
+            float const t = top(p.x, p.y, p.z);
+            handler->SendSysMessage(Trinity::StringFormat("  s{} ({:.2f},{:.2f},{:.2f}) top={:.2f}", i, p.x, p.y, p.z, t));
+        }
         return true;
     }
 
