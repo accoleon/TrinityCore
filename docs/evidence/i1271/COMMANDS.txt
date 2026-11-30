@@ -1,0 +1,31 @@
+# Item 1271 - commands, from the repo root, in order. Slice slice-i1271 (branch slice/slice-i1271), base bots tip c8d7f2860641.
+./stack.sh new slice-i1271 --bots 25 --no-wait
+# slice bots.conf: Bot.Dungeon.QueueWithoutPlayer 0->1, Bot.Dungeon.DungeonId 0->8, Bot.Dungeon.PartiesPerDungeon 1->5
+# (Bot.AutoLogin.Min/Max 25 and Bot.Dungeon.PartyGatherRadius 12 already)
+
+## A (tip c8d7f2860641): probe bot Kuthbert (guid 93), not one of the run bots -> navpath-AB.txt
+tools/observe/observe slice-i1271 console "bots create random 1 1"            # Kuthbert
+tools/observe/observe slice-i1271 console "character level Kuthbert 18" ; ... "bots chromietime Kuthbert cata" ; "bots goal Kuthbert none" ; "bots login Kuthbert"
+tools/observe/observe slice-i1271 console "bots teleport Kuthbert -115.3 2171.8 109.3 33"
+tools/observe/observe slice-i1271 console "bots position Kuthbert"            # navmesh poly / surface (the .mmap loc reading)
+tools/observe/observe slice-i1271 console "bots navpath Kuthbert -114.2 2170.1 103.5"   # gen: = PathGenerator answer (.mmap path)
+tools/observe/observe slice-i1271 console "character level Kuthbert 90"       # map 2825 refuses level 18 (TRANSFER_ABORT_DIFFICULTY)
+tools/observe/observe slice-i1271 console "bots teleport Kuthbert 4930.26 -4860.06 -33.93 2825" ; "bots navpath Kuthbert <x y z under the walkway>"
+# fix: 1d84c84be4 (PathGenerator.cpp BuildPointPath / FindSmoothPath one-polygon INCOMPLETE clamp only past an 8 yd drop)
+./dev-loop.sh --stack slice-i1271                                            # rev. 1d84c84be401
+
+## B (1d84c84be401): the same navpath calls -> navpath-AB.txt; then "bots logout Kuthbert"
+
+## organic run (1d84c84be401)
+tools/observe/observe slice-i1271 console "bots create random 1 <class id>"   # warrior 1 x5, priest 5 x5, rogue 4 x5, hunter 3 x5, warlock 9 x5 (Daniel..Guillaume, guids 94-118)
+tools/observe/observe slice-i1271 console "character level <name> 18"         # x25
+tools/observe/observe slice-i1271 console "bots chromietime <name> cata"      # x25
+tools/observe/observe slice-i1271 console "bots goal <name> none"             # x25
+tools/observe/observe slice-i1271 console "bots resume <name>"                # x25 (all answered 'is not stopped')
+./stack.sh party slice-i1271 Daniel,Anduin,Lashan,Wymon,Franklin,Raiford,Jesse,Sten,Gerrick,Brayden,Elroy,Oren,Jed,Kashel,Elgar,Willifred,Agamand,Theodore,Hadrian,Clinton,Aedelas,Harold,Gannet,Anselm,Guillaume --no-wait
+./dev-loop.sh --stack slice-i1271 --sql                                       # restart; boot run_id 3, rev. 1d84c84be401, t0 1796001072019; parties 03-07 entered at +2.9 s
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1271/logs/worldserver/bots-events.sqlite <window> 1796001072019
+python3 -I docs/evidence/i1179-run3/stall.py <window> 1796001072019                   # stall.txt
+python3 -I docs/evidence/i1256/baron.py <window> 1796001072019                        # baron.txt
+python3 -I docs/evidence/i1271/cell.py <window> docs/evidence/i1271/stall.txt -120,2180,110   # cell.txt
+# cell.py calibration on the earlier windows (same cell): item 1233 run 3: 0 stalls; item 1256 run 3: 17 stalls, 1428 s
