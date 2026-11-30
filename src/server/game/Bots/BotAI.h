@@ -890,6 +890,10 @@ private:
         std::vector<DropPoint> Before;
         uint32 UntilMs = 0;
         float ToX = 0.0f, ToY = 0.0f, ToZ = 0.0f;
+        /// The last update's position.
+        bool LastSet = false;
+        uint32 LastMap = 0;
+        float LastX = 0.0f, LastY = 0.0f, LastZ = 0.0f;
     } _drop;
     void NoteLedgeDrop(uint32 now);
     /// Item 1297: the climb back of a member whose path to the anchor is cut after a ledge drop: a jump to a pre-drop
