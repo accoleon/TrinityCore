@@ -3403,6 +3403,35 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
 
     TankThreatEntry const* const healerLoose = nearestLoose(true);
 
+    // Item 1283: a current target on the tank (held or slipping) that the melee gate has no allowed melee spot for
+    // (`MeleeGateHolds` stands the tank out, the target inside an un-engaged boss's aggro radius) is never hit while the
+    // tank keeps it: run 2 party 06 stood 147 s facing a Shadowy Attendant 10.5 yd from Baron Silverlaine while two
+    // more Attendants in its melee reach shot the party down. A fight enemy in the tank's melee reach takes it (the one
+    // on the healer first, then the nearest); the gated one is picked again once nothing else is in reach.
+    if (cur && cur->Hold != TankHold::Loose && _meleeGateHeld && _meleeGateTarget == cur->Mob->GetGUID()
+        && !me->IsWithinMeleeRange(cur->Mob))
+    {
+        TankThreatEntry const* reachable = nullptr;
+        for (TankThreatEntry const& entry : view)
+        {
+            if (entry.Mob == cur->Mob || !me->IsWithinMeleeRange(entry.Mob))
+                continue;
+            bool const better = !reachable || (entry.Hold == TankHold::Loose && entry.OnHealer)
+                > (reachable->Hold == TankHold::Loose && reachable->OnHealer)
+                || ((entry.Hold == TankHold::Loose && entry.OnHealer) == (reachable->Hold == TankHold::Loose && reachable->OnHealer)
+                    && entry.Distance < reachable->Distance);
+            if (better)
+                reachable = &entry;
+        }
+        if (reachable)
+        {
+            take(*reachable, reachable->Hold == TankHold::Loose ? reachable->LooseOn : me, Trinity::StringFormat(
+                "it is in melee reach, over the current target '{}' the melee gate stands out for (no allowed melee spot)",
+                cur->Mob->GetName()));
+            return pick;
+        }
+    }
+
     // The stay rule: a current target that is not hitting the tank keeps it. The one exception is a
     // target loose on a damage dealer while another mob is loose on the healer.
     if (cur && cur->Hold == TankHold::Loose)
