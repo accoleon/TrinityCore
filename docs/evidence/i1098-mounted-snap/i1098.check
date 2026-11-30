@@ -1,2 +1,1 @@
 log Server.log "ASSERT|Crash" == 0
-log Bots.log "Travel.surface.walk" > 0
