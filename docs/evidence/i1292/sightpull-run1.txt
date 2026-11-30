@@ -1,0 +1,56 @@
+== Party-0-000000000009 tank Nielas (143) members Nielas(143),Anduin(148),Parker(153),Jethro(154),Jairund(155)
+  sight_pull   508.7s released spawn 371144 why no_point elapsed_ms None nearest_yd -1.0 margin 0.0 victim Jethro
+  tank taunts on Attendants (cast_verified 355): 6 557.4s@7.1yd 566.4s@7.1yd 583.4s@7.1yd 609.5s@7.1yd 638.8s@7.1yd 868.0s@18.6yd
+  tank gap_closer refusals: rows 4 refused 334
+  boss-case Attendant spawn 371144: first row 508.7s, killed 670.8s
+  boss-case Attendant spawn 371142: first row 527.4s, killed 537.3s
+  wipes (detected): 0
+== Party-0-00000000000A tank Alex (144) members Alex(144),Justus(149),Genn(156),Yancy(157),Kashel(158)
+  sight_pull   524.9s started  spawn 371144 point (-216.9,2265.9) walk 9.2 stop_boss_yd -1.0 boss_yd 12.3 victim Alex tested 77
+  sight_pull   554.9s released spawn 371144 why timeout elapsed_ms 30000 nearest_yd 15.1 margin -4.1 victim Justus
+  sight_pull   864.6s released spawn 371144 why no_point elapsed_ms None nearest_yd -1.0 margin 0.0 victim Alex
+  tank taunts on Attendants (cast_verified 355): 2 667.9s@29.4yd 862.6s@29.5yd
+  tank gap_closer refusals: rows 3 refused 428
+  boss-case Attendant spawn 371144: first row 524.9s, killed no
+  death 689.0s Justus killer Shadowy Attendant 47231
+  death 697.4s Alex killer Shadowy Attendant 47231
+  death 720.4s Genn killer Shadowy Attendant 47231
+  death 729.4s Yancy killer Shadowy Attendant 47231
+  death 733.0s Kashel killer Shadowy Attendant 47231
+  death 782.9s Yancy killer Shadowy Attendant 47231
+  death 784.4s Genn killer Shadowy Attendant 47231
+  wipes (detected): 1
+== Party-0-00000000000B tank Taelan (145) members Taelan(145),Jessie(150),Tenn(159),Benedict(160),Daelin(161)
+  sight_pull   583.3s started  spawn 371144 point (-216.4,2266.0) walk 6.2 stop_boss_yd -1.0 boss_yd 12.3 victim Benedict tested 86
+  sight_pull   587.3s moving   spawn 371144 why taunt_wait waited_ms 4000 victim Jessie
+  sight_pull   613.3s released spawn 371144 why timeout elapsed_ms 30004 nearest_yd 15.1 margin -4.1 victim Jessie
+  tank taunts on Attendants (cast_verified 355): 1 840.6s@29.1yd
+  tank gap_closer refusals: rows 3 refused 216
+  boss-case Attendant spawn 371144: first row 583.3s, killed 839.8s
+  boss-case Attendant spawn 371142: first row 839.8s, killed 848.4s
+  wipes (detected): 0
+== Party-0-00000000000C tank Davin (146) members Davin(146),Berenger(151),Guillaume(162),Jarek(163),Piotyr(164)
+  sight_pull   515.8s started  spawn 371144 point (-216.5,2266.0) walk 6.2 stop_boss_yd -1.0 boss_yd 12.3 victim Davin tested 86
+  sight_pull   545.8s released spawn 371144 why timeout elapsed_ms 30000 nearest_yd 13.8 margin -5.4 victim Berenger
+  sight_pull   627.8s started  spawn 371144 point (-211.1,2269.3) walk 19.8 stop_boss_yd -1.0 boss_yd 13.8 victim Berenger tested 92
+  sight_pull   631.8s moving   spawn 371144 why taunt_wait waited_ms 4008 victim Berenger
+  sight_pull   633.0s released spawn 371144 why target_changed elapsed_ms 5214 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull   662.5s started  spawn 371144 point (-210.6,2268.1) walk 9.1 stop_boss_yd -1.0 boss_yd 15.2 victim Berenger tested 94
+  sight_pull   666.5s moving   spawn 371144 why taunt_wait waited_ms 4005 victim Berenger
+  sight_pull   667.6s released spawn 371144 why target_changed elapsed_ms 5137 nearest_yd -1.0 margin 0.0 victim 
+  tank taunts on Attendants (cast_verified 355): 3 401.4s@8.8yd 511.8s@28.9yd 669.5s@29.5yd
+  tank gap_closer refusals: rows 2 refused 151
+  boss-case Attendant spawn 371144: first row 515.8s, killed 676.9s
+  boss-case Attendant spawn 371142: first row 633.0s, killed 681.4s
+  death 714.5s Davin killer Shadow Charger 3865
+  wipes (detected): 0
+== Party-0-00000000000D tank Oren (147) members Oren(147),Reese(152),Arius(165),Judd(166),Haldane(167)
+  sight_pull   502.3s started  spawn 371144 point (-214.8,2264.8) walk 6.1 stop_boss_yd -1.0 boss_yd 12.3 victim Reese tested 88
+  sight_pull   506.3s moving   spawn 371144 why taunt_wait waited_ms 4002 victim Reese
+  sight_pull   532.3s released spawn 371144 why timeout elapsed_ms 30005 nearest_yd 17.2 margin -2.0 victim Reese
+  tank taunts on Attendants (cast_verified 355): 2 533.9s@29.0yd 738.6s@18.5yd
+  tank gap_closer refusals: rows 6 refused 801
+  boss-case Attendant spawn 371144: first row 502.3s, killed 542.7s
+  boss-case Attendant spawn 371142: first row 543.7s, killed 547.2s
+  wipes (detected): 0
+pooled: {'boss_case': 9, 'killed': 8, 'wipes': 1, 'deaths': 8}

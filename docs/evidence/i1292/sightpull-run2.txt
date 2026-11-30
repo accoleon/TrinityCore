@@ -1,0 +1,33 @@
+== Party-0-00000000000E tank Walter (168) members Walter(168),Alden(173),Quin(178),Caleb(179),Padrik(180)
+  sight_pull   541.5s released spawn 371144 why no_point elapsed_ms None nearest_yd -1.0 margin 0.0 victim Walter
+  tank taunts on Attendants (cast_verified 355): 2 512.4s@17.4yd 716.2s@18.7yd
+  tank gap_closer refusals: rows 16 refused 497
+  boss-case Attendant spawn 371142: first row 517.4s, killed 525.1s
+  boss-case Attendant spawn 371144: first row 541.5s, killed 577.6s
+  wipes (detected): 0
+== Party-0-00000000000F tank Damone (169) members Damone(169),Dalar(174),Jonathan(181),Peril(182),Darren(183)
+  sight_pull   558.9s released spawn 371144 why no_point elapsed_ms None nearest_yd -1.0 margin 0.0 victim Damone
+  tank taunts on Attendants (cast_verified 355): 0 
+  tank gap_closer refusals: rows 94 refused 1619
+  boss-case Attendant spawn 371144: first row 558.9s, killed 843.7s
+  wipes (detected): 0
+== Party-0-000000000010 tank Dyrius (170) members Dyrius(170),Adorian(175),Holden(184),Yani(185),Gregory(186)
+  sight_pull   577.3s released spawn 371144 why no_point elapsed_ms None nearest_yd -1.0 margin 0.0 victim Dyrius
+  tank taunts on Attendants (cast_verified 355): 3 574.9s@26.9yd 899.3s@21.8yd 907.6s@21.8yd
+  tank gap_closer refusals: rows 2 refused 151
+  boss-case Attendant spawn 371144: first row 577.3s, killed 697.2s
+  boss-case Attendant spawn 371142: first row 697.2s, killed 704.6s
+  wipes (detected): 0
+== Party-0-000000000011 tank Benes (171) members Benes(171),Miccah(176),Robert(187),Paul(188),Adin(189)
+  sight_pull   493.9s released spawn 371144 why no_point elapsed_ms None nearest_yd -1.0 margin 0.0 victim Robert
+  tank taunts on Attendants (cast_verified 355): 2 412.6s@0.0yd 787.0s@18.6yd
+  tank gap_closer refusals: rows 8 refused 345
+  boss-case Attendant spawn 371142: first row 491.9s, killed 527.0s
+  boss-case Attendant spawn 371144: first row 493.9s, killed 579.9s
+  wipes (detected): 0
+== Party-0-000000000012 tank Patrick (172) members Patrick(172),Jaaron(177),Keion(190),Elroy(191),Malak(192)
+  tank taunts on Attendants (cast_verified 355): 1 526.6s@29.7yd
+  tank gap_closer refusals: rows 4 refused 484
+  boss-case Attendant spawn 371144: first row 527.4s, killed 534.2s
+  wipes (detected): 0
+pooled: {'boss_case': 8, 'killed': 8, 'wipes': 0}
