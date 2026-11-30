@@ -1,0 +1,73 @@
+== Party-0-000000000001 tank Regis (93) members Regis(93),Adorian(98),Alex(103),Karsh(104),Patrick(105)
+  sight_pull    59.9s released spawn 370933 why no_point elapsed_ms None nearest_yd 7.3 margin 0.0 victim Alex
+  sight_pull   113.5s released spawn 370959 why no_point elapsed_ms None nearest_yd 11.2 margin 0.0 victim Alex
+  sight_pull   117.6s released spawn 370946 why no_point elapsed_ms None nearest_yd 13.2 margin 0.0 victim Alex
+  sight_pull   169.0s released spawn 370964 why no_point elapsed_ms None nearest_yd 24.2 margin 0.0 victim Alex
+  sight_pull   367.1s started  spawn 370984 point (-235.1,2168.1) walk 13.7 stop_boss_yd -1.0 boss_yd -1.0 victim Regis tested 2
+  sight_pull   369.2s arrived  spawn 370984 why  elapsed_ms 2038 nearest_yd 25.0 margin 7.5 victim Regis
+  sight_pull   445.5s started  spawn 371042 point (-198.1,2187.5) walk 17.5 stop_boss_yd -1.0 boss_yd -1.0 victim Regis tested 15
+  sight_pull   446.2s arrived  spawn 371042 why  elapsed_ms 716 nearest_yd 19.9 margin 0.0 victim Regis
+  tank taunts on Attendants (cast_verified 355): 1 566.1s@29.6yd
+  tank gap_closer refusals: rows 6 refused 796
+  boss-case Attendant spawn 371140: first row 565.3s, killed 579.4s
+  boss-case Attendant spawn 371142: first row 566.8s, killed 580.1s
+  wipes (detected): 0
+== Party-0-000000000002 tank Jacob (94) members Jacob(94),Cayne(99),Kuthbert(106),Gregory(107),Alexios(108)
+  sight_pull    62.0s started  spawn 370951 point (-196.0,2140.1) walk 10.2 stop_boss_yd -1.0 boss_yd -1.0 victim Kuthbert tested 3
+  sight_pull    62.0s moving   spawn 370951 why taunt_reach waited_ms 0 victim Kuthbert
+  sight_pull    63.1s arrived  spawn 370951 why  elapsed_ms 1182 nearest_yd 27.7 margin 9.2 victim Jacob
+  sight_pull    63.5s started  spawn 370930 point (-194.2,2131.7) walk 6.0 stop_boss_yd -1.0 boss_yd -1.0 victim Kuthbert tested 6
+  sight_pull    63.5s moving   spawn 370930 why taunt_reach waited_ms 0 victim Kuthbert
+  sight_pull    67.0s arrived  spawn 370930 why  elapsed_ms 3531 nearest_yd 21.0 margin 3.2 victim Kuthbert
+  sight_pull    94.6s released spawn 370929 why no_point elapsed_ms None nearest_yd 6.7 margin 0.0 victim Jacob
+  tank taunts on Attendants (cast_verified 355): 1 614.4s@17.9yd
+  tank gap_closer refusals: rows 6 refused 204
+  wipes (detected): 0
+== Party-0-000000000003 tank Marn (95) members Marn(95),Oren(100),Carl(109),Yancy(110),Jessie(111)
+  sight_pull    30.8s released spawn 370923 why no_point elapsed_ms None nearest_yd 6.2 margin 0.0 victim Marn
+  sight_pull    33.9s started  spawn 370950 point (-218.8,2114.8) walk 35.2 stop_boss_yd -1.0 boss_yd -1.0 victim Oren tested 18
+  sight_pull    34.3s moving   spawn 370950 why turned waited_ms 361 victim Marn
+  sight_pull    35.3s arrived  spawn 370950 why  elapsed_ms 1385 nearest_yd 19.8 margin 2.0 victim Marn
+  sight_pull    50.8s started  spawn 370921 point (-195.5,2110.0) walk 8.6 stop_boss_yd -1.0 boss_yd -1.0 victim Marn tested 1
+  sight_pull    51.7s arrived  spawn 370921 why  elapsed_ms 925 nearest_yd 18.8 margin 0.0 victim Marn
+  sight_pull   156.1s started  spawn 370925 point (-227.3,2151.0) walk 6.0 stop_boss_yd -1.0 boss_yd -1.0 victim Marn tested 1
+  sight_pull   156.6s arrived  spawn 370925 why  elapsed_ms 492 nearest_yd 18.1 margin 0.0 victim Marn
+  sight_pull   366.3s started  spawn 370984 point (-235.3,2168.3) walk 11.7 stop_boss_yd -1.0 boss_yd -1.0 victim Marn tested 1
+  sight_pull   368.5s arrived  spawn 370984 why  elapsed_ms 2159 nearest_yd 30.0 margin 11.5 victim Marn
+  sight_pull   389.3s started  spawn 370997 point (-236.1,2155.3) walk 17.2 stop_boss_yd -1.0 boss_yd -1.0 victim Yancy tested 7
+  sight_pull   389.3s moving   spawn 370997 why taunt_reach waited_ms 0 victim Yancy
+  sight_pull   389.8s arrived  spawn 370997 why  elapsed_ms 462 nearest_yd 25.6 margin 7.1 victim Yancy
+  sight_pull   411.8s started  spawn 371032 point (-235.1,2168.6) walk 11.5 stop_boss_yd -1.0 boss_yd -1.0 victim Marn tested 1
+  sight_pull   413.7s arrived  spawn 371032 why  elapsed_ms 1934 nearest_yd 29.2 margin 10.7 victim Marn
+  sight_pull   637.3s released spawn 371141 why no_point elapsed_ms None nearest_yd 2.3 margin 0.0 victim Marn
+  sight_pull  1000.4s started  spawn 371085 point (-253.7,2264.4) walk 10.8 stop_boss_yd -1.0 boss_yd -1.0 victim Marn tested 2
+  sight_pull  1001.9s arrived  spawn 371085 why  elapsed_ms 1502 nearest_yd 24.8 margin 5.7 victim Marn
+  tank taunts on Attendants (cast_verified 355): 2 642.3s@13.7yd 914.7s@2.1yd
+  tank gap_closer refusals: rows 8 refused 912
+  boss-case Attendant spawn 371142: first row 642.3s, killed 656.5s
+  wipes (detected): 0
+== Party-0-000000000004 tank Aedelas (96) members Aedelas(96),Eames(101),Piotyr(112),Errol(113),Manadar(114)
+  sight_pull    60.5s released spawn 370933 why no_point elapsed_ms None nearest_yd 11.3 margin 0.0 victim Errol
+  sight_pull    85.1s started  spawn 370955 point (-196.0,2136.6) walk 21.0 stop_boss_yd -1.0 boss_yd -1.0 victim Aedelas tested 6
+  sight_pull    88.5s released spawn 370930 why no_point elapsed_ms None nearest_yd 9.5 margin 0.0 victim Aedelas
+  sight_pull   102.8s released spawn 370928 why no_point elapsed_ms None nearest_yd 7.7 margin 0.0 victim Aedelas
+  sight_pull   358.2s started  spawn 371004 point (-235.3,2167.7) walk 11.7 stop_boss_yd -1.0 boss_yd -1.0 victim Aedelas tested 4
+  sight_pull   471.2s released spawn 371072 why no_point elapsed_ms None nearest_yd 17.2 margin 0.0 victim Aedelas
+  sight_pull   877.2s started  spawn 371085 point (-253.7,2264.4) walk 10.4 stop_boss_yd -1.0 boss_yd -1.0 victim Aedelas tested 2
+  sight_pull   878.6s arrived  spawn 371085 why  elapsed_ms 1501 nearest_yd 24.8 margin 5.7 victim Aedelas
+  tank taunts on Attendants (cast_verified 355): 1 581.5s@10.7yd
+  tank gap_closer refusals: rows 4 refused 70
+  boss-case Attendant spawn 371142: first row 607.8s, killed 617.3s
+  wipes (detected): 0
+== Party-0-000000000005 tank Benes (97) members Benes(97),Shal(102),Geoff(115),Paul(116),Vale(117)
+  sight_pull    99.5s started  spawn 370926 point (-226.3,2151.7) walk 5.2 stop_boss_yd -1.0 boss_yd -1.0 victim Benes tested 1
+  sight_pull   111.3s released spawn 370926 why target_dead elapsed_ms 11727 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull   428.2s started  spawn 371067 point (-168.3,2228.0) walk 4.9 stop_boss_yd -1.0 boss_yd -1.0 victim Paul tested 10
+  sight_pull   428.2s moving   spawn 371067 why taunt_reach waited_ms 0 victim Paul
+  sight_pull   797.2s released spawn 371085 why no_point elapsed_ms None nearest_yd 3.0 margin 0.0 victim Benes
+  tank taunts on Attendants (cast_verified 355): 2 439.0s@11.7yd 705.5s@18.6yd
+  tank gap_closer refusals: rows 8 refused 845
+  boss-case Attendant spawn 371067: first row 428.2s, killed 438.0s
+  boss-case Attendant spawn 371140: first row 547.4s, killed 553.7s
+  wipes (detected): 0
+pooled: {'boss_case': 6, 'killed': 6, 'wipes': 0}
