@@ -843,21 +843,47 @@ Player const* BotDoorRows::AsBot(Unit const* unit)
     return player;
 }
 
-void BotDoorRows::Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
-    float x, float y, float z, uint32 pathType, bool launched, float dstX, float dstY, float dstZ, int64 atMs)
+BotDoorRows::PreparedCut::PreparedCut() = default;
+BotDoorRows::PreparedCut::PreparedCut(PreparedCut&&) noexcept = default;
+BotDoorRows::PreparedCut& BotDoorRows::PreparedCut::operator=(PreparedCut&&) noexcept = default;
+BotDoorRows::PreparedCut::~PreparedCut() = default;
+
+BotDoorRows::PreparedCut BotDoorRows::PrepareCut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
+    float x, float y, float z, uint32 pathType, float dstX, float dstY, float dstZ)
 {
+    PreparedCut cut;
     if (!bot || !mover || !sBotEventLog->Enabled())
-        return;
-    // Item 1200: a probe row is deduplicated under its own key (bit 60), so it never suppresses a launched row.
-    if (!DoorRowDue(mover->GetGUID(), launched ? doorSpawnId : (doorSpawnId | (uint64(1) << 60)), bot->GetGUID().GetCounter()))
-        return;
+        return cut;
     Creature const* const creature = mover->ToCreature();
-    BotEvent("Travel", "door", "cut").At(atMs).Bot(bot).Str("unit", mover->GetGUID().ToString()).UInt("entry", creature ? creature->GetEntry() : 0)
+    cut.Event = std::make_unique<BotEvent>("Travel", "door", "cut");
+    cut.Event->At(BotEventLog::NowMs()).Bot(bot).Str("unit", mover->GetGUID().ToString()).UInt("entry", creature ? creature->GetEntry() : 0)
         .Str("name", mover->GetName()).Str("via", via).UInt("door_spawn", doorSpawnId).UInt("door_entry", doorEntry)
-        .Real("cut_x", x).Real("cut_y", y).Real("cut_z", z).UInt("path_type", pathType).UInt("launched", launched ? 1 : 0)
+        .Real("cut_x", x).Real("cut_y", y).Real("cut_z", z).UInt("path_type", pathType)
         .Real("dst_x", dstX).Real("dst_y", dstY).Real("dst_z", dstZ)
         .UInt("motion", uint32(mover->GetMotionMaster()->GetCurrentMovementGeneratorType()))
-        .Real("unit_x", mover->GetPositionX()).Real("unit_y", mover->GetPositionY()).Real("unit_z", mover->GetPositionZ()).Emit();
+        .Real("unit_x", mover->GetPositionX()).Real("unit_y", mover->GetPositionY()).Real("unit_z", mover->GetPositionZ());
+    cut.Mover = mover->GetGUID();
+    cut.DoorSpawnId = doorSpawnId;
+    cut.BotCounter = bot->GetGUID().GetCounter();
+    return cut;
+}
+
+void BotDoorRows::EmitCut(PreparedCut& cut, bool launched)
+{
+    std::unique_ptr<BotEvent> event = std::move(cut.Event);
+    if (!event)
+        return;
+    // Item 1200: a probe row is deduplicated under its own key (bit 60), so it never suppresses a launched row.
+    if (!DoorRowDue(cut.Mover, launched ? cut.DoorSpawnId : (cut.DoorSpawnId | (uint64(1) << 60)), cut.BotCounter))
+        return;
+    event->UInt("launched", launched ? 1 : 0).Emit();
+}
+
+void BotDoorRows::Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
+    float x, float y, float z, uint32 pathType, bool launched, float dstX, float dstY, float dstZ)
+{
+    PreparedCut cut = PrepareCut(bot, mover, via, doorSpawnId, doorEntry, x, y, z, pathType, dstX, dstY, dstZ);
+    EmitCut(cut, launched);
 }
 
 void BotDoorRows::FormationSkip(Player const* bot, Creature const* member, Creature const* leader, uint64 formationId,

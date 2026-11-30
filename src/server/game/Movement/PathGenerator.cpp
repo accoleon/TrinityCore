@@ -16,6 +16,7 @@
  */
 
 #include "PathGenerator.h"
+#include <atomic>
 #include <chrono>
 #include <mutex>
 #include "BotEventLog.h"
@@ -372,8 +373,22 @@ void PathGenerator::SetPendingDoorCutRow()
 
 namespace
 {
-    thread_local std::vector<PendingDoorCut*> t_pendingDoorCuts;
+    std::mutex g_pendingDoorCutLock;
+    std::vector<PendingDoorCut*> g_pendingDoorCuts;     // every pending row, under g_pendingDoorCutLock
+    std::atomic<uint32> g_pendingDoorCutCount{ 0 };     // its size, read without the lock by NoteLaunch
+
+    void UnlistLocked(PendingDoorCut* row)
+    {
+        auto const it = std::find(g_pendingDoorCuts.begin(), g_pendingDoorCuts.end(), row);
+        if (it == g_pendingDoorCuts.end())
+            return;
+        *it = g_pendingDoorCuts.back();
+        g_pendingDoorCuts.pop_back();
+        g_pendingDoorCutCount.store(uint32(g_pendingDoorCuts.size()), std::memory_order_relaxed);
+    }
 }
+
+PendingDoorCut::PendingDoorCut() = default;
 
 PendingDoorCut::PendingDoorCut(PendingDoorCut&& other) noexcept
 {
@@ -385,13 +400,16 @@ PendingDoorCut& PendingDoorCut::operator=(PendingDoorCut&& other) noexcept
     if (this == &other)
         return *this;
     Write(false);
-    if (other._bot)
-    {
-        Set(other._bot, other._doorSpawnId, other._doorEntry, other._point, other._pathType, other._end);
-        _atMs = other._atMs;
-        other.Unregister();
-        other._bot = nullptr;
-    }
+    std::lock_guard<std::mutex> lock(g_pendingDoorCutLock);
+    if (!other._unit)
+        return *this;
+    UnlistLocked(&other);
+    _unit = other._unit;
+    _point = other._point;
+    _row = std::move(other._row);
+    other._unit = nullptr;
+    g_pendingDoorCuts.push_back(this);
+    g_pendingDoorCutCount.store(uint32(g_pendingDoorCuts.size()), std::memory_order_relaxed);
     return *this;
 }
 
@@ -403,46 +421,58 @@ PendingDoorCut::~PendingDoorCut()
 void PendingDoorCut::Set(Player const* bot, uint64 doorSpawnId, uint32 doorEntry, G3D::Vector3 const& point, uint32 pathType, G3D::Vector3 const& end)
 {
     Write(false);
-    _bot = bot;
-    _doorSpawnId = doorSpawnId;
-    _doorEntry = doorEntry;
+    auto row = std::make_unique<BotDoorRows::PreparedCut>(BotDoorRows::PrepareCut(bot, bot, "path", doorSpawnId, doorEntry,
+        point.x, point.y, point.z, pathType, end.x, end.y, end.z));
+    if (!row->Event)
+        return;     // the event log is off
+    std::lock_guard<std::mutex> lock(g_pendingDoorCutLock);
+    _unit = bot;
     _point = point;
-    _pathType = pathType;
-    _end = end;
-    _atMs = BotEventLog::NowMs();
-    _list = &t_pendingDoorCuts;
-    _list->push_back(this);
-}
-
-void PendingDoorCut::Unregister()
-{
-    if (!_list)
-        return;
-    _list->erase(std::remove(_list->begin(), _list->end(), this), _list->end());
-    _list = nullptr;
+    _row = std::move(row);
+    g_pendingDoorCuts.push_back(this);
+    g_pendingDoorCutCount.store(uint32(g_pendingDoorCuts.size()), std::memory_order_relaxed);
 }
 
 void PendingDoorCut::Write(bool launched)
 {
-    if (!_bot)
-        return;
-    Player const* const bot = _bot;
-    _bot = nullptr;
-    Unregister();
-    BotDoorRows::Cut(bot, bot, "path", _doorSpawnId, _doorEntry, _point.x, _point.y, _point.z, _pathType, launched,
-        _end.x, _end.y, _end.z, _atMs);
+    std::unique_ptr<BotDoorRows::PreparedCut> row;
+    {
+        std::lock_guard<std::mutex> lock(g_pendingDoorCutLock);
+        if (!_unit)
+            return;
+        UnlistLocked(this);
+        _unit = nullptr;
+        row = std::move(_row);
+    }
+    if (row)
+        BotDoorRows::EmitCut(*row, launched);
 }
 
 void PendingDoorCut::NoteLaunch(Unit const* unit, G3D::Vector3 const& end)
 {
-    if (t_pendingDoorCuts.empty())
+    if (!g_pendingDoorCutCount.load(std::memory_order_relaxed) || !BotDoorRows::AsBot(unit))
         return;
-    std::vector<PendingDoorCut*> hit;
-    for (PendingDoorCut* row : t_pendingDoorCuts)
-        if (row->_bot == unit && (row->_point - end).squaredLength() <= 1.0f)
-            hit.push_back(row);
-    for (PendingDoorCut* row : hit)
-        row->Write(true);
+    std::vector<std::unique_ptr<BotDoorRows::PreparedCut>> hit;
+    {
+        std::lock_guard<std::mutex> lock(g_pendingDoorCutLock);
+        for (size_t i = 0; i < g_pendingDoorCuts.size();)
+        {
+            PendingDoorCut* const row = g_pendingDoorCuts[i];
+            if (row->_unit == unit && (row->_point - end).squaredLength() <= 1.0f)
+            {
+                hit.push_back(std::move(row->_row));
+                row->_unit = nullptr;
+                g_pendingDoorCuts[i] = g_pendingDoorCuts.back();
+                g_pendingDoorCuts.pop_back();
+            }
+            else
+                ++i;
+        }
+        g_pendingDoorCutCount.store(uint32(g_pendingDoorCuts.size()), std::memory_order_relaxed);
+    }
+    for (std::unique_ptr<BotDoorRows::PreparedCut>& row : hit)
+        if (row)
+            BotDoorRows::EmitCut(*row, true);
 }
 
 bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool forceDest)
