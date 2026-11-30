@@ -4509,6 +4509,14 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (bot->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_CHARGING) && SpellMovesCaster(castInfo))
             continue;
 
+        // Item 1292: in a dungeon run a charge or leap at a unit lands where the bot's own walk there would be refused (an
+        // un-engaged creature's aggro radius reaches the unit's point: a Shadowy Attendant 12 yd from Baron Silverlaine),
+        // so it is not started; a `Group.pull.move_refused` row (kind gap_closer) says so, and the walk goes on.
+        if (SpellMovesCaster(castInfo) && castTarget && castTarget != bot && bot->GetMap() && bot->GetMap()->IsDungeon()
+            && !sBotDungeonMgr->MemberMoveAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(),
+                castTarget->GetPositionZ(), "gap_closer"))
+            continue;
+
         if (action.Kind == BotRotationDsl::ActionKind::PetCast)
         {
             Pet* const pet = bot->GetPet();

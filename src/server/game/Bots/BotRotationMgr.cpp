@@ -2903,6 +2903,8 @@ void BotRotationMgr::Load()
                 strategy.Policy.OutOfMeleeRotation = f[7].GetUInt8() != 0;
                 policySeen.insert(name);
             }
+            else
+                strategy.OutOfMeleeRotationBySpec[specId] = f[7].GetUInt8() != 0;
 
             if (!f[8].IsNull())
             {
@@ -3719,6 +3721,17 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
 
 bool BotRotationMgr::RunsOutOfMeleeRotation(Player* bot) const
 {
+    // Item 1292: the spec row's own directive first (a tank spec file's `out_of_melee_rotation 1`: run 4 party 06's
+    // Protection warrior ran no rotation step for 48 s out of melee reach of a Shadowy Attendant shooting its healer,
+    // because only the policy row's 0 was read), from the strategy whose rotation the bot plays; else the policy row.
+    BotStrategy const* owner = nullptr;
+    uint32 const spec = GetRotationSpec(bot);
+    if (spec && ResolveRotationProgram(bot, spec, &owner) && owner)
+    {
+        auto const bySpec = owner->OutOfMeleeRotationBySpec.find(spec);
+        if (bySpec != owner->OutOfMeleeRotationBySpec.end())
+            return bySpec->second;
+    }
     BotStrategy const* strategy = ResolveStrategy(bot);
     return strategy && strategy->Policy.OutOfMeleeRotation;
 }
