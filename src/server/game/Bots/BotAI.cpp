@@ -1156,6 +1156,18 @@ namespace
     /// Item 1258: a follower out of combat with no stop that passes and its path to the anchor cut (another floor) holds
     /// this long, then is teleported to the anchor's position.
     constexpr uint32 BOT_STOP_CUT_HOLD_MS = 10000;
+    /// Item 1285: the stall of a follower's walk to its anchor (`BotAI::UpdateFollowStall`). Only a follower more than
+    /// BOT_STALL_NEAR_YD from its goal is tracked. Its distance must fall by BOT_STALL_GAIN_YD within BOT_STALL_MS out of
+    /// combat: 45 s is the gather hold's own bound (the anchor waits that long for it) and over 300 yd of walk at run
+    /// speed, so a long corridor that winds away from the anchor (the Den's south valley) still gains within it, while a
+    /// follower at a dead end or on a ledge above the anchor's trail (the Den's dream wing, 23 min) does not. A stalled
+    /// follower asks for a nav-link approach first and is teleported BOT_STALL_LINK_ASK_MS later (past the approach's
+    /// 2 s probe cadence) when none was taken. A jump of the anchor (a link crossing, a teleport) restarts the clock.
+    constexpr float BOT_STALL_NEAR_YD = 30.0f;
+    constexpr float BOT_STALL_GAIN_YD = 5.0f;
+    constexpr uint32 BOT_STALL_MS = 45000;
+    constexpr uint32 BOT_STALL_LINK_ASK_MS = 2500;
+    constexpr float BOT_STALL_ANCHOR_JUMP_YD = 15.0f;
 
     /// The point \a s yards back along the polyline \a line (the anchor first); false past its end.
     bool PointAlong(std::vector<std::array<float, 3>> const& line, float s, float& x, float& y, float& z)
@@ -1282,6 +1294,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
         _stop = FollowStop();
         _stopReplans = 0;
         _stopCutSinceMs = 0;
+        _stallBestMs = 0;
     }
     _stop.LastMs = now ? now : 1;
     NoteAnchorTrail(anchor);
@@ -1295,6 +1308,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     if (useLink.What == BotDungeonMgr::UseLinkHint::Approach)
     {
         _stop.Has = false;
+        _stallBestMs = 0;   // item 1285: the approach is its own walk, bounded by its own time
         return;
     }
     if (useLink.What != BotDungeonMgr::UseLinkHint::None)
@@ -1305,6 +1319,15 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
         _stopMouth.Z = useLink.Nz;
         _stopMouth.R = std::max(1.0f, useLink.Radius * BOT_STOP_MOUTH_FRACTION);
     }
+    // Item 1285: a follower whose walk stopped gaining on its goal (the anchor; the near mouth after the anchor crossed a
+    // use link from it) is stuck, whatever its path's shape (a corridor cut at the polygon cap or by a closed door too).
+    {
+        bool const crossed = useLink.What == BotDungeonMgr::UseLinkHint::Crossed;
+        if (UpdateFollowStall(anchor, now, crossed ? useLink.Nx : anchor->GetPositionX(), crossed ? useLink.Ny : anchor->GetPositionY(),
+                crossed ? useLink.Nz : anchor->GetPositionZ()))
+            return;
+    }
+
     if (useLink.What == BotDungeonMgr::UseLinkHint::Crossed)
     {
         if (_stop.Has && std::hypot(_stop.X - useLink.Nx, _stop.Y - useLink.Ny) <= _stopMouth.R)
@@ -1779,6 +1802,61 @@ void BotAI::WalkToStop(Player* anchor, uint32 now)
     _stop.Move = issue.Issued && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE ? now_active : nullptr;
     if (!issue.Issued)
         ++_stop.Short;
+}
+
+bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, float gz)
+{
+    float const goalYd = me->GetExactDist(gx, gy, gz);
+    float const ax = anchor->GetPositionX(), ay = anchor->GetPositionY(), az = anchor->GetPositionZ();
+    bool const anchorJumped = _stallBestMs && std::sqrt((ax - _stallAnchorX) * (ax - _stallAnchorX)
+        + (ay - _stallAnchorY) * (ay - _stallAnchorY) + (az - _stallAnchorZ) * (az - _stallAnchorZ)) > BOT_STALL_ANCHOR_JUMP_YD;
+    _stallAnchorX = ax;
+    _stallAnchorY = ay;
+    _stallAnchorZ = az;
+    if (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD || anchorJumped || !_stallBestMs || goalYd < _stallBestYd - BOT_STALL_GAIN_YD)
+    {
+        _stallBestMs = (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD) ? 0 : (now ? now : 1);
+        _stallBestYd = goalYd;
+        return false;
+    }
+    uint32 const stalledMs = getMSTimeDiff(_stallBestMs, now);
+    if (stalledMs < BOT_STALL_MS)
+        return false;
+
+    // Stuck: the link approach first (it owns the walk from the next tick, FollowUseLink's Approach hint) ...
+    if (sBotDungeonMgr->TryNavLinkApproach(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "stalled"))
+    {
+        _stallBestMs = 0;
+        return true;
+    }
+    if (stalledMs < BOT_STALL_MS + BOT_STALL_LINK_ASK_MS)
+        return false;
+
+    // ... else item 1258's teleport to the anchor's position.
+    PathGenerator path(me);
+    path.CalculatePath(ax, ay, az, false);
+    G3D::Vector3 const end = path.GetActualEndPosition();
+    float const fx = me->GetPositionX(), fy = me->GetPositionY(), fz = me->GetPositionZ();
+    bool const ok = BotSteer::TeleportToSafeSpot(me, WorldLocation(me->GetMapId(), ax, ay, az, anchor->GetOrientation()));
+    Group const* group = me->GetGroup();
+    BotEvent ev("Group", "follow", "unstick");
+    ev.Bot(me);
+    GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+    ev.Str("anchor", anchor->GetName()).Real("anchor_yd", std::sqrt((fx - ax) * (fx - ax) + (fy - ay) * (fy - ay) + (fz - az) * (fz - az)))
+        .Str("why", "stalled").Str("mode", "teleport").Bool("teleported", ok).UInt("hold_ms", stalledMs)
+        .Real("goal_yd", goalYd).Real("best_yd", _stallBestYd)
+        .Real("from_x", fx).Real("from_y", fy).Real("from_z", fz)
+        .UInt("anchor_path_type", uint32(path.GetPathType())).UInt("anchor_path_polys", path.GetPolyLength())
+        .Bool("anchor_path_door", path.GetDoorCut().Cut)
+        .Real("anchor_path_end_x", end.x).Real("anchor_path_end_y", end.y).Real("anchor_path_end_z", end.z)
+        .Real("anchor_x", ax).Real("anchor_y", ay).Real("anchor_z", az).Emit();
+    _stallBestMs = 0;
+    _stopUnreached = 0;
+    _stopCutSinceMs = 0;
+    _stop = FollowStop();
+    _stop.LastMs = now ? now : 1;
+    _anchorTrail.clear();
+    return true;
 }
 
 void BotAI::StopUnstick(Player* anchor, uint32 now, char const* why)
