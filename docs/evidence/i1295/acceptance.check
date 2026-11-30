@@ -1,0 +1,7 @@
+log "Demonic Core 264173: owner 'Tanner' \(96\) source dreadstalker_fade .* granted 1" >= 1
+log "Demonic Core 264173: owner 'Theodore' \(101\) source dreadstalker_fade .* granted 1" >= 1
+log "Demonic Core 264173: owner 'Fordred' \(106\) source dreadstalker_fade .* granted 1" >= 1
+log "Demonic Core 264173: owner 'Kalvin' \(111\) source dreadstalker_fade .* granted 1" >= 1
+log "Demonic Core 264173: owner 'Dallin' \(116\) source dreadstalker_fade .* granted 1" >= 1
+log "Demonic Core 264173: .* source dreadstalker_fade .* granted 0" == 0
+log "Demonic Core 264173: .* source imp_(fade|energy_out) .* granted 1" >= 1

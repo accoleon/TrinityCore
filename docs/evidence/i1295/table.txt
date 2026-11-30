@@ -1,0 +1,105 @@
+instance         guids
+--------  -------------------
+       1  93,94,95,96,97
+       2  98,99,100,101,102
+       3  103,104,105,106,107
+       4  108,109,110,111,112
+       5  113,114,115,116,117
+
+party  spec  guid  damage  combat_s   dps
+-----  ----  ----  ------  --------  -----
+    0   265    95  281862     752.0  375.0
+    1   265   100  253267     766.0  331.0
+    2   265   105  277666     806.0  345.0
+    3   265   110  238234     801.0  297.0
+    4   265   115  272058     773.0  352.0
+    0   266    96  517636     750.0  690.0
+    1   266   101  504465     766.0  659.0
+    2   266   106  476226     806.0  591.0
+    3   266   111  507425     802.0  632.0
+    4   266   116  525643     775.0  678.0
+    0   267    97  583594     750.0  778.0
+    1   267   102  495150     766.0  646.0
+    2   267   107  543041     805.0  674.0
+    3   267   112  523475     802.0  653.0
+    4   267   117  563104     773.0  728.0
+
+spec  bots  median  worst
+----  ----  ------  -----
+ 265     5   345.0  297.0
+ 266     5   659.0  591.0
+ 267     5   674.0  646.0
+
+spell   source_name   source_entry  hits  damage   pct
+------  ------------  ------------  ----  -------  ----
+264178  (self)                       416  1053875  41.6
+   686  (self)                       647   667917  26.4
+ 86040  (self)                       571   272083  10.7
+104318  Wild Imp             55659  5062   260599  10.3
+     0  Dreadstalker         98035  1517   252864  10.0
+     0  Geltog                 416    27     3391   0.1
+  3110  Aznam                  416   188     3109   0.1
+  3110  Tartuk                 416   179     2958   0.1
+  3110  Geltog                 416   177     2733   0.1
+  3110  Rultal                 416   176     2718   0.1
+  3110  Tarpep                 416   158     2406   0.1
+     0  Tartuk                 416    15     1782   0.1
+
+feature  type  n
+-------  ----  -
+death    died  1
+
+guid  spell        type         n
+----  ------  ---------------  ---
+  96     686  cast_unverified   43
+  96     686  cast_verified    126
+  96  104316  cast_unverified    7
+  96  104316  cast_verified     38
+  96  105174  cast_unverified   18
+  96  105174  cast_verified     79
+  96  264178  cast_verified     87
+ 101     686  cast_unverified   38
+ 101     686  cast_verified    139
+ 101  104316  cast_unverified    4
+ 101  104316  cast_verified     39
+ 101  105174  cast_unverified   13
+ 101  105174  cast_verified     80
+ 101  264178  cast_verified     88
+ 106     686  cast_unverified   43
+ 106     686  cast_verified    136
+ 106  104316  cast_unverified   10
+ 106  104316  cast_verified     38
+ 106  105174  cast_unverified   14
+ 106  105174  cast_verified     77
+ 106  264178  cast_verified     82
+ 111     686  cast_unverified   38
+ 111     686  cast_verified    152
+ 111  104316  cast_unverified    8
+ 111  104316  cast_verified     38
+ 111  105174  cast_unverified   19
+ 111  105174  cast_verified     81
+ 111  264178  cast_verified     81
+ 116     686  cast_unverified   39
+ 116     686  cast_verified    140
+ 116  104316  cast_unverified    6
+ 116  104316  cast_verified     39
+ 116  105174  cast_unverified   17
+ 116  105174  cast_verified     82
+ 116  264178  cast_verified     87
+
+Demonic Core 264173 rolls (the whole Server.log given: this boot): owner (guid), source, rolls, granted
+'Dallin' (116) dreadstalker_fade 78 78
+'Dallin' (116) imp_energy_out 159 16
+'Dallin' (116) imp_fade 54 6
+'Fordred' (106) dreadstalker_fade 76 76
+'Fordred' (106) imp_energy_out 165 19
+'Fordred' (106) imp_fade 33 0
+'Kalvin' (111) dreadstalker_fade 76 76
+'Kalvin' (111) imp_energy_out 177 13
+'Kalvin' (111) imp_fade 42 1
+'Tanner' (96) dreadstalker_fade 76 76
+'Tanner' (96) imp_energy_out 162 19
+'Tanner' (96) imp_fade 57 4
+'Theodore' (101) dreadstalker_fade 78 78
+'Theodore' (101) imp_energy_out 162 14
+'Theodore' (101) imp_fade 45 9
