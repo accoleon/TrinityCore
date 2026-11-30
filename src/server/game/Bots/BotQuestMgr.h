@@ -1182,6 +1182,9 @@ private:
 
         // Assist hold (roadmap item 356): when `HoldRoute` was taken, 0 = not held.
         uint32 AssistHoldMs = 0;
+
+        // Item 1286: when the pool hold (a Dungeon Finder wait's fill) froze the route, 0 = not held.
+        uint32 WaitHoldMs = 0;
     };
 
     /// Move the cursor past every remaining step of \a questId (a quest whose steps cannot

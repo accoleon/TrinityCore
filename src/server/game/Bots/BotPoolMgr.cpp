@@ -736,7 +736,7 @@ void BotPoolMgr::SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabl
         // A disabled bot has no seat to hold: `.bots logout` and a park are
         // administrative decisions, and the wait fill re-holds its bot if it is
         // still the one serving a wait.
-        _held.erase(guid);
+        EraseHeld(guid);
 
     WriteRosterRow(itr->second);
 }
@@ -749,7 +749,7 @@ bool BotPoolMgr::SetBotStaged(ObjectGuid guid, bool staged)
 
     itr->second.Staged = staged;
     if (staged)
-        _held.erase(guid);
+        EraseHeld(guid);
 
     WriteRosterRow(itr->second);
     return true;
@@ -776,19 +776,27 @@ void BotPoolMgr::ForgetBot(ObjectGuid guid)
 {
     _roster.erase(guid);
     _logins.erase(guid);
-    _held.erase(guid);
+    EraseHeld(guid);
 }
 
 void BotPoolMgr::SetBotHeld(ObjectGuid guid, bool held)
 {
+    std::lock_guard<std::mutex> lock(_heldMutex);
     if (held)
         _held.insert(guid);
     else
         _held.erase(guid);
 }
 
+void BotPoolMgr::EraseHeld(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> lock(_heldMutex);
+    _held.erase(guid);
+}
+
 bool BotPoolMgr::IsBotHeld(ObjectGuid guid) const
 {
+    std::lock_guard<std::mutex> lock(_heldMutex);
     return _held.find(guid) != _held.end();
 }
 
@@ -834,7 +842,12 @@ void BotPoolMgr::MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, ui
 
 std::size_t BotPoolMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
-    kept = _roster.count(guid) + _logins.count(guid) + _held.count(guid);
+    std::size_t heldCount;
+    {
+        std::lock_guard<std::mutex> lock(_heldMutex);
+        heldCount = _held.count(guid);
+    }
+    kept = _roster.count(guid) + _logins.count(guid) + heldCount;
     return 0;
 }
 
