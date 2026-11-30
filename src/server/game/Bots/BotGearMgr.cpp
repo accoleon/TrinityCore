@@ -16,6 +16,7 @@
  */
 
 #include "BotGearMgr.h"
+#include "BotAI.h"
 #include "BotEventLog.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
@@ -29,6 +30,7 @@
 #include "ItemTemplate.h"
 #include "LFG.h"
 #include "Log.h"
+#include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "QuestDef.h"
@@ -639,11 +641,7 @@ bool BotGearMgr::WeaponMainStatMismatch(Player* bot, Item* item, uint8 slot, uin
         return false;
 
     // One line per (bot, item, spec): the gear pass asks this every scan.
-    bool first = false;
-    {
-        std::lock_guard<std::mutex> guard(_stateLock);
-        first = _statMismatchLogged.emplace(bot->GetGUID(), proto->GetId(), specId).second;
-    }
+    bool const first = StateFor(bot).StatMismatchLogged.emplace(proto->GetId(), specId).second;
     if (first)
         BotEvent("Items", "gear", "stat_mismatch").Bot(bot).UInt("item", proto->GetId())
             .Str("slot", slot == EQUIPMENT_SLOT_MAINHAND ? "main_hand" : "off_hand").Str("item_stat", MainStatName(itemStat))
@@ -1499,9 +1497,9 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
 
     uint32 const now = getMSTime();
+    BotGearState& gear = StateFor(bot);
     {
-        std::lock_guard<std::mutex> guard(_stateLock);
-        uint32& nextScan = _nextScanMs[bot->GetGUID()];
+        uint32& nextScan = gear.NextScanMs;
         if (nextScan && now < nextScan)
             return;
 
@@ -1541,10 +1539,7 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     uint32 const spec = roleSpec ? roleSpec : GetGearSpec(bot);
     if (!spec)
     {
-        {
-            std::lock_guard<std::mutex> guard(_stateLock);
-            _roleSets.erase(bot->GetGUID());
-        }
+        gear.RoleSet = BotGearState::RoleSetState{};
         TryEquipUpgrades(bot);
         return;
     }
@@ -1556,11 +1551,7 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     std::vector<uint8> const missing = roleSpec ? std::vector<uint8>() : MissingWeaponSlots(bot, spec);
     bool const wants = roleSpec || !missing.empty();
 
-    RoleSetState state;
-    {
-        std::lock_guard<std::mutex> guard(_stateLock);
-        state = _roleSets[bot->GetGUID()];
-    }
+    BotGearState::RoleSetState state = gear.RoleSet;
     bool const moved = state.Role != role || state.Spec != spec || state.Level != bot->GetLevel();
 
     if (wants && moved)
@@ -1573,11 +1564,8 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // after the blocker clears runs the pass.
         if (char const* blocker = GearChangeBlocker(bot))
         {
-            bool first = false;
-            {
-                std::lock_guard<std::mutex> guard(_stateLock);
-                first = _roleSetDeferred.insert(bot->GetGUID()).second;
-            }
+            bool const first = !gear.RoleSetDeferred;
+            gear.RoleSetDeferred = true;
             if (first)
                 BotEvent("Items", "gear", "role_set_deferred").Bot(bot)
                     .Str("role", role ? lfg::GetRolesString(role) : std::string("own_spec")).UInt("spec", spec)
@@ -1588,11 +1576,8 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             state.Role = role;
             state.Spec = spec;
             state.Level = bot->GetLevel();
-            {
-                std::lock_guard<std::mutex> guard(_stateLock);
-                _roleSets[bot->GetGUID()] = state;
-                _roleSetDeferred.erase(bot->GetGUID());
-            }
+            gear.RoleSet = state;
+            gear.RoleSetDeferred = false;
             ProvisionSpecSet(bot, spec, role, missing);
         }
     }
@@ -1601,8 +1586,7 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // Nothing to conjure for this bot right now: drop the throttle so a piece
         // it loses later (sold, destroyed, an operator unequipping it) is
         // conjured again without waiting for a level-up.
-        std::lock_guard<std::mutex> guard(_stateLock);
-        _roleSets[bot->GetGUID()] = RoleSetState{};
+        gear.RoleSet = BotGearState::RoleSetState{};
     }
 
     TryEquipUpgrades(bot, spec);
@@ -1627,19 +1611,40 @@ char const* BotGearMgr::GearChangeBlocker(Player* bot)
 
 void BotGearMgr::StopBot(ObjectGuid guid)
 {
-    std::lock_guard<std::mutex> guard(_stateLock);
-    _nextScanMs.erase(guid);
-    _roleSets.erase(guid);
-    _roleSetDeferred.erase(guid);
-    std::erase_if(_statMismatchLogged, [guid](auto const& key) { return std::get<0>(key) == guid; });
+    // Item 1216: the gear-pass bookkeeping lives on the bot's `BotAI` and dies with it on logout; a bot stopped while
+    // it is still in the world is reset here, which is what erasing its entries from the per-bot maps did. Called on
+    // the world thread (`BotMgr` logout), outside the map update, so touching this bot's state is not a race with its tick.
+    if (Player* const player = ObjectAccessor::FindConnectedPlayer(guid))
+        if (BotGearState* const state = FindState(player))
+            state->Reset();
 }
 
-std::size_t BotGearMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+std::size_t BotGearMgr::CountBotState(ObjectGuid /*guid*/, std::size_t& kept) const
 {
+    // Item 1216: no teardown-tagged member is left; the per-bot state is on the `BotAI` (as BotRotationMgr's since item 438).
     kept = 0;
-    std::lock_guard<std::mutex> guard(_stateLock);
-    return _nextScanMs.count(guid) + _roleSets.count(guid) + _roleSetDeferred.count(guid)
-        + (std::ranges::any_of(_statMismatchLogged, [guid](auto const& key) { return std::get<0>(key) == guid; }) ? 1 : 0);
+    return 0;
+}
+
+BotGearState* BotGearMgr::FindState(Player const* bot)
+{
+    if (!bot)
+        return nullptr;
+
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    return ai ? &ai->GearState() : nullptr;
+}
+
+BotGearState& BotGearMgr::StateFor(Player const* bot)
+{
+    if (BotGearState* const state = FindState(bot))
+        return *state;
+
+    // Every caller is on the bot's own tick (`BotAI::UpdateAI` -> `UpdateBot`); a caller without a `BotAI` gets a
+    // state that remembers nothing, i.e. the answers of a bot that has just logged in.
+    thread_local BotGearState scratch;
+    scratch.Reset();
+    return scratch;
 }
 
 bool BotGearMgr::IsRoleLegal(ItemTemplate const* proto, uint32 specId, uint8 level) const

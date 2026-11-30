@@ -131,6 +131,37 @@ struct BotRoleGearKeep
 /// `bot_gear_itemtype_weight` plus the Zygor-key -> core-data maps
 /// (`bot_gear_stat_map`, `bot_gear_itemtype_map`), so no addon key is hardcoded
 /// here. Scoring and the equip rules follow docs/bot-autogearing.md.
+/// Roadmap item 1216: one bot's gear-pass bookkeeping, formerly `BotGearMgr`'s guid-keyed maps (`_nextScanMs`,
+/// `_roleSets`, `_roleSetDeferred`, `_statMismatchLogged`). Owned by the bot's `BotAI` (`BotAI::GearState`, reached
+/// through `BotGearMgr::StateFor`) and touched only by the map-update thread that ticks the bot, so it needs no lock.
+/// It dies with the `BotAI` (logout), and `BotGearMgr::StopBot` resets it for a bot stopped while still in the world.
+struct BotGearState
+{
+    /// The set last provisioned for the bot, and at which level (roadmap item 95):
+    /// the conjuring pass runs once per (seat, spec, level) - re-running it every
+    /// 5 s scan would re-walk the item store and the bags for nothing. A bot with
+    /// nothing to conjure carries the empty value, so a piece it *loses* later is
+    /// conjured again at the same level (roadmap item 135).
+    struct RoleSetState
+    {
+        uint8 Role = 0;
+        uint32 Spec = 0;
+        uint8 Level = 0;
+    };
+
+    /// The scan throttle.
+    uint32 NextScanMs = 0;
+    RoleSetState RoleSet;
+    /// Item 1123: the conjuring pass is waiting for `GearChangeBlocker` to clear, so the
+    /// `Items.gear.role_set_deferred` row is written once per wait, not once per scan.
+    bool RoleSetDeferred = false;
+    /// Item 518 Part E: the (item entry, spec) a wrong-main-stat line was logged for, so the gear pass logs it once.
+    std::set<std::pair<uint32, uint32>> StatMismatchLogged;
+
+    /// Forget everything (what `BotGearMgr::StopBot` did to the per-bot maps).
+    void Reset() { *this = BotGearState{}; }
+};
+
 class TC_GAME_API BotGearMgr
 {
 public:
@@ -222,11 +253,17 @@ public:
     /// role-set pass run in one of them conjures a set the swap cannot put on.
     static char const* GearChangeBlocker(Player* bot);
 
-    /// Drop per-bot state (called from BotMgr::LogoutBot).
+    /// Drop per-bot state (called from BotMgr::LogoutBot): resets the bot's `BotGearState` when it is still in the world.
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid (`_nextScanMs`, `_roleSets`,
-    /// `_roleSetDeferred`, `_statMismatchLogged`); \a kept receives the kept-tagged ones (none). Under `_stateLock`.
+    /// Item 1209: how many teardown-tagged members still hold \a guid - none since item 1216 (the per-bot state lives
+    /// on the `BotAI`); \a kept receives the kept-tagged ones (none).
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
+
+    /// Item 1216: \a bot's gear state on its `BotAI`, or null when it has none.
+    static BotGearState* FindState(Player const* bot);
+    /// `FindState`, or a per-thread scratch state reset on every call when there is none, so a caller without a
+    /// `BotAI` gets the answers of a bot that has just logged in.
+    static BotGearState& StateFor(Player const* bot);
 
     /// Whether \a specId dual wields without Titan's Grip: the hands are planned as a two-hander against
     /// a pair of one-handers (`PlanHands`).
@@ -319,30 +356,7 @@ private:
     std::map<std::string, BotGearItemType> _itemTypes;
     /// (class << 16 | subclass) -> item type key.
     std::map<uint32, std::string> _typeKeyByClassSubclass;
-    /// Guards _nextScanMs, _roleSets, _roleSetDeferred and _statMismatchLogged: UpdateBot runs on map
-    /// workers, StopBot on the world thread. Never held across a call into the
-    /// Player, the world or another manager.
-    mutable std::mutex _stateLock;
-    /// Item 518 Part E: the (bot, item entry, spec) a wrong-main-stat line was
-    /// logged for, so the gear pass logs it once.
-    mutable std::set<std::tuple<ObjectGuid, uint32, uint32>> _statMismatchLogged;   // bot-state: teardown BotGearMgr::StopBot
-    /// Throttle state per bot.
-    std::map<ObjectGuid, uint32> _nextScanMs;   // bot-state: teardown BotGearMgr::StopBot
-    /// The set last provisioned for a bot, and at which level (roadmap item 95):
-    /// the conjuring pass runs once per (seat, spec, level) - re-running it every
-    /// 5 s scan would re-walk the item store and the bags for nothing. A bot with
-    /// nothing to conjure carries no entry, so a piece it *loses* later is
-    /// conjured again at the same level (roadmap item 135).
-    struct RoleSetState
-    {
-        uint8 Role = 0;
-        uint32 Spec = 0;
-        uint8 Level = 0;
-    };
-    std::map<ObjectGuid, RoleSetState> _roleSets;   // bot-state: teardown BotGearMgr::StopBot
-    /// Item 1123: bots whose conjuring pass is waiting for `GearChangeBlocker` to clear, so the
-    /// `Items.gear.role_set_deferred` row is written once per wait, not once per scan.
-    std::set<ObjectGuid> _roleSetDeferred;   // bot-state: teardown BotGearMgr::StopBot
+    // Item 1216: the per-bot scan throttle, role set, deferral flag and stat-mismatch log moved to `BotGearState`.
     bool _loaded = false;
 };
 

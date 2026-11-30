@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "Optional.h"
 #include "Position.h"
 #include <functional>
 #include <memory>
@@ -88,6 +89,41 @@ struct BotWalkGauge
     uint32 PathMs = 0;
     float BestD3 = 0.0f;
     float BestPath = -1.0f;
+};
+
+/// X/Y/Z: the target the caller asked for (the same-target key); EndX/EndY/EndZ: where the leg is flown to - the
+/// target, or (item 1059) the outdoor end of the walk into the building the target is inside.
+/// RetryMs: how long a refusal of this target holds before the leg is planned again (item 1066: a short leg flown
+/// over hostiles is planned again a second later - the bot is walking on and the refusal can be its spot's).
+/// Item 1105: LandedAtEnd - the leg's spline ended at its planned end (within FLIGHT_CUT_SHORT_YD, 3D); a dismount in the
+/// air (EndFlightLeg) leaves it false.
+struct BotTravelFlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0;
+    uint32 RetryMs = 30000; bool LandedAtEnd = false; };
+/// Item 1066: the last HostilesOnWalkLine verdict for a short leg, per bot, reused for SHORT_LEG_CHECK_MS on the same
+/// target (TryFlyTo is asked every tick while the bot walks a short leg mounted).
+struct BotTravelShortLegCheck { float X = 0, Y = 0; uint32 AtMs = 0; uint32 Hostiles = 0; std::string Who; };
+
+/// Roadmap item 1216: one bot's travel bookkeeping, formerly `BotTravelMgr`'s guid-keyed maps
+/// (`_flightByBot`, `_shortLegByBot`, `_mountSpellByBot`, `_nextMountCheckMs`). Owned by the bot's
+/// `BotAI` (`BotAI::TravelState`, reached through `BotTravelMgr::StateFor`) and touched only by the
+/// map-update thread that ticks the bot, so it needs no lock. It dies with the `BotAI` (logout), and
+/// `BotTravelMgr::StopBot` resets it for a bot stopped while still in the world.
+struct BotTravelState
+{
+    using FlightLeg = BotTravelFlightLeg;
+    using ShortLegCheck = BotTravelShortLegCheck;
+
+    /// The bot's flight leg (none until TryFlyTo first plans one).
+    Optional<FlightLeg> Flight;
+    /// The last short-leg hostiles verdict.
+    ShortLegCheck ShortLeg;
+    /// The summon spell the bot can use here (`0` = no mount resolvable in this area yet) and when
+    /// the next check may run; the AI tick fills both (`EnsureMountAbility`).
+    uint32 MountSpell = 0;
+    uint32 NextMountCheckMs = 0;
+
+    /// Forget everything (what `BotTravelMgr::StopBot` did to the per-bot maps).
+    void Reset() { *this = BotTravelState{}; }
 };
 
 /// The executor of BotRouter's trips (docs/librover-port.md): runs a routed trip hop by hop (StartTrip, UpdateTrip,
@@ -424,12 +460,19 @@ public:
     FlightPlan PlanFlightLine(Player const* bot, float x, float y, float z, bool covered = false, G3D::Vector3 const* from = nullptr) const;
     void NoteArrival(Player* bot);
 
-    /// Forget a bot's travel bookkeeping (logout): its mount maps, its flight leg, its short-leg verdict and
-    /// its bad hops (item 1209: a launched leg left over would make NoteArrival report a false landing).
+    /// Forget a bot's travel bookkeeping (logout): its `BotTravelState` (mount bookkeeping, flight leg, short-leg
+    /// verdict) is reset when the bot is still in the world (item 1209: a launched leg left over would make NoteArrival
+    /// report a false landing); its bad hops are kept.
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones
-    /// (none). Under `_stateMutex`.
+    /// Item 1209: how many teardown-tagged members still hold \a guid (none since item 1216: the per-bot state lives on
+    /// the `BotAI`); \a kept receives the kept-tagged ones (`_badHops`). Under `_stateMutex`.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
+
+    /// Item 1216: \a bot's travel state on its `BotAI`, or null when it has none.
+    static BotTravelState* FindState(Player const* bot);
+    /// `FindState`, or a per-thread scratch state reset on every call when there is none, so a caller without a
+    /// `BotAI` gets the answers of a bot that has just logged in.
+    static BotTravelState& StateFor(Player const* bot);
 
 private:
     BotTravelMgr() = default;
@@ -447,35 +490,17 @@ private:
     /// through open-sky gate points, joined by a direct line or PlanOpenFlight.
     static FlightPlan PlanCoveredFlight(Map* map, PhaseShift const& ps, G3D::Vector3 const& s, G3D::Vector3 const& t,
         bool startCovered, bool targetCovered, float headYd);
-    /// X/Y/Z: the target the caller asked for (the same-target key); EndX/EndY/EndZ: where the leg is flown to - the
-    /// target, or (item 1059) the outdoor end of the walk into the building the target is inside.
-    /// RetryMs: how long a refusal of this target holds before the leg is planned again (item 1066: a short leg flown
-    /// over hostiles is planned again a second later - the bot is walking on and the refusal can be its spot's).
-    /// Item 1105: LandedAtEnd - the leg's spline ended at its planned end (within FLIGHT_CUT_SHORT_YD, 3D); a dismount in the
-    /// air (EndFlightLeg) leaves it false.
-    struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; float EndX = 0, EndY = 0, EndZ = 0;
-        uint32 RetryMs = 30000; bool LandedAtEnd = false; };
-    /// Item 1066: the last HostilesOnWalkLine verdict for a short leg, per bot, reused for SHORT_LEG_CHECK_MS on the same
-    /// target (TryFlyTo is asked every tick while the bot walks a short leg mounted).
-    struct ShortLegCheck { float X = 0, Y = 0; uint32 AtMs = 0; uint32 Hostiles = 0; std::string Who; };
-    std::unordered_map<ObjectGuid, ShortLegCheck> _shortLegByBot;   // bot-state: teardown BotTravelMgr::StopBot
     /// Item 1059: the point a leg to an indoor target (x, y, z) is cut back to: on the leg's approach line (target ->
     /// bot), within 40 yd of the target, the first with open sky over it and a navmesh polygon under it. False (with
     /// \a why) when there is none.
     bool CutBackToOpenSky(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const;
-    std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;   // bot-state: teardown BotTravelMgr::StopBot
 
-    /// Per-bot mount bookkeeping: the summon spell the bot can use here (`0` = no
-    /// mount resolvable in this area yet) and when the next check may run; the AI tick
-    /// fills it (`EnsureMountAbility`).
-    std::unordered_map<ObjectGuid, uint32> _mountSpellByBot;   // bot-state: teardown BotTravelMgr::StopBot
     /// Battle.net accounts whose collection was granted the warband mount this run (item 474):
     /// each bot session loads its own CollectionMgr copy, so the account row alone cannot say
     /// that a sibling bot just granted it.
     std::unordered_set<uint32> _warbandMountGranted;
-    std::unordered_map<ObjectGuid, uint32> _nextMountCheckMs;   // bot-state: teardown BotTravelMgr::StopBot
-    /// Item 436: guards _mountSpellByBot / _nextMountCheckMs (written from
-    /// the map-update threads' bot ticks).
+    /// Item 436: guards _warbandMountGranted and _badHops (written from the map-update threads' bot ticks).
+    /// Item 1216: the per-bot flight leg, short-leg verdict and mount bookkeeping moved to `BotTravelState`.
     mutable std::recursive_mutex _stateMutex;
     // bot-state: kept _stateMutex the 5-minute router skip list of failed hops (item 748), outlives a step relog and expires by time
     mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms

@@ -30,6 +30,19 @@
 class Player;
 enum class ChrSpecializationRole : int8;
 
+/// Roadmap item 1216: one bot's spec-policy bookkeeping, formerly `BotSpecMgr::_nextCheckMs`. Owned by the bot's
+/// `BotAI` (`BotAI::SpecState`, reached through `BotSpecMgr::StateFor`) and touched only by the map-update thread that
+/// ticks the bot, so it needs no lock. It dies with the `BotAI` (logout), and `BotSpecMgr::StopBot` resets it for a bot
+/// stopped while still in the world.
+struct BotSpecState
+{
+    /// Earliest next decision time (the 5 s cadence).
+    uint32 NextCheckMs = 0;
+
+    /// Forget everything (what `BotSpecMgr::StopBot` did to the per-bot map).
+    void Reset() { *this = BotSpecState{}; }
+};
+
 /// The damage-specialization policy for bots that never chose one.
 ///
 /// Bots never open the specialization UI, so a bot that was created and levelled
@@ -80,9 +93,15 @@ public:
     /// spec bookkeeping is *not* dropped: the bot stays a roster bot whose
     /// persisted specialization is what the counts describe.
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid (`_nextCheckMs`, `_choicePicks`); \a kept
-    /// receives the kept-tagged ones (`_bots`). Under `_lock`.
+    /// Item 1209: how many teardown-tagged members still hold \a guid (`_choicePicks`; the decision cadence is on the
+    /// `BotAI` since item 1216); \a kept receives the kept-tagged ones (`_bots`). Under `_lock`.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
+
+    /// Item 1216: \a bot's spec state on its `BotAI`, or null when it has none.
+    static BotSpecState* FindState(Player const* bot);
+    /// `FindState`, or a per-thread scratch state reset on every call when there is none, so a caller without a
+    /// `BotAI` gets the answers of a bot that has just logged in.
+    static BotSpecState& StateFor(Player const* bot);
 
     /// Whether \a bot still sits on its class's `Initial` pseudo-spec (the only
     /// state this policy acts on).
@@ -192,15 +211,12 @@ private:
 
     /// Cached spec of every roster bot, and the (class, spec) -> bot count the
     /// diversity rule reads.
-    /// Guards _bots, _counts and _nextCheckMs: UpdateBot runs on map workers,
+    /// Guards _bots, _counts and _choicePicks: UpdateBot runs on map workers,
     /// StopBot/Load/commands on the world thread. Never held across a call into
     /// the Player, the world or another manager.
     mutable std::mutex _lock;
     std::map<ObjectGuid, BotSpec> _bots;   // bot-state: kept _lock the roster-wide spec cache the diversity counts are built from
     std::map<uint8, std::map<uint32, uint32>> _counts;
-
-    /// Earliest next decision time per bot (the 5 s cadence).
-    std::map<ObjectGuid, uint32> _nextCheckMs;   // bot-state: teardown BotSpecMgr::StopBot
 
     /// The specialization a bot picked in a PlayerChoice, until it holds it (guarded by _lock).
     std::map<ObjectGuid, uint32> _choicePicks;   // bot-state: teardown BotSpecMgr::StopBot

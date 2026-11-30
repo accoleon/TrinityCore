@@ -47,6 +47,7 @@
 #include "MoveSplineInit.h"
 #include "NPCPackets.h"
 #include "ObjectAccessor.h"
+#include "BotAI.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
 #include "Player.h"
@@ -601,9 +602,9 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     // cheap but not free, and the mount lookup costs a capability scan, so once
     // per bot per interval is enough.
     uint32 const now = getMSTime();
+    BotTravelState& state = StateFor(bot);
     {
-        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-        uint32& nextCheck = _nextMountCheckMs[bot->GetGUID()];
+        uint32& nextCheck = state.NextMountCheckMs;
         if (nextCheck && now < nextCheck)
             return;
 
@@ -664,24 +665,20 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
 
     // The mount is always the cloud; 0 where its type has no capability here (indoors), which
     // is the MissingMount meaning, re-evaluated on every check.
-    {
-        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-        _mountSpellByBot[bot->GetGUID()] = bot->GetMountCapability(BOT_MOUNT_TYPE) ? BOT_MOUNT_SPELL : 0;
-    }
+    state.MountSpell = bot->GetMountCapability(BOT_MOUNT_TYPE) ? BOT_MOUNT_SPELL : 0;
 }
 
 void BotTravelMgr::NoteArrival(Player* bot)
 {
-    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    auto itr = _flightByBot.find(bot->GetGUID());
-    if (itr == _flightByBot.end() || itr->second.Done || itr->second.Refused || itr->second.X == 0.0f)
+    Optional<BotTravelState::FlightLeg>& flight = StateFor(bot).Flight;
+    if (!flight || flight->Done || flight->Refused || flight->X == 0.0f)
         return;
-    if (getMSTime() - itr->second.AtMs < 2000 || !bot->movespline->Finalized())
+    if (getMSTime() - flight->AtMs < 2000 || !bot->movespline->Finalized())
         return;
-    itr->second.Done = true;
-    itr->second.LandedAtEnd = Distance3D(bot, itr->second.EndX, itr->second.EndY, itr->second.EndZ) <= FLIGHT_CUT_SHORT_YD;
-    EmitLanded(bot, itr->second.EndX, itr->second.EndY, itr->second.EndZ);
-    if (FlightEndedDown(bot, itr->second.EndX, itr->second.EndY, itr->second.EndZ))
+    flight->Done = true;
+    flight->LandedAtEnd = Distance3D(bot, flight->EndX, flight->EndY, flight->EndZ) <= FLIGHT_CUT_SHORT_YD;
+    EmitLanded(bot, flight->EndX, flight->EndY, flight->EndZ);
+    if (FlightEndedDown(bot, flight->EndX, flight->EndY, flight->EndZ))
         bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
 }
 
@@ -1264,8 +1261,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     if (bot->GetTransport() || bot->GetVehicle())
         return false;
 
-    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    FlightLeg& leg = _flightByBot[bot->GetGUID()];
+    BotTravelState& state = StateFor(bot);
+    if (!state.Flight)
+        state.Flight.emplace();
+    BotTravelState::FlightLeg& leg = *state.Flight;
     bool sameTarget = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f;
 
     // One leg per bot, and more than one caller per tick can ask for a flight (two MoveToArriving
@@ -1320,7 +1319,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     if (bot->IsInCombat())
         return false;
 
-    leg = FlightLeg{ x, y, z, false, false, getMSTime(), x, y, z };
+    leg = BotTravelState::FlightLeg{ x, y, z, false, false, getMSTime(), x, y, z };
 
     float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Flight.MinDistance", 150.0f);
     float const dist2d = bot->GetExactDist2d(x, y);
@@ -1331,7 +1330,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     constexpr uint32 SHORT_LEG_CHECK_MS = 1000;
     auto walkLineHostiles = [&](float tx, float ty, float tz, std::string& who) -> uint32
     {
-        ShortLegCheck& c = _shortLegByBot[bot->GetGUID()];
+        BotTravelState::ShortLegCheck& c = state.ShortLeg;
         uint32 const nowMs = getMSTime();
         if (c.AtMs && std::fabs(c.X - tx) < 1.0f && std::fabs(c.Y - ty) < 1.0f && getMSTimeDiff(c.AtMs, nowMs) < SHORT_LEG_CHECK_MS)
         {
@@ -1554,19 +1553,17 @@ void BotTravelMgr::Dismount(Player* bot)
 
 void BotTravelMgr::EndFlightLeg(Player* bot)
 {
-    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    if (auto itr = _flightByBot.find(bot->GetGUID()); itr != _flightByBot.end())
-        itr->second.Done = true;
+    if (Optional<BotTravelState::FlightLeg>& flight = StateFor(bot).Flight)
+        flight->Done = true;
 }
 
 bool BotTravelMgr::LaunchedFlightTarget(Player const* bot, float& x, float& y)
 {
-    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    auto const itr = _flightByBot.find(bot->GetGUID());
-    if (itr == _flightByBot.end() || itr->second.Done || itr->second.Refused || (itr->second.X == 0.0f && itr->second.Y == 0.0f))
+    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
+    if (!flight || flight->Done || flight->Refused || (flight->X == 0.0f && flight->Y == 0.0f))
         return false;
-    x = itr->second.X;
-    y = itr->second.Y;
+    x = flight->X;
+    y = flight->Y;
     return true;
 }
 
@@ -1574,11 +1571,10 @@ bool BotTravelMgr::CancelFlightLeg(Player* bot, char const* why)
 {
     if (!bot)
         return false;
-    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    auto itr = _flightByBot.find(bot->GetGUID());
-    if (itr == _flightByBot.end() || itr->second.Done || itr->second.Refused || (itr->second.X == 0.0f && itr->second.Y == 0.0f))
+    Optional<BotTravelState::FlightLeg>& flight = StateFor(bot).Flight;
+    if (!flight || flight->Done || flight->Refused || (flight->X == 0.0f && flight->Y == 0.0f))
         return false;
-    FlightLeg& leg = itr->second;
+    BotTravelState::FlightLeg& leg = *flight;
     leg.Done = true;
     leg.LandedAtEnd = false;
     // The leg's own spline (TryFlyTo sets MOVEMENTFLAG_FLYING with it); a taxi, a transport or a vehicle moves the bot
@@ -1641,19 +1637,10 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
     if (mountSeconds >= walkSeconds && !walkBlocked)
         return false;
 
-    uint32 mountSpell = 0;
-    {
-        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-        if (auto itr = _mountSpellByBot.find(bot->GetGUID()); itr != _mountSpellByBot.end())
-            mountSpell = itr->second;
-    }
+    uint32 mountSpell = StateFor(bot).MountSpell;
     if (!mountSpell)
         EnsureMountAbility(bot);
-    {
-        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-        if (auto itr = _mountSpellByBot.find(bot->GetGUID()); itr != _mountSpellByBot.end())
-            mountSpell = itr->second;
-    }
+    mountSpell = StateFor(bot).MountSpell;
 
     if (!mountSpell)
     {
@@ -1685,11 +1672,13 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
 
 void BotTravelMgr::StopBot(ObjectGuid guid)
 {
-    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    _mountSpellByBot.erase(guid);
-    _nextMountCheckMs.erase(guid);
-    _flightByBot.erase(guid);
-    _shortLegByBot.erase(guid);
+    // Item 1216: the mount bookkeeping, flight leg and short-leg verdict live on the bot's `BotAI` and die with it on
+    // logout; a bot stopped while it is still in the world is reset here, which is what erasing its entries from the
+    // per-bot maps did. Called on the world thread (`BotMgr` logout), outside the map update, so touching this bot's
+    // state is not a race with its tick.
+    if (Player* const player = ObjectAccessor::FindConnectedPlayer(guid))
+        if (BotTravelState* const state = FindState(player))
+            state->Reset();
     // `_badHops` is kept: a hop that failed for this bot stays skipped for its 5 minutes across a step relog, or the
     // relogged bot plans the same failing hop again.
 }
@@ -1698,8 +1687,29 @@ std::size_t BotTravelMgr::CountBotState(ObjectGuid guid, std::size_t& kept) cons
 {
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     kept = _badHops.count(guid);
-    return _mountSpellByBot.count(guid) + _nextMountCheckMs.count(guid) + _flightByBot.count(guid)
-        + _shortLegByBot.count(guid);
+    // Item 1216: no teardown-tagged member is left; the per-bot state is on the `BotAI` (as BotRotationMgr's since item 438).
+    return 0;
+}
+
+BotTravelState* BotTravelMgr::FindState(Player const* bot)
+{
+    if (!bot)
+        return nullptr;
+
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    return ai ? &ai->TravelState() : nullptr;
+}
+
+BotTravelState& BotTravelMgr::StateFor(Player const* bot)
+{
+    if (BotTravelState* const state = FindState(bot))
+        return *state;
+
+    // Every caller is on the bot's own tick (`BotAI::UpdateAI`); a caller without a `BotAI` gets a state that
+    // remembers nothing, i.e. the answers of a bot that has just logged in.
+    thread_local BotTravelState scratch;
+    scratch.Reset();
+    return scratch;
 }
 
 #include "GameEventMgr.h"
