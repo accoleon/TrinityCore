@@ -1,0 +1,14 @@
+# I1015TMP lines (Server.log, this boot), temporary Vehicle.cpp join/leave log; seat 0 = rider seat, entry 35231 = Crowley's Horse
+ERRORI1015TMP join Bswar seat 0 uninteractible=true riderAttackers=0 vehicleEntry=35317 vehicleAttackers=0 vehicleHp=24033/24033
+ERRORI1015TMP leave Bswar seat 0 uninteractible=true riderAttackers=0 vehicleEntry=35317 vehicleAttackers=2 vehicleHp=24033/24033
+ERRORI1015TMP join Bswar seat 0 uninteractible=true riderAttackers=0 vehicleEntry=35231 vehicleAttackers=0 vehicleHp=6844/6844
+ERRORI1015TMP join Lord Darius Crowley seat 1 uninteractible=true riderAttackers=0 vehicleEntry=35231 vehicleAttackers=0 vehicleHp=6844/6844
+ERRORI1015TMP join Bsmag seat 0 uninteractible=true riderAttackers=0 vehicleEntry=35231 vehicleAttackers=0 vehicleHp=6844/6844
+ERRORI1015TMP join Lord Darius Crowley seat 1 uninteractible=true riderAttackers=0 vehicleEntry=35231 vehicleAttackers=0 vehicleHp=6844/6844
+ERRORI1015TMP leave Bswar seat 0 uninteractible=true riderAttackers=0 vehicleEntry=35231 vehicleAttackers=0 vehicleHp=3349/6844
+ERRORI1015TMP leave Lord Darius Crowley seat 1 uninteractible=true riderAttackers=0 vehicleEntry=35231 vehicleAttackers=0 vehicleHp=3349/6844
+ERRORI1015TMP join Bswar seat 0 uninteractible=true riderAttackers=0 vehicleEntry=35317 vehicleAttackers=0 vehicleHp=24033/24033
+ERRORI1015TMP leave Bsmag seat 0 uninteractible=true riderAttackers=0 vehicleEntry=35231 vehicleAttackers=0 vehicleHp=6844/6844
+ERRORI1015TMP leave Lord Darius Crowley seat 1 uninteractible=true riderAttackers=0 vehicleEntry=35231 vehicleAttackers=0 vehicleHp=6844/6844
+
+# source: stacks/active/slice-i1015/logs/worldserver/Server.log

@@ -1,8 +1,0 @@
-# Item 946 fixed arm (build e74af1e4ae, riders Bswar warrior / Bsmag mage, Worgen, staged by stage.sh).
-# Ride windows, retreat starts, re-clicks and deaths per ride: ride-windows.sql over bots-events.sqlite.
-log Bots.log "Bot 'Bs(war|mag)' seated on quest vehicle 'Crowley's Horse' \(entry 35231\)" == 2
-log Bots.log "Bot 'Bs(war|mag)' regrouped at guide step 10[03] " == 0
-log Bots.log "Bot 'Bs(war|mag)'.*SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW" == 0
-log Bots.log "Bot 'Bs(war|mag)' .*not cast: the vehicle seat refuses it \(SpellInfo::CheckVehicle, seated on entry 35231\)" >= 1
-log Bots.log "Bot 'Bs(war|mag)' cast vehicle spell 67063 from 'Crowley's Horse' \(entry 35231\) at its attacker" >= 1
-log Bots.log "Bot 'Bs(war|mag)' cast vehicle spell 67063 .*: refused, result 215" == 0

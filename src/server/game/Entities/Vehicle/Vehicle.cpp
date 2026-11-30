@@ -545,6 +545,10 @@ Vehicle* Vehicle::RemovePassenger(WorldObject* passenger)
     if (seat->second.SeatInfo->Flags & VEHICLE_SEAT_FLAG_DISABLE_GRAVITY && !seat->second.Passenger.IsGravityDisabled)
         unit->SetDisableGravity(false);
 
+    TC_LOG_ERROR("entities.vehicle", "I1015TMP leave {} seat {} uninteractible={} riderAttackers={} vehicleEntry={} vehicleAttackers={} vehicleHp={}/{}",
+        unit->GetName(), (int32)seat->first, unit->IsUninteractible(), unit->getAttackers().size(), _me->GetEntry(),
+        _me->getAttackers().size(), _me->GetHealth(), _me->GetMaxHealth());
+
     // Remove UNIT_FLAG_UNINTERACTIBLE if passenger did not have it before entering vehicle
     if (seat->second.SeatInfo->Flags & VEHICLE_SEAT_FLAG_PASSENGER_NOT_SELECTABLE && !seat->second.Passenger.IsUninteractible)
         unit->SetUninteractible(false);
@@ -897,6 +901,9 @@ bool VehicleJoinEvent::Execute(uint64, uint32)
     // RemovePassenger restores the previous state
     if (veSeat->HasFlag(VEHICLE_SEAT_FLAG_PASSENGER_NOT_SELECTABLE))
         Passenger->SetUninteractible(true);
+    TC_LOG_ERROR("entities.vehicle", "I1015TMP join {} seat {} uninteractible={} riderAttackers={} vehicleEntry={} vehicleAttackers={} vehicleHp={}/{}",
+        Passenger->GetName(), (int32)Seat->first, Passenger->IsUninteractible(), Passenger->getAttackers().size(), Target->GetBase()->GetEntry(),
+        Target->GetBase()->getAttackers().size(), Target->GetBase()->GetHealth(), Target->GetBase()->GetMaxHealth());
 
     float o = veSeatAddon ? veSeatAddon->SeatOrientationOffset : 0.f;
     float x = veSeat->AttachmentOffset.X;

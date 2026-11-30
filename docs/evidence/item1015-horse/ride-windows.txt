@@ -1,3 +1,15 @@
-run  build  name  boarded_pst  ride_s  died  retreat_starts  reclicks_44427  credit_rows  credit_to  done_at_s
----  -----  ----  -----------  ------  ----  --------------  --------------  -----------  ---------  ---------
-(no rows: no rider boarded Crowley's Horse 44427 in either staging)
+t_s|name|ev|vehicle|step|alive
+1796075751.014|Bswar|step.watch|0|-1|1
+1796075751.077|Bsmag|step.watch|0|-1|1
+1796075751.374|Bswar|step.watch|35317|107|1
+1796075769.357|Bswar|step.watch|0|107|1
+1796075770.537|Bswar|step.watch|35231|107|1
+1796075781.954|Bsmag|death.died||99|
+1796075785.96|Bsmag|death.revived||99|
+1796075801.588|Bsmag|step.watch|35231|99|1
+1796075861.13|Bswar|step.watch|0|107|1
+1796075863.606|Bswar|step.watch|35317|107|1
+1796075893.143|Bsmag|step.watch|0|99|1
+name|credit_rows|credit_to
+Bsmag|1|1
+Bswar|12|30
