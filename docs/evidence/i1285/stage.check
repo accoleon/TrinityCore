@@ -1,0 +1,7 @@
+db "SELECT COUNT(*) FROM characters WHERE online=1 AND level=90 AND name REGEXP '^Co(tank|heal|mage|dps)'" == 45
+db "SELECT COUNT(*) FROM characters WHERE map=2825" == 0
+db "SELECT COUNT(*) FROM group_member" == 0
+db "SELECT COUNT(*) FROM character_instance_lock" == 0
+db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=2825 AND kind='use'" == 2
+db "SELECT COUNT(*) FROM bot_nav_link WHERE id=14 AND use_entry=616428" == 1
+db "SELECT COUNT(*) FROM bot_dungeon_guide WHERE instance_map=2825" == 1

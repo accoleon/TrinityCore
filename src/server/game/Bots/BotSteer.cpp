@@ -2296,6 +2296,15 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         bool const wideHeld = st.WideActive && direct.GetPathType() != PATHFIND_NORMAL;
         if (wideHeld)
             tryWide(direct);
+        // Item 1285: in an instance, a far leg whose production path is INCOMPLETE (its 1024-node search ran out, or its
+        // corridor was cut at MAX_PATH_LENGTH) walks the wider search's way when that reaches the target: the production
+        // query's partial corridor ends at the explored polygon nearest the target, which in Den of Nalorakk is a ridge
+        // above the snow (4443, -5166, 151) or a dead end (4364, -5147, 115), not the way round the south valley and the
+        // tunnel; its capped prefix walked there and stopped. A target off the bot's island (unreached) plans as before.
+        PathType const farType = direct.GetPathType();
+        if (!accepted && !wideHeld && bot->GetMap()->IsDungeon() && (farType & PATHFIND_INCOMPLETE)
+            && !(farType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
+            tryWide(direct);
         if (!accepted && !wideHeld)
         {
             Movement::PointsArray const& full = direct.GetPath();
