@@ -134,6 +134,10 @@ struct BotStrategy
     /// without the directive has no entry (the engine's class/spec posture,
     /// `BotAI::ResolveCombatPosture`).
     std::map<uint32, bool> RangedPostureBySpec;
+    /// Item 1292: spec id -> the spec row's `out_of_melee_rotation` column (the spec file's `out_of_melee_rotation`
+    /// directive). It is the spec's answer; the policy row's `Policy.OutOfMeleeRotation` is the answer for a spec without
+    /// a row (`BotRotationMgr::RunsOutOfMeleeRotation`).
+    std::map<uint32, bool> OutOfMeleeRotationBySpec;
     /// Item 1135: spec id -> the row's `posture_from` column, the spell the row's `posture` waits for: until the
     /// bot knows it, the row has no posture (`StrategyRangedPosture` answers none, so the bot takes its role /
     /// class posture - the party healer's spot). A spec without the directive has no entry.
