@@ -7373,25 +7373,46 @@ bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
         return player && player->GetGroup() == group;
     };
 
-    if (partyUnit(target->GetVictim()))
+    // Item 1264: the direct tests, shared by the target and (one level) its summoner.
+    auto const direct = [&](Unit const* unit)
+    {
+        if (partyUnit(unit->GetVictim()))
+            return true;
+
+        if (ThreatManager::CanHaveThreatList(unit))
+            for (ThreatReference const* ref : unit->GetThreatManager().GetUnsortedThreatList())
+                if (ref->GetThreat() > 0.0f && partyUnit(ref->GetVictim()))
+                    return true;
+
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player const* const member = reference.GetSource();
+            if (!member || !member->IsInWorld() || member->GetMap() != unit->GetMap())
+                continue;
+            if (member->getAttackers().count(const_cast<Unit*>(unit)))
+                return true;
+            if (unit->GetCombatManager().IsInCombatWith(member))
+                return true;
+            if (Pet const* const pet = member->GetPet())
+            {
+                if (pet->getAttackers().count(const_cast<Unit*>(unit)))
+                    return true;
+                if (unit->GetCombatManager().IsInCombatWith(pet))
+                    return true;
+            }
+        }
+        return false;
+    };
+
+    if (direct(target))
         return true;
 
-    if (ThreatManager::CanHaveThreatList(target))
-        for (ThreatReference const* ref : target->GetThreatManager().GetUnsortedThreatList())
-            if (ref->GetThreat() > 0.0f && partyUnit(ref->GetVictim()))
-                return true;
-
-    for (GroupReference const& reference : group->GetMembers())
-    {
-        Player const* const member = reference.GetSource();
-        if (!member || !member->IsInWorld() || member->GetMap() != target->GetMap())
-            continue;
-        if (member->getAttackers().count(const_cast<Unit*>(target)))
-            return true;
-        if (Pet const* const pet = member->GetPet())
-            if (pet->getAttackers().count(const_cast<Unit*>(target)))
-                return true;
-    }
+    // A summon of a creature that fights the party (a passive add with a combat reference but no victim or threat).
+    if (target->IsSummon())
+        if (TempSummon const* const summon = target->ToTempSummon())
+            if (Unit const* const summoner = summon->GetSummonerUnit())
+                if (summoner != target && summoner->GetTypeId() == TYPEID_UNIT && direct(summoner))
+                    return true;
     return false;
 }
 

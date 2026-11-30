@@ -232,7 +232,9 @@ public:
     /// (spell, area, caster, pet, target entry and spawn id) - once per creature per run.
     void NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo const* spell, uint32 missCondition);
     /// Item 1179: \a target fights \a group: its victim is a member or a member's pet or guardian, a member or a
-    /// member's pet carries threat on it, or it is attacking a member.
+    /// member's pet carries threat on it, it is attacking a member, or it is in combat with a member or a member's pet
+    /// (a passive add with a combat reference and no victim or threat). Item 1264: a summon also fights the party when its
+    /// summoner, a creature other than itself, fights it by those tests (one level, no recursion).
     static bool FightsParty(Unit const* target, Group const* group);
     /// Item 1179: \a bot is a member of a dungeon run on the run's map (the movement and opener gates apply).
     bool InRunOnMap(Player const* bot) const;
