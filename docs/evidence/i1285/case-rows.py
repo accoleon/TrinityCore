@@ -5,7 +5,7 @@ usage: case-rows.py <sqlite> <group> [--since-ms T] [--until-ms T]
 Prints, by time (s after --since-ms): Group.follow.unstick, Group.follow.stop phase=none (first per bot, then every 60 s),
 Travel.navlink approach / cross on links 13 and 14, Group.lead.regroup (hold use_link, and every gave_up / extended),
 Combat.death.died / revived; then per follower the first time it stood within 30 yd of its anchor (Group.follow rows'
-anchor_yd) after the trigger.
+anchor_yd) from 5 s after --since-ms (the placement's own teleport rows come first).
 """
 import json, sqlite3, sys
 
@@ -43,7 +43,7 @@ for t, g, kind, x, y, z, p in rows:
             f = {k: d[k] for k in ("anchor_yd", "to_anchor", "kept", "cut", "anchor_path_type", "anchor_path_polys",
                                    "anchor_path_door", "anchor_path_end_z", "fails") if k in d}
             print(f"{s:8.1f} {who:8s} {kind} none {pos} {json.dumps(f)}")
-    if kind.startswith("Group.follow") and "anchor_yd" in d and g not in near and d["anchor_yd"] <= 30.0 \
+    if kind.startswith("Group.follow") and "anchor_yd" in d and g not in near and d["anchor_yd"] <= 30.0 and t >= since + 5000 \
             and not names.get(g, "").startswith("Cotank"):
         near[g] = s
 print("first within 30 yd of the anchor (Group.follow rows):",
@@ -56,7 +56,7 @@ if tank:
     tt = [r[0] for r in tp]
     first = {}
     for t, g, k, x, y, z, p in rows:
-        if g == tank[0] or x is None or g in first or not tt:
+        if g == tank[0] or x is None or g in first or not tt or t < since + 5000:
             continue
         i = bisect.bisect_left(tt, t)
         best = min((j for j in (i - 1, i) if 0 <= j < len(tt)), key=lambda j: abs(tt[j] - t))
