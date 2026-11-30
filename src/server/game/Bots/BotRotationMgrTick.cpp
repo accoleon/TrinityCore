@@ -513,6 +513,14 @@ namespace BotRotationDsl
 
 namespace
 {
+    // A spell whose explicit target is an enemy and never an ally, party or raid member: it is cast on a hostile unit
+    // whatever `IsPositive()` says (a DUMMY-effect spell - Hand of Gul'dan, Call Dreadstalkers - rates positive).
+    bool SpellNeedsEnemyTarget(SpellInfo const* info)
+    {
+        uint32 const mask = info->GetExplicitTargetMask();
+        return (mask & TARGET_FLAG_UNIT_ENEMY) && !(mask & (TARGET_FLAG_UNIT_ALLY | TARGET_FLAG_UNIT_PARTY | TARGET_FLAG_UNIT_RAID));
+    }
+
     // Item 995: the effects whose amount is a hit on the target (periodic aura damage is out of scope).
     bool IsHitDamageEffect(SpellEffectInfo const& effect)
     {
@@ -4452,10 +4460,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         Unit* castTarget = target;
         if (action.Target == BotRotationDsl::TargetKind::None && !action.TargetExpr)
         {
-            // `cast <id>` with no target: the engine's derived default - the bot when the spell is
-            // positive, else the current victim (the row walker's own derivation for a step with no
+            // `cast <id>` with no target: the engine's derived default - the current victim when the spell
+            // can only target an enemy (its explicit target mask names an enemy and no ally/party/raid; a
+            // dummy-effect spell such as Hand of Gul'dan rates positive yet needs one), else the bot when
+            // the spell is positive, else the victim (the row walker's own derivation for a step with no
             // condition row). A hostile spell with nothing to cast it on is not a match.
-            castTarget = castInfo->IsPositive()
+            castTarget = !SpellNeedsEnemyTarget(castInfo) && castInfo->IsPositive()
                 ? static_cast<Unit*>(bot)
                 : ctx.UnitFor(BotRotationDsl::TargetKind::Victim);
             if (!castTarget)
@@ -4582,7 +4592,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         // Item 1179: only the tank opens - a non-tank's hostile spell does not start on a creature that is not already
         // fighting the party while the run's tank is alive (`BotDungeonMgr::OpenAllowed`).
-        if (castTarget != bot && !castInfo->IsPositive() && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
+        if (castTarget != bot && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo)) && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
         {
             noteBlocked("only_tank_opens", castId, rule.Line);
             continue;
