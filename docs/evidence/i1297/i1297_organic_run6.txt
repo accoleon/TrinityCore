@@ -1,0 +1,14 @@
+what|guid|t|x|y|z|gate_what|rule|drop_dz|test_x|test_y|test_z|target_z
+ledge_drop_gate|90|1796075401660|-289.64|2300.7|90.61|spot|end_below|-89.83|-300.09|2289.64|0.0|95.36
+what|n
+hall_chase_drop|0
+what|guid|t|x|y|z|dz|motion
+pocket_entry|78|1796075267839|-250.95|2162.68|91.99|-1.91|5
+pocket_entry|19|1796075572414|-251.07|2162.71|92.09|-1.79|5
+pocket_entry|90|1796075573927|-251.09|2162.7|92.17|-1.71|5
+pocket_entry|81|1796075575529|-251.09|2162.7|92.14|-1.75|8
+pocket_entry|77|1796075577504|-251.11|2162.7|92.2|-1.69|8
+what|guid|t|climb|x|y|z|to_z|dz|fails|anchor_path_type
+what|n
+pocket_teleport|0
+what|guid|t|from_x|from_y|from_z
