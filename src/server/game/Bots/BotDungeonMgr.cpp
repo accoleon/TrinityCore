@@ -482,6 +482,7 @@ namespace
     constexpr uint32 BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS = 300000;
     // Item 1285: a held `use` approach is released when the bot's z moved this far from where it began.
     constexpr float BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD = 10.0f;
+    constexpr uint32 BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_MS = 1000;   // ... within one z sample this far apart
     constexpr uint32 BOT_DUNGEON_NAV_LONG_SEARCH_NODES = 8192;
     constexpr uint32 BOT_DUNGEON_NAV_LONG_SEARCH_POLYS = 2048;
     constexpr float BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS = 5.0f;
@@ -2940,8 +2941,16 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         if (sameTarget && a.Use && toMouth > a.Radius)
         {
             char const* release = nullptr;
-            if (std::fabs(bz - a.StartZ) > BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD)
-                release = "z_change";
+            // A fall or a knockback: more than BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD of z within about a second (a walk
+            // cannot climb or descend that fast; the dream wing's route to the snow pyre descends 57 yd over 600 and a
+            // drift from the start z released every long approach of round 4 every few seconds).
+            if (!a.ZMs || getMSTimeDiff(a.ZMs, now) >= BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_MS)
+            {
+                if (a.ZMs && std::fabs(bz - a.LastZ) > BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD)
+                    release = "z_change";
+                held->second.LastZ = bz;
+                held->second.ZMs = now ? now : 1;
+            }
             else if (!a.CheckMs || getMSTimeDiff(a.CheckMs, now) >= BOT_DUNGEON_NAV_APPROACH_PROBE_MS)
             {
                 held->second.CheckMs = now ? now : 1;
@@ -3118,6 +3127,8 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.Fy = fY;
     approach.Fz = fZ;
     approach.StartZ = bz;
+    approach.LastZ = bz;
+    approach.ZMs = now ? now : 1;
     approach.CheckMs = now ? now : 1;
     approach.Use = best->UseType != 0;
     approach.UntilMs = now + (bestLong ? BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS

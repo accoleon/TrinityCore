@@ -1698,6 +1698,8 @@ private:
         /// at, and when it was last checked.
         float Fx = 0.0f, Fy = 0.0f, Fz = 0.0f;
         float StartZ = 0.0f;
+        float LastZ = 0.0f;     // the z sample a fall is measured against, taken every BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_MS
+        uint32 ZMs = 0;
         uint32 CheckMs = 0;
         bool Use = false;
     };
