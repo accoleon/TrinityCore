@@ -5988,7 +5988,10 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
 
         // Item 1179: in a dungeon run the tank holds the fight at the spot it picked when the pull opened, and
         // does not chase a target standing where an un-engaged creature's aggro radius reaches.
-        if (!stepping && isTank && sBotDungeonMgr->TankHoldsSpot(me, target))
+        // Item 1283: a target whose point the hold refuses for an encounter boss's aggro radius is chased through the
+        // melee gate (`tankGated`) once the spot's wait is over, the way a melee member's chase is.
+        bool tankGated = false;
+        if (!stepping && isTank && sBotDungeonMgr->TankHoldsSpot(me, target, &tankGated))
             return;
 
         if (!stepping && isTank && TankStepBack(target, inReach, uint32(tankBehind), tankAttackers))
@@ -6026,7 +6029,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // Item 1179: in a dungeon run a non-tank's chase point keeps out of un-engaged aggro radii. Item 1256: so do
             // the ends of the chase's moves and the spot it stands on; a refusal hands the bot's movement for this target
             // to the gate (a tested spot at melee reach, a step out, or a stand: `MeleeGateHolds`).
-            if (!isTank && MeleeGateHolds(target, wantBehind ? wantAngle : target->GetRelativeAngle(me)))
+            if ((!isTank || tankGated) && MeleeGateHolds(target, wantBehind ? wantAngle : target->GetRelativeAngle(me)))
                 return;
             bool const installedAngle = installedBehind && std::fabs(_meleeChaseAngle - wantAngle) < 0.01f;
 

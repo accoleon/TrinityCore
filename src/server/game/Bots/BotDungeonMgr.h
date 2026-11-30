@@ -191,7 +191,10 @@ public:
     /// where an un-engaged hostile's aggro radius reaches. False leaves the caller's chase in charge. Item 1259: a
     /// fight that opens with the tank more than `BOT_DUNGEON_HOLD_SPOT_BACK_YD` from the spot, on a point itself
     /// clear, gives the spot up for the pull (`hold_spot result=dropped`) instead of walking the tank back to it.
-    bool TankHoldsSpot(Player* tank, Unit* target);
+    /// Item 1283: a target whose unsafe point is an encounter boss's aggro radius is not held past the spot's wait:
+    /// the call returns false with \a gateChase set, and the caller's chase runs through the melee gate (a stand point
+    /// at melee reach that `MemberMoveAllowed`, kind `melee_chase`, allows - `BotAI::MeleeGateHolds`).
+    bool TankHoldsSpot(Player* tank, Unit* target, bool* gateChase = nullptr);
     /// Item 1179: whether the run's tank may move to (\a x, \a y, \a z): no un-engaged hostile's aggro radius
     /// (`Creature::GetAttackDistance` + `BOT_DUNGEON_CLEAR_SPOT_MARGIN`, in its line of sight) reaches the point.
     /// A refusal writes a throttled `Group.pull.move_refused` row naming \a what. True for any bot that is not a
@@ -548,6 +551,9 @@ private:
         /// Item 1233: the target whose unsafe hold was kept past `BOT_DUNGEON_UNSAFE_HOLD_MS` because the aggro radius it
         /// stands in is an encounter boss's (one `hold_spot result=kept_boss` row per target).
         ObjectGuid HoldBossKeptTarget;
+        /// Item 1283: the target the tank chases through the melee gate because the point it stands on plus the party's
+        /// spread is inside an encounter boss's aggro radius (`hold_spot result=kept_boss then=melee_gate`).
+        ObjectGuid HoldGateTarget;
         uint32 MoveRefusedLogMs = 0;
         /// Item 1179: per member, the last `Group.pull.move_refused` / `Group.pull.open_refused` row's time and the
         /// refusals counted since it (the rows are throttled per member, the count is not lost).
@@ -1415,7 +1421,7 @@ private:
     /// Item 1179: picks the run's hold spot for the pull opening on \a head (the tank's own point, then its
     /// trail back) and writes the `Group.pull.hold_spot` row.
     void PickHoldSpot(Player* bot, Run& run, Creature* head);
-    bool TankHoldsSpotLocked(Player* tank, Run& run, Unit* target);
+    bool TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bool* gateChase);
     /// Item 1179: one `Group.pull.add` row per creature fighting the party that is not in the committed pack.
     void NoteAdds(Player* bot, Run& run, PullDensity const& live);
 
