@@ -1039,6 +1039,12 @@ namespace
     constexpr float FLOOR_EXIT_NO_POLY_YD = 1000.0f; // the polygon distance of a point with none in the search box
     constexpr uint32 FLOOR_EXIT_RETRY_MS = 10000;    // a refused plan is not searched again sooner at the same spot
     constexpr float FLOOR_EXIT_RETRY_YD = 2.0f;
+    // Item 1281: a bot on the bare terrain (the ADT grid) under a model floor on the navmesh no more than this far above
+    // it stands inside the model (Shadowfang Keep: the terrain at (-146.6, 2177.85, 98.0) under the keep's floor at
+    // 100.65): it rises onto that floor.
+    constexpr float FLOOR_EXIT_RISE_YD = 3.0f;
+    constexpr float FLOOR_EXIT_RISE_MIN_YD = 0.5f;
+    constexpr float FLOOR_EXIT_TERRAIN_EPS_YD = 0.1f;
 
     struct FloorExitRefusal
     {
@@ -1143,6 +1149,23 @@ namespace
         PhaseShift const& ps = bot->GetPhaseShift();
         float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
         botPolyDist = FloorExitPolyDist(query, bx, by, bz);
+        // Item 1281: buried under a model floor - the bot stands on the terrain grid with a model surface on the navmesh
+        // within FLOOR_EXIT_RISE_YD over it (no walk leaves it: the floor's lip is at head height on every bearing).
+        {
+            float const grid = map->GetGridHeight(ps, bx, by);
+            float const above = map->GetHeight(ps, bx, by, bz + FLOOR_EXIT_RISE_YD, true, FLOOR_EXIT_RISE_YD);
+            if (std::fabs(bz - grid) <= FLOOR_EXIT_TERRAIN_EPS_YD && above > INVALID_HEIGHT && above - bz >= FLOOR_EXIT_RISE_MIN_YD
+                && above - bz <= FLOOR_EXIT_RISE_YD && FloorExitOnMesh(query, bx, by, above))
+            {
+                plan.Path = { G3D::Vector3(bx, by, bz), G3D::Vector3(bx, by, above) };
+                plan.Kind = "rise";
+                plan.OnMesh = true;
+                plan.PolyDist = 0.0f;
+                plan.BearingDeg = 0;
+                tries += Trinity::StringFormat("rise:{:.2f}", above - bz);
+                return true;
+            }
+        }
         float const toTarget = std::atan2(y - by, x - bx);
         bool found = false;
         FloorExitPlan best;
@@ -2503,7 +2526,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     .Real("leg_x", end.x).Real("leg_y", end.y).Real("leg_z", end.z)
                     .Int("turn_deg", plan.BearingDeg).UInt("leg", st.Legs).Bool("far", false).Real("d2", d2)
                     .UInt("path_type", st.LegPathType).UInt("points", uint32(plan.Path.size())).Real("path_len", PathLength(plan.Path))
-                    .Str("leg_cause", !std::strcmp(plan.Kind, "drop") ? "floor_exit_drop" : "floor_exit_walk")
+                    .Str("leg_cause", !std::strcmp(plan.Kind, "drop") ? "floor_exit_drop" : !std::strcmp(plan.Kind, "rise") ? "floor_exit_rise" : "floor_exit_walk")
                     .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Str("tries", tries + walkTries).Emit();
             if (issue)
             {
@@ -3205,6 +3228,7 @@ namespace
     /// a slab's underside over the line gives way to the surface under the line. NaN when none is within reach.
     float SurfacePathZ(Map* map, PhaseShift const& ps, float x, float y, float lineZ)
     {
+        using BotSteer::SinksUnderPassedFloor;
         constexpr float R = BotSteer::SURFACE_PATH_REACH_YD;
         float const top = map->GetHeight(ps, x, y, lineZ + R, true, 2.0f * R);
         if (top > INVALID_HEIGHT && std::fabs(top - lineZ) <= R)
@@ -3212,7 +3236,8 @@ namespace
             if (top <= lineZ + BotSteer::SURFACE_EPS_YD || BotSteer::HasHeadroom(map, ps, x, y, top))
                 return top;
             float const under = map->GetHeight(ps, x, y, lineZ + BotSteer::SURFACE_EPS_YD, true, R);
-            if (under > INVALID_HEIGHT && lineZ - under <= R && BotSteer::HasHeadroom(map, ps, x, y, under))
+            if (under > INVALID_HEIGHT && lineZ - under <= R && BotSteer::HasHeadroom(map, ps, x, y, under)
+                && !SinksUnderPassedFloor(top, under, lineZ))
                 return under;
         }
         return std::numeric_limits<float>::quiet_NaN();
@@ -3308,6 +3333,7 @@ float BotSteer::GroundSnapZ(Map* map, PhaseShift const& ps, float x, float y, fl
         }
     }
     float from = cap;
+    float passed = std::numeric_limits<float>::quiet_NaN();
     // Down the column from the top of the reach: a surface without headroom is a slab's underside (or a surface under
     // a low model), passed for the next one under it.
     for (uint32 i = 0; i < 4 && from > bottom; ++i)
@@ -3317,10 +3343,14 @@ float BotSteer::GroundSnapZ(Map* map, PhaseShift const& ps, float x, float y, fl
             break;
         if (HasHeadroom(map, ps, x, y, h))
         {
+            if (SinksUnderPassedFloor(passed, h, splineZ))
+                return std::numeric_limits<float>::quiet_NaN();
             if (std::fabs(h - splineZ) > SURFACE_EPS_YD)
                 BotPerf::CountActed(BotPerf::Id::GroundSnap);
             return h;
         }
+        if (std::isnan(passed))
+            passed = h;
         from = h - SURFACE_EPS_YD;
     }
     return std::numeric_limits<float>::quiet_NaN();

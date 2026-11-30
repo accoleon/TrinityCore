@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "MoveSplineInitArgs.h"
+#include <cmath>
 #include <initializer_list>
 
 class Map;
@@ -195,6 +196,16 @@ namespace BotSteer
     constexpr float GROUND_SNAP_REACH_YD = SURFACE_STEP_UP_YD + GROUND_SNAP_TOLERANCE_YD;
     static_assert(GROUND_SNAP_REACH_YD < SURFACE_HEADROOM_YD, "the ground snap must not reach the next floor");
     TC_GAME_API float GroundSnapZ(Map* map, PhaseShift const& phaseShift, float x, float y, float splineZ, float currentZ);
+
+    /// Item 1281: GroundSnapZ / BuildSurfacePath pass a surface without headroom (`passed`) for the standable one under it
+    /// (`under`). When the line runs nearer `passed` than `under` and `under` lies more than SURFACE_STEP_UP_YD below the
+    /// line, the line is on `passed`'s floor and `under` is the ground beneath that floor (Shadowfang Keep: the keep's
+    /// floor at 100.65 over the terrain at 98.0, the navmesh line at 99.88 between them): the bot would sink into the
+    /// model, so the surface is not taken.
+    inline bool SinksUnderPassedFloor(float passed, float under, float lineZ)
+    {
+        return !std::isnan(passed) && lineZ - under > SURFACE_STEP_UP_YD && std::fabs(passed - lineZ) < lineZ - under;
+    }
 
     /// Chase/follow beyond the horizon: when `target` is more than STEER_HORIZON_YD (2D) away the bot steers to
     /// its current position through MoveTo and this returns true, so the caller skips its MoveChase/MoveFollow.
