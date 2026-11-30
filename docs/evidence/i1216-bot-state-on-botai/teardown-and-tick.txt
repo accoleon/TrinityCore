@@ -1,0 +1,78 @@
+# sqlite3 -readonly stacks/active/slice-i1216/logs/worldserver/bots-events.sqlite (slice binary 46436a235b1f)
+## Agdem: .bots logout Agdem -> Pool.teardown rows (local time PST)
+2026-11-30 15:50:50|Agdem|Pool.teardown.Archaeology|{"before":0,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.BotMgr|{"before":4,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.CombatMetrics|{"before":0,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Dungeon|{"before":0,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Gear|{"before":0,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Guide|{"before":0,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.HealPredict|{"before":1,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Lfg|{"before":0,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Loot|{"before":0,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Pool|{"before":0,"left":0,"kept":2}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Quest|{"before":2,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Rotation|{"before":0,"left":0,"kept":2}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Spec|{"before":0,"left":0,"kept":1}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Steer|{"before":1,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Talent|{"before":0,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Travel|{"before":0,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.teardown.Vendor|{"before":1,"left":0,"kept":0}
+2026-11-30 15:50:50|Agdem|Pool.roster.disabled|{"why":"gm_logout","account":9}
+2026-11-30 15:50:50|Agdem|Pool.logout.logout|{"reason":"parked"}
+## Agdem after .bots login Agdem: events per type since its attach
+Combat.retreat.line|55
+Combat.damage.done|49
+Combat.rotation.cast_verified|34
+Combat.damage.taken|31
+Combat.facing.melee_side_facing|18
+Travel.steer.leg|17
+Travel.executor.watchdog|6
+Combat.target.decision|6
+Combat.target.attack|4
+Travel.executor.move|3
+Items.consumable.none|3
+Combat.rotation.engage|3
+Travel.plan.planned|2
+Travel.executor.trip_open|2
+Travel.executor.hop_open|2
+Guide.step.open|2
+Guide.step.hold|2
+Combat.rotation.fight_end|2
+Combat.rotation.cast_refused|2
+Combat.rotation.cast|2
+Combat.retreat.start|2
+Combat.retreat.end|2
+Combat.facing.controller_end|2
+Travel.executor.trip_close|1
+Travel.executor.teleported|1
+Guide.step.done|1
+Guide.step.bound|1
+Guide.selection.history|1
+Guide.quest.objective|1
+Guide.interact.gossip|1
+Guide.cursor.skipped|1
+Guide.cursor.resumed|1
+Combat.death.revived|1
+Combat.death.died|1
+## login/logout history this slice
+2026-11-30 15:39:26|Agdem|attached|{}
+2026-11-30 15:39:26|Vpdkrune|attached|{}
+2026-11-30 15:39:26|Vpdkrunf|attached|{}
+2026-11-30 15:39:26|Vpdkrune|logout|{"reason":"route_stopped"}
+2026-11-30 15:39:56|Vpdkrunf|logout|{"reason":"step_stopped"}
+2026-11-30 15:43:47|Agdem|logout|{"reason":"shutdown"}
+2026-11-30 15:44:00|Agdem|attached|{}
+2026-11-30 15:44:00|Vpdkrune|attached|{}
+2026-11-30 15:44:00|Vpdkrunf|attached|{}
+2026-11-30 15:44:00|Vpdkrune|logout|{"reason":"route_stopped"}
+2026-11-30 15:44:31|Vpdkrunf|logout|{"reason":"step_relog"}
+2026-11-30 15:44:35|Vpdkrunf|attached|{}
+2026-11-30 15:44:53|Agdem|logout|{"reason":"shutdown"}
+2026-11-30 15:44:53|Vpdkrunf|logout|{"reason":"shutdown"}
+2026-11-30 15:45:06|Agdem|attached|{}
+2026-11-30 15:45:06|Vpdkrune|attached|{}
+2026-11-30 15:45:06|Vpdkrunf|attached|{}
+2026-11-30 15:45:06|Vpdkrune|logout|{"reason":"route_stopped"}
+2026-11-30 15:45:36|Vpdkrunf|logout|{"reason":"step_stopped"}
+2026-11-30 15:50:50|Agdem|logout|{"reason":"parked"}
+2026-11-30 15:50:56|Agdem|attached|{}
