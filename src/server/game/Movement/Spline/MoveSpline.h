@@ -154,6 +154,8 @@ namespace Movement
         Vector3 const& FinalDestination() const { return Initialized() ? spline.getPoint(spline.last()) : Vector3::zero(); }
         Vector3 const& CurrentDestination() const { return Initialized() ? spline.getPoint(point_Idx + 1) : Vector3::zero(); }
         int32 currentPathIdx() const;
+        /// Item 1297 (player bots): the spline's control points, read-only (the melee gate's ledge-drop test).
+        MySpline::ControlArray const& GetPathPoints() const { return spline.getPoints(); }
 
         Optional<AnimTier> GetAnimation() const { return anim_tier ? anim_tier->AnimTier : Optional<AnimTier>{}; }
 
