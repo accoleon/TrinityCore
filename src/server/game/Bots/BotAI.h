@@ -793,6 +793,12 @@ private:
     Position _meleeGateTargetAt;
     uint32 _meleeGatePickMs = 0;
     uint32 _meleeGateSplineId = 0;
+    /// Item 1297: the ledge drop the last `ledge_drop` refusal found (its rule, z fall, the way-back path's type, the
+    /// spline's point count), for its row.
+    char const* _meleeGateDropRule = "";
+    float _meleeGateDropDz = 0.0f;
+    uint32 _meleeGateDropBackType = 0;
+    uint32 _meleeGateDropPoints = 0;
     /// Item 1256: since when the bot stands short of its spot (or out of melee reach of the target on it), and the spot
     /// it gave up on that way (no candidate within `BOT_MELEE_GATE_FAILED_YD` of it is picked again for this target).
     uint32 _meleeGateShortSinceMs = 0;
@@ -868,6 +874,27 @@ private:
     // Item 1160 (diagnostic): the last update's position, for Movement.z.jump.
     struct LiftDiag { bool Has = false; uint32 Map = 0; float X = 0.0f, Y = 0.0f, Z = 0.0f; } _liftDiag;
     void NoteSplineLift();
+    /// Item 1297: the member's recent positions (`Trail`, newest last) and its last ledge drop: a z fall of more than
+    /// `BOT_CLIMB_DROP_Z_YD` (Shadowfang Keep's hall floor z 94 into the z 92 pocket under it). `Before` is the trail as it
+    /// stood before the drop, `Used` the climb back taken (or refused) for it, `UntilMs` the climb's jump in flight.
+    struct DropPoint { float X = 0.0f, Y = 0.0f, Z = 0.0f; uint32 Ms = 0; };
+    struct DropTrack
+    {
+        std::vector<DropPoint> Trail;
+        uint32 TrailMap = 0;
+        bool Has = false;
+        bool Used = false;
+        uint32 Map = 0;
+        uint32 Ms = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f, FromZ = 0.0f;
+        std::vector<DropPoint> Before;
+        uint32 UntilMs = 0;
+        float ToX = 0.0f, ToY = 0.0f, ToZ = 0.0f;
+    } _drop;
+    void NoteLedgeDrop(uint32 now);
+    /// Item 1297: the climb back of a member whose path to the anchor is cut after a ledge drop: a jump to a pre-drop
+    /// point on the anchor's side. True when the jump was launched.
+    bool TryClimbBack(Player* anchor, float ax, float ay, float az, uint32 now);
     /// Next re-issue of a ranged stand-off the enemy has walked inside of (the
     /// active chase never re-reads its own range - `BOT_COMBAT_BAND_RETRY_MS`).
     uint32 _nextBandRetryMs = 0;

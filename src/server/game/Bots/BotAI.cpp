@@ -637,6 +637,8 @@ void BotAI::UpdateAI(uint32 diff)
     BotSteer::KeepOnSurface(me);
     // Item 1160 (diagnostic, no behaviour): a z jump of more than 1.5 yd between two updates (Movement.z.jump).
     NoteSplineLift();
+    // Item 1297: the trail and the last ledge drop the climb back reads (kept whatever the event log's state).
+    NoteLedgeDrop(getMSTime());
     // Item 913: a `.bots moveto` staging run owns the bot's update until it ends, whatever its goal.
     if (sBotQuestMgr->UpdateMoveTo(me))
         return;
@@ -926,6 +928,23 @@ Player* BotAI::FollowPartyAnchor()
     // behind it, and they walk to their new places.
     // Item 1219: the unstick walk (below) owns the movement until its spline ends or its time is up.
     uint32 const now = getMSTime();
+    // Item 1297: the climb back's jump owns the movement until it lands or its time is up.
+    if (_drop.UntilMs)
+    {
+        if (now < _drop.UntilMs && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == EFFECT_MOTION_TYPE
+            && !me->movespline->Finalized())
+            return anchor;
+        _drop.UntilMs = 0;
+        float const ground = me->GetMap()->GetHeight(me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(),
+            me->GetPositionZ() + 2.0f, true, 10.0f);
+        Group const* group = me->GetGroup();
+        BotEvent ev("Group", "follow", "climb_back");
+        ev.Bot(me);
+        GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+        ev.Str("what", "landed").Str("anchor", anchor->GetName()).Real("to_x", _drop.ToX).Real("to_y", _drop.ToY).Real("to_z", _drop.ToZ)
+            .Real("off_yd", me->GetExactDist(_drop.ToX, _drop.ToY, _drop.ToZ)).Real("ground_z", ground)
+            .Real("anchor_dz", me->GetPositionZ() - anchor->GetPositionZ()).Emit();
+    }
     if (_followUnstickUntilMs)
     {
         if (now < _followUnstickUntilMs && !me->IsInCombat()
@@ -1156,6 +1175,32 @@ namespace
     /// Item 1258: a follower out of combat with no stop that passes and its path to the anchor cut (another floor) holds
     /// this long, then is teleported to the anchor's position.
     constexpr uint32 BOT_STOP_CUT_HOLD_MS = 10000;
+    /// Item 1297: a member's ledge drop and its climb back (`BotAI::NoteLedgeDrop`, `BotAI::TryClimbBack`). The trail keeps
+    /// a point every BOT_CLIMB_TRAIL_STEP_YD (2D) or BOT_CLIMB_TRAIL_STEP_Z_YD (z) for BOT_CLIMB_TRAIL_MS, at most
+    /// BOT_CLIMB_TRAIL_POINTS; a 2D jump of more than BOT_CLIMB_TRAIL_JUMP_YD (a teleport) starts it again. A drop is a z
+    /// fall of more than BOT_CLIMB_DROP_Z_YD under a trail point of the last BOT_CLIMB_DROP_RECENT_MS within
+    /// BOT_CLIMB_DROP_RUN_YD (2D). A cut follow path within BOT_CLIMB_DROP_WINDOW_MS of the drop (a fight can stand between
+    /// them) jumps back to a pre-drop trail point within BOT_CLIMB_MAX_YD (2D), at least BOT_CLIMB_RISE_YD above the member,
+    /// at least BOT_CLIMB_NOT_DROP_YD (2D) from where it landed, on a navmesh polygon within BOT_CLIMB_GROUND_YD of its z
+    /// whose server ground agrees within BOT_CLIMB_GROUND_YD, with a complete path to the anchor that steps off no ledge.
+    /// At most BOT_CLIMB_PATHS pathfinds per climb; the jump runs at BOT_CLIMB_JUMP_SPEED and owns the follow for at most
+    /// BOT_CLIMB_FLIGHT_MS.
+    constexpr float BOT_CLIMB_TRAIL_STEP_YD = 0.5f;
+    constexpr float BOT_CLIMB_TRAIL_STEP_Z_YD = 0.25f;
+    constexpr uint32 BOT_CLIMB_TRAIL_MS = 8000;
+    constexpr size_t BOT_CLIMB_TRAIL_POINTS = 48;
+    constexpr float BOT_CLIMB_TRAIL_JUMP_YD = 15.0f;
+    constexpr float BOT_CLIMB_DROP_Z_YD = 1.5f;
+    constexpr uint32 BOT_CLIMB_DROP_RECENT_MS = 3000;
+    constexpr float BOT_CLIMB_DROP_RUN_YD = 3.0f;
+    constexpr uint32 BOT_CLIMB_DROP_WINDOW_MS = 60000;
+    constexpr float BOT_CLIMB_MAX_YD = 12.0f;
+    constexpr float BOT_CLIMB_RISE_YD = 1.0f;
+    constexpr float BOT_CLIMB_NOT_DROP_YD = 1.0f;
+    constexpr float BOT_CLIMB_GROUND_YD = 0.5f;
+    constexpr uint32 BOT_CLIMB_PATHS = 6;
+    constexpr float BOT_CLIMB_JUMP_SPEED = 10.0f;
+    constexpr uint32 BOT_CLIMB_FLIGHT_MS = 3000;
     /// Item 1285: the stall of a follower's walk to its anchor (`BotAI::UpdateFollowStall`). Only a follower more than
     /// BOT_STALL_NEAR_YD from its goal is tracked. Within BOT_STALL_MS out of combat it must cut its distance to the goal
     /// by BOT_STALL_GAIN_YD or move BOT_STALL_MOVE_YD from where the window began: a walk round a corridor that winds away
@@ -1699,6 +1744,13 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
             _stopCutPicks = 0;
         }
         ++_stopCutPicks;
+        // Item 1297: a member that dropped off a ledge into a pocket under the anchor's floor (Shadowfang Keep's hall,
+        // z 94 over 92) jumps back to where it stood before the drop, once per drop, ahead of the teleport.
+        if (TryClimbBack(anchor, ax, ay, az, now))
+        {
+            _stopCutSinceMs = 0;
+            return;
+        }
         if (getMSTimeDiff(_stopCutSinceMs, now) < BOT_STOP_CUT_HOLD_MS)
             return;
         uint32 const holdMs = getMSTimeDiff(_stopCutSinceMs, now);
@@ -5834,6 +5886,44 @@ namespace
     constexpr float BOT_MELEE_GATE_SHORT_YD = 1.0f;
     constexpr float BOT_MELEE_GATE_FAILED_YD = 1.5f;
 
+    /// Item 1297: a ledge drop on a walk: two consecutive points where z falls more than BOT_LEDGE_DROP_Z_YD over less than
+    /// BOT_LEDGE_DROP_RUN_YD horizontally (a ground search under a floor polygon's edge that found the floor below:
+    /// NormalizePath keeps a ground z less than PathGenerator::SURFACE_MISS_DROP_YD under the navmesh z). A walk's end more
+    /// than BOT_LEDGE_DROP_Z_YD under the target and under the walk's start, from which the navmesh has no complete path
+    /// back to the start, is one too.
+    constexpr float BOT_LEDGE_DROP_Z_YD = 1.5f;
+    constexpr float BOT_LEDGE_DROP_RUN_YD = 1.5f;
+
+    template<class Points>
+    bool PointsLedgeDrop(Points const& pts, float& atX, float& atY, float& atZ, float& dz)
+    {
+        for (size_t i = 1; i < pts.size(); ++i)
+        {
+            float const fall = pts[i - 1].z - pts[i].z;
+            if (fall > BOT_LEDGE_DROP_Z_YD && std::hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) < BOT_LEDGE_DROP_RUN_YD)
+            {
+                atX = pts[i].x;
+                atY = pts[i].y;
+                atZ = pts[i].z;
+                dz = -fall;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// Item 1297: the end of a walk from \a start to \a end lies under the target's floor with no way back (see above).
+    bool EndBelowCut(Player* bot, G3D::Vector3 const& start, G3D::Vector3 const& end, float targetZ, uint32& pathType)
+    {
+        pathType = 0;
+        if (end.z >= targetZ - BOT_LEDGE_DROP_Z_YD || end.z >= start.z - BOT_LEDGE_DROP_Z_YD)
+            return false;
+        PathGenerator back(bot);
+        back.CalculatePath(end.x, end.y, end.z, start.x, start.y, start.z, false);
+        pathType = uint32(back.GetPathType());
+        return !(back.GetPathType() & PATHFIND_NORMAL) || (back.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE));
+    }
+
     /// Item 1256: the bot walks to (x, y, z) on the navmesh: a complete path that ends on the point (a spot on another
     /// floor, under a ledge or across a gap the mesh does not join is no spot to walk to).
     bool MeleeGateReaches(Player* bot, float x, float y, float z)
@@ -5844,7 +5934,11 @@ namespace
         if (!path.CalculatePath(x, y, z, false) || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)))
             return false;
         G3D::Vector3 const end = path.GetPath().empty() ? path.GetActualEndPosition() : path.GetPath().back();
-        return std::hypot(end.x - x, end.y - y) <= 1.0f && std::fabs(end.z - z) <= 2.0f;
+        if (std::hypot(end.x - x, end.y - y) > 1.0f || std::fabs(end.z - z) > 2.0f)
+            return false;
+        // Item 1297: a walk that steps off a ledge (Shadowfang Keep's hall floor into the pocket under it) is no walk.
+        float dx, dy, dz, ddz;
+        return !PointsLedgeDrop(path.GetPath(), dx, dy, dz, ddz);
     }
 }
 
@@ -5885,6 +5979,29 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
             {
                 _meleeGateOwn = true;
                 MeleeGatePick(target, wantRel, "chase_end", nearest, margin, end.x, end.y, end.z);
+                return true;
+            }
+            // Item 1297: a chase spline that steps off a ledge under the target's floor (Shadowfang Keep: the path along
+            // the hall floor polygon's edge, its ground search at the floor's collision hole 2 yd lower) is refused too.
+            auto const& pts = me->movespline->GetPathPoints();
+            float dropX = end.x, dropY = end.y, dropZ = end.z, dz = 0.0f;
+            uint32 backType = 0;
+            char const* rule = nullptr;
+            if (PointsLedgeDrop(pts, dropX, dropY, dropZ, dz))
+                rule = "step";
+            else if (!pts.empty() && EndBelowCut(me, pts.front(), end, target->GetPositionZ(), backType))
+            {
+                rule = "end_below";
+                dz = end.z - pts.front().z;
+            }
+            if (rule)
+            {
+                _meleeGateOwn = true;
+                _meleeGateDropRule = rule;
+                _meleeGateDropDz = dz;
+                _meleeGateDropBackType = backType;
+                _meleeGateDropPoints = uint32(pts.size());
+                MeleeGatePick(target, wantRel, "ledge_drop", nullptr, 0.0f, dropX, dropY, dropZ);
                 return true;
             }
         }
@@ -6002,7 +6119,8 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
             float x, y, z;
             if (picker.Ground(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), reach,
                     target->GetOrientation() + rel, x, y, z)
-                && std::fabs(z - target->GetPositionZ()) <= 3.0f && picker.Sees(target, x, y, z) && !picker.InTeleportTrigger(x, y, z)
+                && std::fabs(z - target->GetPositionZ()) <= 3.0f && z >= target->GetPositionZ() - BOT_LEDGE_DROP_Z_YD
+                && picker.Sees(target, x, y, z) && !picker.InTeleportTrigger(x, y, z)
                 && (!_meleeGateFailedSet || _meleeGateFailed.GetExactDist(x, y, z) > BOT_MELEE_GATE_FAILED_YD))
             {
                 ++tested;
@@ -6036,7 +6154,8 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
                 {
                     float x, y, z;
                     if (!picker.Ground(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), r, away + off, x, y, z)
-                        || std::fabs(z - me->GetPositionZ()) > 3.0f || !me->IsWithinLOS(x, y, z + 2.0f) || picker.InTeleportTrigger(x, y, z))
+                        || std::fabs(z - me->GetPositionZ()) > 3.0f || z < me->GetPositionZ() - BOT_LEDGE_DROP_Z_YD
+                        || !me->IsWithinLOS(x, y, z + 2.0f) || picker.InTeleportTrigger(x, y, z))
                         continue;
                     if (++stepTests > BOT_MELEE_GATE_STEP_MAX_TESTS)
                         break;
@@ -6097,6 +6216,9 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
             .Real("bot_yd3d", nearest->GetExactDist(me))
             .Real("core_aggro_yd", nearest->GetAttackDistance(me) + nearest->GetCombatReach() + me->GetCombatReach());
     row.UInt("tested", tested);
+    if (!std::strcmp(why, "ledge_drop"))
+        row.Str("drop_rule", _meleeGateDropRule).Real("drop_dz", _meleeGateDropDz).UInt("drop_back_path_type", _meleeGateDropBackType)
+            .UInt("spline_points", _meleeGateDropPoints).Real("bot_z", me->GetPositionZ()).Real("target_z", target->GetPositionZ());
     if (found || stepped)
     {
         row.Real("x", px).Real("y", py).Real("z", pz).Real("walk_yd", me->GetExactDist(px, py, pz)).Real("angle_off_deg", offDeg)
@@ -9780,6 +9902,155 @@ void BotAI::NoteSplineLift()
     _liftDiag.X = me->GetPositionX();
     _liftDiag.Y = me->GetPositionY();
     _liftDiag.Z = z;
+}
+
+void BotAI::NoteLedgeDrop(uint32 now)
+{
+    float const x = me->GetPositionX(), y = me->GetPositionY(), z = me->GetPositionZ();
+    uint32 const map = me->GetMapId();
+    if (_drop.Has && (map != _drop.Map || getMSTimeDiff(_drop.Ms, now) > BOT_CLIMB_DROP_WINDOW_MS || z >= _drop.FromZ - 0.5f))
+    {
+        _drop.Has = false;
+        _drop.Before.clear();
+    }
+    std::vector<DropPoint>& trail = _drop.Trail;
+    if (!me->IsAlive() || me->GetTransport() || me->IsFlying() || me->IsInWater() || map != _drop.TrailMap)
+    {
+        trail.clear();
+        _drop.TrailMap = map;
+        return;
+    }
+    while (!trail.empty() && getMSTimeDiff(trail.front().Ms, now) > BOT_CLIMB_TRAIL_MS)
+        trail.erase(trail.begin());
+    if (!trail.empty() && std::hypot(x - trail.back().X, y - trail.back().Y) > BOT_CLIMB_TRAIL_JUMP_YD)
+        trail.clear();
+
+    // A fall under a recent point near by; never the climb's own jump.
+    if (!_drop.UntilMs)
+    {
+        float top = -1.0e9f;
+        for (DropPoint const& p : trail)
+            if (getMSTimeDiff(p.Ms, now) <= BOT_CLIMB_DROP_RECENT_MS && std::hypot(x - p.X, y - p.Y) <= BOT_CLIMB_DROP_RUN_YD)
+                top = std::max(top, p.Z);
+        if (top - z > BOT_CLIMB_DROP_Z_YD)
+        {
+            _drop.Has = true;
+            _drop.Used = false;
+            _drop.Map = map;
+            _drop.Ms = now ? now : 1;
+            _drop.X = x;
+            _drop.Y = y;
+            _drop.Z = z;
+            _drop.FromZ = top;
+            _drop.Before = trail;
+            trail.clear();
+        }
+    }
+
+    if (trail.empty() || std::hypot(x - trail.back().X, y - trail.back().Y) >= BOT_CLIMB_TRAIL_STEP_YD
+        || std::fabs(z - trail.back().Z) >= BOT_CLIMB_TRAIL_STEP_Z_YD)
+    {
+        trail.push_back({ x, y, z, now });
+        if (trail.size() > BOT_CLIMB_TRAIL_POINTS)
+            trail.erase(trail.begin());
+    }
+}
+
+bool BotAI::TryClimbBack(Player* anchor, float ax, float ay, float az, uint32 now)
+{
+    if (!_drop.Has || _drop.Used || _drop.Map != me->GetMapId() || getMSTimeDiff(_drop.Ms, now) > BOT_CLIMB_DROP_WINDOW_MS)
+        return false;
+    _drop.Used = true;
+
+    Map* const map = me->GetMap();
+    PhaseShift const& phase = me->GetPhaseShift();
+    float const mz = me->GetPositionZ();
+    std::map<std::string, uint32> fails;
+    uint32 tested = 0, paths = 0, pickType = 0;
+    bool found = false;
+    float px = 0.0f, py = 0.0f, pz = 0.0f, pickGround = 0.0f;
+    for (auto it = _drop.Before.rbegin(); it != _drop.Before.rend() && !found; ++it)
+    {
+        DropPoint const& p = *it;
+        ++tested;
+        if (p.Z < mz + BOT_CLIMB_RISE_YD)
+        {
+            ++fails["low"];
+            continue;
+        }
+        if (std::hypot(p.X - _drop.X, p.Y - _drop.Y) < BOT_CLIMB_NOT_DROP_YD)
+        {
+            ++fails["drop_xy"];
+            continue;
+        }
+        if (me->GetExactDist2d(p.X, p.Y) > BOT_CLIMB_MAX_YD)
+        {
+            ++fails["far"];
+            continue;
+        }
+        BotSteer::PolyHit const poly = BotSteer::NearestPoly(BotSteer::NavQuery(map, phase, p.X, p.Y), p.X, p.Y, p.Z, { 0.5f }, 1.0f);
+        if (!poly.Found || std::fabs(poly.Z - p.Z) > BOT_CLIMB_GROUND_YD)
+        {
+            ++fails["mesh"];
+            continue;
+        }
+        float const ground = map->GetHeight(phase, poly.X, poly.Y, poly.Z + 2.0f, true, 10.0f);
+        if (!(ground > INVALID_HEIGHT) || std::fabs(ground - poly.Z) > BOT_CLIMB_GROUND_YD)
+        {
+            ++fails["ground"];
+            continue;
+        }
+        if (paths >= BOT_CLIMB_PATHS)
+        {
+            ++fails["path_cap"];
+            continue;
+        }
+        ++paths;
+        PathGenerator path(me);
+        path.CalculatePath(poly.X, poly.Y, poly.Z, ax, ay, az, false);
+        G3D::Vector3 const end = path.GetActualEndPosition();
+        bool const longWay = path.GetPolyLength() >= MAX_PATH_LENGTH;
+        if (!longWay && (!(path.GetPathType() & PATHFIND_NORMAL) || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
+            || std::fabs(end.z - az) > BOT_STOP_Z_YD))
+        {
+            ++fails["anchor_path"];
+            continue;
+        }
+        float dx, dy, dz, ddz;
+        if (PointsLedgeDrop(path.GetPath(), dx, dy, dz, ddz))
+        {
+            ++fails["path_drop"];
+            continue;
+        }
+        found = true;
+        px = poly.X, py = poly.Y, pz = poly.Z, pickGround = ground, pickType = uint32(path.GetPathType());
+    }
+
+    std::string why;
+    for (auto const& f : fails)
+        why += Trinity::StringFormat("{}{}:{}", why.empty() ? "" : ",", f.first, f.second);
+    Group const* group = me->GetGroup();
+    BotEvent ev("Group", "follow", "climb_back");
+    ev.Bot(me);
+    GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+    ev.Str("what", found ? "jump" : "none").Str("why", "cut").Str("anchor", anchor->GetName())
+        .Real("from_x", me->GetPositionX()).Real("from_y", me->GetPositionY()).Real("from_z", mz)
+        .Real("drop_x", _drop.X).Real("drop_y", _drop.Y).Real("drop_from_z", _drop.FromZ).UInt("drop_age_ms", getMSTimeDiff(_drop.Ms, now))
+        .UInt("tested", tested).UInt("paths", paths).UInt("trail", uint32(_drop.Before.size())).Str("fails", why);
+    if (found)
+        ev.Real("to_x", px).Real("to_y", py).Real("to_z", pz).Real("dz", pz - mz).Real("to_ground_z", pickGround)
+            .Real("jump_yd", me->GetExactDist2d(px, py)).UInt("anchor_path_type", pickType);
+    ev.Emit();
+    if (!found)
+        return false;
+
+    _drop.ToX = px;
+    _drop.ToY = py;
+    _drop.ToZ = pz;
+    _drop.UntilMs = now + BOT_CLIMB_FLIGHT_MS;
+    _stop = FollowStop();
+    me->GetMotionMaster()->MoveJump(EVENT_JUMP, Position(px, py, pz, me->GetOrientation()), BOT_CLIMB_JUMP_SPEED, 1.0f);
+    return true;
 }
 
 bool BotAI::RelaunchSplineWithFacing(float angle)
