@@ -5887,20 +5887,23 @@ namespace
     constexpr float BOT_MELEE_GATE_FAILED_YD = 1.5f;
 
     /// Item 1297: a ledge drop on a walk: two consecutive points where z falls more than BOT_LEDGE_DROP_Z_YD over less than
-    /// BOT_LEDGE_DROP_RUN_YD horizontally (a ground search under a floor polygon's edge that found the floor below:
-    /// NormalizePath keeps a ground z less than PathGenerator::SURFACE_MISS_DROP_YD under the navmesh z). A walk's end more
+    /// BOT_LEDGE_DROP_RUN_YD horizontally to a point more than BOT_LEDGE_DROP_Z_YD under \a refZ (the floor the walk is for:
+    /// the target's, the spot's, the anchor's) - a ground search under a floor polygon's edge that found the floor below
+    /// (NormalizePath keeps a ground z less than PathGenerator::SURFACE_MISS_DROP_YD under the navmesh z). A steep stair
+    /// down to the target's own floor is no drop. A walk's end more
     /// than BOT_LEDGE_DROP_Z_YD under the target and under the walk's start, from which the navmesh has no complete path
     /// back to the start, is one too.
     constexpr float BOT_LEDGE_DROP_Z_YD = 1.5f;
     constexpr float BOT_LEDGE_DROP_RUN_YD = 1.5f;
 
     template<class Points>
-    bool PointsLedgeDrop(Points const& pts, float& atX, float& atY, float& atZ, float& dz)
+    bool PointsLedgeDrop(Points const& pts, float refZ, float& atX, float& atY, float& atZ, float& dz)
     {
         for (size_t i = 1; i < pts.size(); ++i)
         {
             float const fall = pts[i - 1].z - pts[i].z;
-            if (fall > BOT_LEDGE_DROP_Z_YD && std::hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) < BOT_LEDGE_DROP_RUN_YD)
+            if (fall > BOT_LEDGE_DROP_Z_YD && pts[i].z < refZ - BOT_LEDGE_DROP_Z_YD
+                && std::hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) < BOT_LEDGE_DROP_RUN_YD)
             {
                 atX = pts[i].x;
                 atY = pts[i].y;
@@ -5938,7 +5941,7 @@ namespace
             return false;
         // Item 1297: a walk that steps off a ledge (Shadowfang Keep's hall floor into the pocket under it) is no walk.
         float dx, dy, dz, ddz;
-        return !PointsLedgeDrop(path.GetPath(), dx, dy, dz, ddz);
+        return !PointsLedgeDrop(path.GetPath(), z, dx, dy, dz, ddz);
     }
 }
 
@@ -5987,7 +5990,7 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
             float dropX = end.x, dropY = end.y, dropZ = end.z, dz = 0.0f;
             uint32 backType = 0;
             char const* rule = nullptr;
-            if (PointsLedgeDrop(pts, dropX, dropY, dropZ, dz))
+            if (PointsLedgeDrop(pts, target->GetPositionZ(), dropX, dropY, dropZ, dz))
                 rule = "step";
             else if (!pts.empty() && EndBelowCut(me, pts.front(), end, target->GetPositionZ(), backType))
             {
@@ -10026,7 +10029,7 @@ bool BotAI::TryClimbBack(Player* anchor, float ax, float ay, float az, uint32 no
             continue;
         }
         float dx, dy, dz, ddz;
-        if (PointsLedgeDrop(path.GetPath(), dx, dy, dz, ddz))
+        if (PointsLedgeDrop(path.GetPath(), az, dx, dy, dz, ddz))
         {
             ++fails["path_drop"];
             continue;
