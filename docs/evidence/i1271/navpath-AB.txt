@@ -1,0 +1,32 @@
+# Probe bot Kuthbert (warrior, guid 93; not one of the 25 run bots), teleported by `bots teleport`, path read with
+# `bots navpath` (its `gen :` line is the bot's own PathGenerator::CalculatePath answer - the console form of `.mmap path`).
+
+## A - bots tip c8d7f2860641 (no change)
+$ observe slice-i1271 console 'bots teleport Kuthbert -115.3 2171.8 109.3 33'
+Bot 'Kuthbert' teleported from (-8914.6, -133.9) map 0 to (-115.3, 2171.8, 109.3) map 33 (the given coordinates).
+$ observe slice-i1271 console 'bots position Kuthbert'     # .mmap loc equivalent
+  navmesh (map 33): nearest poly box 3 yd: poly at (-115.3, 2171.8, 109.6), 0.3 yd away
+  surface: 109.29 (under by 0.00, headroom 1), floor below 109.29; outdoors 0, wmo group 1410
+$ observe slice-i1271 console 'bots navpath Kuthbert -114.2 2170.1 103.5'
+navpath map 33 (-115.3,2171.8,109.3) -> (-114.2,2170.1,103.5)
+  wide: nodes=65535 maxpolys=8192 sp=3,2#2981:f1a11@(-115.3,2171.8,109.6) ep=3,2#2944:f1a11@(-114.2,2170.1,103.7) status=ok|partial searched=1024 npolys=1 last=3,2#2981:f1a11 reached=0 searched_box=x-307..-115,y2095..2329,z75..114 unloaded_edges=0 corners=2 len=0.2 z=109.5..109.6 end=(-115.2,2171.7,109.5) path: 0:(-115.3,2171.8,109.6) 1:(-115.2,2171.7,109.5)
+  gen : type=4 points=2 polys=1 end=(-115.2,2171.7,109.2) last=(-115.2,2171.7,109.2) nav=33 sp=3,2#2981:f1a11/0.3 ep=3,2#2944:f1a11/0.2 np=1 last=3,2#2981:f1a11 pts=1/74 st=point_short left=6.1 cleft=1 p1=(-115.3,2171.8,109.3) pm=(-115.3,2171.8,109.3) pl=(-115.3,2171.8,109.3)
+# -> INCOMPLETE (4), one polygon (ledge 2981; the floor is polygon 2944, which even the 65535-node search does not reach),
+#    end (-115.2,2171.7,109.2) = the start. Drop from the polygon's point to the raw end: 109.6 - 103.7 = 5.9 yd (< 8).
+
+## B - fix 1d84c84be401
+$ observe slice-i1271 console 'bots navpath Kuthbert -114.2 2170.1 103.5'
+navpath map 33 (-115.3,2171.8,109.3) -> (-114.2,2170.1,103.5)
+  gen : type=4 points=2 polys=1 end=(-114.2,2170.1,103.7) last=(-114.2,2170.1,103.7) nav=33 sp=3,2#2981:f1a11/0.3 ep=3,2#2944:f1a11/0.2 np=1 last=3,2#2981:f1a11 pts=1/74 st=point_short left=6.1 cleft=1 p1=(-115.3,2171.8,109.3) pm=(-115.3,2171.8,109.3) pl=(-115.3,2171.8,109.3)
+# -> end (-114.2,2170.1,103.7): the floor point; the two-point path walks off the ledge.
+
+## Den of Nalorakk walkway (map 2825), Kuthbert at level 90 (level 18 is refused TRANSFER_ABORT_DIFFICULTY), from the
+## Grizzled Warbringer 245146 spot (4930.26,-4860.06,-33.93) toward points under the walkway. A and B identical:
+navpath (4930.3,-4860.1,-33.9) -> (4924.8,-4857.6,-58.7)   gen : type=4 points=5 polys=6 end=(4916.8,-4866.1,-46.3)
+navpath (4930.3,-4860.1,-33.9) -> (4926.1,-4858.9,-56.6)   gen : type=4 points=5 polys=6 end=(4918.9,-4865.9,-44.2)
+navpath (4930.3,-4860.1,-33.9) -> (4924.0,-4859.0,-56.0)   gen : type=4 points=5 polys=6 end=(4916.8,-4866.1,-46.3)
+navpath (4930.3,-4860.1,-33.9) -> (4930.8,-4860.5,-60.0)   gen : type=4 points=5 polys=6 end=(4918.9,-4865.9,-44.2)
+# A also from (4932.3,-4858.9,-32.7) straight down to z -63.0 (4 offsets): type=4 polys=6 end=(4918.9,-4865.9,-44.2)
+# Every walkway probe is a six-polygon corridor (ramp polygons 2741 -> 2388/2395), so neither changed branch (one-polygon
+# corridor) runs there; the ends are the last ramp polygon's boundary (z -44.2 / -46.3 on the ramp, not the -58..-63 ground).
+# From (4924.8,-4857.6,-42.4) to the Warbringer spot: type=1 points=3 polys=3 end=(4930.3,-4860.1,-33.0) (normal).
