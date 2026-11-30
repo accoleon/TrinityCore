@@ -1130,7 +1130,14 @@ namespace
         return mesh != FloorMesh::Usable;
     }
 
-    bool PlanFloorExit(Player* bot, dtNavMeshQuery const* query, bool onIsland, float x, float y, FloorExitPlan& plan, float& botPolyDist, std::string& tries)
+    // Item 1281: destNormal - the navmesh path from the bot to (x, y, z) was PATHFIND_NORMAL (the bot's own floor reaches the
+    // destination; only the walk validator refused its line). A drop is then taken only when the path from its landing to
+    // (x, y, z) is NORMAL too: the drop off the z 99.9 floor of Shadowfang Keep at (-146.6, 2177.85) toward the guide
+    // point (-158.66, 2176.63, 102.19) lands on the z 91.9 floor below, whose every path toward the next point is
+    // INCOMPLETE. Off a floor the navmesh has no polygon on (item 1164's Lion's Rest hall: FARFROMPOLY_START) every
+    // landing is judged as before.
+    bool PlanFloorExit(Player* bot, dtNavMeshQuery const* query, bool onIsland, float x, float y, float z, bool destNormal, FloorExitPlan& plan,
+        float& botPolyDist, std::string& tries)
     {
         Map* const map = bot->GetMap();
         PhaseShift const& ps = bot->GetPhaseShift();
@@ -1239,6 +1246,16 @@ namespace
             {
                 tries += Trinity::StringFormat("[drop_line:{}@{}]", BotWalkValidator::ReasonName(j.Why), j.Segment);
                 continue;
+            }
+            if (destNormal)
+            {
+                PathGenerator landPath(bot);
+                landPath.CalculatePath(lx, ly, lz, x, y, z, false);
+                if (landPath.GetPathType() != PATHFIND_NORMAL)
+                {
+                    tries += Trinity::StringFormat("[land_path:{}:{:.1f}]", uint32(landPath.GetPathType()), drop);
+                    continue;
+                }
             }
             Movement::PointsArray line;
             BotSteer::BuildSurfacePath(map, ps, { G3D::Vector3(bx, by, bz), ledge }, line);
@@ -2113,6 +2130,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         endToDst = pathEndGap(prefix);
     };
 
+    // Item 1281: the navmesh path type from the bot to (x, y, z), for the floor exit's drop test (PlanFloorExit).
+    uint32 directType = 0;
     if (d2 <= STEER_HORIZON_YD)
     {
         // Inside the horizon: the target itself, when the navmesh has a path to it. A target whose z is
@@ -2121,6 +2140,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // the bot into the terrain.
         PathGenerator path(bot);
         path.CalculatePath(x, y, z, false);
+        directType = uint32(path.GetPathType());
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(path);
         if (issue)
@@ -2239,6 +2259,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // no navmesh loaded is a NOT_USING_PATH line Walkable refuses, and the bearings plan it as before.
         PathGenerator direct(bot);
         direct.CalculatePath(x, y, z, false);
+        directType = uint32(direct.GetPathType());
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(direct);
         if (issue)
@@ -2434,7 +2455,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         float botPolyDist = FLOOR_EXIT_NO_POLY_YD;
         std::string exitTries;
         uint32 const planStart = getMSTime();
-        bool const planned = !retryHeld && PlanFloorExit(bot, floorQuery, floorIsland, x, y, plan, botPolyDist, exitTries);
+        bool const planned = !retryHeld && PlanFloorExit(bot, floorQuery, floorIsland, x, y, z, directType == uint32(PATHFIND_NORMAL), plan,
+            botPolyDist, exitTries);
         uint32 const planMs = getMSTimeDiff(planStart, getMSTime());
         if (!retryHeld && events)
             BotEvent("Travel", "steer", "floor_exit").Bot(bot).Str("caller", caller).Str("result", planned ? plan.Kind : "refused")
@@ -2443,7 +2465,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 .Int("bearing_deg", planned ? plan.BearingDeg : 0).Real("drop", planned ? plan.DropYd : 0.0f)
                 .Real("end_x", planned ? plan.Path.back().x : 0.0f).Real("end_y", planned ? plan.Path.back().y : 0.0f)
                 .Real("end_z", planned ? plan.Path.back().z : 0.0f).UInt("points", planned ? uint32(plan.Path.size()) : 0)
-                .UInt("plan_ms", planMs).Str("tries", exitTries).Emit();
+                .UInt("plan_ms", planMs).UInt("direct_type", directType).Str("tries", exitTries).Emit();
         if (!planned && !retryHeld)
         {
             std::lock_guard<std::mutex> lock(StateLock);
