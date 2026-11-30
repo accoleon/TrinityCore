@@ -1179,7 +1179,7 @@ namespace
     /// a point every BOT_CLIMB_TRAIL_STEP_YD (2D) or BOT_CLIMB_TRAIL_STEP_Z_YD (z) for BOT_CLIMB_TRAIL_MS, at most
     /// BOT_CLIMB_TRAIL_POINTS; a 2D jump of more than BOT_CLIMB_TRAIL_JUMP_YD (a teleport) starts it again. A drop is a z
     /// fall of more than BOT_CLIMB_DROP_Z_YD under a trail point of the last BOT_CLIMB_DROP_RECENT_MS within
-    /// BOT_CLIMB_DROP_RUN_YD (2D). A cut follow path within BOT_CLIMB_DROP_WINDOW_MS of the drop (a fight can stand between
+    /// BOT_CLIMB_DROP_RUN_YD (2D), or under the last update's position within BOT_CLIMB_TRAIL_JUMP_YD (2D). A cut follow path within BOT_CLIMB_DROP_WINDOW_MS of the drop (a fight can stand between
     /// them) jumps back to a pre-drop trail point within BOT_CLIMB_MAX_YD (2D), at least BOT_CLIMB_RISE_YD above the member,
     /// at least BOT_CLIMB_NOT_DROP_YD (2D) from where it landed, on a navmesh polygon within BOT_CLIMB_GROUND_YD of its z
     /// whose server ground agrees within BOT_CLIMB_GROUND_YD, with a complete path to the anchor that steps off no ledge.
@@ -9918,6 +9918,7 @@ void BotAI::NoteLedgeDrop(uint32 now)
     {
         trail.clear();
         _drop.TrailMap = map;
+        _drop.LastSet = false;
         return;
     }
     while (!trail.empty() && getMSTimeDiff(trail.front().Ms, now) > BOT_CLIMB_TRAIL_MS)
@@ -9932,6 +9933,9 @@ void BotAI::NoteLedgeDrop(uint32 now)
         for (DropPoint const& p : trail)
             if (getMSTimeDiff(p.Ms, now) <= BOT_CLIMB_DROP_RECENT_MS && std::hypot(x - p.X, y - p.Y) <= BOT_CLIMB_DROP_RUN_YD)
                 top = std::max(top, p.Z);
+        // The z of the last update, however far the member went in it (a spline step, a knockback, a near teleport).
+        if (_drop.LastSet && _drop.LastMap == map && std::hypot(x - _drop.LastX, y - _drop.LastY) <= BOT_CLIMB_TRAIL_JUMP_YD)
+            top = std::max(top, _drop.LastZ);
         if (top - z > BOT_CLIMB_DROP_Z_YD)
         {
             _drop.Has = true;
@@ -9954,6 +9958,11 @@ void BotAI::NoteLedgeDrop(uint32 now)
         if (trail.size() > BOT_CLIMB_TRAIL_POINTS)
             trail.erase(trail.begin());
     }
+    _drop.LastSet = true;
+    _drop.LastMap = map;
+    _drop.LastX = x;
+    _drop.LastY = y;
+    _drop.LastZ = z;
 }
 
 bool BotAI::TryClimbBack(Player* anchor, float ax, float ay, float az, uint32 now)
