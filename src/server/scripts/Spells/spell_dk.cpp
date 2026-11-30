@@ -411,6 +411,85 @@ class spell_dk_blood_bond_periodic : public AuraScript
 };
 
 // 374606 - Blood Draw
+// 1271967 - Blightfall: "Consume 100% of your plagues around you and deal 100% of their remaining damage instantly. Grants 1 charge of Putrefy."
+// The Blightfall talent 1271974 (EFFECT_0 = remaining-duration %, EFFECT_1 = damage %) turns Dark Transformation into this spell through buff
+// 1271975; the cast spends that buff.
+class spell_dk_blightfall : public SpellScript
+{
+    static constexpr uint32 SPELL_TALENT = 1271974;
+    static constexpr uint32 SPELL_AVAILABLE = 1271975;
+    static constexpr uint32 SPELL_PUTREFY = 1247378;
+    static constexpr uint32 SPELL_VIRULENT_PLAGUE = 191587;
+    static constexpr uint32 SPELL_VIRULENT_ERUPT = 1241167;
+    static constexpr uint32 SPELL_DREAD_PLAGUE = 1240996;
+    static constexpr uint32 SPELL_DREAD_ERUPT = 1241171;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_TALENT, SPELL_AVAILABLE, SPELL_PUTREFY, SPELL_VIRULENT_PLAGUE, SPELL_VIRULENT_ERUPT,
+            SPELL_DREAD_PLAGUE, SPELL_DREAD_ERUPT });
+    }
+
+    // Consumes `plague` of the caster on `target`, erupting its remaining periodic damage (x talent percentages) through `erupt`.
+    void Consume(Unit* caster, Unit* target, uint32 plague, uint32 erupt, int32 durationPct, int32 damagePct)
+    {
+        Aura* aura = target->GetAura(plague, caster->GetGUID());
+        if (!aura)
+            return;
+        ++_plagues;
+        if (AuraEffect const* tickEff = aura->GetEffect(EFFECT_0))
+        {
+            int32 const tick = target->SpellDamageBonusTaken(caster, aura->GetSpellInfo(),
+                caster->SpellDamageBonusDone(target, aura->GetSpellInfo(), std::max(tickEff->GetAmountAsInt(), 0), DOT, tickEff->GetSpellEffectInfo(), 1, nullptr, tickEff), DOT);
+            int64 const remaining = int64(tick) * tickEff->GetRemainingTicks();
+            int32 const damage = int32(CalculatePct(CalculatePct(remaining, damagePct), durationPct));
+            if (damage > 0)
+            {
+                _damage += damage;
+                caster->CastSpell(target, erupt, CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .SpellValueOverrides = { { SPELLVALUE_BASE_POINT0, damage } }
+                });
+            }
+        }
+        target->RemoveAurasDueToSpell(plague, caster->GetGUID());
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        ++_targets;
+        AuraEffect const* duration = caster->GetAuraEffect(SPELL_TALENT, EFFECT_0);
+        AuraEffect const* damage = caster->GetAuraEffect(SPELL_TALENT, EFFECT_1);
+        int32 const durationPct = duration ? duration->GetAmountAsInt() : 100;
+        int32 const damagePct = damage ? damage->GetAmountAsInt() : 100;
+        Consume(caster, target, SPELL_VIRULENT_PLAGUE, SPELL_VIRULENT_ERUPT, durationPct, damagePct);
+        Consume(caster, target, SPELL_DREAD_PLAGUE, SPELL_DREAD_ERUPT, durationPct, damagePct);
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(SPELL_AVAILABLE);
+        caster->GetSpellHistory()->RestoreCharge(sSpellMgr->AssertSpellInfo(SPELL_PUTREFY, DIFFICULTY_NONE)->ChargeCategoryId);
+        TC_LOG_DEBUG("spells.dk", "Blightfall: {} consumed {} plagues on {} targets, damage {}, {} removed, Putrefy charge restored",
+            caster->GetName(), _plagues, _targets, _damage, SPELL_AVAILABLE);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dk_blightfall::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_dk_blightfall::HandleAfterCast);
+    }
+
+    uint32 _plagues = 0;
+    uint32 _targets = 0;
+    int64 _damage = 0;
+};
+
 // 454871 - Blood Draw
 class spell_dk_blood_draw : public SpellScript
 {
@@ -1779,6 +1858,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_blood_bond_periodic);
     RegisterSpellScript(spell_dk_blood_draw);
     RegisterSpellScript(spell_dk_brittle);
+    RegisterSpellScript(spell_dk_blightfall);
     RegisterSpellScript(spell_dk_crimson_scourge);
     RegisterSpellScript(spell_dk_dancing_rune_weapon);
     RegisterSpellScript(spell_dk_dark_simulacrum);
