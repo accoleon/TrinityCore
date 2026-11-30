@@ -29,15 +29,18 @@
 #include "Creature.h"
 #include "GameObject.h"
 #include "GridNotifiersImpl.h"
+#include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "Pet.h"
 #include "Player.h"
 #include "Random.h"
+#include "ScriptedCreature.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include "TemporarySummon.h"
 
 enum WarlockSpells
 {
@@ -114,6 +117,15 @@ enum MiscSpells
 {
     SPELL_GEN_REPLENISHMENT                         = 57669,
     SPELL_PRIEST_SHADOW_WORD_DEATH                  = 32409
+};
+
+enum WarlockDemonologySummons
+{
+    SPELL_WARLOCK_HAND_OF_GULDAN_DAMAGE             = 86040,
+    SPELL_WARLOCK_WILD_IMP_SUMMON                   = 104317,
+    SPELL_WARLOCK_FEL_FIREBOLT                      = 104318,
+    SPELL_WARLOCK_CALL_DREADSTALKERS_SUMMON         = 364750,
+    SPELL_WARLOCK_DREADSTALKER_CHARGE               = 194247
 };
 
 enum WarlockSpellVisuals
@@ -707,6 +719,263 @@ class spell_warl_demonbolt : public SpellScript
     {
         AfterCast += SpellCastFn(spell_warl_demonbolt::HandleAfterCast);
     }
+};
+
+// 105174 - Hand of Gul'dan
+class spell_warl_hand_of_guldan : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_WARLOCK_HAND_OF_GULDAN_DAMAGE, SPELL_WARLOCK_WILD_IMP_SUMMON });
+    }
+
+    // Soul Shards are stored at 10 per shard (PowerType DisplayModifier); the cast spends up to EffectBasePoints of them
+    int32 GetShardsSpent() const
+    {
+        int32 shards = 0;
+        for (SpellPowerCost const& cost : GetSpell()->GetPowerCost())
+            if (cost.Power == POWER_SOUL_SHARDS)
+                shards += cost.Amount / 10;
+
+        return std::clamp(shards, 1, std::max(GetEffectValue(), 1));
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        int32 shards = GetShardsSpent();
+
+        // the impact deals its damage once per shard spent
+        caster->CastSpell(GetHitUnit(), SPELL_WARLOCK_HAND_OF_GULDAN_DAMAGE, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_FULL_MASK,
+            .TriggeringSpell = GetSpell(),
+            .CustomArg = shards
+        });
+
+        // and one Wild Imp bursts out per shard spent
+        for (int32 i = 0; i < shards; ++i)
+            caster->CastSpell(caster, SPELL_WARLOCK_WILD_IMP_SUMMON, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warl_hand_of_guldan::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 86040 - Hand of Gul'dan (damage)
+class spell_warl_hand_of_guldan_damage : public SpellScript
+{
+    void HandleDamage(SpellEffIndex /*effIndex*/)
+    {
+        if (int32 const* shards = std::any_cast<int32>(&GetSpell()->m_customArg))
+            SetHitDamage(GetHitDamage() * *shards);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warl_hand_of_guldan_damage::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 104316 - Call Dreadstalkers
+class spell_warl_call_dreadstalkers : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_WARLOCK_CALL_DREADSTALKERS_SUMMON });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        for (int32 i = 0; i < GetEffectValue(); ++i)
+            caster->CastSpell(caster, SPELL_WARLOCK_CALL_DREADSTALKERS_SUMMON, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringSpell = GetSpell()
+            });
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warl_call_dreadstalkers::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Demonology guardians fight the enemy their owner fights: the owner's victim, then its selection,
+// then the enemy in combat with the owner that it has the most threat on. They never pick a fight
+// of their own (no line-of-sight aggro), and with nothing to fight they follow the owner.
+struct npc_warl_demonology_guardian : public ScriptedAI
+{
+    npc_warl_demonology_guardian(Creature* creature, float chaseDistance) : ScriptedAI(creature), _chaseDistance(chaseDistance) { }
+
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+
+    bool CanAIAttack(Unit const* who) const override
+    {
+        Unit* owner = me->GetOwner();
+        return owner && who->IsAlive() && me->IsValidAttackTarget(who)
+            && !who->HasBreakableByDamageCrowdControlAura()
+            && who->IsInCombatWith(owner) && ScriptedAI::CanAIAttack(who);
+    }
+
+    Unit* SelectOwnerTarget(Unit* owner) const
+    {
+        if (Unit* victim = owner->GetVictim())
+            if (CanAIAttack(victim))
+                return victim;
+
+        if (Player* player = owner->ToPlayer())
+            if (Unit* selected = player->GetSelectedUnit())
+                if (CanAIAttack(selected))
+                    return selected;
+
+        Unit* selectedTarget = nullptr;
+        float maxThreat = 0.0f;
+        for (auto const& [guid, ref] : owner->GetCombatManager().GetPvECombatRefs())
+        {
+            Unit* target = ref->GetOther(owner);
+            if (!CanAIAttack(target))
+                continue;
+
+            float threat = target->GetThreatManager().GetThreat(owner);
+            if (!selectedTarget || threat > maxThreat)
+            {
+                selectedTarget = target;
+                maxThreat = threat;
+            }
+        }
+        return selectedTarget;
+    }
+
+    // returns the target to fight, or nullptr after sending the guardian back to its owner
+    Unit* UpdateOwnerVictim(Unit* owner)
+    {
+        Unit* current = me->GetVictim();
+        if (current && !CanAIAttack(current))
+        {
+            me->InterruptNonMeleeSpells(true);
+            me->AttackStop();
+            current = nullptr;
+        }
+
+        if (current && me->HasUnitState(UNIT_STATE_CASTING))
+            return current;
+
+        Unit* target = SelectOwnerTarget(owner);
+        if (!target)
+        {
+            EnterEvadeMode(EvadeReason::NoHostiles);
+            return nullptr;
+        }
+
+        if (target != current)
+            StartAttack(target);
+        return target;
+    }
+
+    virtual void StartAttack(Unit* target)
+    {
+        if (_chaseDistance > 0.0f)
+            AttackStartCaster(target, _chaseDistance);
+        else
+            AttackStart(target);
+    }
+
+    void EnterEvadeMode(EvadeReason /*why*/) override
+    {
+        if (me->IsInEvadeMode() || !me->IsAlive())
+            return;
+
+        Unit* owner = me->GetCharmerOrOwner();
+
+        me->CombatStop(true);
+        if (owner && !me->HasUnitState(UNIT_STATE_FOLLOW))
+        {
+            me->GetMotionMaster()->Clear();
+            me->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, me->GetFollowAngle());
+        }
+    }
+
+private:
+    float _chaseDistance;
+};
+
+// 55659 - Wild Imp
+struct npc_warl_wild_imp : public npc_warl_demonology_guardian
+{
+    npc_warl_wild_imp(Creature* creature) : npc_warl_demonology_guardian(creature, 30.0f) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        // Fel Firebolt scales with the warlock's spell power
+        if (Unit* owner = summoner->ToUnit())
+            if (me->HasUnitTypeMask(UNIT_MASK_GUARDIAN))
+                static_cast<Guardian*>(me)->SetBonusDamage(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
+    }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner)
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+
+        if (!UpdateOwnerVictim(owner) || me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        // the imp departs once it has no energy left for another Fel Firebolt
+        SpellInfo const* felFirebolt = sSpellMgr->AssertSpellInfo(SPELL_WARLOCK_FEL_FIREBOLT, me->GetMap()->GetDifficultyID());
+        for (SpellPowerCost const& cost : felFirebolt->CalcPowerCost(me, felFirebolt->GetSchoolMask()))
+        {
+            if (me->GetPower(cost.Power) < cost.Amount)
+            {
+                me->DespawnOrUnsummon();
+                return;
+            }
+        }
+
+        DoCastVictim(SPELL_WARLOCK_FEL_FIREBOLT);
+    }
+};
+
+// 98035 - Dreadstalker
+struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
+{
+    npc_warl_dreadstalker(Creature* creature) : npc_warl_demonology_guardian(creature, 0.0f) { }
+
+    void StartAttack(Unit* target) override
+    {
+        // the Dreadstalkers leap at their first target
+        if (!_charged)
+        {
+            _charged = true;
+            DoCast(target, SPELL_WARLOCK_DREADSTALKER_CHARGE, true);
+        }
+        AttackStart(target);
+    }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        Unit* owner = me->GetOwner();
+        if (!owner)
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+
+        UpdateOwnerVictim(owner);
+    }
+
+private:
+    bool _charged = false;
 };
 
 // 48018 - Demonic Circle: Summon
@@ -1900,6 +2169,11 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_deaths_embrace_dots);
     RegisterSpellScript(spell_warl_deaths_embrace_drain_life);
     RegisterSpellScript(spell_warl_demonbolt);
+    RegisterSpellScript(spell_warl_hand_of_guldan);
+    RegisterSpellScript(spell_warl_hand_of_guldan_damage);
+    RegisterSpellScript(spell_warl_call_dreadstalkers);
+    RegisterCreatureAI(npc_warl_wild_imp);
+    RegisterCreatureAI(npc_warl_dreadstalker);
     RegisterSpellScript(spell_warl_demonic_circle_summon);
     RegisterSpellScript(spell_warl_demonic_circle_teleport);
     RegisterSpellScript(spell_warl_devour_magic);
