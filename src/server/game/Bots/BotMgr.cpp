@@ -294,14 +294,28 @@ void BotMgr::Update(uint32 diff)
                 BotEvent("Pool", "hold", "kept").Guid(guid).By("bot").Str("reason", reason).Emit();
                 continue;
             }
-            // Item 1286: a pool bot a Dungeon Finder wait's fill holds keeps its session.
+            // Item 1286: a pool bot a Dungeon Finder wait's fill holds keeps its session until the hold drops. The
+            // logout is deferred, not dropped: the failed step left the route halted, and only the relog (or the
+            // stop's own logout) moves it on.
             if (sBotPoolMgr->IsBotHeld(guid))
             {
                 BotEvent("Pool", "hold", "kept").Guid(guid).By("framework").Str("reason", reason).Str("why", "serving_wait").Emit();
+                _heldLogouts.emplace_back(guid, reason);
                 continue;
             }
             LogoutBot(guid, reason, "bot");
         }
+
+    // Item 1286: a deferred logout runs once the wait's hold on its bot is gone.
+    std::erase_if(_heldLogouts, [this](std::pair<ObjectGuid, char const*> const& pending)
+    {
+        if (!IsBotLoggedIn(pending.first))
+            return true;
+        if (sBotPoolMgr->IsBotHeld(pending.first))
+            return false;
+        LogoutBot(pending.first, pending.second, "bot");
+        return true;
+    });
 
     // `.bots delete` of an online bot: erase it once World has dropped its session.
     if (!_pendingDeletes.empty())
@@ -2125,7 +2139,8 @@ void BotMgr::StopBot(ObjectGuid guid)
 
 std::size_t BotMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
-    kept = 0;
+    kept = std::size_t(std::count_if(_heldLogouts.begin(), _heldLogouts.end(),
+        [guid](std::pair<ObjectGuid, char const*> const& pending) { return pending.first == guid; }));
     std::size_t left = 0;
     left += _botSessions.count(guid);
     left += _areaTriggerPresence.count(guid);
