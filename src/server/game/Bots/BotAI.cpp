@@ -5326,13 +5326,14 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             consider(p.x, p.y, p.z, from);
     };
     // The points of the walk to \a to, every `BOT_STAND_PATH_STEP_YARDS`.
+    // Returns whether the walk is complete (reaches \a to); an incomplete walk ends where the navmesh search stopped.
     auto pathPoints = [&](Unit const* to, std::vector<G3D::Vector3>& out)
     {
         out.clear();
         PathGenerator path(me);
         if (!path.CalculatePath(to->GetPositionX(), to->GetPositionY(), to->GetPositionZ(), false)
             || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_SHORTCUT | PATHFIND_NOT_USING_PATH)))
-            return;
+            return false;
         Movement::PointsArray const& points = path.GetPath();
         for (size_t i = 1; i < points.size(); ++i)
         {
@@ -5342,6 +5343,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             for (uint32 step = 1; step <= steps; ++step)
                 out.push_back(from + (to2 - from) * (float(step) / float(steps)));
         }
+        return !(path.GetPathType() & PATHFIND_INCOMPLETE);
     };
 
     // Rings round the bot itself (the short walks), round the victim inside the spell's reach (a damage dealer) or
@@ -5400,19 +5402,37 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     picker.Pick(candidates, pathed, better, BOT_HEALER_SPOT_PATHS, tried);
     picker.StepBlocked = nullptr;
 
+    // A spot leads back: the walk from it to the tank (or the anchor, the healer, the lost unit) is complete. A spot
+    // on a navmesh island that the bot reaches but cannot leave fails this test; the first pathed spot that passes
+    // (the sorted order) is the pick.
+    uint32 islandRejected = 0;
     Candidate pick{ 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, false, "" };
     bool picked = false;
     bool fallback = false;
-    if (!pathed.empty())
+    for (Candidate const& c : pathed)
     {
-        pick = pathed.front();
+        if (towardTank)
+        {
+            PathGenerator back(me);
+            if (!back.CalculatePath(c.X, c.Y, c.Z, towardTank->GetPositionX(), towardTank->GetPositionY(),
+                    towardTank->GetPositionZ(), false)
+                || (back.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH)))
+            {
+                ++islandRejected;
+                continue;
+            }
+        }
+        pick = c;
         picked = true;
+        break;
     }
-    else if (towardTank)
+    if (!picked && towardTank)
     {
-        // No point passes: the nearest point of the walk towards the tank that sees and reaches everything, the
-        // resting creatures not tested; with none, the walk's end.
-        pathPoints(towardTank, walk);
+        // No point passes: the nearest point of the complete walk towards the tank that sees and reaches everything,
+        // the resting creatures not tested; with none, the walk's end. An incomplete walk gives no pick.
+        bool const complete = pathPoints(towardTank, walk);
+        if (!complete)
+            walk.clear();
         for (G3D::Vector3 const& p : walk)
             if (!misses(p.x, p.y, p.z, 0.0f) && !picker.InTeleportTrigger(p.x, p.y, p.z))
             {
@@ -5443,7 +5463,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         .Real("tank_yd", picked && tank ? tank->GetExactDist(pick.X, pick.Y, pick.Z) : 0.0f)
         .UInt("needs", uint32(needs.size())).Str("from", pick.From).UInt("fallback", fallback ? 1 : 0).UInt("kept", 0)
         .Real("walk_yd", picked ? (pick.Walk >= 0.0f ? pick.Walk : pick.Straight) : 0.0f)
-        .UInt("candidates", considered).UInt("passed", uint32(candidates.size())).UInt("pathed", tried)
+        .UInt("candidates", considered).UInt("passed", uint32(candidates.size())).UInt("pathed", tried).UInt("island_rejected", islandRejected)
         .UInt("resting_rejected", restingRejected).UInt("resting_walk_rejected", restingWalkRejected).UInt("crowded", crowdedRejected)
         .UInt("resting", uint32(restingNear.size())).UInt("resting_around", uint32(resting.size()))
         .Real("x", picked ? pick.X : me->GetPositionX()).Real("y", picked ? pick.Y : me->GetPositionY())
