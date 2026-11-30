@@ -210,6 +210,11 @@ public:
     /// margin (\a outNearest, nullptr when none is near; \a outMargin its 2D distance minus its aggro radius plus
     /// `BOT_DUNGEON_CLEAR_SPOT_MARGIN`, negative = it reaches the point). True for a bot outside a run.
     bool MemberSpotClear(Player* bot, float x, float y, float z, Creature*& outNearest, float& outMargin);
+    /// Item 1292: the sight pull's point for \a member, a non-tank member of a run whose tank is pulling a target out of
+    /// an encounter boss's aggro radius by line of sight (`TankSightPull`, phase moving, asked for by the tank within the
+    /// last `BOT_DUNGEON_SIGHT_SEEN_MS`). The point is out of the target's sight (or beyond its spell range) and clear of
+    /// every un-engaged aggro radius. False when no sight pull is on.
+    bool SightPullSpot(Player* member, float& x, float& y, float& z);
     /// Item 1179, only the tank opens: false when \a bot is a non-tank member of a dungeon run on the run's map, the
     /// run's tank is alive on that map, and \a target is a hostile creature that is not already fighting the party
     /// (`FightsParty`). A refusal writes a `Group.pull.open_refused` row naming the role and \a kind (assist, engage,
@@ -554,6 +559,21 @@ private:
         /// Item 1283: the target the tank chases through the melee gate because the point it stands on plus the party's
         /// spread is inside an encounter boss's aggro radius (`hold_spot result=kept_boss then=melee_gate`).
         ObjectGuid HoldGateTarget;
+        /// Item 1292, the sight pull (`TankSightPull`): the target whose melee points are all inside an encounter boss's
+        /// aggro radius, the phase (1 taunt: the tank waits for the target to turn on it; 2 moving: the party stands on
+        /// the point out of the target's sight), the point, when the pull started / its phase began / the tank last
+        /// asked for it, the targets a pull ended for in this pull (one each), and each member's own point near it.
+        ObjectGuid SightTarget;
+        uint8 SightPhase = 0;
+        float SightX = 0.0f;
+        float SightY = 0.0f;
+        float SightZ = 0.0f;
+        uint32 SightStartMs = 0;
+        uint32 SightPhaseMs = 0;
+        uint32 SightSeenMs = 0;
+        uint32 SightTestMs = 0;
+        std::set<ObjectGuid> SightDone;   // bot-state: owner Run
+        std::map<ObjectGuid, std::array<float, 3>> SightMemberSpot;   // bot-state: owner Run
         uint32 MoveRefusedLogMs = 0;
         /// Item 1179: per member, the last `Group.pull.move_refused` / `Group.pull.open_refused` row's time and the
         /// refusals counted since it (the rows are throttled per member, the count is not lost).
@@ -1422,6 +1442,19 @@ private:
     /// trail back) and writes the `Group.pull.hold_spot` row.
     void PickHoldSpot(Player* bot, Run& run, Creature* head);
     bool TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bool* gateChase);
+    /// Item 1292: whether every melee point round \a target is inside an un-engaged aggro radius and one of the radii is an
+    /// encounter boss's (\a outBoss); the points tested the way the melee gate tests them (ground at melee reach on 12
+    /// bearings, `ClearOfUnengaged`).
+    bool MeleePointsRefusedForBoss(Player* tank, Run const& run, Unit* target, Creature*& outBoss) const;
+    /// Item 1292: the sight pull's point for \a tank against \a target: clear of every un-engaged aggro radius plus the
+    /// party's spread, reached on the navmesh along clear points, and out of the target's line of sight (the core's test
+    /// and the bots' two-way eye test both blocked) or beyond `BOT_DUNGEON_SIGHT_RANGE_YD`. False when none.
+    bool PickSightPoint(Player* tank, Run const& run, Unit* target, float& x, float& y, float& z, uint32& tested,
+        float& walk) const;
+    /// Item 1292: the sight pull's step for \a tank on \a target (called by `TankHoldsSpotLocked`): true while the pull
+    /// holds the tank (taunt phase: it stands facing the target; moving phase: it walks to or stands on the point).
+    /// Writes `Group.pull.sight_pull` rows (started / arrived / released).
+    bool TankSightPull(Player* tank, Run& run, Unit* target, bool inReach);
     /// Item 1179: one `Group.pull.add` row per creature fighting the party that is not in the committed pack.
     void NoteAdds(Player* bot, Run& run, PullDensity const& live);
 

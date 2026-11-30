@@ -31,6 +31,9 @@
 #include "BotLootMgr.h"
 #include "BotRotationMgr.h"
 #include "BotTravelMgr.h"
+#include "BotMgr.h"
+#include "DB2Structure.h"
+#include "ObjectMgr.h"
 #include "WorldStateMgr.h"
 #include "CellImpl.h"
 #include "ChatPackets.h"
@@ -197,6 +200,26 @@ namespace
     /// Item 1179: the party's melee spread round a target the tank fights: the yards the chase test adds to every
     /// un-engaged hostile's aggro radius around the target's point.
     constexpr float BOT_DUNGEON_PARTY_SPREAD_YD = 8.0f;
+    /// Item 1292, the sight pull (`BotDungeonMgr::TankSightPull`): a target whose melee points are all inside an encounter
+    /// boss's aggro radius is taunted, then the party stands on a point out of its line of sight so it walks out of the
+    /// radius to its victim. The yards the point's clear test adds for the party standing round it; the ring the points
+    /// are searched on round the tank (nearest first) and how many get a navmesh path; the distance that counts as beyond
+    /// a caster's spell range when the point still sees it (Shadow Bolt 12739 reaches 40 yd); how long the tank waits for
+    /// its taunt to turn the target before the party moves anyway; the pull's whole bound (the target walks 7 yd/s, the
+    /// party's walk to the point is under 10 s: a target that has not left the radius by then is not coming and the
+    /// melee gate's behaviour resumes); how long a member follows the point after the tank last asked for it; and how
+    /// often the start test (12 melee points) runs per run.
+    constexpr float BOT_DUNGEON_SIGHT_SPREAD_YD = 3.0f;
+    constexpr float BOT_DUNGEON_SIGHT_RING_MIN_YD = 6.0f;
+    constexpr float BOT_DUNGEON_SIGHT_RING_MAX_YD = 36.0f;
+    constexpr float BOT_DUNGEON_SIGHT_RING_STEP_YD = 3.0f;
+    constexpr uint32 BOT_DUNGEON_SIGHT_BEARINGS = 16;
+    constexpr uint32 BOT_DUNGEON_SIGHT_MAX_PATHS = 12;
+    constexpr float BOT_DUNGEON_SIGHT_RANGE_YD = 45.0f;
+    constexpr uint32 BOT_DUNGEON_SIGHT_TAUNT_WAIT_MS = 4000;
+    constexpr uint32 BOT_DUNGEON_SIGHT_PULL_MS = 30000;
+    constexpr uint32 BOT_DUNGEON_SIGHT_SEEN_MS = 1500;
+    constexpr uint32 BOT_DUNGEON_SIGHT_TEST_MS = 1000;
     /// Item 1219: the conjure search radius (item 869's Refreshment Table / Soulwell place detection and take). It
     /// is an object search, not the party's spacing: a member within the gather radius of the anchor on one side
     /// stands up to twice that from a table a placer put down on the other, so it keeps the 30 yd it always had.
@@ -7135,6 +7158,11 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
     run.HoldReleasedTarget = ObjectGuid::Empty;
     run.HoldBossKeptTarget = ObjectGuid::Empty;
     run.HoldGateTarget = ObjectGuid::Empty;
+    run.SightTarget = ObjectGuid::Empty;
+    run.SightPhase = 0;
+    run.SightTestMs = 0;
+    run.SightDone.clear();
+    run.SightMemberSpot.clear();
 
     // The candidates: where the tank stands now (the point the party gathered on), then its own trail back,
     // newest first, up to `BOT_DUNGEON_HOLD_SPOT_BACK_YD` from here. Every one of them is a point the tank walked.
@@ -7737,6 +7765,20 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     // fought that pack at its spawn for 60 s without pulling the Baron. Past the spot's wait (the time any pack gets to
     // come to the spot) the tank's chase of such a target runs through that gate instead of the hold, and keeps it
     // while the target stays its target in this pull.
+    // Item 1292: a target whose melee points are all inside an encounter boss's aggro radius is pulled out of it by line
+    // of sight (`TankSightPull`) before the melee gate stands the party out for it (item 1292: party 06's tank stood 147 s
+    // off a Shadowy Attendant 10.5 yd from Baron Silverlaine while it shot the healer down, a party with no ranged damage).
+    {
+        bool const sightOn = run.SightPhase && run.SightTarget == target->GetGUID();
+        bool const bossGate = opened && !safeTarget && unsafeBy && IsEncounterBoss(unsafeBy) && gateChase
+            && !(run.HoldSpotSet && !run.Pack.empty() && run.HoldOpenedMs
+                && getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS
+                && target->GetExactDist2d(run.HoldX, run.HoldY) > BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach());
+        if ((sightOn || (opened && !inReach && (run.HoldGateTarget == target->GetGUID() || bossGate)))
+            && TankSightPull(tank, run, target, inReach))
+            return true;
+    }
+
     if (run.HoldGateTarget == target->GetGUID() && opened)
     {
         if (gateChase)
@@ -7869,6 +7911,351 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
         tank->StopMoving();
     }
     BotAI::FaceForAction(tank, target);
+    return true;
+}
+
+namespace
+{
+    /// Item 1292: the point (x, y, z) is hidden from \a target: the core's one-way line of sight from the target and the
+    /// bots' two-way eye test (`BotSteer::EyesMeet`, item 1134's hit-sphere aim) are both blocked at the eye height
+    /// \a eye, or the point is beyond `BOT_DUNGEON_SIGHT_RANGE_YD` of it.
+    bool SightHidden(Map const* map, PhaseShift const& phase, Unit const* target, float x, float y, float z, float eye)
+    {
+        if (target->GetExactDist(x, y, z) > BOT_DUNGEON_SIGHT_RANGE_YD)
+            return true;
+        return !target->IsWithinLOS(x, y, z + eye) && !BotSteer::EyesMeet(map, phase, x, y, z + eye, target);
+    }
+
+    bool SightInTeleportTrigger(Player* bot, float x, float y, float z)
+    {
+        std::vector<AreaTriggerEntry const*> found;
+        sBotMgr->FindAreaTriggersAt(bot, bot->GetMapId(), x, y, z, found);
+        for (AreaTriggerEntry const* at : found)
+            if (sObjectMgr->GetAreaTrigger(at->ID))
+                return true;
+        return false;
+    }
+}
+
+bool BotDungeonMgr::MeleePointsRefusedForBoss(Player* tank, Run const& run, Unit* target, Creature*& outBoss) const
+{
+    outBoss = nullptr;
+    Map* const map = tank->GetMap();
+    float const reach = std::max(0.5f, target->GetCombatReach() + tank->GetCombatReach() * 0.5f);
+    bool tested = false;
+    for (uint32 k = 0; k < 12; ++k)
+    {
+        float const a = target->GetOrientation() + float(k) * float(M_PI) / 6.0f;
+        float const x = target->GetPositionX() + std::cos(a) * reach;
+        float const y = target->GetPositionY() + std::sin(a) * reach;
+        float const z = map->GetHeight(tank->GetPhaseShift(), x, y, target->GetPositionZ() + 4.0f, true, 10.0f);
+        if (!std::isfinite(z) || z <= INVALID_HEIGHT || std::fabs(z - target->GetPositionZ()) > 3.0f)
+            continue;
+        tested = true;
+        Creature* nearest = nullptr;
+        float margin = 0.0f;
+        if (ClearOfUnengaged(tank, run, x, y, z, nearest, margin))
+            return false;
+        if (nearest && IsEncounterBoss(nearest))
+            outBoss = nearest;
+    }
+    return tested && outBoss;
+}
+
+bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, float& outX, float& outY, float& outZ,
+    uint32& tested, float& outWalk) const
+{
+    tested = 0;
+    outWalk = 0.0f;
+    Map* const map = tank->GetMap();
+    PhaseShift const& phase = tank->GetPhaseShift();
+    float const eye = tank->GetCollisionHeight();
+
+    struct Candidate { float X, Y, Z, Straight; };
+    std::vector<Candidate> candidates;
+    for (float r = BOT_DUNGEON_SIGHT_RING_MIN_YD; r <= BOT_DUNGEON_SIGHT_RING_MAX_YD; r += BOT_DUNGEON_SIGHT_RING_STEP_YD)
+        for (uint32 i = 0; i < BOT_DUNGEON_SIGHT_BEARINGS; ++i)
+        {
+            float const a = float(i) * 2.0f * float(M_PI) / float(BOT_DUNGEON_SIGHT_BEARINGS);
+            float const x = tank->GetPositionX() + std::cos(a) * r;
+            float const y = tank->GetPositionY() + std::sin(a) * r;
+            float const z = map->GetHeight(phase, x, y, tank->GetPositionZ() + 4.0f, true, 10.0f);
+            if (!std::isfinite(z) || z <= INVALID_HEIGHT || std::fabs(z - tank->GetPositionZ()) > 6.0f)
+                continue;
+            if (!SightHidden(map, phase, target, x, y, z, eye))
+                continue;
+            ++tested;
+            Creature* nearest = nullptr;
+            float margin = 0.0f;
+            if (!ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_SIGHT_SPREAD_YD))
+                continue;
+            candidates.push_back({ x, y, z, r });
+        }
+    std::sort(candidates.begin(), candidates.end(), [](Candidate const& a, Candidate const& b) { return a.Straight < b.Straight; });
+
+    uint32 paths = 0;
+    for (Candidate const& c : candidates)
+    {
+        if (paths++ >= BOT_DUNGEON_SIGHT_MAX_PATHS)
+            break;
+        if (SightInTeleportTrigger(tank, c.X, c.Y, c.Z))
+            continue;
+        PathGenerator path(tank);
+        if (!path.CalculatePath(c.X, c.Y, c.Z, false)
+            || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT | PATHFIND_NOT_USING_PATH)))
+            continue;
+        Movement::PointsArray const& points = path.GetPath();
+        if (points.empty())
+            continue;
+        G3D::Vector3 const end = points.back();
+        if (std::hypot(end.x - c.X, end.y - c.Y) > 2.0f || std::fabs(end.z - c.Z) > 3.0f)
+            continue;
+        float const walk = path.GetPathLength();
+        if (walk > c.Straight * 1.8f + 10.0f)
+            continue;
+        // The walk itself keeps out of every un-engaged aggro radius and off the teleport triggers.
+        bool blocked = false;
+        for (size_t i = 1; i < points.size() && !blocked; ++i)
+        {
+            G3D::Vector3 const from = points[i - 1];
+            G3D::Vector3 const to = points[i];
+            uint32 const steps = std::max<uint32>(1, uint32(std::ceil((to - from).length() / 2.0f)));
+            for (uint32 step = 1; step <= steps && !blocked; ++step)
+            {
+                G3D::Vector3 const p = from + (to - from) * (float(step) / float(steps));
+                Creature* nearest = nullptr;
+                float margin = 0.0f;
+                blocked = !ClearOfUnengaged(tank, run, p.x, p.y, p.z, nearest, margin) || SightInTeleportTrigger(tank, p.x, p.y, p.z);
+            }
+        }
+        if (blocked)
+            continue;
+        // The path's end, which the hidden test was not made for, is tested again.
+        if (!SightHidden(map, phase, target, end.x, end.y, end.z, eye))
+            continue;
+        outX = end.x;
+        outY = end.y;
+        outZ = end.z;
+        outWalk = walk;
+        return true;
+    }
+    return false;
+}
+
+bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inReach)
+{
+    uint32 const now = getMSTime();
+    Creature* const creature = target->ToCreature();
+    if (!creature || !creature->IsAlive())
+        return false;
+    ObjectGuid const guid = target->GetGUID();
+
+    auto const row = [&](char const* result)
+    {
+        BotEvent ev = RunRow("pull", "sight_pull", tank, run.Group, run.InstanceId);
+        ev.Str("result", result).UInt("pull_n", run.Pulls).Str("target", creature->GetName()).UInt("entry", creature->GetEntry())
+            .UInt("spawn_id", uint32(creature->GetSpawnId())).Str("target_guid", guid.ToString())
+            .Real("target_x", creature->GetPositionX()).Real("target_y", creature->GetPositionY())
+            .Real("tank_yd", tank->GetExactDist(creature));
+        Unit* const victim = BotAI::ThreatVictimOf(creature);
+        ev.Str("victim", victim ? victim->GetName() : std::string("none")).Bool("victim_is_tank", victim == tank);
+        return ev;
+    };
+    auto const bossOf = [&](BotEvent& ev, Creature* boss)
+    {
+        if (boss)
+            ev.UInt("boss_entry", boss->GetEntry()).Str("boss", boss->GetName()).Real("boss_yd", boss->GetExactDist2d(creature))
+                .Real("boss_aggro_yd", boss->GetAttackDistance(tank));
+    };
+
+    if (run.SightPhase && run.SightTarget != guid)
+    {
+        // The tank's target is another one now: the pull on the old target ends (it died, or the tank turned to an enemy
+        // the threat pick put first).
+        Creature* const old = ObjectAccessor::GetCreature(*tank, run.SightTarget);
+        RunRow("pull", "sight_pull", tank, run.Group, run.InstanceId).Str("result", "released")
+            .Str("why", !old || !old->IsAlive() ? "target_dead" : "target_changed").UInt("pull_n", run.Pulls)
+            .Str("target_guid", run.SightTarget.ToString()).UInt("entry", old ? old->GetEntry() : 0)
+            .UInt("spawn_id", old ? uint32(old->GetSpawnId()) : 0).UInt("phase", run.SightPhase)
+            .UInt("elapsed_ms", getMSTimeDiff(run.SightStartMs, now)).Str("new_target", creature->GetName()).Emit();
+        run.SightDone.insert(run.SightTarget);
+        run.SightPhase = 0;
+        run.SightTarget = ObjectGuid::Empty;
+        run.SightMemberSpot.clear();
+    }
+    if (!run.SightPhase)
+    {
+        if (inReach || run.SightDone.count(guid))
+            return false;
+        if (run.SightTestMs && getMSTimeDiff(run.SightTestMs, now) < BOT_DUNGEON_SIGHT_TEST_MS)
+            return false;
+        run.SightTestMs = now ? now : 1;
+        Creature* boss = nullptr;
+        if (!MeleePointsRefusedForBoss(tank, run, target, boss))
+            return false;
+
+        float x = 0.0f, y = 0.0f, z = 0.0f, walk = 0.0f;
+        uint32 tested = 0;
+        bool const found = PickSightPoint(tank, run, target, x, y, z, tested, walk);
+        BotEvent ev = row(found ? "started" : "released");
+        bossOf(ev, boss);
+        ev.UInt("tested", tested);
+        if (found)
+            ev.Real("x", x).Real("y", y).Real("z", z).Real("walk_yd", walk).Real("point_target_yd", creature->GetExactDist(x, y, z));
+        else
+            ev.Str("why", "no_point");
+        ev.Emit();
+        if (!found)
+        {
+            run.SightDone.insert(guid);
+            return false;
+        }
+        run.SightTarget = guid;
+        run.SightX = x;
+        run.SightY = y;
+        run.SightZ = z;
+        run.SightStartMs = now ? now : 1;
+        run.SightPhaseMs = run.SightStartMs;
+        run.SightMemberSpot.clear();
+        run.SightPhase = BotAI::ThreatVictimOf(creature) == tank ? 2 : 1;
+    }
+    run.SightSeenMs = now ? now : 1;
+
+    // The end: the target's own point is out of every un-engaged aggro radius (the melee gate then finds melee points
+    // round it), or the bound is spent.
+    Creature* nearest = nullptr;
+    float margin = 0.0f;
+    bool const clearNow = ClearOfUnengaged(tank, run, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+        nearest, margin);
+    bool const spent = getMSTimeDiff(run.SightStartMs, now) >= BOT_DUNGEON_SIGHT_PULL_MS;
+    if (clearNow || spent)
+    {
+        BotEvent ev = row(clearNow ? "arrived" : "released");
+        if (!clearNow)
+            ev.Str("why", "timeout");
+        if (nearest)
+            ev.UInt("nearest_entry", nearest->GetEntry()).Str("nearest_name", nearest->GetName())
+                .Real("nearest_yd", nearest->GetExactDist2d(creature)).Real("margin_yd", margin);
+        ev.UInt("phase", run.SightPhase).UInt("elapsed_ms", getMSTimeDiff(run.SightStartMs, now))
+            .Real("point_tank_yd", tank->GetExactDist(run.SightX, run.SightY, run.SightZ)).Emit();
+        run.SightDone.insert(guid);
+        run.SightPhase = 0;
+        run.SightTarget = ObjectGuid::Empty;
+        run.SightMemberSpot.clear();
+        return false;
+    }
+
+    MotionMaster* const motion = tank->GetMotionMaster();
+    MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    if (run.SightPhase == 1)
+    {
+        // The taunt (the rotation's `target_loose` taunt rule on its victim) turns the target on the tank; it stands
+        // facing it until then.
+        bool const turned = BotAI::ThreatVictimOf(creature) == tank;
+        if (!turned && getMSTimeDiff(run.SightPhaseMs, now) < BOT_DUNGEON_SIGHT_TAUNT_WAIT_MS)
+        {
+            if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+            {
+                motion->MoveIdle();
+                tank->StopMoving();
+            }
+            BotAI::FaceForAction(tank, creature);
+            return true;
+        }
+        run.SightPhase = 2;
+        run.SightPhaseMs = now ? now : 1;
+        row("moving").Str("why", turned ? "turned" : "taunt_wait").UInt("waited_ms", getMSTimeDiff(run.SightStartMs, now))
+            .Real("x", run.SightX).Real("y", run.SightY).Emit();
+    }
+
+    if (tank->GetExactDist(run.SightX, run.SightY, run.SightZ) > 1.0f)
+    {
+        bool const pointing = active == POINT_MOTION_TYPE && tank->isMoving();
+        if (!pointing)
+            motion->MovePoint(0, run.SightX, run.SightY, run.SightZ, true);
+    }
+    else
+    {
+        if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+        {
+            motion->MoveIdle();
+            tank->StopMoving();
+        }
+        BotAI::FaceForAction(tank, creature);
+    }
+    return true;
+}
+
+bool BotDungeonMgr::SightPullSpot(Player* member, float& x, float& y, float& z)
+{
+    if (!member || !member->GetMap() || !member->GetMap()->IsDungeon())
+        return false;
+
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const runIt = _botRun.find(member->GetGUID());
+    if (runIt == _botRun.end())
+        return false;
+    std::map<ObjectGuid, Run>::iterator const entry = _runs.find(runIt->second);
+    if (entry == _runs.end() || entry->second.MapId != member->GetMapId())
+        return false;
+    Run& run = entry->second;
+    if (run.SightPhase != 2 || run.Tank == member->GetGUID())
+        return false;
+    uint32 const now = getMSTime();
+    Creature* const target = ObjectAccessor::GetCreature(*member, run.SightTarget);
+    if (!target || !target->IsAlive())
+    {
+        RunRow("pull", "sight_pull", member, run.Group, run.InstanceId).Str("result", "released").Str("why", "target_dead")
+            .UInt("pull_n", run.Pulls).Str("target_guid", run.SightTarget.ToString()).UInt("entry", target ? target->GetEntry() : 0)
+            .UInt("spawn_id", target ? uint32(target->GetSpawnId()) : 0).UInt("phase", run.SightPhase)
+            .UInt("elapsed_ms", getMSTimeDiff(run.SightStartMs, now)).Emit();
+        run.SightDone.insert(run.SightTarget);
+        run.SightPhase = 0;
+        run.SightTarget = ObjectGuid::Empty;
+        run.SightMemberSpot.clear();
+        return false;
+    }
+    if (getMSTimeDiff(run.SightSeenMs, now) > BOT_DUNGEON_SIGHT_SEEN_MS)
+        return false;
+
+    auto const cached = run.SightMemberSpot.find(member->GetGUID());
+    if (cached != run.SightMemberSpot.end())
+    {
+        x = cached->second[0];
+        y = cached->second[1];
+        z = cached->second[2];
+        return true;
+    }
+
+    // The member's own point 2 yd off the point on its own bearing (its slot in the party), when that point is as hidden
+    // and as clear as the point; else the point itself.
+    x = run.SightX;
+    y = run.SightY;
+    z = run.SightZ;
+    uint32 slot = 0;
+    if (Group* const group = member->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            if (reference.GetSource() == member)
+                break;
+            ++slot;
+        }
+    Map* const map = member->GetMap();
+    float const a = float(slot) * 2.0f * float(M_PI) / 5.0f;
+    float const ox = run.SightX + std::cos(a) * 2.0f;
+    float const oy = run.SightY + std::sin(a) * 2.0f;
+    float const oz = map->GetHeight(member->GetPhaseShift(), ox, oy, run.SightZ + 4.0f, true, 10.0f);
+    Creature* nearest = nullptr;
+    float margin = 0.0f;
+    if (std::isfinite(oz) && oz > INVALID_HEIGHT && std::fabs(oz - run.SightZ) <= 2.0f
+        && SightHidden(map, member->GetPhaseShift(), target, ox, oy, oz, member->GetCollisionHeight())
+        && ClearOfUnengaged(member, run, ox, oy, oz, nearest, margin))
+    {
+        x = ox;
+        y = oy;
+        z = oz;
+    }
+    run.SightMemberSpot[member->GetGUID()] = { x, y, z };
     return true;
 }
 

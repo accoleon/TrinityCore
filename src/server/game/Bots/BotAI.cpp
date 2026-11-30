@@ -6053,6 +6053,34 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     int32 tankBehind = -1;
     uint32 tankAttackers = 0;
 
+    // Item 1292: while the run's tank pulls a target out of an encounter boss's aggro radius by line of sight
+    // (`BotDungeonMgr::TankSightPull`), every other member stands with it on the point out of the target's sight, so the
+    // target walks out of the radius to whichever of them it is on.
+    if (!isTank)
+    {
+        float sx = 0.0f, sy = 0.0f, sz = 0.0f;
+        if (sBotDungeonMgr->SightPullSpot(me, sx, sy, sz))
+        {
+            _meleeChaseGenerator = nullptr;
+            MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+            if (me->GetExactDist(sx, sy, sz) > 1.0f)
+            {
+                if (active != POINT_MOTION_TYPE || !me->isMoving())
+                    motion->MovePoint(0, sx, sy, sz, true);
+            }
+            else
+            {
+                if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
+                {
+                    motion->MoveIdle();
+                    me->StopMoving();
+                }
+                FaceForAction(me, target);
+            }
+            return;
+        }
+    }
+
     if (posture == CombatPosture::Melee)
     {
         uint32 const now = getMSTime();
