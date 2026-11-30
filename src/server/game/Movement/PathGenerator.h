@@ -23,6 +23,7 @@
 #include "MMapDefines.h"
 #include "MoveSplineInitArgs.h"
 #include <G3D/Vector3.h>
+#include <memory>
 #include <unordered_set>
 #include <string>
 #include <vector>
@@ -93,25 +94,27 @@ enum PathType
 
 class Player;
 class Unit;
+namespace BotDoorRows { struct PreparedCut; }
 
 /**
  * Item 1200: the Travel.door.cut row of a bot's path a closed door cut, held until it is known whether a spline was launched
- * along the path. PathGenerator::CutAtClosedDoor sets it; MoveSplineInit::Launch (NoteLaunch) writes it `launched` 1 when the
- * launched spline ends at the cut point (within 1 yd); a row nobody launched is written `launched` 0 (a probe) when the next
- * CalculatePath starts or its holder is destroyed. A holder that outlives the generator (PathGenerator::TakeDoorCutRow) keeps
- * the row for a path copied and launched later.
+ * along the path. PathGenerator::CutAtClosedDoor sets it (the row's fields are read then); MoveSplineInit::Launch (NoteLaunch)
+ * writes it `launched` 1 when the launched spline ends at the cut point (within 1 yd); a row nobody launched is written
+ * `launched` 0 (a probe) when the next CalculatePath starts or its holder is destroyed. A holder that outlives the generator
+ * (PathGenerator::TakeDoorCutRow) keeps the row for a path copied and launched later. Pending rows are in one list under a
+ * mutex: a movement generator's path keeps its row between map updates, which run on any MapUpdater thread.
  */
 class TC_GAME_API PendingDoorCut
 {
     public:
-        PendingDoorCut() = default;
+        PendingDoorCut();
         PendingDoorCut(PendingDoorCut&& other) noexcept;
         PendingDoorCut& operator=(PendingDoorCut&& other) noexcept;
         PendingDoorCut(PendingDoorCut const&) = delete;
         PendingDoorCut& operator=(PendingDoorCut const&) = delete;
         ~PendingDoorCut();
 
-        bool IsPending() const { return _bot != nullptr; }
+        bool IsPending() const { return _unit != nullptr; }
         void Set(Player const* bot, uint64 doorSpawnId, uint32 doorEntry, G3D::Vector3 const& point, uint32 pathType, G3D::Vector3 const& end);
         /// Writes the row (when pending) with `launched` \a launched and clears it.
         void Write(bool launched);
@@ -119,16 +122,9 @@ class TC_GAME_API PendingDoorCut
         static void NoteLaunch(Unit const* unit, G3D::Vector3 const& end);
 
     private:
-        void Unregister();
-
-        Player const* _bot = nullptr;
-        uint64 _doorSpawnId = 0;
-        uint32 _doorEntry = 0;
-        uint32 _pathType = 0;
-        int64 _atMs = 0;
+        Unit const* _unit = nullptr;    // the bot, compared only (never read: the row's fields were read at Set)
         G3D::Vector3 _point;
-        G3D::Vector3 _end;
-        std::vector<PendingDoorCut*>* _list = nullptr;  // the thread's list of pending rows this one is in
+        std::unique_ptr<BotDoorRows::PreparedCut> _row;
 };
 
 class TC_GAME_API PathGenerator

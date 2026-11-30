@@ -19,6 +19,8 @@
 #define TRINITY_BOTEVENTLOG_H
 
 #include "Define.h"
+#include "ObjectGuid.h"
+#include <memory>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
@@ -211,6 +213,7 @@ private:
 
 class Creature;
 class Unit;
+class BotEvent;
 namespace G3D { class Vector3; }
 
 /**
@@ -231,7 +234,26 @@ namespace BotDoorRows
     /// spot, a steering candidate, a reach check) and no move followed, or the launch was refused. \a atMs: the time the cut
     /// happened (0 = now). Launched and probe rows are deduplicated apart, so a probe never suppresses a launched row.
     TC_GAME_API void Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
-        float x, float y, float z, uint32 pathType, bool launched, float dstX = 0.0f, float dstY = 0.0f, float dstZ = 0.0f, int64 atMs = 0);
+        float x, float y, float z, uint32 pathType, bool launched, float dstX = 0.0f, float dstY = 0.0f, float dstZ = 0.0f);
+    /// Item 1200: a Travel.door.cut row whose fields are read from the bot and the mover when the cut happens and that is
+    /// written later (EmitCut) with its `launched` field, so a deferred write reads no unit (the holder can be destroyed with
+    /// the bot's MotionMaster). Empty (no Event) while the event log is off.
+    struct TC_GAME_API PreparedCut
+    {
+        std::unique_ptr<BotEvent> Event;
+        ObjectGuid Mover;
+        uint64 DoorSpawnId = 0;
+        uint64 BotCounter = 0;
+        PreparedCut();
+        PreparedCut(PreparedCut&&) noexcept;
+        PreparedCut& operator=(PreparedCut&&) noexcept;
+        ~PreparedCut();
+    };
+    TC_GAME_API PreparedCut PrepareCut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
+        float x, float y, float z, uint32 pathType, float dstX = 0.0f, float dstY = 0.0f, float dstZ = 0.0f);
+    /// Writes \a cut (when prepared) with `launched` \a launched, at the time it was prepared; deduplicated per mover, door, bot
+    /// and launched/probe per DOOR_ROW_MS. \a cut is empty afterwards.
+    TC_GAME_API void EmitCut(PreparedCut& cut, bool launched);
     /// Travel.door.formation_skip on \a bot: \a member of the formation led by \a leader (spawn \a formationId) did not
     /// assist because its path to \a bot is cut by the door.
     TC_GAME_API void FormationSkip(Player const* bot, Creature const* member, Creature const* leader, uint64 formationId,
