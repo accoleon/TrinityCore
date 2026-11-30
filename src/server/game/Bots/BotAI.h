@@ -783,6 +783,9 @@ private:
     Position _meleeGateFailed;
     /// Item 1179: the pet gate's next test (`BotDungeonMgr::OpenAllowed`, kind `pet`).
     uint32 _petGateNextMs = 0;
+    // Item 1265: next test of the starter-pet grant for a hunter bot with no pet
+    uint32 _petGrantNextMs = 0;
+    void TryGrantStarterPet();
     /// Item 1219: when the follow was last re-issued for a follower standing far behind a still anchor.
     uint32 _followRepathMs = 0;
     /// Item 1219: the follow re-issues that left the bot on one spot, that spot, and the unstick walk's deadline.
