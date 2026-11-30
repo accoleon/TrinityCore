@@ -1,0 +1,10 @@
+# Item 1284 - slice-i1284 (branch slice/slice-i1284), staging as docs/evidence/i1283/COMMANDS.txt
+./stack.sh new slice-i1284 --bots 25 --no-wait
+./dev-loop.sh --stack slice-i1284     # code b02035d583 (NoteSpiritOfRedemption, via + spirit_ms columns)
+# slice bots.conf: Bot.Dungeon.QueueWithoutPlayer 1, Bot.Dungeon.DungeonId 8, Bot.Dungeon.PartiesPerDungeon 5
+# bots create random 1 <class> : warrior x5 (Piotyr Judd Quincey Harold Kuthbert), priest x5 (Cayne Jesse Jeremiah Alonsus Aironus), rogue x5, hunter x5, warlock x5 (guids 93-117)
+# character level <n> 18; bots chromietime <n> cata; bots goal <n> none; bots resume <n>   (x25)
+./stack.sh party slice-i1284 Piotyr,...,Jed --no-wait
+./dev-loop.sh --stack slice-i1284 --force   # boot run_id 3, t0 1796052415824; parties formed
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1284/logs/worldserver/bots-events.sqlite <window> 1796052415824   # cut at +2083 s
+sqlite3 <window> "select json_extract(payload,'$.cause'),json_extract(payload,'$.via'),count(*) from event where type='died' and feature='death' group by 1,2"
