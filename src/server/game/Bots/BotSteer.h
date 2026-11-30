@@ -73,6 +73,14 @@ class dtNavMeshQuery;
  * (a model surface under the bot may hold it, which keeps the fall-first rule from dropping it). Same triggers;
  * `RecoverUnderworld` puts it on that nearest poly (method `nearest_poly`), else the graveyard / homebind; the row's
  * `kind` is `above` (`under` for the under-the-world case).
+ *
+ * Below the floor: a bot standing on a floor the navmesh does not cover (an unmeshed pit it fell into) with the nearest
+ * poly more than UNDERWORLD_ABOVE_YD above it - off the navmesh (no poly within UNDERWORLD_POLY_YD), a floor within
+ * UNDERWORLD_FLOOR_YD under its feet, not under the world and not above the navmesh. Every walk from there is
+ * FARFROMPOLY_START and the floor exit finds no walk up. Only the `travel` trigger recovers it (after the floor exit is
+ * refused and the blocked runs pile up at one spot), never `login`, so a bot that can walk out never gets it;
+ * `RecoverUnderworld` puts it on that nearest poly (method `nearest_poly`), else the graveyard / homebind; the row's
+ * `kind` is `below`.
  */
 namespace BotSteer
 {
@@ -271,6 +279,7 @@ namespace BotSteer
         bool Checked = false;       // the tests ran (terrain and a navmesh query)
         bool Under = false;         // all tests hold
         bool Above = false;         // item 1086: off the navmesh, the nearest poly more than UNDERWORLD_ABOVE_YD below
+        bool Below = false;         // off the navmesh on a floor, the nearest poly more than UNDERWORLD_ABOVE_YD above (travel trigger only)
         char const* Skip = "";      // why not checked: dead, flying, swimming, transport, not_in_world, no_navmesh, no_map
         float FloorBelow = -200000.0f;  // Map::GetHeight from z + 2 (vmap), INVALID_HEIGHT when none
         float GroundZ = -200000.0f;     // the top-down ground at (x, y) (terrain + vmap from MAX_HEIGHT)
@@ -283,8 +292,8 @@ namespace BotSteer
     /// The detector for a saved position (an offline character): the map's terrain, grids and navmesh tile
     /// loaded on demand; a map with no instance-0 Map object is reported as `no_map` (not checked).
     TC_GAME_API UnderworldProbe ProbeUnderworldAt(uint32 mapId, float x, float y, float z);
-    /// Moves an under-the-world bot out (ground / graveyard / homebind), or a bot stranded above the navmesh onto its
-    /// nearest poly (graveyard / homebind when none), and emits Travel.underworld.recovered.
+    /// Moves an under-the-world bot out (ground / graveyard / homebind), or a bot stranded above or below the navmesh onto
+    /// its nearest poly (graveyard / homebind when none), and emits Travel.underworld.recovered.
     TC_GAME_API bool RecoverUnderworld(Player* bot, char const* trigger, UnderworldProbe const& probe);
     /// The spot a bot the walk cannot get out of is put on: the nearest graveyard for its team (TrinityCore's own
     /// choice), else its homebind. \a method receives "graveyard" or "homebind". Shared by RecoverUnderworld and the
@@ -293,7 +302,8 @@ namespace BotSteer
     /// Teleports the bot to \a to (a near teleport on its own map) and, when it took, drops the steering state (target,
     /// leg, blocked back-off) so the walk re-plans from the new position.
     TC_GAME_API bool TeleportToSafeSpot(Player* bot, WorldLocation const& to);
-    /// ProbeUnderworld + RecoverUnderworld when it says under the world or above the navmesh.
+    /// ProbeUnderworld + RecoverUnderworld when it says under the world or above the navmesh, or (the `travel` trigger
+    /// only) below the navmesh.
     TC_GAME_API bool CheckUnderworld(Player* bot, char const* trigger);
     /// Item 829: the PathGenerator result (PathType) of the last leg MoveTo issued for \a guid, when that leg's point
     /// lies within 3 yd (2D) of (x, y) - the end of the bot's running point spline. False when it was not MoveTo's leg.

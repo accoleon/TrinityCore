@@ -1201,6 +1201,10 @@ namespace
     constexpr uint32 BOT_CLIMB_PATHS = 6;
     constexpr float BOT_CLIMB_JUMP_SPEED = 10.0f;
     constexpr uint32 BOT_CLIMB_FLIGHT_MS = 3000;
+    /// Item 1301: the cut teleport is skipped while it cannot help - the follower already stands within this of the anchor
+    /// (3D), or the anchor itself stands off the navmesh (its path is FARFROMPOLY_END, or no polygon within
+    /// BotSteer::UNDERWORLD_POLY_YD of it): the follower keeps holding where it stands.
+    constexpr float BOT_STOP_CUT_NEAR_YD = 5.0f;
     /// Item 1285: the stall of a follower's walk to its anchor (`BotAI::UpdateFollowStall`). Only a follower more than
     /// BOT_STALL_NEAR_YD from its goal is tracked. Within BOT_STALL_MS out of combat it must cut its distance to the goal
     /// by BOT_STALL_GAIN_YD or move BOT_STALL_MOVE_YD from where the window began: a walk round a corridor that winds away
@@ -1742,6 +1746,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         {
             _stopCutSinceMs = now ? now : 1;
             _stopCutPicks = 0;
+            _stopCutHoldLogged = false;
         }
         ++_stopCutPicks;
         // Item 1297: a member that dropped off a ledge into a pocket under the anchor's floor (Shadowfang Keep's hall,
@@ -1754,6 +1759,46 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         if (getMSTimeDiff(_stopCutSinceMs, now) < BOT_STOP_CUT_HOLD_MS)
             return;
         uint32 const holdMs = getMSTimeDiff(_stopCutSinceMs, now);
+        // Item 1301: no teleport where it cannot help. A follower already beside the anchor gains nothing; an anchor off the
+        // navmesh (the Den of Nalorakk tank in an unmeshed pit 12 yd under the floor, whose path from the floor above is
+        // FARFROMPOLY_END) keeps every path cut, so the teleport would drop the follower beside it and repeat every
+        // BOT_STOP_CUT_HOLD_MS. The follower holds where it stands until the anchor moves back onto the mesh (the
+        // anchor's own underworld recovery) or the cut ends; one row per hold.
+        float const anchorYd3 = std::sqrt((mx - ax) * (mx - ax) + (my - ay) * (my - ay) + (mz - az) * (mz - az));
+        char const* holdWhy = nullptr;
+        float anchorPolyYd = -1.0f;
+        if (anchorYd3 <= BOT_STOP_CUT_NEAR_YD)
+            holdWhy = "near";
+        else if (anchorPath.GetPathType() & PATHFIND_FARFROMPOLY_END)
+            holdWhy = "anchor_off_mesh";
+        else
+        {
+            BotSteer::PolyHit const atAnchor = BotSteer::NearestPoly(BotSteer::NavQuery(map, phase, ax, ay), ax, ay, az,
+                { BotSteer::UNDERWORLD_POLY_YD }, BotSteer::UNDERWORLD_POLY_YD);
+            if (atAnchor.Found)
+                anchorPolyYd = atAnchor.Dist;
+            if (!atAnchor.Found || atAnchor.Dist > BotSteer::UNDERWORLD_POLY_YD)
+                holdWhy = "anchor_off_mesh";
+        }
+        if (holdWhy)
+        {
+            if (!_stopCutHoldLogged)
+            {
+                _stopCutHoldLogged = true;
+                Group const* group = me->GetGroup();
+                BotEvent ev("Group", "follow", "unstick");
+                ev.Bot(me);
+                GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+                ev.Str("anchor", anchor->GetName()).Real("anchor_yd", anchorYd3).Str("why", "cut").Str("mode", "hold")
+                    .Str("reason", holdWhy).Bool("teleported", false).UInt("hold_picks", _stopCutPicks).UInt("hold_ms", holdMs)
+                    .Real("from_x", mx).Real("from_y", my).Real("from_z", mz)
+                    .UInt("anchor_path_type", uint32(anchorPath.GetPathType())).UInt("anchor_path_polys", anchorPath.GetPolyLength())
+                    .Real("anchor_path_end_x", anchorEnd.x).Real("anchor_path_end_y", anchorEnd.y).Real("anchor_path_end_z", anchorEnd.z)
+                    .Real("anchor_poly_yd", anchorPolyYd)
+                    .Real("anchor_x", ax).Real("anchor_y", ay).Real("anchor_z", az).Emit();
+            }
+            return;
+        }
         _stopCutSinceMs = 0;
         float const fx = mx, fy = my, fz = mz;
         bool const ok = BotSteer::TeleportToSafeSpot(me, WorldLocation(me->GetMapId(), ax, ay, az, anchor->GetOrientation()));

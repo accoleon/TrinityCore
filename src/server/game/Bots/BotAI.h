@@ -294,6 +294,9 @@ private:
     uint32 _stopCutSinceMs = 0;
     /// Item 1258: the picks the current cut hold ran (one per BOT_STOP_TEST_MS), on the teleport row.
     uint32 _stopCutPicks = 0;
+    /// Item 1301: the current cut hold already wrote its `mode=hold` row (the teleport could not help: the follower stands
+    /// within BOT_STOP_CUT_NEAR_YD of the anchor, or the anchor stands off the navmesh).
+    bool _stopCutHoldLogged = false;
     /// Item 1293: the last stop pick that found no stop saw the follower's own path to the anchor cut (the same verdict as
     /// `_stopCutSinceMs`, in or out of combat); cleared by a pick that takes a stop. Opens the nav-link ask at any anchor distance.
     bool _stopPathCut = false;
