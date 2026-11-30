@@ -404,15 +404,17 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
             DungeonEncounterEntry const* clientEncounter = bossInfo->GetDungeonEncounterForDifficulty(instance->GetDifficultyID());
             auto sendClientEncounterEnd = [&](bool success)
             {
-                if (!clientEncounter)
+                // only end an encounter the client saw start: a script may set DONE/FAIL without IN_PROGRESS
+                if (!clientEncounter || !bossInfo->EncounterStartTimeMS)
                     return;
                 WorldPackets::Instance::EncounterEnd end;
                 end.DungeonEncounterID = clientEncounter->ID;
                 end.DifficultyID = int16(instance->GetDifficultyID());
                 end.GroupSize = int32(instance->GetPlayersCountExceptGMs());
-                end.Time = bossInfo->EncounterStartTimeMS ? GameTime::GetGameTimeMS() - bossInfo->EncounterStartTimeMS : 0;
+                end.Time = GameTime::GetGameTimeMS() - bossInfo->EncounterStartTimeMS;
                 end.Success = success;
                 instance->SendToPlayers(end.Write());
+                bossInfo->EncounterStartTimeMS = 0;
             };
             switch (state)
             {
@@ -421,9 +423,9 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                     uint32 resInterval = GetCombatResurrectionChargeInterval();
                     InitializeCombatResurrections(1, resInterval);
                     SendEncounterStart(1, 9, resInterval, resInterval);
-                    bossInfo->EncounterStartTimeMS = GameTime::GetGameTimeMS();
                     if (clientEncounter)
                     {
+                        bossInfo->EncounterStartTimeMS = std::max<uint32>(GameTime::GetGameTimeMS(), 1);
                         WorldPackets::Instance::EncounterStart start;
                         start.DungeonEncounterID = clientEncounter->ID;
                         start.DifficultyID = int16(instance->GetDifficultyID());
