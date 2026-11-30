@@ -1871,6 +1871,20 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
         int nCross = 0;
         query.findStraightPath(sc, target, polys.data(), nPolys, cross.data(), nullptr, crossPolys.data(), &nCross, maxStraight,
             DT_STRAIGHTPATH_ALL_CROSSINGS);
+        // Item 1304: a crossing vertex's height is Detour's lerp between the portal's two coarse polygon vertices
+        // (appendPortals), which sags under the surface on a long portal edge whose far vertex lies lower: Den of Nalorakk's
+        // bridge deck at (4237.63, -5546.67), crossing at 59.18 under the detail surface at 61.99 (deck collision 61.60). It
+        // takes the detail surface of the polygon it enters (closestPointOnPoly: the detail mesh, its edges on the boundary)
+        // when that point keeps its (x, y) within CROSSING_DETAIL_2D_YD.
+        constexpr float CROSSING_DETAIL_2D_YD = 0.25f;
+        for (int i = 1; i < nCross; ++i)
+        {
+            float* a = &cross[i * VERTEX_SIZE];
+            float c[VERTEX_SIZE];
+            if (crossPolys[i] != INVALID_POLYREF && dtStatusSucceed(query.closestPointOnPoly(crossPolys[i], a, c, nullptr))
+                && dtVdist2DSqr(a, c) <= CROSSING_DETAIL_2D_YD * CROSSING_DETAIL_2D_YD)
+                a[1] = c[1];
+        }
         for (int i = 0; i < nCross; ++i)
         {
             float const* a = &cross[i * VERTEX_SIZE];
