@@ -264,6 +264,9 @@ public:
         float Radius = 0.0f;
     };
     UseLinkHint FollowUseLink(Player* member, Player* anchor) const;
+    /// Item 1285: drop \a bot's held nav-link approach (a Travel.navlink.approach result=released row naming \a why);
+    /// false when it held none.
+    bool DropNavApproach(Player* bot, char const* why);
 
     /// Roadmap item 869, the rotation gate `first_gather`: `bot` is a member of a
     /// run this manager drives on the run's map, the run has opened no pull yet,
@@ -1691,6 +1694,12 @@ private:
         float Px = 0.0f, Py = 0.0f, Pz = 0.0f;
         float Radius = 0.0f;
         uint32 UntilMs = 0;
+        /// Item 1285: a held `use` approach is re-checked (ReleaseHeldApproach): the far mouth, the z the approach began
+        /// at, and when it was last checked.
+        float Fx = 0.0f, Fy = 0.0f, Fz = 0.0f;
+        float StartZ = 0.0f;
+        uint32 CheckMs = 0;
+        bool Use = false;
     };
     std::map<ObjectGuid, NavApproach> _navApproach;   // bot-state: teardown BotDungeonMgr::ClearNavState
     std::map<ObjectGuid, uint32> _navApproachProbeMs;   // bot-state: teardown BotDungeonMgr::ClearNavState

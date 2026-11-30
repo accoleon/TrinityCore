@@ -480,6 +480,8 @@ namespace
     // pyre: about 600 yd round the south valley and the tunnel) is allowed 5 minutes; the wider corridor search
     // (PathGenerator::SearchLongPath, BotSteer's CappedWayReaches budget) must reach the mouth's polygon from the bot.
     constexpr uint32 BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS = 300000;
+    // Item 1285: a held `use` approach is released when the bot's z moved this far from where it began.
+    constexpr float BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD = 10.0f;
     constexpr uint32 BOT_DUNGEON_NAV_LONG_SEARCH_NODES = 8192;
     constexpr uint32 BOT_DUNGEON_NAV_LONG_SEARCH_POLYS = 2048;
     constexpr float BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS = 5.0f;
@@ -2930,6 +2932,41 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         bool const sameTarget = approachUse || (std::fabs(a.Tx - tx) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
             && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS);
         float const toMouth = bot->GetExactDist(a.Nx, a.Ny, a.Nz);
+        // Item 1285: a held `use` approach is checked again every BOT_DUNGEON_NAV_APPROACH_PROBE_MS and released when the
+        // link stopped being the way: the bot's own path now reaches the target (or stops within
+        // BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS of it), the far mouth is no nearer the target than the bot, or the bot's z
+        // moved more than BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD from where the approach began (a fall off the dream
+        // wing ledge into the hub beside its anchor kept the snow pyre's approach for 360 s).
+        if (sameTarget && a.Use && toMouth > a.Radius)
+        {
+            char const* release = nullptr;
+            if (std::fabs(bz - a.StartZ) > BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD)
+                release = "z_change";
+            else if (!a.CheckMs || getMSTimeDiff(a.CheckMs, now) >= BOT_DUNGEON_NAV_APPROACH_PROBE_MS)
+            {
+                held->second.CheckMs = now ? now : 1;
+                float const botGap = std::sqrt((bx - tx) * (bx - tx) + (by - ty) * (by - ty) + (bz - tz) * (bz - tz));
+                float const farGap = std::sqrt((a.Fx - tx) * (a.Fx - tx) + (a.Fy - ty) * (a.Fy - ty) + (a.Fz - tz) * (a.Fz - tz));
+                PathGenerator own(bot);
+                bool const built = own.CalculatePath(bx, by, bz, tx, ty, tz);
+                PathType const ownType = own.GetPathType();
+                if (built && ownType == PATHFIND_NORMAL)
+                    release = "own_path_normal";
+                else if (!(ownType & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)) && !(ownType & PATHFIND_INCOMPLETE && own.GetPolyLength() <= 1)
+                    && gap(own.GetActualEndPosition(), tx, ty, tz) <= BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS)
+                    release = "own_path_short";
+                else if (farGap >= botGap)
+                    release = "far_no_nearer";
+            }
+            if (release)
+            {
+                BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", a.LinkId)
+                    .Str("result", "released").Str("why", release).Str("reason", reason ? reason : "").Real("to_mouth", toMouth)
+                    .Real("start_z", a.StartZ).Real("target_x", tx).Real("target_y", ty).Real("target_z", tz).Emit();
+                _navApproach.erase(held);
+                return false;
+            }
+        }
         if (sameTarget && now < a.UntilMs && toMouth > a.Radius)
         {
             if (DungeonMoveNeedsIssue(bot))
@@ -3077,6 +3114,12 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.Ny = nY;
     approach.Nz = nZ;
     approach.Radius = best->Radius;
+    approach.Fx = fX;
+    approach.Fy = fY;
+    approach.Fz = fZ;
+    approach.StartZ = bz;
+    approach.CheckMs = now ? now : 1;
+    approach.Use = best->UseType != 0;
     approach.UntilMs = now + (bestLong ? BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS
         : best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
     // Item 1234: every member walks to a point of its own inside the mouth, not the mouth coordinate (the Den's pyre
@@ -7360,6 +7403,19 @@ Creature* BotDungeonMgr::FollowNextTarget(Player* member) const
     return head && head->IsAlive() && !head->IsInCombat() ? head : nullptr;
 }
 
+bool BotDungeonMgr::DropNavApproach(Player* bot, char const* why)
+{
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    auto const held = bot ? _navApproach.find(bot->GetGUID()) : _navApproach.end();
+    if (held == _navApproach.end())
+        return false;
+    BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", held->second.LinkId)
+        .Str("result", "released").Str("why", why).Real("to_mouth", bot->GetExactDist(held->second.Nx, held->second.Ny, held->second.Nz))
+        .Real("start_z", held->second.StartZ).Emit();
+    _navApproach.erase(held);
+    return true;
+}
+
 BotDungeonMgr::UseLinkHint BotDungeonMgr::FollowUseLink(Player* member, Player* anchor) const
 {
     UseLinkHint hint;
@@ -7378,6 +7434,10 @@ BotDungeonMgr::UseLinkHint BotDungeonMgr::FollowUseLink(Player* member, Player* 
     {
         hint.What = UseLinkHint::Approach;
         hint.LinkId = held->second.LinkId;
+        hint.Nx = held->second.Nx;
+        hint.Ny = held->second.Ny;
+        hint.Nz = held->second.Nz;
+        hint.Radius = held->second.Radius;
         return hint;
     }
     std::map<uint32, std::vector<NavLink>>::const_iterator const links = _navLinks.find(member->GetMapId());
