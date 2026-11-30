@@ -1006,13 +1006,14 @@ namespace
     };
 
     /// The three grid visits, centred on `centre`, with every bot-independent judgement made once. The
-    /// hostility of a trigger's caster is asked of `reference` (the first asker: a party's members are
+    /// hostility of a dynamic object's or trigger's caster is asked of `reference` (the first asker: a party's members are
     /// hostile to the same things).
     void ScanWorld(WorldObject* centre, Unit* reference, float range, SharedScan& scan)
     {
         scan.Clear();
 
-        // 1) Persistent area auras (dynamic objects): burning ground, Flamestrike, Blizzard, ...
+        // 1) Persistent area auras (dynamic objects): burning ground, Flamestrike, Blizzard, ... (only those whose caster can
+        //    attack `reference`; a friendly caster's Rain of Fire is not a hazard)
         std::vector<WorldObject*> objects;
         DynamicObjectCheck check;
         Trinity::WorldObjectListSearcher searcher(centre, objects, check);
@@ -1021,9 +1022,14 @@ namespace
         for (WorldObject* object : objects)
         {
             DynamicObject* dynObject = object->ToDynObject();
-            if (dynObject && BotHazard::IsHarmfulGroundSpell(dynObject->GetSpellInfo()))
-                scan.Objects.push_back({ dynObject, std::max(dynObject->GetRadius(), BotHazard::MIN_RADIUS), false, 0.0f, 0.0f,
-                    dynObject->GetSpellId() });
+            if (!dynObject || !BotHazard::IsHarmfulGroundSpell(dynObject->GetSpellInfo()))
+                continue;
+            // a party warlock's Rain of Fire damages its caster's enemies only: not a ground hazard for `reference`
+            // (a casterless dynamic object stays a hazard, as for static triggers)
+            if (Unit* const caster = dynObject->GetCaster(); caster && !caster->IsValidAttackTarget(reference, dynObject->GetSpellInfo()))
+                continue;
+            scan.Objects.push_back({ dynObject, std::max(dynObject->GetRadius(), BotHazard::MIN_RADIUS), false, 0.0f, 0.0f,
+                dynObject->GetSpellId() });
         }
 
         // 2) Area triggers: the modern ground effect (Consecration, Leymor's Ley-Line Sprouts, ...), created
