@@ -753,6 +753,8 @@ private:
         uint32 NotBeforeMs = 0;
     };
     std::vector<PendingBotDelete> _pendingDeletes;
+    /// Item 1286: the queued step logouts of bots a Dungeon Finder wait holds, run by `Update` once the hold drops.
+    std::vector<std::pair<ObjectGuid, char const*>> _heldLogouts;   // bot-state: kept world-thread a held bot's deferred step logout; an entry for a bot no longer logged in is dropped by Update
     mutable std::mutex _gmLoginHoldMutex;
     // bot-state: teardown BotMgr::StopBot
     std::set<ObjectGuid> _gmLoginHold;  // guarded by _gmLoginHoldMutex
