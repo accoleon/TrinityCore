@@ -74,13 +74,13 @@ class dtNavMeshQuery;
  * `RecoverUnderworld` puts it on that nearest poly (method `nearest_poly`), else the graveyard / homebind; the row's
  * `kind` is `above` (`under` for the under-the-world case).
  *
- * Below the floor: a bot standing on a floor the navmesh does not cover (an unmeshed pit it fell into) with the nearest
- * poly more than UNDERWORLD_ABOVE_YD above it - off the navmesh (no poly within UNDERWORLD_POLY_YD), a floor within
- * UNDERWORLD_FLOOR_YD under its feet, not under the world and not above the navmesh. Every walk from there is
- * FARFROMPOLY_START and the floor exit finds no walk up. Only the `travel` trigger recovers it (after the floor exit is
- * refused and the blocked runs pile up at one spot), never `login`, so a bot that can walk out never gets it;
- * `RecoverUnderworld` puts it on that nearest poly (method `nearest_poly`), else the graveyard / homebind; the row's
- * `kind` is `below`.
+ * Below the floor: a bot standing on a floor the navmesh does not cover (an unmeshed pit it fell into) with the closest
+ * poly in 3D (the smallest distance over the probe's boxes, not the first box's hit: under a pit a deeper floor lies
+ * within the 3 yd box) more than UNDERWORLD_BELOW_YD above it - off the navmesh (no poly within UNDERWORLD_POLY_YD), a
+ * floor within UNDERWORLD_FLOOR_YD under its feet, not under the world. Every walk from there is FARFROMPOLY_START and the
+ * floor exit finds no walk up. Only the `travel` trigger recovers it (after the floor exit is refused and the blocked
+ * runs pile up at one spot), never `login`, so a bot that can walk out never gets it; there it takes precedence over
+ * `above`. `RecoverUnderworld` puts it on that closest poly (method `nearest_poly`); the row's `kind` is `below`.
  */
 namespace BotSteer
 {
@@ -228,6 +228,7 @@ namespace BotSteer
     constexpr uint32 UNDERWORLD_BLOCKED_RUNS = 3;       // consecutive Travel.steer.blocked before the probe
     constexpr float UNDERWORLD_INSTANCE_POLY_YD = 100.0f; // item 1219: an instance's widened nearest-floor search
     constexpr float UNDERWORLD_ABOVE_YD = 10.0f;        // item 1086: the nearest poly this far below an off-mesh bot is "above"
+    constexpr float UNDERWORLD_BELOW_YD = 3.0f;         // item 1301: the closest poly this far above an off-mesh bot on a floor is "below"
 
     /// The nearest navmesh poly to (x, y, z): the first growing horizontal box in `boxes` (vertical extent
     /// `vert`) with one. `Dist` is the 3D distance to its closest point.
@@ -279,12 +280,13 @@ namespace BotSteer
         bool Checked = false;       // the tests ran (terrain and a navmesh query)
         bool Under = false;         // all tests hold
         bool Above = false;         // item 1086: off the navmesh, the nearest poly more than UNDERWORLD_ABOVE_YD below
-        bool Below = false;         // off the navmesh on a floor, the nearest poly more than UNDERWORLD_ABOVE_YD above (travel trigger only)
+        bool Below = false;         // item 1301: off the navmesh on a floor, the closest poly more than UNDERWORLD_BELOW_YD above (travel trigger only)
         char const* Skip = "";      // why not checked: dead, flying, swimming, transport, not_in_world, no_navmesh, no_map
         float FloorBelow = -200000.0f;  // Map::GetHeight from z + 2 (vmap), INVALID_HEIGHT when none
         float GroundZ = -200000.0f;     // the top-down ground at (x, y) (terrain + vmap from MAX_HEIGHT)
         float NearPolyDist = -1.0f;     // nearest poly within UNDERWORLD_POLY_YD, -1 none
         PolyHit Nearest;                // nearest poly, growing box 3/10/25/50 yd (50 yd vertical)
+        PolyHit Closest;                // item 1301: the closest poly in 3D over the same boxes (the smallest distance, not the first box's hit)
     };
 
     /// The detector for an online bot.
