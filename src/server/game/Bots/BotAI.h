@@ -41,6 +41,9 @@ class SpellInfo;
 class Unit;
 class WorldObject;
 struct BotRotationState;
+struct BotTravelState;
+struct BotGearState;
+struct BotSpecState;
 
 /// Item 1058: the bot code path a cast was started from, tagged by a `BotCastSiteScope` around
 /// each layer's update, so a facing refusal (`BotAI::NoteFacingRefusal`) names its site.
@@ -137,6 +140,12 @@ public:
     /// Only the map-update thread that ticks this bot touches it, so it needs no lock; see
     /// `BotRotationState` for the one field a foreign path writes.
     BotRotationState& RotationState() { return *_rotationState; }
+    /// Roadmap item 1216: this bot's travel, gear and spec bookkeeping (`BotTravelMgr`'s, `BotGearMgr`'s and
+    /// `BotSpecMgr`'s former per-bot maps). Only the map-update thread that ticks this bot touches them, so they
+    /// need no lock.
+    BotTravelState& TravelState() { return *_travelState; }
+    BotGearState& GearState() { return *_gearState; }
+    BotSpecState& SpecState() { return *_specState; }
 
     /// Roadmap item 152: the posture a bot fights in, which its party role
     /// decides - the tank is in melee range of the enemy, a member whose
@@ -259,6 +268,9 @@ public:
 private:
     std::unique_ptr<BotFightMgr::Fight> _fight;
     std::unique_ptr<BotRotationState> _rotationState;
+    std::unique_ptr<BotTravelState> _travelState;
+    std::unique_ptr<BotGearState> _gearState;
+    std::unique_ptr<BotSpecState> _specState;
 
     struct ClaimedSpot
     {

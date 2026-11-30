@@ -573,7 +573,9 @@ namespace
     }
 }
 
-BotAI::BotAI(Player* player) : PlayerAI(player), _rotationState(std::make_unique<BotRotationState>())
+BotAI::BotAI(Player* player) : PlayerAI(player), _rotationState(std::make_unique<BotRotationState>()),
+    _travelState(std::make_unique<BotTravelState>()), _gearState(std::make_unique<BotGearState>()),
+    _specState(std::make_unique<BotSpecState>())
 {
 }
 

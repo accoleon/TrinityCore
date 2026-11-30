@@ -16,6 +16,7 @@
  */
 
 #include "BotSpecMgr.h"
+#include "BotAI.h"
 #include "BotMgr.h"
 #include "BotEventLog.h"
 #include "BotRotationMgr.h"
@@ -26,6 +27,7 @@
 #include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 #include "SharedDefines.h"
 #include "StringFormat.h"
@@ -713,8 +715,7 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     uint32 const now = getMSTime();
     {
-        std::lock_guard<std::mutex> guard(_lock);
-        uint32& nextCheck = _nextCheckMs[bot->GetGUID()];
+        uint32& nextCheck = StateFor(bot).NextCheckMs;
         if (now < nextCheck)
             return;
         nextCheck = now + SPEC_CHECK_INTERVAL_MS;
@@ -780,8 +781,14 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
 void BotSpecMgr::StopBot(ObjectGuid guid)
 {
+    // Item 1216: the decision cadence lives on the bot's `BotAI` and dies with it on logout; a bot stopped while it is
+    // still in the world is reset here, which is what erasing its entry from the per-bot map did. Called on the world
+    // thread (`BotMgr` logout), outside the map update, so touching this bot's state is not a race with its tick.
+    if (Player* const player = ObjectAccessor::FindConnectedPlayer(guid))
+        if (BotSpecState* const state = FindState(player))
+            state->Reset();
+
     std::lock_guard<std::mutex> guard(_lock);
-    _nextCheckMs.erase(guid);
     // Item 1209: a PlayerChoice pick not yet held ends with the session.
     _choicePicks.erase(guid);
 }
@@ -790,7 +797,28 @@ std::size_t BotSpecMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
 {
     std::lock_guard<std::mutex> guard(_lock);
     kept = _bots.count(guid);
-    return _nextCheckMs.count(guid) + _choicePicks.count(guid);
+    return _choicePicks.count(guid);
+}
+
+BotSpecState* BotSpecMgr::FindState(Player const* bot)
+{
+    if (!bot)
+        return nullptr;
+
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    return ai ? &ai->SpecState() : nullptr;
+}
+
+BotSpecState& BotSpecMgr::StateFor(Player const* bot)
+{
+    if (BotSpecState* const state = FindState(bot))
+        return *state;
+
+    // The one caller is the bot's own tick (`BotAI::UpdateAI` -> `UpdateBot`); a caller without a `BotAI` gets a
+    // state that remembers nothing, i.e. the answers of a bot that has just logged in.
+    thread_local BotSpecState scratch;
+    scratch.Reset();
+    return scratch;
 }
 
 Optional<uint32> BotSpecMgr::SetSpec(Player* bot, uint32 specId, std::string& error)
