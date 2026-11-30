@@ -741,7 +741,7 @@ namespace BotQuestDetail
 namespace
 {
     // A COMPLETE turn-in that failed MAX_TURNIN_TRIES times, by cause (checked in this order):
-    char const* const PROBLEM_TURNIN_NOT_SPAWNED = "turnin_ender_not_spawned"; // no spawn of any ender entry
+    char const* const PROBLEM_TURNIN_NOT_SPAWNED = "turnin_ender_not_spawned"; // no spawn of any ender entry and none found within 150 yd
     char const* const PROBLEM_TURNIN_PHASE = "turnin_ender_phase";       // spawn near the bot, invisible to it (phasing)
     char const* const PROBLEM_TURNIN_DEAD = "turnin_ender_dead";         // ender found but dead
     char const* const PROBLEM_TURNIN_AWAY = "turnin_ender_away";         // alive, visible, out of interact range (patrol / wrong coords)
@@ -788,13 +788,13 @@ namespace
             if (std::find(objects.begin(), objects.end(), d.id) != objects.end())
                 consider(d, true);
 
-        if (!spawns)
-            return PROBLEM_TURNIN_NOT_SPAWNED;
-
-        detail += "; " + std::to_string(spawns) + " spawn(s)";
-        if (nearest >= 0.f)
-            detail += ", nearest entry " + std::to_string(nearestEntry) + " spawn " + std::to_string(nearestSpawn)
-                + " " + std::to_string(uint32(nearest)) + " yd, spawn phaseId " + std::to_string(nearestPhaseId);
+        if (spawns)
+        {
+            detail += "; " + std::to_string(spawns) + " spawn(s)";
+            if (nearest >= 0.f)
+                detail += ", nearest entry " + std::to_string(nearestEntry) + " spawn " + std::to_string(nearestSpawn)
+                    + " " + std::to_string(uint32(nearest)) + " yd, spawn phaseId " + std::to_string(nearestPhaseId);
+        }
 
         for (uint32 entry : creatures)
         {
@@ -822,6 +822,10 @@ namespace
                 + std::to_string(uint32(bot->GetExactDist(go))) + " yd";
             return bot->GetExactDist(go) > 10.f ? PROBLEM_TURNIN_AWAY : PROBLEM_TURNIN_REJECTED;
         }
+
+        // A summon-only ender has no spawn row: only a live find above counts for it.
+        if (!spawns)
+            return PROBLEM_TURNIN_NOT_SPAWNED;
 
         // A killed ender that has despawned has a pending respawn timer: dead, not phased out.
         if (nearest >= 0.f && nearest <= 150.f && nearestSpawn)
