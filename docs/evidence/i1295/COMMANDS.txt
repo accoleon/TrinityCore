@@ -1,0 +1,24 @@
+# Item 1295 - commands, from the repo root, in order. Slice slice-i1295 (branch slice/slice-i1295), from bots de58f0aaf8.
+./stack.sh new slice-i1295 --bots 25 --no-wait
+# code 40e3fba9c2 (spell_warlock Demonic Core grants, Power Siphon, world migration 2026_11_30_02_world_warlock_demonic_core.sql)
+./dev-loop.sh --stack slice-i1295 ; ./dev-loop.sh --stack slice-i1295 --force          # ./stack.sh rev: runs 40e3fba9c23e
+# rotation ea7075c0a9: bot_rotations_dsl copied to stacks/active/slice-i1295/dsl/, native/266_demonology.dsl edited (= 266_demonology.dsl here)
+python3 tools/rotation-dsl/compile_dsl.py --dir stacks/active/slice-i1295/dsl/bot_rotations_dsl --out stacks/active/slice-i1295/dsl/rot.sql --write
+#   266 section -> sql/updates/characters/master/2026_11_30_02_characters_bot_rotation_demonology.sql (= i1295_rotation.sql)
+# slice worldserver.conf: + Logger.spells.warlock=2,Server (the Demonic Core roll line)
+# slice bots.conf: Bot.AutoLogin.Min 25->0, Bot.Dungeon.DungeonId 0->8, Bot.Dungeon.PartiesPerDungeon 1->5, Bot.Dungeon.QueueWithoutPlayer 0 staging, 1 for the run
+tools/observe/observe slice-i1295 console "bots create random 1 <class>"    # x5 in order warrior 1, priest 5, warlock 9 x3 (Gavinrad..Devon, guids 93-117)
+tools/observe/observe slice-i1295 console "character level <name> 18"       # x25 (`levelup` is not a console command)
+tools/observe/observe slice-i1295 console "bots chromietime <name> cata"    # x25
+tools/observe/observe slice-i1295 console "bots goal <name> none"           # x25
+tools/observe/observe slice-i1295 console "reload config"
+./stack.sh party slice-i1295 Gavinrad,Aiden,Edward,Tanner,Aedelas,Aimery,Tavish,Thibault,Theodore,Clark,Thoras,Davin,Taelan,Fordred,Nathan,Maddox,Peril,Filmore,Kalvin,Bruce,Garth,Quin,Wymon,Dallin,Devon --timeout 300
+tools/observe/observe slice-i1295 console "bots spec <name> affliction|demonology|destruction"   # guid 93+5p: +2 / +3 / +4
+tools/observe/observe slice-i1295 console "bots spec <name> protection"     # the warriors; "holy" for the priests
+tools/observe/observe slice-i1295 console "bots knows <demonology bot> 267102"   # = 1 for Tanner, Theodore, Fordred, Kalvin, Dallin (also 426115, 264178; 264130, 196277, 265187 = 0)
+# QueueWithoutPlayer 1, then a clean restart (applies the characters migration): t0 1796065462731
+./dev-loop.sh --stack slice-i1295 --sql
+tools/observe/observe slice-i1295 check --since-boot docs/evidence/i1295/setup.check
+# window t0 1796065462731 .. t1 1796066662731 (20 min)
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1295/logs/worldserver/bots-events.sqlite <window> 1796065462731
+sh docs/evidence/i1295/analysis.sh <window> 1796065462731 1796066662731 <Server.log>     # table.txt

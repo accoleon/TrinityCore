@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_30_02_characters_bot_rotation_demonology.sql'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_30_02_world_warlock_demonic_core.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=264130 AND ScriptName='spell_warl_power_siphon'" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=264173 AND AttributesMask=24" == 1
+db "SELECT LOCATE('aura_stacks(264173)', rotation) > 0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=266" == 1
+log "Applying update \"2026_11_30_02_characters_bot_rotation_demonology.sql\"" >= 1
