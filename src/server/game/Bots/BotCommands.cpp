@@ -3597,7 +3597,8 @@ public:
             // Item 827: the under-the-world detector's verdict on the same spot.
             BotSteer::UnderworldProbe const probe = BotSteer::ProbeUnderworld(bot);
             handler->PSendSysMessage("  underworld: %s (floor below %.2f, top-down ground %.2f, poly within %.0f yd %s)",
-                !probe.Checked ? (std::string("not checked: ") + probe.Skip).c_str() : probe.Under ? "yes" : probe.Above ? "above (off the navmesh over its floor)" : "no",
+                !probe.Checked ? (std::string("not checked: ") + probe.Skip).c_str() : probe.Under ? "yes" : probe.Above ? "above (off the navmesh over its floor)"
+                    : probe.Below ? "below (off the navmesh on a floor under it; travel trigger)" : "no",
                 probe.FloorBelow, probe.GroundZ, BotSteer::UNDERWORLD_POLY_YD,
                 probe.NearPolyDist >= 0.0f ? Trinity::StringFormat("{:.1f} yd", probe.NearPolyDist).c_str() : "none");
         }
