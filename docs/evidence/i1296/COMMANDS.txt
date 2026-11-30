@@ -4,3 +4,4 @@
 # bots create random 1 {1,5,9,8,4} x5; character level 18; bots chromietime cata; bots goal none; bots resume (Regis..Vale)
 ./stack.sh party slice-i1296 Regis,Jacob,...,Vale --no-wait ; ./dev-loop.sh --stack slice-i1296 --sql   # run_id 3
 python3 -I docs/evidence/i1292/sightpull.py <window> 1796066606990 ; python3 -I docs/evidence/i1256/baron.py <window> 1796066606990
+# run 2 (515d297280): fresh bots Clark..Ander (guids 118-142), same staging; ./dev-loop.sh --stack slice-i1296 --sql -> run_id 6

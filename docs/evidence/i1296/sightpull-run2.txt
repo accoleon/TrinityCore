@@ -1,0 +1,167 @@
+== Party-0-000000000006 tank Clark (118) members Clark(118),Nelson(123),Silas(128),Warin(129),Yani(130)
+  sight_pull    47.4s started  spawn 370933 point (-208.4,2119.8) walk 13.8 stop_boss_yd -1.0 boss_yd -1.0 victim Clark tested 21
+  sight_pull    48.9s arrived  spawn 370933 why  elapsed_ms 1560 nearest_yd 25.5 margin 0.0 victim Clark
+  sight_pull    95.8s started  spawn 370929 point (-201.1,2146.6) walk 6.6 stop_boss_yd -1.0 boss_yd -1.0 victim Clark tested 1
+  sight_pull    97.1s arrived  spawn 370929 why  elapsed_ms 1317 nearest_yd 26.9 margin 0.6 victim Clark
+  sight_pull   369.8s started  spawn 370984 point (-235.9,2167.1) walk 12.1 stop_boss_yd -1.0 boss_yd -1.0 victim Clark tested 1
+  sight_pull   373.2s arrived  spawn 370984 why  elapsed_ms 3427 nearest_yd 51.4 margin 24.9 victim Clark
+  sight_pull   390.8s started  spawn 371001 point (-234.4,2185.3) walk 16.0 stop_boss_yd -1.0 boss_yd -1.0 victim Clark tested 3
+  sight_pull   394.9s released spawn 371001 why target_dead elapsed_ms 4176 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull   448.1s released spawn 371042 why no_point elapsed_ms None nearest_yd 11.2 margin 0.0 victim Clark
+  sight_pull   459.3s released spawn 371071 why no_point elapsed_ms None nearest_yd 21.2 margin 0.0 victim Silas
+  sight_pull   563.5s started  spawn 371144 point (-203.9,2255.1) walk 6.0 stop_boss_yd -1.0 boss_yd -1.0 victim Clark tested 2
+  sight_pull   569.0s released spawn 371144 why target_dead elapsed_ms 5487 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull   569.0s released spawn 371141 why no_point elapsed_ms None nearest_yd 1.9 margin 0.0 victim Clark
+  sight_pull   783.6s started  spawn 371156 point (-289.3,2298.8) walk 18.4 stop_boss_yd -1.0 boss_yd -1.0 victim Clark tested 6
+  sight_pull   784.5s released spawn 371156 why target_changed elapsed_ms 853 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull   784.6s started  spawn 371158 point (-287.9,2301.5) walk 6.4 stop_boss_yd -1.0 boss_yd -1.0 victim Nelson tested 1
+  sight_pull   784.6s moving   spawn 371158 why taunt_reach waited_ms 0 victim Nelson
+  sight_pull   788.5s arrived  spawn 371158 why  elapsed_ms 3845 nearest_yd 46.9 margin 21.4 victim Clark
+  sight_pull   835.2s started  spawn 371125 point (-256.9,2270.4) walk 6.1 stop_boss_yd -1.0 boss_yd -1.0 victim Clark tested 1
+  sight_pull   835.5s arrived  spawn 371125 why  elapsed_ms 351 nearest_yd 48.1 margin 22.2 victim Clark
+  sight_pull   864.7s released spawn 371085 why no_point elapsed_ms None nearest_yd 3.0 margin 0.0 victim Clark
+  sight_pull   886.7s started  spawn 371038 point (-256.5,2269.6) walk 15.3 stop_boss_yd -1.0 boss_yd -1.0 victim Clark tested 3
+  sight_pull   888.3s arrived  spawn 371038 why  elapsed_ms 1627 nearest_yd 49.3 margin 23.8 victim Clark
+  sight_pull  1124.7s started  spawn 370961 point (-232.8,2113.4) walk 18.4 stop_boss_yd -1.0 boss_yd -1.0 victim Clark tested 1
+  sight_pull  1125.1s arrived  spawn 370961 why  elapsed_ms 440 nearest_yd 34.1 margin 8.3 victim Clark
+  tank taunts on Attendants (cast_verified 355): 2 598.6s@28.0yd 785.0s@16.3yd
+  tank gap_closer refusals: rows 10 refused 499
+  boss-case Attendant spawn 371144: first row 563.5s, killed 567.7s
+  boss-case Attendant spawn 371142: first row 601.3s, killed 612.7s
+  boss-case Attendant spawn 371140: first row 601.9s, killed 605.3s
+  boss-case Attendant spawn 371156: first row 783.6s, killed 798.7s
+  boss-case Attendant spawn 371158: first row 784.6s, killed 801.4s
+  wipes (detected): 0
+== Party-0-000000000007 tank Manos (119) members Manos(119),Mitchell(124),Jonah(131),Malak(132),Rex(133)
+  sight_pull    29.5s started  spawn 370950 point (-200.1,2107.3) walk 6.8 stop_boss_yd -1.0 boss_yd -1.0 victim Manos tested 1
+  sight_pull    35.1s released spawn 370950 why target_changed elapsed_ms 5617 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull    35.1s started  spawn 370923 point (-206.5,2105.3) walk 14.3 stop_boss_yd -1.0 boss_yd -1.0 victim Rex tested 1
+  sight_pull    36.1s moving   spawn 370923 why turned waited_ms 1007 victim Manos
+  sight_pull    36.1s arrived  spawn 370923 why  elapsed_ms 1077 nearest_yd 25.8 margin 0.0 victim Manos
+  sight_pull    49.5s released spawn 370934 why no_point elapsed_ms None nearest_yd 10.6 margin 0.0 victim Manos
+  sight_pull    63.3s released spawn 370932 why no_point elapsed_ms None nearest_yd 9.1 margin 0.0 victim Manos
+  sight_pull    85.8s released spawn 370930 why no_point elapsed_ms None nearest_yd 5.8 margin 0.0 victim Manos
+  sight_pull    89.1s started  spawn 370931 point (-196.0,2149.3) walk 6.1 stop_boss_yd -1.0 boss_yd -1.0 victim Malak tested 1
+  sight_pull    89.1s moving   spawn 370931 why taunt_reach waited_ms 0 victim Malak
+  sight_pull    90.3s arrived  spawn 370931 why  elapsed_ms 1158 nearest_yd 25.9 margin 0.1 victim Manos
+  sight_pull   122.1s released spawn 370926 why no_point elapsed_ms None nearest_yd 14.4 margin 0.0 victim Manos
+  sight_pull   125.2s started  spawn 370925 point (-202.2,2146.5) walk 7.0 stop_boss_yd -1.0 boss_yd -1.0 victim Manos tested 1
+  sight_pull   129.6s arrived  spawn 370925 why  elapsed_ms 4398 nearest_yd 28.3 margin 1.8 victim Malak
+  sight_pull   349.1s started  spawn 370984 point (-242.9,2165.1) walk 8.2 stop_boss_yd -1.0 boss_yd -1.0 victim Manos tested 1
+  sight_pull   349.2s arrived  spawn 370984 why  elapsed_ms 141 nearest_yd -1.0 margin 0.0 victim Manos
+  sight_pull   374.4s started  spawn 371001 point (-236.4,2154.4) walk 21.4 stop_boss_yd -1.0 boss_yd -1.0 victim Manos tested 6
+  sight_pull   375.7s arrived  spawn 371001 why  elapsed_ms 1339 nearest_yd -1.0 margin 0.0 victim Manos
+  sight_pull   387.2s released spawn 371004 why no_point elapsed_ms None nearest_yd 22.8 margin 0.0 victim Manos
+  sight_pull   461.3s started  spawn 371042 point (-215.4,2183.6) walk 9.4 stop_boss_yd -1.0 boss_yd -1.0 victim Manos tested 3
+  sight_pull   462.4s arrived  spawn 371042 why  elapsed_ms 1118 nearest_yd 24.8 margin 0.0 victim Manos
+  sight_pull   489.2s started  spawn 371076 point (-187.7,2226.1) walk 9.3 stop_boss_yd -1.0 boss_yd -1.0 victim Malak tested 3
+  sight_pull   489.4s arrived  spawn 371076 why  elapsed_ms 189 nearest_yd 42.8 margin 17.3 victim Malak
+  sight_pull   593.4s started  spawn 371144 point (-213.9,2262.0) walk 14.5 stop_boss_yd -1.0 boss_yd -1.0 victim Manos tested 9
+  sight_pull   593.8s arrived  spawn 371144 why  elapsed_ms 475 nearest_yd 25.6 margin 0.1 victim Manos
+  sight_pull   872.3s started  spawn 371128 point (-256.8,2270.5) walk 6.2 stop_boss_yd -1.0 boss_yd -1.0 victim Manos tested 1
+  sight_pull   872.8s arrived  spawn 371128 why  elapsed_ms 441 nearest_yd 48.6 margin 23.1 victim Manos
+  sight_pull   912.9s released spawn 371085 why no_point elapsed_ms None nearest_yd 3.0 margin 0.0 victim Manos
+  tank taunts on Attendants (cast_verified 355): 1 621.9s@19.1yd
+  tank gap_closer refusals: rows 8 refused 1903
+  boss-case Attendant spawn 371144: first row 593.4s, killed 603.7s
+  boss-case Attendant spawn 371142: first row 620.2s, killed 632.8s
+  wipes (detected): 0
+== Party-0-000000000008 tank Gage (120) members Gage(120),Franklin(125),Doril(134),Sten(135),Jairund(136)
+  sight_pull    30.5s released spawn 370923 why no_point elapsed_ms None nearest_yd 6.2 margin 0.0 victim Gage
+  sight_pull    31.3s started  spawn 370923 point (-207.0,2102.6) walk 13.2 stop_boss_yd -1.0 boss_yd -1.0 victim Gage tested 5
+  sight_pull    32.0s arrived  spawn 370923 why  elapsed_ms 764 nearest_yd 36.6 margin 10.8 victim Gage
+  sight_pull    49.6s released spawn 370921 why no_point elapsed_ms None nearest_yd 6.5 margin 0.0 victim Gage
+  sight_pull   103.7s released spawn 370930 why no_point elapsed_ms None nearest_yd 18.7 margin 0.0 victim Gage
+  sight_pull   107.9s started  spawn 370955 point (-197.2,2143.9) walk 12.0 stop_boss_yd -1.0 boss_yd -1.0 victim Sten tested 1
+  sight_pull   108.9s moving   spawn 370955 why turned waited_ms 998 victim Gage
+  sight_pull   109.4s released spawn 370955 why target_changed elapsed_ms 1509 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull   109.4s started  spawn 370929 point (-196.3,2135.7) walk 23.0 stop_boss_yd -1.0 boss_yd -1.0 victim Sten tested 16
+  sight_pull   109.4s moving   spawn 370929 why taunt_reach waited_ms 0 victim Sten
+  sight_pull   111.9s released spawn 370929 why target_changed elapsed_ms 2494 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull   111.9s started  spawn 370931 point (-194.4,2130.4) walk 6.0 stop_boss_yd -1.0 boss_yd -1.0 victim Doril tested 7
+  sight_pull   111.9s moving   spawn 370931 why taunt_reach waited_ms 0 victim Doril
+  sight_pull   113.7s arrived  spawn 370931 why  elapsed_ms 1806 nearest_yd 26.1 margin 0.0 victim Franklin
+  sight_pull   399.2s started  spawn 371041 point (-198.7,2166.8) walk 18.0 stop_boss_yd -1.0 boss_yd -1.0 victim Gage tested 10
+  sight_pull   400.0s arrived  spawn 371041 why  elapsed_ms 867 nearest_yd 26.5 margin 0.0 victim Franklin
+  sight_pull   459.0s started  spawn 371042 point (-214.0,2188.4) walk 19.0 stop_boss_yd -1.0 boss_yd -1.0 victim Gage tested 1
+  sight_pull   460.4s arrived  spawn 371042 why  elapsed_ms 1460 nearest_yd 26.0 margin 0.1 victim Gage
+  sight_pull   487.9s released spawn 371072 why no_point elapsed_ms None nearest_yd 17.1 margin 0.0 victim Gage
+  sight_pull   806.2s started  spawn 371158 point (-291.4,2300.3) walk 6.4 stop_boss_yd -1.0 boss_yd -1.0 victim Gage tested 3
+  sight_pull   816.8s released spawn 371158 why target_dead elapsed_ms 10597 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull   855.5s started  spawn 371125 point (-256.8,2270.6) walk 6.2 stop_boss_yd -1.0 boss_yd -1.0 victim Franklin tested 1
+  sight_pull   855.9s moving   spawn 371125 why turned waited_ms 422 victim Gage
+  sight_pull   856.4s arrived  spawn 371125 why  elapsed_ms 936 nearest_yd 48.4 margin 22.9 victim Gage
+  sight_pull   884.7s released spawn 371085 why no_point elapsed_ms None nearest_yd 3.0 margin 0.0 victim Gage
+  sight_pull   903.3s started  spawn 371038 point (-256.9,2269.6) walk 9.3 stop_boss_yd -1.0 boss_yd -1.0 victim Gage tested 2
+  sight_pull   905.2s arrived  spawn 371038 why  elapsed_ms 1955 nearest_yd 49.3 margin 23.8 victim Gage
+  tank taunts on Attendants (cast_verified 355): 0 
+  tank gap_closer refusals: rows 8 refused 529
+  boss-case Attendant spawn 371142: first row 603.6s, killed 622.9s
+  boss-case Attendant spawn 371140: first row 606.0s, killed 616.7s
+  boss-case Attendant spawn 371158: first row 806.2s, killed 816.8s
+  wipes (detected): 0
+== Party-0-000000000009 tank Alonso (121) members Alonso(121),Isaac(126),Austen(137),Duncan(138),Tenn(139)
+  sight_pull    26.2s released spawn 370952 why no_point elapsed_ms None nearest_yd 14.8 margin 0.0 victim Alonso
+  sight_pull    27.5s started  spawn 370952 point (-210.6,2106.4) walk 20.0 stop_boss_yd -1.0 boss_yd -1.0 victim Alonso tested 1
+  sight_pull    28.3s arrived  spawn 370952 why  elapsed_ms 841 nearest_yd 32.0 margin 6.2 victim Alonso
+  sight_pull    73.7s started  spawn 370932 point (-211.6,2123.1) walk 26.3 stop_boss_yd -1.0 boss_yd -1.0 victim Tenn tested 15
+  sight_pull    73.8s arrived  spawn 370932 why  elapsed_ms 32 nearest_yd 26.6 margin 0.0 victim Tenn
+  sight_pull    92.7s started  spawn 370955 point (-209.3,2122.1) walk 52.9 stop_boss_yd -1.0 boss_yd -1.0 victim Alonso tested 22
+  sight_pull    97.7s started  spawn 370930 point (-194.5,2138.1) walk 22.7 stop_boss_yd -1.0 boss_yd -1.0 victim Alonso tested 6
+  sight_pull    98.5s arrived  spawn 370930 why  elapsed_ms 802 nearest_yd 30.7 margin 4.9 victim Alonso
+  sight_pull   108.7s released spawn 370928 why no_point elapsed_ms None nearest_yd 15.7 margin 0.0 victim Alonso
+  sight_pull   282.8s started  spawn 370997 point (-242.7,2165.5) walk 8.3 stop_boss_yd -1.0 boss_yd -1.0 victim Alonso tested 2
+  sight_pull   282.8s arrived  spawn 370997 why  elapsed_ms 80 nearest_yd -1.0 margin 0.0 victim Alonso
+  sight_pull   298.0s started  spawn 371004 point (-234.6,2146.9) walk 28.1 stop_boss_yd -1.0 boss_yd -1.0 victim Alonso tested 9
+  sight_pull   298.8s arrived  spawn 371004 why  elapsed_ms 761 nearest_yd -1.0 margin 0.0 victim Alonso
+  sight_pull   339.7s released spawn 371041 why no_point elapsed_ms None nearest_yd 11.8 margin 0.0 victim Alonso
+  sight_pull   371.4s started  spawn 371042 point (-215.8,2186.7) walk 12.6 stop_boss_yd -1.0 boss_yd -1.0 victim Alonso tested 3
+  sight_pull   372.9s arrived  spawn 371042 why  elapsed_ms 1509 nearest_yd 27.3 margin 0.1 victim Alonso
+  sight_pull   402.5s released spawn 371066 why no_point elapsed_ms None nearest_yd 2.4 margin 0.0 victim Alonso
+  sight_pull   741.6s started  spawn 371156 point (-286.5,2302.6) walk 6.6 stop_boss_yd -1.0 boss_yd -1.0 victim Isaac tested 1
+  sight_pull   741.6s moving   spawn 371156 why taunt_reach waited_ms 0 victim Isaac
+  sight_pull   742.3s arrived  spawn 371156 why  elapsed_ms 793 nearest_yd 37.9 margin 12.0 victim Isaac
+  sight_pull   754.7s started  spawn 371159 point (-289.3,2296.5) walk 19.9 stop_boss_yd -1.0 boss_yd -1.0 victim Alonso tested 1
+  sight_pull   755.1s arrived  spawn 371159 why  elapsed_ms 443 nearest_yd 27.6 margin 1.8 victim Alonso
+  sight_pull   796.3s started  spawn 371126 point (-256.7,2270.7) walk 6.3 stop_boss_yd -1.0 boss_yd -1.0 victim Isaac tested 1
+  sight_pull   796.7s arrived  spawn 371126 why  elapsed_ms 412 nearest_yd 48.6 margin 23.1 victim Isaac
+  sight_pull   820.7s started  spawn 371085 point (-259.9,2263.1) walk 17.4 stop_boss_yd -1.0 boss_yd -1.0 victim Alonso tested 5
+  sight_pull   823.4s arrived  spawn 371085 why  elapsed_ms 2728 nearest_yd 27.1 margin 0.0 victim Alonso
+  sight_pull  1177.9s started  spawn 371054 point (-111.5,2173.6) walk 6.6 stop_boss_yd -1.0 boss_yd -1.0 victim Alonso tested 1
+  tank taunts on Attendants (cast_verified 355): 1 503.0s@13.4yd
+  tank gap_closer refusals: rows 5 refused 437
+  boss-case Attendant spawn 371142: first row 508.6s, killed 518.0s
+  boss-case Attendant spawn 371144: first row 533.4s, killed 539.5s
+  boss-case Attendant spawn 371156: first row 741.6s, killed 754.6s
+  wipes (detected): 0
+== Party-0-00000000000A tank Anselm (122) members Anselm(122),Halian(127),Dyrius(140),Keion(141),Ander(142)
+  sight_pull    15.9s started  spawn 370952 point (-209.7,2105.6) walk 18.8 stop_boss_yd -1.0 boss_yd -1.0 victim Anselm tested 2
+  sight_pull    16.8s arrived  spawn 370952 why  elapsed_ms 894 nearest_yd 36.1 margin 10.3 victim Anselm
+  sight_pull    54.1s released spawn 370932 why no_point elapsed_ms None nearest_yd 9.5 margin 0.0 victim Anselm
+  sight_pull    69.6s released spawn 370955 why no_point elapsed_ms None nearest_yd 37.3 margin 0.0 victim Anselm
+  sight_pull    75.6s started  spawn 370930 point (-204.1,2141.9) walk 7.5 stop_boss_yd -1.0 boss_yd -1.0 victim Anselm tested 2
+  sight_pull    83.7s released spawn 370930 why target_dead elapsed_ms 8099 nearest_yd -1.0 margin 0.0 victim 
+  sight_pull   106.1s started  spawn 370925 point (-211.4,2145.0) walk 5.8 stop_boss_yd -1.0 boss_yd -1.0 victim Anselm tested 3
+  sight_pull   129.7s arrived  spawn 370925 why  elapsed_ms 23594 nearest_yd 32.7 margin 6.2 victim Anselm
+  sight_pull   283.8s started  spawn 370997 point (-242.8,2165.3) walk 8.2 stop_boss_yd -1.0 boss_yd -1.0 victim Anselm tested 2
+  sight_pull   283.8s arrived  spawn 370997 why  elapsed_ms 61 nearest_yd -1.0 margin 0.0 victim Anselm
+  sight_pull   304.8s started  spawn 371032 point (-245.0,2143.3) walk 50.2 stop_boss_yd -1.0 boss_yd -1.0 victim Anselm tested 10
+  sight_pull   307.9s arrived  spawn 371032 why  elapsed_ms 3170 nearest_yd -1.0 margin 0.0 victim Anselm
+  sight_pull   516.2s started  spawn 371144 point (-213.3,2260.3) walk 14.2 stop_boss_yd -1.0 boss_yd -1.0 victim Anselm tested 12
+  sight_pull   524.2s started  spawn 371144 point (-212.4,2265.7) walk 9.6 stop_boss_yd -1.0 boss_yd -1.0 victim Anselm tested 2
+  sight_pull   527.4s arrived  spawn 371144 why  elapsed_ms 3141 nearest_yd 26.5 margin 0.0 victim Anselm
+  sight_pull   776.6s started  spawn 371158 point (-291.7,2299.5) walk 18.6 stop_boss_yd -1.0 boss_yd -1.0 victim Anselm tested 2
+  sight_pull   788.5s arrived  spawn 371158 why  elapsed_ms 11876 nearest_yd 25.9 margin 0.0 victim Anselm
+  sight_pull   833.8s started  spawn 371125 point (-256.8,2270.6) walk 6.2 stop_boss_yd -1.0 boss_yd -1.0 victim Halian tested 1
+  sight_pull   834.2s moving   spawn 371125 why turned waited_ms 402 victim Anselm
+  sight_pull   834.7s arrived  spawn 371125 why  elapsed_ms 895 nearest_yd 48.7 margin 22.8 victim Anselm
+  sight_pull   852.6s released spawn 371085 why no_point elapsed_ms None nearest_yd 3.0 margin 0.0 victim Anselm
+  sight_pull   870.9s started  spawn 371038 point (-256.8,2269.5) walk 15.3 stop_boss_yd -1.0 boss_yd -1.0 victim Anselm tested 2
+  sight_pull   872.2s arrived  spawn 371038 why  elapsed_ms 1325 nearest_yd 49.2 margin 23.7 victim Anselm
+  tank taunts on Attendants (cast_verified 355): 4 414.7s@13.1yd 517.7s@8.4yd 763.6s@14.3yd 771.6s@2.1yd
+  tank gap_closer refusals: rows 11 refused 779
+  boss-case Attendant spawn 371144: first row 516.2s, killed 530.2s
+  boss-case Attendant spawn 371142: first row 562.1s, killed 571.8s
+  boss-case Attendant spawn 371158: first row 776.6s, killed 791.0s
+  wipes (detected): 0
+pooled: {'boss_case': 16, 'killed': 16, 'wipes': 0}
