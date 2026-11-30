@@ -949,11 +949,14 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
     {
         // First point is start position, append end position
         dtVcopy(&pathPoints[1 * VERTEX_SIZE], endPoint);
-        // Item 1261: an INCOMPLETE one-polygon corridor ends on that polygon (FindSmoothPath's clamp), not at the raw end.
+        // Item 1261: an INCOMPLETE one-polygon corridor ends on that polygon (FindSmoothPath's clamp), not at the raw end,
+        // when the raw end lies more than NAVMESH_KEEP_DROP_YD under it. Item 1271: a shallower drop keeps the raw end - a
+        // ledge over a floor its navmesh does not connect to (Shadowfang Keep, 6 yd) is walked off, not stood on.
         if (_type & PATHFIND_INCOMPLETE)
         {
             float closest[VERTEX_SIZE];
-            if (dtStatusSucceed(_navMeshQuery->closestPointOnPoly(_pathPolyRefs[0], endPoint, closest, nullptr)))
+            if (dtStatusSucceed(_navMeshQuery->closestPointOnPoly(_pathPolyRefs[0], endPoint, closest, nullptr))
+                && endPoint[1] < closest[1] - NAVMESH_KEEP_DROP_YD)   // Detour vertices are (y, z, x): [1] is height
                 dtVcopy(&pathPoints[1 * VERTEX_SIZE], closest);
         }
         pointCount++;
@@ -1309,10 +1312,14 @@ dtStatus PathGenerator::FindSmoothPath(float const* startPos, float const* endPo
         dtVcopy(targetPos, endPos);
         // Item 1261: a one-polygon INCOMPLETE corridor does not hold the end; walk to the polygon's point nearest it, as the
         // multi-polygon case walks to its last polygon's boundary, never to the raw end (a chase spot 30 yd under a walkway).
+        // Item 1271: only when the raw end lies more than NAVMESH_KEEP_DROP_YD under that point. A shallower drop keeps the
+        // raw end: the Shadowfang Keep ledge 6 yd over the Dark Creeper pack is its own navmesh island, and a path that
+        // ends on the ledge leaves the bot standing there out of reach and out of line of sight of the pack.
         if (_type & PATHFIND_INCOMPLETE)
         {
             float closest[VERTEX_SIZE];
-            if (dtStatusSucceed(_navMeshQuery->closestPointOnPoly(polys[0], endPos, closest, nullptr)))
+            if (dtStatusSucceed(_navMeshQuery->closestPointOnPoly(polys[0], endPos, closest, nullptr))
+                && endPos[1] < closest[1] - NAVMESH_KEEP_DROP_YD)   // Detour vertices are (y, z, x): [1] is height
                 dtVcopy(targetPos, closest);
         }
     }
