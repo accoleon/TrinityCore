@@ -256,6 +256,9 @@ namespace
     /// (BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS).
     constexpr float BOT_DUNGEON_USE_LINK_GAIN_YD = 5.0f;
     constexpr float BOT_DUNGEON_USE_LINK_MOVE_YD = 20.0f;
+    /// Item 1285: the tank stands "in" a use link's mouth for its members within the link's radius plus this (the tank's
+    /// use_link hold stood 6.0 yd from the snow pyre's mouth point, the radius).
+    constexpr float BOT_DUNGEON_USE_TANK_MOUTH_SLACK_YD = 3.0f;
     constexpr uint32 BOT_DUNGEON_USE_LINK_GAIN_MS = 20000;
     constexpr uint32 BOT_DUNGEON_USE_LINK_HOLD_MAX_MS = 300000;
     /// Item 1237: a gather hold not asked for this long has ended (the run walked, fought or left the question):
@@ -3187,6 +3190,21 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
 
     if (!chosen)
         return false;
+
+    // Item 1285: a member does not use a `use` link while its run's tank stands in that link's near mouth: the tank's
+    // use_link hold decides the hop and the members follow it across (FollowUseLink). A member that reached the mouth
+    // while the tank held there took the snow Ethereal Pyre toward the guide's next point (the stall probe), then the
+    // hub pyre back toward the tank, and fought in the dream alone (staged round 2, instance 2).
+    if (chosen->UseType)
+    {
+        std::map<ObjectGuid, ObjectGuid>::const_iterator const key = _botRun.find(bot->GetGUID());
+        std::map<ObjectGuid, Run>::const_iterator const entry = key != _botRun.end() ? _runs.find(key->second) : _runs.end();
+        if (entry != _runs.end() && entry->second.Tank != bot->GetGUID())
+            if (Player* const tank = ObjectAccessor::FindConnectedPlayer(entry->second.Tank))
+                if (tank->IsInWorld() && tank->IsAlive() && tank->GetMap() == bot->GetMap()
+                    && tank->GetExactDist(nearX, nearY, nearZ) <= chosen->Radius + BOT_DUNGEON_USE_TANK_MOUTH_SLACK_YD)
+                    return false;
+    }
 
     // The re-probe cadence: the march reaches its emit sites every tick, and a
     // path is not free, so a bot that is *in* a mouth asks at most once a second.
