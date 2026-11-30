@@ -12,6 +12,7 @@ import json, sqlite3, subprocess, sys, time
 ROOT = "/home/accoleon/wowmidnight"
 SLICE = "slice-i1285"
 DB = f"{ROOT}/stacks/active/{SLICE}/logs/worldserver/bots-events.sqlite"
+SINCE = int(time.time() * 1000) - 180000   # rows of this round only: the file keeps earlier boots' groups
 SPOT = {"ledge": (4369.3, -4942.1, 109.4), "wipe": (4251.6, -5283.6, 109.5)}
 GREP = {"ledge": r"Cotank. meditates at Ethereal Pyre 616428", "wipe": r"boss 1 state 3 \(DungeonEncounter 3208\)"}
 OFFS = [(0, 2), (0, -2), (2, 0), (-2, 0)]
@@ -33,16 +34,23 @@ def q(sql, *args):
 def groups_triggered(case):
     if case == "wipe":
         rows = q("SELECT json_extract(payload,'$.group'), MIN(t) FROM event WHERE subsystem='Group' AND feature='pull' "
-                 "AND type='kill' AND json_extract(payload,'$.entry')=244100 GROUP BY 1")
+                 "AND type='kill' AND json_extract(payload,'$.entry')=244100 AND t>=? GROUP BY 1", SINCE)
     else:
-        rows = q("SELECT json_extract(e.payload,'$.group'), MIN(e.t) FROM event e JOIN bot b ON b.guid=e.guid "
-                 "WHERE e.subsystem='Travel' AND e.feature='navlink' AND e.type='cross' AND b.name LIKE 'Cotank%' "
-                 "AND json_extract(e.payload,'$.link')=14 AND json_extract(e.payload,'$.result')='crossed' GROUP BY 1")
+        # Travel.navlink rows carry no group: the tank's group is its latest row that names one.
+        tanks = q("SELECT e.guid, MIN(e.t) FROM event e JOIN bot b ON b.guid=e.guid "
+                  "WHERE e.subsystem='Travel' AND e.feature='navlink' AND e.type='cross' AND b.name LIKE 'Cotank%' "
+                  "AND json_extract(e.payload,'$.link')=14 AND json_extract(e.payload,'$.result')='crossed' AND e.t>=? GROUP BY 1", SINCE)
+        rows = []
+        for guid, t in tanks:
+            g = q("SELECT json_extract(payload,'$.group') FROM event WHERE guid=? AND t<=? AND "
+                  "json_extract(payload,'$.group') LIKE 'Party-%' ORDER BY t DESC LIMIT 1", guid, t)
+            if g:
+                rows.append((g[0][0], t))
     return {g: t for g, t in rows if g}
 
 
 def members(group):
-    rows = q("SELECT DISTINCT b.name FROM event e JOIN bot b ON b.guid=e.guid WHERE json_extract(e.payload,'$.group')=?", group)
+    rows = q("SELECT DISTINCT b.name FROM event e JOIN bot b ON b.guid=e.guid WHERE json_extract(e.payload,'$.group')=? AND e.t>=?", group, SINCE)
     return sorted(r[0] for r in rows)
 
 
