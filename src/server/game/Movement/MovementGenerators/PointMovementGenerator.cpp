@@ -86,6 +86,7 @@ bool PointMovementGenerator::Initialize(Unit* owner)
                     path.ShortenPathUntilDist(dest, *_closeEnoughDistance);
 
                 init.MovebyPath(path.GetPath());
+                init.KeepDoorCutRow(path);  // item 1200: the launch below runs after this path is gone
                 return;
             }
             // Item 1160: a closed door stands right ahead (PathGenerator::CutAtClosedDoor left nothing): the straight line
@@ -93,6 +94,7 @@ bool PointMovementGenerator::Initialize(Unit* owner)
             if (result && path.GetDoorCut().Cut)
             {
                 init.MovebyPath(path.GetPath());
+                init.KeepDoorCutRow(path);
                 return;
             }
         }

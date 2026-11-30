@@ -281,6 +281,15 @@ namespace Movement
         std::ranges::transform(path, args.path.begin(), TransportPathTransform(unit, args.TransformForTransport));
     }
 
+    void MoveSplineInit::KeepDoorCutRow(PathGenerator& path)
+    {
+        if (!path.GetDoorCut().Cut)
+            return;
+        PendingDoorCut row = path.TakeDoorCutRow();
+        if (row.IsPending())
+            _doorCut = std::make_unique<PendingDoorCut>(std::move(row));
+    }
+
     void MoveSplineInit::MoveTo(float x, float y, float z, bool generatePath, bool forceDestination)
     {
         MoveTo(G3D::Vector3(x, y, z), generatePath, forceDestination);
@@ -297,12 +306,7 @@ namespace Movement
             if (result && (!(path.GetPathType() & PATHFIND_NOPATH) || path.GetDoorCut().Cut))
             {
                 MovebyPath(path.GetPath());
-                if (path.GetDoorCut().Cut)
-                {
-                    PendingDoorCut row = path.TakeDoorCutRow();
-                    if (row.IsPending())
-                        _doorCut = std::make_unique<PendingDoorCut>(std::move(row));
-                }
+                KeepDoorCutRow(path);
                 return;
             }
         }
