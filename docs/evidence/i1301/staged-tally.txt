@@ -1,0 +1,44 @@
+# staged pass 2 (build 31a9642707), 1796073490116 .. 1796073884622
+13:19:12 pit: Party-0-000000000003 tank Cotankc out of combat t=1796073550814 members ['Cohealc', 'Comageg', 'Comageh', 'Comagei']
+13:20:08 pit: Party-0-000000000001 tank Cotanka out of combat t=1796073606406 members ['Coheala', 'Comagea', 'Comageb', 'Comagec']
+cut_teleports_total 8 repeats_under5_within30s 0
+  Cohealc cut_teleports 2 repeats 0
+  Comageg cut_teleports 2 repeats 0
+  Comageh cut_teleports 2 repeats 0
+  Comagei cut_teleports 2 repeats 0
+holds:
+   1796073568143 Cohealc anchor_off_mesh 12.3 Cotankc 132 4240.5 -5546.0 58.5
+   1796073571711 Comageg anchor_off_mesh 12.3 Cotankc 132 4240.5 -5547.4 58.5
+   1796073575272 Comageh anchor_off_mesh 12.4 Cotankc 132 4241.2 -5546.7 58.5
+   1796073578816 Comagei anchor_off_mesh 12.2 Cotankc 132 4240.5 -5546.7 58.5
+   1796073614146 Comagei anchor_off_mesh 12.9 Cotankc 132 4222.9 -5568.0 61.4
+   1796073614147 Comageh anchor_off_mesh 12.9 Cotankc 132 4222.9 -5568.0 61.4
+   1796073614147 Comageg anchor_off_mesh 12.9 Cotankc 132 4222.9 -5568.0 61.4
+   1796073614147 Cohealc anchor_off_mesh 12.9 Cotankc 132 4222.9 -5568.0 61.4
+   1796073623974 Coheala anchor_off_mesh 12.3 Cotanka 132 4240.5 -5546.0 58.5
+   1796073627571 Comagea anchor_off_mesh 12.3 Cotanka 132 4240.5 -5547.4 58.5
+   1796073631127 Comageb anchor_off_mesh 12.4 Cotanka 132 4241.2 -5546.7 58.5
+   1796073634715 Comagec anchor_off_mesh 12.2 Cotanka 132 4240.5 -5546.7 58.5
+   1796073639268 Comagei anchor_off_mesh 12.1 Cotankc 132 4221.3 -5553.8 0.1
+   1796073639308 Comageh anchor_off_mesh 14.2 Cotankc 132 4220.7 -5556.5 0.1
+   1796073639348 Comageg anchor_off_mesh 15.1 Cotankc 132 4220.3 -5557.4 0.1
+   1796073639358 Cohealc anchor_off_mesh 12.0 Cotankc 132 4221.9 -5554.0 0.1
+underworld:
+   1796073625679 Cotankc above travel nearest_poly 4218.8,-5567.5,49.2 4214.9,-5563.7,0.1 49.37 1
+   1796073675453 Cotanka below travel nearest_poly 4237.6,-5546.6,46.6 4240.5,-5546.7,58.8 12.55 1
+
+# staged pass 3 (build c7ef0e72fb), since 1796073884622
+13:25:24 pit: Party-0-000000000004 tank Cotanka out of combat t=1796073923426 members ['Coheala', 'Comagea', 'Comageb', 'Comagec']
+13:28:02 pit: Party-0-000000000002 tank Cotankb out of combat t=1796074080750 members ['Cohealb', 'Comaged', 'Comagee', 'Comagef']
+13:28:22 pit: Party-0-000000000003 tank Cotankc out of combat t=1796074100309 members ['Cohealc', 'Comageg', 'Comageh', 'Comagei']
+cut_teleports_total 1 repeats_under5_within30s 0
+  Comagei cut_teleports 1 repeats 0
+holds:
+   1796073940598 Coheala anchor_off_mesh 12.3 Cotanka 132 4240.5 -5546.0 58.5
+   1796073944151 Comagea anchor_off_mesh 12.3 Cotanka 132 4240.5 -5547.4 58.5
+   1796073947726 Comageb anchor_off_mesh 12.4 Cotanka 132 4241.2 -5546.7 58.5
+   1796073951283 Comagec anchor_off_mesh 12.2 Cotanka 132 4240.5 -5546.7 58.5
+underworld:
+   1796073997664 Cotanka below travel nearest_poly 4237.6,-5546.6,46.6 4240.5,-5546.7,58.8 12.55 1
+   1796074084983 Cotankb below travel nearest_poly 4237.6,-5546.6,46.6 4240.5,-5546.7,58.8 12.55 1
+   1796074106343 Cotankc below travel nearest_poly 4237.6,-5546.6,46.6 4240.5,-5546.7,58.8 12.55 1
