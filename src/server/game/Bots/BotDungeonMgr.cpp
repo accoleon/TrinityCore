@@ -211,7 +211,7 @@ namespace
     /// often the start test (12 melee points) runs per run.
     constexpr float BOT_DUNGEON_SIGHT_SPREAD_YD = 3.0f;
     constexpr float BOT_DUNGEON_SIGHT_RING_MIN_YD = 6.0f;
-    constexpr float BOT_DUNGEON_SIGHT_RING_MAX_YD = 36.0f;
+    constexpr float BOT_DUNGEON_SIGHT_RING_MAX_YD = 45.0f;
     constexpr float BOT_DUNGEON_SIGHT_RING_STEP_YD = 3.0f;
     constexpr uint32 BOT_DUNGEON_SIGHT_BEARINGS = 16;
     constexpr uint32 BOT_DUNGEON_SIGHT_MAX_PATHS = 12;
@@ -8002,7 +8002,7 @@ bool BotDungeonMgr::MeleePointsRefusedForBoss(Player* tank, Run const& run, Unit
 }
 
 bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, float& outX, float& outY, float& outZ,
-    uint32& tested, float& outWalk, G3D::Vector3& outStop) const
+    uint32& tested, uint32& candidateCount, uint32& seen, float& outWalk, G3D::Vector3& outStop) const
 {
     tested = 0;
     outWalk = 0.0f;
@@ -8033,18 +8033,27 @@ bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, f
             candidates.push_back({ x, y, z, r });
         }
     std::sort(candidates.begin(), candidates.end(), [](Candidate const& a, Candidate const& b) { return a.Straight < b.Straight; });
+    candidateCount = uint32(candidates.size());
 
     uint32 paths = 0;
+    seen = 0;
     for (Candidate const& c : candidates)
     {
         if (tested >= BOT_DUNGEON_SIGHT_MAX_STOPS || paths >= BOT_DUNGEON_SIGHT_MAX_PATHS)
             break;
         // (c) where the caster, walking to a victim on the point, first reaches it with its spell is clear of every
-        // un-engaged aggro radius: it leaves the boss's radius before it stops to cast.
-        ++tested;
+        // un-engaged aggro radius: it leaves the boss's radius before it stops to cast. A point it reaches from where it
+        // stands costs no path and is not counted against the bound.
         G3D::Vector3 stop;
         float casterWalk = 0.0f;
-        if (!CasterStop(map, phase, caster, c.X, c.Y, c.Z, eye, stop, casterWalk) || casterWalk <= 0.0f)
+        bool const walks = CasterStop(map, phase, caster, c.X, c.Y, c.Z, eye, stop, casterWalk);
+        if (walks && casterWalk <= 0.0f)
+        {
+            ++seen;
+            continue;
+        }
+        ++tested;
+        if (!walks)
             continue;
         Creature* stopNearest = nullptr;
         float stopMargin = 0.0f;
@@ -8146,12 +8155,12 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
             return false;
 
         float x = 0.0f, y = 0.0f, z = 0.0f, walk = 0.0f;
-        uint32 tested = 0;
+        uint32 tested = 0, candidateCount = 0, seen = 0;
         G3D::Vector3 stop;
-        bool const found = PickSightPoint(tank, run, target, x, y, z, tested, walk, stop);
+        bool const found = PickSightPoint(tank, run, target, x, y, z, tested, candidateCount, seen, walk, stop);
         BotEvent ev = row(found ? "started" : "released");
         bossOf(ev, boss);
-        ev.UInt("tested", tested);
+        ev.UInt("tested", tested).UInt("candidates", candidateCount).UInt("seen", seen);
         if (found)
         {
             ev.Real("x", x).Real("y", y).Real("z", z).Real("walk_yd", walk).Real("point_target_yd", creature->GetExactDist(x, y, z))

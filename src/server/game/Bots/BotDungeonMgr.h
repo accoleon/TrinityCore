@@ -1453,7 +1453,7 @@ private:
     /// victim on it, first has it in line of sight within `BOT_DUNGEON_SIGHT_RANGE_YD` (\a stop) at a point itself clear of
     /// every un-engaged aggro radius. False when none.
     bool PickSightPoint(Player* tank, Run const& run, Unit* target, float& x, float& y, float& z, uint32& tested,
-        float& walk, G3D::Vector3& stop) const;
+        uint32& candidateCount, uint32& seen, float& walk, G3D::Vector3& stop) const;
     /// Item 1292: the sight pull's step for \a tank on \a target (called by `TankHoldsSpotLocked`): true while the pull
     /// holds the tank (taunt phase: it stands facing the target; moving phase: it walks to or stands on the point).
     /// Writes `Group.pull.sight_pull` rows (started / arrived / released).
