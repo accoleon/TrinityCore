@@ -11,3 +11,8 @@ sqlite3 <window> "select json_extract(payload,'$.cause'),json_extract(payload,'$
 # run 2: fresh bots Jeff..Garth (guids 118-142), same staging; ./stack.sh party ...; ./dev-loop.sh --stack slice-i1284 --sql (boot run_id 6, t0 1796054795718);
 #   tools/observe/observe slice-i1284 console "bots spec <Nielas|Alonso|Shal|Yancy|Wayne> 257" -> 'specialization: holy' x5 (Combat.spec.talent spec 257 rows for guids 123-127)
 #   window cut at +2514 s; 1 death (Dark Creeper, via kill), 0 unknown, 0 rows with 20711
+# run 3 (STAGED death): ./stack.sh new slice-i1284b --from slice/slice-i1284 --with-client --launch --bots 2; ./dev-loop.sh --stack slice-i1284b --force
+#  ./client.sh slice-i1284b addon install --secure; launch --mods Interface; enter-world (GM char Rayna, account 1 security 3)
+#  bots create random 1 5 -> Hadrian; character level Hadrian 18; bots chromietime Hadrian cata; bots goal Hadrian none; bots login Hadrian; bots spec Hadrian 257
+#  client (via ./client.sh type '/script SendChatMessage(".cmd","SAY")'): .appear Hadrian; .cheat god on; .go xyz -738.4 -2217.8 16.7 1; .summon Hadrian; .npc add 47231 (Shadowy Attendant)
+#  observe wth do Rayna target Hadrian; the Attendant's Shadow Bolt killed Hadrian at 548.39 s; death row 563.395 s
