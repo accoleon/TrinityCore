@@ -1,0 +1,6 @@
+# Item 1296, slice slice-i1296 (base bots 0a3dcc99e6, fix 52fb054224)
+./stack.sh new slice-i1296 --bots 25 --no-wait ; ./dev-loop.sh --stack slice-i1296
+# slice bots.conf: Bot.Rotation.Debug 1, Bot.Dungeon.QueueWithoutPlayer 1, Bot.Dungeon.DungeonId 8, Bot.Dungeon.PartiesPerDungeon 5
+# bots create random 1 {1,5,9,8,4} x5; character level 18; bots chromietime cata; bots goal none; bots resume (Regis..Vale)
+./stack.sh party slice-i1296 Regis,Jacob,...,Vale --no-wait ; ./dev-loop.sh --stack slice-i1296 --sql   # run_id 3
+python3 -I docs/evidence/i1292/sightpull.py <window> 1796066606990 ; python3 -I docs/evidence/i1256/baron.py <window> 1796066606990
