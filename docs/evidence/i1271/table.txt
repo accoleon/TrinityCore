@@ -1,0 +1,10 @@
+# Shadowfang Keep, 5 finder parties (warrior/priest/rogue/hunter/warlock), stall.py strict = "no damage, no heal"
+run                          rev            strict  ledge cell (-120,2180,110)  steps>180s  wipes  bosses  strict by class
+item 1233 run 3              (1233 base)    26      0 / 0 s                     11          0      25/25   priest 14, rogue 5, warrior 6, warlock 1
+item 1256 run 1              7e512fab49bd   63      9 / 679 s                   23          -      25/25   hunter 20, priest 16, warrior 14, rogue 9, warlock 4
+item 1256 run 2              2c96fed182b3   51      13 / 1073 s                 18          -      25/25   priest 17, warrior 15, hunter 11, rogue 3, warlock 5
+item 1256 run 3              2c96fed182b3   52      17 / 1428 s                 23          -      25/25   priest 15, warrior 14, rogue 9, hunter 8, warlock 6
+item 1271 (this fix)         1d84c84be401   23      1 / 29 s                    13          0      25/25   priest 11, warrior 8, hunter 3, rogue 1
+# ledge cell for item 1256 runs from the main session's trace (run 3 re-read here with cell.py: 17 stalls, 1428 s; item 1233 run 3: 0)
+# item 1271 ledge-cell stall: Hadrian (hunter, party 05) +1303.1 s 29.4 s at (-124.4,2177.5,112.7): 147 SPELL_FAILED_LINE_OF_SIGHT (185358) and 147 SPELL_FAILED_BAD_TARGETS (56641)
+# Call Pet 883 cast_unverified rows to the last run end: 3 (item 1256 run 1: 1133)
