@@ -1201,8 +1201,8 @@ namespace
     constexpr uint32 BOT_CLIMB_PATHS = 6;
     constexpr float BOT_CLIMB_JUMP_SPEED = 10.0f;
     constexpr uint32 BOT_CLIMB_FLIGHT_MS = 3000;
-    /// Item 1301: the cut teleport is skipped while it cannot help - the follower already stands within this of the anchor
-    /// (3D), or the anchor itself stands off the navmesh (its path is FARFROMPOLY_END, or no polygon within
+    /// Item 1301: the cut teleport is skipped while it cannot help - the follower still stands within this (3D) of both the
+    /// anchor and the spot its last cut teleport put it on, or the anchor itself stands off the navmesh (its path is FARFROMPOLY_END, or no polygon within
     /// BotSteer::UNDERWORLD_POLY_YD of it): the follower keeps holding where it stands.
     constexpr float BOT_STOP_CUT_NEAR_YD = 5.0f;
     /// Item 1285: the stall of a follower's walk to its anchor (`BotAI::UpdateFollowStall`). Only a follower more than
@@ -1767,7 +1767,10 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         float const anchorYd3 = std::sqrt((mx - ax) * (mx - ax) + (my - ay) * (my - ay) + (mz - az) * (mz - az));
         char const* holdWhy = nullptr;
         float anchorPolyYd = -1.0f;
-        if (anchorYd3 <= BOT_STOP_CUT_NEAR_YD)
+        // A follower beside the anchor still gets the first teleport (a ledge or island a few yards off the anchor's floor
+        // is a real cut); it holds only when it still stands where its last cut teleport put it, beside the same spot.
+        if (anchorYd3 <= BOT_STOP_CUT_NEAR_YD && _stopCutTele.Has && _stopCutTele.MapId == me->GetMapId()
+            && me->GetExactDist(_stopCutTele.X, _stopCutTele.Y, _stopCutTele.Z) <= BOT_STOP_CUT_NEAR_YD)
             holdWhy = "near";
         else if (anchorPath.GetPathType() & PATHFIND_FARFROMPOLY_END)
             holdWhy = "anchor_off_mesh";
@@ -1802,6 +1805,8 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         _stopCutSinceMs = 0;
         float const fx = mx, fy = my, fz = mz;
         bool const ok = BotSteer::TeleportToSafeSpot(me, WorldLocation(me->GetMapId(), ax, ay, az, anchor->GetOrientation()));
+        if (ok)
+            _stopCutTele = { true, me->GetMapId(), ax, ay, az };
         Group const* group = me->GetGroup();
         BotEvent ev("Group", "follow", "unstick");
         ev.Bot(me);
