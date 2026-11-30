@@ -23,3 +23,9 @@ Each round's Server.log / Bots.log / bots-events SQLite was copied at the restar
 | staged round 3 Bots.log | staged3-Bots.log | a30d47eddde440cb881e717734e1f497 | 9380 | 2169611 |
 | staged round 3 bots-events | staged3-bots-events.sqlite | 6f0adbd51423220f11d4493daf95708d | - | 791044096 |
 | staged round 3 placements | staged3-stage-ledge.txt / staged3-stage-wipe.txt | b900f52eb5d4e57862ecdc0a6b35830e / 44eeef3b76b905f4c2c141aaaf52299c | 51 / 51 | 4749 / 4722 |
+| round 4 (2a1c2b3a2b) Server.log, 10:48-11:32 PST (rolled by the reload that ended it) | round4-Server.log | 2dba9bca91af1e483bd43e8e14f6cda9 | 18901 | 2276295 |
+| round 4 Server.log after that reload | round4-after-reload-Server.log | 20a1284fb58401666f48a79e9e73a89e | 443 | 56340 |
+| round 4 Bots.log | round4-Bots.log | e4c7e60b0bf83ff9ddae83bd7ea205e1 | 8673 | 1995929 |
+| round 4 bots-events | round4-bots-events.sqlite | 0b43990d63de6ee6d359b9656f34bdc1 | - | 1068666880 |
+| round 4 update time diff samples (`server info` every 60 s) | round4-update-diff.txt | 8c17048e661fad2812ce61e393426081 | 47 | 2820 |
+| round 4 placements (one driver per party) | round4-wipe-{A,C,E}.txt, round4-ledge-{B,D,F}.txt | 147ab73c67e45f00906cd89dc613d52c, 477cd5ef4a3076015eeb1483f705275e, eeda9033efd54f66b369edac5bc247fd, 8cc2bc86182c6026fb785d75caffd3cf, 39462a88f223d64d3a20da24958a758b, 2631c847f823cd16c07ea437b5a49682 | 21 each | ~2 KB each |

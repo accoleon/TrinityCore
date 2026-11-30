@@ -46,3 +46,26 @@ gaining (233 -> 169 yd) and crossed alone.
 Organic parties 7, 8, 9 of round 3 (not staged, up to the Sentinel and the hub): longest out-of-combat stretch of a
 living follower more than 50 yd from its tank 2 s, 2 s, 3 s (`staged3-round-tally.txt`); 0 Group.follow.unstick
 why=stalled rows. The 9-party organic acceptance round was not run (time budget).
+
+## Round 4 (2a1c2b3a2b: e08e928358 approach release, 94ae7458ef approach progress stall, 906d7dfddd wide-way keep + cost line)
+
+One round, 9 finder parties from step 0 (10:48 PST): wipe A, C, E; ledge B, D, F; organic 10, 11, 12. One `stage.py`
+per staged party, each triggered by its own party's row. The `reload config` that stopped the queue at 11:32:03 ended
+every unfinished run (`Group.run.end ended_by=no_human`), so the staged cases are read up to then.
+The driver's 5 s z check reports `STAGING_DEFECT_fell` wrongly: the members had walked off the ledge down the route
+(Codpsa's approach row `from_z 109.4` at 11:22:15, then (4323.1, -5003.3, 99.4) at 11:22:26); no fall rows.
+
+| party | case | result (rows in `round4-follower-rows.txt`) |
+|---|---|---|
+| C | wipe | hold extended at 45 s (gaining 4); 4/4 `cross crossed link 14 reason follow` 11:25:45 | pass |
+| A | wipe | hold extended at 45 s; 4/4 crossed link 14 11:28:51 | pass |
+| E | wipe (3 members crossed with the tank's hop before the placement) | Codpsd/e/f long approach, crossed 11:27:59-11:28:16; Coheale `unstick why=stalled mode=teleport goal=anchor anchor_yd 252` 11:28:18 | pass |
+| B, D, F | ledge | every long approach `released why=z_change` every 5-10 s (13-24 per follower, to_mouth 400-420 yd): the 10 yd z release measured drift from the start z, and the route descends; no crossing by 11:32 | fail (code defect; 630013d39a measures a fall within 1 s, built, not run) |
+
+Organic (round-tally.py; Nalorakk has no Group.pull.kill row, the bosses are `Group.run.end ended_by=finished` + 3 `boss 2 state 3`):
+party 10 (Cotankg) finished, 52 s; party 11 (Cotankh) finished, 2 s; party 12 (Cotanki) finished, 52 s - longest
+out-of-combat stretch of a living follower more than 50 yd from its tank; pass.
+
+SearchLongPath cost (Server.log line per minute): 3-368 calls per minute, 1.0-1.6 ms worst single call, at most 331 ms
+total per minute (the minute the six staged parties walked); update time diff 1 ms (41 samples) / 2 ms (5 samples). No
+bots-tip baseline at 9 parties exists (item 1266 run 3's Server.log has no update-time lines).
