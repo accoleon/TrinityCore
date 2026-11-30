@@ -62,6 +62,8 @@ enum WarlockSpells
     SPELL_WARLOCK_DARK_HARVEST                      = 1257052,
     SPELL_WARLOCK_DEATHS_EMBRACE                    = 453189,
     SPELL_WARLOCK_DEMONBOLT_ENERGIZE                = 280127,
+    SPELL_WARLOCK_DEMONIC_CORE_BUFF                 = 264173,
+    SPELL_WARLOCK_DEMONIC_CORE_PASSIVE              = 267102,
     SPELL_WARLOCK_DEMONIC_CIRCLE_ALLOW_CAST         = 62388,
     SPELL_WARLOCK_DEMONIC_CIRCLE_SUMMON             = 48018,
     SPELL_WARLOCK_DEMONIC_CIRCLE_TELEPORT           = 48020,
@@ -126,6 +128,16 @@ enum WarlockDemonologySummons
     SPELL_WARLOCK_FEL_FIREBOLT                      = 104318,
     SPELL_WARLOCK_CALL_DREADSTALKERS_SUMMON         = 364750,
     SPELL_WARLOCK_DREADSTALKER_CHARGE               = 194247
+};
+
+enum WarlockDemonologyCreatures
+{
+    NPC_WARLOCK_WILD_IMP                            = 55659
+};
+
+enum WarlockDemonologyData
+{
+    DATA_WARLOCK_DEMONIC_CORE_ROLLED                = 1
 };
 
 enum WarlockSpellVisuals
@@ -807,6 +819,82 @@ class spell_warl_call_dreadstalkers : public SpellScript
     }
 };
 
+// Demonic Core 264173: the passive 267102 (learned with Demoniac 426115) gives its owner a stack when a Wild Imp fades or is
+// imploded (effect 0: the chance in percent) and when a Dreadstalker fades (effect 1); Power Siphon 264130 gives one per Wild Imp it
+// sacrifices. The DB2 grant is the 270171 missile from the departing guardian to its owner; the guardian is gone by the time a
+// missile would land, so the owner casts the buff on itself, triggered. One line per roll on `spells.warlock` (debug), so grants
+// can be counted against fades per source.
+namespace spell_warl_demonic_core_impl
+{
+    enum class Source
+    {
+        ImpFade,
+        ImpEnergyOut,
+        DreadstalkerFade,
+        PowerSiphon
+    };
+
+    char const* SourceName(Source source)
+    {
+        switch (source)
+        {
+            case Source::ImpFade:           return "imp_fade";
+            case Source::ImpEnergyOut:      return "imp_energy_out";
+            case Source::DreadstalkerFade:  return "dreadstalker_fade";
+            case Source::PowerSiphon:       return "power_siphon";
+        }
+        return "unknown";
+    }
+
+    // Power Siphon is not a roll: its chance is 100 and it does not need the passive
+    void Grant(Unit* owner, Creature const* guardian, Source source)
+    {
+        int32 chance = 100;
+        if (source != Source::PowerSiphon)
+        {
+            AuraEffect const* passive = owner->GetAuraEffect(SPELL_WARLOCK_DEMONIC_CORE_PASSIVE,
+                source == Source::DreadstalkerFade ? EFFECT_1 : EFFECT_0);
+            if (!passive)
+                return; // a warlock without Demoniac gets no core
+            chance = passive->GetAmount();
+        }
+
+        bool const granted = roll_chance(chance);
+        if (granted)
+            owner->CastSpell(owner, SPELL_WARLOCK_DEMONIC_CORE_BUFF, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK
+            });
+
+        Aura const* buff = owner->GetAura(SPELL_WARLOCK_DEMONIC_CORE_BUFF);
+        TC_LOG_DEBUG("spells.warlock", "Demonic Core 264173: owner '{}' ({}) source {} guardian {} chance {} granted {} stacks {}",
+            owner->GetName(), owner->GetGUID().GetCounter(), SourceName(source), guardian->GetEntry(), chance, granted ? 1 : 0,
+            buff ? buff->GetStackAmount() : 0);
+    }
+
+    // true on the summon's last update: TempSummon::Update runs Creature::Update (and so UpdateAI) before it counts the
+    // summon timer down, and un-summons when the timer is at or below this tick's diff
+    bool IsLastSummonTick(Creature const* me, uint32 diff)
+    {
+        TempSummon const* summon = me->ToTempSummon();
+        if (!summon)
+            return false;
+
+        switch (summon->GetSummonType())
+        {
+            case TEMPSUMMON_TIMED_DESPAWN:
+                break;
+            case TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT:
+                if (me->IsInCombat())
+                    return false;
+                break;
+            default:
+                return false;
+        }
+
+        return summon->GetTimer() <= Milliseconds(diff);
+    }
+}
+
 // Demonology guardians fight the enemy their owner fights: the owner's victim, then its selection,
 // then the enemy in combat with the owner that it has the most threat on. They never pick a fight
 // of their own (no line-of-sight aggro), and with nothing to fight they follow the owner.
@@ -919,7 +1007,29 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
                 static_cast<Guardian*>(me)->SetBonusDamage(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE));
     }
 
-    void UpdateAI(uint32 /*diff*/) override
+    // Power Siphon takes the imp: no fade roll after that
+    void SetData(uint32 type, uint32 value) override
+    {
+        if (type == DATA_WARLOCK_DEMONIC_CORE_ROLLED)
+            _coreRolled = value != 0;
+    }
+
+    uint32 GetData(uint32 type) const override
+    {
+        return type == DATA_WARLOCK_DEMONIC_CORE_ROLLED ? uint32(_coreRolled) : 0;
+    }
+
+    // each imp rolls its owner's Demonic Core once: at its summon timer's end or when its energy runs out, whichever is first
+    void Depart(Unit* owner, spell_warl_demonic_core_impl::Source source)
+    {
+        if (_coreRolled)
+            return;
+
+        _coreRolled = true;
+        spell_warl_demonic_core_impl::Grant(owner, me, source);
+    }
+
+    void UpdateAI(uint32 diff) override
     {
         Unit* owner = me->GetOwner();
         if (!owner)
@@ -927,6 +1037,9 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
             me->DespawnOrUnsummon();
             return;
         }
+
+        if (spell_warl_demonic_core_impl::IsLastSummonTick(me, diff))
+            Depart(owner, spell_warl_demonic_core_impl::Source::ImpFade);
 
         if (!UpdateOwnerVictim(owner) || me->HasUnitState(UNIT_STATE_CASTING))
             return;
@@ -937,6 +1050,7 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
         {
             if (me->GetPower(cost.Power) < cost.Amount)
             {
+                Depart(owner, spell_warl_demonic_core_impl::Source::ImpEnergyOut);
                 me->DespawnOrUnsummon();
                 return;
             }
@@ -944,6 +1058,9 @@ struct npc_warl_wild_imp : public npc_warl_demonology_guardian
 
         DoCastVictim(SPELL_WARLOCK_FEL_FIREBOLT);
     }
+
+private:
+    bool _coreRolled = false;
 };
 
 // 98035 - Dreadstalker
@@ -962,7 +1079,7 @@ struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
         AttackStart(target);
     }
 
-    void UpdateAI(uint32 /*diff*/) override
+    void UpdateAI(uint32 diff) override
     {
         Unit* owner = me->GetOwner();
         if (!owner)
@@ -971,11 +1088,73 @@ struct npc_warl_dreadstalker : public npc_warl_demonology_guardian
             return;
         }
 
+        // a Dreadstalker that fades at its summon timer's end rolls its owner's Demonic Core, once
+        if (!_coreRolled && spell_warl_demonic_core_impl::IsLastSummonTick(me, diff))
+        {
+            _coreRolled = true;
+            spell_warl_demonic_core_impl::Grant(owner, me, spell_warl_demonic_core_impl::Source::DreadstalkerFade);
+        }
+
         UpdateOwnerVictim(owner);
     }
 
 private:
     bool _charged = false;
+    bool _coreRolled = false;
+};
+
+// 264130 - Power Siphon
+// sacrifices up to EffectBasePoints of the caster's Wild Imps, one Demonic Core for each
+class spell_warl_power_siphon : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_0 } })
+            && ValidateSpellInfo({ SPELL_WARLOCK_DEMONIC_CORE_BUFF });
+    }
+
+    std::vector<TempSummon*> SelectImps(Unit* caster, int32 count) const
+    {
+        std::list<TempSummon*> imps;
+        caster->GetAllMinionsByEntry(imps, NPC_WARLOCK_WILD_IMP);
+
+        std::vector<TempSummon*> alive;
+        for (TempSummon* imp : imps)
+            if (imp->IsAlive() && imp->IsInWorld() && !imp->IsDuringRemoveFromWorld()
+                && !(imp->IsAIEnabled() && imp->AI()->GetData(DATA_WARLOCK_DEMONIC_CORE_ROLLED)))
+                alive.push_back(imp);
+
+        // the imps closest to fading go first
+        std::ranges::sort(alive, {}, &TempSummon::GetTimer);
+        if (alive.size() > size_t(std::max(count, 0)))
+            alive.resize(size_t(std::max(count, 0)));
+        return alive;
+    }
+
+    SpellCastResult CheckCast()
+    {
+        if (SelectImps(GetCaster(), 1).empty())
+            return SPELL_FAILED_NO_VALID_TARGETS;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleCast() const
+    {
+        Unit* caster = GetCaster();
+        for (TempSummon* imp : SelectImps(caster, GetEffectInfo(EFFECT_0).CalcValue(caster)))
+        {
+            if (imp->IsAIEnabled())
+                imp->AI()->SetData(DATA_WARLOCK_DEMONIC_CORE_ROLLED, 1);
+            spell_warl_demonic_core_impl::Grant(caster, imp, spell_warl_demonic_core_impl::Source::PowerSiphon);
+            imp->UnSummon();
+        }
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_warl_power_siphon::CheckCast);
+        OnCast += SpellCastFn(spell_warl_power_siphon::HandleCast);
+    }
 };
 
 // 48018 - Demonic Circle: Summon
@@ -2174,6 +2353,7 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_call_dreadstalkers);
     RegisterCreatureAI(npc_warl_wild_imp);
     RegisterCreatureAI(npc_warl_dreadstalker);
+    RegisterSpellScript(spell_warl_power_siphon);
     RegisterSpellScript(spell_warl_demonic_circle_summon);
     RegisterSpellScript(spell_warl_demonic_circle_teleport);
     RegisterSpellScript(spell_warl_devour_magic);
