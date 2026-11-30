@@ -24,6 +24,7 @@
 #include "DB2Stores.h"
 #include "GameEventSender.h"
 #include "GameObject.h"
+#include "GameTime.h"
 #include "Group.h"
 #include "InstancePackets.h"
 #include "InstanceScenario.h"
@@ -400,6 +401,19 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                             return false;
 
             DungeonEncounterEntry const* dungeonEncounter = nullptr;
+            DungeonEncounterEntry const* clientEncounter = bossInfo->GetDungeonEncounterForDifficulty(instance->GetDifficultyID());
+            auto sendClientEncounterEnd = [&](bool success)
+            {
+                if (!clientEncounter)
+                    return;
+                WorldPackets::Instance::EncounterEnd end;
+                end.DungeonEncounterID = clientEncounter->ID;
+                end.DifficultyID = int16(instance->GetDifficultyID());
+                end.GroupSize = int32(instance->GetPlayersCountExceptGMs());
+                end.Time = bossInfo->EncounterStartTimeMS ? GameTime::GetGameTimeMS() - bossInfo->EncounterStartTimeMS : 0;
+                end.Success = success;
+                instance->SendToPlayers(end.Write());
+            };
             switch (state)
             {
                 case IN_PROGRESS:
@@ -407,6 +421,15 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                     uint32 resInterval = GetCombatResurrectionChargeInterval();
                     InitializeCombatResurrections(1, resInterval);
                     SendEncounterStart(1, 9, resInterval, resInterval);
+                    bossInfo->EncounterStartTimeMS = GameTime::GetGameTimeMS();
+                    if (clientEncounter)
+                    {
+                        WorldPackets::Instance::EncounterStart start;
+                        start.DungeonEncounterID = clientEncounter->ID;
+                        start.DifficultyID = int16(instance->GetDifficultyID());
+                        start.GroupSize = int32(instance->GetPlayersCountExceptGMs());
+                        instance->SendToPlayers(start.Write());
+                    }
 
                     instance->DoOnPlayers([](Player* player)
                     {
@@ -418,6 +441,7 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                 {
                     ResetCombatResurrections();
                     SendEncounterEnd();
+                    sendClientEncounterEnd(false);
 
                     instance->DoOnPlayers([](Player* player)
                     {
@@ -429,6 +453,7 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
                 {
                     ResetCombatResurrections();
                     SendEncounterEnd();
+                    sendClientEncounterEnd(true);
                     dungeonEncounter = bossInfo->GetDungeonEncounterForDifficulty(instance->GetDifficultyID());
                     if (dungeonEncounter)
                     {
