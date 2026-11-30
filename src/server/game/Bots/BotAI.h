@@ -297,6 +297,9 @@ private:
     /// Item 1301: the current cut hold already wrote its `mode=hold` row (the teleport could not help: the follower stands
     /// within BOT_STOP_CUT_NEAR_YD of the anchor, or the anchor stands off the navmesh).
     bool _stopCutHoldLogged = false;
+    /// Item 1301: where the last cut teleport put the follower (the anchor's position then); a follower still within
+    /// BOT_STOP_CUT_NEAR_YD of it and of the anchor holds instead of teleporting there again.
+    struct { bool Has; uint32 MapId; float X, Y, Z; } _stopCutTele = { false, 0, 0.0f, 0.0f, 0.0f };
     /// Item 1293: the last stop pick that found no stop saw the follower's own path to the anchor cut (the same verdict as
     /// `_stopCutSinceMs`, in or out of combat); cleared by a pick that takes a stop. Opens the nav-link ask at any anchor distance.
     bool _stopPathCut = false;
