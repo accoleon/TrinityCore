@@ -120,6 +120,14 @@ namespace
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
     constexpr float FALL_OFFMESH_MIN_YD = 2.0f; // hovering this far above the ground and off the navmesh falls too
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
+    // Item 1304: a bot that would fall (hover / off_mesh) with a standable, meshed surface within FALL_LIFT_REACH_YD above
+    // its feet is under that surface, not over the ground the probe found: a walking spline's line ran under a bridge deck
+    // and the bot stopped mid-spline. It is put on the surface instead. The surface needs headroom (HasHeadroom: not a
+    // slab's underside) and a navmesh polygon within FALL_LIFT_MESH_YD of it at the bot's (x, y) (FALL_LIFT_MESH_BOX_YD
+    // box): the navmesh lies up to ~1.8 yd under the Den of Nalorakk bridge deck's collision (LiftSnappedPathPoints).
+    constexpr float FALL_LIFT_REACH_YD = 4.5f;
+    constexpr float FALL_LIFT_MESH_YD = 2.5f;
+    constexpr float FALL_LIFT_MESH_BOX_YD = 1.5f;
     // Item 1166: a bot whose feet are on a surface without headroom (UnstoodDropFloor) falls to the standable floor under
     // it when the nearest polygon (UNSTOOD_POLY_BOX_YD box) lies more than UNSTOOD_OFF_MESH_YD under it (the walk validator's
     // line tolerance: it is not on the navmesh), that floor is within UNSTOOD_LAND_MESH_YD of the polygon and the drop is
@@ -1934,6 +1942,38 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 float const floor = UnstoodDropFloor(bot->GetMap(), bot->GetPhaseShift(), bx, by, bz, UNSTOOD_DROP_MAX_YD);
                 if (!std::isnan(floor) && bz - floor > FALL_OFFMESH_MIN_YD && std::fabs(floor - below.Z) <= UNSTOOD_LAND_MESH_YD)
                     unstood = floor;
+            }
+        }
+        // Item 1304: under a standable, meshed surface within FALL_LIFT_REACH_YD (a bridge deck the spline's line sagged
+        // under): the bot is put on it instead of falling through it. A dismount or flight hover has no such surface over
+        // it, and item 1166's unstood case (its navmesh floor below) is not asked.
+        if (hover || offMesh)
+        {
+            float const top = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz + FALL_LIFT_REACH_YD, true, FALL_LIFT_REACH_YD);
+            float const mesh = top > bz + SURFACE_EPS_YD
+                ? NavFloorZ(bot->GetMap(), bot->GetPhaseShift(), bx, by, top, FALL_LIFT_MESH_BOX_YD, FALL_LIFT_MESH_YD)
+                : std::numeric_limits<float>::quiet_NaN();
+            if (!std::isnan(mesh) && HasHeadroom(bot->GetMap(), bot->GetPhaseShift(), bx, by, top))
+            {
+                if (events)
+                    BotEvent("Travel", "steer", "lift").Bot(bot).Str("caller", caller)
+                        .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("surface_z", top)
+                        .Real("mesh_z", mesh).Real("lift", top - bz).Real("drop", bz - land)
+                        .Str("instead_of", hover ? "hover" : "off_mesh")
+                        .Real("x", bx).Real("y", by).Real("z", bz).Emit();
+                TC_LOG_INFO("bots", "Bot '{}' Travel.steer.lift caller={} from={:.2f},{:.2f},{:.2f} surface_z={:.2f} mesh_z={:.2f} instead_of={} ground_z={:.2f}",
+                    bot->GetName(), caller ? caller : "", bx, by, bz, top, mesh, hover ? "hover" : "off_mesh", ground);
+                bot->StopMoving();
+                TeleportToSafeSpot(bot, WorldLocation(bot->GetMapId(), bx, by, top, bot->GetOrientation()));
+                if (issue)
+                {
+                    issue->Issued = true;
+                    issue->X = bx;
+                    issue->Y = by;
+                    issue->Z = top;
+                    issue->Leg = true;
+                }
+                return true;
             }
         }
         if (hover || offMesh || !std::isnan(unstood))
