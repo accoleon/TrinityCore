@@ -1,0 +1,10 @@
+# item 1290: GM Rayna to Valdrakken, riding learned, mount the Renewed Proto-Drake
+type .tele Valdrakken
+wait-log 'WTH|.' 1 5
+type .learn 90265
+type .learn 34090
+type .learn 34091
+type .learn 404468
+type .learn 368896
+type .cast 368896
+expect 'eval return {m=IsMounted(),z=GetZoneText(),df=C_UnitAuras.GetPlayerAuraBySpellID(406095)~=nil,st=C_UnitAuras.GetPlayerAuraBySpellID(404468)~=nil,sk=C_UnitAuras.GetPlayerAuraBySpellID(404464)~=nil}' 'results[0].m' == true

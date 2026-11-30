@@ -1,0 +1,30 @@
+# item 1290: dismount clears skyriding; Steady Flight 404468 mount flies steady with no Dynamic Flight; back to skyriding
+type .tele Valdrakken
+sleep 3
+type .dismount
+sleep 2
+expect 'eval local g,c=C_PlayerInfo.GetGlidingInfo() return {m=IsMounted(),c=c}' 'results[0].m' == false
+expect 'eval local g,c=C_PlayerInfo.GetGlidingInfo() return {m=IsMounted(),c=c}' 'results[0].c' == false
+type .aura 404468
+sleep 1
+type .cast 368896
+sleep 4
+expect 'eval local a=C_UnitAuras.GetPlayerAuraBySpellID local g,c=C_PlayerInfo.GetGlidingInfo() return {m=IsMounted(),st=a(404468)~=nil,c=c,fa=IsFlyableArea()}' 'results[0].m' == true
+expect 'eval local a=C_UnitAuras.GetPlayerAuraBySpellID local g,c=C_PlayerInfo.GetGlidingInfo() return {st=a(404468)~=nil,c=c}' 'results[0].st' == true
+expect 'eval local g,c=C_PlayerInfo.GetGlidingInfo() return {c=c}' 'results[0].c' == false
+key space
+sleep 0.3
+key space
+sleep 2
+expect 'eval local g,c=C_PlayerInfo.GetGlidingInfo() return {f=IsFlying(),g=g,c=c,sp=GetUnitSpeed("player")}' 'results[0].f' == true
+shot steady-flying
+type .unaura 404468
+sleep 1
+type .dismount
+sleep 3
+type .tele Valdrakken
+sleep 3
+type .cast 368896
+sleep 4
+expect 'eval local g,c=C_PlayerInfo.GetGlidingInfo() return {m=IsMounted(),c=c}' 'results[0].c' == true
+wait-log 'skyriding sample Rayna: .*mflags 0x2.{11} fcap 1' 3 15

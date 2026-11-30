@@ -1,0 +1,20 @@
+# item 1290: Rayna (GM) in Valdrakken, remount the Renewed Proto-Drake 368896 and read the skyriding state
+type .dismount
+sleep 2
+expect 'eval return {m=IsMounted()}' 'results[0].m' == false
+type .cast 368896
+sleep 4
+expect 'eval return {m=IsMounted(),af=IsAdvancedFlyableArea()}' 'results[0].m' == true
+expect 'eval return {af=IsAdvancedFlyableArea()}' 'results[0].af' == true
+expect 'eval local g,c,s=C_PlayerInfo.GetGlidingInfo() return {g=g,c=c,s=s}' 'results[0].c' == true
+expect 'eval local a=C_UnitAuras.GetPlayerAuraBySpellID return {st=a(404468)~=nil}' 'results[0].st' == false
+expect 'eval return {u=C_Spell.IsSpellUsable(372610),k=IsSpellKnown(372610)}' 'results[0].u' == true
+wait-log 'skyriding sample Rayna: .*mflags 0x2.{11} fcap 1' 1 15
+key space
+sleep 0.3
+key space
+sleep 0.3
+key space
+sleep 3
+expect 'eval local g,c,s=C_PlayerInfo.GetGlidingInfo() return {g=g,c=c,s=s,f=IsFlying()}' 'results[0].f' == true
+wait-log 'skyriding sample Rayna: .*fcap 1' 3 15
