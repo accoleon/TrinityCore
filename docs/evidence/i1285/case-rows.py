@@ -15,7 +15,7 @@ since = int(args[args.index("--since-ms") + 1]) if "--since-ms" in args else 0
 until = int(args[args.index("--until-ms") + 1]) if "--until-ms" in args else 1 << 62
 c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
 names = {g: n for g, n in c.execute("SELECT guid, name FROM bot")}
-mem = {r[0] for r in c.execute("SELECT DISTINCT guid FROM event WHERE json_extract(payload,'$.group')=?", (group,))}
+mem = {r[0] for r in c.execute("SELECT DISTINCT guid FROM event WHERE t>=? AND json_extract(payload,'$.group')=?", (since - 3600000, group)) if r[0] is not None}
 rows = c.execute("SELECT t, guid, subsystem||'.'||feature||'.'||type, x, y, z, payload FROM event WHERE t>=? AND t<? AND guid IN (%s) "
                  "ORDER BY t" % ",".join(str(g) for g in mem), (since, until)).fetchall()
 lastnone = {}

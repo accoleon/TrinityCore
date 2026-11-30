@@ -1157,15 +1157,17 @@ namespace
     /// this long, then is teleported to the anchor's position.
     constexpr uint32 BOT_STOP_CUT_HOLD_MS = 10000;
     /// Item 1285: the stall of a follower's walk to its anchor (`BotAI::UpdateFollowStall`). Only a follower more than
-    /// BOT_STALL_NEAR_YD from its goal is tracked. Its distance must fall by BOT_STALL_GAIN_YD within BOT_STALL_MS out of
-    /// combat: 45 s is the gather hold's own bound (the anchor waits that long for it) and over 300 yd of walk at run
-    /// speed, so a long corridor that winds away from the anchor (the Den's south valley) still gains within it, while a
-    /// follower at a dead end or on a ledge above the anchor's trail (the Den's dream wing, 23 min) does not. A stalled
+    /// BOT_STALL_NEAR_YD from its goal is tracked. Within BOT_STALL_MS out of combat it must cut its distance to the goal
+    /// by BOT_STALL_GAIN_YD or move BOT_STALL_MOVE_YD from where the window began: a walk round a corridor that winds away
+    /// from the anchor first (the Den's south valley from the Hoardmonger respawn: 312 -> 530 yd straight-line while
+    /// walking) moves, while a follower at a dead end or on a ledge above the anchor's trail (the Den's dream wing, 23 min,
+    /// short legs that never descend) does neither. 30 s keeps the teleport inside the 60 s out-of-combat bound. A stalled
     /// follower asks for a nav-link approach first and is teleported BOT_STALL_LINK_ASK_MS later (past the approach's
     /// 2 s probe cadence) when none was taken. A jump of the anchor (a link crossing, a teleport) restarts the clock.
     constexpr float BOT_STALL_NEAR_YD = 30.0f;
     constexpr float BOT_STALL_GAIN_YD = 5.0f;
-    constexpr uint32 BOT_STALL_MS = 45000;
+    constexpr float BOT_STALL_MOVE_YD = 20.0f;
+    constexpr uint32 BOT_STALL_MS = 30000;
     constexpr uint32 BOT_STALL_LINK_ASK_MS = 2500;
     constexpr float BOT_STALL_ANCHOR_JUMP_YD = 15.0f;
 
@@ -1813,8 +1815,13 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
     _stallAnchorX = ax;
     _stallAnchorY = ay;
     _stallAnchorZ = az;
-    if (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD || anchorJumped || !_stallBestMs || goalYd < _stallBestYd - BOT_STALL_GAIN_YD)
+    bool const moved = _stallBestMs && me->GetExactDist(_stallX, _stallY, _stallZ) > BOT_STALL_MOVE_YD;
+    if (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD || anchorJumped || moved || !_stallBestMs
+        || goalYd < _stallBestYd - BOT_STALL_GAIN_YD)
     {
+        _stallX = me->GetPositionX();
+        _stallY = me->GetPositionY();
+        _stallZ = me->GetPositionZ();
         _stallBestMs = (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD) ? 0 : (now ? now : 1);
         _stallBestYd = goalYd;
         return false;

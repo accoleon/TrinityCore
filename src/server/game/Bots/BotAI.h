@@ -331,6 +331,7 @@ private:
     bool UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, float gz);
     uint32 _stallBestMs = 0;      ///< when the distance to the goal last fell by BOT_STALL_GAIN_YD (0 = not tracking)
     float _stallBestYd = 0.0f;
+    float _stallX = 0.0f, _stallY = 0.0f, _stallZ = 0.0f;   ///< where the follower stood when the window began
     float _stallAnchorX = 0.0f, _stallAnchorY = 0.0f, _stallAnchorZ = 0.0f;   ///< the anchor at the last sample
 
     void StartFollow(Unit* target, char const* why = "start");

@@ -643,6 +643,8 @@ private:
         {
             float BestYd = 0.0f;
             uint32 BestMs = 0;
+            float X = 0.0f, Y = 0.0f, Z = 0.0f;   // where it stood when it last moved BOT_DUNGEON_USE_LINK_MOVE_YD
+            uint32 MovedMs = 0;
         };
         std::map<ObjectGuid, LinkHoldGain> LinkHoldBest;
         bool LinkHoldExtended = false;   // the `extended` row of this hold was written

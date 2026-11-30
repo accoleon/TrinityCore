@@ -249,11 +249,13 @@ namespace
     /// Item 1285: the `use` link hold (the anchor in a use link's mouth, the Den's snow Ethereal Pyre) does not give up at
     /// the gather bound while a living member is still walking to it: the member holds a nav-link approach to that link's
     /// mouth, or cut its distance to the anchor by BOT_DUNGEON_USE_LINK_GAIN_YD within the last BOT_DUNGEON_USE_LINK_GAIN_MS
-    /// (a member walking round a winding corridor gains by the leg; one standing at a dead end does not). The hard bound
+    /// or moved BOT_DUNGEON_USE_LINK_MOVE_YD from where it stood (a member walking round a winding corridor moves; one
+    /// standing at a dead end does not). The hard bound
     /// is BOT_DUNGEON_USE_LINK_HOLD_MAX_MS from the hold's start: the Hoardmonger respawn to the snow pyre is about 600 yd
     /// of walk (about 90 s at run speed) plus the fights on the way, and the long approach itself is allowed 300 s
     /// (BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS).
     constexpr float BOT_DUNGEON_USE_LINK_GAIN_YD = 5.0f;
+    constexpr float BOT_DUNGEON_USE_LINK_MOVE_YD = 20.0f;
     constexpr uint32 BOT_DUNGEON_USE_LINK_GAIN_MS = 20000;
     constexpr uint32 BOT_DUNGEON_USE_LINK_HOLD_MAX_MS = 300000;
     /// Item 1237: a gather hold not asked for this long has ended (the run walked, fought or left the question):
@@ -2978,6 +2980,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
 
     NavLink const* best = nullptr;
     bool bestLong = false;
+    std::string useRefusal;   // item 1285: why the last `use` link considered was refused (the `stalled` ask's row)
     float bestFarGap = 0.0f, bestWalk = 0.0f;
     float nX = 0.0f, nY = 0.0f, nZ = 0.0f, fX = 0.0f, fY = 0.0f, fZ = 0.0f;
     uint32 considered = 0;
@@ -3005,7 +3008,11 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
             return;
         float const farGap = gap(farSide.GetActualEndPosition(), tx, ty, tz);
         if (farGap >= ownGap - BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS || (best && farGap >= bestFarGap))
+        {
+            if (link.UseType)
+                useRefusal = Trinity::StringFormat("link{}:far_gap:{:.0f}>=own_gap:{:.0f}", link.Id, farGap, ownGap);
             return;
+        }
 
         // The walk to the near mouth: a NORMAL path on the bot's own part of the mesh, ending in the mouth.
         // Item 1285: for a `use` link, a corridor cut at the polygon cap (a walk longer than MAX_PATH_LENGTH polygons: the
@@ -3016,14 +3023,22 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         bool longWalk = false;
         if (toMouth.GetPathType() != PATHFIND_NORMAL || gap(toMouth.GetActualEndPosition(), nx, ny, nz) > link.Radius)
         {
+            // Any INCOMPLETE answer: the production query's 1024-node search also runs out short of the cap and answers the
+            // explored polygon nearest the mouth (the dream wing ledge's own polygon, anchor_path_polys 1).
             PathType const mouthType = toMouth.GetPathType();
-            if (!link.UseType || !(mouthType & PATHFIND_INCOMPLETE) || (mouthType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH))
-                || toMouth.GetPolyLength() < MAX_PATH_LENGTH)
+            if (!link.UseType || !(mouthType & PATHFIND_INCOMPLETE) || (mouthType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
+            {
+                if (link.UseType)
+                    useRefusal = Trinity::StringFormat("link{}:to_mouth_type:{}", link.Id, uint32(mouthType));
                 return;
+            }
             PathGenerator::LongPathResult const r = toMouth.SearchLongPath(G3D::Vector3(bx, by, bz), G3D::Vector3(nx, ny, nz),
                 BOT_DUNGEON_NAV_LONG_SEARCH_NODES, BOT_DUNGEON_NAV_LONG_SEARCH_POLYS);
             if (!r.Reached)
+            {
+                useRefusal = Trinity::StringFormat("link{}:long_search_unreached:searched={}", link.Id, r.Searched);
                 return;
+            }
             longWalk = true;
         }
 
@@ -3042,7 +3057,13 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     }
 
     if (!best)
+    {
+        if (reason && std::string(reason) == "stalled")
+            BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").Str("result", "none").Str("reason", reason)
+                .UInt("own_path_type", uint32(ownType)).Real("own_gap", ownGap).UInt("mouths", considered).Str("use_refusal", useRefusal)
+                .Real("target_x", tx).Real("target_y", ty).Real("target_z", tz).Emit();
         return false;
+    }
 
     NavApproach approach;
     approach.LinkId = best->Id;
@@ -8668,6 +8689,16 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
                 {
                     g.BestYd = yd;
                     g.BestMs = now ? now : 1;
+                }
+                // A member walking a corridor that winds away from the anchor first (the Den's south valley) moves
+                // without gaining: BOT_DUNGEON_USE_LINK_MOVE_YD from where it stood counts as walking too.
+                if (!g.MovedMs || member->GetExactDist(g.X, g.Y, g.Z) > BOT_DUNGEON_USE_LINK_MOVE_YD)
+                {
+                    g.X = member->GetPositionX();
+                    g.Y = member->GetPositionY();
+                    g.Z = member->GetPositionZ();
+                    g.MovedMs = now ? now : 1;
+                    g.BestMs = g.MovedMs;
                 }
                 bool walking = false;
                 if (auto const a = _navApproach.find(member->GetGUID()); a != _navApproach.end()

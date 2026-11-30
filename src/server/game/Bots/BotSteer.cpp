@@ -136,6 +136,7 @@ namespace
     constexpr uint32 CAPPED_WAY_SEARCH_POLYS = 2048;
     constexpr uint32 CAPPED_WAY_KEEP_MS = 10000;
     constexpr float CAPPED_WAY_KEEP_YD = 5.0f;
+    constexpr float WIDE_KEEP_TARGET_YD = 10.0f;   // item 1285: a target moved this little keeps the wide way
     constexpr float WALKABLE_GRADE = 2.75f;     // tan 70 deg, the steepest slope the mmaps generator keeps walkable
     // A direct leg whose path PathGenerator cut at its point limit (PATHFIND_SHORT: a detour far longer than the target's
     // distance - the stairs and floors of Greymane Manor around Queen Mia 36606) is planned again from where the bot
@@ -1532,8 +1533,23 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     }
     else
     {
+        // Item 1285: a target that moved a few yards (a follower's anchor walking in its mouth) keeps the wider search's
+        // way: re-searched every tick, its 8192-node search ran once per update for each follower.
+        SteerState const old = st;
         st = SteerState();
         st.Has = true;
+        if (old.Has && old.WideHas && std::hypot(old.DstX - x, old.DstY - y) <= WIDE_KEEP_TARGET_YD
+            && std::fabs(old.DstZ - z) <= WIDE_KEEP_TARGET_YD)
+        {
+            st.WideHas = old.WideHas;
+            st.WideActive = old.WideActive;
+            st.WideX = old.WideX;
+            st.WideY = old.WideY;
+            st.WideZ = old.WideZ;
+            st.WideMs = old.WideMs;
+            st.WideSearched = old.WideSearched;
+            st.WidePath = old.WidePath;
+        }
     }
     // A moving chase target keeps its steering state but steers to where the target is now.
     st.DstX = x;
