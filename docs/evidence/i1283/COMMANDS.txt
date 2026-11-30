@@ -1,0 +1,47 @@
+# Item 1283 - commands, from the repo root, in order. Slice slice-i1283 (branch slice/slice-i1283).
+./stack.sh new slice-i1283 --bots 25 --no-wait
+# code 1: 90a787d1ab (TankHoldsSpotLocked: a target whose unsafe point is an encounter boss's aggro radius is chased
+#         through the melee gate past the spot's wait; hold_spot result=kept_boss then=melee_gate)
+./dev-loop.sh --stack slice-i1283
+# slice bots.conf: Bot.AutoLogin.Min/Max 25 (already), Bot.Dungeon.QueueWithoutPlayer 0->1, Bot.Dungeon.DungeonId 0->8,
+#                  Bot.Dungeon.PartiesPerDungeon 1->5
+
+## run 1 (90a787d1ab2e): same staging as item 1259
+tools/observe/observe slice-i1283 console "bots create random 1 <class id>"   # warrior 1 x5, priest 5 x5, rogue 4 x5, hunter 3 x5, warlock 9 x5 (Manadar..Abelard, guids 93-117)
+tools/observe/observe slice-i1283 console "character level <name> 18"         # x25
+tools/observe/observe slice-i1283 console "bots chromietime <name> cata"      # x25
+tools/observe/observe slice-i1283 console "bots goal <name> none"             # x25
+tools/observe/observe slice-i1283 console "bots resume <name>"                # x25 (all answered 'is not stopped')
+./stack.sh party slice-i1283 Manadar,...,Abelard --no-wait
+./dev-loop.sh --stack slice-i1283 --force                                      # restart; boot run_id 3, rev 90a787d1ab2e, t0 1796023749558; parties 01-05
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1283/logs/worldserver/bots-events.sqlite <run1 window> 1796023749558   # cut at +815 s
+python3 -I docs/evidence/i1283/attendant.py <run1 window> 1796023749558      # attendant-run1.txt
+python3 -I docs/evidence/i1256/baron.py <run1 window> 1796023749558          # baron-run1.txt: 2 of 5 parties engaged the Baron before step 7 (01, 05)
+python3 -I docs/evidence/i1259/horse.py <run1 window> 1796023749558          # horse-run1.txt
+# baseline: attendant.py on item 1259's run 2 and run 3 windows -> base-i1259-run2.txt, base-i1259-run3.txt
+# run 1 traced: the Baron add rows follow the tank's hazard legs (party 01 +616 s Haunted Servitor ground effect,
+# party 05 +575 s Rain of Fire) to points 14-16 yd from the Baron -> code 2
+
+## code 2: dba4fcc673 (EscapeSpotUsable: MemberMoveAllowed kind hazard)
+./dev-loop.sh --stack slice-i1283
+
+## run 2 (dba4fcc673b9): fresh bots Hadrian..Walton (guids 118-142), same staging
+./stack.sh party slice-i1283 Hadrian,...,Walton --no-wait
+./dev-loop.sh --stack slice-i1283 --sql                                        # restart; boot run_id 5, t0 1796024766809; parties 06-0A
+python3 -I docs/evidence/i1283/attendant.py <run2 window> 1796024766809      # attendant-run2.txt (window cut at +904 s)
+python3 -I docs/evidence/i1256/baron.py <run2 window> 1796024766809          # baron-run2.txt: 0 of 5 before step 7
+python3 -I docs/evidence/i1259/horse.py <run2 window> 1796024766809          # horse-run2.txt
+# run 2 traced: party 06 (warrior, priest, 3 rogues) wiped on the Attendants: its tank kept a held Attendant (371144,
+# the patrolling one, stopped 10.5 yd from the Baron: melee_gate what=stand) for 147 s while two Attendants in its
+# melee reach shot the party down -> code 3
+
+## code 3: fa170ce739 (ResolveTankThreatPick: a held/slipping current target the melee gate stands out for gives way
+##         to a fight enemy in the tank's melee reach)
+./dev-loop.sh --stack slice-i1283
+
+## run 3 (fa170ce73985): fresh bots Alonso..Warren (guids 143-167), same staging
+./stack.sh party slice-i1283 Alonso,...,Warren --no-wait
+./dev-loop.sh --stack slice-i1283 --sql                                        # restart; boot run_id 7, t0 1796025866807; parties 0B-0F
+python3 -I docs/evidence/i1283/attendant.py <run3 window> 1796025866807      # attendant-run3.txt (window cut at +943 s)
+python3 -I docs/evidence/i1256/baron.py <run3 window> 1796025866807          # baron-run3.txt: 0 of 5 before step 7
+python3 -I docs/evidence/i1259/horse.py <run3 window> 1796025866807          # horse-run3.txt: 0 deaths, 4 horse pulls, hold_spot dropped on each

@@ -1,0 +1,62 @@
+== Party-0-000000000006 tank Hadrian (118) members Hadrian(118,class 1),Errol(123,class 5),Patrick(128,class 4),Judd(129,class 4),Duncan(130,class 4)
+  pull_n 12 at 591.2s picker walk_clear pack 3 target_yd 27.0; window to 660.0s
+    hold_spot 591.2s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 594.5s result=dropped then= target=Shadowy Attendant tank_yd=23.20795440673828 boss_yd= held_ms=
+    hold_spot 609.5s result=released then= target=Shadowy Attendant tank_yd=15.091178894042969 boss_yd= held_ms=15006
+    hold_spot 640.2s result=kept_boss then= target=Shadowy Attendant tank_yd=29.3831844329834 boss_yd=19.747913360595703 held_ms=
+    tank Attendant out_of_melee: closes 2 out_s 43.6; posture melee rows on Attendants 2 max threat 30; damage on 2 Attendants 1629
+    tank move_refused by kind (rows, refused sum, nearest): chase 15 3917 [Shadowy Attendant,Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  party wipes (result=detected, whole window): 0
+== Party-0-000000000007 tank Raiford (119) members Raiford(119,class 1),Arius(124,class 5),Reid(131,class 4),Arlan(132,class 4),Regis(133,class 3)
+  pull_n 15 at 489.4s picker walk_clear pack 5 target_yd 27.0; window to 541.2s
+    hold_spot 489.4s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 492.2s result=dropped then= target=Shadowy Attendant tank_yd=20.49085235595703 boss_yd= held_ms=
+    hold_spot 522.4s result=kept_boss then= target=Shadowy Attendant tank_yd=20.081087112426758 boss_yd=16.837995529174805 held_ms=
+    tank Attendant out_of_melee: closes 3 out_s 35.5; posture melee rows on Attendants 2 max threat 6; damage on 2 Attendants 615
+    tank move_refused by kind (rows, refused sum, nearest): chase 12 3388 [Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  party wipes (result=detected, whole window): 0
+== Party-0-000000000008 tank Eric (120) members Eric(120,class 1),Holden(125,class 5),Jonah(134,class 3),Bruce(135,class 3),Draven(136,class 3)
+  pull_n 11 at 468.6s picker engaged pack 1 target_yd 0.6; window to 469.8s
+    hold_spot 468.6s result=clear then= target= tank_yd= boss_yd= held_ms=
+    tank Attendant out_of_melee: closes 1 out_s 1.1; posture melee rows on Attendants 1 max threat 148379; damage on 1 Attendants 2048
+    tank move_refused by kind (rows, refused sum, nearest): none
+    tank melee_gate (what/why rows min bot_yd3d): none
+  pull_n 14 at 543.2s picker walk_clear pack 5 target_yd 27.0; window to 604.1s
+    hold_spot 543.2s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 545.0s result=dropped then= target=Shadowy Attendant tank_yd=11.559778213500977 boss_yd= held_ms=
+    hold_spot 562.1s result=kept_boss then= target=Shadowy Attendant tank_yd=14.231182098388672 boss_yd=23.176530838012695 held_ms=
+    tank Attendant out_of_melee: closes 1 out_s 38.2; posture melee rows on Attendants 1 max threat 0; damage on 1 Attendants 1030
+    tank move_refused by kind (rows, refused sum, nearest): chase 12 3235 [Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  party wipes (result=detected, whole window): 0
+== Party-0-000000000009 tank Brayden (121) members Brayden(121,class 1),Kuthbert(126,class 5),Adin(137,class 3),Yani(138,class 9),Silas(139,class 9)
+  pull_n 13 at 597.5s picker walk_clear pack 5 target_yd 26.9; window to 777.5s
+    hold_spot 597.5s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 599.6s result=dropped then= target=Haunted Servitor tank_yd=14.99779224395752 boss_yd= held_ms=
+    hold_spot 619.1s result=kept_boss then= target=Shadowy Attendant tank_yd=15.871450424194336 boss_yd=19.747913360595703 held_ms=
+    hold_spot 649.8s result=kept_boss then= target=Shadowy Attendant tank_yd=18.57709503173828 boss_yd=15.00922679901123 held_ms=
+    tank Attendant out_of_melee: closes 1 out_s 33.9; posture melee rows on Attendants 1 max threat 11; damage on 1 Attendants 659
+    tank move_refused by kind (rows, refused sum, nearest): chase 18 4793 [Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): none
+    death 630.6s Kuthbert killer  0
+    death 642.2s Yani killer Shadowy Attendant 47231
+    death 651.7s Brayden killer Shadowy Attendant 47231
+    death 673.2s Silas killer Haunted Servitor 3875
+    wipe 651.7s result=detected
+    wipe 651.7s result=regroup
+  party wipes (result=detected, whole window): 1
+== Party-0-00000000000A tank Abelard (122) members Abelard(122,class 1),Yancy(127,class 5),Nelson(140,class 9),Barraud(141,class 9),Marius(142,class 9)
+  pull_n 14 at 580.9s picker walk_clear pack 5 target_yd 27.0; window to 637.7s
+    hold_spot 580.9s result=clear then= target= tank_yd= boss_yd= held_ms=
+    hold_spot 582.8s result=dropped then= target=Shadowy Attendant tank_yd=13.06632137298584 boss_yd= held_ms=
+    hold_spot 602.7s result=kept_boss then= target=Shadowy Attendant tank_yd=15.40254020690918 boss_yd=23.176530838012695 held_ms=
+    hold_spot 618.9s result=kept_boss then= target=Shadowy Attendant tank_yd=18.662029266357422 boss_yd=19.747913360595703 held_ms=
+    tank Attendant out_of_melee: closes 1 out_s 34.6; posture melee rows on Attendants 1 max threat 0; damage on 1 Attendants 2839
+    tank move_refused by kind (rows, refused sum, nearest): chase 11 2983 [Baron Silverlaine]
+    tank melee_gate (what/why rows min bot_yd3d): none
+  party wipes (result=detected, whole window): 0
+== Party-0-00000000000B tank Brayden (121) members Brayden(121,class 1),Kuthbert(126,class 5),Adin(137,class 3),Yani(138,class 9),Silas(139,class 9)
+  party wipes (result=detected, whole window): 0
+pooled: {'pulls': 6, 'kept_boss_pulls': 5, 'closes': 9, 'reached_or_threat': 6, 'chase_refused': 18316, 'deaths': 4, 'deaths_47231': 2, 'wipes': 1}
