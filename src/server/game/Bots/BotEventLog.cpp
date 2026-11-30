@@ -785,7 +785,7 @@ void BotEvent::Emit()
         return;
     _on = false;    // one Emit per event
     _r.Payload += '}';
-    _r.T = NowMs();
+    _r.T = _atMs ? _atMs : NowMs();
     sBotEventLog->Push(std::move(_r));
 }
 
@@ -844,16 +844,17 @@ Player const* BotDoorRows::AsBot(Unit const* unit)
 }
 
 void BotDoorRows::Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
-    float x, float y, float z, uint32 pathType, float dstX, float dstY, float dstZ)
+    float x, float y, float z, uint32 pathType, bool launched, float dstX, float dstY, float dstZ, int64 atMs)
 {
     if (!bot || !mover || !sBotEventLog->Enabled())
         return;
-    if (!DoorRowDue(mover->GetGUID(), doorSpawnId, bot->GetGUID().GetCounter()))
+    // Item 1200: a probe row is deduplicated under its own key (bit 60), so it never suppresses a launched row.
+    if (!DoorRowDue(mover->GetGUID(), launched ? doorSpawnId : (doorSpawnId | (uint64(1) << 60)), bot->GetGUID().GetCounter()))
         return;
     Creature const* const creature = mover->ToCreature();
-    BotEvent("Travel", "door", "cut").Bot(bot).Str("unit", mover->GetGUID().ToString()).UInt("entry", creature ? creature->GetEntry() : 0)
+    BotEvent("Travel", "door", "cut").At(atMs).Bot(bot).Str("unit", mover->GetGUID().ToString()).UInt("entry", creature ? creature->GetEntry() : 0)
         .Str("name", mover->GetName()).Str("via", via).UInt("door_spawn", doorSpawnId).UInt("door_entry", doorEntry)
-        .Real("cut_x", x).Real("cut_y", y).Real("cut_z", z).UInt("path_type", pathType)
+        .Real("cut_x", x).Real("cut_y", y).Real("cut_z", z).UInt("path_type", pathType).UInt("launched", launched ? 1 : 0)
         .Real("dst_x", dstX).Real("dst_y", dstY).Real("dst_z", dstZ)
         .UInt("motion", uint32(mover->GetMotionMaster()->GetCurrentMovementGeneratorType()))
         .Real("unit_x", mover->GetPositionX()).Real("unit_y", mover->GetPositionY()).Real("unit_z", mover->GetPositionZ()).Emit();
@@ -883,7 +884,7 @@ int BotDoorRows::CutBotMove(Player const* bot, std::vector<G3D::Vector3>& points
         return 0;
     bool const nothing = result == PathGenerator::DoorCutResult::Nothing;
     Cut(bot, bot, via, cut.DoorSpawnId, cut.DoorEntry, cut.Point.x, cut.Point.y, cut.Point.z,
-        uint32(nothing ? PATHFIND_NOPATH : PATHFIND_INCOMPLETE));
+        uint32(nothing ? PATHFIND_NOPATH : PATHFIND_INCOMPLETE), true);
     return nothing ? 2 : 1;
 }
 

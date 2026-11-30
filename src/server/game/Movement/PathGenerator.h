@@ -91,6 +91,46 @@ enum PathType
     PATHFIND_FARFROMPOLY       = PATHFIND_FARFROMPOLY_START | PATHFIND_FARFROMPOLY_END, // start or end positions are far from the mmap poligon
 };
 
+class Player;
+class Unit;
+
+/**
+ * Item 1200: the Travel.door.cut row of a bot's path a closed door cut, held until it is known whether a spline was launched
+ * along the path. PathGenerator::CutAtClosedDoor sets it; MoveSplineInit::Launch (NoteLaunch) writes it `launched` 1 when the
+ * launched spline ends at the cut point (within 1 yd); a row nobody launched is written `launched` 0 (a probe) when the next
+ * CalculatePath starts or its holder is destroyed. A holder that outlives the generator (PathGenerator::TakeDoorCutRow) keeps
+ * the row for a path copied and launched later.
+ */
+class TC_GAME_API PendingDoorCut
+{
+    public:
+        PendingDoorCut() = default;
+        PendingDoorCut(PendingDoorCut&& other) noexcept;
+        PendingDoorCut& operator=(PendingDoorCut&& other) noexcept;
+        PendingDoorCut(PendingDoorCut const&) = delete;
+        PendingDoorCut& operator=(PendingDoorCut const&) = delete;
+        ~PendingDoorCut();
+
+        bool IsPending() const { return _bot != nullptr; }
+        void Set(Player const* bot, uint64 doorSpawnId, uint32 doorEntry, G3D::Vector3 const& point, uint32 pathType, G3D::Vector3 const& end);
+        /// Writes the row (when pending) with `launched` \a launched and clears it.
+        void Write(bool launched);
+        /// A spline of \a unit ending at \a end was launched: writes `launched` 1 every pending row of the unit whose cut point is within 1 yd of it.
+        static void NoteLaunch(Unit const* unit, G3D::Vector3 const& end);
+
+    private:
+        void Unregister();
+
+        Player const* _bot = nullptr;
+        uint64 _doorSpawnId = 0;
+        uint32 _doorEntry = 0;
+        uint32 _pathType = 0;
+        int64 _atMs = 0;
+        G3D::Vector3 _point;
+        G3D::Vector3 _end;
+        std::vector<PendingDoorCut*>* _list = nullptr;  // the thread's list of pending rows this one is in
+};
+
 class TC_GAME_API PathGenerator
 {
     public:
@@ -212,6 +252,9 @@ class TC_GAME_API PathGenerator
             G3D::Vector3 Point;     // the path's new end
         };
         DoorCut const& GetDoorCut() const { return _doorCut; }
+        // Item 1200: the bot's pending Travel.door.cut row of the last CalculatePath (see PendingDoorCut). A caller that copies
+        // the path and launches it after this generator is gone takes it and keeps it until the launch.
+        PendingDoorCut TakeDoorCutRow() { return std::move(_pendingCut); }
         // Item 1160: the closed door the last CalculatePath's search met and routed around (its path does not cross it);
         // DoorSpawnId 0 when none.
         struct DoorAround
@@ -249,11 +292,12 @@ class TC_GAME_API PathGenerator
         PathType _type;                     // tells what kind of path this is
         char const* _shortcutCause = "none"; // first check that failed in CalculatePath
         DoorCut _doorCut;                   // item 1160: the closed door the last CalculatePath cut the path before
+        PendingDoorCut _pendingCut;         // item 1200: a bot's row for that cut, written when a spline is launched or as a probe
         bool _probeAnyFlags = false;
         DoorAround _doorAround;             // item 1160: the closed door the last CalculatePath's search went around
         // Item 1160: ends the path before the first closed door it crosses (see GetDoorCut).
         void CutAtClosedDoor();
-        void EmitDoorCutRow() const;
+        void SetPendingDoorCutRow();
         // Item 1160: the closed door the plain search's path (no door cost) crosses for the last CalculatePath, nullptr when none.
         GameObject const* PlainPathDoor() const;
         // Item 1181: a door-cost findPath that met a closed door and returned a partial corridor (DT_PARTIAL_RESULT: out of

@@ -2156,6 +2156,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     }
     std::string walkTries;      // its refusals, appended to tries
     Movement::PointsArray legPath;  // item 1059: the accepted candidate's points, launched along the surface
+    PendingDoorCut legRow;          // item 1200: that candidate's door-cut row (a path closed door cut), written when the leg is launched; a probe otherwise
     static char const* const turnLabels[] = { "turn0", "turn30", "turn-30", "turn60", "turn-60" };
     // Item 1105: a leg that ends where the bot already stands - its walk's last point within NEAR_LAND_GAP_YD (the moveto
     // arrival) of the bot in 2D and on the bot's floor (BotTravelMgr::PointOnTargetFloor) - while the bot has not arrived
@@ -2264,6 +2265,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 {
                     accepted = true;
                     legPath = pts;
+                    legRow = straight.TakeDoorCutRow();
                     endToDst = pathEndGap(pts);
                     pathType = straight.GetPathType();
                     legCause = ShortcutCause(straight);
@@ -2280,6 +2282,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             accepted = true;
             legPath = path.GetPath();
             endToDst = pathEndGap(path.GetPath());
+            legRow = path.TakeDoorCutRow();
             pathType = path.GetPathType();
             legCause = ShortcutCause(path);
             points = path.GetPath().size();
@@ -2311,6 +2314,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 {
                     accepted = true;
                     legPath = ground.GetPath();
+                    legRow = ground.TakeDoorCutRow();
                     endToDst = pathEndGap(ground.GetPath());
                     pz = gz;
                     pathType = ground.GetPathType();
@@ -2487,6 +2491,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             accepted = true;
             legPath = path.GetPath();
             farPlan = "bearing";
+            legRow = path.TakeDoorCutRow();
             px = lx;
             py = ly;
             pz = lz;

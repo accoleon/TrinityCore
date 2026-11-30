@@ -75,6 +75,9 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
 
     TC_METRIC_DETAILED_EVENT("mmap_events", "CalculatePath", "");
 
+    // Item 1200: the previous search's cut row that no launch took is a probe.
+    _pendingCut.Write(false);
+
     G3D::Vector3 dest(destX, destY, destZ);
     SetEndPosition(dest);
 
@@ -287,7 +290,7 @@ void PathGenerator::CutAtClosedDoor()
             break;
     }
     SetActualEndPosition(_doorCut.Point);
-    EmitDoorCutRow();
+    SetPendingDoorCutRow();
 }
 
 PathGenerator::DoorCutResult PathGenerator::CutPointsAtClosedDoor(WorldObject const* mover, Movement::PointsArray& points, DoorCut& doorCut)
@@ -360,12 +363,86 @@ PathGenerator::DoorCutResult PathGenerator::CutPointsAtClosedDoor(WorldObject co
     return DoorCutResult::None;
 }
 
-void PathGenerator::EmitDoorCutRow() const
+void PathGenerator::SetPendingDoorCutRow()
 {
     // A bot's own cut is a row on itself; a creature's cut is written by its chase, on the bot it chases.
     if (Player const* bot = BotDoorRows::AsBot(_source->ToUnit()))
-        BotDoorRows::Cut(bot, bot, "path", _doorCut.DoorSpawnId, _doorCut.DoorEntry, _doorCut.Point.x, _doorCut.Point.y, _doorCut.Point.z, uint32(_type),
-            _endPosition.x, _endPosition.y, _endPosition.z);
+        _pendingCut.Set(bot, _doorCut.DoorSpawnId, _doorCut.DoorEntry, _doorCut.Point, uint32(_type), _endPosition);
+}
+
+namespace
+{
+    thread_local std::vector<PendingDoorCut*> t_pendingDoorCuts;
+}
+
+PendingDoorCut::PendingDoorCut(PendingDoorCut&& other) noexcept
+{
+    *this = std::move(other);
+}
+
+PendingDoorCut& PendingDoorCut::operator=(PendingDoorCut&& other) noexcept
+{
+    if (this == &other)
+        return *this;
+    Write(false);
+    if (other._bot)
+    {
+        Set(other._bot, other._doorSpawnId, other._doorEntry, other._point, other._pathType, other._end);
+        _atMs = other._atMs;
+        other.Unregister();
+        other._bot = nullptr;
+    }
+    return *this;
+}
+
+PendingDoorCut::~PendingDoorCut()
+{
+    Write(false);
+}
+
+void PendingDoorCut::Set(Player const* bot, uint64 doorSpawnId, uint32 doorEntry, G3D::Vector3 const& point, uint32 pathType, G3D::Vector3 const& end)
+{
+    Write(false);
+    _bot = bot;
+    _doorSpawnId = doorSpawnId;
+    _doorEntry = doorEntry;
+    _point = point;
+    _pathType = pathType;
+    _end = end;
+    _atMs = BotEventLog::NowMs();
+    _list = &t_pendingDoorCuts;
+    _list->push_back(this);
+}
+
+void PendingDoorCut::Unregister()
+{
+    if (!_list)
+        return;
+    _list->erase(std::remove(_list->begin(), _list->end(), this), _list->end());
+    _list = nullptr;
+}
+
+void PendingDoorCut::Write(bool launched)
+{
+    if (!_bot)
+        return;
+    Player const* const bot = _bot;
+    _bot = nullptr;
+    Unregister();
+    BotDoorRows::Cut(bot, bot, "path", _doorSpawnId, _doorEntry, _point.x, _point.y, _point.z, _pathType, launched,
+        _end.x, _end.y, _end.z, _atMs);
+}
+
+void PendingDoorCut::NoteLaunch(Unit const* unit, G3D::Vector3 const& end)
+{
+    if (t_pendingDoorCuts.empty())
+        return;
+    std::vector<PendingDoorCut*> hit;
+    for (PendingDoorCut* row : t_pendingDoorCuts)
+        if (row->_bot == unit && (row->_point - end).squaredLength() <= 1.0f)
+            hit.push_back(row);
+    for (PendingDoorCut* row : hit)
+        row->Write(true);
 }
 
 bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool forceDest)
