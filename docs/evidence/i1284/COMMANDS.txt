@@ -8,3 +8,6 @@
 ./dev-loop.sh --stack slice-i1284 --force   # boot run_id 3, t0 1796052415824; parties formed
 python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1284/logs/worldserver/bots-events.sqlite <window> 1796052415824   # cut at +2083 s
 sqlite3 <window> "select json_extract(payload,'$.cause'),json_extract(payload,'$.via'),count(*) from event where type='died' and feature='death' group by 1,2"
+# run 2: fresh bots Jeff..Garth (guids 118-142), same staging; ./stack.sh party ...; ./dev-loop.sh --stack slice-i1284 --sql (boot run_id 6, t0 1796054795718);
+#   tools/observe/observe slice-i1284 console "bots spec <Nielas|Alonso|Shal|Yancy|Wayne> 257" -> 'specialization: holy' x5 (Combat.spec.talent spec 257 rows for guids 123-127)
+#   window cut at +2514 s; 1 death (Dark Creeper, via kill), 0 unknown, 0 rows with 20711
