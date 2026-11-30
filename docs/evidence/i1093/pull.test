@@ -1,0 +1,4 @@
+type .respawn
+sleep 3
+type .go creature id 61408
+sleep 5
