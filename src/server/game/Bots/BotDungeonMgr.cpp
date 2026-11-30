@@ -215,8 +215,11 @@ namespace
     constexpr float BOT_DUNGEON_SIGHT_RING_STEP_YD = 3.0f;
     constexpr uint32 BOT_DUNGEON_SIGHT_BEARINGS = 16;
     constexpr uint32 BOT_DUNGEON_SIGHT_MAX_PATHS = 12;
-    constexpr float BOT_DUNGEON_SIGHT_RANGE_YD = 45.0f;
+    constexpr float BOT_DUNGEON_SIGHT_RANGE_YD = 40.0f;
+    constexpr float BOT_DUNGEON_SIGHT_STEP_YD = 1.5f;
+    constexpr uint32 BOT_DUNGEON_SIGHT_MAX_STOPS = 24;
     constexpr uint32 BOT_DUNGEON_SIGHT_TAUNT_WAIT_MS = 4000;
+    constexpr float BOT_DUNGEON_SIGHT_TAUNT_YD = 30.0f;
     constexpr uint32 BOT_DUNGEON_SIGHT_PULL_MS = 30000;
     constexpr uint32 BOT_DUNGEON_SIGHT_SEEN_MS = 1500;
     constexpr uint32 BOT_DUNGEON_SIGHT_TEST_MS = 1000;
@@ -7916,14 +7919,50 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
 
 namespace
 {
-    /// Item 1292: the point (x, y, z) is hidden from \a target: the core's one-way line of sight from the target and the
-    /// bots' two-way eye test (`BotSteer::EyesMeet`, item 1134's hit-sphere aim) are both blocked at the eye height
-    /// \a eye, or the point is beyond `BOT_DUNGEON_SIGHT_RANGE_YD` of it.
-    bool SightHidden(Map const* map, PhaseShift const& phase, Unit const* target, float x, float y, float z, float eye)
+    /// Item 1292: where \a caster, standing where it is and walking its own navmesh path toward a victim standing at
+    /// (x, y, z) with eye height \a eye, first has the victim in its spell's reach: within `BOT_DUNGEON_SIGHT_RANGE_YD` and
+    /// in line of sight (the core's cast test from the caster's eye, M2s ignored, or the bots' two-way eye test,
+    /// `BotSteer::EyesMeetAt`, item 1134). The walk is sampled every `BOT_DUNGEON_SIGHT_STEP_YD`; \a stop is its own spot
+    /// when it already reaches the victim, the path's end when nothing on the way does. False: no path.
+    bool CasterStop(Map* map, PhaseShift const& phase, Creature* caster, float x, float y, float z, float eye, G3D::Vector3& stop,
+        float& walked)
     {
-        if (target->GetExactDist(x, y, z) > BOT_DUNGEON_SIGHT_RANGE_YD)
+        float const casterEye = caster->GetCollisionHeight();
+        auto const reaches = [&](float px, float py, float pz)
+        {
+            if (std::hypot(px - x, py - y) > BOT_DUNGEON_SIGHT_RANGE_YD)
+                return false;
+            return map->isInLineOfSight(phase, px, py, pz + casterEye, x, y, z + eye, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
+                || BotSteer::EyesMeetAt(map, phase, x, y, z + eye, px, py, pz + casterEye);
+        };
+        walked = 0.0f;
+        stop = G3D::Vector3(caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ());
+        if (reaches(stop.x, stop.y, stop.z))
             return true;
-        return !target->IsWithinLOS(x, y, z + eye) && !BotSteer::EyesMeet(map, phase, x, y, z + eye, target);
+        PathGenerator path(caster);
+        if (!path.CalculatePath(x, y, z, false) || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)))
+            return false;
+        Movement::PointsArray const& points = path.GetPath();
+        for (size_t i = 1; i < points.size(); ++i)
+        {
+            G3D::Vector3 const from = points[i - 1];
+            G3D::Vector3 const to = points[i];
+            float const leg = (to - from).length();
+            uint32 const steps = std::max<uint32>(1, uint32(std::ceil(leg / BOT_DUNGEON_SIGHT_STEP_YD)));
+            for (uint32 step = 1; step <= steps; ++step)
+            {
+                G3D::Vector3 const p = from + (to - from) * (float(step) / float(steps));
+                walked += leg / float(steps);
+                if (reaches(p.x, p.y, p.z))
+                {
+                    stop = p;
+                    return true;
+                }
+            }
+        }
+        if (!points.empty())
+            stop = points.back();
+        return true;
     }
 
     bool SightInTeleportTrigger(Player* bot, float x, float y, float z)
@@ -7963,14 +8002,19 @@ bool BotDungeonMgr::MeleePointsRefusedForBoss(Player* tank, Run const& run, Unit
 }
 
 bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, float& outX, float& outY, float& outZ,
-    uint32& tested, float& outWalk) const
+    uint32& tested, float& outWalk, G3D::Vector3& outStop) const
 {
     tested = 0;
     outWalk = 0.0f;
+    Creature* const caster = target->ToCreature();
+    if (!caster)
+        return false;
     Map* const map = tank->GetMap();
     PhaseShift const& phase = tank->GetPhaseShift();
     float const eye = tank->GetCollisionHeight();
 
+    // The candidates: ground points on rings round the tank, clear of every un-engaged aggro radius with the party's
+    // spread, nearest first.
     struct Candidate { float X, Y, Z, Straight; };
     std::vector<Candidate> candidates;
     for (float r = BOT_DUNGEON_SIGHT_RING_MIN_YD; r <= BOT_DUNGEON_SIGHT_RING_MAX_YD; r += BOT_DUNGEON_SIGHT_RING_STEP_YD)
@@ -7982,9 +8026,6 @@ bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, f
             float const z = map->GetHeight(phase, x, y, tank->GetPositionZ() + 4.0f, true, 10.0f);
             if (!std::isfinite(z) || z <= INVALID_HEIGHT || std::fabs(z - tank->GetPositionZ()) > 6.0f)
                 continue;
-            if (!SightHidden(map, phase, target, x, y, z, eye))
-                continue;
-            ++tested;
             Creature* nearest = nullptr;
             float margin = 0.0f;
             if (!ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_SIGHT_SPREAD_YD))
@@ -7996,10 +8037,23 @@ bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, f
     uint32 paths = 0;
     for (Candidate const& c : candidates)
     {
-        if (paths++ >= BOT_DUNGEON_SIGHT_MAX_PATHS)
+        if (tested >= BOT_DUNGEON_SIGHT_MAX_STOPS || paths >= BOT_DUNGEON_SIGHT_MAX_PATHS)
             break;
+        // (c) where the caster, walking to a victim on the point, first reaches it with its spell is clear of every
+        // un-engaged aggro radius: it leaves the boss's radius before it stops to cast.
+        ++tested;
+        G3D::Vector3 stop;
+        float casterWalk = 0.0f;
+        if (!CasterStop(map, phase, caster, c.X, c.Y, c.Z, eye, stop, casterWalk) || casterWalk <= 0.0f)
+            continue;
+        Creature* stopNearest = nullptr;
+        float stopMargin = 0.0f;
+        if (!ClearOfUnengaged(tank, run, stop.x, stop.y, stop.z, stopNearest, stopMargin, BOT_DUNGEON_SIGHT_SPREAD_YD))
+            continue;
         if (SightInTeleportTrigger(tank, c.X, c.Y, c.Z))
             continue;
+        // (b) the tank reaches the point on the navmesh along clear points.
+        ++paths;
         PathGenerator path(tank);
         if (!path.CalculatePath(c.X, c.Y, c.Z, false)
             || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT | PATHFIND_NOT_USING_PATH)))
@@ -8013,7 +8067,6 @@ bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, f
         float const walk = path.GetPathLength();
         if (walk > c.Straight * 1.8f + 10.0f)
             continue;
-        // The walk itself keeps out of every un-engaged aggro radius and off the teleport triggers.
         bool blocked = false;
         for (size_t i = 1; i < points.size() && !blocked; ++i)
         {
@@ -8030,13 +8083,11 @@ bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, f
         }
         if (blocked)
             continue;
-        // The path's end, which the hidden test was not made for, is tested again.
-        if (!SightHidden(map, phase, target, end.x, end.y, end.z, eye))
-            continue;
         outX = end.x;
         outY = end.y;
         outZ = end.z;
         outWalk = walk;
+        outStop = stop;
         return true;
     }
     return false;
@@ -8096,12 +8147,18 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
 
         float x = 0.0f, y = 0.0f, z = 0.0f, walk = 0.0f;
         uint32 tested = 0;
-        bool const found = PickSightPoint(tank, run, target, x, y, z, tested, walk);
+        G3D::Vector3 stop;
+        bool const found = PickSightPoint(tank, run, target, x, y, z, tested, walk, stop);
         BotEvent ev = row(found ? "started" : "released");
         bossOf(ev, boss);
         ev.UInt("tested", tested);
         if (found)
-            ev.Real("x", x).Real("y", y).Real("z", z).Real("walk_yd", walk).Real("point_target_yd", creature->GetExactDist(x, y, z));
+        {
+            ev.Real("x", x).Real("y", y).Real("z", z).Real("walk_yd", walk).Real("point_target_yd", creature->GetExactDist(x, y, z))
+                .Real("stop_x", stop.x).Real("stop_y", stop.y).Real("stop_target_yd", creature->GetExactDist(stop.x, stop.y, stop.z));
+            if (boss)
+                ev.Real("stop_boss_yd", boss->GetExactDist2d(stop.x, stop.y));
+        }
         else
             ev.Str("why", "no_point");
         ev.Emit();
@@ -8152,7 +8209,8 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
         // The taunt (the rotation's `target_loose` taunt rule on its victim) turns the target on the tank; it stands
         // facing it until then.
         bool const turned = BotAI::ThreatVictimOf(creature) == tank;
-        if (!turned && getMSTimeDiff(run.SightPhaseMs, now) < BOT_DUNGEON_SIGHT_TAUNT_WAIT_MS)
+        bool const tauntReach = tank->IsWithinDistInMap(creature, BOT_DUNGEON_SIGHT_TAUNT_YD) && tank->IsWithinLOSInMap(creature);
+        if (!turned && tauntReach && getMSTimeDiff(run.SightPhaseMs, now) < BOT_DUNGEON_SIGHT_TAUNT_WAIT_MS)
         {
             if (active == CHASE_MOTION_TYPE || active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE)
             {
@@ -8164,7 +8222,7 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
         }
         run.SightPhase = 2;
         run.SightPhaseMs = now ? now : 1;
-        row("moving").Str("why", turned ? "turned" : "taunt_wait").UInt("waited_ms", getMSTimeDiff(run.SightStartMs, now))
+        row("moving").Str("why", turned ? "turned" : (tauntReach ? "taunt_wait" : "taunt_reach")).UInt("waited_ms", getMSTimeDiff(run.SightStartMs, now))
             .Real("x", run.SightX).Real("y", run.SightY).Emit();
     }
 
@@ -8248,7 +8306,9 @@ bool BotDungeonMgr::SightPullSpot(Player* member, float& x, float& y, float& z)
     Creature* nearest = nullptr;
     float margin = 0.0f;
     if (std::isfinite(oz) && oz > INVALID_HEIGHT && std::fabs(oz - run.SightZ) <= 2.0f
-        && SightHidden(map, member->GetPhaseShift(), target, ox, oy, oz, member->GetCollisionHeight())
+        && !map->isInLineOfSight(member->GetPhaseShift(), target->GetPositionX(), target->GetPositionY(),
+            target->GetPositionZ() + target->GetCollisionHeight(), ox, oy, oz + member->GetCollisionHeight(), LINEOFSIGHT_ALL_CHECKS,
+            VMAP::ModelIgnoreFlags::M2)
         && ClearOfUnengaged(member, run, ox, oy, oz, nearest, margin))
     {
         x = ox;
