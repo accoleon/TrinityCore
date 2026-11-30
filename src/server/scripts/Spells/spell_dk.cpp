@@ -1439,6 +1439,8 @@ class spell_dk_raise_dead : public SpellScript
 
 // 55090 - Scourge Strike
 // 207311 - Clawing Shadows
+// 433895 - Vampiric Strike
+// Lesser Ghoul 1254252 effect 1 names Vampiric Strike 433895; the aura guard below keeps Blood's Vampiric Strike (no 1254252) unaffected.
 // Lesser Ghoul 1254252 has ProcTypeMask2 PROC_FLAG_2_CAST_SUCCESSFUL but only SPELL_AURA_SET_ACTION_BUTTON_SPELL_COUNT
 // effects, so the core generates no proc entry for it: the successful strike consumes one stack here and summons a
 // Lesser Ghoul 275430 (creature 237409).
