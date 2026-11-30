@@ -1297,11 +1297,23 @@ namespace BotRotationDsl
                     Expect("at");
                     action.Target = ParseTarget(&action.TargetExpr);
                 }
-                else if (!AtEnd() && !(Current().Type == Token::Kind::Name && Current().Text == "empower"))
+                else if (!AtEnd() && !(Current().Type == Token::Kind::Name && (Current().Text == "empower" || Current().Text == "pool")))
                     action.Target = ParseTarget(&action.TargetExpr);
 
                 ParseEmpower(action);
+                ParsePool(action);
                 return action;
+            }
+
+            /// Item 1294: the optional last tail `pool` (on `cast` only, after any `empower N`).
+            void ParsePool(Action& action)
+            {
+                if (AtEnd() || Current().Type != Token::Kind::Name || Current().Text != "pool")
+                    return;
+                if (action.Kind != ActionKind::Cast)
+                    throw ParseError{ "'pool' is only valid on cast" };
+                ++_index;
+                action.Pool = true;
             }
 
             /// Item 516: the optional trailing `empower N` (release rank of an empower spell).
