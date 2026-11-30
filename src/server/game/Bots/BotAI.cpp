@@ -6417,11 +6417,17 @@ namespace
     }
 
     /// The world's say on a geometry-safe spot (roadmap item 770): a walkable path of sane length, and for a
-    /// bot fighting at range a line of sight to its victim from there. `z` receives the spot's floor.
+    /// bot fighting at range a line of sight to its victim from there. `z` receives the spot's floor. Item 1283: in a
+    /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,
+    /// kind `hazard`): with the tank fighting the Shadowy Attendants at their spawn, its dodges out of a Haunted
+    /// Servitor's ground effect and a Rain of Fire walked it 14-16 yd from Baron Silverlaine and pulled him.
     bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z)
     {
         z = bot->GetPositionZ();
         bot->UpdateAllowedPositionZ(x, y, z);
+
+        if (!sBotDungeonMgr->MemberMoveAllowed(bot, x, y, z, "hazard"))
+            return false;
 
         PathGenerator path(bot);
         path.CalculatePath(x, y, z, false);
