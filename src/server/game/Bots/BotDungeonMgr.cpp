@@ -7718,7 +7718,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
         // point and that spread (`BOT_DUNGEON_PARTY_SPREAD_YD` more) must be out of every un-engaged aggro radius.
         safeTarget = ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), unsafeBy,
             unsafeMargin, BOT_DUNGEON_PARTY_SPREAD_YD);
-        if (!safeTarget && opened && run.HoldGateTarget != target->GetGUID())
+        if (!safeTarget && opened && run.HoldGateTarget != target->GetGUID() && !(run.SightPhase && run.SightTarget == target->GetGUID()))
             MemberMoveAllowed(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase",
                 BOT_DUNGEON_PARTY_SPREAD_YD);
     }
@@ -7768,12 +7768,12 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     // fought that pack at its spawn for 60 s without pulling the Baron. Past the spot's wait (the time any pack gets to
     // come to the spot) the tank's chase of such a target runs through that gate instead of the hold, and keeps it
     // while the target stays its target in this pull.
-    // Item 1292: a target whose melee points are all inside an encounter boss's aggro radius is pulled out of it by line
+    // Item 1292: a target whose melee points are all inside an un-engaged creature's aggro radius is pulled out of it by line
     // of sight (`TankSightPull`) before the melee gate stands the party out for it (item 1292: party 06's tank stood 147 s
     // off a Shadowy Attendant 10.5 yd from Baron Silverlaine while it shot the healer down, a party with no ranged damage).
     {
         bool const sightOn = run.SightPhase && run.SightTarget == target->GetGUID();
-        bool const bossGate = opened && !safeTarget && unsafeBy && IsEncounterBoss(unsafeBy) && gateChase
+        bool const bossGate = opened && !safeTarget && unsafeBy && gateChase
             && !(run.HoldSpotSet && !run.Pack.empty() && run.HoldOpenedMs
                 && getMSTimeDiff(run.HoldOpenedMs, now) < BOT_DUNGEON_HOLD_SPOT_WAIT_MS
                 && target->GetExactDist2d(run.HoldX, run.HoldY) > BOT_DUNGEON_HOLD_SPOT_REACH_YD + target->GetCombatReach());
@@ -7976,9 +7976,11 @@ namespace
     }
 }
 
-bool BotDungeonMgr::MeleePointsRefusedForBoss(Player* tank, Run const& run, Unit* target, Creature*& outBoss) const
+bool BotDungeonMgr::MeleePointsRefused(Player* tank, Run const& run, Unit* target, Creature*& outBoss, Creature*& outBlocker) const
 {
     outBoss = nullptr;
+    outBlocker = nullptr;
+    float blockerMargin = 0.0f;
     Map* const map = tank->GetMap();
     float const reach = std::max(0.5f, target->GetCombatReach() + tank->GetCombatReach() * 0.5f);
     bool tested = false;
@@ -7997,8 +7999,13 @@ bool BotDungeonMgr::MeleePointsRefusedForBoss(Player* tank, Run const& run, Unit
             return false;
         if (nearest && IsEncounterBoss(nearest))
             outBoss = nearest;
+        if (nearest && (!outBlocker || margin < blockerMargin))
+        {
+            outBlocker = nearest;
+            blockerMargin = margin;
+        }
     }
-    return tested && outBoss;
+    return tested;
 }
 
 bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, float& outX, float& outY, float& outZ,
@@ -8151,7 +8158,8 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
             return false;
         run.SightTestMs = now ? now : 1;
         Creature* boss = nullptr;
-        if (!MeleePointsRefusedForBoss(tank, run, target, boss))
+        Creature* blocker = nullptr;
+        if (!MeleePointsRefused(tank, run, target, boss, blocker))
             return false;
 
         float x = 0.0f, y = 0.0f, z = 0.0f, walk = 0.0f;
@@ -8160,6 +8168,9 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
         bool const found = PickSightPoint(tank, run, target, x, y, z, tested, candidateCount, seen, walk, stop);
         BotEvent ev = row(found ? "started" : "released");
         bossOf(ev, boss);
+        if (blocker)
+            ev.UInt("nearest_entry", blocker->GetEntry()).Str("nearest_name", blocker->GetName())
+                .UInt("nearest_spawn", uint32(blocker->GetSpawnId())).Real("nearest_yd", blocker->GetExactDist2d(creature));
         ev.UInt("tested", tested).UInt("candidates", candidateCount).UInt("seen", seen);
         if (found)
         {
