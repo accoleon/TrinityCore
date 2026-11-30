@@ -1,0 +1,32 @@
+# baseline (run_id 4, t0 1796061651775, bots tip ccffdc38fe), party 06 tank Abelard (guid 95, Protection warrior 73)
+## every Combat.rotation idle row of the tank (the diag rows are written once per bot and reason)
+1.8|{"what":"idle","why":"out of combat (the rotation's own in_combat gates decide)"}
+1.9|{"what":"idle","why":"casting/channeling"}
+17.9|{"what":"idle","why":"the tank is out of melee reach (its strategy runs no out-of-melee rotation)"}
+## the tank's rows by kind from +532.0 s to +580.3 s (victim: Shadowy Attendant 371144 loose on healer Hadrian; no rotation row at all)
+avoid.hazard|4
+damage.taken|8
+facing.controller_end|1
+lead.regroup|1
+lead.sight|1
+rotation.resurrect|2
+spacing.out_of_melee|5
+steer.leg|4
+step.hold|1
+target.assist|1
+target.mark|1
+wedge.wedge|1
+wipe.wipe|1
+## its out_of_melee rows (victim distance)
+531.7|{"what":"summary","strategy":"native","out_s":0,"combat_s":1.4800000190734863,"closes":0,"enemy":"Haunted Servitor"}
+531.7|{"what":"out","strategy":"native","enemy":"Shadowy Attendant","entry":47231,"distance":17.571805953979492,"out_s":0,"combat_s":0}
+541.7|{"what":"out","strategy":"native","enemy":"Shadowy Attendant","entry":47231,"distance":14.043266296386719,"out_s":10.003000259399414,"combat_s":10.003000259399414}
+551.7|{"what":"out","strategy":"native","enemy":"Shadowy Attendant","entry":47231,"distance":14.043266296386719,"out_s":20.010000228881836,"combat_s":20.010000228881836}
+561.7|{"what":"out","strategy":"native","enemy":"Shadowy Attendant","entry":47231,"distance":14.043266296386719,"out_s":30.01799964904785,"combat_s":30.01799964904785}
+571.7|{"what":"out","strategy":"native","enemy":"Shadowy Attendant","entry":47231,"distance":14.043266296386719,"out_s":40.025001525878906,"combat_s":40.025001525878906}
+580.3|{"what":"summary","strategy":"native","out_s":48.606998443603516,"combat_s":48.606998443603516,"closes":0,"enemy":"Shadowy Attendant"}
+580.4|{"what":"out","strategy":"native","enemy":"Shadowy Attendant","entry":47231,"distance":14.600408554077148,"out_s":0,"combat_s":0}
+## slice characters DB: bot_rotation_strategies policy rows (the loader read only spec_id 0)
+name	spec_id	out_of_melee_rotation
+native	0	0
+native	73	1

@@ -1,0 +1,40 @@
+== Party-0-000000000006 tank Abelard (95) members Abelard(95),Hadrian(100),Lars(109),Artim(110),Tanner(111)
+  tank taunts on Attendants (cast_verified 355): 4 455.2s@0.9yd 583.0s@0.7yd 876.6s@0.7yd 936.0s@0.7yd
+  tank gap_closer refusals: rows 0 refused 0
+  boss-case Attendant spawn 371140: first row 527.7s, killed 529.5s
+  boss-case Attendant spawn 371144: first row 531.7s, killed 590.3s
+  death 559.5s Hadrian killer Shadowy Attendant 47231
+  death 575.0s Artim killer Shadowy Attendant 47231
+  death 580.3s Lars killer Shadowy Attendant 47231
+  death 602.5s Abelard killer Shadowy Attendant 47231
+  death 675.8s Tanner killer Baron Silverlaine 3887
+  death 737.7s Hadrian killer Haunted Servitor 3875
+  wipes (detected): 1
+== Party-0-000000000007 tank Corey (96) members Corey(96),Conjurus(101),Carl(112),Edward(113),Wayne(114)
+  tank taunts on Attendants (cast_verified 355): 1 625.6s@0.8yd
+  tank gap_closer refusals: rows 0 refused 0
+  boss-case Attendant spawn 371140: first row 607.1s, killed 608.7s
+  boss-case Attendant spawn 371144: first row 609.2s, killed 705.6s
+  wipes (detected): 0
+== Party-0-000000000008 tank Willifred (138) members Willifred(138),Taylor(139),Eames(140),Filmore(141),Jesse(142)
+  tank taunts on Attendants (cast_verified 355): 1 481.5s@1.2yd
+  tank gap_closer refusals: rows 0 refused 0
+  boss-case Attendant spawn 371144: first row 565.4s, killed 643.7s
+  boss-case Attendant spawn 371142: first row 573.4s, killed 662.4s
+  wipes (detected): 0
+== Party-0-000000000009 tank Kenton (93) members Kenton(93),Layton(98),Nathan(103),Landazar(104),Mitchell(105)
+  tank taunts on Attendants (cast_verified 355): 2 602.4s@1.2yd 757.5s@0.0yd
+  tank gap_closer refusals: rows 0 refused 0
+  boss-case Attendant spawn 371142: first row 598.2s, killed 766.8s
+  boss-case Attendant spawn 371144: first row 603.3s, killed 757.1s
+  wipes (detected): 0
+== Party-0-00000000000A tank Haiden (94) members Haiden(94),Xander(99),Aedelas(106),Joel(107),Kai(108)
+  tank taunts on Attendants (cast_verified 355): 1 518.1s@1.8yd
+  tank gap_closer refusals: rows 0 refused 0
+  boss-case Attendant spawn 371140: first row 590.6s, killed 593.1s
+  boss-case Attendant spawn 371142: first row 593.1s, killed 612.6s
+  boss-case Attendant spawn 371144: first row 594.6s, killed 673.8s
+  death 847.4s Xander killer Shadowy Attendant 47231
+  death 865.4s Haiden killer Shadowy Attendant 47231
+  wipes (detected): 0
+pooled: {'boss_case': 11, 'killed': 11, 'deaths': 8, 'wipes': 1}

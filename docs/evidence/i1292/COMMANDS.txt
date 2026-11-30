@@ -1,0 +1,20 @@
+# Item 1292 - commands, from the repo root, in order. Slice slice-i1292 (branch slice/slice-i1292, base bots ccffdc38fe).
+./stack.sh new slice-i1292 --bots 25 --no-wait
+./dev-loop.sh --stack slice-i1292
+# slice bots.conf: Bot.Rotation.Debug 0->1, Bot.Dungeon.QueueWithoutPlayer 0->1, Bot.Dungeon.DungeonId 0->8,
+#                  Bot.Dungeon.PartiesPerDungeon 1->5 (not committed: the slice's configs/)
+# world-DB staging (slice DB only, never committed): pin the patroller where it stopped in item 1283 run 2
+./stack.sh db slice-i1292 "UPDATE world.creature SET position_x=-258.1, position_y=2284.1, position_z=75.0, MovementType=0, wander_distance=0 WHERE guid=371144; UPDATE world.creature_addon SET PathId=0 WHERE guid=371144;"
+# per run: 25 fresh bots (bots create random 1 1 x5, 1 5 x5, 1 4 x15), character level <n> 18, bots chromietime <n> cata,
+# bots goal <n> none, bots resume <n>, then ONE ./stack.sh party slice-i1292 <all 25> --no-wait (a second party call
+# replaces the roster: the first baseline boot run_id 3 had one party only and is not used), then a restart.
+## baseline (ccffdc38fe): Kenton..Jesse (guids 93-96,98-101,103-114,138-142); ./dev-loop.sh --stack slice-i1292 --sql -> run_id 4, t0 1796061651775
+## code 1: f3f0db017a (sight pull), ec4ff26eba (spec row out_of_melee_rotation; gap_closer gate)
+## run 1 (ec4ff26eba): Nielas..Haldane (guids 143-167); ./dev-loop.sh --stack slice-i1292 --force -> run_id 5, t0 1796062604706
+## code 2: 0b3ebc7136 (sight point by the caster's simulated stop)
+## run 2 (0b3ebc7136): Walter..Malak (guids 168-192) -> run_id 6, t0 1796063486056
+## code 3: 1a42d7c46b (only simulated walks count against the bound)
+## run 3 (1a42d7c46b): Anselm..Shal (guids 193-217) -> run_id 7, t0 1796064439802
+# analysis, per window (RAW-WINDOWS.md): 
+python3 -I docs/evidence/i1292/sightpull.py <window> <t0>   # sightpull-<set>.txt
+python3 -I docs/evidence/i1256/baron.py <window> <t0>       # baron-<set>.txt

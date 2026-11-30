@@ -1,0 +1,6 @@
+window /home/accoleon/wowmidnight/stacks/evidence-archive-2026-11-30/docs/evidence/i1292/bots-events-i1292-baseline-window.sqlite t0 1796061651775 first entry 1796061653526
+party  members                                   tank      baron engage s  step7 s  before7  melee (closest 3D yd to Baron, Attendant pulls..engage)  gate rows (Baron)  min gate bot_yd3d (Baron)  melee_chase refusals naming Baron  bosses killed
+06     Abelard,Hadrian,Lars,Artim,Tanner         Abelard   582.5           909.7    True     [('Lars', 24.9), ('Artim', 23.9), ('Tanner', 15.1)]  46 (6)  22.1  3  2/5
+07     Corey,Conjurus,Carl,Edward,Wayne          Corey     803.3           775.6    False    [('Carl', 26.0), ('Edward', 21.6), ('Wayne', 21.1)]  64 (5)  21.6  3  2/5
+08     Willifred,Taylor,Eames,Filmore,Jesse      Willifred  757.7           732.2    False    [('Eames', 20.3), ('Filmore', 20.3), ('Jesse', 20.3)]  112 (10)  21.1  7  2/5
+pooled: parties engaging Baron Silverlaine before step 7: 1 of 3; closest melee approach to the Baron during the Attendant pulls 15.1 yd (core aggro 17.5 yd)

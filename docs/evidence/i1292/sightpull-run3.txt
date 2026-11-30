@@ -1,0 +1,40 @@
+== Party-0-000000000013 tank Anselm (193) members Anselm(193),Ethon(198),Todd(203),Halian(204),Isaac(205)
+  sight_pull   517.6s started  spawn 371144 point (-216.3,2258.9) walk 29.6 stop_boss_yd 62.7 boss_yd 12.3 victim Anselm tested 21
+  sight_pull   562.9s released spawn 371144 why target_dead elapsed_ms 45288 nearest_yd -1.0 margin 0.0 victim 
+  tank taunts on Attendants (cast_verified 355): 1 513.2s@27.5yd
+  tank gap_closer refusals: rows 3 refused 114
+  boss-case Attendant spawn 371144: first row 517.6s, killed 562.9s
+  death 537.5s Anselm killer Haunted Servitor 3875
+  wipes (detected): 0
+== Party-0-000000000014 tank Rodney (194) members Rodney(194),Draven(199),Granis(206),Graham(207),Bruce(208)
+  sight_pull   544.6s started  spawn 371144 point (-209.7,2264.7) walk 27.3 stop_boss_yd 52.1 boss_yd 12.3 victim Rodney tested 23
+  sight_pull   559.8s released spawn 371144 why target_changed elapsed_ms 15243 nearest_yd -1.0 margin 0.0 victim 
+  tank taunts on Attendants (cast_verified 355): 1 545.4s@25.0yd
+  tank gap_closer refusals: rows 17 refused 394
+  boss-case Attendant spawn 371140: first row 539.0s, killed 574.7s
+  boss-case Attendant spawn 371144: first row 544.6s, killed 625.9s
+  wipes (detected): 0
+== Party-0-000000000015 tank Marius (195) members Marius(195),Symon(200),Manadar(209),Reid(210),Leland(211)
+  sight_pull   524.2s started  spawn 371144 point (-217.4,2264.9) walk 5.8 stop_boss_yd 56.4 boss_yd 12.3 victim Symon tested 4
+  sight_pull   524.2s moving   spawn 371144 why taunt_reach waited_ms 0 victim Symon
+  sight_pull   528.0s arrived  spawn 371144 why  elapsed_ms 3811 nearest_yd 19.3 margin 0.1 victim Symon
+  tank taunts on Attendants (cast_verified 355): 1 528.7s@27.9yd
+  tank gap_closer refusals: rows 3 refused 260
+  boss-case Attendant spawn 371144: first row 524.2s, killed 536.8s
+  death 544.1s Marius killer Shadowy Attendant 47231
+  wipes (detected): 0
+== Party-0-000000000016 tank Lamarre (196) members Lamarre(196),Vale(201),Regis(212),Silas(213),Everard(214)
+  sight_pull   480.8s started  spawn 371144 point (-214.6,2265.5) walk 21.3 stop_boss_yd 58.5 boss_yd 15.5 victim Vale tested 17
+  sight_pull   494.5s moving   spawn 371144 why turned waited_ms 13649 victim Lamarre
+  sight_pull   510.8s released spawn 371144 why timeout elapsed_ms 30004 nearest_yd 15.5 margin -3.7 victim Vale
+  tank taunts on Attendants (cast_verified 355): 5 378.0s@11.9yd 471.8s@7.0yd 479.8s@18.7yd 524.7s@29.3yd 738.6s@18.3yd
+  tank gap_closer refusals: rows 4 refused 322
+  boss-case Attendant spawn 371142: first row 477.8s, killed 538.7s
+  boss-case Attendant spawn 371144: first row 480.8s, killed 532.7s
+  wipes (detected): 0
+== Party-0-000000000017 tank Duncan (197) members Duncan(197),Leroy(202),Apollo(215),Fordred(216),Shal(217)
+  tank taunts on Attendants (cast_verified 355): 5 426.7s@12.6yd 503.4s@29.6yd 725.1s@22.0yd 733.3s@22.0yd 741.4s@10.3yd
+  tank gap_closer refusals: rows 3 refused 400
+  boss-case Attendant spawn 371144: first row 503.9s, killed 513.2s
+  wipes (detected): 0
+pooled: {'boss_case': 7, 'killed': 7, 'deaths': 2, 'wipes': 0}
