@@ -1,0 +1,16 @@
+# Item 1294 - commands, from the repo root, in order. Slice slice-i1294 (branch slice/slice-i1294), from bots f9c1ceb480.
+./stack.sh new slice-i1294 --bots 25 --no-wait
+# code daf21b6ea5; migration sql/updates/characters/master/2026_11_30_01_characters_bot_rotation_subtlety.sql (= root docs/evidence/i1294/i1294_rotation.sql)
+./dev-loop.sh --stack slice-i1294 ; ./dev-loop.sh --stack slice-i1294 --force           # worldserver --version rev. daf21b6ea55e
+# slice worldserver.conf: + Logger.spells.rogue=2,Server (the Cut to the Chase debug line)
+# slice bots.conf: Bot.Dungeon.DungeonId 0->8, Bot.Dungeon.PartiesPerDungeon 1->5, Bot.Dungeon.QueueWithoutPlayer 0 during staging, 1 for the run
+tools/observe/observe slice-i1294 console "bots create random 1 <class>"   # rogue 4 x5, warrior 1 x5, priest 5 x5, hunter 3 x5, warlock 9 x5 (Halian..Andromath, guids 93-117)
+tools/observe/observe slice-i1294 console "character level <name> 18"      # x25
+tools/observe/observe slice-i1294 console "bots chromietime <name> cata"   # x25
+tools/observe/observe slice-i1294 console "bots goal <name> none"          # x25
+./stack.sh party slice-i1294 Halian,Garth,Daelin,Keifer,Gunnar,Elroy,Jonah,Gregory,Everard,Payton,Aedelas,Quincey,Holden,Sage,Danath,Edward,Kenton,Fordred,Keion,Reid,Cayne,Justus,Barthilas,Draven,Andromath --timeout 300
+tools/observe/observe slice-i1294 console "bots spec <rogue> subtlety"     # Halian Garth Daelin Keifer Gunnar; then saveall
+# QueueWithoutPlayer 1, then a clean restart: boot run_id 4, t0 1796055915182
+./dev-loop.sh --stack slice-i1294 --sql
+python3 -I docs/evidence/i1179-run1/window.py stacks/active/slice-i1294/logs/worldserver/bots-events.sqlite <window> 1796055915182
+python3 -I docs/evidence/i1294/analyze.py <window> 4 <Server-i1294-run1.log>      # table.txt
