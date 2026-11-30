@@ -261,6 +261,32 @@ namespace WorldPackets
             bool InProgress = true;
         };
 
+        class EncounterStart final : public ServerPacket
+        {
+        public:
+            explicit EncounterStart() : ServerPacket(SMSG_ENCOUNTER_START, 14) { }
+
+            WorldPacket const* Write() override;
+
+            int32 DungeonEncounterID = 0;
+            int16 DifficultyID = 0;
+            int32 GroupSize = 0;
+        };
+
+        class EncounterEnd final : public ServerPacket
+        {
+        public:
+            explicit EncounterEnd() : ServerPacket(SMSG_ENCOUNTER_END, 15) { }
+
+            WorldPacket const* Write() override;
+
+            int32 DungeonEncounterID = 0;
+            int16 DifficultyID = 0;
+            int32 GroupSize = 0;
+            uint32 Time = 0;
+            bool Success = false;
+        };
+
         class InstanceEncounterEnd final : public ServerPacket
         {
         public:
