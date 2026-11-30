@@ -23,6 +23,7 @@
 
 #include "ScriptMgr.h"
 #include "AreaTriggerAI.h"
+#include "BotAI.h"
 #include "Containers.h"
 #include "G3DPosition.hpp"
 #include "GridNotifiers.h"
@@ -4368,9 +4369,10 @@ class spell_pri_spirit_of_redemption : public AuraScript
         return ValidateSpellInfo({ SPELL_PRIEST_SPIRIT_OF_REDEMPTION });
     }
 
-    void HandleAbsorb(AuraEffect const* aurEff, DamageInfo const& /*dmgInfo*/, uint32 const& /*absorbAmount*/) const
+    void HandleAbsorb(AuraEffect const* aurEff, DamageInfo const& dmgInfo, uint32 const& /*absorbAmount*/) const
     {
         Unit* target = GetTarget();
+        BotAI::NoteSpiritOfRedemption(target->ToPlayer(), dmgInfo.GetAttacker()); // item 1284: the death row's killer
         target->CastSpell(target, SPELL_PRIEST_SPIRIT_OF_REDEMPTION, aurEff);
         target->SetFullHealth();
     }
