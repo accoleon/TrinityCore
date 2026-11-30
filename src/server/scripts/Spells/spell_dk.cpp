@@ -410,7 +410,6 @@ class spell_dk_blood_bond_periodic : public AuraScript
     }
 };
 
-// 374606 - Blood Draw
 // 1271967 - Blightfall: "Consume 100% of your plagues around you and deal 100% of their remaining damage instantly. Grants 1 charge of Putrefy."
 // The Blightfall talent 1271974 (EFFECT_0 = remaining-duration %, EFFECT_1 = damage %) turns Dark Transformation into this spell through buff
 // 1271975; the cast spends that buff.
@@ -490,6 +489,7 @@ class spell_dk_blightfall : public SpellScript
     int64 _damage = 0;
 };
 
+// 374606 - Blood Draw
 // 454871 - Blood Draw
 class spell_dk_blood_draw : public SpellScript
 {
