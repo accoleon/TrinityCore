@@ -643,7 +643,10 @@ void Unit::UpdateSplinePosition()
 
     // Item 1065: a bot on a ground spline stands on the surface under it, the way a client's collision puts its feet on
     // the surface every frame (BotSteer::GroundSnapZ). The spline itself (its points, packets and end) is unchanged.
-    else if (IsPlayer() && IsInWorld() && !movespline->isFlying() && !movespline->isFalling() && !movespline->isParabolic()
+    // A Flying-flag spline on a bot that only has CAN_FLY (a flying-capable mount on the ground) is a ground walk:
+    // MoveSplineInit sets the flag from CAN_FLY; an air leg has MOVEMENTFLAG_FLYING (!IsFlying below) and a taxi is IsInFlight.
+    else if (IsPlayer() && IsInWorld()
+        && (!movespline->isFlying() || (HasUnitMovementFlag(MOVEMENTFLAG_CAN_FLY) && !IsInFlight())) && !movespline->isFalling() && !movespline->isParabolic()
         && !IsFlying() && !IsFalling() && !IsInWater() && !HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING) && !GetVehicle()
         && !GetTransport())
     {
