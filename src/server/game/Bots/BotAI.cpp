@@ -1170,6 +1170,8 @@ namespace
     constexpr uint32 BOT_STALL_MS = 30000;
     constexpr uint32 BOT_STALL_LINK_ASK_MS = 2500;
     constexpr float BOT_STALL_ANCHOR_JUMP_YD = 15.0f;
+    /// Item 1285: a held approach is dropped when the follower stands this near its anchor.
+    constexpr float BOT_STALL_APPROACH_NEAR_ANCHOR_YD = 15.0f;
 
     /// The point \a s yards back along the polyline \a line (the anchor first); false past its end.
     bool PointAlong(std::vector<std::array<float, 3>> const& line, float s, float& x, float& y, float& z)
@@ -1310,7 +1312,12 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     if (useLink.What == BotDungeonMgr::UseLinkHint::Approach)
     {
         _stop.Has = false;
-        _stallBestMs = 0;   // item 1285: the approach is its own walk, bounded by its own time
+        // Item 1285: an approach held beside the anchor (a fall, a knockback, the anchor came back) is not the way.
+        if (me->GetExactDist(anchor) <= BOT_STALL_APPROACH_NEAR_ANCHOR_YD && sBotDungeonMgr->DropNavApproach(me, "near_anchor"))
+            return;
+        // Item 1285: the approach's own progress toward the near mouth, by the stall rule (5 yd gain or 20 yd move in
+        // 30 s out of combat); one that makes none is dropped and the follower teleported.
+        UpdateFollowStall(anchor, now, useLink.Nx, useLink.Ny, useLink.Nz, STALL_GOAL_APPROACH_MOUTH);
         return;
     }
     if (useLink.What != BotDungeonMgr::UseLinkHint::None)
@@ -1326,7 +1333,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     {
         bool const crossed = useLink.What == BotDungeonMgr::UseLinkHint::Crossed;
         if (UpdateFollowStall(anchor, now, crossed ? useLink.Nx : anchor->GetPositionX(), crossed ? useLink.Ny : anchor->GetPositionY(),
-                crossed ? useLink.Nz : anchor->GetPositionZ()))
+                crossed ? useLink.Nz : anchor->GetPositionZ(), crossed ? STALL_GOAL_CROSSED_MOUTH : STALL_GOAL_ANCHOR))
             return;
     }
 
@@ -1806,17 +1813,20 @@ void BotAI::WalkToStop(Player* anchor, uint32 now)
         ++_stop.Short;
 }
 
-bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, float gz)
+bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, float gz, uint8 goal)
 {
     float const goalYd = me->GetExactDist(gx, gy, gz);
     float const ax = anchor->GetPositionX(), ay = anchor->GetPositionY(), az = anchor->GetPositionZ();
-    bool const anchorJumped = _stallBestMs && std::sqrt((ax - _stallAnchorX) * (ax - _stallAnchorX)
+    // A new goal (the anchor, a mouth the anchor crossed from, an approach's mouth) starts the clock again.
+    bool const goalChanged = _stallBestMs && goal != _stallGoal;
+    _stallGoal = goal;
+    bool const anchorJumped = goal != STALL_GOAL_APPROACH_MOUTH && _stallBestMs && std::sqrt((ax - _stallAnchorX) * (ax - _stallAnchorX)
         + (ay - _stallAnchorY) * (ay - _stallAnchorY) + (az - _stallAnchorZ) * (az - _stallAnchorZ)) > BOT_STALL_ANCHOR_JUMP_YD;
     _stallAnchorX = ax;
     _stallAnchorY = ay;
     _stallAnchorZ = az;
     bool const moved = _stallBestMs && me->GetExactDist(_stallX, _stallY, _stallZ) > BOT_STALL_MOVE_YD;
-    if (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD || anchorJumped || moved || !_stallBestMs
+    if (me->IsInCombat() || goalYd <= BOT_STALL_NEAR_YD || goalChanged || anchorJumped || moved || !_stallBestMs
         || goalYd < _stallBestYd - BOT_STALL_GAIN_YD)
     {
         _stallX = me->GetPositionX();
@@ -1830,13 +1840,15 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
     if (stalledMs < BOT_STALL_MS)
         return false;
 
+    // An approach that made no progress is dropped and the follower goes to the teleport at once.
+    bool const approachDropped = goal == STALL_GOAL_APPROACH_MOUTH && sBotDungeonMgr->DropNavApproach(me, "stalled");
     // Stuck: the link approach first (it owns the walk from the next tick, FollowUseLink's Approach hint) ...
-    if (sBotDungeonMgr->TryNavLinkApproach(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "stalled"))
+    if (!approachDropped && sBotDungeonMgr->TryNavLinkApproach(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "stalled"))
     {
         _stallBestMs = 0;
         return true;
     }
-    if (stalledMs < BOT_STALL_MS + BOT_STALL_LINK_ASK_MS)
+    if (!approachDropped && stalledMs < BOT_STALL_MS + BOT_STALL_LINK_ASK_MS)
         return false;
 
     // ... else item 1258's teleport to the anchor's position.
@@ -1851,6 +1863,7 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
     GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
     ev.Str("anchor", anchor->GetName()).Real("anchor_yd", std::sqrt((fx - ax) * (fx - ax) + (fy - ay) * (fy - ay) + (fz - az) * (fz - az)))
         .Str("why", "stalled").Str("mode", "teleport").Bool("teleported", ok).UInt("hold_ms", stalledMs)
+        .Str("goal", goal == STALL_GOAL_APPROACH_MOUTH ? "approach_mouth" : goal == STALL_GOAL_CROSSED_MOUTH ? "crossed_mouth" : "anchor")
         .Real("goal_yd", goalYd).Real("best_yd", _stallBestYd)
         .Real("from_x", fx).Real("from_y", fy).Real("from_z", fz)
         .UInt("anchor_path_type", uint32(path.GetPathType())).UInt("anchor_path_polys", path.GetPolyLength())
