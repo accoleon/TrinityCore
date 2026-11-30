@@ -1444,10 +1444,11 @@ private:
     /// trail back) and writes the `Group.pull.hold_spot` row.
     void PickHoldSpot(Player* bot, Run& run, Creature* head);
     bool TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bool* gateChase);
-    /// Item 1292: whether every melee point round \a target is inside an un-engaged aggro radius and one of the radii is an
-    /// encounter boss's (\a outBoss); the points tested the way the melee gate tests them (ground at melee reach on 12
-    /// bearings, `ClearOfUnengaged`).
-    bool MeleePointsRefusedForBoss(Player* tank, Run const& run, Unit* target, Creature*& outBoss) const;
+    /// Whether at least one melee point round \a target was tested and every one is inside an un-engaged creature's
+    /// aggro radius or patrol course; \a outBoss is an encounter boss among the blockers (or null), \a outBlocker the
+    /// blocker with the least margin. The points are tested the way the melee gate tests them (ground at melee reach on
+    /// 12 bearings, `ClearOfUnengaged`).
+    bool MeleePointsRefused(Player* tank, Run const& run, Unit* target, Creature*& outBoss, Creature*& outBlocker) const;
     /// Item 1292: the sight pull's point for \a tank against \a target: clear of every un-engaged aggro radius plus the
     /// party's spread, reached on the navmesh along clear points, and such that the target, walking its own path toward a
     /// victim on it, first has it in line of sight within `BOT_DUNGEON_SIGHT_RANGE_YD` (\a stop) at a point itself clear of
