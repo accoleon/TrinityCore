@@ -1571,6 +1571,8 @@ class spell_dk_vampiric_strike : public SpellScript
     void HandleAfterCast()
     {
         Unit* caster = GetCaster();
+        TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} cast 433895, 433899 {}, 434153 {}", caster->GetName(),
+            caster->HasAura(433899) ? "present" : "absent", caster->HasAura(434153) ? "present" : "absent");
         if (caster->HasAura(433899))
         {
             caster->RemoveAurasDueToSpell(433899);
