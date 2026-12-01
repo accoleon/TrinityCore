@@ -18,7 +18,7 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`,`spell_id`,`cast_flags`,`user_t
 
 DELETE FROM `smart_scripts` WHERE (`entryorguid`=41398 AND `source_type`=0) OR (`entryorguid`=4139800 AND `source_type`=9);
 INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`event_type`,`event_phase_mask`,`event_chance`,`event_flags`,`event_param1`,`event_param2`,`event_param3`,`event_param4`,`event_param5`,`action_type`,`action_param1`,`action_param2`,`action_param3`,`action_param4`,`action_param5`,`action_param6`,`target_type`,`target_param1`,`target_param2`,`target_param3`,`target_x`,`target_y`,`target_z`,`target_o`,`comment`) VALUES
-(41398,0,0,0,27,0,100,0,0,0,0,0,0,80,4139800,0,2,0,0,0,1,0,0,0,0,0,0,0,'Ultrasafe Personnel Launcher - On Passenger Boarded - Run Script'),
+(41398,0,0,0,27,0,100,0,0,0,0,0,0,80,4139800,2,0,0,0,0,1,0,0,0,0,0,0,0,'Ultrasafe Personnel Launcher - On Passenger Boarded - Run Script'),
 (4139800,9,0,0,0,0,100,0,1500,1500,0,0,0,157,0,0,0,0,0,0,7,0,0,0,0,0,0,0,'Ultrasafe Personnel Launcher - Actionlist - Invoker Exit Vehicle'),
 (4139800,9,1,0,0,0,100,0,1000,1000,0,0,0,28,77424,0,0,0,0,0,7,0,0,0,0,0,0,0,'Ultrasafe Personnel Launcher - Actionlist - Remove Aura ''Prepare for Launch!'' from Invoker'),
 (4139800,9,2,0,0,0,100,0,0,0,0,0,0,11,77431,2,0,0,0,0,7,0,0,0,0,0,0,0,'Ultrasafe Personnel Launcher - Actionlist - Cast ''Force Cast Deploy-a-tron'' on Invoker');
