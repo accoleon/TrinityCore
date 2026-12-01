@@ -2058,8 +2058,11 @@ uint8 BotGuideMgr::GuideClass(std::string const& key) const
     return itr == _guideClasses.end() ? 0 : itr->second;
 }
 
-bool BotGuideMgr::GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason) const
+bool BotGuideMgr::GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason,
+    bool* aboveBandOnly, uint16* bandMax) const
 {
+    if (aboveBandOnly)
+        *aboveBandOnly = false;
     uint8 guideClass = GuideClass(key);
 
     uint16 minLevel = 0;
@@ -2083,6 +2086,10 @@ bool BotGuideMgr::GuideFitsBot(std::string const& key, uint8 botClass, uint16 bo
 
     if ((minLevel && botLevel < minLevel) || (maxLevel && botLevel > maxLevel))
     {
+        if (aboveBandOnly)
+            *aboveBandOnly = !(minLevel && botLevel < minLevel);
+        if (bandMax)
+            *bandMax = maxLevel;
         if (reason)
             *reason = Trinity::StringFormat("its own level band is {}-{} and this bot is level {}",
                 minLevel, maxLevel, botLevel);

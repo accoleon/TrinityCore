@@ -607,7 +607,11 @@ public:
     /// `FindChainedRouteOnMap` / `GetNextRoute`) and a persisted cursor
     /// (`BotQuestMgr::ResumeRouteCursor`, which used to trust the stored key for
     /// its own sake) - ask here. Roadmap item 250.
-    bool GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason = nullptr) const;
+    /// \a aboveBandOnly (when given) is set true when the only refusal is the bot's level above the guide's band
+    /// maximum (the class fits, the level is not below the minimum), and \a bandMax receives that maximum: the resume
+    /// check keeps such a cursor on a map the bot cannot leave (item 1312).
+    bool GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason = nullptr,
+        bool* aboveBandOnly = nullptr, uint16* bandMax = nullptr) const;
 
     /// Item 743: false when the guide has a compiled `condition_valid` (`bot_guide_valid`) the bot fails (a
     /// `chromie_time` or unparsed row counts as true). \a why receives the failing row text. Every path that hands

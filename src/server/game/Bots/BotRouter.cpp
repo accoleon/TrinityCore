@@ -207,6 +207,21 @@ bool BotRouter::GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& h) co
     return true;
 }
 
+bool BotRouter::MapHasExit(uint32 mapId)
+{
+    if (!EnsureLoaded())
+        return true;
+    for (Node const& n : _nodes)
+    {
+        if (n.Map != mapId)
+            continue;
+        for (Link const& l : n.Out)
+            if (l.To < _nodes.size() && _nodes[l.To].Map != mapId)
+                return true;
+    }
+    return false;
+}
+
 bool BotRouter::EnsureLoaded()
 {
     if (_loaded)
