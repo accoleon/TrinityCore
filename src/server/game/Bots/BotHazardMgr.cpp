@@ -1696,8 +1696,16 @@ namespace BotHazard
                 // the bot stands on the navmesh's floor - the liquid is read there, and at the terrain under it.
                 float const endZ = points.back().z;
                 float const terrainZ = bot->GetMap()->GetHeight(bot->GetPhaseShift(), cx, cy, endZ + 2.0f, false, 6.0f);
-                if (GetLiquidContact(bot, cx, cy, endZ).Contact || GetLiquidContact(bot, ox, oy, endZ).Contact
-                    || (terrainZ > INVALID_HEIGHT && std::fabs(terrainZ - endZ) <= 1.5f && GetLiquidContact(bot, cx, cy, terrainZ).Contact))
+                // ... and on a ring of LIQUID_EXIT_CLEARANCE round the spot: a walk ends up to that short of its point,
+                // and a pool's edge runs between liquid cells.
+                bool wet = GetLiquidContact(bot, cx, cy, endZ).Contact || GetLiquidContact(bot, ox, oy, endZ).Contact
+                    || (terrainZ > INVALID_HEIGHT && std::fabs(terrainZ - endZ) <= 1.5f && GetLiquidContact(bot, cx, cy, terrainZ).Contact);
+                for (uint32 k = 0; k < 8 && !wet; ++k)
+                {
+                    float const a = float(k) * float(M_PI) / 4.0f;
+                    wet = GetLiquidContact(bot, cx + std::cos(a) * LIQUID_EXIT_CLEARANCE, cy + std::sin(a) * LIQUID_EXIT_CLEARANCE, endZ).Contact;
+                }
+                if (wet)
                 {
                     ++exit.InLiquid;
                     continue;
