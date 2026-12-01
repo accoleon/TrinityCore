@@ -484,6 +484,13 @@ private:
         uint32 RideSpawnStartMs = 0;
         uint32 RideSpawnEntry = 0;
         float RideSpawnX = 0.0f, RideSpawnY = 0.0f, RideSpawnZ = 0.0f;
+        // Item 1313: the `use` row's vehicle that a hostile passenger rides (an Acherus Deathcharger 28782 and its Dark Rider
+        // of Acherus 28768 accessory, whose script clears the spellclick until it dies): the passenger is the step's kill
+        // target, handed to the target layer, until it dies and the freed vehicle is boarded.
+        BotGuideRoute const* KillPassengerRoute = nullptr;
+        uint32 KillPassengerStep = UINT32_MAX;
+        ObjectGuid KillPassenger;
+        ObjectGuid KillPassengerVehicle;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;

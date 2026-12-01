@@ -7046,7 +7046,7 @@ bool BotQuestMgr::ReenterQuestGossip(Player* bot, State& state, uint32 questId)
             state.QuestGossipEntry = options.begin()->first;
             state.QuestGossipMenu = options.begin()->second.first;
             state.QuestGossipOption = options.begin()->second.second;
-            return finish("no_spawn");
+            return finish("no_spawn_in_phase");
         }
         InteractEv("quest_gossip", bot, state, state.QuestGossipEntry, ObjectGuid::Empty, questId, "walking")
             .UInt("menu", state.QuestGossipMenu).UInt("option", state.QuestGossipOption).Real("spawn_yd", bestDist).Emit();
