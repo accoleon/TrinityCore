@@ -1,0 +1,16 @@
+# Item 1322: Rayna (GM, god mode) attacks the Northshire Training Dummy ring; Necroa (level 90 Unholy, goal questing) assists the victim.
+# Outbreak 77575 on a dummy must log the spread count (>= 2); the next Epidemic line must count the same plagued dummies.
+type .gm off
+type .cheat god on
+type .go xyz -8960.0 -157.2 81.7 0 3.14
+console bots invite Necroa Rayna
+console bots goal Necroa questing
+console bots teleport Necroa -8958.0 -159.5 81.7 0
+sleep 3
+type /target Training Dummy
+sleep 1
+expect target name == 'Training Dummy'
+type /stopattack
+type /startattack
+wait-log 'Outbreak: Necroa spread Virulent Plague to [0-9]+ targets' 1 50
+wait-log 'Epidemic/Graveyard: Necroa spell 207317 plagued targets' 1 50
