@@ -1,0 +1,37 @@
+enemy_timer script_timeline/boss_event rows by (source, caster, spell):
+   ('boss_event', 'The Hoardmonger', 1234021) 29
+   ('boss_event', 'The Hoardmonger', 1234681) 28
+   ('boss_event', 'The Hoardmonger', 1235125) 13
+   ('boss_event', 'The Hoardmonger', 1235129) 9
+   ('boss_event', 'Sentinel of Winter', 1235656) 11
+   ('script_timeline', 'The Hoardmonger', 1234233) 21
+   ('script_timeline', 'Fractured Shivercore', 1235829) 154
+   ('script_timeline', 'Nalorakk', 1242887) 93
+   ('script_timeline', 'Nalorakk', 1255385) 24
+
+spell    casts  predicted  unpredicted  median|err|  max|err|  within500  start-lead median/min (ms)
+1242887  45     44         1            3.0          246       44         1793.5/410
+   errors [-13, -11, -10, -9, -8, -8, -6, -4, -4, -3, -3, -3, -3, -2, -2, -2, -2, -2, -1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 4, 6, 6, 6, 7, 9, 10, 35, 239, 246]
+   unpredicted (log ms, instance) [(2400288, 2)]
+1255385  20     20         0            10.0         56        20         3789.5/3571
+   errors [-56, -23, -21, -20, -20, -16, -16, -15, -15, -10, -10, -9, -9, -8, -8, -7, -7, -2, 1, 6]
+   unpredicted (log ms, instance) []
+1234233  17     17         0            29           282       17         5893/5473
+   errors [-282, -141, -45, -39, -35, -30, -29, -29, -29, -27, -25, -20, -15, -14, 7, 135, 230]
+   unpredicted (log ms, instance) []
+1235829  91     87         4            3            9         87         1729/632
+   errors [-8, -8, -7, -7, -6, -6, -6, -6, -6, -6, -6, -6, -6, -5, -5, -5, -4, -4, -4, -4, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -2, -2, -2, -2, -2, -2, -2, -2, -2, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 4, 5, 6, 7, 7, 8, 9]
+   unpredicted (log ms, instance) [(1932085, 3), (1932085, 3), (2007585, 7), (2007585, 7)]
+
+Maul rows listed during the cast: 44 of 45 casts; hit vs start+4000: median|err| 10.0 max 580
+
+first Echoing Maul per instance: predicted (step row >= 2 s hit ahead) / victims text of that row
+  i1: yes 'Comagec' 3.5% learned [damage 11249; store avg 56246 over 158 hits; SpellInfo estimate 13879], 'Comageb' 3.5%
+  i2: yes 'Comagef' 3.3% learned [damage 10654; store avg 53271 over 136 hits; SpellInfo estimate 13588], 'Comagee' 3.3%
+  i3: yes 'Comageh' 3.3% learned [damage 10654; store avg 53271 over 136 hits; SpellInfo estimate 13688], 'Comageg' 3.3%
+  i4: yes 'Codpsc' 3.2% learned [damage 10340; store avg 51702 over 130 hits; SpellInfo estimate 14073], 'Codpsb' 3.2% l
+  i5: yes 'Codpsf' 3.3% learned [damage 10654; store avg 53271 over 136 hits; SpellInfo estimate 13626], 'Codpse' 3.3% l
+  i6: yes 'Codpsh' 3.4% learned [damage 10975; store avg 54873 over 142 hits; SpellInfo estimate 14099], 'Codpsg' 3.4% l
+  i7: yes 'Codpsk' 3.5% learned [damage 11154; store avg 55771 over 149 hits; SpellInfo estimate 13478], 'Codpsj' 3.5% l
+  i8: yes 'Codpso' 3.4% learned [damage 11059; store avg 55293 over 120 hits; SpellInfo estimate 13893], 'Codpsn' 3.4% l
+  i9: yes 'Codpsr' 3.3% learned [damage 10724; store avg 53622 over 123 hits; SpellInfo estimate 10400], 'Codpsp' 3.3% l
