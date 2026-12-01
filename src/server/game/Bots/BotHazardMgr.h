@@ -550,6 +550,27 @@ namespace BotHazard
     constexpr uint32 LIQUID_EXIT_EXTRA_RINGS = 2;
     LiquidExit FindLiquidExit(Player* bot, G3D::Vector3 const* destination = nullptr);
 
+    /// A walk's crossing of harmful liquid: the bot's navmesh path to (x, y, z) (PathGenerator, the bot's filter: a path
+    /// crosses the shallow-liquid polys only when no dry way reaches the point) sampled every LIQUID_CROSS_STEP_YD along
+    /// its first \a scanYd yards for contact with a harmful magma/slime liquid. \a Exit is the first sample past the last
+    /// wet one that is dry and stays dry for LIQUID_EXIT_CLEARANCE further along the path: where a crossing ends. A path
+    /// that is still wet at its last sample (an incomplete path ending in the liquid) has no exit.
+    struct LiquidCrossing
+    {
+        bool Crosses = false;
+        bool Exit = false;
+        float ExitX = 0.0f, ExitY = 0.0f, ExitZ = 0.0f;
+        float FirstWetYd = 0.0f;    // path yards from the bot to the first wet sample
+        float WetYd = 0.0f;         // path yards sampled wet
+        float ExitYd = 0.0f;        // path yards from the bot to the exit
+        float Scanned = 0.0f;       // path yards sampled
+        uint32 PathType = 0;
+        uint32 Entry = 0;           // the first wet sample's LiquidType
+        float PathEndX = 0.0f, PathEndY = 0.0f, PathEndZ = 0.0f;
+    };
+    constexpr float LIQUID_CROSS_STEP_YD = 1.0f;
+    LiquidCrossing FindLiquidCrossing(Player* bot, float x, float y, float z, float scanYd);
+
     /// The client's English name of `spellId`, or an empty string - for the
     /// caller's own log line.
     std::string GetSpellName(uint32 spellId);

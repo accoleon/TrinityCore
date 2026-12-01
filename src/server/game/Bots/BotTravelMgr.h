@@ -561,6 +561,14 @@ struct BotTravelTrip
     uint8 FlyBlocked = 0;
     std::string FlyBlockedWhy;              // the verdict (island test, the signal that ran it)
     uint32 FlyBlockedMs = 0;                // when the flight became pending
+    // Item 1324: the walk hop's harmful-liquid scan (BotHazard::FindLiquidCrossing): once at the hop's open and once more
+    // within ROUTED_LIQUID_NEAR_YD of its point. A crossing makes the flight pending (FlyBlocked 2) to FlyTo: the first dry
+    // point past the liquid (FlyToSet), or the hop's point when the path ends in the liquid.
+    bool LiquidScanned = false;
+    bool LiquidScannedNear = false;
+    uint32 LiquidFlights = 0;               // crossings flown on this hop (capped at ROUTED_LIQUID_FLIGHTS)
+    bool FlyToSet = false;
+    float FlyToX = 0.0f, FlyToY = 0.0f, FlyToZ = 0.0f;
     BotTravelMgr::PlanHop EdgeHop;
     // Item 1006: a walk hop stalled on a navmesh island the hop's destination is not on; the recovery in flight. Phase 0
     // none, 1 the Hearthstone cast (the trip holds the bot still until it lands), 2 a graveyard/homebind teleport settling.
