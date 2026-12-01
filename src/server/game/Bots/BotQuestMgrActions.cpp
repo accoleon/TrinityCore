@@ -6955,3 +6955,159 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     }
     Advance(bot, state);
 }
+
+bool BotQuestMgr::ReenterQuestGossip(Player* bot, State& state, uint32 questId)
+{
+    if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE || bot->IsInCombat() || bot->GetVehicle())
+        return false;
+
+    if (state.QuestGossipRoute != state.Route || state.QuestGossipStep != state.Step || state.QuestGossipAttempt != state.EvAttemptId)
+    {
+        state.QuestGossipRoute = state.Route;
+        state.QuestGossipStep = state.Step;
+        state.QuestGossipAttempt = state.EvAttemptId;
+        state.QuestGossipDone = false;
+        state.QuestGossipEntry = 0;
+    }
+    if (state.QuestGossipDone)
+        return false;
+
+    uint32 const now = getMSTime();
+    auto finish = [&](char const* result, ObjectGuid guid = ObjectGuid::Empty)
+    {
+        state.QuestGossipDone = true;
+        InteractEv("quest_gossip", bot, state, state.QuestGossipEntry, guid, questId, result)
+            .UInt("menu", state.QuestGossipMenu).UInt("option", state.QuestGossipOption)
+            .UInt("walk_ms", state.QuestGossipStartMs ? getMSTimeDiff(state.QuestGossipStartMs, now) : 0).Emit();
+        return false;
+    };
+
+    if (!state.QuestGossipEntry)
+    {
+        // The quest's own NPCs: its enders, then its starters.
+        std::vector<uint32> entries;
+        for (auto const& [quest, entry] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(questId))
+            entries.push_back(entry);
+        for (auto const& [entry, quest] : *sObjectMgr->GetCreatureQuestRelationMapHACK())
+            if (quest == questId && std::find(entries.begin(), entries.end(), entry) == entries.end())
+                entries.push_back(entry);
+
+        // An option of theirs that their SmartAI acts on, whose conditions name the quest and that the bot meets.
+        std::unordered_map<uint32, std::pair<uint32, uint32>> options;   // entry -> (menu, option)
+        for (uint32 entry : entries)
+        {
+            CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(entry);
+            if (!tmpl || tmpl->AIName != "SmartAI")
+                continue;
+            for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE))
+            {
+                if (holder.event.type != SMART_EVENT_GOSSIP_SELECT || !holder.event.gossip.sender)
+                    continue;
+                uint32 const menu = holder.event.gossip.sender, option = holder.event.gossip.action;
+                if (!sConditionMgr->GossipMenuOptionConditionsNameQuest(menu, option, questId))
+                    continue;
+                for (auto const& [_, item] : sObjectMgr->GetGossipMenuItemsMapBounds(menu))
+                    if (item.OrderIndex == option && item.Conditions.Meets(bot))
+                    {
+                        options.try_emplace(entry, menu, option);
+                        break;
+                    }
+            }
+        }
+        if (options.empty())
+        {
+            state.QuestGossipDone = true;   // the quest has no such option: nothing to log
+            return false;
+        }
+
+        // The nearest spawn of one of them on the bot's map, in a phase the bot is in.
+        float bestDist = -1.0f;
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+        {
+            auto const opt = options.find(data.id);
+            if (opt == options.end() || data.mapId != bot->GetMapId()
+                || !PhasingHandler::InDbPhaseShift(bot, data.phaseUseFlags, data.phaseId, data.phaseGroup))
+                continue;
+            float const dist = bot->GetExactDist(data.spawnPoint);
+            if (bestDist < 0.0f || dist < bestDist)
+            {
+                bestDist = dist;
+                state.QuestGossipEntry = data.id;
+                state.QuestGossipMenu = opt->second.first;
+                state.QuestGossipOption = opt->second.second;
+                data.spawnPoint.GetPosition(state.QuestGossipX, state.QuestGossipY, state.QuestGossipZ);
+            }
+        }
+        state.QuestGossipStartMs = now;
+        if (!state.QuestGossipEntry)
+        {
+            state.QuestGossipEntry = options.begin()->first;
+            state.QuestGossipMenu = options.begin()->second.first;
+            state.QuestGossipOption = options.begin()->second.second;
+            return finish("no_spawn");
+        }
+        InteractEv("quest_gossip", bot, state, state.QuestGossipEntry, ObjectGuid::Empty, questId, "walking")
+            .UInt("menu", state.QuestGossipMenu).UInt("option", state.QuestGossipOption).Real("spawn_yd", bestDist).Emit();
+    }
+
+    constexpr uint32 BOT_QUEST_GOSSIP_WALK_MS = 180000;
+    Creature* npc = bot->FindNearestCreature(state.QuestGossipEntry, 40.0f);
+    if (npc && !bot->CanSeeOrDetect(npc))
+        npc = nullptr;
+    if (!npc || bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        if (getMSTimeDiff(state.QuestGossipStartMs, now) > BOT_QUEST_GOSSIP_WALK_MS)
+            return finish("walk_timeout");
+        if (npc)
+            WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        else if (bot->GetExactDist2d(state.QuestGossipX, state.QuestGossipY) > BOT_INTERACT_RANGE)
+            WalkToTarget(bot, state, state.QuestGossipX, state.QuestGossipY, state.QuestGossipZ);
+        else
+            return finish("npc_not_found");
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
+    // Open the gossip the way a client does and pick the option, if the menu offers it.
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+    uint32 const shownMenu = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+    GossipMenuItem const* pick = nullptr;
+    if (shownMenu == state.QuestGossipMenu)
+        for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
+            if (item.OrderIndex == state.QuestGossipOption)
+                pick = &item;
+    if (!pick)
+    {
+        bot->PlayerTalkClass->SendCloseGossip();
+        return finish("not_offered", npc->GetGUID());
+    }
+
+    size_t const phasesBefore = bot->GetPhaseShift().GetPhases().size();
+    auto const phaseAuras = [bot]
+    {
+        Unit::AuraEffectList const& effects = bot->GetAuraEffectsByType(SPELL_AURA_PHASE);
+        return uint32(std::distance(effects.begin(), effects.end()));
+    };
+    uint32 const phaseAurasBefore = phaseAuras();
+    std::string const pickText = pick->OptionText;
+    WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+    select.GossipUnit = npc->GetGUID();
+    select.GossipOptionID = pick->GossipOptionID;
+    select.GossipID = int32(shownMenu);
+    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+    state.LastInteractNpcId = npc->GetEntry();
+
+    state.QuestGossipDone = true;
+    state.RideNoneStep = UINT32_MAX;     // the step's next search is logged afresh
+    state.RidePick.Clear();              // the vehicle walked to before is picked afresh among what the bot now sees
+    state.HasMoveTarget = false;
+    InteractEv("quest_gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, "selected")
+        .UInt("menu", shownMenu).UInt("option", state.QuestGossipOption).Str("option_text", pickText)
+        .UInt("phases_from", uint32(phasesBefore)).UInt("phases_to", uint32(bot->GetPhaseShift().GetPhases().size()))
+        .UInt("phase_auras_from", phaseAurasBefore).UInt("phase_auras_to", phaseAuras())
+        .UInt("walk_ms", getMSTimeDiff(state.QuestGossipStartMs, now)).Emit();
+    RefreshStepBudget(state, now);
+    return true;
+}

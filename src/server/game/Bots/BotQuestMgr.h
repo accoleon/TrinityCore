@@ -464,6 +464,17 @@ private:
         uint32 RideWaitStep = UINT32_MAX;
         uint32 RideWaitMs = 0;
         uint32 RideNoneStep = UINT32_MAX;
+        // Item 1313: the quest's own gossip option taken to re-enter what the quest gave and a relog dropped (Salanar's
+        // "I must return to the Realm of Shadows" re-casts the Realm of Shadows phase 52693), once per step attempt.
+        BotGuideRoute const* QuestGossipRoute = nullptr;
+        uint32 QuestGossipStep = UINT32_MAX;
+        uint64 QuestGossipAttempt = 0;
+        bool QuestGossipDone = false;
+        uint32 QuestGossipEntry = 0;
+        uint32 QuestGossipMenu = 0;
+        uint32 QuestGossipOption = 0;
+        uint32 QuestGossipStartMs = 0;
+        float QuestGossipX = 0.0f, QuestGossipY = 0.0f, QuestGossipZ = 0.0f;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
@@ -1960,6 +1971,10 @@ private:
     /// carry that spell, for a `use` row whose ability is that vehicle's bar (Horseman's Call 52362 on the Acherus
     /// Deathcharger 28782): the search reaches BOT_CREATURE_SEARCH_RANGE and the seat does not advance the row.
     bool DriveVehicleLeg(Player* bot, State& state, BotGuideStep const& step, uint32 carrySpell = 0);
+    /// Item 1313: a step of the incomplete quest \a questId found nothing to act on: a starter or ender of the quest
+    /// whose SmartAI acts on a gossip option the quest's own conditions offer (and the bot meets) is walked to and the
+    /// option picked, once per step attempt. True while it holds the tick (walking, or the option just picked).
+    bool ReenterQuestGossip(Player* bot, State& state, uint32 questId);
     /// Item 1176: a `use` row with no item while the bot steers a vehicle: the row's ability is one of the vehicle's
     /// spells (the row's spell_id, else its pet-bar slot, else the bar's first spell that is neither a speed buff nor
     /// aimed at a unit). The vehicle is driven into the spell's required area (SpellCastingRequirements) or to the row's

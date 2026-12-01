@@ -1275,6 +1275,39 @@ bool ConditionMgr::HasConditionsForSpellClickEvent(uint32 creatureId, uint32 spe
     return false;
 }
 
+namespace
+{
+    /// A condition of \a conditions names quest \a questId (a quest-state condition, or a quest objective's progress);
+    /// \a skipNegated leaves out the negated ones (the source is then offered while the quest is NOT in that state).
+    bool ConditionListNamesQuest(std::vector<Condition> const& conditions, uint32 questId, bool skipNegated)
+    {
+        for (Condition const& condition : conditions)
+        {
+            if (skipNegated && condition.NegativeCondition)
+                continue;
+            switch (condition.ConditionType)
+            {
+                case CONDITION_QUESTREWARDED:
+                case CONDITION_QUESTTAKEN:
+                case CONDITION_QUEST_NONE:
+                case CONDITION_QUEST_COMPLETE:
+                case CONDITION_DAILY_QUEST_DONE:
+                case CONDITION_QUESTSTATE:
+                    if (condition.ConditionValue1 == questId)
+                        return true;
+                    break;
+                case CONDITION_QUEST_OBJECTIVE_PROGRESS:
+                    if (QuestObjective const* objective = sObjectMgr->GetQuestObjective(condition.ConditionValue1); objective && objective->QuestID == questId)
+                        return true;
+                    break;
+                default:
+                    break;
+            }
+        }
+        return false;
+    }
+}
+
 bool ConditionMgr::SpellClickEventConditionsNameQuest(uint32 creatureId, uint32 spellId, uint32 questId) const
 {
     if (!questId)
@@ -1282,28 +1315,17 @@ bool ConditionMgr::SpellClickEventConditionsNameQuest(uint32 creatureId, uint32 
     auto itr = ConditionStore[CONDITION_SOURCE_TYPE_SPELL_CLICK_EVENT].find({ creatureId, int32(spellId), 0 });
     if (itr == ConditionStore[CONDITION_SOURCE_TYPE_SPELL_CLICK_EVENT].end())
         return false;
-    for (Condition const& condition : *itr->second)
-    {
-        switch (condition.ConditionType)
-        {
-            case CONDITION_QUESTREWARDED:
-            case CONDITION_QUESTTAKEN:
-            case CONDITION_QUEST_NONE:
-            case CONDITION_QUEST_COMPLETE:
-            case CONDITION_DAILY_QUEST_DONE:
-            case CONDITION_QUESTSTATE:
-                if (condition.ConditionValue1 == questId)
-                    return true;
-                break;
-            case CONDITION_QUEST_OBJECTIVE_PROGRESS:
-                if (QuestObjective const* objective = sObjectMgr->GetQuestObjective(condition.ConditionValue1); objective && objective->QuestID == questId)
-                    return true;
-                break;
-            default:
-                break;
-        }
-    }
-    return false;
+    return ConditionListNamesQuest(*itr->second, questId, false);
+}
+
+bool ConditionMgr::GossipMenuOptionConditionsNameQuest(uint32 menuId, uint32 orderIndex, uint32 questId) const
+{
+    if (!questId)
+        return false;
+    auto itr = ConditionStore[CONDITION_SOURCE_TYPE_GOSSIP_MENU_OPTION].find({ menuId, int32(orderIndex), 0 });
+    if (itr == ConditionStore[CONDITION_SOURCE_TYPE_GOSSIP_MENU_OPTION].end())
+        return false;
+    return ConditionListNamesQuest(*itr->second, questId, true);
 }
 
 bool ConditionMgr::IsObjectMeetingVehicleSpellConditions(uint32 creatureId, uint32 spellId, Player const* player, Unit const* vehicle) const
