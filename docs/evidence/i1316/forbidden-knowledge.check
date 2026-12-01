@@ -1,0 +1,9 @@
+# Item 1316: Army of the Dead 42650 opens Forbidden Knowledge 1242223; the Death Coil / Epidemic buttons resolve to Necrotic Coil / Graveyard in it.
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=42650 AND ScriptName='spell_dk_army_of_the_dead'" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_30_08_world_dk_army_of_the_dead.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_30_05_characters_bot_rotation_unholy_forbidden_knowledge.sql'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=252 AND rotation LIKE '%has_aura(1242223)%' AND rotation NOT LIKE '%knows(1242174)%' AND rotation NOT LIKE '%knows(383269)%'" == 1
+log Server.log "Army of the Dead: Necroa spell 42650 Forbidden Knowledge 1242223 applied 1" >= 2
+log Server.log "Necrotic Coil: Necroa spell 1242174 band targets [2-9] .* [2-3] 1242172 casts, [2-9] 1242178 casts" >= 1
+log Server.log "Epidemic/Graveyard: Necroa spell 383269 plagued targets" >= 1
+log Server.log "Epidemic/Graveyard: Necroa spell 207317 plagued targets" >= 1

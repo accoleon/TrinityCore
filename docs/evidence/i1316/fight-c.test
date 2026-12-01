@@ -1,0 +1,24 @@
+# Item 1316 fight C: Epidemic 207317 outside the Forbidden Knowledge window on 3 plagued targets (no regression of item 1315).
+# Rayna attacks Training Dummies 279987, 279986, then 279984 (the 3-dummy cluster) a few seconds each; Necroa assists each
+# victim and its Outbreak 77575 rule (target without Virulent Plague 191587) plagues each one.
+type .go xyz -8969.4 -161.6 81.7 0 1.57
+type /cleartarget
+type /stopattack
+type /target Training Dummy
+type /startattack
+expect 'eval return {c=UnitAffectingCombat("player")}' 'results[0].c' == true 10
+console bots teleport Necroa -8971.0 -162.0 81.7 0
+sleep 6
+type .go xyz -8965.3 -161.6 81.7 0 1.57
+type /cleartarget
+type /stopattack
+type /target Training Dummy
+type /startattack
+sleep 6
+type .go xyz -8960.0 -157.2 81.7 0 3.14
+type /cleartarget
+type /stopattack
+type /target Training Dummy
+type /startattack
+wait-log 'Epidemic/Graveyard: Necroa spell 207317 plagued targets [3-9]' 1 55
+shot fight-c

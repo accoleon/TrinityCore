@@ -1,0 +1,15 @@
+# Item 1316 fight B (after Army of the Dead's 90 s cooldown from fight A, no .cooldown): Rayna attacks Training Dummy 279990 in the
+# Northshire ring (4 others within 8 yd), then Necroa is put beside her. Expected: Army of the Dead -> 1242223, Graveyard 383269 through
+# the Epidemic 207317 button at 4+ targets in the window, Epidemic 207317 outside it.
+type .go xyz -8978.5 -152.9 81.7 0 0
+type /cleartarget
+type /stopattack
+type /target Training Dummy
+expect 'eval return {g=UnitGUID("target")}' 'results[0].g' ~= '44548'
+type /startattack
+expect 'eval return {c=UnitAffectingCombat("player")}' 'results[0].c' == true 10
+console bots teleport Necroa -8977.0 -155.0 81.7 0
+wait-log 'Army of the Dead: Necroa spell 42650 Forbidden Knowledge 1242223 applied 1' 1 60
+wait-log 'Epidemic/Graveyard: Necroa spell 383269' 1 30
+wait-log 'Epidemic/Graveyard: Necroa spell 207317' 1 45
+shot fight-b
