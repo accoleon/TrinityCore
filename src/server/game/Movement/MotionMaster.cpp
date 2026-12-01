@@ -815,12 +815,14 @@ namespace
     /// horizontal distance stops at the first rise: the Ultrasafe Personnel Launcher's 77393 (speedXY 26, speedZ 120,
     /// an arc 370 yd high) put the bot 58 yd out, against the slope below the launcher, where a player flies about
     /// 320 yd to Frostmane Retreat. False when the arc meets nothing within 30 s or no surface is found under a model hit.
-    bool BotBallisticLanding(Unit const* owner, Position const& start, float o, float speedXY, float speedZ, Position& dest, float& flightSecs)
+    bool BotBallisticLanding(Unit const* owner, Position const& start, float o /*relative to start's orientation*/, float speedXY, float speedZ, Position& dest, float& flightSecs)
     {
         Map* const map = owner->GetMap();
         PhaseShift const& phaseShift = owner->GetPhaseShift();
         float const halfHeight = owner->GetCollisionHeight() * 0.5f;
-        float const cosO = std::cos(o), sinO = std::sin(o);
+        // o is relative to the owner's facing, as MovePositionToFirstCollision takes it.
+        float const absO = Position::NormalizeOrientation(start.GetOrientation() + o);
+        float const cosO = std::cos(absO), sinO = std::sin(absO);
         constexpr float STEP_SECS = 0.1f;
         constexpr uint32 MAX_STEPS = 300;
         float px = start.GetPositionX(), py = start.GetPositionY(), pz = start.GetPositionZ();
