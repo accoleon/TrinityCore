@@ -2273,6 +2273,19 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (layerHeld)
         return;
 
+    // Item 1327: the taxi flight a `talk` row's spell click started (RideTaxiClick) carries the bot: the row holds, plans
+    // no trip and spends no step budget until it lands, as a player sits the flight out.
+    if (bot->IsInFlight() && !state.Trip.Mode && state.TaxiClickRoute == state.Route && state.TaxiClickStep == state.Step)
+    {
+        if (!state.TaxiClickFlown)
+            GuideEv("step", "hold", bot, state).Str("kind", "taxi_flight").UInt("npc_id", step.NpcId)
+                .UInt("taxi_path_dest", bot->m_taxi.GetTaxiDestination()).Emit();
+        state.TaxiClickFlown = true;
+        RefreshStepBudget(state, now);
+        state.RestExit = "taxi flight";
+        return;
+    }
+
     DiagEnterStep(bot, state, step);
 
     // Zygor's `|invehicle` (roadmap item 84): the guide expects a vehicle or a
@@ -2598,6 +2611,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             if (step.NpcId && !step.QuestId && IsChromieTimeGossipOption(step.NpcId, step.GossipOptionId, step.GossipOptionText)
                 && ChooseChromieTimeline(bot, state, step))
                 break;      // walking to the NPC, retrying, or chose and advanced
+
+            // Item 1327: a creature whose spell click sends a taxi (Scourge Gryphon 29501 up to Acherus) is clicked and
+            // ridden; the row ends when the flight lands, so the arrival row after it is judged where the taxi set it down.
+            if (step.NpcId && RideTaxiClick(bot, state, step))
+                break;
 
             if (step.NpcId)
             {
