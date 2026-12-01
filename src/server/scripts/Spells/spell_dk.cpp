@@ -25,6 +25,7 @@
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "Containers.h"
+#include "GameTime.h"
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "Pet.h"
@@ -1478,6 +1479,154 @@ class spell_dk_scourge_strike_lesser_ghoul : public SpellScript
     }
 };
 
+// 433901 - Vampiric Strike (San'layn passive): "Your Death Coil, Epidemic and Death Strike have a 25% chance to make your next Scourge Strike/Clawing Shadows
+// become Vampiric Strike." The DB2 effect is a proc-trigger with no trigger spell, so the proc is cast here: 25% (EFFECT_0 amount) grants 433899, an infinite
+// OVERRIDE_ACTIONBAR_SPELLS buff that spell_dk_vampiric_strike spends. Matching by spell id, not family mask: Death Strike and Necrotic Coil share mask bits with 433895.
+class spell_dk_vampiric_strike_passive : public AuraScript
+{
+    static constexpr uint32 SPELL_PROC_BUFF = 433899;
+    static constexpr uint32 SPELL_DEATH_COIL = 47541;
+    static constexpr uint32 SPELL_NECROTIC_COIL = 1242174;
+    static constexpr uint32 SPELL_DEATH_STRIKE = 49998;
+    static constexpr uint32 SPELL_EPIDEMIC = 207317;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PROC_BUFF, SPELL_DK_UNHOLY });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+        switch (spellInfo->Id)
+        {
+            case SPELL_DEATH_COIL:
+            case SPELL_NECROTIC_COIL:
+            case SPELL_DEATH_STRIKE:
+                break;
+            case SPELL_EPIDEMIC:
+                if (!GetTarget()->HasAura(SPELL_DK_UNHOLY))
+                    return false;
+                break;
+            default:
+                return false;
+        }
+        // one roll per cast: Epidemic's hit procs once per target
+        Spell const* spell = eventInfo.GetProcSpell();
+        uint32 const now = GameTime::GetGameTimeMS();
+        if (spell && spell == _lastSpell && now == _lastMs)
+            return false;
+        _lastSpell = spell;
+        _lastMs = now;
+        return true;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        bool const rolled = roll_chance_i(aurEff->GetAmount());
+        TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} {} proc roll {}", target->GetName(), eventInfo.GetSpellInfo()->Id, rolled ? "hit" : "miss");
+        if (rolled)
+            target->CastSpell(target, SPELL_PROC_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_vampiric_strike_passive::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_vampiric_strike_passive::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+
+    Spell const* _lastSpell = nullptr;
+    uint32 _lastMs = 0;
+};
+
+// 433899 - Vampiric Strike (proc buff): trace line for each apply and removal
+class spell_dk_vampiric_strike_buff : public AuraScript
+{
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} 433899 applied", GetTarget()->GetName());
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} 433899 removed", GetTarget()->GetName());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_vampiric_strike_buff::HandleApply, EFFECT_0, SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_vampiric_strike_buff::HandleRemove, EFFECT_0, SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 433895 - Vampiric Strike: the cast spends the 433899 proc buff. A script rather than a spell_proc Charges entry because 433895's class mask
+// (mask2 0x08000800, mask4 0x80000000) overlaps Death Strike and Necrotic Coil, which would spend the buff they grant.
+class spell_dk_vampiric_strike : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (caster->HasAura(433899))
+        {
+            caster->RemoveAurasDueToSpell(433899);
+            TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} 433895 cast consumed 433899", caster->GetName());
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_vampiric_strike::HandleAfterCast);
+    }
+};
+
+// 1233448 - Dark Transformation (aura on the pet): with Gift of the San'layn 434152 the owner gets 434153 (Vampiric Strike replaces Scourge Strike /
+// Clawing Shadows) for the aura's remaining duration; any removal of the aura (expiry, Blightfall, pet gone) removes it.
+class spell_dk_dark_transformation_gift : public AuraScript
+{
+    static constexpr uint32 SPELL_GIFT_TALENT = 434152;
+    static constexpr uint32 SPELL_GIFT_BUFF = 434153;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_GIFT_TALENT, SPELL_GIFT_BUFF });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget()->GetOwner();
+        if (!owner || !owner->HasAura(SPELL_GIFT_TALENT))
+            return;
+        owner->RemoveAurasDueToSpell(SPELL_GIFT_BUFF);
+        owner->CastSpell(owner, SPELL_GIFT_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (Aura* gift = owner->GetAura(SPELL_GIFT_BUFF))
+        {
+            gift->SetMaxDuration(GetDuration());
+            gift->SetDuration(GetDuration());
+        }
+        TC_LOG_DEBUG("spells.dk", "Gift of the San'layn: {} 434153 applied for {} ms", owner->GetName(), GetDuration());
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget()->GetOwner();
+        if (owner && owner->HasAura(SPELL_GIFT_BUFF))
+        {
+            owner->RemoveAurasDueToSpell(SPELL_GIFT_BUFF);
+            TC_LOG_DEBUG("spells.dk", "Gift of the San'layn: {} 434153 removed", owner->GetName());
+        }
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_dark_transformation_gift::HandleApply, EFFECT_0, SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_dark_transformation_gift::HandleRemove, EFFECT_0, SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 1242866 - Raise Dead (the marker aura Raise Dead 46584 applies and excludes itself on)
 // Nothing in the DB2 removes it when the ghoul dies or is dismissed, so it would lock Raise Dead until the
 // owner dies: check once a second and drop it while the owner has no pet (a pet unsummoned for a mount keeps it).
@@ -1895,6 +2044,10 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_raise_dead);
     RegisterSpellScript(spell_dk_raise_dead_marker);
     RegisterSpellScript(spell_dk_scourge_strike_lesser_ghoul);
+    RegisterSpellScript(spell_dk_vampiric_strike_passive);
+    RegisterSpellScript(spell_dk_vampiric_strike_buff);
+    RegisterSpellScript(spell_dk_vampiric_strike);
+    RegisterSpellScript(spell_dk_dark_transformation_gift);
     RegisterSpellScript(spell_dk_reaper_of_souls);
     RegisterSpellScript(spell_dk_rime);
     RegisterSpellScriptWithArgs(spell_dk_soul_reaper, "spell_dk_soul_reaper", EFFECT_1, EFFECT_2);
