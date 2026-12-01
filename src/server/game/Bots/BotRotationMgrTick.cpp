@@ -31,6 +31,7 @@
 #include "Config.h"
 #include "DB2Stores.h"
 #include "Group.h"
+#include "GameTime.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Item.h"
@@ -831,6 +832,21 @@ namespace
         }
     }
 
+    /// Item 1220: the creatures that hold \a unit on their threat list and declare their casts (ScriptedCastTimeline), added
+    /// beside its attackers: a stationary caster (Fractured Shivercore: no combat movement) is no attacker of anyone
+    /// between its casts, yet its next cast is known.
+    void AddTimelineCasters(Unit const* unit, Map const* map, std::vector<Unit*>& enemies)
+    {
+        for (auto const& entry : unit->GetThreatManager().GetThreatenedByMeList())
+        {
+            Creature* const owner = entry.second->GetOwner();
+            if (owner && owner->IsAlive() && owner->GetMap() == map && owner->AI()
+                && dynamic_cast<ScriptedCastTimeline const*>(owner->AI())
+                && std::find(enemies.begin(), enemies.end(), owner) == enemies.end())
+                enemies.push_back(owner);
+        }
+    }
+
     /// Item 1028: the casts a BossAI/WorldBossAI script's EventMap will start within \a horizonMs: each
     /// pending phase-active event of the creature's ScriptName with rows in `bot_boss_event_cast`, one
     /// prediction per cast call (the table's `site`). The alternative spells of one call (a member variable
@@ -1482,6 +1498,8 @@ namespace
             for (Unit* attacker : partyMember->getAttackers())
                 if (attacker && attacker->IsAlive() && attacker->GetMap() == map && std::find(enemies.begin(), enemies.end(), attacker) == enemies.end())
                     enemies.push_back(attacker);
+        for (Player* const partyMember : members)
+            AddTimelineCasters(partyMember, map, enemies);
 
         int8 interruptReady = -1;
         auto const partyInterruptReady = [&]() -> bool
@@ -2136,6 +2154,7 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
             if (attacker && attacker->IsAlive() && attacker->GetMap() == member->GetMap()
                 && std::find(enemies.begin(), enemies.end(), attacker) == enemies.end())
                 enemies.push_back(attacker);
+        AddTimelineCasters(unit, member->GetMap(), enemies);
     };
     Player const* const memberPlayer = member->ToPlayer();
     Group const* const group = memberPlayer ? memberPlayer->GetGroup() : (bot ? bot->GetGroup() : nullptr);
@@ -2334,7 +2353,7 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
         : "area";
     BotEvent ev("Combat", "heal", "enemy_timer");
     ev.Bot(bot).Str("caster", caster->GetName()).UInt("entry", caster->GetEntry()).Str("source", source).UInt("event", eventId)
-        .UInt("spell", spellId).UInt("cast_ms", dueMs).UInt("land_ms", landMs).Str("target_kind", how);
+        .UInt("spell", spellId).UInt("cast_ms", dueMs).UInt("land_ms", landMs).Str("target_kind", how).UInt("game_ms", GameTime::GetGameTimeMS());
     if (hitMs)
         ev.UInt("hit_ms", hitMs);
     if (std::string_view(source) == "health_pct")
