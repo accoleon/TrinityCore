@@ -320,7 +320,7 @@ public:
     /// density gate's `Engaged` uses (`IsFightableHostile`, which stays
     /// file-local). \a maxDistanceYards bounds it to attackers within that many
     /// yards of the bot (or in melee range); a value <= 0 counts every attacker.
-    /// Public for the group wedge watchdog (roadmap item 223): the classifier asks
+    /// Public for the group stuck watchdog (roadmap item 223): the classifier asks
     /// whether the tank's combat is a real fight or a false one, and the bounded
     /// count is its "within the party's reach" progress test.
     uint32 CountFightableAttackers(Player* bot, float maxDistanceYards) const;

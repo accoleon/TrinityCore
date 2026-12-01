@@ -931,7 +931,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // remove it" - a decision leaves `fixed` alone.
     PrepareStatement(CHAR_UPD_BOT_PROBLEM_DECISION, "UPDATE bot_problematic_quests SET `Decision` = ? WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
 
-    // Bots (local): the group wedge ledger (roadmap item 223). The select loads
+    // Bots (local): the group stuck ledger (roadmap item 223). The select loads
     // the known (map, classification, detail) kinds once at startup, so the "have
     // I seen this?" decision never round-trips to the DB; the upsert inserts a new
     // kind with occurrences = 1 and counts a known one up. `fixed`/`Decision` are
@@ -939,14 +939,14 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // assigns it, and once it is set `context` stops being refreshed (the
     // CHAR_UPS_BOT_PROBLEM rule, where a proof is closure evidence the next live
     // sighting must not destroy).
-    PrepareStatement(CHAR_SEL_BOT_WEDGES, "SELECT map_id, classification, detail, fixed FROM bot_group_wedge", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_UPS_BOT_WEDGE, "INSERT INTO bot_group_wedge (map_id, classification, detail, context, occurrences, first_seen, last_seen) VALUES (?, ?, ?, ?, 1, NOW(), NOW()) ON DUPLICATE KEY UPDATE occurrences = occurrences + 1, last_seen = NOW(), context = IF(COALESCE(proof, '') = '', VALUES(context), context)", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_SEL_BOT_GROUP_STUCKS, "SELECT map_id, classification, detail, fixed FROM bot_group_stuck", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPS_BOT_GROUP_STUCK, "INSERT INTO bot_group_stuck (map_id, classification, detail, context, occurrences, first_seen, last_seen) VALUES (?, ?, ?, ?, 1, NOW(), NOW()) ON DUPLICATE KEY UPDATE occurrences = occurrences + 1, last_seen = NOW(), context = IF(COALESCE(proof, '') = '', VALUES(context), context)", CONNECTION_ASYNC);
     // DATE_FORMAT keeps the TIMESTAMP columns readable as plain strings (Field::
     // GetString asserts on a raw TIMESTAMP field).
-    PrepareStatement(CHAR_SEL_BOT_WEDGE_LIST, "SELECT map_id, classification, detail, context, occurrences, DATE_FORMAT(first_seen, '%Y-%m-%d %H:%i:%s'), DATE_FORMAT(last_seen, '%Y-%m-%d %H:%i:%s'), Decision, proof FROM bot_group_wedge WHERE fixed = ? ORDER BY occurrences DESC, last_seen DESC LIMIT ?", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_UPD_BOT_WEDGE_FIXED, "UPDATE bot_group_wedge SET fixed = 1 WHERE map_id = ? AND classification = ? AND detail = ?", CONNECTION_SYNCH);
-    // The triage state of a wedge row; `fixed` is untouched by it.
-    PrepareStatement(CHAR_UPD_BOT_WEDGE_DECISION, "UPDATE bot_group_wedge SET `Decision` = ? WHERE map_id = ? AND classification = ? AND detail = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GROUP_STUCK_LIST, "SELECT map_id, classification, detail, context, occurrences, DATE_FORMAT(first_seen, '%Y-%m-%d %H:%i:%s'), DATE_FORMAT(last_seen, '%Y-%m-%d %H:%i:%s'), Decision, proof FROM bot_group_stuck WHERE fixed = ? ORDER BY occurrences DESC, last_seen DESC LIMIT ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_BOT_GROUP_STUCK_FIXED, "UPDATE bot_group_stuck SET fixed = 1 WHERE map_id = ? AND classification = ? AND detail = ?", CONNECTION_SYNCH);
+    // The triage state of a stuck row; `fixed` is untouched by it.
+    PrepareStatement(CHAR_UPD_BOT_GROUP_STUCK_DECISION, "UPDATE bot_group_stuck SET `Decision` = ? WHERE map_id = ? AND classification = ? AND detail = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_INS_BOT_ROUTE_HISTORY, "INSERT INTO bot_route_history (guid, name, race, class, route_key, map_id, entered_at, exited_at, active_ms, level_entry, xp_entry, level_exit, xp_exit, steps_total, steps_executed, steps_skipped, quests_accepted, quests_completed, quests_given_up_fatal, quests_given_up_other, deaths, travel_ms, xp_travel, exit_reason, successor_key, route_transitions) VALUES (?, ?, ?, ?, ?, ?, FROM_UNIXTIME(?), FROM_UNIXTIME(?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_REP_BOT_LEVEL_HISTORY, "REPLACE INTO bot_level_history (guid, level, played_s, reached_at, name) VALUES (?, ?, ?, NOW(), ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_INS_BOT_LEVEL_SEED, "INSERT IGNORE INTO bot_level_history (guid, level, played_s, reached_at, name) VALUES (?, ?, ?, NOW(), ?)", CONNECTION_ASYNC);

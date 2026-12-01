@@ -789,7 +789,7 @@ namespace
     /// conditionals, so one step group holds one `accept` per class/race variant:
     /// a variant this bot is not meant to take is a *correct* skip, while a
     /// missing prerequisite is the head of a chain that silently cascades into
-    /// every step behind it (the defect that wedged the Goldshire chain).
+    /// every step behind it (the defect that left the Goldshire chain stuck).
     /// Mirrors the gates DescribeTakeQuestGates lists, in the same precedence - a
     /// variant skip wins, because it says nothing about the quest's data.
     ///

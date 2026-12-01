@@ -982,7 +982,7 @@ void PathGenerator::RemoveNearCoincidentPathPoints()
 }
 
 // The smoother stops when it has produced `_pointPathLimit` points, whether it was still advancing
-// along the corridor or had wedged on a corner of its geometry - one Stockade window's own traces
+// along the corridor or had got stuck on a corner of its geometry - one Stockade window's own traces
 // show both halves of the same walk (52.7 yd of a ~70 yd corridor closed, then a long stall at the
 // corner). A truncated path is worth keeping only when it genuinely closed the distance to the
 // destination: that one is a partial walk the caller follows and re-paths from, while a truncated
@@ -2125,7 +2125,7 @@ void PathGenerator::ShortenPathUntilDist(G3D::Vector3 const& target, float dist)
     // The shortened endpoint can land within <0.1y of its predecessor when the "too far" vertex
     // [i-1] sits right at the `dist` boundary (the move amount is then ~= the whole last
     // segment). A sub-0.1y final segment makes MoveSplineInitArgs::_checkPathLengths() reject the
-    // WHOLE spline, so the unit never moves -- the root cause of units wedged mid-chase and
+    // WHOLE spline, so the unit never moves -- the root cause of units stuck mid-chase and
     // during an approach (roadmap item 57, the reason patches 0032 and 0072 exist). Drop the
     // collapsed endpoint and keep its predecessor as the path end (still >= 2 points; a 2-point
     // path is never affected, _checkPathLengths only inspects longer ones).

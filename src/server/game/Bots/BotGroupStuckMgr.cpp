@@ -15,7 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "BotWedgeMgr.h"
+#include "BotGroupStuckMgr.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
@@ -37,26 +37,26 @@
 
 namespace
 {
-    /// The scan's own throttle. The geometry a wedge is read from does not change
+    /// The scan's own throttle. The geometry a stuck state is read from does not change
     /// meaningfully inside a second, and the path probe is the one costly step, so
     /// three seconds is the shortest cadence that keeps the watchdog cheap.
-    constexpr uint32 BOT_WEDGE_SCAN_INTERVAL_MS = 3000;
+    constexpr uint32 BOT_GROUP_STUCK_SCAN_INTERVAL_MS = 3000;
 
     /// The window the party has to stand still (as a whole) before its standing
     /// still means anything: shorter and a party mid-fight, mid-loot or mid-pull
-    /// reads as wedged.
-    constexpr int32 BOT_WEDGE_WINDOW_SECONDS = 20;
+    /// reads as stuck.
+    constexpr int32 BOT_GROUP_STUCK_WINDOW_SECONDS = 20;
     /// How far the party's centroid may drift before it counts as *having moved* -
     /// which re-anchors the window. Below this a party shuffling in place is still
     /// standing still.
-    constexpr float BOT_WEDGE_MOVE_YARDS = 12.0f;
+    constexpr float BOT_GROUP_STUCK_MOVE_YARDS = 12.0f;
     /// The spread (max member distance from the centroid) below which a party is
     /// "together" for the idle classification.
-    constexpr float BOT_WEDGE_COHERE_YARDS = 30.0f;
+    constexpr float BOT_GROUP_STUCK_COHERE_YARDS = 30.0f;
     /// The distance from the centroid beyond which a member counts as separated
     /// from the party - the stranded/split threshold, and the tank-forward
     /// threshold.
-    constexpr float BOT_WEDGE_SPLIT_YARDS = 45.0f;
+    constexpr float BOT_GROUP_STUCK_SPLIT_YARDS = 45.0f;
 
     float Distance(float ax, float ay, float az, float bx, float by, float bz)
     {
@@ -67,18 +67,18 @@ namespace
     }
 }
 
-BotWedgeMgr* BotWedgeMgr::instance()
+BotGroupStuckMgr* BotGroupStuckMgr::instance()
 {
-    static BotWedgeMgr instance;
+    static BotGroupStuckMgr instance;
     return &instance;
 }
 
-std::vector<BotWedgeMgr::WedgeKind> const& BotWedgeMgr::GetWedgeKinds()
+std::vector<BotGroupStuckMgr::GroupStuckKind> const& BotGroupStuckMgr::GetGroupStuckKinds()
 {
     // The one vocabulary: the scan produces these pairs, the writer refuses
-    // anything else, and `.bots wedge` reads the table they populate. Adding a
+    // anything else, and `.bots stuck group` reads the table they populate. Adding a
     // kind is one entry here and one sentence in the table's SQL header.
-    static std::vector<WedgeKind> const kinds =
+    static std::vector<GroupStuckKind> const kinds =
     {
         { "false_combat",    "tank_no_fightable", "the tank is in combat but has no fightable attacker (the SFK shape)" },
         { "stranded",        "nopath",            "a member is far from the body with no walkable path back to it" },
@@ -90,16 +90,16 @@ std::vector<BotWedgeMgr::WedgeKind> const& BotWedgeMgr::GetWedgeKinds()
     return kinds;
 }
 
-bool BotWedgeMgr::IsKnownWedgeKind(std::string_view classification, std::string_view detail)
+bool BotGroupStuckMgr::IsKnownGroupStuckKind(std::string_view classification, std::string_view detail)
 {
-    for (WedgeKind const& kind : GetWedgeKinds())
+    for (GroupStuckKind const& kind : GetGroupStuckKinds())
         if (kind.Classification == classification && kind.Detail == detail)
             return true;
 
     return false;
 }
 
-std::string BotWedgeMgr::MakeWedgeKey(uint32 mapId, std::string const& classification,
+std::string BotGroupStuckMgr::MakeGroupStuckKey(uint32 mapId, std::string const& classification,
     std::string const& detail)
 {
     // Same tuple as the table's primary key (map_id, classification, detail), so
@@ -107,19 +107,19 @@ std::string BotWedgeMgr::MakeWedgeKey(uint32 mapId, std::string const& classific
     return std::to_string(mapId) + ':' + classification + ':' + detail;
 }
 
-void BotWedgeMgr::Load()
+void BotGroupStuckMgr::Load()
 {
     _known.clear();
     _closed.clear();
     _groups.clear();
 
-    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_WEDGES);
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GROUP_STUCKS);
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
         do
         {
             Field* fields = result->Fetch();
-            std::string const key = MakeWedgeKey(fields[0].GetUInt32(), fields[1].GetString(),
+            std::string const key = MakeGroupStuckKey(fields[0].GetUInt32(), fields[1].GetString(),
                 fields[2].GetString());
 
             // `fixed` travels with the known set: a row an operator closed is still
@@ -131,25 +131,25 @@ void BotWedgeMgr::Load()
         } while (result->NextRow());
     }
 
-    // Item 833: worded so the moved `group wedge` sighting lines' pattern does not match this startup line (it stays text).
-    BotEvent("Debug", "startup", "wedge_ledger").By("framework").UInt("known", _known.size()).UInt("closed", _closed.size()).Emit();
+    // Item 833: worded so the moved `group stuck` sighting lines' pattern does not match this startup line (it stays text).
+    BotEvent("Debug", "startup", "group_stuck_ledger").By("framework").UInt("known", _known.size()).UInt("closed", _closed.size()).Emit();
 }
 
-void BotWedgeMgr::Update(uint32 now)
+void BotGroupStuckMgr::Update(uint32 now)
 {
-    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Wedge.Enabled", true))
+    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.GroupStuck.Enabled", true))
         return;
 
-    if (_lastScanMs && getMSTimeDiff(_lastScanMs, now) < BOT_WEDGE_SCAN_INTERVAL_MS)
+    if (_lastScanMs && getMSTimeDiff(_lastScanMs, now) < BOT_GROUP_STUCK_SCAN_INTERVAL_MS)
         return;
     _lastScanMs = now;
 
     // Read the knobs live each scan so an operator can widen or narrow the window
     // without a restart.
-    float const moveYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.Wedge.MoveYards", BOT_WEDGE_MOVE_YARDS));
-    float const cohereYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.Wedge.CohereYards", BOT_WEDGE_COHERE_YARDS));
-    float const splitYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.Wedge.SplitYards", BOT_WEDGE_SPLIT_YARDS));
-    uint32 const windowSeconds = uint32(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Dungeon.Wedge.WindowSeconds", BOT_WEDGE_WINDOW_SECONDS), 1, 86400));
+    float const moveYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.GroupStuck.MoveYards", BOT_GROUP_STUCK_MOVE_YARDS));
+    float const cohereYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.GroupStuck.CohereYards", BOT_GROUP_STUCK_COHERE_YARDS));
+    float const splitYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.GroupStuck.SplitYards", BOT_GROUP_STUCK_SPLIT_YARDS));
+    uint32 const windowSeconds = uint32(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Dungeon.GroupStuck.WindowSeconds", BOT_GROUP_STUCK_WINDOW_SECONDS), 1, 86400));
     uint32 const windowMs = windowSeconds * 1000;
 
     // The widen (roadmap item 223, round 2): a fightable attacker farther than the
@@ -199,7 +199,7 @@ void BotWedgeMgr::Update(uint32 now)
         uint32 const mapId = bucket.MapId;
 
         // Alive, same-map members only: a corpse-runner or a cross-map laggard is
-        // not the party's wedge.
+        // not the party being stuck.
         std::vector<Player*> members;
         for (GroupReference const& reference : group->GetMembers())
         {
@@ -274,7 +274,7 @@ void BotWedgeMgr::Update(uint32 now)
         // -1 means unknown (no tank to measure around). `fightable` is unbounded
         // (the false-combat test's "in combat with nothing fightable"); the gate
         // uses `fightableNear`, bounded to the party's reach, so a remote attacker
-        // cannot suppress a genuinely wedged episode.
+        // cannot suppress a genuinely stuck episode.
         int32 fightable = -1;
         int32 fightableNear = -1;
         if (tank)
@@ -389,12 +389,12 @@ void BotWedgeMgr::Update(uint32 now)
             }
 
         uint32 const dungeonId = run ? run->DungeonId : 0;
-        uint32 const wedgedSeconds = getMSTimeDiff(state.ProgressMs, now) / 1000;
+        uint32 const stuckSeconds = getMSTimeDiff(state.ProgressMs, now) / 1000;
 
         std::string const measurement = Trinity::StringFormat(
-            "{} member(s), spread {:.0f} yd, tank {:.0f} yd from the body, farthest {:.0f} yd, wedged {} s "
+            "{} member(s), spread {:.0f} yd, tank {:.0f} yd from the body, farthest {:.0f} yd, stuck {} s "
             "(tank in combat {}, has victim {}, fightable {}, fightable_near {}); {}",
-            uint32(members.size()), spread, tankToBody, spread, wedgedSeconds,
+            uint32(members.size()), spread, tankToBody, spread, stuckSeconds,
             (tank && tank->IsInCombat()) ? 1 : 0,
             (tank && tank->GetVictim()) ? 1 : 0,
             fightable, fightableNear, tail);
@@ -407,25 +407,25 @@ void BotWedgeMgr::Update(uint32 now)
         state.LastLogMs = now;
         state.ProgressMs = now;
 
-        // Item 833: one `Group.wedge.wedge` row per wedge, written by `RecordWedge` (first sighting or repeat).
+        // Item 833: one `Group.stuck.stuck` row per stuck, written by `RecordGroupStuck` (first sighting or repeat).
         Sighting sighting;
         sighting.Bot = tank ? tank : farthest;
         sighting.Group = group->GetGUID();
         sighting.Members = uint32(group->GetMembersCount());
         sighting.LfgDungeon = dungeonId;
         sighting.Measurement = measurement;
-        RecordWedge(mapId, classification, detail, context, &sighting);
+        RecordGroupStuck(mapId, classification, detail, context, &sighting);
     }
 }
 
 namespace
 {
-    /// Item 833: the one `Group.wedge.wedge` row of a wedge (`result` recorded, or refused for a kind outside the
+    /// Item 833: the one `Group.stuck.stuck` row of a stuck group (`result` recorded, or refused for a kind outside the
     /// vocabulary).
-    void EmitWedge(uint32 mapId, std::string const& classification, std::string const& detail, std::string const& context,
-        BotWedgeMgr::Sighting const* sighting, char const* result, bool known)
+    void EmitGroupStuck(uint32 mapId, std::string const& classification, std::string const& detail, std::string const& context,
+        BotGroupStuckMgr::Sighting const* sighting, char const* result, bool known)
     {
-        BotEvent ev("Group", "wedge", "wedge");
+        BotEvent ev("Group", "stuck", "stuck");
         if (sighting && sighting->Bot)
             ev.Bot(sighting->Bot);
         ev.By("framework");
@@ -438,37 +438,37 @@ namespace
     }
 }
 
-bool BotWedgeMgr::RecordWedge(uint32 mapId, std::string const& classification,
+bool BotGroupStuckMgr::RecordGroupStuck(uint32 mapId, std::string const& classification,
     std::string const& detail, std::string const& context, Sighting const* sighting)
 {
     if (classification.empty() || detail.empty())
         return false;
 
-    if (!IsKnownWedgeKind(classification, detail))
+    if (!IsKnownGroupStuckKind(classification, detail))
     {
-        EmitWedge(mapId, classification, detail, context, sighting, "refused", false);
+        EmitGroupStuck(mapId, classification, detail, context, sighting, "refused", false);
         return false;
     }
 
-    bool const firstSighting = _known.insert(MakeWedgeKey(mapId, classification, detail)).second;
+    bool const firstSighting = _known.insert(MakeGroupStuckKey(mapId, classification, detail)).second;
 
     // One statement for both cases: the insert creates the row (occurrences = 1),
     // a duplicate counts the known kind up and refreshes its context. The `proof`
     // column is never assigned, and the duplicate branch freezes `context` once a
     // proof is set (the CHAR_UPS_BOT_PROBLEM rule).
-    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPS_BOT_WEDGE);
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPS_BOT_GROUP_STUCK);
     stmt->setUInt32(0, mapId);
     stmt->setString(1, classification);
     stmt->setString(2, detail);
     stmt->setString(3, context);
     CharacterDatabase.Execute(stmt);
 
-    EmitWedge(mapId, classification, detail, context, sighting, "recorded", !firstSighting);
+    EmitGroupStuck(mapId, classification, detail, context, sighting, "recorded", !firstSighting);
 
     return true;
 }
 
-bool BotWedgeMgr::RecordStrandedMember(uint32 mapId, std::string const& context, Player const* bot)
+bool BotGroupStuckMgr::RecordStrandedMember(uint32 mapId, std::string const& context, Player const* bot)
 {
     Sighting sighting;
     sighting.Bot = bot;
@@ -479,14 +479,14 @@ bool BotWedgeMgr::RecordStrandedMember(uint32 mapId, std::string const& context,
         sighting.Group = bot->GetGroup()->GetGUID();
         sighting.Members = uint32(bot->GetGroup()->GetMembersCount());
     }
-    return RecordWedge(mapId, "stranded_member", "parked", context, &sighting);
+    return RecordGroupStuck(mapId, "stranded_member", "parked", context, &sighting);
 }
 
-std::vector<BotWedgeRow> BotWedgeMgr::GetWedges(bool fixed, uint32 limit)
+std::vector<BotGroupStuckRow> BotGroupStuckMgr::GetStuckRows(bool fixed, uint32 limit)
 {
-    std::vector<BotWedgeRow> wedges;
+    std::vector<BotGroupStuckRow> rows;
 
-    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_WEDGE_LIST);
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GROUP_STUCK_LIST);
     stmt->setBool(0, fixed);
     stmt->setUInt32(1, limit);
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
@@ -495,7 +495,7 @@ std::vector<BotWedgeRow> BotWedgeMgr::GetWedges(bool fixed, uint32 limit)
         {
             Field* fields = result->Fetch();
 
-            BotWedgeRow row;
+            BotGroupStuckRow row;
             row.MapId          = fields[0].GetUInt32();
             row.Classification = fields[1].GetString();
             row.Detail         = fields[2].GetString();
@@ -505,42 +505,42 @@ std::vector<BotWedgeRow> BotWedgeMgr::GetWedges(bool fixed, uint32 limit)
             row.LastSeen       = fields[6].GetString();
             row.Decision       = fields[7].GetString();
             row.Proof          = fields[8].IsNull() ? std::string() : fields[8].GetString();
-            wedges.push_back(std::move(row));
+            rows.push_back(std::move(row));
         } while (result->NextRow());
     }
 
-    return wedges;
+    return rows;
 }
 
-bool BotWedgeMgr::MarkWedgeFixed(uint32 mapId, std::string const& classification,
+bool BotGroupStuckMgr::MarkGroupStuckFixed(uint32 mapId, std::string const& classification,
     std::string const& detail, std::string& error)
 {
-    std::string const key = MakeWedgeKey(mapId, classification, detail);
+    std::string const key = MakeGroupStuckKey(mapId, classification, detail);
     if (!_known.count(key))
     {
-        error = Trinity::StringFormat("No wedge row for map {} / classification '{}' / detail '{}'.",
+        error = Trinity::StringFormat("No stuck row for map {} / classification '{}' / detail '{}'.",
             mapId, classification, detail);
         return false;
     }
 
-    CharacterDatabasePreparedStatement* update = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_WEDGE_FIXED);
+    CharacterDatabasePreparedStatement* update = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_GROUP_STUCK_FIXED);
     update->setUInt32(0, mapId);
     update->setString(1, classification);
     update->setString(2, detail);
     // Blocking execute: the caller is a command that reports the result, so the
-    // next `.bots wedge` read has to see the new `fixed` value.
+    // next `.bots stuck group` read has to see the new `fixed` value.
     CharacterDatabase.DirectExecute(update);
 
     // Still "seen before" (the row stays as history): a recurrence is a debug
     // sighting, and the decision path stays open on a fixed row.
     _closed.insert(key);
 
-    TC_LOG_INFO("bots", "Group wedge (map {}, classification '{}', detail '{}') marked fixed",
+    TC_LOG_INFO("bots", "Group stuck (map {}, classification '{}', detail '{}') marked fixed",
         mapId, classification, detail);
     return true;
 }
 
-bool BotWedgeMgr::SetWedgeDecision(uint32 mapId, std::string const& classification,
+bool BotGroupStuckMgr::SetGroupStuckDecision(uint32 mapId, std::string const& classification,
     std::string const& detail, std::string_view decision, std::string& error)
 {
     std::string canonical;
@@ -560,26 +560,26 @@ bool BotWedgeMgr::SetWedgeDecision(uint32 mapId, std::string const& classificati
         return false;
     }
 
-    std::string const key = MakeWedgeKey(mapId, classification, detail);
+    std::string const key = MakeGroupStuckKey(mapId, classification, detail);
     if (!_known.count(key))
     {
-        error = Trinity::StringFormat("No wedge row for map {} / classification '{}' / detail '{}'.",
+        error = Trinity::StringFormat("No stuck row for map {} / classification '{}' / detail '{}'.",
             mapId, classification, detail);
         return false;
     }
 
-    CharacterDatabasePreparedStatement* update = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_WEDGE_DECISION);
+    CharacterDatabasePreparedStatement* update = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_GROUP_STUCK_DECISION);
     update->setString(0, canonical);
     update->setUInt32(1, mapId);
     update->setString(2, classification);
     update->setString(3, detail);
-    // Blocking execute, like MarkWedgeFixed: the caller reports the result, so the
+    // Blocking execute, like MarkGroupStuckFixed: the caller reports the result, so the
     // next read has to see the new value. `fixed` is untouched, and so is the
     // in-memory set: a decision changes what an operator concluded, not whether the
     // kind has been seen before.
     CharacterDatabase.DirectExecute(update);
 
-    TC_LOG_INFO("bots", "Group wedge (map {}, classification '{}', detail '{}') is now '{}'",
+    TC_LOG_INFO("bots", "Group stuck (map {}, classification '{}', detail '{}') is now '{}'",
         mapId, classification, detail, canonical);
     return true;
 }

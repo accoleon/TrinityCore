@@ -656,7 +656,7 @@ void BotAI::UpdateAI(uint32 diff)
     // The manager owns the bot-only guard and never queries the DB per tick.
     sBotTalentMgr->UpdateBot(me);
 
-    // Roadmap item 218's wedge: a bot that is *down* still gives the dungeon run
+    // Roadmap item 218's stuck party: a bot that is *down* still gives the dungeon run
     // its tick. The run controller used to be reachable from a living member alone
     // (`UpdateAI` returns at the corpse-recovery gate below, before
     // `BotDungeonMgr::UpdateBot`), so a party wiped to its last member had no tick

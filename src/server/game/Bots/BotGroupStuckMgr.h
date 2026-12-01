@@ -15,8 +15,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef TRINITYCORE_BOT_WEDGE_MGR_H
-#define TRINITYCORE_BOT_WEDGE_MGR_H
+#ifndef TRINITYCORE_BOT_GROUP_STUCK_MGR_H
+#define TRINITYCORE_BOT_GROUP_STUCK_MGR_H
 
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -26,21 +26,21 @@
 #include <unordered_map>
 #include <vector>
 
-struct BotWedgeRow;
+struct BotGroupStuckRow;
 class Player;
 
-/// Roadmap item 223: the **read-only group wedge watchdog** - the port of
-/// Voidspark's `GroupWedgeWatchdog` - and its own triage ledger
-/// (`characters.bot_group_wedge`).
+/// Roadmap item 223: the **read-only group stuck watchdog** - the port of
+/// Voidspark's group no-progress watchdog - and its own triage ledger
+/// (`characters.bot_group_stuck`).
 ///
 /// A party inside an instance that stops making progress is the one failure no
 /// individual bot's log names: every member is doing the right thing locally
-/// (following, assisting, holding) and the party as a whole is wedged - the tank
+/// (following, assisting, holding) and the party as a whole is stuck - the tank
 /// in combat with nothing fightable, a member cut off with no path back, the body
 /// split from its tank, or simply everyone standing together while nothing
 /// advances. This manager buckets every grouped bot on a dungeon map, watches the
 /// party's own geometry, classifies a party that has stood still past
-/// `Bot.Dungeon.Wedge.WindowSeconds`, logs **one line per episode** and records
+/// `Bot.Dungeon.GroupStuck.WindowSeconds`, logs **one line per episode** and records
 /// the episode in the ledger (one row per distinct kind, `occurrences` counted
 /// up).
 ///
@@ -54,17 +54,17 @@ class Player;
 /// row and logs an error, a known one only counts up and is logged at debug
 /// level, and the known set is loaded once (`Load`) so the decision never
 /// round-trips to the database.
-class TC_GAME_API BotWedgeMgr
+class TC_GAME_API BotGroupStuckMgr
 {
 public:
-    static BotWedgeMgr* instance();
+    static BotGroupStuckMgr* instance();
 
-    BotWedgeMgr(BotWedgeMgr const&) = delete;
-    BotWedgeMgr(BotWedgeMgr&&) = delete;
-    BotWedgeMgr& operator=(BotWedgeMgr const&) = delete;
-    BotWedgeMgr& operator=(BotWedgeMgr&&) = delete;
+    BotGroupStuckMgr(BotGroupStuckMgr const&) = delete;
+    BotGroupStuckMgr(BotGroupStuckMgr&&) = delete;
+    BotGroupStuckMgr& operator=(BotGroupStuckMgr const&) = delete;
+    BotGroupStuckMgr& operator=(BotGroupStuckMgr&&) = delete;
 
-    /// Load the known rows of `bot_group_wedge` once, from `BotMgr::Initialize`.
+    /// Load the known rows of `bot_group_stuck` once, from `BotMgr::Initialize`.
     /// A miss means "first sighting". Called regardless of `Bot.Enabled`, like
     /// `BotMgr::LoadBotProblems`, because the writer needs the known set to tell a
     /// first sighting (an error line + insert) from a repeat (a debug line + count
@@ -72,11 +72,11 @@ public:
     void Load();
 
     /// The scan. Called every world tick from `BotMgr::Update`, internally
-    /// throttled to 3000 ms and a no-op while `Bot.Dungeon.Wedge.Enabled = 0`.
+    /// throttled to 3000 ms and a no-op while `Bot.Dungeon.GroupStuck.Enabled = 0`.
     /// Read-only: it never mutates a bot.
     void Update(uint32 now);
 
-    /// Item 833: what the structured log's `Group.wedge.wedge` row carries beside the ledger key - the bot it is
+    /// Item 833: what the structured log's `Group.stuck.stuck` row carries beside the ledger key - the bot it is
     /// about, the group (empty = none), its member count, the run's LFG dungeon and the measurement.
     struct Sighting
     {
@@ -87,55 +87,55 @@ public:
         std::string Measurement;
     };
 
-    /// The ledger's write path (`bot_group_wedge`): the first sighting inserts the
-    /// row, a known one counts `occurrences` up; either writes one `Group.wedge.wedge`
+    /// The ledger's write path (`bot_group_stuck`): the first sighting inserts the
+    /// row, a known one counts `occurrences` up; either writes one `Group.stuck.stuck`
     /// row (`known`). The loaded `_known` set decides, never a query per call.
     /// A (classification, detail) pair outside the vocabulary is refused (the row's
     /// `result=refused`), so the scan and the ledger cannot disagree about what a row means.
     /// @return true when the ledger holds the row after this call.
-    bool RecordWedge(uint32 mapId, std::string const& classification,
+    bool RecordGroupStuck(uint32 mapId, std::string const& classification,
         std::string const& detail, std::string const& context, Sighting const* sighting = nullptr);
 
     /// Decision 2: the parked sweep's source (0296). Classification
     /// `stranded_member`, detail `parked`.
     bool RecordStrandedMember(uint32 mapId, std::string const& context, Player const* bot = nullptr);
 
-    /// Ledger rows, hottest first (`.bots wedge`). \a limit caps the rows read.
-    std::vector<BotWedgeRow> GetWedges(bool fixed, uint32 limit);
+    /// Ledger rows, hottest first (`.bots stuck group`). \a limit caps the rows read.
+    std::vector<BotGroupStuckRow> GetStuckRows(bool fixed, uint32 limit);
 
-    /// `.bots wedge fix <mapId> <classification> <detail>`.
+    /// `.bots stuck group fix <mapId> <classification> <detail>`.
     /// @return false with \a error set when no such row exists.
-    bool MarkWedgeFixed(uint32 mapId, std::string const& classification,
+    bool MarkGroupStuckFixed(uint32 mapId, std::string const& classification,
         std::string const& detail, std::string& error);
 
-    /// `.bots wedge decide <mapId> <classification> <detail> <decision>`; the
+    /// `.bots stuck group decide <mapId> <classification> <detail> <decision>`; the
     /// vocabulary is `BotMgr::IsKnownProblemDecision` / `GetProblemDecisionNames`
     /// (one vocabulary, reused, never duplicated). `fixed` is untouched.
     /// @return false with \a error set when no such row exists or the decision is
     ///         not in the vocabulary.
-    bool SetWedgeDecision(uint32 mapId, std::string const& classification,
+    bool SetGroupStuckDecision(uint32 mapId, std::string const& classification,
         std::string const& detail, std::string_view decision, std::string& error);
 
     /// `"<map>:<classification>:<detail>"`, mirroring `MakeProblemKey`.
-    static std::string MakeWedgeKey(uint32 mapId, std::string const& classification,
+    static std::string MakeGroupStuckKey(uint32 mapId, std::string const& classification,
         std::string const& detail);
 
-    /// The classification/detail vocabulary of `bot_group_wedge` (one table, so
-    /// the scan, the writer and `.bots wedge` cannot disagree).
-    struct WedgeKind
+    /// The classification/detail vocabulary of `bot_group_stuck` (one table, so
+    /// the scan, the writer and `.bots stuck group` cannot disagree).
+    struct GroupStuckKind
     {
         std::string_view Classification;
         std::string_view Detail;
         std::string_view Meaning;
     };
-    static std::vector<WedgeKind> const& GetWedgeKinds();
-    static bool IsKnownWedgeKind(std::string_view classification, std::string_view detail);
+    static std::vector<GroupStuckKind> const& GetGroupStuckKinds();
+    static bool IsKnownGroupStuckKind(std::string_view classification, std::string_view detail);
 
 private:
-    BotWedgeMgr() = default;
-    ~BotWedgeMgr() = default;
+    BotGroupStuckMgr() = default;
+    ~BotGroupStuckMgr() = default;
 
-    /// Per (group, map) wedge state, keyed `(group_low << 16) ^ map_id`.
+    /// Per (group, map) stuck state, keyed `(group_low << 16) ^ map_id`.
     struct GroupState
     {
         ObjectGuid Group;
@@ -154,8 +154,8 @@ private:
     uint32 _lastScanMs = 0;
 };
 
-/// One row of `bot_group_wedge`, for `.bots wedge`. Mirrors `BotQuestProblem`.
-struct BotWedgeRow
+/// One row of `bot_group_stuck`, for `.bots stuck group`. Mirrors `BotQuestProblem`.
+struct BotGroupStuckRow
 {
     uint32 MapId = 0;
     std::string Classification;
@@ -168,6 +168,6 @@ struct BotWedgeRow
     std::string Proof;
 };
 
-#define sBotWedgeMgr BotWedgeMgr::instance()
+#define sBotGroupStuckMgr BotGroupStuckMgr::instance()
 
-#endif // TRINITYCORE_BOT_WEDGE_MGR_H
+#endif // TRINITYCORE_BOT_GROUP_STUCK_MGR_H
