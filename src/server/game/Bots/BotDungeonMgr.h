@@ -60,7 +60,7 @@ struct BotInstanceRoutePoint;
 ///
 ///   * a bot whose LFG state is `dungeon` and that stands on that dungeon's own
 ///     map (the core's own test, `LFGMgr::inLfgDungeonMap`, the same one the
-///     stuck watchdog asks) is in a *run*; the run is keyed by its group and
+///     group stuck watchdog asks) is in a *run*; the run is keyed by its group and
 ///     holds its pack, its counters and its own log lines;
 ///   * the party's **tank is the march anchor**: every other member follows the
 ///     puller (not the LFG group's own leader, which is a bot and holds still),
