@@ -4812,7 +4812,27 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         if (!target)
             continue;
 
-        if (bot->GetDistance(target) > BOT_QUEST_ITEM_RANGE)
+        // Item 1320: a spell that picks its target itself by entry (TARGET_UNIT_NEARBY_ENTRY, no explicit unit target:
+        // Signal Flare 77488 on the Frostmane Retreat bunnies) searches the caster's max range in 3D
+        // (Spell::SelectImplicitNearbyTargets), so the bot stops walking once the target is inside that range less a
+        // margin and in line of sight - a bunny floating 16 yd over the walkable ground is never within 4 yd.
+        float itemReach = BOT_QUEST_ITEM_RANGE;
+        if (SpellInfo const* reachInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
+        {
+            bool nearbyEntry = false;
+            for (SpellEffectInfo const& effect : reachInfo->GetEffects())
+                if (effect.IsEffect() && effect.TargetA.GetTarget() == TARGET_UNIT_NEARBY_ENTRY)
+                    nearbyEntry = true;
+            if (nearbyEntry && !(reachInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK))
+            {
+                float const maxRange = reachInfo->GetMaxRange(false, bot);
+                if (maxRange > 0.0f)
+                    itemReach = std::max(BOT_QUEST_ITEM_RANGE, maxRange - 4.0f);
+            }
+        }
+        bool const inItemReach = bot->GetDistance(target) <= itemReach
+            && (itemReach <= BOT_QUEST_ITEM_RANGE || bot->IsWithinLOSInMap(target));
+        if (!inItemReach)
         {
             // The item's spell range (200 yd for the extinguisher) is longer
             // than the walk distance, but closing in keeps the bot in line of
