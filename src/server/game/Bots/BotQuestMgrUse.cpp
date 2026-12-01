@@ -994,7 +994,17 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     // in seat 2 of the Stagecoach Harness 43336). Such a vehicle cannot move on its own, whether or not the seat charms
     // it: the vehicle at the root of the chain carries the bot. The next step (talk to Liam at the road's end) opened
     // a 912 yd walk trip with a steer leg every tick for the whole ride. The bot holds, seated, until it is set down.
-    if (Unit* const carrier = vehicle ? vehicle->GetVehicleBase() : nullptr)
+    // Item 1321: a ride the bot's own spell summoned for it and that it does not steer (the Scourge Gryphon 28864 of the
+    // Scarlet Cannon's escape 52588 flies its path to Death's Breach; the Mine Car 28817 follows its miner) carries the
+    // bot the same way while it moves. The turn-in step after the escape steered the seated bot toward Valanar every few
+    // seconds of the flight; the bot was set down 58 yd under the gryphon at the path's end.
+    Unit* carrier = vehicle ? vehicle->GetVehicleBase() : nullptr;
+    if (!carrier && vehicle && vehicle->GetCharmerGUID() != bot->GetGUID())
+        if (TempSummon const* const summon = vehicle->ToTempSummon(); summon && summon->GetSummonerGUID() == bot->GetGUID()
+            && (!vehicle->movespline->Finalized() || vehicle->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE
+                || vehicle->IsFlying()))
+            carrier = vehicle;
+    if (carrier)
     {
         Unit* root = carrier;
         while (root->GetVehicleBase())

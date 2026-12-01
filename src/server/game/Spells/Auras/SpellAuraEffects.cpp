@@ -56,8 +56,6 @@
 #include "WorldSession.h"
 #include <G3D/g3dmath.h>
 #include <numeric>
-#include <execinfo.h> // TEMP item 1321 trace
-#include <link.h> // TEMP item 1321 trace
 
 class Aura;
 //
@@ -3449,22 +3447,6 @@ void AuraEffect::HandleAuraControlVehicle(AuraApplication const* aurApp, uint8 m
     }
     else
     {
-        // TEMP item 1321: who removes a player's vehicle seat aura
-        if (caster->GetTypeId() == TYPEID_PLAYER)
-        {
-            void* frames[24];
-            int const n = backtrace(frames, 24);
-            uintptr_t base = 0;
-            dl_iterate_phdr([](dl_phdr_info* info, size_t, void* data) -> int { *static_cast<uintptr_t*>(data) = info->dlpi_addr; return 1; }, &base);
-            std::string bt;
-            for (int i = 0; i < n; ++i)
-                bt += fmt::format(" {:#x}", uintptr_t(frames[i]) - base);
-            TC_LOG_INFO("server", "I1321TRACE seat aura {} off {} ({}) for {} remove_mode {} target_pos ({:.1f},{:.1f},{:.1f}) caster_pos ({:.1f},{:.1f},{:.1f}) target_alive {} bt{}",
-                GetId(), target->GetEntry(), target->GetGUID().ToString(), caster->GetName(), uint32(aurApp->GetRemoveMode()),
-                target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ(),
-                target->IsAlive(), bt);
-        }
-
         // Remove pending passengers before exiting vehicle - might cause an Uninstall
         target->GetVehicleKit()->RemovePendingEventsForPassenger(caster);
 
