@@ -3539,7 +3539,7 @@ public:
         return true;
     }
 
-    /// Item 1059: the surfaces at (x, y) on a loaded world map, top-down. Each probe starts SURFACE_EPS_YD under the last
+    /// Item 1059: the surfaces at (x, y) on a loaded map (`.bots floors <map> <x> <y> [instanceId|botName]`), top-down. Each probe starts SURFACE_EPS_YD under the last
     /// hit, so the underside of a floor slab is listed under its top face. Per surface: what the core reads there
     /// (GetFullTerrainStatusForPosition: area, outdoors, WMO root/group), its standing room (BotSteer::HasHeadroom) and
     /// the gap to the surface above.
@@ -3559,18 +3559,69 @@ public:
         }
     }
 
-    static bool HandleBotsFloorsCommand(ChatHandler* handler, uint32 mapId, float x, float y)
+    /// The map a floors/wmoscan command reads. `where` is an instance id (digits) or an online bot's name (its map must be
+    /// `mapId`); without it: the invoking player's map when it is on `mapId`, else instance 0, else the single loaded
+    /// instance of the map. Several loaded instances are refused, listing their ids.
+    static Map* ResolveCommandMap(ChatHandler* handler, uint32 mapId, Optional<std::string_view> where, std::string& error)
     {
-        Map* map = sMapMgr->FindMap(mapId, 0);
+        if (where && !where->empty())
+        {
+            std::string const arg(*where);
+            if (arg.find_first_not_of("0123456789") == std::string::npos)
+            {
+                uint32 const instanceId = uint32(std::strtoul(arg.c_str(), nullptr, 10));
+                Map* map = sMapMgr->FindMap(mapId, instanceId);
+                if (!map)
+                    error = Trinity::StringFormat("Map {} instance {} is not loaded.", mapId, instanceId);
+                return map;
+            }
+            Player* player = ObjectAccessor::FindConnectedPlayerByName(arg);
+            if (!player || !player->IsInWorld())
+            {
+                error = Trinity::StringFormat("Bot '{}' is not online in world.", arg);
+                return nullptr;
+            }
+            if (player->GetMapId() != mapId)
+            {
+                error = Trinity::StringFormat("Bot '{}' is on map {}, not map {}.", arg, player->GetMapId(), mapId);
+                return nullptr;
+            }
+            return player->GetMap();
+        }
+        if (WorldSession* session = handler->GetSession())
+            if (Player* me = session->GetPlayer(); me && me->IsInWorld() && me->GetMapId() == mapId)
+                return me->GetMap();
+        if (Map* map = sMapMgr->FindMap(mapId, 0))
+            return map;
+        std::vector<Map*> loaded;
+        sMapMgr->DoForAllMapsWithMapId(mapId, [&](Map* m) { loaded.push_back(m); });
+        if (loaded.size() == 1)
+            return loaded.front();
+        if (loaded.empty())
+            error = Trinity::StringFormat("Map {} has no loaded instance.", mapId);
+        else
+        {
+            error = Trinity::StringFormat("Map {} has {} loaded instances, name one (instance ids:", mapId, loaded.size());
+            for (Map* m : loaded)
+                error += Trinity::StringFormat(" {}", m->GetInstanceId());
+            error += ") or a bot on it.";
+        }
+        return nullptr;
+    }
+
+    static bool HandleBotsFloorsCommand(ChatHandler* handler, uint32 mapId, float x, float y, Optional<std::string_view> where)
+    {
+        std::string error;
+        Map* map = ResolveCommandMap(handler, mapId, where, error);
         if (!map || !MapManager::IsValidMapCoord(mapId, x, y))
         {
-            handler->PSendSysMessage("Map %u has no loaded instance-0 map, or (%.1f, %.1f) is off it.", mapId, x, y);
+            handler->PSendSysMessage("%s", map ? Trinity::StringFormat("({:.1f}, {:.1f}) is off map {}.", x, y, mapId).c_str() : error.c_str());
             handler->SetSentErrorMessage(true);
             return false;
         }
         std::vector<std::pair<float, PositionFullTerrainStatus>> floors;
         ListFloors(map, x, y, floors);
-        handler->PSendSysMessage("Surfaces at (%.2f, %.2f) map %u, top-down (grid height %.2f):", x, y, mapId,
+        handler->PSendSysMessage("Surfaces at (%.2f, %.2f) map %u instance %u, top-down (grid height %.2f):", x, y, mapId, map->GetInstanceId(),
             map->GetGridHeight(PhasingHandler::GetEmptyPhaseShift(), x, y));
         float above = MAX_HEIGHT;
         for (auto const& [h, st] : floors)
@@ -3586,14 +3637,21 @@ public:
         return true;
     }
 
-    /// Item 1059: every WMO group the surfaces of a grid of points over a box read (ListFloors at each point), with the
+    /// Item 1059 (`.bots wmoscan <map> <x0> <y0> <x1> <y1> <step> [instanceId|botName]`): every WMO group the surfaces of a grid of points over a box read (ListFloors at each point), with the
     /// points' 2D bounds and z range per root/group and whether the core reads it outdoors.
-    static bool HandleBotsWmoScanCommand(ChatHandler* handler, uint32 mapId, float x0, float y0, float x1, float y1, float step)
+    static bool HandleBotsWmoScanCommand(ChatHandler* handler, uint32 mapId, float x0, float y0, float x1, float y1, float step, Optional<std::string_view> where)
     {
-        Map* map = sMapMgr->FindMap(mapId, 0);
+        std::string error;
+        Map* map = ResolveCommandMap(handler, mapId, where, error);
+        if (!error.empty())
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
         if (!map || step < 0.5f || std::fabs(x1 - x0) / step * std::fabs(y1 - y0) / step > 40000.0f)
         {
-            handler->SendSysMessage("Usage: .bots wmoscan <map> <x0> <y0> <x1> <y1> <step >= 0.5>, at most 40000 points, on a loaded map.");
+            handler->SendSysMessage("Usage: .bots wmoscan <map> <x0> <y0> <x1> <y1> <step >= 0.5> [instanceId|botName], at most 40000 points, on a loaded map.");
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -3617,7 +3675,7 @@ public:
                     (st.outdoors ? b.Out : b.In) = true;
                 }
             }
-        handler->PSendSysMessage("WMO groups over (%.1f, %.1f)-(%.1f, %.1f) step %.1f map %u: %u", x0, y0, x1, y1, step, mapId, uint32(boxes.size()));
+        handler->PSendSysMessage("WMO groups over (%.1f, %.1f)-(%.1f, %.1f) step %.1f map %u instance %u: %u", x0, y0, x1, y1, step, mapId, map->GetInstanceId(), uint32(boxes.size()));
         for (auto const& [key, b] : boxes)
             handler->PSendSysMessage("  root %d group %d area %u: x %.1f..%.1f y %.1f..%.1f z %.2f..%.2f points %u outdoors %s",
                 key.first, key.second, b.Area, b.MinX, b.MaxX, b.MinY, b.MaxY, b.MinZ, b.MaxZ, b.Points,
