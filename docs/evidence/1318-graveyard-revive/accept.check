@@ -1,0 +1,8 @@
+# item 1318: Yves (guid 17) from the Gol'Bolar Quarry Mine pit, guide step 0 (accept 65436)
+# 65436 accepted and turned in (rewarded row after saveall)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=17 AND quest=65436" == 1
+# no step stop for Yves
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid=17" == 0
+# deaths this boot: fewer than 3 (the step's give-up count)
+log Bots.log "Bot 'Yves' combat_facing_end: why death" < 3
+log Bots.log "Bot 'Yves' combat_facing_end: why death" >= 2
