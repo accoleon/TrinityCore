@@ -1,0 +1,4 @@
+# item 1327: Death Knight Starter order 52 (talk Scourge Gryphon 29501, Fly Up to Archerus |noway |q 12706) after the fix
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Dkbridgea','Dkbridgeh','Dkbridgei') AND r.quest=12706" == 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Dkbridgea','Dkbridgeh','Dkbridgei') AND r.quest=12714" == 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Dkbridgea','Dkbridgeh','Dkbridgei') AND r.quest=12701" == 3
