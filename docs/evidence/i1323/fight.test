@@ -18,5 +18,5 @@ type /startattack
 console bots teleport Necroa -8958.0 -159.5 81.7 0
 wait-log 'Army of the Dead: Necroa spell 42650 Forbidden Knowledge 1242223 applied 1' 1 90
 wait-log 'Army of the Dead: Necroa summoned 8/8' 1 30
-wait-log 'Army of the Dead: Necroa [0-9]+ creature 237409 out, [1-9][0-9]* attacking: Training Dummy' 1 30
+wait-log 'Army of the Dead: Necroa 8 creature 237409 out, 8 attacking: Training Dummy;' 1 30
 shot fight
