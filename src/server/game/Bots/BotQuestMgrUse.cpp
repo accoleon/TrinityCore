@@ -44,6 +44,7 @@
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
+#include "PhasingHandler.h"
 #include "Opcodes.h"
 #include "PetPackets.h"
 #include "CharmInfo.h"
@@ -1497,6 +1498,8 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
 
     if (!best)
     {
+        if (carrySpell && WalkToCarryVehicleSpawn(bot, state, questId, carrySpell, searchRange))
+            return true;
         if (carrySpell && state.RideNoneStep != state.Step)
         {
             state.RideNoneStep = state.Step;
@@ -6587,4 +6590,67 @@ namespace BotWorldIndex
     SpawnSummary const& GameObject(uint32 entry) { return Find(s_gameObjects, entry, s_noSpawns); }
     std::vector<SpawnPos> const& GameObjectSpawns(uint32 entry) { return Find(s_gameObjectSpawns, entry, s_noSpawnPos); }
     std::vector<uint32> const& QuestAreaTriggers(uint32 questId) { return Find(s_questAreaTriggers, questId, s_noTriggers); }
+}
+
+bool BotQuestMgr::WalkToCarryVehicleSpawn(Player* bot, State& state, uint32 questId, uint32 carrySpell, float searchRange)
+{
+    if (bot->IsInCombat())
+        return false;
+    if (state.RideSpawnRoute != state.Route || state.RideSpawnStep != state.Step || state.RideSpawnAttempt != state.EvAttemptId)
+    {
+        state.RideSpawnRoute = state.Route;
+        state.RideSpawnStep = state.Step;
+        state.RideSpawnAttempt = state.EvAttemptId;
+        state.RideSpawnDone = false;
+        state.RideSpawnEntry = 0;
+    }
+    if (state.RideSpawnDone)
+        return false;
+
+    uint32 const now = getMSTime();
+    if (!state.RideSpawnEntry)
+    {
+        state.RideSpawnDone = true;
+        // The spellclick creatures whose spells carry the row's spell.
+        std::unordered_set<uint32> entries;
+        for (auto const& [entry, tmpl] : sObjectMgr->GetCreatureTemplates())
+            if (std::find(std::begin(tmpl.spells), std::end(tmpl.spells), carrySpell) != std::end(tmpl.spells)
+                && sObjectMgr->GetSpellClickInfoMapBounds(entry).begin() != sObjectMgr->GetSpellClickInfoMapBounds(entry).end())
+                entries.insert(entry);
+        if (entries.empty())
+            return false;
+        float bestDist = -1.0f;
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+        {
+            if (!entries.count(data.id) || data.mapId != bot->GetMapId()
+                || !PhasingHandler::InDbPhaseShift(bot, data.phaseUseFlags, data.phaseId, data.phaseGroup))
+                continue;
+            float const dist = bot->GetExactDist(data.spawnPoint);
+            if (bestDist < 0.0f || dist < bestDist)
+            {
+                bestDist = dist;
+                state.RideSpawnEntry = data.id;
+                data.spawnPoint.GetPosition(state.RideSpawnX, state.RideSpawnY, state.RideSpawnZ);
+            }
+        }
+        // None, or the nearest is in reach already (taken, dead or not clickable): nothing a walk changes.
+        if (!state.RideSpawnEntry || bestDist <= searchRange * 0.5f)
+            return false;
+        state.RideSpawnDone = false;
+        state.RideSpawnStartMs = now;
+        InteractEv("ride", bot, state, state.RideSpawnEntry, ObjectGuid::Empty, questId, "walk_to_spawn").UInt("carry_spell", carrySpell)
+            .Real("spawn_yd", bestDist).Real("search_yd", searchRange).Real("x", state.RideSpawnX).Real("y", state.RideSpawnY).Emit();
+    }
+
+    constexpr uint32 BOT_RIDE_SPAWN_WALK_MS = 180000;
+    if (bot->GetExactDist2d(state.RideSpawnX, state.RideSpawnY) <= 10.0f || getMSTimeDiff(state.RideSpawnStartMs, now) > BOT_RIDE_SPAWN_WALK_MS)
+    {
+        state.RideSpawnDone = true;
+        InteractEv("ride", bot, state, state.RideSpawnEntry, ObjectGuid::Empty, questId, "spawn_reached_none")
+            .UInt("walk_ms", getMSTimeDiff(state.RideSpawnStartMs, now)).Real("spawn_yd", bot->GetExactDist2d(state.RideSpawnX, state.RideSpawnY)).Emit();
+        return false;
+    }
+    WalkToTarget(bot, state, state.RideSpawnX, state.RideSpawnY, state.RideSpawnZ);
+    RefreshStepBudget(state, now);
+    return true;
 }

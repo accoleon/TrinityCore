@@ -475,6 +475,15 @@ private:
         uint32 QuestGossipOption = 0;
         uint32 QuestGossipStartMs = 0;
         float QuestGossipX = 0.0f, QuestGossipY = 0.0f, QuestGossipZ = 0.0f;
+        // Item 1313: the walk toward the nearest spawn of the `use` row's vehicle when none stands in reach (once per step
+        // attempt): back at Salanar from the Realm's re-entry, the nearest Acherus Deathcharger 28782 spawn is 160 yd off.
+        BotGuideRoute const* RideSpawnRoute = nullptr;
+        uint32 RideSpawnStep = UINT32_MAX;
+        uint64 RideSpawnAttempt = 0;
+        bool RideSpawnDone = false;
+        uint32 RideSpawnStartMs = 0;
+        uint32 RideSpawnEntry = 0;
+        float RideSpawnX = 0.0f, RideSpawnY = 0.0f, RideSpawnZ = 0.0f;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
@@ -1975,6 +1984,9 @@ private:
     /// whose SmartAI acts on a gossip option the quest's own conditions offer (and the bot meets) is walked to and the
     /// option picked, once per step attempt. True while it holds the tick (walking, or the option just picked).
     bool ReenterQuestGossip(Player* bot, State& state, uint32 questId);
+    /// Item 1313: no vehicle carrying the `use` row's spell \a carrySpell in reach: walk toward the nearest spawn (on the
+    /// bot's map, in a phase the bot is in) of a spellclick creature carrying it, once per step attempt. True while walking.
+    bool WalkToCarryVehicleSpawn(Player* bot, State& state, uint32 questId, uint32 carrySpell, float searchRange);
     /// Item 1176: a `use` row with no item while the bot steers a vehicle: the row's ability is one of the vehicle's
     /// spells (the row's spell_id, else its pet-bar slot, else the bar's first spell that is neither a speed buff nor
     /// aimed at a unit). The vehicle is driven into the spell's required area (SpellCastingRequirements) or to the row's
