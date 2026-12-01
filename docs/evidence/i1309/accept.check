@@ -1,0 +1,3 @@
+log Bots.log "Bot 'Gage' face_hold: spell (585|8092|589|47540)" >= 1
+log Bots.log "Bot 'Gage'.*step_kills_bot" == 0
+log Bots.log "Bot .Gage. combat_facing_end: why death" < 3
