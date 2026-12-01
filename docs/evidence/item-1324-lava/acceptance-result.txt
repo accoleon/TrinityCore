@@ -1,0 +1,4 @@
+PASS  3  log  1 >= 1  Bot liquid tag: map 2444 tile \[25, 35\] .* tagged [1-9]
+PASS  5  log  83 >= 1  steps out of liquid 11(74|77) \(spell 372339\)
+FAIL  7  db  0 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE qu
+check: 2 passed, 1 failed
