@@ -2647,10 +2647,12 @@ namespace BotRotationDsl
                     int64 const left = EvalNumber(*node.Args[0], ctx, element);
                     int64 right = EvalNumber(*node.Args[1], ctx, element);
                     // Item 266's solo clamp: `WoundedFriendCount`'s ungrouped branch caps a
-                    // `hp_pct <= N` threshold at the 45% survival floor. Restricted to that exact
-                    // shape (a `<=` against the element's `hp_pct`), so an unrelated comparison in
-                    // the same element expression is untouched.
-                    if (ctx.SoloWoundedClamp && node.Op == OpLe && element && node.Args.size() == 2
+                    // `hp_pct <= N` threshold at the 45% survival floor; the strict
+                    // `hp_pct < N` shape (item 1309) is capped the same way, else a solo healer below N
+                    // counts itself wounded and casts no damage. Restricted to those exact shapes (`<=`
+                    // or `<` against the element's `hp_pct`), so an unrelated comparison in the same
+                    // element expression is untouched.
+                    if (ctx.SoloWoundedClamp && (node.Op == OpLe || node.Op == OpLt) && element && node.Args.size() == 2
                         && node.Args[0]->Type == Expr::Kind::Gate && node.Args[0]->Gate == G_ElemHpPct
                         && node.Args[1]->Type == Expr::Kind::Number
                         && right > BOT_DSL_SOLO_WOUNDED_CLAMP_PCT)
