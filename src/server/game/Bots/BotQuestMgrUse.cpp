@@ -57,6 +57,7 @@
 #include "Spell.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
+#include "TemporarySummon.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
@@ -554,6 +555,71 @@ namespace
                     entries.push_back(condition.ConditionValue2);
         }
         return entries;
+    }
+
+    /// Item 1312: the creature entries an item spell reaches through the trap it places: the spell, or a spell it
+    /// triggers (SPELL_EFFECT_TRIGGER_SPELL / TRIGGER_MISSILE), summons a GAMEOBJECT_TYPE_TRAP whose own spell's
+    /// conditions name them (39253 Gift of the Harvester: 52481 -> 52482 places 190769, whose 52479 works on Scarlet
+    /// Miner 28819 / 28822). Empty when no such chain exists.
+    std::vector<uint32> TrapSpellCreatureEntries(SpellInfo const* spellInfo, uint32 depth = 0)
+    {
+        std::vector<uint32> entries;
+        if (!spellInfo || depth > 2)
+            return entries;
+        auto add = [&entries](std::vector<uint32> const& more)
+        {
+            for (uint32 entry : more)
+                if (std::find(entries.begin(), entries.end(), entry) == entries.end())
+                    entries.push_back(entry);
+        };
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            switch (effect.Effect)
+            {
+                case SPELL_EFFECT_TRIGGER_SPELL:
+                case SPELL_EFFECT_TRIGGER_MISSILE:
+                    if (effect.TriggerSpell)
+                        add(TrapSpellCreatureEntries(sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE), depth + 1));
+                    break;
+                case SPELL_EFFECT_TRANS_DOOR:
+                case SPELL_EFFECT_SUMMON_OBJECT_WILD:
+                case SPELL_EFFECT_SUMMON_OBJECT_SLOT1:
+                {
+                    GameObjectTemplate const* go = effect.MiscValue > 0 ? sObjectMgr->GetGameObjectTemplate(uint32(effect.MiscValue)) : nullptr;
+                    if (go && go->type == GAMEOBJECT_TYPE_TRAP && go->trap.spell)
+                        if (SpellInfo const* trapSpell = sSpellMgr->GetSpellInfo(go->trap.spell, DIFFICULTY_NONE))
+                            add(SpellConditionCreatureEntries(trapSpell));
+                    break;
+                }
+                default:
+                    break;
+            }
+        }
+        return entries;
+    }
+
+    /// Item 1312: creature entries a spell summons as the caster's own creature (SPELL_EFFECT_SUMMON whose
+    /// SummonProperties are not SUMMON_CATEGORY_WILD: a minion, guardian, pet or ally that follows its owner -
+    /// 52490 makes Scarlet Ghoul 28845 under properties 494, control 1). Built once.
+    bool CreatureIsSummonedAsOwned(uint32 entry)
+    {
+        static std::unordered_set<uint32> const owned = []
+        {
+            std::unordered_set<uint32> built;
+            sSpellMgr->ForEachSpellInfo([&](SpellInfo const* spellInfo)
+            {
+                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                {
+                    if (effect.Effect != SPELL_EFFECT_SUMMON || effect.MiscValue <= 0)
+                        continue;
+                    SummonPropertiesEntry const* properties = sSummonPropertiesStore.LookupEntry(uint32(effect.MiscValueB));
+                    if (properties && properties->Control != SUMMON_CATEGORY_WILD)
+                        built.insert(uint32(effect.MiscValue));
+                }
+            });
+            return built;
+        }();
+        return owned.contains(entry);
     }
 
     /// Item 1168: FindNearestOfEntries (alive, any faction) preferring a creature not in \a skip - the ones this step's
@@ -2685,6 +2751,11 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // Item 1312: an objective credited for each of the bot's own summoned creatures brought to its giver, which the
+    // item makes out of the creatures its trap works on (12698's Scarlet Ghouls): gather them here first.
+    if (questId && guideItemId && GatherOwnedSummonsWithItem(bot, state, questId, guideItemId))
+        return;
+
     // Item 804: the row names the creature the item works on (compiled from its spell's conditions).
     if (questId && guideItemId && step.NpcId && UseItemOnStepCreature(bot, state, step, questId, guideItemId))
         return;
@@ -2932,6 +3003,148 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
     {
         state.BoundIdleRows = 0;
         state.BoundWaitStep = UINT32_MAX;
+    }
+    return true;
+}
+
+bool BotQuestMgr::GatherOwnedSummonsWithItem(Player* bot, State& state, uint32 questId, uint32 guideItemId)
+{
+    if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+        return false;
+
+    // The open MONSTER objective whose creature the world never places, that a kill-credit spell credits and that a
+    // spell summons as its caster's own (follows it): the credit comes from bringing those summons to the giver's
+    // script (npc_dkc1_gothik casts 52517 for each Scarlet Ghoul 28845 within 10 yd whose owner is on 12698).
+    QuestObjective const* objective = nullptr;
+    for (QuestObjective const& o : quest->GetObjectives())
+    {
+        if (o.Type != QUEST_OBJECTIVE_MONSTER || o.ObjectID <= 0 || bot->GetQuestObjectiveData(o) >= o.Amount)
+            continue;
+        uint32 const entry = uint32(o.ObjectID);
+        if (CreatureEntryIsSpawned(entry) || !GetSpellCreditIndex().contains(entry) || !CreatureIsSummonedAsOwned(entry))
+            continue;
+        objective = &o;
+        break;
+    }
+    if (!objective)
+        return false;
+
+    Item* item = FindUsableQuestItem(bot, guideItemId);
+    uint32 const spellId = GetItemOnUseSpell(item);
+    SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+    if (!item || !spellInfo)
+        return false;
+    // Where the item works: its trap's spell conditions, else its own.
+    std::vector<uint32> entries = TrapSpellCreatureEntries(spellInfo);
+    if (entries.empty())
+        entries = SpellConditionCreatureEntries(spellInfo);
+    if (entries.empty())
+        return false;
+
+    uint32 const summonEntry = uint32(objective->ObjectID);
+    uint32 have = 0;
+    {
+        std::list<TempSummon*> owned;
+        bot->GetAllMinionsByEntry(owned, summonEntry);
+        for (TempSummon* summon : owned)
+            if (summon->IsAlive())
+                ++have;
+    }
+    int32 const need = objective->Amount - bot->GetQuestObjectiveData(*objective);
+
+    SyncItemUseStreak(state);
+    if (int32(have) >= need)
+    {
+        // Enough of them follow the bot: the guide's next rows walk them to the giver.
+        InteractEv("use", bot, state, summonEntry, ObjectGuid::Empty, questId, "summons_ready").Str("kind", "owned_summon_item")
+            .UInt("item", guideItemId).UInt("spell", spellId).UInt("summon", summonEntry).UInt("have", have).Int("need", need)
+            .UInt("objective", objective->ID).UInt("casts", state.ItemUseLanded).Emit();
+        Advance(bot, state);
+        return true;
+    }
+
+    // A new summon resets the streak of uses that made none.
+    if (int32(have) > state.ItemUseTotal)
+    {
+        state.ItemUseTotal = int32(have);
+        state.ItemUseLanded = 0;
+    }
+    else if (int32(have) < state.ItemUseTotal)
+        state.ItemUseTotal = int32(have);       // one died or despawned: the count to beat is the one left
+
+    if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsInCombat())
+        return true;                            // the rotation answers what attacks (a Scarlet Ghost), then the next use
+
+    Creature* target = FindNearestOfEntriesExcept(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded);
+    if (!target)
+    {
+        DiagStep(bot, state, "no creature the item works on in reach",
+            "item " + std::to_string(guideItemId) + ", " + std::to_string(have) + " of " + std::to_string(need) + " summons");
+        return false;                           // the step's other paths (its point) take the tick
+    }
+
+    float const reachYd = std::max(2.0f, spellInfo->GetMaxRange(false, bot) - 3.0f);
+    if (bot->GetDistance(target) > reachYd || !bot->IsWithinLOSInMap(target))
+    {
+        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
+        return true;
+    if (!bot->GetSpellHistory()->IsReady(spellInfo, item->GetEntry()))
+    {
+        RefreshStepBudget(state, now);          // the item's own cooldown between two uses
+        return true;
+    }
+
+    if (state.ItemUseLanded >= ITEM_USE_MAX_LANDED_NO_CREDIT * 2)
+    {
+        std::string const detail = "item " + std::to_string(guideItemId) + " (spell " + std::to_string(spellId) + ") used "
+            + std::to_string(state.ItemUseLanded) + " time(s) at creatures " + BotQuestDetail::JoinCapped(entries, [](uint32 e) { return std::to_string(e); })
+            + " with no new summon " + std::to_string(summonEntry) + ": " + std::to_string(have) + " of " + std::to_string(need);
+        RecordProblem(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT, detail);
+        FailStep(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT, detail);
+        return true;
+    }
+
+    state.LastItemUseMs = now;
+    if (bot->isMoving())
+        bot->StopMoving();
+    if (HoldForLanding(bot, state))
+        return true;
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+
+    float destYd = -1.0f;
+    SpellCastTargets const targets = ItemSpellTargetsAt(bot, spellInfo, target, /*unitByDefault*/ false, destYd);
+    SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
+    {
+        BotEvent ev = InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used");
+        ev.Str("kind", "owned_summon_item").UInt("item", guideItemId).UInt("spell", spellId).UInt("cast_result", uint32(result))
+            .Real("yd", bot->GetDistance(target)).UInt("summon", summonEntry).UInt("have", have).Int("need", need)
+            .UInt("casts", state.ItemUseLanded);
+        if (destYd >= 0.0f)
+            ev.Real("dest_yd", destYd);
+        ev.Emit();
+    }
+    if (result == SPELL_CAST_OK)
+    {
+        ++state.ItemUseLanded;
+        state.ItemUseSeeded.insert(target->GetGUID());
+        RefreshStepBudget(state, now);
+    }
+    else if (!IsTransientItemUseResult(result) && ++state.ItemUseFails >= SELF_BUFF_MAX_FAILS)
+    {
+        std::string const detail = "item " + std::to_string(guideItemId) + " (spell " + std::to_string(spellId) + ") at "
+            + std::to_string(target->GetEntry()) + " refused by the core " + std::to_string(state.ItemUseFails)
+            + " time(s) in a row: SpellCastResult " + std::to_string(uint32(result));
+        RecordProblem(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
+        FailStep(bot, state, questId, PROBLEM_ITEM_USE_REFUSED, detail);
     }
     return true;
 }

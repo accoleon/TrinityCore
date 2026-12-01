@@ -1901,6 +1901,13 @@ private:
     /// on, and the item is cast at the nearest of them (explicitly when the spell takes a unit).
     bool UseItemAtSpellTargetCreature(Player* bot, State& state, uint32 questId, uint32 guideItemId,
         bool interactionObjective = false);
+    /// Item 1312: a `use` step whose quest has an open MONSTER objective for a creature the world never places, that a
+    /// kill-credit spell credits and that a spell summons as the caster's own: the item (through the trap it places, or
+    /// its own spell conditions) turns the creatures it works on into those summons (12698: the Gift of the Harvester
+    /// on Scarlet Miners makes Scarlet Ghouls 28845). Uses the item at the nearest such creature on its cooldown and
+    /// holds - the rotation answering what attacks - until the bot owns as many living summons as the objective lacks,
+    /// then advances so the guide's next rows lead them to the giver. False when the quest has no such objective.
+    bool GatherOwnedSummonsWithItem(Player* bot, State& state, uint32 questId, uint32 guideItemId);
     /// Item 893: an item spell that summons the open MONSTER objective's own creature, read from that
     /// creature's SmartAI: the creature entries its rows target by range (CREATURE_DISTANCE/RANGE),
     /// the smallest such range, and the spells those entries cast on themselves when their data is
