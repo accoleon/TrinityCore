@@ -28,6 +28,7 @@
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotRotationMgr.h"
+#include "BotRouter.h"
 #include "BotVendorMgr.h"
 #include "Config.h"
 #include "Creature.h"
@@ -3986,8 +3987,22 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // Quest Line` walked them to their last step, doing nothing at every step the
     // guide's class cannot execute. Refusing the cursor here costs one selection;
     // keeping it costs the rest of the session (roadmap item 250).
+    //
+    // Item 1312: one refusal is kept. A bot that levelled past its guide's band maximum on a map it cannot leave (the
+    // Death Knight starting zone, map 609, has no exit until the chain itself sends the bot out) has no other route
+    // there: the selection that follows the drop picks a guide on another map (Chromie Time) and stops on no_route at
+    // every login. Its class guide is the only way out, so the cursor stays when the class fits, the level is not
+    // below the minimum and no loaded travel edge leaves the bot's map.
     std::string why;
-    if (!sBotGuideMgr->GuideFitsBot(cursor->GuideKey, bot->GetClass(), bot->GetLevel(), &why))
+    bool aboveBandOnly = false;
+    uint16 bandMax = 0;
+    bool const fits = sBotGuideMgr->GuideFitsBot(cursor->GuideKey, bot->GetClass(), bot->GetLevel(), &why, &aboveBandOnly, &bandMax);
+    if (!fits && aboveBandOnly && !sBotRouter->MapHasExit(bot->GetMapId()))
+    {
+        GuideEvBot("cursor", "kept_over_band", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step)
+            .UInt("level", bot->GetLevel()).UInt("band_max", bandMax).UInt("map", bot->GetMapId()).Emit();
+    }
+    else if (!fits)
     {
         GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "not_a_route_for_bot").Str("detail", why).Emit();
         route = nullptr;      // the caller falls back to SelectRoute()

@@ -103,6 +103,11 @@ public:
     /// the edge is not one the router loaded.
     bool GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& hop) const;
 
+    /// Item 1312: true when a loaded edge leaves \a mapId - a link (a row's own direction, or the reverse of a
+    /// two-way row the router walks back) from a node on the map to a node on another map. False when the
+    /// router could not load: the caller treats an unknown graph as "has an exit".
+    bool MapHasExit(uint32 mapId);
+
 private:
     BotRouter() = default;
 
