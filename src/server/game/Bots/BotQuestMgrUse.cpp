@@ -2736,7 +2736,7 @@ bool BotQuestMgr::UseVehicleRowSpell(Player* bot, State& state, BotGuideStep con
 /// force-casts 52589, which summons the Scourge Gryphon 28864 that flies its rider to Death's Breach. Cast once per seat.
 bool BotQuestMgr::CastVehicleEscapeSpell(Player* bot, State& state, Creature* vehicle)
 {
-    if (!vehicle || vehicle->HasUnitState(UNIT_STATE_CASTING) || state.EscapeCastVehicle == vehicle->GetGUID())
+    if (!vehicle || state.EscapeCastVehicle == vehicle->GetGUID())
         return false;
     Difficulty const difficulty = vehicle->GetMap()->GetDifficultyID();
     auto summonsCarrier = [difficulty](uint32 triggered)
@@ -2746,9 +2746,16 @@ bool BotQuestMgr::CastVehicleEscapeSpell(Player* bot, State& state, Creature* ve
             return false;
         for (SpellEffectInfo const& effect : info->GetEffects())
             if (effect.Effect == SPELL_EFFECT_SUMMON)
+            {
+                // The summoner rides the summon when its properties name a seat or a ride spell (summon_properties_addon:
+                // Spell::EffectSummonType casts the ride on the summon whatever the category); 52589's 161 is control 4.
+                SummonPropertiesEffectValueType const valueType = sObjectMgr->GetSummonPropertiesEffectValueType(uint32(effect.MiscValueB));
+                if (valueType == SummonPropertiesEffectValueType::SeatNumber || valueType == SummonPropertiesEffectValueType::RideSpell)
+                    return true;
                 if (SummonPropertiesEntry const* properties = sSummonPropertiesStore.LookupEntry(uint32(effect.MiscValueB)))
                     if (properties->Control == SUMMON_CATEGORY_VEHICLE)
                         return true;
+            }
         return false;
     };
     for (uint32 spellId : vehicle->m_spells)
@@ -2762,6 +2769,8 @@ bool BotQuestMgr::CastVehicleEscapeSpell(Player* bot, State& state, Creature* ve
                 escape = true;
         if (!escape)
             continue;
+        if (vehicle->HasUnitState(UNIT_STATE_CASTING))
+            return true;    // the weapon's last shot is still casting: the escape follows it on a later tick
         SpellCastResult const result = vehicle->CastSpell(vehicle, spellId, CastSpellExtraArgs());
         InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), state.CurrentQuest, result == SPELL_CAST_OK ? "escape" : "escape_refused")
             .UInt("spell", spellId).UInt("cast_result", uint32(result)).Emit();

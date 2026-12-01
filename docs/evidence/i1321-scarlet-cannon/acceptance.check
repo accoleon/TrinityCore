@@ -1,0 +1,7 @@
+# item 1321 - run after `observe slice-i1321 console saveall`
+# Mine Car summon properties take the ride spell (the car is boarded)
+db world "SELECT EffectValueType FROM summon_properties_addon WHERE SummonPropertiesId=493" == 4
+# Vpdkrunf (guid 83) has 12701 Massacre At Light's Point rewarded
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=83 AND quest=12701" == 1
+# and holds the next quest 12706 Victory At Death's Breach! (or has it rewarded)
+db "SELECT (SELECT COUNT(*) FROM character_queststatus WHERE guid=83 AND quest=12706)+(SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=83 AND quest=12706)" >= 1
