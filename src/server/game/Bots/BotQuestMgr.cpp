@@ -3402,7 +3402,7 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         // IsCollectSourceItemStep) is also done once the bot holds the item - the
         // quest only finishes after a later step turns it into the objective item.
         case BotGuideAction::Collect:
-            return finished || (IsCollectSourceItemStep(step) && bot->HasItemCount(step.ItemId, SourceItemCollectCount(step), true));
+            return finished || StepOwnObjectiveFull(bot, step, questId) || (IsCollectSourceItemStep(step) && bot->HasItemCount(step.ItemId, SourceItemCollectCount(step), true));
         // An objective step whose `|complete` is a zone change made through a portal at its point is done
         // once the bot is in that zone, not when its quest is complete (FindStepZoneExitCaster).
         // Item 1087: a completable arrival row (IsCompletableArrivalRow) is done when its quest is turned in or by the

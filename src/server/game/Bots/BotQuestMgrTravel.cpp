@@ -18,6 +18,7 @@
 // BotQuestMgr: movement and travel - MoveTo, walk-in/walk-out, travel phases and budgets, spawn lookup, DoGoto, travel
 // plans, the router, transports, StartStepTravel, the quest-log sweep; and the shared helpers of BotQuestMgrInternal.h.
 
+#include "BotGuideCondition.h"
 #include "GitRevision.h"
 #include "BotQuestMgr.h"
 #include "BotMgr.h"
@@ -1626,6 +1627,20 @@ namespace BotQuestDetail
                 return false;
 
         return true;
+    }
+
+    /// Item 1314: true when the row's own Zygor objective (`|q Q/O`, 1-based) of \a questId is full while the quest's
+    /// other objectives may not be: the row is done (a `collect ... |q 66112/2` after its item filled).
+    bool StepOwnObjectiveFull(Player* bot, BotGuideStep const& step, uint32 questId)
+    {
+        if (!questId || step.QuestId != questId || step.ObjectiveIndex < 1)
+            return false;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        if (!objective)
+            return false;
+        return objective->StorageIndex < 0 ? bot->IsQuestObjectiveComplete(questId, objective->ID)
+                                           : bot->GetQuestObjectiveData(*objective) >= objective->Amount;
     }
 
     /// Item 1021: how many of a source item the step collects - Zygor's count on the row, 1 without one.

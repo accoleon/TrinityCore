@@ -184,6 +184,7 @@ namespace BotQuestDetail
     bool FindIncompleteItemObjective(Player* bot, uint32 questId, uint32& itemId);
     bool IsCollectSourceItemStep(BotGuideStep const& step);
     uint32 SourceItemCollectCount(BotGuideStep const& step);
+    bool StepOwnObjectiveFull(Player* bot, BotGuideStep const& step, uint32 questId);
     std::vector<uint32> const& GetItemSourceCreatures(uint32 itemId, bool withoutQuest = false);
 
     /// Why a creature/gameobject entry is invisible to the bot although the world
