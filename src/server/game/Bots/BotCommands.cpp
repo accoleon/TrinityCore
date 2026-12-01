@@ -1718,6 +1718,35 @@ public:
             return HandleBotsQuestRewardCommand(handler, botName, questId);
         if (verb == "remove")
             return HandleBotsQuestRemoveCommand(handler, botName, questId);
+        // Item 1314: `.quest objective complete <id>` on the bot, for an ITEM or counted objective (the id is the
+        // quest_objectives ID; the number after the verb is that id, not a quest id).
+        if (verb == "objective")
+        {
+            Player* bot = FindStagedBot(handler, botName);
+            if (!bot)
+                return false;
+            QuestObjective const* obj = sObjectMgr->GetQuestObjective(questId);
+            if (!obj)
+            {
+                handler->SendSysMessage("No such quest objective.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            if (obj->Type == QUEST_OBJECTIVE_ITEM)
+            {
+                uint32 const have = bot->GetItemCount(obj->ObjectID, true);
+                ItemPosCountVec dest;
+                if (have < uint32(obj->Amount)
+                    && bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, obj->ObjectID, obj->Amount - have) == EQUIP_ERR_OK)
+                    if (Item* item = bot->StoreNewItem(dest, obj->ObjectID, true))
+                        bot->SendNewItem(item, obj->Amount - have, true, false);
+            }
+            else
+                bot->UpdateQuestObjectiveProgress(static_cast<QuestObjectiveType>(obj->Type), obj->ObjectID, obj->Amount);
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' objective {} (quest {}): data {}/{}", bot->GetName(), questId,
+                obj->QuestID, bot->GetQuestObjectiveData(*obj), obj->Amount));
+            return true;
+        }
         if (verb == "credit")
         {
             Player* bot = FindStagedBot(handler, botName);
