@@ -1,0 +1,5 @@
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE qu
+PASS  5  db  Leveling Guides\\Starter Guides\\Death Knight Starter ~= Death Knight Starter  SELECT guide_key FROM character_bot_route WHERE guid=91
+PASS  7  db  Leveling Guides\\Starter Guides\\Chromie Time ~= Chromie Time  SELECT guide_key FROM character_bot_route WHERE guid=93
+FAIL  9  db  0 >= 1  SELECT COUNT(*) FROM character_bot_route WHERE guid IN (91,9
+check: 3 passed, 1 failed
