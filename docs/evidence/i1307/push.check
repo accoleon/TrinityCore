@@ -1,4 +1,4 @@
-db world "select count(*) from spell_area where spell=1271597 and area in (1519,1637) and quest_end=91281 and flags=1" == 2
+db world "select count(*) from spell_area where spell=1271597 and area in (1519,1637) and quest_end=91281 and flags=5" == 2
 db world "select count(*) from creature_queststarter where id=241677 and quest=91281" == 1
 db "select count(*) from bot_problematic_quests where quest_id=91281" == 0
 db "select count(*) from character_queststatus_rewarded r join characters c using(guid) where c.name in ('Quesa','Quesh','Quen') and r.quest=91281" == 3
