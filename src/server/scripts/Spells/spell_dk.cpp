@@ -256,16 +256,52 @@ static uint32 const ArmyTransforms[]
     SPELL_DK_ARMY_SUPER_ZOMBIE_TRANSFORM
 };
 
+// One Lesser Ghoul 1294026 of the Army of the Dead 42650 cast, queued on the caster's own event queue
+class DKArmyGhoulEvent : public BasicEvent
+{
+public:
+    DKArmyGhoulEvent(Unit* caster, uint32 index, uint32 total) : _caster(caster), _index(index), _total(total) { }
+
+    bool Execute(uint64 /*time*/, uint32 /*diff*/) override
+    {
+        SpellCastResult result = _caster->CastSpell(_caster, 1294026, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (sLog->ShouldLog("spells.dk", LOG_LEVEL_DEBUG))
+        {
+            std::list<TempSummon*> ghouls;
+            _caster->GetAllMinionsByEntry(ghouls, NPC_DK_LESSER_GHOUL);
+            Unit* victim = _caster->GetVictim();
+            TC_LOG_DEBUG("spells.dk", "Army of the Dead: {} summoned {}/{} 1294026 result {}, {} creature {} out, victim {}", _caster->GetName(),
+                _index, _total, uint32(result), ghouls.size(), uint32(NPC_DK_LESSER_GHOUL), victim ? victim->GetName() : "none");
+        }
+        return true;
+    }
+
+private:
+    Unit* _caster;
+    uint32 _index;
+    uint32 _total;
+};
+
 // 42650 - Army of the Dead: with the Forbidden Knowledge talent 1242158 known, the cast opens the Forbidden Knowledge window 1242223 (its effects link
 // 1242218, Epidemic 207317 -> Graveyard 383269, and 1242175, Death Coil 47541 -> Necrotic Coil 1242174). No DB2 effect triggers 1242223.
 class spell_dk_army_of_the_dead : public SpellScript
 {
     static constexpr uint32 SPELL_FORBIDDEN_KNOWLEDGE_TALENT = 1242158;
     static constexpr uint32 SPELL_FORBIDDEN_KNOWLEDGE_BUFF = 1242223;
+    static constexpr uint32 SPELL_LESSER_GHOUL = 1294026;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_FORBIDDEN_KNOWLEDGE_TALENT, SPELL_FORBIDDEN_KNOWLEDGE_BUFF });
+        return ValidateSpellInfo({ SPELL_FORBIDDEN_KNOWLEDGE_TALENT, SPELL_FORBIDDEN_KNOWLEDGE_BUFF, SPELL_LESSER_GHOUL });
+    }
+
+    // Effect 0 base value Lesser Ghouls, one every 500 ms
+    void HandleSummonGhouls()
+    {
+        Unit* caster = GetCaster();
+        int32 count = GetEffectInfo(EFFECT_0).CalcValue(caster);
+        for (int32 i = 1; i <= count; ++i)
+            caster->m_Events.AddEventAtOffset(new DKArmyGhoulEvent(caster, i, count), std::chrono::milliseconds(500 * (i - 1)));
     }
 
     void HandleForbiddenKnowledge()
@@ -281,6 +317,7 @@ class spell_dk_army_of_the_dead : public SpellScript
 
     void Register() override
     {
+        AfterCast += SpellCastFn(spell_dk_army_of_the_dead::HandleSummonGhouls);
         AfterCast += SpellCastFn(spell_dk_army_of_the_dead::HandleForbiddenKnowledge);
     }
 };
