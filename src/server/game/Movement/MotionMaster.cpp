@@ -24,15 +24,19 @@
 #include "Errors.h"
 #include "G3DPosition.hpp"
 #include "Log.h"
+#include "Map.h"
 #include "MapUtils.h"
 #include "Memory.h"
 #include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
+#include "PhasingHandler.h"
 #include "Player.h"
 #include "WorldSession.h"
 #include "ScriptSystem.h"
 #include "Types.h"
+#include "VMapFactory.h"
+#include "VMapManager.h"
 #include <boost/container/static_vector.hpp>
 #include <algorithm>
 #include <iterator>
@@ -803,6 +807,66 @@ int32 MotionMaster::MoveCharge(PathGenerator const& path, Optional<float> speed 
     return init.Launch();
 }
 
+namespace
+{
+    /// Item 1310: where a bot's knockback lands when the flight is followed as a client does: the arc (speedXY along o,
+    /// speedZ up, gravity and terminal velocity as Movement::computeFallElevation) sampled every 0.1 s until it meets
+    /// the ground, water, or a static or gameobject model. The creature path's ground-level raycast over the arc's
+    /// horizontal distance stops at the first rise: the Ultrasafe Personnel Launcher's 77393 (speedXY 26, speedZ 120,
+    /// an arc 370 yd high) put the bot 58 yd out, against the slope below the launcher, where a player flies about
+    /// 320 yd to Frostmane Retreat. False when the arc meets nothing within 30 s or no surface is found under a model hit.
+    bool BotBallisticLanding(Unit const* owner, Position const& start, float o, float speedXY, float speedZ, Position& dest, float& flightSecs)
+    {
+        Map* const map = owner->GetMap();
+        PhaseShift const& phaseShift = owner->GetPhaseShift();
+        float const halfHeight = owner->GetCollisionHeight() * 0.5f;
+        float const cosO = std::cos(o), sinO = std::sin(o);
+        constexpr float STEP_SECS = 0.1f;
+        constexpr uint32 MAX_STEPS = 300;
+        float px = start.GetPositionX(), py = start.GetPositionY(), pz = start.GetPositionZ();
+        for (uint32 i = 1; i <= MAX_STEPS; ++i)
+        {
+            float const t = STEP_SECS * float(i);
+            float x = start.GetPositionX() + cosO * speedXY * t;
+            float y = start.GetPositionY() + sinO * speedXY * t;
+            float z = start.GetPositionZ() - Movement::computeFallElevation(t, false, -speedZ);
+            if (!Trinity::IsValidMapCoord(x, y, z))
+                return false;
+
+            // A model across this leg of the arc (a cliff face, a building, a gameobject) ends the flight at the hit.
+            float hx = x, hy = y, hz = z;
+            bool hit = VMAP::VMapFactory::createOrGetVMapManager()->getObjectHitPos(
+                PhasingHandler::GetTerrainMapId(phaseShift, owner->GetMapId(), map->GetTerrain(), px, py),
+                px, py, pz + halfHeight, x, y, z + halfHeight, hx, hy, hz, -0.5f);
+            if (!hit)
+                hit = map->getObjectHitPos(phaseShift, px, py, pz + halfHeight, x, y, z + halfHeight, hx, hy, hz, -0.5f);
+            if (hit)
+            {
+                x = hx;
+                y = hy;
+                z = hz - halfHeight;
+            }
+
+            // The surface under this sample, searched from the higher end of the leg (the arc was above ground there).
+            float const top = std::max(pz, z) + halfHeight;
+            float ground = VMAP_INVALID_HEIGHT_VALUE;
+            float const surface = map->GetWaterOrGroundLevel(phaseShift, x, y, top, &ground);
+            if (hit || (surface > INVALID_HEIGHT && z <= surface))
+            {
+                if (surface <= INVALID_HEIGHT)
+                    return false;
+                dest.Relocate(x, y, surface);
+                flightSecs = t;
+                return true;
+            }
+            px = x;
+            py = y;
+            pz = z;
+        }
+        return false;
+    }
+}
+
 void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, float speedZ, float angle /*= M_PI*/, Movement::SpellEffectExtraData const* spellEffectExtraData /*= nullptr*/, uint32 spellId /*= 0*/)
 {
     if (std::abs(speedXY) < 0.01f && std::abs(speedZ) < 0.01f)
@@ -827,10 +891,20 @@ void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, floa
     boost::container::static_vector<G3D::Vector3, 3> path;
     path.push_back(PositionToVector3(dest));
 
+    Player* const knockedBot = _owner->ToPlayer() && _owner->ToPlayer()->GetSession()->IsBotSession() ? _owner->ToPlayer() : nullptr;
+    float flightSecs = 2 * moveTimeHalf;
+    bool ballistic = false;
     if (dist > 0.01f)
     {
+        // Item 1310: a bot (no client to fly the arc) lands where the arc meets the ground.
+        if (knockedBot && speedZ > 0.01f)
+            ballistic = BotBallisticLanding(_owner, start, o, speedXY, speedZ, dest, flightSecs);
         // Use a mmap raycast to get a valid destination.
-        _owner->MovePositionToFirstCollision(dest, dist, o);
+        if (!ballistic)
+        {
+            flightSecs = 2 * moveTimeHalf;
+            _owner->MovePositionToFirstCollision(dest, dist, o);
+        }
         path.push_back(PositionToVector3(dest));
     }
     else
@@ -841,19 +915,20 @@ void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, floa
         path.push_back(PositionToVector3(dest));
     }
 
-    if (Player* bot = _owner->ToPlayer(); bot && bot->GetSession()->IsBotSession())
+    if (Player* bot = knockedBot)
     {
         // One row per bot knockback: the spell (0 = a script's own call), the origin, the speeds and the flight's ends.
         BotEvent("Combat", "knockback", "started").Bot(bot).UInt("spell", spellId)
             .Real("origin_x", origin.GetPositionX()).Real("origin_y", origin.GetPositionY()).Real("origin_z", origin.GetPositionZ())
             .Real("speed_xy", speedXY).Real("speed_z", speedZ)
             .Real("from_x", start.GetPositionX()).Real("from_y", start.GetPositionY()).Real("from_z", start.GetPositionZ())
-            .Real("to_x", dest.GetPositionX()).Real("to_y", dest.GetPositionY()).Real("to_z", dest.GetPositionZ()).Emit();
-        TC_LOG_INFO("bots", "Bot '{}' knockback spell {} origin ({:.1f}, {:.1f}, {:.1f}) speedXY {:.2f} speedZ {:.2f} from ({:.2f}, {:.2f}, {:.2f}) to ({:.2f}, {:.2f}, {:.2f}) dist {:.2f}",
+            .Real("to_x", dest.GetPositionX()).Real("to_y", dest.GetPositionY()).Real("to_z", dest.GetPositionZ())
+            .Bool("ballistic", ballistic).Real("flight_s", flightSecs).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' knockback spell {} origin ({:.1f}, {:.1f}, {:.1f}) speedXY {:.2f} speedZ {:.2f} from ({:.2f}, {:.2f}, {:.2f}) to ({:.2f}, {:.2f}, {:.2f}) dist {:.2f} landing {} flight {:.1f}s",
             bot->GetName(), spellId, origin.GetPositionX(), origin.GetPositionY(), origin.GetPositionZ(), speedXY, speedZ,
             start.GetPositionX(), start.GetPositionY(), start.GetPositionZ(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
-            start.GetExactDist2d(dest));
-        BotAI::NoteKnockback(bot, dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), uint32(2.0f * moveTimeHalf * 1000.0f));
+            start.GetExactDist2d(dest), ballistic ? "ballistic" : "raycast", flightSecs);
+        BotAI::NoteKnockback(bot, dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), uint32(flightSecs * 1000.0f));
     }
 
     std::function<void(Movement::MoveSplineInit&)> initializer = [=, effect = (spellEffectExtraData ? Optional<Movement::SpellEffectExtraData>(*spellEffectExtraData) : Optional<Movement::SpellEffectExtraData>())](Movement::MoveSplineInit& init)
