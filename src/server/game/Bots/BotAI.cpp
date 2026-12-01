@@ -6962,7 +6962,16 @@ bool BotAI::UpdateLiquidHazard(uint32 now)
         else
             _liquidOutMs = 0;
 
-        if (inLiquid && getMSTimeDiff(_liquidStartMs, now) >= LIQUID_EPISODE_MAX_MS)
+        // At the spot and still in the liquid (the spot read dry and is not): the episode ends and a new one chooses again.
+        if (inLiquid && me->GetExactDist2d(_liquidX, _liquidY) <= LIQUID_ARRIVE_YD && me->movespline->Finalized())
+        {
+            BotEvent("Hazard", "liquid", "clear").Bot(me).UInt("liquid", _liquidEntry).UInt("spell", _liquidSpell)
+                .Str("outcome", "arrived_in_liquid").UInt("ms", getMSTimeDiff(_liquidStartMs, now))
+                .Real("spot_yd", me->GetExactDist2d(_liquidX, _liquidY)).Bool("combat", me->IsInCombat())
+                .Real("hp_pct", me->GetHealthPct()).Emit();
+            _liquidActive = false;
+        }
+        else if (inLiquid && getMSTimeDiff(_liquidStartMs, now) >= LIQUID_EPISODE_MAX_MS)
         {
             BotEvent("Hazard", "liquid", "clear").Bot(me).UInt("liquid", _liquidEntry).UInt("spell", _liquidSpell)
                 .Str("outcome", "timeout").UInt("ms", getMSTimeDiff(_liquidStartMs, now))
