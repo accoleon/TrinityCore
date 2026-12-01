@@ -151,6 +151,13 @@ namespace
     constexpr float BOT_WIPE_REVIVE_THREAT_YARDS = 20.0f;
     constexpr float BOT_WIPE_REVIVE_OFFSET_YARDS = 30.0f;
 
+    // Item 1318: a bot that already died at its current step without progress is revived at the closest graveyard
+    // (the spirit-healer revive a player takes) instead of beside its corpse: a corpse in a pit full of packs (the
+    // Gol'Bolar Quarry Mine, indoors, no mount) otherwise stands back up in the same pit three times and the step stops
+    // with step_kills_bot. A graveyard this close to the corpse buys nothing over the offset revive.
+    constexpr uint32 BOT_GRAVEYARD_REVIVE_AFTER_DEATHS = 1;
+    constexpr float BOT_GRAVEYARD_REVIVE_MIN_YARDS = 40.0f;
+
     // Roadmap item 218's second half - the server-wide dungeon death rule
     // (`Death.DungeonReviveAtEntrance`), with the reference's own *timing*
     // (`State_Dead`): death sticks for a while, then the player stands at the
@@ -8769,6 +8776,37 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     float reviveX = me->GetPositionX();
     float reviveY = me->GetPositionY();
     float reviveZ = me->GetPositionZ();
+
+    // Item 1318: the repeat death at a step in the open world - the spirit healer's revive at the closest graveyard.
+    // `DeathsAtStep` is the step's earlier deaths (`OnBotResurrected` counts this one after the revive), so 1 is the
+    // second death at the step. The bot is still dead here, so the move is the near teleport and the revive follows it
+    // (the order `ReviveAwayFromCamp` and `ReviveAtDungeonEntrance` use); `TeleportToSafeSpot` also drops the steering
+    // state, and the teleport's acknowledgement (`BotMgr::AcknowledgeTeleport` -> `NoteTeleport`) ends an open routed
+    // trip `teleported`, so the step plans its travel again from the graveyard. `DeathCount` is not reset: the
+    // step's three-death give-up stays.
+    if (!me->GetMap()->Instanceable()
+        && sBotQuestMgr->GetCombatContext(me).DeathsAtStep >= BOT_GRAVEYARD_REVIVE_AFTER_DEATHS)
+    {
+        char const* method = "none";
+        WorldLocation const graveyard = BotSteer::SafeSpot(me, method);
+        float const graveyardYd = std::hypot(graveyard.GetPositionX() - corpseX, graveyard.GetPositionY() - corpseY);
+        if (std::strcmp(method, "graveyard") == 0 && graveyard.GetMapId() == me->GetMapId()
+            && graveyardYd > BOT_GRAVEYARD_REVIVE_MIN_YARDS && BotSteer::TeleportToSafeSpot(me, graveyard))
+        {
+            me->ResurrectPlayer(1.0f);
+            me->SpawnCorpseBones();
+            me->RemovePlayerFlag(PLAYER_FLAGS_GHOST);
+            me->SetStandState(UNIT_STAND_STATE_STAND);
+            me->GetMotionMaster()->Clear();
+
+            _corpseRecoveryStartMs = 0;
+            sBotLootMgr->RepairEquipment(me);
+            sBotQuestMgr->OnBotResurrected(me);
+            WriteRevived("graveyard", graveyardYd, now);
+            sBotArchaeologyMgr->OnBotResurrected(me);
+            return false;
+        }
+    }
 
     float const reviveOffset = std::max(0.0f,
         sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeReviveOffsetYards", BOT_WIPE_REVIVE_OFFSET_YARDS));
