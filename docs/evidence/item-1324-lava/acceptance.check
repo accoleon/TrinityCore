@@ -1,0 +1,7 @@
+# Item 1324 acceptance (run with: tools/observe/observe slice-i1324 check --since-boot <this file>)
+# Change 1: the tile hook flags shallow-liquid ground polys on map 2444 (one line per tile with hazard liquid cells)
+log "Bot liquid tag: map 2444 tile \[25, 35\] .* tagged [1-9]" >= 1
+# Change 2: a bot put in lava steps out (Bots.log line per episode, liquid 1174/1177, spell 372339)
+log Bots.log "steps out of liquid 11(74|77) \(spell 372339\)" >= 1
+# Organic run: all three test bots turned in 70122 Explorers in Peril (read after saveall)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest = 70122 AND guid IN (58, 70, 72)" == 3
