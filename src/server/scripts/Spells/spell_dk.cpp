@@ -1527,7 +1527,7 @@ class spell_dk_vampiric_strike_passive : public AuraScript
     {
         PreventDefaultAction();
         Unit* target = GetTarget();
-        bool const rolled = roll_chance_i(aurEff->GetAmount());
+        bool const rolled = roll_chance(float(aurEff->GetAmount()));
         TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} {} proc roll {}", target->GetName(), eventInfo.GetSpellInfo()->Id, rolled ? "hit" : "miss");
         if (rolled)
             target->CastSpell(target, SPELL_PROC_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
