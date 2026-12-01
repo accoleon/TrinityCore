@@ -1,0 +1,24 @@
+kept_over_band|1848|Dkovera|609|11|{"step":-1,"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","cursor_step":85,"level":11,"band_max":10,"map":609}
+kept_over_band|1850|Dkovera|609|11|{"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":83,"steps":271,"zygor_step":41,"action":"talk","quest_id":0,"step_map":609,"cursor":"step_order"}
+kept_over_band|2972|Dkovera|609|11|{"step":-1,"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","cursor_step":90,"level":11,"band_max":10,"map":609}
+kept_over_band|2975|Dkovera|609|11|{"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":89,"steps":271,"zygor_step":44,"action":"talk","quest_id":0,"step_map":609,"cursor":"step_order"}
+kept_over_band|4524|Negtesta|0|30|{"step":-1,"guide":"Leveling Guides\\Starter Guides\\Human Starter","cursor_step":127,"reason":"not_a_route_for_bot","detail":"its own level band is 1-10 and this bot is level 30"}
+kept_over_band|7263|Dkovera|609|11|{"step":-1,"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","cursor_step":100,"level":11,"band_max":10,"map":609}
+kept_over_band|7266|Dkovera|609|11|{"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":99,"steps":271,"zygor_step":49,"action":"click","quest_id":12701,"step_map":609,"cursor":"step_order"}
+chromie_at_609|3
+no_route_609|6
+gather|Dkovera|summons_ready|1|5
+gather|Dkovera|used|24|4
+gather|Dktenna|summons_ready|1|5
+gather|Dktenna|used|9|4
+objective|2409|Dkovera|{"step":90,"quest":12698,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 0 at the give-up after 3 rewind(s); objective 263107 (creature 28845) has no spawn anywhere, no creature_template names 28845 in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it; kill-credit effect of spell 52517 names it","recorded":true,"first_sighting":false}
+objective|2412|Dktenna|{"step":90,"quest":12698,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 0 at the give-up after 3 rewind(s); objective 263107 (creature 28845) has no spawn anywhere, no creature_template names 28845 in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it; kill-credit effect of spell 52517 names it","recorded":true,"first_sighting":false}
+objective|2469|Dktenna|{"step":90,"quest":12698,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 0 at the give-up after 3 rewind(s); objective 263107 (creature 28845) has no spawn anywhere, no creature_template names 28845 in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it; kill-credit effect of spell 52517 names it","recorded":true,"first_sighting":false}
+objective|3988|Dktenna|{"step":90,"quest":12698,"objective":263107,"objective_type":0,"object":28845,"from":0,"to":5,"required":5}
+objective|3991|Dktenna|{"step":90,"quest":12698,"quest_level":10,"to":"npc","entry":28658,"xp":2150,"reward_item":0}
+objective|4958|Dkovera|{"step":90,"quest":12698,"objective":263107,"objective_type":0,"object":28845,"from":0,"to":5,"required":5}
+objective|4981|Dkovera|{"step":90,"quest":12698,"quest_level":11,"to":"npc","entry":28658,"xp":2350,"reward_item":0}
+no_credit_12698|3
+stop_12701|5561|Dktenna|{"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":100,"zygor_step":49,"action":"kill","quest_id":12701,"reason":"step_break_offs","detail":"broke off 2 time(s) at this grab_and_go step (kill): an attacker above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max level diff -1","framework_attempts":1,"then":"relog"}
+stop_12701|6251|Dktenna|{"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":100,"zygor_step":49,"action":"kill","quest_id":12701,"reason":"step_break_offs","detail":"broke off 2 time(s) at this grab_and_go step (kill): an attacker above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max level diff 0","framework_attempts":2,"then":"stop"}
+stop_12701|7234|Dkovera|{"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":100,"zygor_step":49,"action":"kill","quest_id":12701,"reason":"step_break_offs","detail":"broke off 2 time(s) at this grab_and_go step (kill): an attacker above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max level diff -1","framework_attempts":1,"then":"relog"}

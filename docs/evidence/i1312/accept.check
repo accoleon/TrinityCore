@@ -1,0 +1,9 @@
+# item 1312 acceptance (slice-i1312). Bots: Dkovera (guid 91, level 11), Dktenna (guid 92, level 10), Negtesta (guid 93, level 30 negative check)
+# 12698 The Gift That Keeps On Giving turned in by both Death Knights
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=12698 AND guid IN (91,92)" == 2
+# fix 2: the level-11 Death Knight's cursor stayed on its class guide (it was never moved to Chromie Time on map 609)
+db "SELECT guide_key FROM character_bot_route WHERE guid=91" ~= "Death Knight Starter"
+# negative check: an over-band cursor on map 0 (Human Starter, band 1-10, level 30) is still dropped
+db "SELECT guide_key FROM character_bot_route WHERE guid=93" ~= "Chromie Time"
+# chain acceptance: a Death Knight reaches Chromie Time (step 2 or later)
+db "SELECT COUNT(*) FROM character_bot_route WHERE guid IN (91,92) AND guide_key LIKE '%Chromie Time' AND step_order >= 2" >= 1
