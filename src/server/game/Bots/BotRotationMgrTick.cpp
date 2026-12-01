@@ -773,51 +773,74 @@ namespace
     /// ground area such as Rain of Fire included) on a spell that is not positive. Buffs (positive spells) and pure
     /// auras are skipped. A learned per-cast damage on a player is damaging whatever SpellInfo's positivity says: a
     /// dummy with no target (Echoing Maul 1242860) reads as positive, and its script casts the damage spell credited
-    /// to it. \a target is a PredictTarget (-2: none, no prediction); \a creditSpellId is the spell the learned
-    /// damage is keyed by.
-    void AppendBossCast(Creature* creature, SpellInfo const* info, uint32 creditSpellId, int32 target, uint32 eventId,
+    /// to it. \a castInfo is the spell the creature casts (its cast time, its silence check); \a hitInfo the spell
+    /// whose hit deals the damage (the filter, the learned key and the prediction's spell: the timeline fills the
+    /// targets from it), \a castInfo itself unless the script names a damage spell its dummy leads to. \a target is a
+    /// PredictTarget (-2: none, no prediction). Returns true when a prediction was added.
+    bool AppendBossCast(Creature* creature, SpellInfo const* castInfo, SpellInfo const* hitInfo, int32 target, uint32 eventId,
         char const* source, uint32 startMs, uint32 horizonMs, std::vector<PredictedCast>& out)
     {
         bool damages = false;
-        for (SpellEffectInfo const& effect : info->GetEffects())
+        for (SpellEffectInfo const& effect : hitInfo->GetEffects())
             damages = damages || IsHitDamageEffect(effect)
                 || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE
                     || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH));
-        if (!(LearnedCastTotal(creature, creditSpellId) > 0.0f || (damages && !info->IsPositive())))
-            return;
-        if (creature->IsSilenced(info->GetSchoolMask()) && info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE)
-            return;
+        if (!(LearnedCastTotal(creature, hitInfo->Id) > 0.0f || (damages && !hitInfo->IsPositive())))
+            return false;
+        if (creature->IsSilenced(castInfo->GetSchoolMask()) && castInfo->PreventionType & SPELL_PREVENTION_TYPE_SILENCE)
+            return false;
         if (target == -2)
-            return;
+            return false;
 
         PredictedCast cast;
         cast.EventId = eventId;
         cast.Target = target;
-        cast.Info = info;
+        cast.Info = hitInfo;
         cast.Source = source;
         cast.DueMs = startMs;
-        cast.LandMs = cast.DueMs + info->CalcCastTime();
+        cast.LandMs = cast.DueMs + castInfo->CalcCastTime();
         if (cast.LandMs > horizonMs)
-            return;
+            return false;
         out.push_back(cast);
+        return true;
     }
 
     /// Item 1220: the casts a script AI declares through ScriptedCastTimeline (an energy-gated rotation, a
     /// private TaskScheduler): each one's due time is relative to now. They run one at a time like the events of
-    /// CollectBossEventCasts (a cast with a cast time holds the next); \a freeAtMs is the end of the casts before.
+    /// CollectBossEventCasts (a cast with a cast time holds the next; \a freeAtMs is the end of the casts before). A
+    /// cast HeldByCasts counts ticks that stop while the creature casts, so the cast in progress (\a busyMs) and each
+    /// of \a eventCasts (the boss_event predictions of the same creature) starting before it push it back by their
+    /// cast time instead.
     void CollectScriptTimelineCasts(Creature* creature, ScriptedCastTimeline const& timeline, uint32 busyMs, uint32 horizonMs,
-        std::vector<PredictedCast>& out)
+        std::vector<PredictedCast> const& eventCasts, std::vector<PredictedCast>& out)
     {
         std::vector<ScriptedCastTimeline::UpcomingCast> upcoming;
         timeline.GetUpcomingCasts(upcoming);
         std::sort(upcoming.begin(), upcoming.end(), [](auto const& a, auto const& b) { return a.Due < b.Due; });
+        Difficulty const difficulty = creature->GetMap()->GetDifficultyID();
+        // The event casts' (start, cast time), in start order; their LandMs - DueMs is the cast time.
+        std::vector<std::pair<uint32, uint32>> holds;
+        for (PredictedCast const& held : eventCasts)
+            holds.emplace_back(held.DueMs, held.LandMs - held.DueMs);
+        std::sort(holds.begin(), holds.end());
         uint32 freeAtMs = busyMs;
         for (ScriptedCastTimeline::UpcomingCast const& next : upcoming)
         {
-            SpellInfo const* const info = sSpellMgr->GetSpellInfo(next.SpellId, creature->GetMap()->GetDifficultyID());
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(next.SpellId, difficulty);
             if (!info)
                 continue;
-            uint32 const startMs = std::max<uint32>(uint32(next.Due.count()), freeAtMs);
+            SpellInfo const* const hitInfo = next.HitSpellId ? sSpellMgr->GetSpellInfo(next.HitSpellId, difficulty) : info;
+            if (!hitInfo)
+                continue;
+            uint32 startMs = uint32(next.Due.count());
+            if (next.HeldByCasts)
+            {
+                startMs += busyMs;
+                for (auto const& [heldStart, heldCast] : holds)
+                    if (heldStart < startMs)
+                        startMs += heldCast;
+            }
+            startMs = std::max<uint32>(startMs, freeAtMs);
             freeAtMs = std::max<uint32>(freeAtMs, startMs + info->CalcCastTime());
             int32 target = -2;
             switch (next.Kind)
@@ -827,8 +850,7 @@ namespace
                 case ScriptedCastTimeline::Target::Aoe:
                 case ScriptedCastTimeline::Target::Self: target = PT_AREA; break;
             }
-            AppendBossCast(creature, info, next.CreditSpellId ? next.CreditSpellId : next.SpellId, target, 0,
-                "script_timeline", startMs, horizonMs, out);
+            AppendBossCast(creature, info, hitInfo, target, 0, "script_timeline", startMs, horizonMs, out);
         }
     }
 
@@ -899,7 +921,7 @@ namespace
                 if (!info)
                     continue;
                 freeAtMs = std::max<uint32>(freeAtMs, startMs + info->CalcCastTime());
-                AppendBossCast(creature, info, boss.SpellId, BossCastTarget(creature, boss.SpellId, boss.Target), pending.Id,
+                AppendBossCast(creature, info, info, BossCastTarget(creature, boss.SpellId, boss.Target), pending.Id,
                     "boss_event", startMs, horizonMs, out);
             }
         }
@@ -927,24 +949,25 @@ namespace
                     busyMs = std::max<uint32>(busyMs, uint32(std::max<int32>(0, current->GetTimer())));
 
         CreatureAI* const creatureAI = creature->AI();
-        // Item 1220: a script that declares its upcoming casts (ScriptedCastTimeline), beside the boss_event rows.
-        bool scripted = false;
-        if (ScriptedCastTimeline const* const timeline = dynamic_cast<ScriptedCastTimeline const*>(creatureAI))
+        // Item 1220: a script that declares its upcoming casts (ScriptedCastTimeline), beside the boss_event rows;
+        // the boss_event casts come first, so a timeline count the casts hold is pushed back by them.
+        std::vector<PredictedCast> eventCasts;
+        bool boss = false;
+        if (BossAI* const bossAI = dynamic_cast<BossAI*>(creatureAI))
         {
-            CollectScriptTimelineCasts(creature, *timeline, busyMs, horizonMs, out);
-            scripted = true;
+            CollectBossEventCasts(creature, bossAI->GetBossEvents(), busyMs, horizonMs, eventCasts);
+            boss = true;
         }
-        if (BossAI* const boss = dynamic_cast<BossAI*>(creatureAI))
+        else if (WorldBossAI* const worldBossAI = dynamic_cast<WorldBossAI*>(creatureAI))
         {
-            CollectBossEventCasts(creature, boss->GetBossEvents(), busyMs, horizonMs, out);
-            return;
+            CollectBossEventCasts(creature, worldBossAI->GetBossEvents(), busyMs, horizonMs, eventCasts);
+            boss = true;
         }
-        if (WorldBossAI* const boss = dynamic_cast<WorldBossAI*>(creatureAI))
-        {
-            CollectBossEventCasts(creature, boss->GetBossEvents(), busyMs, horizonMs, out);
-            return;
-        }
-        if (scripted)
+        ScriptedCastTimeline const* const timeline = dynamic_cast<ScriptedCastTimeline const*>(creatureAI);
+        if (timeline)
+            CollectScriptTimelineCasts(creature, *timeline, busyMs, horizonMs, eventCasts, out);
+        out.insert(out.end(), eventCasts.begin(), eventCasts.end());
+        if (boss || timeline)
             return;
         SmartAI* const ai = dynamic_cast<SmartAI*>(creatureAI);
         if (!ai)

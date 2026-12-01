@@ -195,7 +195,8 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
     }
 
     // Item 1220: Spoiled Supplies comes when the _energy count reaches ENERGY_MAX: (ENERGY_MAX - _energy - 1)
-    // EnergyStep ticks after the pending EVENT_ENERGY_TICK.
+    // EnergyStep ticks after the pending EVENT_ENERGY_TICK. UpdateAI runs no event while the boss casts, so every
+    // cast before it holds the count (HeldByCasts).
     void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
     {
         for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
@@ -205,6 +206,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
                 cast.SpellId = SPELL_SPOILED_SUPPLIES;
                 cast.Due = pending.Due + EnergyStep * std::max<int32>(0, ENERGY_MAX - int32(_energy) - 1);
                 cast.Kind = Target::Self;
+                cast.HeldByCasts = true;
                 out.push_back(cast);
                 return;
             }
