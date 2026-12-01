@@ -345,6 +345,10 @@ class TC_GAME_API ConditionMgr
         /// True when a condition of the creature's spellclick event for \a spellId names \a questId (taken, complete, rewarded,
         /// none, state, or one of its objectives): the click is bound to that quest, not merely conditioned.
         bool SpellClickEventConditionsNameQuest(uint32 creatureId, uint32 spellId, uint32 questId) const;
+        /// The gossip option (\a menuId, \a orderIndex)'s conditions name quest \a questId (a non-negated quest-state or
+        /// quest-objective condition): the option is the quest's own, offered for its state (Salanar's "I must return to the
+        /// Realm of Shadows" while 12687 is taken).
+        bool GossipMenuOptionConditionsNameQuest(uint32 menuId, uint32 orderIndex, uint32 questId) const;
         bool IsObjectMeetingVehicleSpellConditions(uint32 creatureId, uint32 spellId, Player const* player, Unit const* vehicle) const;
         bool IsObjectMeetingSmartEventConditions(int64 entryOrGuid, uint32 eventId, uint32 sourceType, Unit const* unit, WorldObject const* baseObject) const;
         bool IsObjectMeetingVendorItemConditions(uint32 creatureId, uint32 itemId, Player const* player, Creature const* vendor) const;
