@@ -256,6 +256,35 @@ static uint32 const ArmyTransforms[]
     SPELL_DK_ARMY_SUPER_ZOMBIE_TRANSFORM
 };
 
+// 42650 - Army of the Dead: with the Forbidden Knowledge talent 1242158 known, the cast opens the Forbidden Knowledge window 1242223 (its effects link
+// 1242218, Epidemic 207317 -> Graveyard 383269, and 1242175, Death Coil 47541 -> Necrotic Coil 1242174). No DB2 effect triggers 1242223.
+class spell_dk_army_of_the_dead : public SpellScript
+{
+    static constexpr uint32 SPELL_FORBIDDEN_KNOWLEDGE_TALENT = 1242158;
+    static constexpr uint32 SPELL_FORBIDDEN_KNOWLEDGE_BUFF = 1242223;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_FORBIDDEN_KNOWLEDGE_TALENT, SPELL_FORBIDDEN_KNOWLEDGE_BUFF });
+    }
+
+    void HandleForbiddenKnowledge()
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(SPELL_FORBIDDEN_KNOWLEDGE_TALENT))
+            return;
+
+        caster->CastSpell(caster, SPELL_FORBIDDEN_KNOWLEDGE_BUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        TC_LOG_DEBUG("spells.dk", "Army of the Dead: {} spell {} Forbidden Knowledge {} applied {}",
+            caster->GetName(), GetSpellInfo()->Id, SPELL_FORBIDDEN_KNOWLEDGE_BUFF, caster->HasAura(SPELL_FORBIDDEN_KNOWLEDGE_BUFF) ? 1 : 0);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dk_army_of_the_dead::HandleForbiddenKnowledge);
+    }
+};
+
 // 127517 - Army Transform
 /// 6.x, does this belong here or in spell_generic? where do we cast this? sniffs say this is only cast when caster has glyph of foul menagerie.
 class spell_dk_army_transform : public SpellScript
@@ -2179,6 +2208,7 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_anti_magic_shell);
     RegisterSpellScriptWithArgs(spell_dk_apply_bone_shield, "spell_dk_marrowrend_apply_bone_shield", EFFECT_2);
     RegisterSpellScriptWithArgs(spell_dk_apply_bone_shield, "spell_dk_deaths_caress_apply_bone_shield", EFFECT_2);
+    RegisterSpellScript(spell_dk_army_of_the_dead);
     RegisterSpellScript(spell_dk_army_transform);
     RegisterSpellScript(spell_dk_birth);
     RegisterSpellScript(spell_dk_blinding_sleet);
