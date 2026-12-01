@@ -235,7 +235,7 @@ namespace
     /// creatures that are not fighting the party (the caster or its pet moves between two tests).
     constexpr float BOT_DUNGEON_AREA_OPEN_MARGIN = 5.0f;
     /// Roadmap item 227, the gather hold's own bound. The hold had none: run 1 of
-    /// the item-211 measurement wedged ~30 minutes on
+    /// the item-211 measurement was stuck ~30 minutes on
     /// `holds the pull for the party: 3 of 5 member(s) within 30 yd ('Levelbot' is
     /// 50 yd back)` - 119 re-statements of the 15 s relog - while two members were
     /// frozen by the questing layer, with 0 pulls, 0 kills and 0 deaths over the
@@ -1292,9 +1292,9 @@ uint32 BotDungeonMgr::CountFightableAttackers(Player* bot, float maxDistanceYard
     // the very predicate the pull density gate's `Engaged` uses (three members
     // hitting one mob is one attacker, not three). `IsFightableHostile` stays
     // file-local; this is the reference's `fightable_attackers_count()` exposed
-    // for the wedge watchdog. `maxDistanceYards <= 0` counts every attacker (the
+    // for the stuck watchdog. `maxDistanceYards <= 0` counts every attacker (the
     // false-combat test's unbounded meaning); a positive bound keeps only the
-    // attackers the party can actually reach (the wedge gate's "within reach").
+    // attackers the party can actually reach (the stuck watchdog's gate's "within reach").
     uint32 count = 0;
     std::set<ObjectGuid> seen;
     for (Unit* attacker : bot->getAttackers())
@@ -1598,7 +1598,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     if (!bot->IsAlive())
     {
         // A downed member's own tick still drives the run's wipe book (roadmap
-        // item 218's wedge). This used to be a bare return with the comment that a
+        // item 218's stuck party). This used to be a bare return with the comment that a
         // dead member's tick belongs to the corpse recovery and the death
         // accounting comes from the members that are still alive - which is exactly
         // the hole: a party wiped to its *last* member has no living tick at all,
@@ -2337,7 +2337,7 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
         // Item 1219: a boss defeated by turning friendly (Nalorakk 246404 ends at 1% as a friend of the party) is out of
         // the fight although alive: kept as alive, the pack never cleared and the run's ending never began (run 5:
-        // finished-dungeon at 04:17:44, then the party stood at Nalorakk with `false_combat` wedge rows).
+        // finished-dungeon at 04:17:44, then the party stood at Nalorakk with `false_combat` stuck rows).
         run.PackAlive[guid] = creature && creature->IsAlive()
             && !(creature->IsFriendlyTo(bot) && !bot->IsValidAttackTarget(creature));
     }
@@ -4594,7 +4594,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     }
 
     // A downed member's tick owns the policy above and nothing below it (roadmap
-    // item 218's wedge). The latch and R8's bound are exactly what must keep
+    // item 218's stuck party). The latch and R8's bound are exactly what must keep
     // running when the whole party is down - a wiped party has no living tick
     // left - but the two *shapes* need what only a living member has: the assist
     // to stop feeding the fight, and the movement to walk back to the entrance.

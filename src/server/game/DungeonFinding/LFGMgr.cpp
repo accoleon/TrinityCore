@@ -2024,7 +2024,7 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         // pressing the eye again, and dropping the member would be a worse outcome than the one this fixes.
         // The exception is a refusal by the run's own *target* (`entryRefused`): every member of this run is
         // refused the same way and pressing the eye again can never succeed, so leaving the member in a
-        // group it cannot enter is exactly the wedge roadmap item 92 reports - the client draws an instance
+        // group it cannot enter is exactly the stuck party roadmap item 92 reports - the client draws an instance
         // group it never reached, and the finder will not touch a member its state still calls "in dungeon".
         // ... but only when the refusal really leaves the member outside a run it
         // is part of. Two refusals do not:
@@ -2848,7 +2848,7 @@ void LFGMgr::Clean()
 {
     // `.lfg clean` is the core's own "reset the finder" escape hatch, and its only caller is the
     // debug command that reports success. Clearing just the queue objects left every *state* the
-    // wedge lives in untouched: `PlayersStore`/`GroupsStore` kept the player in LFG_STATE_DUNGEON
+    // stuck state lives in untouched: `PlayersStore`/`GroupsStore` kept the player in LFG_STATE_DUNGEON
     // and no status packet was sent, so the client stayed in the queue view with `Leave Queue`
     // disabled and only a relog cleared it (roadmap item 92). Reset the state *and* tell the client,
     // the way every other removal path does.

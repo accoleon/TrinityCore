@@ -55,7 +55,7 @@ EndScriptData */
 #include "VMapManager.h"
 #include "VMapFactory.h"
 #include "DatabaseEnv.h"
-#include "BotWedgeMgr.h"
+#include "BotGroupStuckMgr.h"
 #include "BotWth.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
@@ -615,6 +615,12 @@ public:
             { "floor",    HandleBotsGuideFloorCommand,     rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
         };
 
+        static ChatCommandTable botsStuckCommandTable =
+        {
+            { "", HandleBotsStuckCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
+            { "group", HandleBotsStuckGroupCommand, rbac::RBAC_PERM_COMMAND_BOTS_STUCK_GROUP, Console::Yes },
+        };
+
         static ChatCommandTable botsCommandTable =
         {
             { "guide", botsGuideCommandTable },
@@ -627,7 +633,8 @@ public:
             { "delete", HandleBotsDeleteCommand, rbac::RBAC_PERM_COMMAND_BOTS_DELETE, Console::Yes },
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::Yes },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
-            { "stuck", HandleBotsStuckCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
+            // `.bots stuck [all]` is the questing stalled-bot list; `.bots stuck group ...` is the group stuck ledger.
+            { "stuck", botsStuckCommandTable },
             { "target", HandleBotsTargetCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "coverage", HandleBotsCoverageCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
@@ -652,7 +659,6 @@ public:
             // place of the spec's build, kept per character until cleared.
             { "talents", HandleBotsTalentsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
-            { "wedge", HandleBotsWedgeCommand, rbac::RBAC_PERM_COMMAND_BOTS_WEDGE, Console::Yes },
             { "gear", HandleBotsGearCommand, rbac::RBAC_PERM_COMMAND_BOTS_GEAR, Console::Yes },
             // The destination is read from the trailing text: the argument list
             // mixes coordinate and named forms, which one argument list cannot
@@ -2360,38 +2366,38 @@ public:
         return true;
     }
 
-    /// `.bots wedge [open|fixed] [<limit>]` — list the group wedge ledger (the
+    /// `.bots stuck group [open|fixed] [<limit>]` — list the group stuck ledger (the
     /// work list of parties that stopped making progress inside an instance).
-    /// `.bots wedge fix <mapId> <classification> <detail>` — mark one wedge kind
+    /// `.bots stuck group fix <mapId> <classification> <detail>` — mark one stuck kind
     /// fixed (a row stays as history).
-    /// `.bots wedge decide <mapId> <classification> <detail> <decision>` — record
-    /// what an operator concluded about a wedge kind (BotMgr's vocabulary), which
+    /// `.bots stuck group decide <mapId> <classification> <detail> <decision>` — record
+    /// what an operator concluded about a stuck kind (BotMgr's vocabulary), which
     /// is independent of `fixed`.
-    static bool HandleBotsWedgeCommand(ChatHandler* handler, Optional<std::string_view> what,
+    static bool HandleBotsStuckGroupCommand(ChatHandler* handler, Optional<std::string_view> what,
         Optional<uint32> number, Optional<std::string_view> classification, Optional<std::string_view> detail,
         Optional<std::string_view> decision)
     {
         // Rows read for one command; the ledger is small (tens of rows).
-        constexpr uint32 MAX_WEDGE_ROWS = 200;
+        constexpr uint32 MAX_GROUP_STUCK_ROWS = 200;
 
         if (what && StringEqualI(*what, "fix"))
         {
             if (!number || !classification || !detail)
             {
-                handler->SendSysMessage("Usage: .bots wedge fix <mapId> <classification> <detail>");
+                handler->SendSysMessage("Usage: .bots stuck group fix <mapId> <classification> <detail>");
                 handler->SetSentErrorMessage(true);
                 return false;
             }
 
             std::string error;
-            if (!sBotWedgeMgr->MarkWedgeFixed(*number, std::string(*classification), std::string(*detail), error))
+            if (!sBotGroupStuckMgr->MarkGroupStuckFixed(*number, std::string(*classification), std::string(*detail), error))
             {
                 handler->SendSysMessage(error);
                 handler->SetSentErrorMessage(true);
                 return false;
             }
 
-            handler->PSendSysMessage("Group wedge (map %u, classification '%.*s', detail '%.*s') marked fixed; the row stays as history.",
+            handler->PSendSysMessage("Group stuck (map %u, classification '%.*s', detail '%.*s') marked fixed; the row stays as history.",
                 *number, int(classification->size()), classification->data(), int(detail->size()), detail->data());
             return true;
         }
@@ -2400,21 +2406,21 @@ public:
         {
             if (!number || !classification || !detail || !decision)
             {
-                handler->SendSysMessage("Usage: .bots wedge decide <mapId> <classification> <detail> <decision>");
+                handler->SendSysMessage("Usage: .bots stuck group decide <mapId> <classification> <detail> <decision>");
                 handler->PSendSysMessage("Decisions: %s.", BotMgr::GetProblemDecisionNames().c_str());
                 handler->SetSentErrorMessage(true);
                 return false;
             }
 
             std::string error;
-            if (!sBotWedgeMgr->SetWedgeDecision(*number, std::string(*classification), std::string(*detail), *decision, error))
+            if (!sBotGroupStuckMgr->SetGroupStuckDecision(*number, std::string(*classification), std::string(*detail), *decision, error))
             {
                 handler->SendSysMessage(error);
                 handler->SetSentErrorMessage(true);
                 return false;
             }
 
-            handler->PSendSysMessage("Group wedge (map %u, classification '%.*s', detail '%.*s') is now '%.*s' (fixed is unchanged).",
+            handler->PSendSysMessage("Group stuck (map %u, classification '%.*s', detail '%.*s') is now '%.*s' (fixed is unchanged).",
                 *number, int(classification->size()), classification->data(), int(detail->size()), detail->data(),
                 int(decision->size()), decision->data());
             return true;
@@ -2433,57 +2439,57 @@ public:
                 limit = ParseProblemLimit(*what);
                 if (!limit)
                 {
-                    handler->SendSysMessage("Usage: .bots wedge [open|fixed] [<limit>] | .bots wedge fix <mapId> <classification> <detail> | .bots wedge decide <mapId> <classification> <detail> <decision>");
+                    handler->SendSysMessage("Usage: .bots stuck group [open|fixed] [<limit>] | .bots stuck group fix <mapId> <classification> <detail> | .bots stuck group decide <mapId> <classification> <detail> <decision>");
                     handler->SetSentErrorMessage(true);
                     return false;
                 }
             }
         }
 
-        uint32 const rows_limit = std::min<uint32>(limit.value_or(20), MAX_WEDGE_ROWS);
-        std::vector<BotWedgeRow> const wedges = sBotWedgeMgr->GetWedges(showFixed, MAX_WEDGE_ROWS);
+        uint32 const rows_limit = std::min<uint32>(limit.value_or(20), MAX_GROUP_STUCK_ROWS);
+        std::vector<BotGroupStuckRow> const rows = sBotGroupStuckMgr->GetStuckRows(showFixed, MAX_GROUP_STUCK_ROWS);
 
-        if (wedges.empty())
+        if (rows.empty())
         {
-            handler->PSendSysMessage("Group wedge ledger: no %s row(s).", showFixed ? "fixed" : "open");
+            handler->PSendSysMessage("Group stuck ledger: no %s row(s).", showFixed ? "fixed" : "open");
             return true;
         }
 
-        handler->PSendSysMessage("Group wedge ledger (%s, hottest first; %u row(s)%s):",
-            showFixed ? "fixed" : "open", uint32(wedges.size()),
-            wedges.size() >= MAX_WEDGE_ROWS ? ", capped" : "");
+        handler->PSendSysMessage("Group stuck ledger (%s, hottest first; %u row(s)%s):",
+            showFixed ? "fixed" : "open", uint32(rows.size()),
+            rows.size() >= MAX_GROUP_STUCK_ROWS ? ", capped" : "");
 
         uint32 shown = 0;
-        for (BotWedgeRow const& wedge : wedges)
+        for (BotGroupStuckRow const& row : rows)
         {
             if (shown++ >= rows_limit)
                 break;
 
-            std::string context = wedge.Context;
+            std::string context = row.Context;
             // The durable closure proof, when the row carries one, exactly as
             // `.bots problems` shows it.
-            if (!wedge.Proof.empty())
+            if (!row.Proof.empty())
             {
-                std::string const proof = wedge.Proof.size() > 60
-                    ? wedge.Proof.substr(0, 57) + "..." : wedge.Proof;
+                std::string const proof = row.Proof.size() > 60
+                    ? row.Proof.substr(0, 57) + "..." : row.Proof;
                 context += " | PROOF: " + proof;
             }
             if (context.size() > 120)
                 context = context.substr(0, 117) + "...";
 
             handler->PSendSysMessage("| %-6u | %-14.14s | %-16.16s | %2u | %-11.11s | %s | %s",
-                wedge.MapId, wedge.Classification.c_str(), wedge.Detail.c_str(), wedge.Occurrences,
-                wedge.Decision.c_str(), wedge.LastSeen.c_str(), context.c_str());
+                row.MapId, row.Classification.c_str(), row.Detail.c_str(), row.Occurrences,
+                row.Decision.c_str(), row.LastSeen.c_str(), context.c_str());
         }
 
         // Per-classification summary over the rows that were read, so the biggest
         // gaps are visible without paging.
         std::map<std::string, std::pair<uint32, uint32>> byClass; // classification -> (rows, hits)
-        for (BotWedgeRow const& wedge : wedges)
+        for (BotGroupStuckRow const& row : rows)
         {
-            auto& entry = byClass[wedge.Classification];
+            auto& entry = byClass[row.Classification];
             ++entry.first;
-            entry.second += wedge.Occurrences;
+            entry.second += row.Occurrences;
         }
 
         std::string summary;

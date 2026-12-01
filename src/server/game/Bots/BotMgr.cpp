@@ -43,7 +43,7 @@
 #include "BotRouter.h"
 #include "BotTravelMgr.h"
 #include "BotVendorMgr.h"
-#include "BotWedgeMgr.h"
+#include "BotGroupStuckMgr.h"
 #include "AccountMgr.h"
 #include "AreaTriggerPackets.h"
 #include "Bag.h"
@@ -241,10 +241,10 @@ void BotMgr::Initialize()
     // error level and inserted) from a repeat (which only counts up), so it is
     // loaded regardless of Bot.Enabled, like the guide routes and rotations.
     LoadBotProblems();
-    // Load the known rows of the group wedge ledger (bot_group_wedge, roadmap
+    // Load the known rows of the group stuck ledger (bot_group_stuck, roadmap
     // item 223). Like the quest ledger, the writer needs the known set to tell a
     // first sighting from a repeat, so it is loaded regardless of Bot.Enabled.
-    sBotWedgeMgr->Load();
+    sBotGroupStuckMgr->Load();
     sBotGearMgr->Load();
     sBotVendorMgr->Load();
 
@@ -436,7 +436,7 @@ void BotMgr::Update(uint32 diff)
     }
 
     // Item 444: the Dungeon Finder layer, on the world thread. It writes the core finder's state
-    // and the bot managers' tables (login, pool holds, wedge records), none of which are safe
+    // and the bot managers' tables (login, pool holds, stuck records), none of which are safe
     // from a map worker, so it is driven from here and not from BotAI::UpdateAI. Collected
     // first: a sweep may log a bot in and so write _botSessions.
     {
@@ -455,10 +455,10 @@ void BotMgr::Update(uint32 diff)
     // summary. Cheap and throttled, and a no-op while there are no runs.
     sBotDungeonMgr->Update();
 
-    // Roadmap item 223: the read-only group wedge watchdog's scan, throttled
-    // internally and a no-op while Bot.Dungeon.Wedge.Enabled = 0. It observes
+    // Roadmap item 223: the read-only group stuck watchdog's scan, throttled
+    // internally and a no-op while Bot.Dungeon.GroupStuck.Enabled = 0. It observes
     // every grouped bot on a dungeon map and never changes one.
-    sBotWedgeMgr->Update(getMSTime());
+    sBotGroupStuckMgr->Update(getMSTime());
 
     // Item 509: window rollover / config refresh of the metrics facility (no-op while off).
     BotPerf::Update(GetBotCount());
