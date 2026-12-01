@@ -545,6 +545,8 @@ namespace
     std::vector<uint32> SpellConditionCreatureEntries(SpellInfo const* spellInfo)
     {
         std::vector<uint32> entries;
+        if (!spellInfo)
+            return entries;
         for (SpellEffectInfo const& effect : spellInfo->GetEffects())
         {
             if (!effect.IsEffect() || !effect.ImplicitTargetConditions)
@@ -555,6 +557,16 @@ namespace
                     && std::find(entries.begin(), entries.end(), condition.ConditionValue2) == entries.end())
                     entries.push_back(condition.ConditionValue2);
         }
+        // A spell whose explicit unit target (TARGET_UNIT_TARGET_ANY) is not filtered by the effect's own conditions
+        // (SourceType 13 is not evaluated for an explicit target) is limited by its CONDITION_SOURCE_TYPE_SPELL rows:
+        // Spell::CheckCast tests them against ConditionTarget 1, the explicit object target (85144 Gather Liquid
+        // Sample -> Blighted Surge 8519 / Plague Ravager 8520).
+        if (ConditionContainer const* castConditions = sConditionMgr->GetConditionsForNotGroupedEntry(CONDITION_SOURCE_TYPE_SPELL, spellInfo->Id))
+            for (Condition const& condition : *castConditions)
+                if (condition.ConditionTarget == 1 && condition.ConditionType == CONDITION_OBJECT_ENTRY_GUID
+                    && condition.ConditionValue1 == TYPEID_UNIT && condition.ConditionValue2 && !condition.NegativeCondition
+                    && std::find(entries.begin(), entries.end(), condition.ConditionValue2) == entries.end())
+                    entries.push_back(condition.ConditionValue2);
         return entries;
     }
 
@@ -5033,6 +5045,11 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
 
         if (!unreachableMonsterObjective && HasIncompleteInteractionObjective(bot, questId))
             return false;   // the item belongs on that (reachable) target, which the loop above tried
+
+        // The item's spell names the creatures it works on (its conditions): the item belongs on them, through
+        // UseItemAtSpellTargetCreature, and a cast on its caster only makes the objective item from nothing.
+        if (unreachableItemObjective && !SpellConditionCreatureEntries(sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE)).empty())
+            return false;
 
         if (unreachableItemObjective || unreachableMonsterObjective)
         {

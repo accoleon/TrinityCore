@@ -340,6 +340,8 @@ class TC_GAME_API ConditionMgr
         bool IsObjectMeetingNotGroupedConditions(ConditionSourceType sourceType, uint32 entry, WorldObject const* target0, WorldObject const* target1 = nullptr, WorldObject const* target2 = nullptr) const;
         bool IsMapMeetingNotGroupedConditions(ConditionSourceType sourceType, uint32 entry, Map const* map) const;
         bool HasConditionsForNotGroupedEntry(ConditionSourceType sourceType, uint32 entry) const;
+        /// The not-grouped conditions of (\a sourceType, \a entry), or null when none are loaded.
+        ConditionContainer const* GetConditionsForNotGroupedEntry(ConditionSourceType sourceType, uint32 entry) const;
         bool IsObjectMeetingSpellClickConditions(uint32 creatureId, uint32 spellId, WorldObject const* clicker, WorldObject const* target) const;
         bool HasConditionsForSpellClickEvent(uint32 creatureId, uint32 spellId) const;
         /// True when a condition of the creature's spellclick event for \a spellId names \a questId (taken, complete, rewarded,
