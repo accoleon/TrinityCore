@@ -1,3 +1,4 @@
 log "Army of the Dead: Necroa spell 42650 Forbidden Knowledge 1242223 applied 1" >= 1
-log "Army of the Dead: Necroa summoned [0-9]/8 1294026 result 0" >= 8
-log "Army of the Dead: Necroa [0-9]+ creature 237409 out, [1-9][0-9]* attacking: Training Dummy" >= 1
+log "Army of the Dead: Necroa summoned [0-9]/8 1294026 result 0, .* victim Training Dummy, [1-9][0-9]* sent" >= 8
+log "Army of the Dead: Necroa summoned 1/8 1294026 result 0, 1 creature 237409 out" >= 1
+log "Army of the Dead: Necroa 8 creature 237409 out, 8 attacking: Training Dummy;" >= 1
