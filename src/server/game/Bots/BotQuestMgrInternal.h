@@ -220,6 +220,10 @@ namespace BotQuestDetail
     std::unordered_map<uint32, std::vector<uint32>> const& GetSpellCreditIndex();
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex();
 
+    /// True when a spell click of creature \a clickNpc carries a kill-credit effect naming \a creditEntry
+    /// (Lockeye 189052's click 383054 credits 194140 although 194140 has a spawn).
+    bool SpellClickCreditsEntry(uint32 clickNpc, uint32 creditEntry);
+
     /// Item 948: "a, b, c, d, e +N more" - at most 5 of \a items.
     template <typename T, typename F>
     std::string JoinCapped(std::vector<T> const& items, F&& format)

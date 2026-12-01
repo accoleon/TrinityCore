@@ -1887,6 +1887,15 @@ namespace BotQuestDetail
         return index;
     }
 
+    bool SpellClickCreditsEntry(uint32 clickNpc, uint32 creditEntry)
+    {
+        auto const& index = GetSpellClickCreditIndex();
+        auto const it = index.find(creditEntry);
+        if (it == index.end())
+            return false;
+        return std::any_of(it->second.begin(), it->second.end(), [clickNpc](auto const& pair) { return pair.first == clickNpc; });
+    }
+
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)

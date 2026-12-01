@@ -4399,7 +4399,8 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
                 return true;
             // A credit-only creature (no spawn anywhere: "Drowning Watchman Credit" 36450) is credited by the spellclick
             // creature the guide names (36440): the NPC's spell click is the interaction the objective counts.
-            if (objective.Type == QUEST_OBJECTIVE_MONSTER && GetCreatureSpawnPoints(uint32(objective.ObjectID)).empty()
+            if (objective.Type == QUEST_OBJECTIVE_MONSTER && (GetCreatureSpawnPoints(uint32(objective.ObjectID)).empty()
+                    || SpellClickCreditsEntry(step.NpcId, uint32(objective.ObjectID)))
                 && sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).begin() != sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).end())
                 return true;
         }
