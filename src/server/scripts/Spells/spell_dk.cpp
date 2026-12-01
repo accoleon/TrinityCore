@@ -24,7 +24,9 @@
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "CellImpl.h"
 #include "Containers.h"
+#include "GridNotifiersImpl.h"
 #include "GameTime.h"
 #include "Log.h"
 #include "ObjectMgr.h"
@@ -36,6 +38,7 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "TemporarySummon.h"
+#include <array>
 #include <numeric>
 
 enum DeathKnightSpells
@@ -706,7 +709,7 @@ class spell_dk_death_coil : public SpellScript
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
-        caster->CastSpell(GetHitUnit(), SPELL_DK_DEATH_COIL_DAMAGE, true);
+        caster->CastSpell(GetHitUnit(), SPELL_DK_DEATH_COIL_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
         if (AuraEffect const* unholyAura = caster->GetAuraEffect(SPELL_DK_UNHOLY, EFFECT_6)) // can be any effect, just here to send SPELL_FAILED_DONT_REPORT on failure
             caster->CastSpell(caster, SPELL_DK_UNHOLY_VIGOR, unholyAura);
     }
@@ -1481,16 +1484,184 @@ class spell_dk_scourge_strike_lesser_ghoul : public SpellScript
     }
 };
 
+// 207317 - Epidemic / 383269 - Graveyard: the dummy effect hits every enemy around the caster; only those carrying the caster's Virulent Plague or Dread Plague
+// take the damage spell (212739 / 383313). Epidemic also extends the plagues by Outbreak's effect 2 amount (milliseconds).
+class spell_dk_epidemic_graveyard : public SpellScript
+{
+    static constexpr uint32 SPELL_EPIDEMIC = 207317;
+    static constexpr uint32 SPELL_EPIDEMIC_DAMAGE = 212739;
+    static constexpr uint32 SPELL_GRAVEYARD_DAMAGE = 383313;
+    static constexpr uint32 SPELL_OUTBREAK = 77575;
+    static constexpr std::array<uint32, 3> Plagues = { 191587, 251966, 1240996 };
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EPIDEMIC_DAMAGE, SPELL_GRAVEYARD_DAMAGE, SPELL_OUTBREAK });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        targets.remove_if([&](WorldObject* obj)
+        {
+            Unit* unit = obj->ToUnit();
+            if (!unit)
+                return true;
+            for (uint32 plague : Plagues)
+                if (unit->HasAura(plague, caster->GetGUID()))
+                    return false;
+            return true;
+        });
+        _plagued = uint32(targets.size());
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        bool const epidemic = GetSpellInfo()->Id == SPELL_EPIDEMIC;
+        caster->CastSpell(target, epidemic ? SPELL_EPIDEMIC_DAMAGE : SPELL_GRAVEYARD_DAMAGE,
+            CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        ++_casts;
+        if (epidemic)
+        {
+            int32 const extend = sSpellMgr->AssertSpellInfo(SPELL_OUTBREAK, DIFFICULTY_NONE)->GetEffect(EFFECT_2).CalcValue();
+            for (uint32 plague : Plagues)
+                if (Aura* aura = target->GetAura(plague, caster->GetGUID()))
+                    if (!aura->IsPermanent() && extend > 0)
+                    {
+                        aura->SetMaxDuration(std::max(aura->GetMaxDuration(), aura->GetDuration() + extend));
+                        aura->SetDuration(aura->GetDuration() + extend);
+                    }
+        }
+    }
+
+    void HandleAfterCast()
+    {
+        TC_LOG_DEBUG("spells.dk", "Epidemic/Graveyard: {} spell {} plagued targets {} damage casts {}",
+            GetCaster()->GetName(), GetSpellInfo()->Id, _plagued, _casts);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dk_epidemic_graveyard::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_dk_epidemic_graveyard::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_dk_epidemic_graveyard::HandleAfterCast);
+    }
+
+    uint32 _plagued = 0;
+    uint32 _casts = 0;
+};
+
+// 212739 - Epidemic damage / 383313 - Graveyard damage: effect 1 is the splash around the target; the infected enemy takes only effect 0
+class spell_dk_epidemic_graveyard_damage : public SpellScript
+{
+    void FilterSplash(std::list<WorldObject*>& targets)
+    {
+        if (Unit* explicitTarget = GetExplTargetUnit())
+            targets.remove(explicitTarget);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dk_epidemic_graveyard_damage::FilterSplash, EFFECT_1, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+// 1242174 - Necrotic Coil: the DB2 effects 0 and 2 create area triggers that have no create-properties rows. The hit on the cast target (effect 1) casts
+// Shadowstrike 1242172 on the target and up to (Forbidden Knowledge effect 1 amount - 1) enemies in the band from the caster through the target, and
+// Shadow 1242178 on every enemy in that band.
+class spell_dk_necrotic_coil : public SpellScript
+{
+    static constexpr uint32 SPELL_SHADOWSTRIKE = 1242172;
+    static constexpr uint32 SPELL_SHADOW = 1242178;
+    static constexpr uint32 SPELL_FORBIDDEN_KNOWLEDGE = 1242158;
+    static constexpr float BAND_WIDTH = 5.0f;
+    static constexpr float BAND_PAST_TARGET = 5.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHADOWSTRIKE, SPELL_SHADOW, SPELL_FORBIDDEN_KNOWLEDGE });
+    }
+
+    void SkipAreaTrigger(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+
+        float const dist = caster->GetExactDist2d(target);
+        float const dx = dist > 0.01f ? (target->GetPositionX() - caster->GetPositionX()) / dist : std::cos(caster->GetOrientation());
+        float const dy = dist > 0.01f ? (target->GetPositionY() - caster->GetPositionY()) / dist : std::sin(caster->GetOrientation());
+        float const maxAlong = dist + BAND_PAST_TARGET;
+
+        std::list<Unit*> units;
+        auto check = [&](Unit* unit)
+        {
+            if (unit == target || !unit->IsAlive() || !caster->IsValidAttackTarget(unit))
+                return false;
+            float const vx = unit->GetPositionX() - caster->GetPositionX();
+            float const vy = unit->GetPositionY() - caster->GetPositionY();
+            float const along = vx * dx + vy * dy;
+            float const perp = std::fabs(vx * dy - vy * dx);
+            return along >= 0.0f && along <= maxAlong && perp <= BAND_WIDTH;
+        };
+        Trinity::UnitListSearcher searcher(caster, units, check);
+        Cell::VisitAllObjects(caster, searcher, maxAlong + BAND_WIDTH);
+
+        units.sort([&](Unit const* a, Unit const* b) { return target->GetExactDist2d(a) < target->GetExactDist2d(b); });
+
+        AuraEffect const* knowledge = caster->GetAuraEffect(SPELL_FORBIDDEN_KNOWLEDGE, EFFECT_1);
+        uint32 const maxStrikes = knowledge ? uint32(std::max(knowledge->GetAmountAsInt(), 1)) : 3;
+
+        CastSpellExtraArgs args = CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell());
+        uint32 strikes = 0;
+        uint32 shadows = 0;
+        caster->CastSpell(target, SPELL_SHADOWSTRIKE, args);
+        ++strikes;
+        caster->CastSpell(target, SPELL_SHADOW, args);
+        ++shadows;
+        for (Unit* unit : units)
+        {
+            if (strikes < maxStrikes)
+            {
+                caster->CastSpell(unit, SPELL_SHADOWSTRIKE, args);
+                ++strikes;
+            }
+            caster->CastSpell(unit, SPELL_SHADOW, args);
+            ++shadows;
+        }
+        TC_LOG_DEBUG("spells.dk", "Necrotic Coil: {} spell {} band targets {} (incl. cast target) {} 1242172 casts, {} 1242178 casts",
+            caster->GetName(), GetSpellInfo()->Id, units.size() + 1, strikes, shadows);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_dk_necrotic_coil::SkipAreaTrigger, EFFECT_0, SPELL_EFFECT_CREATE_AREATRIGGER);
+        OnEffectHit += SpellEffectFn(spell_dk_necrotic_coil::SkipAreaTrigger, EFFECT_2, SPELL_EFFECT_CREATE_AREATRIGGER);
+        OnEffectHitTarget += SpellEffectFn(spell_dk_necrotic_coil::HandleHit, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // 433901 - Vampiric Strike (San'layn passive): "Your Death Coil, Epidemic and Death Strike have a 25% chance to make your next Scourge Strike/Clawing Shadows
 // become Vampiric Strike." The DB2 effect is a proc-trigger with no trigger spell, so the proc is cast here: 25% (EFFECT_0 amount) grants 433899, an infinite
 // OVERRIDE_ACTIONBAR_SPELLS buff that spell_dk_vampiric_strike spends. Matching by spell id, not family mask: Death Strike and Necrotic Coil share mask bits with 433895.
 class spell_dk_vampiric_strike_passive : public AuraScript
 {
     static constexpr uint32 SPELL_PROC_BUFF = 433899;
-    static constexpr uint32 SPELL_DEATH_COIL = 47541;
-    static constexpr uint32 SPELL_NECROTIC_COIL = 1242174;
     static constexpr uint32 SPELL_DEATH_STRIKE = 49998;
-    static constexpr uint32 SPELL_EPIDEMIC = 207317;
+    static constexpr uint32 SPELL_EPIDEMIC_DAMAGE = 212739;
+    static constexpr uint32 SPELL_GRAVEYARD_DAMAGE = 383313;
+    static constexpr uint32 SPELL_SHADOWSTRIKE = 1242172;
+    static constexpr uint32 SPELL_SHADOW = 1242178;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
@@ -1504,25 +1675,27 @@ class spell_dk_vampiric_strike_passive : public AuraScript
             return false;
         switch (spellInfo->Id)
         {
-            case SPELL_DEATH_COIL:
-            case SPELL_DK_DEATH_COIL_DAMAGE: // the proc sees Death Coil's damage spell 47632, not the cast 47541
-            case SPELL_NECROTIC_COIL:
+            case SPELL_DK_DEATH_COIL_DAMAGE:
+            case SPELL_SHADOWSTRIKE:
+            case SPELL_SHADOW:
             case SPELL_DEATH_STRIKE:
                 break;
-            case SPELL_EPIDEMIC:
+            case SPELL_EPIDEMIC_DAMAGE:
+            case SPELL_GRAVEYARD_DAMAGE:
                 if (!GetTarget()->HasAura(SPELL_DK_UNHOLY))
                     return false;
                 break;
             default:
                 return false;
         }
-        // one roll per cast: Epidemic's hit procs once per target
-        Spell const* spell = eventInfo.GetProcSpell();
-        uint32 const now = GameTime::GetGameTimeMS();
-        if (spell && spell == _lastSpell && now == _lastMs)
-            return false;
-        _lastSpell = spell;
-        _lastMs = now;
+        // one roll per player cast: the damage spells of one Epidemic / Graveyard / Necrotic Coil / Death Coil are separate Spells with the cast's id as original cast id
+        if (Spell const* spell = eventInfo.GetProcSpell())
+        {
+            ObjectGuid const key = spell->m_originalCastId.IsEmpty() ? spell->m_castId : spell->m_originalCastId;
+            if (key == _lastCast)
+                return false;
+            _lastCast = key;
+        }
         return true;
     }
 
@@ -1542,8 +1715,7 @@ class spell_dk_vampiric_strike_passive : public AuraScript
         OnEffectProc += AuraEffectProcFn(spell_dk_vampiric_strike_passive::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
 
-    Spell const* _lastSpell = nullptr;
-    uint32 _lastMs = 0;
+    ObjectGuid _lastCast;
 };
 
 // 433899 - Vampiric Strike (proc buff): trace line for each apply and removal
@@ -2049,6 +2221,9 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_raise_dead);
     RegisterSpellScript(spell_dk_raise_dead_marker);
     RegisterSpellScript(spell_dk_scourge_strike_lesser_ghoul);
+    RegisterSpellScript(spell_dk_epidemic_graveyard);
+    RegisterSpellScript(spell_dk_epidemic_graveyard_damage);
+    RegisterSpellScript(spell_dk_necrotic_coil);
     RegisterSpellScript(spell_dk_vampiric_strike_passive);
     RegisterSpellScript(spell_dk_vampiric_strike_buff);
     RegisterSpellScript(spell_dk_vampiric_strike);
