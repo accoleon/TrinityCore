@@ -3279,9 +3279,15 @@ void Player::RemoveSpell(uint32 spell_id, bool disabled /*= false*/, bool learn_
     SpellLearnSkillNode const* spellLearnSkill = sSpellMgr->GetSpellLearnSkill(spell_id);
     if (spellLearnSkill)
     {
+        // SetSkill(skill, 0, 0, 0) on a skill the player lacks allocates an empty new slot that gets saved; a spell whose
+        // skill grant SkillRaceClassInfo refused (Monk/Warrior Dual Wield passive) must not leave one
+        bool const hasLearnSkill = HasSkill(spellLearnSkill->skill);
         uint32 prev_spell = sSpellMgr->GetPrevSpellInChain(spell_id);
         if (!prev_spell)                                    // first rank, remove skill
-            SetSkill(spellLearnSkill->skill, 0, 0, 0);
+        {
+            if (hasLearnSkill)
+                SetSkill(spellLearnSkill->skill, 0, 0, 0);
+        }
         else
         {
             // search prev. skill setting by spell ranks chain
@@ -3293,7 +3299,10 @@ void Player::RemoveSpell(uint32 spell_id, bool disabled /*= false*/, bool learn_
             }
 
             if (!prevSkill)                                 // not found prev skill setting, remove skill
-                SetSkill(spellLearnSkill->skill, 0, 0, 0);
+            {
+                if (hasLearnSkill)
+                    SetSkill(spellLearnSkill->skill, 0, 0, 0);
+            }
             else                                            // set to prev. skill setting values
             {
                 uint16 skill_value = GetPureSkillValue(prevSkill->skill);
