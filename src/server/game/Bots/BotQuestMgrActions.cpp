@@ -7053,6 +7053,17 @@ bool BotQuestMgr::ReenterQuestGossip(Player* bot, State& state, uint32 questId)
     }
 
     constexpr uint32 BOT_QUEST_GOSSIP_WALK_MS = 180000;
+    // The walk is a way in among hostiles, as the approach block plays one: out of a fight it starts and goes on rested to
+    // 95% (a Wave B bot relogged at 25% after its Dark Rider fights died to a Scarlet Medic on the walk to Salanar). The
+    // rest is not charged to the walk's clock.
+    constexpr uint8 BOT_QUEST_GOSSIP_REST_PCT = 95;
+    if (!bot->IsInCombat() && bot->GetHealthPct() < float(BOT_QUEST_GOSSIP_REST_PCT)
+        && RestInPlace(bot, state, BOT_QUEST_GOSSIP_REST_PCT, false))
+    {
+        state.QuestGossipStartMs += std::min<uint32>(getMSTimeDiff(state.QuestGossipStartMs, now), 250);
+        RefreshStepBudget(state, now);
+        return true;
+    }
     Creature* npc = bot->FindNearestCreature(state.QuestGossipEntry, 40.0f);
     if (npc && !bot->CanSeeOrDetect(npc))
         npc = nullptr;
