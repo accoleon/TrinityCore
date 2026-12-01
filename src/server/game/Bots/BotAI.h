@@ -1214,6 +1214,7 @@ private:
     uint32 _liquidStartMs = 0;
     uint32 _liquidOutMs = 0;            // when the bot was first seen out of the liquid in this episode (0: still in)
     uint32 _liquidRefusedMs = 0;        // the last refusal line (no exit), throttled
+    uint32 _liquidProbeMs = 0;          // the last out-of-water probe
     uint32 _liquidEntry = 0;
     uint32 _liquidSpell = 0;
     float _liquidX = 0.0f, _liquidY = 0.0f, _liquidZ = 0.0f;

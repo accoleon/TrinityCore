@@ -529,8 +529,8 @@ namespace BotHazard
     /// The magma/slime liquid at (x, y, z) for `bot` (contact: in, under or on the surface).
     LiquidContact GetLiquidContact(Player* bot, float x, float y, float z);
 
-    /// Whether `bot` is in a hazard liquid now: in contact with a harmful magma/slime liquid, carrying its SpellID's
-    /// aura (or, with no SpellID, in contact) and not immune to environmental damage.
+    /// Whether `bot` is in a hazard liquid now: in contact with a harmful magma/slime liquid (in, under or on its
+    /// surface, where the core casts the liquid's SpellID or deals the lava tick) and not immune to environmental damage.
     bool InHarmfulLiquid(Player* bot, LiquidContact& contact);
 
     /// The nearest spot out of the liquid: rings round the bot, nearest first, a floor on the bot's level, no hazard

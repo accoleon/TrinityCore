@@ -6930,9 +6930,17 @@ bool BotAI::UpdateLiquidHazard(uint32 now)
     constexpr float LIQUID_ARRIVE_YD = 1.5f;
     constexpr uint32 LIQUID_REFUSED_LOG_MS = 5000;
 
-    // Cheap first: the unit's own swim/liquid state (the core's liquid aura is applied only while IsInWater).
+    // Every tick while the unit is in a liquid (IsInWater) or an episode runs, else every LIQUID_PROBE_MS: on a lava
+    // surface the core's status flips between IN_WATER and WATER_WALK, so IsInWater alone misses frames.
+    constexpr uint32 LIQUID_PROBE_MS = 250;
     BotHazard::LiquidContact contact;
-    bool const inLiquid = (me->IsInWater() || _liquidActive) && BotHazard::InHarmfulLiquid(me, contact);
+    bool probe = me->IsInWater() || _liquidActive;
+    if (!probe && getMSTimeDiff(_liquidProbeMs, now) >= LIQUID_PROBE_MS)
+    {
+        _liquidProbeMs = now;
+        probe = true;
+    }
+    bool const inLiquid = probe && BotHazard::InHarmfulLiquid(me, contact);
 
     if (_liquidActive)
     {
