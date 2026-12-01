@@ -1632,6 +1632,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     if (state.RidePick != best->GetGUID())
     {
         state.RidePick = best->GetGUID();
+        state.RidePickWalkBestYd = std::numeric_limits<float>::max();
         EliteWatch const* worst = nullptr;
         if (!elites.empty())
             clearance(best, &worst);
@@ -1659,6 +1660,14 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         // the two combat reaches, measured in 3D): a bot parked 3.9 yd from Crowley's Horse 44427, 2 yd above it,
         // never clicked. Walk onto the vehicle's own spot.
         MoveToArriving(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ(), 0.5f, /*allowFly*/ false);
+        // Item 1313: a `use` row's vehicle picked far off (a freed Acherus Deathcharger 120 yd away, walking its own
+        // path) is the row's action: the walk to it, while it closes the distance, is not charged as standing in place
+        // (the row failed objective_no_credit 40 yd short of the horse).
+        if (float const yd = bot->GetExactDist2d(best); carrySpell && yd < state.RidePickWalkBestYd - 1.0f)
+        {
+            state.RidePickWalkBestYd = yd;
+            RefreshStepBudget(state, getMSTime());
+        }
         return true;
     }
 

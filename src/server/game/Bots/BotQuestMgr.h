@@ -491,6 +491,7 @@ private:
         uint32 KillPassengerStep = UINT32_MAX;
         ObjectGuid KillPassenger;
         ObjectGuid KillPassengerVehicle;
+        float RidePickWalkBestYd = 0.0f;   // item 1313: the closest the bot came to its picked `use` row vehicle
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
