@@ -2225,6 +2225,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 tries += Trinity::StringFormat("{}wide:{}:searched={}{}", tries.empty() ? "" : " ", refusal, st.WideSearched, searched ? "" : ":kept");
             return;
         }
+        // Item 1311: the accepted way's search size, for the cost of the search per call (`:kept` when no search ran).
+        if (events)
+            tries += Trinity::StringFormat("{}wide:ok:searched={}{}", tries.empty() ? "" : " ", st.WideSearched, searched ? "" : ":kept");
         accepted = true;
         st.WideActive = true;
         far = (prefix.back() - wide.back()).length() > 1.0f;
@@ -2518,6 +2521,15 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             endToDst = pathEndGap(path.GetPath());
             break;
         }
+
+        // Item 1311: on any map, a far leg whose production path is INCOMPLETE and whose bearings are all refused walks the
+        // wider search's way when that reaches the target. Inside the Wailing Caverns' outdoor cave under the Barrens
+        // (-595.7, -2018.7, 60.9; area 6511) the production query's path is a straight tail and every bearing's z is the
+        // surface above the cave (z 93-96): the way out through the cave mouth was searched only in an instance (item 1285).
+        // Asked after the bearings, so an open-world far walk whose path or bearing is accepted never pays for the search.
+        if (!accepted && !wideHeld && !bot->GetMap()->IsDungeon() && (farType & PATHFIND_INCOMPLETE)
+            && !(farType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
+            tryWide(direct);
     }
 
     if (issue)
