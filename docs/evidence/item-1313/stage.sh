@@ -22,7 +22,7 @@ one() {
   C ".bots goal $n questing"
   # Wave B: 12680 (turned in on row 34, before the accept) is rewarded too.
   for q in $(turnins $f $([ "$WAVE" = B ] && echo $((SO+1)) || echo $SO)); do echo "$n reward $q: $(C ".bots quest $n reward $q")"; done
-  for q in $(accepts $f $([ "$WAVE" = B ] && echo $((SO+1)) || echo $SO) | grep -vx 12687); do echo "$n add $q: $(C ".bots quest $n add $q")"; done
+  for q in $(accepts $f $([ "$WAVE" = B ] && echo $((SO+1)) || echo $SO) | { [ "$WAVE" = B ] && grep -vx 12687 || cat; }); do echo "$n add $q: $(C ".bots quest $n add $q")"; done
   [ "$WAVE" = B ] && C ".bots quest $n remove 12687"
   C ".bots teleport $n creature 28653"
   C ".bots guide stage $n $SO $DK"

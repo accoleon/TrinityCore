@@ -6958,7 +6958,9 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 
 bool BotQuestMgr::ReenterQuestGossip(Player* bot, State& state, uint32 questId)
 {
-    if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE || bot->IsInCombat() || bot->GetVehicle())
+    // Not gated on combat: the step action runs only on a tick the target layer yields, and a bot left in combat by an
+    // attacker it is not fighting (a Scarlet Infantryman by the Havenshire stable) walks on, as a player does.
+    if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE || bot->GetVehicle())
         return false;
 
     if (state.QuestGossipRoute != state.Route || state.QuestGossipStep != state.Step || state.QuestGossipAttempt != state.EvAttemptId)

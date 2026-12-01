@@ -6594,8 +6594,6 @@ namespace BotWorldIndex
 
 bool BotQuestMgr::WalkToCarryVehicleSpawn(Player* bot, State& state, uint32 questId, uint32 carrySpell, float searchRange)
 {
-    if (bot->IsInCombat())
-        return false;
     if (state.RideSpawnRoute != state.Route || state.RideSpawnStep != state.Step || state.RideSpawnAttempt != state.EvAttemptId)
     {
         state.RideSpawnRoute = state.Route;
