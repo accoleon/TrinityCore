@@ -896,17 +896,27 @@ void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, floa
     Player* const knockedBot = _owner->ToPlayer() && _owner->ToPlayer()->GetSession()->IsBotSession() ? _owner->ToPlayer() : nullptr;
     float flightSecs = 2 * moveTimeHalf;
     bool ballistic = false;
-    if (dist > 0.01f)
+    // Item 1310: a bot (no client to fly the arc) lands where the arc meets the ground - a knockback that catches it in
+    // the air too: the launcher's 77404 parachute (speedXY 0.5, speedZ 0) fires at 13.5 s, 40 yd above Frostmane
+    // Retreat, and the vertical path below held the bot there. A landing within 0.5 yd keeps the paths below.
+    if (knockedBot)
     {
-        // Item 1310: a bot (no client to fly the arc) lands where the arc meets the ground.
-        if (knockedBot && speedZ > 0.01f)
-            ballistic = BotBallisticLanding(_owner, start, o, speedXY, speedZ, dest, flightSecs);
-        // Use a mmap raycast to get a valid destination.
-        if (!ballistic)
+        Position landing = dest;
+        float landingSecs = 0.0f;
+        if (BotBallisticLanding(_owner, start, o, speedXY, speedZ, landing, landingSecs) && start.GetExactDist(landing) > 0.5f)
         {
-            flightSecs = 2 * moveTimeHalf;
-            _owner->MovePositionToFirstCollision(dest, dist, o);
+            dest = landing;
+            flightSecs = landingSecs;
+            ballistic = true;
         }
+    }
+
+    if (ballistic)
+        path.push_back(PositionToVector3(dest));
+    else if (dist > 0.01f)
+    {
+        // Use a mmap raycast to get a valid destination.
+        _owner->MovePositionToFirstCollision(dest, dist, o);
         path.push_back(PositionToVector3(dest));
     }
     else
@@ -936,9 +946,11 @@ void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, floa
     std::function<void(Movement::MoveSplineInit&)> initializer = [=, effect = (spellEffectExtraData ? Optional<Movement::SpellEffectExtraData>(*spellEffectExtraData) : Optional<Movement::SpellEffectExtraData>())](Movement::MoveSplineInit& init)
     {
         init.MovebyPath({ path.data(), path.size() });
-        init.SetParabolic(max_height, 0);
+        // A bot's ballistic flight lasts as long as the arc it follows (a fall from the air has no rise).
+        if (!ballistic || max_height > 0.01f)
+            init.SetParabolic(max_height, 0);
         init.SetOrientationFixed(true);
-        init.SetVelocity(speedXY);
+        init.SetVelocity(ballistic ? std::max(speedXY, start.GetExactDist(dest) / std::max(flightSecs, 0.1f)) : speedXY);
         if (effect)
             init.SetSpellEffectExtraData(*effect);
     };
