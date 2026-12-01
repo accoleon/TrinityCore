@@ -70,7 +70,6 @@ namespace
         uint32 Legs = 0;                // legs issued toward this target
         char const* DstShortcut = nullptr; // computed once per target (events only)
         uint32 BlockedUntilMs = 0;      // no new bearing search before this
-        uint32 BlockedEmitMs = 0;       // last Travel.steer.blocked for this target
         bool Falling = false;           // a fall to the ground was launched and has not landed
         uint32 LegPathType = 0;         // item 829: the PathGenerator result of the issued leg
         uint32 LegIssuedMs = 0;         // getMSTime() the current leg was issued
@@ -103,6 +102,7 @@ namespace
     std::atomic<size_t> PendingAirLandings{ 0 };
     std::unordered_map<ObjectGuid, SteerState> States;
 
+    // Item 1305: the throttle is per bot (BlockedEmits), so these rows are one per BLOCKED_EMIT_MS whatever the callers.
     // Consecutive Travel.steer.blocked (at the event cadence, BLOCKED_EMIT_MS) within UNDERWORLD_SPOT_YD of one
     // spot, whatever the target: the travel trigger of the under-the-world probe. Reset by a leg or a move.
     struct BlockedRun
@@ -112,11 +112,28 @@ namespace
         uint32 Count = 0;
     };
     std::unordered_map<ObjectGuid, BlockedRun> BlockedRuns;  // under StateLock
+
+    // Item 1305: the Travel.steer.blocked throttle is per bot, not per target: two callers alternating targets on one
+    // bot each reset a per-target SteerState and so each passed a per-target throttle every tick. Not erased when a leg
+    // is issued (a leg/blocked alternation stays throttled); erased by Forget and the teleport reset. Under StateLock.
+    std::unordered_map<ObjectGuid, uint32> BlockedEmits;
     std::unordered_set<ObjectGuid> InFlightHeld;              // bots whose current taxi ride already logged its hold row, under StateLock
 
     constexpr int32 TURNS_DEG[] = { 0, 30, -30, 60, -60 };
     constexpr uint32 BLOCKED_RETRY_MS = 1000;
     constexpr uint32 BLOCKED_EMIT_MS = 10000;
+
+    // Item 1305: true (and stamps now) when this bot's last Travel.steer.blocked is BLOCKED_EMIT_MS or more old. Takes
+    // StateLock: never call it while holding it.
+    bool BlockedEmitDue(ObjectGuid guid, uint32 now)
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        uint32& stamp = BlockedEmits[guid];
+        if (stamp && getMSTimeDiff(stamp, now) < BLOCKED_EMIT_MS)
+            return false;
+        stamp = now ? now : 1;
+        return true;
+    }
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
     constexpr float FALL_OFFMESH_MIN_YD = 2.0f; // hovering this far above the ground and off the navmesh falls too
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
@@ -1535,9 +1552,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     if (issue)
                         issue->Blocked = true;
                     st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
-                    if (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS)
+                    if (BlockedEmitDue(bot->GetGUID(), now))
                     {
-                        st.BlockedEmitMs = now;
                         if (events)
                             BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
                                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", bot->GetExactDist2d(x, y)).UInt("legs", st.Legs)
@@ -1807,9 +1823,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (!legCause)
         {
             st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
-            if (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS)
+            if (BlockedEmitDue(bot->GetGUID(), now))
             {
-                st.BlockedEmitMs = now;
                 if (events)
                     BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
                         .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2)
@@ -2637,9 +2652,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->Blocked = true;
         st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
         bool probeUnderworld = false;
-        if (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS)
+        if (BlockedEmitDue(bot->GetGUID(), now))
         {
-            st.BlockedEmitMs = now;
             if (events)
                 BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
                     .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2)
@@ -2716,9 +2730,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (issue)
             issue->Blocked = true;
         st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
-        if (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS)
+        if (BlockedEmitDue(bot->GetGUID(), now))
         {
-            st.BlockedEmitMs = now;
             if (events)
                 BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
                     .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2).UInt("legs", st.Legs)
@@ -3093,6 +3106,7 @@ bool BotSteer::TeleportToSafeSpot(Player* bot, WorldLocation const& to)
     std::lock_guard<std::mutex> lock(StateLock);
     States.erase(bot->GetGUID());
     BlockedRuns.erase(bot->GetGUID());
+    BlockedEmits.erase(bot->GetGUID());
     return true;
 }
 
@@ -3602,6 +3616,7 @@ void BotSteer::Forget(ObjectGuid guid)
     PendingAirLandings.store(AirLandings.size(), std::memory_order_relaxed);
     States.erase(guid);
     BlockedRuns.erase(guid);
+    BlockedEmits.erase(guid);
     NavLinkPendingHops.erase(guid);
     NavLinkApproaches.erase(guid);
     InFlightHeld.erase(guid);
