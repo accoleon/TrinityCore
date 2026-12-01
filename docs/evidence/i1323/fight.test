@@ -1,0 +1,22 @@
+# Item 1323: Army of the Dead 42650 summons 8 Lesser Ghouls 1294026; GM Rayna fights the Training Dummy, Necroa (unholy, staged) joins.
+type .gm off
+type .cheat god on
+type .go xyz -8960.0 -157.2 81.7 0 3.14
+console bots invite Necroa Rayna
+console bots goal Necroa questing
+console bots teleport Necroa -8958.0 -159.5 81.7 0
+sleep 1
+type /cleartarget
+type /target Necroa
+expect target name == 'Necroa'
+type .cooldown
+type /cleartarget
+type /target Training Dummy
+expect target name == 'Training Dummy'
+type /stopattack
+type /startattack
+console bots teleport Necroa -8958.0 -159.5 81.7 0
+wait-log 'Army of the Dead: Necroa spell 42650 Forbidden Knowledge 1242223 applied 1' 1 90
+wait-log 'Army of the Dead: Necroa summoned 8/8' 1 30
+wait-log 'Army of the Dead: Necroa [0-9]+ creature 237409 out, [1-9][0-9]* attacking: Training Dummy' 1 30
+shot fight
