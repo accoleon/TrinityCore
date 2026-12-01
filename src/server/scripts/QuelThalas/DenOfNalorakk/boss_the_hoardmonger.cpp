@@ -77,7 +77,7 @@ static constexpr Milliseconds AbilityRepeat = 30s;
 static constexpr Milliseconds EnergyStep = 300ms;
 
 // 241812 - The Hoardmonger
-struct boss_the_hoardmonger : public BossAI
+struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
 {
     boss_the_hoardmonger(Creature* creature) : BossAI(creature, DATA_THE_HOARDMONGER) { }
 
@@ -192,6 +192,22 @@ struct boss_the_hoardmonger : public BossAI
         _atPile = true;
         me->GetMotionMaster()->Clear();
         me->StopMoving();
+    }
+
+    // Item 1220: Spoiled Supplies comes when the _energy count reaches ENERGY_MAX: (ENERGY_MAX - _energy - 1)
+    // EnergyStep ticks after the pending EVENT_ENERGY_TICK.
+    void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
+    {
+        for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
+            if (pending.Id == EVENT_ENERGY_TICK)
+            {
+                UpcomingCast cast;
+                cast.SpellId = SPELL_SPOILED_SUPPLIES;
+                cast.Due = pending.Due + EnergyStep * std::max<int32>(0, ENERGY_MAX - int32(_energy) - 1);
+                cast.Kind = Target::Self;
+                out.push_back(cast);
+                return;
+            }
     }
 
     // Item 1235: each ability event's SpellCastResult with the boss's stun state, at INFO on scripts.nalorakk.

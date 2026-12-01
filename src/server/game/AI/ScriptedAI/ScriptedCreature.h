@@ -311,6 +311,24 @@ struct TC_GAME_API ScriptedAI : public CreatureAI
         bool _isCombatMovementAllowed;
 };
 
+/// Item 1220: a script AI whose casts come from its own state (an energy bar, a TaskScheduler) rather than an
+/// EventMap declares the casts it will start next. The bot healer's predictor reads it through dynamic_cast, so
+/// CreatureAI gains no virtual; a BossAI keeps its `bot_boss_event_cast` predictions beside it.
+struct TC_GAME_API ScriptedCastTimeline
+{
+    enum class Target : uint8 { Victim = 0, Random, Aoe, Self };
+
+    struct UpcomingCast
+    {
+        uint32 SpellId = 0;
+        Milliseconds Due = 0ms;         // until the cast starts, from now (the cast in progress is the reader's)
+        Target Kind = Target::Self;
+        uint32 CreditSpellId = 0;       // the spell the learned damage is keyed by when it is not SpellId (0: SpellId)
+    };
+    virtual void GetUpcomingCasts(std::vector<UpcomingCast>& out) const = 0;
+    virtual ~ScriptedCastTimeline() = default;
+};
+
 class TC_GAME_API BossAI : public ScriptedAI
 {
     public:
