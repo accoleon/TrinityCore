@@ -1,0 +1,14 @@
+# Item 1316: GM Rayna (god mode) beside the Northshire Training Dummy ring (entry 44548, npc_training_dummy);
+# Necroa (level 90 Unholy, staged, goal none) in her party assists her victim: dummy guid 279984 (2 others within 8 yd).
+type .gm off
+type .cheat god on
+type .go xyz -8955.5 -157.2 81.7 0
+console bots invite Necroa Rayna
+console bots teleport Necroa -8955.5 -159.5 81.7 0
+sleep 3
+type /target Training Dummy
+sleep 1
+expect target name == 'Training Dummy'
+type /startattack
+sleep 2
+shot start-3
