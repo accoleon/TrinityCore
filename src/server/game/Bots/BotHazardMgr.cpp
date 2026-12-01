@@ -1654,15 +1654,24 @@ namespace BotHazard
         return true;
     }
 
-    LiquidExit FindLiquidExit(Player* bot)
+    LiquidExit FindLiquidExit(Player* bot, G3D::Vector3 const* destination)
     {
         LiquidExit exit;
+        LiquidExit best;
+        float bestScore = std::numeric_limits<float>::max();
+        uint32 ringsLeft = 0;           // rings still searched after the first one with a spot (destination only)
         float const bx = bot->GetPositionX();
         float const by = bot->GetPositionY();
         float const bz = bot->GetPositionZ();
         static constexpr float RADII[] = { 3.0f, 5.0f, 8.0f, 12.0f, 16.0f, 20.0f, 25.0f, 30.0f };
         for (float r : RADII)
         {
+            if (best.Found)
+            {
+                if (!ringsLeft)
+                    break;
+                --ringsLeft;
+            }
             uint32 const bearings = r <= 5.0f ? 8 : (r <= 12.0f ? 12 : 16);
             for (uint32 i = 0; i < bearings; ++i)
             {
@@ -1710,13 +1719,36 @@ namespace BotHazard
                     ++exit.InLiquid;
                     continue;
                 }
-                exit.Found = true;
-                exit.X = cx;
-                exit.Y = cy;
-                exit.Z = endZ;
-                exit.Walk = walk;
-                return exit;
+                if (!destination)
+                {
+                    exit.Found = true;
+                    exit.X = cx;
+                    exit.Y = cy;
+                    exit.Z = endZ;
+                    exit.Walk = walk;
+                    return exit;
+                }
+                float const score = walk + std::hypot(destination->x - cx, destination->y - cy);
+                if (!best.Found)
+                    ringsLeft = LIQUID_EXIT_EXTRA_RINGS;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best.Found = true;
+                    best.X = cx;
+                    best.Y = cy;
+                    best.Z = endZ;
+                    best.Walk = walk;
+                }
             }
+        }
+        if (best.Found)
+        {
+            best.Tried = exit.Tried;
+            best.NoFloor = exit.NoFloor;
+            best.InLiquid = exit.InLiquid;
+            best.NoWalk = exit.NoWalk;
+            return best;
         }
         return exit;
     }

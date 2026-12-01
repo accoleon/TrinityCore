@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <G3D/Vector3.h>
 #include <string>
 #include <vector>
 
@@ -543,7 +544,11 @@ namespace BotHazard
         uint32 Tried = 0, NoFloor = 0, InLiquid = 0, NoWalk = 0;
     };
     constexpr float LIQUID_EXIT_CLEARANCE = 1.5f;
-    LiquidExit FindLiquidExit(Player* bot);
+    /// With \a destination (where the bot was walking when it stood in the liquid), the spots of the first ring that has
+    /// one and the next LIQUID_EXIT_EXTRA_RINGS rings compete on walk + distance to it, so a bot crossing a strip leaves on
+    /// the far side instead of stepping back and walking in again.
+    constexpr uint32 LIQUID_EXIT_EXTRA_RINGS = 2;
+    LiquidExit FindLiquidExit(Player* bot, G3D::Vector3 const* destination = nullptr);
 
     /// The client's English name of `spellId`, or an empty string - for the
     /// caller's own log line.
