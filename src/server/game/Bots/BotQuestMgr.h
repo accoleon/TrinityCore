@@ -501,6 +501,7 @@ private:
         uint32 CarriedRideRootEntry = 0;
         uint32 SetDownWatchUntilMs = 0; // item 942 gate: UpdateBot logs its gates once a second for 45 s after a set-down
         uint32 SetDownWatchLastMs = 0;
+        ObjectGuid EscapeCastVehicle; // item 1321: the vehicle whose escape spell the bot cast (once per seat)
         // Item 934: a unit the bot possesses (CHARM_TYPE_POSSESS: the Eye of Acherus 28511 for 12641) driven by a step's
         // Zygor `|petaction N`. The quest the pet actions serve, its objective counters when the last credit was logged
         // (one `credited` line per objective that grows), the last firing, and the flight issued to the unit.
@@ -2012,6 +2013,7 @@ private:
     /// aura-31 SPELL_AURA_MOD_INCREASE_SPEED on the vehicle) while it has \a remaining yards to go, as a player presses
     /// the bar button on a long ride. True when a spell was cast.
     bool CastVehicleSpeedSpell(Player* bot, State& state, Creature* vehicle, float remaining);
+    bool CastVehicleEscapeSpell(Player* bot, State& state, Creature* vehicle);
     /// Item 1176: a `use` row with no item, its quest still open, while the bot sits in no vehicle: the quest's
     /// `|invehicle` leg a few rows before it boarded the vehicle whose spell the row is (Deliver Stolen Horse 52264 for
     /// 12680), and the vehicle is gone (a death, a despawn). The cursor goes back to that leg. True when it rewound.

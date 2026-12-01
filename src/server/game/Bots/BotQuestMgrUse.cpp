@@ -1077,6 +1077,11 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         // leaving it in the air drops the bot.
         if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && !vehicle->IsFlying())
         {
+            // Item 1321: a weapon with an escape of its own (Scarlet Cannon 28833's Skeletal Gryphon Escape 52588 hands the
+            // rider to a Scourge Gryphon 28864 that flies it back to Death's Breach) is left by that spell, as a player
+            // does. Left plainly, the bot stood on the Scarlet ship and walked back across the defended beach.
+            if (CastVehicleEscapeSpell(bot, state, quested))
+                return true;
             InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), 0, "left").Str("why", "spells_serve_no_open_objective").Emit();
             state.HasMoveTarget = false;
             state.WeaponVehicle.Clear();
@@ -2724,6 +2729,50 @@ bool BotQuestMgr::UseVehicleRowSpell(Player* bot, State& state, BotGuideStep con
     if (state.VehicleRowCastOk && state.VehicleRowCastStep == state.Step && getMSTimeDiff(state.VehicleRowCastMs, now) < BOT_VEHICLE_ROW_HOLD_MS)
         RefreshStepBudget(state, now);
     return true;
+}
+
+/// Item 1321: \a vehicle's own way out - a spell that force-casts on its rider a spell summoning another vehicle for it
+/// (SummonProperties control 4: the rider boards the summon). Skeletal Gryphon Escape 52588 of the Scarlet Cannon 28833
+/// force-casts 52589, which summons the Scourge Gryphon 28864 that flies its rider to Death's Breach. Cast once per seat.
+bool BotQuestMgr::CastVehicleEscapeSpell(Player* bot, State& state, Creature* vehicle)
+{
+    if (!vehicle || vehicle->HasUnitState(UNIT_STATE_CASTING) || state.EscapeCastVehicle == vehicle->GetGUID())
+        return false;
+    Difficulty const difficulty = vehicle->GetMap()->GetDifficultyID();
+    auto summonsCarrier = [difficulty](uint32 triggered)
+    {
+        SpellInfo const* const info = triggered ? sSpellMgr->GetSpellInfo(triggered, difficulty) : nullptr;
+        if (!info)
+            return false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.Effect == SPELL_EFFECT_SUMMON)
+                if (SummonPropertiesEntry const* properties = sSummonPropertiesStore.LookupEntry(uint32(effect.MiscValueB)))
+                    if (properties->Control == SUMMON_CATEGORY_VEHICLE)
+                        return true;
+        return false;
+    };
+    for (uint32 spellId : vehicle->m_spells)
+    {
+        SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, difficulty) : nullptr;
+        if (!spellInfo || vehicle->GetSpellHistory()->HasCooldown(spellInfo))
+            continue;
+        bool escape = false;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if ((effect.Effect == SPELL_EFFECT_FORCE_CAST || effect.Effect == SPELL_EFFECT_FORCE_CAST_2) && summonsCarrier(effect.TriggerSpell))
+                escape = true;
+        if (!escape)
+            continue;
+        SpellCastResult const result = vehicle->CastSpell(vehicle, spellId, CastSpellExtraArgs());
+        InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), state.CurrentQuest, result == SPELL_CAST_OK ? "escape" : "escape_refused")
+            .UInt("spell", spellId).UInt("cast_result", uint32(result)).Emit();
+        if (result != SPELL_CAST_OK)
+            continue;
+        state.EscapeCastVehicle = vehicle->GetGUID();
+        state.HasMoveTarget = false;
+        state.WeaponVehicle.Clear();
+        return true;
+    }
+    return false;
 }
 
 bool BotQuestMgr::CastVehicleSpeedSpell(Player* bot, State& state, Creature* vehicle, float remaining)
