@@ -485,11 +485,11 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             }
         if (!found)
             return;
-        struct Step { uint32 Cycle; int32 Mark; uint32 Spell; Target Kind; };
+        struct Step { uint32 Cycle; int32 Mark; uint32 Spell; Target Kind; uint32 Credit; };
         static constexpr std::array<Step, 3> steps = {{
-            { 0, ENERGY_MAUL_1, SPELL_ECHOING_MAUL, Target::Victim },
-            { 1, ENERGY_ROAR, SPELL_FORCEFUL_ROAR, Target::Self },
-            { 2, ENERGY_MAUL_2, SPELL_ECHOING_MAUL, Target::Victim }
+            { 0, ENERGY_MAUL_1, SPELL_ECHOING_MAUL, Target::Victim, SPELL_ECHOING_MAUL_DAMAGE },
+            { 1, ENERGY_ROAR, SPELL_FORCEFUL_ROAR, Target::Self, 0 },
+            { 2, ENERGY_MAUL_2, SPELL_ECHOING_MAUL, Target::Victim, SPELL_ECHOING_MAUL_DAMAGE }
         }};
         int32 const energy = me->GetPower(POWER_ENERGY);
         Milliseconds previous = -ENERGY_TICK;
@@ -504,6 +504,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             cast.SpellId = step.Spell;
             cast.Due = due;
             cast.Kind = step.Kind;
+            cast.CreditSpellId = step.Credit;   // the Maul is a dummy: its damage is credited to 1242887
             out.push_back(cast);
         }
     }
