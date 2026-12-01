@@ -3560,6 +3560,11 @@ void Unit::UpdateLiquidStatusOnPositionChange(Optional<LiquidData> const& newLiq
         _lastLiquid = curLiquid;
 
         Player* player = GetCharmerOrOwnerPlayerOrPlayerItself();
+        // DIAG item 1324 (temporary): every liquid aura change of a bot
+        if (Player const* self = ToPlayer(); self && self->GetSession() && self->GetSession()->IsBotSession())
+            TC_LOG_INFO("bots", "DIAG liquid '{}' -> {} spell {} at ({:.2f}, {:.2f}, {:.3f}) level {:.3f} status {}", GetName(),
+                curLiquid ? curLiquid->ID : 0u, curLiquid ? curLiquid->SpellID : 0u, GetPositionX(), GetPositionY(), GetPositionZ(),
+                newLiquidData ? newLiquidData->level : 0.0f, uint32(GetLiquidStatus()));
         if (curLiquid && curLiquid->SpellID && (!player || !player->IsGameMaster()))
             CastSpell(this, curLiquid->SpellID, true);
     }
