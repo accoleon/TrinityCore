@@ -6991,7 +6991,13 @@ bool BotAI::UpdateLiquidHazard(uint32 now)
     if (!inLiquid)
         return false;
 
-    BotHazard::LiquidExit const exit = BotHazard::FindLiquidExit(me);
+    // Where the bot was going (its running spline's end), so a bot crossing a strip of the liquid leaves it ahead.
+    G3D::Vector3 destination;
+    bool const hasDestination = !me->movespline->Finalized()
+        && me->GetExactDist2d(me->movespline->FinalDestination().x, me->movespline->FinalDestination().y) > 3.0f;
+    if (hasDestination)
+        destination = me->movespline->FinalDestination();
+    BotHazard::LiquidExit const exit = BotHazard::FindLiquidExit(me, hasDestination ? &destination : nullptr);
     if (!exit.Found)
     {
         if (!_liquidRefusedMs || getMSTimeDiff(_liquidRefusedMs, now) >= LIQUID_REFUSED_LOG_MS)
@@ -7043,7 +7049,7 @@ bool BotAI::UpdateLiquidHazard(uint32 now)
         .UInt("in_liquid", exit.InLiquid).UInt("no_walk", exit.NoWalk).Bool("combat", me->IsInCombat())
         .UInt("victim", me->GetVictim() ? me->GetVictim()->GetEntry() : 0u).Bool("chase_dropped", chasing)
         .UInt("cancelled_cast", cancelled).Real("hp_pct", me->GetHealthPct())
-        .UInt("goal", uint32(sBotMgr->GetBotGoal(me))).Int("aura_period_ms", liquidPeriod).Real("mod_casting_speed", me->m_unitData->ModCastingSpeed)
+        .UInt("goal", uint32(sBotMgr->GetBotGoal(me))).Bool("toward_destination", hasDestination).Int("aura_period_ms", liquidPeriod).Real("mod_casting_speed", me->m_unitData->ModCastingSpeed)
         .Real("mod_haste", me->m_unitData->ModHaste).Emit();
     TC_LOG_INFO("bots", "Bot '{}' steps out of liquid {} (spell {}) at ({:.1f}, {:.1f}, {:.1f}) to ({:.1f}, {:.1f}, {:.1f}), walk {:.1f} yd, combat {}",
         me->GetName(), contact.Entry, contact.SpellId, _liquidStartX, _liquidStartY, _liquidStartZ, exit.X, exit.Y, exit.Z, exit.Walk,
