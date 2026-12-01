@@ -1,0 +1,3 @@
+log Server.log "Epidemic/Graveyard: Necroa spell 207317 plagued targets [3-9]" >= 1
+log Server.log "Epidemic/Graveyard: Necroa spell 207317 damage cast on" >= 3
+log Server.log "Vampiric Strike: Necroa 212739 proc roll" >= 1

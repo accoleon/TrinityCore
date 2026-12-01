@@ -1522,8 +1522,9 @@ class spell_dk_epidemic_graveyard : public SpellScript
         if (!target)
             return;
         bool const epidemic = GetSpellInfo()->Id == SPELL_EPIDEMIC;
-        caster->CastSpell(target, epidemic ? SPELL_EPIDEMIC_DAMAGE : SPELL_GRAVEYARD_DAMAGE,
+        SpellCastResult const result = caster->CastSpell(target, epidemic ? SPELL_EPIDEMIC_DAMAGE : SPELL_GRAVEYARD_DAMAGE,
             CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        TC_LOG_DEBUG("spells.dk", "Epidemic/Graveyard: {} spell {} damage cast on {} result {}", caster->GetName(), GetSpellInfo()->Id, target->GetName(), uint32(result));
         ++_casts;
         if (epidemic)
         {
