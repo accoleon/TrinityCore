@@ -1513,6 +1513,72 @@ class spell_dk_scourge_strike_lesser_ghoul : public SpellScript
     }
 };
 
+// 77575 - Outbreak: Virulent Plague 191587 and Dread Plague 1240996 land on the cast target only (every DB2 effect has ImplicitTarget 6). The cast target's hit
+// casts Outbreak 196780 on it, whose area (8 yd around the target) spreads Virulent Plague to every enemy around it.
+class spell_dk_outbreak : public SpellScript
+{
+    static constexpr uint32 SPELL_OUTBREAK_AOE = 196780;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_OUTBREAK_AOE });
+    }
+
+    void HandleSpread(SpellEffIndex /*effIndex*/)
+    {
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        SpellCastResult const result = GetCaster()->CastSpell(target, SPELL_OUTBREAK_AOE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        TC_LOG_DEBUG("spells.dk", "Outbreak: {} spell {} spread cast {} on {} result {}", GetCaster()->GetName(), GetSpellInfo()->Id, SPELL_OUTBREAK_AOE, target->GetName(), uint32(result));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dk_outbreak::HandleSpread, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+// 196780 - Outbreak (spread): the dummy effect hits every enemy around the cast target; each other than the target gets Virulent Plague 191587 from the DK.
+class spell_dk_outbreak_aoe : public SpellScript
+{
+    static constexpr uint32 SPELL_VIRULENT_PLAGUE = 191587;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VIRULENT_PLAGUE });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        ++_hit;
+        if (target == GetExplTargetUnit())
+            return;
+        GetCaster()->CastSpell(target, SPELL_VIRULENT_PLAGUE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetTriggeringSpell(GetSpell()));
+        ++_spread;
+        _guids += target->GetGUID().ToString() + " ";
+    }
+
+    void HandleAfterCast()
+    {
+        TC_LOG_DEBUG("spells.dk", "Outbreak: {} spread Virulent Plague to {} targets (area hit {}, besides the cast target): {}",
+            GetCaster()->GetName(), _spread + 1, _hit, _guids);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_dk_outbreak_aoe::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_dk_outbreak_aoe::HandleAfterCast);
+    }
+
+    uint32 _hit = 0;
+    uint32 _spread = 0;
+    std::string _guids;
+};
+
 // 207317 - Epidemic / 383269 - Graveyard: the dummy effect hits every enemy around the caster; only those carrying the caster's Virulent Plague or Dread Plague
 // take the damage spell (212739 / 383313). Epidemic also extends the plagues by Outbreak's effect 2 amount (milliseconds).
 class spell_dk_epidemic_graveyard : public SpellScript
@@ -2252,6 +2318,8 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_raise_dead);
     RegisterSpellScript(spell_dk_raise_dead_marker);
     RegisterSpellScript(spell_dk_scourge_strike_lesser_ghoul);
+    RegisterSpellScript(spell_dk_outbreak);
+    RegisterSpellScript(spell_dk_outbreak_aoe);
     RegisterSpellScript(spell_dk_epidemic_graveyard);
     RegisterSpellScript(spell_dk_epidemic_graveyard_damage);
     RegisterSpellScript(spell_dk_necrotic_coil);
