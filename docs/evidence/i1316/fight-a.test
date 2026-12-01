@@ -1,0 +1,19 @@
+# Item 1316 fight A: Rayna (GM, god mode) attacks Training Dummy 279984 (entry 44548; 2 others within 8 yd) first, then Necroa
+# (level 90 Unholy, goal questing: Leveling reads as None at the max level, BotMgr::GetBotGoal) is put beside her and joins her
+# fight through the questing open-world assist (Bot.Assist.OpenWorld.Questing; 60 s per victim).
+type .gm off
+type .cheat god on
+type .go xyz -8960.0 -157.2 81.7 0 3.14
+console bots invite Necroa Rayna
+console bots goal Necroa questing
+sleep 2
+type /cleartarget
+type /target Training Dummy
+expect target name == 'Training Dummy'
+type /stopattack
+type /startattack
+expect 'eval return {c=UnitAffectingCombat("player")}' 'results[0].c' == true 10
+console bots teleport Necroa -8958.0 -159.5 81.7 0
+wait-log 'Army of the Dead: Necroa spell 42650 Forbidden Knowledge 1242223 applied 1' 1 60
+wait-log 'Necrotic Coil: Necroa spell 1242174' 1 40
+shot fight-a
