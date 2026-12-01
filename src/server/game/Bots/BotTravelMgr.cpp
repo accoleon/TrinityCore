@@ -21,6 +21,7 @@
 #include "BotSteer.h"
 #include "BotVendorMgr.h"
 #include "BotEventLog.h"
+#include "BotHazardMgr.h"
 #include "BotRouter.h"
 #include "BotGuideCondition.h"
 #include "CellImpl.h"
@@ -2283,6 +2284,12 @@ namespace
     /// Item 1049: a navmesh path to the hop's point that ends farther than this (2D) from it is a partial walk - the signal
     /// that runs the hop's one island test.
     constexpr float ROUTED_FLY_BLOCKED_GAP_YD = 10.0f;
+    /// Item 1324: a walk hop's path is scanned for harmful liquid over its first ROUTED_LIQUID_SCAN_YD, at the hop's open
+    /// and again within ROUTED_LIQUID_NEAR_YD of its point (the liquid round a point far away lies past the first scan);
+    /// at most ROUTED_LIQUID_FLIGHTS crossings are flown per hop.
+    constexpr float ROUTED_LIQUID_SCAN_YD = 80.0f;
+    constexpr float ROUTED_LIQUID_NEAR_YD = 60.0f;
+    constexpr uint32 ROUTED_LIQUID_FLIGHTS = 3;
     /// Item 1023: a z-less walk hop asks the navmesh for its floor (FindMeshFloor) within this (2D) of its point - the
     /// path generator's capped path does not reach farther - and again this often while no floor is chosen, at most
     /// ROUTED_WALK_MESH_Z_TRIES times per hop (each ask is a path per floor, twice when the bot is off the mesh).
@@ -2991,6 +2998,10 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.FlyBlocked = 0;
             trip.FlyBlockedWhy.clear();
             trip.FlyBlockedMs = 0;
+            trip.LiquidScanned = false;
+            trip.LiquidScannedNear = false;
+            trip.LiquidFlights = 0;
+            trip.FlyToSet = false;
         }
         // Item 1070: a z-less hop to the source of an AreaTrigger edge (the Deadmines entrance, edge 207: src_z NULL at trigger
         // 78's box) is aimed at the trigger's own floor, the floor its teleport fires on: the surface under the trigger's
@@ -3077,6 +3088,62 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         // whatever the ride-vs-walk price, then TryFlyTo is asked with the walk's verdict. A bot that cannot mount here, a
         // refused leg or a flight not launched within ROUTED_FLY_BLOCKED_PENDING_MS walks on (FlyBlocked 4) and the stall
         // handling below runs as before.
+        // Item 1324: a walk whose path crosses harmful liquid (the bot's search crosses the shallow-liquid polys only when no
+        // dry way reaches the point: Spelunker Lockeye 189052 on a strip a lava ring surrounds) is a blocked walk for a bot that
+        // can fly here, the way a player flies over the lava: the flight is pending to the first dry point past the liquid,
+        // or to the hop's point when the path ends in the liquid. A bot that cannot fly walks across (the path pays 25x for
+        // the liquid polys, BotAI::UpdateLiquidHazard does not turn a crossing back).
+        if (h.Kind == "walk" && trip.FlyBlocked == 0 && !held && bot->IsAlive() && !bot->IsFlying() && !bot->IsInFlight()
+            && trip.LiquidFlights < ROUTED_LIQUID_FLIGHTS
+            && (!trip.LiquidScanned || (!trip.LiquidScannedNear && d2 <= ROUTED_LIQUID_NEAR_YD)))
+        {
+            trip.LiquidScanned = true;
+            if (d2 <= ROUTED_LIQUID_NEAR_YD)
+                trip.LiquidScannedNear = true;
+            BotHazard::LiquidContact here;
+            if (CanFlyByTravel(bot) && !trip.NoTravel && !host.WalksOnly() && !BotHazard::InHarmfulLiquid(bot, here))
+            {
+                BotHazard::LiquidCrossing const c = BotHazard::FindLiquidCrossing(bot, x, y, z, ROUTED_LIQUID_SCAN_YD);
+                bool const pointWet = c.Crosses && !c.Exit && BotHazard::GetLiquidContact(bot, x, y, z).Contact;
+                bool const fly = c.Crosses && !pointWet;
+                if (c.Crosses)
+                    BotEvent("Travel", "executor", "walk_blocked").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo)
+                        .UInt("hop", trip.HopIndex + 1).Str("signal", "liquid_crossing").Real("d2", d2).Real("dst_x", x).Real("dst_y", y)
+                        .Real("dst_z", z).UInt("liquid", c.Entry).Real("first_wet_yd", c.FirstWetYd).Real("wet_yd", c.WetYd)
+                        .Real("scanned_yd", c.Scanned).UInt("path_type", c.PathType).Bool("exit", c.Exit).Real("exit_x", c.ExitX)
+                        .Real("exit_y", c.ExitY).Real("exit_z", c.ExitZ).Real("exit_yd", c.ExitYd).Bool("point_wet", pointWet)
+                        .Real("path_end_x", c.PathEndX).Real("path_end_y", c.PathEndY).Real("path_end_z", c.PathEndZ).Bool("fly", fly).Emit();
+                if (fly)
+                {
+                    trip.FlyBlocked = 2;
+                    trip.FlyBlockedMs = now;
+                    trip.MountMs = 0;
+                    ++trip.LiquidFlights;
+                    trip.FlyToSet = c.Exit;
+                    trip.FlyToX = c.ExitX;
+                    trip.FlyToY = c.ExitY;
+                    trip.FlyToZ = c.ExitZ;
+                    trip.FlyBlockedWhy = fmt::format("liquid_crossing: the walk crosses liquid {} for {:.0f} yd from {:.0f} yd on; flown to {}",
+                        c.Entry, c.WetYd, c.FirstWetYd, c.Exit ? fmt::format("its far side ({:.1f}, {:.1f}, {:.1f})", c.ExitX, c.ExitY, c.ExitZ)
+                            : std::string("the point"));
+                }
+            }
+        }
+        // Item 1324: a crossing flown to its far side (not the hop's point): the leg is followed until it lands (TryFlyTo's
+        // Travel.flight.leg landed row), then the walk goes on from there and may be scanned again.
+        if (h.Kind == "walk" && trip.FlyBlocked == 3 && trip.FlyToSet)
+        {
+            if (TryFlyTo(bot, trip.FlyToX, trip.FlyToY, trip.FlyToZ, trip.FlyBlockedWhy.c_str()))
+            {
+                host.RefreshStepBudget(now);
+                return true;
+            }
+            trip.FlyToSet = false;
+            trip.FlyBlocked = 0;
+            trip.LiquidScannedNear = false;
+            trip.WalkBest = d2;
+            trip.WalkBestMs = now;
+        }
         bool const flyPending = h.Kind == "walk" && trip.FlyBlocked == 2;
         auto flyBlockedEvent = [&](char const* outcome)
         {
@@ -3157,7 +3224,8 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         {
             if (bot->IsMounted())
             {
-                if (TryFlyTo(bot, x, y, z, trip.FlyBlockedWhy.c_str()))
+                if (trip.FlyToSet ? TryFlyTo(bot, trip.FlyToX, trip.FlyToY, trip.FlyToZ, trip.FlyBlockedWhy.c_str())
+                    : TryFlyTo(bot, x, y, z, trip.FlyBlockedWhy.c_str()))
                 {
                     trip.FlyBlocked = 3;
                     flyBlockedEvent("launched").Emit();

@@ -6997,6 +6997,22 @@ bool BotAI::UpdateLiquidHazard(uint32 now)
         && me->GetExactDist2d(me->movespline->FinalDestination().x, me->movespline->FinalDestination().y) > 3.0f;
     if (hasDestination)
         destination = me->movespline->FinalDestination();
+    // A bot crossing the liquid on its own spline to a dry end (a walk with no dry way, BotTravelMgr's liquid crossing for a
+    // bot that cannot fly) is let through: a step-out would turn it back, and the walk would lead it in again. The bot
+    // steps out when it stands, casts or fights in the liquid, or when its spline ends in it.
+    if (hasDestination && !me->IsInCombat() && !me->HasUnitState(UNIT_STATE_CASTING)
+        && !BotHazard::GetLiquidContact(me, destination.x, destination.y, destination.z).Contact)
+    {
+        if (_liquidCrossSpline != me->movespline->GetId())
+        {
+            _liquidCrossSpline = me->movespline->GetId();
+            BotEvent("Hazard", "liquid", "crossing").Bot(me).UInt("liquid", contact.Entry).UInt("spell", contact.SpellId)
+                .Real("level", contact.Level).Real("dst_x", destination.x).Real("dst_y", destination.y).Real("dst_z", destination.z)
+                .Real("dst_yd", me->GetExactDist2d(destination.x, destination.y)).UInt("spline_id", me->movespline->GetId())
+                .Real("hp_pct", me->GetHealthPct()).Emit();
+        }
+        return false;
+    }
     BotHazard::LiquidExit const exit = BotHazard::FindLiquidExit(me, hasDestination ? &destination : nullptr);
     if (!exit.Found)
     {

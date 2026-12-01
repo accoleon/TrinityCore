@@ -1752,4 +1752,80 @@ namespace BotHazard
         }
         return exit;
     }
+
+    LiquidCrossing FindLiquidCrossing(Player* bot, float x, float y, float z, float scanYd)
+    {
+        LiquidCrossing out;
+        PathGenerator path(bot);
+        path.CalculatePath(x, y, z, false);
+        out.PathType = uint32(path.GetPathType());
+        Movement::PointsArray const& points = path.GetPath();
+        if (points.size() < 2 || (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
+            return out;
+        out.PathEndX = points.back().x;
+        out.PathEndY = points.back().y;
+        out.PathEndZ = points.back().z;
+        auto wetAt = [&](G3D::Vector3 const& p, uint32* entry)
+        {
+            LiquidContact const c = GetLiquidContact(bot, p.x, p.y, p.z);
+            if (c.Contact && c.Harmful && entry)
+                *entry = c.Entry;
+            return c.Contact && c.Harmful;
+        };
+        float along = 0.0f;
+        bool lastWet = false;
+        float dryRun = 0.0f;            // dry yards since the last wet sample (the exit's clearance)
+        bool exitPending = false;
+        for (size_t i = 1; i < points.size() && along < scanYd; ++i)
+        {
+            G3D::Vector3 const a = points[i - 1], b = points[i];
+            float const seg = (b - a).length();
+            uint32 const steps = std::max<uint32>(1, uint32(std::ceil(seg / LIQUID_CROSS_STEP_YD)));
+            for (uint32 k = (i == 1 ? 0 : 1); k <= steps && along < scanYd; ++k)
+            {
+                float const t = float(k) / float(steps);
+                G3D::Vector3 const p = a + (b - a) * t;
+                float const yd = along + seg * t;
+                uint32 entry = 0;
+                bool const wet = wetAt(p, &entry);
+                if (wet)
+                {
+                    if (!out.Crosses)
+                    {
+                        out.Crosses = true;
+                        out.FirstWetYd = yd;
+                        out.Entry = entry;
+                    }
+                    out.WetYd += LIQUID_CROSS_STEP_YD;
+                    out.Exit = false;
+                    exitPending = false;
+                    dryRun = 0.0f;
+                }
+                else if (out.Crosses)
+                {
+                    if (lastWet)
+                    {
+                        exitPending = true;
+                        out.ExitYd = yd;
+                        dryRun = 0.0f;
+                    }
+                    else
+                        dryRun += seg / float(steps);
+                    if (exitPending && dryRun >= LIQUID_EXIT_CLEARANCE)
+                    {
+                        out.Exit = true;
+                        out.ExitX = p.x;
+                        out.ExitY = p.y;
+                        out.ExitZ = p.z;
+                        out.ExitYd = yd;
+                        exitPending = false;
+                    }
+                }
+                lastWet = wet;
+                out.Scanned = yd;
+            }
+            along += seg;
+        }
+        return out;
+    }
 }
