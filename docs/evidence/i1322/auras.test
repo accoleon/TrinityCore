@@ -1,0 +1,24 @@
+# Item 1322: Outbreak lands on the ring dummies; right after the Outbreak line Rayna reads each nearby dummy's auras with GM .list auras (the chat replies are in the .wth.log evidence).
+type .gm off
+type .cheat god on
+type .go xyz -8964.5 -158.5 81.7 0 3.14
+console bots invite Necroa Rayna
+console bots goal Necroa questing
+console bots teleport Necroa -8958.0 -159.5 81.7 0
+sleep 3
+type /target Training Dummy
+type /stopattack
+type /startattack
+wait-log 'Outbreak: Necroa spread Virulent Plague to [0-9]+ targets' 1 50
+type .list auras
+expect 'eval local n=ChatFrame1:GetNumMessages() local r={} for i=n-9,n do r[#r+1]=ChatFrame1:GetMessageInfo(i) end return r' 'results[0][0]' != 'zz'
+type /targetenemy
+type .list auras
+expect 'eval local n=ChatFrame1:GetNumMessages() local r={} for i=n-9,n do r[#r+1]=ChatFrame1:GetMessageInfo(i) end return r' 'results[0][0]' != 'zz'
+type /targetenemy
+type .list auras
+expect 'eval local n=ChatFrame1:GetNumMessages() local r={} for i=n-9,n do r[#r+1]=ChatFrame1:GetMessageInfo(i) end return r' 'results[0][0]' != 'zz'
+type /targetenemy
+type .list auras
+expect 'eval local n=ChatFrame1:GetNumMessages() local r={} for i=n-9,n do r[#r+1]=ChatFrame1:GetMessageInfo(i) end return r' 'results[0][0]' != 'zz'
+wait-log 'Epidemic/Graveyard: Necroa spell 207317 plagued targets' 1 50
