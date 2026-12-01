@@ -1503,6 +1503,7 @@ class spell_dk_vampiric_strike_passive : public AuraScript
         switch (spellInfo->Id)
         {
             case SPELL_DEATH_COIL:
+            case SPELL_DK_DEATH_COIL_DAMAGE: // the proc sees Death Coil's damage spell 47632, not the cast 47541
             case SPELL_NECROTIC_COIL:
             case SPELL_DEATH_STRIKE:
                 break;
