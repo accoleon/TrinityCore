@@ -464,6 +464,21 @@ void WorldSession::HandleSpellClick(WorldPackets::Spells::SpellClick& spellClick
     if (!unit->IsInWorld())
         return;
 
+    if (!unit->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+    {
+        TC_LOG_DEBUG("spells.click", "CMSG_SPELL_CLICK from {} refused: creature entry {} {} has no UNIT_NPC_FLAG_SPELLCLICK",
+            _player->GetName(), unit->GetEntry(), unit->GetGUID().ToString());
+        return;
+    }
+
+    // same reach as Player::GetNPCIfCanInteractWith (CGGameUI::SetInteractTarget)
+    if (!unit->IsWithinDistInMap(_player, unit->GetCombatReach() + 4.0f))
+    {
+        TC_LOG_DEBUG("spells.click", "CMSG_SPELL_CLICK from {} refused: creature entry {} {} out of reach ({} yd, limit {})",
+            _player->GetName(), unit->GetEntry(), unit->GetGUID().ToString(), unit->GetDistance(_player), unit->GetCombatReach() + 4.0f);
+        return;
+    }
+
     unit->HandleSpellClick(_player);
 }
 
