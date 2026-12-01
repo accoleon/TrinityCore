@@ -1692,10 +1692,20 @@ namespace BotHazard
                     ++exit.NoWalk;
                     continue;
                 }
+                // Where the walk really ends: the vmap height can be an object's top over the pool (a rock, a ledge), while
+                // the bot stands on the navmesh's floor - the liquid is read there, and at the terrain under it.
+                float const endZ = points.back().z;
+                float const terrainZ = bot->GetMap()->GetHeight(bot->GetPhaseShift(), cx, cy, endZ + 2.0f, false, 6.0f);
+                if (GetLiquidContact(bot, cx, cy, endZ).Contact || GetLiquidContact(bot, ox, oy, endZ).Contact
+                    || (terrainZ > INVALID_HEIGHT && std::fabs(terrainZ - endZ) <= 1.5f && GetLiquidContact(bot, cx, cy, terrainZ).Contact))
+                {
+                    ++exit.InLiquid;
+                    continue;
+                }
                 exit.Found = true;
                 exit.X = cx;
                 exit.Y = cy;
-                exit.Z = height;
+                exit.Z = endZ;
                 exit.Walk = walk;
                 return exit;
             }
