@@ -3093,7 +3093,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         // can fly here, the way a player flies over the lava: the flight is pending to the first dry point past the liquid,
         // or to the hop's point when the path ends in the liquid. A bot that cannot fly walks across (the path pays 25x for
         // the liquid polys, BotAI::UpdateLiquidHazard does not turn a crossing back).
-        if (h.Kind == "walk" && trip.FlyBlocked == 0 && !held && bot->IsAlive() && !bot->IsFlying() && !bot->IsInFlight()
+        if (h.Kind == "walk" && trip.FlyBlocked <= 1 && !held && bot->IsAlive() && !bot->IsFlying() && !bot->IsInFlight()
             && trip.LiquidFlights < ROUTED_LIQUID_FLIGHTS
             && (!trip.LiquidScanned || (!trip.LiquidScannedNear && d2 <= ROUTED_LIQUID_NEAR_YD)))
         {

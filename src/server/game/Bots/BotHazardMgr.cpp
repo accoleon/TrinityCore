@@ -1765,9 +1765,18 @@ namespace BotHazard
         out.PathEndX = points.back().x;
         out.PathEndY = points.back().y;
         out.PathEndZ = points.back().z;
+        // A path point lies on the navmesh's polygon, which can stand up to half a yard over a shallow liquid's surface
+        // (Lockeye's lava ring: the poly at 12.77 over the level 12.38): the liquid is read at the point and at the ground
+        // under it, as the bot standing there is (Unit::UpdateSplinePosition snaps it to that ground).
         auto wetAt = [&](G3D::Vector3 const& p, uint32* entry)
         {
-            LiquidContact const c = GetLiquidContact(bot, p.x, p.y, p.z);
+            LiquidContact c = GetLiquidContact(bot, p.x, p.y, p.z);
+            if (!(c.Contact && c.Harmful))
+            {
+                float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), p.x, p.y, p.z + 1.0f, true, 4.0f);
+                if (ground > INVALID_HEIGHT && std::fabs(ground - p.z) <= 1.5f)
+                    c = GetLiquidContact(bot, p.x, p.y, ground);
+            }
             if (c.Contact && c.Harmful && entry)
                 *entry = c.Entry;
             return c.Contact && c.Harmful;
