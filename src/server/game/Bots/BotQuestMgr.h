@@ -502,6 +502,7 @@ private:
         uint32 SetDownWatchUntilMs = 0; // item 942 gate: UpdateBot logs its gates once a second for 45 s after a set-down
         uint32 SetDownWatchLastMs = 0;
         ObjectGuid EscapeCastVehicle; // item 1321: the vehicle whose escape spell the bot cast (once per seat)
+        uint32 EscapeCastMs = 0;      // item 1321: when that escape spell was cast
         // Item 934: a unit the bot possesses (CHARM_TYPE_POSSESS: the Eye of Acherus 28511 for 12641) driven by a step's
         // Zygor `|petaction N`. The quest the pet actions serve, its objective counters when the last credit was logged
         // (one `credited` line per objective that grows), the last firing, and the flight issued to the unit.

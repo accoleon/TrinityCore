@@ -1066,6 +1066,27 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     bool holdSeated = false;
     if (Creature* const quested = vehicle->ToCreature())
     {
+        // Item 1321: the escape spell was cast from this seat: its summon boards the bot on the carrier within a moment
+        // (52588 -> 52589 -> Scourge Gryphon 28864). Until then the bot holds; a bot still in the weapon after that is not
+        // carried (the summon failed or seated nobody), and leaves the weapon plainly rather than staying in it.
+        if (!state.EscapeCastVehicle.IsEmpty() && state.EscapeCastVehicle == vehicle->GetGUID())
+        {
+            constexpr uint32 BOT_ESCAPE_SEAT_MS = 6000;
+            if (getMSTimeDiff(state.EscapeCastMs, getMSTime()) < BOT_ESCAPE_SEAT_MS)
+            {
+                DiagStep(bot, state, "cast the escape spell of '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+                    + "); holding for its carrier");
+                return true;
+            }
+            InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), 0, "left").Str("why", "escape_carried_nobody")
+                .UInt("escape_ms", getMSTimeDiff(state.EscapeCastMs, getMSTime())).Emit();
+            state.EscapeCastVehicle.Clear();
+            state.EscapeCastMs = 0;
+            state.HasMoveTarget = false;
+            state.SelfLeftVehicle = true;
+            bot->ExitVehicle();
+            return true;
+        }
         uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
         VehicleEngage const engage = questId ? EngageFromQuestVehicle(bot, state, questId, quested, /*drive*/ true) : VehicleEngage::None;
         if (engage == VehicleEngage::Cast || engage == VehicleEngage::Driving)
@@ -2777,6 +2798,7 @@ bool BotQuestMgr::CastVehicleEscapeSpell(Player* bot, State& state, Creature* ve
         if (result != SPELL_CAST_OK)
             continue;
         state.EscapeCastVehicle = vehicle->GetGUID();
+        state.EscapeCastMs = getMSTime();
         state.HasMoveTarget = false;
         state.WeaponVehicle.Clear();
         return true;
