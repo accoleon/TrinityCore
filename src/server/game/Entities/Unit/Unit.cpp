@@ -3554,6 +3554,20 @@ void Unit::UpdateLiquidStatusOnPositionChange(Optional<LiquidData> const& newLiq
     LiquidTypeEntry const* curLiquid = nullptr;
     if (IsInWater() && newLiquidData)
         curLiquid = sLiquidTypeStore.LookupEntry(newLiquidData->entry);
+    // Item 1324: a bot keeps its liquid while it still touches it. A server spline's z jitters round the liquid: under the
+    // terrain (GetLiquidStatus reads NO_WATER below ground - 0.02) and through the 0.1 yd WATER_WALK band at the surface,
+    // and each such reading removed the liquid's spell and re-cast it on the next (Lava 372339 deals a tick per cast).
+    // The bot's own position is read again at its height clamped up to the terrain, and any contact keeps the liquid.
+    if (!curLiquid && _lastLiquid && IsPlayer() && IsInWorld())
+        if (WorldSession const* session = ToPlayer()->GetSession(); session && session->IsBotSession())
+        {
+            float const groundZ = GetMap()->GetGridHeight(GetPhaseShift(), GetPositionX(), GetPositionY());
+            float const queryZ = groundZ > INVALID_HEIGHT ? std::max(GetPositionZ(), groundZ) : GetPositionZ();
+            LiquidData data;
+            ZLiquidStatus const status = GetMap()->GetLiquidStatus(GetPhaseShift(), GetPositionX(), GetPositionY(), queryZ, {}, &data, GetCollisionHeight());
+            if ((status & MAP_LIQUID_STATUS_IN_CONTACT) && data.entry == _lastLiquid->ID)
+                curLiquid = _lastLiquid;
+        }
     if (curLiquid != _lastLiquid)
     {
         if (_lastLiquid && _lastLiquid->SpellID)
