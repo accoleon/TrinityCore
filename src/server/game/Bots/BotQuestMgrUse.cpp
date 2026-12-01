@@ -1497,11 +1497,83 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     // approach planner's pick of a Havenshire horse took over 30 s into the walk to Salanar).
     bool const questGossipWalking = state.QuestGossipRoute == state.Route && state.QuestGossipStep == state.Step
         && state.QuestGossipAttempt == state.EvAttemptId && !state.QuestGossipDone && state.QuestGossipEntry;
-    if ((questGossipWalking || ((!best || !bestBound) && !(legResolved && !hasLeg))) && ReenterQuestGossip(bot, state, questId))
+    // A vehicle carrying the row's spell in sight (ridden or not) shows the bot still holds what the quest gave it.
+    bool const carryVehicleSeen = carrySpell && std::any_of(creatures.begin(), creatures.end(), [&](Creature* creature)
+        {
+            return creature->IsAlive() && bot->CanSeeOrDetect(creature)
+                && std::find(std::begin(creature->m_spells), std::end(creature->m_spells), carrySpell) != std::end(creature->m_spells);
+        });
+    if ((questGossipWalking || ((!best || !bestBound) && !carryVehicleSeen && !(legResolved && !hasLeg))) && ReenterQuestGossip(bot, state, questId))
         return true;
+
+    // Item 1313: a vehicle to board: the passenger kill this step handed to the target layer is over.
+    if (best && !state.KillPassenger.IsEmpty())
+    {
+        state.KillPassenger.Clear();
+        state.KillPassengerVehicle.Clear();
+        state.LayerHints.Entries.clear();
+        state.LayerHints.PointTried = false;
+        state.LayerHints.HasPoint = false;
+    }
 
     if (!best)
     {
+        // Item 1313: a vehicle in reach that carries the row's spell but is ridden by a hostile passenger is no seat until
+        // that passenger dies (the Acherus Deathcharger 28782's Dark Rider of Acherus 28768 accessory: its script clears the
+        // vehicle's spellclick until it dies). The passenger is the step's kill target, handed to the target layer as a kill
+        // step's objectives are; the nearest such vehicle clear of the elites' reach first.
+        if (carrySpell)
+        {
+            Creature* riddenVehicle = nullptr;
+            Creature* rider = nullptr;
+            bool riderClear = false;
+            for (Creature* creature : creatures)
+            {
+                if (!creature->IsAlive() || !bot->CanSeeOrDetect(creature) || state.RideSkip.count(creature->GetGUID())
+                    || std::find(std::begin(creature->m_spells), std::end(creature->m_spells), carrySpell) == std::end(creature->m_spells))
+                    continue;
+                Vehicle const* const kit = creature->GetVehicleKit();
+                if (!kit)
+                    continue;
+                Creature* hostile = nullptr;
+                for (auto const& [seatId, seat] : kit->Seats)
+                    if (Creature* const passenger = seat.Passenger.Guid.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*creature, seat.Passenger.Guid))
+                        if (BotTargetMgr::IsFightable(bot, passenger, &state.LayerHints.EventActors))
+                        {
+                            hostile = passenger;
+                            break;
+                        }
+                if (!hostile)
+                    continue;
+                bool const isClear = elites.empty() || clearance(creature, nullptr) >= BOT_VEHICLE_CLEAR_YD;
+                if (!rider || (isClear && !riderClear)
+                    || (isClear == riderClear && bot->GetDistance(creature) < bot->GetDistance(riddenVehicle)))
+                {
+                    riddenVehicle = creature;
+                    rider = hostile;
+                    riderClear = isClear;
+                }
+            }
+            if (rider)
+            {
+                if (state.KillPassenger != rider->GetGUID() || state.KillPassengerStep != state.Step || state.KillPassengerRoute != state.Route)
+                {
+                    state.KillPassenger = rider->GetGUID();
+                    state.KillPassengerVehicle = riddenVehicle->GetGUID();
+                    state.KillPassengerStep = state.Step;
+                    state.KillPassengerRoute = state.Route;
+                    state.RideSpawnDone = true;     // the walk to a spawn has brought the bot to its ride
+                    InteractEv("ride", bot, state, riddenVehicle->GetEntry(), riddenVehicle->GetGUID(), questId, "kill_passenger")
+                        .UInt("carry_spell", carrySpell).UInt("passenger_entry", rider->GetEntry()).Str("passenger_guid", rider->GetGUID().ToString())
+                        .Real("bot_yd", bot->GetExactDist2d(riddenVehicle)).Bool("clear", riderClear).Real("search_yd", searchRange).Emit();
+                }
+                RefreshStepBudget(state, getMSTime());
+                if (HandObjectivesToLayer(bot, state, { rider->GetEntry() }, questId, 0))
+                    return true;
+                ApproachUnfoughtObjective(bot, state, rider);
+                return true;
+            }
+        }
         if (carrySpell && WalkToCarryVehicleSpawn(bot, state, questId, carrySpell, searchRange))
             return true;
         if (carrySpell && state.RideNoneStep != state.Step)
@@ -5711,6 +5783,41 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
             }
     }
 
+    // Item 1313: the walk to the quest's gossip NPC (ReenterQuestGossip) is the approach lane planner's, as a step's way in
+    // to its action point is: the 198 yd from the Havenshire stable leg to Salanar dragged Citizens of Havenshire and
+    // Scarlet Infantrymen (level 30) onto a level 9 bot. A ridden vehicle's passenger being killed is the step's hunt point
+    // (an objective-area fight, not an approach: the approach block pulls no objectives). The guide's own point and
+    // alternatives come back the tick after either ends.
+    if (step && state.QuestGossipRoute == state.Route && state.QuestGossipStep == state.Step && state.QuestGossipAttempt == state.EvAttemptId
+        && !state.QuestGossipDone && state.QuestGossipEntry)
+    {
+        Creature const* const npc = bot->FindNearestCreature(state.QuestGossipEntry, 40.0f);
+        hints.Approach = !bot->GetVehicleBase();
+        hints.HasPoint = true;
+        hints.X = npc ? npc->GetPositionX() : state.QuestGossipX;
+        hints.Y = npc ? npc->GetPositionY() : state.QuestGossipY;
+        hints.Z = npc ? npc->GetPositionZ() : state.QuestGossipZ;
+        hints.PointTried = false;
+        hints.ApproachTargets.clear();
+        hints.ApproachVehicle = false;
+        hints.ApproachTargetsMs = 0;
+        hints.HasExit = false;
+    }
+    else if (step && !state.KillPassenger.IsEmpty() && state.KillPassengerRoute == state.Route && state.KillPassengerStep == state.Step)
+    {
+        if (Creature const* const rider = ObjectAccessor::GetCreature(*bot, state.KillPassenger); rider && rider->IsAlive())
+        {
+            hints.Approach = false;
+            hints.ObjectiveLeg = true;
+            hints.HasPoint = true;
+            hints.X = rider->GetPositionX();
+            hints.Y = rider->GetPositionY();
+            hints.Z = rider->GetPositionZ();
+            hints.PointTried = false;
+            hints.ApproachTargetsMs = 0;
+        }
+    }
+
     // The heading the approach corridor looks along: where the bot is walking, else the hunt point.
     hints.HasHeading = state.HasMoveTarget || hints.HasPoint;
     hints.HeadingX = state.HasMoveTarget ? state.MoveX : hints.X;
@@ -5732,6 +5839,9 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     // used on loses the credit), and a bot an event holds at its point or an escort leads answers
     // its attackers only.
     hints.Protected.clear();
+    // Item 1313: the quest NPC the bot walks to for its gossip is the step's own.
+    if (step && state.QuestGossipRoute == state.Route && state.QuestGossipStep == state.Step && !state.QuestGossipDone && state.QuestGossipEntry)
+        hints.Protected.push_back(state.QuestGossipEntry);
     if (step && step->NpcId && (step->Action == BotGuideAction::Use || step->Action == BotGuideAction::Cast
         || step->Action == BotGuideAction::Click || step->Action == BotGuideAction::Talk
         || step->Action == BotGuideAction::Target))
