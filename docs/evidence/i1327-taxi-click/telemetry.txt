@@ -87,8 +87,6 @@ current    2  12-01 12:36:49.216  4880  Guide.interact.click   bot   86        {
 current    2  12-01 12:36:49.216  4881  Guide.step.done        bot   86        {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":110,"zygor_step":54,"ms":24635,"why":"taxi_landed"}
 current    2  12-01 12:36:49.468  4882  Guide.cursor.skipped   bot             {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","n":1,"now_at":112,"steps":274}
 
-## after the fix, Dkbridgei
-
 ## after the hold-line commit, Dkbridgei
 12-01 12:40:36.700  6919  Guide.step.open        bot  127        {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":104,"zygor_step":51,"action":"accept","quest_id":12706,"objective":-1,"npc_id":0,"npc_name":"Victory At Death's Breach!","gameobject_id":0,"item_id":0,"from_step":103,"step_map":609,"step_x":2371.510009765625,"step_y":-5701.27001953125}
 12-01 12:40:36.728  6920  Guide.quest.accepted   bot  127        {"step":104,"quest":12706,"quest_level":11,"from":"npc","entry":28377,"giver_guid":"Creature-0-1-609-0-28377-0000000105"}
