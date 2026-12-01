@@ -1493,7 +1493,11 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     // quest gave the bot may be gone - a relog drops the Realm of Shadows phase 52693 Salanar's accept cast, and with it
     // every Acherus Deathcharger 28782, leaving only the Havenshire horses in sight. The quest's own gossip option, when
     // one is offered for its state, is how a player gets it back.
-    if ((!best || !bestBound) && !(legResolved && !hasLeg) && ReenterQuestGossip(bot, state, questId))
+    // A walk to the quest's NPC already under way goes on although it takes the bot out of the leg's pick area (the
+    // approach planner's pick of a Havenshire horse took over 30 s into the walk to Salanar).
+    bool const questGossipWalking = state.QuestGossipRoute == state.Route && state.QuestGossipStep == state.Step
+        && state.QuestGossipAttempt == state.EvAttemptId && !state.QuestGossipDone && state.QuestGossipEntry;
+    if ((questGossipWalking || ((!best || !bestBound) && !(legResolved && !hasLeg))) && ReenterQuestGossip(bot, state, questId))
         return true;
 
     if (!best)
