@@ -1455,6 +1455,8 @@ class spell_dk_scourge_strike_lesser_ghoul : public SpellScript
     void HandleLesserGhoul()
     {
         Unit* caster = GetCaster();
+        TC_LOG_DEBUG("spells.dk", "Vampiric Strike: {} cast {}, 433899 {}, 434153 {}", caster->GetName(), GetSpellInfo()->Id,
+            caster->HasAura(433899) ? "present" : "absent", caster->HasAura(434153) ? "present" : "absent");
         Aura* lesserGhoul = caster->GetAura(SPELL_DK_LESSER_GHOUL_BUFF);
         if (!lesserGhoul)
             return;
