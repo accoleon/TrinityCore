@@ -1,0 +1,10 @@
+== Quesa
+11-30 19:59:55.306  6658  Guide.quest.spell_offer        bot                   {"result":"accepted","quest":91281,"spell":1271597}
+11-30 20:00:38.521  7291  Guide.quest.turned_in          bot        127        {"step":3,"quest":91281,"quest_level":80,"to":"npc","entry":241677,"xp":1450,"reward_item":0}
+== Quesh
+11-30 19:59:35.710  6090  Guide.quest.spell_offer           bot                   {"result":"accepted","quest":91281,"spell":1271597}
+11-30 19:59:57.239  6700  Guide.quest.turned_in             bot        121        {"step":10,"quest":91281,"quest_level":80,"to":"npc","entry":241677,"xp":1450,"reward_item":0}
+== Quesl
+== Quen
+11-30 20:04:33.327  9431  Guide.quest.accepted              bot        161        {"step":0,"quest":91281,"quest_level":80,"from":"npc","entry":241677,"giver_guid":"Creature-0-1-0-0-241677-00000010BF"}
+11-30 20:04:33.860  9444  Guide.quest.turned_in             bot        164        {"step":3,"quest":91281,"quest_level":80,"to":"npc","entry":241677,"xp":1450,"reward_item":0}
