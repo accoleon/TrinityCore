@@ -1648,8 +1648,10 @@ namespace BotHazard
         contact = GetLiquidContact(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         if (!contact.Contact || !contact.Harmful)
             return false;
-        // The liquid's spell on the bot is the core saying it hurts this bot now; with no SpellID, contact is the tick.
-        return !contact.SpellId || bot->HasAura(contact.SpellId);
+        // Contact is enough: a surface the bot's z sits on to within a hundredth flips the core's status between
+        // IN_WATER and WATER_WALK from one relocation to the next, and every flip back in re-casts the liquid's spell
+        // (Unit::UpdateLiquidStatusOnPositionChange), whose aura is gone on the WATER_WALK frames.
+        return true;
     }
 
     LiquidExit FindLiquidExit(Player* bot)

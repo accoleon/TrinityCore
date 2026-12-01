@@ -42,6 +42,9 @@
 #include <vector>
 
 ////////////////// PathGenerator //////////////////
+// Item 1324: the cost multiple a bot's search pays for a NAV_BOT_LIQUID_HAZARD poly when it may cross one.
+static constexpr float LIQUID_HAZARD_COST = 25.0f;
+
 PathGenerator::PathGenerator(WorldObject const* owner) :
     _polyLength(0), _type(PATHFIND_BLANK), _useStraightPath(false),
     _forceDestination(false), _pointPathLimit(MAX_POINT_PATH_LENGTH), _useRaycast(false),
@@ -247,7 +250,9 @@ float PathDoorFilter::getCost(float const* pa, float const* pb,
     dtPolyRef const curRef, dtMeshTile const* curTile, dtPoly const* curPoly,
     dtPolyRef const nextRef, dtMeshTile const* nextTile, dtPoly const* nextPoly) const
 {
-    float const cost = dtQueryFilter::getCost(pa, pb, prevRef, prevTile, prevPoly, curRef, curTile, curPoly, nextRef, nextTile, nextPoly);
+    float cost = dtQueryFilter::getCost(pa, pb, prevRef, prevTile, prevPoly, curRef, curTile, curPoly, nextRef, nextTile, nextPoly);
+    if (_liquidCost > 1.0f && curPoly && (curPoly->flags & NAV_BOT_LIQUID_HAZARD))
+        cost *= _liquidCost;
     if (!_map || !_phaseShift)
         return cost;
     // Detour's (y, z, x) order to world (x, y, z). A search step runs between portal midpoints, and a door standing on a
@@ -560,9 +565,24 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
     dtPolyRef endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
     // Item 1324: a bot's end (or start) with no poly left once the shallow-liquid polys are excluded (a target standing
     // in a lava pool) is searched with them, so the flag never turns a reachable target into no path.
+    // An end in the liquid first takes the nearest dry poly within LIQUID_END_REACH_YD (the path stops at the pool's edge,
+    // inside a talk or a melee reach of a target standing in it).
+    if (endPoly == INVALID_POLYREF && startPoly != INVALID_POLYREF && (_filter.getExcludeFlags() & NAV_BOT_LIQUID_HAZARD))
+    {
+        static constexpr float LIQUID_END_REACH_YD = 5.0f;
+        float const extents[VERTEX_SIZE] = { LIQUID_END_REACH_YD, 5.0f, LIQUID_END_REACH_YD };
+        float closest[VERTEX_SIZE];
+        dtPolyRef ref = INVALID_POLYREF;
+        if (dtStatusSucceed(_navMeshQuery->findNearestPoly(endPoint, extents, &_filter, &ref, closest)) && ref != INVALID_POLYREF)
+        {
+            endPoly = ref;
+            distToEndPoly = dtVdist(closest, endPoint);
+        }
+    }
     if ((startPoly == INVALID_POLYREF || endPoly == INVALID_POLYREF) && (_filter.getExcludeFlags() & NAV_BOT_LIQUID_HAZARD))
     {
         _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+        _filter.SetLiquidCost(LIQUID_HAZARD_COST);
         startPoly = GetPolyByLocation(startPoint, &distToStartPoly);
         endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
     }
@@ -1288,8 +1308,12 @@ void PathGenerator::UpdateFilter()
                 // Item 1324: a bot standing on a poly flagged NAV_BOT_LIQUID_HAZARD paths out over such polys (set again
                 // each search: the previous search's start or BuildPolyPath's fallback may have cleared it).
                 _filter.setExcludeFlags(_filter.getExcludeFlags() | NAV_BOT_LIQUID_HAZARD);
+                _filter.SetLiquidCost(1.0f);
                 if (StartsOnLiquidHazardPoly())
+                {
                     _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+                    _filter.SetLiquidCost(LIQUID_HAZARD_COST);
+                }
             }
 
         if (Creature const* _sourceCreature = _source->ToCreature())

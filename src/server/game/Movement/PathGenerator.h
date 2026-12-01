@@ -54,11 +54,16 @@ public:
     GameObject const* GetDoorMet() const { return _doorMet; }
     // Whether the search pays for closed doors (SetDoors was given a map).
     bool HasDoors() const { return _map != nullptr; }
+    // Item 1324: a search that may cross NAV_BOT_LIQUID_HAZARD polys (a bot starting on one, or an end with no other
+    // poly) pays this multiple of their cost, so it crosses as little of the liquid as it can (1: no extra cost).
+    void SetLiquidCost(float multiplier) { _liquidCost = multiplier; }
+    float GetLiquidCost() const { return _liquidCost; }
 
 private:
     Map const* _map = nullptr;
     PhaseShift const* _phaseShift = nullptr;
     mutable GameObject const* _doorMet = nullptr;
+    float _liquidCost = 1.0f;
 };
 
 // number_of_points * interval = max_path_len: 74 points * SMOOTH_PATH_STEP_SIZE (4y) = 296y, which
