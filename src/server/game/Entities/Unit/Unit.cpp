@@ -645,9 +645,12 @@ void Unit::UpdateSplinePosition()
     // the surface every frame (BotSteer::GroundSnapZ). The spline itself (its points, packets and end) is unchanged.
     // A Flying-flag spline on a bot that only has CAN_FLY (a flying-capable mount on the ground) is a ground walk:
     // MoveSplineInit sets the flag from CAN_FLY; an air leg has MOVEMENTFLAG_FLYING (!IsFlying below) and a taxi is IsInFlight.
+    // Item 1324: a bot wading in liquid it does not swim in (shallow lava, a stream) is snapped too. Unsnapped, the spline's
+    // z sits under the terrain, GetLiquidStatus reads NO_WATER there, the next update snaps it back into the liquid, and
+    // Unit::UpdateLiquidStatusOnPositionChange removes and re-casts the liquid's spell (Lava 372339) on every flip.
     else if (IsPlayer() && IsInWorld()
         && (!movespline->isFlying() || (HasUnitMovementFlag(MOVEMENTFLAG_CAN_FLY) && !IsInFlight())) && !movespline->isFalling() && !movespline->isParabolic()
-        && !IsFlying() && !IsFalling() && !IsInWater() && !HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING) && !GetVehicle()
+        && !IsFlying() && !IsFalling() && !IsUnderWater() && !HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING) && !GetVehicle()
         && !GetTransport())
     {
         if (WorldSession const* session = ToPlayer()->GetSession(); session && session->IsBotSession())
