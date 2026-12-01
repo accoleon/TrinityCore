@@ -1,0 +1,12 @@
+db "SELECT COUNT(*) FROM characters WHERE online=1" == 45
+db "SELECT COUNT(*) FROM characters WHERE map=2825" == 0
+db "SELECT COUNT(*) FROM group_member" == 0
+db "SELECT COUNT(*) FROM character_instance_lock" == 0
+db world "SELECT state FROM gameobject WHERE guid=11000011 AND id=531150" == 1
+db "SELECT source FROM bot_dungeon_guide WHERE instance_map=2825" == "native"
+db "SELECT COUNT(*) FROM bot_dungeon_guide WHERE instance_map=2825" == 1
+db "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=2825" == 2
+db "SELECT COUNT(*) FROM bot_dungeon_gate WHERE map_id=2825" == 6
+db "SELECT COUNT(*) FROM bot_hazard_spell_area WHERE trigger_spell_id IN (1242869, 1242976)" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (1242860, 1242869, 1242976, 1242887)" == 4
+db "SELECT COUNT(*) FROM characters WHERE online=1 AND level=90 AND name LIKE 'Co%'" == 45
