@@ -36,6 +36,7 @@
 #include "MoveSpline.h"
 #include "MoveSplineInit.h"
 #include "MovementDefines.h"
+#include "MovementGenerator.h"
 #include "PathGenerator.h"
 #include "Player.h"
 #include "StringFormat.h"
@@ -1390,6 +1391,15 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (!InFlightHeld.empty())
             InFlightHeld.erase(bot->GetGUID());
     }
+
+    // Item 1310: a spell-driven flight (a knockback's arc, a vehicle's seat or exit move: an EFFECT_MOTION_TYPE generator
+    // at MOTION_PRIORITY_HIGHEST) moves the bot as the client would; nothing is issued under it. A leg issued mid-air is
+    // queued behind the flight and runs when it ends: the Ultrasafe Personnel Launcher's 77393 arc passed 27 yd over the
+    // slope, the hover fall to (-5466, -646) was queued, and the bot fell back 360 yd to the launcher after landing.
+    if (MovementGenerator const* const top = bot->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+        top && top->Priority == MOTION_PRIORITY_HIGHEST && top->GetMovementGeneratorType() == EFFECT_MOTION_TYPE
+        && !top->HasFlag(MOVEMENTGENERATOR_FLAG_FINALIZED))
+        return false;
 
     // Item 931: a finished landing air leg clears FLYING before this call decides how to steer.
     NoteAirLanding(bot);
