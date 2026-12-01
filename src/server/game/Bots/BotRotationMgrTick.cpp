@@ -2522,12 +2522,9 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
 {
     HealPick pick;
 
+    // An ungrouped bot's candidate set is itself: the same band / projection / in-flight / range
+    // rules run over that one member, so a solo healer heals itself like a grouped one heals its party.
     Group* const group = bot->GetGroup();
-    if (!group)
-    {
-        pick.Reason = "it is not in a party";
-        return pick;
-    }
 
     float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
     // The rule's band: 100 means the rule asks for no band at all, which is how a
@@ -2539,11 +2536,10 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     float bestScore = -1.0f;
     float bestNowScore = -1.0f;
 
-    for (GroupReference const& reference : group->GetMembers())
+    auto const consider = [&](Player* const member)
     {
-        Player* const member = reference.GetSource();
         if (!member || member->GetMap() != bot->GetMap() || !member->IsAlive())
-            continue;
+            return;
 
         // Item 766: the member is banded and ranked on its projected health `Bot.Heal.PredictMs`
         // ahead (equal to the health now with the key at 0). The health now still bands and ranks
@@ -2554,7 +2550,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
         if (projectedPct >= band && !hurtNow)
         {
             healthy = true;
-            continue;
+            return;
         }
 
         // "A heal is already on them": a heal some other party member - the human
@@ -2565,13 +2561,13 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
         if (IsHealInFlightOn(bot, member))
         {
             inFlight = true;
-            continue;
+            return;
         }
 
         if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member))
         {
             outOfRange = true;
-            continue;
+            return;
         }
 
         // Roadmap item 207: the member with the highest urgency score wins, so a
@@ -2620,7 +2616,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
         if (projectedPct >= band)
         {
             healthy = true;
-            continue;
+            return;
         }
 
         ++pick.Candidates;
@@ -2634,12 +2630,20 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
             pick.TargetProjectedPct = projectedPct;
             bestScore = score;
         }
+    };
+
+    if (group)
+    {
+        for (GroupReference const& reference : group->GetMembers())
+            consider(reference.GetSource());
     }
+    else
+        consider(bot);
 
     if (!pick.Target)
-        pick.Reason = healthy ? "nobody in the party is below its band"
-            : inFlight ? "a heal is already in flight on every hurt member"
-            : outOfRange ? "every hurt member is out of range"
+        pick.Reason = healthy ? (group ? "nobody in the party is below its band" : "it is above its band")
+            : inFlight ? (group ? "a heal is already in flight on every hurt member" : "a heal is already in flight on it")
+            : outOfRange ? (group ? "every hurt member is out of range" : "it is out of line of sight")
             : "there is nobody else in the party on this map";
 
     return pick;
@@ -3581,7 +3585,9 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             // never read) is on - off means the operator who turned the healer off gets no heal
             // cast at all, not a healer that heals through a disabled switch. Roadmap item 207's
             // `Bot.Heal.OpenWorld` lifts only the instance term (default 0 keeps the old gate
-            // byte-for-byte), so a healer can be asked to heal the party outdoors as well.
+            // byte-for-byte), so a healer can be asked to heal the party outdoors as well. An
+            // ungrouped bot selects only itself, so neither the instance nor the OpenWorld term
+            // applies to it.
             //
             // Then the member itself: the one with the highest urgency score among those inside
             // the rule's band (roadmap item 207), skipping anyone not actually hurt or already the
@@ -3589,7 +3595,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             // `target_type = 3` rows reach the same selection), and the rule's own gates then apply
             // on top of the member it picked.
             bool const openWorld = sConfigMgr->GetBoolDefault("Bot.Heal.OpenWorld", false);
-            if ((!openWorld && (!bot->GetMap() || !bot->GetMap()->Instanceable())) || !IsPartyHealer(bot)
+            if ((bot->GetGroup() && !openWorld && (!bot->GetMap() || !bot->GetMap()->Instanceable())) || !IsPartyHealer(bot)
                 || !sConfigMgr->GetBoolDefault("Bot.Heal.Enabled", true))
                 return nullptr;
             return ResolvePartyHealTarget(bot, healBandPct).Target;
