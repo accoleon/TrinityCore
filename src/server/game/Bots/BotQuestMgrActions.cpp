@@ -4665,6 +4665,20 @@ bool BotQuestMgr::RideTaxiClick(Player* bot, State& state, BotGuideStep const& s
         return true;
     }
 
+    // Item 1330: the bot is already on the flight's destination side (on Acherus, away from the arrival row's point).
+    {
+        float toNode = 0.0f, toClick = 0.0f;
+        if (TaxiClickDestinationSide(bot, *state.Route, state.Step, toNode, toClick))
+        {
+            InteractEv("click", bot, state, step.NpcId, ObjectGuid::Empty, state.CurrentQuest, "taxi_destination_side").UInt("spell", taxiSpell)
+                .Real("to_node", toNode).Real("to_click", toClick).Emit();
+            DiagStep(bot, state, "taxi click row: bot on the destination side", Trinity::StringFormat("to_node {:.1f} to_click {:.1f}", toNode, toClick));
+            state.EvDoneWhy = "taxi_destination_side";
+            Advance(bot, state);
+            return true;
+        }
+    }
+
     // The bot already stands where the flight lands (the arrival row after it, `Fly Up to Archerus |goto ... < 10 |noway`):
     // a resumed or re-staged row does not fly again.
     for (uint32 i = state.Step + 1; i < state.Route->Steps.size() && state.Route->Steps[i].Order == step.Order; ++i)

@@ -142,6 +142,46 @@ namespace BotQuestDetail
         return bot->GetExactDist2d(x, y) <= radius && BotTravelMgr::OnTargetFloor(bot, x, y, z);
     }
 
+    /// Item 1330: is the bot already on the destination side of a taxi-click row (a quest-less, gossip-less `talk` row whose
+    /// order accepts or turns in nothing, at a creature whose npc_spellclick spell sends a taxi: Scourge Gryphon 29501's
+    /// 54575, TaxiPath 1054 up to Acherus)? True when the bot is on the path's destination node's map and nearer in 3D to
+    /// the node than to the row's own point. \a toNode and \a toClick receive both distances.
+    bool TaxiClickDestinationSide(Player* bot, BotGuideRoute const& route, uint32 index, float& toNode, float& toClick)
+    {
+        if (!bot || index >= route.Steps.size())
+            return false;
+        BotGuideStep const& step = route.Steps[index];
+        if (step.Action != BotGuideAction::Talk || !step.NpcId || step.QuestId || step.GossipOptionId || !step.GossipOptionText.empty())
+            return false;
+        for (uint32 i = index; i > 0 && route.Steps[i - 1].Order == step.Order; --i)
+            if (route.Steps[i - 1].Action == BotGuideAction::Accept || route.Steps[i - 1].Action == BotGuideAction::TurnIn)
+                return false;
+        for (uint32 i = index + 1; i < route.Steps.size() && route.Steps[i].Order == step.Order; ++i)
+            if (route.Steps[i].Action == BotGuideAction::Accept || route.Steps[i].Action == BotGuideAction::TurnIn)
+                return false;
+        TaxiNodesEntry const* node = nullptr;
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId))
+        {
+            SpellInfo const* spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE);
+            if (!spell)
+                continue;
+            for (SpellEffectInfo const& effect : spell->GetEffects())
+                if (effect.IsEffect(SPELL_EFFECT_SEND_TAXI))
+                    if (TaxiPathEntry const* path = sTaxiPathStore.LookupEntry(uint32(effect.MiscValue)))
+                        node = sTaxiNodesStore.LookupEntry(path->ToTaxiNode);
+            if (node)
+                break;
+        }
+        if (!node || node->ContinentID != bot->GetMapId())
+            return false;
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+            return false;
+        toNode = bot->GetExactDist(node->Pos.X, node->Pos.Y, node->Pos.Z);
+        toClick = bot->GetExactDist(x, y, z);
+        return toNode < toClick;
+    }
+
     /// Item 1087: the quest-less coordinate row of the same guide step that walks to completable arrival row \a index
     /// (the `|n` teleport pad before the `|noway` landing), else null.
     BotGuideStep const* WalkRowBefore(BotGuideRoute const& route, uint32 index)
@@ -4426,6 +4466,24 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     // watchdog judged the held walk stuck and the island recovery ported the bot to the graveyard, out of the vision.
     if (bot->GetVehicle())
         return;
+
+    // Item 1330: a bot already on a taxi-click row's destination side (on Acherus, the gryphon below at Death's Breach)
+    // plans no trip down to the creature; the row's action advances it.
+    if (state.Route)
+    {
+        float toNode = 0.0f, toClick = 0.0f;
+        if (TaxiClickDestinationSide(bot, *state.Route, state.Step, toNode, toClick))
+        {
+            if (state.TravelCheckStep != state.Step)
+            {
+                state.TravelCheckStep = state.Step;
+                state.TravelCheckMs = getMSTime();
+                DiagStep(bot, state, "taxi click row: bot on the destination side, no trip",
+                    Trinity::StringFormat("to_node {:.1f} to_click {:.1f}", toNode, toClick));
+            }
+            return;
+        }
+    }
 
     // Item 1087: a `|noway` completable arrival row that its step's walk row reaches (the Heart of Acherus pad's landing)
     // plans no trip: the hop's destination (ResolveTravelTarget: the next step's point) is not where the pad lands it.
