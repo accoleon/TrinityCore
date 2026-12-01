@@ -264,6 +264,27 @@ public:
 
     bool Execute(uint64 /*time*/, uint32 /*diff*/) override
     {
+        if (!_index)
+        {
+            if (sLog->ShouldLog("spells.dk", LOG_LEVEL_DEBUG))
+            {
+                std::list<TempSummon*> ghouls;
+                _caster->GetAllMinionsByEntry(ghouls, NPC_DK_LESSER_GHOUL);
+                uint32 attacking = 0;
+                std::string victims;
+                for (TempSummon* ghoul : ghouls)
+                    if (Unit* target = ghoul->GetVictim())
+                    {
+                        ++attacking;
+                        if (victims.find(target->GetName()) == std::string::npos)
+                            victims += target->GetName() + ";";
+                    }
+                TC_LOG_DEBUG("spells.dk", "Army of the Dead: {} {} creature {} out, {} attacking: {}", _caster->GetName(), ghouls.size(),
+                    uint32(NPC_DK_LESSER_GHOUL), attacking, victims);
+            }
+            return true;
+        }
+
         SpellCastResult result = _caster->CastSpell(_caster, 1294026, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         if (sLog->ShouldLog("spells.dk", LOG_LEVEL_DEBUG))
         {
@@ -302,6 +323,8 @@ class spell_dk_army_of_the_dead : public SpellScript
         int32 count = GetEffectInfo(EFFECT_0).CalcValue(caster);
         for (int32 i = 1; i <= count; ++i)
             caster->m_Events.AddEventAtOffset(new DKArmyGhoulEvent(caster, i, count), std::chrono::milliseconds(500 * (i - 1)));
+        // Index 0: one report line 3 s after the last summon, of the ghouls that attack
+        caster->m_Events.AddEventAtOffset(new DKArmyGhoulEvent(caster, 0, count), std::chrono::milliseconds(500 * count + 3000));
     }
 
     void HandleForbiddenKnowledge()
