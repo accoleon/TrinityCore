@@ -1,0 +1,4 @@
+id-less click rows by nearest spawn: resolved=212, unresolved=2111
+id-less click rows by spellclick creature: spellclick_creature=14, selectable_object=463, unselectable_object=4
+click lines: 8069 steps (by id 6255, by display id 104, by name 1065, unchecked 0, id-less by quest objective 645), 1045 stale id(s) and 8516 line(s) without one (kept as objective steps, or dropped when they carried nothing else), 1396 chest click(s) left unbound as their block's collect source
+item 1089: 692 `|outvehicle` row(s) (out_vehicle), 376 clicknpc row(s) on a vehicle creature (in_vehicle), 2370 id-less click line(s) left unresolved (several objects carry the name), 1692 left unresolved (the one object of that name is unspawned and no objective names it)
