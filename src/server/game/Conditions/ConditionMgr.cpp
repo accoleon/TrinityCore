@@ -1244,6 +1244,17 @@ bool ConditionMgr::IsMapMeetingNotGroupedConditions(ConditionSourceType sourceTy
     return IsObjectMeetingNotGroupedConditions(sourceType, entry, conditionSource);
 }
 
+ConditionContainer const* ConditionMgr::GetConditionsForNotGroupedEntry(ConditionSourceType sourceType, uint32 entry) const
+{
+    if (sourceType > CONDITION_SOURCE_TYPE_NONE && sourceType < CONDITION_SOURCE_TYPE_MAX)
+    {
+        auto i = ConditionStore[sourceType].find({ 0, int32(entry), 0 });
+        if (i != ConditionStore[sourceType].end())
+            return i->second.get();
+    }
+    return nullptr;
+}
+
 bool ConditionMgr::HasConditionsForNotGroupedEntry(ConditionSourceType sourceType, uint32 entry) const
 {
     if (sourceType > CONDITION_SOURCE_TYPE_NONE && sourceType < CONDITION_SOURCE_TYPE_MAX)
