@@ -1292,9 +1292,9 @@ uint32 BotDungeonMgr::CountFightableAttackers(Player* bot, float maxDistanceYard
     // the very predicate the pull density gate's `Engaged` uses (three members
     // hitting one mob is one attacker, not three). `IsFightableHostile` stays
     // file-local; this is the reference's `fightable_attackers_count()` exposed
-    // for the stuck watchdog. `maxDistanceYards <= 0` counts every attacker (the
+    // for the group stuck watchdog. `maxDistanceYards <= 0` counts every attacker (the
     // false-combat test's unbounded meaning); a positive bound keeps only the
-    // attackers the party can actually reach (the stuck watchdog's gate's "within reach").
+    // attackers the party can actually reach (the group stuck watchdog's "within reach" gate).
     uint32 count = 0;
     std::set<ObjectGuid> seen;
     for (Unit* attacker : bot->getAttackers())
