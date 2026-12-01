@@ -1,0 +1,10 @@
+# Quest 25839 "The Ultrasafe Personnel Launcher": world data and the bots' launch, landing and turn-in (run with --since-boot)
+db world "SELECT npcflag & 16777216 FROM creature_template WHERE entry=41398" == 16777216
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=41398 AND spell_id=77424 AND cast_flags=1" == 1
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=41327" == 0
+db world "SELECT npcflag & 16777216 FROM creature_template WHERE entry=41327" == 0
+db world "SELECT COUNT(*) FROM smart_scripts WHERE (entryorguid=41398 AND source_type=0) OR (entryorguid=4139800 AND source_type=9)" == 4
+log DBErrors.log "Entry (41398|41327|4139800) " == 0
+log Bots.log "Bot '(Agdem|Tinkbolt)' knockback spell 77393 .* to \(-5674\.75, -933\.03, 401\.92\) .*landing ballistic" >= 2
+log Bots.log "Bot '(Agdem|Tinkbolt)' knockback_landed landing at \(-56[67][0-9]\.[0-9]+, -92[0-9]\.[0-9]+, 40[34]\.[0-9]+\) floor 40[34]" >= 2
+log Bots.log "vehicle_not_seated" == 0
