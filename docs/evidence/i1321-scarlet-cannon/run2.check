@@ -1,0 +1,8 @@
+# item 1321 run 2 - run after `observe slice-i1321 console saveall`
+# Mine Car summon properties take the ride spell (the car is boarded)
+db world "SELECT EffectValueType FROM summon_properties_addon WHERE SummonPropertiesId=493" == 4
+# the Scarlet Miner runs, so the car that follows it runs too
+db world "SELECT action_param1 FROM smart_scripts WHERE entryorguid=28841 AND source_type=0 AND id=0 AND action_type=59" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_01_03_world_scarlet_miner_runs_with_its_mine_car.sql' AND state='RELEASED'" == 1
+# Vpdkrung/Vpdkrunh/Vpdkruni (guid 92-94): 12701 is complete in the log or rewarded
+db "SELECT (SELECT COUNT(*) FROM character_queststatus WHERE guid IN (92,93,94) AND quest=12701 AND status=1)+(SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (92,93,94) AND quest=12701)" >= 1
