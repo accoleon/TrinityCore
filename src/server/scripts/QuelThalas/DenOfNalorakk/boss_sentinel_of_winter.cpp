@@ -285,7 +285,7 @@ private:
 };
 
 // 244759 - Fractured Shivercore: casts Winter's Shroud until killed, leaves a Snowdrift
-struct npc_sentinel_fractured_shivercore : public ScriptedAI
+struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCastTimeline
 {
     npc_sentinel_fractured_shivercore(Creature* creature) : ScriptedAI(creature) { SetCombatMovement(false); }
 
@@ -298,16 +298,34 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI
 
     void JustEngagedWith(Unit* /*who*/) override
     {
+        _nextShroudMs = GameTime::GetGameTimeMS() + 1000;
         _scheduler.Schedule(1s, [this](TaskContext task)
         {
-            DoCastAOE(SPELL_WINTERS_SHROUD);
+            SpellCastResult const result = DoCastAOE(SPELL_WINTERS_SHROUD);
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Fractured Shivercore {}: Winter's Shroud {} result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_WINTERS_SHROUD), uint32(result));
+            _nextShroudMs = GameTime::GetGameTimeMS() + 8000;
             task.Repeat(8s);
         });
+    }
+
+    // Item 1220: the next Winter's Shroud, for the bot healer's predictor (the cast time is tracked where the
+    // private TaskScheduler repeats it).
+    void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
+    {
+        if (!_nextShroudMs)
+            return;
+        uint32 const now = GameTime::GetGameTimeMS();
+        UpcomingCast cast;
+        cast.SpellId = SPELL_WINTERS_SHROUD;
+        cast.Due = Milliseconds(_nextShroudMs > now ? _nextShroudMs - now : 0);
+        cast.Kind = Target::Aoe;
+        out.push_back(cast);
     }
 
     void JustDied(Unit* /*killer*/) override
     {
         _scheduler.CancelAll();
+        _nextShroudMs = 0;
         // The boss is the caster, so the Snowdrift outlives this corpse.
         if (Unit* summoner = ObjectAccessor::GetUnit(*me, _summonerGuid))
             summoner->CastSpell(me->GetPosition(), SPELL_SNOWDRIFT, TRIGGERED_FULL_MASK);
@@ -324,6 +342,7 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI
 private:
     TaskScheduler _scheduler;
     ObjectGuid _summonerGuid;
+    uint32 _nextShroudMs = 0;
 };
 
 // 1235548 - Glacial Torment

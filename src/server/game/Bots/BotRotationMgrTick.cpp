@@ -767,6 +767,70 @@ namespace
         return std::max(0.0f, total);
     }
 
+    /// The damaging/silence filter and the PredictedCast of one boss cast, shared by the `bot_boss_event_cast`
+    /// rows and the script's own timeline. Harmful and damaging: a hit-damage effect or a periodic damage aura (a
+    /// ground area such as Rain of Fire included) on a spell that is not positive. Buffs (positive spells) and pure
+    /// auras are skipped. A learned per-cast damage on a player is damaging whatever SpellInfo's positivity says: a
+    /// dummy with no target (Echoing Maul 1242860) reads as positive, and its script casts the damage spell credited
+    /// to it. \a target is a PredictTarget (-2: none, no prediction); \a creditSpellId is the spell the learned
+    /// damage is keyed by.
+    void AppendBossCast(Creature* creature, SpellInfo const* info, uint32 creditSpellId, int32 target, uint32 eventId,
+        char const* source, uint32 startMs, uint32 horizonMs, std::vector<PredictedCast>& out)
+    {
+        bool damages = false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            damages = damages || IsHitDamageEffect(effect)
+                || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE
+                    || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH));
+        if (!(LearnedCastTotal(creature, creditSpellId) > 0.0f || (damages && !info->IsPositive())))
+            return;
+        if (creature->IsSilenced(info->GetSchoolMask()) && info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE)
+            return;
+        if (target == -2)
+            return;
+
+        PredictedCast cast;
+        cast.EventId = eventId;
+        cast.Target = target;
+        cast.Info = info;
+        cast.Source = source;
+        cast.DueMs = startMs;
+        cast.LandMs = cast.DueMs + info->CalcCastTime();
+        if (cast.LandMs > horizonMs)
+            return;
+        out.push_back(cast);
+    }
+
+    /// Item 1220: the casts a script AI declares through ScriptedCastTimeline (an energy-gated rotation, a
+    /// private TaskScheduler): each one's due time is relative to now. They run one at a time like the events of
+    /// CollectBossEventCasts (a cast with a cast time holds the next); \a freeAtMs is the end of the casts before.
+    void CollectScriptTimelineCasts(Creature* creature, ScriptedCastTimeline const& timeline, uint32 busyMs, uint32 horizonMs,
+        std::vector<PredictedCast>& out)
+    {
+        std::vector<ScriptedCastTimeline::UpcomingCast> upcoming;
+        timeline.GetUpcomingCasts(upcoming);
+        std::sort(upcoming.begin(), upcoming.end(), [](auto const& a, auto const& b) { return a.Due < b.Due; });
+        uint32 freeAtMs = busyMs;
+        for (ScriptedCastTimeline::UpcomingCast const& next : upcoming)
+        {
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(next.SpellId, creature->GetMap()->GetDifficultyID());
+            if (!info)
+                continue;
+            uint32 const startMs = std::max<uint32>(uint32(next.Due.count()), freeAtMs);
+            freeAtMs = std::max<uint32>(freeAtMs, startMs + info->CalcCastTime());
+            int32 target = -2;
+            switch (next.Kind)
+            {
+                case ScriptedCastTimeline::Target::Victim: target = PT_VICTIM; break;
+                case ScriptedCastTimeline::Target::Random: target = PT_RANDOM; break;
+                case ScriptedCastTimeline::Target::Aoe:
+                case ScriptedCastTimeline::Target::Self: target = PT_AREA; break;
+            }
+            AppendBossCast(creature, info, next.CreditSpellId ? next.CreditSpellId : next.SpellId, target, 0,
+                "script_timeline", startMs, horizonMs, out);
+        }
+    }
+
     /// Item 1028: the casts a BossAI/WorldBossAI script's EventMap will start within \a horizonMs: each
     /// pending phase-active event of the creature's ScriptName with rows in `bot_boss_event_cast`, one
     /// prediction per cast call (the table's `site`). The alternative spells of one call (a member variable
@@ -819,35 +883,8 @@ namespace
                 if (!info)
                     continue;
                 freeAtMs = std::max<uint32>(freeAtMs, startMs + info->CalcCastTime());
-                // Harmful and damaging: a hit-damage effect or a periodic damage aura (a ground area such as Rain
-                // of Fire included) on a spell that is not positive. Buffs (positive spells) and pure auras are
-                // skipped. A learned per-cast damage on a player is damaging whatever SpellInfo's positivity says:
-                // a dummy with no target (Echoing Maul 1242860) reads as positive, and its script casts the damage
-                // spell credited to it.
-                bool damages = false;
-                for (SpellEffectInfo const& effect : info->GetEffects())
-                    damages = damages || IsHitDamageEffect(effect)
-                        || (effect.IsAura() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE
-                            || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE_PERCENT || effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH));
-                if (!(LearnedCastTotal(creature, boss.SpellId) > 0.0f || (damages && !info->IsPositive())))
-                    continue;
-                if (creature->IsSilenced(info->GetSchoolMask()) && info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE)
-                    continue;
-
-                int32 const target = BossCastTarget(creature, boss.SpellId, boss.Target);
-                if (target == -2)
-                    continue;
-
-                PredictedCast cast;
-                cast.EventId = pending.Id;
-                cast.Target = target;
-                cast.Info = info;
-                cast.Source = "boss_event";
-                cast.DueMs = startMs;
-                cast.LandMs = cast.DueMs + info->CalcCastTime();
-                if (cast.LandMs > horizonMs)
-                    continue;
-                out.push_back(cast);
+                AppendBossCast(creature, info, boss.SpellId, BossCastTarget(creature, boss.SpellId, boss.Target), pending.Id,
+                    "boss_event", startMs, horizonMs, out);
             }
         }
     }
@@ -874,6 +911,13 @@ namespace
                     busyMs = std::max<uint32>(busyMs, uint32(std::max<int32>(0, current->GetTimer())));
 
         CreatureAI* const creatureAI = creature->AI();
+        // Item 1220: a script that declares its upcoming casts (ScriptedCastTimeline), beside the boss_event rows.
+        bool scripted = false;
+        if (ScriptedCastTimeline const* const timeline = dynamic_cast<ScriptedCastTimeline const*>(creatureAI))
+        {
+            CollectScriptTimelineCasts(creature, *timeline, busyMs, horizonMs, out);
+            scripted = true;
+        }
         if (BossAI* const boss = dynamic_cast<BossAI*>(creatureAI))
         {
             CollectBossEventCasts(creature, boss->GetBossEvents(), busyMs, horizonMs, out);
@@ -884,6 +928,8 @@ namespace
             CollectBossEventCasts(creature, boss->GetBossEvents(), busyMs, horizonMs, out);
             return;
         }
+        if (scripted)
+            return;
         SmartAI* const ai = dynamic_cast<SmartAI*>(creatureAI);
         if (!ai)
             return;

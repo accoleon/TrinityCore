@@ -297,7 +297,7 @@ private:
 };
 
 // 246404 - Nalorakk
-struct boss_nalorakk_loa_of_war : public BossAI
+struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
 {
     boss_nalorakk_loa_of_war(Creature* creature) : BossAI(creature, DATA_NALORAKK) { }
 
@@ -464,6 +464,48 @@ struct boss_nalorakk_loa_of_war : public BossAI
         }
         else if (energy >= MAX_ENERGY)
             StartFury();
+    }
+
+    // Item 1220: the energy-gated casts still to come this cycle, for the bot healer's predictor. A cast of the
+    // step at its mark runs at the first EVENT_ENERGY tick that brings the energy to the mark (EnergyTick adds 1
+    // before it tests), one step per tick; nothing while Fury channels (no tick refills the bar) and Fury itself
+    // is not listed (a self aura, no damage).
+    void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
+    {
+        if (_furyActive || _defeated)
+            return;
+        Milliseconds tickIn = 0ms;
+        bool found = false;
+        for (EventMap::PendingEvent const& pending : events.GetPendingEvents())
+            if (pending.Id == EVENT_ENERGY)
+            {
+                tickIn = pending.Due;
+                found = true;
+                break;
+            }
+        if (!found)
+            return;
+        struct Step { uint32 Cycle; int32 Mark; uint32 Spell; Target Kind; };
+        static constexpr std::array<Step, 3> steps = {{
+            { 0, ENERGY_MAUL_1, SPELL_ECHOING_MAUL, Target::Victim },
+            { 1, ENERGY_ROAR, SPELL_FORCEFUL_ROAR, Target::Self },
+            { 2, ENERGY_MAUL_2, SPELL_ECHOING_MAUL, Target::Victim }
+        }};
+        int32 const energy = me->GetPower(POWER_ENERGY);
+        Milliseconds previous = -ENERGY_TICK;
+        for (Step const& step : steps)
+        {
+            if (step.Cycle < uint32(_cycleStep))
+                continue;
+            Milliseconds due = tickIn + ENERGY_TICK * std::max<int32>(0, step.Mark - energy - 1);
+            due = std::max(due, previous + ENERGY_TICK);
+            previous = due;
+            UpcomingCast cast;
+            cast.SpellId = step.Spell;
+            cast.Due = due;
+            cast.Kind = step.Kind;
+            out.push_back(cast);
+        }
     }
 
     Creature* GetZuljarra() const
