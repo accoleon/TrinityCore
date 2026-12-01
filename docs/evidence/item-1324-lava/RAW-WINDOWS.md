@@ -17,3 +17,12 @@ Tick-rate check at 28b81e0f64 (the !IsUnderWater snap gate), same archive direct
 |---|---|---|
 | diag-liquid-recast-rerun.log | f08a2e429fb708fa2209f2619a316b8d | Bots.log: Keelor's step-out and the temporary `DIAG liquid` probe (re-applied uncommitted, with depth_level, then reverted) |
 | tick-check-events.txt | c6b3780af217b1bc31e647a38672c286 | Keelor's events 27960-27978 (first staging, no probe) and 28572-28589 (probe run) |
+
+Tick-rate check at f0d2bce045 and the flight passes at dbdf9c6c7e / 0ac8c36822, same archive directory:
+
+| file | md5 | what |
+|---|---|---|
+| diag-liquid-f0d2bce045.log | 5fe58e84bd0a1e3390abf397de5d708a | Bots.log: Keelor's two staged lava entries with the `DIAG liquid` probe (uncommitted, reverted) |
+| tick-check-f0d2bce045-events.txt | 753d4db9b0481ca1dbe741058656d509 | Keelor's events 30141-30231 (ticks, z jumps, step-out) |
+| bots-events-flight.sqlite | 86d7a876ccda57c9c44cdd97d7c9a31c | the slice's event log after the flight passes (events 31796-41700) |
+| flight-passes-timeline.txt | baefc8be19131e053aba018c549028be | the three bots' step, flight, walk_blocked, hazard, Lava 372339 and death rows from event 31796 |
