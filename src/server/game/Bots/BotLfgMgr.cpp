@@ -2887,19 +2887,20 @@ void BotLfgMgr::RefillShortDungeonRuns(uint32 dungeonId, uint32 groupSize, uint3
         std::vector<ObjectGuid> bots;
         bool allBots = true;
         uint32 tanks = 0, healers = 0, damage = 0;
-        if (Player* leader = ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID()))
-            bots.push_back(leader->GetGUID());
-        for (GroupReference const& reference : group->GetMembers())
+        // The member slots, not the online references: a member without a session (an offline real player) is
+        // in the slots only, and a party holding one is not an all-bot run.
+        if (sBotMgr->IsBotLoggedIn(group->GetLeaderGUID()))
+            bots.push_back(group->GetLeaderGUID());
+        for (Group::MemberSlot const& slot : group->GetMemberSlots())
         {
-            Player* m = reference.GetSource();
-            if (!m || !sBotMgr->IsBotLoggedIn(m->GetGUID()))
+            if (!sBotMgr->IsBotLoggedIn(slot.guid))
             {
                 allBots = false;
                 break;
             }
-            if (bots.empty() || bots.front() != m->GetGUID())
-                bots.push_back(m->GetGUID());
-            CountDeclaredRole(GetRole(m->GetGUID()), tanks, healers, damage);
+            if (bots.empty() || bots.front() != slot.guid)
+                bots.push_back(slot.guid);
+            CountDeclaredRole(GetRole(slot.guid), tanks, healers, damage);
         }
         if (!allBots || bots.empty())
             continue;
