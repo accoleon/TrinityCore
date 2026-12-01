@@ -84,6 +84,7 @@ namespace BotQuestDetail
     bool IsCoordinateOnlyObjective(BotGuideStep const& step);
     bool IsCompletableArrivalRow(BotGuideStep const& step);
     bool AtArrivalRowPoint(Player* bot, BotGuideStep const& step);
+    bool TaxiClickDestinationSide(Player* bot, BotGuideRoute const& route, uint32 index, float& toNode, float& toClick);
     BotGuideStep const* WalkRowBefore(BotGuideRoute const& route, uint32 index);
     bool OnStepMap(Player const* bot, uint32 mapId);
     uint32 StepTargetMap(BotGuideRoute const* route, uint32 step);
