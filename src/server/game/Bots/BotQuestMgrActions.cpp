@@ -4614,6 +4614,23 @@ bool BotQuestMgr::RideTaxiClick(Player* bot, State& state, BotGuideStep const& s
 {
     if (!bot || !step.NpcId || !state.Route || state.Step >= state.Route->Steps.size())
         return false;
+    // Only Zygor's `clicknpc` shape: a quest-less, gossip-less talk row. A talk row bound to a quest (a TALKTO credit) or
+    // one whose order also accepts or turns in at the creature is an interaction with it, not a ride.
+    if (step.QuestId || step.GossipOptionId || !step.GossipOptionText.empty())
+        return false;
+    {
+        std::vector<BotGuideStep> const& rows = state.Route->Steps;
+        auto interactsAtNpc = [&](BotGuideStep const& row)
+        {
+            return row.Action == BotGuideAction::Accept || row.Action == BotGuideAction::TurnIn;
+        };
+        for (uint32 i = state.Step; i > 0 && rows[i - 1].Order == step.Order; --i)
+            if (interactsAtNpc(rows[i - 1]))
+                return false;
+        for (uint32 i = state.Step + 1; i < rows.size() && rows[i].Order == step.Order; ++i)
+            if (interactsAtNpc(rows[i]))
+                return false;
+    }
 
     // The creature's spell click that sends a taxi, whatever conditions it carries (npc_spellclick_spells: 29501's 54575,
     // TaxiPath 1054 from Death's Breach up to Acherus; 29488's 54568, TaxiPath 1053 down).
