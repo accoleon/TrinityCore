@@ -259,6 +259,8 @@ static uint32 const ArmyTransforms[]
 // One Lesser Ghoul 1294026 of the Army of the Dead 42650 cast, queued on the caster's own event queue
 class DKArmyGhoulEvent : public BasicEvent
 {
+    static constexpr uint32 SPELL_LESSER_GHOUL = 1294026;
+
 public:
     DKArmyGhoulEvent(Unit* caster, uint32 index, uint32 total) : _caster(caster), _index(index), _total(total) { }
 
@@ -285,15 +287,33 @@ public:
             return true;
         }
 
-        SpellCastResult result = _caster->CastSpell(_caster, 1294026, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-        if (sLog->ShouldLog("spells.dk", LOG_LEVEL_DEBUG))
-        {
-            std::list<TempSummon*> ghouls;
-            _caster->GetAllMinionsByEntry(ghouls, NPC_DK_LESSER_GHOUL);
-            Unit* victim = _caster->GetVictim();
-            TC_LOG_DEBUG("spells.dk", "Army of the Dead: {} summoned {}/{} 1294026 result {}, {} creature {} out, victim {}", _caster->GetName(),
-                _index, _total, uint32(result), ghouls.size(), uint32(NPC_DK_LESSER_GHOUL), victim ? victim->GetName() : "none");
-        }
+        if (!_caster->IsAlive())
+            return true;
+
+        SpellCastResult result = _caster->CastSpell(_caster, SPELL_LESSER_GHOUL, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+
+        // The ghoul is a defensive guardian: PetAI gives it a target only when the owner next deals damage (PetAI::OwnerAttacked),
+        // so every idle ghoul is sent at the caster's victim, or at its selected hostile target when it is not swinging.
+        Unit* victim = _caster->GetVictim();
+        if (!victim)
+            if (Player* player = _caster->ToPlayer())
+                if (Unit* selected = player->GetSelectedUnit())
+                    if (selected->IsAlive() && _caster->IsValidAttackTarget(selected))
+                        victim = selected;
+
+        std::list<TempSummon*> ghouls;
+        _caster->GetAllMinionsByEntry(ghouls, NPC_DK_LESSER_GHOUL);
+        uint32 sent = 0;
+        if (victim)
+            for (TempSummon* ghoul : ghouls)
+                if (ghoul->IsAlive() && !ghoul->GetVictim() && ghoul->IsAIEnabled())
+                {
+                    ghoul->AI()->AttackStart(victim);
+                    ++sent;
+                }
+
+        TC_LOG_DEBUG("spells.dk", "Army of the Dead: {} summoned {}/{} {} result {}, {} creature {} out, victim {}, {} sent", _caster->GetName(),
+            _index, _total, SPELL_LESSER_GHOUL, uint32(result), ghouls.size(), uint32(NPC_DK_LESSER_GHOUL), victim ? victim->GetName() : "none", sent);
         return true;
     }
 
