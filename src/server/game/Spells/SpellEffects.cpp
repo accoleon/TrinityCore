@@ -4988,6 +4988,9 @@ void Spell::EffectQuestStart()
         {
             player->AddQuestAndCheckCompletion(quest, player);
             player->PlayerTalkClass->SendQuestGiverQuestDetails(quest, player->GetGUID(), true, true);
+            if (player->GetSession()->IsBotSession())
+                BotEvent("Guide", "quest", "spell_offer").Bot(player).Str("result", "accepted").UInt("quest", quest->GetQuestId())
+                    .UInt("spell", m_spellInfo->Id).Emit();
         }
         else if (player->GetSession()->IsBotSession())
         {
