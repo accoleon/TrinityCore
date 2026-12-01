@@ -20,6 +20,7 @@
 #include "Hash.h"
 #include "Log.h"
 #include "MMapDefines.h"
+#include "DetourCommon.h"
 #include "MapUtils.h"
 #include "Memory.h"
 #include <algorithm>
@@ -208,7 +209,7 @@ namespace MMAP
         return uint32(x << 16 | y);
     }
 
-    LoadResult MMapManager::loadMap(std::string_view basePath, uint32 mapId, uint32 instanceId, int32 x, int32 y)
+    LoadResult MMapManager::loadMap(std::string_view basePath, uint32 mapId, uint32 instanceId, int32 x, int32 y, TilePreAddHook const& preAdd)
     {
         MMapDataSet::iterator mmapItr = loadedMMaps.find(mapId);
         ASSERT(mmapItr != loadedMMaps.end(), "Invalid mapId %u passed to MMapManager after startup in thread unsafe environment", mapId);
@@ -295,6 +296,21 @@ namespace MMAP
 
         dtMeshHeader* header = static_cast<dtMeshHeader*>(data.get());
         dtTileRef tileRef = 0;
+
+        // Item 1324: the hook edits the tile's poly flags before Detour links it, the same layout dtNavMesh::addTile reads.
+        if (preAdd && header->magic == DT_NAVMESH_MAGIC && header->version == DT_NAVMESH_VERSION)
+        {
+            int const headerSize = dtAlign4(sizeof(dtMeshHeader));
+            int const vertsSize = dtAlign4(sizeof(float) * 3 * header->vertCount);
+            int const polysSize = dtAlign4(sizeof(dtPoly) * header->polyCount);
+            if (static_cast<uint32>(headerSize + vertsSize + polysSize) <= fileHeader.size)
+            {
+                unsigned char* d = static_cast<unsigned char*>(data.get()) + headerSize;
+                float const* verts = reinterpret_cast<float const*>(d);
+                dtPoly* polys = reinterpret_cast<dtPoly*>(d + vertsSize);
+                preAdd(header, verts, polys);
+            }
+        }
 
         // memory allocated for data is now managed by detour, and will be deallocated when the tile is removed
         if (dtStatusSucceed(meshData.navMesh.addTile(static_cast<unsigned char*>(data.release()), fileHeader.size, DT_TILE_FREE_DATA, 0, &tileRef)))

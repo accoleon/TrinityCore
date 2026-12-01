@@ -73,7 +73,11 @@ enum NavTerrainFlag : uint16
     NAV_GROUND       = 1 << (NAV_AREA_MAX_VALUE - NAV_AREA_GROUND),
     NAV_GROUND_STEEP = 1 << (NAV_AREA_MAX_VALUE - NAV_AREA_GROUND_STEEP),
     NAV_WATER        = 1 << (NAV_AREA_MAX_VALUE - NAV_AREA_WATER),
-    NAV_MAGMA_SLIME  = 1 << (NAV_AREA_MAX_VALUE - NAV_AREA_MAGMA_SLIME)
+    NAV_MAGMA_SLIME  = 1 << (NAV_AREA_MAX_VALUE - NAV_AREA_MAGMA_SLIME),
+    // Item 1324: not written by the generator. Set at tile load (TerrainInfo::TagBotLiquidPolys) on a ground poly whose
+    // surface stands in magma or slime the generator merged into ground (a shallow lava pool: Recast keeps the higher
+    // area of a span, ground over magma). Only a bot's PathGenerator filter excludes it.
+    NAV_BOT_LIQUID_HAZARD = 0x10
 };
 
 enum OffMeshConnectionFlag : uint8

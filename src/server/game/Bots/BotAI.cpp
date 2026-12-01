@@ -778,6 +778,12 @@ void BotAI::UpdateAI(uint32 diff)
     // bot-manager state that a map worker must not touch, so BotMgr::Update drives it on the
     // world thread (item 444, BotLfgMgr::WorldTick).
 
+    // Item 1324: a bot standing in harmful magma/slime (Lava 372339) walks out of it before any layer acts, whatever its
+    // goal, in or out of combat, retreating or resting: the step-out consumes the tick, so no rotation cast or chase
+    // holds it in the liquid.
+    if (UpdateLiquidHazard(now))
+        return;
+
     // Roadmap item 323, part 2: the de-stack / caster-kite sweep, before the goal dispatch so it
     // also reaches a bot standing idle at a camp (the `Questing`/`Leveling` paths below return).
     // It only ever moves a *parked* bot or re-issues the chase a fighting one already holds.
@@ -6905,6 +6911,119 @@ bool BotAI::CastHoldsInPlace(Player const* bot, SpellInfo const* spell)
 
     return (spell->CalcCastTime() > 0 && spell->InterruptFlags.HasFlag(SpellInterruptFlags::Movement))
         || (spell->IsChanneled() && !spell->IsMoveAllowedChannel());
+}
+
+bool BotAI::UpdateLiquidHazard(uint32 now)
+{
+    // Item 1324: the master hazard switch (`Bot.Avoid.Hazards`), as the quest and the combat layers read it.
+    if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true))
+        return false;
+    if (!me->IsAlive() || !me->IsInWorld() || me->IsInFlight() || me->GetVehicle() || me->GetTransport()
+        || me->IsBeingTeleported() || me->IsCharmed())
+    {
+        _liquidActive = false;
+        return false;
+    }
+
+    constexpr uint32 LIQUID_EPISODE_MAX_MS = 12000;     // an episode still in the liquid by then re-chooses its spot
+    constexpr uint32 LIQUID_OUT_HOLD_MS = 1500;         // out of the liquid this long (or at the spot) ends the episode
+    constexpr float LIQUID_ARRIVE_YD = 1.5f;
+    constexpr uint32 LIQUID_REFUSED_LOG_MS = 5000;
+
+    // Cheap first: the unit's own swim/liquid state (the core's liquid aura is applied only while IsInWater).
+    BotHazard::LiquidContact contact;
+    bool const inLiquid = (me->IsInWater() || _liquidActive) && BotHazard::InHarmfulLiquid(me, contact);
+
+    if (_liquidActive)
+    {
+        if (!inLiquid)
+        {
+            if (!_liquidOutMs)
+                _liquidOutMs = now ? now : 1;
+            bool const arrived = me->GetExactDist2d(_liquidX, _liquidY) <= LIQUID_ARRIVE_YD;
+            if (arrived || getMSTimeDiff(_liquidOutMs, now) >= LIQUID_OUT_HOLD_MS)
+            {
+                _liquidActive = false;
+                BotEvent("Hazard", "liquid", "clear").Bot(me).UInt("liquid", _liquidEntry).UInt("spell", _liquidSpell)
+                    .Str("outcome", arrived ? "arrived" : "out").UInt("ms", getMSTimeDiff(_liquidStartMs, now))
+                    .Real("spot_yd", me->GetExactDist2d(_liquidX, _liquidY)).Bool("combat", me->IsInCombat())
+                    .Real("hp_pct", me->GetHealthPct()).Emit();
+                return false;
+            }
+        }
+        else
+            _liquidOutMs = 0;
+
+        if (inLiquid && getMSTimeDiff(_liquidStartMs, now) >= LIQUID_EPISODE_MAX_MS)
+        {
+            BotEvent("Hazard", "liquid", "clear").Bot(me).UInt("liquid", _liquidEntry).UInt("spell", _liquidSpell)
+                .Str("outcome", "timeout").UInt("ms", getMSTimeDiff(_liquidStartMs, now))
+                .Real("spot_yd", me->GetExactDist2d(_liquidX, _liquidY)).Bool("combat", me->IsInCombat())
+                .Real("hp_pct", me->GetHealthPct()).Emit();
+            _liquidActive = false;      // a new episode below chooses a spot from where the bot is now
+        }
+        else
+        {
+            if (me->HasUnitState(UNIT_STATE_CASTING))
+                me->InterruptNonMeleeSpells(false);
+            BotSteer::MoveTo(me, _liquidX, _liquidY, _liquidZ, "hazard_liquid");
+            return true;
+        }
+    }
+
+    if (!inLiquid)
+        return false;
+
+    BotHazard::LiquidExit const exit = BotHazard::FindLiquidExit(me);
+    if (!exit.Found)
+    {
+        if (!_liquidRefusedMs || getMSTimeDiff(_liquidRefusedMs, now) >= LIQUID_REFUSED_LOG_MS)
+        {
+            _liquidRefusedMs = now ? now : 1;
+            BotEvent("Hazard", "liquid", "refused").Bot(me).UInt("liquid", contact.Entry).UInt("spell", contact.SpellId)
+                .Real("level", contact.Level).UInt("tried", exit.Tried).UInt("no_floor", exit.NoFloor)
+                .UInt("in_liquid", exit.InLiquid).UInt("no_walk", exit.NoWalk).Bool("combat", me->IsInCombat()).Emit();
+        }
+        return false;
+    }
+
+    _liquidActive = true;
+    _liquidStartMs = now ? now : 1;
+    _liquidOutMs = 0;
+    _liquidEntry = contact.Entry;
+    _liquidSpell = contact.SpellId;
+    _liquidX = exit.X;
+    _liquidY = exit.Y;
+    _liquidZ = exit.Z;
+    _liquidStartX = me->GetPositionX();
+    _liquidStartY = me->GetPositionY();
+    _liquidStartZ = me->GetPositionZ();
+
+    uint32 cancelled = 0;
+    if (me->HasUnitState(UNIT_STATE_CASTING))
+    {
+        Spell const* spell = me->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        if (!spell)
+            spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        cancelled = spell ? spell->GetSpellInfo()->Id : 0u;
+        me->InterruptNonMeleeSpells(false);
+    }
+    bool const chasing = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
+    if (chasing)
+        me->GetMotionMaster()->Remove(CHASE_MOTION_TYPE);
+
+    BotEvent("Hazard", "liquid", "step_out").Bot(me).UInt("liquid", contact.Entry).UInt("spell", contact.SpellId)
+        .Real("level", contact.Level).Real("start_x", _liquidStartX).Real("start_y", _liquidStartY).Real("start_z", _liquidStartZ)
+        .Real("spot_x", exit.X).Real("spot_y", exit.Y).Real("spot_z", exit.Z).Real("walk_yd", exit.Walk).UInt("tried", exit.Tried)
+        .UInt("in_liquid", exit.InLiquid).UInt("no_walk", exit.NoWalk).Bool("combat", me->IsInCombat())
+        .UInt("victim", me->GetVictim() ? me->GetVictim()->GetEntry() : 0u).Bool("chase_dropped", chasing)
+        .UInt("cancelled_cast", cancelled).Real("hp_pct", me->GetHealthPct())
+        .UInt("goal", uint32(sBotMgr->GetBotGoal(me))).Emit();
+    TC_LOG_INFO("bots", "Bot '{}' steps out of liquid {} (spell {}) at ({:.1f}, {:.1f}, {:.1f}) to ({:.1f}, {:.1f}, {:.1f}), walk {:.1f} yd, combat {}",
+        me->GetName(), contact.Entry, contact.SpellId, _liquidStartX, _liquidStartY, _liquidStartZ, exit.X, exit.Y, exit.Z, exit.Walk,
+        me->IsInCombat() ? 1 : 0);
+    BotSteer::MoveTo(me, _liquidX, _liquidY, _liquidZ, "hazard_liquid");
+    return true;
 }
 
 bool BotAI::UpdateCombatHazardAvoidance()

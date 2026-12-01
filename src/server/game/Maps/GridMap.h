@@ -98,6 +98,10 @@ public:
     float getMinHeight(float x, float y) const;
     float getLiquidLevel(float x, float y) const;
     ZLiquidStatus GetLiquidStatus(float x, float y, float z, Optional<map_liquidHeaderTypeFlags> ReqLiquidType, LiquidData* data = nullptr, float collisionHeight = 2.03128f) const; // DEFAULT_COLLISION_HEIGHT in Object.h
+    /// Item 1324: whether any liquid cell of this grid has a type in \a mask (the cell's flags and its LiquidType's).
+    bool HasLiquidType(map_liquidHeaderTypeFlags mask) const;
+    /// Item 1324: whether the liquid cell (a 1/16 of the grid) holding (x, y) has a type in \a mask.
+    bool HasLiquidTypeAt(float x, float y, map_liquidHeaderTypeFlags mask) const;
 };
 
 #endif // TRINITY_GRID_MAP_H

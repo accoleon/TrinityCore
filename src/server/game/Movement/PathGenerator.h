@@ -378,6 +378,7 @@ class TC_GAME_API PathGenerator
         void RemoveNearCoincidentPathPoints();
 
         NavTerrainFlag GetNavTerrain(float x, float y, float z) const;
+        bool StartsOnLiquidHazardPoly() const;   // item 1324: the bot's start poly carries NAV_BOT_LIQUID_HAZARD
         void CreateFilter();
         void UpdateFilter();
 

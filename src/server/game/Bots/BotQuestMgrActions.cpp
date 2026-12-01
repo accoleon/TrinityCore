@@ -22,6 +22,7 @@
 #include "BotAI.h"
 #include "AreaTrigger.h"
 #include "BotGearMgr.h"
+#include "BotHazardMgr.h"
 #include "BotGuideCondition.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
@@ -251,9 +252,9 @@ namespace
 
     /// Item 719: the environmental damage the core deals a player standing at (x, y, z) - the mirror of
     /// Player::UpdateLiquidMirrorTimerFlagsOnPositionChange and the tick conditions of Player::UpdateMirrorTimers.
-    /// Slime is not harm: the core's slime tick is commented out. Lava in a liquid whose LiquidType has a SpellID is
-    /// not harm either (the core skips the tick and applies the spell instead), nor is anything to a player the core
-    /// treats as immune (Player::IsImmuneToEnvironmentalDamage).
+    /// Slime with no SpellID is not harm: the core's slime tick is commented out. A magma/slime liquid whose LiquidType
+    /// has a harmful SpellID is lava (the core skips the tick and applies the spell instead: item 1324). Nothing harms a
+    /// player the core treats as immune (Player::IsImmuneToEnvironmentalDamage).
     enum class RestHarm : uint8 { None, Breath, Lava, Fatigue };
 
     char const* RestHarmName(RestHarm harm)
@@ -280,12 +281,12 @@ namespace
             return breathes && bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR) ? RestHarm::Breath : RestHarm::None;
 
         LiquidData const& liquid = *data.liquidInfo;
-        if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma) && (data.liquidStatus & MAP_LIQUID_STATUS_IN_CONTACT))
-        {
-            LiquidTypeEntry const* type = sLiquidTypeStore.LookupEntry(liquid.entry);
-            if (!type || !type->SpellID)
-                return RestHarm::Lava;
-        }
+        // Item 1324: a magma or slime liquid whose LiquidType casts a harmful SpellID on the unit in it (Waking Shores
+        // Lava 372339) is lava too - the same rule as the hazard step-out (BotHazard::IsHarmfulLiquidType).
+        if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime)
+            && (data.liquidStatus & MAP_LIQUID_STATUS_IN_CONTACT)
+            && BotHazard::IsHarmfulLiquidType(liquid.entry, liquid.type_flags.AsUnderlyingType()))
+            return RestHarm::Lava;
         if (breathes && ((liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::AllLiquids) && (data.liquidStatus & LIQUID_MAP_UNDER_WATER))
             || bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR)))
             return RestHarm::Breath;

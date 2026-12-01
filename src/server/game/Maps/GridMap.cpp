@@ -688,3 +688,39 @@ ZLiquidStatus GridMap::GetLiquidStatus(float x, float y, float z, Optional<map_l
 
     return static_cast<ZLiquidStatus>(status);
 }
+
+bool GridMap::HasLiquidType(map_liquidHeaderTypeFlags mask) const
+{
+    if (_liquidGlobalFlags == map_liquidHeaderTypeFlags::NoWater && !_liquidFlags)
+        return false;
+    auto const cellType = [&](uint32 idx)
+    {
+        map_liquidHeaderTypeFlags type = _liquidFlags ? _liquidFlags[idx] : _liquidGlobalFlags;
+        uint32 const entry = _liquidEntry ? _liquidEntry[idx] : _liquidGlobalEntry;
+        if (sLiquidTypeStore.HasRecord(entry))
+            type |= map_liquidHeaderTypeFlags(DB2Manager::GetLiquidFlags(entry));
+        return type;
+    };
+    if (!_liquidFlags && !_liquidEntry)
+        return (cellType(0) & mask) != map_liquidHeaderTypeFlags::NoWater;
+    for (uint32 idx = 0; idx < 16 * 16; ++idx)
+        if ((cellType(idx) & mask) != map_liquidHeaderTypeFlags::NoWater)
+            return true;
+    return false;
+}
+
+bool GridMap::HasLiquidTypeAt(float x, float y, map_liquidHeaderTypeFlags mask) const
+{
+    if (_liquidGlobalFlags == map_liquidHeaderTypeFlags::NoWater && !_liquidFlags)
+        return false;
+    float const cx = MAP_RESOLUTION * (CENTER_GRID_ID - x / SIZE_OF_GRIDS);
+    float const cy = MAP_RESOLUTION * (CENTER_GRID_ID - y / SIZE_OF_GRIDS);
+    int const x_int = (int)cx & (MAP_RESOLUTION - 1);
+    int const y_int = (int)cy & (MAP_RESOLUTION - 1);
+    int const idx = (x_int >> 3) * 16 + (y_int >> 3);
+    map_liquidHeaderTypeFlags type = _liquidFlags ? _liquidFlags[idx] : _liquidGlobalFlags;
+    uint32 const entry = _liquidEntry ? _liquidEntry[idx] : _liquidGlobalEntry;
+    if (sLiquidTypeStore.HasRecord(entry))
+        type |= map_liquidHeaderTypeFlags(DB2Manager::GetLiquidFlags(entry));
+    return (type & mask) != map_liquidHeaderTypeFlags::NoWater;
+}

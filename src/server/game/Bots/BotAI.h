@@ -702,6 +702,9 @@ private:
     /// running, so this cannot degenerate into kiting.
     /// @return true while the avoidance owns the movement generator.
     bool UpdateCombatHazardAvoidance();
+    /// Item 1324: a bot standing in a harmful magma/slime liquid (its LiquidType's spell on it, or the lava tick)
+    /// walks to the nearest spot out of it, in and out of combat, whatever its goal; consumes the tick while it does.
+    bool UpdateLiquidHazard(uint32 now);
     /// Item 1266: the bot carries an aura that ends in an area spell at itself (`BotHazard::GetCarriedArea`): it takes
     /// the area to a spot more than its radius plus a margin from every other member before the aura expires.
     /// \a query is the tick's hazard query (the effect shapes); @return true while it owns the movement.
@@ -1206,6 +1209,15 @@ private:
     /// Roadmap item 770: the victim hold the ordered spot was chosen under.
     float _hazardHoldLimit = 0.0f;
     bool _hazardAvoidActive = false;
+    /// Item 1324: the liquid step-out episode (UpdateLiquidHazard).
+    bool _liquidActive = false;
+    uint32 _liquidStartMs = 0;
+    uint32 _liquidOutMs = 0;            // when the bot was first seen out of the liquid in this episode (0: still in)
+    uint32 _liquidRefusedMs = 0;        // the last refusal line (no exit), throttled
+    uint32 _liquidEntry = 0;
+    uint32 _liquidSpell = 0;
+    float _liquidX = 0.0f, _liquidY = 0.0f, _liquidZ = 0.0f;
+    float _liquidStartX = 0.0f, _liquidStartY = 0.0f, _liquidStartZ = 0.0f;
     bool _hazardHasMove = false;
     ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish
     BotHazard::EscapeKind _hazardKind = BotHazard::EscapeKind::Refused;  // item 770: how the ordered spot was chosen

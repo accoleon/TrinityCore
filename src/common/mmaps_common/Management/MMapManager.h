@@ -22,6 +22,7 @@
 #include "MMapDefines.h"
 #include <DetourNavMeshQuery.h>
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <string_view>
 #include <unordered_map>
@@ -60,7 +61,10 @@ namespace MMAP
 
             void InitializeThreadUnsafe(std::unordered_map<uint32, std::vector<uint32>> const& mapData);
             static LoadResult parseNavMeshParamsFile(std::string_view basePath, uint32 mapId, dtNavMeshParams* params, std::vector<OffMeshData>* offmeshConnections = nullptr);
-            LoadResult loadMap(std::string_view basePath, uint32 mapId, uint32 instanceId, int32 x, int32 y);
+            /// Item 1324: called on a tile's data before it is added to the navmesh (under the map's mmap lock, so no
+            /// query sees the tile half-edited): the header, the poly vertices (recast order y, z, x) and the polys.
+            using TilePreAddHook = std::function<void(dtMeshHeader const* header, float const* verts, dtPoly* polys)>;
+            LoadResult loadMap(std::string_view basePath, uint32 mapId, uint32 instanceId, int32 x, int32 y, TilePreAddHook const& preAdd = {});
             bool loadMapInstance(std::string_view basePath, uint32 meshMapId, uint32 instanceMapId, uint32 instanceId);
             void unloadMap(uint32 mapId, int32 x, int32 y);
             void unloadMap(uint32 mapId);
