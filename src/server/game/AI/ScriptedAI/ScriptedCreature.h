@@ -323,7 +323,10 @@ struct TC_GAME_API ScriptedCastTimeline
         uint32 SpellId = 0;
         Milliseconds Due = 0ms;         // until the cast starts, from now (the cast in progress is the reader's)
         Target Kind = Target::Self;
-        uint32 CreditSpellId = 0;       // the spell the learned damage is keyed by when it is not SpellId (0: SpellId)
+        uint32 HitSpellId = 0;          // the spell whose hit deals the damage when SpellId is a dummy (0: SpellId); it
+                                        // lands SpellId's cast time after Due, and Kind names its targets
+        bool HeldByCasts = false;       // Due counts ticks the script runs only while it is not casting (an EventMap
+                                        // behind a casting check): every cast before it pushes it back by its length
     };
     virtual void GetUpcomingCasts(std::vector<UpcomingCast>& out) const = 0;
     virtual ~ScriptedCastTimeline() = default;

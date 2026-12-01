@@ -27,6 +27,7 @@
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "Spell.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -485,12 +486,24 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             }
         if (!found)
             return;
-        struct Step { uint32 Cycle; int32 Mark; uint32 Spell; Target Kind; uint32 Credit; };
+        // Echoing Maul is a dummy: 1242887 deals its damage where the marks expire, on MARKS_PER_CAST random players
+        // (MarkPlayers), as the 4 s cast ends.
+        struct Step { uint32 Cycle; int32 Mark; uint32 Spell; Target Kind; uint32 Hit; };
         static constexpr std::array<Step, 3> steps = {{
-            { 0, ENERGY_MAUL_1, SPELL_ECHOING_MAUL, Target::Victim, SPELL_ECHOING_MAUL_DAMAGE },
+            { 0, ENERGY_MAUL_1, SPELL_ECHOING_MAUL, Target::Random, SPELL_ECHOING_MAUL_DAMAGE },
             { 1, ENERGY_ROAR, SPELL_FORCEFUL_ROAR, Target::Self, 0 },
-            { 2, ENERGY_MAUL_2, SPELL_ECHOING_MAUL, Target::Victim, SPELL_ECHOING_MAUL_DAMAGE }
+            { 2, ENERGY_MAUL_2, SPELL_ECHOING_MAUL, Target::Random, SPELL_ECHOING_MAUL_DAMAGE }
         }};
+        // The Maul in progress: its dummy cast bar carries no damage, so its hit is listed, due as the cast ends.
+        if (Spell const* const current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+            if (current->GetSpellInfo()->Id == SPELL_ECHOING_MAUL && current->getState() == SPELL_STATE_PREPARING)
+            {
+                UpcomingCast hit;
+                hit.SpellId = SPELL_ECHOING_MAUL_DAMAGE;
+                hit.Due = Milliseconds(std::max<int32>(0, current->GetTimer()));
+                hit.Kind = Target::Random;
+                out.push_back(hit);
+            }
         int32 const energy = me->GetPower(POWER_ENERGY);
         Milliseconds previous = -ENERGY_TICK;
         for (Step const& step : steps)
@@ -504,7 +517,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             cast.SpellId = step.Spell;
             cast.Due = due;
             cast.Kind = step.Kind;
-            cast.CreditSpellId = step.Credit;   // the Maul is a dummy: its damage is credited to 1242887
+            cast.HitSpellId = step.Hit;
             out.push_back(cast);
         }
     }
