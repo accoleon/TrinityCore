@@ -4634,6 +4634,7 @@ bool BotQuestMgr::RideTaxiClick(Player* bot, State& state, BotGuideStep const& s
         state.TaxiClickTries = 0;
         state.TaxiClickMs = 0;
         state.TaxiClickFlown = false;
+        state.TaxiHoldLogged = false;
     }
 
     // The flight this row started has landed (the step tick holds while the bot is on it, NoteTaxiFlight marks it).

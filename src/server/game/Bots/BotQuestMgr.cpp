@@ -2277,10 +2277,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // no trip and spends no step budget until it lands, as a player sits the flight out.
     if (bot->IsInFlight() && !state.Trip.Mode && state.TaxiClickRoute == state.Route && state.TaxiClickStep == state.Step)
     {
-        if (!state.TaxiClickFlown)
+        if (!state.TaxiHoldLogged)
             GuideEv("step", "hold", bot, state).Str("kind", "taxi_flight").UInt("npc_id", step.NpcId)
                 .UInt("taxi_path_dest", bot->m_taxi.GetTaxiDestination()).Emit();
         state.TaxiClickFlown = true;
+        state.TaxiHoldLogged = true;
         RefreshStepBudget(state, now);
         state.RestExit = "taxi flight";
         return;
