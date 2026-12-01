@@ -1,0 +1,1 @@
+sqlite3 -readonly /home/accoleon/wowmidnight/stacks/active/slice-i1317/logs/worldserver/bots-events.sqlite "select id,t,subsystem||'.'||feature||'.'||type,substr(payload,1,230) from event where guid=58 and ((subsystem='Guide' and feature in ('cursor','interact','quest')) or (feature='death')) order by id"
