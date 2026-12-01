@@ -143,6 +143,13 @@ public:
     /// for the group (the sweep writes the row itself).
     bool LatchRunEnd(ObjectGuid group, char const* endedBy, std::string const& why);
 
+    /// Item 1242: whether `group`'s driven all-bot run is not ending and `state` is one of the finder's re-queue states
+    /// (role check, queued, proposal): the refill of a short run, which the run goes on through.
+    bool IsRefillState(Group* group, uint8 state) const;
+
+    /// Item 1242: whether `group` holds a driven run that is completing or has ended (`run.end` latched).
+    bool IsRunEnding(ObjectGuid group) const;
+
     /// The bot the party's march follows in `bot`'s run: the run's puller (the
     /// party's tank). nullptr when `bot` is not in a driven run, when it *is* the
     /// puller (it follows nobody - it is the one that walks), or when the party

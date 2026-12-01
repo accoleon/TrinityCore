@@ -2432,6 +2432,8 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
     uint32 const targetEntry = sLFGMgr->GetLFGDungeonEntry(dungeonId);
     Optional<uint8> const targetExpansion = sLFGMgr->GetLFGDungeonExpansion(dungeonId);
 
+    RefillShortDungeonRuns(dungeonId, groupSize, now);
+
     // Candidate pool: every logged-in bot that could queue right now, in a stable
     // (guid) order, so the party does not change between attempts. The gates are
     // the ones LFGMgr::JoinLfg would reject on, applied here so the reject shows as
@@ -2852,6 +2854,79 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAtte
         _refusedUntilMs[it->first] = now + BOT_LFG_REFUSED_BACKOFF_MS;
         _assignment.erase(it->first);
         it = party.erase(it);
+    }
+}
+
+void BotLfgMgr::RefillShortDungeonRuns(uint32 dungeonId, uint32 groupSize, uint32 now)
+{
+    PartyComposition const composition = CompositionOf(dungeonId);
+    std::set<ObjectGuid> seen;
+    for (std::pair<ObjectGuid const, Assignment> const& entry : _assignment)
+    {
+        if (!entry.second.SelfQueue || entry.second.DungeonId != dungeonId)
+            continue;
+
+        Player* member = ObjectAccessor::FindConnectedPlayer(entry.first);
+        Group* group = member ? member->GetGroup() : nullptr;
+        if (!group || !group->isLFGGroup())
+            continue;
+
+        ObjectGuid const gguid = group->GetGUID();
+        if (!seen.insert(gguid).second)
+            continue;
+
+        if (group->GetMembersCount() >= groupSize || sLFGMgr->GetState(gguid) != lfg::LFG_STATE_DUNGEON
+            || sLFGMgr->GetDungeon(gguid, true) != dungeonId)
+            continue;
+
+        if (std::map<ObjectGuid, uint32>::const_iterator back = _refillBackoffMs.find(gguid);
+            back != _refillBackoffMs.end() && now < back->second)
+            continue;
+
+        // Every member is a bot this process drives, and the group's own state is the dungeon's.
+        std::vector<ObjectGuid> bots;
+        bool allBots = true;
+        uint32 tanks = 0, healers = 0, damage = 0;
+        if (Player* leader = ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID()))
+            bots.push_back(leader->GetGUID());
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* m = reference.GetSource();
+            if (!m || !sBotMgr->IsBotLoggedIn(m->GetGUID()))
+            {
+                allBots = false;
+                break;
+            }
+            if (bots.empty() || bots.front() != m->GetGUID())
+                bots.push_back(m->GetGUID());
+            CountDeclaredRole(GetRole(m->GetGUID()), tanks, healers, damage);
+        }
+        if (!allBots || bots.empty())
+            continue;
+
+        uint32 const missTanks = composition.Tanks > tanks ? composition.Tanks - tanks : 0;
+        uint32 const missHealers = composition.Healers > healers ? composition.Healers - healers : 0;
+        uint32 const missDamage = composition.Damage > damage ? composition.Damage - damage : 0;
+
+        char const* result = "requeued";
+        uint32 backoffS = 0;
+        if (sBotDungeonMgr->IsRunEnding(gguid))
+        {
+            result = "skipped_ending";
+            _refillBackoffMs[gguid] = now + BOT_LFG_REFUSED_BACKOFF_MS;
+            backoffS = BOT_LFG_REFUSED_BACKOFF_MS / 1000;
+        }
+        else if (!RequeueDungeonRun(group, dungeonId, bots))
+        {
+            result = "refused";
+            _refillBackoffMs[gguid] = now + BOT_LFG_REFUSED_BACKOFF_MS;
+            backoffS = BOT_LFG_REFUSED_BACKOFF_MS / 1000;
+        }
+
+        GroupRowOf("finder", "refill", ObjectGuid::Empty, dungeonId, gguid, RunInstanceOf(gguid, dungeonId, bots))
+            .Str("result", result).UInt("members", group->GetMembersCount()).UInt("of", groupSize)
+            .UInt("missing_tanks", missTanks).UInt("missing_healers", missHealers).UInt("missing_damage", missDamage)
+            .UInt("backoff_s", backoffS).Emit();
     }
 }
 

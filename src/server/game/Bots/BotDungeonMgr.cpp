@@ -1321,6 +1321,24 @@ BotDungeonMgr* BotDungeonMgr::instance()
     return &instance;
 }
 
+bool BotDungeonMgr::IsRefillState(Group* group, uint8 state) const
+{
+    if (state != lfg::LFG_STATE_ROLECHECK && state != lfg::LFG_STATE_QUEUED && state != lfg::LFG_STATE_PROPOSAL)
+        return false;
+    if (!group || !group->isLFGGroup() || !IsDrivingGroup(group->GetGUID()) || GroupHasRealPlayer(group))
+        return false;
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(group->GetGUID());
+    return run != _runs.end() && !run->second.Ending && run->second.EndedBy.empty();
+}
+
+bool BotDungeonMgr::IsRunEnding(ObjectGuid group) const
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(group);
+    return run != _runs.end() && (run->second.Ending || !run->second.EndedBy.empty() || run->second.EndWritten);
+}
+
 bool BotDungeonMgr::IsDrivingGroup(ObjectGuid group) const
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
@@ -1384,6 +1402,11 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
         return false;
 
     if (sLFGMgr->GetState(bot->GetGUID()) == lfg::LFG_STATE_DUNGEON)
+        return true;
+
+    // Item 1242: a driven all-bot run that re-queues for its missing roles (`BotLfgMgr::RefillShortDungeonRuns`) is in
+    // role check / queue / proposal while it stays in its dungeon: it keeps going, the finder only adds members.
+    if (IsRefillState(group, uint8(sLFGMgr->GetState(bot->GetGUID()))))
         return true;
 
     // `FINISHED_DUNGEON` is the *ending phase* (`Run::Ending`): the finder flips
@@ -2132,6 +2155,10 @@ bool BotDungeonMgr::MemberStillInRun(Player* member, Run const& run) const
 
     uint8 const state = uint8(sLFGMgr->GetState(member->GetGUID()));
     if (state == lfg::LFG_STATE_DUNGEON)
+        return true;
+
+    // Item 1242: the refill re-queue (see `IsDrivingRun`) keeps the run's books open.
+    if (IsRefillState(member->GetGroup(), state))
         return true;
 
     // A member the finder has flipped to `FINISHED_DUNGEON` is still this run's

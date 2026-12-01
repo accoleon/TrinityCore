@@ -597,6 +597,10 @@ private:
     /// the list every attempt (`_queueRotation`), and each takes at most one
     /// group's composition of new seats (item 580).
     void QueueParty();
+    /// Item 1242: re-queue the all-bot LFG groups of `dungeonId`'s self-queue members that sit in their dungeon
+    /// (`LFG_STATE_DUNGEON`) with fewer than `groupSize` members, through `RequeueDungeonRun`: the finder
+    /// searches only the missing roles. One `Group.finder.refill` row per decision; a refusal backs the group off.
+    void RefillShortDungeonRuns(uint32 dungeonId, uint32 groupSize, uint32 now);
     /// One configured dungeon's share of `QueueParty` (item 573). With
     /// `oneGroupPerAttempt` (a `Bot.Dungeon.DungeonId` list of more than one id)
     /// the attempt seats at most one group's composition of new members - its
@@ -864,6 +868,7 @@ private:
     /// Bots the finder refused (level/gear/timeline lock, deserter aura, ...) and
     /// the time before which they are not tried again, so a party with one locked
     /// member seats a replacement instead of retrying the locked bot forever.
+    std::map<ObjectGuid, uint32> _refillBackoffMs;   // item 1242: group -> no refill before this time
     std::map<ObjectGuid, uint32> _refusedUntilMs;   // bot-state: teardown BotLfgMgr::StopBot
     /// Proposal the bot has seen and when, so the answer is deferred (and so a
     /// *new* proposal restarts the stagger instead of reusing the old one).
