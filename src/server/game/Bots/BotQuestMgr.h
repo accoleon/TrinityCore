@@ -1060,6 +1060,14 @@ private:
         uint32 NowayWaitStep = UINT32_MAX;
         BotGuideRoute const* NowayWaitRoute = nullptr;
         uint32 NowayWaitMs = 0;
+        /// Item 1327: the `talk` row whose creature's spell click sends the bot on a taxi path (Scourge Gryphon 29501's
+        /// 54575, SPELL_EFFECT_SEND_TAXI): the row it clicked on, the clicks made, when the last was, and whether the
+        /// flight started (the row is done when it lands).
+        uint32 TaxiClickStep = UINT32_MAX;
+        BotGuideRoute const* TaxiClickRoute = nullptr;
+        uint32 TaxiClickTries = 0;
+        uint32 TaxiClickMs = 0;
+        bool TaxiClickFlown = false;
         ObjectGuid ExitObject;
         uint32 ExitObjectUsedMs = 0;
         uint32 ExitObjectChosenMs = 0;     // when it was chosen: the walk to it is bounded
@@ -1864,6 +1872,11 @@ private:
     /// on a gossip option, its gossip and that option. True while it walks/retries or once the objective moved
     /// (the step then advances when \a advance).
     bool CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance = true);
+    /// Item 1327: a `talk` row naming a creature whose spell click (for this bot, its conditions met) sends the bot on a
+    /// taxi path (SPELL_EFFECT_SEND_TAXI: Zygor's `clicknpc Scourge Gryphon##29501` before `Fly Up to Archerus |noway`):
+    /// walk to it and click it as a player does; the row is done once that flight has landed, or at once when the bot
+    /// already stands on the point of the arrival row that follows it. False when the row is not such a click.
+    bool RideTaxiClick(Player* bot, State& state, BotGuideStep const& step);
     /// A `talk` leg whose `|gossip` option is a Chromie Time option (GossipOptionNpc::ChromieTimeNpc: Chromie's "Select
     /// a timeline"): walk to the NPC, select the option the way a client does, and answer the ChromieTime interaction it
     /// opened with the `Bot.ChromieTime.Expansion` record through Player::SelectChromieTimeExpansion (the

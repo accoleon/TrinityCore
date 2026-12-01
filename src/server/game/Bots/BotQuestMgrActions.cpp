@@ -4610,6 +4610,127 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     return true;
 }
 
+bool BotQuestMgr::RideTaxiClick(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.NpcId || !state.Route || state.Step >= state.Route->Steps.size())
+        return false;
+
+    // The creature's spell click that sends a taxi, whatever conditions it carries (npc_spellclick_spells: 29501's 54575,
+    // TaxiPath 1054 from Death's Breach up to Acherus; 29488's 54568, TaxiPath 1053 down).
+    uint32 taxiSpell = 0;
+    for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId))
+        if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE); spell && spell->HasEffect(SPELL_EFFECT_SEND_TAXI))
+        {
+            taxiSpell = info.spellId;
+            break;
+        }
+    if (!taxiSpell)
+        return false;
+
+    if (state.TaxiClickRoute != state.Route || state.TaxiClickStep != state.Step)
+    {
+        state.TaxiClickRoute = state.Route;
+        state.TaxiClickStep = state.Step;
+        state.TaxiClickTries = 0;
+        state.TaxiClickMs = 0;
+        state.TaxiClickFlown = false;
+    }
+
+    // The flight this row started has landed (the step tick holds while the bot is on it, NoteTaxiFlight marks it).
+    if (state.TaxiClickFlown && !bot->IsInFlight() && bot->m_taxi.empty())
+    {
+        InteractEv("click", bot, state, step.NpcId, ObjectGuid::Empty, state.CurrentQuest, "taxi_landed").UInt("spell", taxiSpell)
+            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Emit();
+        state.EvDoneWhy = "taxi_landed";
+        Advance(bot, state);
+        return true;
+    }
+
+    // The bot already stands where the flight lands (the arrival row after it, `Fly Up to Archerus |goto ... < 10 |noway`):
+    // a resumed or re-staged row does not fly again.
+    for (uint32 i = state.Step + 1; i < state.Route->Steps.size() && state.Route->Steps[i].Order == step.Order; ++i)
+        if (IsCompletableArrivalRow(state.Route->Steps[i]))
+        {
+            if (AtArrivalRowPoint(bot, state.Route->Steps[i]))
+            {
+                DiagStep(bot, state, "taxi click row: already on the arrival row's point", std::to_string(i));
+                state.EvDoneWhy = "taxi_arrival_reached";
+                Advance(bot, state);
+                return true;
+            }
+            break;
+        }
+
+    constexpr uint32 TAXI_CLICK_MAX_TRIES = 3;
+    constexpr uint32 TAXI_CLICK_RETRY_MS = 3000;
+    if (state.TaxiClickTries >= TAXI_CLICK_MAX_TRIES)
+    {
+        DiagStep(bot, state, "taxi click row: no flight after " + std::to_string(TAXI_CLICK_MAX_TRIES) + " clicks on NPC "
+            + std::to_string(step.NpcId));
+        return false;
+    }
+
+    // The nearest one this bot can click (its npcflag set, the click's conditions met: 29501's "only for DKs").
+    std::list<Creature*> all;
+    bot->GetCreatureListWithEntryInGrid(all, step.NpcId, BOT_NPC_SEARCH_RANGE);
+    Creature* npc = nullptr;
+    SpellClickInfo const* click = nullptr;
+    for (Creature* c : all)
+    {
+        if (!c->IsAlive() || !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->InSamePhase(c) || bot->IsValidAttackTarget(c))
+            continue;
+        SpellClickInfo const* fits = nullptr;
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(c->GetEntry()))
+            if (info.spellId == taxiSpell && info.IsFitToRequirements(bot, c)
+                && sConditionMgr->IsObjectMeetingSpellClickConditions(c->GetEntry(), info.spellId, bot, c))
+                fits = &info;
+        if (fits && (!npc || bot->GetExactDist(c) < bot->GetExactDist(npc)))
+        {
+            npc = c;
+            click = fits;
+        }
+    }
+    if (!npc)
+    {
+        DiagStep(bot, state, "taxi click row: no " + std::to_string(step.NpcId) + " this bot can click in range");
+        return false;
+    }
+
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry()) + ") to ride its taxi");
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.TaxiClickMs && getMSTimeDiff(state.TaxiClickMs, now) < TAXI_CLICK_RETRY_MS)
+        return true;    // the click's flight starts on a later tick
+    if (bot->IsNonMeleeSpellCast(false) || bot->GetVehicle() || bot->IsInCombat())
+        return true;
+    if (HoldForLanding(bot, state))
+        return true;
+    // The click's cast carries no trigger flags: a mounted bot is refused SPELL_FAILED_NOT_MOUNTED.
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+
+    bot->StopMoving();
+    state.HasMoveTarget = false;
+    state.TaxiClickMs = now;
+    ++state.TaxiClickTries;
+    // The client's right-click: CMSG_SPELL_CLICK -> Unit::HandleSpellClick -> the SEND_TAXI effect's ActivateTaxiPathTo.
+    bool const handled = npc->HandleSpellClick(bot, -1, click->spellId, TRIGGERED_NONE, click);
+    if (npc->IsAIEnabled())
+        npc->AI()->OnSpellClick(bot, handled);
+    state.LastInteractNpcId = npc->GetEntry();
+    InteractEv("click", bot, state, npc->GetEntry(), npc->GetGUID(), state.CurrentQuest, handled ? "clicked" : "refused")
+        .Str("kind", "spell_click_taxi").UInt("spell", taxiSpell).UInt("try", state.TaxiClickTries)
+        .Bool("in_flight", bot->IsInFlight()).Emit();
+    if (bot->IsInFlight())
+        state.TaxiClickFlown = true;
+    return true;
+}
+
 bool BotQuestMgr::ChooseChromieTimeline(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.NpcId)
