@@ -1068,6 +1068,7 @@ private:
         uint32 TaxiClickTries = 0;
         uint32 TaxiClickMs = 0;
         bool TaxiClickFlown = false;
+        bool TaxiHoldLogged = false;        ///< the row's `taxi_flight` hold line is written once
         ObjectGuid ExitObject;
         uint32 ExitObjectUsedMs = 0;
         uint32 ExitObjectChosenMs = 0;     // when it was chosen: the walk to it is bounded
