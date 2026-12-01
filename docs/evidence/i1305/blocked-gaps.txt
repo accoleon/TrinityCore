@@ -1,0 +1,11 @@
+# run_id 2 (build 487be1fc4772+ = slice/i1305 fix), per-bot Travel.steer.blocked gaps
+.mode column
+.headers on
+select e.guid,b.name,count(*) n,min(g) min_gap_ms,group_concat(distinct c) callers from (select guid,t,json_extract(payload,'$.caller') c, t-lag(t) over (partition by guid order by t) g from event where run_id=2 and subsystem='Travel' and feature='steer' and type='blocked') e left join bot b using(guid) group by e.guid;
+guid   name    n   min_gap_ms             callers
+----  -------  --  ----------  ------------------------------
+  84  Cotanka  34       10002  chase,dungeon_gate,chase_short
+  85  Coheala   4       10051  follow
+  86  Comagea   4       10051  follow
+  87  Comageb   9       10039  follow,follow_stop_anchor
+  88  Comagec   4       10048  follow
