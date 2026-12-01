@@ -558,6 +558,14 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
 
     dtPolyRef startPoly = GetPolyByLocation(startPoint, &distToStartPoly);
     dtPolyRef endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
+    // Item 1324: a bot's end (or start) with no poly left once the shallow-liquid polys are excluded (a target standing
+    // in a lava pool) is searched with them, so the flag never turns a reachable target into no path.
+    if ((startPoly == INVALID_POLYREF || endPoly == INVALID_POLYREF) && (_filter.getExcludeFlags() & NAV_BOT_LIQUID_HAZARD))
+    {
+        _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+        startPoly = GetPolyByLocation(startPoint, &distToStartPoly);
+        endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
+    }
     _diag = PolyDiag();
     _diag.StartPoly = startPoly;
     _diag.EndPoly = endPoly;
@@ -1238,7 +1246,12 @@ void PathGenerator::CreateFilter()
         // (UpdateFilter re-adds the start tile's terrain when the bot is already standing in it, so it can path out).
         if (Player const* player = _source->ToPlayer())
             if (player->GetSession() && player->GetSession()->IsBotSession())
+            {
                 includeFlags &= ~uint16(NAV_MAGMA_SLIME);
+                // Item 1324: nor the ground polys that stand in shallow magma/slime (flagged at tile load); UpdateFilter
+                // re-allows them when the bot stands on one, BuildPolyPath when no other poly is under an end.
+                excludeFlags |= NAV_BOT_LIQUID_HAZARD;
+            }
     }
 
     _filter.setIncludeFlags(includeFlags);
@@ -1270,12 +1283,37 @@ void PathGenerator::UpdateFilter()
         // terrain is allowed even when the unit is not counted as in water (a lava surface is no swim).
         if (Player const* player = _source->ToPlayer())
             if (player->GetSession() && player->GetSession()->IsBotSession())
+            {
                 _filter.setIncludeFlags(_filter.getIncludeFlags() | GetNavTerrain(_startPosition.x, _startPosition.y, _startPosition.z));
+                // Item 1324: a bot standing on a poly flagged NAV_BOT_LIQUID_HAZARD paths out over such polys (set again
+                // each search: the previous search's start or BuildPolyPath's fallback may have cleared it).
+                _filter.setExcludeFlags(_filter.getExcludeFlags() | NAV_BOT_LIQUID_HAZARD);
+                if (StartsOnLiquidHazardPoly())
+                    _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+            }
 
         if (Creature const* _sourceCreature = _source->ToCreature())
             if (_sourceCreature->IsInCombat() || _sourceCreature->IsInEvadeMode())
                 _filter.setIncludeFlags(_filter.getIncludeFlags() | NAV_GROUND_STEEP);
     }
+}
+
+bool PathGenerator::StartsOnLiquidHazardPoly() const
+{
+    if (!_navMeshQuery || !_navMesh || !(_filter.getExcludeFlags() & NAV_BOT_LIQUID_HAZARD))
+        return false;
+    if (!Trinity::IsValidMapCoord(_startPosition.x, _startPosition.y, _startPosition.z))
+        return false;
+    dtQueryFilter any = _filter;
+    any.setExcludeFlags(any.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+    float const point[VERTEX_SIZE] = { _startPosition.y, _startPosition.z, _startPosition.x };
+    float const extents[VERTEX_SIZE] = { 2.0f, 4.0f, 2.0f };
+    float closest[VERTEX_SIZE];
+    dtPolyRef ref = INVALID_POLYREF;
+    if (dtStatusFailed(_navMeshQuery->findNearestPoly(point, extents, &any, &ref, closest)) || ref == INVALID_POLYREF)
+        return false;
+    unsigned short flags = 0;
+    return dtStatusSucceed(_navMesh->getPolyFlags(ref, &flags)) && (flags & NAV_BOT_LIQUID_HAZARD);
 }
 
 NavTerrainFlag PathGenerator::GetNavTerrain(float x, float y, float z) const

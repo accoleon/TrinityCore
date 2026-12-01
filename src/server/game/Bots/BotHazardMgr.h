@@ -507,6 +507,44 @@ namespace BotHazard
     /// here. Pointers in the result are valid for the tick only.
     std::vector<Hazard> CollectShared(Player* bot, float searchRange);
 
+    // ---- Harmful liquid (roadmap item 1324) ---------------------------------------------------------------
+    // A magma or slime liquid hurts a unit standing in it: the LiquidType's SpellID is cast on the unit by the core
+    // (Unit::UpdateLiquidStatusOnPositionChange; Waking Shores Lava 372339, 8% max health a second), or, with no
+    // SpellID, magma deals the environmental lava tick. None of the scans above sees it: the bot is its own source.
+
+    /// The liquid at a point, as the step-out reads it.
+    struct LiquidContact
+    {
+        bool Contact = false;       // a magma/slime liquid whose surface touches a unit standing at the point
+        bool Harmful = false;       // ... and it hurts (its SpellID is harmful, or magma with no SpellID)
+        uint32 Entry = 0;           // LiquidType id
+        uint32 SpellId = 0;         // LiquidType SpellID (0: none)
+        float Level = 0.0f;
+    };
+
+    /// Whether a LiquidType with \a typeFlags hurts: magma with no SpellID, or any magma/slime whose SpellID is not
+    /// a positive spell.
+    bool IsHarmfulLiquidType(uint32 entry, uint32 typeFlags);
+
+    /// The magma/slime liquid at (x, y, z) for `bot` (contact: in, under or on the surface).
+    LiquidContact GetLiquidContact(Player* bot, float x, float y, float z);
+
+    /// Whether `bot` is in a hazard liquid now: in contact with a harmful magma/slime liquid, carrying its SpellID's
+    /// aura (or, with no SpellID, in contact) and not immune to environmental damage.
+    bool InHarmfulLiquid(Player* bot, LiquidContact& contact);
+
+    /// The nearest spot out of the liquid: rings round the bot, nearest first, a floor on the bot's level, no hazard
+    /// liquid there or LIQUID_EXIT_CLEARANCE yd further out, and a complete walk (PATHFIND_NORMAL) to it.
+    struct LiquidExit
+    {
+        bool Found = false;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        float Walk = 0.0f;
+        uint32 Tried = 0, NoFloor = 0, InLiquid = 0, NoWalk = 0;
+    };
+    constexpr float LIQUID_EXIT_CLEARANCE = 1.5f;
+    LiquidExit FindLiquidExit(Player* bot);
+
     /// The client's English name of `spellId`, or an empty string - for the
     /// caller's own log line.
     std::string GetSpellName(uint32 spellId);

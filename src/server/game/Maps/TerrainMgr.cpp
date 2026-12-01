@@ -17,12 +17,15 @@
 
 #include "TerrainMgr.h"
 #include "DB2Stores.h"
+#include "DetourNavMesh.h"
 #include "DisableMgr.h"
 #include "DynamicTree.h"
 #include "GridMap.h"
 #include "Log.h"
 #include "Memory.h"
+#include "MMapDefines.h"
 #include "MMapManager.h"
+#include "PhaseShift.h"
 #include "PhasingHandler.h"
 #include "Random.h"
 #include "Util.h"
@@ -30,6 +33,9 @@
 #include "VMapManager.h"
 #include "World.h"
 #include <G3D/g3dmath.h>
+#include <algorithm>
+#include <cfloat>
+#include <map>
 
 TerrainInfo::TerrainInfo(uint32 mapId) : _mapId(mapId), _parentTerrain(nullptr), _loadedGrids(), _cleanupTimer(randtime(CleanupInterval / 2, CleanupInterval))
 {
@@ -244,7 +250,11 @@ void TerrainInfo::LoadMMapImpl(uint32 instanceId, int32 gx, int32 gy)
     if (!DisableMgr::IsPathfindingEnabled(GetId()))
         return;
 
-    switch (MMAP::LoadResult mmapLoadResult = MMAP::MMapManager::instance()->loadMap(sWorld->GetDataPath(), GetId(), instanceId, gx, gy))
+    MMAP::MMapManager::TilePreAddHook const tagger = [this, gx, gy](dtMeshHeader const* header, float const* verts, dtPoly* polys)
+    {
+        TagBotLiquidPolys(gx, gy, header, verts, polys);
+    };
+    switch (MMAP::LoadResult mmapLoadResult = MMAP::MMapManager::instance()->loadMap(sWorld->GetDataPath(), GetId(), instanceId, gx, gy, tagger))
     {
         case MMAP::LoadResult::Success:
             TC_LOG_DEBUG("mmaps.tiles", "MMAP loaded name:{}, id:{}, x:{}, y:{} (mmap rep.: x:{}, y:{})", GetMapName(), GetId(), gx, gy, gx, gy);
@@ -259,6 +269,150 @@ void TerrainInfo::LoadMMapImpl(uint32 instanceId, int32 gx, int32 gy)
             TC_LOG_WARN("mmaps.tiles", "Could not load MMAP name:{}, id:{}, x:{}, y:{} (mmap rep.: x:{}, y:{}) result: {}", GetMapName(), GetId(), gx, gy, gx, gy, AsUnderlyingType(mmapLoadResult));
             break;
     }
+}
+
+void TerrainInfo::TagBotLiquidPolys(int32 gx, int32 gy, dtMeshHeader const* header, float const* verts, dtPoly* polys)
+{
+    // Item 1324: the generator keeps both the terrain and the liquid triangles of a quad where the ground pokes above a
+    // shallow lava surface, and Recast's span merge keeps the higher area (ground 11 over magma 8), so the poly a bot
+    // walks onto in such a pool is ground in the navmesh and the item 922 filter (NAV_MAGMA_SLIME) never sees it.
+    // A ground or steep-ground poly whose surface stands in magma or slime is flagged NAV_BOT_LIQUID_HAZARD here: its
+    // centroid in contact, or at least a third of its samples (the centroid, the vertices pulled 10% inwards, a lattice
+    // inside the poly). Contact is the liquid's surface at or above the poly's height less LIQUID_CONTACT_YD, so a poly
+    // high over lava (a bridge) is not flagged. The data is the tile's own copy before dtNavMesh::addTile, so the flag
+    // is set once per load and no query sees a half-flagged tile.
+    if (gx < 0 || gy < 0 || gx >= MAX_NUMBER_OF_GRIDS || gy >= MAX_NUMBER_OF_GRIDS || !header || !verts || !polys)
+        return;
+    GridMap const* grid = _gridMap[gx][gy].get();
+    map_liquidHeaderTypeFlags const hazardTypes = map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime;
+    if (!grid || !grid->HasLiquidType(hazardTypes))
+        return;
+
+    constexpr float LIQUID_CONTACT_YD = 0.5f;   // the liquid surface this far below the poly still touches a walker
+    constexpr float QUERY_LIFT_YD = 0.3f;       // the query point sits above the poly (its height can be under the ground)
+    constexpr uint32 MAX_SAMPLES = 32;
+    PhaseShift const phaseShift;
+    float const tileMinX = header->bmin[2] + 0.05f, tileMaxX = header->bmax[2] - 0.05f;
+    float const tileMinY = header->bmin[0] + 0.05f, tileMaxY = header->bmax[0] - 0.05f;
+    uint32 checked = 0, tagged = 0, byCentroid = 0, byAny = 0, samplesTotal = 0;
+    std::map<uint32, uint32> entries;
+
+    auto const contact = [&](float x, float y, float z, uint32& entry) -> bool
+    {
+        x = std::clamp(x, tileMinX, tileMaxX);
+        y = std::clamp(y, tileMinY, tileMaxY);
+        LiquidData data;
+        ZLiquidStatus const status = GetLiquidStatus(phaseShift, GetId(), x, y, z + QUERY_LIFT_YD, hazardTypes, &data, 2.0f);
+        if (status == LIQUID_MAP_NO_WATER)
+            return false;
+        if (!data.type_flags.HasFlag(hazardTypes) || data.level + LIQUID_CONTACT_YD < z || data.level <= data.depth_level)
+            return false;
+        entry = data.entry;
+        return true;
+    };
+
+    for (int i = 0; i < header->polyCount; ++i)
+    {
+        dtPoly& poly = polys[i];
+        if (poly.getType() != DT_POLYTYPE_GROUND || poly.vertCount < 3)
+            continue;
+        if (!(poly.flags & (NAV_GROUND | NAV_GROUND_STEEP)) || (poly.flags & NAV_BOT_LIQUID_HAZARD))
+            continue;
+
+        // world (x, y, z) of each vertex: recast stores (y, z, x)
+        float vx[DT_VERTS_PER_POLYGON], vy[DT_VERTS_PER_POLYGON], vz[DT_VERTS_PER_POLYGON];
+        float cx = 0.0f, cy = 0.0f, cz = 0.0f;
+        float minX = FLT_MAX, maxX = -FLT_MAX, minY = FLT_MAX, maxY = -FLT_MAX;
+        uint32 const n = poly.vertCount;
+        for (uint32 v = 0; v < n; ++v)
+        {
+            float const* p = &verts[poly.verts[v] * 3];
+            vx[v] = p[2]; vy[v] = p[0]; vz[v] = p[1];
+            cx += vx[v]; cy += vy[v]; cz += vz[v];
+            minX = std::min(minX, vx[v]); maxX = std::max(maxX, vx[v]);
+            minY = std::min(minY, vy[v]); maxY = std::max(maxY, vy[v]);
+        }
+        cx /= float(n); cy /= float(n); cz /= float(n);
+
+        // cheap gate: a liquid cell (~33 yd) of a hazard type under the poly's box (corners, centre, every 16 yd)
+        bool nearLiquid = false;
+        for (float x = minX; x <= maxX + 15.99f && !nearLiquid; x += 16.0f)
+            for (float y = minY; y <= maxY + 15.99f && !nearLiquid; y += 16.0f)
+                nearLiquid = grid->HasLiquidTypeAt(std::clamp(std::min(x, maxX), tileMinX, tileMaxX),
+                    std::clamp(std::min(y, maxY), tileMinY, tileMaxY), hazardTypes);
+        if (!nearLiquid)
+            continue;
+        ++checked;
+
+        // the poly's height at (x, y): the fan triangle (v0, vk, vk+1) that holds it (polys are convex)
+        auto const heightAt = [&](float x, float y, float& z) -> bool
+        {
+            for (uint32 k = 1; k + 1 < n; ++k)
+            {
+                float const x0 = vx[0], y0 = vy[0], x1 = vx[k], y1 = vy[k], x2 = vx[k + 1], y2 = vy[k + 1];
+                float const det = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2);
+                if (std::fabs(det) < 1e-6f)
+                    continue;
+                float const a = ((y1 - y2) * (x - x2) + (x2 - x1) * (y - y2)) / det;
+                float const b = ((y2 - y0) * (x - x2) + (x0 - x2) * (y - y2)) / det;
+                float const c = 1.0f - a - b;
+                if (a < -1e-4f || b < -1e-4f || c < -1e-4f)
+                    continue;
+                z = a * vz[0] + b * vz[k] + c * vz[k + 1];
+                return true;
+            }
+            return false;
+        };
+
+        uint32 samples = 0, hits = 0, entry = 0;
+        bool const centroidHit = contact(cx, cy, cz, entry);
+        ++samples;
+        hits += centroidHit ? 1 : 0;
+        for (uint32 v = 0; v < n; ++v)
+        {
+            float const x = vx[v] + (cx - vx[v]) * 0.1f, y = vy[v] + (cy - vy[v]) * 0.1f, z = vz[v] + (cz - vz[v]) * 0.1f;
+            ++samples;
+            uint32 e = 0;
+            if (contact(x, y, z, e))
+            {
+                ++hits;
+                entry = entry ? entry : e;
+            }
+        }
+        float const span = std::max(maxX - minX, maxY - minY);
+        float const step = std::max(2.0f, span / 5.0f);
+        for (float x = minX + step * 0.5f; x < maxX && samples < MAX_SAMPLES; x += step)
+            for (float y = minY + step * 0.5f; y < maxY && samples < MAX_SAMPLES; y += step)
+            {
+                float z;
+                if (!heightAt(x, y, z))
+                    continue;
+                ++samples;
+                uint32 e = 0;
+                if (contact(x, y, z, e))
+                {
+                    ++hits;
+                    entry = entry ? entry : e;
+                }
+            }
+        samplesTotal += samples;
+        if (hits)
+            ++byAny;
+        if (centroidHit)
+            ++byCentroid;
+        if (centroidHit || hits * 3 >= samples)
+        {
+            poly.flags |= NAV_BOT_LIQUID_HAZARD;
+            ++tagged;
+            ++entries[entry];
+        }
+    }
+
+    std::string entryList;
+    for (auto const& [entry, count] : entries)
+        entryList += Trinity::StringFormat("{}{}x{}", entryList.empty() ? "" : ",", entry, count);
+    TC_LOG_INFO("mmaps.bottag", "Bot liquid tag: map {} tile [{:02}, {:02}] ground polys on hazard liquid cells {} tagged {} (centroid rule {}, any-sample rule {}, samples {}) liquid entries [{}]",
+        GetId(), gx, gy, checked, tagged, byCentroid, byAny, samplesTotal, entryList);
 }
 
 void TerrainInfo::UnloadMap(int32 gx, int32 gy)

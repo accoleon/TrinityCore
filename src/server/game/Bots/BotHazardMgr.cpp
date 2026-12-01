@@ -36,6 +36,7 @@
 #include "Group.h"
 #include "Map.h"
 #include "MoveSpline.h"
+#include "PathGenerator.h"
 #include "Util.h"
 #include <algorithm>
 #include <atomic>
@@ -1605,4 +1606,98 @@ std::string BotHazard::GetSpellName(uint32 spellId)
         return {};
 
     return (*info->SpellName)[LOCALE_enUS];
+}
+
+namespace BotHazard
+{
+    bool IsHarmfulLiquidType(uint32 entry, uint32 typeFlags)
+    {
+        EnumFlag<map_liquidHeaderTypeFlags> const flags(map_liquidHeaderTypeFlags(uint8(typeFlags)));
+        if (!flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime))
+            return false;
+        LiquidTypeEntry const* type = sLiquidTypeStore.LookupEntry(entry);
+        if (!type || !type->SpellID)
+            return flags.HasFlag(map_liquidHeaderTypeFlags::Magma);     // the core's lava tick; slime's is not dealt
+        SpellInfo const* spell = sSpellMgr->GetSpellInfo(type->SpellID, DIFFICULTY_NONE);
+        return spell && !spell->IsPositive();
+    }
+
+    LiquidContact GetLiquidContact(Player* bot, float x, float y, float z)
+    {
+        LiquidContact contact;
+        LiquidData data;
+        ZLiquidStatus const status = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), x, y, z,
+            map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime, &data, bot->GetCollisionHeight());
+        if (!(status & MAP_LIQUID_STATUS_IN_CONTACT))
+            return contact;
+        if (!data.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime))
+            return contact;
+        contact.Contact = true;
+        contact.Entry = data.entry;
+        contact.Level = data.level;
+        if (LiquidTypeEntry const* type = sLiquidTypeStore.LookupEntry(data.entry))
+            contact.SpellId = type->SpellID;
+        contact.Harmful = IsHarmfulLiquidType(data.entry, data.type_flags.AsUnderlyingType());
+        return contact;
+    }
+
+    bool InHarmfulLiquid(Player* bot, LiquidContact& contact)
+    {
+        if (!bot->IsAlive() || bot->IsImmuneToEnvironmentalDamage())
+            return false;
+        contact = GetLiquidContact(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        if (!contact.Contact || !contact.Harmful)
+            return false;
+        // The liquid's spell on the bot is the core saying it hurts this bot now; with no SpellID, contact is the tick.
+        return !contact.SpellId || bot->HasAura(contact.SpellId);
+    }
+
+    LiquidExit FindLiquidExit(Player* bot)
+    {
+        LiquidExit exit;
+        float const bx = bot->GetPositionX();
+        float const by = bot->GetPositionY();
+        float const bz = bot->GetPositionZ();
+        static constexpr float RADII[] = { 3.0f, 5.0f, 8.0f, 12.0f, 16.0f, 20.0f, 25.0f, 30.0f };
+        for (float r : RADII)
+        {
+            uint32 const bearings = r <= 5.0f ? 8 : (r <= 12.0f ? 12 : 16);
+            for (uint32 i = 0; i < bearings; ++i)
+            {
+                ++exit.Tried;
+                float const angle = bot->GetOrientation() + float(i) * 2.0f * float(M_PI) / float(bearings);
+                float const cx = bx + std::cos(angle) * r;
+                float const cy = by + std::sin(angle) * r;
+                float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), cx, cy, bz + 5.0f, true, 30.0f);
+                if (!std::isfinite(height) || height <= INVALID_HEIGHT || std::fabs(height - bz) > std::max(6.0f, r * 0.5f))
+                {
+                    ++exit.NoFloor;
+                    continue;
+                }
+                float const ox = cx + std::cos(angle) * LIQUID_EXIT_CLEARANCE;
+                float const oy = cy + std::sin(angle) * LIQUID_EXIT_CLEARANCE;
+                if (GetLiquidContact(bot, cx, cy, height).Contact || GetLiquidContact(bot, ox, oy, height).Contact)
+                {
+                    ++exit.InLiquid;
+                    continue;
+                }
+                PathGenerator path(bot);
+                path.CalculatePath(cx, cy, height, false);
+                Movement::PointsArray const& points = path.GetPath();
+                float const walk = path.GetPathType() == PATHFIND_NORMAL && !points.empty() ? path.GetPathLength() : 0.0f;
+                if (!walk || (points.back() - G3D::Vector3(cx, cy, height)).length() > 3.0f || walk > std::max(10.0f, r * 2.5f))
+                {
+                    ++exit.NoWalk;
+                    continue;
+                }
+                exit.Found = true;
+                exit.X = cx;
+                exit.Y = cy;
+                exit.Z = height;
+                exit.Walk = walk;
+                return exit;
+            }
+        }
+        return exit;
+    }
 }

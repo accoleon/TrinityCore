@@ -34,6 +34,8 @@
 class DynamicMapTree;
 class GridMap;
 class PhaseShift;
+struct dtMeshHeader;
+struct dtPoly;
 
 class TC_GAME_API TerrainInfo
 {
@@ -66,6 +68,8 @@ private:
     void LoadMap(int32 gx, int32 gy);
     void LoadVMap(int32 gx, int32 gy);
     void LoadMMapImpl(uint32 instanceId, int32 gx, int32 gy);
+    // Item 1324: flag the tile's ground polys that stand in magma or slime (NAV_BOT_LIQUID_HAZARD) before it is added.
+    void TagBotLiquidPolys(int32 gx, int32 gy, dtMeshHeader const* header, float const* verts, dtPoly* polys);
 
 public:
     void UnloadMap(int32 gx, int32 gy);
