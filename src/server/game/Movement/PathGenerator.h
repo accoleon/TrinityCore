@@ -384,6 +384,7 @@ class TC_GAME_API PathGenerator
 
         NavTerrainFlag GetNavTerrain(float x, float y, float z) const;
         bool StartsOnLiquidHazardPoly() const;   // item 1324: the bot's start poly carries NAV_BOT_LIQUID_HAZARD
+        void RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 const& dest);   // item 1324
         void CreateFilter();
         void UpdateFilter();
 

@@ -136,6 +136,7 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     }
     else
         BuildPolyPath(start, dest);
+    RetryAcrossLiquid(start, dest);
     CutAtClosedDoor();
 
     // The search met a closed door and its path does not cross one. Whether it went around a door is the plain search's
@@ -1320,6 +1321,24 @@ void PathGenerator::UpdateFilter()
             if (_sourceCreature->IsInCombat() || _sourceCreature->IsInEvadeMode())
                 _filter.setIncludeFlags(_filter.getIncludeFlags() | NAV_GROUND_STEEP);
     }
+}
+
+void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 const& dest)
+{
+    // Item 1324: a bot's corridor that stopped short of its end poly with the shallow-liquid polys excluded (the end is
+    // only reached through the liquid: a quest giver on a ledge a lava strip rings) is searched again with them at
+    // LIQUID_HAZARD_COST, so the flag never closes a route - it only makes the bot cross as little liquid as it can.
+    // A corridor cut by the poly budget (MAX_PATH_LENGTH) is not a closed route and is kept.
+    if (!(_filter.getExcludeFlags() & NAV_BOT_LIQUID_HAZARD) || !_navMeshQuery)
+        return;
+    if (_diag.StartPoly == INVALID_POLYREF || _diag.EndPoly == INVALID_POLYREF || !_polyLength || _polyLength >= MAX_PATH_LENGTH)
+        return;
+    if (_pathPolyRefs[_polyLength - 1] == _diag.EndPoly || (_type & PATHFIND_NOT_USING_PATH))
+        return;
+    _filter.setExcludeFlags(_filter.getExcludeFlags() & ~uint16(NAV_BOT_LIQUID_HAZARD));
+    _filter.SetLiquidCost(LIQUID_HAZARD_COST);
+    _polyLength = 0;
+    BuildPolyPath(start, dest);
 }
 
 bool PathGenerator::StartsOnLiquidHazardPoly() const
