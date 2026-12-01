@@ -1612,7 +1612,7 @@ namespace BotHazard
 {
     bool IsHarmfulLiquidType(uint32 entry, uint32 typeFlags)
     {
-        EnumFlag<map_liquidHeaderTypeFlags> const flags(map_liquidHeaderTypeFlags(uint8(typeFlags)));
+        EnumFlag<map_liquidHeaderTypeFlags> const flags{ static_cast<map_liquidHeaderTypeFlags>(typeFlags) };
         if (!flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime))
             return false;
         LiquidTypeEntry const* type = sLiquidTypeStore.LookupEntry(entry);
