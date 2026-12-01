@@ -1,0 +1,146 @@
+# item 1311 slice i1311 - bots-events.sqlite queries (run 1 = baseline build 027961e595, run 2 = fix build 74964793d9)
+
+## baseline Travel.steer.blocked / trip_close (Caveba, run 1)
+496|1|21:09:45|{"caller":"router","dst_x":-28.579999923706055,"dst_y":-1366.530029296875,"dst_z":94.87262725830078,"d2":864.2631225585938,"legs":0,"dst_shortcut":"dest_tile","tries":"path:4:walkable:0.0[straight_tail] 0:4:94.8:-[straight_tail] 30:4:96.2:-[straight_tail] -30:4:95.4:-[no_gain:867.1] 60:4:95.1:-[no_gain:889.4] -60:4:93.0:-[no_gain:877.2]","walk_judged":0,"walk_rejected":0,"walk_us":0,"flying":false,"can_fly":false,"swimming":false}
+525|1|21:10:33|{"trip_no":3,"outcome":"hop_failed","detail":"from map 1 (-596, -2019, 61) to map 0 (-8825, 630): walk hop 1/13 'walk' to (-29, -1367, 95) made no progress for 45 s (865 yd left, path)","ms":56504,"hops_done":0,"hops":13,"replans":0}
+
+## post-fix wide_path legs (run 2): id|time|bot|x|y|z|path_len|walk_us|wide try
+1043|21:13:43|Caveba|-596.0|-2019.0|61.0|80.3|236.798|wide:ok:searched=3891
+1348|21:14:06|Cavebb|-596.0|-2019.0|61.0|80.3|228.724|wide:ok:searched=3891
+1582|21:14:18|Cavebc|-596.0|-2019.0|61.0|80.0|240.315|wide:ok:searched=3891
+1670|21:14:25|Caveba|-567.0|-2065.0|55.0|80.8|241.117|wide:ok:searched=4042
+1709|21:14:29|Cavebc|-660.0|-2040.0|67.0|80.0|366.985|wide:ok:searched=3355
+1824|21:14:40|Cavebb|-636.0|-2015.0|67.0|80.7|259.191|wide:ok:searched=3635
+1843|21:14:41|Cavebc|-723.0|-2053.0|67.0|80.1|255.473|wide:ok:searched=3046
+1855|21:14:41|Cavebc|-725.0|-2053.0|67.0|78.5|245.374|wide:ok:searched=3046:kept
+1942|21:14:47|Cavebc|-736.0|-2056.0|69.0|88.4|287.565|wide:ok:searched=3046:kept
+2145|21:15:02|Caveba|-699.0|-2056.0|66.0|79.0|0|wide:ok:searched=3120
+2218|21:15:06|Cavebb|-642.0|-2019.0|65.0|79.3|255.714|wide:ok:searched=3591
+2248|21:15:08|Cavebc|-820.0|-2031.0|81.0|80.0|160.784|wide:ok:searched=2711
+2345|21:15:16|Cavebb|-703.0|-2049.0|65.0|80.3|0|wide:ok:searched=3120
+2389|21:15:26|Cavebb|-768.0|-2048.0|75.0|80.1|268.579|wide:ok:searched=2865
+2521|21:15:40|Cavebb|-761.0|-2070.0|71.0|80.1|261.264|wide:ok:searched=2927
+2649|21:15:50|Cavebb|-760.0|-2061.0|74.0|80.0|257.768|wide:ok:searched=2888
+2742|21:16:00|Cavebb|-818.0|-2031.0|81.0|80.0|149.773|wide:ok:searched=2716
+2754|21:16:03|Cavebb|-841.0|-2029.0|81.0|94.5|202.664|wide:ok:searched=2716:kept
+2783|21:16:10|Cavebb|-829.0|-1977.0|95.0|80.3|40.397|wide:ok:searched=1691
+2798|21:16:20|Cavebb|-776.0|-1925.0|94.0|80.0|22.082|wide:ok:searched=1324
+2822|21:16:25|Cavebb|-714.0|-1893.0|97.0|142.5|46.358|wide:ok:searched=1324:kept
+
+## post-fix full first leg payload (Cavebb)
+{"caller":"router","surface_leg":"surface","surface_added":87,"dst_x":-28.579999923706055,"dst_y":-1366.530029296875,"dst_z":94.87262725830078,"leg_x":-667.8056640625,"leg_y":-2044.796875,"leg_z":66.46952056884766,"turn_deg":0,"leg":1,"far":true,"d2":864.2631225585938,"path_type":1,"points":30,"path_len":80.34137725830078,"leg_cause":"wide_path","dst_shortcut":"none","walk":"ok","walk_judged":1,"walk_rejected":0,"walk_us":228.724,"walk_steps":171,"walk_enclosed":false,"walk_escape":false,"walk_max_below":0.01850128173828125,"walk_max_above":0.9029541015625,"walk_tries":"","far_plan":"wide_path","end_to_dst":932.0167846679688,"tries":"path:4:walkable:0.0[straight_tail] 0:4:94.8:-[straight_tail] 30:4:96.2:-[straight_tail] -30:4:95.4:-[no_gain:867.1] 60:4:95.1:-[no_gain:889.4] -60:4:93.0:-[no_gain:877.2] wide:ok:searched=3891","can_fly":false,"flying":false,"in_water":false,"swimming":false,"seg_dropped":1,"seg_min":0.35858452320098877,"dead_legs":0}
+
+## post-fix hop/trip progress (run 2)
+1041|21:13:43|Caveba|1|executor.hop_open|-596.0|-2019.0|61.0||1|walk
+1129|21:13:55|Cavebb|0|quest.accepted|-8915.0|-134.0|81.0|||
+1208|21:13:59|Cavebc|0|quest.accepted|-8916.0|-134.0|81.0|||
+1218|21:14:00|Cavebc|0|executor.hop_open|-8916.0|-134.0|81.0||1|walk
+1346|21:14:06|Cavebb|1|executor.hop_open|-596.0|-2019.0|61.0||1|walk
+1385|21:14:09|Cavebb||executor.trip_close||||cleared||
+1393|21:14:09|Cavebb|1|executor.hop_open|-611.0|-2025.0|61.0||1|walk
+1468|21:14:13|Cavebc|1|executor.trip_close|-610.0|-2030.0|58.0|teleported||
+1477|21:14:14|Cavebc|1|executor.hop_open|-610.0|-2030.0|58.0||1|walk
+1516|21:14:16|Cavebc||executor.trip_close||||cleared||
+1525|21:14:16|Cavebc|1|executor.hop_open|-600.0|-2027.0|59.0||1|walk
+1636|21:14:21|Caveba|1|death.died|-567.0|-2065.0|55.0|||
+1777|21:14:35|Cavebb|1|death.died|-646.0|-2032.0|65.0|||
+1819|21:14:39|Cavebb|1|executor.trip_close|-636.0|-2015.0|67.0|teleported||
+1823|21:14:40|Cavebb|1|executor.hop_open|-636.0|-2015.0|67.0||1|walk
+2096|21:14:58|Caveba|1|death.died|-699.0|-2056.0|66.0|||
+2173|21:15:03|Cavebc|1|death.died|-791.0|-2037.0|80.0|||
+2237|21:15:07|Cavebc|1|executor.trip_close|-820.0|-2031.0|81.0|teleported||
+2247|21:15:08|Cavebc|1|executor.hop_open|-820.0|-2031.0|81.0||1|walk
+2492|21:15:35|Cavebb|1|death.died|-775.0|-2044.0|76.0|||
+2500|21:15:37|Caveba|1|death.died|-679.0|-2002.0|63.0|||
+2512|21:15:39|Cavebb|1|executor.trip_close|-761.0|-2070.0|71.0|teleported||
+2520|21:15:40|Cavebb|1|executor.hop_open|-761.0|-2070.0|71.0||1|walk
+2585|21:15:45|Caveba|1|executor.trip_close|-683.0|-2007.0|64.0|teleported||
+2588|21:15:45|Caveba|1|executor.hop_open|-684.0|-2008.0|65.0||1|walk
+2807|21:16:23|Cavebc|1|executor.hop_open|-29.0|-1367.0|95.0||2|walk
+2813|21:16:24|Cavebc|1|executor.hop_open|-33.0|-1364.0|95.0||3|walk
+2880|21:16:39|Cavebc|1|executor.hop_open|-241.0|-801.0|8.0||4|walk
+2883|21:16:39|Cavebc|1|executor.hop_open|-241.0|-801.0|8.0||5|walk
+2910|21:16:54|Cavebb|1|executor.hop_open|-29.0|-1367.0|95.0||2|walk
+2916|21:16:55|Cavebb|1|executor.hop_open|-33.0|-1364.0|95.0||3|walk
+2929|21:17:09|Cavebb|1|executor.hop_open|-241.0|-801.0|8.0||4|walk
+2931|21:17:10|Cavebb|1|executor.hop_open|-241.0|-801.0|8.0||5|walk
+3026|21:17:50|Cavebc|1|executor.hop_open|368.0|1796.0|49.0||6|walk
+3028|21:17:50|Cavebc|1|executor.hop_open|368.0|1796.0|49.0||7|walk
+3033|21:17:53|Caveba|1|executor.hop_open|-29.0|-1367.0|95.0||2|walk
+3039|21:17:53|Caveba|1|executor.hop_open|-33.0|-1364.0|95.0||3|walk
+3046|21:18:08|Caveba|1|executor.hop_open|-241.0|-801.0|8.0||4|walk
+3048|21:18:09|Caveba|1|executor.hop_open|-241.0|-801.0|8.0||5|walk
+3056|21:18:21|Cavebb|1|executor.hop_open|368.0|1796.0|49.0||6|walk
+3058|21:18:21|Cavebb|1|executor.hop_open|368.0|1796.0|49.0||7|walk
+3100|21:18:59|Openrg|0|quest.accepted|-8915.0|-134.0|81.0|||
+3109|21:19:00|Openrg|0|executor.hop_open|-8915.0|-134.0|81.0||1|walk
+3117|21:19:00|Openrg|1|executor.trip_close|-451.0|-2650.0|96.0|teleported||
+3120|21:19:00|Openrg|1|executor.hop_open|-453.0|-2649.0|95.0||1|walk
+3127|21:19:02|Openrg||executor.trip_close||||cleared||
+3132|21:19:03|Openrg|1|executor.hop_open|-440.0|-2640.0|96.0||1|walk
+3136|21:19:03|Cavebc|1|executor.hop_open|-2465.0|2323.0|117.0||8|walk
+3138|21:19:04|Cavebc|1|executor.hop_open|-2465.0|2323.0|117.0||9|walk
+3165|21:19:19|Caveba|1|executor.hop_open|368.0|1796.0|49.0||6|walk
+3167|21:19:19|Caveba|1|executor.hop_open|368.0|1796.0|49.0||7|walk
+3190|21:19:34|Cavebb|1|executor.hop_open|-2465.0|2323.0|117.0||8|walk
+3192|21:19:34|Cavebb|1|executor.hop_open|-2465.0|2323.0|117.0||9|walk
+3277|21:19:54|Openrg|1|executor.hop_open|1332.0|-2257.0|91.0||2|walk
+3283|21:19:54|Openrg|1|executor.hop_open|1337.0|-2256.0|91.0||3|walk
+3420|21:20:14|Cavebc|1|death.died|-2920.0|2321.0|33.0|||
+3557|21:20:33|Caveba|1|executor.hop_open|-2465.0|2323.0|117.0||8|walk
+3560|21:20:33|Caveba|1|executor.hop_open|-2465.0|2323.0|117.0||9|walk
+3795|21:21:46|Cavebb|1|executor.hop_open|-4347.0|2320.0|29.0||10|portal
+3816|21:21:49|Cavebb|2444|executor.hop_open|-1941.0|6875.0|183.0||11|walk
+3824|21:21:50|Caveba|1|executor.hop_open|-4347.0|2320.0|29.0||10|portal
+3830|21:21:51|Cavebb|2444|executor.hop_open|-1935.0|6852.0|199.0||12|portal
+3842|21:21:53|Caveba|2444|executor.hop_open|-1941.0|6875.0|183.0||11|walk
+3851|21:21:54|Caveba|2444|executor.hop_open|-1935.0|6852.0|199.0||12|portal
+3860|21:21:55|Cavebb||executor.trip_close||||cleared||
+3866|21:21:55|Cavebb|0|executor.hop_open|-9041.0|918.0|67.0||1|walk
+3881|21:21:58|Caveba||executor.trip_close||||logout||
+3903|21:21:59|Openrg|1|executor.hop_open|4066.0|506.0|42.0||4|walk
+3905|21:21:59|Openrg|1|executor.hop_open|4066.0|506.0|42.0||5|walk
+3921|21:22:02|Caveba|0|executor.hop_open|-9041.0|918.0|67.0||1|walk
+3937|21:22:12|Cavebc|1|executor.hop_open|-4347.0|2320.0|29.0||10|portal
+3951|21:22:15|Cavebc|2444|executor.hop_open|-1941.0|6875.0|183.0||11|walk
+3963|21:22:16|Cavebc|2444|executor.hop_open|-1935.0|6852.0|199.0||12|portal
+3981|21:22:20|Cavebc||executor.trip_close||||cleared||
+3986|21:22:20|Cavebc|0|executor.hop_open|-9041.0|918.0|67.0||1|walk
+4037|21:22:49|Caveba|0|executor.trip_close|-8827.0|633.0|94.0|arrived||
+4039|21:22:49|Caveba|0|quest.accepted|-8827.0|633.0|94.0|||
+4044|21:22:49|Caveba|0|executor.hop_open|-8824.0|631.0|95.0||1|walk
+4080|21:23:04|Cavebb|0|executor.trip_close|-8902.0|-120.0|82.0|island_recovery||
+4086|21:23:04|Cavebb|0|executor.hop_open|-8902.0|-120.0|82.0||1|walk
+4099|21:23:10|Cavebb|0|executor.hop_open|-9066.0|-43.0|88.0||2|walk
+4101|21:23:10|Cavebb|0|executor.hop_open|-9066.0|-43.0|88.0||3|walk
+4117|21:23:20|Cavebb|0|executor.hop_open|-9434.0|85.0|57.0||4|portal
+4128|21:23:27|Openrg|1|executor.hop_open|7416.0|-455.0|0.0||6|portal
+3877|{"guide":"Leveling Guides\\Legion (10-70)\\Legion Intro","step":0,"zygor_step":0,"action":"accept","quest_id":40519,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (accept), no progress","framework_attempts":1,"then":"relog"}
+4037|{"trip_no":1,"outcome":"arrived","detail":"","ms":46057,"hops_done":1,"hops":1,"replans":0}
+4039|{"step":0,"quest":40519,"quest_level":12,"from":"gameobject","entry":206294,"giver_guid":"GameObject-0-1-0-0-206294-000000072A"}
+
+## regression bot Openrg far_plan counts (run 2)
+|2
+(near)|7
+bearing|7
+Openrg steer events naming wide: 0
+
+## SearchLongPath cost (Server.log, run 2)
+INFO PathGenerator::SearchLongPath cost: 8 calls in 78 s, worst 1122 us, total 6308 us
+INFO PathGenerator::SearchLongPath cost: 8 calls in 68 s, worst 799 us, total 4923 us
+INFO PathGenerator::SearchLongPath cost: 2 calls in 340 s, worst 297 us, total 350 us
+INFO PathGenerator::SearchLongPath cost: 14 calls in 85 s, worst 1779 us, total 3079 us
+
+## every steer event after hop 1 that asked the wider search (run 2, id > 2822): id|bot|map|type|far_plan|tries
+3833|Cavebb|2444|leg||direct:4:183.3:- floor:1:197.7:-[here] wide:unreached:searched=23 walk:direct:below_ground@3
+3854|Caveba|2444|leg||direct:4:183.3:- floor:1:197.7:-[here] wide:unreached:searched=23 walk:direct:below_ground@3
+3929|Cavebb|0|blocked||path:4:walkable:1.9[straight_tail] 0:4:101.9:-[straight_tail] 30:4:106.7:-[no_gain:811.7] -30:4:99.7:-[straight_tail] 60:4:143.5:-[no_gain:811.4] -60:4:107.8:-[no_gain:813.3] wide:unreached:searched=397
+3942|Caveba|0|blocked||path:4:walkable:0.1[straight_tail] 0:4:105.6:-[straight_tail] 30:4:99.1:- -30:4:101.9:-[straight_tail] 60:4:108.1:-[no_gain:298.6] -60:4:122.6:-[no_gain:298.5] wide:unreached:searched=397 walk:turn30:knee_hit@1
+3961|Cavebb|0|blocked||path:4:walkable:1.9[straight_tail] 0:4:101.9:-[straight_tail] 30:4:106.7:-[no_gain:811.7] -30:4:99.7:-[straight_tail] 60:4:143.5:-[no_gain:811.4] -60:4:107.8:-[no_gain:813.3] wide:unreached:searched=397
+3966|Cavebc|2444|leg||direct:4:183.3:- floor:1:197.7:-[here] wide:unreached:searched=23 walk:direct:below_ground@3
+3996|Cavebb|0|blocked||path:4:walkable:1.9[straight_tail] 0:4:101.9:-[straight_tail] 30:4:106.7:-[no_gain:811.7] -30:4:99.7:-[straight_tail] 60:4:143.5:-[no_gain:811.4] -60:4:107.8:-[no_gain:813.3] wide:unreached:searched=397
+4003|Cavebc|0|blocked||path:4:walkable:1.9[straight_tail] 0:4:101.9:-[straight_tail] 30:4:106.7:-[no_gain:811.7] -30:4:99.7:-[straight_tail] 60:4:143.5:-[no_gain:811.4] -60:4:107.8:-[no_gain:813.3] wide:unreached:searched=397
+4011|Cavebb|0|blocked||path:4:walkable:1.9[straight_tail] 0:4:101.9:-[straight_tail] 30:4:106.7:-[no_gain:811.7] -30:4:99.7:-[straight_tail] 60:4:143.5:-[no_gain:811.4] -60:4:107.8:-[no_gain:813.3] wide:unreached:searched=397
+4031|Cavebb|0|blocked||path:4:walkable:1.9[straight_tail] 0:4:101.9:-[straight_tail] 30:4:106.7:-[no_gain:811.7] -30:4:99.7:-[straight_tail] 60:4:143.5:-[no_gain:811.4] -60:4:107.8:-[no_gain:813.3] wide:unreached:searched=397
+4047|Caveba|0|blocked||path:36:walk:322.0 0:4:99.3:- 30:4:114.3:- -30:4:135.9:- 60:4:126.3:- -60:4:124.9:- wide:unreached:searched=8192 walk:path:knee_hit@1 walk:turn0:knee_hit@1 walk:turn30:knee_hit@1 walk:turn-30:knee_hit@1 walk:turn60:knee_hit@1 walk:turn-60:knee_hit@1
+4185|Openrg|2444|leg||direct:4:183.3:- floor:1:197.7:-[here] wide:unreached:searched=23 walk:direct:below_ground@3
