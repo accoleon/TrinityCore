@@ -16,7 +16,6 @@
  */
 
 #include "PathGenerator.h"
-#include <cstring>
 #include <atomic>
 #include <chrono>
 #include <mutex>
@@ -278,20 +277,7 @@ float PathDoorFilter::getCost(float const* pa, float const* pb,
     static constexpr float DOOR_STEP_REACH_YD = 0.5f;
     G3D::Vector3 const a(pa[2], pa[0], pa[1]);
     G3D::Vector3 const b(pb[2], pb[0], pb[1]);
-    char const* const traceTag = Map::DoorTraceTag();
-    if (traceTag)
-        Map::SetDoorTrace("cost");
-    GameObject const* const traceDoor = _map->GetClosedDoorOnSegment(*_phaseShift, a, b, nullptr, nullptr, DOOR_STEP_REACH_YD);
-    if (traceTag && traceDoor)
-    {
-        Map::CountDoorTraceCost(traceDoor, true);
-        if (std::strcmp(traceTag, "prod") == 0 || std::strncmp(traceTag, "seq", 3) == 0)
-            TC_LOG_INFO("server.worldserver", "TRACE i1202 {} getCost door {} step ({:.2f},{:.2f},{:.2f})->({:.2f},{:.2f},{:.2f}) base {:.2f} prev {} cur {} next {}",
-                traceTag, traceDoor->GetSpawnId(), a.x, a.y, a.z, b.x, b.y, b.z, cost, uint64(prevRef), uint64(curRef), uint64(nextRef));
-    }
-    if (traceTag)
-        Map::SetDoorTrace(traceTag);
-    if (GameObject const* door = traceDoor)
+    if (GameObject const* door = _map->GetClosedDoorOnSegment(*_phaseShift, a, b, nullptr, nullptr, DOOR_STEP_REACH_YD))
     {
         _doorMet = door;
         return cost + DOOR_CROSSING_COST;
@@ -343,13 +329,6 @@ PathGenerator::DoorCutResult PathGenerator::CutPointsAtClosedDoor(WorldObject co
         return DoorCutResult::None;
 
     PhaseShift const& phaseShift = mover->GetPhaseShift();
-    if (Map::DoorTraceTag())
-    {
-        std::string pts;
-        for (G3D::Vector3 const& p : points)
-            pts += Trinity::StringFormat(" ({:.2f},{:.2f},{:.2f})", p.x, p.y, p.z);
-        TC_LOG_INFO("server.worldserver", "TRACE i1202 {} cutcheck points{}", Map::DoorTraceTag(), pts);
-    }
     float travelled = 0.0f;     // the path's length up to point i - 1
     for (size_t i = 1; i < points.size(); ++i)
     {

@@ -696,7 +696,6 @@ public:
             // Item 1049: dry run of TryFlyTo's flight plan (read-only).
             { "flyplan", HandleBotsFlyPlanCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "navpath", HandleBotsNavPathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
-            { "navpathseq", HandleBotsNavPathSeqCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "unitpos", HandleBotsUnitPosCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "widepath", HandleBotsWidePathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "islandreload", HandleBotsIslandReloadCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
@@ -3241,20 +3240,11 @@ public:
             return false;
         }
         PathGenerator path(bot);
-        Map::SetDoorTrace("gen");
         path.CalculatePath(x, y, z, false);
-        std::string const genCost = Map::TakeDoorTraceCounts();
         G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         G3D::Vector3 const to(x, y, z);
-        Map::SetDoorTrace("wide");
         std::string const wide = path.DescribeLongPath(from, to, nodes.value_or(65535), polys.value_or(8192), corners.value_or(24));
-        std::string const wideCost = Map::TakeDoorTraceCounts();
-        Map::SetDoorTrace("prod");
         std::string const prod = path.DescribeLongPath(from, to, 1024, MAX_PATH_LENGTH, corners.value_or(24));
-        std::string const prodCost = Map::TakeDoorTraceCounts();
-        Map::SetDoorTrace(nullptr);
-        TC_LOG_INFO("server.worldserver", "TRACE i1202 navpath {} ({:.2f},{:.2f},{:.2f})->({:.2f},{:.2f},{:.2f}) getCost door hits spawn:extended/unextended gen[{} ] wide[{} ] prod[{} ]",
-            bot->GetName(), from.x, from.y, from.z, x, y, z, genCost, wideCost, prodCost);
         // Item 1160: the same wider search with every polygon flag allowed (is a NAV_* flag what separates the two ends?).
         path.SetProbeAnyFlags(true);
         std::string const any = path.DescribeLongPath(from, to, nodes.value_or(65535), polys.value_or(8192), corners.value_or(24));
@@ -3273,28 +3263,6 @@ public:
         BotEvent("Travel", "steer", "nav_path").Bot(bot).By("gm").UInt("map", bot->GetMapId())
             .Real("x", from.x).Real("y", from.y).Real("z", from.z).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
             .Str("wide", wide).Str("prod", prod).Str("any", any).Str("gen", gen).Emit();
-        return true;
-    }
-
-    // TRACE i1202 (temporary): two CalculatePath calls on one PathGenerator (as FollowMovementGenerator reuses its _path).
-    static bool HandleBotsNavPathSeqCommand(ChatHandler* handler, std::string_view botName, float x1, float y1, float z1, float x2, float y2, float z2)
-    {
-        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
-        if (!bot || !bot->IsInWorld())
-            return false;
-        PathGenerator path(bot);
-        Map::SetDoorTrace("seq1");
-        for (int k = 0; k < 2; ++k)
-        {
-            Map::SetDoorTrace(k ? "seq2" : "seq1");
-            path.CalculatePath(k ? x2 : x1, k ? y2 : y1, k ? z2 : z1, false);
-            std::string const cost = Map::TakeDoorTraceCounts();
-            Movement::PointsArray const& pts = path.GetPath();
-            G3D::Vector3 const last = pts.empty() ? G3D::Vector3() : pts.back();
-            handler->SendSysMessage(Trinity::StringFormat("  seq{}: type={} points={} polys={} last=({:.2f},{:.2f},{:.2f}) {} cost[{} ]", k + 1,
-                uint32(path.GetPathType()), pts.size(), path.GetPolyLength(), last.x, last.y, last.z, path.DescribePolyDiag(), cost));
-        }
-        Map::SetDoorTrace(nullptr);
         return true;
     }
 

@@ -526,11 +526,6 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         void AddDoor(GameObject* door);
         void RemoveDoor(GameObject* door);
         bool HasDoors() const { return !_doors.empty(); }
-        // TRACE i1202 (temporary): on this thread, log every door hit and count getCost hits per door spawn.
-        static void SetDoorTrace(char const* tag);
-        static char const* DoorTraceTag();
-        static void CountDoorTraceCost(GameObject const* door, bool unextendedHit);
-        static std::string TakeDoorTraceCounts();
 
         void RequestRebuildNavMeshOnGameObjectModelChange(GameObjectModel const& model, PhaseShift const& phaseShift);
 
