@@ -105,8 +105,11 @@ namespace
 
     // How many already-satisfied steps the cursor may seek past in one tick. A
     // route the bot has finished is skipped in a few ticks instead of a walk to
-    // every step; the bound keeps one tick's work small.
-    constexpr uint32 MAX_STEP_SKIP = 64;
+    // every step; the bound keeps one tick's work small. Item 1302: it covers a whole
+    // skipped chapter (the War Within intro skip passes the Dalaran introduction's 83
+    // rows): a seek that stops inside it executes a row on the chapter's map, whose trip
+    // the router cannot plan, and the bot stops.
+    constexpr uint32 MAX_STEP_SKIP = 256;
 
     // How often the persisted route cursor (`character_bot_route`) may be
     // written. A restart therefore resumes at most this far behind the live
