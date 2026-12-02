@@ -2127,6 +2127,9 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
     // `effective` is the health the target gained and the rest is overheal.
     uint32 const amount = healInfo.GetOriginalHeal();
     uint32 const absorbed = healInfo.GetAbsorb();
+    // Item 1187: a heal of 0 with nothing absorbed (a Health Leech that heals nothing) is no event.
+    if (amount == 0 && absorbed == 0)
+        return;
     uint32 const effective = healInfo.GetEffectiveHeal();
     uint32 const landed = amount > absorbed ? amount - absorbed : 0;
     uint32 const overheal = landed > effective ? landed - effective : 0;
