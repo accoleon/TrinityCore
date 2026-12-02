@@ -843,8 +843,9 @@ private:
         // pick skips them: a creature whose SmartAI SPELLHIT credit is NOT_REPEATABLE credits once per life (a respawn has
         // a new guid).
         std::set<ObjectGuid> ItemUseSeeded;   // bot-state: owner State
-        // The creatures this step's item use walked toward without closing on them (ItemUseApproachStalled), same key
-        // as the streak above: no pick returns them again.
+        // The creatures this step's item use walked toward without closing on them (ItemUseApproachStalled), or whose
+        // use before a fight the core refused (UseConditionItemBeforeFight), same key as the streak above: no pick
+        // returns them again.
         std::set<ObjectGuid> ItemUseUnreachable;   // bot-state: owner State
         // The item-use walk's approach watch: the creature walked to, when its distance last dropped a yard below its
         // best, that best, and the watch's last tick.
@@ -1991,6 +1992,16 @@ private:
     /// an npc_id, its quest in progress and objective open, the item usable, the nearest living one within the item
     /// spell's reach and in line of sight; nullptr otherwise. The step's walk ends on it (the step tick).
     Creature* UseStepCreatureInReach(Player* bot, State const& state, BotGuideStep const& step) const;
+    /// The `use` row of the cursor's bound group (the cursor's own row when unbound) that names no creature and whose
+    /// item spell's conditions name the creatures it works on, while its quest is in progress, its objective is open
+    /// and the item is carried: the row, its quest, the item's spell and those creature entries; nullptr otherwise.
+    /// Those creatures are the group's own targets whichever of its rows the cursor is on.
+    BotGuideStep const* OpenConditionUseRow(Player* bot, State const& state, uint32& questId, uint32& spellId,
+        std::vector<uint32>& entries) const;
+    /// The layer is about to fight \a target, one of the open condition `use` row's creatures (it attacked the bot):
+    /// the item is used on it first when it is in the spell's reach and the use has not landed on it yet, because
+    /// a dead one gives no credit. True when the item was cast this tick (the fight starts on the next one).
+    bool UseConditionItemBeforeFight(Player* bot, State& state, Creature* target);
     /// What EngageFromQuestVehicle did this tick.
     enum class VehicleEngage : uint8 { None, Cast, Driving, Waiting };
     /// The vehicle's own spells at the quest's open MONSTER objective targets: cast one that is in
