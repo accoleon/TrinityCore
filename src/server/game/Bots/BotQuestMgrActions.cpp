@@ -1785,7 +1785,7 @@ namespace
     }
 
     /// The ledger wording for a target no grid search can reach: "" when the entry
-    /// has at least one default-phase spawn (the search simply has not reached it
+    /// has at least one default-visible spawn (no phase, DEFAULT_PHASE, always-visible, inverse; the search simply has not reached it
     /// yet) or no spawn at all (a different defect: no_starter / no_drop_source).
     std::string DescribePhasedSpawns(std::string const& table, uint32 entry)
     {

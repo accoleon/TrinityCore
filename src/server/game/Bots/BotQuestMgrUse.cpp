@@ -6824,9 +6824,15 @@ namespace BotWorldIndex
         {
             SpawnSummary& info = index[data.id];
             ++info.Spawns;
-            if (!data.phaseId)
+            PhaseShift shift;
+            PhasingHandler::InitDbPhaseShift(shift, data.phaseUseFlags, data.phaseId, data.phaseGroup);
+            // the core's own visibility test against a bot with no special phase: Unphased (no phase /
+            // DEFAULT_PHASE / ALWAYS_VISIBLE) or Inverse (seen by everyone outside the phase) is visible
+            static PhaseShift const noSpecialPhase;
+            if (noSpecialPhase.CanSee(shift))
                 ++info.Unphased;
-            info.Phases.push_back(data.phaseId);
+            for (PhaseShift::PhaseRef const& phase : shift.GetPhases())
+                info.Phases.push_back(phase.Id);
         }
 
         void SortPhases(std::unordered_map<uint32, SpawnSummary>& index)
