@@ -19,6 +19,10 @@
 #define _Shadowfang_Keep_h__
 
 #include "CreatureAIImpl.h"
+#include "Creature.h"
+#include "Log.h"
+#include "Map.h"
+#include "SpellInfo.h"
 
 constexpr char const* SFKScriptName = "instance_shadowfang_keep";
 constexpr char const* DataHeader = "SFK";
@@ -104,6 +108,12 @@ enum SFKWorldStates
     // Commander Springvale
     WORLD_STATE_ID_TO_THE_GROUND = 5672
 };
+
+// The casts of the boss scripts, one `scripts.sfk` line each (the boss state lines carry the same instance id)
+inline void LogBossCast(Creature const* creature, SpellInfo const* spell)
+{
+    TC_LOG_INFO("scripts.sfk", "SFK instance {} cast by {} ({}) spell {}", creature->GetMap()->GetInstanceId(), creature->GetEntry(), creature->GetName(), spell->Id);
+}
 
 template <class AI, class T>
 inline AI* GetShadowfangKeepAI(T* obj)

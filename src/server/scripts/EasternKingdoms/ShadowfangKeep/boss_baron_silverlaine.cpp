@@ -125,6 +125,8 @@ struct boss_baron_silverlaine : public BossAI
             events.ScheduleEvent(EVENT_VEIL_OF_SHADOW, 5s);
     }
 
+    void OnSpellCast(SpellInfo const* spell) override { LogBossCast(me, spell); }
+
     void JustDied(Unit* /*killer*/) override
     {
         Talk(SAY_DEATH);
@@ -305,6 +307,8 @@ struct npc_sfk_worgen_spirit : public ScriptedAI
                 break;
         }
     }
+
+    void OnSpellCast(SpellInfo const* spell) override { LogBossCast(me, spell); }
 
     void JustDied(Unit* /*killer*/) override
     {

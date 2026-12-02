@@ -145,6 +145,7 @@ struct boss_baron_ashbury : public BossAI
     // OnSpellFailed on an interrupted or failed cast
     void OnSpellCast(SpellInfo const* spell) override
     {
+        LogBossCast(me, spell);
         if (!spell->IsChanneled())
             SpellEnded(spell);
     }

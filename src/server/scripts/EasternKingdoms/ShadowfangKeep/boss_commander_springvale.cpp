@@ -124,6 +124,8 @@ struct boss_commander_springvale : public BossAI
             events.ScheduleEvent(EVENT_SUMMON_ADDS, 41s);
     }
 
+    void OnSpellCast(SpellInfo const* spell) override { LogBossCast(me, spell); }
+
     void JustDied(Unit* /*killer*/) override
     {
         Talk(SAY_DEATH);
