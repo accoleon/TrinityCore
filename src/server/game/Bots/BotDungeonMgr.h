@@ -274,6 +274,8 @@ public:
     /// Item 1285: drop \a bot's held nav-link approach (a Travel.navlink.approach result=released row naming \a why);
     /// false when it held none.
     bool DropNavApproach(Player* bot, char const* why);
+    /// Item 1298: ends a held chase approach (one begun for a creature) without a cooldown.
+    bool ReleaseChaseApproach(Player* bot, char const* why);
 
     /// Roadmap item 869, the rotation gate `first_gather`: `bot` is a member of a
     /// run this manager drives on the run's map, the run has opened no pull yet,
@@ -424,7 +426,7 @@ public:
     /// mouth ends nearer the target than the bot's own path does (BotSteer's PlanNavLink rule, which the open world
     /// alone used). Returns true while the bot walks to the mouth (the caller emits no move of its own); once in the
     /// mouth, `TryNavLinkCross` takes the link. \a reason names the caller in the `Travel.navlink.approach` row.
-    bool TryNavLinkApproach(Player* bot, float tx, float ty, float tz, char const* reason);
+    bool TryNavLinkApproach(Player* bot, float tx, float ty, float tz, char const* reason, ObjectGuid targetGuid = ObjectGuid::Empty);
 
 private:
     BotDungeonMgr() = default;
@@ -1694,6 +1696,8 @@ private:
     struct NavApproach
     {
         uint32 LinkId = 0;
+        /// Item 1298: the creature a chase approach was begun for (empty for every other caller).
+        ObjectGuid TargetGuid;
         float Tx = 0.0f, Ty = 0.0f, Tz = 0.0f;
         float Nx = 0.0f, Ny = 0.0f, Nz = 0.0f;
         /// Item 1234: the member's own point inside the mouth (a random point within the link's radius that is on the

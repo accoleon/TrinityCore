@@ -884,6 +884,8 @@ private:
     /// path installed is not this one) and whether it was the angled one behind the target.
     /// `AbstractFollower` does not expose a chase's angle, so the branch remembers it.
     void const* _meleeChaseGenerator = nullptr;
+    /// Item 1298: the melee chase holds a nav-link approach for its target (released when the chase stops needing it).
+    bool _chaseApproachHeld = false;
     bool _meleeChaseBehind = false;
     /// Item 767: the geometry the last posture line reported (the melee bot's side of the
     /// target's flank, or the tank's count of attackers behind it; -1 = not melee).
