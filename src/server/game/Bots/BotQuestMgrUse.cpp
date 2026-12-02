@@ -659,22 +659,34 @@ namespace
     /// FindNearestOfEntries (alive, any faction) preferring a creature not in \a skip - the ones this step's
     /// item use already landed on. With none of those left it falls back to the nearest one: a creature whose credit
     /// repeats takes every use (28521 Nass, the one summon 12630's item is used on 10 times), and one that is spent
-    /// ends the step through NoteItemUseResult's no-credit streak.
-    Creature* FindNearestOfEntriesExcept(Player* bot, std::vector<uint32> const& entries, float range, std::set<ObjectGuid> const* skip)
+    /// ends the step through NoteItemUseResult's no-credit streak. A creature in \a never (one this step's walk did not
+    /// close on, ItemUseApproachStalled) is never returned, the fallback included: with only those left the answer
+    /// is nullptr, the callers' no-target path.
+    Creature* FindNearestOfEntriesExcept(Player* bot, std::vector<uint32> const& entries, float range, std::set<ObjectGuid> const* skip,
+        std::set<ObjectGuid> const* never = nullptr)
     {
-        if (!skip || skip->empty())
+        if ((!skip || skip->empty()) && (!never || never->empty()))
             return FindNearestOfEntries(bot, entries, range, /*attackableOnly*/ false);
         Creature* best = nullptr;
+        Creature* fallback = nullptr;
         float bestDistance = 0.0f;
+        float fallbackDistance = 0.0f;
         for (uint32 entry : entries)
         {
             std::list<Creature*> creatures;
             bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
             for (Creature* creature : creatures)
             {
-                if (!creature->IsAlive() || !creature->IsInWorld() || skip->count(creature->GetGUID()))
+                if (!creature->IsAlive() || !creature->IsInWorld() || (never && never->count(creature->GetGUID())))
                     continue;
                 float const distance = bot->GetDistance(creature);
+                if (!fallback || distance < fallbackDistance)
+                {
+                    fallback = creature;
+                    fallbackDistance = distance;
+                }
+                if (skip && skip->count(creature->GetGUID()))
+                    continue;
                 if (!best || distance < bestDistance)
                 {
                     best = creature;
@@ -682,8 +694,16 @@ namespace
                 }
             }
         }
-        return best ? best : FindNearestOfEntries(bot, entries, range, /*attackableOnly*/ false);
+        return best ? best : fallback;
     }
+
+    /// An item-use walk to one creature whose distance does not drop a yard below its best for this long gives that
+    /// creature up (ItemUseApproachStalled). Well inside the quest walk's own watchdog (ROUTED_WALK_STALL_MS), whose
+    /// fire opens a routed trip that ends the step with hop_failed when the creature has no path to it.
+    constexpr uint32 ITEM_USE_APPROACH_STALL_MS = 20000;
+    static_assert(ITEM_USE_APPROACH_STALL_MS < BotRoutedWalk::ROUTED_WALK_STALL_MS);
+    /// A gap this long between two ticks of one item-use walk (another action had the bot) starts its watch over.
+    constexpr uint32 ITEM_USE_APPROACH_GAP_MS = 5000;
 
     /// A refusal that passes with the bot's next tick (position, motion, cooldown) and does not count
     /// toward the item-use bound; the others (spell focus missing, bad target, ...) repeat until the data changes.
@@ -3142,7 +3162,8 @@ Creature* BotQuestMgr::UseStepCreatureInReach(Player* bot, State const& state, B
         return nullptr;
     // The nearest living one within the spell's reach is the one UseItemOnStepCreature picks (its nearest in search range).
     float const searchYd = std::max(BOT_QUEST_ITEM_RANGE, spellInfo->GetMaxRange(false, bot)) + 5.0f;
-    Creature* target = FindNearestOfEntriesExcept(bot, { step.NpcId }, searchYd, ItemUseSeededThisStep(state));
+    Creature* target = FindNearestOfEntriesExcept(bot, { step.NpcId }, searchYd, ItemUseSeededThisStep(state),
+        ItemUseUnreachableThisStep(state));
     if (!target || !IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE) || !bot->IsWithinLOSInMap(target))
         return nullptr;
     return target;
@@ -3176,7 +3197,8 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
     }
 
     SyncItemUseStreak(state);
-    Creature* target = FindNearestOfEntriesExcept(bot, { step.NpcId }, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded);
+    Creature* target = FindNearestOfEntriesExcept(bot, { step.NpcId }, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded,
+        &state.ItemUseUnreachable);
     if (!target)
     {
         // None living in reach: walk to the row's point, then a bound row waits there for a respawn.
@@ -3206,10 +3228,13 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
         DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to use item " + std::to_string(guideItemId) + " on it",
             std::to_string(uint32(bot->GetDistance(target))) + " yd away");
+        if (ItemUseApproachStalled(bot, state, target, questId))
+            return true;        // the next tick picks another one
         WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         return true;
     }
 
+    ResetItemUseApproach(state);        // in reach: a later walk to it starts a new watch
     uint32 const now = getMSTime();
     if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
         return true;
@@ -3303,7 +3328,8 @@ bool BotQuestMgr::GatherOwnedSummonsWithItem(Player* bot, State& state, uint32 q
     if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsInCombat())
         return true;                            // the rotation answers what attacks (a Scarlet Ghost), then the next use
 
-    Creature* target = FindNearestOfEntriesExcept(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded);
+    Creature* target = FindNearestOfEntriesExcept(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded,
+        &state.ItemUseUnreachable);
     if (!target)
     {
         DiagStep(bot, state, "no creature the item works on in reach",
@@ -3314,10 +3340,13 @@ bool BotQuestMgr::GatherOwnedSummonsWithItem(Player* bot, State& state, uint32 q
     float const reachYd = std::max(2.0f, spellInfo->GetMaxRange(false, bot) - 3.0f);
     if (bot->GetDistance(target) > reachYd || !bot->IsWithinLOSInMap(target))
     {
+        if (ItemUseApproachStalled(bot, state, target, questId))
+            return true;        // the next tick picks another one
         WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         return true;
     }
 
+    ResetItemUseApproach(state);        // in reach: a later walk to it starts a new watch
     uint32 const now = getMSTime();
     if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
         return true;
@@ -3424,7 +3453,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
 
     SyncItemUseStreak(state);
     Creature* target = reach.Entries.empty()
-        ? FindNearestOfEntriesExcept(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded)
+        ? FindNearestOfEntriesExcept(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded, &state.ItemUseUnreachable)
         : FindNearestUnmarkedOfEntries(bot, reach.Entries, reach.Markers, BOT_QUEST_ITEM_SEARCH_RANGE);
     if (!target)
         return false;
@@ -3448,10 +3477,13 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to use item " + std::to_string(guideItemId) + " in its spell's range",
             std::to_string(uint32(bot->GetDistance(target))) + " yd away");
+        if (ItemUseApproachStalled(bot, state, target, questId))
+            return true;        // the next tick picks another one
         WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         return true;
     }
 
+    ResetItemUseApproach(state);        // in reach: a later walk to it starts a new watch
     uint32 const now = getMSTime();
     if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
         return true;
@@ -4916,11 +4948,77 @@ void BotQuestMgr::SyncItemUseStreak(State& state)
     state.ItemUseLanded = 0;
     state.ItemUseTotal = 0;
     state.ItemUseSeeded.clear();
+    state.ItemUseUnreachable.clear();
+    ResetItemUseApproach(state);
 }
 
 std::set<ObjectGuid> const* BotQuestMgr::ItemUseSeededThisStep(State const& state)
 {
     return state.ItemUseStep == state.Step && state.ItemUseKey == state.EvStepOpenMs ? &state.ItemUseSeeded : nullptr;
+}
+
+std::set<ObjectGuid> const* BotQuestMgr::ItemUseUnreachableThisStep(State const& state)
+{
+    return state.ItemUseStep == state.Step && state.ItemUseKey == state.EvStepOpenMs ? &state.ItemUseUnreachable : nullptr;
+}
+
+void BotQuestMgr::ResetItemUseApproach(State& state)
+{
+    state.ItemUseApproachTarget.Clear();
+    state.ItemUseApproachSinceMs = 0;
+    state.ItemUseApproachTickMs = 0;
+    state.ItemUseApproachBest = 0.0f;
+}
+
+bool BotQuestMgr::ItemUseApproachStalled(Player* bot, State& state, Creature* target, uint32 questId)
+{
+    uint32 const now = getMSTime();
+    float const distance = bot->GetExactDist(target);
+    // Combat, a cast, or a gap where another action had the bot: the walk was not the bot's to make, so the watch
+    // starts over from where it stands.
+    bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING)
+        || (state.ItemUseApproachTickMs && getMSTimeDiff(state.ItemUseApproachTickMs, now) > ITEM_USE_APPROACH_GAP_MS);
+    state.ItemUseApproachTickMs = now;
+    if (state.ItemUseApproachTarget != target->GetGUID() || held || distance < state.ItemUseApproachBest - 1.0f)
+    {
+        state.ItemUseApproachTarget = target->GetGUID();
+        state.ItemUseApproachSinceMs = now;
+        state.ItemUseApproachBest = distance;
+        return false;
+    }
+    uint32 const stalledMs = getMSTimeDiff(state.ItemUseApproachSinceMs, now);
+    if (stalledMs < ITEM_USE_APPROACH_STALL_MS)
+        return false;
+
+    state.ItemUseUnreachable.insert(target->GetGUID());
+    InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "target_unreachable")
+        .UInt("spawn", uint32(target->GetSpawnId())).Real("closest_yd", state.ItemUseApproachBest).Real("yd", distance)
+        .UInt("ms", stalledMs).UInt("excluded", uint32(state.ItemUseUnreachable.size()))
+        .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+        .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY()).Real("target_z", target->GetPositionZ())
+        .Emit();
+    ResetItemUseApproach(state);
+
+    // The walk to it ends here. The step's own walk has no trip (a trip owns the bot and the step action does not run
+    // under one); one still open is closed so its watchdog does not keep timing a walk nobody makes.
+    if (state.Trip.Mode && !state.Trip.ForRoute)
+    {
+        CloseTripEvent(bot, state, "abandoned", "item-use target " + std::to_string(target->GetEntry()) + " gave up: no closer in "
+            + std::to_string(stalledMs) + " ms");
+        ClearTravelPlan(state);
+    }
+    // The quest walk's watchdog (WatchQuestWalk) starts over with the next target instead of carrying this walk's clock.
+    state.HasMoveTarget = false;
+    state.QuestWalkBest = 0.0f;
+    state.QuestWalkGauge = BotWalkGauge();
+    state.QuestWalkAwayLeg = false;
+    state.QuestWalkAwaySinceMs = 0;
+    state.QuestWalkEvWatch = 0;
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        bot->GetMotionMaster()->MoveIdle();
+    if (bot->isMoving())
+        bot->StopMoving();
+    return true;
 }
 
 bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result)
