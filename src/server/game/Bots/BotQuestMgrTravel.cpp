@@ -3238,6 +3238,34 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
     if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
         return false;
 
+    // Item 1302: an `accept` the guide names no giver or place for (`accept The War Within##78713`, Zygor's "you will
+    // automatically accept this quest") was located on the quest's POI - where the quest sends the player (Silithus),
+    // not where it is taken. Its giver's nearest spawn on the bot's map (Thrall 221949 in Orgrimmar) is the trip's end.
+    if (step.Action == BotGuideAction::Accept && step.LocSource == BotGuideLocSource::Poi && step.QuestId && !step.NpcId)
+    {
+        BotCreatureSpawnPoint const* best = nullptr;
+        float bestD = 0.0f;
+        for (uint32 entry : sBotGuideMgr->GetQuestStarters(step.QuestId))
+            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+            {
+                if (spawn.Map != bot->GetMapId())
+                    continue;
+                float const d = bot->GetExactDist2d(spawn.X, spawn.Y);
+                if (!best || d < bestD)
+                {
+                    best = &spawn;
+                    bestD = d;
+                }
+            }
+        if (best)
+        {
+            x = best->X;
+            y = best->Y;
+            z = best->Z;
+            return true;
+        }
+    }
+
     // Item 1049: a click step's trip goes to the object's own spawn when one stands at the guide point. The guide point's z
     // is a floor resolved there (the ground, or the floor near the bot's own height), which need not be the object's: the
     // Neferset Frond 206579 stands on a terrace at z 35.5 over a walled pocket at z 10.8 that the guide point resolves to
