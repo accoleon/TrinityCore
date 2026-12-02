@@ -1,0 +1,9 @@
+# Observable 1c: after 10 Twilight Saboteur/Wrecker kills (the client fighting: TargetUnit through `.wth do target`,
+# interact, the Retribution keys) Light Show completed and was turned in by the server 2 s later.
+wth-char Andra
+assert-log 'Player Andra \(Player-1-00000004\): task quest 90849 auto turned in \(no quest ender\)' == 1
+expect 'eval return {done=C_QuestLog.IsQuestFlaggedCompleted(90849),on=C_QuestLog.IsOnQuest(90849)}' 'results[0].done' == true
+expect 'eval return {on=C_QuestLog.IsOnQuest(90849)}' 'results[0].on' == false
+console saveall
+wait-db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid = 4 AND quest = 90849" == 1
+assert-db "SELECT COUNT(*) FROM character_queststatus WHERE guid = 4 AND quest = 90849" == 0

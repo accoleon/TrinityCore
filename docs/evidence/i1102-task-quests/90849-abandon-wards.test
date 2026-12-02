@@ -1,0 +1,69 @@
+# Observable 4 + 1b: Andra walks into Dawnstar Village (Light Show added), abandons it inside, teleports out and runs
+# back in: the quest is re-added fresh ("restored progress none": an abandoned quest has no saved progress). Then the
+# wards: ward 99401500 once (1/6), the same ward again (no credit, still 1/6), five other wards (6/6).
+# Movement: autorun bound to F9; interact: soft-target interact (INTERACTTARGET bound to J). SetBinding is refused in
+# combat, so the test starts outside the village and waits for combat to drop.
+wth-char Andra
+type .go xyz 11405 -4070 8 2858 5.24
+sleep 12
+expect 'eval return {c=InCombatLockdown()}' 'results[0].c' == false
+expect 'eval return {ok=SetBinding("F9","TOGGLEAUTORUN")}' 'results[0].ok' == true
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") return {ok=SetBinding("J","INTERACTTARGET")}' 'results[0].ok' == true
+expect 'eval return {on=C_QuestLog.IsOnQuest(90849)}' 'results[0].on' == false
+key F9
+wait-log 'Task quest area: Andra .* entered the area of quest 90849: quest added' 1 30
+key F9
+sleep 1
+expect 'eval return {on=C_QuestLog.IsOnQuest(90849)}' 'results[0].on' == true
+expect 'eval C_QuestLog.SetSelectedQuest(90849) C_QuestLog.SetAbandonQuest() C_QuestLog.AbandonQuest() return {}' '$ok' == 1
+sleep 2
+expect 'eval return {on=C_QuestLog.IsOnQuest(90849)}' 'results[0].on' == false
+type .go xyz 11405 -4070 8 2858 5.24
+sleep 5
+expect 'eval return {on=C_QuestLog.IsOnQuest(90849)}' 'results[0].on' == false
+key F9
+wait-log 'Task quest area: Andra .* entered the area of quest 90849: quest added, restored progress none' 1 30
+key F9
+sleep 1
+expect questlog '[questID=90849].objectives[0].numFulfilled' == 0
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 0
+type .go xyz 11405.8 -4091.7 3.1 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 1
+key j
+sleep 3
+assert-log 'Luminescent Ward 99401500: Andra already activated it, no credit' == 1
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 1
+type .go xyz 11410.0 -4101.3 3.0 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 2
+type .go xyz 11469.8 -4130.1 7.0 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 3
+type .go xyz 11433.5 -4130.1 6.0 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 4
+type .go xyz 11407.9 -4165.3 7.8 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 5
+type .go xyz 11425.0 -4178.1 7.3 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 6
