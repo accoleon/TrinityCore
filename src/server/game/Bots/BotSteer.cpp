@@ -253,8 +253,18 @@ namespace
             char const* cause = path.GetShortcutCause();
             if (!cause || std::string_view(cause) != "none")
                 return false;
-            if (bot->IsFlying() || !bot->IsInWater())
+            if (bot->IsFlying())
                 return false;
+            // In water, or on a swimmable surface (liquid status WATER_WALK) with the end point under water: the
+            // navmesh holds the surface polygon only, so a dive to an underwater target is the swim shortcut.
+            if (!bot->IsInWater())
+            {
+                if (!BotWalkValidator::OnSwimmableSurface(bot))
+                    return false;
+                G3D::Vector3 const& end = path.GetEndPosition();
+                if (!bot->GetMap()->IsUnderWater(bot->GetPhaseShift(), end.x, end.y, end.z))
+                    return false;
+            }
         }
         if (type == PATHFIND_NORMAL)
             return true;
