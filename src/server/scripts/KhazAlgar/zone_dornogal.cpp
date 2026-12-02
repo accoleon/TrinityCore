@@ -355,6 +355,216 @@ struct npc_thrall_impossible_odds : public ScriptedAI
     }
 };
 
+// Chapter 2 of the Isle of Dorn story, "Coreway and the Fourth Seat": 78460 "Hypocenter", 78468 "The Archive",
+// 78457 "Stones of Dornogal", 78459 "State of the Union", 78461 "The Fourth Seat" (Dornogal half). The quests'
+// MONSTER objectives are credit entries (Kill Credit [DNT]); every credit names its source guid because the
+// quests carry QUEST_FLAGS_EX_NO_CREDIT_FOR_PROXY.
+namespace CorewayStory
+{
+    namespace Quests
+    {
+        static constexpr uint32 Hypocenter          = 78460;
+        static constexpr uint32 TheArchive          = 78468;
+        static constexpr uint32 StonesOfDornogal    = 78457;
+        static constexpr uint32 StateOfTheUnion     = 78459;
+        static constexpr uint32 TheFourthSeat       = 78461;
+    }
+
+    namespace Credits
+    {
+        static constexpr uint32 EarthenRescued      = 214868;   // 78460 "Earthen rescued and hazards cleared", 8
+        static constexpr uint32 GemDeposited        = 219880;   // 78468 "Memory gem deposited in Archival Repository"
+        static constexpr uint32 CodexUsed           = 222335;   // 78468 "Prismatic Codex used to view memory gem"
+        static constexpr uint32 PeacekeeperAsked    = 224005;   // 78457
+        static constexpr uint32 BreemSpoken         = 215086;   // 78457
+        static constexpr uint32 RoneshSpoken        = 215087;   // 78457
+        static constexpr uint32 BrannSpoken         = 222017;   // 78457
+        static constexpr uint32 MerrixSpoken        = 215088;   // 78459
+        static constexpr uint32 TeleporterUsed      = 215090;   // 78461
+        static constexpr uint32 RegroupWithBaelgrim = 216071;   // 78461 "Regroup with Baelgrim at the top of Foundation Hall"
+    }
+
+    namespace Options
+    {
+        static constexpr int32 ProfessionTrainer    = 122786;
+        static constexpr int32 BreemSignet          = 120909;
+        static constexpr int32 RoneshSignet         = 120913;
+        static constexpr int32 BrannMadeIt          = 122129;
+        static constexpr int32 CouncilOfDornogal    = 122305;
+    }
+
+    /// Foundation Hall's roof beside the Earthen Teleporter 441897 (Dornogal 40.68,28.37), where Baelgrim waits.
+    static Position const FoundationHallRoof = { 2902.8f, -2387.6f, 493.4f, 3.1f };
+    /// The floor of Foundation Hall beside the Earthen Teleporter 415760.
+    static Position const FoundationHallFloor = { 2984.0f, -2388.7f, 266.3f, 3.1f };
+
+    static bool IsOption(Player* player, uint32 gossipListId, int32 optionId)
+    {
+        GossipMenuItem const* item = player->PlayerTalkClass->GetGossipMenu().GetItemByIndex(gossipListId);
+        return item && item->GossipOptionID == optionId;
+    }
+
+    static bool InProgress(Player* player, uint32 questId)
+    {
+        return player->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
+    }
+}
+
+// 216985, 219992, 219993 - Coreway Workers (78460): the click frees the worker.
+struct npc_coreway_worker_hypocenter : public ScriptedAI
+{
+    npc_coreway_worker_hypocenter(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnSpellClick(Unit* clicker, bool /*spellClickHandled*/) override
+    {
+        using namespace CorewayStory;
+        Player* player = clicker->ToPlayer();
+        if (!player || !InProgress(player, Quests::Hypocenter))
+            return;
+        player->KilledMonsterCredit(Credits::EarthenRescued, me->GetGUID());
+        me->DespawnOrUnsummon(0s, 60s);
+    }
+};
+
+// 415587, 421552, 421554 - Coreway Rubble and 433084 - Dead Earthen (78460): clearing it is a credit of 214868;
+// it returns after its respawn time.
+struct go_coreway_rubble : public GameObjectAI
+{
+    go_coreway_rubble(GameObject* go) : GameObjectAI(go) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        using namespace CorewayStory;
+        if (InProgress(player, Quests::Hypocenter))
+        {
+            player->KilledMonsterCredit(Credits::EarthenRescued, me->GetGUID());
+            me->DespawnOrUnsummon(0ms, 60s);
+        }
+        return true;
+    }
+};
+
+// 432948 - Archival Repository (78468): depositing the Memory Gem. The Prismatic Codex's view of the gem is an action
+// button the client builds from data this server does not carry, so its credit comes with the deposit.
+struct go_archival_repository_deposit : public GameObjectAI
+{
+    go_archival_repository_deposit(GameObject* go) : GameObjectAI(go) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        using namespace CorewayStory;
+        if (InProgress(player, Quests::TheArchive))
+        {
+            player->KilledMonsterCredit(Credits::GemDeposited, me->GetGUID());
+            player->KilledMonsterCredit(Credits::CodexUsed, me->GetGUID());
+        }
+        return true;
+    }
+};
+
+// 219014 - Oathsworn Peacekeeper (the guide's `Profession Trainer` option 122786 of 78457).
+struct npc_oathsworn_peacekeeper_profession_trainer : public ScriptedAI
+{
+    npc_oathsworn_peacekeeper_profession_trainer(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        using namespace CorewayStory;
+        if (!IsOption(player, gossipListId, Options::ProfessionTrainer))
+            return false;
+        CloseGossipMenuFor(player);
+        if (InProgress(player, Quests::StonesOfDornogal))
+            player->KilledMonsterCredit(Credits::PeacekeeperAsked, me->GetGUID());
+        return true;
+    }
+};
+
+// 212369 Breem, 212370 Ronesh, 206017 Brann Bronzebeard (78457): the Councilward's Signet introductions and Brann's
+// greeting.
+struct npc_dornogal_signet_introduction : public ScriptedAI
+{
+    npc_dornogal_signet_introduction(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        using namespace CorewayStory;
+        uint32 credit = 0;
+        if (IsOption(player, gossipListId, Options::BreemSignet))
+            credit = Credits::BreemSpoken;
+        else if (IsOption(player, gossipListId, Options::RoneshSignet))
+            credit = Credits::RoneshSpoken;
+        else if (IsOption(player, gossipListId, Options::BrannMadeIt))
+            credit = Credits::BrannSpoken;
+        else
+            return false;
+        CloseGossipMenuFor(player);
+        if (InProgress(player, Quests::StonesOfDornogal))
+            player->KilledMonsterCredit(credit, me->GetGUID());
+        return true;
+    }
+};
+
+// 223728 - Auditor Balwurz (78457): speaking to him is the TALKTO objective.
+struct npc_auditor_balwurz_talk : public ScriptedAI
+{
+    npc_auditor_balwurz_talk(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        if (CorewayStory::InProgress(player, CorewayStory::Quests::StonesOfDornogal))
+            player->TalkedToCreature(me->GetEntry(), me->GetGUID());
+        return false;
+    }
+};
+
+// 217861 - Merrix (Foundation Hall): "Tell me about the Council of Dornogal." is "Speak to Merrix" (78459).
+struct npc_merrix_council_of_dornogal : public ScriptedAI
+{
+    npc_merrix_council_of_dornogal(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        using namespace CorewayStory;
+        if (!IsOption(player, gossipListId, Options::CouncilOfDornogal))
+            return false;
+        CloseGossipMenuFor(player);
+        if (InProgress(player, Quests::StateOfTheUnion))
+            player->KilledMonsterCredit(Credits::MerrixSpoken, me->GetGUID());
+        return true;
+    }
+};
+
+// 415760 - Earthen Teleporter (Foundation Hall floor): the ride up to the hall's roof. The ride is a client scene
+// this server does not carry: the use credits the teleporter, sets the player down on the roof beside Baelgrim
+// (Dornogal 40.68,28.37) and credits the regroup there.
+struct go_earthen_teleporter_foundation_hall : public GameObjectAI
+{
+    go_earthen_teleporter_foundation_hall(GameObject* go) : GameObjectAI(go) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        using namespace CorewayStory;
+        if (!InProgress(player, Quests::TheFourthSeat))
+            return true;
+        player->KilledMonsterCredit(Credits::TeleporterUsed, me->GetGUID());
+        player->NearTeleportTo(FoundationHallRoof);
+        player->KilledMonsterCredit(Credits::RegroupWithBaelgrim, me->GetGUID());
+        return true;
+    }
+};
+
+// 441897 - Earthen Teleporter (Foundation Hall roof): the ride back down to the hall's floor.
+struct go_earthen_teleporter_foundation_roof : public GameObjectAI
+{
+    go_earthen_teleporter_foundation_roof(GameObject* go) : GameObjectAI(go) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        player->NearTeleportTo(CorewayStory::FoundationHallFloor);
+        return true;
+    }
+};
+
 void AddSC_zone_dornogal()
 {
     // Conversation
@@ -371,4 +581,15 @@ void AddSC_zone_dornogal()
     RegisterCreatureAI(npc_lokren_they_come_from_below);
     RegisterCreatureAI(npc_baelgrim_dornogal_regroup);
     RegisterCreatureAI(npc_thrall_impossible_odds);
+
+    // Chapter 2 "Coreway and the Fourth Seat"
+    RegisterCreatureAI(npc_coreway_worker_hypocenter);
+    RegisterGameObjectAI(go_coreway_rubble);
+    RegisterGameObjectAI(go_archival_repository_deposit);
+    RegisterCreatureAI(npc_oathsworn_peacekeeper_profession_trainer);
+    RegisterCreatureAI(npc_dornogal_signet_introduction);
+    RegisterCreatureAI(npc_auditor_balwurz_talk);
+    RegisterCreatureAI(npc_merrix_council_of_dornogal);
+    RegisterGameObjectAI(go_earthen_teleporter_foundation_hall);
+    RegisterGameObjectAI(go_earthen_teleporter_foundation_roof);
 }
