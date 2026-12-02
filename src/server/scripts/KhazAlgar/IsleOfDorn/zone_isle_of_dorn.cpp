@@ -597,7 +597,7 @@ struct npc_chapter2_credit_point : public ScriptedAI
         using namespace FourthSeat;
         if (me->HasStringId("earthcrawl_entrance"))
         {
-            for (Player* player : PlayersOnQuest(me, 20.0f, Quests::DelveIntoTheEarth))
+            for (Player* player : PlayersNear(20.0f, Quests::DelveIntoTheEarth))
                 if (CreditDone(player, Quests::DelveIntoTheEarth, Credits::SuppliesOpened))
                 {
                     CreditCriteriaTree(player, Quests::DelveIntoTheEarth, Credits::DelveEnteredTree);
@@ -607,19 +607,19 @@ struct npc_chapter2_credit_point : public ScriptedAI
         }
         else if (me->HasStringId("alleria_check"))
         {
-            for (Player* player : PlayersOnQuest(me, 15.0f, Quests::TheCavalryIsHere))
+            for (Player* player : PlayersNear(15.0f, Quests::TheCavalryIsHere))
                 player->KilledMonsterCredit(Credits::AlleriaChecked, me->GetGUID());
         }
         else if (me->HasStringId("cinderbrew_burrow_1"))
         {
-            for (Player* player : PlayersOnQuest(me, 8.0f, Quests::FireInTheHole))
+            for (Player* player : PlayersNear(8.0f, Quests::FireInTheHole))
                 player->KilledMonsterCredit(Credits::CinderbrewThrown, me->GetGUID());
         }
         else if (me->HasStringId("cinderbrew_burrow_2") || me->HasStringId("cinderbrew_burrow_3") || me->HasStringId("cinderbrew_burrow_4"))
         {
             uint32 const hidden = me->HasStringId("cinderbrew_burrow_2") ? Credits::Burrow01
                 : me->HasStringId("cinderbrew_burrow_3") ? Credits::Burrow02 : Credits::Burrow03;
-            for (Player* player : PlayersOnQuest(me, 8.0f, Quests::FireInTheHole))
+            for (Player* player : PlayersNear(8.0f, Quests::FireInTheHole))
                 if (CreditDone(player, Quests::FireInTheHole, Credits::CinderbrewThrown) && !CreditDone(player, Quests::FireInTheHole, hidden))
                 {
                     player->KilledMonsterCredit(Credits::BurrowCollapsed, me->GetGUID());
@@ -629,6 +629,15 @@ struct npc_chapter2_credit_point : public ScriptedAI
     }
 
 private:
+    /// The players on \a questId within \a range (2D: the points stand on ground a cliff or a mine shaft separates in
+    /// height from the walkable approach).
+    std::list<Player*> PlayersNear(float range, uint32 questId)
+    {
+        std::list<Player*> players = FourthSeat::PlayersOnQuest(me, range + 40.0f, questId);
+        players.remove_if([this, range](Player* player) { return player->GetExactDist2d(me) > range; });
+        return players;
+    }
+
     uint32 _scanTimer;
 };
 

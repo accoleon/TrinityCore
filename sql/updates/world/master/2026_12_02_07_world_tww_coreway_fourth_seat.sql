@@ -99,7 +99,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficult
 (@CGUID+18, 215765, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 981.60, -1919.90, 78.90, 3.100, 60, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Injured Earthen
 (@CGUID+19, 223459, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 1003.80, -1932.70, 78.52, 3.100, 60, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Injured Earthen
 (@CGUID+20, 213030, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 966.80, -1659.30, 82.55, 3.100, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Brann Bronzebeard, the Earthcrawl Mines delve 38.87,73.27
-(@CGUID+21, 218113, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 929.20, -1631.90, 109.61, 0.000, 120, 0, 0, NULL, 0, NULL, '', 'earthcrawl_entrance', 0), -- Earthcrawl Mines entrance stand-in, 38.55,73.93
+(@CGUID+21, 218113, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 929.20, -1631.90, 83.30, 0.000, 120, 0, 0, NULL, 0, NULL, '', 'earthcrawl_entrance', 0), -- Earthcrawl Mines entrance stand-in, 38.55,73.93
 (@CGUID+22, 212579, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 860.00, -1425.00, 45.84, 0.000, 30, 3, 0, NULL, 1, NULL, '', NULL, 0), -- Fungarian Chunks mob
 (@CGUID+23, 212579, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 870.00, -1425.00, 44.06, 0.000, 30, 3, 0, NULL, 1, NULL, '', NULL, 0), -- Fungarian Chunks mob
 (@CGUID+24, 212579, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 880.00, -1425.00, 43.28, 0.000, 30, 3, 0, NULL, 1, NULL, '', NULL, 0), -- Fungarian Chunks mob
@@ -210,7 +210,7 @@ ON DUPLICATE KEY UPDATE `PrevQuestID` = VALUES(`PrevQuestID`);
 DELETE FROM `gossip_menu` WHERE `MenuID` BETWEEN 91320 AND 91331;
 INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES
 (91320, 16777215, 0), (91321, 16777215, 0), (91322, 16777215, 0), (91323, 16777215, 0), (91324, 16777215, 0), (91325, 16777215, 0),
-(91326, 16777215, 0), (91327, 16777215, 0), (91328, 16777215, 0), (91329, 16777215, 0), (91330, 16777215, 0), (91331, 16777215, 0);
+(91326, 16777215, 0), (91328, 16777215, 0), (91329, 16777215, 0), (91330, 16777215, 0), (91331, 16777215, 0);
 DELETE FROM `gossip_menu_option` WHERE `MenuID` BETWEEN 91320 AND 91330;
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `OptionBroadcastTextID`, `Language`, `Flags`, `ActionMenuID`, `ActionPoiID`, `BoxCoded`, `BoxMoney`, `BoxBroadcastTextID`, `VerifiedBuild`) VALUES
 (91320, 122786, 0, 0, 'Profession Trainer', 0, 0, 1, 0, 0, 0, 0, 0, 0),
@@ -220,7 +220,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (91324, 122305, 0, 0, 'Tell me about the Council of Dornogal.', 0, 0, 1, 0, 0, 0, 0, 0, 0),
 (91325, 122307, 0, 0, 'Are you Adelgonn?', 0, 0, 1, 0, 0, 0, 0, 0, 0),
 (91326, 120958, 0, 0, 'Let''s go save the earthen in the delve.', 0, 0, 1, 0, 0, 0, 0, 0, 0),
-(91327, 120969, 0, 0, 'What will you do now?', 0, 0, 1, 0, 0, 0, 0, 0, 0),
+(91326, 120969, 1, 0, 'What will you do now?', 0, 0, 1, 0, 0, 0, 0, 0, 0),
 (91328, 122660, 0, 0, '<View Brann Bronzebeard''s supplies.>', 0, 0, 1, 0, 0, 0, 0, 0, 0),
 (91329, 120682, 0, 0, '<Carry Findorn to the pool.>', 0, 0, 1, 0, 0, 0, 0, 0, 0),
 (91330, 120684, 0, 0, 'How is Ebona doing?', 0, 0, 1, 0, 0, 0, 0, 0, 0);
@@ -233,7 +233,6 @@ INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`)
 (217861, 91324, 0),
 (217879, 91325, 0),
 (213030, 91326, 0),
-(213030, 91327, 0),
 (216109, 91329, 0),
 (216111, 91330, 0),
 (223728, 91331, 0);
@@ -245,8 +244,9 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (15, 91323, 0, 0, 0, 9, 0, 78457, 0, 0, '', 0, 0, 0, '', 'Brann Bronzebeard - You made it - Stones of Dornogal in progress'),
 (15, 91324, 0, 0, 0, 9, 0, 78459, 0, 0, '', 0, 0, 0, '', 'Merrix - Council of Dornogal - State of the Union in progress'),
 (15, 91325, 0, 0, 0, 9, 0, 78461, 0, 0, '', 0, 0, 0, '', 'Adelgonn - Are you Adelgonn - The Fourth Seat in progress'),
-(15, 91326, 0, 0, 0, 9, 0, 78464, 0, 0, '', 0, 0, 0, '', 'Brann Bronzebeard - go save the earthen - Delve into the Earth in progress'),
-(15, 91327, 0, 0, 0, 9, 0, 78464, 0, 0, '', 0, 0, 0, '', 'Brann Bronzebeard - What will you do now - Delve into the Earth in progress'),
+(15, 91326, 0, 0, 0, 48, 0, 446659, 0, 0, '', 0, 0, 0, '', 'Brann Bronzebeard - go save the earthen - 78464 objective Speak to Brann not done'),
+(15, 91326, 1, 0, 0, 48, 0, 446659, 0, 1, '', 0, 0, 0, '', 'Brann Bronzebeard - What will you do now - 78464 objective Speak to Brann done'),
+(15, 91326, 1, 0, 0, 48, 0, 447226, 0, 0, '', 0, 0, 0, '', 'Brann Bronzebeard - What will you do now - 78464 objective Speak to Brann outside not done'),
 (15, 91328, 0, 0, 0, 9, 0, 78464, 0, 0, '', 0, 0, 0, '', 'Explorer''s League Supplies - Delve into the Earth in progress'),
 (15, 91329, 0, 0, 0, 9, 0, 78462, 0, 0, '', 0, 0, 0, '', 'Findorn - Carry Findorn - Echoes of Compassion in progress'),
 (15, 91330, 0, 0, 0, 9, 0, 78462, 0, 0, '', 0, 0, 0, '', 'Ebona - How is Ebona doing - Echoes of Compassion in progress');
