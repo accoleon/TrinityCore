@@ -395,10 +395,9 @@ namespace CorewayStory
         static constexpr int32 CouncilOfDornogal    = 122305;
     }
 
-    /// Foundation Hall's roof beside the Earthen Teleporter 441897 (Dornogal 40.68,28.37), where Baelgrim waits.
-    static Position const FoundationHallRoof = { 2902.8f, -2387.6f, 493.4f, 3.1f };
-    /// The floor of Foundation Hall beside the Earthen Teleporter 415760.
-    static Position const FoundationHallFloor = { 2984.0f, -2388.7f, 266.3f, 3.1f };
+    /// Where the Earthen Teleporter 415760 sets a player down: Foundation Hall's floor under the point the guide names
+    /// (Dornogal 40.68,28.37). The hall's roof (z 493) is a navigation island with no walkable way off it.
+    static Position const FoundationHallLanding = { 2902.8f, -2387.6f, 266.3f, 3.1f };
 
     static bool IsOption(Player* player, uint32 gossipListId, int32 optionId)
     {
@@ -561,9 +560,8 @@ struct npc_merrix_council_of_dornogal : public ScriptedAI
     }
 };
 
-// 415760 - Earthen Teleporter (Foundation Hall floor): the ride up to the hall's roof. The ride is a client scene
-// this server does not carry: the use credits the teleporter, sets the player down on the roof beside Baelgrim
-// (Dornogal 40.68,28.37) and credits the regroup there.
+// 415760 - Earthen Teleporter (Foundation Hall): the ride is a client scene this server does not carry: the use
+// credits the teleporter, sets the player down at the regroup point (Dornogal 40.68,28.37) and credits the regroup.
 struct go_earthen_teleporter_foundation_hall : public GameObjectAI
 {
     go_earthen_teleporter_foundation_hall(GameObject* go) : GameObjectAI(go) { }
@@ -574,20 +572,8 @@ struct go_earthen_teleporter_foundation_hall : public GameObjectAI
         if (!InProgress(player, Quests::TheFourthSeat))
             return true;
         player->KilledMonsterCredit(Credits::TeleporterUsed, me->GetGUID());
-        player->NearTeleportTo(FoundationHallRoof);
+        player->NearTeleportTo(FoundationHallLanding);
         player->KilledMonsterCredit(Credits::RegroupWithBaelgrim, me->GetGUID());
-        return true;
-    }
-};
-
-// 441897 - Earthen Teleporter (Foundation Hall roof): the ride back down to the hall's floor.
-struct go_earthen_teleporter_foundation_roof : public GameObjectAI
-{
-    go_earthen_teleporter_foundation_roof(GameObject* go) : GameObjectAI(go) { }
-
-    bool OnGossipHello(Player* player) override
-    {
-        player->NearTeleportTo(CorewayStory::FoundationHallFloor);
         return true;
     }
 };
@@ -619,5 +605,4 @@ void AddSC_zone_dornogal()
     RegisterCreatureAI(npc_auditor_balwurz_talk);
     RegisterCreatureAI(npc_merrix_council_of_dornogal);
     RegisterGameObjectAI(go_earthen_teleporter_foundation_hall);
-    RegisterGameObjectAI(go_earthen_teleporter_foundation_roof);
 }
