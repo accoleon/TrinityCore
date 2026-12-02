@@ -47,6 +47,7 @@
 #include "QuestDef.h"
 #include "QuestPackets.h"
 #include "SharedDefines.h"
+#include "SmartScriptMgr.h"
 #include "Spell.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
@@ -1934,6 +1935,29 @@ namespace BotQuestDetail
         if (it == index.end())
             return false;
         return std::any_of(it->second.begin(), it->second.end(), [clickNpc](auto const& pair) { return pair.first == clickNpc; });
+    }
+
+    bool SpellClickCanCreditEntry(uint32 clickNpc, uint32 creditEntry)
+    {
+        if (SpellClickCreditsEntry(clickNpc, creditEntry))
+            return true;
+        CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(clickNpc);
+        if (!creatureTemplate)
+            return false;
+        // A C++ script on the creature (npc_drowning_watchman credits 36450).
+        if (creatureTemplate->ScriptID)
+            return true;
+        // SmartAI rows on the creature (Staff of Disintegration 240963 credits 240919).
+        if (creatureTemplate->AIName == "SmartAI" && !sSmartScriptMgr->GetScript(int32(clickNpc), SMART_SCRIPT_TYPE_CREATURE).empty())
+            return true;
+        // A spell script on one of its click spells.
+        for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(clickNpc))
+        {
+            auto const bounds = sObjectMgr->GetSpellScriptsBounds(info.spellId);
+            if (bounds.first != bounds.second)
+                return true;
+        }
+        return false;
     }
 
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)

@@ -5142,7 +5142,8 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
                     continue;
                 if (uint32(objective.ObjectID) == step.NpcId)
                     needsInteraction = true;
-                else if (npcHasSpellClick && (GetCreatureSpawnPoints(uint32(objective.ObjectID)).empty()
+                else if (npcHasSpellClick && ((GetCreatureSpawnPoints(uint32(objective.ObjectID)).empty()
+                        && SpellClickCanCreditEntry(step.NpcId, uint32(objective.ObjectID)))
                     || SpellClickCreditsEntry(step.NpcId, uint32(objective.ObjectID))))
                     creditOnlySpellClick = true;
             }
