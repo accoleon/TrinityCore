@@ -2971,10 +2971,10 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
                 approachUse = l.UseType != 0;
         // Item 1298: a chase approach is held for the creature, not for the spot it stood at when the approach began: a
         // creature that walks on is still the target while the chase falls short of it (the call site asks only then); a
-        // different creature ends it.
-        bool const chaseGuid = !a.TargetGuid.IsEmpty() && !targetGuid.IsEmpty();
-        bool const chaseSame = chaseGuid && a.TargetGuid == targetGuid;
-        bool const chaseChanged = chaseGuid && a.TargetGuid != targetGuid;
+        // different creature ends it, as does a call from another caller (a chase approach left when the fight ended, asked
+        // next by the follow; or a follow approach the chase asks): a non-`use` approach whose guid differs from the call's.
+        bool const chaseSame = !a.TargetGuid.IsEmpty() && a.TargetGuid == targetGuid;
+        bool const chaseChanged = !approachUse && a.TargetGuid != targetGuid;
         bool const sameTarget = !chaseChanged && (approachUse || chaseSame || (std::fabs(a.Tx - tx) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
             && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS));
         float const toMouth = bot->GetExactDist(a.Nx, a.Ny, a.Nz);
@@ -3043,9 +3043,9 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         for (NavLink const& l : map->second)
             if (l.Id == a.LinkId)
                 useLink = l.UseType != 0;
-        // Item 1298: a chase approach whose creature changed leaves the link open (the next creature is usually on the same
-        // floor) and probes the new one at once.
-        if (!a.TargetGuid.IsEmpty() && chaseChanged)
+        // Item 1298: an approach whose creature or caller changed leaves the link open (the next creature, or the anchor, is
+        // usually on the same floor) and probes the new target at once.
+        if (chaseChanged)
             _navApproachProbeMs.erase(bot->GetGUID());
         else if (toMouth > a.Radius && !useLink)
             _navLinkCooldown[bot->GetGUID()][a.LinkId] = now + cooldownMs;
