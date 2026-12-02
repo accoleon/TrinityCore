@@ -7404,7 +7404,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
             uint32 relaxedQueries = 0;
             for (BotHazard::EscapeSpot const& spot : relaxedChoice.Safe)
             {
-                if (relaxedQueries++ >= BOT_HAZARD_SPOT_QUERIES * 2)
+                // A point hazard (a cast_spots spot) is a short step anywhere off the point, and the nearest ring spots
+                // around a victim in a cluttered camp are often unreachable: it asks more of them.
+                if (relaxedQueries++ >= BOT_HAZARD_SPOT_QUERIES * (candidate->HasPoint ? 4 : 2))
                     break;
                 if (EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ, &rejects))
                 {
