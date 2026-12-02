@@ -6793,7 +6793,8 @@ namespace
     /// \a loggedBefore holds the sources refused on the previous tick (already logged), \a refusedNow
     /// collects this tick's; a source that stops being refused and is refused again logs again.
     void LogEscapeRefused(Player* bot, BotHazard::Hazard const& hazard, VictimHold const& hold, uint32 candidates,
-        uint32 safe, std::set<std::pair<ObjectGuid, uint32>> const& loggedBefore, std::set<std::pair<ObjectGuid, uint32>>& refusedNow)
+        uint32 safe, std::set<std::pair<ObjectGuid, uint32>> const& loggedBefore, std::set<std::pair<ObjectGuid, uint32>>& refusedNow,
+        SpotRejects const& rejects, uint32 relaxedSafe)
     {
         if (!hazard.Source)
             return;
@@ -6811,14 +6812,18 @@ namespace
         if (!hold.Has)
         {
             BotEvent("Combat", "avoid", "hazard").Bot(bot).Str("what", "no_spot").Str("source", source).Str("spell", spell)
-                .Real("radius", hazard.Radius).UInt("candidates", candidates).UInt("safe", safe).Emit();
+                .Real("radius", hazard.Radius).UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
+            .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long)
+            .UInt("rejected_los", rejects.Los).Emit();
             return;
         }
 
         BotEvent("Combat", "spacing", "step_back").Bot(bot).Str("what", "escape_too_far").Str("target", hold.Victim->GetName())
             .UInt("entry", hold.Victim->GetEntry()).Str("source", source).Str("spell", spell).Real("radius", hazard.Radius)
             .Real("limit_yd", hold.Limit).Bool("in_melee", hold.InMelee).Str("chosen", "refused")
-            .UInt("candidates", candidates).UInt("safe", safe).Emit();
+            .UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
+            .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long)
+            .UInt("rejected_los", rejects.Los).Bool("point", hazard.HasPoint).Emit();
     }
 
     /// The world's say on a geometry-safe spot: a walkable path of sane length, and for a
@@ -6826,25 +6831,50 @@ namespace
     /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,
     /// kind `hazard`): with the tank fighting the Shadowy Attendants at their spawn, its dodges out of a Haunted
     /// Servitor's ground effect and a Rain of Fire walked it 14-16 yd from Baron Silverlaine and pulled him.
-    bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z)
+    /// Why the spots a refused escape asked were not usable (`EscapeSpotUsable`), for the refusal line.
+    struct SpotRejects
+    {
+        uint32 Move = 0;    // inside an un-engaged hostile's aggro radius (dungeon run)
+        uint32 Path = 0;    // no complete path
+        uint32 Long = 0;    // the path is much longer than the straight line
+        uint32 Los = 0;     // no line of sight to the victim from the spot (ranged)
+    };
+
+    bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects = nullptr)
     {
         z = bot->GetPositionZ();
         bot->UpdateAllowedPositionZ(x, y, z);
 
         if (!sBotDungeonMgr->MemberMoveAllowed(bot, x, y, z, "hazard"))
+        {
+            if (rejects)
+                ++rejects->Move;
             return false;
+        }
 
         PathGenerator path(bot);
         path.CalculatePath(x, y, z, false);
         if (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
+        {
+            if (rejects)
+                ++rejects->Path;
             return false;
+        }
 
         float const straight = std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY());
         if (path.GetPathLength() > straight * BOT_HAZARD_SPOT_PATH_RATIO + BOT_HAZARD_SPOT_PATH_SLACK)
+        {
+            if (rejects)
+                ++rejects->Long;
             return false;
+        }
 
         if (hold.Has && !hold.InMelee && !hold.Victim->IsWithinLOS(x, y, z))
+        {
+            if (rejects)
+                ++rejects->Los;
             return false;
+        }
 
         return true;
     }
@@ -7312,6 +7342,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         query.PrimaryY = escapeY;
 
         BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(query);
+        SpotRejects rejects;
+        uint32 relaxedSafe = 0;
         uint32 queries = 0;
         BotHazard::EscapeSpot const* picked = nullptr;
         float pickedZ = 0.0f;
@@ -7319,7 +7351,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         {
             if (queries++ >= BOT_HAZARD_SPOT_QUERIES)
                 break;
-            if (EscapeSpotUsable(me, hold, spot.X, spot.Y, pickedZ))
+            if (EscapeSpotUsable(me, hold, spot.X, spot.Y, pickedZ, &rejects))
             {
                 picked = &spot;
                 break;
@@ -7368,12 +7400,13 @@ bool BotAI::UpdateCombatHazardAvoidance()
             }
 
             BotHazard::EscapeChoice const relaxedChoice = BotHazard::ChooseEscapeSpot(relaxed);
+            relaxedSafe = uint32(relaxedChoice.Safe.size());
             uint32 relaxedQueries = 0;
             for (BotHazard::EscapeSpot const& spot : relaxedChoice.Safe)
             {
                 if (relaxedQueries++ >= BOT_HAZARD_SPOT_QUERIES * 2)
                     break;
-                if (EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ))
+                if (EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ, &rejects))
                 {
                     threat = candidate;
                     x = spot.X;
@@ -7475,7 +7508,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         }
 
         // This one cannot be left: drop it and ask the next candidate.
-        LogEscapeRefused(me, *candidate, hold, choice.Candidates, uint32(choice.Safe.size()), _hazardRefusedLogged, refusedNow);
+        LogEscapeRefused(me, *candidate, hold, choice.Candidates, uint32(choice.Safe.size()), _hazardRefusedLogged, refusedNow,
+            rejects, relaxedSafe);
         candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
             [source, spot](BotHazard::Hazard const& hazard) { return hazard.SameAs(source, spot); }),
             candidates.end());
