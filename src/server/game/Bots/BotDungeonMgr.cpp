@@ -9161,6 +9161,9 @@ bool BotDungeonMgr::ShelterOwnsMovement(Player* bot) const
         auto const it = entry->second.ShelterMembers.find(bot->GetGUID());
         if (it != entry->second.ShelterMembers.end() && it->second.Index == SHELTER_LEAVE_AREA)
             return true;
+        // A member with no reachable shelter keeps following the tank.
+        if (it != entry->second.ShelterMembers.end() && it->second.Index == -2)
+            return false;
     }
     return ShelterSeeking(bot, entry->second);
 }
