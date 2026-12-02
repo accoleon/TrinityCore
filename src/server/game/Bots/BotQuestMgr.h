@@ -537,6 +537,7 @@ private:
         BotTargetHints LayerHints;
         std::vector<std::pair<ObjectGuid, uint32>> PendingLoot;
         uint32 LootScanMs = 0;           // the last time the queue looked for corpses nobody queued
+        std::vector<ObjectGuid> LootScanQueued;   // corpses that scan queued once (a dropped one is not queued again)
         // The one walk leg an area-loot pass may take to its stand spot - whether it is
         // under way, when it started, the yards walked so far and where the bot was last tick.
         bool LootLegActive = false;

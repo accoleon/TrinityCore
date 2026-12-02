@@ -18,8 +18,8 @@
 // BotQuestMgr: vehicles and possess, DoUse, summon/scene items, self buffs, scripted events, CastStepSpell, quest-item
 // use, rewinds, StopCombat/AvoidHazards, the target layer, the loot queue, RetreatFromFight; and BotWorldIndex.
 
-#include "Loot.h"
 #include "BotQuestMgr.h"
+#include "Loot.h"
 #include "BotAI.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
@@ -6366,6 +6366,11 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
             Loot const* loot = corpse->GetLootForPlayer(bot);
             if (!loot || loot->isLooted())
                 continue;
+            if (std::ranges::find(state.LootScanQueued, corpse->GetGUID()) != state.LootScanQueued.end())
+                continue;   // queued once already: a corpse the queue dropped (nothing in it could be opened) stays dropped
+            if (state.LootScanQueued.size() >= 64)
+                state.LootScanQueued.erase(state.LootScanQueued.begin());
+            state.LootScanQueued.push_back(corpse->GetGUID());
             if (std::none_of(state.PendingLoot.begin(), state.PendingLoot.end(),
                 [&](std::pair<ObjectGuid, uint32> const& entry) { return entry.first == corpse->GetGUID(); }))
                 state.PendingLoot.emplace_back(corpse->GetGUID(), scanNow);
