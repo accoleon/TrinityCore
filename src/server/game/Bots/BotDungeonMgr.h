@@ -1361,7 +1361,7 @@ private:
     /// step names no entry, none is in range, or the density gate (roadmap item
     /// 226) refuses it as too dense - the caller then falls back to
     /// `PickNextPack`, so a guide step never stops the run dead.
-    Creature* PickGuideTarget(Player* bot, BotGuideStep const& step, PullDensity const& density,
+    Creature* PickGuideTarget(Player* bot, Run& run, BotGuideStep const& step, PullDensity const& density,
         std::vector<ObjectGuid>& outPack);
 
     /// Fill \a outPack with the fightable creatures within
