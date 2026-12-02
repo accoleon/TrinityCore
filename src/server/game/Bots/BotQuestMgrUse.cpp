@@ -3169,6 +3169,101 @@ Creature* BotQuestMgr::UseStepCreatureInReach(Player* bot, State const& state, B
     return target;
 }
 
+BotGuideStep const* BotQuestMgr::OpenConditionUseRow(Player* bot, State const& state, uint32& questId, uint32& spellId,
+    std::vector<uint32>& entries) const
+{
+    if (!state.Route || state.Step >= state.Route->Steps.size())
+        return nullptr;
+    uint32 first = 0;
+    uint32 end = 0;
+    BoundGroupRange(state, state.Step, first, end);
+    for (uint32 i = first; i < end && i < state.Route->Steps.size(); ++i)
+    {
+        BotGuideStep const& row = state.Route->Steps[i];
+        if (row.Action != BotGuideAction::Use || row.NpcId || !row.ItemId)
+            continue;
+        uint32 const rowQuest = ResolveUseStepQuest(bot, row.QuestId ? row.QuestId : state.CurrentQuest, row.ItemId);
+        if (!rowQuest || bot->GetQuestStatus(rowQuest) != QUEST_STATUS_INCOMPLETE)
+            continue;
+        if (row.QuestId == rowQuest && row.ObjectiveIndex >= 1)
+            if (Quest const* quest = sObjectMgr->GetQuestTemplate(rowQuest))
+                if (QuestObjective const* objective = GetGuideQuestObjective(quest, row.ObjectiveIndex))
+                    if (objective->StorageIndex < 0 ? bot->IsQuestObjectiveComplete(rowQuest, objective->ID)
+                                                    : bot->GetQuestObjectiveData(*objective) >= objective->Amount)
+                        continue;
+        Item* const item = FindUsableQuestItem(bot, row.ItemId);
+        if (!item || item->GetEntry() != row.ItemId)
+            continue;
+        uint32 const rowSpell = GetItemOnUseSpell(item);
+        SpellInfo const* const spellInfo = rowSpell ? sSpellMgr->GetSpellInfo(rowSpell, DIFFICULTY_NONE) : nullptr;
+        if (!spellInfo)
+            continue;
+        std::vector<uint32> rowEntries = SpellConditionCreatureEntries(spellInfo);
+        if (rowEntries.empty())
+            continue;
+        questId = rowQuest;
+        spellId = rowSpell;
+        entries = std::move(rowEntries);
+        return &row;
+    }
+    return nullptr;
+}
+
+bool BotQuestMgr::UseConditionItemBeforeFight(Player* bot, State& state, Creature* target)
+{
+    if (!target || !target->IsAlive())
+        return false;
+    uint32 questId = 0;
+    uint32 spellId = 0;
+    std::vector<uint32> entries;
+    BotGuideStep const* const row = OpenConditionUseRow(bot, state, questId, spellId, entries);
+    if (!row || std::find(entries.begin(), entries.end(), target->GetEntry()) == entries.end())
+        return false;
+
+    SyncItemUseStreak(state);
+    // Used on it already (or refused on it once): the fight is all that is left.
+    if (state.ItemUseSeeded.count(target->GetGUID()) || state.ItemUseUnreachable.count(target->GetGUID())
+        || target->HasAura(spellId, bot->GetGUID()))
+        return false;
+
+    Item* const item = FindUsableQuestItem(bot, row->ItemId);
+    SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+    if (!item || !spellInfo)
+        return false;
+    bool const explicitUnit = (spellInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK) != 0;
+    bool const inReach = explicitUnit ? IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE)
+        : bot->GetDistance(target) <= std::max(2.0f, spellInfo->GetMaxRange(false, bot) - 3.0f);
+    if (!inReach || !bot->IsWithinLOSInMap(target))
+        return false;           // out of the spell's reach: the fight closes in, the next tick tries again
+
+    if (HoldForLanding(bot, state))
+        return true;
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    if (explicitUnit)
+        BotAI::FaceForAction(bot, target);
+    float destYd = -1.0f;
+    SpellCastTargets const targets = ItemSpellTargetsAt(bot, spellInfo, target, /*unitByDefault*/ false, destYd);
+    SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
+    {
+        BotEvent ev = InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used");
+        ev.Str("kind", "quest_item").UInt("item", row->ItemId).UInt("spell", spellId).UInt("cast_result", uint32(result))
+            .Real("yd", bot->GetDistance(target)).Str("why", "attacker_before_fight");
+        if (destYd >= 0.0f)
+            ev.Real("dest_yd", destYd);
+        ev.Emit();
+    }
+    state.LastItemUseMs = getMSTime();
+    if (result == SPELL_CAST_OK)
+    {
+        state.ItemUseSeeded.insert(target->GetGUID());
+        RefreshStepBudget(state, state.LastItemUseMs);
+        return true;
+    }
+    state.ItemUseUnreachable.insert(target->GetGUID());
+    return false;
+}
+
 bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId)
 {
     if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
@@ -6151,15 +6246,25 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     // A `use` row without a creature whose item spell's conditions name the creatures it works on
     // (46716 Ireroot Seeds -> 65455 -> the 2002-2005 sprites of quest 13946): those are the step's own targets too,
     // not trash for the layer to pull - the step's every tick went to fighting them and none to the seeds.
-    // An attacker among them is still fought.
-    if (step && step->Action == BotGuideAction::Use && !step->NpcId && step->ItemId && hints.QuestId
-        && bot->GetQuestStatus(hints.QuestId) == QUEST_STATUS_INCOMPLETE)
-        if (Item* const item = FindUsableQuestItem(bot, step->ItemId); item && item->GetEntry() == step->ItemId)
-            if (uint32 const spellId = GetItemOnUseSpell(item))
-                if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
-                    for (uint32 entry : SpellConditionCreatureEntries(spellInfo))
-                        if (std::find(hints.Protected.begin(), hints.Protected.end(), entry) == hints.Protected.end())
-                            hints.Protected.push_back(entry);
+    // They are the whole bound group's, whichever of its rows the cursor is on (a `collect` row of the item the use
+    // makes moves the cursor off the `use` row), and never kill objectives while that row's objective is open: an
+    // objective entry handed to the layer by another row is dropped. An attacker among them is still fought, after
+    // the item is used on it (UseConditionItemBeforeFight).
+    if (step)
+    {
+        uint32 useQuest = 0;
+        uint32 useSpell = 0;
+        std::vector<uint32> useEntries;
+        if (OpenConditionUseRow(bot, state, useQuest, useSpell, useEntries))
+            for (uint32 entry : useEntries)
+            {
+                if (std::find(hints.Protected.begin(), hints.Protected.end(), entry) == hints.Protected.end())
+                    hints.Protected.push_back(entry);
+                hints.Entries.erase(std::remove(hints.Entries.begin(), hints.Entries.end(), entry), hints.Entries.end());
+                hints.StickyEntries.erase(std::remove(hints.StickyEntries.begin(), hints.StickyEntries.end(), entry),
+                    hints.StickyEntries.end());
+            }
+    }
     hints.EventActors = ScriptedEventActorEntries(bot, state, step);
     hints.HoldPosition = (step && step->HasScriptedEvent() && state.EventStep == step->Order && state.EventPhase == 1)
         || bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
@@ -6565,6 +6670,12 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             state.LayerFightOrRest = true;
             if (state.RestActive)
                 state.RestExit = "engage";
+            // One of the open condition `use` row's creatures that attacked the bot gets the item before the fight.
+            if (UseConditionItemBeforeFight(bot, state, decision.Target))
+            {
+                state.LayerFightOrRest = true;
+                return true;
+            }
             bool const item = decision.IsObjective && state.LayerHints.ItemId;
             EngageObjectiveCreature(bot, state, decision.Target, decision.IsObjective ? state.LayerHints.QuestId : 0,
                 item ? state.LayerHints.ItemId : 0, !item);

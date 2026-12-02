@@ -5390,11 +5390,13 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         uint32 const spawnLevel = uint32(target->GetLevel());
         uint32 const botLevelForTarget = uint32(target->GetLevelForTarget(bot));
 
+        // The target layer passes the quest only for one of its objectives: an attacker or a creature in the way
+        // is fought with no quest and is not an objective.
         if (isKillObjective)
             BotEvent("Combat", "target", "attack").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("name", target->GetName())
                 .UInt("entry", target->GetEntry()).Str("guid", target->GetGUID().ToString()).UInt("level", spawnLevel)
                 .UInt("level_for_bot", botLevelForTarget).UInt("bot_level", uint32(bot->GetLevel())).Real("bot_hp", bot->GetHealthPct())
-                .Bool("objective", true).Emit();
+                .Bool("objective", questId != 0).Emit();
         else
             BotEvent("Combat", "target", "attack").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("name", target->GetName())
                 .UInt("entry", target->GetEntry()).Str("guid", target->GetGUID().ToString()).UInt("level", spawnLevel)
