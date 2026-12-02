@@ -19165,14 +19165,14 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
         // try finding instance by id first
         map = sMapMgr->FindMap(mapId, instanceId);
 
-        // Roadmap item 1306: after a restart the saved id may name another group's instance (ids restart from 1).
+        // Instance ids restart from 1 at boot, so the saved id may name another group's instance.
         // Drop it so CreateMap routes this player to its own group's instance.
         if (map)
             if (InstanceMap const* foundInstance = map->ToInstanceMap())
                 if (Group* owner = foundInstance->GetOwningGroup())
                     if (!IsInGroup(owner->GetGUID()))
                     {
-                        TC_LOG_DEBUG("lfg.teleport", "Player::LoadFromDB: Roadmap item 1306: player '{}' saved instance {} of map {} is owned by group {} which it is not in; choosing its own instance instead",
+                        TC_LOG_DEBUG("lfg.teleport", "Player::LoadFromDB: player '{}' saved instance {} of map {} is owned by group {} which it is not in; choosing its own instance instead",
                             GetName(), instanceId, mapId, owner->GetGUID().ToString());
                         map = nullptr;
                     }
@@ -19215,7 +19215,7 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
             SendTransferAborted(map->GetId(), denyReason.Reason, denyReason.Arg, denyReason.MapDifficultyXConditionId);
             areaTrigger = sObjectMgr->GetGoBackTrigger(mapId);
             check = true;
-            // Roadmap item 1306: no go-back trigger (e.g. Den of Nalorakk): do not keep the refused map, send the player to homebind
+            // A map with no go-back trigger (e.g. Den of Nalorakk): do not keep the refused map, send the player to homebind
             if (!areaTrigger)
                 map = nullptr;
         }
