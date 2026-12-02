@@ -19172,7 +19172,7 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
                 if (Group* owner = foundInstance->GetOwningGroup())
                     if (!IsInGroup(owner->GetGUID()))
                     {
-                        TC_LOG_DEBUG("maps", "Player::LoadFromDB: Roadmap item 1306: player '{}' saved instance {} of map {} is owned by group {} which it is not in; choosing its own instance instead",
+                        TC_LOG_DEBUG("lfg.teleport", "Player::LoadFromDB: Roadmap item 1306: player '{}' saved instance {} of map {} is owned by group {} which it is not in; choosing its own instance instead",
                             GetName(), instanceId, mapId, owner->GetGUID().ToString());
                         map = nullptr;
                     }
