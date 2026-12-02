@@ -3751,8 +3751,9 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
 
         // Item 1302: the object's own spell credits only objectives the bot already holds full (the Tower Fragment
         // 414919's 211995 / 212457, delivered when the previous `objective` row used it from its point): the click
-        // is done, and the quest's other objectives are the next rows'. A use now would credit nothing and stall the row.
-        if (!step.Bound)
+        // is done, and the quest's other objectives are the next rows'. A use now would credit nothing and stall the row -
+        // a bound row's `|count` too, which this object can no longer raise.
+        {
             if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
             {
                 GameObjectTemplate const* info = go->GetGOInfo();
@@ -3781,6 +3782,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
                     return true;
                 }
             }
+        }
     }
     else
     {
@@ -3805,6 +3807,17 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         if (bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE + BOT_OBJECTIVE_OBJECT_RANGE)
             go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE);
         spellCredit = go != nullptr;
+        // Item 1302: a scripted object standing on the step's own point is the one the guide names, ahead of a
+        // spell-credit object elsewhere in the radius (the Hastily-Prepared Antidote 414957 on Zygor's point, the
+        // Tower Fragment 414919 50 yd off: using the fragment here spent the next `click` row's own object).
+        constexpr float OBJECT_ON_POINT_YD = 5.0f;
+        if (go && go->GetExactDist2d(x, y) > OBJECT_ON_POINT_YD
+            && bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE - OBJECT_ON_POINT_YD)
+            if (GameObject* onPoint = FindObjectiveGameObject(bot, x, y, z, OBJECT_ON_POINT_YD))
+            {
+                go = onPoint;
+                spellCredit = false;
+            }
         if (!go && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
             return false;
 
