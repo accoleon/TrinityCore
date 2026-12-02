@@ -1204,6 +1204,10 @@ private:
     /// re-triggers only from inside its own radius for a moment after.
     ObjectGuid _hazardClearedSource;
     uint32 _hazardClearedSpot = 0;
+    /// Escape spots the steering refused to walk to (a knee-high obstacle on the way), and when: not picked again
+    /// for BOT_HAZARD_BLOCKED_SPOT_MS.
+    struct BlockedEscapeSpot { float X = 0.0f; float Y = 0.0f; uint32 Ms = 0; };
+    std::vector<BlockedEscapeSpot> _hazardBlockedSpots;
     uint32 _hazardClearedMs = 0;
     /// The victim hold the ordered spot was chosen under.
     float _hazardHoldLimit = 0.0f;

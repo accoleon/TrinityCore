@@ -6725,6 +6725,9 @@ namespace
     constexpr uint32 BOT_HAZARD_SPOT_QUERIES = 6;
     // How far above the bot an escape spot's floor is searched from (EscapeSpotUsable), at most.
     constexpr float BOT_HAZARD_SPOT_MAX_RISE_YD = 12.0f;
+    // How long an escape spot the steering refused stays out of the pick, and how near another spot must be to count as it.
+    constexpr uint32 BOT_HAZARD_BLOCKED_SPOT_MS = 10000;
+    constexpr float BOT_HAZARD_BLOCKED_SPOT_YD = 1.5f;
     // For this long after a ground manoeuvre ends, the hazard it left starts a new one only
     // once the bot stands inside the effect's own radius - not at the trigger margin, which another mover
     // (the posture's chase) can cross by half a yard and back on every tick.
@@ -7314,6 +7317,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
     bool chosenHoldRelaxed = false;
     bool const bossFight = hold.Has && InBossEncounter(me, hold.Victim);
     std::set<std::pair<ObjectGuid, uint32>> refusedNow;
+    std::erase_if(_hazardBlockedSpots, [nowMs](BlockedEscapeSpot const& spot) { return getMSTimeDiff(spot.Ms, nowMs) > BOT_HAZARD_BLOCKED_SPOT_MS; });
+    auto const blockedSpot = [this](float spotX, float spotY)
+    {
+        return std::any_of(_hazardBlockedSpots.begin(), _hazardBlockedSpots.end(), [spotX, spotY](BlockedEscapeSpot const& spot)
+            { return std::hypot(spot.X - spotX, spot.Y - spotY) < BOT_HAZARD_BLOCKED_SPOT_YD; });
+    };
 
     while (!candidates.empty())
     {
@@ -7356,7 +7365,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         {
             keptQuery = query;
             keptQuery.HoldLimit = std::max(query.HoldLimit, _hazardHoldLimit);
-            keepSpot = BotHazard::IsEscapeSpotSafe(keptQuery, _hazardMoveX, _hazardMoveY);
+            keepSpot = BotHazard::IsEscapeSpotSafe(keptQuery, _hazardMoveX, _hazardMoveY) && !blockedSpot(_hazardMoveX, _hazardMoveY);
         }
         if (keepSpot)
         {
@@ -7386,6 +7395,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         float pickedZ = 0.0f;
         for (BotHazard::EscapeSpot const& spot : choice.Safe)
         {
+            if (blockedSpot(spot.X, spot.Y))
+                continue;
             if (queries++ >= BOT_HAZARD_SPOT_QUERIES)
                 break;
             if (EscapeSpotUsable(me, hold, spot.X, spot.Y, pickedZ, &rejects))
@@ -7443,6 +7454,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
             {
                 // A point hazard (a cast_spots spot) is a short step anywhere off the point, and the nearest ring spots
                 // around a victim in a cluttered camp are often unreachable: it asks more of them.
+                if (blockedSpot(spot.X, spot.Y))
+                    continue;
                 if (relaxedQueries++ >= BOT_HAZARD_SPOT_QUERIES * (candidate->HasPoint ? 4 : 2))
                     break;
                 if (EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ, &rejects))
@@ -7691,7 +7704,16 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardHasMove = true;
         _hazardMoveX = x;
         _hazardMoveY = y;
-        BotSteer::MoveTo(me, x, y, z, "hazard");
+        BotSteer::Issue issue;
+        BotSteer::MoveTo(me, x, y, z, "hazard", &issue);
+        // The steering found no walk there (an obstacle the path does not see): the next tick picks another spot.
+        if (issue.Blocked)
+        {
+            _hazardBlockedSpots.push_back({ x, y, nowMs });
+            _hazardHasMove = false;
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "spot_blocked").Real("spot_x", x).Real("spot_y", y)
+                .UInt("blocked", uint32(_hazardBlockedSpots.size())).Emit();
+        }
     }
     else if (!sameSpot)
     {
