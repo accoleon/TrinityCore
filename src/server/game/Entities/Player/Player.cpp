@@ -4043,6 +4043,9 @@ void Player::DeleteFromDB(ObjectGuid playerguid, uint32 accountId, bool updateRe
             stmt->setUInt64(0, guid);
             trans->Append(stmt);
 
+            // area task quest progress saved on leaving the area (scripts/World/areatrigger_scripts.cpp)
+            trans->PAppend("DELETE FROM `character_task_quest_objectives` WHERE `guid` = {}", guid);
+
             stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHAR_REPUTATION);
             stmt->setUInt64(0, guid);
             trans->Append(stmt);
