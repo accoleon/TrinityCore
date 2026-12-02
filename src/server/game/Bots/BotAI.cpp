@@ -6795,6 +6795,10 @@ namespace
         uint32 Path = 0;    // no complete path
         uint32 Long = 0;    // the path is much longer than the straight line
         uint32 Los = 0;     // no line of sight to the victim from the spot (ranged)
+        // The first path rejection: the spot, its floor, the path type and where the path ended.
+        bool HasPath = false;
+        float PathX = 0.0f, PathY = 0.0f, PathZ = 0.0f, EndX = 0.0f, EndY = 0.0f, EndZ = 0.0f;
+        uint32 PathType = 0;
     };
 
     /// One refusal line per refused source - `escape_too_far` with a victim, `Combat.avoid.hazard what=no_spot`
@@ -6832,7 +6836,9 @@ namespace
             .Real("limit_yd", hold.Limit).Bool("in_melee", hold.InMelee).Str("chosen", "refused")
             .UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
             .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long)
-            .UInt("rejected_los", rejects.Los).Bool("point", hazard.HasPoint).Emit();
+            .UInt("rejected_los", rejects.Los).Bool("point", hazard.HasPoint).Real("bot_z", bot->GetPositionZ())
+            .UInt("path_type", rejects.PathType).Real("path_x", rejects.PathX).Real("path_y", rejects.PathY).Real("path_z", rejects.PathZ)
+            .Real("path_end_x", rejects.EndX).Real("path_end_y", rejects.EndY).Real("path_end_z", rejects.EndZ).Emit();
     }
 
     /// The world's say on a geometry-safe spot: a walkable path of sane length, and for a
@@ -6857,7 +6863,21 @@ namespace
         if (path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
         {
             if (rejects)
+            {
                 ++rejects->Path;
+                if (!rejects->HasPath)
+                {
+                    rejects->HasPath = true;
+                    rejects->PathX = x;
+                    rejects->PathY = y;
+                    rejects->PathZ = z;
+                    rejects->PathType = uint32(path.GetPathType());
+                    G3D::Vector3 const& end = path.GetActualEndPosition();
+                    rejects->EndX = end.x;
+                    rejects->EndY = end.y;
+                    rejects->EndZ = end.z;
+                }
+            }
             return false;
         }
 
