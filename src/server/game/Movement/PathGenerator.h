@@ -309,6 +309,7 @@ class TC_GAME_API PathGenerator
             uint32& polyCount, uint32 maxPolys, dtStatus& status);
         // Item 1181: whether the door-cost corridor of this findPath result needs the plain re-search (PlainResearch).
         bool NeedsPlainResearch(dtStatus status, uint32 polyCount) const;
+        bool _corridorReused = false;       // item 1202: the last BuildPolyPath kept part of the previous corridor (the start poly was on it)
         bool _plainSearched = false;        // item 1181: the last BuildPolyPath ran the plain re-search (PlainPathDoor is not run again)
         GameObject const* _plainDoor = nullptr; // item 1181: the closed door the re-search's corridor crosses when it did not reach (PlainPathDoor's answer)
         // Item 1160: the first closed door on the straight path along \a polys, nullptr when none.
@@ -366,6 +367,8 @@ class TC_GAME_API PathGenerator
         bool HaveTile(G3D::Vector3 const& p) const;
 
         void BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos);
+        // Item 1202: whether the built point path has a segment through a closed door of the mover's map.
+        bool PathCrossesClosedDoor() const;
         void BuildPointPath(float const* startPoint, float const* endPoint);
         void BuildShortcut();
 

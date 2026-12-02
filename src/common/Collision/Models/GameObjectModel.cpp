@@ -114,6 +114,7 @@ bool GameObjectModel::initialize(std::unique_ptr<GameObjectModelOwnerBase> model
     if (!iModel)
         return false;
 
+    iModelBound = mdl_box;
     iPos = modelOwner->GetPosition();
     iScale = modelOwner->GetScale();
     iInvScale = 1.f / iScale;
@@ -261,6 +262,7 @@ bool GameObjectModel::UpdatePosition()
         return false;
     }
 
+    iModelBound = mdl_box;
     iPos = owner->GetPosition();
 
     G3D::Matrix3 iRotation = owner->GetRotation().toRotationMatrix();
