@@ -198,9 +198,22 @@ bool BotWalkValidator::AppliesTo(Unit const* unit)
         return false;
     if (unit->GetTransport() || unit->GetVehicle() || unit->GetVehicleKit())
         return false;
-    if (unit->IsFlying() || unit->IsInWater())
+    if (unit->IsFlying() || unit->IsInWater() || OnSwimmableSurface(unit))
         return false;
     return true;
+}
+
+bool BotWalkValidator::OnSwimmableSurface(Unit const* unit)
+{
+    if (!unit || !unit->IsInWorld() || !unit->GetMap() || unit->IsFlying() || unit->IsInWater()
+        || unit->HasUnitMovementFlag(MOVEMENTFLAG_WATERWALKING | MOVEMENTFLAG_HOVER))
+        return false;
+    LiquidData liquid;
+    ZLiquidStatus const status = unit->GetMap()->GetLiquidStatus(unit->GetPhaseShift(), unit->GetPositionX(), unit->GetPositionY(),
+        unit->GetPositionZ(), {}, &liquid, unit->GetCollisionHeight());
+    if (!(status & LIQUID_MAP_WATER_WALK))
+        return false;
+    return liquid.level - liquid.depth_level > unit->GetCollisionHeight();
 }
 
 BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::PointsArray const& path, Options const& options)
