@@ -72,8 +72,8 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficult
 (@CGUID+20, 212795, 2552, 0, 0, '0', 0, 22642, 0, -1,   0, 0,  2019.20, -1038.00,  18.15, 0.000,  30, 0, 0, NULL, 0, NULL, '', NULL, 0), -- 31.6,54.8
 (@CGUID+21, 212795, 2552, 0, 0, '0', 0, 22642, 0, -1,   0, 0,  1928.00, -1038.00,  28.05, 0.000,  30, 0, 0, NULL, 0, NULL, '', NULL, 0), -- 31.6,56.4
 -- Dornogal
-(@CGUID+22, 216628, 2552, 0, 0, '0', 0, 0, 0, -1,   0, 0,  2247.20, -2238.30, 245.49, 3.900, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Baelgrim, on the wall, Dornogal 33.57,75.20
-(@CGUID+23, 212696, 2552, 0, 0, '0', 0, 0, 0, -1,   0, 0,  2240.10, -2245.40, 245.49, 3.900, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Lokren, Dornogal 33.91,75.71
+(@CGUID+22, 216628, 2552, 0, 0, '0', 0, 0, 0, -1,   0, 0,  2247.20, -2238.30, 192.04, 3.900, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Baelgrim, Dornogal 33.57,75.20: the gate passage under the wall (z 192.04); retail stands him on the wall top (z 245.49), reached on the Trained Stormrook
+(@CGUID+23, 212696, 2552, 0, 0, '0', 0, 0, 0, -1,   0, 0,  2240.10, -2245.40, 192.04, 3.900, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Lokren, Dornogal 33.91,75.71, beside Baelgrim under the wall
 (@CGUID+24, 217852, 2552, 0, 0, '0', 0, 0, 0, -1,   0, 0,  2400.80, -2293.50, 162.96, 3.400, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Baelgrim, Dornogal 36.20,64.23
 (@CGUID+25, 219757, 2552, 0, 0, '0', 0, 0, 0, -1,   0, 0,  2384.80, -2299.60, 163.02, 0.300, 120, 0, 0, NULL, 0, NULL, '', NULL, 0); -- Thrall, Dornogal 36.49,65.37
 
