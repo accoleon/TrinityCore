@@ -64,6 +64,32 @@ class spell_shadowfang_keep_haunting_spirits : public AuraScript
     }
 };
 
+enum SFKShieldOfBones
+{
+    SPELL_SHIELD_OF_BONES_TRIGGERED = 91631
+};
+
+// 91629 - Shield of Bones
+class spell_sfk_shield_of_bones : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SHIELD_OF_BONES_TRIGGERED });
+    }
+
+    void OnAuraRemoveHandler(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_ENEMY_SPELL)
+            if (Unit* caster = GetCaster())
+                caster->CastSpell(caster, SPELL_SHIELD_OF_BONES_TRIGGERED, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_sfk_shield_of_bones::OnAuraRemoveHandler, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 6422
 class at_sfk_baron_silverlaine_post_floor : public OnlyOnceAreaTriggerScript
 {
@@ -147,6 +173,7 @@ public:
 void AddSC_shadowfang_keep()
 {
     RegisterSpellScript(spell_shadowfang_keep_haunting_spirits);
+    RegisterSpellScript(spell_sfk_shield_of_bones);
     new at_sfk_baron_silverlaine_post_floor();
     new at_sfk_outside_troups();
     new at_sfk_outside_ivar_bloodfang();
