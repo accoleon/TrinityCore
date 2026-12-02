@@ -123,7 +123,14 @@ enum DenOfNalorakkMisc
     ACTION_NANEA_START_TRIAL       = 1,
     ACTION_NALORAKK_TRIAL_PASSED   = 2,
 
-    DISPLAY_LOA_SPEAKER_NANEA      = 138584
+    DISPLAY_LOA_SPEAKER_NANEA      = 138584,
+
+    // The Harsh Winds gauntlet in Enduring Winter (docs/reference/den-of-nalorakk-harsh-winds.md)
+    NPC_THE_WINTER_SQUALL          = 250478,
+    AREA_ENDURING_WINTER           = 16390,
+    SPELL_HARSH_WINDS              = 1252825,
+    SPELL_SHELTERED                = 1233904,
+    SAY_HARSH_WINDS_FORM           = 0       // creature_text group of The Winter Squall: the raid boss emote
 };
 
 class Player;
