@@ -1,4 +1,4 @@
--- Den of Nalorakk (map 2825): abilities of the dream-stretch trash (item 1246). Timings: Warcraft Logs Mythic+ (the only logged
+-- Den of Nalorakk (map 2825): abilities of the dream-stretch trash. Timings: Warcraft Logs Mythic+ (the only logged
 -- difficulty), used for every difficulty. Scripts: den_of_nalorakk.cpp.
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (241869,241872,241874,241876,241911,250478) AND `ScriptName`='';
 DELETE FROM `smart_scripts` WHERE `entryorguid` IN (241869,241872,241874,241876,241911,250478) AND `source_type`=0;
@@ -36,7 +36,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --   40505 Snowdrift (1266178, the Glacial Revenant's death, 20 s): 5 yd, as the Sentinel of Winter's Snowdrift 37676.
 --   44242 Harsh Winter (1309947, on The Winter Squall): 40 yd. The spell text's "$s4 yard radius" names an effect 1309964
 --         does not have; in the Warcraft Logs every party member, ranged and healer included, takes a 1309964 tick every
---         2 s for the whole fight (30 of 30 fights), so the cloud covers the party at ranged distance.
+--         2 s for the whole fight, so the cloud covers the party at ranged distance.
 DELETE FROM `areatrigger_create_properties` WHERE `IsCustom`=0 AND `Id` IN (40505,44242);
 DELETE FROM `areatrigger_template` WHERE `IsCustom`=0 AND `Id` IN (40505,44242);
 INSERT INTO `areatrigger_template` (`Id`,`IsCustom`,`Flags`,`VerifiedBuild`) VALUES
