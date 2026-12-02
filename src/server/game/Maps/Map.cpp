@@ -16,8 +16,6 @@
  */
 
 #include "Map.h"
-#include <cstring>
-#include <map>
 #include "Battleground.h"
 #include "BattlegroundMgr.h"
 #include "BattlegroundScript.h"
@@ -1803,31 +1801,6 @@ void Map::RemoveDoor(GameObject* door)
 
 namespace
 {
-    thread_local char const* t_doorTraceTag = nullptr;
-    thread_local std::map<uint64, std::pair<uint32, uint32>> t_doorTraceCounts;
-    G3D::Vector3 DoorLocal(GameObjectModel const* m, G3D::Vector3 const& p) { return m->GetInvRot() * (p - m->GetPosition()); }
-}
-
-void Map::SetDoorTrace(char const* tag) { t_doorTraceTag = tag; }
-char const* Map::DoorTraceTag() { return t_doorTraceTag; }
-void Map::CountDoorTraceCost(GameObject const* door, bool unextendedHit)
-{
-    auto& c = t_doorTraceCounts[door->GetSpawnId()];
-    ++c.first;
-    if (unextendedHit)
-        ++c.second;
-}
-std::string Map::TakeDoorTraceCounts()
-{
-    std::string out;
-    for (auto const& [spawn, c] : t_doorTraceCounts)
-        out += Trinity::StringFormat(" {}:{}/{}", spawn, c.first, c.second);
-    t_doorTraceCounts.clear();
-    return out;
-}
-
-namespace
-{
     // Whether the segment from -> to passes the middle of the door model's thin horizontal axis (its leaf's slab), in the
     // model's own frame; a point exactly on the middle counts on the far side, so consecutive steps count one crossing.
     bool PassesDoorLeafMiddle(GameObjectModel const& model, G3D::Vector3 const& from, G3D::Vector3 const& to)
@@ -1883,19 +1856,6 @@ GameObject const* Map::GetClosedDoorOnSegment(PhaseShift const& phaseShift, G3D:
             float dist = bestDist;
             if (model->IntersectRay(ray, dist, false, phaseShift, VMAP::ModelIgnoreFlags::Nothing) && dist < bestDist)
             {
-                if (t_doorTraceTag && std::strcmp(t_doorTraceTag, "cost") != 0)
-                {
-                    G3D::Vector3 const h = ray.origin() + dir * dist;
-                    G3D::Vector3 const la = DoorLocal(model, G3D::Vector3(from.x, from.y, from.z + lift));
-                    G3D::AABox const& mb = model->GetModelBounds();
-                    TC_LOG_INFO("server.worldserver", "TRACE i1202 {} door {} model bounds ({:.2f},{:.2f},{:.2f})..({:.2f},{:.2f},{:.2f}) scale {:.2f} reach {:.1f}",
-                        t_doorTraceTag, door->GetSpawnId(), mb.low().x, mb.low().y, mb.low().z, mb.high().x, mb.high().y, mb.high().z, model->GetScale(), reach);
-                    G3D::Vector3 const lb = DoorLocal(model, G3D::Vector3(to.x, to.y, to.z + lift));
-                    G3D::Vector3 const lh = DoorLocal(model, h);
-                    TC_LOG_INFO("server.worldserver", "TRACE i1202 {} door {} seg ({:.2f},{:.2f},{:.2f})->({:.2f},{:.2f},{:.2f}) lift {:.1f} dist {:.2f}/{:.2f} hit ({:.2f},{:.2f},{:.2f}) local a ({:.2f},{:.2f},{:.2f}) b ({:.2f},{:.2f},{:.2f}) hit ({:.2f},{:.2f},{:.2f})",
-                        t_doorTraceTag, door->GetSpawnId(), from.x, from.y, from.z, to.x, to.y, to.z, lift, dist, length, h.x, h.y, h.z,
-                        la.x, la.y, la.z, lb.x, lb.y, lb.z, lh.x, lh.y, lh.z);
-                }
                 best = door;
                 bestDist = dist;
             }
