@@ -6908,22 +6908,30 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
             || GetLockKeySpell(go);
     };
 
-    GameObject* nearest = nullptr;
+    // The entries named come first, as DoClick's own search: a same-named object stands in only for one left used.
+    GameObject* nearestNamed = nullptr;
+    GameObject* nearestAlike = nullptr;
     GameObject* nearestReady = nullptr;
     for (GameObject* candidate : candidates)
     {
-        bool const named = std::find(entries.begin(), entries.end(), candidate->GetEntry()) != entries.end()
-            || std::any_of(templates.begin(), templates.end(), [&](GameObjectTemplate const* t)
-                { return t->type == candidate->GetGoType() && t->name == candidate->GetGOInfo()->name; });
-        if (!named)
+        bool const named = std::find(entries.begin(), entries.end(), candidate->GetEntry()) != entries.end();
+        bool const alike = named || std::any_of(templates.begin(), templates.end(), [&](GameObjectTemplate const* t)
+            { return t->type == candidate->GetGoType() && t->name == candidate->GetGOInfo()->name; });
+        if (!alike)
             continue;
         float const dist = bot->GetDistance(candidate);
-        if (!nearest || dist < bot->GetDistance(nearest))
-            nearest = candidate;
+        if (named && (!nearestNamed || dist < bot->GetDistance(nearestNamed)))
+            nearestNamed = candidate;
+        if (!nearestAlike || dist < bot->GetDistance(nearestAlike))
+            nearestAlike = candidate;
         if (!leftUsed(candidate) && (!nearestReady || dist < bot->GetDistance(nearestReady)))
             nearestReady = candidate;
     }
-    return nearestReady ? nearestReady : nearest;
+    if (nearestNamed && !leftUsed(nearestNamed))
+        return nearestNamed;
+    if (nearestReady)
+        return nearestReady;
+    return nearestNamed ? nearestNamed : nearestAlike;
 }
 
 void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
