@@ -4028,6 +4028,22 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         return false;
     }
 
+    // Item 1331: on a map no loaded travel edge leaves (the Death Knight starting zone, map 609), a cursor whose
+    // current step lies on another map is a step the bot cannot reach: only the chain that starts on this map
+    // sends it out. Such a cursor (Chromie Time step 2, on map 0, written for a level-11 Death Knight) is dropped,
+    // and the selection that follows picks the guide on the bot's map. A guide that starts on the bot's map keeps
+    // its cursor (its later steps on another map are reached by the chain itself), and a step with no located map
+    // has no opinion.
+    if (uint32 const cursorStepMap = StepTargetMap(stored, cursorStep);
+        cursorStepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, cursorStepMap)
+        && stored->StartMapId != bot->GetMapId() && !sBotRouter->MapHasExit(bot->GetMapId()))
+    {
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "step_map_unreachable")
+            .UInt("step_map", cursorStepMap).UInt("map", bot->GetMapId()).Emit();
+        route = nullptr;      // the caller falls back to SelectRoute()
+        return false;
+    }
+
     // Item 743: a persisted guide whose `condition_valid` the bot fails is dropped like one that does not fit it.
     if (!sBotGuideMgr->GuideValidOrLog(bot, cursor->GuideKey))
     {
