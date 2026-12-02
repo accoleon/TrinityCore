@@ -29521,6 +29521,11 @@ bool Player::HasAchieved(uint32 achievementId) const
     return m_achievementMgr->HasAchieved(achievementId);
 }
 
+bool Player::HasAchievedOnCharacter(uint32 achievementId) const
+{
+    return m_achievementMgr->HasAchievedOnCharacter(achievementId);
+}
+
 void Player::StartCriteria(CriteriaStartEvent startEvent, uint32 entry, Milliseconds timeLost/* = Milliseconds::zero()*/)
 {
     m_achievementMgr->StartCriteria(startEvent, entry, timeLost);

@@ -3050,6 +3050,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         uint32 GetAchievementPoints() const;
         std::vector<uint32> GetCompletedAchievementIds() const;
         bool HasAchieved(uint32 achievementId) const;
+        /// Earned by this character itself (ModifierTreeType::EarnedAchievementOnPlayer), not by its warband.
+        bool HasAchievedOnCharacter(uint32 achievementId) const;
         void ResetAchievements();
         void FailCriteria(CriteriaFailEvent condition, int32 failAsset);
         void UpdateCriteria(CriteriaType type, uint64 miscValue1 = 0, uint64 miscValue2 = 0, uint64 miscValue3 = 0, WorldObject* ref = nullptr);

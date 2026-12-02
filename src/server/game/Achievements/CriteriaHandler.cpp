@@ -995,6 +995,14 @@ CriteriaProgress* CriteriaHandler::GetCriteriaProgress(Criteria const* entry)
     return &iter->second;
 }
 
+Optional<uint64> CriteriaHandler::GetCriteriaCounter(Criteria const* criteria, CriteriaTree const* /*tree*/)
+{
+    if (CriteriaProgress const* progress = GetCriteriaProgress(criteria))
+        return progress->Counter;
+
+    return {};
+}
+
 void CriteriaHandler::SetCriteriaProgress(Criteria const* criteria, uint64 changeValue, Player* referencePlayer, ProgressType progressType)
 {
     TC_LOG_DEBUG("criteria", "CriteriaHandler::SetCriteriaProgress({}, {}) for {}", criteria->ID, changeValue, GetOwnerInfo());
@@ -1040,6 +1048,8 @@ void CriteriaHandler::SetCriteriaProgress(Criteria const* criteria, uint64 chang
     progress->Changed = true;
     progress->Date = GameTime::GetGameTime(); // set the date to the latest update.
     progress->PlayerGUID = referencePlayer ? referencePlayer->GetGUID() : ObjectGuid::Empty;
+
+    OnCriteriaProgressChanged(criteria, changeValue, progressType, *progress);
 
     Seconds timeElapsed = Seconds::zero();
 
@@ -1091,9 +1101,9 @@ bool CriteriaHandler::IsCompletedCriteriaTree(CriteriaTree const* tree)
     switch (CriteriaTreeOperator(tree->Entry->Operator))
     {
         case CriteriaTreeOperator::Complete:
-            return tree->Criteria && IsCompletedCriteria(tree->Criteria, requiredCount);
+            return tree->Criteria && IsCompletedCriteria(tree->Criteria, requiredCount, tree);
         case CriteriaTreeOperator::NotComplete:
-            return !tree->Criteria || !IsCompletedCriteria(tree->Criteria, requiredCount);
+            return !tree->Criteria || !IsCompletedCriteria(tree->Criteria, requiredCount, tree);
         case CriteriaTreeOperator::CompleteAll:
             for (CriteriaTree const* node : tree->Children)
                 if (!IsCompletedCriteriaTree(node))
@@ -1105,8 +1115,8 @@ bool CriteriaHandler::IsCompletedCriteriaTree(CriteriaTree const* tree)
             CriteriaMgr::WalkCriteriaTree(tree, [this, &progress](CriteriaTree const* criteriaTree)
             {
                 if (criteriaTree->Criteria)
-                    if (CriteriaProgress const* criteriaProgress = GetCriteriaProgress(criteriaTree->Criteria))
-                        progress += criteriaProgress->Counter;
+                    if (Optional<uint64> counter = GetCriteriaCounter(criteriaTree->Criteria, criteriaTree))
+                        progress += *counter;
             });
             return progress >= requiredCount;
         }
@@ -1116,9 +1126,9 @@ bool CriteriaHandler::IsCompletedCriteriaTree(CriteriaTree const* tree)
             CriteriaMgr::WalkCriteriaTree(tree, [this, &progress](CriteriaTree const* criteriaTree)
             {
                 if (criteriaTree->Criteria)
-                    if (CriteriaProgress const* criteriaProgress = GetCriteriaProgress(criteriaTree->Criteria))
-                        if (criteriaProgress->Counter > progress)
-                            progress = criteriaProgress->Counter;
+                    if (Optional<uint64> counter = GetCriteriaCounter(criteriaTree->Criteria, criteriaTree))
+                        if (*counter > progress)
+                            progress = *counter;
             });
             return progress >= requiredCount;
         }
@@ -1127,8 +1137,8 @@ bool CriteriaHandler::IsCompletedCriteriaTree(CriteriaTree const* tree)
             uint64 progress = 0;
             for (CriteriaTree const* node : tree->Children)
                 if (node->Criteria)
-                    if (CriteriaProgress const* criteriaProgress = GetCriteriaProgress(node->Criteria))
-                        if (criteriaProgress->Counter >= 1)
+                    if (Optional<uint64> counter = GetCriteriaCounter(node->Criteria, node))
+                        if (*counter >= 1)
                             if (++progress >= requiredCount)
                                 return true;
 
@@ -1150,8 +1160,8 @@ bool CriteriaHandler::IsCompletedCriteriaTree(CriteriaTree const* tree)
             CriteriaMgr::WalkCriteriaTree(tree, [this, &progress](CriteriaTree const* criteriaTree)
             {
                 if (criteriaTree->Criteria)
-                    if (CriteriaProgress const* criteriaProgress = GetCriteriaProgress(criteriaTree->Criteria))
-                        progress += criteriaProgress->Counter * criteriaTree->Entry->Amount;
+                    if (Optional<uint64> counter = GetCriteriaCounter(criteriaTree->Criteria, criteriaTree))
+                        progress += *counter * criteriaTree->Entry->Amount;
             });
             return progress >= requiredCount;
         }
@@ -1180,10 +1190,10 @@ bool CriteriaHandler::CanCompleteCriteriaTree(CriteriaTree const* /*tree*/)
     return true;
 }
 
-bool CriteriaHandler::IsCompletedCriteria(Criteria const* criteria, uint64 requiredAmount)
+bool CriteriaHandler::IsCompletedCriteria(Criteria const* criteria, uint64 requiredAmount, CriteriaTree const* tree /*= nullptr*/)
 {
-    CriteriaProgress const* progress = GetCriteriaProgress(criteria);
-    if (!progress)
+    Optional<uint64> counter = GetCriteriaCounter(criteria, tree);
+    if (!counter)
         return false;
 
     switch (CriteriaType(criteria->Entry->Type))
@@ -1265,7 +1275,7 @@ bool CriteriaHandler::IsCompletedCriteria(Criteria const* criteria, uint64 requi
         case CriteriaType::LearnTaxiNode:
         case CriteriaType::AnyoneTriggerGameEventScenario:
         case CriteriaType::PlayerTriggerGameEvent:
-            return progress->Counter >= requiredAmount;
+            return *counter >= requiredAmount;
         case CriteriaType::EarnAchievement:
         case CriteriaType::CompleteQuest:
         case CriteriaType::LearnOrKnowSpell:
@@ -1286,13 +1296,13 @@ bool CriteriaHandler::IsCompletedCriteria(Criteria const* criteria, uint64 requi
         case CriteriaType::ReachMaxLevel:
         case CriteriaType::EnterTopLevelArea:
         case CriteriaType::LeaveTopLevelArea:
-            return progress->Counter >= 1;
+            return *counter >= 1;
         case CriteriaType::AchieveSkillStep:
-            return progress->Counter >= (requiredAmount * 75);
+            return *counter >= (requiredAmount * 75);
         case CriteriaType::EarnAchievementPoints:
-            return progress->Counter >= 9000;
+            return *counter >= 9000;
         case CriteriaType::WinArena:
-            return requiredAmount && progress->Counter >= requiredAmount;
+            return requiredAmount && *counter >= requiredAmount;
         case CriteriaType::Login:
             return true;
         // handle all statistic-only criteria here
@@ -2225,8 +2235,11 @@ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint6
                 return false;
             break;
         case ModifierTreeType::EarnedAchievementOnAccount: // 86
-        case ModifierTreeType::EarnedAchievementOnPlayer: // 87
             if (!referencePlayer->HasAchieved(reqValue))
+                return false;
+            break;
+        case ModifierTreeType::EarnedAchievementOnPlayer: // 87
+            if (!referencePlayer->HasAchievedOnCharacter(reqValue))
                 return false;
             break;
         case ModifierTreeType::OrderOfTheCloudSerpentReputationGreaterThan: // 88
