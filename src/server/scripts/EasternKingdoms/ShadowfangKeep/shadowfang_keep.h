@@ -57,6 +57,30 @@ enum SFKCreatureIds
     NPC_LORD_WALDEN             = 46963,
     NPC_LORD_GODFREY            = 46964,
 
+    // Encounter creatures
+    /*Baron Silverlaine*/
+    NPC_WORGEN_SPIRIT_NANDOS        = 51047,
+    NPC_WOLF_MASTER_NANDOS          = 50851,
+    NPC_WORGEN_SPIRIT_ODO           = 50934,
+    NPC_ODO_THE_BLINDWATCHER        = 50857,
+    NPC_WORGEN_SPIRIT_RAZORCLAW     = 51080,
+    NPC_RAZORCLAW_THE_BUTCHER       = 50869,
+    NPC_WORGEN_SPIRIT_RETHILGORE    = 51085,
+    NPC_RETHILGORE                  = 50834,
+
+    /*Commander Springvale*/
+    NPC_TORMENTED_OFFICER           = 50615,
+    NPC_WAILING_GUARDSMAN           = 50613,
+    NPC_SHIELD_FOCUS                = 50547,
+    NPC_DESECRATION_STALKER         = 50503,
+
+    /*Lord Walden*/
+    NPC_MYSTERY_TOXIN               = 50522,
+
+    /*Lord Godfrey*/
+    NPC_BLOODTHIRSTY_GHOUL          = 50561,
+    NPC_PISTOL_BARRAGE_DUMMY        = 52065,
+
     // Troop progression
     NPC_HIGH_WARLORD_CROMUSH        = 47294,
     NPC_PACKLEADER_IVAR_BLOODFANG   = 47006,
@@ -70,6 +94,15 @@ enum SKGameObjectIds
     GO_COURTYARD_DOOR   = 18895,
     GO_SORCERERS_DOOR   = 18972,
     GO_ARUGALS_LAIR     = 18971
+};
+
+enum SFKWorldStates
+{
+    // Baron Ashbury
+    WORLD_STATE_ID_PARDON_DENIED = 5670,
+
+    // Commander Springvale
+    WORLD_STATE_ID_TO_THE_GROUND = 5672
 };
 
 template <class AI, class T>

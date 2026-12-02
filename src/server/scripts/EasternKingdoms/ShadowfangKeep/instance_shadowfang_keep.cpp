@@ -16,6 +16,7 @@
  */
 
 #include "ScriptMgr.h"
+#include "AreaBoundary.h"
 #include "shadowfang_keep.h"
 #include "Creature.h"
 #include "GameObject.h"
@@ -49,6 +50,13 @@ constexpr ObjectData gameobjectData[] =
     { GO_COURTYARD_DOOR,    DATA_COURTYARD_DOOR },
     { GO_SORCERERS_DOOR,    DATA_SORCERER_GATE  },
     { GO_ARUGALS_LAIR,      DATA_ARUGAL_DOOR    },
+};
+
+// Commander Springvale and Lord Walden are fought in rooms the boss must not leave (evade)
+BossBoundaryData const boundaries =
+{
+    { BOSS_COMMANDER_SPRINGVALE,    new ParallelogramBoundary(Position(-222.75f, 2269.03f), Position(-217.60f, 2249.65f), Position(-267.47f, 2256.10f)) },
+    { BOSS_LORD_WALDEN,             new CircleBoundary(Position(-146.58f, 2173.037f), 17.0) }
 };
 
 constexpr DungeonEncounterData encounters[] =
@@ -147,6 +155,7 @@ public:
             SetBossNumber(EncounterCount);
             LoadObjectData(creatureData, gameobjectData);
             LoadDungeonEncounterData(encounters);
+            LoadBossBoundaries(boundaries);
 
             // The three doors are not in DoorData: DoorData would hold them open from the start (OpenWhenNotInProgress)
             // or open them with the boss, while the troops open them. They are managed in OnGameObjectCreate, Update
@@ -154,36 +163,6 @@ public:
             _doors.push_back({ DATA_COURTYARD_DOOR, GO_COURTYARD_DOOR, BOSS_BARON_ASHBURY, false });
             _doors.push_back({ DATA_SORCERER_GATE,  GO_SORCERERS_DOOR, BOSS_LORD_WALDEN,   false });
             _doors.push_back({ DATA_ARUGAL_DOOR,    GO_ARUGALS_LAIR,   BOSS_LORD_WALDEN,   true  });
-        }
-
-        // Baron Ashbury, Baron Silverlaine, Commander Springvale, Lord Walden and Lord Godfrey have no boss script of
-        // their own yet: their death ends their encounter. Apothecary Hummel's script sets his own state.
-        void OnUnitDeath(Unit* unit) override
-        {
-            Creature* creature = unit->ToCreature();
-            if (!creature)
-                return;
-
-            switch (creature->GetEntry())
-            {
-                case NPC_BARON_ASHBURY:
-                    SetBossState(BOSS_BARON_ASHBURY, DONE);
-                    break;
-                case NPC_BARON_SILVERLAINE:
-                    SetBossState(BOSS_BARON_SILVERLAINE, DONE);
-                    break;
-                case NPC_COMMANDER_SPRINGVALE:
-                    SetBossState(BOSS_COMMANDER_SPRINGVALE, DONE);
-                    break;
-                case NPC_LORD_WALDEN:
-                    SetBossState(BOSS_LORD_WALDEN, DONE);
-                    break;
-                case NPC_LORD_GODFREY:
-                    SetBossState(BOSS_LORD_GODFREY, DONE);
-                    break;
-                default:
-                    break;
-            }
         }
 
         void OnPlayerEnter(Player* player) override
@@ -226,6 +205,12 @@ public:
                 case NPC_HIGH_WARLORD_CROMUSH:
                     if (creature->IsSummon())
                         _cromushGUID = creature->GetGUID();
+                    break;
+                case NPC_PISTOL_BARRAGE_DUMMY:
+                    // Lord Godfrey's Pistol Barrage target, summoned by a spell: the boss' summon list owns it
+                    if (Creature* godfrey = GetCreature(BOSS_LORD_GODFREY))
+                        if (godfrey->IsAIEnabled())
+                            godfrey->AI()->JustSummoned(creature);
                     break;
                 default:
                     break;
