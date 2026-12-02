@@ -274,7 +274,7 @@ public:
     /// Item 1285: drop \a bot's held nav-link approach (a Travel.navlink.approach result=released row naming \a why);
     /// false when it held none.
     bool DropNavApproach(Player* bot, char const* why);
-    /// Item 1298: ends a held chase approach (one begun for a creature) without a cooldown.
+    /// Ends \a bot's held chase approach without a cooldown; false when it held none.
     bool ReleaseChaseApproach(Player* bot, char const* why);
 
     /// Roadmap item 869, the rotation gate `first_gather`: `bot` is a member of a
@@ -1696,8 +1696,7 @@ private:
     struct NavApproach
     {
         uint32 LinkId = 0;
-        /// Item 1298: the creature a chase approach was begun for (empty for every other caller).
-        ObjectGuid TargetGuid;
+        ObjectGuid TargetGuid;   // the chased creature; empty for every other caller
         float Tx = 0.0f, Ty = 0.0f, Tz = 0.0f;
         float Nx = 0.0f, Ny = 0.0f, Nz = 0.0f;
         /// Item 1234: the member's own point inside the mouth (a random point within the link's radius that is on the
