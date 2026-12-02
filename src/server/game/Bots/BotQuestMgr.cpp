@@ -2628,6 +2628,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 if (CreditNpcGossipObjective(bot, state, step))
                     break;      // walking to the NPC, picking its scripted gossip, or credited it
 
+                // Item 1302: the row's own `|gossip` option, picked when the NPC offers it to this bot.
+                if (PickTalkStepGossipOption(bot, state, step))
+                    break;      // walking to the NPC, selected the option (advanced), or waiting for its credit
+
                 DiagStep(bot, state, "recorded interaction NPC " + std::to_string(step.NpcId)
                     + " for the next objective step");
             }

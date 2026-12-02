@@ -19,6 +19,11 @@
 #include "Conversation.h"
 #include "ConversationAI.h"
 #include "CreatureAIImpl.h"
+#include "GameObject.h"
+#include "GameObjectAI.h"
+#include "ObjectMgr.h"
+#include "Player.h"
+#include "QuestDef.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "ScriptMgr.h"
@@ -106,9 +111,199 @@ public:
     }
 };
 
+// The Isle of Dorn beach chain (Tranquil Strand) after the War Within intro skip, roadmap item 1302:
+// 78531 "Urgent Recovery", 78532 "Erratic Artifacts", 78533 "Secure the Beach".
+namespace IsleOfDornBeach
+{
+    namespace Quests
+    {
+        static constexpr uint32 UrgentRecovery      = 78531;
+        static constexpr uint32 ErraticArtifacts    = 78532;
+        static constexpr uint32 SecureTheBeach      = 78533;
+    }
+
+    namespace Credits
+    {
+        static constexpr uint32 CrashSurvivorAided  = 214512;   // 78531 StorageIndex 0, 7 of them
+        static constexpr uint32 RelicDestroyed      = 214605;   // 78532 StorageIndex 0, 5 of them
+        static constexpr uint32 FindMagni           = 216643;   // 78533 StorageIndex 0 "Regroup with Magni"
+        static constexpr uint32 ZirixDamaged        = 219573;   // 78533 StorageIndex 1 "Hold off Queensguard Zirix"
+        static constexpr uint32 ZirixSwarm          = 219575;   // 78533 StorageIndex 2 "Stand against Zirix's swarm"
+        static constexpr uint32 ZirixAggro          = 222098;   // 78533 StorageIndex 3 (hidden)
+        static constexpr uint32 PolymorphedVictim   = 214470;   // 78531 hidden survivor credit
+    }
+
+    /// The objective of \a questId crediting \a creditEntry is complete in \a player's log.
+    static bool ObjectiveDone(Player* player, uint32 questId, uint32 creditEntry)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        uint16 const slot = player->FindQuestSlot(questId);
+        if (!quest || slot >= MAX_QUEST_LOG_SIZE)
+            return true;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == creditEntry)
+                return player->IsQuestObjectiveComplete(slot, quest, objective);
+        return true;
+    }
+
+    /// One crash survivor aided: its own hidden credit(s) of 78531 and one "Crash survivors aided" each. A survivor
+    /// already aided by this player gives nothing.
+    static bool AidSurvivor(Player* player, std::initializer_list<uint32> hiddenCredits, ObjectGuid source)
+    {
+        if (player->GetQuestStatus(Quests::UrgentRecovery) != QUEST_STATUS_INCOMPLETE)
+            return false;
+        bool aided = false;
+        for (uint32 hidden : hiddenCredits)
+        {
+            if (ObjectiveDone(player, Quests::UrgentRecovery, hidden))
+                continue;
+            player->KilledMonsterCredit(hidden, source);
+            player->KilledMonsterCredit(Credits::CrashSurvivorAided, source);
+            aided = true;
+        }
+        return aided;
+    }
+}
+
+// 414957 Hastily-Prepared Antidote, 414919 Tower Fragment, 415005 Dalaran Power Shard, 414927 Rittsyn's Soulstone,
+// 414871 Sunreaver Satchel: each aids a crash survivor of 78531 (the Tower Fragment two: the guide counts 1 -> 3).
+struct go_isle_of_dorn_crash_survivor_aid : public GameObjectAI
+{
+    go_isle_of_dorn_crash_survivor_aid(GameObject* go) : GameObjectAI(go) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        using namespace IsleOfDornBeach;
+        switch (me->GetEntry())
+        {
+            case 414957: AidSurvivor(player, { 212693 }, me->GetGUID()); break;            // Hastily-Prepared Antidote
+            case 414919: AidSurvivor(player, { 211995, 212457 }, me->GetGUID()); break;    // Tower Fragment
+            case 415005: AidSurvivor(player, { 211996 }, me->GetGUID()); break;            // Dalaran Power Shard
+            case 414927: AidSurvivor(player, { 213063 }, me->GetGUID()); break;            // Rittsyn's Soulstone
+            case 414871: AidSurvivor(player, { 214472 }, me->GetGUID()); break;            // Sunreaver Satchel
+            default: return false;
+        }
+        return true;
+    }
+};
+
+// 214543 - Polymorphed Victim: the click breaks the polymorph (78531).
+struct npc_isle_of_dorn_polymorphed_victim : public ScriptedAI
+{
+    npc_isle_of_dorn_polymorphed_victim(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnSpellClick(Unit* clicker, bool /*spellClickHandled*/) override
+    {
+        if (Player* player = clicker->ToPlayer())
+            IsleOfDornBeach::AidSurvivor(player, { IsleOfDornBeach::Credits::PolymorphedVictim }, me->GetGUID());
+    }
+};
+
+// 212795 - Damaged Arcane Relic: the click destroys it (78532); it comes back after its respawn time.
+struct npc_isle_of_dorn_damaged_arcane_relic : public ScriptedAI
+{
+    npc_isle_of_dorn_damaged_arcane_relic(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnSpellClick(Unit* clicker, bool /*spellClickHandled*/) override
+    {
+        using namespace IsleOfDornBeach;
+        Player* player = clicker->ToPlayer();
+        if (!player || player->GetQuestStatus(Quests::ErraticArtifacts) != QUEST_STATUS_INCOMPLETE)
+            return;
+        player->KilledMonsterCredit(Credits::RelicDestroyed, me->GetGUID());
+        me->DespawnOrUnsummon(0s, 30s);
+    }
+};
+
+// 213624 - Magni Bronzebeard on the beach (spawn script): "Regroup with Magni" (78533) on arrival.
+struct npc_magni_secure_the_beach : public ScriptedAI
+{
+    npc_magni_secure_the_beach(Creature* creature) : ScriptedAI(creature), _scanTimer(1000) { }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace IsleOfDornBeach;
+        if (_scanTimer > diff)
+        {
+            _scanTimer -= diff;
+            return;
+        }
+        _scanTimer = 1000;
+
+        std::list<Player*> players;
+        me->GetPlayerListInGrid(players, 15.0f);
+        for (Player* player : players)
+            if (player->IsAlive() && player->GetQuestStatus(Quests::SecureTheBeach) == QUEST_STATUS_INCOMPLETE
+                && !ObjectiveDone(player, Quests::SecureTheBeach, Credits::FindMagni))
+                player->KilledMonsterCredit(Credits::FindMagni, me->GetGUID());
+    }
+
+private:
+    uint32 _scanTimer;
+};
+
+// 211858 - Queensguard Zirix: held off once brought under 60% health; her swarm then breaks and she withdraws.
+// Every player who fought her with 78533 is credited (aggro, held off, the swarm).
+struct npc_queensguard_zirix : public ScriptedAI
+{
+    npc_queensguard_zirix(Creature* creature) : ScriptedAI(creature), _heldOff(false) { }
+
+    void Reset() override
+    {
+        _heldOff = false;
+    }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (_heldOff || !me->HealthBelowPctDamaged(60, damage))
+            return;
+        _heldOff = true;
+        CreditFighters();
+        me->DespawnOrUnsummon(2s, 30s);
+    }
+
+    void JustDied(Unit* /*killer*/) override
+    {
+        if (!_heldOff)
+            CreditFighters();
+    }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        if (!UpdateVictim())
+            return;
+        DoMeleeAttackIfReady();
+    }
+
+private:
+    void CreditFighters()
+    {
+        using namespace IsleOfDornBeach;
+        std::list<Player*> players;
+        me->GetPlayerListInGrid(players, 50.0f);
+        for (Player* player : players)
+        {
+            if (player->GetQuestStatus(Quests::SecureTheBeach) != QUEST_STATUS_INCOMPLETE)
+                continue;
+            player->KilledMonsterCredit(Credits::ZirixAggro, me->GetGUID());
+            player->KilledMonsterCredit(Credits::ZirixDamaged, me->GetGUID());
+            player->KilledMonsterCredit(Credits::ZirixSwarm, me->GetGUID());
+        }
+    }
+
+    bool _heldOff;
+};
+
 void AddSC_zone_isle_of_dorn()
 {
     // Conversation
     RegisterConversationAI(conversation_natalia_pearces_accept_precious_gems);
     RegisterConversationAI(conversation_natalia_pearces_complete_precious_gems);
+
+    // The beach chain after the War Within intro skip (roadmap item 1302)
+    RegisterGameObjectAI(go_isle_of_dorn_crash_survivor_aid);
+    RegisterCreatureAI(npc_isle_of_dorn_polymorphed_victim);
+    RegisterCreatureAI(npc_isle_of_dorn_damaged_arcane_relic);
+    RegisterCreatureAI(npc_magni_secure_the_beach);
+    RegisterCreatureAI(npc_queensguard_zirix);
 }

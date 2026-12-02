@@ -75,18 +75,51 @@
 #include "PartyPackets.h"
 #include "QuestPackets.h"
 #include "Player.h"
+#include "StringConvert.h"
 #include "StringFormat.h"
 #include "Timer.h"
 #include "Util.h"
 #include "World.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <iterator>
 #include <string_view>
 #include <limits>
 #include <chrono>
 #include <mutex>
+
+namespace
+{
+    /// Item 1302: `Bot.Quest.RewardedAtAttach` - quests every bot holds as rewarded from its login on (the retail
+    /// account-wide unlocks a bot has no account history for: 79573, the War Within intro skip). A quest already
+    /// rewarded or missing from quest_template is left alone; the reward is the core's own record
+    /// (Player::SetRewardedQuest), saved with the character, with no XP, money or items.
+    void RewardAttachQuests(Player* player)
+    {
+        std::string const setting = sConfigMgr->GetStringDefault("Bot.Quest.RewardedAtAttach", "79573");
+        for (std::string_view token : Trinity::Tokenize(setting, ',', false))
+        {
+            while (!token.empty() && std::isspace(static_cast<unsigned char>(token.front())))
+                token.remove_prefix(1);
+            while (!token.empty() && std::isspace(static_cast<unsigned char>(token.back())))
+                token.remove_suffix(1);
+            Optional<uint32> const questId = Trinity::StringTo<uint32>(token);
+            if (!questId || !*questId)
+                continue;
+            if (!sObjectMgr->GetQuestTemplate(*questId))
+            {
+                BotEvent("Pool", "login", "attach_quest").Bot(player).UInt("quest", *questId).Str("result", "no_template").Emit();
+                continue;
+            }
+            if (player->IsQuestRewarded(*questId))
+                continue;
+            player->SetRewardedQuest(*questId);
+            BotEvent("Pool", "login", "attach_quest").Bot(player).UInt("quest", *questId).Str("result", "rewarded").Emit();
+        }
+    }
+}
 
 namespace
 {
@@ -426,6 +459,8 @@ void BotMgr::Update(uint32 diff)
 
         player->SetPlayerAI(new BotAI(player));
         BotEvent("Pool", "login", "attached").Bot(player).Emit();
+
+        RewardAttachQuests(player);
 
         RemoveSkippedCreationStun(player);
 
