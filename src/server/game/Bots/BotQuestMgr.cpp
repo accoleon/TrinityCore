@@ -1266,6 +1266,13 @@ void BotQuestMgr::NoteConsumable(Player* bot, BotConsumables::Category category,
     }
 }
 
+// A food / drink aura is one standing up ends (AuraInterruptFlags Standing); a regen aura that
+// is not, such as Second Wind 202147 / 458245, is never a seat to stand up from.
+bool BotQuestMgr::IsSitAura(AuraEffect const* eff)
+{
+    return eff && eff->GetSpellInfo()->HasAuraInterruptFlag(SpellAuraInterruptFlags::Standing);
+}
+
 // Item 668: any food aura (OBS_MOD_HEALTH) counts, whatever item, rule or table put it up - except
 // Recuperate's heal, which food stacks with.
 bool BotQuestMgr::IsEating(Player const* bot) const
@@ -1274,7 +1281,7 @@ bool BotQuestMgr::IsEating(Player const* bot) const
         return false;
     uint32 const recuperate = BotConsumables::RecuperateHealSpell();
     for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_HEALTH))
-        if (eff->GetId() != recuperate)
+        if (eff->GetId() != recuperate && IsSitAura(eff))
             return true;
     return false;
 }
@@ -1285,7 +1292,7 @@ bool BotQuestMgr::IsDrinking(Player const* bot) const
     if (!bot)
         return false;
     for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_POWER))
-        if (eff->GetMiscValue() == POWER_MANA)
+        if (eff->GetMiscValue() == POWER_MANA && IsSitAura(eff))
             return true;
     return false;
 }

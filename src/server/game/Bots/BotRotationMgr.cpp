@@ -3978,10 +3978,10 @@ bool BotRotationMgr::CancelChannel(Player* bot)
     if (!inCombat)
     {
         for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_HEALTH))
-            if (eff->GetId() != heal)
+            if (eff->GetId() != heal && BotQuestMgr::IsSitAura(eff))
                 sitAuras.push_back(eff->GetId());
         for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_POWER))
-            if (eff->GetMiscValue() == POWER_MANA)
+            if (eff->GetMiscValue() == POWER_MANA && BotQuestMgr::IsSitAura(eff))
                 sitAuras.push_back(eff->GetId());
     }
 
