@@ -811,6 +811,20 @@ void BotGuideMgr::OrderGuideChains()
     BotEvent("Debug", "startup", "guide_chain_order").By("framework").UInt("components", components).UInt("moved", moved).Emit();
 }
 
+bool BotGuideMgr::DefectContradictedByLoadedWorld(BotGuideStepDefect const& defect) const
+{
+    if (!defect.QuestId)
+        return false;
+    if (defect.Kind == "quest_missing")
+        return sObjectMgr->GetQuestTemplate(defect.QuestId) != nullptr;
+    if (defect.Kind == "no_starter")
+        return !GetQuestStarters(defect.QuestId).empty() || !GetQuestStarterGameObjects(defect.QuestId).empty()
+            || GetQuestStarterItem(defect.QuestId) != 0;
+    if (defect.Kind == "no_ender")
+        return GetQuestEnder(defect.QuestId) != 0 || GetQuestEnderGameObject(defect.QuestId) != 0;
+    return false;
+}
+
 void BotGuideMgr::LoadStepDefects()
 {
     // The compiler's dead guide targets (tools/tc-probe, imported by import-routes.sh from the same build as
@@ -818,6 +832,7 @@ void BotGuideMgr::LoadStepDefects()
     // guide and order: a row whose ref_id now names another step (or none) came from another build and is dropped.
     uint32 accepted = 0;
     uint32 stale = 0;
+    uint32 contradicted = 0;
     if (QueryResult result = CharacterDatabase.Query(
         "SELECT d.ref_id, d.kind, d.quest_id AS row_quest, d.entry, d.src_line, d.detail, s.id AS step_id, s.guide, "
         "s.step_order, s.quest_id AS step_quest "
@@ -844,12 +859,21 @@ void BotGuideMgr::LoadStepDefects()
                 continue;
             }
 
+            // Item 1302: the rows are the compiler's reading of a world-DB snapshot; a giver or quest the world loaded
+            // since (a later sql/updates file) contradicts the row, and the step it would skip is live again.
+            if (DefectContradictedByLoadedWorld(defect))
+            {
+                ++contradicted;
+                continue;
+            }
+
             _stepDefects[f[0].GetUInt32()].push_back(std::move(defect));
             ++accepted;
         } while (result->NextRow());
     }
 
-    TC_LOG_INFO("server.loading", "BotGuideMgr: loaded {} dead guide steps ({} rejected as stale)", accepted, stale);
+    TC_LOG_INFO("server.loading", "BotGuideMgr: loaded {} dead guide steps ({} rejected as stale, {} contradicted by the loaded world data)",
+        accepted, stale, contradicted);
 
     // Item 1045: the dead share per guide. A quest is dead when any of its steps in the guide has an accepted row.
     _guideDeadShare.clear();

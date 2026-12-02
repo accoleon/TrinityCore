@@ -1885,6 +1885,13 @@ private:
     /// out with no timeline the bot stops (`chromie_time_choice_failed`). False (the leg is then recorded and advanced
     /// like any `talk`) when the policy is off or the bot already holds a timeline.
     bool ChooseChromieTimeline(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 1302: a `talk` row naming an NPC and a Zygor `|gossip` option that no objective step claimed (the intro
+    /// skip's "<Skip the Dalaran introduction and travel to Dornogal.>" 123176 on Thrall 213620): walk to the NPC, open
+    /// its gossip as a client does and, when the menu sent to this bot offers that option, select it. A row with a
+    /// quest advances once the quest's objective total moved (retried up to the attempt cap); a row without one
+    /// advances on the selection (what the option does - a teleport - is the next rows' state). False - the row is
+    /// then recorded and advanced like any `talk` - when the NPC is not in range or the menu does not offer the option.
+    bool PickTalkStepGossipOption(Player* bot, State& state, BotGuideStep const& step);
     /// Item 981: an objective step of a quest with an open MONSTER objective that a script-summoned, spell-clickable
     /// creature the bot sees credits (Vision of Sailor's Memory 139645): walk to it and click it. True while it walks/clicks.
     bool CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step);

@@ -4512,7 +4512,10 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             InteractEv("click", bot, state, npc->GetEntry(), npc->GetGUID(), questId, afterClick != before ? "credited" : "credits_nothing")
                 .Str("kind", "spell_click").Int("total_from", before).Int("total_to", afterClick).Emit();
         }
-        if (advance && GetQuestObjectiveTotal(bot, questId) != before)
+        // Item 1302: a row whose Zygor `|complete` counts several clicks (`Destroy #5# Damaged Arcane Relics`) holds
+        // until that count is met; each click credits one and the next click takes the nearest one still standing.
+        if (advance && GetQuestObjectiveTotal(bot, questId) != before
+            && (!step.HasComplete || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, false, nullptr, nullptr)))
             Advance(bot, state);
         return true;    // a credit the click's spell delivers lands on a later tick; retried up to the attempt cap
     }
@@ -4609,6 +4612,77 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 
     if (advance)
         Advance(bot, state);
+    return true;
+}
+
+bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.NpcId || !StepNamesGossipOption(step))
+        return false;
+    if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+        return false;
+
+    Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
+    if (!npc || !bot->InSamePhase(npc) || bot->IsValidAttackTarget(npc) || !npc->IsGossip())
+        return false;
+
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") to pick the step's gossip option", "step gossip option " + std::to_string(step.GossipOptionId)
+            + " / '" + step.GossipOptionText + "'");
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
+        return true;
+
+    // The client's sequence: CMSG_TALK_TO_GOSSIP, then the option of the menu the server sent this bot (its conditions
+    // decide what is offered: 123176 only with 79573 rewarded).
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+    char const* pickedBy = "gossip_option_id";
+    GossipMenuItem const* item = FindStepGossipOption(bot, step, &pickedBy);
+    if (!item)
+    {
+        std::string offered;
+        for (GossipMenuItem const& option : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
+            offered += (offered.empty() ? "" : ",") + std::to_string(option.GossipOptionID);
+        InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "not_offered").Str("kind", "step_option")
+            .Int("gossip_option_id", step.GossipOptionId).UInt("menu", menuId).Str("offered", offered).Emit();
+        bot->PlayerTalkClass->SendCloseGossip();
+        return false;
+    }
+
+    state.LastPaidGossipMs = now;
+    ++state.PaidGossipAttempts;
+    int32 const before = step.QuestId ? GetQuestObjectiveTotal(bot, step.QuestId) : 0;
+    int32 const optionId = item->GossipOptionID;
+    std::string const optionText = item->OptionText;
+    uint32 const mapBefore = bot->GetMapId();
+
+    WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+    select.GossipUnit = npc->GetGUID();
+    select.GossipOptionID = optionId;
+    select.GossipID = int32(menuId);
+    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+    state.LastInteractNpcId = step.NpcId;
+
+    int32 const after = step.QuestId ? GetQuestObjectiveTotal(bot, step.QuestId) : 0;
+    InteractEv("gossip", bot, state, step.NpcId, npc->GetGUID(), step.QuestId, "picked").Str("kind", "step_option")
+        .Str("picked_by", pickedBy).Int("gossip_option_id", optionId).UInt("menu", menuId).Str("option_text", optionText)
+        .Int("total_from", before).Int("total_to", after).UInt("map", mapBefore).Bool("teleporting", bot->IsBeingTeleported())
+        .Emit();
+
+    if (step.QuestId && after == before)
+        return true;    // the credit may land on a later tick; retried after BOT_PAID_GOSSIP_RETRY_MS up to the attempt cap
+
+    Advance(bot, state);
     return true;
 }
 

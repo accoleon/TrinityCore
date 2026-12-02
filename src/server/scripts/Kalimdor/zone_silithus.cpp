@@ -38,10 +38,14 @@ EndContentData */
 #include "CreatureAIImpl.h"
 #include "GameObject.h"
 #include "GameObjectAI.h"
+#include "GossipDef.h"
 #include "Group.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
+#include "ObjectMgr.h"
 #include "Player.h"
+#include "QuestDef.h"
+#include "SpellScript.h"
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
 #include "TemporarySummon.h"
@@ -1428,6 +1432,110 @@ class go_wind_stone : public GameObjectScript
         }
 };
 
+// The War Within intro in Silithus for a character taking the retail intro skip (roadmap item 1302):
+// 81930 / 78713 "The War Within" end at Jaina 213625 / Thrall 213620 in Magni's Encampment, whose gossip offers
+// 123176 "<Skip the Dalaran introduction and travel to Dornogal.>" to a character with 79573 rewarded.
+namespace WarWithinIntro
+{
+    namespace Quests
+    {
+        static constexpr uint32 TheWarWithinAlliance    = 81930;
+        static constexpr uint32 TheWarWithinHorde       = 78713;
+        static constexpr uint32 IntroSkipUnlocked       = 79573;    // hidden tracking quest
+        static constexpr uint32 IntroSkipped            = 83621;    // hidden tracking quest, the guide's skip-branch gate
+    }
+
+    namespace Npcs
+    {
+        static constexpr uint32 Jaina                   = 213625;
+    }
+
+    static constexpr uint32 CreditMeetInSilithus        = 228585;   // 81930 / 78713 StorageIndex 1
+    static constexpr int32 OptionSkipIntroduction       = 123176;
+    static constexpr float MeetRange                    = 20.0f;
+
+    /// The Dalaran introduction the skip passes over: retail treats them as done for a skipping character, so no
+    /// giver offers them again.
+    static constexpr uint32 SkippedQuests[] = { 78714, 78715, 78716, 78717, 78718, 78719, 78721, 78722, 80500, 81966,
+        79105, 79106, 80321 };
+
+    /// Dornogal, inside the Foundation Hall in front of Brann Bronzebeard 206017 (spawn 10001979, 2678.23,-2528.64).
+    static Position const DornogalLanding = { 2679.26f, -2531.46f, 221.0f, 1.92f };
+    static constexpr uint32 DornogalMapId               = 2552;
+
+    /// Where the Teleportation Scroll 227669 (spell 460271) sets the reader down: Magni's Encampment in the Wound.
+    static Position const SilithusLanding = { -7080.0f, 1283.0f, -93.0f, 3.3f };
+    static constexpr uint32 SilithusMapId               = 1;
+}
+
+// 213620 - Thrall, 213625 - Lady Jaina Proudmoore (Silithus, Magni's Encampment)
+struct npc_silithus_war_within_skip : public ScriptedAI
+{
+    npc_silithus_war_within_skip(Creature* creature) : ScriptedAI(creature), _scanTimer(1000) { }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace WarWithinIntro;
+        if (_scanTimer > diff)
+        {
+            _scanTimer -= diff;
+            return;
+        }
+        _scanTimer = 1000;
+
+        // "Meet Jaina / Thrall in Silithus": the player is credited on arrival at the NPC.
+        uint32 const questId = me->GetEntry() == Npcs::Jaina ? Quests::TheWarWithinAlliance : Quests::TheWarWithinHorde;
+        std::list<Player*> players;
+        me->GetPlayerListInGrid(players, MeetRange);
+        for (Player* player : players)
+            if (player->IsAlive() && player->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+                player->KilledMonsterCredit(CreditMeetInSilithus, me->GetGUID());
+    }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        using namespace WarWithinIntro;
+        GossipMenuItem const* item = player->PlayerTalkClass->GetGossipMenu().GetItemByIndex(gossipListId);
+        if (!item || item->GossipOptionID != OptionSkipIntroduction)
+            return false;
+
+        CloseGossipMenuFor(player);
+        if (!player->IsQuestRewarded(Quests::IntroSkipUnlocked))
+            return true;
+
+        for (uint32 questId : SkippedQuests)
+            if (sObjectMgr->GetQuestTemplate(questId) && player->GetQuestStatus(questId) == QUEST_STATUS_NONE
+                && !player->IsQuestRewarded(questId))
+                player->SetRewardedQuest(questId);
+        if (sObjectMgr->GetQuestTemplate(Quests::IntroSkipped) && !player->IsQuestRewarded(Quests::IntroSkipped))
+            player->SetRewardedQuest(Quests::IntroSkipped);
+
+        player->TeleportTo(DornogalMapId, DornogalLanding.GetPositionX(), DornogalLanding.GetPositionY(),
+            DornogalLanding.GetPositionZ(), DornogalLanding.GetOrientation());
+        return true;
+    }
+
+private:
+    uint32 _scanTimer;
+};
+
+// 460271 - Teleportation Scroll (item 227669): effect 0 is the teleport (a DUMMY), effect 1 the 228581 kill credit.
+class spell_war_within_teleportation_scroll : public SpellScript
+{
+    void HandleTeleport(SpellEffIndex /*effIndex*/)
+    {
+        using namespace WarWithinIntro;
+        if (Player* player = GetHitUnit() ? GetHitUnit()->ToPlayer() : nullptr)
+            player->TeleportTo(SilithusMapId, SilithusLanding.GetPositionX(), SilithusLanding.GetPositionY(),
+                SilithusLanding.GetPositionZ(), SilithusLanding.GetOrientation());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_war_within_teleportation_scroll::HandleTeleport, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 void AddSC_silithus()
 {
     new go_crystalline_tear();
@@ -1435,4 +1543,8 @@ void AddSC_silithus()
     new npc_anachronos_the_ancient();
     new npc_qiraj_war_spawn();
     new go_wind_stone();
+
+    // The War Within intro skip (roadmap item 1302)
+    RegisterCreatureAI(npc_silithus_war_within_skip);
+    RegisterSpellScript(spell_war_within_teleportation_scroll);
 }

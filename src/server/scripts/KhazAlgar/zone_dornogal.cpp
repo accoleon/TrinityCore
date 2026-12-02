@@ -205,6 +205,156 @@ struct go_central_archives_console : public GameObjectAI
     }
 };
 
+// The War Within intro skip's arrival in Dornogal and the Isle of Dorn beach chain's Dornogal half, roadmap item 1302:
+// 83543 "Adventuring in Khaz Algar" (the Scouting Map), 78534 "To Dornogal", 78535 "They Come from Below",
+// 78536 "Impossible Odds".
+namespace DornogalArrival
+{
+    namespace Quests
+    {
+        static constexpr uint32 AdventuringInKhazAlgar  = 83543;
+        static constexpr uint32 ToDornogal              = 78534;
+        static constexpr uint32 TheyComeFromBelow       = 78535;
+        static constexpr uint32 ImpossibleOdds          = 78536;
+    }
+
+    namespace Credits
+    {
+        static constexpr uint32 ZoneChosen              = 227038;   // 83543 StorageIndex 0 (the Scouting Map's own entry)
+        static constexpr uint32 DornogalReached         = 222003;   // 78534 "Meet Baelgrim in Dornogal"
+        static constexpr uint32 LokrenMounted           = 216616;   // 78535 StorageIndex 2
+        static constexpr uint32 SmallNerubian           = 216603;   // 78535 progress bar, 25
+        static constexpr uint32 LargeNerubian           = 216604;   // 78535 progress bar, 13
+        static constexpr uint32 XSmallNerubian          = 218092;   // 78535 progress bar, 50
+        static constexpr uint32 FlightActive            = 219729;   // 78535 hidden
+        static constexpr uint32 RegroupWithBaelgrim     = 219753;   // 78535 StorageIndex 5
+        static constexpr uint32 SceneStarted            = 216969;   // 78536 "Speak to Thrall"
+        static constexpr uint32 SceneEnded              = 219844;   // 78536 hidden
+    }
+
+    static constexpr int32 OptionWhatIsThePlan          = 121391;
+    static constexpr uint32 ZoneQuests[] = { 83548, 83550, 83551, 83552 };
+
+    /// Where Lokren's flight over Dornogal sets its rider down: beside Baelgrim 217852 (Dornogal 36.20,64.23).
+    static Position const LokrenLanding = { 2396.5f, -2295.5f, 163.0f, 0.3f };
+
+    /// The players within \a range of \a me with \a questId in progress.
+    static std::list<Player*> PlayersOnQuest(Creature* me, float range, uint32 questId)
+    {
+        std::list<Player*> players;
+        me->GetPlayerListInGrid(players, range);
+        players.remove_if([questId](Player* player) { return player->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE; });
+        return players;
+    }
+}
+
+// 227038 - Scouting Map (Dornogal, Foundation Hall): taking one of its four zone quests is the zone choice of 83543.
+struct npc_dornogal_scouting_map : public ScriptedAI
+{
+    npc_dornogal_scouting_map(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnQuestAccept(Player* player, Quest const* quest) override
+    {
+        using namespace DornogalArrival;
+        if (std::ranges::find(ZoneQuests, quest->GetQuestId()) != std::end(ZoneQuests)
+            && player->GetQuestStatus(Quests::AdventuringInKhazAlgar) == QUEST_STATUS_INCOMPLETE)
+            player->KilledMonsterCredit(Credits::ZoneChosen, me->GetGUID());
+    }
+
+    void UpdateAI(uint32 /*diff*/) override { }
+};
+
+// 216628 - Baelgrim on the Dornogal wall: "Meet Baelgrim in Dornogal" (78534) on arrival.
+struct npc_baelgrim_dornogal_wall : public ScriptedAI
+{
+    npc_baelgrim_dornogal_wall(Creature* creature) : ScriptedAI(creature), _scanTimer(1000) { }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace DornogalArrival;
+        if (_scanTimer > diff)
+        {
+            _scanTimer -= diff;
+            return;
+        }
+        _scanTimer = 1000;
+        for (Player* player : PlayersOnQuest(me, 20.0f, Quests::ToDornogal))
+            player->KilledMonsterCredit(Credits::DornogalReached, me->GetGUID());
+    }
+
+private:
+    uint32 _scanTimer;
+};
+
+// 212696 - Lokren: the Stormrook carries its rider over Dornogal against the nerubian invaders (78535). The
+// vehicle flight and its action bar have no data on this server: the click credits the mount, the flight and the
+// progress bar's invaders, and the flight ends beside Baelgrim 217852, where "Regroup with Baelgrim" is credited.
+struct npc_lokren_they_come_from_below : public ScriptedAI
+{
+    npc_lokren_they_come_from_below(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnSpellClick(Unit* clicker, bool /*spellClickHandled*/) override
+    {
+        using namespace DornogalArrival;
+        Player* player = clicker->ToPlayer();
+        if (!player || player->GetQuestStatus(Quests::TheyComeFromBelow) != QUEST_STATUS_INCOMPLETE)
+            return;
+
+        player->KilledMonsterCredit(Credits::LokrenMounted, me->GetGUID());
+        player->KilledMonsterCredit(Credits::FlightActive, me->GetGUID());
+        for (uint32 i = 0; i < 25; ++i)
+            player->KilledMonsterCredit(Credits::SmallNerubian);
+        for (uint32 i = 0; i < 13; ++i)
+            player->KilledMonsterCredit(Credits::LargeNerubian);
+        for (uint32 i = 0; i < 50; ++i)
+            player->KilledMonsterCredit(Credits::XSmallNerubian);
+        player->NearTeleportTo(LokrenLanding);
+    }
+};
+
+// 217852 - Baelgrim (Dornogal): "Regroup with Baelgrim" (78535) on arrival.
+struct npc_baelgrim_dornogal_regroup : public ScriptedAI
+{
+    npc_baelgrim_dornogal_regroup(Creature* creature) : ScriptedAI(creature), _scanTimer(1000) { }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace DornogalArrival;
+        if (_scanTimer > diff)
+        {
+            _scanTimer -= diff;
+            return;
+        }
+        _scanTimer = 1000;
+        for (Player* player : PlayersOnQuest(me, 20.0f, Quests::TheyComeFromBelow))
+            player->KilledMonsterCredit(Credits::RegroupWithBaelgrim, me->GetGUID());
+    }
+
+private:
+    uint32 _scanTimer;
+};
+
+// 219757 - Thrall (Dornogal): "What is the plan?" is "Speak to Thrall" (78536).
+struct npc_thrall_impossible_odds : public ScriptedAI
+{
+    npc_thrall_impossible_odds(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        using namespace DornogalArrival;
+        GossipMenuItem const* item = player->PlayerTalkClass->GetGossipMenu().GetItemByIndex(gossipListId);
+        if (!item || item->GossipOptionID != OptionWhatIsThePlan)
+            return false;
+
+        CloseGossipMenuFor(player);
+        if (player->GetQuestStatus(Quests::ImpossibleOdds) != QUEST_STATUS_INCOMPLETE)
+            return true;
+        player->KilledMonsterCredit(Credits::SceneStarted, me->GetGUID());
+        player->KilledMonsterCredit(Credits::SceneEnded, me->GetGUID());
+        return true;
+    }
+};
+
 void AddSC_zone_dornogal()
 {
     // Conversation
@@ -214,4 +364,11 @@ void AddSC_zone_dornogal()
     RegisterCreatureAI(npc_dagran_thaurissan_ii_archive);
     RegisterGameObjectAI(go_dornogal_deactivated_waygate);
     RegisterGameObjectAI(go_central_archives_console);
+
+    // The War Within intro skip's Dornogal arrival and the beach chain's Dornogal half (roadmap item 1302)
+    RegisterCreatureAI(npc_dornogal_scouting_map);
+    RegisterCreatureAI(npc_baelgrim_dornogal_wall);
+    RegisterCreatureAI(npc_lokren_they_come_from_below);
+    RegisterCreatureAI(npc_baelgrim_dornogal_regroup);
+    RegisterCreatureAI(npc_thrall_impossible_odds);
 }

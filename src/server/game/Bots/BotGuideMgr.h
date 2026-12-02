@@ -874,6 +874,8 @@ private:
     void LoadRouteJumps(BotGuideRoute& route);     // item 861
     void OrderGuideChains();                        // item 1115: chain order inside a band
     void LoadStepDefects();                         // item 887: bot_guide_step_defect (owner guide) + the stale-row guard
+    /// Item 1302: a `quest_missing` / `no_starter` / `no_ender` row the world data this server loaded contradicts.
+    bool DefectContradictedByLoadedWorld(BotGuideStepDefect const& defect) const;
 
     /// Load (or return the already-loaded) route for \a key and \a faction: the
     /// cache is per (key, faction), because the same key can hold both factions'
