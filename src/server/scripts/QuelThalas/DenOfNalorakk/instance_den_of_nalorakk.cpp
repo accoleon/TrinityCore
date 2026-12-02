@@ -18,6 +18,7 @@
 #include "Conversation.h"
 #include "ConversationDataStore.h"
 #include "Creature.h"
+#include "GameTime.h"
 #include "CreatureTextMgr.h"
 #include "CreatureAI.h"
 #include "GameObject.h"
@@ -648,14 +649,14 @@ public:
                 _windsRunning = true;
                 _windsClock = 0;
                 _windsEmoted = false;
-                TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds cycle start (a player entered Enduring Winter)");
+                TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds cycle start (a player entered Enduring Winter)", GameTime::GetGameTimeMS());
             }
             else
             {
                 if (!anyInArea)
                 {
                     _windsRunning = false;
-                    TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds cycle stop (no player in Enduring Winter)");
+                    TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds cycle stop (no player in Enduring Winter)", GameTime::GetGameTimeMS());
                 }
                 else
                 {
@@ -674,14 +675,14 @@ public:
                 Creature* squall = GetSquall(true);
                 if (squall)
                     sCreatureTextMgr->SendChat(squall, SAY_HARSH_WINDS_FORM, nullptr, CHAT_MSG_ADDON, LANG_ADDON, TEXT_RANGE_MAP);
-                TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds emote (Squall {})", squall ? "said it" : "not available");
+                TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds emote (Squall {})", GameTime::GetGameTimeMS(), squall ? "said it" : "not available");
             }
 
             bool windBlowing = _windsRunning && _windsClock >= WINDS_BEGIN_MS && _windsClock < WINDS_END_MS;
             if (windBlowing != _windBlowing)
             {
                 _windBlowing = windBlowing;
-                TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds {}", windBlowing ? "begin" : "end");
+                TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds {}", GameTime::GetGameTimeMS(), windBlowing ? "begin" : "end");
             }
 
             Creature* squall = windBlowing ? GetSquall(false) : nullptr;
@@ -707,7 +708,7 @@ public:
                 (caster ? caster : static_cast<Unit*>(player))->AddAura(spellId, player);
             else
                 player->RemoveAurasDueToSpell(spellId);
-            TC_LOG_DEBUG("scripts", "Den of Nalorakk: {} {} {}", player->GetName(), wanted ? "gains" : "loses", spellId == SPELL_HARSH_WINDS ? "Harsh Winds 1252825" : "Sheltered 1233904");
+            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} {} {}", GameTime::GetGameTimeMS(), player->GetName(), wanted ? "gains" : "loses", spellId == SPELL_HARSH_WINDS ? "Harsh Winds 1252825" : "Sheltered 1233904");
         }
 
         // The Squall's grid is far from the dream's edge: load it so the emote has a speaker.
@@ -733,7 +734,7 @@ public:
                     player->RemoveAurasDueToSpell(SPELL_HARSH_WINDS);
                     player->RemoveAurasDueToSpell(SPELL_SHELTERED);
                 }
-            TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds ended for good (The Winter Squall died)");
+            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds ended for good (The Winter Squall died)", GameTime::GetGameTimeMS());
         }
 
         void OnUnitDeath(Unit* unit) override
