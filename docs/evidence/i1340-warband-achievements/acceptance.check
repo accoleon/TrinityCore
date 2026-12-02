@@ -1,0 +1,17 @@
+# item 1340: warband achievements. Run after `saveall`: observe slice-i1340 check <this file> (Server.log is the current boot)
+# B: the sibling Phillip (guid 12) earned 62147 for Battle.net account 2; the target Agdem (guid 15) holds none of its own
+db auth "SELECT COUNT(*) FROM battlenet_account_achievement WHERE battlenetAccountId=2 AND achievement=62147" == 1
+db "SELECT COUNT(*) FROM character_achievement WHERE guid=15 AND achievement=62147" == 0
+db "SELECT COUNT(*) FROM character_achievement WHERE guid=12 AND achievement=62147" == 1
+db "SELECT level FROM characters WHERE guid=15" == 85
+# B/C: the map-2825 admissions are console replies (EVIDENCE.md); the stored map is not checked because the bot
+# framework sends a bot parked alone in an instance home after about a minute (Group.run.leave why=parked)
+db auth "SELECT COUNT(*) FROM account a1 JOIN account a2 ON a1.battlenet_account=a2.battlenet_account WHERE a1.id=6 AND a2.id=9" == 1
+# C: the restart's warband load line is in a rotated Server.log (a `reload config` rolls the logs): RAW-WINDOWS.md
+# D: 973 '5 Daily Quests Completed', criteria 4984 (CompleteDailyQuest, amount 5): 3 from Phillip + 2 from Agdem
+db "SELECT counter FROM character_achievement_progress WHERE guid=12 AND criteria=4984" == 3
+db "SELECT counter FROM character_achievement_progress WHERE guid=15 AND criteria=4984" == 2
+db auth "SELECT counter FROM battlenet_account_achievement_progress WHERE battlenetAccountId=2 AND criteria=4984" >= 5
+db auth "SELECT COUNT(*) FROM battlenet_account_achievement WHERE battlenetAccountId=2 AND achievement=973" == 1
+# E: no assert or crash this boot
+log "ASSERTION FAILED|Assertion failed|Segmentation|Crash" == 0

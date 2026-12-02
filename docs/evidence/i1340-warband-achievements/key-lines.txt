@@ -1,0 +1,33 @@
+# A  (T = Agdem guid 15, account 9 = 2#7, level 85; S = Phillip guid 12, account 6 = 2#4; both battlenet_account 2)
+observe console 'bots teleport Agdem 4410.67 -4919.94 18.71 2825'
+The core refused to teleport 'Agdem' to (4410.67, -4919.94) on map 2825: TRANSFER_ABORT_DIFFICULTY (8), arg 1, MapDifficultyXConditionId 4045.
+bots-events.sqlite event 7856: Travel.teleport.refused level 85 {"to_map":2825,"from_map":0,"reason":"TRANSFER_ABORT_DIFFICULTY","detail":"TRANSFER_ABORT_DIFFICULTY (8), arg 1, MapDifficultyXConditionId 4045"}
+
+# B  (S earns 62147 through ReachLevel 88 while T is online; T not relogged)
+observe console 'character level Phillip 88'
+INFO Warband achievement 62147 earned by Player-1-0000000C Phillip for Battle.net account 2
+INFO PlayerAchievementMgr::CompletedAchievement(62147). Player-1-0000000C Phillip
+auth.battlenet_account_achievement: 2	62147	1796194607
+observe console 'bots teleport Agdem 4410.67 -4919.94 18.71 2825'
+Bot 'Agdem' teleported from (-5784.8, -793.7) map 0 to (4410.7, -4919.9, 18.7) map 2825 (the given coordinates).
+Bot 'Agdem' is online at (4410.7, -4919.9, 18.7) map 2825, orientation 1.24.
+
+# C  (worldserver restart; T logs in on map 2825, then out to map 0 and back in)
+INFO Warband achievements loaded for Battle.net account 2: 34 achievements, 135 criteria progress rows
+Bot 'Agdem' is online at (4410.7, -4919.9, 18.7) map 2825, orientation 3.03.
+Bot 'Agdem' teleported from (4410.7, -4919.9) map 2825 to (-5781.2, -796.4, 397.6) map 0 (the given coordinates).
+Bot 'Agdem' teleported from (-5781.2, -796.4) map 0 to (4410.7, -4919.9, 18.7) map 2825 (the given coordinates).
+
+# D  (973 "5 Daily Quests Completed", criteria 4984 CompleteDailyQuest amount 5)
+observe console 'bots quest Phillip reward 13914|13915|13916'; 'bots quest Agdem reward 13917|29039'
+INFO Warband criteria 4984 of Battle.net account 2 is now 3 (change 1 progress type 1 by Player-1-0000000C Phillip)
+INFO Warband criteria 4984 of Battle.net account 2 is now 4 (change 1 progress type 1 by Player-1-0000000F Agdem)
+INFO Warband criteria 4984 of Battle.net account 2 is now 5 (change 1 progress type 1 by Player-1-0000000F Agdem)
+INFO Warband achievement 973 earned by Player-1-0000000F Agdem for Battle.net account 2
+character_achievement_progress criteria 4984: guid 12 = 3, guid 15 = 2
+auth.battlenet_account_achievement_progress: 2	4984	5	1796194631
+
+# E  (34 sessions under battlenet_account 2, 13 min)
+Online players: 34 (max: 34) / Server uptime: 13 Minutes 9 Seconds.
+grep -c battlenet_account_achievement DBErrors.log* SqlDetail.log -> 0 in every file
+logs --grep 'ASSERTION|Assertion failed|Segmentation|Crash|deadlock' --match count -> 0 each
