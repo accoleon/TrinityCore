@@ -44,6 +44,7 @@
 #include "ChaseMovementGenerator.h"
 #include "MoveSpline.h"
 #include "MoveSplineInit.h"
+#include "AreaTrigger.h"
 #include "Spell.h"
 #include "SpellDefines.h"
 #include "GridNotifiersImpl.h"
@@ -246,6 +247,11 @@ namespace
     // range (24.0-30.0 yd): 0.5 yd`). Re-issuing is throttled rather than per tick
     // so the bot is not replanning its way out while it is already walking.
     constexpr uint32 BOT_COMBAT_BAND_RETRY_MS = 1000;
+
+    // How close a ranged damage dealer stands to a target behind a targeting-interference cloud
+    // (`BotAI::UpdateInterferenceClose`): a cloud is centred on the unit that carries it, so a few
+    // yards off that unit's combat reach is inside it.
+    constexpr float BOT_INTERFERENCE_CLOSE_YARDS = 3.0f;
 
     // The party healer's tank-anchored spot (`BotAI::UpdateHealerSpot`). The spot is re-picked when
     // the anchor walked more than this far from where it stood at the pick (a tank holding a mob still
@@ -4992,6 +4998,117 @@ bool BotAI::TakeBandLineOfSight(Unit* target, float maxRange)
     return true;
 }
 
+bool BotAI::InterferenceRefusesCasts(Unit const* target, uint32& auraId) const
+{
+    // The same four loops as `Spell::CheckCast` for a non-melee spell without SPELL_ATTR2_IGNORE_LINE_OF_SIGHT.
+    auraId = 0;
+    if (!target || target == me)
+        return false;
+    // `Spell::CheckCast` asks `IsFriendlyTo` of the aura's caster; an aura whose caster is gone is no friend here.
+    auto hostileCaster = [this](AuraEffect const* effect)
+    {
+        Unit const* const caster = effect->GetCaster();
+        return !caster || !me->IsFriendlyTo(caster);
+    };
+    for (AuraEffect const* effect : me->GetAuraEffectsByType(SPELL_AURA_INTERFERE_ENEMY_TARGETING))
+        if (hostileCaster(effect) && !target->HasAura(effect->GetId(), effect->GetCasterGUID()))
+            return auraId = effect->GetId(), true;
+    for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_INTERFERE_ENEMY_TARGETING))
+        if (hostileCaster(effect) && !me->HasAura(effect->GetId(), effect->GetCasterGUID()))
+            return auraId = effect->GetId(), true;
+    for (AuraEffect const* effect : me->GetAuraEffectsByType(SPELL_AURA_INTERFERE_ALL_TARGETING))
+        if (!target->HasAura(effect->GetId(), effect->GetCasterGUID()))
+            return auraId = effect->GetId(), true;
+    for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_INTERFERE_ALL_TARGETING))
+        if (!me->HasAura(effect->GetId(), effect->GetCasterGUID()))
+            return auraId = effect->GetId(), true;
+    return false;
+}
+
+bool BotAI::InterferencePresent(Unit const* target) const
+{
+    for (Unit const* unit : { static_cast<Unit const*>(me), target })
+    {
+        if (!unit)
+            continue;
+        if (!unit->GetAuraEffectsByType(SPELL_AURA_INTERFERE_ALL_TARGETING).empty())
+            return true;
+        for (AuraEffect const* effect : unit->GetAuraEffectsByType(SPELL_AURA_INTERFERE_ENEMY_TARGETING))
+        {
+            Unit const* const caster = effect->GetCaster();
+            if (!caster || !me->IsFriendlyTo(caster))
+                return true;
+        }
+    }
+    return false;
+}
+
+void BotAI::ReleaseInterferenceClose(char const* reason, Unit const* target)
+{
+    if (_interferenceTarget.IsEmpty())
+        return;
+    BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "interference_release").Str("reason", reason)
+        .Str("target", target ? target->GetName() : std::string("none")).UInt("entry", target ? target->GetEntry() : 0)
+        .UInt("aura_id", _interferenceAuraId).Real("distance", target ? me->GetDistance(target) : -1.0f).Emit();
+    _interferenceTarget.Clear();
+    _interferenceAuraId = 0;
+    _nextInterferenceMoveMs = 0;
+}
+
+bool BotAI::InterferenceCloseKeeps(WorldObject const* source) const
+{
+    if (_interferenceTarget.IsEmpty() || !source)
+        return false;
+    if (source->GetGUID() == _interferenceTarget)
+        return true;
+    AreaTrigger const* const areaTrigger = source->ToAreaTrigger();
+    return areaTrigger && areaTrigger->GetCasterGuid() == _interferenceTarget;
+}
+
+bool BotAI::UpdateInterferenceClose(Unit* target)
+{
+    if (!_interferenceTarget.IsEmpty() && _interferenceTarget != target->GetGUID())
+        ReleaseInterferenceClose("target_changed", ObjectAccessor::GetUnit(*me, _interferenceTarget));
+
+    uint32 auraId = 0;
+    bool const refused = InterferenceRefusesCasts(target, auraId);
+    if (_interferenceTarget.IsEmpty())
+    {
+        if (!refused)
+            return false;
+        _interferenceTarget = target->GetGUID();
+        _interferenceAuraId = auraId;
+        _nextInterferenceMoveMs = 0;
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "interference_close").Str("target", target->GetName())
+            .UInt("entry", target->GetEntry()).UInt("aura_id", auraId).Real("distance", me->GetDistance(target))
+            .Bool("bot_has_aura", me->HasAura(auraId)).Bool("target_has_aura", target->HasAura(auraId)).Emit();
+    }
+    else if (!refused && !InterferencePresent(target))
+    {
+        ReleaseInterferenceClose("aura_gone", target);
+        return false;
+    }
+
+    // A player's cast is broken by its own movement, so a close is not issued over a cast in progress;
+    // the installed chase is not re-issued while it holds this target (`MoveChase` restarts the generator).
+    MotionMaster* const motion = me->GetMotionMaster();
+    AbstractFollower const* const chase = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE
+        ? dynamic_cast<AbstractFollower const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE))
+        : nullptr;
+    bool const chasingTarget = chase && chase->GetTarget() == target;
+    float const range = me->GetDistance(target);
+    uint32 const now = getMSTime();
+    bool const stuck = range > BOT_INTERFERENCE_CLOSE_YARDS + CONTACT_DISTANCE && me->IsStopped();
+    if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING) && now >= _nextInterferenceMoveMs
+        && (!chasingTarget || stuck))
+    {
+        if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+            motion->MoveChase(target, ChaseRange(0.0f, BOT_INTERFERENCE_CLOSE_YARDS));
+        _nextInterferenceMoveMs = now + BOT_COMBAT_BAND_RETRY_MS;
+    }
+    return true;
+}
+
 Player* BotAI::ResolveHealerSpotAnchor(Unit* target, char const*& role) const
 {
     Group* const group = me->GetGroup();
@@ -6498,7 +6615,11 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // In an instance, in a group, a ranged damage dealer or the healer stands where it is while it
         // sees and reaches the units it has to, and moves only when it lost one (`UpdateStandSpot`): no band, no
         // spot re-picked on the fight's moves.
-        if (UpdateStandSpot(target, posture))
+        // A ranged damage dealer whose casts at the target an interference cloud refuses stands in the
+        // cloud with it (`UpdateInterferenceClose`) instead of at its band or stand spot.
+        if (posture == CombatPosture::Ranged && UpdateInterferenceClose(target))
+            maxRange = minRange = 0.0f;
+        else if (UpdateStandSpot(target, posture))
             maxRange = minRange = 0.0f;
         // Elsewhere the party healer stands at a spot anchored on the party's tank, not on the enemy
         // band. No anchor or no spot leaves the band below in charge.
@@ -7191,6 +7312,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
     for (BotHazard::Hazard const& hazard : hazards)
     {
         if (!hazard.Source || !hazard.Inside)
+            continue;
+
+        // The cloud of the target a ranged bot closes on for interference is where its casts land from.
+        if (!hazard.Frontal && InterferenceCloseKeeps(hazard.Source))
             continue;
 
         // The ground effect a manoeuvre has just left counts again only from inside its own radius for a

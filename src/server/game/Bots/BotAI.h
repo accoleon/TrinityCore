@@ -929,6 +929,28 @@ private:
     uint32 _nextBandLosMs = 0;
     bool TakeBandLineOfSight(Unit* target, float maxRange);
 
+    /// A targeting-interference cloud (SPELL_AURA_INTERFERE_ENEMY_TARGETING / SPELL_AURA_INTERFERE_ALL_TARGETING):
+    /// `Spell::CheckCast` refuses every non-melee spell between a caster and a target that do not carry the same
+    /// interference aura from the same caster (SPELL_FAILED_VISION_OBSCURED). A ranged damage dealer whose casts
+    /// at its target are refused for it closes on the target, into the cloud, instead of holding its band or
+    /// stand spot (`UpdateInterferenceClose`); it keeps closing while either of the two still carries such an
+    /// aura, so the band does not pull it back out the moment the auras match, and is released when neither
+    /// does or the target changes. The combat hazard escape does not flee an area trigger of that target while
+    /// the close holds (`InterferenceCloseKeeps`).
+    ObjectGuid _interferenceTarget;
+    uint32 _interferenceAuraId = 0;
+    uint32 _nextInterferenceMoveMs = 0;
+    /// True when the same test as `Spell::CheckCast` refuses this bot's non-melee casts at \a target;
+    /// \a auraId receives the aura that refuses them.
+    bool InterferenceRefusesCasts(Unit const* target, uint32& auraId) const;
+    /// True while this bot or \a target carries an interference aura that can refuse a cast between them.
+    bool InterferencePresent(Unit const* target) const;
+    /// The ranged posture's close into an interference cloud; true while it owns the bot's movement.
+    bool UpdateInterferenceClose(Unit* target);
+    void ReleaseInterferenceClose(char const* reason, Unit const* target);
+    /// True when \a source (a hazard's source) is an area trigger of the target the close holds the bot on.
+    bool InterferenceCloseKeeps(WorldObject const* source) const;
+
     /// The party healer's spot, anchored on the party's tank (`UpdateHealerSpot`): a point on a
     /// ring `Bot.Heal.SpotDistance` around the anchor that sees it, picked once and then held - re-picked
     /// only when the anchor moved, the spot lost sight of it or a mob reached the healer in melee.
