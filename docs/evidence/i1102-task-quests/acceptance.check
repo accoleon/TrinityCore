@@ -1,0 +1,11 @@
+# item 1102 acceptance facts readable after the run (this boot's Server.log covers observables 2c, 3b and 5; the
+# Light Show lines are in the earlier boot's Server.log, cited in RAW-WINDOWS.md)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid = 4 AND quest IN (90849, 89440)" == 2
+db "SELECT COUNT(*) FROM character_task_quest_objectives" == 0
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid = 83 AND quest = 90849 AND status = 3" == 1
+db world "SELECT COUNT(*) FROM areatrigger_task_quest WHERE QuestId IN (90849, 89440)" == 2
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99401500 AND 99401599 AND PhaseId = 26780" == 45
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99401500 AND 99401519 AND id = 553747" == 9
+log "Task quest area: Andra .* entered the area of quest 89440: quest added, restored progress 460276=8,462613=0" == 1
+log "Task quest area: Vpdkrunf .* entered the area of quest 90849: quest added" == 1
+log "task quest 89440 auto turned in \(no quest ender\)" == 1
