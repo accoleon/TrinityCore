@@ -138,6 +138,7 @@ namespace
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
     constexpr float FALL_OFFMESH_MIN_YD = 2.0f; // hovering this far above the ground and off the navmesh falls too
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
+    constexpr float WATER_HOVER_YD = 0.5f;      // over water with no ground above the liquid, a bot this far above the surface falls to it
     // A bot that would fall (hover / off_mesh) with a standable, meshed surface within FALL_LIFT_REACH_YD above
     // its feet is under that surface, not over the ground the probe found: a walking spline's line ran under a bridge deck
     // and the bot stopped mid-spline. It is put on the surface instead. The surface needs headroom (HasHeadroom: not a
@@ -1955,7 +1956,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // reads that surface as its ground and stays. Asked only inside that height band.
         bool offMesh = false;
         bool const hover = ground > INVALID_HEIGHT && bz - land > FALL_MIN_YD;
-        if (!hover && ground > INVALID_HEIGHT && bz - land > FALL_OFFMESH_MIN_YD)
+        // Over water nothing holds the bot above the liquid (the ground under it lies below the surface): a bot left
+        // higher than WATER_HOVER_YD (a knockback that ended over a lake) falls to the surface, where it can dive. The
+        // surface polygon lies within PathGenerator's 7 yd, so the off-mesh probe does not see this hover.
+        bool const waterHover = !hover && overWater && bz - land > WATER_HOVER_YD;
+        if (!hover && !waterHover && ground > INVALID_HEIGHT && bz - land > FALL_OFFMESH_MIN_YD)
         {
             PathGenerator probe(bot);
             probe.CalculatePath(x, y, z, false);
@@ -1968,7 +1973,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // refuses as a fall: the bot falls to that floor first, as a player would. A bot on the navmesh (a ramp, a stair
         // whose treads lie over the mesh) never reaches the vmap probes.
         float unstood = std::numeric_limits<float>::quiet_NaN();
-        if (!hover && !offMesh)
+        if (!hover && !offMesh && !waterHover)
         {
             BotSteer::PolyHit const below = NearestPoly(NavQuery(bot->GetMap(), bot->GetPhaseShift(), bx, by), bx, by, bz,
                 { UNSTOOD_POLY_BOX_YD }, UNSTOOD_DROP_MAX_YD);
@@ -2011,7 +2016,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 return true;
             }
         }
-        if (hover || offMesh || !std::isnan(unstood))
+        if (hover || offMesh || waterHover || !std::isnan(unstood))
         {
             if (events && !st.DstShortcut)
             {
@@ -2024,7 +2029,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 std::lock_guard<std::mutex> lock(StateLock);
                 BlockedRuns.erase(guid);
             }
-            float const fallTo = (hover || offMesh) ? land : unstood;
+            float const fallTo = (hover || offMesh || waterHover) ? land : unstood;
             motion->LaunchMoveSpline([bx, by, fallTo](Movement::MoveSplineInit& init)
             {
                 init.MoveTo(bx, by, fallTo, false);
@@ -2033,7 +2038,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             if (events)
                 BotEvent("Travel", "steer", "fall").Bot(bot).Str("caller", caller)
                     .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("land_z", fallTo).Bool("over_water", overWater).Real("drop", bz - fallTo)
-                    .Str("why", hover ? "hover" : offMesh ? "off_mesh" : "unstood")
+                    .Str("why", hover ? "hover" : offMesh ? "off_mesh" : waterHover ? "water_hover" : "unstood")
                     .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none")
                     .Real("x", bx).Real("y", by).Real("z", bz).Bool("flying", bot->IsFlying())
                     .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
