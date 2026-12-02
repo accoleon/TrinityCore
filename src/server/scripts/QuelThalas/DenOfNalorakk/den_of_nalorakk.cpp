@@ -15,6 +15,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "AreaTrigger.h"
+#include "AreaTriggerAI.h"
 #include "Creature.h"
 #include "GameObject.h"
 #include "GameObjectAI.h"
@@ -26,10 +28,13 @@
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
+#include "SpellAuraEffects.h"
 #include "SpellInfo.h"
 #include "SpellScript.h"
 #include "StringFormat.h"
 #include "TemporarySummon.h"
+#include "ThreatManager.h"
+#include "Vehicle.h"
 #include "den_of_nalorakk.h"
 
 namespace DenOfNalorakkTraversalScripts
@@ -300,6 +305,220 @@ class spell_den_of_nalorakk_bestial_wrath : public SpellScript
     }
 };
 
+// Den of Nalorakk dream stretch trash (Avatar of Determination 241869, Glacial Revenant 241876, The Winter Squall 250478,
+// Grizzled Warbringer 245146): the parts of their SmartAI spells that the spell data leaves to a script.
+namespace DenOfNalorakkStretchTrash
+{
+enum
+{
+    SPELL_GLACIAL_TOMB_AURA         = 1241464, // periodic Frost, linked summon 1241468 (Glacial Tomb 246591), root
+    SPELL_CRYO_SURGE_DAMAGE         = 1239871, // UNIT_DEST_AREA_ENEMY, 4 yd
+    SPELL_SNOWDRIFT_SLOW            = 1266193, // 40% slow, immune to forced movement
+    SPELL_HARSH_WINTER_DAMAGE       = 1309964, // periodic Frost every 2 s
+    SPELL_POISON_SPEAR_MISSILE      = 1247028, // TRIGGER_MISSILE (0.5 s delay, SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC) -> 1247030
+    SPELL_POISON_SPEAR_DAMAGE       = 1247030, // UNIT_DEST_AREA_ENEMY, 4 yd
+    NPC_GRIZZLED_WARBRINGER_RIDER   = 245148,
+};
+}
+
+using namespace DenOfNalorakkStretchTrash;
+
+// 1241463 - Glacial Tomb (Avatar of Determination): the dummy hit on each player in 60 yd encases them in Glacial Tomb
+// 1241464, cast by the Avatar.
+class spell_den_of_nalorakk_glacial_tomb : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_GLACIAL_TOMB_AURA });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !target->IsPlayer())
+            return;
+
+        caster->CastSpell(target, SPELL_GLACIAL_TOMB_AURA, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb {} hit {}, aura {} present: {}", caster->GetGUID().ToString(), target->GetName(),
+            uint32(SPELL_GLACIAL_TOMB_AURA), target->HasAura(SPELL_GLACIAL_TOMB_AURA, caster->GetGUID()));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_den_of_nalorakk_glacial_tomb::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 246591 - Glacial Tomb: summoned on the encased player by the linked summon of 1241464 (SummonProperties 64, no
+// faction, so its template faction applies). It stands still and does not fight; destroying it frees its player.
+struct npc_den_of_nalorakk_glacial_tomb : public ScriptedAI
+{
+    npc_den_of_nalorakk_glacial_tomb(Creature* creature) : ScriptedAI(creature) { }
+
+    void InitializeAI() override
+    {
+        me->SetReactState(REACT_PASSIVE);
+        me->SetControlled(true, UNIT_STATE_ROOT);
+    }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb {} summoned on {} (faction {})", me->GetGUID().ToString(),
+            summoner ? summoner->GetName() : std::string("nobody"), me->GetFaction());
+    }
+
+    void JustDied(Unit* killer) override
+    {
+        TempSummon* summon = me->ToTempSummon();
+        Unit* player = summon ? summon->GetSummonerUnit() : nullptr;
+        if (!player)
+            return;
+
+        player->RemoveAurasDueToSpell(SPELL_GLACIAL_TOMB_AURA);
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb {} destroyed by {}, {} freed: aura {} present {}, rooted {}", me->GetGUID().ToString(),
+            killer ? killer->GetName() : std::string("unknown"), player->GetName(), uint32(SPELL_GLACIAL_TOMB_AURA),
+            player->HasAura(SPELL_GLACIAL_TOMB_AURA), player->HasAuraType(SPELL_AURA_MOD_ROOT));
+    }
+
+    void UpdateAI(uint32 /*diff*/) override { }
+};
+
+// 1239860 - Cryo Surge (Glacial Revenant): each tick of the periodic dummy on the player sends Cryo Surge 1239871 from
+// the Revenant, centred on that player. 1239871 is UNIT_DEST_AREA_ENEMY: Spell::SelectImplicitAreaTargets centres it on
+// the cast's destination and picks enemies of the caster, so the Revenant casts it at the player's position.
+class spell_den_of_nalorakk_cryo_surge : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_CRYO_SURGE_DAMAGE });
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->IsAlive())
+            return;
+
+        Unit* target = GetTarget();
+        caster->CastSpell(target->GetPosition(), SPELL_CRYO_SURGE_DAMAGE, CastSpellExtraArgs(aurEff));
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Cryo Surge tick {} on {} from {}", aurEff->GetTickNumber(), target->GetName(), caster->GetGUID().ToString());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_den_of_nalorakk_cryo_surge::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// areatrigger 40505 (created by Snowdrift 1266178, the Glacial Revenant's death): slows the players inside (1266193).
+struct at_den_of_nalorakk_snowdrift : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnCreate(Spell const* /*creatingSpell*/) override
+    {
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Snowdrift (areatrigger 40505) created at {:.1f} {:.1f} {:.1f}, duration {} ms", at->GetPositionX(),
+            at->GetPositionY(), at->GetPositionZ(), at->GetDuration());
+    }
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        if (!unit->IsPlayer())
+            return;
+
+        unit->CastSpell(unit, SPELL_SNOWDRIFT_SLOW, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Snowdrift 40505: {} entered, aura {} present {}", unit->GetName(), uint32(SPELL_SNOWDRIFT_SLOW),
+            unit->HasAura(SPELL_SNOWDRIFT_SLOW));
+    }
+
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
+    {
+        if (!unit->IsPlayer())
+            return;
+
+        unit->RemoveAurasDueToSpell(SPELL_SNOWDRIFT_SLOW);
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Snowdrift 40505: {} left, aura {} present {}", unit->GetName(), uint32(SPELL_SNOWDRIFT_SLOW),
+            unit->HasAura(SPELL_SNOWDRIFT_SLOW));
+    }
+};
+
+// areatrigger 44242 (Harsh Winter 1309947, SPELL_AURA_AREA_TRIGGER on The Winter Squall, attached to it): the players
+// inside take Harsh Winter 1309964 from the Squall. The aura ends with the Squall's death, which removes the areatrigger.
+struct at_den_of_nalorakk_harsh_winter : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnCreate(Spell const* /*creatingSpell*/) override
+    {
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winter (areatrigger 44242) created on {}", at->GetCasterGuid().ToString());
+    }
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        Unit* caster = at->GetCaster();
+        if (!caster || !unit->IsPlayer())
+            return;
+
+        caster->CastSpell(unit, SPELL_HARSH_WINTER_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winter 44242: {} entered, aura {} present {}", unit->GetName(), uint32(SPELL_HARSH_WINTER_DAMAGE),
+            unit->HasAura(SPELL_HARSH_WINTER_DAMAGE, caster->GetGUID()));
+    }
+
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
+    {
+        if (!unit->IsPlayer())
+            return;
+
+        unit->RemoveAurasDueToSpell(SPELL_HARSH_WINTER_DAMAGE, at->GetCasterGuid());
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winter 44242: {} left, aura {} present {}", unit->GetName(), uint32(SPELL_HARSH_WINTER_DAMAGE),
+            unit->HasAura(SPELL_HARSH_WINTER_DAMAGE));
+    }
+};
+
+// 1246986 - Poison Spear Volley (Grizzled Warbringer vehicle 245146, 2 s cast): the rider 245148 throws one spear
+// (missile 1247028 -> 1247030, 4 yd) at where each player on the vehicle's threat list stood when the cast began, so
+// players who move during the cast avoid it.
+class spell_den_of_nalorakk_poison_spear_volley : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_POISON_SPEAR_MISSILE, SPELL_POISON_SPEAR_DAMAGE });
+    }
+
+    void OnPrecast() override
+    {
+        Unit* caster = GetCaster();
+        for (ThreatReference const* ref : caster->GetThreatManager().GetUnsortedThreatList())
+            if (Unit* victim = ref->GetVictim())
+                if (victim->IsPlayer() && caster->IsWithinDist(victim, 100.0f))
+                    _spots.push_back(victim->GetPosition());
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* thrower = caster;
+        if (Vehicle* kit = caster->GetVehicleKit())
+            if (Unit* rider = kit->GetPassenger(0))
+                if (rider->GetEntry() == NPC_GRIZZLED_WARBRINGER_RIDER && rider->IsAlive())
+                    thrower = rider;
+
+        for (Position const& spot : _spots)
+            thrower->CastSpell(spot, SPELL_POISON_SPEAR_MISSILE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
+
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Poison Spear Volley from {} (entry {}): {} spears thrown by entry {}", caster->GetGUID().ToString(),
+            caster->GetEntry(), _spots.size(), thrower->GetEntry());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_den_of_nalorakk_poison_spear_volley::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+
+    std::vector<Position> _spots;
+};
+
 // 241805 - Avatar of Starvation: sent to a filled urn, it walks there, eats and vanishes with the urn.
 struct npc_den_of_nalorakk_avatar_of_starvation : public ScriptedAI
 {
@@ -376,6 +595,12 @@ void AddSC_den_of_nalorakk()
 {
     RegisterSpellScript(spell_den_of_nalorakk_placing_offering);
     RegisterSpellScript(spell_den_of_nalorakk_bestial_wrath);
+    RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb);
+    RegisterSpellScript(spell_den_of_nalorakk_cryo_surge);
+    RegisterSpellScript(spell_den_of_nalorakk_poison_spear_volley);
+    RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_glacial_tomb);
+    RegisterAreaTriggerAI(at_den_of_nalorakk_snowdrift);
+    RegisterAreaTriggerAI(at_den_of_nalorakk_harsh_winter);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_food_offering);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_avatar_of_starvation);
     RegisterGameObjectAI(go_den_of_nalorakk_ethereal_pyre);
