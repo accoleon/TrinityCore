@@ -210,7 +210,8 @@ public:
             if (GetBossState(BOSS_LORD_WALDEN) == DONE)
                 SpawnGroup(IsAlliance() ? SPAWN_GROUP_LORD_GODFREY_DEAD_TROUPS_ALLIANCE : SPAWN_GROUP_LORD_GODFREY_DEAD_TROUPS_HORDE);
 
-            LogTroopCensus();
+            // The grids of the entrance load after this call (a group spawns its creatures as their grid loads): count then
+            _censusDelay = 8 * IN_MILLISECONDS;
         }
 
         void OnCreatureCreate(Creature* creature) override
@@ -356,6 +357,17 @@ public:
             if (_godfreyIntroElapsed.has_value())
                 *_godfreyIntroElapsed += diff;
 
+            if (_censusDelay.has_value())
+            {
+                if (*_censusDelay <= diff)
+                {
+                    _censusDelay.reset();
+                    LogTroopCensus();
+                }
+                else
+                    *_censusDelay -= diff;
+            }
+
             for (TroopDoor& door : _doors)
             {
                 if (!door.Watching)
@@ -469,7 +481,7 @@ public:
             std::string census;
             for (auto const& [entry, count] : counts)
                 census += Trinity::StringFormat(" {}x{}", entry, count);
-            TC_LOG_INFO("scripts.sfk", "SFK instance {} team {} troop census at entry:{}", instance->GetInstanceId(), TeamName(), census.empty() ? " none" : census);
+            TC_LOG_INFO("scripts.sfk", "SFK instance {} team {} troop census 8s after entry:{}", instance->GetInstanceId(), TeamName(), census.empty() ? " none" : census);
         }
 
         void LogDoorOpened(TroopDoor const& door, char const* source) const
@@ -503,6 +515,7 @@ public:
 
         Optional<Team> _teamInInstance;
         ObjectGuid _cromushGUID;
+        Optional<uint32> _censusDelay;
         Optional<uint32> _godfreyIntroElapsed;  // ms since the Godfrey intro troops spawned
         std::set<uint32> _spawnedGroups;
         std::vector<TroopDoor> _doors;
