@@ -34,13 +34,14 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- Areatriggers (sphere, ShapeData0/1 = radius); no DB2 AreaTrigger row exists for them, so the rows are ours (IsCustom 0,
 -- the ids the DB2 spells name).
 --   40505 Snowdrift (1266178, the Glacial Revenant's death, 20 s): 5 yd, as the Sentinel of Winter's Snowdrift 37676.
---   44242 Harsh Winter (1309947, on The Winter Squall): 40 yd. The spell text's "$s4 yard radius" names an effect 1309964
---         does not have; in the Warcraft Logs every party member, ranged and healer included, takes a 1309964 tick every
---         2 s for the whole fight, so the cloud covers the party at ranged distance.
+--   44242 Harsh Winter (1309947, on The Winter Squall): 10 yd, the value of Harsh Winter 1309951 effect 2 (dummy); a retail
+--         video (youtu.be/gNJ-3-6k75A, 6:36) shows a cloud of about that size, and players stand inside it beside the Squall
+--         to hit it. Units inside get 1309951 (INTERFERE_ENEMY_TARGETING / INTERFERE_ALL_TARGETING: no targeting into or out
+--         of the cloud) and players also 1309964 (at_den_of_nalorakk_harsh_winter).
 DELETE FROM `areatrigger_create_properties` WHERE `IsCustom`=0 AND `Id` IN (40505,44242);
 DELETE FROM `areatrigger_template` WHERE `IsCustom`=0 AND `Id` IN (40505,44242);
 INSERT INTO `areatrigger_template` (`Id`,`IsCustom`,`Flags`,`VerifiedBuild`) VALUES
 (40505,0,0,0),(44242,0,0,0);
 INSERT INTO `areatrigger_create_properties` (`Id`,`IsCustom`,`AreaTriggerId`,`IsAreatriggerCustom`,`Flags`,`MoveCurveId`,`ScaleCurveId`,`MorphCurveId`,`FacingCurveId`,`AnimId`,`AnimKitId`,`DecalPropertiesId`,`SpellForVisuals`,`TimeToTargetScale`,`Shape`,`ShapeData0`,`ShapeData1`,`ShapeData2`,`ShapeData3`,`ShapeData4`,`ShapeData5`,`ShapeData6`,`ShapeData7`,`ScriptName`,`VerifiedBuild`) VALUES
 (40505,0,40505,0,0,0,0,0,0,-1,0,0,NULL,0,0,5,5,0,0,0,0,0,0,'at_den_of_nalorakk_snowdrift',0),
-(44242,0,44242,0,0,0,0,0,0,-1,0,0,NULL,0,0,40,40,0,0,0,0,0,0,'at_den_of_nalorakk_harsh_winter',0);
+(44242,0,44242,0,0,0,0,0,0,-1,0,0,NULL,0,0,10,10,0,0,0,0,0,0,'at_den_of_nalorakk_harsh_winter',0);

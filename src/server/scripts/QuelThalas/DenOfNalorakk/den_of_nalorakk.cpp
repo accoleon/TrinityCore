@@ -316,6 +316,7 @@ enum
     SPELL_CRYO_SURGE_DAMAGE         = 1239871, // UNIT_DEST_AREA_ENEMY, 4 yd
     SPELL_SNOWDRIFT_SLOW            = 1266193, // 40% slow, immune to forced movement
     SPELL_HARSH_WINTER_DAMAGE       = 1309964, // periodic Frost every 2 s
+    SPELL_HARSH_WINTER_CLOUD        = 1309951, // interfere enemy/all targeting: no targeting into or out of the cloud
     SPELL_POISON_SPEAR_MISSILE      = 1247028, // TRIGGER_MISSILE (0.5 s delay, SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC) -> 1247030
     SPELL_POISON_SPEAR_DAMAGE       = 1247030, // UNIT_DEST_AREA_ENEMY, 4 yd
     NPC_GRIZZLED_WARBRINGER_RIDER   = 245148,
@@ -470,8 +471,12 @@ struct at_den_of_nalorakk_snowdrift : AreaTriggerAI
     }
 };
 
-// areatrigger 44242 (Harsh Winter 1309947, SPELL_AURA_AREA_TRIGGER on The Winter Squall, attached to it): the players
-// inside take Harsh Winter 1309964 from the Squall. The aura ends with the Squall's death, which removes the areatrigger.
+// areatrigger 44242 (Harsh Winter 1309947, SPELL_AURA_AREA_TRIGGER on The Winter Squall, attached to it, 10 yd): every unit
+// inside, the Squall included, gets Harsh Winter 1309951 from the Squall (INTERFERE_ENEMY_TARGETING / INTERFERE_ALL_TARGETING:
+// Spell::CheckCast refuses a non-melee spell between a unit with that aura and one without it, SPELL_FAILED_VISION_OBSCURED),
+// and the players inside take Harsh Winter 1309964. The Squall is its own areatrigger's target: AreaTrigger::SearchUnits
+// takes every unit in range and UpdateTargetList drops the caster only under NotTriggeredbyCaster. The aura ends with the
+// Squall's death, which removes the areatrigger and with it both auras.
 struct at_den_of_nalorakk_harsh_winter : AreaTriggerAI
 {
     using AreaTriggerAI::AreaTriggerAI;
@@ -484,7 +489,14 @@ struct at_den_of_nalorakk_harsh_winter : AreaTriggerAI
     void OnUnitEnter(Unit* unit) override
     {
         Unit* caster = at->GetCaster();
-        if (!caster || !unit->IsPlayer())
+        if (!caster)
+            return;
+
+        caster->CastSpell(unit, SPELL_HARSH_WINTER_CLOUD, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winter 44242: {} (entry {}) entered, aura {} present {}", unit->GetName(), unit->GetEntry(),
+            uint32(SPELL_HARSH_WINTER_CLOUD), unit->HasAura(SPELL_HARSH_WINTER_CLOUD, caster->GetGUID()));
+
+        if (!unit->IsPlayer())
             return;
 
         caster->CastSpell(unit, SPELL_HARSH_WINTER_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
@@ -494,6 +506,10 @@ struct at_den_of_nalorakk_harsh_winter : AreaTriggerAI
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
     {
+        unit->RemoveAurasDueToSpell(SPELL_HARSH_WINTER_CLOUD, at->GetCasterGuid());
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winter 44242: {} (entry {}) left, aura {} present {}", unit->GetName(), unit->GetEntry(),
+            uint32(SPELL_HARSH_WINTER_CLOUD), unit->HasAura(SPELL_HARSH_WINTER_CLOUD, at->GetCasterGuid()));
+
         if (!unit->IsPlayer())
             return;
 
