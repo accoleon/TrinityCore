@@ -1912,6 +1912,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // Liadrin talk after an Alliance bot's 88719 accept); the map check below would start the trip to it
         // before the step's own `|only if` is read, and the skip above is not run again while that trip is active.
         skipOffMapOnlyFalse();
+        // Item 1302: the other faction's rows can end on a row this bot has already done (the Horde `accept 78713`
+        // after the Alliance 81930 rows, for a bot on the Isle of Dorn): the seek runs again before the map check arms
+        // a trip to it.
+        for (uint32 round = 0; round < 8; ++round)
+        {
+            uint32 const more = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP);
+            if (!more)
+                break;
+            BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
+                .UInt("n", more).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("after", "only_false").Emit();
+            skipOffMapOnlyFalse();
+        }
     }
 
     // Item 825: the step the bot works on now, written once each time it changes (advance, skip, rewind, stage, resume).
