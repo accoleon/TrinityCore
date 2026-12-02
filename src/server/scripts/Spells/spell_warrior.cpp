@@ -96,6 +96,8 @@ enum WarriorSpells
     SPELL_WARRIOR_REND                              = 772,
     SPELL_WARRIOR_REND_AURA                         = 388539,
     SPELL_WARRIOR_RUMBLING_EARTH                    = 275339,
+    SPELL_WARRIOR_SECOND_WIND_HEALTH                = 458245,
+    SPELL_WARRIOR_SECOND_WIND_REGEN                 = 202147,
     SPELL_WARRIOR_SHIELD_BLOCK_AURA                 = 132404,
     SPELL_WARRIOR_SHIELD_CHARGE_EFFECT              = 385953,
     SPELL_WARRIOR_SHIELD_SLAM                       = 23922,
@@ -1799,6 +1801,75 @@ class spell_warr_rumbling_earth : public SpellScript
     }
 };
 
+// 29838 - Second Wind
+class spell_warr_second_wind : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_SECOND_WIND_HEALTH, SPELL_WARRIOR_SECOND_WIND_REGEN });
+    }
+
+    void EnsureHealthAura(Unit* owner) const
+    {
+        if (!owner->HasAura(SPELL_WARRIOR_SECOND_WIND_HEALTH))
+            owner->CastSpell(owner, SPELL_WARRIOR_SECOND_WIND_HEALTH, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _sinceDamage = 0ms;
+        Unit* owner = GetUnitOwner();
+        if (owner->IsAlive())
+            EnsureHealthAura(owner);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetUnitOwner();
+        owner->RemoveAurasDueToSpell(SPELL_WARRIOR_SECOND_WIND_HEALTH);
+        owner->RemoveAurasDueToSpell(SPELL_WARRIOR_SECOND_WIND_REGEN);
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Unit* owner = GetUnitOwner();
+        if (!owner->IsAlive())
+        {
+            _sinceDamage = 0ms;
+            return;
+        }
+
+        EnsureHealthAura(owner);
+
+        _sinceDamage += Milliseconds(aurEff->GetPeriod());
+        if (_sinceDamage.count() >= aurEff->GetAmount() && !owner->HasAura(SPELL_WARRIOR_SECOND_WIND_REGEN))
+            owner->CastSpell(owner, SPELL_WARRIOR_SECOND_WIND_REGEN, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return damageInfo && (damageInfo->GetDamage() + damageInfo->GetAbsorb()) > 0;
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        _sinceDamage = 0ms;
+        GetUnitOwner()->RemoveAurasDueToSpell(SPELL_WARRIOR_SECOND_WIND_REGEN);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_warr_second_wind::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warr_second_wind::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_warr_second_wind::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        DoCheckProc += AuraCheckProcFn(spell_warr_second_wind::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_warr_second_wind::HandleProc, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    Milliseconds _sinceDamage = 0ms;
+};
+
 // 458245 - Second Wind
 class spell_warr_second_wind_458245 : public AuraScript
 {
@@ -2500,6 +2571,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_rallying_cry);
     RegisterSpellScript(spell_warr_rampaging_ruin);
     RegisterSpellScript(spell_warr_rumbling_earth);
+    RegisterSpellScript(spell_warr_second_wind);
     RegisterSpellScript(spell_warr_second_wind_458245);
     RegisterSpellScript(spell_warr_shield_block);
     RegisterSpellScript(spell_warr_shield_charge);
