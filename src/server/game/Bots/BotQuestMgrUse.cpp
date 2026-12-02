@@ -635,6 +635,34 @@ namespace
         return owned.contains(entry);
     }
 
+    /// Item 1335: the open MONSTER objective of \a quest whose creature the world never places, that a kill-credit spell
+    /// credits and that a spell summons as its caster's own (12698's Scarlet Ghoul 28845), or null. Shared by the item
+    /// use that makes the summons and the turn-in rewind that must go back to it.
+    QuestObjective const* FindOpenOwnedSummonObjective(Player* bot, Quest const* quest)
+    {
+        for (QuestObjective const& o : quest->GetObjectives())
+        {
+            if (o.Type != QUEST_OBJECTIVE_MONSTER || o.ObjectID <= 0 || bot->GetQuestObjectiveData(o) >= o.Amount)
+                continue;
+            uint32 const entry = uint32(o.ObjectID);
+            if (CreatureEntryIsSpawned(entry) || !GetSpellCreditIndex().contains(entry) || !CreatureIsSummonedAsOwned(entry))
+                continue;
+            return &o;
+        }
+        return nullptr;
+    }
+
+    uint32 CountLivingOwnedSummons(Player* bot, uint32 entry)
+    {
+        uint32 have = 0;
+        std::list<TempSummon*> owned;
+        bot->GetAllMinionsByEntry(owned, entry);
+        for (TempSummon* summon : owned)
+            if (summon->IsAlive())
+                ++have;
+        return have;
+    }
+
     /// Item 1168: FindNearestOfEntries (alive, any faction) preferring a creature not in \a skip - the ones this step's
     /// item use already landed on. With none of those left it falls back to the nearest one: a creature whose credit
     /// repeats takes every use (28521 Nass, the one summon 12630's item is used on 10 times), and one that is spent
@@ -3242,17 +3270,7 @@ bool BotQuestMgr::GatherOwnedSummonsWithItem(Player* bot, State& state, uint32 q
     // The open MONSTER objective whose creature the world never places, that a kill-credit spell credits and that a
     // spell summons as its caster's own (follows it): the credit comes from bringing those summons to the giver's
     // script (npc_dkc1_gothik casts 52517 for each Scarlet Ghoul 28845 within 10 yd whose owner is on 12698).
-    QuestObjective const* objective = nullptr;
-    for (QuestObjective const& o : quest->GetObjectives())
-    {
-        if (o.Type != QUEST_OBJECTIVE_MONSTER || o.ObjectID <= 0 || bot->GetQuestObjectiveData(o) >= o.Amount)
-            continue;
-        uint32 const entry = uint32(o.ObjectID);
-        if (CreatureEntryIsSpawned(entry) || !GetSpellCreditIndex().contains(entry) || !CreatureIsSummonedAsOwned(entry))
-            continue;
-        objective = &o;
-        break;
-    }
+    QuestObjective const* objective = FindOpenOwnedSummonObjective(bot, quest);
     if (!objective)
         return false;
 
@@ -3269,14 +3287,7 @@ bool BotQuestMgr::GatherOwnedSummonsWithItem(Player* bot, State& state, uint32 q
         return false;
 
     uint32 const summonEntry = uint32(objective->ObjectID);
-    uint32 have = 0;
-    {
-        std::list<TempSummon*> owned;
-        bot->GetAllMinionsByEntry(owned, summonEntry);
-        for (TempSummon* summon : owned)
-            if (summon->IsAlive())
-                ++have;
-    }
+    uint32 const have = CountLivingOwnedSummons(bot, summonEntry);
     int32 const need = objective->Amount - bot->GetQuestObjectiveData(*objective);
 
     SyncItemUseStreak(state);
@@ -5479,6 +5490,25 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
 
     if (rewindIndex == state.Route->Steps.size())
         return false;
+
+    // Item 1335: an objective credited for owned summons (12698's Scarlet Ghouls) is open and fewer of them follow the
+    // bot than it lacks: the objective leg is a bare hint at the giver that finishes on arrival, so go back to the
+    // item use that makes the summons - the nearest earlier `use` row of this quest's item, back to its accept.
+    if (Quest const* summonQuest = sObjectMgr->GetQuestTemplate(questId))
+        if (QuestObjective const* summonObjective = FindOpenOwnedSummonObjective(bot, summonQuest))
+            if (int32(CountLivingOwnedSummons(bot, uint32(summonObjective->ObjectID))) < summonObjective->Amount - bot->GetQuestObjectiveData(*summonObjective))
+                for (uint32 i = std::min(rewindIndex, state.Step); i > 0; --i)
+                {
+                    BotGuideStep const& useRow = state.Route->Steps[i - 1];
+                    if (useRow.Action == BotGuideAction::Accept && useRow.QuestId == questId)
+                        break;
+                    if (useRow.Action == BotGuideAction::Use && useRow.ItemId
+                        && ResolveUseStepQuest(bot, questId, useRow.ItemId) == questId)
+                    {
+                        rewindIndex = i - 1;
+                        break;
+                    }
+                }
 
     state.Step = rewindIndex;
     state.EvWhy = "rewind";
