@@ -1,0 +1,5 @@
+log Server.log "Roadmap item 1306: player" >= 1
+log Server.log "entered map 2825 instance .* valid for it: yes" >= 45
+log Server.log "entered map 2825 instance .* valid for it: no" == 0
+log Server.log "Group.finder.stale" == 0
+db "select count(*) from `groups`" == 9
