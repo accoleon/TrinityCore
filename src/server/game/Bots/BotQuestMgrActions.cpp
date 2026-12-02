@@ -3748,6 +3748,39 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
             go = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
         if (!go || go->GetEntry() != step.GameObjectId)
             return false;
+
+        // Item 1302: the object's own spell credits only objectives the bot already holds full (the Tower Fragment
+        // 414919's 211995 / 212457, delivered when the previous `objective` row used it from its point): the click
+        // is done, and the quest's other objectives are the next rows'. A use now would credit nothing and stall the row.
+        if (!step.Bound)
+            if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+            {
+                GameObjectTemplate const* info = go->GetGOInfo();
+                uint32 const spellId = info->type == GAMEOBJECT_TYPE_GOOBER ? info->goober.spell
+                    : info->type == GAMEOBJECT_TYPE_SPELLCASTER ? info->spellCaster.spell : 0;
+                uint32 served = 0;
+                bool allFull = true;
+                if (SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr)
+                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                    {
+                        if (!effect.IsEffect(SPELL_EFFECT_KILL_CREDIT) && !effect.IsEffect(SPELL_EFFECT_KILL_CREDIT2))
+                            continue;
+                        for (QuestObjective const& objective : quest->GetObjectives())
+                            if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID == effect.MiscValue)
+                            {
+                                ++served;
+                                if (bot->GetQuestObjectiveData(objective) < objective.Amount)
+                                    allFull = false;
+                            }
+                    }
+                if (served && allFull)
+                {
+                    InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "already_credited")
+                        .Str("kind", "gameobject_spell_credit").UInt("gameobject", go->GetEntry()).UInt("spell", spellId).Emit();
+                    Advance(bot, state);
+                    return true;
+                }
+            }
     }
     else
     {
