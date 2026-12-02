@@ -1,0 +1,10 @@
+# Dornhoc (Horde, Bot.Quest.RewardedAtAttach = "", no 79573): the counterfactual at Thrall 213620
+# tools/telemetry/telemetry slice-i1302 timeline Dornhoc --kind '^(Guide\.(quest\.turned_in|interact\.gossip)|Pool\.login\.(attached|attach_quest))' --limit 0 --full
+time                   id  event                  by   att  trip  payload
+12-01 18:24:34.612  21760  Pool.login.attached    bot             {}
+12-01 18:24:37.809  21796  Guide.quest.turned_in  bot  461        {"step":3,"quest":25152,"quest_level":10,"to":"npc","entry":3143,"xp":70,"reward_item":0}
+12-01 18:26:38.274  23071  Pool.login.attached    bot             {}
+12-01 18:30:59.627  25088  Pool.login.attached    bot             {}
+12-01 18:39:02.589  28906  Guide.quest.turned_in  bot             {"step":13,"quest":78713,"quest_level":70,"to":"npc","entry":213620,"xp":1200,"reward_item":0}
+12-01 18:39:02.868  28914  Guide.interact.gossip  bot  548        {"step":14,"entry":213620,"guid":"Creature-0-1-1-0-213620-00000028C6","quest":0,"result":"not_offered","kind":"step_option","gossip_option_id":123176,"menu":91302,"offered":""}
+(times PST (America/Los_Angeles; --utc for UTC))

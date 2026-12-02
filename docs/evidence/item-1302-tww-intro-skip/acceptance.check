@@ -1,0 +1,20 @@
+# Item 1302: The War Within intro skip (Thrall 213620 / Jaina 213625, gossip option 123176) and the Isle of Dorn
+# beach chain (Story Only guide steps 1-12, 73-104). Run after `saveall`:
+#   tools/observe/observe slice-i1302 check stacks/active/slice-i1302/tree/docs/evidence/item-1302-tww-intro-skip/acceptance.check
+
+# the migration applied through the updater
+db world "SELECT state FROM updates WHERE name = '2026_12_01_05_world_tww_intro_skip_isle_of_dorn_beach.sql'" == RELEASED
+
+# Horde bot Dornhor (staged at step 1 in Orgrimmar): 79573 from the attach grant, 78713 / 83621 / 83543 / 78536 rewarded, 78460 accepted
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Dornhor' AND r.quest IN (79573, 78713, 83621, 83543, 83548, 78530, 78531, 78532, 78533, 78534, 78535, 78536)" == 12
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid = q.guid WHERE c.name = 'Dornhor' AND q.quest = 78460" == 1
+
+# Alliance bot Dornelle (fresh, staged at step 1 in Stormwind): 81930 instead of 78713
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Dornelle' AND r.quest IN (79573, 81930, 83621, 83543, 83548, 78530, 78531, 78532, 78533, 78534, 78535, 78536)" == 12
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid = q.guid WHERE c.name = 'Dornelle' AND q.quest = 78460" == 1
+
+# no stopped bot
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE c.name IN ('Dornhor', 'Dornelle')" == 0
+
+# the new world rows load without a DB error
+log DBErrors.log "\b(99313\d\d\d|213620|213625|219757|227038|216628|217852|211858|212696|212795|214543|91302|91303|91304|123176|121391|79573|83621|460271|414957|414919|415005|414927|414871)\b" == 0
