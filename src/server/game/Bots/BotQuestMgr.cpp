@@ -848,7 +848,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         && !EvaluateBotGuideRole(bot, route->Steps[step], BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr);
     // Item 1302: nor does a resumed row the bot has already done (its quest rewarded: the intro skip's Dalaran rows on
     // map 2731, which the router cannot reach) - the satisfied-step seek passes it on the first tick.
-    bool const alreadyDone = step < route->Steps.size() && route->Steps[step].QuestId && !route->Steps[step].Bound
+    bool const alreadyDone = step < route->Steps.size() && route->Steps[step].QuestId
         && bot->IsQuestRewarded(route->Steps[step].QuestId);
     if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, resumeMap) && !onlyExcludes
         && !alreadyDone)
@@ -1843,6 +1843,20 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if ((offMap || state.Board.LeftMs) && DriveTransportBoard(bot, state, state.Route->Steps[state.Step], /*leaveOnly*/ true))
             return;
     }
+
+    // Item 1302: an off-map row whose quest the bot has already been rewarded for (the intro skip's Dalaran rows on map
+    // 2731) is passed by the satisfied-step seek before a trip to its map is armed: the router cannot reach that map, and
+    // the seek below runs only after the trip's first leg has already stopped the bot.
+    if (!state.RouteTravelActive && state.Route && state.Step < state.Route->Steps.size() && !bot->IsBeingTeleported())
+        if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
+            stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap) && state.Route->Steps[state.Step].QuestId
+            && bot->IsQuestRewarded(state.Route->Steps[state.Step].QuestId))
+            if (uint32 const skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP))
+            {
+                BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
+                    .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("before", "route_travel").Emit();
+                skipOffMapOnlyFalse();
+            }
 
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         !state.RouteTravelActive && state.Route && stepMap != BotGuideRoute::MAP_UNKNOWN
