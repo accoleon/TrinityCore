@@ -94,9 +94,24 @@ namespace BotHazard
                                         // (`CollectShared`); `Collect` never reports one
         uint32 TriggerSpellId = 0;      // a `bot_hazard_spell_area` cast row: the cast in progress (SpellId is its area spell)
         uint32 ReachEntry = 0;          // a `bot_hazard_creature_reach` row: the creature's entry (Radius is its reach)
+        // A `cast_spots` row: the area lands at a fixed point (PointX, PointY), not around Source (still the caster,
+        // for its name and hostility). Spot tells the points of one caster apart (unique per snapshot spot).
+        bool HasPoint = false;
+        float PointX = 0.0f;
+        float PointY = 0.0f;
+        uint32 Spot = 0;
         /// A hazard a data row names (a spell-area cast row or a creature reach row).
         bool IsDataRow() const { return TriggerSpellId != 0 || ReachEntry != 0; }
+        /// Whether two hazards are the same effect: the same source and, for a point hazard, the same spot.
+        bool SameAs(ObjectGuid const& source, uint32 spot) const;
     };
+
+    /// The hazard's centre: its point, or its source's position.
+    void GetCentre(Hazard const& hazard, float& x, float& y);
+
+    /// The distance `Worst` measures: `WorldObject::GetDistance` to the source (both combat reaches off), or for a
+    /// point hazard the 2D distance to the point less the bot's own combat reach.
+    float GetHazardDistance(Player* bot, Hazard const& hazard);
 
     /// A persistent area aura (dynamic object) is dangerous when its spell is
     /// hostile or deals damage. Positive ground effects (e.g. a healing circle)
@@ -314,13 +329,23 @@ namespace BotHazard
     // ---- Spell-area rows (characters.bot_hazard_spell_area) -------------------------------------------
     // A unit-targeted aura or a cast whose end is an area spell landing at a known centre, which none of the scans
     // above can see before it lands: an aura on a bot that, when it expires, lands `AreaSpellId` at the bearer, and a
-    // creature cast that, when it completes, lands `AreaSpellId` around the caster. The radius is the area spell's own
+    // creature cast that, when it completes, lands `AreaSpellId` around the caster (or, a cast_spots row, at each
+    // player's cast-start position: each spot is a ground hazard from the first scan that sees the cast until
+    // SPOT_LINGER_MS after the last). The radius is the area spell's own
     // (SpellInfo), the timing the aura's remaining duration or the cast's remaining time.
     enum class SpellAreaCentre : uint8
     {
         Bearer = 0,     // `trigger_kind` aura: the area lands at the unit carrying the aura
-        Caster          // `trigger_kind` cast: the area lands around the unit casting the trigger spell
+        Caster,         // `trigger_kind` cast: the area lands around the unit casting the trigger spell
+        PlayerSpots     // `trigger_kind` cast_spots: the area lands at each player's position on the caster's threat
+                        // list when the cast began (Den of Nalorakk Poison Spear Volley)
     };
+
+    // How long a cast_spots snapshot outlives the last scan that saw its cast: the area lands after the cast ends,
+    // through a missile (Poison Spear 1247028 lands 0.5 s after launch), and the spots stay shapes until then.
+    constexpr int64 SPOT_LINGER_MS = 1500;
+    // The reach of a cast_spots snapshot from the caster: the same 100 yd the Poison Spear Volley script records.
+    constexpr float SPOT_SNAPSHOT_RANGE = 100.0f;
 
     struct SpellAreaRow
     {

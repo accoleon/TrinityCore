@@ -28,6 +28,8 @@
 #include "GridNotifiersImpl.h"
 #include "Player.h"
 #include "Spell.h"
+#include "StringFormat.h"
+#include "ThreatManager.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
@@ -35,6 +37,7 @@
 #include "GameTime.h"
 #include "Group.h"
 #include "Map.h"
+#include "ObjectAccessor.h"
 #include "MoveSpline.h"
 #include "PathGenerator.h"
 #include "Util.h"
@@ -42,6 +45,7 @@
 #include <atomic>
 #include <cmath>
 #include <limits>
+#include <mutex>
 #include <unordered_map>
 
 namespace
@@ -360,6 +364,7 @@ namespace
     /// `bot_hazard_spell_area`, by trigger spell: written once at boot (`LoadSpellAreas`), read by every map thread.
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_auraAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_castAreas;
+    std::unordered_map<uint32, BotHazard::SpellAreaRow> g_spotAreas;
     float g_largestAreaRadius = 0.0f;
     /// `bot_hazard_creature_reach` / `bot_hazard_creature_charge`, by creature entry: written once at boot.
     std::unordered_map<uint32, BotHazard::CreatureReachRow> g_creatureReach;
@@ -820,6 +825,7 @@ void BotHazard::LoadSpellAreas()
 {
     g_auraAreas.clear();
     g_castAreas.clear();
+    g_spotAreas.clear();
     uint32 count = 0;
     if (QueryResult result = CharacterDatabase.Query("SELECT trigger_spell_id, CAST(trigger_kind AS CHAR), area_spell_id, gather_entry FROM bot_hazard_spell_area"))
     {
@@ -841,6 +847,11 @@ void BotHazard::LoadSpellAreas()
                 row.Centre = SpellAreaCentre::Bearer;
                 g_auraAreas[row.TriggerSpellId] = row;
             }
+            else if (kind == "cast_spots")
+            {
+                row.Centre = SpellAreaCentre::PlayerSpots;
+                g_spotAreas[row.TriggerSpellId] = row;
+            }
             else
             {
                 row.Centre = SpellAreaCentre::Caster;
@@ -850,10 +861,11 @@ void BotHazard::LoadSpellAreas()
         } while (result->NextRow());
     }
     g_largestAreaRadius = 0.0f;
-    for (auto const* rows : { &g_auraAreas, &g_castAreas })
+    for (auto const* rows : { &g_auraAreas, &g_castAreas, &g_spotAreas })
         for (auto const& [spellId, row] : *rows)
             g_largestAreaRadius = std::max(g_largestAreaRadius, GetAreaSpellRadius(row.AreaSpellId, nullptr));
-    TC_LOG_INFO("bots", "Bot hazards: loaded {} spell area rows (bot_hazard_spell_area), largest area radius {:.1f}", count, g_largestAreaRadius);
+    TC_LOG_INFO("bots", "Bot hazards: loaded {} spell area rows (bot_hazard_spell_area: {} cast_spots), largest area radius {:.1f}", count,
+        uint32(g_spotAreas.size()), g_largestAreaRadius);
     BotEvent("Debug", "startup", "hazard_spell_area_load").By("framework").UInt("rows", count).Emit();
 }
 
@@ -978,7 +990,70 @@ namespace
         uint32 SpellId = 0;             // a spell-area cast row: the area spell
         uint32 TriggerSpellId = 0;      // ... and the cast in progress
         uint32 ReachEntry = 0;          // a creature reach row
+        bool HasPoint = false;          // a cast_spots row: the area lands at (X, Y), not around Source
+        float X = 0.0f;
+        float Y = 0.0f;
+        uint32 Spot = 0;
     };
+
+    /// One cast_spots cast in progress (or just ended): where each player on the caster's threat list stood the first
+    /// time a scan saw the cast. Kept across ticks, so it lives in one store for every map thread, under a lock; an
+    /// entry is only ever read by a scan of its own map instance.
+    struct SpotCast
+    {
+        uint32 MapId = 0;
+        uint32 InstanceId = 0;
+        ObjectGuid CastId;
+        ObjectGuid Caster;
+        uint32 TriggerSpellId = 0;
+        uint32 AreaSpellId = 0;
+        float Radius = 0.0f;
+        int64 LastCastingMs = 0;
+        struct Point { float X = 0.0f; float Y = 0.0f; uint32 Spot = 0; };
+        std::vector<Point> Points;
+    };
+
+    std::mutex g_spotLock;
+    std::vector<SpotCast> g_spotCasts;
+    uint32 g_nextSpot = 0;
+
+    /// Record (first sight) or refresh (later sights) the snapshot of a cast_spots cast.
+    void NoteSpotCast(Creature* caster, Spell const* cast, BotHazard::SpellAreaRow const& row, int64 now)
+    {
+        std::lock_guard<std::mutex> guard(g_spotLock);
+        for (SpotCast& entry : g_spotCasts)
+            if (entry.CastId == cast->m_castId)
+            {
+                entry.LastCastingMs = now;
+                return;
+            }
+
+        SpotCast entry;
+        entry.MapId = caster->GetMapId();
+        entry.InstanceId = caster->GetInstanceId();
+        entry.CastId = cast->m_castId;
+        entry.Caster = caster->GetGUID();
+        entry.TriggerSpellId = row.TriggerSpellId;
+        entry.AreaSpellId = row.AreaSpellId;
+        entry.Radius = BotHazard::GetAreaSpellRadius(row.AreaSpellId, caster);
+        entry.LastCastingMs = now;
+        std::string players;
+        for (ThreatReference const* reference : caster->GetThreatManager().GetUnsortedThreatList())
+            if (Unit* const victim = reference->GetVictim())
+                if (victim->IsPlayer() && caster->IsWithinDist(victim, BotHazard::SPOT_SNAPSHOT_RANGE))
+                {
+                    uint32 spot = ++g_nextSpot;
+                    if (!spot)
+                        spot = ++g_nextSpot;
+                    entry.Points.push_back({ victim->GetPositionX(), victim->GetPositionY(), spot });
+                    players += Trinity::StringFormat(" {}({:.1f},{:.1f})", victim->GetName(), victim->GetPositionX(), victim->GetPositionY());
+                }
+        TC_LOG_INFO("bots", "Bot hazards: cast_spots snapshot: {} (entry {}) casts {} ({} ms into a {} ms cast): {} spot(s) of {} ({:.1f} yd):{}",
+            caster->GetGUID().ToString(), caster->GetEntry(), row.TriggerSpellId, cast->GetCastTime() - cast->GetTimer(), cast->GetCastTime(),
+            uint32(entry.Points.size()), row.AreaSpellId, entry.Radius, players);
+        g_spotCasts.push_back(std::move(entry));
+    }
+
 
     /// A creature casting a front-arc spell right now; whether it is hostile to a bot and in reach of it is
     /// asked per bot.
@@ -1077,6 +1152,13 @@ namespace
                         scan.Creatures.push_back({ creature, BotHazard::GetAreaSpellRadius(row->second.AreaSpellId, creature),
                             row->second.AreaSpellId, row->second.TriggerSpellId });
 
+            // A cast that ends in an area at each player's cast-start position (a `bot_hazard_spell_area` cast_spots
+            // row): the positions are taken the first time a scan sees the cast and emitted below until it has landed.
+            if (!g_spotAreas.empty())
+                if (Spell const* const cast = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                    if (auto const row = g_spotAreas.find(cast->GetSpellInfo()->Id); row != g_spotAreas.end())
+                        NoteSpotCast(creature, cast, row->second, GameTime::GetGameTimeMS());
+
             // A creature that strikes the nearest player within its reach (a `bot_hazard_creature_reach` row): a
             // ground effect of that radius centred on it (while it stands still, for a still_only row).
             if (!g_creatureReach.empty())
@@ -1095,6 +1177,33 @@ namespace
             scan.Cones.push_back({ creature, coneRadius, halfAngle,
                 coneSpell && coneSpell->GetSpellInfo() ? coneSpell->GetSpellInfo()->Id : 0 });
         }
+
+        // 4) The cast_spots snapshots of this map instance: each spot is a ground hazard of the area's radius at the
+        //    point, from the cast's first sight until SPOT_LINGER_MS after its last (the area lands after the cast).
+        if (!g_spotAreas.empty())
+        {
+            int64 const now = GameTime::GetGameTimeMS();
+            std::lock_guard<std::mutex> guard(g_spotLock);
+            std::erase_if(g_spotCasts, [now](SpotCast const& entry) { return now - entry.LastCastingMs > BotHazard::SPOT_LINGER_MS; });
+            for (SpotCast const& entry : g_spotCasts)
+            {
+                if (entry.MapId != centre->GetMapId() || entry.InstanceId != centre->GetInstanceId())
+                    continue;
+                Creature* const caster = ObjectAccessor::GetCreature(*centre, entry.Caster);
+                if (!caster)
+                    continue;
+                for (SpotCast::Point const& point : entry.Points)
+                    if (centre->GetExactDist2d(point.X, point.Y) <= range + entry.Radius)
+                    {
+                        SharedCreatureHazard hazard{ caster, entry.Radius, entry.AreaSpellId, entry.TriggerSpellId };
+                        hazard.HasPoint = true;
+                        hazard.X = point.X;
+                        hazard.Y = point.Y;
+                        hazard.Spot = point.Spot;
+                        scan.Creatures.push_back(hazard);
+                    }
+            }
+        }
     }
 
     /// The per-bot half: what the shared scan means for this bot, plus the ground auras on it.
@@ -1103,6 +1212,7 @@ namespace
     void ApplyToBot(Player* bot, SharedScan const& scan, float range, bool outsideTriggers, std::vector<BotHazard::Hazard>& hazards)
     {
         auto near = [bot, range](WorldObject const* object) { return range <= 0.0f || bot->GetExactDist2d(object) <= range; };
+        auto nearPoint = [bot, range](float x, float y) { return range <= 0.0f || bot->GetExactDist2d(x, y) <= range; };
 
         for (BotHazard::Hazard const& hazard : scan.Objects)
             if (near(hazard.Source))
@@ -1123,11 +1233,15 @@ namespace
         }
 
         for (SharedCreatureHazard const& creature : scan.Creatures)
-            if (near(creature.Source) && !creature.Source->IsFriendlyTo(bot))
+            if ((creature.HasPoint ? nearPoint(creature.X, creature.Y) : near(creature.Source)) && !creature.Source->IsFriendlyTo(bot))
             {
                 BotHazard::Hazard hazard{ creature.Source, creature.Radius, false, 0.0f, 0.0f, creature.SpellId };
                 hazard.TriggerSpellId = creature.TriggerSpellId;
                 hazard.ReachEntry = creature.ReachEntry;
+                hazard.HasPoint = creature.HasPoint;
+                hazard.PointX = creature.X;
+                hazard.PointY = creature.Y;
+                hazard.Spot = creature.Spot;
                 hazards.push_back(hazard);
             }
 
@@ -1258,6 +1372,30 @@ std::vector<BotHazard::Hazard> BotHazard::CollectShared(Player* bot, float searc
     return hazards;
 }
 
+bool BotHazard::Hazard::SameAs(ObjectGuid const& source, uint32 spot) const
+{
+    return Source && Source->GetGUID() == source && Spot == spot;
+}
+
+void BotHazard::GetCentre(Hazard const& hazard, float& x, float& y)
+{
+    if (hazard.HasPoint || !hazard.Source)
+    {
+        x = hazard.PointX;
+        y = hazard.PointY;
+        return;
+    }
+    x = hazard.Source->GetPositionX();
+    y = hazard.Source->GetPositionY();
+}
+
+float BotHazard::GetHazardDistance(Player* bot, Hazard const& hazard)
+{
+    if (hazard.HasPoint)
+        return std::max(0.0f, bot->GetExactDist2d(hazard.PointX, hazard.PointY) - bot->GetCombatReach());
+    return bot->GetDistance(hazard.Source);
+}
+
 BotHazard::Hazard const* BotHazard::Worst(Player* bot, std::vector<Hazard> const& hazards, float margin, float& clearance)
 {
     Hazard const* threat = nullptr;
@@ -1269,7 +1407,7 @@ BotHazard::Hazard const* BotHazard::Worst(Player* bot, std::vector<Hazard> const
             continue;
 
         // A front arc keeps its own reach (MARGIN) whatever tighter margin a ground effect gets.
-        float const distance = bot->GetDistance(hazard.Source);
+        float const distance = GetHazardDistance(bot, hazard);
         if (distance > hazard.Radius + (hazard.Frontal ? std::max(margin, MARGIN) : margin))
             continue;
 
@@ -1294,7 +1432,7 @@ bool BotHazard::StillThreatens(Player* bot, Hazard const& hazard, float margin)
     if (hazard.Frontal)
         return true;
 
-    return bot->GetDistance(hazard.Source) <= hazard.Radius + margin;
+    return GetHazardDistance(bot, hazard) <= hazard.Radius + margin;
 }
 
 bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, float buffer, float& x, float& y)
@@ -1302,8 +1440,9 @@ bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, 
     if (!hazard.Source)
         return false;
 
-    float const sourceX = hazard.Source->GetPositionX();
-    float const sourceY = hazard.Source->GetPositionY();
+    float sourceX = 0.0f;
+    float sourceY = 0.0f;
+    GetCentre(hazard, sourceX, sourceY);
     float dx = bot->GetPositionX() - sourceX;
     float dy = bot->GetPositionY() - sourceY;
     float distance = std::sqrt(dx * dx + dy * dy);

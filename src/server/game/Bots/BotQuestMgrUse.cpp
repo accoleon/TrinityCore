@@ -5747,8 +5747,8 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
     Item* const objectiveItem = FindUsableQuestItem(bot);
     hazards.erase(std::remove_if(hazards.begin(), hazards.end(), [&](BotHazard::Hazard const& hazard)
     {
-        // A front arc is a spell being cast, never a quest object.
-        if (hazard.Frontal)
+        // A front arc is a spell being cast, never a quest object; a point hazard lands away from its caster.
+        if (hazard.Frontal || hazard.HasPoint)
             return false;
 
         Creature* const creature = hazard.Source ? hazard.Source->ToCreature() : nullptr;

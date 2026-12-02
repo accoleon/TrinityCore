@@ -1195,13 +1195,15 @@ private:
     /// hazard's own source is recorded so a *different* hazard makes the bot
     /// log (and re-decide) even while the previous one is still up.
     ObjectGuid _hazardSource;
+    uint32 _hazardSpot = 0;         // with _hazardSource: the point of a cast_spots hazard (0 for any other)
     /// The hazard sources the refusal line has already named for
     /// this bot (refused on the previous tick), so a bot that refuses the same
     /// mechanic on every tick logs the refusal once per streak instead of on every tick.
-    GuidSet _hazardRefusedLogged;   // bot-state: owner BotAI
+    std::set<std::pair<ObjectGuid, uint32>> _hazardRefusedLogged;   // bot-state: owner BotAI (source, spot)
     /// The ground effect the last manoeuvre left, and when - it
     /// re-triggers only from inside its own radius for a moment after.
     ObjectGuid _hazardClearedSource;
+    uint32 _hazardClearedSpot = 0;
     uint32 _hazardClearedMs = 0;
     /// The victim hold the ordered spot was chosen under.
     float _hazardHoldLimit = 0.0f;

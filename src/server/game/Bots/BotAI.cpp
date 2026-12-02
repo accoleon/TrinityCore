@@ -6793,14 +6793,14 @@ namespace
     /// \a loggedBefore holds the sources refused on the previous tick (already logged), \a refusedNow
     /// collects this tick's; a source that stops being refused and is refused again logs again.
     void LogEscapeRefused(Player* bot, BotHazard::Hazard const& hazard, VictimHold const& hold, uint32 candidates,
-        uint32 safe, GuidSet const& loggedBefore, GuidSet& refusedNow)
+        uint32 safe, std::set<std::pair<ObjectGuid, uint32>> const& loggedBefore, std::set<std::pair<ObjectGuid, uint32>>& refusedNow)
     {
         if (!hazard.Source)
             return;
 
-        ObjectGuid const guid = hazard.Source->GetGUID();
-        bool const logged = loggedBefore.contains(guid) || refusedNow.contains(guid);
-        refusedNow.insert(guid);
+        std::pair<ObjectGuid, uint32> const key{ hazard.Source->GetGUID(), hazard.Spot };
+        bool const logged = loggedBefore.contains(key) || refusedNow.contains(key);
+        refusedNow.insert(key);
         if (logged)
             return;
 
@@ -7125,8 +7125,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         // The ground effect a manoeuvre has just left counts again only from inside its own radius for a
         // moment (BOT_HAZARD_REENTRY_HOLD_MS): it is still a shape below, so no spot is chosen inside it.
-        if (reentryHold && !hazard.Frontal && hazard.Source->GetGUID() == _hazardClearedSource
-            && me->GetDistance(hazard.Source) > hazard.Radius)
+        if (reentryHold && !hazard.Frontal && hazard.SameAs(_hazardClearedSource, _hazardClearedSpot)
+            && BotHazard::GetHazardDistance(me, hazard) > hazard.Radius)
             continue;
 
         candidates.push_back(hazard);
@@ -7190,14 +7190,14 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         // A ground hazard carried by the victim itself (a creature's periodic-trigger aura) is not a shape:
         // every spot that keeps a melee bot on its victim is inside it, and the victim hold already refuses to
-        // leave it - as a shape it would refuse every *other* escape too, leaving the bot in the fire.
-        if (hold.Has && !hazard.Frontal && hazard.Source == hold.Victim)
+        // leave it - as a shape it would refuse every *other* escape too, leaving the bot in the fire. A point hazard
+        // the victim cast (a cast_spots spot) lands away from it and stays a shape.
+        if (hold.Has && !hazard.Frontal && !hazard.HasPoint && hazard.Source == hold.Victim)
             continue;
 
         BotHazard::EscapeShape shape;
-        shape.X = hazard.Source->GetPositionX();
-        shape.Y = hazard.Source->GetPositionY();
-        shape.Radius = hazard.Radius + me->GetCombatReach() + hazard.Source->GetCombatReach();
+        BotHazard::GetCentre(hazard, shape.X, shape.Y);
+        shape.Radius = hazard.Radius + me->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach());
         shape.Frontal = hazard.Frontal;
         shape.HalfAngle = hazard.HalfAngle;
         shape.Facing = hazard.Facing;
@@ -7246,7 +7246,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     bool chosenKeepsPosture = true;
     bool chosenHoldRelaxed = false;
     bool const bossFight = hold.Has && InBossEncounter(me, hold.Victim);
-    GuidSet refusedNow;
+    std::set<std::pair<ObjectGuid, uint32>> refusedNow;
 
     while (!candidates.empty())
     {
@@ -7262,7 +7262,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         {
             for (BotHazard::Hazard const& hazard : candidates)
             {
-                if (hazard.Source->GetGUID() == _hazardSource
+                if (hazard.SameAs(_hazardSource, _hazardSpot)
                     && BotHazard::StillThreatens(me, hazard, BotHazard::COMBAT_RELEASE_MARGIN))
                 {
                     candidate = &hazard;
@@ -7275,6 +7275,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             break;
 
         ObjectGuid const source = candidate->Source->GetGUID();
+        uint32 const spot = candidate->Spot;
 
         // The destination already ordered for this very hazard stays while it is still a spot that is out of
         // every shape and keeps the victim: the bot is walking there, and a fresh choice from each new
@@ -7284,7 +7285,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         // on every tick.
         BotHazard::EscapeQuery keptQuery;
         bool keepSpot = false;
-        if (_hazardAvoidActive && _hazardHasMove && _hazardSource == source)
+        if (_hazardAvoidActive && _hazardHasMove && _hazardSource == source && _hazardSpot == spot)
         {
             keptQuery = query;
             keptQuery.HoldLimit = std::max(query.HoldLimit, _hazardHoldLimit);
@@ -7476,7 +7477,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         // This one cannot be left: drop it and ask the next candidate.
         LogEscapeRefused(me, *candidate, hold, choice.Candidates, uint32(choice.Safe.size()), _hazardRefusedLogged, refusedNow);
         candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
-            [source](BotHazard::Hazard const& hazard) { return hazard.Source->GetGUID() == source; }),
+            [source, spot](BotHazard::Hazard const& hazard) { return hazard.SameAs(source, spot); }),
             candidates.end());
     }
 
@@ -7488,8 +7489,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
         {
             _hazardAvoidActive = false;
             _hazardClearedSource = _hazardSource;
+            _hazardClearedSpot = _hazardSpot;
             _hazardClearedMs = nowMs;
             _hazardSource.Clear();
+            _hazardSpot = 0;
             _hazardHasMove = false;
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "clear").Emit();
         }
@@ -7501,15 +7504,20 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // A *different* hazard starts a new episode even while the old one is still
     // up: the log names what the bot is actually leaving, not the first thing it
     // ever left.
-    if (!_hazardAvoidActive || _hazardSource != threat->Source->GetGUID())
+    if (!_hazardAvoidActive || !threat->SameAs(_hazardSource, _hazardSpot))
     {
         _hazardAvoidActive = true;
         _hazardSource = threat->Source->GetGUID();
+        _hazardSpot = threat->Spot;
         _hazardClearedSource.Clear();
+        _hazardClearedSpot = 0;
         _hazardHasMove = false;
 
         std::string const source = BotHazard::GetSourceName(*threat);
         std::string const spell = BotHazard::GetSpellName(threat->SpellId);
+        float threatX = 0.0f;
+        float threatY = 0.0f;
+        BotHazard::GetCentre(*threat, threatX, threatY);
         if (threat->Frontal)
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "front_arc").Str("source", source).Str("spell", spell)
                 .Real("arc_deg", threat->HalfAngle * 2.0f * (180.0f / float(M_PI))).Real("radius", threat->Radius)
@@ -7519,7 +7527,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         else
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "ground").Str("source", source).Str("spell", spell)
                 .UInt("spell_id", threat->SpellId).UInt("trigger_spell_id", threat->TriggerSpellId).UInt("reach_entry", threat->ReachEntry)
-                .Real("radius", threat->Radius)
+                .Real("radius", threat->Radius).Bool("point", threat->HasPoint).Real("hazard_x", threatX).Real("hazard_y", threatY)
+                .Real("hazard_yd", BotHazard::GetHazardDistance(me, *threat))
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
                 .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
                 .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed).Emit();

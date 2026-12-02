@@ -8,9 +8,11 @@
 --     bearer drops beside an earlier one when it can.
 --   trigger_kind 'cast': a creature cast that, when it completes, lands area_spell_id around the caster. While the cast
 --     is in progress the caster is a ground hazard of the area's radius (BotHazardMgr ScanWorld).
+--   trigger_kind 'cast_spots': a creature cast that lands area_spell_id at each player's cast-start position (the enum
+--     value is added by 2026_12_02_02_characters_bot_hazard_spell_area_cast_spots).
 CREATE TABLE IF NOT EXISTS `bot_hazard_spell_area` (
   `trigger_spell_id` int unsigned NOT NULL,
-  `trigger_kind` enum('aura','cast') NOT NULL,
+  `trigger_kind` enum('aura','cast','cast_spots') NOT NULL,
   `area_spell_id` int unsigned NOT NULL,
   `gather_entry` int unsigned NOT NULL DEFAULT 0,
   `comment` varchar(160) NOT NULL DEFAULT '',
