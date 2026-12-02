@@ -1,9 +1,8 @@
--- Item 1341: the Midnight dungeon unlock quest givers. The Normal difficulty of each dungeon opens on the player
--- being on its unlock quest (ModifierTreeType 84, MapDifficultyXCondition), and no giver had a creature row, an
--- npcflag or a creature_queststarter row. Quests: 93850 Windrunner Spire, 90822 Murder Row, 91958 Den of Nalorakk,
--- 93575 Maisara Caverns, 93651 The Blinding Vale, 86543 Magisters' Terrace. No PrevQuestID gate is set.
--- Positions: Wowhead uiMap percentages converted through UiMapAssignment; z = the map ground height at x/y
--- (.go xyz without z); every point is unphased (PhaseId 0, PhaseGroup 0). creature guids 99401600..99401608.
+-- The Midnight dungeon unlock quest givers and enders. Each dungeon's Normal difficulty opens on the player being
+-- on its unlock quest (ModifierTreeType 84, MapDifficultyXCondition): 93850 Windrunner Spire, 90822 Murder Row,
+-- 91958 Den of Nalorakk, 93575 Maisara Caverns, 93651 The Blinding Vale, 86543 Magisters' Terrace. The quests carry
+-- no PrevQuestID gate. Positions: Wowhead uiMap percentages converted through UiMapAssignment; z is the floor the
+-- client shows at x/y. Every spawn is unphased (PhaseId 0, PhaseGroup 0). creature guids 99401600..99401608.
 DELETE FROM `creature` WHERE `guid` BETWEEN 99401600 AND 99401608;
 INSERT INTO `creature`
 (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`,
