@@ -59,7 +59,6 @@ UPDATE `gameobject_template` SET `ScriptName` = 'go_coreway_rubble' WHERE `entry
 UPDATE `gameobject_template` SET `ScriptName` = 'go_dead_earthen_memory_gem' WHERE `entry` = 433084;
 UPDATE `gameobject_template` SET `ScriptName` = 'go_archival_repository_deposit' WHERE `entry` = 432948;
 UPDATE `gameobject_template` SET `ScriptName` = 'go_earthen_teleporter_foundation_hall' WHERE `entry` = 415760;
-UPDATE `gameobject_template` SET `ScriptName` = 'go_earthen_teleporter_foundation_roof' WHERE `entry` = 441897;
 -- Explorer's League Supplies (guide step 137 / quest 78464 objective 448250): no template exists in the client data
 -- read here, so a private entry; the display is the generic supplies crate of 175628.
 DELETE FROM `gameobject_template` WHERE `entry` = 99133301;
