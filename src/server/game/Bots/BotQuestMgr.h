@@ -843,6 +843,15 @@ private:
         // pick skips them: a creature whose SmartAI SPELLHIT credit is NOT_REPEATABLE credits once per life (a respawn has
         // a new guid).
         std::set<ObjectGuid> ItemUseSeeded;   // bot-state: owner State
+        // The creatures this step's item use walked toward without closing on them (ItemUseApproachStalled), same key
+        // as the streak above: no pick returns them again.
+        std::set<ObjectGuid> ItemUseUnreachable;   // bot-state: owner State
+        // The item-use walk's approach watch: the creature walked to, when its distance last dropped a yard below its
+        // best, that best, and the watch's last tick.
+        ObjectGuid ItemUseApproachTarget;
+        uint32 ItemUseApproachSinceMs = 0;
+        uint32 ItemUseApproachTickMs = 0;
+        float ItemUseApproachBest = 0.0f;
         uint32 ItemSelfCastMs = 0;     // last cast of a self-crediting quest item
 
         // The step whose quest item was already used *on itself* (the summon/credit shape of
@@ -2129,6 +2138,14 @@ private:
     static void SyncItemUseStreak(State& state);
     /// The creatures this step's item use already landed on, or nullptr when the streak is keyed to another step.
     static std::set<ObjectGuid> const* ItemUseSeededThisStep(State const& state);
+    /// The creatures this step's item use gave up walking to, or nullptr when the streak is keyed to another step.
+    static std::set<ObjectGuid> const* ItemUseUnreachableThisStep(State const& state);
+    /// Clear the item-use walk's approach watch.
+    static void ResetItemUseApproach(State& state);
+    /// The approach watch of an item-use walk to \a target: true when its distance has not dropped a yard below its
+    /// best for ITEM_USE_APPROACH_STALL_MS, in which case the creature joins ItemUseUnreachable, the walk is stopped
+    /// and the caller returns for the next tick's pick.
+    bool ItemUseApproachStalled(Player* bot, State& state, Creature* target, uint32 questId);
     bool TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId = 0);
 
     /// True when \a questId still has an incomplete monster/gameobject objective
