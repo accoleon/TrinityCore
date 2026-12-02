@@ -1,0 +1,13 @@
+# Item 1345: Poison Spear Volley 1246986 spots are bot ground hazards. observe slice-i1345 check --since-boot <this file>
+# The mechanic itself still fires: the vehicle casts, the rider throws, 1247030 lands.
+log Server.log "Spell::prepare: spell id 1246986 source 245146 " >= 6
+log Server.log "Poison Spear Volley from .* spears thrown by entry 245148" >= 6
+log Server.log "Spell::prepare: spell id 1247030 source 245148 " >= 6
+# The cast_spots row loads (3 rows) and each volley is snapshot by the shared scan.
+log Bots.log "loaded 3 spell area rows \(bot_hazard_spell_area: 1 cast_spots\)" >= 1
+log Bots.log "cast_spots snapshot: .* casts 1246986 " >= 6
+# No load error for the table.
+log DBErrors.log "bot_hazard_spell_area" == 0
+log Bots.log "bot_hazard_spell_area: trigger spell .* does not exist" == 0
+db characters "SELECT COUNT(*) FROM bot_hazard_spell_area WHERE trigger_spell_id = 1246986 AND trigger_kind = 'cast_spots' AND area_spell_id = 1247030" == 1
+db characters "SELECT COUNT(*) FROM updates WHERE name = '2026_12_02_02_characters_bot_hazard_spell_area_cast_spots.sql' AND state = 'RELEASED'" == 1

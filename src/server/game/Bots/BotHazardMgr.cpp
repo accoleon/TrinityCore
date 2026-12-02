@@ -1051,6 +1051,10 @@ namespace
         TC_LOG_INFO("bots", "Bot hazards: cast_spots snapshot: {} (entry {}) casts {} ({} ms into a {} ms cast): {} spot(s) of {} ({:.1f} yd):{}",
             caster->GetGUID().ToString(), caster->GetEntry(), row.TriggerSpellId, cast->GetCastTime() - cast->GetTimer(), cast->GetCastTime(),
             uint32(entry.Points.size()), row.AreaSpellId, entry.Radius, players);
+        BotEvent("Combat", "avoid", "hazard").By("framework").Str("what", "spot_snapshot").UInt("trigger_spell_id", row.TriggerSpellId)
+            .UInt("area_spell_id", row.AreaSpellId).Str("caster_guid", caster->GetGUID().ToString()).UInt("caster_entry", caster->GetEntry())
+            .UInt("map", caster->GetMapId()).UInt("instance", caster->GetInstanceId()).Int("cast_elapsed_ms", cast->GetCastTime() - cast->GetTimer())
+            .UInt("spots", uint32(entry.Points.size())).Real("radius", entry.Radius).Str("players", players).Emit();
         g_spotCasts.push_back(std::move(entry));
     }
 
