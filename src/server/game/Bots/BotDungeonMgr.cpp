@@ -8852,7 +8852,12 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     // *without* the straggler, and the follower assist re-acquires whoever
     // catches up (a member that closes on the puller is already walked to it
     // by `BotAI::FollowPartyAnchor` and joins the fight like any other).
-    uint32 const gatherTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GatherTimeoutSeconds", BOT_DUNGEON_GATHER_TIMEOUT_SECONDS))) * 1000u;
+    uint32 gatherTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GatherTimeoutSeconds", BOT_DUNGEON_GATHER_TIMEOUT_SECONDS))) * 1000u;
+    // While an instance hazard with shelters runs, the walk between shelters fits in the calm: each shelter seek ends
+    // the hold and the next calm starts a new one, so the walk hold's bound is shorter than the calm.
+    constexpr uint32 SHELTER_WALK_GATHER_TIMEOUT_MS = 10000;
+    if (beforeWalk && run.ShelterActive && gatherTimeoutMs > SHELTER_WALK_GATHER_TIMEOUT_MS)
+        gatherTimeoutMs = SHELTER_WALK_GATHER_TIMEOUT_MS;
 
     bool const linkHold = &clock == &run.LinkGather;
     if (!clock.SinceMs)
