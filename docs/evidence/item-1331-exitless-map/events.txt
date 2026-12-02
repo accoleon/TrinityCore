@@ -1,0 +1,39 @@
+# telemetry slice-i1331 (bots-events.sqlite), worldserver rev f5407c937489
+## Case A: stored cursor Chromie Time step 2, Vpdkrune level 11 on map 609, login at boot
+file     run  time                  id  event                         by   att  trip  payload
+current    2  12-01 17:01:53.505  1469  Guide.selection.goal_applied  bot             {"result":"applied","goal":"questing"}
+current    2  12-01 17:01:53.880  1499  Guide.cursor.dropped          bot             {"step":-1,"guide":"Leveling Guides\\Starter Guides\\Chromie Time","cursor_step":2,"reason":"step_map_unreachable","step_map":0,"map":609}
+current    2  12-01 17:01:53.881  1500  Guide.selection.history       bot             {"finished":[],"deadly":[],"deadly_deaths":3}
+current    2  12-01 17:01:53.881  1501  Guide.selection.refused       bot             {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","reason":"map_has_no_exit","from":"select","level":11,"map":609}
+current    2  12-01 17:01:53.882  1503  Guide.selection.selected      bot             {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","steps":271,"via":"exitless_map_class_guide","level":11,"band_max":10,"map":609}
+current    2  12-01 17:01:53.882  1504  Guide.selection.selected      bot             {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","steps":271}
+current    2  12-01 17:01:53.882  1513  Guide.cursor.skipped          bot             {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","n":60,"now_at":60,"steps":271}
+current    2  12-01 17:03:00.253  2127  Guide.cursor.skipped          bot             {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","n":24,"now_at":85,"steps":271}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry slice-i1331 files)
+spans: tools/telemetry/telemetry slice-i1331@<file> attempts Vpdkrune --run <run> | tools/telemetry/telemetry slice-i1331@<file> trips Vpdkrune --run <run>
+## Case B: character_bot_route row cleared, relog
+file     run  time                  id  event                         by   att  trip  payload
+current    2  12-01 17:05:36.874  3746  Guide.selection.goal_applied  bot             {"result":"applied","goal":"questing"}
+current    2  12-01 17:05:36.887  3752  Guide.selection.history       bot             {"finished":[],"deadly":[],"deadly_deaths":3}
+current    2  12-01 17:05:36.887  3753  Guide.selection.refused       bot             {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","reason":"map_has_no_exit","from":"select","level":11,"map":609}
+current    2  12-01 17:05:36.887  3754  Guide.selection.selected      bot             {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","steps":271,"via":"exitless_map_class_guide","level":11,"band_max":10,"map":609}
+current    2  12-01 17:05:36.887  3755  Guide.selection.selected      bot             {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","steps":271}
+current    2  12-01 17:05:36.887  3765  Guide.cursor.skipped          bot             {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","n":64,"now_at":64,"steps":271}
+current    2  12-01 17:05:36.887  3766  Guide.step.open               bot   29        {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":64,"zygor_step":31,"action":"collect","quest_id":12679,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":39160,"from_step":-1,"step_map":609,"step_x":2045.97998046875,"step_y":-5825.240234375}
+current    2  12-01 17:05:37.146  3782  Guide.cursor.skipped          bot             {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","n":22,"now_at":86,"steps":271}
+current    2  12-01 17:05:37.146  3783  Guide.step.open               bot   30        {"guide":"Leveling Guides\\Starter Guides\\Death Knight Starter","step":86,"zygor_step":42,"action":"use","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":39253,"from_step":64,"step_map":609,"step_x":2433.7099609375,"step_y":-5887.85986328125}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry slice-i1331 files)
+spans: tools/telemetry/telemetry slice-i1331@<file> attempts Vpdkrune --run <run> | tools/telemetry/telemetry slice-i1331@<file> trips Vpdkrune --run <run>
+## Vpdkrune failed/no_route events since boot (expect none)
+no rows
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry slice-i1331 files)
+spans: tools/telemetry/telemetry slice-i1331@<file> attempts Vpdkrune --run <run> | tools/telemetry/telemetry slice-i1331@<file> trips Vpdkrune --run <run>
+## Negative: Agdem level 11 on map 0, cursor cleared
+file     run  time                  id  event                         by   att  trip  payload
+current    2  12-01 17:06:10.919  4125  Guide.selection.goal_applied  bot             {"result":"applied","goal":"questing"}
+current    2  12-01 17:06:10.940  4136  Guide.selection.history       bot             {"finished":["Leveling Guides\\Starter Guides\\Dwarf Starter"],"deadly":[],"deadly_deaths":3}
+current    2  12-01 17:06:10.940  4137  Guide.selection.selected      bot             {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":68,"via":"chromie_time_choice","from":"select","record":16,"level":11,"map":0}
+current    2  12-01 17:06:10.940  4138  Guide.selection.selected      bot             {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","steps":68}
+current    2  12-01 17:06:11.192  4148  Guide.cursor.skipped          bot             {"guide":"Leveling Guides\\Starter Guides\\Chromie Time","n":2,"now_at":2,"steps":68}
+(times PST (America/Los_Angeles; --utc for UTC); files: tools/telemetry/telemetry slice-i1331 files)
+spans: tools/telemetry/telemetry slice-i1331@<file> attempts Agdem --run <run> | tools/telemetry/telemetry slice-i1331@<file> trips Agdem --run <run>
