@@ -18,6 +18,7 @@
 // BotQuestMgr: vehicles and possess, DoUse, summon/scene items, self buffs, scripted events, CastStepSpell, quest-item
 // use, rewinds, StopCombat/AvoidHazards, the target layer, the loot queue, RetreatFromFight; and BotWorldIndex.
 
+#include "Loot.h"
 #include "BotQuestMgr.h"
 #include "BotAI.h"
 #include "AreaTrigger.h"
@@ -6350,6 +6351,27 @@ void BotQuestMgr::ApproachUnfoughtObjective(Player* bot, State& state, Creature*
 
 bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
 {
+    // A corpse the engaged-target bookkeeping never saw die (a damage-over-time or area kill, a creature that
+    // attacked the bot and was fought by the rotation's own target) is queued once the bot is out of combat.
+    uint32 const scanNow = getMSTime();
+    if (!bot->IsInCombat() && getMSTimeDiff(state.LootScanMs, scanNow) >= 1000)
+    {
+        state.LootScanMs = scanNow;
+        std::list<Creature*> nearby;
+        bot->GetCreatureListWithEntryInGrid(nearby, 0, LOOT_COVER);
+        for (Creature* corpse : nearby)
+        {
+            if (corpse->IsAlive() || !bot->isAllowedToLoot(corpse))
+                continue;
+            Loot const* loot = corpse->GetLootForPlayer(bot);
+            if (!loot || loot->isLooted())
+                continue;
+            if (std::none_of(state.PendingLoot.begin(), state.PendingLoot.end(),
+                [&](std::pair<ObjectGuid, uint32> const& entry) { return entry.first == corpse->GetGUID(); }))
+                state.PendingLoot.emplace_back(corpse->GetGUID(), scanNow);
+        }
+    }
+
     if (state.PendingLoot.empty() || bot->IsInCombat())
     {
         // A fight (or an empty queue) ends a loot leg; the next lull plans afresh.
