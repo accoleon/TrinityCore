@@ -4,7 +4,7 @@ Slice slice-i1156, tree branch slice/slice-i1156. Sources: CPP master b061f46ef8
 (`instance_shadowfang_keep.cpp`, `shadowfang_keep.cpp`, `sql/old/custom/world/34_2020_02_21/custom_2020_01_07_00 .. 01_09_03`,
 the troop `creature_text` of `custom_2018_12_21_00_world_updatepack.sql`). Converter: one-shot offline script, not kept.
 
-## What the SQL file holds (`sql/updates/world/master/2026_12_01_06_world_sfk_troop_progression.sql`)
+## What the SQL file holds (`sql/updates/world/master/2026_12_01_07_world_sfk_troop_progression.sql`)
 - spawn groups 12194-12214 (CPP 412-432 + 11782), 81 troop creatures at `@CGUID+n`, `@CGUID` = 12196000 (CPP guids 395100.. + 11800900),
   block `@CGUID+0..+288`; both blocks empty on the slice DB and (read-only SELECT) on `wowmidnight-db` before use.
 - master rows replaced (deleted): Deathstalker Commander Belmont 47293 x6 (370992, 371089, 371160, 371221, 371289, 371321),
