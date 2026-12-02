@@ -2422,8 +2422,8 @@ namespace BotWorldIndex
     struct SpawnSummary
     {
         uint32 Spawns = 0;              // spawn rows of the entry
-        uint32 Unphased = 0;            // of those, the ones with PhaseId 0
-        std::vector<uint32> Phases;     // the distinct PhaseIds, ascending
+        uint32 Unphased = 0;            // of those, the spawns the core treats as default-visible (no phase, DEFAULT_PHASE, always-visible, inverse)
+        std::vector<uint32> Phases;     // the distinct phases the spawns are in (phase groups expanded), ascending
     };
 
     struct SpawnPos
