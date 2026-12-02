@@ -225,6 +225,14 @@ void LoginDatabaseConnection::DoPrepareStatements()
     PrepareStatement(LOGIN_DEL_ACCOUNT_BANK_ITEMS_BY_BNET, "DELETE FROM account_bank_item WHERE battlenetAccountId = ?", CONNECTION_ASYNC);
     PrepareStatement(LOGIN_REP_ACCOUNT_BANK_ITEM, "REPLACE INTO account_bank_item (battlenetAccountId, bag, slot, item, sourceRealm) VALUES (?, ?, ?, ?, ?)", CONNECTION_ASYNC);
     PrepareStatement(LOGIN_REP_ACCOUNT_BANK_COINAGE, "REPLACE INTO account_bank_coinage (battlenetAccountId, coinage) VALUES (?, ?)", CONNECTION_ASYNC);
+
+    // Warband achievements: read once per Battle.net account per worldserver run (WarbandAchievementRegistry);
+    // the writes only ever grow a row, so two async commits of the same row in either order leave the larger value.
+    PrepareStatement(LOGIN_SEL_BNET_ACHIEVEMENTS, "SELECT achievement, date FROM battlenet_account_achievement WHERE battlenetAccountId = ?", CONNECTION_SYNCH);
+    PrepareStatement(LOGIN_SEL_BNET_ACHIEVEMENT_PROGRESS, "SELECT criteria, counter, date FROM battlenet_account_achievement_progress WHERE battlenetAccountId = ?", CONNECTION_SYNCH);
+    PrepareStatement(LOGIN_INS_BNET_ACHIEVEMENT, "INSERT IGNORE INTO battlenet_account_achievement (battlenetAccountId, achievement, date) VALUES (?, ?, ?)", CONNECTION_ASYNC);
+    PrepareStatement(LOGIN_INS_BNET_ACHIEVEMENT_PROGRESS, "INSERT INTO battlenet_account_achievement_progress (battlenetAccountId, criteria, counter, date) VALUES (?, ?, ?, ?) "
+        "ON DUPLICATE KEY UPDATE date = IF(VALUES(counter) > counter, VALUES(date), date), counter = GREATEST(counter, VALUES(counter))", CONNECTION_ASYNC);
 }
 
 LoginDatabaseConnection::LoginDatabaseConnection(MySQLConnectionInfo const& connInfo, ConnectionFlags connectionFlags) : MySQLConnection(connInfo, connectionFlags)

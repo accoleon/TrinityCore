@@ -69,6 +69,11 @@ bool AchievementMgr::HasAchieved(uint32 achievementId) const
     return _completedAchievements.find(achievementId) != _completedAchievements.end();
 }
 
+bool AchievementMgr::HasAchievedOnCharacter(uint32 achievementId) const
+{
+    return _completedAchievements.contains(achievementId);
+}
+
 uint32 AchievementMgr::GetAchievementPoints() const
 {
     return _achievementPoints;
@@ -191,8 +196,8 @@ bool AchievementMgr::IsCompletedAchievement(AchievementEntry const* entry)
         CriteriaMgr::WalkCriteriaTree(tree, [this, &progress](CriteriaTree const* criteriaTree)
         {
             if (criteriaTree->Criteria)
-                if (CriteriaProgress const* criteriaProgress = this->GetCriteriaProgress(criteriaTree->Criteria))
-                    progress += criteriaProgress->Counter;
+                if (Optional<uint64> counter = this->GetCriteriaCounter(criteriaTree->Criteria, criteriaTree))
+                    progress += *counter;
         });
         return progress >= tree->Entry->Amount;
     }
@@ -205,8 +210,289 @@ bool AchievementMgr::RequiredAchievementSatisfied(uint32 achievementId) const
     return HasAchieved(achievementId);
 }
 
+void WarbandAchievementData::LoadFromDB(PreparedQueryResult achievementResult, PreparedQueryResult criteriaResult)
+{
+    std::scoped_lock lock(_lock);
+
+    if (achievementResult)
+    {
+        do
+        {
+            Field* fields = achievementResult->Fetch();
+            uint32 achievementId = fields[0].GetUInt32();
+            AchievementEntry const* achievement = sAchievementStore.LookupEntry(achievementId);
+            if (!achievement || !(achievement->Flags & ACHIEVEMENT_FLAG_ACCOUNT))
+                continue;
+
+            _completedAchievements[achievementId] = fields[1].GetInt64();
+        } while (achievementResult->NextRow());
+    }
+
+    if (criteriaResult)
+    {
+        do
+        {
+            Field* fields = criteriaResult->Fetch();
+            uint32 criteriaId = fields[0].GetUInt32();
+            Criteria const* criteria = sCriteriaMgr->GetCriteria(criteriaId);
+            if (!criteria || !IsWarbandCriteria(criteria))
+                continue;
+
+            WarbandCriteriaProgress& progress = _criteriaProgress[criteriaId];
+            progress.Counter = fields[1].GetUInt64();
+            progress.Date = fields[2].GetInt64();
+            progress.Changed = false;
+        } while (criteriaResult->NextRow());
+    }
+}
+
+bool WarbandAchievementData::HasAchieved(uint32 achievementId) const
+{
+    std::scoped_lock lock(_lock);
+    return _completedAchievements.contains(achievementId);
+}
+
+std::vector<std::pair<uint32, std::time_t>> WarbandAchievementData::GetCompletedAchievements() const
+{
+    std::scoped_lock lock(_lock);
+    return { _completedAchievements.begin(), _completedAchievements.end() };
+}
+
+bool WarbandAchievementData::AddCompletedAchievement(uint32 achievementId, std::time_t date)
+{
+    {
+        std::scoped_lock lock(_lock);
+        if (!_completedAchievements.try_emplace(achievementId, date).second)
+            return false;
+    }
+
+    LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_BNET_ACHIEVEMENT);
+    stmt->setUInt32(0, _battlenetAccountId);
+    stmt->setUInt32(1, achievementId);
+    stmt->setInt64(2, date);
+    LoginDatabase.Execute(stmt);
+    return true;
+}
+
+Optional<WarbandCriteriaProgress> WarbandAchievementData::GetCriteriaProgress(uint32 criteriaId) const
+{
+    std::scoped_lock lock(_lock);
+    auto itr = _criteriaProgress.find(criteriaId);
+    if (itr != _criteriaProgress.end())
+        return itr->second;
+
+    return {};
+}
+
+std::vector<std::pair<uint32, WarbandCriteriaProgress>> WarbandAchievementData::GetAllCriteriaProgress() const
+{
+    std::scoped_lock lock(_lock);
+    return { _criteriaProgress.begin(), _criteriaProgress.end() };
+}
+
+Optional<uint64> WarbandAchievementData::UpdateCriteriaProgress(uint32 criteriaId, uint64 changeValue, ProgressType progressType, std::time_t date)
+{
+    std::scoped_lock lock(_lock);
+    auto [itr, isNew] = _criteriaProgress.try_emplace(criteriaId);
+    WarbandCriteriaProgress& progress = itr->second;
+
+    uint64 newValue = progress.Counter;
+    switch (progressType)
+    {
+        case PROGRESS_ACCUMULATE:
+        {
+            uint64 const maxValue = std::numeric_limits<uint64>::max();
+            newValue = maxValue - progress.Counter > changeValue ? progress.Counter + changeValue : maxValue;
+            break;
+        }
+        case PROGRESS_SET:     // a character's own value (its level, its quest count): the warband keeps the best character's
+        case PROGRESS_HIGHEST:
+            newValue = std::max(progress.Counter, changeValue);
+            break;
+    }
+
+    if (isNew && newValue == 0)
+    {
+        _criteriaProgress.erase(itr);
+        return {};
+    }
+
+    if (!isNew && newValue == progress.Counter)
+        return {};
+
+    progress.Counter = newValue;
+    progress.Date = date;
+    progress.Changed = true;
+    return newValue;
+}
+
+bool WarbandAchievementData::MergeCriteriaProgress(uint32 criteriaId, uint64 counter, std::time_t date)
+{
+    if (!counter)
+        return false;
+
+    std::scoped_lock lock(_lock);
+    WarbandCriteriaProgress& progress = _criteriaProgress[criteriaId];
+    if (progress.Counter >= counter)
+        return false;
+
+    progress.Counter = counter;
+    progress.Date = date;
+    progress.Changed = true;
+    return true;
+}
+
+void WarbandAchievementData::SaveChangedProgress()
+{
+    std::vector<std::pair<uint32, WarbandCriteriaProgress>> changed;
+    {
+        std::scoped_lock lock(_lock);
+        for (auto& [criteriaId, progress] : _criteriaProgress)
+        {
+            if (!progress.Changed)
+                continue;
+
+            changed.emplace_back(criteriaId, progress);
+            progress.Changed = false;
+        }
+    }
+
+    if (changed.empty())
+        return;
+
+    LoginDatabaseTransaction trans = LoginDatabase.BeginTransaction();
+    for (auto const& [criteriaId, progress] : changed)
+    {
+        LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_BNET_ACHIEVEMENT_PROGRESS);
+        stmt->setUInt32(0, _battlenetAccountId);
+        stmt->setUInt32(1, criteriaId);
+        stmt->setUInt64(2, progress.Counter);
+        stmt->setInt64(3, progress.Date);
+        trans->Append(stmt);
+    }
+    LoginDatabase.CommitTransaction(trans);
+}
+
+bool WarbandAchievementData::IsWarbandCriteria(Criteria const* criteria)
+{
+    return criteria && (criteria->FlagsCu & CRITERIA_FLAG_CU_ACCOUNT)
+        && !criteria->Entry->StartTimer && !criteria->Entry->StartEvent && !criteria->Entry->FailEvent;
+}
+
+WarbandAchievementRegistry* WarbandAchievementRegistry::Instance()
+{
+    static WarbandAchievementRegistry instance;
+    return &instance;
+}
+
+std::shared_ptr<WarbandAchievementData> WarbandAchievementRegistry::Acquire(uint32 battlenetAccountId)
+{
+    std::scoped_lock lock(_lock);
+    std::shared_ptr<WarbandAchievementData>& data = _accounts[battlenetAccountId];
+    if (data)
+        return data;
+
+    data = std::make_shared<WarbandAchievementData>(battlenetAccountId);
+
+    LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_BNET_ACHIEVEMENTS);
+    stmt->setUInt32(0, battlenetAccountId);
+    PreparedQueryResult achievementResult = LoginDatabase.Query(stmt);
+
+    stmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_BNET_ACHIEVEMENT_PROGRESS);
+    stmt->setUInt32(0, battlenetAccountId);
+    PreparedQueryResult criteriaResult = LoginDatabase.Query(stmt);
+
+    data->LoadFromDB(achievementResult, criteriaResult);
+
+    TC_LOG_INFO("criteria.achievement.warband", "Warband achievements loaded for Battle.net account {}: {} achievements, {} criteria progress rows",
+        battlenetAccountId, data->GetCompletedAchievements().size(), data->GetAllCriteriaProgress().size());
+    return data;
+}
+
 PlayerAchievementMgr::PlayerAchievementMgr(Player* owner) : _owner(owner)
 {
+}
+
+bool PlayerAchievementMgr::IsWarbandAchievement(AchievementEntry const* achievement) const
+{
+    return _warband && achievement && (achievement->Flags & ACHIEVEMENT_FLAG_ACCOUNT);
+}
+
+Optional<uint64> PlayerAchievementMgr::GetWarbandCounter(Criteria const* criteria) const
+{
+    if (!_warband || !WarbandAchievementData::IsWarbandCriteria(criteria))
+        return {};
+
+    if (Optional<WarbandCriteriaProgress> progress = _warband->GetCriteriaProgress(criteria->ID))
+        return progress->Counter;
+
+    return {};
+}
+
+bool PlayerAchievementMgr::HasAchieved(uint32 achievementId) const
+{
+    if (AchievementMgr::HasAchieved(achievementId))
+        return true;
+
+    // an account achievement is earned once for the whole Battle.net account
+    return IsWarbandAchievement(sAchievementStore.LookupEntry(achievementId)) && _warband->HasAchieved(achievementId);
+}
+
+uint32 PlayerAchievementMgr::GetAchievementPoints() const
+{
+    uint32 points = AchievementMgr::GetAchievementPoints();
+    if (_warband)
+        for (auto const& [achievementId, date] : _warband->GetCompletedAchievements())
+            if (!_completedAchievements.contains(achievementId))
+                if (AchievementEntry const* achievement = sAchievementStore.LookupEntry(achievementId))
+                    if (!(achievement->Flags & ACHIEVEMENT_FLAG_TRACKING_FLAG))
+                        points += achievement->Points;
+
+    return points;
+}
+
+std::vector<uint32> PlayerAchievementMgr::GetCompletedAchievementIds() const
+{
+    std::vector<uint32> achievementIds = AchievementMgr::GetCompletedAchievementIds();
+    if (_warband)
+        for (auto const& [achievementId, date] : _warband->GetCompletedAchievements())
+            if (!_completedAchievements.contains(achievementId))
+                achievementIds.push_back(achievementId);
+
+    return achievementIds;
+}
+
+Optional<uint64> PlayerAchievementMgr::GetCriteriaCounter(Criteria const* criteria, CriteriaTree const* tree)
+{
+    Optional<uint64> counter = AchievementMgr::GetCriteriaCounter(criteria, tree);
+
+    // An account achievement completes against the warband's counter; a character achievement sharing the same
+    // criteria (CRITERIA_FLAG_CU_PLAYER and CRITERIA_FLAG_CU_ACCOUNT) keeps the character's own.
+    if (tree && IsWarbandAchievement(tree->Achievement))
+        if (Optional<uint64> warbandCounter = GetWarbandCounter(criteria))
+            if (!counter || *warbandCounter > *counter)
+                counter = warbandCounter;
+
+    return counter;
+}
+
+void PlayerAchievementMgr::OnCriteriaProgressChanged(Criteria const* criteria, uint64 changeValue, ProgressType progressType, CriteriaProgress const& progress)
+{
+    if (!_warband || !WarbandAchievementData::IsWarbandCriteria(criteria))
+        return;
+
+    if (Optional<uint64> warbandCounter = _warband->UpdateCriteriaProgress(criteria->ID, changeValue, progressType, progress.Date))
+        TC_LOG_INFO("criteria.achievement.warband", "Warband criteria {} of Battle.net account {} is now {} (change {} progress type {} by {})",
+            criteria->ID, _warband->GetBattlenetAccountId(), *warbandCounter, changeValue, uint32(progressType), GetOwnerInfo());
+}
+
+void PlayerAchievementMgr::ApplyTitleReward(AchievementEntry const* achievement)
+{
+    // title achievement rewards are retroactive
+    if (AchievementReward const* reward = sAchievementMgr->GetAchievementReward(achievement))
+        if (uint32 titleId = reward->TitleId[Player::TeamForRace(_owner->GetRace()) == ALLIANCE ? 0 : 1])
+            if (CharTitlesEntry const* titleEntry = sCharTitlesStore.LookupEntry(titleId))
+                _owner->SetTitle(titleEntry);
 }
 
 void PlayerAchievementMgr::Reset()
@@ -245,6 +531,9 @@ void PlayerAchievementMgr::DeleteFromDB(ObjectGuid const& guid)
 
 void PlayerAchievementMgr::LoadFromDB(PreparedQueryResult achievementResult, PreparedQueryResult criteriaResult)
 {
+    if (uint32 battlenetAccountId = _owner->GetSession()->GetBattlenetAccountId())
+        _warband = sWarbandAchievementRegistry->Acquire(battlenetAccountId);
+
     if (achievementResult)
     {
         do
@@ -263,11 +552,7 @@ void PlayerAchievementMgr::LoadFromDB(PreparedQueryResult achievementResult, Pre
 
             _achievementPoints += achievement->Points;
 
-            // title achievement rewards are retroactive
-            if (AchievementReward const* reward = sAchievementMgr->GetAchievementReward(achievement))
-                if (uint32 titleId = reward->TitleId[Player::TeamForRace(_owner->GetRace()) == ALLIANCE ? 0 : 1])
-                    if (CharTitlesEntry const* titleEntry = sCharTitlesStore.LookupEntry(titleId))
-                        _owner->SetTitle(titleEntry);
+            ApplyTitleReward(achievement);
 
         } while (achievementResult->NextRow());
     }
@@ -305,6 +590,35 @@ void PlayerAchievementMgr::LoadFromDB(PreparedQueryResult achievementResult, Pre
             progress.Changed = false;
         } while (criteriaResult->NextRow());
     }
+
+    if (!_warband)
+        return;
+
+    // Backfill: what this character earned or counted on its own before its warband was tracked joins the warband.
+    // A stored counter merges as the larger of the two (MergeCriteriaProgress): adding it would count it again at
+    // every login. Live changes after this follow the criteria's progress type (OnCriteriaProgressChanged).
+    uint32 backfilledAchievements = 0;
+    uint32 backfilledCriteria = 0;
+    for (auto const& [achievementId, completed] : _completedAchievements)
+        if (IsWarbandAchievement(sAchievementStore.LookupEntry(achievementId)))
+            if (_warband->AddCompletedAchievement(achievementId, completed.Date))
+                ++backfilledAchievements;
+
+    for (auto const& [criteriaId, progress] : _criteriaProgress)
+        if (WarbandAchievementData::IsWarbandCriteria(sCriteriaMgr->GetCriteria(criteriaId)))
+            if (_warband->MergeCriteriaProgress(criteriaId, progress.Counter, progress.Date))
+                ++backfilledCriteria;
+
+    _warband->SaveChangedProgress();
+
+    for (auto const& [achievementId, date] : _warband->GetCompletedAchievements())
+        if (!_completedAchievements.contains(achievementId))
+            if (AchievementEntry const* achievement = sAchievementStore.LookupEntry(achievementId))
+                ApplyTitleReward(achievement);
+
+    if (backfilledAchievements || backfilledCriteria)
+        TC_LOG_INFO("criteria.achievement.warband", "Warband backfill from {}: {} achievements, {} criteria progress rows added to Battle.net account {}",
+            GetOwnerInfo(), backfilledAchievements, backfilledCriteria, _warband->GetBattlenetAccountId());
 }
 
 void PlayerAchievementMgr::SaveToDB(CharacterDatabaseTransaction trans)
@@ -356,6 +670,9 @@ void PlayerAchievementMgr::SaveToDB(CharacterDatabaseTransaction trans)
             criteriaProgres.second.Changed = false;
         }
     }
+
+    if (_warband)
+        _warband->SaveChangedProgress();
 }
 
 void PlayerAchievementMgr::SendAllData(Player const* /*receiver*/) const
@@ -384,6 +701,42 @@ void PlayerAchievementMgr::SendAllData(Player const* /*receiver*/) const
         }
     }
 
+    if (_warband)
+    {
+        // account achievements another character of the warband earned
+        for (std::pair<uint32, std::time_t> const& warbandAchievement : _warband->GetCompletedAchievements())
+        {
+            if (_completedAchievements.contains(warbandAchievement.first))
+                continue;
+
+            AchievementEntry const* achievement = sAchievementStore.LookupEntry(warbandAchievement.first);
+            if (!achievement || (achievement->Flags & ACHIEVEMENT_FLAG_HIDDEN))
+                continue;
+
+            WorldPackets::Achievement::EarnedAchievement& earned = achievementData.Data.Earned.emplace_back();
+            earned.Id = warbandAchievement.first;
+            earned.Date.SetUtcTimeFromUnixTime(warbandAchievement.second);
+            earned.Date += _owner->GetSession()->GetTimezoneOffset();
+        }
+
+        // account criteria progress no character of this login has a row for
+        for (auto const& [criteriaId, progress] : _warband->GetAllCriteriaProgress())
+        {
+            if (_criteriaProgress.contains(criteriaId))
+                continue;
+
+            WorldPackets::Achievement::CriteriaProgress& accountProgress = allAccountCriteria.Progress.emplace_back();
+            accountProgress.Id = criteriaId;
+            accountProgress.Quantity = progress.Counter;
+            accountProgress.Player = _owner->GetSession()->GetBattlenetAccountGUID();
+            accountProgress.Flags = 0;
+            accountProgress.Date.SetUtcTimeFromUnixTime(progress.Date);
+            accountProgress.Date += _owner->GetSession()->GetTimezoneOffset();
+            accountProgress.TimeFromStart = Seconds::zero();
+            accountProgress.TimeFromCreate = Seconds::zero();
+        }
+    }
+
     for (std::pair<uint32 const, CriteriaProgress> const& criteriaProgres : _criteriaProgress)
     {
         Criteria const* criteria = sCriteriaMgr->GetCriteria(criteriaProgres.first);
@@ -402,7 +755,7 @@ void PlayerAchievementMgr::SendAllData(Player const* /*receiver*/) const
         {
             WorldPackets::Achievement::CriteriaProgress& accountProgress = allAccountCriteria.Progress.emplace_back();
             accountProgress.Id = criteriaProgres.first;
-            accountProgress.Quantity = criteriaProgres.second.Counter;
+            accountProgress.Quantity = GetWarbandCounter(criteria).value_or(criteriaProgres.second.Counter);
             accountProgress.Player = _owner->GetSession()->GetBattlenetAccountGUID();
             accountProgress.Flags = 0;
             accountProgress.Date.SetUtcTimeFromUnixTime(criteriaProgres.second.Date);
@@ -443,6 +796,24 @@ void PlayerAchievementMgr::SendAchievementInfo(Player* receiver, uint32 /*achiev
         }
     }
 
+    if (_warband)
+    {
+        for (std::pair<uint32, std::time_t> const& warbandAchievement : _warband->GetCompletedAchievements())
+        {
+            if (_completedAchievements.contains(warbandAchievement.first))
+                continue;
+
+            AchievementEntry const* achievement = sAchievementStore.LookupEntry(warbandAchievement.first);
+            if (!achievement || (achievement->Flags & ACHIEVEMENT_FLAG_HIDDEN))
+                continue;
+
+            WorldPackets::Achievement::EarnedAchievement& earned = inspectedAchievements.Data.Earned.emplace_back();
+            earned.Id = warbandAchievement.first;
+            earned.Date.SetUtcTimeFromUnixTime(warbandAchievement.second);
+            earned.Date += receiver->GetSession()->GetTimezoneOffset();
+        }
+    }
+
     for (std::pair<uint32 const, CriteriaProgress> const& criteriaProgres : _criteriaProgress)
     {
         WorldPackets::Achievement::CriteriaProgress& progress = inspectedAchievements.Data.Progress.emplace_back();
@@ -472,6 +843,20 @@ void PlayerAchievementMgr::CompletedAchievement(AchievementEntry const* achievem
     if (achievement->Flags & ACHIEVEMENT_FLAG_COUNTER || HasAchieved(achievement->ID))
         return;
 
+    std::time_t const completionDate = GameTime::GetGameTime();
+
+    // An account achievement is earned once per Battle.net account: the warband set is the claim, so a sibling
+    // character completing it in another map thread at the same moment does not earn (or reward) it twice. The
+    // siblings online read the shared set (HasAchieved) at once; their clients get it in the next SendAllData.
+    if (IsWarbandAchievement(achievement))
+    {
+        if (!_warband->AddCompletedAchievement(achievement->ID, completionDate))
+            return;
+
+        TC_LOG_INFO("criteria.achievement.warband", "Warband achievement {} earned by {} for Battle.net account {}",
+            achievement->ID, GetOwnerInfo(), _warband->GetBattlenetAccountId());
+    }
+
     if (achievement->Flags & ACHIEVEMENT_FLAG_SHOW_IN_GUILD_NEWS)
         if (Guild* guild = referencePlayer->GetGuild())
             guild->AddGuildNews(GUILD_NEWS_PLAYER_ACHIEVEMENT, referencePlayer->GetGUID(), achievement->Flags & ACHIEVEMENT_FLAG_SHOW_IN_GUILD_HEADER, achievement->ID);
@@ -482,7 +867,7 @@ void PlayerAchievementMgr::CompletedAchievement(AchievementEntry const* achievem
     TC_LOG_INFO("criteria.achievement", "PlayerAchievementMgr::CompletedAchievement({}). {}", achievement->ID, GetOwnerInfo());
 
     CompletedAchievementData& ca = _completedAchievements[achievement->ID];
-    ca.Date = GameTime::GetGameTime();
+    ca.Date = completionDate;
     ca.Changed = true;
 
     if (achievement->Flags & (ACHIEVEMENT_FLAG_REALM_FIRST_REACH | ACHIEVEMENT_FLAG_REALM_FIRST_KILL))
@@ -579,7 +964,7 @@ void PlayerAchievementMgr::SendCriteriaUpdate(Criteria const* criteria, Criteria
         WorldPackets::Achievement::AccountCriteriaUpdate criteriaUpdate;
 
         criteriaUpdate.Progress.Id = criteria->ID;
-        criteriaUpdate.Progress.Quantity = progress->Counter;
+        criteriaUpdate.Progress.Quantity = GetWarbandCounter(criteria).value_or(progress->Counter);
         criteriaUpdate.Progress.Player = _owner->GetSession()->GetBattlenetAccountGUID();
         criteriaUpdate.Progress.Flags = 0;
         if (criteria->Entry->StartTimer)

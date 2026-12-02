@@ -20,6 +20,9 @@
 
 #include "CriteriaHandler.h"
 #include "DatabaseEnvFwd.h"
+#include "Optional.h"
+#include <memory>
+#include <mutex>
 
 class Guild;
 
@@ -55,9 +58,10 @@ public:
     void CheckAllAchievementCriteria(Player* referencePlayer);
 
     virtual void CompletedAchievement(AchievementEntry const* entry, Player* referencePlayer) = 0;
-    bool HasAchieved(uint32 achievementId) const;
-    uint32 GetAchievementPoints() const;
-    std::vector<uint32> GetCompletedAchievementIds() const;
+    virtual bool HasAchieved(uint32 achievementId) const;
+    bool HasAchievedOnCharacter(uint32 achievementId) const;
+    virtual uint32 GetAchievementPoints() const;
+    virtual std::vector<uint32> GetCompletedAchievementIds() const;
 
 protected:
     bool CanUpdateCriteriaTree(Criteria const* criteria, CriteriaTree const* tree, Player* referencePlayer) const override;
@@ -73,6 +77,75 @@ protected:
     std::unordered_map<uint32, CompletedAchievementData> _completedAchievements;
     uint32 _achievementPoints;
 };
+
+struct WarbandCriteriaProgress
+{
+    uint64 Counter = 0;
+    std::time_t Date = std::time_t(0);
+    bool Changed = false;
+};
+
+/// The account-flagged achievements (ACHIEVEMENT_FLAG_ACCOUNT) and account criteria progress (CRITERIA_FLAG_CU_ACCOUNT)
+/// of one Battle.net account: one object per account, shared by every online character of it (each in its own map
+/// thread), so every method locks. Rows live in the auth tables `battlenet_account_achievement` and
+/// `battlenet_account_achievement_progress`; a write only ever grows a row.
+class TC_GAME_API WarbandAchievementData
+{
+public:
+    explicit WarbandAchievementData(uint32 battlenetAccountId) : _battlenetAccountId(battlenetAccountId) { }
+
+    WarbandAchievementData(WarbandAchievementData const&) = delete;
+    WarbandAchievementData& operator=(WarbandAchievementData const&) = delete;
+
+    uint32 GetBattlenetAccountId() const { return _battlenetAccountId; }
+
+    void LoadFromDB(PreparedQueryResult achievementResult, PreparedQueryResult criteriaResult);
+
+    bool HasAchieved(uint32 achievementId) const;
+    std::vector<std::pair<uint32, std::time_t>> GetCompletedAchievements() const;
+    /// Adds the achievement and queues its auth row. False when the warband already held it, so of two characters
+    /// completing it at once in different map threads exactly one earns it.
+    bool AddCompletedAchievement(uint32 achievementId, std::time_t date);
+
+    Optional<WarbandCriteriaProgress> GetCriteriaProgress(uint32 criteriaId) const;
+    std::vector<std::pair<uint32, WarbandCriteriaProgress>> GetAllCriteriaProgress() const;
+    /// Applies one character's progress change: SET and HIGHEST keep the larger value, ACCUMULATE adds the delta.
+    /// Returns the new counter when it changed.
+    Optional<uint64> UpdateCriteriaProgress(uint32 criteriaId, uint64 changeValue, ProgressType progressType, std::time_t date);
+    /// Login backfill of a character's stored counter: keeps the larger value. True when it raised the counter.
+    bool MergeCriteriaProgress(uint32 criteriaId, uint64 counter, std::time_t date);
+    /// Queues the changed progress rows in one async auth transaction.
+    void SaveChangedProgress();
+
+    /// A criteria whose progress is kept per Battle.net account: it feeds an account achievement and is not a
+    /// timed or started/failed run (those stay per character, see GetCriteriaCounter).
+    static bool IsWarbandCriteria(Criteria const* criteria);
+
+private:
+    uint32 const _battlenetAccountId;
+    mutable std::mutex _lock;
+    std::unordered_map<uint32, std::time_t> _completedAchievements;
+    std::unordered_map<uint32, WarbandCriteriaProgress> _criteriaProgress;
+};
+
+/// One WarbandAchievementData per Battle.net account, read from the auth tables when the first character of the
+/// account logs in and kept for the rest of the worldserver run: a later login (another game account of the same
+/// Battle.net account, or a relog) reuses the in-memory copy and never reads a row an async save has not committed.
+class TC_GAME_API WarbandAchievementRegistry
+{
+    WarbandAchievementRegistry() = default;
+
+public:
+    static WarbandAchievementRegistry* Instance();
+
+    std::shared_ptr<WarbandAchievementData> Acquire(uint32 battlenetAccountId);
+
+private:
+    std::mutex _lock;
+    std::unordered_map<uint32, std::shared_ptr<WarbandAchievementData>> _accounts;
+};
+
+#define sWarbandAchievementRegistry WarbandAchievementRegistry::Instance()
 
 class TC_GAME_API PlayerAchievementMgr : public AchievementMgr
 {
@@ -90,10 +163,17 @@ public:
 
     void CompletedAchievement(AchievementEntry const* entry, Player* referencePlayer) override;
 
+    bool HasAchieved(uint32 achievementId) const override;
+    uint32 GetAchievementPoints() const override;
+    std::vector<uint32> GetCompletedAchievementIds() const override;
+
     using CriteriaHandler::ModifierTreeSatisfied;
     bool ModifierTreeSatisfied(uint32 modifierTreeId) const;
 
 protected:
+    Optional<uint64> GetCriteriaCounter(Criteria const* criteria, CriteriaTree const* tree) override;
+    void OnCriteriaProgressChanged(Criteria const* criteria, uint64 changeValue, ProgressType progressType, CriteriaProgress const& progress) override;
+
     void SendCriteriaUpdate(Criteria const* entry, CriteriaProgress const* progress, Seconds timeElapsed, bool timedCompleted) const override;
     void SendCriteriaProgressRemoved(uint32 criteriaId) override;
 
@@ -105,7 +185,12 @@ protected:
     CriteriaList const& GetCriteriaByType(CriteriaType type, uint32 asset) const override;
 
 private:
+    bool IsWarbandAchievement(AchievementEntry const* achievement) const;
+    void ApplyTitleReward(AchievementEntry const* achievement);
+    Optional<uint64> GetWarbandCounter(Criteria const* criteria) const;
+
     Player* _owner;
+    std::shared_ptr<WarbandAchievementData> _warband;
 };
 
 class TC_GAME_API GuildAchievementMgr : public AchievementMgr

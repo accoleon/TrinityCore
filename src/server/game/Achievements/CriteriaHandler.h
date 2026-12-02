@@ -20,6 +20,7 @@
 
 #include "Common.h"
 #include "DBCEnums.h"
+#include "Optional.h"
 #include "Duration.h"
 #include "Hash.h"
 #include "ObjectGuid.h"
@@ -287,7 +288,12 @@ protected:
 
     void UpdateCriteria(Criteria const* criteria, uint64 miscValue1 = 0, uint64 miscValue2 = 0, uint64 miscValue3 = 0, WorldObject const* ref = nullptr, Player* referencePlayer = nullptr);
     CriteriaProgress* GetCriteriaProgress(Criteria const* entry);
+    // The counter a criteria tree node completes against: this handler's own progress, unless an override keeps the
+    // node's progress elsewhere (PlayerAchievementMgr: the warband counter for an account achievement's criteria).
+    virtual Optional<uint64> GetCriteriaCounter(Criteria const* criteria, CriteriaTree const* tree);
     void SetCriteriaProgress(Criteria const* criteria, uint64 changeValue, Player* referencePlayer, ProgressType progressType = PROGRESS_SET);
+    // Called after SetCriteriaProgress changed this handler's own counter, before the client update is sent.
+    virtual void OnCriteriaProgressChanged(Criteria const* /*criteria*/, uint64 /*changeValue*/, ProgressType /*progressType*/, CriteriaProgress const& /*progress*/) { }
     void RemoveCriteriaProgress(Criteria const* criteria);
     virtual void SendCriteriaProgressRemoved(uint32 criteriaId) = 0;
 
@@ -297,7 +303,7 @@ protected:
     virtual void CompletedCriteriaTree(CriteriaTree const* tree, Player* referencePlayer) = 0;
     virtual void AfterCriteriaTreeUpdate(CriteriaTree const* /*tree*/, Player* /*referencePlayer*/) { }
 
-    bool IsCompletedCriteria(Criteria const* criteria, uint64 requiredAmount);
+    bool IsCompletedCriteria(Criteria const* criteria, uint64 requiredAmount, CriteriaTree const* tree = nullptr);
     bool CanUpdateCriteria(Criteria const* criteria, CriteriaTreeList const* trees, uint64 miscValue1, uint64 miscValue2, uint64 miscValue3, WorldObject const* ref, Player* referencePlayer);
 
     virtual void SendPacket(WorldPacket const* data) const = 0;
