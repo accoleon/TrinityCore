@@ -56,7 +56,8 @@ constexpr ObjectData gameobjectData[] =
 BossBoundaryData const boundaries =
 {
     { BOSS_COMMANDER_SPRINGVALE,    new ParallelogramBoundary(Position(-222.75f, 2269.03f), Position(-217.60f, 2249.65f), Position(-267.47f, 2256.10f)) },
-    { BOSS_LORD_WALDEN,             new CircleBoundary(Position(-146.58f, 2173.037f), 17.0) }
+    // the circle is 3D in this core (CircleBoundary tests the distance to the center including z): the center holds the room's floor z
+    { BOSS_LORD_WALDEN,             new CircleBoundary(Position(-146.58f, 2173.037f, 128.5f), 17.0f) }
 };
 
 constexpr DungeonEncounterData encounters[] =
