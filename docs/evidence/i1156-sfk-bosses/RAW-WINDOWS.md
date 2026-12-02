@@ -1,0 +1,1 @@
+Raw logs: stacks/evidence-archive-2026-12-01/docs/evidence/i1156-sfk-bosses/Server.log md5 a0ed393f2720a93eb4bb6b1498c3e5c3; stacks/evidence-archive-2026-12-01/docs/evidence/i1156-sfk-bosses/bots-events.sqlite md5 45ec47ad79051f0b914ba59f24d8d8c2 (Server-boot-a.log: earlier boot, Silverlaine casts).
