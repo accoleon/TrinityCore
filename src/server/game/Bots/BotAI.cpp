@@ -7446,6 +7446,13 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 relaxedHold.Limit = relaxed.HoldLimit;
                 relaxedHold.InMelee = false;
             }
+            // A point hazard (a cast_spots spot) lands when the cast ends: the shortest step off it wins, not a spot
+            // that keeps the posture band, which can be 20 yd away and is not reached in time.
+            if (candidate->HasPoint)
+            {
+                relaxed.PreferMin = 0.0f;
+                relaxed.HasPreferArc = false;
+            }
 
             BotHazard::EscapeChoice const relaxedChoice = BotHazard::ChooseEscapeSpot(relaxed);
             relaxedSafe = uint32(relaxedChoice.Safe.size());
