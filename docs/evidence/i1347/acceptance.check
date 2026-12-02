@@ -1,0 +1,8 @@
+# Item 1347: ranged bots close into a targeting-interference cloud. observe slice-i1347 check --since-boot <this file>
+# Pass 1: Ka and Kb teleported onto The Winter Squall; Kc on the Frostfang pack (control).
+# Pass 2: Kc on The Winter Squall with its healer and mages 16 yd back; Ka on another Frostfang pack (control).
+# 1. The Frost Mages step into the Harsh Winter cloud (areatrigger 44242, aura 1309951), one Squall per party.
+log Server.log "Harsh Winter 44242: The Winter Squall \(entry 250478\) entered, aura 1309951 present true" == 3
+log Server.log "Harsh Winter 44242: K[abc]mage\w+ \(entry 0\) entered, aura 1309951 present true" >= 8
+# 3. No oscillation: each mage enters once and leaves once (at the Squall's death).
+log Server.log "Harsh Winter 44242: K[abc]mage\w+ \(entry 0\) left, aura 1309951 present false" <= 8
