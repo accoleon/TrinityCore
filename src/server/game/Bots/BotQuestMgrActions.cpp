@@ -3794,6 +3794,17 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         if (!step.HasCoordinate())
             return false;
 
+        // A row that names its objective (`|q q/n`) serves that objective only: another open spawnless objective of
+        // the quest is a later row's (78464's "Speak to Brann outside the delve", a gossip credit), and an object
+        // near this row's point is not what delivers it.
+        if (step.ObjectiveIndex >= 1)
+        {
+            QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+            if (!own || own->Type != QUEST_OBJECTIVE_MONSTER
+                || std::find(spawnless.begin(), spawnless.end(), uint32(own->ObjectID)) == spawnless.end())
+                return false;
+        }
+
         float x = 0.0f;
         float y = 0.0f;
         float z = 0.0f;
