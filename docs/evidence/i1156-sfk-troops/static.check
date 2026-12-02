@@ -1,0 +1,11 @@
+# static state after the troop SQL: nothing of either faction's troop set outside a spawn group
+db world "SELECT COUNT(*) FROM creature c WHERE c.map = 33 AND c.id IN (47006,47027,47030,47031,47293,47294,47865) AND c.guid NOT IN (SELECT spawnId FROM spawn_group WHERE spawnType = 0)" == 0
+db world "SELECT COUNT(*) FROM creature c WHERE c.map = 33 AND c.id IN (47006,47027,47030,47031,47293,47294,47865)" == 81
+db world "SELECT COUNT(*) FROM spawn_group_template WHERE groupId BETWEEN 12194 AND 12214" == 21
+db world "SELECT COUNT(*) FROM spawn_group WHERE groupId BETWEEN 12194 AND 12214" == 281
+db world "SELECT COUNT(*) FROM creature c WHERE c.map = 33 AND c.id = 23837 AND c.guid NOT IN (SELECT spawnId FROM spawn_group WHERE spawnType = 0)" == 0
+db world "SELECT COUNT(*) FROM areatrigger_scripts WHERE ScriptName LIKE 'at_sfk%'" == 6
+db world "SELECT COUNT(DISTINCT entryorguid) FROM smart_scripts WHERE source_type = 9 AND entryorguid IN (4700600,4700601,4700602,4702700,4702701,4702702,4702703,4702704,4702705,4702706,4703000,4703001,4703002,4703003,4703004,4703005,4729300,4729301,4729302,4729303,4729400,4729401)" == 22
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (47006,47027,47030,47031,47293,47294) AND AIName = 'SmartAI'" == 6
+log DBErrors.log "47006|47027|47030|47031|47293|47294|47865|4700600|4700601|4700602|47027|4729300|4729301|4729302|4729303|4729400|4729401|12196[0-9]{3}|spawn group 121|spawn group 122" == 0
+log Server.log "SmartAI.*(47006|47027|47030|47031|47293|47294|47865)|(47006|47027|47030|47031|47293|47294|47865).*SmartAI" == 0
