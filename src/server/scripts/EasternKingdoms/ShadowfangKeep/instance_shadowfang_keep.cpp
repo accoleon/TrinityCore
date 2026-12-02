@@ -24,6 +24,9 @@
 #include "Map.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "StringFormat.h"
+#include <algorithm>
+#include <map>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -111,13 +114,18 @@ std::unordered_map<uint32 /*boss data id*/, SpawnGroupInfo> const SpawnGroupsByB
 // itself when that has not happened FallbackDelay after the boss' DONE, and keeps it open afterwards (a late SmartAI
 // activation toggles an open door closed).
 constexpr uint32 DoorFallbackDelay = 60 * IN_MILLISECONDS;
+// Arugal's Lair is opened by the Lord Godfrey intro troops, which spawn when a player crosses areatrigger 6431 past the
+// Sorcerer's Gate, usually more than DoorFallbackDelay after Lord Walden's death: its fallback counts from the intro
+// troops' spawn instead, and fires DoorFallbackDelay after Lord Walden's death at the earliest and LairIntroWaitCap after
+// it at the latest (a party that never crosses the areatrigger still gets the door).
+constexpr uint32 LairIntroWaitCap = 300 * IN_MILLISECONDS;
 
 struct TroopDoor
 {
     uint32 DoorData;
     uint32 DoorEntry;
     uint32 BossData;
-    bool ClosedWhileGodfreyFight;   // Arugal's Lair: closed while Lord Godfrey is IN_PROGRESS
+    bool ClosedWhileGodfreyFight;   // Arugal's Lair: closed while Lord Godfrey is IN_PROGRESS and opened by the Godfrey intro troops
 
     // runtime
     bool Watching = false;          // boss is DONE and the door has not been seen open yet
@@ -201,6 +209,8 @@ public:
             // Dead troops in front of Lord Godfrey when Lord Walden has been defeated already
             if (GetBossState(BOSS_LORD_WALDEN) == DONE)
                 SpawnGroup(IsAlliance() ? SPAWN_GROUP_LORD_GODFREY_DEAD_TROUPS_ALLIANCE : SPAWN_GROUP_LORD_GODFREY_DEAD_TROUPS_HORDE);
+
+            LogTroopCensus();
         }
 
         void OnCreatureCreate(Creature* creature) override
@@ -247,6 +257,8 @@ public:
         {
             if (!InstanceScript::SetBossState(type, state))
                 return false;
+
+            TC_LOG_INFO("scripts.sfk", "SFK instance {} team {} boss {} state {}", instance->GetInstanceId(), TeamName(), type, GetBossStateName(state));
 
             // Arugal's Lair stays closed while Lord Godfrey is fought and opens again afterwards
             if (type == BOSS_LORD_GODFREY)
@@ -320,6 +332,7 @@ public:
                     }
 
                     SpawnGroup(IsAlliance() ? SPAWN_GROUP_LORD_GODFREY_IVAR_BLOODFANG : SPAWN_GROUP_LORD_GODFREY_BELMONT);
+                    _godfreyIntroElapsed = 0;
                     break;
                 default:
                     break;
@@ -340,6 +353,9 @@ public:
 
         void Update(uint32 diff) override
         {
+            if (_godfreyIntroElapsed.has_value())
+                *_godfreyIntroElapsed += diff;
+
             for (TroopDoor& door : _doors)
             {
                 if (!door.Watching)
@@ -357,7 +373,7 @@ public:
                     door.Opened = true;
                     LogDoorOpened(door, "troop");
                 }
-                else if (door.Elapsed >= DoorFallbackDelay)
+                else if (door.Elapsed >= FallbackDeadline(door))
                 {
                     door.Watching = false;
                     door.Opened = true;
@@ -372,6 +388,20 @@ public:
         }
 
     private:
+        // The elapsed time (since the boss' DONE) at which the instance opens a door the troops did not open
+        uint32 FallbackDeadline(TroopDoor const& door) const
+        {
+            if (!door.ClosedWhileGodfreyFight)
+                return DoorFallbackDelay;
+
+            if (!_godfreyIntroElapsed.has_value())
+                return LairIntroWaitCap;
+
+            // the intro troops spawned _godfreyIntroElapsed ago: give them DoorFallbackDelay from then
+            uint32 introSpawnedAt = door.Elapsed > *_godfreyIntroElapsed ? door.Elapsed - *_godfreyIntroElapsed : 0;
+            return std::min(std::max(DoorFallbackDelay, introSpawnedAt + DoorFallbackDelay), LairIntroWaitCap);
+        }
+
         bool IsAlliance() const { return _teamInInstance.has_value() && *_teamInInstance == ALLIANCE; }
         char const* TeamName() const { return !_teamInInstance.has_value() ? "NONE" : (*_teamInInstance == ALLIANCE ? "ALLIANCE" : "HORDE"); }
 
@@ -422,6 +452,26 @@ public:
             }
         }
 
+        // Every troop of either faction's set that stands in the instance, by entry: at entry only the entrance group of the team
+        void LogTroopCensus() const
+        {
+            std::map<uint32, uint32> counts;
+            for (auto const& [spawnId, creature] : instance->GetCreatureBySpawnIdStore())
+                switch (creature->GetEntry())
+                {
+                    case 47006: case 47027: case 47030: case 47031: case 47293: case 47294: case 47865:
+                        ++counts[creature->GetEntry()];
+                        break;
+                    default:
+                        break;
+                }
+
+            std::string census;
+            for (auto const& [entry, count] : counts)
+                census += Trinity::StringFormat(" {}x{}", entry, count);
+            TC_LOG_INFO("scripts.sfk", "SFK instance {} team {} troop census at entry:{}", instance->GetInstanceId(), TeamName(), census.empty() ? " none" : census);
+        }
+
         void LogDoorOpened(TroopDoor const& door, char const* source) const
         {
             TC_LOG_INFO("scripts.sfk", "SFK instance {} door {} opened by {} at +{:.1f}s after boss {} DONE",
@@ -443,12 +493,17 @@ public:
 
                 GOState wanted = (door.ClosedWhileGodfreyFight && GetBossState(BOSS_LORD_GODFREY) == IN_PROGRESS) ? GO_STATE_READY : GO_STATE_ACTIVE;
                 if (go->GetGoState() != wanted)
+                {
                     go->SetGoState(wanted);
+                    TC_LOG_INFO("scripts.sfk", "SFK instance {} door {} set {} (a troop activation toggled it or Lord Godfrey is {})",
+                        instance->GetInstanceId(), door.DoorEntry, wanted == GO_STATE_ACTIVE ? "open" : "closed", GetBossStateName(GetBossState(BOSS_LORD_GODFREY)));
+                }
             }
         }
 
         Optional<Team> _teamInInstance;
         ObjectGuid _cromushGUID;
+        Optional<uint32> _godfreyIntroElapsed;  // ms since the Godfrey intro troops spawned
         std::set<uint32> _spawnedGroups;
         std::vector<TroopDoor> _doors;
     };
