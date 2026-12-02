@@ -102,6 +102,8 @@ struct boss_lord_walden : public BossAI
             events.ScheduleEvent(EVENT_ICE_SHARDS, 22s);
     }
 
+    void OnSpellCast(SpellInfo const* spell) override { LogBossCast(me, spell); }
+
     void JustDied(Unit* /*killer*/) override
     {
         Talk(SAY_DEATH);

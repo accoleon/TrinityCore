@@ -180,6 +180,7 @@ struct boss_lord_godfrey : public BossAI
 
     void OnSpellCast(SpellInfo const* spell) override
     {
+        LogBossCast(me, spell);
         if (spell->Id == SPELL_CURSED_BULLETS)
             MakeInterruptable(me, false);
     }
