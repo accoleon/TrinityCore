@@ -16,6 +16,7 @@
  */
 
 #include "PathGenerator.h"
+#include <cstring>
 #include <atomic>
 #include <chrono>
 #include <mutex>
@@ -121,22 +122,35 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     Map const* const map = _source->IsInWorld() ? _source->GetMap() : nullptr;
     _filter.SetDoors(map && map->HasDoors() && map->Instanceable() ? map : nullptr, &_source->GetPhaseShift());
     _doorAround = DoorAround();
-    _plainSearched = false;
-    _plainDoor = nullptr;
-
-    if (_filter.HasDoors())
+    auto build = [&]
     {
-        // Item 1181: the door-cost search's time (BotPerf path_door_search; acted = it met a closed door).
+        _plainSearched = false;
+        _plainDoor = nullptr;
+        if (_filter.HasDoors())
         {
-            BotPerf::Scope const doorSearchScope(BotPerf::Id::PathDoorSearch);
-            BuildPolyPath(start, dest);
+            // Item 1181: the door-cost search's time (BotPerf path_door_search; acted = it met a closed door).
+            {
+                BotPerf::Scope const doorSearchScope(BotPerf::Id::PathDoorSearch);
+                BuildPolyPath(start, dest);
+            }
+            if (_filter.GetDoorMet())
+                BotPerf::CountActed(BotPerf::Id::PathDoorSearch);
         }
-        if (_filter.GetDoorMet())
-            BotPerf::CountActed(BotPerf::Id::PathDoorSearch);
+        else
+            BuildPolyPath(start, dest);
+        RetryAcrossLiquid(start, dest);
+    };
+    build();
+    // Item 1202: a corridor kept from the previous search (BuildPolyPath's prefix reuse: the mover's poly is on it) was
+    // never searched with the door cost toward this end, and a door it crosses (into a cell the previous end lay in)
+    // cuts this path at the mover's feet, and every later search keeps the same prefix: the corridor is searched anew.
+    if (_corridorReused && _filter.HasDoors() && PathCrossesClosedDoor())
+    {
+        Clear();
+        UpdateFilter();
+        _filter.SetDoors(map, &_source->GetPhaseShift());
+        build();
     }
-    else
-        BuildPolyPath(start, dest);
-    RetryAcrossLiquid(start, dest);
     CutAtClosedDoor();
 
     // The search met a closed door and its path does not cross one. Whether it went around a door is the plain search's
@@ -257,25 +271,43 @@ float PathDoorFilter::getCost(float const* pa, float const* pb,
     if (!_map || !_phaseShift)
         return cost;
     // Detour's (y, z, x) order to world (x, y, z). A search step runs between portal midpoints, and a door standing on a
-    // portal is met only at a step's end or start, where a ray misses it: the step is tested DOOR_STEP_REACH_YD longer at
-    // both ends.
+    // portal is met only at a step's end or start, where a ray misses it: the rays run DOOR_STEP_REACH_YD longer at both
+    // ends. Item 1202: a step pays only when it passes the door leaf's middle itself, so a crossing the search makes in
+    // several steps (into the doorway, through the leaf, out) pays once, and a step the reach alone brings to a leaf
+    // (a doorway beside the corridor) pays nothing.
     static constexpr float DOOR_STEP_REACH_YD = 0.5f;
-    G3D::Vector3 a(pa[2], pa[0], pa[1]);
-    G3D::Vector3 b(pb[2], pb[0], pb[1]);
-    G3D::Vector3 const d = b - a;
-    float const len = d.length();
-    if (len > 0.01f)
+    G3D::Vector3 const a(pa[2], pa[0], pa[1]);
+    G3D::Vector3 const b(pb[2], pb[0], pb[1]);
+    char const* const traceTag = Map::DoorTraceTag();
+    if (traceTag)
+        Map::SetDoorTrace("cost");
+    GameObject const* const traceDoor = _map->GetClosedDoorOnSegment(*_phaseShift, a, b, nullptr, nullptr, DOOR_STEP_REACH_YD);
+    if (traceTag && traceDoor)
     {
-        G3D::Vector3 const reach = d * (DOOR_STEP_REACH_YD / len);
-        a -= reach;
-        b += reach;
+        Map::CountDoorTraceCost(traceDoor, true);
+        if (std::strcmp(traceTag, "prod") == 0 || std::strncmp(traceTag, "seq", 3) == 0)
+            TC_LOG_INFO("server.worldserver", "TRACE i1202 {} getCost door {} step ({:.2f},{:.2f},{:.2f})->({:.2f},{:.2f},{:.2f}) base {:.2f} prev {} cur {} next {}",
+                traceTag, traceDoor->GetSpawnId(), a.x, a.y, a.z, b.x, b.y, b.z, cost, uint64(prevRef), uint64(curRef), uint64(nextRef));
     }
-    if (GameObject const* door = _map->GetClosedDoorOnSegment(*_phaseShift, a, b))
+    if (traceTag)
+        Map::SetDoorTrace(traceTag);
+    if (GameObject const* door = traceDoor)
     {
         _doorMet = door;
         return cost + DOOR_CROSSING_COST;
     }
     return cost;
+}
+
+bool PathGenerator::PathCrossesClosedDoor() const
+{
+    if (!_source->IsInWorld() || _pathPoints.size() < 2 || (_type & PATHFIND_NOPATH))
+        return false;
+    Map const* const map = _source->GetMap();
+    for (size_t i = 1; i < _pathPoints.size(); ++i)
+        if (map->GetClosedDoorOnSegment(_source->GetPhaseShift(), _pathPoints[i - 1], _pathPoints[i]))
+            return true;
+    return false;
 }
 
 void PathGenerator::CutAtClosedDoor()
@@ -311,6 +343,13 @@ PathGenerator::DoorCutResult PathGenerator::CutPointsAtClosedDoor(WorldObject co
         return DoorCutResult::None;
 
     PhaseShift const& phaseShift = mover->GetPhaseShift();
+    if (Map::DoorTraceTag())
+    {
+        std::string pts;
+        for (G3D::Vector3 const& p : points)
+            pts += Trinity::StringFormat(" ({:.2f},{:.2f},{:.2f})", p.x, p.y, p.z);
+        TC_LOG_INFO("server.worldserver", "TRACE i1202 {} cutcheck points{}", Map::DoorTraceTag(), pts);
+    }
     float travelled = 0.0f;     // the path's length up to point i - 1
     for (size_t i = 1; i < points.size(); ++i)
     {
@@ -595,6 +634,7 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
     _diag.Stage = (startPoly == INVALID_POLYREF || endPoly == INVALID_POLYREF) ? "no_poly" : "corridor";
 
     _type = PathType(PATHFIND_NORMAL);
+    _corridorReused = false;
 
     // we have a hole in our mesh
     // make shortcut path and mark it as NOPATH ( with flying and swimming exception )
@@ -754,6 +794,7 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
     if (startPolyFound && endPolyFound)
     {
         TC_LOG_DEBUG("maps.mmaps", "++ BuildPolyPath :: (startPolyFound && endPolyFound)");
+        _corridorReused = true;
 
         // we moved along the path and the target did not move out of our old poly-path
         // our path is a simple subpath case, we have all the data we need
@@ -765,6 +806,7 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
     else if (startPolyFound && !endPolyFound)
     {
         TC_LOG_DEBUG("maps.mmaps", "++ BuildPolyPath :: (startPolyFound && !endPolyFound)");
+        _corridorReused = true;
 
         // we are moving on the old path but target moved out
         // so we have atleast part of poly-path ready

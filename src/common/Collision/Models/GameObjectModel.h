@@ -67,6 +67,8 @@ class TC_COMMON_API GameObjectModel /*, public Intersectable*/
     GameObjectModel() : iCollisionEnabled(false), iLosBlockingDisabled(false), iIncludeInNavMesh(false), iInvScale(0), iScale(0), iModel(nullptr) { }
 public:
     const G3D::AABox& getBounds() const { return iBound; }
+    // The model's bounds in its own object space (unscaled, unrotated): the frame IntersectRay tests a ray in.
+    G3D::AABox const& GetModelBounds() const { return iModelBound; }
 
     ~GameObjectModel();
 
@@ -117,6 +119,7 @@ private:
     bool iLosBlockingDisabled;  ///< Is model ignored during line of sight checks (but is always included in location/height checks)
     bool iIncludeInNavMesh;     ///< Is model included when generating navigation mesh
     G3D::AABox iBound;
+    G3D::AABox iModelBound;
     G3D::Matrix3 iInvRot;
     G3D::Vector3 iPos;
     float iInvScale;

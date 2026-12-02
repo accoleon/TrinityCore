@@ -516,12 +516,21 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         // in \a phaseShift) the segment from -> to crosses, asked at a knee and a chest height above it; nullptr when none,
         // and always on a map that is not instanceable. \a hitDist receives the distance along the segment from \a from to the hit, \a hitPos
         // the hit point at the segment's own height.
+        // Item 1202: with \a reach > 0 the rays run \a reach longer at both ends (a door standing on a navmesh portal is met at
+        // a search step's end, where a ray misses it), and a door counts only when the segment itself passes the middle of
+        // the door's thin axis (the leaf's slab, in the model's own frame): a step that ends in the leaf or starts in it pays
+        // once for one crossing, and a step the reach alone brings to the leaf is no crossing.
         GameObject const* GetClosedDoorOnSegment(PhaseShift const& phaseShift, G3D::Vector3 const& from, G3D::Vector3 const& to,
-            float* hitDist = nullptr, G3D::Vector3* hitPos = nullptr) const;
+            float* hitDist = nullptr, G3D::Vector3* hitPos = nullptr, float reach = 0.0f) const;
         // The doors GetClosedDoorOnSegment walks: GameObject::AddToWorld / RemoveFromWorld keep it in sync on instanceable maps.
         void AddDoor(GameObject* door);
         void RemoveDoor(GameObject* door);
         bool HasDoors() const { return !_doors.empty(); }
+        // TRACE i1202 (temporary): on this thread, log every door hit and count getCost hits per door spawn.
+        static void SetDoorTrace(char const* tag);
+        static char const* DoorTraceTag();
+        static void CountDoorTraceCost(GameObject const* door, bool unextendedHit);
+        static std::string TakeDoorTraceCounts();
 
         void RequestRebuildNavMeshOnGameObjectModelChange(GameObjectModel const& model, PhaseShift const& phaseShift);
 
