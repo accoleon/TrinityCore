@@ -696,6 +696,7 @@ public:
             // Item 1049: dry run of TryFlyTo's flight plan (read-only).
             { "flyplan", HandleBotsFlyPlanCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "navpath", HandleBotsNavPathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            { "unitpos", HandleBotsUnitPosCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "widepath", HandleBotsWidePathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "islandreload", HandleBotsIslandReloadCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
@@ -3262,6 +3263,44 @@ public:
         BotEvent("Travel", "steer", "nav_path").Bot(bot).By("gm").UInt("map", bot->GetMapId())
             .Real("x", from.x).Real("y", from.y).Real("z", from.z).Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
             .Str("wide", wide).Str("prod", prod).Str("any", any).Str("gen", gen).Emit();
+        return true;
+    }
+
+    /// `.bots unitpos <bot> <spawnId> [<spawnId> ...]` (item 1183) - read-only: each named creature spawn on the bot's map
+    /// instance, its position, alive/combat/engaged state, victim, current movement generator and whether its threat list
+    /// holds the bot; one console line and one Debug.test.unitpos row per spawn.
+    static bool HandleBotsUnitPosCommand(ChatHandler* handler, std::string_view botName, Tail spawnIds)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::istringstream words{ std::string(spawnIds) };
+        std::string word;
+        while (words >> word)
+        {
+            Optional<uint64> const spawnId = Trinity::StringTo<uint64>(word);
+            Creature* creature = spawnId ? bot->GetMap()->GetCreatureBySpawnId(*spawnId) : nullptr;
+            if (!creature)
+            {
+                handler->SendSysMessage(Trinity::StringFormat("unitpos {} not found on map {} instance {}", word, bot->GetMapId(), bot->GetInstanceId()));
+                continue;
+            }
+            bool const threatBot = creature->GetThreatManager().IsThreatenedBy(bot->GetGUID(), true);
+            uint32 const motion = uint32(creature->GetMotionMaster()->GetCurrentMovementGeneratorType());
+            handler->SendSysMessage(Trinity::StringFormat("unitpos {} entry {} alive {} pos ({:.2f},{:.2f},{:.2f}) combat {} engaged {} victim {} motion {} threat_bot {} dist_bot {:.1f}",
+                word, creature->GetEntry(), creature->IsAlive() ? 1 : 0, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+                creature->IsInCombat() ? 1 : 0, creature->IsEngaged() ? 1 : 0, creature->GetVictim() ? creature->GetVictim()->GetName() : std::string("none"),
+                motion, threatBot ? 1 : 0, bot->GetDistance(creature)));
+            BotEvent("Debug", "test", "unitpos").Bot(bot).By("gm").UInt("spawn", *spawnId).UInt("entry", creature->GetEntry())
+                .Bool("alive", creature->IsAlive()).Real("unit_x", creature->GetPositionX()).Real("unit_y", creature->GetPositionY())
+                .Real("unit_z", creature->GetPositionZ()).Bool("combat", creature->IsInCombat()).Bool("engaged", creature->IsEngaged())
+                .Str("victim", creature->GetVictim() ? creature->GetVictim()->GetName() : std::string("none")).UInt("motion", motion)
+                .Bool("threat_bot", threatBot).Emit();
+        }
         return true;
     }
 
