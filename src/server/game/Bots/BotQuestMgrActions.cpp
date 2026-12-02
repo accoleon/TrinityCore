@@ -3776,9 +3776,23 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
                     }
                 if (served && allFull)
                 {
+                    // A bound row alone in its group: no other row of the group can raise its `|count` either.
+                    bool loneBound = false;
+                    if (step.Bound && state.Route && state.Step < state.Route->Steps.size())
+                    {
+                        auto groupRow = [&](uint32 i) { return i < state.Route->Steps.size() && state.Route->Steps[i].Bound
+                            && state.Route->Steps[i].Order == step.Order; };
+                        loneBound = !(state.Step > 0 && groupRow(state.Step - 1)) && !groupRow(state.Step + 1);
+                    }
+                    if (step.Bound && !loneBound)
+                        return false;
                     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "already_credited")
-                        .Str("kind", "gameobject_spell_credit").UInt("gameobject", go->GetEntry()).UInt("spell", spellId).Emit();
-                    Advance(bot, state);
+                        .Str("kind", "gameobject_spell_credit").UInt("gameobject", go->GetEntry()).UInt("spell", spellId)
+                        .Bool("bound", step.Bound).Emit();
+                    if (step.Bound)
+                        AdvancePastBoundGroup(bot, state);
+                    else
+                        Advance(bot, state);
                     return true;
                 }
             }
