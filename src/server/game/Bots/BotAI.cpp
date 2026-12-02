@@ -6723,6 +6723,8 @@ namespace
     constexpr float BOT_HAZARD_SPOT_PATH_RATIO = 1.6f;
     constexpr float BOT_HAZARD_SPOT_PATH_SLACK = 3.0f;
     constexpr uint32 BOT_HAZARD_SPOT_QUERIES = 6;
+    // How far above the bot an escape spot's floor is searched from (EscapeSpotUsable), at most.
+    constexpr float BOT_HAZARD_SPOT_MAX_RISE_YD = 12.0f;
     // For this long after a ground manoeuvre ends, the hazard it left starts a new one only
     // once the bot stands inside the effect's own radius - not at the trigger margin, which another mover
     // (the posture's chase) can cross by half a yard and back on every tick.
@@ -6848,8 +6850,23 @@ namespace
     /// Servitor's ground effect and a Rain of Fire walked it 14-16 yd from Baron Silverlaine and pulled him.
     bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects = nullptr)
     {
+        // The floor is searched downward from the bot's height (`Map::GetHeight` ignores terrain more than a couple of
+        // yards above the start), so a spot up a slope resolves to whatever lies below the terrain there - a cave floor
+        // 30 yd down beside the Grizzled Warbringer camp in the Den of Nalorakk - and its path is incomplete. A spot is
+        // first asked at the floor found from as high as a walkable slope can rise over the straight distance; the floor
+        // from the bot's own height is the fallback when that one has no complete path.
+        float const rise = std::min(std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY()), BOT_HAZARD_SPOT_MAX_RISE_YD);
+        float highZ = bot->GetPositionZ() + rise;
+        bot->UpdateAllowedPositionZ(x, y, highZ);
         z = bot->GetPositionZ();
         bot->UpdateAllowedPositionZ(x, y, z);
+        if (std::fabs(highZ - z) > 1.0f)
+        {
+            PathGenerator high(bot);
+            high.CalculatePath(x, y, highZ, false);
+            if (!(high.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)))
+                z = highZ;
+        }
 
         if (!sBotDungeonMgr->MemberMoveAllowed(bot, x, y, z, "hazard"))
         {
