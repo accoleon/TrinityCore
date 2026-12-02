@@ -75,7 +75,7 @@ public:
 
     void TriggerDelayedScenes();
 
-    // Item 519: a bot session has no client to send CMSG_SCENE_PLAYBACK_COMPLETE, so a scene
+    // A bot session has no client to send CMSG_SCENE_PLAYBACK_COMPLETE, so a scene
     // played to it is completed server-side from the update tick (never inside PlayScene), once
     // the trigger events its package's Lua sends have been sent (BotMgr::PlayBotSceneTriggers).
     void Update();

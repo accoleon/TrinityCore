@@ -511,12 +511,12 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         }
         bool getObjectHitPos(PhaseShift const& phaseShift, float x1, float y1, float z1, float x2, float y2, float z2, float& rx, float &ry, float& rz, float modifyDist);
 
-        // Item 1160: the navmesh holds no gameobjects and a spline has no collision, so a server-moved unit walks through a
+        // The navmesh holds no gameobjects and a spline has no collision, so a server-moved unit walks through a
         // closed door a client collides with. The first closed door (GAMEOBJECT_TYPE_DOOR whose model has collision enabled,
         // in \a phaseShift) the segment from -> to crosses, asked at a knee and a chest height above it; nullptr when none,
         // and always on a map that is not instanceable. \a hitDist receives the distance along the segment from \a from to the hit, \a hitPos
         // the hit point at the segment's own height.
-        // Item 1202: with \a reach > 0 the rays run \a reach longer at both ends (a door standing on a navmesh portal is met at
+        // With \a reach > 0 the rays run \a reach longer at both ends (a door standing on a navmesh portal is met at
         // a search step's end, where a ray misses it), and a door counts only when the segment itself passes the middle of
         // the door's thin axis (the leaf's slab, in the model's own frame): a step that ends in the leaf or starts in it pays
         // once for one crossing, and a step the reach alone brings to the leaf is no crossing.
@@ -672,7 +672,7 @@ class TC_GAME_API Map : public GridRefManager<NGridType>
         uint32 m_unloadTimer;
         float m_VisibleDistance;
         DynamicMapTree _dynamicTree;
-        std::vector<GameObject*> _doors;   // item 1160: the GAMEOBJECT_TYPE_DOOR gameobjects in the world on an instanceable map
+        std::vector<GameObject*> _doors;   // the GAMEOBJECT_TYPE_DOOR gameobjects in the world on an instanceable map
         std::shared_ptr<MMAP::DynamicTileBuilder> m_mmapTileRebuilder;
 
         MapRefManager m_mapRefManager;

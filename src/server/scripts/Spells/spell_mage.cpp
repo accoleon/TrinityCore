@@ -158,7 +158,7 @@ enum MageSpells
     SPELL_MAGE_SHATTER_DAMAGE                    = 1246949
 };
 
-// --- Frost: the mastery's two bonuses (roadmap item 2, stage D) -------------
+// --- Frost: the mastery's two bonuses -------------
 //
 // `Mastery: Freeze and Shatter` (1246752) is granted by the specialization
 // itself (`ChrSpecialization.db2` 64 → `MasterySpellID1` 1246752), so its
@@ -268,7 +268,7 @@ class spell_mage_alter_time_active : public SpellScript
     }
 };
 
-// Item 1143: the Arcane Charge read under `Bot.Debug.SpellHits` - one `Combat.metrics.arcane_read` row per Arcane Blast /
+// The Arcane Charge read under `Bot.Debug.SpellHits` - one `Combat.metrics.arcane_read` row per Arcane Blast /
 // Arcane Barrage hit of a bot: the Arcane Charges (power 16) and the Arcane Charge 36032 stacks the cast launched with
 // (its damage is computed at launch, before Arcane Barrage's AfterCast spends the charges), and the hit's damage before
 // the victim's own modifiers.
@@ -350,7 +350,7 @@ class spell_mage_arcane_barrage : public SpellScript
 };
 
 // 30451 - Arcane Blast
-// Item 1143: only the `Bot.Debug.SpellHits` Arcane Charge read (the charge it builds is its own effect 1).
+// Only the `Bot.Debug.SpellHits` Arcane Charge read (the charge it builds is its own effect 1).
 class spell_mage_arcane_blast : public SpellScript
 {
     void ReadArcaneCharges()
@@ -375,7 +375,7 @@ class spell_mage_arcane_blast : public SpellScript
 };
 
 // 5143 - Arcane Missiles
-// Item 1143: both periodic effects carry TriggerSpell 0 (effect 0 a periodic dummy on the enemy, effect 1 a periodic
+// Both periodic effects carry TriggerSpell 0 (effect 0 a periodic dummy on the enemy, effect 1 a periodic
 // trigger on the caster, 625 ms each, hasted). Each wave is Arcane Missiles 7268 from the caster at the enemy, one on
 // each effect-0 tick: the spell's initial-period attribute ticks once as the channel lands, which gives the client
 // text's `($d/$t1)+1` waves (5); effect 1's empty trigger is prevented (it only warned).
@@ -409,7 +409,7 @@ class spell_mage_arcane_missiles : public AuraScript
 };
 
 // 7268 - Arcane Missiles (the wave)
-// Item 1143: effect 1 is the 12 yd splash around the victim, which only Aether Attunement 453600 or the Overpowered
+// Effect 1 is the 12 yd splash around the victim, which only Aether Attunement 453600 or the Overpowered
 // Missiles 1277009 buff turn on (SimulationCraft midnight sc_mage.cpp); without either the wave hits the victim alone.
 class spell_mage_arcane_missiles_damage : public SpellScript
 {
@@ -450,7 +450,7 @@ class spell_mage_arcane_charge_clear : public SpellScript
     }
 };
 
-// Item 1144: keeps the Arcane Charge 36032 stacks (Arcane Blast / Arcane Barrage per-charge damage and cost) equal to
+// Keeps the Arcane Charge 36032 stacks (Arcane Blast / Arcane Barrage per-charge damage and cost) equal to
 // the Arcane Charges power (16). Arcane Charge 190427 casts 36032 only when the power rises through 1/2/3/4 and its
 // Loss effect clears it only at 0 (195302), so a drop that stops above 0 - the out-of-combat decay (PowerType 16
 // RegenPeace), written by Player::Regenerate without SetPower - leaves the stacks high, and a far teleport removes the
@@ -819,7 +819,7 @@ class spell_mage_cone_of_cold : public SpellScript
 };
 
 // 79684 - Clearcasting (Arcane)
-// Item 1143: "Casting Arcane spells has a $s2% chance to grant access to Arcane Missiles". Effect 0 is a dummy aura with
+// "Casting Arcane spells has a $s2% chance to grant access to Arcane Missiles". Effect 0 is a dummy aura with
 // no trigger spell and effect 1 a plain dummy holding the chance, so the generated proc (PROC_FLAG_2_CAST_SUCCESSFUL,
 // cast phase, not triggered) needs the spell filter, the roll and the buff here. The spells are the ones SimulationCraft
 // marks `triggers.clearcasting`: Arcane Blast, Arcane Barrage, Arcane Explosion, Arcane Missiles, Touch of the Magi,
@@ -1283,9 +1283,8 @@ class spell_mage_flurry : public SpellScript
 // 228354 - Flurry missile (damage)
 //
 // EFFECT_0 is the missile's school damage; the client data has no effect 1, so
-// the binding this handler used to carry (`EFFECT_1`) never ran - Flurry left no
-// Winter's Chill, and the core said so at boot ("did not match dbc effect data"),
-// the same defect class stage B fixed in the shaman script. It is also where the
+// a binding to `EFFECT_1` would never run (the core reports "did not match dbc effect data"
+// at boot) and Flurry would leave no Winter's Chill. It is also where the
 // mastery's Freeze half belongs: the missiles are frost damage on a victim the
 // spec already chilled.
 class spell_mage_flurry_damage : public SpellScript
@@ -1340,13 +1339,13 @@ class spell_mage_frostbolt : public SpellScript
     }
 };
 
-// 199786 - Glacial Spike (roadmap item 2, stage C)
+// 199786 - Glacial Spike
 //
 // The button only exists while the Icicles transform is up, and the client data
 // gives it nothing but a DUMMY effect: the damage (228600) and the Freezing the
 // spender leaves behind are the server's job. Bound to the real effect 0
-// (DUMMY), the same way stage B had to bind Voltaic Blaze's Flame Shock
-// application to its actual effect - binding a `SPELL_EFFECT_SCHOOL_DAMAGE`
+// (DUMMY), the same way Voltaic Blaze's Flame Shock
+// application binds to its actual effect - binding a `SPELL_EFFECT_SCHOOL_DAMAGE`
 // this spell does not have is the one mistake that silences a handler.
 class spell_mage_glacial_spike : public SpellScript
 {
@@ -1673,7 +1672,7 @@ class spell_mage_ice_lance_damage : public SpellScript
         }
     }
 
-    // Freezing is the 12.1 Frost rotation (roadmap item 2, stage D): the Shatter
+    // Freezing is the 12.1 Frost rotation: the Shatter
     // passive (1246769), Flurry's missiles and Glacial Spike stack it on the
     // victim, and the Ice Lance shatters what is there - one 1246949 hit per
     // stack.
@@ -1740,7 +1739,7 @@ class spell_mage_ice_lance_damage : public SpellScript
     }
 };
 
-// 1246832 - Icicles (roadmap item 2, stage C)
+// 1246832 - Icicles
 //
 // The Frost talent's passive is the whole icicle generator: its periodic tick
 // (EFFECT_0 is a PERIODIC_DUMMY, every 6 s) is what stacks 205473 - the client
@@ -2462,7 +2461,7 @@ class spell_mage_scorch : public SpellScript
     }
 };
 
-// 1246769 - Shatter (roadmap item 2, stage D)
+// 1246769 - Shatter
 //
 // The specialization's own passive (`SpecializationSpells` carries it for spec
 // 64, so every frost mage has it) and the whole of the client data for it is

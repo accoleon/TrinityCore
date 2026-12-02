@@ -2776,7 +2776,7 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
 
     if (spell->m_originalCaster && MissCondition != SPELL_MISS_EVADE && !spell->m_originalCaster->IsFriendlyTo(unit) && (!spell->m_spellInfo->IsPositive() || spell->m_spellInfo->HasEffect(SPELL_EFFECT_DISPEL)) && (spell->m_spellInfo->HasInitialAggro() || unit->IsEngaged()))
     {
-        // Item 1233: a bot member's (or its pet's) spell about to open on a creature outside the pull (`Group.pull.area_hit`).
+        // A bot member's (or its pet's) spell about to open on a creature outside the pull (`Group.pull.area_hit`).
         sBotDungeonMgr->NoteOpenHit(spell->m_originalCaster, unit, spell->m_spellInfo, uint32(MissCondition));
         unit->SetInCombatWith(spell->m_originalCaster);
     }
@@ -2801,7 +2801,7 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
         }
     }
 
-    // Roadmap item 323 (follow-up): the core has just fixed this unit's outcome - the roll it made
+    // The core has just fixed this unit's outcome - the roll it made
     // in `AddUnitTarget` (`MissCondition`) or the immunity/evade `PreprocessSpellHit` added - and a
     // bot's post-cast verification needs exactly that value to tell a legitimate miss from a cast
     // that landed nowhere. Only a missed target reaches the call (a hit passes the first test), so
@@ -2809,7 +2809,7 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
     if (SpellMissInfo const coreMiss = missInfo != SPELL_MISS_NONE ? missInfo : MissCondition; coreMiss != SPELL_MISS_NONE)
         sBotRotationMgr->NoteSpellMiss(spell->m_caster, TargetGUID, spell->m_spellInfo->Id, coreMiss);
 
-    // Item 1142: a harmful spell that does not land on a bot (miss / dodge / parry / resist / immune / evade / a
+    // A harmful spell that does not land on a bot (miss / dodge / parry / resist / immune / evade / a
     // complete block / a reflect) is its `Combat.damage.taken` row with the outcome and zero amounts; a landed
     // spell (a partial block included) reaches `Unit::DealSpellDamage`, which writes the row.
     if (_spellHitTarget != unit && unit != spell->m_caster && !spell->m_spellInfo->IsPositive() && BotAI::IsBotVictim(unit))
@@ -3309,7 +3309,7 @@ void Spell::DoSpellEffectHit(Unit* unit, SpellEffectInfo const& spellEffectInfo,
                 {
                     hitInfo.HitAura = aura->ToUnitAura();
 
-                    // Item 1140: an aura a script's triggered cast applies (Renewing Mist 115151 -> 119611) is the outcome of the
+                    // An aura a script's triggered cast applies (Renewing Mist 115151 -> 119611) is the outcome of the
                     // bot's original cast; the rotation's cast check matches it by the original cast id.
                     if (!m_originalCastId.IsEmpty())
                         sBotRotationMgr->NoteTriggeredAura(caster, m_originalCastId, unit, m_spellInfo->Id);
@@ -3567,7 +3567,7 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
             triggeredByAura->GetBase()->SetDuration(0);
         }
 
-        // Item 1058: a bot's cast refused at its start for facing names its site.
+        // A bot's cast refused at its start for facing names its site.
         if (m_caster->GetTypeId() == TYPEID_PLAYER)
             BotAI::NoteFacingRefusal(this, result, "start");
 
@@ -3664,8 +3664,8 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
         }
         SendSpellStart();
 
-        // Item 1020: a bot's facing cast-time spell keeps its target in front through the cast.
-        // Item 1058: every bot cast records the site it was started from.
+        // A bot's facing cast-time spell keeps its target in front through the cast.
+        // Every bot cast records the site it was started from.
         if (m_caster->GetTypeId() == TYPEID_PLAYER)
             BotAI::NoteCastPrepared(this);
 
@@ -3691,11 +3691,11 @@ void Spell::cancel(SpellCastResult result /*= SPELL_FAILED_INTERRUPTED*/, Option
 
     SpellState oldState = m_spellState;
 
-    // Item 933: a bot's post-cast check needs to know the core cancelled this cast (and on which
+    // A bot's post-cast check needs to know the core cancelled this cast (and on which
     // path) rather than read the never-run cast as a silent no-op.
     if (oldState == SPELL_STATE_PREPARING || oldState == SPELL_STATE_LAUNCHED)
         sBotRotationMgr->NoteSpellCancel(this, result);
-    // Item 1020: an interrupt, death, logout or teleport ends a bot's facing hold with the cast.
+    // An interrupt, death, logout or teleport ends a bot's facing hold with the cast.
     if (oldState == SPELL_STATE_PREPARING)
         BotAI::NoteFacingCastEnd(this, "cancelled");
 
@@ -3764,7 +3764,7 @@ void Spell::cancel(SpellCastResult result /*= SPELL_FAILED_INTERRUPTED*/, Option
 
 void Spell::cast(bool skipCheck)
 {
-    sBotHealPredict->NoteCast(this);    // item 1033: a creature's cast root, for its triggered hits
+    sBotHealPredict->NoteCast(this);    // a creature's cast root, for its triggered hits
     Player* modOwner = m_caster->GetSpellModOwner();
     Spell* lastSpellMod = nullptr;
     if (modOwner)
@@ -3830,19 +3830,19 @@ void Spell::_cast(bool skipCheck)
     // skip check if done already (for instant cast spells for example)
     if (!skipCheck)
     {
-        // Item 1020: a bot's facing hold re-faces a teleported bot before the cast-end check.
+        // A bot's facing hold re-faces a teleported bot before the cast-end check.
         if (m_caster->GetTypeId() == TYPEID_PLAYER)
             BotAI::NoteFacingCastCheck(this);
 
         auto cleanupSpell = [this, modOwner](SpellCastResult res, int32* p1 = nullptr, int32* p2 = nullptr)
         {
-            // Item 964: a bot's post-cast check needs to know the cast-end check refused this cast
+            // A bot's post-cast check needs to know the cast-end check refused this cast
             // (it never launched) rather than read it as a silent no-op; a non-bot caster returns at once.
             {
                 BotCastCancelScope const cancelSite(BotCastCancelSite::CastEnd);
                 sBotRotationMgr->NoteSpellCancel(this, res);
             }
-            // Item 1058: a bot's cast refused at its end for facing.
+            // A bot's cast refused at its end for facing.
             if (m_caster->GetTypeId() == TYPEID_PLAYER)
                 BotAI::NoteFacingRefusal(this, res, "end");
 
@@ -3978,7 +3978,7 @@ void Spell::_cast(bool skipCheck)
             TakeReagents();
     }
 
-    // Item 1020: the cast-end checks passed - a bot's facing hold has done its job.
+    // The cast-end checks passed - a bot's facing hold has done its job.
     BotAI::NoteFacingCastEnd(this, "landed");
 
     // CAST SPELL
@@ -4361,7 +4361,7 @@ void Spell::update(uint32 difftime)
     // check if the unit caster has moved before the spell finished
     if (m_timer != 0 && m_caster->IsUnit() && m_caster->ToUnit()->isMoving() && CheckMovement() != SPELL_CAST_OK)
     {
-        BotCastCancelScope const cancelSite(BotCastCancelSite::Moving); // item 933
+        BotCastCancelScope const cancelSite(BotCastCancelSite::Moving);
         cancel();
     }
 
@@ -4437,7 +4437,7 @@ void Spell::update(uint32 difftime)
                     CallScriptEmpowerStageCompletedHandlers(completedStages);
                 }
 
-                // Item 516: a bot's `empower N` rule releases the channel as soon as N stages are done.
+                // A bot's `empower N` rule releases the channel as soon as N stages are done.
                 if (m_empower->WantedRank && !m_empower->IsReleasedByClient && completedStages >= int32(m_empower->WantedRank))
                     m_empower->IsReleasedByClient = true;
 
@@ -4491,7 +4491,7 @@ void Spell::finish(SpellCastResult result)
     if (!m_caster)
         return;
 
-    // Item 1020: every other end of a preparing cast (the cast-end check refused it) releases a
+    // Every other end of a preparing cast (the cast-end check refused it) releases a
     // bot's facing hold; a hold already released by `_cast` or `cancel` is not this cast's any more.
     BotAI::NoteFacingCastEnd(this, result == SPELL_CAST_OK ? "landed" : "refused");
 
@@ -5629,7 +5629,7 @@ void Spell::TakePower()
 
         int32 const powerBefore = unitCaster->GetPower(cost.Power);
         unitCaster->ModifyPower(cost.Power, -cost.Amount);
-        // item 629: the server-side resource delta of a client-requested cast, beside the item 702 GO/FAIL lines
+        // The server-side resource delta of a client-requested cast, beside the GO/FAIL lines
         // (a separate line so the GO line's "target last" shape stays intact for cast-sampler)
         if (m_fromClient && unitCaster->IsPlayer())
             TC_LOG_INFO("spells.cast", "spells.cast POWER caster={} spell={} power={} cost={} before={} after={}",

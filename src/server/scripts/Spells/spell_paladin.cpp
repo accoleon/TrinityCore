@@ -202,7 +202,7 @@ enum PaladinSpellLabel
     SPELL_LABEL_PALADIN_T30_2P_HEARTFIRE         = 2598
 };
 
-// Item 1169: Holy Paladin talents that had no handler (Lightsmith hero tree and the Holy class tree).
+// Holy Paladin talents that had no handler (Lightsmith hero tree and the Holy class tree).
 namespace Paladin1169
 {
     constexpr uint32 SPELL_BEACON_OF_THE_SAVIOR_TALENT   = 1244878;
@@ -743,7 +743,7 @@ struct areatrigger_pal_blessed_hammer : AreaTriggerAI
 };
 
 // 204301 - Blessed Hammer (damage + eff1 dummy on the enemy)
-// eff1 budget = $AP * 204019 $s1 / 100; Unit::CalcAbsorbResist spends it on the enemy's damage to the caster (item 651)
+// eff1 budget = $AP * 204019 $s1 / 100; Unit::CalcAbsorbResist spends it on the enemy's damage to the caster
 class spell_pal_blessed_hammer : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4680,7 +4680,7 @@ private:
     std::vector<Unit*> _allies;
 };
 
-// Item 1117: Holy Armaments (Lightsmith; TraitDefinition 141558, talent passive 1289728 = one DUMMY aura, visible spell
+// Holy Armaments (Lightsmith; TraitDefinition 141558, talent passive 1289728 = one DUMMY aura, visible spell
 // Holy Bulwark 432459). Nothing in the client data teaches the button or swaps it; retail does it server-side with the
 // "Holy Armament(s) Override" auras (SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS): in the Holy Bulwark state 1289890 / 1289892
 // put Holy Bulwark on Divine Toll 375576 / Holy Prism 114165; in the Sacred Weapon state 1289922 / 1289943 put Sacred
@@ -4786,7 +4786,7 @@ class spell_pal_sacred_weapon_cast : public SpellScript
     }
 };
 
-// Item 1169 ----------------------------------------------------------------------------------------------------------------
+// ----------------------------------------------------------------------------------------------------------------
 
 // 1244878 - Beacon of the Savior (talent passive). e0 = 30 yd, e1 = 10 percent, e2 = PERIODIC_DUMMY every 2 s, e3 = LINKED_2 to
 // 1270083 (trigger on health percent, e1's "below 50 percent"). Every tick, in combat, the paladin keeps one 1244893 on the party

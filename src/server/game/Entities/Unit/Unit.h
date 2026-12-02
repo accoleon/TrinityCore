@@ -1610,7 +1610,7 @@ class TC_GAME_API Unit : public WorldObject
         bool IsVisible() const;
         void SetVisible(bool x);
 
-        // Item 551: a vehicle-mount accessory is hidden from every client (GMs included) until it is seated,
+        // A vehicle-mount accessory is hidden from every client (GMs included) until it is seated,
         // so the first create block already carries the transport info and no seat-enter animation plays.
         bool IsHiddenUntilSeated() const { return _hiddenUntilSeated; }
         void SetHiddenUntilSeated(bool hidden);
@@ -1754,7 +1754,7 @@ class TC_GAME_API Unit : public WorldObject
         float GetAdvFlyingSpeedMax(AdvFlyingRateTypeRange speedType) const { return m_advFlyingSpeed[speedType + 1]; }
         void UpdateAdvFlyingSpeed(AdvFlyingRateTypeSingle speedType, bool clientUpdate, bool force = false);
         void UpdateAdvFlyingSpeed(AdvFlyingRateTypeRange speedType, bool clientUpdate, bool force = false);
-        // item 448 (ported from stefalwow): skyriding core
+        // Skyriding core
         void SendAdvFlyingSpeedBurst();
         void SendAddImpulse(Position const& direction);
         int32 GetDriveCapabilityID() const { return m_unitData->DriveCapabilityID; }

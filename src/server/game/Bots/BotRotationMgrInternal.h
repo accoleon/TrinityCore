@@ -29,42 +29,42 @@ namespace BotRotationDetail
     // Radius around the target used to count nearby enemies for the AoE gates.
     constexpr float AOE_COUNT_RANGE = 10.0f;
 
-    // Roadmap item 96: how far from the healer a party member may stand and still
+    // How far from the healer a party member may stand and still
     // be picked as a heal target. Conservative under every heal's own range
     // (Renew and Power Word: Shield reach 40 yd), so it never refuses a cast the
     // spell itself would allow - the cast re-checks the real range. A healer does
     // not walk to a target that is out of range (it follows the party instead).
     constexpr float BOT_HEAL_RANGE = 30.0f;
 
-    // Roadmap item 247: how far from the bot a dead party member may be and still
+    // How far from the bot a dead party member may be and still
     // be picked as a resurrection target. Conservative under every resurrection's
     // own range, like BOT_HEAL_RANGE is under the heals - the cast re-checks the
     // real range and reports the refusal. A bot does not walk to a corpse.
     constexpr float BOT_RESURRECT_RANGE = 30.0f;
 
-    // Roadmap item 267 (the DSL): the two radii the grammar's own gate vocabulary names - the
+    // The two radii the grammar's own gate vocabulary names - the
     // family's `lowest_hp_on_map(map_id, unknown, x, y, z, 45)` reach (the target of `Intervene`,
     // and of the Rallying Cry guard) and the head of its `nearby_enemies` set.
     constexpr float BOT_DSL_ALLY_RANGE = 45.0f;
     constexpr float BOT_DSL_ENEMY_RANGE = 30.0f;
 
-    // Roadmap item 352 - the interrupt timing/pacing band (the family's
+    // The interrupt timing/pacing band (the family's
     // `interruptible_caster()`): skip a cast about to finish (the kick would land
     // after it) and one that has barely started (a human reads the cast bar
     // first). The per-bot jitter decorrelates a group's kicks so they stagger
     // across the cast instead of all firing on the first tick. The rank schedule
     // the family layers on top of this is not here: our engine has no rank source
-    // (roadmap item 355), so this is the plan-less default.
+    //, so this is the plan-less default.
     constexpr int64 BOT_INTERRUPT_MIN_REMAINING_MS = 350;
     constexpr uint8 BOT_INTERRUPT_NO_RANK = 0xFF;
 
-    // Roadmap item 355 (the kick claim): how long past the enemy cast's own remaining time a
+    // How long past the enemy cast's own remaining time a
     // claim stays valid. The cast cannot outlive it, and the margin absorbs the tick granularity
     // between the kick being issued and the claim being swept, so a claim never blocks a backup
     // on a cast that is already over.
     constexpr uint32 BOT_INTERRUPT_CLAIM_EXPIRY_MARGIN_MS = 500;
 
-    // Roadmap item 355 (miss release): how long after an accepted kick the claimed enemy cast is
+    // How long after an accepted kick the claimed enemy cast is
     // given to stop before the kick is judged to have missed / been dodged / resisted. Past this a
     // still-running cast releases the claim so a backup can interrupt it.
     constexpr uint32 BOT_INTERRUPT_CLAIM_MISS_GRACE_MS = 150;
@@ -98,14 +98,14 @@ namespace BotRotationDsl
         G_LowestHpOnMapHp, G_LowestHpOnMapMaxHp, G_LowestHpOnMapHpPct, G_LowestHpOnMapGuid,
         G_DeadMember, G_DeadMemberPriority, G_DispelCandidate, G_LowestManaCaster,
         G_InBattleground, G_InArena, G_UnderPlayerAttack,
-        // The gates `native`'s rotations carry (roadmap item 266's emitter): the engine's old
+        // The gates `native`'s rotations carry: the engine's old
         // *derived* defaults written out explicitly, the level gate, and the target-side readings.
         G_SelfLevel, G_SelfPower, G_OwnAuraUp, G_SelfAuraRemaining, G_WeaponImbued, G_PoisonClassUp,
         G_HealNotNeeded,
         G_DotStillRunning, G_TargetAura, G_TargetAuraRemaining, G_TargetAuraStacks, G_TargetHpPct,
         G_TargetProjectedHpPct, G_TargetIncomingPct,
         G_TargetDistance, G_TargetEnemiesWithin,
-        // Item 266: Voidspark's demanded value gates and the value-helper pointer selectors.
+        // Voidspark's demanded value gates and the value-helper pointer selectors.
         G_CdRemaining, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
@@ -119,14 +119,14 @@ namespace BotRotationDsl
         G_DispelDiseasePoisonMagic,
         G_HammerOfJusticeTarget, G_HamstringTarget, G_LowestFriend, G_PrescienceTarget,
         G_Caught, G_Reach, G_Leaving, G_ApproachHold,
-        // item 666: the consumables gates
+        // The consumables gates
         G_SelfManaPct, G_Eating, G_Drinking,
-        // item 668: carried count of a use_item category (the conjure rules' stock gate)
+        // Carried count of a use_item category (the conjure rules' stock gate)
         G_Carries,
         // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`
         G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
         G_ElemRemainingMs,
-        // item 266 element fields (the `party_members` and `own_auras` elements)
+        // element fields (the `party_members` and `own_auras` elements)
         G_ElemMana, G_ElemMaxMana, G_ElemManaPct, G_ElemIsSelf, G_ElemIsHarmful, G_ElemDispelType,
         G_ElemDispellable,
         // `role` and `is_casting` are element fields too (`party_members` carries both): the name
@@ -135,11 +135,11 @@ namespace BotRotationDsl
         // `any(party_members, ...)` silently read the bot's own fact (the name collision).
         G_ElemRole, G_ElemIsCasting,
         G_ElemDurationMs,
-        // item 810: the target blocks' element facts (the target source answers them)
+        // The target blocks' element facts (the target source answers them)
         G_ElemDistance, G_ElemPack, G_ElemIsObjective, G_ElemAttackingMe, G_ElemLevelDiff,
-        // item 995: the element's predicted incoming damage within N ms (`incoming_pct(ms)`)
+        // The element's predicted incoming damage within N ms (`incoming_pct(ms)`)
         G_ElemIncomingPct,
-        // item 1033 phase C: the survival projection's consumers
+        // The survival projection's consumers
         G_SelfDeadly, G_TargetDeadly, G_TargetDeadlyByAbility, G_TargetExternalClaimed, G_GroupCooldownClaimed, G_DeadlyCount,
         G_GroupCooldownMembers, G_ElemDeadly, G_ElemDeadlyByAbility, G_ElemExternalClaimed
     };
@@ -157,7 +157,7 @@ namespace BotRotationDsl
         // The bot's class taunt: discovered from the class-ability data (`SkillLineAbility` +
         // `SPELL_EFFECT_ATTACK_ME`), never written down per class - see `ResolveDerivedSpellId`.
         { "taunt", BotRotationDsl::DerivedSpell::Taunt },
-        // Item 266 value-helper picks (mapper spec §1.3): each resolves per bot to the first of an
+        // Value-helper picks: each resolves per bot to the first of an
         // ordered variant pair the bot knows (see `ResolveDerivedSpellId`'s variant table).
         { "demon_spikes",    BotRotationDsl::DerivedSpell::DemonSpikes },
         { "fiery_brand",     BotRotationDsl::DerivedSpell::FieryBrand },
@@ -192,7 +192,7 @@ namespace BotRotationDetail
                 return false;
             if (!Center->IsWithinDist(unit, Range))
                 return false;
-            // Roadmap item 869: an ambient critter (the Beetles at Ruby Life Pools' landing
+            // An ambient critter (the Beetles at Ruby Life Pools' landing
             // point) is attackable but is no enemy - counting it kept every
             // `enemies_within(15) == 0` rule (the first-gather table / Soulwell) false at
             // the run's landing for the whole hold. One that is fighting still counts.

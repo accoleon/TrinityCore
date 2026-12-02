@@ -95,7 +95,7 @@ struct BotGearVerdict
     bool FutureUpgrade = false;
 };
 
-/// Item 994: the hands decision of a spec that dual wields without Titan's Grip - the best two-hander
+/// The hands decision of a spec that dual wields without Titan's Grip - the best two-hander
 /// the bot carries against the best pair of one-handers (main hand + off hand), worn or in the bags.
 struct BotHandsPlan
 {
@@ -111,7 +111,7 @@ struct BotHandsPlan
     bool WornTwoHand = false;       // a two-hander is in the main hand now
 };
 
-/// What the role-aware keep rule (patch 0062's sell path, roadmap item 95) found
+/// What the role-aware keep rule found
 /// for an item: the LFG role whose set it belongs to, the spec it scored as and
 /// that score. `Role == 0` = keep nothing.
 struct BotRoleGearKeep
@@ -131,17 +131,17 @@ struct BotRoleGearKeep
 /// `bot_gear_itemtype_weight` plus the Zygor-key -> core-data maps
 /// (`bot_gear_stat_map`, `bot_gear_itemtype_map`), so no addon key is hardcoded
 /// here. Scoring and the equip rules follow docs/bot-autogearing.md.
-/// Roadmap item 1216: one bot's gear-pass bookkeeping, formerly `BotGearMgr`'s guid-keyed maps (`_nextScanMs`,
+/// One bot's gear-pass bookkeeping, formerly `BotGearMgr`'s guid-keyed maps (`_nextScanMs`,
 /// `_roleSets`, `_roleSetDeferred`, `_statMismatchLogged`). Owned by the bot's `BotAI` (`BotAI::GearState`, reached
 /// through `BotGearMgr::StateFor`) and touched only by the map-update thread that ticks the bot, so it needs no lock.
 /// It dies with the `BotAI` (logout), and `BotGearMgr::StopBot` resets it for a bot stopped while still in the world.
 struct BotGearState
 {
-    /// The set last provisioned for the bot, and at which level (roadmap item 95):
+    /// The set last provisioned for the bot, and at which level:
     /// the conjuring pass runs once per (seat, spec, level) - re-running it every
     /// 5 s scan would re-walk the item store and the bags for nothing. A bot with
     /// nothing to conjure carries the empty value, so a piece it *loses* later is
-    /// conjured again at the same level (roadmap item 135).
+    /// conjured again at the same level.
     struct RoleSetState
     {
         uint8 Role = 0;
@@ -152,10 +152,10 @@ struct BotGearState
     /// The scan throttle.
     uint32 NextScanMs = 0;
     RoleSetState RoleSet;
-    /// Item 1123: the conjuring pass is waiting for `GearChangeBlocker` to clear, so the
+    /// The conjuring pass is waiting for `GearChangeBlocker` to clear, so the
     /// `Items.gear.role_set_deferred` row is written once per wait, not once per scan.
     bool RoleSetDeferred = false;
-    /// Item 518 Part E: the (item entry, spec) a wrong-main-stat line was logged for, so the gear pass logs it once.
+    /// The (guid, spec) pairs a wrong-main-stat line was logged for, so the gear pass logs it once.
     std::set<std::pair<uint32, uint32>> StatMismatchLogged;
 
     /// Forget everything (what `BotGearMgr::StopBot` did to the per-bot maps).
@@ -194,14 +194,13 @@ public:
     uint32 TryEquipUpgrades(Player* bot, uint32 specId = 0);
 
     /// Whether the sell path must keep \a item because another role the bot's
-    /// class can be assigned by the finder would wear it (roadmap item 95, the
-    /// keep side of the fix): a Fury warrior's ruleset has no SHIELD row, so the
-    /// advisor used to call a shield "not usable by this class/spec" and patch
-    /// 0062 sold exactly the gear the tank seat needs. The answer is bounded by
+    /// class can be assigned by the finder would wear it (the keep side): a Fury warrior's ruleset has no SHIELD row, so the
+    /// advisor calls a shield "not usable by this class/spec" and the
+    /// sell path would sell exactly the gear the tank seat needs. The answer is bounded by
     /// the class's own role specs (`GetRoleSpec` -> at most tank/heal/dps), never
     /// by "anything the class could ever wear".
     ///
-    /// Retention is per role, not per spec (roadmap item 135): a class's several
+    /// Retention is per role, not per spec: a class's several
     /// same-role specializations (a mage's three damage specs) contribute one set
     /// between them, while every *different* role does - a Fury warrior keeps a
     /// one-hander and a shield for the Protection seat alongside its
@@ -209,13 +208,13 @@ public:
     /// not equip at all.
     BotRoleGearKeep KeepForRole(Item* item, Player* bot) const;
 
-    /// Item 518 Part C: whether the sell path must keep the weapon / off hand
+    /// Whether the sell path must keep the weapon / off hand
     /// \a item for \a specId, the specialization a seated bot goes back to: it is
     /// an upgrade or future upgrade under that spec, or the best piece the bot
     /// carries for its slot under that spec (the one it wielded before the seat).
     bool KeepsForSpec(Item* item, Player* bot, uint32 specId) const;
 
-    /// Give \a bot the gear its \a lfgRole set needs (roadmap item 95, the
+    /// Give \a bot the gear its \a lfgRole set needs (the
     /// provision side): resolve the role to a spec, pick the best scored piece
     /// per slot out of the item store with the compiled role spec's own weights
     /// (`ScoreItem`), put them in the bags and hand the swap to
@@ -232,12 +231,12 @@ public:
     /// The weapon slots \a bot's \a specId has to fill and cannot: the main hand
     /// when the ruleset carries any weapon type and the hand is empty or holds a
     /// type the spec cannot use, and the off hand *only* for a spec whose ruleset
-    /// carries a SHIELD (roadmap item 135). A dual-wield or Titan's-Grip off hand
+    /// carries a SHIELD. A dual-wield or Titan's-Grip off hand
     /// is a choice, never a requirement, so a Fury warrior holding its
     /// two-hander reports nothing. Empty = the bot is armed for its spec.
     std::vector<uint8> MissingWeaponSlots(Player* bot, uint32 specId) const;
 
-    /// Item 518 Part E: whether \a item, equipped in \a slot, carries a single main
+    /// Whether \a item, equipped in \a slot, carries a single main
     /// stat (strength, agility or intellect) that is not \a specId's, so the slot
     /// counts as missing. A hybrid main-stat item and one with no main stat are
     /// not. Logs one line per (bot, item, spec).
@@ -247,7 +246,7 @@ public:
     /// and level-ups as well as fresh loot).
     void UpdateBot(Player* bot, uint32 diff);
 
-    /// Item 1123: why \a bot cannot change its gear right now ("combat", "stunned", "charmed",
+    /// Why \a bot cannot change its gear right now ("combat", "stunned", "charmed",
     /// "casting", "channeling"), or nullptr when it can. These are the states in which
     /// `Player::CanEquipItem` refuses armour (combat) or every piece (a cast, a stun, a charm), so a
     /// role-set pass run in one of them conjures a set the swap cannot put on.
@@ -255,11 +254,11 @@ public:
 
     /// Drop per-bot state (called from BotMgr::LogoutBot): resets the bot's `BotGearState` when it is still in the world.
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid - none since item 1216 (the per-bot state lives
+    /// How many teardown-tagged members still hold \a guid - none (the per-bot state lives
     /// on the `BotAI`); \a kept receives the kept-tagged ones (none).
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
-    /// Item 1216: \a bot's gear state on its `BotAI`, or null when it has none.
+    /// \a bot's gear state on its `BotAI`, or null when it has none.
     static BotGearState* FindState(Player const* bot);
     /// `FindState`, or a per-thread scratch state reset on every call when there is none, so a caller without a
     /// `BotAI` gets the answers of a bot that has just logged in.
@@ -269,11 +268,11 @@ public:
     /// a pair of one-handers (`PlanHands`).
     bool UsesHandPairing(Player* bot, uint32 specId) const;
 
-    /// Item 994: the best two-hander against the best one-hand pair among the worn weapons and the bag
+    /// The best two-hander against the best one-hand pair among the worn weapons and the bag
     /// items of quality >= \a minQuality that pass `Evaluate`'s gates. Plain score sum, no hand weighting;
     /// a tie keeps the worn style. `Applies` is false for a spec that does not pair.
     /// \a extra is an item the bot does not carry yet (the role-set probe, a quest reward) weighed as if it
-    /// were in the bags, so a generated one-hander is planned against the worn two-hander (item 1123).
+    /// were in the bags, so a generated one-hander is planned against the worn two-hander.
     BotHandsPlan PlanHands(Player* bot, uint32 specId, uint8 minQuality, Item* extra = nullptr) const;
 
     /// The `.bots gear` "hands plan:" line, "" when the spec does not pair.
@@ -292,7 +291,7 @@ public:
     /// The reward choice of \a quest to send, and the rule that took it - Zygor's
     /// `QuestItem:GetQuestRewardIndex` applied by the bot instead of a human:
     /// the **upgrade** with the biggest score change first (also a
-    /// `BotGearVerdict::FutureUpgrade`, patch 0062's rule - the bot will wear it),
+    /// `BotGearVerdict::FutureUpgrade` - the bot will wear it),
     /// else the choice worth the most **money** at a vendor
     /// (`Item::GetSellPrice(bot, true) * RewardChoiceItemCount`, the same number
     /// `BotLootMgr::SellSurplus` credits), else the first item choice. A
@@ -338,9 +337,9 @@ private:
         float score, float replacedScore, bool& replacedOut);
 
     /// The shared provisioning body: the set for \a specId. \a slots empty
-    /// conjures the whole set (a seat, roadmap item 95); otherwise only picks
+    /// conjures the whole set (a seat); otherwise only picks
     /// whose *equip* candidates include one of \a slots (a spec that cannot fill
-    /// a weapon slot, roadmap item 135). \a lfgRole is the seat for the log line,
+    /// a weapon slot). \a lfgRole is the seat for the log line,
     /// 0 when the bot's own spec is the reason.
     uint32 ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots);
 
@@ -356,7 +355,7 @@ private:
     std::map<std::string, BotGearItemType> _itemTypes;
     /// (class << 16 | subclass) -> item type key.
     std::map<uint32, std::string> _typeKeyByClassSubclass;
-    // Item 1216: the per-bot scan throttle, role set, deferral flag and stat-mismatch log moved to `BotGearState`.
+    // The per-bot scan throttle, role set, deferral flag and stat-mismatch log moved to `BotGearState`.
     bool _loaded = false;
 };
 

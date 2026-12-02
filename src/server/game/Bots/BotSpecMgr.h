@@ -30,7 +30,7 @@
 class Player;
 enum class ChrSpecializationRole : int8;
 
-/// Roadmap item 1216: one bot's spec-policy bookkeeping, formerly `BotSpecMgr::_nextCheckMs`. Owned by the bot's
+/// One bot's spec-policy bookkeeping, formerly `BotSpecMgr::_nextCheckMs`. Owned by the bot's
 /// `BotAI` (`BotAI::SpecState`, reached through `BotSpecMgr::StateFor`) and touched only by the map-update thread that
 /// ticks the bot, so it needs no lock. It dies with the `BotAI` (logout), and `BotSpecMgr::StopBot` resets it for a bot
 /// stopped while still in the world.
@@ -93,11 +93,11 @@ public:
     /// spec bookkeeping is *not* dropped: the bot stays a roster bot whose
     /// persisted specialization is what the counts describe.
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid (`_choicePicks`; the decision cadence is on the
-    /// `BotAI` since item 1216); \a kept receives the kept-tagged ones (`_bots`). Under `_lock`.
+    /// How many teardown-tagged members still hold \a guid (`_choicePicks`; the decision cadence is on the
+    /// `BotAI` ); \a kept receives the kept-tagged ones (`_bots`). Under `_lock`.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
-    /// Item 1216: \a bot's spec state on its `BotAI`, or null when it has none.
+    /// \a bot's spec state on its `BotAI`, or null when it has none.
     static BotSpecState* FindState(Player const* bot);
     /// `FindState`, or a per-thread scratch state reset on every call when there is none, so a caller without a
     /// `BotAI` gets the answers of a bot that has just logged in.

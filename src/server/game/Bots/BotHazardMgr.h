@@ -33,7 +33,7 @@ class Unit;
 class WorldObject;
 
 /// The bot framework's *ground*, *area trigger* and *frontal* hazard detector
-/// (roadmap items 139 and 144).
+///.
 ///
 /// One detector, two consumers: the quest controller
 /// (`BotQuestMgr::AvoidHazards`, which owns the walking) and the in-instance
@@ -192,7 +192,7 @@ namespace BotHazard
     /// radius, so staying inside the radius but outside the arc is safe).
     bool GetEscapePoint(Player* bot, Hazard const& hazard, float margin, float buffer, float& x, float& y);
 
-    // ---- Combat layer thresholds (roadmap item 770) -------------------------------------------
+    // ---- Combat layer thresholds -------------------------------------------
     // A ground hazard counts for the combat layer while the bot is within radius + COMBAT_TRIGGER_MARGIN;
     // a spot the bot is sent to must be outside radius + COMBAT_SPOT_CLEARANCE, so a chosen spot never
     // re-triggers the next tick. The quest layer keeps MARGIN / BUFFER.
@@ -291,11 +291,11 @@ namespace BotHazard
     /// the victim (within HoldLimit of it).
     bool IsEscapeSpotSafe(EscapeQuery const& query, float x, float y);
 
-    /// Item 1266: how deep a spot stands inside the query's shapes (0 outside all): the count of shapes it is inside
+    /// How deep a spot stands inside the query's shapes (0 outside all): the count of shapes it is inside
     /// (with the clearance) times 1000 plus the summed depth in yards. The arena and the victim hold are not scored.
     float ScoreSpotDepth(EscapeQuery const& query, float x, float y);
 
-    /// Item 1266: a boss encounter's hazard escape when no spot is fully safe - the candidate spots (the
+    /// A boss encounter's hazard escape when no spot is fully safe - the candidate spots (the
     /// `ChooseEscapeSpot` rings, plus rings round the bot) inside the arena and the victim hold whose depth
     /// (`ScoreSpotDepth`) is below \a currentScore less LEAST_BAD_GAIN, least deep first, then shortest travel.
     std::vector<EscapeSpot> ChooseLeastBadSpots(EscapeQuery const& query, float currentScore, uint32& candidates,
@@ -373,7 +373,7 @@ namespace BotHazard
         bool HasAway = false;
         float AwayX = 0.0f;
         float AwayY = 0.0f;
-        // Item 1266: the earlier drops' centroid (their reach is a shape): a spot near it ranks first, so the dropped
+        // The earlier drops' centroid (their reach is a shape): a spot near it ranks first, so the dropped
         // creatures stay on one side of the room.
         bool HasSide = false;
         float SideX = 0.0f;
@@ -471,7 +471,7 @@ namespace BotHazard
         uint32 Covers = 1;              // the runners the spot stops (the cover pass)
     };
 
-    /// Item 1266: where the blockers wait for the charges, close to the target the paths converge on: each wait spot is
+    /// Where the blockers wait for the charges, close to the target the paths converge on: each wait spot is
     /// at a bearing (from the target) that covers the most still creatures (\a field) a blocker there reaches across
     /// the path of, `WaitYd` from the target, outside every \a keepOut shape (the still creatures' reach) and inside the
     /// blocker's arena. One spot per blocker, the blockers matched to the spots nearest first. The assignment's
@@ -492,7 +492,7 @@ namespace BotHazard
     /// get the remaining blockers, least late first (Late).
     std::vector<ChargeAssignment> PlanChargeBlocks(std::vector<ChargeRunner> const& runners, std::vector<ChargeBlocker> const& blockers);
 
-    /// Shared per-party scan counters (roadmap item 770): scans run vs reused.
+    /// Shared per-party scan counters: scans run vs reused.
     struct ScanStats
     {
         uint64 Run = 0;
@@ -508,7 +508,7 @@ namespace BotHazard
     /// here. Pointers in the result are valid for the tick only.
     std::vector<Hazard> CollectShared(Player* bot, float searchRange);
 
-    // ---- Harmful liquid (roadmap item 1324) ---------------------------------------------------------------
+    // ---- Harmful liquid ---------------------------------------------------------------
     // A magma or slime liquid hurts a unit standing in it: the LiquidType's SpellID is cast on the unit by the core
     // (Unit::UpdateLiquidStatusOnPositionChange; Waking Shores Lava 372339, 8% max health a second), or, with no
     // SpellID, magma deals the environmental lava tick. None of the scans above sees it: the bot is its own source.

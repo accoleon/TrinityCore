@@ -42,7 +42,7 @@
 #include <vector>
 
 ////////////////// PathGenerator //////////////////
-// Item 1324: the cost multiple a bot's search pays for a NAV_BOT_LIQUID_HAZARD poly when it may cross one.
+// The cost multiple a bot's search pays for a NAV_BOT_LIQUID_HAZARD poly when it may cross one.
 static constexpr float LIQUID_HAZARD_COST = 25.0f;
 
 PathGenerator::PathGenerator(WorldObject const* owner) :
@@ -79,7 +79,7 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
 
     TC_METRIC_DETAILED_EVENT("mmap_events", "CalculatePath", "");
 
-    // Item 1200: the previous search's cut row that no launch took is a probe.
+    // The previous search's cut row that no launch took is a probe.
     _pendingCut.Write(false);
 
     G3D::Vector3 dest(destX, destY, destZ);
@@ -117,7 +117,7 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     _shortcutCause = "none";
     UpdateFilter();
 
-    // Item 1160: the search pays for crossing a closed door of the mover's own map (PathDoorFilter).
+    // The search pays for crossing a closed door of the mover's own map (PathDoorFilter).
     Map const* const map = _source->IsInWorld() ? _source->GetMap() : nullptr;
     _filter.SetDoors(map && map->HasDoors() && map->Instanceable() ? map : nullptr, &_source->GetPhaseShift());
     _doorAround = DoorAround();
@@ -127,7 +127,7 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
         _plainDoor = nullptr;
         if (_filter.HasDoors())
         {
-            // Item 1181: the door-cost search's time (BotPerf path_door_search; acted = it met a closed door).
+            // The door-cost search's time (BotPerf path_door_search; acted = it met a closed door).
             {
                 BotPerf::Scope const doorSearchScope(BotPerf::Id::PathDoorSearch);
                 BuildPolyPath(start, dest);
@@ -140,7 +140,7 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
         RetryAcrossLiquid(start, dest);
     };
     build();
-    // Item 1202: a corridor kept from the previous search (BuildPolyPath's prefix reuse: the mover's poly is on it) was
+    // A corridor kept from the previous search (BuildPolyPath's prefix reuse: the mover's poly is on it) was
     // never searched with the door cost toward this end, and a door it crosses (into a cell the previous end lay in)
     // cuts this path at the mover's feet, and every later search keeps the same prefix: the corridor is searched anew.
     if (_corridorReused && _filter.HasDoors() && PathCrossesClosedDoor())
@@ -154,7 +154,7 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
 
     // The search met a closed door and its path does not cross one. Whether it went around a door is the plain search's
     // answer (no door cost): one more search, only for a path a bot row may be written about - a bot's own, or a creature's
-    // whose victim is a bot. Item 1181: when BuildPolyPath already ran that plain search (PlainResearch), its answer is
+    // whose victim is a bot. When BuildPolyPath already ran that plain search (PlainResearch), its answer is
     // kept (_plainDoor: the door its corridor crosses when it did not reach; none when its corridor became the path) and
     // the search is not run again.
     if (_filter.GetDoorMet() && !_doorCut.Cut && !(_type & PATHFIND_NOPATH))
@@ -187,7 +187,7 @@ GameObject const* PathGenerator::PlainPathDoor() const
     dtPolyRef polys[MAX_PATH_LENGTH];
     int polyCount = 0;
     {
-        // Item 1181: the plain re-search's time (BotPerf path_door_plain; acted = it reached the end polygon).
+        // The plain re-search's time (BotPerf path_door_plain; acted = it reached the end polygon).
         BotPerf::Scope const plainScope(BotPerf::Id::PathDoorPlain);
         if (dtStatusFailed(_navMeshQuery->findPath(_diag.StartPoly, _diag.EndPoly, startPoint, endPoint, &plain, polys, &polyCount, MAX_PATH_LENGTH))
             || polyCount < 1)
@@ -271,7 +271,7 @@ float PathDoorFilter::getCost(float const* pa, float const* pb,
         return cost;
     // Detour's (y, z, x) order to world (x, y, z). A search step runs between portal midpoints, and a door standing on a
     // portal is met only at a step's end or start, where a ray misses it: the rays run DOOR_STEP_REACH_YD longer at both
-    // ends. Item 1202: a step pays only when it passes the door leaf's middle itself, so a crossing the search makes in
+    // ends. A step pays only when it passes the door leaf's middle itself, so a crossing the search makes in
     // several steps (into the doorway, through the leaf, out) pays once, and a step the reach alone brings to a leaf
     // (a doorway beside the corridor) pays nothing.
     static constexpr float DOOR_STEP_REACH_YD = 0.5f;
@@ -582,7 +582,7 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
 
     dtPolyRef startPoly = GetPolyByLocation(startPoint, &distToStartPoly);
     dtPolyRef endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
-    // Item 1324: a bot's end (or start) with no poly left once the shallow-liquid polys are excluded (a target standing
+    // A bot's end (or start) with no poly left once the shallow-liquid polys are excluded (a target standing
     // in a lava pool) is searched with them, so the flag never turns a reachable target into no path.
     // An end in the liquid first takes the nearest dry poly within LIQUID_END_REACH_YD (the path stops at the pool's edge,
     // inside a talk or a melee reach of a target standing in it).
@@ -843,7 +843,7 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
                             _pathPolyRefs + prefixPolyLength - 1,    // [out] path
                             (int*)&suffixPolyLength,
                             MAX_PATH_LENGTH - prefixPolyLength);   // max number of polygons in output path
-            // Item 1181: a partial door-cost suffix that met a closed door is searched again without the door cost; a door-cost
+            // A partial door-cost suffix that met a closed door is searched again without the door cost; a door-cost
             // search that ran out of nodes is counted (BotPerf path_door_out_of_nodes; acted = the plain corridor replaced it).
             bool const outOfNodes = _filter.HasDoors() && (dtResult & DT_OUT_OF_NODES);
             bool const replaced = NeedsPlainResearch(dtResult, suffixPolyLength)
@@ -958,7 +958,7 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
                             _pathPolyRefs,     // [out] path
                             (int*)&_polyLength,
                             MAX_PATH_LENGTH);   // max number of polygons in output path
-            // Item 1181: a partial door-cost corridor that met a closed door is searched again without the door cost; a door-cost
+            // A partial door-cost corridor that met a closed door is searched again without the door cost; a door-cost
             // search that ran out of nodes is counted (BotPerf path_door_out_of_nodes; acted = the plain corridor replaced it).
             bool const outOfNodes = _filter.HasDoors() && (dtResult & DT_OUT_OF_NODES);
             bool const replaced = NeedsPlainResearch(dtResult, _polyLength)
@@ -998,8 +998,7 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
 // off-mesh entry, or where the shortened endpoint lands on its predecessor); a sub-0.1y INTERIOR
 // segment makes MoveSplineInitArgs::_checkPathLengths() reject the ENTIRE spline, so
 // MoveSplineInit::Launch() silently returns 0 and the unit never moves -- the root cause of units
-// (bots, creatures and vehicles) left motionless on the path they were handed (roadmap item 57;
-// patches 0032 and 0072 work around the symptom). The endpoints are always preserved, so the true
+// (bots, creatures and vehicles) left motionless on the path they were handed. The endpoints are always preserved, so the true
 // start and destination are never dropped, and a 2-point path is never collapsed
 // (_checkPathLengths only inspects paths with more than two points).
 void PathGenerator::RemoveNearCoincidentPathPoints()
@@ -1036,13 +1035,13 @@ void PathGenerator::RemoveNearCoincidentPathPoints()
 // show both halves of the same walk (52.7 yd of a ~70 yd corridor closed, then a long stall at the
 // corner). A truncated path is worth keeping only when it genuinely closed the distance to the
 // destination: that one is a partial walk the caller follows and re-paths from, while a truncated
-// path that closed nothing is the loop FindSmoothPath's own comment warns about (roadmap item 246).
+// path that closed nothing is the loop FindSmoothPath's own comment warns about.
 bool PathGenerator::TruncatedPathClosesDistance(float const* pathPoints, uint32 pointCount, float const* startPoint, float const* endPoint) const
 {
     if (pointCount < 2)
         return false;
 
-    // Horizontal distance only (roadmap item 1234). Detour's axis order is (y, z, x): index 1 is the height, and the
+    // Horizontal distance only. Detour's axis order is (y, z, x): index 1 is the height, and the
     // smoother writes its points at the polygon's height plus 0.5, so a stall on the start point (moveAlongSurface does
     // not move, every point lands on the start) still read as progress when that height lay nearer the end's z than the
     // start's - Den of Nalorakk, from (4234.12,-5565.93,63.80) to (4239.54,-5577.86,66.54): 74 points on the start,
@@ -1108,8 +1107,8 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
     {
         // First point is start position, append end position
         dtVcopy(&pathPoints[1 * VERTEX_SIZE], endPoint);
-        // Item 1261: an INCOMPLETE one-polygon corridor ends on that polygon (FindSmoothPath's clamp), not at the raw end,
-        // when the raw end lies more than NAVMESH_KEEP_DROP_YD under it. Item 1271: a shallower drop keeps the raw end - a
+        // An INCOMPLETE one-polygon corridor ends on that polygon (FindSmoothPath's clamp), not at the raw end,
+        // when the raw end lies more than NAVMESH_KEEP_DROP_YD under it. A shallower drop keeps the raw end - a
         // ledge over a floor its navmesh does not connect to (Shadowfang Keep, 6 yd) is walked off, not stood on.
         if (_type & PATHFIND_INCOMPLETE)
         {
@@ -1123,15 +1122,12 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
     // A point path that ran to its budget is *truncated*, not broken. FindSmoothPath cannot say
     // "partial" - it returns DT_FAILURE once it has produced exactly `_pointPathLimit` points (its
     // own comment on that return is "this is most likely a loop") - so the points it did produce
-    // are a real walk the caller can follow. This arm used to be tested *after* the failure arm,
-    // which meant every capped smooth path was reported PATHFIND_NOPATH and its points were thrown
-    // away for BuildShortcut()'s two-point straight line through the instance's geometry. The
-    // Stockade's pack probes from the run's entrance (a WMO corridor whose geometry stalls the
-    // walker at a corner) built exactly those capped walks and turned every one of them into a
-    // "the pathfinder finds no walk" pass-over - 2991 discards / 659 pass-overs in one window
-    // (roadmap item 246). The budget itself must not be raised: PathGenerator.h records that a
-    // 256-point probe froze the world thread for longer than the FreezeDetector allows (roadmap
-    // item 57). Keep the truncated path instead - `PATHFIND_SHORT` is accepted by every movement
+    // are a real walk the caller can follow. This arm is tested *before* the failure arm:
+    // otherwise every capped smooth path is reported PATHFIND_NOPATH and its points are thrown
+    // away for BuildShortcut()'s two-point straight line through the instance's geometry (a
+    // WMO corridor whose geometry stalls the walker at a corner, as in the Stockade, builds
+    // exactly such capped walks). The budget itself must not be raised: PathGenerator.h records that a
+    // 256-point probe froze the world thread for longer than the FreezeDetector allows. Keep the truncated path instead - `PATHFIND_SHORT` is accepted by every movement
     // generator that rejects `PATHFIND_NOPATH`, so the unit walks what it got and re-paths from
     // where it ends, which is what that header comment prescribes for a long path.
     else if (pointCount >= 2 && pointCount >= _pointPathLimit && TruncatedPathClosesDistance(pathPoints, pointCount, startPoint, endPoint))
@@ -1139,7 +1135,7 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
         TC_LOG_DEBUG("maps.mmaps", "++ PathGenerator::BuildPointPath FAILED! path sized {} returned, lower than limit set to {}", pointCount, _pointPathLimit);
         _type = PathType(_type | PATHFIND_SHORT);
     }
-    // The smoother stalled on a corridor that does reach the end (item 942, Greymane Manor's ground floor, map 654
+    // The smoother stalled on a corridor that does reach the end (Greymane Manor's ground floor, map 654
     // terrain 638): moveAlongSurface steps onto a polygon that overlaps the corridor's floor in 2D (a stair rising
     // over the room), FixupCorridor prepends it, and every later step lands on the same spot 3 yd above the floor
     // until the point budget is spent - 74 points, the last one as far from the end as the start. The corridor
@@ -1196,7 +1192,7 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
     // with more than two points, so the dedupe covers the complete path and the INCOMPLETE
     // (partial-corridor) one alike, and it sits after the forced-destination override above so
     // that override cannot reintroduce a sub-0.1y tail either. The endpoint itself is never
-    // dropped, so the walked destination is unchanged (roadmap item 57).
+    // dropped, so the walked destination is unchanged.
     RemoveNearCoincidentPathPoints();
     pointCount = uint32(_pathPoints.size());
 
@@ -1220,7 +1216,7 @@ bool PathGenerator::RecoverGroundSurface(WorldObject const* source, float x, flo
 void PathGenerator::NormalizePath(bool navmeshPoints)
 {
     Unit const* unit = _source->ToUnit();
-    // Item 1261: a ground unit on a navmesh point - not one that flies, swims or rides a transport (RecoverGroundSurface).
+    // A ground unit on a navmesh point - not one that flies, swims or rides a transport (RecoverGroundSurface).
     bool const ground = navmeshPoints && unit && !unit->CanFly() && !unit->IsFlying() && !unit->IsInWater() && !_source->GetTransport();
     for (uint32 i = 0; i < _pathPoints.size(); ++i)
     {
@@ -1284,13 +1280,13 @@ void PathGenerator::CreateFilter()
         // perfect support not possible, just stay 'safe'
         includeFlags |= (NAV_GROUND | NAV_WATER | NAV_MAGMA_SLIME);
 
-        // Item 922: a bot has no player to steer it round a lava pool, so its paths never cross magma or slime
+        // A bot has no player to steer it round a lava pool, so its paths never cross magma or slime
         // (UpdateFilter re-adds the start tile's terrain when the bot is already standing in it, so it can path out).
         if (Player const* player = _source->ToPlayer())
             if (player->GetSession() && player->GetSession()->IsBotSession())
             {
                 includeFlags &= ~uint16(NAV_MAGMA_SLIME);
-                // Item 1324: nor the ground polys that stand in shallow magma/slime (flagged at tile load); UpdateFilter
+                // Nor the ground polys that stand in shallow magma/slime (flagged at tile load); UpdateFilter
                 // re-allows them when the bot stands on one, BuildPolyPath when no other poly is under an end.
                 excludeFlags |= NAV_BOT_LIQUID_HAZARD;
             }
@@ -1321,13 +1317,13 @@ void PathGenerator::UpdateFilter()
             _filter.setIncludeFlags(includedFlags);
         }
 
-        // Item 922: a bot standing in magma/slime (a corpse run, a knock-back) can path out of it: the start tile's
+        // A bot standing in magma/slime (a corpse run, a knock-back) can path out of it: the start tile's
         // terrain is allowed even when the unit is not counted as in water (a lava surface is no swim).
         if (Player const* player = _source->ToPlayer())
             if (player->GetSession() && player->GetSession()->IsBotSession())
             {
                 _filter.setIncludeFlags(_filter.getIncludeFlags() | GetNavTerrain(_startPosition.x, _startPosition.y, _startPosition.z));
-                // Item 1324: a bot standing on a poly flagged NAV_BOT_LIQUID_HAZARD paths out over such polys (set again
+                // A bot standing on a poly flagged NAV_BOT_LIQUID_HAZARD paths out over such polys (set again
                 // each search: the previous search's start or BuildPolyPath's fallback may have cleared it).
                 _filter.setExcludeFlags(_filter.getExcludeFlags() | NAV_BOT_LIQUID_HAZARD);
                 _filter.SetLiquidCost(1.0f);
@@ -1346,7 +1342,7 @@ void PathGenerator::UpdateFilter()
 
 void PathGenerator::RetryAcrossLiquid(G3D::Vector3 const& start, G3D::Vector3 const& dest)
 {
-    // Item 1324: a bot's corridor that stopped short of its end poly with the shallow-liquid polys excluded (the end is
+    // A bot's corridor that stopped short of its end poly with the shallow-liquid polys excluded (the end is
     // only reached through the liquid: a quest giver on a ledge a lava strip rings) is searched again with them at
     // LIQUID_HAZARD_COST, so the flag never closes a route - it only makes the bot cross as little liquid as it can.
     // A corridor cut by the poly budget (MAX_PATH_LENGTH) is not a closed route and is kept.
@@ -1521,9 +1517,9 @@ dtStatus PathGenerator::FindSmoothPath(float const* startPos, float const* endPo
         // Case where the path is on the same poly
         dtVcopy(iterPos, startPos);
         dtVcopy(targetPos, endPos);
-        // Item 1261: a one-polygon INCOMPLETE corridor does not hold the end; walk to the polygon's point nearest it, as the
+        // A one-polygon INCOMPLETE corridor does not hold the end; walk to the polygon's point nearest it, as the
         // multi-polygon case walks to its last polygon's boundary, never to the raw end (a chase spot 30 yd under a walkway).
-        // Item 1271: only when the raw end lies more than NAVMESH_KEEP_DROP_YD under that point. A shallower drop keeps the
+        // Only when the raw end lies more than NAVMESH_KEEP_DROP_YD under that point. A shallower drop keeps the
         // raw end: the Shadowfang Keep ledge 6 yd over the Dark Creeper pack is its own navmesh island, and a path that
         // ends on the ledge leaves the bot standing there out of reach and out of line of sight of the pack.
         if (_type & PATHFIND_INCOMPLETE)
@@ -1657,7 +1653,7 @@ bool PathGenerator::StraightPathAlongCorridor(float const* startPoint, float con
 
 void PathGenerator::AddCorridorHeightPoints(float* pathPoints, uint32& pointCount) const
 {
-    // Item 1160: findStraightPath keeps only the corners where the corridor turns in 2D, each at its own height, so a
+    // FindStraightPath keeps only the corners where the corridor turns in 2D, each at its own height, so a
     // corner-to-corner line runs straight through a stair or a ramp whose floor rises unevenly between them (Shadowfang
     // Keep's stair up to Lord Walden: a 27 yd line 2.8 yd under the treads, which the bots' walk check refuses every time).
     // Where the corridor's floor (the polygons' height) lies more than CORRIDOR_HEIGHT_DEVIATION_YD off a line, the point
@@ -1777,7 +1773,7 @@ std::string PathGenerator::PolyRefLabel(dtPolyRef ref) const
     dtPoly const* poly = nullptr;
     if (dtStatusFailed(_navMesh->getTileAndPolyByRef(ref, &tile, &poly)) || !tile || !tile->header)
         return Trinity::StringFormat("{:x}?", uint64(ref));
-    // Item 1160: the polygon's flags (NAV_GROUND, NAV_GROUND_STEEP, ...) and area, against the filter's include flags.
+    // The polygon's flags (NAV_GROUND, NAV_GROUND_STEEP, ...) and area, against the filter's include flags.
     return Trinity::StringFormat("{},{}#{}{}:f{:x}a{}", tile->header->x, tile->header->y, uint32(poly - tile->polys),
         poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION ? "o" : "", uint32(poly->flags), uint32(poly->getArea()));
 }
@@ -1816,7 +1812,7 @@ uint64 PathGenerator::PolyOf(G3D::Vector3 const& point) const
     return 0;
 }
 
-// Item 1195: the polygons connected to the point's own (the filter's flags; off-mesh links followed), the same
+// The polygons connected to the point's own (the filter's flags; off-mesh links followed), the same
 // completeness test as SearchLongPath's UnloadedEdges: a visited polygon edge toward a tile the navmesh does not hold
 // means the flood has not seen the whole island.
 PathGenerator::IslandFlood PathGenerator::FloodIsland(G3D::Vector3 const& start, uint32 maxPolys) const
@@ -1894,7 +1890,7 @@ PathGenerator::IslandFlood PathGenerator::FloodIsland(G3D::Vector3 const& start,
 PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& start, G3D::Vector3 const& end, uint32 maxNodes, uint32 maxPolys,
     std::string* describe, uint32 corners, Movement::PointsArray* path) const
 {
-    // Item 1285: the wider search's cost - calls and the slowest call per minute, one Server.log line per minute.
+    // The wider search's cost - calls and the slowest call per minute, one Server.log line per minute.
     struct SearchCost
     {
         std::chrono::steady_clock::time_point Start = std::chrono::steady_clock::now();
@@ -1936,7 +1932,7 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
         return failed("query_init_failed", "query_init_failed");
     float const startPoint[VERTEX_SIZE] = { start.y, start.z, start.x };
     float const endPoint[VERTEX_SIZE] = { end.y, end.z, end.x };
-    // Item 1160: the wider search pays for a closed door's crossing as CalculatePath's does.
+    // The wider search pays for a closed door's crossing as CalculatePath's does.
     PathDoorFilter filter = _filter;
     if (_probeAnyFlags)
     {
@@ -2080,7 +2076,7 @@ PathGenerator::LongPathResult PathGenerator::SearchLongPath(G3D::Vector3 const& 
         int nCross = 0;
         query.findStraightPath(sc, target, polys.data(), nPolys, cross.data(), nullptr, crossPolys.data(), &nCross, maxStraight,
             DT_STRAIGHTPATH_ALL_CROSSINGS);
-        // Item 1304: a crossing vertex's height is Detour's lerp between the portal's two coarse polygon vertices
+        // A crossing vertex's height is Detour's lerp between the portal's two coarse polygon vertices
         // (appendPortals), which sags under the surface on a long portal edge whose far vertex lies lower: Den of Nalorakk's
         // bridge deck at (4237.63, -5546.67), crossing at 59.18 under the detail surface at 61.99 (deck collision 61.60). It
         // takes the detail surface of the polygon it enters (closestPointOnPoly: the detail mesh, its edges on the boundary)
@@ -2228,7 +2224,7 @@ void PathGenerator::ShortenPathUntilDist(G3D::Vector3 const& target, float dist)
     // [i-1] sits right at the `dist` boundary (the move amount is then ~= the whole last
     // segment). A sub-0.1y final segment makes MoveSplineInitArgs::_checkPathLengths() reject the
     // WHOLE spline, so the unit never moves -- the root cause of units stuck mid-chase and
-    // during an approach (roadmap item 57, the reason patches 0032 and 0072 exist). Drop the
+    // during an approach. Drop the
     // collapsed endpoint and keep its predecessor as the path end (still >= 2 points; a 2-point
     // path is never affected, _checkPathLengths only inspects longer ones).
     if (i >= 2 && (_pathPoints[i] - _pathPoints[i - 1]).squaredLength() < 0.01f)

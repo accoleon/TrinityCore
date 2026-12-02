@@ -786,7 +786,7 @@ class TC_GAME_API Spell
             int32 CompletedStages = 0;
             bool IsReleasedByClient = false;
             bool IsReleased = false;
-            uint8 WantedRank = 0;   // item 516: bot release rank, 0 = hold to the end (max rank)
+            uint8 WantedRank = 0;   // Bot release rank, 0 = hold to the end (max rank)
         };
         std::unique_ptr<EmpowerData> m_empower;
 

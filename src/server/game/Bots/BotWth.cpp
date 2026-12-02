@@ -32,7 +32,7 @@ namespace
     std::map<std::pair<uint64, uint32>, std::chrono::steady_clock::time_point> _issued;
     std::set<std::pair<uint64, uint32>> _warnedUnissued;
     // (guid, id) -> completion time: the client's secure carrier is loaded in two Lua states, so each
-    // reply arrives twice; a repeat of a just-completed id is dropped silently (item 560)
+    // reply arrives twice; a repeat of a just-completed id is dropped silently
     std::map<std::pair<uint64, uint32>, std::chrono::steady_clock::time_point> _completed;
     constexpr std::chrono::seconds COMPLETED_TTL{30};
 

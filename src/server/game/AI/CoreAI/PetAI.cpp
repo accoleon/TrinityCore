@@ -105,7 +105,7 @@ void PetAI::UpdateAI(uint32 diff)
             HandleReturnMovement();
     }
 
-    // Item 1233: a bot's pet in a dungeon run does not cast an area spell that reaches a creature not fighting the
+    // A bot's pet in a dungeon run does not cast an area spell that reaches a creature not fighting the
     // party (`BotDungeonMgr::PetAreaAllowed`): a channel of one already going (the Voidwalker's Consuming Shadows, the
     // Felguard's Felstorm) is stopped, tested every 500 ms. Only this tick's cast is affected; the autocast state stays.
     bool const botPet = owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
@@ -145,7 +145,7 @@ void PetAI::UpdateAI(uint32 diff)
             if (!me->GetSpellHistory()->IsReady(spellInfo))
                 continue;
 
-            // Item 1233: a bot's pet's area autocast that would reach a creature not fighting the party is skipped for
+            // A bot's pet's area autocast that would reach a creature not fighting the party is skipped for
             // this tick (re-tested after 500 ms); the autocast stays on.
             if (botPet)
             {

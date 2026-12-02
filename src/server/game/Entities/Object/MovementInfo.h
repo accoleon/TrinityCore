@@ -233,7 +233,7 @@ enum class MovementForceType : uint8
 {
     SingleDirectional   = 0, // always in a single direction
     Gravity             = 1, // pushes/pulls away from a single point
-    Impulse             = 3  // item 454: a one-shot client-applied impulse (SMSG_MOVE_ADD_IMPULSE, skyriding);
+    Impulse             = 3  // a one-shot client-applied impulse (SMSG_MOVE_ADD_IMPULSE, skyriding);
                              // the type the client echoes in CMSG_MOVE_ADD_IMPULSE_ACK's MovementForce
 };
 

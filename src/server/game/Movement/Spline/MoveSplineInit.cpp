@@ -160,7 +160,7 @@ namespace Movement
 
         unit->m_movementInfo.SetMovementFlags(moveFlags);
         move_spline.Initialize(args);
-        // Item 1200: a bot's door-cut path row is written `launched` 1 when the spline ends at the cut point.
+        // A bot's door-cut path row is written `launched` 1 when the spline ends at the cut point.
         PendingDoorCut::NoteLaunch(unit, G3D::Vector3(args.path.back().x, args.path.back().y, args.path.back().z));
 
         WorldPackets::Movement::MonsterMove packet;
@@ -301,7 +301,7 @@ namespace Movement
         {
             PathGenerator path(unit);
             bool result = path.CalculatePath(dest.x, dest.y, dest.z, forceDestination);
-            // Item 1160: a path cut before a closed door (PathGenerator::CutAtClosedDoor) is kept even when nothing of it is
+            // A path cut before a closed door (PathGenerator::CutAtClosedDoor) is kept even when nothing of it is
             // left: the straight line below would walk through the door.
             if (result && (!(path.GetPathType() & PATHFIND_NOPATH) || path.GetDoorCut().Cut))
             {

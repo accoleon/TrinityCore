@@ -97,7 +97,7 @@ namespace
     // Same idea for rewinding the finished route to unresolved quests.
     constexpr uint32 MAX_ROUTE_REWINDS = 8;
 
-    /// Item 1178: the spell (or one it triggers, two levels deep) summons a creature whose template has a vehicle.
+    /// The spell (or one it triggers, two levels deep) summons a creature whose template has a vehicle.
     bool SpellSummonsVehicle(uint32 spellId, Difficulty difficulty, uint32 depth = 0)
     {
         SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, difficulty);
@@ -124,26 +124,25 @@ namespace
         return false;
     }
 
-    /// Item 1178: a spellclick that can seat the bot on a vehicle: the creature has a vehicle kit, or its click spell
+    /// A spellclick that can seat the bot on a vehicle: the creature has a vehicle kit, or its click spell
     /// summons a vehicle. The Scourge Gryphons 29501/29488 at Death's Breach (no VehicleId; 54575/54568 fly the clicker
     /// away) were picked as 12680's ride: five clicks, each 'no vehicle kit', then vehicle_not_seated.
     bool SpellClickSeatsOnVehicle(Creature const* creature, uint32 clickSpell)
     {
         return creature->GetVehicleKit() || SpellSummonsVehicle(clickSpell, creature->GetMap()->GetDifficultyID());
     }
-    // Item 484: a quest item whose own effect credits the caster is cast again at most this often.
+    // A quest item whose own effect credits the caster is cast again at most this often.
     constexpr uint32 ITEM_SELF_CREDIT_RETRY_MS = 10000;
     // A launch from a quest vehicle (Forsaken Catapult 36283's Launch 68659): the seat change, the eject at 1.5 s and the
     // jump at 2.5 s (spell_ioc_launch), then the flight - the bot holds that long before its next vehicle decision.
     constexpr uint32 BOT_VEHICLE_LAUNCH_HOLD_MS = 10000;
-    // Item 904: a quest-vehicle spellclick is sent at most once per interval, and the step gives up after this many
+    // A quest-vehicle spellclick is sent at most once per interval, and the step gives up after this many
     // clicks that left the bot unseated (Brann's Flying Machine 30134: 512 clicks in 128 s, never seated).
     constexpr uint32 BOT_RIDE_CLICK_INTERVAL_MS = 2000;
     constexpr uint32 BOT_RIDE_CLICK_MAX_UNSEATED = 5;
 
-    // --- Pack retreat (roadmap item 106) ----------------------------------
-    // The live `step_kills_bot` rows are not a level gap - item 101 refuted that
-    // with the core's own numbers: every live target resolves to the bot's own
+    // --- Pack retreat ----------------------------------
+    // The `step_kills_bot` rows are not a level gap: every target resolves to the bot's own
     // level (`Kurzen Jungle Fighter`: `level 30 (for this bot 19)`, hp x0.488,
     // dmg x0.479) - they are a bot losing a fight at *correctly scaled* content.
     // The shape is a camp, not a mob: the target's neighbours join in (and the
@@ -153,7 +152,7 @@ namespace
     //
     // The retreat is the honest lever (a `creature_template_difficulty` change
     // would be a data lie for content that is fine for a human player at that
-    // level): when the fight is going badly - item 810: its projection says the
+    // level): when the fight is going badly - its projection says the
     // bot dies before it kills, or it is below the health floor - the bot walks
     // out of it, holds until it is out of combat and recovered, and the step
     // re-approaches. `step_kills_bot` stays the last resort it was designed to be.
@@ -173,48 +172,37 @@ namespace
     // regenerating (the interesting wait, and the A/B's evidence).
     constexpr uint32 BOT_RETREAT_HOLD_LOG_MS = 2000;
 
-    // --- A retreat that reaches a *safe* place (roadmap item 150) -----------
-    // Item 106 measured that the retreat is the honest lever; item 150 measured
-    // that the lever, as written, almost never works. Over one live window: 179
-    // break-offs, 133 ends - and of those only **15 (11 %)** ended the way the
-    // feature is meant to ("out of the fight and recovered"). 118 ended on the
-    // 20 s budget, and of those 66 handed the step back below 40 % health and 76
-    // with an attacker still on the bot - and the step action resumed there walks
-    // it straight back into the fight it is losing. The deaths that follow are the
-    // `step_kills_bot` rows.
+    // --- A retreat that reaches a *safe* place -----------
+    // A retreat only works when it ends out of the fight and recovered. A break-off that
+    // runs out its budget hands the step back below the health floor or with an attacker still
+    // on the bot, and the step action resumed there walks it straight back into the fight.
     //
-    // Two things are wrong with "walk 40 yd along the line away from the
-    // attackers' centre":
+    // Walking 40 yd along the line away from the attackers' centre fails two ways:
     //
     // - The line is chosen *geometrically*, so it can run the bot into a
-    //   creature that is not in the fight yet. Measured: quest 26743's
-    //   `kill Bloodscalp Scavenger` step (Northern Stranglethorn, guide step
-    //   136) - the escape line ran south into the river and a `River Crocolisk`
-    //   (entry 1150, level 30) joined the two chasers already on the bot, and it
-    //   landed the killing blow. Of that death's three attackers, two were
-    //   creatures the step never targeted.
+    //   creature that is not in the fight yet (the escape line of quest 26743's
+    //   `kill Bloodscalp Scavenger` step runs into a `River Crocolisk`, entry 1150, which
+    //   joins the chasers).
     // - A re-aim that follows a walk which did *not* move the bot re-issues
     //   (almost) the same destination, and `MoveTo`'s de-duplication then skips
-    //   it: 4 consecutive live re-aims landed on the same blocked point
-    //   (1436, -3074) while the bot was still in the fight.
+    //   it: the bot keeps aiming at the same blocked point while still in the fight.
     //
-    // The fix is the item-107/126 pattern one layer down: score the candidate
-    // escape points and take the one that does not *add* an attacker.
+    // So the candidate escape points are scored and the one that does not *add* an
+    // attacker is taken.
     /// How far around a candidate escape point a creature that is not already
     /// attacking the bot makes that point unsafe. 0 disables the preference
-    /// (the straight-away line, exactly as before item 150).
+    /// (the plain straight-away line).
     constexpr float BOT_RETREAT_SAFE_RADIUS = 30.0f;
     /// How far the bot must have moved since the previous re-aim for the escape
     /// line to count as walkable. Below it the line is blocked and the direction
     /// is re-chosen.
     constexpr float BOT_RETREAT_PROGRESS_YD = 2.0f;
 
-    /// Roadmap item 150: how many living, attackable creatures stand within
+    /// how many living, attackable creatures stand within
     /// \a radius of (x, y) that are *not* already attacking the bot - i.e. how
-    /// many the bot would *add* to its fight by running there. The measured case
-    /// (a `River Crocolisk` on the escape line of the 26743 camp step) is why the
-    /// retreat prefers a point that scores 0. A radius of 0 turns the measurement
-    /// into 0, which leaves the old straight-away line.
+    /// many the bot would *add* to its fight by running there. The retreat prefers a point that scores 0
+    /// (a `River Crocolisk` on the escape line of the 26743 camp step). A radius of 0 scores
+    /// 0, which leaves the straight-away line.
     uint32 CountNewHostiles(Player* bot, float x, float y, float radius)
     {
         if (radius <= 0.0f)
@@ -265,7 +253,7 @@ namespace
         return uint32(units.size());
     }
 
-    /// Roadmap item 150: the point a break-off runs to. The ideal is still the
+    /// the point a break-off runs to. The ideal is still the
     /// line away from the attackers' centre, but it is only the *first candidate*:
     /// turns of +/-45/90/135 degrees are tried after it (never 180, which is back
     /// into the pack), and the first candidate with no creature that is not
@@ -273,7 +261,7 @@ namespace
     /// the straight-away candidate, which is what a re-aim whose walk did not move
     /// the bot needs: the line it is on is blocked. Returns how many new hostiles
     /// the chosen point still has (0 when the preference is off).
-    /// Item 922: whether (x, y, z) is in magma or slime, the liquids that deal environmental damage.
+    /// Whether (x, y, z) is in magma or slime, the liquids that deal environmental damage.
     bool IsHarmfulLiquidAt(Player* bot, float x, float y, float z)
     {
         LiquidData data;
@@ -283,12 +271,12 @@ namespace
             && data.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime);
     }
 
-    /// Item 928: the retreat line walked from the bot along (dirX, dirY) for \a distance with the walk validator
+    /// The retreat line walked from the bot along (dirX, dirY) for \a distance with the walk validator
     /// following the ground (BotWalkValidator::Options::FollowGround). The end point is on the floor the bot walks:
     /// `UpdateAllowedPositionZ` at a point inside rock has no vmap floor and falls back to the ADT heightmap
     /// hundreds of yards under a cave. Reach is the distance walked before a wall, a ledge or a missing floor
     /// stops the line. A bot the validator does not judge (swimming, flying, a transport, a hover start) keeps
-    /// the old point and the full reach.
+    /// the plain point and the full reach.
     struct RetreatLine
     {
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
@@ -351,9 +339,9 @@ namespace
             float const dirX = idealDirX * cosA - idealDirY * sinA;
             float const dirY = idealDirX * sinA + idealDirY * cosA;
 
-            // Item 705: a line off a terrace's edge lands on the street below (the Gilneas cathedral square,
+            // A line off a terrace's edge lands on the street below (the Gilneas cathedral square,
             // 12.6 yd under the z 29.2 stalker terrace); the bot drops there, re-approaches the step from under
-            // the ledge and engages creatures it has no line of sight to and no chase path up to. Item 928: the
+            // the ledge and engages creatures it has no line of sight to and no chase path up to. The
             // line is walked on the bot's own floor (TraceRetreatLine), so its end is a point the bot reaches,
             // never the heightmap under a cave. A line that stops at a wall or a ledge within half the distance
             // loses to one that opens the gap; the hostile count ranks the points within each group.
@@ -368,7 +356,7 @@ namespace
 
             uint32 const score = CountNewHostiles(bot, x, y, safeRadius);
 
-            // Item 922: a point in lava or slime loses to any point out of it.
+            // A point in lava or slime loses to any point out of it.
             bool const harmful = IsHarmfulLiquidAt(bot, x, y, z);
 
             if (!haveBest || (bestHarmful && !harmful) || (harmful == bestHarmful
@@ -421,17 +409,17 @@ namespace
         return onUseSpell;
     }
 
-    /// Item 1054: how many uses of a self-buff item may end without its aura before the row fails (or the keep-up
+    /// How many uses of a self-buff item may end without its aura before the row fails (or the keep-up
     /// stops trying on this row), and how long after a use the aura is waited for.
     constexpr uint32 SELF_BUFF_MAX_FAILS = 3;
     constexpr uint32 SELF_BUFF_CONFIRM_MS = 3 * IN_MILLISECONDS;
 
-    /// Item 1076: consecutive landed uses (SPELL_CAST_OK) of a quest item on its target without the quest's objective
+    /// Consecutive landed uses (SPELL_CAST_OK) of a quest item on its target without the quest's objective
     /// total rising before the step fails. The credit of a projectile spell lands before the next use's 1500 ms
     /// throttle twice over, so six uses with no progress mean nothing credits.
     constexpr uint32 ITEM_USE_MAX_LANDED_NO_CREDIT = 6;
 
-    /// Item 1054: the spell of a *self-buff use* row - a `use` row whose complete condition holds a non-negated
+    /// The spell of a *self-buff use* row - a `use` row whose complete condition holds a non-negated
     /// `aura` leaf equal to its item's own on-use spell (ItemTemplate effects): the row is done on that aura, which
     /// the item puts on the bot itself. 0 for every other row (a targeted use: the item's spell differs from the
     /// buff the guide waits for, or the row has no aura condition).
@@ -454,7 +442,7 @@ namespace
         return 0;
     }
 
-    /// Item 1054: the bot's copy of a self-buff item whose on-use spell is \a spellId (any item class: a potion is
+    /// The bot's copy of a self-buff item whose on-use spell is \a spellId (any item class: a potion is
     /// not always ITEM_CLASS_QUEST), or nullptr.
     Item* FindSelfBuffItem(Player* bot, uint32 itemId, uint32 spellId)
     {
@@ -474,7 +462,7 @@ namespace
         return found;
     }
 
-    /// Item 1054: the item's use on the bot itself, as Player::CastItemUseSpell does it, with the core's answer
+    /// The item's use on the bot itself, as Player::CastItemUseSpell does it, with the core's answer
     /// (Spell::prepare runs CheckCast - location, cooldown, combat, mount - and returns its result).
     SpellCastResult CastSelfBuffItem(Player* bot, Item* item, SpellInfo const* spellInfo)
     {
@@ -486,7 +474,7 @@ namespace
         return spell->prepare(targets);
     }
 
-    /// Item 1021: an item's on-use spell cast on \a targets as Player::CastItemUseSpell does it, but with the core's
+    /// An item's on-use spell cast on \a targets as Player::CastItemUseSpell does it, but with the core's
     /// SpellCastResult (CheckCast: spell focus, range, line of sight, mount ...). SPELL_FAILED_UNKNOWN when the item
     /// does not carry the spell as an on-use effect.
     SpellCastResult CastItemUseSpellResult(Player* bot, Item* item, uint32 spellId, SpellCastTargets const& targets)
@@ -516,7 +504,7 @@ namespace
         return spell->prepare(targets);
     }
 
-    /// Item 1168: the explicit targets of an item spell used on \a target. A spell whose explicit mask takes a unit gets
+    /// The explicit targets of an item spell used on \a target. A spell whose explicit mask takes a unit gets
     /// \a target; one that takes only a destination (65455 Nature's Fury: TARGET_DEST_DEST with a 3-yd
     /// TARGET_UNIT_DEST_AREA_ENEMY) gets \a target's position, because with neither Spell::InitExplicitTargets puts the
     /// destination on the caster. A spell taking neither gets \a target as its unit when \a unitByDefault, else nothing.
@@ -570,7 +558,7 @@ namespace
         return entries;
     }
 
-    /// Item 1312: the creature entries an item spell reaches through the trap it places: the spell, or a spell it
+    /// The creature entries an item spell reaches through the trap it places: the spell, or a spell it
     /// triggers (SPELL_EFFECT_TRIGGER_SPELL / TRIGGER_MISSILE), summons a GAMEOBJECT_TYPE_TRAP whose own spell's
     /// conditions name them (39253 Gift of the Harvester: 52481 -> 52482 places 190769, whose 52479 works on Scarlet
     /// Miner 28819 / 28822). Empty when no such chain exists.
@@ -611,7 +599,7 @@ namespace
         return entries;
     }
 
-    /// Item 1312: creature entries a spell summons as the caster's own creature (SPELL_EFFECT_SUMMON whose
+    /// Creature entries a spell summons as the caster's own creature (SPELL_EFFECT_SUMMON whose
     /// SummonProperties are not SUMMON_CATEGORY_WILD: a minion, guardian, pet or ally that follows its owner -
     /// 52490 makes Scarlet Ghoul 28845 under properties 494, control 1). Built once.
     bool CreatureIsSummonedAsOwned(uint32 entry)
@@ -635,7 +623,7 @@ namespace
         return owned.contains(entry);
     }
 
-    /// Item 1335: the open MONSTER objective of \a quest whose creature the world never places, that a kill-credit spell
+    /// The open MONSTER objective of \a quest whose creature the world never places, that a kill-credit spell
     /// credits and that a spell summons as its caster's own (12698's Scarlet Ghoul 28845), or null. Shared by the item
     /// use that makes the summons and the turn-in rewind that must go back to it.
     QuestObjective const* FindOpenOwnedSummonObjective(Player* bot, Quest const* quest)
@@ -652,7 +640,7 @@ namespace
         return nullptr;
     }
 
-    /// Item 1335: how far from its owner a summon still counts as following it. One left behind (stuck on the path, or
+    /// How far from its owner a summon still counts as following it. One left behind (stuck on the path, or
     /// still fighting a Scarlet Ghost at the mine) never reaches the giver's credit radius (Gothik: 10 yd), so it is not
     /// counted: the bot makes another instead of waiting at the giver for it.
     constexpr float OWNED_SUMMON_FOLLOW_YD = 30.0f;
@@ -668,7 +656,7 @@ namespace
         return have;
     }
 
-    /// Item 1168: FindNearestOfEntries (alive, any faction) preferring a creature not in \a skip - the ones this step's
+    /// FindNearestOfEntries (alive, any faction) preferring a creature not in \a skip - the ones this step's
     /// item use already landed on. With none of those left it falls back to the nearest one: a creature whose credit
     /// repeats takes every use (28521 Nass, the one summon 12630's item is used on 10 times), and one that is spent
     /// ends the step through NoteItemUseResult's no-credit streak.
@@ -697,7 +685,7 @@ namespace
         return best ? best : FindNearestOfEntries(bot, entries, range, /*attackableOnly*/ false);
     }
 
-    /// Item 1021: a refusal that passes with the bot's next tick (position, motion, cooldown) and does not count
+    /// A refusal that passes with the bot's next tick (position, motion, cooldown) and does not count
     /// toward the item-use bound; the others (spell focus missing, bad target, ...) repeat until the data changes.
     bool IsTransientItemUseResult(SpellCastResult result)
     {
@@ -719,7 +707,7 @@ namespace
         }
     }
 
-    /// Item 484: the objectives (QuestObjective::ID) of \a quest that a quest item's spell credits
+    /// The objectives (QuestObjective::ID) of \a quest that a quest item's spell credits
     /// through an effect of its own - KILL_CREDIT/KILL_CREDIT2/SUMMON/SUMMON_OBJECT_WILD/QUEST_COMPLETE
     /// whose MiscValue is the objective's ObjectID - over the on-use spell and the spell it actually
     /// casts (a periodic-trigger wrapper's triggered spell). \a selfCast: such an effect targets the
@@ -788,32 +776,32 @@ namespace
 
         return false;
     }
-    char const* const PROBLEM_VEHICLE_NOT_SEATED = "vehicle_not_seated";   // item 904: ride spellclicks that never seat the bot
+    char const* const PROBLEM_VEHICLE_NOT_SEATED = "vehicle_not_seated";   // ride spellclicks that never seat the bot
     char const* const PROBLEM_QUEST_ITEM_MISSING = "quest_item_missing";
     /// A `cast` step whose spell cannot be cast or credited nothing: the `detail` is `CastStepSpell`'s
     /// reason (spell not known, no item-enchant ability for the main hand, the SpellCastResult, no credit).
     char const* const PROBLEM_CAST_STEP_FAILED = "cast_step_failed";
-    /// Item 1021: a quest item used on its objective's target SELF_BUFF_MAX_FAILS times in a row with the core
+    /// A quest item used on its objective's target SELF_BUFF_MAX_FAILS times in a row with the core
     /// refusing the cast (the `detail` names the SpellCastResult, item and spell).
     char const* const PROBLEM_ITEM_USE_REFUSED = "item_use_refused";
-    /// Item 1076: a quest item used ITEM_USE_MAX_LANDED_NO_CREDIT times in a row, every cast landed, with the quest's
+    /// A quest item used ITEM_USE_MAX_LANDED_NO_CREDIT times in a row, every cast landed, with the quest's
     /// objective total unchanged (the world has nothing that credits the spell).
     char const* const PROBLEM_ITEM_USE_NO_CREDIT = "item_use_no_credit";
-    /// Item 1054: a self-buff `use` row (its complete condition is its item's own on-use aura) whose item was used
+    /// A self-buff `use` row (its complete condition is its item's own on-use aura) whose item was used
     /// SELF_BUFF_MAX_FAILS times without the aura, or whose step group has no point where the spell may be cast.
     char const* const PROBLEM_SELF_BUFF_FAILED = "self_buff_failed";
-    /// Item 813: a grab_and_go step the bot broke off `Bot.Target.Grab.MaxBreakOffs` times (an attacker
+    /// A grab_and_go step the bot broke off `Bot.Target.Grab.MaxBreakOffs` times (an attacker
     /// above `Bot.Target.MaxLevelAbove`, or an elite other than the step's objective while solo, came at it before the grab). The `detail`
     /// carries the break-off count and the strongest attacker's level difference.
     char const* const PROBLEM_STEP_BREAK_OFFS = "step_break_offs";
-    /// Item 799: a scripted event sent twice without its end signal (DoScriptedEvent).
+    /// A scripted event sent twice without its end signal (DoScriptedEvent).
     char const* const STOP_SCRIPTED_EVENT_TIMEOUT = "scripted_event_timeout";
     char const* const STOP_USE_NO_TARGET = "use_no_target";
 
-    /// Item 613: the scripted gameobject nearest the point \a x,\a y measured horizontally
+    /// The scripted gameobject nearest the point \a x,\a y measured horizontally
     /// (any height within the grid search). A guide point carries no z, and on a stacked
     /// interior (the Non-Evoker Dracthyr War Creche, map 2785) the top-down height probe
-    /// lands on the roof: the bot stood on (5811.8,-3032.6,425) over the portals at z 210.
+    /// lands on the roof: a bot stands on the roof at (5811.8,-3032.6,425) over the portals at z 210.
     GameObject* FindObjectiveGameObject2d(Player* bot, float x, float y, float range)
     {
         constexpr float SEARCH_RANGE = 300.0f;
@@ -839,11 +827,11 @@ namespace
 
     /// The quests whose *source item* (`quest_template.StartItem`) is \a itemId: the reverse
     /// of `Quest::GetSrcItemId()`. The item-use path needs it because a `use` step carries the
-    /// item the guide names and not the quest ("use the Holy Censer##60225", patch 0040's
+    /// item the guide names and not the quest ("use the Holy Censer##60225",
     /// `bot_guide_step.item_id`), and the quest that hands that item out at accept
     /// (`Player::GiveQuestSourceItem`, `quest_template_addon.ProvidedItemCount`) and takes it
     /// back at turn-in (`TakeQuestSourceItem`) is the item's own statement of which quest it
-    /// belongs to. Cached for the lifetime of the process (item 73's guarded lookup-and-fill,
+    /// belongs to. Cached for the lifetime of the process (a guarded lookup-and-fill,
     /// like every cache in this file).
     std::vector<uint32> const& GetQuestsHandingOutItem(uint32 itemId)
     {
@@ -873,20 +861,19 @@ namespace
     /// The quest a `use` step acts on: the one that hands its item out, not the most recent
     /// accept.
     ///
-    /// `DoUse` used to charge every `use` step to `state.CurrentQuest` ("the quest they belong
-    /// to is the most recent accept"), but a Zygor guide interleaves quests. In Duskwood the
+    /// Charging every `use` step to `state.CurrentQuest` ("the quest they belong to is the most
+    /// recent accept") is wrong, because a Zygor guide interleaves quests. In Duskwood the
     /// route accepts 26720 "A Curse We Cannot Lift" at its own step, walks quest 26674's steps,
     /// and only twenty steps later uses quest 26777's Holy Censer - charging that step to 26720,
     /// whose incomplete objective (43860 "Lurking Worgen Kill Credit") is not what the censer is
     /// for. The misattribution does not fail loudly, because the item *is* the step's item for
     /// whatever quest is asked about (`IsQuestItemForQuest` accepts the guide's own item id):
-    /// the path then looks for the wrong target and, when it finds none, reports the wrong
-    /// quest. Quest 26720 held all 79 of 26777's `quest_item_missing` hits that way, and 26777
-    /// (whose item the step actually names) held none.
+    /// the path would look for the wrong target and, when it finds none, report the wrong
+    /// quest.
     ///
     /// The caller's own answer is kept whenever it is consistent with the item (the item is
     /// handed out by `CurrentQuest` and that quest is still on the log), so a guide that
-    /// accepts a quest and then uses its item keeps the old behaviour; otherwise the item's
+    /// accepts a quest and then uses its item keeps the caller's quest; otherwise the item's
     /// own quest wins - still on the log if possible, the lowest id when several quests share
     /// the item, and the item's quest even when it is not on the log, because a step whose
     /// item belongs to no quest the bot has must not use that item on `CurrentQuest`'s
@@ -935,14 +922,12 @@ namespace
     /// The `quest_item_missing` detail: what the *item* side is missing, or "" when the item is
     /// not what stopped the step (see `DoUse`, which then writes no row for this reason).
     ///
-    /// The old detail ("no usable ITEM_CLASS_QUEST on-use item for the quest's incomplete
-    /// monster/gameobject objective") was written for every failed `use` step, including the
-    /// ones whose item sat in the bot's bags and whose *objective* was the dead end: quest
-    /// 26674's Mistmantle Family Ring (59363) and 26720's Harris's Ampule (60206) were carried
-    /// by every bot the ledger blames, while the objectives they have to be used on - 315 Stalvan
+    /// A generic "no usable ITEM_CLASS_QUEST on-use item" text would also cover the `use` steps
+    /// whose item sits in the bot's bags and whose *objective* is the dead end: quest
+    /// 26674's Mistmantle Family Ring (59363) and 26720's Harris's Ampule (60206) are carried,
+    /// while the objectives they have to be used on - 315 Stalvan
     /// Mistmantle and 43860 "Lurking Worgen Kill Credit" - have no spawn in the world at all.
-    /// The text sent triage after a missing item that was not missing; the bucket is kept for the
-    /// case it was written for, an item the bot does not have and cannot use.
+    /// The bucket is only for an item the bot does not have and cannot use.
     std::string DescribeQuestItemUseBlocker(Player* bot, uint32 questId, uint32 guideItemId)
     {
         if (!bot || !questId)
@@ -992,7 +977,7 @@ namespace
 {
     bool VehicleRunsOwnPath(Creature const* vehicle);
 
-    /// Item 1069: \a vehicle is the one the step's scene item summoned for \a bot (the Incense Burner's 79586 summons
+    /// \a vehicle is the one the step's scene item summoned for \a bot (the Incense Burner's 79586 summons
     /// Vision of the Past 42693 and seats its caster): its script runs the scene and sets the bot down. Neither driven
     /// nor left; the step's own action (UseSceneItem) holds the seat and its budget.
     bool IsSceneItemVehicle(Player const* bot, Unit const* vehicle, bool sceneUsedThisStep)
@@ -1006,11 +991,11 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     Unit* const vehicle = bot->GetVehicleBase();
     uint32 const rideQuest = step.QuestId ? step.QuestId : state.CurrentQuest;
 
-    // Item 886: the weapon memory ends with the seat.
+    // The weapon memory ends with the seat.
     if (!state.WeaponVehicle.IsEmpty() && (!vehicle || vehicle->GetGUID() != state.WeaponVehicle))
         state.WeaponVehicle.Clear();
 
-    // Item 942: a carried ride has ended (the script set the bot down): one event with where it landed.
+    // A carried ride has ended (the script set the bot down): one event with where it landed.
     if (!state.CarriedRideSeat.IsEmpty() && (!vehicle || vehicle->GetGUID() != state.CarriedRideSeat))
     {
         InteractEv("ride", bot, state, state.CarriedRideEntry, state.CarriedRideSeat, rideQuest, "set_down")
@@ -1023,11 +1008,11 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         state.SetDownWatchLastMs = 0;
     }
 
-    // Item 942: the bot sits in a vehicle that is itself a passenger (24438: seat 1 of the caravan 44928, which rides
+    // The bot sits in a vehicle that is itself a passenger (24438: seat 1 of the caravan 44928, which rides
     // in seat 2 of the Stagecoach Harness 43336). Such a vehicle cannot move on its own, whether or not the seat charms
     // it: the vehicle at the root of the chain carries the bot. The next step (talk to Liam at the road's end) opened
     // a 912 yd walk trip with a steer leg every tick for the whole ride. The bot holds, seated, until it is set down.
-    // Item 1321: a ride the bot's own spell summoned for it and that it does not steer (the Scourge Gryphon 28864 of the
+    // A ride the bot's own spell summoned for it and that it does not steer (the Scourge Gryphon 28864 of the
     // Scarlet Cannon's escape 52588 flies its path to Death's Breach; the Mine Car 28817 follows its miner) carries the
     // bot the same way while it moves. The turn-in step after the escape steered the seated bot toward Valanar every few
     // seconds of the flight; the bot was set down 58 yd under the gryphon at the path's end.
@@ -1075,25 +1060,25 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         return false;
     state.SelfLeftVehicle = false;
 
-    // Item 1069: the vehicle the step's scene item summoned for the bot (the Incense Burner's 79586 summons Vision of the
+    // The vehicle the step's scene item summoned for the bot (the Incense Burner's 79586 summons Vision of the
     // Past 42693 and seats its caster) runs the scene: it is neither driven to the step's point nor left. The step's own
     // action holds the seat (UseSceneItem refreshes the budget while the bot rides) until the scene sets the bot down.
     // Driven, the vision was carried back toward the entrance once its path ended and the use step's 30 s ran out seated.
     if (IsSceneItemVehicle(bot, vehicle, state.SceneStep == state.Step && state.SceneUseMs))
         return false;
 
-    // Item 804: a quest vehicle whose own spells serve the step's quest's open MONSTER objective
+    // A quest vehicle whose own spells serve the step's quest's open MONSTER objective
     // (the Overloaded Harvest Golem 42601's Reaping Blows at Energized Harvest Reapers 42342 for
     // 26257) is the step's weapon: drive it to the targets and cast, instead of riding it to the
     // step's point and leaving it - leaving despawns such a vehicle and the objective with it.
     // With no target in its area yet it is driven to the step's point and held there, seated.
-    // Item 705: a vehicle whose own script runs a path (Crowley's Horse 35231: path 35231, eject at node 33) carries
+    // A vehicle whose own script runs a path (Crowley's Horse 35231: path 35231, eject at node 33) carries
     // the bot: no movement is issued to it and the bot does not leave it - the script's eject ends the ride. Its
     // spells are still the bot's part.
     if (Creature* const scripted = vehicle->ToCreature(); scripted && VehicleRunsOwnPath(scripted))
     {
         uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
-        // Item 946: asked with no quest too - the ride's attackers are its spells' targets whatever the step.
+        // Asked with no quest too - the ride's attackers are its spells' targets whatever the step.
         VehicleEngage const engage = EngageFromQuestVehicle(bot, state, questId, scripted, /*drive*/ false);
         if (engage != VehicleEngage::Cast)
             DiagStep(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
@@ -1109,7 +1094,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     bool holdSeated = false;
     if (Creature* const quested = vehicle->ToCreature())
     {
-        // Item 1321: the escape spell was cast from this seat: its summon boards the bot on the carrier within a moment
+        // The escape spell was cast from this seat: its summon boards the bot on the carrier within a moment
         // (52588 -> 52589 -> Scourge Gryphon 28864). Until then the bot holds; a bot still in the weapon after that is not
         // carried (the summon failed or seated nobody), and leaves the weapon plainly rather than staying in it.
         if (!state.EscapeCastVehicle.IsEmpty() && state.EscapeCastVehicle == vehicle->GetGUID())
@@ -1135,13 +1120,13 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         if (engage == VehicleEngage::Cast || engage == VehicleEngage::Driving)
             return true;
         holdSeated = engage == VehicleEngage::Waiting;
-        // Item 886: a used weapon whose spells serve no open objective any more is left at once, not driven to the
+        // A used weapon whose spells serve no open objective any more is left at once, not driven to the
         // step's point (the golem 42601 despawns on leaving its area and the turn-in step times out). An airborne one
         // (Wyrmrest Vanquisher 27996, Wintergarde Gryphon 27258) is still driven to the step's point and left there:
         // leaving it in the air drops the bot.
         if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && !vehicle->IsFlying())
         {
-            // Item 1321: a weapon with an escape of its own (Scarlet Cannon 28833's Skeletal Gryphon Escape 52588 hands the
+            // A weapon with an escape of its own (Scarlet Cannon 28833's Skeletal Gryphon Escape 52588 hands the
             // rider to a Scourge Gryphon 28864 that flies it back to Death's Breach) is left by that spell, as a player
             // does. Left plainly, the bot stood on the Scarlet ship and walked back across the defended beach.
             if (CastVehicleEscapeSpell(bot, state, quested))
@@ -1155,7 +1140,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         }
     }
 
-    // Item 1178: boarded at the end of an approach lane: the ride leaves by that lane (BotTargetMgr::LeaveWaypoint) until the
+    // Boarded at the end of an approach lane: the ride leaves by that lane (BotTargetMgr::LeaveWaypoint) until the
     // vehicle is outside every threat's reach, then drives on to the step's point. Straight at the guide's next point, the
     // Havenshire horse rode through the paddock past Stable Master Kitrik 28683.
     if (!holdSeated)
@@ -1178,7 +1163,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
             return true;
         }
 
-    // Item 1176: a `use` row with no item is the vehicle's own ability (Horseman's Call 52362 for 12687, whose quest has no
+    // A `use` row with no item is the vehicle's own ability (Horseman's Call 52362 for 12687, whose quest has no
     // objective for EngageFromQuestVehicle to serve): cast where the spell may be cast, and never leave the vehicle for
     // it. Left at the row's point, the bot rewound to the leg, re-boarded and left again until the rewind cap.
     if (!holdSeated && step.Action == BotGuideAction::Use && !step.ItemId)
@@ -1201,7 +1186,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
                 + std::to_string(vehicle->GetEntry()) + ") to the step's point",
                 std::to_string(uint32(vehicle->GetDistance(x, y, z))) + " yd away");
         }
-        // Item 1176: the vehicle's speed buff on the way; a moving ride is the step's progress.
+        // The vehicle's speed buff on the way; a moving ride is the step's progress.
         if (Creature* const driven = vehicle->ToCreature())
             CastVehicleSpeedSpell(bot, state, driven, vehicle->GetDistance(x, y, z));
         if (!vehicle->movespline->Finalized())
@@ -1254,7 +1239,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     {
         if (Unit* const ride = bot->GetVehicleBase())
         {
-            // Item 946: the quest is done but the ride is not: the vehicle's spells still answer what attacks it.
+            // The quest is done but the ride is not: the vehicle's spells still answer what attacks it.
             if (Creature* const rideCreature = ride->ToCreature())
                 if (CastVehicleSpellAtAttackers(bot, state, questId, rideCreature))
                 {
@@ -1278,7 +1263,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         return true;
     }
 
-    // Item 904: the unseated-click count is per step attempt; a seat resets it.
+    // The unseated-click count is per step attempt; a seat resets it.
     if (state.RideClickRoute != state.Route || state.RideClickStep != state.Step || state.RideClickAttempt != state.EvAttemptId)
     {
         state.RideClickRoute = state.Route;
@@ -1309,14 +1294,14 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         state.RideClickOutcome.clear();
         state.RidePick.Clear();
         state.SelfLeftVehicle = false;
-        // Item 1176: boarded for a `use` row's vehicle spell: the row itself is ridden (DriveControlledVehicle).
+        // Boarded for a `use` row's vehicle spell: the row itself is ridden (DriveControlledVehicle).
         if (carrySpell)
         {
             RefreshStepBudget(state, getMSTime());
             return true;
         }
 
-        // Item 1176: a vehicle the seat lets the bot steer (its charmer is the bot: the Havenshire horses' 52263 for
+        // A vehicle the seat lets the bot steer (its charmer is the bot: the Havenshire horses' 52263 for
         // 12680), that runs no path of its own (Crowley's Horse 35231 does), is not fixed in place (a cannon), not
         // carried by another vehicle and not a scene item's: the leg is done on the seat. The guide's following rows
         // are ridden in it - DriveControlledVehicle drives it to their points and casts its spells there. Held here,
@@ -1350,7 +1335,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         return true;
     }
 
-    // Item 1176: the hostile elites around the stable (Stable Master Kitrik 28683, whose Repo 52265 on aggro despawns the
+    // The hostile elites around the stable (Stable Master Kitrik 28683, whose Repo 52265 on aggro despawns the
     // horse and engages its rider) and where each can be by the time the bot is seated: its own position and, on a
     // patrol, its waypoint path's nodes it can walk to meanwhile. A vehicle is clear when neither it, nor the walk to it,
     // nor the ride from it toward the guide's next point comes within an elite's aggro range of any of those.
@@ -1442,7 +1427,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     // Not seated yet: a creature the bot may spellclick - one clear of the hostile elites first, then the last
     // talked-to NPC's entry (the guide's `talk` line before an `|invehicle` leg names it), then the nearest; with no
     // clear one, the one farthest from their reach.
-    // Item 1176: beside the vehicles in reach of the bot, those around the leg's point on its side toward the guide's next
+    // Beside the vehicles in reach of the bot, those around the leg's point on its side toward the guide's next
     // point (the Havenshire stable's northeast fence, toward Death's Breach): a bot arriving from the west otherwise saw
     // only the horses on Kitrik's spawn and patrol nodes 1-2.
     float legX = 0.0f, legY = 0.0f, legZ = 0.0f;
@@ -1451,7 +1436,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     bool const legResolved = !carrySpell && step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId()
         && sBotGuideMgr->ResolveCoordinate(bot, step, legX, legY, legZ);
     bool const hasLeg = legResolved && bot->GetExactDist2d(legX, legY) <= BOT_VEHICLE_PICK_RANGE;
-    // Item 1178: a `use` row's vehicle spell names its vehicle; once phased (aura 52359 from Salanar's accept) the Acherus
+    // A `use` row's vehicle spell names its vehicle; once phased (aura 52359 from Salanar's accept) the Acherus
     // Deathchargers 28782 stand within BOT_CREATURE_SEARCH_RANGE (ride bot_yd 9.3 and 39.4), so the normal range finds them.
     float const searchRange = carrySpell ? BOT_CREATURE_SEARCH_RANGE
         : hasLeg ? std::min(BOT_CREATURE_SEARCH_RANGE, bot->GetExactDist2d(legX, legY) + BOT_VEHICLE_PICK_RANGE * 1.5f) : BOT_VEHICLE_PICK_RANGE;
@@ -1459,7 +1444,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     {
         if (carrySpell)
             return true;
-        // Item 1178: far from a leg whose point is known, nothing around the bot is the leg's ride: the bot walks the
+        // Far from a leg whose point is known, nothing around the bot is the leg's ride: the bot walks the
         // routed way to the point and picks there. At Death's Breach, 270 yd from 12680's stable, the Scourge Gryphons
         // in reach were picked.
         if (legResolved && !hasLeg)
@@ -1497,17 +1482,17 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
             }
         if (!clickSpell)
             continue;
-        // Item 1178: a creature whose click seats no one is no ride for the leg.
+        // A creature whose click seats no one is no ride for the leg.
         if (!SpellClickSeatsOnVehicle(creature, clickSpell))
             continue;
 
         ++candidates;
         float const clear = elites.empty() ? std::numeric_limits<float>::max() : clearance(creature, nullptr);
         bool const isClear = clear >= BOT_VEHICLE_CLEAR_YD;
-        // Item 1176: a vehicle the bot's quest state alone lets it board (its spellclick carries conditions the bot
+        // A vehicle the bot's quest state alone lets it board (its spellclick carries conditions the bot
         // meets: the Acherus Deathcharger 28782's 52280 needs 12687 taken) or one carrying a spell a following row of
         // the quest names ranks first: the Havenshire horses stand clickable around the 12687 leg's point too.
-        // Item 1178: bound only by a condition that names the leg's quest: the Scourge Gryphon 29501's 54575 (class Death
+        // Bound only by a condition that names the leg's quest: the Scourge Gryphon 29501's 54575 (class Death
         // Knight) and 29488's 54568 (12670 rewarded) were counted bound for 12680.
         bool bound = sConditionMgr->SpellClickEventConditionsNameQuest(creature->GetEntry(), clickSpell, questId);
         if (!bound && state.Route)
@@ -1550,7 +1535,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         }
     }
 
-    // Item 1178: the approach lane planner's vehicle for this leg (BotTargetMgr: the cheapest lane no elite's reach covers,
+    // The approach lane planner's vehicle for this leg (BotTargetMgr: the cheapest lane no elite's reach covers,
     // its pulls and its hold are the target layer's) replaces the leg's own pick and its wait for a clear vehicle.
     bool planned = false;
     if (!carrySpell)
@@ -1570,7 +1555,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
                         break;
                     }
 
-    // Item 1313: no vehicle of the leg's quest where the bot stands (none, or only one the quest does not bind): what the
+    // No vehicle of the leg's quest where the bot stands (none, or only one the quest does not bind): what the
     // quest gave the bot may be gone - a relog drops the Realm of Shadows phase 52693 Salanar's accept cast, and with it
     // every Acherus Deathcharger 28782, leaving only the Havenshire horses in sight. The quest's own gossip option, when
     // one is offered for its state, is how a player gets it back.
@@ -1587,7 +1572,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     if ((questGossipWalking || ((!best || !bestBound) && !carryVehicleSeen && !(legResolved && !hasLeg))) && ReenterQuestGossip(bot, state, questId))
         return true;
 
-    // Item 1313: a vehicle to board: the passenger kill this step handed to the target layer is over.
+    // A vehicle to board: the passenger kill this step handed to the target layer is over.
     if (best && !state.KillPassenger.IsEmpty())
     {
         state.KillPassenger.Clear();
@@ -1599,7 +1584,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
 
     if (!best)
     {
-        // Item 1313: a vehicle in reach that carries the row's spell but is ridden by a hostile passenger is no seat until
+        // A vehicle in reach that carries the row's spell but is ridden by a hostile passenger is no seat until
         // that passenger dies (the Acherus Deathcharger 28782's Dark Rider of Acherus 28768 accessory: its script clears the
         // vehicle's spellclick until it dies). The passenger is the step's kill target, handed to the target layer as a kill
         // step's objectives are; the nearest such vehicle clear of the elites' reach first.
@@ -1680,7 +1665,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         return false;
     }
 
-    // Item 1176: no vehicle is clear of the elites: the bot waits where it stands, out of their reach, for up to
+    // No vehicle is clear of the elites: the bot waits where it stands, out of their reach, for up to
     // BOT_RIDE_WAIT_CLEAR_MS (a patrol moves on: Kitrik's loop takes about 100 s), then takes the least exposed one.
     constexpr uint32 BOT_RIDE_WAIT_CLEAR_MS = 30000;
     if (!bestIsClear && !elites.empty() && !carrySpell)
@@ -1737,11 +1722,11 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         DiagStep(bot, state, "walking to spellclick quest vehicle '" + best->GetName() + "' (entry "
             + std::to_string(best->GetEntry()) + ") for quest " + std::to_string(questId),
             std::to_string(best->GetExactDist(bot)) + " yd (3D) away");
-        // Item 705: the click's reach is tighter than MoveTo's 3 yd arrival (a self-range click spell lands within
+        // The click's reach is tighter than MoveTo's 3 yd arrival (a self-range click spell lands within
         // the two combat reaches, measured in 3D): a bot parked 3.9 yd from Crowley's Horse 44427, 2 yd above it,
         // never clicked. Walk onto the vehicle's own spot.
         MoveToArriving(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ(), 0.5f, /*allowFly*/ false);
-        // Item 1313: a `use` row's vehicle picked far off (a freed Acherus Deathcharger 120 yd away, walking its own
+        // A `use` row's vehicle picked far off (a freed Acherus Deathcharger 120 yd away, walking its own
         // path) is the row's action: the walk to it, while it closes the distance, is not charged as standing in place
         // (the row failed objective_no_credit 40 yd short of the horse).
         if (float const yd = bot->GetExactDist2d(best); carrySpell && yd < state.RidePickWalkBestYd - 1.0f)
@@ -1755,7 +1740,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     if (bot->isMoving())
         bot->StopMoving();
 
-    // Item 1178: the planner's vehicle is boarded only while no avoid creature's reach (with the hold margins, at its
+    // The planner's vehicle is boarded only while no avoid creature's reach (with the hold margins, at its
     // current position) covers it: the lane's hold backs the bot off meanwhile (BotTargetMgr). Seated within Stable Master
     // Kitrik 28683's reach, the bot took his hits on the horse and died.
     if (planned && !state.Layer.LaneHoldSpent)
@@ -1777,7 +1762,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         }
     }
 
-    // Item 904: one click per interval; the previous click's seat join runs on the bot's next update, so a seat that
+    // One click per interval; the previous click's seat join runs on the bot's next update, so a seat that
     // comes is seen above before the next click. Each click that finds the bot still unseated counts; the fifth gives up.
     uint32 const now = getMSTime();
     if (state.RideClickMs && getMSTimeDiff(state.RideClickMs, now) < BOT_RIDE_CLICK_INTERVAL_MS)
@@ -1845,7 +1830,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
 
 namespace
 {
-    /// Item 934: the unit \a bot possesses (CHARM_TYPE_POSSESS: Unit::isPossessed, its charmer the bot); none while
+    /// The unit \a bot possesses (CHARM_TYPE_POSSESS: Unit::isPossessed, its charmer the bot); none while
     /// the bot is seated on a vehicle (that charm is DriveControlledVehicle's).
     Unit* GetPossessedUnit(Player* bot)
     {
@@ -1855,7 +1840,7 @@ namespace
         return charm;
     }
 
-    /// Item 934: the client's CMSG_PET_ACTION for \a pet (WorldSession::HandlePetAction, then HandlePetActionHelper:
+    /// The client's CMSG_PET_ACTION for \a pet (WorldSession::HandlePetAction, then HandlePetActionHelper:
     /// the ownership, alive, known-spell and CheckPetCast checks a player's click goes through).
     void SendPetAction(Player* bot, Unit* pet, uint32 packedAction, ObjectGuid target)
     {
@@ -1867,7 +1852,7 @@ namespace
         bot->GetSession()->HandlePetAction(packet);
     }
 
-    /// Item 934: the height a possessed flyer keeps over its target ("stay floating high enough, the soldiers will
+    /// The height a possessed flyer keeps over its target ("stay floating high enough, the soldiers will
     /// not attack you"), well inside a 100 yd siphon.
     constexpr float BOT_POSSESS_HOVER = 30.0f;
     constexpr uint32 BOT_PET_ACTION_REFIRE_MS = 8000;      // Siphon of Acherus 51859: a 6 s aura, one tick at its end
@@ -1946,7 +1931,7 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
         return false;
     }
 
-    // Item 1176: seated on a vehicle, the pet bar is the vehicle's own spells (Deliver Stolen Horse 52264 is slot 1 of
+    // Seated on a vehicle, the pet bar is the vehicle's own spells (Deliver Stolen Horse 52264 is slot 1 of
     // the Havenshire horses for 12680's `|petaction 1` row): DriveControlledVehicle / UseQuestVehicleSpell cast them.
     if (bot->GetVehicle())
         return false;
@@ -1999,7 +1984,7 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
             }
             if (candidate.QuestId == questId && candidate.Action == BotGuideAction::Accept)
                 break;
-            // Item 1176: the quest's `|invehicle` leg boarded the vehicle whose bar the slot is: the row's own action
+            // The quest's `|invehicle` leg boarded the vehicle whose bar the slot is: the row's own action
             // (DoUse -> RewindToVehicleLeg) rides it again, not a possession click further back.
             if (candidate.QuestId == questId && candidate.InVehicle)
                 return false;
@@ -2175,7 +2160,7 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
     Creature* const vehicle = vehicleBase->ToCreature();
     if (!vehicle || !sObjectMgr->GetQuestTemplate(questId) || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
         return false;
-    // Item 1069: the scene item's own vehicle is held by UseSceneItem (this returned true every tick, so the hold that
+    // The scene item's own vehicle is held by UseSceneItem (this returned true every tick, so the hold that
     // refreshes the step's budget never ran and the 30 s use budget expired seated).
     if (IsSceneItemVehicle(bot, vehicle, state.SceneStep == state.Step && state.SceneUseMs))
         return false;
@@ -2183,9 +2168,9 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
     if (bot->isMoving())
         bot->StopMoving();
 
-    // Item 804: a vehicle the bot controls is driven into its spell's range (Reaping Blows only lands
+    // A vehicle the bot controls is driven into its spell's range (Reaping Blows only lands
     // within melee reach); one a script drives keeps its own ride.
-    // Item 705: a vehicle whose own script runs a path (Crowley's Horse 35231 for 14212) is never driven.
+    // A vehicle whose own script runs a path (Crowley's Horse 35231 for 14212) is never driven.
     bool const drive = vehicle->GetCharmerGUID() == bot->GetGUID() && !VehicleRunsOwnPath(vehicle);
     VehicleEngage const engage = EngageFromQuestVehicle(bot, state, questId, vehicle, drive);
     if (engage == VehicleEngage::Cast || engage == VehicleEngage::Driving)
@@ -2210,7 +2195,7 @@ namespace
         return caster->GetDistance(target) <= std::max(2.0f, spellInfo->GetMaxRange(false, caster) - 1.5f);
     }
 
-    /// Item 705: \a caster's \a spellInfo reaches \a target by the server's own measure (Spell::GetMinMaxRange +
+    /// \a caster's \a spellInfo reaches \a target by the server's own measure (Spell::GetMinMaxRange +
     /// Spell::CheckRange, strict): the exact distance between the two against the spell's min/max range for that
     /// target plus both combat reaches, with no movement bonus or spell mod (a conservative pick) and a 0.5 yd margin.
     bool InServerSpellRange(Unit const* caster, Unit const* target, SpellInfo const* spellInfo)
@@ -2235,12 +2220,12 @@ namespace
         return distSq <= maxRange * maxRange && (range.Min <= 0.0f || distSq >= (range.Min + 0.5f) * (range.Min + 0.5f));
     }
 
-    /// Item 705: \a vehicle's own script moves it - its waypoint path is running, or its SmartAI starts one
+    /// \a vehicle's own script moves it - its waypoint path is running, or its SmartAI starts one
     /// (SMART_ACTION_WP_START in its creature script or in a timed actionlist the script calls). Crowley's Horse
     /// 35231 starts path 35231 5 s after the summon and ejects the rider at the end: the rider only casts.
     bool VehicleRunsOwnPath(Creature const* vehicle)
     {
-        // Item 1176: a waypoint generator counts while it moves the vehicle: an Acherus Deathcharger 28782 left by its
+        // A waypoint generator counts while it moves the vehicle: an Acherus Deathcharger 28782 left by its
         // Dark Rider kept a stalled one, and the bot that boarded it sat at the stable without the leg completing.
         if (vehicle->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE && !vehicle->movespline->Finalized())
             return true;
@@ -2273,7 +2258,7 @@ namespace
     /// How long a quest vehicle's spell skips a target it hit or the server refused as out of range.
     constexpr uint32 BOT_VEHICLE_TARGET_SKIP_MS = 30 * IN_MILLISECONDS;
 
-    /// Item 946: how long an attacker of the ride is not aimed at again after a hit or a range refusal: Throw Torch's
+    /// How long an attacker of the ride is not aimed at again after a hit or a range refusal: Throw Torch's
     /// stalker despawns 3 s after its hit, so one still on the ride after this was missed.
     constexpr uint32 BOT_VEHICLE_ATTACKER_SKIP_MS = 4 * IN_MILLISECONDS;
 
@@ -2434,7 +2419,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
     for (auto itr = state.VehicleTargetSkip.begin(); itr != state.VehicleTargetSkip.end();)
         itr = getMSTimeDiff(itr->second, getMSTime()) >= BOT_VEHICLE_TARGET_SKIP_MS ? state.VehicleTargetSkip.erase(itr) : std::next(itr);
 
-    // Item 946: the ride's own attackers first - each Throw Torch hit despawns its stalker 3 s later and credits it - and
+    // The ride's own attackers first - each Throw Torch hit despawns its stalker 3 s later and credits it - and
     // after the objective is done too: the 14212 riders reached 30/30 and were then killed on the horse by the
     // stalkers that kept pace with it, with no torch thrown at them.
     if (vehicle && CastVehicleSpellAtAttackers(bot, state, questId, vehicle))
@@ -2464,7 +2449,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             std::vector<uint32> entries = { uint32(objective.ObjectID) };
             for (uint32 entry : GetKillCreditCreatures(uint32(objective.ObjectID)))
                 entries.push_back(entry);
-            // Item 1176: a target condition that the spell's target stand near a creature (Deliver Stolen Horse 52264:
+            // A target condition that the spell's target stand near a creature (Deliver Stolen Horse 52264:
             // CONDITION_NEAR_CREATURE Salanar the Horseman 28653 within 5 yd) names where the spell is cast: beside that
             // creature, wherever it is (Salanar patrols Death's Breach, outside the stable's area the horse is taken in).
             std::unordered_map<uint32, float> nearDist;
@@ -2492,7 +2477,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // Driving: the nearest target in the vehicle's area within the creature search range
             // (the vehicle's script may despawn it outside the area it was given in).
             float const searchReach = drive && !launch ? std::max(castReach, BOT_CREATURE_SEARCH_RANGE) : castReach;
-            // Item 705: the nearest live target the server's own range check accepts from the vehicle (the caster),
+            // The nearest live target the server's own range check accepts from the vehicle (the caster),
             // never one it already hit (Throw Torch's stalker despawns 3 s later) or refused as out of range; the
             // nearest other one is where a driven vehicle goes. A scripted ride waits for its path to bring one in.
             uint32 const nowMs = getMSTime();
@@ -2581,7 +2566,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             + ") for quest " + std::to_string(questId),
             std::to_string(uint32(vehicle->GetDistance(driveTarget))) + " yd away");
     }
-    // Item 1176: the vehicle's speed buff on a long drive; a moving drive is the step's progress.
+    // The vehicle's speed buff on a long drive; a moving drive is the step's progress.
     CastVehicleSpeedSpell(bot, state, vehicle, vehicle->GetDistance(driveTarget));
     if (!vehicle->movespline->Finalized())
         RefreshStepBudget(state, getMSTime());
@@ -2590,7 +2575,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
 
 namespace
 {
-    /// Item 1176: \a spellInfo is a self speed buff (Gallop 52268: aura 31 on the caster).
+    /// \a spellInfo is a self speed buff (Gallop 52268: aura 31 on the caster).
     bool IsSelfSpeedBuff(SpellInfo const* spellInfo)
     {
         if (!spellInfo->IsPositive())
@@ -2603,7 +2588,7 @@ namespace
         return false;
     }
 
-    /// Item 1176: a vehicle row spell's cast is held for this long while the quest's credit comes (refreshing the budget).
+    /// A vehicle row spell's cast is held for this long while the quest's credit comes (refreshing the budget).
     constexpr uint32 BOT_VEHICLE_ROW_HOLD_MS = 20000;
     constexpr uint32 BOT_VEHICLE_ROW_RECAST_MS = 5000;
 }
@@ -2795,7 +2780,7 @@ bool BotQuestMgr::UseVehicleRowSpell(Player* bot, State& state, BotGuideStep con
     return true;
 }
 
-/// Item 1321: \a vehicle's own way out - a spell that force-casts on its rider a spell summoning another vehicle for it
+/// \a vehicle's own way out - a spell that force-casts on its rider a spell summoning another vehicle for it
 /// (SummonProperties control 4: the rider boards the summon). Skeletal Gryphon Escape 52588 of the Scarlet Cannon 28833
 /// force-casts 52589, which summons the Scourge Gryphon 28864 that flies its rider to Death's Breach. Cast once per seat.
 bool BotQuestMgr::CastVehicleEscapeSpell(Player* bot, State& state, Creature* vehicle)
@@ -2929,8 +2914,8 @@ bool BotQuestMgr::RewindToVehicleLeg(Player* bot, State& state, BotGuideStep con
 
 void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
 {
-    // `use` steps name the item to use (`use the Milly's Fire Extinguisher##58362`, now
-    // carried in `bot_guide_step.item_id`) and the quest is the one *that item* belongs
+    // `use` steps name the item to use (`use the Milly's Fire Extinguisher##58362`, carried
+    // in `bot_guide_step.item_id`) and the quest is the one *that item* belongs
     // to, not the most recent accept - the compiler drops the quest from these steps and
     // a guide interleaves quests (see ResolveUseStepQuest). A `cast` step's id is a
     // spell, not an item, so it keeps the most recent accept; the item goes on the
@@ -2939,7 +2924,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     uint32 const questId = ResolveUseStepQuest(bot,
         step.QuestId ? step.QuestId : state.CurrentQuest, guideItemId);
 
-    // Item 1054: a self-buff use (the row is done on its item's own aura) is the bot drinking the potion where its
+    // A self-buff use (the row is done on its item's own aura) is the bot drinking the potion where its
     // spell may be cast; none of the targeted paths below applies to it.
     if (uint32 const selfBuffSpell = SelfBuffUseSpell(step))
         if (DoSelfBuffUse(bot, state, step, questId, selfBuffSpell))
@@ -2948,7 +2933,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && UseQuestVehicleSpell(bot, state, questId))
         return;
 
-    // Item 1176: a row with no item whose quest's `|invehicle` leg just before it boarded the vehicle the row's ability is
+    // A row with no item whose quest's `|invehicle` leg just before it boarded the vehicle the row's ability is
     // on: the vehicle is gone (the rider died, Repo 52265 despawned the horse), so the leg is ridden again - not a
     // missing quest item.
     if (questId && !guideItemId && step.Action == BotGuideAction::Use && RewindToVehicleLeg(bot, state, step, questId))
@@ -2981,12 +2966,12 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
-    // Item 1312: an objective credited for each of the bot's own summoned creatures brought to its giver, which the
+    // An objective credited for each of the bot's own summoned creatures brought to its giver, which the
     // item makes out of the creatures its trap works on (12698's Scarlet Ghouls): gather them here first.
     if (questId && guideItemId && GatherOwnedSummonsWithItem(bot, state, questId, guideItemId))
         return;
 
-    // Item 804: the row names the creature the item works on (compiled from its spell's conditions).
+    // The row names the creature the item works on (compiled from its spell's conditions).
     if (questId && guideItemId && step.NpcId && UseItemOnStepCreature(bot, state, step, questId, guideItemId))
         return;
 
@@ -3014,7 +2999,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && guideItemId && !step.NpcId && UseItemAtSpellTargetCreature(bot, state, questId, guideItemId))
         return;
 
-    // Item 799: a row carrying a scripted event is the executor's (DoScriptedEvent); UseSceneItem stays for
+    // A row carrying a scripted event is the executor's (DoScriptedEvent); UseSceneItem stays for
     // the rows of an older import without the event columns.
     if (questId && guideItemId && !step.HasScriptedEvent() && UseSceneItem(bot, state, step, questId, guideItemId))
         return;
@@ -3030,7 +3015,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     // actually missing; leave the quest to the give-up path, whose `objective_no_credit`
     // row is the honest bucket for "the world cannot credit this objective" and now names
     // the objective (RecordObjectiveDefect).
-    // Item 1302: the guide's item has credited everything its own spell serves (the Teleportation Scroll 227669's
+    // The guide's item has credited everything its own spell serves (the Teleportation Scroll 227669's
     // KILL_CREDIT 228581 "Use the teleportation scroll", its DUMMY the teleport): the row's use is done, and the
     // quest's other objectives ("Meet Jaina in Silithus") are the next rows'. Zygor's `|complete zone("Silithus")`.
     if (questId && guideItemId && !step.Bound)
@@ -3059,7 +3044,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
 
     if (questId && HasIncompleteInteractionObjective(bot, questId))
     {
-        // Item 775: the use cannot credit the quest's open objective - stop, not skip.
+        // The use cannot credit the quest's open objective - stop, not skip.
         std::string const blocker = DescribeQuestItemUseBlocker(bot, questId, guideItemId);
         if (!blocker.empty())
         {
@@ -3068,7 +3053,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         }
         else if (step.Bound)
         {
-            // Item 484: a bound `use` row is its step's objective - with no living target it waits
+            // A bound `use` row is its step's objective - with no living target it waits
             // at its point for a respawn (or lets its group's other rows act) instead of handing
             // the objective to a following step.
             uint32 entry = 0;
@@ -3236,7 +3221,7 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
         bot->StopMoving();
     BotAI::FaceForAction(bot, target);
     if (HoldForLanding(bot, state))
-        return true;    // item 1059: no dismount in the air: wait for the landing
+        return true;    // no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
@@ -3254,7 +3239,7 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
     if (result == SPELL_CAST_OK)
         state.ItemUseSeeded.insert(target->GetGUID());
     if (NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result))
-        return true;        // item 1021 / 1076: the step failed on the refusal or no-credit bound
+        return true;        // the step failed on the refusal or no-credit bound
     RefreshStepBudget(state, now);
     if (step.Bound)
     {
@@ -3396,7 +3381,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         return false;
 
     // Item mode: only while an ITEM objective is open (the item is used to make that item).
-    // Interaction mode (item 804): only while a MONSTER/TALKTO objective is open - the spell's
+    // Interaction mode: only while a MONSTER/TALKTO objective is open - the spell's
     // conditions then name the creature whose hit credits it.
     uint32 objectiveItemId = 0;
     if (!interactionObjective && !FindIncompleteItemObjective(bot, questId, objectiveItemId))
@@ -3421,11 +3406,11 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     if (!item || !spellInfo)
         return false;
     if (SpellReagentsMissing(bot, item, spellInfo))
-        return false;           // item 1021: the spell's reagents are still being collected
+        return false;           // the spell's reagents are still being collected
 
     // The creature entries the spell's own target selection accepts (its conditions).
     std::vector<uint32> entries = SpellConditionCreatureEntries(spellInfo);
-    // Item 893: no condition names a creature, but the spell summons the open objective's own creature
+    // No condition names a creature, but the spell summons the open objective's own creature
     // and that summon's SmartAI acts on creatures in range (57991 Westfall Stew -> 79450 summons 42617,
     // whose "just summoned" rows set data on the homeless within 8 yd; each one that eats credits 42617).
     // Those entries are where the item is used, inside that range, skipping one already wearing the
@@ -3475,7 +3460,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     if (bot->isMoving())
         bot->StopMoving();
     if (HoldForLanding(bot, state))
-        return true;    // item 1059: no dismount in the air: wait for the landing
+        return true;    // no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     if (explicitUnit)
@@ -3630,7 +3615,7 @@ bool BotQuestMgr::UseSummonItemNear(Player* bot, State& state, uint32 questId, u
     if (bot->isMoving())
         bot->StopMoving();
     if (HoldForLanding(bot, state))
-        return true;    // item 1059: no dismount in the air: wait for the landing
+        return true;    // no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     BotAI::FaceForAction(bot, target);
@@ -3818,7 +3803,7 @@ bool BotQuestMgr::DoSelfBuffUse(Player* bot, State& state, BotGuideStep const& s
     }
 
     if (HoldForLanding(bot, state))
-        return true;    // item 1059: no dismount in the air: wait for the landing
+        return true;    // no dismount in the air: wait for the landing
     if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
         BotTravelMgr::Dismount(bot);
     // The item's cooldown or the global cooldown is a wait, not a failed use.
@@ -3907,7 +3892,7 @@ bool BotQuestMgr::KeepSelfBuffUp(Player* bot, State& state, BotGuideStep const& 
     if (!bot->GetSpellHistory()->IsReady(spellInfo, item->GetEntry()) || bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
         return false;
     if (BotTravelMgr::InAir(bot))
-        return false;   // item 1059: no dismount in the air; the travel lands it first
+        return false;   // no dismount in the air; the travel lands it first
     if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
@@ -3957,7 +3942,7 @@ void BotQuestMgr::NoteSelfBuffAura(Player* bot, State& state)
 
 namespace
 {
-    /// Item 794: how far around a scene step's point its item spell's spell-focus object is looked for.
+    /// How far around a scene step's point its item spell's spell-focus object is looked for.
     constexpr float SCENE_FOCUS_SEARCH_RANGE = 60.0f;
 
     /// The nearest spawned spell-focus gameobject of one focus type (GameObjectFocusCheck without its
@@ -4043,7 +4028,7 @@ int32 BotQuestMgr::WalkAndUseSceneItem(Player* bot, State& state, BotGuideStep c
     }
 
     if (HoldForLanding(bot, state))
-        return 0;       // item 1059: no dismount in the air: wait for the landing
+        return 0;       // no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     if (bot->isMoving())
@@ -4082,10 +4067,10 @@ namespace
         }
     }
 
-    /// Item 799: how far around the bot the step's actors are looked for (the Westfall Thugs stand ~5 yd
+    /// How far around the bot the step's actors are looked for (the Westfall Thugs stand ~5 yd
     /// from the areatrigger's centre; a scene's actors are inside its phase around the point).
     constexpr float SCRIPTED_EVENT_ACTOR_RANGE = 40.0f;
-    // Item 799: how often one step's event is started again after it ended without this bot's credit
+    // How often one step's event is started again after it ended without this bot's credit
     // (another player was its invoker); each start then has its own two sends.
     constexpr uint8 SCRIPTED_EVENT_MAX_REARMS = 3;
     /// The margin after a known hold before the hold is over without its signal: a fifth of the hold, at
@@ -4093,18 +4078,18 @@ namespace
     /// Longest a bot waits inside a trigger for the script's reset (an actor alive again) before it gives up.
     constexpr uint32 SCRIPTED_EVENT_RESET_WAIT_MS = 120 * IN_MILLISECONDS;
     uint32 ScriptedEventMarginMs(uint32 holdMs) { return std::max<uint32>(10 * IN_MILLISECONDS, holdMs / 5); }
-    /// Item 981: how long a bot standing at a spawned areatrigger's centre waits for its inside set to take it
+    /// How long a bot standing at a spawned areatrigger's centre waits for its inside set to take it
     /// (the trigger's own update adds it) before the event is the step's own path's.
     constexpr uint32 SCRIPTED_EVENT_INSIDE_WAIT_MS = 10 * IN_MILLISECONDS;
 
-    /// Item 981: an event started by a place (a client areatrigger or a spawned one): one entry runs it once, so a
+    /// An event started by a place (a client areatrigger or a spawned one): one entry runs it once, so a
     /// later step of the same quest naming the same trigger is the same event.
     bool IsLocationEventTrigger(BotGuideEventTrigger t)
     {
         return t == BotGuideEventTrigger::AreaTrigger || t == BotGuideEventTrigger::AtSpawn;
     }
 
-    /// Item 981: remember that this bot held through (or got credit from) a location-triggered event.
+    /// Remember that this bot held through (or got credit from) a location-triggered event.
     template <typename StateT>
     void NoteLocationEventDone(StateT& state, BotGuideStep const& step)
     {
@@ -4115,7 +4100,7 @@ namespace
         state.EventDoneTriggerId = step.EventTriggerId;
     }
 
-    /// Item 916: the creature entries a scripted event's kill row stands for - every id its target line names
+    /// The creature entries a scripted event's kill row stands for - every id its target line names
     /// (BotGuideStep::NpcEntries) plus every creature whose entry or KillCredit1/2 is the row's MONSTER objective
     /// (GetKillCreditCreatures). A prison click starts the event on whichever prisoner the script binds (12848's
     /// prison 191577 holds 29567 while the Horde line names only 29565), and that prisoner credits the objective.
@@ -4148,7 +4133,7 @@ void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideS
     if (alive)
         *alive = 0;
     // The step's kill targets: this row's, or its step's kill rows' (a talk row's npc is the speaker).
-    // Item 916: each kill row's every id and the creatures crediting its MONSTER objective.
+    // Each kill row's every id and the creatures crediting its MONSTER objective.
     std::vector<uint32> entries;
     if (state.Route)
         for (BotGuideStep const& row : state.Route->Steps)
@@ -4174,7 +4159,7 @@ void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideS
     if (alive)
         *alive = living;
 
-    // Item 803: the event's talk phase. An areatrigger event's actors stand there immune whether or not
+    // The event's talk phase. An areatrigger event's actors stand there immune whether or not
     // it runs (Westfall's trigger NPC summons its Thugs on spawn and on every reset, before any invoker), so
     // a living actor says nothing; another player with the quest incomplete standing inside the trigger
     // is the one the trigger fired for - the script takes the first player in and ignores the rest.
@@ -4195,7 +4180,7 @@ void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideS
 
 std::vector<uint32> BotQuestMgr::ScriptedEventActorEntries(Player* bot, State const& state, BotGuideStep const* step) const
 {
-    // Item 803: the act phase of this step's event only - its actors are then fought even in another
+    // The act phase of this step's event only - its actors are then fought even in another
     // player's fight (the script credits every tapper); every other creature keeps Fightable's rule.
     std::vector<uint32> entries;
     if (!bot || !step || !step->HasScriptedEvent() || state.EventStep != step->Order
@@ -4256,7 +4241,7 @@ bool BotQuestMgr::IsScriptedEventCredited(Player* bot, BotGuideStep const& step)
         return true;
     if (step.Bound && IsBoundStepDone(bot, step))
         return true;
-    // Item 981: the row's own objective (Zygor's 1-based `|q q/n`): a quest whose other objectives are still open
+    // The row's own objective (Zygor's 1-based `|q q/n`): a quest whose other objectives are still open
     // (46727: 337817 credits at the end of the conversation while 337818 waits for the click) has this row's event over.
     if (step.ObjectiveIndex >= 1)
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
@@ -4359,7 +4344,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         state.EventInsideWaitMs = 0;
         state.SceneWalkStep = UINT32_MAX;
         state.SceneFocusStep = UINT32_MAX;
-        // Item 981: the same place's event already ran for this quest (an earlier step held through it or got its
+        // The same place's event already ran for this quest (an earlier step held through it or got its
         // credit; 46727's two objectives share at_spawn:55): no second hold - this step acts at once.
         if (IsLocationEventTrigger(step.EventTrigger) && state.EventDoneQuest == questId
             && state.EventDoneTrigger == uint8(step.EventTrigger) && state.EventDoneTriggerId == step.EventTriggerId)
@@ -4446,8 +4431,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         {
             case BotGuideEventTrigger::Use:
             {
-                // A scene item used mid-fight does not seat the bot (the slice's first staged 26228 use: no
-                // vehicle, a whole hold lost before the retry): the fight comes first, the use after it.
+                // A scene item used mid-fight does not seat the bot (a 26228 use in combat: no vehicle, and the
+                // hold is lost before the retry): the fight comes first, the use after it.
                 if (bot->IsInCombat())
                     return true;
                 int32 const used =WalkAndUseSceneItem(bot, state, step, questId, step.EventTriggerId);
@@ -4479,7 +4464,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                 if (inside == 0)
                     return true;
                 if (HoldForLanding(bot, state))
-                    return true;    // item 1059: no dismount in the air: wait for the landing
+                    return true;    // no dismount in the air: wait for the landing
                 if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
                     BotTravelMgr::Dismount(bot);
                 if (bot->isMoving())
@@ -4510,7 +4495,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                     return true;
                 }
                 if (HoldForLanding(bot, state))
-                    return true;    // item 1059: no dismount in the air: wait for the landing
+                    return true;    // no dismount in the air: wait for the landing
                 if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
                     BotTravelMgr::Dismount(bot);
                 if (bot->isMoving())
@@ -4549,7 +4534,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
             {
                 // The step's own talk / click path does the interaction: the hold starts once the bot is at the
                 // target, and this tick still runs that path.
-                // Item 1337: so that path has to be the one on the cursor. A start (a restart after a hold with no
+                // So that path has to be the one on the cursor. A start (a restart after a hold with no
                 // end, a rearm) reached on another row of the bound group - the kill row the click's Advance moved
                 // to - puts the cursor back on the group's talk / click row first; holding from the kill row
                 // counted a send that never talked or clicked.
@@ -4573,7 +4558,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                             break;
                         }
                 }
-                // Item 1337: a click's trigger is the object the click row uses (DoClick's own pick: its entries or
+                // A click's trigger is the object the click row uses (DoClick's own pick: its entries or
                 // same-named ones, a ready one before one an earlier click left used), not only the pinned entry.
                 WorldObject* target = nullptr;
                 if (step.EventTrigger == BotGuideEventTrigger::Talk)
@@ -4726,7 +4711,7 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
 
     constexpr float USE_OBJECT_RANGE = 15.0f;
     // Walk to the height of the object standing at the point, not to whatever floor the
-    // top-down probe found there (item 613).
+    // top-down probe found there.
     if (GameObject* pointObject = FindObjectiveGameObject2d(bot, x, y, USE_OBJECT_RANGE))
         if (std::fabs(pointObject->GetPositionZ() - z) > 10.0f)
             z = pointObject->GetPositionZ();
@@ -4761,11 +4746,11 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), questId, "used").UInt("gameobject", go->GetEntry()).Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
-    SelectGameObjectGossipOption(bot, go, step.GossipOptionId, questId, step.GossipOptionText);    // item 761, 1167
+    SelectGameObjectGossipOption(bot, go, step.GossipOptionId, questId, step.GossipOptionText);
     return true;
 }
 
-/// Item 884: a `cast` step casts the spell it names. A spell that only opens a trade-skill window
+/// A `cast` step casts the spell it names. A spell that only opens a trade-skill window
 /// (SPELL_EFFECT_TRADE_SKILL: Runeforging 53428) stands for using that window, which a bot has none of: it
 /// casts one known ability of the same skill line instead - an item-enchant one (a rune) on the equipped
 /// main-hand. A spell focus the cast needs (the Runeforge) is walked to first; with none, the step's point.
@@ -4887,7 +4872,7 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     // A bot arriving on its travel mount: the core refuses a mounted cast (SPELL_FAILED_NOT_MOUNTED) of a
     // spell without SPELL_ATTR0_ALLOW_WHILE_MOUNTED. Dismount, as the quest-item paths do, before casting.
     if (HoldForLanding(bot, state))
-        return true;    // item 1059: no dismount in the air: wait for the landing
+        return true;    // no dismount in the air: wait for the landing
     if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !castInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
@@ -4917,8 +4902,8 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     return true;
 }
 
-/// Item 1021: count the core's refusals of a quest item used on its target; the step fails with
-/// PROBLEM_ITEM_USE_REFUSED after SELF_BUFF_MAX_FAILS consecutive non-transient ones. Item 1076: also count the landed
+/// Count the core's refusals of a quest item used on its target; the step fails with
+/// PROBLEM_ITEM_USE_REFUSED after SELF_BUFF_MAX_FAILS consecutive non-transient ones. Also count the landed
 /// uses with no rise of the quest's objective total; the step fails with PROBLEM_ITEM_USE_NO_CREDIT after
 /// ITEM_USE_MAX_LANDED_NO_CREDIT of them. Returns true when this call failed the step.
 void BotQuestMgr::SyncItemUseStreak(State& state)
@@ -5001,7 +4986,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
 
     // The guide's item first; then any carried item that is *this quest's* (see
     // IsQuestItemForQuest). An unrelated quest item must not be used: it credits nothing and, by
-    // reporting "busy", used to keep the step looping until its watchdog fired.
+    // reporting "busy", keeps the step looping until its watchdog fires.
     Item* item = FindUsableQuestItem(bot, guideItemId);
     if (!item && !guideItemId)
         item = FindUsableQuestItem(bot);
@@ -5011,9 +4996,9 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         return false;
     if (SpellInfo const* useInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
         if (SpellReagentsMissing(bot, item, useInfo))
-            return false;       // item 1021: the spell's reagents (7 x 48106) are still being collected
+            return false;       // the spell's reagents (7 x 48106) are still being collected
 
-    // Item 484: the item is aimed only at an objective it serves. A spell that credits an objective
+    // The item is aimed only at an objective it serves. A spell that credits an objective
     // through its own effect serves that objective alone - and once it is full the item is not used
     // at all (191763's disguise, KILL_CREDIT 187351, was cast 180 times at Matriarch Avethyra, the
     // quest's *kill* objective). A guide item (`##id` on a bound row) serves the row's `|q` pairs.
@@ -5044,7 +5029,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             state.LastItemUseMs = now;
             state.ItemSelfCastMs = now;
             if (HoldForLanding(bot, state))
-                return true;    // item 1059: no dismount in the air: wait for the landing
+                return true;    // no dismount in the air: wait for the landing
             if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
                 BotTravelMgr::Dismount(bot);
             bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
@@ -5089,7 +5074,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         if (!target)
             continue;
 
-        // Item 1320: a spell that picks its target itself by entry (TARGET_UNIT_NEARBY_ENTRY, no explicit unit target:
+        // A spell that picks its target itself by entry (TARGET_UNIT_NEARBY_ENTRY, no explicit unit target:
         // Signal Flare 77488 on the Frostmane Retreat bunnies) searches the caster's max range in 3D
         // (Spell::SelectImplicitNearbyTargets), so the bot stops walking once the target is inside that range less a
         // margin and in line of sight - a bunny floating 16 yd over the walkable ground is never within 4 yd.
@@ -5131,7 +5116,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         // refused every quest item with SPELL_FAILED_NOT_MOUNTED), so step off the
         // mount first.
         if (HoldForLanding(bot, state))
-            return true;    // item 1059: no dismount in the air: wait for the landing
+            return true;    // no dismount in the air: wait for the landing
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
 
@@ -5191,7 +5176,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
     //    26674's 315 Stalvan Mistmantle is credited by the Mistmantle Family Ring's own use
     //    (`event_scripts` 25759 `SCRIPT_COMMAND_KILL_CREDIT`), and the ring (59363) is the quest's
     //    provided item; the guide's `use the Mistmantle Family Ring##59363` step is the client's
-    //    own instruction for it (25 live hits);
+    //    own instruction for it;
     // and the last one is the same as it was: the item belongs on an interaction target when
     // there is one, which the loop above already tried - *unless* that MONSTER objective cannot
     // be delivered at all (no spawn anywhere, nothing credits it), because then there is no
@@ -5240,7 +5225,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             // A mounted player cannot cast the item's on-use spell (see the note on the target
             // path above), so step off the mount first.
             if (HoldForLanding(bot, state))
-                return true;    // item 1059: no dismount in the air: wait for the landing
+                return true;    // no dismount in the air: wait for the landing
             if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
                 BotTravelMgr::Dismount(bot);
 
@@ -5264,7 +5249,7 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     // per prerequisite per route pass bounds the whole mechanism. Both refusals are logged: this
     // function returning false is what makes the caller write the successor's ledger row, so which
     // refusal fired is the difference between "the route deliberately abandoned the prerequisite"
-    // and "the walk back had nowhere to go" (roadmap item 84).
+    // and "the walk back had nowhere to go".
     if (state.GivenUpQuests.count(prereqQuestId))
     {
         GuideEv("cursor", "rewound", bot, state).Str("result", "refused").Str("reason", "given_up_this_pass").UInt("prereq", prereqQuestId).UInt("quest", questId).Str("detail", DescribeGiveUpHead(state.GivenUpQuests.at(prereqQuestId))).Emit();
@@ -5369,7 +5354,7 @@ std::string BotQuestMgr::DescribeGivenUpBlocker(State const& state, uint32 block
     if (!blocking || itr == state.GivenUpQuests.end())
         return "";
 
-    // This refusal is not the item-83 defect the bare gate text reads like: the predecessor is
+    // This refusal is not the step-order defect the bare gate text reads like: the predecessor is
     // not merely behind the cursor, the route has already abandoned it for this pass (its own
     // step burned its budget with no credit and the ledger recorded why). Nothing can walk back
     // to satisfy it, so the row names the head of the skip and the head's own ledger row - which
@@ -5446,7 +5431,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         char const* const recorded = RecordObjectiveDefect(bot, state, questId,
             " at the give-up after " + std::to_string(state.RetryCount) + " rewind(s)");
 
-        // Item 775: stop at the turn-in (the relog retry first) instead of moving past the quest.
+        // Stop at the turn-in (the relog retry first) instead of moving past the quest.
         FailStep(bot, state, questId, recorded ? recorded : PROBLEM_OBJECTIVE_NO_CREDIT,
             "objective total " + std::to_string(GetQuestObjectiveTotal(bot, questId)) + " unchanged after "
             + std::to_string(state.RetryCount) + " rewind(s) to its objective steps");
@@ -5459,11 +5444,10 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         return false;
     }
 
-    // The objective leg of the quest's last block before the turn-in. Item 484: a bound row (an
+    // The objective leg of the quest's last block before the turn-in. A bound row (an
     // action line bound to its step's `|q`) carries the step's objective itself, so it is the
     // leg to rewind to - the first row of its group - over the block's completion-only line; a
-    // bound `talk`/`target` row is such a leg too. (The block's quest-less `kill` the rewind
-    // used to prefer is a bound row with the quest now.)
+    // bound `talk`/`target` row is such a leg too.
     uint32 rewindIndex = uint32(state.Route->Steps.size());
     uint32 objectiveOrder = uint32(state.Route->Steps.size());
     uint32 fallbackIndex = uint32(state.Route->Steps.size());   // the last objective block when every one's objective is done
@@ -5492,7 +5476,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
                 default:
                     break;
             }
-            // Item 1083: the leg's own objective must still be open (a step with no objective index may credit).
+            // The leg's own objective must still be open (a step with no objective index may credit).
             if (objectiveLeg && rewindIndex == state.Route->Steps.size() && candidate.ObjectiveIndex >= 1)
                 if (Quest const* rewindQuest = sObjectMgr->GetQuestTemplate(questId))
                     if (QuestObjective const* own = GetGuideQuestObjective(rewindQuest, candidate.ObjectiveIndex))
@@ -5521,7 +5505,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     }
 
     if (rewindIndex == state.Route->Steps.size())
-        rewindIndex = fallbackIndex;    // item 1083: no leg names an open objective - today's last block
+        rewindIndex = fallbackIndex;    // no leg names an open objective - today's last block
 
     if (rewindIndex != state.Route->Steps.size() && state.Route->Steps[rewindIndex].Bound)
     {
@@ -5533,7 +5517,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     if (rewindIndex == state.Route->Steps.size())
         return false;
 
-    // Item 1335: an objective credited for owned summons (12698's Scarlet Ghouls) is open and fewer of them follow the
+    // An objective credited for owned summons (12698's Scarlet Ghouls) is open and fewer of them follow the
     // bot (within OWNED_SUMMON_FOLLOW_YD) than it lacks: the objective leg is a bare hint at the giver that finishes on arrival, so go back to the
     // item use that makes the summons - the nearest earlier `use` row of this quest's item, back to its accept.
     if (Quest const* summonQuest = sObjectMgr->GetQuestTemplate(questId))
@@ -5655,7 +5639,7 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
     if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true))
         return false;
 
-    // The scan is the shared detector (roadmap item 139); what is quest-specific
+    // The scan is the shared detector; what is quest-specific
     // is only what must *not* be fled: the mob we are already fighting, and a
     // fire that is the target of an incomplete objective - the bot's quest item
     // will extinguish it, so it must be approached, not avoided. The item is
@@ -5744,7 +5728,7 @@ namespace
             || action == BotGuideAction::Cast || action == BotGuideAction::Click;
     }
 
-    // Item 812: a corpse lasts `Corpse.Decay.Normal` (300 s); the queue keeps one for 120 s.
+    // A corpse lasts `Corpse.Decay.Normal` (300 s); the queue keeps one for 120 s.
     constexpr uint32 LOOT_QUEUE_MAX_MS = 120 * IN_MILLISECONDS;  // a corpse not reached by then is left
     constexpr float LOOT_QUEUE_RANGE = 60.0f;                    // ... and one farther than this
     constexpr float LOOT_REACH = 25.0f;                          // inside the loot manager's own 30 yd
@@ -5850,11 +5834,11 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     }
 
     uint32 const now = getMSTime();
-    // Item 1176: a Zygor `|invehicle` leg's objective is the seat, not a fight: the layer answers what attacks the bot
+    // A Zygor `|invehicle` leg's objective is the seat, not a fight: the layer answers what attacks the bot
     // and leaves the objective area alone (12680's ride step engaged every mob in the Havenshire paddock - a Havenshire
     // Stallion among them - while Stable Master Kitrik 28683's patrol closed in).
     hints.ObjectiveLeg = step && !step->InVehicle && IsObjectiveLegAction(step->Action);
-    // Item 1178: a step that acts at its point - a click, a use, a cast, or boarding an `|invehicle` leg's vehicle -
+    // A step that acts at its point - a click, a use, a cast, or boarding an `|invehicle` leg's vehicle -
     // plays the approach lane planner near that point (BotTargetMgr: the lane's pullable mobs cleared from the edge,
     // an elite's reach waited out) instead of the objective area's sweep or the travelling block's walk-through.
     hints.Approach = step && !hints.Grinding && !bot->GetVehicleBase()
@@ -5864,7 +5848,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     if (step && !hints.QuestId)
         hints.QuestId = ResolveStepQuest(state, *step);
 
-    // Item 813: a step that takes one thing and leaves plays grab_and_go - a click on a gameobject, or an
+    // A step that takes one thing and leaves plays grab_and_go - a click on a gameobject, or an
     // objective that needs exactly one (a gameobject's loot, a single drop or kill, one use or cast).
     if (!hints.GrabChecked)
     {
@@ -5925,7 +5909,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         }
     }
 
-    // Item 1178: the approach's alternative action points, every 2 s - an `|invehicle` leg's spellclick vehicles around
+    // The approach's alternative action points, every 2 s - an `|invehicle` leg's spellclick vehicles around
     // its point (the ones the bot's quest state binds first, as DriveVehicleLeg ranks them), a click step's gameobject
     // spawns around its point - and the guide's next point (the lane's exit leg). The lane planner picks among them.
     if (step && hints.Approach && hints.HasPoint && (!hints.ApproachTargetsMs || getMSTimeDiff(hints.ApproachTargetsMs, now) >= 2000))
@@ -5955,7 +5939,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
                         clickSpell = info.spellId;
                         break;
                     }
-                // Item 1178: the leg's rides only: a click that seats on a vehicle, bound by a condition naming the quest.
+                // The leg's rides only: a click that seats on a vehicle, bound by a condition naming the quest.
                 if (!clickSpell || !SpellClickSeatsOnVehicle(creature, clickSpell))
                     continue;
                 bool bound = sConditionMgr->SpellClickEventConditionsNameQuest(creature->GetEntry(), clickSpell, legQuest);
@@ -6003,7 +5987,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
             }
     }
 
-    // Item 1313: the walk to the quest's gossip NPC (ReenterQuestGossip) is the approach lane planner's, as a step's way in
+    // The walk to the quest's gossip NPC (ReenterQuestGossip) is the approach lane planner's, as a step's way in
     // to its action point is: the 198 yd from the Havenshire stable leg to Salanar dragged Citizens of Havenshire and
     // Scarlet Infantrymen (level 30) onto a level 9 bot. A ridden vehicle's passenger being killed is the step's hunt point
     // (an objective-area fight, not an approach: the approach block pulls no objectives). The guide's own point and
@@ -6044,7 +6028,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     hints.HeadingY = state.HasMoveTarget ? state.MoveY : hints.Y;
 
     // Sticky kills, refreshed on a timer (an objective that fills drops off the list) - but not
-    // while a scripted event of this step holds the bot at its point (item 799).
+    // while a scripted event of this step holds the bot at its point.
     if (step && (!hints.StickyMs || getMSTimeDiff(hints.StickyMs, now) >= 2000))
     {
         hints.StickyMs = now;
@@ -6059,14 +6043,14 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     // used on loses the credit), and a bot an event holds at its point or an escort leads answers
     // its attackers only.
     hints.Protected.clear();
-    // Item 1313: the quest NPC the bot walks to for its gossip is the step's own.
+    // The quest NPC the bot walks to for its gossip is the step's own.
     if (step && state.QuestGossipRoute == state.Route && state.QuestGossipStep == state.Step && !state.QuestGossipDone && state.QuestGossipEntry)
         hints.Protected.push_back(state.QuestGossipEntry);
     if (step && step->NpcId && (step->Action == BotGuideAction::Use || step->Action == BotGuideAction::Cast
         || step->Action == BotGuideAction::Click || step->Action == BotGuideAction::Talk
         || step->Action == BotGuideAction::Target))
         hints.Protected.push_back(step->NpcId);
-    // Item 1168: a `use` row without a creature whose item spell's conditions name the creatures it works on
+    // A `use` row without a creature whose item spell's conditions name the creatures it works on
     // (46716 Ireroot Seeds -> 65455 -> the 2002-2005 sprites of quest 13946): those are the step's own targets too,
     // not trash for the layer to pull - the step's every tick went to fighting them and none to the seeds.
     // An attacker among them is still fought.
@@ -6220,7 +6204,7 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
         return true;
     }
 
-    // Item 812: area loot. The leg under way: the yards it walked since the last tick.
+    // Area loot. The leg under way: the yards it walked since the last tick.
     float const bx = bot->GetPositionX();
     float const by = bot->GetPositionY();
     if (state.LootLegActive)
@@ -6372,7 +6356,7 @@ uint32 BotQuestMgr::RunLootPass(Player* bot, State& state, uint32 legs, float ya
 
 bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* step)
 {
-    // Item 811: the yards a fighting stint walks (a vehicle or a flight path is not walking).
+    // The yards a fighting stint walks (a vehicle or a flight path is not walking).
     sBotTargetMgr->Odometer(bot, state.Layer, !bot->GetVehicle() && !bot->IsInFlight() && !bot->IsFlying());
 
     // Riding a vehicle, on a flight path, airborne and unbothered, or mid-cast: nothing to decide.
@@ -6384,7 +6368,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     state.LayerFightOrRest = false;
     BuildTargetHints(bot, state, step);
 
-    // Item 813: Feign Death (the leaving kit's escape) holds the bot down (`UNIT_STATE_DIED`) until it is cancelled -
+    // Feign Death (the leaving kit's escape) holds the bot down (`UNIT_STATE_DIED`) until it is cancelled -
     // a player cancels it by moving. Once its threat drop has emptied the attacker list, the bot stands and walks on.
     if (bot->HasAuraType(SPELL_AURA_FEIGN_DEATH) && bot->getAttackers().empty())
     {
@@ -6407,7 +6391,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
                 if (std::none_of(state.PendingLoot.begin(), state.PendingLoot.end(),
                     [&](std::pair<ObjectGuid, uint32> const& entry) { return entry.first == previous->GetGUID(); }))
                     state.PendingLoot.emplace_back(previous->GetGUID(), now);
-                // Item 812: a corpse holding an item a quest still needs, in reach, is looted now
+                // A corpse holding an item a quest still needs, in reach, is looted now
                 // with no walking - in the same pass as every other queued corpse in reach.
                 if (sConfigMgr->GetBoolDefault("Bot.Loot.Area", true) && bot->IsWithinDist(previous, LOOT_COVER)
                     && BotLootMgr::HoldsNeededQuestItem(bot, previous, state.LayerHints.ItemId))
@@ -6442,7 +6426,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     state.LayerHints.EvTripId = state.Trip.EvTripId;
     BotTargetDecision const decision = sBotTargetMgr->Decide(bot, state.Layer, state.LayerHints);
 
-    // Item 813: the leaving phase replaces a retreat in flight (both walk away; only one may steer).
+    // The leaving phase replaces a retreat in flight (both walk away; only one may steer).
     if (state.Layer.Leaving && state.RetreatActive)
     {
         BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
@@ -6451,7 +6435,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         state.RetreatActive = false;
     }
 
-    // Item 813: the `Bot.Target.Grab.MaxBreakOffs`-th break-off on this grab_and_go step has ended: the step goes
+    // The `Bot.Target.Grab.MaxBreakOffs`-th break-off on this grab_and_go step has ended: the step goes
     // down the step-failure path (a relog and one retry, then the stop).
     if (state.Layer.BreakOffsSpent)
     {
@@ -6489,7 +6473,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             return true;
         }
         case BotTargetDecision::Kind::Rest:
-            // Item 719: a refused rest (a harmful spot, no safe point) falls through as a Yield.
+            // A refused rest (a harmful spot, no safe point) falls through as a Yield.
             if (RestInPlace(bot, state, decision.RestPct, decision.RestMana, decision.RestReady))
             {
                 state.LayerFightOrRest = true;
@@ -6497,7 +6481,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             }
             break;
         case BotTargetDecision::Kind::Hold:
-            // Item 1184: held in a fight, the bot does not chase what stands in the hold creature's reach.
+            // Held in a fight, the bot does not chase what stands in the hold creature's reach.
             if (decision.StopAttack && bot->GetVictim())
                 StopCombat(bot, state);
             if (bot->isMoving())
@@ -6505,7 +6489,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             state.HasMoveTarget = false;
             return true;
         case BotTargetDecision::Kind::Walk:
-            // Item 1178: the approach lane goes round a block through a detour point; the step walks on from there.
+            // The approach lane goes round a block through a detour point; the step walks on from there.
             if (bot->GetVictim())
                 StopCombat(bot, state);
             MoveToArriving(bot, state, decision.WalkX, decision.WalkY, decision.WalkZ, 2.0f, /*allowFly*/ false, "approach");
@@ -6519,7 +6503,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     if (bot->GetVictim())
         StopCombat(bot, state);
 
-    // Item 813: a break-off walks away from what is on the bot (the step would walk it into the grab); a
+    // A break-off walks away from what is on the bot (the step would walk it into the grab); a
     // leaving after the grab yields to the next step, which walks on.
     if (state.Layer.Leaving && state.Layer.LeaveReason == "break_off")
     {
@@ -6575,7 +6559,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
 
     uint32 const now = getMSTime();
 
-    // Item 946: a seated bot cannot walk away - the vehicle carries it (Crowley's Horse 35231 runs its own path for
+    // A seated bot cannot walk away - the vehicle carries it (Crowley's Horse 35231 runs its own path for
     // 14212) - and a retreat returning true holds the step action that casts the vehicle's spells. No retreat starts
     // while seated, and one in flight ends the tick the bot is seated.
     if (bot->GetVehicle())
@@ -6630,8 +6614,8 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
         bool const recovered = healthPct >= recoverPct;
         bool const expired = maxMs && now - state.RetreatStartMs >= maxMs;
 
-        // Over when the bot is out of the fight *and* back on its feet: that is the
-        // one exit the feature is for (measured: 15 of 179 live break-offs).
+        // Over when the bot is out of the fight *and* back on its feet:
+        // the one exit the retreat is for.
         if (clear && recovered)
         {
             BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
@@ -6650,12 +6634,12 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
         }
 
         // The budget's own purpose is the *route's*: a bot chased forever must not
-        // stand in a corner (item 106). Item 810: when it is spent the step resumes and
+        // stand in a corner. When it is spent the step resumes and
         // the target layer fights whatever is still on the bot (attackers first); the
         // projection then decides afresh whether the fight is worth breaking off again.
         if (expired)
         {
-            // Item 810: a bot the fight followed out is not turned round again at once - it fights
+            // A bot the fight followed out is not turned round again at once - it fights
             // for `Bot.Retreat.CooldownMs` (the floor and the projection are held off meanwhile).
             if (attackers)
                 state.RetreatQuietUntilMs = now + uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.CooldownMs", 10000)));
@@ -6683,10 +6667,9 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                 // A re-aim that follows a walk which did *not* move the bot is not a
                 // running line, it is a blocked one - and `MoveTo`'s de-duplication
                 // (same point within 0.5 yd -> no new spline) would then skip every
-                // retry, leaving the bot standing in the fight. Measured live: 4
-                // consecutive re-aims aimed at the same blocked point (1436, -3074).
+                // retry, leaving the bot standing in the fight.
                 // The line is then re-chosen without the straight-away direction.
-                // While the line *is* working it is kept as it was before item 150:
+                // While the line *is* working it is kept as it is:
                 // a direction that jitters every re-aim is not monotone, and the
                 // scored pick is a creature-grid search per candidate.
                 float const progressYd = sConfigMgr->GetFloatDefault("Bot.Retreat.ProgressYd", BOT_RETREAT_PROGRESS_YD);
@@ -6704,7 +6687,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
 
                 if (moved)
                 {
-                    // Item 928: the line is walked on the bot's floor; one that stops short is re-picked.
+                    // The line is walked on the bot's floor; one that stops short is re-picked.
                     RetreatLine const line = TraceRetreatLine(bot, dirX, dirY, distance);
                     x = line.X;
                     y = line.Y;
@@ -6712,12 +6695,12 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                     reachShort = line.Reach < distance * 0.5f;
                 }
 
-                if (!moved || reachShort || IsHarmfulLiquidAt(bot, x, y, z)) // item 922: a working line that now ends in lava is re-picked
+                if (!moved || reachShort || IsHarmfulLiquidAt(bot, x, y, z)) // a working line that now ends in lava is re-picked
                 {
                     newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ true, x, y, z, dirX, dirY);
                 }
 
-                // DIAG (item 150): the blocked line is the case worth a line of its
+                // DIAG: the blocked line is the case worth a line of its
                 // own - the working ones are cheap and repetitive, and the cycle's
                 // own start line already names the chosen line and its score.
                 if (!moved)
@@ -6763,7 +6746,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     if (state.RetreatQuietUntilMs && int32(state.RetreatQuietUntilMs - now) > 0)
         return false;
 
-    // Item 810: the fight's projection - time to die against time to kill, from the target
+    // The fight's projection - time to die against time to kill, from the target
     // layer's samples - and a health floor whatever the numbers. How many attackers there are is
     // not itself a reason: a bot that kills them faster than they kill it stays.
     float timeToDie = 0.0f;
@@ -6786,7 +6769,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             return false;
     }
 
-    // The escape point (roadmap item 150): still the way the reference's flee
+    // The escape point: still the way the reference's flee
     // geometry does it - a point away from everything that is hitting the bot -
     // but *scored*, so the line that runs into a creature the fight has not
     // picked up yet is not taken. A bot standing on the centre has no direction
@@ -6813,11 +6796,11 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     uint32 const newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ false, x, y, z, dirX, dirY);
 
     state.RetreatActive = true;
-    sBotFightMgr->OnRetreat(bot); // item 512
+    sBotFightMgr->OnRetreat(bot);
     state.RetreatStartMs = now;
-    // Item 855: the first walk is issued below; the first re-aim waits one interval. A re-aim on the
-    // next tick measured the bot's progress over ~0.2 s and logged 'the line is blocked' for a line
-    // that had not had time to move the bot 2 yd.
+    // The first walk is issued below; the first re-aim waits one interval. A re-aim on the
+    // next tick would measure the bot's progress over ~0.2 s and report 'the line is blocked' for a line
+    // that has not had time to move the bot 2 yd.
     state.RetreatMoveMs = now + BOT_RETREAT_REAIM_MS;
     state.RetreatLogMs = 0;
     state.RetreatDirX = dirX;

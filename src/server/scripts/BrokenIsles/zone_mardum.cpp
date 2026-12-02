@@ -2459,7 +2459,7 @@ struct npc_cyana_nightglaive_fel_hammer : public ScriptedAI
                 TC_LOG_DEBUG("scripts.ai.mardum", "npc_cyana_nightglaive_fel_hammer: text {} to {}", SAY_CYANA_KAYN_LAUNCHED_ATTACK, player->GetName());
             }
         });
-        // Item 883: the Fel Hammer Illidari engage Tyranna on her aggro (npc_brood_queen_tyranna), not here.
+        // The Fel Hammer Illidari engage Tyranna on her aggro (npc_brood_queen_tyranna), not here.
     }
 
     void UpdateAI(uint32 diff) override
@@ -4534,8 +4534,8 @@ namespace Scripts::BrokenIsles::Mardum
             _events.ScheduleEvent(Events::TyrannaQueensBite, 15s, 20s);
             _events.ScheduleEvent(Events::TyrannaBroodSwarm, 30s);
 
-            // Item 883: the Fel Hammer Illidari join when she is engaged, not when 38728 is accepted, so a player
-            // who reaches her later still fights her with them (she used to die to them before the player arrived).
+            // The Fel Hammer Illidari join when she is engaged, not when 38728 is accepted, so a player
+            // who reaches her later still fights her with them (she would otherwise die to them before the player arrived).
             EngageFelHammerIllidari(who);
         }
 

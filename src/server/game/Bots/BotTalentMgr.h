@@ -46,7 +46,7 @@ public:
     void Load();
     void UpdateBot(Player* bot);
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid (`_checked`); \a kept receives the
+    /// How many teardown-tagged members still hold \a guid (`_checked`); \a kept receives the
     /// kept-tagged ones (`_overrides`). Under `_checkedLock`.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
     /// True when `bot_talent_build` holds a (validated) build for \a specId.

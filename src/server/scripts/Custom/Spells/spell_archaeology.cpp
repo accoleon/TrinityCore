@@ -92,7 +92,7 @@ class spell_archaeology_solve : public SpellScript
     bool _resourcesConsumed = false;
     bool _completed = false;
 
-    // The instrument a live Solve-button attempt needs (item 361): one line per refusal, naming the
+    // The instrument a live Solve-button attempt needs: one line per refusal, naming the
     // exit that refused and every value the request actually carried - each Weight entry, each extra
     // currency cost, each crafting reagent - beside the fragment currency and keystone item this
     // spell's branch expects. Off by default (logger `scripts`, level 2).
@@ -121,7 +121,7 @@ class spell_archaeology_solve : public SpellScript
             GetSpellInfo()->Id, gate, fragmentCurrencyId, keystoneItemId, weightList, costList, reagentList, player->GetGUID().ToString());
     }
 
-    // Item 361 fallback seam: the server-chosen plan, reached only when no plan could be read from
+    // Fallback seam: the server-chosen plan, reached only when no plan could be read from
     // the cast at all (a plain /cast, a bot that cannot drive the archaeology UI, or a client plan
     // this port's mapping rejects). It is deliberately one function plus the one call site below, so
     // that reverting it - this function, its call, and ArchaeologyMgr::BuildDefaultSolvePlans -
@@ -148,7 +148,7 @@ class spell_archaeology_solve : public SpellScript
 
         // The payload a real client's archaeology Solve button sends: it carries no SpellWeight
         // list, only the fragments as an extra currency cost and the keystone as a crafting
-        // reagent (item 361).
+        // reagent.
         std::vector<std::pair<int32, int32>> currencyCosts;
         std::vector<std::pair<int32, int32>> reagents;
         if (SpellCastRequest const* request = player->GetPendingSpellCastRequest())
@@ -171,7 +171,7 @@ class spell_archaeology_solve : public SpellScript
 
         if (!_solvePlan)
         {
-            // A plan the client sent (item 361: either a SpellWeight list, or the crafting payload
+            // A plan the client sent (either a SpellWeight list, or the crafting payload
             // the archaeology UI actually sends) is used when the store accepts it. Anything this
             // port's mapping rejects falls through to the server-side choice, so a client that
             // speaks a slightly different dialect still solves instead of refusing silently.
@@ -181,7 +181,7 @@ class spell_archaeology_solve : public SpellScript
             if (!_solvePlan && (!currencyCosts.empty() || !reagents.empty()))
                 _solvePlan = sArchaeologyMgr->BuildSolvePlanFromCraftRequest(GetSpellInfo()->Id, currencyCosts, reagents);
 
-            // Last resort (item 361): only reached when no client plan could be built at all.
+            // Last resort: only reached when no client plan could be built at all.
             if (!_solvePlan)
                 _solvePlan = ChooseDefaultPlan(player);
 

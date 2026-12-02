@@ -68,19 +68,19 @@ namespace
     // considered worth casting (spells without a row have no HP gate of their own).
     constexpr float DEFAULT_HEAL_HP_PCT = 90.0f;
 
-    // Item 266: `WoundedFriendCount`'s solo survival floor (Voidspark audit B22, patch
-    // `208033-208049`). Ungrouped, a "wounded friend" is the bot itself, but only below this
+    // `WoundedFriendCount`'s solo survival floor (as Voidspark's bots
+    // do). Ungrouped, a "wounded friend" is the bot itself, but only below this
     // percent - without the clamp a scratched solo healer's `count(party_members, hp_pct <= 92)`
     // stays 1 and freezes all its damage.
     constexpr uint8 BOT_DSL_SOLO_WOUNDED_CLAMP_PCT = 45;
     constexpr int64 BOT_INTERRUPT_MAX_REMAINING_MS = 1200;
     constexpr uint64 BOT_INTERRUPT_JITTER_SPAN_MS = 800;
 
-    // Roadmap item 355 - the interrupt **rank schedule**. The family's
+    // The interrupt **rank schedule**. The family's
     // `pve_order.interrupt_rank` picks the window a bot's kick may land in;
     // `RefreshInterruptRanks` assigns the rank (0..N-1 for the party's
     // interrupt-capable members, 0xFF for everyone else), and the window below
-    // is read here. Rank 0 keeps the item-352 jitter cap - it is the plan-less
+    // is read here. Rank 0 keeps the jitter cap - it is the plan-less
     // default, exactly like every bot outside a driven run.
     constexpr int64 BOT_INTERRUPT_RANK1_WINDOW_MS = 800;
     constexpr int64 BOT_INTERRUPT_RANK2_WINDOW_MS = 550;
@@ -123,13 +123,13 @@ namespace
 
 namespace BotRotationDetail
 {
-    // The upper bound of the item-352 band for \a bot: the shipped per-bot jitter cap,
-    // replaced by the item-355 rank window when the bot is inside a driven run and not
+    // The upper bound of the jitter band for \a bot: the shipped per-bot jitter cap,
+    // replaced by the rank window when the bot is inside a driven run and not
     // in a battleground. \a rank and \a scheduled receive the rank it was read from and
     // whether a rank schedule was in force, for the probe line. Rank 1 waits for the last
     // 800 ms of the cast, rank >= 2 for the last 550 ms, an off-rotation member of the run
     // for the last 450 ms; rank 0 keeps the jitter cap, and outside a run no rank is
-    // consulted at all - the no-run behaviour is byte for byte the item-352 band.
+    // consulted at all - the no-run behaviour is byte for byte the jitter band.
     int64 InterruptWindowMs(Unit* bot, uint8& rank, bool& scheduled)
     {
         int64 maxRemainingMs = BOT_INTERRUPT_MAX_REMAINING_MS
@@ -194,11 +194,11 @@ namespace BotRotationDetail
         if (!cast)
             return false;
 
-        // Roadmap item 355 (the kick claim): a claimed cast belongs to the bot that already
+        // A claimed cast belongs to the bot that already
         // committed a kick to it. The check releases a stale claim (a new cast on the victim,
         // a gone holder, a cast that outlived its remaining time) before answering, so a
         // backup can still take over when the holder never lands its kick.
-        // Item 1033 phase B: a cast bar in the party's timeline is the assigned kicker's alone.
+        // A cast bar in the party's timeline is the assigned kicker's alone.
         int const verdict = sBotRotationMgr->KickAssignVerdict(victim, cast, bot);
         if (verdict == 2)
             return false;
@@ -206,7 +206,7 @@ namespace BotRotationDetail
             && sBotRotationMgr->InterruptCastIsClaimed(victim, cast, bot))
             return false;
 
-        // Roadmap item 355: the item-352 probe, extended with the rank the bot was assigned
+        // The jitter probe, extended with the rank the bot was assigned
         // and the window that rank allowed. It is the acceptance measurement: every kick's
         // remaining time has to sit inside its rank's window, and the windows differ by rank.
         if (scheduled && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
@@ -219,7 +219,7 @@ namespace BotRotationDetail
 namespace
 {
 
-    // Item 492: heals that work through a spell script, an areatrigger or a
+    // Heals that work through a spell script, an areatrigger or a
     // cast-spawned spell the effect set cannot see. Cast spell -> the spell that heals.
     //   361469 Living Flame -> 361509   spell_evoker.cpp:505-520 (spell_evo_living_flame::HandleHitTarget)
     //   355913 Emerald Blossom -> 355916   spell_evoker.cpp:287-296 (at_evo_emerald_blossom::OnRemove)
@@ -250,8 +250,8 @@ namespace
 
     // Whether a spell puts health back: the direct-heal effect set
     // `BotRotationMgr::IsHealInFlightOn` tests, plus the heal-over-time aura a
-    // HoT rule casts. Roadmap item 228's load-time guard reads it. Item 492 widens
-    // it by one level: a TRIGGER_SPELL / TRIGGER_MISSILE effect whose triggered
+    // HoT rule casts. The load-time guard reads it. It widens
+    // by one level: a TRIGGER_SPELL / TRIGGER_MISSILE effect whose triggered
     // spell heals, and the script-driven table above.
     // Load-time guard ONLY: runtime gates (heal swap, heal_not_needed, party-heal loop) must use IsDirectHealingSpell, because dual-purpose spells like Living Flame (361469) would otherwise read as heals.
     bool IsHealSpell(SpellInfo const* spellInfo)
@@ -282,7 +282,7 @@ namespace
         return false;
     }
 
-    // Defined after the gate enum (item 492: it reads `lowest_friend`).
+    // Defined after the gate enum (it reads `lowest_friend`).
     bool RotationHasHeal(BotRotationDsl::Program const& program);
 
     // The weapon-imbue and rogue-poison facts the DSL gates `weapon_imbued` /
@@ -354,8 +354,7 @@ namespace
     // observable that makes an imbue visible to a server-side rotation, and it is
     // why a rotation names the spell that *carries* the enchant effect.
     //
-    // Roadmap item 269 measured the two scripted shaman imbues and deleted the
-    // bridge that used to stand here: **33757 Windfury Weapon and 318038
+    // The two scripted shaman imbues have no such bridge: **33757 Windfury Weapon and 318038
     // Flametongue Weapon each carry one SPELL_EFFECT_DUMMY and nothing else** (no
     // EffectTriggerSpell), and the enchant is applied by a core `SpellScript` -
     // `spell_sha_windfury_weapon` / `spell_sha_flametongue_weapon` in
@@ -364,9 +363,8 @@ namespace
     // client build). There is **no DB2 relation from the cast spell to the enchant
     // spell**: the script is registered by name, the imbue's SpellEffect row is
     // that single DUMMY, and the enchant entry links back only to the aura it
-    // grants (319773/319778), which carries no id of the cast spell. Nothing was
-    // therefore discoverable, and the 2-row id map that stood here was the last
-    // hard-coded bridge in the engine: a rotation asks `weapon_imbued(334302)` /
+    // grants (319773/319778), which carries no id of the cast spell. Nothing is
+    // therefore discoverable from data, so a rotation asks `weapon_imbued(334302)` /
     // `weapon_imbued(334294)` - the enchant spell - and this reader answers.
     WeaponEnchants GetSpellWeaponEnchants(SpellInfo const* spellInfo)
     {
@@ -440,7 +438,7 @@ namespace
         text = ToLower(text.substr(begin, end - begin + 1));
     }
 
-    // Roadmap item 344: the pointer-selection scans whose bodies live further down (they need the
+    // The pointer-selection scans whose bodies live further down (they need the
     // grid searcher's `EnemyCountCheck`), reached from the DSL evaluator's gate bodies above them.
     Unit* FindCastingEnemyHealer(Player* bot, float range);
     Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range);
@@ -449,7 +447,7 @@ namespace
 }
 
 // ---------------------------------------------------------------------------------------------
-// Roadmap item 267: the rotation DSL - the parser, the gate table and the evaluator.
+// The rotation DSL - the parser, the gate table and the evaluator.
 //
 // The rotation of a `bot_rotation_strategies` row is text (grammar:
 // `tools/voidspark-compiler/dslcheck.py`, the reference parser; gate vocabulary:
@@ -526,7 +524,7 @@ namespace BotRotationDsl
         { "interruptible_caster",    G_InterruptibleCaster,  false },
         { "kick_target",             G_KickTarget,           false, 1 },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
-        // Item 998: the tank's threat view - the victim is hitting another party member (and carries no taunt
+        // The tank's threat view - the victim is hitting another party member (and carries no taunt
         // of the bot's); how many enemies within the radius are hitting another party member.
         { "target_loose",            G_TargetLoose,          false },
         { "loose_enemies",           G_LooseEnemies,         false, 1 },
@@ -559,15 +557,15 @@ namespace BotRotationDsl
         { "target_aura_remaining",   G_TargetAuraRemaining,  false, 1 },
         { "target_aura_stacks",      G_TargetAuraStacks,     false, 1 },  // emitter column `target_aura_stacks`
         { "target_hp_pct",           G_TargetHpPct,          false },
-        // Item 766: the step target's health `Bot.Heal.PredictMs` ahead (`ProjectedHealthPct`).
+        // The step target's health `Bot.Heal.PredictMs` ahead (`ProjectedHealthPct`).
         { "target_projected_hp_pct", G_TargetProjectedHpPct, false },
-        // Item 995: the enemy damage landing on the step target within N ms (cast bars and SmartAI
+        // The enemy damage landing on the step target within N ms (cast bars and SmartAI
         // predicted casts), % of its max health; `lead_absorb|lead_external|lead_heal` read the
         // `Bot.Heal.LeadMs.*` key of that heal action type.
         { "target_incoming_pct",     G_TargetIncomingPct,    false, 1 },
         { "target_distance",         G_TargetDistance,       false },  // emitter column `min_range`
         { "target_enemies_within",   G_TargetEnemiesWithin,  false },
-        // --- item 266: Voidspark's demanded gate surface (mapper emits; engine answers) ---------
+        // Voidspark's demanded gate surface (mapper emits; engine answers) ---------
         { "cd_remaining",            G_CdRemaining,          false, 1 },
         { "find_pet_aura",           G_FindPetAura,          false, 1 },
         { "group_has_mechanic",      G_GroupHasMechanic,     false, 1 },
@@ -583,7 +581,7 @@ namespace BotRotationDsl
         { "movement",                G_Movement,             false },
         { "movement_is_mounted",     G_MovementIsMounted,    false },
         { "resting",                 G_Resting,              false },
-        // Item 669: the bot's own row's `ready` condition holds (`BotRotationMgr::IsReadyForCombat`).
+        // The bot's own row's `ready` condition holds (`BotRotationMgr::IsReadyForCombat`).
         { "ready_for_combat",        G_ReadyForCombat,       false },
         { "first_gather",            G_FirstGather,          false },
         { "carries",                 G_Carries,              false, 1 },
@@ -620,7 +618,7 @@ namespace BotRotationDsl
         { "hamstring_target",        G_HamstringTarget,      false },
         { "lowest_friend",           G_LowestFriend,         false },
         { "prescience_target",       G_PrescienceTarget,     false },
-        // --- item 266 element fields ---------------------------------------------------------
+        // element fields ---------------------------------------------------------
         { "mana",                    G_ElemMana,             true  },
         { "max_mana",                G_ElemMaxMana,          true  },
         { "mana_pct",                G_ElemManaPct,          true  },
@@ -637,22 +635,22 @@ namespace BotRotationDsl
         { "stacks",                  G_ElemStacks,           true  },
         { "remaining_ms",            G_ElemRemainingMs,      true  },
         { "duration_ms",             G_ElemDurationMs,       true  },
-        // Item 810: the target blocks' facts - `caught` is the bot's, the rest an element's.
+        // The target blocks' facts - `caught` is the bot's, the rest an element's.
         { "caught",                  G_Caught,               false },
         { "reach",                   G_Reach,                false },
-        // Item 813: grab_and_go's leaving phase holds (`BotTargetMgr::UpdateGrab`); both evaluators answer it.
+        // Grab_and_go's leaving phase holds (`BotTargetMgr::UpdateGrab`); both evaluators answer it.
         { "leaving",                 G_Leaving,              false },
-        // Item 1178: the approach lane planner holds the bot outside an avoid creature's reach (target blocks only).
+        // The approach lane planner holds the bot outside an avoid creature's reach (target blocks only).
         { "approach_hold",           G_ApproachHold,         false },
         { "distance",                G_ElemDistance,         true  },
         { "pack",                    G_ElemPack,             true  },
         { "is_objective",            G_ElemIsObjective,      true  },
         { "attacking_me",            G_ElemAttackingMe,      true  },
         { "level_diff",              G_ElemLevelDiff,        true  },
-        // Item 995: a `party_members` element's predicted incoming damage within N ms, % of its max
+        // A `party_members` element's predicted incoming damage within N ms, % of its max
         // health (the `target_incoming_pct` value of that member); `lead_*` symbols as there.
         { "incoming_pct",            G_ElemIncomingPct,      true, 1 },
-        // Item 1033 phase C: the survival projection's consumers. `self_deadly`: the bot's own projection is deadly (after
+        // The survival projection's consumers. `self_deadly`: the bot's own projection is deadly (after
         // the claimed externals); `deadly` / `target_deadly`: a party member's; `deadly_by_ability`: the driver is a boss
         // ability or a hit that alone takes the member below the floor, never melee attrition; `external_claimed`: a party
         // external or defensive already claims the member's predicted hit; `group_cooldown_claimed`: a group cooldown stands
@@ -686,7 +684,7 @@ namespace BotRotationDsl
         { "POWER_ALTERNATE", 10 }, { "POWER_MAELSTROM", 11 }, { "POWER_CHI", 12 },
         { "POWER_INSANITY", 13 }, { "POWER_ARCANE_CHARGES", 16 }, { "POWER_FURY", 17 },
         { "POWER_PAIN", 18 }, { "POWER_ESSENCE", 19 },
-        // Item 995: `target_incoming_pct(<lead>)` - the lead time of a heal action type, read from
+        // `target_incoming_pct(<lead>)` - the lead time of a heal action type, read from
         // `Bot.Heal.LeadMs.Absorb|External|Heal` when the gate is evaluated.
         { "lead_absorb", -1 }, { "lead_external", -2 }, { "lead_heal", -3 }
     };
@@ -703,11 +701,11 @@ namespace BotRotationDsl
         { "own_auras",              Set::OwnAuras },
         { "target_auras",           Set::TargetAuras },
         { "party_members",          Set::PartyMembers },
-        // Item 810: the target blocks' candidate sets.
+        // The target blocks' candidate sets.
         { "in_the_way",             Set::InTheWay },
         { "objectives",             Set::Objectives },
         { "party_fights",           Set::PartyFights },
-        // Item 811: the ranged stand-and-pull set.
+        // The ranged stand-and-pull set.
         { "in_range",               Set::InRange }
     };
 
@@ -728,7 +726,7 @@ namespace BotRotationDsl
         { "self",            TargetKind::Self },
         { "focus",           TargetKind::Focus },
         { "party_member",    TargetKind::PartyMember },
-        // Item 266: the pointer gates are resolvable `at <pointer-gate>` action targets too. They
+        // The pointer gates are resolvable `at <pointer-gate>` action targets too. They
         // carry no `TargetKind` of their own - `ParseTarget` stores the gate expression on the
         // action and the play path resolves it through `ResolveUnitGate`.
         { "victim_info",             TargetKind::PointerGate },
@@ -1059,7 +1057,7 @@ namespace BotRotationDsl
 
                 bool const called = !AtEnd() && Current().Type == Token::Kind::Punct && Current().Text == "(";
 
-                // any(<set>, <expr>) / count(<set>, <expr>) / first(<set>, <expr>), and item 810's
+                // any(<set>, <expr>) / count(<set>, <expr>) / first(<set>, <expr>), and the
                 // rankings nearest / lowest_hp / edge(<set>, <expr>)
                 if (called && IsQuantifier(name))
                 {
@@ -1126,7 +1124,7 @@ namespace BotRotationDsl
                     return _out.Alloc(std::move(symbol));
                 }
 
-                // item 668: `carries(<category>)` takes a use_item category **name**
+                // `carries(<category>)` takes a use_item category **name**
                 // (drink|food|heal_potion|mana_potion|healthstone), resolved here to its number;
                 // an unknown name refuses the rotation like an unknown set.
                 if (called && gateInfo->Id == G_Carries)
@@ -1196,11 +1194,11 @@ namespace BotRotationDsl
                 ++_index;
 
                 Action action;
-                // Item 266: the two id-less, target-less verbs (the mapper's `DoNothing` and
+                // The two id-less, target-less verbs (the mapper's `DoNothing` and
                 // `DoCancelHealForSwap`), handled before the spell-id block below.
                 if (verb == "noop")         { action.Kind = ActionKind::Noop; return action; }
 
-                // Item 810: a target block engages, rests or holds (`noop`) and does nothing else; a
+                // A target block engages, rests or holds (`noop`) and does nothing else; a
                 // rotation never engages or rests (the target layer owns the victim).
                 if (verb == "engage" || verb == "rest")
                 {
@@ -1213,14 +1211,14 @@ namespace BotRotationDsl
                         return action;
                     }
                     action.Kind = ActionKind::Rest;
-                    // Item 669: `rest ready` holds until the bot's `ready_for_combat` condition is true.
+                    // `rest ready` holds until the bot's `ready_for_combat` condition is true.
                     if (!AtEnd() && Current().Type == Token::Kind::Name && Current().Text == "ready")
                     {
                         action.RestReady = true;
                         ++_index;
                         return action;
                     }
-                    // Item 666: `rest mana <pct>` holds on the bot's mana (the name token before the number).
+                    // `rest mana <pct>` holds on the bot's mana (the name token before the number).
                     if (!AtEnd() && Current().Type == Token::Kind::Name && Current().Text == "mana")
                     {
                         action.RestMana = true;
@@ -1236,10 +1234,10 @@ namespace BotRotationDsl
                 if (_mode == ParseMode::Targeting)
                     throw ParseError{ Trinity::StringFormat("a target block only engages, rests or holds (noop), got '{}'", verb) };
                 if (verb == "cancel_cast")  { action.Kind = ActionKind::CancelCast; return action; }
-                // Item 669: `cancel_channel` - id-less and target-less, like `cancel_cast`.
+                // `cancel_channel` - id-less and target-less, like `cancel_cast`.
                 if (verb == "cancel_channel") { action.Kind = ActionKind::CancelChannel; return action; }
 
-                // Item 666: `use_item <category>` - the strongest usable bag item of the category, on the bot.
+                // `use_item <category>` - the strongest usable bag item of the category, on the bot.
                 if (verb == "use_item")
                 {
                     if (AtEnd() || Current().Type != Token::Kind::Name)
@@ -1305,7 +1303,7 @@ namespace BotRotationDsl
                 return action;
             }
 
-            /// Item 1294: the optional last tail `pool` (on `cast` only, after any `empower N`).
+            /// The optional last tail `pool` (on `cast` only, after any `empower N`).
             void ParsePool(Action& action)
             {
                 if (AtEnd() || Current().Type != Token::Kind::Name || Current().Text != "pool")
@@ -1316,7 +1314,7 @@ namespace BotRotationDsl
                 action.Pool = true;
             }
 
-            /// Item 516: the optional trailing `empower N` (release rank of an empower spell).
+            /// The optional trailing `empower N` (release rank of an empower spell).
             void ParseEmpower(Action& action)
             {
                 if (AtEnd() || Current().Type != Token::Kind::Name || Current().Text != "empower")
@@ -1557,7 +1555,7 @@ namespace BotRotationDsl
             return FindAura(unit, spellId) != nullptr;
         }
 
-        /// Item 769: `bot_dispel_skip` - harmful auras whose dispel backfires on the dispeller or the
+        /// `bot_dispel_skip` - harmful auras whose dispel backfires on the dispeller or the
         /// group. Filled once in `BotRotationMgr::Load`, read-only afterwards (no write on the tick path).
         std::unordered_set<uint32> DoNotDispelAuras;
 
@@ -1580,7 +1578,7 @@ namespace BotRotationDsl
             return false;
         }
 
-        // --- item 266 value-helper selectors ------------------------------------------------
+        // value-helper selectors ------------------------------------------------
         //
         // Each mirrors one Voidspark picker (mapper spec §1.2). They reuse the same group walk
         // `UnitFor`/`CollectSet` use, so a pointer gate and the row engine cannot pick differently.
@@ -1706,7 +1704,7 @@ namespace BotRotationDsl
             return victim ? victim : ctx.UnitFor(TargetKind::Attacker);
         }
 
-        /// Item 1033 phase C: the survival projection's gates for \a unit (a party member), 0 when its key is off.
+        /// The survival projection's gates for \a unit (a party member), 0 when its key is off.
         int64 TimelineGate(GateId gate, Unit* unit)
         {
             if (!sBotTimeline->ExternalReserve())
@@ -1746,7 +1744,7 @@ namespace BotRotationDsl
                 case G_ElemSpellId:      return Value::Num(aura ? int64(aura->GetId()) : 0);
                 case G_ElemStacks:       return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
                 case G_ElemRemainingMs:  return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
-                // Item 266: the `party_members` / `own_auras` element fields.
+                // The `party_members` / `own_auras` element fields.
                 case G_ElemMana:         return Value::Num(unit ? int64(unit->GetPower(POWER_MANA)) : 0);
                 case G_ElemMaxMana:      return Value::Num(unit ? int64(unit->GetMaxPower(POWER_MANA)) : 0);
                 case G_ElemManaPct:      return Value::Num(unit ? int64(unit->GetPowerPct(POWER_MANA)) : 0);
@@ -1795,7 +1793,7 @@ namespace BotRotationDsl
             }
         }
 
-        /// Item 995: `target_incoming_pct(ms)` / the element field `incoming_pct(ms)` - the predicted
+        /// `target_incoming_pct(ms)` / the element field `incoming_pct(ms)` - the predicted
         /// enemy damage landing on \a unit within `ms` (or a `lead_*` symbol's `Bot.Heal.LeadMs.*`), % of its max health.
         int64 IncomingPctGate(Player const* bot, Unit* unit, Expr const& node, Context& ctx, Element const* element)
         {
@@ -1833,7 +1831,7 @@ namespace BotRotationDsl
 
             switch (gate)
             {
-                // Roadmap item 795: a bot attacking a live enemy is fighting even before the core
+                // A bot attacking a live enemy is fighting even before the core
                 // flags it in combat - `Unit::Attack` from range sets the victim but no combat until a
                 // swing or a hit lands, so without this a ranged opener gated on `in_combat` never fires.
                 case G_InCombat:            return Value::Num(bot->IsInCombat()
@@ -1844,9 +1842,9 @@ namespace BotRotationDsl
                 case G_Leaving:             return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Leaving));
                 case G_ApproachHold:        return Value::Num(ctx.Source.BotFactOf(bot, BotFact::ApproachHold));
                 case G_SelfHpPct:           return Value::Num(int64(bot->GetHealthPct()));
-                // Item 666: 100 for a bot without a mana pool, so a `self_mana_pct < N` rule never fires for it.
+                // 100 for a bot without a mana pool, so a `self_mana_pct < N` rule never fires for it.
                 case G_SelfManaPct:         return Value::Num(bot->GetMaxPower(POWER_MANA) > 0 ? int64(bot->GetPowerPct(POWER_MANA)) : 100);
-                // Item 666: the aura of the bot's last `use_item food` / `use_item drink` is on it.
+                // The aura of the bot's last `use_item food` / `use_item drink` is on it.
                 case G_Eating:              return Value::Num(sBotQuestMgr->IsEating(bot) ? 1 : 0);
                 case G_Drinking:            return Value::Num(sBotQuestMgr->IsDrinking(bot) ? 1 : 0);
                 case G_IsMoving:            return Value::Num(bot->isMoving() ? 1 : 0);
@@ -1915,7 +1913,7 @@ namespace BotRotationDsl
                     SpellInfo const* const baseInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
                     if (!baseInfo)
                         return Value::Num(0);
-                    // item 662: ready() asks about what the button casts now (the engine override)
+                    // Ready() asks about what the button casts now (the engine override)
                     SpellInfo const* const info = static_cast<Unit const*>(bot)->GetCastSpellInfo(baseInfo).SpellInfo;
                     if (!info)
                         return Value::Num(0);
@@ -1930,7 +1928,7 @@ namespace BotRotationDsl
 
                     // A spell's *own* cooldown is never forgiven - it was asked about
                     // above. The *global* cooldown is the clock the swap's walk asks to
-                    // have out of the way (roadmap item 232), and only for the one spell
+                    // have out of the way, and only for the one spell
                     // it named: with the clause set the cooldown is no obstacle, so the
                     // walk sees what *else* the rule's guard says; empty clause = the
                     // loop's rule, where a running cooldown is "not next".
@@ -1940,7 +1938,7 @@ namespace BotRotationDsl
 
                     return Value::Num(1);
                 }
-                // Item 1012: `affordable(id)` - the bot can pay every cost of what the button casts
+                // `affordable(id)` - the bot can pay every cost of what the button casts
                 // now (the same override `ready` resolves), with its own cost modifiers counted
                 // (`CalcPowerCost`: Rime's free Howling Blast, Sudden Doom's Death Coil, talents).
                 // Runes are the ready runes `Spell::CheckRuneCost` counts; health must stay above
@@ -1983,7 +1981,7 @@ namespace BotRotationDsl
                     }
                     return Value::Num(1);
                 }
-                // `has_aura(id)` is element-aware (roadmap item 266): inside a quantifier it asks
+                // `has_aura(id)` is element-aware: inside a quantifier it asks
                 // the element's unit (the beacon rule's "the member does not already carry it"),
                 // outside one it is the bot's own aura exactly as before. `find_aura` stays
                 // bot-scoped - the gathering/stack idiom reads the bot's own aura.
@@ -2003,7 +2001,7 @@ namespace BotRotationDsl
                     Aura* const aura = FindAura(bot, uint32(EvalNumber(*node.Args[0], ctx, element)));
                     return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
                 }
-                // item 1135: `effect_value(spell, effect_index)` - the effect's amount as the bot would cast it now
+                // `effect_value(spell, effect_index)` - the effect's amount as the bot would cast it now
                 // (SpellEffectInfo::CalcValue with the bot as caster: level scaling, ScalingClass and spell modifiers);
                 // 0 for an unknown spell or index.
                 case G_EffectValue:
@@ -2075,9 +2073,9 @@ namespace BotRotationDsl
                         return Value::Num(0);
 
                     uint32 const aura = uint32(EvalNumber(*node.Args[0], ctx, element));
-                    // Roadmap item 344: read the search radius the rule carries. It used to be the
-                    // fixed `AOE_COUNT_RANGE` set through `Set::AliveNearbyEnemies`, so an
-                    // off-target DoT rule could never pick a hostile past 10 yards; the family's own
+                    // Read the search radius the rule carries. A fixed
+                    // `AOE_COUNT_RANGE` set through `Set::AliveNearbyEnemies` would keep an
+                    // off-target DoT rule from picking a hostile past 10 yards; the family's own
                     // `enemy_without_my_aura(id, range)` searches at its radius.
                     float const range = node.Args.size() > 1
                         ? float(EvalNumber(*node.Args[1], ctx, element)) : AOE_COUNT_RANGE;
@@ -2092,8 +2090,8 @@ namespace BotRotationDsl
                 case G_KickTarget:
                 {
                     // Voidspark's `kick_target(pvp, range)`: with the pvp flag, the nearest enemy
-                    // player who can fill the healer role and is casting something interruptible
-                    // (roadmap item 344, answer 1); outside pvp - and when that scan finds no one -
+                    // player who can fill the healer role and is casting something interruptible;
+                    // outside pvp - and when that scan finds no one -
                     // the engine's own victim-while-interruptible pick, so PvE kicks are unchanged.
                     bool const inPvp = !node.Args.empty() && EvalNumber(*node.Args[0], ctx, element) != 0;
                     float const range = node.Args.size() > 1
@@ -2106,14 +2104,14 @@ namespace BotRotationDsl
                 case G_UntauntedEnemy:
                 {
                     // Voidspark's `untaunted_enemy(range)`: the peel pick inside the rule's radius
-                    // (roadmap item 344, answer 2 - the family's own default is 30 yards).
+                    // (the family's own default is 30 yards).
                     float const range = node.Args.empty()
                         ? BOT_DSL_ENEMY_RANGE : float(EvalNumber(*node.Args[0], ctx, element));
                     return Value::Unit_(ctx.Source.PeelTargetFiltered(bot, range));
                 }
                 case G_TargetLoose:
                 {
-                    // Item 998: the bot's victim is alive, has a threat list, its current victim is a
+                    // The bot's victim is alive, has a threat list, its current victim is a
                     // party member other than the bot (and not another party tank), and it carries no
                     // taunt aura of the bot's - the own-target taunt's gate.
                     if (!victim || !victim->IsAlive() || !ThreatManager::CanHaveThreatList(victim))
@@ -2124,7 +2122,7 @@ namespace BotRotationDsl
                 }
                 case G_LooseEnemies:
                 {
-                    // Item 998: how many threat-capable enemies of the party's fight within `range` yd
+                    // How many threat-capable enemies of the party's fight within `range` yd
                     // of the bot have a party member other than the bot as their current victim.
                     float const range = node.Args.empty() ? 10.0f : float(EvalNumber(*node.Args[0], ctx, element));
                     int64 count = 0;
@@ -2179,8 +2177,8 @@ namespace BotRotationDsl
                 case G_DeadMember:
                 case G_DeadMemberPriority:
                 {
-                    // Voidspark's `dead_member(map_id)` / `dead_member_priority(map_id)` (roadmap
-                    // item 344, answer 5): the map id filters the corpses (0 = any) and the priority
+                    // Voidspark's `dead_member(map_id)` / `dead_member_priority(map_id)`:
+                    // the map id filters the corpses (0 = any) and the priority
                     // form orders the pick tank -> healer -> the rest.
                     uint32 const mapId = node.Args.empty()
                         ? 0 : uint32(EvalNumber(*node.Args[0], ctx, element));
@@ -2188,7 +2186,7 @@ namespace BotRotationDsl
                 }
                 case G_DispelCandidate:
                 {
-                    // Voidspark's `dispel_candidate(type)` (roadmap item 344, answer 4): the
+                    // Voidspark's `dispel_candidate(type)`: the
                     // argument is the core `DispelType` the rule wants; the bare call keeps the
                     // any-dispellable-debuff scan Detox's 3-type picker target needs.
                     if (node.Args.empty())
@@ -2302,7 +2300,7 @@ namespace BotRotationDsl
                     Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)));
                     return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
                 }
-                // Item 766: a `party_member` rule's band reads the projected health, the number its
+                // A `party_member` rule's band reads the projected health, the number its
                 // pick was banded on; every other rule reads the health now.
                 case G_TargetHpPct:
                     if (stepTarget && ctx.PartyMemberStep && sBotHealPredict->IsEnabled())
@@ -2374,7 +2372,7 @@ namespace BotRotationDsl
                     float const range = node.Args.empty() ? AOE_COUNT_RANGE : float(EvalNumber(*node.Args[0], ctx, element));
                     return Value::Num(ctx.Source.EnemiesWithin(bot, stepTarget, range));
                 }
-                // --- item 266: Voidspark's demanded value gates ---------------------------------
+                // Voidspark's demanded value gates ---------------------------------
                 case G_CdRemaining:
                 {
                     if (node.Args.empty())
@@ -2646,9 +2644,9 @@ namespace BotRotationDsl
                 {
                     int64 const left = EvalNumber(*node.Args[0], ctx, element);
                     int64 right = EvalNumber(*node.Args[1], ctx, element);
-                    // Item 266's solo clamp: `WoundedFriendCount`'s ungrouped branch caps a
+                    // Solo clamp: `WoundedFriendCount`'s ungrouped branch caps a
                     // `hp_pct <= N` threshold at the 45% survival floor; the strict
-                    // `hp_pct < N` shape (item 1309) is capped the same way, else a solo healer below N
+                    // `hp_pct < N` shape is capped the same way, else a solo healer below N
                     // counts itself wounded and casts no damage. Restricted to those exact shapes (`<=`
                     // or `<` against the element's `hp_pct`), so an unrelated comparison in the same
                     // element expression is untouched.
@@ -2689,7 +2687,7 @@ namespace BotRotationDsl
                     std::vector<Element> elements;
                     ctx.Source.CollectSet(ctx.Bot, ctx.Victim, Set(node.Args[0]->Number), elements);
 
-                    // Item 266: the `party_members` quantifier arms the solo clamp when the bot is
+                    // The `party_members` quantifier arms the solo clamp when the bot is
                     // ungrouped (the set then collects the bot alone) and restores it afterwards.
                     bool const saved = ctx.SoloWoundedClamp;
                     ctx.SoloWoundedClamp = Set(node.Args[0]->Number) == Set::PartyMembers && !ctx.Bot->GetGroup();
@@ -2717,7 +2715,7 @@ namespace BotRotationDsl
             return Value::Num(0);
         }
 
-        // Item 810: a target block's ranking over the matching elements of a set. `nearest` and `lowest_hp`
+        // A target block's ranking over the matching elements of a set. `nearest` and `lowest_hp`
         // are the smallest distance / health; `edge` takes the candidates within `Bot.Target.EdgeWindow`
         // yd of the nearest one and keeps the one with the fewest neighbours (`pack`), then the nearest -
         // so a pack is peeled from its edge instead of opened at its centre.
@@ -2785,14 +2783,14 @@ namespace BotRotationDsl
             return 0;
         }
 
-    // The generic `at <pointer-gate>` / `at first(...)` target resolver (roadmap item 266): the
+    // The generic `at <pointer-gate>` / `at first(...)` target resolver: the
     // expression's `Value::Unit_`. Reuses the evaluator's pointer-gate cases verbatim.
     Unit* ResolveUnitGate(Expr const& node, Context& ctx)
     {
         return Evaluate(node, ctx, nullptr).UnitPtr;
     }
 
-    /// Item 995: whether a target expression picks its member on the element field `incoming_pct`
+    /// Whether a target expression picks its member on the element field `incoming_pct`
     /// (`first(party_members, incoming_pct(...) >= N)`): such a rule heals like a `party_member` one.
     bool TargetPicksOnIncoming(Expr const& node)
     {
@@ -2813,7 +2811,7 @@ namespace BotRotationDsl
 
 namespace
 {
-    // Roadmap item 669: the one line of `bot_rotations_dsl/_shared/ready.dsl`, the compiler's default
+    // The one line of `bot_rotations_dsl/_shared/ready.dsl`, the compiler's default
     // `ready` column - the engine's fallback for a row whose own condition is empty or refused.
     constexpr char const READY_DEFAULT[] = "self_hp_pct >= 80 and self_mana_pct >= 95";
 }
@@ -2830,7 +2828,7 @@ void BotRotationMgr::Load()
         return;
     _loaded = true;
 
-    // Roadmap item 669: the compiled default `ready` condition (`bot_rotations_dsl/_shared/ready.dsl`),
+    // The compiled default `ready` condition (`bot_rotations_dsl/_shared/ready.dsl`),
     // the fallback of a row whose own `ready` is empty or does not parse.
     {
         std::string error;
@@ -2851,7 +2849,7 @@ void BotRotationMgr::Load()
         } while (specResult->NextRow());
     }
 
-    // Item 769: `bot_dispel_skip`, the harmful auras the dispel gates and the cast guard never dispel.
+    // `bot_dispel_skip`, the harmful auras the dispel gates and the cast guard never dispel.
     {
         BotRotationDsl::DoNotDispelAuras.clear();
         if (PreparedQueryResult skipResult = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DISPEL_SKIP)))
@@ -2862,7 +2860,7 @@ void BotRotationMgr::Load()
         BotEvent("Debug", "startup", "dispel_skip").By("framework").UInt("rows", uint32(BotRotationDsl::DoNotDispelAuras.size())).Emit();
     }
 
-    // The strategies and their rotations (roadmap item 267): `bot_rotation_strategies` carries one
+    // The strategies and their rotations: `bot_rotation_strategies` carries one
     // **policy** row per strategy (`spec_id = 0`) and one **rotation** row per (strategy, spec),
     // the rotation being the DSL text `BotRotationDsl` parses here - once, at load.
     uint32 dslRotations = 0;
@@ -2922,7 +2920,7 @@ void BotRotationMgr::Load()
                 }
             }
 
-            // Item 1135: the row's `posture_from` - the spell its `posture` waits for (NULL: the posture holds always).
+            // The row's `posture_from` - the spell its `posture` waits for (NULL: the posture holds always).
             if (!f[9].IsNull())
             {
                 uint32 const postureFrom = f[9].GetUInt32();
@@ -2935,7 +2933,7 @@ void BotRotationMgr::Load()
                 }
             }
 
-            // Roadmap item 669: the row's `ready` condition, parsed once as one rule (`when <ready> ->
+            // The row's `ready` condition, parsed once as one rule (`when <ready> ->
             // noop`). Every row keeps one - the policy row (spec 0) is the spec's fallback - and a row
             // whose text is empty or does not parse is named and plays the compiled default instead.
             {
@@ -3068,7 +3066,7 @@ void BotRotationMgr::Load()
         .UInt("dsl_rules", dslRules).UInt("refused", refusedRotations).Str("default_strategy", _defaultStrategy).Emit();
 
     // The role -> spec map is derived from `ChrSpecialization.db2` + the class
-    // defaults + the compiled rotations (roadmap item 94), so print it once: a
+    // defaults + the compiled rotations, so print it once: a
     // role a class cannot fill has no entry by construction, and which spec a tie
     // picked (priest healer, warrior damage) is otherwise only visible per bot,
     // per assignment, at runtime.
@@ -3097,7 +3095,7 @@ void BotRotationMgr::Load()
 
     BotEvent("Debug", "startup", "role_spec_map").By("framework").Str("map", roleMap).Emit();
 
-    // Roadmap item 228: a spec `GetRoleSpec` can seat as the party's healer but
+    // A spec `GetRoleSpec` can seat as the party's healer but
     // whose rotation carries no heal rule is a healer that does nothing. The live
     // case was a holy paladin whose rotation was a stale clone (the compiler emits
     // it, so a stack that imported an older `rotations.sql` had the SBA damage
@@ -3152,7 +3150,7 @@ BotRotationState& BotRotationMgr::StateFor(Player const* bot)
 
 void BotRotationMgr::StopBot(ObjectGuid guid)
 {
-    // Item 438: the per-bot state lives on the bot's `BotAI` and dies with it on logout; a bot
+    // The per-bot state lives on the bot's `BotAI` and dies with it on logout; a bot
     // stopped while it is still in the world is reset here, which is what erasing its entries
     // from the per-bot maps did. Called on the world thread (`BotMgr` logout), outside the map
     // update, so touching this bot's state is not a race with its tick.
@@ -3176,7 +3174,7 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     }
     std::lock_guard<std::mutex> lock(_interruptMutex);
     _interruptRank.erase(guid);
-    // Item 1209: a step-in walk and the kick engage clock end with the session.
+    // A step-in walk and the kick engage clock end with the session.
     _stepIn.erase(guid);
     _kickEngageMs.erase(guid);
 }
@@ -3218,7 +3216,7 @@ namespace
     }
 
     // Whether a rotation carries a rule that can heal a party member: a rule whose
-    // action casts a heal at a friendly selector. Roadmap item 228 - a spec
+    // action casts a heal at a friendly selector. A spec
     // `GetRoleSpec` can seat as the party's healer without one casts nothing but
     // damage when it is seated, which is the holy-paladin failure the load-time
     // guard names.
@@ -3237,7 +3235,7 @@ namespace
             if (IsFriendlyHealTargetKind(action.Target))
                 return true;
 
-            // Item 492: `lowest_friend` is a pointer gate (ParseTarget stores it on TargetExpr and leaves Target None; a member, never an enemy), so a heal at
+            // `lowest_friend` is a pointer gate (ParseTarget stores it on TargetExpr and leaves Target None; a member, never an enemy), so a heal at
             // it counts like `lowest_ally`.
             if (action.TargetExpr
                 && ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_LowestFriend))
@@ -3250,7 +3248,7 @@ namespace
 namespace BotRotationDetail
 {
 
-// Roadmap item 355: whether a DSL expression mentions \a gate anywhere in its tree. The
+// Whether a DSL expression mentions \a gate anywhere in its tree. The
 // interrupt rank list is built from the rotation's *action targets*, and `kick_target`/
 // `interruptible_caster` are pointer gates carried on the action's `TargetExpr`.
 bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
@@ -3293,7 +3291,7 @@ bool BotRotationMgr::RotationHasInterrupt(Player* bot) const
                 || ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_KickTarget)))
             return true;
 
-        // Roadmap item 355 (b): the native strategy writes its kick as `-> cast 6552 victim`
+        // The native strategy writes its kick as `-> cast 6552 victim`
         // with `interruptible_caster` in the *condition*, not the action's target. The rank
         // source has to count it too, or a native-strategy party is never ranked and every
         // native bot falls back to the plan-less jitter cap.
@@ -3306,7 +3304,7 @@ bool BotRotationMgr::RotationHasInterrupt(Player* bot) const
 namespace BotRotationDetail
 {
 
-// Roadmap item 355: whether \a rule is an interrupt rule - an action whose target is
+// Whether \a rule is an interrupt rule - an action whose target is
 // `interruptible`/`kick`, or whose action target or condition carries the
 // `interruptible_caster` pointer gate (the native strategy's shape). Only such a rule takes a
 // claim, and only when its cast is really issued.
@@ -3361,7 +3359,7 @@ void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, 
     if (!bot || !victim || !cast || cast->m_castId.IsEmpty())
         return;
 
-    // Item 1033 phase B: the assignment already holds this cast for this bot; keep its record.
+    // The assignment already holds this cast for this bot; keep its record.
     if (auto const existing = _interruptClaims.find(victim->GetGUID());
         existing != _interruptClaims.end() && existing->second.CastId == cast->m_castId && existing->second.Holder == bot->GetGUID())
         return;
@@ -3435,7 +3433,7 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
         return false;
     }
 
-    // Roadmap item 355 (miss release): the holder's accepted kick has not stopped the cast after
+    // The holder's accepted kick has not stopped the cast after
     // the grace - the kick missed / was dodged / resisted. Free the claim so a backup can take it;
     // the holder is excluded (it must not immediately re-kick the cast it just spent, and it is
     // answered below as the current holder). The cast is still the claim's instance (checked above).
@@ -3513,7 +3511,7 @@ void BotRotationMgr::ReleaseStaleInterruptClaims()
         itr = _interruptClaims.erase(itr);
     }
 
-    // The fault injector's one-shot book is bounded the same way (roadmap item 355).
+    // The fault injector's one-shot book is bounded the same way.
     for (auto itr = _interruptInjected.begin(); itr != _interruptInjected.end();)
     {
         if (GetMSTimeDiffToNow(itr->second) >= 0x7FFFFFFFu)   // still in the future
@@ -3544,7 +3542,7 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
 
     // The schedule is a property of a driven run, and only ever a PvE one: a
     // battleground is never the family's `pve_order`, so its members keep the
-    // item-352 jitter cap.
+    // jitter cap.
     bool const inRun = !bot->InBattleground() && sBotDungeonMgr->IsDrivingRun(bot);
 
     std::vector<Player*> members;
@@ -3560,7 +3558,7 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
             capable.push_back(member->GetGUID());
     }
 
-    // Item 438: the ranks are cross-bot (this bot's tick writes its party members' entries), so
+    // The ranks are cross-bot (this bot's tick writes its party members' entries), so
     // the writes below take `_interruptMutex` - only after the rotation lookups above, which do not.
     std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!inRun)
@@ -3595,7 +3593,7 @@ void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
     _storedRotation.erase(guid);
 }
 
-// --- strategies (roadmap item 221) -----------------------------------------
+// --- strategies -----------------------------------------
 
 std::string BotRotationMgr::DescribeStrategyPolicy(BotStrategyPolicy const& policy)
 {
@@ -3723,9 +3721,8 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
 
 bool BotRotationMgr::RunsOutOfMeleeRotation(Player* bot) const
 {
-    // Item 1292: the spec row's own directive first (a tank spec file's `out_of_melee_rotation 1`: run 4 party 06's
-    // Protection warrior ran no rotation step for 48 s out of melee reach of a Shadowy Attendant shooting its healer,
-    // because only the policy row's 0 was read), from the strategy whose rotation the bot plays; else the policy row.
+    // The spec row's own directive first (a tank spec file's `out_of_melee_rotation 1`: a tank out of melee reach of a
+    // Shadowy Attendant shooting its healer runs a rotation step even where the policy row says 0), from the strategy whose rotation the bot plays; else the policy row.
     BotStrategy const* owner = nullptr;
     uint32 const spec = GetRotationSpec(bot);
     if (spec && ResolveRotationProgram(bot, spec, &owner) && owner)
@@ -3747,7 +3744,7 @@ Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
     auto const itr = owner->RangedPostureBySpec.find(spec);
     if (itr == owner->RangedPostureBySpec.end())
         return {};
-    // Item 1135: `posture_from <spell>` - the posture applies once the bot knows the spell (a Mistweaver's
+    // `posture_from <spell>` - the posture applies once the bot knows the spell (a Mistweaver's
     // `posture melee` from Ancient Teachings 388023); before that the row has no posture.
     auto const from = owner->PostureFromBySpec.find(spec);
     if (from != owner->PostureFromBySpec.end() && !bot->HasSpell(from->second))
@@ -3766,7 +3763,7 @@ void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
     // The out-of-melee re-statement, and the interval the account is written on.
     constexpr uint32 MELEE_POSTURE_RELOG_MS = 10000;
 
-    // Item 438: the book is this bot's own state, on its `BotAI`.
+    // The book is this bot's own state, on its `BotAI`.
     Optional<MeleePosture>& book = StateFor(bot).Melee;
 
     // No victim (or out of combat): the fight is over. Report the book once, then
@@ -3869,7 +3866,7 @@ BotStrategy const* BotRotationMgr::FindRotationStrategy(uint32 specId) const
 {
     // Which rotation a bot that follows the config default plays: the default
     // strategy's when it compiles the spec, else any strategy that does. Shared
-    // by `ResolveRotation` and the load-time heal guard (roadmap item 228), so the
+    // by `ResolveRotation` and the load-time heal guard, so the
     // guard can never disagree with the engine about *which* rotation a spec the
     // finder can seat as a healer would actually play.
     auto def = _strategies.find(_defaultStrategy);
@@ -4462,7 +4459,7 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
     {
         std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
         _storedRotation[guid] = (*result)[0].GetUInt32();
-        // The strategy override lives in the same row (roadmap item 221): the
+        // The strategy override lives in the same row: the
         // operator's "play this bot differently" is one decision, not two.
         std::string strategy = (*result)[1].GetString();
         if (!strategy.empty() && _strategies.find(strategy) == _strategies.end())
@@ -4523,7 +4520,7 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
 namespace
 {
 
-    // Roadmap item 344, answer 3: a real hostile search at the rule's own radius, the first
+    // A real hostile search at the rule's own radius, the first
     // attackable unit (grid order, as the old fixed-radius set walk) that is not already carrying
     // \a aura. The id filter is the family's `enemy_without_my_aura(id, range)`.
     Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range)
@@ -4539,7 +4536,7 @@ namespace
         return nullptr;
     }
 
-    // Roadmap item 344, answer 1: the nearest ENEMY player who can fill the healer role
+    // The nearest ENEMY player who can fill the healer role
     // (`IsPartyHealer` answers for any player, its class/LFG-role/spec chain deciding) and is
     // casting something interruptible, inside \a range. The `kick_target` pvp pick.
     Unit* FindCastingEnemyHealer(Player* bot, float range)
@@ -4569,7 +4566,7 @@ namespace
         return best;
     }
 
-    // Roadmap item 344, answer 5: the party's dead in the bot's resurrect reach, filtered by
+    // The party's dead in the bot's resurrect reach, filtered by
     // \a mapId (0 = any); \a priority orders the pick tank -> healer -> the rest (the family's own
     // `dead_member_priority`).
     Player* FindDeadMember(Player* bot, uint32 mapId, bool priority)

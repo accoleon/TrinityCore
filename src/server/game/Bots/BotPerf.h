@@ -27,7 +27,7 @@
 #include <vector>
 
 /**
- * BotPerf (roadmap item 509): a permanent, off-by-default metrics facility for the bot framework.
+ * BotPerf: a permanent, off-by-default metrics facility for the bot framework.
  *
  * A fixed list of named timers (`BotPerf::Id`), each a lock-free set of relaxed atomics: call count,
  * total and max nanoseconds, and a log2-microsecond histogram. Code under measurement opens a
@@ -48,10 +48,8 @@
  * `.bots perf` prints the last completed window.
  *
  * Cost. Off (`Bot.Perf.Enable = 0`, the default): one relaxed load of a std::atomic<bool> per scope, no
- * clock read and no atomic write - measured 0.18 ns per scope, the same as the empty loop (-O2, 50M
- * iterations, slice host). On: two steady_clock reads plus 4 relaxed atomic RMWs (calls, total, histogram,
- * a max load) per scope - measured 42 ns per scope single-threaded, uncontended (the same microbenchmark;
- * the histogram/total cache lines are shared, so a hot timer entered from many map threads costs more).
+ * clock read and no atomic write - about 0.18 ns per scope, the same as the empty loop (-O2). On: two steady_clock reads plus 4 relaxed atomic RMWs (calls, total, histogram,
+ * a max load) per scope - about 42 ns per scope single-threaded, uncontended; the histogram/total cache lines are shared, so a hot timer entered from many map threads costs more).
  *
  * Adding a timer: append an Id before COUNT and a name in `Name()` (BotPerf.cpp). No dynamic registration.
  */

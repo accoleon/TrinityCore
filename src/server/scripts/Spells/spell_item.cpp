@@ -4835,7 +4835,7 @@ class spell_item_infurious_crafted_gear_mettle : public AuraScript
 // the triggered 12 s buffs have 0 base points, so the buff is cast with the equip aura's amounts.
 // The equip auras carry SPELL_ATTR3_CAN_PROC_FROM_PROCS, so a passive spell cast on the player (set bonuses,
 // talent passives, the other equip auras at login/equip), a spell a passive aura triggers on its own, or the
-// sibling Venomcursed buff would count as "your spells and abilities" - those are rejected (item 652).
+// sibling Venomcursed buff would count as "your spells and abilities" - those are rejected.
 namespace VenomcursedItems
 {
     enum Spells

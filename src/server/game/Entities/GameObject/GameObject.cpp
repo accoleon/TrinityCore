@@ -956,7 +956,7 @@ void GameObject::AddToWorld()
         }
 
         EnableCollision(toggledState);
-        // Item 1160: Map::GetClosedDoorOnSegment walks the doors of an instanceable map.
+        // Map::GetClosedDoorOnSegment walks the doors of an instanceable map.
         if (GetGoType() == GAMEOBJECT_TYPE_DOOR && GetMap()->Instanceable())
             GetMap()->AddDoor(this);
         WorldObject::AddToWorld();

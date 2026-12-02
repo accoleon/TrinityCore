@@ -92,7 +92,7 @@ namespace Movement
          */
         void MoveTo(Vector3 const& destination, bool generatePath = true, bool forceDestination = false);
         void MoveTo(float x, float y, float z, bool generatePath = true, bool forceDestination = false);
-        /* Item 1200: keeps the bot's pending Travel.door.cut row of \a path (PathGenerator::TakeDoorCutRow) until Launch, for a
+        /* Keeps the bot's pending Travel.door.cut row of \a path (PathGenerator::TakeDoorCutRow) until Launch, for a
          * caller whose PathGenerator is gone before the launch: Launch writes it `launched` 1, an init dropped unlaunched as a probe.
          */
         void KeepDoorCutRow(PathGenerator& path);
@@ -177,7 +177,7 @@ namespace Movement
     protected:
 
         MoveSplineInitArgs args;
-        std::unique_ptr<PendingDoorCut> _doorCut;   // item 1200: the bot's door-cut row of the path MoveTo generated, until Launch
+        std::unique_ptr<PendingDoorCut> _doorCut;   // the bot's door-cut row of the path MoveTo generated, until Launch
         Unit*  unit;
     };
 

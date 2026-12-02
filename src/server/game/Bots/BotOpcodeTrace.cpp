@@ -15,12 +15,12 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-/// Per-session opcode trace (item 562): one line per client-session packet on the
+/// Per-session opcode trace: one line per client-session packet on the
 /// logger `network.opcode.trace`, parsed by `tools/observe/observe <target> opcodes`
 /// (`_OPCODE_LINE_RE`) and switched by `./stack.sh opcode-trace <slice> on|off`.
 ///
 /// Line contract (the appender writes no prefix, so the timestamp is part of the message):
-///   2026-10-21T05:00:05.500Z C->S [CMSG_CHAT_ADDON_MESSAGE 0x2D0025 (2949157)] size=57 account=3 char=Testone
+///   <UTC timestamp> C->S [CMSG_CHAT_ADDON_MESSAGE 0x2D0025 (2949157)] size=57 account=3 char=Testone
 ///
 /// Off by default: with no `Logger.network.opcode.trace` line the logger falls through to
 /// root (Error), so ShouldLog(TRACE) is false and each hook returns at its first statement.

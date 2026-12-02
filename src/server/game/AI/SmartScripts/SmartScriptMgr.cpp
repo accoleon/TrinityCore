@@ -43,7 +43,7 @@
 
 namespace
 {
-// Item 317: DBErrors residual families. The per-entry finding stays at DEBUG (so it is not lost,
+// DBErrors residual families. The per-entry finding stays at DEBUG (so it is not lost,
 // only filtered by the stock `Logger.sql.sql=5,DBErrors`); LoadSmartAIFromDB flushes one ERROR
 // summary per family with the occurrence count, the distinct affected ids and a few samples.
 struct DberrorsFamilyAggregate

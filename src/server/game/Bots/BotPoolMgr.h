@@ -36,14 +36,14 @@ struct BotRosterEntry
     ObjectGuid Guid;
     uint32 GameAccountId = 0;
     bool Enabled = false;
-    /// Item 599: a staged bot is a test's or an agent's bot. The pool never caps or sweeps
+    /// A staged bot is a test's or an agent's bot. The pool never caps or sweeps
     /// it, does not count it, and logs it in only while its row is enabled.
     bool Staged = false;
-    /// Item 856: the saved `characters.primarySpecialization`, read with the roster
+    /// The saved `characters.primarySpecialization`, read with the roster
     /// and refreshed at the bot's logout, so the offline pool reuse can prefer a
     /// member whose spec already fills a role without a query per fill sweep.
     uint32 PrimarySpecialization = 0;
-    /// Item 1273: the saved `characters.chromieTimeExpansionId` (UIChromieTimeExpansionInfo record), read with
+    /// The saved `characters.chromieTimeExpansionId` (UIChromieTimeExpansionInfo record), read with
     /// the roster and refreshed at logout and by an offline `.bots chromietime`, so the offline reuse can
     /// predict the era the member logs in with.
     uint32 ChromieTimeExpansionId = 0;
@@ -70,7 +70,7 @@ struct BotPoolStatus
 };
 
 /// One offline member of the pool the Dungeon Finder fill can put back online
-/// instead of creating a character (roadmap item 220): the character-cache view of
+/// instead of creating a character: the character-cache view of
 /// a roster bot that has no session. The fill matches the three keys itself -
 /// class, race and level - the same three Voidspark's JIT-reuse query matches on.
 struct BotPoolIdleMember
@@ -86,7 +86,7 @@ struct BotPoolIdleMember
     uint32 ChromieTimeExpansionId = 0;
 };
 
-/// Persisted bot roster + auto-login pool (roadmap items 5/6).
+/// Persisted bot roster + auto-login pool.
 ///
 /// The roster is the framework's list of bots: per bot character it records the
 /// game account the bot logs in on and whether the pool should keep it online,
@@ -198,11 +198,11 @@ public:
     /// character the roster does not know).
     void MarkBotLogin(ObjectGuid guid);
     /// `primarySpecialization` is the bot's spec at the logout, kept for the offline
-    /// pool reuse (item 856).
+    /// pool reuse.
     void MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, uint32 chromieTimeExpansionId);
-    /// Item 1273: refresh a roster member's saved Chromie Time record after an offline write.
+    /// Refresh a roster member's saved Chromie Time record after an offline write.
     void SetRosterChromieTime(ObjectGuid guid, uint32 chromieTimeExpansionId);
-    /// Item 1209: the Pool entry of BotMgr::LogoutBot's teardown list counts 0 teardown-tagged members; \a kept
+    /// The Pool entry of BotMgr::LogoutBot's teardown list counts 0 teardown-tagged members; \a kept
     /// receives how many kept-tagged ones hold \a guid (`_roster`, `_logins`, `_held`). World thread.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
@@ -213,7 +213,7 @@ public:
     /// enabled or not); the one enumeration `EnsureMinimumRoster` and `.bots coverage` share.
     BotPoolCoverage GetCoverage() const;
 
-    /// How many bots the persisted roster holds per class (roadmap item 174): the
+    /// How many bots the persisted roster holds per class: the
     /// pool census a wait's fill reads to pick the class of a bot it has to create
     /// (`character_bot_roster` × `characters.class`, the class read from the
     /// character cache, which holds every character the framework knows - created,
@@ -230,15 +230,14 @@ public:
     /// the framework's own list of bots, so an offline entry is a character that
     /// already exists - bags, account and roster row included - and only lacks a
     /// session: the pool the Dungeon Finder fill reuses before it creates a
-    /// character (roadmap item 220). A bot the pool is bringing online right now (a
+    /// character. A bot the pool is bringing online right now (a
     /// login in flight, or one backing off after a failure) is deliberately absent:
     /// it is not idle and a wake of it would fail.
     std::vector<BotPoolIdleMember> IdleMembers() const;
 
     /// Bring one offline roster member online for a wait, now: hold it against
     /// `Bot.AutoLogin.Max` and issue its login through the pool's own path. The
-    /// Dungeon Finder fill calls this instead of creating a character (roadmap item
-    /// 220); the hold is a *wait's* hold, so the caller's release (`SetBotHeld`
+    /// Dungeon Finder fill calls this instead of creating a character; the hold is a *wait's* hold, so the caller's release (`SetBotHeld`
     /// false) returns the bot under the cap (and a parked row to parked).
     ///
     /// Works for a disabled (parked) roster row too, and never changes the row's

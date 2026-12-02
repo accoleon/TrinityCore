@@ -174,7 +174,7 @@ void BotTimeline::Publish(ListPtr list)
         }
     }
 
-    // Item 1033 phase C: an external claim is released when its hit has landed or its entry left the list; a group
+    // An external claim is released when its hit has landed or its entry left the list; a group
     // claim lapses with its window; the follow-ups of the casts that read the projection finish when their window ends.
     {
         std::lock_guard<std::mutex> lock(_lock);
@@ -266,7 +266,7 @@ void BotTimeline::Publish(ListPtr list)
 }
 
 
-// ---- Item 1033 phase C: the consumers' view of the projection, the party claims and the follow-ups. ----
+// ---- the consumers' view of the projection, the party claims and the follow-ups. ----
 
 BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, uint32 nowMs, std::function<bool(uint32)> const& kicked,
     std::vector<ExternalClaim> const& claims) const

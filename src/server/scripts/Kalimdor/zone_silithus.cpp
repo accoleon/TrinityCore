@@ -1432,7 +1432,7 @@ class go_wind_stone : public GameObjectScript
         }
 };
 
-// The War Within intro in Silithus for a character taking the retail intro skip (roadmap item 1302):
+// The War Within intro in Silithus for a character taking the retail intro skip:
 // 81930 / 78713 "The War Within" end at Jaina 213625 / Thrall 213620 in Magni's Encampment, whose gossip offers
 // 123176 "<Skip the Dalaran introduction and travel to Dornogal.>" to a character with 79573 rewarded.
 namespace WarWithinIntro
@@ -1544,7 +1544,7 @@ void AddSC_silithus()
     new npc_qiraj_war_spawn();
     new go_wind_stone();
 
-    // The War Within intro skip (roadmap item 1302)
+    // The War Within intro skip
     RegisterCreatureAI(npc_silithus_war_within_skip);
     RegisterSpellScript(spell_war_within_teleportation_scroll);
 }

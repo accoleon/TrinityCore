@@ -274,7 +274,7 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
         return false;
     st.NextCheckMs = now + CHECK_INTERVAL_MS;
 
-    // Item 1014: junk no vendor takes is destroyed as soon as the bags reach the critical threshold. It moves
+    // Junk no vendor takes is destroyed as soon as the bags reach the critical threshold. It moves
     // nothing, so it runs ahead of the travel gates below and of UpdateCritical's yak gates: a bot keeps its
     // route mount between steps (and across a relog), and a mounted or flying bot never reaches the yak check.
     if (!bot->IsBeingTeleported() && bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory)
@@ -298,7 +298,7 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
         }
     }
 
-    // Item 912: a bot on its own flight leg (BotTravelMgr::TryFlyTo, IsFlying) is not turned aside either: the
+    // A bot on its own flight leg (BotTravelMgr::TryFlyTo, IsFlying) is not turned aside either: the
     // detour's ground leg replaces the flight spline in the air and leaves the bot hanging above the floor (a
     // Chromie Time bot descending onto the Stormwind flight master's tower stopped 12 yd over it, by Tannec Stonebeak).
     if (bot->IsInCombat() || bot->GetVictim() || bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported()
@@ -308,7 +308,7 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     if (sConfigMgr->GetBoolDefault("Bot.Vendor.Mount.Enabled", true) && UpdateCritical(bot, st, now))
         return true;
 
-    // Item 1069: no detour inside a dungeon for a bot with no group run there: its stop is a quest's scripted leg at the
+    // No detour inside a dungeon for a bot with no group run there: its stop is a quest's scripted leg at the
     // entrance (26320's Incense Burner at the Deadmines' portal). The detour to the Vend-O-Tron D-Luxe 24935 took Fanley
     // across the entrance and its walk back crossed the exit trigger 119, out of the instance.
     if (bot->GetMap()->IsDungeon() && !bot->GetGroup())
@@ -635,7 +635,7 @@ bool BotVendorMgr::UpdateCritical(Player* bot, BotState& st, uint32 now)
     uint32 const minPct = MinDurabilityPct(bot, repairCost, &cheapest);
     uint32 const freeSlots = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);
     bool const lowDurability = minPct <= critPct;
-    // Item 1014: Update has already destroyed the junk no vendor takes; the trip is for what is left.
+    // Update has already destroyed the junk no vendor takes; the trip is for what is left.
     bool const fullBags = freeSlots <= critFree;
     if (!lowDurability && !fullBags)
         return false;

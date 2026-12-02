@@ -178,7 +178,7 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
         if (!spellInfo)
             return ItemSearchCallbackResult::Continue;
-        // Item 946: a seat that does not allow the item's spell (SpellInfo::CheckVehicle: Crowley's Horse seat 5106)
+        // A seat that does not allow the item's spell (SpellInfo::CheckVehicle: Crowley's Horse seat 5106)
         // makes the item unusable here, as the core would refuse it with SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW.
         if (bot->GetVehicle() && spellInfo->CheckVehicle(bot) != SPELL_CAST_OK)
         {

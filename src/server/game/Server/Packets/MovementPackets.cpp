@@ -1267,7 +1267,7 @@ WorldPacket const* MoveUpdateSetGravityModifier::Write()
     return &_worldPacket;
 }
 
-// item 448 (ported from stefalwow): skyriding impulse / drive packets
+// Skyriding (ported from stefalwow): impulse / drive packets
 WorldPacket const* MoveAddImpulse::Write()
 {
     _worldPacket << MoverGUID;
@@ -1279,7 +1279,7 @@ WorldPacket const* MoveAddImpulse::Write()
 
 void MoveAddImpulseAck::Read()
 {
-    // item 448 slice E: the 12.x ack is MovementAck + a full MovementForce (51 bytes, the
+    // The 12.x ack is MovementAck + a full MovementForce (51 bytes, the
     // MoveApplyMovementForceAck layout), established from hex dumps of live acks: empty packed ID
     // (00 00), Origin 0,0,0, Direction = the SMSG_MOVE_ADD_IMPULSE vector normalized, TransportID 0,
     // Magnitude = that vector's length, MovementForceID/DurationMs/EndTimestamp/Flags 0, then the

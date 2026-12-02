@@ -25,7 +25,7 @@
 
 class Player;
 
-/// Roadmap item 363: the `BotGoal::Archaeology` controller. A bot with the Archaeology skill owns
+/// The `BotGoal::Archaeology` controller. A bot with the Archaeology skill owns
 /// the whole dig loop: it walks to the nearest of its own active dig sites (the ones
 /// `character_research_site` seeds), casts Survey through the normal spell path, walks toward the
 /// find (re-surveying until the find GameObject spawns), loots it (the fragment currency arrives
@@ -44,11 +44,11 @@ public:
     void UpdateBot(Player* bot, uint32 diff);
 
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid (`_states`); \a kept receives the
+    /// How many teardown-tagged members still hold \a guid (`_states`); \a kept receives the
     /// kept-tagged ones (none). Under `_stateMutex`.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
-    /// Item 443: the corpse recovery stood \a bot back up - one death at its current dig site.
+    /// The corpse recovery stood \a bot back up - one death at its current dig site.
     void OnBotResurrected(Player* bot);
 
     /// True while \a guid has a State entry (debug/evidence for the StopBot race guard).
@@ -70,18 +70,18 @@ private:
         float LastX = 0.0f;       // stuck detector: position at the previous tick
         float LastY = 0.0f;
         uint32 StaticTicks = 0;   // consecutive ticks that ended without the bot moving
-        // Item 441(a): cross-map trip to a site on another map (TravelMap 0 = none).
+        // Cross-map trip to a site on another map (TravelMap 0 = none).
         uint32 TravelMap = 0;
         uint32 TravelSite = 0;
         float TravelX = 0.0f;
         float TravelY = 0.0f;
         uint32 TravelFailMs = 0;  // when the last trip failed; no new trip for TRAVEL_RETRY_MS
-        // Item 443: a hostile site (a mob-dense graveyard that kills the bot) is left after
+        // A hostile site (a mob-dense graveyard that kills the bot) is left after
         // Bot.Archaeology.SiteLeaveDeaths deaths or Bot.Archaeology.SiteLeaveCombatMinutes in combat
         // there, and skipped for Bot.Archaeology.SiteBlacklistMinutes. Counted for LogSiteId.
         uint32 SiteDeaths = 0;
         uint32 SiteCombatMs = 0;
-        // Item 443 run 3: dig-site walk progress. WalkBestDist is the closest 2D distance reached to the
+        // Dig-site walk progress. WalkBestDist is the closest 2D distance reached to the
         // site, WalkProgressMs when it last shrank by WALK_PROGRESS_YD; no progress for
         // Bot.Archaeology.SiteUnreachableSeconds blacklists the site (unreachable).
         float WalkBestDist = 0.0f;

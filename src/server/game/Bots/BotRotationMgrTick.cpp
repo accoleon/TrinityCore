@@ -61,7 +61,7 @@
 #include <unordered_map>
 #include <set>
 
-// Roadmap item 323, part 3 - **core file:line citations**. Every rotation refusal and every
+// **Core file:line citations**. Every rotation refusal and every
 // post-cast verification line carries the `file:line` it was emitted from, so "the bot cast
 // nothing and the log says nothing" is diagnosable from `Bots.log` alone, without a rebuild and
 // without stepping through the rotation. `__FILE_NAME__` is the compiler's trimmed source name
@@ -80,14 +80,14 @@ using namespace BotRotationDetail;
 
 namespace
 {
-    /// Item 1029: the fight a rotation row belongs to (the guide-step attempt and routed trip, 0 = none).
+    /// The fight a rotation row belongs to (the guide-step attempt and routed trip, 0 = none).
     BotEvent& FightSpan(BotEvent& ev, Player const* bot)
     {
         auto const ctx = sBotQuestMgr->GetCombatContext(bot);
         return ev.Span(ctx.Attempt, ctx.Trip);
     }
 
-    /// Item 1294: close the open `Combat.rotation.pool` span (`outcome` cast / rule_dropped / combat_end).
+    /// Close the open `Combat.rotation.pool` span (`outcome` cast / rule_dropped / combat_end).
     void ClosePoolWait(Player* bot, BotRotationState& state, char const* outcome)
     {
         if (!state.Pool.Open)
@@ -106,12 +106,11 @@ namespace
     // keep the grid scans cheap.
     constexpr uint32 ROTATION_INTERVAL_MS = 200;
 
-    // Item 1073: a spell on the universal global cooldown category (StartRecoveryCategory 133, Crusader Strike);
+    // A spell on the universal global cooldown category (StartRecoveryCategory 133, Crusader Strike);
     // only its category is read, to ask how long the bot's running global cooldown has left.
     constexpr uint32 ROTATION_GCD_PROBE_SPELL = 35395;
 
-    // Roadmap item 232 (the heal swap policy). The three numbers its round
-    // decided (r22): the in-flight cast must still have at least this much left
+    // The heal swap policy's three numbers: the in-flight cast must still have at least this much left
     // before abandoning it can buy anything (a cast about to land is never
     // cancelled - "never below the floor"), the emergency member must be at least
     // this many percentage points below the member the cast is aimed at, and two
@@ -126,19 +125,19 @@ namespace
     // change, not per tick.
     constexpr uint32 BOT_RESURRECT_RESCAN_MS = 60000;
 
-    // Roadmap item 323 (follow-up): how long the core's own hit result for a missed cast stays
+    // How long the core's own hit result for a missed cast stays
     // usable by the post-cast verification of that cast. The check resolves `cast time + 300 ms`
     // after the cast, and the core records the result when the spell reaches its target, so a
     // generous window costs nothing (one small record) and keeps a missile's travel time from
     // throwing the answer away.
     constexpr uint32 BOT_CAST_MISS_WINDOW_MS = 10000;
-    // Item 1239: an instant cast's heal lands inside CastSpell, before the check is queued; 250 ms is far below any healing spell's global cooldown.
+    // An instant cast's heal lands inside CastSpell, before the check is queued; 250 ms is far below any healing spell's global cooldown.
     constexpr uint32 BOT_HEAL_BEFORE_ENQUEUE_SLACK_MS = 250;
 
     // Cap on the records kept per bot, exactly like the pending-cast queue's.
     constexpr size_t BOT_CAST_MISS_QUEUE_MAX = 16;
 
-    // Roadmap item 323, part 3: the name of the core's own cast result a refusal carries, so a
+    // The name of the core's own cast result a refusal carries, so a
     // refusal line reads as the core's reason rather than a bare number. Covers the results a
     // rotation cast actually hits; anything else prints numerically, which is still the core's
     // value from `Spell::CheckCast`.
@@ -182,7 +181,7 @@ namespace
         }
     }
 
-    // Roadmap item 323 (follow-up): the name of the core's own *hit* result, for the verification
+    // The name of the core's own *hit* result, for the verification
     // line that has to tell a legitimate no-effect (a miss, a resist, an immunity) from a cast
     // that applied nothing. The value comes from the core's own computation
     // (`Spell::TargetInfo::PreprocessTarget`, `Spell.cpp`), never from a second roll.
@@ -206,7 +205,7 @@ namespace
         return "an unmapped SpellMissInfo";
     }
 
-    // Item 1037: whether a spell moves its caster (a charge, a jump, a leap back). Started while the
+    // Whether a spell moves its caster (a charge, a jump, a leap back). Started while the
     // caster is already on a charge or jump spline, it replaces that spline's movement generator
     // (`MotionMaster::DirectAdd` removes it with movementInform=false), so the first movement's
     // arrival cast (Heroic Leap's 52174 damage) never fires.
@@ -236,7 +235,7 @@ namespace
         return false;
     }
 
-    // Item 1140: a cast whose effects are scripted dummies or triggers aimed at an ally (Renewing Mist 115151: two dummies on
+    // A cast whose effects are scripted dummies or triggers aimed at an ally (Renewing Mist 115151: two dummies on
     // TARGET_UNIT_TARGET_ALLY, its script casts 119611) has no effect of its own to read; what it does is the aura its
     // triggered spell applies to that ally, matched to this cast by the triggered spell's original cast id.
     bool SpellEffectTriggersOnAlly(SpellInfo const* info)
@@ -259,7 +258,7 @@ namespace
         return false;
     }
 
-    // Roadmap item 323, part 1: whether a spell's effect is observable by the post-cast check - a
+    // Whether a spell's effect is observable by the post-cast check - a
     // health change or an aura. A summon, a teleport, a dispel or a quest cast moves neither, so
     // those are *not* verified rather than reported as "did nothing": the check must not lie.
     bool SpellEffectIsObservable(SpellInfo const* info)
@@ -292,7 +291,7 @@ namespace
                     if (effect.TargetA.GetTarget() == TARGET_UNIT_TARGET_ENEMY)
                         return true;
                     break;
-                // Item 1037: a jump that casts a spell on arrival (Heroic Leap 6544 -> 52174, its
+                // A jump that casts a spell on arrival (Heroic Leap 6544 -> 52174, its
                 // weapon damage on the enemies around the landing) is observable through that
                 // spell's damage on the victim. The spell comes from the effect's TriggerSpell or
                 // from the jump_charge_params row its MiscValue names.
@@ -311,7 +310,7 @@ namespace
         return false;
     }
 
-    // Item 1125: Purifying Brew 119582 is two DUMMY effects (`spell_monk_purifying_brew`): it moves no
+    // Purifying Brew 119582 is two DUMMY effects (`spell_monk_purifying_brew`): it moves no
     // health and applies no aura, its outcome is the Stagger it clears - the remaining-damage total
     // (EFFECT_1) of Light/Moderate/Heavy Stagger 124275/124274/124273. The check reads that pool.
     constexpr uint32 SPELL_PURIFYING_BREW = 119582;
@@ -324,7 +323,7 @@ namespace
         return 0;
     }
 
-    // Roadmap item 323 (follow-up): the missile-travel half of the core's own landing time, mirrored
+    // The missile-travel half of the core's own landing time, mirrored
     // from `Spell::AddUnitTarget` (`Spell.cpp`). The core stores `TimeDelay = floor(hitDelay * 1000)`
     // on the target, and `Spell::handle_delayed` applies the effect - and with it the hit that
     // `NoteSpellMiss` records - only once that delay has run out, with
@@ -399,15 +398,14 @@ namespace
         return false;
     }
 
-    // Whether the victim is in the middle of a cast an interrupt could stop. Roadmap item
-    // 352 bands it in time on top of that test: a cast with less than
+    // Whether the victim is in the middle of a cast an interrupt could stop, banded in time on top of that test: a cast with less than
     // `BOT_INTERRUPT_MIN_REMAINING_MS` left is let finish (the kick would land after it) and
     // one with more than the per-bot cap left is left alone (a human reads the cast bar
-    // first), so a group's kicks stagger across the cast. Roadmap item 355 layers the rank
+    // first), so a group's kicks stagger across the cast. The rank
     // schedule on top (see `InterruptWindowMs`) and then the **kick claim**: a cast another
     // bot has already committed its kick to is not this bot's to interrupt, so the whole
     // group never wastes a second kick on one cast.
-    // Item 1033 phase B: whether \a bot's \a kick spell reaches \a caster from where the bot stands (a melee
+    // Whether \a bot's \a kick spell reaches \a caster from where the bot stands (a melee
     // kick is the melee range, a ranged one its spell range) with line of sight.
     bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster)
     {
@@ -422,7 +420,7 @@ namespace
         return bot->IsWithinLOSInMap(caster);
     }
 
-    // Roadmap item 232: the bot's own in-flight *cast-time* heal - the spell it
+    // The bot's own in-flight *cast-time* heal - the spell it
     // is preparing that puts health back on a party member. Exactly this is what
     // the swap policy may cancel: an instant heal leaves no window to act in, a
     // channel is a stream of ticks rather than one cast, and a non-heal cast is
@@ -454,7 +452,7 @@ namespace
 }
 
 // ---------------------------------------------------------------------------------------------
-// Roadmap item 267: the rotation DSL - the parser, the gate table and the evaluator.
+// The rotation DSL - the parser, the gate table and the evaluator.
 //
 // The rotation of a `bot_rotation_strategies` row is text (grammar:
 // `tools/voidspark-compiler/dslcheck.py`, the reference parser; gate vocabulary:
@@ -522,7 +520,7 @@ namespace
         return (mask & TARGET_FLAG_UNIT_ENEMY) && !(mask & (TARGET_FLAG_UNIT_ALLY | TARGET_FLAG_UNIT_PARTY | TARGET_FLAG_UNIT_RAID));
     }
 
-    // Item 995: the effects whose amount is a hit on the target (periodic aura damage is out of scope).
+    // The effects whose amount is a hit on the target (periodic aura damage is out of scope).
     bool IsHitDamageEffect(SpellEffectInfo const& effect)
     {
         return effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_HEALTH_LEECH)
@@ -536,7 +534,7 @@ namespace
         return category == TARGET_SELECT_CATEGORY_AREA || category == TARGET_SELECT_CATEGORY_CONE;
     }
 
-    /// Item 995: one hit of \a caster's \a info on \a member - the learned store's average for the
+    /// One hit of \a caster's \a info on \a member - the learned store's average for the
     /// creature's entry, spell and difficulty once it has seen the spell land, else the SpellInfo
     /// estimate: the school-damage effects as `Spell::EffectSchoolDMG` computes them for this caster
     /// (the cast's own `Spell` when there is one), the weapon effects from the caster's weapon
@@ -580,13 +578,13 @@ namespace
         return std::max(0.0f, damage);
     }
 
-    /// Item 995, 1028: how a predicted cast picks its target, whichever script predicts it (a SmartAI
+    /// How a predicted cast picks its target, whichever script predicts it (a SmartAI
     /// target type or a boss script's cast call): the one input of the victim classifier below.
     /// PT_CAST_BAR: the cast in progress (its own unit target). PT_AREA: no single target (an area
     /// effect or a caster-centred spell).
     enum PredictTarget : int32 { PT_CAST_BAR = -1, PT_VICTIM = 0, PT_RANDOM, PT_RANDOM_NOT_TOP, PT_AREA };
 
-    /// Item 995: the one victim classifier of the cast-bar term and the predicted-cast term - the
+    /// The one victim classifier of the cast-bar term and the predicted-cast term - the
     /// share of the cast's damage that lands on \a member. An area effect (around the caster, its
     /// destination or its target, a cone included) hits every member inside its radius in full; a
     /// single target is the cast bar's unit target, or, before the cast, the SmartAI target: the
@@ -685,7 +683,7 @@ namespace
         }
     }
 
-    /// Item 995, 1028: one cast an engaged enemy's script will start - the event id, its spell, how it
+    /// One cast an engaged enemy's script will start - the event id, its spell, how it
     /// picks its target (a PredictTarget, filled by SmartAI or a boss script alike) and the time to its start.
     struct PredictedCast
     {
@@ -702,7 +700,7 @@ namespace
         float DrainPctPerSec = 0.0f;
     };
 
-    /// Item 1028: ms from a cast's end to its hit on \a member, as `Spell::AddUnitTarget` computes it: the spell's
+    /// Ms from a cast's end to its hit on \a member, as `Spell::AddUnitTarget` computes it: the spell's
     /// LaunchDelay, plus max(Speed, MinDuration) seconds when SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC, else
     /// max(max(distance, 5 yd) / Speed, MinDuration) when the spell has a speed. The distance runs from the caster's
     /// position now to the member, or to \a dest for an area spell with a destination. None for a self cast.
@@ -722,7 +720,7 @@ namespace
         return uint32(std::floor(delay * 1000.0f));
     }
 
-    /// Item 1028: a `bot_boss_event_cast` row's target kind as a PredictTarget: victim, random (split over the
+    /// A `bot_boss_event_cast` row's target kind as a PredictTarget: victim, random (split over the
     /// members in range), aoe and self (the spell's own area; no area damage effect, no share), spellinfo as
     /// `UnitAI::DoCast(spell)` resolves it from the spell's AISpellInfo; -2 for other (no prediction).
     int32 BossCastTarget(Creature* creature, uint32 spellId, BotHealPredict::BossTarget kind)
@@ -805,7 +803,7 @@ namespace
         return true;
     }
 
-    /// Item 1220: the casts a script AI declares through ScriptedCastTimeline (an energy-gated rotation, a
+    /// The casts a script AI declares through ScriptedCastTimeline (an energy-gated rotation, a
     /// private TaskScheduler): each one's due time is relative to now. They run one at a time like the events of
     /// CollectBossEventCasts (a cast with a cast time holds the next; \a freeAtMs is the end of the casts before). A
     /// cast HeldByCasts counts ticks that stop while the creature casts, so the cast in progress (\a busyMs) and each
@@ -854,7 +852,7 @@ namespace
         }
     }
 
-    /// Item 1220: the creatures that hold \a unit on their threat list and declare their casts (ScriptedCastTimeline), added
+    /// The creatures that hold \a unit on their threat list and declare their casts (ScriptedCastTimeline), added
     /// beside its attackers: a stationary caster (Fractured Shivercore: no combat movement) is no attacker of anyone
     /// between its casts, yet its next cast is known.
     void AddTimelineCasters(Unit const* unit, Map const* map, std::vector<Unit*>& enemies)
@@ -869,7 +867,7 @@ namespace
         }
     }
 
-    /// Item 1028: the casts a BossAI/WorldBossAI script's EventMap will start within \a horizonMs: each
+    /// The casts a BossAI/WorldBossAI script's EventMap will start within \a horizonMs: each
     /// pending phase-active event of the creature's ScriptName with rows in `bot_boss_event_cast`, one
     /// prediction per cast call (the table's `site`). The alternative spells of one call (a member variable
     /// the script reassigns, a ternary, a difficulty pick) are cast one at a time, so one of them is kept: the
@@ -927,7 +925,7 @@ namespace
         }
     }
 
-    /// Item 995: the casts \a enemy's SmartAI timers will start within \a horizonMs (to the hit).
+    /// The casts \a enemy's SmartAI timers will start within \a horizonMs (to the hit).
     /// SMART_EVENT_UPDATE_IC: the event's own timer (it only counts down while engaged); a due
     /// timer on a caster that is casting lands after the current cast unless the action interrupts
     /// it (SMARTCAST_INTERRUPT_PREVIOUS; `SmartScript::UpdateTimer` re-queues it otherwise).
@@ -949,7 +947,7 @@ namespace
                     busyMs = std::max<uint32>(busyMs, uint32(std::max<int32>(0, current->GetTimer())));
 
         CreatureAI* const creatureAI = creature->AI();
-        // Item 1220: a script that declares its upcoming casts (ScriptedCastTimeline), beside the boss_event rows;
+        // A script that declares its upcoming casts (ScriptedCastTimeline), beside the boss_event rows;
         // the boss_event casts come first, so a timeline count the casts hold is pushed back by them.
         std::vector<PredictedCast> eventCasts;
         bool boss = false;
@@ -1053,7 +1051,7 @@ namespace
         }
     }
 
-    // ---- Item 1033: the party enemy ability timeline's builder and readers ----------------------------
+    // ---- The party enemy ability timeline's builder and readers ----------------------------
 
     bool IsPeriodicDamageEffect(SpellEffectInfo const& effect)
     {
@@ -1076,7 +1074,7 @@ namespace
         return false;
     }
 
-    // Item 1033 phase B: the kick danger of one spell from its effects alone (no spell list): 2 = it heals
+    // The kick danger of one spell from its effects alone (no spell list): 2 = it heals
     // (HEAL, HEAL_PCT, HEAL_MAX_HEALTH, a periodic heal, a leech - HEALTH_LEECH and PERIODIC_LEECH count as heals; one
     // level of triggered spell), 3 = it puts a crowd-control aura on its target (stun, fear, confuse, polymorph,
     // charm, silence, pacify, root), 4 = anything else. Rank 1 (deadly) and the 4/5 split on damage are the
@@ -1244,7 +1242,7 @@ namespace
     }
 
     /// One entry's damage on one member, the share landing within \a windowMs of a list that is \a ageMs old.
-    /// \a periodic = 0: the direct hit alone, when it lands in the window (item 995's term).
+    /// \a periodic = 0: the direct hit alone, when it lands in the window.
     float TimelineDamageWithin(BotTimeline::Entry const& entry, BotTimeline::Target const& target, uint32 ageMs, uint32 windowMs, bool periodic)
     {
         auto const shift = [ageMs](uint32 value) { return value > ageMs ? value - ageMs : 0u; };
@@ -1547,7 +1545,7 @@ namespace
 
         uint8 const difficulty = uint8(map->GetDifficultyID());
 
-        // One enemy ability's damage on every member: the victim share, the direct hit (item 995's term) and
+        // One enemy ability's damage on every member: the victim share, the direct hit and
         // the cast's whole damage with its periodic ticks and triggered hits.
         auto const fillTargets = [&](TL::Entry& entry, Unit* enemy, SpellInfo const* info, Spell* spell, uint32 landMs,
             int32 smartTarget, float maxDist, uint32 chance, uint32 channelRemainingMs)
@@ -1694,7 +1692,7 @@ namespace
                                 }
                             }
                         }
-                // Item 1033 phase B: an interruptible heal or crowd-control cast with no damage is an entry too, so
+                // An interruptible heal or crowd-control cast with no damage is an entry too, so
                 // the kick assignment ranks it.
                 std::string kickWhat;
                 if (!damaging && sBotTimeline->KickAssign() && SpellKickDanger(info, kickWhat) <= 3 && info->CanBeInterrupted(anchor, enemy))
@@ -1986,7 +1984,7 @@ namespace
             projection.Events = events;
             float const maxHealth = float(projection.MaxHealth);
             float const floorAbs = maxHealth * float(sBotTimeline->DeadlyFloorPct()) / 100.0f;
-            // One walk of the path; \a unhalve doubles the halved damage of that entry (item 1033 phase B: the
+            // One walk of the path; \a unhalve doubles the halved damage of that entry (the
             // entry as it lands when its kick is not made), -1 walks the list as it is.
             struct Walk { float Health = 0.0f, Lowest = 0.0f, Damage = 0.0f; int32 Crossing = -1; uint32 CrossingTarget = 0; };
             auto const walk = [&](int32 unhalve)
@@ -2097,7 +2095,7 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
     if (!sBotTimeline->IsEnabled() || !member->IsPlayer())
         return IncomingCastPctLegacy(bot, member, horizonMs, out, sumWithinMs);
 
-    // Item 1033: every reader of a refresh period reads the party's one list.
+    // Every reader of a refresh period reads the party's one list.
     BotTimeline::ListPtr const list = AcquireTimeline(member);
     if (!list)
         return IncomingCastPctLegacy(bot, member, horizonMs, out, sumWithinMs);
@@ -2134,7 +2132,7 @@ float BotRotationMgr::IncomingCastPct(Player const* bot, Unit* member, uint32 ho
         uint32 const hitMs = target->ImpactMs > age ? target->ImpactMs - age : 0;
         uint32 const sumMs = std::min(sumWithinMs, horizonMs);
         float const listDamage = TimelineDamageWithin(entry, *target, age, horizonMs, periodic);
-        // A direct hit (item 995's terms) is listed while it lands within the horizon.
+        // A direct hit is listed while it lands within the horizon.
         if (!periodic && hitMs > horizonMs)
             continue;
         if (periodic && listDamage <= 0.0f && hitMs > horizonMs)
@@ -2191,7 +2189,7 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
     else
         addAttackers(member);
 
-    // Item 995 (4): an interruptible cast is expected at half its damage while a party bot has an
+    // An interruptible cast is expected at half its damage while a party bot has an
     // interrupt ready. Asked at most once per call.
     int8 interruptReady = -1;
     auto const partyInterruptReady = [&]() -> bool
@@ -2266,7 +2264,7 @@ float BotRotationMgr::IncomingCastPctLegacy(Player const* bot, Unit* member, uin
             }
         }
 
-        // (c) Item 995: the casts the enemy's SmartAI timers will start, landing within the horizon.
+        // (c) The casts the enemy's SmartAI timers will start, landing within the horizon.
         if (!predict)
             continue;
         std::vector<PredictedCast> predicted;
@@ -2412,7 +2410,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
     float const netPctPerSec = (healPct - damagePct) / windowS;
 
     // (a) cast bars and (c) predicted casts landing within the look-ahead.
-    // The heal line (\a out) lists the predicted casts of the longest lead time too (item 995); the
+    // The heal line (\a out) lists the predicted casts of the longest lead time too; the
     // projection counts the look-ahead's.
     std::vector<HealProjection::Cast>* const casts = out ? &out->Casts : nullptr;
     uint32 const listMs = out && predict ? std::max({ lookAheadMs, sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Absorb),
@@ -2427,7 +2425,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
     BotTimeline::ListPtr const timeline = sBotTimeline->IsEnabled() && member->IsPlayer() ? AcquireTimeline(member) : nullptr;
     if (timeline)
     {
-        // Item 1033: the list's melee streams on the member, inside the attacker's reach.
+        // The list's melee streams on the member, inside the attacker's reach.
         uint32 const age = GameTime::GetGameTimeMS() - timeline->BuiltMs;
         for (BotTimeline::Entry const& entry : timeline->Entries)
         {
@@ -2460,9 +2458,9 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         uint32 const speed = std::max<uint32>(1, enemy->GetBaseAttackTime(BASE_ATTACK));
         if (timer > lookAheadMs)
             continue;
-        // Item 997: with the predicted casts on, the first swing due and then the attacker's swing
+        // With the predicted casts on, the first swing due and then the attacker's swing
         // rate - max(1, look-ahead / speed) - so a look-ahead that happens to straddle two swings
-        // does not read as twice the melee rate; item 766 (key off) counts every swing due.
+        // does not read as twice the melee rate; with `Bot.Heal.IncomingPredict = 0` every swing due counts.
         float const count = predict ? std::max(1.0f, float(lookAheadMs) / float(speed))
             : float(1 + (lookAheadMs - timer) / speed);
         float const levelScale = enemy->GetDamageMultiplierForTarget(member);
@@ -2478,13 +2476,13 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
     float damageRate = 0.0f, healRate = 0.0f, rateLoss = 0.0f, eventsLoss = 0.0f, loss = 0.0f;
     if (!predict)
     {
-        // Item 766's projection (`Bot.Heal.IncomingPredict = 0`): the window's net rate plus every
+        // The projection (`Bot.Heal.IncomingPredict` on): the window's net rate plus every
         // cast bar and swing due.
         projected = std::clamp(nowPct + netPctPerSec * lookAheadS - incomingPct - swingPct, 0.0f, 100.0f);
     }
     else
     {
-        // Item 997: the loss is the larger of the window's damage rate over the look-ahead and the
+        // The loss is the larger of the window's damage rate over the look-ahead and the
         // hits already due (cast bars, predicted casts, swings) - the window's rate already holds
         // the past hits of the same sources, so the two are never added. The rate leaves out the
         // window's opening hit (one hit a moment ago is the window's start, not a rate).
@@ -2541,7 +2539,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
         if (!member || member->GetMap() != bot->GetMap() || !member->IsAlive())
             return;
 
-        // Item 766: the member is banded and ranked on its projected health `Bot.Heal.PredictMs`
+        // The member is banded and ranked on its projected health `Bot.Heal.PredictMs`
         // ahead (equal to the health now with the key at 0). The health now still bands and ranks
         // the counterfactual pick below, which is only ever logged.
         float const nowPct = member->GetHealthPct();
@@ -2570,9 +2568,8 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
             return;
         }
 
-        // Roadmap item 207: the member with the highest urgency score wins, so a
-        // tank at 70% no longer outranks a damage dealer at 15% (which the old
-        // tank-first rule healed over and over). The role priority is what the
+        // The member with the highest urgency score wins, so a
+        // tank at 70% does not outrank a damage dealer at 15%. The role priority is what the
         // position is worth - 100 tank, 90 a real player, 80 a healer, 50 the
         // rest - and `(100 - health%)` is how hurt the member is. A tie keeps the
         // first member the group walk reached (strict `>`), so the loop order
@@ -2600,7 +2597,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
             why = "it has the highest urgency score";
         }
 
-        // The pick by the health now alone (the selection before item 766), for the log.
+        // The pick by the health now alone (the selection without the projection), for the log.
         if (hurtNow)
         {
             float const nowScore = float(rolePriority) + (100.0f - nowPct);
@@ -2652,7 +2649,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
 SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::Program const& program, Unit* target,
     uint32 gcdBeforeMs, RotationHealRefusal* refusal) const
 {
-    // Roadmap item 232's instant-only half and its clock half, over the DSL rotation: the first rule
+    // The heal swap policy's instant-only half and its clock half, over the DSL rotation: the first rule
     // whose action is a heal that can land on *another* party member and whose own guard is true
     // **with \a target as its target** - the rule's `target_hp_pct` band, its aura gates and its
     // power gate read the member the swap is re-aiming at, which is what "the rule the rotation would
@@ -2665,8 +2662,7 @@ SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::P
     // up is not "next"), but the rule a swap weighs is one whose cooldown is the *in-flight cast's*:
     // every instant heal shares the cast's cooldown category (133, started when the cast started),
     // so "off the global cooldown" alone refuses every instant rule of every shipped rotation until
-    // the cast has all but landed - the unreachability the first A/B measured
-    // (`docs/evidence/232-heal-swap-verify-b`). An instant whose cooldown ends before the cast would
+    // the cast has all but landed. An instant whose cooldown ends before the cast would
     // have landed is a heal that arrives earlier, not a stutter: the two 2000 ms heals a shipped
     // rotation carries (Holy Light 82326, Enveloping Mist 124682) leave 500 ms of room.
     //
@@ -2674,7 +2670,7 @@ SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::P
     // \a refusal - none of those is a clock the swap can beat. \a refusal names the first rule the
     // global cooldown alone held back, and how much of that cooldown was still running, which is
     // what lets the swap's decline line say which clock refused it instead of the bare `spell 0`
-    // ("no rule of the rotation at all") the first A/B measured.
+    // ("no rule of the rotation at all").
     //
     // The caller requires the answer to be an instant cast, so a swap never trades a
     // nearly-finished cast-time heal for another cast-time heal. The heal rotations are authored
@@ -2760,12 +2756,12 @@ SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::P
 
 Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
 {
-    // Voidspark's `untaunted_enemy()`, read off the threat lists (item 998): a mob whose current
+    // Voidspark's `untaunted_enemy()`, read off the threat lists: a mob whose current
     // victim is a party member other than this bot (and not another party tank) - whatever this
     // bot's threat on it, because a mob the tank touched once and then lost is exactly the one to
     // taunt back. Excluded: the bot's own victim (the own-target rule, `target_loose`, covers it)
     // and a mob already under a taunt aura of the bot's. The order: on the healer first, then the
-    // nearest, inside the rule's radius (roadmap item 344, answer 2).
+    // nearest, inside the rule's radius.
     struct Candidate
     {
         Unit* Target = nullptr;
@@ -2804,7 +2800,7 @@ int64 BotRotationMgr::BotFactOf(Player* bot, BotRotationDsl::BotFact fact) const
     return 0;
 }
 
-// Roadmap item 344: the `TargetSource` seam for `untaunted_enemy(range)`, so the gate body reaches
+// The `TargetSource` seam for `untaunted_enemy(range)`, so the gate body reaches
 // the same peel scan `TargetKind::Untaunted` resolves through.
 Unit* BotRotationMgr::PeelTargetFiltered(Player* bot, float range) const
 {
@@ -2847,7 +2843,7 @@ bool BotRotationMgr::IsHealInFlightOn(Player* bot, Unit* target) const
 
 bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
 {
-    // Roadmap item 232, the heal swap policy - and the one piece of the rotation
+    // The heal swap policy - and the one piece of the rotation
     // that runs *while the bot is casting*. The healer is committed to a
     // cast-time heal on one member, and a second member falls far enough below
     // that one that finishing the cast is the wrong thing to do. The block sits
@@ -2861,7 +2857,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     if (!sConfigMgr->GetBoolDefault("Bot.Heal.SwapEnabled", false))
         return false;
 
-    // The in-instance healer's two halves (items 96/231): the bot is the party's
+    // The in-instance healer's two halves: the bot is the party's
     // healer, the switch that can turn the healer off is on, and the party stands
     // inside an instance - the same gate every `PartyMember` rule has.
     if (!sConfigMgr->GetBoolDefault("Bot.Heal.Enabled", true))
@@ -2976,8 +2972,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     // still running, the cooldown must end before the cast this would abandon had landed. The
     // second half is the margin `NextRotationHeal` is given: that rule's category (133, every instant
     // heal's) is the in-flight cast's own, started when that cast started, so "off the GCD" alone
-    // refuses every instant rule of every shipped rotation until the cast has all but landed - the
-    // unreachability the first A/B measured (`docs/evidence/232-heal-swap-verify-b`). An instant
+    // refuses every instant rule of every shipped rotation until the cast has all but landed. An instant
     // whose cooldown ends before the cast does is a heal that arrives earlier, not a stutter: for
     // the 2000 ms casts a shipped rotation carries (Holy Light 82326, Enveloping Mist 124682), the
     // cooldown is over 500 ms before they land.
@@ -3065,7 +3060,7 @@ namespace
     /// warrior, 62124 paladin, 56222 death knight, 6795 druid, 185245 demon hunter - so the walk
     /// below finds them with no id written down anywhere.
     ///
-    /// **Monk Provoke (115546) is the one exception**, and it is measured, not assumed: 115546 IS the
+    /// **Monk Provoke (115546) is the one exception**, and it is a verified exception: 115546 IS the
     /// class ability (its `SkillLineAbility` row carries class mask 0x200) but its *only* effect is
     /// `SPELL_EFFECT_DUMMY` with no `EffectTriggerSpell`, while the taunt effect
     /// (`SPELL_EFFECT_ATTACK_ME`) lives on **116189**, which the core's monk script casts and which
@@ -3112,7 +3107,7 @@ namespace
         return found;
     }
 
-    /// Item 266: the ordered variant pair a derived value-helper pick resolves through (mapper spec
+    /// The ordered variant pair a derived value-helper pick resolves through (mapper spec
     /// §1.3). `Mode` mirrors the helper's own body: 0 = `knows(primary) ? primary : knows(secondary)
     /// ? secondary : 0` (`PickKnown`, `KnownCorruption`, ...); 1 = primary when known **and** ready,
     /// else secondary when known (`DoBladeDance`); 2 = the first of the pair that is known **and**
@@ -3185,7 +3180,7 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
         known.Level = bot->GetLevel();
         known.Scanned = true;
 
-        // Item 998: the variant walk starts after the Taunt slot. Its `DERIVED_SPECS` row is the
+        // The variant walk starts after the Taunt slot. Its `DERIVED_SPECS` row is the
         // empty `{0, 0, 0}` placeholder, so walking it overwrote the discovered class taunt with 0
         // and `ready(taunt)` / `cast taunt` never fired for any tank.
         known.Id[uint8(BotRotationDsl::DerivedSpell::Taunt)] = DiscoverClassTaunt(bot);
@@ -3210,7 +3205,7 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
 
 BotRotationMgr::ResurrectSpells BotRotationMgr::GetResurrectSpells(Player* bot)
 {
-    // Item 438: `ResurrectSpellOf` asks this of other party members (humans included), so the
+    // `ResurrectSpellOf` asks this of other party members (humans included), so the
     // cache is not the asking bot's own state: read and write it under `_resurrectMutex`, and do
     // the spellbook scan outside the lock.
     ObjectGuid const guid = bot->GetGUID();
@@ -3283,7 +3278,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         return false;
 
     // The in-instance party behaviour, the same gate the healer and peel kinds use
-    // (roadmap items 96/221): outside an instance a dead groupmate is the corpse
+    //: outside an instance a dead groupmate is the corpse
     // recovery's business, not a cast this assistant makes.
     if (!bot->GetMap() || !bot->GetMap()->Instanceable())
         return false;
@@ -3409,7 +3404,7 @@ namespace
         return count;
     }
 
-    // Roadmap item 469 (probe, Bot.Rotation.Debug only, no decision changes): the casting early
+    // Probe (Bot.Rotation.Debug only, no decision changes): the casting early
     // return in UpdateBot runs before the rotation's interrupt rule, so a casting bot cannot kick.
     // This logs, once per (victim cast instance, bot), an enemy cast the bot could have kicked.
     void ProbeInterruptMissedWhileCasting(Player* bot)
@@ -3451,7 +3446,7 @@ namespace
         }
     }
 
-    // Roadmap item 469 (the exception): a casting bot may drop its own cast for a kick. True
+    // A casting bot may drop its own cast for a kick. True
     // when the bot has an interrupt rule whose kick spell is known and ready, an enemy cast is
     // inside this bot's window (claim honoured, via IsCastingInterruptible), and the bot's own
     // cast is not an item cast (the questing controller's channeled quest items, e.g. Milly's
@@ -3469,7 +3464,7 @@ namespace
         // The rotation's kick rules resolve against the bot's current victim, so only a cast
         // on that victim can be kicked this tick; cancel at most once per cast instance.
         Unit* victim = bot->GetVictim();
-        if (Unit* const assigned = sBotRotationMgr->AssignedKickCaster(bot))   // item 1033 phase B
+        if (Unit* const assigned = sBotRotationMgr->AssignedKickCaster(bot))
             victim = assigned;
         if (!victim || !bot->IsValidAttackTarget(victim))
             return false;
@@ -3544,7 +3539,7 @@ namespace
     }
 }
 
-// The DSL's engine facts (roadmap item 267). Every one of these is the *existing* resolver or
+// The DSL's engine facts. Every one of these is the *existing* resolver or
 // scan the row-based walker uses, so a `lowest_ally` rule and a `lowest_ally` row cannot pick
 // different members, and a `party_member` heal goes through `ResolvePartyHealTarget` itself.
 Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct) const
@@ -3564,7 +3559,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
         case BotRotationDsl::TargetKind::Interruptible:
         case BotRotationDsl::TargetKind::Kick:
         {
-            // Item 1033 phase B: the cast the party's assignment gave this bot, whoever its victim is, once it
+            // The cast the party's assignment gave this bot, whoever its victim is, once it
             // is inside the bot's window and the kick reaches it (a stepping-in bot first walks to it).
             if (Unit* const assigned = AssignedKickCaster(bot))
             {
@@ -3579,18 +3574,16 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
         }
         case BotRotationDsl::TargetKind::PartyMember:
         {
-            // The in-instance healer's gate (roadmap items 96 and 231), on the selection itself so
+            // The in-instance healer's gate, on the selection itself so
             // no caller can reach the kind without it: the bot *is* the party's healer, the party
-            // stands inside an instance, and `Bot.Heal.Enabled` (documented and, before item 231,
-            // never read) is on - off means the operator who turned the healer off gets no heal
-            // cast at all, not a healer that heals through a disabled switch. Roadmap item 207's
-            // `Bot.Heal.OpenWorld` lifts only the instance term (default 0 keeps the old gate
+            // stands inside an instance, and `Bot.Heal.Enabled` (read here) is on - off means the operator who turned the healer off gets no heal
+            // cast at all, not a healer that heals through a disabled switch. `Bot.Heal.OpenWorld` lifts only the instance term (default 0 keeps the old gate
             // byte-for-byte), so a healer can be asked to heal the party outdoors as well. An
             // ungrouped bot selects only itself, so neither the instance nor the OpenWorld term
             // applies to it.
             //
             // Then the member itself: the one with the highest urgency score among those inside
-            // the rule's band (roadmap item 207), skipping anyone not actually hurt or already the
+            // the rule's band, skipping anyone not actually hurt or already the
             // target of a heal in flight - `ResolvePartyHealTarget` is the authority (native's
             // `target_type = 3` rows reach the same selection), and the rule's own gates then apply
             // on top of the member it picked.
@@ -3780,11 +3773,11 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
         case BotRotationDsl::Set::Objectives:
         case BotRotationDsl::Set::PartyFights:
         case BotRotationDsl::Set::InRange:
-            // Item 810: the target blocks' sets - only the target layer's source collects them.
+            // The target blocks' sets - only the target layer's source collects them.
             return;
         case BotRotationDsl::Set::PartyMembers:
         {
-            // Item 266: the family's `ctx.group.members()` - the bot's party on its own map, the
+            // The family's `ctx.group.members()` - the bot's party on its own map, the
             // bot included (a group's member list carries it), and the bot alone when ungrouped
             // (the solo branches). Dead members are skipped, exactly as the family's own loops do.
             bool grouped = false;
@@ -3821,7 +3814,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
             skipReason = "no observable effect (no aura, damage or heal effect)";
     }
 
-    // Item 1140: the cast id the triggered spell carries as its original cast id. An instant cast is still the bot's current
+    // The cast id the triggered spell carries as its original cast id. An instant cast is still the bot's current
     // generic spell (finished, or launched with a missile) right after CastSpell returns; a cast-time spell is the preparing one.
     ObjectGuid triggerCastId;
     if (triggeredAuraOnly)
@@ -3847,7 +3840,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     uint32 const castMs = castTime > 0 ? uint32(castTime) : 0;
     uint32 const delay = castMs + MissileTravelMs(bot, target, spellInfo) + 300;
 
-    // Item 933: a cast-time spell is tracked by the core's cast id, so the check can wait for the
+    // A cast-time spell is tracked by the core's cast id, so the check can wait for the
     // cast's real end (a damage pushback moves it past `castMs`) and can tell a cast the core
     // cancelled (`NoteSpellCancel`) from one that completed and applied nothing.
     ObjectGuid castGuid;
@@ -3920,7 +3913,7 @@ namespace
         }
     }
 
-    // Item 1140: the aura a triggered spell of this cast id applied to this target, consumed; records past the miss window go.
+    // The aura a triggered spell of this cast id applied to this target, consumed; records past the miss window go.
     Optional<uint32> TakeObservedTriggeredAura(BotRotationState& state, ObjectGuid castId, ObjectGuid target)
     {
         if (castId.IsEmpty())
@@ -3946,7 +3939,7 @@ namespace
         return found;
     }
 
-    // Item 1239: a direct heal of this spell the bot landed on anyone at or after the cast was enqueued, or at most
+    // A direct heal of this spell the bot landed on anyone at or after the cast was enqueued, or at most
     // BOT_HEAL_BEFORE_ENQUEUE_SLACK_MS before it (an instant cast heals inside CastSpell), consumed. Records past the
     // miss window go, and so does a same-spell record from before that, so a heal that verified an earlier cast by
     // health cannot verify a later one.
@@ -3980,7 +3973,7 @@ namespace
         return found;
     }
 
-    // Item 933: the cancel record for one cast id, consumed; nothing when the core never cancelled it.
+    // The cancel record for one cast id, consumed; nothing when the core never cancelled it.
     Optional<BotRotationState::ObservedCancel> TakeObservedCancel(BotRotationState& state, ObjectGuid castId)
     {
         if (castId.IsEmpty())
@@ -4054,7 +4047,7 @@ void BotRotationMgr::NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint3
     if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
         return;
 
-    // Item 438: the bot's own state, under its narrow `ObservedMissLock` - this is the one
+    // The bot's own state, under its narrow `ObservedMissLock` - this is the one
     // per-bot write made from the core's spell processing rather than from the bot's tick.
     BotRotationState* const state = FindState(bot);
     if (!state)
@@ -4129,11 +4122,11 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             uint32 deferMs = 0;
             char const* deferredBy = nullptr;
 
-            // Item 964: a charge (Charge 100 -> `spell_warr_charge` -> 198337 `Spell::EffectCharge`)
+            // A charge (Charge 100 -> `spell_warr_charge` -> 198337 `Spell::EffectCharge`)
             // moves the bot along a spline and lands its effect (126664) on arrival: the hit moment
             // is the spline's duration. While the bot is still charging, read at the arrival
             // (+ the same 300 ms slack).
-            // Item 1037: a jump (Heroic Leap 6544, `MotionMaster::MoveJump`) sets
+            // A jump (Heroic Leap 6544, `MotionMaster::MoveJump`) sets
             // UNIT_STATE_JUMPING and casts its arrival spell (52174) on landing: same arithmetic.
             if (bot->HasUnitState(UNIT_STATE_CHARGING | UNIT_STATE_JUMPING))
             {
@@ -4147,8 +4140,8 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
                 {
                     if (running->m_castId == pending.CastId && running->getState() == SPELL_STATE_PREPARING)
                     {
-                        // Item 933: a cast-time spell that is still being cast is read at its real
-                        // end - each damage pushback (`Spell::Delayed`) moves the end later. Item 964:
+                        // A cast-time spell that is still being cast is read at its real
+                        // end - each damage pushback (`Spell::Delayed`) moves the end later. 
                         // its missile still has to fly after that end (Steady Shot 56641, Speed 75),
                         // so the re-read keeps the missile term at the current distance.
                         Unit const* const target = ObjectAccessor::GetUnit(*bot, pending.Target);
@@ -4158,7 +4151,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
                     }
                     else if (running->m_castId == pending.CastId && running->getState() == SPELL_STATE_LAUNCHED)
                     {
-                        // Item 964: the cast completed and its missile is still in flight (the
+                        // The cast completed and its missile is still in flight (the
                         // spell stays the current generic spell until its delayed hit finishes).
                         deferMs = 200;
                         deferredBy = "the missile in flight";
@@ -4178,12 +4171,12 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
 
         queue.pop_front();
 
-        // Item 933: the core cancelled the cast before it finished - it never ran, so it applied
+        // The core cancelled the cast before it finished - it never ran, so it applied
         // nothing; that is the cast's real outcome, not the silent no-op the check is for.
         if (Optional<BotRotationState::ObservedCancel> const cancel = TakeObservedCancel(state, pending.CastId))
         {
             char const* const rn = SpellCastResultName(cancel->Result);
-            // Item 964: the cast ran to its end and the core's cast-end `CheckCast(false)` refused it
+            // The cast ran to its end and the core's cast-end `CheckCast(false)` refused it
             // (`Spell::_cast` -> `cleanupSpell`): it never launched, so it applied nothing - name the
             // core's result instead of reading it as a silent no-op.
             if (BotCastCancelSite(cancel->Site) == BotCastCancelSite::CastEnd)
@@ -4212,7 +4205,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             continue;
         }
 
-        // Item 1125: a cast whose outcome is the bot's own Stagger pool (Purifying Brew) is read from
+        // A cast whose outcome is the bot's own Stagger pool (Purifying Brew) is read from
         // that pool. A purify clears at least half of it; one drain tick in the read window takes a
         // twentieth, so a drop of a quarter or more is the cast's own.
         if (pending.PoolBefore >= 0)
@@ -4229,7 +4222,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             continue;
         }
 
-        // Item 1140: a scripted cast with no effect of its own (Renewing Mist 115151) is read only from the aura its triggered
+        // A scripted cast with no effect of its own (Renewing Mist 115151) is read only from the aura its triggered
         // spell applied to the target with this cast's id as the original cast id - a health change from anyone else's heal
         // cannot verify it.
         if (pending.TriggeredAuraOnly)
@@ -4254,7 +4247,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         bool const auraLanded = target->HasAura(pending.SpellId);
         bool const healthMoved = pending.Positive ? healthAfter > pending.HealthBefore : healthAfter < pending.HealthBefore;
 
-        // Item 1239: an area heal cast on the bot itself reads the caster's own health; at full health that moves
+        // An area heal cast on the bot itself reads the caster's own health; at full health that moves
         // nothing while the heal landed on the party, so the heal records of this spell count too.
         bool const healLanded = !healthMoved && !auraLanded && pending.Positive && TakeObservedHeal(state, pending.SpellId, pending.EnqueueMs);
 
@@ -4305,7 +4298,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
 
 namespace
 {
-    // Item 668: the conjure log. A rotation cast of Conjure Refreshment (190336) or Create Healthstone
+    // The conjure log. A rotation cast of Conjure Refreshment (190336) or Create Healthstone
     // (6201) that the core accepts remembers the carried count of the item it makes; a later tick
     // that sees the count rise says so once (`conjured:`). Read from the bags only - no core hook.
     struct ConjureWatch
@@ -4383,7 +4376,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
     BotStrategy const* const strategy = ResolveStrategy(bot);
     std::string const strategyName = strategy ? strategy->Name : _defaultStrategy;
 
-    // Item 1032: the first rule that wanted to cast and what stopped it, for `Combat.rotation.idle`.
+    // The first rule that wanted to cast and what stopped it, for `Combat.rotation.idle`.
     BotRotationState& idleState = StateFor(bot);
     idleState.IdleWhy.clear();
     idleState.IdleSpell = 0;
@@ -4402,7 +4395,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // The early match reads the target-side gates on whatever `StepTarget` the previous rule
         // left (or the victim). A `party_member` or `group_tank` rule's health gate is about the
         // ally it is about to resolve, so the early match does not veto that rule: it is matched
-        // after the target resolves (item 766: a projected band read on the victim refused Life
+        // after the target resolves (a projected band read on the victim refused Life
         // Cocoon whenever the healer had one, and Time Dilation / Blessing of Sacrifice read the
         // tank's projection the same way). The early answer still gates the rule's "heals nothing"
         // line, as before.
@@ -4414,7 +4407,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 
         BotRotationDsl::Action const& action = rule.Action;
 
-        // Item 266: `noop` (the mapper's `DoNothing`) is an idle rule that consumes the tick, and
+        // `noop` (the mapper's `DoNothing`) is an idle rule that consumes the tick, and
         // `cancel_cast` (the heal swap's `DoCancelHealForSwap`) drops the in-flight cast; both are
         // id-less and target-less, and both block later rules exactly like a cast.
         if (action.Kind == BotRotationDsl::ActionKind::Noop)
@@ -4424,7 +4417,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             bot->InterruptNonMeleeSpells(false);
             return true;
         }
-        // Item 669: `cancel_channel` ends the channel / stands the bot up; nothing to cancel falls
+        // `cancel_channel` ends the channel / stands the bot up; nothing to cancel falls
         // through to the next rule.
         if (action.Kind == BotRotationDsl::ActionKind::CancelChannel)
         {
@@ -4433,7 +4426,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             return true;
         }
 
-        // Item 666: `use_item <category>` uses the strongest usable bag item of the category on the bot
+        // `use_item <category>` uses the strongest usable bag item of the category on the bot
         // itself. No item, a cooldown or the item's aura already up falls through to the next rule
         // (the tick is not consumed), like an unresolved cast.
         if (action.Kind == BotRotationDsl::ActionKind::UseItem)
@@ -4461,7 +4454,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (!target)
                 continue;
 
-            // Roadmap item 795: the posture's engage (dismount, attack, chase).
+            // The posture's engage (dismount, attack, chase).
             BotAI::EngageTarget(bot, target);
             if (debug)
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "start_attack").Str("strategy", strategyName)
@@ -4485,8 +4478,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (!bot->HasSpell(spellId))
             continue;
 
-        // Item 662: resolve the engine override (Divine Toll -> Hammer of Light, ...) like the player
-        // path. Item 641: resolved before the default target and the gates, because both must read the
+        // Resolve the engine override (Divine Toll -> Hammer of Light, ...) like the player
+        // path. resolved before the default target and the gates, because both must read the
         // spell that is actually cast - Divine Toll's 60 s cooldown is always running while its override
         // Hammer of Light is offered, and Divine Toll's DUMMY effects rate it positive (default target:
         // the bot), while Hammer of Light needs an enemy. With no override `castInfo` is `spellInfo`.
@@ -4509,7 +4502,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // The refusal lines name the resolved spell when it differs from the rotation's.
         std::string const gateSpell = castId == spellId
             ? std::to_string(spellId) : Trinity::StringFormat("{} (-> {})", spellId, castId);
-        // Item 946: a seated bot casts only what its seat allows - the core's own answer (SpellInfo::CheckVehicle: the
+        // A seated bot casts only what its seat allows - the core's own answer (SpellInfo::CheckVehicle: the
         // seat's flags against the spell's, Crowley's Horse seat 5106 has no CAN_ATTACK/CAN_CAST bit), not a blanket
         // vehicle check, since some seats do cast. The rule is not a match, so the next one gets the tick; the core
         // would refuse the cast with SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW (215).
@@ -4532,7 +4525,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // `party_member` is the one kind whose *selection* needs the rule's own band
         // (`target_hp_pct <= N`, native's healer rules carry theirs there), so the band is read
         // off the guard before the member is picked. A rule with no band is "no band" (100), never
-        // the band an earlier rule of the walk left in the context (item 995: the bandless Power Word:
+        // the band an earlier rule of the walk left in the context (the bandless Power Word:
         // Shield row read Pain Suppression's 30).
         if (action.Target == BotRotationDsl::TargetKind::PartyMember
             || (action.TargetExpr && BotRotationDsl::TargetPicksOnIncoming(*action.TargetExpr)))
@@ -4546,7 +4539,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // action; a named target resolves through the cached `UnitFor`.
         Unit* target = action.TargetExpr ? BotRotationDsl::ResolveUnitGate(*action.TargetExpr, ctx)
                                          : ctx.UnitFor(action.Target);
-        // Item 1033 phase B: an interrupt rule's kick goes to the cast the bot is assigned, not only its victim's.
+        // An interrupt rule's kick goes to the cast the bot is assigned, not only its victim's.
         if (RuleIsInterruptAction(rule))
             if (Unit* const assigned = AssignedKickCaster(bot))
                 if (assigned->IsAlive() && ctx.UnitFor(BotRotationDsl::TargetKind::Interruptible) == assigned)
@@ -4568,7 +4561,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         else if (!target)
         {
             // A `party_member` rule with nobody to heal is the healer's own "heals nothing" line
-            // (roadmap items 96/231), logged on *change* rather than once per tick: it is the one
+            //, logged on *change* rather than once per tick: it is the one
             // place both halves of the anti-overheal gate are visible ("nobody is below the band",
             // "a heal is already in flight"), which a human watching the party frame cannot see
             // any other way.
@@ -4598,12 +4591,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (!matched)
             continue;
 
-        // Item 1037: a charge or leap is not started while one is already moving the bot (see
+        // A charge or leap is not started while one is already moving the bot (see
         // `SpellMovesCaster`); the walk goes on to the next rule, which is not a refusal.
         if (bot->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_CHARGING) && SpellMovesCaster(castInfo))
             continue;
 
-        // Item 1292: in a dungeon run a charge or leap at a unit lands where the bot's own walk there would be refused (an
+        // In a dungeon run a charge or leap at a unit lands where the bot's own walk there would be refused (an
         // un-engaged creature's aggro radius reaches the unit's point: a Shadowy Attendant 12 yd from Baron Silverlaine),
         // so it is not started; a `Group.pull.move_refused` row (kind gap_closer) says so, and the walk goes on.
         if (SpellMovesCaster(castInfo) && castTarget && castTarget != bot && bot->GetMap() && bot->GetMap()->IsDungeon()
@@ -4623,11 +4616,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (!castTarget)
             castTarget = bot;
 
-        // Roadmap item 323, part 3: a refusal names the `file:line` that made it, once per
+        // A refusal names the `file:line` that made it, once per
         // (bot, spell, reason). The two checks below are the engine's own gates - the spell's own
         // cooldown and the global cooldown - and the cast-result line below carries the core's
         // own result. Without the citation a rotation that casts nothing is a silent no-op.
-        // Item 855: during the route's pack retreat only instants start - a cast-time or channelled
+        // During the route's pack retreat only instants start - a cast-time or channelled
         // spell roots the bot while the retreat's re-aim needs it to move.
         if ((castInfo->IsChanneled() || castInfo->CalcCastTime() > 0) && sBotQuestMgr->IsRetreating(bot))
         {
@@ -4637,7 +4630,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("retreat_cast_time", castId, rule.Line);
             continue;
         }
-        // Item 470: while the in-instance hazard escape is under way, a spell that would hold the
+        // While the in-instance hazard escape is under way, a spell that would hold the
         // bot in place does not start - the escape cancelled the last one, and a new one would
         // stop the point move again before it launches (MotionMaster runs before the AI tick).
         if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
@@ -4666,7 +4659,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
 
-        // Item 769: a dispel cure removes every aura of its type, so a target (or the bot itself)
+        // A dispel cure removes every aura of its type, so a target (or the bot itself)
         // carrying a listed do-not-dispel aura of a type this spell covers is not cast on; the rule
         // falls through like any other gate-false. Only an effect that removes something counts: its
         // value with the caster's spell mods is the count `Spell::EffectDispel` removes, so a 0-point
@@ -4692,15 +4685,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 continue;
             }
         }
-        // Item 1179: only the tank opens - a non-tank's hostile spell does not start on a creature that is not already
+        // Only the tank opens - a non-tank's hostile spell does not start on a creature that is not already
         // fighting the party while the run's tank is alive (`BotDungeonMgr::OpenAllowed`).
         if (castTarget != bot && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo)) && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
         {
             noteBlocked("only_tank_opens", castId, rule.Line);
             continue;
         }
-        // ... and an area spell does not start where it would reach one (Multi-Shot, Shuriken Storm, a pet's area). Item
-        // 1233: any spell with an enemy area (its own or a periodic trigger's - a self aura reads as positive), the
+        // ... and an area spell does not start where it would reach one (Multi-Shot, Shuriken Storm, a pet's area):
+        // any spell with an enemy area (its own or a periodic trigger's - a self aura reads as positive), the
         // tank's too (`AreaOpenAllowed` lets the tank's pack and whatever fights the party through).
         {
             bool casterCentered = false;
@@ -4716,7 +4709,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (castTarget != bot)
         {
             BotAI::FaceForAction(bot, castTarget);
-            // Roadmap item 517: a spell whose heal lands later with no explicit target (Verdant
+            // A spell whose heal lands later with no explicit target (Verdant
             // Embrace: jump 373514 -> 396557 -> 361195) falls back to the caster's selection
             // (Spell::InitExplicitTargets), as a player's would. A player selects the ally it heals;
             // a bot that never selects heals itself.
@@ -4726,7 +4719,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
 
-        // Item 1294: `cast ... pool` - the rule's gates pass; when the spell costs more power than the bot
+        // `cast ... pool` - the rule's gates pass; when the spell costs more power than the bot
         // has, the tick ends on this rule (no lower rule spends the power it waits for; the swing goes on)
         // and one `Combat.rotation.pool` span covers the wait. The cost is the core's own (`CalcPowerCost`,
         // with the bot's modifiers), read before `CastSpell`, so a pooled wait is never a NO_POWER refusal.
@@ -4768,7 +4761,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
         }
 
-        // Roadmap item 355 (the kick claim): capture the enemy cast instance this rule is aimed
+        // Capture the enemy cast instance this rule is aimed
         // at *before* the kick lands - an instant interrupt clears the victim's cast inside the
         // CastSpell call, and with it the instance the claim and the kick line are keyed on.
         bool const interruptAction = RuleIsInterruptAction(rule);
@@ -4794,11 +4787,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // Take the claim here, immediately before the cast is issued - never on a mere predicate
         // evaluation. A cast the core then refuses releases it below, so a backup can still kick.
         bool const interruptClaimEnabled = sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true);
-        bool const kickWasAssigned = interruptCast && AssignedKickCaster(bot) == castTarget;   // item 1033 phase B
+        bool const kickWasAssigned = interruptCast && AssignedKickCaster(bot) == castTarget;
         if (interruptCast && interruptClaimEnabled)
             sBotRotationMgr->ClaimInterruptCast(bot, castTarget, interruptCast, interruptRemainingMs);
 
-        // Roadmap item 355 fault injection (`Bot.Debug.InterruptClaimMiss`): the first taker of a
+        // Fault injection (`Bot.Debug.InterruptClaimMiss`): the first taker of a
         // cast claims it but does not cast, simulating a kick that was accepted and then missed.
         // Other bots then log `interrupt-claim-skip`, the claim is freed as `kick-missed` after the
         // grace, and a backup really casts on the same cast instance.
@@ -4817,13 +4810,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // here, before the cast, not after it.
         uint64 const healthBeforeCast = castTarget->GetHealth();
         uint64 const casterHealthBefore = bot->GetHealth();
-        // Item 1012: the resource the cast spends, read before it (the cast's verification line carries it).
+        // The resource the cast spends, read before it (the cast's verification line carries it).
         int32 const powerBeforeCast = int32(bot->GetPower(bot->GetPowerType()));
         int32 const runesBeforeCast = bot->GetClass() == CLASS_DEATH_KNIGHT ? int32(std::popcount(bot->GetRunesState())) : -1;
-        // Item 1125: Purifying Brew's outcome is the Stagger pool it clears, read before the cast.
+        // Purifying Brew's outcome is the Stagger pool it clears, read before the cast.
         int64 const poolBeforeCast = castId == SPELL_PURIFYING_BREW ? StaggerPool(bot) : -1;
 
-        // Item 766: the party heal line's projection, read before the cast (an instant heal lands
+        // The party heal line's projection, read before the cast (an instant heal lands
         // inside `CastSpell` and would already be in the member's window), and only when the line
         // will print. `healPick` is the selection as this rule saw it, for the `heal predict:` line.
         bool const partyHeal = action.Target == BotRotationDsl::TargetKind::PartyMember
@@ -4843,7 +4836,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
         }
 
-        // Item 1294: the override's pre-cast line only under Bot.Rotation.Debug (an accepted override logs below).
+        // The override's pre-cast line only under Bot.Rotation.Debug (an accepted override logs below).
         if (castId != spellId && debug)
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "override").UInt("spell", spellId).UInt("cast_id", castId).Emit();
         SpellCastResult const result = castId == spellId
@@ -4853,7 +4846,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "victory_rush_heal").UInt("hp_from", casterHealthBefore)
                 .UInt("hp_to", bot->GetHealth()).UInt("max_hp", bot->GetMaxHealth())
                 .Int("gain", int64(bot->GetHealth()) - int64(casterHealthBefore)).UInt("ten_pct", bot->CountPctFromMaxHealth(10)).Emit();
-        if (spellId == 1231411) // item 471: per-cast classification of the Recuperate rule (P1)
+        if (spellId == 1231411) // per-cast classification of the Recuperate rule (P1)
         {
             char const* const rn = SpellCastResultName(result);
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "recuperate")
@@ -4861,10 +4854,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 .Bool("mounted", bot->IsMounted()).Bool("resting", sBotQuestMgr->IsResting(bot)).Real("hp", bot->GetHealthPct()).Emit();
         }
         if (result == SPELL_CAST_OK)
-            NoteConjureCast(bot, spellId);   // item 668
+            NoteConjureCast(bot, spellId);
         if (result == SPELL_CAST_OK && rule.Guard)
         {
-            // Item 1033 phase C: a row that reads the projection's gates takes its claim and reports it.
+            // A row that reads the projection's gates takes its claim and reports it.
             if (ExprReferencesGate(*rule.Guard, BotRotationDsl::G_SelfDeadly))
                 OnTimelineDefensiveCast(bot, castInfo);
             else if (ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupCooldownClaimed))
@@ -4878,10 +4871,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         if (result == SPELL_CAST_OK)
         {
-            // Item 1294: an accepted override cast (one line per cast; the pre-cast line is Bot.Rotation.Debug's).
+            // An accepted override cast (one line per cast; the pre-cast line is Bot.Rotation.Debug's).
             if (castId != spellId && !debug)
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "override").UInt("spell", spellId).UInt("cast_id", castId).Emit();
-            // Item 1294: the pooled rule cast - its wait is over.
+            // The pooled rule cast - its wait is over.
             if (action.Pool)
             {
                 BotRotationState& state = StateFor(bot);
@@ -4890,7 +4883,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     ClosePoolWait(bot, state, state.Pool.CastId == castId && state.Pool.Line == rule.Line ? "cast" : "rule_dropped");
             }
 
-            // Item 516: hand the rule's `empower N` rank to the channel; `Spell::update` releases at N.
+            // Hand the rule's `empower N` rank to the channel; `Spell::update` releases at N.
             if (action.EmpowerRank && castInfo->IsEmpowerSpell())
                 for (CurrentSpellTypes type : { CURRENT_CHANNELED_SPELL, CURRENT_GENERIC_SPELL })
                     if (Spell* current = bot->GetCurrentSpell(type))
@@ -4900,7 +4893,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                             break;
                         }
 
-            // Roadmap item 355 (c): one line per interrupt actually cast - the acceptance's unit
+            // One line per interrupt actually cast - the acceptance's unit
             // of measurement, keyed on the enemy cast instance (`cast <castKey>`) so the A/B can
             // count kicks per cast. `claim claimed` is a kick this bot claimed; `off` is a kick
             // cast with the claim feature disabled.
@@ -4911,12 +4904,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     .UInt("spell", interruptSpellId).UInt("rank", uint32(interruptRank)).UInt("remaining_ms", interruptRemainingMs)
                     .Str("claim", interruptClaimEnabled ? "claimed" : "off").Bool("assigned", kickWasAssigned)
                     .Bool("own_victim", castTarget == bot->GetVictim()).Emit();
-                // Roadmap item 355 (miss release): stamp the accepted kick so a cast still running
+                // Stamp the accepted kick so a cast still running
                 // after the grace is released as `kick-missed` and a backup can take over.
                 sBotRotationMgr->MarkInterruptClaimKicked(castTarget);
             }
 
-            // The party heal gets its own line, once per decision change (roadmap item 96): who
+            // The party heal gets its own line, once per decision change: who
             // healed whom is what a human in the dungeon looks for in the log, and the rotation's
             // generic cast line is behind `Bot.Rotation.Debug`.
             if (partyHeal && healLineDue)
@@ -4926,7 +4919,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 log.Target = castTarget->GetGUID();
                 log.Reason = std::string_view();
 
-                // Item 766: the projection the pick ranked on, and its terms - the net rate of the
+                // The projection the pick ranked on, and its terms - the net rate of the
                 // member's window (with the window's own damage, healing, hits and span, so a reader
                 // can recompute the rate), each enemy cast landing inside the look-ahead, and the
                 // melee swings due. The terms are omitted with the key at 0 (projected = now).
@@ -4962,7 +4955,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     if (predicting)
                         ev.Real("net_pct_per_sec", p.NetPctPerSec).UInt("window_hits", p.WindowHits).Real("window_damage_pct", p.WindowDamagePct)
                             .Real("window_heal_pct", p.WindowHealPct).Real("window_s", p.WindowSeconds).Str("incoming", incoming);
-                    // Item 995 / 997: which side of the loss term won, and the SmartAI predicted casts.
+                    // Which side of the loss term won, and the SmartAI predicted casts.
                     if (predicting && p.IncomingPredict)
                         ev.Real("loss_pct", p.LossPct).Real("rate_loss_pct", p.RateLossPct).Real("damage_rate_pct_per_sec", p.DamageRatePctPerSec)
                             .Real("look_ahead_s", float(sBotHealPredict->GetPredictMs()) / 1000.0f).Real("due_pct", p.EventsLossPct)
@@ -4978,7 +4971,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                         .Real("over_projected_pct", healPick.NowPickProjectedPct).Emit();
             }
 
-            // The peel chain gets its own line (roadmap item 221): a `Taunt` on the enemy that is
+            // The peel chain gets its own line: a `Taunt` on the enemy that is
             // on a party member, or an `Intervene`-style peel onto the dying member, is exactly
             // what the strategy A/B counts.
             if ((action.Target == BotRotationDsl::TargetKind::Untaunted
@@ -5014,12 +5007,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     .UInt("pet_spells", pet ? uint32(pet->m_spells.size()) : 0).Str("marks", marks).Emit();
             }
 
-            // Roadmap item 323, part 1: queue the ground-truth check for this accepted cast.
+            // Queue the ground-truth check for this accepted cast.
             QueueCastVerification(bot, castTarget, castId, castInfo, BOT_ROTATION_SITE, healthBeforeCast, powerBeforeCast, runesBeforeCast, poolBeforeCast);
             return true;
         }
 
-        // Roadmap item 355: the kick never started (range, line of sight, silenced, dead, ...):
+        // The kick never started (range, line of sight, silenced, dead, ...):
         // release the claim so a backup gets its turn rather than the cast being left unkicked
         // behind a stale claim.
         if (interruptCast && interruptClaimEnabled)
@@ -5029,11 +5022,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked(refusedName ? refusedName : std::to_string(uint32(result)), castId, rule.Line);
         }
 
-        // Roadmap item 323, part 3: the core's own refusal, named. The result is the core's
+        // The core's own refusal, named. The result is the core's
         // `Spell::CheckCast` (`Spell.cpp:5745`, reached through `WorldObject::CastSpell`,
         // `Object.cpp:2222`); the site is this call. One line per (bot, spell), so a rotation that
         // keeps asking for an impossible cast does not flood.
-        // Item 515: a NO_POWER refusal repeats as the pool drains and refills, so it is logged once per
+        // A NO_POWER refusal repeats as the pool drains and refills, so it is logged once per
         // 5 s bucket instead of once per level (every other result keeps one line per spell).
         bool logRefusal;
         if (result == SPELL_FAILED_NO_POWER)
@@ -5054,7 +5047,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line);
             if (result == SPELL_FAILED_NO_POWER)
             {
-                // Item 515: which power is short, and by how much.
+                // Which power is short, and by how much.
                 Powers const pt = bot->GetPowerType();
                 refused.Int("power", int(pt)).UInt("power_now", bot->GetPower(pt)).UInt("power_max", bot->GetMaxPower(pt));
                 int p2 = -1;
@@ -5078,8 +5071,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         else if (castId != spellId && debug)
         {
             // Under Bot.Rotation.Debug an override cast prints its pre-cast line on every attempt; its
-            // refusal is closed the same way when the throttled REFUSED line was written earlier (item 1294:
-            // without the debug key neither line is written, so the override follows the refusal throttle).
+            // refusal is closed the same way when the throttled REFUSED line was written earlier (without the debug key neither line is written, so the override follows the refusal throttle).
             char const* const resultName = SpellCastResultName(result);
             FightSpan(BotEvent("Combat", "rotation", "cast_refused").Bot(bot), bot).Bool("again", true).Str("strategy", strategyName)
                 .Str("spell", gateSpell).Str("result", resultName ? resultName : "unmapped result").UInt("result_id", uint32(result))
@@ -5091,7 +5083,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// Item 1033 phase B: per-cast kick assignment from the party timeline.
+// Per-cast kick assignment from the party timeline.
 // ---------------------------------------------------------------------------------------------------------
 
 namespace
@@ -5181,7 +5173,7 @@ namespace
     }
 }
 
-// ---- Item 1033 phase C: the consumers of the survival projection. ----
+// ---- The consumers of the survival projection. ----
 
 namespace
 {
@@ -5996,7 +5988,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
 
-    // Item 1033: while any party member is in combat each bot's own update refreshes the party's list once it
+    // While any party member is in combat each bot's own update refreshes the party's list once it
     // is older than Bot.Timeline.RefreshMs (the readers keep getting the cached one); out of combat nothing builds.
     if (sBotTimeline->IsEnabled() && bot->GetMap())
     {
@@ -6014,25 +6006,25 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             UpdateKickAssignments(bot, AcquireTimeline(bot));
     }
 
-    // Roadmap item 355: before the rotation asks who is interruptible, make sure
+    // Before the rotation asks who is interruptible, make sure
     // the party's interrupt ranks reflect the run this bot is (or is no longer)
     // in. Cheap - a group walk and a per-member rotation lookup - and it keeps the
     // schedule deterministic from the first tick to the last.
     RefreshInterruptRanks(bot);
-    // Roadmap item 355: a claim whose enemy cast outlived its own remaining time is dropped here,
+    // A claim whose enemy cast outlived its own remaining time is dropped here,
     // so a claim can never sit around blocking a backup even when nothing asks about the victim.
     ReleaseStaleInterruptClaims();
 
-    // Roadmap item 323, part 1: resolve the post-cast ground-truth checks this bot is owed before
+    // Resolve the post-cast ground-truth checks this bot is owed before
     // anything below can return, so a cast that landed nowhere is reported even on a tick the
     // rotation is skipped (out of combat, no spec, a channel in progress).
     VerifyPendingCasts(bot);
-    // Item 668: a conjure cast whose item has landed in the bags since says so.
+    // A conjure cast whose item has landed in the bags since says so.
     CheckConjure(bot);
 
     uint32 const now = getMSTime();
 
-    // Roadmap item 221's out-of-melee book: it runs for the party's tank on every
+    // The out-of-melee book: it runs for the party's tank on every
     // tick, before anything below can return, because the number it keeps *is*
     // the comparison between the two strategies (a strategy whose rotation closes
     // the gap spends less of the fight out of reach). A tank's rotation is where
@@ -6040,7 +6032,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (bot->IsAlive())
         TrackOutOfMelee(bot, bot->GetVictim(), now);
 
-    // Roadmap item 247: the party's dead come before the rotation. Every rotation
+    // The party's dead come before the rotation. Every rotation
     // target kind skips a corpse (the healer and peel kinds are alive-only), so a
     // dead member is invisible to the rotation however its rows are authored; the
     // assistant beside the rotation raises them. It is not a rotation step and has
@@ -6052,7 +6044,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Enabled", true))
         return;
 
-    // Roadmap item 232 (the heal swap policy) runs here, ahead of the return
+    // The heal swap policy runs here, ahead of the return
     // below, because it is the one decision that has to be made *while the bot is
     // casting*: the `UNIT_STATE_CASTING` early-return is otherwise what freezes
     // the healer on its original target for the whole cast. When it swaps it
@@ -6063,7 +6055,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Never interrupt an in-flight cast/channel: the questing controller uses
     // channeled quest items (e.g. Milly's Fire Extinguisher, 5 s) that would
     // otherwise be broken by the next rotation cast.
-    // Item 855: the pack retreat interrupts a running channel or cast-time spell and the rotation
+    // The pack retreat interrupts a running channel or cast-time spell and the rotation
     // below then starts instants only.
     bool const retreating = sBotQuestMgr->IsRetreating(bot);
     if (retreating && bot->HasUnitState(UNIT_STATE_CASTING))
@@ -6112,7 +6104,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // The bot's strategy (roadmap item 221): its rotation, else the config
+    // The bot's strategy: its rotation, else the config
     // default's rotation for this spec (logged once per bot, because a bot playing
     // another strategy's rotation is otherwise invisible).
     BotStrategy const* const strategy = ResolveStrategy(bot);
@@ -6133,7 +6125,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (now < nextAction)
         return;
     nextAction = now + ROTATION_INTERVAL_MS;
-    // Item 1073: a global cooldown that ends before the next interval wakes the rotation at its end, not up to an
+    // A global cooldown that ends before the next interval wakes the rotation at its end, not up to an
     // interval later: a bot casting on every global cooldown lost ~100 ms per cast (a Holy Paladin at 93% busy with
     // no gap longer than a global cooldown).
     if (SpellInfo const* const gcdProbe = sSpellMgr->GetSpellInfo(ROTATION_GCD_PROBE_SPELL, DIFFICULTY_NONE))
@@ -6147,9 +6139,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // grouped/following bot defending itself never gets a victim assigned by
     // the quest controller).
     //
-    // A dead victim is not a victim (roadmap item 131's fourth live symptom:
-    // *"Levelbot is attacking a dead monster non-stop"*, and the pack's death
-    // never ended its combat). Nothing in the core clears it: the bot keeps
+    // A dead victim is not a victim (a bot keeps attacking a dead monster, and the pack's death
+    // never ends its combat). Nothing in the core clears it: the bot keeps
     // `attacking` the corpse, so its swings keep landing on a dead unit, its
     // melee keeps the combat reference alive (and the next `FindNearbyAttacker`
     // only replaces the victim if a *living* attacker is there at that instant).
@@ -6163,7 +6154,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         victim = nullptr;
     }
 
-    // Item 809: a stealthed rogue engaged with the swing held (BotAI::EngageTarget) starts it once
+    // A stealthed rogue engaged with the swing held (BotAI::EngageTarget) starts it once
     // Stealth is gone (the opener landed) or the hold lapsed (the opener could not fire).
     if (victim && bot->GetClass() == CLASS_ROGUE && !bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING)
         && !BotAI::StealthHoldsMelee(bot, victim))
@@ -6174,11 +6165,11 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         bot->Attack(victim, true);
     }
 
-    // Item 810: a questing bot's victim is the target layer's (`BotTargetMgr`) - it answers the
+    // A questing bot's victim is the target layer's (`BotTargetMgr`) - it answers the
     // attackers itself, and a travelling bot it lets keep moving must not be turned round here.
     if (inCombat && !victim && !sBotQuestMgr->TargetLayerOwns(bot))
     {
-        // Item 998: the in-instance party tank's victim has one owner - its threat view. The plain
+        // The in-instance party tank's victim has one owner - its threat view. The plain
         // nearest attacker would pick a mob already hitting the tank over one loose on the healer.
         if (bot->GetMap() && bot->GetMap()->Instanceable() && sBotLfgMgr->IsPartyTank(bot))
             victim = BotAI::TankThreatPick(bot);
@@ -6189,14 +6180,14 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // The same mount gate as the quest controller's attack: `Unit::Attack`
             // refuses a mounted player, so a bot attacked while riding could never
             // retaliate (the travel layer keeps a questing bot mounted).
-            // (`BotAI::EngageTarget` dismounts; roadmap item 795: from range for a ranged posture.)
+            // (`BotAI::EngageTarget` dismounts: from range for a ranged posture.)
             BotAI::EngageTarget(bot, victim);
         }
     }
 
     bool const debug = sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
 
-    // Roadmap item 221's out-of-melee behaviour, as a policy instead of a
+    // The out-of-melee behaviour, as a policy instead of a
     // call-site test: a tank inside an instance whose strategy does not ask for
     // the out-of-melee rows runs no rotation step while it is out of reach of its
     // victim (today's rule - the finding the item is built on). A strategy that
@@ -6209,12 +6200,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // Roadmap item 267: the rotation plays from the parsed DSL rules. One loader, one evaluator -
+    // The rotation plays from the parsed DSL rules. One loader, one evaluator -
     // the row-based walker this replaces (`bot_rotation` + `bot_rotation_condition`) is gone with
     // its tables, so a rotation that is not DSL text has no representation left.
     if (!inCombat)
         diag(6, "out of combat (the rotation's own in_combat gates decide)");
-    // Item 1294: a pool wait whose rule did not hold (or cast) on this walk is over - another rule cast or the
+    // A pool wait whose rule did not hold (or cast) on this walk is over - another rule cast or the
     // rule stopped matching, or the fight ended.
     BotRotationState& poolState = StateFor(bot);
     poolState.Pool.SeenThisTick = false;
@@ -6227,7 +6218,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
 void BotRotationMgr::NoteRotationIdle(Player* bot, uint32 now)
 {
-    // Item 1032: an in-combat tick whose rotation walk cast nothing, with the reason - the first rule
+    // An in-combat tick whose rotation walk cast nothing, with the reason - the first rule
     // that wanted to cast and the gate or core result that stopped it, else nothing matched (with or
     // without a victim) - and the bot's movement and victim geometry, so an idle gap in a fight is
     // attributable. One event on a change of reason, else at most one per second.

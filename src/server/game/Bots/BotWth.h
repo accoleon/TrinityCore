@@ -8,7 +8,7 @@
 class Player;
 class WorldSession;
 
-// GM-console -> client addon-message RPC bridge (roadmap item 560). `.wth get|eval` whispers
+// GM-console -> client addon-message RPC bridge. `.wth get|eval` whispers
 // a WTHQ addon message to the target's own client; the WowTestHarness addon answers with
 // chunked WTHR addon messages that are reassembled here and logged as one `WTH reply` line.
 namespace BotWth

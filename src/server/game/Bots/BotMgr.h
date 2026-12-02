@@ -50,7 +50,7 @@ enum class BotGoal : uint8
     // Appended after the original values so existing persisted goals
     // (`character_bot_goal.goal`) keep their meaning.
     Questing,
-    // Roadmap item 363: the Archaeology dig loop (travel, survey, dig, loot, solve).
+    // The Archaeology dig loop (travel, survey, dig, loot, solve).
     Archaeology
 };
 
@@ -81,7 +81,7 @@ struct BotInfo
 /// was following and the step it was executing, together with the goal the
 /// cursor was recorded under. A cursor is only resumed while that goal is still
 /// the bot's goal, so changing the goal reselects the route from scratch.
-/// Item 484: `character_bot_route.step_order` - the cursor's Zygor step (`bot_guide_step.step_order`).
+/// `character_bot_route.step_order` - the cursor's Zygor step (`bot_guide_step.step_order`).
 /// NONE (NULL in the row) = a cursor written before the column: `Step` (a raw route index) is the fallback.
 /// END = the route was finished (the index was `Steps.size()`).
 constexpr uint32 BOT_ROUTE_STEP_ORDER_NONE = UINT32_MAX;
@@ -91,16 +91,16 @@ struct BotRouteCursor
 {
     std::string GuideKey;
     uint32 Step = 0;                                    // raw index into the route (fallback only)
-    uint32 StepOrder = BOT_ROUTE_STEP_ORDER_NONE;       // item 484: the Zygor step the cursor is on
+    uint32 StepOrder = BOT_ROUTE_STEP_ORDER_NONE;       // The Zygor step the cursor is on
     BotGoal Goal = BotGoal::None;
-    /// Item 775: the failed attempts of (GuideKey, Step) - 1 once the bot relogged to
+    /// The failed attempts of (GuideKey, Step) - 1 once the bot relogged to
     /// retry the step. Restored only when the resumed cursor is that same step.
     uint8 StepAttempts = 0;
-    /// Item 775: the step StepAttempts counts (UINT32_MAX = none) - not necessarily `Step`.
+    /// The step StepAttempts counts (UINT32_MAX = none) - not necessarily `Step`.
     uint32 FailStep = UINT32_MAX;
-    /// Item 487: played seconds when the cursor entered this step (step-dwell clock).
+    /// Played seconds when the cursor entered this step (step-dwell clock).
     uint32 StepPlayedS = 0;
-    /// Item 912: the guide was entered through the previous guide's Zygor `next` chain or a step's `|next`
+    /// The guide was entered through the previous guide's Zygor `next` chain or a step's `|next`
     /// jump (`character_bot_route.chained`), not selected: a side guide entered that way keeps its cursor.
     bool Chained = false;
     bool Valid = false;
@@ -116,11 +116,10 @@ struct BotCreationResult
     bool Ok() const { return !Guid.IsEmpty(); }
 };
 
-/// The created-but-not-yet-committed half of a character creation (roadmap item
-/// 173). Defined in `BotMgr.cpp`; the caller holds it and never looks inside.
+/// The created-but-not-yet-committed half of a character creation. Defined in `BotMgr.cpp`; the caller holds it and never looks inside.
 struct BotPendingCharacter;
 
-/// One bot character creation split over ticks (roadmap item 173).
+/// One bot character creation split over ticks.
 ///
 /// `EnsureCharacter` creates the character and *waits* on its two commits
 /// (`CharacterDatabase.AsyncCommitTransaction` and the login database's). That is
@@ -182,7 +181,7 @@ struct BotQuestProblem
     /// the separate "a shipped fix removed this defect" flag (it is not selected
     /// here - `.bots problems` lists fixed rows by what they *were*).
     std::string Decision;
-    /// The row's closure proof (roadmap item 122), written by a triage pass instead of
+    /// The row's closure proof, written by a triage pass instead of
     /// appending to `detail`: `detail` is the live context and the writer keeps
     /// refreshing it while the row is open, so a proof parked there is destroyed by
     /// the next sighting. The writer never touches this column, and once it is set the
@@ -255,7 +254,7 @@ public:
         std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE, char const* by = "framework");
 
     /// `CreateBot` split so a caller inside the world tick never waits for a
-    /// database commit (roadmap item 173): ensure the shared `Bot.Test.Email`
+    /// database commit: ensure the shared `Bot.Test.Email`
     /// Battle.net account and a dedicated game account for \a name, then begin the
     /// character creation - every gate `EnsureCharacter` passes (name, race/class
     /// create info, bags) and the same row - but leave the two commits pending.
@@ -279,7 +278,7 @@ public:
     /// loop) and for a creation that is `Ready` already.
     void FinishCharacterCreation(BotCharacterCreation& creation);
 
-    /// Give the bot its inventory bags (roadmap item 137): the client's largest
+    /// Give the bot its inventory bags: the client's largest
     /// general-purpose container (`Bot.Bags.ItemId`, 38 slots by default - see
     /// EnsureBotBags' implementation note for where that number was read) in the
     /// `INVENTORY_SLOT_BAG_START`..`INVENTORY_SLOT_BAG_END` bag slots, up to
@@ -316,11 +315,11 @@ public:
     /// \a save = false skips the character save and the route-cursor flush (a bot about to be deleted).
     void LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool save = true);
 
-    /// Item 1209: BotMgr's own entry in LogoutBot's teardown list: erases the bot's area trigger presence,
+    /// BotMgr's own entry in LogoutBot's teardown list: erases the bot's area trigger presence,
     /// login hold, goal and route caches, bag pass mark, leap mark, resurrect answer and movie clock.
     /// World thread (LogoutBot).
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged BotMgr members still hold \a guid; \a kept receives the count of
+    /// How many teardown-tagged BotMgr members still hold \a guid; \a kept receives the count of
     /// kept-tagged ones (BotMgr has none). Each member is read under its own lock.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
@@ -328,7 +327,7 @@ public:
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool LoginBotByName(std::string const& name, std::string& error);
 
-    /// Item 1155: true while \a guid is a bot a GM logged in by name this session (`.bots login`).
+    /// True while \a guid is a bot a GM logged in by name this session (`.bots login`).
     /// The pool's over_max cap and the quest controller's step/route logouts leave it online;
     /// a logout of the bot for any reason (`LogoutBot`, e.g. `.bots logout`) ends it. In memory only,
     /// so a server restart drops it.
@@ -383,7 +382,7 @@ public:
     bool SetBotRotationByName(std::string const& name, uint32 specId, std::string& error);
 
     /// Persist a strategy override for the named bot ("" = the config default),
-    /// roadmap item 221. Validated against the bot's rotation: a strategy that
+    ///. Validated against the bot's rotation: a strategy that
     /// compiles no rotation for it is refused.
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool SetBotStrategyByName(std::string const& name, std::string const& strategy, std::string& error);
@@ -408,7 +407,7 @@ public:
 
     /// Persist the bot's guide frontier to `character_bot_route`. The row records
     /// the bot's current goal, so a cursor written under one goal is not resumed
-    /// under another, and the failed attempts of the step (`stepAttempts`, item 775's
+    /// under another, and the failed attempts of the step (`stepAttempts`, the
     /// relog retry) so the retry count survives the relog.
     /// Called (throttled) by BotQuestMgr as the cursor moves and on logout.
     void SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
@@ -432,14 +431,13 @@ public:
     /// not a defect of the guide's data. Quest 55660 "Time Trials" - WEEKLY |
     /// AUTO_ACCEPT | PLAYER_CAST_COMPLETE, no `creature_questender` and no
     /// `gameobject_questender` in this world DB, held COMPLETE by 31 characters
-    /// while no guide mentions it - is the case that guard exists for (roadmap
-    /// item 47).
+    /// while no guide mentions it - is the case that guard exists for.
     ///
     /// \a reason is a stable machine key (the PROBLEM_* constants in
     /// BotQuestMgr.cpp), \a detail the human-readable context, \a race /
     /// \a botClass the observing bot (0 = any; the guide's class/race variants
     /// are flattened, so many defects only occur for one), \a problemType the kind
-    /// of row ('quest' for everything written today - roadmap item 49 records a
+    /// of row ('quest' for everything written today - records a
     /// dungeon defect through this same writer; see
     /// `sql/updates/characters/master/2026_09_26_01_characters.sql`). Called from
     /// BotQuestMgr at the exits that would otherwise be silent.
@@ -576,7 +574,7 @@ public:
     /// @return true once every event was sent: the scene may then be completed like a client completes it.
     bool PlayBotSceneTriggers(Player* bot, uint32 sceneInstanceId, SceneTemplate const* sceneTemplate, uint32 elapsedMs, uint32& nextEvent) const;
 
-    /// Item 1008: the AreaTrigger.db2 entries on \a mapId whose shape holds the point (\a x, \a y, \a z), by the
+    /// The AreaTrigger.db2 entries on \a mapId whose shape holds the point (\a x, \a y, \a z), by the
     /// test `Player::IsInAreaTrigger` makes for \a bot standing there: its phase (PhasingHandler::InDbPhaseShift) and
     /// the shape (sphere, box, polygon, cylinder) at that point. Read from `_areaTriggerIndex`; appended to \a out.
     void FindAreaTriggersAt(Player const* bot, uint32 mapId, float x, float y, float z, std::vector<AreaTriggerEntry const*>& out) const;
@@ -637,7 +635,7 @@ private:
     /// in-place dungeon resurrection, never the entrance.
     void AcceptResurrectRequest(Player* bot, WorldSession* session);
 
-    /// Land a bot whose fall a client would have ended (item 1042).
+    /// Land a bot whose fall a client would have ended.
     ///
     /// `MotionMaster::MoveFall` - reached when a fly or disable-gravity aura comes off
     /// (`SetCanFly(false)`, `SetDisableGravity(false)`) or when a player dies in the air - sets
@@ -656,7 +654,7 @@ private:
     /// a flight leg) keeps the flag until the spline ends or brings it near the floor.
     void LandFromFall(Player* bot);
     /// A jump (Heroic Leap) or charge stopped mid-air by a stun or death leaves a socket-less bot hanging
-    /// where the spline was finalized; this drops it to the floor as a client's gravity would (item 1079).
+    /// where the spline was finalized; this drops it to the floor as a client's gravity would.
     void LandFromStoppedLeap(Player* bot);
 
     /// Continue a taxi flight that has reached a map boundary.
@@ -753,7 +751,7 @@ private:
         uint32 NotBeforeMs = 0;
     };
     std::vector<PendingBotDelete> _pendingDeletes;
-    /// Item 1286: the queued step logouts of bots a Dungeon Finder wait holds, run by `Update` once the hold drops.
+    /// The queued step logouts of bots a Dungeon Finder wait holds, run by `Update` once the hold drops.
     std::vector<std::pair<ObjectGuid, char const*>> _heldLogouts;   // bot-state: kept world-thread a held bot's deferred step logout; an entry for a bot no longer logged in is dropped by Update
     mutable std::mutex _gmLoginHoldMutex;
     // bot-state: teardown BotMgr::StopBot
@@ -767,7 +765,7 @@ private:
     /// once. It never outlives the request: a bot that is alive, or whose request
     /// is gone, leaves the set.
     std::set<ObjectGuid> _resurrectAnswered;   // bot-state: teardown BotMgr::StopBot
-    /// Item 1079: a bot seen JUMPING/CHARGING -> {cause, fall launched, launch time ms}; guarded by _tablesMutex.
+    /// A bot seen JUMPING/CHARGING -> {cause, fall launched, launch time ms}; guarded by _tablesMutex.
     struct LeapMark { char const* cause; bool falling; uint32 startMs; uint32 launches; };
     std::map<ObjectGuid, LeapMark> _leapMarks;   // bot-state: teardown BotMgr::StopBot
     /// Persisted goal per bot, mirroring `character_bot_goal`.
@@ -782,7 +780,7 @@ private:
     /// set and maintained by MarkQuestProblemFixed; `HasOpenQuestProblem` is its
     /// reader (a closed defect must be attempted again, an open one skipped).
     std::set<std::string> _closedProblems;
-    /// Item 436: guards _botGoals/_botRoutes/_bagsEnsured/_resurrectAnswered/_botProblems/
+    /// Guards _botGoals/_botRoutes/_bagsEnsured/_resurrectAnswered/_botProblems/
     /// _closedProblems, written from the map-update threads (bot AI ticks) and the login path.
     mutable std::recursive_mutex _tablesMutex;
 };

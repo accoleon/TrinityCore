@@ -93,7 +93,7 @@ class TC_GAME_API LootStore
         void ReportNonExistingId(uint32 lootId, char const* ownerType, uint32 ownerId) const;
         void ReportNonExistingIdsSummary() const;
 
-        // Bot-framework addition (item 464): read-only walk of every loaded template, so the bot caches
+        // Bot-framework addition: read-only walk of every loaded template, so the bot caches
         // can build reverse indexes from memory instead of querying the world database.
         template<typename F>
         void ForEachTemplate(F&& visit) const
@@ -165,7 +165,7 @@ class TC_GAME_API LootTemplate
         void CheckLootRefs(LootTemplateMap const& store, LootIdSet* ref_set) const;
         bool LinkConditions(ConditionId const& id, ConditionsReference reference);
 
-        // Bot-framework addition (item 464): visit every loaded LootStoreItem of the template -
+        // Bot-framework addition: visit every loaded LootStoreItem of the template -
         // ungrouped entries, references and the members of every group.
         void ForEachStoreItem(std::function<void(LootStoreItem const&)> const& visit) const;
 

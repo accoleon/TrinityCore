@@ -111,7 +111,7 @@ public:
     }
 };
 
-// The Isle of Dorn beach chain (Tranquil Strand) after the War Within intro skip, roadmap item 1302:
+// The Isle of Dorn beach chain (Tranquil Strand) after the War Within intro skip:
 // 78531 "Urgent Recovery", 78532 "Erratic Artifacts", 78533 "Secure the Beach".
 namespace IsleOfDornBeach
 {
@@ -320,7 +320,7 @@ void AddSC_zone_isle_of_dorn()
     RegisterConversationAI(conversation_natalia_pearces_accept_precious_gems);
     RegisterConversationAI(conversation_natalia_pearces_complete_precious_gems);
 
-    // The beach chain after the War Within intro skip (roadmap item 1302)
+    // The beach chain after the War Within intro skip
     RegisterGameObjectAI(go_isle_of_dorn_crash_survivor_aid);
     RegisterCreatureAI(npc_isle_of_dorn_polymorphed_victim);
     RegisterCreatureAI(npc_isle_of_dorn_damaged_arcane_relic);

@@ -1,5 +1,5 @@
 /*
- * Player bots (local/out-of-tree), roadmap item 1178: the threat map.
+ * Player bots (local/out-of-tree), the threat map.
  *
  * The one aggro-reach test every bot module asks: which hostile creature would start a fight with the bot at a
  * point, along a straight leg or along a navmesh path (the reach `Creature::CanStartAttack` tests: the aggro radius,

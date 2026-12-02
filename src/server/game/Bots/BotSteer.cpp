@@ -72,12 +72,12 @@ namespace
         char const* DstShortcut = nullptr; // computed once per target (events only)
         uint32 BlockedUntilMs = 0;      // no new bearing search before this
         bool Falling = false;           // a fall to the ground was launched and has not landed
-        uint32 LegPathType = 0;         // item 829: the PathGenerator result of the issued leg
+        uint32 LegPathType = 0;         // the PathGenerator result of the issued leg
         uint32 LegIssuedMs = 0;         // getMSTime() the current leg was issued
         uint32 Legs81 = 0;              // legs issued with path_type 81 (the flying-case line), any flying state
         uint32 Legs81Ground = 0;        // of those, issued while the bot was not flying
         uint32 Legs81Dry = 0;           // of those, issued while the bot was neither flying nor in water
-        bool AirLeg = false;            // item 931: the current leg is an air spline (EFFECT_MOTION_TYPE), not a MovePoint
+        bool AirLeg = false;            // the current leg is an air spline (EFFECT_MOTION_TYPE), not a MovePoint
         bool AirLand = false;           // its end lies on the ground or the water surface: the landing clears FLYING
         float AirEndX = 0.0f, AirEndY = 0.0f, AirEndZ = 0.0f;   // the air spline's last point
         bool CapHas = false;            // CappedWayReaches's last answer for this target: whether the search reached it,
@@ -85,25 +85,25 @@ namespace
         float CapX = 0.0f, CapY = 0.0f, CapZ = 0.0f;
         uint32 CapMs = 0;
         int32 CapSearched = 0;
-        bool WideHas = false;           // item 1105: WideWay's last search for this target: from where, when, its node
+        bool WideHas = false;           // WideWay's last search for this target: from where, when, its node
         float WideX = 0.0f, WideY = 0.0f, WideZ = 0.0f;  // count, and its straight path when it reached the target's
         uint32 WideMs = 0;              // floor (empty when it did not)
         int32 WideSearched = 0;
         Movement::PointsArray WidePath;
         bool WideActive = false;        // a leg on that way was issued for this target
-        bool LegWatch = false;          // item 1152: the current leg is a launched surface/path spline or its MovePoint
+        bool LegWatch = false;          // the current leg is a launched surface/path spline or its MovePoint
         float LegFromX = 0.0f, LegFromY = 0.0f, LegFromZ = 0.0f;  // fallback, judged by whether it moved the bot from here
         uint32 DeadLegs = 0;            // consecutive watched legs that ended with the bot where they were launched
     };
 
     std::mutex StateLock;
-    // Item 931: an air leg that ends on the ground or the water surface, by bot: its end point. NoteAirLanding clears
+    // An air leg that ends on the ground or the water surface, by bot: its end point. NoteAirLanding clears
     // MOVEMENTFLAG_FLYING once the spline finalized there. PendingAirLandings mirrors its size (no lock while 0).
     std::unordered_map<ObjectGuid, G3D::Vector3> AirLandings;   // under StateLock
     std::atomic<size_t> PendingAirLandings{ 0 };
     std::unordered_map<ObjectGuid, SteerState> States;
 
-    // Item 1305: the throttle is per bot (BlockedEmits), so these rows are one per BLOCKED_EMIT_MS whatever the callers.
+    // The throttle is per bot (BlockedEmits), so these rows are one per BLOCKED_EMIT_MS whatever the callers.
     // Consecutive Travel.steer.blocked (at the event cadence, BLOCKED_EMIT_MS) within UNDERWORLD_SPOT_YD of one
     // spot, whatever the target: the travel trigger of the under-the-world probe. Reset by a leg or a move.
     struct BlockedRun
@@ -114,7 +114,7 @@ namespace
     };
     std::unordered_map<ObjectGuid, BlockedRun> BlockedRuns;  // under StateLock
 
-    // Item 1305: the Travel.steer.blocked throttle is per bot, not per target: two callers alternating targets on one
+    // The Travel.steer.blocked throttle is per bot, not per target: two callers alternating targets on one
     // bot each reset a per-target SteerState and so each passed a per-target throttle every tick. Not erased when a leg
     // is issued (a leg/blocked alternation stays throttled); erased by Forget and the teleport reset. Under StateLock.
     std::unordered_map<ObjectGuid, uint32> BlockedEmits;
@@ -124,7 +124,7 @@ namespace
     constexpr uint32 BLOCKED_RETRY_MS = 1000;
     constexpr uint32 BLOCKED_EMIT_MS = 10000;
 
-    // Item 1305: true (and stamps now) when this bot's last Travel.steer.blocked is BLOCKED_EMIT_MS or more old. Takes
+    // True (and stamps now) when this bot's last Travel.steer.blocked is BLOCKED_EMIT_MS or more old. Takes
     // StateLock: never call it while holding it.
     bool BlockedEmitDue(ObjectGuid guid, uint32 now)
     {
@@ -138,7 +138,7 @@ namespace
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
     constexpr float FALL_OFFMESH_MIN_YD = 2.0f; // hovering this far above the ground and off the navmesh falls too
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
-    // Item 1304: a bot that would fall (hover / off_mesh) with a standable, meshed surface within FALL_LIFT_REACH_YD above
+    // A bot that would fall (hover / off_mesh) with a standable, meshed surface within FALL_LIFT_REACH_YD above
     // its feet is under that surface, not over the ground the probe found: a walking spline's line ran under a bridge deck
     // and the bot stopped mid-spline. It is put on the surface instead. The surface needs headroom (HasHeadroom: not a
     // slab's underside) and a navmesh polygon within FALL_LIFT_MESH_YD of it at the bot's (x, y) (FALL_LIFT_MESH_BOX_YD
@@ -146,7 +146,7 @@ namespace
     constexpr float FALL_LIFT_REACH_YD = 4.5f;
     constexpr float FALL_LIFT_MESH_YD = 2.5f;
     constexpr float FALL_LIFT_MESH_BOX_YD = 1.5f;
-    // Item 1166: a bot whose feet are on a surface without headroom (UnstoodDropFloor) falls to the standable floor under
+    // A bot whose feet are on a surface without headroom (UnstoodDropFloor) falls to the standable floor under
     // it when the nearest polygon (UNSTOOD_POLY_BOX_YD box) lies more than UNSTOOD_OFF_MESH_YD under it (the walk validator's
     // line tolerance: it is not on the navmesh), that floor is within UNSTOOD_LAND_MESH_YD of the polygon and the drop is
     // at most UNSTOOD_DROP_MAX_YD (a player's fall takes damage from 14.57 yd, Player::HandleFall).
@@ -154,7 +154,7 @@ namespace
     constexpr float UNSTOOD_OFF_MESH_YD = 2.5f;
     constexpr float UNSTOOD_LAND_MESH_YD = 2.0f;
     constexpr float UNSTOOD_DROP_MAX_YD = 12.0f;
-    constexpr float FAR_PATH_GAIN_YD = 2.0f;    // item 967: a partial navmesh path a far leg walks ends this much closer (EndGap3D)
+    constexpr float FAR_PATH_GAIN_YD = 2.0f;    // a partial navmesh path a far leg walks ends this much closer (EndGap3D)
     // A far leg's navmesh path cut at the polygon cap (MAX_PATH_LENGTH) whose end lies no nearer the target is walked when
     // the navmesh connects the bot to the target (CappedWayReaches): its search budget, and how long and how near the
     // bot's spot one answer is kept for the same target.
@@ -162,14 +162,14 @@ namespace
     constexpr uint32 CAPPED_WAY_SEARCH_POLYS = 2048;
     constexpr uint32 CAPPED_WAY_KEEP_MS = 10000;
     constexpr float CAPPED_WAY_KEEP_YD = 5.0f;
-    constexpr float WIDE_KEEP_TARGET_YD = 10.0f;   // item 1285: a target moved this little keeps the wide way
+    constexpr float WIDE_KEEP_TARGET_YD = 10.0f;   // a target moved this little keeps the wide way
     constexpr float WALKABLE_GRADE = 2.75f;     // tan 70 deg, the steepest slope the mmaps generator keeps walkable
     // A direct leg whose path PathGenerator cut at its point limit (PATHFIND_SHORT: a detour far longer than the target's
     // distance - the stairs and floors of Greymane Manor around Queen Mia 36606) is planned again from where the bot
     // stands this often: a few yards on, the same target can plan as the short partial path it is.
     constexpr uint32 SHORT_LEG_REPLAN_MS = 2000;
 
-    // Item 1152: MoveSplineInitArgs::_checkPathLengths refuses a spline with a segment under 0.1 yd among path[1..]
+    // MoveSplineInitArgs::_checkPathLengths refuses a spline with a segment under 0.1 yd among path[1..]
     // (MoveSplineInit::Launch returns 0, the generator is dropped). A launched path keeps no segment under this.
     constexpr float SPLINE_MIN_SEGMENT_YD = 0.15f;
     // A watched leg that ended with the bot within this of where it was launched did not run (its end lies farther).
@@ -216,7 +216,7 @@ namespace
         return (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "none";
     }
 
-    // Item 967: a straight line from the bot to a point off its corridor. When the corridor is the start polygon
+    // A straight line from the bot to a point off its corridor. When the corridor is the start polygon
     // alone and the smoother gives one point, PathGenerator::BuildPointPath appends the raw request as the second
     // point: an INCOMPLETE two-point line with no FARFROMPOLY flag (the request lies within 7 yd of a polygon, a
     // rooftop over the street the bot stands on). A navmesh path steps at most SMOOTH_PATH_STEP_SIZE along its
@@ -273,7 +273,7 @@ namespace
         return std::fabs(b.z - a.z) <= std::hypot(b.x - a.x, b.y - a.y) * WALKABLE_GRADE + FALL_PROBE_LIFT_YD;
     }
 
-    // Item 914: the walk validator's verdicts on the candidate legs of one MoveTo call.
+    // The walk validator's verdicts on the candidate legs of one MoveTo call.
     struct WalkTally
     {
         uint32 Judged = 0;
@@ -309,7 +309,7 @@ namespace
             || why == BotWalkValidator::Reason::StepUp;
     }
 
-    // Item 1164: a walk escape launches its candidate past the ray refusal, and the walk validator stops at that first
+    // A walk escape launches its candidate past the ray refusal, and the walk validator stops at that first
     // refusal: nothing judged the rest of the path. An INCOMPLETE path whose end polygon is another floor's (the roof of
     // Lion's Rest's hall over the street, 53 yd above it) ends in a straight segment from the start polygon's last corner
     // up to that floor; Walkable's grade check takes a last segment up to WALKABLE_GRADE (70 degrees), so from 19 yd away
@@ -333,7 +333,7 @@ namespace
     // A candidate leg the bot may walk by the client's ground rules (BotWalkValidator), on top of Walkable(). A
     // refused leg is a blocked bearing: the caller tries the next candidate. In log mode the verdict is
     // reported and the leg is kept. Flying, swimming, transport and vehicle legs are not judged.
-    // `pts` is the walk judged: a PathGenerator path, or (item 967) the prefix of one a far leg walks.
+    // `pts` is the walk judged: a PathGenerator path, or the prefix of one a far leg walks.
     bool WalkOk(Player* bot, Movement::PointsArray const& pts, uint32 pathType, char const* caller, char const* candidate, WalkTally& tally, std::string* tries)
     {
         BotWalkValidator::Mode const mode = BotWalkValidator::CurrentMode();
@@ -410,18 +410,18 @@ namespace
 
 namespace
 {
-    // Item 705: the open-world crossing of an authored traversal link (`characters.bot_nav_link`, verified = 1, the
-    // rows item 367's dungeon crossing reads). A navmesh can split one walkable floor into islands at a one-voxel
+    // The open-world crossing of an authored traversal link (`characters.bot_nav_link`, verified = 1, the
+    // rows the dungeon crossing reads). A navmesh can split one walkable floor into islands at a one-voxel
     // seam (the Forsaken ships' raised deck and the stair to their main deck and hold, map 654): PathGenerator then
     // answers INCOMPLETE toward every point past it and the walk validator refuses the straight tail off the rail.
     // A link's mouths are two on-mesh points either side of such a seam; the bot walks the mesh to the near mouth,
     // then crosses to the far one along a straight line the walk validator accepts.
-    // A mouth this close (3D) to the bot is a candidate. Item 967: a mouth serves its whole island - the walk to it is a
+    // A mouth this close (3D) to the bot is a candidate. a mouth serves its whole island - the walk to it is a
     // NORMAL navmesh path (PlanNavLink) - and the Stormwind flight master's platform reaches its stair foot link only
     // 50-78 yd from the platform's floor (Dungar Longdrink 352 stands 51 yd from it, the street below 47 yd from the far
     // mouth), past the earlier 40 yd.
     constexpr float NAV_LINK_CONSIDER_YD = 80.0f;
-    constexpr float NAV_LINK_FLOOR_YD = 3.0f;       // Item 958: a target this far above/below the bot is on another floor
+    constexpr float NAV_LINK_FLOOR_YD = 3.0f;       // a target this far above/below the bot is on another floor
     constexpr float NAV_LINK_GAIN_YD = 2.0f;        // the far side's path must end this much closer to the target
     constexpr uint32 NAV_LINK_COOLDOWN_MS = 10000;  // a crossed link is not crossed back within this
 
@@ -432,7 +432,7 @@ namespace
     };
     std::unordered_map<ObjectGuid, NavLinkCrossed> NavLinkCooldowns;   // under StateLock
 
-    // Item 837: a steer hop's outcome, an observation only (it changes no movement decision). The hop is remembered
+    // A steer hop's outcome, an observation only (it changes no movement decision). The hop is remembered
     // here and judged on the bot's later MoveTo ticks: `crossed` once the bot is within NAV_LINK_ARRIVE_YD (3D) of
     // the far mouth (the dungeon crossing's arrive distance), `timed_out` once NAV_LINK_COOLDOWN_MS passed without it.
     // One Travel.navlink.cross row either way, then it is forgotten; Forget (logout) drops it.
@@ -448,7 +448,7 @@ namespace
     };
     std::unordered_map<ObjectGuid, NavLinkPending> NavLinkPendingHops;   // under StateLock
 
-    // Item 967: a link approach the bot is walking, for one target. The street's way round to the Stormwind flight
+    // A link approach the bot is walking, for one target. The street's way round to the Stormwind flight
     // master's stair foot leads away from Dungar Longdrink 352 (a corridor of more than the 74-polygon cap): part way,
     // the mesh's own INCOMPLETE path back to the ramp under the platform ends nearer the target than the bot stands,
     // and the direct check would turn the bot back there. While the approach holds (same map, the target within
@@ -473,8 +473,8 @@ namespace
         return ev;
     }
 
-    // A NOPATH try's polygons and point path (item 942): appended to its Travel.steer.blocked entry.
-    // Item 967: a two-point line off the corridor (StraightTail) is marked [straight_tail].
+    // A NOPATH try's polygons and point path: appended to its Travel.steer.blocked entry.
+    // A two-point line off the corridor (StraightTail) is marked [straight_tail].
     std::string NoPathNote(PathGenerator const& path)
     {
         if (StraightTail(path))
@@ -539,7 +539,7 @@ namespace
         return st.CapReached;
     }
 
-    // Item 1105: a near target the production query cannot reach: its 1024-node search runs out before the corridor does
+    // A near target the production query cannot reach: its 1024-node search runs out before the corridor does
     // (the hill over Jangolode Mine at (-9839.7, 1399.0, 50.1), 12.8 yd above its floor at (-9839.7, 1399.0, 37.3): the way
     // in is 384 yd through the mine's mouth near (-9984, 1448), a corridor of 92 polygons). PathGenerator answers a
     // two-point line straight down (INCOMPLETE, StraightTail) and every floor probe at the target's (x, y) finds the hill.
@@ -550,7 +550,7 @@ namespace
         uint32 now, float arriveYd, bool& searched)
     {
         searched = false;
-        // Item 1285: a kept way that reached the target is walked on while the bot stays within CAPPED_WAY_KEEP_YD of it
+        // A kept way that reached the target is walked on while the bot stays within CAPPED_WAY_KEEP_YD of it
         // and the target within WIDE_KEEP_TARGET_YD of its end (re-searched every 5 yd walked, it ran one 8192-node search
         // per follower every second of a long walk); a way that did not reach keeps the search-point rule.
         bool onWay = false;
@@ -602,18 +602,18 @@ namespace
         bool Capped = false;            // the approach walks a corridor cut at the polygon cap, to its end
         bool Approaching = false;       // an earlier approach to this target held: the direct check was not asked
         std::string Kind;
-        Movement::PointsArray DropPath; // item 1069: a `drop` hop's spline - over the edge at the bot's height, then down
+        Movement::PointsArray DropPath; // a `drop` hop's spline - over the edge at the bot's height, then down
     };
 
     // `stalled`: the caller's walked candidates were all refused. Without it the mesh's own path to the target is
     // asked first, and a link is considered only when that path is not NORMAL and its navmesh end lies no closer to
-    // the target than the bot (the bot stands at its island's edge). Item 958: a path with a near-vertical step is no
+    // the target than the bot (the bot stands at its island's edge). a path with a near-vertical step is no
     // progress, NORMAL or not, and for a target on another floor the path also has to end nearer the target's height.
     bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused, bool stalled)
     {
-        // Item 944: the open world only, and only `walk` links. An instance's links (climb/jump/drop) are crossed by
+        // The open world only, and only `walk` links. An instance's links (climb/jump/drop) are crossed by
         // BotDungeonMgr::TryNavLinkCross alone, whose validator knows the jump; this straight hop does not.
-        // Item 1069: and `drop` links, one way (from -> to): a hole in a floor the guide says to jump down ('Jump down
+        // And `drop` links, one way (from -> to): a hole in a floor the guide says to jump down ('Jump down
         // here' in the Defias Hideout cellar), which the navmesh has no polygon across. The hop steps over the edge at
         // the near mouth's height and drops to the far mouth (DropPath), judged as a deliberate drop.
         if (bot->GetMap()->Instanceable())
@@ -664,7 +664,7 @@ namespace
         {
             PathGenerator direct(bot);
             direct.CalculatePath(x, y, z, false);
-            // Item 958: the path is progress when (1) it has no near-vertical step - two consecutive points a floor
+            // The path is progress when (1) it has no near-vertical step - two consecutive points a floor
             // apart in height and steeper than 45 degrees, the line the mesh draws from the deck down past the seam,
             // which no walk follows; (2) it is NORMAL or its end lies nearer the target in 3D; and (3) for a target on
             // another floor, its end also lies nearer the target's height - a path to a point under the raised deck
@@ -676,7 +676,7 @@ namespace
                 float const dz = std::fabs(pts[i].z - pts[i - 1].z);
                 vertical = dz > NAV_LINK_FLOOR_YD && dz > std::hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
             }
-            // Item 967: a two-point line off the corridor (StraightTail) ends on the target itself, so its PathGap is 0;
+            // A two-point line off the corridor (StraightTail) ends on the target itself, so its PathGap is 0;
             // it is no path (Walkable refuses it), and the street below the Stormwind flight master reaches the platform
             // only through the stair's link.
             bool const reaches = !vertical && !StraightTail(direct)
@@ -708,7 +708,7 @@ namespace
                 refused += Trinity::StringFormat("{}link{}:far:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(farSide.GetPathType()));
                 continue;
             }
-            // Item 1069: a drop is one way: taken only when its foot reaches the target (a NORMAL path). An INCOMPLETE far
+            // A drop is one way: taken only when its foot reaches the target (a NORMAL path). An INCOMPLETE far
             // side ending nearer in a straight line put a bot walking back up from the Deadmines portal cave down the ledge
             // again, over and over.
             if (m.Link->Kind == "drop" && farSide.GetPathType() != PATHFIND_NORMAL)
@@ -766,7 +766,7 @@ namespace
                 // The walk to the near mouth: on the bot's own mesh island.
                 PathGenerator toMouth(bot);
                 toMouth.CalculatePath(m.Nx, m.Ny, m.Nz, false);
-                // Item 967: a corridor longer than PathGenerator's polygon cap comes back INCOMPLETE, cut to its first
+                // A corridor longer than PathGenerator's polygon cap comes back INCOMPLETE, cut to its first
                 // MAX_PATH_LENGTH polygons (the ramp beside the Stormwind flight master's stair: the street's way round to
                 // the stair foot's mouth is 69 points and more). Its end is the first stretch of that walk: the approach
                 // walks there when it is nearer the mouth than the bot, and the next call plans from it.
@@ -821,7 +821,7 @@ namespace
 
 namespace
 {
-    // Item 1070: the teleport triggers (an AreaTrigger.db2 entry with an areatrigger_teleport row) whose shape holds a point,
+    // The teleport triggers (an AreaTrigger.db2 entry with an areatrigger_teleport row) whose shape holds a point,
     // by Player::IsInAreaTrigger's test (BotMgr::FindAreaTriggersAt), at the body (TRIGGER_BODY_YD up).
     constexpr float TRIGGER_BODY_YD = 1.0f;
     constexpr float TRIGGER_SAMPLE_YD = 1.0f;       // the leg's samples, about this apart (2D)
@@ -851,7 +851,7 @@ namespace
         return false;
     }
 
-    /// Item 1070: a walking leg kept out of every teleport trigger it would cross, unless the trigger holds the steer's
+    /// A walking leg kept out of every teleport trigger it would cross, unless the trigger holds the steer's
     /// target (the route step or travel edge is that trigger: the hop walks to its centre) or the bot itself. Each sample
     /// of the leg inside such a shape is set aside, perpendicular to the leg, to the nearest side clear of every such
     /// shape (TRIGGER_CLEAR_YD outside it), on the ground there. True when the leg crossed a trigger; \a path is then the
@@ -929,7 +929,7 @@ namespace
 
 namespace
 {
-    // Item 931: the air leg of a flying bot. PathGenerator has no polygon under a bot in the air (NOPATH) and grants a
+    // The air leg of a flying bot. PathGenerator has no polygon under a bot in the air (NOPATH) and grants a
     // player only its unchecked two-point line near the ground, so a flying bot steers on a spline of its own: the
     // direct line to the leg end when it is clear, else BotTravelMgr::PlanFlightLine's climb/cruise/descend.
     constexpr float AIR_SAMPLE_YD = 5.0f;           // the clearance samples along a leg, about this apart (3D)
@@ -939,9 +939,9 @@ namespace
     constexpr float AIR_LAND_YD = 2.0f;             // a leg end this close above the ground/water is a landing
     constexpr float AIR_FLARE_YD = 8.0f;            // the leg's last stretch (2D) runs level at the target's height
     constexpr float AIR_START_YD = 3.0f;            // a cruise leg's samples this close (3D) to the bot are not judged
-    constexpr float NEAR_LAND_DZ_YD = 8.0f;          // item 1010: a landing point this far above or under the target is another level
+    constexpr float NEAR_LAND_DZ_YD = 8.0f;          // a landing point this far above or under the target is another level
     constexpr float NEAR_LAND_GAP_YD = 5.0f;         // an INCOMPLETE walk's end this close (2D) to the target, on its floor, is a walk to it (the moveto arrival)
-    constexpr uint32 NEAR_LAND_PATH_CALLS = 24;     // item 1010: PathGenerator calls per landing-near search
+    constexpr uint32 NEAR_LAND_PATH_CALLS = 24;     // PathGenerator calls per landing-near search
     constexpr float AIR_LOS_LIFT_YD = 1.0f;         // line of sight from the body (the moveto sampler's lift)
 
     struct NearLanding
@@ -1050,7 +1050,7 @@ namespace
 
 namespace
 {
-    // Item 1164: a bot standing on a floor the navmesh has no polygon on (the indoor floor of Lion's Rest's hall in
+    // A bot standing on a floor the navmesh has no polygon on (the indoor floor of Lion's Rest's hall in
     // Stormwind, wmo group 27400 at z 115.5, whose nearest polygon is the hall floor 17.5 yd below) gets no walk: every
     // navmesh path starts at that polygon under the floor (FARFROMPOLY_START) and the walk validator refuses it
     // below_ground, the flight leg refuses a start inside a building, and no mount is allowed indoors. A player there walks
@@ -1077,13 +1077,13 @@ namespace
     constexpr float FLOOR_EXIT_GAIN_YD = 2.0f;
     constexpr float FLOOR_EXIT_ISLAND_YD = 20.0f;
     constexpr int FLOOR_EXIT_ISLAND_POLYS = 6;
-    constexpr float FLOOR_EXIT_CLOSED_YD = 80.0f;    // item 1166: the closed-island search's reach (FloorExitMesh)
+    constexpr float FLOOR_EXIT_CLOSED_YD = 80.0f;    // the closed-island search's reach (FloorExitMesh)
     constexpr int FLOOR_EXIT_CLOSED_POLYS = 256;
     constexpr float FLOOR_EXIT_LAND_PAST_YD = 0.5f;  // the landing is taken this far past the ledge (clear of its edge)
     constexpr float FLOOR_EXIT_NO_POLY_YD = 1000.0f; // the polygon distance of a point with none in the search box
     constexpr uint32 FLOOR_EXIT_RETRY_MS = 10000;    // a refused plan is not searched again sooner at the same spot
     constexpr float FLOOR_EXIT_RETRY_YD = 2.0f;
-    // Item 1281: a bot on the bare terrain (the ADT grid) under a model floor on the navmesh no more than this far above
+    // A bot on the bare terrain (the ADT grid) under a model floor on the navmesh no more than this far above
     // it stands inside the model (Shadowfang Keep: the terrain at (-146.6, 2177.85, 98.0) under the keep's floor at
     // 100.65): it rises onto that floor.
     constexpr float FLOOR_EXIT_RISE_YD = 3.0f;
@@ -1130,7 +1130,7 @@ namespace
         dtPolyRef ref = 0;
         if (!dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &ref, closest)) || !ref)
             return FloorMesh::None;
-        // Item 1166: Detour admits a polygon by its bounds; its closest point can lie further below than `vert` (the
+        // Detour admits a polygon by its bounds; its closest point can lie further below than `vert` (the
         // polygon 4.7 yd under the bot on a slab of the Okril'lon camp, Blasted Lands): that polygon is another floor's.
         if (std::fabs(closest[1] - z) > vert)
             return FloorMesh::None;
@@ -1144,7 +1144,7 @@ namespace
             goesOn = cost[i] >= FLOOR_EXIT_ISLAND_YD * 0.5f;
         if (!goesOn)
             return FloorMesh::Island;
-        // Item 1166: a closed piece of navmesh: every polygon it links to lies within FLOOR_EXIT_CLOSED_YD / 2 of walk though
+        // A closed piece of navmesh: every polygon it links to lies within FLOOR_EXIT_CLOSED_YD / 2 of walk though
         // the search may go out to FLOOR_EXIT_CLOSED_YD (the 17 polygons of the stair landing at (2754.6, -2486.9, 88.9) by
         // the Plaguewood building in Eastern Plaguelands, cut from the floor it runs on to: every path from it ends on it).
         std::vector<dtPolyRef> wide(FLOOR_EXIT_CLOSED_POLYS);
@@ -1180,11 +1180,11 @@ namespace
         return mesh != FloorMesh::Usable;
     }
 
-    // Item 1281: destNormal - the navmesh path from the bot to (x, y, z) was PATHFIND_NORMAL (the bot's own floor reaches the
+    // DestNormal - the navmesh path from the bot to (x, y, z) was PATHFIND_NORMAL (the bot's own floor reaches the
     // destination; only the walk validator refused its line). A drop is then taken only when the path from its landing to
     // (x, y, z) is NORMAL too: the drop off the z 99.9 floor of Shadowfang Keep at (-146.6, 2177.85) toward the guide
     // point (-158.66, 2176.63, 102.19) lands on the z 91.9 floor below, whose every path toward the next point is
-    // INCOMPLETE. Off a floor the navmesh has no polygon on (item 1164's Lion's Rest hall: FARFROMPOLY_START) every
+    // INCOMPLETE. Off a floor the navmesh has no polygon on every
     // landing is judged as before.
     bool PlanFloorExit(Player* bot, dtNavMeshQuery const* query, bool onIsland, float x, float y, float z, bool destNormal, FloorExitPlan& plan,
         float& botPolyDist, std::string& tries)
@@ -1193,7 +1193,7 @@ namespace
         PhaseShift const& ps = bot->GetPhaseShift();
         float const bx = bot->GetPositionX(), by = bot->GetPositionY(), bz = bot->GetPositionZ();
         botPolyDist = FloorExitPolyDist(query, bx, by, bz);
-        // Item 1281: buried under a model floor - the bot stands on the terrain grid with a model surface on the navmesh
+        // Buried under a model floor - the bot stands on the terrain grid with a model surface on the navmesh
         // within FLOOR_EXIT_RISE_YD over it (no walk leaves it: the floor's lip is at head height on every bearing).
         {
             float const grid = map->GetGridHeight(ps, bx, by);
@@ -1371,7 +1371,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     if (issue)
         *issue = Issue();
 
-    // Item 1011: IsInFlight is the taxi ride (UNIT_STATE_IN_FLIGHT, set only by FlightPathMovementGenerator), not the
+    // IsInFlight is the taxi ride (UNIT_STATE_IN_FLIGHT, set only by FlightPathMovementGenerator), not the
     // bot's own flying mount (IsFlying, MOVEMENTFLAG_FLYING), which steers as usual. The taxi moves the bot: nothing
     // is issued and no steer state is touched, so the first call after landing plans fresh from where the bot stands.
     if (bot->IsInFlight())
@@ -1392,7 +1392,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             InFlightHeld.erase(bot->GetGUID());
     }
 
-    // Item 1310: a spell-driven flight (a knockback's arc, a vehicle's seat or exit move: an EFFECT_MOTION_TYPE generator
+    // A spell-driven flight (a knockback's arc, a vehicle's seat or exit move: an EFFECT_MOTION_TYPE generator
     // at MOTION_PRIORITY_HIGHEST) moves the bot as the client would; nothing is issued under it. A leg issued mid-air is
     // queued behind the flight and runs when it ends: the Ultrasafe Personnel Launcher's 77393 arc passed 27 yd over the
     // slope, the hover fall to (-5466, -646) was queued, and the bot fell back 360 yd to the launcher after landing.
@@ -1401,7 +1401,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         && !top->HasFlag(MOVEMENTGENERATOR_FLAG_FINALIZED))
         return false;
 
-    // Item 931: a finished landing air leg clears FLYING before this call decides how to steer.
+    // A finished landing air leg clears FLYING before this call decides how to steer.
     NoteAirLanding(bot);
 
     ObjectGuid const guid = bot->GetGUID();
@@ -1415,7 +1415,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     bool const events = sBotEventLog->Enabled();
     MotionMaster* const motion = bot->GetMotionMaster();
 
-    // Item 837: judge a pending steer nav-link hop (NavLinkPendingHops), one outcome row, then forget it.
+    // Judge a pending steer nav-link hop (NavLinkPendingHops), one outcome row, then forget it.
     {
         NavLinkPending done;
         char const* result = nullptr;
@@ -1445,7 +1445,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     // The same target: within sameTargetYd horizontally and on the same floor (BotTravelMgr::SameTarget) - the same x, y
     // re-aimed to another floor's z is a new target, planned afresh.
     bool const sameTarget = st.Has && BotTravelMgr::SameTarget(st.DstX, st.DstY, st.DstZ, x, y, z, sameTargetYd);
-    // Item 931: an air leg is a launched spline (EFFECT_MOTION_TYPE), held to the same-target rule as a point movement.
+    // An air leg is a launched spline (EFFECT_MOTION_TYPE), held to the same-target rule as a point movement.
     bool const airRunning = st.AirLeg && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == EFFECT_MOTION_TYPE
         && !bot->movespline->Finalized();
 
@@ -1487,7 +1487,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         st.DstShortcut = "transport_deck";
         ++st.Legs;
         {
-            // Item 1160: the straight move ends before a closed door it would cross.
+            // The straight move ends before a closed door it would cross.
             float cx = x, cy = y, cz = z;
             if (BotDoorRows::CutBotPoint(bot, cx, cy, cz, "transport_deck") != 2)
                 motion->MovePoint(0, cx, cy, cz, false);
@@ -1533,19 +1533,19 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
         // A direct walk is never re-issued while it runs (the MoveToArriving rule); a horizon leg
         // hands over to the next one when it ended or the bot is within LEG_REPLAN_YD of its point.
-        // Item 1236: a point walk held by a cast (the PointMovementGenerator waits, its spline Finalized) is not re-issued:
+        // A point walk held by a cast (the PointMovementGenerator waits, its spline Finalized) is not re-issued:
         // the generator relaunches the walk on its first update after the hold, and a MovePoint every update restarts it.
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && bot->movespline->Finalized()
             && (bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting()))
             return false;
-        // Item 1236: a bot standing within 0.5 yd of the target it was already steering to has arrived; with no walk running,
+        // A bot standing within 0.5 yd of the target it was already steering to has arrived; with no walk running,
         // a leg of no length is not planned again every update (follow_stop_anchor re-issued one per tick at the anchor's spot).
         if (!pointRunning && !airRunning && bot->GetExactDist2d(x, y) <= 0.5f && std::fabs(bot->GetPositionZ() - z) <= 3.0f)
             return false;
         bool const shortLegDue = !st.LegIsFar && (st.LegPathType & PATHFIND_SHORT) && getMSTimeDiff(st.LegIssuedMs, now) >= SHORT_LEG_REPLAN_MS;
         if ((pointRunning || airRunning) && !shortLegDue && (!st.LegIsFar || bot->GetExactDist2d(st.LegX, st.LegY) > LEG_REPLAN_YD))
             return false;
-        // Item 1152: a watched leg that has ended with the bot still where it was launched never ran (the core refused its
+        // A watched leg that has ended with the bot still where it was launched never ran (the core refused its
         // spline, or the walk did not start); re-planned at once it is launched again every tick, without end. The next
         // leg is the navmesh walk (MovePoint); when that one did not run either, the target is blocked for
         // BLOCKED_RETRY_MS (one Travel.steer.blocked per BLOCKED_EMIT_MS). The leg is judged only once its generator is gone:
@@ -1584,7 +1584,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     }
     else
     {
-        // Item 1285: a target that moved a few yards (a follower's anchor walking in its mouth) keeps the wider search's
+        // A target that moved a few yards (a follower's anchor walking in its mouth) keeps the wider search's
         // way: re-searched every tick, its 8192-node search ran once per update for each follower.
         SteerState const old = st;
         st = SteerState();
@@ -1612,7 +1612,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     float const bz = bot->GetPositionZ();
     float const d2 = std::hypot(x - bx, y - by);
 
-    // Item 931: a flying bot (no transport, no vehicle) steers on an air leg, before any PathGenerator call: PathGenerator
+    // A flying bot (no transport, no vehicle) steers on an air leg, before any PathGenerator call: PathGenerator
     // answers NOPATH for a player with no polygon under it, and near the ground its two-point line is not checked
     // against the terrain. The leg ends at the target, or STEER_HORIZON_YD (2D) along the line to it, kept
     // AIR_CLEARANCE_YD above the surface there. The direct line is flown when it is clear (AirRefusal), else
@@ -1642,7 +1642,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         auto const tryAir = [&](float lx, float ly, float& lz, bool gt, bool farLeg, std::string& triesOut, float& clearOut,
             Movement::PointsArray& outPath) -> char const*
         {
-            // Item 1059: no air leg lands inside a building or on top of one (a roof over a room, a doorway's arch).
+            // No air leg lands inside a building or on top of one (a roof over a room, a doorway's arch).
             if (gt && IndoorColumn(map, ps, lx, ly, lz))
             {
                 triesOut += "air:indoors";
@@ -1701,7 +1701,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         Movement::PointsArray path;
         char const* legCause = tryAir(ex, ey, ez, groundTarget, far, tries, minClear, path);
 
-        // Item 1010: a ground target under a model (a roof, a porch, a canopy) is refused on its last stretch both ways.
+        // A ground target under a model (a roof, a porch, a canopy) is refused on its last stretch both ways.
         // Land in the open near it and walk in: rings of candidates, the bot's side first, each open from above at the
         // target's level, with a NORMAL walk to the target (or an INCOMPLETE one ending within NEAR_LAND_GAP_YD of it),
         // then flown the same two ways.
@@ -1758,7 +1758,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 }
                 if (IndoorColumn(map, ps, cx, cy, cz))
                 {
-                    ++refused["indoors"];  // item 1059: a building's roof or ledge over a room
+                    ++refused["indoors"];  // a building's roof or ledge over a room
                     continue;
                 }
                 if (!NearestPoly(NavQuery(map, ps, cx, cy), cx, cy, cz, { 2.0f }, 3.0f).Found)
@@ -1784,7 +1784,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     ++refused[Trinity::StringFormat("path{:x}", uint32(type))];
                     continue;
                 }
-                // Item 1105: an INCOMPLETE walk reaches the target the way the moveto arrives (BotTravelMgr::InReach): its end
+                // An INCOMPLETE walk reaches the target the way the moveto arrives (BotTravelMgr::InReach): its end
                 // within NEAR_LAND_GAP_YD in 2D and on the target's floor (PointOnTargetFloor), never 3D alone.
                 G3D::Vector3 const walkEnd = walk.GetPath().empty() ? G3D::Vector3(cx, cy, cz) : walk.GetPath().back();
                 bool const reaches = incomplete
@@ -1853,9 +1853,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), 0.5f);
         float const pathLen = PathLength(path);
         uint32 const points = uint32(path.size());
-        // Item 1160: the air leg ends before a closed door it would cross.
+        // The air leg ends before a closed door it would cross.
         Movement::PointsArray airPath = path;
-        // Item 1152: and keeps no segment the core's spline check refuses.
+        // And keeps no segment the core's spline check refuses.
         if (BotDoorRows::CutBotMove(bot, airPath, "air_leg") != 2)
         {
             DropShortSegments(airPath);
@@ -1951,7 +1951,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             probe.CalculatePath(x, y, z, false);
             offMesh = (probe.GetPathType() & PATHFIND_FARFROMPOLY_START) != 0;
         }
-        // Item 1166: feet on a surface the bot cannot stand on (the underside of a floor slab, the inside of a model: the
+        // Feet on a surface the bot cannot stand on (the underside of a floor slab, the inside of a model: the
         // revive point at (-11058.65, -3488.50, 69.81) under a slab of the Okril'lon camp, Blasted Lands, 4.86 yd over the
         // navmesh) with the navmesh's floor under it and none at its own height. The probe above starts over the slab and
         // reads its top as the ground, and every path starts on the polygon below, whose first segment the walk validator
@@ -1969,9 +1969,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     unstood = floor;
             }
         }
-        // Item 1304: under a standable, meshed surface within FALL_LIFT_REACH_YD (a bridge deck the spline's line sagged
+        // Under a standable, meshed surface within FALL_LIFT_REACH_YD (a bridge deck the spline's line sagged
         // under): the bot is put on it instead of falling through it. A dismount or flight hover has no such surface over
-        // it, and item 1166's unstood case (its navmesh floor below) is not asked.
+        // it, and the unstood case (its navmesh floor below) is not asked.
         if (hover || offMesh)
         {
             float const top = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz + FALL_LIFT_REACH_YD, true, FALL_LIFT_REACH_YD);
@@ -2043,7 +2043,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         }
     }
 
-    // Item 705: a target past a navmesh seam an authored link crosses (PlanNavLink): asked before the walked candidates
+    // A target past a navmesh seam an authored link crosses (PlanNavLink): asked before the walked candidates
     // (the mesh's own path makes no progress) and again when every candidate was refused.
     auto crossNavLink = [&](bool stalled, std::string const& triesSoFar) -> bool
     {
@@ -2053,7 +2053,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         std::string refused;
         if (!PlanNavLink(bot, x, y, z, now, plan, refused, stalled))
         {
-            // Item 967: a link was in reach and every mouth was refused - the reasons, so a link that never crosses says why.
+            // A link was in reach and every mouth was refused - the reasons, so a link that never crosses says why.
             if (events && !refused.empty())
                 BotEvent("Travel", "steer", "nav_link_refused").Bot(bot).Str("caller", caller).Bool("stalled", stalled)
                     .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Str("refused", refused).Emit();
@@ -2092,15 +2092,15 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         st.LegIssuedMs = now;
         st.LegWatch = false;
         ++st.Legs;
-        // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk. Item 1069: a drop
+        // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk. a drop
         // hop is its two-segment spline (over the edge, then down), a point movement like the walk's surface legs.
-        // Item 1160: a hop (no PathGenerator) ends before a closed door it would cross.
+        // A hop (no PathGenerator) ends before a closed door it would cross.
         if (plan.Hop && plan.DropPath.size() >= 3)
         {
             Movement::PointsArray dropPath = plan.DropPath;
             if (BotDoorRows::CutBotMove(bot, dropPath, "nav_link_drop") != 2)
             {
-                // Item 1152: no segment the core's spline check refuses.
+                // No segment the core's spline check refuses.
                 DropShortSegments(dropPath);
                 motion->LaunchMoveSpline([dropPath](Movement::MoveSplineInit& init)
                 {
@@ -2163,8 +2163,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     size_t points = 0;
     float pathLen = 0.0f;
     bool accepted = false;
-    float endToDst = -1.0f;     // item 967: 2D from the issued leg's path end to the target (an event field)
-    char const* farPlan = "";   // item 967: a far leg's plan, `path` (the navmesh path's prefix), `capped_path` (its
+    float endToDst = -1.0f;     // 2D from the issued leg's path end to the target (an event field)
+    char const* farPlan = "";   // a far leg's plan, `path` (the navmesh path's prefix), `capped_path` (its
                                 // polygon-capped prefix that ends no nearer, CappedWayReaches) or `bearing`
     bool awayLeg = false;       // the leg is a `capped_path` one (Issue::AwayLeg)
     auto pathEndGap = [x, y](Movement::PointsArray const& pts)
@@ -2172,7 +2172,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         return pts.empty() ? -1.0f : std::hypot(x - pts.back().x, y - pts.back().y);
     };
     std::string tries;
-    WalkTally walk;             // item 914: the walk validator's verdicts on this call's candidates
+    WalkTally walk;             // the walk validator's verdicts on this call's candidates
     {
         std::lock_guard<std::mutex> lock(StateLock);
         auto const it = WalkEscapeRuns.find(guid);
@@ -2180,10 +2180,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             && it->second.MapId == bot->GetMapId() && bot->GetExactDist(it->second.X, it->second.Y, it->second.Z) <= WALK_ESCAPE_SPOT_YD;
     }
     std::string walkTries;      // its refusals, appended to tries
-    Movement::PointsArray legPath;  // item 1059: the accepted candidate's points, launched along the surface
-    PendingDoorCut legRow;          // item 1200: that candidate's door-cut row (a path closed door cut), written when the leg is launched; a probe otherwise
+    Movement::PointsArray legPath;  // the accepted candidate's points, launched along the surface
+    PendingDoorCut legRow;          // that candidate's door-cut row (a path closed door cut), written when the leg is launched; a probe otherwise
     static char const* const turnLabels[] = { "turn0", "turn30", "turn-30", "turn60", "turn-60" };
-    // Item 1105: a leg that ends where the bot already stands - its walk's last point within NEAR_LAND_GAP_YD (the moveto
+    // A leg that ends where the bot already stands - its walk's last point within NEAR_LAND_GAP_YD (the moveto
     // arrival) of the bot in 2D and on the bot's floor (BotTravelMgr::PointOnTargetFloor) - while the bot has not arrived
     // (BotTravelMgr::InReach of the target, the same tolerance). Such a leg ends at once and is issued again on the next
     // tick (the floor probe's hill over Jangolode Mine, re-issued 14,043 times): it is refused, and the next candidate or
@@ -2196,7 +2196,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             && BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), end.z, bx, by, bz);
     };
 
-    // Item 1105: the wider search's way (WideWay) to a target the production query's corridor search does not reach, walked up
+    // The wider search's way (WideWay) to a target the production query's corridor search does not reach, walked up
     // to STEER_HORIZON_YD of path length as a leg that leads away from the target on purpose (Issue::AwayLeg: the way into a
     // mine winds out to its mouth first). Once walked, the target keeps it (st.WideActive) until a direct path reaches it.
     auto tryWide = [&](PathGenerator const& path)
@@ -2235,7 +2235,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 tries += Trinity::StringFormat("{}wide:{}:searched={}{}", tries.empty() ? "" : " ", refusal, st.WideSearched, searched ? "" : ":kept");
             return;
         }
-        // Item 1311: the accepted way's search size, for the cost of the search per call (`:kept` when no search ran).
+        // The accepted way's search size, for the cost of the search per call (`:kept` when no search ran).
         if (events)
             tries += Trinity::StringFormat("{}wide:ok:searched={}{}", tries.empty() ? "" : " ", st.WideSearched, searched ? "" : ":kept");
         accepted = true;
@@ -2255,7 +2255,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         endToDst = pathEndGap(prefix);
     };
 
-    // Item 1281: the navmesh path type from the bot to (x, y, z), for the floor exit's drop test (PlanFloorExit).
+    // The navmesh path type from the bot to (x, y, z), for the floor exit's drop test (PlanFloorExit).
     uint32 directType = 0;
     if (d2 <= STEER_HORIZON_YD)
     {
@@ -2273,13 +2273,13 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->DirectType = uint32(path.GetPathType());
             issue->DirectGap = pathEndGap(path.GetPath());
         }
-        // Item 1105: on a target the wider search's way already leads to (st.WideActive), a direct path that does not reach
+        // On a target the wider search's way already leads to (st.WideActive), a direct path that does not reach
         // the target (not NORMAL) is the production query's partial answer again - the hill over the mine - and the way
         // goes on instead.
         bool const wideHeld = st.WideActive && path.GetPathType() != PATHFIND_NORMAL;
         if (wideHeld)
             tryWide(path);
-        // Item 1234: the corridor's straight path first, its snapped points lifted back onto the surface (LiftSnappedPathPoints).
+        // The corridor's straight path first, its snapped points lifted back onto the surface (LiftSnappedPathPoints).
         if (straightPath && !accepted && !wideHeld)
         {
             PathGenerator straight(bot);
@@ -2358,7 +2358,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 }
             };
             probe("floor", map->GetHeight(bot->GetPhaseShift(), x, y, bz + 5.0f, true, 100.0f));
-            // Item 914: floors stacked closer than 5 yd (a house's ground floor under its upper floor): the floor at
+            // Floors stacked closer than 5 yd (a house's ground floor under its upper floor): the floor at
             // the bot's own level, within a step-up and a half of it.
             if (BotWalkValidator::CurrentMode() != BotWalkValidator::Mode::Off)
                 probe("near", map->GetHeight(bot->GetPhaseShift(), x, y, bz + 1.5f, true, 100.0f));
@@ -2367,7 +2367,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 gz = map->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
             probe("ground", gz);
 
-            // Item 1105: the production query's corridor search ran out before it reached the target (an INCOMPLETE answer,
+            // The production query's corridor search ran out before it reached the target (an INCOMPLETE answer,
             // no shortcut line): the wider search's way (tryWide).
             if (!accepted && (path.GetPathType() & PATHFIND_INCOMPLETE) && !(path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
                 tryWide(path);
@@ -2378,7 +2378,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         far = true;
         float const botGap = BotGap(bot, x, y, z);  // the gain measure's bot side, for the path prefix and the bearings
 
-        // Item 967: the navmesh path to the target first. When it reaches the target, or its last point lies nearer it
+        // The navmesh path to the target first. When it reaches the target, or its last point lies nearer it
         // than the bot stands (EndGap3D against BotGap, 3D both sides), the leg walks its prefix up to STEER_HORIZON_YD
         // of path length: the bearing points below take their z from the top of whatever lies there (a Stormwind
         // rooftop over the street), and two such legs whose partial paths end at two spots by the wall flip the bot
@@ -2395,13 +2395,13 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->DirectType = uint32(direct.GetPathType());
             issue->DirectGap = pathEndGap(direct.GetPath());
         }
-        // Item 1105: the wider search's way goes on past the horizon (its partial direct path leads back up the hill).
+        // The wider search's way goes on past the horizon (its partial direct path leads back up the hill).
         // A refused way is blocked: the partial path and the bearings lead back up the hill (the flip between them and the
         // way), and the caller's watchdog decides (a mounted bot's head hits the mine's mouth: walk:wide:head_hit).
         bool const wideHeld = st.WideActive && direct.GetPathType() != PATHFIND_NORMAL;
         if (wideHeld)
             tryWide(direct);
-        // Item 1285: in an instance, a far leg whose production path is INCOMPLETE (its 1024-node search ran out, or its
+        // In an instance, a far leg whose production path is INCOMPLETE (its 1024-node search ran out, or its
         // corridor was cut at MAX_PATH_LENGTH) walks the wider search's way when that reaches the target: the production
         // query's partial corridor ends at the explored polygon nearest the target, which in Den of Nalorakk is a ridge
         // above the snow (4443, -5166, 151) or a dead end (4364, -5147, 115), not the way round the south valley and the
@@ -2486,7 +2486,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 lz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), lx, ly, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
             if (!(lz > INVALID_HEIGHT))
                 lz = bz;
-            // Item 968: a leg point over water deeper than the bot is tall is the water's surface, where the navmesh
+            // A leg point over water deeper than the bot is tall is the water's surface, where the navmesh
             // has its polygon (the mmaps generator keeps the liquid surface, not the bed under it). The bed's z lies
             // more than PathGenerator's 7 yd from that polygon: it answers a swim shortcut (NOT_USING_PATH |
             // FARFROMPOLY_END, path_type 145) that Walkable refuses for a dry bot, so a bot on a shore whose every
@@ -2501,7 +2501,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
-            // Item 967: a bearing leg whose path ends no closer to the target than the bot stands (its last point,
+            // A bearing leg whose path ends no closer to the target than the bot stands (its last point,
             // EndGap3D against BotGap, 3D both sides) is no progress: the next call's bearing from that end leads back
             // (the flip between two partial paths' ends).
             float const gap = EndGap3D(path.GetPath(), x, y, z);
@@ -2532,10 +2532,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             break;
         }
 
-        // Item 1311: on any map, a far leg whose production path is INCOMPLETE and whose bearings are all refused walks the
+        // On any map, a far leg whose production path is INCOMPLETE and whose bearings are all refused walks the
         // wider search's way when that reaches the target. Inside the Wailing Caverns' outdoor cave under the Barrens
         // (-595.7, -2018.7, 60.9; area 6511) the production query's path is a straight tail and every bearing's z is the
-        // surface above the cave (z 93-96): the way out through the cave mouth was searched only in an instance (item 1285).
+        // surface above the cave (z 93-96): the way out through the cave mouth was searched only in an instance.
         // Asked after the bearings, so an open-world far walk whose path or bearing is accepted never pays for the search.
         if (!accepted && !wideHeld && !bot->GetMap()->IsDungeon() && (farType & PATHFIND_INCOMPLETE)
             && !(farType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH)))
@@ -2545,7 +2545,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     if (issue)
         issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
 
-    // Item 1105: whatever candidate was accepted, a leg that ends where the bot stands is never issued (hereLeg).
+    // Whatever candidate was accepted, a leg that ends where the bot stands is never issued (hereLeg).
     if (accepted && hereLeg(legPath, px, py, pz))
     {
         accepted = false;
@@ -2577,7 +2577,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     if (!accepted && crossNavLink(true, tries + walkTries))
         return true;
 
-    // Item 1164: off the navmesh with every candidate refused - the floor the bot stands on is walked to the navmesh
+    // Off the navmesh with every candidate refused - the floor the bot stands on is walked to the navmesh
     // (PlanFloorExit).
     dtNavMeshQuery const* floorQuery = nullptr;
     bool floorIsland = false;
@@ -2716,7 +2716,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     }
 
     st.BlockedUntilMs = 0;
-    // Item 1236: a far leg whose point is already within LEG_REPLAN_YD of the bot is not a hand-over leg: marked far it was
+    // A far leg whose point is already within LEG_REPLAN_YD of the bot is not a hand-over leg: marked far it was
     // replanned every update (the hand-over test is true at once); it runs as a direct leg and is replanned when it ends.
     st.LegIsFar = far && std::hypot(px - bx, py - by) > LEG_REPLAN_YD;
     st.LegX = px;
@@ -2741,7 +2741,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             ++st.Legs81Dry;
     }
 
-    // Item 1070: the leg is kept out of a teleport trigger it would cross by accident (AvoidTeleportTriggers): the Deadmines'
+    // The leg is kept out of a teleport trigger it would cross by accident (AvoidTeleportTriggers): the Deadmines'
     // exit trigger 119 lies 8 yd from where a bot enters the instance. A leg with no side clear stops before the shape.
     uint32 avoidedTrigger = 0, avoidMoved = 0;
     bool avoidStopped = false;
@@ -2777,12 +2777,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             return triggerBlocked("stopped");
     }
 
-    // Item 1059: the leg is launched on the accepted candidate's own points made to follow the standable surface
+    // The leg is launched on the accepted candidate's own points made to follow the standable surface
     // (BuildSurfacePath), judged again by the walk validator; a refused surface line, or no points, is the navmesh
     // walk as before (MovePoint).
     uint32 surfaceAdded = 0;
     char const* surfaceLeg = "point";
-    // Item 1152: the points the core's spline check would refuse (DropShortSegments) and the launched points' shortest
+    // The points the core's spline check would refuse (DropShortSegments) and the launched points' shortest
     // segment after that, for the leg row.
     uint32 segDropped = 0;
     float segMin = -1.0f;
@@ -2793,7 +2793,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // interrupt the cast.
         if (bot->HasUnitState(UNIT_STATE_NOT_MOVE) || bot->IsMovementPreventedByCasting())
             surfaceLeg = "point_held";
-        // Item 1152: the last spline leg to this target did not run: the navmesh walk instead.
+        // The last spline leg to this target did not run: the navmesh walk instead.
         else if (st.DeadLegs)
             surfaceLeg = "spline_dead";
         else if (legPath.size() >= 2)
@@ -2805,7 +2805,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             if (ok)
             {
                 surface.front() = G3D::Vector3(bx, by, bz);
-                // Item 1160: the surface line ends before a closed door it would cross.
+                // The surface line ends before a closed door it would cross.
                 if (BotDoorRows::CutBotMove(bot, surface, "surface") != 2)
                 {
                     segDropped = DropShortSegments(surface);
@@ -2815,7 +2815,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                         if (segMin < 0.0f || seg < segMin)
                             segMin = seg;
                     }
-                    // Item 1200: the generator launches the spline on the bot's next movement update, after this call returns:
+                    // The generator launches the spline on the bot's next movement update, after this call returns:
                     // the leg's door-cut row travels with the launch (MoveSplineInit::Launch writes it `launched` 1 through
                     // PendingDoorCut::NoteLaunch); a generator dropped before its launch writes it as a probe.
                     std::shared_ptr<PendingDoorCut> const launchRow = std::make_shared<PendingDoorCut>(std::move(legRow));
@@ -2833,7 +2833,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (!std::strcmp(surfaceLeg, "point") || !std::strcmp(surfaceLeg, "point_held") || !std::strcmp(surfaceLeg, "surface_refused")
             || !std::strcmp(surfaceLeg, "spline_dead"))
         {
-            // Item 1070: a leg set aside from a teleport trigger whose surface line was refused is blocked (the walk
+            // A leg set aside from a teleport trigger whose surface line was refused is blocked (the walk
             // validator refused the detour; MovePoint's own path would cross the trigger).
             if (avoidedTrigger && (!std::strcmp(surfaceLeg, "surface_refused") || !std::strcmp(surfaceLeg, "spline_dead")))
                 return triggerBlocked("detour_refused");
@@ -2842,7 +2842,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         }
     }
 
-    // Item 1070: a launched leg kept out of a teleport trigger (a blocked one is Travel.steer.blocked above).
+    // A launched leg kept out of a teleport trigger (a blocked one is Travel.steer.blocked above).
     if (avoidedTrigger && events)
         BotEvent("Travel", "steer", "trigger_avoid").Bot(bot).Str("caller", caller).UInt("trigger", avoidedTrigger)
             .Str("result", avoidStopped ? "stopped" : "detour").UInt("moved", avoidMoved).UInt("points", uint32(legPath.size()))
@@ -2959,7 +2959,7 @@ namespace
 
         probe.Checked = true;
         probe.Nearest = NearestPoly(query, x, y, z, { 3.0f, 10.0f, 25.0f, 50.0f }, 50.0f);
-        // Item 1301: the closest poly in 3D over the same boxes. The first box's hit is the nearest poly within 3 yd
+        // The closest poly in 3D over the same boxes. The first box's hit is the nearest poly within 3 yd
         // horizontally at any height: in the Den of Nalorakk pit (4218.8, -5567.5, 49.2) that is a floor 49 yd below,
         // while the floor the bot fell from lies 9-13 yd away.
         for (float r : { 3.0f, 10.0f, 25.0f, 50.0f })
@@ -2976,10 +2976,10 @@ namespace
         bool const groundAbove = probe.GroundZ > INVALID_HEIGHT && probe.GroundZ - z > UNDERWORLD_GROUND_ABOVE_YD;
         bool const offMesh = probe.NearPolyDist < 0.0f;
         probe.Under = noFloor && groundAbove && offMesh;
-        // Item 1086: stranded above the navmesh - off it, and the nearest poly well below. The ground is not read: a
+        // Stranded above the navmesh - off it, and the nearest poly well below. The ground is not read: a
         // model surface under the bot (which keeps the fall-first rule from dropping it) does not make it walkable.
         probe.Above = !probe.Under && !groundAbove && offMesh && probe.Nearest.Found && z - probe.Nearest.Z > UNDERWORLD_ABOVE_YD;
-        // Item 1301: below the navmesh - off it, standing on a floor (an unmeshed pit: Den of Nalorakk, the tank that fell
+        // Below the navmesh - off it, standing on a floor (an unmeshed pit: Den of Nalorakk, the tank that fell
         // from (4237.6, -5546.6, 59.4) to the floor at z 46.6 with the closest poly 12 yd above), the closest poly above.
         // Independent of `Above` (the travel trigger's recovery prefers it).
         probe.Below = !probe.Under && offMesh && !noFloor && probe.Closest.Found && probe.Closest.Z - z > UNDERWORLD_BELOW_YD;
@@ -3024,7 +3024,7 @@ BotSteer::UnderworldProbe BotSteer::ProbeUnderworldAt(uint32 mapId, float x, flo
 
 bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldProbe const& probe)
 {
-    // Item 1301: `below` only from the travel trigger, and there ahead of `above` (the closest floor, not one far under).
+    // `below` only from the travel trigger, and there ahead of `above` (the closest floor, not one far under).
     bool const below = !probe.Under && probe.Below && !std::strcmp(trigger, "travel");
     if (!(probe.Under || probe.Above || below) || bot->IsBeingTeleported())
         return false;
@@ -3035,13 +3035,13 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
     char const* method = nullptr;
     WorldLocation to;
 
-    // Item 1301: below the navmesh - the closest poly above (the floor the bot fell from)
+    // Below the navmesh - the closest poly above (the floor the bot fell from)
     if (below)
     {
         method = "nearest_poly";
         to.WorldRelocate(mapId, probe.Closest.X, probe.Closest.Y, probe.Closest.Z, bot->GetOrientation());
     }
-    // Item 1086: above the navmesh - the nearest poly below (the floor the bot is stranded over)
+    // Above the navmesh - the nearest poly below (the floor the bot is stranded over)
     else if (probe.Above && probe.Nearest.Found)
     {
         method = "nearest_poly";
@@ -3060,7 +3060,7 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
         }
     }
 
-    // Item 1219: in an instance the top-down ground at (x, y) is often the roof over the dungeon (the Den of
+    // In an instance the top-down ground at (x, y) is often the roof over the dungeon (the Den of
     // Nalorakk: a bot that fell at 4593.7,-5094.6,33.9 was put on the mountain top at z 210.7 while the nearest
     // floor polygon was 65 yd away at z 77.5). There the floor the bot fell from is the nearest navmesh polygon in
     // 3D (the probe's growing box, widened once when the 50 yd box found none); the ground is kept only when it is
@@ -3319,7 +3319,7 @@ bool BotSteer::IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, flo
 
 namespace
 {
-    // Item 1059: the deepest under-surface position of the bot's current window (before KeepOnSurface moved it, and
+    // The deepest under-surface position of the bot's current window (before KeepOnSurface moved it, and
     // where it was left), emitted at most every SURFACE_EMIT_MS as one Travel.surface.under row.
     struct SurfaceWindow
     {
@@ -3330,7 +3330,7 @@ namespace
         bool Headroom = false, OutCore = false, OutRaw = false, OutSurface = false, Mounted = false, Moving = false, Casting = false;
         uint32 AreaCore = 0, AreaRaw = 0, AreaSurface = 0;
         int32 GroupRaw = -1, GroupSurface = -1;
-        // Item 1065: every ground sample on a live spline, under a surface or not: the core's own cached reads.
+        // Every ground sample on a live spline, under a surface or not: the core's own cached reads.
         uint32 WalkSamples = 0, WalkOutCore = 0, WalkAreaOther = 0, WalkAreaCore = 0, WalkFlySpline = 0;  // fly_spline: the snap skips it
         float WalkMaxAbove = 0.0f;
         float OutX = 0.0f, OutY = 0.0f, OutZ = 0.0f, OutFloor = 0.0f;   // the last sample the core read outdoors
@@ -3374,7 +3374,7 @@ namespace
 
 namespace
 {
-    /// Item 1059: the standable surface a walking line's point (x, y, lineZ) is on: the first surface at or under
+    /// The standable surface a walking line's point (x, y, lineZ) is on: the first surface at or under
     /// lineZ + SURFACE_PATH_REACH_YD, when it is within reach of the line and has headroom (a stair tread over the line);
     /// a slab's underside over the line gives way to the surface under the line. NaN when none is within reach.
     float SurfacePathZ(Map* map, PhaseShift const& ps, float x, float y, float lineZ)
@@ -3465,9 +3465,8 @@ float BotSteer::GroundSnapZ(Map* map, PhaseShift const& ps, float x, float y, fl
 {
     BotPerf::Scope const perfScope(BotPerf::Id::GroundSnap);
     float const bottom = splineZ - SURFACE_PATH_REACH_YD;
-    // Item 1160: the reach is measured from the spline, never from the bot's own z. A search from currentZ + reach let
-    // each update step up to 1.5 yd over the last one, so the lift above the spline grew without a bound (Shadowfang
-    // Keep: 80.89 -> 82.04 over a 78.6 spline, 91.00 -> 93.26 -> 94.01 onto the overhead surfaces of the entrance hall).
+    // The reach is measured from the spline, never from the bot's own z. A search from currentZ + reach would
+    // step up to 1.5 yd per update, so the lift above the spline would grow without bound onto overhead surfaces.
     float const cap = splineZ + GROUND_SNAP_REACH_YD;
     // A bot already standing above the cap (the spline's line dives under the floor it walks, toward a lower corner)
     // stays on that floor while it is under its feet: the first standable surface at or under currentZ, down to the
@@ -3525,7 +3524,7 @@ void BotSteer::KeepOnSurface(Player* bot)
     PhaseShift const& ps = bot->GetPhaseShift();
     float const x = bot->GetPositionX(), y = bot->GetPositionY(), z = bot->GetPositionZ();
     SurfaceRead const read = ReadSurface(map, ps, x, y, z);
-    // Item 1065: a sample on a live spline counts toward Travel.surface.walk: the core's cached outdoors flag and area.
+    // A sample on a live spline counts toward Travel.surface.walk: the core's cached outdoors flag and area.
     if (sBotEventLog->Enabled() && !bot->movespline->Finalized())
     {
         uint32 const nowW = getMSTime();
@@ -3553,7 +3552,7 @@ void BotSteer::KeepOnSurface(Player* bot)
     }
     if (read.Depth < SURFACE_EPS_YD)
     {
-        // Item 1065: not under a surface: how high above the standable floor under it (a walking leg's line over the treads).
+        // Not under a surface: how high above the standable floor under it (a walking leg's line over the treads).
         if (!sBotEventLog->Enabled() || bot->movespline->Finalized() || read.FloorBelow <= INVALID_HEIGHT)
             return;
         float const above = z - read.FloorBelow;
@@ -3593,7 +3592,7 @@ void BotSteer::KeepOnSurface(Player* bot)
         areaRaw = raw.areaId;
         groupRaw = raw.wmoLocation ? raw.wmoLocation->GroupId : -1;
     }
-    // Item 1059: the position is not moved (a walking leg's points follow the surface: BuildSurfacePath); `snap` only
+    // The position is not moved (a walking leg's points follow the surface: BuildSurfacePath); `snap` only
     // says whether the surface over it is a standable one, for the report.
     if (!events)
         return;
@@ -3677,7 +3676,7 @@ std::size_t BotSteer::CountBotState(ObjectGuid guid, std::size_t& kept)
 bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)
 {
     UnderworldProbe const probe = ProbeUnderworld(bot);
-    // Item 1301: below the navmesh is recovered only from the travel trigger (the floor exit refused, the blocked runs at
+    // Below the navmesh is recovered only from the travel trigger (the floor exit refused, the blocked runs at
     // one spot), never at login: a bot that can walk out of a pit does.
     bool const below = probe.Below && !std::strcmp(trigger, "travel");
     if (!probe.Under && !probe.Above && !below)

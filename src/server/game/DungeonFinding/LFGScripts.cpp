@@ -93,7 +93,7 @@ void LFGPlayerScript::OnMapChanged(Player* player)
             return;
         }
 
-        // Roadmap item 1027: which instance of the run's map the member landed in, and whether the core
+        // Which instance of the run's map the member landed in, and whether the core
         // accepts it there (`Player::CheckInstanceValidity`: the instance's owning group is its group) -
         // a member in an instance its group does not own is homebound 60 s later.
         if (InstanceMap const* instance = map->ToInstanceMap())
@@ -214,7 +214,7 @@ void LFGGroupScript::OnRemoveMember(Group* group, ObjectGuid guid, RemoveMethod 
     if (isLFG && state != LFG_STATE_FINISHED_DUNGEON) // Need more players to finish the dungeon
         if (Player* leader = ObjectAccessor::FindConnectedPlayer(sLFGMgr->GetLeader(gguid)))
             // ... and only when the group really is in the dungeon: a member rolled out of a run whose
-            // *entry* was refused (roadmap item 92) would otherwise be offered to "continue" a dungeon
+            // *entry* was refused would otherwise be offered to "continue" a dungeon
             // nobody ever entered, which is the state the client then cannot leave.
             if (leader->GetMap()->IsDungeon())
                 leader->GetSession()->SendLfgOfferContinue(sLFGMgr->GetDungeon(gguid, false));

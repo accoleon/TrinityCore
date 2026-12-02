@@ -189,7 +189,7 @@ struct at_dracthyr_stasis_feedback : AreaTriggerAI
     }
 };
 
-// Item 519: the non-Evoker Dracthyr start (map 2785). Quest 84423 "Shaking the Dust Off" has an
+// The non-Evoker Dracthyr start (map 2785). Quest 84423 "Shaking the Dust Off" has an
 // ender (Emberthal 229075) but no starter, no objectives and no QUEST_START spell in the client data:
 // it is in the quest log from the first moment on retail, so the server gives it on login for
 // anyone in the start zone who has not had it yet (before 84424 "Forward, to Adventure!" is done).

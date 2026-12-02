@@ -713,9 +713,8 @@ void LFGQueue::CreateProposal(LfgProposal& proposal, GuidList const& check, LfgR
     // Between two candidates for the proposal's leadership the *real player* wins,
     // and only two of a kind still go to the coin toss. A party assembled to fill a
     // human's queue is led by that human even when a bot also declared the leader
-    // role (a fill's bots used to declare it, and the group's leader then came out
-    // of `urand` - live 2026-09-27: three runs, the human led one and a bot led two,
-    // and a bot-led instance is scaled to the bot, not to the player). The leader
+    // role (a bot declaring it would leave the leader to `urand`, and a bot-led
+    // instance is scaled to the bot, not to the player). The leader
     // role of an LFG group also drives who may re-queue and who `MakeNewGroup`
     // creates the group with, so this is the one place it can be decided.
     auto prefersCandidate = [](ObjectGuid candidate, ObjectGuid current) -> bool
@@ -759,7 +758,7 @@ void LFGQueue::CreateProposal(LfgProposal& proposal, GuidList const& check, LfgR
     // answered with `CMSG_LFG_PROPOSAL_RESPONSE`, and `GetActiveProposalIdForPlayer` only finds a
     // proposal the player is still *pending* on - so a fully auto-accepted proposal is invisible to
     // every answer path and dies as `Proposal N, state FAILED, UpdateType 9` at `cancelTime` without
-    // ever re-matching (the dead loop roadmap item 236 measured on a full group's re-queue). A
+    // ever re-matching (a full group's re-queue would loop). A
     // client's own behaviour is one member answering, so exactly one member is left pending here:
     // the proposal's leader, whose client is the one that asked for the run. A member that is pending
     // anyway (a candidate the finder is newly adding, one from another group) already is that one.

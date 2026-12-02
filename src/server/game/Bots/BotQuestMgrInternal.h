@@ -36,7 +36,7 @@ namespace BotQuestDetail
         return ev;
     }
 
-    /// Item 835: a Guide.interact.<type> event: the thing interacted with, the quest it served and what came of it.
+    /// A Guide.interact.<type> event: the thing interacted with, the quest it served and what came of it.
     template <class S>
     BotEvent InteractEv(char const* type, Player const* bot, S const& state, uint32 entry, ObjectGuid guid, uint32 questId, char const* result)
     {
@@ -75,7 +75,7 @@ namespace BotQuestDetail
     constexpr float BOT_NPC_SEARCH_RANGE = 400.0f;
     constexpr float BOT_CREATURE_SEARCH_RANGE = 120.0f;
 
-    /// Item 1176: how far around the bot an `|invehicle` leg looks for a spellclick vehicle to board (the Havenshire
+    /// How far around the bot an `|invehicle` leg looks for a spellclick vehicle to board (the Havenshire
     /// stable's horses stand within 70 yd of each other; the pick weighs them by the hostile elites near them).
     constexpr float BOT_VEHICLE_PICK_RANGE = 50.0f;
 
@@ -90,7 +90,7 @@ namespace BotQuestDetail
     uint32 StepTargetMap(BotGuideRoute const* route, uint32 step);
 
     // The *walk* half of a step whose action walks to a target and then interacts
-    // with it (roadmap item 110, `Bot.Questing.TravelTimeout`). The step's own
+    // with it. The step's own
     // budget above bounds the interaction; this bounds the walk, so a distant but
     // reachable target is not recorded as an uncreditable objective. A walker
     // covers ~7 yd/s, so 240 s is ~1 600 yd of *path* - the walk that made this
@@ -99,7 +99,7 @@ namespace BotQuestDetail
     // in the same league. A mounted bot covers more.
     constexpr uint32 TRAVEL_STEP_TIMEOUT_MS = 240000;
 
-    // --- Target-level guard (roadmap item 101) ----------------------------
+    // --- Target-level guard ----------------------------
     // How many levels above the bot a step's *target creatures* may resolve to
     // and still be fought. The level compared is the one the core computes for
     // this bot (`Creature::GetLevelForTarget`: the target's content band, per the
@@ -116,7 +116,7 @@ namespace BotQuestDetail
     uint32 ConfigSecondsToMs(char const* option, uint32 defaultSeconds);
 
     /// A `creature` row's spawn point: what the engagement gate scores a candidate
-    /// against (roadmap item 107, route 1).
+    /// against.
     struct BotCreatureSpawnPoint
     {
         uint32 Map;
@@ -130,7 +130,7 @@ namespace BotQuestDetail
     char const* ActionName(BotGuideAction action);
     uint32 GetItemOnUseSpell(Item* item);
     Item* FindUsableQuestItem(Player* bot, uint32 preferredItemId = 0);
-    // Item 1168: the most of a step's interaction clock the target layer's fights and rests may leave uncharged.
+    // The most of a step's interaction clock the target layer's fights and rests may leave uncharged.
     constexpr uint32 LAYER_HOLD_UNCHARGED_MAX_MS = 10 * MINUTE * IN_MILLISECONDS;
     bool SpellReagentsMissing(Player* bot, Item* castItem, SpellInfo const* spellInfo);
     bool IsQuestItemForQuest(Item* item, uint32 onUseSpell, Quest const* quest, uint32 guideItemId);
@@ -154,7 +154,7 @@ namespace BotQuestDetail
     /// step was never executable, which `objective_no_credit` (the objective's
     /// credit did not arrive) would misreport as an objective failure.
     char const* const PROBLEM_OBJECTIVE_STEP_UNACTIONABLE = "objective_step_unactionable";
-    /// The log is full and every quest on it is one this route still needs (roadmap item 125):
+    /// The log is full and every quest on it is one this route still needs:
     /// the accept was refused by the handler's *last* gate - `Player::CanAddQuest` ->
     /// `SatisfyQuestLog` - after the giver was reached and `CanTakeQuest` passed, and the sweep
     /// that abandons what the route has given up on (`FreeQuestLogSlot`) found nothing it may
@@ -212,9 +212,9 @@ namespace BotQuestDetail
     /// GetKillCreditCreatures). No kill, no loot and no grid search can move such an objective, so
     /// the only thing left is what the client's own interaction does with it - a scripted
     /// gameobject, a priced gossip option, or the quest's own item.
-    /// Item 705: the creature entries a `smart_scripts` row credits by SMART_ACTION_CALL_KILLEDMONSTER (33) - the
+    /// The creature entries a `smart_scripts` row credits by SMART_ACTION_CALL_KILLEDMONSTER (33) - the
     /// spellhit credit of a scripted quest (Bloodfang Stalker 35229 hit by Throw Torch 67063 credits 35582 for 14212).
-    /// Item 948: each credited entry keeps the scripts that credit it (source_type, entryorguid).
+    /// Each credited entry keeps the scripts that credit it (source_type, entryorguid).
     /// Read once from the world DB (the scripts do not change while the server runs).
     using SaiCreditSource = std::pair<int32, int32>;
     std::unordered_map<uint32, std::vector<SaiCreditSource>> const& GetSaiCreditIndex();
@@ -230,7 +230,7 @@ namespace BotQuestDetail
     /// (the credit comes from script code). A bare click (a ride's dummy effect, no script) credits nothing.
     bool SpellClickCanCreditEntry(uint32 clickNpc, uint32 creditEntry);
 
-    /// Item 948: "a, b, c, d, e +N more" - at most 5 of \a items.
+    /// "a, b, c, d, e +N more" - at most 5 of \a items.
     template <typename T, typename F>
     std::string JoinCapped(std::vector<T> const& items, F&& format)
     {

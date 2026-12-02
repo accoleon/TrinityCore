@@ -45,7 +45,7 @@ namespace MMAP
     // dummy struct to hold map's mmap data
     struct MMapData
     {
-        // guards meshData, navMeshQueries and the tile sets/navmeshes inside (item 566: instances of one
+        // guards meshData, navMeshQueries and the tile sets/navmeshes inside (instances of one
         // dungeon share one MMapData and are updated from different MapUpdater threads)
         std::mutex mutex;
 
@@ -297,7 +297,7 @@ namespace MMAP
         dtMeshHeader* header = static_cast<dtMeshHeader*>(data.get());
         dtTileRef tileRef = 0;
 
-        // Item 1324: the hook edits the tile's poly flags before Detour links it, the same layout dtNavMesh::addTile reads.
+        // The hook edits the tile's poly flags before Detour links it, the same layout dtNavMesh::addTile reads.
         if (preAdd && header->magic == DT_NAVMESH_MAGIC && header->version == DT_NAVMESH_VERSION)
         {
             int const headerSize = dtAlign4(sizeof(dtMeshHeader));

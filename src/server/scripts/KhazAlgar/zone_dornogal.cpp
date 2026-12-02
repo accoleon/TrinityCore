@@ -59,7 +59,7 @@ public:
 };
 
 // The Vault of Memory sub-chain of the War Within campaign: 83271 "There's Always Another Secret" ->
-// 83286 "What's Hidden Beneath Dornogal" -> 83315 "Preparing for the Unknown" (roadmap item 761).
+// 83286 "What's Hidden Beneath Dornogal" -> 83315 "Preparing for the Unknown".
 namespace VaultOfMemory
 {
     namespace Quests
@@ -205,7 +205,7 @@ struct go_central_archives_console : public GameObjectAI
     }
 };
 
-// The War Within intro skip's arrival in Dornogal and the Isle of Dorn beach chain's Dornogal half, roadmap item 1302:
+// The War Within intro skip's arrival in Dornogal and the Isle of Dorn beach chain's Dornogal half:
 // 83543 "Adventuring in Khaz Algar" (the Scouting Map), 78534 "To Dornogal", 78535 "They Come from Below",
 // 78536 "Impossible Odds".
 namespace DornogalArrival
@@ -360,12 +360,12 @@ void AddSC_zone_dornogal()
     // Conversation
     RegisterConversationAI(conversation_dawn_accept_the_expedition_awaits);
 
-    // Vault of Memory (roadmap item 761)
+    // Vault of Memory
     RegisterCreatureAI(npc_dagran_thaurissan_ii_archive);
     RegisterGameObjectAI(go_dornogal_deactivated_waygate);
     RegisterGameObjectAI(go_central_archives_console);
 
-    // The War Within intro skip's Dornogal arrival and the beach chain's Dornogal half (roadmap item 1302)
+    // The War Within intro skip's Dornogal arrival and the beach chain's Dornogal half
     RegisterCreatureAI(npc_dornogal_scouting_map);
     RegisterCreatureAI(npc_baelgrim_dornogal_wall);
     RegisterCreatureAI(npc_lokren_they_come_from_below);

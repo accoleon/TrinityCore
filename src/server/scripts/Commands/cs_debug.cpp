@@ -875,7 +875,7 @@ public:
         return true;
     }
 
-    // Item 961: the loaded creatures of up to two entries within <radius> yd of (x, y) on a continent map - one
+    // The loaded creatures of up to two entries within <radius> yd of (x, y) on a continent map - one
     // line each with spawn id, alive, health and the victim (entry:spawn) - a console-side read of NPC-vs-NPC fights
     // the client cannot give (its UnitHealth of a non-party unit is a secret value).
     static bool HandleDebugCreatureHpCommand(ChatHandler* handler, uint32 mapId, float x, float y, float radius, uint32 entry1, Optional<uint32> entry2)

@@ -581,7 +581,7 @@ void WorldSession::LogoutPlayer(bool save)
 
     if (_player)
     {
-        // Item 766: the player's projected-health window goes with it.
+        // The player's projected-health window goes with it.
         sBotHealPredict->Forget(_player->GetGUID());
 
         if (!_player->GetLootGUID().IsEmpty())

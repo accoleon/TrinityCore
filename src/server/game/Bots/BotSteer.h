@@ -66,7 +66,7 @@ class dtNavMeshQuery;
  * nearest graveyard, else its homebind, and emits `Travel.underworld.recovered`. `.bots underworld` scans
  * the roster with the same probe (offline characters against the map's terrain and navmesh).
  *
- * Above the floor (item 1086): the same probe also flags a bot stranded high over the navmesh - a bot left on a
+ * Above the floor: the same probe also flags a bot stranded high over the navmesh - a bot left on a
  * spline end in mid-air or on a model surface the navmesh does not cover: alive, not flying/swimming/on a transport,
  * not under the world, no poly within UNDERWORLD_POLY_YD and the nearest poly (box 3/10/25/50 yd) lying more than
  * UNDERWORLD_ABOVE_YD below it. Every walk from there is FARFROMPOLY_START. The verdict does not read the ground
@@ -97,9 +97,9 @@ namespace BotSteer
                                     // polygon-capped prefix of the way to a reachable target whose end lies farther from it
                                     // than the bot (the walk watchdogs count the bot moving as progress)
         char const* DstShortcut = "none"; // PathGenerator's shortcut cause for the direct path to the target
-        bool Blocked = false;       // item 1049: no leg was accepted this call (the Travel.steer.blocked case)
-        uint32 DirectType = 0;      // item 1049: the PathGenerator type of this call's path straight to the target (0 = none planned)
-        float DirectGap = -1.0f;    // item 1049: 2D from that path's end to the target (-1 = none planned)
+        bool Blocked = false;       // No leg was accepted this call (the Travel.steer.blocked case)
+        uint32 DirectType = 0;      // The PathGenerator type of this call's path straight to the target (0 = none planned)
+        float DirectGap = -1.0f;    // 2D from that path's end to the target (-1 = none planned)
     };
 
     /// The leg counters of the bot's current steering target (the `.bots moveto` result and collision hits).
@@ -115,32 +115,32 @@ namespace BotSteer
     /// Steers `bot` toward (x, y, z). Returns true when a new point movement was issued. The same target
     /// (within `sameTargetYd`) is not re-issued while its point movement runs, except to take the next leg
     /// when the bot is within LEG_REPLAN_YD of the current leg point. `caller` is a static string tag.
-    /// Item 1234: \a straightPath plans the leg inside the horizon from the corridor's straight path first
+    /// \a straightPath plans the leg inside the horizon from the corridor's straight path first
     /// (PathGenerator::SetUseStraightPath: findStraightPath corners plus the corridor height points), its interior points
     /// lifted to the standable surface over their polygon when the core's height probe snapped them to a floor below
     /// (LiftSnappedPathPoints); the smooth path is the fallback.
     TC_GAME_API bool MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue = nullptr, float sameTargetYd = 0.5f,
         bool straightPath = false);
-    /// Item 1234: an interior point of \a pts lying more than SURFACE_STEP_UP_YD under the navmesh polygon at its (x, y) -
+    /// An interior point of \a pts lying more than SURFACE_STEP_UP_YD under the navmesh polygon at its (x, y) -
     /// PathGenerator::NormalizePath probes the height from the point's polygon height + 0.5, which starts under a
     /// collision surface the navmesh lies 2-4 yd under (Den of Nalorakk, (4234.13,-5550.41): polygon 61.58, ground 63.41,
     /// snapped to 46.57) - takes the standable surface found from 3 yd over the polygon, else the polygon's height.
     /// Returns the number of points lifted.
     TC_GAME_API uint32 LiftSnappedPathPoints(Map* map, PhaseShift const& phaseShift, Movement::PointsArray& pts);
     /// Drop the bot's steering state (target, leg, blocked back-off): its next MoveTo plans afresh. A walk that something
-    /// else ended (item 942: a carried ride) must not be taken for the one still running toward the same target.
+    /// else ended (a carried ride) must not be taken for the one still running toward the same target.
     TC_GAME_API void Forget(ObjectGuid guid);
-    /// Item 1209: the Steer entry of BotMgr::LogoutBot's teardown list: `Forget` plus the per-bot state a new run
+    /// The Steer entry of BotMgr::LogoutBot's teardown list: `Forget` plus the per-bot state a new run
     /// keeps (the walk escape, the walk_reject throttle, the crossed nav link's cooldown, the surface window).
     TC_GAME_API void StopBot(ObjectGuid guid);
-    /// Item 1209: how many of the per-bot tables (BotSteer.cpp) still hold \a guid; \a kept receives 0.
+    /// How many of the per-bot tables (BotSteer.cpp) still hold \a guid; \a kept receives 0.
     TC_GAME_API std::size_t CountBotState(ObjectGuid guid, std::size_t& kept);
-    /// Item 931: an air leg that ends on the ground or the water surface clears MOVEMENTFLAG_FLYING once its spline
+    /// An air leg that ends on the ground or the water surface clears MOVEMENTFLAG_FLYING once its spline
     /// finalized at that end (Travel.steer.air_land), so the next MoveTo steers on the ground. Called every bot update
     /// and at the start of MoveTo; free while no such leg is pending.
     TC_GAME_API void NoteAirLanding(Player* bot);
 
-    /// Item 1059: the surface a walking position stands in. A client reports a position on the surface it stands on;
+    /// The surface a walking position stands in. A client reports a position on the surface it stands on;
     /// a server-moved bot can sit under a building's floor (a spline line under stair treads, a target z on a floor
     /// slab's underside), where the core finds no building and reads the terrain's area, outdoors.
     constexpr float SURFACE_STEP_UP_YD = 1.0f;     // the client's step-up: the surface a position is under is read from this far above it
@@ -158,25 +158,25 @@ namespace BotSteer
     /// (x, y, z) has standing room: no model surface (doodads aside) within SURFACE_HEADROOM_YD above it. The underside
     /// of a floor slab, which a downward probe from inside the slab reads as a floor, has the slab's top face above it.
     TC_GAME_API bool HasHeadroom(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
-    /// Item 1059: (x, y, z) is inside a building: the surface it stands on or in (a standable surface within
+    /// (x, y, z) is inside a building: the surface it stands on or in (a standable surface within
     /// SURFACE_LIFT_YD above it when it is under one) is a WMO group the core reads indoors.
     TC_GAME_API bool IndoorsAt(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
-    /// Item 1059: (x, y, z) is a landing point (a surface within SURFACE_LIFT_YD of it) inside a building or on top of
+    /// (x, y, z) is a landing point (a surface within SURFACE_LIFT_YD of it) inside a building or on top of
     /// one: a standable surface of the column at (x, y), from z + SURFACE_LIFT_YD down through the building's WMO
     /// surfaces to the first surface outside any WMO, reads indoors. A roof over a room or the arch over a doorway is
     /// such a point; open ground or an air point is not.
     TC_GAME_API bool IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
-    /// Item 1059: keeps a walking bot's position on the surface it walks on, every bot update before any layer acts.
+    /// Keeps a walking bot's position on the surface it walks on, every bot update before any layer acts.
     /// A client reports the surface it stands on; a server spline's line can run under stair treads, and a point on a
     /// floor slab's underside under the floor, where the core finds no building (the position reads outdoors). A bot
     /// under a standable surface within SURFACE_LIFT_YD, not standing on a standable floor of its own, is put on that
     /// surface (Map::PlayerRelocation: the core's area/indoors data follows; no movement-interrupt flag is set). The
     /// running spline is left alone. Travel.surface.under reports the deepest such position per second.
-    /// Travel.surface.walk (item 1065) reports, per second of a live ground spline, the samples, how many the core read
+    /// Travel.surface.walk reports, per second of a live ground spline, the samples, how many the core read
     /// outdoors, its area at the first sample and how many read another area: the core's cached reads at the stored
     /// (GroundSnapZ) position.
     TC_GAME_API void KeepOnSurface(Player* bot);
-    /// Item 1059: a walking leg whose points follow the standable surface, the way a client's movement does. PathGenerator's
+    /// A walking leg whose points follow the standable surface, the way a client's movement does. PathGenerator's
     /// corners are joined by straight lines that run under stair treads (Mortwake's Tower: about a third of the walking
     /// ticks were up to 1.46 yd under the stairs, where the core reads no building). Each segment is sampled every
     /// SURFACE_PATH_STEP_YD; where the standable surface (a surface within SURFACE_PATH_REACH_YD of the line, with
@@ -188,13 +188,13 @@ namespace BotSteer
     constexpr float SURFACE_PATH_REACH_YD = 2.0f;
     TC_GAME_API uint32 BuildSurfacePath(Map* map, PhaseShift const& phaseShift, Movement::PointsArray const& path, Movement::PointsArray& out);
 
-    /// Item 1065: the z a bot's walking spline position is stored at, the way a client's collision puts its feet on the
+    /// The z a bot's walking spline position is stored at, the way a client's collision puts its feet on the
     /// surface every frame. Unit::UpdateSplinePosition stores the straight-line point between two spline points as the
     /// bot's position, with no collision and no step-up, so on a stair it runs under or over the treads. The snapped z
     /// is the highest standable surface (HasHeadroom: not a slab's underside) at or under splineZ + GROUND_SNAP_REACH_YD
     /// and no lower than splineZ - SURFACE_PATH_REACH_YD: a riser is one jump up, and going down the lower tread is taken
     /// as soon as the xy passes the edge. The lift over the spline is bounded by the reach whatever the bot's own z, so
-    /// successive updates cannot step it higher and higher (item 1160). currentZ (the position before this update) only
+    /// successive updates cannot step it higher and higher. currentZ (the position before this update) only
     /// keeps a bot above that reach on the floor it already stands on: the first standable surface at or under currentZ
     /// (never above it by more than SURFACE_EPS_YD), down to the reach, until its xy leaves that floor. NaN when no
     /// standable surface is in range (the z is left alone).
@@ -205,7 +205,7 @@ namespace BotSteer
     static_assert(GROUND_SNAP_REACH_YD < SURFACE_HEADROOM_YD, "the ground snap must not reach the next floor");
     TC_GAME_API float GroundSnapZ(Map* map, PhaseShift const& phaseShift, float x, float y, float splineZ, float currentZ);
 
-    /// Item 1281: GroundSnapZ / BuildSurfacePath pass a surface without headroom (`passed`) for the standable one under it
+    /// GroundSnapZ / BuildSurfacePath pass a surface without headroom (`passed`) for the standable one under it
     /// (`under`). When the line runs nearer `passed` than `under` and `under` lies more than SURFACE_STEP_UP_YD below the
     /// line, the line is on `passed`'s floor and `under` is the ground beneath that floor (Shadowfang Keep: the keep's
     /// floor at 100.65 over the terrain at 98.0, the navmesh line at 99.88 between them): the bot would sink into the
@@ -226,9 +226,9 @@ namespace BotSteer
     constexpr float UNDERWORLD_GROUND_POLY_YD = 3.0f;   // the ground target needs a poly this close
     constexpr float UNDERWORLD_SPOT_YD = 5.0f;          // blocked runs within this of one spot count together
     constexpr uint32 UNDERWORLD_BLOCKED_RUNS = 3;       // consecutive Travel.steer.blocked before the probe
-    constexpr float UNDERWORLD_INSTANCE_POLY_YD = 100.0f; // item 1219: an instance's widened nearest-floor search
-    constexpr float UNDERWORLD_ABOVE_YD = 10.0f;        // item 1086: the nearest poly this far below an off-mesh bot is "above"
-    constexpr float UNDERWORLD_BELOW_YD = 3.0f;         // item 1301: the closest poly this far above an off-mesh bot on a floor is "below"
+    constexpr float UNDERWORLD_INSTANCE_POLY_YD = 100.0f; // An instance's widened nearest-floor search
+    constexpr float UNDERWORLD_ABOVE_YD = 10.0f;        // The nearest poly this far below an off-mesh bot is "above"
+    constexpr float UNDERWORLD_BELOW_YD = 3.0f;         // The closest poly this far above an off-mesh bot on a floor is "below"
 
     /// The nearest navmesh poly to (x, y, z): the first growing horizontal box in `boxes` (vertical extent
     /// `vert`) with one. `Dist` is the 3D distance to its closest point.
@@ -241,18 +241,18 @@ namespace BotSteer
     };
     TC_GAME_API PolyHit NearestPoly(dtNavMeshQuery const* query, float x, float y, float z, std::initializer_list<float> boxes, float vert);
 
-    /// Item 1166: the floor under a position whose feet are on a surface it cannot stand on - the surface at its feet
+    /// The floor under a position whose feet are on a surface it cannot stand on - the surface at its feet
     /// (within UNSTOOD_FEET_YD under z) has geometry within SURFACE_HEADROOM_YD over it (the underside of a floor slab, the
     /// inside of a model) - when the next surface down, within \a maxDrop of z, is standable (HasHeadroom) and nothing else
     /// lies between. NaN when the feet's surface is standable, or no standable floor is in reach.
     constexpr float UNSTOOD_FEET_YD = 0.3f;
     TC_GAME_API float UnstoodDropFloor(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float maxDrop);
-    /// Item 1166: the navmesh's own height at (x, y) near \a z: the closest point of the nearest polygon within \a box
+    /// The navmesh's own height at (x, y) near \a z: the closest point of the nearest polygon within \a box
     /// (2D) x \a vert, when that point lies within \a vert of z (Detour's search box admits a polygon by its bounds, whose
     /// closest point can lie further off: the polygon under a model surface 4.7 yd below the bot). NaN when none.
     TC_GAME_API float NavFloorZ(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float box, float vert);
 
-    /// Item 1234: the straight walk along the navmesh surface from (ax, ay, az) toward (x, y) - Detour's raycast from the
+    /// The straight walk along the navmesh surface from (ax, ay, az) toward (x, y) - Detour's raycast from the
     /// polygon under the start (within MESH_RAY_START_2D_YD in 2D and MESH_RAY_START_Z_YD in z), the formation clip
     /// mod-playerbots makes with `Map::CheckCollisionAndGetValidCoords`. False when no polygon lies under the start.
     /// \a hit says the ray met the mesh's edge (a hole, a wall) before (x, y); (x, y, z) then receive the reached point
@@ -279,14 +279,14 @@ namespace BotSteer
     {
         bool Checked = false;       // the tests ran (terrain and a navmesh query)
         bool Under = false;         // all tests hold
-        bool Above = false;         // item 1086: off the navmesh, the nearest poly more than UNDERWORLD_ABOVE_YD below
-        bool Below = false;         // item 1301: off the navmesh on a floor, the closest poly more than UNDERWORLD_BELOW_YD above (travel trigger only)
+        bool Above = false;         // Off the navmesh, the nearest poly more than UNDERWORLD_ABOVE_YD below
+        bool Below = false;         // Off the navmesh on a floor, the closest poly more than UNDERWORLD_BELOW_YD above (travel trigger only)
         char const* Skip = "";      // why not checked: dead, flying, swimming, transport, not_in_world, no_navmesh, no_map
         float FloorBelow = -200000.0f;  // Map::GetHeight from z + 2 (vmap), INVALID_HEIGHT when none
         float GroundZ = -200000.0f;     // the top-down ground at (x, y) (terrain + vmap from MAX_HEIGHT)
         float NearPolyDist = -1.0f;     // nearest poly within UNDERWORLD_POLY_YD, -1 none
         PolyHit Nearest;                // nearest poly, growing box 3/10/25/50 yd (50 yd vertical)
-        PolyHit Closest;                // item 1301: the closest poly in 3D over the same boxes (the smallest distance, not the first box's hit)
+        PolyHit Closest;                // The closest poly in 3D over the same boxes (the smallest distance, not the first box's hit)
     };
 
     /// The detector for an online bot.
@@ -299,7 +299,7 @@ namespace BotSteer
     TC_GAME_API bool RecoverUnderworld(Player* bot, char const* trigger, UnderworldProbe const& probe);
     /// The spot a bot the walk cannot get out of is put on: the nearest graveyard for its team (TrinityCore's own
     /// choice), else its homebind. \a method receives "graveyard" or "homebind". Shared by RecoverUnderworld and the
-    /// travel executor's island recovery (item 1006).
+    /// travel executor's island recovery.
     TC_GAME_API WorldLocation SafeSpot(Player* bot, char const*& method);
     /// Teleports the bot to \a to (a near teleport on its own map) and, when it took, drops the steering state (target,
     /// leg, blocked back-off) so the walk re-plans from the new position.
@@ -307,7 +307,7 @@ namespace BotSteer
     /// ProbeUnderworld + RecoverUnderworld when it says under the world or above the navmesh, or (the `travel` trigger
     /// only) below the navmesh.
     TC_GAME_API bool CheckUnderworld(Player* bot, char const* trigger);
-    /// Item 829: the PathGenerator result (PathType) of the last leg MoveTo issued for \a guid, when that leg's point
+    /// The PathGenerator result (PathType) of the last leg MoveTo issued for \a guid, when that leg's point
     /// lies within 3 yd (2D) of (x, y) - the end of the bot's running point spline. False when it was not MoveTo's leg.
     TC_GAME_API bool LegPathResult(ObjectGuid const& guid, float x, float y, uint32& pathType);
 }

@@ -1,5 +1,5 @@
 /*
- * Player bots (local/out-of-tree), roadmap item 512: see BotFightMgr.h.
+ * Player bots (local/out-of-tree), see BotFightMgr.h.
  */
 #include "BotFightMgr.h"
 #include "BotAI.h"
@@ -131,7 +131,7 @@ void BotFightMgr::Snapshot(Player* bot, Fight& /*f*/, Event& e, uint32 now) cons
     e.PowerPct = maxP > 0 ? uint8(std::clamp<int64>(int64(bot->GetPower(pt)) * 100 / maxP, 0, 100)) : 0;
     e.PowerCur = uint32(std::max<int32>(0, bot->GetPower(pt)));
     e.PowerMax = uint32(std::max<int32>(0, maxP));
-    // Item 515: the first other power the bot has (Essence for an Evoker).
+    // The first other power the bot has (Essence for an Evoker).
     for (uint32 p = 0; p < MAX_POWERS; ++p)
     {
         Powers const pw = Powers(p);

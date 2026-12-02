@@ -28,7 +28,7 @@
 #include <unordered_map>
 #include <vector>
 
-/// Item 1033: the party enemy ability timeline - one list per party (a solo bot is its own party) and map,
+/// The party enemy ability timeline - one list per party (a solo bot is its own party) and map,
 /// built at most every `Bot.Timeline.RefreshMs` by the first reader and shared by every gate, projection and
 /// log line until it is stale. Each entry is one enemy ability the party will take: a cast bar in progress, a
 /// cast a SmartAI timer or a boss script will start, or a melee swing stream. The list also carries each
@@ -56,7 +56,7 @@ public:
     uint32 DeadlyFloorPct() const { return _deadlyFloorPct; }
     bool KickAssign() const { return _enable && _kickAssign; }
     float KickStepInYards() const { return _kickStepInYards; }
-    /// Item 1033 phase C: one key per consumer of the projection (0 = the consumer's gates read false).
+    /// One key per consumer of the projection (0 = the consumer's gates read false).
     bool ExternalReserve() const { return _enable && _externalReserve; }
     bool PredictedDefensive() const { return _enable && _predictedDefensive; }
     bool GroupCooldown() const { return _enable && _groupCooldown; }
@@ -74,7 +74,7 @@ public:
         uint32 SplitOver = 1;           // a random pick: the members the damage is split over
         uint32 ImpactMs = 0;            // ms from the list's build to the first hit on the member
         uint32 TickStartMs = 0;         // ms from the build to the first periodic tick (the impact plus a periodic-only cast's first period)
-        float HitDamage = 0.0f;         // the direct hit, share/chance/halving applied (item 995's term)
+        float HitDamage = 0.0f;         // the direct hit, share/chance/halving applied (term)
         float Total = 0.0f;             // the cast's whole damage on the member (periodic ticks and triggered hits included)
         float Hits = 1.0f;              // hits per cast
         uint32 DurationMs = 0;          // from the first hit to the end of the last tick's period
@@ -94,7 +94,7 @@ public:
         std::string SpellName;
         char const* Source = "";        // cast_bar | update_ic | health_pct | boss_event | melee
         uint32 EventId = 0;
-        int32 TargetKind = 4;           // item 995's PredictTarget
+        int32 TargetKind = 4;           // PredictTarget
         float MaxDist = 0.0f;
         float HpPct = 0.0f;             // HEALTH_PCT: the caster's health
         uint32 BandPct = 0;
@@ -184,7 +184,7 @@ public:
     /// The rebuild count of every fight, for `Combat.timeline.summary` (test reads).
     static std::string EntryText(Entry const& entry);
 
-    /// Item 1033 phase C: a party external (Pain Suppression, Ironbark, Life Cocoon, ...) claimed for one predicted hit,
+    /// A party external (Pain Suppression, Ironbark, Life Cocoon, ...) claimed for one predicted hit,
     /// keyed by (caster guid, spell, target). The effect is read from the external's SpellInfo when it is cast.
     struct ExternalClaim
     {

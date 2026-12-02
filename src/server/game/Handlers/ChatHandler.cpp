@@ -516,7 +516,7 @@ void WorldSession::HandleChatAddonMessage(ChatMsg type, std::string prefix, std:
     if (!sWorld->getBoolConfig(CONFIG_ADDON_CHANNEL))
         return;
 
-    // Item 560 WTH RPC bridge: replies are chunked, so they bypass the flood throttle and the
+    // WTH RPC bridge: replies are chunked, so they bypass the flood throttle and the
     // 255 check; a client-originated request prefix is a forgery and is dropped.
     if (prefix == BotWth::REPLY_PREFIX)
     {

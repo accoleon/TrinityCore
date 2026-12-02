@@ -80,7 +80,7 @@ uint32 SceneMgr::PlaySceneByTemplate(SceneTemplate const* sceneTemplate, Positio
 
     AddInstanceIdToSceneMap(sceneInstanceID, sceneTemplate);
 
-    // Item 519: no client will acknowledge a bot's scene; send its trigger events and complete it from the tick instead.
+    // No client will acknowledge a bot's scene; send its trigger events and complete it from the tick instead.
     if (GetPlayer()->GetSession()->IsBotSession())
         _pendingBotSceneCompletes.push_back({ sceneInstanceID, getMSTime(), 0 });
 

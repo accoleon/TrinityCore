@@ -19,11 +19,11 @@
 
 // ==================== Spells Scripts ======================= //
 void AddSC_archaeology_spell_scripts();
-// item 448 slice B: skyriding (stefalwow @ 33d5265bc037), no-op unless Skyriding.Enable
+// skyriding (stefalwow @ 33d5265bc037), no-op unless Skyriding.Enable
 void AddSC_advanced_flying_spell_scripts();
 
 // ==================== Zandalar: The MOTHERLODE!! (Map 1594) === //
-// Roadmap item 358: ported from third-party-cores/stefalwow @ 33d5265bc037.
+// Ported from third-party-cores/stefalwow @ 33d5265bc037.
 void AddSC_custom_instance_motherlode();
 void AddSC_custom_boss_crowd_pummeler();
 void AddSC_custom_boss_azerokk();
@@ -31,14 +31,14 @@ void AddSC_custom_boss_rixxa_fluxflame();
 void AddSC_custom_boss_mogul_razdunk();
 void AddSC_custom_zone_the_motherlode();
 
-// ==================== Delves (item 427, stefalwow @ 33d5265bc037) === //
+// ==================== Delves === //
 void AddSC_delve_system();
 void AddSC_instance_atal_aman_delve();
 void AddSC_instance_shadow_enclave_delve();
 void AddSC_instance_telogrus_rift();
 void AddSC_delve_commands();
 
-// ==================== Perks Program (item 449, stefalwow @ 33d5265bc037) === //
+// ==================== Perks Program === //
 void AddSC_npc_perks_program_vendor();
 
 // The name of this function should match:

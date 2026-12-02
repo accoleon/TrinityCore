@@ -17,7 +17,7 @@
 
 /*
  * Advanced Flying / Skyriding spell scripts
- * Based on hwis/DragonCore + TrinityCore PR #30199 (Traesh)
+ * Based on hwis/DragonCore + TrinityCore pull request 30199 (Traesh)
  *
  * Key insight: Active abilities (374763, 372608, 361584) require
  * CasterAuraSpell = 372773 (Vigor) in DB2 SpellAuraRestrictions.
@@ -37,7 +37,7 @@
 #include "World.h"
 #include <G3D/g3dmath.h>
 
-// Roadmap item 448 slice B: ported from third-party-cores/stefalwow @ 33d5265bc037
+// Ported from third-party-cores/stefalwow @ 33d5265bc037
 // (src/server/scripts/Custom/Spells/spell_advanced_flying.cpp). Every hook is a no-op while
 // Skyriding.Enable = 0; removal paths stay allowed so state set while it was on is removable.
 static bool SkyridingEnabled()
@@ -45,7 +45,7 @@ static bool SkyridingEnabled()
     return sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) != 0;
 }
 
-// item 448 slice D: humans only (user 2026-10-12) - every periodic/update hook skips a bot session
+// Humans only - every periodic/update hook skips a bot session
 // silently (a per-tick log line would flood; the apply-time hooks log skip-bot once)
 static bool IsBotUnit(Unit const* unit)
 {
@@ -63,8 +63,7 @@ static void LogSkyState(Unit const* unit, char const* tag)
 }
 
 // Unit::IsInAir does not exist in this tree; same test spell_dragonriding uses for its Thrill check.
-// (a floor-height test alone reads "in air" on a WMO floor such as Stormwind's streets - measured in the
-// acceptance run - so the regen check below asks the client's movement flags instead)
+// (a floor-height test alone reads "in air" on a WMO floor such as Stormwind's streets - so the regen check below asks the client's movement flags instead)
 static bool IsAboveFloor(Unit const* unit)
 {
     float const ground = unit->GetFloorZ();
@@ -186,7 +185,7 @@ class spell_switch_flight : public SpellScript
             if (caster->IsMounted())
             {
                 player->UpdateDynamicFlight(false);
-                // item 1290: since upstream af57892979 the FlightCapabilityID is the advanced-flying
+                // Since upstream af57892979 the FlightCapabilityID is the advanced-flying
                 // state (SetFlightCapabilityID drives CanAdvFly; login/teleport resend CAN_ADV_FLY while
                 // it is non-zero). Re-pick the mount capability now that 404468 is on (455-457 Steady rows
                 // carry FlightCapability 0 and the steady flight speed aura), and clear any FlightCapability
@@ -206,7 +205,7 @@ class spell_switch_flight : public SpellScript
                 caster->CastSpell(caster, SPELL_SKYRIDING_VIGOR, true);
             if (caster->IsMounted())
             {
-                // item 1290: re-pick the capability without 404468 (462 carries FlightCapability 1 and
+                // Re-pick the capability without 404468 (462 carries FlightCapability 1 and
                 // Dynamic Flight) before the explicit skyriding state below
                 caster->UpdateMountCapability();
                 player->UpdateDynamicFlight(true);
@@ -373,7 +372,7 @@ class spell_dragonriding : public AuraScript
         if (++_samples % 3 == 0) // ~1 s at the 300 ms EFFECT_2 period
             LogSkyState(GetTarget(), "sample");
         float advFlyingVelocity = GetTarget()->GetAdvFlyingVelocity();
-        // item 1290: upstream af57892979 removed the SPELL_AURA_ADV_FLYING handler; advanced flying is
+        // Upstream af57892979 removed the SPELL_AURA_ADV_FLYING handler; advanced flying is
         // active while the unit holds a FlightCapability (upstream's own test, Player/MovementHandler)
         bool advFylingEnabled = GetTarget()->GetFlightCapabilityID() != 0;
 
@@ -406,7 +405,7 @@ class spell_dragonriding : public AuraScript
     {
         if (!SkyridingEnabled())
             return;
-        // item 448 slice C: humans only - a bot that mounts a dragon (capability 462 casts 406095
+        // Humans only - a bot that mounts a dragon (capability 462 casts 406095
         // itself) gets no vigor driver
         if (Player* player = GetTarget()->ToPlayer())
             if (player->GetSession()->IsBotSession())
@@ -450,7 +449,7 @@ class spell_dragonrider_energy : public AuraScript
         if (!caster || !caster->IsPlayer() || IsBotUnit(caster))
             return;
 
-        // item 448 slice C root cause of "vigor stays 0": this runs every 1 s (372771 EFFECT_1 period);
+        // Root cause of "vigor stays 0": this runs every 1 s (372771 EFFECT_1 period);
         // AddAura on an existing 433547 refreshes it -> Aura::SetStackAmount -> ChangeAmount(CalculateAmount)
         // resets every effect to its DB2 base (0), wiping spell_af_energy's EFFECT_1 regen accumulator
         // between its 10 s ticks. Create the cache only when it is missing.
@@ -560,7 +559,7 @@ class spell_af_energy : public AuraScript
     {
         OnEffectApply += AuraEffectApplyFn(spell_af_energy::OnApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
         // stefalwow bound OnEffectUpdatePeriodic, which runs only when the period is (re)computed -
-        // never per tick, so ground regen never fired (measured: 0 energize in 150 s); the 10 s tick is OnEffectPeriodic
+        // never per tick, so ground regen never fires; the 10 s tick is OnEffectPeriodic
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_af_energy::OnPeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
         OnEffectRemove += AuraEffectRemoveFn(spell_af_energy::OnRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
@@ -764,7 +763,7 @@ public:
     {
         if (!SkyridingEnabled() || !player || !player->IsInWorld())
             return;
-        // item 448 slice C: humans only - a bot session never gets the skyriding kit/Vigor (user 2026-10-12)
+        // Humans only - a bot session never gets the skyriding kit/Vigor
         if (player->GetSession()->IsBotSession())
         {
             TC_LOG_DEBUG("spells.skyriding", "skyriding skip-bot {}: adv_flying_check", player->GetName());
@@ -805,7 +804,7 @@ public:
                             player->CompletedAchievement(achievementEntry);
                 };
 
-            // item 448 slice D: a character getting Switch Flight Style now for the first time has made no
+            // A character getting Switch Flight Style now for the first time has made no
             // choice yet - an area-forced Steady Flight (404468 without 404464) must not read as one
             bool const firstSwitchGrant = level >= 20 && !player->HasSpell(SPELL_SWITCH_FLIGHT_STYLE);
 
@@ -822,12 +821,12 @@ public:
                 completeAchievement(ACHIEVEMENT_DYNAMIC_FLIGHT_AIR_STOP);
             }
 
-            // item 448 slice D: the flight style is the player's saved choice (404464/404468 are saved),
+            // The flight style is the player's saved choice (404464/404468 are saved),
             // not re-derived each login:
             //   404464 present          -> Skyriding (a 404468 beside it is phase 1's area-forced one)
             //   404468 alone            -> Steady Flight chosen through Switch Flight Style - kept
             //   neither (or first grant) -> default Skyriding
-            // Player::UpdateFlightStyleAura (phase 1, item 233) then adds/drops the area-forced 404468.
+            // Player::UpdateFlightStyleAura (phase 1) then adds/drops the area-forced 404468.
             bool const hasSkyriding = player->HasAura(SPELL_SKYRIDING);
             bool const hasSteady = player->HasAura(SPELL_STEADY_FLIGHT);
             if (!hasSkyriding && (!hasSteady || firstSwitchGrant))

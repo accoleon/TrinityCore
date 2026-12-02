@@ -99,7 +99,7 @@ void BotReportGameObjectUse(Player* bot, GameObject const* go)
 
 namespace
 {
-    // Item 1302: the quest a row works on - its own, or (a quest-less `|walk` / click row) the nearest earlier row's.
+    // The quest a row works on - its own, or (a quest-less `|walk` / click row) the nearest earlier row's.
     uint32 RowWorkQuest(BotGuideRoute const* route, uint32 step)
     {
         if (!route || route->Steps.empty())
@@ -119,7 +119,7 @@ namespace
 
     // How many already-satisfied steps the cursor may seek past in one tick. A
     // route the bot has finished is skipped in a few ticks instead of a walk to
-    // every step; the bound keeps one tick's work small. Item 1302: it covers a whole
+    // every step; the bound keeps one tick's work small. It covers a whole
     // skipped chapter (the War Within intro skip passes the Dalaran introduction's 83
     // rows): a seek that stops inside it executes a row on the chapter's map, whose trip
     // the router cannot plan, and the bot stops.
@@ -128,12 +128,12 @@ namespace
     // How often the persisted route cursor (`character_bot_route`) may be
     // written. A restart therefore resumes at most this far behind the live
     // frontier, which costs at most a step or two of re-walking - and the
-    // pre-filter (patch 0033) re-derives the frontier anyway. The bound exists
+    // pre-filter re-derives the frontier anyway. The bound exists
     // because the pre-filter can advance MAX_STEP_SKIP steps inside one tick.
     constexpr uint32 ROUTE_CURSOR_SAVE_MS = 2000;
 
-    // How often a bot hands back the quest-log slots its current route can never use (roadmap item
-    // 151). Even a whole fleet works out to a few hundred quest ids per minute, so the interval is
+    // How often a bot hands back the quest-log slots its current route can never use.
+    // Even a whole fleet works out to a few hundred quest ids per minute, so the interval is
     // chosen to be invisible next to the action tick and still short enough that a slot freed here
     // is back before the next accept needs one.
     constexpr uint32 LOG_SWEEP_INTERVAL_MS = 10000;
@@ -141,7 +141,7 @@ namespace
     // Upper bound on Zygor `next` guide transitions, so a malformed chain
     // cannot loop forever.
     constexpr uint32 MAX_ROUTE_TRANSITIONS = 50;
-    // Item 861: the step jumps one route entry may take (a label cycle in a guide must not spin the cursor).
+    // The step jumps one route entry may take (a label cycle in a guide must not spin the cursor).
     constexpr uint32 MAX_ROUTE_JUMPS = 64;
 
     // How often a hold that is still going is repeated in the log. A bot inside
@@ -149,7 +149,7 @@ namespace
     // hold's beginning (and its end) is an INFO line; this is the DEBUG reminder.
     constexpr uint32 INSTANCE_HOLD_LOG_INTERVAL_MS = 60000;
 
-    /// Item 1176: an `|invehicle` leg whose point has a spellclick creature spawned within BOT_VEHICLE_PICK_RANGE of it
+    /// An `|invehicle` leg whose point has a spellclick creature spawned within BOT_VEHICLE_PICK_RANGE of it
     /// (the world's creature spawns, read once per step row): the leg is a ride a bot walks to, not a client scene.
     bool VehicleLegPointHasSpellClickSpawn(Player* bot, BotGuideStep const& step)
     {
@@ -186,7 +186,7 @@ namespace
         return found;
     }
 
-    /// Item 1087: the completable arrival row a quest-less coordinate row walks to - a later row of the same guide step
+    /// The completable arrival row a quest-less coordinate row walks to - a later row of the same guide step
     /// (`Walk onto the teleport pad |goto ... |n` before `Teleport Upstairs |goto ... < 10 |noway |c |q 12657`), else null.
     BotGuideStep const* ArrivalRowAfter(BotGuideRoute const& route, uint32 index)
     {
@@ -198,21 +198,20 @@ namespace
         return nullptr;
     }
 
-    // Item 484: a bound `talk` row talks again only once this long has passed without an objective
+    // A bound `talk` row talks again only once this long has passed without an objective
     // credit (the last talk's scene, escort or follow may still be delivering it).
     constexpr uint32 BOUND_TALK_CREDIT_QUIET_MS = 10000;
-    // Item 484: a bound group whose every row found nothing to do holds at a row's point this long
+    // A bound group whose every row found nothing to do holds at a row's point this long
     // before it tries its other rows again.
     constexpr uint32 BOUND_IDLE_RECHECK_MS = 5000;
 
-    // --- Death loop (roadmap item 90) -------------------------------------
+    // --- Death loop -------------------------------------
     // `BotAI`'s corpse-recovery layer revives a dead or ghost bot at full health
     // after a few seconds, and `OnBotResurrected` hands the interrupted step a
-    // fresh watchdog budget - so a step whose content kills the bot used to
+    // fresh watchdog budget - so a step whose content kills the bot would
     // refresh its own timeout on every death: die, revive at full health, walk
-    // back, die again, forever, with no step advance and no ledger row (four
-    // level-15-16 bots on Duskwood's step 186, live 2026-09-27). Deaths at one
-    // step now count, exactly like the hazard-avoidance interruptions that skip
+    // back, die again, with no step advance and no ledger row. Deaths at one
+    // step count, exactly like the hazard-avoidance interruptions that skip
     // a step.
     //
     // Three deaths, not one: a single death is *survivable* and must be resumed
@@ -229,8 +228,8 @@ namespace
     /// DEATH_GIVEUP_COUNT (progress clears the counter, so it also clears this
     /// budget).
     constexpr uint32 DEATH_WATCHDOG_REFRESH_MAX = 3;
-    /// A step whose content killed the bot DEATH_GIVEUP_COUNT times (roadmap item
-    /// 90) with no objective progress in between: the corpse-recovery layer revives
+    /// A step whose content killed the bot DEATH_GIVEUP_COUNT times
+    /// with no objective progress in between: the corpse-recovery layer revives
     /// the bot at full health a few seconds later, so the step's objective never
     /// credits and the route never moves. The `detail` carries the death count. The
     /// row is the work list for steps a bot of its level cannot survive (the content
@@ -238,12 +237,12 @@ namespace
     /// which a level/gear or spawn-side fix can address; the bot itself moves on.
     char const* const PROBLEM_STEP_KILLS_BOT = "step_kills_bot";
 
-    /// Item 775: a level grind (a `ding` gate, or a step whose target is above the bot) - one
+    /// A level grind (a `ding` gate, or a step whose target is above the bot) - one
     /// row per grind, so how often bots have to grind is countable; and the grind that found
     /// no killable mob within `Bot.Questing.GrindRadius` or spent `Bot.Questing.GrindBudget`.
     char const* const PROBLEM_LEVEL_GRIND = "level_grind";
     char const* const PROBLEM_LEVEL_GRIND_FAILED = "level_grind_failed";
-    /// Item 775: the stop reasons of plain step skips that had no ledger reason of their own.
+    /// The stop reasons of plain step skips that had no ledger reason of their own.
     char const* const STOP_NO_HANDLER = "no_handler";
     char const* const STOP_TALK_NO_NPC = "talk_no_npc";
     char const* const STOP_DING_NO_LEVEL = "ding_no_level";
@@ -268,7 +267,7 @@ namespace
         return false;
     }
 
-    /// Item 887: the dead row a step row is skipped for. Its own accepted `bot_guide_step_defect` row; or, for a
+    /// The dead row a step row is skipped for. Its own accepted `bot_guide_step_defect` row; or, for a
     /// `talk` row, a dead row of the same Zygor step (same Order) whose quest's givers include the row's npc: a
     /// `starter_unspawned` / `ender_unspawned` row means every one of those givers has no spawn and no runtime spawn
     /// path, so the talk to it is as dead as the accept / turn-in (Night Elf Starter 104 talks to Genn Greymane
@@ -310,7 +309,7 @@ namespace
         return nullptr;
     }
 
-    /// Item 948: every data source that credits \a entry - spawns, `KillCredit1`/`KillCredit2` of a template,
+    /// Every data source that credits \a entry - spawns, `KillCredit1`/`KillCredit2` of a template,
     /// `smart_scripts` action 33 and a spell kill-credit effect - as one text, "" when none exists.
     std::string DescribeCreditSources(uint32 entry)
     {
@@ -358,7 +357,7 @@ namespace
     }
 }
 
-/// Item 948: for each open MONSTER objective of \a questId, the sources that credit it (DescribeCreditSources) or,
+/// For each open MONSTER objective of \a questId, the sources that credit it (DescribeCreditSources) or,
 /// when none can be delivered (MonsterObjectiveIsUndeliverable), the undeliverable text. Shared by the
 /// `objective_no_credit` ledger detail and `.bots quest <bot> credit`.
 std::string BotQuestMgr::DescribeObjectiveCredit(Player* bot, uint32 questId)
@@ -504,7 +503,7 @@ namespace
 
 void BotQuestMgr::DropRouteCursor(ObjectGuid guid)
 {
-    // Item 672: both halves - the in-memory cursor (BotMgr::_botRoutes) is what EnsureStarted ->
+    // Both halves - the in-memory cursor (BotMgr::_botRoutes) is what EnsureStarted ->
     // ResumeRouteCursor reads after the teleport, so a DELETE alone leaves it to be resumed
     // (trap bot-route-cursor-cache). An empty key erases the in-memory cursor.
     sBotMgr->SaveBotRoute(guid, "", 0, 0, UINT32_MAX);
@@ -518,7 +517,7 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
     if (!start)
     {
         state.FastForwardWaitMs = 0;
-        // Item 631: a bot that has left the start map (this fast-forward's teleport, or one done before
+        // A bot that has left the start map (this fast-forward's teleport, or one done before
         // the rebind existed) still has its homebind there; move it to the team destination.
         if (ff.ForMap(bot->m_homebind.GetMapId()) && bot->IsInWorld() && !bot->IsBeingTeleported())
         {
@@ -626,7 +625,7 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
     state.Finished = false;
     state.Route = nullptr;
     state.Step = 0;
-    state.StepAttempts = 0;   // item 775: a new route pass has no failed step
+    state.StepAttempts = 0;   // a new route pass has no failed step
     state.FailStepIndex = UINT32_MAX;
     state.FastForwardWaitMs = 0;
     state.FastForwardLogged = false;
@@ -637,7 +636,7 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
 
 namespace
 {
-    /// Item 522: `Bot.StartParkExit.Maps` - start maps whose route ends parked (no successor, no
+    /// `Bot.StartParkExit.Maps` - start maps whose route ends parked (no successor, no
     /// other guide fits). Read once at first use.
     std::vector<uint32> const& GetStartParkExitMaps()
     {
@@ -656,7 +655,7 @@ namespace
 
 namespace
 {
-    // Item 828: how the next attempt of a bot opens when it is not a plain `fresh` one - set where the cause is known
+    // How the next attempt of a bot opens when it is not a plain `fresh` one - set where the cause is known
     // (a login that resumed the cursor, `.bots resume`, `.bots guide stage`) and taken by the step.open that follows.
     std::mutex s_openHintMutex;
     std::unordered_map<uint64, char const*> s_openHint;
@@ -721,7 +720,7 @@ bool BotQuestMgr::TryStartParkExit(Player* bot, State& state)
     state.Finished = false;
     state.Route = nullptr;
     state.Step = 0;
-    state.StepAttempts = 0;   // item 775: a new route pass has no failed step
+    state.StepAttempts = 0;   // a new route pass has no failed step
     state.FailStepIndex = UINT32_MAX;
     state.RouteTransitions = 0;
 
@@ -737,14 +736,14 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     state.Started = true;
     RefreshStepBudget(state, now);
 
-    // Resume the frontier the bot stopped at (patch 0034) when the persisted
+    // Resume the frontier the bot stopped at when the persisted
     // cursor still applies; otherwise select the route it should be on and
     // let the pre-filter below seek past what it has already done.
     BotGuideRoute const* route = nullptr;
     uint32 step = 0;
     bool const resumed = ResumeRouteCursor(bot, route, step);
 
-    // Item 485: guides finished in an earlier session are excluded from a fresh selection.
+    // Guides finished in an earlier session are excluded from a fresh selection.
     {
         CharacterDatabasePreparedStatement* hstmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED);
         hstmt->setUInt64(0, bot->GetGUID().GetCounter());
@@ -759,7 +758,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
             } while (hres->NextRow());
         }
 
-        // Item 790: death avoidance is this bot's own, from its route history - not
+        // Death avoidance is this bot's own, from its route history - not
         // a guide-wide ledger of other bots' deaths.
         CharacterDatabasePreparedStatement* dstmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROUTE_HISTORY_DEATHS);
         dstmt->setUInt64(0, bot->GetGUID().GetCounter());
@@ -805,13 +804,13 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     state.Route = route;
     state.Step = step;
     state.GivenUpQuests.clear();
-    // Item 912: a resumed cursor keeps how its guide was entered; a selected route was not chained.
+    // A resumed cursor keeps how its guide was entered; a selected route was not chained.
     state.RouteChained = false;
     if (resumed)
         if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()))
             state.RouteChained = cursor->GuideKey == route->Key && cursor->Chained;
 
-    // Item 775: a resumed cursor carries the failed attempts of its step - 1 when the bot
+    // A resumed cursor carries the failed attempts of its step - 1 when the bot
     // relogged to retry it (`FailStep`), so the retry's own failure is the second and stops
     // the bot. It belongs to that (guide, step) only: a cursor resumed anywhere else starts
     // with none. 2 is a stop that was cleared (`.bots resume`, or the boot's other-build
@@ -821,14 +820,14 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     if (resumed)
         if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()))
             if (cursor->GuideKey == route->Key && cursor->StepAttempts == 1 && cursor->FailStep != UINT32_MAX
-                // Item 484: the failing step is an index into the route it was written against; with a
+                // The failing step is an index into the route it was written against; with a
                 // Zygor-step cursor it is carried only when it was the cursor's own step (then it is
                 // that step's first row now), never as a stale index into a re-imported route.
                 && (cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE || cursor->FailStep == cursor->Step))
             {
                 state.StepAttempts = cursor->StepAttempts;
                 state.FailStepIndex = cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE ? cursor->FailStep : step;
-                // Item 823: a Zygor step of several rows resumes at its first row, but the row that failed
+                // A Zygor step of several rows resumes at its first row, but the row that failed
                 // can be a later one (the cursor skips to it); keep that row while it is still a row of the
                 // same Zygor step in this route, or its second failure never matches and the bot relogs forever.
                 if (cursor->StepOrder != BOT_ROUTE_STEP_ORDER_NONE && cursor->FailStep < route->Steps.size()
@@ -841,8 +840,8 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
             }
 
     // A *selected* route replaces whatever the row still said - including a guide
-    // this bot cannot walk, which is exactly why the cursor was refused above
-    // (roadmap item 250). Without this the old key survives until the bot advances
+    // this bot cannot walk, which is exactly why the cursor was refused above.
+    // Without this the old key survives until the bot advances
     // a step, and a route that opens with a long trip holds that step for minutes:
     // the row is what the next login resumes, so it has to name the guide the bot
     // is actually on. `EnterRoute` persists the same way when the guide changes
@@ -856,11 +855,11 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     // This decision is taken even inside an instance - the hold returns before
     // the trip can start, so the flag is simply already set (and the mode is
     // there) when the bot comes back out and lands on another map.
-    // Item 1101: a step whose `|only if` excludes this bot (the other faction's capital row) arms no trip: the
+    // A step whose `|only if` excludes this bot (the other faction's capital row) arms no trip: the
     // off-map `|only if` skip in UpdateBot passes it on the first tick, and it runs only while no trip is active.
     bool const onlyExcludes = step < route->Steps.size() && route->Steps[step].HasOnly
         && !EvaluateBotGuideRole(bot, route->Steps[step], BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr);
-    // Item 1302: nor does a resumed row the bot has already done (its quest rewarded: the intro skip's Dalaran rows on
+    // Nor does a resumed row the bot has already done (its quest rewarded: the intro skip's Dalaran rows on
     // map 2731, which the router cannot reach) - the satisfied-step seek passes it on the first tick.
     uint32 const workQuest = step < route->Steps.size() ? RowWorkQuest(route, step) : 0;
     bool const alreadyDone = workQuest && bot->IsQuestRewarded(workQuest);
@@ -875,7 +874,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
 
         // Always active: `UpdateRouteTravel` starts the routed trip, or stops the bot
         // when the router finds none, instead of the steps running on the wrong map
-        // (item 497).
+        //.
         state.RouteTravelActive = true;
         state.RouteTravelLogMs = 0;
     }
@@ -1008,7 +1007,7 @@ bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 tim
     job.Walk = mode == "walk";
     job.Steer = mode == "steer";
     job.StartMs = getMSTime();
-    // Item 1152: a new run plans from a fresh steer state. A state kept from an earlier run to the same target (its wider
+    // A new run plans from a fresh steer state. A state kept from an earlier run to the same target (its wider
     // search's way, WideActive) sends the leg down a plan made for where the bot stood then.
     BotSteer::Forget(bot->GetGUID());
     BotSteer::GetLegStats(bot->GetGUID(), job.Base);
@@ -1273,7 +1272,7 @@ bool BotQuestMgr::IsSitAura(AuraEffect const* eff)
     return eff && eff->GetSpellInfo()->HasAuraInterruptFlag(SpellAuraInterruptFlags::Standing);
 }
 
-// Item 668: any food aura (OBS_MOD_HEALTH) counts, whatever item, rule or table put it up - except
+// Any food aura (OBS_MOD_HEALTH) counts, whatever item, rule or table put it up - except
 // Recuperate's heal, which food stacks with.
 bool BotQuestMgr::IsEating(Player const* bot) const
 {
@@ -1286,7 +1285,7 @@ bool BotQuestMgr::IsEating(Player const* bot) const
     return false;
 }
 
-// Item 668: any mana drink aura (OBS_MOD_POWER, MiscValue POWER_MANA), including a combined food+drink item's.
+// Any mana drink aura (OBS_MOD_POWER, MiscValue POWER_MANA), including a combined food+drink item's.
 bool BotQuestMgr::IsDrinking(Player const* bot) const
 {
     if (!bot)
@@ -1299,7 +1298,7 @@ bool BotQuestMgr::IsDrinking(Player const* bot) const
 
 void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
 {
-    // Item 471 run 5: how the last Recuperate (aura 1231418) ended, tracked every tick.
+    // How the last Recuperate (aura 1231418) ended, tracked every tick.
     {
         bool const has = bot->IsAlive() && bot->HasAura(1231418);
         float const hp = bot->GetHealthPct();
@@ -1321,7 +1320,7 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
         state.RestRecuperate = true;
     bool const alive = bot->IsAlive();
     bool const stale = now - state.RestHeldMs >= 3 * ACTION_INTERVAL_MS;
-    // Item 669: a `rest ready` window closes the tick the bot is ready and has nothing left to sit out
+    // A `rest ready` window closes the tick the bot is ready and has nothing left to sit out
     // (the channel / food / drink is gone - cancelled or ended), not three ticks later.
     bool const ready = alive && state.RestReady && !bot->IsInCombat() && sBotRotationMgr->IsReadyForCombat(bot);
     bool const readyNow = ready && !RestAuraUp(bot);
@@ -1353,7 +1352,7 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
         }
     }
     char const* auraEnd = (bot->IsAlive() && bot->HasAura(1231418)) ? "up" : state.RecupEnd ? state.RecupEnd : "none";
-    // Item 666: the mana of the window, which resource held it, and the consumables used inside it.
+    // The mana of the window, which resource held it, and the consumables used inside it.
     bool const usedFood = state.RestUsedFood, usedDrink = state.RestUsedDrink;
     BotEvent("Combat", "rest", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
         .UInt("rest_id", state.RestId).UInt("seg", state.RestSeg).UInt("ms", now - state.RestStartMs)
@@ -1364,7 +1363,7 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
         .Str("opened_by", state.RestOpenedBy).Str("combat_by", opened).Str("held_for", state.RestHeldHealth && state.RestHeldMana ? "both" : state.RestHeldMana ? "mana" : "health")
         .Bool("food", usedFood).Bool("drink", usedDrink).Emit();
     state.RestActive = false;
-    state.RestMoveActive = false;   // item 719: a move to a safe point belongs to the window it served
+    state.RestMoveActive = false;   // a move to a safe point belongs to the window it served
     state.RestReleaseMs = released ? now : 0;
     state.RestReleaseStep = state.RestStep;
 }
@@ -1427,7 +1426,7 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
     {
         if (!bot->m_taxi.empty() || bot->IsBeingTeleported())
             return CrossMapTravel::Travelling;
-        // Item 751: a routed trip runs to its last hop (its `arrived` line) before the map counts as reached.
+        // A routed trip runs to its last hop (its `arrived` line) before the map counts as reached.
         if (state.CrossMapActive && state.Trip.Mode == uint8(BotTravelMode::Routed) && UpdateTravelPlan(bot, state))
             return state.Halted ? CrossMapTravel::Failed : CrossMapTravel::Travelling;
         if (state.CrossMapActive)
@@ -1440,7 +1439,7 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
         return CrossMapTravel::Arrived;
     }
 
-    // Item 1070: the step's way in is the guide's `|walk` chain before it (RewindToWalkInChain): walked from its first row.
+    // The step's way in is the guide's `|walk` chain before it (RewindToWalkInChain): walked from its first row.
     if (!state.Trip.Mode && state.Route && state.Step < state.Route->Steps.size()
         && RewindToWalkInChain(bot, state, state.Route->Steps[state.Step]))
     {
@@ -1452,7 +1451,7 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
     if (bot->IsBeingTeleported())
         return CrossMapTravel::Travelling;
 
-    // Item 751: the router plans and the bot runs the trip (`bot_stopped` 'route' when it finds none).
+    // The router plans and the bot runs the trip (`bot_stopped` 'route' when it finds none).
     if (state.Trip.Mode)
     {
         if (UpdateTravelPlan(bot, state))
@@ -1528,7 +1527,7 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     // A guide whose own map *is* this instance is this bot's content here (the
     // Demon Hunter starter runs in Vault of the Wardens, the follower guides in
     // Proving Grounds): only a route that belongs to another map is held.
-    // Item 1069: and a route that walked into this instance itself leaves it the same way: an earlier row of the guide
+    // And a route that walked into this instance itself leaves it the same way: an earlier row of the guide
     // targets this map (26320: 'Enter the Deadmines' and the Incense Burner's use on map 36), so its next row's trip
     // walks out through the instance's exit trigger. Held, the bot stood at the entrance until the stranded-bot sweep
     // sent it to its homebind.
@@ -1599,7 +1598,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     uint32 const now = getMSTime();
     State& state = StateFor(bot->GetGUID());
-    // Item 961: the 14222 phase watch on map 654 - one line each time the bot's phase list, its Last Stand phase
+    // The 14222 phase watch on map 654 - one line each time the bot's phase list, its Last Stand phase
     // aura 76642, its vehicle, its alive state or its 14221 reward changes, so an organic run shows where phase 179
     // comes and goes (vehicle exits, the 14221 turn-in, deaths and resurrects included).
     if (bot->GetMapId() == 654)
@@ -1626,7 +1625,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // before a trip opens never ends the next one.
     if (state.Trip.Mode != uint8(BotTravelMode::Routed))
         TakeTeleport(bot->GetGUID());
-    // Item 942 gate: once a second for 45 s after a carried ride's set-down, the gates this update runs through.
+    // Gate trace: once a second for 45 s after a carried ride's set-down, the gates this update runs through.
     if (state.SetDownWatchUntilMs && int32(state.SetDownWatchUntilMs - now) > 0 && now - state.SetDownWatchLastMs >= 1000)
     {
         state.SetDownWatchLastMs = now;
@@ -1641,7 +1640,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
     CheckRestEnd(bot, state, now);
 
-    // Item 668: a GM-forced rest (`.bots rest`) holds the bot in place until its deadline; combat or
+    // A GM-forced rest (`.bots rest`) holds the bot in place until its deadline; combat or
     // death drops it, and the window then goes stale and closes through CheckRestEnd above.
     if (state.ForcedRestUntilMs)
     {
@@ -1650,10 +1649,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         else if (RestInPlace(bot, state, uint8(std::clamp(state.ForcedRestLine, 1.0f, 100.0f)), false))
             return;
         else
-            state.ForcedRestUntilMs = 0;    // item 719: refused (a harmful spot, no safe point) - the bot carries on
+            state.ForcedRestUntilMs = 0;    // refused (a harmful spot, no safe point) - the bot carries on
     }
 
-    // Item 775: a failed step queued this bot's logout (relog retry or stop) - nothing runs
+    // A failed step queued this bot's logout (relog retry or stop) - nothing runs
     // until it lands. A stopped bot a GM logged in by name (`.bots login`) keeps its session:
     // the drain skips its logout (Pool.hold.kept), so it stays online, halted and the stop kept.
     if (state.Halted)
@@ -1664,7 +1663,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // Item 751: a routed trip owns the step's clock (its own hold bounds a stuck hop): a fight, a meal or a vendor
+    // A routed trip owns the step's clock (its own hold bounds a stuck hop): a fight, a meal or a vendor
     // visit on the way must not spend the step's 30 s interaction budget.
     if (state.Trip.Mode == uint8(BotTravelMode::Routed))
         RefreshStepBudget(state, now);
@@ -1681,14 +1680,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // Roadmap item 356: the party assist holds the route - no move, no skip, no cursor write.
+    // the party assist holds the route - no move, no skip, no cursor write.
     if (state.AssistHoldMs)
     {
         state.RestExit = "assist hold";
         return;
     }
 
-    // Item 1286: a pool bot a Dungeon Finder wait's fill holds keeps its route frozen - no step, no skip, no
+    // A pool bot a Dungeon Finder wait's fill holds keeps its route frozen - no step, no skip, no
     // cursor write - so a failing step cannot queue the logout that would lose the wait its seat.
     if (sBotPoolMgr->IsBotHeld(bot->GetGUID()))
     {
@@ -1721,16 +1720,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (state.Finished || !state.Route)
     {
-        ForgetProgress(bot->GetGUID());     // item 487: a parked bot is not "stuck"
+        ForgetProgress(bot->GetGUID());     // a parked bot is not "stuck"
         return;
     }
 
     TrackProgress(bot, state, now);
 
-    // Item 799: a held scripted event's end signal, before anything below can leave the step.
+    // A held scripted event's end signal, before anything below can leave the step.
     NoteScriptedEventEnd(bot, state);
 
-    // Item 485: the open route-history row (re-opened after a goal change / first tick).
+    // The open route-history row (re-opened after a goal change / first tick).
     if (!state.Hist.Open)
         StampRouteEntry(bot, state);
     else
@@ -1762,12 +1761,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // advances far faster than this on the pre-filter's bulk skips).
     MaybeSaveRouteCursor(bot, state, now);
 
-    // The quest log holds what the *current* route can use (roadmap item 151). Its slots used to
-    // be given back only by `FreeQuestLogSlot`, i.e. while an accept was already being refused and
-    // one slot per accept - so the fleet sat at 34-35 of 35 with 499 of its 558 rows on quests no
-    // step of the current guide names, the leftovers of every guide the bot had already left, for
-    // up to 65 hours. Sweep them on the bot's own clock instead, so the log keeps the slots free
-    // and an accept does not have to pay for its own.
+    // The quest log holds what the *current* route can use. Giving slots back only by `FreeQuestLogSlot`
+    // (while an accept is already being refused, one slot per accept) would leave the log full of quests no
+    // step of the current guide names, the leftovers of every guide the bot has left. Sweep them on the
+    // bot's own clock instead, so the log keeps the slots free and an accept does not have to pay for its own.
     if (!state.LastLogSweepMs || now - state.LastLogSweepMs >= LOG_SWEEP_INTERVAL_MS)
     {
         state.LastLogSweepMs = now;
@@ -1777,11 +1774,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // A route whose content is on another map: travel there first (a portal or a
     // boat) and only then execute its steps. The trip owns the bot until it lands,
     // so nothing below runs while it is active.
-    // No step ever runs on a map other than the route's (item 497): a bot moved off
+    // No step ever runs on a map other than the route's: a bot moved off
     // the route's map (a teleport, a death, a finished continent) takes the same
     // trip / abandon path a freshly selected off-map route does.
     // A step-point gameobject use whose spell teleported the bot off the route's
-    // map (the allied DK Death Gate, item 506): the use is done once its credit
+    // map (the allied DK Death Gate): the use is done once its credit
     // landed, so the step ends before the off-map check below can abandon it.
     if (state.GoUseBefore >= 0 && state.Route && state.Step < state.Route->Steps.size())
         if (uint32 const q = state.Route->Steps[state.Step].QuestId)
@@ -1792,7 +1789,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             }
 
     // The same for an objective step whose credit came with a teleport off its map: the
-    // Mechagon teleporter (area trigger 6, item 616) casts 312593 to Stormwind and credits
+    // Mechagon teleporter (area trigger 6) casts 312593 to Stormwind and credits
     // quest 58146 on entry. The step is done, so it must not send the bot back to map 2268.
     if (state.Route && state.Step < state.Route->Steps.size() && !bot->IsBeingTeleported())
     {
@@ -1806,7 +1803,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
-    // Item 887: a step the offline compiler proved dead (`bot_guide_step_defect`: its quest, its starter or its
+    // A step the offline compiler proved dead (`bot_guide_step_defect`: its quest, its starter or its
     // ender cannot exist in this world data) is passed before any travel, search or interaction. No ledger row and
     // no FailStep: the defect is the data's, not this run's. A bound row stays with its group's own loop.
     if (!bot->IsBeingTeleported())
@@ -1829,7 +1826,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
-    // Item 861: the step's Zygor `|next` jumps, before any trip to the step's map: a jump that fires on entry
+    // The step's Zygor `|next` jumps, before any trip to the step's map: a jump that fires on entry
     // (the Chromie Time era dispatch) moves the cursor before the bot travels to a step it leaves at once.
     if (!state.RouteTravelActive && !bot->IsBeingTeleported())
         ApplyStepJumps(bot, state);
@@ -1854,7 +1851,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     };
     skipOffMapOnlyFalse();
 
-    // Item 1109: a bot aboard a transport the boarding driver owns whose step lies on another map takes off before the
+    // A bot aboard a transport the boarding driver owns whose step lies on another map takes off before the
     // route-map travel below plans from the moving deck (the same take-off the step driver runs, DriveTransportBoard's
     // pre-route call); a take-off spline in flight holds the tick until it ends.
     if (state.Route && state.Step < state.Route->Steps.size() && !bot->IsBeingTeleported() && (bot->GetTransport() || state.Board.LeftMs))
@@ -1865,7 +1862,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             return;
     }
 
-    // Item 1302: an off-map row whose quest the bot has already been rewarded for (the intro skip's Dalaran rows on map
+    // An off-map row whose quest the bot has already been rewarded for (the intro skip's Dalaran rows on map
     // 2731) is passed by the satisfied-step seek before a trip to its map is armed: the router cannot reach that map, and
     // the seek below runs only after the trip's first leg has already stopped the bot.
     if (!state.RouteTravelActive && state.Route && state.Step < state.Route->Steps.size() && !bot->IsBeingTeleported())
@@ -1887,7 +1884,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         state.RouteTravelLogMs = 0;
     }
 
-    // Item 810: a route-travel leg is travelling - the target layer answers what catches the bot.
+    // A route-travel leg is travelling - the target layer answers what catches the bot.
     if (state.RouteTravelActive && RunTargetLayer(bot, state, nullptr))
     {
         state.RestExit = "target layer";
@@ -1904,22 +1901,22 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // restart re-selects the route from its first step, so without this the bot
     // walks hundreds of yards to each finished step - or to a quest it is not
     // even on - just to find out on arrival that there is nothing to do there.
-    // Item 934: the credits the pet actions of a possessed unit earned, one line per objective (also the last one,
+    // The credits the pet actions of a possessed unit earned, one line per objective (also the last one,
     // which completes the quest and lets the skip pass below move the cursor on).
     TrackPetActionCredits(bot, state);
 
-    // Item 1054: a self-buff use's outcome (its aura on the bot, or not) before the skip pass reads the aura.
+    // A self-buff use's outcome (its aura on the bot, or not) before the skip pass reads the aura.
     NoteSelfBuffAura(bot, state);
 
     if (uint32 skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP))
     {
         BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
             .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Emit();
-        // Item 1101: the seek can land on the other faction's off-map row (the Midnight intro's Orgrimmar
+        // The seek can land on the other faction's off-map row (the Midnight intro's Orgrimmar
         // Liadrin talk after an Alliance bot's 88719 accept); the map check below would start the trip to it
         // before the step's own `|only if` is read, and the skip above is not run again while that trip is active.
         skipOffMapOnlyFalse();
-        // Item 1302: the other faction's rows can end on a row this bot has already done (the Horde `accept 78713`
+        // The other faction's rows can end on a row this bot has already done (the Horde `accept 78713`
         // after the Alliance 81930 rows, for a bot on the Isle of Dorn): the seek runs again before the map check arms
         // a trip to it.
         for (uint32 round = 0; round < 8; ++round)
@@ -1933,16 +1930,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
-    // Item 825: the step the bot works on now, written once each time it changes (advance, skip, rewind, stage, resume).
+    // The step the bot works on now, written once each time it changes (advance, skip, rewind, stage, resume).
     if (state.Route && state.Step < state.Route->Steps.size() && (state.EvRoute != state.Route || state.EvStep != state.Step))
     {
         BotGuideStep const& cur = state.Route->Steps[state.Step];
-        // Item 1063: a flight leg launched for the step the bot left is not flown on to a target the new step does not want
+        // A flight leg launched for the step the bot left is not flown on to a target the new step does not want
         // (TryFlyTo keeps a launched leg against every other target until it lands). It is kept when the new step's point
         // lies within STEP_LEG_KEEP_YD of the leg's target, or of the previous step's point (the same destination - a
         // routed trip's fly hop goes to a point on the way, 100-3000 yd short of the step's point); a step without a point
-        // ends it. A direct leg's target lies within 13 yd of its step's point (the NPC's live position, a kill spawn;
-        // 191 legs in the item 1059/1105 event logs), the next row of one step_order shares its point.
+        // ends it. A direct leg's target lies within 13 yd of its step's point (the NPC's live position, a kill spawn),
+        // the next row of one step_order shares its point.
         {
             constexpr float STEP_LEG_KEEP_YD = 40.0f;
             float lx = 0.0f, ly = 0.0f;
@@ -1962,7 +1959,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // A step change no named close covered ends the previous attempt as interrupted.
         CloseAttemptEvent(state, "interrupted", state.EvWhy ? state.EvWhy : "superseded");
         state.EvWhy = nullptr;
-        // Item 1006: the island recovery is once per visit of a step; a step entered again (a rewind, a stage) has it again.
+        // The island recovery is once per visit of a step; a step entered again (a rewind, a stage) has it again.
         state.IslandRecoverStep = UINT32_MAX;
         {
             int64 const at = ActEdgeBegin(state);
@@ -1982,12 +1979,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (cur.HasWorldCoordinate)
             ev.Real("step_x", cur.WorldX).Real("step_y", cur.WorldY);
         state.EvDoneWhy = nullptr;
-        state.GotoFloorCache = State::GotoFloor{};   // item 1105: DoGoto's walk floor is the open step's
-        // Item 961: the bot's phase list and 76642 at every Gilneas guide step open from step_order 35 on.
+        state.GotoFloorCache = State::GotoFloor{};   // DoGoto's walk floor is the open step's
+        // The bot's phase list and 76642 at every Gilneas guide step open from step_order 35 on.
         if (bot->GetMapId() == 654 && cur.Order >= 35)
             ev.Str("phases", PhasingHandler::FormatPhases(bot->GetPhaseShift())).Bool("aura_76642", bot->HasAura(76642))
                 .UInt("area", bot->GetAreaId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY());
-        // Item 961: what a kill step can see the moment it opens - the bot's phase list and the alive objectives
+        // What a kill step can see the moment it opens - the bot's phase list and the alive objectives
         // its own (phase-scoped) grid search finds within 45 yd - so a step that walks off to its guide point
         // tells "not in the bot's phases" (an empty or short list) from "none alive in reach" (count 0).
         if (cur.Action == BotGuideAction::Kill || cur.Action == BotGuideAction::Mob)
@@ -2022,7 +2019,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // The route ended but a quest it started may still be open (its
         // turn-in timed out earlier, or an objective was unsupported). Rewind
         // to the earliest unresolved quest instead of giving up on it.
-        // Item 861: a step's `|next "<guide>"` jump moved the cursor here; the guide it names is the successor
+        // A step's `|next "<guide>"` jump moved the cursor here; the guide it names is the successor
         // (Zygor leaves the guide at once, so no rewind to the guide's other open quests).
         std::string const jumpGuide = std::move(state.JumpGuide);
         state.JumpGuide.clear();
@@ -2041,7 +2038,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 return r && std::find(state.RefusedRoutes.begin(), state.RefusedRoutes.end(), r->Key) != state.RefusedRoutes.end();
             };
             if (refusedKey(next))
-                next = nullptr;   // item 614: the chain must not walk back into a guide travel refused
+                next = nullptr;   // the chain must not walk back into a guide travel refused
 
             // Cross-map: the chain may name a guide on another continent (Swamp of
             // Sorrows -> Winterspring, Blasted Lands -> Hellfire Peninsula). A
@@ -2063,8 +2060,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                     && RouterReachesRouteMap(bot, offMap, 0, offMap->StartMapId)
                     && std::find(deadly.begin(), deadly.end(), offMap->Key) == deadly.end()
                     && !BotGuideMgr::OpeningPrerequisiteBlock(bot, *offMap)
-                    && sBotGuideMgr->GuideValidOrLog(bot, offMap->Key)      // item 743
-                    // Item 1045: a mostly-dead successor GetNextRoute replaced with a non-dead guide stays replaced.
+                    && sBotGuideMgr->GuideValidOrLog(bot, offMap->Key)
+                    // A mostly-dead successor GetNextRoute replaced with a non-dead guide stays replaced.
                     && !(sBotGuideMgr->IsGuideDead(offMap->Key) && next && !sBotGuideMgr->IsGuideDead(next->Key)))
                     next = offMap;
             }
@@ -2078,7 +2075,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 TouchRouteHist(bot, state, now);
                 WriteRouteExit(bot->GetGUID(), state, "next_chain", nextKey);
                 EnterRoute(bot, state, next);
-                // Item 912: a guide entered through the chain or a step jump is the guide's own successor, even a
+                // A guide entered through the chain or a step jump is the guide's own successor, even a
                 // side guide (Chromie Time -> the Dragonflight intro): the cursor says so, and a relog keeps it.
                 state.RouteChained = true;
                 SaveRouteCursor(bot, state);
@@ -2124,10 +2121,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // No step runs on a map other than its own (item 497), whichever path moved
+    // No step runs on a map other than its own, whichever path moved
     // the cursor here - a travel reselect, the satisfied-step seek, the guide
-    // chain. Its coordinates would be read on the bot's map (item 717: a map-0
-    // point flown to on map 870, off the continent into fatigue); the trip to
+    // chain. Its coordinates would be read on the bot's map (a map-0
+    // point flown to on map 870 lies off the continent, into fatigue); the trip to
     // the step's map starts on the next tick instead.
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap))
@@ -2160,7 +2157,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // `ResolveStepQuest`'s quest. Without this a `kill` with no quest id of its
     // own refreshed nothing while it credited kills - which is also what the
     // death counter below reads as "this step is still advancing, do not give
-    // up on it" (roadmap item 90).
+    // up on it".
     bool const objectiveLeg = step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob
         || step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Objective
         || step.Action == BotGuideAction::Complete || step.Action == BotGuideAction::Use
@@ -2179,7 +2176,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         {
             state.ProgressData = progress;
             state.LastObjectiveCreditMs = now;
-            // Item 484: a credit ends a bound row's wait/idle state (the next wait is a new one).
+            // A credit ends a bound row's wait/idle state (the next wait is a new one).
             state.BoundWaitStep = UINT32_MAX;
             state.BoundWrapGroup = UINT32_MAX;
             state.BoundIdleRows = 0;
@@ -2201,7 +2198,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // progress above and by Advance, so only deaths that bought no progress count.
     if (state.DeathCount >= DEATH_GIVEUP_COUNT)
     {
-        // Item 775: an ordinary stop (relog retry, then `bot_stopped`), never a skip.
+        // An ordinary stop (relog retry, then `bot_stopped`), never a skip.
         uint32 const questId = ResolveStepQuest(state, step);
         std::string const detail = "died " + std::to_string(state.DeathCount) + " time(s) at this step ("
             + ActionName(step.Action) + "), no progress";
@@ -2218,9 +2215,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // otherwise let a bot that re-enters an effect reset its own watchdog and
     // never advance (the Northshire Vineyards fire is exactly such a trap).
     //
-    // The step's budget is its *interaction* one now (roadmap item 110):
-    // `StepInteractionTimeout` is the same computation this used to do inline
-    // (all of it tunable at runtime, `.reload config`, in seconds), read here and
+    // The step's budget is its *interaction* one:
+    // `StepInteractionTimeout` (all of it tunable at runtime, `.reload config`, in seconds), read here and
     // by the phase hand-over's log. The walk to the step's target is charged to
     // the travel clock below instead.
     uint32 const travelTimeout = ConfigSecondsToMs("Bot.Questing.TravelTimeout", TRAVEL_STEP_TIMEOUT_MS / 1000);
@@ -2230,7 +2226,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the ticks the action did not ask to walk are what this bounds, so a distant
     // target no longer spends it walking (that is the travel clock's job, checked
     // at the end of the tick where the action's own answer is known).
-    // Item 1168: minus the target layer's open fight or rest (its time is the layer's, not the step's).
+    // Minus the target layer's open fight or rest (its time is the layer's, not the step's).
     uint32 const interactCharged = state.ChargedMs(State::BudgetPhase::Interact, now)
         - std::min(state.ChargedMs(State::BudgetPhase::Interact, now), state.OpenLayerHoldMs(now, LAYER_HOLD_UNCHARGED_MAX_MS));
 
@@ -2251,7 +2247,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
 
     // Ground hazards (standing fires, etc.) take precedence over the current
-    // step, and over a cast in flight (roadmap item 468): a channelled quest item
+    // step, and over a cast in flight: a channelled quest item
     // or hearthstone (up to 10 s) must not keep the bot standing in the effect, so
     // AvoidHazards cancels the cast once it has a threat and an escape point. A
     // casting bot with no hazard falls through to the wait below.
@@ -2261,7 +2257,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // Item 934: a Zygor `|petaction N` step is played with the unit the bot possesses (the Eye of Acherus for 12641):
+    // A Zygor `|petaction N` step is played with the unit the bot possesses (the Eye of Acherus for 12641):
     // the body stays, the unit flies to the step's point and fires its pet-bar slot. Ahead of the cast gate below:
     // the possession is the body's channel (51852 stays CURRENT_CHANNELED_SPELL while the Eye is possessed), which
     // that gate would wait out forever.
@@ -2270,17 +2266,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // Otherwise a cast or channel in flight must not be disturbed by this
     // controller: a spell with the Movement interrupt flag - the hearthstone the
-    // travel executor starts (patch 0051), and the guide's quest-item use (patch
-    // 0015) - is cancelled the moment the caster starts moving, so the walk below
+    // travel executor starts, and the guide's quest-item use - is cancelled the moment the caster starts moving, so the walk below
     // has to wait the cast out (at most 10 s for the hearthstone).
     if (bot->HasUnitState(UNIT_STATE_CASTING))
     {
-        // Item 471 run 5: the Recuperate cast itself is "casting" - it must keep the hold fresh,
+        // The Recuperate cast itself is "casting" - it must keep the hold fresh,
         // or the gate (which this return precedes) goes stale 750 ms into the rest.
-        // Item 666: a `rest mana` window compares mana (100 without a pool), any other health.
+        // A `rest mana` window compares mana (100 without a pool), any other health.
         float const restResource = state.RestLastMana
             ? (bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f) : bot->GetHealthPct();
-        // Item 669: a `rest ready` window stays held while the bot is not ready, or still channels / sits
+        // A `rest ready` window stays held while the bot is not ready, or still channels / sits
         // (the rotation's cancel_channel rule needs `resting` true to stand it up).
         bool const restHeld = state.RestReady
             ? (!sBotRotationMgr->IsReadyForCombat(bot) || RestAuraUp(bot))
@@ -2295,7 +2290,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
     state.RestExit = "step action";
 
-    // Item 1054: the aura an earlier self-buff use row of this quest put up is kept up on the quest's later rows
+    // The aura an earlier self-buff use row of this quest put up is kept up on the quest's later rows
     // (a death, a relog or a rewind lands past the use row), before the row - or a walk, or a fight - acts.
     if (KeepSelfBuffUp(bot, state, step))
     {
@@ -2304,31 +2299,31 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
 
     // A fight that is going badly is broken off here, before any step action can
-    // re-engage it (roadmap item 106): the bot walks out of the pack it cannot
+    // re-engage it: the bot walks out of the pack it cannot
     // beat, and comes back once it is out of the fight and back on its feet. A
     // fire underfoot is the more immediate danger, so this runs after hazard
     // avoidance - and before every step action, which is what keeps the step
     // from walking the bot back into the mobs it is running from.
     sBotTargetMgr->Sample(bot, state.Layer);
-    // Item 813: grab_and_go's leaving phase is its own walk away (and its own `fight_back`) - and a cursor that
+    // grab_and_go's leaving phase is its own walk away (and its own `fight_back`) - and a cursor that
     // just advanced off a grab_and_go step is the target layer's to decide this tick (it starts the leaving when
     // an attacker is on), not a retreat's.
     bool const grabAdvanced = state.Layer.Situation == BotSituation::GrabAndGo && !state.Layer.GrabHeld
         && TargetHintKey(state, &step) != state.Layer.SituationStep;
-    // Item 1178: a bot caught short of its vehicle on the approach lane runs for the seat instead.
+    // A bot caught short of its vehicle on the approach lane runs for the seat instead.
     if (!state.Layer.Leaving && !grabAdvanced && !state.Layer.LaneRunForVehicle && RetreatFromFight(bot, state))
         return;
 
-    // Item 810: the target layer owns every fight - the attackers, the party's, whatever stands in
+    // The target layer owns every fight - the attackers, the party's, whatever stands in
     // the way and the step's own objectives (the step names them to it). The step action runs only
     // on a tick it yields.
-    // Item 1168: a fight or rest it holds the tick for is not charged to the step's interaction clock.
+    // A fight or rest it holds the tick for is not charged to the step's interaction clock.
     bool const layerHeld = RunTargetLayer(bot, state, &step);
     NoteLayerHold(bot, state, now, layerHeld && state.LayerFightOrRest);
     if (layerHeld)
         return;
 
-    // Item 1327: the taxi flight a `talk` row's spell click started (RideTaxiClick) carries the bot: the row holds, plans
+    // The taxi flight a `talk` row's spell click started (RideTaxiClick) carries the bot: the row holds, plans
     // no trip and spends no step budget until it lands, as a player sits the flight out.
     if (bot->IsInFlight() && !state.Trip.Mode && state.TaxiClickRoute == state.Route && state.TaxiClickStep == state.Step)
     {
@@ -2344,7 +2339,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     DiagEnterStep(bot, state, step);
 
-    // Zygor's `|invehicle` (roadmap item 84): the guide expects a vehicle or a
+    // Zygor's `|invehicle`: the guide expects a vehicle or a
     // client scene to carry the bot (`Begin the Mind Vision |invehicle`,
     // `Begin Flying to Suramar |invehicle`). The framework drives no vehicle and
     // runs no scene, so the leg is not walked - it is skipped. Walking a leg the
@@ -2358,7 +2353,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!step.InVehicle && DriveControlledVehicle(bot, state, step))
         return;
 
-    // Item 1176: a `use` row whose spell is a spellclick vehicle's own (Horseman's Call 52362 of the Acherus Deathcharger
+    // A `use` row whose spell is a spellclick vehicle's own (Horseman's Call 52362 of the Acherus Deathcharger
     // 28782 - the Alliance copy of 12687 has no `|invehicle` row before it) boards that vehicle first, as a player does.
     if (!step.InVehicle && step.Action == BotGuideAction::Use && !step.ItemId && step.SpellId && !bot->GetVehicle()
         && DriveVehicleLeg(bot, state, step, step.SpellId))
@@ -2377,7 +2372,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (DriveVehicleLeg(bot, state, step))
             return;
 
-        // Item 1176: a leg whose point has a spellclick vehicle spawned by it (the Havenshire horses 28605-28607 at
+        // A leg whose point has a spellclick vehicle spawned by it (the Havenshire horses 28605-28607 at
         // 12680's stable) is walked to when the bot is not there yet - a bot back from the graveyard found no horse in
         // reach and skipped the leg, then stopped on the next row with no vehicle. A leg with no such spawn (a client
         // scene) is still skipped, not walked.
@@ -2403,7 +2398,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // Item 508: Zygor's `|only if` / `|future`, once per step entry. A false `only` expression skips
+    // Zygor's `|only if` / `|future`, once per step entry. A false `only` expression skips
     // the step like the `|invehicle` leg above; an unknown atom counts as true (the step still runs).
     // `|future`: the step acts although its quest is not in the log (IsStepSatisfied reads HasFuture).
     if ((step.HasOnly || step.HasFuture) && (state.CondCheckedRoute != state.Route || state.CondCheckedStep != state.Step))
@@ -2417,7 +2412,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             {
                 DiagStep(bot, state, "cond only=false skip", failing);
                 BotGuideCondMaybeLogCounters();
-                // Item 484: a bound row that does not apply to this bot hands over to a row of its
+                // A bound row that does not apply to this bot hands over to a row of its
                 // group that does; only a group none of whose rows applies is left.
                 if (step.Bound)
                 {
@@ -2446,7 +2441,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // action (a walk, an attack) in the same tick.
     if (DriveTeleportObjectExit(bot, state))
         return;
-    // Item 1071: a target aboard a transport is reached by flying onto it, and left by flying off.
+    // A target aboard a transport is reached by flying onto it, and left by flying off.
     if (DriveTransportBoard(bot, state, step))
         return;
     if (RewindToWalkInChain(bot, state, step))
@@ -2461,7 +2456,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (bot->HasUnitState(UNIT_STATE_CASTING))
         return;
 
-    // Item 571 P1: between guide steps (and right after a turn-in, whose next tick lands
+    // Between guide steps (and right after a turn-in, whose next tick lands
     // here) a friendly vendor near the route is visited when the bot has repair / sell work.
     // The visit is judged against where the bot is going: the routed hop's walk
     // destination (an edge hop's start), else the step's own point on this map.
@@ -2494,7 +2489,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // bot away from the hop it is heading to and, once a flight has started,
     // cannot be allowed to run at all. Checked after StartStepTravel above, which
     // is what arms the trip.
-    // Item 1021: a `use` row whose creature is already in the item spell's reach ends the step's walk there and acts, as
+    // A `use` row whose creature is already in the item spell's reach ends the step's walk there and acts, as
     // a player uses the item once the target is in range. The row's point need not be standable: Cup of Elune Bunny
     // 35381's row resolves inside the font's model, 6 yd under the platform the bunny stands on, so the walk hop never
     // arrives (OnTargetFloor) and its watchdog failed the step 1 yd from the bunny.
@@ -2522,7 +2517,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // Item 484: a bound row is done by its step's complete condition (or a finished quest) and
+    // A bound row is done by its step's complete condition (or a finished quest) and
     // by nothing else; the whole group is stepped past at once.
     if (step.Bound && IsBoundStepDone(bot, step))
     {
@@ -2531,9 +2526,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
 
     // A step whose *targets* the core resolves above this bot is refused here,
-    // before the walk-in and the first attack (roadmap item 101): the death
+    // before the walk-in and the first attack: the death
     // counter below stays the last resort for everything that actually reaches
-    // combat. Route-content selection (item 97) can only see a guide's band, and
+    // combat. Route-content selection can only see a guide's band, and
     // the guides are zone-wide (one 10..30 band for all of Duskwood), so a
     // per-step answer is the only place the *fight* can be judged before it
     // happens.
@@ -2545,7 +2540,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // so a step the action already moved past cannot be abandoned by the check.
     uint32 const stepIndex = state.Step;
 
-    // The tick's action decides the step's phase (roadmap item 110): this call
+    // The tick's action decides the step's phase: this call
     // says "the bot is in position, so the interaction clock runs", and the walk
     // each action issues through `WalkToTarget` moves the charge back to the
     // travel clock. Every action therefore either walked this tick (travel) or
@@ -2554,11 +2549,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // keeps the arrival from being skipped by the travel budget.
     BeginInteractPhase(state, now);
 
-    // Item 484: while a bound row's handler runs, an `Advance` it asks for (a hint reached, a
+    // While a bound row's handler runs, an `Advance` it asks for (a hint reached, a
     // target not found) stays inside the step's group - see Advance.
     state.BoundGuard = step.Bound;
 
-    // Item 861: a step whose only completion is its entry jumps (`Choose an Expansion |complete false`) holds
+    // A step whose only completion is its entry jumps (`Choose an Expansion |complete false`) holds
     // until one fires (ApplyStepJumps, each tick); the step's own watchdog still runs.
     if (IsJumpHeldStep(state))
     {
@@ -2574,11 +2569,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // Item 799: a scripted-event step is started and held by its executor; the switch below is its act phase.
+    // A scripted-event step is started and held by its executor; the switch below is its act phase.
     if (step.HasScriptedEvent() && DoScriptedEvent(bot, state, step))
         return;
 
-    // Item 916: a talk/target line naming several `##ids` acts on the nearest living one of them.
+    // A talk/target line naming several `##ids` acts on the nearest living one of them.
     BotGuideStep narrowedStep;
     BotGuideStep const* actStep = &step;
     if ((step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Target) && step.TargetIds.size() > 1)
@@ -2609,8 +2604,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         case BotGuideAction::Complete:                             DoHint(bot, state, step); break;
         case BotGuideAction::Use:
         case BotGuideAction::Cast:                                 DoUse(bot, state, step); break;
-        // Zygor's gameobject click (`click Kurzen Cage##4154`, roadmap item 103):
-        // a step of its own now that the compiler carries the object it names.
+        // Zygor's gameobject click (`click Kurzen Cage##4154`):
+        // a step of its own, the compiler carries the object it names.
         case BotGuideAction::Click:                                DoClick(bot, state, step); break;
         case BotGuideAction::Home:                                 DoHome(bot, state, step); break;
         case BotGuideAction::Buy:                                  DoBuy(bot, state, step); break;
@@ -2668,7 +2663,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 && ChooseChromieTimeline(bot, state, step))
                 break;      // walking to the NPC, retrying, or chose and advanced
 
-            // Item 1327: a creature whose spell click sends a taxi (Scourge Gryphon 29501 up to Acherus) is clicked and
+            // A creature whose spell click sends a taxi (Scourge Gryphon 29501 up to Acherus) is clicked and
             // ridden; the row ends when the flight lands, so the arrival row after it is judged where the taxi set it down.
             if (step.NpcId && RideTaxiClick(bot, state, step))
                 break;
@@ -2683,7 +2678,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 if (CreditNpcGossipObjective(bot, state, step))
                     break;      // walking to the NPC, picking its scripted gossip, or credited it
 
-                // Item 1302: the row's own `|gossip` option, picked when the NPC offers it to this bot.
+                // The row's own `|gossip` option, picked when the NPC offers it to this bot.
                 if (PickTalkStepGossipOption(bot, state, step))
                     break;      // walking to the NPC, selected the option (advanced), or waiting for its credit
 
@@ -2693,14 +2688,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             else if (step.QuestId)
             {
                 // A `talk` leg naming no NPC (Zygor `talk with Highlord Darion
-                // Mograine |q 58902/1`, roadmap item 506): the interaction is the
+                // Mograine |q 58902/1`): the interaction is the
                 // scripted gossip option of the NPC standing at the step point, or
                 // the quest's TALKTO objective.
                 if (CreditGossipSelectObjective(bot, state, step))
                     break;
                 if (CreditTalkToObjective(bot, state, step.QuestId))
                     break;
-                // Item 775: an id-less talk line (item 780's `talk_unbound`) stops the bot.
+                // An id-less talk line (`talk_unbound`) stops the bot.
                 DiagStep(bot, state, "talk/target step without an npc id");
                 FailStep(bot, state, step.QuestId, STOP_TALK_NO_NPC, "`" + step.NpcName
                     + "`: the step names no npc id and no gossip/TALKTO objective of the quest credited at its point");
@@ -2715,7 +2710,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             Advance(bot, state);
             break;
         case BotGuideAction::Ding:                                 DoDing(bot, state, step); break;
-        // Zygor's `|tip` text (item 777's compile carries it on leveling guides too): words for
+        // Zygor's `|tip` text (the compile carries it on leveling guides too): words for
         // the player, nothing to execute - the line is read, not skipped on a defect.
         case BotGuideAction::Tip:
             DiagStep(bot, state, "tip line (text for the player, nothing to execute)");
@@ -2730,7 +2725,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
     state.BoundGuard = false;
 
-    // The travel clock of the step's two budgets (roadmap item 110), checked
+    // The travel clock of the step's two budgets, checked
     // *after* the action: only the action knows whether the walk this tick asked
     // for is the one that arrived, and a bot that arrives on the tick its walk
     // runs out of budget must get its interaction rather than a skip. An action
@@ -2740,7 +2735,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // mistaken for an uncreditable objective. `Advance` (which every action that
     // ends a step calls) zeroes both clocks, so a step that already moved on
     // cannot be abandoned here.
-    // The arrival (roadmap item 110's own log line, Bot.Questing.Debug): the
+    // The arrival (its own log line, Bot.Questing.Debug): the
     // action ran and did *not* ask to walk, so the approach just ended and the
     // step's interaction budget is what will be spent from here. A walking tick
     // ends with the phase on Travel instead, which just re-arms the line.
@@ -2762,7 +2757,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
 BotQuestMgr::State* BotQuestMgr::FindState(ObjectGuid guid) const
 {
-    // Item 436: _states is a shared std::map reached from every map-update thread.
+    // _states is a shared std::map reached from every map-update thread.
     // Nodes are stable, so the lock only has to cover the tree walk / insert / erase.
     std::lock_guard<std::mutex> lock(_statesMutex);
     auto& states = const_cast<std::map<ObjectGuid, State>&>(_states);
@@ -2778,7 +2773,7 @@ BotQuestMgr::State& BotQuestMgr::StateFor(ObjectGuid guid)
 
 void BotQuestMgr::StopBot(ObjectGuid guid, char const* endedBy)
 {
-    // Item 1209: a `.bots moveto` run ends with the session, as its own result does: the immunity the run set goes
+    // A `.bots moveto` run ends with the session, as its own result does: the immunity the run set goes
     // back while the player is still in the world (LogoutBot calls this before LogoutPlayer), and a relog does not
     // resume the stale run.
     {
@@ -2819,7 +2814,7 @@ void BotQuestMgr::StopBot(ObjectGuid guid, char const* endedBy)
     auto itr = _states.find(guid);
     if (itr != _states.end())
     {
-        // Item 829: the open segment ends as the logout / shutdown first; the spans close after it with no new segment.
+        // The open segment ends as the logout / shutdown first; the spans close after it with no new segment.
         {
             State& st = itr->second;
             int64 const at = BotEventLog::NowMs();
@@ -2827,7 +2822,7 @@ void BotQuestMgr::StopBot(ObjectGuid guid, char const* endedBy)
             ActSegEnd(st, at, endedBy);
             st.Act.Ending = true;
         }
-        // Item 832: a retreat still open at logout closes with it.
+        // A retreat still open at logout closes with it.
         if (itr->second.RetreatActive)
         {
             BotEvent("Combat", "retreat", "end").Guid(guid).Span(itr->second.EvAttemptId, itr->second.Trip.EvTripId)
@@ -2870,7 +2865,7 @@ std::size_t BotQuestMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
     return left;
 }
 
-// --- Item 829: per-update accounting ---------------------------------------------
+// --- per-update accounting ---------------------------------------------
 
 void BotQuestMgr::ActFlush(State::Activity& a, int64 now)
 {
@@ -3121,7 +3116,7 @@ void BotQuestMgr::UpdateActivity(Player* bot)
     ActSegWrite(state);
 }
 
-// --- Item 775: a step the bot cannot complete stops it ------------------------
+// --- a step the bot cannot complete stops it ------------------------
 
 void BotQuestMgr::LoadStoppedBots()
 {
@@ -3386,7 +3381,7 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
         return true;
     }
 
-    // Item 810: the target layer fights the grind - its `grinding` situation ranks the grind
+    // The target layer fights the grind - its `grinding` situation ranks the grind
     // area's mobs, and it counts the kills - so this runs on a tick it had nothing to engage.
     if (bot->GetDistance2d(state.GrindX, state.GrindY) > radius)
     {
@@ -3433,13 +3428,13 @@ void BotQuestMgr::DoDing(Player* bot, State& state, BotGuideStep const& step)
 
 bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 questId) const
 {
-    // Item 484: a bound row has one done rule, whatever its action.
+    // A bound row has one done rule, whatever its action.
     if (step.Bound)
         return IsBoundStepDone(bot, step);
 
     QuestStatus const status = bot->GetQuestStatus(questId);
     bool const rewarded = status == QUEST_STATUS_REWARDED || bot->IsQuestRewarded(questId);
-    // Item 508: a `|future` step is performed before the quest is in the log, so NONE is not "done".
+    // A `|future` step is performed before the quest is in the log, so NONE is not "done".
     bool const finished = rewarded || (status == QUEST_STATUS_NONE && !step.HasFuture) || status == QUEST_STATUS_COMPLETE;
 
     switch (step.Action)
@@ -3461,7 +3456,7 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
             Quest const* acceptQuest = sObjectMgr->GetQuestTemplate(questId);
             if (IsPureTurnInQuest(acceptQuest))
                 return rewarded;
-            // Item 861: one alternative of an `|or` accept group - any alternative held or done satisfies it.
+            // One alternative of an `|or` accept group - any alternative held or done satisfies it.
             for (uint32 alt : step.OrQuests)
                 if (bot->GetQuestStatus(alt) != QUEST_STATUS_NONE || bot->IsQuestRewarded(alt))
                     return true;
@@ -3477,17 +3472,17 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         // rewarded or not on the log at all. A `click` leg is the same: the object
         // is used for the step's quest, so a quest that is done with has nothing
         // left to click.
-        // Item 706: a `collect` of a source item (not an objective of its quest,
+        // A `collect` of a source item (not an objective of its quest,
         // IsCollectSourceItemStep) is also done once the bot holds the item - the
         // quest only finishes after a later step turns it into the objective item.
         case BotGuideAction::Collect:
             return finished || StepOwnObjectiveFull(bot, step, questId) || (IsCollectSourceItemStep(step) && bot->HasItemCount(step.ItemId, SourceItemCollectCount(step), true));
         // An objective step whose `|complete` is a zone change made through a portal at its point is done
         // once the bot is in that zone, not when its quest is complete (FindStepZoneExitCaster).
-        // Item 1087: a completable arrival row (IsCompletableArrivalRow) is done when its quest is turned in or by the
+        // A completable arrival row (IsCompletableArrivalRow) is done when its quest is turned in or by the
         // goto distance test - a quest complete in the log does not walk the bot there ("Teleport Upstairs |goto ...
-        // < 10 |noway |c |q 12657" is complete the moment 12657 is accepted). An incomplete quest keeps the old rule:
-        // the step's own action waits at the point for its credit (item 1008).
+        // < 10 |noway |c |q 12657" is complete the moment 12657 is accepted). An incomplete quest keeps the plain rule:
+        // the step's own action waits at the point for its credit.
         case BotGuideAction::Objective:
             if (status == QUEST_STATUS_COMPLETE && !rewarded && IsCompletableArrivalRow(step))
                 return AtArrivalRowPoint(bot, step) && !FindStepZoneExitCaster(bot, step);
@@ -3524,7 +3519,7 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
 
     while (skipped < maxSteps && state.Step < state.Route->Steps.size())
     {
-        // Item 861: the step's jumps on every skip pass (a pending completion jump, then the entry jumps).
+        // The step's jumps on every skip pass (a pending completion jump, then the entry jumps).
         if (uint32 const jumped = ApplyStepJumps(bot, state))
         {
             skipped += jumped;
@@ -3576,16 +3571,16 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
             lastQuest = sideQuest;
 
         uint32 const questId = step.QuestId ? step.QuestId : lastQuest;
-        // Item 1087: a quest-less coordinate row before its step's completable arrival row is the walk that gets there
+        // A quest-less coordinate row before its step's completable arrival row is the walk that gets there
         // (the teleport pad): it is done when that arrival row is, not when the quest is complete in the log.
         BotGuideStep const* const arrival = ArrivalRowAfter(*state.Route, state.Step);
         bool const satisfied = arrival ? IsStepSatisfied(bot, *arrival, arrival->QuestId)
             : questId && IsStepSatisfied(bot, step, questId);
 
-        // Item 586: an unbound step's Zygor `|complete` is ORed with the action's done rule, on every pass
+        // An unbound step's Zygor `|complete` is ORed with the action's done rule, on every pass
         // (also a step with no quest id). An unknown/unparsed row counts false. The per-kind counters are fed
         // only by the advancing evaluation, so a step that stays false does not grow them each tick. A bound
-        // row keeps its item 484 rule (IsBoundStepDone).
+        // row keeps its own rule (IsBoundStepDone).
         if (!satisfied && !step.Bound && step.HasComplete
             && EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, false, nullptr, nullptr))
         {
@@ -3619,8 +3614,8 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
 
         if (!satisfied)
             break;                              // the live frontier: stop here
-        // Item 1059: a `|walk` row is walked through, not skipped, while a row after it still needs doing.
-        // Item 1147: except a walk out of a building for a bot already out of it (PassWalkOutRow).
+        // A `|walk` row is walked through, not skipped, while a row after it still needs doing.
+        // Except a walk out of a building for a bot already out of it (PassWalkOutRow).
         if (step.ForceWalk && ForceWalkLeadsIn(bot, state, state.Step, questId) && !PassWalkOutRow(bot, state, state.Step))
             break;
 
@@ -3638,7 +3633,7 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
         Advance(bot, state);
         ++skipped;
     }
-    // Item 861: a completion jump the last Advance chose.
+    // A completion jump the last Advance chose.
     skipped += ApplyStepJumps(bot, state);
 
     return skipped;
@@ -3658,8 +3653,8 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     state.DeathMs = 0;
     // A step that keeps killing the bot must not refresh its own watchdog: the
     // corpse-recovery layer revives the bot a few seconds later, so the refresh
-    // used to restart the step's budget on every death and the timeout that was
-    // supposed to end the loop never fired (roadmap item 90). The first
+    // would restart the step's budget on every death and the timeout that is
+    // supposed to end the loop would never fire. The first
     // DEATH_WATCHDOG_REFRESH_MAX resurrections still hand the interrupted step a
     // fresh budget - a single death must resume the step normally - and after
     // that the step's own timeout governs again, whatever
@@ -3750,7 +3745,7 @@ void BotQuestMgr::ForgetProgress(ObjectGuid guid)
 
 void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
 {
-    // Item 487. Cheap throttle: the clocks are minutes long.
+    // Cheap throttle: the clocks are minutes long.
     if (state.NextTrackMs && int32(now - state.NextTrackMs) < 0)
         return;
     state.NextTrackMs = now + 5000;
@@ -3856,7 +3851,7 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     if (!bot || !state.Route || state.Route->Key.empty())
         return;
 
-    // The cursor carries the step's failed attempts with where it stands (item 775): the
+    // The cursor carries the step's failed attempts with where it stands: the
     // relog retry's count must survive the relog it is.
     sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
         state.StepAttempts, state.FailStepIndex, state.StepPlayedS, CursorStepOrder(*state.Route, state.Step),
@@ -3923,7 +3918,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
         return false;
     }
 
-    // Item 895: refuse a stage that leaves no quest step with work for the bot. A step whose `only`
+    // Refuse a stage that leaves no quest step with work for the bot. A step whose `only`
     // condition excludes the bot is skipped at entry (cond only=false), so it is no work either.
     {
         bool anyWork = false;
@@ -3968,12 +3963,12 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     state.SceneWalkStep = UINT32_MAX;
     state.SceneFocusStep = UINT32_MAX;
     state.SceneSeated = false;
-    // Item 1166: the staged step plans its travel afresh, as an opened step does: a stage onto the step whose trip it
+    // The staged step plans its travel afresh, as an opened step does: a stage onto the step whose trip it
     // cleared (EnterRoute) left TravelStartedStep on it, and the step walked straight at its point with no trip.
     state.TravelCheckStep = UINT32_MAX;
     state.TravelStartedStep = UINT32_MAX;
     {
-        // Item 1302: as EnsureStarted (item 1101), a staged row whose `|only if` excludes this bot (a Horde bot staged
+        // As EnsureStarted, a staged row whose `|only if` excludes this bot (a Horde bot staged
         // on the guide's Alliance-only Stormwind row) arms no trip: UpdateBot's off-map `|only if` skip passes it, and
         // that skip does not run while a trip is active (the trip walked toward Stormwind until its hop watchdog fired).
         uint32 const map = StepTargetMap(route, at);
@@ -3987,7 +3982,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
 
     index = at;
     usedKey = route->Key;
-    // Item 934: the stage a `.bots quest` edit right after it puts the cursor back on (RestageAfterQuestEdit).
+    // The stage a `.bots quest` edit right after it puts the cursor back on (RestageAfterQuestEdit).
     state.StagedRouteKey = route->Key;
     state.StagedOrder = stepOrder;
     state.StagedMs = getMSTime();
@@ -4053,25 +4048,23 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // A levelling bot is never *selected* onto a side guide (daily, blueprint, glyph, tutorial, `(Story Only)`):
     // SelectRoute refuses the kind. A cursor on one is kept like any other: every way a bot now holds one - its
     // previous guide's chain or a step jump (Chromie Time step 3 -> 'Intro & The Waking Shores (Story Only)'),
-    // `.bots guide stage` - is a guide it was put on, and a relog does not undo it (item 1061).
+    // `.bots guide stage` - is a guide it was put on, and a relog does not undo it.
 
     route = stored;
 
-    // Item 484: the persisted Zygor step's first row in the route as loaded now (a raw index only
+    // The persisted Zygor step's first row in the route as loaded now (a raw index only
     // for a cursor written before `step_order` existed).
     uint32 const cursorStep = CursorIndexIn(*stored, *cursor);
 
     // The stored key must be a route this bot can walk *at all*: the class the
     // guide belongs to and the level band it is for are the guide's own, and a
     // cursor written before the fit gate existed (or written while the bot was
-    // inside a band it has since left) is not evidence that they match. Measured
-    // live (item 248's session): a level-15 Warrior resuming `...\Warlock\Warlock
-    // Intro & Artifacts` and a level-17 Mage resuming `...\Rogue Pickpocketing
-    // Quest Line` walked them to their last step, doing nothing at every step the
+    // inside a band it has since left) is not evidence that they match. A level-15 Warrior
+    // resuming `...\Warlock\Warlock Intro & Artifacts` would walk it to its last step, doing nothing at every step the
     // guide's class cannot execute. Refusing the cursor here costs one selection;
-    // keeping it costs the rest of the session (roadmap item 250).
+    // keeping it costs the rest of the session.
     //
-    // Item 1312: one refusal is kept. A bot that levelled past its guide's band maximum on a map it cannot leave (the
+    // One refusal is kept. A bot that levelled past its guide's band maximum on a map it cannot leave (the
     // Death Knight starting zone, map 609, has no exit until the chain itself sends the bot out) has no other route
     // there: the selection that follows the drop picks a guide on another map (Chromie Time) and stops on no_route at
     // every login. Its class guide is the only way out, so the cursor stays when the class fits, the level is not
@@ -4092,7 +4085,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         return false;
     }
 
-    // Item 1331: on a map no loaded travel edge leaves (the Death Knight starting zone, map 609), a cursor whose
+    // On a map no loaded travel edge leaves (the Death Knight starting zone, map 609), a cursor whose
     // current step lies on another map is a step the bot cannot reach: only the chain that starts on this map
     // sends it out. Such a cursor (Chromie Time step 2, on map 0, written for a level-11 Death Knight) is dropped,
     // and the selection that follows picks the guide on the bot's map. A guide that starts on the bot's map keeps
@@ -4108,7 +4101,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         return false;
     }
 
-    // Item 743: a persisted guide whose `condition_valid` the bot fails is dropped like one that does not fit it.
+    // A persisted guide whose `condition_valid` the bot fails is dropped like one that does not fit it.
     if (!sBotGuideMgr->GuideValidOrLog(bot, cursor->GuideKey))
     {
         GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "condition_valid_false").Emit();
@@ -4116,7 +4109,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         return false;
     }
 
-    // Item 1045: a stored guide whose quests are mostly dead is dropped only when a strict selection finds a
+    // A stored guide whose quests are mostly dead is dropped only when a strict selection finds a
     // non-dead guide other than it; with none left the cursor is kept.
     if (uint32 quests = 0, dead = 0; sBotGuideMgr->IsGuideDead(cursor->GuideKey, &quests, &dead))
     {
@@ -4204,7 +4197,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
 
 namespace
 {
-// Item 485: total XP across levels (levels below `level` fully earned plus the current bar).
+// Total XP across levels (levels below `level` fully earned plus the current bar).
 uint64 BotTotalXp(uint32 level, uint32 xp)
 {
     uint64 total = xp;
@@ -4315,7 +4308,7 @@ void BotQuestMgr::WriteRouteExit(ObjectGuid guid, State& state, char const* reas
     stmt->setUInt32(i++, state.RouteTransitions);
     CharacterDatabase.Execute(stmt);
 
-    // Item 790: the row just written joins this bot's death memory, so a route it
+    // The row just written joins this bot's death memory, so a route it
     // keeps dying in is avoided from this exit on, not only after the next login.
     if (h.Deaths && std::string_view(reason) != "goal_change")
     {
@@ -4411,12 +4404,12 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
 {
     state.Route = route;
     state.Step = 0;
-    state.PendingJump = nullptr;     // item 861: jumps belong to the guide they were chosen in
+    state.PendingJump = nullptr;     // jumps belong to the guide they were chosen in
     state.PendingJumpRoute = nullptr;
     state.JumpGuide.clear();
     state.JumpCount = 0;
-    state.RouteChained = false;     // item 912: the route-end transition sets it after entering its successor
-    state.StepAttempts = 0;   // item 775: a new route pass has no failed step
+    state.RouteChained = false;     // the route-end transition sets it after entering its successor
+    state.StepAttempts = 0;   // a new route pass has no failed step
     state.FailStepIndex = UINT32_MAX;
     RefreshStepBudget(state, getMSTime());
     state.GivenUpQuests.clear();
@@ -4476,7 +4469,7 @@ uint32 BotQuestMgr::FindTakenBranchSibling(Player* bot, Quest const* quest, uint
 void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId, char const* endedBy)
 {
     ScopedValue<char const*> const closeAs(state.EvAdvanceAs, endedBy);
-    state.BoundGuard = false;   // item 484: a given-up quest is left, bound rows included
+    state.BoundGuard = false;   // a given-up quest is left, bound rows included
 
     // A quest's guide steps are contiguous (accept -> objectives -> turn-in), so moving past its
     // last step skips the quest as a unit. Bounded like SkipSatisfiedSteps: a malformed route must
@@ -4495,7 +4488,7 @@ void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId, ch
 
 void BotQuestMgr::Advance(Player* bot, State& state)
 {
-    // Item 484: a bound row's handler does not leave the step for any reason but the step's
+    // A bound row's handler does not leave the step for any reason but the step's
     // completion: its "advance" is the group's loop (the next bound row, or the row again).
     if (state.BoundGuard && !state.Halted && state.Route && state.Step < state.Route->Steps.size()
         && state.Route->Steps[state.Step].Bound)
@@ -4525,7 +4518,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
         state.EvDoneWhy = nullptr;
         CloseAttemptEvent(state, state.EvAdvanceAs ? state.EvAdvanceAs : "done", "");   // before the retry count below is spent
     }
-    // Item 775: the failing step itself completed - its retry count is spent. Advancing any
+    // The failing step itself completed - its retry count is spent. Advancing any
     // other step (the objective steps a turn-in's rewind walks again) keeps it.
     if (state.Step == state.FailStepIndex)
     {
@@ -4533,7 +4526,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
         state.StepAttempts = 0;
     }
     ++state.Step;
-    // Item 861: the cursor left the last row of its Zygor step - the step completed. Its first completion jump
+    // The cursor left the last row of its Zygor step - the step completed. Its first completion jump
     // whose condition holds is taken at the next ApplyStepJumps (a caller's loop never sees the cursor jump).
     if (state.Route && !state.PendingJump && state.Step - 1 < state.Route->Steps.size())
     {
@@ -4550,14 +4543,14 @@ void BotQuestMgr::Advance(Player* bot, State& state)
                     }
     }
     if (state.HuntGroup != UINT32_MAX && (state.Step < state.HuntGroup || state.Step >= state.HuntGroupEnd))
-        ClearHuntPoints(state);     // item 796: the rotation belongs to the bound group it left
+        ClearHuntPoints(state);     // the rotation belongs to the bound group it left
     state.GrindStep = UINT32_MAX;   // a grind belongs to its gate step
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
     state.GameObjectTarget.Clear();
     state.SourceCloseInStep = UINT32_MAX;
     state.SourceCloseInDistance = 0.0f;
-    // A hunt's emptied spawns belong to the step that emptied them (item 117).
+    // A hunt's emptied spawns belong to the step that emptied them.
     state.HuntSpawnStep = UINT32_MAX;
     state.HuntSpawnItemId = 0;
     state.HuntEmptiedSpawns.clear();
@@ -4927,7 +4920,7 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
         }
     }
 
-    // Item 796: the group's other hunt points before the respawn wait. A target of another row in reach is
+    // The group's other hunt points before the respawn wait. A target of another row in reach is
     // that row's to act on: the cursor moves to it instead of logging a wait for this row's entry.
     switch (RotateHuntPoints(bot, state, step, questId, entry, first, end))
     {
@@ -5073,7 +5066,7 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
         if (!spot.HasZ)
         {
             float ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT);
-            // Item 928: the top-down ground is the hill above a cave. A floor probed from just above the bot
+            // The top-down ground is the hill above a cave. A floor probed from just above the bot
             // within 25 yd of it wins when the top-down ground is farther than that or invalid (the rule
             // BotGuideMgr::ResolveCoordinate applies to a guide step).
             float const nearGround = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 2.0f);
@@ -5189,8 +5182,8 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
             return;
 
         // A MONSTER objective whose creature *is* the talk line's NPC (a rescue/interaction NPC:
-        // `clicknpc Injured Stormwind Infantry##50047 |q 28813/1`): the interaction credit the
-        // objective step used to make after this leg (DoHint's retired LastInteractNpcId block).
+        // `clicknpc Injured Stormwind Infantry##50047 |q 28813/1`): the interaction credit
+        // is made by this leg.
         // A MONSTER objective on a credit-only creature (no spawn anywhere: Light's Arsenal's "[DNT] Kill Credit" 240919)
         // is counted by the spellclick creature the line names (the weapon 240963): its spell click is the interaction,
         // the rule CreditNpcGossipObjective's creditsNpc applies. No direct kill credit for it: the NPC is not the
@@ -5240,7 +5233,7 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
     }
     else if (questId)
     {
-        // A talk line naming no NPC (item 506): the scripted gossip option at the step point,
+        // A talk line naming no NPC: the scripted gossip option at the step point,
         // or the quest's TALKTO objective.
         if (CreditGossipSelectObjective(bot, state, step))
             return;

@@ -316,7 +316,7 @@ void LFGMgr::LoadLFGDungeons()
         // `LFGMgr::TeleportPlayer` hands this target to `Player::TeleportTo`, which refuses a map
         // that is not in Map.db2 and coordinates outside the core's own `+-MAP_HALFSIZE` bound
         // (`Trinity::IsValidMapCoord`); a refused teleport costs the member its dungeon run
-        // (roadmap item 64). Both are properties of *this row*, so name them here, at load, and drop
+        //. Both are properties of *this row*, so name them here, at load, and drop
         // the target: the dungeon keeps the areatrigger fallback below instead of a target that
         // would refuse every teleport. An all-zero row is not an error - that is this table's own
         // "no coordinates" sentinel, and the fallback is written on it.
@@ -370,10 +370,9 @@ void LFGMgr::LoadLFGDungeons()
                 // selectable. Keep it in the "every dungeon" set - the one `GetLockedDungeons` reads,
                 // which is what makes the client draw it locked and what filters a specific-dungeon
                 // join out - but leave it out of its group's pool, so no random category expands to
-                // it. (Roadmap item 92: it used to stay in the store while being skipped for *every*
-                // cached pool, so a specific-dungeon join passed the lock filter, a group formed,
-                // and the refusal landed at the teleport - past the point the client can leave
-                // cleanly.)
+                // it. (Left in the store but skipped for *every*
+                // cached pool, a specific-dungeon join would pass the lock filter, form a group,
+                // and be refused at the teleport - past the point the client can leave cleanly.)
                 TC_LOG_ERROR("sql.sql", "Failed to load dungeon {} (Id: {}), cant find areatrigger for map {}; "
                     "it has no usable teleport target and is locked out of the finder's queue.", dungeon.name, dungeon.id, dungeon.map);
                 CachedDungeonMapStore[0].insert(dungeon.id);
@@ -834,11 +833,9 @@ void LFGMgr::LeaveLfg(ObjectGuid guid, bool disconnected)
                 // The client has to be *told* the wait is gone, or its Dungeon
                 // Finder frame keeps drawing a queue it can no longer leave: it
                 // only tears that down on `LFG_UPDATETYPE_REMOVED_FROM_QUEUE`, which
-                // the queue/rolecheck/proposal branches above send and this one did
-                // not. Live 2026-09-27, after leaving a run whose teardown never ran
-                // (the state survived on the player): "despite leaving the dungeon
-                // group it still shows me queued, but the `leave queue` button is
-                // disabled for me" - only a relog cleared it.
+                // the queue/rolecheck/proposal branches above send. After leaving a run whose
+                // teardown never ran (the state survived on the player) the frame would show a
+                // queue whose `leave queue` button is disabled until a relog.
                 SendLfgUpdateStatus(guid, LfgUpdateData(LFG_UPDATETYPE_REMOVED_FROM_QUEUE), false);
             }
             break;
@@ -1279,12 +1276,12 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
         // teleport rolled back out, one that logged in where it was saved on the
         // mainland, a run resurrected from `lfg_data`. Handing such a party
         // `LFG_STATE_DUNGEON` with an empty teleport list left it on the world map
-        // for good (roadmap item 199): the state is what keeps the finder from
+        // for good: the state is what keeps the finder from
         // offering the run again, and nothing else moves a member into it. Ask the
         // map, the same test `TeleportPlayer` makes before it skips a member that
         // is already there (and before its own refusal roll-out, which keeps a
         // member that is already inside the run).
-        // Roadmap item 1027: the map id is not the run either. A member of the continuing group can
+        // the map id is not the run either. A member of the continuing group can
         // stand on the run's map in an instance that group does not own (a leftover of an earlier
         // run), which the core refuses it (`Player::CheckInstanceValidity`): it still has to move,
         // and `TeleportPlayer` moves it into the group's own instance.
@@ -1501,7 +1498,7 @@ void LFGMgr::UpdateProposal(uint32 proposalId, ObjectGuid guid, bool accept)
     bool sendUpdate = proposal.state != LFG_PROPOSAL_SUCCESS;
     proposal.state = LFG_PROPOSAL_SUCCESS;
     // The counterpart of `RemoveProposal`'s `state FAILED` line: the two are how a re-queue's
-    // outcome is read out of the log (item 236), so the completion names the dungeon and the count.
+    // outcome is read out of the log, so the completion names the dungeon and the count.
     TC_LOG_DEBUG("lfg.proposal.update", "Proposal {} is complete (dungeon {}): {} member(s) accepted, the group is made.",
         proposalId, proposal.dungeonId, uint32(proposal.players.size()));
     time_t joinTime = GameTime::GetGameTime();
@@ -1794,11 +1791,11 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         // entered the run from) is the fallback for a map that carries no such row, and both
         // are off-instance: the entry half below never leaves one that is not.
         //
-        // Asking the map is what fixes the dead exit roadmap item 209 reports: a party whose entry
+        // Asking the map avoids a dead exit: a party whose entry
         // point was captured *on the dungeon map* (`Player::SetBGData` at login for a member saved
         // inside one, or the instance's own graveyard) is sent by `TeleportToBGEntryPoint` to the
-        // spot it already stands on - the `Current Map 34 - Expected Map 34` the log below used to
-        // print, with no move at all. The pair now names where the member is actually sent.
+        // spot it already stands on (`Current Map 34 - Expected Map 34` in the log below, with no move at
+        // all). The pair names where the member is actually sent.
         AreaTriggerTeleport const* exit = player->GetMap()->IsDungeon()
             ? sObjectMgr->GetGoBackTrigger(player->GetMapId()) : nullptr;
         WorldLocation const target = exit ? exit->Loc : player->GetBattlegroundEntryPoint();
@@ -1838,7 +1835,7 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
     else if (player->HasAura(9454)) // check Freeze debuff
         error = LFG_TELEPORT_RESULT_NO_RETURN_LOCATION;
     // Do not teleport players already inside the run to the entrance. "Inside the run" is the group's own
-    // instance (roadmap item 1027), not the run's map id: a member standing on the map in an instance the
+    // instance, not the run's map id: a member standing on the map in an instance the
     // group does not own - a leftover of an earlier run, a solo entry - is refused that instance by the core
     // (`Player::CheckInstanceValidity`: owning group != its group), so the homebind timer ejects it 60 s
     // later. It is moved into the group's own instance below instead of being left where it stands.
@@ -1869,7 +1866,7 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
                 if (plrg == player || plrg->GetMapId() != uint32(dungeon->map))
                     continue;
 
-                // Roadmap item 1027: a member on the run's map is inside *the run* only when the
+                // a member on the run's map is inside *the run* only when the
                 // instance it stands in is owned by this group. Its leftover instance (an earlier
                 // run's, a solo entry) is not valid for the others (`Player::CheckInstanceValidity`),
                 // and copying its id sent the whole party into it and out again by homebind.
@@ -1905,8 +1902,7 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
                 // the party stays where it was: the party splits, the follow
                 // anchor (`BotAI::ResolvePartyAnchor` compares the map objects)
                 // is nobody, and the member holds position for the whole run
-                // (roadmap item 265: the LFG-crowned healer never healed once
-                // and the party wiped at 3 of 5).
+                // (the LFG-crowned healer never heals).
                 instanceId = plrg->GetInstanceId();
                 break;
             }
@@ -2017,14 +2013,14 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
             player->GetPositionY(), player->GetPositionZ(), uint32(player->GetTeleportState()),
             player->IsInWorld(), error);
 
-        // A bot can never try again - no client, no dungeon-finder eye - so for it the state *is* the strand
-        // item 64 describes: rolling it out of the group is what returns it to LFG_STATE_NONE and lets the
+        // A bot can never try again - no client, no dungeon-finder eye - so for it the state *is* the strand:
+        // rolling it out of the group is what returns it to LFG_STATE_NONE and lets the
         // queue manager pick it up again. A *human* normally keeps the group: the client's CMSG_LFG_TELEPORT
         // has no state precondition, so a transient refusal (jumping, falling, dead) is recoverable by
         // pressing the eye again, and dropping the member would be a worse outcome than the one this fixes.
         // The exception is a refusal by the run's own *target* (`entryRefused`): every member of this run is
         // refused the same way and pressing the eye again can never succeed, so leaving the member in a
-        // group it cannot enter is exactly the stuck party roadmap item 92 reports - the client draws an instance
+        // group it cannot enter is exactly a stuck party - the client draws an instance
         // group it never reached, and the finder will not touch a member its state still calls "in dungeon".
         // ... but only when the refusal really leaves the member outside a run it
         // is part of. Two refusals do not:
@@ -2037,28 +2033,26 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         //    while `WaitingForSuspendTokenResponse` / `WaitingForWorldPortAck`
         //    hold) - the acknowledgement the member's own path is waiting for
         //    lands on its next tick (`BotMgr::AcknowledgeTeleport`).
-        // Live 2026-09-27: a bot that had just accepted proposal 2 was refused
-        // ("teleport state 3 ... Result: 6") and rolled out of the group, leaving
-        // the run one short ("1 of the bots Everard left the instance group
-        // immediately as the others joined").
-        // The pending teleport is only *observed* here, never cancelled (item 577). Resetting it to
-        // NotTeleporting stranded a far-teleporting member out of the world (removed from its old map's
+        // A bot that had just accepted a proposal is refused ("teleport state 3 ... Result: 6") and
+        // would be rolled out of the group, leaving the run one short.
+        // The pending teleport is only *observed* here, never cancelled. Resetting it to
+        // NotTeleporting strands a far-teleporting member out of the world (removed from its old map's
         // grid by `TeleportTo`, the map pointer still the old one) with no state left for
-        // `HandleMoveWorldportAck` to finish; the next `TeleportTo` to that old map then took the
-        // *near* path, `WaitingForTeleportAck` was acked, and `Map::PlayerRelocation` called
+        // `HandleMoveWorldportAck` to finish; the next `TeleportTo` to that old map then takes the
+        // *near* path, `WaitingForTeleportAck` is acked, and `Map::PlayerRelocation` calls
         // `RemoveFromGrid` on a player in no grid: ASSERTION FAILED IsInGrid() (GridObject.h:32).
         bool const teleportWasPending = player->GetTeleportState() != TeleportState::NotTeleporting;
 
-        // In the run is the group's own instance (roadmap item 1027): a member refused while standing in a
+        // In the run is the group's own instance: a member refused while standing in a
         // leftover instance on the run's map is not where the run wants it.
         bool const alreadyInRun = sLFGMgr->inLfgDungeonMap(player->GetGUID(), player->GetMapId(),
             player->GetMap()->GetDifficultyID()) && IsInGroupRunInstance(player, group);
 
-        // Item 1042: a falling or jumping member is refused for a state that ends by itself within
+        // A falling or jumping member is refused for a state that ends by itself within
         // seconds (a hunter's Disengage, a warrior's Heroic Leap, a fall after a flying mount came off).
         // A human keeps the group and presses the eye once it has landed; a bot is kept the same way and
         // its manager presses the eye for it (below), instead of being rolled out of a run it can join
-        // a moment later - the run then went in one member short.
+        // a moment later (which would send the run in one member short).
         bool const isBot = player->GetSession()->IsBotSession();
         char const* const transientState = error != LFG_TELEPORT_RESULT_FALLING ? nullptr
             : player->HasUnitState(UNIT_STATE_JUMPING) ? "jumping" : "falling";
@@ -2490,10 +2484,9 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
                 // difficulty from this dungeon and `Player::TeleportTo` then asks `Map::PlayerCannotEnter`
                 // -> `Player::Satisfy`, which refuses a MapDifficulty whose MapDifficultyXCondition the
                 // player does not meet (the client's "You must be at least level 45 to enter Eye of
-                // Azshara on Heroic difficulty."). The finder used to accept such a queue - the lock
-                // checks below never looked at the conditions - so the group was formed, the client was
-                // told the dungeon was ready, and the refusal landed at the teleport, after the point
-                // where the client can still leave cleanly (roadmap item 92). Mirror `Player::Satisfy`
+                // Azshara on Heroic difficulty."). Without this check the finder accepts such a queue, forms the group and tells the client
+                // the dungeon is ready, and the refusal lands at the teleport, after the point
+                // where the client can still leave cleanly. Mirror `Player::Satisfy`
                 // exactly: the downscaled MapDifficulty of the dungeon's own difficulty, and each of its
                 // conditions. The client has no lock status for "a map-difficulty condition", so the
                 // blacklist slot carries the generic "you do not meet the requirements" one.
@@ -2850,7 +2843,7 @@ void LFGMgr::Clean()
     // debug command that reports success. Clearing just the queue objects left every *state* the
     // stuck state lives in untouched: `PlayersStore`/`GroupsStore` kept the player in LFG_STATE_DUNGEON
     // and no status packet was sent, so the client stayed in the queue view with `Leave Queue`
-    // disabled and only a relog cleared it (roadmap item 92). Reset the state *and* tell the client,
+    // disabled and only a relog cleared it. Reset the state *and* tell the client,
     // the way every other removal path does.
     SessionMap const& sessions = sWorld->GetAllSessions();
     for (SessionMap::const_iterator it = sessions.begin(); it != sessions.end(); ++it)

@@ -92,7 +92,7 @@
 
 namespace
 {
-    /// Item 1302: `Bot.Quest.RewardedAtAttach` - quests every bot holds as rewarded from its login on (the retail
+    /// `Bot.Quest.RewardedAtAttach` - quests every bot holds as rewarded from its login on (the retail
     /// account-wide unlocks a bot has no account history for: 79573, the War Within intro skip). A quest already
     /// rewarded or missing from quest_template is left alone; the reward is the core's own record
     /// (Player::SetRewardedQuest), saved with the character, with no XP, money or items.
@@ -200,25 +200,24 @@ BotMgr::~BotMgr()
 
 void BotMgr::Initialize()
 {
-    // Item 824: the structured event log, before anything that emits events.
+    // The structured event log, before anything that emits events.
     sBotEventLog->Start();
 
     // Load the compiled guide routes regardless of Bot.Enabled: `.bots login`
     // can put a Questing bot in the world even when auto-spawn is off.
-    // Item 745: the one condition store (guide steps' only/complete + travel gates) first; read-only afterwards.
+    // The one condition store (guide steps' only/complete + travel gates) first; read-only afterwards.
     LoadBotConditions();
     BuildAreaTriggerIndex();
     BuildSceneTriggerIndex();
     sBotGuideMgr->Load();
-    BotWorldIndex::Build();   // item 887: per-entry spawn/phase/area-trigger facts, read-only afterwards
+    BotWorldIndex::Build();   // per-entry spawn/phase/area-trigger facts, read-only afterwards
 
-    // The event-summoned bosses a dungeon run's full clear excludes (roadmap
-    // items 205/210): `world.instance_event_summoned`, a fact about instance maps,
+    // The event-summoned bosses a dungeon run's full clear excludes (`world.instance_event_summoned`, a fact about instance maps,
     // so it is loaded once here beside the routes rather than per run.
     sBotDungeonMgr->LoadEventSummoned();
 
-    // The authored traversal links a dungeon run's march may cross (roadmap item
-    // 367): `characters.bot_nav_link`, `verified = 1` only, loaded here beside the
+    // The authored traversal links a dungeon run's march may cross:
+    // `characters.bot_nav_link`, `verified = 1` only, loaded here beside the
     // event-summoned bosses for the same reason - it is a fact about instance
     // maps, not about a run. `.bots navlinks reload` re-runs this at runtime.
     sBotDungeonMgr->LoadNavLinks();
@@ -226,26 +225,25 @@ void BotMgr::Initialize()
 
     // Load the compiled ability rotations (M4) for the same reason.
     sBotRotationMgr->Load();
-    // Item 810: the target blocks the strategies map each situation to.
+    // The target blocks the strategies map each situation to.
     sBotTargetMgr->Load();
     sBotTalentMgr->Load();
 
-    // Resolve the damage/threat metrics logger (Bot.Debug.CombatMetrics, roadmap
-    // item 221's measurement gap): the key is read here so a boot says whether
+    // Resolve the damage/threat metrics logger (Bot.Debug.CombatMetrics): the key is read here so a boot says whether
     // the run's own numbers will be in the log at all - and with it off nothing
     // this manager owns is ever written.
     sBotCombatMetrics->Load();
-    // Item 766: the healer's projected-health window (Bot.Heal.PredictMs).
+    // The healer's projected-health window (Bot.Heal.PredictMs).
     sBotHealPredict->Load();
-    // Item 995: the learned enemy spell damage the predicted-cast term reads.
+    // The learned enemy spell damage the predicted-cast term reads.
     sBotHealPredict->LoadLearned();
-    // Item 1028: the (ScriptName, EventMap event id) -> spell table of the boss-script prediction.
+    // The (ScriptName, EventMap event id) -> spell table of the boss-script prediction.
     sBotHealPredict->LoadBossEvents();
-    // Item 1266: the auras and casts that end in an area spell at a known centre (bot_hazard_spell_area).
+    // The auras and casts that end in an area spell at a known centre (bot_hazard_spell_area).
     BotHazard::LoadSpellAreas();
-    // Item 1266: the creatures kept away from and stood in the way of (bot_hazard_creature_reach / _charge).
+    // The creatures kept away from and stood in the way of (bot_hazard_creature_reach / _charge).
     BotHazard::LoadCreatureRows();
-    // Item 1033: the party enemy ability timeline keys.
+    // The party enemy ability timeline keys.
     sBotTimeline->Load();
     sBotFightMgr->ReloadConfig();
 
@@ -254,10 +252,10 @@ void BotMgr::Initialize()
     // disconnect); with both at 0 it stays inactive and the single-bot
     // `Bot.Test.CharacterName` path below is used instead. The roster itself is
     // loaded either way, so `.bots list` can report it.
-    // Item 775: the guide-step stops, before the pool's first reconcile reads them (a stopped
+    // The guide-step stops, before the pool's first reconcile reads them (a stopped
     // bot is not logged in). Rows another build wrote are deleted here.
     sBotQuestMgr->LoadStoppedBots();
-    // Item 484: route cursors written as a raw index get their Zygor step from the routes loaded now.
+    // Route cursors written as a raw index get their Zygor step from the routes loaded now.
     sBotQuestMgr->ConvertRouteCursors();
 
     sBotPoolMgr->Initialize();
@@ -274,8 +272,7 @@ void BotMgr::Initialize()
     // error level and inserted) from a repeat (which only counts up), so it is
     // loaded regardless of Bot.Enabled, like the guide routes and rotations.
     LoadBotProblems();
-    // Load the known rows of the group stuck ledger (bot_group_stuck, roadmap
-    // item 223). Like the quest ledger, the writer needs the known set to tell a
+    // Load the known rows of the group stuck ledger (bot_group_stuck). Like the quest ledger, the writer needs the known set to tell a
     // first sighting from a repeat, so it is loaded regardless of Bot.Enabled.
     sBotGroupStuckMgr->Load();
     sBotGearMgr->Load();
@@ -309,25 +306,25 @@ void BotMgr::Update(uint32 diff)
     BotPerf::Scope const perfScope(BotPerf::Id::BotMgrUpdate);
 
     sBotPoolMgr->Update(diff);
-    // Item 995: the learned enemy spell damage's periodic write-back.
+    // The learned enemy spell damage's periodic write-back.
     sBotHealPredict->Update(diff);
-    // Item 1033: the timeline fights that went quiet get their summary.
+    // The timeline fights that went quiet get their summary.
     if (sBotTimeline->IsEnabled())
         sBotTimeline->Sweep(GameTime::GetGameTimeMS());
 
-    // Item 775: the logouts the quest controller queued from a map thread (a failed step's
+    // The logouts the quest controller queued from a map thread (a failed step's
     // relog retry, or its stop). After the pool's reconcile on purpose, so a relog's login
     // is a later reconcile's, never one in the same tick as the logout.
     for (auto const& [guid, reason] : sBotQuestMgr->TakePendingLogouts())
         if (IsBotLoggedIn(guid))
         {
-            // Item 1155: a bot a GM logged in by name stays online and halted where it stopped.
+            // A bot a GM logged in by name stays online and halted where it stopped.
             if (IsGmLoginHeld(guid))
             {
                 BotEvent("Pool", "hold", "kept").Guid(guid).By("bot").Str("reason", reason).Emit();
                 continue;
             }
-            // Item 1286: a pool bot a Dungeon Finder wait's fill holds keeps its session until the hold drops. The
+            // A pool bot a Dungeon Finder wait's fill holds keeps its session until the hold drops. The
             // logout is deferred, not dropped: the failed step left the route halted, and only the relog (or the
             // stop's own logout) moves it on.
             if (sBotPoolMgr->IsBotHeld(guid))
@@ -339,7 +336,7 @@ void BotMgr::Update(uint32 diff)
             LogoutBot(guid, reason, "bot");
         }
 
-    // Item 1286: a deferred logout runs once the wait's hold on its bot is gone.
+    // A deferred logout runs once the wait's hold on its bot is gone.
     std::erase_if(_heldLogouts, [this](std::pair<ObjectGuid, char const*> const& pending)
     {
         if (!IsBotLoggedIn(pending.first))
@@ -392,8 +389,8 @@ void BotMgr::Update(uint32 diff)
         // socket-less bot never sends one, so without this the bot stands at the
         // old spot and stays in WaitingForTeleportAck - a state that refuses
         // every *later* teleport (`GetTeleportState() != NotTeleporting`). Same
-        // "the client never says X" defect class as the login visibility flag
-        // (patch 0009); the fix is the same trick the quest-accept path uses,
+        // "the client never says X" defect class as the login visibility flag;
+        // the fix is the same trick the quest-accept path uses,
         // driving the core's own handler with a synthetic packet. A *far*
         // teleport additionally takes the player out of the world, so the helper
         // is reached for that state too.
@@ -409,7 +406,7 @@ void BotMgr::Update(uint32 diff)
         AcceptResurrectRequest(player, session);
 
         // A fall is the same "the client never says X" defect: the core leaves a player's landing
-        // to its client, and a bot's MOVEMENTFLAG_FALLING would outlive the fall (item 1042).
+        // to its client, and a bot's MOVEMENTFLAG_FALLING would outlive the fall.
         LandFromFall(player);
         LandFromStoppedLeap(player);
 
@@ -430,7 +427,7 @@ void BotMgr::Update(uint32 diff)
         // A movie the core started on the bot waits for the client's CMSG_COMPLETE_MOVIE.
         CompleteBotMovie(player, session);
 
-        // Give the bot its inventory bags (roadmap item 137) - at creation for a
+        // Give the bot its inventory bags - at creation for a
         // new bot, and here for one created before the bags existed (a parked
         // bot's first login is where it gets them). The pass is idempotent, and a
         // bot that logs in dead or in combat cannot be given an item yet (the
@@ -464,13 +461,13 @@ void BotMgr::Update(uint32 diff)
 
         RemoveSkippedCreationStun(player);
 
-        // Item 827: a bot saved under the world (off the navmesh, no floor under it, the ground far above)
+        // A bot saved under the world (off the navmesh, no floor under it, the ground far above)
         // never gets a path; the login probe moves it out before its first walk.
         if (player->IsInWorld())
             BotSteer::CheckUnderworld(player, "login");
     }
 
-    // Item 444: the Dungeon Finder layer, on the world thread. It writes the core finder's state
+    // The Dungeon Finder layer, on the world thread. It writes the core finder's state
     // and the bot managers' tables (login, pool holds, stuck records), none of which are safe
     // from a map worker, so it is driven from here and not from BotAI::UpdateAI. Collected
     // first: a sweep may log a bot in and so write _botSessions.
@@ -484,18 +481,18 @@ void BotMgr::Update(uint32 diff)
         sBotLfgMgr->WorldTick(lfgBots);
     }
 
-    // Roadmap item 49: the dungeon runs' bookkeeping that cannot be done from a
+    // the dungeon runs' bookkeeping that cannot be done from a
     // bot's own tick - a run whose party is gone (a logout, or a member the core
     // took out of the world and never put back) still has to end and write its
     // summary. Cheap and throttled, and a no-op while there are no runs.
     sBotDungeonMgr->Update();
 
-    // Roadmap item 223: the read-only group stuck watchdog's scan, throttled
+    // the read-only group stuck watchdog's scan, throttled
     // internally and a no-op while Bot.Dungeon.GroupStuck.Enabled = 0. It observes
     // every grouped bot on a dungeon map and never changes one.
     sBotGroupStuckMgr->Update(getMSTime());
 
-    // Item 509: window rollover / config refresh of the metrics facility (no-op while off).
+    // Window rollover / config refresh of the metrics facility (no-op while off).
     BotPerf::Update(GetBotCount());
     sBotFightMgr->MaybeReloadConfig();
 }
@@ -509,8 +506,7 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
         // point (a bot GM-ported off its walk heads back for it, through the air where the old path has no floor),
         // and the bot's own update runs between TeleportTo and this ack and can start a new walk from the old
         // position: the ack only relocates the bot, and that spline carries it back along the old path on the next
-        // map update and undoes the teleport (trigger 527's port to Rut'theran lost: the bot back in Darnassus two
-        // seconds later). A client resets its movement on a teleport; the stand-in drops both before the ack, and
+        // map update and undoes the teleport (the bot is back at its old spot seconds later). A client resets its movement on a teleport; the stand-in drops both before the ack, and
         // the bot's next update plans from the landing. A taxi flight keeps its path.
         MovementGeneratorType const motion = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
         bool const liveSpline = bot->IsSplineEnabled();
@@ -1119,7 +1115,7 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
         }
         AreaTriggerTeleport const* const teleport = sObjectMgr->GetAreaTrigger(id);
         bool const teleportTrigger = teleport != nullptr;
-        // Item 979: a bot of a live dungeon run leaves the run only through the run's own
+        // A bot of a live dungeon run leaves the run only through the run's own
         // departure (`BotLfgMgr::QueueLeaveDungeonRun`); the instance's exit trigger would put it
         // on its LFG return point mid-run and split the party. The enter is not sent and the
         // trigger stays in `Inside`, so the refusal is said once per entry.
@@ -1431,7 +1427,7 @@ void BotMgr::ContinueTaxiAtMapBoundary(Player* bot)
     TaxiPathNodeEntry const* node = path[flight->GetCurrentNode()];
     flight->SkipCurrentNode();
 
-    // Item 837: the hand-off over the map boundary (the spline-done a client would send).
+    // The hand-off over the map boundary (the spline-done a client would send).
     BotEvent("Travel", "flight", "leg").Bot(bot).Str("how", "taxi").Str("result", "continued")
         .UInt("to_map", dest->ContinentID).UInt("node", node->NodeIndex).UInt("path", node->PathID).Emit();
     bot->TeleportTo(dest->ContinentID, node->Loc.X, node->Loc.Y, node->Loc.Z, bot->GetOrientation());
@@ -1451,7 +1447,7 @@ void BotMgr::Shutdown()
     for (ObjectGuid const& guid : guids)
         LogoutBot(guid, "shutdown", "framework");
 
-    // Item 995: the learned enemy spell damage, written synchronously before the database closes.
+    // The learned enemy spell damage, written synchronously before the database closes.
     sBotHealPredict->FlushLearned(true);
 
     // After the logouts above, so their events are in the file.
@@ -1567,7 +1563,7 @@ BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 c
     std::string email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
     std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
 
-    // Item 573: a Battle.net account holds at most 255 game accounts (the index is a
+    // A Battle.net account holds at most 255 game accounts (the index is a
     // uint8), so a pool past that overflows onto "<k>.<email>" accounts.
     for (uint32 k = 0; k < 64; ++k)
     {
@@ -1680,7 +1676,7 @@ struct BotPendingCharacter
     TransactionCallback CharacterCommit;
     TransactionCallback LoginCommit;
     /// The create mode of the queued row, for the log line `FinishCharacterCreation`
-    /// writes (the old single-call path read it from its own argument).
+    /// writes.
     bool Npe = false;
 };
 
@@ -1691,8 +1687,7 @@ ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, s
     // from the pool's startup creation, where the login that follows immediately
     // must see the committed row - it waits on the same two futures the core's own
     // character-create handler relies on. A caller inside the world tick uses
-    // `BeginBotCreation` and polls `CharacterCreationCommitted` instead (roadmap
-    // item 173).
+    // `BeginBotCreation` and polls `CharacterCreationCommitted`.
     BotCharacterCreation creation;
     creation.GameAccountId = gameAccountId;
     creation.BnetAccountId = bnetAccountId;
@@ -1761,7 +1756,7 @@ bool BotMgr::CharacterCreationCommitted(BotCharacterCreation const& creation)
     // completed by the database worker's own thread, so asking here never touches
     // the database again - it only reads a future that may already be set. This is
     // what lets the world tick hold a creation open over several ticks instead of
-    // waiting on the round trip (roadmap item 173).
+    // waiting on the round trip.
     return creation.Pending->CharacterCommit.m_future.wait_for(std::chrono::seconds(0)) == std::future_status::ready
         && creation.Pending->LoginCommit.m_future.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
 }
@@ -1877,7 +1872,7 @@ void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameA
 
     newChar->SetAtLoginFlag(AT_LOGIN_FIRST);
 
-    // Award the bot's large bags (roadmap item 137) before the save below,
+    // Award the bot's large bags before the save below,
     // so they are part of the character's first persisted inventory. This
     // is the one creation path both entry points share: `.bots create`
     // (cs_bots -> BotMgr::CreateBot) and the pool's auto-created bots
@@ -1901,11 +1896,10 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     if (!bot)
         return 0;
 
-    // Default: item 240161 "Sunfire Silk Backpack", the largest general-purpose
+    // Default: Sunfire Silk Backpack (240161), the largest general-purpose
     // (subclass CONTAINER) inventory bag this client ships - 38 slots, read from
-    // ItemSparse.db2 (ContainerSlots) of the mounted client data (see the report:
-    // `wowdb2 find ItemSparse`-equivalent scan; the next sizes down are 36 and
-    // 34). It has no gate a bot could fail: RequiredLevel 0, AllowableClass
+    // ItemSparse.db2 (ContainerSlots) of the mounted client data (the next sizes
+    // down are 36 and 34). It has no gate a bot could fail: RequiredLevel 0, AllowableClass
     // 0xFFFF (all), AllowableRace -1, no skill, no spell, no spec restriction,
     // and no flags. An operator can point the key at another container.
     uint32 const bagItemId = uint32(sConfigMgr->GetIntDefault("Bot.Bags.ItemId", 240161));
@@ -2065,7 +2059,7 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
 
 namespace
 {
-    /// Item 1209: what a teardown entry's stop call gets from LogoutBot.
+    /// What a teardown entry's stop call gets from LogoutBot.
     struct BotTeardownContext
     {
         ObjectGuid Guid;
@@ -2082,9 +2076,9 @@ namespace
         std::size_t (*Count)(ObjectGuid guid, std::size_t& kept);
     };
 
-    /// Item 1209: the one teardown list `BotMgr::LogoutBot` walks, in this order. Every guid-keyed member a
+    /// The one teardown list `BotMgr::LogoutBot` walks, in this order. Every guid-keyed member a
     /// header tags `// bot-state: teardown <Class>::<Function>` is erased by one of these stops (or a function
-    /// one of them calls). Pool stays after Lfg: `BotLfgMgr::StopBot`'s spec restore (item 518) has run, so
+    /// one of them calls). Pool stays after Lfg: `BotLfgMgr::StopBot`'s spec restore has run, so
     /// the roster keeps the spec the character is saved with, not the finder's role spec.
     BotTeardownEntry const BOT_TEARDOWN[] =
     {
@@ -2222,7 +2216,7 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
         if (Player* player = session->GetPlayer())
             sBotQuestMgr->FlushRouteCursor(player);
 
-    // Item 1209: every manager's per-bot state goes through BOT_TEARDOWN, in order. Each entry is counted
+    // Every manager's per-bot state goes through BOT_TEARDOWN, in order. Each entry is counted
     // before and after its stop: `left` is what a relog would find (0 when the teardown is complete), `kept`
     // the state the manager keeps across a logout on purpose.
     BotTeardownContext const ctx{ guid, session->GetPlayer(), std::string_view(reason) == "shutdown" };
@@ -2342,7 +2336,7 @@ bool BotMgr::LogoutBotByName(std::string const& name, std::string& error, bool* 
 
     if (!GetBotSession(entry->Guid))
     {
-        // Item 599: an offline bot is parked anyway, so a row a test left enabled is closed.
+        // An offline bot is parked anyway, so a row a test left enabled is closed.
         if (!sBotPoolMgr->IsInRoster(entry->Guid))
         {
             error = Trinity::StringFormat("Bot '{}' is not currently logged in.", entry->Name);
@@ -2429,7 +2423,7 @@ void BotMgr::EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name
     }
     CharacterDatabase.CommitTransaction(trans);
 
-    // Item 1117: the character's named talent build choice (memory and bot_talent_override).
+    // The character's named talent build choice (memory and bot_talent_override).
     sBotTalentMgr->SetOverride(guid, "");
     sBotPoolMgr->ForgetBot(guid);
     BotEvent("Pool", "roster", "deleted").Guid(guid).By("gm").Str("name", name).UInt("account", accountId).Emit();
@@ -2437,7 +2431,7 @@ void BotMgr::EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name
 
 namespace
 {
-    /// Item 833: the `Group.invite.invite` row of a bot's answer to a group invite: `inviter` (the inviting group's
+    /// The `Group.invite.invite` row of a bot's answer to a group invite: `inviter` (the inviting group's
     /// leader, read before the answer), `result` (accepted / ignored), with the join key of the group the bot is in
     /// after it (an invite with no group yet forms one only when it is accepted, so the guid is read afterwards).
     /// Who the invite being answered came from: `.bots invite` sets it to "gm" around the core's invite handler.
@@ -2543,7 +2537,7 @@ bool BotMgr::InviteBotToGroup(Player* inviter, std::string const& name, std::str
     return false;
 }
 
-/// Item 1173: Rigor Mortis (73523, Undead) and Stasis (365560, Dracthyr) are cast at first login and
+/// Rigor Mortis (73523, Undead) and Stasis (365560, Dracthyr) are cast at first login and
 /// removed by the starter intro (Agatha's quest 24959 accept; the Dracthyr login scene). A bot that will
 /// not run that intro keeps the stun for ever: one above the level its race and class are created at (the
 /// intro is the first action, before any XP), or one whose goal runs no guide route (only Questing does;
@@ -2696,7 +2690,7 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
     if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByGuid(guid))
     {
         // Below max level a bot that has never had a goal chosen for it quests -
-        // the old default (`Leveling` = follow the group leader) left every bot
+        // a `Leveling` goal (follow the group leader) would leave every bot
         // the auto-login pool creates standing still, since it has no leader.
         if (entry->Level < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
             goal = BotGoal::Questing;
@@ -2772,7 +2766,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
         goal = itr->second;
 
     BotRouteCursor& cursor = _botRoutes[guid];
-    // Item 487: an unknown dwell (0) keeps the stored one while the cursor has not moved.
+    // An unknown dwell (0) keeps the stored one while the cursor has not moved.
     if (!stepPlayedS && cursor.GuideKey == guideKey && cursor.Step == step)
         stepPlayedS = cursor.StepPlayedS;
     cursor.StepPlayedS = stepPlayedS;
@@ -2862,7 +2856,7 @@ bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::
     // Quest 55660 "Time Trials" is the case: it has no `creature_questender` and no
     // `gameobject_questender` in this world DB, so 31 characters hold it COMPLETE
     // forever. That is noise in the "a COMPLETE quest the bot never turned in"
-    // triage, not a defect (roadmap item 47). The guard is a *quest* rule: it looks
+    // triage, not a defect. The guard is a *quest* rule: it looks
     // the id up in `quest_template`, which another problem type's id space is not.
     if (problemType == "quest")
     {
@@ -3216,7 +3210,7 @@ bool BotMgr::GetBotLocation(std::string const& name, BotLocation& location, std:
 
 namespace
 {
-    // Item 1044: names for the core's TransferAbortReason (Map.h), so a refused bot teleport says why.
+    // Names for the core's TransferAbortReason (Map.h), so a refused bot teleport says why.
     char const* TransferAbortReasonName(TransferAbortReason reason)
     {
         switch (reason)
@@ -3263,7 +3257,7 @@ namespace
         return "Unknown";
     }
 
-    // Item 1044: which gate of Player::TeleportTo refused, in its order, as far as the core exposes it. A short
+    // Which gate of Player::TeleportTo refused, in its order, as far as the core exposes it. A short
     // reason token for the event, and the text for the GM's error line. Map::PlayerCannotEnter is asked only for
     // another map: for the bot's own instance map InstanceMap::CannotEnter ABORTs ("already in map").
     void DescribeTeleportRefusal(Player* bot, uint32 mapId, std::string& reason, std::string& detail)
@@ -3371,7 +3365,7 @@ bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float
                 return false;
             }
 
-            // Item 1152: a placed bot steers from a fresh state; a plan made where it stood before is not reused.
+            // A placed bot steers from a fresh state; a plan made where it stood before is not reused.
             BotSteer::Forget(bot->GetGUID());
             BotEvent("Travel", "teleport", "teleported").Bot(bot).By("gm").Str("source", source).UInt("to_map", mapId)
                 .Real("to_x", x).Real("to_y", y).Real("to_z", z).Bool("offline", false).Bool("flight_ended", flightEnded).Emit();

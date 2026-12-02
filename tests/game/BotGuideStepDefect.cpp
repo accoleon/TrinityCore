@@ -21,7 +21,7 @@
 
 #include <string>
 
-// Item 887: the stale-row guard of `bot_guide_step_defect` (BotGuideMgr::LoadStepDefects). A row is the step's
+// The stale-row guard of `bot_guide_step_defect` (BotGuideMgr::LoadStepDefects). A row is the step's
 // only while the step with its ref_id carries the row's quest and `guide#step_order` is the row's src_line.
 TEST_CASE("Bot guide step defect stale-row guard", "[botguide]")
 {

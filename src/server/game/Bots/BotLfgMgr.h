@@ -34,11 +34,11 @@
 
 class Player;
 
-/// One bot a wait's fill is creating (roadmap items 173/174). Defined in
+/// One bot a wait's fill is creating. Defined in
 /// `BotLfgMgr.cpp`; the manager holds it and advances it one phase per sweep.
 struct BotLfgGeneration;
 
-/// Per-bot LFG snapshot for `.bots dungeon status` (roadmap item 49).
+/// Per-bot LFG snapshot for `.bots dungeon status`.
 struct BotLfgStatus
 {
     ObjectGuid Guid;
@@ -67,8 +67,7 @@ struct BotLfgStatus
     uint32 EraRestoreRecordId = 0;
 };
 
-/// One waiting player and the fill the manager computes for them (roadmap item
-/// 49, the fill slice). `BotLfgMgr::PlanFill` produces it read-only and
+/// One waiting player and the fill the manager computes for them. `BotLfgMgr::PlanFill` produces it read-only and
 /// `.bots dungeon status`/`plan` print it: without it the *human* half of the
 /// queue - what the wait resolved to, what it still needs and why a fill is
 /// short - is invisible server-side.
@@ -115,7 +114,7 @@ struct BotLfgFillPlan
         /// target dungeon (0 = the bot already qualifies). The gate is evaluated at
         /// the join and an already-queued bot is never re-validated, so the timeline
         /// has to be right *before* the join and is put back only when the bot
-        /// leaves the finder (roadmap item 100).
+        /// leaves the finder.
         uint32 EraRecordId = 0;
     };
     /// The bots this manager already has in the queue for that dungeon, and the
@@ -124,7 +123,7 @@ struct BotLfgFillPlan
     std::vector<Member> Chosen;
     /// One line per online bot it passed over, "<name>: <why>".
     std::vector<std::string> Passed;
-    /// The bots the fill has to *create* (roadmap items 173/174): one per slot the
+    /// The bots the fill has to *create*: one per slot the
     /// eligible pool cannot cover at all. The class is chosen for the missing role
     /// *and* the pool's own class census (the `ChrSpecialization` role map, i.e. the
     /// very table `AllowedLfgRoles` is built from), the level is the waiting human's
@@ -149,11 +148,11 @@ struct BotLfgFillPlan
         std::string ClassName;
         uint8 Level = 0;
         /// How many bots of that class the pool's census held when it was picked - 0
-        /// for a class the pool holds none of, which is what item 174 asks for.
+        /// for a class the pool holds none of, for a role the finder asks for.
         uint32 Census = 0;
     };
     /// The offline pool members this plan would put back online instead of creating
-    /// a character (roadmap item 220): one per short slot no *online* candidate
+    /// a character: one per short slot no *online* candidate
     /// could cover, carrying the member and the slot it is drafted for. Only a slot
     /// no offline member matches reaches `ToGenerate`, and a member already tried
     /// for this wait (`_reuseTried`) is never drafted twice.
@@ -188,7 +187,7 @@ struct BotLfgFillPlan
     bool Applied = false;
 };
 
-/// Dungeon Finder controller for server-side bots (roadmap item 49).
+/// Dungeon Finder controller for server-side bots.
 ///
 /// A bot has no client, so it never sends `CMSG_DF_JOIN` and never answers
 /// `SMSG_LFG_PROPOSAL` / `SMSG_LFG_ROLE_CHECK_UPDATE`. This manager drives the
@@ -209,7 +208,7 @@ struct BotLfgFillPlan
 ///     - or one already using the finder - is reported as the reason rather than
 ///     silently joined and refused. A fill whose wait resolves (the group forms,
 ///     or the human leaves) is `LeaveLfg`ed so no bot lingers.
-///   * **The era match (roadmap item 100).** The finder's era gate
+///   * **The era match.** The finder's era gate
 ///     (`ChromieTimeExpansionMask` vs the dungeon's expansion, `LFGMgr.cpp`)
 ///     refuses a mixed-timeline party, and it is read *at the join* - an entry
 ///     already in the queue is never re-validated. So a bot whose timeline does
@@ -221,7 +220,7 @@ struct BotLfgFillPlan
 ///     category), the bot's home era stays whatever `Bot.ChromieTime.Expansion`
 ///     put it in, and a timeline an operator chose by hand is never moved (see
 ///     `EraRecordToQueue`).
-///   * **The self-queue half (the queue slice, patch 0080).** With
+///   * **The self-queue half (the queue half).** With
 ///     `Bot.Dungeon.Enabled` and `Bot.Dungeon.QueueWithoutPlayer` (the flag that
 ///     lets an all-bot party exercise the path with no human waiting) it picks an
 ///     eligible party of `Bot.Dungeon.PartySize` bots and queues each of them
@@ -231,12 +230,12 @@ struct BotLfgFillPlan
 ///     parties queued for each; every attempt starts the list at the next id
 ///     and seats at most one group's composition of new members per dungeon, so
 ///     an over-committed pool is shared evenly rather than drained by the first
-///     ids of the list (item 580).
+///     ids of the list.
 ///     The finder itself merges those solo queue entries into one group. "Eligible"
 ///     includes the finder's own lock map for that dungeon - the `ContentTuning`
 ///     level band and the Chromie Time era mask among its rows - so the party this
 ///     half builds is one the join accepts, and the "only N/M are eligible" line
-///     names which gate actually excluded the rest (roadmap item 198).
+///     names which gate actually excluded the rest.
 ///   * **Handshakes.** Each tick it answers the join proposal
 ///     (`GetActiveProposalIdForPlayer` -> `UpdateProposal`) and any role check a
 ///     bot is pending on (`IsRoleCheckPending` -> `UpdateRoleCheck`): the bots it
@@ -280,7 +279,7 @@ public:
     BotLfgMgr& operator=(BotLfgMgr&&) = delete;
 
     /// The whole finder layer, once per world tick, on the world thread (from BotMgr::Update,
-    /// before sMapMgr->Update; item 444). `bots` is every online bot; those not in the world
+    /// before sMapMgr->Update). `bots` is every online bot; those not in the world
     /// are skipped. Runs the global sweeps once and the per-bot steps for each bot.
     void WorldTick(std::vector<Player*> const& bots);
 
@@ -289,16 +288,16 @@ public:
     /// `dungeon` / `finished-dungeon` then keeps its seat spec and era, and its seat
     /// and pending restore are saved in `bot_lfg_seat_restore` for its next login.
     void StopBot(ObjectGuid guid, bool shutdown = false);
-    /// Item 1209: how many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones
+    /// How many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones
     /// (`_savedSeats`, `_seatRows`). World thread, like every table here.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
-    /// The finder has just *sent* a join proposal to \a guid (roadmap item 220):
+    /// The finder has just *sent* a join proposal to \a guid:
     /// called from `LFGMgr::Update` at the moment `SendLfgUpdateProposal` would
     /// reach a real client, for every candidate of a new proposal. A server-side
     /// bot has no socket to answer with, so this is where its manager learns of the
-    /// proposal - the same sighting the per-bot poll used to make one tick later, so
-    /// the answer's stagger (`ProposalAnswerDelayMs`) now counts from the send. It
+    /// proposal at the send, so
+    /// the answer's stagger (`ProposalAnswerDelayMs`) counts from the send. It
     /// never answers here: the proposal table is mid-iteration. Only a bot's guid is
     /// recorded; a real player's own client answers for them.
     void OnProposalReceived(ObjectGuid guid, uint32 proposalId);
@@ -316,7 +315,7 @@ public:
     /// The LFG state of every logged-in bot, for `.bots dungeon status`.
     std::vector<BotLfgStatus> GetStatus() const;
 
-    /// Item 518: the primary specialization \a guid goes back to when it leaves the
+    /// The primary specialization \a guid goes back to when it leaves the
     /// finder (0 = none pending). Read by the loot keep layer so a seated bot does
     /// not vendor the weapons of the spec it returns to.
     uint32 GetPendingRestoreSpec(ObjectGuid guid) const;
@@ -339,8 +338,8 @@ public:
     /// `lfg::GetStateString`, which a log line cannot be grepped for.
     static char const* LfgStateName(uint8 state);
 
-    /// The single Dungeon Finder role this manager can name for \a guid (roadmap
-    /// item 95): the role it queued the bot with (one exact bit), else - for a bot
+    /// The single Dungeon Finder role this manager can name for \a guid:
+    /// the role it queued the bot with (one exact bit), else - for a bot
     /// of a human's premade party, which this manager never queued - the role the
     /// finder holds for it once its LFG state is settled. 0 when there is no role
     /// at all, or when several are declared: the caller resolves one role to one
@@ -361,17 +360,17 @@ public:
     /// specializations is a healer one (`BotLfgMgr::AllowedLfgRoles`, the mirror
     /// of the finder's own `FilterClassRoles`). A warrior, a warlock, a mage and
     /// the rest have no heal specialization and can therefore never be taken for
-    /// the party's healer by roadmap item 96's role gate.
+    /// the party's healer by the role gate.
     static bool ClassCanFillHealer(Player const* bot);
 
     /// Whether a party member holds the tank role: the role the finder (or this
     /// manager) holds for it says `PLAYER_ROLE_TANK`, or its specialization is a
-    /// tank one. The healer's target picker (roadmap item 96) heals the tank
+    /// tank one. The healer's target picker heals the tank
     /// first, and this is the one definition of who that is.
     bool IsPartyTank(Player const* member) const;
 
     /// Whether `bot`'s level makes it a legitimate member of a party running
-    /// `dungeonId` for `human` (roadmap item 129). Two gates, and the reason is
+    /// `dungeonId` for `human`. Two gates, and the reason is
     /// always spelled out for the plan's `passed:` lines:
     ///
     ///  * the dungeon's own level band, resolved the way the finder's join gate
@@ -390,7 +389,7 @@ public:
     bool CandidateLevelFits(Player const* bot, Player const* human, uint32 dungeonId, std::string& why) const;
 
     /// Re-validate a real player's LFG dungeon claim the way
-    /// `CheckStuckDungeonState` re-validates a bot's (roadmap item 129): a
+    /// `CheckStuckDungeonState` re-validates a bot's: a
     /// `LFG_STATE_DUNGEON` / `LFG_STATE_FINISHED_DUNGEON` that the core's own
     /// `inLfgDungeonMap` test contradicts, while the player is in **no** LFG
     /// group (they left the run), held for `Bot.Dungeon.StuckSeconds`, is
@@ -402,7 +401,7 @@ public:
     void CheckStuckHumanState(Player* human);
 
     /// Watch the LFG dungeon runs real players are in and react when one of them
-    /// loses its human (roadmap item 129). Two shapes:
+    /// loses its human. Two shapes:
     ///
     ///  * a tracked run whose human left the group (or the world): with
     ///    `Bot.Dungeon.QueueWithoutPlayer` the bots left behind re-queue in the
@@ -419,7 +418,7 @@ public:
     void CheckHumanDungeonRuns();
 
     /// Tear down the dungeon runs a restart resurrected, and any other run the
-    /// finder still claims but no session is in (roadmap items 175, 177 and 197).
+    /// finder still claims but no session is in.
     /// `GroupMgr::LoadGroups` + `LFGMgr::_LoadFromDB` bring back the
     /// `groups` / `group_member` / `lfg_data` rows of a run whose teardown never
     /// ran, and `Group::LoadMemberFromDB`'s `SetupGroupMember` hands every member
@@ -429,12 +428,12 @@ public:
     ///    run's own map - holds a claim `CheckStuckDungeonState`'s first condition
     ///    reads as satisfied (the map *is* that dungeon's), so nothing ever clears
     ///    it; its guide route stays frozen ("inside instance map N with nobody to
-    ///    follow") and it is out of every fill's candidate pool (item 175);
+    ///    follow") and it is out of every fill's candidate pool;
     ///  * the group itself is a live entry for the finder: a real player who was
     ///    its member is put back into it at login (the `group_member` row), and
     ///    their own queue join takes `LFGMgr::JoinLfg`'s *group* branch - the one
     ///    path that queues this group for the dungeon its `lfg_data` row names and
-    ///    teleports its members into it (item 177).
+    ///    teleports its members into it.
     ///
     /// The runs this acts on are decided from evidence the sweep can recompute,
     /// never from a bookkeeping flag: every member is a bot this process drives,
@@ -451,7 +450,7 @@ public:
     /// The throttled sweep of the finder's own stale records (`CheckResurrectedLfgRuns`),
     /// run whichever way `Bot.Dungeon.Enabled` is set: a persisted run whose human
     /// never came back is not a queueing decision, and with the queueing half off
-    /// nothing else in this layer runs at all (roadmap item 197).
+    /// nothing else in this layer runs at all.
     void UpdateFinderJanitor();
 
     /// Take the bots out of a dungeon run through the core's own roll-out
@@ -460,7 +459,7 @@ public:
     /// dungeon auras of the run they are leaving - the finder leave
     /// (`LFGGroupScript::OnRemoveMember` -> `LFGMgr::LeaveLfg`) included - and then
     /// make sure each of them is *out of the instance* too
-    /// (`SendBotOutOfInstance`, patch 0182's return-home path). `why` is carried
+    /// (`SendBotOutOfInstance`, the return-home path). `why` is carried
     /// into every member's own leave line.
     ///
     /// The finder janitor's teardown of an abandoned run calls this; so does
@@ -469,7 +468,7 @@ public:
     /// need a second one).
     void LeaveDungeonRun(ObjectGuid ggroupId, std::vector<ObjectGuid> const& bots, std::string const& why);
 
-    /// Item 445: the map-thread entry point (BotDungeonMgr::UpdateEnding/UpdateWipe/LeaveOnHumanLeash
+    /// The map-thread entry point (BotDungeonMgr::UpdateEnding/UpdateWipe/LeaveOnHumanLeash
     /// run on MapUpdate.Threads workers). `LeaveDungeonRun` writes `_assignment`, `_staleDungeonSinceMs`
     /// and `_fills` and removes group members, so the map side only appends the request here and
     /// `WorldTick` drains it on the world thread (one tick later). Safe from any thread.
@@ -481,7 +480,7 @@ public:
     /// group one member short look already filled.
     void PruneStaleAssignments();
 
-    /// Create the bots a wait needs (roadmap item 173), when the pool cannot cover
+    /// Create the bots a wait needs, when the pool cannot cover
     /// the wait's slots: every piece exists in the framework, and this is the half
     /// that puts them in the right order from inside the world tick. `PlanFill`
     /// resolves *what* to create (`BotLfgFillPlan::ToGenerate`), `FillPlayer` queues
@@ -492,8 +491,7 @@ public:
     ///     account, a dedicated game account, the character row with its bags) whose
     ///     two commits are *polled* (`CharacterCreationCommitted`), never waited on;
     ///   * **the roster row and the login**: `BotPoolMgr::RegisterBot` +
-    ///     `BotMgr::LoginBot`, once the character exists (roadmap item 173's "logged
-    ///     in");
+    ///     `BotMgr::LoginBot`, once the character exists ("logged in");
     ///   * **the level**: the waiting human's own, applied with `Player::GiveLevel`
     ///     to the live bot - the dungeon's own band already admits the human (the
     ///     finder queued them) and the delta is 0, so both of `CandidateLevelFits`'
@@ -501,7 +499,7 @@ public:
     ///     written into the row before it is a race the login's query holder can lose;
     ///   * **the era**: the policy's (`BotMgr::EnsureChromieTime`), applied right
     ///     away rather than at the AI's next throttle window. The fill's own era match
-    ///     then moves it if the dungeon's era differs (roadmap item 100);
+    ///     then moves it if the dungeon's era differs;
     ///   * **the seat**: `ApplyFill` is the one place that seats a bot (era match,
     ///     individual join, assignment, fill bookkeeping), so a generated bot is a
     ///     candidate like any other and the request simply makes sure this wait's fill
@@ -542,10 +540,9 @@ private:
     /// (player, true)` sends a member to the battleground entry point it entered the
     /// run through, which is a no-op for a bot that logged in where it was saved
     /// (inside the run's map): it never entered through a portal, so it has no entry
-    /// point - the state roadmap item 175's fifth bot is in ("inside with no group
-    /// and no LFG state at all"), which the live stack reproduces every time the
-    /// existing roll-out runs (`Bot 'Shank' is online at (..., ..., ...) map 2515`
-    /// with LFG state `none` after item 129's teardown). `when` names the moment for
+    /// point - the state "inside with no group
+    /// and no LFG state at all" (`Bot 'X' is online at (..., ..., ...) map 2515`
+    /// with LFG state `none` after the teardown). `when` names the moment for
     /// the log ("after the run ended", "while parked inside it").
     void SendBotOutOfInstance(Player* bot, std::string const& when);
     /// One attempt of that, for a bot on an instance map: false while the attempt
@@ -558,9 +555,7 @@ private:
     /// Send a bot that is *already* parked inside an instance out of it: on a
     /// dungeon map, in no group and in no LFG state, and not moving for
     /// `Bot.Dungeon.StuckSeconds`. That is the residue of a roll-out that never
-    /// moved it (roadmap item 175's fifth bot; the live stack had three of them
-    /// standing in The Azure Vault - `Bot 'Shank' is online at (-5285.7, 1109.1,
-    /// 508.0) map 2515` with LFG state `none`) or of a group removed around it.
+    /// moved it (a bot left standing in The Azure Vault with LFG state `none`) or of a group removed around it.
     /// No fill can see it, its guide route stays frozen ("inside instance map N with
     /// nobody to follow"), and nothing else in the framework moves a bot that is
     /// not in a run. A grouped bot, and one that is moving, is never touched.
@@ -575,7 +570,7 @@ private:
     /// the check answers with the role the party's composition leaves for it
     /// (`FitRoleCheckRole`), never with `PLAYER_ROLE_LEADER`.
     void AnswerRoleCheck(Player* bot);
-    /// Take the specialization the bot's LFG role needs (roadmap item 94).
+    /// Take the specialization the bot's LFG role needs.
     ///
     /// The role comes from this manager's own assignment (one bit, exact) or,
     /// for a bot it did not queue - a member of a human's premade party that
@@ -592,23 +587,23 @@ private:
     /// drawn only from the bots the finder's own lock map accepts for that dungeon
     /// (`LFGMgr::GetLockedDungeons`: the level band, the era mask, gear, ...), so the
     /// attempt loop cannot draft-and-refuse the same bots forever and the shortfall
-    /// line names the gate that caused it (roadmap item 198). With several
+    /// line names the gate that caused it. With several
     /// configured ids the attempt asks each in turn, starting one id further down
     /// the list every attempt (`_queueRotation`), and each takes at most one
-    /// group's composition of new seats (item 580).
+    /// group's composition of new seats.
     void QueueParty();
-    /// Item 1242: re-queue the all-bot LFG groups of `dungeonId`'s self-queue members that sit in their dungeon
+    /// Re-queue the all-bot LFG groups of `dungeonId`'s self-queue members that sit in their dungeon
     /// (`LFG_STATE_DUNGEON`) with fewer than `groupSize` members, through `RequeueDungeonRun`: the finder
     /// searches only the missing roles. One `Group.finder.refill` row per decision; a refusal backs the group off.
     void RefillShortDungeonRuns(uint32 dungeonId, uint32 groupSize, uint32 now);
-    /// One configured dungeon's share of `QueueParty` (item 573). With
+    /// One configured dungeon's share of `QueueParty`. With
     /// `oneGroupPerAttempt` (a `Bot.Dungeon.DungeonId` list of more than one id)
     /// the attempt seats at most one group's composition of new members - its
     /// tanks, healers and damage, each capped by the dungeon's quota - so the
     /// candidate pool is shared out a group at a time between the dungeons
-    /// instead of going to whichever one is asked first (item 580).
+    /// instead of going to whichever one is asked first.
     void QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAttempt);
-    /// Item 833: a `Group.finder.candidate` row for `bot`, written only when its (verdict, reason) for `dungeonId` differs
+    /// A `Group.finder.candidate` row for `bot`, written only when its (verdict, reason) for `dungeonId` differs
     /// from the last one written for it (the queue attempt runs every 5 s).
     void EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail = {});
     /// The slow sweep of the human side (`BOT_LFG_HUMAN_SWEEP_INTERVAL_MS`).
@@ -617,7 +612,7 @@ private:
     /// queue (never one that made it into the group).
     void ReleaseResolvedFills();
     /// `LeaveLfg` a bot still waiting in the finder whose queue entry's dungeons
-    /// intersect no live wait (roadmap item 172): `ReleaseResolvedFills` forgets a
+    /// intersect no live wait: `ReleaseResolvedFills` forgets a
     /// bot as soon as it is in the group, and a group that then dissolves leaves the
     /// finder handing its entry back with nothing left that owns it. Never touches a
     /// bot in a group or past the resting queue state, a fill's own stand-in, or the
@@ -626,7 +621,7 @@ private:
     /// Join the bots a plan chose, one solo queue entry each.
     bool ApplyFill(BotLfgFillPlan& plan);
 
-    /// Resolve the *class* a generated bot has for \a role (roadmap items 173/174):
+    /// Resolve the *class* a generated bot has for \a role:
     /// the classes whose specializations can declare it (`ChrSpecialization.Role`,
     /// the table `AllowedLfgRoles` is built from) *and* whose spec for that role has
     /// a compiled rotation (a class the rotation data does not cover would be created
@@ -640,7 +635,7 @@ private:
     /// decided to create, so a wait several slots short gets several *different*
     /// classes instead of three more warriors.
     /// The offline pool member to draft for \a role before a character is created
-    /// (roadmap item 220): the member whose class can declare the role with a
+    ///: the member whose class can declare the role with a
     /// compiled rotation (`ChrSpecialization.Role` + `BotRotationMgr::GetRoleSpec`),
     /// whose race is on the waiting player's team (the finder queues the two teams
     /// separately), whose level passes both of `CandidateLevelFits`' gates read from
@@ -694,17 +689,17 @@ private:
     /// queued role spec) - both per bot, both called only from WorldTick.
     void UpdateBot(Player* bot);
     void UpdateBotHandshakes(Player* bot);
-    /// Item 1099: the seats a shutdown kept (`bot_lfg_seat_restore`), read once at the
+    /// The seats a shutdown kept (`bot_lfg_seat_restore`), read once at the
     /// first world tick; `AdoptSavedSeat` makes a logged-in bot's row its assignment
     /// again (role, dungeon, pending spec/era restore); `DropSavedSeat` deletes the row.
     void LoadSavedSeats();
     void AdoptSavedSeat(Player* bot);
     void DropSavedSeat(ObjectGuid guid);
     void CheckStuckDungeonState(Player* bot);
-    /// Item 979: the name of a member of `group` other than `except` that stands on the
+    /// The name of a member of `group` other than `except` that stands on the
     /// group's LFG dungeon map (empty: none - an offline or unloaded member counts as off it).
     std::string MemberOnRunMap(Group const* group, ObjectGuid except) const;
-    /// Item 979: whether the instance a member of `group` (other than `except`) stands in on the
+    /// Whether the instance a member of `group` (other than `except`) stands in on the
     /// group's dungeon map has an encounter in progress - the core refuses a zone-in then.
     bool RunEncounterInProgress(Group const* group, ObjectGuid except) const;
     /// Re-send the finder's teleport into the run to a bot `LFGMgr::TeleportPlayer` refused for a
@@ -737,7 +732,7 @@ private:
     /// era gate is read at the join and a queued bot is never re-validated, so a
     /// restore while it waits would be invisible to the finder and is never done.
     ///
-    /// Item 518: also puts back the primary specialization the manager's role
+    /// Also puts back the primary specialization the manager's role
     /// respec moved the bot off (`Assignment::RestoreSpecId`) through
     /// `BotRotationMgr::TakeSpecialization`. A restore refused only because the bot
     /// is in combat is parked in `_deferredSpecRestore` (the assignment is erased by
@@ -766,7 +761,7 @@ private:
         /// move and consumed at the moment the bot leaves the finder - never while
         /// it is queued (see `RestoreEraAfterLfg`).
         uint32 RestoreEraRecordId = 0;
-        /// Item 518: the primary specialization the bot had before this manager's
+        /// The primary specialization the bot had before this manager's
         /// role respec (`ApplyRoleSpec` took a different one); 0 = it did not move
         /// it. Set once per stay (a second role respec never overwrites it) and put
         /// back where the era is (`RestoreAfterLfg`).
@@ -777,7 +772,7 @@ private:
     /// (guid -> the spec to go back to); retried from `UpdateBot`.
     std::map<ObjectGuid, uint32> _deferredSpecRestore;   // bot-state: teardown BotLfgMgr::StopBot
 
-    /// Item 1099: `bot_lfg_seat_restore` rows read at boot and not yet adopted by a
+    /// `bot_lfg_seat_restore` rows read at boot and not yet adopted by a
     /// login (guid -> the seat), whether they were read, and the bots that have a row.
     std::map<ObjectGuid, Assignment> _savedSeats;   // bot-state: kept world-thread the seat a shutdown saved, adopted by the bot's next login
     bool _savedSeatsLoaded = false;
@@ -809,7 +804,7 @@ private:
         /// holds the wait*: a placed bot is kept, an unplaced one is released. It
         /// is not the wait's liveness - that is re-read from the finder every
         /// sweep - so a placed bot is still released once the wait is really over
-        /// (`item 88`).
+        ///
         struct FillBot
         {
             /// The role this fill queued the bot with.
@@ -833,7 +828,7 @@ private:
         /// queued. The fill stays tracked - and is retried every sweep - until
         /// every bot is accounted for, because a join proposal that fails hands its
         /// members back to `LFG_STATE_QUEUED` and this entry is then the only thing
-        /// that knows whose wait they were filling (item 76). Whether the wait is
+        /// that knows whose wait they were filling. Whether the wait is
         /// live is re-asked of the finder every sweep (its state in any of its
         /// waiting forms, or the queue entry it holds): this flag is only the
         /// fill's record that it has *said* so once.
@@ -852,7 +847,7 @@ private:
     uint32 _nextQueueAttemptMs = 0;
     /// The index in the `Bot.Dungeon.DungeonId` list `QueueParty` asks first at
     /// the next attempt: with several ids it advances every attempt, so each
-    /// dungeon draws from the candidate pool first in turn (item 580).
+    /// dungeon draws from the candidate pool first in turn.
     uint32 _queueRotation = 0;
     /// Next allowed human sweep (the whole sweep, not per bot).
     uint32 _nextHumanSweepMs = 0;
@@ -868,7 +863,7 @@ private:
     /// Bots the finder refused (level/gear/timeline lock, deserter aura, ...) and
     /// the time before which they are not tried again, so a party with one locked
     /// member seats a replacement instead of retrying the locked bot forever.
-    std::map<ObjectGuid, uint32> _refillBackoffMs;   // item 1242: group -> no refill before this time
+    std::map<ObjectGuid, uint32> _refillBackoffMs;   // group -> no refill before this time
     std::map<ObjectGuid, uint32> _refusedUntilMs;   // bot-state: teardown BotLfgMgr::StopBot
     /// Proposal the bot has seen and when, so the answer is deferred (and so a
     /// *new* proposal restarts the stagger instead of reusing the old one).
@@ -881,7 +876,7 @@ private:
     /// When the watchdog first saw a bot's dungeon claim contradicted by its own map
     /// (`CheckStuckDungeonState`); absent while the claim and the map agree.
     std::map<ObjectGuid, uint32> _staleDungeonSinceMs;   // bot-state: teardown BotLfgMgr::StopBot
-    /// Item 979: off-map members of a live run `CheckStuckDungeonState` already sent back in,
+    /// Off-map members of a live run `CheckStuckDungeonState` already sent back in,
     /// and the LFG group (the run) they were sent back into: one return per run, so a return the
     /// core ejects again (a leftover instance) cannot repeat; a second stale reading in the same
     /// group makes the member leave the run alone.
@@ -906,8 +901,8 @@ private:
     };
     std::mutex _pendingLeaveMutex;
     std::vector<PendingLeave> _pendingLeaves; // guarded by _pendingLeaveMutex; drained by WorldTick
-    /// The LFG dungeon runs real players are in, group guid -> the human (roadmap
-    /// item 129). Refreshed from the live sessions on every human sweep; an entry
+    /// The LFG dungeon runs real players are in, group guid -> the human.
+    /// Refreshed from the live sessions on every human sweep; an entry
     /// is dropped once its run is gone and acted on once its human has left it.
     std::map<ObjectGuid, HumanDungeonGroup> _humanDungeonGroups;   // bot-state: lock world-thread
     /// The resurrected runs `CheckResurrectedLfgRuns` is watching, group guid ->
@@ -927,7 +922,7 @@ private:
     /// Bots a roll-out took out of a run that were still inside its instance at
     /// that moment, and when the manager first tried to send them out
     /// (`CheckBotsSentOut` retries every sweep until they are off the map).
-    /// Item 1219: when the run ended and the instance the bot has to leave (0 = not on a dungeon map then).
+    /// When the run ended and the instance the bot has to leave (0 = not on a dungeon map then).
     struct SendOut { uint32 SinceMs = 0; uint32 InstanceId = 0; };
     std::map<ObjectGuid, SendOut> _botsToSendOut;   // bot-state: teardown BotLfgMgr::StopBot
     /// A bot parked inside an instance in no group and in no LFG state, and where
@@ -948,14 +943,14 @@ private:
     /// of every attempt. Keyed by the waiting player; cleared as soon as a fill for
     /// them applies (or on logout).
     std::map<ObjectGuid, std::string> _noFillReasonLogged;   // bot-state: lock world-thread
-    /// Item 833, the structured log's on-change state (world thread only, like every table here): the last
+    /// The structured log's on-change state (world thread only, like every table here): the last
     /// `finder.candidate` (verdict|reason|detail) per bot and configured dungeon (`QueueParty` walks each one every
     /// attempt, so a per-bot key would flip between them), the last `finder.queue result=short` seated/size per
     /// dungeon, and the last LFG state a `finder.queue result=kept` row was written for per bot.
     std::map<std::pair<ObjectGuid, uint32>, std::string> _candidateLogged;   // bot-state: teardown BotLfgMgr::StopBot
     std::map<uint32, std::string> _shortLogged;
     std::map<ObjectGuid, uint8> _queueKeptLogged;   // bot-state: teardown BotLfgMgr::StopBot
-    /// The bots this manager is creating for waits, oldest first (roadmap item 173).
+    /// The bots this manager is creating for waits, oldest first.
     /// One entry per in-flight request, so a sweep that re-plans a wait while its bot
     /// is being created does not start a second one for the same slot.
     /// `BotLfgGeneration` is defined in the .cpp: it holds a
@@ -972,7 +967,7 @@ private:
     /// it would grow the roster by one bot per timeout without ever filling the
     /// slot. Cleared when the wait ends (a fresh wait starts clean) and on logout.
     mutable std::map<ObjectGuid, uint8> _generationGaveUp;   // bot-state: lock world-thread
-    /// Offline pool members a wait has already drafted for reuse (roadmap item 220),
+    /// Offline pool members a wait has already drafted for reuse,
     /// per waiting human: a member a reuse request woke and the fill never seated is
     /// not drafted again for the same wait - the next sweep drafts the next match,
     /// and a character is created only once the matches run out. Cleared with

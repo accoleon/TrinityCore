@@ -36,7 +36,7 @@
 
 namespace
 {
-    // Item 995: the learned store's write-back period, and the hit count after which the moving
+    // The learned store's write-back period, and the hit count after which the moving
     // average stops being the plain mean (each new hit then weighs 1/20).
     constexpr uint32 LEARNED_FLUSH_MS = 60 * IN_MILLISECONDS;
     constexpr uint32 LEARNED_WINDOW_HITS = 20;
@@ -54,7 +54,7 @@ void BotHealPredict::Load()
     _predictMs = value > 0 ? uint32(value) : 0;
     BotEvent("Debug", "startup", "heal_predict").By("framework").UInt("predict_ms", _predictMs).Bool("on", _predictMs != 0).Emit();
 
-    // Item 995: the predicted enemy casts and their lead times per heal action type.
+    // The predicted enemy casts and their lead times per heal action type.
     _incoming = sConfigMgr->GetBoolDefault("Bot.Heal.IncomingPredict", true);
     _leadMs[uint8(Lead::Absorb)] = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Heal.LeadMs.Absorb", 2500)));
     _leadMs[uint8(Lead::External)] = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Heal.LeadMs.External", 4000)));
@@ -67,7 +67,7 @@ void BotHealPredict::OnDamage(Unit const* victim, uint64 damage)
 {
     if (!IsEnabled() || !victim || !damage)
         return;
-    // A creature's window is only the drain rate a HEALTH_PCT prediction reads (item 995).
+    // A creature's window is only the drain rate a HEALTH_PCT prediction reads.
     if (!victim->IsPlayer() && !IsIncomingEnabled())
         return;
     Add(victim, damage, 0);
@@ -400,7 +400,7 @@ void BotHealPredict::FlushLearned(bool direct)
         std::unique_lock<std::shared_mutex> lock(_learnedLock);
         if (direct)
         {
-            // Item 1033: the cast instances still open are closed before the shutdown write.
+            // The cast instances still open are closed before the shutdown write.
             for (auto const& [instanceKey, instance] : _instances)
                 CloseInstance(instance);
             _instances.clear();
@@ -433,7 +433,7 @@ void BotHealPredict::FlushLearned(bool direct)
 
 void BotHealPredict::Update(uint32 diff)
 {
-    // Item 995: a creature a player or pet hits gets a window entry; one whose last event is older
+    // A creature a player or pet hits gets a window entry; one whose last event is older
     // than the window carries nothing the projection reads, so the entry is erased.
     if (IsEnabled())
     {
@@ -500,7 +500,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal)
         entry = Entry();
         entry.FirstMs = now;
     }
-    // The events of the window's first moment (item 997): every amount added in the first event's
+    // The events of the window's first moment: every amount added in the first event's
     // millisecond is the opening hit.
     if (entry.FirstMs == now)
     {

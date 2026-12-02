@@ -725,7 +725,7 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_CHARACTER_POSITION,
     CHAR_UPD_BOT_CHARACTER_POSITION,
 
-    // Bots (local): measured travel hop times (roadmap item 5). One row per hop the bots have
+    // Bots (local): measured travel hop times. One row per hop the bots have
     // actually travelled, its seconds averaged over the trips that produced them.
 
     // Bots (local): the Chromie Time timeline of a parked bot (the live value of an
@@ -750,7 +750,7 @@ enum CharacterDatabaseStatements : uint32
     // BotMgr's vocabulary). `fixed` is untouched by it.
     CHAR_UPD_BOT_PROBLEM_DECISION,
 
-    // Bots (local): the group stuck ledger (bot_group_stuck, roadmap item 223).
+    // Bots (local): the group stuck ledger (bot_group_stuck).
     // The select loads the known rows once so the writer can tell a first
     // sighting from a repeat; the upsert inserts a new kind and counts a known one
     // up. It is the quest ledger's shape with the stuck ledger's own key
@@ -765,7 +765,7 @@ enum CharacterDatabaseStatements : uint32
     CHAR_INS_BOT_LEVEL_SEED,
     CHAR_SEL_BOT_LEVEL_HISTORY,
     CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED,
-    // Item 790: this bot's per-route deaths (BotQuestMgr::EnsureStarted seeds DeadlyRoutes).
+    // This bot's per-route deaths (BotQuestMgr::EnsureStarted seeds DeadlyRoutes).
     CHAR_SEL_BOT_ROUTE_HISTORY_DEATHS,
 
     // Bots (local): persisted bot roster (the auto-login pool's list of bots)
@@ -801,7 +801,7 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_GUIDE_CONDITION_KINDS,
     CHAR_SEL_BOT_GUIDE_CONTENT,
     // Bots (local): the class each compiled guide belongs to (`bot_guide_class`,
-    // derived from the guide's own metadata - roadmap item 250). A guide absent
+    // derived from the guide's own metadata). A guide absent
     // from the table has no class restriction.
     CHAR_SEL_BOT_GUIDE_CLASS,
     // Bots (local): the instance-map key of the compiled *dungeon* guides
@@ -810,17 +810,17 @@ enum CharacterDatabaseStatements : uint32
 
     // Bots (local): the authored instance/dungeon traversal links
     // (`bot_nav_link`, schema migration
-    // `local_sql_fixes/characters/2026_10_07_02_characters_bot_nav_link.sql`,
-    // roadmap item 367). Only `verified = 1` rows may steer a bot: the flag is
+    // `local_sql_fixes/characters/2026_10_07_02_characters_bot_nav_link.sql`).
+    // Only `verified = 1` rows may steer a bot: the flag is
     // the author's in-game confirmation, and the offline validator proves
     // polygon topology, never that a crossing survives in-game.
     CHAR_SEL_BOT_NAV_LINKS,
-    CHAR_SEL_BOT_DUNGEON_GATES,     // item 1221
+    CHAR_SEL_BOT_DUNGEON_GATES,
 
     // Bots (local): ability rotations (M4). One loader: the strategy rows carry
     // the policy *and* the rotation (`bot_rotation_strategies`); the retired
     // `bot_rotation`/`bot_rotation_condition` statement pairs are gone with the
-    // tables (roadmap item 267).
+    // tables.
     CHAR_SEL_BOT_ROTATION_STRATEGIES,
     CHAR_SEL_BOT_ROTATION_SPEC,
     CHAR_SEL_BOT_DISPEL_SKIP,

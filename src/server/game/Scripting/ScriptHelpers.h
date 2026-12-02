@@ -15,7 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-// Item 427: the Delves subset of the fork's ScriptHelpers (stefalwow @ 33d5265bc037).
+// The Delves subset of the fork's ScriptHelpers (stefalwow @ 33d5265bc037).
 #ifndef SC_SCRIPTHELPERS_H
 #define SC_SCRIPTHELPERS_H
 

@@ -86,7 +86,7 @@ namespace
 
 
 
-    /// Item 835: a Guide event of the bot's current attempt/trip with the guide step index (-1 = none).
+    /// A Guide event of the bot's current attempt/trip with the guide step index (-1 = none).
     struct EvSpan
     {
         uint64 Attempt = 0;
@@ -132,7 +132,7 @@ namespace
     // spell's effect delivers (a summoned NPC walking to its stalker, Gilneas' Knocking
     // 67869) before it clicks the next instance.
     constexpr uint32 BOT_CLICK_CREDIT_WAIT_MS = 12000;
-    /// Item 1150: uses a quest-less click on a teleporting spellcaster object gets while its cast keeps being interrupted.
+    /// Uses a quest-less click on a teleporting spellcaster object gets while its cast keeps being interrupted.
     constexpr uint8 BOT_CLICK_TELEPORT_USES = 3;
 
     // The spell a gameobject's lock names as its key (LOCK_KEY_SPELL), the one a
@@ -155,7 +155,7 @@ namespace
         return nullptr;
     }
 
-    /// Item 1087: how long a `|noway` arrival row waits on its walk row's point for the transport (the Heart of Acherus
+    /// How long a `|noway` arrival row waits on its walk row's point for the transport (the Heart of Acherus
     /// pad's aura teleports within its 1 s period).
     constexpr uint32 NOWAY_ARRIVAL_WAIT_MS = 15000;
 
@@ -170,11 +170,11 @@ namespace
     // every attempt pays the option's own price, so the retry is throttled instead
     // of running on all four action ticks a second.
     constexpr uint32 BOT_PAID_GOSSIP_RETRY_MS = 1000;
-    // Item 1092: an extra action button cast (CastOverrideSpellForObjective): the step waits this long after it for a
+    // An extra action button cast (CastOverrideSpellForObjective): the step waits this long after it for a
     // delayed trigger or a scene to start, and does not repeat the same cast for the same objective within the retry.
     constexpr uint32 BOT_OVERRIDE_CAST_SETTLE_MS = 8000;
     constexpr uint32 BOT_OVERRIDE_CAST_RETRY_MS = 15000;
-    // Item 1167: a bound talk row's gossip pick that credited nothing at once is not repeated for this long - the NPC's
+    // A bound talk row's gossip pick that credited nothing at once is not repeated for this long - the NPC's
     // answer to it is still on its way (the Death Knight Initiate 28406 turns hostile and attacks 5 s after the duel pick).
     constexpr uint32 BOT_STEP_GOSSIP_ANSWER_MS = 7000;
 
@@ -250,10 +250,10 @@ namespace
         return entries.front();
     }
 
-    /// Item 719: the environmental damage the core deals a player standing at (x, y, z) - the mirror of
+    /// The environmental damage the core deals a player standing at (x, y, z) - the mirror of
     /// Player::UpdateLiquidMirrorTimerFlagsOnPositionChange and the tick conditions of Player::UpdateMirrorTimers.
     /// Slime with no SpellID is not harm: the core's slime tick is commented out. A magma/slime liquid whose LiquidType
-    /// has a harmful SpellID is lava (the core skips the tick and applies the spell instead: item 1324). Nothing harms a
+    /// has a harmful SpellID is lava (the core skips the tick and applies the spell instead). Nothing harms a
     /// player the core treats as immune (Player::IsImmuneToEnvironmentalDamage).
     enum class RestHarm : uint8 { None, Breath, Lava, Fatigue };
 
@@ -281,7 +281,7 @@ namespace
             return breathes && bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR) ? RestHarm::Breath : RestHarm::None;
 
         LiquidData const& liquid = *data.liquidInfo;
-        // Item 1324: a magma or slime liquid whose LiquidType casts a harmful SpellID on the unit in it (Waking Shores
+        // A magma or slime liquid whose LiquidType casts a harmful SpellID on the unit in it (Waking Shores
         // Lava 372339) is lava too - the same rule as the hazard step-out (BotHazard::IsHarmfulLiquidType).
         if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime)
             && (data.liquidStatus & MAP_LIQUID_STATUS_IN_CONTACT)
@@ -311,7 +311,7 @@ namespace
         return RestSpotHarmAt(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     }
 
-    /// Item 719: the point a rest moves to off a harmful spot. Breath: the surface straight above when the line up
+    /// The point a rest moves to off a harmful spot. Breath: the surface straight above when the line up
     /// is clear. Otherwise (and for lava and fatigue) a ring search nearest first out to 30 yd: a point with a floor
     /// on the bot's level, no harm there, and a complete PATHFIND_NORMAL walk to it. `Straight` is a swim straight
     /// up (no path).
@@ -388,7 +388,7 @@ namespace
         return point;
     }
 
-    // --- Step diagnostics (patch 0023) ------------------------------------
+    // --- Step diagnostics ------------------------------------
     // A step that cannot proceed is otherwise silent until the watchdog skips
     // it, which says nothing about *why*. Bot.Questing.Debug=1 makes the
     // controller explain itself; see DiagStep() for the throttling.
@@ -528,8 +528,7 @@ namespace
     }
 
     /// Which gates of `Player::CanTakeQuest(quest, false)` reject \a quest for
-    /// \a bot, listed by name. The accept step has four exits that used to be
-    /// silent; this is what makes the fourth one say *why* (level, race,
+    /// \a bot, listed by name. The accept step has four exits; this is what makes the fourth one say *why* (level, race,
     /// prerequisite, condition, ...) instead of just skipping the quest.
     ///
     /// The gates a *data* fix can satisfy are listed by hand. The ones no fix can -
@@ -759,9 +758,9 @@ namespace
     // none of the spawns' phases. Bot code never adds a phase itself.
     char const* const PROBLEM_TARGET_PHASED = "target_phased";
     /// A step whose *target creatures* the core resolves to a level above the bot
-    /// (roadmap item 101's step guard): the step is refused before the bot engages
+    /// (the step guard): the step is refused before the bot engages
     /// it, so the death counter never has to give it up. It is the per-step half
-    /// of the route-content check (item 97), which can only see a *guide's* band -
+    /// of the route-content check, which can only see a *guide's* band -
     /// a guide whose head is at the bot's level can still end in content above it,
     /// because the guides are zone-wide (Duskwood's 10..30 band is one band for
     /// the whole zone, and a Chronie Time viewer's own record widens it further).
@@ -773,11 +772,11 @@ namespace
     /// handler at it, and the core still refused - so the quest never entered the log
     /// even though there was nowhere left to walk. The handler's refusals are silent
     /// `return`s (`WorldSession::HandleQuestgiverAcceptQuestOpcode`), and the step
-    /// used to spend its whole budget retrying them and then skip the quest with
+    /// would spend its whole budget retrying them and then skip the quest with
     /// nothing written; the `detail` names the gate that refused it through
     /// `ExplainAcceptFailure`, exactly like `reward_rejected` does for a refused
     /// reward. A quest whose accept fails this way is invisible to the ledger
-    /// otherwise - the defect class roadmap item 122's second finding is about.
+    /// otherwise - the silent-refusal defect class.
     char const* const PROBLEM_ACCEPT_REFUSED = "accept_refused";
     char const* const STOP_CHROMIE_TIME_CHOICE = "chromie_time_choice_failed";
     char const* const STOP_KILL_NO_TARGET = "kill_no_target";
@@ -821,7 +820,7 @@ namespace
             return TakeQuestFailure::Variant;
 
         // A positive exclusive group another member of which the bot holds or was rewarded is structural
-        // whatever other gate also fails (item 895).
+        // whatever other gate also fails.
         if (!bot->SatisfyQuestExclusiveGroup(quest, false))
             return TakeQuestFailure::Structural;
 
@@ -862,8 +861,8 @@ namespace
     }
 
     /// The `no_starter` detail: nothing at all starts this quest. A
-    /// gameobject-only starter (a wanted poster, a corpse) is handled by DoAccept
-    /// now (patch 0052); it only reaches the ledger when the core refuses the
+    /// gameobject-only starter (a wanted poster, a corpse) is handled by DoAccept;
+    /// it only reaches the ledger when the core refuses the
     /// interaction, and then DescribeGameObjectQuestSource names the reason.
     std::string DescribeMissingStarter(uint32 questId)
     {
@@ -888,10 +887,9 @@ namespace
     /// because the core's own interaction rule is what blocks it (a human hits
     /// the same wall).
     ///
-    /// The reward path used to build its detail with this too, as a `no_ender` row -
-    /// which was wrong by construction: reaching it means the gameobject *is* the
+    /// The reward path does not use this for a `no_ender` row: reaching it means the gameobject *is* the
     /// ender (`gameobject_questender`) and the core refused the transfer, which is
-    /// what `DescribeRewardRejection` names now.
+    /// what `DescribeRewardRejection` names.
     std::string DescribeGameObjectQuestSource(char const* table, uint32 entry)
     {
         uint32 type = 0;
@@ -953,7 +951,7 @@ namespace
             // distance is the QUESTGIVER's 5.56 yd only until
             // GameObject::GetSpellForLock replaces it with the range of a spell
             // *this bot knows* whose OPEN_LOCK effect matches the gameobject's
-            // lock. Live (quest 26753, roadmap item 111): the Lightforged Arch's
+            // lock. For quest 26753 the Lightforged Arch's
             // lock 43 matches a kneeling-open spell of the bot's, the bot stands
             // on the crypt roof 5 yd above the arch, and the controller's own
             // "3 yd" is inside a box the core no longer accepts.
@@ -1007,13 +1005,11 @@ namespace
     /// then the quest's fixed reward items, exactly the list `CanRewardQuest` walks,
     /// so the item this names is one the core really tried.
     ///
-    /// The core's gate answers with a bare bool, and the ledger used to turn that
-    /// into "no room in the bags, or a unique-copy/currency limit" - which hid the
+    /// The core's gate answers with a bare bool, so "no room in the bags, or a unique-copy/currency limit" would hide the
     /// two cases that are *not* about room: an item the item store does not have
     /// (no vendor sale frees a slot for it) and a unique copy the bot already
     /// carries. The loot path names its own refusal with the same words for the same
-    /// reason (`BotLootMgr`: a stalled loot item read as "no room" when it was
-    /// absent from the item store).
+    /// reason (`BotLootMgr`: an item absent from the item store is not "no room").
     RewardStorageFailure FindRewardStorageFailure(Player* bot, Quest const* quest, uint32 choiceItemId)
     {
         RewardStorageFailure failure;
@@ -1087,9 +1083,8 @@ namespace
     ///
     /// `SendQuestReward` can only observe "the quest is not rewarded", and the
     /// handler's refusals are mostly silent `return`s - the core logs nothing at
-    /// all - so a refused reward used to leave no trace: quest 35 ("Further
-    /// Concerns") sat COMPLETE and un-rewarded on five characters whose only
-    /// diagnostic was a `CanRewardQuest=true` line. This walks the handler's gates
+    /// all - so a refused reward would leave no trace (quest 35 "Further
+    /// Concerns" sits COMPLETE and un-rewarded). This walks the handler's gates
     /// in its order and calls the *same* predicates it calls
     /// (`Object::hasInvolvedQuest`, `Player::CanInteractWithQuestGiver`,
     /// `Player::CanSeeStartQuest`, `Player::CanRewardQuest`), all of them
@@ -1262,7 +1257,7 @@ namespace
         if (bot->GetQuestStatus(questId) == QUEST_STATUS_REWARDED)
         {
             // Only loot ticks ran the equip pass, so a reward upgrade sat in the bags until some later
-            // drop (item 511 staging: Furybot kept the picked 55948 unequipped).
+            // drop (a picked reward such as 55948 stays unequipped).
             return rewarded();
         }
 
@@ -1405,8 +1400,8 @@ namespace
     ///
     /// The grid search (`WorldObject::FindNearestGameObject`) is the same one the
     /// creature hunt uses and already filters on phase, so a gameobject the bot
-    /// cannot see is never picked (roadmap item 10).
-    /// True when the gameobject entry's SmartAI credits a quest (item 1151): a
+    /// cannot see is never picked.
+    /// True when the gameobject entry's SmartAI credits a quest: a
     /// call-areaexplored / call-groupevent / kill-credit action, or a cast of a spell
     /// with a Kill Credit, Kill Credit2 or Quest Complete effect. Computed once per
     /// entry from smart_scripts and the spell data.
@@ -1458,7 +1453,7 @@ namespace
         for (uint32 entry : GetItemSourceGameObjects(itemId, withoutQuest))
         {
             // Every spawned instance, not only the nearest: a chest the hunt skips
-            // (item 1151) must not hide the entry's other spawns.
+            // must not hide the entry's other spawns.
             std::list<GameObject*> spawns;
             bot->GetGameObjectListWithEntryInGrid(spawns, entry, range);
             for (GameObject* go : spawns)
@@ -1593,7 +1588,7 @@ namespace
         return nearest;
     }
 
-    /// Item 912: the spawned gameobject whose own use-spell credits one of \a entries (a KILL_CREDIT effect naming
+    /// The spawned gameobject whose own use-spell credits one of \a entries (a KILL_CREDIT effect naming
     /// it): quest 67700's 'Take the portal or the ship' (194131) is effect 1 of spell 464137, which the Stormwind
     /// docks' 'Portal to the Dragon Isles' (466766, a type-22 spellcaster) casts on its user. Bounded twice: the
     /// object must stand within \a range (2d) of the step's guide point - the radius the point-gated search uses -
@@ -1681,8 +1676,8 @@ namespace
         return 0;
     }
 
-    /// The gossip options \a creature's SmartAI acts on (SMART_EVENT_GOSSIP_SELECT,
-    /// roadmap item 506): one (menu, option) pair per row, 0 meaning "any". A
+    /// The gossip options \a creature's SmartAI acts on (SMART_EVENT_GOSSIP_SELECT):
+    /// one (menu, option) pair per row, 0 meaning "any". A
     /// creature without such a row has no scripted gossip a bot could pick.
     std::vector<std::pair<uint32, uint32>> GetSmartGossipSelects(Creature* creature)
     {
@@ -1696,22 +1691,22 @@ namespace
         return selects;
     }
 
-    /// Item 761: a gossip creature whose options a C++ script acts on (its AI's OnGossipSelect): no SmartAI row
+    /// A gossip creature whose options a C++ script acts on (its AI's OnGossipSelect): no SmartAI row
     /// lists them, so only the guide's `|gossip <GossipOptionID>` names the option to pick.
     bool IsCppGossipCreature(Creature const* creature)
     {
         return creature && creature->IsGossip() && creature->GetScriptId() && creature->GetAIName() != "SmartAI";
     }
 
-    /// Item 1167: the step names a gossip option to pick - by GossipOptionID (`|gossip N`) or by its text
+    /// The step names a gossip option to pick - by GossipOptionID (`|gossip N`) or by its text
     /// (`Select _"<text>"_`).
     bool StepNamesGossipOption(BotGuideStep const& step)
     {
         return step.GossipOptionId != 0 || !step.GossipOptionText.empty();
     }
 
-    /// Item 761: the option of the bot's open gossip menu the step names - by its `|gossip N` GossipOptionID
-    /// (Zygor's `Select _"I'm ready."_ |gossip 122851`), else (item 1167) by its `Select _"<text>"_`; nullptr when the
+    /// The option of the bot's open gossip menu the step names - by its `|gossip N` GossipOptionID
+    /// (Zygor's `Select _"I'm ready."_ |gossip 122851`), else by its `Select _"<text>"_`; nullptr when the
     /// step names none or the menu does not offer it. \a pickedBy gets the matcher that picked.
     GossipMenuItem const* FindStepGossipOption(Player* bot, BotGuideStep const& step, char const** pickedBy = nullptr)
     {
@@ -1733,7 +1728,7 @@ namespace
             return true;
         }
 
-        // Item 1314: a `collect` whose own item is an open ITEM objective of its quest hunts that item, not the quest's
+        // A `collect` whose own item is an open ITEM objective of its quest hunts that item, not the quest's
         // first open one (66112: 190386 at Baron Crustcore, not 194548 at Baron Ashflow).
         if (step.Action == BotGuideAction::Collect && step.ItemId)
             if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
@@ -1748,7 +1743,7 @@ namespace
         return FindIncompleteItemObjective(bot, step.QuestId, itemId);
     }
 
-    /// "item 1357 'Captain Sanders' Treasure Map'" for the diagnostics. An item
+    /// "1357 'Captain Sanders' Treasure Map'" (id, then name) for the diagnostics. An item
     /// the server does not know cannot be a quest source in the first place, so
     /// the name is only the readable half.
     std::string DescribeItem(uint32 itemId)
@@ -1765,7 +1760,7 @@ namespace
     ///    gate `ExplainAcceptFailure` names is the reason;
     ///  * every loot row for the item needs the quest (`QuestRequired = 1`), so
     ///    the item can never drop *before* the quest it starts is accepted -
-    ///    quest 26296's item 58117 is exactly that (chicken and egg);
+    ///    58117 of quest 26296 is exactly that (chicken and egg);
     ///  * neither loot table hands the item out at all.
     std::string DescribeItemQuestSource(Player* bot, Quest const* quest, uint32 itemId)
     {
@@ -1981,7 +1976,7 @@ namespace
     }
 
     /// The area triggers the world database binds to \a questId (areatrigger_involvedrelation, through
-    /// ObjectMgr's quest area trigger store; item 887's BotWorldIndex).
+    /// ObjectMgr's quest area trigger store).
     ///
     /// An AREATRIGGER objective has no usable ObjectID (the client stores -1 and
     /// resolves the trigger from that table), and it is only credited when the
@@ -2002,7 +1997,7 @@ namespace
     /// `QUEST_FLAGS_COMPLETION_AREA_TRIGGER` quest until `QuestStatusData::Explored`
     /// is true - and the credit path below is idempotent, so it is safe to run on
     /// every visit until the quest is done.
-    /// Item 1008: \a questId is incomplete only for its completion event (QUEST_FLAGS_COMPLETION_EVENT or
+    /// \a questId is incomplete only for its completion event (QUEST_FLAGS_COMPLETION_EVENT or
     /// COMPLETION_AREA_TRIGGER, Player::CanCompleteQuest's `Explored`): every required objective is complete.
     bool AwaitsQuestCompletionEvent(Player* bot, uint32 questId)
     {
@@ -2049,7 +2044,7 @@ namespace
             + ", shape " + std::to_string(int32(at->ShapeType)) + ")";
     }
 
-    /// Item 1083: spell -> the creature entries whose SmartAI casts it: SMART_ACTION_CAST (11) in the creature's own
+    /// Spell -> the creature entries whose SmartAI casts it: SMART_ACTION_CAST (11) in the creature's own
     /// script (source_type 0, positive entryorguid), or in a timed action list (source_type 9) that a creature script
     /// calls with SMART_ACTION_CALL_TIMED_ACTIONLIST (80) / CALL_RANDOM_TIMED_ACTIONLIST (87, params 1-6) /
     /// CALL_RANDOM_RANGE_TIMED_ACTIONLIST (88, params 1-2 as a range). Built once from smart_scripts.
@@ -2115,7 +2110,7 @@ namespace
         return index;
     }
 
-    /// Item 1083: the creature entries whose SmartAI casts a spell with a KILL_CREDIT/KILL_CREDIT2 effect naming \a creditEntry.
+    /// The creature entries whose SmartAI casts a spell with a KILL_CREDIT/KILL_CREDIT2 effect naming \a creditEntry.
     std::vector<uint32> GetCreditCasterEntries(uint32 creditEntry)
     {
         std::vector<uint32> casters;
@@ -2160,7 +2155,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
-    // Item 861: one alternative of the step's `|or` accept group. Another alternative held or done satisfies
+    // One alternative of the step's `|or` accept group. Another alternative held or done satisfies
     // the step; an alternative nothing starts (no creature, gameobject or item starter - the server hands it,
     // like the Chromie Time intro quests) is not tried while another alternative of the group has a starter.
     if (!step.OrQuests.empty())
@@ -2186,7 +2181,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                     return;
                 }
 
-        // Item 1175: this alternative is one the server will not offer this bot (an availability condition, e.g.
+        // This alternative is one the server will not offer this bot (an availability condition, e.g.
         // 72293 behind 66221) while another alternative of the group can be taken: the step is that other one's.
         if (Quest const* own = sObjectMgr->GetQuestTemplate(step.QuestId); own && !bot->CanTakeQuest(own, false))
             for (uint32 alt : step.OrQuests)
@@ -2271,7 +2266,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 if (blocking && RewindToPrerequisite(bot, state, blocking, step.QuestId))
                     return;
 
-                // Item 775: the successor cascade is gone - a prerequisite the route cannot walk
+                // The successor cascade is gone - a prerequisite the route cannot walk
                 // back to stops the bot here, at the first quest it cannot take.
                 // The one successor that is still a correct skip: its prerequisite was *declined*
                 // (TakeQuestFailure::Structural - an exclusive group's other branch, a cooldown),
@@ -2295,9 +2290,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             case TakeQuestFailure::Structural:
                 // Every named gate passes and the core still refuses: a mutually exclusive group
                 // or a daily/weekly cooldown. Not a data defect and not something
-                // a bot can influence, so the quest is skipped as a unit - it used to be retried
-                // step by step (852 ledger hits in one session) and only ever advanced the cursor
-                // one step at a time.
+                // a bot can influence, so the quest is skipped as a unit rather than retried
+                // step by step.
                 RecordProblem(bot, state, step.QuestId, PROBLEM_QUEST_DECLINED,
                     DescribeTakeQuestGates(bot, quest));
                 GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "gates").Str("detail", DescribeTakeQuestGates(bot, quest)).Emit();
@@ -2321,14 +2315,14 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     // The quest is takeable, so the only thing left that can refuse it is the log itself:
     // `Player::CanAddQuest` -> `SatisfyQuestLog` is the handler's last gate, and a bot holding 35
     // quests drives the accept packet at a giver it *can* use and is refused every time - the live
-    // `accept_refused` rows whose detail reads `CanAddQuest false` (roadmap item 125). The step
+    // `accept_refused` rows whose detail reads `CanAddQuest false`. The step
     // then stands at the giver for its whole interaction budget (`Bot.Questing.TurnInTimeout`) and
     // the route loses the quest. Hand the log's dead weight back first; if there is none, the log
     // is legitimately full and `FreeQuestLogSlot` has said so with the `quest_log_full` rule.
     if (!bot->SatisfyQuestLog(false) && !FreeQuestLogSlot(bot, state, step.QuestId))
     {
         // FreeQuestLogSlot has said why - in the log *and* in the ledger (`quest_log_full`).
-        // Item 775: a full log stops the bot rather than skipping the accept.
+        // A full log stops the bot rather than skipping the accept.
         FailStep(bot, state, step.QuestId, PROBLEM_QUEST_LOG_FULL,
             "the quest log is full and none of its quests is the route's to drop");
         return;
@@ -2357,8 +2351,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     // Tina Skyden two steps back in Moonbrook while the relation names Captain
     // Alpert: the packet driven at Tina was refused, the step fell through to the
     // item source, and that item's only loot row needs the quest (chicken and egg)
-    // - the ledger's `no_starter` row for 26296 (roadmap item 105). The turn-in
-    // side has ordered the same three candidates this way since roadmap item 60
+    // - the ledger's `no_starter` row for 26296. The turn-in
+    // side orders the same three candidates this way
     // (`DoTurnIn`: the guide's npc counts only when it really is an ender, then the
     // DB's ender, then the last interaction).
     //
@@ -2388,9 +2382,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     // driven: the source the quest really has runs instead. Quest 45's accept row
     // has no npc, its only source is the gameobject 55 it stands on, and the last
     // `talk` leg is Marshal Patterson 345 yd back - found in search range, the
-    // guess used to walk the bot back to him, where the accept can only be refused,
-    // until the step's budget ran out. A guess with no other source keeps the old
-    // behaviour (walk to where it is, then try it).
+    // guess would walk the bot back to him, where the accept can only be refused,
+    // until the step's budget ran out. A guess with no other source is walked to, then tried.
     bool const npcIsGuess = starterEntry == 0;
     if (npcIsGuess && npcId && (goEntry || itemEntry))
     {
@@ -2416,12 +2409,10 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             // it credits has none either), while the quest's real and *spawned*
             // source is the Stone Slab the guide's accept step stands on
             // (`gameobject_queststarter` 206335 -> 27693). Walking to the
-            // placeholder walks nowhere: the step re-resolved the same point every
-            // tick and never tried the gameobject (reproduced in slice objcredit2 on
-            // 2026-09-28: "giver 46339 not in range (guide point (-6964, -3445) is
-            // 39 yd away)" for the whole budget). A giver with no spawn anywhere is
+            // placeholder walks nowhere: the step would re-resolve the same point every
+            // tick ("giver 46339 not in range ...") and never try the gameobject. A giver with no spawn anywhere is
             // therefore treated like a guess when the quest has another source to
-            // try; with none, it keeps the old walk-there behaviour.
+            // try; with none, the bot walks there.
             bool const giverHasNoSpawn = GetCreatureSpawnPoints(npcId).empty();
 
             if ((!npcIsGuess && !giverHasNoSpawn) || (!goEntry && !itemEntry))
@@ -2465,10 +2456,9 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             //
             // With no other source to try, the accept is over: the giver is in range
             // and the core's handler still refused, and it is the handler's `return`s
-            // that are silent, so without this row the step only retried until its
-            // budget expired and the quest was skipped with nothing written (the
-            // `reward_rejected` shape on the turn-in side, roadmap item 122's
-            // "silently failing accept"). The detail names the gate that refused it,
+            // that are silent, so without this row the step only retries until its
+            // budget expires and the quest is skipped with nothing written (the
+            // `reward_rejected` shape on the turn-in side). The detail names the gate that refused it,
             // like `reward_rejected` does for a refused reward.
             if (!goEntry && !itemEntry)
             {
@@ -2655,9 +2645,8 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
     // source whose `creature_questender` relation is missing
     // (`HandleQuestgiverChooseRewardOpcode` -> `Object::hasInvolvedQuest`), so such
     // a source can never succeed. A *stale* `LastInteractNpcId` (whatever the bot
-    // last spoke to) used to win over the quest's real ender, so the reward was
-    // refused and the quest stayed COMPLETE - the ledger's `reward_rejected` rows
-    // (quests 26780, 26728, 35; roadmap item 60). The guide's npc therefore counts
+    // last spoke to) must not win over the quest's real ender: the reward is
+    // refused and the quest stays COMPLETE (the ledger's `reward_rejected` rows). The guide's npc therefore counts
     // only when it really is an ender, the DB's ender comes next, and the last
     // interaction is the final fallback (it too must be an ender).
     uint32 npcId = 0;
@@ -2724,8 +2713,8 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         // UseGameObjectQuestSource records the `reward_rejected` row itself when the
         // core refuses the reward there (the gameobject *is* an ender, so a
         // `no_ender` row would be false). The step is kept on such a refusal: it
-        // retries and then skips it through its own budget, and `Advance` here is
-        // what used to leave the quest COMPLETE forever (roadmap item 111).
+        // retries and then skips it through its own budget, and `Advance` here
+        // would leave the quest COMPLETE forever.
         if (!UseGameObjectQuestSource(bot, state, step, goEntry, true))
             FailStep(bot, state, step.QuestId, PROBLEM_NO_ENDER, "gameobject quest ender refused: "
                 + DescribeGameObjectQuestSource("gameobject_questender", goEntry));
@@ -2893,7 +2882,7 @@ uint16 BotQuestMgr::GetStepTargetLevel(Player* bot, State& state, BotGuideStep c
         }
     }
 
-    // Item 519: a creature friendly to the bot is never fought - a "talk to" objective counts as a
+    // A creature friendly to the bot is never fought - a "talk to" objective counts as a
     // monster objective (84424's Emberthal 229075, level 80), so it must not trip the level guard.
     if (FactionTemplateEntry const* botFaction = bot->GetFactionTemplateEntry())
         candidates.erase(std::remove_if(candidates.begin(), candidates.end(), [botFaction](uint32 candidate)
@@ -2923,7 +2912,7 @@ uint16 BotQuestMgr::GetStepTargetLevel(Player* bot, State& state, BotGuideStep c
         if (Creature* spawn = bot->FindNearestCreature(candidate, BOT_CREATURE_SEARCH_RANGE, true))
         {
             // A MONSTER objective on a friendly NPC (58902's "Speak with Highlord
-            // Darion Mograine", roadmap item 506) is credited by talking to it,
+            // Darion Mograine") is credited by talking to it,
             // never by a fight, so its level cannot refuse the step.
             if (!bot->IsValidAttackTarget(spawn))
                 continue;
@@ -2959,7 +2948,7 @@ bool BotQuestMgr::RefuseTargetAboveBot(Player* bot, State& state, BotGuideStep c
     uint16 const botLevel = bot->GetLevel();
     if (int32(targetLevel) <= int32(botLevel) + delta)
     {
-        // Item 775: a grind this step ran got the bot there - close its ledger row, resume.
+        // A grind this step ran got the bot there - close its ledger row, resume.
         Grind(bot, state, step, ResolveStepQuest(state, step), true,
             "target level " + std::to_string(targetLevel) + " within " + std::to_string(delta));
         return false;       // the core scales it to this bot: fight it as today
@@ -2973,7 +2962,7 @@ bool BotQuestMgr::RefuseTargetAboveBot(Player* bot, State& state, BotGuideStep c
         + " for this bot at level " + std::to_string(botLevel)
         + " (Bot.Questing.MaxTargetLevelDelta = " + std::to_string(delta) + ")";
 
-    // Item 775: grind band mobs near the step until the target is within the delta; the same
+    // Grind band mobs near the step until the target is within the delta; the same
     // step then resumes. The ledger keeps the refusal's own row too.
     if (state.GrindStep != state.Step && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
         RecordProblem(bot, state, questId, PROBLEM_STEP_TARGET_TOO_HIGH, detail);
@@ -2998,7 +2987,7 @@ void BotQuestMgr::LootKilledTarget(Player* bot, State& state)
             .UInt("entry", killed->GetEntry()).UInt("guid", killed->GetGUID().GetCounter()).Str("name", killed->GetName())
             .UInt("quest", 0).UInt("item", 0).Emit();
 
-    // Roadmap item 117: a dropper this step's item hunt killed and looted came
+    // a dropper this step's item hunt killed and looted came
     // from a spawn that is now empty - remember it, so the hunt's own spawn walk
     // (`DoHint`) advances to the entry's next spawn instead of walking the bot
     // back here and waiting out this one's respawn. A kill the *visibility search*
@@ -3079,7 +3068,7 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // (the objective stays as it was).
     BotEvent("Items", "loot", "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("entry", go->GetEntry())
         .UInt("guid", go->GetGUID().GetCounter()).UInt("item", itemId).Emit();
-    // Remembered for the step (item 1151): the item hunt does not pick this chest again.
+    // Remembered for the step: the item hunt does not pick this chest again.
     if (state.EmptiedChestStep != state.Step)
     {
         state.EmptiedChestStep = state.Step;
@@ -3180,10 +3169,8 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
     // gameobject's lock matches it. A bot that is in range by the rule above can
     // therefore still be outside the volume the core tests: the walk stops
     // BOT_ARRIVE_RANGE (3 yd) short of the gameobject by construction, which is
-    // outside a shrunken box. Live (quest 26753, roadmap item 111): the
-    // Lightforged Arch refused the turn-in at the controller's 3 yd, the step then
-    // advanced past it, and the quest stayed COMPLETE with its successor recording
-    // `prereq_missing` behind it. Ask the core, and keep closing in while there is
+    // outside a shrunken box. For quest 26753 the
+    // Lightforged Arch refuses the turn-in at the controller's 3 yd. Ask the core, and keep closing in while there is
     // ground left to cover - the gameobject's own position is inside its box, and
     // only a map/phase/type mismatch is a refusal no walk can fix.
     if (!bot->CanInteractWithQuestGiver(go))
@@ -3240,7 +3227,7 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
         // ender at all, which this source disproves.
         //
         // The step is *kept*, not skipped: `Advance` here is what left quest 26753
-        // COMPLETE forever behind a row nobody could triage (roadmap item 111).
+        // COMPLETE forever behind a row nobody could triage.
         // The turn-in step's own retry budget does the rest - `AbandonSpentStep`
         // retries a COMPLETE turn-in `MAX_QUEST_RETRIES` times and then skips it -
         // which is exactly how the creature arm has always behaved (`DoTurnIn`
@@ -3308,7 +3295,7 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
     std::vector<uint32> const& sources = GetItemSourceCreatures(itemId, /*withoutQuest*/ true);
     if (!sources.empty())
     {
-        // Item 810: the droppers are the target layer's objectives; the step only walks.
+        // The droppers are the target layer's objectives; the step only walks.
         if (HandObjectivesToLayer(bot, state, sources, step.QuestId, itemId))
             return true;
 
@@ -3480,10 +3467,10 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
     // objective inside GameObject::Use (that is what a client's click triggers),
     // and a scripted gameobject gets to credit the objective itself. Only when
     // the objective is still pending afterwards is it credited directly, with the
-    // same core helper - the precedent of the AREATRIGGER handler (patch 0031).
+    // same core helper - the precedent of the AREATRIGGER handler .
     // "Scripted" is `GameObjectIsScripted` (a `SmartGameObjectAI` *or* a
     // `ScriptId`), not `ScriptId` alone: a gameobject credited by a
-    // `smart_scripts` row (the Kurzen Cage, roadmap item 99) has no ScriptId and
+    // `smart_scripts` row (the Kurzen Cage) has no ScriptId and
     // would otherwise be used without its script ever running.
     bool const faithful = GameObjectIsScripted(go)
         || go->GetGoType() == GAMEOBJECT_TYPE_GOOBER
@@ -3735,10 +3722,10 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         return false;
 
     GameObject* go = nullptr;
-    bool spellCredit = false;      // item 912: the object's own spell names the objective's credit
+    bool spellCredit = false;      // the object's own spell names the objective's credit
     if (step.GameObjectId)
     {
-        // A compiled `click` step names the object (roadmap item 103): no proximity
+        // A compiled `click` step names the object: no proximity
         // guess and no "must be scripted" filter - the object is the guide's own,
         // and the fallback below credits by *entry* when its use does nothing, which
         // is what a `SMART_ACTION_CALL_KILLEDMONSTER` row does for the 14 scripted
@@ -3749,7 +3736,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         if (!go || go->GetEntry() != step.GameObjectId)
             return false;
 
-        // Item 1302: the object's own spell credits only objectives the bot already holds full (the Tower Fragment
+        // The object's own spell credits only objectives the bot already holds full (the Tower Fragment
         // 414919's 211995 / 212457, delivered when the previous `objective` row used it from its point): the click
         // is done, and the quest's other objectives are the next rows'. A use now would credit nothing and stall the row -
         // a bound row's `|count` too, which this object can no longer raise.
@@ -3813,7 +3800,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
             return false;
 
-        // Item 912: an objective credited by a spawned object's own spell is that object's: the bot walks to and uses
+        // An objective credited by a spawned object's own spell is that object's: the bot walks to and uses
         // it, not the guide's point (67700's point is the pier end over the water, 30 yd from the docks portal, and
         // the walk from there was refused), so the 3 yd point gate does not apply. The search only runs once the bot
         // is near enough for its grid search to reach an object within BOT_OBJECTIVE_OBJECT_RANGE of the point:
@@ -3821,7 +3808,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         if (bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE + BOT_OBJECTIVE_OBJECT_RANGE)
             go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE);
         spellCredit = go != nullptr;
-        // Item 1302: a scripted object standing on the step's own point is the one the guide names, ahead of a
+        // A scripted object standing on the step's own point is the one the guide names, ahead of a
         // spell-credit object elsewhere in the radius (the Hastily-Prepared Antidote 414957 on Zygor's point, the
         // Tower Fragment 414919 50 yd off: using the fragment here spent the next `click` row's own object).
         constexpr float OBJECT_ON_POINT_YD = 5.0f;
@@ -3863,7 +3850,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         return true;
     }
 
-    // Item 912: the object's spell is still being cast, or its teleport is under way: the credit comes with it.
+    // The object's spell is still being cast, or its teleport is under way: the credit comes with it.
     if (spellCredit && (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)))
         return true;
 
@@ -3878,7 +3865,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         .UInt("gameobject", go->GetEntry()).Str("name", go->GetName()).Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
-    // Item 761: the use opened the object's gossip; the option the guide names is the interaction (Zygor's
+    // The use opened the object's gossip; the option the guide names is the interaction (Zygor's
     // `click Deactivated Waygate` + `Select _"<Gently tap the center of the waypoint.>"_ |gossip 122852`).
     SelectGameObjectGossipOption(bot, go, step.GossipOptionId, step.QuestId, step.GossipOptionText);
 
@@ -3899,7 +3886,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // Nothing moved: the object's data credits nothing for this quest (there is no
     // script, or a script that does not grant it). A `click` step's object is the one
     // the guide names, so the interaction itself is the credit: `Player::KilledMonsterCredit`
-    // is the tail of `SMART_ACTION_CALL_KILLEDMONSTER` (item 99's rows end there) and
+    // is the tail of `SMART_ACTION_CALL_KILLEDMONSTER` (its rows end there) and
     // credits by *entry*, which is exactly what a spawn-less objective needs. The
     // object's own guid goes with it - it is the credited source, and an empty guid is
     // refused for a MONSTER objective of a `QUEST_FLAGS_EX_NO_CREDIT_FOR_PROXY` quest.
@@ -3978,7 +3965,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     {
         if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature))
             continue;
-        // Item 761: a C++-scripted gossip NPC has no SmartAI row; the step's `|gossip N` names its option.
+        // A C++-scripted gossip NPC has no SmartAI row; the step's `|gossip N` names its option.
         if (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature)))
             continue;
         // The step's text names the NPC (`with Highlord Darion Mograine`): prefer it.
@@ -4020,7 +4007,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
 
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
-    // Item 761: the option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
+    // The option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
     char const* pickedBy = "smart_ai";
     GossipMenuItem const* pick = FindStepGossipOption(bot, step, &pickedBy);
     for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
@@ -4085,7 +4072,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
             + " given up (" + std::to_string(state.PaidGossipAttempts) + " attempt(s))");
         return false;
     }
-    // Item 1167: the last pick credited nothing at once; what it started (a duel's countdown) is still answering.
+    // The last pick credited nothing at once; what it started (a duel's countdown) is still answering.
     if (state.StepGossipAnswerMs && getMSTimeDiff(state.StepGossipAnswerMs, getMSTime()) < BOT_STEP_GOSSIP_ANSWER_MS)
     {
         DiagStep(bot, state, "scripted gossip of npc " + std::to_string(step.NpcId) + " for quest " + std::to_string(questId)
@@ -4094,7 +4081,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     }
     state.StepGossipAnswerMs = 0;
 
-    // A SmartAI NPC's gossip-select rows name its option; a C++-scripted one (item 761) is picked by the step's
+    // A SmartAI NPC's gossip-select rows name its option; a C++-scripted one is picked by the step's
     // `|gossip N` (blank: the match below finds nothing and says so).
     CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(step.NpcId);
     if (!tmpl || (tmpl->AIName != "SmartAI" && !(StepNamesGossipOption(step) && tmpl->ScriptID)))
@@ -4135,7 +4122,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
 
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
-    // Item 761: the option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
+    // The option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
     char const* pickedBy = "smart_ai";
     GossipMenuItem const* pick = FindStepGossipOption(bot, step, &pickedBy);
     for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
@@ -4295,7 +4282,7 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
     // The click's cast carries no trigger flags: a mounted bot is refused SPELL_FAILED_NOT_MOUNTED.
     if (HoldForLanding(bot, state))
-        return true;    // item 1059: no dismount in the air: wait for the landing
+        return true;    // no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     best->HandleSpellClick(bot);
@@ -4308,7 +4295,7 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
 
 namespace
 {
-    /// Item 1092: whether \a spellInfo credits creature \a creditEntry (KILL_CREDIT / KILL_CREDIT2 on that entry), directly
+    /// Whether \a spellInfo credits creature \a creditEntry (KILL_CREDIT / KILL_CREDIT2 on that entry), directly
     /// or through the spells it forces or triggers on its caster (FORCE_CAST, FORCE_CAST_2, FORCE_CAST_WITH_VALUE,
     /// TRIGGER_SPELL, TRIGGER_SPELL_WITH_VALUE), up to three links deep.
     bool SpellChainCreditsCreature(SpellInfo const* spellInfo, uint32 creditEntry, Difficulty difficulty, uint32 depth = 0)
@@ -4562,7 +4549,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         // The click's cast (Unit::HandleSpellClick's seat -1 path) carries no trigger flags: a mounted bot is refused
         // SPELL_FAILED_NOT_MOUNTED, as on a quest-vehicle ride click.
         if (HoldForLanding(bot, state))
-            return true;    // item 1059: no dismount in the air: wait for the landing
+            return true;    // no dismount in the air: wait for the landing
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
         npc->HandleSpellClick(bot);
@@ -4572,7 +4559,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             InteractEv("click", bot, state, npc->GetEntry(), npc->GetGUID(), questId, afterClick != before ? "credited" : "credits_nothing")
                 .Str("kind", "spell_click").Int("total_from", before).Int("total_to", afterClick).Emit();
         }
-        // Item 1302: a row whose Zygor `|complete` counts several clicks (`Destroy #5# Damaged Arcane Relics`) holds
+        // A row whose Zygor `|complete` counts several clicks (`Destroy #5# Damaged Arcane Relics`) holds
         // until that count is met; each click credits one and the next click takes the nearest one still standing.
         if (advance && GetQuestObjectiveTotal(bot, questId) != before
             && (!step.HasComplete || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, false, nullptr, nullptr)))
@@ -4604,7 +4591,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
                     choices.push_back(&item);
             if (choices.empty())
                 break;
-            // Item 761: the option the guide names by GossipOptionID, else a player's random choice.
+            // The option the guide names by GossipOptionID, else a player's random choice.
             char const* choiceBy = "random";
             GossipMenuItem const* choice = FindStepGossipOption(bot, step, &choiceBy);
             if (!choice)
@@ -4630,7 +4617,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
-    // Item 761: the option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
+    // The option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
     char const* pickedBy = "smart_ai";
     GossipMenuItem const* pick = FindStepGossipOption(bot, step, &pickedBy);
     for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
@@ -4812,7 +4799,7 @@ bool BotQuestMgr::RideTaxiClick(Player* bot, State& state, BotGuideStep const& s
         return true;
     }
 
-    // Item 1330: the bot is already on the flight's destination side (on Acherus, away from the arrival row's point).
+    // The bot is already on the flight's destination side (on Acherus, away from the arrival row's point).
     {
         float toNode = 0.0f, toClick = 0.0f;
         if (TaxiClickDestinationSide(bot, *state.Route, state.Step, toNode, toClick))
@@ -5007,7 +4994,7 @@ bool BotQuestMgr::ChooseChromieTimeline(Player* bot, State& state, BotGuideStep 
 
 namespace
 {
-    /// A static, scripted area trigger spawn within range of a point (item 616).
+    /// A static, scripted area trigger spawn within range of a point.
     struct ScriptedStaticAreaTriggerNearPoint
     {
         Position Point;
@@ -5151,14 +5138,14 @@ bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGu
 
 bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool mana, bool ready)
 {
-    // Item 810: a target block's `rest <pct>`. The framework has no healer behind a solo bot, so
+    // A target block's `rest <pct>`. The framework has no healer behind a solo bot, so
     // out-of-combat regeneration (Recuperate, food - the rotation's recovery rules) is what restores
     // it: the bot stands where it is until the block stops asking, and the step's own watchdog
-    // still bounds the wait. The bookkeeping is item 471's rest window.
+    // still bounds the wait.
     float const line = float(restPct);
     uint32 const now = getMSTime();
 
-    // Item 719: where the core deals the bot environmental damage (drowning breath, lava, dark-water fatigue) the
+    // Where the core deals the bot environmental damage (drowning breath, lava, dark-water fatigue) the
     // rest is not held on the spot: the bot first moves to a safe point and holds there, or - with no safe point in
     // reach - the rest is refused and the caller carries on. Arrival is the core's own state (no harm here), never a
     // 2D range.
@@ -5232,13 +5219,13 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         state.RestStep = state.Step;
         state.RestStartPct = bot->GetHealthPct();
         state.RestRecuperate = false;
-        // Item 666: the window's mana side and its consumables.
+        // The window's mana side and its consumables.
         state.RestStartMana = bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f;
         state.RestHeldHealth = false;
         state.RestHeldMana = false;
         state.RestUsedFood = false;
         state.RestUsedDrink = false;
-        // Item 832: the window opens.
+        // The window opens.
         bool const gm = state.ForcedRestUntilMs && int32(state.ForcedRestUntilMs - now) > 0;
         BotEvent ev("Combat", "rest", "start");
         ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId);
@@ -5248,7 +5235,7 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
             .Real("hp", bot->GetHealthPct()).Real("mana", state.RestStartMana).Real("line_pct", line)
             .Str("opened_by", gm ? "gm" : ready ? "ready_gate" : mana ? "mana_line" : "health_line").Emit();
         state.RestOpenedBy = gm ? "gm" : ready ? "ready_gate" : mana ? "mana_line" : "health_line";
-        // Item 719: the spot the window opens on, as the core sees it.
+        // The spot the window opens on, as the core sees it.
         LiquidData liquid;
         ZLiquidStatus const liquidStatus = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
             bot->GetPositionZ(), {}, &liquid, bot->GetCollisionHeight());
@@ -5261,7 +5248,7 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
             .Bool("immune", bot->IsImmuneToEnvironmentalDamage()).Bool("breath_timer", bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH))
             .Real("collision", bot->GetCollisionHeight()).Emit();
     }
-    // Item 874: a victim the bot is not in combat with (a pull refused for line of sight, a target picked but never
+    // A victim the bot is not in combat with (a pull refused for line of sight, a target picked but never
     // hit) keeps the rotation's `in_combat` gate true, so every `not in_combat` recovery rung (food, drink,
     // Recuperate) stays false for the whole window. The rest drops it; a real fight ends the rest anyway.
     if (!bot->IsInCombat())
@@ -5280,7 +5267,7 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
     state.RestLine = line;
     state.RestLastMana = mana;
     state.RestReady = ready;
-    // Item 669: a `rest ready` window is held by whichever resource is still short.
+    // A `rest ready` window is held by whichever resource is still short.
     if (ready)
     {
         if (bot->GetHealthPct() < 80.0f)
@@ -5303,7 +5290,7 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
             bot->GetMotionMaster()->MovePoint(0, moveTo->X, moveTo->Y, moveTo->Z, true);
         else
         {
-            // Item 1160: the straight move ends before a closed door it would cross.
+            // The straight move ends before a closed door it would cross.
             float mx = moveTo->X, my = moveTo->Y, mz = moveTo->Z;
             if (BotDoorRows::CutBotPoint(bot, mx, my, mz, "rest_move") != 2)
                 bot->GetMotionMaster()->MovePoint(0, mx, my, mz, false);
@@ -5334,7 +5321,7 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         return true;
     }
 
-    // Item 471 run 5: stand still; a walk would cancel the Recuperate aura.
+    // Stand still; a walk would cancel the Recuperate aura.
     if (bot->isMoving())
         bot->StopMoving();
     state.HasMoveTarget = false;
@@ -5353,8 +5340,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     float const distance = bot->GetDistance(target);
 
     // Long approach: walk it as a point move, the way every guide step travels.
-    // The chase generator is only reliable over a short distance. Roadmap item
-    // 795: a ranged posture engages as soon as it is inside its stand-off (and
+    // The chase generator is only reliable over a short distance. A ranged posture engages as soon as it is inside its stand-off (and
     // the mob is in sight), not at the melee walker's 30 yd.
     float const engageStandOff = BotAI::ResolveEngageStandOff(bot);
     float const approachRange = (engageStandOff > BOT_APPROACH_RANGE && bot->IsWithinLOSInMap(target))
@@ -5400,7 +5386,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         // `GetLevel()` is the spawn's own level (the shared health pool's), while
         // `GetLevelForTarget(bot)` is the level this bot's client is shown and the one the core
         // uses for the bot's combat, XP and aggro: with per-viewer content tuning the two differ,
-        // and printing only the spawn level is what made item 45 look like a combat bug.
+        // so a diagnostic prints both.
         uint32 const spawnLevel = uint32(target->GetLevel());
         uint32 const botLevelForTarget = uint32(target->GetLevelForTarget(bot));
 
@@ -5419,13 +5405,10 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         // false while `IsMounted()` ("player cannot attack in mount state"), and
         // the travel layer keeps a questing bot mounted - the mount aura is even
         // persisted (`character_aura` -> spell 458), so a bot that logged out
-        // mounted logs back in mounted. Without this, a mounted bot logged
-        // `attacking '<mob>'` on every action tick, never grew a victim, never
-        // entered combat and never landed a killing blow - live: `Everard` 2 196
-        // attempts on one `Chasm Slime`, zero loot, `objective total 0`, rotation
-        // `idle: out of combat`. The client dismounts when the player attacks, for
-        // the same reason patch 0059 dismounts before a cast.
-        // (`BotAI::EngageTarget` dismounts.) Roadmap item 795: a ranged posture
+        // mounted logs back in mounted. Without a dismount, a mounted bot logs
+        // `attacking '<mob>'` on every action tick but never grows a victim. The client
+        // dismounts when the player attacks.
+        // (`BotAI::EngageTarget` dismounts.) A ranged posture
         // opens from its spells' range instead of walking into melee first.
         BotAI::EngageTarget(bot, target);
     }
@@ -5439,7 +5422,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
             "objective total " + std::to_string(GetQuestObjectiveTotal(bot, questId)));
     }
     // Killing a creature that is not one of the quest's kill objectives earns no
-    // credit; that used to be invisible in the log. A creature whose template names an
+    // credit, so it is reported. A creature whose template names an
     // objective in `KillCredit1`/`KillCredit2` *does* credit it, so it is not reported.
     else if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
         && !CreatureCreditsKillObjective(questId, target->GetEntry()))
@@ -5457,7 +5440,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     // only turns the bot while it is moving, so keep facing the target.
     BotAI::FaceForAction(bot, target);
 
-    // Roadmap item 795: a ranged posture's reach is its stand-off, not melee's.
+    // a ranged posture's reach is its stand-off, not melee's.
     float const standOff = BotAI::ResolveEngageStandOff(bot);
     bool const chasing = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
     if (bot->GetDistance(target) > (standOff > 0.0f ? standOff : BOT_KILL_RANGE) && !chasing)
@@ -5477,7 +5460,7 @@ void BotQuestMgr::CollectStickyEntries(Player* bot, State const& state, BotGuide
     // Zygor shows a `stickystart "L"` window's step beside every step it covers (Parser.lua:2077-2085,
     // ZygorGuidesViewer.lua:2554-2573): a player kills those quest mobs on the way to the current
     // objective instead of making a second trip. The kill rows of those steps whose objective is
-    // still open are the kill list; item 810's target layer fights them as objectives within
+    // still open are the kill list; the target layer fights them as objectives within
     // `Bot.Questing.StickyKillRadius`.
     out.clear();
     if (step.StickyOrders.empty() || !state.Route)
@@ -5562,11 +5545,10 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // |q 26779/1", "#5# Shadowmaw Panthers |q 192/1"): the target then has to come
     // from the quest's own kill objective - which is frequently a credit entry the
     // world never spawns (43024, 43754, 44032) whose credit arrives with the death of
-    // the creatures that name it (GetKillCreditCreatures). Without this the step was
-    // a no-op - it logged "kill step without a creature id" and advanced where the bot
-    // stood - so the quest could only ever stall until the route gave up on it (the
-    // ledger's `objective_no_credit` rows for 26779, 26778, 25235, 192).
-    // Item 916: a target line naming several `##ids` (`kill Unworthy Initiate##29565, Unworthy
+    // the creatures that name it (GetKillCreditCreatures). Without this the step is
+    // a no-op ("kill step without a creature id") that advances where the bot
+    // stands, so the quest stalls until the route gives up on it (`objective_no_credit`).
+    // A target line naming several `##ids` (`kill Unworthy Initiate##29565, Unworthy
     // Initiate##29567`) hunts every one of them, not only the first.
     std::vector<uint32> candidates = step.NpcEntries();
     if (candidates.empty() && questId)
@@ -5627,7 +5609,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
-    // Item 810: the target layer fights the step's objectives - it is told them here and engages
+    // The target layer fights the step's objectives - it is told them here and engages
     // them on its own decision, after whatever is attacking the bot or standing in its way. What
     // is left to the step is what the layer cannot fight: an interaction-only objective, one that
     // is not the bot's to take yet, and the walk to where the objectives are.
@@ -5671,7 +5653,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
-        // Item 484: a bound kill row with no living target lets its group's other rows act, and
+        // A bound kill row with no living target lets its group's other rows act, and
         // logs its wait once; the search walk below (the guide point, then the nearest spawn of
         // the entry - where it respawns) is its hold.
         if (step.Bound && HoldBoundRow(bot, state, step, questId, walkEntry, /*walkToPoint*/ false))
@@ -5689,10 +5671,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // with the entry's spawns spread wider than BOT_CREATURE_SEARCH_RANGE can
         // never see them: quest 27795's "Stonard Ogre" spots - the client's own
         // `quest_poi_points` for the objective - sit 47..144 yd from the kill
-        // coordinate, so four of the seven were reachable and the step burned its
-        // whole watchdog on "no creature 46765 within 120 yd ...; walking to the
-        // guide point" (reproduced in slice objcredit2, 2026-09-28) with the bot
-        // standing still. From the point, the nearest spawn of the entry is the
+        // coordinate, and the step would burn its whole watchdog on "no creature 46765
+        // within 120 yd ...; walking to the guide point" with the bot standing still. From the point, the nearest spawn of the entry is the
         // destination the step means - the same one `MoveToResolved` resolves for a
         // step that carries no coordinate at all.
         if (step.HasCoordinate())
@@ -5737,27 +5717,25 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // objective on a rescue NPC). Credit those instead of attacking.
     if (!bot->IsValidAttackTarget(target))
     {
-        // ...but only when the interaction can credit *something* (roadmap item
-        // 117b). `Player::KilledMonsterCredit` credits the quest's MONSTER
+        // ...but only when the interaction can credit *something*.
+        // `Player::KilledMonsterCredit` credits the quest's MONSTER
         // objectives whose ObjectID is that entry, so for an NPC that is not an
         // objective - and, since a `kill` step also names a giver/ender in some
         // guides, not a starter or ender either - the branch below is a no-op.
-        // Because it returned without advancing, the controller re-entered it on
-        // every action tick for the step's whole budget: quest 26595's `kill
-        // Ephram "Midriff" Moonfall` (entry 43377, world faction 80 / npcflag 1,
-        // 1 837 ticks over the live boots; re-seeded on a slice stack, 159 ticks
-        // in the first 40 s - the full ~4 Hz action tick) logged
-        // "interacting with ... for quest 26595" every 250 ms with no `attacking`
-        // line and never touched the quest's own objective. The core states the
-        // same thing in the sibling case (item 113's "is not a kill objective of
+        // Because it returns without advancing, the controller would re-enter it on
+        // every action tick for the step's whole budget (quest 26595's `kill
+        // Ephram "Midriff" Moonfall`, entry 43377, world faction 80 / npcflag 1:
+        // "interacting with ... for quest 26595" every 250 ms, no `attacking`
+        // line, the quest's own objective untouched). The core states the
+        // same thing in the sibling case ("is not a kill objective of
         // quest ...") - so say it here, once, and move on. A genuine
         // interaction-only objective (the entry *is* one of the quest's MONSTER
         // objectives) keeps the credit branch below untouched.
-        // Item 799: a scripted-event row's targets are a proxy for the credit (the Westfall Thugs 42387 credit
+        // A scripted-event row's targets are a proxy for the credit (the Westfall Thugs 42387 credit
         // 42417): one still immune is waited for, never "credited" or reported as interaction_no_credit.
         if (step.HasScriptedEvent())
             return;
-        // Item 1167: a bound kill row naming the creature its group's talk row picks a gossip option of: the pick is what
+        // A bound kill row naming the creature its group's talk row picks a gossip option of: the pick is what
         // turns it (the Death Knight Initiate 28406's duel; its credit spell 52994 gives 29025 at the end of the fight, so
         // the compiler names the caster). Friendly until then, it is the talk row's to start and the target layer's to
         // fight once it attacks: the row holds and the group's other rows act, instead of failing as a no-credit talk.
@@ -5796,10 +5774,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // ...but a target the bot cannot even *see* is not one of those: an
         // undetectable spawn has to be approached, not credited. `KilledMonsterCredit`
         // on a creature the bot cannot see credits nothing, and this branch returns
-        // without advancing the step, so the controller spun here for the step's whole
-        // budget - 897 ticks on 'Haiden' and 1 521 on 'Jonah' (every 250 ms, 240 s,
-        // roadmap item 113) on Elder Shadowmaw Panther (1713, stealth aura 22766)
-        // for quest 26818 while the objective stayed at 0. Walking onto it makes it
+        // without advancing the step, so the controller would spin here for the step's whole
+        // budget (Elder Shadowmaw Panther 1713, stealth aura 22766, for quest 26818, the objective
+        // staying at 0). Walking onto it makes it
         // detectable (stealth is only a range) and the next tick attacks it.
         if (!bot->CanSeeOrDetect(target))
         {
@@ -5893,7 +5870,7 @@ bool BotQuestMgr::HasIncompleteQuestItemObjective(Player* bot, uint32 questId, u
     if (!item || !IsQuestItemForQuest(item, GetItemOnUseSpell(item), quest, guideItemId))
         return false;
 
-    // Item 1021: an item whose spell consumes reagents the bot does not hold yet is not waited for.
+    // An item whose spell consumes reagents the bot does not hold yet is not waited for.
     if (SpellInfo const* useInfo = sSpellMgr->GetSpellInfo(GetItemOnUseSpell(item), DIFFICULTY_NONE))
         if (SpellReagentsMissing(bot, item, useInfo))
             return false;
@@ -5911,7 +5888,7 @@ bool BotQuestMgr::QuestHasActionableStep(State const& state, uint32 questId) con
     // not attribute to a quest (`|q` absent) sits inside it. Only a `click` with a
     // gameobject is allowed to count from that neighbourhood: it is the one
     // interaction a quest's own spawn-less objective is delivered by in this data
-    // (quest 26736's Kurzen Cage, roadmap item 99/103), while the `talk` steps a
+    // (quest 26736's Kurzen Cage), while the `talk` steps a
     // block carries between its accept and its turn-in are the ordinary
     // "talk to the giver" lines and credit nothing.
     size_t first = state.Route->Steps.size();
@@ -6020,10 +5997,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
-    // Item 1087: a completable arrival row whose quest is complete in the log is done by its goto distance test
+    // A completable arrival row whose quest is complete in the log is done by its goto distance test
     // (IsStepSatisfied), which the cursor reads: the bot gets there. A `|noway` row is reached by its step's walk row
     // (the pad it was walked onto): it stands on that point, on its exact spot, until the transport lands it; without
-    // a walk row it is the old hop (advanced; the router takes the bot to the next step). Any other walks to its point.
+    // a walk row it is a hop (advanced; the router takes the bot to the next step). Any other walks to its point.
     if (IsCompletableArrivalRow(step) && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_COMPLETE
         && !bot->IsQuestRewarded(step.QuestId) && state.Route)
     {
@@ -6060,7 +6037,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 state.NowayWaitMs = getMSTime();
             }
             // A walk row whose transport the controller does not take (a portal or lift to click, a gossip) lands the
-            // bot nowhere: after the wait the row is the old hop (advanced; the router takes the bot to the next step).
+            // bot nowhere: after the wait the row is a hop (advanced; the router takes the bot to the next step).
             else if (getMSTimeDiff(state.NowayWaitMs, getMSTime()) >= NOWAY_ARRIVAL_WAIT_MS)
             {
                 DiagStep(bot, state, "no `|noway` arrival from the walk row's point; advancing as the hop",
@@ -6097,8 +6074,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
-    // Item 484: the interaction credit an objective step used to make for the preceding `talk`
-    // leg (`state.LastInteractNpcId`) is the bound `talk` row's own now (DoBoundTalk): the
+    // The interaction credit for the preceding `talk`
+    // leg (`state.LastInteractNpcId`) is the bound `talk` row's own (DoBoundTalk): the
     // compiler binds that talk line to its step's `|q` objective and emits no objective row.
 
     // Interaction objectives are sometimes completed by using the quest item
@@ -6140,7 +6117,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // quest up for this route pass instead.
     //
     // The give-up is not permanent: `character_bot_route.giveups` restores it only
-    // while this row is open (patch 0130), so fixing the data - or a mechanism the
+    // while this row is open, so fixing the data - or a mechanism the
     // runtime does not model (a reward handed out by another turn-in, a spell that
     // creates the item) - gets another attempt on the next route pass.
     if (step.QuestId)
@@ -6151,7 +6128,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         {
             std::string detail = DescribeMissingDropSource(itemId);
 
-            // Item 890: a gold vendor with a spawn on this map sells the item: buy it here (the step stays
+            // A gold vendor with a spawn on this map sells the item: buy it here (the step stays
             // current; the next tick finds the objective complete).
             uint32 vendorEntry = 0;
             float vx = 0.0f, vy = 0.0f, vz = 0.0f, bestDist = 0.0f;
@@ -6192,7 +6169,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // hunt it exactly like a `kill` step. Item objectives with no known drop
     // source fall through to the hint-coordinate handling below.
     //
-    // Item 706: a `collect` of a source item (one the quest hands out and the
+    // A `collect` of a source item (one the quest hands out and the
     // player turns into the objective item, not an objective itself) hunts the
     // step's own item - the objective item has no loot source, and the gate
     // above would otherwise give the quest up at the step that loots its source.
@@ -6201,7 +6178,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         uint32 itemId = 0;
         if (FindStepHuntItem(bot, step, itemId))
         {
-            // Roadmap item 117: the spawns the hunt below empties are remembered
+            // the spawns the hunt below empties are remembered
             // for *this* step and *this* item. A different step - or a hunt that
             // moved on to the quest's other item objective once this one filled
             // up - starts a fresh list, so one item's spawns never stand in for
@@ -6218,7 +6195,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             std::vector<uint32> const& sources = GetItemSourceCreatures(itemId);
             if (!sources.empty())
             {
-                // Item 810: the droppers are the target layer's objectives (it engages them on
+                // The droppers are the target layer's objectives (it engages them on
                 // its decision, from wherever the bot stands); the step walks to them and hunts
                 // their spawns.
                 if (HandObjectivesToLayer(bot, state, sources, step.QuestId, itemId))
@@ -6240,20 +6217,18 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 // `CanSeeOrDetect`), so a source whose creature is undetectable from
                 // where the bot stands is invisible to it while the spawn list is
                 // full: Stranglethorn's Elder Shadowmaw Panther (1713) carries the
-                // stealth aura 22766 (`creature_template_addon.auras`), 15 of its 20
-                // spawns stand within 250 yd of quest 26818's own guide point, and
-                // the step still reported "no creature dropping item 58813 within
-                // 250 yd" on every pass until its 240 s budget wrote
-                // `objective_no_credit`. Walk to the nearest spawn of a source entry
+                // stealth aura 22766 (`creature_template_addon.auras`) and most of its
+                // spawns stand within 250 yd of quest 26818's own guide point, yet the
+                // step would report "no creature dropping 58813 within
+                // 250 yd" on every pass until its budget wrote `objective_no_credit`. Walk to the nearest spawn of a source entry
                 // - the same resolution a `kill` step's `MoveToResolved` uses - and
                 // the creature is detectable there and the hunt engages it.
                 //
-                // Roadmap item 117: and *then the next one*. The resolution above is
+                // and *then the next one*. The resolution above is
                 // the nearest spawn period, which right after a kill is the spawn the
-                // bot is standing on - so the hunt walked the bot back onto it and
-                // waited out its respawn (measured live on 1713: one kill per ~130 s
-                // against `spawntimesecs` 120, three kills in five minutes) where the
-                // entry's other spawns stood 30-60 yd away. The spawn the bot has
+                // bot is standing on - walking back onto it would wait out its respawn
+                // (creature 1713: one kill per ~130 s against `spawntimesecs` 120) while the
+                // entry's other spawns stand 30-60 yd away. The spawn the bot has
                 // arrived at without a dropper appearing (its creature killed and
                 // respawning, or never spawned) - and the spawn a dropper it looted
                 // stood on (`LootKilledTarget`) - is remembered, and the walk moves to
@@ -6298,11 +6273,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 // Every spawn of every source entry has been tried this step, or the
                 // table has none: fall back to the guide's own point - where the guide
                 // says the droppers are, and where their respawns wander into the
-                // visibility search. Deliberately *after* the spawn walk (item 117):
-                // insisting on the guide's point first is what fought the spawn
-                // approach tick by tick - item 114's own note - and, when the point
-                // itself is unreachable, it parked the bot in front of it while the
-                // spawns the DB knows stood 30-60 yd away.
+                // visibility search. Deliberately *after* the spawn walk:
+                // insisting on the guide's point first fights the spawn
+                // approach tick by tick and, when the point itself is unreachable,
+                // parks the bot in front of it while the known spawns stand 30-60 yd away.
                 if (step.HasCoordinate())
                 {
                     float x = 0.0f;
@@ -6321,9 +6295,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
 
-            // No creature drops it: the source is a gameobject (item 10958 from
-            // Redridge's "Glinting Mud", item 13872 from Elwynn's "Bundle of
-            // Wood", 5545 and 26508 in the ledger). Walk to a spawn and loot it
+            // No creature drops it: the source is a gameobject (10958 from
+            // Redridge's "Glinting Mud", 13872 from Elwynn's "Bundle of
+            // Wood"). Walk to a spawn and loot it
             // the way a client clicks a chest - `StoreLootItem` credits the ITEM
             // objective, so this is the same credit path as the creature hunt.
             if (!GetItemSourceGameObjects(itemId).empty())
@@ -6398,7 +6372,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId))
         return;
 
-    // Item 981: a creature a script summoned for the bot (no spawn row) whose spell click credits an open MONSTER
+    // A creature a script summoned for the bot (no spawn row) whose spell click credits an open MONSTER
     // objective of the step's quest.
     if (CreditSpellClickObjective(bot, state, step))
         return;
@@ -6421,12 +6395,12 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         return;
 
     // ... or by a text emote at a creature: quest 58877's "Fealty sworn" is a
-    // `/kneel` before The Lich King (the allied death knight starter, item 506).
+    // `/kneel` before The Lich King (the allied death knight starter).
     if (CreditEmoteDeliveredObjective(bot, state, step))
         return;
 
     // ... or by standing inside a scripted area trigger at the point: quest 58146's
-    // "Teleport to Stormwind" is the Mechagon teleporter's OnUnitEnter (item 616).
+    // "Teleport to Stormwind" is the Mechagon teleporter's OnUnitEnter.
     if (EnterObjectiveAreaTrigger(bot, state, step))
         return;
 
@@ -6474,7 +6448,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
-    // Item 1083: the step's own objective is a MONSTER objective whose creature has no spawn and is named by a
+    // The step's own objective is a MONSTER objective whose creature has no spawn and is named by a
     // KILL_CREDIT/KILL_CREDIT2 spell that a creature's SmartAI casts (the Soothsayer of quest 24489 casts it
     // ~13 s after a periodic aura's spell hits it within 10 yd). The kill credit lands on players near the
     // caster, so the bot walks to the nearest such caster and waits there, bounded by the step's interaction
@@ -6533,7 +6507,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
         else if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE || BotTravelMgr::InAir(bot))
         {
-            WalkToTarget(bot, state, x, y, z);   // item 1059: the point is reached on the ground
+            WalkToTarget(bot, state, x, y, z);   // the point is reached on the ground
             return;
         }
         else
@@ -6543,12 +6517,12 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 DiagStep(bot, state, "objective hint reached, nothing left to credit");
         }
 
-        // Item 1092: an extra action button (an OVERRIDE_SPELLS aura the point gives) whose spell credits an open
+        // An extra action button (an OVERRIDE_SPELLS aura the point gives) whose spell credits an open
         // objective of the step's quest is pressed here, and the step waits while what it started runs.
         if (atPoint && step.QuestId && CastOverrideSpellForObjective(bot, state, step))
             return;
 
-        // Item 1008: a quest completed by an event (QUEST_FLAGS_COMPLETION_EVENT / COMPLETION_AREA_TRIGGER) whose
+        // A quest completed by an event (QUEST_FLAGS_COMPLETION_EVENT / COMPLETION_AREA_TRIGGER) whose
         // objectives are all done - quest 26290 has none - is credited by what happens at the point: trigger 5994's
         // scene on Mortwake's Tower casts its credit spell some 55 s after the bot steps in. Advancing would put the
         // bot on the turn-in with the quest incomplete (objective_no_credit); it waits at the point instead, bounded
@@ -6598,7 +6572,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // The controller has nothing left to try at this step. If the quest still has
     // an incomplete objective whose *type* it cannot credit at all (a GAMEOBJECT
     // without a usable quest item, CRITERIA_TREE, PROGRESS_BAR), that is a
-    // structural defect - and this is exactly where such a step used to vanish
+    // structural defect - and this is exactly where such a step would vanish
     // silently, because the controller just advances. A quest whose remaining
     // objectives are of handleable types (MONSTER, ITEM, AREATRIGGER, ...) is not
     // recorded: "hint reached, nothing left to credit" is normal for those.
@@ -6607,7 +6581,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         std::string const unhandled = DescribeUnhandledObjectives(bot, step.QuestId);
         if (!unhandled.empty())
         {
-            // Item 775: an objective no handler can credit is a defect - stop, not skip.
+            // An objective no handler can credit is a defect - stop, not skip.
             RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled);
             FailStep(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled);
             return;
@@ -6866,7 +6840,7 @@ BotQuestMgr::BuyResult BotQuestMgr::BuyCore(Player* bot, State& state, BotGuideS
     return BuyResult::Done;
 }
 
-/// Item 890: item -> gold-priced vendor entries, built once from the vendor store.
+/// Item -> gold-priced vendor entries, built once from the vendor store.
 std::vector<uint32> const& BotQuestMgr::GetItemGoldVendors(uint32 itemId)
 {
     static std::unordered_map<uint32, std::vector<uint32>> const index = []
@@ -6937,16 +6911,15 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
 void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 {
     // A `click` step carries the gameobject Zygor's line clicks (`click Kurzen
-    // Cage##4154` -> 204828, roadmap item 103). Without one - a hand-written row, or
-    // a route compiled before the click was carried - the step keeps the meaning the
-    // line had then: an objective step walking to its own point.
+    // Cage##4154` -> 204828). Without one (a hand-written row, or
+    // a route compiled without it) the step is an objective step walking to its own point.
     if (!step.GameObjectId)
     {
         DoHint(bot, state, step);
         return;
     }
 
-    // Item 916: a click line naming several `##ids` clicks the nearest spawned one of them (item 1337: the
+    // A click line naming several `##ids` clicks the nearest spawned one of them (the
     // nearest one not left used by an earlier click, when one is).
     if (step.TargetIds.size() > 1)
     {
@@ -7033,7 +7006,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         if (bot->IsNonMeleeSpellCast(false))
             return;
 
-        // A quest-less use's cast (item 1150) waits for no credit: its effect is the step.
+        // A quest-less use's cast waits for no credit: its effect is the step.
         if (step.QuestId && getMSTimeDiff(state.ClickCastMs, nowMs) < BOT_CLICK_CREDIT_WAIT_MS
             && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore)
             return;
@@ -7071,7 +7044,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // An object opened by its lock key spell is clicked once per instance until it
     // resets (a Merchant Square Door stays open for its autoClose time): take the
     // nearest instance that is still closed, so a quest needing several clicks walks
-    // from door to door instead of re-casting at an open one. Item 1337: the same for
+    // from door to door instead of re-casting at an open one. The same for
     // a button, door or goober a use leaves active until its script resets it - an
     // Acherus Soul Prison (191577, 191580-191590, autoClose 0) stays active until its
     // freed Unworthy Initiate respawns, and a click on it then frees nobody - and among
@@ -7148,9 +7121,9 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 
     // The two credit paths a spawn-less-objective step already takes, aimed at the
     // object the guide names: the quest's own GAMEOBJECT objective (the object's
-    // `Use`, then `Player::KillCreditGO` - roadmap item 40's path), and then the
-    // spawn-less MONSTER objective the object *delivers* (item 99's path, which needs
-    // no script now that the entry is known).
+    // `Use`, then `Player::KillCreditGO`), and then the
+    // spawn-less MONSTER objective the object *delivers* (which needs
+    // no script once the entry is known).
     if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, step.GameObjectId, step.GossipOptionId, step.GossipOptionText))
         return;
 
@@ -7279,7 +7252,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // objectives are ones no path could move. Use the object - the step *is* the
     // click - and move on: a credit nothing can deliver is the quest's own give-up
     // path's business (`objective_no_credit`), and holding the step only delays it.
-    // Item 1150: a spellcaster object (GAMEOBJECT_TYPE_SPELLCASTER) makes its user cast the object's spell, and a
+    // A spellcaster object (GAMEOBJECT_TYPE_SPELLCASTER) makes its user cast the object's spell, and a
     // spell with a cast time is refused while moving and interrupted by a move (the Translocation Portal 540373 casts
     // teleport 1235253, 3 s). The walk that brought the bot stops first; a quest-less use then holds its step until
     // the cast ends, since the next step's walk or pull would break it.

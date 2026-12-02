@@ -26,7 +26,7 @@
 #include <vector>
 
 // The premade-group ("LFG list") half of the group finder, as opposed to the dungeon-finder queue that
-// LFGPackets.h carries. Roadmap item 74: the client's list window got no answer at all, so this file
+// LFGPackets.h carries. The client's list window needs an answer, so this file
 // starts with the three read-only requests the window makes and their empty answers. Listing creation,
 // applicants, invitations and joining are deliberately not here.
 //
@@ -71,10 +71,10 @@ namespace WorldPackets
         /// activity ids, language strings; see C_LFGList.Search in the client's API documentation).
         ///
         /// Its payload is deliberately *not* parsed. The 12.x reader is wider than the 8.3.7 one
-        /// (advanced filters and activity filters were added since), and this slice answers "no
+        /// (advanced filters and activity filters were added since), and this file answers "no
         /// listings" for every query, so nothing is gained by guessing at it - while an over-read would
         /// raise a ByteBufferException and cost the session. `WorldSession::LogUnprocessedTail` records
-        /// how much was left, which is the measurement a later slice needs before implementing Read().
+        /// how much was left, which is what an implementation of Read() needs first.
         class LfgListSearch final : public ClientPacket
         {
         public:

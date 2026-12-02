@@ -336,7 +336,7 @@ class spell_evo_emerald_blossom_heal : public SpellScript
 // Called by 362969 - Azure Strike
 // Called by 361469 - Living Flame (Red)
 // Called by 366155 - Reversion (Green)
-// Item 1136: the trigger also serves Preservation's Essence Burst 369297 - its EFFECT_0 (20) is Living Flame's chance and
+// The trigger also serves Preservation's Essence Burst 369297 - its EFFECT_0 (20) is Living Flame's chance and
 // its EFFECT_1 (15) Reversion's, and the buff it grants is 369299 (the next Echo / Emerald Blossom / Disintegrate costs
 // no Essence and no mana; the spell_proc row drops its one charge on the cast its modifier changed).
 class spell_evo_essence_burst_trigger : public SpellScript
@@ -380,7 +380,7 @@ public:
 };
 
 // 369299 Essence Burst (Preservation) - the buff
-// Item 1136: one Combat.proc.essence_burst row per removal for a bot: `consumed` when the cast it discounted dropped its one
+// One Combat.proc.essence_burst row per removal for a bot: `consumed` when the cast it discounted dropped its one
 // charge (spell_proc 369299, PROC_ATTR_REQ_SPELLMOD), `expired` at the end of its 15 s, else the remove mode.
 class spell_evo_preservation_essence_burst_buff : public AuraScript
 {
@@ -401,7 +401,7 @@ class spell_evo_preservation_essence_burst_buff : public AuraScript
 };
 
 // 364343 Echo (Green)
-// Item 1136: Essence Burst 369299 EFFECT_2 adds 35% to Echo's EFFECT_1 (the copy percent, 70 -> 94). The buff's one charge drops at
+// Essence Burst 369299 EFFECT_2 adds 35% to Echo's EFFECT_1 (the copy percent, 70 -> 94). The buff's one charge drops at
 // the cast phase (spell_proc 369299), before the Echo lands and its aura computes EFFECT_1, so the modifier is gone by then. The
 // percent is read before the cast and applied to the landed Echo aura.
 class spell_evo_echo : public SpellScript
@@ -441,11 +441,11 @@ class spell_evo_echo : public SpellScript
     int32 _bonusPct = 0;
 };
 
-// Item 516: the three empower spells that had no script. DB2 gives them only a dummy effect + dummy
+// The three empower spells that had no script. DB2 gives them only a dummy effect + dummy
 // aura, so nothing healed or hit. Each casts its payload from OnEmpowerCompleted, like Fire Breath.
 // Rank-dependent numbers below are APPROXIMATIONS (no retail tooltip in DB2), see NOTES.md.
 
-// Item 1136: Dream Breath's rank sets how much of its healing comes up front. Retail (12.0+): the HoT lasts 16 / 12 / 8 s
+// Dream Breath's rank sets how much of its healing comes up front. Retail (12.0+): the HoT lasts 16 / 12 / 8 s
 // at rank I / II / III and the total healing is the same at every rank, the higher rank giving more of it at once. The
 // heal 355941 carries a 2 s duration in DB2 with a 2 s period (at most one tick), so the duration is set here: 8 / 6 / 4
 // ticks of EFFECT_0 (coefficient 0.5352), and the instant EFFECT_2 (coefficient 0.9216) gets the ticks a higher rank
@@ -471,14 +471,14 @@ struct DreamBreathRank
     float UpfrontMultiplier() const { return 1.0f + float(MaxTicks - Ticks) * TickCoefficient / UpfrontCoefficient; }
 };
 
-/// Item 1136: the echo marker a Living Flame / Verdant Embrace heal carries when it is the copy an Echo produced, so the copy
+/// The echo marker a Living Flame / Verdant Embrace heal carries when it is the copy an Echo produced, so the copy
 /// heals at the Echo's percent and does not consume another Echo.
 struct EvokerEchoCopy
 {
     int32 Pct = 70;
 };
 
-/// Item 1136: a bot's Dream Breath faces the injured party. The heal's cone (TARGET_UNIT_CONE_ALLY, 90 degrees, 41 yd)
+/// A bot's Dream Breath faces the injured party. The heal's cone (TARGET_UNIT_CONE_ALLY, 90 degrees, 41 yd)
 /// opens along the caster's orientation, and a bot casting it on itself faces its enemy, so the party members off that
 /// line were missed. Before the payload the bot turns to the bearing of the group member whose 90-degree arc holds the most
 /// injured members (most missing health as the tie-break). A real player aims the cone with the client; only a bot is turned.
@@ -562,7 +562,7 @@ public:
 };
 
 // 355941 Dream Breath (Green) - the heal
-// Item 1136: the cone (TARGET_UNIT_CONE_ALLY) and the 8 yd area around the caster (TARGET_UNIT_DEST_AREA_ALLY) took every
+// The cone (TARGET_UNIT_CONE_ALLY) and the 8 yd area around the caster (TARGET_UNIT_DEST_AREA_ALLY) took every
 // friendly unit, so a Stockade breath spent its targets on full-health guards. The targets are the caster's group or raid
 // members (the caster included), injured first (lowest health percent), at most EFFECT_1's count (6: the caster and five).
 // The instant heal carries the rank's up-front multiplier (DreamBreathRank).
@@ -607,7 +607,7 @@ class spell_evo_dream_breath_heal : public SpellScript
     }
 };
 
-// Item 1136: the Echo copies' percent. A copy cast carries it in its EFFECT_0 base points (both copies' HoT effect has
+// The Echo copies' percent. A copy cast carries it in its EFFECT_0 base points (both copies' HoT effect has
 // base points 0 and takes its healing from the bonus coefficient), the AuraScript reads it back, keeps it and sets the
 // amount to 0, then scales every tick by it. A copy cast without it heals at Echo's DB2 percent (EFFECT_1 of 364343).
 static int32 EchoPctFromBasePoints(SpellEffectValue& amount)
@@ -622,7 +622,7 @@ static int32 EchoPctFromBasePoints(SpellEffectValue& amount)
 
 // 366155 Reversion (Green)
 // 367364 Reversion (Green) - the Echo copy
-// Item 1136: EFFECT_2 is SPELL_AURA_SCHOOL_ABSORB with amount 0 (MiscValue 127). Unit::CalcAbsorbResist reduces an absorb
+// EFFECT_2 is SPELL_AURA_SCHOOL_ABSORB with amount 0 (MiscValue 127). Unit::CalcAbsorbResist reduces an absorb
 // whose amount is >= 0 and removes the aura once it reaches 0 (AURA_REMOVE_BY_ENEMY_SPELL), so the first hit on the target
 // took the HoT with it. The amount is -1 here, which the absorb loop treats as script-handled and never removes, and the
 // absorb handler absorbs nothing. The Echo copy heals at the Echo's percent (EchoPctFromBasePoints).
@@ -711,7 +711,7 @@ class spell_evo_dream_breath_echo_aura : public AuraScript
 // 361195 Verdant Embrace (Green) - the heal
 // 366155 Reversion (Green)
 // 355941 Dream Breath (Green) - the heal
-// Item 1136: Echo 364343 had no script, so its aura (EFFECT_1, DUMMY, 70) did nothing. Retail: the caster's next healing
+// Echo 364343 had no script, so its aura (EFFECT_1, DUMMY, 70) did nothing. Retail: the caster's next healing
 // spell other than Echo and Emerald Blossom that lands on the Echo target consumes the Echo and repeats at its percent
 // (70, 94 with Essence Burst's +35% to EFFECT_1). Reversion repeats as its copy 367364 and Dream Breath as 376788 (the
 // client's Echo copies, single target); Living Flame and Verdant Embrace have no copy in the client data and are re-cast at

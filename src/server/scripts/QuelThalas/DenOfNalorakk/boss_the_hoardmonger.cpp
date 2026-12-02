@@ -194,7 +194,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
         me->StopMoving();
     }
 
-    // Item 1220: Spoiled Supplies comes when the _energy count reaches ENERGY_MAX: (ENERGY_MAX - _energy - 1)
+    // Spoiled Supplies comes when the _energy count reaches ENERGY_MAX: (ENERGY_MAX - _energy - 1)
     // EnergyStep ticks after the pending EVENT_ENERGY_TICK. UpdateAI runs no event while the boss casts, so every
     // cast before it holds the count (HeldByCasts).
     void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
@@ -212,7 +212,7 @@ struct boss_the_hoardmonger : public BossAI, public ScriptedCastTimeline
             }
     }
 
-    // Item 1235: each ability event's SpellCastResult with the boss's stun state, at INFO on scripts.nalorakk.
+    // Each ability event's SpellCastResult with the boss's stun state, at INFO on scripts.nalorakk.
     void LogEventCast(char const* name, uint32 spellId, SpellCastResult result) const
     {
         TC_LOG_INFO("scripts.nalorakk", "[{}] The Hoardmonger {} instance {}: event {} spell {} result {} | stunned {} casting {}",

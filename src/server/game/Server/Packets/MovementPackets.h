@@ -864,7 +864,7 @@ namespace WorldPackets
             float GravityModifier = 1.0f;
         };
 
-        // item 448 (ported from stefalwow): skyriding impulse / drive packets
+        // Skyriding (ported from stefalwow): impulse / drive packets
         class MoveAddImpulse final : public ServerPacket
         {
         public:
@@ -885,7 +885,7 @@ namespace WorldPackets
             void Read() override;
 
             MovementAck Ack;
-            MovementForce Impulse; // item 448 slice E: the impulse the client applied (see Read())
+            MovementForce Impulse; // The impulse the client applied (see Read())
         };
 
         class MoveUpdateAddImpulse final : public ServerPacket
@@ -896,7 +896,7 @@ namespace WorldPackets
             WorldPacket const* Write() override;
 
             MovementInfo* Status = nullptr;
-            MovementForce const* Impulse = nullptr; // item 454 arm 2: Status + the acked impulse
+            MovementForce const* Impulse = nullptr; // Status + the acked impulse
         };
 
         class MoveSetCanDrive final : public ServerPacket

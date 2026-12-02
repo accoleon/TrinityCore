@@ -42,7 +42,7 @@
 
 namespace
 {
-    constexpr float WALK_PROGRESS_YD = 10.0f;   // item 443: a walk must close this much on the site ...
+    constexpr float WALK_PROGRESS_YD = 10.0f;   // a walk must close this much on the site ...
     constexpr uint32 WALK_LOG_MS = 20000;       // ... and its progress is logged this often
 
     constexpr uint32 TICK_MS = 1000;
@@ -130,7 +130,7 @@ bool BotArchaeologyMgr::IsSiteBlacklisted(State const& state, uint32 siteId, uin
     return itr != state.SiteBlacklistUntilMs.end() && int32(itr->second - now) > 0;
 }
 
-// Item 443: the current site has killed the bot (or kept it fighting) too often - leave it, skip it
+// The current site has killed the bot (or kept it fighting) too often - leave it, skip it
 // for the cooldown and let the next tick pick another site (on this map, or across maps).
 bool BotArchaeologyMgr::LeaveHostileSite(Player* bot, State& state, uint32 now)
 {
@@ -180,7 +180,7 @@ bool BotArchaeologyMgr::TrySolve(Player* bot)
     return false;
 }
 
-// Item 441(a): the bot's current map has no active site with finds left. Pick the cheapest own site
+// The bot's current map has no active site with finds left. Pick the cheapest own site
 // on another map that the router reaches (one candidate per map: the first with finds left), priced
 // by the router's trip seconds.
 bool BotArchaeologyMgr::ChooseCrossMapSite(Player* bot, State& state)
@@ -202,7 +202,7 @@ bool BotArchaeologyMgr::ChooseCrossMapSite(Player* bot, State& state)
             if (!info || progress >= info->FindCount || IsSiteBlacklisted(state, siteId, getMSTime()) || !SitePoint(bot, siteId, x, y))
                 continue;
 
-            // Item 751: the router prices the trip (its total seconds); no route = unreachable.
+            // The router prices the trip (its total seconds); no route = unreachable.
             BotRouterResult const r = sBotRouter->Reach(bot, mapId, x, y, 0.0f);
             if (!r.Found)
             {
@@ -250,7 +250,7 @@ void BotArchaeologyMgr::UpdateBot(Player* bot, uint32 diff)
     }
     UpdateBotImpl(bot, diff, state);
     {
-        // Item 441(e): StopBot may have erased the entry while the body ran; storing
+        // StopBot may have erased the entry while the body ran; storing
         // unconditionally would re-insert a stale State for a bot that was stopped. Write back
         // only if the entry still exists (it was created by the read above, so a missing one
         // means StopBot ran in between).
@@ -270,9 +270,8 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         return;
     state.NextTickMs = now + TICK_MS;
 
-    // Item 441(d): every silent early return below goes through Gate(), which logs the reason
-    // (throttled to once per 30 s per bot) - the 441c run lost Furybot's tick output after find #1
-    // with nothing in the log to say which gate swallowed it.
+    // Every silent early return below goes through Gate(), which logs the reason
+    // (throttled to once per 30 s per bot), so a swallowed tick names its gate.
     auto Gate = [&](char const* reason)
     {
         if (!state.GateLogMs || now - state.GateLogMs > 30000)
@@ -300,7 +299,7 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         return;
     }
     LeaveHostileSite(bot, state, now);
-    // Item 441(a): a cross-map trip owns the bot until it lands; BotQuestMgr's travel plan drives the
+    // A cross-map trip owns the bot until it lands; BotQuestMgr's travel plan drives the
     // portal / boat / flight, this tick only keeps out of its way (and must run during a flight).
     if (state.TravelMap)
     {
@@ -322,9 +321,8 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         }
     }
 
-    // A mounted bot used to be gated here forever: the travel layer mounts it on the way to a site
-    // and nothing dismounted it, so the tick (and with it the loot / survey) never ran again.
-    // Mounted ticks now run (a mounted walk is fine); the loot and survey steps dismount first.
+    // A mounted bot is not gated here: the travel layer mounts it on the way to a site, so the
+    // tick runs mounted (a mounted walk is fine); the loot and survey steps dismount first.
     if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsInFlight())
     {
         Gate(bot->IsInFlight() ? "in flight" : "casting");
@@ -423,7 +421,7 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
     // 4. Not inside the site yet: travel.
     if (!sArchaeologyMgr->IsInsideDigSite(bestSite, bot->GetPositionX(), bot->GetPositionY()))
     {
-        // Item 443 run 3: make a non-progressing walk visible and give the site up when it is unreachable.
+        // A non-progressing walk is logged, and the site is given up when it is unreachable.
         uint32 const giveUpSec = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteUnreachableSeconds", 120, true)));
         if (!state.WalkProgressMs || bestDist < state.WalkBestDist - WALK_PROGRESS_YD)
         {

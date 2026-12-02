@@ -29,7 +29,7 @@
 struct BotGroupStuckRow;
 class Player;
 
-/// Roadmap item 223: the **read-only group stuck watchdog** - the port of
+/// The **read-only group stuck watchdog** - the port of
 /// Voidspark's group no-progress watchdog - and its own triage ledger
 /// (`characters.bot_group_stuck`).
 ///
@@ -45,9 +45,7 @@ class Player;
 /// up).
 ///
 /// It is **read-only**: it never moves a bot, opens a pull, edits a group or
-/// touches LFG. Shipping the watchdog before the fix is the discipline the item
-/// exists for - the ledger is the work list the remediation item is built
-/// against.
+/// touches LFG. The ledger is the work list a remediation is built against.
 ///
 /// The ledger is shaped like the quest-defect one (`bot_problematic_quests` +
 /// `BotMgr::RecordQuestProblem` + `.bots problems`): a first sighting inserts the
@@ -76,7 +74,7 @@ public:
     /// Read-only: it never mutates a bot.
     void Update(uint32 now);
 
-    /// Item 833: what the structured log's `Group.stuck.stuck` row carries beside the ledger key - the bot it is
+    /// What the structured log's `Group.stuck.stuck` row carries beside the ledger key - the bot it is
     /// about, the group (empty = none), its member count, the run's LFG dungeon and the measurement.
     struct Sighting
     {

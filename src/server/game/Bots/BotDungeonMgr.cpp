@@ -79,14 +79,13 @@ namespace
 {
     /// How far from the run's search point the puller looks for the next pack.
     constexpr float BOT_DUNGEON_PULL_RANGE = 60.0f;
-    /// Roadmap item 1026, the guided walk's clear-the-way reach
+    /// The guided walk's clear-the-way reach
     /// (`Bot.Dungeon.WalkClearRange`): while the party walks to a guide step's
     /// point, a fightable hostile this close to the puller and in its line of
     /// sight - what would aggro on the party as it walks past - is pulled before
-    /// the walk goes on. The Stockade's main hall is the measured case: its
-    /// prisoners line the corridor the guide's first step walks through, and the
-    /// party marched into them unpulled and wiped 25-35 s after the start.
-    /// 0 is the old walk (nothing on the way is pulled).
+    /// the walk goes on. The Stockade's main hall is the case: its
+    /// prisoners line the corridor the guide's first step walks through.
+    /// 0 pulls nothing on the way.
     constexpr float BOT_DUNGEON_WALK_CLEAR_RANGE = 30.0f;
     /// How close other living creatures have to stand to count as *one* pack
     /// with the candidate - the cluster the pull drags in (social aggro and the
@@ -96,7 +95,7 @@ namespace
     /// how many of its neighbours the party takes on at once. Above this the
     /// cluster is left alone and the next-nearest eligible one is picked, which
     /// is what stops the puller from opening on a whole room.
-    /// Roadmap item 226 changed what this *does*, not what it measures: the cap
+    /// changed what this *does*, not what it measures: the cap
     /// now bounds the pack a pull **commits** to - the nearest `MaxPackSize`
     /// creatures of the cluster - instead of refusing the pull. The refusal that
     /// made the cap famous was a room skip: `Bot.Dungeon.PackRadius = 12` makes a
@@ -104,16 +103,15 @@ namespace
     /// **95 693** candidates in 951 s (`its pack is 7 creature(s), over
     /// Bot.Dungeon.MaxPackSize = 6` 289x for Randolph Moloch alone), never reached
     /// Hogger and killed no boss. Passing over is the density gate's business now.
-    /// Item 1078 made the default 0: the pack is the whole linked group
-    /// (`LinkedPack`), because a trimmed pack is not what the pull fights - the
-    /// Shadowfang Keep courtyard group of eight came to pulls committed to five.
+    /// The default is 0: the pack is the whole linked group
+    /// (`LinkedPack`), because a trimmed pack is not what the pull fights.
     constexpr int32 BOT_DUNGEON_MAX_PACK = 0;
     /// How far around a head (a guide target, or the head `PickNextPack` chose,
     /// whatever its distance from the puller) the pack pool is gathered, for the
     /// creatures its one assistance hop can reach (`PackRadius` + the core's
     /// `CreatureFamilyAssistanceRadius`, with room to spare).
     constexpr float BOT_DUNGEON_LINK_POOL_YARDS = 40.0f;
-    /// Roadmap item 226, the density-paced pull - the reference mine's own pull
+    /// The density-paced pull - the reference mine's own pull
     /// segmentation (`Voidspark`'s `State_Idle.cpp`: `pack_clear_0c =
     /// fightable_attackers_count() < 3 && near_real_hostiles_0c < 4 &&
     /// hp_pct() > 35`). The three caps of the one gate both pull paths ask
@@ -134,13 +132,11 @@ namespace
     ///     on. 12 is the top of that honest range.
     ///   * `BOT_DUNGEON_PULL_MIN_HEALTH_PCT` - the puller's own health floor (the
     ///     reference's 35 %): a hurt party does not open on a fresh room.
-    /// Item 1078 set the engaged cap to 1: one pack at a time. The Shadowfang Keep
-    /// runs at 3 opened the next pull (and walked on) while one or two creatures of
-    /// the last fight were still on the party, and the fights grew past the pack
-    /// they had committed to. At 1 a creature still fighting the party is the next
+    /// The engaged cap is 1: one pack at a time. Above 1 the next pull would open
+    /// while creatures of the last fight are still on the party. At 1 a creature still fighting the party is the next
     /// pull, and the walk and the route wait for it (`UpdatePuller`).
     constexpr int32 BOT_DUNGEON_PULL_MAX_ENGAGED = 1;
-    /// Item 1078: how close the end of the puller's path has to come to a
+    /// How close the end of the puller's path has to come to a
     /// candidate, beyond its melee range, for the candidate to count as one the
     /// puller can walk to. The pathfinder returns a partial path
     /// (`PATHFIND_INCOMPLETE`) to a creature off the mesh; a Stone Sleeper on
@@ -148,16 +144,16 @@ namespace
     /// picked that way, and the puller chased the partial path for the whole
     /// `Bot.Dungeon.PullTimeoutSeconds` through the courtyard's packs.
     constexpr float BOT_DUNGEON_PULL_REACH_YARDS = 5.0f;
-    /// Item 1182: a partial path's last segment that climbs or drops more than this, and more than twice its length on
+    /// A partial path's last segment that climbs or drops more than this, and more than twice its length on
     /// the ground, is not a walk: it is the end point Detour appends at the destination's own height (see
     /// `PullPointReach`).
     constexpr float BOT_DUNGEON_PULL_SNAP_CLIMB_YARDS = 2.5f;
-    /// Item 1182: how long a patrol's verdict (every node of its waypoint path reached from the puller) is kept, and how
+    /// How long a patrol's verdict (every node of its waypoint path reached from the puller) is kept, and how
     /// far the puller may move from where it was asked before it is asked again. Door states change during a run (the
     /// Courtyard Door opens when Baron Ashbury dies), so the verdict is short-lived.
     constexpr uint32 BOT_DUNGEON_PATROL_REACH_MS = 10000;
     constexpr float BOT_DUNGEON_PATROL_REACH_MOVED_YARDS = 15.0f;
-    /// Item 1078: how far beyond a creature's own aggro radius
+    /// How far beyond a creature's own aggro radius
     /// (`Creature::GetAttackDistance`) the puller's path counts as passing it -
     /// the party walks a few yards to either side of the puller's line - and how
     /// far above or below the path it may stand. A creature the path passes this
@@ -165,7 +161,7 @@ namespace
     /// aggro radius, is pulled first.
     constexpr float BOT_DUNGEON_PATH_AGGRO_MARGIN = 5.0f;
     constexpr float BOT_DUNGEON_PATH_AGGRO_HEIGHT = 6.0f;
-    /// Item 1078: how many times one pick may move to the group its path passes
+    /// How many times one pick may move to the group its path passes
     /// before the candidate is given up for this tick.
     constexpr uint32 BOT_DUNGEON_PATH_HOPS = 3;
     constexpr int32 BOT_DUNGEON_PULL_MAX_NEARBY = 12;
@@ -174,12 +170,12 @@ namespace
     /// pack: the pull waits for the party rather than leaving it behind (the
     /// same shape as the quest layer's `Bot.Assist.Leash`, but this one holds the
     /// puller *before* the fight instead of dropping a target after it).
-    /// Item 1179: 12 yd, every member in line of sight of the tank (`PartyGathered`). At 30 yd a Shadowfang Keep
+    /// 12 yd, every member in line of sight of the tank (`PartyGathered`). At 30 yd a Shadowfang Keep
     /// pull opened with the healer 34-38 yd from the tank once it walked in, and the tank died out of its reach.
-    /// Item 1179: how long the tank holds against one unsafe target that does not come closer.
+    /// How long the tank holds against one unsafe target that does not come closer.
     constexpr uint32 BOT_DUNGEON_UNSAFE_HOLD_MS = 15000;
     constexpr float BOT_DUNGEON_GATHER_RADIUS = 12.0f;
-    /// Item 1179, the tank's hold spot. The margin on an un-engaged hostile's aggro radius
+    /// The tank's hold spot. The margin on an un-engaged hostile's aggro radius
     /// (`Creature::GetAttackDistance`) a hold spot, a chase or a step back has to stay out of; the height band of
     /// that test; how far back along its trail the tank looks for a spot; the trail's spacing and length; how
     /// long the tank waits on the spot for a pack member that holds range before it may chase one standing clear;
@@ -187,9 +183,9 @@ namespace
     constexpr float BOT_DUNGEON_CLEAR_SPOT_MARGIN = 5.0f;
     constexpr float BOT_DUNGEON_CLEAR_SPOT_HEIGHT = 6.0f;
     constexpr float BOT_DUNGEON_HOLD_SPOT_BACK_YD = 25.0f;
-    /// Item 1234: the farthest a member's own point in a nav link's mouth lies from the mouth coordinate.
+    /// The farthest a member's own point in a nav link's mouth lies from the mouth coordinate.
     constexpr float BOT_DUNGEON_NAV_APPROACH_SPREAD_YD = 2.5f;
-    /// Item 1234: how long after the run's tank used a use link its followers on the near side walk to that link.
+    /// How long after the run's tank used a use link its followers on the near side walk to that link.
     constexpr uint32 BOT_DUNGEON_USE_FOLLOW_MS = 120000;
     constexpr float BOT_DUNGEON_TRAIL_STEP_YD = 3.0f;
     constexpr size_t BOT_DUNGEON_TRAIL_POINTS = 24;
@@ -197,10 +193,10 @@ namespace
     constexpr float BOT_DUNGEON_HOLD_SPOT_AT_YD = 2.5f;
     constexpr float BOT_DUNGEON_HOLD_SPOT_REACH_YD = 6.0f;
     constexpr uint32 BOT_DUNGEON_MOVE_REFUSED_RELOG_MS = 3000;
-    /// Item 1179: the party's melee spread round a target the tank fights: the yards the chase test adds to every
+    /// The party's melee spread round a target the tank fights: the yards the chase test adds to every
     /// un-engaged hostile's aggro radius around the target's point.
     constexpr float BOT_DUNGEON_PARTY_SPREAD_YD = 8.0f;
-    /// Item 1292, the sight pull (`BotDungeonMgr::TankSightPull`): a target whose melee points are all inside an encounter
+    /// The sight pull (`BotDungeonMgr::TankSightPull`): a target whose melee points are all inside an encounter
     /// boss's aggro radius is taunted, then the party stands on a point out of its line of sight so it walks out of the
     /// radius to its victim. The yards the point's clear test adds for the party standing round it; the ring the points
     /// are searched on round the tank (nearest first) and how many get a navmesh path; the distance that counts as beyond
@@ -223,30 +219,27 @@ namespace
     constexpr uint32 BOT_DUNGEON_SIGHT_PULL_MS = 30000;
     constexpr uint32 BOT_DUNGEON_SIGHT_SEEN_MS = 1500;
     constexpr uint32 BOT_DUNGEON_SIGHT_TEST_MS = 1000;
-    /// Item 1219: the conjure search radius (item 869's Refreshment Table / Soulwell place detection and take). It
+    /// The conjure search radius (Refreshment Table / Soulwell place detection and take). It
     /// is an object search, not the party's spacing: a member within the gather radius of the anchor on one side
     /// stands up to twice that from a table a placer put down on the other, so it keeps the 30 yd it always had.
     constexpr float BOT_DUNGEON_CONJURE_RADIUS = 30.0f;
-    /// Item 1219: a walk hold, once begun, ends only when every member is within this fraction of the gather radius
+    /// A walk hold, once begun, ends only when every member is within this fraction of the gather radius
     /// (12 yd -> 8 yd). Released at the radius itself, the anchor stepped on the tick a trailing follower crossed back
     /// inside it, the shape flipped to strung out again, and the party crept along with one member at the radius edge.
     constexpr float BOT_DUNGEON_WALK_RELEASE_FRACTION = 2.0f / 3.0f;
-    /// Item 1179: the yards an area spell's radius is widened by when a non-tank's area spell is tested against the
+    /// The yards an area spell's radius is widened by when a non-tank's area spell is tested against the
     /// creatures that are not fighting the party (the caster or its pet moves between two tests).
     constexpr float BOT_DUNGEON_AREA_OPEN_MARGIN = 5.0f;
-    /// Roadmap item 227, the gather hold's own bound. The hold had none: run 1 of
-    /// the item-211 measurement was stuck ~30 minutes on
-    /// `holds the pull for the party: 3 of 5 member(s) within 30 yd ('Levelbot' is
-    /// 50 yd back)` - 119 re-statements of the 15 s relog - while two members were
-    /// frozen by the questing layer, with 0 pulls, 0 kills and 0 deaths over the
-    /// last ten minutes. 45 s is three re-statements of that cadence: comfortably
+    /// The gather hold's own bound. Without a bound a member frozen by
+    /// the questing layer holds the pull for good (`holds the pull for the party: 3 of 5
+    /// member(s) within 30 yd`, re-stated every 15 s relog). 45 s is three re-statements of that cadence: comfortably
     /// more than the honest walk-back (a member 50 yd out covers it in ~7 s) and
     /// more than the corpse hold it may be waiting on
     /// (`BOT_DUNGEON_RECOVERY_HOLD_MS` = 8 s), while staying under the guide
     /// step's own 60 s bound (`BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS`) so a held
     /// gather never costs the run the step it is on.
     constexpr int32 BOT_DUNGEON_GATHER_TIMEOUT_SECONDS = 45;
-    /// Item 1285: the `use` link hold (the anchor in a use link's mouth, the Den's snow Ethereal Pyre) does not give up at
+    /// The `use` link hold (the anchor in a use link's mouth, the Den's snow Ethereal Pyre) does not give up at
     /// the gather bound while a living member is still walking to it: the member holds a nav-link approach to that link's
     /// mouth, or cut its distance to the anchor by BOT_DUNGEON_USE_LINK_GAIN_YD within the last BOT_DUNGEON_USE_LINK_GAIN_MS
     /// or moved BOT_DUNGEON_USE_LINK_MOVE_YD from where it stood (a member walking round a winding corridor moves; one
@@ -256,15 +249,15 @@ namespace
     /// (BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS).
     constexpr float BOT_DUNGEON_USE_LINK_GAIN_YD = 5.0f;
     constexpr float BOT_DUNGEON_USE_LINK_MOVE_YD = 20.0f;
-    /// Item 1285: the tank stands "in" a use link's mouth for its members within the link's radius plus this (the tank's
+    /// The tank stands "in" a use link's mouth for its members within the link's radius plus this (the tank's
     /// use_link hold stood 6.0 yd from the snow pyre's mouth point, the radius).
     constexpr float BOT_DUNGEON_USE_TANK_MOUTH_SLACK_YD = 3.0f;
     constexpr uint32 BOT_DUNGEON_USE_LINK_GAIN_MS = 20000;
     constexpr uint32 BOT_DUNGEON_USE_LINK_HOLD_MAX_MS = 300000;
-    /// Item 1237: a gather hold not asked for this long has ended (the run walked, fought or left the question):
+    /// A gather hold not asked for this long has ended (the run walked, fought or left the question):
     /// the next ask starts a new hold with a fresh bound. A hold asked every tick keeps its clock.
     constexpr uint32 BOT_DUNGEON_GATHER_HOLD_GAP_MS = 5000;
-    /// Roadmap item 261, the *human leash*. The gather hold above waits for the
+    /// The *human leash*. The gather hold above waits for the
     /// *party*; a person inside it is a different fact with a different rule,
     /// because she has no compiled route to fall back on and no server-side
     /// pathfinder walking her: the run has to be close enough for her to
@@ -305,7 +298,7 @@ namespace
     /// same position, so the floor only has to clear a synced position's own
     /// rounding; it is not a speed, so even the shortest step clears it.
     constexpr float BOT_DUNGEON_HUMAN_LEASH_MOVE_YARDS = 0.5f;
-    /// Roadmap item 263, the *entry settle*: how long the run may stand at its
+    /// The *entry settle*: how long the run may stand at its
     /// landing point waiting for a member that has not landed and woken up
     /// (`Bot.Dungeon.EntrySettleTimeoutSeconds`). It is a **safety net, not the
     /// normal path**: the LFG teleport lands a five-man within a second or two
@@ -320,7 +313,7 @@ namespace
     /// that would aggro it (`Creature::GetAttackDistance` clamps every aggro
     /// radius at 45 yd, so a scan this wide cannot miss the one that matters).
     /// The scan is a diagnostic, not a gate: what it finds is a fact about the
-    /// instance's entrance coordinate (item 245's point), which no behaviour can
+    /// instance's entrance coordinate (point), which no behaviour can
     /// fix - the run says so instead of pretending the settle keeps a party out
     /// of a fight it never had a choice about.
     constexpr float BOT_DUNGEON_ENTRY_POCKET_YARDS = 45.0f;
@@ -329,7 +322,7 @@ namespace
     /// How far from the run's march anchor the kill book *observes* what the
     /// party is fighting (`Bot.Dungeon.KillBookRadius`). It exists as its own
     /// radius - and not simply "the committed pack" - because the book's whole
-    /// point is the creature the *assist* picked up (roadmap item 210): the pull
+    /// point is the creature the *assist* picked up: the pull
     /// commits a pack inside `Bot.Dungeon.PullRange`, the assist can be in a
     /// fight 20 yd to the side of it, and the boss that walks into the party is
     /// in neither. The default is the pull's own reach, so the book sees at least
@@ -403,27 +396,27 @@ namespace
     /// it does not need to run more often than this.
     constexpr uint32 BOT_DUNGEON_PRUNE_INTERVAL_MS = 2000;
 
-    // --- the wipe cascade (roadmap item 218) ----------------------------------
+    // --- the wipe cascade ----------------------------------
     //
     // The reference's own tuning, ported as defaults (its wipe pair is hardcoded):
     // `dead on this map >= max(3, members / 2)` above five members and `>= 3` at
     // or below (Voidspark, State_Idle.cpp: "3 dead in a 5-man = 60% gone (wipe),
     // but 3 dead in a 25-man raid = 12%"), a 10 yd arrival radius, and its
     // `kGroupRezWaitMs` of 90 s as the bound on waiting for a party to re-form -
-    // which decision w1 raises to 600 s, a measured Stockade wipe taking 135 s
-    // to re-form, and amends with the windowed death rate below.
+    // which is raised to 600 s (a Stockade wipe takes 135 s to
+    // re-form) and amended with the windowed death rate below.
     constexpr int32 BOT_DUNGEON_WIPE_DEATHS = 3;
     constexpr float BOT_DUNGEON_WIPE_REGROUP_RADIUS = 10.0f;
     constexpr int32 BOT_DUNGEON_WIPE_RECOVERY_SECONDS = 600;
     constexpr int32 BOT_DUNGEON_WIPE_MAX_RECOVERIES = 2;
-    /// Roadmap item 218, decision w1: how many seconds of deaths count as one
+    /// How many seconds of deaths count as one
     /// wipe. The reference's test is a live count, which the shipped revive-on
     /// config disperses as fast as it forms; `Bot.Dungeon.WipeDeaths` members
     /// dying *within* this window open the latch too. 0 measures no window and
     /// leaves the count alone (the pre-w1 behaviour).
     constexpr uint32 BOT_DUNGEON_WIPE_WINDOW_SECONDS = 30;
 
-    /// Roadmap item 218, R7 (the reference's `kStrandStuckMs`): how long a member
+    /// R7 (the reference's `kStrandStuckMs`): how long a member
     /// of a wipe may stand without a path back to the entrance before it is
     /// relocated there rather than left in the camp for the rest of the recovery.
     constexpr uint32 BOT_DUNGEON_WIPE_STRAND_STUCK_MS = 8000;
@@ -436,7 +429,7 @@ namespace
     /// plenty - the R7 clocks are measured in seconds too.
     constexpr uint32 BOT_DUNGEON_WIPE_STRAND_PROBE_MS = 1000;
 
-    /// Roadmap item 367, the nav-link crossing. The authored traversal links of
+    /// The nav-link crossing. The authored traversal links of
     /// `characters.bot_nav_link` (the SFK courtyard stairs are the first) let a
     /// party cross a geometric split the navmesh cannot route. Four clocks:
     ///
@@ -447,11 +440,11 @@ namespace
     ///     (the march's emit sites run every tick, and a path is not free);
     ///   * how often the straight spline is re-emitted while the hop lasts.
     constexpr uint32 BOT_DUNGEON_NAV_CROSS_DEADLINE_MS = 12000;
-    // Item 1221: a `use` crossing walks to the object, uses it and waits out the server's script (Den of Nalorakk: the
+    // A `use` crossing walks to the object, uses it and waits out the server's script (Den of Nalorakk: the
     // meditation is 3 s, then the teleport): 45 s from the commit.
     constexpr uint32 BOT_DUNGEON_NAV_USE_DEADLINE_MS = 45000;
     constexpr uint32 BOT_DUNGEON_NAV_USE_RETRY_MS = 1000;
-    // Item 1221: the dungeon gate: how close the puller stands to a spawn before a member uses it, how long a gate may
+    // The dungeon gate: how close the puller stands to a spawn before a member uses it, how long a gate may
     // hold its step, and the failed uses after which a spawn is given up.
     constexpr float BOT_DUNGEON_GATE_ARRIVE_YARDS = 8.0f;
     constexpr uint32 BOT_DUNGEON_GATE_MAX_MS = 900000;
@@ -463,24 +456,24 @@ namespace
     constexpr float BOT_DUNGEON_NAV_ARRIVE_YARDS = 3.0f;
     constexpr uint32 BOT_DUNGEON_NAV_REPROBE_MS = 1000;
     constexpr uint32 BOT_DUNGEON_NAV_REEMIT_MS = 250;
-    /// Item 1160: the near-mouth approach (`TryNavLinkApproach`): how often a bot outside every mouth probes for one,
+    /// The near-mouth approach (`TryNavLinkApproach`): how often a bot outside every mouth probes for one,
     /// how far (3D) a near mouth may be, how short of the target the bot's own path must stop, how much nearer the far
     /// side's path must end (PlanNavLink's NAV_LINK_GAIN_YD), how long one approach may last, and how near the
     /// target of a held approach must stay.
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_PROBE_MS = 2000;
     constexpr float BOT_DUNGEON_NAV_APPROACH_YARDS = 40.0f;
-    // Item 1221: a `use` link's object is where the server's script puts it (the Den's pyre is 70+ yd from the entrance
-    // landing): its mouth is approached from this far. Item 1285: the Den's snow Ethereal Pyre is 352 yd (3D) from the
+    // A `use` link's object is where the server's script puts it (the Den's pyre is 70+ yd from the entrance
+    // landing): its mouth is approached from this far. The Den's snow Ethereal Pyre is 352 yd (3D) from the
     // Hoardmonger respawn (4251.6, -5283.6, 109.5) and 326 yd from the dream wing's ledge (4369.3, -4942.1, 109.4) where
     // followers whose anchor stood in the hub were left: the reach covers the whole dream wing.
     constexpr float BOT_DUNGEON_NAV_USE_APPROACH_YARDS = 400.0f;
     // ... and the walk there is allowed 2 minutes (a fight on the way holds it), and is not put on cooldown when it ends.
     constexpr uint32 BOT_DUNGEON_NAV_USE_APPROACH_MS = 120000;
-    // Item 1285: a walk to a `use` link's mouth whose corridor is cut at the polygon cap (the Den's dream wing to the snow
+    // A walk to a `use` link's mouth whose corridor is cut at the polygon cap (the Den's dream wing to the snow
     // pyre: about 600 yd round the south valley and the tunnel) is allowed 5 minutes; the wider corridor search
     // (PathGenerator::SearchLongPath, BotSteer's CappedWayReaches budget) must reach the mouth's polygon from the bot.
     constexpr uint32 BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS = 300000;
-    // Item 1285: a held `use` approach is released when the bot's z moved this far from where it began.
+    // A held `use` approach is released when the bot's z moved this far from where it began.
     constexpr float BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD = 10.0f;
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_MS = 1000;   // ... within one z sample this far apart
     constexpr uint32 BOT_DUNGEON_NAV_LONG_SEARCH_NODES = 8192;
@@ -489,23 +482,23 @@ namespace
     constexpr float BOT_DUNGEON_NAV_APPROACH_GAIN_YARDS = 2.0f;
     constexpr uint32 BOT_DUNGEON_NAV_APPROACH_MS = 20000;
     constexpr float BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS = 2.0f;
-    /// Roadmap item 367, Phase 2b (the dead-end probe): how long a bot may stand
+    /// Phase 2b (the dead-end probe): how long a bot may stand
     /// within a yard of where it was before it is treated as *stuck* and the
     /// crossing is asked against the target it cannot close on. Four seconds is
     /// well past a melee re-position and well under any of the run's own hold
     /// clocks, so it only ever names a genuine freeze.
     constexpr uint32 BOT_DUNGEON_NAV_STALL_MS = 4000;
 
-    /// Roadmap item 49's guide slice: how close the puller has to be to a guide
+    /// How close the puller has to be to a guide
     /// step's own point to count as "there" when the guide names no arrival
     /// tolerance of its own (Zygor writes one on most `|goto` lines - `< 8` - and
     /// a *floor change* carries a loose `< 200`).
     constexpr float BOT_DUNGEON_GUIDE_ARRIVE_RADIUS = 8.0f;
-    // Item 1105: how long a guide step's resolved point height (GuideStepZ) is kept before it is resolved again.
+    // How long a guide step's resolved point height (GuideStepZ) is kept before it is resolved again.
     constexpr uint32 BOT_DUNGEON_GUIDE_Z_MS = 2000;
-    // Item 1162: how close the puller has to be to a Zygor `path` waypoint (which names no tolerance) to count as there.
+    // How close the puller has to be to a Zygor `path` waypoint (which names no tolerance) to count as there.
     constexpr float BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS = 6.0f;
-    // Item 1162: how far the resolved height of the row walked to has to move before a new Guide.step.point_z row.
+    // How far the resolved height of the row walked to has to move before a new Guide.step.point_z row.
     constexpr float BOT_DUNGEON_GUIDE_Z_LOG_YD = 1.0f;
     /// ... and how long the party holds a step's point whose outcome the run
     /// cannot observe (an event spawn, a door click, a talk) before moving on.
@@ -517,25 +510,23 @@ namespace
     /// How long a guide row may stay un-finished without the party making any
     /// progress on it before the run gives it up, named
     /// (`Bot.Dungeon.GuideWalkTimeoutSeconds`). It is the bounded half of the
-    /// step policy (roadmap item 201): a point the party cannot get any closer to
+    /// step policy: a point the party cannot get any closer to
     /// (a wall, a floor no path crosses) and a row with no point at all (a
     /// target-only `kill`) both end here - a guide row may never hold the run for
     /// ever. Progress, not elapsed time, is the signal, so a long but honest walk
     /// (Gnomeregan's own entrance-to-first-boss leg is 400+ yd) is not cut short.
     constexpr int32 BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS = 60;
 
-    /// Roadmap item 249: how far from the run's own entrance a guide step's point
+    /// How far from the run's own entrance a guide step's point
     /// may lie before the run calls it *not in this instance* and skips it
-    /// (`Bot.Dungeon.GuideStepMaxDistanceYards`). The number is measured, not
-    /// picked. Over every compiled dungeon guide, the largest entrance-to-step
+    /// (`Bot.Dungeon.GuideStepMaxDistanceYards`). Over every compiled dungeon guide, the largest entrance-to-step
     /// distance whose point is inside its own map's content is 1958 yd
     /// (Naxxramas, map 533, whose instance is 1260 x 2326 yd), so the honest
-    /// in-instance walks stay below ~2000; the defect this guard closes sits at
+    /// in-instance walks stay below ~2000; the bad rows this guard rejects sit at
     /// 2363 yd for the Wailing Caverns rows (the guide's percentages resolved
-    /// against the Barrens' own map rectangle instead of the instance's - roadmap
-    /// item 248) and 3946-4130 for Maraudon's. 2200 is the round number inside
-    /// that window [1958, 2363]: 242 yd above the largest legitimate walk
-    /// measured, 163 yd below the defect. It is a sanity bound,
+    /// against the Barrens' own map rectangle instead of the instance's) and 3946-4130 for Maraudon's. 2200 is the round number inside
+    /// that window [1958, 2363]: 242 yd above the largest legitimate walk,
+    /// 163 yd below the bad rows. It is a sanity bound,
     /// not a localisation: a step the party is genuinely meant to walk that far
     /// is out of this instance's league, and the run moves on instead of crossing
     /// the map.
@@ -567,7 +558,7 @@ namespace
     /// - the run does not take the guide's quests), a `click` row with no object
     /// to click, and its tactic lines (`tip`, which carry a coordinate but are
     /// not an instruction) are not actionable, and selecting one is exactly how a
-    /// run parked on a step it could not finish (roadmap items 201, 202).
+    /// run parked on a step it could not finish.
     bool IsActionableGuideStep(BotGuideStep const& step)
     {
         switch (step.Action)
@@ -739,7 +730,7 @@ namespace
     }
 
     /// One `creature` spawn row of an instance map, for the runtime spawn-anchor
-    /// fallback of roadmap item 49. The live creature is resolved from the map's
+    /// fallback of. The live creature is resolved from the map's
     /// spawn store by id, so a dead, despawned or off-phase spawn simply does not
     /// resolve and is skipped.
     struct BotMapSpawnPoint
@@ -751,10 +742,9 @@ namespace
     };
 
     /// The `creature` spawn table of \a mapId, grouped by map once from the
-    /// ObjectMgr's in-memory spawn store (item 464: this used to be a synchronous
-    /// `WorldDatabase.Query` per map, run on a map thread under a mutex). The index
+    /// ObjectMgr's in-memory spawn store (no per-map `WorldDatabase.Query` under a mutex on a map thread). The index
     /// is built whole on the first call (function-static init, thread-safe), each
-    /// map's vector is in spawn-id order like the old `ORDER BY guid`, and the index
+    /// map's vector is in spawn-id order (as `ORDER BY guid` would give), and the index
     /// is immutable afterwards, so a reader holds a stable reference.
     std::vector<BotMapSpawnPoint> const& GetMapSpawnPoints(uint32 mapId)
     {
@@ -783,7 +773,7 @@ namespace
 
     /// Whether \a creature is an encounter boss whose instance script still has
     /// it unfinished (`GetBossState != DONE`) - the cheap "encounter-directed"
-    /// preference of roadmap item 49's spawn-anchor fill. A creature that is not
+    /// preference of the spawn-anchor fill. A creature that is not
     /// a dungeon boss, a map with no instance script (map 34 has none), or a boss
     /// whose script does not map it to an encounter answers false: the anchor is
     /// then just another creature, which is correct.
@@ -803,7 +793,7 @@ namespace
         return false;
     }
 
-    /// Item 1233: \a creature is an encounter boss: the dungeon-boss flag, a boss AI the instance script maps to a dungeon
+    /// \a creature is an encounter boss: the dungeon-boss flag, a boss AI the instance script maps to a dungeon
     /// encounter, or the creature the script's object data holds for one of its boss ids (Shadowfang Keep's Baron
     /// Silverlaine 3887 has neither the flag nor a script: `creatureData` maps it to BOSS_BARON_SILVERLAINE).
     bool IsEncounterBoss(Creature* creature)
@@ -823,7 +813,7 @@ namespace
         return false;
     }
 
-    /// Item 833: a Group row about `bot` with the run's join key (`group`, `instance_id`).
+    /// A Group row about `bot` with the run's join key (`group`, `instance_id`).
     BotEvent RunRow(char const* feature, char const* type, Player const* bot, ObjectGuid const& group, uint32 instanceId,
         char const* by = "bot")
     {
@@ -833,7 +823,7 @@ namespace
         return ev;
     }
 
-    /// Item 833: a `Group.run.<type>` row with the instance block (`run.enter` / `run.end` / `run.leave`).
+    /// A `Group.run.<type>` row with the instance block (`run.enter` / `run.end` / `run.leave`).
     BotEvent RunBlockRow(char const* type, Player const* bot, uint32 dungeonId, ObjectGuid const& group, uint32 instanceId,
         char const* by = "framework")
     {
@@ -845,7 +835,7 @@ namespace
         return ev;
     }
 
-    /// Item 833: a `Guide.step.<type>` row about a compiled dungeon guide's step, with the run's join key. `step` is the
+    /// A `Guide.step.<type>` row about a compiled dungeon guide's step, with the run's join key. `step` is the
     /// guide's step order (a dungeon guide's cursor is its order, not a row index).
     BotEvent DungeonGuideRow(char const* type, Player const* bot, std::string const& guide, BotGuideStep const& step,
         ObjectGuid const& group, uint32 instanceId)
@@ -858,7 +848,7 @@ namespace
         return ev;
     }
 
-    /// Item 833: the per-reason key a pull refusal is counted under (the density gate's three caps, by its own words).
+    /// The per-reason key a pull refusal is counted under (the density gate's three caps, by its own words).
     char const* PullRefusalKey(std::string const& why)
     {
         if (why.find("% health") != std::string::npos)
@@ -879,7 +869,7 @@ namespace
         return json + "}";
     }
 
-    /// Item 1078 / 1182: the pull's reach test - whether the puller's own path (the core's `PathGenerator`, the one a
+    /// The pull's reach test - whether the puller's own path (the core's `PathGenerator`, the one a
     /// movement generator walks) ends within \a reachYards of a point. `Snapped` is a partial path whose end point is
     /// not a walk: when the last polygon of a `PATHFIND_INCOMPLETE` corridor lies under (or over) the destination,
     /// Detour's closest point on that polygon's boundary is the destination itself, height included, so the path's last
@@ -942,7 +932,7 @@ namespace
         return snapped ? PullReach::Snapped : PullReach::Short;
     }
 
-    // Item 1201: the reach test a pull head faces, asked by `PickNextPack`'s heads and `PickGuideTarget`: the pull path's
+    // The reach test a pull head faces, asked by `PickNextPack`'s heads and `PickGuideTarget`: the pull path's
     // end within melee range (plus `BOT_DUNGEON_PULL_REACH_YARDS`), then \a patrolOk (`PatrolReachable`).
     template <typename PatrolFn>
     PullReach HeadReach(Player* bot, Creature* creature, Movement::PointsArray* points, PatrolFn&& patrolOk)
@@ -954,7 +944,7 @@ namespace
         return patrolOk(creature) ? PullReach::Yes : PullReach::Patrol;
     }
 
-    /// Item 1182: the waypoint path a creature walks - its own (`WAYPOINT_MOTION_TYPE`), or its formation leader's - or 0.
+    /// The waypoint path a creature walks - its own (`WAYPOINT_MOTION_TYPE`), or its formation leader's - or 0.
     /// A creature in combat walks no path (its chase holds it).
     uint32 PatrolPathOf(Creature* creature)
     {
@@ -973,7 +963,7 @@ namespace
     }
 
 
-    /// Item 1232: how far a patrol's path (or a wanderer's wander area) comes to a point. `Distance` is the nearest
+    /// How far a patrol's path (or a wanderer's wander area) comes to a point. `Distance` is the nearest
     /// 2D distance of the path's segments (nodes included) at the point's height, or of the wander area's home;
     /// `Reach` the aggro radius plus the extra plus `BOT_DUNGEON_CLEAR_SPOT_MARGIN` (a wanderer: plus its wander
     /// distance, or with \a nearMove the larger of the two); `Reaches` is Distance <= Reach with a line of sight from
@@ -1057,27 +1047,27 @@ namespace
         return true;
     }
 
-    /// Item 1232: how far out a patrol or wanderer is looked for (a path's nodes are far from where it stands now).
+    /// How far out a patrol or wanderer is looked for (a path's nodes are far from where it stands now).
     constexpr float BOT_DUNGEON_ROAM_SEARCH_YARDS = 120.0f;
-    /// Item 1232: a member's move counts a roamer only when it stands within its reach plus this of the point now;
+    /// A member's move counts a roamer only when it stands within its reach plus this of the point now;
     /// the hold spot and the patrol gate count every path.
     constexpr float BOT_DUNGEON_ROAM_NEAR_YD = 12.0f;
-    /// Item 1249: a member's move counts a waypoint patrol only when `PatrolCourseOf`'s walk brings it into reach of
+    /// A member's move counts a waypoint patrol only when `PatrolCourseOf`'s walk brings it into reach of
     /// the point within the expected rest of the fight (a patrol whose walk cannot be estimated counts as before):
     /// `..._PER_PACK_MS` per living creature of the pulled pack, clamped to `..._MIN_MS` .. `..._MAX_MS`.
     constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_PER_PACK_MS = 5000;
     constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_MIN_MS = 10000;
     constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_MAX_MS = 30000;
-    /// Item 1232, the patrol gate's wait (case a): the pull commits on the planned pack once the patrol walks away with
+    /// The patrol gate's wait (case a): the pull commits on the planned pack once the patrol walks away with
     /// an estimated walk back into reach of at least this plus `..._PER_MEMBER_MS` per pack member; the wait is capped.
     constexpr uint32 BOT_DUNGEON_PATROL_WAIT_RETURN_MS = 15000;
     constexpr uint32 BOT_DUNGEON_PATROL_WAIT_PER_MEMBER_MS = 5000;
     constexpr uint32 BOT_DUNGEON_PATROL_WAIT_MAX_MS = 30000;
-    /// Item 1232: how often the gate re-evaluates while it waits, and the spacing of the tank's walk samples (case b).
+    /// How often the gate re-evaluates while it waits, and the spacing of the tank's walk samples (case b).
     constexpr uint32 BOT_DUNGEON_PATROL_WAIT_EVAL_MS = 500;
     constexpr float BOT_DUNGEON_PATROL_WALK_STEP_YD = 5.0f;
 
-    /// Item 1232: a point the patrol gate measures a roamer against (the tank's spot with the party spread, the head).
+    /// A point the patrol gate measures a roamer against (the tank's spot with the party spread, the head).
     struct RoamSpot
     {
         float X;
@@ -1086,7 +1076,7 @@ namespace
         float ExtraYd;
     };
 
-    /// Item 1232: the margin of (\a px, \a py, \a pz) to the nearest spot: 2D distance minus the creature's reach there
+    /// The margin of (\a px, \a py, \a pz) to the nearest spot: 2D distance minus the creature's reach there
     /// (aggro radius + `BOT_DUNGEON_CLEAR_SPOT_MARGIN` + the spot's extra); a point off the spot's floor never reaches.
     float RoamSpotMargin(std::vector<RoamSpot> const& spots, float aggro, float px, float py, float pz)
     {
@@ -1100,7 +1090,7 @@ namespace
         return best;
     }
 
-    /// Item 1232: where a waypoint patrol is going. `Away`: out of reach of every spot now and its next node farther
+    /// Where a waypoint patrol is going. `Away`: out of reach of every spot now and its next node farther
     /// than where it stands; `ReturnMs`: the estimated walk (path length along its direction, node delays included,
     /// at its walk speed) until a point of its path is in reach again (`std::numeric_limits<uint32>::max()` when two
     /// laps never reach); `NowMargin`: its own margin now.
@@ -1225,7 +1215,7 @@ namespace
         return true;
     }
 
-    /// Item 1078: the creatures a pull on \a head draws in - the pack the pull
+    /// The creatures a pull on \a head draws in - the pack the pull
     /// commits to. The head and the creatures of \a pool within \a packRadius of
     /// it and in its line of sight (the cluster the party fights directly; a
     /// creature behind a wall, such as a prisoner in its cell, is not drawn into
@@ -1403,7 +1393,7 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
     if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Goal.Enabled", true))
         return false;
 
-    // The parent's own trigger (roadmap item 49): the bot's LFG state is
+    // The parent's own trigger: the bot's LFG state is
     // `dungeon` *and* the map it stands on is that dungeon's.
     Group* const group = bot->GetGroup();
     if (!group)
@@ -1416,7 +1406,7 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
     if (sLFGMgr->GetState(bot->GetGUID()) == lfg::LFG_STATE_DUNGEON)
         return true;
 
-    // Item 1242: a driven all-bot run that re-queues for its missing roles (`BotLfgMgr::RefillShortDungeonRuns`) is in
+    // A driven all-bot run that re-queues for its missing roles (`BotLfgMgr::RefillShortDungeonRuns`) is in
     // role check / queue / proposal while it stays in its dungeon: it keeps going, the finder only adds members.
     if (IsRefillState(group, uint8(sLFGMgr->GetState(bot->GetGUID()))))
         return true;
@@ -1547,7 +1537,7 @@ bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
         return false;
 
     Run const& r = entry->second;
-    // Item 1234: a take walk ends when the tank leaves the gather (UpdateConjure drops it on the member's next update).
+    // A take walk ends when the tank leaves the gather (UpdateConjure drops it on the member's next update).
     if (r.ConjureWalks.count(bot->GetGUID()))
         return !TankLeftGather(bot, r);
 
@@ -1609,30 +1599,27 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     if (!bot->IsAlive())
     {
-        // A downed member's own tick still drives the run's wipe book (roadmap
-        // item 218's stuck party). This used to be a bare return with the comment that a
-        // dead member's tick belongs to the corpse recovery and the death
-        // accounting comes from the members that are still alive - which is exactly
-        // the hole: a party wiped to its *last* member has no living tick at all,
-        // so the wipe's latch could never open again and R8's bound
+        // A downed member's own tick still drives the run's wipe book: a party
+        // wiped to its *last* member has no living tick, so without this the wipe's
+        // latch could never open again, the recovery bound
         // (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`) could never
-        // fire, and the death that took the last member was never counted. The
-        // caller (`BotAI::UpdateAI`) now routes a downed bot here before its
+        // fire, and the death that took the last member would not be counted. The
+        // caller (`BotAI::UpdateAI`) routes a downed bot here before its
         // corpse-recovery gate returns; `SyncRun` above has just recorded the
         // death, and `UpdateWipeDowned` runs the policy that must not depend on
         // anyone being alive.
         //
-        // Roadmap item 367: a bot that dies mid-hop drops the hop with its life.
+        // A bot that dies mid-hop drops the hop with its life.
         UpdateWipeDowned(bot, run, now);
         ClearNavState(bot->GetGUID());
         return;
     }
 
-    // Item 1099: a run with no tank can never pull; past its bound it is left.
+    // A run with no tank can never pull; past its bound it is left.
     if (UpdateTankless(bot, run, now))
         return;
 
-    // Roadmap item 367: a nav-link hop owns the tick while it is in flight - the
+    // A nav-link hop owns the tick while it is in flight - the
     // straight spline is re-emitted, the march's own point moves are held off,
     // and the hop ends on arrival at the far mouth or on its deadline. It sits
     // after the run's own bookkeeping (`SyncRun` / `ResolveGuide`) and before the
@@ -1642,14 +1629,14 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     if (UpdateCross(bot, now, movementOverridden, run))
         return;
 
-    // Roadmap item 367, Phase 2b: a bot frozen by a chase the pathfinder cannot
+    // A bot frozen by a chase the pathfinder cannot
     // route never reaches a march emit site, so the crossing is asked here
     // against the target it cannot close on. Only after `UpdateCross` (a hop in
     // flight owns the tick) and before the wipe cascade.
     if (UpdateStallProbe(bot, run, now, movementOverridden))
         return;
 
-    // The wipe cascade (roadmap item 218) comes before the run's own advance: a
+    // The wipe cascade comes before the run's own advance: a
     // party that has lost its threshold of members holds the pull and re-forms at
     // its entrance before it does anything else. It may also *end* the run (the
     // recovery bound), in which case its own tick is over - `run` must not be
@@ -1657,8 +1644,8 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     if (UpdateWipe(bot, run, now, movementOverridden))
         return;
 
-    // The ending phase (the finish half of roadmap item 49), now entered on the
-    // run's *own* completion decision (roadmap items 205/210): a full clear of the
+    // The ending phase (the finish half of), now entered on the
+    // run's *own* completion decision: a full clear of the
     // map's boss encounters minus the ones the instance script summons. The
     // finder completes a dungeon by flipping every member to `FINISHED_DUNGEON`
     // *in the same tick* as the final encounter's killing blow, and the layer used
@@ -1683,13 +1670,13 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         return;
     }
 
-    // Roadmap item 869: the party's conjured objects at the run's first gather
+    // The party's conjured objects at the run's first gather
     // (place detection for everyone, the take for this member). A take in
     // progress owns the member's movement for the tick.
     if (UpdateConjure(bot, run, now, movementOverridden))
         return;
 
-    // Item 1219: the cohesion row is written before the puller acts, so a gate use or a pull in this tick reads
+    // The cohesion row is written before the puller acts, so a gate use or a pull in this tick reads
     // after the shape it was decided on (the leash's own end below takes the whole tick: the run has been left and
     // `run` must not be touched again).
     LogPartyCohesion(bot, run, now);
@@ -1701,7 +1688,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
 namespace
 {
-    /// Roadmap item 869: the party objects a run's placers put down, and the item
+    /// The party objects a run's placers put down, and the item
     /// each one gives - the mage's Refreshment Table (190336 in a group -> 167145
     /// -> GO 233282, Data0 167143 = Conjured Mana Bun 113509) and the warlock's
     /// Soulwell (29893 -> GO 303148, Data0 34130 -> Healthstone 5512).
@@ -1786,7 +1773,7 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
     }
 
     // --- the take ------------------------------------------------------------
-    // Item 1234: once the tank has left the gather, no take walk runs or starts: the follower follows.
+    // Once the tank has left the gather, no take walk runs or starts: the follower follows.
     if (bot->IsInCombat() || TankLeftGather(bot, run))
     {
         run.ConjureWalks.erase(guid);
@@ -1856,7 +1843,7 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
 
             if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
             {
-                // Item 914: the leg MovePoint would run (the same PathGenerator query) is walked by the client's
+                // The leg MovePoint would run (the same PathGenerator query) is walked by the client's
                 // ground rules first; a refused leg is not launched - the take waits out CONJURE_TAKE_WALK_MS.
                 PathGenerator walkPath(bot);
                 walkPath.CalculatePath(go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), false);
@@ -1913,7 +1900,7 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
         RunRow("run", "conjure", bot, run.Group, run.InstanceId).Str("result", "no_item").UInt("item", take.Item)
             .UInt("go", take.Entry).Str("owner", take.PlacerName).UInt("spell", go->GetGOInfo()->spellCaster.spell)
             .UInt("retry_s", CONJURE_TAKE_RETRY_MS / 1000).Emit();
-        // Item 1234: a use that gave nothing is not tried again at this gather (the 10 s retry walked the Den's healers
+        // A use that gave nothing is not tried again at this gather (the 10 s retry walked the Den's healers
         // back to the Refreshment Table while the tank used the hub's Ethereal Pyre: 16-17 no_item rows each).
         run.ConjureTaken.insert(key);
         run.ConjureWalks.erase(walk);
@@ -2035,7 +2022,7 @@ void BotDungeonMgr::EnterEnding(Player* bot, Run& run, uint32 now, std::string c
     run.EndingMs = now ? now : 1;
     run.EndingReason = reason;
 
-    // Item 833: the run's one `run.end` row is written when it closes (`EndRun`: the last kill is credited during the
+    // The run's one `run.end` row is written when it closes (`EndRun`: the last kill is credited during the
     // ending phase); the decision is latched here and this row marks the ending phase's start.
     run.EndedBy = endedBy;
     RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "ending").Str("ended_by", run.EndedBy)
@@ -2085,7 +2072,7 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
 
     // The departure, reused rather than reinvented: the core's own roll-out
     // (`Group::RemoveMember` -> `LFGMgr::LeaveLfg` + the teleport out, with no
-    // deserter), and the return-home path patch 0182 added for bots a roll-out
+    // deserter), and the return-home path for bots a roll-out
     // left stranded on an instance map (`SendBotOutOfInstance`, which the roll-out
     // itself cannot do for a bot that never entered through an entry point). It is
     // the same path the finder janitor's own teardown uses. `run` must not be
@@ -2097,7 +2084,7 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
 
 namespace
 {
-    /// Item 1099: how long an all-bot run may have no tank before it is left.
+    /// How long an all-bot run may have no tank before it is left.
     constexpr uint32 BOT_DUNGEON_TANKLESS_SECONDS = 60;
 }
 
@@ -2169,7 +2156,7 @@ bool BotDungeonMgr::MemberStillInRun(Player* member, Run const& run) const
     if (state == lfg::LFG_STATE_DUNGEON)
         return true;
 
-    // Item 1242: the refill re-queue (see `IsDrivingRun`) keeps the run's books open.
+    // The refill re-queue (see `IsDrivingRun`) keeps the run's books open.
     if (IsRefillState(member->GetGroup(), state))
         return true;
 
@@ -2197,12 +2184,12 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
 
     run.MapId = bot->GetMapId();
     run.DungeonId = sLFGMgr->GetDungeon(run.Group, true);
-    // Item 833: the run's instance, the join key of its structured-log rows.
+    // The run's instance, the join key of its structured-log rows.
     if (uint32 const instanceId = GroupInstanceIdOf(bot, run.MapId))
         run.InstanceId = instanceId;
 
     // A run whose map changed is a different run: the entrance captured on the old
-    // map says nothing about this one (roadmap item 218, R5).
+    // map says nothing about this one.
     if (run.EntranceMap && run.EntranceMap != run.MapId)
     {
         run.EntranceMap = 0;
@@ -2225,7 +2212,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
 
         ++members;
 
-        // The run's own entrance (roadmap item 218, R5): the first position this
+        // The run's own entrance: the first position this
         // party is seen at *on this map* - which is where the finder put the first
         // member in (`LFGMgr::TeleportPlayer` sends everyone else to that member),
         // and so the point a wipe regroups at. Captured once per run, by whichever
@@ -2245,7 +2232,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         if (!alive)
             ++deadOnMap;
 
-        // Item 833: one `run.enter what=member` row per member, the first tick it is seen on the run's map.
+        // One `run.enter what=member` row per member, the first tick it is seen on the run's map.
         if (run.Alive.find(member->GetGUID()) == run.Alive.end())
             RunBlockRow("enter", member, run.DungeonId, run.Group, run.InstanceId, "bot").Str("what", "member")
                 .Bool("alive", alive).Emit();
@@ -2254,7 +2241,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         if (wasAlive && !alive)
         {
             ++run.Deaths;
-            // The windowed death rate (roadmap item 218, decision w1) reads the
+            // The windowed death rate reads the
             // deaths inside `Bot.Dungeon.WipeWindowSeconds`; the new death is
             // recorded and everything that has fallen out of the window is
             // pruned here, so the book never grows past the window's own rate.
@@ -2268,10 +2255,10 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
                     run.DeathTimes.pop_front();
             }
             run.RecoveringSinceMs[member->GetGUID()] = now ? now : 1;
-            // The death's own position is on the line (roadmap item 218): the whole
+            // The death's own position is on the line: the whole
             // item is about a party dying at the *same* two coordinates over and
             // over, and a distance to the ticking member cannot show that.
-            // Item 832: the member's own `Combat.death.died` row (dungeon_map) is the record.
+            // The member's own `Combat.death.died` row (dungeon_map) is the record.
             (void)bot;
         }
         else if (!wasAlive && alive)
@@ -2287,7 +2274,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         wasAlive = alive;
     }
 
-    // The live roster the wipe test reads (roadmap item 218, R1): never
+    // The live roster the wipe test reads: never
     // `run.Deaths`, which is cumulative - a run that has taken three deaths over
     // ten minutes and stands at full health is not wiping.
     run.MembersOnMap = members;
@@ -2297,7 +2284,7 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
     {
         // One line per run, once, naming what the run is and who leads it. A run
         // with *no* tank says so - it is the reason a party stands still instead
-        // of advancing, and silence there is the old bug all over again.
+        // of advancing, and a silent start would hide that.
         run.StartLogged = true;
         run.StartedMs = now ? now : 1;
 
@@ -2305,14 +2292,13 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         RunBlockRow("enter", bot, run.DungeonId, run.Group, run.InstanceId).Str("what", "start")
             .Str("puller", tank ? tank->GetName() : std::string()).UInt("members", members).Bool("has_tank", tank != nullptr).Emit();
 
-        // Roadmap item 263: the run has just landed, so the entry settle opens
+        // The run has just landed, so the entry settle opens
         // with it - the tank walks and pulls nothing until every live member of
         // the party is on this map and awake (see `PartyHoldHolds`), which keeps
         // the party at the landing point instead of marching away from the
         // members who are still on the loading screen. Whether that point is even
-        // *safe* is the other half of the item, and it is a fact about the
-        // entrance coordinate rather than about behaviour, so it is measured and
-        // said out loud here.
+        // *safe* is a fact about the entrance coordinate rather than about
+        // behaviour, so it is checked and said out loud here.
         run.Entry = true;
         run.EntrySinceMs = now ? now : 1;
 
@@ -2326,13 +2312,11 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
 
 void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
 {
-    // The run's kill book (roadmap items 205/210) always runs, pack or no pack: a
+    // The run's kill book always runs, pack or no pack: a
     // run with no committed pack is still in a fight - the assist's own, the fight
     // an event started, the boss that walked into the party - and those kills
-    // belong in the book exactly the same. This pair of calls *is* item 210: the
-    // credit used to iterate `run.Pack` alone, so a boss the assist picked up died
-    // uncounted (`kill 8 of the run` while 9+ creatures died, no `killed '<name>'`
-    // line for the fight that ended the dungeon).
+    // belong in the book exactly the same. Crediting from the book rather than
+    // from `run.Pack` counts a boss the assist picked up.
     ScanKillBook(bot, run, now);
     CreditKillBook(bot, run);
     LootKillBook(bot, run, now);
@@ -2347,9 +2331,8 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     for (ObjectGuid const& guid : run.Pack)
     {
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
-        // Item 1219: a boss defeated by turning friendly (Nalorakk 246404 ends at 1% as a friend of the party) is out of
-        // the fight although alive: kept as alive, the pack never cleared and the run's ending never began (run 5:
-        // finished-dungeon at 04:17:44, then the party stood at Nalorakk with `false_combat` stuck rows).
+        // A boss defeated by turning friendly (Nalorakk 246404 ends at 1% as a friend of the party) is out of
+        // the fight although alive: kept as alive, the pack never cleared and the run's ending never began.
         run.PackAlive[guid] = creature && creature->IsAlive()
             && !(creature->IsFriendlyTo(bot) && !bot->IsValidAttackTarget(creature));
     }
@@ -2373,7 +2356,7 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     // `Bot.Dungeon.LootSeconds` before the next pull is picked. The looting itself
     // is `LootKillBook`'s, above - it walks every corpse the *book* credited, not
     // only the committed pack's, so a kill the assist made is looted like any
-    // other (roadmap item 205's credit → loot → leave).
+    // other (credit → loot → leave).
     uint32 const lootMs = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.LootSeconds", int32(BOT_DUNGEON_LOOT_SECONDS)), 0, 300)) * 1000u;
     if (now - run.PackClearedMs < lootMs)
         return;
@@ -2437,7 +2420,7 @@ void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
         // First sighting wins: the book keeps the entry and the name the creature
         // had when the party met it, and a creature that changed entry under the
         // party (Stratholme's Dathrohan -> Balnazzar) stays one book row.
-        // Item 833: the book entry is on the creature's `pull.kill` row (`booked`), not a row of its own.
+        // The book entry is on the creature's `pull.kill` row (`booked`), not a row of its own.
         run.Book.emplace(creature->GetGUID(), Run::BookEntry{ creature->GetEntry(), creature->GetName() });
     }
 }
@@ -2456,9 +2439,8 @@ void BotDungeonMgr::CreditKillBook(Player* bot, Run& run)
         if (!creature)
         {
             // The creature left the world without the party seeing a corpse: nothing
-            // to credit and nothing to loot. *Not* credited - the old pack book
-            // credited a member it could no longer see as "<gone>", which counted a
-            // scripted despawn as a kill; a creature that is no longer there is not
+            // to credit and nothing to loot. *Not* credited - crediting a creature
+            // the party can no longer see would count a scripted despawn as a kill; a creature that is no longer there is not
             // evidence of a kill, and the book is what the completion reads.
             gone.push_back(guid);
             continue;
@@ -2536,7 +2518,7 @@ void BotDungeonMgr::LootKillBook(Player* bot, Run& run, uint32 now)
         // and the first the gate lets through takes it. A corpse none of them may
         // take stays in the list until it despawns (and a corpse with no loot at all
         // - The Stockade's trash and its two other bosses carry `LootID = 0` in the
-        // shipped data, item 154 - is simply attempted again until it is gone).
+        // shipped data - is simply attempted again until it is gone).
         std::vector<Player*> byDistance = members;
         std::sort(byDistance.begin(), byDistance.end(), [creature](Player* left, Player* right)
         {
@@ -2586,7 +2568,7 @@ bool BotDungeonMgr::FullClear(Player* bot, uint32& outDone, uint32& outTotal, ui
     // (`TO_BE_DECIDED`) not being required, and a boss the script *summons*
     // excluded from the count instead of holding the run at "not done" for ever
     // ("a clientless bot squad can never trigger the summon event"). The exclusion
-    // list is data here - `world.instance_event_summoned` (decision r8) - not a
+    // list is data here - `world.instance_event_summoned` - not a
     // per-dungeon C++ override, and the count is what the mechanism consumes: a map
     // whose rows do not cover every unkillable encounter simply never reports a
     // full clear, which is the safe direction (the run keeps clearing).
@@ -2672,7 +2654,7 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
 
         // A map whose instance script has no boss list cannot be decided by the
         // run at all, so the finder's own completion is the only completion there
-        // is - exactly the pre-item-205 trigger, kept for those maps rather than
+        // is - the finder's completion trigger, kept for those maps rather than
         // holding them for ever.
         if (!total)
         {
@@ -2687,7 +2669,7 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
     if (!run.FinderFinishedLogged && total)
     {
         run.FinderFinishedLogged = true;
-        // Item 833: the finder's completion while the run's own full clear is not reached does not end the run; it
+        // The finder's completion while the run's own full clear is not reached does not end the run; it
         // is a drive fact (the run keeps advancing), and its counts go on the run's `run.end` too.
         RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "finder_complete").UInt("done", done)
             .UInt("total", total).UInt("excluded", excluded).Emit();
@@ -2763,7 +2745,7 @@ void BotDungeonMgr::LoadEventSummoned()
 
 void BotDungeonMgr::LoadNavLinks(bool reload)
 {
-    // Build into a fresh table and swap it in (roadmap item 367): one swap, no
+    // Build into a fresh table and swap it in: one swap, no
     // window where the table is empty, so a `.bots navlinks reload` can never be
     // observed half-done by a crossing on the same world tick.
     std::map<uint32, std::vector<NavLink>> fresh;
@@ -2787,7 +2769,7 @@ void BotDungeonMgr::LoadNavLinks(bool reload)
             link.Radius = fields[8].GetFloat();
             link.Bidirectional = fields[9].GetUInt8() != 0;
             link.Kind = fields[10].IsNull() ? std::string() : fields[10].GetString();
-            // Item 1221: kind `use` names the object to use (gameobject | creature) and, optionally, its gossip option.
+            // Kind `use` names the object to use (gameobject | creature) and, optionally, its gossip option.
             if (!fields[11].IsNull() && !fields[12].IsNull())
             {
                 std::string const useType = fields[11].GetString();
@@ -2800,7 +2782,7 @@ void BotDungeonMgr::LoadNavLinks(bool reload)
             if (link.Kind == "use" && !link.UseType)
                 continue;       // a use link that names nothing to use cannot be crossed
 
-            // Item 967: map 0 (Eastern Kingdoms) is a map like any other; only a mouth without a radius is skipped.
+            // Map 0 (Eastern Kingdoms) is a map like any other; only a mouth without a radius is skipped.
             if (link.Radius <= 0.0f)
                 continue;
 
@@ -2963,7 +2945,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     {
         NavApproach const& a = held->second;
         // The point in 2D: the walk's floor read (GuideStepZ) of one guide point can change with where the bot stands.
-        // Item 1221: the walk to a `use` link's mouth is held while the target moves (a follower's anchor stands on the far
+        // The walk to a `use` link's mouth is held while the target moves (a follower's anchor stands on the far
         // side and walks on): the mouth is where the bot must go either way.
         bool approachUse = false;
         for (NavLink const& l : map->second)
@@ -2975,7 +2957,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         bool const sameTarget = !chaseChanged && (approachUse || chaseSame || (std::fabs(a.Tx - tx) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
             && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS));
         float const toMouth = bot->GetExactDist(a.Nx, a.Ny, a.Nz);
-        // Item 1285: a held `use` approach is checked again every BOT_DUNGEON_NAV_APPROACH_PROBE_MS and released when the
+        // A held `use` approach is checked again every BOT_DUNGEON_NAV_APPROACH_PROBE_MS and released when the
         // link stopped being the way: the bot's own path now reaches the target (or stops within
         // BOT_DUNGEON_NAV_APPROACH_SHORT_YARDS of it), the far mouth is no nearer the target than the bot, or the bot's z
         // moved more than BOT_DUNGEON_NAV_APPROACH_RELEASE_Z_YD from where the approach began (a fall off the dream
@@ -3061,15 +3043,14 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     PathType const ownType = own.GetPathType();
     if (built && ownType == PATHFIND_NORMAL)
         return false;
-    // Item 1219: a corridor cut at the polygon cap is only the first stretch of a long walk, so it does not say the
+    // A corridor cut at the polygon cap is only the first stretch of a long walk, so it does not say the
     // walk is short - but a `use` link (an object the party uses to travel, the Den's snow Ethereal Pyre back to the
-    // hub) may still be the way: the long walk around it is what the followers took instead (run 4, the long way back
-    // through the tunnel and the dream). Such a walk is measured by the bot's straight-line gap to the target and only
+    // hub) may still be the way: the long walk around it is what the followers took instead. Such a walk is measured by the bot's straight-line gap to the target and only
     // `use` links are considered; the far-side check below still has to put the far mouth nearer the target.
     bool const capped = (ownType & PATHFIND_INCOMPLETE) && own.GetPolyLength() >= MAX_PATH_LENGTH;
     float ownGap = (capped || !built || (ownType & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY)))
         ? bot->GetExactDist(tx, ty, tz) : gap(own.GetActualEndPosition(), tx, ty, tz);
-    // Item 1221: a walk that never leaves the bot's own polygon (the Den's entrance landing: the target is on another
+    // A walk that never leaves the bot's own polygon (the Den's entrance landing: the target is on another
     // island, the path is the one polygon) ends at the target in GetActualEndPosition; the bot's own gap to the target is
     // what the walk left.
     if ((ownType & PATHFIND_INCOMPLETE) && own.GetPolyLength() <= 1)
@@ -3081,7 +3062,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
 
     NavLink const* best = nullptr;
     bool bestLong = false;
-    std::string useRefusal;   // item 1285: why the last `use` link considered was refused (the `stalled` ask's row)
+    std::string useRefusal;   // Why the last `use` link considered was refused (the `stalled` ask's row)
     float bestFarGap = 0.0f, bestWalk = 0.0f;
     float nX = 0.0f, nY = 0.0f, nZ = 0.0f, fX = 0.0f, fY = 0.0f, fZ = 0.0f;
     uint32 considered = 0;
@@ -3092,7 +3073,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         // In the mouth the crossing decides; past the reach, the mouth serves another part of the map.
         if (toNear <= link.Radius || toNear > (link.UseType ? BOT_DUNGEON_NAV_USE_APPROACH_YARDS : BOT_DUNGEON_NAV_APPROACH_YARDS))
             return;
-        // Item 1219: past the polygon cap only a `use` link is a way (above), and only one whose far mouth itself
+        // Past the polygon cap only a `use` link is a way (above), and only one whose far mouth itself
         // stands nearer the target than the bot does: a long walk that passes a use mouth whose far side merely
         // paths somewhere toward the target does not take it.
         if (capped && (!link.UseType
@@ -3116,7 +3097,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         }
 
         // The walk to the near mouth: a NORMAL path on the bot's own part of the mesh, ending in the mouth.
-        // Item 1285: for a `use` link, a corridor cut at the polygon cap (a walk longer than MAX_PATH_LENGTH polygons: the
+        // For a `use` link, a corridor cut at the polygon cap (a walk longer than MAX_PATH_LENGTH polygons: the
         // Den's dream wing to the snow pyre) is the first stretch of the long walk to the mouth when the wider corridor
         // search reaches the mouth's polygon from the bot; the walk is then BotSteer's far leg (`capped_path`), leg after leg.
         PathGenerator toMouth(bot);
@@ -3186,7 +3167,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.Use = best->UseType != 0;
     approach.UntilMs = now + (bestLong ? BOT_DUNGEON_NAV_USE_LONG_APPROACH_MS
         : best->UseType ? BOT_DUNGEON_NAV_USE_APPROACH_MS : BOT_DUNGEON_NAV_APPROACH_MS);
-    // Item 1234: every member walks to a point of its own inside the mouth, not the mouth coordinate (the Den's pyre
+    // Every member walks to a point of its own inside the mouth, not the mouth coordinate (the Den's pyre
     // mouths: 244 of 316 out-of-combat stacks under 0.1 yd were members who all walked to one mouth point). A random
     // bearing and offset within half the radius (at most BOT_DUNGEON_NAV_APPROACH_SPREAD_YD), on the navmesh along a
     // straight walk from the mouth, away from the other members and their spots; the mouth itself when none passes.
@@ -3238,7 +3219,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
 
     // Config-gated (`Bot.Travel.NavLink.Enabled`): the key's off arm is the
     // control, every probe is skipped and the march behaves exactly as it did
-    // before item 367.
+    // without nav links.
     if (!sConfigMgr->GetBoolDefault("Bot.Travel.NavLink.Enabled", true))
         return false;
 
@@ -3298,7 +3279,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     if (!chosen)
         return false;
 
-    // Item 1285: a member does not use a `use` link while its run's tank stands in that link's near mouth: the tank's
+    // A member does not use a `use` link while its run's tank stands in that link's near mouth: the tank's
     // use_link hold decides the hop and the members follow it across (FollowUseLink). A member that reached the mouth
     // while the tank held there took the snow Ethereal Pyre toward the guide's next point (the stall probe), then the
     // hub pyre back toward the tank, and fought in the dream alone (staged round 2, instance 2).
@@ -3354,7 +3335,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         float const endDist = std::sqrt(ex * ex + ey * ey + ez * ez);
         commit = endDist >= startDist - 1.0f;
 
-        // Item 1160: a bot in a mouth whose navmesh walk to the far mouth stops short of it stands where the mesh does
+        // A bot in a mouth whose navmesh walk to the far mouth stops short of it stands where the mesh does
         // not cross (Shadowfang Keep's loft ramp: the default navmesh splits the ramp, and the walk from the loft mouth to
         // the hallway mouth is INCOMPLETE). Its INCOMPLETE path toward the target can still end nearer the target (a
         // corridor elsewhere, cut about 10 yd on), which the rule above reads as progress, so the link was never taken.
@@ -3383,10 +3364,10 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     if (!commit)
         return false;
 
-    // Item 1219: the run's anchor does not start a `use` link's hop (the Den's hub and snow Ethereal Pyres) ahead of
+    // The run's anchor does not start a `use` link's hop (the Den's hub and snow Ethereal Pyres) ahead of
     // its party: in the near mouth it stands until every living bot member passes the walk's question (within
     // `Bot.Dungeon.PartyGatherRadius`, none mid-hop), with the gather hold's bound and rows (hold = use_link). A party
-    // left behind in a fight's last seconds crossed after it or not at all (run 4: the anchor alone at the hub). The
+    // left behind in a fight's last seconds crossed after it or not at all. The
     // probe cadence is not spent while it holds, so the hop goes the tick the party has closed up.
     if (chosen->UseType)
     {
@@ -3401,14 +3382,14 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         }
     }
 
-    // Item 1160: a `walk` link is a walk (a ramp, stairs): from where the bot stands in the mouth to the near mouth on
+    // A `walk` link is a walk (a ramp, stairs): from where the bot stands in the mouth to the near mouth on
     // its own floor, then along the link to the far mouth, judged by the client's ground rules like any walked leg. The
     // jump line straight from the bot to the far mouth ran into the loft floor before the ramp's lip (a bot 3 yd behind
     // the near mouth on the level loft: the line's knee height falls below the floor within 1.5 yd, knee_hit).
     bool const walkLink = chosen->Kind == "walk";
     bool const viaMouth = chosen->UseType == 0 && walkLink && std::hypot(bx - nearX, by - nearY) > 0.5f;
 
-    // Item 914: the hop is a deliberate jump/drop along a straight spline: its line must clear geometry at knee
+    // The hop is a deliberate jump/drop along a straight spline: its line must clear geometry at knee
     // and head height (BotWalkValidator, Jump). A refused link is not launched; its cooldown still applies.
     {
         BotWalkValidator::Mode const walkMode = BotWalkValidator::CurrentMode();
@@ -3440,7 +3421,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
 
     cooldowns[chosen->Id] = now + cooldownMs;
 
-    // Item 1234: the run's tank using a use link: its followers on the near side walk into that mouth (FollowUseLink).
+    // The run's tank using a use link: its followers on the near side walk into that mouth (FollowUseLink).
     if (chosen->UseType)
     {
         std::map<ObjectGuid, ObjectGuid>::const_iterator const key = _botRun.find(bot->GetGUID());
@@ -3475,7 +3456,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     hop.Nz = nearZ;
     _navHops[bot->GetGUID()] = hop;
 
-    // Item 1160: a near-mouth approach that led here ends with the hop.
+    // A near-mouth approach that led here ends with the hop.
     if (auto const held = _navApproach.find(bot->GetGUID()); held != _navApproach.end())
     {
         BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", held->second.LinkId)
@@ -3496,14 +3477,14 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
         ev.Emit();
     }
 
-    // Item 1221: a `use` link is crossed by using the object (UpdateCross drives it): no spline.
+    // A `use` link is crossed by using the object (UpdateCross drives it): no spline.
     if (chosen->UseType)
         return true;
 
     // The straight no-pathfind spline: `generatePath = false` is exactly the
     // fallback `PointMovementGenerator` takes on its own when a path is NOPATH,
     // sent deliberately here.
-    // Item 1160: the hop ends before a closed door it would cross; a walk hop's first leg ends at the near mouth.
+    // The hop ends before a closed door it would cross; a walk hop's first leg ends at the near mouth.
     float hx = viaMouth ? nearX : farX, hy = viaMouth ? nearY : farY, hz = viaMouth ? nearZ : farZ;
     if (BotDoorRows::CutBotPoint(bot, hx, hy, hz, "dungeon_nav_link") != 2)
         bot->GetMotionMaster()->MovePoint(0, hx, hy, hz, false);
@@ -3518,7 +3499,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
         return false;
 
     NavHop& hop = it->second;
-    // Item 837: the hop's end, one Travel.navlink.cross row.
+    // The hop's end, one Travel.navlink.cross row.
     auto crossRow = [&](char const* result)
     {
         BotEvent ev("Travel", "navlink", "cross");
@@ -3536,8 +3517,8 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     };
 
     // A hop yields to a mechanic. A ground/front-arc hazard owns the bot's
-    // movement (item 139) and its escape spline must not be overwritten by the
-    // hop's re-emit; a wipe owns it too (item 218), and a hop that returned true
+    // movement and its escape spline must not be overwritten by the
+    // hop's re-emit; a wipe owns it too, and a hop that returned true
     // here would make `UpdateWipe` unreachable for this bot for up to the 12 s
     // deadline. Either way the hop is *dropped* (one line) and the tick handed
     // back - the per-link cooldown still keeps the crossing from re-committing at
@@ -3554,7 +3535,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     float const dz = bot->GetPositionZ() - hop.Tz;
     float const distance = std::sqrt(dx * dx + dy * dy + dz * dz);
 
-    // Item 1221: a `use` hop. The bot walks to the object, uses it through the core's own handlers and then only waits:
+    // A `use` hop. The bot walks to the object, uses it through the core's own handlers and then only waits:
     // no spline, nothing that fights the server's teleport. Crossed = at the far mouth; timed_out = the deadline.
     if (hop.UseType)
     {
@@ -3630,7 +3611,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     bool const pointsToHop = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
     bool const finalized = bot->movespline && bot->movespline->Finalized();
 
-    // Item 1160: a walk hop's first leg ends at the near mouth (within half a yard, or once the bot stands no further
+    // A walk hop's first leg ends at the near mouth (within half a yard, or once the bot stands no further
     // from the far mouth than the near mouth does); the next emit walks the link itself.
     bool legSwitched = false;
     if (hop.ViaMouth)
@@ -3658,7 +3639,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
 bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-    // Roadmap item 367, Phase 2b. A chase whose pathfinder returns NOPATH does
+    // A chase whose pathfinder returns NOPATH does
     // not fall back to a straight line the way a point move does - the chase
     // movement generator stops the owner where it stands - so an in-combat
     // close-in across a geometric split freezes the bot *before* any march emit
@@ -3719,11 +3700,11 @@ bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool mov
     else if (BotGuideStep const* const step = CurrentGuideStep(run);
              step && step->HasWorldCoordinate && step->InstanceMap == run.MapId)
     {
-        // Item 1162: the row the guide walk heads for (the step's next `path` waypoint, else its point) on its floor.
+        // The row the guide walk heads for (the step's next `path` waypoint, else its point) on its floor.
         BotGuideStep const& walkTarget = GuideWalkTarget(run, *step);
         tx = walkTarget.WorldX;
         ty = walkTarget.WorldY;
-        // Item 1105: the floor the guide walk goes to (GuideStepZ).
+        // The floor the guide walk goes to (GuideStepZ).
         GuideStepZ(bot, run, walkTarget, tz);
     }
     else
@@ -3749,7 +3730,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         return false;
     }
 
-    // Roadmap item 218, R6: the pull does not restart the wipe. While the party is
+    // The pull does not restart the wipe. While the party is
     // regrouping, the run opens no new pack, does not re-open the one it lost, and
     // does not let the close-in watchdog tear the pulled pack's book down (that
     // would lose the pull it has already paid for). `WipeRegroup` owns the
@@ -3759,7 +3740,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // run *ends* when the bound is spent.
     if (run.Wipe)
     {
-        // Roadmap item 1082: the wipe's duration is not time the party spent not
+        // The wipe's duration is not time the party spent not
         // fighting the pack; the close-in clock restarts its tick stamp on return.
         run.PackLastTickMs = 0;
         return false;
@@ -3768,7 +3749,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     float const pullRangeYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
     uint32 const pullRange = uint32(pullRangeYards);
 
-    // Item 1179: the tank's trail out of combat, the hold spot's candidates behind the next pull point.
+    // The tank's trail out of combat, the hold spot's candidates behind the next pull point.
     if (!bot->IsInCombat() && bot->GetMapId() == run.MapId)
     {
         std::array<float, 3> const here{ bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() };
@@ -3782,7 +3763,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
     if (!run.Pack.empty())
     {
-        // Roadmap item 1026: a pack being fought or looted is not a stuck walk.
+        // A pack being fought or looted is not a stuck walk.
         // The guide's give-up watchdog (`Bot.Dungeon.GuideWalkTimeoutSeconds`)
         // measures the walk's progress, and a guided walk now stops to clear
         // what stands on its way - the time those pulls take must not read as a
@@ -3800,7 +3781,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         if (!anyAlive)
             return false;
 
-        // Item 1160: every member left standing is one the puller dropped as unreachable and never engaged
+        // Every member left standing is one the puller dropped as unreachable and never engaged
         // (`BotAI::DropUnreachableUnengaged`): the pack is given up on now, not after the close-in timeout.
         if (std::all_of(run.PackAlive.begin(), run.PackAlive.end(), [bot](std::pair<ObjectGuid const, bool> const& entry)
             { return !entry.second || BotAI::HoldsUnreachable(bot, entry.first); }))
@@ -3848,7 +3829,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // the puller picks the next one.
         uint32 const timeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PullTimeoutSeconds", BOT_DUNGEON_PULL_TIMEOUT_SECONDS))) * 1000u;
 
-        // Item 1078: the fight the party is in is not the pack it committed to.
+        // The fight the party is in is not the pack it committed to.
         // Creatures are fighting the party (at `Bot.Dungeon.PullMaxEngaged`) and
         // none of them is a member of the pack: the puller's walk to the pack met
         // another group, or a patrol walked in. The pack is let go, so the next
@@ -3883,7 +3864,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             }
         }
 
-        // Roadmap item 1082: one clock, measuring "the party has not fought this
+        // One clock, measuring "the party has not fought this
         // pack". Melee range was the wrong test: a tank that stepped back, dodged a
         // hazard or switched target in a fight past the timeout lost the pack it
         // was fighting, and the puller then picked it (or a neighbour) again. The
@@ -3949,7 +3930,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                     row.UInt("entry", nearest->GetEntry()).Str("name", nearest->GetName()).Real("distance", bot->GetDistance(nearest));
                 row.Emit();
 
-                // Roadmap item 1082: a walk-clear pack given up on is not picked
+                // A walk-clear pack given up on is not picked
                 // again for this guide step, once per creature.
                 if (run.PackWalkClear)
                     for (ObjectGuid const& guid : run.Pack)
@@ -3999,7 +3980,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         return false;
     }
 
-    // Roadmap item 869: before the run's first pull, the party waits (bounded)
+    // Before the run's first pull, the party waits (bounded)
     // for its placers to put down their Refreshment Table / Soulwell and for the
     // gathered members to take from them - the walk and the pull alike.
     if (!run.Pulls && ConjureHolds(bot, run, now, movementOverridden))
@@ -4014,14 +3995,14 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.PackLinked = 0;
     run.PackLinkedPuller = 0;
 
-    // Roadmap item 226: the density gate's own measurement, taken once per pull
+    // The density gate's own measurement, taken once per pull
     // decision. Both paths below (the guide's target and the proximity finder)
     // ask the same `PullDensity` about their own candidate, so the run has one
     // pass-over rule whatever picked the candidate.
     PullDensity const density = MeasurePullDensity(bot, run);
 
     // The run's throttled "held" row, shared by the proximity finder's hold and
-    // the guided walk's density hold (roadmap item 1026).
+    // the guided walk's density hold.
     auto const EmitPullHeld = [&](char const* why, char const* heldBy, float range)
     {
         if (run.NoPackLogMs && getMSTimeDiff(run.NoPackLogMs, now) < BOT_DUNGEON_HOLD_RELOG_MS)
@@ -4029,12 +4010,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
         run.NoPackLogMs = now;
 
-        // Roadmap item 226: "no fightable creature in range" is no longer the
+        // "no fightable creature in range" is no longer the
         // only way to hold. When the candidates were there and the *density
         // gate* refused them all, the line says so - otherwise a run that is
         // simply too hurt, or already fighting three things, would read as an
         // empty room.
-        // Item 833: the `passes over` refusals counted since the last pull row go on this one.
+        // The `passes over` refusals counted since the last pull row go on this one.
         RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held")
             .Str("why", why).Str("picker", heldBy).Real("range", range)
             .UInt("engaged", density.Engaged).Real("puller_hp_pct", density.HealthPct)
@@ -4044,7 +4025,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
     float const walkClearRange = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WalkClearRange", BOT_DUNGEON_WALK_CLEAR_RANGE));
 
-    // Item 1078: one pack at a time. While creatures are still fighting the
+    // One pack at a time. While creatures are still fighting the
     // party (at `Bot.Dungeon.PullMaxEngaged`) the run neither opens a new pack
     // nor walks on: the next pull is one of the creatures already fighting it
     // (the rest of the last pack, a group the walk met, a patrol that walked in),
@@ -4102,7 +4083,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         run.EngagedHoldGaveUp = false;
     }
 
-    // Roadmap item 49's guide slice: a guided run takes its next step - and then
+    // A guided run takes its next step - and then
     // its next target - from the compiled dungeon guide. The party walks to the
     // step's own point (the coordinate the compiler resolved onto this instance
     // map) and pulls the creature the step names; a step that names none, or one
@@ -4134,7 +4115,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 run.GuideProgressMs = now;
                 run.GuideBestDistance = 0.0f;
 
-                // Item 1162: the step's point height is resolved (and its Guide.step.point_z row written) when the run
+                // The step's point height is resolved (and its Guide.step.point_z row written) when the run
                 // enters the order, also for a step already done on entry (a boss the walk-clear pulled earlier).
                 if (step->HasWorldCoordinate && step->InstanceMap == run.MapId)
                 {
@@ -4143,7 +4124,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 }
             }
 
-            // Roadmap item 249: the orders of a compiled guide are its
+            // The orders of a compiled guide are its
             // instructions, and an instruction whose point is not in *this*
             // instance cannot be followed - the party would be walked across the
             // map to a coordinate that belongs to another one (or to a
@@ -4177,7 +4158,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             {
                 auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
                 doneRow.UInt("ms", run.GuideStepMs ? getMSTimeDiff(run.GuideStepMs, now) : 0);
-                // Item 1191: an order linked to an instance boss is done by that encounter reaching DONE.
+                // An order linked to an instance boss is done by that encounter reaching DONE.
                 if (doneEncounter)
                     doneRow.UInt("encounter", doneEncounter->ID).Str("encounter_name", doneEncounter->Name[LOCALE_enUS]).Str("by", "encounter");
                 doneRow.Emit();
@@ -4187,13 +4168,13 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 continue;
             }
 
-            // The bounded give-ups (roadmap item 201): a point the party cannot
+            // The bounded give-ups: a point the party cannot
             // get any closer to, and a row with no point at all (a target-only
             // `kill`), after `Bot.Dungeon.GuideWalkTimeoutSeconds` without
             // progress. Named, and the cursor moves on - a guide row may never
             // hold the run for ever.
             {
-                // Item 1191: a linked order's boss in progress is the party's progress.
+                // A linked order's boss in progress is the party's progress.
                 InstanceScript* linkedScript = nullptr;
                 uint32 linkedBoss = 0;
                 if (GuideLinkedEncounter(bot, run, *step, linkedScript, linkedBoss) && linkedScript->GetBossState(linkedBoss) == IN_PROGRESS)
@@ -4220,7 +4201,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 }
             }
 
-            // Roadmap item 261: the run asks its *party hold* before it walks. A
+            // The run asks its *party hold* before it walks. A
             // real player who cannot follow stops the march where it stands -
             // the walk is as much an advance as the pull is, and "not move
             // anymore until the player comes closer" is about exactly this -
@@ -4236,7 +4217,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                     return true;
             }
 
-            // Roadmap item 1026: a guided walk clears its way. While the step's
+            // A guided walk clears its way. While the step's
             // point is still ahead, what stands on the way - a fightable hostile
             // within `Bot.Dungeon.WalkClearRange` of the puller and in its line
             // of sight, i.e. what aggros on a party walking past it - heads the
@@ -4245,7 +4226,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // hold, the pull row, `OpenOn`). Candidates the density gate refused
             // all of hold the walk where it stands instead of marching the party
             // on into them; with nothing on the way the walk goes on as before.
-            // Item 1221: a dungeon gate (`bot_dungeon_gate`) holds the step that kills its boss: the walk and the walk
+            // A dungeon gate (`bot_dungeon_gate`) holds the step that kills its boss: the walk and the walk
             // clear aim at the gate's next spawn, and the member nearest it uses it.
             GateTarget gate;
             bool const gateActive = GateEval(bot, run, *step, now, gate);
@@ -4274,7 +4255,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 // walk's progress clock is kept, as it is for a pack in hand. A
                 // crowded cluster (`max_nearby`) stays crowded, so it is not
                 // counted and the walk goes on as it did before the walk clear.
-                // Item 1078: once the engaged hold's bound is spent (creatures
+                // Once the engaged hold's bound is spent (creatures
                 // fighting the party that nobody can reach), the walk goes on.
                 if (refusedOnTheWay && !run.EngagedHoldGaveUp)
                 {
@@ -4305,13 +4286,13 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             picker = "proximity";
     }
 
-    // Roadmap item 49's route fallback (F1): with no compiled guide order left -
+    // Route fallback: with no compiled guide order left -
     // the guide is exhausted, or the map has none - and no fightable creature
     // within `Bot.Dungeon.PullRange`, the run advances along the instance route
     // instead of holding where it stands. Once a hostile comes within the pull
     // range, the proximity picker above takes over again. The key's off arm
-    // (Bot.Dungeon.Route.Enabled = 0) skips this entirely and reproduces the old
-    // hold exactly. A `nopath` commit inside `PickNextPack` above owns the tick:
+    // (Bot.Dungeon.Route.Enabled = 0) skips this entirely and keeps the plain
+    // hold. A `nopath` commit inside `PickNextPack` above owns the tick:
     // with `IsCrossing(bot)` true the fallback is skipped so it cannot emit its
     // own `MovePoint` over the hop's just-installed spline.
     bool leftRun = false;
@@ -4325,13 +4306,13 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         return false;
     }
 
-    // The run's *party hold*, in one place (roadmap items 227 and 261): the pull
+    // The run's *party hold*, in one place: the pull
     // waits for the party. A person in it is waited for on her own terms - closer
     // (she has to be able to follow), called back in party chat, and waited out
-    // for minutes before the run gives up - and a bot straggler on the item-227
+    // for minutes before the run gives up - and a bot straggler on the gather
     // terms it has always had: 30 yd and 45 s, after which the pull opens without
     // it and the assist re-acquires whoever catches up. Both live in
-    // `PartyHoldHolds`, asked here exactly where the old gather check sat.
+    // `PartyHoldHolds`, asked here at the gather check's place.
     switch (PartyHoldHolds(bot, run, now, /*beforeWalk=*/false, movementOverridden,
         /*engaged=*/std::string_view(picker) == "engaged"))
     {
@@ -4346,7 +4327,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.WaitLogMs = 0;
     run.NoPackLogMs = 0;
 
-    // Item 1232: a patrol or wanderer whose path or wander area reaches the planned fight is pulled alone first when it
+    // A patrol or wanderer whose path or wander area reaches the planned fight is pulled alone first when it
     // stands clear of everything else, or the pull waits for it to walk away. A fight already under way is not held.
     if (std::string_view(picker) != "engaged")
     {
@@ -4365,7 +4346,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.PatrolWaitDone.clear();
     run.PatrolInPack.clear();
 
-    // Item 1182: the pack the pull commits to holds only the creatures the puller can reach - the head's own reach
+    // The pack the pull commits to holds only the creatures the puller can reach - the head's own reach
     // test, once per commit, on every other member (the creatures already fighting the party are kept: they are in
     // the fight whatever the pull does). The re-open (`NearestAlivePackMember`) never opens on one left out.
     DropUnreachableMembers(bot, run, target, pack, density.EngagedGuids);
@@ -4390,7 +4371,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     if (std::string_view(picker) == "guide")
         run.PackLinked = run.PackLinkedPuller = uint32(run.Pack.size());
 
-    // Item 1179: the gather state at the moment the pull opens, and the committed pack by spawn id.
+    // The gather state at the moment the pull opens, and the committed pack by spawn id.
     float gatherWorstYd = 0.0f;
     std::string gatherWorstName;
     bool gatherAllSight = true;
@@ -4444,7 +4425,7 @@ bool BotDungeonMgr::WipeReformed(Player* bot, Run const& run) const
         if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
             continue;
 
-        // Item 1105: at the entrance = within the radius and on its floor (the entrance is where a member stood).
+        // At the entrance = within the radius and on its floor (the entrance is where a member stood).
         if (!BotTravelMgr::InReach(member, run.EntranceX, run.EntranceY, run.EntranceZ, radius))
             return false;
     }
@@ -4608,7 +4589,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
             "the run stood down on its wipe policy: {} of {} member(s) are dead on map {} and {} - the run ends instead of regrouping again",
             run.DeadOnMap, run.MembersOnMap, run.MapId, how);
 
-        // Item 833: every member's tick reaches this until the queued leave drains; the stand-down is written once.
+        // Every member's tick reaches this until the queued leave drains; the stand-down is written once.
         if (!run.EndWritten)
         {
             run.EndedBy = "wipe_policy";
@@ -4622,8 +4603,8 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         return true;
     }
 
-    // A downed member's tick owns the policy above and nothing below it (roadmap
-    // item 218's stuck party). The latch and R8's bound are exactly what must keep
+    // A downed member's tick owns the policy above and nothing below it (a wiped
+    // party's last member). The latch and the recovery bound are exactly what must keep
     // running when the whole party is down - a wiped party has no living tick
     // left - but the two *shapes* need what only a living member has: the assist
     // to stop feeding the fight, and the movement to walk back to the entrance.
@@ -4641,7 +4622,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     {
         if (run.WipeShape != 0 || !run.WipeLogMs || getMSTimeDiff(run.WipeLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
         {
-            // Item 833: a row on the shape's change only (the relog clock still paces the shape itself).
+            // A row on the shape's change only (the relog clock still paces the shape itself).
             if (run.WipeShape != 0)
                 RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "disengage").UInt("dead", run.DeadOnMap)
                     .UInt("members", members).Real("seconds", run.WipeSinceMs ? getMSTimeDiff(run.WipeSinceMs, now) / 1000.0 : 0.0)
@@ -4665,8 +4646,7 @@ void BotDungeonMgr::UpdateWipeDowned(Player* bot, Run& run, uint32 now)
     if (UpdateWipe(bot, run, now, /*movementOverridden=*/true))
         return;
 
-    // The ending phase is the other book that used to be reachable only from a
-    // living member. `UpdateEnding` holds while the run's last pack is still being
+    // The ending phase is the other book that a living member's tick would otherwise own. `UpdateEnding` holds while the run's last pack is still being
     // credited, so this is a no-op for a party that died mid-ending with the pack
     // still standing - but once that pack is paid (or the run ended without one)
     // every member must still be taken out, however they are.
@@ -4679,7 +4659,7 @@ void BotDungeonMgr::UpdateWipeDowned(Player* bot, Run& run, uint32 now)
 
 void BotDungeonMgr::FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now)
 {
-    // Item 1191: the final boss's death enters the ending phase in the same tick, before the guide loop runs again,
+    // The final boss's death enters the ending phase in the same tick, before the guide loop runs again,
     // so the order linked to that boss would never get its `done` row. The run's tank says it here.
     if (!run.Guided || !run.Guide || run.Tank != bot->GetGUID())
         return;
@@ -4722,7 +4702,7 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     float const dy = bot->GetPositionY() - run.EntranceY;
     float const distance = std::sqrt(dx * dx + dy * dy);
 
-    // Item 1105: back = within the radius and on the entrance's floor (BotTravelMgr::InReach).
+    // Back = within the radius and on the entrance's floor (BotTravelMgr::InReach).
     if (BotTravelMgr::InReach(bot, run.EntranceX, run.EntranceY, run.EntranceZ, radius))
     {
         // Back at the entrance: this member's walk (and R7's clock on it) is done.
@@ -4734,7 +4714,7 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     // the party is re-forming at and how far there is to go.
     if (run.WipeShape != 1 || !run.WipeLogMs || getMSTimeDiff(run.WipeLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
     {
-        // Item 833: a row on the shape's change only.
+        // A row on the shape's change only.
         if (run.WipeShape != 1)
             RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "regroup").UInt("dead", run.DeadOnMap)
                 .UInt("members", run.MembersOnMap).Real("distance", distance).Real("radius", radius)
@@ -4743,7 +4723,7 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
         run.WipeLogMs = now;
     }
 
-    // Roadmap item 218, R7: a member that cannot get to the entrance is relocated
+    // A member that cannot get to the entrance is relocated
     // there, on the reference's own two clocks - `kStrandStuckMs` for a path the
     // pathfinder refuses, `kStrandHardStuckMs` for a path it makes no progress
     // along. The wipe's own recovery bound stays the outer limit: past it the run
@@ -4780,7 +4760,7 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
             // A corpse is the only thing a teleport cannot move; an alive member can
             // walk, so this is the reference's own `near_teleport_to` used on the one
             // member that cannot.
-            // Item 1105: the entrance's own floor (where a member stood), not the terrain's top over it.
+            // The entrance's own floor (where a member stood), not the terrain's top over it.
             float const z = run.EntranceZ;
 
             RunRow("wipe", "recover", bot, run.Group, run.InstanceId, "framework").Str("result", "relocated")
@@ -4800,7 +4780,7 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     // one - a retreat re-issued every tick would restart its own path.
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
     {
-        // Item 1105: the entrance's own floor (where a member stood), not the terrain's top over it.
+        // The entrance's own floor (where a member stood), not the terrain's top over it.
         float const z = run.EntranceZ;
         BotSteer::MoveTo(bot, run.EntranceX, run.EntranceY, z, "dungeon_retreat");
     }
@@ -4865,11 +4845,9 @@ std::string BotDungeonMgr::PullDensity::Refusal(Player* bot, Creature const* can
     // The candidate that is *already* in the party's fight is not an addition:
     // the run is committed to it by the assist whatever the puller decides, so
     // the gate opens on it. The caps below pace *new* engagement, which is what
-    // a dungeon run has to avoid adding to a fight it is already in. (Measured:
-    // without this the first live window of this slice opened **0 pulls** -
-    // 16 425 pass-overs, every one of them "11 creature(s) are already fighting
-    // the party" - because the Stockade's entrance blob aggros the party on
-    // sight, so every candidate in range was an ongoing fight.)
+    // a dungeon run has to avoid adding to a fight it is already in. (Without this a
+    // dungeon whose entrance blob aggros the party on sight passes over every
+    // candidate as "already fighting the party".)
     if (EngagedGuids.count(candidate->GetGUID()) != 0)
         return std::string();
 
@@ -4890,7 +4868,7 @@ std::string BotDungeonMgr::PullDensity::Refusal(Player* bot, Creature const* can
     // the pull's own reach (`Bot.Dungeon.PackRadius` - the cluster the pull drags
     // in). The candidate is one of them (it cannot be engaged yet: the pull has
     // not opened), which is what makes the count comparable with the cluster
-    // sizes the old room skip measured.
+    // sizes of a room.
     struct AroundCheck
     {
         Player* Bot;
@@ -4928,7 +4906,7 @@ void BotDungeonMgr::LogPullRefusal(Player* bot, Creature const* creature, std::s
     if (!creature)
         return;
 
-    // Item 833: a refusal writes no row of its own (it fires per candidate per tick); it is counted per reason on the
+    // A refusal writes no row of its own (it fires per candidate per tick); it is counted per reason on the
     // bot's run and the counts go on the next `Group.pull.pull` row (`refused`).
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     std::map<ObjectGuid, ObjectGuid>::const_iterator botRun = _botRun.find(bot->GetGUID());
@@ -4994,14 +4972,14 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), candidates, check);
     Cell::VisitAllObjects(searchX, searchY, bot->GetMap(), searcher, range);
 
-    // Roadmap item 1026: on the walk, only what the puller can *see* is on the
+    // On the walk, only what the puller can *see* is on the
     // way - the creature that aggros on a party walking past it. A prisoner
     // behind its cell wall is not, and neither joins a pack nor heads one.
     if (onTheWay)
         candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
             [bot](Unit const* unit) { return !bot->IsWithinLOSInMap(unit); }), candidates.end());
 
-    // Item 1160: a creature the puller dropped as unreachable and never engaged is neither a head, a pack member nor
+    // A creature the puller dropped as unreachable and never engaged is neither a head, a pack member nor
     // the first on a path (a patrol on the way was picked and given up ten times in a second).
     candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
         [bot](Unit const* unit) { return BotAI::HoldsUnreachable(bot, unit->GetGUID()); }), candidates.end());
@@ -5074,12 +5052,12 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     // that (the floor above the entrance is a dozen yards away and twenty-three
     // up), so the core's own pathfinder is asked - the same `PathGenerator` a
     // movement generator walks - and a pack no path reaches is passed over like a
-    // pack the gate refuses. Item 1078: a path *reaches* the creature when it ends
+    // pack the gate refuses. A path *reaches* the creature when it ends
     // within melee range of it (plus `BOT_DUNGEON_PULL_REACH_YARDS`); a partial
     // path that stops short - a creature on a wall or a floor the mesh does not
     // join - is not one the puller can close on, and walking it only drags the
     // party through whatever lies under it.
-    // Item 1182: the path's end is judged where the walk ends (`PullPointReach`: a partial path's appended end at the
+    // The path's end is judged where the walk ends (`PullPointReach`: a partial path's appended end at the
     // creature's own height is not), and a creature that walks a waypoint path is reachable only when every node of
     // that path is (`PatrolReachable`).
     auto const reaches = [this, bot, &run](Creature* creature, Movement::PointsArray& points)
@@ -5087,12 +5065,12 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         return HeadReach(bot, creature, &points, [this, bot, &run](Creature* c) { return PatrolReachable(bot, run, c); });
     };
 
-    // Item 1078: the group the puller's path passes before it reaches the pack.
+    // The group the puller's path passes before it reaches the pack.
     // The puller walks the path with the party behind it, so a creature whose
     // aggro radius (`Creature::GetAttackDistance`, plus
     // `BOT_DUNGEON_PATH_AGGRO_MARGIN` for the party's spread) the path enters, in
-    // its line of sight, joins the fight on the way - the chain pull the
-    // Shadowfang Keep courtyard runs made of every far pick. The path is measured
+    // its line of sight, joins the fight on the way - the chain pull a far pick makes in the
+    // Shadowfang Keep courtyard. The path is measured
     // up to the point where it enters the head's own aggro radius: past it the
     // head is already coming. The first such creature along the path is returned.
     auto const firstOnPath = [&](Creature* head, std::vector<ObjectGuid> const& pack,
@@ -5172,7 +5150,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         return best;
     };
 
-    // Item 1179: a creature named by a later Kill step of the run's guide, whose aggro radius (plus margin) does not
+    // A creature named by a later Kill step of the run's guide, whose aggro radius (plus margin) does not
     // reach the puller. Asked of every candidate and of every creature the path substitutes for it (`firstOnPath`).
     auto const laterStepKill = [&](Creature* creature) -> bool
     {
@@ -5192,17 +5170,17 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
         if (!creature)
             continue;
 
-        // Item 1078: with the party's fight still on (`UpdatePuller`'s engaged
+        // With the party's fight still on (`UpdatePuller`'s engaged
         // pick) the next pull is one of the creatures already fighting it.
         if (engagedOnly && !density.EngagedGuids.count(creature->GetGUID()))
             continue;
 
-        // Roadmap item 1082: a walk-clear pack given up on this guide step is not
+        // A walk-clear pack given up on this guide step is not
         // a head again.
         if (onTheWay && run.PullSkip.count(creature->GetGUID()))
             continue;
 
-        // Item 1179: a later guide step's kill target (Baron Silverlaine, step 7 of Shadowfang Keep, 28-31 yd from
+        // A later guide step's kill target (Baron Silverlaine, step 7 of Shadowfang Keep, 28-31 yd from
         // the step-6 point) heads no walk-clear or proximity pull while its aggro radius does not reach the
         // puller: it is in sight, not on the way, and the guide takes the party to it in its own order (the
         // guide picker, `PickGuideTarget`). The engaged pick is a fight already on and is not filtered.
@@ -5214,7 +5192,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
 
         std::vector<ObjectGuid> pack = packOf(creature);
 
-        // The density gate (roadmap item 226): the one pass-over decision both
+        // The density gate: the one pass-over decision both
         // pull paths ask. It replaces the room skip above, because the room skip
         // was a property of the room that never became false - the party could
         // stand in front of a boss for ever and never open on it. What the gate
@@ -5239,7 +5217,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
 
         if (reach != PullReach::Yes)
         {
-            // Roadmap item 367: a pack the on-mesh pathfinder cannot reach *from
+            // A pack the on-mesh pathfinder cannot reach *from
             // a link mouth* is exactly what an authored traversal link is for.
             // The hop consumes the pick, and the march re-asks from the far mouth.
             if (TryNavLinkCross(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), "nopath"))
@@ -5249,7 +5227,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             continue;
         }
 
-        // Item 1078: a group the path passes is pulled first - it is the one the
+        // A group the path passes is pulled first - it is the one the
         // party meets first. Its own path is asked the same question, a bounded
         // number of times; a group on the way that the gate refuses, or that the
         // puller cannot reach, gives the whole candidate up for this tick (the
@@ -5561,7 +5539,7 @@ bool BotDungeonMgr::PatrolGate(Player* bot, Run& run, PullDensity const& density
         if (reach != PullReach::Yes)
             return PullReachKey(reach);
 
-        // Nor the tank's walk out to it (run 1: the walk to a patrol 45-66 yd off passed the planned pack).
+        // Nor the tank's walk out to it.
         for (size_t i = 1; i < points.size(); ++i)
         {
             G3D::Vector3 const& a = points[i - 1];
@@ -5717,7 +5695,7 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
         return;
 
     run.GuideResolved = true;
-    // Item 1162: the party's own copy of the guide - its leader's faction (the resolving member's when the leader is
+    // The party's own copy of the guide - its leader's faction (the resolving member's when the leader is
     // not online), with the guide's `Both` rows.
     Player const* factionOf = bot;
     if (Group const* group = bot->GetGroup())
@@ -5738,7 +5716,7 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
         return;
     }
 
-    // Item 1162: a row whose `|only if` the party fails is not this run's (`heroic_dung()` tips on a normal run, and the
+    // A row whose `|only if` the party fails is not this run's (`heroic_dung()` tips on a normal run, and the
     // reverse). Evaluated once, on the resolving member, so only a row whose every `only` atom is `heroic_dung` (the
     // difficulty, fixed for the run) is judged here; a row that also tests a quest, a scenario or the bot's area keeps
     // every row as before, since its answer at entry is not its answer later in the run (a `quest_active` kill row whose
@@ -5779,7 +5757,7 @@ BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
     // are never selected, whatever else they carry: acting on the `talk` row of
     // Gnomeregan's order 1 walked nowhere and pulled nothing, because it names a
     // friendly NPC and no point, while the order's own objective (200+ yd inside)
-    // has the coordinate the party has to reach (roadmap item 201).
+    // has the coordinate the party has to reach.
     BotGuideStep const* best = nullptr;
     int bestScore = -1;
     for (BotGuideStep const& step : run.Guide->Steps)
@@ -5806,7 +5784,7 @@ BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
 DungeonEncounterEntry const* BotDungeonMgr::GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,
     InstanceScript*& script, uint32& bossIndex) const
 {
-    // Item 1191: an order with no kill row naming an npc id and a kill row naming only a boss (Zygor's
+    // An order with no kill row naming an npc id and a kill row naming only a boss (Zygor's
     // `Defeat Tribunal of Ages`) is linked to the instance boss whose encounter name it matches.
     script = nullptr;
     if (!bot || !run.Guide || step.Action != BotGuideAction::Kill)
@@ -5867,7 +5845,7 @@ bool BotDungeonMgr::GuideStepDone(Player* bot, Run const& run, BotGuideStep cons
         uint32 bossIndex = 0;
         if (DungeonEncounterEntry const* linked = GuideLinkedEncounter(bot, run, step, script, bossIndex))
         {
-            // Item 1191: a linked order is done by its boss, and never by the arrival hold.
+            // A linked order is done by its boss, and never by the arrival hold.
             if (script->GetBossState(bossIndex) == DONE)
             {
                 encounter = linked;
@@ -5920,7 +5898,7 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     // each of their un-completable rows (the guide's own quest interactions), so
     // a skipped guide block is visible in the log instead of silent. The filter
     // above is what stops a `talk` row from being the next step merely because it
-    // names an NPC (roadmap item 201). The rows between the stored cursor and the
+    // names an NPC. The rows between the stored cursor and the
     // current order (a run's opening quest rows) are said here too; the current
     // order's own rows were said when the run entered it.
     for (BotGuideStep const& step : run.Guide->Steps)
@@ -6001,7 +5979,7 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
     float const packRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PackRadius", BOT_DUNGEON_PACK_RADIUS));
     uint32 const maxPack = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.MaxPackSize", BOT_DUNGEON_MAX_PACK)));
 
-    // Item 1078: the pool the linked pack is drawn from reaches past the pack
+    // The pool the linked pack is drawn from reaches past the pack
     // radius, so the assistance hop from the pack's edge is still in it.
     float const poolRadius = std::max(packRadius, BOT_DUNGEON_LINK_POOL_YARDS);
 
@@ -6072,7 +6050,7 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep con
         return nullptr;
 
     // Nearest to the puller first, so a party that has already killed one spawn of it takes the next one it can
-    // reach. Item 1201: each head is asked the reach test `PickNextPack` asks (`HeadReach`), a bounded number of
+    // reach. Each head is asked the reach test `PickNextPack` asks (`HeadReach`), a bounded number of
     // times (`Bot.Dungeon.PackProbes`); a head the puller cannot walk to is counted as `guide_<key>` and the next
     // spawn is tried, so a guide head behind a door or on a floor the mesh does not join is not opened on.
     std::sort(found.begin(), found.end(), [bot](Unit const* left, Unit const* right)
@@ -6092,7 +6070,7 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep con
         if (!CollectPackAround(bot, best, pack))
             continue;
 
-        // The one gate both pull paths ask (roadmap item 226): a guide target the
+        // The one gate both pull paths ask: a guide target the
         // density gate refuses is passed over and named exactly like a proximity
         // candidate, and the caller falls through to the proximity finder - so a
         // guide step still never stops the run dead.
@@ -6128,7 +6106,7 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep con
 bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z) const
 {
     uint32 const now = getMSTime();
-    // Item 1162: a step and its waypoints are asked about on the same tick (the walk's target, the `passed` check),
+    // A step and its waypoints are asked about on the same tick (the walk's target, the `passed` check),
     // so the cache holds one entry per row; it only ever holds the rows of the orders the run has walked.
     if (run.GuideZCache.size() > 256)
         run.GuideZCache.clear();
@@ -6140,7 +6118,7 @@ bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& 
         char const* rule = "none";
         // ResolveCoordinate reads the bot's own map: only a bot on the step's instance map resolves the step's floor.
         bool const onMap = bot->GetMapId() == step.InstanceMap;
-        // Item 1162: a step that names a creature spawned at its point (FindTargetSnap) is on that spawn's floor: of the
+        // A step that names a creature spawned at its point (FindTargetSnap) is on that spawn's floor: of the
         // floors at the point, the one within 3 yd of the spawn's height. ResolveCoordinate's UiMap rule comes first
         // otherwise and can pick another floor the client shows in the same UiMap (Lord Godfrey's kill row: the
         // walkable floor at z 150.3 under his spawn at 155.8).
@@ -6159,7 +6137,7 @@ bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& 
         if (!resolved)
             resolved = onMap && step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, rz, &rule)
                 && std::isfinite(rz);
-        // Item 1162: ResolveCoordinate's last rule (`ground`) is the terrain's top over (x, y) - in a dungeon the
+        // ResolveCoordinate's last rule (`ground`) is the terrain's top over (x, y) - in a dungeon the
         // ground under the building, not a floor of it. Such a step, and one that does not resolve, takes the floor
         // over the full height range nearest its named target's spawn (judged on that floor), else nearest the bot
         // (judged in 2D).
@@ -6180,8 +6158,8 @@ bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& 
         e.Z = rz;
         e.Rule = rule;
 
-        // Item 1162: one `Guide.step.point_z` row per row walked to, and again when its height moves: the step order,
-        // the point, the height and the rule that chose it, beside the terrain's top the walk used to aim at.
+        // One `Guide.step.point_z` row per row walked to, and again when its height moves: the step order,
+        // the point, the height and the rule that chose it, beside the terrain's top.
         if (onMap && (!e.Logged || std::fabs(e.LoggedZ - rz) > BOT_DUNGEON_GUIDE_Z_LOG_YD))
         {
             e.Logged = true;
@@ -6325,12 +6303,12 @@ bool BotDungeonMgr::GuideStepAhead(Player* bot, Run const& run, BotGuideStep con
     if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
         return false;
 
-    // Item 1162: a `path` waypoint still to walk is a walk ahead.
+    // A `path` waypoint still to walk is a walk ahead.
     BotGuideStep const& target = GuideWalkTarget(run, step);
     if (&target != &step)
         return true;
 
-    // Item 1105: arrived = within the radius and on the point's floor (BotTravelMgr::InReach), 2D when the step's
+    // Arrived = within the radius and on the point's floor (BotTravelMgr::InReach), 2D when the step's
     // floor does not resolve.
     float const arrive = std::max(step.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
     float z = 0.0f;
@@ -6597,7 +6575,7 @@ bool BotDungeonMgr::GateAct(Player* bot, Run& run, GateTarget const& gate, uint3
 bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now,
     bool movementOverridden)
 {
-    // Roadmap item 367: a hop in flight owns the tick - the walk must not emit a
+    // A hop in flight owns the tick - the walk must not emit a
     // point move over the hop's spline.
     if (IsCrossing(bot))
         return true;
@@ -6605,14 +6583,14 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
         return false;
 
-    // Item 1162: the step's `path` waypoints are walked first, in idx order (AdvanceGuidePath moves past the ones
+    // The step's `path` waypoints are walked first, in idx order (AdvanceGuidePath moves past the ones
     // reached or skipped); the walk below heads for the next one, else for the step's own point.
     uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
     AdvanceGuidePath(bot, run, step, now, walkTimeoutMs);
     BotGuideStep const& target = GuideWalkTarget(run, step);
     bool const toWaypoint = &target != &step;
 
-    // Item 1105: the step's floor (GuideStepZ) when it resolves on the instance map; arrived = within the radius and on
+    // The step's floor (GuideStepZ) when it resolves on the instance map; arrived = within the radius and on
     // that floor (BotTravelMgr::InReach), 2D otherwise. The walk below goes to that height too.
     float const arrive = std::max(step.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
     float destZ = 0.0f;
@@ -6630,8 +6608,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     // The walk's own progress clock: the give-up watchdog
     // (`Bot.Dungeon.GuideWalkTimeoutSeconds`) ends a point the party cannot get
     // any closer to - a wall, a floor no path crosses - while a party still
-    // closing on a far point is not stuck, however long its walk (roadmap item
-    // 201). Item 1105: its measures are the walk watchdog's (ReadWalkProgress: the
+    // closing on a far point is not stuck, however long its walk. Its measures are the walk watchdog's (ReadWalkProgress: the
     // 3D distance, the navmesh path left while the puller is off the point's
     // floor), never the flat 2D distance; GuideBestDistance 0 restarts them.
     BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, target.WorldX, target.WorldY, destZ, now, run.GuideGauge);
@@ -6659,7 +6636,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
             ? (step.Action == BotGuideAction::Click ? std::string("click target")
                                                     : std::string("objective"))
             : step.NpcName;
-        // Item 833: `Guide.step.open` once per step (the relog clock keeps pacing the walk's own bookkeeping).
+        // `Guide.step.open` once per step (the relog clock keeps pacing the walk's own bookkeeping).
         if (stepChanged)
             DungeonGuideRow("open", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
                 .Str("objective", name).UInt("step_map", run.MapId).Real("step_x", step.WorldX).Real("step_y", step.WorldY)
@@ -6670,7 +6647,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     if (movementOverridden)
         return true;
 
-    // Roadmap item 367: a guide point the on-mesh path cannot reach from a link
+    // A guide point the on-mesh path cannot reach from a link
     // mouth (the SFK courtyard stairs are exactly this) commits the authored
     // traversal hop instead of leaving the party lip-stuck on the step. The probe
     // only ever happens from inside a mouth, and only NOPATH/INCOMPLETE commits -
@@ -6678,7 +6655,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     if (TryNavLinkCross(bot, target.WorldX, target.WorldY, destZ, "guide"))
         return true;
 
-    // Item 1160: outside every mouth, a walk that stops short goes to the near mouth of a link whose far side ends
+    // Outside every mouth, a walk that stops short goes to the near mouth of a link whose far side ends
     // nearer the point (Shadowfang Keep's loft: the walk to Lord Walden stopped 10-12 yd short, 101 legs, 18 yd from
     // the loft ramp's mouth).
     if (TryNavLinkApproach(bot, target.WorldX, target.WorldY, destZ, "guide"))
@@ -6706,7 +6683,7 @@ bool BotDungeonMgr::RouteFallbackEnabled()
 
 void BotDungeonMgr::RouteRowDone(Player* bot, Run const& run, BotInstanceRoutePoint const& row, float radius, char const* how)
 {
-    // Item 1105: one row per route row the leader is done with - `consumed` (it already stood on it when the cursor
+    // One row per route row the leader is done with - `consumed` (it already stood on it when the cursor
     // reached it) or `arrived` (its walk ended there) - with the leader's gap to it: d2 within the radius, dz its height
     // over the row's floor (NULL world_z: has_z false, judged in 2D).
     BotTravelMgr::TargetMeasure const m = BotTravelMgr::Measure(bot, row.WorldX, row.WorldY, row.HasZ ? row.WorldZ : bot->GetPositionZ());
@@ -6718,16 +6695,16 @@ void BotDungeonMgr::RouteRowDone(Player* bot, Run const& run, BotInstanceRoutePo
 
 bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun)
 {
-    // Roadmap item 367: a hop in flight owns the tick - the route must not emit a
+    // A hop in flight owns the tick - the route must not emit a
     // point move over the hop's spline.
     if (IsCrossing(bot))
         return true;
 
-    // The next anchor (roadmap item 49, hybrid): the authored route's next
+    // The next anchor: the authored route's next
     // unconsumed row, else the map-wide nearest live attackable spawn.
     float anchorX = 0.0f;
     float anchorY = 0.0f;
-    // Item 1105: the floor the anchor lies on - a row's world_z, a spawn's own z; anchorHasZ false (a NULL world_z)
+    // The floor the anchor lies on - a row's world_z, a spawn's own z; anchorHasZ false (a NULL world_z)
     // judges the anchor in 2D and walks to the terrain's top, as before.
     float anchorZ = 0.0f;
     bool anchorHasZ = false;
@@ -6745,7 +6722,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
                 continue;
 
             float const rowArrive = std::max(row.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
-            // Item 1105: within the radius and on the row's floor (BotTravelMgr::InReach); 2D for a NULL world_z.
+            // Within the radius and on the row's floor (BotTravelMgr::InReach); 2D for a NULL world_z.
             if (BotTravelMgr::InReach(bot, row.WorldX, row.WorldY, row.WorldZ, rowArrive, row.HasZ))
             {
                 // Consumed: the party already stands on it.
@@ -6857,7 +6834,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
         run.RouteFloorMs = 0;
     }
 
-    // The walk's target height: the anchor's floor. Item 1162: a NULL world_z is the floor at the anchor nearest the
+    // The walk's target height: the anchor's floor. A NULL world_z is the floor at the anchor nearest the
     // leader over the full height range (BotGuideMgr::NearestFloorAt), never the terrain's top (the ground under a
     // building), else the leader's height; re-read every BOT_DUNGEON_GUIDE_Z_MS and when the anchor changes.
     float destZ = anchorZ;
@@ -6872,7 +6849,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
         destZ = run.RouteFloorZ;
     }
 
-    // Arrived (item 1105: within the radius and on the anchor's floor, BotTravelMgr::InReach): consume a table row, and
+    // Arrived (within the radius and on the anchor's floor, BotTravelMgr::InReach): consume a table row, and
     // let the next tick pick on.
     if (BotTravelMgr::InReach(bot, anchorX, anchorY, anchorZ, arrive, anchorHasZ))
     {
@@ -6892,8 +6869,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     }
 
     // The same progress clock `WalkToGuideStep` keeps: a point the party cannot
-    // get any closer to is given up on rather than walked at for ever. Item 1105:
-    // its measures are the walk watchdog's (BotTravelMgr::ReadWalkProgress: the 3D
+    // get any closer to is given up on rather than walked at for ever. Its measures are the walk watchdog's (BotTravelMgr::ReadWalkProgress: the 3D
     // distance, the navmesh path left while the leader is off the anchor's floor),
     // never the flat 2D distance; a tick ROUTED_WALK_GAP_MS after the previous one
     // (a fight, another layer's walk) restarts them from where the leader stands.
@@ -6945,7 +6921,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     if (!run.RouteMoveLogMs || getMSTimeDiff(run.RouteMoveLogMs, now) >= BOT_DUNGEON_GUIDE_WALK_RELOG_MS)
     {
         run.RouteMoveLogMs = now;
-        // Item 833: a row when the anchor changes, not on every relog.
+        // A row when the anchor changes, not on every relog.
         std::string const anchorKey = Trinity::StringFormat("{}|{}", label, source);
         if (run.DriveAnchorLogged != anchorKey)
         {
@@ -6967,7 +6943,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     // so testing only the motion *type* makes the walk never leave the landing
     // point (the party steps aside for ever instead of advancing).
 
-    // Roadmap item 367: before walking the anchor, a bot standing in a link mouth
+    // Before walking the anchor, a bot standing in a link mouth
     // whose on-mesh path to it is NOPATH/INCOMPLETE commits the authored hop. The
     // far mouth is the route anchor beyond the split (the SFK stairs), so the
     // route then continues on the far side.
@@ -7111,7 +7087,7 @@ Creature* BotDungeonMgr::NearestAlivePackMember(Player* bot, Run& run) const
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
         if (!IsFightableHostile(bot, creature))
             continue;
-        // Item 1160: a member the puller dropped as unreachable and never engaged is not re-opened on.
+        // A member the puller dropped as unreachable and never engaged is not re-opened on.
         if (BotAI::HoldsUnreachable(bot, guid))
             continue;
 
@@ -7155,7 +7131,7 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
 
         ++outMembers;
 
-        // Item 1219: the walk's question - a living bot member that stands somewhere. A member on the floor, a real
+        // The walk's question - a living bot member that stands somewhere. A member on the floor, a real
         // player (the human leash's subject) and a member whose navigation-link hop is in flight are not measured.
         if (walk)
         {
@@ -7170,10 +7146,8 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
         }
 
         // A member on the floor is *waited for*: the party does not open the next pack while one of
-        // its own is recovering from corpse recovery. That is what the 2026-09-29 Stockade runs
-        // turned into death loops without - the puller pulled into a collapsing party, the corpse
-        // came back inside the same pack 4 s later and died again (43 deaths in one 14-minute run,
-        // its kill count frozen throughout). The wait is bounded by the recovery itself
+        // its own is recovering from corpse recovery. Without the wait the puller pulls into
+        // a collapsing party and the corpse comes back inside the same pack and dies again. The wait is bounded by the recovery itself
         // (`BOT_DUNGEON_RECOVERY_HOLD_MS`): a corpse that is not coming back (recovery off, or a
         // member that cannot be revived) must not hold the run for good.
         if (!member->IsAlive())
@@ -7184,8 +7158,8 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
             {
                 outRecovering = true;
                 outWorstName = member->GetName();
-                // The distance goes with the name whoever is waited for: item
-                // 227's give-up line has to name the straggler *and* say how far
+                // The distance goes with the name whoever is waited for: the
+                // gather hold's give-up line has to name the straggler *and* say how far
                 // back it is, and a corpse waiting to be raised is a straggler
                 // too.
                 outWorstDistance = std::max(outWorstDistance, bot->GetDistance(member));
@@ -7194,7 +7168,7 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
         }
 
         float const distance = bot->GetDistance(member);
-        // Item 1179: inside the radius is not enough - a member behind a wall or round a corner cannot heal or
+        // Inside the radius is not enough - a member behind a wall or round a corner cannot heal or
         // help the tank the moment it opens. A dead member past its recovery hold is not waited for at all.
         // The walk and the pull ask one sight question: a member inside the radius counts as gathered only when its
         // eyes and the puller's meet (`BotSteer::UnitsEyesMeet`: two-way, eye height, M2s ignored - the follower's own
@@ -7284,14 +7258,14 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
 
     std::vector<Unit*> found;
     Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
-    // `GetAttackDistance` is clamped by the core at 45 yd. Item 1232: the hold spot and the patrol gate look for a
+    // `GetAttackDistance` is clamped by the core at 45 yd. The hold spot and the patrol gate look for a
     // patrol or wanderer further out (its path or wander area, not where it stands now, is what reaches the point);
     // a member's move only counts the roamers near enough to walk in while it stands there.
     float const stillSearch = 45.0f + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
     Cell::VisitAllObjects(x, y, bot->GetMap(), searcher,
         roamFar ? std::max(stillSearch, BOT_DUNGEON_ROAM_SEARCH_YARDS + extraYd + roamExtraYd) : stillSearch);
 
-    // Item 1249: the patrol horizon is the expected rest of the fight, counted once per call.
+    // The patrol horizon is the expected rest of the fight, counted once per call.
     uint32 livingPack = 0;
     if (!roamFar)
         for (ObjectGuid const& guid : run.Pack)
@@ -7391,8 +7365,8 @@ void BotDungeonMgr::PickHoldSpot(Player* bot, Run& run, Creature* head)
         ++tried;
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        // Item 1232: a patrol's path or a wanderer's area counts with the party's spread round the spot - the members
-        // stand off the tank's point, and a patrol walking past aggroes on them (run 1's engaged-pull adds).
+        // A patrol's path or a wanderer's area counts with the party's spread round the spot - the members
+        // stand off the tank's point, and a patrol walking past aggroes on them.
         bool const clear = ClearOfUnengaged(bot, run, candidates[i][0], candidates[i][1], candidates[i][2], nearest, margin,
             0.0f, /*roamFar=*/true, BOT_DUNGEON_PARTY_SPREAD_YD);
         if (clear)
@@ -7448,7 +7422,7 @@ bool BotDungeonMgr::TankMoveAllowed(Player* tank, float x, float y, float z, cha
 
 namespace
 {
-    /// Item 1179: the member's role on the refusal rows: tank, healer, melee or ranged.
+    /// The member's role on the refusal rows: tank, healer, melee or ranged.
     char const* MemberRole(Player* bot)
     {
         if (sBotLfgMgr->IsPartyTank(bot))
@@ -7639,7 +7613,7 @@ bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
         return player && player->GetGroup() == group;
     };
 
-    // Item 1264: the direct tests, shared by the target and (one level) its summoner.
+    // The direct tests, shared by the target and (one level) its summoner.
     auto const direct = [&](Unit const* unit)
     {
         if (partyUnit(unit->GetVictim()))
@@ -7688,7 +7662,7 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
     if (!spell)
         return 0.0f;
     float radius = 0.0f;
-    // Item 1233: a self aura that triggers an area spell on every tick (the Felguard's Felstorm 89751 -> 89753, a
+    // A self aura that triggers an area spell on every tick (the Felguard's Felstorm 89751 -> 89753, a
     // periodic trigger on the caster) reaches what its triggered spell reaches: one level of trigger is followed.
     auto const scan = [&](SpellInfo const* info, auto const& self, bool followTriggers) -> void
     {
@@ -7744,8 +7718,7 @@ void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo con
     if (!owner || !owner->GetSession() || !owner->GetSession()->IsBotSession() || owner->GetMap() != victim->GetMap())
         return;
     Creature* const creature = victim->ToCreature();
-    // A dead creature is no opener: a projectile or a splash that lands after the killing blow (run 1: all 8 rows of
-    // the first build were on a creature its party had killed 0-0.6 s before) puts nothing in combat.
+    // A dead creature is no opener: a projectile or a splash that lands after the killing blow puts nothing in combat.
     if (!creature->IsAlive() || creature->IsCritter() || creature->IsPet() || creature->IsControlledByPlayer())
         return;
     Group* const group = owner->GetGroup();
@@ -7791,7 +7764,7 @@ bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, floa
     if (entry == _runs.end() || entry->second.MapId != bot->GetMapId())
         return true;
     Run& run = entry->second;
-    // Item 1233: the tank's own area spell is tested too, on the same terms: the pull's committed pack (`run.Pack`,
+    // The tank's own area spell is tested too, on the same terms: the pull's committed pack (`run.Pack`,
     // set in `Pull` before the tank engages) and whatever already fights the party are allowed - its opening Thunder
     // Clap on the pack goes - and a creature beside them that neither is refuses.
     if (run.Tank.IsEmpty())
@@ -7948,7 +7921,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     float unsafeMargin = 0.0f;
     if (!inReach)
     {
-        // Item 1179: the party fights where the tank holds the target - the melee members stand round it - so the
+        // The party fights where the tank holds the target - the melee members stand round it - so the
         // point and that spread (`BOT_DUNGEON_PARTY_SPREAD_YD` more) must be out of every un-engaged aggro radius.
         safeTarget = ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), unsafeBy,
             unsafeMargin, BOT_DUNGEON_PARTY_SPREAD_YD);
@@ -7957,7 +7930,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
                 BOT_DUNGEON_PARTY_SPREAD_YD);
     }
 
-    // Item 1259: the fight opened with the tank away from its spot - it walked the opener in (no ranged pull) and
+    // The fight opened with the tank away from its spot - it walked the opener in (no ranged pull) and
     // the pack first turned on the party there, with the party walked in behind it. A walk back now turns the
     // tank's back on the pack for the whole wait while the members it does not hold kill whoever they hit
     // (Shadowfang Keep's horse pack: the spot 35 yd back and a ramp away in the courtyard, 8 s walking to the ramp,
@@ -7966,8 +7939,8 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
     // point is as clear of un-engaged aggro radii as a picked spot, the spot is given up for this pull, the tank
     // fights where the fight is, and the unsafe-target hold below still refuses a chase into an aggro radius. A
     // nearer spot keeps the return: the Shadowy Attendant pack under Baron Silverlaine opens 12-20 yd from its spot,
-    // and the walk back was meant to draw the casters out of the Baron's radius to the tank (run 2 party 09 wiped on the
-    // Attendants with the spot dropped at 15 yd and the tank held off the Baron, `kept_boss`); item 1283 below takes
+    // and the walk back was meant to draw the casters out of the Baron's radius to the tank (a spot dropped at 15 yd leaves the tank
+    // off the Baron while the Attendants kill the casters, `kept_boss`); the melee gate below takes
     // the tank to them through the melee gate once the spot's wait is over.
     if (run.HoldSpotSet && !run.Pack.empty() && opened && !run.HoldOpenedMs)
     {
@@ -7993,18 +7966,18 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
         }
     }
 
-    // Item 1283: a target held because the radius over its point is an encounter boss's is never released (item 1233),
+    // A target held because the radius over its point is an encounter boss's is never released,
     // and a caster pack never walks to the tank (Shadowfang Keep's Shadowy Attendants under Baron Silverlaine cast from
-    // their spawn: run 3 party 0B's tank stood 67 s on its spot 36 yd off with 0 threat on every Attendant, the
-    // healing threat put the casters on the healer, wipe). The test above is one point plus the party's spread; the
+    // their spawn: a tank held on a spot 36 yd off has no threat on the Attendants, the
+    // healing threat puts the casters on the healer). The test above is one point plus the party's spread; the
     // melee stand points round the target are tested the way a melee member's are (`BotAI::MeleeGateHolds`: the wanted
     // point, else the nearest allowed angle at melee reach, every chase spline's end, else a stand) - the three rogues
     // fought that pack at its spawn for 60 s without pulling the Baron. Past the spot's wait (the time any pack gets to
     // come to the spot) the tank's chase of such a target runs through that gate instead of the hold, and keeps it
     // while the target stays its target in this pull.
-    // Item 1292: a target whose melee points are all inside an un-engaged creature's aggro radius is pulled out of it by line
-    // of sight (`TankSightPull`) before the melee gate stands the party out for it (item 1292: party 06's tank stood 147 s
-    // off a Shadowy Attendant 10.5 yd from Baron Silverlaine while it shot the healer down, a party with no ranged damage).
+    // A target whose melee points are all inside an un-engaged creature's aggro radius is pulled out of it by line
+    // of sight (`TankSightPull`) before the melee gate stands the party out for it (a tank that stands off a Shadowy Attendant 10.5 yd from
+    // Baron Silverlaine while it shoots the healer down).
     {
         bool const sightOn = run.SightPhase && run.SightTarget == target->GetGUID();
         bool const bossGate = opened && !safeTarget && unsafeBy && gateChase
@@ -8076,9 +8049,8 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
                 run.HoldTargetBestYd = tankYd;
                 run.HoldTargetSinceMs = now ? now : 1;
             }
-            // Item 1233: the release never walks the tank into an encounter boss's aggro radius (run 1 party 03: released
-            // after 15 s on a Shadowy Attendant 17 yd from Baron Silverlaine, the chase pulled the Baron at 562 s, guide
-            // step 7 at 711 s). The hold is kept; the party fights the target where it stands.
+            // The release never walks the tank into an encounter boss's aggro radius (a release after 15 s on a Shadowy
+            // Attendant 17 yd from Baron Silverlaine would chase into the Baron). The hold is kept; the party fights the target where it stands.
             Creature* bossNear = nullptr;
             if (hold && getMSTimeDiff(run.HoldTargetSinceMs, now) >= BOT_DUNGEON_UNSAFE_HOLD_MS)
             {
@@ -8153,10 +8125,10 @@ bool BotDungeonMgr::TankHoldsSpotLocked(Player* tank, Run& run, Unit* target, bo
 
 namespace
 {
-    /// Item 1292: where \a caster, standing where it is and walking its own navmesh path toward a victim standing at
+    /// Where \a caster, standing where it is and walking its own navmesh path toward a victim standing at
     /// (x, y, z) with eye height \a eye, first has the victim in its spell's reach: within `BOT_DUNGEON_SIGHT_RANGE_YD` and
     /// in line of sight (the core's cast test from the caster's eye, M2s ignored, or the bots' two-way eye test,
-    /// `BotSteer::EyesMeetAt`, item 1134). The walk is sampled every `BOT_DUNGEON_SIGHT_STEP_YD`; \a stop is its own spot
+    /// `BotSteer::EyesMeetAt`). The walk is sampled every `BOT_DUNGEON_SIGHT_STEP_YD`; \a stop is its own spot
     /// when it already reaches the victim, the path's end when nothing on the way does. False: no path.
     bool CasterStop(Map* map, PhaseShift const& phase, Creature* caster, float x, float y, float z, float eye, G3D::Vector3& stop,
         float& walked)
@@ -8636,7 +8608,7 @@ void BotDungeonMgr::NoteAdds(Player* bot, Run& run, PullDensity const& live)
 BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run& run, uint32 now,
     bool beforeWalk, bool movementOverridden, bool engaged)
 {
-    // --- the party's real player, whenever the run has one (roadmap item 261) --
+    // --- the party's real player, whenever the run has one --
     //
     // A *real player* is her own subject, because she is a person and not a bot
     // with a route: she has to be close enough to *follow* (the user's own 15 yd),
@@ -8645,7 +8617,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     // question `PickNextPack` asks for its own search centre - a member of this
     // group, in the world, on this run's map - and the same predicate
     // `BotAI::ResolveFollowTarget` uses to find the person the party walks behind.
-    // A *bot* is never measured here: it is the item-227 rule at the bottom.
+    // A *bot* is never measured here: it is the rule at the bottom.
     float const leashYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.HumanLeashYards", BOT_DUNGEON_HUMAN_LEASH_YARDS));
 
     Player* human = nullptr;
@@ -8668,12 +8640,11 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
                 }
             }
 
-    // --- the entry settle (roadmap item 263) --------------------------------
+    // --- the entry settle --------------------------------
     //
-    // The run has just landed, and the one thing it may *not* do is walk: the
-    // live Stockade run whose party marched out of the landing pocket while its
-    // last members were still loading in bought itself a nineteen-creature fight
-    // at the door (item 256's run 1). So the phase holds the walk and the pull -
+    // The run has just landed, and the one thing it may *not* do is walk: a party
+    // that marches out of the landing pocket while its last members are still
+    // loading in pulls a large fight at the door. So the phase holds the walk and the pull -
     // and with them the tank's own engage - until every live member of the run is
     // on the map and awake. A member who is *attacked* still fights back: this
     // gates starting a fight, not defending in one, which is why the assist and
@@ -8738,7 +8709,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
         }
     }
 
-    // --- the human leash by distance (roadmap item 261) ---------------------
+    // --- the human leash by distance ---------------------
     if (human && humanYards > leashYards)
         return HoldHumanLeash(bot, run, now, human, humanYards,
             Trinity::StringFormat("'{}' is {:.0f} yd behind the puller, past Bot.Dungeon.HumanLeashYards = {:.0f}",
@@ -8761,7 +8732,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
 
     ResetHumanLeash(run);
 
-    // Item 1219: out of combat the walk waits for the party too - every living bot member within
+    // Out of combat the walk waits for the party too - every living bot member within
     // `Bot.Dungeon.PartyGatherRadius` of the anchor, a member mid-crossing a navigation link left out (its hop
     // lands it at the far mouth, where the anchor that crossed first stands held). The anchor in a fight (a
     // member escaping a hazard is the fight's, not the walk's) or mid-hop itself (a hold would cut the hop's
@@ -8769,7 +8740,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     if (beforeWalk && (bot->IsInCombat() || IsCrossing(bot)))
         return PartyHoldDecision::Advance;
 
-    // Item 1179: the engaged pick is a fight already on - the creatures are hitting the party - so the gather
+    // The engaged pick is a fight already on - the creatures are hitting the party - so the gather
     // hold does not keep the tank standing in it.
     if (engaged)
     {
@@ -8784,7 +8755,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
 BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run, Run::GatherClock& clock, uint32 now, bool beforeWalk,
     char const* holdName, bool movementOverridden)
 {
-    // Item 1237: a hold the run stopped asking (it walked on, fought, left the question) is over; the next ask is a new one.
+    // A hold the run stopped asking (it walked on, fought, left the question) is over; the next ask is a new one.
     if (clock.SinceMs && clock.AskedMs && getMSTimeDiff(clock.AskedMs, now) > BOT_DUNGEON_GATHER_HOLD_GAP_MS)
     {
         clock.SinceMs = 0;
@@ -8792,7 +8763,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     }
     clock.AskedMs = now ? now : 1;
 
-    // --- the item-227 gather hold: a *bot* straggler (or nobody at all) ------
+    // --- the gather hold: a *bot* straggler (or nobody at all) ------
     std::string worstName;
     float worstDistance = 0.0f;
     uint32 near = 0, members = 0;
@@ -8801,7 +8772,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     uint32 crossing = 0;
     Player* worst = nullptr;
 
-    // Item 1219: a walk hold already running releases at the tighter radius (BOT_DUNGEON_WALK_RELEASE_FRACTION).
+    // A walk hold already running releases at the tighter radius (BOT_DUNGEON_WALK_RELEASE_FRACTION).
     float const releaseRadius = beforeWalk && clock.SinceMs
         ? std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)) * BOT_DUNGEON_WALK_RELEASE_FRACTION
         : 0.0f;
@@ -8820,10 +8791,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
 
     float const gatherRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
 
-    // Roadmap item 227: the hold is *bounded*. It had no bound at all, and
-    // run 1 of item 211's measurement sat on it for ~30 minutes - 119
-    // re-statements of this one line, 0 pulls, 0 kills and 0 deaths over the
-    // last ten - while two members were frozen by the questing layer. The
+    // The hold is *bounded*: an unbounded hold stalls the run for good
+    // when a member is frozen by the questing layer. The
     // bound does not make the party gather: when it is spent the pull opens
     // *without* the straggler, and the follower assist re-acquires whoever
     // catches up (a member that closes on the puller is already walked to it
@@ -8843,7 +8812,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
 
     bool expired = gatherTimeoutMs && getMSTimeDiff(clock.SinceMs, now) >= gatherTimeoutMs;
 
-    // Item 1285: the `use` link hold waits past its bound for a member still walking to the anchor (a nav-link approach
+    // The `use` link hold waits past its bound for a member still walking to the anchor (a nav-link approach
     // to the mouth the anchor stands in, or ground gained recently), up to BOT_DUNGEON_USE_LINK_HOLD_MAX_MS.
     uint32 approaching = 0, gaining = 0;
     std::string walkerName;
@@ -8938,7 +8907,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
                 .UInt("timeout_s", gatherTimeoutMs / 1000);
             if (linkHold)
                 row.UInt("approaching", approaching).UInt("gaining", gaining).Real("held_s", getMSTimeDiff(clock.SinceMs, now) / 1000.0);
-            // Item 1219: what the straggler is doing while it is waited for - its movement generator, whether its
+            // What the straggler is doing while it is waited for - its movement generator, whether its
             // spline has ended (standing), its fight - so a hold that does not end says why from its own row.
             if (worst && worst->IsInWorld())
                 row.UInt("straggler_motion", uint32(worst->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE)))
@@ -9302,7 +9271,7 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
     if (run.Tank != bot->GetGUID())
         return;
 
-    // Item 1219: the anchor's own hop in flight puts it at the hop's position, not where it stands: the shape is
+    // The anchor's own hop in flight puts it at the hop's position, not where it stands: the shape is
     // read again when it lands.
     if (IsCrossing(bot))
         return;
@@ -9320,7 +9289,7 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
 
     float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
 
-    // Item 1219: a strung-out party changes shape when the anchor's fight starts or ends (2 = strung out in a fight,
+    // A strung-out party changes shape when the anchor's fight starts or ends (2 = strung out in a fight,
     // 0 = out of one), so an out-of-combat strung-out interval starts at a row of its own.
     bool const inCombat = bot->IsInCombat();
     int8 const state = gathered ? 1 : (inCombat ? 2 : 0);
@@ -9332,7 +9301,7 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
     run.Gathered = state;
     run.CohesionLogMs = now + BOT_DUNGEON_COHESION_RELOG_MS;
 
-    // Item 833: a row on the shape's change only (gathered <-> strung out); the relog clock is the text's.
+    // A row on the shape's change only (gathered <-> strung out); the relog clock is the text's.
     if (!transition)
         return;
     if (gathered)
@@ -9385,7 +9354,7 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
         ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE))
         : nullptr;
 
-    // Item 1179: once the pack is fighting, the tank holds the fight at its hold spot instead of chasing into the
+    // Once the pack is fighting, the tank holds the fight at its hold spot instead of chasing into the
     // room.
     if (TankHoldsSpot(bot, target))
         return;
@@ -9400,7 +9369,7 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
 void BotDungeonMgr::ClearNavState(ObjectGuid guid)
 {
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
-    // Roadmap item 367: one place owns the per-bot nav state, so every path a bot
+    // One place owns the per-bot nav state, so every path a bot
     // leaves its run by drops all of it. A hop left behind would keep
     // `IsCrossing()` true for good - `BotAI::UpdateInstanceParty` returns early on
     // it, so the bot would never follow again in any later instance, and
@@ -9485,8 +9454,7 @@ void BotDungeonMgr::EndRun(Run& run, std::string const& why, Player* by)
 
     WriteRunEnd(run, why, by);
 
-    // The run's own end is the metrics report's boundary too (roadmap item 221,
-    // Bot.Debug.CombatMetrics): one summary per run, written exactly where the
+    // The run's own end is the metrics report's boundary too (Bot.Debug.CombatMetrics): one summary per run, written exactly where the
     // run's own summary is, before the book is dropped. The manager gates itself,
     // so this call is one line with the key off.
     sBotCombatMetrics->EndRun(run.Group, run.MapId, run.DungeonId, run.Pulls, run.Kills, run.Deaths, ranSeconds, why);
@@ -9511,7 +9479,7 @@ void BotDungeonMgr::EndRun(Run& run, std::string const& why, Player* by)
 void BotDungeonMgr::StopBot(ObjectGuid guid)
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    // Roadmap item 367: a bot that logs out mid-hop drops its nav-link state
+    // A bot that logs out mid-hop drops its nav-link state
     // (the hop, the cooldown, the probe clock, the stall sample) with its run.
     ClearNavState(guid);
 

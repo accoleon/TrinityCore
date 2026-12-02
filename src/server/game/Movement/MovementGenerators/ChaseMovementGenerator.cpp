@@ -126,7 +126,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
         if (cOwner->IsIgnoringChaseRange())
             minRange = minTarget = maxRange = maxTarget = 0.0f;
 
-    // Item 1160: a creature on a short path (it ends before the victim) that stands out of reach without closing in.
+    // A creature on a short path (it ends before the victim) that stands out of reach without closing in.
     bool stalled = false;
     if (Creature* cOwner = owner->ToCreature(); cOwner && _shortPath)
     {
@@ -232,7 +232,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 // otherwise, we fall back to nearpoint finding
                 target->GetNearPoint(owner, x, y, z, (moveToward ? maxTarget : minTarget) - hitboxSum, angle ? target->ToAbsoluteAngle(angle->RelativeAngle) : target->GetAbsoluteAngle(owner));
                 shortenPath = false;
-                // Item 1261: GetNearPoint's ground search starts 0.5 yd above the target's z; at a rising walkway edge that is
+                // GetNearPoint's ground search starts 0.5 yd above the target's z; at a rising walkway edge that is
                 // under the surface at the chase spot and lands on the floor 30 yd below. Search again from above the target.
                 PathGenerator::RecoverGroundSurface(owner, x, y, target->GetPositionZ(), z);
             }
@@ -241,7 +241,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 owner->UpdateAllowedPositionZ(x, y, z);
 
             bool success = _path->CalculatePath(x, y, z, owner->CanFly());
-            // Item 1261 trace (DEBUG, logger mmaps.chasedrop): a chase whose destination or path drops more than 8 yd below the mover.
+            // Trace (DEBUG, logger mmaps.chasedrop): a chase whose destination or path drops more than 8 yd below the mover.
             if (sLog->ShouldLog("mmaps.chasedrop", LOG_LEVEL_DEBUG))
             {
                 float const ownerZ = owner->GetPositionZ();
@@ -261,9 +261,9 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                         uint32(_path->GetPathType()), pts, _path->DescribePolyDiag());
                 }
             }
-            // Item 1160: a closed door cut the path (PathGenerator::CutAtClosedDoor): INCOMPLETE walks up to the door,
+            // A closed door cut the path (PathGenerator::CutAtClosedDoor): INCOMPLETE walks up to the door,
             // NOPATH (standing at it) is the cannot-reach below, as against a wall. A creature's cut is a row on the bot it chases.
-            // Item 1200: the row says whether the chase launched the cut path (`launched` 1) or stood at the door (NOPATH, 0).
+            // The row says whether the chase launched the cut path (`launched` 1) or stood at the door (NOPATH, 0).
             auto const cutRow = [&](bool launched)
             {
                 if (success && cOwner && _path->GetDoorCut().Cut)
@@ -287,7 +287,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 if (cOwner)
                 {
                     cOwner->SetCannotReachTarget(true);
-                    // Item 1160: no path to its victim (a closed door, or none on the navmesh): the evade follows
+                    // No path to its victim (a closed door, or none on the navmesh): the evade follows
                     // CREATURE_NOPATH_EVADE_TIME later; the victim bot gets the row once per chase.
                     if (!_shortReported)
                         if (Player const* bot = BotDoorRows::AsBot(target))
@@ -304,7 +304,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
             if (shortenPath)
                 _path->ShortenPathUntilDist(PositionToVector3(target->GetPosition()), maxTarget);
 
-            // Item 1160: a path that ends short of the victim is watched for a stall; a full one clears the watch.
+            // A path that ends short of the victim is watched for a stall; a full one clears the watch.
             if (cOwner)
             {
                 bool const shortPath = (_path->GetPathType() & PATHFIND_INCOMPLETE) || _path->GetDoorCut().Cut;

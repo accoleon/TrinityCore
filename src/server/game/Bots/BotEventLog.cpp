@@ -47,7 +47,7 @@ namespace
         return BotEventLog::NowMs();
     }
 
-    // Item 829: the per-update accounting's totals, the same columns on attempt, trip, hop and segment.
+    // The per-update accounting's totals, the same columns on attempt, trip, hop and segment.
 #define BOT_TOTALS_COLS \
         "  dead_ms INTEGER, transit_ms INTEGER, combat_ms INTEGER, retreat_ms INTEGER, rest_ms INTEGER, cast_ms INTEGER," \
         "  walking_ms INTEGER, moving_other_ms INTEGER, standing_ms INTEGER, unclassified_ms INTEGER, odometer_yd REAL," \
@@ -70,7 +70,7 @@ namespace
         "CREATE INDEX IF NOT EXISTS event_kind ON event (subsystem, feature, type);"
         "CREATE INDEX IF NOT EXISTS event_attempt ON event (attempt_id);"
         "CREATE INDEX IF NOT EXISTS event_trip ON event (trip_id);"
-        // Item 828: the spans. A step is one row per (character, guide, step index), kept across logins and runs.
+        // The spans. A step is one row per (character, guide, step index), kept across logins and runs.
         // An attempt / trip / hop row is INSERTed when it opens (ended_ms NULL) and UPDATEd when it closes.
         "CREATE TABLE IF NOT EXISTS step ("
         "  id INTEGER PRIMARY KEY, guid INTEGER NOT NULL, guide TEXT NOT NULL, step_index INTEGER NOT NULL,"
@@ -92,7 +92,7 @@ namespace
         "  id INTEGER PRIMARY KEY, trip_id INTEGER NOT NULL, hop INTEGER NOT NULL, kind TEXT, edge_id INTEGER, title TEXT,"
         "  opened_ms INTEGER NOT NULL, ended_ms INTEGER, outcome TEXT, how TEXT," BOT_TOTALS_COLS ");"
         "CREATE INDEX IF NOT EXISTS hop_trip ON hop (trip_id);"
-        // Item 829: one row per stretch of a bot's timeline with one goal, situation, target, activity and movement
+        // One row per stretch of a bot's timeline with one goal, situation, target, activity and movement
         // command; a segment never crosses an attempt/trip/hop boundary.
         "CREATE TABLE IF NOT EXISTS segment ("
         "  id INTEGER PRIMARY KEY, guid INTEGER NOT NULL, run_id INTEGER NOT NULL, attempt_id INTEGER, trip_id INTEGER,"
@@ -816,7 +816,7 @@ std::string BotEvent::Quote(std::string_view value)
 
 namespace
 {
-    // Item 1160: the last Travel.door row per (mover, door, bot); a chase re-paths every tick its target moves.
+    // The last Travel.door row per (mover, door, bot); a chase re-paths every tick its target moves.
     std::mutex DoorRowLock;
     std::map<std::tuple<ObjectGuid, uint64, uint64>, int64> DoorRowLast;
 
@@ -873,7 +873,7 @@ void BotDoorRows::EmitCut(PreparedCut& cut, bool launched)
     std::unique_ptr<BotEvent> event = std::move(cut.Event);
     if (!event)
         return;
-    // Item 1200: a probe row is deduplicated under its own key (bit 60), so it never suppresses a launched row.
+    // A probe row is deduplicated under its own key (bit 60), so it never suppresses a launched row.
     if (!DoorRowDue(cut.Mover, launched ? cut.DoorSpawnId : (cut.DoorSpawnId | (uint64(1) << 60)), cut.BotCounter))
         return;
     event->UInt("launched", launched ? 1 : 0).Emit();

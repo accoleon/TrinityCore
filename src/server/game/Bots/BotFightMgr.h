@@ -1,5 +1,5 @@
 /*
- * Player bots (local/out-of-tree), roadmap item 512: fight recording.
+ * Player bots (local/out-of-tree): fight recording.
  *
  * A FIGHT is one bot's combat enter -> leave; its COMBATANTS are the hostile units engaged with the
  * bot, each with a join and a leave. Only moments are recorded (start/join/leave/retreat/death/end),

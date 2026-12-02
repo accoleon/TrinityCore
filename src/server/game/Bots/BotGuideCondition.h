@@ -43,19 +43,19 @@ TC_GAME_API QuestObjective const* GetGuideQuestObjective(Quest const* quest, int
 TC_GAME_API BotCondValue EvaluateBotGuideCondition(Player* bot, BotGuideStep const& step, BotGuideStepCondition const& cond);
 
 /// The role's expression: rows sharing an alt are ANDed, alts ORed. A role with no rows passes. Unknown rows
-/// count as `unknownValue` (only: true; item 586's `complete` passes false). `trace` (optional) receives the
+/// count as `unknownValue` (only: true; `complete` passes false). `trace` (optional) receives the
 /// per-alt rows; `count` feeds the per-kind counters. `failing` (optional) the first alt's first false row.
 TC_GAME_API bool EvaluateBotGuideRole(Player* bot, BotGuideStep const& step, BotGuideStepCondition::Role role,
     bool unknownValue, bool count, std::string* trace, std::string* failing, bool pairNotInLogSatisfied = false);
 
-/// Item 484: a bound row's done rule. Its step's `complete` (the AND of objective_remaining(q,o) == 0 over the
+/// A bound row's done rule. Its step's `complete` (the AND of objective_remaining(q,o) == 0 over the
 /// step's `|q` pairs) where a pair whose quest is not INCOMPLETE in the bot's log (not taken, complete, rewarded,
 /// failed) counts as satisfied; every other unknown atom counts as not done. A row with no `complete` rows is
 /// done when its own quest is not INCOMPLETE.
 TC_GAME_API bool EvaluateBotGuideBoundDone(Player* bot, BotGuideStep const& step, std::string* trace = nullptr,
     std::string* failing = nullptr);
 
-/// Item 745: one condition store for both compilers' rows (`characters.bot_condition`). A guide step's
+/// One condition store for both compilers' rows (`characters.bot_condition`). A guide step's
 /// only_cond / complete_cond and a travel gate_id (bot_travel_edge / _greenborder / _wall) are cond_ids of their owner.
 enum class BotConditionOwner : uint8 { Guide = 0, Travel = 1 };
 using BotConditionRows = std::vector<BotGuideStepCondition>;
@@ -70,14 +70,14 @@ TC_GAME_API BotConditionRows const* FindBotCondition(BotConditionOwner owner, ui
 /// `ownQuest` is the bare `questpossible` fallback (a guide step's quest; 0 for a travel gate). No rows = true.
 TC_GAME_API bool EvaluateBotConditionRows(Player* bot, BotConditionRows const& rows, bool unknownValue, uint32 ownQuest = 0);
 
-/// Item 743: a guide's `condition_valid` (`bot_guide_valid` -> a `bot_condition` id). Same OR-of-ANDs as
+/// A guide's `condition_valid` (`bot_guide_valid` -> a `bot_condition` id). Same OR-of-ANDs as
 /// EvaluateBotConditionRows with two guide-validity rules: an Unknown row is true (the guide stays selectable) and
 /// a `chromie_time` row reads the bot's real timeline (UiChromieTimeExpansionID; the legacy-zone guides gate on it),
 /// except that a bot below Player::ChromieTimeMinLevel cannot hold one and the row is true. \a failing
 /// receives the failing alt's rows (`alt 0: level >=; quest_completed 86522 ...`) when it returns false.
 TC_GAME_API bool EvaluateBotGuideValidity(Player* bot, BotConditionRows const& rows, std::string* failing = nullptr);
 
-/// Item 861: a step jump's condition (`bot_guide_step_jump.cond_id`). Same OR-of-ANDs, an Unknown row is false
+/// A step jump's condition (`bot_guide_step_jump.cond_id`). Same OR-of-ANDs, an Unknown row is false
 /// (an unreadable condition never moves the cursor), and a `chromie_time` row reads the bot's real timeline
 /// (UiChromieTimeExpansionID, the id Zygor's chromietime() compares with) - the guide's era dispatch.
 /// \a trace (optional) receives the rows of the alt that held.

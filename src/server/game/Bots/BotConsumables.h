@@ -25,9 +25,9 @@ class Item;
 class Player;
 struct ItemTemplate;
 
-/// Roadmap item 666 (471 Phase 2): the consumable categories the rotation DSL's `use_item <category>` verb
+/// The consumable categories the rotation DSL's `use_item <category>` verb
 /// names, the classifier that maps a bag item to them (by its on-use spell's effects), the strength rank
-/// (item 571's vendor loop reuses `Strength`/`Classify` to buy "the best food/drink by level"), and the
+/// (vendor loop reuses `Strength`/`Classify` to buy "the best food/drink by level"), and the
 /// one-shot use with its fall-through reasons.
 namespace BotConsumables
 {
@@ -49,14 +49,14 @@ namespace BotConsumables
     /// \a spellId name what was cast. Logs `consumable used` / a rate-limited `consumable none`.
     UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId);
 
-    /// Item 668: how many usable items of \a category \a bot carries (stack counts summed), walking the
+    /// How many usable items of \a category \a bot carries (stack counts summed), walking the
     /// bags as `Use` does but without its cooldown/aura checks. The rotation DSL's `carries(<category>)`.
     uint32 Count(Player const* bot, Category category);
 
-    /// Item 668: the heal-over-time aura of the Recuperate channel (spell 1231411), read once from that spell's
+    /// The heal-over-time aura of the Recuperate channel (spell 1231411), read once from that spell's
     /// SPELL_EFFECT_TRIGGER_SPELL; 0 when the spell or the effect is missing.
     uint32 RecuperateHealSpell();
-    /// Item 668: \a bot has Recuperate's heal aura up.
+    /// \a bot has Recuperate's heal aura up.
     bool HasRecuperateHeal(Player const* bot);
 }
 

@@ -81,7 +81,7 @@ void BotCombatMetrics::Load()
 void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, uint32 amount, uint32 absorbed,
     uint32 resisted, uint32 blocked, bool crit, char const* type)
 {
-    // A player's hit, or a hit on a player (item 766: an enemy cast's applied amount on a party member).
+    // A player's hit, or a hit on a player (an enemy cast's applied amount on a party member).
     if (!_spellHitsDebug || !caster || !victim
         || (caster->GetTypeId() != TYPEID_PLAYER && victim->GetTypeId() != TYPEID_PLAYER))
         return;
@@ -215,7 +215,7 @@ void BotCombatMetrics::UpdateRun(Player* bot)
     // Gated here, not only at the call site: this is the tick that registers the
     // run's members *and* emits the threat block, so an ungated call would keep
     // writing threat lines (with zero dealt/taken behind them, because
-    // `OnDamage` is gated) while the key is off - measured on 2026-09-30, and the
+    // `OnDamage` is gated) while the key is off - the
     // reason every entry point of this manager checks the gate itself.
     if (!_enabled)
         return;
@@ -410,7 +410,7 @@ void BotCombatMetrics::EmitThreat(Group* group, RunMetrics& run)
             list += Trinity::StringFormat("'{}' (guid {}) [{}] {:.1f}", member->GetName(),
                 member->GetGUID().GetCounter(), sBotRotationMgr->GetStrategyName(member), total.first);
 
-            // Item 998: the member's own damage to this enemy so far, and whether its taunt was ever
+            // The member's own damage to this enemy so far, and whether its taunt was ever
             // on it - threat per point of damage is the threat multiplier the core applied.
             auto const totals = run.Bots.find(member->GetGUID());
             uint32 dealt = 0;

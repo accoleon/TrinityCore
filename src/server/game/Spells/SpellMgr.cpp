@@ -46,7 +46,7 @@
 
 namespace
 {
-// Item 317: DBErrors residual families. The per-row finding stays at DEBUG (so it is not lost,
+// DBErrors residual families. The per-row finding stays at DEBUG (so it is not lost,
 // only filtered by the stock `Logger.sql.sql=5,DBErrors`), and the load phase flushes one ERROR
 // summary per family carrying the occurrence count, the distinct affected ids and a few samples.
 struct DberrorsFamilyAggregate
@@ -3417,8 +3417,8 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
                 const_cast<SpellInfo&>(spellInfo).AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
     }
 
-    // item 448 (stefalwow): Vigor (372773) is applied fresh on login/mount - saving it resurrects stale state.
-    // item 448 slice D: the flight-style auras (404464 Skyriding, 404468 Steady Flight) ARE saved - they are
+    // Vigor (372773) is applied fresh on login/mount - saving it resurrects stale state.
+    // The flight-style auras (404464 Skyriding, 404468 Steady Flight) ARE saved - they are
     // the player's Switch Flight Style choice (Player::UpdateFlightStyleAura / adv_flying_check respect it)
     if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
         for (uint32 spellId : { 372773u })
@@ -5347,7 +5347,7 @@ void SpellMgr::LoadSpellInfoCorrections()
     });
 
     // TODO: temporary, remove with dragonriding
-    // item 448 slice D: with Skyriding.Enable 404468 is the saved Steady Flight choice (Player::_LoadAuras
+    // With Skyriding.Enable 404468 is the saved Steady Flight choice (Player::_LoadAuras
     // force-adds it only while skyriding is off)
     if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
         ApplySpellFix({ 404468 }, [](SpellInfo* spellInfo)
