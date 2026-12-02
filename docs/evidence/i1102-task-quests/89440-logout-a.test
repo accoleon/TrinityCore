@@ -1,0 +1,12 @@
+# Observable 3 (part a): Andra leaves the polygon with 8/20 again; the progress row is in the characters DB. Then the
+# client logs out (client relaunch) and the worldserver restarts (its in-memory copy is gone; the next entry reads the DB).
+wth-char Andra
+expect questlog '[questID=89440].objectives[0].numFulfilled' == 8
+type .go xyz 11330 -4808 14 2858 1.5708
+sleep 5
+key F9
+wait-log 'Task quest area: Andra .* left the area of quest 89440 \(exit\): removed from the log, saved progress 460276=8,462613=0' 1 30
+key F9
+sleep 2
+expect 'eval return {on=C_QuestLog.IsOnQuest(89440)}' 'results[0].on' == false
+wait-db "SELECT data FROM character_task_quest_objectives WHERE guid = 4 AND quest = 89440 AND objective = 460276" == 8

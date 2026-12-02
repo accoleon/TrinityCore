@@ -1,0 +1,16 @@
+# Observable 3 (part b): after the logout and a worldserver restart, Andra logs in outside the polygon (no 89440 in the
+# log), runs in: the quest is re-added with the 8/20 read back from character_task_quest_objectives.
+wth-char Andra
+assert-log 'Task quest area: Andra .* entered the area of quest 89440' == 0
+expect 'eval return {on=C_QuestLog.IsOnQuest(89440)}' 'results[0].on' == false
+assert-db "SELECT data FROM character_task_quest_objectives WHERE guid = 4 AND quest = 89440 AND objective = 460276" == 8
+expect 'eval return {ok=SetBinding("F9","TOGGLEAUTORUN")}' 'results[0].ok' == true
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") return {ok=SetBinding("J","INTERACTTARGET")}' 'results[0].ok' == true
+type .go xyz 11330 -4778 16 2858 4.712
+sleep 5
+key F9
+wait-log 'Task quest area: Andra .* entered the area of quest 89440: quest added, restored progress 460276=8,462613=0' 1 30
+key F9
+sleep 1
+expect 'eval return {on=C_QuestLog.IsOnQuest(89440)}' 'results[0].on' == true
+expect questlog '[questID=89440].objectives[0].numFulfilled' == 8
