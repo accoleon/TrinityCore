@@ -27,6 +27,7 @@
 #include <set>
 #include <span>
 #include <variant>
+#include <vector>
 
 #ifdef TRINITY_API_USE_DYNAMIC_LINKING
 #include <memory>
@@ -179,6 +180,36 @@ typedef std::map<uint32 /*entry*/, MinionInfo> MinionInfoMap;
 typedef std::map<uint32 /*type*/, ObjectGuid /*guid*/> ObjectGuidMap;
 typedef std::map<uint32 /*entry*/, uint32 /*type*/> ObjectInfoMap;
 
+// A timed environmental hazard that players avoid by standing inside shelter zones, as an instance script reports it
+// to the bot framework. The shelters are ellipses on the ground (centre and radii; the caller takes the ground height).
+struct BotShelterEllipse
+{
+    float X = 0.0f;
+    float Y = 0.0f;
+    float RadiusX = 0.0f;
+    float RadiusY = 0.0f;
+    uint32 Order = 0; // the shelter's place along the instance's path; ellipses of one shelter share it
+};
+
+struct BotShelterState
+{
+    enum class Phase : uint8
+    {
+        Calm,    // between two hazards
+        Warning, // the hazard is announced and starts in msUntilWind
+        Wind     // the hazard is active until msUntilCalm
+    };
+
+    Phase phase = Phase::Calm;
+    uint32 msUntilWind = 0; // until the next hazard starts; 0 while it is active
+    uint32 msUntilCalm = 0; // until the coming or current hazard ends
+    uint32 windMs = 0;      // how long one hazard lasts
+    uint32 periodMs = 0;    // from one hazard's start to the next one's
+    uint32 areaId = 0;      // the area the hazard reaches; players outside it are not affected
+    uint32 cycle = 0;       // the number of the current cycle since the hazard started
+    std::vector<BotShelterEllipse> shelters;
+};
+
 class TC_GAME_API InstanceScript : public ZoneScript
 {
     public:
@@ -206,6 +237,10 @@ class TC_GAME_API InstanceScript : public ZoneScript
         virtual Optional<uint32> ComputeEntranceLocationForCompletedEncounters(uint32 completedEncountersMask) const;
 
         virtual void Update(uint32 /*diff*/) { }
+
+        // The instance's sheltered hazard for the bot framework: true with \a out filled while the hazard's cycle runs,
+        // false when the instance has none, it has not started or it has ended for good.
+        virtual bool GetBotShelterState(BotShelterState& /*out*/) const { return false; }
         void UpdateCombatResurrection(uint32 diff);
 
         // Used by the map's CannotEnter function.

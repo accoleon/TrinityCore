@@ -132,24 +132,25 @@ constexpr uint32 WINDS_TICK_MS   = 250;
 struct ShelterPatch
 {
     float x, y, rx, ry;
+    uint32 order; // the patch's number in path order (docs/reference/den-of-nalorakk-harsh-winds.md)
 };
 
 constexpr ShelterPatch ShelterPatches[] =
 {
-    { 4423.2f, -5575.0f,  6.7f,  8.2f }, //  1
-    { 4423.5f, -5506.0f,  9.6f,  9.1f }, //  2
-    { 4454.9f, -5521.2f,  4.0f,  4.0f }, //  3
-    { 4463.7f, -5520.0f,  4.0f,  4.0f }, //  3
-    { 4515.6f, -5523.6f, 20.3f, 21.4f }, //  4
-    { 4456.9f, -5457.3f,  7.8f,  7.8f }, //  5
-    { 4476.3f, -5501.1f,  3.7f,  5.5f }, //  6
-    { 4487.3f, -5435.2f,  5.0f,  5.0f }, //  7
-    { 4484.3f, -5480.5f,  5.0f,  5.0f }, //  7
-    { 4468.3f, -5393.6f,  5.5f,  5.5f }, //  8
-    { 4488.0f, -5393.8f,  5.5f,  5.5f }, //  8
-    { 4504.2f, -5346.6f,  5.0f,  5.0f }, //  9
-    { 4488.4f, -5344.2f,  5.0f,  5.0f }, //  9
-    { 4540.1f, -5374.4f, 16.3f,  6.5f }  // 10
+    { 4423.2f, -5575.0f,  6.7f,  8.2f, 1 },
+    { 4423.5f, -5506.0f,  9.6f,  9.1f, 2 },
+    { 4454.9f, -5521.2f,  4.0f,  4.0f, 3 },
+    { 4463.7f, -5520.0f,  4.0f,  4.0f, 3 },
+    { 4515.6f, -5523.6f, 20.3f, 21.4f, 4 },
+    { 4456.9f, -5457.3f,  7.8f,  7.8f, 5 },
+    { 4476.3f, -5501.1f,  3.7f,  5.5f, 6 },
+    { 4487.3f, -5435.2f,  5.0f,  5.0f, 7 },
+    { 4484.3f, -5480.5f,  5.0f,  5.0f, 7 },
+    { 4468.3f, -5393.6f,  5.5f,  5.5f, 8 },
+    { 4488.0f, -5393.8f,  5.5f,  5.5f, 8 },
+    { 4504.2f, -5346.6f,  5.0f,  5.0f, 9 },
+    { 4488.4f, -5344.2f,  5.0f,  5.0f, 9 },
+    { 4540.1f, -5374.4f, 16.3f,  6.5f, 10 }
 };
 
 bool IsOnShelter(Position const& pos)
@@ -655,6 +656,7 @@ public:
                 }
                 _windsRunning = true;
                 _windsClock = 0;
+                ++_windsCycle;
                 _windsEmoted = false;
                 TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds cycle start (a player entered Enduring Winter)", GameTime::GetGameTimeMS());
             }
@@ -672,6 +674,7 @@ public:
                     {
                         _windsClock -= WINDS_PERIOD_MS;
                         _windsEmoted = false;
+                        ++_windsCycle;
                     }
                 }
             }
@@ -710,6 +713,49 @@ public:
                 SetPlayerAura(player, SPELL_SHELTERED, sheltered, nullptr);
                 SetPlayerAura(player, SPELL_HARSH_WINDS, windBlowing && inArea && !sheltered && player->IsAlive(), squall);
             }
+        }
+
+        // The cycle's clock and the shelter patches, read by the bot framework: the same constants and patches the
+        // cycle itself applies Harsh Winds and Sheltered by.
+        bool GetBotShelterState(BotShelterState& out) const override
+        {
+            if (_windsEnded || !_windsRunning)
+                return false;
+
+            out.areaId = AREA_ENDURING_WINTER;
+            out.windMs = WINDS_END_MS - WINDS_BEGIN_MS;
+            out.periodMs = WINDS_PERIOD_MS;
+            out.cycle = _windsCycle;
+            if (_windsClock < WINDS_BEGIN_MS)
+            {
+                out.phase = BotShelterState::Phase::Warning;
+                out.msUntilWind = WINDS_BEGIN_MS - _windsClock;
+                out.msUntilCalm = WINDS_END_MS - _windsClock;
+            }
+            else if (_windsClock < WINDS_END_MS)
+            {
+                out.phase = BotShelterState::Phase::Wind;
+                out.msUntilWind = 0;
+                out.msUntilCalm = WINDS_END_MS - _windsClock;
+            }
+            else
+            {
+                out.phase = BotShelterState::Phase::Calm;
+                out.msUntilWind = WINDS_PERIOD_MS - _windsClock + WINDS_BEGIN_MS;
+                out.msUntilCalm = WINDS_PERIOD_MS - _windsClock + WINDS_END_MS;
+            }
+
+            out.shelters.clear();
+            for (ShelterPatch const& patch : ShelterPatches)
+            {
+                BotShelterEllipse& ellipse = out.shelters.emplace_back();
+                ellipse.X = patch.x;
+                ellipse.Y = patch.y;
+                ellipse.RadiusX = patch.rx;
+                ellipse.RadiusY = patch.ry;
+                ellipse.Order = patch.order;
+            }
+            return true;
         }
 
         void SetPlayerAura(Player* player, uint32 spellId, bool wanted, Unit* caster)
@@ -811,6 +857,7 @@ public:
         Position const SquallSpawn = { 4519.33f, -5300.50f, 72.94f };
         uint32 _windsTick = 0;
         uint32 _windsClock = 0;
+        uint32 _windsCycle = 0;
         bool _windsRunning = false;
         bool _windsEmoted = false;
         bool _windBlowing = false;
