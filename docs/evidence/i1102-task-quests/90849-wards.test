@@ -1,0 +1,43 @@
+# Observable 1b: Luminescent Wards. Wards 99401500 and 99401501 were activated in the first two tries (their Server.log
+# lines asserted below), then four more wards; a second use of 99401500 gives nothing. Interact = soft-target interact (INTERACTTARGET bound to J).
+wth-char Andra
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") return {ok=SetBinding("J","INTERACTTARGET")}' 'results[0].ok' == true
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 2
+assert-log 'Luminescent Ward 99401500: Andra activated it, credit 244520' == 1
+assert-log 'Luminescent Ward 99401501: Andra activated it, credit 244520' == 1
+type .go xyz 11469.8 -4130.1 7.0 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+assert-log 'Luminescent Ward 99401503: Andra activated it, credit 244520' == 1
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 3
+type .go xyz 11433.5 -4130.1 6.0 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+assert-log 'Luminescent Ward 99401504: Andra activated it, credit 244520' == 1
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 4
+type .go xyz 11407.9 -4165.3 7.8 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+assert-log 'Luminescent Ward 99401506: Andra activated it, credit 244520' == 1
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 5
+type .go xyz 11425.0 -4178.1 7.3 2858 0
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Luminescent Ward'
+key j
+sleep 3
+assert-log 'Luminescent Ward 99401507: Andra activated it, credit 244520' == 1
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 6
+# seventh use: the first ward again
+type .go xyz 11405.8 -4091.7 3.1 2858 0
+sleep 4
+key j
+sleep 3
+assert-log 'Luminescent Ward 99401500: Andra already activated it, no credit' == 1
+expect questlog '[questID=90849].objectives[1].numFulfilled' == 6
+expect questlog '[questID=90849].objectives[1].finished' == true
