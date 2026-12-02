@@ -3918,8 +3918,13 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     state.TravelCheckStep = UINT32_MAX;
     state.TravelStartedStep = UINT32_MAX;
     {
+        // Item 1302: as EnsureStarted (item 1101), a staged row whose `|only if` excludes this bot (a Horde bot staged
+        // on the guide's Alliance-only Stormwind row) arms no trip: UpdateBot's off-map `|only if` skip passes it, and
+        // that skip does not run while a trip is active (the trip walked toward Stormwind until its hop watchdog fired).
         uint32 const map = StepTargetMap(route, at);
-        state.RouteTravelActive = map != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, map);
+        bool const onlyExcludes = at < route->Steps.size() && route->Steps[at].HasOnly
+            && !EvaluateBotGuideRole(bot, route->Steps[at], BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr);
+        state.RouteTravelActive = map != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, map) && !onlyExcludes;
     }
     RefreshStepBudget(state, getMSTime());
     SaveRouteCursor(bot, state);
