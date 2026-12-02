@@ -1,0 +1,37 @@
+# Staging (slice DB only). T = Yves (guid 17, game account 11 "2#9"), S = Phillip (guid 12, game account 6 "2#4")
+observe console 'bnetaccount create I1229@SLICE ... false'      -> Battle.net account created: I1229@SLICE   (auth.battlenet_accounts id 4)
+UPDATE auth.account SET battlenet_account=4, battlenet_index=1 WHERE id=11; ... index=2 WHERE id=6   (both offline)
+auth.account: 6 2#4 4 2 / 11 2#9 4 1
+auth.battlenet_account_achievement WHERE battlenetAccountId=4 before T's first login: COUNT 0, 62147 0
+observe console 'character level Yves 85'                         -> You changed level of Yves to 85.
+(after T's first login, its own account-flagged achievements backfilled: 29 rows, 62147 0)
+INFO Warband achievements loaded for Battle.net account 4: 29 achievements, 125 criteria progress rows
+
+# 1  Refused, teleport
+observe console 'bots teleport Yves 4410.67 -4919.94 18.71 2825'
+The core refused to teleport 'Yves' to (4410.67, -4919.94) on map 2825: TRANSFER_ABORT_DIFFICULTY (8), arg 1, MapDifficultyXConditionId 4045.
+bots-events 2355 Travel.teleport.refused level 85 {"to_map":2825,"from_map":0,"reason":"TRANSFER_ABORT_DIFFICULTY","detail":"TRANSFER_ABORT_DIFFICULTY (8), arg 1, MapDifficultyXConditionId 4045"}
+
+# 2  Refused, dungeon finder (Bot.Dungeon.QueueWithoutPlayer = 1, Bot.Dungeon.DungeonId = 3051; BotLfgMgr::QueuePartyFor reads sLFGMgr->GetLockedDungeons)
+bots-events 2528 guid 17 Group.finder.candidate level 85 {"dungeon":3051,"verdict":"not_candidate","reason":"locked","detail":"the finder's generic restriction, and not the era: the bot carries no timeline at all, so it is the dungeon's missing teleport target or a MapDifficulty condition"}
+era cause ruled out: ChromieTimeExpansionMask 0 ("carries no timeline at all"); entrance cause ruled out: world.lfg_dungeon_template 3051 = 4410.67 -4919.94 18.71
+
+# 3  Admitted on the quest
+observe console 'bots quest Yves add 91958'                       -> Bot 'Yves' quest 91958 add: status 3 (incomplete)
+bots-events 3746 guid 17 Group.finder.candidate {"dungeon":3051,"verdict":"candidate","reason":"open"}
+bots-events 3748 guid 17 Group.finder.queue {"result":"queued","role":"Dps","roles":9,"lfg_state":"queued","by_queue":"self_queue"}
+observe console 'bots teleport Yves 4410.67 -4919.94 18.71 2825'
+Bot 'Yves' teleported from (-5685.5, -1666.0) map 0 to (4410.7, -4919.9, 18.7) map 2825 (the given coordinates).
+Bot 'Yves' is online at (4410.7, -4919.9, 18.7) map 2825, orientation 1.21.
+
+# 4  Admitted through a sibling
+observe console 'bots quest Yves remove 91958'                    -> Bot 'Yves' quest 91958 remove: status 0 (none)
+(T logged out and in to leave the finder queue)
+bots-events 4166 guid 17 Group.finder.candidate {"dungeon":3051,"verdict":"not_candidate","reason":"locked","detail":"the finder's generic restriction, and not the era: ... a MapDifficulty condition"}
+The core refused to teleport 'Yves' to (4410.67, -4919.94) on map 2825: TRANSFER_ABORT_DIFFICULTY (8), arg 1, MapDifficultyXConditionId 4045.
+observe console 'character level Phillip 88'                      -> You changed level of Phillip to 88.
+INFO Warband achievement 62147 earned by Player-1-0000000C Phillip for Battle.net account 4
+bots-events 4334 guid 17 Group.finder.candidate {"dungeon":3051,"verdict":"candidate","reason":"open"}
+bots-events 4337 guid 17 Group.finder.queue {"result":"queued","role":"Dps","roles":9,"lfg_state":"queued","by_queue":"self_queue"}
+Bot 'Yves' teleported from (-5685.5, -1666.0) map 0 to (4410.7, -4919.9, 18.7) map 2825 (the given coordinates).
+auth.battlenet_account_achievement after: 4 62147 1796200616   (the only 62147 row in the slice; account 2 holds none)

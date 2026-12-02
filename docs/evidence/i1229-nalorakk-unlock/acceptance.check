@@ -1,0 +1,17 @@
+# item 1229: Den of Nalorakk (map 2825, LFGDungeons 3051) character unlock. Run after `saveall`: observe slice-i1229 check <this file>
+# Staging: T = Yves (guid 17, game account 11), S = Phillip (guid 12, game account 6), both moved onto the fresh Battle.net account 4
+db auth "SELECT COUNT(*) FROM account WHERE id IN (6,11) AND battlenet_account=4" == 2
+db "SELECT level FROM characters WHERE guid=17" == 85
+db "SELECT level FROM characters WHERE guid=12" == 88
+# T holds no 62147 of its own and is not on 91958 (added for step 3, removed for step 4)
+db "SELECT COUNT(*) FROM character_achievement WHERE guid=17 AND achievement=62147" == 0
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=17 AND quest=91958" == 0
+# step 4: S earned 62147 into Battle.net account 4's warband set
+db "SELECT COUNT(*) FROM character_achievement WHERE guid=12 AND achievement=62147" == 1
+db auth "SELECT COUNT(*) FROM battlenet_account_achievement WHERE battlenetAccountId=4 AND achievement=62147" == 1
+# the entrance of 3051 is not the 0,0,0 sentinel (rules out that HAS_RESTRICTION cause)
+db world "SELECT COUNT(*) FROM lfg_dungeon_template WHERE dungeonId=3051 AND NOT (position_x=0 AND position_y=0 AND position_z=0)" == 1
+# Server.log (this boot): account 4 warband load, 62147 earned by S for account 4, no assert
+# the account-4 load line is in the Server.log a `reload config` rolled (RAW-WINDOWS.md)
+log "Warband achievement 62147 earned by Player-1-0000000C Phillip for Battle.net account 4" == 1
+log "ASSERTION FAILED|Assertion failed|Segmentation|Crash" == 0
