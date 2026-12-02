@@ -4517,6 +4517,12 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     if (!sBotTravelMgr->TravelEnabled())
         return;
 
+    // Item 1302: a row the bot has already done (its quest rewarded: the Horde `accept 78713` row, located in Silithus,
+    // for a bot standing on the Isle of Dorn) plans no trip; the satisfied-step seek passes it on the next tick. A trip
+    // the router cannot plan would stop the bot first.
+    if (step.QuestId && bot->IsQuestRewarded(step.QuestId) && IsStepSatisfied(bot, step, step.QuestId))
+        return;
+
     // Item 1069: a seated bot plans no trip - the vehicle carries it. The Incense Burner's vision (42693) flies the
     // passenger 440 yd from the use step's point; the step's travel check opened a walk to the point from the seat, its
     // watchdog judged the held walk stuck and the island recovery ported the bot to the graveyard, out of the vision.
