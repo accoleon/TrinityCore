@@ -1783,10 +1783,12 @@ namespace
         uint32 const survivalMs = sBotTimeline->HorizonMs();
         uint32 const windowMs = sBotTimeline->HealWindowMs();
         float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
-        // A healer counts for a member while it is alive, inside Bot.Heal.Range, in line of sight and holds 10% mana.
+        // A healer counts for a member while it is alive, inside Bot.Heal.Range, in line of sight, not refused by a
+        // targeting-interference aura, and holds 10% mana.
         auto const canHeal = [range](Player* healer, Player* member)
         {
-            if (!healer->IsAlive() || !healer->IsWithinDistInMap(member, range) || !healer->IsWithinLOSInMap(member))
+            if (!healer->IsAlive() || !healer->IsWithinDistInMap(member, range) || !healer->IsWithinLOSInMap(member)
+                || InterferenceRefuses(healer, member))
                 return false;
             int32 const maxMana = healer->GetMaxPower(POWER_MANA);
             return !maxMana || healer->GetPower(POWER_MANA) * 10 >= int32(maxMana);
@@ -2530,7 +2532,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     // says so.
     float const band = float(healBandPct);
 
-    bool healthy = false, inFlight = false, outOfRange = false;
+    bool healthy = false, inFlight = false, outOfRange = false, interfered = false;
     float bestScore = -1.0f;
     float bestNowScore = -1.0f;
 
@@ -2565,6 +2567,14 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
         if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member))
         {
             outOfRange = true;
+            return;
+        }
+
+        // A targeting-interference aura on the healer or the member refuses every heal between them
+        // (SPELL_FAILED_VISION_OBSCURED).
+        if (InterferenceRefuses(bot, member))
+        {
+            interfered = true;
             return;
         }
 
@@ -2641,6 +2651,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
         pick.Reason = healthy ? (group ? "nobody in the party is below its band" : "it is above its band")
             : inFlight ? (group ? "a heal is already in flight on every hurt member" : "a heal is already in flight on it")
             : outOfRange ? (group ? "every hurt member is out of range" : "it is out of line of sight")
+            : interfered ? "a targeting-interference aura refuses the heal on every hurt member"
             : "there is nobody else in the party on this map";
 
     return pick;
@@ -2726,7 +2737,7 @@ SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::P
                 continue;
         }
 
-        if (!bot->IsWithinDistInMap(target, range) || !bot->IsWithinLOSInMap(target))
+        if (!bot->IsWithinDistInMap(target, range) || !bot->IsWithinLOSInMap(target) || InterferenceRefuses(bot, target))
             continue;
 
         // The clock the swap buys time on, and the one it never can: the spell's *own* cooldown is
@@ -2930,7 +2941,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
             ++notFarEnough;
             continue;
         }
-        if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member))
+        if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member) || InterferenceRefuses(bot, member))
         {
             ++outOfRange;
             continue;
@@ -3612,7 +3623,8 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
                     continue;
                 if (member->GetPowerType() != POWER_MANA)   // a *mana* caster is who this gate means
                     continue;
-                if (!bot->IsWithinDistInMap(member, BOT_DSL_ALLY_RANGE) || !bot->IsWithinLOSInMap(member))
+                if (!bot->IsWithinDistInMap(member, BOT_DSL_ALLY_RANGE) || !bot->IsWithinLOSInMap(member)
+                    || InterferenceRefuses(bot, member))
                     continue;
 
                 float const pct = member->GetPowerPct(member->GetPowerType());
@@ -3635,7 +3647,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             {
                 Player* const member = reference.GetSource();
                 if (member && member->IsAlive() && member->GetMap() == bot->GetMap() && sBotLfgMgr->IsPartyTank(member))
-                    return member;
+                    return InterferenceRefuses(bot, member) ? nullptr : member;
             }
 
             return nullptr;
@@ -3662,7 +3674,8 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             {
                 Player* const member = reference.GetSource();
                 if (member && member->IsAlive() && member->GetMap() == bot->GetMap()
-                    && bot->IsWithinDistInMap(member, BOT_HEAL_RANGE) && BotRotationDsl::HasDispellableDebuff(member))
+                    && bot->IsWithinDistInMap(member, BOT_HEAL_RANGE) && !InterferenceRefuses(bot, member)
+                    && BotRotationDsl::HasDispellableDebuff(member))
                     return member;
             }
 
@@ -3694,7 +3707,7 @@ Unit* BotRotationMgr::LowestHpOnMapFiltered(Player* bot, uint8 role, float range
             continue;
         if (mapId != 0 && member->GetMapId() != mapId)
             continue;
-        if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member))
+        if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member) || InterferenceRefuses(bot, member))
             continue;
 
         if (role)
@@ -4640,6 +4653,19 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             noteBlocked("hazard_escape", castId, rule.Line);
+            continue;
+        }
+        // A friendly non-melee cast at another unit is not started while a targeting-interference aura refuses it
+        // (the `Spell::CheckCast` test, SPELL_FAILED_VISION_OBSCURED): a target expression the heal selectors do not
+        // filter (`first(party_members, ...)`) falls through to the next rule instead of failing every tick.
+        if (castTarget && castTarget != bot && bot->IsFriendlyTo(castTarget) && castInfo->DmgClass != SPELL_DAMAGE_CLASS_MELEE
+            && !castInfo->HasAttribute(SPELL_ATTR2_IGNORE_LINE_OF_SIGHT) && InterferenceRefuses(bot, castTarget))
+        {
+            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 10u).second)
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "interference")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("target", castTarget->GetName())
+                    .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+            noteBlocked("interference", castId, rule.Line);
             continue;
         }
         if (!bot->GetSpellHistory()->IsReady(castInfo))

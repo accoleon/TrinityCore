@@ -6615,9 +6615,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // In an instance, in a group, a ranged damage dealer or the healer stands where it is while it
         // sees and reaches the units it has to, and moves only when it lost one (`UpdateStandSpot`): no band, no
         // spot re-picked on the fight's moves.
-        // A ranged damage dealer whose casts at the target an interference cloud refuses stands in the
-        // cloud with it (`UpdateInterferenceClose`) instead of at its band or stand spot.
-        if (posture == CombatPosture::Ranged && UpdateInterferenceClose(target))
+        // A ranged damage dealer or the ranged healer whose casts at the target an interference cloud refuses
+        // stands in the cloud with it (`UpdateInterferenceClose`) instead of at its band, stand spot or healer spot.
+        if ((posture == CombatPosture::Ranged || posture == CombatPosture::Healer) && UpdateInterferenceClose(target))
             maxRange = minRange = 0.0f;
         else if (UpdateStandSpot(target, posture))
             maxRange = minRange = 0.0f;

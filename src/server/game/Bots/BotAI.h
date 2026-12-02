@@ -540,6 +540,14 @@ public:
     /// Whether the in-instance hazard escape is under way (a ground hazard or a held
     /// front arc this bot is leaving): the rotation starts no cast that holds it in place.
     bool IsHazardEscaping() const { return _hazardAvoidActive || _carriedMoving || _blockMoving; }
+    /// True when a targeting-interference aura on this bot or on \a target refuses this bot's non-melee casts at
+    /// \a target (`InterferenceRefusesCasts`, the `Spell::CheckCast` test): a heal or buff target selector skips
+    /// such a member, and the rotation's cast site does not start a friendly cast at it.
+    bool InterferenceRefuses(Unit const* target) const
+    {
+        uint32 auraId = 0;
+        return InterferenceRefusesCasts(target, auraId);
+    }
     /// The spot this bot's hazard escape walks to; false with none.
     bool GetHazardSpot(float& x, float& y) const
     {
@@ -931,7 +939,7 @@ private:
 
     /// A targeting-interference cloud (SPELL_AURA_INTERFERE_ENEMY_TARGETING / SPELL_AURA_INTERFERE_ALL_TARGETING):
     /// `Spell::CheckCast` refuses every non-melee spell between a caster and a target that do not carry the same
-    /// interference aura from the same caster (SPELL_FAILED_VISION_OBSCURED). A ranged damage dealer whose casts
+    /// interference aura from the same caster (SPELL_FAILED_VISION_OBSCURED). A ranged damage dealer or ranged healer whose casts
     /// at its target are refused for it closes on the target, into the cloud, instead of holding its band or
     /// stand spot (`UpdateInterferenceClose`); it keeps closing while either of the two still carries such an
     /// aura, so the band does not pull it back out the moment the auras match, and is released when neither
@@ -945,7 +953,7 @@ private:
     bool InterferenceRefusesCasts(Unit const* target, uint32& auraId) const;
     /// True while this bot or \a target carries an interference aura that can refuse a cast between them.
     bool InterferencePresent(Unit const* target) const;
-    /// The ranged posture's close into an interference cloud; true while it owns the bot's movement.
+    /// The ranged and healer postures' close into an interference cloud; true while it owns the bot's movement.
     bool UpdateInterferenceClose(Unit* target);
     void ReleaseInterferenceClose(char const* reason, Unit const* target);
     /// True when \a source (a hazard's source) is an area trigger of the target the close holds the bot on.
