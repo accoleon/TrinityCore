@@ -4549,16 +4549,53 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
             {
                 // The step's own talk / click path does the interaction: the hold starts once the bot is at the
                 // target, and this tick still runs that path.
-                WorldObject* target = step.EventTrigger == BotGuideEventTrigger::Talk
-                    ? static_cast<WorldObject*>(bot->FindNearestCreature(step.EventTriggerId, INTERACTION_DISTANCE))
-                    : static_cast<WorldObject*>(bot->FindNearestGameObject(step.EventTriggerId, INTERACTION_DISTANCE));
+                // Item 1337: so that path has to be the one on the cursor. A start (a restart after a hold with no
+                // end, a rearm) reached on another row of the bound group - the kill row the click's Advance moved
+                // to - puts the cursor back on the group's talk / click row first; holding from the kill row
+                // counted a send that never talked or clicked.
+                BotGuideAction const sender = step.EventTrigger == BotGuideEventTrigger::Talk ? BotGuideAction::Talk : BotGuideAction::Click;
+                if (step.Action != sender && step.Bound && state.Route)
+                {
+                    uint32 first = 0, end = 0;
+                    BoundGroupRange(state, state.Step, first, end);
+                    for (uint32 row = first; row < end; ++row)
+                        if (state.Route->Steps[row].Action == sender && BoundRowApplies(bot, state.Route->Steps[row]))
+                        {
+                            uint32 const from = state.Step;
+                            for (uint32 n = end - first; n && state.Step != row; --n)
+                                NextBoundRow(bot, state);
+                            if (state.Step == row)
+                            {
+                                GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "to_sender").UInt("quest", questId)
+                                    .Str("trigger", trigger).UInt("from_step", from).UInt("to_step", row).Emit();
+                                return true;    // the next tick starts the event from the row that sends it
+                            }
+                            break;
+                        }
+                }
+                // Item 1337: a click's trigger is the object the click row uses (DoClick's own pick: its entries or
+                // same-named ones, a ready one before one an earlier click left used), not only the pinned entry.
+                WorldObject* target = nullptr;
+                if (step.EventTrigger == BotGuideEventTrigger::Talk)
+                    target = bot->FindNearestCreature(step.EventTriggerId, INTERACTION_DISTANCE);
+                else
+                {
+                    std::vector<uint32> entries = { step.EventTriggerId };
+                    if (step.Action == BotGuideAction::Click)
+                        for (uint32 entry : step.GameObjectEntries())
+                            if (std::find(entries.begin(), entries.end(), entry) == entries.end())
+                                entries.push_back(entry);
+                    if (GameObject* go = PickClickObject(bot, entries); go && go->IsWithinDistInMap(bot))
+                        target = go;
+                }
                 if (!target)
                     return false;
                 state.EventPhase = 1;
                 state.EventStartMs = now;
                 ++state.EventSends;
                 GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "started").UInt("quest", questId)
-                    .Str("trigger", trigger).UInt("hold_ms", step.EventHoldMs).Str("hold_src", step.EventHoldSrc.empty() ? "none" : step.EventHoldSrc)
+                    .Str("trigger", trigger).UInt("object", target->GetEntry()).UInt("object_guid", target->GetGUID().GetCounter())
+                    .UInt("hold_ms", step.EventHoldMs).Str("hold_src", step.EventHoldSrc.empty() ? "none" : step.EventHoldSrc)
                     .Str("end", EventEndName(step.EventEnd)).Emit();
                 return false;
             }

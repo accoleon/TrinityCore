@@ -6883,6 +6883,49 @@ std::vector<uint32> const& BotQuestMgr::GetItemGoldVendors(uint32 itemId)
     return itr == index.end() ? none : itr->second;
 }
 
+GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const& entries) const
+{
+    std::vector<GameObjectTemplate const*> templates;
+    for (uint32 entry : entries)
+        if (GameObjectTemplate const* info = sObjectMgr->GetGameObjectTemplate(entry))
+            templates.push_back(info);
+    if (templates.empty())
+        return nullptr;
+
+    std::list<GameObject*> candidates;
+    FindGameObjectOptions options;
+    if (std::all_of(templates.begin(), templates.end(), [&](GameObjectTemplate const* t) { return t->type == templates.front()->type; }))
+        options.GameObjectType = GameobjectTypes(templates.front()->type);
+    bot->GetGameObjectListWithOptionsInGrid(candidates, BOT_GAMEOBJECT_SEARCH_RANGE, options);
+
+    // A use that leaves the object active until a reset: the button/door/goober state, or a lock key spell.
+    auto leftUsed = [](GameObject* go)
+    {
+        if (go->GetGoState() == GO_STATE_READY)
+            return false;
+        GameobjectTypes const type = go->GetGoType();
+        return type == GAMEOBJECT_TYPE_BUTTON || type == GAMEOBJECT_TYPE_DOOR || type == GAMEOBJECT_TYPE_GOOBER
+            || GetLockKeySpell(go);
+    };
+
+    GameObject* nearest = nullptr;
+    GameObject* nearestReady = nullptr;
+    for (GameObject* candidate : candidates)
+    {
+        bool const named = std::find(entries.begin(), entries.end(), candidate->GetEntry()) != entries.end()
+            || std::any_of(templates.begin(), templates.end(), [&](GameObjectTemplate const* t)
+                { return t->type == candidate->GetGoType() && t->name == candidate->GetGOInfo()->name; });
+        if (!named)
+            continue;
+        float const dist = bot->GetDistance(candidate);
+        if (!nearest || dist < bot->GetDistance(nearest))
+            nearest = candidate;
+        if (!leftUsed(candidate) && (!nearestReady || dist < bot->GetDistance(nearestReady)))
+            nearestReady = candidate;
+    }
+    return nearestReady ? nearestReady : nearest;
+}
+
 void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 {
     // A `click` step carries the gameobject Zygor's line clicks (`click Kurzen
@@ -6895,14 +6938,11 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
-    // Item 916: a click line naming several `##ids` clicks the nearest spawned one of them.
+    // Item 916: a click line naming several `##ids` clicks the nearest spawned one of them (item 1337: the
+    // nearest one not left used by an earlier click, when one is).
     if (step.TargetIds.size() > 1)
     {
-        GameObject* nearest = nullptr;
-        for (uint32 entry : step.TargetIds)
-            if (GameObject* go = bot->FindNearestGameObject(entry, BOT_GAMEOBJECT_SEARCH_RANGE, true))
-                if (!nearest || bot->GetDistance(go) < bot->GetDistance(nearest))
-                    nearest = go;
+        GameObject* nearest = PickClickObject(bot, step.TargetIds);
         BotGuideStep single = step;
         single.TargetIds.clear();
         if (nearest)
@@ -7023,19 +7063,27 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // An object opened by its lock key spell is clicked once per instance until it
     // resets (a Merchant Square Door stays open for its autoClose time): take the
     // nearest instance that is still closed, so a quest needing several clicks walks
-    // from door to door instead of re-casting at an open one.
-    if (go && go->GetGoState() != GO_STATE_READY && GetLockKeySpell(go))
-    {
-        std::list<GameObject*> instances;
-        bot->GetGameObjectListWithEntryInGrid(instances, step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE);
-        GameObject* ready = nullptr;
-        for (GameObject* candidate : instances)
-            if (candidate->isSpawned() && candidate->GetGoState() == GO_STATE_READY && bot->InSamePhase(candidate)
-                && (!ready || bot->GetDistance(candidate) < bot->GetDistance(ready)))
-                ready = candidate;
-        if (ready)
+    // from door to door instead of re-casting at an open one. Item 1337: the same for
+    // a button, door or goober a use leaves active until its script resets it - an
+    // Acherus Soul Prison (191577, 191580-191590, autoClose 0) stays active until its
+    // freed Unworthy Initiate respawns, and a click on it then frees nobody - and among
+    // the same-named objects too, since the guide pins one of them.
+    if (go && go->GetGoState() != GO_STATE_READY)
+        if (GameObject* ready = PickClickObject(bot, { step.GameObjectId }); ready && ready != go && ready->GetGoState() == GO_STATE_READY)
+        {
+            if (ready->GetEntry() != step.GameObjectId)
+            {
+                if (state.GameObjectTarget != ready->GetGUID())
+                    InteractEv("click", bot, state, ready->GetEntry(), ready->GetGUID(), step.QuestId, "substituted_ready")
+                        .UInt("wanted_entry", step.GameObjectId).UInt("used_guid", go->GetSpawnId()).Emit();
+                state.GameObjectTarget = ready->GetGUID();
+                BotGuideStep aliased = step;
+                aliased.GameObjectId = ready->GetEntry();
+                DoClick(bot, state, aliased);
+                return;
+            }
             go = ready;
-    }
+        }
 
     if (!go)
     {

@@ -2082,6 +2082,12 @@ private:
     /// the guide names (`CreditGameObjectObjective` with the entry as its hint, then
     /// `CreditGameObjectDeliveredObjective`). Nothing else is credited.
     void DoClick(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 1337: the instance a click on \a entries uses: the spawned objects in the bot's phase within
+    /// BOT_GAMEOBJECT_SEARCH_RANGE whose entry is one of them or that carry the name and type of one of their
+    /// templates (a player tells such objects apart only by place). An object a use leaves used until its
+    /// script or timer resets it (a button, door or goober out of GO_STATE_READY, or one opened by its lock key
+    /// spell) yields to the nearest ready one; with none ready, the nearest of them all.
+    GameObject* PickClickObject(Player* bot, std::vector<uint32> const& entries) const;
 
     /// Zygor `home <inn>` (roadmap item 757): walk to the step's innkeeper and bind
     /// the hearthstone through the player path (`WorldSession::SendBindPoint`).
