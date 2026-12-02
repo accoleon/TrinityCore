@@ -225,6 +225,11 @@ namespace BotQuestDetail
     /// (Lockeye 189052's click 383054 credits 194140 although 194140 has a spawn).
     bool SpellClickCreditsEntry(uint32 clickNpc, uint32 creditEntry);
 
+    /// True when the spell click NPC \a clickNpc can credit the spawnless objective creature \a creditEntry: its click
+    /// carries the credit effect, or its creature has a C++ script or SmartAI rows, or a click spell has a spell script
+    /// (the credit comes from script code). A bare click (a ride's dummy effect, no script) credits nothing.
+    bool SpellClickCanCreditEntry(uint32 clickNpc, uint32 creditEntry);
+
     /// Item 948: "a, b, c, d, e +N more" - at most 5 of \a items.
     template <typename T, typename F>
     std::string JoinCapped(std::vector<T> const& items, F&& format)
