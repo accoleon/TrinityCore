@@ -11,7 +11,7 @@ INSERT INTO `creature`
  `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curHealthPct`, `MovementType`,
  `npcflag`, `unit_flags`, `unit_flags2`, `unit_flags3`, `ScriptName`, `StringId`, `VerifiedBuild`)
 SELECT v.g, v.id, v.m, 0, 0, '0', 0, 0, 0, -1, 0, 0, v.x, v.y, v.z, 0,
-       300, 0, 0, 100, 0, NULL, NULL, NULL, NULL, '', NULL, 69497
+       300, 0, 0, NULL, 0, NULL, NULL, NULL, NULL, '', NULL, 69497
 FROM (SELECT 99401600 AS g, 256875 AS id, 0 AS m, 5205.69 AS x, -3198.43 AS y, 156.27 AS z
       UNION ALL SELECT 99401601, 245297, 0, 9288.37, -4239.03, 4.69
       UNION ALL SELECT 99401602, 244446, 0, 8627.97, -4920.95, 18.71
