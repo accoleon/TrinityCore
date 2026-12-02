@@ -19,6 +19,8 @@
 #include "AreaTriggerAI.h"
 #include "Containers.h"
 #include "Creature.h"
+#include "GameObject.h"
+#include "GameObjectAI.h"
 #include "Log.h"
 #include "Map.h"
 #include "MapReference.h"
@@ -216,6 +218,38 @@ class spell_quel_danas_grappling_rope : public SpellScript
     {
         OnEffectHitTarget += SpellEffectFn(spell_quel_danas_grappling_rope::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
+};
+
+// ---------------------------------------------------------------- stage C bonus, Light Show (90849)
+
+// 553747 Luminescent Ward (spellcaster, Activating 1240767): the use gives Luminescent Wards activated (credit 244520)
+// once per player per ward while 90849 needs it; a second use of the same ward by the same player gives nothing.
+struct go_quel_danas_luminescent_ward : public GameObjectAI
+{
+    static constexpr uint32 LightShow = 90849;
+    static constexpr uint32 ObjectiveWardsActivated = 461669;
+    static constexpr uint32 WardActivatedCredit = 244520;
+
+    go_quel_danas_luminescent_ward(GameObject* go) : GameObjectAI(go) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        if (player->GetQuestStatus(LightShow) != QUEST_STATUS_INCOMPLETE || player->IsQuestObjectiveComplete(LightShow, ObjectiveWardsActivated))
+            return true;
+
+        if (!_activatedBy.insert(player->GetGUID()).second)
+        {
+            TC_LOG_INFO("server.taskquest", "Luminescent Ward {}: {} already activated it, no credit", me->GetSpawnId(), player->GetName());
+            return true;
+        }
+
+        player->KilledMonsterCredit(WardActivatedCredit);
+        TC_LOG_INFO("server.taskquest", "Luminescent Ward {}: {} activated it, credit {}", me->GetSpawnId(), player->GetName(), WardActivatedCredit);
+        return false;
+    }
+
+private:
+    GuidUnorderedSet _activatedBy;
 };
 
 // ---------------------------------------------------------------- stage D, Wrath Unleashed (86849)
@@ -667,6 +701,7 @@ void AddSC_quel_danas_intro()
     RegisterSpellScript(spell_quel_danas_grappling_rope);
     new player_quel_danas_dragonhawk_cleanup();
 
+    RegisterGameObjectAI(go_quel_danas_luminescent_ward);
     RegisterAreaTriggerAI(at_quel_danas_light_circle);
     RegisterSpellScript(spell_quel_danas_channel_light_scene);
     new scene_quel_danas_behemoth_retreat();
