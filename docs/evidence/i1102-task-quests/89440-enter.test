@@ -1,0 +1,17 @@
+# Observable 2a: Andra runs south (autorun on F9) from north of the Protecting the Flank polygon into it: the quest is
+# added with both objectives (20 Corrupted Squallfin, 1 Void Manifestation) shown from entry.
+wth-char Andra
+type .go xyz 11330 -4778 16 2858 4.712
+sleep 8
+expect 'eval return {c=InCombatLockdown()}' 'results[0].c' == false
+expect 'eval return {ok=SetBinding("F9","TOGGLEAUTORUN")}' 'results[0].ok' == true
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") return {ok=SetBinding("J","INTERACTTARGET")}' 'results[0].ok' == true
+expect 'eval return {on=C_QuestLog.IsOnQuest(89440)}' 'results[0].on' == false
+key F9
+wait-log 'Task quest area: Andra .* entered the area of quest 89440: quest added' 1 30
+key F9
+sleep 1
+expect 'eval return {on=C_QuestLog.IsOnQuest(89440)}' 'results[0].on' == true
+expect questlog '[questID=89440].objectives[0].numRequired' == 20
+expect questlog '[questID=89440].objectives[1].numRequired' == 1
+expect questlog '[questID=89440].objectives[0].numFulfilled' == 0
