@@ -1,0 +1,14 @@
+# Observable 1a: Andra (stage C, 89012 rewarded, phase 26780) runs (autorun, bound to F9) from outside Dawnstar
+# Village along the navmesh's straight line (.bots navpath Andra 11440 -4130 3) into it.
+wth-char Andra
+expect 'eval return {q=C_QuestLog.IsQuestFlaggedCompleted(89012)}' 'results[0].q' == true
+expect 'eval return {on=C_QuestLog.IsOnQuest(90849)}' 'results[0].on' == false
+expect 'eval return {ok=SetBinding("F9","TOGGLEAUTORUN")}' 'results[0].ok' == true
+type .go xyz 11405 -4070 8 2858 5.24
+sleep 5
+key F9
+wait-log 'Task quest area: Andra .* entered the area of quest 90849: quest added' 1 30
+key F9
+sleep 1
+expect 'eval return {on=C_QuestLog.IsOnQuest(90849)}' 'results[0].on' == true
+expect questlog '[questID=90849].objectives[0].numFulfilled' == 0

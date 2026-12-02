@@ -31,6 +31,8 @@
 #include "ScriptedGossip.h"
 #include "SpellScript.h"
 #include "TemporarySummon.h"
+#include <mutex>
+#include <unordered_set>
 
 // Isle of Quel'Danas (map 2858) Midnight introduction, stage C: Luminous Wings (86806); stage D: Wrath Unleashed
 // (86849), Broken Sun (86850), Light's Last Stand (86852).
@@ -223,33 +225,52 @@ class spell_quel_danas_grappling_rope : public SpellScript
 // ---------------------------------------------------------------- stage C bonus, Light Show (90849)
 
 // 553747 Luminescent Ward (spellcaster, Activating 1240767): the use gives Luminescent Wards activated (credit 244520)
-// once per player per ward while 90849 needs it; a second use of the same ward by the same player gives nothing.
+// once per player per ward while 90849 needs it; a second use of the same ward by the same player gives nothing. The
+// wards a player used are kept per player and forgotten when the objective is back at 0 (the quest abandoned or re-added
+// fresh), so a new take of the quest can use every ward again.
 struct go_quel_danas_luminescent_ward : public GameObjectAI
 {
     static constexpr uint32 LightShow = 90849;
     static constexpr uint32 ObjectiveWardsActivated = 461669;
     static constexpr uint32 WardActivatedCredit = 244520;
 
+    static std::mutex& Lock() { static std::mutex lock; return lock; }
+    static std::unordered_map<ObjectGuid, std::unordered_set<ObjectGuid::LowType>>& UsedWards()
+    {
+        static std::unordered_map<ObjectGuid, std::unordered_set<ObjectGuid::LowType>> used;
+        return used;
+    }
+
     go_quel_danas_luminescent_ward(GameObject* go) : GameObjectAI(go) { }
 
     bool OnGossipHello(Player* player) override
     {
-        if (player->GetQuestStatus(LightShow) != QUEST_STATUS_INCOMPLETE || player->IsQuestObjectiveComplete(LightShow, ObjectiveWardsActivated))
+        if (player->GetQuestStatus(LightShow) != QUEST_STATUS_INCOMPLETE)
             return true;
 
-        if (!_activatedBy.insert(player->GetGUID()).second)
+        if (player->IsQuestObjectiveComplete(LightShow, ObjectiveWardsActivated))
         {
-            TC_LOG_INFO("server.taskquest", "Luminescent Ward {}: {} already activated it, no credit", me->GetSpawnId(), player->GetName());
+            TC_LOG_INFO("server.taskquest", "Luminescent Ward {}: {} has all wards activated, no credit", me->GetSpawnId(), player->GetName());
             return true;
+        }
+
+        {
+            std::lock_guard<std::mutex> lock(Lock());
+            std::unordered_set<ObjectGuid::LowType>& used = UsedWards()[player->GetGUID()];
+            if (!player->GetQuestObjectiveData(LightShow, ObjectiveWardsActivated))
+                used.clear();
+
+            if (!used.insert(me->GetSpawnId()).second)
+            {
+                TC_LOG_INFO("server.taskquest", "Luminescent Ward {}: {} already activated it, no credit", me->GetSpawnId(), player->GetName());
+                return true;
+            }
         }
 
         player->KilledMonsterCredit(WardActivatedCredit);
         TC_LOG_INFO("server.taskquest", "Luminescent Ward {}: {} activated it, credit {}", me->GetSpawnId(), player->GetName(), WardActivatedCredit);
         return false;
     }
-
-private:
-    GuidUnorderedSet _activatedBy;
 };
 
 // ---------------------------------------------------------------- stage D, Wrath Unleashed (86849)
