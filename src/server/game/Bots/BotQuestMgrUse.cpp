@@ -652,13 +652,18 @@ namespace
         return nullptr;
     }
 
+    /// Item 1335: how far from its owner a summon still counts as following it. One left behind (stuck on the path, or
+    /// still fighting a Scarlet Ghost at the mine) never reaches the giver's credit radius (Gothik: 10 yd), so it is not
+    /// counted: the bot makes another instead of waiting at the giver for it.
+    constexpr float OWNED_SUMMON_FOLLOW_YD = 30.0f;
+
     uint32 CountLivingOwnedSummons(Player* bot, uint32 entry)
     {
         uint32 have = 0;
         std::list<TempSummon*> owned;
         bot->GetAllMinionsByEntry(owned, entry);
         for (TempSummon* summon : owned)
-            if (summon->IsAlive())
+            if (summon->IsAlive() && bot->IsWithinDistInMap(summon, OWNED_SUMMON_FOLLOW_YD))
                 ++have;
         return have;
     }
@@ -5492,7 +5497,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         return false;
 
     // Item 1335: an objective credited for owned summons (12698's Scarlet Ghouls) is open and fewer of them follow the
-    // bot than it lacks: the objective leg is a bare hint at the giver that finishes on arrival, so go back to the
+    // bot (within OWNED_SUMMON_FOLLOW_YD) than it lacks: the objective leg is a bare hint at the giver that finishes on arrival, so go back to the
     // item use that makes the summons - the nearest earlier `use` row of this quest's item, back to its accept.
     if (Quest const* summonQuest = sObjectMgr->GetQuestTemplate(questId))
         if (QuestObjective const* summonObjective = FindOpenOwnedSummonObjective(bot, summonQuest))
