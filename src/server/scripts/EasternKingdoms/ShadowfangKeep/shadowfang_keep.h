@@ -39,7 +39,13 @@ enum SFKDataTypes
     /*The doors within this instance are all tied to events before becoming actual doors so we have to manually manage them*/
     DATA_ARUGAL_DOOR,
     DATA_SORCERER_GATE,
-    DATA_COURTYARD_DOOR
+    DATA_COURTYARD_DOOR,
+
+    // Troop progression
+    DATA_TEAM_IN_INSTANCE,          // GetData: the team of the first player to enter, 0 before any entered
+    DATA_OUTSIDE_TROUPS_SPAWN,      // SetData: Alliance troops outside the keep after Commander Springvale
+    DATA_GODFREY_INTRO_SPAWN,       // SetData: the Lord Godfrey intro troops (Packleader Ivar Bloodfang / Deathstalker Commander Belmont)
+    DATA_DEBUG_ANNOUNCER
 };
 
 enum SFKCreatureIds
@@ -49,7 +55,14 @@ enum SFKCreatureIds
     NPC_BARON_SILVERLAINE       = 3887,
     NPC_COMMANDER_SPRINGVALE    = 4278,
     NPC_LORD_WALDEN             = 46963,
-    NPC_LORD_GODFREY            = 46964
+    NPC_LORD_GODFREY            = 46964,
+
+    // Troop progression
+    NPC_HIGH_WARLORD_CROMUSH        = 47294,
+    NPC_PACKLEADER_IVAR_BLOODFANG   = 47006,
+    NPC_BLOODFANG_BERSERKER         = 47027,
+    NPC_FORSAKEN_BLIGHTSPREADER     = 47031,
+    NPC_DEBUG_ANNOUNCER             = 43679
 };
 
 enum SKGameObjectIds

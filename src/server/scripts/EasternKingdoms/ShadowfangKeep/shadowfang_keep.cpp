@@ -16,9 +16,26 @@
  */
 
 #include "ScriptMgr.h"
+#include "Creature.h"
+#include "CreatureAI.h"
+#include "InstanceScript.h"
+#include "Player.h"
+#include "shadowfang_keep.h"
 #include "SpellAuraEffects.h"
 #include "SpellScript.h"
 #include "Unit.h"
+
+enum SFKTexts
+{
+    // Packleader Ivar Bloodfang
+    SAY_IVAR_WALDEN_INTRO           = 7,
+
+    // Bloodfang Berserker
+    SAY_SHOW_COMMANDER_SPRINGVALE   = 1,
+
+    // DEBUG Announcer
+    SAY_ANNOUNCE_GARGOYLES          = 0
+};
 
 // 7057 - Haunting Spirits
 class spell_shadowfang_keep_haunting_spirits : public AuraScript
@@ -47,7 +64,92 @@ class spell_shadowfang_keep_haunting_spirits : public AuraScript
     }
 };
 
+// 6422
+class at_sfk_baron_silverlaine_post_floor : public OnlyOnceAreaTriggerScript
+{
+public:
+    at_sfk_baron_silverlaine_post_floor() : OnlyOnceAreaTriggerScript("at_sfk_baron_silverlaine_post_floor") { }
+
+    bool TryHandleOnce(Player* player, AreaTriggerEntry const* /*areaTrigger*/) override
+    {
+        if (Creature* berserker = player->FindNearestCreature(NPC_BLOODFANG_BERSERKER, 15.f, true))
+            if (berserker->IsAIEnabled())
+                berserker->AI()->Talk(SAY_SHOW_COMMANDER_SPRINGVALE, player);
+
+        return true;
+    }
+};
+
+// 6425
+class at_sfk_outside_troups : public OnlyOnceAreaTriggerScript
+{
+public:
+    at_sfk_outside_troups() : OnlyOnceAreaTriggerScript("at_sfk_outside_troups") { }
+
+    bool TryHandleOnce(Player* player, AreaTriggerEntry const* /*areaTrigger*/) override
+    {
+        if (InstanceScript* instance = player->GetInstanceScript())
+            instance->SetData(DATA_OUTSIDE_TROUPS_SPAWN, DONE);
+
+        return true;
+    }
+};
+
+// 6424
+class at_sfk_outside_ivar_bloodfang : public OnlyOnceAreaTriggerScript
+{
+public:
+    at_sfk_outside_ivar_bloodfang() : OnlyOnceAreaTriggerScript("at_sfk_outside_ivar_bloodfang") { }
+
+    bool TryHandleOnce(Player* player, AreaTriggerEntry const* /*areaTrigger*/) override
+    {
+        if (Creature* ivar = player->FindNearestCreature(NPC_PACKLEADER_IVAR_BLOODFANG, 15.f))
+            if (ivar->IsAIEnabled())
+                ivar->AI()->Talk(SAY_IVAR_WALDEN_INTRO, player);
+
+        return true;
+    }
+};
+
+// 6431
+class at_sfk_godfrey_intro : public OnlyOnceAreaTriggerScript
+{
+public:
+    at_sfk_godfrey_intro() : OnlyOnceAreaTriggerScript("at_sfk_godfrey_intro") { }
+
+    bool TryHandleOnce(Player* player, AreaTriggerEntry const* /*areaTrigger*/) override
+    {
+        if (InstanceScript* instance = player->GetInstanceScript())
+            if (instance->GetBossState(BOSS_LORD_GODFREY) != DONE)
+                instance->SetData(DATA_GODFREY_INTRO_SPAWN, DONE);
+
+        return true;
+    }
+};
+
+// 255, 256
+class at_sfk_gargoyle_event : public OnlyOnceAreaTriggerScript
+{
+public:
+    at_sfk_gargoyle_event() : OnlyOnceAreaTriggerScript("at_sfk_gargoyle_event") { }
+
+    bool TryHandleOnce(Player* player, AreaTriggerEntry const* /*areaTrigger*/) override
+    {
+        if (InstanceScript* instance = player->GetInstanceScript())
+            if (Creature* announcer = instance->GetCreature(DATA_DEBUG_ANNOUNCER))
+                if (announcer->IsAIEnabled())
+                    announcer->AI()->Talk(SAY_ANNOUNCE_GARGOYLES);
+
+        return true;
+    }
+};
+
 void AddSC_shadowfang_keep()
 {
     RegisterSpellScript(spell_shadowfang_keep_haunting_spirits);
+    new at_sfk_baron_silverlaine_post_floor();
+    new at_sfk_outside_troups();
+    new at_sfk_outside_ivar_bloodfang();
+    new at_sfk_godfrey_intro();
+    new at_sfk_gargoyle_event();
 }
