@@ -4683,6 +4683,21 @@ bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideSt
         return true;    // the credit may land on a later tick; retried after BOT_PAID_GOSSIP_RETRY_MS up to the attempt cap
 
     Advance(bot, state);
+
+    // What the option did is done before the teleport it started lands: the intro skip rewards the Dalaran
+    // introduction's quests, so the rows that serve them are passed here, in full, rather than read as a step on
+    // their map (2731) that the landing would arm a trip to before the tick's bounded skip pass reaches them.
+    uint32 skipped = 0;
+    for (uint32 round = 0; round < 16; ++round)
+    {
+        uint32 const n = SkipSatisfiedSteps(bot, state, 64);
+        skipped += n;
+        if (!n)
+            break;
+    }
+    if (skipped && state.Route)
+        BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key).UInt("n", skipped)
+            .UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Str("after", "step_gossip_option").Emit();
     return true;
 }
 
