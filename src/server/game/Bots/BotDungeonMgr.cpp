@@ -942,6 +942,18 @@ namespace
         return snapped ? PullReach::Snapped : PullReach::Short;
     }
 
+    // Item 1201: the reach test a pull head faces, asked by `PickNextPack`'s heads and `PickGuideTarget`: the pull path's
+    // end within melee range (plus `BOT_DUNGEON_PULL_REACH_YARDS`), then \a patrolOk (`PatrolReachable`).
+    template <typename PatrolFn>
+    PullReach HeadReach(Player* bot, Creature* creature, Movement::PointsArray* points, PatrolFn&& patrolOk)
+    {
+        PullReach const reach = PullPointReach(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+            bot->GetMeleeRange(creature) + BOT_DUNGEON_PULL_REACH_YARDS, points);
+        if (reach != PullReach::Yes)
+            return reach;
+        return patrolOk(creature) ? PullReach::Yes : PullReach::Patrol;
+    }
+
     /// Item 1182: the waypoint path a creature walks - its own (`WAYPOINT_MOTION_TYPE`), or its formation leader's - or 0.
     /// A creature in combat walks no path (its chase holds it).
     uint32 PatrolPathOf(Creature* creature)
@@ -4262,9 +4274,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             if (gateActive ? GateAct(bot, run, gate, now, movementOverridden) : WalkToGuideStep(bot, run, *step, now, movementOverridden))
                 return false;
 
-            target = PickGuideTarget(bot, *step, density, pack);
+            target = PickGuideTarget(bot, run, *step, density, pack);
             if (target)
                 picker = "guide";
+            // A navigation-link hop toward a guide head took the tick.
+            else if (IsCrossing(bot))
+                return false;
             break;
         }
     }
@@ -5055,11 +5070,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     // that path is (`PatrolReachable`).
     auto const reaches = [this, bot, &run](Creature* creature, Movement::PointsArray& points)
     {
-        PullReach const reach = PullPointReach(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
-            bot->GetMeleeRange(creature) + BOT_DUNGEON_PULL_REACH_YARDS, &points);
-        if (reach != PullReach::Yes)
-            return reach;
-        return PatrolReachable(bot, run, creature) ? PullReach::Yes : PullReach::Patrol;
+        return HeadReach(bot, creature, &points, [this, bot, &run](Creature* c) { return PatrolReachable(bot, run, c); });
     };
 
     // Item 1078: the group the puller's path passes before it reaches the pack.
@@ -6007,7 +6018,7 @@ bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector
     return true;
 }
 
-Creature* BotDungeonMgr::PickGuideTarget(Player* bot, BotGuideStep const& step, PullDensity const& density,
+Creature* BotDungeonMgr::PickGuideTarget(Player* bot, Run& run, BotGuideStep const& step, PullDensity const& density,
     std::vector<ObjectGuid>& outPack)
 {
     if (!step.NpcId)
@@ -6046,35 +6057,58 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, BotGuideStep const& step, 
     if (found.empty())
         return nullptr;
 
-    // The nearest of the guide's own target, so a party that has already killed
-    // one spawn of it takes the next one it can reach.
-    Creature* best = nullptr;
-    float bestDistance = 0.0f;
+    // Nearest to the puller first, so a party that has already killed one spawn of it takes the next one it can
+    // reach. Item 1201: each head is asked the reach test `PickNextPack` asks (`HeadReach`), a bounded number of
+    // times (`Bot.Dungeon.PackProbes`); a head the puller cannot walk to is counted as `guide_<key>` and the next
+    // spawn is tried, so a guide head behind a door or on a floor the mesh does not join is not opened on.
+    std::sort(found.begin(), found.end(), [bot](Unit const* left, Unit const* right)
+    {
+        return bot->GetDistance(left) < bot->GetDistance(right);
+    });
+
+    uint32 const probes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PackProbes", BOT_DUNGEON_PACK_PROBES)));
+    uint32 probed = 0;
     for (Unit* unit : found)
     {
-        Creature* const creature = unit->ToCreature();
-        float const distance = bot->GetDistance(creature);
-        if (!best || distance < bestDistance)
+        Creature* const best = unit->ToCreature();
+        if (!best)
+            continue;
+
+        std::vector<ObjectGuid> pack;
+        if (!CollectPackAround(bot, best, pack))
+            continue;
+
+        // The one gate both pull paths ask (roadmap item 226): a guide target the
+        // density gate refuses is passed over and named exactly like a proximity
+        // candidate, and the caller falls through to the proximity finder - so a
+        // guide step still never stops the run dead.
+        if (std::string const why = density.Refusal(bot, best); !why.empty())
         {
-            best = creature;
-            bestDistance = distance;
+            LogPullRefusal(bot, best, why);
+            return nullptr;
         }
+
+        if (probes && probed >= probes)
+            break;
+        ++probed;
+
+        PullReach const reach = HeadReach(bot, best, nullptr, [this, &run, bot](Creature* c) { return PatrolReachable(bot, run, c); });
+        if (reach != PullReach::Yes)
+        {
+            // Nav-link hops stay with the proximity finder's `nopath` commit, except when the guide head itself is
+            // across a link: the hop consumes the tick and the caller returns.
+            if (TryNavLinkCross(bot, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ(), "nopath"))
+                return nullptr;
+
+            ++run.PullRefused[Trinity::StringFormat("guide_{}", PullReachKey(reach))];
+            continue;
+        }
+
+        outPack = std::move(pack);
+        return best;
     }
 
-    if (!best || !CollectPackAround(bot, best, outPack))
-        return nullptr;
-
-    // The one gate both pull paths ask (roadmap item 226): a guide target the
-    // density gate refuses is passed over and named exactly like a proximity
-    // candidate, and the caller falls through to the proximity finder - so a
-    // guide step still never stops the run dead.
-    if (std::string const why = density.Refusal(bot, best); !why.empty())
-    {
-        LogPullRefusal(bot, best, why);
-        return nullptr;
-    }
-
-    return best;
+    return nullptr;
 }
 
 bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z) const
