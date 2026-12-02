@@ -1,0 +1,10 @@
+# Observable 2c: Andra (the client fighting) finished 20/20 Corrupted Squallfin and killed the Void Manifestation;
+# the server turned Protecting the Flank in 2 s after it completed.
+wth-char Andra
+assert-log 'Player Andra \(Player-1-00000004\): task quest 89440 auto turned in \(no quest ender\)' == 1
+expect 'eval return {done=C_QuestLog.IsQuestFlaggedCompleted(89440)}' 'results[0].done' == true
+expect 'eval return {on=C_QuestLog.IsOnQuest(89440)}' 'results[0].on' == false
+console saveall
+wait-db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid = 4 AND quest = 89440" == 1
+assert-db "SELECT COUNT(*) FROM character_queststatus WHERE guid = 4 AND quest = 89440" == 0
+assert-db "SELECT COUNT(*) FROM character_task_quest_objectives WHERE guid = 4" == 0
