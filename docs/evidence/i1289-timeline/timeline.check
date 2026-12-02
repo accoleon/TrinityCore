@@ -1,0 +1,5 @@
+log Server.log "APPEND map 2813 boss 234648 event 2 spell 1264095 ee 120" >= 3
+log Server.log "APPEND map 2813 boss 234660 event 4 spell 1253811 ee 122" >= 2
+log Server.log "spell 1230298|spell 1228198" == 0
+log Server.log "CLEAR map 2813" >= 1
+log Server.log "CMSG_REQUEST_INSTANCE_ENCOUNTER_EVENT_SYNC from Rayna" >= 2
