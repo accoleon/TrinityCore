@@ -2336,7 +2336,7 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
 
 namespace
 {
-    /// `Bot.Dungeon.DungeonId`: one LFGDungeons id, or a comma/space separated list (the multi-dungeon stress harness). Empty = unset.
+    /// `Bot.Dungeon.DungeonId`: one LFGDungeons id, or a comma/space separated list (the multi-dungeon stress harness). 0 = unset.
     std::vector<uint32> ConfiguredDungeonIds()
     {
         std::vector<uint32> ids;
