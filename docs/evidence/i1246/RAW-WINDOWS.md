@@ -15,3 +15,11 @@ Runs 1-2 (binary 7ba2e4a94f, before the Snowdrift ground fallback):
 - c737da76897126a5356b200d880759f9  Server-run1-part2.log
 - 3fc3d64dd689437489464dd0a6a43007  Server-run1-part1.log
 - b4cd9c507842f20d00b4f9d761c56d25  bots-events-run1-2.sqlite
+
+Run 4 (binary 0b1fd5dacb: Harsh Winter 44242 at 10 yd, 1309951 on every unit inside; acceptance.check 27/27 PASS):
+- a8d2d203f687371353a92e0c6685334d  Server-run4.log - areatrigger 44242 created 119798; The Winter Squall (entry 250478) entered,
+  1309951 present true 119814 / 128313 / 142617, left at its death 170157 / 181500 / 196583; Kbmagea (entry 0) entered 1309951
+  130729, left 132144
+- 2e54ff922790d7a29bfe20fd33a6e2f1  bots-events-run4.sqlite - Combat.rotation.idle why=158 (SPELL_FAILED_VISION_OBSCURED) rows on
+  The Winter Squall; 1309964 Combat.damage.taken rows; the Squall kills
+- 37d2b1d5dc1d06794f38e27e537d1d73  check-run4.txt - the PASS table
