@@ -6788,6 +6788,15 @@ namespace
         return hold;
     }
 
+    /// Why the spots a refused escape asked were not usable (`EscapeSpotUsable`), for the refusal line.
+    struct SpotRejects
+    {
+        uint32 Move = 0;    // inside an un-engaged hostile's aggro radius (dungeon run)
+        uint32 Path = 0;    // no complete path
+        uint32 Long = 0;    // the path is much longer than the straight line
+        uint32 Los = 0;     // no line of sight to the victim from the spot (ranged)
+    };
+
     /// One refusal line per refused source - `escape_too_far` with a victim, `Combat.avoid.hazard what=no_spot`
     /// without one: a bot standing in a mechanic it must not (or cannot) leave says so once per streak.
     /// \a loggedBefore holds the sources refused on the previous tick (already logged), \a refusedNow
@@ -6831,15 +6840,6 @@ namespace
     /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,
     /// kind `hazard`): with the tank fighting the Shadowy Attendants at their spawn, its dodges out of a Haunted
     /// Servitor's ground effect and a Rain of Fire walked it 14-16 yd from Baron Silverlaine and pulled him.
-    /// Why the spots a refused escape asked were not usable (`EscapeSpotUsable`), for the refusal line.
-    struct SpotRejects
-    {
-        uint32 Move = 0;    // inside an un-engaged hostile's aggro radius (dungeon run)
-        uint32 Path = 0;    // no complete path
-        uint32 Long = 0;    // the path is much longer than the straight line
-        uint32 Los = 0;     // no line of sight to the victim from the spot (ranged)
-    };
-
     bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects = nullptr)
     {
         z = bot->GetPositionZ();
