@@ -18,6 +18,7 @@
 #include "Conversation.h"
 #include "ConversationDataStore.h"
 #include "Creature.h"
+#include "CreatureTextMgr.h"
 #include "CreatureAI.h"
 #include "GameObject.h"
 #include "InstanceScript.h"
@@ -27,6 +28,7 @@
 #include "ScriptMgr.h"
 #include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
+#include <cmath>
 #include <map>
 #include <set>
 
@@ -116,6 +118,49 @@ uint32 CheckpointFor(bool hoardmongerDone, bool sentinelDone, bool dreamEntered,
         return SAFE_LOC_WING_WAYSTONE;
     return SAFE_LOC_ENTRANCE;
 }
+}
+
+// The Harsh Winds cycle: the emote at the cycle start, the wind four seconds later for ten seconds, a new cycle every
+// fifty seconds. Players on the dirt patches the snow does not cover are Sheltered and the wind skips them.
+constexpr uint32 WINDS_PERIOD_MS = 50000;
+constexpr uint32 WINDS_BEGIN_MS  = 4000;
+constexpr uint32 WINDS_END_MS    = 14000;
+constexpr uint32 WINDS_TICK_MS   = 250;
+
+// A shelter is the ellipse with the centre and radii given; its area equals the patch's area from the client terrain.
+struct ShelterPatch
+{
+    float x, y, rx, ry;
+};
+
+constexpr ShelterPatch ShelterPatches[] =
+{
+    { 4423.2f, -5575.0f,  6.7f,  8.2f }, //  1
+    { 4423.5f, -5506.0f,  9.6f,  9.1f }, //  2
+    { 4454.9f, -5521.2f,  4.0f,  4.0f }, //  3
+    { 4463.7f, -5520.0f,  4.0f,  4.0f }, //  3
+    { 4515.6f, -5523.6f, 20.3f, 21.4f }, //  4
+    { 4456.9f, -5457.3f,  7.8f,  7.8f }, //  5
+    { 4476.3f, -5501.1f,  3.7f,  5.5f }, //  6
+    { 4487.3f, -5435.2f,  5.0f,  5.0f }, //  7
+    { 4484.3f, -5480.5f,  5.0f,  5.0f }, //  7
+    { 4468.3f, -5393.6f,  5.5f,  5.5f }, //  8
+    { 4488.0f, -5393.8f,  5.5f,  5.5f }, //  8
+    { 4504.2f, -5346.6f,  5.0f,  5.0f }, //  9
+    { 4488.4f, -5344.2f,  5.0f,  5.0f }, //  9
+    { 4540.1f, -5374.4f, 16.3f,  6.5f }  // 10
+};
+
+bool IsOnShelter(Position const& pos)
+{
+    for (ShelterPatch const& patch : ShelterPatches)
+    {
+        float dx = (pos.GetPositionX() - patch.x) / patch.rx;
+        float dy = (pos.GetPositionY() - patch.y) / patch.ry;
+        if (dx * dx + dy * dy <= 1.0f)
+            return true;
+    }
+    return false;
 }
 
 using namespace DenOfNalorakkTraversal;
@@ -282,6 +327,9 @@ public:
                     _avatars[creature->GetSpawnId()] = creature->GetGUID();
                     if (_urnsDone)
                         creature->m_Events.AddEventAtOffset([creature]() { creature->DespawnOrUnsummon(0ms, Seconds(7 * DAY)); }, 100ms);
+                    break;
+                case NPC_THE_WINTER_SQUALL:
+                    _squall = creature->GetGUID();
                     break;
                 case NPC_ZULJARRA_DN:
                     if (creature->GetPositionZ() < 0.0f)
@@ -564,6 +612,130 @@ public:
             }
         }
 
+        void Update(uint32 diff) override
+        {
+            InstanceScript::Update(diff);
+            if (_windsEnded)
+                return;
+
+            _windsTick += diff;
+            if (_windsTick < WINDS_TICK_MS)
+                return;
+            uint32 elapsed = _windsTick;
+            _windsTick = 0;
+            UpdateHarshWinds(elapsed);
+        }
+
+        // One tick of the cycle: starts it when a player stands in Enduring Winter, says the emote, and gives or takes
+        // Harsh Winds and Sheltered by each player's position.
+        void UpdateHarshWinds(uint32 elapsed)
+        {
+            bool anyInArea = false;
+            for (MapReference const& ref : instance->GetPlayers())
+            {
+                Player* player = ref.GetSource();
+                if (player && player->IsInWorld() && player->GetAreaId() == AREA_ENDURING_WINTER)
+                {
+                    anyInArea = true;
+                    break;
+                }
+            }
+
+            if (!_windsRunning)
+            {
+                if (!anyInArea)
+                    return;
+                _windsRunning = true;
+                _windsClock = 0;
+                _windsEmoted = false;
+                TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds cycle start (a player entered Enduring Winter)");
+            }
+            else
+            {
+                if (!anyInArea)
+                {
+                    _windsRunning = false;
+                    TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds cycle stop (no player in Enduring Winter)");
+                }
+                else
+                {
+                    _windsClock += elapsed;
+                    if (_windsClock >= WINDS_PERIOD_MS)
+                    {
+                        _windsClock -= WINDS_PERIOD_MS;
+                        _windsEmoted = false;
+                    }
+                }
+            }
+
+            if (_windsRunning && !_windsEmoted)
+            {
+                _windsEmoted = true;
+                Creature* squall = GetSquall(true);
+                if (squall)
+                    sCreatureTextMgr->SendChat(squall, SAY_HARSH_WINDS_FORM, nullptr, CHAT_MSG_ADDON, LANG_ADDON, TEXT_RANGE_MAP);
+                TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds emote (Squall {})", squall ? "said it" : "not available");
+            }
+
+            bool windBlowing = _windsRunning && _windsClock >= WINDS_BEGIN_MS && _windsClock < WINDS_END_MS;
+            if (windBlowing != _windBlowing)
+            {
+                _windBlowing = windBlowing;
+                TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds {}", windBlowing ? "begin" : "end");
+            }
+
+            Creature* squall = windBlowing ? GetSquall(false) : nullptr;
+            for (MapReference const& ref : instance->GetPlayers())
+            {
+                Player* player = ref.GetSource();
+                if (!player || !player->IsInWorld())
+                    continue;
+
+                bool inArea = player->GetAreaId() == AREA_ENDURING_WINTER;
+                bool sheltered = inArea && IsOnShelter(*player);
+                SetPlayerAura(player, SPELL_SHELTERED, sheltered, nullptr);
+                SetPlayerAura(player, SPELL_HARSH_WINDS, windBlowing && inArea && !sheltered && player->IsAlive(), squall);
+            }
+        }
+
+        void SetPlayerAura(Player* player, uint32 spellId, bool wanted, Unit* caster)
+        {
+            bool has = player->HasAura(spellId);
+            if (wanted == has)
+                return;
+            if (wanted)
+                (caster ? caster : static_cast<Unit*>(player))->AddAura(spellId, player);
+            else
+                player->RemoveAurasDueToSpell(spellId);
+            TC_LOG_DEBUG("scripts", "Den of Nalorakk: {} {} {}", player->GetName(), wanted ? "gains" : "loses", spellId == SPELL_HARSH_WINDS ? "Harsh Winds 1252825" : "Sheltered 1233904");
+        }
+
+        // The Squall's grid is far from the dream's edge: load it so the emote has a speaker.
+        Creature* GetSquall(bool loadGrid)
+        {
+            Creature* squall = instance->GetCreature(_squall);
+            if (!squall && loadGrid)
+            {
+                instance->LoadGrid(SquallSpawn.GetPositionX(), SquallSpawn.GetPositionY());
+                squall = instance->GetCreature(_squall);
+            }
+            return squall;
+        }
+
+        void EndHarshWinds()
+        {
+            _windsEnded = true;
+            _windsRunning = false;
+            _windBlowing = false;
+            for (MapReference const& ref : instance->GetPlayers())
+                if (Player* player = ref.GetSource())
+                {
+                    player->RemoveAurasDueToSpell(SPELL_HARSH_WINDS);
+                    player->RemoveAurasDueToSpell(SPELL_SHELTERED);
+                }
+            TC_LOG_DEBUG("scripts", "Den of Nalorakk: Harsh Winds ended for good (The Winter Squall died)");
+        }
+
         void OnUnitDeath(Unit* unit) override
         {
             Creature* creature = unit->ToCreature();
@@ -572,6 +744,9 @@ public:
 
             switch (creature->GetEntry())
             {
+                case NPC_THE_WINTER_SQUALL:
+                    EndHarshWinds();
+                    break;
                 case BOSS_THE_HOARDMONGER:
                     if (Creature* nanea = instance->GetCreature(_naneaWing))
                         StartDenOfNalorakkConversation(CONVERSATION_NANEA_HOARD_DEAD, nanea, creature->GetPosition(), { nullptr });
@@ -618,6 +793,14 @@ public:
         ObjectGuid _naneaWing;
         ObjectGuid _naneaArena;
         ObjectGuid _zuljarraHub;
+        ObjectGuid _squall;
+        Position const SquallSpawn = { 4519.33f, -5300.50f, 72.94f };
+        uint32 _windsTick = 0;
+        uint32 _windsClock = 0;
+        bool _windsRunning = false;
+        bool _windsEmoted = false;
+        bool _windBlowing = false;
+        bool _windsEnded = false;
         ObjectGuid _zuljarraArena;
         bool _dreamGreeted = false;
         bool _zuljarraHubIntro = false;
