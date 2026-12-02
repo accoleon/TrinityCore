@@ -846,7 +846,12 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     // off-map `|only if` skip in UpdateBot passes it on the first tick, and it runs only while no trip is active.
     bool const onlyExcludes = step < route->Steps.size() && route->Steps[step].HasOnly
         && !EvaluateBotGuideRole(bot, route->Steps[step], BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr);
-    if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, resumeMap) && !onlyExcludes)
+    // Item 1302: nor does a resumed row the bot has already done (its quest rewarded: the intro skip's Dalaran rows on
+    // map 2731, which the router cannot reach) - the satisfied-step seek passes it on the first tick.
+    bool const alreadyDone = step < route->Steps.size() && route->Steps[step].QuestId && !route->Steps[step].Bound
+        && bot->IsQuestRewarded(route->Steps[step].QuestId);
+    if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, resumeMap) && !onlyExcludes
+        && !alreadyDone)
     {
         // The router query runs only when the debug level is on, as the text line's arguments did.
         if (sLog->ShouldLog("bots", LOG_LEVEL_DEBUG))
