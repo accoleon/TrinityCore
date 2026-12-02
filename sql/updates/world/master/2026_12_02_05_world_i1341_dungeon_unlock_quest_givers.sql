@@ -46,3 +46,4 @@ INSERT INTO `creature_questender` (`id`, `quest`, `VerifiedBuild`) VALUES
 (255822, 93651, 69497),
 (255828, 93651, 69497),
 (235405, 86543, 69497);
+-- Re-applying this file leaves the same rows (DELETE-then-INSERT, npcflag OR).

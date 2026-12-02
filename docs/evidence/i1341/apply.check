@@ -1,0 +1,7 @@
+db world "select count(*) from creature where guid between 99401600 and 99401608" == 9
+db world "select count(*) from creature_template where entry in (256875,245297,244446,240215,244521,255822,255828,235386,235405) and npcflag&2=2" == 9
+db world "select count(*) from creature_queststarter where quest in (93850,90822,91958,93575,93651,86543)" == 7
+db world "select count(*) from creature_questender where quest in (93850,90822,91958,93575,93651,86543,90821)" == 11
+db world "select count(*) from creature where id in (256875,245297,244446,240215,244521,255822,255828,235386,235405)" == 9
+log DBErrors.log "9940160|256875|245297|244446|240215|244521|255822|255828|235386|235405|93850|90822|91958|93575|93651|86543" == 0
+log Server.log "i1341" >= 1
