@@ -3486,7 +3486,10 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         case BotGuideAction::Objective:
             if (status == QUEST_STATUS_COMPLETE && !rewarded && IsCompletableArrivalRow(step))
                 return AtArrivalRowPoint(bot, step) && !FindStepZoneExitCaster(bot, step);
-            return finished && !FindStepZoneExitCaster(bot, step);
+            // The row's own objective (`|q Q/N`) full while the quest's others are open is the row done too:
+            // an objective credited by a script before its row ("Complete the Earthcrawl Mines Objectives
+            // |q 78464/6") must not send the bot to the row's map.
+            return (finished || StepOwnObjectiveFull(bot, step, questId)) && !FindStepZoneExitCaster(bot, step);
         case BotGuideAction::Kill:
         case BotGuideAction::Mob:
         case BotGuideAction::Complete:
