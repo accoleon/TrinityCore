@@ -2312,6 +2312,10 @@ bool BotQuestMgr::ForceWalkLeadsIn(Player* bot, State const& state, uint32 index
         }
         if (++rowsAfterChain > LEAD_ROWS)
             break;
+        // Item 1302: a row whose `|only if` excludes this bot is no work after the walk (the intro skip's
+        // `accept 78529 |only if not completedq(83621)` after the Dalaran introduction's last `|walk`).
+        if (row.HasOnly && !EvaluateBotGuideRole(bot, row, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr))
+            continue;
         uint32 const quest = row.QuestId ? row.QuestId : lastQuest;
         if (!quest || !IsStepSatisfied(bot, row, quest))
             return true;
