@@ -140,6 +140,7 @@ DB2Storage<DurabilityCostsEntry>                sDurabilityCostsStore("Durabilit
 DB2Storage<DurabilityQualityEntry>              sDurabilityQualityStore("DurabilityQuality.db2", &DurabilityQualityLoadInfo::Instance);
 DB2Storage<EmotesEntry>                         sEmotesStore("Emotes.db2", &EmotesLoadInfo::Instance);
 DB2Storage<EmotesTextEntry>                     sEmotesTextStore("EmotesText.db2", &EmotesTextLoadInfo::Instance);
+DB2Storage<EncounterEventEntry>                 sEncounterEventStore("EncounterEvent.db2", &EncounterEventLoadInfo::Instance);
 DB2Storage<EmotesTextSoundEntry>                sEmotesTextSoundStore("EmotesTextSound.db2", &EmotesTextSoundLoadInfo::Instance);
 DB2Storage<ExpectedStatEntry>                   sExpectedStatStore("ExpectedStat.db2", &ExpectedStatLoadInfo::Instance);
 DB2Storage<ExpectedStatModEntry>                sExpectedStatModStore("ExpectedStatMod.db2", &ExpectedStatModLoadInfo::Instance);
@@ -498,6 +499,7 @@ namespace
     ArtifactPowersContainer _artifactPowers;
     ArtifactPowerLinksContainer _artifactPowerLinks;
     ArtifactPowerRanksContainer _artifactPowerRanks;
+    std::unordered_map<std::pair<uint32, uint32>, EncounterEventEntry const*> _encounterEvents;
     std::unordered_map<uint32 /*itemId*/, AzeriteEmpoweredItemEntry const*> _azeriteEmpoweredItems;
     std::unordered_map<std::pair<uint32 /*azeriteEssenceId*/, uint32 /*rank*/>, AzeriteEssencePowerEntry const*> _azeriteEssencePowersByIdAndRank;
     std::vector<AzeriteItemMilestonePowerEntry const*> _azeriteItemMilestonePowers;
@@ -795,6 +797,7 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, LocaleConstant defaul
     LOAD_DB2(sDungeonEncounterStore);
     LOAD_DB2(sDurabilityCostsStore);
     LOAD_DB2(sDurabilityQualityStore);
+    LOAD_DB2(sEncounterEventStore);
     LOAD_DB2(sEmotesStore);
     LOAD_DB2(sEmotesTextStore);
     LOAD_DB2(sEmotesTextSoundStore);
@@ -1122,6 +1125,9 @@ void DB2Manager::IndexLoadedStores()
         _artifactPowerLinks[artifactPowerLink->PowerA].push_back(artifactPowerLink->PowerB);
         _artifactPowerLinks[artifactPowerLink->PowerB].push_back(artifactPowerLink->PowerA);
     }
+
+    for (EncounterEventEntry const* encounterEvent : sEncounterEventStore)
+        _encounterEvents.try_emplace({ encounterEvent->DungeonEncounterID, uint32(encounterEvent->SpellID) }, encounterEvent);
 
     for (ArtifactPowerRankEntry const* artifactPowerRank : sArtifactPowerRankStore)
         _artifactPowerRanks[std::pair<uint32, uint8>{ artifactPowerRank->ArtifactPowerID, artifactPowerRank->RankIndex }] = artifactPowerRank;
@@ -2064,6 +2070,11 @@ std::vector<ArtifactPowerEntry const*> DB2Manager::GetArtifactPowers(uint8 artif
 std::vector<uint32> const* DB2Manager::GetArtifactPowerLinks(uint32 artifactPowerId) const
 {
     return Trinity::Containers::MapGetValuePtr(_artifactPowerLinks, artifactPowerId);
+}
+
+EncounterEventEntry const* DB2Manager::GetEncounterEvent(uint32 dungeonEncounterId, uint32 spellId) const
+{
+    return Trinity::Containers::MapGetValuePtr(_encounterEvents, { dungeonEncounterId, spellId });
 }
 
 ArtifactPowerRankEntry const* DB2Manager::GetArtifactPowerRank(uint32 artifactPowerId, uint8 rank) const

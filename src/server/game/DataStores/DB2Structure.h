@@ -1638,6 +1638,19 @@ struct DungeonEncounterEntry
     int32 Unknown1115;
 };
 
+struct EncounterEventEntry
+{
+    uint32 ID;
+    int32 SpellID;
+    int32 Unk1;
+    int32 BroadcastTextID;
+    int8 Severity;
+    int32 Unk4;
+    int32 Flags;
+    int32 IconFileDataID;
+    uint32 DungeonEncounterID;
+};
+
 struct DurabilityCostsEntry
 {
     uint32 ID;

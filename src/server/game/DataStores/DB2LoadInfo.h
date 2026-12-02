@@ -1938,6 +1938,24 @@ struct EmotesTextLoadInfo
     static constexpr DB2LoadInfo Instance{ Fields, 3, &EmotesTextMeta::Instance, HOTFIX_SEL_EMOTES_TEXT };
 };
 
+struct EncounterEventLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[9] =
+    {
+        { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "SpellID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Unk1" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "BroadcastTextID" },
+        { .IsSigned = true, .Type = FT_BYTE, .Name = "Severity" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Unk4" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Flags" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "IconFileDataID" },
+        { .IsSigned = false, .Type = FT_INT, .Name = "DungeonEncounterID" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 9, &EncounterEventMeta::Instance, HOTFIX_SEL_ENCOUNTER_EVENT };
+};
+
 struct EmotesTextSoundLoadInfo
 {
     static constexpr DB2FieldMeta Fields[6] =

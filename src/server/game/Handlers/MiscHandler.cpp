@@ -40,6 +40,7 @@
 #include "InstanceScript.h"
 #include "Language.h"
 #include "Log.h"
+#include "EncounterTimeline.h"
 #include "Map.h"
 #include "MiscPackets.h"
 #include "Object.h"
@@ -1078,6 +1079,16 @@ void WorldSession::HandleServerTimeOffsetRequest(WorldPackets::Misc::ServerTimeO
     WorldPackets::Misc::ServerTimeOffset response;
     response.Time = GameTime::GetSystemTime();
     SendPacket(response.Write());
+}
+
+void WorldSession::HandleRequestInstanceEncounterEventSync(WorldPackets::Instance::RequestInstanceEncounterEventSync& packet)
+{
+    // The reply is an EVENT_SEQUENCE of the map's current timeline (the client takes it through the same path as a sync).
+    InstanceMap* instanceMap = _player->GetMap()->ToInstanceMap();
+    EncounterTimeline* timeline = instanceMap ? instanceMap->GetEncounterTimeline() : nullptr;
+    TC_LOG_INFO("encounter.timeline", "CMSG_REQUEST_INSTANCE_ENCOUNTER_EVENT_SYNC from {} guid {} (map {})", _player->GetName(), packet.Player.ToString(), _player->GetMapId());
+    if (timeline)
+        timeline->SendSequence(_player);
 }
 
 void WorldSession::HandleInstanceLockResponse(WorldPackets::Instance::InstanceLockResponse& packet)
