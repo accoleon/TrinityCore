@@ -38,6 +38,7 @@ class Creature;
 class GameObject;
 class Item;
 struct BotRouteCursor;
+class AuraEffect;
 class Player;
 class Quest;
 class SpellInfo;
@@ -190,6 +191,8 @@ public:
     /// `use_item drink` is on it.
     bool IsEating(Player const* bot) const;
     bool IsDrinking(Player const* bot) const;
+    /// A food / drink aura: one that standing up ends (AuraInterruptFlags Standing).
+    static bool IsSitAura(AuraEffect const* eff);
 
     /// True while the route holds a target of its own (a private `AttackTarget` that is
     /// still alive, or a pack retreat in progress): the assist must not
