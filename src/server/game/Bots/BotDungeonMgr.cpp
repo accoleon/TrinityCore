@@ -9481,10 +9481,17 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
             .UInt("eta_ms", member.EtaMs).Bool("tank", isTank).Bool("fighting", fighting).Emit();
     }
 
-    // A member that fights is moved by its posture (`ShelterSpot`, the tank's `TankHoldsSpot`); a hazard escape
-    // outranks the shelter.
-    if (fighting || movementOverridden)
+    // The tank's fight, and a melee member's on a target inside the shelter, are moved by the posture (`TankHoldsSpot`,
+    // the melee chase); every other member walks to its spot whether or not it holds a target (an assist held back
+    // for threat keeps the victim and runs no posture). A hazard escape outranks the shelter.
+    if (movementOverridden)
         return false;
+    if (fighting)
+    {
+        float sx = 0.0f, sy = 0.0f, sz = 0.0f;
+        if (isTank || !ShelterSpot(bot, bot->GetVictim(), sx, sy, sz))
+            return false;
+    }
 
     MotionMaster* const motion = bot->GetMotionMaster();
     if (inside && bot->GetExactDist2d(member.X, member.Y) <= 2.0f)
