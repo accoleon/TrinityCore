@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE r.quest = 12848 AND c.name IN ('Dknine','Dkten','Dkeleven','Dktwelve','Dkalpha','Dkbravo','Dkcharlie','Dkdelta','Dkecho')" == 9
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid = s.guid WHERE c.name IN ('Dknine','Dkten','Dkeleven','Dktwelve','Dkalpha','Dkbravo','Dkcharlie','Dkdelta','Dkecho')" == 0
