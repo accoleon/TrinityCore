@@ -3,7 +3,7 @@
 #   tools/observe/observe slice-i1302 check stacks/active/slice-i1302/tree/docs/evidence/item-1302-tww-intro-skip/acceptance.check
 
 # the migration applied through the updater
-db world "SELECT state FROM updates WHERE name = '2026_12_01_05_world_tww_intro_skip_isle_of_dorn_beach.sql'" == RELEASED
+db world "SELECT state FROM updates WHERE name = '2026_12_01_06_world_tww_intro_skip_isle_of_dorn_beach.sql'" == RELEASED
 
 # Horde bot Dornhor (staged at step 1 in Orgrimmar): 79573 from the attach grant, 78713 / 83621 / 83543 / 78536 rewarded, 78460 accepted
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Dornhor' AND r.quest IN (79573, 78713, 83621, 83543, 83548, 78530, 78531, 78532, 78533, 78534, 78535, 78536)" == 12
