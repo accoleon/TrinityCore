@@ -646,6 +646,13 @@ public:
             {
                 if (!anyInArea)
                     return;
+                Creature* start = GetSquall(true);
+                if (!start || !start->IsAlive())
+                {
+                    TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds not started: The Winter Squall is dead or missing", GameTime::GetGameTimeMS());
+                    EndHarshWinds();
+                    return;
+                }
                 _windsRunning = true;
                 _windsClock = 0;
                 _windsEmoted = false;
@@ -673,6 +680,12 @@ public:
             {
                 _windsEmoted = true;
                 Creature* squall = GetSquall(true);
+                if (!squall || !squall->IsAlive())
+                {
+                    TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds emote: The Winter Squall is dead or missing", GameTime::GetGameTimeMS());
+                    EndHarshWinds();
+                    return;
+                }
                 if (squall)
                     sCreatureTextMgr->SendChat(squall, SAY_HARSH_WINDS_FORM, nullptr, CHAT_MSG_ADDON, LANG_ADDON, TEXT_RANGE_MAP);
                 TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds emote (Squall {})", GameTime::GetGameTimeMS(), squall ? "said it" : "not available");
