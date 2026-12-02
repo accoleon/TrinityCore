@@ -163,8 +163,6 @@ enum PriestSpells
     SPELL_PRIEST_LEVITATE_EFFECT                    = 111759,
     SPELL_PRIEST_LIGHT_ERUPTION                     = 196812,
     SPELL_PRIEST_LIGHTS_WRATH_VISUAL                = 215795,
-    SPELL_PRIEST_MASOCHISM_TALENT                   = 193063,
-    SPELL_PRIEST_MASOCHISM_PERIODIC_HEAL            = 193065,
     SPELL_PRIEST_MASTER_THE_DARKNESS                = 1253590,
     SPELL_PRIEST_MASTER_THE_DARKNESS_AURA           = 1253591,
     SPELL_PRIEST_MIND_BLAST                         = 8092,
@@ -4421,8 +4419,6 @@ class spell_pri_shadow_mend : public SpellScript
         ({
             SPELL_PRIEST_ATONEMENT,
             SPELL_PRIEST_ATONEMENT_EFFECT,
-            SPELL_PRIEST_MASOCHISM_TALENT,
-            SPELL_PRIEST_MASOCHISM_PERIODIC_HEAL,
             SPELL_PRIEST_SHADOW_MEND_PERIODIC_DUMMY
         });
     }
@@ -4436,10 +4432,9 @@ class spell_pri_shadow_mend : public SpellScript
             int32 periodicAmount = GetHitHeal() / 20;
             int32 damageForAuraRemoveAmount = periodicAmount * 10;
 
-            // Handle Masochism talent
-            if (caster->HasAura(SPELL_PRIEST_MASOCHISM_TALENT) && caster->GetGUID() == target->GetGUID())
-                caster->CastSpell(caster, SPELL_PRIEST_MASOCHISM_PERIODIC_HEAL, CastSpellExtraArgs(GetSpell()).AddSpellMod(SPELLVALUE_BASE_POINT0, periodicAmount));
-            else if (target->IsInCombat() && periodicAmount)
+            // 193063/193065 are Protective Light (a 10% damage taken reduction, scripted by spell_pri_protective_light),
+            // not a periodic heal: a self-cast takes the same periodic damage as any other target.
+            if (target->IsInCombat() && periodicAmount)
             {
                 CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
                 args.SetTriggeringSpell(GetSpell());
