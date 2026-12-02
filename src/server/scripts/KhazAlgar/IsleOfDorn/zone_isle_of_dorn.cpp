@@ -243,15 +243,24 @@ private:
     uint32 _scanTimer;
 };
 
-// 211858 - Queensguard Zirix: held off once brought under 60% health; her swarm then breaks and she withdraws.
-// Every player who fought her with 78533 is credited (aggro, held off, the swarm).
+// 211858 - Queensguard Zirix: held off once brought under 60% health, or once fought for HoldOffTime (her health
+// modifier 50 is the beach's whole defence's, Magni and the Earthen's, not one player's); her swarm then breaks and
+// she withdraws. Every player who fought her with 78533 is credited (aggro, held off, the swarm).
 struct npc_queensguard_zirix : public ScriptedAI
 {
     npc_queensguard_zirix(Creature* creature) : ScriptedAI(creature), _heldOff(false) { }
 
+    static constexpr Milliseconds HoldOffTime = 30s;
+
     void Reset() override
     {
         _heldOff = false;
+        _foughtFor = 0ms;
+    }
+
+    void JustEngagedWith(Unit* /*who*/) override
+    {
+        _foughtFor = 0ms;
     }
 
     void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
@@ -269,10 +278,19 @@ struct npc_queensguard_zirix : public ScriptedAI
             CreditFighters();
     }
 
-    void UpdateAI(uint32 /*diff*/) override
+    void UpdateAI(uint32 diff) override
     {
         if (!UpdateVictim())
             return;
+        _foughtFor += Milliseconds(diff);
+        if (!_heldOff && _foughtFor >= HoldOffTime)
+        {
+            _heldOff = true;
+            CreditFighters();
+            me->CombatStop(true);
+            me->DespawnOrUnsummon(2s, 30s);
+            return;
+        }
         DoMeleeAttackIfReady();
     }
 
@@ -293,6 +311,7 @@ private:
     }
 
     bool _heldOff;
+    Milliseconds _foughtFor = 0ms;
 };
 
 void AddSC_zone_isle_of_dorn()
