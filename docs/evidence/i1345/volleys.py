@@ -36,7 +36,8 @@ import re
 def members(players):
     return set(re.findall(r'([A-Za-z]+)\(', players))
 
-# Each hit goes to one volley: the latest one at most 4 s before it whose snapshot names the hit bot (baseline: same rider).
+# Each hit goes to one volley: of those at most 4 s before it whose snapshot names the hit bot (baseline: same rider),
+# the one whose spears land nearest the hit.
 assigned = {i: [] for i in range(len(volleys))}
 for h in hits:
     best = None
@@ -47,7 +48,8 @@ for h in hits:
             continue
         if spots is not None and h[1] not in members(players):
             continue
-        if best is None or t > volleys[best][0]:
+        # the spear lands ~2.5 s after the snapshot (2 s cast + 0.5 s missile): the volley whose landing is nearest
+        if best is None or abs(h[0] - (t + 2500)) < abs(h[0] - (volleys[best][0] + 2500)):
             best = i
     if best is not None:
         assigned[best].append(h)
