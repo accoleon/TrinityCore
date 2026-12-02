@@ -1,0 +1,24 @@
+# Item 1246: Den of Nalorakk dream-stretch trash abilities. observe slice-i1246 check --since-boot <this file>
+log Server.log "Spell::prepare: spell id 1240280 source 241869 " >= 1
+log Server.log "Spell::prepare: spell id 1241463 source 241869 " >= 1
+log Server.log "Spell::prepare: spell id 1309919 source 241872 " >= 1
+log Server.log "Spell::prepare: spell id 1241226 source 241874 " >= 1
+log Server.log "Spell::prepare: spell id 1239860 source 241876 " >= 1
+log Server.log "Spell::prepare: spell id 1266178 source 241876 " >= 1
+log Server.log "Spell::prepare: spell id 1296518 source 241911 " >= 1
+log Server.log "Spell::prepare: spell id 1309947 source 250478 " >= 1
+log Server.log "Spell::prepare: spell id 1246986 source 245146 " >= 1
+log Server.log "Spell::prepare: spell id 1247028 source 245148 " >= 1
+log Server.log "Glacial Tomb .* hit .*, aura 1241464 present: true" >= 3
+log Server.log "Glacial Tomb .* summoned on .* \(faction 16\)" >= 3
+log Server.log "Glacial Tomb .* destroyed by .* freed: aura 1241464 present false, rooted false" >= 1
+log Server.log "Cryo Surge tick .* on " >= 1
+log Server.log "Snowdrift \(areatrigger 40505\) created" >= 1
+log Server.log "Snowdrift 40505: .* entered, aura 1266193 present true" >= 1
+log Server.log "Snowdrift 40505: .* left, aura 1266193 present false" >= 1
+log Server.log "Harsh Winter 44242: .* entered, aura 1309964 present true" >= 1
+log Server.log "Harsh Winter 44242: .* left, aura 1309964 present false" >= 1
+log Server.log "Spell::prepare: spell id 1247030 source 245148 " >= 1
+log Server.log "Poison Spear Volley from .* spears thrown by entry 245148" >= 1
+log DBErrors.log "1241463|1239860|1246986|1266178|1309947|40505|44242|246591|241874|1265402|nalorakk_(glacial|cryo|poison|snowdrift|harsh)" == 0
+log Server.log "SmartAI.*(241869|241872|241874|241876|241911|250478)|(241869|241872|241874|241876|241911|250478).*SmartAI" == 0
