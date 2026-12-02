@@ -3266,7 +3266,7 @@ public:
         return true;
     }
 
-    /// `.bots unitpos <bot> <spawnId> [<spawnId> ...]` (item 1183) - read-only: each named creature spawn on the bot's map
+    /// `.bots unitpos <bot> [<map>:<instanceId>] <spawnId> [<spawnId> ...]` (item 1183) - read-only: each named creature spawn on the bot's map
     /// instance, its position, alive/combat/engaged state, victim, current movement generator and whether its threat list
     /// holds the bot; one console line and one Debug.test.unitpos row per spawn.
     static bool HandleBotsUnitPosCommand(ChatHandler* handler, std::string_view botName, Tail spawnIds)
@@ -3278,23 +3278,42 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
-        std::istringstream words{ std::string(spawnIds) };
+        // A leading `<map>:<instanceId>` word reads that map instance instead of the bot's own (the bot may have left it).
+        std::string_view rest = spawnIds;
+        while (!rest.empty() && std::isspace(static_cast<unsigned char>(rest.front()))) rest.remove_prefix(1);
+        Map* map = bot->GetMap();
+        if (size_t const colon = rest.find(':'); colon != std::string_view::npos && colon < rest.find(' '))
+        {
+            Optional<uint32> const mapId = Trinity::StringTo<uint32>(rest.substr(0, colon));
+            size_t const end = rest.find(' ');
+            Optional<uint32> const instanceId = Trinity::StringTo<uint32>(rest.substr(colon + 1, end == std::string_view::npos ? std::string_view::npos : end - colon - 1));
+            map = mapId && instanceId ? sMapMgr->FindMap(*mapId, *instanceId) : nullptr;
+            if (!map)
+            {
+                handler->SendSysMessage(Trinity::StringFormat("unitpos map {} not loaded", rest.substr(0, end)));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            rest = end == std::string_view::npos ? std::string_view() : rest.substr(end);
+        }
+        std::istringstream words{ std::string(rest) };
         std::string word;
         while (words >> word)
         {
             Optional<uint64> const spawnId = Trinity::StringTo<uint64>(word);
-            Creature* creature = spawnId ? bot->GetMap()->GetCreatureBySpawnId(*spawnId) : nullptr;
+            Creature* creature = spawnId ? map->GetCreatureBySpawnId(*spawnId) : nullptr;
             if (!creature)
             {
-                handler->SendSysMessage(Trinity::StringFormat("unitpos {} not found on map {} instance {}", word, bot->GetMapId(), bot->GetInstanceId()));
+                handler->SendSysMessage(Trinity::StringFormat("unitpos {} not found on map {} instance {}", word, map->GetId(), map->GetInstanceId()));
                 continue;
             }
             bool const threatBot = creature->GetThreatManager().IsThreatenedBy(bot->GetGUID(), true);
+            float const distBot = bot->GetMap() == map ? bot->GetDistance(creature) : -1.0f;
             uint32 const motion = uint32(creature->GetMotionMaster()->GetCurrentMovementGeneratorType());
             handler->SendSysMessage(Trinity::StringFormat("unitpos {} entry {} alive {} pos ({:.2f},{:.2f},{:.2f}) combat {} engaged {} victim {} motion {} threat_bot {} dist_bot {:.1f}",
                 word, creature->GetEntry(), creature->IsAlive() ? 1 : 0, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
                 creature->IsInCombat() ? 1 : 0, creature->IsEngaged() ? 1 : 0, creature->GetVictim() ? creature->GetVictim()->GetName() : std::string("none"),
-                motion, threatBot ? 1 : 0, bot->GetDistance(creature)));
+                motion, threatBot ? 1 : 0, distBot));
             BotEvent("Debug", "test", "unitpos").Bot(bot).By("gm").UInt("spawn", *spawnId).UInt("entry", creature->GetEntry())
                 .Bool("alive", creature->IsAlive()).Real("unit_x", creature->GetPositionX()).Real("unit_y", creature->GetPositionY())
                 .Real("unit_z", creature->GetPositionZ()).Bool("combat", creature->IsInCombat()).Bool("engaged", creature->IsEngaged())
