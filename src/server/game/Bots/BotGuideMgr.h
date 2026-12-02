@@ -558,6 +558,9 @@ public:
     /// otherwise, or when \a exclude holds the guide. Logs `Guide.selection.selected via=chromie_time_choice` with
     /// \a from (the selection path asking).
     BotGuideRoute const* SelectChromieTimeChoice(Player* bot, std::vector<std::string> const* exclude, char const* from);
+    /// Item 1331: on a map no loaded travel edge leaves, the bot's class guide that starts on that map and is refused
+    /// only for the bot's level above its band maximum (`via=exitless_map_class_guide`); nullptr on a map with an exit.
+    BotGuideRoute const* SelectExitlessMapClassGuide(Player* bot, std::vector<std::string> const* exclude);
 
     /// Item 1045: `SelectRoute` with the dead-share refusal on and no exemption: nullptr when every open guide is dead.
     /// The chain successor and the cursor resume ask it whether a non-dead alternative exists.

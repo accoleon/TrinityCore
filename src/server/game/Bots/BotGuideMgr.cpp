@@ -1533,6 +1533,15 @@ BotGuideRoute const* BotGuideMgr::SelectChromieTimeChoice(Player* bot, std::vect
     if (exclude && std::find(exclude->begin(), exclude->end(), CHROMIE_TIME_GUIDE_KEY) != exclude->end())
         return nullptr;
 
+    // Item 1331: Chromie stands in a capital; a bot on a map no loaded travel edge leaves (the Death Knight starting
+    // zone, map 609) cannot reach her, so the guide is not offered there: the chain on that map sends the bot out.
+    if (!sBotRouter->MapHasExit(bot->GetMapId()))
+    {
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", CHROMIE_TIME_GUIDE_KEY).Str("reason", "map_has_no_exit")
+            .Str("from", from).UInt("level", level).UInt("map", bot->GetMapId()).Emit();
+        return nullptr;
+    }
+
     BotGuideRoute const* route = LoadRoute("zygor", CHROMIE_TIME_GUIDE_KEY, FactionOf(bot));
     if (!route)
         return nullptr;
@@ -1550,6 +1559,9 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
     if (BotGuideRoute const* chromie = SelectChromieTimeChoice(bot, exclude, "select"))
         return chromie;
 
+    if (BotGuideRoute const* classGuide = SelectExitlessMapClassGuide(bot, exclude))
+        return classGuide;
+
     // Item 1045: strict first; the exemption runs today's selection when only dead guides were open.
     bool deadRefused = false;
     if (BotGuideRoute const* route = SelectRouteMode(bot, exclude, true, &deadRefused))
@@ -1566,6 +1578,50 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
             .UInt("dead_quests", dead).UInt("quests", quests).UInt("level", bot->GetLevel()).Emit();
     }
     return route;
+}
+
+BotGuideRoute const* BotGuideMgr::SelectExitlessMapClassGuide(Player* bot, std::vector<std::string> const* exclude)
+{
+    // Item 1331: a bot on a map no loaded travel edge leaves (the Death Knight starting zone, map 609) that has
+    // levelled past its class guide's band has no other route there: every other guide is on a map it cannot reach.
+    // The class guide that starts on the bot's map, refused only for the bot's level above its band maximum, is its
+    // route out. A bot on a map with an exit never takes this path.
+    if (!bot || sBotRouter->MapHasExit(bot->GetMapId()))
+        return nullptr;
+
+    uint8 const race = bot->GetRace();
+    uint8 const botClass = bot->GetClass();
+    uint16 const level = bot->GetLevel();
+    uint32 const mapId = bot->GetMapId();
+    uint8 const faction = FactionOf(bot);
+    for (BotGuideCandidate const& candidate : _guideCandidates)
+    {
+        if (candidate.Kind != BotGuideKind::Zone)
+            continue;
+        if ((candidate.Race && candidate.Race != race) || (candidate.Faction && candidate.Faction != faction))
+            continue;
+        uint8 const guideClass = GuideClass(candidate.Key) ? GuideClass(candidate.Key) : candidate.Class;
+        if (guideClass != botClass)
+            continue;
+        if (exclude && std::find(exclude->begin(), exclude->end(), candidate.Key) != exclude->end())
+            continue;
+        auto const startItr = _guideStartMaps.find(candidate.Key);
+        if (startItr == _guideStartMaps.end() || startItr->second != mapId)
+            continue;
+        bool aboveBandOnly = false;
+        uint16 bandMax = 0;
+        if (GuideFitsBot(candidate.Key, botClass, level, nullptr, &aboveBandOnly, &bandMax) || !aboveBandOnly)
+            continue;
+        if (!GuideValidOrLog(bot, candidate.Key))
+            continue;
+        BotGuideRoute const* route = LoadRoute(candidate.Source, candidate.Key, faction);
+        if (!route)
+            continue;
+        BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).UInt("steps", uint32(route->Steps.size()))
+            .Str("via", "exitless_map_class_guide").UInt("level", level).UInt("band_max", bandMax).UInt("map", mapId).Emit();
+        return route;
+    }
+    return nullptr;
 }
 
 BotGuideRoute const* BotGuideMgr::SelectRouteStrict(Player* bot, std::vector<std::string> const* exclude)
