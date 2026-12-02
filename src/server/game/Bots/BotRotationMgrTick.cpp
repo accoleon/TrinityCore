@@ -5070,7 +5070,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             BotEvent refused("Combat", "rotation", "cast_refused");
             FightSpan(refused.Bot(bot), bot).Str("strategy", strategyName).Str("spell", gateSpell)
                 .Str("result", resultName ? resultName : "unmapped result").UInt("result_id", uint32(result))
-                .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line);
+                .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                .Str("target", castTarget ? castTarget->GetName() : std::string()).Bool("target_friendly", castTarget && bot->IsFriendlyTo(castTarget));
             if (result == SPELL_FAILED_NO_POWER)
             {
                 // Which power is short, and by how much.
