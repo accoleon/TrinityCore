@@ -130,7 +130,7 @@ namespace IsleOfDornBeach
         static constexpr uint32 ZirixDamaged        = 219573;   // 78533 StorageIndex 1 "Hold off Queensguard Zirix"
         static constexpr uint32 ZirixSwarm          = 219575;   // 78533 StorageIndex 2 "Stand against Zirix's swarm"
         static constexpr uint32 ZirixAggro          = 222098;   // 78533 StorageIndex 3 (hidden)
-        static constexpr uint32 PolymorphedVictim   = 214470;   // 78531 hidden survivor credit
+        static constexpr uint32 PolymorphedVictim   = 212693;   // 78531 hidden survivor credit: Brann Bronzebeard, the sheep
     }
 
     /// The objective of \a questId crediting \a creditEntry is complete in \a player's log.
@@ -167,6 +167,7 @@ namespace IsleOfDornBeach
 
 // 414957 Hastily-Prepared Antidote, 414919 Tower Fragment, 415005 Dalaran Power Shard, 414927 Rittsyn's Soulstone,
 // 414871 Sunreaver Satchel: each aids a crash survivor of 78531 (the Tower Fragment two: the guide counts 1 -> 3).
+// The hidden credit is the one the object's own use-spell names (KILL_CREDIT, or its triggered spell's).
 struct go_isle_of_dorn_crash_survivor_aid : public GameObjectAI
 {
     go_isle_of_dorn_crash_survivor_aid(GameObject* go) : GameObjectAI(go) { }
@@ -176,11 +177,11 @@ struct go_isle_of_dorn_crash_survivor_aid : public GameObjectAI
         using namespace IsleOfDornBeach;
         switch (me->GetEntry())
         {
-            case 414957: AidSurvivor(player, { 212693 }, me->GetGUID()); break;            // Hastily-Prepared Antidote
-            case 414919: AidSurvivor(player, { 211995, 212457 }, me->GetGUID()); break;    // Tower Fragment
-            case 415005: AidSurvivor(player, { 211996 }, me->GetGUID()); break;            // Dalaran Power Shard
-            case 414927: AidSurvivor(player, { 213063 }, me->GetGUID()); break;            // Rittsyn's Soulstone
-            case 414871: AidSurvivor(player, { 214472 }, me->GetGUID()); break;            // Sunreaver Satchel
+            case 414957: AidSurvivor(player, { 214470 }, me->GetGUID()); break;            // Hastily-Prepared Antidote: 429935 -> 429938, Marin Noggenfogger
+            case 414919: AidSurvivor(player, { 211995, 212457 }, me->GetGUID()); break;    // Tower Fragment: 429905, Moira and Dagran Thaurissan
+            case 415005: AidSurvivor(player, { 214472 }, me->GetGUID()); break;            // Dalaran Power Shard: 429955, Meryl Felstorm
+            case 414927: AidSurvivor(player, { 213063 }, me->GetGUID()); break;            // Rittsyn's Soulstone: 429911, Ritssyn Flamescowl
+            case 414871: AidSurvivor(player, { 211996 }, me->GetGUID()); break;            // Sunreaver Satchel: 429882 -> 429883, Aethas Sunreaver
             default: return false;
         }
         return true;
