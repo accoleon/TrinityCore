@@ -4677,7 +4677,9 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 
 bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideStep const& step)
 {
-    if (!bot || !step.NpcId || !StepNamesGossipOption(step))
+    // A quest-less row only: a quest's row picks its option through CreditNpcGossipObjective, and a re-pick here each
+    // retry would restart whatever the option starts (an escort, a scripted event) until the attempt cap.
+    if (!bot || !step.NpcId || step.QuestId || !StepNamesGossipOption(step))
         return false;
     if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
         return false;
@@ -4721,7 +4723,6 @@ bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideSt
 
     state.LastPaidGossipMs = now;
     ++state.PaidGossipAttempts;
-    int32 const before = step.QuestId ? GetQuestObjectiveTotal(bot, step.QuestId) : 0;
     int32 const optionId = item->GossipOptionID;
     std::string const optionText = item->OptionText;
     uint32 const mapBefore = bot->GetMapId();
@@ -4733,14 +4734,10 @@ bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideSt
     bot->GetSession()->HandleGossipSelectOptionOpcode(select);
     state.LastInteractNpcId = step.NpcId;
 
-    int32 const after = step.QuestId ? GetQuestObjectiveTotal(bot, step.QuestId) : 0;
     InteractEv("gossip", bot, state, step.NpcId, npc->GetGUID(), step.QuestId, "picked").Str("kind", "step_option")
         .Str("picked_by", pickedBy).Int("gossip_option_id", optionId).UInt("menu", menuId).Str("option_text", optionText)
-        .Int("total_from", before).Int("total_to", after).UInt("map", mapBefore).Bool("teleporting", bot->IsBeingTeleported())
+        .UInt("map", mapBefore).Bool("teleporting", bot->IsBeingTeleported())
         .Emit();
-
-    if (step.QuestId && after == before)
-        return true;    // the credit may land on a later tick; retried after BOT_PAID_GOSSIP_RETRY_MS up to the attempt cap
 
     Advance(bot, state);
 
