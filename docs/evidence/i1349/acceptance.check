@@ -1,0 +1,10 @@
+# Item 1349: observe slice-i1349 check --since-boot <this file>, over the pass-4 boot (all three parties pull-far.sh
+# 16 yd back from The Winter Squall, tank first; the Discipline Priests Kaheal/Kbheal and the Holy Paladin Kcheal).
+# Combat.spacing.posture what=interference_close, cast_refused result_id=158 and Combat.heal.done are event-log rows:
+# events.sql over the run's bots-events.sqlite (RAW-WINDOWS.md).
+# 1. Each party's Squall forms its cloud; the healers walk in from the 16 yd spot.
+log Server.log "Harsh Winter 44242: The Winter Squall \(entry 250478\) entered, aura 1309951 present true" == 3
+log Server.log "Harsh Winter 44242: K[ab]heal \(entry 0\) entered, aura 1309951 present true" == 2
+log Server.log "Harsh Winter 44242: Kcheal \(entry 0\) entered, aura 1309951 present true" == 1
+# 1. No oscillation: one leave per healer (Kbheal and Kcheal at the Squall's death; Kaheal at its own death).
+log Server.log "Harsh Winter 44242: K[abc]heal \(entry 0\) left, aura 1309951 present false" <= 3
