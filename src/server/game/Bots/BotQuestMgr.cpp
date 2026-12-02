@@ -99,6 +99,20 @@ void BotReportGameObjectUse(Player* bot, GameObject const* go)
 
 namespace
 {
+    // Item 1302: the quest a row works on - its own, or (a quest-less `|walk` / click row) the nearest earlier row's.
+    uint32 RowWorkQuest(BotGuideRoute const* route, uint32 step)
+    {
+        if (!route || route->Steps.empty())
+            return 0;
+        for (uint32 i = std::min<uint32>(step, uint32(route->Steps.size()) - 1) + 1, n = 0; i-- > 0 && n < 8; ++n)
+            if (route->Steps[i].QuestId)
+                return route->Steps[i].QuestId;
+        return 0;
+    }
+}
+
+namespace
+{
     // How often the controller runs its logic. Player::Update() ticks much more
     // often; the search/DB work is throttled to this interval.
     constexpr uint32 ACTION_INTERVAL_MS = 250;
@@ -848,8 +862,8 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         && !EvaluateBotGuideRole(bot, route->Steps[step], BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr);
     // Item 1302: nor does a resumed row the bot has already done (its quest rewarded: the intro skip's Dalaran rows on
     // map 2731, which the router cannot reach) - the satisfied-step seek passes it on the first tick.
-    bool const alreadyDone = step < route->Steps.size() && route->Steps[step].QuestId
-        && bot->IsQuestRewarded(route->Steps[step].QuestId);
+    uint32 const workQuest = step < route->Steps.size() ? RowWorkQuest(route, step) : 0;
+    bool const alreadyDone = workQuest && bot->IsQuestRewarded(workQuest);
     if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, resumeMap) && !onlyExcludes
         && !alreadyDone)
     {
@@ -1849,8 +1863,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the seek below runs only after the trip's first leg has already stopped the bot.
     if (!state.RouteTravelActive && state.Route && state.Step < state.Route->Steps.size() && !bot->IsBeingTeleported())
         if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
-            stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap) && state.Route->Steps[state.Step].QuestId
-            && bot->IsQuestRewarded(state.Route->Steps[state.Step].QuestId))
+            stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap) && RowWorkQuest(state.Route, state.Step)
+            && bot->IsQuestRewarded(RowWorkQuest(state.Route, state.Step)))
             if (uint32 const skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP))
             {
                 BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
