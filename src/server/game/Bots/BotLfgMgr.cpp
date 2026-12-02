@@ -2340,7 +2340,7 @@ namespace
     std::vector<uint32> ConfiguredDungeonIds()
     {
         std::vector<uint32> ids;
-        std::string const raw = sConfigMgr->GetStringDefault("Bot.Dungeon.DungeonId", "");
+        std::string const raw = sConfigMgr->GetStringDefault("Bot.Dungeon.DungeonId", "0");
         for (std::string_view token : Trinity::Tokenize(raw, ',', false))
             for (std::string_view part : Trinity::Tokenize(token, ' ', false))
                 if (Optional<uint32> id = Trinity::StringTo<uint32>(part))

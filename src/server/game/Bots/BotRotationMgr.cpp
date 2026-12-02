@@ -1856,7 +1856,7 @@ namespace BotRotationDsl
                 case G_HasPet:              return Value::Num(bot->GetPet() && bot->GetPet()->IsAlive() ? 1 : 0);
                 case G_SelfDispellable:     return Value::Num(node.Args.empty() ? 0 : (HasDebuffOfType(bot, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
                 case G_MapId:               return Value::Num(int64(bot->GetMapId()));
-                case G_AoePreference:       return Value::Num(sConfigMgr->GetBoolDefault("Bot.Rotation.AoePreference", false) ? 1 : 0);
+                case G_AoePreference:       return Value::Num(sConfigMgr->GetBoolDefault("Bot.Rotation.AoePreference", true) ? 1 : 0);
                 // `role` as an element field: with no element the name answers the bot's own
                 // role (`ElementField` handles the element inside `any`/`count`).
                 case G_ElemRole:
