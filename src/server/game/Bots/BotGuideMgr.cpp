@@ -1535,7 +1535,7 @@ BotGuideRoute const* BotGuideMgr::SelectChromieTimeChoice(Player* bot, std::vect
 
     // Item 1331: Chromie stands in a capital; a bot on a map no loaded travel edge leaves (the Death Knight starting
     // zone, map 609) cannot reach her, so the guide is not offered there: the chain on that map sends the bot out.
-    if (!sBotRouter->MapHasExit(bot->GetMapId()))
+    if (!sBotRouter->MapHasExit(bot->GetMapId(), bot))
     {
         BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", CHROMIE_TIME_GUIDE_KEY).Str("reason", "map_has_no_exit")
             .Str("from", from).UInt("level", level).UInt("map", bot->GetMapId()).Emit();
@@ -1586,7 +1586,7 @@ BotGuideRoute const* BotGuideMgr::SelectExitlessMapClassGuide(Player* bot, std::
     // levelled past its class guide's band has no other route there: every other guide is on a map it cannot reach.
     // The class guide that starts on the bot's map, refused only for the bot's level above its band maximum, is its
     // route out. A bot on a map with an exit never takes this path.
-    if (!bot || sBotRouter->MapHasExit(bot->GetMapId()))
+    if (!bot || sBotRouter->MapHasExit(bot->GetMapId(), bot))
         return nullptr;
 
     uint8 const race = bot->GetRace();

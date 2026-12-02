@@ -207,7 +207,7 @@ bool BotRouter::GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& h) co
     return true;
 }
 
-bool BotRouter::MapHasExit(uint32 mapId)
+bool BotRouter::MapHasExit(uint32 mapId, Player* bot)
 {
     if (!EnsureLoaded())
         return true;
@@ -218,6 +218,23 @@ bool BotRouter::MapHasExit(uint32 mapId)
         for (Link const& l : n.Out)
             if (l.To < _nodes.size() && _nodes[l.To].Map != mapId)
                 return true;
+    }
+    // Item 1331: a spell or item teleport (kinds 8/9) is cast where the bot stands, so Plan links it from any map
+    // (the start node); one the bot can use now, landing on another map, is an exit too.
+    if (bot)
+    {
+        PlanCtx cx;
+        cx.Bot = bot;
+        for (uint32 ei : _instant)
+        {
+            EdgeRow const& e = _edges[ei];
+            if (e.DstNode == UINT32_MAX || _nodes[e.DstNode].Map == mapId)
+                continue;
+            if ((e.Faction == 1 && bot->GetTeamId() != TEAM_ALLIANCE) || (e.Faction == 2 && bot->GetTeamId() == TEAM_ALLIANCE))
+                continue;
+            if (GateOk(cx, e.HasGate, e.Gate) && EdgeUsableFor(bot, e))
+                return true;
+        }
     }
     return false;
 }

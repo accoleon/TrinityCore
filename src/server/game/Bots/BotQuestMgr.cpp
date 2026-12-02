@@ -4016,7 +4016,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     bool aboveBandOnly = false;
     uint16 bandMax = 0;
     bool const fits = sBotGuideMgr->GuideFitsBot(cursor->GuideKey, bot->GetClass(), bot->GetLevel(), &why, &aboveBandOnly, &bandMax);
-    if (!fits && aboveBandOnly && !sBotRouter->MapHasExit(bot->GetMapId()))
+    if (!fits && aboveBandOnly && !sBotRouter->MapHasExit(bot->GetMapId(), bot))
     {
         GuideEvBot("cursor", "kept_over_band", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step)
             .UInt("level", bot->GetLevel()).UInt("band_max", bandMax).UInt("map", bot->GetMapId()).Emit();
@@ -4036,7 +4036,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // has no opinion.
     if (uint32 const cursorStepMap = StepTargetMap(stored, cursorStep);
         cursorStepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, cursorStepMap)
-        && stored->StartMapId != bot->GetMapId() && !sBotRouter->MapHasExit(bot->GetMapId()))
+        && stored->StartMapId != bot->GetMapId() && !sBotRouter->MapHasExit(bot->GetMapId(), bot))
     {
         GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "step_map_unreachable")
             .UInt("step_map", cursorStepMap).UInt("map", bot->GetMapId()).Emit();

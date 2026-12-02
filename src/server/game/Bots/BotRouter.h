@@ -106,7 +106,9 @@ public:
     /// Item 1312: true when a loaded edge leaves \a mapId - a link (a row's own direction, or the reverse of a
     /// two-way row the router walks back) from a node on the map to a node on another map. True when the
     /// router could not load: an unknown graph counts as "has an exit", so the caller drops the cursor as before.
-    bool MapHasExit(uint32 mapId);
+    /// With \a bot, a spell or item teleport (kind 8/9, cast from any map) the bot can use now that lands on another
+    /// map counts as an exit too, as Plan links it from the bot's start (item 1331).
+    bool MapHasExit(uint32 mapId, Player* bot = nullptr);
 
 private:
     BotRouter() = default;
