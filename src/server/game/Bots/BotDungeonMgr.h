@@ -291,6 +291,16 @@ public:
     /// or the spent `Bot.Dungeon.ConjureHoldSeconds`.
     bool ConjureOwnsMovement(Player* bot) const;
 
+    /// The shelter phase of an instance hazard the instance script reports (`InstanceScript::GetBotShelterState`):
+    /// whether the run of \a bot is moving its members into shelter or holding them there, and \a bot stands in the
+    /// hazard's area. The follow layer (`BotAI::UpdateInstanceParty`) and the spacing step-aside yield while this
+    /// holds; the party assist does not.
+    bool ShelterOwnsMovement(Player* bot) const;
+    /// The shelter spot of \a member, a non-tank member of a run in the shelter phase, while it fights \a target:
+    /// true with the spot in \a x / \a y / \a z when the member stands there (every ranged member and healer; a melee
+    /// member whose target stands outside the shelter). False leaves the member's posture in charge.
+    bool ShelterSpot(Player* member, Unit* target, float& x, float& y, float& z);
+
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus
     {
@@ -758,6 +768,40 @@ private:
         /// disengage` (an encounter is in progress), 1 `regroup at the instance
         /// entrance`.
         int8 WipeShape = -1;
+        /// The shelter phase (`UpdateShelter`): an instance hazard with shelters is running. `ShelterSeek` is on
+        /// from the moment the run moves its members into shelter (the hazard's warning, its blowing, or the tank's
+        /// lead before the warning) until the hazard has passed; `ShelterSeekCycle` is the hazard cycle that seek
+        /// belongs to. `ShelterMembers` is each member's shelter for the current seek. `ShelterLeadMs` is how long
+        /// before the hazard the seek starts, from the tank's walk to its nearest shelter. `ShelterGate*` is the
+        /// tank's last decision on leaving its shelter in the calm (`ShelterLeaveHolds`).
+        struct ShelterMember
+        {
+            int32 Index = -1;       // the shelter ellipse (-2: none reachable)
+            uint32 Order = 0;
+            float X = 0.0f;
+            float Y = 0.0f;
+            float Z = 0.0f;
+            float PathYd = 0.0f;
+            uint32 EtaMs = 0;
+            uint32 PickedMs = 0;
+            bool Arrived = false;
+            bool HoldLogged = false;
+            char const* Via = "";
+        };
+        bool ShelterActive = false;
+        bool ShelterSeek = false;
+        uint32 ShelterSeekCycle = 0;
+        uint32 ShelterSeekSinceMs = 0;
+        uint32 ShelterLeadMs = 0;
+        uint32 ShelterLeadEvalMs = 0;
+        uint32 ShelterLastPhase = 0xFF;
+        std::map<ObjectGuid, ShelterMember> ShelterMembers;   // bot-state: owner Run
+        uint32 ShelterGateEvalMs = 0;
+        bool ShelterGateHold = false;
+        bool ShelterGatePull = false;
+        ObjectGuid ShelterGateTarget;
+        uint32 ShelterGateLogMs = 0;
+        int32 ShelterGateLogged = -1;
         /// The run's own entrance (R5): the position the party was first seen at
         /// on this map, captured once per run. Never the instance script's
         /// `GetEntranceLocation()` - that is a `world_safe_locs` id nothing in this
@@ -1524,6 +1568,19 @@ private:
     /// party objects members placed, and walk this member to each one it has
     /// not taken from yet. True when the take owns the member's movement.
     bool UpdateConjure(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// Per member, while the instance reports a hazard with shelters: moves the member into its shelter for the
+    /// hazard's warning and blowing (and the tank's lead before it) and holds it there. True when it owns the member's
+    /// movement for the tick (a member fighting a target is left to its posture, which `ShelterSpot` /
+    /// `TankHoldsSpot` keep in the shelter).
+    bool UpdateShelter(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// The tank's calm-time gate: true while the tank stands on a shelter and leaving it now - the guide walk to the
+    /// next shelter along the path, or a pull of \a pullTarget and the walk back - would not end before the next
+    /// hazard starts. Writes a throttled `Dungeon.shelter.leave` row with the time budget.
+    bool ShelterLeaveHolds(Player* bot, Run& run, uint32 now, Unit* pullTarget);
+    /// Whether the run is in its shelter seek and \a bot stands in the hazard's area.
+    bool ShelterSeeking(Player* bot, Run const& run) const;
+    /// The tank's shelter spot while the run is in its shelter seek (\a x / \a y / \a z), false otherwise.
+    bool ShelterTankSpot(Player* tank, Run const& run, float& x, float& y, float& z) const;
     /// The bounded first-pull hold - true while a placer in
     /// the party has not placed or a gathered member has not taken; logs once
     /// when `Bot.Dungeon.ConjureHoldSeconds` is spent and the pull opens.

@@ -2701,6 +2701,10 @@ void BotAI::UpdateSpacing(uint32 now)
     if (sBotDungeonMgr->ConjureOwnsMovement(me))
         return;
 
+    // A member holding its shelter from an instance hazard is not stepped aside out of it.
+    if (sBotDungeonMgr->ShelterOwnsMovement(me))
+        return;
+
     // `quiet`: the framework's Bot.* keys are documented in `configs/bots.d/bots.conf`, a root-repo
     // file a slice must not write; reading quietly keeps the worldserver from flooding
     // "Missing name" until the canonical config carries the key.
@@ -3050,6 +3054,10 @@ void BotAI::UpdateInstanceParty()
         return;
 
     bool const assisting = UpdatePartyAssist(anchor);
+    // A member walking into (or holding) its shelter from an instance hazard does not follow the tank; it still
+    // fights through the assist above.
+    if (!assisting && sBotDungeonMgr->ShelterOwnsMovement(me))
+        return;
     if (!assisting)
     {
         // A follower whose anchor is far may *initiate* the
@@ -6464,7 +6472,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     if (!isTank)
     {
         float sx = 0.0f, sy = 0.0f, sz = 0.0f;
-        if (sBotDungeonMgr->SightPullSpot(me, sx, sy, sz))
+        // The sight pull's point, or the member's shelter spot while the party shelters from an instance hazard.
+        if (sBotDungeonMgr->SightPullSpot(me, sx, sy, sz) || sBotDungeonMgr->ShelterSpot(me, target, sx, sy, sz))
         {
             _meleeChaseGenerator = nullptr;
             MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
