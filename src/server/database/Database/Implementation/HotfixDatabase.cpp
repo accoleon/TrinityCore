@@ -621,6 +621,11 @@ void HotfixDatabaseConnection::DoPrepareStatements()
     PREPARE_LOCALE_STMT(HOTFIX_SEL_DUNGEON_ENCOUNTER, "SELECT ID, Name_lang FROM dungeon_encounter_locale WHERE (`VerifiedBuild` > 0) = ?"
         " AND locale = ?", CONNECTION_SYNCH);
 
+    // EncounterEvent.db2
+    PrepareStatement(HOTFIX_SEL_ENCOUNTER_EVENT, "SELECT ID, SpellID, Unk1, BroadcastTextID, Severity, Unk4, Flags, IconFileDataID, DungeonEncounterID"
+        " FROM encounter_event WHERE (`VerifiedBuild` > 0) = ?", CONNECTION_SYNCH);
+    PREPARE_MAX_ID_STMT(HOTFIX_SEL_ENCOUNTER_EVENT, "SELECT MAX(ID) + 1 FROM encounter_event", CONNECTION_SYNCH);
+
     // DurabilityCosts.db2
     PrepareStatement(HOTFIX_SEL_DURABILITY_COSTS, "SELECT ID, WeaponSubClassCost1, WeaponSubClassCost2, WeaponSubClassCost3, WeaponSubClassCost4, "
         "WeaponSubClassCost5, WeaponSubClassCost6, WeaponSubClassCost7, WeaponSubClassCost8, WeaponSubClassCost9, WeaponSubClassCost10, "

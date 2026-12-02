@@ -224,4 +224,96 @@ WorldPacket const* BossKill::Write()
 
     return &_worldPacket;
 }
+
+ByteBuffer& operator<<(ByteBuffer& data, TimelineEvent const& event)
+{
+    data << uint8(event.Severity);
+    data << uint32(event.EventInstanceID);
+    data << uint32(event.SequenceKey);
+    data << uint32(event.SpellID);
+    data << uint32(event.Occurrences.size());
+    data << uint32(event.Flags);
+    data << uint32(0);
+    data << uint32(0);
+    data << uint32(event.IconFileID);
+    data << event.Unit;
+    data << uint32(0);
+    data << uint32(event.Icons);
+    data << int32(event.QueueHoldMs);
+    data << uint32(0);
+    data << uint8(0);
+    for (TimelineEvent::Occurrence const& occurrence : event.Occurrences)
+    {
+        data << uint32(occurrence.DurationMs);
+        data << Bits<1>(occurrence.IsApproximate);
+        data.FlushBits();
+    }
+    data << Bits<1>(event.Paused);
+    data << Bits<1>(event.Blocked);
+    data.FlushBits();
+    return data;
+}
+
+WorldPacket const* InstanceEncounterEventSequence::Write()
+{
+    _worldPacket << uint32(Events.size());
+    for (TimelineEvent const& event : Events)
+        _worldPacket << event;
+    return &_worldPacket;
+}
+
+WorldPacket const* InstanceEncounterTimelineSync::Write()
+{
+    _worldPacket << uint32(Events.size());
+    _worldPacket << Player;
+    _worldPacket << uint32(Unknown);
+    for (TimelineEvent const& event : Events)
+        _worldPacket << event;
+    return &_worldPacket;
+}
+
+WorldPacket const* InstanceEncounterEventAppend::Write()
+{
+    _worldPacket << uint32(Events.size());
+    for (TimelineEvent const& event : Events)
+        _worldPacket << event;
+    return &_worldPacket;
+}
+
+WorldPacket const* InstanceEncounterEventRespawn::Write()
+{
+    _worldPacket << uint32(Events.size());
+    _worldPacket << uint32(Unknown);
+    for (TimelineEvent const& event : Events)
+        _worldPacket << event;
+    return &_worldPacket;
+}
+
+WorldPacket const* InstanceEncounterEventBlockedChanged::Write()
+{
+    _worldPacket << Event;
+    return &_worldPacket;
+}
+
+WorldPacket const* InstanceEncounterEventCastUpdate::Write()
+{
+    _worldPacket << uint32(EventInstanceID);
+    _worldPacket << uint32(Unknown1);
+    _worldPacket << Unit;
+    _worldPacket << uint32(Unknown2);
+    _worldPacket << uint8(State);
+    _worldPacket << int8(OccurrenceIndex);
+    _worldPacket << uint32(Unknown3);
+    _worldPacket << uint32(Unknown4);
+    _worldPacket << Bits<1>(RemoveWholeEvent);
+    _worldPacket << Bits<1>(Paused);
+    _worldPacket << Bits<1>(Blocked);
+    _worldPacket.FlushBits();
+    return &_worldPacket;
+}
+
+void RequestInstanceEncounterEventSync::Read()
+{
+    _worldPacket >> Player;
+}
 }

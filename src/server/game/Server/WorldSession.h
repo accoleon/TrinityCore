@@ -458,6 +458,7 @@ namespace WorldPackets
     {
         class InstanceInfo;
         class InstanceLockResponse;
+        class RequestInstanceEncounterEventSync;
         class ResetInstances;
     }
 
@@ -1790,6 +1791,7 @@ class TC_GAME_API WorldSession
         void HandleWhoIsOpcode(WorldPackets::Who::WhoIsRequest& packet);
         void HandleResetInstancesOpcode(WorldPackets::Instance::ResetInstances& packet);
         void HandleInstanceLockResponse(WorldPackets::Instance::InstanceLockResponse& packet);
+        void HandleRequestInstanceEncounterEventSync(WorldPackets::Instance::RequestInstanceEncounterEventSync& packet);
 
         // Looking for Dungeon/Raid
         void SendLfgPlayerLockInfo();

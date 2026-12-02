@@ -20,6 +20,7 @@
 
 #include "Packet.h"
 #include "ObjectGuid.h"
+#include <vector>
 
 namespace WorldPackets
 {
@@ -321,6 +322,117 @@ namespace WorldPackets
 
             WorldPacket const* Write() override;
             uint32 DungeonEncounterID = 0;
+        };
+
+        /// One boss timeline entry of the 12.x client (the layout of the client's TimelineEvent reader).
+        struct TimelineEvent
+        {
+            struct Occurrence
+            {
+                uint32 DurationMs = 0;
+                bool IsApproximate = false;
+            };
+
+            uint8 Severity = 0;
+            uint32 EventInstanceID = 0;
+            uint32 SequenceKey = 0;
+            uint32 SpellID = 0;
+            uint32 Flags = 0;           // bit 0 set: the client skips the event
+            uint32 IconFileID = 0;
+            ObjectGuid Unit;
+            uint32 Icons = 0;
+            int32 QueueHoldMs = 0;
+            std::vector<Occurrence> Occurrences;
+            bool Paused = false;
+            bool Blocked = false;
+        };
+
+        ByteBuffer& operator<<(ByteBuffer& data, TimelineEvent const& event);
+
+        /// Replaces the client's timeline set: stored ids not in the list are removed (an empty list clears it).
+        class InstanceEncounterEventSequence final : public ServerPacket
+        {
+        public:
+            explicit InstanceEncounterEventSequence() : ServerPacket(SMSG_INSTANCE_ENCOUNTER_EVENT_SEQUENCE, 4 + 80) { }
+
+            WorldPacket const* Write() override;
+
+            std::vector<TimelineEvent> Events;
+        };
+
+        /// TIMELINE_SYNC: occurrence times are absolute client times; the client ignores a guid that is not the player's.
+        class InstanceEncounterTimelineSync final : public ServerPacket
+        {
+        public:
+            explicit InstanceEncounterTimelineSync() : ServerPacket(SMSG_INSTANCE_ENCOUNTER_TIMELINE_SYNC, 4 + 18 + 4 + 80) { }
+
+            WorldPacket const* Write() override;
+
+            ObjectGuid Player;
+            uint32 Unknown = 0;
+            std::vector<TimelineEvent> Events;
+        };
+
+        /// Adds (or updates) timeline entries, never removes.
+        class InstanceEncounterEventAppend final : public ServerPacket
+        {
+        public:
+            explicit InstanceEncounterEventAppend() : ServerPacket(SMSG_INSTANCE_ENCOUNTER_EVENT_APPEND, 4 + 80) { }
+
+            WorldPacket const* Write() override;
+
+            std::vector<TimelineEvent> Events;
+        };
+
+        class InstanceEncounterEventRespawn final : public ServerPacket
+        {
+        public:
+            explicit InstanceEncounterEventRespawn() : ServerPacket(SMSG_INSTANCE_ENCOUNTER_EVENT_RESPAWN, 8 + 80) { }
+
+            WorldPacket const* Write() override;
+
+            uint32 Unknown = 0;
+            std::vector<TimelineEvent> Events;
+        };
+
+        class InstanceEncounterEventBlockedChanged final : public ServerPacket
+        {
+        public:
+            explicit InstanceEncounterEventBlockedChanged() : ServerPacket(SMSG_INSTANCE_ENCOUNTER_EVENT_BLOCKED_CHANGED, 80) { }
+
+            WorldPacket const* Write() override;
+
+            TimelineEvent Event;
+        };
+
+        class InstanceEncounterEventCastUpdate final : public ServerPacket
+        {
+        public:
+            explicit InstanceEncounterEventCastUpdate() : ServerPacket(SMSG_INSTANCE_ENCOUNTER_EVENT_CAST_UPDATE, 48) { }
+
+            WorldPacket const* Write() override;
+
+            uint32 EventInstanceID = 0;
+            uint32 Unknown1 = 0;
+            ObjectGuid Unit;
+            uint32 Unknown2 = 0;
+            uint8 State = 0;            // 1: cast started on that occurrence, other: finished
+            int8 OccurrenceIndex = 0;
+            uint32 Unknown3 = 0;
+            uint32 Unknown4 = 0;
+            bool RemoveWholeEvent = false;
+            bool Paused = false;
+            bool Blocked = false;
+        };
+
+        class RequestInstanceEncounterEventSync final : public ClientPacket
+        {
+        public:
+            explicit RequestInstanceEncounterEventSync(WorldPacket&& packet) : ClientPacket(CMSG_REQUEST_INSTANCE_ENCOUNTER_EVENT_SYNC, std::move(packet)) { }
+
+            void Read() override;
+
+            ObjectGuid Player;
         };
     }
 }

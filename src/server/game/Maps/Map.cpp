@@ -37,6 +37,7 @@
 #include "InstanceLockMgr.h"
 #include "InstancePackets.h"
 #include "InstanceScenario.h"
+#include "EncounterTimeline.h"
 #include "InstanceScript.h"
 #include "Log.h"
 #include "MMapManager.h"
@@ -2933,7 +2934,7 @@ template TC_GAME_API void Map::RemoveFromMap(Conversation*, bool);
 InstanceMap::InstanceMap(uint32 id, time_t expiry, uint32 InstanceId, Difficulty SpawnMode, TeamId InstanceTeam, InstanceLock* instanceLock,
     Optional<uint32> lfgDungeonsId)
   : Map(id, expiry, InstanceId, SpawnMode),
-    i_data(nullptr), i_script_id(0), i_instanceLock(instanceLock), i_lfgDungeonsId(lfgDungeonsId)
+    i_data(nullptr), i_script_id(0), i_timeline(std::make_unique<EncounterTimeline>(this)), i_instanceLock(instanceLock), i_lfgDungeonsId(lfgDungeonsId)
 {
     //lets initialize visibility distance for dungeons
     InstanceMap::InitVisibilityDistance();
@@ -3067,6 +3068,9 @@ void InstanceMap::Update(uint32 t_diff)
 
     if (i_scenario)
         i_scenario->Update(t_diff);
+
+    if (i_timeline && i_data)
+        i_timeline->Update(t_diff);
 
     if (i_instanceExpireEvent && i_instanceExpireEvent < GameTime::GetSystemTime())
     {
