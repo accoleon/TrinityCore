@@ -2997,6 +2997,33 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     // actually missing; leave the quest to the give-up path, whose `objective_no_credit`
     // row is the honest bucket for "the world cannot credit this objective" and now names
     // the objective (RecordObjectiveDefect).
+    // Item 1302: the guide's item has credited everything its own spell serves (the Teleportation Scroll 227669's
+    // KILL_CREDIT 228581 "Use the teleportation scroll", its DUMMY the teleport): the row's use is done, and the
+    // quest's other objectives ("Meet Jaina in Silithus") are the next rows'. Zygor's `|complete zone("Silithus")`.
+    if (questId && guideItemId && !step.Bound)
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+            if (Item* item = FindUsableQuestItem(bot, guideItemId))
+                if (uint32 const spellId = GetItemOnUseSpell(item))
+                {
+                    std::vector<uint32> served;
+                    bool selfCast = false;
+                    GetItemCreditedObjectives(spellId, GetQuestItemCastSpell(item, spellId), quest, served, selfCast);
+                    bool const allFull = !served.empty() && std::ranges::all_of(served, [&](uint32 objectiveId)
+                    {
+                        QuestObjective const* objective = sObjectMgr->GetQuestObjective(objectiveId);
+                        return objective && (objective->StorageIndex < 0
+                            ? bot->IsQuestObjectiveComplete(quest->GetQuestId(), objective->ID)
+                            : bot->GetQuestObjectiveData(*objective) >= objective->Amount);
+                    });
+                    if (allFull)
+                    {
+                        DiagStep(bot, state, "the item's own credit is full; the quest's other objectives are the next rows'",
+                            "item " + std::to_string(guideItemId) + " spell " + std::to_string(spellId));
+                        Advance(bot, state);
+                        return;
+                    }
+                }
+
     if (questId && HasIncompleteInteractionObjective(bot, questId))
     {
         // Item 775: the use cannot credit the quest's open objective - stop, not skip.
