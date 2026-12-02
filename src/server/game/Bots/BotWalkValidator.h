@@ -113,7 +113,7 @@ namespace BotWalkValidator
     bool AppliesTo(Unit const* unit);
 
     // The unit stands on the surface of liquid deeper than it is tall: the map's liquid status is WATER_WALK
-    // (z within 0.1 yd above the level, which Unit::IsInWater does not count), it has no water walking or hover
+    // or ABOVE_WATER within 0.5 yd of the level (which Unit::IsInWater does not count), it has no water walking or hover
     // and is not flying, so it can dive.
     bool OnSwimmableSurface(Unit const* unit);
 

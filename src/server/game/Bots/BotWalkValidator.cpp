@@ -211,7 +211,10 @@ bool BotWalkValidator::OnSwimmableSurface(Unit const* unit)
     LiquidData liquid;
     ZLiquidStatus const status = unit->GetMap()->GetLiquidStatus(unit->GetPhaseShift(), unit->GetPositionX(), unit->GetPositionY(),
         unit->GetPositionZ(), {}, &liquid, unit->GetCollisionHeight());
-    if (!(status & LIQUID_MAP_WATER_WALK))
+    // WATER_WALK covers z within 0.1 yd above the level; a knockback or a landing settles a little higher (ABOVE_WATER),
+    // still within SURFACE_BAND_YD, the band BotSteer's fall to the surface leaves alone.
+    constexpr float SURFACE_BAND_YD = 0.5f;
+    if (!(status & LIQUID_MAP_WATER_WALK) && !((status & LIQUID_MAP_ABOVE_WATER) && unit->GetPositionZ() - liquid.level <= SURFACE_BAND_YD))
         return false;
     return liquid.level - liquid.depth_level > unit->GetCollisionHeight();
 }
