@@ -18,6 +18,13 @@
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "DatabaseEnv.h"
+#include "Log.h"
+#include "ObjectMgr.h"
+#include "QuestDef.h"
+#include "QuestPackets.h"
+#include "WorldSession.h"
+#include <mutex>
 #include "DB2Structure.h"
 #include "GameObject.h"
 #include "GameTime.h"
@@ -542,6 +549,252 @@ private:
     uint8 _remainingSummons;
 };
 
+/*######
+## at_task_quest_area - an area (bonus objective) task quest: QuestType 3, no quest giver
+######*/
+
+// A serverside areatrigger whose template is listed in `areatrigger_task_quest` covers the quest's area.
+// Entering it adds the quest (CanTakeQuest + CanAddQuest), with the objective progress saved on the last exit restored.
+// Leaving it while the quest is still incomplete saves the progress to `character_task_quest_objectives` and removes the
+// quest from the log (QuestForceRemoved to the client). A complete or rewarded quest is never touched; a quest still in
+// the log at logout stays there (the logout save already ran) and the login check below removes it when the player
+// logs in outside every area of that quest. A new area quest is SQL only: an areatrigger with this ScriptName and one
+// `areatrigger_task_quest` row.
+namespace TaskQuestArea
+{
+    using ObjectiveData = std::map<uint32 /*objectiveId*/, int32>;
+
+    struct PlayerProgress
+    {
+        bool Loaded = false;
+        std::map<uint32 /*questId*/, ObjectiveData> Quests;
+    };
+
+    std::once_flag _mappingOnce;
+    std::map<std::pair<uint32, bool>, uint32> _questByAreaTrigger;
+    std::set<uint32> _areaQuests;
+
+    // characters DB rows are the persistent copy; this cache is the authority while the server runs (writes are async)
+    std::mutex _progressLock;
+    std::unordered_map<ObjectGuid::LowType, PlayerProgress> _progress;
+
+    void LoadMapping()
+    {
+        std::call_once(_mappingOnce, []()
+        {
+            if (QueryResult result = WorldDatabase.Query("SELECT `AreaTriggerId`, `IsCustom`, `QuestId` FROM `areatrigger_task_quest`"))
+            {
+                do
+                {
+                    Field* fields = result->Fetch();
+                    uint32 questId = fields[2].GetUInt32();
+                    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+                    if (!quest)
+                    {
+                        TC_LOG_ERROR("sql.sql", "Table `areatrigger_task_quest`: quest {} does not exist (AreaTriggerId {})", questId, fields[0].GetUInt32());
+                        continue;
+                    }
+                    _questByAreaTrigger[{ fields[0].GetUInt32(), fields[1].GetUInt8() != 0 }] = questId;
+                    _areaQuests.insert(questId);
+                } while (result->NextRow());
+            }
+            TC_LOG_INFO("server.loading", ">> Loaded {} task quest areatriggers", _questByAreaTrigger.size());
+        });
+    }
+
+    uint32 GetQuestFor(AreaTrigger const* at)
+    {
+        LoadMapping();
+        if (!at->GetTemplate())
+            return 0;
+        auto itr = _questByAreaTrigger.find({ at->GetTemplate()->Id.Id, at->GetTemplate()->Id.IsCustom });
+        return itr != _questByAreaTrigger.end() ? itr->second : 0;
+    }
+
+    // caller holds _progressLock
+    PlayerProgress& GetProgress(ObjectGuid::LowType guid)
+    {
+        PlayerProgress& progress = _progress[guid];
+        if (!progress.Loaded)
+        {
+            progress.Loaded = true;
+            if (QueryResult result = CharacterDatabase.PQuery("SELECT `quest`, `objective`, `data` FROM `character_task_quest_objectives` WHERE `guid` = {}", guid))
+            {
+                do
+                {
+                    Field* fields = result->Fetch();
+                    progress.Quests[fields[0].GetUInt32()][fields[1].GetUInt32()] = fields[2].GetInt32();
+                } while (result->NextRow());
+            }
+        }
+        return progress;
+    }
+
+    bool IsInsideAreaOf(Player const* player, uint32 questId)
+    {
+        for (AreaTrigger const* at : player->GetInsideAreaTriggers())
+            if (at->IsInWorld() && GetQuestFor(at) == questId)
+                return true;
+        return false;
+    }
+
+    std::string FormatData(ObjectiveData const& data)
+    {
+        std::string text;
+        for (auto const& [objectiveId, value] : data)
+            text += Trinity::StringFormat("{}{}={}", text.empty() ? "" : ",", objectiveId, value);
+        return text;
+    }
+
+    // the quest is in the log and incomplete: save its objective data, then take it out of the log
+    void SaveAndRemove(Player* player, Quest const* quest, char const* why)
+    {
+        uint32 questId = quest->GetQuestId();
+        ObjectiveData data;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.StorageIndex >= 0)
+                data[objective.ID] = player->GetQuestObjectiveData(objective);
+
+        ObjectGuid::LowType guid = player->GetGUID().GetCounter();
+        {
+            std::lock_guard<std::mutex> lock(_progressLock);
+            GetProgress(guid).Quests[questId] = data;
+        }
+
+        CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+        trans->PAppend("DELETE FROM `character_task_quest_objectives` WHERE `guid` = {} AND `quest` = {}", guid, questId);
+        for (auto const& [objectiveId, value] : data)
+            trans->PAppend("INSERT INTO `character_task_quest_objectives` (`guid`, `quest`, `objective`, `data`) VALUES ({}, {}, {}, {})", guid, questId, objectiveId, value);
+        CharacterDatabase.CommitTransaction(trans);
+
+        player->RemoveActiveQuest(questId);
+        player->AbandonQuest(questId);
+        player->DespawnPersonalSummonsForQuest(questId);
+        if (quest->GetLimitTime())
+            player->RemoveTimedQuest(questId);
+        player->SendDirectMessage(WorldPackets::Quest::QuestForceRemoved(questId).Write());
+
+        TC_LOG_INFO("server.taskquest", "Task quest area: {} ({}) left the area of quest {} ({}): removed from the log, saved progress {}",
+            player->GetName(), player->GetGUID().ToString(), questId, why, FormatData(data));
+    }
+
+    void OnEnter(Player* player, uint32 questId)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return;
+
+        QuestStatus status = player->GetQuestStatus(questId);
+        if (status != QUEST_STATUS_NONE)
+        {
+            TC_LOG_DEBUG("server.taskquest", "Task quest area: {} entered the area of quest {} with status {}: nothing to do", player->GetName(), questId, uint32(status));
+            return;
+        }
+
+        if (!player->CanTakeQuest(quest, false) || !player->CanAddQuest(quest, false))
+        {
+            TC_LOG_INFO("server.taskquest", "Task quest area: {} ({}) entered the area of quest {}: CanTakeQuest/CanAddQuest refused", player->GetName(), player->GetGUID().ToString(), questId);
+            return;
+        }
+
+        player->AddQuest(quest, nullptr);
+
+        ObjectGuid::LowType guid = player->GetGUID().GetCounter();
+        ObjectiveData saved;
+        {
+            std::lock_guard<std::mutex> lock(_progressLock);
+            PlayerProgress& progress = GetProgress(guid);
+            if (auto itr = progress.Quests.find(questId); itr != progress.Quests.end())
+            {
+                saved = std::move(itr->second);
+                progress.Quests.erase(itr);
+            }
+        }
+
+        if (!saved.empty())
+        {
+            for (QuestObjective const& objective : quest->GetObjectives())
+                if (objective.StorageIndex >= 0)
+                    if (auto itr = saved.find(objective.ID); itr != saved.end() && itr->second)
+                        player->SetQuestObjectiveData(objective, std::min(itr->second, objective.Amount));
+
+            CharacterDatabase.PExecute("DELETE FROM `character_task_quest_objectives` WHERE `guid` = {} AND `quest` = {}", guid, questId);
+        }
+
+        TC_LOG_INFO("server.taskquest", "Task quest area: {} ({}) entered the area of quest {}: quest added, restored progress {}",
+            player->GetName(), player->GetGUID().ToString(), questId, saved.empty() ? std::string("none") : FormatData(saved));
+
+        if (player->CanCompleteQuest(questId))
+            player->CompleteQuest(questId);
+    }
+
+    void OnExit(Player* player, uint32 questId)
+    {
+        if (player->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return;
+
+        // logout: the quest stays in the log (the logout save already ran); the login check settles it
+        if (player->GetSession()->PlayerLogout())
+            return;
+
+        // still inside another area of the same quest
+        if (IsInsideAreaOf(player, questId))
+            return;
+
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+            SaveAndRemove(player, quest, "exit");
+    }
+}
+
+struct at_task_quest_area : AreaTriggerAI
+{
+    at_task_quest_area(AreaTrigger* areatrigger) : AreaTriggerAI(areatrigger), _questId(TaskQuestArea::GetQuestFor(areatrigger)) { }
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        if (Player* player = unit->ToPlayer())
+            if (_questId)
+                TaskQuestArea::OnEnter(player, _questId);
+    }
+
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
+    {
+        if (Player* player = unit->ToPlayer())
+            if (_questId)
+                TaskQuestArea::OnExit(player, _questId);
+    }
+
+private:
+    uint32 _questId;
+};
+
+// a quest of an area kept in the log over a logout: 10 s after login (the areatriggers around the player have updated by
+// then) it leaves the log, its progress saved, unless the player stands in one of its areas
+class player_task_quest_area_login : public PlayerScript
+{
+public:
+    player_task_quest_area_login() : PlayerScript("player_task_quest_area_login") { }
+
+    void OnLogin(Player* player, bool /*firstLogin*/) override
+    {
+        TaskQuestArea::LoadMapping();
+        bool any = false;
+        for (uint32 questId : TaskQuestArea::_areaQuests)
+            if (player->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+                any = true;
+        if (!any)
+            return;
+
+        player->m_Events.AddEventAtOffset([player]()
+        {
+            for (uint32 questId : TaskQuestArea::_areaQuests)
+                if (player->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE && !TaskQuestArea::IsInsideAreaOf(player, questId))
+                    if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+                        TaskQuestArea::SaveAndRemove(player, quest, "login outside the area");
+        }, 10s);
+    }
+};
+
 void AddSC_areatrigger_scripts()
 {
     new AreaTrigger_at_coilfang_waterfall();
@@ -558,4 +811,6 @@ void AddSC_areatrigger_scripts()
     RegisterAreaTriggerAI(areatrigger_action_capture_flag);
     RegisterAreaTriggerAI(at_void_orb_harbinger);
     RegisterAreaTriggerAI(at_abyssal_portal_harbinger);
+    RegisterAreaTriggerAI(at_task_quest_area);
+    new player_task_quest_area_login();
 }

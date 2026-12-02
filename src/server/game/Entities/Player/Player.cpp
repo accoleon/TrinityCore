@@ -15472,8 +15472,30 @@ void Player::CompleteQuest(uint32 quest_id)
             SetQuestSlotState(questStatus->Slot, QUEST_STATE_COMPLETE);
 
         if (Quest const* qInfo = sObjectMgr->GetQuestTemplate(quest_id))
+        {
             if (qInfo->HasFlag(QUEST_FLAGS_TRACKING_EVENT))
                 RewardQuest(qInfo, LootItemType::Item, 0, this, false);
+            else if (qInfo->GetQuestType() == QUEST_TYPE_TASK && qInfo->HasFlag(QUEST_FLAGS_AUTO_COMPLETE)
+                && sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(quest_id).begin() == sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(quest_id).end()
+                && sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(quest_id).begin() == sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(quest_id).end())
+            {
+                // A task quest (bonus objective) that completes itself and has no quest ender is turned in by the
+                // server. Deferred: CompleteQuest runs inside UpdateQuestObjectiveProgress, and RewardQuest ->
+                // RemoveActiveQuest would erase the objective statuses that loop is iterating.
+                m_Events.AddEventAtOffset([this, quest_id]()
+                {
+                    if (GetQuestStatus(quest_id) != QUEST_STATUS_COMPLETE)
+                        return;
+
+                    Quest const* quest = sObjectMgr->GetQuestTemplate(quest_id);
+                    if (!quest || !CanRewardQuest(quest, false))
+                        return;
+
+                    TC_LOG_INFO("server.taskquest", "Player {} ({}): task quest {} auto turned in (no quest ender)", GetName(), GetGUID().ToString(), quest_id);
+                    RewardQuest(quest, LootItemType::Item, 0, this, false);
+                }, 2s);
+            }
+        }
     }
 
     if (sWorld->getBoolConfig(CONFIG_QUEST_ENABLE_QUEST_TRACKER)) // check if Quest Tracker is enabled
