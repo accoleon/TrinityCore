@@ -4491,15 +4491,22 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     else if (Vehicle* carrying = bot->GetVehicleKit(); carrying && carrying->IsVehicleInUse())
         return true;    // out of the water: hold until the passenger's credit lands
 
-    Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
-    if (npc && !npc->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+    if (state.UsedClickQuest != questId)
     {
-        // The nearest one is already carried (its spell-click flag is gone): take the nearest one still clickable.
+        state.UsedClickQuest = questId;
+        state.UsedClicks.clear();
+    }
+    auto usedClick = [&state](Creature const* c) { return std::ranges::find(state.UsedClicks, c->GetGUID()) != state.UsedClicks.end(); };
+    Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
+    if (npc && (!npc->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || usedClick(npc)))
+    {
+        // The nearest one is already carried (its spell-click flag is gone) or credited nothing for this bot before:
+        // take the nearest one still clickable.
         std::list<Creature*> all;
         bot->GetCreatureListWithEntryInGrid(all, step.NpcId, BOT_NPC_SEARCH_RANGE);
         Creature* clickable = nullptr;
         for (Creature* c : all)
-            if (c->IsAlive() && c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && bot->InSamePhase(c)
+            if (c->IsAlive() && c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && bot->InSamePhase(c) && !usedClick(c)
                 && (!clickable || bot->GetExactDist2d(c) < bot->GetExactDist2d(clickable)))
                 clickable = c;
         if (clickable)
@@ -4569,6 +4576,10 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             int32 const afterClick = GetQuestObjectiveTotal(bot, questId);
             InteractEv("click", bot, state, npc->GetEntry(), npc->GetGUID(), questId, afterClick != before ? "credited" : "credits_nothing")
                 .Str("kind", "spell_click").Int("total_from", before).Int("total_to", afterClick).Emit();
+            // A click can land later (a spell's credit): one with no credit yet is not retried on the same creature
+            // when another is clickable, and a credited creature is passed over for the next.
+            if (state.PaidGossipAttempts >= 1 && afterClick == before && !usedClick(npc))
+                state.UsedClicks.push_back(npc->GetGUID());
         }
         // A row whose Zygor `|complete` counts several clicks (`Destroy #5# Damaged Arcane Relics`) holds
         // until that count is met; each click credits one and the next click takes the nearest one still standing.
