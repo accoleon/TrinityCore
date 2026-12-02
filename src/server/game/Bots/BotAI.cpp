@@ -6444,12 +6444,20 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // target. A hop then owns the movement (UpdateInstanceParty returns on IsCrossing before the assist); a held
             // approach is driven from here every tick, ahead of the chase it replaces. ChaseFallsShort is cached 2 s, the
             // crossing's mouth gate and re-probe and the approach's probe cadence bound the rest.
+            // Item 1298: the approach is held for this creature (its guid), not for where it stood when the approach began.
             if (!inReach && ChaseFallsShort(target)
                 && (sBotDungeonMgr->TryNavLinkCross(me, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase")
-                    || sBotDungeonMgr->TryNavLinkApproach(me, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase")))
+                    || (_chaseApproachHeld = sBotDungeonMgr->TryNavLinkApproach(me, target->GetPositionX(), target->GetPositionY(),
+                        target->GetPositionZ(), "chase", target->GetGUID()))))
             {
                 _meleeChaseGenerator = nullptr;
                 return;
+            }
+            // Item 1298: the chase no longer takes the approach branch: a held chase approach ends without a cooldown.
+            if (_chaseApproachHeld)
+            {
+                _chaseApproachHeld = false;
+                sBotDungeonMgr->ReleaseChaseApproach(me, inReach ? "in_reach" : "chase_reaches");
             }
             bool const installedAngle = installedBehind && std::fabs(_meleeChaseAngle - wantAngle) < 0.01f;
 

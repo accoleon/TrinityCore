@@ -2931,7 +2931,7 @@ bool BotDungeonMgr::IsCrossing(Player* bot) const
     return bot && _navHops.find(bot->GetGUID()) != _navHops.end();
 }
 
-bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz, char const* reason)
+bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz, char const* reason, ObjectGuid targetGuid)
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
@@ -2969,8 +2969,14 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
         for (NavLink const& l : map->second)
             if (l.Id == a.LinkId)
                 approachUse = l.UseType != 0;
-        bool const sameTarget = approachUse || (std::fabs(a.Tx - tx) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
-            && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS);
+        // Item 1298: a chase approach is held for the creature, not for the spot it stood at when the approach began: a
+        // creature that walks on is still the target while the chase falls short of it (the call site asks only then); a
+        // different creature ends it.
+        bool const chaseGuid = !a.TargetGuid.IsEmpty() && !targetGuid.IsEmpty();
+        bool const chaseSame = chaseGuid && a.TargetGuid == targetGuid;
+        bool const chaseChanged = chaseGuid && a.TargetGuid != targetGuid;
+        bool const sameTarget = !chaseChanged && (approachUse || chaseSame || (std::fabs(a.Tx - tx) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS
+            && std::fabs(a.Ty - ty) <= BOT_DUNGEON_NAV_APPROACH_TARGET_YARDS));
         float const toMouth = bot->GetExactDist(a.Nx, a.Ny, a.Nz);
         // Item 1285: a held `use` approach is checked again every BOT_DUNGEON_NAV_APPROACH_PROBE_MS and released when the
         // link stopped being the way: the bot's own path now reaches the target (or stops within
@@ -3021,16 +3027,27 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
                 BotSteer::MoveTo(bot, a.Px, a.Py, a.Pz, "dungeon_navlink_approach");
             return true;
         }
-        BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", a.LinkId)
-            .Str("result", toMouth <= a.Radius ? "in_mouth" : !sameTarget ? "target_changed" : "timed_out")
-            .Str("reason", reason ? reason : "").Real("to_mouth", toMouth).Emit();
+        {
+            BotEvent endRow("Travel", "navlink", "approach");
+            endRow.Bot(bot).Str("via", "dungeon").UInt("link", a.LinkId)
+                .Str("result", toMouth <= a.Radius ? "in_mouth" : !sameTarget ? "target_changed" : "timed_out")
+                .Str("reason", reason ? reason : "").Real("to_mouth", toMouth);
+            if (!a.TargetGuid.IsEmpty())
+                endRow.UInt("target_guid", a.TargetGuid.GetCounter())
+                    .Real("target_moved", std::sqrt((a.Tx - tx) * (a.Tx - tx) + (a.Ty - ty) * (a.Ty - ty)));
+            endRow.Emit();
+        }
         // A link reached or given up on is not approached again within the crossing's cooldown.
         uint32 const cooldownMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Travel.NavLink.CooldownSeconds", 15))) * 1000;
         bool useLink = false;
         for (NavLink const& l : map->second)
             if (l.Id == a.LinkId)
                 useLink = l.UseType != 0;
-        if (toMouth > a.Radius && !useLink)
+        // Item 1298: a chase approach whose creature changed leaves the link open (the next creature is usually on the same
+        // floor) and probes the new one at once.
+        if (!a.TargetGuid.IsEmpty() && chaseChanged)
+            _navApproachProbeMs.erase(bot->GetGUID());
+        else if (toMouth > a.Radius && !useLink)
             _navLinkCooldown[bot->GetGUID()][a.LinkId] = now + cooldownMs;
         _navApproach.erase(held);
         return false;
@@ -3158,6 +3175,7 @@ bool BotDungeonMgr::TryNavLinkApproach(Player* bot, float tx, float ty, float tz
     approach.Tx = tx;
     approach.Ty = ty;
     approach.Tz = tz;
+    approach.TargetGuid = targetGuid;
     approach.Nx = nX;
     approach.Ny = nY;
     approach.Nz = nZ;
@@ -7473,6 +7491,22 @@ Creature* BotDungeonMgr::FollowNextTarget(Player* member) const
         return nullptr;
     Creature* const head = ObjectAccessor::GetCreature(*member, entry->second.Pack.front());
     return head && head->IsAlive() && !head->IsInCombat() ? head : nullptr;
+}
+
+/// Item 1298: ends the bot's held chase approach (one begun with a creature's guid) without a cooldown, when the chase
+/// no longer needs the link (the creature is in reach, or the chase reaches it).
+bool BotDungeonMgr::ReleaseChaseApproach(Player* bot, char const* why)
+{
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    auto const held = bot ? _navApproach.find(bot->GetGUID()) : _navApproach.end();
+    if (held == _navApproach.end() || held->second.TargetGuid.IsEmpty())
+        return false;
+    BotEvent("Travel", "navlink", "approach").Bot(bot).Str("via", "dungeon").UInt("link", held->second.LinkId)
+        .Str("result", "released").Str("why", why).Str("reason", "chase")
+        .Real("to_mouth", bot->GetExactDist(held->second.Nx, held->second.Ny, held->second.Nz))
+        .UInt("target_guid", held->second.TargetGuid.GetCounter()).Emit();
+    _navApproach.erase(held);
+    return true;
 }
 
 bool BotDungeonMgr::DropNavApproach(Player* bot, char const* why)
