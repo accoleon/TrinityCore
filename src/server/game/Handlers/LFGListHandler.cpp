@@ -19,7 +19,7 @@
 #include "Log.h"
 #include "WorldSession.h"
 
-// The read-only half of the group finder's premade list, roadmap item 74. Every handler here answers
+// The read-only half of the group finder's premade list. Every handler here answers
 // with the "nothing" state: the player has no listing, is locked out of nothing, and the search finds
 // no groups. That is enough for the client's window to open and its list panel to finish loading
 // instead of waiting on opcodes the core never answered.
@@ -37,7 +37,7 @@ void WorldSession::HandleLfgListGetStatus(WorldPackets::LFGList::LfgListGetStatu
 
 void WorldSession::HandleLfgListSearch(WorldPackets::LFGList::LfgListSearch& /*packet*/)
 {
-    // The query itself is unread (see LfgListSearch); this slice has no entries to filter, so the
+    // The query itself is unread (see LfgListSearch); there are no entries to filter, so the
     // answer is the empty result set whatever was asked for.
     TC_LOG_DEBUG("lfg", "CMSG_LFG_LIST_SEARCH {}: answering with 0 results", GetPlayerInfo());
 

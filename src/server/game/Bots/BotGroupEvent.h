@@ -25,7 +25,7 @@ class ObjectGuid;
 class Player;
 
 /**
- * The common fields of the structured log's Group events (item 833, docs/structured-log-design.md 'Events').
+ * The common fields of the structured log's Group events (docs/structured-log-design.md 'Events').
  *
  * `GroupInstanceBlock` writes the *instance block* the `finder.*` and `run.enter` / `run.end` / `run.leave`
  * rows carry: `lfg_dungeon` (LFGDungeons id), `map`, `instance_id` (0 before the instance exists),

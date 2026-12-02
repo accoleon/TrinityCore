@@ -30,7 +30,7 @@
 
 namespace
 {
-// Item 317: DBErrors residual family. The per-row finding stays at DEBUG; the loader flushes one
+// DBErrors residual family. The per-row finding stays at DEBUG; the loader flushes one
 // ERROR summary with the occurrence count, the distinct affected ids and a few samples.
 struct DberrorsFamilyAggregate
 {

@@ -467,7 +467,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             StartFury();
     }
 
-    // Item 1220: the energy-gated casts still to come this cycle, for the bot healer's predictor. A cast of the
+    // The energy-gated casts still to come this cycle, for the bot healer's predictor. A cast of the
     // step at its mark runs at the first EVENT_ENERGY tick that brings the energy to the mark (EnergyTick adds 1
     // before it tests), one step per tick; nothing while Fury channels (no tick refills the bar) and Fury itself
     // is not listed (a self aura, no damage).

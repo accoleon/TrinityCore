@@ -131,7 +131,7 @@ void BotGroupStuckMgr::Load()
         } while (result->NextRow());
     }
 
-    // Item 833: worded so the moved `group stuck` sighting lines' pattern does not match this startup line (it stays text).
+    // Worded so the moved `group stuck` sighting lines' pattern does not match this startup line (it stays text).
     BotEvent("Debug", "startup", "group_stuck_ledger").By("framework").UInt("known", _known.size()).UInt("closed", _closed.size()).Emit();
 }
 
@@ -152,7 +152,7 @@ void BotGroupStuckMgr::Update(uint32 now)
     uint32 const windowSeconds = uint32(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Dungeon.GroupStuck.WindowSeconds", BOT_GROUP_STUCK_WINDOW_SECONDS), 1, 86400));
     uint32 const windowMs = windowSeconds * 1000;
 
-    // The widen (roadmap item 223, round 2): a fightable attacker farther than the
+    // The widen: a fightable attacker farther than the
     // party's pull range is not progress, so it no longer resets the window. The
     // existing pull key, read live like the rest (never a new one).
     float const pullRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", 60.0f);
@@ -331,7 +331,7 @@ void BotGroupStuckMgr::Update(uint32 now)
             classification = "false_combat";
             detail = "tank_no_fightable";
             tail = Trinity::StringFormat("the tank is in combat but nothing fightable is attacking it");
-            // Item 1160: the tank's victim as the core holds it - in combat, engaged (a threat list), its motion and
+            // The tank's victim as the core holds it - in combat, engaged (a threat list), its motion and
             // the counts of its threat list and combat references - so the row says which side holds the fight.
             if (Unit* const victim = tank->GetVictim())
                 tail += Trinity::StringFormat("; victim '{}' in combat {}, engaged {}, motion {}, threat list {}, combat refs {}, tank combat refs {}",
@@ -407,7 +407,7 @@ void BotGroupStuckMgr::Update(uint32 now)
         state.LastLogMs = now;
         state.ProgressMs = now;
 
-        // Item 833: one `Group.stuck.stuck` row per stuck, written by `RecordGroupStuck` (first sighting or repeat).
+        // One `Group.stuck.stuck` row per stuck, written by `RecordGroupStuck` (first sighting or repeat).
         Sighting sighting;
         sighting.Bot = tank ? tank : farthest;
         sighting.Group = group->GetGUID();
@@ -420,7 +420,7 @@ void BotGroupStuckMgr::Update(uint32 now)
 
 namespace
 {
-    /// Item 833: the one `Group.stuck.stuck` row of a stuck group (`result` recorded, or refused for a kind outside the
+    /// The one `Group.stuck.stuck` row of a stuck group (`result` recorded, or refused for a kind outside the
     /// vocabulary).
     void EmitGroupStuck(uint32 mapId, std::string const& classification, std::string const& detail, std::string const& context,
         BotGroupStuckMgr::Sighting const* sighting, char const* result, bool known)

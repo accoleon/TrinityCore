@@ -2844,20 +2844,20 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
             if (MountCapabilityEntry const* mountCapability = sMountCapabilityStore.LookupEntry(GetAmountAsInt()))
             {
                 target->SetFlightCapabilityID(mountCapability->FlightCapabilityID, true);
-                // item 448 (stefalwow): no-op unless Skyriding.Enable
+                // No-op unless Skyriding.Enable
                 target->SetDriveCapabilityID(mountCapability->DriveCapabilityID, false);
-                // Item 625: a capability without a speed aura (ModSpellAuraID 0) casts nothing.
+                // A capability without a speed aura (ModSpellAuraID 0) casts nothing.
                 if (mountCapability->ModSpellAuraID > 0)
                     target->CastSpell(target, mountCapability->ModSpellAuraID, this);
             }
 
-            // item 448 slice B (stefalwow HandleAuraMounted): a rider with a flying riding skill
-            // skyrides unless the Steady Flight style (404468) is on - phase 1 (item 233,
-            // Player::UpdateFlightStyleAura) forces 404468 outside skyriding areas, so the area
+            // A rider with a flying riding skill
+            // skyrides unless the Steady Flight style (404468) is on - `Player::UpdateFlightStyleAura`
+            // forces 404468 outside skyriding areas, so the area
             // decision stays there. Gated by Skyriding.Enable.
             if (Player* player = target->ToPlayer())
             {
-                // item 448 slice C: humans only - a bot session never skyrides (user 2026-10-12)
+                // Humans only - a bot session never skyrides
                 if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && !player->GetSession()->IsBotSession()
                     && (player->HasSpell(90265) || player->HasSpell(34091) || player->HasSpell(34090))
                     && !player->HasAura(404468))
@@ -2902,12 +2902,12 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
                 target->RemoveAurasDueToSpell(mountCapability->ModSpellAuraID, target->GetGUID());
 
         target->SetFlightCapabilityID(0, true);
-        // item 448 (stefalwow): clear any drive capability set on mount (no-op when none was set)
+        // Clear any drive capability set on mount (no-op when none was set)
         target->SetDriveCapabilityID(0, true);
 
-        // item 448 slice B: undo the skyriding mount state (removal is always allowed, so state
+        // Undo the skyriding mount state (removal is always allowed, so state
         // set while Skyriding.Enable was on stays removable after it is turned off).
-        // item 448 slice D: only on the real removal - a ChangeAmount (mount capability change,
+        // Only on the real removal - a ChangeAmount (mount capability change,
         // e.g. entering water or a no-fly area mid-flight) runs apply=false then apply=true with
         // AURA_EFFECT_HANDLE_CHANGE_AMOUNT and must not drop Vigor / Dynamic Flight / the cache.
         // The apply block re-runs on ChangeAmount but is idempotent (HasAura guards).
@@ -2926,7 +2926,7 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
         }
     }
 
-    // item 448 slice B (stefalwow): dragon mounts (MiscValue 32158 / MiscValueB 229) toggle Dynamic Flight;
+    // Dragon mounts (MiscValue 32158 / MiscValueB 229) toggle Dynamic Flight;
     // UpdateDynamicFlight(true) is a no-op unless Skyriding.Enable
     if (target->GetTypeId() == TYPEID_PLAYER && (mode & AURA_EFFECT_HANDLE_REAL))
         if (GetMiscValue() == 32158 && GetMiscValueB() == 229)
@@ -5988,7 +5988,7 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
     if (sBotCombatMetrics->IsSpellHitsEnabled())
         sBotCombatMetrics->OnSpellHit(caster, target, GetId(), damage, absorb, resist, 0, crit, "periodic");
 
-    // Item 1033: the tick credited to its cast, before absorbs (what a shield has to soak).
+    // The tick credited to its cast, before absorbs (what a shield has to soak).
     sBotHealPredict->OnEnemyDamage(caster, target, GetSpellInfo(), int32(DOT), uint64(damage) + absorb);
     Unit::DealDamage(caster, target, damage, &cleanDamage, DOT, GetSpellInfo()->GetSchoolMask(), GetSpellInfo(), true);
 
@@ -6077,7 +6077,7 @@ void AuraEffect::HandlePeriodicHealthLeechAuraTick(Unit* target, Unit* caster) c
         procVictim |= PROC_FLAG_TAKE_ANY_DAMAGE;
     }
 
-    // Item 1033: a health leech tick is a periodic hit like the damage tick's (`Bot.Debug.SpellHits`).
+    // A health leech tick is a periodic hit like the damage tick's (`Bot.Debug.SpellHits`).
     if (sBotCombatMetrics->IsSpellHitsEnabled())
         sBotCombatMetrics->OnSpellHit(caster, target, GetId(), damage, absorb, resist, 0, crit, "periodic");
 
@@ -6172,7 +6172,7 @@ void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
     HealInfo healInfo(caster, target, damage, GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
     Unit::CalcHealAbsorb(healInfo);
     Unit::DealHeal(healInfo);
-    // Item 1130: a bot's heal-over-time tick (`Combat.heal.done`, periodic).
+    // A bot's heal-over-time tick (`Combat.heal.done`, periodic).
     BotAI::NoteHealDone(healInfo, crit, true);
 
     SpellPeriodicAuraLogInfo pInfo(this, heal, damage, heal - healInfo.GetEffectiveHeal(), healInfo.GetAbsorb(), 0, 0.0f, crit);

@@ -209,7 +209,7 @@ namespace
                 if (!c.HasArg1) return BotCondValue::Unknown;
                 if (c.HasArg2) return BotCondValue::Unknown;    // per-criteria progress is not read
                 return B(bot->HasAchieved(a1));
-            // Item 745: the kinds the compilers resolve offline to an id the server checks directly.
+            // The kinds the compilers resolve offline to an id the server checks directly.
             case K::Phase: return c.HasArg1 ? B(bot->GetPhaseShift().HasPhase(a1)) : BotCondValue::Unknown;
             case K::SpellKnown: return c.HasArg1 ? B(bot->HasSpell(a1)) : BotCondValue::Unknown;
             case K::GameEvent: return c.HasArg1 ? B(sGameEventMgr->IsActiveEvent(uint16(a1))) : BotCondValue::Unknown;
@@ -251,7 +251,7 @@ namespace
                 if (!have) return BotCondValue::False;
                 return B(strcmp(have->AreaName[DEFAULT_LOCALE], want->AreaName[DEFAULT_LOCALE]) == 0);
             }
-            // Item 1162: Zygor's heroic_dung() (no argument) - the dungeon the bot stands in is on a heroic
+            // Zygor's heroic_dung() (no argument) - the dungeon the bot stands in is on a heroic
             // difficulty (Map::IsHeroic); unknown outside a dungeon.
             case K::HeroicDung:
             {
@@ -486,7 +486,7 @@ bool EvaluateBotGuideRole(Player* bot, BotGuideStep const& step, BotGuideStepCon
             continue;
         any = true;
         BotCondValue v = EvaluateBotGuideCondition(bot, step, c);
-        // Item 484: an objective pair whose quest the bot is not working on (not taken, complete, rewarded,
+        // An objective pair whose quest the bot is not working on (not taken, complete, rewarded,
         // failed) has nothing left to do for this bot - explicitly satisfied, not an unknown.
         if (pairNotInLogSatisfied && c.KindId == BotGuideCondKind::ObjectiveRemaining && c.HasArg1 && !c.Negate
             && bot->GetQuestStatus(uint32(c.Arg1)) != QUEST_STATUS_INCOMPLETE)

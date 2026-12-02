@@ -103,7 +103,7 @@ using namespace Trinity::ChatCommands;
 
 namespace
 {
-    /// `.bots hurt` (item 766): one `Unit::DealDamage` every 500 ms at a rate of the bot's max
+    /// `.bots hurt`: one `Unit::DealDamage` every 500 ms at a rate of the bot's max
     /// health, on the bot's own map thread (its event processor), until the ticks run out. No
     /// attacker, so no combat starts; it never kills (a tick stops at 1 health).
     class BotHurtEvent : public BasicEvent
@@ -214,7 +214,7 @@ namespace
     /// one spell *in this process*, which is the one question a client-data dump
     /// cannot answer: "is this harmful" is `SpellInfo`'s runtime judgement
     /// (attributes, effect-by-effect positivity, the spells an effect triggers),
-    /// and "does the trigger exist" is the world DB's. Roadmap item 144's
+    /// and "does the trigger exist" is the world DB's. It is the
     /// positive control, so a claim about a spell is an observation.
     bool HandleBotsSimHazSpellCommand(ChatHandler* handler, uint32 spellId)
     {
@@ -260,7 +260,7 @@ namespace
         return true;
     }
 
-    /// `.bots sim hazscan` - the shared hazard scan's counters (roadmap item 770): scans run vs reused. With a
+    /// `.bots sim hazscan` - the shared hazard scan's counters: scans run vs reused. With a
     /// party in an instance the combat layer asks once per bot per tick and the scan runs about once per party
     /// per tick; the rest are reuses.
     bool HandleBotsSimHazScanCommand(ChatHandler* handler)
@@ -508,7 +508,7 @@ namespace
             fields[0], fields[1], fields[2], fields[3], fields[4]);
     }
 
-    /// One receiver of `.bots lootscale` (roadmap item 155 - the item-side mirror of `.bots
+    /// One receiver of `.bots lootscale` ( - the item-side mirror of `.bots
     /// scaling`): the level a *drop* of one item id locks to for this receiver, and the item level
     /// the core then reports, through the production award path. `Player::StoreNewItem` is the only
     /// place a loot award has a receiving player - it runs `Item::CreateItem` with the loot row's
@@ -551,7 +551,7 @@ namespace
 
         // The same call `Player::StoreNewItem` makes: the receiver's own level, handed to the core's
         // fixed-level lock, which clamps it through the band *this* receiver's content tuning
-        // resolves to (roadmap item 155).
+        // resolves to.
         item->SetFixedLevel(receiver);
         uint32 const lockedLevel = item->GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL);
         handler->PSendSysMessage("    a drop of it locks to level %u%s, so its item level for '%s' is %u",
@@ -610,7 +610,7 @@ public:
         {
             { "cond",     HandleBotsGuideCondCommand,      rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "condstats", HandleBotsGuideCondStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
-            // Item 799: staging verb - put an online questing bot on a guide step (in memory + its cursor save).
+            // Staging verb - put an online questing bot on a guide step (in memory + its cursor save).
             { "stage",    HandleBotsGuideStageCommand,     rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "floor",    HandleBotsGuideFloorCommand,     rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
         };
@@ -624,7 +624,7 @@ public:
         static ChatCommandTable botsCommandTable =
         {
             { "guide", botsGuideCommandTable },
-            // Item 799: `.bots quest <bot> add|complete|reward|remove <questId>` - staging on a named
+            // `.bots quest <bot> add|complete|reward|remove <questId>` - staging on a named
             // online bot's quest log through the Player quest API (`.quest`'s sequence), never a DB row.
             { "quest", HandleBotsQuestCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
@@ -640,22 +640,22 @@ public:
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
             { "strategy", HandleBotsStrategyCommand, rbac::RBAC_PERM_COMMAND_BOTS_STRATEGY, Console::Yes },
-            // Staging verbs for acceptance runs (item 639): act on a named online bot, since the
+            // Staging verbs for acceptance runs: act on a named online bot, since the
             // console has no selection for `.cast`/`.modify`.
             { "cast", HandleBotsCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "knows", HandleBotsKnowsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "set", HandleBotsSetCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-            // Item 766: the projected-health heal's staging - a damage rate, an enemy cast bar, a melee.
+            // The projected-health heal's staging - a damage rate, an enemy cast bar, a melee.
             { "hurt", HandleBotsHurtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "enemycast", HandleBotsEnemyCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-            // Item 995: the console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
+            // The console's `.damage` for a HEALTH_PCT staging - an enemy near a bot set to a health percent.
             { "enemyhp", HandleBotsEnemyHpCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "open", HandleBotsOpenCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "combat", HandleBotsCombatCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-            // Item 1033: the party enemy ability timeline.
+            // The party enemy ability timeline.
             { "timeline", HandleBotsTimelineCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
-            // Item 1117: `.bots talents <bot> [<build>|clear|list]` - a named talent build (client export string) in
+            // `.bots talents <bot> [<build>|clear|list]` - a named talent build (client export string) in
             // place of the spec's build, kept per character until cleared.
             { "talents", HandleBotsTalentsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
@@ -666,19 +666,19 @@ public:
             { "teleport", HandleBotsTeleportCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
             { "summon", HandleBotsSummonCommand, rbac::RBAC_PERM_COMMAND_BOTS_SUMMON, Console::Yes },
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
-            // Item 1059: the surfaces at a point, top-down, with what the core reads on each (read-only).
+            // The surfaces at a point, top-down, with what the core reads on each (read-only).
             { "floors", HandleBotsFloorsCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             { "wmoscan", HandleBotsWmoScanCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
-            // Item 827: the under-the-world scan of the roster (read-only) and the exact-point staging teleport.
+            // The under-the-world scan of the roster (read-only) and the exact-point staging teleport.
             { "underworld", HandleBotsUnderworldCommand, rbac::RBAC_PERM_COMMAND_BOTS_UNDERWORLD, Console::Yes },
-            // Item 913: staging - drive the routed hop's mount + MoveToArriving to a point, with a collision sample.
+            // Staging - drive the routed hop's mount + MoveToArriving to a point, with a collision sample.
             { "moveto", HandleBotsMoveToCommand, rbac::RBAC_PERM_COMMAND_BOTS_PLACE, Console::Yes },
             { "place", HandleBotsPlaceCommand, rbac::RBAC_PERM_COMMAND_BOTS_PLACE, Console::Yes },
-            // Item 768: stage a raid target icon on a creature of the bot's party map.
+            // Stage a raid target icon on a creature of the bot's party map.
             { "mark", HandleBotsMarkCommand, rbac::RBAC_PERM_COMMAND_BOTS_MARK, Console::Yes },
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
-            // Item 775: clear a guide-step stop (`bot_stopped`) - the bot is auto-loginable again.
-            // Item 599: per-bot pool mode, auto or staged.
+            // Clear a guide-step stop (`bot_stopped`) - the bot is auto-loginable again.
+            // Per-bot pool mode, auto or staged.
             { "mode", HandleBotsModeCommand, rbac::RBAC_PERM_COMMAND_BOTS_MODE, Console::Yes },
             { "resume", HandleBotsResumeCommand, rbac::RBAC_PERM_COMMAND_BOTS_RESUME, Console::Yes },
             { "chromietime", HandleBotsChromieTimeCommand, rbac::RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME, Console::Yes },
@@ -693,7 +693,7 @@ public:
             { "walkcheck", HandleBotsWalkCheckCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "walkstats", HandleBotsWalkStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "walkprobe", HandleBotsWalkProbeCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
-            // Item 1049: dry run of TryFlyTo's flight plan (read-only).
+            // Dry run of TryFlyTo's flight plan (read-only).
             { "flyplan", HandleBotsFlyPlanCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "navpath", HandleBotsNavPathCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             { "unitpos", HandleBotsUnitPosCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
@@ -767,8 +767,8 @@ public:
     }
 
     // .wth do <player> <action> [args]  (secure carrier, fixed actions: target <unitOrName>, cleartarget,
-    // powerarm, powertrace (item 639: mana trace, UnitPower is secret to addon code), spec <index>, placeaction <spell> <slot>,
-    // targethealth (item 939: the target's health and max health, UnitHealth is secret to addon code)
+    // powerarm, powertrace (mana trace, UnitPower is secret to addon code), spec <index>, placeaction <spell> <slot>,
+    // targethealth (the target's health and max health, UnitHealth is secret to addon code)
     static bool HandleWthDoCommand(ChatHandler* handler, std::string_view name, std::string_view action, Tail args)
     {
         if (action != "target" && action != "cleartarget" && action != "powerarm" && action != "powertrace"
@@ -836,8 +836,8 @@ public:
         return true;
     }
 
-    // Item 487: questing bots that are not making progress (`.bots stuck [all]`).
-    // .bots guide cond <stepId> [botName]   (item 508)
+    // Questing bots that are not making progress (`.bots stuck [all]`).
+    // .bots guide cond <stepId> [botName]
     // Each role's rows of one compiled guide step evaluated against a bot (the named one, else the
     // selected player): kind/args, value (true/false/unknown) and the role result.
     static bool HandleBotsGuideCondCommand(ChatHandler* handler, uint32 stepId, Optional<std::string_view> botName)
@@ -935,7 +935,7 @@ public:
         return true;
     }
 
-    // Item 810: the target layer's live state for one bot - situation and score, the block that
+    // The target layer's live state for one bot - situation and score, the block that
     // plays, the last decision, the candidate counts and the retreat projection.
     static bool HandleBotsTargetCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> verb,
         Optional<std::string_view> restWord, Optional<uint32> restSeconds)
@@ -950,7 +950,7 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
-        // Item 813: `.bots target <name> leave` starts the grab_and_go leaving phase by hand (a staged test).
+        // `.bots target <name> leave` starts the grab_and_go leaving phase by hand (a staged test).
         if (verb && StringEqualI(*verb, "leave"))
         {
             std::string error;
@@ -963,13 +963,13 @@ public:
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is leaving (after_grab, console).", bot->GetName()));
             return true;
         }
-        // Item 874: `.bots target <name> victim [rest <seconds>]` gives an out-of-combat bot a victim it never fought
+        // `.bots target <name> victim [rest <seconds>]` gives an out-of-combat bot a victim it never fought
         // (Attack without melee or a cast: the state a line-of-sight-refused pull leaves) and, with `rest <s>`, opens a
         // forced rest in the same handler, so no rotation tick runs between the two.
         if (verb && StringEqualI(*verb, "victim"))
         {
             bool const withRest = restWord && StringEqualI(*restWord, "rest");
-            // Item 1160: `.bots target <bot> victim spawn <spawnId>` names the creature and engages it with the bot (the
+            // `.bots target <bot> victim spawn <spawnId>` names the creature and engages it with the bot (the
             // state a pulled aggro leaves), for a staged unreachable-creature check.
             bool const bySpawn = restWord && StringEqualI(*restWord, "spawn");
             if (bySpawn)
@@ -1106,8 +1106,7 @@ public:
         return true;
     }
 
-    // .bots invite <bot> [<leader>]: in game the invoking player invites; from the console (item
-    // 766's staging) an online bot named <leader> invites, through the same invite path.
+    // .bots invite <bot> [<leader>]: in game the invoking player invites; from the console an online bot named <leader> invites, through the same invite path.
     static bool HandleBotsInviteCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> leaderName)
     {
         Player* player = handler->GetSession() ? handler->GetPlayer() : nullptr;
@@ -1214,8 +1213,8 @@ public:
     }
 
     /// `.bots strategy <botname> [<name>]` - show the strategy a bot plays and
-    /// its combat-policy rules, or set the persisted per-bot override (roadmap
-    /// item 221). `auto` returns the bot to the `Bot.Rotation.Strategy` config
+    /// its combat-policy rules, or set the persisted per-bot override.
+    /// `auto` returns the bot to the `Bot.Rotation.Strategy` config
     /// default. The override is what lets one bot of a party play a different
     /// strategy from the rest in the same run, so the two can be A/B'd.
     static bool HandleBotsStrategyCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> const& strategyArg)
@@ -1369,7 +1368,7 @@ public:
         return true;
     }
 
-    // .bots hurt <bot> <hpPctPerSec> <seconds> (item 766): `Unit::DealDamage` every 500 ms at that
+    // .bots hurt <bot> <hpPctPerSec> <seconds>: `Unit::DealDamage` every 500 ms at that
     // rate of the bot's max health, for that long. The first tick lands now.
     static bool HandleBotsHurtCommand(ChatHandler* handler, std::string_view botName, float pctPerSec, uint32 seconds)
     {
@@ -1398,7 +1397,7 @@ public:
         return true;
     }
 
-    // .bots enemycast <bot> <creatureEntry> <spellId> [yards] (item 766): summon the creature next to the bot
+    // .bots enemycast <bot> <creatureEntry> <spellId> [yards]: summon the creature next to the bot
     // (despawned after 30 s), hostile to it, and make it cast <spellId> at the bot - not triggered,
     // so a real cast bar. <spellId> 0: it only melees the bot. Its health is raised twentyfold so the
     // party does not kill it before the cast lands, and a caster stands 30 yd off, so a melee
@@ -1419,7 +1418,7 @@ public:
             return false;
         }
 
-        // Item 1033: an optional summon distance (default 30 yd for a cast, 2 yd for a melee), on the bot's facing.
+        // An optional summon distance (default 30 yd for a cast, 2 yd for a melee), on the bot's facing.
         float const distance = yards ? std::clamp(*yards, 1.0f, 100.0f) : (spellId ? 30.0f : 2.0f);
         Position const pos = bot->GetNearPosition(distance, 0.0f);
         TempSummon* const summon = bot->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN, 30s);
@@ -1454,7 +1453,7 @@ public:
         return true;
     }
 
-    // .bots timeline <player> (item 1033): the party's current enemy ability timeline - every entry's fields,
+    // .bots timeline <player>: the party's current enemy ability timeline - every entry's fields,
     // each member's survival projection and deliverable healing - as one Server.log line (and the reply).
     static bool HandleBotsTimelineCommand(ChatHandler* handler, std::string_view playerName)
     {
@@ -1472,7 +1471,7 @@ public:
         return true;
     }
 
-    // .bots enemyhp <bot> <creatureEntry> <pct> (item 995): the nearest alive creature of <creatureEntry>
+    // .bots enemyhp <bot> <creatureEntry> <pct>: the nearest alive creature of <creatureEntry>
     // within 100 yd of the bot is set to <pct> of its health - the console has no selection for
     // `.damage`. The health is set, not dealt, so the creature's drain rate is the party's own damage.
     static bool HandleBotsEnemyHpCommand(ChatHandler* handler, std::string_view botName, uint32 entry, float pct)
@@ -1498,7 +1497,7 @@ public:
         return true;
     }
 
-    // Item 1278: .bots open <bot> <gameobject entry> - the bot clicks the nearest spawned gameobject of that entry
+    // .bots open <bot> <gameobject entry> - the bot clicks the nearest spawned gameobject of that entry
     // within 30 yd as a client does (BotLootMgr::OpenGameObject: its lock spell, else Use) and takes the loot.
     static bool HandleBotsOpenCommand(ChatHandler* handler, std::string_view botName, uint32 entry)
     {
@@ -1524,7 +1523,7 @@ public:
         return true;
     }
 
-    // Item 1278: .bots combat <bot> - the bot's combat state and every PvP / PvE combat reference's other unit (what
+    // .bots combat <bot> - the bot's combat state and every PvP / PvE combat reference's other unit (what
     // .debug combat prints for a selected unit, from the console).
     static bool HandleBotsCombatCommand(ChatHandler* handler, std::string_view botName)
     {
@@ -1719,7 +1718,7 @@ public:
             return HandleBotsQuestRewardCommand(handler, botName, questId);
         if (verb == "remove")
             return HandleBotsQuestRemoveCommand(handler, botName, questId);
-        // Item 1314: `.quest objective complete <id>` on the bot, for an ITEM or counted objective (the id is the
+        // `.quest objective complete <id>` on the bot, for an ITEM or counted objective (the id is the
         // quest_objectives ID; the number after the verb is that id, not a quest id).
         if (verb == "objective")
         {
@@ -1792,7 +1791,7 @@ public:
         return true;
     }
 
-    /// Item 1059: `.bots guide floor <bot> <step_order> <guide key>` - the z (and the floor rule) each row of the guide's
+    /// `.bots guide floor <bot> <step_order> <guide key>` - the z (and the floor rule) each row of the guide's
     /// step resolves to for the bot where it is now (from the ground, or projected from the air), as the controller does.
     static bool HandleBotsGuideFloorCommand(ChatHandler* handler, std::string_view botName, uint32 stepOrder, Tail key)
     {
@@ -1865,7 +1864,7 @@ public:
     /// `.bots spec rebalance [apply]` - plan (no argument) or apply the one-time
     /// move of idle, unpinned, online damage bots into short tank/heal roles
     /// until the online roles reach round(0.2 N) tanks and healers.
-    // .bots talents <bot> [<build>|clear|list] (item 1117): `list` (or no argument) prints the named builds of the
+    // .bots talents <bot> [<build>|clear|list]: `list` (or no argument) prints the named builds of the
     // bot's specialization and its current override; `<build>` makes an online bot of that specialization use the
     // named build in place of its spec's `bot_talent_build`; `clear` returns it to the spec's build. The choice is
     // kept in `bot_talent_override` across relogs and restarts; BotTalentMgr applies it on the bot's next
@@ -2040,7 +2039,7 @@ public:
         return true;
     }
 
-    /// Item 511: the equipped item-level summary shared by `.bots gear <name>` and `.bots gear all`.
+    /// The equipped item-level summary shared by `.bots gear <name>` and `.bots gear all`.
     /// The average is the core's own `Player::GetAverageItemLevel`; the lowest slot skips shirt,
     /// tabard, ranged and an empty off-hand (a two-hander leaves it empty).
     struct GearIlvl
@@ -2305,7 +2304,7 @@ public:
 
             // The durable closure proof, when the row carries one: short, because the
             // column is a verdict and the full text is a query away (it is the reason
-            // this column exists - `detail` cannot hold it, roadmap item 122).
+            // this column exists - `detail` cannot hold it).
             if (!problem.Proof.empty())
             {
                 std::string const proof = problem.Proof.size() > 60
@@ -2350,7 +2349,7 @@ public:
     }
 
     /// `.bots navlinks [list|reload]` — the authored traversal links of
-    /// `characters.bot_nav_link` (roadmap item 367). `list` prints every
+    /// `characters.bot_nav_link`. `list` prints every
     /// `verified = 1` link by map (the acceptance evidence); `reload` re-reads
     /// the table through `BotDungeonMgr::LoadNavLinks` (the same atomic swap the
     /// startup load uses) and then prints the same list.
@@ -2545,7 +2544,7 @@ public:
     /// the quest's point of interest (`.go quest`), a creature spawn (`.go creature
     /// id`) and the core's own `Player::TeleportTo` - or, for a parked bot, the
     /// position write its next login loads.
-    /// Staged-acceptance helper (item 471/626): `.bots summon <botname> <entry> [hpPct] [dmgMult]`.
+    /// Staged-acceptance helper: `.bots summon <botname> <entry> [hpPct] [dmgMult]`.
     /// Summons a creature 5 yd in front of the bot, makes it attack the bot, and
     /// despawns it from a 250 ms event on the bot's own event processor as soon as
     /// the bot is at or below hpPct (default 50), the bot dies, the creature is gone
@@ -2873,7 +2872,7 @@ public:
         return true;
     }
 
-    /// `.bots rest <botname> [seconds=30]` - staged-acceptance helper (roadmap item 668): open a rest window on an
+    /// `.bots rest <botname> [seconds=30]` - staged-acceptance helper: open a rest window on an
     /// online bot (health line = its current health) and hold it for the given seconds, standing still, so the
     /// rotation's `resting` rules run; combat or death drops it and it closes through the normal `rest ended:` line.
     static bool HandleBotsRestCommand(ChatHandler* handler, std::string_view botName, Optional<uint32> seconds)
@@ -2904,7 +2903,7 @@ public:
         std::string refused;
         if (!sBotQuestMgr->ForceRest(bot, wanted, &refused))
         {
-            // Item 719: a spot where the core deals environmental damage, with no safe point in reach.
+            // A spot where the core deals environmental damage, with no safe point in reach.
             if (!refused.empty())
                 handler->PSendSysMessage("Bot '%s' refused the rest: %s, no safe point in reach.", normalized.c_str(), refused.c_str());
             else
@@ -2916,7 +2915,7 @@ public:
         return true;
     }
 
-    /// `.bots give <botname> <itemId> [count]` - staged-acceptance helper (roadmap item 666): hand an online bot an
+    /// `.bots give <botname> <itemId> [count]` - staged-acceptance helper: hand an online bot an
     /// item through the normal bag path (Player::StoreNewItem), the way a GM `.additem` does.
     static bool HandleBotsGiveCommand(ChatHandler* handler, std::string_view botName, uint32 itemId, Optional<uint32> count)
     {
@@ -2968,8 +2967,8 @@ public:
         return true;
     }
 
-    /// `.bots aura <botname> <spellId> [add|remove]` - read one aura on an online bot (item 662); `add`
-    /// applies it with the bot as caster and `remove` strips it, for staging (item 769).
+    /// `.bots aura <botname> <spellId> [add|remove]` - read one aura on an online bot; `add`
+    /// applies it with the bot as caster and `remove` strips it, for staging.
     static bool HandleBotsAuraCommand(ChatHandler* handler, std::string_view botName, uint32 spellId, Optional<std::string_view> action)
     {
         std::string normalized(botName);
@@ -3044,7 +3043,7 @@ public:
         return true;
     }
 
-    /// `.bots eventlog label [text]` - sets or shows the current event-log run's label (item 839).
+    /// `.bots eventlog label [text]` - sets or shows the current event-log run's label.
     static bool HandleBotsEventLogLabelCommand(ChatHandler* handler, Tail rest)
     {
         if (!sBotEventLog->Enabled())
@@ -3076,7 +3075,7 @@ public:
         return true;
     }
 
-    /// `.bots perf` - the last completed BotPerf window (item 509), one BOTPERF line per timer.
+    /// `.bots perf` - the last completed BotPerf window, one BOTPERF line per timer.
     static bool HandleBotsPerfCommand(ChatHandler* handler)
     {
         if (!BotPerf::IsEnabled())
@@ -3097,7 +3096,7 @@ public:
         return true;
     }
 
-    /// `.bots underworld [online]` (item 827) - read-only: every `character_bot_roster` character (online from
+    /// `.bots underworld [online]` - read-only: every `character_bot_roster` character (online from
     /// the world object, offline from its saved position against the map's terrain and navmesh) through the
     /// under-the-world detector. One line per hit, then the total.
     static bool HandleBotsUnderworldCommand(ChatHandler* handler, Optional<std::string_view> scope)
@@ -3183,9 +3182,9 @@ public:
         return true;
     }
 
-    /// `.bots place <bot> <map> <x> <y> <z>` (item 827) - staging: teleport an online bot to exactly that
+    /// `.bots place <bot> <map> <x> <y> <z>` - staging: teleport an online bot to exactly that
     /// point, no ground snapping and no under-the-world probe (so a bot can be staged under the world).
-    /// `.bots walkcheck <bot> <x1> <y1> <z1> <x2> <y2> <z2> [drop|jump]` (item 914) - replay one straight leg
+    /// `.bots walkcheck <bot> <x1> <y1> <z1> <x2> <y2> <z2> [drop|jump]` - replay one straight leg
     /// through BotWalkValidator on the bot's map and phase (the bot only lends its map, phase and collision height).
     static bool HandleBotsWalkCheckCommand(ChatHandler* handler, std::string_view botName, float x1, float y1, float z1,
         float x2, float y2, float z2, Optional<std::string_view> kind)
@@ -3225,7 +3224,7 @@ public:
         return true;
     }
 
-    /// `.bots navpath <bot> <x> <y> <z> [nodes] [polys] [corners]` (item 1006) - whether the navmesh connects the bot's
+    /// `.bots navpath <bot> <x> <y> <z> [nodes] [polys] [corners]` - whether the navmesh connects the bot's
     /// spot to a point: the corridor on a private query with `nodes` search nodes (default 65535) and up to `polys`
     /// polygons (default 8192), then the same with the production query's 1024 nodes and MAX_PATH_LENGTH polygons, and
     /// the bot's own PathGenerator answer.
@@ -3245,7 +3244,7 @@ public:
         G3D::Vector3 const to(x, y, z);
         std::string const wide = path.DescribeLongPath(from, to, nodes.value_or(65535), polys.value_or(8192), corners.value_or(24));
         std::string const prod = path.DescribeLongPath(from, to, 1024, MAX_PATH_LENGTH, corners.value_or(24));
-        // Item 1160: the same wider search with every polygon flag allowed (is a NAV_* flag what separates the two ends?).
+        // The same wider search with every polygon flag allowed (is a NAV_* flag what separates the two ends?).
         path.SetProbeAnyFlags(true);
         std::string const any = path.DescribeLongPath(from, to, nodes.value_or(65535), polys.value_or(8192), corners.value_or(24));
         path.SetProbeAnyFlags(false);
@@ -3266,7 +3265,7 @@ public:
         return true;
     }
 
-    /// `.bots unitpos <bot> [<map>:<instanceId>] <spawnId> [<spawnId> ...]` (item 1183) - read-only: each named creature spawn on the bot's map
+    /// `.bots unitpos <bot> [<map>:<instanceId>] <spawnId> [<spawnId> ...]` - read-only: each named creature spawn on the bot's map
     /// instance, its position, alive/combat/engaged state, victim, current movement generator and whether its threat list
     /// holds the bot; one console line and one Debug.test.unitpos row per spawn.
     static bool HandleBotsUnitPosCommand(ChatHandler* handler, std::string_view botName, Tail spawnIds)
@@ -3323,7 +3322,7 @@ public:
         return true;
     }
 
-    /// `.bots widepath <bot> <x> <y> <z>` (item 1304) - the wider search's way from the bot to (x, y, z) as WideWay walks it
+    /// `.bots widepath <bot> <x> <y> <z>` - the wider search's way from the bot to (x, y, z) as WideWay walks it
     /// (PathGenerator::SearchLongPath, 8192 nodes, 2048 polygons: crossing vertices plus getPolyHeight fills), one line per
     /// point with the navmesh height at its (x, y) (`nav`, NavFloorZ) and the first collision surface down from 4 yd over it
     /// (`top`); then the surface line BuildSurfacePath makes of it, sampled every 0.5 yd for the deepest point under `top`.
@@ -3398,7 +3397,7 @@ public:
         return true;
     }
 
-    /// `.bots islandreload [on|off]` (item 1006) - whether a stalled walk hop's island test may load the grid of a navmesh
+    /// `.bots islandreload [on|off]` - whether a stalled walk hop's island test may load the grid of a navmesh
     /// tile its search ran into unloaded (on by default; off shows the `unloaded_edge` verdict, which does not recover).
     static bool HandleBotsIslandReloadCommand(ChatHandler* handler, Optional<std::string_view> mode)
     {
@@ -3419,7 +3418,7 @@ public:
         return true;
     }
 
-    /// `.bots walkprobe <bot> <x> <y> <z>` (item 914) - the height sources the walk validator reads at one point.
+    /// `.bots walkprobe <bot> <x> <y> <z>` - the height sources the walk validator reads at one point.
     static bool HandleBotsWalkProbeCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
@@ -3452,7 +3451,7 @@ public:
         return true;
     }
 
-    /// `.bots flyplan <bot> <x> <y> <z> [<fromX> <fromY> <fromZ>]` (item 1049) - the flight plan TryFlyTo would fly from the
+    /// `.bots flyplan <bot> <x> <y> <z> [<fromX> <fromY> <fromZ>]` - the flight plan TryFlyTo would fly from the
     /// bot (or from the given point) to (x, y, z): its shape, refusal and path. Read-only: nothing is launched.
     static bool HandleBotsFlyPlanCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z,
         Optional<float> fromX, Optional<float> fromY, Optional<float> fromZ)
@@ -3478,7 +3477,7 @@ public:
         return true;
     }
 
-    /// `.bots walkstats [reset]` (item 914) - the walk validator's exact per-leg cost since the last reset.
+    /// `.bots walkstats [reset]` - the walk validator's exact per-leg cost since the last reset.
     static bool HandleBotsWalkStatsCommand(ChatHandler* handler, Optional<std::string_view> reset)
     {
         bool const doReset = reset && *reset == "reset";
@@ -3523,7 +3522,7 @@ public:
         return true;
     }
 
-    /// `.bots mark <botname> <icon> <creature spawn guid|clear>` (item 768): set or clear a raid target icon
+    /// `.bots mark <botname> <icon> <creature spawn guid|clear>`: set or clear a raid target icon
     /// on the named bot's group, as the command issuer (Empty from the console). Icon = 0-7 or its name.
     static bool HandleBotsMarkCommand(ChatHandler* handler, std::string_view botName, std::string_view iconArg, std::string_view targetArg)
     {
@@ -3597,7 +3596,7 @@ public:
         return true;
     }
 
-    /// Item 1059: the surfaces at (x, y) on a loaded map (`.bots floors <map> <x> <y> [instanceId|botName]`), top-down. Each probe starts SURFACE_EPS_YD under the last
+    /// The surfaces at (x, y) on a loaded map (`.bots floors <map> <x> <y> [instanceId|botName]`), top-down. Each probe starts SURFACE_EPS_YD under the last
     /// hit, so the underside of a floor slab is listed under its top face. Per surface: what the core reads there
     /// (GetFullTerrainStatusForPosition: area, outdoors, WMO root/group), its standing room (BotSteer::HasHeadroom) and
     /// the gap to the surface above.
@@ -3695,7 +3694,7 @@ public:
         return true;
     }
 
-    /// Item 1059 (`.bots wmoscan <map> <x0> <y0> <x1> <y1> <step> [instanceId|botName]`): every WMO group the surfaces of a grid of points over a box read (ListFloors at each point), with the
+    /// `.bots wmoscan <map> <x0> <y0> <x1> <y1> <step> [instanceId|botName]`: every WMO group the surfaces of a grid of points over a box read (ListFloors at each point), with the
     /// points' 2D bounds and z range per root/group and whether the core reads it outdoors.
     static bool HandleBotsWmoScanCommand(ChatHandler* handler, uint32 mapId, float x0, float y0, float x1, float y1, float step, Optional<std::string_view> where)
     {
@@ -3782,7 +3781,7 @@ public:
                 map->GetHeight(bot->GetPhaseShift(), x, y, z, false, MAX_FALL_DISTANCE),
                 map->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE),
                 63 - grid.x_coord, 63 - grid.y_coord, uint32(bot->IsFlying()), uint32(bot->CanFly()), uint32(bot->IsInWater()));
-            // Item 1042: the fall state the dungeon finder's teleport reads (`LFGMgr::TeleportPlayer` refuses
+            // The fall state the dungeon finder's teleport reads (`LFGMgr::TeleportPlayer` refuses
             // `IsFalling() || UNIT_STATE_JUMPING`): the movement flags a client would clear on landing, and the
             // spline's own fall.
             handler->PSendSysMessage("  fall: falling %u (flag falling %u, falling_far %u), jumping %u, spline %s falling %u; movement flags 0x%X",
@@ -3790,7 +3789,7 @@ public:
                 uint32(bot->HasUnitMovementFlag(MOVEMENTFLAG_FALLING_FAR)), uint32(bot->HasUnitState(UNIT_STATE_JUMPING)),
                 bot->movespline->Finalized() ? "finalized" : "live", uint32(bot->movespline->isFalling()),
                 uint32(bot->GetUnitMovementFlags()));
-            // Item 1109: the transport the bot rides (its frame offset and the transport's live position), or none.
+            // The transport the bot rides (its frame offset and the transport's live position), or none.
             if (TransportBase* const ridden = bot->GetTransport())
             {
                 Transport const* const tr = map->GetTransport(ridden->GetTransportGUID());
@@ -3815,13 +3814,13 @@ public:
             else
                 handler->PSendSysMessage("  navmesh (map %u): no query (mmaps not loaded)", meshMapId);
 
-            // Item 1059: the surface the position stands in, and what the core reads there.
+            // The surface the position stands in, and what the core reads there.
             BotSteer::SurfaceRead const surface = BotSteer::ReadSurface(map, bot->GetPhaseShift(), x, y, z);
             handler->PSendSysMessage("  surface: %.2f (under by %.2f, headroom %u), floor below %.2f; outdoors %u, wmo group %d",
                 surface.Surface, surface.Depth, uint32(surface.Headroom), surface.FloorBelow, uint32(bot->IsOutdoors()),
                 bot->GetCurrentWmo() ? bot->GetCurrentWmo()->GroupId : -1);
 
-            // Item 827: the under-the-world detector's verdict on the same spot.
+            // The under-the-world detector's verdict on the same spot.
             BotSteer::UnderworldProbe const probe = BotSteer::ProbeUnderworld(bot);
             handler->PSendSysMessage("  underworld: %s (floor below %.2f, top-down ground %.2f, poly within %.0f yd %s)",
                 !probe.Checked ? (std::string("not checked: ") + probe.Skip).c_str() : probe.Under ? "yes" : probe.Above ? "above (off the navmesh over its floor)"
@@ -3893,8 +3892,7 @@ public:
 
     /// `.bots scaling <viewerBot> <otherBot> <creature entry>` - the per-viewer scaling of *one*
     /// spawn, for the two named bots (ideally of different levels and/or different Timewalking
-    /// campaigns). The creature is the nearest spawn of that entry to the first bot. Roadmap item
-    /// 45's diagnostic: the spawn level, the band and the level each viewer is given, the numbers
+    /// campaigns). The creature is the nearest spawn of that entry to the first bot. The diagnostic: the spawn level, the band and the level each viewer is given, the numbers
     /// the core derives from it for that viewer, and the update block each viewer's client gets.
     static bool HandleBotsScalingCommand(ChatHandler* handler, std::string_view viewerName, std::string_view otherName, uint32 entry)
     {
@@ -3942,8 +3940,7 @@ public:
         return true;
     }
 
-    /// `.bots lootscale <viewerBot> <otherBot> <itemId> [context]` - roadmap item 155's diagnostic,
-    /// the item-side mirror of `.bots scaling`. One block per named receiver for one item id: the
+    /// `.bots lootscale <viewerBot> <otherBot> <itemId> [context]` - the item-side mirror of `.bots scaling`. One block per named receiver for one item id: the
     /// scaling tuning the *receiver* resolves the item to, the level a drop of it locks to for them
     /// (what `Player::StoreNewItem` writes into `ITEM_MODIFIER_TIMEWALKER_LEVEL`) and the item level
     /// the core reports for them afterwards. Two receivers of different levels in a Timewalking
@@ -3972,8 +3969,7 @@ public:
     }
 
     /// `.bots dungeon [status|plan <name>|fill <name>]` - the Dungeon Finder
-    /// state of the bot party *and* of the real players waiting in it (roadmap
-    /// item 49, the fill slice).
+    /// state of the bot party *and* of the real players waiting in it.
     ///
     /// `status` (the default) prints the effective config, each logged-in bot's
     /// LFG state / roles / dungeon / proposal and which bots `BotLfgMgr` owns,
@@ -3993,7 +3989,7 @@ public:
         std::string_view subcommand = what ? *what : "status";
         if (StringEqualI(subcommand, "count"))
         {
-            // item 573 harness: cheap per-map instance counter (world thread, no bot state touched).
+            // Cheap per-map instance counter (world thread, no bot state touched).
             std::map<uint32, std::pair<uint32, uint32>> perMap;
             std::map<uint32, uint32> populated;
             sMapMgr->DoForAllMaps([&](Map* map)
@@ -4106,7 +4102,7 @@ public:
                 handler->SendSysMessage("No join proposal is waiting to be answered.");
         }
 
-        // Roadmap item 49: the runs themselves - one line per party this process
+        // The runs themselves - one line per party this process
         // is driving through an instance (the bots above are in LFG_STATE_DUNGEON;
         // these are the ones its own map agrees about, i.e. the runs the
         // controller actually drives).
@@ -4122,7 +4118,7 @@ public:
                 run.Puller.empty() ? "-" : run.Puller.c_str(), run.Members,
                 run.Pack.empty() ? "-" : run.Pack.c_str(), run.Pulls, run.Kills, run.Deaths);
 
-            // Roadmap item 49's guide slice: the guide the run follows, the step
+            // The guide the run follows, the step
             // it is on, and what each member holding a role was last told.
             if (run.Guide.empty())
                 handler->SendSysMessage("    guide: none compiled for this map - advancing by the proximity pack finder");
@@ -4192,13 +4188,11 @@ public:
             plan.NeededTanks, plan.NeededHealers, plan.NeededDamage,
             uint32(lfg::LFG_TANKS_NEEDED), uint32(lfg::LFG_HEALERS_NEEDED), uint32(lfg::LFG_DPS_NEEDED));
 
-        // The slots no candidate can cover are created instead of reported (roadmap
-        // items 173/174): the class is the pool's own class gap among the classes that
+        // The slots no candidate can cover are created instead of reported: the class is the pool's own class gap among the classes that
         // can declare the role *on the waiting player's faction*, the race is already
         // resolved for that faction (the finder queues the two teams separately), and
         // the level is the waiting human's.
-        // The slots no candidate can cover that the *offline* pool can (roadmap item
-        // 220): the member is woken and the ordinary fill pass seats it, so no new
+        // The slots no candidate can cover that the *offline* pool can: the member is woken and the ordinary fill pass seats it, so no new
         // character is created for it.
         if (!plan.ToWake.empty())
         {
@@ -4239,8 +4233,7 @@ public:
         }
 
         // The cap is a note, never a block: the bot created above is held online for
-        // this wait and the cap takes it back when the wait releases it (roadmap item
-        // 193). Saying so keeps a fleet that briefly reads above `Bot.AutoLogin.Max`
+        // this wait and the cap takes it back when the wait releases it. Saying so keeps a fleet that briefly reads above `Bot.AutoLogin.Max`
         // from looking like a broken cap.
         if (plan.GeneratingAboveCap)
             handler->PSendSysMessage("    note: the pool is at or above Bot.AutoLogin.Max; the bot(s) above are held online "
@@ -4259,7 +4252,7 @@ public:
                 text.append(Trinity::StringFormat("{} as {}", member.Name, lfg::GetRolesString(member.Role)));
                 // The era match: a bot the target dungeon is out of era for is
                 // moved into a timeline that covers it before its join, and put
-                // back when it leaves the finder (roadmap item 100).
+                // back when it leaves the finder.
                 if (member.EraRecordId)
                     text.append(Trinity::StringFormat(" (timeline {} first)", member.EraRecordId));
             }
@@ -4293,7 +4286,7 @@ public:
         return true;
     }
 
-    /// `.bots mode <name> [auto|staged]` (item 599): the pool mode of a roster bot. A staged bot
+    /// `.bots mode <name> [auto|staged]`: the pool mode of a roster bot. A staged bot
     /// is outside `Bot.AutoLogin.Max`, never swept, and logged in only while its row is enabled.
     /// The replies are parsed by startcheck: `Bot '<name>' mode: staged.` / `mode: auto.`
     static bool HandleBotsModeCommand(ChatHandler* handler, std::string_view target, Optional<std::string_view> mode)
@@ -4325,7 +4318,7 @@ public:
         return true;
     }
 
-    /// `.bots resume <name|all>` (item 775): delete the bot's `bot_stopped` row (every row
+    /// `.bots resume <name|all>`: delete the bot's `bot_stopped` row (every row
     /// with `all`). The pool logs the bot in again and it retries the same step with a fresh
     /// budget; a stopped bot a GM logged in by hand resumes its route in place.
     static bool HandleBotsResumeCommand(ChatHandler* handler, std::string_view target)

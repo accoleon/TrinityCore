@@ -35,7 +35,7 @@
 class ObjectGuid;
 class Player;
 
-/// Item 829: what a bot is doing in one update, the per-update accounting's classes (first match wins, see
+/// What a bot is doing in one update, the per-update accounting's classes (first match wins, see
 /// BotQuestMgr::UpdateActivity). The order is the column order of the totals.
 enum class BotActivityClass : uint8
 {
@@ -57,7 +57,7 @@ struct sqlite3;
 struct sqlite3_stmt;
 
 /**
- * BotEventLog (roadmap item 824): the bot framework's structured log, one SQLite file per stack.
+ * BotEventLog: the bot framework's structured log, one SQLite file per stack.
  *
  * An event is one typed row - `subsystem.feature.type` (`Guide.step.failed`), the bot it is about, where
  * the bot stood, and a JSON payload of the type's own fields - instead of a Bots.log text line. A call
@@ -113,7 +113,7 @@ public:
         std::string Name;               // set with the bot: fills the `bot` table once per run
         uint8 Race = 0, Class = 0;
         std::string Payload;            // a JSON object, "{}" when empty
-        uint64 AttemptId = 0;           // 0 = NULL: the guide-step attempt open when the event was emitted (item 828)
+        uint64 AttemptId = 0;           // 0 = NULL: the guide-step attempt open when the event was emitted
         uint64 TripId = 0;              // 0 = NULL: the routed trip open when it was emitted
         // A span statement (Sql != nullptr) instead of an event row: an INSERT at open / UPDATE at close of a
         // step, attempt, trip or hop row, run by the writer in the batch's transaction.
@@ -121,11 +121,11 @@ public:
         std::vector<SqlVal> Args;
     };
 
-    // Span rows (item 828). Each Open* returns the id the row got (from a process counter seeded from the file's
+    // Span rows. Each Open* returns the id the row got (from a process counter seeded from the file's
     // MAX(id)), 0 while the log is off; the row is INSERTed now (ended_ms NULL) and the matching Close* UPDATEs it.
     // A crash leaves the open row. Everything goes through the same queue as events, so the order is kept.
     struct StepKey { uint64 Guid; std::string Guide; uint32 Index; uint32 ZygorStep; std::string Action; uint32 QuestId; };
-    // Item 829: `nowMs` is the time the caller's accounting flushed to (opened_ms / ended_ms), `totals` the span's
+    // `nowMs` is the time the caller's accounting flushed to (opened_ms / ended_ms), `totals` the span's
     // accounting (nullptr leaves the totals NULL).
     uint64 OpenAttempt(int64 nowMs, StepKey const& step, char const* openedBy, uint32 targetNpc, uint32 targetGo, uint32 targetItem);
     void CloseAttempt(int64 nowMs, uint64 id, char const* endedBy, std::string_view reason, uint32 frameworkAttempts, BotSpanTotals const* totals);
@@ -140,7 +140,7 @@ public:
     uint64 OpenHop(int64 nowMs, uint64 tripId, uint32 hop, std::string_view kind, uint32 edgeId, std::string_view title);
     void CloseHop(int64 nowMs, uint64 id, char const* outcome, std::string_view how, BotSpanTotals const* totals);
 
-    /// Item 829: a segment row - one stretch of a bot's timeline with one goal, situation, target, activity class and
+    /// A segment row - one stretch of a bot's timeline with one goal, situation, target, activity class and
     /// movement command, never crossing a span boundary. INSERTed with the open columns, UPDATEd by CloseSegment.
     struct SegmentOpen
     {
@@ -217,7 +217,7 @@ class BotEvent;
 namespace G3D { class Vector3; }
 
 /**
- * Item 1160: the Travel.door rows. A closed door's collision is not in the navmesh, so a path or a spline is cut before
+ * The Travel.door rows. A closed door's collision is not in the navmesh, so a path or a spline is cut before
  * it (PathGenerator::CutAtClosedDoor, Map::GetClosedDoorOnSegment); a formation member whose path to the target is cut
  * does not assist (CreatureGroup::MemberEngagingTarget). Each row is about a bot: its own cut, the cut of a creature
  * chasing it, a formation member skipped while it was engaged. One row per mover, door and bot per DOOR_ROW_MS.
@@ -229,13 +229,13 @@ namespace BotDoorRows
     /// The bot player \a unit is; nullptr when it is not a player of a bot session.
     TC_GAME_API Player const* AsBot(Unit const* unit);
     /// Travel.door.cut on \a bot: \a mover's path (type \a pathType, from \a via) now ends at (x, y, z) before the door.
-    /// Item 1200: \a launched is the row's `launched` field. 1: a spline or leg to the cut point was launched (or the move
+    /// \a launched is the row's `launched` field. 1: a spline or leg to the cut point was launched (or the move
     /// request was acted on: a NOPATH cut stands the bot). 0: a probe - the path was searched to test a point (a hazard escape
     /// spot, a steering candidate, a reach check) and no move followed, or the launch was refused. \a atMs: the time the cut
     /// happened (0 = now). Launched and probe rows are deduplicated apart, so a probe never suppresses a launched row.
     TC_GAME_API void Cut(Player const* bot, Unit const* mover, char const* via, uint64 doorSpawnId, uint32 doorEntry,
         float x, float y, float z, uint32 pathType, bool launched, float dstX = 0.0f, float dstY = 0.0f, float dstZ = 0.0f);
-    /// Item 1200: a Travel.door.cut row whose fields are read from the bot and the mover when the cut happens and that is
+    /// A Travel.door.cut row whose fields are read from the bot and the mover when the cut happens and that is
     /// written later (EmitCut) with its `launched` field, so a deferred write reads no unit (the holder can be destroyed with
     /// the bot's MotionMaster). Empty (no Event) while the event log is off.
     struct TC_GAME_API PreparedCut
@@ -269,7 +269,7 @@ namespace BotDoorRows
     /// A bot's own move that skips PathGenerator (a raw spline, a straight point move; \a points starts where the bot
     /// starts) cut before the first closed door it crosses (PathGenerator::CutPointsAtClosedDoor), with a Travel.door.cut
     /// row on the bot. 0: no door crossed; 1: \a points now ends before the door; 2: nothing is left (do not move).
-    /// Item 1200: a move request - every caller moves on 1 and stands on 2 - so its row is `launched` 1.
+    /// A move request - every caller moves on 1 and stands on 2 - so its row is `launched` 1.
     TC_GAME_API int CutBotMove(Player const* bot, std::vector<G3D::Vector3>& points, char const* via);
     /// The same for a straight move from the bot to (x, y, z): on 1 the point is moved before the door.
     TC_GAME_API int CutBotPoint(Player const* bot, float& x, float& y, float& z, char const* via);
@@ -296,7 +296,7 @@ public:
     BotEvent& By(char const* by);
     /// The guide-step attempt and the routed trip the event belongs to (0 = none): the ids BotEventLog::Open* gave.
     BotEvent& Span(uint64 attemptId, uint64 tripId);
-    /// The event's time in ms (BotEventLog::NowMs) when it is written later than it happened (item 1200: a deferred door row).
+    /// The event's time in ms (BotEventLog::NowMs) when it is written later than it happened (a deferred door row).
     BotEvent& At(int64 ms) { _atMs = ms; return *this; }
 
     BotEvent& Str(char const* key, std::string_view value);

@@ -1,5 +1,5 @@
 /*
- * Player bots (local/out-of-tree), roadmap item 810: the target layer.
+ * Player bots (local/out-of-tree): the target layer.
  *
  * The one owner of what an open-world questing bot attacks. Each quest-controller tick the layer
  * classifies the bot's SITUATION (travelling, objective_area, grinding), resolves the TARGET BLOCK the
@@ -40,8 +40,8 @@ enum class BotSituation : uint8
     Travelling,
     ObjectiveArea,
     Grinding,
-    GrabAndGo,      // item 813: a step that takes one thing and leaves
-    Approach,       // item 1178: the way in to an action point among hostiles (a click, a use, a vehicle)
+    GrabAndGo,      // a step that takes one thing and leaves
+    Approach,       // the way in to an action point among hostiles (a click, a use, a vehicle)
     Count
 };
 
@@ -71,8 +71,8 @@ struct BotTargetHints
     bool HasHeading = false;                // where the bot is walking (the approach corridor)
     float HeadingX = 0.0f;
     float HeadingY = 0.0f;
-    bool Approach = false;                  // item 1178: the step acts at its point (click/use/cast/ride): the lane planner owns the way in
-    /// Item 1178: the step's alternative action points - the spellclick vehicles of an `|invehicle` leg, the spawns of a
+    bool Approach = false;                  // the step acts at its point (click/use/cast/ride): the lane planner owns the way in
+    /// The step's alternative action points - the spellclick vehicles of an `|invehicle` leg, the spawns of a
     /// click step's gameobject around its point. Empty: the point (X, Y, Z) is the only one.
     struct ApproachTarget
     {
@@ -87,9 +87,9 @@ struct BotTargetHints
     bool HasExit = false;                   // the guide's next point (the lane's exit leg)
     float ExitX = 0.0f;
     float ExitY = 0.0f;
-    bool GrabAndGo = false;                 // item 813: the step takes one thing (a click, a single drop or kill, a one-use)
+    bool GrabAndGo = false;                 // the step takes one thing (a click, a single drop or kill, a one-use)
     bool GrabChecked = false;               // ... worked out (once per step)
-    bool Grinding = false;                  // a level grind owns the step (item 775)
+    bool Grinding = false;                  // a level grind owns the step
     float GrindX = 0.0f;
     float GrindY = 0.0f;
     float GrindRadius = 0.0f;
@@ -111,10 +111,10 @@ struct BotTargetState
     std::string Block;                      // the block that is playing
     std::string LastDecision;               // for `.bots target`
     std::string LastDecisionKey;            // what changed decides whether it is logged
-    bool LastDecisionYield = false;         // item 1184: the last full decision yielded (the idle shortcut's test)
+    bool LastDecisionYield = false;         // the last full decision yielded (the idle shortcut's test)
     uint32 Candidates[4] = { 0, 0, 0, 0 };  // in_the_way / objectives / party_fights / in_range sizes, last decision
 
-    // Item 811: the odometer of a stint in a fighting situation (objective_area, grinding) on one step -
+    // The odometer of a stint in a fighting situation (objective_area, grinding) on one step -
     // the yards the bot walked and the layer's picks it killed, written as `Combat.target.area`.
     uint32 AreaSinceMs = 0;
     uint32 AreaStep = UINT32_MAX;
@@ -133,8 +133,8 @@ struct BotTargetState
     bool TargetIsObjective = false;
     uint32 LastFullDecisionMs = 0;
 
-    // Item 867: a creature the layer engaged that the bot neither hit nor closed on (its walk distance did not
-    // shrink) is excluded until the step changes (Bot.Target.UnreachableMs). Item 1068: the tracker follows
+    // A creature the layer engaged that the bot neither hit nor closed on (its walk distance did not
+    // shrink) is excluded until the step changes (Bot.Target.UnreachableMs). The tracker follows
     // the creature, not the decision - a yield keeps it; a new pick or the creature's death ends it.
     std::set<ObjectGuid> Excluded;   // bot-state: owner BotTargetState
     uint32 ExcludedStep = UINT32_MAX;
@@ -142,7 +142,7 @@ struct BotTargetState
     uint32 UnhitSinceMs = 0;
     float UnhitBestDistance = 0.0f;         // the best walk distance seen (negative: none measured yet)
 
-    // Item 1068: the navmesh walk distance from the bot to a creature, per creature. An entry is reused while
+    // The navmesh walk distance from the bot to a creature, per creature. An entry is reused while
     // neither the bot nor the creature moved `WALK_CACHE_MOVE_YD` and it is younger than `WALK_CACHE_MS`.
     // `Yd` is infinite when no complete path reaches the creature.
     struct WalkEntry
@@ -158,7 +158,7 @@ struct BotTargetState
     uint32 WalkHits = 0;                    // cache answers since then
     uint32 WalkStatSinceMs = 0;
 
-    // Item 1178: the approach lane planner. `Lane` is the chosen lane (a navmesh path from the bot to the chosen action
+    // The approach lane planner. `Lane` is the chosen lane (a navmesh path from the bot to the chosen action
     // point, through a detour point when it goes around a block); `LaneBlockers` its pullable creatures (the in_the_way
     // set while the situation is `approach`); `LaneHold` the wait at the last point before a block no lane avoids.
     std::vector<G3D::Vector3> Lane;
@@ -196,11 +196,11 @@ struct BotTargetState
     bool LaneRunRefused = false;            // `Combat.approach.run_refused` was written for this fight
     ObjectGuid LaneBoardWaitBy;             // the avoid creature the boarding last waited out (`ride board_wait`)
     ObjectGuid LaneBackOffBy;               // the hold creature the bot last backed off from (`Combat.approach.back_off`)
-    bool LaneBackOffCombat = false;         // item 1184: held and in a fight, the bot walks out of the hold creature's reach
-    /// Item 1178: the lane as walked on this step (the bot's positions every few yards since the approach started): the
+    bool LaneBackOffCombat = false;         // held and in a fight, the bot walks out of the hold creature's reach
+    /// The lane as walked on this step (the bot's positions every few yards since the approach started): the
     /// cleared way in, which is the way out.
     std::vector<G3D::Vector3> LaneTrail;
-    // Item 1178: leaving by the same lane - after the step's action (the object clicked, the vehicle boarded), the walk
+    // Leaving by the same lane - after the step's action (the object clicked, the vehicle boarded), the walk
     // (or the ride) goes back along LaneLeaveTrail until the bot (its vehicle) is outside every threat's reach.
     bool LaneLeaveActive = false;
     std::vector<G3D::Vector3> LaneLeaveTrail;
@@ -208,7 +208,7 @@ struct BotTargetState
     uint32 LaneLeaveSinceMs = 0;
     uint32 LaneLeaveFromStep = UINT32_MAX;
 
-    // Item 813: grab_and_go's leaving phase. `GrabHeld` keeps the situation grab_and_go past its step (after the
+    // Grab_and_go's leaving phase. `GrabHeld` keeps the situation grab_and_go past its step (after the
     // grab with an attacker still on the bot) or past the break-off's walk, until the bot is out of combat;
     // `Leaving` is the `leaving` gate - true while the bot walks away, false once the phase ended
     // (`clear`, `fight_back`).
@@ -250,7 +250,7 @@ struct BotTargetState
 /// The layer's answer for one tick.
 struct BotTargetDecision
 {
-    enum class Kind : uint8 { Yield, Engage, Rest, Hold, Walk };   // item 1178: Walk - the approach lane's detour point
+    enum class Kind : uint8 { Yield, Engage, Rest, Hold, Walk };   // Walk - the approach lane's detour point
 
     Kind Verb = Kind::Yield;
     float WalkX = 0.0f;
@@ -258,11 +258,11 @@ struct BotTargetDecision
     float WalkZ = 0.0f;
     Creature* Target = nullptr;
     uint8 RestPct = 0;
-    bool RestMana = false;   // item 666: `rest mana <pct>` - RestPct is a mana percentage
-    bool RestReady = false;  // item 669: `rest ready` - the rest holds until ready_for_combat
+    bool RestMana = false;   // `rest mana <pct>` - RestPct is a mana percentage
+    bool RestReady = false;  // `rest ready` - the rest holds until ready_for_combat
     uint32 RuleLine = 0;
     bool IsObjective = false;
-    bool StopAttack = false; // item 1184: a Hold that also drops the bot's attack (its victim stands in a hold creature's reach)
+    bool StopAttack = false; // a Hold that also drops the bot's attack (its victim stands in a hold creature's reach)
 };
 
 class TC_GAME_API BotTargetMgr
@@ -278,7 +278,7 @@ public:
     /// Classify, resolve the block and play it. The quest controller executes the answer.
     BotTargetDecision Decide(Player* bot, BotTargetState& state, BotTargetHints const& hints);
 
-    /// Item 811: the odometer - fold the bot's movement since the last tick into the stint (\a own: the
+    /// The odometer - fold the bot's movement since the last tick into the stint (\a own: the
     /// bot moved under its own power, not on a vehicle or a flight path), and a pick's death.
     void Odometer(Player* bot, BotTargetState& state, bool own) const;
     void NoteKill(BotTargetState& state) const;
@@ -295,16 +295,16 @@ public:
 
     std::string BlockNameFor(Player* bot, BotSituation situation) const;
 
-    /// Item 813: the `leaving` gate - grab_and_go's leaving phase holds (both evaluators read it).
+    /// The `leaving` gate - grab_and_go's leaving phase holds (both evaluators read it).
     static bool IsLeaving(BotTargetState const& state) { return state.Leaving; }
-    /// Item 1178: the bot is on an approach lane (the situation `approach`): it walks, it does not mount.
+    /// The bot is on an approach lane (the situation `approach`): it walks, it does not mount.
     static bool IsApproaching(BotTargetState const& state) { return state.Situation == BotSituation::Approach && state.LaneEntered; }
-    /// Item 1178: the planner's chosen vehicle for an `|invehicle` leg (empty when it has none for this step).
-    /// Item 1178: the next point of the way out by the cleared lane for \a mover (the bot, or the vehicle it drives), while
+    /// The planner's chosen vehicle for an `|invehicle` leg (empty when it has none for this step).
+    /// The next point of the way out by the cleared lane for \a mover (the bot, or the vehicle it drives), while
     /// it still stands in a threat's reach after the step's action; false once outside every reach (the leave ends).
     /// Starts the leave when the bot is seated on the vehicle the lane went to.
     static bool LeaveWaypoint(Player* bot, Unit* mover, BotTargetState& state, G3D::Vector3& out);
-    /// Item 1178: the avoid creature (an elite while solo, above the bot's level, a boss) whose current reach, with
+    /// The avoid creature (an elite while solo, above the bot's level, a boss) whose current reach, with
     /// Bot.Approach.HoldMarginYd (and Bot.Approach.PatrolMarginYd for a patrol), covers the walk from \a from to \a to.
     static Creature* AvoidCovering(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to, float* lineYd = nullptr);
     static ObjectGuid ApproachPick(BotTargetState const& state, uint32 step)
@@ -312,7 +312,7 @@ public:
         return state.LaneStep == step && state.LanePlanned && state.LaneHasPick ? state.LanePick : ObjectGuid::Empty;
     }
 
-    /// Item 813: the console hook `.bots target <name> leave` - start an `after_grab` leaving now, on the bot's
+    /// The console hook `.bots target <name> leave` - start an `after_grab` leaving now, on the bot's
     /// current step, as a step advance off a grab_and_go step with an attacker on would. False (and \a error)
     /// when nothing is on the bot.
     bool ForceLeave(Player* bot, BotTargetState& state, BotTargetHints const& hints, std::string& error) const;
@@ -333,7 +333,7 @@ private:
     void UpdateSituation(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const;
     bool IsCaught(Player* bot, BotTargetState& state, uint32 now) const;
     void CloseArea(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* endedBy, uint32 now) const;
-    /// Item 813: grab_and_go's held phase - the break-off before the grab, the leaving after it, and their ends.
+    /// Grab_and_go's held phase - the break-off before the grab, the leaving after it, and their ends.
     /// True when the situation is held (the classification below is skipped).
     bool UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const;
     void StartLeaving(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* reason, uint32 now) const;

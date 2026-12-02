@@ -1,5 +1,5 @@
 /*
- * Item 688: BotRouter core. See BotRouter.h and docs/librover-port.md.
+ * BotRouter core. See BotRouter.h and docs/librover-port.md.
  * Engine sources (E: = Libs/LibRover-1.0): Node.lua:135 DoLinkage, :413 CanWalkTo, LibRover-1.0.lua:552 AddNode,
  * :3088 StepPath, :3396-3640 link costs, :148-164 constants.
  */
@@ -165,7 +165,7 @@ namespace
     constexpr float COST_PORTAL = 10.0f;            // E:LibRover-1.0.lua:148
     constexpr float WALK_RUNSPEED = 1.0f;           // maxspeedinzone default run (E:LibRover-1.0.lua:4754)
 
-    constexpr float ISLAND_RULE_YD = 150.0f;        // item 1195: a same-map portal endpoint this near starts the island rule
+    constexpr float ISLAND_RULE_YD = 150.0f;        // A same-map portal endpoint this near starts the island rule
     constexpr uint32 ISLAND_RULE_POLYS = 4096;      // its flood budget (BotTravelMgr's ISLAND_QUICK_NODES)
     float Dist2D(float ax, float ay, float bx, float by) { return std::sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)); }
 }
@@ -194,7 +194,7 @@ bool BotRouter::GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& h) co
     uint32 const taxiSrc = taxi ? uint32(e.TaxiSrc) : 0, taxiDst = taxi ? uint32(e.TaxiDst) : 0;
     h = BotTravelMgr::PlanHop();
     h.EdgeId = e.Id; h.Reverse = reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc;
-    // Item 1105: the z flags follow the ends they describe (a reverse hop's source is the edge's dst).
+    // The z flags follow the ends they describe (a reverse hop's source is the edge's dst).
     h.HasSrcZ = reverse ? e.HasDstZ : e.HasSrcZ; h.HasDstZ = reverse ? e.HasSrcZ : e.HasDstZ;
     h.Src = reverse ? e.Dst : e.Src; h.Dst = reverse ? e.Src : e.Dst;
     h.RefType = e.RefType; h.RefId = e.RefId; h.SpellId = e.SpellId; h.Title = e.Title;
@@ -219,7 +219,7 @@ bool BotRouter::MapHasExit(uint32 mapId, Player* bot)
             if (l.To < _nodes.size() && _nodes[l.To].Map != mapId)
                 return true;
     }
-    // Item 1331: a spell or item teleport (kinds 8/9) is cast where the bot stands, so Plan links it from any map
+    // A spell or item teleport (kinds 8/9) is cast where the bot stands, so Plan links it from any map
     // (the start node); one the bot can use now, landing on another map, is an exit too.
     if (bot)
     {
@@ -254,7 +254,7 @@ bool BotRouter::EnsureLoaded()
         return false;
     }
     _loaded = true;
-    // Item 745: gate_id is a bot_condition cond_id (owner 'travel'); a gate with no rows keeps its edge closed.
+    // Gate_id is a bot_condition cond_id (owner 'travel'); a gate with no rows keeps its edge closed.
     uint32 gatedEdges = 0, gatedGreen = 0, gatedWalls = 0, gatesMissing = 0;
     std::unordered_set<uint32> gateIds;
     auto countGate = [&](bool has, uint32 gate, uint32& n)
@@ -358,7 +358,7 @@ bool BotRouter::LoadTables(std::string& error)
         while (r->NextRow());
 
     // Edges: portal-like kinds 1-4 and 10 become portal links; 12/13 (border / floor crossing) become hardwired walk links.
-    // Kinds 5-7 (ship/zeppelin/tram), 8, 9 and 11 (taxi) are slice 689.
+    // Kinds 5-7 (ship/zeppelin/tram), 8, 9 and 11 (taxi) are not routed yet.
     QueryResult edges = CharacterDatabase.Query(
         "SELECT CAST(id AS CHAR), CAST(kind AS CHAR), CAST(src_map AS CHAR), CAST(src_x AS CHAR), CAST(src_y AS CHAR), CAST(src_z AS CHAR), "
         "CAST(dst_map AS CHAR), CAST(dst_x AS CHAR), CAST(dst_y AS CHAR), CAST(dst_z AS CHAR), CAST(two_way AS CHAR), CAST(faction AS CHAR), "
@@ -385,7 +385,7 @@ bool BotRouter::LoadTables(std::string& error)
         shape.SpellId = f[24].IsNull() ? 0 : uint32(Num0(f[24]));
         shape.HasTaxiNodes = Num0(f[25]) > 0 && Num0(f[26]) > 0;     // a negative id = a node the compiler could not resolve
         shape.HasGossip = !f[27].IsNull();
-        shape.WalkPortal = walkPortal;                                  // item 748: the walk-on areatrigger executor
+        shape.WalkPortal = walkPortal;                                  // The walk-on areatrigger executor
         if (!walkKind && !BotTravelMgr::RouterHopExecutable(shape))
         {
             ++_skippedEdges;                                            // no executor: a plan through it could not be run
@@ -434,7 +434,7 @@ bool BotRouter::LoadTables(std::string& error)
 
         if (!shape.HasSrc)
         {
-            // Item 751: a spell / item teleport is cast from anywhere: only its landing is a node; Plan links it from the
+            // A spell / item teleport is cast from anywhere: only its landing is a node; Plan links it from the
             // start node when the bot can use it now.
             Node b;
             b.Map = uint32(Num0(f[6])); b.X = float(Num0(f[7])); b.Y = float(Num0(f[8])); b.Z = float(Num0(f[9]));
@@ -460,8 +460,8 @@ bool BotRouter::LoadTables(std::string& error)
         uint32 const bi = AddNode(std::move(b));
         _nodes[ai].Out.push_back({ bi, portalLike, ei, 0.0f, false });
         // A clicked or talked-to creature, an areatrigger and a dungeon entrance sit at the source: only a portal
-        // gameobject, a flight and a walk link run from their far end (item 748's executor rule).
-        // Item 1069: and a two-way dungeon entrance by areatrigger (Deadmines 78): its far end is the instance, whose own
+        // gameobject, a flight and a walk link run from their far end (executor rule).
+        // And a two-way dungeon entrance by areatrigger (Deadmines 78): its far end is the instance, whose own
         // exit trigger (119) the executor walks into on the reverse hop (BotTravelMgr's kind 10 reverse). Without it a
         // guide bot that entered the Deadmines for 26320 had no route out (no_route, stop).
         MapEntry const* const farMap = sMapStore.LookupEntry(_nodes[bi].Map);
@@ -522,7 +522,7 @@ void BotRouterConfig::ApplyTravelCfg(std::string const& cfg, bool noTravel)
 {
     // |travelcfg is "field=0|1" pairs joined by commas (bot_guide_step.travelcfg). A step override beats the
     // config (E:LibRover-1.0.lua:217 GetCFG). Keys other than forcedirect and use_spells are parsed and kept in
-    // Override; they wait for items 747/748 (cost terms, executors).
+    // Override; they are reserved for cost terms and executors.
     size_t pos = 0;
     while (pos < cfg.size())
     {
@@ -567,7 +567,7 @@ bool BotRouter::GateOk(PlanCtx& cx, bool has, uint32 gate) const
     if (!cx.Reference)
         if (auto m = cx.Memo.find(gate); m != cx.Memo.end())
             return m->second;
-    // Item 745: the shared evaluator; an Unknown/unparsed row (or a missing gate) keeps the edge closed.
+    // The shared evaluator; an Unknown/unparsed row (or a missing gate) keeps the edge closed.
     std::vector<BotGuideStepCondition> const* rows = FindBotCondition(BotConditionOwner::Travel, gate);
     bool const ok = rows && EvaluateBotConditionRows(cx.Bot, *rows, /*unknownValue*/ false);
     if (!cx.Reference)
@@ -658,7 +658,7 @@ bool BotRouter::RestOfLink(Node const& a, Node const& b) const
     return it != _zone.end() && it->second.Ms.count(a.UiMap) != 0;   // Node.lua:454
 }
 
-// Item 1069: two nodes on one instance map are linked by a walk. LibRover's continent, region and zone rules know the open
+// Two nodes on one instance map are linked by a walk. LibRover's continent, region and zone rules know the open
 // world's UiMaps only; an instance's floors are separate UiMaps (the Deadmines' mine 291 and Ironclad Cove 292) with no
 // such table, so the entrance's landing node (291) never linked to a point the map resolves to its own UiMap (292) and
 // 'Enter the Deadmines' found no route. Inside an instance the navmesh walks the bot, as the dungeon run does.
@@ -910,12 +910,12 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         EdgeRow const& e = _edges[ei];
         if (e.Faction == 1 && bot->GetTeamId() != TEAM_ALLIANCE) return false;
         if (e.Faction == 2 && bot->GetTeamId() == TEAM_ALLIANCE) return false;
-        if (!backedOff.empty() && backedOff.count(e.Id)) return false;                 // item 748: this bot's backoff
+        if (!backedOff.empty() && backedOff.count(e.Id)) return false;                 // This bot's backoff
         if (!GateOk(cx, e.HasGate, e.Gate)) return false;
-        return EdgeUsableFor(bot, e);                                                   // item 751: kinds 11 / 9 / 8
+        return EdgeUsableFor(bot, e);                                                   // Kinds 11 / 9 / 8
     };
 
-    // Item 1069: a forced direct hop is a walk on one map; a step on another map (a `|walk` row outside the Deadmines,
+    // A forced direct hop is a walk on one map; a step on another map (a `|walk` row outside the Deadmines,
     // planned from inside) is planned through the travel data, else the one walk hop is on the wrong map and the
     // executor replans it every tick.
     if (cfg.ForceDirect && start.Map == end.Map)
@@ -936,7 +936,7 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         return res;
     }
 
-    // Item 1195: the navmesh island rule. A walk link is dropped when one end lies on a complete navmesh island that
+    // The navmesh island rule. A walk link is dropped when one end lies on a complete navmesh island that
     // holds a same-map portal endpoint and the other end's polygon is not on it (the Quel'Danas Armory's top floor).
     // Only a plan with a same-map portal endpoint within ISLAND_RULE_YD of its start or end searches, and it searches
     // only from the start, the end and those endpoints, before the search below: every other node is a polygon lookup.
@@ -1080,7 +1080,7 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
                 relax(u, l.To, c, l.Edge, l.Portal, l.Reverse);
             }
 
-        // Item 751: a spell / item teleport (kinds 8/9) is cast where the bot stands - from the start node.
+        // A spell / item teleport (kinds 8/9) is cast where the bot stands - from the start node.
         if (u == S)
             for (uint32 ei : _instant)
             {
@@ -1183,7 +1183,7 @@ bool BotRouter::EdgeUsableFor(Player* bot, EdgeRow const& e) const
         }
         case 10:    // a dungeon entrance: the instance must let the bot in (level, expansion, difficulty, group)
         {
-            // Item 1044: a bot already on the dungeon's map is inside it and can re-enter its own instance. It is
+            // A bot already on the dungeon's map is inside it and can re-enter its own instance. It is
             // never asked: Map::PlayerCannotEnter finds the instance the bot is bound to, which is the one it stands
             // in, and InstanceMap::CannotEnter ABORTs for a player already on it ("already in map"). The bot reaches
             // this edge from inside: Plan relaxes the start node's kind 8/9 teleports (a Teleport: Stormwind, a guild

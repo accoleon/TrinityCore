@@ -3053,7 +3053,7 @@ void Spell::EffectInterruptCast()
     if (!unitTarget || !unitTarget->IsAlive())
         return;
 
-    // Roadmap item 355: the acceptance has to prove that a bot's kick really stopped the
+    // The acceptance has to prove that a bot's kick really stopped the
     // enemy's cast, so every bot interrupt logs its outcome where the core applies the effect
     // (the branch below). The caster of an interrupt spell is the kicker; `not-casting` and
     // `not-interruptible` name the two ways the effect resolves without interrupting anything.
@@ -5391,7 +5391,7 @@ void Spell::EffectTeleportToLfgDungeon()
 
     // Generic: EffectMiscValueB names the LFGDungeons row; the destination is that row's
     // `lfg_dungeon_template` entrance and the instance is a fresh one for the caster alone
-    // (no LFG queue, no group). Item 529 (Void Elf unlock scenario, spell 250798 -> LFGDungeons 1616).
+    // (no LFG queue, no group). Used by the Void Elf unlock scenario (spell 250798 -> LFGDungeons 1616).
     Player* player = unitTarget ? unitTarget->ToPlayer() : nullptr;
     TC_LOG_INFO("spells", "Spell::EffectTeleportToLfgDungeon: spell {} unitTarget {} dungeon {}", m_spellInfo->Id, unitTarget ? unitTarget->GetName() : "none", effectInfo->MiscValueB);
     if (!player)
@@ -6354,7 +6354,7 @@ void Spell::EffectCreateTraitTreeConfig()
         return;
 
     if (target->AreTraitsLoadPending() || (target->IsLoading() && target->m_activePlayerData->TraitConfigs.empty()))
-        return; // traits not loaded yet: _LoadTraits brings the saved generic config (item 475)
+        return; // traits not loaded yet: _LoadTraits brings the saved generic config
 
     WorldPackets::Traits::TraitConfig newConfig;
     newConfig.Type = TraitMgr::GetConfigTypeForTree(effectInfo->MiscValue);

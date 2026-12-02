@@ -809,7 +809,7 @@ int32 MotionMaster::MoveCharge(PathGenerator const& path, Optional<float> speed 
 
 namespace
 {
-    /// Item 1310: where a bot's knockback lands when the flight is followed as a client does: the arc (speedXY along o,
+    /// Where a bot's knockback lands when the flight is followed as a client does: the arc (speedXY along o,
     /// speedZ up, gravity and terminal velocity as Movement::computeFallElevation) sampled every 0.1 s until it meets
     /// the ground, water, or a static or gameobject model. The creature path's ground-level raycast over the arc's
     /// horizontal distance stops at the first rise: the Ultrasafe Personnel Launcher's 77393 (speedXY 26, speedZ 120,
@@ -896,7 +896,7 @@ void MotionMaster::MoveKnockbackFrom(Position const& origin, float speedXY, floa
     Player* const knockedBot = _owner->ToPlayer() && _owner->ToPlayer()->GetSession()->IsBotSession() ? _owner->ToPlayer() : nullptr;
     float flightSecs = 2 * moveTimeHalf;
     bool ballistic = false;
-    // Item 1310: a bot (no client to fly the arc) lands where the arc meets the ground - a knockback that catches it in
+    // A bot (no client to fly the arc) lands where the arc meets the ground - a knockback that catches it in
     // the air too: the launcher's 77404 parachute (speedXY 0.5, speedZ 0) fires at 13.5 s, 40 yd above Frostmane
     // Retreat, and the vertical path below held the bot there. A landing within 0.5 yd keeps the paths below.
     if (knockedBot)

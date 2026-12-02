@@ -582,7 +582,7 @@ void Player::UpdateHealingDonePercentMod()
 
 namespace
 {
-// Retail avoidance model (SimulationCraft engine/dbc/sc_extra_data.inc, item 632).
+// Retail avoidance model (SimulationCraft engine/dbc/sc_extra_data.inc).
 // Strength (parry classes) / Agility (dodge classes) per 1% avoidance, by level 1..120.
 constexpr double AvoidPerStrAgiByLevel[120] =
 {

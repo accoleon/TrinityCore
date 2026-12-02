@@ -29,7 +29,7 @@ class Player;
 class Unit;
 class WorldObject;
 
-/// Roadmap item 267: the rotation DSL of roadmap item 264, parsed and evaluated.
+/// The rotation DSL, parsed and evaluated.
 ///
 /// The rotation of a `characters.bot_rotation_strategies` row is **text**: one rule
 /// per line, `when <expr> -> <action>`, first match wins, `#` starts a comment.
@@ -84,10 +84,10 @@ namespace BotRotationDsl
         /// through this same kind).
         PartyMember,
         // A gate-only kind (not a grammar target): the selector the engine resolves for the
-        // bare `dispel_candidate` (roadmap item 344 keeps `dead_member`/`dead_member_priority`
-        // out of this enum - their map-aware scans live in `GateValue`).
+        // bare `dispel_candidate` (`dead_member`/`dead_member_priority` stay out of
+        // this enum - their map-aware scans live in `GateValue`).
         DispelCandidate,
-        /// A generic `at <pointer-gate>` target (roadmap item 266): the action carries the gate
+        /// A generic `at <pointer-gate>` target: the action carries the gate
         /// expression in `Action::TargetExpr` and the play path resolves it through
         /// `ResolveUnitGate`. This is **not** a unit selection of its own, so `TargetKind` stays a
         /// cache index the `Context` knows nothing new about.
@@ -95,17 +95,17 @@ namespace BotRotationDsl
     };
 
     /// The action verbs of the grammar (`dslcheck.py`'s `ACTIONS`): `cast`, `cast_at`, `pet_cast`,
-    /// `start_attack` (the family's original surface) plus item 266's `noop` (the mapper's
+    /// `start_attack` (the family's original surface) plus `noop` (the mapper's
     /// `DoNothing`, an idle rule that consumes the tick and blocks later rules) and `cancel_cast`
     /// (the heal-swap's `DoCancelHealForSwap`, dropping an in-flight cast).
-    // `Engage` and `Rest` are the target blocks' verbs (roadmap item 810): a rotation refuses them and a
+    // `Engage` and `Rest` are the target blocks' verbs: a rotation refuses them and a
     // target block refuses every other verb but `noop` (`ParseMode`).
-    // `UseItem` (roadmap item 666) is a rotation verb: `use_item <category>` uses a bag consumable on the bot.
-    // `CancelChannel` (roadmap item 669) is a rotation verb: `cancel_channel` ends the bot's current channel
+    // `UseItem` is a rotation verb: `use_item <category>` uses a bag consumable on the bot.
+    // `CancelChannel` is a rotation verb: `cancel_channel` ends the bot's current channel
     // and stands it up from a food / drink aura.
     enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast, Engage, Rest, UseItem, CancelChannel };
 
-    /// Item 810: a rotation plays casts; a target block only engages, rests or holds (`noop`).
+    /// A rotation plays casts; a target block only engages, rests or holds (`noop`).
     enum class ParseMode : uint8 { Rotation, Targeting };
 
     struct Expr;   // defined below; `Action` carries a gate expression for `at <pointer-gate>`
@@ -125,7 +125,7 @@ namespace BotRotationDsl
     {
         None = 0,
         Taunt,      // the bot's class taunt (the id the rotation's `cast taunt` action casts)
-        // Roadmap item 266: the value-helper picks (mapper spec §1.3). Each name resolves per bot
+        // the value-helper picks (mapper spec §1.3). Each name resolves per bot
         // to the first variant of an ordered pair the bot actually knows (`ResolveDerivedSpellId`),
         // the way `taunt` resolves the class ability.
         DemonSpikes,
@@ -160,22 +160,22 @@ namespace BotRotationDsl
         /// `start_attack a else b else c`: the ordered chain; the first kind that
         /// resolves to a unit wins.
         std::vector<TargetKind> Chain;
-        /// A generic `at <pointer-gate>` target (roadmap item 266): the gate expression the action
+        /// A generic `at <pointer-gate>` target: the gate expression the action
         /// points at, null for a named `Target` kind. Resolved by `ResolveUnitGate`.
         Expr const* TargetExpr = nullptr;
-        /// Item 516: `empower N` - the rank an empower spell is released at; 0 = max (the core's own release).
+        /// `empower N` - the rank an empower spell is released at; 0 = max (the core's own release).
         uint8 EmpowerRank = 0;
-        /// Item 1294: `pool` - on `cast` only: when the rule's gates pass and the bot lacks the power
+        /// `pool` - on `cast` only: when the rule's gates pass and the bot lacks the power
         /// the spell costs, the tick ends on this rule (no lower rule spends the power it waits for)
         /// and the executor holds one `Combat.rotation.pool` span open until the cast or the rule drops.
         bool Pool = false;
-        /// Item 810: `rest <pct>` - the health the rest holds the bot until.
+        /// `rest <pct>` - the health the rest holds the bot until.
         uint8 RestPct = 0;
-        /// Item 666: `rest mana <pct>` - the rest holds on the bot's mana instead of its health.
+        /// `rest mana <pct>` - the rest holds on the bot's mana instead of its health.
         bool RestMana = false;
-        /// Item 669: `rest ready` - the rest holds until the bot's `ready_for_combat` condition is true.
+        /// `rest ready` - the rest holds until the bot's `ready_for_combat` condition is true.
         bool RestReady = false;
-        /// Item 666: `use_item <category>` - the BotConsumables::Category byte.
+        /// `use_item <category>` - the BotConsumables::Category byte.
         uint8 ItemCategory = 0;
     };
 
@@ -199,7 +199,7 @@ namespace BotRotationDsl
             Count,
             First,    // Args[0]: the set name, Args[1]: the element expression; the first matching
                       // element's unit (`Value::Unit_`), or a null unit when none matches
-            // Item 810, the target blocks' rankings, shaped like `First`: the matching element
+            // The target blocks' rankings, shaped like `First`: the matching element
             // nearest the bot, the one with the least health, or the pack's edge (the fewest
             // neighbours among the candidates near the nearest one, then the nearest).
             Nearest,
@@ -227,26 +227,26 @@ namespace BotRotationDsl
         AliveNearbyEnemies,  // hostile units near the bot
         OwnAuras,            // the bot's own auras
         TargetAuras,         // the victim's auras
-        /// `party_members` (roadmap item 266): the bot's group members, the bot itself included
+        /// `party_members`: the bot's group members, the bot itself included
         /// (the family's `ctx.group.members()` counts self, which is what the solo branches read).
         PartyMembers,
-        /// Item 810: the target blocks' candidate sets - only a target block's source collects
+        /// The target blocks' candidate sets - only a target block's source collects
         /// them; a rotation's collects nothing.
         InTheWay,            // at-level hostiles in reach of the bot or on its approach line
         Objectives,          // living, attackable creatures of the step's objective entries
         PartyFights,         // enemies fighting a party member
-        /// Item 811: what a ranged posture can open on from where it stands - in_the_way's
+        /// What a ranged posture can open on from where it stands - in_the_way's
         /// creatures and the objectives within the stand-off and in line of sight (empty for melee).
         InRange
     };
 
-    /// Item 810: the per-element facts a target block ranks and filters on (`distance`, `pack`,
+    /// The per-element facts a target block ranks and filters on (`distance`, `pack`,
     /// ...), answered by the target source; a rotation's source answers 0.
     enum class ElementFact : uint8 { Distance, Pack, IsObjective, AttackingMe, LevelDiff };
 
-    /// Item 810: the bot-level facts only a target block reads (`caught`, `reach`); item 813's `leaving`
+    /// The bot-level facts only a target block reads (`caught`, `reach`); `leaving`
     /// is read by both (the rotation's source answers it from the quest controller's target state).
-    enum class BotFact : uint8 { Caught, Reach, Leaving, ApproachHold };  // item 1178: `approach_hold`
+    enum class BotFact : uint8 { Caught, Reach, Leaving, ApproachHold };  // `approach_hold`
 
     /// One element of an aggregate set: a unit, or an aura (an aura set's).
     struct Element
@@ -278,7 +278,7 @@ namespace BotRotationDsl
         /// The units/auras of one aggregate set.
         virtual void CollectSet(Player* bot, Unit* victim, Set set, std::vector<Element>& out) const = 0;
 
-        /// Voidspark's `lowest_hp_on_map(map_id, role, range)` (roadmap items 266/344): the living
+        /// Voidspark's `lowest_hp_on_map(map_id, role, range)`: the living
         /// party member on the bot's map with the lowest health inside \a range, optionally
         /// restricted to \a role (0 = any) and to \a mapId (0 = any; the emitted argument is the
         /// bot's own map id), in line of sight, never the bot itself. The bare `lowest_hp_on_map`
@@ -286,7 +286,7 @@ namespace BotRotationDsl
         /// selection.
         virtual Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range, uint32 mapId) const = 0;
 
-        /// Voidspark's `untaunted_enemy(range)` (roadmap item 344, answer 2): the peel pick
+        /// Voidspark's `untaunted_enemy(range)`: the peel pick
         /// (`ResolvePeelTarget`) inside \a range. The bare `untaunted` target asks through
         /// `UnitFor` with the family's own 30-yard default, so both reach the same scan.
         virtual Unit* PeelTargetFiltered(Player* bot, float range) const = 0;
@@ -296,7 +296,7 @@ namespace BotRotationDsl
         virtual int64 BotFactOf(Player* /*bot*/, BotFact /*fact*/) const { return 0; }
     };
 
-    /// Roadmap item 232's clock half, as the one override a `ready()` gate accepts: the *global*
+    /// The clock half of a `ready()` gate, as the one override a `ready()` gate accepts: the *global*
     /// cooldown of \a SpellId is not an obstacle (`IgnoreGcd`).
     ///
     /// Every instant heal shares its *global* cooldown category with the cast-time heals of the
@@ -343,7 +343,7 @@ namespace BotRotationDsl
         /// their band there) and handed to `ResolvePartyHealTarget` as the health
         /// percent the member must be below to be picked.
         uint8 HealBandPct = 100;
-        /// Item 766: the rule being matched targets `party_member`, so its `target_hp_pct` reads
+        /// The rule being matched targets `party_member`, so its `target_hp_pct` reads
         /// the member's projected health while `Bot.Heal.PredictMs > 0` - the number the pick's
         /// band reads. Set by the rotation tick for the rule's own match only.
         bool PartyMemberStep = false;
@@ -357,7 +357,7 @@ namespace BotRotationDsl
 
         /// Armed by the `party_members` quantifier when the bot has no group: the family's
         /// `WoundedFriendCount` clamps its solo `hp_pct <= N` threshold to a 45% survival floor
-        /// (Voidspark audit B22, patch `208033-208049`).
+        /// (as Voidspark's bots do).
         mutable bool SoloWoundedClamp = false;
 
     private:
@@ -434,7 +434,7 @@ namespace BotRotationDsl
     /// the guards use.
     Unit* ResolveUnitGate(Expr const& gateNode, Context& ctx);
 
-    /// Item 995: the target expression picks its member on the `incoming_pct` element field.
+    /// The target expression picks its member on the `incoming_pct` element field.
     bool TargetPicksOnIncoming(Expr const& node);
 }
 

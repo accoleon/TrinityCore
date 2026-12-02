@@ -91,7 +91,7 @@ namespace
     // leader would make its bot run ahead of the person it follows to hold the
     // place - overtaking her in a corridor. Behind-only keeps every bot trailing.
     constexpr float BOT_FOLLOW_ARC_SPAN = float(M_PI) / 2.0f;
-    /// Item 1179: the follow and melee chase gates re-test their point this often; the follow gate tests at most this
+    /// The follow and melee chase gates re-test their point this often; the follow gate tests at most this
     /// many alternative points per test; a `resume` follow row is written at most this often.
     constexpr uint32 BOT_FOLLOW_GATE_TEST_MS = 500;
     constexpr uint32 BOT_FOLLOW_GATE_MAX_TESTS = 16;
@@ -107,19 +107,19 @@ namespace
     // bunch up while the outside slots stay free to walk.
     constexpr float BOT_FOLLOW_SLOT_TOLERANCE = 0.05f;
 
-    // Roadmap item 323, part 2 (the de-stack / caster-kite pass; the reference's
+    // The de-stack / caster-kite pass (the reference's
     // `SpacingAngleForGuid` + 2 s sweep, `MidnightBotMgr.cpp:1064,5389-5425`): the sweep's cadence,
     // the radius below which two parked bots count as "on one spot", the step to the side, and the
     // range a mob must come inside for a ranged member to back off instead of trading hits.
     constexpr uint32 BOT_SPACING_SWEEP_MS = 2000;
-    // Item 1234: the step-aside is for bots that share no party (the auto-login pool at a camp) standing on one spot:
+    // The step-aside is for bots that share no party (the auto-login pool at a camp) standing on one spot:
     // party members pick their own stop and stand points apart (`BotAI::SpotCrowded`), and the 1.2 yd this was replaced
     // the follow on ordinary overlap (about 2070 of 3396 starts in one Den soak were 0.5-1.2 yd apart).
     constexpr float BOT_SPACING_OVERLAP_YARDS = 0.4f;
     constexpr float BOT_SPACING_STEP_YARDS = 1.6f;
     constexpr float BOT_SPACING_MELEE_ON_CASTER_YARDS = 6.0f;
 
-    // Roadmap item 367: a follower only *initiates* a nav-link hop when its
+    // A follower only *initiates* a nav-link hop when its
     // follow anchor is at least this far away, so a member standing next to the
     // puller never asks the pathfinder at all. The mouth gate in
     // `BotDungeonMgr::TryNavLinkCross` does the rest.
@@ -139,31 +139,28 @@ namespace
     // has nobody to run back to its corpse; it simply comes back and resumes.
     constexpr uint32 BOT_CORPSE_RECOVERY_DELAY_MS = 4000;
 
-    // Roadmap item 218 (R4), Voidspark's `dead:reclaim_offset_from_camp`: a bot
+    // Voidspark's `dead:reclaim_offset_from_camp`: a bot
     // that comes back at full health *inside* the pack that just killed it is
-    // re-aggroed on the tick it stands up and dies again - its own comment names
-    // the live signature ("Zorinus, 5 deaths at the same spot"), and our Stockade
-    // runs show the same one (deaths 2-7 of a single engagement at the same two
-    // coordinates to 0.1 yd). A *live hostile* this close to the corpse moves the
+    // re-aggroed on the tick it stands up and dies again at the same spot. A *live hostile* this close to the corpse moves the
     // revive point `Bot.Dungeon.WipeReviveOffsetYards` further along the
     // corpse-to-threat line, so the bot stands up outside the camp instead of in
     // it. A dead or pacified creature is not a reason to move.
     constexpr float BOT_WIPE_REVIVE_THREAT_YARDS = 20.0f;
     constexpr float BOT_WIPE_REVIVE_OFFSET_YARDS = 30.0f;
 
-    // Item 1318: a bot that already died at its current step without progress is revived at the closest graveyard
+    // A bot that already died at its current step without progress is revived at the closest graveyard
     // (the spirit-healer revive a player takes) instead of beside its corpse: a corpse in a pit full of packs (the
     // Gol'Bolar Quarry Mine, indoors, no mount) otherwise stands back up in the same pit three times and the step stops
     // with step_kills_bot. A graveyard this close to the corpse buys nothing over the offset revive.
     constexpr uint32 BOT_GRAVEYARD_REVIVE_AFTER_DEATHS = 1;
     constexpr float BOT_GRAVEYARD_REVIVE_MIN_YARDS = 40.0f;
 
-    // Roadmap item 218's second half - the server-wide dungeon death rule
+    // The server-wide dungeon death rule
     // (`Death.DungeonReviveAtEntrance`), with the reference's own *timing*
     // (`State_Dead`): death sticks for a while, then the player stands at the
     // dungeon's entrance. `kPreReleaseStallMs` is how long a corpse with no group
     // resurrection in sight holds; `kGroupRezWaitMs` is the same wait when a
-    // resurrection is *actually possible* - roadmap item 251's capability test
+    // resurrection is *actually possible* - the capability test
     // (`BotAI::ResolveRezWait`: an alive group member that carries a resurrection
     // spell at all within `Bot.CorpseRecovery.RezReachYards` of the corpse, not the
     // reference's alive-healer-class list) - and the release jitter is the
@@ -171,9 +168,9 @@ namespace
     // deterministic per-bot slice of 4 s.
     constexpr uint32 BOT_DUNGEON_DEATH_STALL_MS = 20000;
     constexpr uint32 BOT_DUNGEON_DEATH_GROUP_REZ_WAIT_MS = 90000;
-    // Roadmap item 251: how far the carrier may stand from the corpse for the wait
+    // How far the carrier may stand from the corpse for the wait
     // above to mean anything. Past it the carrier cannot reach the corpse - it is
-    // outside the party's own area of the instance (item 249's containment shape),
+    // outside the party's own area of the instance,
     // it fell through the world, or it is parked at the entrance of a dungeon whose
     // corpse died in the far wing - and the corpse releases instead of waiting. A
     // *bare* distance to a carrier that can walk over is explicitly not a release
@@ -183,12 +180,12 @@ namespace
     constexpr uint32 BOT_DUNGEON_DEATH_JITTER_MIN_MS = 3000;
     constexpr uint32 BOT_DUNGEON_DEATH_JITTER_SPAN_MS = 4000;
 
-    // Roadmap item 87: how far from the party's anchor the assist may still hold
+    // How far from the party's anchor the assist may still hold
     // an enemy. A mob that flees past this is dropped instead of followed, so an
     // in-instance follower can never be dragged out of the party by a runner.
     constexpr float BOT_ASSIST_LEASH = 40.0f;
 
-    // Roadmap item 96 rank 2: the share of the *human* anchor's threat on an
+    // The share of the *human* anchor's threat on an
     // enemy a follower may reach before it stops swinging. `mod-playerbots` holds
     // its dps at 80% of the best tank's threat on the current target and at 50%
     // in the AoE case (`ThreatStrategy.cpp:20-33`, fed by the 0-100 gauge
@@ -207,7 +204,7 @@ namespace
     // unused.
     constexpr uint32 BOT_ASSIST_WAIT_FOR_ATTACK_MS = 3000;
 
-    // Roadmap item 152: how far from the enemy a bot that fights from range
+    // How far from the enemy a bot that fights from range
     // stands. Out of every melee reach and of the front-arc mechanics the hazard
     // detector's own margin covers, and inside the 30-40 yd the rotation's ranged
     // abilities cast at. A preference, not a mechanic, so it is configurable.
@@ -226,17 +223,17 @@ namespace
     // threat hold uses below.
     constexpr uint32 BOT_COMBAT_POSTURE_RELOG_MS = 10000;
 
-    // Item 767: the posture line also re-states itself when the geometry it reports changes (a
+    // The posture line also re-states itself when the geometry it reports changes (a
     // melee bot crossing the target's flank, a tank's count of attackers behind it), but never
     // more often than this.
     constexpr uint32 BOT_COMBAT_POSTURE_GEOMETRY_RELOG_MS = 1000;
 
-    // Item 767: a melee damage dealer's spot behind a target that is busy with someone else:
+    // A melee damage dealer's spot behind a target that is busy with someone else:
     // `ChaseAngle` is relative to the target's facing, so pi is its back, and the tolerance is the
     // quarter turn the ranged band's bearing uses as well.
     constexpr float BOT_MELEE_BEHIND_TOLERANCE = float(M_PI_4);
 
-    // Item 767: how often a tank may step back to bring the attackers behind it into its front arc
+    // How often a tank may step back to bring the attackers behind it into its front arc
     // (NPCBots `AdjustTankingPosition`), drawn per step from this interval.
     constexpr uint32 BOT_TANK_STEP_MIN_MS = 2000;
     constexpr uint32 BOT_TANK_STEP_MAX_MS = 4000;
@@ -250,7 +247,7 @@ namespace
     // so the bot is not replanning its way out while it is already walking.
     constexpr uint32 BOT_COMBAT_BAND_RETRY_MS = 1000;
 
-    // Item 1032: the party healer's tank-anchored spot (`BotAI::UpdateHealerSpot`). The spot is re-picked when
+    // The party healer's tank-anchored spot (`BotAI::UpdateHealerSpot`). The spot is re-picked when
     // the anchor walked more than this far from where it stood at the pick (a tank holding a mob still
     // shuffles a yard or two; a tank that drags the pack to a new corner is a new fight geometry) ...
     constexpr float BOT_HEALER_SPOT_ANCHOR_MOVE_YARDS = 6.0f;
@@ -261,7 +258,7 @@ namespace
     // Candidate bearings per ring, and how many of the best-scored candidates get a real path (the
     // `PathGenerator` call is the expensive part of a pick).
     constexpr uint32 BOT_HEALER_SPOT_BEARINGS = 16;
-    // Item 1234: how far a ring candidate may lie off its ring and a path candidate off its path point (random, drawn
+    // How far a ring candidate may lie off its ring and a path candidate off its path point (random, drawn
     // once per pick).
     constexpr float BOT_SPOT_RING_JITTER_YD = 0.75f;
     constexpr float BOT_SPOT_PATH_JITTER_YD = 0.75f;
@@ -269,12 +266,12 @@ namespace
     // A mob "in melee of the healer" for the re-pick and the score: its reach plus this margin.
     constexpr float BOT_HEALER_SPOT_MELEE_MARGIN = 3.0f;
 
-    // Item 1072: how often an in-instance damage dealer in combat re-tests its line of sight to the party
+    // How often an in-instance damage dealer in combat re-tests its line of sight to the party
     // healer, the tank and its victim (`BotAI::TrackPartySight`); a `Combat.spacing.party_sight` row is
     // written on a change only.
     constexpr uint32 BOT_PARTY_SIGHT_MS = 500;
 
-    // Item 1078: an in-instance ranged damage dealer or party healer in a group stands where it is while it sees
+    // An in-instance ranged damage dealer or party healer in a group stands where it is while it sees
     // and reaches the units it has to (`BotAI::UpdateStandSpot`). Its stand is tested this often ...
     constexpr uint32 BOT_STAND_TEST_MS = 500;
     // ... a miss has to last this long before the bot moves (a mob running in, a member stepping past a pillar) ...
@@ -290,7 +287,7 @@ namespace
     // ... and the points of a path are sampled this far apart.
     constexpr float BOT_STAND_PATH_STEP_YARDS = 2.0f;
 
-    // Item 1078: a melee damage dealer re-picks its angle only after a miss lasting `BOT_STAND_MISS_GRACE_MS`, and a
+    // A melee damage dealer re-picks its angle only after a miss lasting `BOT_STAND_MISS_GRACE_MS`, and a
     // pick that found no angle seeing the healer is not re-run for this long.
     constexpr uint32 BOT_MELEE_SPOT_NONE_RETRY_MS = 5000;
 
@@ -305,12 +302,12 @@ namespace
         return BotSteer::EyesMeet(map, phase, x, y, ez, unit);
     }
 
-    // Item 1072: a melee damage dealer's spots around its victim, relative to the victim's facing, in order: behind
-    // (the item-767 spot), then 45 degrees off it either side, then the flanks. None is inside the 120-degree front
+    // A melee damage dealer's spots around its victim, relative to the victim's facing, in order: behind
+    // (out of its frontal cleave), then 45 degrees off it either side, then the flanks. None is inside the 120-degree front
     // arc; the side spots hold a tighter tolerance so the chase never drifts into it.
     constexpr float BOT_DPS_MELEE_SIDE_TOLERANCE = float(M_PI) / 8.0f;
 
-    /// Item 1072: the spot machinery the party healer's spot (`BotAI::PickHealerSpot`) and a damage dealer's spot
+    /// The spot machinery the party healer's spot (`BotAI::PickHealerSpot`) and a damage dealer's spot
     /// (`BotAI::UpdateStandSpot`, `BotAI::PickMeleeDpsAngle`) share: the two-way eye-height sight test, the
     /// teleport-trigger exclusion, ground points on a ring, and the real-path pick of the best candidates.
     class BotSpotPicker
@@ -407,7 +404,7 @@ namespace
             std::sort(pathed.begin(), pathed.end(), better);
         }
 
-        /// Item 1078: a point of a candidate's walk that drops the candidate (unset: none), tested with the teleport
+        /// A point of a candidate's walk that drops the candidate (unset: none), tested with the teleport
         /// triggers every 2 yd along the path.
         std::function<bool(float, float, float)> StepBlocked;
 
@@ -428,16 +425,16 @@ namespace
     // (with the fresh numbers) once per this interval.
     constexpr uint32 BOT_ASSIST_HOLD_RELOG_MS = 10000;
 
-    /// Item 1219: a following bot standing farther than `Bot.Follow.Distance` plus this from its anchor, out of combat,
+    /// A following bot standing farther than `Bot.Follow.Distance` plus this from its anchor, out of combat,
     /// re-issues its follow (at most every `BOT_FOLLOW_REPATH_MS`): the follow generator paths again only when its
     /// target moves, and the dungeon walk's party hold keeps the anchor still until that follower has closed up.
     constexpr float BOT_FOLLOW_REPATH_SLACK_YARDS = 6.0f;
     constexpr uint32 BOT_FOLLOW_REPATH_MS = 2000;
-    /// Item 1219: after this many re-issued follows without the bot moving, it walks to the anchor's own position
+    /// After this many re-issued follows without the bot moving, it walks to the anchor's own position
     /// (BotSteer::MoveTo, "follow_unstick") and then follows again.
     constexpr uint32 BOT_FOLLOW_UNSTICK_NUDGES = 2;
     constexpr uint32 BOT_FOLLOW_UNSTICK_MS = 8000;
-    /// Item 1219: a step-aside point is on the navmesh when a polygon lies this close in 2D and in z.
+    /// A step-aside point is on the navmesh when a polygon lies this close in 2D and in z.
     constexpr float BOT_SPACING_MESH_2D_YD = 0.5f;
     constexpr float BOT_SPACING_MESH_Z_YD = 1.5f;
 
@@ -452,7 +449,7 @@ namespace
         return player && player->GetSession() && !player->GetSession()->IsBotSession();
     }
 
-    // Roadmap item 795: the engage stand-off of a ranged posture. A spell whose
+    // The engage stand-off of a ranged posture. A spell whose
     // reach is melee's is not a ranged spell, one beyond 45 yd is a utility
     // outlier (a pull or a mark), and the bot stands this far inside the
     // longest one that remains so a step of the mob does not take it out of range.
@@ -468,7 +465,7 @@ namespace
         return !spec || spec->OrderIndex >= INITIAL_SPECIALIZATION_INDEX;
     }
 
-    /// Roadmap item 795: the posture of a class before it has a specialization.
+    /// The posture of a class before it has a specialization.
     /// Every specialization of a Mage, Warlock, Priest and Evoker casts, and two of
     /// a Hunter's three shoot (`SpecFightsInMelee` below); every other class has a
     /// melee specialization and keeps the pre-795 close-in.
@@ -487,7 +484,7 @@ namespace
         }
     }
 
-    /// Whether a specialization fights in melee (roadmap item 152). The client
+    /// Whether a specialization fights in melee. The client
     /// data cannot answer it: `ChrSpecialization` carries the *role*
     /// (tank/healer/damage) and no attack type at all (`DB2Structure.h:922-945`),
     /// and neither does the Single Button Assistant list the rotation is compiled
@@ -528,7 +525,7 @@ namespace
     /// `mod-playerbots`' `Formation::GetFollowAngle` indexes its roster by - so
     /// the slots of a party are distinct however many bots ask for one.
     ///
-    /// Roadmap item 152: this is the *travel* formation. A follower that is
+    /// This is the *travel* formation. A follower that is
     /// fighting holds the posture its role gives it instead
     /// (`BotAI::UpdateCombatPosture`), and the arc deliberately stays behind-only
     /// there too: nothing a fight needs is in front of the anchor, while a slot in
@@ -588,21 +585,21 @@ BotAI::BotAI(Player* player) : PlayerAI(player), _rotationState(std::make_unique
 
 BotAI::~BotAI()
 {
-    // Item 1020: an AI replaced while a facing hold is up must not leave the player's facing frozen.
+    // An AI replaced while a facing hold is up must not leave the player's facing frozen.
     if ((_faceHold.Active || _combatFacing.Focusing) && me)
         me->ClearUnitState(UNIT_STATE_FOCUSING);
 }
 
 void BotAI::UpdateAI(uint32 diff)
 {
-    // Item 1058: the combat facing controller runs last, on every return path below, so the facing
+    // The combat facing controller runs last, on every return path below, so the facing
     // it sets is the one `Player::Update`'s `DoMeleeAttackIfReady` reads right after this tick.
     struct CombatFacingTail
     {
         BotAI* Ai;
         ~CombatFacingTail() { Ai->UpdateCombatFacing(); }
     } const combatFacingTail{ this };
-    // Item 1020: the facing hold of a cast in progress, first: it re-faces the target before any
+    // The facing hold of a cast in progress, first: it re-faces the target before any
     // layer reads the bot's facing and releases a hold whose cast is gone (the bot left the world).
     UpdateFaceHold();
     if (_knockback.Active && me->IsInWorld()
@@ -626,29 +623,29 @@ void BotAI::UpdateAI(uint32 diff)
         StopFollow();
         return;
     }
-    // Item 832: the Combat events' combat edges and the death edge, before any layer acts.
+    // The Combat events' combat edges and the death edge, before any layer acts.
     TrackCombat(getMSTime());
-    // Item 1072: an in-instance damage dealer's line of sight to the party healer, tank and victim.
+    // An in-instance damage dealer's line of sight to the party healer, tank and victim.
     TrackPartySight(getMSTime());
-    // Item 1160: a creature the bot opened on that never engaged and that it can neither see nor reach is let go.
+    // A creature the bot opened on that never engaged and that it can neither see nor reach is let go.
     DropUnreachableUnengaged(getMSTime());
-    // Item 1072: a damage dealer's spot belongs to one fight; the next one starts with a new pick.
+    // A damage dealer's spot belongs to one fight; the next one starts with a new pick.
     if (_dpsSpot.Has && !me->IsInCombat())
         _dpsSpot = DpsSpot();
-    // Item 1078: so does the stand's walk and miss.
+    // So does the stand's walk and miss.
     if ((_stand.Move || _stand.MissSinceMs) && !me->IsInCombat())
         _stand = StandSpot();
-    // Item 829: the per-update accounting, once per bot update before any layer acts (a dead bot returns below).
+    // The per-update accounting, once per bot update before any layer acts (a dead bot returns below).
     sBotQuestMgr->UpdateActivity(me);
-    // Item 931: a finished landing air leg clears FLYING (BotSteer), before any layer steers.
+    // A finished landing air leg clears FLYING (BotSteer), before any layer steers.
     BotSteer::NoteAirLanding(me);
-    // Item 1059: the position on the surface it walks on, before any layer (or the next heartbeat / cast) reads it.
+    // The position on the surface it walks on, before any layer (or the next heartbeat / cast) reads it.
     BotSteer::KeepOnSurface(me);
-    // Item 1160 (diagnostic, no behaviour): a z jump of more than 1.5 yd between two updates (Movement.z.jump).
+    // Diagnostic only: a z jump of more than 1.5 yd between two updates (Movement.z.jump).
     NoteSplineLift();
-    // Item 1297: the trail and the last ledge drop the climb back reads (kept whatever the event log's state).
+    // The trail and the last ledge drop the climb back reads (kept whatever the event log's state).
     NoteLedgeDrop(getMSTime());
-    // Item 913: a `.bots moveto` staging run owns the bot's update until it ends, whatever its goal.
+    // A `.bots moveto` staging run owns the bot's update until it ends, whatever its goal.
     if (sBotQuestMgr->UpdateMoveTo(me))
         return;
 
@@ -663,13 +660,13 @@ void BotAI::UpdateAI(uint32 diff)
     // The manager owns the bot-only guard and never queries the DB per tick.
     sBotTalentMgr->UpdateBot(me);
 
-    // Roadmap item 218's stuck party: a bot that is *down* still gives the dungeon run
-    // its tick. The run controller used to be reachable from a living member alone
+    // Stuck party: a bot that is *down* still gives the dungeon run
+    // its tick. The run controller is otherwise reached from a living member alone
     // (`UpdateAI` returns at the corpse-recovery gate below, before
-    // `BotDungeonMgr::UpdateBot`), so a party wiped to its last member had no tick
-    // left at all: neither the wipe's latch could open again nor R8's bound
+    // `BotDungeonMgr::UpdateBot`), so a party wiped to its last member would have no tick
+    // left at all: neither the wipe's latch could open again nor the recovery bound
     // (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`) could fire, and the
-    // death that took the last member went unrecorded. The controller runs its
+    // death that took the last member would go unrecorded. The controller runs its
     // downed book for exactly this caller (`BotDungeonMgr::UpdateWipeDowned`) -
     // movement is overridden because a corpse's movement belongs to its recovery,
     // never to the run.
@@ -716,7 +713,7 @@ void BotAI::UpdateAI(uint32 diff)
             BotEvent("Combat", "rotation", "pet_stance").Bot(me).Str("pet", pet->GetName()).UInt("pet_entry", pet->GetEntry()).Emit();
         }
 
-        // Item 1179: only the tank opens - a non-tank's pet does not fight a creature that is not already fighting the
+        // Only the tank opens - a non-tank's pet does not fight a creature that is not already fighting the
         // party while the run's tank is alive (`PetAI` takes the owner's victim and its own picks); it comes back.
         if (now >= _petGateNextMs)
         {
@@ -736,7 +733,7 @@ void BotAI::UpdateAI(uint32 diff)
         }
     }
 
-    // Item 1265: a core-race hunter bot never has a pet. Since 9.0.1 the client tames the first one and
+    // A core-race hunter bot never has a pet. Since 9.0.1 the client tames the first one and
     // `playercreateinfo_cast_spell` carries a Summon Pet row (SPELL_EFFECT_CREATE_TAMED_PET) only for the allied races, and a
     // bot never tames. With no pet at all (a dead one is the rotation's Revive Pet 982), out of combat, the bot casts its
     // race's starter Summon Pet on itself; `Spell::EffectCreateTamedPet` creates, saves and initialises the pet. Pet
@@ -752,10 +749,10 @@ void BotAI::UpdateAI(uint32 diff)
     // a loot).
     sBotGearMgr->UpdateBot(me, diff);
 
-    // Item 512: fight recording (a bool read when idle).
+    // Fight recording (a bool read when idle).
     sBotFightMgr->Tick(me, _fight);
 
-    // Selling what the advisor does not wear (roadmap item 43). Without this the
+    // Selling what the advisor does not wear. Without this the
     // bags silt up with duplicate and never-worn gear until a quest item no longer
     // fits - which blocks the whole ITEM-objective path (`CanStoreNewItem` has no
     // quest-item exception). The loot path sells under bag pressure; this is the
@@ -770,21 +767,21 @@ void BotAI::UpdateAI(uint32 diff)
 
     // And so is riding: a level-10 character's client teaches Apprentice Riding
     // and every account owns a ground mount, but a bot has neither a trainer nor
-    // a mount journal (roadmap item 5's mount slice). Idempotent and cheap, and
+    // a mount journal. Idempotent and cheap, and
     // this catch-all also covers login and a level-up.
     sBotTravelMgr->EnsureMountAbility(me);
 
-    // The Dungeon Finder layer (roadmap item 49) is not ticked here: it writes core finder and
+    // The Dungeon Finder layer is not ticked here: it writes core finder and
     // bot-manager state that a map worker must not touch, so BotMgr::Update drives it on the
-    // world thread (item 444, BotLfgMgr::WorldTick).
+    // world thread (BotLfgMgr::WorldTick).
 
-    // Item 1324: a bot standing in harmful magma/slime (Lava 372339) walks out of it before any layer acts, whatever its
+    // A bot standing in harmful magma/slime (Lava 372339) walks out of it before any layer acts, whatever its
     // goal, in or out of combat, retreating or resting: the step-out consumes the tick, so no rotation cast or chase
     // holds it in the liquid.
     if (UpdateLiquidHazard(now))
         return;
 
-    // Roadmap item 323, part 2: the de-stack / caster-kite sweep, before the goal dispatch so it
+    // The de-stack / caster-kite sweep, before the goal dispatch so it
     // also reaches a bot standing idle at a camp (the `Questing`/`Leveling` paths below return).
     // It only ever moves a *parked* bot or re-issues the chase a fighting one already holds.
     UpdateSpacing(now);
@@ -795,22 +792,22 @@ void BotAI::UpdateAI(uint32 diff)
     //   * None / no controller yet (raiding/dungeoning/pvping) -> idle.
     //
     // One state overrides the goal: the bot stands inside an instance that its
-    // own guide route does not belong to (the Dungeon Finder put it there,
-    // roadmap item 49). The quest controller freezes the route and *says so* -
+    // own guide route does not belong to (the Dungeon Finder put it there).
+    // The quest controller freezes the route and *says so* -
     // this is the same predicate it guards its own step execution with, so a
     // bot is never held by one side and questing by the other - and the bot
     // behaves as a party member instead, whatever its goal is.
     BotGoal const goal = sBotMgr->GetBotGoal(me);
     sBotQuestMgr->ConsumeGoalChange(me);
     bool const inInstance = sBotQuestMgr->HoldsRouteInInstance(me);
-    // Roadmap item 324: the open-world party assist. Leveling bots only - the Questing half is its
-    // own roadmap item (the route owns its own target and its own walk, and pausing it is a
-    // `BotQuestMgr` hold this slice does not build). Read quietly: the key's comment block lives in
+    // The open-world party assist. Leveling bots only - the Questing half is
+    // separate (the route owns its own target and its own walk, and pausing it is a
+    // `BotQuestMgr` hold). Read quietly: the key's comment block lives in
     // `configs/bots.d/bots.conf`, a root-repo file a slice must not write (same reason as
     // `Bot.Spacing.Unstack`).
     bool const openWorldAssist = !inInstance && goal == BotGoal::Leveling
         && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld", false, true);
-    // Roadmap item 356: the Questing half is its own key; the route yields (a `BotQuestMgr` hold)
+    // The Questing half is its own key; the route yields (a `BotQuestMgr` hold)
     // for the length of the player's fight, so it never shares the Leveling path below.
     bool const questingAssist = !inInstance && goal == BotGoal::Questing
         && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld.Questing", false, true);
@@ -828,14 +825,13 @@ void BotAI::UpdateAI(uint32 diff)
         _instancePartyState = -1;
         // The assist is the in-instance party's behaviour: leaving the instance
         // (or losing the route hold) ends it, and it lets go of the enemy it was
-        // attacking rather than following it onto the world map. Roadmap item
-        // 324: while the open-world assist is armed it owns the assist state,
+        // attacking rather than following it onto the world map. While the open-world assist is armed it owns the assist state,
         // so this teardown must not clear the pick it just made - it would
         // re-log one pick per tick and never hold a fight.
         if (!openWorldAssist && !_questAssistStartMs)
             StopPartyAssist("it is outside an instance with no open-world assist");
 
-        // Roadmap item 49: outside an instance this call is only the bot's own
+        // Outside an instance this call is only the bot's own
         // exit from a run it was part of (the finder's teardown, a teleport out,
         // or the state turning to `finished-dungeon`) - the run's summary line is
         // written when its last member has left. Inside the instance the run
@@ -844,7 +840,7 @@ void BotAI::UpdateAI(uint32 diff)
         sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
     }
 
-    // Roadmap item 363: the Archaeology goal owns its own travel, survey, dig and solve.
+    // The Archaeology goal owns its own travel, survey, dig and solve.
     if (goal == BotGoal::Archaeology && !inInstance)
     {
         sBotArchaeologyMgr->UpdateBot(me, diff);
@@ -866,7 +862,7 @@ void BotAI::UpdateAI(uint32 diff)
         if (inInstance)
         {
             UpdateInstanceParty();
-            // Roadmap item 49: the party *runs* the instance. The run controller
+            // The party *runs* the instance. The run controller
             // owns the run's book (the pack, the pulls, the kills, the deaths)
             // and moves the puller - it comes after the party layer on purpose,
             // so a hazard escape that consumed this tick is not stomped by the
@@ -876,7 +872,7 @@ void BotAI::UpdateAI(uint32 diff)
                 sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
             }
 
-            // Roadmap item 221: the *strategy* owns the out-of-melee rule now.
+            // The *strategy* owns the out-of-melee rule now.
             // A tank whose strategy compiles no out-of-melee rotation skips its
             // whole rotation while it is out of reach (today's behaviour, and the
             // finding the item is built on); a strategy that carries the ranged
@@ -904,7 +900,7 @@ void BotAI::UpdateAI(uint32 diff)
         return;
     }
 
-    // Roadmap item 324: outside an instance the Leveling follower's strategy is
+    // Outside an instance the Leveling follower's strategy is
     // the open-world assist - join the fight of the real player it follows, and
     // only that. With the key off (or no real player grouped) the call returns
     // false at once and this tick is exactly the follow it always was.
@@ -941,9 +937,9 @@ Player* BotAI::FollowPartyAnchor()
     // single point of a party of one. Re-derive the slot every tick and re-issue
     // the chase when it moved - a member joining or leaving moves every follower
     // behind it, and they walk to their new places.
-    // Item 1219: the unstick walk (below) owns the movement until its spline ends or its time is up.
+    // The unstick walk (below) owns the movement until its spline ends or its time is up.
     uint32 const now = getMSTime();
-    // Item 1297: the climb back's jump owns the movement until it lands or its time is up.
+    // The climb back's jump owns the movement until it lands or its time is up.
     if (_drop.UntilMs)
     {
         if (now < _drop.UntilMs && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == EFFECT_MOTION_TYPE
@@ -968,7 +964,7 @@ Player* BotAI::FollowPartyAnchor()
         _followUnstickUntilMs = 0;
     }
 
-    // Item 1234: in an instance the follower stands on a stop point picked by tests along the anchor's walked trail
+    // In an instance the follower stands on a stop point picked by tests along the anchor's walked trail
     // (`UpdateStopFollow`), not on the slot arc's point beside the anchor: the arc's point lay off the navmesh over a
     // hole in Den of Nalorakk while the tank turned a corner, and its follow path ended on a dead-end lobe. The stop's
     // tests include the follow gate's aggro radius (`MemberMoveAllowed`, kind `follow`).
@@ -981,13 +977,13 @@ Player* BotAI::FollowPartyAnchor()
 
     FollowSlot const slot = ResolveFollowSlot(me, anchor);
 
-    // Item 1179: in a dungeon run the slot point keeps out of every un-engaged hostile's aggro radius.
+    // In a dungeon run the slot point keeps out of every un-engaged hostile's aggro radius.
     if (FollowGateHolds(anchor, slot.Angle))
         return anchor;
 
     bool const following = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
     float const followDistance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
-    // Item 1179: a follow re-issued after another generator replaced it (the fight's chase, a step aside) is the
+    // A follow re-issued after another generator replaced it (the fight's chase, a step aside) is the
     // `resume` row: the walk back to the slot after a fight is a move like any other and is named.
     if (_followTarget != anchor->GetGUID())
         StartFollow(anchor, "start");
@@ -998,7 +994,7 @@ Player* BotAI::FollowPartyAnchor()
     else if (!me->IsInCombat() && me->movespline->Finalized()
         && me->GetExactDist2d(anchor) > followDistance + BOT_FOLLOW_REPATH_SLACK_YARDS)
     {
-        // Item 1219: `FollowMovementGenerator` paths again only when its target moves. A follower whose last path
+        // `FollowMovementGenerator` paths again only when its target moves. A follower whose last path
         // ended short of the anchor (a fight's step-aside, a ledge, a path cut at a polygon edge) stands where it
         // stopped for as long as the anchor stands - and the anchor's walk now waits for it out of combat. The
         // standing follower re-issues its follow, at most every `BOT_FOLLOW_REPATH_MS`, so it paths from where it is.
@@ -1013,7 +1009,7 @@ Player* BotAI::FollowPartyAnchor()
 
             if (_followNudges > BOT_FOLLOW_UNSTICK_NUDGES)
             {
-                // The follow does not move it (run 5: Comageb on an off-mesh step-aside spot, 129 s): one row with what
+                // The follow does not move it (a bot on an off-mesh step-aside spot): one row with what
                 // the follow generator would path to - its slot point beside the anchor and the PathType from here -
                 // then a walk to the anchor's own position, after which the follow is re-issued.
                 float tx = 0.0f, ty = 0.0f, tz = 0.0f;
@@ -1130,7 +1126,7 @@ bool BotAI::FollowGateHolds(Player* anchor, float slotAngle)
 
 namespace
 {
-    /// Item 1234: a follower's stop point in an instance (`BotAI::UpdateStopFollow`). The stop is re-tested this often ...
+    /// A follower's stop point in an instance (`BotAI::UpdateStopFollow`). The stop is re-tested this often ...
     constexpr uint32 BOT_STOP_TEST_MS = 250;
     /// ... a follow layer that did not run for this long (a fight, a hop, a hazard) starts afresh: the follower first
     /// tests the spot it stands on.
@@ -1146,7 +1142,7 @@ namespace
     constexpr float BOT_STOP_FAR_YD = 7.0f;
     constexpr float BOT_STOP_HERE_FAR_YD = 5.0f;
     constexpr float BOT_STOP_RELAXED_FAR_YD = 7.5f;
-    /// Item 1234: a follower with no passing candidate keeps its own spot within this (plus `Bot.Follow.Distance`) when it
+    /// A follower with no passing candidate keeps its own spot within this (plus `Bot.Follow.Distance`) when it
     /// sees the anchor; a stop the raycast pulled back is judged against the near edge less a trail step, never below
     /// BOT_STOP_CLIPPED_NEAR_MIN_YD; a stop in a use link's mouth lies within this fraction of the link's radius.
     constexpr float BOT_STOP_KEEP_FAR_YD = 10.0f;
@@ -1159,7 +1155,7 @@ namespace
     constexpr float BOT_STOP_JITTER_MAX_YD = 1.0f;
     /// A candidate this close (2D) to another member or another member's claimed spot is drawn again.
     constexpr float BOT_STOP_SPREAD_YD = 0.3f;
-    // Item 1266: a boss encounter's ranged members and healer stand at least this far apart when no spell-area row
+    // A boss encounter's ranged members and healer stand at least this far apart when no spell-area row
     // names a wider area.
     constexpr float BOT_BOSS_SPREAD_MIN_YD = 5.0f;
     /// The follower is at its stop within this (2D).
@@ -1179,7 +1175,7 @@ namespace
     constexpr float BOT_STOP_NEXT_TARGET_YD = 40.0f;
     /// A `none` pick row at most this often.
     constexpr uint32 BOT_STOP_NONE_RELOG_MS = 5000;
-    /// Item 1258: a stop is taken only when the follower's own path reaches it - the path's end lies within
+    /// A stop is taken only when the follower's own path reaches it - the path's end lies within
     /// BOT_STOP_REACH_YD of it (3D); a follower already this close stands on it. At most BOT_STOP_REACH_PATHS pathfinds
     /// run per pick (the rest of the candidates count as `reach_cap`). A held stop's reach is re-tested every
     /// BOT_STOP_REACH_TEST_MS, or as soon as the follower's z moved more than BOT_STOP_REACH_STEP_Z_YD (a drop, a jump).
@@ -1187,10 +1183,10 @@ namespace
     constexpr uint32 BOT_STOP_REACH_PATHS = 6;
     constexpr uint32 BOT_STOP_REACH_TEST_MS = 2000;
     constexpr float BOT_STOP_REACH_STEP_Z_YD = 1.5f;
-    /// Item 1258: a follower out of combat with no stop that passes and its path to the anchor cut (another floor) holds
+    /// A follower out of combat with no stop that passes and its path to the anchor cut (another floor) holds
     /// this long, then is teleported to the anchor's position.
     constexpr uint32 BOT_STOP_CUT_HOLD_MS = 10000;
-    /// Item 1297: a member's ledge drop and its climb back (`BotAI::NoteLedgeDrop`, `BotAI::TryClimbBack`). The trail keeps
+    /// A member's ledge drop and its climb back (`BotAI::NoteLedgeDrop`, `BotAI::TryClimbBack`). The trail keeps
     /// a point every BOT_CLIMB_TRAIL_STEP_YD (2D) or BOT_CLIMB_TRAIL_STEP_Z_YD (z) for BOT_CLIMB_TRAIL_MS, at most
     /// BOT_CLIMB_TRAIL_POINTS; a 2D jump of more than BOT_CLIMB_TRAIL_JUMP_YD (a teleport) starts it again. A drop is a z
     /// fall of more than BOT_CLIMB_DROP_Z_YD under a trail point of the last BOT_CLIMB_DROP_RECENT_MS within
@@ -1216,11 +1212,11 @@ namespace
     constexpr uint32 BOT_CLIMB_PATHS = 6;
     constexpr float BOT_CLIMB_JUMP_SPEED = 10.0f;
     constexpr uint32 BOT_CLIMB_FLIGHT_MS = 3000;
-    /// Item 1301: the cut teleport is skipped while it cannot help - the follower still stands within this (3D) of both the
+    /// The cut teleport is skipped while it cannot help - the follower still stands within this (3D) of both the
     /// anchor and the spot its last cut teleport put it on, or the anchor itself stands off the navmesh (its path is FARFROMPOLY_END, or no polygon within
     /// BotSteer::UNDERWORLD_POLY_YD of it): the follower keeps holding where it stands.
     constexpr float BOT_STOP_CUT_NEAR_YD = 5.0f;
-    /// Item 1285: the stall of a follower's walk to its anchor (`BotAI::UpdateFollowStall`). Only a follower more than
+    /// The stall of a follower's walk to its anchor (`BotAI::UpdateFollowStall`). Only a follower more than
     /// BOT_STALL_NEAR_YD from its goal is tracked. Within BOT_STALL_MS out of combat it must cut its distance to the goal
     /// by BOT_STALL_GAIN_YD or move BOT_STALL_MOVE_YD from where the window began: a walk round a corridor that winds away
     /// from the anchor first (the Den's south valley from the Hoardmonger respawn: 312 -> 530 yd straight-line while
@@ -1234,7 +1230,7 @@ namespace
     constexpr uint32 BOT_STALL_MS = 30000;
     constexpr uint32 BOT_STALL_LINK_ASK_MS = 2500;
     constexpr float BOT_STALL_ANCHOR_JUMP_YD = 15.0f;
-    /// Item 1285: a held approach is dropped when the follower stands this near its anchor.
+    /// A held approach is dropped when the follower stands this near its anchor.
     constexpr float BOT_STALL_APPROACH_NEAR_ANCHOR_YD = 15.0f;
 
     /// The point \a s yards back along the polyline \a line (the anchor first); false past its end.
@@ -1367,7 +1363,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     _stop.LastMs = now ? now : 1;
     NoteAnchorTrail(anchor);
 
-    // Item 1234: a use link (the Den's Ethereal Pyres) owns the walk while it applies. A held nav-link approach walk runs
+    // A use link (the Den's Ethereal Pyres) owns the walk while it applies. A held nav-link approach walk runs
     // alone (the stop follow neither walks nor re-plans over it); after the anchor used the link, a follower still on the
     // near side walks to its own point in that mouth, where TryNavLinkCross takes the link, instead of toward the anchor's
     // position on the far side; while the anchor stands in the mouth, every stop lies inside it.
@@ -1376,10 +1372,10 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     if (useLink.What == BotDungeonMgr::UseLinkHint::Approach)
     {
         _stop.Has = false;
-        // Item 1285: an approach held beside the anchor (a fall, a knockback, the anchor came back) is not the way.
+        // An approach held beside the anchor (a fall, a knockback, the anchor came back) is not the way.
         if (me->GetExactDist(anchor) <= BOT_STALL_APPROACH_NEAR_ANCHOR_YD && sBotDungeonMgr->DropNavApproach(me, "near_anchor"))
             return;
-        // Item 1285: the approach's own progress toward the near mouth, by the stall rule (5 yd gain or 20 yd move in
+        // The approach's own progress toward the near mouth, by the stall rule (5 yd gain or 20 yd move in
         // 30 s out of combat); one that makes none is dropped and the follower teleported.
         UpdateFollowStall(anchor, now, useLink.Nx, useLink.Ny, useLink.Nz, STALL_GOAL_APPROACH_MOUTH);
         return;
@@ -1392,7 +1388,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
         _stopMouth.Z = useLink.Nz;
         _stopMouth.R = std::max(1.0f, useLink.Radius * BOT_STOP_MOUTH_FRACTION);
     }
-    // Item 1285: a follower whose walk stopped gaining on its goal (the anchor; the near mouth after the anchor crossed a
+    // A follower whose walk stopped gaining on its goal (the anchor; the near mouth after the anchor crossed a
     // use link from it) is stuck, whatever its path's shape (a corridor cut at the polygon cap or by a closed door too).
     {
         bool const crossed = useLink.What == BotDungeonMgr::UseLinkHint::Crossed;
@@ -1455,7 +1451,7 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
     {
         char const* fail = StopFails(anchor, _stop.X, _stop.Y, _stop.Z, followDistance
             + (_stop.Tier >= 3 ? BOT_STOP_KEEP_FAR_YD : _stop.Tier >= 2 ? BOT_STOP_RELAXED_FAR_YD : BOT_STOP_FAR_YD));
-        // Item 1258: the follower's own path still reaches the held stop (a slower re-test, or at once after a z change).
+        // The follower's own path still reaches the held stop (a slower re-test, or at once after a z change).
         if (!fail && (now >= _stop.NextReachMs || std::fabs(me->GetPositionZ() - _stop.ReachZ) > BOT_STOP_REACH_STEP_Z_YD))
         {
             uint32 paths = 0;
@@ -1520,7 +1516,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
 
     std::map<std::string, uint32> fails;
     uint32 tested = 0;
-    // Item 1258: the follower's own path reaches the candidate, the last and costliest test, at most
+    // The follower's own path reaches the candidate, the last and costliest test, at most
     // BOT_STOP_REACH_PATHS pathfinds per pick.
     uint32 paths = 0;
     auto reaches = [&](float x, float y, float z) -> bool
@@ -1709,7 +1705,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     // Nothing passes: a follower whose own spot sees the anchor (and is no farther than BOT_STOP_KEEP_FAR_YD, out of every
     // resting creature's reach) keeps it as its stop; any other walks to the anchor's own position (the walk hold waits for
     // it there).
-    // Item 1258: the follower's own path to the anchor is cut when it is incomplete (or none) or ends on another floor
+    // The follower's own path to the anchor is cut when it is incomplete (or none) or ends on another floor
     // than the anchor's: a follower that stands below the anchor's floor neither keeps its spot nor walks at the anchor.
     // A path Detour cut to its first MAX_PATH_LENGTH polygons (a long way round: a member walking back from the entrance
     // after a revive) or that a closed door cut is no floor cut: that walk goes on as before.
@@ -1751,7 +1747,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         _stopCutSinceMs = 0;
     else
     {
-        // Item 1258: the cut holds the follower where it stands (no walk at an anchor it cannot reach) for
+        // The cut holds the follower where it stands (no walk at an anchor it cannot reach) for
         // BOT_STOP_CUT_HOLD_MS, then it is teleported to the anchor's position - the way the reference bots bring a
         // follower that fell off the floor back to its master (mod-playerbots `AuriayaFallFromFloorAction`).
         _stop = FollowStop();
@@ -1764,7 +1760,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
             _stopCutHoldLogged = false;
         }
         ++_stopCutPicks;
-        // Item 1297: a member that dropped off a ledge into a pocket under the anchor's floor (Shadowfang Keep's hall,
+        // A member that dropped off a ledge into a pocket under the anchor's floor (Shadowfang Keep's hall,
         // z 94 over 92) jumps back to where it stood before the drop, once per drop, ahead of the teleport.
         if (TryClimbBack(anchor, ax, ay, az, now))
         {
@@ -1774,7 +1770,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         if (getMSTimeDiff(_stopCutSinceMs, now) < BOT_STOP_CUT_HOLD_MS)
             return;
         uint32 const holdMs = getMSTimeDiff(_stopCutSinceMs, now);
-        // Item 1301: no teleport where it cannot help. A follower already beside the anchor gains nothing; an anchor off the
+        // No teleport where it cannot help. A follower already beside the anchor gains nothing; an anchor off the
         // navmesh (the Den of Nalorakk tank in an unmeshed pit 12 yd under the floor, whose path from the floor above is
         // FARFROMPOLY_END) keeps every path cut, so the teleport would drop the follower beside it and repeat every
         // BOT_STOP_CUT_HOLD_MS. The follower holds where it stands until the anchor moves back onto the mesh (the
@@ -1971,7 +1967,7 @@ bool BotAI::UpdateFollowStall(Player* anchor, uint32 now, float gx, float gy, fl
     if (!approachDropped && stalledMs < BOT_STALL_MS + BOT_STALL_LINK_ASK_MS)
         return false;
 
-    // ... else item 1258's teleport to the anchor's position.
+    // ... else the teleport to the anchor's position.
     PathGenerator path(me);
     path.CalculatePath(ax, ay, az, false);
     G3D::Vector3 const end = path.GetActualEndPosition();
@@ -2038,7 +2034,7 @@ void BotAI::NoteKill(Player* bot, Unit* attacker)
     ai->FillKill(ai->_evKill, bot, attacker);
 }
 
-/// Item 1284: Spirit of Redemption absorbs a lethal hit and the death comes 15 s later from the aura ending, with no
+/// Spirit of Redemption absorbs a lethal hit and the death comes 15 s later from the aura ending, with no
 /// `Unit::Kill`; the hit's attacker is stashed here and the death edge reads it when `_evKill` stayed empty.
 void BotAI::NoteSpiritOfRedemption(Player* bot, Unit* attacker)
 {
@@ -2094,7 +2090,7 @@ void BotAI::FillKill(EvKill& k, Player* bot, Unit* attacker)
 
 namespace
 {
-    /// Item 1130: the bot a heal or a hit is credited to - the unit itself, or the player owning the pet, guardian or
+    /// The bot a heal or a hit is credited to - the unit itself, or the player owning the pet, guardian or
     /// totem that landed it - when that player is a bot; nullptr otherwise (a real player, a creature, no unit).
     Player* CreditedBot(Unit* unit)
     {
@@ -2109,7 +2105,7 @@ namespace
 
 void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
 {
-    // Item 1239: a direct heal the bot's own spell landed on any unit verifies an area heal (always, events or not).
+    // A direct heal the bot's own spell landed on any unit verifies an area heal (always, events or not).
     if (!periodic && healInfo.GetSpellInfo() && healInfo.GetHealer() && healInfo.GetHealer()->GetTypeId() == TYPEID_PLAYER)
     {
         Player* const healerPlayer = healInfo.GetHealer()->ToPlayer();
@@ -2127,7 +2123,7 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
     // `effective` is the health the target gained and the rest is overheal.
     uint32 const amount = healInfo.GetOriginalHeal();
     uint32 const absorbed = healInfo.GetAbsorb();
-    // Item 1187: a heal of 0 with nothing absorbed (a Health Leech that heals nothing) is no event.
+    // A heal of 0 with nothing absorbed (a Health Leech that heals nothing) is no event.
     if (amount == 0 && absorbed == 0)
         return;
     uint32 const effective = healInfo.GetEffectiveHeal();
@@ -2436,7 +2432,7 @@ void BotAI::NoteEnvironmental(Player* bot, uint32 type, uint32 damage)
         .UInt("motion", uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType()));
     if (type == DAMAGE_LAVA)
     {
-        // Item 922: where the lava is, for the pathing diagnosis.
+        // Where the lava is, for the pathing diagnosis.
         LiquidData liquid;
         ZLiquidStatus const status = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
             bot->GetPositionZ(), {}, &liquid, bot->GetCollisionHeight());
@@ -2446,7 +2442,7 @@ void BotAI::NoteEnvironmental(Player* bot, uint32 type, uint32 damage)
     ev.Emit();
 }
 
-/// Item 972: the corpse-recovery revives write `Combat.death.revived` themselves, after `OnBotResurrected`
+/// The corpse-recovery revives write `Combat.death.revived` themselves, after `OnBotResurrected`
 /// has counted this death, so the row exists before a step failure on the third death logs the bot out.
 void BotAI::WriteRevived(char const* how, float offsetYd, uint32 now)
 {
@@ -2465,7 +2461,7 @@ void BotAI::WriteRevived(char const* how, float offsetYd, uint32 now)
 
 void BotAI::TrackCombat(uint32 now)
 {
-    // Item 1063: a death ends the bot's flight leg (the core stopped its spline, StopOnDeath): after the revive the next
+    // A death ends the bot's flight leg (the core stopped its spline, StopOnDeath): after the revive the next
     // move is planned fresh, never the old leg's target. Before the event-log gate - the leg state is not an event; once
     // per death (the leg is Done after it).
     if (!me->IsAlive())
@@ -2506,7 +2502,7 @@ void BotAI::TrackCombat(uint32 now)
     {
         if (!_evStarted)
         {
-            // Item 972: a session that starts on a dead bot: the previous session wrote `died`.
+            // A session that starts on a dead bot: the previous session wrote `died`.
             _evStarted = true;
             _evWasDead = true;
             _evDeadSinceMs = now;
@@ -2535,7 +2531,7 @@ void BotAI::TrackCombat(uint32 now)
             // A retreat still open at death closes before the death row.
             sBotQuestMgr->CloseRetreat(me, "died");
             // The killer is what Unit::Kill saw (NoteKill), never a per-update sample.
-            // Item 1284: a death by the Spirit of Redemption aura ending has no Unit::Kill; the absorbed hit's stash is its killer.
+            // A death by the Spirit of Redemption aura ending has no Unit::Kill; the absorbed hit's stash is its killer.
             bool const viaSpirit = !_evKill.Valid && _evSpiritKill.Valid;
             EvKill const& k = viaSpirit ? _evSpiritKill : _evKill;
             BotEvent("Combat", "death", "died").Bot(me).Span(ctx.Attempt, ctx.Trip)
@@ -2670,7 +2666,7 @@ void BotAI::TrackCombat(uint32 now)
 
 void BotAI::UpdateSpacing(uint32 now)
 {
-    // Item 1020: neither the de-stack step nor the caster's retreat moves a bot whose facing cast
+    // Neither the de-stack step nor the caster's retreat moves a bot whose facing cast
     // holds its target in front (both walk it away from the target); the sweep runs once it ends.
     if (_faceHold.Active)
         return;
@@ -2680,7 +2676,7 @@ void BotAI::UpdateSpacing(uint32 now)
 
     _nextSpacingSweepMs = now + BOT_SPACING_SWEEP_MS;
 
-    // Roadmap item 869: the run's first gather owns this member's movement (a
+    // The run's first gather owns this member's movement (a
     // placer casting its Refreshment Table / Soulwell, a member walking to take
     // from one) - a step-aside would interrupt the cast or the walk.
     if (sBotDungeonMgr->ConjureOwnsMovement(me))
@@ -2692,20 +2688,20 @@ void BotAI::UpdateSpacing(uint32 now)
     if (!sConfigMgr->GetBoolDefault("Bot.Spacing.Unstack", true, true))
         return;
 
-    // (b) The caster's retreat (roadmap item 323): a ranged-posture member whose victim has walked
+    // (b) The caster's retreat: a ranged-posture member whose victim has walked
     // inside its band backs off instead of trading hits. Only while it is *already chasing* a
     // victim - a route walker is in POINT motion and is left alone - which is what gives a
     // *questing* caster the same stand-off the in-instance assist already gets from
     // `UpdateCombatPosture` (that one only runs for the assist).
     if (Unit* const victim = me->GetVictim())
     {
-        // Roadmap item 795: a caster below level 10 (the `Initial` pseudo-spec, which
+        // A caster below level 10 (the `Initial` pseudo-spec, which
         // `ResolveCombatPosture` now classifies by class) stands and casts when the mob
         // reaches it - the user's decision for the new engage - so the retreat stays
         // the real-specialization behaviour it was built and verified as.
-        // Item 1020: not while a facing cast holds the target in front - the retreat chase would walk
+        // Not while a facing cast holds the target in front - the retreat chase would walk
         // the bot straight away from it; the back-off resumes once the cast ends.
-        // Item 1078: nor in an instance group, where a ranged member stands where it is (`UpdateStandSpot`).
+        // Nor in an instance group, where a ranged member stands where it is (`UpdateStandSpot`).
         if (ResolveCombatPosture(me) != CombatPosture::Melee
             && !(me->GetMap()->IsDungeon() && me->GetGroup())
             && !_faceHold.Active
@@ -2757,12 +2753,12 @@ void BotAI::UpdateSpacing(uint32 now)
     else
         _kiteVictim.Clear();
 
-    // (a) The overlap step-aside (roadmap item 323): when another parked bot stands on essentially
+    // (a) The overlap step-aside: when another parked bot stands on essentially
     // one spot, the higher guid yields. Both bots must be *parked* - no victim, not casting, an
     // idle/follow motion - so this can never pull a bot off its quest route (a route walker is in
     // POINT motion) or out of a chase.
     // The framework's own roster is a shared team, and the auto-login pool is *not* grouped
-    // (measured: `characters.group_member` is empty for the pool), so a party-only search would
+    // (`characters.group_member` is empty for the pool), so a party-only search would
     // never see the second bot at a camp. Any other *bot* player on the same map counts - the
     // overlap is the same defect whether or not a group exists.
     std::list<Player*> nearby;
@@ -2778,7 +2774,7 @@ void BotAI::UpdateSpacing(uint32 now)
         return;
     }
     // `MAX_MOTION_TYPE` is what `MotionMaster` answers for an *empty* active slot - a bot that is
-    // not moving at all is exactly the parked case this pass is for (measured: a teleported, idle
+    // not moving at all is exactly the parked case this pass is for (a teleported, idle
     // bot reports it).
     if (myMotion != IDLE_MOTION_TYPE && myMotion != FOLLOW_MOTION_TYPE && myMotion != MAX_MOTION_TYPE)
     {
@@ -2797,10 +2793,10 @@ void BotAI::UpdateSpacing(uint32 now)
             continue;                       // the higher guid yields; a lower guid pushes this bot
         if (other->GetVictim() || other->HasUnitState(UNIT_STATE_CASTING))
             continue;
-        // Item 1234: two members of one party spread by their own spot pickers, not by this step.
+        // Two members of one party spread by their own spot pickers, not by this step.
         if (me->GetGroup() && me->GetGroup() == other->GetGroup())
             continue;
-        // Item 618: the centre distance, not `GetDistance` - that one subtracts both players'
+        // The centre distance, not `GetDistance` - that one subtracts both players'
         // combat reach (1.5 each) and clamps at 0, so the test fired up to 4.2 yd apart and
         // the 1.6 yd step never cleared it: the pair stepped again on every sweep.
         if (me->GetExactDist2d(other) > BOT_SPACING_OVERLAP_YARDS)
@@ -2811,7 +2807,7 @@ void BotAI::UpdateSpacing(uint32 now)
             && otherMotion != POINT_MOTION_TYPE && otherMotion != MAX_MOTION_TYPE)
             continue;
 
-        // Item 1160: the point stays on the floor the bot stands on. The other bot's z resolved at a point 1.6 yd out
+        // The point stays on the floor the bot stands on. The other bot's z resolved at a point 1.6 yd out
         // finds the surface far below when that point lies off a ledge (Shadowfang Keep, before Baron Ashbury: from
         // 87.0 at (-237.5, 2142.6) the point resolved to 73.78, the terrain under the keep, and the walk there was cut
         // at Cell Door 224816). A point whose floor is more than a step-up from the bot's own is refused; the other
@@ -2835,10 +2831,9 @@ void BotAI::UpdateSpacing(uint32 now)
             me->UpdateGroundPositionZ(x, y, z);
             if (std::fabs(z - myFloor) <= BotSteer::SURFACE_STEP_UP_YD)
             {
-                // Item 1219: the point must also be on the navmesh - a polygon within BOT_SPACING_MESH_2D_YD of it in
+                // The point must also be on the navmesh - a polygon within BOT_SPACING_MESH_2D_YD of it in
                 // 2D and a step-up in z. A floor the client stands on that the mesh does not cover is a spot no path
-                // leaves: from (4234.23,-5567.53,63.76) in Den of Nalorakk the follow never moved the bot again
-                // (run 5, 129 s 15 yd behind its held anchor).
+                // leaves: from (4234.23,-5567.53,63.76) in Den of Nalorakk the follow never moves the bot again.
                 onFloor = true;
                 if (navQuery)
                 {
@@ -2874,7 +2869,7 @@ void BotAI::UpdateSpacing(uint32 now)
         }
         BotSteer::MoveTo(me, x, y, z, "spacing");
 
-        // Item 832: one start row per pair per stint, then one end row with the step-aside count.
+        // One start row per pair per stint, then one end row with the step-aside count.
         if (_stintCount && _stintOther != other->GetGUID())
             EndStepAsideStint(now);
         if (!_stintCount)
@@ -2914,7 +2909,7 @@ Player* BotAI::ResolveFollowTarget()
     if (!group)
         return nullptr;
 
-    // Roadmap item 261, the human leash's *suspension* of this layer. `BotDungeonMgr`
+    // The human leash's *suspension* of this layer. `BotDungeonMgr`
     // holds its party for the real player inside the run who cannot follow: she
     // stands past `Bot.Dungeon.HumanLeashYards` behind the puller, the run calls
     // her back in party chat and waits `Bot.Dungeon.HumanLeashWaitSeconds` for her.
@@ -2923,15 +2918,13 @@ Player* BotAI::ResolveFollowTarget()
     // the fill crowns her the group's leader - and the layer walks the whole party,
     // the puller included, back onto her every tick. Every re-approach closes the
     // distance the leash measures and `ResetHumanLeash` clears the wait silently,
-    // so nothing the leash does can ever accumulate: measured live, 8 535
-    // `starts following` lines, ten `walks the party` lines frozen at 48-49 yd and
-    // 0 pulls in one Stockade run.
+    // so nothing the leash does can ever accumulate and the run never pulls.
     //
     // While the hold lasts the layer is therefore *inert*: nobody is handed out as
     // an anchor, every member holds where it stands, and the leash's wait is free
     // to run out into its calls, its announcement, its grace and its departure -
     // which is exactly how the layer behaves with `Bot.Follow.Enabled = 0`, the
-    // state item 261's arms were first measured in. It is deliberately narrower
+    // state the leash's arms run in. It is deliberately narrower
     // than "do not follow her": the anchor is withheld for the *whole party*,
     // because the party's own in-run rule is to walk behind the puller, and the
     // puller is the one standing still for her. Nothing outside a driven dungeon
@@ -2966,7 +2959,7 @@ Player* BotAI::ResolveFollowTarget()
             if (member != me && IsRealPlayer(member))
                 return member;
 
-    // Roadmap item 49: inside a dungeon run the party's march anchor is the
+    // Inside a dungeon run the party's march anchor is the
     // *puller* (the party's tank), not the group's own leader. An LFG fill crowns
     // a bot the leader, and a bot leader holds its own position - so every member
     // that chained onto it stood still and the party never entered the instance
@@ -2994,15 +2987,15 @@ void BotAI::UpdateInstanceParty()
     // frame.
     Player* const anchor = ResolvePartyAnchor();
 
-    // Roadmap item 87: a party member also *fights* for the party. The assist
+    // A party member also *fights* for the party. The assist
     // runs before the follow so that while the party is fighting the chase owns
     // the movement generator; the follow is re-issued (and re-resolves the
     // anchor) the tick the fight is over, so the bot always comes back to the
-    // party it follows. Roadmap item 131: the assist is the *party's* - a bot
+    // party it follows. The assist is the *party's* - a bot
     // whose own anchor resolution is nobody (the group's leader bot) fights too,
     // and the anchor is only the follow's business.
     //
-    // Roadmap item 139: a ground hazard or a front-arc spell being cast at the
+    // A ground hazard or a front-arc spell being cast at the
     // bot outranks both. It is checked first and *consumes* the tick, so the
     // assist does not re-issue its chase over the escape path; the assist's own
     // target (`_assistTarget`) and the fight are left untouched, so the tick the
@@ -3011,7 +3004,7 @@ void BotAI::UpdateInstanceParty()
     if (UpdateCombatHazardAvoidance())
         return;
 
-    // Roadmap item 218 (R2/R3): a run in wipe recovery has already told the party
+    // A run in wipe recovery has already told the party
     // to stop. The assist must not re-acquire a target - a bare `StopPartyAssist()`
     // holds for exactly one tick, and the next tick's pick would put the whole
     // party straight back on the pack they are dying to - and nobody may follow the
@@ -3024,14 +3017,14 @@ void BotAI::UpdateInstanceParty()
         return;
     }
 
-    // Roadmap item 367: while a nav-link hop owns the bot's movement, the follow
+    // While a nav-link hop owns the bot's movement, the follow
     // layer must not re-issue its own `MoveFollow` over the hop's spline - this
     // layer runs before the manager in the tick, and the manager re-emits the hop
     // after it. The far mouth is handed back to the follow the tick the hop ends.
     if (sBotDungeonMgr->IsCrossing(me))
         return;
 
-    // Roadmap item 869: a member walking to the party's Refreshment Table or
+    // A member walking to the party's Refreshment Table or
     // Soulwell to take from it, or a placer standing still to cast it - the
     // run's first gather owns its movement until the take / the place.
     if (sBotDungeonMgr->ConjureOwnsMovement(me))
@@ -3040,11 +3033,11 @@ void BotAI::UpdateInstanceParty()
     bool const assisting = UpdatePartyAssist(anchor);
     if (!assisting)
     {
-        // Roadmap item 367: a follower whose anchor is far may *initiate* the
+        // A follower whose anchor is far may *initiate* the
         // same hop the march does - only from a link mouth whose path to the
         // anchor is unreachable, and only when the anchor really is far, so a
         // member standing next to the puller never probes.
-        // Item 1293: or when the last stop pick found the follower's own path to the anchor cut (Shadowfang Keep's loft:
+        // Or when the last stop pick found the follower's own path to the anchor cut (Shadowfang Keep's loft:
         // the anchor fights 9 yd away and 8.6 yd lower, under the loft, and the walk down is INCOMPLETE) - without it the
         // follower held the cut and was teleported instead of taking the ramp's link.
         bool const linkAsk = anchor && (_stopPathCut || me->GetDistance(anchor) > BOT_NAV_HOP_MIN_ANCHOR_YARDS);
@@ -3055,7 +3048,7 @@ void BotAI::UpdateInstanceParty()
             return;
         }
 
-        // Item 1221: a follower whose anchor stands where its own walk does not reach (the anchor crossed a `use` link,
+        // A follower whose anchor stands where its own walk does not reach (the anchor crossed a `use` link,
         // the Den's Ethereal Pyre) walks to the near mouth of the link that ends nearer the anchor and crosses it there.
         if (linkAsk
             && sBotDungeonMgr->TryNavLinkApproach(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
@@ -3067,16 +3060,16 @@ void BotAI::UpdateInstanceParty()
         FollowPartyAnchor();
     }
 
-    // Roadmap item 49: the run's puller follows nobody - it is the one that
+    // The run's puller follows nobody - it is the one that
     // walks, and `BotDungeonMgr` moves it to the next pack. Its state is its own
     // so the log says which of the two "no anchor" cases is true, instead of
     // blaming a missing real player for it.
     //
-    // Roadmap item 261: while the run holds on its *human leash* the follow layer
+    // While the run holds on its *human leash* the follow layer
     // is suspended and every member's anchor resolution is nobody (`anchor` above
     // is null for the whole party, the puller included) - the layer is inert for
-    // exactly as long as the leash holds, which is the state the leash's arms were
-    // first measured in with `Bot.Follow.Enabled = 0`. That case is its own state
+    // exactly as long as the leash holds, which is the same state as
+    // `Bot.Follow.Enabled = 0`. That case is its own state
     // and *says nothing here*: the run's line for it is written once per hold, by
     // `BotDungeonMgr::HoldHumanLeash`, and this log is per bot - five copies of one
     // run-level fact. It exists so that the two "no anchor" lines below cannot
@@ -3169,7 +3162,7 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
     if (!me->IsValidAttackTarget(target))
         return false;
 
-    // Item 1160: a creature this bot dropped as unreachable and never engaged is left alone.
+    // A creature this bot dropped as unreachable and never engaged is left alone.
     if (HoldsUnreachable(me, target->GetGUID()))
         return false;
 
@@ -3178,7 +3171,7 @@ bool BotAI::IsAssistTargetInReach(Unit* target)
         return false;
 
     // The leash: an enemy that left the party behind is dropped, not followed.
-    // Roadmap item 131: it is measured from the nearest party member and not
+    // It is measured from the nearest party member and not
     // from the follow anchor alone, because from the anchor it refused exactly
     // the fight the party is already in - a tank engaged 27 yards down the
     // corridor while the rest of the party still stands at the entrance.
@@ -3204,7 +3197,7 @@ bool BotAI::IsPartyFighting(Unit* target)
     if (!target)
         return false;
 
-    // Roadmap item 131: the keep-rule is the party's too. From the anchor alone
+    // The keep-rule is the party's too. From the anchor alone
     // a bot dropped the enemy the tank was holding the moment its own swing at
     // it ended - so it re-picked (and re-logged) a fight it was already in.
     Group* const group = me->GetGroup();
@@ -3360,7 +3353,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
     Group* const group = me->GetGroup();
     if (!group)
         return pick;
-    // Item 1078: a creature that targets nobody - a pull target that has not aggroed, or one the pull
+    // A creature that targets nobody - a pull target that has not aggroed, or one the pull
     // gave up on - is not the party's fight while another creature is hitting a member. Assisting it
     // walked the party after it, the fight trailing behind (Shadowfang Keep: the healer and a rogue
     // walked 45 yd up the ramp after a Skull-marked, idle Corpse Eater while a Frantic Geist pack
@@ -3389,7 +3382,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
         pick.Reason = reason;
     };
 
-    // Item 998: the in-instance party tank picks from its threat view. TrinityCore's threat lists
+    // The in-instance party tank picks from its threat view. TrinityCore's threat lists
     // say which mob is hitting whom: the tank stays on its target until that target hits the tank,
     // then takes the next mob that does not (`ResolveTankThreatPick`). The old coverage sweep
     // counted a mob as covered once the tank had any threat on it, so one Shield Slam sent the tank
@@ -3397,7 +3390,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
     if (sBotLfgMgr->IsPartyTank(me))
         pick = ResolveTankThreatPick(anchor, current);
 
-    // Item 768: a non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
+    // A non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
     if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
     {
         uint8 markIcon = 0;
@@ -3659,10 +3652,10 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
 
     TankThreatEntry const* const healerLoose = nearestLoose(true);
 
-    // Item 1283: a current target on the tank (held or slipping) that the melee gate has no allowed melee spot for
+    // A current target on the tank (held or slipping) that the melee gate has no allowed melee spot for
     // (`MeleeGateHolds` stands the tank out, the target inside an un-engaged boss's aggro radius) is never hit while the
-    // tank keeps it: run 2 party 06 stood 147 s facing a Shadowy Attendant 10.5 yd from Baron Silverlaine while two
-    // more Attendants in its melee reach shot the party down. A fight enemy in the tank's melee reach takes it (the one
+    // tank keeps it: a tank facing a Shadowy Attendant 10.5 yd from Baron Silverlaine would stand while two
+    // more Attendants in its melee reach shoot the party down. A fight enemy in the tank's melee reach takes it (the one
     // on the healer first, then the nearest); the gated one is picked again once nothing else is in reach.
     if (cur && cur->Hold != TankHold::Loose && _meleeGateHeld && _meleeGateTarget == cur->Mob->GetGUID()
         && !me->IsWithinMeleeRange(cur->Mob))
@@ -3809,36 +3802,28 @@ Player* BotAI::ResolveThreatReference(Unit* target)
     ThreatManager& threat = target->GetThreatManager();
 
     // The reference is whoever the enemy's threat list actually holds: the party's **top threat** on
-    // it (a healer never - see below), with the tank preferred on a tie. It used to be the engaged
-    // tank first, on the argument that the tank is the member everyone must stay under - but
-    // "engaged" includes `GetVictim() == target`, and a **taunt** satisfies that for its whole
-    // duration while the tank may hold almost no threat: slice `slice-stockade3` (the 0206 binary) has
-    // `Tank bot 'Trailbot' taunts 'Petty Criminal' with spell 355`, and seven lines later the damage
-    // dealers are held at `1659%` and `931%` of the tank's `8.0`/`10.5` while that mob killed the
-    // healer - the same window as T4's `7596% of 28.2`. Threat is what decides aggro once a taunt's
-    // force ends, so the top threat is the honest answer, and 0206's own victim test then sees a mob
-    // the tank does not really hold.
+    // it (a healer never - see below), with the tank preferred on a tie. The engaged
+    // tank is not the reference: "engaged" includes `GetVictim() == target`, and a **taunt**
+    // satisfies that for its whole duration while the tank may hold almost no threat, which would
+    // hold the damage dealers far under the tank's threat while the mob kills the healer. Threat is
+    // what decides aggro once a taunt's force ends, so the top threat is the honest answer.
     //
-    // Roadmap item 152: the test is `IsPartyFighter`, not `IsPartyMate`. The tank itself has to be
+    // The test is `IsPartyFighter`, not `IsPartyMate`. The tank itself has to be
     // visible *here*, or the one bot that may never be held is held against whoever out-threatens it:
-    // `IsPartyMate` is "another member I can help" and skips `me`, so a prot warrior's own read fell
-    // through to the top-threat member - live, `Thibault` at 95 % of a rogue's threat was told to
-    // hold its swing and walked back into the arc behind the human, which is the report item 152
-    // exists for. `IsPartyFighter` is the ceiling's own definition of "the party" (`IsPartyMate` plus
+    // `IsPartyMate` is "another member I can help" and skips `me`, so a prot warrior's own read would fall
+    // through to the top-threat member and hold its swing under a rogue's threat. `IsPartyFighter` is the ceiling's own definition of "the party" (`IsPartyMate` plus
     // this bot).
     //
-    // The follow anchor is *not* a ceiling reference of its own. Roadmap item 96's rule - a follower
+    // The follow anchor is *not* a ceiling reference of its own. The party rule - a follower
     // that walks behind a human may not out-threaten her - is enforced while she still *holds* the
     // enemy (she is the top threat then), and once a follower has taken the enemy from her, holding
     // that follower would only freeze the party. An anchor with no threat read on the enemy at all is
     // still the reference for the wait-for-attack grace (`AssistHoldsForThreat`), which is the one
-    // thing item 96 asks of it that no threat read can supply.
+    // thing it is needed for that no threat read can supply.
     //
     // A *healer* is never the reference: its threat is a product of its healing, not a line a damage
-    // dealer should stay under, and riding it is what left the mob eating the healer alive (live
-    // 2026-09-29: `Bot 'Hadrian' holds its swing on 'Rowdy Troublemaker': its threat 1199.0 is 14988%
-    // of 'Furybot's 8.0 (ceiling 80%)` - the healer was both the reference *and* told to stop
-    // swinging). mod-playerbots' own `ThreatValue` reads the highest *tank's* threat and answers "no
+    // dealer should stay under, and riding it leaves the mob eating the healer alive (the healer would be both the
+    // reference *and* told to stop swinging). mod-playerbots' own `ThreatValue` reads the highest *tank's* threat and answers "no
     // constraint" when no tank holds the mob; returning nullptr is that same answer - an enemy on the
     // healer is one to kill, not one to preserve.
     Player* best = nullptr;
@@ -3899,7 +3884,7 @@ Player* BotAI::ResolveInstanceTank(Unit* target) const
 
 bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
 {
-    // Roadmap item 221: the threat discipline is the *strategy's* now, cached
+    // The threat discipline is the *strategy's* now, cached
     // from `bot_rotation_strategies` at startup. Every column is optional, and an unset one
     // keeps meaning the `Bot.Assist.*` config key - so the conf still documents
     // the default the native strategy plays and a strategy overrules it only
@@ -3917,9 +3902,9 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
         return false;
     }
 
-    // Item 1073: a melee healer (Holy Paladin, Mistweaver) is not held either. Its threat is mostly its heals',
+    // A melee healer (Holy Paladin, Mistweaver) is not held either. Its threat is mostly its heals',
     // which no hold stops; its melee rows are the filler between heals, and a mob that turns on it is the tank's
-    // to taunt back (a level-22 Mistweaver at 84% of the tank's threat stood without a victim for 12 s of a pull).
+    // to taunt back (held under the tank's threat it would stand without a victim for the pull).
     if (IsMeleeHealer(me))
     {
         _assistThreatHold = false;
@@ -3937,7 +3922,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
     uint32 enemies = 1;     // enemies of the party's fight this bot is engaged with
     bool waiting = false;   // holding on the wait-for-attack window, not on a share
 
-    // Roadmap item 131: the ceiling is measured against the member the party's
+    // The ceiling is measured against the member the party's
     // *fight* is held by - its tank - not against the member this bot walks
     // behind. Only a creature carries a threat list
     // (`ThreatManager::CanHaveThreatList`), so an enemy player (a battleground,
@@ -3946,17 +3931,15 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
     bool const readable = ThreatManager::CanHaveThreatList(target);
 
     // Who the enemy must keep. A bot that *is* that member does not hold its own
-    // swing: the live run had the enemy's own threat holder (Trailbot, 3521
-    // threat to the level-16 human's 742) told to stop swinging, which is what
-    // this removes - the tank is the last one that may be left standing still.
+    // swing: the enemy's own threat holder is never told to stop swinging -
+    // the tank is the last one that may be left standing still.
     //
-    // Item 998: in an instance with a living party tank on the map, a non-tank's reference is that
-    // tank, not the enemy's top threat (item 217's rule, `ResolveThreatReference`, which stays the
+    // In an instance with a living party tank on the map, a non-tank's reference is that
+    // tank, not the enemy's top threat (`ResolveThreatReference`'s rule, which stays the
     // reference everywhere else). A damage dealer on top of a mob the tank holds is held under the
     // tank's threat too - there is no `mineIsTheFight` bypass in this case: a damage dealer that keeps
     // swinging because it already out-threatens the tank takes the mob back the moment the tank's
-    // taunt ends (slice-i998: 'Rowdy Troublemaker' with the damage dealer at 7661 threat against the
-    // tank's 410). The tank's wait-for-attack window and the "the mob is held by the tank" test
+    // taunt ends. The tank's wait-for-attack window and the "the mob is held by the tank" test
     // (`heldByReference`) below are unchanged, so a mob on the healer or on the damage dealer itself
     // is still not held against the tank's threat.
     Player* const instanceTank = readable ? ResolveInstanceTank(target) : nullptr;
@@ -3992,7 +3975,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             // only just engaged - and it is bounded by the configured window so
             // a human who never fights cannot leave the party idle.
             //
-            // Roadmap item 131: the window is *not* held while the enemy is
+            // The window is *not* held while the enemy is
             // already attacking a member. The grace is for a pull, and an enemy
             // that is on somebody is not a pull - the live report is exactly
             // this case ("when i get attacked ... two of the other bots simply
@@ -4033,10 +4016,8 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             // **The ceiling protects an enemy the reference *holds*.** When the reference is the party's
             // tank and the enemy is on somebody else - the healer it is about to kill, a damage dealer -
             // the tank does not hold it yet, and holding the others under its (here near-zero) threat is
-            // what let a mob eat the healer while both damage dealers stood at 7596% of 28 threat:
-            // slice `slice-stockade2` T4, `its threat 2146.0 is 7596% of 'Trailbot's 28.2 (ceiling 50%,
-            // 4 enem(y/ies) in the party's fight)` immediately before `Bot 'Hadrian' DIED: killer 'Petty
-            // Criminal'`. mod-playerbots states the same rule numerically (`ThreatValue` is a percentage
+            // what let a mob eat the healer while both damage dealers stood at thousands of percent of the tank's threat.
+            // mod-playerbots states the same rule numerically (`ThreatValue` is a percentage
             // of the *highest tank's* threat and answers "no constraint" when the tank has none) and
             // Voidspark keys its whole tank side on `untaunted_enemy()`; ours reads the mob's own answer
             // (`GetVictim()`), which is what "who holds aggro" means.
@@ -4111,7 +4092,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
     // The transition is the evidence: the read, the ceiling, and who the enemy
     // is actually attacking (`GetCurrentVictim` is the mob's own answer to "who
     // holds aggro", not a guess from the numbers). A hold that lasts re-states
-    // itself too (roadmap item 131's third live symptom): a bot that stops
+    // itself too: a bot that stops
     // swinging is what "the bot just stands there" looks like from the outside,
     // and the rotation has nothing to fall back on while it is held.
     bool const relog = hold && (!wasHolding
@@ -4164,7 +4145,7 @@ void BotAI::StopPartyAssist(char const* why)
     if (_assistTarget.IsEmpty())
         return;
 
-    // Item 998: a drop ends the held pick in the event stream, so a read of the `attack` rows knows
+    // A drop ends the held pick in the event stream, so a read of the `attack` rows knows
     // which casts happened while a pick was held.
     Unit* const held = ObjectAccessor::GetUnit(*me, _assistTarget);
     BotEvent("Combat", "target", "assist").Bot(me).Str("what", "drop")
@@ -4196,7 +4177,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         return false;
     }
 
-    // Roadmap item 131: what the assist needs is a *party*, not the member the
+    // What the assist needs is a *party*, not the member the
     // bot follows - the anchor is only what the follow walks behind. A bot with
     // no group, or whose whole group is elsewhere (or dead), has nothing to
     // help; a group with nobody but this bot in it is not a party either, and
@@ -4209,8 +4190,8 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     }
 
     // A non-tank keeps its chosen fight unless a higher-ranked marked enemy is a
-    // candidate. The tank's switch rule is its threat view's (item 998,
-    // `ResolveTankThreatPick`): it stays on its target until that target hits the
+    // candidate. The tank's switch rule is its threat view's
+    // (`ResolveTankThreatPick`): it stays on its target until that target hits the
     // tank, so it cannot return to a mob before that mob is held.
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
     if (!target)
@@ -4226,7 +4207,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
 
     bool const isTank = sBotLfgMgr->IsPartyTank(me);
 
-    // Item 1078: a non-tank lets go of a target that targets nobody while another creature of the
+    // A non-tank lets go of a target that targets nobody while another creature of the
     // party's fight is hitting a member (`ResolvePartyAssistTarget` passes it over the same way). The
     // tank's own rule is its threat view's (an idle target is `TankHold::Idle` there).
     if (target && !isTank && !ThreatVictimOf(target) && PartyMemberUnderAttack(me, target))
@@ -4235,14 +4216,14 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         target = nullptr;
     }
 
-    // Item 768: a non-tank also re-picks while it holds a target, to switch to a higher-ranked marked enemy.
+    // A non-tank also re-picks while it holds a target, to switch to a higher-ranked marked enemy.
     if (!target || isTank || !AssistMarkList().empty())
     {
         AssistPick const pick = ResolvePartyAssistTarget(anchor, target);
         if (!target && !pick.Target)
             return false;
 
-        // Item 768: a non-tank's marked pick whose icon ranks above the current target's (unmarked =
+        // A non-tank's marked pick whose icon ranks above the current target's (unmarked =
         // lowest). Equal ranks never switch. The tank's mark step is inside its threat view's order.
         bool const markBetter = !isTank && pick.Target && target && pick.Target != target
             && AssistMarkRank(pick.Target) < AssistMarkRank(target);
@@ -4267,13 +4248,13 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
 
 bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
 {
-    // Roadmap item 96 rank 2: the ceiling sits on top of the three-target rule -
+    // The ceiling sits on top of the three-target rule -
     // the enemy stays picked (the assist must not re-decide it every tick), the
     // bot just does not swing at it while it is over the line. `false` here means
     // "the assist is not chasing anything right now": the caller re-issues the
     // follow, which is both the posture that cannot pull and the one that keeps
     // the follower with the party instead of parked in the mob's face.
-    // Item 1179: only the tank opens. A non-tank in a dungeon run with its tank alive does not attack a creature that
+    // Only the tank opens. A non-tank in a dungeon run with its tank alive does not attack a creature that
     // is not already fighting the party (the tank's pull target walked to, a Skull mark on an idle mob): it waits,
     // following, for the tank's opener.
     if (!sBotDungeonMgr->OpenAllowed(me, target, "assist"))
@@ -4292,8 +4273,8 @@ bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
     {
         // A mounted player cannot start an attack at all: `Unit::Attack` refuses
         // while `IsMounted()` ("player cannot attack in mount state") and the
-        // travel layer keeps a bot mounted out of combat - the very gate patches
-        // 0059 (cast) and 0061 (quest attack) put before their own call. The
+        // travel layer keeps a bot mounted out of combat - the same gate the cast
+        // and quest-attack paths put before their own call. The
         // mount executor only mounts out of combat, so the bot re-mounts for
         // travelling on its own.
         if (me->IsMounted() || me->HasAuraType(SPELL_AURA_MOUNTED))
@@ -4322,7 +4303,7 @@ bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
     // only turns the bot while it is moving, so keep facing the target.
     FaceForAction(me, target);
 
-    // Roadmap item 152: where it stands is the role's business. Until this, every
+    // Where it stands is the role's business. Until this, every
     // assisting member - the tank, a mage, the healer - was closed to the same
     // melee range of the victim, so the tank had no posture of its own to keep and
     // a ranged member stood in the front arc.
@@ -4471,7 +4452,7 @@ BotAI::CombatPosture BotAI::ResolveCombatPosture(Player* bot)
 
     // The party's healer: it heals from range and has nothing to do in the front
     // arc of the thing being tanked (`BotRotationMgr::IsPartyHealer` - the same
-    // role-first, specialization-second lookup). Item 1073: a healer whose strategy
+    // role-first, specialization-second lookup). a healer whose strategy
     // row says `posture melee` (Holy Paladin, Mistweaver) fights in melee instead;
     // its heal targeting stays the healer's.
     if (sBotRotationMgr->IsPartyHealer(bot))
@@ -4485,7 +4466,7 @@ BotAI::CombatPosture BotAI::ResolveCombatPosture(Player* bot)
 
     // A bot with no real specialization - the `Initial` pseudo-spec at
     // `INITIAL_SPECIALIZATION_INDEX` is what every class holds below level 10 -
-    // is classified by its class (roadmap item 795): every specialization of a
+    // is classified by its class: every specialization of a
     // Mage, Warlock, Priest and Evoker casts, and two of a Hunter's three shoot,
     // so they open from range; every other class has at least one melee
     // specialization and keeps closing in.
@@ -4501,7 +4482,7 @@ bool BotAI::IsMeleeHealer(Player* bot)
     if (!sBotRotationMgr->IsPartyHealer(bot))
         return false;
     Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(bot);
-    // Item 1266: in a boss encounter the party healer takes the healer band (Bot.Heal.Range, line of sight) whatever
+    // In a boss encounter the party healer takes the healer band (Bot.Heal.Range, line of sight) whatever
     // its strategy row's posture: a melee healer stands in every area the boss lands on the tank.
     return rowPosture && !*rowPosture && !InBossEncounter(bot, bot->GetVictim());
 }
@@ -4576,7 +4557,7 @@ void BotAI::NoteBotEngage(Player* bot, Unit* target)
 
 namespace
 {
-    // Item 1160: how long a creature the bot is in combat with stays un-engaged, out of the bot's sight and off its
+    // How long a creature the bot is in combat with stays un-engaged, out of the bot's sight and off its
     // navmesh path (without the bot getting nearer) before the bot drops it; how often that is read, and how long the
     // bot then leaves the creature alone.
     constexpr uint32 BOT_UNREACHABLE_UNENGAGED_MS = 4000;
@@ -4735,9 +4716,9 @@ bool BotAI::PartyAssistHoldsTarget(Player* bot)
 
 void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
 {
-    // Item 832: a chase toward a target is the bot's own engage (`Combat.rotation.engage` started_by).
+    // A chase toward a target is the bot's own engage (`Combat.rotation.engage` started_by).
     NoteBotEngage(bot, target);
-    // Item 1020: a facing cast on this target holds the bot's movement (its strafe or its stop) until
+    // A facing cast on this target holds the bot's movement (its strafe or its stop) until
     // the cast ends; the quest controller's per-tick re-issue must not put the back-off chase back.
     if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()); ai && ai->_faceHold.Active && ai->_faceHold.Target == target->GetGUID())
     {
@@ -4747,7 +4728,7 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
         // away while the target stands inside its band's floor (`ChaseMovementGenerator::Update`:
         // the range's minimum plus both hitboxes, or CONTACT_DISTANCE for the bare chase). That is the away move the hold replaces with a strafe;
         // the engage chase is what the cast's end re-installs.
-        // Item 1105: measured as the core measures it (`PositionOkay`'s `IsInDist`: the 3D centre distance), so a
+        // Measured as the core measures it (`PositionOkay`'s `IsInDist`: the 3D centre distance), so a
         // target on a ledge or a ramp over the bot is held exactly when the chase would back off.
         float const floor = standOff > 0.0f ? bot->GetCombatReach() + target->GetCombatReach() : CONTACT_DISTANCE;
         ai->NoteChaseFloorSplit(target, floor, 0.0f, "engage_chase");
@@ -4853,7 +4834,7 @@ bool BotAI::StealthHoldsMelee(Player* bot, Unit* target)
 
 void BotAI::EngageTarget(Player* bot, Unit* target)
 {
-    // Item 705: a passenger whose seat cannot attack (VEHICLE_SEAT_FLAG_CAN_ATTACK unset: Crowley's Horse seat 5106)
+    // A passenger whose seat cannot attack (VEHICLE_SEAT_FLAG_CAN_ATTACK unset: Crowley's Horse seat 5106)
     // has only the vehicle's spells, as a player there has; `Unit::Attack` does not check the seat, and the melee
     // swing from the horse drew every Bloodfang Stalker on the 14212 ride onto the rider.
     if (Vehicle* const vehicle = bot->GetVehicle())
@@ -4865,14 +4846,14 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
-    // Item 1179: only the tank opens in a dungeon run (`BotDungeonMgr::OpenAllowed`).
+    // Only the tank opens in a dungeon run (`BotDungeonMgr::OpenAllowed`).
     if (!sBotDungeonMgr->OpenAllowed(bot, target, "engage"))
         return;
 
-    // Item 832: the bot's own attack (`Combat.rotation.engage` started_by=bot).
+    // The bot's own attack (`Combat.rotation.engage` started_by=bot).
     NoteBotEngage(bot, target);
 
-    // Item 809: a rogue that rode up to its target is out of combat and unstealthed here; the
+    // A rogue that rode up to its target is out of combat and unstealthed here; the
     // `Attack` below puts it in combat and kills the Stealth rule for the whole fight. Walk in
     // without attacking until the next rotation tick has cast Stealth (bounded, once per target).
     if (HoldsEngageForStealth(bot, target))
@@ -5098,7 +5079,7 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
     {
         if (anchor->GetExactDist(x, y, z) > healRange || !sees(anchor, x, y, z) || picker.InTeleportTrigger(x, y, z))
             return;
-        // Item 1234: not on another member nor on the spot another member picked.
+        // Not on another member nor on the spot another member picked.
         if (SpotCrowded(me, x, y, BOT_STOP_SPREAD_YD, current))
         {
             ++crowded;
@@ -5127,7 +5108,7 @@ bool BotAI::PickHealerSpot(Player* anchor, char const* role, Unit* target, char 
         if (radius < 5.0f || radius > healRange - 3.0f)
             continue;
         ++rings;
-        // Item 1234: the ring's bearings turned by a random phase drawn once per pick, and each point a random distance
+        // The ring's bearings turned by a random phase drawn once per pick, and each point a random distance
         // off the ring, so two members picking round one anchor do not land on one fixed bearing's point.
         float const phase = frand(0.0f, float(2.0 * M_PI) / float(BOT_HEALER_SPOT_BEARINGS));
         for (uint32 i = 0; i < BOT_HEALER_SPOT_BEARINGS; ++i)
@@ -5275,7 +5256,7 @@ bool BotAI::ResolveDpsSight(Unit* target, Player*& healer, Player*& tank, Positi
     if (!holder || holder == me)
         return false;
     ResolvePartySightRoles(healer, tank);
-    // Item 1073: a melee healer is the party's healer itself; the member its melee spot has to see first is the
+    // A melee healer is the party's healer itself; the member its melee spot has to see first is the
     // tank, the one it heals most (`PickMeleeDpsAngle` adds the rest of the party).
     if (IsMeleeHealer(me))
     {
@@ -5384,11 +5365,11 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
             needs.push_back({ healer, healRange, "healer" });
     }
 
-    // Item 1266: in a boss encounter the stand is a spot in the bot's own band of the target - Bot.Heal.Range for the
+    // In a boss encounter the stand is a spot in the bot's own band of the target - Bot.Heal.Range for the
     // healer, its casting reach for a damage dealer, no nearer than BOT_COMBAT_BAND_MIN of it - and apart from every
     // other member by more than the largest spell-area row radius (else BOT_BOSS_SPREAD_MIN_YD): the pre-pull gather
     // (within Bot.Dungeon.PartyGatherRadius of the tank) stands every member inside the fight's areas. Trash keeps
-    // the item 1078 stand.
+    // the ordinary stand.
     bool const bossFight = InBossEncounter(me, target);
     // ... and inside the boss's `bot_boss_arena` row when it has one.
     float arenaX = 0.0f, arenaY = 0.0f, arenaRadius = 0.0f;
@@ -5396,7 +5377,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     float const bandMax = healerPosture ? healRange : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
     float const bandMin = bossFight ? bandMax * BOT_COMBAT_BAND_MIN : 0.0f;
     float const spread = bossFight ? std::max(BotHazard::GetLargestAreaRadius() + 1.0f, BOT_BOSS_SPREAD_MIN_YD) : BOT_STOP_SPREAD_YD;
-    // Item 1266: the stand's distance to a boss at its first tick on it and 30 s later (the run's tally reads both).
+    // The stand's distance to a boss at its first tick on it and 30 s later (the run's tally reads both).
     if (bossFight)
     {
         if (_bossSampleVictim != target->GetGUID())
@@ -5458,7 +5439,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     };
 
     char const* reason = misses(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), 0.0f);
-    // Item 1234: a stand on another member (the higher guid of two moves) or on another member's picked spot is a miss.
+    // A stand on another member (the higher guid of two moves) or on another member's picked spot is a miss.
     if (!reason && SpotCrowded(me, me->GetPositionX(), me->GetPositionY(), spread, true))
     {
         reason = "crowded";
@@ -5474,7 +5455,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         _stand.MissSinceMs = now;
     // The miss has to last (a mob running in, a member passing a pillar), and no walk starts during a cast or a
     // facing hold (a player's own movement breaks the cast).
-    // Item 1266: a boss encounter's band or spread miss is a mechanic to meet - it does not wait for a cast.
+    // A boss encounter's band or spread miss is a mechanic to meet - it does not wait for a cast.
     bool const bossMiss = bossFight && (reason == std::string_view("inside_band") || reason == std::string_view("crowded")
         || reason == std::string_view("outside_arena"));
     if (getMSTimeDiff(_stand.MissSinceMs, now) < BOT_STAND_MISS_GRACE_MS || now < _stand.NextPickMs
@@ -5542,7 +5523,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     auto consider = [&](float x, float y, float z, char const* from)
     {
         ++considered;
-        // Item 1234: not on another member nor on the spot another member picked.
+        // Not on another member nor on the spot another member picked.
         if (SpotCrowded(me, x, y, spread))
         {
             ++crowdedRejected;
@@ -5557,7 +5538,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         }
         candidates.push_back({ x, y, z, me->GetExactDist(x, y, z), -1.0f, false, from });
     };
-    // Item 1234: each ring's bearings are turned by a random phase drawn once per pick and each point lies a random
+    // Each ring's bearings are turned by a random phase drawn once per pick and each point lies a random
     // distance off the ring; a path point is moved by a random offset. Two members picking at once round one victim or
     // along one walk no longer take the same fixed point.
     auto ring = [&](Unit const* centre, float radius, char const* from)
@@ -5730,7 +5711,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
         _stand.NextPickMs = now + BOT_STAND_NONE_RETRY_MS;
         return true;
     }
-    // Item 1179: the stand (the fallback walks above test no resting creature) keeps out of un-engaged aggro radii;
+    // The stand (the fallback walks above test no resting creature) keeps out of un-engaged aggro radii;
     // a refused one is not walked to and the bot stands.
     if (!sBotDungeonMgr->MemberMoveAllowed(me, pick.X, pick.Y, pick.Z, healerPosture ? "healer_spot" : "ranged_spot"))
     {
@@ -5740,7 +5721,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     _stand.NextPickMs = now + BOT_HEALER_SPOT_REPICK_MS;
     _stand.MissSinceMs = 0;
     ClaimSpot(pick.X, pick.Y);
-    // Item 1266: the hazard rule's cast cut (cancel unless 500 ms or less is left) for a boss encounter's band walk.
+    // The hazard rule's cast cut (cancel unless 500 ms or less is left) for a boss encounter's band walk.
     if (bossMiss && me->IsMovementPreventedByCasting())
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
@@ -5770,7 +5751,7 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         _dpsSpot = DpsSpot();
         return;
     }
-    // Item 1078: a new victim starts behind it (the item-767 spot) with no pick; the place is kept while the victim,
+    // A new victim starts behind it with no pick; the place is kept while the victim,
     // the healer or the tank moves.
     if (!_dpsSpot.Has || _dpsSpot.Victim != target->GetGUID())
     {
@@ -5779,7 +5760,7 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
         _dpsSpot.Victim = target->GetGUID();
     }
 
-    // Item 1078: it re-picks only when, at melee reach, it has lost sight of its victim or of the healer (the tank, for
+    // It re-picks only when, at melee reach, it has lost sight of its victim or of the healer (the tank, for
     // a melee healer) for `BOT_STAND_MISS_GRACE_MS`; the chase itself keeps the reach.
     uint32 const now = getMSTime();
     bool const casting = _faceHold.Active || me->HasUnitState(UNIT_STATE_CASTING) || me->IsNonMeleeSpellCast(false);
@@ -5825,7 +5806,7 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
     };
     float const healRange = sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f);
 
-    // Item 1073: a melee healer's spot also has to see the rest of the party it heals (every living member on
+    // A melee healer's spot also has to see the rest of the party it heals (every living member on
     // its map other than itself and the tank, within heal range of the spot).
     bool const meleeHealer = IsMeleeHealer(me);
     std::vector<Player*> party;
@@ -5871,12 +5852,12 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
 
     int32 const pick = healerPick >= 0 ? healerPick : tankPick;
     _dpsSpot.HealerSeen = healerPick >= 0;
-    // Item 1078: no angle sees the healer on this geometry - not re-run every second.
+    // No angle sees the healer on this geometry - not re-run every second.
     if (healerPick < 0)
         _dpsSpot.NextMs = now + BOT_MELEE_SPOT_NONE_RETRY_MS;
     if (meleeHealer)
     {
-        // Item 1073: the melee healer's own posture rows. `HealerSeen` here means the spot sees the tank and the whole
+        // The melee healer's own posture rows. `HealerSeen` here means the spot sees the tank and the whole
         // party (the `lost_sight` re-pick then watches the tank, `healerAt`).
         if (pick < 0)
         {
@@ -5940,21 +5921,21 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
 
 namespace
 {
-    /// Item 1256: in the melee gate's own mode the spot is re-picked when the target stands this far from where it stood
+    /// In the melee gate's own mode the spot is re-picked when the target stands this far from where it stood
     /// at the pick, at most this often (a held spot is re-tested every `BOT_FOLLOW_GATE_TEST_MS`).
     constexpr float BOT_MELEE_GATE_REPICK_YD = 1.5f;
     constexpr uint32 BOT_MELEE_GATE_REPICK_MS = 250;
-    /// Item 1256: a member with no allowed spot at melee reach that stands inside a radius steps out up to this far, at
+    /// A member with no allowed spot at melee reach that stands inside a radius steps out up to this far, at
     /// most this many points tested.
     constexpr float BOT_MELEE_GATE_STEP_MAX_YD = 10.0f;
     constexpr uint32 BOT_MELEE_GATE_STEP_MAX_TESTS = 20;
-    /// Item 1256: a member standing still this long short of its spot (more than BOT_MELEE_GATE_SHORT_YD from it, or out
+    /// A member standing still this long short of its spot (more than BOT_MELEE_GATE_SHORT_YD from it, or out
     /// of melee reach of the target) gives the spot up and picks again, never within BOT_MELEE_GATE_FAILED_YD of it.
     constexpr uint32 BOT_MELEE_GATE_SHORT_MS = 2000;
     constexpr float BOT_MELEE_GATE_SHORT_YD = 1.0f;
     constexpr float BOT_MELEE_GATE_FAILED_YD = 1.5f;
 
-    /// Item 1297: a ledge drop on a walk: two consecutive points where z falls more than BOT_LEDGE_DROP_Z_YD over less than
+    /// A ledge drop on a walk: two consecutive points where z falls more than BOT_LEDGE_DROP_Z_YD over less than
     /// BOT_LEDGE_DROP_RUN_YD horizontally to a point more than BOT_LEDGE_DROP_Z_YD under \a refZ (the floor the walk is for:
     /// the target's, the spot's, the anchor's) - a ground search under a floor polygon's edge that found the floor below
     /// (NormalizePath keeps a ground z less than PathGenerator::SURFACE_MISS_DROP_YD under the navmesh z). A steep stair
@@ -5983,7 +5964,7 @@ namespace
         return false;
     }
 
-    /// Item 1297: the end of a walk from \a start to \a end lies under the target's floor with no way back (see above).
+    /// The end of a walk from \a start to \a end lies under the target's floor with no way back (see above).
     bool EndBelowCut(Player* bot, G3D::Vector3 const& start, G3D::Vector3 const& end, float targetZ, uint32& pathType)
     {
         pathType = 0;
@@ -5995,7 +5976,7 @@ namespace
         return !(back.GetPathType() & PATHFIND_NORMAL) || (back.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE));
     }
 
-    /// Item 1256: the bot walks to (x, y, z) on the navmesh: a complete path that ends on the point (a spot on another
+    /// The bot walks to (x, y, z) on the navmesh: a complete path that ends on the point (a spot on another
     /// floor, under a ledge or across a gap the mesh does not join is no spot to walk to).
     bool MeleeGateReaches(Player* bot, float x, float y, float z)
     {
@@ -6007,7 +5988,7 @@ namespace
         G3D::Vector3 const end = path.GetPath().empty() ? path.GetActualEndPosition() : path.GetPath().back();
         if (std::hypot(end.x - x, end.y - y) > 1.0f || std::fabs(end.z - z) > 2.0f)
             return false;
-        // Item 1297: a walk that steps off a ledge (Shadowfang Keep's hall floor into the pocket under it) is no walk.
+        // A walk that steps off a ledge (Shadowfang Keep's hall floor into the pocket under it) is no walk.
         float dx, dy, dz, ddz;
         return !PointsLedgeDrop(path.GetPath(), z, dx, dy, dz, ddz);
     }
@@ -6038,7 +6019,7 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
 
     if (!_meleeGateOwn)
     {
-        // Item 1256: the chase's own move. Its stand point turns with the target's facing (`ChaseAngle` is relative to
+        // The chase's own move. Its stand point turns with the target's facing (`ChaseAngle` is relative to
         // it) and a plain chase ends where its shortened path does, so the end of every spline it runs (a re-path when the
         // target moved or turned, a facing relaunch) is tested, not only the sampled point below.
         if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE && me->movespline->Initialized()
@@ -6052,7 +6033,7 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
                 MeleeGatePick(target, wantRel, "chase_end", nearest, margin, end.x, end.y, end.z);
                 return true;
             }
-            // Item 1297: a chase spline that steps off a ledge under the target's floor (Shadowfang Keep: the path along
+            // A chase spline that steps off a ledge under the target's floor (Shadowfang Keep: the path along
             // the hall floor polygon's edge, its ground search at the floor's collision hole 2 yd lower) is refused too.
             auto const& pts = me->movespline->GetPathPoints();
             float dropX = end.x, dropY = end.y, dropZ = end.z, dz = 0.0f;
@@ -6095,7 +6076,7 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
             MeleeGatePick(target, wantRel, "wanted", nearest, margin, x, y, z);
             return true;
         }
-        // Item 1256: the spot the bot stands on (or passes), whatever move took it there.
+        // The spot the bot stands on (or passes), whatever move took it there.
         if (!sBotDungeonMgr->MemberSpotClear(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), nearest, margin))
         {
             _meleeGateOwn = true;
@@ -6335,19 +6316,19 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     CombatPosture const posture = ResolveCombatPosture(me);
 
     // The band the posture holds. Melee is the game's own melee range and nothing
-    // else: a fixed yardage is wrong for a big model (the live run left the bots
-    // parked ~5 yd out with a victim and no damage), and it needs no band because
+    // else: a fixed yardage is wrong for a big model (bots would park
+    // ~5 yd out with a victim and no damage), and it needs no band because
     // `MoveChase`'s default range is that range.
     float minRange = 0.0f;
     float maxRange = 0.0f;
 
     bool const isTank = sBotLfgMgr->IsPartyTank(me);
-    // Item 767: the tank's count of its attackers standing in melee reach outside its front arc
+    // The tank's count of its attackers standing in melee reach outside its front arc
     // (K of M on the posture line); -1 while the posture is not melee.
     int32 tankBehind = -1;
     uint32 tankAttackers = 0;
 
-    // Item 1292: while the run's tank pulls a target out of an encounter boss's aggro radius by line of sight
+    // While the run's tank pulls a target out of an encounter boss's aggro radius by line of sight
     // (`BotDungeonMgr::TankSightPull`), every other member stands with it on the point out of the target's sight, so the
     // target walks out of the radius to whichever of them it is on.
     if (!isTank)
@@ -6386,15 +6367,15 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             tankBehind = int32(CountTankAttackersBehind());
         }
 
-        // Item 767: the tank's step back is a point move; the chase below would cancel it.
+        // The tank's step back is a point move; the chase below would cancel it.
         bool const stepping = _tankStepActive
             && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
         if (!stepping)
             _tankStepActive = false;
 
-        // Item 1179: in a dungeon run the tank holds the fight at the spot it picked when the pull opened, and
+        // In a dungeon run the tank holds the fight at the spot it picked when the pull opened, and
         // does not chase a target standing where an un-engaged creature's aggro radius reaches.
-        // Item 1283: a target whose point the hold refuses for an encounter boss's aggro radius is chased through the
+        // A target whose point the hold refuses for an encounter boss's aggro radius is chased through the
         // melee gate (`tankGated`) once the spot's wait is over, the way a melee member's chase is.
         bool tankGated = false;
         if (!stepping && isTank && sBotDungeonMgr->TankHoldsSpot(me, target, &tankGated))
@@ -6409,7 +6390,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE))
                 : nullptr;
 
-            // Item 767: a melee damage dealer whose target is attacking someone else takes the spot
+            // A melee damage dealer whose target is attacking someone else takes the spot
             // behind it (out of its parry/block arc and its frontal cleaves). `AbstractFollower`
             // does not expose a chase's angle, so the angle state of the chase this branch last
             // installed - and that chase itself - are remembered: a chase someone else installed,
@@ -6424,7 +6405,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             bool const installedBehind = ownChase && _meleeChaseBehind;
             bool const stuck = me->IsStopped() && now >= _nextMeleeChaseRetryMs;
 
-            // Item 1072: in an instance with a live party healer the angle is the first spot at melee reach that
+            // In an instance with a live party healer the angle is the first spot at melee reach that
             // sees the healer (behind first, never in the front arc; `PickMeleeDpsAngle`); elsewhere behind.
             float wantAngle = float(M_PI);
             float wantTolerance = BOT_MELEE_BEHIND_TOLERANCE;
@@ -6432,13 +6413,13 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 PickMeleeDpsAngle(target, wantAngle, wantTolerance);
             else
                 _dpsSpot = DpsSpot();
-            // Item 1179: in a dungeon run a non-tank's chase point keeps out of un-engaged aggro radii. Item 1256: so do
+            // In a dungeon run a non-tank's chase point keeps out of un-engaged aggro radii. So do
             // the ends of the chase's moves and the spot it stands on; a refusal hands the bot's movement for this target
             // to the gate (a tested spot at melee reach, a step out, or a stand: `MeleeGateHolds`).
             if ((!isTank || tankGated) && MeleeGateHolds(target, wantBehind ? wantAngle : target->GetRelativeAngle(me)))
                 return;
 
-            // Item 1293: a chase whose navmesh path ends short of the target (Shadowfang Keep's loft over the upper hallway:
+            // A chase whose navmesh path ends short of the target (Shadowfang Keep's loft over the upper hallway:
             // the walk down is INCOMPLETE and its end is the loft) takes the nav link that joins the two floors, the way the
             // follow does: the hop from a mouth, else the walk to the near mouth of the link whose far side reaches the
             // target. A hop then owns the movement (UpdateInstanceParty returns on IsCrossing before the assist); a held
@@ -6480,8 +6461,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                 // An installed chase may be motionless after its spline is rejected,
                 // and a chase of the *previous* assist target must not hold this one
                 // at a distance. Retry at most every two seconds while stuck.
-                // Item 1233: a chase whose navmesh path ends short of the target (run 3 party 0B pull 32: the tank stood
-                // 54 s on the ledge 8.6 yd over the Spitebone Guardian it fought, the corridor down longer than the
+                // A chase whose navmesh path ends short of the target (a tank on a ledge over its enemy, the corridor down longer than the
                 // 74-polygon search) is steered along the wider search's way instead.
                 bool const steered = BotSteer::SteerBeyondHorizon(me, target, "chase");
                 if (!steered && !inReach && ChaseFallsShort(target))
@@ -6515,12 +6495,12 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
         minRange = maxRange * BOT_COMBAT_BAND_MIN;
 
-        // Item 1078: in an instance, in a group, a ranged damage dealer or the healer stands where it is while it
+        // In an instance, in a group, a ranged damage dealer or the healer stands where it is while it
         // sees and reaches the units it has to, and moves only when it lost one (`UpdateStandSpot`): no band, no
         // spot re-picked on the fight's moves.
         if (UpdateStandSpot(target, posture))
             maxRange = minRange = 0.0f;
-        // Item 1032: elsewhere the party healer stands at a spot anchored on the party's tank, not on the enemy
+        // Elsewhere the party healer stands at a spot anchored on the party's tank, not on the enemy
         // band. No anchor or no spot leaves the band below in charge.
         else if (posture == CombatPosture::Healer && UpdateHealerSpot(target))
             maxRange = minRange = 0.0f;
@@ -6536,7 +6516,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
 
             float const range = me->GetDistance(target);
 
-            // Item 1032: the band is a spot the bot can cast from. `ChaseMovementGenerator` places the band by
+            // The band is a spot the bot can cast from. `ChaseMovementGenerator` places the band by
             // distance and angle only and re-reads it only when the target moves, so a spot behind a wall
             // or down a stair (the Shadowfang Keep entrance: the healer at 24.7 yd, every heal and damage
             // row refused SPELL_FAILED_LINE_OF_SIGHT for the whole pull) is kept for as long as the tank
@@ -6566,9 +6546,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // installed chase's own job; too close is re-issued, throttled.
             bool const tooClose = range < minRange;
             uint32 const nowMs = getMSTime();
-            // Item 1020: a facing cast in progress keeps the bot strafing (or standing) with the target in
+            // A facing cast in progress keeps the bot strafing (or standing) with the target in
             // front; the band is re-issued once it ends.
-            // Item 1032: nor while a cast is in progress - a player's cast is broken by its own movement
+            // Nor while a cast is in progress - a player's cast is broken by its own movement
             // (`Spell::update`, SPELL_FAILED_INTERRUPTED), so a re-issue on every too-close tick started
             // and cancelled Mind Blast 24 times in one 20 s pull; the band re-issues once the cast ends.
             if (!_faceHold.Active && !me->HasUnitState(UNIT_STATE_CASTING)
@@ -6590,7 +6570,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     uint32 const now = getMSTime();
     uint8 const postureKey = uint8(posture);
 
-    // Item 767: where the bot stands off the target's facing - the core's own reading of the two
+    // Where the bot stands off the target's facing - the core's own reading of the two
     // positions (`GetRelativeAngle`, 0..2pi), folded to 0..180 degrees.
     float relative = target->GetRelativeAngle(me);
     if (relative > float(M_PI))
@@ -6622,7 +6602,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "melee").Str("target", target->GetName()).UInt("entry", target->GetEntry())
             .Real("distance", range).Real("melee_reach", me->GetMeleeRange(target)).Real("threat", threat).Real("off_facing_deg", offFacingDeg).Emit();
 
-    // Item 767: the raw positions behind the degrees and the count, so a reader can recompute them
+    // The raw positions behind the degrees and the count, so a reader can recompute them
     // from coordinates instead of trusting the line (no console command reads a creature's position).
     if (posture == CombatPosture::Melee)
     {
@@ -6698,7 +6678,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
         z = z0;
         if (me->IsWithinLOS(x, y, z))
         {
-            // Item 1160: the step stays on the floor the tank stands on; a bearing whose point resolves more than a
+            // The step stays on the floor the tank stands on; a bearing whose point resolves more than a
             // step-up off it (off a ledge, onto the floor below) is refused like one out of sight.
             me->UpdateAllowedPositionZ(x, y, z);
             if (std::fabs(z - floor0) > BotSteer::SURFACE_STEP_UP_YD)
@@ -6706,7 +6686,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
                 ++ledgeRefused;
                 continue;
             }
-            // Item 1179: a step into an un-engaged creature's aggro radius is refused like one off a ledge.
+            // A step into an un-engaged creature's aggro radius is refused like one off a ledge.
             if (!sBotDungeonMgr->TankMoveAllowed(me, x, y, z, "step_back"))
             {
                 ++aggroRefused;
@@ -6725,7 +6705,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     me->GetMotionMaster()->MovePoint(0, x, y, z, true, face);
     _tankStepActive = true;
 
-    // Item 1160 (diagnostic): the point's x/y/z after UpdateAllowedPositionZ and the z it started from.
+    // Diagnostic only: the point's x/y/z after UpdateAllowedPositionZ and the z it started from.
     BotEvent("Combat", "spacing", "step_back").Bot(me).Str("what", "step").Str("target", target->GetName()).UInt("entry", target->GetEntry())
         .Int("outside_arc", behind).Int("attackers", attackers).Real("step_yd", stepYd)
         .Real("dest_x", x).Real("dest_y", y).Real("dest_z", z).Real("z0", z0).UInt("ledge_refused", ledgeRefused).UInt("aggro_refused", aggroRefused).Emit();
@@ -6738,26 +6718,25 @@ namespace
     /// (`MoveChase`'s melee range is the game's, and a bot at the edge of it is
     /// still attacking): a bot in melee has to stay inside the reach plus this.
     constexpr float BOT_HAZARD_KEEP_VICTIM_TOLERANCE = 0.5f;
-    // Roadmap item 770: the path to a chosen spot may be this much longer than the straight line, and at most
+    // The path to a chosen spot may be this much longer than the straight line, and at most
     // this many spots are given a path query per tick.
     constexpr float BOT_HAZARD_SPOT_PATH_RATIO = 1.6f;
     constexpr float BOT_HAZARD_SPOT_PATH_SLACK = 3.0f;
     constexpr uint32 BOT_HAZARD_SPOT_QUERIES = 6;
-    // Roadmap item 770: for this long after a ground manoeuvre ends, the hazard it left starts a new one only
+    // For this long after a ground manoeuvre ends, the hazard it left starts a new one only
     // once the bot stands inside the effect's own radius - not at the trigger margin, which another mover
     // (the posture's chase) can cross by half a yard and back on every tick.
     constexpr uint32 BOT_HAZARD_REENTRY_HOLD_MS = 1000;
 
-    /// Roadmap item 195: whether a hazard's escape point still leaves the bot able
+    /// Whether a hazard's escape point still leaves the bot able
     /// to attack the victim it already holds.
     ///
     /// `BotHazard::Collect` reports a creature-carried periodic-trigger aura as a
     /// ground hazard of `MIN_RADIUS` (2.0) yd around the creature - and in a
     /// leveling dungeon that creature is very often the party's own pull, so the
     /// escape point is `radius + MARGIN(4) + BUFFER(6)` = 12 yd away from it.
-    /// Leaving it is what a live run measured: the *tank* stepped out of
-    /// `Irradiated Pillager` 2 021 times against ~24 of its own casts, stood out
-    /// of melee with no threat, and the whole party stopped casting. But
+    /// Leaving it would take the *tank* out of melee with no threat, so the
+    /// whole party stops casting (`Irradiated Pillager`). But
     /// `Irradiation` is a debuff *on the tank* that ticks damage wherever the
     /// tank stands - moving does not remove it - so the mechanic must not break
     /// the fight that the debuff is part of.
@@ -6842,8 +6821,8 @@ namespace
             .UInt("candidates", candidates).UInt("safe", safe).Emit();
     }
 
-    /// The world's say on a geometry-safe spot (roadmap item 770): a walkable path of sane length, and for a
-    /// bot fighting at range a line of sight to its victim from there. `z` receives the spot's floor. Item 1283: in a
+    /// The world's say on a geometry-safe spot: a walkable path of sane length, and for a
+    /// bot fighting at range a line of sight to its victim from there. `z` receives the spot's floor. In a
     /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,
     /// kind `hazard`): with the tank fighting the Shadowy Attendants at their spawn, its dodges out of a Haunted
     /// Servitor's ground effect and a Rain of Fire walked it 14-16 yd from Baron Silverlaine and pulled him.
@@ -6924,7 +6903,7 @@ bool BotAI::CastHoldsInPlace(Player const* bot, SpellInfo const* spell)
 
 bool BotAI::UpdateLiquidHazard(uint32 now)
 {
-    // Item 1324: the master hazard switch (`Bot.Avoid.Hazards`), as the quest and the combat layers read it.
+    // The master hazard switch (`Bot.Avoid.Hazards`), as the quest and the combat layers read it.
     if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true))
         return false;
     if (!me->IsAlive() || !me->IsInWorld() || me->IsInFlight() || me->GetVehicle() || me->GetTransport()
@@ -7098,7 +7077,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
     std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
 
-    // Item 1266: one line per reach-row creature each time this bot starts seeing it as a hazard (first seen, or seen
+    // One line per reach-row creature each time this bot starts seeing it as a hazard (first seen, or seen
     // again after a gap - a charge - or casting where it was not), so the log shows every member sees each one.
     {
         uint32 const seenNow = getMSTime();
@@ -7130,7 +7109,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // chosen spot must stay out of.
     //
     // The list is worked through in order of how deeply the bot stands in each:
-    // a hazard whose escape the bot must refuse (roadmap item 195) is *dropped*
+    // a hazard whose escape the bot must refuse is *dropped*
     // and the next candidate asked, so the tick is not consumed by a mechanic the
     // bot cannot honour.
     std::vector<BotHazard::Hazard> candidates;
@@ -7153,13 +7132,13 @@ bool BotAI::UpdateCombatHazardAvoidance()
         candidates.push_back(hazard);
     }
 
-    // Every effect in reach is a shape the escape spot must stay out of (roadmap item 770), in the same
+    // Every effect in reach is a shape the escape spot must stay out of, in the same
     // distance metric `Worst` measures: the radius plus both combat reaches is what `GetDistance` takes off.
     BotHazard::EscapeQuery query;
     query.BotX = me->GetPositionX();
     query.BotY = me->GetPositionY();
     VictimHold const hold = GetVictimHold(me);
-    // Item 1266: a boss encounter with a `bot_boss_arena` row keeps every spot (escape, carried drop) inside it.
+    // A boss encounter with a `bot_boss_arena` row keeps every spot (escape, carried drop) inside it.
     query.HasArena = ResolveBossArena(me, hold.Has ? hold.Victim : nullptr, query.ArenaX, query.ArenaY, query.ArenaRadius);
     // Every 5 s in an arena: where the member stands (the run's tally reads the spread and the centre distance).
     if (query.HasArena && getMSTimeDiff(_arenaSampleMs, getMSTime()) >= 5000)
@@ -7210,7 +7189,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             continue;
 
         // A ground hazard carried by the victim itself (a creature's periodic-trigger aura) is not a shape:
-        // every spot that keeps a melee bot on its victim is inside it, and item 195 already refuses to
+        // every spot that keeps a melee bot on its victim is inside it, and the victim hold already refuses to
         // leave it - as a shape it would refuse every *other* escape too, leaving the bot in the fire.
         if (hold.Has && !hazard.Frontal && hazard.Source == hold.Victim)
             continue;
@@ -7225,7 +7204,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         query.Shapes.push_back(shape);
     }
 
-    // Item 1266: an aura on the bot that ends in an area spell at the bot (a `bot_hazard_spell_area` aura row) is
+    // An aura on the bot that ends in an area spell at the bot (a `bot_hazard_spell_area` aura row) is
     // taken away from every other member before it expires; the effect shapes above are the spot's other bounds.
     BotHazard::CarriedArea carried;
     if (BotHazard::GetCarriedArea(me, carried))
@@ -7253,7 +7232,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _carriedAuraCast.Clear();
     }
 
-    // Item 1266: a creature charging a party target (a `bot_hazard_creature_charge` row) is met on its path.
+    // A creature charging a party target (a `bot_hazard_creature_charge` row) is met on its path.
     if (UpdateChargeBlock())
         return true;
 
@@ -7360,11 +7339,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
             break;
         }
 
-        // Item 1266: a hazard a data row names (a creature reach row, a spell-area cast row), and every hazard during a
+        // A hazard a data row names (a creature reach row, a spell-area cast row), and every hazard during a
         // boss encounter (`InBossEncounter`), is a mechanic the fight expects the bot to walk out of, not one it fights
         // inside of: when no spot keeps the victim hold, a ranged bot (or a healer) may go out to its own casting reach
         // of the victim, and a melee bot - the tank included, whose victim follows it - may leave melee. Any other
-        // hazard keeps the item 195 hold.
+        // hazard keeps the victim hold.
         if ((candidate->IsDataRow() || bossFight) && hold.Has)
         {
             CombatPosture const posture = ResolveCombatPosture(me);
@@ -7412,7 +7391,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             if (threat)
                 break;
 
-            // Item 1266: in a boss encounter a hazard with no fully safe spot is still left, to the spot with the most
+            // In a boss encounter a hazard with no fully safe spot is still left, to the spot with the most
             // clearance (the fewest shapes, then the shallowest depth inside them: `BotHazard::ChooseLeastBadSpots`),
             // when that is clearly better than where the bot stands. Trash keeps the refusal below.
             if (bossFight)
@@ -7551,7 +7530,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // the hazard until the cast ends. Per blocking spell: let it finish when it is about to land
     // or when it kills the hazard's own source (the escape point still goes out below; the
     // generator waits INTERRUPTED and launches the tick the cast ends), otherwise interrupt only
-    // that slot - move-allowed casts and auto-repeat shots are left alone. (Roadmap item 470)
+    // that slot - move-allowed casts and auto-repeat shots are left alone.
     if (me->IsMovementPreventedByCasting())
     {
         constexpr int32 HAZARD_CAST_GRACE_MS = 500;
@@ -7612,7 +7591,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
     float const z = me->GetPositionZ();
 
-    // Item 1107: an escape already reached is held, not re-issued. The point generator ends on arrival, so a test on the
+    // An escape already reached is held, not re-issued. The point generator ends on arrival, so a test on the
     // running generator alone re-issued the leg at the bot's own position on every tick for as long as the threat stayed
     // picked. A spot within the arrival radius of the previous order is the same order (the spot jitters between
     // updates); a bot within the arrival radius of the spot (2D; the escape spot carries no z of its own) has arrived
@@ -7644,7 +7623,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
 namespace
 {
-    /// Item 1266: one party's charge-block plan (`BotHazard::PlanChargeBlocks`), made by the first member to ask and
+    /// One party's charge-block plan (`BotHazard::PlanChargeBlocks`), made by the first member to ask and
     /// read by the others until it is CHARGE_PLAN_TTL_MS old, so every member works from the same assignment.
     struct ChargePlan
     {
@@ -7852,7 +7831,7 @@ bool BotAI::UpdateChargeBlock()
                 plan.Blockers = uint32(blockers.size());
                 if (!plan.Runners.empty())
                     plan.Assignments = BotHazard::PlanChargeBlocks(plan.Runners, blockers);
-                // Item 1266: the blockers no runner takes wait close to the target, on the bearings of the still
+                // The blockers no runner takes wait close to the target, on the bearings of the still
                 // creatures (the summoner activates them one at a time), out of their reach.
                 if (scan.HasWait)
                 {
@@ -7907,7 +7886,7 @@ bool BotAI::UpdateChargeBlock()
         return false;
     }
 
-    // Item 1266: a wait spot (no runner of its own: the blocker stands in front of the still creatures until one runs).
+    // A wait spot (no runner of its own: the blocker stands in front of the still creatures until one runs).
     if (waiting)
     {
         if (_blockActive)
@@ -8114,7 +8093,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 shape.Y = creature->GetPositionY();
                 shape.Radius = gatherReach->Reach + me->GetCombatReach() + creature->GetCombatReach();
                 query.Base.Shapes.push_back(shape);
-                // Item 1266: the drop goes on the side of the room the earlier ones are on (out of their reach), so
+                // The drop goes on the side of the room the earlier ones are on (out of their reach), so
                 // the charges come from one direction.
                 query.SideX += creature->GetPositionX();
                 query.SideY += creature->GetPositionY();
@@ -8221,7 +8200,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 break;
         }
 
-        // Item 1266: in a boss encounter a drop with no fully safe spot still goes to the spot with the most clearance:
+        // In a boss encounter a drop with no fully safe spot still goes to the spot with the most clearance:
         // the fewest members inside the area (each member counts more than every other shape together), then the
         // fewest other shapes (the earlier drops' reach, the effects), then the shallowest depth, the earlier drops'
         // side as the tie-break; only a spot clearly better than where the bearer stands.
@@ -8350,14 +8329,14 @@ void BotAI::StartFollow(Unit* target, char const* why)
     float const distance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
 
     // A party spreads over the arc behind its anchor instead of every follower
-    // walking into the one point directly behind it (roadmap item 86); the
+    // walking into the one point directly behind it; the
     // group's member order gives each follower its own slot. A lone follower
     // keeps the single point, and `Bot.Follow.Distance` keeps meaning exactly
     // what it always did - the gap along the follower's own slot, not a radius.
     FollowSlot const slot = ResolveFollowSlot(me, target);
     _followSlotAngle = slot.Angle;
 
-    // Item 1179: a resume to the same target is written too (at most every `BOT_FOLLOW_RESUME_RELOG_MS`): the
+    // A resume to the same target is written too (at most every `BOT_FOLLOW_RESUME_RELOG_MS`): the
     // dedup key below would hide the walk back to the slot after a fight.
     if (std::strcmp(why, "resume") == 0)
     {
@@ -8405,7 +8384,7 @@ void BotAI::StopFollow()
         me->GetMotionMaster()->Remove(FOLLOW_MOTION_TYPE);
         me->StopMoving();
     }
-    // Item 1234: the walk to a follow stop ends with the follow (the stand or the chase that replaces it starts here).
+    // The walk to a follow stop ends with the follow (the stand or the chase that replaces it starts here).
     MotionMaster* const motion = me->GetMotionMaster();
     MovementGenerator const* const active = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
     if (_stop.Move && active && static_cast<void const*>(active) == _stop.Move
@@ -8417,7 +8396,7 @@ void BotAI::StopFollow()
     _stop = FollowStop();
 }
 
-/// Roadmap item 218 (R4): move a corpse's revive point out of the camp that killed
+/// Move a corpse's revive point out of the camp that killed
 /// it. The point is `offset` yards from the corpse, along the corpse-to-nearest-live-
 /// hostile line - the reference's "human ghost-walks to the EDGE of aggro range and
 /// rezzes there, mirror that". The bot is still a corpse here, so `NearTeleportTo` is
@@ -8508,7 +8487,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     };
     float const corpseClearance = nearestHostileDistance(corpseX, corpseY);
 
-    // Item 705: one bearing straight away from the threat is not enough on a terrace or a ledge - the point
+    // One bearing straight away from the threat is not enough on a terrace or a ledge - the point
     // there falls off the edge to the floor below (the Gilneas cathedral square, 18 yd under a z 29 corpse),
     // which is no walk from the corpse, and the bot revived beside the creature that killed it. So the search
     // fans out: the full offset first on bearings turning away from straight-back (0, +-30, +-60, +-90,
@@ -8519,7 +8498,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     // (within the offset's reach) than the corpse by at least half the radius. No candidate keeps the corpse's own spot.
     static constexpr float BEARINGS_DEG[] = { 0.0f, 30.0f, -30.0f, 60.0f, -60.0f, 90.0f, -90.0f, 120.0f, -120.0f };
     static constexpr float RADIUS_SHARES[] = { 1.0f, 0.66f, 0.4f };
-    // Item 1166: a candidate's floor lies within REVIVE_MESH_VERT_YD of a navmesh polygon within REVIVE_MESH_BOX_YD of it.
+    // A candidate's floor lies within REVIVE_MESH_VERT_YD of a navmesh polygon within REVIVE_MESH_BOX_YD of it.
     static constexpr float REVIVE_MESH_BOX_YD = 1.5f;
     static constexpr float REVIVE_MESH_VERT_YD = 2.0f;
     uint32& tried = search.Tried;
@@ -8530,7 +8509,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     float y = 0.0f;
     float z = 0.0f;
     bool found = false;
-    // Item 1179: in a dungeon run the first pass also keeps the point out of every un-engaged hostile's aggro radius
+    // In a dungeon run the first pass also keeps the point out of every un-engaged hostile's aggro radius
     // (`BotDungeonMgr::MemberMoveAllowed`, kind `revive`); the second is the search as it was.
     bool const gated = sBotDungeonMgr->InRunOnMap(me);
     for (int pass = gated ? 0 : 1; pass < 2 && !found; ++pass)
@@ -8557,7 +8536,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
                 ++noFloor;
                 continue;
             }
-            // Item 1166: the floor must be one the bot stands on, on the navmesh. The probe from over the corpse reads the
+            // The floor must be one the bot stands on, on the navmesh. The probe from over the corpse reads the
             // underside of a slab as a floor (Hrdruid revived at (-11058.65, -3488.50, 69.81) under a slab of the Okril'lon
             // camp, Blasted Lands, 4.86 yd over the navmesh), and a model's top the navmesh does not cover the same way; the
             // path check below accepts either, its end lifted onto that surface.
@@ -8567,7 +8546,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
                 ++noFloor;
                 continue;
             }
-            // Item 922: a revive point in magma or slime is a death by environmental damage on the first tick.
+            // A revive point in magma or slime is a death by environmental damage on the first tick.
             {
                 LiquidData liquid;
                 ZLiquidStatus const liquidStatus = me->GetMap()->GetLiquidStatus(me->GetPhaseShift(), cx, cy, height, {}, &liquid,
@@ -8611,7 +8590,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     return true;
 }
 
-/// Roadmap item 218's release jitter ("instant release was a robot tell") - and
+/// Release jitter ("instant release was a robot tell") - and
 /// here it matters twice over: a wiped party whose five members stand up on the
 /// same server tick is the loudest robot tell of all. Deterministic per bot (its
 /// guid), so the same death reproduces.
@@ -8632,7 +8611,7 @@ bool BotAI::HandleDungeonDeath(uint32 now)
     {
         _dungeonDeathSinceMs = now ? now : 1;
 
-        // Roadmap item 251's release-vs-wait tree - "a corpse waits only while a
+        // Release-vs-wait tree - "a corpse waits only while a
         // resurrection is actually possible". The reference's split was a class
         // list (`group_can_rez`: an alive healer-class groupmate within 80 yd of the
         // corpse is worth `Bot.CorpseRecovery.GroupRezWaitMs`, its
@@ -8640,7 +8619,7 @@ bool BotAI::HandleDungeonDeath(uint32 now)
         // `Bot.CorpseRecovery.ReleaseStallMs` stall, `kPreReleaseStallMs`) - and it
         // held corpses nobody could raise for 90 s while it would *not* have waited
         // for the one resurrection a death knight brings. `ResolveRezWait` asks the
-        // capability instead, through the same spellbook-by-effect scan item 247's
+        // capability instead, through the same spellbook-by-effect scan the resurrection
         // assistant casts from.
         RezWait const rez = ResolveRezWait(me);
         uint32 const stallMs = uint32(std::max(0, sConfigMgr->GetIntDefault(
@@ -8678,7 +8657,7 @@ bool BotAI::HandleDungeonDeath(uint32 now)
                 break;
         }
 
-        // Item 972: the hold as a row, once per rule/reason change (here, and where the wipe latches).
+        // The hold as a row, once per rule/reason change (here, and where the wipe latches).
         char const* const rule = rez.Reason == RezWait::Shape::Carrier ? "Carrier"
             : rez.Reason == RezWait::Shape::CarrierTooFar ? "CarrierTooFar"
             : rez.Reason == RezWait::Shape::OtherInstance ? "OtherInstance" : "NoCarrier";
@@ -8688,9 +8667,9 @@ bool BotAI::HandleDungeonDeath(uint32 now)
             .UInt("hold_ms", _dungeonDeathHoldMs).Emit();
     }
 
-    // Roadmap item 251's third release condition, and the only one re-read every
+    // Third release condition, and the only one re-read every
     // tick: while the run is wiping, the cascade is taking the party to the
-    // entrance anyway (item 218), so a corpse must not sit out the rest of its own
+    // entrance anyway, so a corpse must not sit out the rest of its own
     // hold first - neither the 90 s a carrier had bought it nor the release stall.
     // A corpse that dies *during* an existing wipe takes this at its first tick
     // already: `UpdateAI` gives a downed bot its run's tick before the
@@ -8784,7 +8763,7 @@ BotAI::RezWait BotAI::ResolveRezWait(Player* corpse) const
     if (!group)
         return rez;
 
-    // Roadmap item 265: a map *id* is equal across two instances of the same map,
+    // A map *id* is equal across two instances of the same map,
     // so the old `GetMapId()` test let a carrier in the *other* instance through -
     // and because two instances of a map share their landing point, that carrier's
     // 2-D distance to the corpse reads ~0, passing the reach bound too. The corpse
@@ -8803,13 +8782,13 @@ BotAI::RezWait BotAI::ResolveRezWait(Player* corpse) const
         if (!member || member == corpse || !member->IsInWorld() || !member->IsAlive())
             continue;
 
-        // The capability, not a class list: `ResurrectSpellOf` is item 247's
+        // The capability, not a class list: `ResurrectSpellOf` is the
         // spellbook-by-effect scan, and it answers exactly the user's rule - "does
         // this member have the ability to resurrect others" - with the id of
         // either its class's out-of-combat resurrection or the battle res it
         // brings. A member that carries none (a hunter, or a healer class whose
         // ability it never learned) is not a carrier, while a death knight's Raise
-        // Ally is. It is also the *same* query that decides whether item 247's
+        // Ally is. It is also the *same* query that decides whether the
         // assistant can actually raise the corpse, so the wait cannot promise
         // something the cast path will not deliver.
         uint32 const spellId = sBotRotationMgr->ResurrectSpellOf(member);
@@ -8848,7 +8827,7 @@ BotAI::RezWait BotAI::ResolveRezWait(Player* corpse) const
     {
         // A carrier exists, but only in another instance of this map: nothing about
         // it can reach this corpse, so it is a release like any other - named as the
-        // instance mismatch it is rather than as a distance of ~0 yd (item 265).
+        // instance mismatch it is rather than as a distance of ~0 yd.
         if (elsewhere)
         {
             rez.Reason = RezWait::Shape::OtherInstance;
@@ -8861,7 +8840,7 @@ BotAI::RezWait BotAI::ResolveRezWait(Player* corpse) const
         return rez;
     }
 
-    // Roadmap item 251's reach bound: a carrier that is alive but cannot reach the
+    // Reach bound: a carrier that is alive but cannot reach the
     // corpse buys nothing. This is *not* a bare distance - a carrier that can walk
     // over is worth the wait, which is why the bound is the instance's own scale
     // (`Bot.CorpseRecovery.RezReachYards`) rather than the assistant's cast range.
@@ -8884,7 +8863,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
         return false;
     }
 
-    // Roadmap item 247: a resurrect request outranks the corpse rules below. The
+    // A resurrect request outranks the corpse rules below. The
     // framework answers it on the bot's own session tick (`BotMgr::
     // AcceptResurrectRequest`), which runs *before* this AI tick in the same world
     // update, so a request can still be pending here only when the cast landed
@@ -8899,7 +8878,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
 
     uint32 const now = getMSTime();
 
-    // Roadmap item 218's second half: the server-wide dungeon death rule. A player
+    // Second half: the server-wide dungeon death rule. A player
     // who dies on a dungeon map is put back at the dungeon's *entrance* - a human by
     // her own release (`Player::RepopAtGraveyard`), a bot here, because it has no
     // client to release with. The rule is deliberately not under
@@ -8922,7 +8901,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
 
     // The recovery is a *survival* strategy: open-world questing depends on it (a
     // dead questing bot would hold its route forever with nothing to bring it
-    // back). In a dungeon it defeats the run's own wipe detection (item 218): it
+    // back). In a dungeon it defeats the run's own wipe detection: it
     // stands the dead party back up four seconds later, so the several
     // *simultaneously* dead members `Bot.Dungeon.WipeDeaths` counts essentially
     // never exist. The gate is dungeon-scoped on purpose - the open world keeps
@@ -8940,7 +8919,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
 
     // Come back at full health, clear the corpse and the ghost flag, drop
     // combat and reset movement so the next behaviour tick starts clean.
-    // Roadmap item 218 (R4): *where* it comes back is part of that - a revive
+    // *where* it comes back is part of that - a revive
     // inside the camp that killed the bot re-aggroes on the tick it stands up
     // (the same-two-coordinates death loop), so a live hostile within
     // BOT_WIPE_REVIVE_THREAT_YARDS of the corpse moves the point away from it
@@ -8953,7 +8932,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     float reviveY = me->GetPositionY();
     float reviveZ = me->GetPositionZ();
 
-    // Item 1318: the repeat death at a step in the open world - the spirit healer's revive at the closest graveyard.
+    // The repeat death at a step in the open world - the spirit healer's revive at the closest graveyard.
     // `DeathsAtStep` is the step's earlier deaths (`OnBotResurrected` counts this one after the revive), so 1 is the
     // second death at the step. The bot is still dead here, so the move is the near teleport and the revive follows it
     // (the order `ReviveAwayFromCamp` and `ReviveAtDungeonEntrance` use); `TeleportToSafeSpot` also drops the steering
@@ -9002,7 +8981,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     me->SetStandState(UNIT_STAND_STATE_STAND);
     me->GetMotionMaster()->Clear();
 
-    // The position is the point the revive puts the bot at: without the R4 move
+    // The position is the point the revive puts the bot at: without the reclaim-offset move
     // that is where it fell, and with it, the point the near teleport lands on
     // (`BotMgr::AcknowledgeTeleport`, the same tick).
     _corpseRecoveryStartMs = 0;
@@ -9014,7 +8993,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
 }
 
 // ---------------------------------------------------------------------------------------------
-// Item 1020: the facing hold.
+// The facing hold.
 //
 // A cast-time spell whose target must be in front (`SpellCastingRequirements.FacingCasterFlags`
 // bit 1, read at cast end by `Spell::CheckRange`'s `HasInArc(M_PI)`) can be cast while moving when
@@ -9238,7 +9217,7 @@ bool BotAI::IssueFaceHoldStrafe(Unit* target)
                 break;
         }
         flush();
-        // Item 1160: the arc ends before a closed door it would cross (the server has no collision with a door).
+        // The arc ends before a closed door it would cross (the server has no collision with a door).
         if (path.size() >= 2 && BotDoorRows::CutBotMove(me, path, "face_hold_arc") == 2)
             return false;
         return path.size() >= 2;
@@ -9308,7 +9287,7 @@ bool BotAI::FaceHoldChaseAway(Unit const* target, float margin) const
     if (!chase || chase->GetTarget() != target)
         return false;
     // `ChaseMovementGenerator::Update`'s floor: the range's minimum plus both hitboxes, or
-    // CONTACT_DISTANCE for the bare chase. Item 1105: in the core's measure (`PositionOkay`'s `IsInDist`, the 3D
+    // CONTACT_DISTANCE for the bare chase. In the core's measure (`PositionOkay`'s `IsInDist`, the 3D
     // centre distance): a target on a ledge over the bot is outside the floor however close in 2D.
     float const floor = chase->GetRange() ? chase->GetRange()->MinRange + me->GetCombatReach() + target->GetCombatReach()
         : CONTACT_DISTANCE;
@@ -9371,7 +9350,7 @@ void BotAI::SaveFaceHoldChase()
 void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
 {
     MotionMaster* const motion = me->GetMotionMaster();
-    // Item 1105: the hold's measures - d3 the core chase's (IsInDist), d2 the horizontal one, and the floor of the chase
+    // The hold's measures - d3 the core chase's (IsInDist), d2 the horizontal one, and the floor of the chase
     // on this target before the strafe replaces it (its range's minimum plus both hitboxes; both hitboxes when no chase
     // holds a range).
     float chaseFloor = me->GetCombatReach() + target->GetCombatReach();
@@ -9668,7 +9647,7 @@ void BotAI::UpdateFaceHold()
 }
 
 // ---------------------------------------------------------------------------------------------
-// Item 1058: combat facing for every bot.
+// Combat facing for every bot.
 //
 // Measurement: a swing refused for facing (`Unit::DoMeleeAttackIfReady`'s 120-degree arc) is one
 // `swing_bad_facing` episode per run of refusals; a cast refused with UNIT_NOT_INFRONT / NOT_INFRONT
@@ -9687,7 +9666,7 @@ void BotAI::UpdateFaceHold()
 // running spline is re-launched over its own points with that facing angle for observers. Moving away
 // with neither, it faces its path, as a player turns and runs. A crowd-controlled bot
 // (UNIT_STATE_LOST_CONTROL) is released and its swing episodes and refusals carry `crowd_control`.
-// While item 1020's hold runs, the hold owns the focus.
+// While a cast's facing hold runs, the hold owns the focus.
 //
 // The observer packet is a zero-length `MoveSplineInit` with a facing angle (what
 // `Unit::SetFacingToPoint` launches), not `MotionMaster::MoveFace`: that adds an
@@ -9748,7 +9727,7 @@ void BotAI::NoteCastPrepared(Spell const* spell)
     if (!ai)
         return;
     BotCastSite const site = BotCastSiteScope::Current();
-    // Item 1192: a client stands (CMSG_STAND_STATE_CHANGE) before it casts from a seat; a bot has no client, so
+    // A client stands (CMSG_STAND_STATE_CHANGE) before it casts from a seat; a bot has no client, so
     // stand here, ahead of cast(), so the Standing-interrupt food aura ends and procs (not while sitting) fire.
     if (!spell->IsTriggered() && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_SITTING) && !ai->me->IsStandState())
     {
@@ -9813,7 +9792,7 @@ void BotAI::FaceForAction(Player* bot, WorldObject const* target)
         return;
     if (BotAI* const ai = BotAIOfPlayerUnit(bot))
     {
-        // Item 1020's held cast keeps its own target in front; nothing else turns the bot off it.
+        // Held cast keeps its own target in front; nothing else turns the bot off it.
         if (ai->_faceHold.Active && ai->_faceHold.Target != target->GetGUID())
             return;
         bot->SetOrientation(bot->GetAbsoluteAngle(target));
@@ -9916,7 +9895,7 @@ void BotAI::ReleaseCombatFacing(char const* why)
     EndSideFacing(why);
     if (_combatFacing.Focusing)
     {
-        // Item 1020's hold may have taken the state over meanwhile: it keeps it.
+        // Hold may have taken the state over meanwhile: it keeps it.
         if (!_faceHold.Active)
             me->ClearUnitState(UNIT_STATE_FOCUSING);
         _combatFacing.Focusing = false;
@@ -9999,7 +9978,7 @@ void BotAI::UpdateCombatFacing()
         ++_combatFacing.Targets;
     }
 
-    // Item 1020's held cast owns the facing and the focus until it ends.
+    // Held cast owns the facing and the focus until it ends.
     if (_faceHold.Active)
     {
         EndSideFacing("face_hold");
@@ -10066,7 +10045,7 @@ void BotAI::UpdateCombatFacing()
     }
 
     // A backward move. What needs the target in front through it: the swing at the victim in melee
-    // reach, or a facing cast pending on it (a channel, an autorepeat shot; item 1020's held cast-time
+    // reach, or a facing cast pending on it (a channel, an autorepeat shot; a held cast-time
     // spell returned above).
     bool const swing = target == me->GetVictim() && me->HasUnitState(UNIT_STATE_MELEE_ATTACKING) && me->IsWithinMeleeRange(target);
     bool cast = false;
@@ -10381,7 +10360,7 @@ void BotAI::EndSideFacing(char const* why)
         .UInt("spec", uint32(me->GetPrimarySpecialization())).Emit();
 }
 
-// Item 1265: the starter pet of a hunter bot that has none (see the caller in the per-update pet block).
+// The starter pet of a hunter bot that has none (see the caller in the per-update pet block).
 void BotAI::TryGrantStarterPet()
 {
     if (me->GetClass() != CLASS_HUNTER || !me->IsAlive() || me->IsInCombat() || me->IsMounted() || me->IsInFlight()

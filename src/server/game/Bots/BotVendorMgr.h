@@ -31,8 +31,7 @@ class Creature;
 class Player;
 struct Position;
 
-/// Vendor index and the opportunistic vendor visit of server-side bots (roadmap
-/// item 571 P1; design after Voidspark Playerbot V2's RepairVendorIndex and
+/// Vendor index and the opportunistic vendor visit of server-side bots (design after Voidspark Playerbot V2's RepairVendorIndex and
 /// VendorRules, own code).
 ///
 /// `Load` indexes every `creature` spawn whose template (or spawn override) npcflag
@@ -85,10 +84,10 @@ public:
     /// @return true while the visit owns the bot's movement.
     bool Update(Player* bot, Position const* heading = nullptr);
 
-    /// Item 1209: the bot's entry in BotMgr::LogoutBot's teardown list: its visit state (a walk, a yak summon, a
+    /// The bot's entry in BotMgr::LogoutBot's teardown list: its visit state (a walk, a yak summon, a
     /// walk-out or a hearth in progress) and its visit history. A relog starts with no visit.
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid (`_state`, `_visits`); \a kept receives the
+    /// How many teardown-tagged members still hold \a guid (`_state`, `_visits`); \a kept receives the
     /// kept-tagged ones (none). Under `_stateMutex`.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 

@@ -407,7 +407,7 @@ void Vehicle::InstallAccessory(uint32 entry, int8 seatId, bool minion, uint8 typ
     TC_LOG_DEBUG("entities.vehicle", "Vehicle ({}, Entry {}): installing accessory (Entry: {}) on seat: {}",
         _me->GetGUID().ToString(), GetCreatureEntry(), entry, (int32)seatId);
 
-    // item 551: a player-base accessory is hidden until its join executes (see VehicleJoinEvent::Execute)
+    // A player-base accessory is hidden until its join executes (see VehicleJoinEvent::Execute)
     Unit::s_hideNextSummon = _me->IsPlayer();
     TempSummon* accessory = _me->SummonCreature(entry, *_me, TempSummonType(type), Milliseconds(summonTime));
     Unit::s_hideNextSummon = false;
@@ -427,7 +427,7 @@ void Vehicle::InstallAccessory(uint32 entry, int8 seatId, bool minion, uint8 typ
     /// If for some reason adding accessory to vehicle fails it will unsummon in
     /// @VehicleJoinEvent::Abort - but a board that never got that far (the ride spell's cast failed) leaves no
     /// join event. On a vehicle mount (player base) such an accessory is bound to nothing and would outlive the
-    /// mount: unsummon it here. Creature vehicles keep the old behaviour - some configure a non-ride spellclick
+    /// mount: unsummon it here. Creature vehicles keep the accessory - some configure a non-ride spellclick
     /// spell on purpose and keep the unseated accessory in the world.
     if (_me->IsPlayer() && !accessory->GetVehicle() && !HasPendingEventForSeat(seatId))
     {
@@ -927,7 +927,7 @@ bool VehicleJoinEvent::Execute(uint64, uint32)
 
     if (Passenger->IsHiddenUntilSeated())
     {
-        // item 551: snap to the seat with no TransportEnter spline, then reveal: the first create block each
+        // Snap to the seat with no TransportEnter spline, then reveal: the first create block each
         // client receives carries the transport guid + seat, so the passenger is drawn seated with no jump.
         Target->RelocatePassengers();
         TC_LOG_DEBUG("entities.vehicle", "Passenger {} seated on seat {} without a board spline, revealing",

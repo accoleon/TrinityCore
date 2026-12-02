@@ -70,7 +70,7 @@ class TC_GAME_API PetAI : public CreatureAI
         TimeTracker _tracker;
         GuidSet _allySet;
         uint32 _updateAlliesTimer;
-        /// Item 1233: the next test of a bot's pet's area channel (`BotDungeonMgr::PetAreaAllowed`), and per refused
+        /// The next test of a bot's pet's area channel (`BotDungeonMgr::PetAreaAllowed`), and per refused
         /// area autocast the time its next test is due (nothing here is saved: the pet's autocast state is untouched).
         uint32 _botAreaChannelTestMs = 0;
         std::vector<std::pair<uint32, uint32>> _botAreaRefusedUntil;

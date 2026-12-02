@@ -1,9 +1,9 @@
 /*
- * Item 688 (S1a of the LibRover C++ port, docs/librover-port.md): BotRouter core.
+ * BotRouter core.
  * PlayerState (the live Player*), the LibRover node/link model built from the compiled
- * bot_travel_edge rows and the item 701 walk-graph side tables, the walk link rules (Node:CanWalkTo /
+ * bot_travel_edge rows and the walk-graph side tables, the walk link rules (Node:CanWalkTo /
  * DoLinkage / AddNode), a Dijkstra search and the portal/walk link costs of the 'librover' pricing mode.
- * Every questing trip is planned here and executed hop by hop by BotTravelMgr::UpdateTrip (item 751), and the
+ * Every questing trip is planned here and executed hop by hop by BotTravelMgr::UpdateTrip, and the
  * travel reachability questions are answered by Reach().
  */
 #ifndef TRINITYCORE_BOT_ROUTER_H
@@ -31,7 +31,7 @@ struct BotRouterConfig
     bool UseSpells = true;      // LibRover use_spells: false drops the kind-8 (spell) edges
     bool CanFly = false;        // the bot can fly (forcedirect picks fly over walk when the start zone is flyable)
     /// Step overrides (|travelcfg `field=0|1`, GetCFG precedence: step override, then this struct).
-    /// Only forcedirect and use_spells act now; the rest wait for items 747/748 (cost terms, executors).
+    /// Only forcedirect and use_spells act now; the rest wait for cost terms and executors.
     std::map<std::string, int> Override;
     /// Parses "a=1,b=0" into Override and applies forcedirect / use_spells.
     void ApplyTravelCfg(std::string const& cfg, bool noTravel);
@@ -57,7 +57,7 @@ struct BotRouterResult
     uint32 FromUiMap = 0;                   // the UiMaps Plan resolved for its start and end node
     uint32 ToUiMap = 0;
     uint32 Links = 0;                       // implicit-link checks made (CanLink calls, or precomputed entries tried)
-    // Item 1195: the navmesh island rule (a walk link between two floors of one place is dropped). Searches = island
+    // The navmesh island rule (a walk link between two floors of one place is dropped). Searches = island
     // floods run; Dropped = walk links it cut; Shaped = the start is on such an island, a link was cut and the plan uses a
     // same-map portal hop (the exit-object branch leaves such a plan alone).
     uint32 IslandSearches = 0;
@@ -92,7 +92,7 @@ public:
     };
     /// Plans every target both ways; returns one line per target and the summary line, emits Travel.plan.parity.
     std::vector<std::string> Parity(std::vector<ParityTarget> const& targets);
-    /// Item 751: the one request builder. From the bot's position to (map, x, y, z); \a uiMap 0 = derive it;
+    /// The one request builder. From the bot's position to (map, x, y, z); \a uiMap 0 = derive it;
     /// CanFly = BotTravelMgr::CanFlyByTravel (Skyriding Basics known, or expert riding 225); a guide step's |travelcfg and |notravel when given.
     BotRouterResult Reach(Player* bot, uint32 map, float x, float y, float z, uint32 uiMap = 0,
         std::string const* travelCfg = nullptr, bool noTravel = false);
@@ -103,11 +103,11 @@ public:
     /// the edge is not one the router loaded.
     bool GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& hop) const;
 
-    /// Item 1312: true when a loaded edge leaves \a mapId - a link (a row's own direction, or the reverse of a
+    /// True when a loaded edge leaves \a mapId - a link (a row's own direction, or the reverse of a
     /// two-way row the router walks back) from a node on the map to a node on another map. True when the
     /// router could not load: an unknown graph counts as "has an exit", so the caller drops the cursor as before.
     /// With \a bot, a spell or item teleport (kind 8/9, cast from any map) the bot can use now that lands on another
-    /// map counts as an exit too, as Plan links it from the bot's start (item 1331).
+    /// map counts as an exit too, as Plan links it from the bot's start.
     bool MapHasExit(uint32 mapId, Player* bot = nullptr);
 
 private:
@@ -134,7 +134,7 @@ private:
     {
         uint32 Id; uint8 Kind; uint8 Faction; bool HasGate; uint32 Gate; float Cost; bool HasCost;
         std::string Title, ContentKey;
-        // Item 751: the per-bot usability inputs of kinds 11 (both taxi nodes known), 9 (item held, its spell ready)
+        // The per-bot usability inputs of kinds 11 (both taxi nodes known), 9 (item held, its spell ready)
         // and 8 (spell known and ready).
         int32 TaxiSrc = 0, TaxiDst = 0;
         uint32 RefId = 0, SpellId = 0;
@@ -188,7 +188,7 @@ private:
     bool _loaded = false;
     bool _loadFailed = false;
     uint32 _skippedEdges = 0;
-    std::vector<uint32> _instant;       // item 751: edge indexes of kinds 8/9 (no source: usable from the start node)
+    std::vector<uint32> _instant;       // edge indexes of kinds 8/9 (no source: usable from the start node)
     std::map<uint8, uint32> _loadedByKind;
     bool EdgeUsableFor(Player* bot, EdgeRow const& e) const;
     std::vector<Node> _nodes;           // persistent nodes (edge endpoints)
@@ -200,7 +200,7 @@ private:
     std::unordered_map<uint32, uint32> _uiContinent;   // bot_travel_uimap: uimap -> continent
     uint32 ContinentOf(uint32 uiMap) const;
     std::unordered_map<uint32, std::vector<uint32>> _byMap;
-    std::unordered_map<uint32, std::vector<uint32>> _portalNodes;      // item 1195: per map, the persistent nodes that end a same-map portal-like edge
+    std::unordered_map<uint32, std::vector<uint32>> _portalNodes;      // per map, the persistent nodes that end a same-map portal-like edge
     std::vector<std::vector<ImplicitLink>> _links;                      // per persistent node, in _byMap order
     std::vector<uint32> _linkGates;
     std::unordered_map<uint64, std::vector<GateRef>> _greenByPair;     // (A<<32|B) -> rows, TwoWay reverse included

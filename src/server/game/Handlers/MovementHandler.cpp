@@ -360,8 +360,8 @@ void WorldSession::HandleMoveWorldportAck()
 
         // check if instance is valid - both ways: a member that arrives in an instance valid for it (its
         // group's own) stops the homebind timer an earlier invalid one started, as `Group::AddMember`
-        // does for a player re-invited into the instance's group (roadmap item 1027: a finder member
-        // moved out of a leftover instance into its group's own one was still ejected 60 s later).
+        // does for a player re-invited into the instance's group (a finder member moved out of a
+        // leftover instance into its group's own one is not ejected by the earlier timer).
         player->m_InstanceValid = player->CheckInstanceValidity(false);
     }
 
@@ -738,14 +738,14 @@ void WorldSession::HandleSetAdvFlyingSpeedRangeAck(WorldPackets::Movement::Movem
     ValidateMovementInfo(mover, &speedRangeAck.Ack.Status);
 }
 
-// item 448 (ported from stefalwow): skyriding impulse / drive acks
+// Skyriding impulse / drive acks
 void WorldSession::HandleMoveAddImpulseAck(WorldPackets::Movement::MoveAddImpulseAck& moveAddImpulseAck)
 {
-    // item 448 slice D: impulses exist only with skyriding on
+    // Impulses exist only with skyriding on
     if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
         return;
 
-    // item 448 slice D: the ack is rebroadcast to the set, so it must come for the unit this
+    // The ack is rebroadcast to the set, so it must come for the unit this
     // session actively moves - forStatusAck=true would accept any unit's guid (spoofed update)
     Unit* mover = _player->GetUnitBeingMoved();
     if (!mover || mover->GetGUID() != moveAddImpulseAck.Ack.Status.guid)
@@ -760,7 +760,7 @@ void WorldSession::HandleMoveAddImpulseAck(WorldPackets::Movement::MoveAddImpuls
 
     moveAddImpulseAck.Ack.Status.time = AdjustClientMovementTime(moveAddImpulseAck.Ack.Status.time);
 
-    // item 448 slice E: the ack carries the applied impulse as a MovementForce (unit direction + magnitude)
+    // The ack carries the applied impulse as a MovementForce (unit direction + magnitude)
     MovementForce const& impulse = moveAddImpulseAck.Impulse;
     TC_LOG_DEBUG("spells.skyriding", "skyriding impulse-ack {}: seq {} dir {:.4f} {:.4f} {:.4f} magnitude {:.4f} type {} origin {:.2f} {:.2f} {:.2f} id {} transport {} forceId {} duration {} end {} flags {}",
         _player->GetName(), moveAddImpulseAck.Ack.AckIndex,
@@ -769,11 +769,9 @@ void WorldSession::HandleMoveAddImpulseAck(WorldPackets::Movement::MoveAddImpuls
         impulse.Origin.Pos.GetPositionX(), impulse.Origin.Pos.GetPositionY(), impulse.Origin.Pos.GetPositionZ(),
         impulse.ID.ToString(), impulse.TransportID, impulse.MovementForceID, impulse.DurationMs, impulse.EndTimestamp, impulse.Flags);
 
-    // item 454: relayed as MovementInfo + the acked impulse (MovementForce, Type = Impulse), the
-    // SMSG_MOVE_UPDATE_APPLY_MOVEMENT_FORCE shape. Measured with a second (observer) client on 12.1.0.69933
-    // (docs/evidence/sky454): the observer accepts both this and the old Status-only packet - 2 relays per
-    // arm, no disconnect, no client error line, 0 "Unprocessed tail". Whether the observer's view is
-    // smoother with the force was not visible in the clips (camera did not frame the skyrider).
+    // Relayed as MovementInfo + the acked impulse (MovementForce, Type = Impulse), the
+    // SMSG_MOVE_UPDATE_APPLY_MOVEMENT_FORCE shape. An observer client accepts this
+    // as well as a Status-only packet.
     WorldPackets::Movement::MoveUpdateAddImpulse updateAddImpulse;
     updateAddImpulse.Status = &moveAddImpulseAck.Ack.Status;
     updateAddImpulse.Impulse = &impulse;
@@ -791,7 +789,7 @@ void WorldSession::HandleMoveSetCanDriveAck(WorldPackets::Movement::MoveSetCanDr
 
 void WorldSession::HandleMoveStartDriveForward(WorldPackets::Movement::MoveStartDriveForward& moveStartDriveForward)
 {
-    // item 448 slice D: drive movement is a skyriding-port feature - ignored when it is off
+    // Drive movement is a skyriding-port feature - ignored when it is off
     if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
         return;
 

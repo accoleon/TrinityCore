@@ -715,7 +715,7 @@ Aura* FindExistingStaggerEffect(Unit* unit, Aura const* except = nullptr)
 static constexpr SpellEffIndex AuraStaggerEffectTick = EFFECT_0;
 static constexpr SpellEffIndex AuraStaggerEffectTotal = EFFECT_1;
 
-// Item 1142: a removal of a Light/Moderate/Heavy Stagger aura that moves the pool on (a tier change re-adds it at once,
+// A removal of a Light/Moderate/Heavy Stagger aura that moves the pool on (a tier change re-adds it at once,
 // Purifying Brew writes its own `Combat.damage.stagger_cleared` row) is not a loss of the pool.
 thread_local int32 t_staggerPoolHandled = 0;
 struct StaggerPoolHandledScope
@@ -841,7 +841,7 @@ class spell_monk_stagger : public AuraScript
         if (absorbAmount > 0)
         {
             dmgInfo.AbsorbDamage(absorbAmount);
-            // Item 1142: the share moved into the pool is not in a SpellAbsorbLog (the aura's own absorb is prevented)
+            // The share moved into the pool is not in a SpellAbsorbLog (the aura's own absorb is prevented)
             BotAI::NoteAbsorbPart(GetTarget(), SPELL_MONK_STAGGER, uint32(absorbAmount));
 
             // Cast stagger and make it tick on each tick
@@ -964,7 +964,7 @@ class spell_monk_stagger_debuff_aura : public AuraScript
         if (FindExistingStaggerEffect(GetTarget(), GetAura()))
             return;
 
-        // Item 1142: the pool this aura still held is lost with it (it ran out its duration, was dispelled, or the monk died)
+        // The pool this aura still held is lost with it (it ran out its duration, was dispelled, or the monk died)
         if (!t_staggerPoolHandled)
             if (AuraEffect const* totalEffect = GetAura()->GetEffect(AuraStaggerEffectTotal))
                 if (totalEffect->GetAmount() > 0.0)
@@ -1038,7 +1038,7 @@ class spell_monk_purifying_brew : public SpellScript
         uint32 const tierBefore = stagger->GetId();
         SetStaggerPool(caster, stagger, newTotal, tickAfter);
 
-        BotAI::NoteStaggerCleared(caster, GetSpellInfo()->Id, cleared, total, newTotal);   // item 1142
+        BotAI::NoteStaggerCleared(caster, GetSpellInfo()->Id, cleared, total, newTotal);
 
         Aura const* after = FindExistingStaggerEffect(caster);
         TC_LOG_DEBUG("spells.monk", "Purifying Brew 119582: {} cleared {:.0f} ({}% of the pool, minimum {}% of max health {}): pool {:.0f} -> {:.0f}, tick {:.0f} -> {:.0f}, stagger {} -> {}",
@@ -3151,7 +3151,7 @@ class spell_monk_dome_of_mist : public AuraScript
     }
 };
 
-// Item 1189: the Conduit of the Celestials hero tree and Spiritfont (levels 71-90 of the bot's Mistweaver build).
+// The Conduit of the Celestials hero tree and Spiritfont (levels 71-90 of the bot's Mistweaver build).
 namespace
 {
 // The healing / damage multiplier Path of the Falling Star 1273154 gives Celestial Conduit's tick on `count` targets: "+$s1% when

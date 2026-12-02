@@ -206,7 +206,7 @@ public:
     void ResetAllCharges();
     bool HasCharge(uint32 chargeCategoryId) const;
     int32 GetMaxCharges(uint32 chargeCategoryId) const;
-    /// Item 266: the banked charges of \a chargeCategoryId available right now (`HasCharge` read as
+    /// The banked charges of \a chargeCategoryId available right now (`HasCharge` read as
     /// a count); 0 when the category is not charge-limited.
     int32 GetCharges(uint32 chargeCategoryId) const;
     int32 GetChargeRecoveryTime(uint32 chargeCategoryId) const;

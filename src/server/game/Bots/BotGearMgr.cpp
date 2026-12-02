@@ -113,7 +113,7 @@ namespace
         }
     }
 
-    /// Item 1123: the armour slots every specialization fills whatever its armour type - neck, rings,
+    /// The armour slots every specialization fills whatever its armour type - neck, rings,
     /// trinkets and the cloak. The compiled `bot_gear_itemtype_map` has no key for them (a ring is class 4
     /// subclass 0 like the misc off hand, and a cloak is "cloth", which a plate ruleset expires at 27 and a
     /// demon hunter's never lists), so `GetTypeKey` names them here and the type gates let every spec wear
@@ -377,7 +377,7 @@ std::array<uint8, 2> BotGearMgr::GetCandidateSlots(ItemTemplate const* proto, Pl
     InventoryType const inventoryType = proto->GetInventoryType();
     bool const dualWield = CanDualWield(bot, specId);
 
-    // Item 705: a hunter that is not Survival fights with the ranged weapon in its main hand (Auto Shot
+    // A hunter that is not Survival fights with the ranged weapon in its main hand (Auto Shot
     // and every shot need it: SPELL_FAILED_EQUIPPED_ITEM_CLASS without one), so a melee weapon has no
     // slot for it. The pre-spec ruleset (`100000 + class`) is the union of the three specs and lists the
     // Survival two-handers too: a level-6 Worgen hunter equipped a quest-reward staff over its gun and
@@ -434,7 +434,7 @@ std::array<uint8, 2> BotGearMgr::GetCandidateSlots(ItemTemplate const* proto, Pl
         // Player::CanEquipItem refuses that (EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED)
         // and FindEquipSlot's explicit-slot path does not model it, so the
         // candidate is dropped here rather than offered and refused at equip time.
-        // Item 994: the hands plan (PlanHands) asks with ignoreWornTwoHand to see the off hand a
+        // The hands plan (PlanHands) asks with ignoreWornTwoHand to see the off hand a
         // pair would use once the two-hander is out of the way.
         if (dualWield && (ignoreWornTwoHand || !bot->IsTwoHandUsed()))
             slots[1] = EQUIPMENT_SLOT_OFFHAND;
@@ -507,7 +507,7 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
         // FindEquipSlot does not model a two-hander already wielded
         // (EQUIP_ERR_2HANDED_EQUIPPED) or the swap needing bag room; CanEquipItem
         // does. A bag item the core would refuse for this slot is never an upgrade
-        // for it (item 511: Finder's Battleaxe offered for the off hand behind a 2H).
+        // for it (Finder's Battleaxe offered for the off hand behind a 2H).
         if (!item->IsEquipped())
         {
             uint16 dest = 0;
@@ -540,7 +540,7 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
 
 namespace
 {
-    /// Item 518 Part E: the one main stat \a proto carries (0 strength, 1 agility,
+    /// Part E: the one main stat \a proto carries (0 strength, 1 agility,
     /// 2 intellect), or 3 for none or several. A hybrid main-stat modifier
     /// (agility/intellect, strength/intellect, ...) fits several specs and is 3, as
     /// is an item with two separate main stats (a strength + intellect shield).
@@ -578,7 +578,7 @@ namespace
         return stat < 3 ? names[stat] : "no single main stat";
     }
 
-    /// Item 1123: a weapon or off hand (shield, held frill, off-hand weapon) whose one main stat is not
+    /// A weapon or off hand (shield, held frill, off-hand weapon) whose one main stat is not
     /// \a specId's. Weapon DPS dominates the score, so without this a Guardian druid was given and kept a
     /// strength two-hander. A hybrid or main-stat-less piece, and a spec with no main stat (the pre-spec
     /// baseline), are never refused.
@@ -599,7 +599,7 @@ namespace
         return itemStat < 3 && specStat < 3 && itemStat != specStat;
     }
 
-    /// Item 1123: whether \a proto carries \a specId's main stat, alone or in a hybrid modifier. The
+    /// Whether \a proto carries \a specId's main stat, alone or in a hybrid modifier. The
     /// role-set pass conjures only such a weapon / off hand: a main-stat-less white (a War Maul for a
     /// Guardian) wins on weapon DPS alone and leaves the seat without its main stat. A spec with no main
     /// stat takes anything.
@@ -686,7 +686,7 @@ std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) co
     {
         Item* mainhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
         bool const twoHanded = mainhand && mainhand->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON;
-        // The stat test first: IsRoleLegal refuses a wrong-main-stat weapon too (item 1123), and the
+        // The stat test first: IsRoleLegal refuses a wrong-main-stat weapon too, and the
         // stat_mismatch row is written by this call.
         if (!mainhand || WeaponMainStatMismatch(bot, mainhand, EQUIPMENT_SLOT_MAINHAND, specId)
             || !IsRoleLegal(mainhand->GetTemplate(), specId, level) || (shieldType && twoHanded))
@@ -839,7 +839,7 @@ BotRewardPick BotGearMgr::PickBestQuestReward(Player* bot, uint32 questId) const
     else if (!candidates.empty())
     {
         // Not one candidate has a vendor price: the first, which is what the
-        // turn-in used to take unconditionally.
+        // turn-in takes.
         chosen = 0;
         pick.Reason = "nothing scorable";
     }
@@ -909,7 +909,7 @@ bool BotGearMgr::PassesGates(Item* item, Player* bot, BotGearVerdict& verdict) c
         return false;
     }
 
-    // A neck, ring, trinket or cloak has no ruleset row and no level limit (item 1123).
+    // A neck, ring, trinket or cloak has no ruleset row and no level limit.
     float const limit = limitItr != rulesetItr->second.ItemTypeLimits.end() ? limitItr->second : 0.0f;
     if (limit > 0.0f && float(bot->GetLevel()) < limit)
     {
@@ -980,7 +980,7 @@ BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality,
     };
 
     // The worn weapons count in the hand they are in, when the spec wields them there. One whose main
-    // stat is not the spec's is worth nothing to it (item 1123), the same as `Evaluate` scores it.
+    // stat is not the spec's is worth nothing to it, the same as `Evaluate` scores it.
     auto wornScore = [&](Item* worn)
     {
         return HandStatRefused(worn->GetTemplate(), specId) ? 0.0f : ScoreItem(worn, bot, specId);
@@ -1029,7 +1029,7 @@ BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality,
         return ItemSearchCallbackResult::Continue;
     };
     bot->ForEachItem(ItemSearchLocation::Inventory, consider);
-    // Item 1123: the piece being weighed that is not in the bags yet (the role-set probe) takes part as if
+    // The piece being weighed that is not in the bags yet (the role-set probe) takes part as if
     // it were, so the plan the role-set pass asks is the plan the swap makes once the piece is stored.
     if (extra)
         consider(extra);
@@ -1126,7 +1126,7 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     ItemTemplate const* proto = item->GetTemplate();
     verdict.Usable = true;
     verdict.Score = ScoreItem(item, bot, verdict.ScoreSpec);
-    // Item 994: a spec that dual wields without Titan's Grip wears the better of the best two-hander and
+    // A spec that dual wields without Titan's Grip wears the better of the best two-hander and
     // the best one-hand pair, so a weapon is compared with the style it would belong to, not with one slot.
     if (UsesHandPairing(bot, verdict.ScoreSpec))
     {
@@ -1143,7 +1143,7 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
             uint8 const minQuality = uint8(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
             ObjectGuid const guid = item->GetGUID();
             // An item the bot does not carry (the role-set probe, a quest reward) is weighed in the plan
-            // as if it were in the bags (item 1123): otherwise a one-hander meets an empty pair.
+            // as if it were in the bags: otherwise a one-hander meets an empty pair.
             Item* const extra = bot->GetItemByGuid(guid) == item ? nullptr : item;
             BotHandsPlan const plan = PlanHands(bot, verdict.ScoreSpec, minQuality, extra);
             if (isTwo)
@@ -1198,7 +1198,7 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     {
         std::array<uint8, 2> const equippedSlots = GetCandidateSlots(equipped->GetTemplate(), bot, verdict.ScoreSpec);
         equippedFits = equippedSlots[0] == verdict.BestSlot || equippedSlots[1] == verdict.BestSlot;
-        // Item 1123: so is a worn weapon / off hand whose main stat is not the spec's.
+        // So is a worn weapon / off hand whose main stat is not the spec's.
         if (equippedFits && HandStatRefused(equipped->GetTemplate(), verdict.ScoreSpec))
             equippedFits = false;
     }
@@ -1289,7 +1289,7 @@ bool BotGearMgr::EquipIntoSlot(Player* bot, Item* item, uint8 slot, uint32 score
     return true;
 }
 
-/// Equip every upgrade in the bags, best candidate per slot. Item 994: a spec that dual wields without
+/// Equip every upgrade in the bags, best candidate per slot. a spec that dual wields without
 /// Titan's Grip first plans the hands as a whole (PlanHands) and swaps between a two-hander and a one-hand
 /// pair in one pass; two-handers are then left out of the per-slot loop.
 uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
@@ -1322,7 +1322,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
     };
     std::vector<Candidate> candidates;
 
-    // Item 512: an off-hand-only item is not an upgrade while a 2H weapon is wielded (the core answers
+    // An off-hand-only item is not an upgrade while a 2H weapon is wielded (the core answers
     // EQUIP_ERR_2HANDED_EQUIPPED = 13 and the pass retried it forever).
     auto blockedBy2H = [&](uint8 slot)
     {
@@ -1344,7 +1344,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
     std::vector<uint8> filled;
     bool sweep = false;
 
-    // Item 994: a spec that dual wields without Titan's Grip decides the hands as one: the best two-hander
+    // A spec that dual wields without Titan's Grip decides the hands as one: the best two-hander
     // against the best one-hand pair (PlanHands, the same plan Evaluate reports). A style change moves both
     // hands in this pass, and the per-slot loop below leaves two-handers to this step.
     bool const pairing = UsesHandPairing(bot, scoreSpec);
@@ -1506,17 +1506,17 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         nextScan = now + GEAR_SCAN_INTERVAL_MS;
     }
 
-    // The seat the finder holds for the bot, if any (roadmap item 95). While the
+    // The seat the finder holds for the bot, if any. While the
     // bot is in one, the whole pass - what it wears *and* what the surplus sweep
-    // keeps - is scored for that role's spec, exactly as it will be once item 94
-    // moves the bot's own spec to the role. The conjuring pass itself runs once
+    // keeps - is scored for that role's spec, exactly as it will be once the
+    // bot's own spec moves to the role. The conjuring pass itself runs once
     // per (seat, spec, level): the role set is maintained by the ordinary scan
     // from then on, and a level-up re-provisions because the pool moved with the
     // level.
     uint8 const role = sBotLfgMgr->GetSettledRole(bot->GetGUID());
     uint32 roleSpec = role ? sBotRotationMgr->GetRoleSpec(bot->GetClass(), role) : 0;
 
-    // Item 518 Part 0: the damage seat does not respec a bot already in a damage
+    // Part 0: the damage seat does not respec a bot already in a damage
     // spec, so it is scored for the spec it really has, not the class default.
     if (roleSpec && role == lfg::PLAYER_ROLE_DAMAGE)
         if (ChrSpecializationEntry const* own = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
@@ -1524,15 +1524,14 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             && own->OrderIndex < INITIAL_SPECIALIZATION_INDEX && sBotRotationMgr->HasRotationForSpec(own->ID))
             roleSpec = own->ID;
 
-    // The seat is not the only answer (roadmap item 135). Item 94's respec used to
-    // be one-way; since item 518 the finder's exit points (`BotLfgMgr::
-    // RestoreAfterLfg`) put back the spec a seat moved the bot off. A bot still in
-    // a tank/healer spec after a run is the normal case for one item 615 assigned
+    // The seat is not the only answer. The finder's exit points (`BotLfgMgr::
+    // RestoreAfterLfg`) put back the spec a seat moved the bot off, but a bot still in
+    // a tank/healer spec after a run is the normal case for one the finder assigned
     // that role (and for a premade party's bot, a generated bot, a combat deferral
     // or a pinned rotation). The spec stays the durable record: a bot
     // that kept the spec but lost the seat
     // (`_assignment` is in-memory and the finder's own roles read 0 once the run
-    // is over) used to be left out of the conjuring pass entirely: it wore the
+    // is over) would be left out of the conjuring pass entirely: it would wear the
     // tank rotation with no weapon and no shield, permanently. The rotation
     // already reads the spec this way (`BotRotationMgr::GetRotationSpec`), and
     // so does `BotRotationMgr::IsPartyHealer` - this is the same fallback.
@@ -1556,7 +1555,7 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (wants && moved)
     {
-        // Item 1123: the pass runs only when the swap can put the set on. In combat
+        // The pass runs only when the swap can put the set on. In combat
         // `CanEquipItem` refuses armour, and during a cast, a stun or a charm every
         // piece, so every pick read "no free/eligible equipment slot" and the pass
         // ended `nothing` - and wrote the throttle, so it never ran again until the
@@ -1611,7 +1610,7 @@ char const* BotGearMgr::GearChangeBlocker(Player* bot)
 
 void BotGearMgr::StopBot(ObjectGuid guid)
 {
-    // Item 1216: the gear-pass bookkeeping lives on the bot's `BotAI` and dies with it on logout; a bot stopped while
+    // The gear-pass bookkeeping lives on the bot's `BotAI` and dies with it on logout; a bot stopped while
     // it is still in the world is reset here, which is what erasing its entries from the per-bot maps did. Called on
     // the world thread (`BotMgr` logout), outside the map update, so touching this bot's state is not a race with its tick.
     if (Player* const player = ObjectAccessor::FindConnectedPlayer(guid))
@@ -1621,7 +1620,7 @@ void BotGearMgr::StopBot(ObjectGuid guid)
 
 std::size_t BotGearMgr::CountBotState(ObjectGuid /*guid*/, std::size_t& kept) const
 {
-    // Item 1216: no teardown-tagged member is left; the per-bot state is on the `BotAI` (as BotRotationMgr's since item 438).
+    // No teardown-tagged member is left; the per-bot state is on the `BotAI` (as BotRotationMgr's).
     kept = 0;
     return 0;
 }
@@ -1663,7 +1662,7 @@ bool BotGearMgr::IsRoleLegal(ItemTemplate const* proto, uint32 specId, uint8 lev
     if (typeKey.empty())
         return false;
 
-    // Item 1123: a weapon / off hand of another main stat is not the spec's, whatever its type.
+    // A weapon / off hand of another main stat is not the spec's, whatever its type.
     if (HandStatRefused(proto, specId))
         return false;
 
@@ -1737,7 +1736,7 @@ BotRoleGearKeep BotGearMgr::KeepForRole(Item* item, Player* bot) const
     // skipped: `Evaluate(item, bot)` already answered that one, and this is the
     // second opinion that keeps the *other* role's set in the bags.
     //
-    // Retention is per *role*, not per spec (roadmap item 135, the user's rule):
+    // Retention is per *role*, not per spec (the user's rule):
     // a class whose several specializations share one role (a mage's three damage
     // specs, a hunter's two) keeps **one** set for that role, not one per spec -
     // `GetRoleSpec` already reduces a role to a single spec, and the role
@@ -1819,7 +1818,7 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
         return 0;
     }
 
-    // Item 1123: a generated bot that cannot change its gear right now is not given
+    // A generated bot that cannot change its gear right now is not given
     // a set the swap would refuse; it is seated with the role, so `UpdateBot`
     // provisions it at the first scan the blocker has cleared.
     if (char const* blocker = GearChangeBlocker(bot))
@@ -1847,10 +1846,10 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         return 0;
 
     // The seat the pass is for, as a word for the log lines; a bot provisioned
-    // for its own spec (roadmap item 135) has no seat to name.
+    // for its own spec has no seat to name.
     std::string const reason = lfgRole ? lfg::GetRolesString(lfgRole) : std::string("own_spec");
 
-    // Item 834: the pass's one `Items.gear.role_set` row, and one `Items.gear.role_piece` row per generated piece that
+    // The pass's one `Items.gear.role_set` row, and one `Items.gear.role_piece` row per generated piece that
     // did not end up worn (or a worn piece kept over a generated one).
     uint32 belowBandPicks = 0;
     auto emitSet = [&](char const* result, bool shieldTank, uint32 picked, uint32 scanned, uint32 scored, uint32 carried,
@@ -1895,8 +1894,8 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     // with the existing ScoreItem; the best score per slot wins, ties by level
     // and then entry, so the set is deterministic (two warriors of the same class
     // and level get the same set - no dice, unlike the reference's random pool).
-    // Rings and trinkets fill two slots each: the two best distinct pieces
-    // (item 1123), the second under FINGER2 / TRINKET2.
+    // Rings and trinkets fill two slots each: the two best distinct pieces: the best goes
+    // under FINGER1 / TRINKET1, the second under FINGER2 / TRINKET2.
     struct Pick
     {
         uint32 Entry = 0;
@@ -1913,7 +1912,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     // that happens to size up. A slot the band offers nothing for (no agility
     // two-hander between 17 and 22 for a Guardian, no trinket without a
     // profession) takes the best piece of the nearest lower band instead
-    // (item 1123): band n holds required levels (level - (n+1) * window, level - n * window].
+    // (band n holds required levels (level - (n+1) * window, level - n * window]).
     // A special-mode piece is never in any band.
     auto qualifies = [&](ItemTemplate const* proto)
     {
@@ -1963,7 +1962,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         // The type has to be the role's business: the Zygor key of the item must
         // be one this role spec's ruleset lists (and not expired), or one every
         // spec wears (neck, ring, trinket, cloak); a weapon or off hand carries
-        // the spec's main stat (item 1123).
+        // the spec's main stat.
         if (!IsRoleLegal(proto, specId, level))
             continue;
 
@@ -1987,7 +1986,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (needsShield && slot == EQUIPMENT_SLOT_MAINHAND && proto->GetInventoryType() == INVTYPE_2HWEAPON)
             continue;
 
-        // A conjured weapon or off hand carries the spec's main stat (item 1123).
+        // A conjured weapon or off hand carries the spec's main stat.
         if (IsHandPiece(proto) && !CarriesSpecMainStat(proto, specId))
             continue;
 
@@ -1998,7 +1997,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             continue;
 
         // A bot provisioned for its own spec and for the specific weapon slots it
-        // cannot fill (roadmap item 135) conjures nothing else: the rest of its
+        // cannot fill conjures nothing else: the rest of its
         // set is loot's business. The question is asked of the *equip* mapping
         // (`GetCandidateSlots`), not of the pick's own bucket, because the two
         // disagree by design for a modern ranged weapon (the bucket is the old
@@ -2144,7 +2143,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             continue;
         }
 
-        // Item 1123: only a piece the role could wear is protected. A worn weapon of
+        // Only a piece the role could wear is protected. A worn weapon of
         // another main stat (or a type the spec does not list) is not "real loot" for
         // this role, whatever its quality: the swap scores it 0 and takes the pick.
         ItemTemplate const* wornProto = worn->GetTemplate();
@@ -2262,7 +2261,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         }
 
         // Still in a bag after its swap: it was never looted, so leaving it there
-        // would be silt (item 43).
+        // would be silt.
         if (item->GetBagSlot() == INVENTORY_SLOT_BAG_0 && item->GetSlot() < EQUIPMENT_SLOT_END)
             continue; // worn
 
@@ -2307,7 +2306,7 @@ std::string BotGearMgr::DescribeItem(Item* item, Player* bot) const
     if (!verdict.Usable)
     {
         // The verdict alone is not the sell decision any more: the role-aware
-        // keep rule (roadmap item 95) is why a shield in a Fury warrior's bags
+        // keep rule is why a shield in a Fury warrior's bags
         // survives the sweep. Say so where the operator looks.
         BotRoleGearKeep const roleKeep = KeepForRole(item, bot);
         std::string const roleNote = roleKeep.Role

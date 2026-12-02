@@ -814,7 +814,7 @@ static Player* StagecoachBotRider(Unit* vehicle)
     return nullptr;
 }
 
-// Item 942 gate: the rider is sampled once per second for 45 s after the set-down - who moves it (the exit spline, a
+// The rider is sampled once per second for 45 s after the set-down - who moves it (the exit spline, a
 // leftover transport, the bot's own walk). It runs on the rider's own event queue, so it outlives the harness.
 class StagecoachRiderWatch : public BasicEvent
 {
@@ -983,7 +983,7 @@ struct npc_stagecoach_harness : public ScriptedAI
         damage = 0;
     }
 
-    // Item 942 player-rider lines: what ends a ride before node 30 (a death, a despawn, a passenger leaving a seat).
+    // What ends a ride before node 30 (a death, a despawn, a passenger leaving a seat).
     void JustDied(Unit* killer) override
     {
         if (Player* rider = StagecoachBotRider(me))
@@ -1035,7 +1035,7 @@ struct npc_stagecoach_carriage_exodus : public NullCreatureAI
     }
 
 
-    // Item 942 player-rider lines: what ends a ride before node 30 (a death, a despawn, a passenger leaving a seat).
+    // What ends a ride before node 30 (a death, a despawn, a passenger leaving a seat).
     void JustDied(Unit* killer) override
     {
         if (Player* rider = StagecoachBotRider(me))

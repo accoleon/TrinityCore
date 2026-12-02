@@ -627,7 +627,7 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
     if (IsImmuneToEnvironmentalDamage())
         return 0;
 
-    // Item 832: EnviromentalDamage is the only source of the drowning/fatigue/lava/fire/fall damage a bot takes
+    // EnviromentalDamage is the only source of the drowning/fatigue/lava/fire/fall damage a bot takes
     // with no attacker: a `Combat.death.environmental` row per tick, and the stamp a death's cause reads.
     if (GetSession() && GetSession()->IsBotSession())
         BotAI::NoteEnvironmental(this, uint32(type), damage);
@@ -667,7 +667,7 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
 
     packet.LogData.Initialize(this);
     SendCombatLogMessage(&packet);
-    BotAI::NoteEnvironmentalTaken(this, damage, absorb, resist, final_damage);   // item 1142
+    BotAI::NoteEnvironmentalTaken(this, damage, absorb, resist, final_damage);
 
     if (!IsAlive())
     {
@@ -901,12 +901,12 @@ void Player::Update(uint32 p_time)
     if (!IsInWorld())
         return;
 
-    // Ported from RoleplayCore (item 320): the PlayerScript update hook.
+    // Ported from RoleplayCore: the PlayerScript update hook.
     sScriptMgr->OnPlayerUpdate(this, p_time);
     if (!IsInWorld())
         return;
 
-    // Item 519: complete the scenes a bot session played last tick (it has no client to do it).
+    // Complete the scenes a bot session played last tick (it has no client to do it).
     GetSceneMgr().Update();
     if (!IsInWorld())
         return;
@@ -1213,7 +1213,7 @@ bool Player::TeleportTo(WorldLocation const& loc, TeleportToOptions options, Opt
 
 bool Player::TeleportTo(TeleportLocation const& teleportLocation, TeleportToOptions options /*= TELE_TO_NONE*/, uint32 teleportSpellId)
 {
-    // Item 443: a bot's map change is logged with its cause, so a bot that turns up on another map
+    // A bot's map change is logged with its cause, so a bot that turns up on another map
     // (the archaeology run's unexplained return to map 0) names what moved it. Bot sessions only, and
     // only when the map changes - a near teleport is not logged.
     if (GetSession() && GetSession()->IsBotSession() && teleportLocation.Location.GetMapId() != GetMapId())
@@ -1657,7 +1657,7 @@ void Player::Regenerate(Powers power)
     int32 curValue = GetPower(power);
     float addvalue = GetPowerRegen(power) * 0.001f * m_regenTimer;
 
-    // item 448 (stefalwow): Vigor regen scales with forward velocity during advanced flying
+    // Vigor regen scales with forward velocity during advanced flying
     if (power == POWER_ALTERNATE_MOUNT && sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE)
         && m_movementInfo.HasMovementFlag(MOVEMENTFLAG_ADV_FLYING) && m_movementInfo.advFlying)
     {
@@ -1752,7 +1752,7 @@ void Player::Regenerate(Powers power)
             const_cast<UF::UnitData&>(*m_unitData).ClearChanged(&UF::UnitData::Power, powerIndex);
         });
 
-        // Item 1144: this write skips SetPower and its power-change aura triggers; the out-of-combat Arcane Charges
+        // This write skips SetPower and its power-change aura triggers; the out-of-combat Arcane Charges
         // decay (PowerType 16 RegenPeace) lowers the power here.
         if (oldValue != curValue)
             sScriptMgr->OnPlayerPowerChange(this, power, oldValue, curValue);
@@ -4814,14 +4814,14 @@ void Player::RepopAtGraveyard()
     WorldSafeLocsEntry const* closestGrave = nullptr;
     if (Battlefield* bf = sBattlefieldMgr->GetBattlefieldToZoneId(GetMap(), GetZoneId()))
         closestGrave = bf->GetClosestGraveyard(this);
-    // Roadmap item 218: a player who dies on a dungeon map comes back at the
+    // A player who dies on a dungeon map comes back at the
     // dungeon's *entrance* - the point the party came in through - not at the map's
     // graveyard. Server-wide and not a bot policy: a human's release and a bot's
     // recovery (`BotAI::HandleDungeonDeath`, a bot having no client to release with)
     // are the same rule and the same resolve (`Player::GetDungeonEntrance`). A map
     // whose entrance cannot be resolved keeps the graveyard it always had.
     //
-    // Roadmap item 979: only for a player the instance still accepts (`m_InstanceValid`). The
+    // Only for a player the instance still accepts (`m_InstanceValid`). The
     // homebind timer (`UpdateHomebindTime`) calls this every update once it has run out, to put a
     // player the instance does not accept *out* of it; the entrance is on the same map, so the
     // player stayed in the instance, the timer stayed expired and the next update teleported it to
@@ -19908,7 +19908,7 @@ void Player::UpdateFlightStyleAura()
     if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) || !IsInWorld())
         return;
 
-    // item 448 slice D: the flight-style choice is saved (404464 Skyriding / 404468 Steady Flight are no
+    // The flight-style choice is saved (404464 Skyriding / 404468 Steady Flight are no
     // longer CANNOT_BE_SAVED). A player who can switch styles (436854 Switch Flight Style) and holds no
     // 404464 chose Steady Flight: keep 404468 in a skyriding area too. The area-forced Steady Flight
     // sits beside a kept 404464, so it is still dropped on entering a skyriding area.
@@ -26371,9 +26371,9 @@ void Player::SendInitialPacketsAfterAddToMap()
             ClearQuestSharingInfo();
     }
 
-    // item 448 (stefalwow): skyriding - a player logging in with Dynamic Flight gets at least 3 vigor
+    // Skyriding - a player logging in with Dynamic Flight gets at least 3 vigor
     // and the Dragonrider Energy driver aura back.
-    // item 448 slice D: only on the actual login (HandlePlayerLogin keeps PlayerLoading() set until
+    // Only on the actual login (HandlePlayerLogin keeps PlayerLoading() set until
     // after this call); a teleport/portal also re-runs SendInitialPacketsAfterAddToMap and must not
     // refill vigor or refresh an existing 372771
     if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && GetSession()->PlayerLoading() && !GetSession()->IsBotSession()
@@ -26406,7 +26406,7 @@ void Player::SendInitialPacketsAfterAddToMap()
     }
 }
 
-// item 448 (ported from stefalwow): skyriding core
+// Skyriding core
 void Player::AddMoveImpulse(Position direction)
 {
     if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
@@ -26423,11 +26423,11 @@ void Player::UpdateDynamicFlight(bool apply)
 {
     if (apply)
     {
-        // item 448 slice C: humans only - a bot session never skyrides (user 2026-10-12)
+        // Humans only - a bot session never skyrides
         if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) || GetSession()->IsBotSession())
             return;
 
-        // item 448 slice D: Steady Flight (404468 - the saved Switch Flight Style choice, or phase 1's
+        // Steady Flight (404468 - the saved Switch Flight Style choice, or phase 1's
         // area-forced one) never gets Dynamic Flight; HandleAuraMounted's dragon-mount branch
         // (MiscValue 32158 / MiscValueB 229) called this without that check, so a Steady rider skyrode
         if (HasAura(404468))
@@ -33899,8 +33899,8 @@ namespace
 
             // The core's own abandon path takes the quest's provided source item back with the row
             // (`WorldSession::HandleQuestLogRemoveQuest` calls `TakeQuestSourceItem`); a bare
-            // `RemoveActiveQuest` does not, so the item used to stay in the bags with no quest left to
-            // turn it in - a live client test found exactly that with the Dragonflight pair, the only
+            // `RemoveActiveQuest` does not, so the item would stay in the bags with no quest left to
+            // turn it in - the case of the Dragonflight pair, the only
             // intro quests that provide one (StartItem 205456/205458 "Lost Dragonscale",
             // `ProvidedItemCount` 1, on-use 410137/410148, the teleport back to the capital). The
             // helper is quest-scoped and leaves a quest-starter item alone, so no other bag item is

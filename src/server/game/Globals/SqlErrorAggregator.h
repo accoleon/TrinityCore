@@ -18,7 +18,7 @@
 #ifndef TRINITY_SQLERRORAGGREGATOR_H
 #define TRINITY_SQLERRORAGGREGATOR_H
 
-// Item 317: a loader that reports one `sql.sql` ERROR per bad row floods DBErrors.log on boot.
+// A loader that reports one `sql.sql` ERROR per bad row floods DBErrors.log on boot.
 // TC_LOG_ERROR_AGG keeps the exact per-row text (now at debug, so the stock ERROR-only sql.sql
 // logger drops it) and folds it into one accumulator per family; Flush() emits the single ERROR
 // summary carrying the occurrence count, the distinct findings and a few samples.

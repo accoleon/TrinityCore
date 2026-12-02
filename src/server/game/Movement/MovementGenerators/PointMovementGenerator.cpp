@@ -86,10 +86,10 @@ bool PointMovementGenerator::Initialize(Unit* owner)
                     path.ShortenPathUntilDist(dest, *_closeEnoughDistance);
 
                 init.MovebyPath(path.GetPath());
-                init.KeepDoorCutRow(path);  // item 1200: the launch below runs after this path is gone
+                init.KeepDoorCutRow(path);  // the launch below runs after this path is gone
                 return;
             }
-            // Item 1160: a closed door stands right ahead (PathGenerator::CutAtClosedDoor left nothing): the straight line
+            // A closed door stands right ahead (PathGenerator::CutAtClosedDoor left nothing): the straight line
             // below would walk through it. The cut path stays where the unit stands.
             if (result && path.GetDoorCut().Cut)
             {

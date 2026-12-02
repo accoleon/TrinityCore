@@ -427,7 +427,7 @@ enum ReputationSource
 #define ACTION_BUTTON_TYPE(X)   ((uint64(X) & 0xFF00000000000000) >> 56)
 #define MAX_ACTION_BUTTON_ACTION_VALUE UI64LIT(0xFFFFFFFFFFFFFF)
 
-// item 448 (ported from stefalwow): skyriding (dragonriding) spells the core references
+// Skyriding (dragonriding) spells the core references
 enum DragonRidingSpells
 {
     SPELL_DYNAMIC_FLIGHT        = 406095,
@@ -1921,7 +1921,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
         bool LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& holder);
         bool IsLoading() const override;
-        // Item 475: true from LoadFromDB start until _LoadTraits has run (spells cast in between must not create trait configs)
+        // True from LoadFromDB start until _LoadTraits has run (spells cast in between must not create trait configs)
         bool AreTraitsLoadPending() const { return m_traitsLoadPending; }
 
         static uint32 GetZoneIdFromDB(ObjectGuid guid);
@@ -2134,7 +2134,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void RenameTraitConfig(int32 editedConfigId, std::string&& newName);
         void DeleteTraitConfig(int32 deletedConfigId);
 
-        // item 448 (ported from stefalwow): skyriding core
+        // Skyriding core
         void AddMoveImpulse(Position direction);
         void UpdateDynamicFlight(bool apply = false);
         int32 GetMaxVigor() const { return GetMaxPower(POWER_ALTERNATE_MOUNT); }
@@ -2596,7 +2596,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         bool CanUseArchaeologyFind(GameObject const* find) const;
         void OnArchaeologyFindLooted(GameObject* find);
 
-        // Item 363 (bot archaeology goal): read access to the dig state the Survey handler keeps.
+        // Read access to the dig state the Survey handler keeps.
         // The active sites on a map as (site id, finds revealed so far), the hidden-find point of
         // one of them (generated and retained like the Survey handler does), and the revealed,
         // unlooted find GameObject (nullptr when none is spawned).
@@ -2885,7 +2885,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void SetHomebind(WorldLocation const& loc, uint32 areaId);
         void SendBindPointUpdate() const;
 
-        // Delve UpdateField (DelveData on ActivePlayerData), item 427
+        // Delve UpdateField (DelveData on ActivePlayerData)
         void SetDelveData(int32 mapId, int32 spellId, uint64 lootHistoryInstanceId = 0, int32 field10 = 0);
         void ClearDelveData();
         void SendPlayerBound(ObjectGuid const& binderGuid, uint32 areaId) const;
@@ -2983,7 +2983,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         bool CheckInstanceValidity(bool /*isLogin*/);
         WorldSafeLocsEntry const* GetInstanceEntrance(uint32 targetMapId);
 
-        /// Roadmap item 218: the *dungeon entrance* of the map this player stands on,
+        /// The *dungeon entrance* of the map this player stands on,
         /// or nullptr when it cannot be resolved. The point a party comes in through,
         /// not the map's graveyard: first the areatrigger that teleports into the map
         /// (`areatrigger_teleport`'s port location, which `LFGMgr::TeleportPlayer`
@@ -3694,7 +3694,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void CancelPendingCastRequest();
         bool CanRequestSpellCast(SpellInfo const* spell, Unit const* castingUnit) const;
 
-        // Item 361: the client cast request the spell currently being prepared is resolving, or null
+        // The client cast request the spell currently being prepared is resolving, or null
         // when the cast did not come from the client (a bot, or `.cast`). The archaeology solve
         // script reads it to see the crafting payload a real client sends instead of a SpellWeight
         // list.

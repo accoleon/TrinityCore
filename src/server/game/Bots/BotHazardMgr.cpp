@@ -469,7 +469,7 @@ std::vector<uint32> BotHazard::GetCreatureChargeEntries()
 
 namespace
 {
-    // Item 1266: a charge target's own floor (a spot this close to it is walkable even past the arena's disc).
+    // A charge target's own floor (a spot this close to it is walkable even past the arena's disc).
     constexpr float CHARGE_TARGET_FLOOR_YD = 12.0f;
 }
 

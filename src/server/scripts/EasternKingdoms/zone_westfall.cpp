@@ -1102,7 +1102,7 @@ private:
 };
 
 // 42693 - Vision of the Past (quest 26320 "A Vision of the Past")
-// Item 58147 casts 79586 at the spell focus 204039 in the Deadmines entrance: it summons this vehicle and seats the
+// 7 casts 79586 at the spell focus 204039 in the Deadmines entrance: it summons this vehicle and seats the
 // caster with 79587 (control vehicle, screen effect 765, phase 231). The vehicle carries the passenger to Ironclad
 // Cove five years ago: five Alliance adventurers kill Edwin VanCleef, the party leaves, young Vanessa VanCleef finds
 // his body; the passenger is credited with 79620 (SPELL_EFFECT_QUEST_COMPLETE 26320) and set down at the entrance.

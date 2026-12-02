@@ -1,6 +1,6 @@
 /*
  * Telogrus Rift (Void Elf allied race unlock scenario) - map 1622, scenario 1410, LFGDungeons 1616.
- * Item 529. Steps (ScenarioStep OrderIndex): 0 Speak with Umbric, 1 Walk with Umbric and Alleria,
+ * Steps (ScenarioStep OrderIndex): 0 Speak with Umbric, 1 Walk with Umbric and Alleria,
  * 2 Use the void portal, 3..9 not built yet (see docs/evidence/telogrus529/NOTES.md).
  * Positions: Zygor 'Void Elf Scenario' (UiMap 972) converted with tools/guide-compiler uimap_world; Z comes from the terrain grid.
  */
@@ -63,15 +63,15 @@ enum Data
     CONVO_FORGE2        = 905299,   // 15168: 142667 D, 142668 D, 141063 A, 142670 D
     CONVO_BOSS_START    = 905300,   // 15172: 142691 D, 142692 A
     CONVO_BOSS_LOW      = 905301,   // 15174: 142696 D, 142697 A
-    CONVO_LANDING1      = 905310,   // 15160: 142674 D, 142686 A (portal 1 landing, item 564)
-    CONVO_LANDING3      = 905311,   // 15165: 142689 A 'There! Durzaan is using those forges' (portal 3 landing, item 564)
+    CONVO_LANDING1      = 905310,   // 15160: 142674 D, 142686 A (portal 1 landing)
+    CONVO_LANDING3      = 905311,   // 15165: 142689 A 'There! Durzaan is using those forges' (portal 3 landing)
     CONVO_ENDING        = 905303,   // 15177 chain: Umbric/Alleria pledge 141066 .. 143614
 
     DATA_STEP           = 0,
     DATA_HOSTILE_DIED   = 200,      // data = creature entry
     DATA_HOSTILE_ENGAGED = 210,     // data = creature entry
     DATA_MEETING_DONE   = 100,
-    DATA_DURZAAN_DONE   = 101,      // CONVO_DURZAAN (stage 3) ended: portal 1 may be used (item 564)
+    DATA_DURZAAN_DONE   = 101,      // CONVO_DURZAAN (stage 3) ended: portal 1 may be used
 
     // Scenario steps (OrderIndex)
     STEP_SPEAK          = 0,
@@ -115,28 +115,28 @@ enum Data
     EVENT_RESUME,
 };
 
-static constexpr float ENTRY_Z = 58.2f;   // item 564: measured with .gps at the entry
-static constexpr float STORMWIND_EXIT_Z = 73.97f;   // item 564: measured with .gps
+static constexpr float ENTRY_Z = 58.2f;   // measured with .gps at the entry
+static constexpr float STORMWIND_EXIT_Z = 73.97f;   // measured with .gps
 struct Pt { float x, y; };
 // Zygor path points of 'Walk with Umbric and Alleria' (p1..p3; p3 is the cube / goal).
 static constexpr Pt WalkPath[] = { { 1373.012f, 2850.792f }, { 1349.872f, 2843.672f }, { 1331.627f, 2856.577f } };
 static constexpr uint32 WALK_COUNT = 3;
-static constexpr float AlleriaOffset = 2.5f;      // item 553 fix 5: side by side, Alleria to Umbric's left
+static constexpr float AlleriaOffset = 2.5f;      // side by side, Alleria to Umbric's left
 static constexpr Pt CubePos = { 1328.0f, 2860.0f };
 static constexpr Pt Portal1Pos = { 1387.252f, 2864.587f };      // Zygor 48.97,72.91 (already open at stage 3)
-static constexpr Pt Portal1Dest = { 1530.520f, 2981.640f };     // item 553 fix 13 (z 16.4996, o 0.778456 in Teleport)
+static constexpr Pt Portal1Dest = { 1530.520f, 2981.640f };     // (z 16.4996, o 0.778456 in Teleport)
 static constexpr float Portal1DestZ = 16.4996f, Portal1DestO = 0.778456f;
 static constexpr Pt Portal2Pos = { 1738.060f, 3123.800f };      // 37.32,49.26
-static constexpr Pt Portal2Dest = { 1824.4f, 3291.3f };         // item 564 (video 2): retail landing 29.79,43.44
+static constexpr Pt Portal2Dest = { 1824.4f, 3291.3f };         // retail landing 29.79,43.44
 static constexpr Pt Portal3Pos = { 1900.633f, 3311.367f };      // 28.89,38.30
-static constexpr Pt Portal3Dest = { 2044.5f, 3337.6f };         // item 564 (video 2): retail landing 27.71,28.60
+static constexpr Pt Portal3Dest = { 2044.5f, 3337.6f };         // retail landing 27.71,28.60
 static constexpr Pt Forges[] = { { 2056.235f, 3308.920f }, { 2146.867f, 3320.267f }, { 2105.927f, 3370.997f } };
 static constexpr Pt DurzaanPos = { 2111.415f, 3333.395f };
 static constexpr Pt ExitPos = { 2105.333f, 3332.282f };
 static constexpr Pt RepelWave[] = { { 1596.0f, 3046.0f }, { 1610.0f, 3056.0f }, { 1624.0f, 3064.0f }, { 1636.0f, 3052.0f }, { 1650.0f, 3072.0f }, { 1662.0f, 3082.0f } };
 static constexpr Pt Hostiles[] = { { 1360.0f, 2842.0f }, { 1366.0f, 2848.0f }, { 1356.0f, 2850.0f } };
-static constexpr Position StormwindExit = { -8178.5f, 791.3f, STORMWIND_EXIT_Z, 0.7826f };   // item 564 (video 2): retail landing, facing Aysa 126332 (-8151.03, 818.554)
-static constexpr Pt EntryPos = { 1385.3f, 2859.2f };   // item 564 (video 2): retail arrival; sql lfg_dungeon_template 1616 + graveyard 90555 carry the same
+static constexpr Position StormwindExit = { -8178.5f, 791.3f, STORMWIND_EXIT_Z, 0.7826f };   // retail landing, facing Aysa 126332 (-8151.03, 818.554)
+static constexpr Pt EntryPos = { 1385.3f, 2859.2f };   // retail arrival; sql lfg_dungeon_template 1616 + graveyard 90555 carry the same
 
 class instance_telogrus_rift : public InstanceMapScript
 {
@@ -164,12 +164,12 @@ public:
             {
                 if (Creature* umbric = SummonNpc(NPC_UMBRIC, 1372.864f, 2889.952f, 1.5708f))
                     _umbric = umbric->GetGUID();
-                // item 553 fix 2: Alleria arrives beside the player (2 yd to his left) and walks to Umbric's east side
+                // Fix 2: Alleria arrives beside the player (2 yd to his left) and walks to Umbric's east side
                 float const side = player->GetOrientation() + float(M_PI) / 2.0f;
                 if (Creature* alleria = SummonNpc(NPC_ALLERIA, player->GetPositionX() + 2.0f * std::cos(side), player->GetPositionY() + 2.0f * std::sin(side), player->GetOrientation()))
                     _alleria = alleria->GetGUID();
                 _events.ScheduleEvent(EVENT_ALLERIA_TO_UMBRIC, 3s);
-                _events.ScheduleEvent(EVENT_APPROACH_TALK, 8s);   // item 564: 143640 plays on arrival (video 2: 8 s after entry)
+                _events.ScheduleEvent(EVENT_APPROACH_TALK, 8s);   // 143640 plays on arrival (8 s after entry)
                 _events.ScheduleEvent(EVENT_ASSIST_TICK, 5s);
             }
             else
@@ -179,7 +179,7 @@ public:
                 ScenarioStepEntry const* st = sc ? sc->GetStep() : nullptr;
                 TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: RE-ENTRY same script state (instance {}), umbric {} alleria {} scenario step {} script stage {}",
                     instance->GetInstanceId(), u ? "present" : "GONE", instance->GetCreature(_alleria) ? "present" : "GONE", st ? int32(st->OrderIndex) : -1, _stage);
-                // item 555 bug 8: the player always lands at the entry point; Umbric/Alleria and the step's NPCs stay where the scenario left them
+                // Bug 8: the player always lands at the entry point; Umbric/Alleria and the step's NPCs stay where the scenario left them
                 if (_stage >= STEP_REPEL || _finished || (!u && _stage >= STEP_PORTAL_1))
                 {
                     _rebuild = !u;
@@ -220,7 +220,7 @@ public:
         InstanceScenario* GetScenario() const { return instance->ToInstanceMap()->GetInstanceScenario(); }
 
         // Criteria-driven step: the real server path (CriteriaHandler -> Scenario::CompletedCriteriaTree) should already have advanced the step after Feed();
-        // if it did not, that is logged as an error (the run-4/5 force-complete fallback was removed in run 7).
+        // if it did not, that is logged as an error.
         bool CompleteFed(uint32 stepIndex)
         {
             InstanceScenario* scenario = GetScenario();
@@ -232,7 +232,7 @@ public:
                 TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: step {} COMPLETED BY CRITERIA (current step now {})", stepIndex, step ? int32(step->OrderIndex) : -1);
                 return true;
             }
-            // no force-complete: CriteriaHandler::IsCompletedCriteria now handles the game-event criteria (item 529 run 7), so a miss is a data/feed bug worth seeing
+            // no force-complete: CriteriaHandler::IsCompletedCriteria handles the game-event criteria, so a miss is a data/feed bug worth seeing
             TC_LOG_ERROR("scripts.telogrus", "instance_telogrus_rift: step {} NOT completed by criteria (feed incomplete?)", stepIndex);
             return false;
         }
@@ -293,7 +293,7 @@ public:
                 HostileDied(data);
         }
 
-        // item 553 fix 3: Puzzle Box creature with a Void Mage on each side; the mages beam into it once Umbric points at it.
+        // Fix 3: Puzzle Box creature with a Void Mage on each side; the mages beam into it once Umbric points at it.
         void SpawnCube()
         {
             if (Creature* box = SummonNpc(NPC_PUZZLE_BOX, CubePos.x, CubePos.y, 0.0f))
@@ -383,7 +383,7 @@ public:
             }
         }
 
-        // item 553 fix 11: the portal is the creature 127018 'Void Rift' (spellclick -> 'Teleport' cast -> UseObject)
+        // The portal is the creature 127018 'Void Rift' (spellclick -> 'Teleport' cast -> UseObject)
         void SpawnPortal(Pt p)
         {
             SummonNpc(NPC_VOID_RIFT, p.x, p.y, 0.0f);
@@ -511,7 +511,7 @@ public:
             {
                 _legStarted = true;
                 Pt const t = WalkPath[_walkIndex];
-                // item 553 fix 5: Alleria walks parallel, AlleriaOffset to Umbric's left (heading = start -> goal), at his speed
+                // Fix 5: Alleria walks parallel, AlleriaOffset to Umbric's left (heading = start -> goal), at his speed
                 float const ang = std::atan2(t.y - umbric->GetPositionY(), t.x - umbric->GetPositionX());
                 MoveNpc(_umbric, t, _walkIndex);
                 Pt const at = { t.x - std::sin(ang) * AlleriaOffset, t.y + std::cos(ang) * AlleriaOffset };
@@ -545,7 +545,7 @@ public:
 
             // Stage 3 (3490 'Revelations'): the portal is already open, 3 Netherguard hostiles between the player and it.
             SpawnPortal(Portal1Pos);
-            // item 553 fix 10: no Durzaan creature here - his lines play as a talking head (conversation_actors idx 2); 126470 spawns in StartBoss
+            // Fix 10: no Durzaan creature here - his lines play as a talking head (conversation_actors idx 2); 126470 spawns in StartBoss
             for (uint32 i = 0; i < 3; ++i)
                 SummonHostile(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.3f);
             _durzaanTalkDone = false;
@@ -563,7 +563,7 @@ public:
                 player->TeleportTo(0, StormwindExit.GetPositionX(), StormwindExit.GetPositionY(), StormwindExit.GetPositionZ(), StormwindExit.GetOrientation());
                 return;
             }
-            // item 555 bug 14: GM mode drops every scenario criterion (CriteriaHandler), so refuse before anything is consumed
+            // Bug 14: GM mode drops every scenario criterion (CriteriaHandler), so refuse before anything is consumed
             if (player->IsGameMaster())
             {
                 ChatHandler(player->GetSession()).SendSysMessage("Step not complete - is GM mode on? (.gm off and try again)");
@@ -591,7 +591,7 @@ public:
             uint32 const stage = _stage;
             if (stage != STEP_PORTAL_1 && stage != STEP_PORTAL_2 && stage != STEP_PORTAL_3)
                 return;
-            // item 564: retail uses portal 1 only after the stage 3 conversation ended; refuse before any criterion is consumed
+            // Retail uses portal 1 only after the stage 3 conversation ended; refuse before any criterion is consumed
             if (stage == STEP_PORTAL_1 && !_durzaanTalkDone)
             {
                 ChatHandler(player->GetSession()).SendSysMessage("The portal is not ready - wait for the conversation to finish.");
@@ -621,7 +621,7 @@ public:
                 _kills = 0;
                 _alive = 0;
                 Teleport(player, Portal2Dest);
-                LandingLine(CONVO_STAGE6, 1s);   // 'This void storm is a conduit...' (item 564: after the landing)
+                LandingLine(CONVO_STAGE6, 1s);   // 'This void storm is a conduit...' (after the landing)
                 _events.ScheduleEvent(EVENT_RIFT_WAVE, 2s);
             }
             else
@@ -635,7 +635,7 @@ public:
             }
         }
 
-        // item 555 bug 8: re-entry after the summons are gone (instance kept, creatures despawned): rebuild the CURRENT step instead of an empty rift.
+        // Bug 8: re-entry after the summons are gone (instance kept, creatures despawned): rebuild the CURRENT step instead of an empty rift.
         void ResumeStep()
         {
             InstanceScenario* scenario = GetScenario();
@@ -886,12 +886,12 @@ struct go_telogrus_void_rift : public GameObjectAI
 {
     go_telogrus_void_rift(GameObject* go) : GameObjectAI(go) { }
 
-    // item 553 fix 11: the portals are creatures 127018 now (spellclick -> spell_telogrus_teleport); GO 415210 is no longer spawned.
+    // Fix 11: the portals are creatures 127018 now (spellclick -> spell_telogrus_teleport); GO 415210 is no longer spawned.
     bool OnGossipHello(Player* /*player*/) override { return false; }
 };
 
-// item 553 fix 12: 'Teleport' (1325707, 1.5 s cast bar, hotfix spell): when the cast finishes, the nearest Void Rift creature is 'used'.
-// item 553 fix 11/12: the Void Rift creature. Its spellclick spell is an instant dummy (259544); the 1.5 s 'Teleport' is then cast on the clicker from here,
+// Fix 12: 'Teleport' (1325707, 1.5 s cast bar, hotfix spell): when the cast finishes, the nearest Void Rift creature is 'used'.
+// Fix 11/12: the Void Rift creature. Its spellclick spell is an instant dummy (259544); the 1.5 s 'Teleport' is then cast on the clicker from here,
 // because the client draws no cast bar for the spell that the spellclick itself casts (measured: .cast self 1325707 shows the bar, a clicked 1325707 does not).
 struct npc_telogrus_void_rift : public ScriptedAI
 {

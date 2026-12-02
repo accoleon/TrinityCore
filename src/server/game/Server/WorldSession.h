@@ -1655,7 +1655,7 @@ class TC_GAME_API WorldSession
         void HandleCancelGrowthAuraOpcode(WorldPackets::Spells::CancelGrowthAura& cancelGrowthAura);
         void HandleCancelMountAuraOpcode(WorldPackets::Spells::CancelMountAura& cancelMountAura);
         void HandleCancelModSpeedNoControlAuras(WorldPackets::Spells::CancelModSpeedNoControlAuras& cancelModSpeedNoControlAuras);
-        // Delves (item 427)
+        // Delves
         void HandleDelveTeleportOut(WorldPackets::Delve::DelveTeleportOut& delveTeleportOut);
         void HandleRequestPartyEligibilityForDelveTiers(WorldPackets::Delve::RequestPartyEligibilityForDelveTiers& request);
 

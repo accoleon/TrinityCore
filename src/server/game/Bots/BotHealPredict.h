@@ -49,7 +49,7 @@ public:
     static constexpr uint32 BUCKET_MS = 500;
     static constexpr uint32 BUCKETS = 10;
     static constexpr uint32 WINDOW_MS = BUCKET_MS * BUCKETS;
-    /// Item 995: the period of the creature-window prune.
+    /// The period of the creature-window prune.
     static constexpr uint32 PRUNE_MS = 10000;
 
     static BotHealPredict* instance();
@@ -66,13 +66,13 @@ public:
 
     /// Damage \a victim really took (the applied amount). A player's window feeds the projection;
     /// a creature's (hit by a player or a player's pet) is the drain rate a SMART_EVENT_HEALTH_PCT
-    /// prediction reads (item 995).
+    /// prediction reads.
     void OnDamage(Unit const* victim, uint64 damage);
     /// Healing \a target really received (the effective gain, overheal excluded).
     void OnHeal(Unit const* target, uint64 heal);
     /// Drop \a guid's window (logout: the HealPredict entry of BotMgr::LogoutBot's teardown list).
     void Forget(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid (`_entries`); \a kept receives the
+    /// How many teardown-tagged members still hold \a guid (`_entries`); \a kept receives the
     /// kept-tagged ones (none). Under `_lock`.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
@@ -85,7 +85,7 @@ public:
         uint64 Heal = 0;
         uint32 Hits = 0;
         uint32 CoveredMs = 0;
-        /// Item 997: the window starts at its first event (it is younger than 5 s), and that
+        /// The window starts at its first event (it is younger than 5 s), and that
         /// event's own amounts. A rate over the covered time excludes them: the first hit opens
         /// the window, so one hit a moment ago is no rate at all.
         bool FromFirstEvent = false;
@@ -94,10 +94,10 @@ public:
     };
     Window Read(ObjectGuid guid) const;
 
-    // --- Item 995: predicted enemy casts -------------------------------------------------------
+    // --- predicted enemy casts -------------------------------------------------------
 
     /// `Bot.Heal.IncomingPredict`: the projection's predicted-cast term (SmartAI timers), the
-    /// learned damage store and the `target_incoming_pct` gate. 0 = item 766's projection.
+    /// learned damage store and the `target_incoming_pct` gate. 0 = the base projection.
     bool IsIncomingEnabled() const { return IsEnabled() && _incoming; }
     /// The lead time (ms) of one heal action type (`Bot.Heal.LeadMs.Absorb|External|Heal`).
     enum class Lead : uint8 { Absorb = 0, External = 1, Heal = 2 };
@@ -109,7 +109,7 @@ public:
     void OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount);
     /// The learned average per hit and the hit count; false while the key was never seen.
     bool Learned(uint32 entry, uint32 spellId, uint8 difficulty, float& average, uint32& hits) const;
-    /// Item 1033: every damage an engaged creature does a player through `Unit::DealDamage` (direct,
+    /// Every damage an engaged creature does a player through `Unit::DealDamage` (direct,
     /// periodic tick, melee), credited to its cast instance: a periodic tick to the aura's spell, a
     /// triggered spell's hit to the cast that triggered it, a melee swing to spell id 0. A cast instance
     /// (caster, spell, victim) closes when it has been idle for longer than its period and then updates
@@ -118,7 +118,7 @@ public:
     void OnEnemyDamage(Unit const* attacker, Unit const* victim, SpellInfo const* spell, int32 damageType, uint64 amount);
     /// The learned per-cast average for one (entry, spell, difficulty): the total damage on one victim,
     /// the hits and the duration (ms) of one cast; false while no cast instance closed.
-    /// Item 1033: one creature melee swing's outcome on a player (`Unit::AttackerStateUpdate`): landed = hit,
+    /// One creature melee swing's outcome on a player (`Unit::AttackerStateUpdate`): landed = hit,
     /// crit, glancing, crushing, block; not landed = miss, dodge, parry, evade, immune. Counted per (creature
     /// entry, difficulty, victim role tank | other), in memory.
     void OnEnemySwing(Unit const* attacker, Unit const* victim, int32 hitOutcome);
@@ -138,7 +138,7 @@ public:
     void LoadLearned();
     /// Write every changed row (periodic from `BotMgr::Update`, and at shutdown with \a direct).
     void FlushLearned(bool direct);
-    /// Item 1028: `characters.bot_boss_event_cast`, the spells a BossAI/WorldBossAI script casts at one of its
+    /// `characters.bot_boss_event_cast`, the spells a BossAI/WorldBossAI script casts at one of its
     /// EventMap event ids. `TargetKind` is the table's enum in its order.
     enum class BossTarget : uint8 { Victim = 0, Random, Aoe, Self, SpellInfo, Other };
     /// One row: the spell, its cast call (\a Site, numbered in source order within the event; the alternative
@@ -180,7 +180,7 @@ private:
     mutable std::mutex _lock;
     std::unordered_map<ObjectGuid, Entry> _entries;   // bot-state: teardown BotHealPredict::Forget
 
-    // Item 995: the learned store. Written from the map threads (`DealDamage`), read by every
+    // The learned store. Written from the map threads (`DealDamage`), read by every
     // healer's rotation tick and flushed from the world thread: one shared_mutex, a write holds
     // it for a few arithmetic operations, a read for one map lookup.
     struct LearnedRow
@@ -188,7 +188,7 @@ private:
         double Average = 0.0;
         uint32 Hits = 0;
         bool Dirty = false;
-        // Item 1033: the per-cast averages (moving average over the last 20 casts).
+        // The per-cast averages (moving average over the last 20 casts).
         double CastDamage = 0.0;
         double CastHits = 0.0;
         double CastMs = 0.0;
@@ -229,7 +229,7 @@ private:
     std::map<std::tuple<uint32, uint8, bool>, std::pair<uint32, uint32>> _swings;   // landed, total; under _swingLock
     std::map<LearnedKey, LearnedRow> _learned;
 
-    // Item 1028: written at boot, read by the rotation ticks.
+    // Written at boot, read by the rotation ticks.
     mutable std::shared_mutex _bossLock;
     std::unordered_map<std::string, std::unordered_map<uint32, std::vector<BossCast>>> _bossEvents;
     std::unordered_map<std::string, std::unordered_map<uint32, BossTarget>> _bossSpells;  // script -> spell -> target

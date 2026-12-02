@@ -70,7 +70,7 @@ public:
     /// @return true if at least one thing (money or item) was looted.
     bool LootCreature(Player* bot, Creature* creature);
 
-    /// Item 812: area loot - what a client's loot click does with `Loot.EnableAELoot` on. Every
+    /// Area loot - what a client's loot click does with `Loot.EnableAELoot` on. Every
     /// corpse in \a corpses that passes the core's own checks (`AELootCreatureCheck`: dead, within
     /// 30 yd, `isAllowedToLoot`, loot not empty) is opened and emptied in this one call, at most 50,
     /// in the order given; with `Loot.EnableAELoot = 0` only the first valid one is. The autogear
@@ -79,7 +79,7 @@ public:
     /// @return true if at least one thing (money or item) was looted.
     bool LootCreatures(Player* bot, std::vector<Creature*> const& corpses, std::vector<Creature*>& opened);
 
-    /// Item 812: whether the corpse still holds an item one of the bot's quests needs (a quest
+    /// Whether the corpse still holds an item one of the bot's quests needs (a quest
     /// drop, or \a wantedItemId) that the bot may take.
     static bool HoldsNeededQuestItem(Player* bot, Creature* creature, uint32 wantedItemId);
 
@@ -99,7 +99,7 @@ public:
     /// @return true if at least one thing (money or item) was looted.
     bool LootGameObject(Player* bot, GameObject* go);
 
-    /// Item 1278: open \a go the way a client's click does and take its loot view. A locked object whose lock the
+    /// Open \a go the way a client's click does and take its loot view. A locked object whose lock the
     /// bot can open with a spell it knows (GameObject::GetSpellForLock: a key spell, or an OPEN_LOCK spell matching
     /// a skill lock) gets that spell cast at it (CMSG_CAST_SPELL; Spell::EffectOpenLock checks the lock and opens
     /// the loot); any other object is used (CMSG_GAMEOBJ_USE -> GameObject::Use). When the object's loot for the bot
@@ -128,7 +128,7 @@ public:
     /// \a why names the caller in the `Items.sell.sold` event (sweep / bag_pressure / replaced / quest_reward).
     uint32 SellSurplus(Player* bot, char const* why);
 
-    /// Item 1014: an item the bot can neither sell, use nor quest with (sell price 0, not equippable, no
+    /// An item the bot can neither sell, use nor quest with (sell price 0, not equippable, no
     /// use effect, no quest, not a consumable/reagent/token/container/key). \a item is the carried copy, or
     /// null for a loot template.
     static bool IsBagJunk(Player* bot, ItemTemplate const* proto, Item* item);
@@ -137,9 +137,9 @@ public:
     /// \a why: bag_pressure / critical. @return the number of items destroyed.
     static uint32 DiscardJunk(Player* bot, char const* why);
 
-    /// Item 834: forget the bot's `Items.bags.kept` record at logout.
+    /// Forget the bot's `Items.bags.kept` record at logout.
     static void StopBot(ObjectGuid guid);
-    /// Item 1209: 1 while the bot's `Items.bags.kept` record (`KeptWritten`, BotLootMgr.cpp) holds \a guid;
+    /// 1 while the bot's `Items.bags.kept` record (`KeptWritten`, BotLootMgr.cpp) holds \a guid;
     /// \a kept receives 0 (nothing is kept). Under `KeptLock`.
     static std::size_t CountBotState(ObjectGuid guid, std::size_t& kept);
 

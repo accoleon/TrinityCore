@@ -209,7 +209,7 @@ void BotPoolMgr::LoadRoster()
             BotRosterEntry entry;
             entry.Guid = ObjectGuid::Create<HighGuid::Player>(fields[0].GetUInt64());
 
-            // A roster row whose character was erased (`.character erase`, item 775's roster
+            // A roster row whose character was erased (`.character erase`, a roster
             // reset) is not a bot any more: no slot, no login, no draft. Its game account is
             // reused by the next bot created, so logging the dead row in collides with it.
             if (!sCharacterCache->HasCharacterCacheEntry(entry.Guid))
@@ -377,7 +377,7 @@ void BotPoolMgr::EnsureMinimumRoster()
         BotEvent("Pool", "roster", "coverage").By("framework").UInt("covered", coverage.Covered).UInt("total", coverage.Total).Emit();
     }
 
-    // Overflow (item 600): spread over every Alliance (race, gender). Each new bot takes the class
+    // Overflow: spread over every Alliance (race, gender). Each new bot takes the class
     // the roster holds fewest of, restricted to classes with a (race, gender) that still has free
     // names; within the class the races rotate and the gender alternates.
     bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
@@ -505,7 +505,7 @@ void BotPoolMgr::StartPool()
         if (index++ >= target)
             break;
 
-        // Item 775: a bot stopped on a guide step keeps its slot and stays offline until
+        // A bot stopped on a guide step keeps its slot and stays offline until
         // `.bots resume` - a restart does not log it back in.
         if (sBotQuestMgr->IsStepStopped(guid))
             continue;
@@ -546,7 +546,7 @@ void BotPoolMgr::Reconcile()
 
     for (auto const& [guid, entry] : _roster)
     {
-        // Item 599: a staged bot sits outside the cap and the desired set. It is logged
+        // A staged bot sits outside the cap and the desired set. It is logged
         // in (again) only while its row is enabled and no guide stop keeps it out.
         if (entry.Staged)
         {
@@ -564,7 +564,7 @@ void BotPoolMgr::Reconcile()
         // A held bot (`SetBotHeld`) is wanted even when the roster has it disabled:
         // `Max` bounds idle pool growth, and a bot the Dungeon Finder fill has
         // seated in a real player's wait -- or is still creating for one, or woke
-        // from the parked pool for one (`WakeMember`, roadmap item 220) -- is not
+        // from the parked pool for one (`WakeMember`) -- is not
         // idle. Its hold is what the fill drops when the wait releases the seat, so
         // the surplus (and the park) return by themselves.
         //
@@ -587,7 +587,7 @@ void BotPoolMgr::Reconcile()
             if (sBotMgr->IsBotLoggedIn(guid))
                 continue;
 
-            // Item 775: a bot stopped on a guide step (`bot_stopped`) stays offline until
+            // A bot stopped on a guide step (`bot_stopped`) stays offline until
             // `.bots resume`; it keeps its slot in the desired set, so the stop does not bring
             // another bot up in its place. A GM can still `.bots login` it by hand.
             if (sBotQuestMgr->IsStepStopped(guid))
@@ -929,7 +929,7 @@ std::vector<BotPoolIdleMember> BotPoolMgr::IdleMembers() const
     for (auto const& [guid, entry] : _roster)
     {
         if (sBotMgr->IsBotLoggedIn(guid) || sBotQuestMgr->IsStepStopped(guid))
-            continue;   // item 775: a stopped bot is not drafted either
+            continue;   // a stopped bot is not drafted either
 
         auto state = _logins.find(guid);
         if (state != _logins.end() && (state->second.Pending || state->second.RetryIn))

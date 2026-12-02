@@ -907,12 +907,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // duplicate: the same defect cannot change its kind (see
     // 2026_09_26_01_characters.sql).
     PrepareStatement(CHAR_SEL_BOT_PROBLEMS, "SELECT quest_id, reason, race, `class`, fixed FROM bot_problematic_quests", CONNECTION_SYNCH);
-    // The `proof` column is the row's closure proof (a triage pass's verdict text, roadmap item
-    // 122) and the writer never touches it: the INSERT leaves it at its default and the duplicate
+    // The `proof` column is the row's closure proof (a triage pass's verdict text) and the writer never touches it: the INSERT leaves it at its default and the duplicate
     // branch does not assign it. `detail` keeps tracking the live context of an *open* row, but a
-    // row that carries a proof is closed evidence, so its detail is left as it was - before this,
-    // every re-arm overwrote both, which is how item 121 found five rows whose item-113 proof had
-    // been destroyed by the next live sighting. `occurrences` and `last_seen` keep counting either
+    // row that carries a proof is closed evidence, so its detail is left as it was (a re-arm
+    // would overwrite both and destroy the proof). `occurrences` and `last_seen` keep counting either
     // way, so a closed row that comes back is still visible as a regression.
     PrepareStatement(CHAR_UPS_BOT_PROBLEM, "INSERT INTO bot_problematic_quests (quest_id, reason, race, `class`, detail, guide_key, step_index, occurrences, first_seen, last_seen, problem_type) VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW(), ?) ON DUPLICATE KEY UPDATE occurrences = occurrences + 1, last_seen = NOW(), guide_key = VALUES(guide_key), step_index = VALUES(step_index), detail = IF(COALESCE(proof, '') = '', VALUES(detail), detail)", CONNECTION_ASYNC);
     // DATE_FORMAT keeps the TIMESTAMP columns readable as plain strings (Field::
@@ -931,7 +929,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // remove it" - a decision leaves `fixed` alone.
     PrepareStatement(CHAR_UPD_BOT_PROBLEM_DECISION, "UPDATE bot_problematic_quests SET `Decision` = ? WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
 
-    // Bots (local): the group stuck ledger (roadmap item 223). The select loads
+    // Bots (local): the group stuck ledger. The select loads
     // the known (map, classification, detail) kinds once at startup, so the "have
     // I seen this?" decision never round-trips to the DB; the upsert inserts a new
     // kind with occurrences = 1 and counts a known one up. `fixed`/`Decision` are
@@ -987,7 +985,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // a leveling step carries NULLs there, and one load serves both readers.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_STEPS, "SELECT step_order, action, quest_id, objective_index, npc_id, npc_name, coord_frame, coord_map, x, y, item_id, no_walk, gameobject_id, instance_map, floor, world_x, world_y, arrive_radius, role, tip, outcome_id, guide_text, in_vehicle, id, map_id, area_id, loc_source, sticky, loc_uimap, notravel, travelcfg, only_cond, complete_cond, future, ding_level, respawn_s, bound, sticky_orders, event_trigger, event_trigger_id, event_hold_ms, event_hold_src, event_end, event_ref, accept_or, spell_id, npc_ids, pet_action, gossip_option_id, force_walk, item_count, faction, gossip_option_text FROM bot_guide_step WHERE source = ? AND guide = ? AND (? = 0 OR faction = 'Both' OR faction = ?) ORDER BY step_order, id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GUIDE, "SELECT instance_map, source, guide FROM bot_dungeon_guide ORDER BY instance_map, source, guide", CONNECTION_SYNCH);
-    // The authored traversal links (roadmap item 367). `verified = 1` is the
+    // The authored traversal links. `verified = 1` is the
     // whole WHERE clause: the table's schema migration is
     // `local_sql_fixes/characters/2026_10_07_02_characters_bot_nav_link.sql`, and
     // only `verified = 1` rows may steer a bot. The `kind` is printed by
@@ -1001,7 +999,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // bot on the map it is standing on without loading every guide's steps.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_MAPS, "SELECT guide, map_id, COUNT(*) FROM bot_guide_step WHERE map_id IS NOT NULL GROUP BY guide, map_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_START_MAPS, "SELECT s.guide, s.map_id, s.world_x, s.world_y, s.loc_uimap FROM bot_guide_step s JOIN (SELECT guide, MIN(step_order) AS first_order FROM bot_guide_step WHERE map_id IS NOT NULL AND world_x IS NOT NULL AND world_y IS NOT NULL AND loc_source IN ('zone','manual','inherited','npc','poi') GROUP BY guide) f ON f.guide = s.guide AND f.first_order = s.step_order WHERE s.map_id IS NOT NULL ORDER BY s.guide, s.faction", CONNECTION_SYNCH);
-    // Item 745: the guide's half of `bot_condition` (steps name theirs by only_cond / complete_cond), census only;
+    // The guide's half of `bot_condition` (steps name theirs by only_cond / complete_cond), census only;
     // the rows themselves are loaded once by LoadBotConditions (BotGuideCondition.cpp).
     PrepareStatement(CHAR_SEL_BOT_GUIDE_CONDITION_KINDS, "SELECT kind, COUNT(*) FROM bot_condition WHERE owner = 'guide' GROUP BY kind", CONNECTION_SYNCH);
     // What a guide's content *is* level-wise, for route selection: every step
@@ -1013,18 +1011,18 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // The class a compiled guide belongs to, when it belongs to one: the guide's
     // own class marker (a class-named key folder, its `RegisterGuide` class gate,
     // or a class condition on its steps), derived into `bot_guide_class` because
-    // the compiler emits no class at all (roadmap item 250). A guide with no row
+    // the compiler emits no class at all. A guide with no row
     // here is not class-restricted and stays available to every class; the table
     // is loaded once and merged into the selection rows, so a guide re-imported by
     // `import-routes.sh` (which rewrites `bot_guide_map.class` as 0) keeps its gate.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_CLASS, "SELECT guide, `class`, source FROM bot_guide_class", CONNECTION_SYNCH);
 
-    // The combat *policy* half of a strategy (roadmap item 221). Every column
+    // The combat *policy* half of a strategy. Every column
     // except the three flags is NULL-able, and NULL means "the strategy does not
     // overrule this, take the `Bot.Assist.*` config key" - so the config keeps
     // meaning what the conf documents and a strategy overrides it only where it
     // decided to.
-    // Roadmap item 267: the strategy rows carry the rotation itself (DSL text). One row per
+    // the strategy rows carry the rotation itself (DSL text). One row per
     // (strategy, spec); `spec_id = 0` is the strategy's policy row (and its "any" rotation).
     // It is the only rotation representation there is: `bot_rotation` and
     // `bot_rotation_condition` were retired with the row reader (their migrations drop them).

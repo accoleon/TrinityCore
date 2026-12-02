@@ -273,9 +273,9 @@ void TerrainInfo::LoadMMapImpl(uint32 instanceId, int32 gx, int32 gy)
 
 void TerrainInfo::TagBotLiquidPolys(int32 gx, int32 gy, dtMeshHeader const* header, float const* verts, dtPoly* polys)
 {
-    // Item 1324: the generator keeps both the terrain and the liquid triangles of a quad where the ground pokes above a
+    // The generator keeps both the terrain and the liquid triangles of a quad where the ground pokes above a
     // shallow lava surface, and Recast's span merge keeps the higher area (ground 11 over magma 8), so the poly a bot
-    // walks onto in such a pool is ground in the navmesh and the item 922 filter (NAV_MAGMA_SLIME) never sees it.
+    // walks onto in such a pool is ground in the navmesh and the NAV_MAGMA_SLIME filter never sees it.
     // A ground or steep-ground poly whose surface stands in magma or slime is flagged NAV_BOT_LIQUID_HAZARD here: its
     // centroid in contact, or at least a third of its samples (the centroid, the vertices pulled 10% inwards, a lattice
     // inside the poly). Contact is the liquid's surface at or above the poly's height less LIQUID_CONTACT_YD, so a poly

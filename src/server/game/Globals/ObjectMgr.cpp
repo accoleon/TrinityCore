@@ -2169,8 +2169,8 @@ std::vector<Difficulty> ObjectMgr::ParseSpawnDifficulties(std::string_view diffi
 
     // The `spawnDifficulties` literals are hand written and routinely carry a space after the separator
     // ('1, 2, 8, 23'). Trinity::StringTo (std::from_chars) does not skip whitespace, so an untrimmed token
-    // used to degrade to DIFFICULTY_NONE (0) - a valid difficulty id, and therefore a silently wrong
-    // difficulty gate rather than a reported failure (roadmap item 368).
+    // degrades to DIFFICULTY_NONE (0) - a valid difficulty id, and therefore a silently wrong
+    // difficulty gate rather than a reported failure.
     auto trim = [](std::string_view str)
     {
         auto const isWhitespace = [](char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f'; };
@@ -7283,12 +7283,12 @@ void ObjectMgr::LoadAreaTriggerTeleports()
 
     TC_LOG_INFO("server.loading", ">> Loaded {} area trigger teleport definitions in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 
-    // Fork table (roadmap item 455): a map's entrance port location for the maps whose real
+    // Fork table: a map's entrance port location for the maps whose real
     // entrance AreaTrigger is not in `areatrigger_teleport`. It is keyed by the WorldSafeLocs id
     // alone - the map is the location's own map - so it needs no client AreaTrigger id, and it is
     // read only by GetMapEntranceTrigger (LFG teleport coords, Player::GetInstanceEntrance,
-    // `.go instance`). These rows used to be `areatrigger_teleport` rows borrowing an unrelated
-    // AreaTrigger id with ContinentID 0, which made them live triggers in Eastern Kingdoms.
+    // `.go instance`). They are not `areatrigger_teleport` rows: one borrowing an unrelated
+    // AreaTrigger id with ContinentID 0 would be a live trigger in Eastern Kingdoms.
     oldMSTime = getMSTime();
     _mapEntranceStore.clear();
 

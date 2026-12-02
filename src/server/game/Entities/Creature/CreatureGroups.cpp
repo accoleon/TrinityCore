@@ -258,7 +258,7 @@ void CreatureGroup::MemberEngagingTarget(Creature* member, Unit* target)
 
         if (((other != _leader && (groupAI & FLAG_MEMBERS_ASSIST_LEADER)) || (other == _leader && (groupAI & FLAG_LEADER_ASSISTS_MEMBER))) && other->IsValidAttackTarget(target))
         {
-            // Item 1160: a member whose own path to the target is cut by a closed door (PathGenerator::CutAtClosedDoor)
+            // A member whose own path to the target is cut by a closed door (PathGenerator::CutAtClosedDoor)
             // cannot reach the fight and does not join it.
             if (other->GetMap()->HasDoors())
             {

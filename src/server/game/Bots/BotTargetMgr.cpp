@@ -1,5 +1,5 @@
 /*
- * Player bots (local/out-of-tree), roadmap item 810: see BotTargetMgr.h.
+ * Player bots (local/out-of-tree), see BotTargetMgr.h.
  */
 #include "BotTargetMgr.h"
 #include "BotAI.h"
@@ -68,7 +68,7 @@ namespace
         "when not in_combat and self_hp_pct < 80 and any(objectives, distance <= 30) -> rest 80\n"
         "when any(objectives, distance <= 30) -> engage nearest(objectives, distance <= 30)\n";
 
-    // Item 813: the same text `bot_rotations_dsl/_targeting/grab_and_go.dsl` ships.
+    // The same text `bot_rotations_dsl/_targeting/grab_and_go.dsl` ships.
     char const* const BUILTIN_GRAB =
         "when not leaving and any(attackers, true) -> engage lowest_hp(attackers, distance <= reach + 5)\n"
         "when not leaving and any(attackers, true) -> engage nearest(attackers, true)\n"
@@ -77,7 +77,7 @@ namespace
         "when not in_combat and (self_mana_pct < 60 or drinking) -> rest ready\n"
         "when not leaving and any(objectives, true) -> engage nearest(objectives, true)\n";
 
-    // Item 1178: the approach block - the rules of `bot_rotations_dsl/_targeting/approach.dsl`: answer what is on the
+    // The approach block - the rules of `bot_rotations_dsl/_targeting/approach.dsl`: answer what is on the
     // bot, rest to 95%, hold while the lane planner holds (`approach_hold`), then pull the lane's pullable creatures
     // (in_the_way is the lane's set) one at a time from the edge, only out of combat.
     char const* const BUILTIN_APPROACH =
@@ -89,14 +89,14 @@ namespace
         "when approach_hold -> noop\n"
         "when not in_combat and any(in_the_way, true) -> engage edge(in_the_way, true)\n";
 
-    // Item 813: an attacker that has been in melee of a leaving bot and faster than it for this long has
+    // An attacker that has been in melee of a leaving bot and faster than it for this long has
     // caught it (`fight_back`). The leaving starts in melee of what is on the bot, so the class kit's
     // crowd control and escape (one rotation tick later) must get to act before the speed test counts.
     constexpr uint32 LEAVE_OUTRUN_GRACE_MS = 1500;
 
     float Cfg(char const* key, float def) { return sConfigMgr->GetFloatDefault(key, def); }
 
-    /// Item 813: a drop-combat or immunity aura (Divine Shield, Vanish's stealth, Feign Death, Invisibility):
+    /// A drop-combat or immunity aura (Divine Shield, Vanish's stealth, Feign Death, Invisibility):
     /// a leaving bot under one is not caught, whatever stands in melee of it.
     bool HasEscapeAura(Player* bot)
     {
@@ -105,7 +105,7 @@ namespace
             || bot->HasAuraType(SPELL_AURA_DAMAGE_IMMUNITY);
     }
 
-    /// Item 813: the live attackers on the bot, their count and the highest level above the bot.
+    /// The live attackers on the bot, their count and the highest level above the bot.
     uint32 LiveAttackers(Player* bot, int32* maxLevelDiff = nullptr)
     {
         uint32 count = 0;
@@ -158,14 +158,14 @@ namespace
         return true;
     }
 
-    // Item 1068: a cached walk distance is reused while neither end moved this far and it is this young.
+    // A cached walk distance is reused while neither end moved this far and it is this young.
     constexpr float WALK_CACHE_MOVE_YD = 5.0f;
     constexpr uint32 WALK_CACHE_MS = 3000;
     // A path counts as reaching the creature when its last point lies this close to it (the navmesh end).
     constexpr float WALK_END_YD = 5.0f;
     constexpr size_t WALK_CACHE_MAX = 64;
 
-    /// Item 1068: the navmesh walk distance from the bot to \a unit, in the yards `GetDistance` counts (the two
+    /// The navmesh walk distance from the bot to \a unit, in the yards `GetDistance` counts (the two
     /// combat reaches off), so a walk is never shorter than the straight line. Infinite when no complete path
     /// reaches it: not PATHFIND_NORMAL (INCOMPLETE, NOPATH), cut at the point limit (PATHFIND_SHORT), or ending
     /// more than WALK_END_YD from it. A NORMAL | NOT_USING_PATH answer (a swimming or flying bot, a map without
@@ -260,7 +260,7 @@ namespace
                 if (!hints.Grinding)
                     BuildObjectives();
                 BuildInTheWay();
-                // Item 811: the objectives a ranged posture can open on from where it stands.
+                // The objectives a ranged posture can open on from where it stands.
                 for (Unit* unit : _objectives)
                     if (InRangeOfSpot(unit))
                         AddUnique(_inRange, unit);
@@ -409,7 +409,7 @@ namespace
             }
         }
 
-        // The step's objective creatures in reach of the search, and its sticky kills in theirs. Item 1068: a
+        // The step's objective creatures in reach of the search, and its sticky kills in theirs. a
         // sticky kill is in reach by its navmesh walk, not the map - one 30 yd away through a wall the walk takes
         // 100 yd around is not on the way (the grid search is the free first filter: a walk is never shorter).
         void BuildObjectives()
@@ -432,7 +432,7 @@ namespace
                     take(entry, stickyRadius, true);
         }
 
-        /// Item 811: a ranged posture can open on the unit without taking a step - inside its
+        /// A ranged posture can open on the unit without taking a step - inside its
         /// stand-off and in its line of sight.
         bool InRangeOfSpot(Unit* unit) const
         {
@@ -442,10 +442,10 @@ namespace
         // At-level hostiles in reach: around the bot (its aggro reach, and the corridor ahead of it),
         // or - for a level grind - anywhere in the grind area at most the bot's level. The same
         // creatures inside a ranged posture's stand-off and sight, wherever they stand, are its
-        // `in_range` (item 811).
+        // `in_range`.
         void BuildInTheWay()
         {
-            // Item 1178: on an approach the lane planner's pullable creatures whose reach covers the way in are the set,
+            // On an approach the lane planner's pullable creatures whose reach covers the way in are the set,
             // never the heading corridor's (the corridor across the Havenshire paddock took every mob in it).
             if (_hints.Approach && _state.Situation == BotSituation::Approach)
             {
@@ -570,7 +570,7 @@ namespace
         bool _caught;
         bool _leaving;
         std::set<ObjectGuid> const& _excluded;
-        BotTargetState& _state;                 // item 1068: the walk-distance cache
+        BotTargetState& _state;                 // the walk-distance cache
         uint32 _now;
         BotRotationDsl::TargetSource const& _base;
         float _reach = 5.0f;
@@ -588,7 +588,7 @@ namespace
 
 namespace
 {
-    /// Item 1178: one hostile creature around an approach: its aggro reach of the bot, and whether a lane may cover it.
+    /// One hostile creature around an approach: its aggro reach of the bot, and whether a lane may cover it.
     struct LaneThreat
     {
         Creature* C = nullptr;
@@ -598,7 +598,7 @@ namespace
         bool Patrol = false;
     };
 
-    /// Item 1178: one candidate lane - a navmesh path to one action point, straight or through a detour point.
+    /// One candidate lane - a navmesh path to one action point, straight or through a detour point.
     struct LaneCandidate
     {
         std::vector<G3D::Vector3> Path;
@@ -686,7 +686,7 @@ namespace
         lane.Cost = lane.LengthYd + lane.ExitYd + pullCost * float(lane.Pulls.size());
     }
 
-    /// Item 1178: the approach lane planner. Every Bot.Approach.LaneRefreshMs while the bot is within
+    /// The approach lane planner. Every Bot.Approach.LaneRefreshMs while the bot is within
     /// Bot.Approach.PlanRangeYd of the step's action point, it lists the threats around the way (BotAggroMap: pullable,
     /// or blocking - an elite while solo, a creature above the bot's level, a pack of more than
     /// Bot.Approach.MaxPackNeighbours, one in an avoid creature's reach), builds the candidate lanes - the navmesh path to
@@ -839,7 +839,7 @@ namespace
         }
 
         // Detours: around what covers the two cheapest direct lanes that are blocked or pull.
-        // Item 1184: at most Bot.Approach.MaxDetours of them are pathed (two navmesh queries each) - the kept detour, then
+        // At most Bot.Approach.MaxDetours of them are pathed (two navmesh queries each) - the kept detour, then
         // the cheapest direct lane's nearest covering creatures first; a full plan's p95 passed 2 ms with 8 bots at ~16.
         Map* const map = bot->GetMap();
         uint32 const maxDetours = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Approach.MaxDetours", 8)));
@@ -1012,7 +1012,7 @@ namespace
         }
     }
 
-    /// Item 1178: the bot stands at the chosen action point: within Bot.Approach.ActReachYd of it in 3D (the reach a click
+    /// The bot stands at the chosen action point: within Bot.Approach.ActReachYd of it in 3D (the reach a click
     /// or a spellclick is measured in) and, where the navmesh has a path to it, that walk no longer than twice as much. A
     /// flat test fired 4.2 yd from a Bloodsail camp's gameobject (204454) on the deck above it, 103 yd of walk away.
     bool AtActionPoint(Player* bot, BotTargetState& state)
@@ -1036,7 +1036,7 @@ namespace
         return walk <= 2.0f * reach;
     }
 
-    /// Item 1178: the latest point of the lane as walked that lies outside \a c's reach with \a extraYd (the trail's start
+    /// The latest point of the lane as walked that lies outside \a c's reach with \a extraYd (the trail's start
     /// when none does). False with no trail.
     bool TrailPointOutside(Player* bot, BotTargetState const& state, Creature const* c, float extraYd, G3D::Vector3& out)
     {
@@ -1053,13 +1053,13 @@ namespace
         return true;
     }
 
-    /// Item 1184: the hold creature is in the bot's fight (it attacks the bot, or the bot attacks it): the hold ends.
+    /// The hold creature is in the bot's fight (it attacks the bot, or the bot attacks it): the hold ends.
     bool HoldCreatureFights(Player* bot, Creature* by)
     {
         return by && (bot->getAttackers().count(by) || bot->GetVictim() == by || by->GetVictim() == bot);
     }
 
-    /// Item 1178: starts leaving by the same lane (\a why: the step changed after the act, or the bot sat on its vehicle).
+    /// Starts leaving by the same lane (\a why: the step changed after the act, or the bot sat on its vehicle).
     void StartLeave(Player* bot, BotTargetState& state, char const* why)
     {
         state.LaneLeaveActive = true;
@@ -1081,7 +1081,7 @@ namespace
             .Real("x", mover->GetPositionX()).Real("y", mover->GetPositionY()).Emit();
     }
 
-    /// Item 1178: the approach under way (the situation is `approach`): on foot, the hold at the block's last point
+    /// The approach under way (the situation is `approach`): on foot, the hold at the block's last point
     /// before it, the pack wait and the elite's give-up, and the act at the action point.
     void UpdateLane(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now)
     {
@@ -1115,7 +1115,7 @@ namespace
         state.LaneAtPoint = atPoint;
         // At the action point a pack's hold yields to the step (the bot is already there); an avoid creature whose reach
         // (with its margins) covers the point still holds it - the bot backs off along the lane (Decide).
-        // Item 1184: a hold that is up when a fight starts stays up through it (the bot fights outside the hold creature's
+        // A hold that is up when a fight starts stays up through it (the bot fights outside the hold creature's
         // reach, Decide) unless the hold creature itself is in the fight; no hold starts in a fight.
         Creature* const holdBy = state.LaneHold ? ObjectAccessor::GetCreature(*bot, state.LaneHoldBy) : nullptr;
         bool const holdThroughFight = state.LaneHold && blockBy && !HoldCreatureFights(bot, blockBy) && !HoldCreatureFights(bot, holdBy);
@@ -1135,7 +1135,7 @@ namespace
         }
         else if (hold && blockBy->GetGUID() != state.LaneHoldBy)
         {
-            // Item 1184: a re-plan moved the block to another creature while held (a back-off walked the bot onto a lane
+            // A re-plan moved the block to another creature while held (a back-off walked the bot onto a lane
             // another creature covers): the hold is now on it - the back-off and the fight's reach test that creature. The
             // hold's clock (Bot.Approach.HoldMaxMs) runs on.
             BotEvent("Combat", "approach", "hold").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).UInt("zygor_step", hints.Order)
@@ -1394,7 +1394,7 @@ std::string BotTargetMgr::BlockNameFor(Player* bot, BotSituation situation) cons
 
 void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const
 {
-    // Item 813: grab_and_go held past its step (leaving after the grab, a break-off) is not reclassified.
+    // Grab_and_go held past its step (leaving after the grab, a break-off) is not reclassified.
     if (UpdateGrab(bot, state, hints, now))
         return;
 
@@ -1402,7 +1402,7 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
     float score = 0.0f;
     if (hints.Grinding)
         wanted = BotSituation::Grinding;
-    // Item 1178: the approach starts where the planned lane first enters a threat's reach (Bot.Approach.EntryLeadYd ahead
+    // The approach starts where the planned lane first enters a threat's reach (Bot.Approach.EntryLeadYd ahead
     // of it) and holds for the rest of the step; a lane that enters no reach plays the step's own situation.
     else if (hints.Approach && hints.HasPoint && !bot->GetVehicleBase() && state.LanePlanned && state.LaneStep == hints.Step
         && ((state.Situation == BotSituation::Approach && state.SituationStep == hints.Step)
@@ -1429,7 +1429,7 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
 
         float const enter = Cfg("Bot.Target.Area.Enter", 0.6f);
         float const exit = Cfg("Bot.Target.Area.Exit", 0.35f);
-        // Item 813: a step that takes one thing and leaves plays grab_and_go where it would play objective_area.
+        // A step that takes one thing and leaves plays grab_and_go where it would play objective_area.
         BotSituation const area = hints.GrabAndGo ? BotSituation::GrabAndGo : BotSituation::ObjectiveArea;
         bool const inArea = state.Situation == area && state.SituationStep == hints.Step;
         wanted = (inArea ? score >= exit : score >= enter) ? area : BotSituation::Travelling;
@@ -1452,7 +1452,7 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
 
     // The minimum dwell keeps the edge from flapping; a new step is classified at once.
     uint32 const dwell = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.Area.DwellMs", 10000)));
-    // Item 1178: the approach starts at once - the next yards walk into a reach.
+    // The approach starts at once - the next yards walk into a reach.
     if (wanted != BotSituation::Approach && state.SituationStep == hints.Step && state.SituationSinceMs && now - state.SituationSinceMs < dwell)
         return;
 
@@ -1728,7 +1728,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
 
     // Idle - nothing on the bot, nothing picked, nothing to rest for: the world scan is repeated at
     // most every `Bot.Target.IdleDecisionMs` (the scans are grid visits at the quest tick's 4 Hz).
-    // Item 1184: the last decision's verb, not a substring of its key: a Walk (the approach back-off, the detour, the
+    // The last decision's verb, not a substring of its key: a Walk (the approach back-off, the detour, the
     // leave) has an empty target and rule line 0, so its key `s|4||0|block` also held `|0|` and the next 750 ms yielded
     // to the step's own walk toward its point.
     uint32 const idleMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.IdleDecisionMs", 750)));
@@ -1737,17 +1737,17 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         return BotTargetDecision();
     state.LastFullDecisionMs = now;
 
-    // Item 1178: the step acted at its point and the guide moved on: the way out is the lane walked in.
+    // The step acted at its point and the guide moved on: the way out is the lane walked in.
     if (!state.LaneLeaveActive && state.LaneActed && state.LaneStep != hints.Step && state.LaneTrail.size() >= 2 && !bot->GetVehicleBase())
         StartLeave(bot, state, "step_done");
 
-    // Item 1178: the approach lane planner, within Bot.Approach.PlanRangeYd of the step's action point.
+    // The approach lane planner, within Bot.Approach.PlanRangeYd of the step's action point.
     // An approach under way keeps its plan out to half as far again (a fight on the lane's start walks the bot back).
     if (hints.Approach && hints.HasPoint && !bot->GetVehicleBase()
         && bot->GetExactDist2d(hints.X, hints.Y) <= Cfg("Bot.Approach.PlanRangeYd", 150.0f)
             * (state.LaneEntered && state.LaneStep == hints.Step ? 1.5f : 1.0f))
     {
-        // Item 1184: the planner's cost (`BOTPERF approach_plan`; acted = a full plan past the refresh early return).
+        // The planner's cost (`BOTPERF approach_plan`; acted = a full plan past the refresh early return).
         BotPerf::Scope const perfScope(BotPerf::Id::ApproachPlan);
         PlanLanes(bot, state, hints, now);
     }
@@ -1790,11 +1790,11 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     bool const currentLive = current && Fightable(bot, current, &hints.EventActors) && !state.Excluded.count(current->GetGUID());
 
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), facts);
-    // Item 1178: at the action point the step acts (the click, the use, the seat) unless something attacks the bot: no
+    // At the action point the step acts (the click, the use, the seat) unless something attacks the bot: no
     // pull and no rest there (a bot 4 yd from its gameobject rested to 95% in the Bloodsail camp instead of clicking).
     bool const actNow = state.Situation == BotSituation::Approach && state.LanePlanned && state.LaneAtPoint && !state.LaneHold
         && bot->getAttackers().empty();
-    // Item 669: an open `rest ready` window keeps its rule whatever the entry condition reads by now
+    // An open `rest ready` window keeps its rule whatever the entry condition reads by now
     // (`self_mana_pct < 60` opened it; `ready_for_combat` ends it).
     bool const readyRestOpen = sBotQuestMgr->IsReadyRestOpen(bot);
     static std::vector<BotRotationDsl::Rule> const noRules;
@@ -1811,11 +1811,11 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
                 decision.RuleLine = rule.Line;
                 break;
             case BotRotationDsl::ActionKind::Rest:
-                // Item 666: `rest mana <pct>` compares the bot's mana (a bot with no mana pool skips the
+                // `rest mana <pct>` compares the bot's mana (a bot with no mana pool skips the
                 // rule); a plain `rest <pct>` compares health.
                 if (bot->IsInCombat())
                     continue;
-                // Item 669: `rest ready` holds until the bot is ready_for_combat and has nothing left
+                // `rest ready` holds until the bot is ready_for_combat and has nothing left
                 // to sit out (a channel, a food / drink aura) - the rotation's cancel_channel ends those.
                 if (rule.Action.RestReady)
                 {
@@ -1846,7 +1846,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
 
                 // One fight at a time: the creature already picked is kept unless an earlier rule
                 // wants another (an add on the bot outranks a pull in progress), or another one is
-                // nearer than it by `Bot.Target.SwitchYd` - item 1068: nearer by the walk, not the map.
+                // nearer than it by `Bot.Target.SwitchYd` - nearer by the walk, not the map.
                 if (currentLive && current != pick && rule.Line >= state.TargetRule)
                 {
                     bool keep = bot->GetVictim() == current;
@@ -1891,7 +1891,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         break;
     }
 
-    // Item 1068: nothing matched, but the pick is still valid - live, fightable, not excluded, and still a
+    // Nothing matched, but the pick is still valid - live, fightable, not excluded, and still a
     // reason to fight (an objective or sticky entry of the step, an attacker, the party's fight, the bot's
     // victim): it is kept, wherever it stands (a rule's edge - `distance <= 30` - must not drop a pull the bot
     // is walking into, nor a chase that walks around a wall). A pick the bot cannot close on ends by the
@@ -1906,7 +1906,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         decision.IsObjective = state.TargetIsObjective;
     }
 
-    // Item 1178: on the approach lane. Caught short of the vehicle with it nearer than the way back, the bot runs for it
+    // On the approach lane. Caught short of the vehicle with it nearer than the way back, the bot runs for it
     // (the spellclick seat takes a bot in combat) instead of fighting in the camp; out of the fight, a lane through a
     // detour point is walked to that point first (the step's own walk goes straight at its point).
     if (state.Situation == BotSituation::Approach && state.LanePlanned)
@@ -1919,8 +1919,8 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             back = std::hypot(bot->GetPositionX() - state.LaneStartX, bot->GetPositionY() - state.LaneStartY);
             run = toPick < back && toPick <= Cfg("Bot.Approach.RunForVehicleYd", 40.0f);
             // Only where no avoid creature's reach (with the hold margin, and the patrol margin for a patrol, at its current
-            // position) covers the vehicle or the run to it: run 2 boarded the Havenshire horse with Stable Master Kitrik
-            // 28683 5.9 yd from it and died seated. Refused, the bot fights where it is caught, or retreats.
+            // position) covers the vehicle or the run to it: a seated bot cannot fight back (a vehicle with a hostile creature such as Stable Master Kitrik
+            // 28683 beside it is a trap). Refused, the bot fights where it is caught, or retreats.
             float line = -1.0f;
             if (run)
                 if (Creature* const avoid = AvoidCovering(bot, G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()),
@@ -1985,7 +1985,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
                 decision.WalkZ = back.z;
             }
         }
-        // Item 1184: held and in a fight (the hold creature is not in it - UpdateLane ends the hold when it is). Within the
+        // Held and in a fight (the hold creature is not in it - UpdateLane ends the hold when it is). Within the
         // hold creature's reach + margins the bot walks out along the lane as walked (a melee attacker follows it) to a
         // point Bot.Approach.FightClearYd further out, and fights only from there: a back-off under way runs to that point
         // before anything is engaged (the walk stops the bot's attack; re-engaging at the edge looped stop/attack). A
@@ -2072,7 +2072,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         }
     }
 
-    // Item 1178: leaving by the same lane - nothing on the bot: it walks back along the lane it cleared until it is outside
+    // Leaving by the same lane - nothing on the bot: it walks back along the lane it cleared until it is outside
     // every threat's reach (what the step's own walk toward the guide's next point would cut through).
     if (state.LaneLeaveActive && !bot->GetVehicleBase())
     {
@@ -2088,7 +2088,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         }
     }
 
-    // Item 867: an engaged creature the bot neither hits nor closes on is dropped. Item 1068: closing on it is
+    // An engaged creature the bot neither hits nor closes on is dropped. closing on it is
     // its walk distance shrinking (a yard at a time); hitting it is its attacking the bot, or the bot standing
     // in its reach with sight of it. The tracker follows the creature: a yield keeps it, so a pick dropped and
     // taken again does not start over; a new pick or the creature's death ends it.
@@ -2137,7 +2137,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
             state.UnhitTarget.Clear();
     }
 
-    // Item 1068: the walk distance's cost, once a minute per bot that queried it.
+    // The walk distance's cost, once a minute per bot that queried it.
     if (!state.WalkStatSinceMs)
         state.WalkStatSinceMs = now;
     else if (now - state.WalkStatSinceMs >= 60000)
@@ -2288,7 +2288,7 @@ bool BotTargetMgr::ProjectsLoss(Player* bot, BotTargetState const& state, float&
     // Damage dealt: the fight's own rate since its first damage, over at least `Bot.Retreat.MinSampleMs`. A
     // builder/spender melee deals it in a few large hits (a level-8 Demon Hunter's Demon's Bite and Chaos Strike
     // take a Webwood Spider in three or four), so a window that opens before the first hit or holds one or two
-    // of them measured a kill rate 3-8x too low.
+    // of them measure a kill rate far too low.
     uint32 const dealtSpan = state.DealtSinceMs ? last.Ms - state.DealtSinceMs : 0;
     double const dealtRate = dealtSpan >= std::max<uint32>(minSpan, 1) ? last.Dealt / (double(dealtSpan) / 1000.0) : 0.0;
 
@@ -2352,7 +2352,7 @@ std::string BotTargetMgr::Describe(Player* bot, BotTargetState const& state, Bot
                     : std::string(state.GrabHeld ? (state.FoughtBack ? "held: fighting back" : "held: left, in combat") : "approach (before the grab)"),
                 state.BreakOffs,
                 state.BreakOffStep == UINT32_MAX ? -1 : int64(state.BreakOffStep)),
-        // Item 1184: the lane hold (`approach: hold <entry> <why> ...`).
+        // The lane hold (`approach: hold <entry> <why> ...`).
         !state.LanePlanned ? std::string("-") : state.LaneHold
             ? Trinity::StringFormat("hold {} {} {} ms{}", state.LaneHoldBy.GetEntry(), state.LaneHoldWhy, getMSTime() - state.LaneHoldSinceMs,
                 state.LaneBackOffCombat ? ", backing off in a fight" : "")

@@ -4372,7 +4372,7 @@ class spell_pri_spirit_of_redemption : public AuraScript
     void HandleAbsorb(AuraEffect const* aurEff, DamageInfo const& dmgInfo, uint32 const& /*absorbAmount*/) const
     {
         Unit* target = GetTarget();
-        BotAI::NoteSpiritOfRedemption(target->ToPlayer(), dmgInfo.GetAttacker()); // item 1284: the death row's killer
+        BotAI::NoteSpiritOfRedemption(target->ToPlayer(), dmgInfo.GetAttacker()); // the death row's killer
         target->CastSpell(target, SPELL_PRIEST_SPIRIT_OF_REDEMPTION, aurEff);
         target->SetFullHealth();
     }

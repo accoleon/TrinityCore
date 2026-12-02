@@ -89,7 +89,7 @@ namespace
     constexpr float MOUNT_SPEED_MULTIPLIER = 1.6f;
 
     /// Time (in seconds) to summon the mount before it can move: the mount cast time, which
-    /// nothing reduces (user 2026-10-13; it was mod-playerbots' `COST_MOUNTUP = 2`).
+    /// nothing reduces (mod-playerbots' `COST_MOUNTUP = 2`).
     constexpr float MOUNT_UP_SECONDS = 1.5f;
 
     /// Level from which a mount is reachable (Apprentice Riding).
@@ -101,9 +101,8 @@ namespace
     constexpr uint32 SKYRIDING_BASICS_SPELL = 376777;
     // A flight leg that ends farther than this (2D) from its target was cut short, not flown (TryFlyTo).
     constexpr float FLIGHT_CUT_SHORT_YD = 20.0f;
-    /// Item 474 (user 2026-10-13): "grant the bot account a one-time flying mount (that awards it
-    /// to the warband) and the bots always use that" / "Pick the smallest (graphically) mount ...
-    /// (red flying cloud)". Mount 509, MountType 437.
+    /// Every bot uses one account-wide flying mount, the smallest (graphically) one, the red flying
+    /// cloud. Mount 509, MountType 437.
     constexpr uint32 BOT_MOUNT_SPELL = 130092;
     constexpr uint32 BOT_MOUNT_TYPE = 437;
 
@@ -119,7 +118,7 @@ namespace
     /// walks the bot to the edge's source first, so this only has to cover the
     /// spawn's own footprint.
     constexpr float PORTAL_SEARCH_RANGE_YD = 100.0f;
-    /// Item 748: within this of a hop's source the grid around the bot holds the hop's object if it exists at all,
+    /// Within this of a hop's source the grid around the bot holds the hop's object if it exists at all,
     /// so its absence is the verdict (no walk to the edge's coordinate, whose z can be NULL).
     constexpr float HOP_NEAR_SOURCE_YD = 50.0f;
 
@@ -143,7 +142,7 @@ BotTravelMgr* BotTravelMgr::instance()
 
 namespace
 {
-    // Item 1006: the GM staging switch for the island test's grid load (written by the console on the world thread,
+    // The GM staging switch for the island test's grid load (written by the console on the world thread,
     // read on the map threads).
     std::atomic<bool> IslandReloadSwitch{ true };
 }
@@ -193,7 +192,7 @@ bool BotTravelMgr::BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, st
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())
         return false;
 
-    // Item 837: one Travel.flight.leg how=taxi row per boarding attempt that reaches a verdict.
+    // One Travel.flight.leg how=taxi row per boarding attempt that reaches a verdict.
     bool const instant = sWorld->getBoolConfig(CONFIG_INSTANT_TAXI);
     bool staleCleared = false;
     std::vector<uint32> route;
@@ -225,7 +224,7 @@ bool BotTravelMgr::BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, st
     // Standing at a flight master is what teaches a player the nodes it flies
     // over; a bot has no gossip window, so it learns the route here - the same
     // "the bot gets what the client would have given it" model as the synthetic
-    // quest-accept packets and the granted off-hand flags (patch 0054). The
+    // quest-accept packets and the granted off-hand flags. The
     // flight itself does not check the mask; the column is what a client's UI and
     // a later early-landing decision read.
     for (uint32 nodeId : route)
@@ -289,10 +288,10 @@ bool BotTravelMgr::OnTargetFloor(Unit const* bot, float x, float y, float z)
 {
     if (!bot || !bot->GetMap() || bot->IsInWater() || bot->GetTransport() || bot->GetVehicle())
         return true;
-    // Item 1059: never from the air (Fanley's door step was counted at z 44.5 over the 35.96 floor, mounted in flight).
+    // Never from the air (Fanley's door step was counted at z 44.5 over the 35.96 floor, mounted in flight).
     if (InAir(bot))
         return false;
-    // Item 958: a building's floors lie at least ~4 yd apart (FLOOR_YD).
+    // A building's floors lie at least ~4 yd apart (FLOOR_YD).
     return PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionZ(), x, y, z);
 }
 
@@ -516,7 +515,7 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, Ho
     }
 
     // A mounted player is refused the gameobject's spell (the same
-    // SPELL_FAILED_NOT_MOUNTED gate patch 0059 removed from the rotation).
+    // SPELL_FAILED_NOT_MOUNTED gate the rotation does not apply).
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
     bot->StopMoving();
@@ -528,7 +527,7 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, Ho
     // verdict taken immediately after the call would cancel the cast on the next
     // tick and look exactly like a portal that does nothing (observed live).
     // The spell sits in a per-type field: a spellcaster's `spellCaster.spell` (Data0) and a goober's `goober.spell`
-    // (Data10; the Rut'theran "Portal to Stormwind" 293886 is one). Item 748: reading Data0 for a goober named
+    // (Data10; the Rut'theran "Portal to Stormwind" 293886 is one). Reading Data0 for a goober named
     // spell 0 and made the fallback cast below meaningless.
     GameObjectTemplate const* goInfo = portal->GetGOInfo();
     uint32 const spellId = portal->GetGoType() == GAMEOBJECT_TYPE_GOOBER ? goInfo->goober.spell
@@ -597,7 +596,7 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     if (!bot || !bot->IsInWorld() || bot->GetLevel() < MOUNT_MIN_LEVEL)
         return;
 
-    NoteArrival(bot);                                  // item 472: log the landing of an air leg
+    NoteArrival(bot);                                  // Log the landing of an air leg
 
     // Called from the AI tick (and from the travel hook): the skill/spell work is
     // cheap but not free, and the mount lookup costs a capability scan, so once
@@ -616,7 +615,7 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     // teaches Riding at level 10; CollectionMgr::LoadMounts teaches every warband mount at login and
     // AddMount teaches the current character), so nothing is granted per bot here.
 
-    // Item 472: Skyriding Basics is taught by the 12.x client at level 10 (SpellLevels
+    // Skyriding Basics is taught by the 12.x client at level 10 (SpellLevels
     // BaseLevel 10). Its mount capabilities need it *known* (ReqSpellKnownID) and the
     // PlayerCondition 96927 is satisfied by the absence of the Steady-flight style aura
     // 404468 (AuraSpellLogic 65536 inverts the single result), so no aura is applied.
@@ -628,8 +627,7 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
             .Bool("spellinfo", sSpellMgr->GetSpellInfo(SKYRIDING_BASICS_SPELL, DIFFICULTY_NONE) != nullptr).Emit();
     }
 
-    // Item 474 (user 2026-10-13): "grant the bot account a one-time flying mount (that awards it
-    // to the warband) and the bots always use that" - the smallest mount, Red Flying Cloud.
+    // The bots always use one account-wide flying mount, the smallest mount, Red Flying Cloud.
     // AddMount records it account-wide (the warband) and teaches the spell; idempotent: an
     // account that already holds it, or a bot that already knows it, is left alone.
     if (WorldSession* session = bot->GetSession())
@@ -648,8 +646,7 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
             }
 
     // A journal-mount aura restored at login (an old ground mount) is replaced: the bots always use
-    // the cloud. Only collection mounts (Mount.db2) are dismounted (user 2026-10-13: "Only collection
-    // mounts"); a quest or other non-journal mount aura is not in Mount.db2 and is left alone.
+    // the cloud. Only collection mounts (Mount.db2) are dismounted; a quest or other non-journal mount aura is not in Mount.db2 and is left alone.
     if (bot->IsMounted() && !bot->IsInFlight() && !bot->GetVehicle())
     {
         uint32 foreign = 0;
@@ -713,15 +710,15 @@ void BotTravelMgr::EmitLanded(Player* bot, float x, float y, float z)
 
 namespace
 {
-    // Item 1059: from the body (1 yd up) at the ends of a leg on the ground.
+    // From the body (1 yd up) at the ends of a leg on the ground.
     constexpr float FLIGHT_BODY_LIFT_YD = 1.0f;
-    // Item 1049: a point with a surface within this above it is under cover (a roof, a colonnade's ceiling): the open
+    // A point with a surface within this above it is under cover (a roof, a colonnade's ceiling): the open
     // shape's climb or descent goes through it.
     constexpr float COVER_SKY_YD = 40.0f;
-    // Item 1049: the covered shape's level line flies the bot's feet this far above the covered floor (a player flies in
+    // The covered shape's level line flies the bot's feet this far above the covered floor (a player flies in
     // between the pillars at floor height).
     constexpr float COVER_LEVEL_LIFT_YD = 2.0f;
-    // Item 1049: a direct line keeps the bot's feet this far above the terrain (the grid: vmap is the line-of-sight's).
+    // A direct line keeps the bot's feet this far above the terrain (the grid: vmap is the line-of-sight's).
     constexpr float DIRECT_TERRAIN_YD = 1.0f;
 
     bool AreaRefusesFlying(Map* map, PhaseShift const& ps, float x, float y, float z)
@@ -730,7 +727,7 @@ namespace
         return area && !area->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts);
     }
 
-    // Item 1049: why the straight line a -> b (both at the bot's feet) cannot be flown, empty when it can: vmap at the feet
+    // Why the straight line a -> b (both at the bot's feet) cannot be flown, empty when it can: vmap at the feet
     // and at the head (\a headYd up), the terrain under its interior samples every 4 yd, and the no-fly areas on it.
     std::string DirectLineRefusal(Map* map, PhaseShift const& ps, G3D::Vector3 const& a, G3D::Vector3 const& b, float headYd)
     {
@@ -764,7 +761,7 @@ namespace
         float Dist = 0.0f;
     };
 
-    // Item 1049: the gate points of a covered floor point c, one per heading (the nearest distance that clears the cover),
+    // The gate points of a covered floor point c, one per heading (the nearest distance that clears the cover),
     // in heading order from \a prefer (radians, from c) outwards: 16 headings, distances 6..42 yd. A gate is at the floor's
     // height + COVER_LEVEL_LIFT_YD, has nothing above it (the top-down surface is under it and open sky up to
     // COVER_SKY_YD), is no building's interior, and its level line to the point above c is clear at the feet and the head,
@@ -849,7 +846,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     PhaseShift const& ps = bot->GetPhaseShift();
     G3D::Vector3 const s = from ? *from : G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
     G3D::Vector3 const t(x, y, z);
-    // Item 1059: a client cannot fly indoors, nor through a roof. No leg starts inside a building, and none ends inside
+    // A client cannot fly indoors, nor through a roof. No leg starts inside a building, and none ends inside
     // one or on top of one (a roof over a room, the arch over a doorway): the caller walks in from outside.
     if (BotSteer::IndoorsAt(map, ps, s.x, s.y, s.z))
         return fail("the start is inside a building");
@@ -861,7 +858,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     plan = PlanOpenFlight(map, ps, s, t);
     if (plan.Ok || !covered)
         return plan;
-    // Item 1049: a target under a roof (a colonnade's covered floor) or a start under one is not flown over the roof: the
+    // A target under a roof (a colonnade's covered floor) or a start under one is not flown over the roof: the
     // descent onto it or the climb from it goes through the roof. A player flies in level between the pillars, and out the
     // same way.
     bool const startCovered = Covered(map, ps, s), targetCovered = Covered(map, ps, t);
@@ -902,9 +899,9 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
             return fail("an area on the line refuses flying mounts");
     }
     float cruise = maxGround + CLEARANCE;
-    // Item 1071: the ceiling is not measured from the lower end of the leg. A leg that starts high and ends low (from Duke
+    // The ceiling is not measured from the lower end of the leg. A leg that starts high and ends low (from Duke
     // Lankral at z 652 to the ground 230 yd under The Skybreaker's path, z 403) was refused for the descent's own height.
-    // Item 1061: nor from the start: a leg that starts low and ends high (Ohn'ahran Plains at z 188 to Camp Antonidas in
+    // Nor from the start: a leg that starts low and ends high (Ohn'ahran Plains at z 188 to Camp Antonidas in
     // The Azure Span at z 618, over a ridge at z 913) was refused for the climb to the target's own height, while the same
     // line flown the other way was accepted. The cruise is at most 400 yd over the leg's higher end, either direction.
     float const ceilingBase = std::max(sz, z);
@@ -918,7 +915,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     float const climbDist = std::min(60.0f, len * 0.2f);
     float descDist = std::min(80.0f, len * 0.25f);
     float const ux = dx / len, uy = dy / len;
-    // Item 912: the ground samples are 25 yd apart, so a spire between two of them is under the cruise line
+    // The ground samples are 25 yd apart, so a spire between two of them is under the cruise line
     // only by chance (from the Stormwind flight master's tower to the harbor the line was refused from one
     // spot and clear from another 2.5 yd away). A blocked line is tried one and two clearances higher before
     // the leg is refused, within the same 400 yd ceiling.
@@ -937,7 +934,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanOpenFlight(Map* map, PhaseShift const
     }
     if (!clear)
         return fail("vmap obstacle on the cruise line");
-    // Item 1059: the climb from the start and the descent onto the target are straight lines too; a roof, a wall or a
+    // The climb from the start and the descent onto the target are straight lines too; a roof, a wall or a
     // ceiling across either is flown through (the descent onto Mortwake's Tower's top floor went through its roof).
     // From the body (1 yd up) at the ends on the ground.
     if (!map->isInLineOfSight(ps, sx, sy, sz + FLIGHT_BODY_LIFT_YD, sx + ux * climbDist, sy + uy * climbDist, cruise,
@@ -1080,7 +1077,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanCoveredFlight(Map* map, PhaseShift co
 
 bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, float& ex, float& ey, float& ez, std::string& why) const
 {
-    // Item 1059: from the indoor target back along the leg's own approach line (target -> bot, 2D), the first sample
+    // From the indoor target back along the leg's own approach line (target -> bot, 2D), the first sample
     // with open sky over it and a navmesh polygon under it: the top-down surface there is the ground (nothing above it
     // up to OPEN_SKY_YD: no roof, no arch, no overhang), is no building's interior (IndoorColumn), and has a polygon.
     constexpr float SAMPLE_YD = 2.0f;
@@ -1097,7 +1094,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, floa
     }
     float const ux = dx / len, uy = dy / len;
     dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, x, y);
-    // Item 1070: the open-sky point is where the target is walked from: a navmesh walk from it reaches the target (NORMAL),
+    // The open-sky point is where the target is walked from: a navmesh walk from it reaches the target (NORMAL),
     // or runs past PathGenerator's polygon cap toward it. A hill over a cave (the Deadmines' portal cave under the hill at
     // trigger 78) has open sky and a polygon but no walk down: its corridor ends on the hill. At most WALK_CALLS walks.
     constexpr uint32 WALK_CALLS = 8;
@@ -1118,7 +1115,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, float x, float y, float z, floa
             ++roofed;
             continue;
         }
-        // Item 1069: the top surface is a roof, not the ground, when a floor at the target's own level lies more than
+        // The top surface is a roof, not the ground, when a floor at the target's own level lies more than
         // RAISED_YD under it (the Defias Hideout's doorway: 2 yd back the top was the roof at z 54.6 over the 43.2 floor,
         // and the bot that landed there could not walk down). The ground outside the door is the landing.
         constexpr float RAISED_YD = 4.0f;
@@ -1256,9 +1253,9 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true) || !bot->IsMounted())
         return false;
-    if (bot->IsInFlight())   // item 1011: a taxi ride (not IsFlying): the rider is mounted but the taxi moves it
+    if (bot->IsInFlight())   // A taxi ride (not IsFlying): the rider is mounted but the taxi moves it
         return false;
-    // Item 1071: a passenger of a transport is carried by it; its leaving is the transport boarding driver's (a take-off).
+    // A passenger of a transport is carried by it; its leaving is the transport boarding driver's (a take-off).
     if (bot->GetTransport() || bot->GetVehicle())
         return false;
 
@@ -1271,14 +1268,14 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // One leg per bot, and more than one caller per tick can ask for a flight (two MoveToArriving
     // callers with different targets). A launched leg that is still in the air belongs to the call
     // that launched it: a short-target or other-target call must not overwrite it - the overwrite
-    // (and the short call's reset to (0,0)) used to cancel the flight every tick, so neither caller
-    // ever flew. The bot is moving under the spline; the other caller waits for the landing.
+    // (and the short call's reset to (0,0)) would cancel the flight every tick, so neither caller
+    // would ever fly. The bot is moving under the spline; the other caller waits for the landing.
     // A launched leg is the only one with a target, Done and Refused both false (a short call
     // stores (0,0), a refusal sets Refused).
     bool const legLaunched = !leg.Done && !leg.Refused && (leg.X != 0.0f || leg.Y != 0.0f);
     if (!sameTarget && legLaunched && (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000))
         return true;
-    // Item 1049: a blocked walk's flight is asked once per hop; a held refusal of this target (a short or not-worth leg)
+    // A blocked walk's flight is asked once per hop; a held refusal of this target (a short or not-worth leg)
     // does not answer it - it plans again with the walk's verdict.
     if (sameTarget && leg.Refused && walkBlocked)
         sameTarget = false;
@@ -1299,11 +1296,11 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
             bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
         return false;
     }
-    // Item 912: a leg that "landed" far from its target was cut short (a logout mid-flight - the forced relog
+    // A leg that "landed" far from its target was cut short (a logout mid-flight - the forced relog
     // right after 66589 is accepted lands the bot on Stormwind Keep's roof, 546 yd short of the flight master's
     // tower). Done for that target would refuse every later flight to it and leave the bot to walk a route the
     // flight was chosen for; it plans again instead.
-    // Item 1105: the bot-vs-target distances of a flight are 3D (Distance3D), as the air-vs-ride comparison is. A leg is cut
+    // The bot-vs-target distances of a flight are 3D (Distance3D), as the air-vs-ride comparison is. A leg is cut
     // short only when the bot stands neither at the leg's own planned end (EndX/EndY/EndZ: the target, or the open-sky
     // point of a covered target) nor at the target: a leg that landed where it was planned to land is done for that target,
     // even under or over it - planned again it lands at the same place (with a blocked walk, a re-fly loop). A leg that
@@ -1313,7 +1310,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         || Distance3D(bot, x, y, z) <= FLIGHT_CUT_SHORT_YD))
         return false;
 
-    // Item 1066: no leg is launched in combat. The combat layer dismounts a bot to attack or cast (BotAI's attack,
+    // No leg is launched in combat. The combat layer dismounts a bot to attack or cast (BotAI's attack,
     // BotRotationMgr's cast), and a dismount does not stop the launched spline: the bot flew on unmounted and fought
     // from the air at z 61 (SPELL_FAILED_LINE_OF_SIGHT) until the spline ended 116 yd short. Not a remembered
     // refusal - the leg is planned again once the fight is over. A leg already in the air is kept (above).
@@ -1325,7 +1322,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Flight.MinDistance", 150.0f);
     float const dist2d = bot->GetExactDist2d(x, y);
     float const dist3d = Distance3D(bot, x, y, z);
-    // Item 1066: a leg under the minimum, or one the air does not shorten, is still flown when the walk would take the bot
+    // A leg under the minimum, or one the air does not shorten, is still flown when the walk would take the bot
     // through hostile creatures that would attack it (HostilesOnWalkLine) - the way a player mounts at a door and flies
     // over the camp in front of it. The verdict is kept SHORT_LEG_CHECK_MS for the same target.
     constexpr uint32 SHORT_LEG_CHECK_MS = 1000;
@@ -1347,7 +1344,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     };
     uint32 hostiles = 0;
     std::string hostilesWho;
-    // Item 1049: a walk that cannot reach the point is flown at any distance (the PlanFlightLine checks below still hold).
+    // A walk that cannot reach the point is flown at any distance (the PlanFlightLine checks below still hold).
     if (dist3d < minDist && !walkBlocked)
     {
         hostiles = walkLineHostiles(x, y, z, hostilesWho);
@@ -1360,7 +1357,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     }
 
     float const fromX = bot->GetPositionX(), fromY = bot->GetPositionY(), fromZ = bot->GetPositionZ();
-    // Item 837: Travel.flight.leg how=fly, from the bot's position to the leg's target.
+    // Travel.flight.leg how=fly, from the bot's position to the leg's target.
     auto flyLeg = [&](char const* result)
     {
         BotEvent ev("Travel", "flight", "leg");
@@ -1396,14 +1393,14 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         bot->UpdateMountCapability();
         cap = currentCap();
     }
-    // Item 474: a flight only when it pays. The line is probed first (cheap, no mmaps); the
+    // A flight only when it pays. The line is probed first (cheap, no mmaps); the
     // flight is flown only when it beats riding the leg at the bot's current mounted ground
     // speed (the 3D straight line = the ground lower bound). The warband cloud (BOT_MOUNT_SPELL) is
     // always flying-capable where flight is allowed, so there is no re-summon to count; a
     // non-flying capability here was refused above, with its id.
-    // Item 1049: a target or a start under a roof is flown in or out level between its pillars (the covered shape).
+    // A target or a start under a roof is flown in or out level between its pillars (the covered shape).
     FlightPlan plan = PlanFlightLine(bot, x, y, z, /*covered*/ true);
-    // Item 1059: a target inside a building (or on top of one) is walked into from outside, the way a client lands at
+    // A target inside a building (or on top of one) is walked into from outside, the way a client lands at
     // the door: the leg is cut back along its own approach line to the last point with open sky and a navmesh polygon
     // (CutBackToOpenSky), when that is still a flight's distance away; none: refused, and the bot rides.
     float endX = x, endY = y, endZ = z;
@@ -1468,7 +1465,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // (TryFlyTo / NoteArrival), Dismount and SetCanFly(false) clear it.
     bot->AddUnitMovementFlag(MOVEMENTFLAG_FLYING);
     bool const smooth = plan.Smooth;
-    // Item 1160: the flight ends before a closed door it would cross.
+    // The flight ends before a closed door it would cross.
     std::vector<G3D::Vector3> flightPath = path;
     if (BotDoorRows::CutBotMove(bot, flightPath, "flight") == 2)
         return false;
@@ -1506,7 +1503,7 @@ void BotTravelMgr::Dismount(Player* bot)
     if (!bot)
         return;
 
-    // Item 1066: a dismount during a TryFlyTo leg (MOVEMENTFLAG_FLYING with its spline still running; a taxi is
+    // A dismount during a TryFlyTo leg (MOVEMENTFLAG_FLYING with its spline still running; a taxi is
     // IsInFlight and not ours). The combat layer dismounts to attack or cast; the fly spline did not stop with the
     // mount, so the unmounted bot flew on and fought from the air (Fanley over Moonbrook, z 61,
     // SPELL_FAILED_LINE_OF_SIGHT, the leg ending 115 yd short). A player who dismounts in the air falls: the bot does too.
@@ -1610,7 +1607,7 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
 
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat() || bot->IsMounted())
         return false;
-    // Item 1178: an approach lane is walked (BotTargetMgr dismounts the bot where it starts).
+    // An approach lane is walked (BotTargetMgr dismounts the bot where it starts).
     if (!walkBlocked && sBotQuestMgr->IsApproaching(bot))
         return false;
 
@@ -1618,12 +1615,12 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
         Dismount(bot);
 
     // Below the riding level, indoors (caves, buildings) or in an area without ground mounts there is no mount
-    // (item 474), and a hop the walk covers faster than the mount-up plus the ride is walked.
+    //, and a hop the walk covers faster than the mount-up plus the ride is walked.
     if (bot->GetLevel() < MOUNT_MIN_LEVEL)
         return false;
     if (!bot->IsOutdoors())
     {
-        // Item 1066: named, so the refusal is an event and the caller retries the moment the bot steps outside.
+        // Named, so the refusal is an event and the caller retries the moment the bot steps outside.
         summary = fmt::format("indoors (area {}): no mount", bot->GetAreaId());
         if (indoors)
             *indoors = true;
@@ -1649,7 +1646,7 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
         return false;
     }
 
-    // A mount with a cast time fails with SPELL_FAILED_MOVING while the bot walks; stop first (item 472).
+    // A mount with a cast time fails with SPELL_FAILED_MOVING while the bot walks; stop first.
     if (bot->isMoving())
         bot->StopMoving();
     SpellCastResult const result = bot->CastSpell(bot, mountSpell);
@@ -1673,7 +1670,7 @@ bool BotTravelMgr::TryStartMount(Player* bot, float hopYd, std::string& summary,
 
 void BotTravelMgr::StopBot(ObjectGuid guid)
 {
-    // Item 1216: the mount bookkeeping, flight leg and short-leg verdict live on the bot's `BotAI` and die with it on
+    // The mount bookkeeping, flight leg and short-leg verdict live on the bot's `BotAI` and die with it on
     // logout; a bot stopped while it is still in the world is reset here, which is what erasing its entries from the
     // per-bot maps did. Called on the world thread (`BotMgr` logout), outside the map update, so touching this bot's
     // state is not a race with its tick.
@@ -1688,7 +1685,7 @@ std::size_t BotTravelMgr::CountBotState(ObjectGuid guid, std::size_t& kept) cons
 {
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     kept = _badHops.count(guid);
-    // Item 1216: no teardown-tagged member is left; the per-bot state is on the `BotAI` (as BotRotationMgr's since item 438).
+    // No teardown-tagged member is left; the per-bot state is on the `BotAI` (as BotRotationMgr's).
     return 0;
 }
 
@@ -1733,7 +1730,7 @@ namespace
         return bot->m_taxi.IsTaximaskNodeKnown(node);
     }
 
-    /// Item 748: a spawn row of \a entry near \a at, whatever its phase. The grid search a hop uses is phase-filtered
+    /// A spawn row of \a entry near \a at, whatever its phase. The grid search a hop uses is phase-filtered
     /// (and skips a despawned object), so an object it cannot see is "absent" only when no row exists at all; a
     /// phased or respawning spawn is bot state (Hyjal's Grove of Aessina flight master 41860 is phase 194).
     template <class Container>
@@ -1755,7 +1752,7 @@ bool BotTravelMgr::KnowsTaxiNode(Player* bot, int32 node)
 
 bool BotTravelMgr::RouterHopExecutable(HopShape const& s)
 {
-    // Mirrors the router executor (ExecutePlanHop's HopOutcome overload), one line per executor (item 748).
+    // Mirrors the router executor (ExecutePlanHop's HopOutcome overload), one line per executor.
     switch (s.Kind)
     {
         case 1:  return s.HasSrc && s.RefType == 2;                        // portal gameobject
@@ -1775,7 +1772,7 @@ bool BotTravelMgr::RouterHopExecutable(HopShape const& s)
 
 void BotTravelMgr::BackOffPlanHop(Player* bot, uint32 edgeId)
 {
-    // The router's bot-state failure (item 748): a per-bot skip list, read by BotRouter::Plan.
+    // The router's bot-state failure: a per-bot skip list, read by BotRouter::Plan.
     if (!bot)
         return;
     constexpr uint32 BAD_HOP_MS = 5 * MINUTE * IN_MILLISECONDS;
@@ -1857,7 +1854,7 @@ BotTravelMgr::HopFailReason BotTravelMgr::ClassifyCastResult(Player* bot, uint32
         case SPELL_FAILED_NOT_READY:
         case SPELL_FAILED_ITEM_NOT_READY:
             return HopFailReason::Cooldown;
-        case SPELL_FAILED_STUNNED:            // 129 (the Valdrakken clicks of item 617): unclassified, bot state
+        case SPELL_FAILED_STUNNED:            // 129 (the Valdrakken clicks): unclassified, bot state
         default:
             return HopFailReason::CastResult;
     }
@@ -1958,7 +1955,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         Creature* target = findCreature(hop.RefId, anyDead);
         if (!target)
         {
-            // Item 1105: in range is the walk's own arrival (InReach: 2D and the source's floor), never 2D alone - a bot
+            // In range is the walk's own arrival (InReach: 2D and the source's floor), never 2D alone - a bot
             // under or over the source is walked there.
             if (!InReach(bot, hop.Src, HOP_NEAR_SOURCE_YD, hop.HasSrcZ))
                 out = walk(hop.Src, HOP_NEAR_SOURCE_YD);
@@ -2016,7 +2013,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             if (hop.Kind == 10 && hop.RefType == 4)
             {
                 AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(hop.RefId);
-                // Item 1069: the entrance walked back out of the instance (a two-way edge's reverse hop). Its trigger is
+                // The entrance walked back out of the instance (a two-way edge's reverse hop). Its trigger is
                 // on the continent (Deadmines 78); the way out is the instance's own exit trigger: the AreaTrigger.db2
                 // entry on this map whose areatrigger_teleport lands nearest the edge's continent end (119, Deadmines
                 // Exit Front Target).
@@ -2155,7 +2152,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             }
             return enterAreaTrigger(pick);
         }
-        case 4:     // gossip option of a creature, or (item 1221) of a gameobject
+        case 4:     // gossip option of a creature, or of a gameobject
         {
             // The one gossip exchange both targets share: open the menu the way a client's right-click does (the caller has
             // already sent the hello), pick the option by its OrderIndex and select it with the target's own guid.
@@ -2187,7 +2184,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
 
             if (hop.RefType == 2)
             {
-                // Item 1221: a gameobject's gossip (the Den of Nalorakk Ethereal Pyre). The spawned object nearest the hop's
+                // A gameobject's gossip (the Den of Nalorakk Ethereal Pyre). The spawned object nearest the hop's
                 // source; the bot walks into use range of it, `Use` opens its gossip menu, the option is selected by the
                 // gameobject's guid.
                 GameObject* go = nullptr;
@@ -2255,7 +2252,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
     return fail(HopFailReason::BotState, "edge kind " + std::to_string(uint32(hop.Kind)) + " ref " + std::to_string(uint32(hop.RefType)) + " has no executor");
 }
 
-// --- Item 751: the routed trip -------------------------------------------------------
+// --- The routed trip -------------------------------------------------------
 // BotRouter plans the whole trip; the bot runs it hop by hop: a walk/fly hop moves it to the hop's Dst, an edge hop
 // runs the 748 executor. A failed edge is banned (deterministic) or backed off (bot state) and the trip replans once
 // from where the bot stands; a second failure or a replan that finds nothing stops the bot (`bot_stopped` 'route').
@@ -2275,39 +2272,39 @@ namespace
     using BotRoutedWalk::ROUTED_WALK_STALL_MS;
     using BotRoutedWalk::ROUTED_NAV_LINK_WINDOW_MS;
     /// A walk tick this long after the previous one means another layer drove the bot meanwhile (a retreat, a rest,
-    /// the step's objective): the watchdog restarts from where the bot is now (item 814).
+    /// the step's objective): the watchdog restarts from where the bot is now.
     using BotRoutedWalk::ROUTED_WALK_GAP_MS;
     /// How often a walk/fly hop retries the mount while the bot is not riding (a dismount by combat, a refused cast).
     constexpr uint32 ROUTED_MOUNT_RETRY_MS = 10000;
-    /// Item 1049: a blocked-walk flight not launched this long after the verdict (the mount never came) walks on.
+    /// A blocked-walk flight not launched this long after the verdict (the mount never came) walks on.
     constexpr uint32 ROUTED_FLY_BLOCKED_PENDING_MS = 15000;
-    /// Item 1049: a navmesh path to the hop's point that ends farther than this (2D) from it is a partial walk - the signal
+    /// A navmesh path to the hop's point that ends farther than this (2D) from it is a partial walk - the signal
     /// that runs the hop's one island test.
     constexpr float ROUTED_FLY_BLOCKED_GAP_YD = 10.0f;
-    /// Item 1324: a walk hop's path is scanned for harmful liquid over its first ROUTED_LIQUID_SCAN_YD, at the hop's open
+    /// A walk hop's path is scanned for harmful liquid over its first ROUTED_LIQUID_SCAN_YD, at the hop's open
     /// and again within ROUTED_LIQUID_NEAR_YD of its point (the liquid round a point far away lies past the first scan);
     /// at most ROUTED_LIQUID_FLIGHTS crossings are flown per hop.
     constexpr float ROUTED_LIQUID_SCAN_YD = 80.0f;
     constexpr float ROUTED_LIQUID_NEAR_YD = 60.0f;
     constexpr uint32 ROUTED_LIQUID_FLIGHTS = 3;
-    /// Item 1023: a z-less walk hop asks the navmesh for its floor (FindMeshFloor) within this (2D) of its point - the
+    /// A z-less walk hop asks the navmesh for its floor (FindMeshFloor) within this (2D) of its point - the
     /// path generator's capped path does not reach farther - and again this often while no floor is chosen, at most
     /// ROUTED_WALK_MESH_Z_TRIES times per hop (each ask is a path per floor, twice when the bot is off the mesh).
     constexpr float ROUTED_WALK_MESH_Z_YD = 400.0f;
     constexpr uint32 ROUTED_WALK_MESH_Z_RETRY_MS = 5000;
     constexpr uint32 ROUTED_WALK_MESH_Z_TRIES = 8;
 
-    /// Item 1006: the island test a stalled walk hop runs - DescribeLongPath's search (`.bots navpath`) from the bot to a
+    /// The island test a stalled walk hop runs - DescribeLongPath's search (`.bots navpath`) from the bot to a
     /// point, on a private query with the bot's own filter: the node pool is large enough to search a whole island (the
     /// hilltop over Shadowthread Cave is 2785 polygons), so a search that ends without out_of_nodes and without reaching
     /// the point's polygon has searched every polygon the bot can walk to.
     constexpr uint32 ISLAND_TEST_NODES = 65535;
     constexpr uint32 ISLAND_TEST_POLYS = 8192;
-    /// Item 1049: the blocked-walk test's node budget, each way, no grid loads: a small island (a terrace, a walled pocket)
+    /// The blocked-walk test's node budget, each way, no grid loads: a small island (a terrace, a walled pocket)
     /// is searched whole in a few dozen nodes, a large one runs out of nodes (not decisive) for well under a millisecond
     /// instead of the full search's tens of milliseconds. The stall's own full search is reused when there is one.
     constexpr uint32 ISLAND_QUICK_NODES = 4096;
-    /// The Hearthstone (item 6948, on-use spell 8690): the first way off an island.
+    /// The Hearthstone (6948, on-use spell 8690): the first way off an island.
     constexpr uint32 ISLAND_HEARTHSTONE_ITEM = 6948;
     constexpr uint32 ISLAND_HEARTHSTONE_SPELL = 8690;
     /// After the cast is over, how long the landing may take before the cast counts as failed; and the bound on a
@@ -2340,7 +2337,7 @@ namespace
     /// navmesh does not hold, their grids are loaded (at most ISLAND_RELOAD_MAX_GRIDS; the mmap tile comes with the grid,
     /// Map::EnsureGridCreated -> TerrainInfo::LoadMMap) and the search runs once more. An edge toward a grid that is then
     /// loaded and still has no navmesh tile has no tile data: a real edge, not counted.
-    /// Item 1049: \a fromPoint searches from (x, y, z) toward the bot instead - the same question asked from the other
+    /// \a fromPoint searches from (x, y, z) toward the bot instead - the same question asked from the other
     /// side, decisive when the point's island is the small one (a terrace) and the bot's runs out of nodes or into
     /// unloaded tiles.
     IslandSearch SearchIsland(Player* bot, float x, float y, float z, bool reload, bool fromPoint = false, uint32 maxNodes = ISLAND_TEST_NODES)
@@ -2410,7 +2407,7 @@ namespace
         return "unknown";
     }
 
-    /// Item 1023: every floor at (x, y), top down (vmap probes, as the guide's ProbeFloors, and the terrain).
+    /// Every floor at (x, y), top down (vmap probes, as the guide's ProbeFloors, and the terrain).
     std::vector<float> ProbeMeshFloors(Player* bot, float x, float y)
     {
         Map* map = bot->GetMap();
@@ -2440,7 +2437,7 @@ namespace
         return len;
     }
 
-    /// Item 1023: the floor at (x, y) a z-less walk hop targets. \a how says which rule chose it.
+    /// The floor at (x, y) a z-less walk hop targets. \a how says which rule chose it.
     /// "mesh": a PATHFIND_NORMAL path from the bot ends on it (the shortest walk of those).
     /// "mesh_route": no floor passes that test - the bot stands off the mesh (a relogin or a teleport onto a ledge the
     /// navmesh does not cover; the path generator then snaps the start to the nearest polygon, which may be a
@@ -2822,7 +2819,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         return replan(why);
     };
 
-    // Item 1006: the island recovery's one event, then the trip ends `island_recovery` and the step controller plans
+    // The island recovery's one event, then the trip ends `island_recovery` and the step controller plans
     // again from where the bot now stands (TeleportedMidTrip, as for a teleport the trip did not plan).
     auto islandDone = [&]() -> bool
     {
@@ -2854,7 +2851,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         return false;
     };
 
-    // Item 1006: the graveyard, else the homebind (BotSteer::SafeSpot, the under-the-world recovery's chain); a teleport
+    // The graveyard, else the homebind (BotSteer::SafeSpot, the under-the-world recovery's chain); a teleport
     // that does not take leaves the stall to the stop it would have had.
     auto islandTeleport = [&](char const* skip) -> bool
     {
@@ -3003,7 +3000,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.LiquidFlights = 0;
             trip.FlyToSet = false;
         }
-        // Item 1070: a z-less hop to the source of an AreaTrigger edge (the Deadmines entrance, edge 207: src_z NULL at trigger
+        // A z-less hop to the source of an AreaTrigger edge (the Deadmines entrance, edge 207: src_z NULL at trigger
         // 78's box) is aimed at the trigger's own floor, the floor its teleport fires on: the surface under the trigger's
         // centre (AreaTrigger.db2). The top-down ground there is the hill over the mine (z 66.4), where a flight landed and
         // no walk leads down to the cave (z 24.6); with the trigger's floor the leg's target is under cover, and the flight
@@ -3024,7 +3021,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         }
         if (z == 0.0f)
         {
-            // No z (a guide step's world point, a node whose source row has none). Item 1023: the floor there the navmesh
+            // No z (a guide step's world point, a node whose source row has none). The floor there the navmesh
             // walks the bot to, chosen once and kept for the hop - a point over two floors (the Shadowglen exit: the
             // walkway at 1361 and a disconnected ledge at 1383) must not follow the bot's height to the floor it cannot
             // reach. Asked at the hop's open and, while none is chosen, every ROUTED_WALK_MESH_Z_RETRY_MS within
@@ -3076,7 +3073,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
         // The hop is ridden the way a player mounts before a run: summon the mount (TryStartMount's rule: level,
         // outdoors, the area's flags, a ride that beats the walk) - a fly hop needs it for MoveToArriving's TryFlyTo.
-        // Item 1066: an unmounted bot seen indoors is tried again the tick it is outdoors (a player mounts on the doorstep),
+        // An unmounted bot seen indoors is tried again the tick it is outdoors (a player mounts on the doorstep),
         // not ROUTED_MOUNT_RETRY_MS after its last try - by then the walk has carried it through whatever stands outside
         // the door. Every indoor tick sets the latch: a try at an open spot inside (a ruined tower's floor under the sky)
         // that is refused as not worth it clears it, and the next indoor tick sets it again.
@@ -3084,11 +3081,11 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         if (!outdoors && !bot->IsMounted())
             trip.MountIndoors = true;
         bool const outdoorsNow = trip.MountIndoors && outdoors && !bot->IsMounted();
-        // Item 1049: a walk hop whose walk cannot reach its point (FlyBlocked 2, below) is flown: the mount is summoned
+        // A walk hop whose walk cannot reach its point (FlyBlocked 2, below) is flown: the mount is summoned
         // whatever the ride-vs-walk price, then TryFlyTo is asked with the walk's verdict. A bot that cannot mount here, a
         // refused leg or a flight not launched within ROUTED_FLY_BLOCKED_PENDING_MS walks on (FlyBlocked 4) and the stall
         // handling below runs as before.
-        // Item 1324: a walk whose path crosses harmful liquid (the bot's search crosses the shallow-liquid polys only when no
+        // A walk whose path crosses harmful liquid (the bot's search crosses the shallow-liquid polys only when no
         // dry way reaches the point: Spelunker Lockeye 189052 on a strip a lava ring surrounds) is a blocked walk for a bot that
         // can fly here, the way a player flies over the lava: the flight is pending to the first dry point past the liquid,
         // or to the hop's point when the path ends in the liquid. A bot that cannot fly walks across (the path pays 25x for
@@ -3129,7 +3126,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 }
             }
         }
-        // Item 1324: a crossing flown to its far side (not the hop's point): the leg is followed until it lands (TryFlyTo's
+        // A crossing flown to its far side (not the hop's point): the leg is followed until it lands (TryFlyTo's
         // Travel.flight.leg landed row), then the walk goes on from there and may be scanned again.
         if (h.Kind == "walk" && trip.FlyBlocked == 3 && trip.FlyToSet)
         {
@@ -3248,7 +3245,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         BotSteer::Issue steer;
         BotMoveOutcome const outcome = host.MoveTo(x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly" || CanFlyByTravel(bot), "router", &steer,
             BotArriveMetric::Horizontal);
-        // Item 853: the mover is the only arrival test - the hop is done when it reports Arrived, so the watchdog below never
+        // The mover is the only arrival test - the hop is done when it reports Arrived, so the watchdog below never
         // judges an arrived bot (d2 is the mount distance and an event field; the watchdog's measure is ReadWalkProgress).
         if (outcome == BotMoveOutcome::Arrived)
         {
@@ -3262,7 +3259,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         if (outcome == BotMoveOutcome::Walking && sBotEventLog->Enabled())
         {
             // What TC's PathGenerator (the MovePoint planner) builds from here to the point the bot was
-            // sent to: the hop's Dst, or the steering leg toward it (item 826).
+            // sent to: the hop's Dst, or the steering leg toward it.
             PathGenerator path(bot);
             bool const found = path.CalculatePath(steer.X, steer.Y, steer.Z, false);
             Movement::PointsArray const& pts = path.GetPath();
@@ -3276,7 +3273,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Bool("leg", steer.Leg).Str("dst_shortcut", steer.DstShortcut)
                 .Real("dst_z", z).Str("z_source", zSource).Real("steer_z", steer.Z).Emit();
         }
-        // Item 1049: the earliest sign the walk cannot finish - BotSteer accepted no leg (steer.blocked), or its navmesh
+        // The earliest sign the walk cannot finish - BotSteer accepted no leg (steer.blocked), or its navmesh
         // path straight to the point ends ROUTED_FLY_BLOCKED_GAP_YD short of it - runs the hop's one island test; the
         // flight it makes pending is launched from the next tick (mount first). No pathfind of its own: the signals are
         // BotSteer's, from the calls that planned.
@@ -3294,7 +3291,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         // the 3D distance always, the navmesh path left while the bot is off the hop point's floor - a bot climbing a
         // stair or a ramp under its point makes progress in the path left only. Each keeps its own best
         // (NoteWalkProgress), so the bot stepping onto or off the point's floor neither counts as progress nor resets one.
-        // Item 814: it judges only the time this executor drove the bot. Combat or a cast holds it; when the hold ends,
+        // It judges only the time this executor drove the bot. Combat or a cast holds it; when the hold ends,
         // or after a gap in which another layer drove the bot (a retreat, a rest, the step's objective), it restarts
         // from where the bot is then - never from a best distance the bot had before something else moved it.
         WalkProgress const prog = ReadWalkProgress(bot, x, y, z, now, trip.WalkGauge);
@@ -3313,7 +3310,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             watchdogEvent("rebase").Str("why", trip.WalkHeld ? "hold_ended" : "gap").UInt("gap_ms", gap).Emit();
         trip.WalkTickMs = now;
         trip.WalkHeld = held;
-        // Item 967: a leg that leads away from the hop's point on purpose (BotSteer::Issue::AwayLeg): a nav link's legs to
+        // A leg that leads away from the hop's point on purpose (BotSteer::Issue::AwayLeg): a nav link's legs to
         // its mouth (the Trade District street's way round to the Stormwind flight master's stair foot, then the climb:
         // 45 s and more without nearing Dungar Longdrink 352), or the polygon-capped prefix of a way that winds away first
         // (out of Jangolode Mine to Jimb "Candles" McHannigan 42498). While such a leg runs, progress is the bot moving
@@ -3348,7 +3345,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         }
         else if (now - trip.WalkBestMs > ROUTED_WALK_STALL_MS)
         {
-            // Item 1006: whether the hop's point lies on the bot's navmesh island (one search, on the stall only).
+            // Whether the hop's point lies on the bot's navmesh island (one search, on the stall only).
             IslandSearch const island = SearchIsland(bot, x, y, z, true);
             bool const canRecover = host.CanIslandRecover();
             watchdogEvent("fired")
@@ -3357,7 +3354,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 .UInt("island_edges_before", island.EdgesBefore).Bool("island_reload", island.Reload).UInt("island_reload_grids", island.Grids)
                 .Str("island_reload_skip", island.ReloadSkip).UInt("island_edges_after", island.R.UnloadedEdges)
                 .UInt("island_missing_tile_edges", island.MissingTileEdges).Bool("island_can_recover", canRecover).Emit();
-            // Item 1049: a flight-capable bot flies the stalled hop before the exit object and the island recovery (a hop
+            // A flight-capable bot flies the stalled hop before the exit object and the island recovery (a hop
             // already flown or refused is not tried again). The pending flight restarts the watchdog; when it is not
             // flown (no mount, a refusal, the pending bound) the watchdog fires on the next tick and the handling below runs.
             if (h.Kind == "walk" && trip.FlyBlocked <= 1 && checkWalkBlocked("stall", &island, /*stalled*/ trip.FlyBlocked == 1))
@@ -3369,7 +3366,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             CloseHop(trip, host, "failed", "no_progress");
             std::string const stall = Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left, {})",
                 where(), target(), trip.HopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, prog.Value, prog.Kind);
-            // Item 761: a walk out of an enclosed place the travel data does not know (the Vault of Memory under
+            // A walk out of an enclosed place the travel data does not know (the Vault of Memory under
             // Dornogal reads as Dornogal to the router): the teleport object a player takes out, once per step.
             GameObject* exit = nullptr;
             WorldLocation landing;
@@ -3387,7 +3384,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 host.TakeExitObject(exit);
                 return true;
             }
-            // Item 1006: the hop's point is off the bot's navmesh island (the hilltop over Shadowthread Cave): no walk
+            // The hop's point is off the bot's navmesh island (the hilltop over Shadowthread Cave): no walk
             // gets there, so the bot leaves the island the way a player does - the Hearthstone when it is ready and the
             // homebind is off the island, else the graveyard / homebind teleport. An unknown answer stops as before.
             // Once per step (as the exit object): a second off-island stall on the same step stops hop_failed.
@@ -3490,7 +3487,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
     bool const taxiLanded = hop.Kind == 11 && trip.ActionDone && bot->m_taxi.empty() && !bot->IsInFlight() && !bot->IsBeingTeleported();
     // A same-map teleport lands where its spell puts the bot, which can be tens of yards off the compiled dst: the bot
     // stands still while the action settles, so a jump of more than 30 yd from where it acted is the landing.
-    // Item 1105: every arm measures the bot against its point one way: the 3D distance (Distance3D), or 2D where the edge's
+    // Every arm measures the bot against its point one way: the 3D distance (Distance3D), or 2D where the edge's
     // dst_z is NULL. A teleport straight up or down a tower is a jump; a bot under or over the Dst is not at it.
     constexpr float HOP_JUMP_YD = 30.0f;
     constexpr float HOP_AT_DST_YD = 25.0f;

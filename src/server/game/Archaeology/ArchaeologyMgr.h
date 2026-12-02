@@ -143,13 +143,13 @@ class TC_GAME_API ArchaeologyMgr
         // DB2 rows; player ownership is checked separately immediately before consumption.
         std::optional<ArchaeologySolvePlan> BuildSolvePlan(uint32 spellId, std::vector<WorldPackets::Spells::SpellWeight> const& weights) const;
 
-        // Item 361: the resource plans a solve cast may use when it carried no client weights,
+        // The resource plans a solve cast may use when it carried no client weights,
         // ordered fewest-keystones-first - the branch's fragments are spent before its rarer
         // keystones. The caller picks the first plan the player can actually afford; an empty
         // result means the spell has no plan at all (wrong spell, or a branch with no policy).
         std::vector<ArchaeologySolvePlan> BuildDefaultSolvePlans(uint32 spellId) const;
 
-        // Item 361: the plan a real client's solve cast carries. The archaeology UI sends no
+        // The plan a real client's solve cast carries. The archaeology UI sends no
         // SpellWeight list; it sends the fragments as an extra currency cost and the keystone as a
         // crafting reagent. Translate that payload into the store's weight representation and validate
         // it through BuildSolvePlan, so every branch/project/category rule stays in one place.
@@ -159,7 +159,7 @@ class TC_GAME_API ArchaeologyMgr
         std::vector<std::pair<int32, int32>> const& currencyCosts,
         std::vector<std::pair<int32, int32>> const& reagents) const;
 
-    // Item 361: the fragment currency and keystone item a solve spell's branch expects (0 when the
+    // The fragment currency and keystone item a solve spell's branch expects (0 when the
     // spell is not a solve of a known branch), for the refusal diagnostic.
     void GetSolveResourceIds(uint32 spellId, uint32& fragmentCurrencyId, uint32& keystoneItemId) const;
 

@@ -526,14 +526,13 @@ void WorldSession::SendLfgUpdateProposal(lfg::LfgProposal const& proposal)
         auto& proposalPlayer = lfgProposalUpdate.Players.back();
         // `Players[].Roles` is the client's own **mask** - the same `PLAYER_ROLE_*` layout the client
         // sends in `CMSG_DF_JOIN` and decodes from `GetLFGRoles()` (leader 0x01, tank 0x02,
-        // healer 0x04, damage 0x08), *not* an id into a role table: measured live on the 12.1.0
-        // client (slice `wlprobe`, 2026-09-28) with one distinct byte per seat -
+        // healer 0x04, damage 0x08), *not* an id into a role table: as the 12.1.0
+        // client shows with one distinct byte per seat -
         // `1 -> NONE, 2 -> TANK, 3 -> TANK, 4 -> HEALER, 5 -> HEALER, 8 -> DAMAGER, 24 -> DAMAGER`
         // (`GetLFGProposalMember(i)`, and `GetLFGProposal()`'s own role for the seat flagged `Me`),
         // i.e. the client shows the one role the byte's bits name, ignores `PLAYER_ROLE_LEADER`, and
         // answers `NONE` for a byte with no role bit (which the popup then draws as "Damage" -
-        // its own `NONE` fallback). So the finder mask goes out unconverted; the ids the previous
-        // revisions of this line sent turned a healer's 0x04 into `Leader|Tank` and a dps's 0x08
+        // its own `NONE` fallback). So the finder mask goes out unconverted; an id into a role table would turn a healer's 0x04 into `Leader|Tank` and a dps's 0x08
         // into a bare `Leader`.
         proposalPlayer.Roles = player.second.role;
         proposalPlayer.Me = player.first == guid;

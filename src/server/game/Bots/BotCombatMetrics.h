@@ -30,16 +30,14 @@ class Player;
 class SpellInfo;
 class Unit;
 
-/// The dungeon run's damage and threat account (roadmap item 221's measurement
-/// gap, funded 2026-09-30).
+/// The dungeon run's damage and threat account.
 ///
-/// Item 221's first A/B (`docs/evidence/221-strategy-ab/`) came out null because
-/// the log could not see the fight: there is **no damage line at all** and the
+/// The ordinary log cannot see the fight: it has **no damage line at all** and its
 /// threat lines give a *ratio* (`its threat 2687.7 is 51% of 'Trailbot's 5253.0`)
-/// plus the holder's name, never an absolute total. The proxies it had to use -
-/// the ceiling holds, who holds aggro, the deaths - cannot separate a tank
-/// layered mitigation from a flat rotation. This is the logger that can, and it
-/// is deliberately one gated manager instead of a line per subsystem:
+/// plus the holder's name, never an absolute total. The proxies left - the ceiling
+/// holds, who holds aggro, the deaths - cannot separate a tank's layered mitigation
+/// from a flat rotation. This logger can, and it is deliberately one gated manager
+/// instead of a line per subsystem:
 ///
 ///   * **damage dealt and taken per bot**, attributed through the core's own
 ///     damage funnel (`Unit::DealDamage`, the one place every hit passes), so a
@@ -84,7 +82,7 @@ public:
     bool IsEnabled() const { return _enabled; }
 
     /// `Bot.Debug.Empower` (default off), resolved once in `Load`: gates the
-    /// `empower-payload:` lines of the Evoker empower scripts (roadmap item 516).
+    /// `empower-payload:` lines of the Evoker empower scripts.
     /// Key off = one bool read per cast, nothing written.
     bool IsEmpowerDebug() const { return _empowerDebug; }
 
@@ -111,10 +109,10 @@ public:
     /// is playing, per-bot deaths, and the fixed-interval threat block.
     void UpdateRun(Player* bot);
 
-    /// Item 1209: the bot's entry in BotMgr::LogoutBot's teardown list: its run membership (`_botRun`). Its
+    /// The bot's entry in BotMgr::LogoutBot's teardown list: its run membership (`_botRun`). Its
     /// totals stay in the run's book (`RunMetrics::Bots`) for the run's summary; a relog registers it again.
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid (`_botRun`); \a kept receives the
+    /// How many teardown-tagged members still hold \a guid (`_botRun`); \a kept receives the
     /// kept-tagged ones (none). Under `_mutex`.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
@@ -167,7 +165,7 @@ private:
         std::map<ObjectGuid, BotTotals> Bots;   // bot-state: owner RunMetrics
         std::map<ObjectGuid, NamedUnit> Units;   // bot-state: owner RunMetrics
         uint32 NextThreatMs = 0;
-        /// Item 998: an open taunt window per (member, enemy) - the member's taunt aura
+        /// An open taunt window per (member, enemy) - the member's taunt aura
         /// (`SPELL_AURA_MOD_TAUNT`) is on the enemy - with the reads it opened on.
         struct TauntWindow
         {
@@ -204,7 +202,7 @@ private:
     /// each member's absolute threat on it and the enemy's own current victim.
     void EmitThreat(Group* group, RunMetrics& run);
 
-    /// Item 998: open and close \a bot's taunt windows - one `combatmetrics taunt:` line per
+    /// Open and close \a bot's taunt windows - one `combatmetrics taunt:` line per
     /// window with the bot's threat and damage on the enemy across it.
     void TrackTaunts(Player* bot, RunMetrics& run);
 
@@ -215,7 +213,7 @@ private:
     bool _enabled = false;
     bool _empowerDebug = false;
     bool _spellHitsDebug = false;
-    /// Item 445: OnDamage (Unit::DealDamage) and UpdateRun/EndRun (BotDungeonMgr::UpdateBot) all run on
+    /// OnDamage (Unit::DealDamage) and UpdateRun/EndRun (BotDungeonMgr::UpdateBot) all run on
     /// map worker threads; this guards `_runs`/`_botRun` and everything a RunMetrics& points into.
     /// Never held while calling into BotDungeonMgr (it is taken *after* `_runMutex`).
     mutable std::recursive_mutex _mutex;

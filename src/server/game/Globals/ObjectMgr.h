@@ -1081,7 +1081,7 @@ class TC_GAME_API ObjectMgr
         GameObjectQuestItemMap const* GetGameObjectQuestItemMap() const { return &_gameObjectQuestItemStore; }
 
         std::span<uint32 const> GetCreatureQuestItemList(uint32 creatureEntry, Difficulty difficulty) const;
-        // Bot-framework addition (item 464): the whole (entry, difficulty) -> items map.
+        // Bot-framework addition: the whole (entry, difficulty) -> items map.
         CreatureQuestItemMap const& GetCreatureQuestItemMap() const { return _creatureQuestItemStore; }
         std::span<int32 const> GetCreatureQuestCurrencyList(uint32 creatureId) const;
 
@@ -1726,7 +1726,7 @@ class TC_GAME_API ObjectMgr
         AreaTriggerContainer _areaTriggerStore;
         // Entrance-only port locations, keyed by the map they lead into (`areatrigger_map_entrance`).
         // Read only by GetMapEntranceTrigger; never by the CMSG_AREA_TRIGGER handler, so these
-        // cannot teleport anyone who walks into a client AreaTrigger (roadmap item 455).
+        // cannot teleport anyone who walks into a client AreaTrigger.
         std::unordered_map<uint32, AreaTriggerTeleport const*> _mapEntranceStore;
         AreaTriggerScriptContainer _areaTriggerScriptStore;
         std::unordered_map<uint32, AreaTriggerPolygon> _areaTriggerPolygons;

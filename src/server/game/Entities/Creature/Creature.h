@@ -518,7 +518,7 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         void BuildValuesUpdateForPlayerWithMask(UpdateData* data, UF::ObjectData::Mask const& requestedObjectMask,
             UF::UnitData::Mask const& requestedUnitMask, Player const* target, bool ignoreNestedChangesMask) const;
 
-        /// Diagnostic helper for `.bots scaling` (roadmap item 45): serialize the unit data update
+        /// Diagnostic helper for `.bots scaling`: serialize the unit data update
         /// for the fields in `mask` exactly as the client of `viewer` receives them - the same
         /// serialization and the same per-viewer filtering `BuildValuesUpdateForPlayerWithMask`
         /// applies, without the update block header, so the payload can be read field by field.

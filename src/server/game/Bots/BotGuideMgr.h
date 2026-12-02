@@ -46,7 +46,7 @@ enum class BotGuideAction : uint8
     Objective,
     Target,
     Talk,
-    /// Zygor `home <inn>`: bind the hearthstone at the innkeeper (item 757).
+    /// Zygor `home <inn>`: bind the hearthstone at the innkeeper.
     Home,
     /// Zygor `buy <item>##<id> |q q/n`: buy the quest item from the step's vendor (`npc_id`).
     Buy,
@@ -59,13 +59,13 @@ enum class BotGuideAction : uint8
     Click,
     Cast,
     Zone,
-    /// Zygor's `Reach Level N |ding N` level gate (item 777's compiler: `action='ding'`,
+    /// Zygor's `Reach Level N |ding N` level gate (compiled as `action='ding'`,
     /// `ding_level`): the route continues at level >= `DingLevel`; below it the bot grinds
-    /// in place (item 775).
+    /// in place.
     Ding,
     /// A *tactic* line of a dungeon guide: Zygor's `|tip ...`, with the role it
     /// is addressed to (`|grouprole TANK or DAMAGE`, `_HEALER_`) in `Role` and
-    /// the text in `Tip` (roadmap item 49's guide slice). It is not an
+    /// the text in `Tip`. It is not an
     /// interaction: the run's consumer reads it to say what the bot holding that
     /// role has to watch out for at this step.
     Tip,
@@ -93,7 +93,7 @@ enum class BotGuideLocSource : uint8
     Unresolved
 };
 
-/// The `bot_condition.kind` vocabulary (tools/guide-compiler/README.md, item 745: guide steps and travel gates),
+/// The `bot_condition.kind` vocabulary (tools/guide-compiler/README.md: guide steps and travel gates),
 /// parsed once at load. An unrecognized string is Unknown (evaluates "unknown", like Unparsed).
 enum class BotGuideCondKind : uint8
 {
@@ -102,16 +102,16 @@ enum class BotGuideCondKind : uint8
     Currency, CurrencyMax, Item, ObjectiveRemaining, Renown,
     Faction, Race, Class, Spec, Gender, Level, Skill, ReputationRank, ReputationValue,
     AreaZone, AreaSub, Aura, InVehicle, InScenario, Walking, Indoors, ChromieTime, Achievement,
-    Phase, SpellKnown, GameEvent, UiMap, PlayerCondition, WorldStateExpression,   // item 745
-    Always, Money, WmoArea,   // item 674: the compiler's `always`, `money` (copper) and `wmo_area` (WMOAreaTable id, compared by name)
-    HeroicDung,               // item 1162: Zygor's heroic_dung() - the bot's dungeon map is on a heroic difficulty
+    Phase, SpellKnown, GameEvent, UiMap, PlayerCondition, WorldStateExpression,
+    Always, Money, WmoArea,   // the compiler's `always`, `money` (copper) and `wmo_area` (WMOAreaTable id, compared by name)
+    HeroicDung,               // Zygor's heroic_dung() - the bot's dungeon map is on a heroic difficulty
     Count_
 };
 
 /// One typed atom of a step's |only / |complete / |future expression
-/// (`bot_condition` rows, owner 'guide', item 745). Item 508 evaluates the `only` and `future` roles
-/// (BotGuideCondition.h); `complete` is a bound row's done rule (item 484) and, on an unbound step, ORed
-/// with the action's done rule in SkipSatisfiedSteps (item 586).
+/// (`bot_condition` rows, owner 'guide'). BotGuideCondition.h evaluates the `only` and `future` roles
+/// (BotGuideCondition.h); `complete` is a bound row's done rule and, on an unbound step, ORed
+/// with the action's done rule in SkipSatisfiedSteps.
 struct BotGuideStepCondition
 {
     enum class Role : uint8 { Only, Complete, Future };
@@ -127,10 +127,10 @@ struct BotGuideStepCondition
     std::string Raw;
 };
 
-/// Item 799: how a scripted-event step starts (`bot_guide_step.event_trigger`). AtSpawn (item 981): a
+/// How a scripted-event step starts (`bot_guide_step.event_trigger`). AtSpawn: a
 /// server-spawned areatrigger (`world.areatrigger.SpawnId`) whose script fires on the unit's entry.
 enum class BotGuideEventTrigger : uint8 { None, Use, AreaTrigger, Talk, Click, AtSpawn };
-/// Item 799: the signal that ends a scripted event's hold (`bot_guide_step.event_end`).
+/// The signal that ends a scripted event's hold (`bot_guide_step.event_end`).
 enum class BotGuideEventEnd : uint8 { None, VehicleExit, TargetsAttackable, Credit };
 
 /// One row of `characters.bot_guide_step`, normalized in memory.
@@ -143,10 +143,10 @@ struct BotGuideStep
     uint32 AreaId = 0;
     BotGuideLocSource LocSource = BotGuideLocSource::None;
     bool Sticky = false;                                // Zygor |sticky (loaded only)
-    /// Item 798: the step_order of each later step a Zygor `stickystart "L"` window open at this step
+    /// The step_order of each later step a Zygor `stickystart "L"` window open at this step
     /// names (`bot_guide_step.sticky_orders`); their kill targets are killed on the way (BotQuestMgr::DoStickyKill).
     std::vector<uint32> StickyOrders;
-    /// Item 799: a scripted-event step (`bot_guide_step.event_*`, NULL on rows outside the compiler's resolved
+    /// A scripted-event step (`bot_guide_step.event_*`, NULL on rows outside the compiler's resolved
     /// scope). The credit comes through an event the bot starts (EventTrigger/EventTriggerId), holds through
     /// (EventHoldMs, 0 = not known) until EventEnd, then acts on (BotQuestMgr::DoScriptedEvent).
     BotGuideEventTrigger EventTrigger = BotGuideEventTrigger::None;
@@ -157,7 +157,7 @@ struct BotGuideStep
     std::string EventRef;
     bool HasScriptedEvent() const { return EventTrigger != BotGuideEventTrigger::None && EventTriggerId != 0; }
     bool HasFuture = false;                             // a `future` condition row: the quest need not be in the log
-    /// Item 861: an `accept` row that is one alternative of its Zygor step's `|or` accept group
+    /// An `accept` row that is one alternative of its Zygor step's `|or` accept group
     /// (`bot_guide_step.accept_or`); OrQuests are the group's other quests (filled at route load).
     bool AcceptOr = false;
     std::vector<uint32> OrQuests;
@@ -171,18 +171,18 @@ struct BotGuideStep
     std::string NpcName;
     uint32 ItemId = 0;                                  // item a `use` step names (0 = none)
     uint32 SpellId = 0;                                 // spell a `cast` step names (0 = none)
-    /// Item 1021: Zygor's leading `collect|loot|buy N` count (`bot_guide_step.item_count`; 0 = none, which counts as 1).
+    /// Zygor's leading `collect|loot|buy N` count (`bot_guide_step.item_count`; 0 = none, which counts as 1).
     uint32 ItemCount = 0;
-    /// Item 934: Zygor's `|petaction N` - the 1-based pet-bar slot of the unit the bot possesses (0 = none).
+    /// Zygor's `|petaction N` - the 1-based pet-bar slot of the unit the bot possesses (0 = none).
     uint32 PetAction = 0;
-    /// Item 761: Zygor's `|gossip <GossipOptionID>` on the step (`Select _"I'm ready."_ |gossip 122851`): the offered
+    /// Zygor's `|gossip <GossipOptionID>` on the step (`Select _"I'm ready."_ |gossip 122851`): the offered
     /// gossip option the bot picks at the step's NPC or object before its SmartAI match (0 = none).
     int32 GossipOptionId = 0;
-    /// Item 1167: Zygor's `Select _"<text>"_` on the step (`bot_guide_step.gossip_option_text`): the offered gossip option
+    /// Zygor's `Select _"<text>"_` on the step (`bot_guide_step.gossip_option_text`): the offered gossip option
     /// whose OptionText equals it is picked when none carries GossipOptionId (empty = none).
     std::string GossipOptionText;
-    uint32 DingLevel = 0;                               // `ding` step's level gate (item 775; 0 = none)
-    /// Item 484: a *bound* row - one action line of a Zygor step bound to the step's `|q` objective
+    uint32 DingLevel = 0;                               // `ding` step's level gate
+    /// A *bound* row - one action line of a Zygor step bound to the step's `|q` objective
     /// (`bot_guide_step.bound`). It is done only when its complete condition holds (or its quest is
     /// finished), and the bound rows of one step (same Order, consecutive) loop until then.
     bool Bound = false;
@@ -196,7 +196,7 @@ struct BotGuideStep
     /// longer has), and the controller checks the entry again before walking
     /// anywhere, so a stale row is skipped with a reason instead of stalling.
     uint32 GameObjectId = 0;                            // gameobject a `click` step uses (0 = none)
-    /// Item 916: every `##id` of a Zygor target line that names several (`bot_guide_step.npc_ids`):
+    /// Every `##id` of a Zygor target line that names several (`bot_guide_step.npc_ids`):
     /// creature ids on a kill/talk row, gameobject ids on a click row. Empty = the line names one id, which is
     /// NpcId / GameObjectId alone; when filled, its first id is that same NpcId / GameObjectId.
     std::vector<uint32> TargetIds;
@@ -220,7 +220,7 @@ struct BotGuideStep
     /// hop's own coordinate is what it starts from
     /// (`Fly to Goldshire |goto Stormwind 70.9,72.5 > 30`).
     bool NoWalk = false;
-    /// Zygor's `|invehicle` (roadmap item 84): the guide expects a vehicle or a
+    /// Zygor's `|invehicle`: the guide expects a vehicle or a
     /// client scene to carry the bot (`Begin the Mind Vision |invehicle`,
     /// `Begin Flying to Suramar |invehicle`). The framework drives no vehicle and
     /// runs no scene, so the controller *skips* such a step instead of walking to
@@ -228,13 +228,13 @@ struct BotGuideStep
     /// walking it spent a whole travel budget on a target the bot never had to
     /// reach.
     bool InVehicle = false;
-    /// Zygor's `|walk` (`bot_guide_step.force_walk`, item 1059): the step's point is reached on foot - an arrival on
+    /// Zygor's `|walk` (`bot_guide_step.force_walk`): the step's point is reached on foot - an arrival on
     /// the ground at the point, never from the air, never skipped by a lookahead or skip-if-done ('Enter the tower
     /// |walk'). A bot resumed or staged onto a later row inside the building it leads into walks through it first.
     bool ForceWalk = false;
     /// Zygor's resolved UiMap of the step's coordinate (`bot_guide_step.loc_uimap`, 0 = none),
     /// `|notravel` (the guide does not want a trip to this step) and `|travelcfg` as sorted
-    /// `field=0|1` pairs. Item 746: carried for BotRouter; the old planner ignores them.
+    /// `field=0|1` pairs. carried for BotRouter; the step planner ignores them.
     uint32 LocUiMap = 0;
     bool NoTravel = false;
     std::string TravelCfg;
@@ -253,7 +253,7 @@ struct BotGuideStep
     uint16 ContentMinLevel = 0;
     uint16 ContentMaxLevel = 0;
 
-    /// The *dungeon* half (roadmap item 49's guide slice). A leveling step
+    /// The *dungeon* half. A leveling step
     /// carries none of it: `InstanceMap` is 0 and `WorldX/WorldY` are unused.
     ///
     /// The instance map the step belongs to (90 for Gnomeregan), and Zygor's floor
@@ -305,10 +305,10 @@ struct BotGuideStep
     }
 };
 
-/// One waypoint of the *instance route* layer (roadmap item 49): a row of
+/// One waypoint of the *instance route* layer: a row of
 /// `characters.bot_instance_route`, the authored skeleton a dungeon run follows
 /// when the compiled guide has no actionable order left, or the map has no
-/// compiled guide at all. Item 1105: `world_z` is the floor the point lies on
+/// compiled guide at all. `world_z` is the floor the point lies on
 /// (NULL = unknown: the row is judged in 2D and walked to the terrain's top).
 struct BotInstanceRoutePoint
 {
@@ -335,7 +335,7 @@ struct BotGuideHuntPoint
     bool Spawns = false;         // source 'spawns' (else 'zygor')
 };
 
-/// Item 1162: one row of `characters.bot_guide_step_path` - a Zygor `path` waypoint of a dungeon step, walked in idx
+/// One row of `characters.bot_guide_step_path` - a Zygor `path` waypoint of a dungeon step, walked in idx
 /// order before the step's own point.
 struct BotGuidePathRow
 {
@@ -349,7 +349,7 @@ struct BotGuidePathRow
 /// One floor at a step point's (x, y): its height and the UiMap the client maps it to (0 = none).
 struct BotGuideFloorProbe { float Z = 0.0f; uint32 UiMap = 0; };
 
-/// Item 861: one row of `characters.bot_guide_step_jump` - a Zygor `|next "<label>"` / `|next "<guide>"` of a step.
+/// One row of `characters.bot_guide_step_jump` - a Zygor `|next "<label>"` / `|next "<guide>"` of a step.
 struct BotGuideStepJump
 {
     static constexpr uint32 END_ORDER = 65535;          // target_order: past the guide's last step
@@ -399,9 +399,9 @@ struct BotGuideRoute
     uint16 ContentMinLevel = 0;
     uint16 ContentMaxLevel = 0;
     std::vector<BotGuideStep> Steps;
-    /// Item 861: Zygor step_order -> its jumps, in `ord` order (`bot_guide_step_jump`).
+    /// Zygor step_order -> its jumps, in `ord` order (`bot_guide_step_jump`).
     std::map<uint32, std::vector<BotGuideStepJump>> Jumps;
-    /// Item 1162 (dungeon routes only): Zygor step_order -> its `path` waypoints (`bot_guide_step_path`), in idx order,
+    /// Zygor step_order -> its `path` waypoints (`bot_guide_step_path`), in idx order,
     /// each a located `goto` row of its own (InstanceMap/MapId the waypoint's map, LocUiMap its floor's UiMap) so its
     /// floor is resolved the way a step point's is. The rows' addresses are stable for the route's lifetime.
     std::map<uint32, std::vector<BotGuideStep>> Paths;
@@ -456,7 +456,7 @@ struct BotGuideRoute
     }
 };
 
-/// Mirrors the `bot_guide_map.kind` ENUM (item 486). `Zone` is a levelling guide;
+/// Mirrors the `bot_guide_map.kind` ENUM. `Zone` is a levelling guide;
 /// values are the ENUM's 1-based index (`CAST(kind AS UNSIGNED)`); every other kind is a post-cap guide, only ever handed to a max-level bot.
 enum class BotGuideKind : uint8
 {
@@ -536,11 +536,11 @@ public:
     /// unchanged. A persisted cursor on such a guide (a chain, a step jump, a GM stage) is kept by
     /// `ResumeRouteCursor`: the refusal is the selection's only.
     ///
-    /// Item 486: a max-level bot tries `zone` first, then the post-cap kinds
+    /// A max-level bot tries `zone` first, then the post-cap kinds
     /// (daily, reputation, side, profession, petsmount, achievement, title, raiding),
     /// one kind at a time; an empty kind is skipped with a log line.
     ///
-    /// Item 1045: a guide whose quests are mostly dead (`DeadShareOf` >= `DEAD_SHARE_THRESHOLD`) is refused in
+    /// A guide whose quests are mostly dead (`DeadShareOf` >= `DEAD_SHARE_THRESHOLD`) is refused in
     /// every selection path. `SelectRoute` runs with that refusal on; when it finds nothing and at least one
     /// guide was refused for it, it runs once more with the refusal off (today's order) and logs
     /// `Guide.selection.selected via=dead_share_exempt`.
@@ -558,30 +558,30 @@ public:
     /// otherwise, or when \a exclude holds the guide. Logs `Guide.selection.selected via=chromie_time_choice` with
     /// \a from (the selection path asking).
     BotGuideRoute const* SelectChromieTimeChoice(Player* bot, std::vector<std::string> const* exclude, char const* from);
-    /// Item 1331: on a map no loaded travel edge leaves, the bot's class guide that starts on that map and is refused
+    /// On a map no loaded travel edge leaves, the bot's class guide that starts on that map and is refused
     /// only for the bot's level above its band maximum (`via=exitless_map_class_guide`); nullptr on a map with an exit.
     BotGuideRoute const* SelectExitlessMapClassGuide(Player* bot, std::vector<std::string> const* exclude);
 
-    /// Item 1045: `SelectRoute` with the dead-share refusal on and no exemption: nullptr when every open guide is dead.
+    /// `SelectRoute` with the dead-share refusal on and no exemption: nullptr when every open guide is dead.
     /// The chain successor and the cursor resume ask it whether a non-dead alternative exists.
     BotGuideRoute const* SelectRouteStrict(Player* bot, std::vector<std::string> const* exclude = nullptr);
 
-    /// Item 1045: true when \a key's dead quests / distinct quests >= `DEAD_SHARE_THRESHOLD`.
+    /// True when \a key's dead quests / distinct quests >= `DEAD_SHARE_THRESHOLD`.
     /// \a quests / \a dead receive the counts (0 for a guide with no quest steps).
     bool IsGuideDead(std::string const& key, uint32* quests = nullptr, uint32* dead = nullptr) const;
     static constexpr double DEAD_SHARE_THRESHOLD = 0.85;
 
-    /// Item 614: a trip to `mapId` failed for this bot (the planner/estimate said a mode
+    /// A trip to `mapId` failed for this bot (the planner/estimate said a mode
     /// exists, execution proved none completes it - e.g. a portal edge whose object is not
     /// spawned). `SelectRoute` stops offering that map's guides to the bot as off-map
     /// fallbacks until `ClearRefusedMaps` (logout), so one refusal costs one reselect, not
     /// one per guide on that continent.
     void NoteTravelRefused(ObjectGuid guid, uint32 mapId);
     void ClearRefusedMaps(ObjectGuid guid);
-    /// Item 1209: the bot's entry in BotMgr::LogoutBot's teardown list: its refused maps (`ClearRefusedMaps`)
+    /// The bot's entry in BotMgr::LogoutBot's teardown list: its refused maps (`ClearRefusedMaps`)
     /// and its UI-map floor choices (`_floorCache`, `_floorDiagAt`, keyed by (bot, step)).
     void StopBot(ObjectGuid guid);
-    /// Item 1209: how many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones (none).
+    /// How many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones (none).
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
 
     /// The level the guide's content starts at, from the index built at Load
@@ -590,7 +590,7 @@ public:
     uint16 GetGuideContentMinLevel(std::string const& key) const;
 
     /// The class \a key belongs to, 0 = any class. Built at Load from
-    /// `bot_guide_class` (roadmap item 250).
+    /// `bot_guide_class`.
     uint8 GuideClass(std::string const& key) const;
 
     /// Whether \a key is a guide a bot of \a botClass / \a botLevel may walk, with
@@ -608,15 +608,15 @@ public:
     /// already matches the selection row itself (`CandidateMatchesBot`), and the
     /// two sites that load a route *by key* - a chain successor (Zygor's `next`,
     /// `FindChainedRouteOnMap` / `GetNextRoute`) and a persisted cursor
-    /// (`BotQuestMgr::ResumeRouteCursor`, which used to trust the stored key for
-    /// its own sake) - ask here. Roadmap item 250.
+    /// (`BotQuestMgr::ResumeRouteCursor`, which does not trust the stored key for
+    /// its own sake) - ask here.
     /// \a aboveBandOnly (when given) is set true when the only refusal is the bot's level above the guide's band
     /// maximum (the class fits, the level is not below the minimum), and \a bandMax receives that maximum: the resume
-    /// check keeps such a cursor on a map the bot cannot leave (item 1312).
+    /// check keeps such a cursor on a map the bot cannot leave.
     bool GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason = nullptr,
         bool* aboveBandOnly = nullptr, uint16* bandMax = nullptr) const;
 
-    /// Item 743: false when the guide has a compiled `condition_valid` (`bot_guide_valid`) the bot fails (a
+    /// False when the guide has a compiled `condition_valid` (`bot_guide_valid`) the bot fails (a
     /// `chromie_time` or unparsed row counts as true). \a why receives the failing row text. Every path that hands
     /// a bot a guide asks; a guide with no row is valid.
     bool GuideValidForBot(Player* bot, std::string const& key, std::string* why = nullptr) const;
@@ -632,7 +632,7 @@ public:
     /// The level the core resolves a *target creature* to for \a bot - the
     /// number the bot's combat, aggro and XP actually use, so the number a
     /// "do not walk into this" guard has to compare against the bot's own level
-    /// (roadmap item 101's step guard).
+    ///.
     ///
     /// It is the creature's content band, **redirected by \a bot's own
     /// `CtrOptions` flags** the way `Creature::GetViewerScalingLevels` redirects
@@ -652,29 +652,29 @@ public:
 
     /// Resolve a step's compiled world coordinate (world_x/world_y) on the bot's current map;
     /// the height is sampled from the terrain. Returns false when the coordinate cannot be resolved.
-    /// Item 1059: \a ruleOut, when given, is the floor rule that chose z (`single`, `walkable`, `fallback-ground`, `snap`, ...).
+    /// \a ruleOut, when given, is the floor rule that chose z (`single`, `walkable`, `fallback-ground`, `snap`, ...).
     bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z, char const** ruleOut = nullptr) const;
-    /// Item 1162: the floor at (\a x, \a y) over the full height range (every floor ProbeFloors finds; of them the ones
+    /// The floor at (\a x, \a y) over the full height range (every floor ProbeFloors finds; of them the ones
     /// with a navmesh polygon when any has one) nearest \a refZ. False when no floor is found.
     bool NearestFloorAt(Player* bot, float x, float y, float refZ, float& z) const;
-    /// Item 1162: a dungeon step's floor when ResolveCoordinate's floor rules leave it on the terrain's top (`ground`):
+    /// A dungeon step's floor when ResolveCoordinate's floor rules leave it on the terrain's top (`ground`):
     /// NearestFloorAt the step's named target spawn (FindTargetSnap, \a ruleOut `any-target`), else the bot
     /// (`any-bot`). False when no floor is found.
     bool ResolveDungeonFloor(Player* bot, BotGuideStep const& step, float& z, char const** ruleOut) const;
-    /// Item 867 rule 2: the spawn of the step's named target within Bot.Questing.TargetSnapYd of its point.
+    /// The spawn of the step's named target within Bot.Questing.TargetSnapYd of its point.
     bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const;
-    /// Item 867 rule 1: of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
-    /// Item 1059: chosen by the walk from the ground under the bot over the floors with a navmesh polygon; \a how is the
+    /// Of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
+    /// Chosen by the walk from the ground under the bot over the floors with a navmesh polygon; \a how is the
     /// rule taken (`walk`, `walk-offmesh`, `fallback-target`, `fallback-ground`, `fallback-bot`).
     float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors,
         char const** how = nullptr) const;
-    /// Item 980: an `objective` step takes the floor of its quest objective's target spawn, when one of \a floors is.
-    /// Item 1092: so does a step that names its target (accept, turnin, talk, kill).
+    /// An `objective` step takes the floor of its quest objective's target spawn, when one of \a floors is.
+    /// So does a step that names its target (accept, turnin, talk, kill).
     bool PreferTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const;
-    /// Item 1008: an `objective` step takes the floor of \a floors that lies inside a scripted or quest-bound
+    /// An `objective` step takes the floor of \a floors that lies inside a scripted or quest-bound
     /// AreaTrigger.db2 trigger on the bot's map at the step's (x, y), when those floors are one level; false otherwise.
     bool PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors, float& z) const;
-    /// Item 930 diag: the floors at a step point, their UiMap and path, and the z chosen (rate-limited per bot+step).
+    /// Diagnostic: the floors at a step point, their UiMap and path, and the z chosen (rate-limited per bot+step).
     void LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
         char const* rule, float chosenZ) const;
 
@@ -709,9 +709,8 @@ public:
     /// guid through `TYPEMASK_ITEM` exactly as it does a creature or gameobject
     /// guid, so an item is as much a giver as they are. Quest 26353 ("Captain
     /// Sanders' Hidden Treasure") has neither a creature nor a gameobject
-    /// starter - item 1357 is the only thing that starts it - and 20 of the 35
-    /// accept steps in the Eastern Kingdoms guides that have no creature and no
-    /// gameobject starter are of that shape. Reverse of the item templates'
+    /// starter - Captain Sanders' Treasure Map (1357) is the only thing that starts it - and other accept steps
+    /// with no creature and no gameobject starter are of that shape. Reverse of the item templates'
     /// `StartQuestID` (this branch has no `world.item_template`); when several
     /// items start one quest the lowest entry id wins, so it is deterministic.
     uint32 GetQuestStarterItem(uint32 questId) const;
@@ -721,18 +720,18 @@ public:
     /// the guide has no successor (or its steps are not imported). The returned
     /// pointer is stable for the lifetime of the manager.
     ///
-    /// Item 790: a successor in \a exclude (the bot's own deadly routes,
+    /// A successor in \a exclude (the bot's own deadly routes,
     /// `BotQuestMgr::DeadlyRoutes`) or one whose opening accept is blocked
     /// (`OpeningPrerequisiteBlock`) is left for later exactly like an above-content
     /// one; \a exclude is also passed to the on-map re-selection it falls back to.
-    /// Item 861: \a jumpTarget (not null) is the successor a step's `|next "<guide>"` jump names; it is
+    /// \a jumpTarget (not null) is the successor a step's `|next "<guide>"` jump names; it is
     /// checked exactly like the `next` chain's successor.
     /// A bot `SelectChromieTimeChoice` hands the Chromie Time guide gets it here before any successor; with
     /// `Bot.ChromieTime.Expansion` off, a successor that is the Chromie Time guide is refused and the bot reselects.
     BotGuideRoute const* GetNextRoute(Player* bot, std::string const& currentKey,
         std::vector<std::string> const* exclude = nullptr, std::string const* jumpTarget = nullptr);
 
-    /// Item 790: the prerequisite that blocks \a route's opening for \a bot, or 0.
+    /// The prerequisite that blocks \a route's opening for \a bot, or 0.
     /// The opening is the route's first `accept` step whose quest the bot has not
     /// rewarded, does not hold, and is not variant-excluded from (class/race); it is
     /// blocked when `BotQuestMgr::GetBlockingPrerequisite` names a quest and that
@@ -746,7 +745,7 @@ public:
     /// re-routed onto the bot's own map. Returns nullptr when there is no
     /// successor or its steps are not imported.
     BotGuideRoute const* GetNextRouteRaw(std::string const& currentKey, uint8 faction = 0);
-    /// Item 861: the raw route a jump names (\a key), without GetNextRoute's checks; nullptr when not imported.
+    /// The raw route a jump names (\a key), without GetNextRoute's checks; nullptr when not imported.
     BotGuideRoute const* GetJumpRouteRaw(std::string const& key, uint8 faction) { return LoadRoute("zygor", key, faction); }
 
     /// 1 = Alliance, 2 = Horde, 0 = no bot (no faction filter). The compiled
@@ -775,7 +774,7 @@ public:
     /// compiled dungeon guide, which is the control case: the run falls back to
     /// the proximity pack finder. The returned pointer is stable for the lifetime
     /// of the manager.
-    /// Item 1162: the guide's rows for \a faction (1 = Alliance, 2 = Horde) plus its `Both` rows - a dungeon guide
+    /// The guide's rows for \a faction (1 = Alliance, 2 = Horde) plus its `Both` rows - a dungeon guide
     /// compiles one copy per faction where the faction bodies differ - cached per (map, faction); faction 0 loads
     /// every row.
     BotGuideRoute const* GetDungeonRoute(uint32 instanceMap, uint8 faction);
@@ -786,7 +785,7 @@ public:
 
     /// The instance-route waypoints of \a instanceMap (`bot_instance_route`), in
     /// `ordinal` order - the authored skeleton a run follows when its compiled
-    /// guide has no actionable order left (roadmap item 49). Loaded once by
+    /// guide has no actionable order left. Loaded once by
     /// `Load`, all maps; a map absent here has none (the compiler has not emitted
     /// rows for it), which is the normal case, and the runtime then falls back to
     /// the map-wide nearest live spawn anchor. Returns nullptr when the map has
@@ -802,7 +801,7 @@ public:
 
     bool IsLoaded() const { return _loaded; }
     /// The loaded step with this `bot_guide_step.id`; when no loaded route has it, the route is
-    /// loaded for the bot's faction first (the `.bots guide cond` GM command, item 508).
+    /// loaded for the bot's faction first (the `.bots guide cond` GM command).
     BotGuideStep const* FindStepById(uint32 stepId, Player* bot);
 
     uint32 GetRouteCount() const { return uint32(_routes.size()); }
@@ -820,7 +819,7 @@ private:
         BotGuideCandidate const* FirstContentAbove = nullptr;
         uint16 FirstContentAboveMin = 0;
         uint32 ContentAboveCount = 0;
-        /// Item 790: candidates refused because their opening accept is blocked by
+        /// Candidates refused because their opening accept is blocked by
         /// a prerequisite the bot lacks and the guide does not contain.
         uint32 PrerequisiteCount = 0;
         std::set<std::string> PrerequisiteKeys;
@@ -828,13 +827,13 @@ private:
         /// still levelling, and the first of them.
         BotGuideCandidate const* FirstSide = nullptr;
         uint32 SideCount = 0;
-        /// Item 1001: same-map candidates the router cannot reach from the bot, and the first.
+        /// Same-map candidates the router cannot reach from the bot, and the first.
         BotGuideCandidate const* FirstUnreachable = nullptr;
         uint32 UnreachableCount = 0;
-        /// Item 743: guides refused because the bot fails their `condition_valid` (each key once per pass).
+        /// Guides refused because the bot fails their `condition_valid` (each key once per pass).
         uint32 InvalidCount = 0;
         std::set<std::string> InvalidKeys;
-        /// Item 1045: candidates refused because most of their quests are dead, and the first.
+        /// Candidates refused because most of their quests are dead, and the first.
         BotGuideCandidate const* FirstDeadShare = nullptr;
         std::vector<std::string> DeadShareKeys;     // every refused key, in selection order (each logged once)
         uint32 DeadShareCount = 0;
@@ -847,18 +846,18 @@ private:
     BotGuideRoute const* FindChainedRouteOnMap(Player* bot, std::string const& key, uint32 mapId, uint8 faction,
         std::vector<std::string> const* exclude, RouteRefusals& refusals, bool refuseDead = false);
 
-    /// Item 1001: false when the guide \a key has a located start point on \a map and the router
+    /// False when the guide \a key has a located start point on \a map and the router
     /// finds no route to it from \a bot; true when it does or the guide has no start point to ask about.
     /// \a memo (per selection pass) answers a repeated key without a second Reach.
     bool SameMapStartReachable(Player* bot, std::string const& key, uint32 map, std::unordered_map<std::string, bool>& memo);
 
-    /// Item 790: true (and counted/logged once in \a refusals) when \a route's
+    /// True (and counted/logged once in \a refusals) when \a route's
     /// opening is prerequisite-blocked for \a bot (`OpeningPrerequisiteBlock`).
     static bool PrerequisiteRefused(Player* bot, BotGuideRoute const& route, RouteRefusals& refusals);
 
     /// The selection for one candidate kind; \a quiet drops the
     /// "no guide" logs (an empty post-cap kind is logged by `SelectRoute`).
-    /// Item 1045: \a refuseDead turns the dead-share refusal on; \a deadRefused (when set) is raised if it refused one.
+    /// \a refuseDead turns the dead-share refusal on; \a deadRefused (when set) is raised if it refused one.
     /// The mode is an argument, never a member: selections run from several map update threads.
     BotGuideRoute const* SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet,
         bool refuseDead = false, bool* deadRefused = nullptr);
@@ -871,10 +870,10 @@ private:
     /// Fill \a route with the rows of `bot_guide_step` for its source/key that
     /// \a faction can walk ('Both' rows always; \a faction 0 loads every row).
     void LoadRouteSteps(BotGuideRoute& route, uint8 faction);
-    void LoadRouteJumps(BotGuideRoute& route);     // item 861
-    void OrderGuideChains();                        // item 1115: chain order inside a band
-    void LoadStepDefects();                         // item 887: bot_guide_step_defect (owner guide) + the stale-row guard
-    /// Item 1302: a `quest_missing` / `no_starter` / `no_ender` row the world data this server loaded contradicts.
+    void LoadRouteJumps(BotGuideRoute& route);
+    void OrderGuideChains();                        // chain order inside a band
+    void LoadStepDefects();                         // bot_guide_step_defect (owner guide) + the stale-row guard
+    /// A `quest_missing` / `no_starter` / `no_ender` row the world data this server loaded contradicts.
     bool DefectContradictedByLoadedWorld(BotGuideStepDefect const& defect) const;
 
     /// Load (or return the already-loaded) route for \a key and \a faction: the
@@ -892,12 +891,11 @@ private:
     /// cursor - is not one of the candidates, so this is how it is still asked
     /// for the band its selection row declares.
     std::map<std::string, std::size_t> _candidateByKey;
-    /// guide key -> the class the guide belongs to (`bot_guide_class`, roadmap item
-    /// 250), derived from the guide's own class marker. Merged into the candidate's
+    /// guide key -> the class the guide belongs to (`bot_guide_class`), derived from the guide's own class marker. Merged into the candidate's
     /// `Class` at load, and consulted for a key no selection row covers. A key
     /// absent here has no class marker and is available to every class.
     std::map<std::string, uint8> _guideClasses;
-    /// Item 743: guide key -> the `bot_condition` (owner guide) id of its `condition_valid` (`bot_guide_valid`).
+    /// Guide key -> the `bot_condition` (owner guide) id of its `condition_valid` (`bot_guide_valid`).
     std::map<std::string, uint32> _guideValid;
     /// Refuses \a key once per \a refusals pass: logs, counts and returns true when the bot fails its validity.
     bool ValidityRefused(Player* bot, std::string const& key, RouteRefusals& refusals) const;
@@ -910,7 +908,7 @@ private:
     std::map<std::string, std::size_t> _routeIndex;
     /// guide key -> Zygor `next` guide key.
     std::map<std::string, std::string> _nextGuide;
-    /// Item 1115: chain member key -> index into `_chainMembers` (its component), and each component's member keys.
+    /// Chain member key -> index into `_chainMembers` (its component), and each component's member keys.
     std::map<std::string, uint32> _chainComponent;
     std::vector<std::vector<std::string>> _chainMembers;
     /// guide key -> the map its content is on (majority of its zone coordinates),
@@ -922,7 +920,7 @@ private:
     /// loc_source names a place). Reachability at selection is judged by this, not by the majority
     /// map (a Dark Iron / Mechagnome starter guide starts on 2081 / 2268 and finishes in Stormwind).
     std::map<std::string, uint32> _guideStartMaps;
-    /// Item 751: the first located step's world point per guide (the router's target for "can the bot reach it").
+    /// The first located step's world point per guide (the router's target for "can the bot reach it").
     struct GuideStartPoint { uint32 Map = 0; float X = 0.0f, Y = 0.0f; uint32 UiMap = 0; };
     std::map<std::string, GuideStartPoint> _guideStartPoints;
     mutable std::mutex _refusedMapsMutex;
@@ -934,7 +932,7 @@ private:
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;   // bot-state: teardown BotGuideMgr::StopBot
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, uint32> _floorDiagAt;   // bot-state: teardown BotGuideMgr::StopBot
     // bot-state: teardown BotGuideMgr::ClearRefusedMaps
-    std::map<ObjectGuid, std::set<uint32>> _refusedMaps;   // item 614: session-only
+    std::map<ObjectGuid, std::set<uint32>> _refusedMaps;   // session-only
     /// guide key -> the level its content starts at (the min over its steps of
     /// the `ContentTuning` band min, and the max of the band max). Built in the
     /// same one-shot pass as `_guideMaps`, so selection can honour the content's
@@ -954,10 +952,10 @@ private:
     /// handed to `BotDungeonMgr` stay valid when another map's guide is loaded.
     std::deque<BotGuideRoute> _dungeonRoutes;
     std::map<std::pair<uint32, uint8>, std::size_t> _dungeonRouteIndex;     // (instance map, faction) -> _dungeonRoutes
-    /// Item 1162: bot_guide_step.id -> its `path` waypoints (`bot_guide_step_path`), loaded once by `Load`.
+    /// Bot_guide_step.id -> its `path` waypoints (`bot_guide_step_path`), loaded once by `Load`.
     std::unordered_map<uint32, std::vector<BotGuidePathRow>> _stepPaths;
     /// instance map -> the authored instance-route waypoints
-    /// (`bot_instance_route`, roadmap item 49). Loaded once by `Load`; a map
+    /// (`bot_instance_route`). Loaded once by `Load`; a map
     /// absent here has none and the runtime falls back to the map-wide nearest
     /// live spawn anchor.
     std::map<uint32, std::vector<BotInstanceRoutePoint>> _instanceRoutes;
@@ -965,7 +963,7 @@ private:
     std::unordered_map<uint32, std::vector<BotGuideHuntPoint>> _huntPoints;
     /// bot_guide_step.id -> its accepted dead-target rows (`bot_guide_step_defect`), loaded once by `Load`.
     std::unordered_map<uint32, std::vector<BotGuideStepDefect>> _stepDefects;
-    /// Item 1045: guide key -> {distinct quests, dead quests}, computed once by `LoadStepDefects` (read-only afterwards).
+    /// Guide key -> {distinct quests, dead quests}, computed once by `LoadStepDefects` (read-only afterwards).
     std::unordered_map<std::string, std::pair<uint32, uint32>> _guideDeadShare;
     /// quest id -> every starter creature entry, ascending (reverse of creature_queststarter).
     std::map<uint32, std::vector<uint32>> _questStarters;
@@ -977,7 +975,7 @@ private:
     /// quest id -> starter item entry (reverse of the item templates' StartQuestID).
     std::map<uint32, uint32> _questItemStarters;
     bool _loaded = false;
-    /// Item 436: guards the lazily-filled route caches (_routes/_routeIndex/_dungeonRoutes/
+    /// Guards the lazily-filled route caches (_routes/_routeIndex/_dungeonRoutes/
     /// _dungeonRouteIndex) and the _lethalGuides rebuild against concurrent map-update threads.
     mutable std::recursive_mutex _cacheMutex;
 };

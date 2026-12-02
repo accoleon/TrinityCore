@@ -127,7 +127,7 @@ namespace
     void LogTake(Player const* bot, ChrSpecializationRole role, uint32 specId, uint32 previous,
         BotSpecMgr::RoleCounts const& roles, std::string const& classCounts, char const* suffix)
     {
-        // Item 832: the assignment is a `Combat.spec.spec_set` row.
+        // The assignment is a `Combat.spec.spec_set` row.
         BotEvent("Combat", "spec", "spec_set").Bot(bot).By("framework").UInt("from", previous).UInt("to", specId)
             .Str("from_name", BotRotationMgr::GetSpecName(previous)).Str("to_name", BotRotationMgr::GetSpecName(specId))
             .Str("why", "roster").Str("role", RoleName(role)).Str("roster_roles", DescribeRoles(roles))
@@ -231,7 +231,7 @@ std::vector<uint32> BotSpecMgr::GetRoleSpecs(uint8 charClass, ChrSpecializationR
         if (spec->GetRole() != role)
             continue;
 
-        // Item 518 Part D: Augmentation is a support spec that deals little damage
+        // Augmentation is a support spec that deals little damage
         // alone; a questing bot is never given it as its damage spec.
         if (role == ChrSpecializationRole::Dps && spec->ID == SPEC_EVOKER_AUGMENTATION)
             continue;
@@ -781,7 +781,7 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
 void BotSpecMgr::StopBot(ObjectGuid guid)
 {
-    // Item 1216: the decision cadence lives on the bot's `BotAI` and dies with it on logout; a bot stopped while it is
+    // The decision cadence lives on the bot's `BotAI` and dies with it on logout; a bot stopped while it is
     // still in the world is reset here, which is what erasing its entry from the per-bot map did. Called on the world
     // thread (`BotMgr` logout), outside the map update, so touching this bot's state is not a race with its tick.
     if (Player* const player = ObjectAccessor::FindConnectedPlayer(guid))
@@ -789,7 +789,7 @@ void BotSpecMgr::StopBot(ObjectGuid guid)
             state->Reset();
 
     std::lock_guard<std::mutex> guard(_lock);
-    // Item 1209: a PlayerChoice pick not yet held ends with the session.
+    // A PlayerChoice pick not yet held ends with the session.
     _choicePicks.erase(guid);
 }
 

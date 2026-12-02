@@ -1760,7 +1760,7 @@ Item* Item::CloneItem(uint32 count, Player const* player /*= nullptr*/) const
     newItem->SetExpiration(m_itemData->Expiration);
     newItem->SetBonuses(m_itemData->ItemBonusKey->BonusListIDs);
     // A clone is a *copy*, so it keeps the level its source was locked to; resolving a fresh one
-    // from whoever is cloning would move an item that was locked when it dropped (roadmap item 155).
+    // from whoever is cloning would move an item that was locked when it dropped.
     if (uint32 fixedLevel = GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL))
         newItem->SetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL, fixedLevel);
     // player CAN be NULL in which case we must not update random properties because that accesses player's item update queue
@@ -2317,8 +2317,8 @@ uint32 Item::GetItemLevel(Player const* owner) const
         azeriteLevel = azeriteItem->GetEffectiveLevel();
 
     // Modifier 28 is the per-item tuning override; nothing writes it, so a dropped item resolves the
-    // tuning its own bonus data carries, through the *owner's* CtrOptions (roadmap item 155, the item
-    // side of item 45's `Creature::GetViewerScalingLevels`): a Timewalking viewer redirects that
+    // tuning its own bonus data carries, through the *owner's* CtrOptions (the item
+    // side of `Creature::GetViewerScalingLevels`): a Timewalking viewer redirects that
     // tuning to a level-up band, a viewer outside a timeline keeps the content's own band, and an
     // item this owner already has locked at a level (`fixedLevel` below) ignores the band anyway.
     uint32 overrideContentTuningId = GetModifier(ITEM_MODIFIER_CONTENT_TUNING_ID);
@@ -2922,7 +2922,7 @@ void Item::SetFixedLevel(Player const* owner)
     if (_bonusData.PlayerLevelToItemLevelCurveId)
     {
         // The curve is evaluated at the owner's own level, clamped into the content tuning band the
-        // *owner* sees (roadmap item 155). Passing only `_bonusData.ContentTuningId` here - which is
+        // *owner* sees. Passing only `_bonusData.ContentTuningId` here - which is
         // what this did - clamps a Timewalking viewer into the unredirected band, so a legacy item
         // (tuning 819 is `[30..30]`, a Zul'Gurub item's 18 is `[10..30]`) locks every receiver to the
         // band's cap whatever their own level is.

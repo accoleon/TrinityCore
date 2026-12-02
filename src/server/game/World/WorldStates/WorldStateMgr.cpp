@@ -34,7 +34,7 @@ namespace
 {
 constexpr int32 WORLDSTATE_ANY_MAP = -1;
 
-// Item 317: DBErrors residual family. The per-row finding stays at DEBUG; LoadFromDB flushes one
+// DBErrors residual family. The per-row finding stays at DEBUG; LoadFromDB flushes one
 // ERROR summary with the occurrence count, the distinct affected ids and a few samples.
 struct DberrorsFamilyAggregate
 {

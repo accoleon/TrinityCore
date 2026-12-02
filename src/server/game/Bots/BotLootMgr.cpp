@@ -269,7 +269,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
         // bags are still full (it stays in the container for a real player).
         if (lootItem->type == LootItemType::Item)
         {
-            // Item 1014: an item the bot can neither sell, use nor quest with is not taken; it stays for a real player.
+            // An item the bot can neither sell, use nor quest with is not taken; it stays for a real player.
             if (sConfigMgr->GetBoolDefault("Bot.Loot.DiscardJunk", true))
                 if (ItemTemplate const* lootProto = sObjectMgr->GetItemTemplate(lootItem->itemid))
                     if (IsBagJunk(bot, lootProto, nullptr))
@@ -298,10 +298,9 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
 
             if (msg != EQUIP_ERR_OK)
             {
-                // The line has to name the actual reason: it used to say "no room"
-                // for every result, so a count limit - or an item the server does
-                // not know - looked exactly like full bags (live: quest 26347
-                // stalled with `has no room for loot item 58204`).
+                // The line has to name the actual reason: "no room" for every result
+                // would make a count limit - or an item the server does
+                // not know - look exactly like full bags.
                 char const* reason = "refused";
                 if (msg == EQUIP_ERR_INV_FULL)
                     reason = "inv_full";
@@ -326,7 +325,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
 
 namespace
 {
-    /// Item 834: `Items.bags.kept` is written once per (bot, item guid) per login, and again only when the
+    /// `Items.bags.kept` is written once per (bot, item guid) per login, and again only when the
     /// reason, role, spec or score changes. CollectSurplus runs on map threads (the sweep, the vendor check).
     struct KeptKey
     {
@@ -407,12 +406,12 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
             return ItemSearchCallbackResult::Continue;
         if (item->IsBag() || item->IsNotEmptyBag())
             return ItemSearchCallbackResult::Continue;
-        // Item 666: the rotation's `use_item` consumables (food, drink, potions, healthstone) are what the bags are for.
+        // The rotation's `use_item` consumables (food, drink, potions, healthstone) are what the bags are for.
         if (BotConsumables::Classify(proto))
             return ItemSearchCallbackResult::Continue;
         if (item->GetSellPrice(bot, true) == 0)
             return ItemSearchCallbackResult::Continue;
-        // Item 890: an item a quest in the log still uses (held 1/1 included) is not surplus.
+        // An item a quest in the log still uses (held 1/1 included) is not surplus.
         if (bot->GetQuestObjectiveForItem(proto->GetId(), /*onlyIncomplete*/ false) || bot->HasQuestForItem(proto->GetId()))
         {
             EmitKept(bot, item, proto, "quest_item", 0, 0, 0.0f, false);
@@ -430,7 +429,7 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
             if (verdict.Upgrade || verdict.FutureUpgrade)
                 return ItemSearchCallbackResult::Continue;
 
-            // Item 518 Part C: a seated bot with a pending spec restore keeps the
+            // A seated bot with a pending spec restore keeps the
             // weapons / off hands of the spec it goes back to.
             if (uint32 const restoreSpec = sBotLfgMgr->GetPendingRestoreSpec(bot->GetGUID()))
             {
@@ -445,10 +444,10 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
                 }
             }
 
-            // Layer 1 of roadmap item 95: keep what a *role* the class can be
+            // Layer 1: keep what a *role* the class can be
             // seated in would wear, even though this spec has no use for it. A
             // Fury warrior's ruleset has no SHIELD row, so `Evaluate` calls a
-            // shield "not usable by this class/spec" and this sweep used to
+            // shield "not usable by this class/spec" and this sweep would
             // vendor exactly the gear the tank seat needs (a questing bot never
             // gets tank gear otherwise). Bounded by the class's own role specs -
             // warrior: shields and tank plate, nothing else.

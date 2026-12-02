@@ -308,7 +308,7 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
         });
     }
 
-    // Item 1220: the next Winter's Shroud, for the bot healer's predictor (the cast time is tracked where the
+    // The next Winter's Shroud, for the bot healer's predictor (the cast time is tracked where the
     // private TaskScheduler repeats it).
     void GetUpcomingCasts(std::vector<UpcomingCast>& out) const override
     {

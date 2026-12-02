@@ -641,11 +641,11 @@ void Unit::UpdateSplinePosition()
             return;
     }
 
-    // Item 1065: a bot on a ground spline stands on the surface under it, the way a client's collision puts its feet on
+    // A bot on a ground spline stands on the surface under it, the way a client's collision puts its feet on
     // the surface every frame (BotSteer::GroundSnapZ). The spline itself (its points, packets and end) is unchanged.
     // A Flying-flag spline on a bot that only has CAN_FLY (a flying-capable mount on the ground) is a ground walk:
     // MoveSplineInit sets the flag from CAN_FLY; an air leg has MOVEMENTFLAG_FLYING (!IsFlying below) and a taxi is IsInFlight.
-    // Item 1324: a bot wading in liquid it does not swim in (shallow lava, a stream) is snapped too. Unsnapped, the spline's
+    // A bot wading in liquid it does not swim in (shallow lava, a stream) is snapped too. Unsnapped, the spline's
     // z sits under the terrain, GetLiquidStatus reads NO_WATER there, the next update snaps it back into the liquid, and
     // Unit::UpdateLiquidStatusOnPositionChange removes and re-casts the liquid's spell (Lava 372339) on every flip.
     else if (IsPlayer() && IsInWorld()
@@ -1087,7 +1087,7 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
                     absorbLog.OriginalDamage = damageInfo.GetOriginalDamage();
                     absorbLog.LogData.Initialize(victim);
                     victim->SendCombatLogMessage(&absorbLog);
-                    BotAI::NoteAbsorbPart(victim, absorbLog.AbsorbSpellID, currentAbsorb);   // item 1142
+                    BotAI::NoteAbsorbPart(victim, absorbLog.AbsorbSpellID, currentAbsorb);
                 }
             }
 
@@ -1095,8 +1095,7 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
         }
     }
 
-    // The damage funnel's own account of the hit (roadmap item 221's measurement
-    // gap, `Bot.Debug.CombatMetrics`). This is the one place every hit passes, so
+    // The damage funnel's own account of the hit (`Bot.Debug.CombatMetrics`). This is the one place every hit passes, so
     // a bot's dealt/taken is the number the server really applied and not a cast
     // count - and `damageTaken` is final here: the absorb-overkill block above is
     // the last thing that moves it, and a killing blow can only credit the
@@ -1104,12 +1103,12 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     // criteria credits). With the key off this costs one bool read.
     if (sBotCombatMetrics->IsEnabled())
         sBotCombatMetrics->OnDamage(attacker, victim, killed ? health : damageTaken, damagetype, spellProto);
-    // Item 1130, item 1122: a bot's hit (any specialization), the same applied amount (`Combat.damage.done`).
+    // A bot's hit (any specialization), the same applied amount (`Combat.damage.done`).
     BotAI::NoteDamageDone(attacker, victim, killed ? health : damageTaken, uint32(damagetype), spellProto, killed);
 
-    // The healer's projected-health window (`Bot.Heal.PredictMs`, item 766): the same applied
+    // The healer's projected-health window (`Bot.Heal.PredictMs`): the same applied
     // amount, for a player victim. With the key at 0 this is one bool read.
-    // Item 995: a creature's window too (the drain rate a SMART_EVENT_HEALTH_PCT prediction reads,
+    // A creature's window too (the drain rate a SMART_EVENT_HEALTH_PCT prediction reads,
     // fed by a player's or a pet's hit), and the learned store: a creature's direct spell hit on a
     // player, before absorbs (what a shield has to soak).
     if (sBotHealPredict->IsEnabled() && (victim->IsPlayer() || (attacker && attacker->IsControlledByPlayer())))
@@ -1117,7 +1116,7 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     if (damagetype == SPELL_DIRECT_DAMAGE && spellProto && sBotHealPredict->IsIncomingEnabled())
         sBotHealPredict->OnEnemySpellHit(attacker, victim, spellProto,
             uint64(damage) + (cleanDamage ? cleanDamage->absorbed_damage : 0));
-    // Item 1033: the same hit (and periodic ticks, melee swings) credited to its cast instance.
+    // The same hit (and periodic ticks, melee swings) credited to its cast instance.
     if (damagetype != DOT && sBotHealPredict->IsIncomingEnabled())
         sBotHealPredict->OnEnemyDamage(attacker, victim, spellProto, int32(damagetype),
             uint64(damage) + (cleanDamage ? cleanDamage->absorbed_damage : 0));
@@ -1705,7 +1704,7 @@ void Unit::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss)
             damageShield.SchoolMask = spellInfo->SchoolMask;
             damageShield.LogAbsorbed = damageInfo.GetAbsorb();
 
-            // item 1142: Combat.damage.taken for a bot hit by a damage shield, from this packet's fields (before the hit)
+            // Combat.damage.taken for a bot hit by a damage shield, from this packet's fields (before the hit)
             BotAI::NoteDamageShieldTaken(victim, this, spellInfo, damage, damageShield.OriginalDamage, damageShield.LogAbsorbed, damageInfo.GetResist());
 
             Unit::DealDamage(victim, this, damage, nullptr, SPELL_DIRECT_DAMAGE, spellInfo->GetSchoolMask(), spellInfo, true);
@@ -2019,11 +2018,11 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
             absorbLog.OriginalDamage = damageInfo.GetOriginalDamage();
             absorbLog.LogData.Initialize(damageInfo.GetVictim());
             damageInfo.GetVictim()->SendCombatLogMessage(&absorbLog);
-            BotAI::NoteAbsorbPart(damageInfo.GetVictim(), absorbLog.AbsorbSpellID, currentAbsorb);   // item 1142
+            BotAI::NoteAbsorbPart(damageInfo.GetVictim(), absorbLog.AbsorbSpellID, currentAbsorb);
         }
     }
 
-    // Blessed Hammer (item 651): the attacker's 204301 eff1 budget reduces its damage to the hammer's caster
+    // Blessed Hammer: the attacker's 204301 eff1 budget reduces its damage to the hammer's caster
     constexpr uint32 SPELL_PALADIN_BLESSED_HAMMER_DAMAGE = 204301;
     if (Unit* attacker = damageInfo.GetAttacker())
     {
@@ -2058,7 +2057,7 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
                 absorbLog.OriginalDamage = damageInfo.GetOriginalDamage();
                 absorbLog.LogData.Initialize(victim);
                 victim->SendCombatLogMessage(&absorbLog);
-                BotAI::NoteAbsorbPart(victim, SPELL_PALADIN_BLESSED_HAMMER_DAMAGE, uint32(hammerAbsorb));   // item 1142
+                BotAI::NoteAbsorbPart(victim, SPELL_PALADIN_BLESSED_HAMMER_DAMAGE, uint32(hammerAbsorb));
             }
         }
 
@@ -2184,7 +2183,7 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
             absorbLog.OriginalDamage = damageInfo.GetOriginalDamage();
             absorbLog.LogData.Initialize(damageInfo.GetVictim());
             damageInfo.GetVictim()->SendCombatLogMessage(&absorbLog);
-            BotAI::NoteAbsorbPart(damageInfo.GetVictim(), absorbLog.AbsorbSpellID, currentAbsorb);   // item 1142
+            BotAI::NoteAbsorbPart(damageInfo.GetVictim(), absorbLog.AbsorbSpellID, currentAbsorb);
         }
     }
 
@@ -2372,7 +2371,7 @@ void Unit::DoMeleeAttackIfReady()
         if (Player* attackerPlayer = ToPlayer())
         {
             attackerPlayer->SetAttackSwingError(autoAttackError);
-            // Item 1058: a bot's swing check, for its bad-facing episodes.
+            // A bot's swing check, for its bad-facing episodes.
             BotAI::NoteSwingResult(this, uint8(BASE_ATTACK), autoAttackError ? int32(*autoAttackError) : -1);
         }
     }
@@ -2393,7 +2392,7 @@ void Unit::DoMeleeAttackIfReady()
         else
             setAttackTimer(OFF_ATTACK, 100);
 
-        // Item 1058: the off hand's swing check (the core sends it no swing error).
+        // The off hand's swing check (the core sends it no swing error).
         if (GetTypeId() == TYPEID_PLAYER)
             BotAI::NoteSwingResult(this, uint8(OFF_ATTACK), autoAttackError ? int32(*autoAttackError) : -1);
     }
@@ -3194,7 +3193,7 @@ void Unit::_UpdateAutoRepeatSpell()
         SpellCastResult result = m_currentSpells[CURRENT_AUTOREPEAT_SPELL]->CheckCast(true);
         if (result != SPELL_CAST_OK)
         {
-            // Item 1058: a bot's autorepeat shot refused for facing.
+            // A bot's autorepeat shot refused for facing.
             if (GetTypeId() == TYPEID_PLAYER)
                 BotAI::NoteFacingRefusal(m_currentSpells[CURRENT_AUTOREPEAT_SPELL], result, "autorepeat");
             if (!autoRepeatSpellInfo->IsAutoShot())
@@ -3248,7 +3247,7 @@ void Unit::SetCurrentCastSpell(Spell* pSpell)
         case CURRENT_GENERIC_SPELL:
         {
             {
-                BotCastCancelScope const cancelSite(BotCastCancelSite::Replaced, pSpell->GetSpellInfo()->Id); // item 933
+                BotCastCancelScope const cancelSite(BotCastCancelSite::Replaced, pSpell->GetSpellInfo()->Id);
                 InterruptSpell(CURRENT_GENERIC_SPELL, false);
             }
 
@@ -3554,7 +3553,7 @@ void Unit::UpdateLiquidStatusOnPositionChange(Optional<LiquidData> const& newLiq
     LiquidTypeEntry const* curLiquid = nullptr;
     if (IsInWater() && newLiquidData)
         curLiquid = sLiquidTypeStore.LookupEntry(newLiquidData->entry);
-    // Item 1324: a bot keeps its liquid while it still touches it. A server spline's z jitters round the liquid: under the
+    // A bot keeps its liquid while it still touches it. A server spline's z jitters round the liquid: under the
     // terrain (GetLiquidStatus reads NO_WATER below ground - 0.02) and through the 0.1 yd WATER_WALK band at the surface,
     // and each such reading removed the liquid's spell and re-cast it on the next (Lava 372339 deals a tick per cast).
     // The bot's own position is read again at its height clamped up to the terrain, and any contact keeps the liquid.
@@ -5779,7 +5778,7 @@ void Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage const* log)
         packet.ContentTuning = contentTuningParams;
 
     SendCombatLogMessage(&packet);
-    BotAI::NoteSpellTaken(log);   // item 1142: Combat.damage.taken, from this packet's fields
+    BotAI::NoteSpellTaken(log);   // Combat.damage.taken, from this packet's fields
 }
 
 /*static*/ void Unit::ProcSkillsAndAuras(Unit* actor, Unit* actionTarget, ProcFlagsInit const& typeMaskActor, ProcFlagsInit const& typeMaskActionTarget,
@@ -5840,7 +5839,7 @@ void Unit::SendPeriodicAuraLog(SpellPeriodicAuraLogInfo* info)
             spellLogEffect.ContentTuning = contentTuningParams;
 
     SendCombatLogMessage(&data);
-    BotAI::NotePeriodicTaken(this, info);   // item 1142: Combat.damage.taken, from this packet's fields
+    BotAI::NotePeriodicTaken(this, info);   // Combat.damage.taken, from this packet's fields
 }
 
 void Unit::SendSpellDamageResist(Unit* target, uint32 spellId)
@@ -5860,7 +5859,7 @@ void Unit::SendSpellDamageImmune(Unit* target, uint32 spellId, bool isPeriodic)
     spellOrDamageImmune.SpellID = spellId;
     spellOrDamageImmune.IsPeriodic = isPeriodic;
     SendMessageToSet(spellOrDamageImmune.Write(), true);
-    BotAI::NoteDamageAvoided(this, target, sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE), isPeriodic ? "periodic" : "spell", "immune");   // item 1142
+    BotAI::NoteDamageAvoided(this, target, sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE), isPeriodic ? "periodic" : "spell", "immune");
 }
 
 void Unit::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
@@ -5892,7 +5891,7 @@ void Unit::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
         packet.ContentTuning = contentTuningParams;
 
     SendCombatLogMessage(&packet);
-    BotAI::NoteMeleeTaken(damageInfo);   // item 1142: Combat.damage.taken, from this packet's fields
+    BotAI::NoteMeleeTaken(damageInfo);   // Combat.damage.taken, from this packet's fields
 }
 
 void Unit::SendAttackStateUpdate(uint32 HitInfo, Unit* target, uint8 /*SwingType*/, SpellSchoolMask damageSchoolMask, uint32 Damage, uint32 AbsorbDamage, uint32 Resist, VictimState TargetState, uint32 BlockedAmount, uint32 RageGained)
@@ -6787,7 +6786,7 @@ void Unit::SetCharm(Unit* charm, bool apply)
     if (gain)
         healInfo.SetEffectiveHeal(gain > 0 ? static_cast<uint32>(gain) : 0UL);
 
-    // The healer's projected-health window (item 766): the effective gain, overheal excluded.
+    // The healer's projected-health window: the effective gain, overheal excluded.
     if (gain > 0 && sBotHealPredict->IsEnabled() && victim->IsPlayer())
         sBotHealPredict->OnHeal(victim, uint64(gain));
 }
@@ -7000,9 +6999,9 @@ int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/, bool peri
     // calculate heal absorb and reduce healing
     Unit::CalcHealAbsorb(healInfo);
     Unit::DealHeal(healInfo);
-    // Item 1130: the bot's heal with its effective, overheal and absorbed parts (`Combat.heal.done`).
+    // The bot's heal with its effective, overheal and absorbed parts (`Combat.heal.done`).
     BotAI::NoteHealDone(healInfo, critical, periodic);
-    // Item 1033: the direct healing a player healer delivered, per healer and target (the survival projection's
+    // The direct healing a player healer delivered, per healer and target (the survival projection's
     // measured healing); a periodic tick is counted by the projection's hot term and is not recorded.
     if (!periodic && healInfo.GetEffectiveHeal() > 0 && healInfo.GetHealer() && healInfo.GetHealer()->IsPlayer()
         && healInfo.GetTarget() && healInfo.GetTarget()->IsPlayer() && sBotTimeline->IsEnabled())
@@ -8720,7 +8719,7 @@ void Unit::UpdateMountCapability()
             aurEff->GetBase()->Remove();
         else if (MountCapabilityEntry const* capability = sMountCapabilityStore.LookupEntry(aurEff->GetAmountAsInt())) // aura may get removed by interrupt flag, reapply
         {
-            // item 1290: upstream af57892979 makes SetFlightCapabilityID drive CanAdvFly. A skyriding rider
+            // Upstream af57892979 makes SetFlightCapabilityID drive CanAdvFly. A skyriding rider
             // (Dynamic Flight 406095 on, no Steady Flight 404468) whose capability row carries no
             // FlightCapability (e.g. 227 without Skyriding Basics 376777) keeps FlightCapability 1, the
             // value HandleAuraMounted's skyriding branch set, so an area change does not drop CanAdvFly
@@ -8731,7 +8730,7 @@ void Unit::UpdateMountCapability()
                         flightCapabilityId = 1;
             SetFlightCapabilityID(flightCapabilityId, true);
 
-            // Item 625: 11 MountCapability rows carry no speed aura (ModSpellAuraID 0, e.g. 202 for
+            // 11 MountCapability rows carry no speed aura (ModSpellAuraID 0, e.g. 202 for
             // mount type 204/264 and the 12.x flight types 409/410/435/438-442); casting it logged
             // "CastSpell: unknown spell 0" on every login/area update of a unit mounted on one.
             if (capability->ModSpellAuraID > 0 && !HasAura(capability->ModSpellAuraID))
@@ -9293,7 +9292,7 @@ void Unit::SetFlightCapabilityID(int32 flightCapabilityId, bool clientUpdate)
 
     SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::FlightCapabilityID), flightCapabilityId);
 
-    // item 448 (stefalwow): GlideEventSpeedDivisor scales movement speed when the client evaluates which
+    // GlideEventSpeedDivisor scales movement speed when the client evaluates which
     // GlideEvent to play. 1.0 is the neutral default; 0.0 would cause divide-by-zero on the client.
     if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
         SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::GlideEventSpeedDivisor), 1.0f);
@@ -9398,7 +9397,7 @@ void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeRange speedType, bool clientUpd
         }
     }();
 
-    // item 448 (stefalwow): FlightCapability.db2 stores banking/pitching rates in degrees, but the client
+    // FlightCapability.db2 stores banking/pitching rates in degrees, but the client
     // expects radians on the wire (retail sniffs: 1.5708 = 90deg, 2.4435 = 140deg, 6.2832 = 360deg).
     if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && speedType != ADV_FLYING_TURN_VELOCITY_THRESHOLD)
     {
@@ -9442,7 +9441,7 @@ void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeRange speedType, bool clientUpd
     }
 }
 
-// item 448 (ported from stefalwow): skyriding core
+// Skyriding core
 void Unit::SendAdvFlyingSpeedBurst()
 {
     // The complete FlightCapability parameter burst, in the retail order (stefalwow: sniff 66709, sent on
@@ -10511,7 +10510,7 @@ void Unit::SetPower(Powers power, int32 val, bool withPowerUpdate /*= true*/)
     // group update
     if (Player* player = ToPlayer())
     {
-        // Item 1144: players only - a script that keeps an aura in step with a power (the Arcane Charge 36032 stacks
+        // Players only - a script that keeps an aura in step with a power (the Arcane Charge 36032 stacks
         // with the Arcane Charges) sees every write, including one at an unchanged value.
         sScriptMgr->OnPlayerPowerChange(player, power, oldPower, val);
 
@@ -11135,7 +11134,7 @@ void Unit::StopMoving(bool force /*= false*/)
     if (!IsInWorld() || (!force && movespline->Finalized()))
         return;
 
-    // Item 1079: a bot's fall spline is its client's gravity; the combat code's per-tick "stand still" must not
+    // A bot's fall spline is its client's gravity; the combat code's per-tick "stand still" must not
     // cut it short at the height it has reached (a stopped Heroic Leap/Charge would then hang a little lower each tick).
     if (!force && IsPlayer() && movespline->isFalling())
         if (WorldSession const* session = ToPlayer()->GetSession(); session && session->IsBotSession())
@@ -11700,13 +11699,13 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
     if (attacker && !attacker->IsInMap(victim))
         attacker = nullptr;
 
-    // DIAG (item 150, slice only): the ledger records *that* a bot died at a step,
+    // DIAG: the ledger records *that* a bot died at a step,
     // never what killed it. This is the one funnel every death goes through.
     if (Player* botVictim = victim->ToPlayer())
         if (botVictim->GetSession() && botVictim->GetSession()->IsBotSession())
         {
-            sBotFightMgr->OnDeath(botVictim); // item 512
-            BotAI::NoteKill(botVictim, attacker); // item 832: the Combat.death.died row's killer
+            sBotFightMgr->OnDeath(botVictim);
+            BotAI::NoteKill(botVictim, attacker); // the Combat.death.died row's killer
         }
 
     // find player: owner of controlled `this` or `this` itself maybe

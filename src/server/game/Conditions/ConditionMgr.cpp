@@ -71,7 +71,7 @@ std::unordered_map<uint32, time_t> g_timeEventStartTimes;
 
 namespace
 {
-// Item 317: DBErrors residual family. The per-row finding stays at DEBUG; LoadConditions flushes
+// DBErrors residual family. The per-row finding stays at DEBUG; LoadConditions flushes
 // one ERROR summary per (source type, condition type, value index) with the occurrence count, the
 // distinct values and a few samples.
 struct UselessConditionValueAgg

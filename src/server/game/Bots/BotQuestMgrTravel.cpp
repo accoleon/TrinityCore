@@ -73,11 +73,11 @@ using namespace BotQuestDetail;
 
 namespace BotQuestDetail
 {
-    /// Item 705: an arrival step - an `objective` row with no objective index on its `|q` and no creature,
+    /// An arrival step - an `objective` row with no objective index on its `|q` and no creature,
     /// gameobject or item to act on - whose `|goto` names Zygor's `< N` (`arrive_radius`) is reached within N yd
     /// in 2D, the way Zygor measures it ("Launch Yourself Onto the Deck of the Forsaken Ship |goto ... < 30" lands
     /// the bot on the deck, 29 yd and a deck above the guide's point).
-    /// Item 1059: and on the ground, on the point's floor (BotTravelMgr::OnTargetFloor: not in the air, within 3 yd of
+    /// And on the ground, on the point's floor (BotTravelMgr::OnTargetFloor: not in the air, within 3 yd of
     /// the resolved floor) - a bot flying over Mortwake's Tower's door was inside the 10 yd radius at z 44.5.
     bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y, float z)
     {
@@ -107,21 +107,21 @@ namespace
         ev.UInt("entry", entry).Str("guid", guid.ToString()).UInt("quest", questId).Str("result", result);
         return ev;
     }
-    /// Tries a COMPLETE turn-in gets before the cause is diagnosed, ledgered and the quest given up (item 480).
+    /// Tries a COMPLETE turn-in gets before the cause is diagnosed, ledgered and the quest given up.
     constexpr uint32 MAX_TURNIN_TRIES = 3;
 }
 
 namespace BotQuestDetail
 {
-    /// Item 1087: an `objective` row that is only a `|goto` coordinate - no objective index, no creature, gameobject or
-    /// item, no instance map, no vehicle leg, not bound (item 484 keeps its own rule).
+    /// An `objective` row that is only a `|goto` coordinate - no objective index, no creature, gameobject or
+    /// item, no instance map, no vehicle leg, not bound (a bound objective has its own rule).
     bool IsCoordinateOnlyObjective(BotGuideStep const& step)
     {
         return step.Action == BotGuideAction::Objective && !step.Bound && !step.InVehicle && step.ObjectiveIndex < 0
             && !step.NpcId && !step.GameObjectId && !step.ItemId && !step.InstanceMap && step.HasCoordinate();
     }
 
-    /// Item 1087: Zygor's completable goto (Goal:IsCompleteable - a goal with `|q` is completable, `|n` never; every
+    /// Zygor's completable goto (Goal:IsCompleteable - a goal with `|q` is completable, `|n` never; every
     /// compiled leveling row of this shape carries `|q` and none `|n`). With `|q <quest>` and no objective number it is
     /// done when the quest is turned in or by the goto's distance test (GOALTYPES['q'].iscomplete: a quest in the log
     /// with a non-empty action is "FALLTHROUGH"), never by the quest being complete in the log.
@@ -130,7 +130,7 @@ namespace BotQuestDetail
         return step.QuestId && IsCoordinateOnlyObjective(step);
     }
 
-    /// Item 1087: the goto distance test of a completable arrival row: within its `< N` radius (Zygor's default goto
+    /// The goto distance test of a completable arrival row: within its `< N` radius (Zygor's default goto
     /// distance, 3 yd, when the guide names none) in 2D, on the point's floor, on the step's map.
     bool AtArrivalRowPoint(Player* bot, BotGuideStep const& step)
     {
@@ -143,7 +143,7 @@ namespace BotQuestDetail
         return bot->GetExactDist2d(x, y) <= radius && BotTravelMgr::OnTargetFloor(bot, x, y, z);
     }
 
-    /// Item 1330: is the bot already on the destination side of a taxi-click row (a quest-less, gossip-less `talk` row whose
+    /// Is the bot already on the destination side of a taxi-click row (a quest-less, gossip-less `talk` row whose
     /// order accepts or turns in nothing, at a creature whose npc_spellclick spell sends a taxi: Scourge Gryphon 29501's
     /// 54575, TaxiPath 1054 up to Acherus)? True when the bot is on the path's destination node's map and nearer in 3D to
     /// the node than to the row's own point. \a toNode and \a toClick receive both distances.
@@ -183,7 +183,7 @@ namespace BotQuestDetail
         return toNode < toClick;
     }
 
-    /// Item 1087: the quest-less coordinate row of the same guide step that walks to completable arrival row \a index
+    /// The quest-less coordinate row of the same guide step that walks to completable arrival row \a index
     /// (the `|n` teleport pad before the `|noway` landing), else null.
     BotGuideStep const* WalkRowBefore(BotGuideRoute const& route, uint32 index)
     {
@@ -227,7 +227,7 @@ namespace
 
 namespace BotQuestDetail
 {
-    /// Item 505 follow-up 2c: the per-STEP map gate. The map a step must be run on is its own map_id, and
+    /// The per-STEP map gate. The map a step must be run on is its own map_id, and
     /// only a located step (compiled world coordinate) has one; a stand / unresolved / NULL step acts
     /// where the bot stands and never starts a trip. MAP_UNKNOWN = "no constraint".
     uint32 StepTargetMap(BotGuideRoute const* route, uint32 step)
@@ -260,7 +260,7 @@ namespace
 
 namespace BotQuestDetail
 {
-    /// A step budget from the config, in seconds (patch 0019's tunables): a
+    /// A step budget from the config, in seconds (tunables): a
     /// stuck-route tune-up must not need a rebuild (`.reload config`), and a
     /// non-positive value falls back to \a defaultSeconds.
     uint32 ConfigSecondsToMs(char const* option, uint32 defaultSeconds)
@@ -274,8 +274,7 @@ namespace
 {
 
     /// The `creature` spawn table of \a entry, grouped by entry once from the
-    /// ObjectMgr's in-memory spawn store (item 464: this used to be a synchronous
-    /// `WorldDatabase.Query` per entry under a mutex). The whole index is built on
+    /// ObjectMgr's in-memory spawn store (no per-entry `WorldDatabase.Query` under a mutex). The whole index is built on
     /// the first call (function-static init, thread-safe) with each entry's spawns
     /// in spawn-id order, and is immutable afterwards, so a reader outside any lock
     /// holds a stable reference. `BotQuestMgr::FindCreatureSpawn` and the engagement
@@ -315,7 +314,7 @@ namespace BotQuestDetail
     }
 
     /// The nearest live creature of \a entries within \a range (\a attackableOnly: one the bot
-    /// may attack). Item 810: the target layer picks every fight; this is only what a step walks
+    /// may attack). The target layer picks every fight; this is only what a step walks
     /// toward, or credits by interaction, when the layer has nothing to engage.
     Creature* FindNearestOfEntries(Player* bot, std::vector<uint32> const& entries, float range, bool attackableOnly)
     {
@@ -336,9 +335,9 @@ namespace BotQuestDetail
         return best;
     }
 
-    // --- Ground-effect avoidance (patch 0012) -----------------------------
+    // --- Ground-effect avoidance -----------------------------
     // The detector itself is shared with the in-instance combat layer since
-    // roadmap item 139 and lives in `BotHazardMgr`; only the quest layer's
+    // and lives in `BotHazardMgr`; only the quest layer's
     // walking of the bot out of an effect is here.
 
     char const* ActionName(BotGuideAction action)
@@ -421,7 +420,7 @@ namespace BotQuestDetail
         return found;
     }
 
-    /// Item 1021: true when the bot lacks a reagent item of the spell (Spell::CheckCast refuses
+    /// True when the bot lacks a reagent item of the spell (Spell::CheckCast refuses
     /// SPELL_FAILED_REAGENTS), as 67402 consumes 7 x 48106. The use waits for the collect to deliver them.
     bool SpellReagentsMissing(Player* bot, Item* castItem, SpellInfo const* spellInfo)
     {
@@ -448,7 +447,7 @@ namespace BotQuestDetail
     /// once, and an unrelated one used on an objective does nothing while making the controller
     /// believe it is busy (all vanilla quest items look alike: ITEM_CLASS_QUEST with an on-use
     /// spell), so the item path must be able to tell them apart:
-    ///  * the guide named it for the step (`use the Milly's Fire Extinguisher##58362`, patch 0040),
+    ///  * the guide named it for the step (`use the Milly's Fire Extinguisher##58362`),
     ///  * the item *starts* this quest,
     ///  * its on-use spell credits or summons one of the quest's objectives - the exact shape of
     ///    "use the item on the objective" (the extinguisher's spray targets the fire trigger, whose
@@ -789,7 +788,7 @@ namespace
     char const* const PROBLEM_TURNIN_AWAY = "turnin_ender_away";         // alive, visible, out of interact range (patrol / wrong coords)
     char const* const PROBLEM_TURNIN_REJECTED = "turnin_rejected";       // present, alive, in range; the turn-in still failed
 
-    /// Why a COMPLETE turn-in never succeeded (item 480). \a detail gets the ender entry, spawn and phases.
+    /// Why a COMPLETE turn-in never succeeded. \a detail gets the ender entry, spawn and phases.
     char const* DiagnoseTurnInFailure(Player* bot, uint32 questId, std::string& detail)
     {
         std::vector<uint32> creatures, objects;
@@ -889,7 +888,7 @@ namespace
         return PROBLEM_TURNIN_AWAY;
     }
     /// A step's *target* could not be walked to within the travel budget
-    /// (`Bot.Questing.TravelTimeout`, roadmap item 110). The step spent the
+    /// (`Bot.Questing.TravelTimeout`). The step spent the
     /// travel clock of its own two budgets, so the interaction it never reached
     /// says nothing about whether the objective can be credited - which is why
     /// this is a key of its own rather than the `objective_no_credit` row a
@@ -1046,12 +1045,12 @@ namespace BotQuestDetail
 namespace
 {
 
-    // ---- item 464: in-memory reverse indexes over the loaded loot stores ----------
+    // ---- in-memory reverse indexes over the loaded loot stores ----------
     //
-    // Every cache below used to run a synchronous `WorldDatabase.Query` per key, from
-    // whichever map thread asked first, while holding the cache's mutex. The data is
+    // No cache below runs a `WorldDatabase.Query` per key from a map thread under the
+    // cache's mutex. The data is
     // already in memory (the LootStores, the ObjectMgr quest-item maps, the creature
-    // templates), so each index is now built whole, once, on first use (a function-
+    // templates), so each index is built whole, once, on first use (a function-
     // static initialiser: thread-safe, and the build happens before any cache mutex is
     // taken) and answers every later key without touching the database.
     //
@@ -1241,7 +1240,7 @@ namespace
     {
         static std::unordered_map<uint32, std::vector<uint32>> index;
         static bool built = false;
-        // Item 73: the index and its `built` flag are one cache; the lock covers
+        // The index and its `built` flag are one cache; the lock covers
         // both and is what publishes a fully built index to the other threads.
         static std::mutex indexMutex;
 
@@ -1299,11 +1298,11 @@ namespace BotQuestDetail
     std::vector<uint32> const& GetItemSourceGameObjects(uint32 itemId, bool withoutQuest /*= false*/)
     {
         static std::unordered_map<uint64, std::vector<uint32>> cache;
-        // Item 73: the lock is held through the fill, so no other thread can see
+        // The lock is held through the fill, so no other thread can see
         // (or grow) this key's vector while it is being built.
         static std::mutex cacheMutex;
 
-        // Item 464: the (once-built, in-memory) indexes are fetched before the cache
+        // The (once-built, in-memory) indexes are fetched before the cache
         // lock, so no thread ever waits on the cache mutex for an index build.
         BotLootStoreIndex const& lootStore = GetGameObjectLootIndex();
         GetReferenceLootIndex();
@@ -1388,7 +1387,7 @@ namespace BotQuestDetail
             return false;
 
         // A spellcaster object (type 22, the allied DK starter's Death Gate,
-        // roadmap item 506) runs its logic through the spell it casts on use.
+        //) runs its logic through the spell it casts on use.
         if (info->type == GAMEOBJECT_TYPE_SPELLCASTER && info->spellCaster.spell)
             return true;
 
@@ -1397,7 +1396,7 @@ namespace BotQuestDetail
 
     /// True when \a go is a spellcaster portal whose teleport lands in a zone owned
     /// by the other faction (AreaTable FactionGroupMask of the destination zone).
-    /// Item 613: the Non-Evoker Dracthyr starter stands "Portal to Stormwind"
+    /// The Non-Evoker Dracthyr starter stands "Portal to Stormwind"
     /// (462394) and "Portal to Orgrimmar" (467029) on one point, both crediting the
     /// same objective, so nearest-wins picked either; a player only clicks their own.
     bool IsOppositeFactionPortal(Player* bot, GameObject* go)
@@ -1465,7 +1464,7 @@ namespace BotQuestDetail
         return nearest;
     }
 
-    /// Item 1167: \a text as a gossip text match compares it: leading and trailing whitespace dropped and every internal
+    /// \a text as a gossip text match compares it: leading and trailing whitespace dropped and every internal
     /// whitespace run collapsed to one space (Zygor's "I am ready, Highlord.  Let the siege of Light's Hope begin!" carries
     /// a doubled space the core's OptionText does not).
     std::string NormalizeGossipText(std::string_view text)
@@ -1488,7 +1487,7 @@ namespace BotQuestDetail
         return out;
     }
 
-    /// Item 761 / 1167: the option of \a menu with GossipOptionID \a gossipOptionId, else the one whose OptionText equals
+    /// The option of \a menu with GossipOptionID \a gossipOptionId, else the one whose OptionText equals
     /// \a text (case-insensitive, after NormalizeGossipText on both). This world DB's gossip_menu_option rows mostly carry
     /// negative placeholder GossipOptionIDs, not the retail ids Zygor's `|gossip N` names, so the text is the match that
     /// holds there. \a pickedBy gets "step_gossip_id" or "step_gossip_text"; nullptr when neither matches.
@@ -1519,7 +1518,7 @@ namespace BotQuestDetail
 namespace
 {
 
-    /// Item 761: where a teleport gameobject's spell (a goober's or a spellcaster's) puts the player who uses it: the
+    /// Where a teleport gameobject's spell (a goober's or a spellcaster's) puts the player who uses it: the
     /// spell_target_position of its teleport effect. False for any other object.
     bool TeleportObjectLanding(GameObject const* go, WorldLocation& landing, uint32& spellId)
     {
@@ -1541,10 +1540,10 @@ namespace
         return false;
     }
 
-    /// Item 1113: the most gossip pages a gameobject's chain is followed through after the step's own pick.
+    /// The most gossip pages a gameobject's chain is followed through after the step's own pick.
     constexpr uint32 BOT_GAMEOBJECT_GOSSIP_CHAIN_MAX_PAGES = 8;
 
-    /// Item 1113: a gameobject gossip whose pages a player reads through one at a time (the Embassy Visitor Log
+    /// A gameobject gossip whose pages a player reads through one at a time (the Embassy Visitor Log
     /// 378435: 28713 -> 91131 -> 91132 -> 91133, each option's ActionMenuID opening the next page, the last
     /// page's pick being what its SmartGameObjectAI credits). After the step's pick, while the pick opened a new
     /// page of the same object's gossip that offers exactly one option, pick it through the handler a client's
@@ -1591,7 +1590,7 @@ namespace
 
 namespace BotQuestDetail
 {
-    /// Item 761: after a gameobject's use opened its gossip (a goober's gossipID, or its script's menu), pick the
+    /// After a gameobject's use opened its gossip (a goober's gossipID, or its script's menu), pick the
     /// option the step names by GossipOptionID through the handler a client's pick drives. False when the step
     /// names none or the open menu does not offer it (the use's own effect is then all the click does).
     bool SelectGameObjectGossipOption(Player* bot, GameObject* go, int32 gossipOptionId, uint32 questId, std::string_view gossipOptionText /*= {}*/)
@@ -1648,7 +1647,7 @@ namespace BotQuestDetail
         return false;
     }
 
-    /// Item 706: true when \a step is a `collect` whose own item is not one of
+    /// True when \a step is a `collect` whose own item is not one of
     /// its quest's ITEM objectives - a source item the quest hands out through
     /// its `ItemDrop` list and the player turns into the objective item (a sword
     /// looted from a rack and channelled at a runeforge into the item the quest
@@ -1670,7 +1669,7 @@ namespace BotQuestDetail
         return true;
     }
 
-    /// Item 1314: true when the row's own Zygor objective (`|q Q/O`, 1-based) of \a questId is full while the quest's
+    /// True when the row's own Zygor objective (`|q Q/O`, 1-based) of \a questId is full while the quest's
     /// other objectives may not be: the row is done (a `collect ... |q 66112/2` after its item filled).
     bool StepOwnObjectiveFull(Player* bot, BotGuideStep const& step, uint32 questId)
     {
@@ -1684,7 +1683,7 @@ namespace BotQuestDetail
                                            : bot->GetQuestObjectiveData(*objective) >= objective->Amount;
     }
 
-    /// Item 1021: how many of a source item the step collects - Zygor's count on the row, 1 without one.
+    /// How many of a source item the step collects - Zygor's count on the row, 1 without one.
     uint32 SourceItemCollectCount(BotGuideStep const& step)
     {
         return std::max<uint32>(1, step.ItemCount);
@@ -1733,10 +1732,10 @@ namespace BotQuestDetail
     std::vector<uint32> const& GetItemSourceCreatures(uint32 itemId, bool withoutQuest /*= false*/)
     {
         static std::unordered_map<uint64, std::vector<uint32>> cache;
-        // Item 73: see GetItemSourceGameObjects.
+        // See GetItemSourceGameObjects.
         static std::mutex cacheMutex;
 
-        // Item 464: see GetItemSourceGameObjects.
+        // See GetItemSourceGameObjects.
         BotLootStoreIndex const& lootStore = GetCreatureLootIndex();
         GetReferenceLootIndex();
         GetCreatureLootIdIndex();
@@ -1758,14 +1757,14 @@ namespace BotQuestDetail
         return entries;
     }
 
-    /// Item 887: the startup index (BotWorldIndex), no query; \a table is "creature" or "gameobject".
+    /// The startup index (BotWorldIndex), no query; \a table is "creature" or "gameobject".
     PhasedSpawnInfo const& GetPhasedSpawnInfo(std::string const& table, uint32 entry)
     {
         return table == "gameobject" ? BotWorldIndex::GameObject(entry) : BotWorldIndex::Creature(entry);
     }
 
     /// KillCredit entry -> the creature template entries that name it in
-    /// `KillCredit[0..MAX_KILL_CREDIT)`, ascending. Built once (item 509).
+    /// `KillCredit[0..MAX_KILL_CREDIT)`, ascending. Built once.
     std::unordered_map<uint32, std::vector<uint32>> const& GetKillCreditIndex()
     {
         static std::unordered_map<uint32, std::vector<uint32>> const index = []
@@ -1801,7 +1800,7 @@ namespace BotQuestDetail
     std::vector<uint32> const& GetKillCreditCreatures(uint32 creditEntry)
     {
         static std::unordered_map<uint32, std::vector<uint32>> cache;
-        // Item 509: map threads call this; the index is built before the lock is taken.
+        // Map threads call this; the index is built before the lock is taken.
         static std::mutex cacheMutex;
 
         auto const& index = GetKillCreditIndex();
@@ -1870,7 +1869,7 @@ namespace
 
 namespace BotQuestDetail
 {
-    /// Item 948: credit entry -> the spells with a SPELL_EFFECT_KILL_CREDIT / SPELL_EFFECT_KILL_CREDIT2 effect whose
+    /// Credit entry -> the spells with a SPELL_EFFECT_KILL_CREDIT / SPELL_EFFECT_KILL_CREDIT2 effect whose
     /// MiscValue is that entry, ascending, one id per spell across difficulties. Built once from the spell store.
     std::unordered_map<uint32, std::vector<uint32>> const& GetSpellCreditIndex()
     {
@@ -1895,7 +1894,7 @@ namespace BotQuestDetail
         return index;
     }
 
-    /// Item 981: credit entry -> the (spellclick creature entry, click spell) pairs whose spell carries a
+    /// Credit entry -> the (spellclick creature entry, click spell) pairs whose spell carries a
     /// SPELL_EFFECT_KILL_CREDIT / KILL_CREDIT2 effect naming that entry (Vision of Sailor's Memory 139645: its own
     /// click spell 274244 credits it). Such a creature is summoned by a script, so it has no spawn. Built once from
     /// the creature templates with UNIT_NPC_FLAG_SPELLCLICK and the npc_spellclick_spells rows.
@@ -1964,7 +1963,7 @@ namespace BotQuestDetail
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
             return false;
-        // Item 705: an objective that already gained credit is deliverable by definition (14212 got 10-14 of 30
+        // An objective that already gained credit is deliverable by definition (14212 got 10-14 of 30
         // and was still called "nothing can credit it").
         int32 const data = bot->GetQuestObjectiveData(objective);
         if (data >= objective.Amount || data > 0)
@@ -1972,14 +1971,14 @@ namespace BotQuestDetail
 
         uint32 const entry = uint32(objective.ObjectID);
         return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty() && !SaiCreditsCreature(entry)
-            && !GetSpellClickCreditIndex().contains(entry);    // item 981: a script-summoned creature the bot spell-clicks
+            && !GetSpellClickCreditIndex().contains(entry);    // A script-summoned creature the bot spell-clicks
     }
 } // namespace BotQuestDetail
 
 namespace
 {
 
-    /// Item 705: each open MONSTER objective that has credit, as "objective 267253 (creature 35582) 14/30", and the
+    /// Each open MONSTER objective that has credit, as "objective 267253 (creature 35582) 14/30", and the
     /// time since the last credit the progress watchdog saw for \a questId (\a lastCreditMs, 0 = none).
     std::string DescribeCreditProgress(Player* bot, uint32 questId, uint32 lastCreditMs)
     {
@@ -2024,7 +2023,7 @@ namespace BotQuestDetail
         std::string result = "objective " + std::to_string(objectiveId) + " (creature " + std::to_string(entry)
             + ") has no spawn anywhere, no creature_template names " + std::to_string(entry)
             + " in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it";
-        // Item 948: a spell kill-credit effect is the one source left that the objective's checks above do not search.
+        // A spell kill-credit effect is the one source left that the objective's checks above do not search.
         auto const& spells = GetSpellCreditIndex();
         if (auto const itr = spells.find(entry); itr != spells.end())
             result += "; kill-credit effect of spell " + JoinCapped(itr->second, [](uint32 id) { return std::to_string(id); })
@@ -2110,7 +2109,7 @@ bool BotQuestMgr::HoldForLanding(Player* bot, State& state)
 
 bool BotQuestMgr::RewindToWalkInChain(Player* bot, State& state, BotGuideStep const& step)
 {
-    // Item 1070: a step on another map whose way in is the guide's own `|walk` chain just before it (Westfall order 71, the
+    // A step on another map whose way in is the guide's own `|walk` chain just before it (Westfall order 71, the
     // Defias Hideout's building, cellar hole and mine tunnel down to Deadmines trigger 78, then order 72 inside map 36).
     // A bot outside that map and away from the chain (back from a graveyard or a hearth) walks the chain again from its
     // first row: the router's own way there is the portal edge's source, a point with no z under the hill over the mine,
@@ -2236,7 +2235,7 @@ bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& ste
             BotGuideStep const& row = state.Route->Steps[i];
             if (!row.ForceWalk)
                 continue;
-            // Item 1147: a `|walk` row leading out of a building (WalkRowLeadsOut) is no way in: the step after it is
+            // A `|walk` row leading out of a building (WalkRowLeadsOut) is no way in: the step after it is
             // outside, its point only the door's (a `talk` row whose location the compiler inherited from the row).
             if (WalkRowLeadsOut(bot, state, i))
             {
@@ -2294,7 +2293,7 @@ bool BotQuestMgr::WalkInFirst(Player* bot, State& state, BotGuideStep const& ste
 bool BotQuestMgr::ForceWalkLeadsIn(Player* bot, State const& state, uint32 index, uint32 lastQuest) const
 {
     constexpr uint32 LEAD_ROWS = 8;
-    // Item 1069: a chain of `|walk` rows is one way: a row leads in when the work after the whole chain needs doing,
+    // A chain of `|walk` rows is one way: a row leads in when the work after the whole chain needs doing,
     // not only when the work comes before the chain's next `|walk` row. The walk out of the Deadmines' mine (Westfall
     // orders 74-76, 18 rows, 26320's `|c` rows satisfied by the vision) was skipped to its last row once 79620 credited
     // the quest, and the trip from the portal cave to that row had no way up (island recovery by hearth).
@@ -2312,7 +2311,7 @@ bool BotQuestMgr::ForceWalkLeadsIn(Player* bot, State const& state, uint32 index
         }
         if (++rowsAfterChain > LEAD_ROWS)
             break;
-        // Item 1302: a row whose `|only if` excludes this bot is no work after the walk (the intro skip's
+        // A row whose `|only if` excludes this bot is no work after the walk (the intro skip's
         // `accept 78529 |only if not completedq(83621)` after the Dalaran introduction's last `|walk`).
         if (row.HasOnly && !EvaluateBotGuideRole(bot, row, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr))
             continue;
@@ -2325,7 +2324,7 @@ bool BotQuestMgr::ForceWalkLeadsIn(Player* bot, State const& state, uint32 index
 
 bool BotQuestMgr::WalkRowLeadsOut(Player* bot, State& state, uint32 index)
 {
-    // Item 1147: judged once per (route, row) for the bot's map.
+    // Judged once per (route, row) for the bot's map.
     constexpr uint32 WALK_OUT_ROWS = 4;         // rows searched each side of the `|walk` row for the two points
     if (!state.Route || index >= state.Route->Steps.size())
         return false;
@@ -2388,7 +2387,7 @@ bool BotQuestMgr::WalkRowLeadsOut(Player* bot, State& state, uint32 index)
 
 bool BotQuestMgr::PassWalkOutRow(Player* bot, State& state, uint32 index)
 {
-    // Item 1147: Westfall order 55 `Leave the tower |goto 69.96,74.06 < 10 |walk` (Mortwake's Tower's door): the walk out
+    // Westfall order 55 `Leave the tower |goto 69.96,74.06 < 10 |walk` (Mortwake's Tower's door): the walk out
     // of the tower is kept while the turn-in after it needs doing (ForceWalkLeadsIn) and is walked on foot (MoveToArriving:
     // no flight on a `|walk` row). A bot already outdoors (back from a graveyard, a relog, a recovery) walked to the door
     // through the Moonbrook Mercenaries' camp in front of it and died there. A bot out of the building has nothing to
@@ -2460,8 +2459,8 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     float const distance = metric == BotArriveMetric::Horizontal
         ? BotTravelMgr::HorizontalDistance(bot, Position(x, y, z))
         : bot->GetDistance(x, y, z);
-    // Item 958: a horizontal arrival also needs the bot on the target's floor (BotTravelMgr::OnTargetFloor).
-    // Item 1059: either metric arrives on the ground only (OnTargetFloor answers false in the air).
+    // A horizontal arrival also needs the bot on the target's floor (BotTravelMgr::OnTargetFloor).
+    // Either metric arrives on the ground only (OnTargetFloor answers false in the air).
     if (distance <= arrivalRange && (metric != BotArriveMetric::Horizontal || BotTravelMgr::OnTargetFloor(bot, x, y, z))
         && !BotTravelMgr::InAir(bot))
     {
@@ -2469,9 +2468,9 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
         return BotMoveOutcome::Arrived;
     }
 
-    // Item 472: a mounted bot with a flying capability takes the air leg - unless the step is
-    // `|notravel` (item 798: a goal inside a cave floor is walked in from its mouth).
-    // Item 1069: or `|walk` - the step's own trip is walked too ('Enter the building |walk': a flight to its doorway landed
+    // A mounted bot with a flying capability takes the air leg - unless the step is
+    // `|notravel` (a goal inside a cave floor is walked in from its mouth).
+    // Or `|walk` - the step's own trip is walked too ('Enter the building |walk': a flight to its doorway landed
     // on the roof above it). The walk-in-first leg to such a row runs under a later step and may still fly.
     BotGuideStep const* const current = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
     bool const noTravel = current && (current->NoTravel || current->ForceWalk);
@@ -2488,10 +2487,10 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     state.MoveX = x;
     state.MoveY = y;
     state.MoveZ = z;
-    // Item 826: the walk steers within the visible horizon. An in-flight path to the same destination
+    // The walk steers within the visible horizon. An in-flight path to the same destination
     // is not reset every tick (BotSteer compares against this target); a horizon leg hands over to the
     // next one when it ends. Arrival stays the range check above.
-    // Item 1051: the step's own walk (no trip) has the routed walk hop's progress watchdog, judged after the steer call as
+    // The step's own walk (no trip) has the routed walk hop's progress watchdog, judged after the steer call as
     // the executor's is (the leg it issued, a nav link's or another away leg, is its input). A fire opens a routed trip
     // from here whose first walk hop is already expired, so the stall handling (island search, exit object, island
     // recovery, hop_failed) is the routed one.
@@ -2546,7 +2545,7 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
         state.QuestWalkAwaySinceMs = 0;
         state.QuestWalkEvWatch = 0;
     }
-    // The routed walk hop's away-leg rule (UpdateRoutedTrip, item 967): a leg that leads away from the target on purpose
+    // The routed walk hop's away-leg rule (UpdateRoutedTrip): a leg that leads away from the target on purpose
     // (a nav link's mouth, the polygon-capped prefix of a way out that winds away) counts the bot moving as progress, and
     // an away leg issued or the first plain leg after one restarts the watchdog, for ROUTED_NAV_LINK_WINDOW_MS from the
     // walk's first away leg.
@@ -2610,7 +2609,7 @@ bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
     switch (step.Action)
     {
         // The steps whose action walks to a target and then interacts with it: a
-        // creature/gameobject objective, a Zygor `click` (roadmap item 103), a
+        // creature/gameobject objective, a Zygor `click`, a
         // quest item used on its objective, and the `talk`/`target` leg that
         // credits a TALKTO objective.
         case BotGuideAction::Kill:
@@ -2632,8 +2631,8 @@ bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
         // clock because a moving dropper is not a fixed travel destination.
         //   * `goto`: its walk *is* the step, so splitting it would mean a step
         //     with no interaction at all;
-        //   * `accept`/`turnin`: their walk is already the travel budget (patch
-        //     0024 - a distant giver), and the interaction itself is one packet.
+        //   * `accept`/`turnin`: their walk is already the travel budget (a distant
+        //     giver), and the interaction itself is one packet.
         default:
             return false;
     }
@@ -2642,7 +2641,7 @@ bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
 uint32 BotQuestMgr::StepInteractionTimeout(Player* bot, BotGuideStep const& step) const
 {
     uint32 const normal = StepActionTimeout(bot, step);
-    // Item 484: a bound row waits for its target's respawn - at least 1.5x the respawn time.
+    // A bound row waits for its target's respawn - at least 1.5x the respawn time.
     if (step.Bound && step.RespawnS)
         return std::max<uint32>(normal, step.RespawnS * 1500u);
     return normal;
@@ -2656,8 +2655,8 @@ uint32 BotQuestMgr::StepActionTimeout(Player* bot, BotGuideStep const& step) con
 
     // An accept is a "walk to an NPC" step exactly like a turn-in: the giver can
     // be hundreds of yards away (Bot.NPC search range + the guide point), which
-    // the short StepTimeout cannot cover. Accepts used to be skipped mid-run, so
-    // the quest was never taken and every later step of that quest was a no-op.
+    // the short StepTimeout cannot cover. An accept skipped mid-run would leave
+    // the quest untaken and every later step of it a no-op.
     if (step.Action == BotGuideAction::Accept)
         return ConfigSecondsToMs("Bot.Questing.TurnInTimeout", TURNIN_STEP_TIMEOUT_MS / 1000);
 
@@ -2791,7 +2790,7 @@ void BotQuestMgr::NoteLayerHold(Player* bot, State& state, uint32 now, bool held
 
 void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const& step, uint32 timeout, bool travel)
 {
-    // Item 775: a spent budget stops the bot - the relog retry first, then `bot_stopped` -
+    // A spent budget stops the bot - the relog retry first, then `bot_stopped` -
     // instead of moving past the step. The ledger row each branch writes stays the
     // aggregate; the stop names the same reason, with the detail of this bot's attempt.
     //
@@ -2807,7 +2806,7 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
     // objective step and retry; if they are done, keep walking to the giver (bounded).
     //
     // The travel clock never ends a turn-in: its walk *is* the TurnInTimeout budget
-    // (patch 0024), so a spent travel clock on one of those steps falls through.
+    //, so a spent travel clock on one of those steps falls through.
     if (!travel && step.Action == BotGuideAction::TurnIn && step.QuestId)
     {
         QuestStatus const status = bot->GetQuestStatus(step.QuestId);
@@ -2849,7 +2848,7 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
     if (!travel && step.QuestId
         && (step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Complete
             || step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Click
-            || step.Bound)     // item 484: a bound row is its step's objective
+            || step.Bound)     // A bound row is its step's objective
         && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
     {
         char const* const recorded = RecordObjectiveDefect(bot, state, step.QuestId,
@@ -2879,7 +2878,7 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
     }
 
     // The same walk budget expired on an *accept* step: the quest never entered the log
-    // (roadmap item 122). The row names the giver the step walks to and how far it still was.
+    //. The row names the giver the step walks to and how far it still was.
     if (travel && step.QuestId && step.Action == BotGuideAction::Accept
         && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE)
     {
@@ -2961,7 +2960,7 @@ void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& 
         return;
     }
 
-    // Nothing to walk to (item 775). Most such lines wait for a credit the world gives
+    // Nothing to walk to. Most such lines wait for a credit the world gives
     // where the bot already is (`Watch the dialogue |q 86850/2`, `Travel to Quel'Danas
     // |q 88719/2`): the step is satisfied - and the cursor seeks past it - once that credit
     // lands. Until then it waits within the step's interaction budget, then the relog
@@ -2992,7 +2991,7 @@ bool BotQuestMgr::FindCreatureSpawnNear(uint32 mapId, uint32 entry, float fromX,
         if (spawn.Map != mapId)
             continue;
 
-        // Roadmap item 117: a spawn this step's item hunt has already emptied is
+        // A spawn this step's item hunt has already emptied is
         // not a destination any more - the hunt wants the entry's *next* spawn.
         if (skipEmptied && IsEmptiedHuntSpawn(*skipEmptied, spawn.X, spawn.Y, spawn.Z))
             continue;
@@ -3054,7 +3053,7 @@ bool BotQuestMgr::FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float
     // step may carry no coordinate of its own - the compiler copies the guide
     // block's point onto it, but a block whose lines have no `|goto` leaves none -
     // and the object's own spawn is the only destination left. The spawns come
-    // from the startup index (BotWorldIndex, item 887).
+    // from the startup index (BotWorldIndex).
     bool found = false;
     float nearest = 0.0f;
     for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(entry))
@@ -3160,7 +3159,7 @@ char const* BotQuestMgr::RecordObjectiveDefect(Player* bot, State& state, uint32
     // 43930), that *is* the defect, and the row has to carry it: it is the only row a
     // quest whose item-use step has no target ever produces.
     std::string detail = DescribeQuestProgress(bot, questId) + outcome;
-    // Item 705: an objective that is gaining credit reports its progress, not a missing source.
+    // An objective that is gaining credit reports its progress, not a missing source.
     if (std::string const progress = DescribeCreditProgress(bot, questId,
             state.ProgressQuestId == questId ? state.LastObjectiveCreditMs : 0); !progress.empty())
         detail += "; credit arrives but too slowly: " + progress;
@@ -3184,8 +3183,8 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
-    // Item 1105: one arrival test, the mover's (BotTravelMgr::InReach: within BOT_ARRIVE_RANGE in 2D and on the floor, never
-    // in the air), on the floor the walk reaches. Item 912: Zygor measures a goto on the client's map, in 2D; a point whose
+    // One arrival test, the mover's (BotTravelMgr::InReach: within BOT_ARRIVE_RANGE in 2D and on the floor, never
+    // in the air), on the floor the walk reaches. Zygor measures a goto on the client's map, in 2D; a point whose
     // resolved floor is not the one a player stands on there is reached on the floor a walk there ends on - the navmesh
     // floor at (x, y) nearest the resolved z (BotTravelMgr::WalkFloorZ). The Stormwind flight master's tower (the `fpath`
     // step after Dungar Longdrink 352) can resolve to the terrain at z 98.3 under the tower top at z 109.6, which carries no
@@ -3242,7 +3241,7 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
     if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
         return false;
 
-    // Item 1302: an `accept` the guide names no giver or place for (`accept The War Within##78713`, Zygor's "you will
+    // An `accept` the guide names no giver or place for (`accept The War Within##78713`, Zygor's "you will
     // automatically accept this quest") was located on the quest's POI - where the quest sends the player (Silithus),
     // not where it is taken. Its giver's nearest spawn on the bot's map (Thrall 221949 in Orgrimmar) is the trip's end.
     if (step.Action == BotGuideAction::Accept && step.LocSource == BotGuideLocSource::Poi && step.QuestId && !step.NpcId)
@@ -3270,7 +3269,7 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
         }
     }
 
-    // Item 1049: a click step's trip goes to the object's own spawn when one stands at the guide point. The guide point's z
+    // A click step's trip goes to the object's own spawn when one stands at the guide point. The guide point's z
     // is a floor resolved there (the ground, or the floor near the bot's own height), which need not be the object's: the
     // Neferset Frond 206579 stands on a terrace at z 35.5 over a walled pocket at z 10.8 that the guide point resolves to
     // from the ground, and a trip (or a flight) to the pocket never reaches it. The nearest spawn of the step's entry
@@ -3363,7 +3362,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         return false;
     }
 
-    // Item 1069: a seated bot plans no trip (StartStepTravel's rule): 79620 credits 26320 over Ironclad Cove, three
+    // A seated bot plans no trip (StartStepTravel's rule): 79620 credits 26320 over Ironclad Cove, three
     // seconds before the Vision of the Past sets its passenger down at the entrance, and the next row's cross-map trip
     // was planned from the cove, seated. The ride's end is where the trip starts.
     if (bot->GetVehicle())
@@ -3372,7 +3371,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         return true;
     }
 
-    // Item 1070: a step on another map whose way in is the guide's `|walk` chain before it is walked in from the chain's
+    // A step on another map whose way in is the guide's `|walk` chain before it is walked in from the chain's
     // first row (RewindToWalkInChain), not routed to the portal edge's source. Before a trip is planned only.
     if (!state.Trip.Mode && state.Step < state.Route->Steps.size()
         && RewindToWalkInChain(bot, state, state.Route->Steps[state.Step]))
@@ -3396,11 +3395,11 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         state.RouteTravelFailures = 0;
         state.TravelCheckStep = UINT32_MAX;
 
-        // The refused guide is excluded for the session (item 503), and a
+        // The refused guide is excluded for the session, and a
         // reselection that lands on the same key parks instead of looping.
         if (std::find(state.RefusedRoutes.begin(), state.RefusedRoutes.end(), state.Route->Key) == state.RefusedRoutes.end())
             state.RefusedRoutes.push_back(state.Route->Key);
-        sBotGuideMgr->NoteTravelRefused(bot->GetGUID(), tgtMap);   // item 614: the whole map, not just this guide
+        sBotGuideMgr->NoteTravelRefused(bot->GetGUID(), tgtMap);   // The whole map, not just this guide
 
         BotGuideRoute const* onMap = SelectRouteFor(bot, state, state.RefusedRoutes);
         if (onMap && onMap->Key == state.Route->Key)
@@ -3411,7 +3410,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             WriteRouteExit(bot->GetGUID(), state, "travel_reselect", onMap->Key);
             state.Route = onMap;
             state.Step = 0;
-            state.StepAttempts = 0;   // item 775: a new route pass has no failed step
+            state.StepAttempts = 0;   // A new route pass has no failed step
             state.FailStepIndex = UINT32_MAX;
             RefreshStepBudget(state, now);
             state.CurrentQuest = 0;
@@ -3419,7 +3418,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.GivenUpQuests.clear();
             state.PrereqRewound.clear();
 
-            // SelectRoute may hand back another OFF-map guide (item 717: Westfall
+            // SelectRoute may hand back another OFF-map guide (Westfall
             // for a bot on Pandaria). Its step must not run here - the step's
             // travel would price map 0's point on map 870 and fly off the
             // continent into fatigue - so hold this tick: the off-map check in
@@ -3432,7 +3431,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         else
         {
             // Nothing on the bot's own map either: park rather than run the
-            // off-map route's coordinates on this map (item 497).
+            // off-map route's coordinates on this map.
             state.Finished = true;
             GuideEv("cursor", "finished", bot, state).Str("result", "parking").Str("why", "no_route_reachable").UInt("map", bot->GetMapId())
                 .UInt("level", bot->GetLevel()).Emit();
@@ -3483,7 +3482,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         return false;
     }
 
-    // Item 751: the router plans the whole trip to the step's world point (`bot_stopped` 'route' when it finds none).
+    // The router plans the whole trip to the step's world point (`bot_stopped` 'route' when it finds none).
     BotGuideStep const& step = state.Route->Steps[state.Step];
     WorldLocation const dest(tgtMap, step.WorldX, step.WorldY, 0.0f);
     BotRouterResult const r = PlanRoute(bot, state, dest);
@@ -3498,7 +3497,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     return true;
 }
 
-// --- Item 751: the routed trip -------------------------------------------------------
+// --- The routed trip -------------------------------------------------------
 // BotRouter plans the whole trip and BotTravelMgr runs it hop by hop (StartTrip / UpdateTrip on State::Trip); the guide
 // side it reaches is TravelHost below. A failed edge is banned (deterministic) or backed off (bot state) and the trip
 // replans once from where the bot stands; a second failure or a replan that finds nothing stops the bot
@@ -3562,7 +3561,7 @@ bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest,
     // The enclosed place the travel data does not know lies under the map's terrain (the Vault of Memory's floor is
     // 475 yd under the Dornogal surface): a bot on the surface or in a city built on it (Valdrakken, Stormwind) takes
     // the router's own trip, never a teleporter that stands nearby.
-    // Item 1150: or the bot stands on a navmesh island the destination is not on (the Quel'Danas Armory's top floor,
+    // Or the bot stands on a navmesh island the destination is not on (the Quel'Danas Armory's top floor,
     // reached only by the Translocation Portal 540373; the router's walk links are 2D and plan a straight walk off it):
     // a search from the bot that exhausts its island without reaching the destination. Such a place's way out may land
     // close by (the down portal 540376 lands 21 yd away, a floor below), so the landing's distance is not asked; the
@@ -3659,7 +3658,7 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
     GameObject* go = ObjectAccessor::GetGameObject(*bot, state.ExitObject);
     if (state.ExitObjectUsedMs)
     {
-        // The use's teleport moved the bot: the step's travel plans again from the landing. Item 1150: an island's way
+        // The use's teleport moved the bot: the step's travel plans again from the landing. An island's way
         // out can land near its object (the Armory's down portal: 21 yd, a floor below), so standing at the object's
         // landing counts too.
         WorldLocation landing;
@@ -3707,7 +3706,7 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
     if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsInCombat())
         return true;
 
-    // Item 1150: the use's spell has a cast time (Translocate 1235254: 3 s) that a walk still running from the step's
+    // The use's spell has a cast time (Translocate 1235254: 3 s) that a walk still running from the step's
     // own travel breaks: the bot stands still for it, as the island recovery does for the Hearthstone.
     bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
     bot->StopMoving();
@@ -3814,7 +3813,7 @@ namespace
 
 namespace
 {
-    /// Item 1071: the map each type 15 (MAP_OBJ_TRANSPORT) gameobject's passengers spawn on, inverted: spawn map ->
+    /// The map each type 15 (MAP_OBJ_TRANSPORT) gameobject's passengers spawn on, inverted: spawn map ->
     /// the transport entries whose `Data6` (moTransport.SpawnMap) names it. Built once from the template store.
     std::unordered_map<uint32, std::vector<uint32>> const& TransportEntriesBySpawnMap()
     {
@@ -3829,7 +3828,7 @@ namespace
         return index;
     }
 
-    /// Item 1071: a step target that spawns only aboard a transport: the spawn map, the target's entry and its spawn in
+    /// A step target that spawns only aboard a transport: the spawn map, the target's entry and its spawn in
     /// the transport's frame (a spawn row on a transport's spawn map is a transport-local offset).
     struct AboardTarget
     {
@@ -3839,7 +3838,7 @@ namespace
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
     };
 
-    /// Item 1071: the live transport on \a map whose passengers spawn on \a spawnMap (in the world on this map: a transport
+    /// The live transport on \a map whose passengers spawn on \a spawnMap (in the world on this map: a transport
     /// whose path is on another map now is not), \a cached first. Transports are not in the grids, so the map's object
     /// store is walked; the answer is kept per (map, instance, spawn map) and walked again only when it no longer holds
     /// (a "none" answer for TRANSPORT_NONE_RECHECK_MS).
@@ -3891,7 +3890,7 @@ namespace
         return found;
     }
 
-    /// Item 1071: the step's target (its creature or gameobject entry; for an accept / turnin row with neither, a starter /
+    /// The step's target (its creature or gameobject entry; for an accept / turnin row with neither, a starter /
     /// ender of its quest) when every spawn of that entry stands on a transport's spawn map. An entry spawned on two
     /// transports (High Captain Justin Bartlett 30344 on The Skybreaker's map 623 and on map 712) is taken on the one
     /// \a preferSpawnMap names (the transport the bot rides), else the one whose transport is live on \a map. False when
@@ -3977,7 +3976,7 @@ namespace
         return any;
     }
 
-    /// Item 1109: StepTargetAboard through the bot's cache (State::AboardCache), keyed by (route, step, map, instance,
+    /// StepTargetAboard through the bot's cache (State::AboardCache), keyed by (route, step, map, instance,
     /// preferred spawn map) and recomputed after ABOARD_VERDICT_TTL_MS (the live-transport rank can change). A \a step that
     /// is not the bot's current route row is computed uncached.
     template <class StateT>
@@ -4012,7 +4011,7 @@ namespace
         return c.Aboard;
     }
 
-    /// Item 1109: why a bot aboard a transport the boarding driver owns leaves it for \a step, or nullptr when it stays.
+    /// Why a bot aboard a transport the boarding driver owns leaves it for \a step, or nullptr when it stays.
     /// It stays for a target aboard the same spawn map (\a targetAboardSame), for a row located on the transport's own
     /// spawn map (a transport-local row), for a row on the bot's map within 5 yd of the boarded point (\a pointSet: the
     /// guide locates every row aboard there), and for a row with no coordinate that names no target (a `stand` use / tip /
@@ -4041,7 +4040,7 @@ namespace
         return nullptr;
     }
 
-    /// Item 1071: where the transport-local point \a local will be in the world \a aheadMs from now, from the transport's
+    /// Where the transport-local point \a local will be in the world \a aheadMs from now, from the transport's
     /// own path (TransportTemplate::ComputePosition at its path timer plus \a aheadMs); its live position when the path
     /// has no answer.
     Position TransportPointAhead(Transport const* t, Position const& local, uint32 aheadMs, Position* shipOut = nullptr)
@@ -4061,7 +4060,7 @@ namespace
         return ship.GetPositionWithOffset(local);
     }
 
-    // Item 1071: the boarding driver's tunables (constants, no conf key).
+    // The boarding driver's tunables (constants, no conf key).
     constexpr float BOARD_BODY_LIFT_YD = 1.5f;      // the intercept aims this far above the target's floor
     constexpr float BOARD_ATTACH_YD = 5.0f;         // the bot is attached once this close (3D) to the live aim point
     constexpr float BOARD_LAND_NEAR_YD = 3.0f;      // the bot lands at most this far (2D, transport frame) from the target
@@ -4073,7 +4072,7 @@ namespace
     constexpr uint32 BOARD_MOUNT_TRIES = 8;
     constexpr float TAKEOFF_OUT_YD = 25.0f;         // the take-off flies this far out from the transport's centre line
     constexpr float TAKEOFF_UP_YD = 10.0f;
-    constexpr float TAKEOFF_CLEAR_YD = 12.0f;       // item 1109: the take-off ends this far outside the transport model's side
+    constexpr float TAKEOFF_CLEAR_YD = 12.0f;       // The take-off ends this far outside the transport model's side
     constexpr uint32 TAKEOFF_HOLD_MS = 5000;
 }
 
@@ -4225,7 +4224,7 @@ bool BotQuestMgr::DriveTransportBoard(Player* bot, State& state, BotGuideStep co
         ridden->RemovePassenger(bot);
         b.Boarded = false;
         b.Transport.Clear();
-        // Item 1109: out sideways past the transport model's bounds (its GameObjectDisplayInfo GeoBox, in the transport's
+        // Out sideways past the transport model's bounds (its GameObjectDisplayInfo GeoBox, in the transport's
         // frame) on the bot's side of the deck, and up. The model is in the map's dynamic tree, so a take-off point still
         // under the hull (The Skybreaker's box runs x -110..64, y -50..50: 25 yd astern of Chief Engineer Boltwrench's
         // stern spot is x -70) is covered sky to the flight planner, and every heading of its covered exit is refused.
@@ -4517,19 +4516,19 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     if (!sBotTravelMgr->TravelEnabled())
         return;
 
-    // Item 1302: a row the bot has already done (its quest rewarded: the Horde `accept 78713` row, located in Silithus,
+    // A row the bot has already done (its quest rewarded: the Horde `accept 78713` row, located in Silithus,
     // for a bot standing on the Isle of Dorn) plans no trip; the satisfied-step seek passes it on the next tick. A trip
     // the router cannot plan would stop the bot first.
     if (step.QuestId && bot->IsQuestRewarded(step.QuestId) && IsStepSatisfied(bot, step, step.QuestId))
         return;
 
-    // Item 1069: a seated bot plans no trip - the vehicle carries it. The Incense Burner's vision (42693) flies the
+    // A seated bot plans no trip - the vehicle carries it. The Incense Burner's vision (42693) flies the
     // passenger 440 yd from the use step's point; the step's travel check opened a walk to the point from the seat, its
     // watchdog judged the held walk stuck and the island recovery ported the bot to the graveyard, out of the vision.
     if (bot->GetVehicle())
         return;
 
-    // Item 1330: a bot already on a taxi-click row's destination side (on Acherus, the gryphon below at Death's Breach)
+    // A bot already on a taxi-click row's destination side (on Acherus, the gryphon below at Death's Breach)
     // plans no trip down to the creature; the row's action advances it.
     if (state.Route)
     {
@@ -4547,13 +4546,13 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
         }
     }
 
-    // Item 1087: a `|noway` completable arrival row that its step's walk row reaches (the Heart of Acherus pad's landing)
+    // A `|noway` completable arrival row that its step's walk row reaches (the Heart of Acherus pad's landing)
     // plans no trip: the hop's destination (ResolveTravelTarget: the next step's point) is not where the pad lands it.
     if (step.NoWalk && IsCompletableArrivalRow(step) && state.Route && WalkRowBefore(*state.Route, state.Step)
         && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_COMPLETE && !bot->IsQuestRewarded(step.QuestId))
         return;
 
-    // Item 1147: a quest-less `talk` row at the door point of a `|walk` row leading out of a building (WalkOutPointRow:
+    // A quest-less `talk` row at the door point of a `|walk` row leading out of a building (WalkOutPointRow:
     // Westfall order 55's talk to Agent Kearnen 7024, its location inherited from `Leave the tower |walk`): no trip back to
     // the door. Its action records the NPC only; the turn-in after it travels to him.
     if (int32 const walkOutRow = WalkOutPointRow(bot, state, step); walkOutRow >= 0)
@@ -4621,9 +4620,9 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
         return;                                             // already there: no travel
     if (WithinStepArriveRadius(bot, step, x, y, z))
-        return;                                             // item 705: inside the guide's arrive radius
+        return;                                             // Inside the guide's arrive radius
 
-    // Item 751: the router owns every leg - one plan per step, started as a routed trip (an all-walk plan too).
+    // The router owns every leg - one plan per step, started as a routed trip (an all-walk plan too).
     if (state.TravelStartedStep == state.Step || state.Trip.Mode)
         return;
     state.TravelStartedStep = state.Step;
@@ -4631,7 +4630,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     BotRouterResult const r = PlanRoute(bot, state, dest);
     if (!r.Found || r.Hops.empty())
     {
-        // Item 761: a point on this map the travel data has no node for (the Vault of Memory, UiMap 2367) that the
+        // A point on this map the travel data has no node for (the Vault of Memory, UiMap 2367) that the
         // navmesh walks to from here: the step's own walk, no trip.
         if (dest.GetMapId() == bot->GetMapId())
         {
@@ -4645,7 +4644,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
                 return;
             }
         }
-        // Item 761: no route out of an enclosed place the travel data does not cover (the Vault of Memory under
+        // No route out of an enclosed place the travel data does not cover (the Vault of Memory under
         // Dornogal): the teleport object a player takes out of it, once per step, when the router goes on from its landing.
         GameObject* exit = nullptr;
         WorldLocation landing;
@@ -4671,10 +4670,10 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     // One short walk hop is the step's own walk: no trip.
     if (r.Hops.size() == 1 && r.Hops[0].Kind == "walk" && bot->GetExactDist2d(x, y) < ROUTED_TRIP_MIN_YD)
         return;
-    // Item 761: a trip that starts by walking or flying across this map from an enclosed place the travel data does not
+    // A trip that starts by walking or flying across this map from an enclosed place the travel data does not
     // know (the Vault of Memory under Dornogal reads as Isle of Dorn to the router, so it plans a straight leg through the
     // rock): the same-map teleport object a player takes out, when the navmesh cannot walk the bot to its landing.
-    // Item 1195: not for a plan the router's navmesh island rule shaped - its own same-map portal hop leaves the island.
+    // Not for a plan the router's navmesh island rule shaped - its own same-map portal hop leaves the island.
     if (state.ExitObjectStep != state.Step && !r.IslandShaped && (r.Hops[0].Kind == "walk" || r.Hops[0].Kind == "fly"))
     {
         GameObject* exit = nullptr;
@@ -4744,7 +4743,7 @@ std::string BotQuestMgr::AbandonRefusal(Player* bot, State& state, uint32 questI
     if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_REWARDED)
         return "it is not on the log";
 
-    // ...unless this pass has already given up on the quest (roadmap item 151): the step walk
+    // ...unless this pass has already given up on the quest: the step walk
     // skips every step of a given-up quest as a unit (`AdvancePastQuest`) and
     // `RewindToQuestObjectives` refuses to walk back into it, so a step of it that is still ahead
     // of the cursor is one the route will never run. Holding its slot for the whole route is what
@@ -4972,8 +4971,8 @@ uint32 BotQuestMgr::SweepUnwantedLogQuests(Player* bot, State& state)
     // the log happens to be full, and the accept-time sweep's own reasoning ("the set is per route
     // pass and grows as the route runs, so the rest would each cost the next accept the same walk
     // to a giver it cannot use") is about the *next* accept, not the current one. Gating on a full
-    // log is what left the fleet's 499 dead rows sitting there for 65 hours - the only accept that
-    // ever paid for them was the one already being refused.
+    // log would leave dead rows in the log for hours - the only accept that would
+    // ever pay for them is the one already being refused.
     uint32 const slotsBefore = LogOccupancy(bot);
     std::set<uint32> const remaining = RemainingRouteQuestIds(state);
     std::set<uint32> const routeQuestIds = RouteQuestIds(state);
@@ -5061,9 +5060,8 @@ bool BotQuestMgr::FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId
 
     // Legitimately full: the route wants more quests than the log holds, and every slot is one of
     // them (or the one the handler itself refused to give up). The ledger row is what makes that
-    // durable - an INFO line is not (roadmap item 124) - and the caller skips the accept instead of
-    // standing at the giver for its whole interaction budget (which is what the pre-item-125 code
-    // did while the row named the wrong reason: `accept_refused` / `CanAddQuest false` reads as a
+    // durable - an INFO line is not - and the caller skips the accept instead of
+    // standing at the giver for its whole interaction budget (and a row naming the wrong reason would mislead: `accept_refused` / `CanAddQuest false` reads as a
     // defect of the quest's data, and the quest's data is fine).
     if (firstNote)
         GuideEv("quest", "given_up", bot, state).UInt("quest", wantQuestId).Str("reason", "no_log_slot_to_free")
