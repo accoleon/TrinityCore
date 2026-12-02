@@ -32,14 +32,37 @@ else:
             volleys.append((t - 2500, src, None, None, ''))
         last[src] = t
 
-total_hit = total_dead = 0
-print('volley_t caster spots elapsed_ms | hits(normal) kills | bots hit | bots avoiding (ms after snapshot)')
-for t, caster, spots, elapsed, players in volleys:
-    window = [h for h in hits if t <= h[0] <= t + 4000 and (spots is None or True)]
-    normal = [h for h in window if h[2]['outcome'] == 'normal']
-    kills = [h for h in window if h[2].get('killed')]
-    avoid = [(a[1], a[0] - t) for a in avoids if t - 200 <= a[0] <= t + 1500]
-    total_hit += len(normal); total_dead += len(kills)
+import re
+def members(players):
+    return set(re.findall(r'([A-Za-z]+)\(', players))
+
+# Each hit goes to one volley: the latest one at most 4 s before it whose snapshot names the hit bot (baseline: same rider).
+assigned = {i: [] for i in range(len(volleys))}
+for h in hits:
+    best = None
+    for i, (t, caster, spots, elapsed, players) in enumerate(volleys):
+        if not (t <= h[0] <= t + 4000):
+            continue
+        if spots is None and caster != h[2]['source_guid']:
+            continue
+        if spots is not None and h[1] not in members(players):
+            continue
+        if best is None or t > volleys[best][0]:
+            best = i
+    if best is not None:
+        assigned[best].append(h)
+
+total_hit = total_dead = total_spots = 0
+print('volley_t caster spots elapsed_ms | hits(normal) kills | bots hit | bots starting an avoid (ms after snapshot)')
+for i, (t, caster, spots, elapsed, players) in enumerate(volleys):
+    normal = [h for h in assigned[i] if h[2]['outcome'] == 'normal']
+    kills = [h for h in assigned[i] if h[2].get('killed')]
+    party = members(players)
+    avoid = [(a[1], a[0] - t) for a in avoids if t - 200 <= a[0] <= t + 2500 and (not party or a[1] in party)]
+    first = {}
+    for n, d in avoid:
+        first.setdefault(n, d)
+    total_hit += len(normal); total_dead += len(kills); total_spots += spots or 0
     print(f"{t} {caster[-12:]} {spots} {elapsed} | {len(normal)} {len(kills)} | "
-          f"{','.join(sorted(set(h[1] for h in normal)))} | {','.join(f'{n}+{d}' for n, d in avoid)}")
-print(f'volleys {len(volleys)} hits {total_hit} kills {total_dead}')
+          f"{','.join(sorted(set(h[1] for h in normal)))} | {','.join(f'{n}+{d}' for n, d in first.items())}")
+print(f'volleys {len(volleys)} spots {total_spots} hits {total_hit} kills {total_dead}')
