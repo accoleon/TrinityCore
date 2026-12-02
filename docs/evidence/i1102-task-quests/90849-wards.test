@@ -1,3 +1,6 @@
+# Superseded: this first take ran on the build before 7f5184fbdc (wards kept per ward object). Its run reached 6/6 and
+# failed its last line: at 6/6 the objective is complete, so the 7th use was refused before the per-ward check and
+# logged nothing. The re-used-ward rule is shown by 90849-abandon-wards.test.
 # Observable 1b: Luminescent Wards. Wards 99401500 and 99401501 were activated in the first two tries (their Server.log
 # lines asserted below), then four more wards; a second use of 99401500 gives nothing. Interact = soft-target interact (INTERACTTARGET bound to J).
 wth-char Andra
