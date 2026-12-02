@@ -270,6 +270,36 @@ class spell_den_of_nalorakk_placing_offering : public SpellScript
     }
 };
 
+// 1246860 - Bestial Wrath: both dummy effects (the caster, then the Loyal Saberfang in 30 yd) apply Bestial Wrath 1246865
+// with the Bonded Beasttamer as caster.
+class spell_den_of_nalorakk_bestial_wrath : public SpellScript
+{
+    static constexpr uint32 SPELL_BESTIAL_WRATH_AURA = 1246865;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_BESTIAL_WRATH_AURA });
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+
+        caster->CastSpell(target, SPELL_BESTIAL_WRATH_AURA, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Bestial Wrath hit entry {} {}, aura {} from {} present: {}", target->GetEntry(),
+            target->GetGUID().ToString(), SPELL_BESTIAL_WRATH_AURA, caster->GetGUID().ToString(), target->HasAura(SPELL_BESTIAL_WRATH_AURA, caster->GetGUID()));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_den_of_nalorakk_bestial_wrath::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+        OnEffectHitTarget += SpellEffectFn(spell_den_of_nalorakk_bestial_wrath::HandleHit, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // 241805 - Avatar of Starvation: sent to a filled urn, it walks there, eats and vanishes with the urn.
 struct npc_den_of_nalorakk_avatar_of_starvation : public ScriptedAI
 {
@@ -345,6 +375,7 @@ private:
 void AddSC_den_of_nalorakk()
 {
     RegisterSpellScript(spell_den_of_nalorakk_placing_offering);
+    RegisterSpellScript(spell_den_of_nalorakk_bestial_wrath);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_food_offering);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_avatar_of_starvation);
     RegisterGameObjectAI(go_den_of_nalorakk_ethereal_pyre);
