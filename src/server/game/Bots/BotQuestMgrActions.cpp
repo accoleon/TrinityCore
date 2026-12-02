@@ -6581,7 +6581,26 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     if (step.QuestId)
     {
         std::string const unhandled = DescribeUnhandledObjectives(bot, step.QuestId);
-        if (!unhandled.empty())
+
+        // A later row of the quest (before its turn-in) is where such an objective gets credited (the delve's
+        // criteria objectives follow the rows that open its supplies): only the quest's last row fails on it.
+        bool laterQuestRow = false;
+        if (!unhandled.empty() && state.Route)
+            for (uint32 i = state.Step + 1; i < state.Route->Steps.size(); ++i)
+            {
+                BotGuideStep const& later = state.Route->Steps[i];
+                if (later.QuestId != step.QuestId)
+                    continue;
+                if (later.Action == BotGuideAction::TurnIn)
+                    break;
+                if (later.Action != BotGuideAction::Accept)
+                {
+                    laterQuestRow = true;
+                    break;
+                }
+            }
+
+        if (!unhandled.empty() && !laterQuestRow)
         {
             // An objective no handler can credit is a defect - stop, not skip.
             RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled);
