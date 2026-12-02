@@ -5496,7 +5496,11 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     // item use that makes the summons - the nearest earlier `use` row of this quest's item, back to its accept.
     if (Quest const* summonQuest = sObjectMgr->GetQuestTemplate(questId))
         if (QuestObjective const* summonObjective = FindOpenOwnedSummonObjective(bot, summonQuest))
-            if (int32(CountLivingOwnedSummons(bot, uint32(summonObjective->ObjectID))) < summonObjective->Amount - bot->GetQuestObjectiveData(*summonObjective))
+        {
+            uint32 const ownedHave = CountLivingOwnedSummons(bot, uint32(summonObjective->ObjectID));
+            int32 const lacking = summonObjective->Amount - bot->GetQuestObjectiveData(*summonObjective);
+            GuideEv("cursor", "owned_summons", bot, state).UInt("quest", questId).UInt("have", ownedHave).Int("lacking", lacking).Emit();
+            if (int32(ownedHave) < lacking)
                 for (uint32 i = std::min(rewindIndex, state.Step); i > 0; --i)
                 {
                     BotGuideStep const& useRow = state.Route->Steps[i - 1];
@@ -5509,6 +5513,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
                         break;
                     }
                 }
+        }
 
     state.Step = rewindIndex;
     state.EvWhy = "rewind";
