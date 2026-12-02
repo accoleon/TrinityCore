@@ -20,6 +20,7 @@
 #include "Creature.h"
 #include "GameObject.h"
 #include "GameObjectAI.h"
+#include "GridDefines.h"
 #include "InstanceScript.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
@@ -411,6 +412,32 @@ class spell_den_of_nalorakk_cryo_surge : public AuraScript
     }
 };
 
+// 1266178 - Snowdrift (Glacial Revenant's death): TARGET_DEST_DEST_GROUND takes the ground height under the caster,
+// searched down from 0.5 yd above it. A Revenant standing a little under the grid height (its spawn point is 0.7 yd under
+// it) finds no ground, the destination gets INVALID_HEIGHT and AreaTrigger::Create refuses it ("Invalid coordinates").
+// Search again from above the caster, else keep the caster's height.
+class spell_den_of_nalorakk_snowdrift : public SpellScript
+{
+    void FixGround(SpellDestination& dest)
+    {
+        if (Trinity::IsValidMapCoord(dest._position.GetPositionZ()))
+            return;
+
+        Unit* caster = GetCaster();
+        float z = caster->GetMapHeight(dest._position.GetPositionX(), dest._position.GetPositionY(), caster->GetPositionZ() + 5.0f);
+        if (!Trinity::IsValidMapCoord(z))
+            z = caster->GetPositionZ();
+        dest._position.m_positionZ = z;
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Snowdrift from {} at z {:.2f}: no ground under the caster, destination z {:.2f}", caster->GetGUID().ToString(),
+            caster->GetPositionZ(), z);
+    }
+
+    void Register() override
+    {
+        OnDestinationTargetSelect += SpellDestinationTargetSelectFn(spell_den_of_nalorakk_snowdrift::FixGround, EFFECT_0, TARGET_DEST_DEST_GROUND);
+    }
+};
+
 // areatrigger 40505 (created by Snowdrift 1266178, the Glacial Revenant's death): slows the players inside (1266193).
 struct at_den_of_nalorakk_snowdrift : AreaTriggerAI
 {
@@ -597,6 +624,7 @@ void AddSC_den_of_nalorakk()
     RegisterSpellScript(spell_den_of_nalorakk_bestial_wrath);
     RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb);
     RegisterSpellScript(spell_den_of_nalorakk_cryo_surge);
+    RegisterSpellScript(spell_den_of_nalorakk_snowdrift);
     RegisterSpellScript(spell_den_of_nalorakk_poison_spear_volley);
     RegisterDenOfNalorakkCreatureAI(npc_den_of_nalorakk_glacial_tomb);
     RegisterAreaTriggerAI(at_den_of_nalorakk_snowdrift);

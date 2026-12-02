@@ -22,11 +22,13 @@ INSERT INTO `creature_template_addon` (`entry`,`PathId`,`mount`,`MountCreatureID
 -- no UseSummonerFaction) keeps its template faction when summoned (TempSummon::InitStats): 35 made it unattackable.
 UPDATE `creature_template` SET `faction`=16, `ScriptName`='npc_den_of_nalorakk_glacial_tomb' WHERE `entry`=246591;
 
--- Glacial Tomb 1241463 (dummy), Cryo Surge 1239860 (periodic dummy), Poison Spear Volley 1246986 (dummy).
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (1241463,1239860,1246986);
+-- Glacial Tomb 1241463 (dummy), Cryo Surge 1239860 (periodic dummy), Snowdrift 1266178 (ground destination), Poison Spear
+-- Volley 1246986 (dummy).
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (1241463,1239860,1266178,1246986);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1241463, 'spell_den_of_nalorakk_glacial_tomb'),
 (1239860, 'spell_den_of_nalorakk_cryo_surge'),
+(1266178, 'spell_den_of_nalorakk_snowdrift'),
 (1246986, 'spell_den_of_nalorakk_poison_spear_volley');
 
 -- Areatriggers (sphere, ShapeData0/1 = radius); no DB2 AreaTrigger row exists for them, so the rows are ours (IsCustom 0,
