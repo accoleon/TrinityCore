@@ -1,0 +1,1 @@
+Item 1156 run 2. Instances 1 (Alliance) and 2 (Horde) fresh; boss states 0-3 IN_PROGRESS->DONE both; Godfrey DONE instance 2 only (instance 1 stalled after door 18971 fallback). Instance 3 Horde: Springvale IN_PROGRESS->FAIL twice, 0 casts, 0 deaths. Instance 4 Alliance: boss 0 DONE when run stopped. Tallies: see report.
