@@ -47,8 +47,16 @@ DELETE FROM `gameobject_loot_template` WHERE `Entry` = 416950;
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (416950, 0, 211962, 100, 0, 1, 0, 2, 3, 'Unsorted Ore Pile - Glittering Ore');
 
+-- 78460: the Earthen Memory Gem 217610 (the quest's optional item objective, deposited for 78468) lies with the Dead
+-- Earthen, a chest (Data1 = loot id)
+UPDATE `gameobject_template` SET `Data1` = 433084 WHERE `entry` = 433084;
+DELETE FROM `gameobject_loot_template` WHERE `Entry` = 433084;
+INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
+(433084, 0, 217610, 100, 1, 1, 0, 1, 1, 'Dead Earthen - Earthen Memory Gem');
+
 -- gameobject scripts
-UPDATE `gameobject_template` SET `ScriptName` = 'go_coreway_rubble' WHERE `entry` IN (415587, 421552, 421554, 433084);
+UPDATE `gameobject_template` SET `ScriptName` = 'go_coreway_rubble' WHERE `entry` IN (415587, 421552, 421554);
+UPDATE `gameobject_template` SET `ScriptName` = 'go_dead_earthen_memory_gem' WHERE `entry` = 433084;
 UPDATE `gameobject_template` SET `ScriptName` = 'go_archival_repository_deposit' WHERE `entry` = 432948;
 UPDATE `gameobject_template` SET `ScriptName` = 'go_earthen_teleporter_foundation_hall' WHERE `entry` = 415760;
 UPDATE `gameobject_template` SET `ScriptName` = 'go_earthen_teleporter_foundation_roof' WHERE `entry` = 441897;
@@ -79,7 +87,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficult
 (@CGUID+5, 217854, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2467.70, -2150.70, 182.78, 3.300, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Merrix, 29.40,59.45
 (@CGUID+6, 217861, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2936.00, -2370.60, 266.25, 3.100, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Merrix, Foundation Hall 39.87,26.00
 (@CGUID+7, 217864, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2938.20, -2384.90, 265.50, 3.100, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Moira Thaurissan, 40.55,25.84
-(@CGUID+8, 223728, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2961.90, -2354.20, 335.80, 3.100, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Auditor Balwurz, 39.09,24.15
+(@CGUID+8, 223728, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2961.90, -2354.20, 271.85, 3.100, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Auditor Balwurz, 39.09,24.15
 (@CGUID+9, 217879, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 1002.70, -1914.80, 76.93, 3.100, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Adelgonn, 41.86,72.64
 (@CGUID+10, 217881, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 1001.60, -1907.10, 78.11, 3.100, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Baelgrim, 41.77,72.66
 (@CGUID+11, 217878, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 999.90, -1917.30, 77.00, 3.100, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Moira Thaurissan, 41.89,72.69

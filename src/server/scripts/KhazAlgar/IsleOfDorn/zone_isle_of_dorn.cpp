@@ -31,6 +31,8 @@
 #include "ScriptedGossip.h"
 #include "TemporarySummon.h"
 
+#include <unordered_set>
+
 enum PreciousGemsData
 {
     NPC_NATALIA_PEARCES_FREYWOLD            = 223637,
@@ -370,6 +372,16 @@ namespace FourthSeat
         return item && item->GossipOptionID == optionId;
     }
 
+
+    /// The players that have already credited one object or creature: a shared spawn is clicked once per player.
+    struct PlayersCredited
+    {
+        bool First(Player* player) { return _players.insert(player->GetGUID()).second; }
+
+    private:
+        std::unordered_set<ObjectGuid> _players;
+    };
+
     static bool InProgress(Player* player, uint32 questId)
     {
         return player->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
@@ -426,7 +438,7 @@ struct npc_adelgonn_find : public ScriptedAI
     }
 };
 
-// 215765, 223459 - Injured Earthen (78462): the click heals one; it despawns and returns after its respawn time.
+// 215765, 223459 - Injured Earthen (78462): the click heals one, once per player.
 struct npc_injured_earthen_echoes : public ScriptedAI
 {
     npc_injured_earthen_echoes(Creature* creature) : ScriptedAI(creature) { }
@@ -435,11 +447,13 @@ struct npc_injured_earthen_echoes : public ScriptedAI
     {
         using namespace FourthSeat;
         Player* player = clicker->ToPlayer();
-        if (!player || !InProgress(player, Quests::EchoesOfCompassion))
+        if (!player || !InProgress(player, Quests::EchoesOfCompassion) || !_credited.First(player))
             return;
         player->KilledMonsterCredit(Credits::InjuredEarthen, me->GetGUID());
-        me->DespawnOrUnsummon(0s, 60s);
     }
+
+private:
+    FourthSeat::PlayersCredited _credited;
 };
 
 // 216109 - Findorn: "<Carry Findorn to the pool.>" is "Pick up Findorn" (78462).

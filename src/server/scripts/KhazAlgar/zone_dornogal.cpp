@@ -30,6 +30,8 @@
 #include "SpellDefines.h"
 #include "TemporarySummon.h"
 
+#include <unordered_set>
+
 enum TheExpeditionAwaitsData
 {
     NPC_CHIEF_OFFICER_HAMMERFLANGE  = 236055,
@@ -404,13 +406,23 @@ namespace CorewayStory
         return item && item->GossipOptionID == optionId;
     }
 
+
+    /// The players that have already credited one object or creature: a shared spawn is clicked once per player.
+    struct PlayersCredited
+    {
+        bool First(Player* player) { return _players.insert(player->GetGUID()).second; }
+
+    private:
+        std::unordered_set<ObjectGuid> _players;
+    };
+
     static bool InProgress(Player* player, uint32 questId)
     {
         return player->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
     }
 }
 
-// 216985, 219992, 219993 - Coreway Workers (78460): the click frees the worker.
+// 216985, 219992, 219993 - Coreway Workers (78460): the click frees the worker, once per player.
 struct npc_coreway_worker_hypocenter : public ScriptedAI
 {
     npc_coreway_worker_hypocenter(Creature* creature) : ScriptedAI(creature) { }
@@ -419,15 +431,16 @@ struct npc_coreway_worker_hypocenter : public ScriptedAI
     {
         using namespace CorewayStory;
         Player* player = clicker->ToPlayer();
-        if (!player || !InProgress(player, Quests::Hypocenter))
+        if (!player || !InProgress(player, Quests::Hypocenter) || !_credited.First(player))
             return;
         player->KilledMonsterCredit(Credits::EarthenRescued, me->GetGUID());
-        me->DespawnOrUnsummon(0s, 60s);
     }
+
+private:
+    CorewayStory::PlayersCredited _credited;
 };
 
-// 415587, 421552, 421554 - Coreway Rubble and 433084 - Dead Earthen (78460): clearing it is a credit of 214868;
-// it returns after its respawn time.
+// 415587, 421552, 421554 - Coreway Rubble (78460): clearing it is a credit of 214868, once per player.
 struct go_coreway_rubble : public GameObjectAI
 {
     go_coreway_rubble(GameObject* go) : GameObjectAI(go) { }
@@ -435,12 +448,26 @@ struct go_coreway_rubble : public GameObjectAI
     bool OnGossipHello(Player* player) override
     {
         using namespace CorewayStory;
-        if (InProgress(player, Quests::Hypocenter))
-        {
+        if (InProgress(player, Quests::Hypocenter) && _credited.First(player))
             player->KilledMonsterCredit(Credits::EarthenRescued, me->GetGUID());
-            me->DespawnOrUnsummon(0ms, 60s);
-        }
         return true;
+    }
+
+private:
+    CorewayStory::PlayersCredited _credited;
+};
+
+// 433084 - Dead Earthen (78460): a chest holding the Earthen Memory Gem; opening it frees the earthen under the rubble.
+struct go_dead_earthen_memory_gem : public GameObjectAI
+{
+    go_dead_earthen_memory_gem(GameObject* go) : GameObjectAI(go) { }
+
+    void OnLootStateChanged(uint32 state, Unit* unit) override
+    {
+        using namespace CorewayStory;
+        Player* player = unit ? unit->ToPlayer() : nullptr;
+        if (state == GO_ACTIVATED && player && InProgress(player, Quests::Hypocenter))
+            player->KilledMonsterCredit(Credits::EarthenRescued, me->GetGUID());
     }
 };
 
@@ -585,6 +612,7 @@ void AddSC_zone_dornogal()
     // Chapter 2 "Coreway and the Fourth Seat"
     RegisterCreatureAI(npc_coreway_worker_hypocenter);
     RegisterGameObjectAI(go_coreway_rubble);
+    RegisterGameObjectAI(go_dead_earthen_memory_gem);
     RegisterGameObjectAI(go_archival_repository_deposit);
     RegisterCreatureAI(npc_oathsworn_peacekeeper_profession_trainer);
     RegisterCreatureAI(npc_dornogal_signet_introduction);
