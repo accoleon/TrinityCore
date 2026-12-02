@@ -28,6 +28,7 @@
 #include "ObjectAccessor.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "ScriptedGossip.h"
 #include "TemporarySummon.h"
 
 enum PreciousGemsData
@@ -314,6 +315,309 @@ private:
     Milliseconds _foughtFor = 0ms;
 };
 
+// Chapter 2 of the Isle of Dorn story, "Coreway and the Fourth Seat", the Isle of Dorn half: 78461 "The Fourth Seat"
+// (Adelgonn), 78464 "Delve into the Earth", 78462 "Echoes of Compassion", 79701 "The Cavalry is Here" and 79721
+// "Fire in the Hole". Every credit names its source guid (QUEST_FLAGS_EX_NO_CREDIT_FOR_PROXY).
+namespace FourthSeat
+{
+    namespace Quests
+    {
+        static constexpr uint32 TheFourthSeat       = 78461;
+        static constexpr uint32 DelveIntoTheEarth   = 78464;
+        static constexpr uint32 EchoesOfCompassion  = 78462;
+        static constexpr uint32 TheCavalryIsHere    = 79701;
+        static constexpr uint32 FireInTheHole       = 79721;
+    }
+
+    namespace Credits
+    {
+        static constexpr uint32 AdelgonnFound       = 216099;   // 78461
+        static constexpr uint32 JourneyToTheDelve   = 217482;   // 78464 "Journey to the Earthcrawl Mines delve"
+        static constexpr uint32 BrannSpoken         = 217483;   // 78464
+        static constexpr uint32 SuppliesOpened      = 220749;   // 78464 "Open the Explorers' League Supplies"
+        static constexpr uint32 DelveObjectives     = 221896;   // 78464 "Earthcrawl Mines objectives completed"
+        static constexpr uint32 BrannSpokenOutside  = 218644;   // 78464
+        static constexpr uint32 CombatRoleTree      = 162562;   // 78464 criteria tree "Select a Combat Role for Brann"
+        static constexpr uint32 DelveEnteredTree    = 156231;   // 78464 criteria tree "Earthcrawl Mines entered"
+        static constexpr uint32 DelveTreasureTree   = 157281;   // 78464 criteria tree "Earthcrawl Mines treasure found"
+        static constexpr uint32 InjuredEarthen      = 215763;   // 78462, 5
+        static constexpr uint32 FindornPickedUp     = 215809;   // 78462
+        static constexpr uint32 FindornInPool       = 217501;   // 78462
+        static constexpr uint32 EbonaAssessed       = 217506;   // 78462
+        static constexpr uint32 AlleriaChecked      = 216492;   // 79701
+        static constexpr uint32 CinderbrewThrown    = 217788;   // 79721 "Cinderbrew thrown into burrow"
+        static constexpr uint32 BurrowCollapsed     = 218005;   // 79721, 3
+        static constexpr uint32 Burrow01            = 218279;   // 79721 hidden
+        static constexpr uint32 Burrow02            = 218275;   // 79721 hidden
+        static constexpr uint32 Burrow03            = 218276;   // 79721 hidden
+    }
+
+    namespace Options
+    {
+        static constexpr int32 AreYouAdelgonn       = 122307;
+        static constexpr int32 SaveTheEarthen       = 120958;
+        static constexpr int32 WhatWillYouDoNow     = 120969;
+        static constexpr int32 ViewSupplies         = 122660;
+        static constexpr int32 CarryFindorn         = 120682;
+        static constexpr int32 HowIsEbona           = 120684;
+    }
+
+    static constexpr uint32 MenuSupplies = 91328;
+
+    static bool IsOption(Player* player, uint32 gossipListId, int32 optionId)
+    {
+        GossipMenuItem const* item = player->PlayerTalkClass->GetGossipMenu().GetItemByIndex(gossipListId);
+        return item && item->GossipOptionID == optionId;
+    }
+
+    static bool InProgress(Player* player, uint32 questId)
+    {
+        return player->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
+    }
+
+    /// The MONSTER objective crediting \a creditEntry of \a questId is complete.
+    static bool CreditDone(Player* player, uint32 questId, uint32 creditEntry)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        uint16 const slot = player->FindQuestSlot(questId);
+        if (!quest || slot >= MAX_QUEST_LOG_SIZE)
+            return false;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == creditEntry)
+                return player->IsQuestObjectiveComplete(slot, quest, objective);
+        return false;
+    }
+
+    /// Credits the CRITERIA_TREE objective of \a questId that names \a treeId.
+    static void CreditCriteriaTree(Player* player, uint32 questId, uint32 treeId)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_CRITERIA_TREE && uint32(objective.ObjectID) == treeId)
+                player->KillCreditCriteriaTreeObjective(objective);
+    }
+
+    /// The living players within \a range of \a me with \a questId in progress.
+    static std::list<Player*> PlayersOnQuest(Creature* me, float range, uint32 questId)
+    {
+        std::list<Player*> players;
+        me->GetPlayerListInGrid(players, range);
+        players.remove_if([questId](Player* player) { return !player->IsAlive() || !InProgress(player, questId); });
+        return players;
+    }
+}
+
+// 217879 - Adelgonn (Freywold Village): "Are you Adelgonn?" is "Find Adelgonn" (78461).
+struct npc_adelgonn_find : public ScriptedAI
+{
+    npc_adelgonn_find(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        using namespace FourthSeat;
+        if (!IsOption(player, gossipListId, Options::AreYouAdelgonn))
+            return false;
+        CloseGossipMenuFor(player);
+        if (InProgress(player, Quests::TheFourthSeat))
+            player->KilledMonsterCredit(Credits::AdelgonnFound, me->GetGUID());
+        return true;
+    }
+};
+
+// 215765, 223459 - Injured Earthen (78462): the click heals one; it despawns and returns after its respawn time.
+struct npc_injured_earthen_echoes : public ScriptedAI
+{
+    npc_injured_earthen_echoes(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnSpellClick(Unit* clicker, bool /*spellClickHandled*/) override
+    {
+        using namespace FourthSeat;
+        Player* player = clicker->ToPlayer();
+        if (!player || !InProgress(player, Quests::EchoesOfCompassion))
+            return;
+        player->KilledMonsterCredit(Credits::InjuredEarthen, me->GetGUID());
+        me->DespawnOrUnsummon(0s, 60s);
+    }
+};
+
+// 216109 - Findorn: "<Carry Findorn to the pool.>" is "Pick up Findorn" (78462).
+struct npc_findorn_pick_up : public ScriptedAI
+{
+    npc_findorn_pick_up(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        using namespace FourthSeat;
+        if (!IsOption(player, gossipListId, Options::CarryFindorn))
+            return false;
+        CloseGossipMenuFor(player);
+        if (InProgress(player, Quests::EchoesOfCompassion))
+            player->KilledMonsterCredit(Credits::FindornPickedUp, me->GetGUID());
+        return true;
+    }
+};
+
+// 217502 - Findorn (in the pool): the click places him there (78462).
+struct npc_findorn_in_the_pool : public ScriptedAI
+{
+    npc_findorn_in_the_pool(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnSpellClick(Unit* clicker, bool /*spellClickHandled*/) override
+    {
+        using namespace FourthSeat;
+        Player* player = clicker->ToPlayer();
+        if (player && InProgress(player, Quests::EchoesOfCompassion))
+            player->KilledMonsterCredit(Credits::FindornInPool, me->GetGUID());
+    }
+};
+
+// 216111 - Ebona: "How is Ebona doing?" is "Assess Ebona" (78462).
+struct npc_ebona_assess : public ScriptedAI
+{
+    npc_ebona_assess(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        using namespace FourthSeat;
+        if (!IsOption(player, gossipListId, Options::HowIsEbona))
+            return false;
+        CloseGossipMenuFor(player);
+        if (InProgress(player, Quests::EchoesOfCompassion))
+            player->KilledMonsterCredit(Credits::EbonaAssessed, me->GetGUID());
+        return true;
+    }
+};
+
+// 213030 - Brann Bronzebeard at the Earthcrawl Mines delve (78464): standing near him is "Journey to the
+// Earthcrawl Mines delve"; his two gossip options are the two "Speak to Brann" objectives.
+struct npc_brann_earthcrawl_mines : public ScriptedAI
+{
+    npc_brann_earthcrawl_mines(Creature* creature) : ScriptedAI(creature), _scanTimer(1000) { }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace FourthSeat;
+        if (_scanTimer > diff)
+        {
+            _scanTimer -= diff;
+            return;
+        }
+        _scanTimer = 1000;
+        for (Player* player : PlayersOnQuest(me, 30.0f, Quests::DelveIntoTheEarth))
+            player->KilledMonsterCredit(Credits::JourneyToTheDelve, me->GetGUID());
+    }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        using namespace FourthSeat;
+        uint32 credit = 0;
+        if (IsOption(player, gossipListId, Options::SaveTheEarthen))
+            credit = Credits::BrannSpoken;
+        else if (IsOption(player, gossipListId, Options::WhatWillYouDoNow))
+            credit = Credits::BrannSpokenOutside;
+        else
+            return false;
+        CloseGossipMenuFor(player);
+        if (InProgress(player, Quests::DelveIntoTheEarth))
+            player->KilledMonsterCredit(credit, me->GetGUID());
+        return true;
+    }
+
+private:
+    uint32 _scanTimer;
+};
+
+// 99133301 - Explorer's League Supplies (78464): "<View Brann Bronzebeard's supplies.>" opens them (448250); the
+// combat role Brann is given is a client dialog this server does not carry, so its criteria tree is credited with it.
+struct go_explorers_league_supplies : public GameObjectAI
+{
+    go_explorers_league_supplies(GameObject* go) : GameObjectAI(go) { }
+
+    bool OnGossipHello(Player* player) override
+    {
+        using namespace FourthSeat;
+        player->PrepareGossipMenu(me, MenuSupplies, true);
+        player->SendPreparedGossip(me);
+        return true;
+    }
+
+    bool OnGossipSelect(Player* player, uint32 menuId, uint32 gossipListId) override
+    {
+        using namespace FourthSeat;
+        if (menuId != MenuSupplies || !IsOption(player, gossipListId, Options::ViewSupplies))
+            return false;
+        CloseGossipMenuFor(player);
+        if (InProgress(player, Quests::DelveIntoTheEarth))
+        {
+            player->KilledMonsterCredit(Credits::SuppliesOpened, me->GetGUID());
+            CreditCriteriaTree(player, Quests::DelveIntoTheEarth, Credits::CombatRoleTree);
+        }
+        return true;
+    }
+};
+
+// 218113 - Invisible Bunny (Burrow 01, DNT), the credit points of chapter 2 that a client resolves with its own
+// action buttons and the Earthcrawl Mines scenario (map 2680, item 1351), neither of which this server carries. A
+// player standing within range of the point on its quest is credited, in the order the quest's objectives are
+// sequenced; the spawn's StringId names the point.
+//  - earthcrawl_entrance (Isle of Dorn 38.55,73.93): the stand-in for the missing Earthcrawl Mines delve (78464): once
+//    the supplies are open, entering, completing the delve objectives and finding the treasure are credited.
+//  - cinderbrew_burrow_1..4 (79721): the Bottle of Cinderbrew's throw into the tutorial burrow, then the three burrows
+//    it collapses (each also credits its hidden Burrow 0N objective).
+//  - alleria_check (79701): "Check up on Alleria Windrunner".
+struct npc_chapter2_credit_point : public ScriptedAI
+{
+    npc_chapter2_credit_point(Creature* creature) : ScriptedAI(creature), _scanTimer(500) { }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (_scanTimer > diff)
+        {
+            _scanTimer -= diff;
+            return;
+        }
+        _scanTimer = 500;
+
+        using namespace FourthSeat;
+        if (me->HasStringId("earthcrawl_entrance"))
+        {
+            for (Player* player : PlayersOnQuest(me, 20.0f, Quests::DelveIntoTheEarth))
+                if (CreditDone(player, Quests::DelveIntoTheEarth, Credits::SuppliesOpened))
+                {
+                    CreditCriteriaTree(player, Quests::DelveIntoTheEarth, Credits::DelveEnteredTree);
+                    player->KilledMonsterCredit(Credits::DelveObjectives, me->GetGUID());
+                    CreditCriteriaTree(player, Quests::DelveIntoTheEarth, Credits::DelveTreasureTree);
+                }
+        }
+        else if (me->HasStringId("alleria_check"))
+        {
+            for (Player* player : PlayersOnQuest(me, 15.0f, Quests::TheCavalryIsHere))
+                player->KilledMonsterCredit(Credits::AlleriaChecked, me->GetGUID());
+        }
+        else if (me->HasStringId("cinderbrew_burrow_1"))
+        {
+            for (Player* player : PlayersOnQuest(me, 8.0f, Quests::FireInTheHole))
+                player->KilledMonsterCredit(Credits::CinderbrewThrown, me->GetGUID());
+        }
+        else if (me->HasStringId("cinderbrew_burrow_2") || me->HasStringId("cinderbrew_burrow_3") || me->HasStringId("cinderbrew_burrow_4"))
+        {
+            uint32 const hidden = me->HasStringId("cinderbrew_burrow_2") ? Credits::Burrow01
+                : me->HasStringId("cinderbrew_burrow_3") ? Credits::Burrow02 : Credits::Burrow03;
+            for (Player* player : PlayersOnQuest(me, 8.0f, Quests::FireInTheHole))
+                if (CreditDone(player, Quests::FireInTheHole, Credits::CinderbrewThrown) && !CreditDone(player, Quests::FireInTheHole, hidden))
+                {
+                    player->KilledMonsterCredit(Credits::BurrowCollapsed, me->GetGUID());
+                    player->KilledMonsterCredit(hidden, me->GetGUID());
+                }
+        }
+    }
+
+private:
+    uint32 _scanTimer;
+};
+
 void AddSC_zone_isle_of_dorn()
 {
     // Conversation
@@ -326,4 +630,14 @@ void AddSC_zone_isle_of_dorn()
     RegisterCreatureAI(npc_isle_of_dorn_damaged_arcane_relic);
     RegisterCreatureAI(npc_magni_secure_the_beach);
     RegisterCreatureAI(npc_queensguard_zirix);
+
+    // Chapter 2 "Coreway and the Fourth Seat"
+    RegisterCreatureAI(npc_adelgonn_find);
+    RegisterCreatureAI(npc_injured_earthen_echoes);
+    RegisterCreatureAI(npc_findorn_pick_up);
+    RegisterCreatureAI(npc_findorn_in_the_pool);
+    RegisterCreatureAI(npc_ebona_assess);
+    RegisterCreatureAI(npc_brann_earthcrawl_mines);
+    RegisterGameObjectAI(go_explorers_league_supplies);
+    RegisterCreatureAI(npc_chapter2_credit_point);
 }
