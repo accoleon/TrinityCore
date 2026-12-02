@@ -2511,7 +2511,7 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
 
             if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(dungeon->contentTuningId, player->m_playerData->CtrOptions->ConditionalFlags))
             {
-                if (levels->MinLevel > level)
+                if (std::max<int32>(levels->MinLevel, LFG_MIN_PLAYER_LEVEL) > int32(level))
                     return LFG_LOCKSTATUS_TOO_LOW_LEVEL;
                 if (levels->MaxLevel < level)
                     return LFG_LOCKSTATUS_TOO_HIGH_LEVEL;
@@ -3021,7 +3021,7 @@ LfgDungeonSet LFGMgr::GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion,
             continue;
 
         if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(dungeon.contentTuningId, contentTuningReplacementConditionMask))
-            if (levels->MinLevel > level || level > levels->MaxLevel)
+            if (std::max<int32>(levels->MinLevel, LFG_MIN_PLAYER_LEVEL) > int32(level) || level > levels->MaxLevel)
                 continue;
 
         randomDungeons.insert(dungeon.Entry());

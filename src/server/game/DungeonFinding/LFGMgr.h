@@ -52,6 +52,11 @@ enum LfgOptions
     LFG_OPTION_ENABLE_RAID_BROWSER               = 0x02,
 };
 
+// The Group Finder unlocks at this level. The client keeps a lower-level player out of the finder before it can send a
+// join; a bot has no client, so the server holds every finder dungeon locked below it, whatever the dungeon's own
+// ContentTuning MinLevel (Shadowfang Keep: 8).
+constexpr uint8 LFG_MIN_PLAYER_LEVEL = 10;
+
 enum LFGMgrEnum
 {
     LFG_TIME_ROLECHECK                           = 45,

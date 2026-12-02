@@ -677,6 +677,12 @@ namespace
             return false;
         }
 
+        if (level < lfg::LFG_MIN_PLAYER_LEVEL)
+        {
+            why = Trinity::StringFormat("it is level {} and the Group Finder unlocks at level {}", uint32(level), uint32(lfg::LFG_MIN_PLAYER_LEVEL));
+            return false;
+        }
+
         if (int32(level) < int32(levels->MinLevel) || int32(level) > int32(levels->MaxLevel))
         {
             why = Trinity::StringFormat("it is level {} and dungeon {}'s own band (content tuning {}) is {}-{}",
