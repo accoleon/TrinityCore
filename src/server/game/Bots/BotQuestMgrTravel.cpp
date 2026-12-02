@@ -1438,6 +1438,7 @@ namespace BotQuestDetail
     /// stands there.
     GameObject* FindObjectiveGameObject(Player* bot, float x, float y, float z, float range)
     {
+        constexpr float OBJECT_ON_POINT_SPELLCASTER_YD = 10.0f;
         std::list<GameObject*> gameObjects;
         bot->GetGameObjectListWithEntryInGrid(gameObjects, 0, range);
 
@@ -1452,6 +1453,11 @@ namespace BotQuestDetail
             if (distance <= range && IsOppositeFactionPortal(bot, go))
                 continue;
             if (distance > range)
+                continue;
+
+            // A spellcaster standing away from the point is not the object the point names (its credit, when it has
+            // one, is the spell-credit search's); using a portal there only teleports the bot off its route.
+            if (go->GetGoType() == GAMEOBJECT_TYPE_SPELLCASTER && distance > OBJECT_ON_POINT_SPELLCASTER_YD)
                 continue;
 
             if (!nearest || distance < nearestDistance)
