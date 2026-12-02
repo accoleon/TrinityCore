@@ -739,6 +739,9 @@ private:
         // step stalled, and the count is what eventually gives up on a step whose
         // priced option credits nothing at all. Cleared by Advance.
         uint32 PaidGossipAttempts = 0;
+        // Spell-click creatures whose click credited nothing for UsedClickQuest (a creature that credits once per player).
+        std::vector<ObjectGuid> UsedClicks;
+        uint32 UsedClickQuest = 0;
         uint32 LastPaidGossipMs = 0;
         // The last extra-action-button cast (a spell an OVERRIDE_SPELLS aura grants) made for an objective of
         // OverrideCastQuest, and when; the step waits for what the cast started (a forced channel, a scene) instead of
