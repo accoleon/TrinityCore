@@ -1,0 +1,3 @@
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Vpdkrune' AND r.guide_key LIKE '%Death Knight Starter'" == 1
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Agdem' AND r.guide_key LIKE '%Chromie Time'" == 1
+log Bots.log "Vpdkrune.*no_route" == 0
