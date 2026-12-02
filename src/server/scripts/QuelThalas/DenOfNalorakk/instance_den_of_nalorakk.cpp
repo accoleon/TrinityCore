@@ -658,7 +658,8 @@ public:
                 _windsClock = 0;
                 ++_windsCycle;
                 _windsEmoted = false;
-                TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds cycle start (a player entered Enduring Winter)", GameTime::GetGameTimeMS());
+                TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds cycle start (a player entered Enduring Winter, instance {}, cycle {})",
+                    GameTime::GetGameTimeMS(), instance->GetInstanceId(), _windsCycle);
             }
             else
             {
@@ -698,7 +699,15 @@ public:
             if (windBlowing != _windBlowing)
             {
                 _windBlowing = windBlowing;
-                TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds {}", GameTime::GetGameTimeMS(), windBlowing ? "begin" : "end");
+                if (windBlowing)
+                {
+                    _windEligibleMs.clear();
+                    _windExposedMs.clear();
+                    TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds begin (instance {}, cycle {})", GameTime::GetGameTimeMS(),
+                        instance->GetInstanceId(), _windsCycle);
+                }
+                else
+                    LogWindEnd();
             }
 
             Creature* squall = windBlowing ? GetSquall(false) : nullptr;
@@ -712,6 +721,15 @@ public:
                 bool sheltered = inArea && IsOnShelter(*player);
                 SetPlayerAura(player, SPELL_SHELTERED, sheltered, nullptr);
                 SetPlayerAura(player, SPELL_HARSH_WINDS, windBlowing && inArea && !sheltered && player->IsAlive(), squall);
+
+                // The wind's account: the time each alive player in the area stood in it, and how much of it out of
+                // shelter.
+                if (windBlowing && inArea && player->IsAlive())
+                {
+                    _windEligibleMs[player->GetName()] += elapsed;
+                    if (!sheltered)
+                        _windExposedMs[player->GetName()] += elapsed;
+                }
             }
         }
 
@@ -767,7 +785,26 @@ public:
                 (caster ? caster : static_cast<Unit*>(player))->AddAura(spellId, player);
             else
                 player->RemoveAurasDueToSpell(spellId);
-            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} {} {}", GameTime::GetGameTimeMS(), player->GetName(), wanted ? "gains" : "loses", spellId == SPELL_HARSH_WINDS ? "Harsh Winds 1252825" : "Sheltered 1233904");
+            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] {} {} {} (instance {}, at {:.1f}, {:.1f})", GameTime::GetGameTimeMS(), player->GetName(),
+                wanted ? "gains" : "loses", spellId == SPELL_HARSH_WINDS ? "Harsh Winds 1252825" : "Sheltered 1233904", instance->GetInstanceId(),
+                player->GetPositionX(), player->GetPositionY());
+        }
+
+        void LogWindEnd()
+        {
+            uint32 eligible = 0;
+            uint32 exposed = 0;
+            std::string members;
+            for (auto const& [name, ms] : _windEligibleMs)
+            {
+                auto const it = _windExposedMs.find(name);
+                uint32 const out = it != _windExposedMs.end() ? it->second : 0;
+                eligible += ms;
+                exposed += out;
+                members += Trinity::StringFormat("{}{} {}/{}", members.empty() ? "" : ", ", name, out, ms);
+            }
+            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds end (instance {}, cycle {}): exposed {} ms of {} ms eligible ({})",
+                GameTime::GetGameTimeMS(), instance->GetInstanceId(), _windsCycle, exposed, eligible, members);
         }
 
         // The Squall's grid is far from the dream's edge: load it so the emote has a speaker.
@@ -784,6 +821,8 @@ public:
 
         void EndHarshWinds()
         {
+            if (_windBlowing)
+                LogWindEnd();
             _windsEnded = true;
             _windsRunning = false;
             _windBlowing = false;
@@ -793,7 +832,8 @@ public:
                     player->RemoveAurasDueToSpell(SPELL_HARSH_WINDS);
                     player->RemoveAurasDueToSpell(SPELL_SHELTERED);
                 }
-            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds ended for good (The Winter Squall died)", GameTime::GetGameTimeMS());
+            TC_LOG_DEBUG("scripts", "Den of Nalorakk: [{}] Harsh Winds ended for good (The Winter Squall died, instance {})", GameTime::GetGameTimeMS(),
+                instance->GetInstanceId());
         }
 
         void OnUnitDeath(Unit* unit) override
@@ -858,6 +898,8 @@ public:
         uint32 _windsTick = 0;
         uint32 _windsClock = 0;
         uint32 _windsCycle = 0;
+        std::map<std::string, uint32> _windEligibleMs;
+        std::map<std::string, uint32> _windExposedMs;
         bool _windsRunning = false;
         bool _windsEmoted = false;
         bool _windBlowing = false;
