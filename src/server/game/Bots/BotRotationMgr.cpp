@@ -1613,7 +1613,7 @@ namespace BotRotationDsl
                     Player* const member = reference.GetSource();
                     if (!member || !member->IsAlive() || member->GetMap() != bot->GetMap())
                         continue;
-                    if (!bot->IsWithinDistInMap(member, BOT_HEAL_RANGE))
+                    if (!bot->IsWithinDistInMap(member, BOT_HEAL_RANGE) || InterferenceRefuses(bot, member))
                         continue;
                     if (HasDebuffOfType(member, type))
                         return member;
@@ -1634,7 +1634,8 @@ namespace BotRotationDsl
                     Player* const member = reference.GetSource();
                     if (!member || !member->IsAlive() || member->GetMap() != bot->GetMap())
                         continue;
-                    if (!bot->IsWithinDistInMap(member, BOT_DSL_ALLY_RANGE) || !bot->IsWithinLOSInMap(member))
+                    if (!bot->IsWithinDistInMap(member, BOT_DSL_ALLY_RANGE) || !bot->IsWithinLOSInMap(member)
+                        || InterferenceRefuses(bot, member))
                         continue;
 
                     float const pct = member->GetHealthPct();
@@ -1660,7 +1661,7 @@ namespace BotRotationDsl
                 Player* const member = reference.GetSource();
                 if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap())
                     continue;
-                if (sBotLfgMgr->IsPartyTank(member) || sBotRotationMgr->IsPartyHealer(member))
+                if (sBotLfgMgr->IsPartyTank(member) || sBotRotationMgr->IsPartyHealer(member) || InterferenceRefuses(bot, member))
                     continue;
                 return member;
             }
@@ -3247,6 +3248,12 @@ namespace
 }
 namespace BotRotationDetail
 {
+
+bool InterferenceRefuses(Player* bot, Unit const* target)
+{
+    BotAI const* const ai = bot ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
+    return ai && target && target != bot && ai->InterferenceRefuses(target);
+}
 
 // Whether a DSL expression mentions \a gate anywhere in its tree. The
 // interrupt rank list is built from the rotation's *action targets*, and `kick_target`/

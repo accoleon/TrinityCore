@@ -180,6 +180,10 @@ namespace BotRotationDetail
 {
     bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate);
     bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule);
+    // True when a targeting-interference aura (SPELL_AURA_INTERFERE_ENEMY_TARGETING / _ALL_TARGETING) on \a bot or
+    // on \a target refuses \a bot's non-melee casts at \a target (`BotAI::InterferenceRefuses`): a friendly
+    // heal or buff selector skips such a member like one out of range or line of sight.
+    bool InterferenceRefuses(Player* bot, Unit const* target);
     struct EnemyCountCheck
     {
         WorldObject const* Center;
