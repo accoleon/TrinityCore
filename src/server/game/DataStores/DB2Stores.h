@@ -184,6 +184,7 @@ TC_GAME_API extern DB2Storage<ItemSquishEraEntry>                   sItemSquishE
 TC_GAME_API extern DB2Storage<ItemXBonusTreeEntry>                  sItemXBonusTreeStore;
 TC_GAME_API extern DB2Storage<ItemXItemEffectEntry>                 sItemXItemEffectStore;
 TC_GAME_API extern DB2Storage<JournalEncounterEntry>                sJournalEncounterStore;
+TC_GAME_API extern DB2Storage<JournalEncounterItemEntry>            sJournalEncounterItemStore;
 TC_GAME_API extern DB2Storage<JournalEncounterSectionEntry>         sJournalEncounterSectionStore;
 TC_GAME_API extern DB2Storage<JournalInstanceEntry>                 sJournalInstanceStore;
 TC_GAME_API extern DB2Storage<KeystoneAffixEntry>                   sKeystoneAffixStore;
@@ -206,6 +207,7 @@ TC_GAME_API extern DB2Storage<MountEntry>                           sMountStore;
 TC_GAME_API extern DB2Storage<MountEquipmentEntry>                  sMountEquipmentStore;
 TC_GAME_API extern DB2Storage<MovieEntry>                           sMovieStore;
 TC_GAME_API extern DB2Storage<MythicPlusSeasonEntry>                sMythicPlusSeasonStore;
+TC_GAME_API extern DB2Storage<MythicPlusSeasonRewardLevelsEntry>    sMythicPlusSeasonRewardLevelsStore;
 TC_GAME_API extern DB2Storage<MythicPlusSeasonTrackedAffixEntry>    sMythicPlusSeasonTrackedAffixStore;
 TC_GAME_API extern DB2Storage<MythicPlusSeasonTrackedMapEntry>      sMythicPlusSeasonTrackedMapStore;
 TC_GAME_API extern DB2Storage<OverrideSpellDataEntry>               sOverrideSpellDataStore;
@@ -342,6 +344,8 @@ TC_GAME_API extern DB2Storage<VehicleEntry>                         sVehicleStor
 TC_GAME_API extern DB2Storage<VehicleSeatEntry>                     sVehicleSeatStore;
 TC_GAME_API extern DB2Storage<VignetteEntry>                        sVignetteStore;
 TC_GAME_API extern DB2Storage<WarbandSceneEntry>                    sWarbandSceneStore;
+TC_GAME_API extern DB2Storage<WeeklyRewardChestActivityTierEntry>   sWeeklyRewardChestActivityTierStore;
+TC_GAME_API extern DB2Storage<WeeklyRewardChestThresholdEntry>      sWeeklyRewardChestThresholdStore;
 TC_GAME_API extern DB2Storage<WorldEffectEntry>                     sWorldEffectStore;
 TC_GAME_API extern DB2Storage<WorldMapOverlayEntry>                 sWorldMapOverlayStore;
 TC_GAME_API extern DB2Storage<WMOAreaTableEntry>                       sWMOAreaTableStore;   // guide wmo_area conditions

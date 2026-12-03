@@ -536,6 +536,12 @@ namespace WorldPackets
         class SendMail;
     }
 
+    namespace WeeklyRewards
+    {
+        class RequestWeeklyRewards;
+        class ClaimWeeklyReward;
+    }
+
     namespace MythicPlus
     {
         class RequestMythicPlusSeasonData;
@@ -2037,6 +2043,8 @@ class TC_GAME_API WorldSession
         void HandleRequestMythicPlusAffixes(WorldPackets::MythicPlus::RequestMythicPlusAffixes& requestMythicPlusAffixes);
         void HandleMythicPlusRequestMapStats(WorldPackets::MythicPlus::MythicPlusRequestMapStats& mythicPlusRequestMapStats);
         void SendMythicPlusAllMapStats();
+        void HandleRequestWeeklyRewards(WorldPackets::WeeklyRewards::RequestWeeklyRewards& requestWeeklyRewards);
+        void HandleClaimWeeklyReward(WorldPackets::WeeklyRewards::ClaimWeeklyReward& claimWeeklyReward);
         void HandleChallengeModeRequestLeaders(WorldPackets::MythicPlus::ChallengeModeRequestLeaders& challengeModeRequestLeaders);
         void HandleStartChallengeMode(WorldPackets::MythicPlus::StartChallengeMode& startChallengeMode);
         void HandleResetChallengeMode(WorldPackets::MythicPlus::ResetChallengeMode& resetChallengeMode);

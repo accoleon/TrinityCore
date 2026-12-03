@@ -2797,6 +2797,18 @@ struct JournalEncounterEntry
     int8 DifficultyMask;
 };
 
+struct JournalEncounterItemEntry
+{
+    uint32 ID;
+    uint16 JournalEncounterID;
+    uint32 ItemID;
+    int8 FactionMask;
+    int32 Flags;
+    int8 DifficultyMask;
+    uint16 Unknown1;
+    int32 Unknown2;
+};
+
 struct JournalEncounterSectionEntry
 {
     uint32 ID;
@@ -3228,6 +3240,16 @@ struct MythicPlusSeasonEntry
     int32 StartTimeEvent;
     int32 ExpansionLevel;
     int32 HeroicLFGDungeonMinGear;
+};
+
+struct MythicPlusSeasonRewardLevelsEntry
+{
+    uint32 ID;
+    int32 MythicPlusSeasonID;
+    int32 ActivityTierID;
+    int32 Level;
+    int32 ItemLevel;
+    int32 Unknown1;
 };
 
 struct MythicPlusSeasonTrackedAffixEntry
@@ -5288,6 +5310,21 @@ struct WarbandSceneEntry
     int32 DefaultScenePriority;
 
     EnumFlag<WarbandSceneFlags> GetFlags() const { return static_cast<WarbandSceneFlags>(Flags); }
+};
+
+struct WeeklyRewardChestActivityTierEntry
+{
+    uint32 ID;
+    int32 TierIndex;
+    int32 DifficultyID;
+};
+
+struct WeeklyRewardChestThresholdEntry
+{
+    uint32 ID;
+    int8 Type;
+    int32 Threshold;
+    int32 SlotIndex;
 };
 
 struct WMOAreaTableEntry

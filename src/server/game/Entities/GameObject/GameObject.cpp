@@ -56,6 +56,7 @@
 #include "Util.h"
 #include "Vignette.h"
 #include "World.h"
+#include "NPCPackets.h"
 #include <G3D/Box.h>
 #include <G3D/CoordinateFrame.h>
 #include <G3D/Quat.h>
@@ -3490,6 +3491,20 @@ void GameObject::Use(Unit* user, bool ignoreCastInProgress /*= false*/)
                     break;
             }
             player->SendDirectMessage(gameObjectUILink.Write());
+            return;
+        }
+        case GAMEOBJECT_TYPE_WEEKLY_REWARD_CHEST:           //59
+        {
+            Player* player = user->ToPlayer();
+            if (!player)
+                return;
+
+            WorldPackets::NPC::NPCInteractionOpenResult npcInteraction;
+            npcInteraction.Npc = GetGUID();
+            npcInteraction.InteractionType = PlayerInteractionType::WeeklyRewards;
+            npcInteraction.Success = true;
+            player->SendDirectMessage(npcInteraction.Write());
+            TC_LOG_INFO("server.weeklyrewards", "WeeklyRewards: {} opens the Great Vault {}", player->GetName(), GetGUID().ToString());
             return;
         }
         case GAMEOBJECT_TYPE_GATHERING_NODE:                //50

@@ -82,6 +82,7 @@ class CinematicMgr;
 class Creature;
 class DynamicObject;
 class Garrison;
+class PlayerWeeklyRewards;
 class Group;
 class Guild;
 class Item;
@@ -1054,6 +1055,8 @@ enum PlayerLoginQueryIndex
     PLAYER_LOGIN_QUERY_LOAD_PERKS_PURCHASES,
     PLAYER_LOGIN_QUERY_LOAD_PERKS_FROZEN,
     PLAYER_LOGIN_QUERY_LOAD_PERKS_MILESTONES,
+    PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_PROGRESS,
+    PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_CHOICES,
     MAX_PLAYER_LOGIN_QUERY
 };
 
@@ -3093,6 +3096,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void CreateGarrison(uint32 garrSiteId);
         void DeleteGarrison();
         Garrison* GetGarrison() const { return _garrison.get(); }
+        PlayerWeeklyRewards* GetWeeklyRewards() const { return _weeklyRewards.get(); }
+        void SetWeeklyRewardsPeriodSinceOrigin(uint32 period) { SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::WeeklyRewardsPeriodSinceOrigin), period); }
 
         uint8 GetWarbandMaxLevelCharCount() const { return _warbandMaxLevelCharCount; }
 
@@ -3665,6 +3670,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         uint32 _activeCheats;
 
         std::unique_ptr<Garrison> _garrison;
+        std::unique_ptr<PlayerWeeklyRewards> _weeklyRewards;
 
         uint8 _warbandMaxLevelCharCount = 0;
 

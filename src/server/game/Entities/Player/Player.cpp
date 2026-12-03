@@ -67,6 +67,7 @@
 #include "GameEventSender.h"
 #include "GameObjectAI.h"
 #include "Garrison.h"
+#include "WeeklyRewards.h"
 #include "GarrisonMgr.h"
 #include "GitRevision.h"
 #include "GossipDef.h"
@@ -170,6 +171,8 @@ static uint32 corpseReclaimDelay[MAX_DEATH_COUNT] = { 30, 60, 120 };
 
 Player::Player(WorldSession* session) : Unit(true), m_sceneMgr(this)
 {
+    _weeklyRewards = std::make_unique<PlayerWeeklyRewards>(this);
+
     m_objectTypeId = TYPEID_PLAYER;
 
     m_entityFragments.Add(WowCS::EntityFragment::Tag_Player, false);
@@ -4209,6 +4212,14 @@ void Player::DeleteFromDB(ObjectGuid playerguid, uint32 accountId, bool updateRe
             trans->Append(stmt);
 
             stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHARACTER_MYTHIC_PLUS_RUNS);
+            stmt->setUInt64(0, guid);
+            trans->Append(stmt);
+
+            stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHARACTER_WEEKLY_REWARD_PROGRESS);
+            stmt->setUInt64(0, guid);
+            trans->Append(stmt);
+
+            stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHARACTER_WEEKLY_REWARD_CHOICES);
             stmt->setUInt64(0, guid);
             trans->Append(stmt);
 
@@ -19580,6 +19591,9 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
     _LoadCUFProfiles(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_CUF_PROFILES));
 
     _LoadPlayerData(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_DATA_ELEMENTS), holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_DATA_FLAGS));
+
+    _weeklyRewards->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_PROGRESS),
+        holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_CHOICES));
 
     std::unique_ptr<Garrison> garrison = std::make_unique<Garrison>(this);
     if (garrison->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_GARRISON),

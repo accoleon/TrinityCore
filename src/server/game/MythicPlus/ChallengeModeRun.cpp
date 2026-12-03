@@ -16,6 +16,7 @@
  */
 
 #include "ChallengeModeRun.h"
+#include "WeeklyRewards.h"
 #include "CharacterDatabase.h"
 #include "Config.h"
 #include "Creature.h"
@@ -463,6 +464,8 @@ void ChallengeModeRun::SaveRuns(uint32 durationMs, bool inTime)
         stmt->setUInt64(index++, player->GetGUID().GetCounter());
         trans->Append(stmt);
         ++rows;
+
+        sWeeklyRewardMgr->OnKeystoneCompleted(player, _challengeMode, _level);
     });
 
     CharacterDatabase.DirectCommitTransaction(trans);

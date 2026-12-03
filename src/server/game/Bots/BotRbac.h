@@ -73,6 +73,7 @@ namespace rbac
     constexpr RBACPermissions RBAC_PERM_COMMAND_BOTS_PLACE        = static_cast<RBACPermissions>(1030);
     constexpr RBACPermissions RBAC_PERM_COMMAND_BOTS_MARK         = static_cast<RBACPermissions>(1031);
     constexpr RBACPermissions RBAC_PERM_COMMAND_MYTHICPLUS        = static_cast<RBACPermissions>(1032);
+    constexpr RBACPermissions RBAC_PERM_COMMAND_VAULT             = static_cast<RBACPermissions>(1033);
 }
 
 #endif // TRINITYCORE_BOT_RBAC_H
