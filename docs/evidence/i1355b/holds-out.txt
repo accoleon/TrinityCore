@@ -1,0 +1,20 @@
+pass 1: gave_up walk blind <=12 yd
+  t=1796280462718 Qbtank {"group":"Party-0-000000000002","instance_id":2,"result":"gave_up","hold":"walk","near":1,"members":5,"radius":12,"straggler":"Qbmageb","straggler_yd":0.10000000149011612,"straggler_sight":false,"timeout_s":10,"approaching":0,"gaining":0,"held_s":10}
+  count 1
+pass 2: walk holds whose why says line of sight
+  Party-0-000000000002 t=1796280509745 why="'Qbheal' is 8 yd back, out of line of sight" -> gathered after 0.01 s
+  Party-0-000000000002 t=1796280589650 why="'Qbmagea' is 7 yd back, out of line of sight" -> gathered after 0.08 s
+  Party-0-000000000003 t=1796280609932 why="'Qcheal' is 30 yd back, out of line of sight" -> gathered after 2.139 s
+  Party-0-000000000003 t=1796280987541 why="'Qcmageb' is 8 yd back, out of line of sight" -> gathered after 0.02 s
+  Party-0-000000000003 t=1796281246553 why="'Qcmagec' is 9 yd back, out of line of sight" -> gathered after 0.042 s
+  holds 5 max 2.14 s median 0.04 s; >5 s: 0
+pass 3: follow.stop rows with here_sight or sight_here in fails
+  t=1796280452959 Qbmageb {"group":"Party-0-000000000002","instance_id":2,"phase":"none","anchor":"Qbtank","anchor_yd":3.1256284713745117,"tested":27,"paths":1,"trail":17,"fails":"here_sight:1,near:2,near_clipped:7,sight:17","to_anchor":true,"kept":false,"fresh":false,"cut":false,"anch
+     next stop of Qbmageb: +5.00 s {"group":"Party-0-000000000002","instance_id":2,"phase":"none","anchor":"Qbtank","anchor_yd":0,"tested":27,"paths":1,"trail":17,"fails":"here_near:1,near:4,near_clipped:10,sight:12","to_anchor":true,"
+  count 1
+lead.sight eyes_meet=false rows:
+  t=1796280452719 Qbtank member=Qbmageb yd=3.1 core_los=True
+  t=1796280472937 Qbtank member=Qbheal yd=5.5 core_los=True
+  t=1796280509745 Qbtank member=Qbheal yd=11.0 core_los=True
+  t=1796280589650 Qbtank member=Qbmagea yd=10.0 core_los=True
+  count 4
