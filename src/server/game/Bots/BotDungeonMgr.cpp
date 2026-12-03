@@ -9205,14 +9205,15 @@ bool BotDungeonMgr::ShelterSpot(Player* member, Unit* target, float& x, float& y
     if (it == run.ShelterMembers.end() || it->second.Index < 0)
         return false;
 
-    // A melee member fights a target that stands in the shelter (the tank holds the pack there); a target outside it
-    // is left until the hazard has passed.
+    // A melee member fights a target that stands at least its melee range inside the shelter's rim, so the chase keeps
+    // it inside (the tank holds the pack there); a target nearer the rim or outside it is left until the hazard has
+    // passed and the member holds its spot.
     if (target && BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee)
     {
         BotShelterState state;
         if (ReadShelterState(member, state) && size_t(it->second.Index) < state.shelters.size()
             && InShelterEllipse(state.shelters[it->second.Index], target->GetPositionX(), target->GetPositionY(),
-                -(member->GetMeleeRange(target) + 1.0f)))
+                member->GetMeleeRange(target)))
             return false;
     }
 
