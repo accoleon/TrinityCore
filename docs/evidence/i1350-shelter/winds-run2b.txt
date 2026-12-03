@@ -1,0 +1,20 @@
+instance 1: cycle starts [(1438386, 1)], winds 4, Squall dead at None
+  exposure (gains..loses) 7035 ms, script account 7040 ms, eligible 160899 ms -> 4.4% FAIL
+  wind cycle 1 [1442409..1452462]: exposed 7040 / eligible 10054 ms (Nctank 7040/10054)
+  wind cycle 2 [1492395..1502452]: exposed 0 / eligible 50265 ms (Ncheal 0/10053, Ncmagea 0/10053, Ncmageb 0/10053, Ncmagec 0/10053, Nctank 0/10053)
+  wind cycle 3 [1542405..1552457]: exposed 0 / eligible 50260 ms (Ncheal 0/10052, Ncmagea 0/10052, Ncmageb 0/10052, Ncmagec 0/10052, Nctank 0/10052)
+  wind cycle 4 [1592483..1602547]: exposed 0 / eligible 50320 ms (Ncheal 0/10064, Ncmagea 0/10064, Ncmageb 0/10064, Ncmagec 0/10064, Nctank 0/10064)
+  gains 1442409 Nctank at (4369.2, -5590.5)
+  gains 1451209 Nctank at (4416.1, -5573.4)
+instance 2: cycle starts [(1386024, 1)], winds 5, Squall dead at None
+  exposure (gains..loses) 10062 ms, script account 10061 ms, eligible 209921 ms -> 4.8% FAIL
+  wind cycle 1 [1390040..1400102]: exposed 10061 / eligible 10061 ms (Natank 10061/10061)
+  wind cycle 2 [1440145..1450201]: exposed 0 / eligible 50290 ms (Naheal 0/10058, Namagea 0/10058, Namageb 0/10058, Namagec 0/10058, Natank 0/10058)
+  wind cycle 3 [1490135..1500189]: exposed 0 / eligible 50270 ms (Naheal 0/10054, Namagea 0/10054, Namageb 0/10054, Namagec 0/10054, Natank 0/10054)
+  wind cycle 4 [1540148..1550194]: exposed 0 / eligible 50230 ms (Naheal 0/10046, Namagea 0/10046, Namageb 0/10046, Namagec 0/10046, Natank 0/10046)
+  wind cycle 5 [1590222..1600037]: exposed 0 / eligible 49070 ms (Naheal 0/9814, Namagea 0/9814, Namageb 0/9814, Namagec 0/9814, Natank 0/9814)
+  gains 1390040 Natank at (4349.4, -5610.1)
+instance 3: cycle starts [(1586955, 1)], winds 1, Squall dead at None
+  exposure (gains..loses) 10067 ms, script account 10069 ms, eligible 10069 ms -> 100.0% FAIL
+  wind cycle 1 [1590975..1601042]: exposed 10069 / eligible 10069 ms (Nbtank 10069/10069)
+  gains 1590975 Nbtank at (4359.8, -5595.7)
