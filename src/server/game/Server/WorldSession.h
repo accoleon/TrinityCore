@@ -2036,6 +2036,7 @@ class TC_GAME_API WorldSession
         void HandleRequestMythicPlusSeasonData(WorldPackets::MythicPlus::RequestMythicPlusSeasonData& requestMythicPlusSeasonData);
         void HandleRequestMythicPlusAffixes(WorldPackets::MythicPlus::RequestMythicPlusAffixes& requestMythicPlusAffixes);
         void HandleMythicPlusRequestMapStats(WorldPackets::MythicPlus::MythicPlusRequestMapStats& mythicPlusRequestMapStats);
+        void SendMythicPlusAllMapStats();
         void HandleChallengeModeRequestLeaders(WorldPackets::MythicPlus::ChallengeModeRequestLeaders& challengeModeRequestLeaders);
 
         void HandleSocialContractRequest(WorldPackets::Social::SocialContractRequest& socialContractRequest);

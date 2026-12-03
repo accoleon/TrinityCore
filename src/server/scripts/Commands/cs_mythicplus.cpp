@@ -24,6 +24,7 @@
 #include "ItemDefines.h"
 #include "MythicPlusMgr.h"
 #include "Player.h"
+#include "StringFormat.h"
 #include <fmt/ranges.h>
 
 using namespace Trinity::ChatCommands;
@@ -53,7 +54,7 @@ public:
     {
         static ChatCommandTable mythicPlusCommandTable =
         {
-            { "key",  HandleMythicPlusKeyCommand,  rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::No },
+            { "key",  HandleMythicPlusKeyCommand,  rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "info", HandleMythicPlusInfoCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
         };
         static ChatCommandTable commandTable =
@@ -63,14 +64,17 @@ public:
         return commandTable;
     }
 
-    // .mythicplus key <mapChallengeModeId> <level>: gives the selected player (or self) a Mythic Keystone for that
+    // .mythicplus key <mapChallengeModeId> <level> [player]: gives the player (or the selected player, or self) a Mythic Keystone for that
     // dungeon and level with the current week's affixes of that level; a keystone the player already holds is rewritten.
-    static bool HandleMythicPlusKeyCommand(ChatHandler* handler, uint32 mapChallengeModeId, uint32 level)
+    static bool HandleMythicPlusKeyCommand(ChatHandler* handler, uint32 mapChallengeModeId, uint32 level, Optional<PlayerIdentifier> target)
     {
-        Player* player = handler->getSelectedPlayerOrSelf();
+        if (!target)
+            target = PlayerIdentifier::FromTargetOrSelf(handler);
+
+        Player* player = target ? target->GetConnectedPlayer() : nullptr;
         if (!player)
         {
-            handler->SendSysMessage("No player selected.");
+            handler->SendSysMessage("No online player given or selected.");
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -78,14 +82,14 @@ public:
         MapChallengeModeEntry const* challengeMode = sMapChallengeModeStore.LookupEntry(mapChallengeModeId);
         if (!challengeMode)
         {
-            handler->PSendSysMessage("{} is not a MapChallengeMode.db2 id.", mapChallengeModeId);
+            handler->SendSysMessage(Trinity::StringFormat("{} is not a MapChallengeMode.db2 id.", mapChallengeModeId));
             handler->SetSentErrorMessage(true);
             return false;
         }
 
         if (level < 2 || level > 99)
         {
-            handler->PSendSysMessage("Keystone level {} is out of range (2-99).", level);
+            handler->SendSysMessage(Trinity::StringFormat("Keystone level {} is out of range (2-99).", level));
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -99,7 +103,7 @@ public:
             if (msg != EQUIP_ERR_OK)
             {
                 player->SendEquipError(msg, nullptr, nullptr, MYTHIC_KEYSTONE_ITEM_ID);
-                handler->PSendSysMessage("Cannot store item {} (InventoryResult {}).", MYTHIC_KEYSTONE_ITEM_ID, uint32(msg));
+                handler->SendSysMessage(Trinity::StringFormat("Cannot store item {} (InventoryResult {}).", MYTHIC_KEYSTONE_ITEM_ID, uint32(msg)));
                 handler->SetSentErrorMessage(true);
                 return false;
             }
@@ -107,7 +111,7 @@ public:
             keystone = player->StoreNewItem(dest, MYTHIC_KEYSTONE_ITEM_ID, true);
             if (!keystone)
             {
-                handler->PSendSysMessage("Cannot create item {}.", MYTHIC_KEYSTONE_ITEM_ID);
+                handler->SendSysMessage(Trinity::StringFormat("Cannot create item {}.", MYTHIC_KEYSTONE_ITEM_ID));
                 handler->SetSentErrorMessage(true);
                 return false;
             }
@@ -126,9 +130,9 @@ public:
         if (created)
             player->SendNewItem(keystone, 1, true, false);
 
-        handler->PSendSysMessage("Mythic Keystone {} for {}: {} ({}) +{}, affixes {}{}", keystone->GetGUID().ToString(), player->GetName(),
+        handler->SendSysMessage(Trinity::StringFormat("Mythic Keystone {} for {}: {} ({}) +{}, affixes {}{}", keystone->GetGUID().ToString(), player->GetName(),
             challengeMode->Name[handler->GetSessionDbcLocale()], mapChallengeModeId, level, DescribeAffixes(affixes),
-            sMythicPlusMgr->IsSeasonMap(int32(mapChallengeModeId)) ? "" : " (not in the season pool)");
+            sMythicPlusMgr->IsSeasonMap(int32(mapChallengeModeId)) ? "" : " (not in the season pool)"));
         return true;
     }
 
@@ -136,14 +140,14 @@ public:
     {
         MythicPlusSeasonEntry const* season = sMythicPlusMgr->GetSeason();
         DisplaySeasonEntry const* displaySeason = sMythicPlusMgr->GetDisplaySeason();
-        handler->PSendSysMessage("Mythic+ active {}: MythicPlusSeason {} (milestone {}), DisplaySeason {} (season {}), week {}",
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ active {}: MythicPlusSeason {} (milestone {}), DisplaySeason {} (season {}), week {}",
             sMythicPlusMgr->IsActive() ? 1 : 0, season ? season->ID : 0, season ? season->MilestoneSeason : 0,
-            displaySeason ? displaySeason->ID : 0, sMythicPlusMgr->GetSeasonNumber(), sMythicPlusMgr->GetWeekNumber());
-        handler->PSendSysMessage("Pool: {}", fmt::format("{}", fmt::join(sMythicPlusMgr->GetSeasonMaps(), " ")));
-        handler->PSendSysMessage("Season affixes: {}", fmt::format("{}", fmt::join(sMythicPlusMgr->GetSeasonAffixes(), " ")));
+            displaySeason ? displaySeason->ID : 0, sMythicPlusMgr->GetSeasonNumber(), sMythicPlusMgr->GetWeekNumber()));
+        handler->SendSysMessage(Trinity::StringFormat("Pool: {}", fmt::format("{}", fmt::join(sMythicPlusMgr->GetSeasonMaps(), " "))));
+        handler->SendSysMessage(Trinity::StringFormat("Season affixes: {}", fmt::format("{}", fmt::join(sMythicPlusMgr->GetSeasonAffixes(), " "))));
         std::array<uint32, MAX_KEYSTONE_AFFIXES> const& levels = sMythicPlusMgr->GetAffixLevels();
-        handler->PSendSysMessage("This week (from keystone levels {} {} {} {}): {}", levels[0], levels[1], levels[2], levels[3],
-            DescribeAffixes(sMythicPlusMgr->GetWeeklyAffixes()));
+        handler->SendSysMessage(Trinity::StringFormat("This week (from keystone levels {} {} {} {}): {}", levels[0], levels[1], levels[2], levels[3],
+            DescribeAffixes(sMythicPlusMgr->GetWeeklyAffixes())));
         return true;
     }
 };

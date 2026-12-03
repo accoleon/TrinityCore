@@ -1,0 +1,20 @@
+# keystone - the task's staging typed in the client as Rayna (guid 8, level 90), then the client's own Mythic+
+# answers (C_MythicPlus) and the server's saved item_instance_modifiers row for the keystone.
+wait-db "SELECT online FROM characters WHERE guid=8" == 1 60
+expect 'eval return {l=UnitLevel("player")}' 'results[0].l' == 90
+type .mythicplus key 249 2
+sleep 3
+expect 'eval return {m=C_MythicPlus.GetOwnedKeystoneChallengeMapID(), l=C_MythicPlus.GetOwnedKeystoneLevel()}' 'results[0].m' == 249
+expect 'eval return {m=C_MythicPlus.GetOwnedKeystoneChallengeMapID(), l=C_MythicPlus.GetOwnedKeystoneLevel()}' 'results[0].l' == 2
+console saveall
+wait-db "SELECT COUNT(*) FROM item_instance_modifiers im JOIN item_instance ii ON ii.guid = im.itemGuid WHERE ii.owner_guid = 8 AND ii.itemEntry = 180653 AND im.challengeMapID = 249 AND im.challengeKeystoneLevel = 2 AND im.challengeAffix1 <> 0" == 1 30
+type .mythicplus key 249 7
+sleep 3
+expect 'eval return {m=C_MythicPlus.GetOwnedKeystoneChallengeMapID(), l=C_MythicPlus.GetOwnedKeystoneLevel()}' 'results[0].m' == 249
+expect 'eval return {m=C_MythicPlus.GetOwnedKeystoneChallengeMapID(), l=C_MythicPlus.GetOwnedKeystoneLevel()}' 'results[0].l' == 7
+console saveall
+wait-db "SELECT COUNT(*) FROM item_instance_modifiers im JOIN item_instance ii ON ii.guid = im.itemGuid WHERE ii.owner_guid = 8 AND ii.itemEntry = 180653 AND im.challengeMapID = 249 AND im.challengeKeystoneLevel = 7 AND im.challengeAffix3 <> 0" == 1 30
+type .additem 180653
+sleep 3
+expect 'eval return {n=C_Item.GetItemCount(180653), m=C_MythicPlus.GetOwnedKeystoneChallengeMapID(), l=C_MythicPlus.GetOwnedKeystoneLevel()}' '$' ~= .
+shot keystone

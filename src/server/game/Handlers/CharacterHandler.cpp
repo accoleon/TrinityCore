@@ -1613,6 +1613,8 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
         SendPacket(seasonInfo.Write());
     }
 
+    SendMythicPlusAllMapStats();
+
     // send server info
     {
         if (sWorld->getIntConfig(CONFIG_ENABLE_SINFO_LOGIN) == 1)

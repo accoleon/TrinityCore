@@ -1,0 +1,20 @@
+# Item 1370 run 1 acceptance: the client's own .wth eval replies (Server.log, this boot) and the saved keystone row.
+# a. season (C_MythicPlus.GetCurrentSeason / GetCurrentUIDisplaySeason / GetCurrentSeasonValues / IsMythicPlusActive)
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"s\":18\}\]\}" >= 1
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"u\":2\}\]\}" >= 1
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"d\":18,\"m\":106,\"r\":120\}\]\}" >= 1
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"a\":true\}\]\}" >= 1
+# b. the week's affixes, KeystoneAffix ids of DisplaySeason 37
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"ids\":\"162 9 10 147\"\}\]\}" >= 1
+# c. the keystone after .mythicplus key 249 2 and 249 7, and its saved modifiers
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"l\":2,\"m\":249\}\]\}" >= 1
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"l\":7,\"m\":249\}\]\}" >= 1
+db "SELECT CONCAT_WS(' ', im.challengeMapID, im.challengeKeystoneLevel, im.challengeAffix1, im.challengeAffix2, im.challengeAffix3, im.challengeAffix4) FROM item_instance_modifiers im JOIN item_instance ii ON ii.guid = im.itemGuid WHERE ii.owner_guid = 8 AND ii.itemEntry = 180653" == "249 7 162 9 10 0"
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"k\":249,\"kl\":7\}\]\}" >= 1
+# d. the season pool and GetSeasonBestForMap(249) without error
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"ids\":\"249 250 399 584 585 586 587 588\",\"n\":8\}\]\}" >= 1
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"intime\":true,\"ok\":true,\"over\":true\}\]\}" >= 1
+# e. the Mythic+ tab open, the leaders answered, no unhandled Mythic+ opcode
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=\{\"results\":\[\{\"s\":true\}\]\}" >= 1
+log "WTH reply req=[0-9]+ player=Rayna ok=1 json=.*CHALLENGE_MODE_LEADERS_UPDATE" >= 1
+log "not handled opcode CMSG_(REQUEST_MYTHIC_PLUS_SEASON_DATA|REQUEST_MYTHIC_PLUS_AFFIXES|MYTHIC_PLUS_REQUEST_MAP_STATS|CHALLENGE_MODE_REQUEST_LEADERS)" == 0
