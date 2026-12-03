@@ -1,0 +1,32 @@
+# mythicplus-api - the client's own Mythic+ answers after a fresh login of Rayna (guid 8, level 90), then the
+# Mythic+ tab (Blizzard_ChallengesUI ChallengesFrame through PVEFrame_ToggleFrame) opened, with every
+# MYTHIC/CHALLENGE event the client fires recorded in WTHE.
+launch
+enter-world
+wait-db "SELECT online FROM characters WHERE guid=8" == 1 60
+expect 'eval local f=CreateFrame("Frame") WTHE={} f:RegisterAllEvents() f:SetScript("OnEvent",function(_,e) if e:find("MYTHIC") or e:find("CHALLENGE") then tinsert(WTHE,e) end end) WTHF=f return {1}' '$ok' == 1
+expect 'eval return {l=UnitLevel("player")}' 'results[0].l' == 90
+# the keystone a previous session left (249 +7) is loaded back from item_instance_modifiers
+expect 'eval return {k=C_MythicPlus.GetOwnedKeystoneChallengeMapID(), kl=C_MythicPlus.GetOwnedKeystoneLevel()}' 'results[0].kl' == 7
+# a. season, as sent at login (SMSG_MYTHIC_PLUS_ALL_MAP_STATS Season/Subseason, SMSG_MYTHIC_PLUS_SEASON_DATA)
+expect 'eval return {s=C_MythicPlus.GetCurrentSeason()}' 'results[0].s' == 18
+expect 'eval return {u=C_MythicPlus.GetCurrentUIDisplaySeason()}' 'results[0].u' == 2
+expect 'eval local d,m,r=C_MythicPlus.GetCurrentSeasonValues() return {d=d,m=m,r=r}' 'results[0].d' == 18
+expect 'eval local d,m,r=C_MythicPlus.GetCurrentSeasonValues() return {d=d,m=m,r=r}' 'results[0].m' == 106
+expect 'eval local d,m,r=C_MythicPlus.GetCurrentSeasonValues() return {d=d,m=m,r=r}' 'results[0].r' == 120
+expect 'eval return {a=C_MythicPlus.IsMythicPlusActive()}' 'results[0].a' == true
+# b. the week's affixes (SMSG_MYTHIC_PLUS_CURRENT_AFFIXES)
+expect 'eval C_MythicPlus.RequestCurrentAffixes() return {1}' '$ok' == 1
+sleep 2
+expect 'eval local t={} for _,a in ipairs(C_MythicPlus.GetCurrentAffixes()) do tinsert(t,a.id) end return {ids=table.concat(t," ")}' 'results[0].ids' == '162 9 10 147'
+expect 'eval local t={} for _,a in ipairs(C_MythicPlus.GetCurrentAffixes()) do tinsert(t,(C_ChallengeMode.GetAffixInfo(a.id))) end return t' '$' ~= .
+# d. the season pool and the season best (SMSG_MYTHIC_PLUS_ALL_MAP_STATS)
+expect 'eval C_MythicPlus.RequestMapInfo() return {1}' '$ok' == 1
+sleep 2
+expect 'eval local t=C_ChallengeMode.GetMapTable() table.sort(t) return {n=#t, ids=table.concat(t," ")}' 'results[0].ids' == '249 250 399 584 585 586 587 588'
+expect 'eval local a,b=C_MythicPlus.GetSeasonBestForMap(249) return {ok=true, intime=a==nil, over=b==nil}' 'results[0].ok' == true
+# e. the Mythic+ tab
+expect 'eval local L=C_AddOns and C_AddOns.LoadAddOn or LoadAddOn L("Blizzard_ChallengesUI") PVEFrame_ToggleFrame("ChallengesFrame") return {s=ChallengesFrame:IsShown()}' 'results[0].s' == true
+sleep 3
+expect 'eval return {e=table.concat(WTHE," ")}' '$' ~= .
+shot mythicplus-tab

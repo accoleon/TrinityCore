@@ -18,6 +18,7 @@
 #include "WorldSession.h"
 #include "CharacterDatabase.h"
 #include "DatabaseEnv.h"
+#include "DB2Stores.h"
 #include "GameTime.h"
 #include "MythicPlusMgr.h"
 #include "MythicPlusPackets.h"
@@ -45,19 +46,27 @@ void WorldSession::HandleRequestMythicPlusAffixes(WorldPackets::MythicPlus::Requ
 
 void WorldSession::HandleMythicPlusRequestMapStats(WorldPackets::MythicPlus::MythicPlusRequestMapStats& /*mythicPlusRequestMapStats*/)
 {
+    SendMythicPlusAllMapStats();
+}
+
+// The client takes C_MythicPlus.GetCurrentSeason() and GetCurrentSeasonValues() from this packet's Season and Subseason.
+void WorldSession::SendMythicPlusAllMapStats()
+{
     int32 season = sMythicPlusMgr->GetSeasonNumber();
+    int32 subseason = sMythicPlusMgr->IsActive() ? sDB2Manager.GetActiveMythicPlusMilestoneSeason() : 0;
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_MYTHIC_PLUS_RUNS_BY_SEASON);
     stmt->setUInt64(0, GetPlayer()->GetGUID().GetCounter());
     stmt->setInt32(1, season);
 
-    GetQueryProcessor().AddCallback(CharacterDatabase.AsyncQuery(stmt).WithPreparedCallback([this, season](PreparedQueryResult result)
+    GetQueryProcessor().AddCallback(CharacterDatabase.AsyncQuery(stmt).WithPreparedCallback([this, season, subseason](PreparedQueryResult result)
     {
         if (!GetPlayer())
             return;
 
         WorldPackets::MythicPlus::MythicPlusAllMapStats allMapStats;
         allMapStats.Season = season;
+        allMapStats.Subseason = subseason;
 
         // the season best per map: the highest level finished in time, and the highest level overall when it is not in time
         std::unordered_map<int32, WorldPackets::MythicPlus::MythicPlusRun> bestInTime;
