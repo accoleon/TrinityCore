@@ -7497,7 +7497,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         BotHazard::EscapeShape shape;
         BotHazard::GetCentre(hazard, shape.X, shape.Y);
-        shape.Radius = hazard.Radius + me->GetCombatReach() + (hazard.HasPoint ? 0.0f : hazard.Source->GetCombatReach());
+        // A front arc hits a target within its radius plus the target's own combat reach of the caster's centre
+        // (`WorldObjectSpellConeTargetCheck` -> `WorldObject::IsInRange2d`): the caster's reach is not counted.
+        shape.Radius = hazard.Radius + me->GetCombatReach() + (hazard.HasPoint || hazard.Frontal ? 0.0f : hazard.Source->GetCombatReach());
         shape.Frontal = hazard.Frontal;
         shape.HalfAngle = hazard.HalfAngle;
         shape.Facing = hazard.Facing;
@@ -7737,7 +7739,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 float sourceX = 0.0f;
                 float sourceY = 0.0f;
                 BotHazard::GetCentre(*candidate, sourceX, sourceY);
-                float const arcRadius = candidate->Radius + me->GetCombatReach() + candidate->Source->GetCombatReach();
+                float const arcRadius = candidate->Radius + me->GetCombatReach();
                 float const exitYd = arcRadius + relaxed.Clearance + BOT_HAZARD_ARC_EXIT_YD;
                 float dx = query.BotX - sourceX;
                 float dy = query.BotY - sourceY;
