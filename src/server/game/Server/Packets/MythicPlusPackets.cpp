@@ -105,11 +105,12 @@ WorldPacket const* ChallengeModeStart::Write()
     _worldPacket << int32(MapID);
     _worldPacket << int32(ChallengeID);
     _worldPacket << int32(ChallengeLevel);
+    _worldPacket << int32(DeathCount);
+    _worldPacket << Size<uint32>(Affixes);
+    _worldPacket << uint32(0);                                      // EncounterStartPlayerInfo
     for (int32 affix : Affixes)
         _worldPacket << int32(affix);
 
-    _worldPacket << int32(DeathCount);
-    _worldPacket << uint32(0);                                      // EncounterStartPlayerInfo
     _worldPacket << Bits<1>(WasActiveKeystoneCharged);
     _worldPacket.FlushBits();
 
@@ -154,8 +155,8 @@ WorldPacket const* ChallengeModeComplete::Write()
 
 WorldPacket const* StartElapsedTimer::Write()
 {
+    _worldPacket << int64(CurrentDuration);
     _worldPacket << int32(TimerID);
-    _worldPacket << int32(CurrentDuration);
 
     return &_worldPacket;
 }

@@ -253,8 +253,9 @@ void ChallengeModeRun::SendStart(Player* receiver) const
     start.MapID = _map->GetId();
     start.ChallengeID = _challengeMode->ID;
     start.ChallengeLevel = _level;
-    for (std::size_t i = 0; i < MAX_KEYSTONE_AFFIXES; ++i)
-        start.Affixes[i] = _affixes[i];
+    for (int32 affix : _affixes)
+        if (affix)
+            start.Affixes.push_back(affix);
     start.DeathCount = _deathCount;
     start.WasActiveKeystoneCharged = true;
     receiver->SendDirectMessage(start.Write());
