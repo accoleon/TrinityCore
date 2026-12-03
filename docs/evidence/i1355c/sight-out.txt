@@ -1,0 +1,31 @@
+== Qatank (Party-0-000000000001)
+  lead.sight eyes_meet=false rows: 0
+  regroup gave_up rows: 0
+  sight holds: 0
+== Qbtank (Party-0-000000000002)
+  lead.sight eyes_meet=false rows: 3
+    t=1796287507812 member=Qbmagec at (4427.83,-5505.74,98.12) tank (4434.67,-5502.00,98.92)
+    t=1796287523164 member=Qbmagea at (4433.76,-5502.12,98.36) tank (4434.42,-5504.13,98.39)
+    t=1796287563828 member=Qbmagea at (4424.57,-5499.60,100.37) tank (4434.85,-5501.32,99.11)
+  regroup gave_up rows: 2
+    t=1796287654083 {"group":"Party-0-000000000002","instance_id":2,"result":"gave_up","hold":"walk","near":4,"members":5,"radius":12,"straggler":"Qbmageb","straggler_yd":13.932372093200684,"straggler_sight":true,"timeout_s":10,"approaching":0,"gaining":0,"held_s":10.008}
+    t=1796287749625 {"group":"Party-0-000000000002","instance_id":2,"result":"gave_up","hold":"walk","near":4,"members":5,"radius":12,"straggler":"Qbmagea","straggler_yd":9.473785400390625,"straggler_sight":true,"timeout_s":10,"approaching":0,"gaining":0,"held_s":10.001}
+  hold t=1796287507812 straggler=Qbmagec hold=walk standing=True ended=gathered after 0.262 s; straggler stop rows in it: 2
+    stop t=1796287507903 (+0.09 s) phase=none from=None last_fail=None anchor_los=None at (4427.83,-5505.74,98.12)
+    stop t=1796287508074 (+0.26 s) phase=arrived from=keep last_fail=ray anchor_los=True at (4428.80,-5505.16,98.20)
+  hold t=1796287563828 straggler=Qbmagea hold=walk standing=False ended=gathered after 0.084 s; straggler stop rows in it: 1
+    stop t=1796287563387 (+-0.44 s) phase=arrived from=trail last_fail=ray anchor_los=True at (4423.39,-5499.40,100.49)
+  sight holds: 2
+== Qctank (Party-0-000000000003)
+  lead.sight eyes_meet=false rows: 3
+    t=1796287455932 member=Qcheal at (4434.48,-5502.42,98.75) tank (4427.52,-5504.65,98.10)
+    t=1796287484777 member=Qcmageb at (4426.44,-5506.36,98.06) tank (4435.04,-5501.58,99.19)
+    t=1796287505266 member=Qcmagec at (4428.91,-5503.97,98.19) tank (4435.33,-5501.59,99.35)
+  regroup gave_up rows: 1
+    t=1796287432804 {"group":"Party-0-000000000003","instance_id":3,"result":"gave_up","hold":"walk","near":3,"members":5,"radius":12,"straggler":"Qcmageb","straggler_yd":15.283597946166992,"straggler_sight":true,"timeout_s":10,"approaching":0,"gaining":0,"held_s":10}
+  hold t=1796286541746 straggler=Qcmagea hold=walk standing=True ended=gathered after 0.101 s; straggler stop rows in it: 0
+  hold t=1796287484777 straggler=Qcmageb hold=walk standing=False ended=gathered after 0.13 s; straggler stop rows in it: 0
+  hold t=1796287505266 straggler=Qcmagec hold=walk standing=False ended=gathered after 0.01 s; straggler stop rows in it: 1
+    stop t=1796287504452 (+-0.81 s) phase=arrived from=trail last_fail=ray anchor_los=True at (4429.23,-5504.10,98.20)
+  hold t=1796287703655 straggler=Qcheal hold=walk standing=True ended=gathered after 2.731 s; straggler stop rows in it: 0
+  sight holds: 4
