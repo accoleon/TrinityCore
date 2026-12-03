@@ -335,7 +335,7 @@ class spell_evo_emerald_blossom_heal : public SpellScript
 };
 
 // Called by 362969 - Azure Strike
-// Called by 361469 - Living Flame (Red)
+// Called by 361469 - Living Flame (Red) and 431443 - Chrono Flames
 // Called by 366155 - Reversion (Green)
 // The trigger also serves Preservation's Essence Burst 369297 - its EFFECT_0 (20) is Living Flame's chance and
 // its EFFECT_1 (15) Reversion's, and the buff it grants is 369299 (the next Echo / Emerald Blossom / Disintegrate costs
@@ -1174,7 +1174,7 @@ private:
     TaskScheduler _scheduler;
 };
 
-// 361469 - Living Flame (Red)
+// 361469 - Living Flame (Red), 431443 - Chrono Flames
 class spell_evo_living_flame : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
