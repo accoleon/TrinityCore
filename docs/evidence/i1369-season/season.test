@@ -1,0 +1,16 @@
+# Season info the client holds after login (SMSG_SEASON_INFO)
+expect 'eval return C_SeasonInfo.GetCurrentDisplaySeasonID()' results[0] == 37
+expect 'eval return C_SeasonInfo.GetCurrentDisplaySeasonExpansion()' results[0] == 11
+expect 'eval return C_PvP.GetUIDisplaySeason()' results[0] == 2
+expect 'eval return C_PvP.GetPVPSeasonRewardAchievementID()' results[0] == 63103
+expect 'eval return GetCurrentArenaSeason()' results[0] == 42
+expect 'eval return GetPreviousArenaSeason()' results[0] == 41
+# Server-side ModifierTree evaluation (.debug modifiertree), reply read from the chat frame
+type .debug modifiertree 443278
+expect 'eval for i=ChatFrame1:GetNumMessages(),1,-1 do local m=ChatFrame1:GetMessageInfo(i) if m:find("ModifierTree 443278 ") then return m end end return "none"' results[0] == 'ModifierTree 443278 met' 10
+type .debug modifiertree 443286
+expect 'eval for i=ChatFrame1:GetNumMessages(),1,-1 do local m=ChatFrame1:GetMessageInfo(i) if m:find("ModifierTree 443286 ") then return m end end return "none"' results[0] == 'ModifierTree 443286 not met' 10
+type .debug modifiertree 437149
+expect 'eval for i=ChatFrame1:GetNumMessages(),1,-1 do local m=ChatFrame1:GetMessageInfo(i) if m:find("ModifierTree 437149 ") then return m end end return "none"' results[0] == 'ModifierTree 437149 met' 10
+type .debug modifiertree 414025
+expect 'eval for i=ChatFrame1:GetNumMessages(),1,-1 do local m=ChatFrame1:GetMessageInfo(i) if m:find("ModifierTree 414025 ") then return m end end return "none"' results[0] == 'ModifierTree 414025 not met' 10
