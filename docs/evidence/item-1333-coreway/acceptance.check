@@ -1,5 +1,5 @@
 # item 1333: the Isle of Dorn story guide from 78460 accepted to 78471 accepted, two fresh bots (Coreally Alliance, Corehorde Horde)
-db world "SELECT state FROM updates WHERE name = '2026_12_02_07_world_tww_coreway_fourth_seat.sql'" == RELEASED
+db world "SELECT state FROM updates WHERE name = '2026_12_02_08_world_tww_coreway_fourth_seat.sql'" == RELEASED
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Coreally' AND r.quest IN (78460, 78468, 78457, 78459, 78461, 78464, 79553, 78463, 78462, 78470, 79701, 79721)" == 12
 db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Corehorde' AND r.quest IN (78460, 78468, 78457, 78459, 78461, 78464, 79553, 78463, 78462, 78470, 79701, 79721)" == 12
 db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid = q.guid WHERE c.name = 'Coreally' AND q.quest = 78471" == 1
