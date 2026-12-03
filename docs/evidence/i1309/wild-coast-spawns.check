@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND id=193876" == 25
+db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND id=193806" == 14
+db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND id=195577" == 33
+db world "SELECT COUNT(*) FROM creature WHERE map=2444 AND id=195241" == 12
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_12_03_02_world_wild_coast_proto_drake_surplus_spawns.sql'" == 1
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid=85" == 0
+log DBErrors.log "9902[23][0-9]{3}" == 0
