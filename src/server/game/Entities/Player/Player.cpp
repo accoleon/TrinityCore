@@ -19219,7 +19219,10 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
             if (!areaTrigger)
                 map = nullptr;
         }
-        else if (instanceId && isNewMap) // ... and instance is reseted then look for entrance.
+        // A character saved before this boot enters an instance recreated after the restart (non-persistent
+        // instance ids restart at 1, so the saved id can match the new map): its saved position belongs to the
+        // lost instance, so it goes to the entrance like the member whose login created the map.
+        else if (instanceId && (isNewMap || time_t(fields.logout_time) < GameTime::GetStartTime())) // ... and instance is reseted then look for entrance.
         {
             if (InstanceScript const* instanceScript = map->ToInstanceMap()->GetInstanceScript())
                 areaTrigger = sObjectMgr->GetWorldSafeLoc(instanceScript->GetEntranceLocation());
