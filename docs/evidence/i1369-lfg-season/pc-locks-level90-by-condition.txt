@@ -1,0 +1,357 @@
+PC 5793 x43 flags=1 {'ContentTuningID': '949'}
+   WSE None: 
+   rows: 1010, 1153, 2375, 2376, 2647, 2717, 2718, 2720, 2721, 2744, 2793, 2879 | Algeth'ar Academy/d2; Altar of Fangs/d23; Altar of Fangs/d8; City of Threads/d23; Crown Princess Theradras/d1; Den of Nalorakk/d23; Den of Nalorakk/d8; Eco-Dome Al'dani/d2
+PC 21439 x39 flags=1 {'ContentTuningID': '949'}
+   WSE 3785: 0 == 1
+   rows: 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1189, 1319, 2107, 2110, 2114 | Algeth'ar Academy/d23; Algeth'ar Academy/d8; Ara-Kara, City of Echoes/d23; Ara-Kara, City of Echoes/d8; Atal'Dazar/d23; Auchindoun/d23; Bloodmaul Slag Mines/d23; Brackenhide Hollow/d23
+PC 114839 x36 flags=1 {'ModifierTreeID': '284558', 'AuraSpellID1': '424143'}
+   WSE None: 
+   rows: 2537, 2538, 2539, 2540, 2541, 2542, 2543, 2544, 2545, 2546, 2547, 2548 | Downfall/d17; Forgotten Depths/d7; Gate of the Setting Sun/d1; Gate of the Setting Sun/d2; Gates of Retribution/d17; Guardians of Mogu'shan/d7; Halls of Flesh-Shaping/d7; Last Stand of the Zandalari/d7
+PC 5703 x17 flags=1 {}
+   WSE 3785: 0 == 1
+   rows: 2221, 2222, 2223, 2224, 2291, 2292, 2293, 2294, 2341, 2342, 2343, 2344 | Cornerstone of Creation/d17; Domination's Grasp/d17; Ephemeral Plains/d17; Random Timerunning Raid (Legion)/d17; Shackles of Fate/d17; The Dark Bastille/d17; The Grand Design/d17; The Jailer's Vanguard/d17
+PC 44509 x12 flags=33 {'FailureDescription': 'You must acquire your artifact in order to access Legion dungeons.', 'ContentTuningID': '347', 'Achievement1': '11063'}
+   WSE None: 
+   rows: 1044, 1175, 1190, 1192, 1194, 1202, 1205, 1207, 1209, 1318, 1474, 1475 | Assault on Violet Hold/d2; Black Rook Hold/d2; Court of Stars/d2; Darkheart Thicket/d2; Eye of Azshara/d2; Halls of Valor/d2; Lower Return to Karazhan/d2; Maw of Souls/d2
+PC 36324 x11 flags=545 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '1286', 'AuraSpellID1': '185344'}
+   WSE 17483: ws10276 == 1
+   rows: 1011, 1012, 1013, 1014, 1015, 1154, 1533, 2325, 2326, 2327, 744 | Blood Furnace/d24; Magisters' Terrace/d24; Mana-Tombs/d24; Opening of the Dark Portal/d2; Random Timewalking Dungeon (Burning Crusade)/d24; Shattered Halls/d24; Slave Pens/d2; The Arcatraz/d2
+PC 135623 x11 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3436'}
+   WSE None: 
+   rows: 2820, 2852, 2853, 2856, 2857, 2858, 2859, 2861, 2862, 2864, 2867 | Assault on Violet Hold/d2; Black Rook Hold/d2; Court of Stars/d2; Darkheart Thicket/d2; Eye of Azshara/d2; Halls of Valor/d2; Maw of Souls/d2; Neltharion's Lair/d2
+PC 26493 x10 flags=545 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '1288', 'AuraSpellID1': '185344'}
+   WSE 17484: ws10279 == 1
+   rows: 1016, 1017, 1018, 1019, 1020, 1677, 2322, 2323, 2324, 995 | Ahn'kahet: The Old Kingdom/d2; Azjol-Nerub/d24; Gundrak/d24; Halls of Lightning/d24; Random Timewalking Dungeon (Wrath of the Lich King)/d24; The Forge of Souls/d24; The Nexus/d24; Timewalking Raid: Ulduar/d33
+PC 37610 x9 flags=545 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '1287', 'AuraSpellID1': '185344'}
+   WSE 18046: ws10698 == 1
+   rows: 1146, 1147, 1148, 1149, 1150, 1151, 1152, 2026, 2321 | Blackrock Caverns/d24; End Time/d24; Grim Batol/d2; Lost City of the Tol'vir/d24; Random Timewalking Dungeon (Cataclysm)/d24; The Stonecore/d24; The Vortex Pinnacle/d24; Throne of the Tides/d24
+PC 104519 x9 flags=33 {'ModifierTreeID': '207492'}
+   WSE None: 
+   rows: 2069, 2070, 2072, 2074, 2076, 2078, 2080, 2082, 2086 | De Other Side/d1; Halls of Atonement/d1; Mists of Tirna Scithe/d1; Plaguefall/d1; Random Dungeon (Shadowlands)/d1; Sanguine Depths/d1; Spires of Ascension/d1; The Necrotic Wake/d1
+PC 126067 x9 flags=513 {'FailureDescription': 'The War Within Heroic Dungeons are not yet available.', 'ModifierTreeID': '382363'}
+   WSE 44160: WSE44155[ws21577 == 1 AND WSE44158[TIME_EVENT_PASSED(356,_) == 1 AND TIME_EVENT_PASSED(574,_) == 0] == 1] == 1 OR WSE43968[ws26777 == 1] == 1
+   rows: 2517, 2519, 2524, 2605, 2643, 2658, 2690, 2694, 2696 | Ara-Kara, City of Echoes/d2; Cinderbrew Meadery/d2; City of Threads/d2; Darkflame Cleft/d2; Priory of the Sacred Flame/d2; Random Heroic (The War Within)/d2; The Dawnbreaker/d2; The Rookery/d2
+PC 127178 x9 flags=513 {'FailureDescription': 'The War Within Season 1 Heroic Dungeons are not yet available.', 'ModifierTreeID': '382363'}
+   WSE 44161: WSE42697[WSE42696[TIME_EVENT_PASSED(574,_) == 1 AND TIME_EVENT_PASSED(576,_) == 0] == 1 AND ws21577 == 1] == 1 OR WSE44524[ws27026 == 1] == 1
+   rows: 2722, 2723, 2724, 2725, 2726, 2727, 2728, 2729, 2730 | Ara-Kara, City of Echoes/d2; City of Threads/d2; Grim Batol/d2; Mists of Tirna Scithe/d2; Random Heroic (The War Within: Season 1)/d2; Siege of Boralus/d2; The Dawnbreaker/d2; The Necrotic Wake/d2
+PC 139966 x9 flags=513 {'FailureDescription': 'The War Within Season 3 Heroic Dungeons are not yet available.', 'ModifierTreeID': '382363'}
+   WSE 47595: WSE46872[TIME_EVENT_PASSED(1116,_) == 1 AND TIME_EVENT_PASSED(600,_) == 0] == 1 OR WSE47593[ws28768 == 1] == 1
+   rows: 2993, 2994, 2995, 2996, 2997, 2998, 2999, 3000, 3001 | Ara-Kara, City of Echoes/d2; Eco-Dome Al'dani/d2; Halls of Atonement/d2; Operation: Floodgate/d2; Priory of the Sacred Flame/d2; Random Heroic (The War Within: Season 3)/d2; Tazavesh: So'leah's Gambit/d2; Tazavesh: Streets of Wonder/d2
+PC 47093 x8 flags=513 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '1289', 'AuraSpellID1': '185344'}
+   WSE 21273: ws12941 == 1
+   rows: 1453, 1464, 1465, 1466, 1467, 1468, 1469, 2320 | Gate of the Setting Sun/d24; Mogu'shan Palace/d24; Random Timewalking Dungeon (Mists of Pandaria)/d24; Scholomance/d24; Shado-Pan Monastery/d24; Siege of Niuzao Temple/d2; Stormstout Brewery/d24; Temple of the Jade Serpent/d24
+PC 62135 x8 flags=1 {'FailureDescription': 'You must acquire your Heart of Azeroth in order to access Battle for Azeroth dungeons.', 'PrevQuestLogic': '2', 'ModifierTreeID': '210976', 'ContentTuningID': '501', 'PrevQuestID1': '51400', 'PrevQuestID2': '51211'}
+   WSE 26891: F32(_,_) == 0
+   rows: 1669, 1700, 1704, 1706, 1708, 1710, 1712, 1714 | Atal'Dazar/d2; Freehold/d2; Shrine of the Storm/d2; Siege of Boralus/d2; The MOTHERLODE!!/d2; The Underrot/d2; Tol Dagor/d2; Waycrest Manor/d2
+PC 68366 x8 flags=513 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '1290', 'AuraSpellID1': '185344'}
+   WSE 28333: ws17209 == 1
+   rows: 1971, 1972, 1973, 1974, 1975, 1976, 1977, 2319 | Auchindoun/d24; Bloodmaul Slag Mines/d24; Grimrail Depot/d24; Iron Docks/d2; Random Timewalking Dungeon (Warlords of Draenor)/d24; Shadowmoon Burial Grounds/d24; Skyreach/d24; The Everbloom/d24
+PC 134869 x8 flags=513 {'FailureDescription': 'The War Within Season 2 Heroic Dungeons are not yet available.', 'ModifierTreeID': '382363'}
+   WSE 46007: WSE48491[TIME_EVENT_PASSED(576,_) == 1 AND TIME_EVENT_PASSED(1116,_) == 0] == 1 OR WSE46008[ws27954 == 1] == 1
+   rows: 2807, 2808, 2809, 2810, 2811, 2812, 2814, 2815 | Cinderbrew Meadery/d2; Darkflame Cleft/d2; Operation: Floodgate/d2; Priory of the Sacred Flame/d2; Random Heroic (The War Within: Season 2)/d2; The MOTHERLODE!!/d2; The Rookery/d2; Theater of Pain/d2
+PC 135625 x8 flags=33 {'ContentTuningID': '3418', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2818, 2819, 2868, 2869, 2870, 2871, 2872, 2873 | Assault on Violet Hold/d1; Black Rook Hold/d1; Darkheart Thicket/d1; Eye of Azshara/d1; Halls of Valor/d1; Maw of Souls/d1; Neltharion's Lair/d1; Vault of the Wardens/d1
+PC 93546 x7 flags=545 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '2173', 'AuraSpellID1': '185344'}
+   WSE 35571: ws21169 == 1
+   rows: 2274, 2275, 2276, 2277, 2278, 2279, 2280 | Black Rook Hold/d24; Court of Stars/d24; Darkheart Thicket/d24; Eye of Azshara/d24; Neltharion's Lair/d24; Random Timewalking Dungeon (Legion)/d24; Vault of the Wardens/d24
+PC 121162 x7 flags=545 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '2871', 'AuraSpellID1': '185344'}
+   WSE 42968: ws26175 == 1
+   rows: 2634, 2635, 2636, 2639, 2640, 2641, 2646 | Deadmines/d24; Dire Maul - Capital Gardens/d24; Dire Maul - Warpood Quarter/d24; Random Timewalking Dungeon (Classic)/d24; Stratholme - Main Gate/d24; Stratholme - Service Entrance/d24; Zul'Farrak/d24
+PC 145071 x7 flags=545 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '5382', 'AuraSpellID1': '185344'}
+   WSE 49351: ws29686 == 1
+   rows: 3076, 3077, 3078, 3079, 3080, 3081, 3082 | De Other Side/d24; Halls of Atonement/d24; Plaguefall/d24; Random Timewalking Dungeon (Shadowlands)/d24; Sanguine Depths/d24; Spires of Ascension/d24; The Necrotic Wake/d24
+PC 147563 x6 flags=513 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '6052', 'AuraSpellID1': '185344'}
+   WSE 50006: ws30129 == 1
+   rows: 3143, 3144, 3145, 3146, 3148, 3149 | Algeth'ar Academy/d24; Brackenhide Hollow/d24; Halls of Infusion/d24; Neltharus/d24; Random Timewalking Dungeon (Dragonflight)/d24; The Azure Vault/d24
+PC 79394 x5 flags=1 {'AchievementLogic': '2', 'ModifierTreeID': '143520', 'ContentTuningID': '1713'}
+   WSE None: 
+   rows: 1671, 260, 262, 301, 462 | Random Burning Crusade Heroic/d2; Random Cataclysm Heroic/d2; Random Heroic (Battle for Azeroth)/d2; Random Lich King Heroic/d2; Random Mists of Pandaria Heroic/d2
+PC 62130 x5 flags=33 {'PrevQuestLogic': '2', 'ModifierTreeID': '210976', 'ContentTuningID': '500'}
+   WSE 26891: F32(_,_) == 0
+   rows: 1705, 1707, 1711, 1713, 1774 | Shrine of the Storm/d1; The MOTHERLODE!!/d1; The Underrot/d1; Tol Dagor/d1; Waycrest Manor/d1
+PC 135674 x5 flags=545 {'AuraSpellLogic': '65536', 'ModifierTreeID': '382363', 'ContentTuningID': '3594', 'AuraSpellID1': '185344'}
+   WSE 46219: ws28152 == 1
+   rows: 2874, 2875, 2876, 2877, 2878 | Atal'Dazar/d24; Freehold/d24; Random Timewalking Dungeon (Battle for Azeroth)/d24; Shrine of the Storm/d24; Waycrest Manor/d24
+PC 61000 x3 flags=1 {}
+   WSE 25241: ws15270 == 1
+   rows: 1737, 1891, 2251 | Island Expeditions - Private Tour/d40; Island Expeditions/d40; Random Island Expeditions Mythic/d40
+PC 60998 x2 flags=1 {}
+   WSE 25239: ws15268 == 1
+   rows: 1726, 2240 | Island Expeditions - Private Tour/d38; Island Expeditions/d38
+PC 60999 x2 flags=1 {}
+   WSE 25240: ws15269 == 1
+   rows: 1736, 2250 | Island Expeditions - Private Tour/d39; Island Expeditions/d39
+PC 48245 x1 flags=1 {}
+   WSE 21797: ws13272 == 1 AND ws13275 == 0
+   rows: 1496 | Chamber of the Avatar/d17
+PC 48246 x1 flags=1 {}
+   WSE 21798: ws13273 == 1 AND ws13276 == 0
+   rows: 1497 | Deceiver's Fall/d17
+PC 88516 x1 flags=33 {'ModifierTreeID': '210976', 'ContentTuningID': '1224', 'RaceMask1': '1309324210', 'RaceMask2': '-1440044374'}
+   WSE 26891: F32(_,_) == 0
+   rows: 1668 | Atal'Dazar/d1
+PC 124592 x1 flags=1 {'ModifierTreeID': '210976'}
+   WSE None: 
+   rows: 1670 | Random Dungeon (Battle for Azeroth)/d1
+PC 88519 x1 flags=33 {'ModifierTreeID': '210976', 'ContentTuningID': '1220', 'RaceMask1': '-1321907123', 'RaceMask2': '1427461461'}
+   WSE 26891: F32(_,_) == 0
+   rows: 1672 | Freehold/d1
+PC 153870 x1 flags=33 {'PrevQuestLogic': '2', 'ModifierTreeID': '210976', 'ContentTuningID': '500'}
+   WSE 51489: ws31078 == 0
+   rows: 1694 | Temple of Sethraliss/d1
+PC 153872 x1 flags=1 {'FailureDescription': 'This dungeon is not currently available on Heroic difficulty or you must acquire your Heart of Azeroth.', 'PrevQuestLogic': '2', 'ModifierTreeID': '210976', 'ContentTuningID': '501', 'PrevQuestID1': '51400', 'PrevQuestID2': '51211'}
+   WSE 51585: WSE51514[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND TIME_EVENT_PASSED(2771,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws31093 == 1] == 0
+   rows: 1695 | Temple of Sethraliss/d2
+PC 61610 x1 flags=1 {}
+   WSE 25422: ws15482 == 1
+   rows: 1762 | Island Expeditions/d45
+PC 153918 x1 flags=1 {'FailureDescription': 'This dungeon is not currently available on Heroic difficulty or you must acquire your Heart of Azeroth.', 'PrevQuestLogic': '2', 'ModifierTreeID': '210976', 'ContentTuningID': '501', 'PrevQuestID1': '51400', 'PrevQuestID2': '51211'}
+   WSE 51585: WSE51514[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND TIME_EVENT_PASSED(2771,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws31093 == 1] == 0
+   rows: 1785 | Kings' Rest/d2
+PC 83651 x1 flags=545 {'FailureDescription': 'Castle Nathria is not yet available on Raid Finder difficulty.', 'ModifierTreeID': '382363'}
+   WSE 33087: ws19384 == 1 AND ws19706 == 0 AND WSE36372[WSE36644[ws21654 == 1] == 1 OR WSE36376[ws21660 == 1 OR ws22422 == 1] == 1] == 0
+   rows: 2090 | The Leeching Vaults/d17
+PC 83648 x1 flags=545 {'FailureDescription': 'Castle Nathria is not yet available on Raid Finder difficulty.', 'ModifierTreeID': '382363'}
+   WSE 33081: ws19709 == 1 AND ws19707 == 0 AND WSE36372[WSE36644[ws21654 == 1] == 1 OR WSE36376[ws21660 == 1 OR ws22422 == 1] == 1] == 0
+   rows: 2091 | Reliquary of Opulence/d17
+PC 83652 x1 flags=545 {'FailureDescription': 'Castle Nathria is not yet available on Raid Finder difficulty.', 'ModifierTreeID': '382363'}
+   WSE 33082: ws19710 == 1 AND ws19708 == 0 AND WSE36372[WSE36644[ws21654 == 1] == 1 OR WSE36376[ws21660 == 1 OR ws22422 == 1] == 1] == 0
+   rows: 2092 | Blood from Stone/d17
+PC 83838 x1 flags=33 {'FailureDescription': 'Castle Nathria is not yet available on Raid Finder difficulty.'}
+   WSE 33160: ws19830 == 1 AND ws19831 == 0 AND WSE36372[WSE36644[ws21654 == 1] == 1 OR WSE36376[ws21660 == 1 OR ws22422 == 1] == 1] == 0
+   rows: 2096 | An Audience with Arrogance/d17
+PC 88517 x1 flags=33 {'ModifierTreeID': '210976', 'ContentTuningID': '2120', 'RaceMask1': '-1321907123', 'RaceMask2': '1427461461'}
+   WSE 26891: F32(_,_) == 0
+   rows: 2177 | Atal'Dazar/d1
+PC 88518 x1 flags=33 {'ModifierTreeID': '210976', 'ContentTuningID': '2120', 'RaceMask1': '1309324210', 'RaceMask2': '-1440044374'}
+   WSE 26891: F32(_,_) == 0
+   rows: 2178 | Freehold/d1
+PC 97370 x1 flags=33 {'FailureDescription': 'Castle Nathria is not yet available on Raid Finder difficulty.'}
+   WSE 36592: ws19384 == 1 AND ws19706 == 0 AND WSE36372[WSE36644[ws21654 == 1] == 1 OR WSE36376[ws21660 == 1 OR ws22422 == 1] == 1] == 1
+   rows: 2337 | The Leeching Vaults/d17
+PC 97369 x1 flags=33 {'FailureDescription': 'Castle Nathria is not yet available on Raid Finder difficulty.'}
+   WSE 36603: ws19709 == 1 AND ws19707 == 0 AND WSE36372[WSE36644[ws21654 == 1] == 1 OR WSE36376[ws21660 == 1 OR ws22422 == 1] == 1] == 1
+   rows: 2338 | Reliquary of Opulence/d17
+PC 97368 x1 flags=33 {'FailureDescription': 'Castle Nathria is not yet available on Raid Finder difficulty.'}
+   WSE 36602: ws19710 == 1 AND ws19708 == 0 AND WSE36372[WSE36644[ws21654 == 1] == 1 OR WSE36376[ws21660 == 1 OR ws22422 == 1] == 1] == 1
+   rows: 2339 | Blood from Stone/d17
+PC 97367 x1 flags=33 {'FailureDescription': 'Castle Nathria is not yet available on Raid Finder difficulty.'}
+   WSE 36601: ws19830 == 1 AND ws19831 == 0 AND WSE36372[WSE36644[ws21654 == 1] == 1 OR WSE36376[ws21660 == 1 OR ws22422 == 1] == 1] == 1
+   rows: 2340 | An Audience with Arrogance/d17
+PC 154008 x1 flags=1 {}
+   WSE 51585: WSE51514[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND TIME_EVENT_PASSED(2771,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws31093 == 1] == 0
+   rows: 2360 | Ruby Life Pools/d2
+PC 124038 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43554: ws24109 == 1 AND ws25010 == 0 AND WSE43632[WSE42182[ws25589 == 3] == 1 OR WSE42173[ws25593 == 1] == 1] == 0
+   rows: 2468 | Molten Incursion/d17
+PC 123634 x1 flags=513 {'ModifierTreeID': '382363'}
+   WSE 43710: ws25685 == 1 AND ws25689 == 0
+   rows: 2649 | The Skittering Battlements/d17
+PC 123635 x1 flags=513 {'ModifierTreeID': '382363'}
+   WSE 43711: ws25686 == 1 AND ws25690 == 0
+   rows: 2650 | Secrets of Nerub-ar Palace/d17
+PC 123636 x1 flags=513 {'ModifierTreeID': '382363'}
+   WSE 43712: ws25687 == 1 AND ws25691 == 0
+   rows: 2651 | A Queen's Fall/d17
+PC 123523 x1 flags=33 {'FailureDescription': 'City of Threads is not yet available.'}
+   WSE 43402: ws26170 >= 1
+   rows: 2652 | City of Threads/d205
+PC 123524 x1 flags=33 {'FailureDescription': 'The Rookery is not yet available.'}
+   WSE 43403: ws26163 >= 1
+   rows: 2653 | The Rookery/d205
+PC 123525 x1 flags=33 {'FailureDescription': 'Ara-Kara, City of Echoes is not yet available.'}
+   WSE 43404: ws26169 >= 1
+   rows: 2654 | Ara-Kara, City of Echoes/d205
+PC 123526 x1 flags=33 {'FailureDescription': 'Darkflame Cleft is not yet available.'}
+   WSE 43405: ws26168 >= 1
+   rows: 2655 | Darkflame Cleft/d205
+PC 123527 x1 flags=33 {'FailureDescription': 'The Dawnbreaker is not yet available.'}
+   WSE 43406: ws26167 >= 1
+   rows: 2656 | The Dawnbreaker/d205
+PC 124812 x1 flags=33 {'FailureDescription': 'You are not on the quest "Calling the Stormriders"', 'ModifierTreeID': '442150'}
+   WSE None: 
+   rows: 2657 | The Rookery (Quest)/d216
+PC 123528 x1 flags=33 {'FailureDescription': 'Priory of the Sacred Flame is not yet available.'}
+   WSE 43407: ws26165 >= 1
+   rows: 2699 | Priory of the Sacred Flame/d205
+PC 123530 x1 flags=33 {'FailureDescription': 'Cinderbrew Meadery is not yet available.'}
+   WSE 43408: ws26166 >= 1
+   rows: 2700 | Cinderbrew Meadery/d205
+PC 123531 x1 flags=33 {'FailureDescription': 'The Stonevault is not yet available.'}
+   WSE 43409: ws26164 >= 1
+   rows: 2701 | The Stonevault/d205
+PC 124010 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43542: ws21879 == 1 AND ws22571 == 0 AND WSE43630[WSE42177[ws25589 == 1] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2703 | The Primal Bulwark/d17
+PC 124011 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43543: ws23606 == 1 AND ws23610 == 0 AND WSE43631[WSE42180[ws25589 == 2] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2704 | Discarded Works/d17
+PC 124020 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43561: ws21884 == 1 AND ws22572 == 0 AND WSE43630[WSE42177[ws25589 == 1] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2705 | Caverns of Infusion/d17
+PC 124022 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43563: ws21885 == 1 AND ws22573 == 0 AND WSE43630[WSE42177[ws25589 == 1] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2706 | Fury of the Storm/d17
+PC 124025 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43546: ws23607 == 1 AND ws23611 == 0 AND WSE43631[WSE42180[ws25589 == 2] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2707 | Fury of Giants/d17
+PC 124027 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43557: ws23608 == 1 AND ws23612 == 0 AND WSE43631[WSE42180[ws25589 == 2] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2708 | Neltharion's Shadow/d17
+PC 124030 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43559: ws23609 == 1 AND ws23613 == 0 AND WSE43631[WSE42180[ws25589 == 2] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2709 | Edge of the Void/d17
+PC 124031 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43553: ws24995 == 1 AND ws25009 == 0 AND WSE43632[WSE42182[ws25589 == 3] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2710 | Incarnate's Wake/d17
+PC 124041 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43548: ws24996 == 1 AND ws25011 == 0 AND WSE43632[WSE42182[ws25589 == 3] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2712 | The Viridian Weave/d17
+PC 124043 x1 flags=33 {'AuraSpellLogic': '65536', 'ModifierTreeID': '286536', 'AuraSpellID1': '424143'}
+   WSE 43551: ws25019 == 1 AND ws25020 == 0 AND WSE43632[WSE42182[ws25589 == 3] == 1 OR WSE42173[ws25593 == 1] == 1] == 1
+   rows: 2713 | Fate of Amirdrassil/d17
+PC 128929 x1 flags=1 {}
+   WSE 49146: WSE51231[ws21577 == 1 AND WSE51230[TIME_EVENT_PASSED(2124,_) == 1 AND TIME_EVENT_PASSED(1525,_) != 1] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws29835 == 1
+   rows: 2747 | Random Heroic (Midnight)/d2
+PC 128930 x1 flags=1 {}
+   WSE 49148: WSE51224[ws21577 == 1 AND WSE51464[TIME_EVENT_PASSED(1525,_) == 1 AND TIME_EVENT_PASSED(1552,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws29836 == 1
+   rows: 2748 | Random Heroic (Midnight: Season 1)/d2
+PC 131941 x1 flags=513 {'ModifierTreeID': '382363'}
+   WSE 43959: ws26758 == 1 AND ws26766 == 0
+   rows: 2780 | Shock and Awesome/d17
+PC 131942 x1 flags=513 {'ModifierTreeID': '382363'}
+   WSE 43960: ws26759 == 1 AND ws26767 == 0
+   rows: 2781 | Maniacal Machinist/d17
+PC 131943 x1 flags=513 {'ModifierTreeID': '382363'}
+   WSE 43961: ws26760 == 1 AND ws26768 == 0
+   rows: 2782 | Two Heads Are Better/d17
+PC 131944 x1 flags=513 {'ModifierTreeID': '382363'}
+   WSE 45304: ws27581 == 1 AND ws26768 == 0
+   rows: 2783 | The Chrome King/d17
+PC 134737 x1 flags=513 {'FailureDescription': 'This instance is not yet available.', 'ModifierTreeID': '382363', 'ItemID1': '235499'}
+   WSE 45939: WSE45264[WSE45263[ws21577 == 1 AND TIME_EVENT_PASSED(869,_) == 1] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws27571 == 1] == 1 OR ws27919 == 1
+   rows: 2799 | Might of the Shadowguard/d17
+PC 134738 x1 flags=513 {'FailureDescription': 'This instance is not yet available.', 'ModifierTreeID': '382363', 'ItemID1': '235499'}
+   WSE 45940: WSE48867[WSE48669[ws21577 == 1 AND TIME_EVENT_PASSED(1216,_) == 1] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws27571 == 1] == 1 OR ws27920 == 1
+   rows: 2800 | Monsters of the Sands/d17
+PC 134739 x1 flags=513 {'FailureDescription': 'This instance is not yet available.', 'ModifierTreeID': '382363', 'ItemID1': '235499'}
+   WSE 45941: WSE48869[WSE48868[ws21577 == 1 AND TIME_EVENT_PASSED(1380,_) == 1] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws27571 == 1] == 1 OR ws27921 == 1
+   rows: 2801 | Heart of Darkness/d17
+PC 135720 x1 flags=33 {'ModifierTreeID': '405079', 'ContentTuningID': '3467', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2821 | Light's Breach/d17
+PC 135721 x1 flags=33 {'ModifierTreeID': '405079', 'ContentTuningID': '3467', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2822 | Forbidden Descent/d17
+PC 135722 x1 flags=33 {'ModifierTreeID': '405079', 'ContentTuningID': '3467', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2823 | Hope's End/d17
+PC 135723 x1 flags=33 {'ModifierTreeID': '405079', 'ContentTuningID': '3467', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2824 | Seat of the Pantheon/d17
+PC 135709 x1 flags=33 {'ModifierTreeID': '405079', 'ContentTuningID': '3463', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2825 | Antorus, the Burning Throne/d16
+PC 135713 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3438'}
+   WSE None: 
+   rows: 2826 | The Emerald Nightmare/d16
+PC 135712 x1 flags=33 {'ModifierTreeID': '405077', 'ContentTuningID': '3465', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2828 | Tomb of Sargeras/d16
+PC 135711 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3457'}
+   WSE None: 
+   rows: 2829 | Trial of Valor/d16
+PC 135717 x1 flags=33 {'ModifierTreeID': '405079', 'ContentTuningID': '3415', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2830 | Antorus, the Burning Throne/d14
+PC 135718 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3440'}
+   WSE None: 
+   rows: 2831 | The Emerald Nightmare/d14
+PC 135716 x1 flags=33 {'ModifierTreeID': '405077', 'ContentTuningID': '3430', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2833 | Tomb of Sargeras/d14
+PC 135714 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3442'}
+   WSE None: 
+   rows: 2834 | Trial of Valor/d14
+PC 135724 x1 flags=33 {'ModifierTreeID': '405077', 'ContentTuningID': '3461', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2835 | The Gates of Hell/d17
+PC 135725 x1 flags=33 {'ModifierTreeID': '405077', 'ContentTuningID': '3461', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2836 | Wailing Halls/d17
+PC 135726 x1 flags=33 {'ModifierTreeID': '405077', 'ContentTuningID': '3461', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2837 | Chamber of the Avatar/d17
+PC 135727 x1 flags=33 {'ModifierTreeID': '405077', 'ContentTuningID': '3461', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2838 | Deceiver's Fall/d17
+PC 135707 x1 flags=33 {'ModifierTreeID': '405079', 'ContentTuningID': '3424', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2839 | Antorus, the Burning Throne/d15
+PC 135705 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3444'}
+   WSE None: 
+   rows: 2840 | The Emerald Nightmare/d15
+PC 135706 x1 flags=33 {'ModifierTreeID': '405077', 'ContentTuningID': '3471', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2842 | Tomb of Sargeras/d15
+PC 135704 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3469'}
+   WSE None: 
+   rows: 2843 | Trial of Valor/d15
+PC 135732 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3428'}
+   WSE None: 
+   rows: 2844 | Darkbough/d17
+PC 135733 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3428'}
+   WSE None: 
+   rows: 2845 | Tormented Guardians/d17
+PC 135734 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3428'}
+   WSE None: 
+   rows: 2846 | Rift of Aln/d17
+PC 135728 x1 flags=33 {'ModifierTreeID': '411778', 'ContentTuningID': '3450'}
+   WSE None: 
+   rows: 2847 | Arcing Aqueducts/d17
+PC 135729 x1 flags=33 {'ModifierTreeID': '411778', 'ContentTuningID': '3450'}
+   WSE None: 
+   rows: 2848 | Royal Athenaeum/d17
+PC 135730 x1 flags=33 {'ModifierTreeID': '411778', 'ContentTuningID': '3450'}
+   WSE None: 
+   rows: 2849 | Nightspire/d17
+PC 135731 x1 flags=33 {'ModifierTreeID': '411778', 'ContentTuningID': '3450'}
+   WSE None: 
+   rows: 2850 | Betrayer's Rise/d17
+PC 135719 x1 flags=33 {'ModifierTreeID': '384209', 'ContentTuningID': '3473'}
+   WSE None: 
+   rows: 2851 | Trial of Valor/d17
+PC 5218 x1 flags=1 {}
+   WSE 2978: ws1963 == 1
+   rows: 285 | The Headless Horseman/d19
+PC 135624 x1 flags=33 {'ModifierTreeID': '405079', 'ContentTuningID': '3396', 'AuraSpellID1': '1213439'}
+   WSE None: 
+   rows: 2863 | Seat of the Triumvirate/d2
+PC 9484 x1 flags=1 {}
+   WSE 3555: ws2286
+   rows: 286 | The Frost Lord Ahune/d19
+PC 9485 x1 flags=1 {}
+   WSE 4546: ws3010 > 0
+   rows: 287 | Coren Direbrew/d19
+PC 153941 x1 flags=33 {'FailureDescription': 'Heroic difficulty is not available for this dungeon.', 'ContentTuningID': '3024'}
+   WSE 51554: WSE51514[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND TIME_EVENT_PASSED(2771,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws31093 == 1] != 1 AND WSE49511[WSE46869[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND
+   rows: 3052 | Den of Nalorakk/d2
+PC 153938 x1 flags=33 {'FailureDescription': 'Heroic difficulty is not available for this dungeon.', 'ContentTuningID': '3024'}
+   WSE 51551: WSE51514[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND TIME_EVENT_PASSED(2771,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws31093 == 1] != 1 AND WSE49514[WSE45228[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND
+   rows: 3091 | Murder Row/d2
+PC 153936 x1 flags=33 {'FailureDescription': 'Heroic difficulty is not available for this dungeon.', 'ContentTuningID': '3024'}
+   WSE 51549: WSE51514[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND TIME_EVENT_PASSED(2771,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws31093 == 1] != 1 AND WSE49508[WSE46787[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND
+   rows: 3105 | The Blinding Vale/d2
+PC 153939 x1 flags=33 {'FailureDescription': 'Heroic difficulty is not available for this dungeon.', 'ContentTuningID': '3024'}
+   WSE 51552: WSE51514[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND TIME_EVENT_PASSED(2771,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws31093 == 1] != 1 AND WSE49505[WSE47241[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND
+   rows: 3109 | Voidscar Arena/d2
+PC 145450 x1 flags=33 {'FailureDescription': 'This dungeon is not currently available on Heroic difficulty.', 'ContentTuningID': '3024'}
+   WSE 49519: WSE49518[WSE51224[ws21577 == 1 AND WSE51464[TIME_EVENT_PASSED(1525,_) == 1 AND TIME_EVENT_PASSED(1552,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws29818 == 1] == 1 AND ws29792 == 0
+   rows: 3111 | Pit of Saron/d2
+PC 145451 x1 flags=33 {'FailureDescription': 'This dungeon is not currently available on Heroic difficulty.', 'ContentTuningID': '3024'}
+   WSE 49521: WSE49520[WSE51224[ws21577 == 1 AND WSE51464[TIME_EVENT_PASSED(1525,_) == 1 AND TIME_EVENT_PASSED(1552,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws29819 == 1] == 1 AND ws29775 == 0
+   rows: 3115 | Skyreach/d2
+PC 153921 x1 flags=33 {'FailureDescription': 'Heroic difficulty is not available for this dungeon.', 'ContentTuningID': '3024'}
+   WSE 51515: WSE51514[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND TIME_EVENT_PASSED(2771,_) == 0] == 1 AND ws30438 == 0] == 1 OR WSE44171[ws23325 == 1 AND ws26865 == 0] == 1 OR ws31093 == 1] != 1 AND WSE50805[WSE50804[WSE51517[ws21577 == 1 AND WSE51516[TIME_EVENT_PASSED(1552,_) == 1 AND
+   rows: 3192 | Altar of Fangs/d2

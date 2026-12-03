@@ -95,7 +95,7 @@ LFGDungeonData::LFGDungeonData(LFGDungeonsEntry const* dbc) : id(dbc->ID), name(
     type(uint8(dbc->TypeID)), expansion(uint8(dbc->ExpansionLevel)), group(uint8(dbc->GroupID)),
     contentTuningId(uint32(dbc->ContentTuningID)), difficulty(Difficulty(dbc->DifficultyID)),
     seasonal((dbc->Flags[0] & LFG_FLAG_SEASONAL) != 0), x(0.0f), y(0.0f), z(0.0f), o(0.0f),
-    requiredItemLevel(0), minGear(uint16(std::max(dbc->MinGear, 0.0f))), requiredPlayerConditionId(dbc->RequiredPlayerConditionId),
+    requiredItemLevel(0), minGear(uint16(std::max(dbc->MinGear, 0.0f))), requiredPlayerConditionId(0),
     finalDungeonEncounterId(0), tanksNeeded(LFG_TANKS_NEEDED), healersNeeded(LFG_HEALERS_NEEDED), dpsNeeded(LFG_DPS_NEEDED), raid(false)
 {
     // The composition is the row's own: a raid finder wing asks for 2/5/18 (Arcing Aqueducts), a
@@ -106,6 +106,12 @@ LFGDungeonData::LFGDungeonData(LFGDungeonsEntry const* dbc) : id(dbc->ID), name(
         healersNeeded = dbc->CountHealer;
         dpsNeeded = dbc->CountDamage;
     }
+
+    // The row's PlayerCondition is applied to the current expansion's rows only. Older rows' conditions read
+    // world states this server does not set (a raid finder wing's release, a Timewalking week, a dungeon's
+    // availability), so evaluating them would lock content that is open.
+    if (dbc->ExpansionLevel == sWorld->getIntConfig(CONFIG_EXPANSION))
+        requiredPlayerConditionId = dbc->RequiredPlayerConditionId;
 
     MapEntry const* mapEntry = dbc->MapID >= 0 ? sMapStore.LookupEntry(uint32(dbc->MapID)) : nullptr;
     raid = dbc->Subtype == 2 || (mapEntry && mapEntry->IsRaid());
