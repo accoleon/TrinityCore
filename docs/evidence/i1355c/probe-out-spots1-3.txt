@@ -1,0 +1,510 @@
+=== tank (4433.99, -5502.09, 98.50)
+  Surfaces at (4433.99, -5502.09) map 2825 instance 1, top-down (grid height 98.50):
+    z 102.48 gap_above 99897.52 headroom 1 | area 16390 outdoors 1 wmo root 17260 group 73836 | at z-0.5: area 16390 outdoors 1 group 73836
+    z 101.22 gap_above 1.26 headroom 0 | area 16390 outdoors 1 wmo root 17260 group 73836 | at z-0.5: area 16390 outdoors 1 group 73836
+    z 98.50 gap_above 2.72 headroom 1 | area 16390 outdoors 1 wmo root -1 group -1 | at z-0.5: area 16390 outdoors 1 group -1
+--- follower offset (0, 0): (4433.99, -5502.09, 98.50)
+Eyes map 2825 instance 1 eye 2.133: A (4433.99, -5502.09, 98.50) eye z 100.63, B (4433.99, -5502.09, 98.50) eye z 100.63, dist 0.00; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4433.990, -5502.090, 100.633); dynamic 0 (4433.990, -5502.090, 100.633)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4433.990, -5502.090, 100.633); dynamic 0 (4433.990, -5502.090, 100.633)
+  A clear height over the feet (from z+0.1, up to 10): static 2.721 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static 2.721 dynamic >10
+  height 2.133 (x1.0): raw eyes z 100.633 / 100.633 meet 1; EyeZ 100.633 / 100.633 meet 1
+  height 2.773 (x1.3): raw eyes z 101.273 / 101.273 meet 1; EyeZ 101.121 / 101.121 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 0
+   A 0.50: 1 1 1 1 1 1 1 1 0
+   A 0.75: 1 1 1 1 1 1 1 1 0
+   A 1.00: 1 1 1 1 1 1 1 1 0
+   A 1.25: 1 1 1 1 1 1 1 1 0
+   A 1.50: 1 1 1 1 1 1 1 1 0
+   A 1.75: 1 1 1 1 1 1 1 1 0
+   A 2.13: 1 1 1 1 1 1 1 1 0
+   A 2.77: 0 0 0 0 0 0 0 0 1
+--- follower offset (0, 3): (4433.99, -5499.09, 99.77)
+Eyes map 2825 instance 1 eye 2.133: A (4433.99, -5502.09, 98.50) eye z 100.63, B (4433.99, -5499.09, 99.77) eye z 101.90, dist 3.26; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4433.990, -5499.090, 101.903); dynamic 0 (4433.990, -5499.090, 101.903)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4433.990, -5502.090, 100.633); dynamic 0 (4433.990, -5502.090, 100.633)
+  A clear height over the feet (from z+0.1, up to 10): static 2.721 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static 2.264 dynamic >10
+  height 2.133 (x1.0): raw eyes z 100.633 / 101.903 meet 1; EyeZ 100.633 / 101.903 meet 1
+  height 2.773 (x1.3): raw eyes z 101.273 / 102.543 meet 0; EyeZ 101.121 / 101.931 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 0
+   A 0.50: 1 1 1 1 1 1 1 1 0
+   A 0.75: 1 1 1 1 1 1 1 1 0
+   A 1.00: 1 1 1 1 1 1 1 1 0
+   A 1.25: 1 1 1 1 1 1 1 1 0
+   A 1.50: 1 1 1 1 1 1 1 1 0
+   A 1.75: 1 1 1 1 1 1 1 1 0
+   A 2.13: 1 1 1 1 1 1 1 1 0
+   A 2.77: 0 0 0 0 0 0 0 0 0
+--- follower offset (0, 5): (4433.99, -5497.09, -1000000000)
+Eyes map 2825 instance 1 eye 2.133: A (4433.99, -5502.09, 98.50) eye z 100.63, B (4433.99, -5497.09, -1000000000.00) eye z -1000000000.00, dist 1000000128.00; EyesMeetAt 0
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4433.990, -5497.090, -1000000000.000); dynamic 0 (4433.990, -5497.090, -1000000000.000)
+  B->A static: blocked, first hit (4433.990, -5502.090, 128.000) 1000000128.000 yd from the start
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 1 (4433.990, -5502.090, 64.000); dynamic 0 (4433.990, -5502.090, 100.633)
+  A clear height over the feet (from z+0.1, up to 10): static 2.721 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 100.633 / -1000000000.000 meet 0; EyeZ 100.633 / -1000000000.000 meet 0
+  height 2.773 (x1.3): raw eyes z 101.273 / -1000000000.000 meet 0; EyeZ 101.121 / -1000000000.000 meet 0
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 0 0 0 0 0 0 0 0 0
+   A 0.50: 0 0 0 0 0 0 0 0 0
+   A 0.75: 0 0 0 0 0 0 0 0 0
+   A 1.00: 0 0 0 0 0 0 0 0 0
+   A 1.25: 0 0 0 0 0 0 0 0 0
+   A 1.50: 0 0 0 0 0 0 0 0 0
+   A 1.75: 0 0 0 0 0 0 0 0 0
+   A 2.13: 0 0 0 0 0 0 0 0 0
+   A 2.77: 0 0 0 0 0 0 0 0 0
+--- follower offset (0, 7): (4433.99, -5495.09, -1000000000)
+Eyes map 2825 instance 1 eye 2.133: A (4433.99, -5502.09, 98.50) eye z 100.63, B (4433.99, -5495.09, -1000000000.00) eye z -1000000000.00, dist 1000000128.00; EyesMeetAt 0
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4433.990, -5495.090, -1000000000.000); dynamic 0 (4433.990, -5495.090, -1000000000.000)
+  B->A static: blocked, first hit (4433.990, -5502.090, 128.000) 1000000128.000 yd from the start
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 1 (4433.990, -5502.090, 64.000); dynamic 0 (4433.990, -5502.090, 100.633)
+  A clear height over the feet (from z+0.1, up to 10): static 2.721 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 100.633 / -1000000000.000 meet 0; EyeZ 100.633 / -1000000000.000 meet 0
+  height 2.773 (x1.3): raw eyes z 101.273 / -1000000000.000 meet 0; EyeZ 101.121 / -1000000000.000 meet 0
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 0 0 0 0 0 0 0 0 0
+   A 0.50: 0 0 0 0 0 0 0 0 0
+   A 0.75: 0 0 0 0 0 0 0 0 0
+   A 1.00: 0 0 0 0 0 0 0 0 0
+   A 1.25: 0 0 0 0 0 0 0 0 0
+   A 1.50: 0 0 0 0 0 0 0 0 0
+   A 1.75: 0 0 0 0 0 0 0 0 0
+   A 2.13: 0 0 0 0 0 0 0 0 0
+   A 2.77: 0 0 0 0 0 0 0 0 0
+--- follower offset (-3, 0): (4430.99, -5502.09, 98.18)
+Eyes map 2825 instance 1 eye 2.133: A (4433.99, -5502.09, 98.50) eye z 100.63, B (4430.99, -5502.09, 98.18) eye z 100.31, dist 3.02; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4430.990, -5502.090, 100.313); dynamic 0 (4430.990, -5502.090, 100.313)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4433.990, -5502.090, 100.633); dynamic 0 (4433.990, -5502.090, 100.633)
+  A clear height over the feet (from z+0.1, up to 10): static 2.721 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 100.633 / 100.313 meet 1; EyeZ 100.633 / 100.313 meet 1
+  height 2.773 (x1.3): raw eyes z 101.273 / 100.953 meet 0; EyeZ 101.121 / 100.953 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 0 0 0 0 0 0 0 0 0
+--- follower offset (-5, 0): (4428.99, -5502.09, 98.32)
+Eyes map 2825 instance 1 eye 2.133: A (4433.99, -5502.09, 98.50) eye z 100.63, B (4428.99, -5502.09, 98.32) eye z 100.45, dist 5.00; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4428.990, -5502.090, 100.453); dynamic 0 (4428.990, -5502.090, 100.453)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4433.990, -5502.090, 100.633); dynamic 0 (4433.990, -5502.090, 100.633)
+  A clear height over the feet (from z+0.1, up to 10): static 2.721 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 100.633 / 100.453 meet 1; EyeZ 100.633 / 100.453 meet 1
+  height 2.773 (x1.3): raw eyes z 101.273 / 101.093 meet 0; EyeZ 101.121 / 101.093 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 0 0 0 0 0 0 0 0 0
+--- follower offset (-7, 0): (4426.99, -5502.09, 98.12)
+Eyes map 2825 instance 1 eye 2.133: A (4433.99, -5502.09, 98.50) eye z 100.63, B (4426.99, -5502.09, 98.12) eye z 100.25, dist 7.01; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4426.990, -5502.090, 100.253); dynamic 0 (4426.990, -5502.090, 100.253)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4433.990, -5502.090, 100.633); dynamic 0 (4433.990, -5502.090, 100.633)
+  A clear height over the feet (from z+0.1, up to 10): static 2.721 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 100.633 / 100.253 meet 1; EyeZ 100.633 / 100.253 meet 1
+  height 2.773 (x1.3): raw eyes z 101.273 / 100.893 meet 0; EyeZ 101.121 / 100.893 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 0 0 0 0 0 0 0 0 0
+=== tank (4435.1, -5501.9, 99.21)
+  Surfaces at (4435.10, -5501.90) map 2825 instance 1, top-down (grid height 99.18):
+    z 99.18 gap_above 99900.82 headroom 1 | area 16390 outdoors 1 wmo root -1 group -1 | at z-0.5: area 16390 outdoors 1 group 73836
+--- follower offset (0, 0): (4435.10, -5501.90, 99.18)
+Eyes map 2825 instance 1 eye 2.133: A (4435.10, -5501.90, 99.21) eye z 101.34, B (4435.10, -5501.90, 99.18) eye z 101.31, dist 0.03; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4435.100, -5501.900, 101.313); dynamic 0 (4435.100, -5501.900, 101.313)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4435.100, -5501.900, 101.343); dynamic 0 (4435.100, -5501.900, 101.343)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 101.343 / 101.313 meet 1; EyeZ 101.343 / 101.313 meet 1
+  height 2.773 (x1.3): raw eyes z 101.983 / 101.953 meet 1; EyeZ 101.983 / 101.953 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 1 1
+--- follower offset (0, 3): (4435.10, -5498.90, 100.88)
+Eyes map 2825 instance 1 eye 2.133: A (4435.10, -5501.90, 99.21) eye z 101.34, B (4435.10, -5498.90, 100.88) eye z 103.01, dist 3.43; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 1 (4435.100, -5499.291, 102.795); dynamic 0 (4435.100, -5498.900, 103.013)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 1 (4435.100, -5499.291, 102.795); dynamic 0 (4435.100, -5501.900, 101.343)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 101.343 / 103.013 meet 1; EyeZ 101.343 / 103.013 meet 1
+  height 2.773 (x1.3): raw eyes z 101.983 / 103.653 meet 1; EyeZ 101.983 / 103.653 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 1 1
+--- follower offset (0, 5): (4435.10, -5496.90, 101.15)
+Eyes map 2825 instance 1 eye 2.133: A (4435.10, -5501.90, 99.21) eye z 101.34, B (4435.10, -5496.90, 101.15) eye z 103.28, dist 5.36; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 1 (4435.100, -5499.369, 102.325); dynamic 0 (4435.100, -5496.900, 103.283)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 1 (4435.100, -5499.369, 102.325); dynamic 0 (4435.100, -5501.900, 101.343)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 101.343 / 103.283 meet 1; EyeZ 101.343 / 103.283 meet 1
+  height 2.773 (x1.3): raw eyes z 101.983 / 103.923 meet 1; EyeZ 101.983 / 103.923 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 1 1
+--- follower offset (0, 7): (4435.10, -5494.90, -1000000000)
+Eyes map 2825 instance 1 eye 2.133: A (4435.10, -5501.90, 99.21) eye z 101.34, B (4435.10, -5494.90, -1000000000.00) eye z -1000000000.00, dist 1000000128.00; EyesMeetAt 0
+  A->B static: blocked, first hit (4435.100, -5501.900, 96.686) 4.657 yd from the start
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 1 (4435.100, -5501.900, 96.819); dynamic 0 (4435.100, -5494.900, -1000000000.000)
+  B->A static: blocked, first hit (4435.100, -5501.900, 128.000) 1000000128.000 yd from the start
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 1 (4435.100, -5501.900, 64.000); dynamic 0 (4435.100, -5501.900, 101.343)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 101.343 / -1000000000.000 meet 0; EyeZ 101.343 / -1000000000.000 meet 0
+  height 2.773 (x1.3): raw eyes z 101.983 / -1000000000.000 meet 0; EyeZ 101.983 / -1000000000.000 meet 0
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 0 0 0 0 0 0 0 0 0
+   A 0.50: 0 0 0 0 0 0 0 0 0
+   A 0.75: 0 0 0 0 0 0 0 0 0
+   A 1.00: 0 0 0 0 0 0 0 0 0
+   A 1.25: 0 0 0 0 0 0 0 0 0
+   A 1.50: 0 0 0 0 0 0 0 0 0
+   A 1.75: 0 0 0 0 0 0 0 0 0
+   A 2.13: 0 0 0 0 0 0 0 0 0
+   A 2.77: 0 0 0 0 0 0 0 0 0
+--- follower offset (-3, 0): (4432.10, -5501.90, 98.17)
+Eyes map 2825 instance 1 eye 2.133: A (4435.10, -5501.90, 99.21) eye z 101.34, B (4432.10, -5501.90, 98.17) eye z 100.30, dist 3.18; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4432.100, -5501.900, 100.303); dynamic 0 (4432.100, -5501.900, 100.303)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4435.100, -5501.900, 101.343); dynamic 0 (4435.100, -5501.900, 101.343)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 101.343 / 100.303 meet 1; EyeZ 101.343 / 100.303 meet 1
+  height 2.773 (x1.3): raw eyes z 101.983 / 100.943 meet 0; EyeZ 101.983 / 100.943 meet 0
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 0 0
+--- follower offset (-5, 0): (4430.10, -5501.90, 98.27)
+Eyes map 2825 instance 1 eye 2.133: A (4435.10, -5501.90, 99.21) eye z 101.34, B (4430.10, -5501.90, 98.27) eye z 100.40, dist 5.09; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4430.100, -5501.900, 100.403); dynamic 0 (4430.100, -5501.900, 100.403)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4435.100, -5501.900, 101.343); dynamic 0 (4435.100, -5501.900, 101.343)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 101.343 / 100.403 meet 1; EyeZ 101.343 / 100.403 meet 1
+  height 2.773 (x1.3): raw eyes z 101.983 / 101.043 meet 0; EyeZ 101.983 / 101.043 meet 0
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 0 0 0 0 0 0
+--- follower offset (-7, 0): (4428.10, -5501.90, 98.24)
+Eyes map 2825 instance 1 eye 2.133: A (4435.10, -5501.90, 99.21) eye z 101.34, B (4428.10, -5501.90, 98.24) eye z 100.37, dist 7.07; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4428.100, -5501.900, 100.373); dynamic 0 (4428.100, -5501.900, 100.373)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4435.100, -5501.900, 101.343); dynamic 0 (4435.100, -5501.900, 101.343)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 101.343 / 100.373 meet 1; EyeZ 101.343 / 100.373 meet 1
+  height 2.773 (x1.3): raw eyes z 101.983 / 101.013 meet 0; EyeZ 101.983 / 101.013 meet 0
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 0 0 0 0 0 0 0 0 0
+=== tank (4436.4, -5501.5, 99.92)
+  Surfaces at (4436.40, -5501.50) map 2825 instance 1, top-down (grid height 99.94):
+    z 99.94 gap_above 99900.06 headroom 1 | area 16390 outdoors 1 wmo root -1 group -1 | at z-0.5: area 16390 outdoors 1 group 73836
+--- follower offset (0, 0): (4436.40, -5501.50, 99.94)
+Eyes map 2825 instance 1 eye 2.133: A (4436.40, -5501.50, 99.92) eye z 102.05, B (4436.40, -5501.50, 99.94) eye z 102.07, dist 0.02; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4436.400, -5501.500, 102.073); dynamic 0 (4436.400, -5501.500, 102.073)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4436.400, -5501.500, 102.053); dynamic 0 (4436.400, -5501.500, 102.053)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 102.053 / 102.073 meet 1; EyeZ 102.053 / 102.073 meet 1
+  height 2.773 (x1.3): raw eyes z 102.693 / 102.713 meet 1; EyeZ 102.693 / 102.713 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 1 1
+--- follower offset (0, 3): (4436.40, -5498.50, 100.84)
+Eyes map 2825 instance 1 eye 2.133: A (4436.40, -5501.50, 99.92) eye z 102.05, B (4436.40, -5498.50, 100.84) eye z 102.97, dist 3.14; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 1 (4436.400, -5500.129, 102.473); dynamic 0 (4436.400, -5498.500, 102.973)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 1 (4436.400, -5500.129, 102.473); dynamic 0 (4436.400, -5501.500, 102.053)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 102.053 / 102.973 meet 1; EyeZ 102.053 / 102.973 meet 1
+  height 2.773 (x1.3): raw eyes z 102.693 / 103.613 meet 1; EyeZ 102.693 / 103.613 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 1 1
+--- follower offset (0, 5): (4436.40, -5496.50, 101.47)
+Eyes map 2825 instance 1 eye 2.133: A (4436.40, -5501.50, 99.92) eye z 102.05, B (4436.40, -5496.50, 101.47) eye z 103.60, dist 5.23; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 1 (4436.400, -5500.129, 102.478); dynamic 0 (4436.400, -5496.500, 103.603)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 1 (4436.400, -5500.129, 102.478); dynamic 0 (4436.400, -5501.500, 102.053)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static 6.509 dynamic >10
+  height 2.133 (x1.0): raw eyes z 102.053 / 103.603 meet 1; EyeZ 102.053 / 103.603 meet 1
+  height 2.773 (x1.3): raw eyes z 102.693 / 104.243 meet 1; EyeZ 102.693 / 104.243 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 1 1
+--- follower offset (0, 7): (4436.40, -5494.50, -1000000000)
+Eyes map 2825 instance 1 eye 2.133: A (4436.40, -5501.50, 99.92) eye z 102.05, B (4436.40, -5494.50, -1000000000.00) eye z -1000000000.00, dist 1000000128.00; EyesMeetAt 0
+  A->B static: blocked, first hit (4436.400, -5501.500, 96.465) 5.588 yd from the start
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 1 (4436.400, -5501.500, 98.344); dynamic 0 (4436.400, -5494.500, -1000000000.000)
+  B->A static: blocked, first hit (4436.400, -5501.500, 128.000) 1000000128.000 yd from the start
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 1 (4436.400, -5501.500, 0.000); dynamic 0 (4436.400, -5501.500, 102.053)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 102.053 / -1000000000.000 meet 0; EyeZ 102.053 / -1000000000.000 meet 0
+  height 2.773 (x1.3): raw eyes z 102.693 / -1000000000.000 meet 0; EyeZ 102.693 / -1000000000.000 meet 0
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 0 0 0 0 0 0 0 0 0
+   A 0.50: 0 0 0 0 0 0 0 0 0
+   A 0.75: 0 0 0 0 0 0 0 0 0
+   A 1.00: 0 0 0 0 0 0 0 0 0
+   A 1.25: 0 0 0 0 0 0 0 0 0
+   A 1.50: 0 0 0 0 0 0 0 0 0
+   A 1.75: 0 0 0 0 0 0 0 0 0
+   A 2.13: 0 0 0 0 0 0 0 0 0
+   A 2.77: 0 0 0 0 0 0 0 0 0
+--- follower offset (-3, 0): (4433.40, -5501.50, 98.23)
+Eyes map 2825 instance 1 eye 2.133: A (4436.40, -5501.50, 99.92) eye z 102.05, B (4433.40, -5501.50, 98.23) eye z 100.36, dist 3.44; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4433.400, -5501.500, 100.363); dynamic 0 (4433.400, -5501.500, 100.363)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4436.400, -5501.500, 102.053); dynamic 0 (4436.400, -5501.500, 102.053)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 102.053 / 100.363 meet 1; EyeZ 102.053 / 100.363 meet 1
+  height 2.773 (x1.3): raw eyes z 102.693 / 101.003 meet 1; EyeZ 102.693 / 101.003 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 1 1
+--- follower offset (-5, 0): (4431.40, -5501.50, 98.24)
+Eyes map 2825 instance 1 eye 2.133: A (4436.40, -5501.50, 99.92) eye z 102.05, B (4431.40, -5501.50, 98.24) eye z 100.37, dist 5.27; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4431.400, -5501.500, 100.373); dynamic 0 (4431.400, -5501.500, 100.373)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4436.400, -5501.500, 102.053); dynamic 0 (4436.400, -5501.500, 102.053)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 102.053 / 100.373 meet 1; EyeZ 102.053 / 100.373 meet 1
+  height 2.773 (x1.3): raw eyes z 102.693 / 101.013 meet 0; EyeZ 102.693 / 101.013 meet 0
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 1 0
+--- follower offset (-7, 0): (4429.40, -5501.50, 98.36)
+Eyes map 2825 instance 1 eye 2.133: A (4436.40, -5501.50, 99.92) eye z 102.05, B (4429.40, -5501.50, 98.36) eye z 100.49, dist 7.17; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4429.400, -5501.500, 100.493); dynamic 0 (4429.400, -5501.500, 100.493)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4436.400, -5501.500, 102.053); dynamic 0 (4436.400, -5501.500, 102.053)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 102.053 / 100.493 meet 1; EyeZ 102.053 / 100.493 meet 1
+  height 2.773 (x1.3): raw eyes z 102.693 / 101.133 meet 0; EyeZ 102.693 / 101.133 meet 0
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 0 0 0 0
+=== tank (4437.3, -5502.8, 100.15)
+  Surfaces at (4437.30, -5502.80) map 2825 instance 1, top-down (grid height 100.13):
+    z 100.13 gap_above 99899.88 headroom 1 | area 16390 outdoors 1 wmo root -1 group -1 | at z-0.5: area 16390 outdoors 1 group 73836
+--- follower offset (0, 0): (4437.30, -5502.80, 100.13)
+Eyes map 2825 instance 1 eye 2.133: A (4437.30, -5502.80, 100.15) eye z 102.28, B (4437.30, -5502.80, 100.13) eye z 102.26, dist 0.02; EyesMeetAt 1
+  A->B static: clear
+  A->B dynamic: clear
+  A->B getObjectHitPos: vmap (M2 included) 0 (4437.300, -5502.799, 102.263); dynamic 0 (4437.300, -5502.800, 102.263)
+  B->A static: clear
+  B->A dynamic: clear
+  B->A getObjectHitPos: vmap (M2 included) 0 (4437.300, -5502.799, 102.283); dynamic 0 (4437.300, -5502.800, 102.283)
+  A clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  B clear height over the feet (from z+0.1, up to 10): static >10 dynamic >10
+  height 2.133 (x1.0): raw eyes z 102.283 / 102.263 meet 1; EyeZ 102.283 / 102.263 meet 1
+  height 2.773 (x1.3): raw eyes z 102.923 / 102.903 meet 1; EyeZ 102.923 / 102.903 meet 1
+  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3
+   A 0.25: 1 1 1 1 1 1 1 1 1
+   A 0.50: 1 1 1 1 1 1 1 1 1
+   A 0.75: 1 1 1 1 1 1 1 1 1
+   A 1.00: 1 1 1 1 1 1 1 1 1
+   A 1.25: 1 1 1 1 1 1 1 1 1
+   A 1.50: 1 1 1 1 1 1 1 1 1
+   A 1.75: 1 1 1 1 1 1 1 1 1
+   A 2.13: 1 1 1 1 1 1 1 1 1
+   A 2.77: 1 1 1 1 1 1 1 1 1
+--- follower offset (0, 3): (4437.30, -5499.80, 100.76)
+Bot 'Zeyet' is on map 0, not map 2825.
+--- follower offset (0, 5): (4437.30, -5497.80, -1000000000)
+Bot 'Zeyet' is on map 0, not map 2825.
+--- follower offset (0, 7): (4437.30, -5495.80, -1000000000)
+Bot 'Zeyet' is on map 0, not map 2825.
+--- follower offset (-3, 0): (4434.30, -5502.80, -1000000000)
+Bot 'Zeyet' is on map 0, not map 2825.
+--- follower offset (-5, 0): (4432.30, -5502.80, -1000000000)
+Bot 'Zeyet' is on map 0, not map 2825.
+--- follower offset (-7, 0): (4430.30, -5502.80, -1000000000)
+Bot 'Zeyet' is on map 0, not map 2825.
