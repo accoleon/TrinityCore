@@ -9028,6 +9028,7 @@ namespace
     constexpr float SHELTER_SPOT_FRACTION = 0.45f;  // a non-tank member's spot lies this far from the centre to the rim
     constexpr float SHELTER_INSIDE_MARGIN_YD = 1.0f; // a member this far inside the rim has arrived
     constexpr int32 SHELTER_LEAVE_AREA = -3;        // the member steps back out of the hazard's area instead
+    constexpr float SHELTER_OUT_MARGIN_YD = 6.0f;   // a member stepping out of the area stands this far beyond its edge
 
     char const* ShelterPhaseName(BotShelterState::Phase phase)
     {
@@ -9196,6 +9197,18 @@ bool BotDungeonMgr::ShelterSpot(Player* member, Unit* target, float& x, float& y
     Run& run = entry->second;
     if (run.Wipe || run.Ending || run.MapId != member->GetMapId() || run.Tank == member->GetGUID())
         return false;
+    // A member holding outside the hazard's area fights from there, melee or ranged.
+    if (run.ShelterActive && run.ShelterSeek)
+    {
+        auto const out = run.ShelterMembers.find(member->GetGUID());
+        if (out != run.ShelterMembers.end() && out->second.Index == SHELTER_LEAVE_AREA)
+        {
+            x = out->second.X;
+            y = out->second.Y;
+            z = out->second.Z;
+            return true;
+        }
+    }
     if (!ShelterSeeking(member, run))
         return false;
 
@@ -9302,11 +9315,27 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
     if (!run.ShelterSeek || !bot->IsAlive())
         return false;
 
-    // A member that stepped back out of the hazard's area holds there until the hazard has passed.
+    // A member outside the hazard's area as the seek runs holds outside it until the hazard has passed: one that
+    // stepped back out to its point on the tank's trail, one that was still outside where it stands. The tank alone
+    // keeps the hazard's cycle running inside. A member holding a target fights it from there (`ShelterSpot`).
     if (!inArea)
     {
-        auto const out = run.ShelterMembers.find(bot->GetGUID());
-        if (out == run.ShelterMembers.end() || out->second.Index != SHELTER_LEAVE_AREA || bot->GetVictim() || movementOverridden)
+        auto out = run.ShelterMembers.find(bot->GetGUID());
+        if (out == run.ShelterMembers.end() && !isTank)
+        {
+            Run::ShelterMember& held = run.ShelterMembers[bot->GetGUID()];
+            held.Index = SHELTER_LEAVE_AREA;
+            held.Via = "outside";
+            held.PickedMs = now ? now : 1;
+            held.X = bot->GetPositionX();
+            held.Y = bot->GetPositionY();
+            held.Z = bot->GetPositionZ();
+            Row("target").Str("result", "leave_area").Str("via", "outside").Int("shelter", -1).UInt("shelter_eta_ms", 0)
+                .Real("path_yd", 0.0f).UInt("eta_ms", 0).Real("spot_x", held.X).Real("spot_y", held.Y).Real("spot_z", held.Z)
+                .Bool("in_time", true).Bool("in_combat", bot->IsInCombat()).Emit();
+            out = run.ShelterMembers.find(bot->GetGUID());
+        }
+        if (out == run.ShelterMembers.end() || out->second.Index != SHELTER_LEAVE_AREA || movementOverridden)
             return false;
         if (!out->second.Arrived)
         {
@@ -9314,6 +9343,8 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
             Row("arrive").Str("where", "out_of_area").UInt("walk_ms", getMSTimeDiff(out->second.PickedMs, now))
                 .UInt("eta_ms", out->second.EtaMs).UInt("area", bot->GetAreaId()).Emit();
         }
+        if (bot->GetVictim())
+            return true;
         MotionMaster* const motion = bot->GetMotionMaster();
         MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
         if (active == POINT_MOTION_TYPE || active == FOLLOW_MOTION_TYPE || active == CHASE_MOTION_TYPE)
@@ -9392,10 +9423,16 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
         }
 
         // A member that cannot reach a shelter before the hazard steps back out of the hazard's area when that is
-        // sooner: to the newest point of the tank's trail outside the area. The tank stays in the area and keeps the
-        // hazard's cycle running, so the party does not restart it on the way back in.
+        // sooner: to the newest point of the tank's trail at least SHELTER_OUT_MARGIN_YD beyond the area's edge (the
+        // newest point outside the area when the trail holds none farther out). A point on the edge itself leaves the
+        // member crossing in and out of the area as it settles. The tank stays in the area and keeps the hazard's cycle
+        // running, so the party does not restart it on the way back in.
         if (!isTank && (member.Index < 0 || member.EtaMs > state.msUntilWind) && state.phase != BotShelterState::Phase::Wind)
         {
+            bool haveEdge = false, haveExit = false;
+            float edgeX = 0.0f, edgeY = 0.0f;
+            float exitX = 0.0f, exitY = 0.0f, exitZ = 0.0f, exitYd = 0.0f;
+            uint32 exitMs = 0;
             for (auto it = run.Trail.rbegin(); it != run.Trail.rend(); ++it)
             {
                 float const tx = (*it)[0], ty = (*it)[1], tz = (*it)[2];
@@ -9403,24 +9440,41 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
                     break;
                 if (bot->GetMap()->GetAreaId(bot->GetPhaseShift(), tx, ty, tz) == state.areaId)
                     continue;
-                float exitYd = 0.0f;
-                float exitZ = tz;
-                if (!ShelterPathYd(bot, tx, ty, tz, exitYd, &exitZ))
+                float yd = 0.0f;
+                float z = tz;
+                if (!ShelterPathYd(bot, tx, ty, tz, yd, &z))
                     continue;
-                uint32 const exitMs = ShelterWalkMs(bot, exitYd);
-                if (member.Index >= 0 && exitMs >= member.EtaMs)
+                uint32 const ms = ShelterWalkMs(bot, yd);
+                if (member.Index >= 0 && ms >= member.EtaMs)
                     break;
-                Row("target").Str("result", "leave_area").Int("shelter", member.Index).UInt("shelter_eta_ms", member.EtaMs)
-                    .Real("path_yd", exitYd).UInt("eta_ms", exitMs).Real("spot_x", tx).Real("spot_y", ty).Real("spot_z", exitZ)
-                    .Bool("in_time", exitMs <= state.msUntilWind).Emit();
+                if (!haveEdge)
+                {
+                    haveEdge = true;
+                    edgeX = tx;
+                    edgeY = ty;
+                }
+                haveExit = true;
+                exitX = tx;
+                exitY = ty;
+                exitZ = z;
+                exitYd = yd;
+                exitMs = ms;
+                if (std::hypot(tx - edgeX, ty - edgeY) >= SHELTER_OUT_MARGIN_YD)
+                    break;
+            }
+            if (haveExit)
+            {
+                Row("target").Str("result", "leave_area").Str("via", "trail").Int("shelter", member.Index)
+                    .UInt("shelter_eta_ms", member.EtaMs).Real("path_yd", exitYd).UInt("eta_ms", exitMs)
+                    .Real("spot_x", exitX).Real("spot_y", exitY).Real("spot_z", exitZ)
+                    .Real("edge_yd", std::hypot(exitX - edgeX, exitY - edgeY)).Bool("in_time", exitMs <= state.msUntilWind).Emit();
                 member.Index = SHELTER_LEAVE_AREA;
                 member.Via = "leave_area";
-                member.X = tx;
-                member.Y = ty;
+                member.X = exitX;
+                member.Y = exitY;
                 member.Z = exitZ;
                 member.PathYd = exitYd;
                 member.EtaMs = exitMs;
-                break;
             }
         }
     }
