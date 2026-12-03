@@ -43,7 +43,7 @@ using KeystoneAffixes = std::array<int32, MAX_KEYSTONE_AFFIXES>;
  *   slot 1 - one of the season's rotating affixes (the tracked affixes other than Tyrannical, Fortified, the
  *            highest-BonusRating affix and the BonusRating 0 affixes), one per week in DB2 order
  *   slot 2, 3 - Tyrannical and Fortified, their order swapping every week
- *   slot 4 - the season's highest-BonusRating affix
+ *   slot 4 - the season's highest-BonusRating affix, which replaces slot 1 on a keystone that reaches it
  * The week number is the weekly quest reset counted in whole weeks since the epoch, so the rotation advances at
  * the weekly reset without a restart. MythicPlus.Affixes replaces the rotation with a fixed list.
  */
@@ -82,7 +82,7 @@ private:
     std::vector<int32> _rotatingAffixes;
     std::array<int32, 2> _alternatingAffixes = { };
     int32 _finalAffix = 0;
-    std::array<uint32, MAX_KEYSTONE_AFFIXES> _affixLevels = { 2, 4, 7, 10 };
+    std::array<uint32, MAX_KEYSTONE_AFFIXES> _affixLevels = { 4, 7, 10, 12 };
     KeystoneAffixes _affixOverride = { };
     bool _hasAffixOverride = false;
 };

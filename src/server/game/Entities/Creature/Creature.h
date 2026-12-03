@@ -104,6 +104,8 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         void LoadCreaturesSparringHealth(bool force = false);
         void SelectLevel();
         void UpdateLevelDependantStats();
+        // re-reads the difficulty data, level and level-dependent stats for the map's current difficulty
+        void RefreshDifficultyStats();
         void SelectWildBattlePetLevel();
         void LoadEquipment(int8 id = 1, bool force = false);
         void SetSpawnHealth();

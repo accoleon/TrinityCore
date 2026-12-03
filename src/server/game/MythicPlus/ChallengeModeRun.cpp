@@ -18,9 +18,11 @@
 #include "ChallengeModeRun.h"
 #include "CharacterDatabase.h"
 #include "Config.h"
+#include "Creature.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "GameTime.h"
+#include "InstanceScript.h"
 #include "Group.h"
 #include "Item.h"
 #include "Log.h"
@@ -31,10 +33,26 @@
 #include "Player.h"
 #include "Containers.h"
 #include "Random.h"
+#include "SpellAuraEffects.h"
+#include "SpellAuras.h"
+#include "SpellMgr.h"
 #include "StringFormat.h"
 #include "World.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <cmath>
+
+namespace
+{
+constexpr int32 KEYSTONE_AFFIX_TYRANNICAL = 9;
+constexpr int32 KEYSTONE_AFFIX_FORTIFIED  = 10;
+
+// Tyrannical: bosses +30% health, +15% damage; Fortified: non-boss creatures +20% health, +30% damage
+constexpr double TYRANNICAL_HEALTH = 1.30;
+constexpr double TYRANNICAL_DAMAGE = 1.15;
+constexpr double FORTIFIED_HEALTH  = 1.20;
+constexpr double FORTIFIED_DAMAGE  = 1.30;
+}
 
 ChallengeModeRun::ChallengeModeRun(InstanceMap* map, MapChallengeModeEntry const* challengeMode, uint32 level, KeystoneAffixes const& affixes,
     ObjectGuid keystoneOwner, ObjectGuid keystoneItem) : _map(map), _challengeMode(challengeMode), _level(level), _affixes(affixes),
@@ -245,6 +263,90 @@ std::string ChallengeModeRun::GetDebugInfo() const
     return Trinity::StringFormat("keystone {} +{} owner {} state {} elapsed {} s / {} s, deaths {} (penalty {} s), affixes {} {} {} {}",
         _challengeMode->ID, _level, _keystoneOwner.ToString(), StateNames[AsUnderlyingType(_state)], GetElapsedMs() / IN_MILLISECONDS,
         GetTimeLimitMs() / IN_MILLISECONDS, _deathCount, _penaltyMs / IN_MILLISECONDS, _affixes[0], _affixes[1], _affixes[2], _affixes[3]);
+}
+
+double ChallengeModeRun::GetLevelMultiplier(uint32 level)
+{
+    int32 compoundLevels = std::min<int32>(int32(level), 10) - 1;
+    int32 highLevels = std::max<int32>(int32(level) - 10, 0);
+    return std::pow(1.07, std::max(compoundLevels, 0)) * std::pow(1.10, highLevels);
+}
+
+bool ChallengeModeRun::HasAffix(int32 affixId) const
+{
+    return std::find(_affixes.begin(), _affixes.end(), affixId) != _affixes.end();
+}
+
+void ChallengeModeRun::ApplyScaling(Creature* creature) const
+{
+    if (_state == ChallengeModeRunState::Abandoned || !creature->IsInWorld() || !creature->IsAlive())
+        return;
+
+    if (creature->IsCritter() || creature->IsTotem() || creature->IsPet() || creature->IsControlledByPlayer() || creature->GetCharmerOrOwnerGUID().IsPlayer())
+        return;
+
+    FactionTemplateEntry const* faction = creature->GetFactionTemplateEntry();
+    if (!faction || !faction->IsHostileToPlayers())
+        return;
+
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(SPELL_CHALLENGERS_MIGHT, DIFFICULTY_NONE);
+    if (!spellInfo)
+        return;
+
+    bool boss = creature->IsDungeonBoss() || creature->isWorldBoss();
+    if (!boss)
+        if (InstanceScript const* instanceScript = creature->GetInstanceScript())
+            boss = instanceScript->IsEncounterCreature(creature);
+
+    double health = GetLevelMultiplier(_level);
+    double damage = health;
+    if (boss && HasAffix(KEYSTONE_AFFIX_TYRANNICAL))
+    {
+        health *= TYRANNICAL_HEALTH;
+        damage *= TYRANNICAL_DAMAGE;
+    }
+    if (!boss && HasAffix(KEYSTONE_AFFIX_FORTIFIED))
+    {
+        health *= FORTIFIED_HEALTH;
+        damage *= FORTIFIED_DAMAGE;
+    }
+
+    std::array<SpellEffectValue, MAX_SPELL_EFFECTS> amounts = { };
+    amounts[EFFECT_0] = std::round((health - 1.0) * 100.0);
+    amounts[EFFECT_1] = std::round((damage - 1.0) * 100.0);
+
+    // a refresh (respawn in place, evade) starts again from the creature's unscaled health
+    creature->RemoveAurasDueToSpell(SPELL_CHALLENGERS_MIGHT);
+    uint64 maxHealthBefore = creature->GetMaxHealth();
+
+    // only the health and damage effects: the spell's other effects belong to retired affixes
+    ObjectGuid castId = ObjectGuid::Create<HighGuid::Cast>(SPELL_CAST_SOURCE_NORMAL, _map->GetId(), SPELL_CHALLENGERS_MIGHT, _map->GenerateLowGuid<HighGuid::Cast>());
+    AuraCreateInfo createInfo(castId, spellInfo, _map->GetDifficultyID(), (1 << EFFECT_0) | (1 << EFFECT_1), creature);
+    createInfo.SetCaster(creature);
+    createInfo.SetBaseAmount(amounts.data());
+    Aura* aura = Aura::TryRefreshStackOrCreate(createInfo);
+    if (!aura)
+    {
+        TC_LOG_ERROR("server.mythicplus", "Mythic+: Challenger's Might could not be applied to {}", creature->GetGUID().ToString());
+        return;
+    }
+    aura->ApplyForTargets();
+
+    AuraEffect const* healthEffect = aura->GetEffect(EFFECT_0);
+    AuraEffect const* damageEffect = aura->GetEffect(EFFECT_1);
+    TC_LOG_DEBUG("server.mythicplus", "Mythic+: Challenger's Might on {} ({} entry {} spawn {}) boss {}: keystone +{} instance {}, health {:+}% damage {:+}%, max health {} -> {}, health {}",
+        creature->GetName(), creature->GetGUID().ToString(), creature->GetEntry(), creature->GetSpawnId(), boss ? 1 : 0, _level, _map->GetInstanceId(),
+        healthEffect ? healthEffect->GetAmount() : 0, damageEffect ? damageEffect->GetAmount() : 0, maxHealthBefore, creature->GetMaxHealth(), creature->GetHealth());
+}
+
+void ChallengeModeRun::ApplyScalingInRun(Creature* creature)
+{
+    InstanceMap* map = creature->GetMap()->ToInstanceMap();
+    if (!map)
+        return;
+
+    if (ChallengeModeRun const* run = map->GetChallengeModeRun())
+        run->ApplyScaling(creature);
 }
 
 void ChallengeModeRun::SendStart(Player* receiver) const

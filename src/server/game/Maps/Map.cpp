@@ -3260,8 +3260,35 @@ void InstanceMap::SetInstanceScenario(InstanceScenario* scenario)
 
 void InstanceMap::StartChallengeMode(std::unique_ptr<ChallengeModeRun> run)
 {
+    Difficulty previousDifficulty = GetDifficultyID();
     i_spawnMode = DIFFICULTY_MYTHIC_KEYSTONE;
     i_challengeModeRun = std::move(run);
+
+    // creatures spawned on the previous difficulty take the Mythic Keystone difficulty's tuning and stats, then the run's scaling
+    std::vector<Creature*> creatures;
+    for (auto const& [guid, creature] : GetObjectsStore().Data.FindContainer<Creature>())
+        creatures.push_back(creature);
+
+    uint32 refreshed = 0;
+    for (Creature* creature : creatures)
+    {
+        if (creature->IsAlive() && creature->GetSpawnId() && !creature->IsSummon() && !creature->IsPet())
+        {
+            int32 contentTuningBefore = creature->m_unitData->ContentTuningID;
+            uint8 levelBefore = creature->GetLevel();
+            uint64 maxHealthBefore = creature->GetMaxHealth();
+            creature->RefreshDifficultyStats();
+            ++refreshed;
+            TC_LOG_DEBUG("server.mythicplus", "Mythic+: difficulty {} -> {} stats of {} ({} entry {} spawn {}): content tuning {} -> {}, level {} -> {}, max health {} -> {}",
+                uint32(previousDifficulty), uint32(GetDifficultyID()), creature->GetName(), creature->GetGUID().ToString(), creature->GetEntry(), creature->GetSpawnId(),
+                contentTuningBefore, int32(creature->m_unitData->ContentTuningID), levelBefore, creature->GetLevel(), maxHealthBefore, creature->GetMaxHealth());
+        }
+
+        i_challengeModeRun->ApplyScaling(creature);
+    }
+
+    TC_LOG_INFO("server.mythicplus", "Mythic+: instance {} (map {}) switched to difficulty {}: {} creatures, {} spawned creatures re-read their difficulty stats",
+        GetInstanceId(), GetId(), uint32(GetDifficultyID()), creatures.size(), refreshed);
 
     SetInstanceScenario(sScenarioMgr->CreateInstanceScenarioForTeam(this, GetTeamIdInInstance()));
 
