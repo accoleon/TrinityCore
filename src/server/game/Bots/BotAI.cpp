@@ -292,6 +292,8 @@ namespace
     constexpr float BOT_STAND_RESTING_SEARCH_YARDS = 90.0f;
     // ... and the points of a path are sampled this far apart.
     constexpr float BOT_STAND_PATH_STEP_YARDS = 2.0f;
+    // How far from a rooted party member its prison (a hostile summon of the member) is looked for.
+    constexpr float BOT_MEMBER_PRISON_SEARCH_YARDS = 8.0f;
 
     // A melee damage dealer re-picks its angle only after a miss lasting `BOT_STAND_MISS_GRACE_MS`, and a
     // pick that found no angle seeing the healer is not re-run for this long.
@@ -3252,6 +3254,14 @@ bool BotAI::IsPartyFighting(Unit* target)
             return true;
     }
 
+    // A prison around a rooted member (`ResolveMemberPrison`) stays the party's fight until it dies, also while the
+    // wait-for-attack window holds every swing at it.
+    if (TempSummon const* const summon = target->IsAlive() ? target->ToTempSummon() : nullptr)
+        if (Player* const summoner = ObjectAccessor::GetPlayer(*me, summon->GetSummonerGUID()))
+            if (summoner->GetGroup() == group && summoner->IsAlive()
+                && (summoner->HasAuraType(SPELL_AURA_MOD_ROOT) || summoner->HasAuraType(SPELL_AURA_MOD_ROOT_2)))
+                return true;
+
     return false;
 }
 
@@ -3508,6 +3518,58 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
             }
     }
 
+    // A hostile summon whose summoner is a rooted party member is a prison around that member (Glacial Tomb 246591 in
+    // Den of Nalorakk): it holds the member until it dies. It attacks nobody and leaves the party's combat when the
+    // fight ends, so no step above picks it out of combat; the party breaks it.
+    if (!pick.Target)
+        pick = ResolveMemberPrison();
+
+    return pick;
+}
+
+BotAI::AssistPick BotAI::ResolveMemberPrison()
+{
+    AssistPick pick;
+    Group* const group = me->GetGroup();
+    if (!group)
+        return pick;
+
+    float bestDistance = 0.0f;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsAlive() || !member->IsInWorld() || member->GetMap() != me->GetMap()
+            || !(member->HasAuraType(SPELL_AURA_MOD_ROOT) || member->HasAuraType(SPELL_AURA_MOD_ROOT_2)))
+            continue;
+
+        struct PrisonCheck
+        {
+            Player* Member;
+            bool operator()(Unit* unit) const
+            {
+                Creature* const creature = unit ? unit->ToCreature() : nullptr;
+                TempSummon const* const summon = creature && creature->IsAlive() ? creature->ToTempSummon() : nullptr;
+                return summon && summon->GetSummonerGUID() == Member->GetGUID() && !creature->IsControlledByPlayer();
+            }
+        } check{ member };
+        std::vector<Unit*> found;
+        Trinity::UnitListSearcher searcher(member->GetPhaseShift(), found, check);
+        Cell::VisitAllObjects(member->GetPositionX(), member->GetPositionY(), member->GetMap(), searcher, BOT_MEMBER_PRISON_SEARCH_YARDS);
+
+        for (Unit* prison : found)
+        {
+            if (!IsAssistTargetInReach(prison) || CarriesNoDamageMark(prison))
+                continue;
+            float const distance = me->GetDistance(prison);
+            if (!pick.Target || distance < bestDistance)
+            {
+                pick.Target = prison;
+                pick.Aided = member;
+                pick.Reason = Trinity::StringFormat("it holds party member '{}' (a hostile summon of the rooted member)", member->GetName());
+                bestDistance = distance;
+            }
+        }
+    }
     return pick;
 }
 

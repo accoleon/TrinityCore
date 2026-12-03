@@ -523,6 +523,10 @@ private:
     /// on another member, the slipping mob with the smallest margin, \a current if
     /// held, a marked enemy, the nearest attacker. Empty when the view has nothing.
     AssistPick ResolveTankThreatPick(Player* anchor, Unit* current);
+    /// The nearest prison holding a party member: a living hostile summon, in the assist's reach, whose summoner is a
+    /// rooted member of the party (`BOT_MEMBER_PRISON_SEARCH_YARDS` around the member). The last step of
+    /// `ResolvePartyAssistTarget`, so it picks the prison out of combat too.
+    AssistPick ResolveMemberPrison();
     /// The threat read the tank's pick line carries: "tank threat X of top Y ('Z', P%)".
     std::string TankThreatRead(TankThreatEntry const& entry) const;
 
