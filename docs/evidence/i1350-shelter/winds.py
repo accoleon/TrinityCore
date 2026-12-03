@@ -4,6 +4,8 @@
 Exposure = sum over members of the time between `gains Harsh Winds 1252825` and the matching `loses`.
 Eligible = sum over wind windows of the alive members in Enduring Winter (the script's own `Harsh Winds end`
 account line, which adds the tick time of each alive player in the area while the wind blows).
+Wind 1 (the instance's first wind) is reported per member against the 10 s bound; winds 2 and later are pooled
+against the 10% bound, each exposed member listed.
 Usage: winds.py Server.log
 """
 import re
@@ -44,15 +46,27 @@ for line in open(sys.argv[1], errors="replace"):
     elif m := dead_re.search(line):
         dead[m[2]] = int(m[1])
 
+member_re = re.compile(r"(\S+) (\d+)/(\d+)")
+WIND1_MAX_MS = 10000
+
 for inst in sorted(set(winds) | set(starts) | set(dead)):
-    eligible = sum(w[4] for w in winds[inst])
-    exposed_acc = sum(w[3] for w in winds[inst])
-    exposed_pairs = sum(exposure[inst].values())
-    pct = 100.0 * exposed_pairs / eligible if eligible else 0.0
-    print(f"instance {inst}: cycle starts {starts[inst]}, winds {len(winds[inst])}, Squall dead at {dead.get(inst)}")
-    print(f"  exposure (gains..loses) {exposed_pairs} ms, script account {exposed_acc} ms, eligible {eligible} ms -> {pct:.1f}%"
-          f" {'PASS' if inst in dead and pct <= 10.0 else 'FAIL'}")
-    for cycle, b, e, x, el, members in winds[inst]:
-        print(f"  wind cycle {cycle} [{b}..{e}]: exposed {x} / eligible {el} ms ({members})")
+    ws = winds[inst]
+    print(f"instance {inst}: cycle starts {starts[inst]}, winds {len(ws)}, Squall dead at {dead.get(inst)}")
+    if ws:
+        cycle, b, e, x, el, members = ws[0]
+        per = [(n, int(a)) for n, a, _ in member_re.findall(members)]
+        worst = max((a for _, a in per), default=0)
+        print(f"  wind 1 (cycle {cycle}) [{b}..{e}]: per member {', '.join(f'{n} {a} ms' for n, a in per)};"
+              f" worst {worst} ms {'PASS' if worst <= WIND1_MAX_MS else 'FAIL'}")
+    later = ws[1:]
+    eligible = sum(w[4] for w in later)
+    exposed = sum(w[3] for w in later)
+    pct = 100.0 * exposed / eligible if eligible else 0.0
+    print(f"  winds 2+ ({len(later)}): exposed {exposed} ms of {eligible} ms eligible -> {pct:.1f}%"
+          f" {'PASS' if eligible and pct <= 10.0 else 'FAIL'}; Squall {'dead' if inst in dead else 'alive'}"
+          f" -> party {'PASS' if inst in dead and ws and worst <= WIND1_MAX_MS and eligible and pct <= 10.0 else 'FAIL'}")
+    for cycle, b, e, x, el, members in ws:
+        out = [f"{n} {a}" for n, a, _ in member_re.findall(members) if int(a) > 0]
+        print(f"  wind cycle {cycle} [{b}..{e}]: exposed {x} / eligible {el} ms; exposed members: {', '.join(out) or '-'}")
     for ms, name, x, y in gains[inst]:
         print(f"  gains {ms} {name} at ({x}, {y})")

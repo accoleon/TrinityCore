@@ -1,4 +1,4 @@
 # Three finder parties: each Squall dies (one line per instance) and the shelter rows are written.
 log Server.log "Harsh Winds ended for good \(The Winter Squall died, instance" >= 3
 log Server.log "Harsh Winds begin \(instance" >= 3
-log Server.log "Den of Nalorakk: instance \d+ created" >= 3
+log Server.log "Den of Nalorakk: instance [0-9]+ created - " >= 3
