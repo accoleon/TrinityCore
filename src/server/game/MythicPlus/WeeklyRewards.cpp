@@ -17,6 +17,7 @@
 
 #include "WeeklyRewards.h"
 #include "CharacterDatabase.h"
+#include "Containers.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "GameObject.h"
@@ -618,7 +619,7 @@ uint32 WeeklyRewardMgr::GetActivityTierId(int32 difficultyId) const
 
     for (MythicPlusSeasonRewardLevelsEntry const* rewardLevel : sMythicPlusSeasonRewardLevelsStore)
     {
-        if (rewardLevel->MythicPlusSeasonID != int32(season->ID))
+        if (rewardLevel->MythicPlusSeasonID != season->ID)
             continue;
 
         if (WeeklyRewardChestActivityTierEntry const* tier = sWeeklyRewardChestActivityTierStore.LookupEntry(rewardLevel->ActivityTierID))
@@ -645,7 +646,7 @@ int32 WeeklyRewardMgr::GetRewardItemLevel(uint32 activityTierId, int32 level) co
     MythicPlusSeasonRewardLevelsEntry const* lowest = nullptr;
     for (MythicPlusSeasonRewardLevelsEntry const* rewardLevel : sMythicPlusSeasonRewardLevelsStore)
     {
-        if (rewardLevel->MythicPlusSeasonID != int32(season->ID) || rewardLevel->ActivityTierID != int32(activityTierId))
+        if (rewardLevel->MythicPlusSeasonID != season->ID || rewardLevel->ActivityTierID != int32(activityTierId))
             continue;
 
         if (!lowest || rewardLevel->Level < lowest->Level)
