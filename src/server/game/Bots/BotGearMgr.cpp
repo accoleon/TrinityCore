@@ -2122,7 +2122,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             for (; i < cands.size() && cands[i].Band == band; ++i)
             {
                 Candidate const& cand = cands[i];
-                if (cand.Carried)
+                if (cand.Carried && !dropParams)
                 {
                     ++filled;
                     continue;
@@ -2141,6 +2141,25 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
 
                 candidate->SetFixedLevel(bot);
                 uint32 const itemLevel = candidate->GetItemLevel(bot);
+
+                // A drop context's carried copy fills the slot only at the drop's level or above: the same
+                // entry from a lower track (a Mythic 0 piece under a keystone's) is not the drop.
+                if (cand.Carried)
+                {
+                    uint32 carriedLevel = 0;
+                    bot->ForEachItem(ItemSearchLocation::Default, [&](Item* held)
+                    {
+                        if (held->GetEntry() == proto->GetId())
+                            carriedLevel = std::max(carriedLevel, held->GetItemLevel(bot));
+                        return ItemSearchCallbackResult::Continue;
+                    });
+                    if (carriedLevel >= itemLevel)
+                    {
+                        ++filled;
+                        continue;
+                    }
+                }
+
                 float const score = ScoreItem(candidate.get(), bot, specId);
 
                 // Only a fixed-level piece is conjured. One whose stored level follows the
