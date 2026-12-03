@@ -1,0 +1,34 @@
+# Temporary TRACE1389 lines (patched-out logging) from the boot that ran the unpatched provision path on Ptank/Phealer.
+# InventoryResult: 0 OK, 13 2HANDED_EQUIPPED, 21 CANT_SWAP, 51 INV_FULL, 68 ITEM_UNIQUE_EQUIPPABLE
+TRACE1389 skipped bot=Qhealer pick=159667 slot=16 ilvl=292 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=15 canStoreNew=0 | cand=16 find=16 canEquip=13 worn=0 wornIlvl=0 wornLimitCat=0 | carriedSameEntry=0
+TRACE1389 skipped bot=Qhealer pick=251188 slot=17 ilvl=292 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=15 canStoreNew=0 | cand=15 find=15 canEquip=0 worn=251156 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=0
+TRACE1389 skipped bot=Qtank pick=251196 slot=16 ilvl=305 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=15 canStoreNew=0 | cand=16 find=16 canEquip=0 worn=251088 wornIlvl=305 wornLimitCat=0 | carriedSameEntry=0
+TRACE1389 skipped bot=Qhealer pick=159667 slot=16 ilvl=305 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=15 canStoreNew=0 | cand=16 find=16 canEquip=13 worn=0 wornIlvl=0 wornLimitCat=0 | carriedSameEntry=0
+TRACE1389 skipped bot=Qhealer pick=251188 slot=17 ilvl=305 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=15 canStoreNew=0 | cand=15 find=15 canEquip=0 worn=251156 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=0
+TRACE1389 skipped bot=Phealer pick=159667 slot=16 ilvl=292 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=15 canStoreNew=0 | cand=16 find=16 canEquip=13 worn=0 wornIlvl=0 wornLimitCat=0 | carriedSameEntry=0
+TRACE1389 skipped bot=Phealer pick=251188 slot=17 ilvl=292 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=8 canStoreNew=0 | cand=15 find=15 canEquip=0 worn=251156 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=0
+TRACE1389 skipped bot=Ptank pick=251217 slot=11 ilvl=305 maxcount=0 uniqueEq=1 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=7 canStoreNew=0 | cand=10 find=10 canEquip=68 worn=251148 wornIlvl=292 wornLimitCat=0 | cand=11 find=11 canEquip=0 worn=251217 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=1
+TRACE1389 skipped bot=Ptank pick=250238 slot=13 ilvl=305 maxcount=0 uniqueEq=1 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=7 canStoreNew=0 | cand=12 find=12 canEquip=68 worn=273795 wornIlvl=292 wornLimitCat=0 | cand=13 find=13 canEquip=0 worn=250238 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=1
+TRACE1389 no_bag_room bot=Ptank pick=251203 slot=8 ilvl=305 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=0 canStoreNew=51 | cand=8 find=8 canEquip=0 worn=251203 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=1
+TRACE1389 no_bag_room bot=Ptank pick=271457 slot=9 ilvl=305 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=0 canStoreNew=51 | cand=9 find=9 canEquip=0 worn=251081 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=0
+TRACE1389 no_bag_room bot=Ptank pick=251148 slot=10 ilvl=305 maxcount=0 uniqueEq=1 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=0 canStoreNew=51 | cand=10 find=10 canEquip=0 worn=251148 wornIlvl=292 wornLimitCat=0 | cand=11 find=11 canEquip=68 worn=251217 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=1
+TRACE1389 no_bag_room bot=Ptank pick=273795 slot=12 ilvl=305 maxcount=0 uniqueEq=1 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=0 canStoreNew=51 | cand=12 find=12 canEquip=0 worn=273795 wornIlvl=292 wornLimitCat=0 | cand=13 find=13 canEquip=68 worn=250238 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=1
+TRACE1389 no_bag_room bot=Ptank pick=251161 slot=14 ilvl=305 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=0 canStoreNew=51 | cand=14 find=14 canEquip=0 worn=251161 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=1
+TRACE1389 skipped bot=Ptank pick=251088 slot=15 ilvl=305 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=0 canStoreNew=51 | cand=15 find=15 canEquip=21 worn=251088 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=1
+TRACE1389 no_bag_room bot=Ptank pick=251196 slot=16 ilvl=305 maxcount=0 uniqueEq=0 protoLimitCat=0 bonusLimitCat=0 takeMore=0 freeBag=0 canStoreNew=51 | cand=16 find=16 canEquip=0 worn=251196 wornIlvl=292 wornLimitCat=0 | carriedSameEntry=1
+
+# role_piece/role_set rows of that unpatched mplus 6 pass on Ptank (guid 91)
+1810|role_piece|{"role":"Tank","item":251217,"slot":11,"outcome":"skipped","usable":false,"upgrade":false,"best_slot":255,"score":205.08840942382812,"worn_score":0,"reason":"no free/eligible equipment slot"}
+1811|role_piece|{"role":"Tank","item":250238,"slot":13,"outcome":"skipped","usable":false,"upgrade":false,"best_slot":255,"score":203.85723876953125,"worn_score":0,"reason":"no free/eligible equipment slot"}
+1819|role_piece|{"role":"Tank","item":251203,"slot":8,"outcome":"no_bag_room","usable":false,"upgrade":false,"best_slot":255,"score":0,"worn_score":0,"reason":""}
+1820|role_piece|{"role":"Tank","item":271457,"slot":9,"outcome":"no_bag_room","usable":false,"upgrade":false,"best_slot":255,"score":0,"worn_score":0,"reason":""}
+1821|role_piece|{"role":"Tank","item":251148,"slot":10,"outcome":"no_bag_room","usable":false,"upgrade":false,"best_slot":255,"score":0,"worn_score":0,"reason":""}
+1822|role_piece|{"role":"Tank","item":273795,"slot":12,"outcome":"no_bag_room","usable":false,"upgrade":false,"best_slot":255,"score":0,"worn_score":0,"reason":""}
+1823|role_piece|{"role":"Tank","item":251161,"slot":14,"outcome":"no_bag_room","usable":false,"upgrade":false,"best_slot":255,"score":0,"worn_score":0,"reason":""}
+1824|role_piece|{"role":"Tank","item":251088,"slot":15,"outcome":"skipped","usable":false,"upgrade":false,"best_slot":255,"score":936.6910400390625,"worn_score":0,"reason":"no free/eligible equipment slot"}
+1825|role_piece|{"role":"Tank","item":251196,"slot":16,"outcome":"no_bag_room","usable":false,"upgrade":false,"best_slot":255,"score":0,"worn_score":0,"reason":""}
+1826|role_set|{"role":"Tank","spec":73,"shield_tank":true,"result":"provisioned","picks":14,"scanned":131939,"scored":169,"carried":16,"scaled_up":0,"level_scaling":0,"worn_better":3,"conjured":7,"equipped":7,"dropped":0,"below_band":0}
+
+# bonus list -> ItemBonusListGroupEntry (dev-tools/wowdb2/bin/wowdb2 find ItemBonusListGroupEntry --where ItemBonusListID=N)
+4430 ID=4430 ItemBonusListGroupID=616 ItemBonusListID=12833 SequenceValue=1 Flags=2
+4438 ID=4438 ItemBonusListGroupID=617 ItemBonusListID=12841 SequenceValue=1 Flags=2

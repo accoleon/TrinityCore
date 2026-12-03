@@ -1,0 +1,7 @@
+# Stank (Protection Warrior, guid 96) and Shealer (priest healer, guid 97) after provision mythic then mplus 6.
+# 12841 is the bonus list whose ItemBonusListGroupEntry row is group 617, SequenceValue 1 (rank 1); 12833 is group 616 rank 1.
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=96 AND ci.bag=0 AND ci.slot<19" == 16
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=97 AND ci.bag=0 AND ci.slot<19" == 15
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid IN (96,97) AND ci.bag=0 AND ci.slot<19 AND CONCAT(' ',ii.bonusListIDs) NOT LIKE '% 12841 %'" == 0
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid IN (96,97) AND CONCAT(' ',ii.bonusListIDs) LIKE '% 12833 %'" == 0
+db "SELECT COUNT(*) FROM character_inventory ci WHERE ci.guid IN (96,97) AND NOT (ci.bag=0 AND ci.slot<19)" == 2
