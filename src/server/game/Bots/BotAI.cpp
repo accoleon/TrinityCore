@@ -1141,7 +1141,8 @@ namespace
     /// plus a random 0 .. BOT_STOP_WANT_SPREAD_YD along the anchor's trail, no nearer than `Bot.Follow.Distance` +
     /// BOT_STOP_NEAR_YD, and fails when the anchor stands more than `Bot.Follow.Distance` + BOT_STOP_FAR_YD from it (a
     /// spot the follower already stands on: + BOT_STOP_HERE_FAR_YD). The relaxed pass (no candidate passed) reaches
-    /// BOT_STOP_RELAXED_FAR_YD, inside the walk hold's release radius.
+    /// BOT_STOP_RELAXED_FAR_YD, and the keep tier BOT_STOP_KEEP_FAR_YD: a follower standing on such a stop can be farther
+    /// from the anchor than the walk hold's tighter release radius (`BotAI::StandsOnFollowStop`).
     constexpr float BOT_STOP_NEAR_YD = 1.0f;
     constexpr float BOT_STOP_WANT_YD = 2.5f;
     constexpr float BOT_STOP_WANT_SPREAD_YD = 1.5f;
@@ -1344,6 +1345,14 @@ char const* BotAI::StopFails(Player* anchor, float x, float y, float z, float hi
     if (!sBotDungeonMgr->MemberMoveAllowed(me, x, y, z, "follow", 0.0f, false))
         return "aggro";
     return nullptr;
+}
+
+bool BotAI::StandsOnFollowStop(ObjectGuid anchor, uint32 now) const
+{
+    if (!_following || _followTarget != anchor || !_stop.Has || !_stop.Arrived || !_stop.LastMs
+        || getMSTimeDiff(_stop.LastMs, now) > BOT_STOP_RESUME_MS || !me->movespline->Finalized())
+        return false;
+    return std::hypot(me->GetPositionX() - _stop.X, me->GetPositionY() - _stop.Y) <= BOT_STOP_ARRIVED_YD;
 }
 
 void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
