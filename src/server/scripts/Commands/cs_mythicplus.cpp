@@ -19,6 +19,10 @@
 #include "BotRbac.h"
 #include "Chat.h"
 #include "ChatCommand.h"
+#include "ChallengeModeRun.h"
+#include "Creature.h"
+#include "InstanceScenario.h"
+#include "Map.h"
 #include "DB2Stores.h"
 #include "Item.h"
 #include "ItemDefines.h"
@@ -56,6 +60,9 @@ public:
         {
             { "key",  HandleMythicPlusKeyCommand,  rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "info", HandleMythicPlusInfoCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "status", HandleMythicPlusStatusCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "timer", HandleMythicPlusTimerCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "forces", HandleMythicPlusForcesCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
         };
         static ChatCommandTable commandTable =
         {
@@ -119,13 +126,7 @@ public:
         }
 
         KeystoneAffixes affixes = sMythicPlusMgr->GetKeystoneAffixes(level);
-        keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_MAP_CHALLENGE_MODE_ID, mapChallengeModeId);
-        keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_LEVEL, level);
-        keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_1, affixes[0]);
-        keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_2, affixes[1]);
-        keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_3, affixes[2]);
-        keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_4, affixes[3]);
-        keystone->SetState(ITEM_CHANGED, player);
+        MythicPlusMgr::SetKeystone(keystone, player, int32(mapChallengeModeId), level);
 
         if (created)
             player->SendNewItem(keystone, 1, true, false);
@@ -133,6 +134,129 @@ public:
         handler->SendSysMessage(Trinity::StringFormat("Mythic Keystone {} for {}: {} ({}) +{}, affixes {}{}", keystone->GetGUID().ToString(), player->GetName(),
             challengeMode->Name[handler->GetSessionDbcLocale()], mapChallengeModeId, level, DescribeAffixes(affixes),
             sMythicPlusMgr->IsSeasonMap(int32(mapChallengeModeId)) ? "" : " (not in the season pool)"));
+        return true;
+    }
+
+    static Player* ResolvePlayer(ChatHandler* handler, Optional<PlayerIdentifier>& target)
+    {
+        if (!target)
+            target = PlayerIdentifier::FromTargetOrSelf(handler);
+
+        Player* player = target ? target->GetConnectedPlayer() : nullptr;
+        if (!player)
+        {
+            handler->SendSysMessage("No online player given or selected.");
+            handler->SetSentErrorMessage(true);
+        }
+        return player;
+    }
+
+    static ChallengeModeRun* ResolveRun(ChatHandler* handler, Player* player)
+    {
+        InstanceMap* map = player->GetMap()->ToInstanceMap();
+        ChallengeModeRun* run = map ? map->GetChallengeModeRun() : nullptr;
+        if (!run)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("{} is not in a keystone run.", player->GetName()));
+            handler->SetSentErrorMessage(true);
+        }
+        return run;
+    }
+
+    static std::string DescribeForces(InstanceMap* map)
+    {
+        InstanceScenario* scenario = map->GetInstanceScenario();
+        uint64 progress = 0, required = 0;
+        if (!scenario || !scenario->GetProgressBar(progress, required))
+            return "no enemy forces";
+        return Trinity::StringFormat("enemy forces {}/{}", progress, required);
+    }
+
+    // .mythicplus status [player]: the keystone run of the player's instance
+    static bool HandleMythicPlusStatusCommand(ChatHandler* handler, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        ChallengeModeRun* run = ResolveRun(handler, player);
+        if (!run)
+            return false;
+
+        InstanceMap* map = player->GetMap()->ToInstanceMap();
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ instance {} map {} difficulty {}: {}, {}", map->GetInstanceId(), map->GetId(),
+            uint32(map->GetDifficultyID()), run->GetDebugInfo(), DescribeForces(map)));
+        return true;
+    }
+
+    // .mythicplus timer <seconds> [player]: sets the elapsed time of the running keystone timer
+    static bool HandleMythicPlusTimerCommand(ChatHandler* handler, uint32 seconds, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        ChallengeModeRun* run = ResolveRun(handler, player);
+        if (!run)
+            return false;
+
+        if (run->GetState() != ChallengeModeRunState::Running)
+        {
+            handler->SendSysMessage("The keystone timer is not running.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        run->SetElapsedMs(seconds * IN_MILLISECONDS);
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ timer set: {}", run->GetDebugInfo()));
+        return true;
+    }
+
+    // .mythicplus forces <percent> [player]: the player kills creatures the instance's Enemy Forces counts until it reaches percent of its amount
+    static bool HandleMythicPlusForcesCommand(ChatHandler* handler, uint32 percent, Optional<PlayerIdentifier> target)
+    {
+        Player* player = ResolvePlayer(handler, target);
+        if (!player)
+            return false;
+
+        ChallengeModeRun* run = ResolveRun(handler, player);
+        if (!run)
+            return false;
+
+        InstanceMap* map = player->GetMap()->ToInstanceMap();
+        InstanceScenario* scenario = map->GetInstanceScenario();
+        uint64 progress = 0, required = 0;
+        std::unordered_map<uint32, uint32> weights;
+        if (!scenario || !scenario->GetProgressBar(progress, required, &weights))
+        {
+            handler->SendSysMessage("The instance scenario has no enemy forces.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        uint64 wanted = required * std::min<uint32>(percent, 100) / 100;
+        map->LoadAllGrids();
+
+        std::vector<Creature*> candidates;
+        for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+            if (creature->IsAlive() && weights.contains(creature->GetEntry()) && !creature->IsDungeonBoss())
+                candidates.push_back(creature);
+
+        uint32 killed = 0;
+        for (Creature* creature : candidates)
+        {
+            if (progress >= wanted)
+                break;
+
+            if (!creature->IsAlive())
+                continue;
+
+            Unit::Kill(player, creature);
+            ++killed;
+            scenario->GetProgressBar(progress, required);
+        }
+
+        handler->SendSysMessage(Trinity::StringFormat("Mythic+ forces: {} killed {} creatures, {}", player->GetName(), killed, DescribeForces(map)));
         return true;
     }
 

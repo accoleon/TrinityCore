@@ -19,6 +19,7 @@
 #define InstanceScenario_h__
 
 #include "Scenario.h"
+#include <unordered_map>
 
 class InstanceMap;
 
@@ -29,9 +30,18 @@ class TC_GAME_API InstanceScenario : public Scenario
 
         void LoadInstanceData();
 
+        void CompleteScenario() override;
+
+        // the current step's progress bar (a ProgressBar criteria tree, the Enemy Forces of a challenge scenario):
+        // the weighted kills so far, the amount it needs and the weight of each creature id it counts
+        bool GetProgressBar(uint64& progress, uint64& required, std::unordered_map<uint32, uint32>* creatureWeights = nullptr);
+
     protected:
         std::string GetOwnerInfo() const override;
         void SendPacket(WorldPacket const* data) const override;
+
+    private:
+        InstanceMap* _instanceMap;
 };
 
 #endif // InstanceScenario_h__

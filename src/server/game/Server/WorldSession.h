@@ -542,6 +542,8 @@ namespace WorldPackets
         class RequestMythicPlusAffixes;
         class MythicPlusRequestMapStats;
         class ChallengeModeRequestLeaders;
+        class StartChallengeMode;
+        class ResetChallengeMode;
     }
 
     namespace Misc
@@ -2036,6 +2038,8 @@ class TC_GAME_API WorldSession
         void HandleMythicPlusRequestMapStats(WorldPackets::MythicPlus::MythicPlusRequestMapStats& mythicPlusRequestMapStats);
         void SendMythicPlusAllMapStats();
         void HandleChallengeModeRequestLeaders(WorldPackets::MythicPlus::ChallengeModeRequestLeaders& challengeModeRequestLeaders);
+        void HandleStartChallengeMode(WorldPackets::MythicPlus::StartChallengeMode& startChallengeMode);
+        void HandleResetChallengeMode(WorldPackets::MythicPlus::ResetChallengeMode& resetChallengeMode);
 
         void HandleSocialContractRequest(WorldPackets::Social::SocialContractRequest& socialContractRequest);
 

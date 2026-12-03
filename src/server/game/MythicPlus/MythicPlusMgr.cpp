@@ -19,6 +19,8 @@
 #include "Common.h"
 #include "Config.h"
 #include "DB2Stores.h"
+#include "Item.h"
+#include "ItemDefines.h"
 #include "Log.h"
 #include "StringConvert.h"
 #include "Util.h"
@@ -187,4 +189,16 @@ KeystoneAffixes MythicPlusMgr::GetKeystoneAffixes(uint32 keystoneLevel) const
         if (weekly[i] && keystoneLevel >= _affixLevels[i])
             affixes[count++] = weekly[i];
     return affixes;
+}
+
+void MythicPlusMgr::SetKeystone(Item* keystone, Player* owner, int32 mapChallengeModeId, uint32 level)
+{
+    KeystoneAffixes affixes = sMythicPlusMgr->GetKeystoneAffixes(level);
+    keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_MAP_CHALLENGE_MODE_ID, mapChallengeModeId);
+    keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_LEVEL, level);
+    keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_1, affixes[0]);
+    keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_2, affixes[1]);
+    keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_3, affixes[2]);
+    keystone->SetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_4, affixes[3]);
+    keystone->SetState(ITEM_CHANGED, owner);
 }

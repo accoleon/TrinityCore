@@ -92,4 +92,80 @@ WorldPacket const* ChallengeModeRequestLeadersResult::Write()
 
     return &_worldPacket;
 }
+
+void StartChallengeMode::Read()
+{
+    _worldPacket >> Bag;
+    _worldPacket >> Slot;
+    _worldPacket >> GameObjectGUID;
+}
+
+WorldPacket const* ChallengeModeStart::Write()
+{
+    _worldPacket << int32(MapID);
+    _worldPacket << int32(ChallengeID);
+    _worldPacket << int32(ChallengeLevel);
+    for (int32 affix : Affixes)
+        _worldPacket << int32(affix);
+
+    _worldPacket << int32(DeathCount);
+    _worldPacket << uint32(0);                                      // EncounterStartPlayerInfo
+    _worldPacket << Bits<1>(WasActiveKeystoneCharged);
+    _worldPacket.FlushBits();
+
+    return &_worldPacket;
+}
+
+WorldPacket const* ChallengeModeUpdateDeathCount::Write()
+{
+    _worldPacket << int32(NewDeathCount);
+
+    return &_worldPacket;
+}
+
+WorldPacket const* ChallengeModeReset::Write()
+{
+    _worldPacket << int32(MapID);
+
+    return &_worldPacket;
+}
+
+WorldPacket const* ChallengeModeComplete::Write()
+{
+    _worldPacket << Run;
+    _worldPacket << float(NewDungeonScore);
+    _worldPacket << Size<uint32>(Members);
+    _worldPacket << Bits<1>(IsPracticeRun);
+    _worldPacket << Bits<1>(IsAffixRecord);
+    _worldPacket << Bits<1>(IsMapRecord);
+    _worldPacket.FlushBits();
+
+    for (ChallengeModeCompletionMember const& member : Members)
+    {
+        _worldPacket << member.GUID;
+        _worldPacket << SizedString::BitsSize<6>(member.Name);
+        _worldPacket << Bits<1>(member.IsEligibleForScore);
+        _worldPacket.FlushBits();
+        _worldPacket << SizedString::Data(member.Name);
+    }
+
+    return &_worldPacket;
+}
+
+WorldPacket const* StartElapsedTimer::Write()
+{
+    _worldPacket << int32(TimerID);
+    _worldPacket << int32(CurrentDuration);
+
+    return &_worldPacket;
+}
+
+WorldPacket const* StopElapsedTimer::Write()
+{
+    _worldPacket << int32(TimerID);
+    _worldPacket << Bits<1>(KeepTimer);
+    _worldPacket.FlushBits();
+
+    return &_worldPacket;
+}
 }

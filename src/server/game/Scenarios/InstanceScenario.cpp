@@ -16,6 +16,8 @@
  */
 
 #include "InstanceScenario.h"
+#include "ChallengeModeRun.h"
+#include "CriteriaHandler.h"
 #include "DB2Stores.h"
 #include "GameTime.h"
 #include "InstanceScript.h"
@@ -26,7 +28,7 @@
 #include "ScenarioMgr.h"
 #include "StringFormat.h"
 
-InstanceScenario::InstanceScenario(InstanceMap* map, ScenarioData const* scenarioData) : Scenario(map, scenarioData)
+InstanceScenario::InstanceScenario(InstanceMap* map, ScenarioData const* scenarioData) : Scenario(map, scenarioData), _instanceMap(map)
 {
 }
 
@@ -102,4 +104,49 @@ std::string InstanceScenario::GetOwnerInfo() const
 void InstanceScenario::SendPacket(WorldPacket const* data) const
 {
     _map->SendToPlayers(data);
+}
+
+void InstanceScenario::CompleteScenario()
+{
+    Scenario::CompleteScenario();
+
+    if (ChallengeModeRun* run = _instanceMap->GetChallengeModeRun())
+        run->OnScenarioCompleted();
+}
+
+bool InstanceScenario::GetProgressBar(uint64& progress, uint64& required, std::unordered_map<uint32, uint32>* creatureWeights)
+{
+    ScenarioStepEntry const* step = GetStep();
+    if (!step)
+        return false;
+
+    CriteriaTree const* stepTree = sCriteriaMgr->GetCriteriaTree(step->Criteriatreeid);
+    if (!stepTree)
+        return false;
+
+    CriteriaTree const* progressBar = nullptr;
+    CriteriaMgr::WalkCriteriaTree(stepTree, [&progressBar](CriteriaTree const* tree)
+    {
+        if (!progressBar && CriteriaTreeOperator(tree->Entry->Operator) == CriteriaTreeOperator::ProgressBar)
+            progressBar = tree;
+    });
+
+    if (!progressBar)
+        return false;
+
+    progress = 0;
+    required = progressBar->Entry->Amount;
+    CriteriaMgr::WalkCriteriaTree(progressBar, [&](CriteriaTree const* tree)
+    {
+        if (!tree->Criteria)
+            return;
+
+        if (Optional<uint64> counter = GetCriteriaCounter(tree->Criteria, tree))
+            progress += *counter * tree->Entry->Amount;
+
+        if (creatureWeights && CriteriaType(tree->Criteria->Entry->Type) == CriteriaType::KillCreature)
+            (*creatureWeights)[tree->Criteria->Entry->Asset.CreatureID] = tree->Entry->Amount;
+    });
+
+    return true;
 }
