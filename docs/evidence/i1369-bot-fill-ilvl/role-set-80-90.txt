@@ -1,0 +1,38 @@
+# Fresh bots (.bots create, .bots mode staged, .bots goal none, .tele name <bot> SilvermoonCityMidnight), levelled with .character level from 1, then
+# .bots gear <bot> provision <role> (ProvisionOnCommand with no context = ProvisionSpecSet with no drop params, the body ProvisionRoleSet runs), then the Heroic and Mythic contexts. Console output verbatim.
+## Ilvtia level 80 role tank
+You changed level of Ilvtia to 80.
+Ilvtia cannot change its gear now: channeling.
+Ilvtia cannot change its gear now: channeling.
+Ilvtia cannot change its gear now: channeling.
+## Ilvhia level 80 role healer
+You changed level of Ilvhia to 80.
+Ilvhia provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 111.1, lowest trinket2 73 (Kaheti Shadeweaver's Emblem), bot level 80
+Ilvhia cannot change its gear now: channeling.
+Ilvhia cannot change its gear now: channeling.
+## Ilvdia level 80 role dps
+You changed level of Ilvdia to 80.
+Ilvdia provisioned 14 item(s); equipped: 15 slot(s), avg ilvl 106.3, lowest mainhand 1 (Weathered Crossbow), bot level 80
+Ilvdia cannot change its gear now: channeling.
+Ilvdia cannot change its gear now: channeling.
+## Ilvtja level 90 role tank
+You changed level of Ilvtja to 90.
+Ilvtja provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 248.6, lowest trinket2 80 (Ranger Recruit's Medallion), bot level 90
+Ilvtja provisioned 5 item(s); equipped: 15 slot(s), avg ilvl 274.7, lowest neck 266 (Strand of Warding Fangs), bot level 90
+Ilvtja provisioned 5 item(s); equipped: 15 slot(s), avg ilvl 279.9, lowest finger1 266 (Occlusion of Void), bot level 90
+## Ilvhja level 90 role healer
+You changed level of Ilvhja to 90.
+Ilvhja provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 248.1, lowest trinket2 73 (Kaheti Shadeweaver's Emblem), bot level 90
+Ilvhja provisioned 7 item(s); equipped: 16 slot(s), avg ilvl 274.7, lowest neck 266 (Pendant of Aching Grief), bot level 90
+Ilvhja provisioned 1 item(s); equipped: 16 slot(s), avg ilvl 275.5, lowest neck 266 (Pendant of Aching Grief), bot level 90
+## Ilvdja level 90 role dps
+You changed level of Ilvdja to 90.
+Ilvdja provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 248.6, lowest trinket2 80 (Ranger Recruit's Medallion), bot level 90
+Ilvdja provisioned 6 item(s); equipped: 15 slot(s), avg ilvl 274.7, lowest neck 266 (Pendant of Aching Grief), bot level 90
+Ilvdja provisioned 1 item(s); equipped: 15 slot(s), avg ilvl 275.5, lowest neck 266 (Pendant of Aching Grief), bot level 90
+## Ilvtia level 80 role tank, retried 10 s later
+Ilvtia provisioned 7 item(s); equipped: 12 slot(s), avg ilvl 59.9, lowest chest 1 (Trainee's Vest), bot level 80
+## Ilvtia level 80 role tank, second retry
+Ilvtia provisioned 0 item(s); equipped: 12 slot(s), avg ilvl 59.9, lowest chest 1 (Trainee's Vest), bot level 80
+## Ilvtia level 80 tank, heroic context
+Ilvtia provisioned 8 item(s); equipped: 15 slot(s), avg ilvl 97.6, lowest hands 39 (Bladesworn Wraith's Stranglers), bot level 80

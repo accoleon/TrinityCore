@@ -1,0 +1,11 @@
+# Andra's Den of Nalorakk Mythic lock after The Hoardmonger died (.die), read back
+## characters.character_instance_lock
+guid	mapId	lockId	instanceId	difficulty	completedEncountersMask	entranceWorldSafeLocId	expiryTime	expiry_utc
+4	2825	275	2	23	1	912192	1796371200	2026-12-04 08:00:00
+## .instance listbinds (client chat frame, from d1 run-test req=82)
+Map: 2825-Den of Nalorakk | Difficulty: 23-Mythic | InstanceID: 2 | Expired: No | Extended: No | Time remaining: 14 Hours 1 Minute 31 Seconds.
+## the client's GetSavedInstanceInfo(1) after RequestRaidInfo at 1796320579 (server time)
+{"d":23,"dn":"Mythic","ep":1,"l":true,"n":"Den of Nalorakk","ne":3,"r":50620}
+## the expiry is InstanceLockMgr::GetNextResetTime's daily case: ResetSchedule.Hour = 8 (slice and live worldserver.conf) in the container's UTC, so 2026-12-04 08:00 UTC, not 15:00 UTC
+1142:ResetSchedule.WeekDay = 2
+1150:ResetSchedule.Hour = 8
