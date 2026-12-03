@@ -1,0 +1,21 @@
+# A: binary 21284c9c34 (unfixed), staged at t=1796258343776
+== Satank (Party-0-000000000001)
+  lead.sight eyes_meet=false rows: 2
+    t=1796258347339 member=Samageb at (4428.04,-5503.50,98.15) tank (4435.30,-5501.80,99.33)
+    t=1796258367433 member=Saheal at (4429.92,-5500.24,98.92) tank (4440.67,-5503.58,100.23)
+  regroup gave_up rows: 0
+  sight holds: 0
+== Sbtank (Party-0-000000000002)
+  lead.sight eyes_meet=false rows: 1
+    t=1796258352317 member=Sbheal at (4430.76,-5502.70,98.16) tank (4435.21,-5502.13,99.22)
+  regroup gave_up rows: 0
+  sight holds: 0
+== Sctank (Party-0-000000000003)
+  lead.sight eyes_meet=false rows: 2
+    t=1796258358190 member=Scheal at (4430.17,-5502.71,98.21) tank (4435.23,-5502.07,99.23)
+    t=1796258432818 member=Scheal at (4430.54,-5502.05,98.22) tank (4434.91,-5502.51,98.99)
+  regroup gave_up rows: 0
+  hold t=1796258432818 straggler=Scheal hold=walk standing=True ended=gathered after 0.27 s; straggler stop rows in it: 2
+    stop t=1796258433028 (+0.21 s) phase=none from=None last_fail=None anchor_los=None at (4430.54,-5502.05,98.22)
+    stop t=1796258433088 (+0.27 s) phase=arrived from=keep last_fail=ray anchor_los=True at (4430.92,-5502.06,98.19)
+  sight holds: 1
