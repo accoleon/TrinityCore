@@ -1,0 +1,5 @@
+PASS  1  db  518 == 518  SELECT COUNT(*) FROM characters c JOIN character_inventory c
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM characters c JOIN character_inventory c
+PASS  3  db  7 == 7  SELECT COUNT(*) FROM characters c JOIN character_inventory c
+PASS  4  db  35 == 35  SELECT COUNT(*) FROM characters WHERE name LIKE 'Q%' AND lev
+check: 4 passed, 0 failed

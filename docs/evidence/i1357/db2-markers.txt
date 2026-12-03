@@ -1,0 +1,103 @@
+$ wowdb2 item 270563
+id                       270563
+Display                  Venomous Gladiator's Cloak
+OverallQualityID         4
+ItemLevel                298
+RequiredLevel            90
+Stackable                1
+BuyPrice                 2180064
+SellPrice                436012
+StartQuestID             0
+BagFamily                0
+Material                 7
+SheatheType              0
+Bonding                  1
+InventoryType            16
+ContentTuningID          0
+ExpansionID              11
+Item.ClassID             4
+Item.SubclassID          1
+Item.InventoryType       16
+Item.ItemGroupSoundsID   7
+Item.ContentTuningID     0
+Item.CraftingQualityID   0
+display_variants         []
+effects                  []
+
+$ wowdb2 find ItemXBonusTree --where ItemID=270563
+327938 ItemBonusTreeID=5927
+327939 ItemBonusTreeID=5929
+327940 ItemBonusTreeID=5938
+327941 ItemBonusTreeID=5840
+327942 ItemBonusTreeID=5928
+
+$ wowdb2 find ItemBonusTreeNode --where ParentItemBonusTreeID=5927
+28891 ItemContext=14 ChildItemBonusListGroupID=616 IblGroupPointsModSetID=2962
+28892 ItemContext=57 ChildItemBonusListGroupID=616 IblGroupPointsModSetID=2969
+
+$ wowdb2 find ItemBonusTreeNode --where ParentItemBonusTreeID=5929
+28894 ChildItemBonusListID=13658
+
+$ wowdb2 find ItemBonus --where ParentItemBonusListID=13658
+30636 Value1=344 Value2=-1 ParentItemBonusListID=13658 Type=43
+
+$ wowdb2 find ItemXBonusTree --where ItemID=270445
+327593 ItemBonusTreeID=5914
+327594 ItemBonusTreeID=5926
+327595 ItemBonusTreeID=5840
+
+$ wowdb2 find ItemBonusTreeNode --where ParentItemBonusTreeID=5926
+28890 ChildItemBonusListID=13657
+
+$ wowdb2 find ItemBonus --where ParentItemBonusListID=13657
+30635 Value1=331 ParentItemBonusListID=13657 Type=43
+
+$ wowdb2 find ItemBonus --where ParentItemBonusListID=12833
+27736 Value1=616 Value2=973 ParentItemBonusListID=12833 Type=34
+27738 Value1=4 ParentItemBonusListID=12833 Type=3 OrderIndex=1
+27739 Value2=-1 ParentItemBonusListID=12833 Type=7 OrderIndex=2
+30814 Value1=310 ParentItemBonusListID=12833 Type=49 OrderIndex=3
+
+$ wowdb2 get ItemScalingConfig --id 310
+ID                           310
+ItemOffsetCurveID            47
+ItemLevel                    292
+RequiredLevel                90
+ItemSquishEraID              2
+Flags                        0
+
+$ wowdb2 find ItemBonusListGroupEntry --where ItemBonusListGroupID=616
+4430 ID=4430 ItemBonusListGroupID=616 ItemBonusListID=12833 SequenceValue=1 Flags=2
+4431 ID=4431 ItemBonusListGroupID=616 ItemBonusListID=12834 SequenceValue=2 ItemExtendedCostID=11467 Flags=2
+4432 ID=4432 ItemBonusListGroupID=616 ItemBonusListID=12835 SequenceValue=3 ItemExtendedCostID=11468 Flags=2
+4433 ID=4433 ItemBonusListGroupID=616 ItemBonusListID=12836 SequenceValue=4 ItemExtendedCostID=11469 Flags=2
+4434 ID=4434 ItemBonusListGroupID=616 ItemBonusListID=12837 SequenceValue=5 ItemExtendedCostID=11470 Flags=2
+4435 ID=4435 ItemBonusListGroupID=616 ItemBonusListID=12838 SequenceValue=6 ItemExtendedCostID=11471 Flags=2
+4436 ID=4436 ItemBonusListGroupID=616 ItemBonusListID=12839 SequenceValue=7 Flags=3
+4437 ID=4437 ItemBonusListGroupID=616 ItemBonusListID=12840 SequenceValue=8 Flags=3
+
+$ wowdb2 find ItemBonus --where ParentItemBonusListID=12841
+27768 Value1=617 Value2=974 ParentItemBonusListID=12841 Type=34
+27770 Value1=4 ParentItemBonusListID=12841 Type=3 OrderIndex=1
+27771 Value1=1 Value2=-1 ParentItemBonusListID=12841 Type=7 OrderIndex=2
+27772 Value1=150 ParentItemBonusListID=12841 Type=10 OrderIndex=3
+30822 Value1=314 ParentItemBonusListID=12841 Type=49 OrderIndex=4
+
+$ wowdb2 get ItemScalingConfig --id 314
+ID                           314
+ItemOffsetCurveID            47
+ItemLevel                    305
+RequiredLevel                90
+ItemSquishEraID              2
+Flags                        0
+
+$ wowdb2 find ItemBonusListGroupEntry --where ItemBonusListGroupID=617
+4438 ID=4438 ItemBonusListGroupID=617 ItemBonusListID=12841 SequenceValue=1 Flags=2
+4439 ID=4439 ItemBonusListGroupID=617 ItemBonusListID=12842 SequenceValue=2 ItemExtendedCostID=11472 Flags=2
+4440 ID=4440 ItemBonusListGroupID=617 ItemBonusListID=12843 SequenceValue=3 ItemExtendedCostID=11473 Flags=2
+4441 ID=4441 ItemBonusListGroupID=617 ItemBonusListID=12844 SequenceValue=4 ItemExtendedCostID=11474
+4442 ID=4442 ItemBonusListGroupID=617 ItemBonusListID=12845 SequenceValue=5 ItemExtendedCostID=11475 Flags=2
+4443 ID=4443 ItemBonusListGroupID=617 ItemBonusListID=12846 SequenceValue=6 ItemExtendedCostID=11476 Flags=2
+4444 ID=4444 ItemBonusListGroupID=617 ItemBonusListID=12847 SequenceValue=7 Flags=3
+4445 ID=4445 ItemBonusListGroupID=617 ItemBonusListID=12848 SequenceValue=8 Flags=3
+
