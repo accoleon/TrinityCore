@@ -14,3 +14,7 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`, `use
 DELETE FROM `gameobject` WHERE `guid` = @OGUID;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
 (@OGUID, 376482, 2444, 0, 0, '0', 0, 0, 0, -1, 3124.40, -1293.80, 7.60, 0, 0, 0, 0, 1, 30, 255, 1, '', NULL, 0);
+
+-- The quest has a starter (Ecologist Iskha 186410) and no ender row: the turn-in is Iskha's.
+DELETE FROM `creature_questender` WHERE `id` = 186410 AND `quest` = 66104;
+INSERT INTO `creature_questender` (`id`, `quest`) VALUES (186410, 66104);
