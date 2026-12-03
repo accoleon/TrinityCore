@@ -20,6 +20,7 @@
 #include "BotEventLog.h"
 #include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
+#include "ItemBonusMgr.h"
 #include "BotGroupEvent.h"
 #include "BotMgr.h"
 #include "BotPoolMgr.h"
@@ -4282,7 +4283,7 @@ void BotLfgMgr::PlanGeneration(BotLfgFillPlan& plan, Player const* human, uint32
             {
                 if (plan.GenerateBlocked.empty())
                     plan.GenerateBlocked = Trinity::StringFormat("a bot was created for the {} slot but the fill never seated "
-                        "it (the finder refused it, or it never fitted the wait's dungeon), so this wait does not create another "
+                        "it (the finder refused it, its gear stayed below the dungeon's required item level, or it never fitted the wait's dungeon), so this wait does not create another "
                         "one for that slot", lfg::GetRolesString(role));
                 return;
             }
@@ -4303,20 +4304,6 @@ void BotLfgMgr::PlanGeneration(BotLfgFillPlan& plan, Player const* human, uint32
 
             plan.Passed.push_back(Trinity::StringFormat("no offline pool member for the {} slot: {}",
                 lfg::GetRolesString(role), reuseWhy));
-
-            // A created bot wears the base role set (`BotGearMgr::ProvisionRoleSet`), which is not shown to reach
-            // a Heroic dungeon's required item level (the active season's Heroic floor); the finder would refuse it
-            // at the join, so none is created for a Heroic dungeon with an item level requirement.
-            LFGDungeonsEntry const* targetEntry = sLFGDungeonsStore.LookupEntry(plan.TargetDungeonId);
-            uint16 const requiredItemLevel = sLFGMgr->GetRequiredItemLevel(plan.TargetDungeonId);
-            if (targetEntry && targetEntry->DifficultyID == DIFFICULTY_HEROIC && requiredItemLevel)
-            {
-                if (plan.GenerateBlocked.empty())
-                    plan.GenerateBlocked = Trinity::StringFormat("dungeon {} requires average item level {}, and a created bot's "
-                        "base role set is not shown to reach it, so no bot is created for the {} slot",
-                        plan.TargetDungeonId, uint32(requiredItemLevel), lfg::GetRolesString(role));
-                return;
-            }
 
             uint8 const charClass = GenerationClassFor(role, census, team);
             if (!charClass)
@@ -4791,9 +4778,53 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             // pieces; the request adds creating the character they land on.
             uint32 const specId = sBotRotationMgr->ApplyRoleSpec(bot, request.Role);
             uint32 const pieces = sBotGearMgr->ProvisionRoleSet(bot, request.Role);
+            float const roleSetItemLevel = bot->GetAverageItemLevel();
+
+            // The dungeon's required average item level (`LFGMgr::GetRequiredItemLevel`) is the finder's join
+            // gate. A role set short of it is provisioned again as dungeon drops, Heroic context first, then
+            // Mythic, and the first context whose pieces reach it stands. A bot no context brings to it is not
+            // seated: the slot is given up for this wait with the reason, as a bot the finder would refuse.
+            uint16 const requiredItemLevel = sLFGMgr->GetRequiredItemLevel(request.DungeonId);
+            float itemLevel = roleSetItemLevel;
+            std::string_view topUpContext = "none";
+            if (requiredItemLevel && itemLevel < float(requiredItemLevel))
+            {
+                static constexpr std::pair<ItemContext, std::string_view> TopUpContexts[] =
+                {
+                    { ItemContext::Dungeon_Heroic, "heroic" },
+                    { ItemContext::Dungeon_Mythic, "mythic" },
+                };
+                std::string error;
+                for (auto const& [context, contextName] : TopUpContexts)
+                {
+                    ItemBonusMgr::ItemBonusGenerationParams const params(context);
+                    sBotGearMgr->ProvisionOnCommand(bot, request.Role, &params, error);
+                    if (!error.empty())
+                        break;
+                    topUpContext = contextName;
+                    itemLevel = bot->GetAverageItemLevel();
+                    if (itemLevel >= float(requiredItemLevel))
+                        break;
+                }
+
+                if (itemLevel < float(requiredItemLevel))
+                {
+                    _generationGaveUp[request.HumanGuid] |= request.Role;
+                    FillRow(request, "gear_short").UInt("spec", specId).Real("role_set_item_level", roleSetItemLevel)
+                        .Real("item_level", itemLevel).UInt("required_item_level", requiredItemLevel)
+                        .Str("top_up_context", topUpContext)
+                        .Str("why", error.empty()
+                            ? Trinity::StringFormat("its average item level {:.1f} after the role set and the Heroic and Mythic "
+                                "dungeon context sets is below dungeon {}'s required item level {}", itemLevel, request.DungeonId,
+                                uint32(requiredItemLevel))
+                            : error).Emit();
+                    return true;
+                }
+            }
 
             FillRow(request, "ready").UInt("spec", specId).Str("spec_name", BotRotationMgr::GetSpecName(specId))
-                .UInt("gear_pieces", pieces).Emit();
+                .UInt("gear_pieces", pieces).Real("role_set_item_level", roleSetItemLevel).Real("item_level", itemLevel)
+                .UInt("required_item_level", requiredItemLevel).Str("top_up_context", topUpContext).Emit();
 
             request.Grown = true;
             request.SeatSinceMs = getMSTime();
