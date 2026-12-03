@@ -1,0 +1,26 @@
+# Kings' Rest spawns hold 422 of the 608 Enemy Forces (no Ghostly Brute 135231, Shadow of Zul 138489 or Spectral Headhunter 134994 spawns):
+# 8 temporary Ghostly Brutes (25 forces each) are added and killed by the client character's damage, which taps them for kill credit.
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type /targetexact Ghostly Brute
+type .damage 99999999
+type /targetexact Ghostly Brute
+type .damage 99999999
+type /targetexact Ghostly Brute
+type .damage 99999999
+type /targetexact Ghostly Brute
+type .damage 99999999
+type /targetexact Ghostly Brute
+type .damage 99999999
+type /targetexact Ghostly Brute
+type .damage 99999999
+type /targetexact Ghostly Brute
+type .damage 99999999
+type /targetexact Ghostly Brute
+type .damage 99999999
