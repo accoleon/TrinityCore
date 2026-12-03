@@ -1,0 +1,26 @@
+party order first_arrive_ms cycles_spanned leaves(kind:to_order) moved_on_ms
+c 1 1796280914790 2 walk:3 1796280929446
+c 2 1796280969260 6 walk:3,pull:2,walk:3,walk:3,walk:3,walk:3,walk:7 1796281008842
+c 7 1796281268263 1 pull:7 -
+c 8 1796281315750 3 pull:8,walk:9 1796281429536
+c 9 1796281463451 1 - -
+c: 5 shelters, most cycles at one shelter 6, first Sentinel of Winter engage none
+d 1 1796280977511 2 walk:3 1796281030695
+d 2 1796281066453 4 pull:2,walk:3,walk:3 1796281130665
+d 3 1796281217367 2 pull:3 -
+d 5 1796281316313 3 walk:7,walk:7 1796281348193
+d 8 1796281416661 2 pull:8 -
+d: 5 shelters, most cycles at one shelter 4, first Sentinel of Winter engage none
+e 1 1796280824902 2 walk:3,walk:3 1796280859727
+e 2 1796280914150 2 walk:3 1796280977931
+e 3 1796281014817 1 pull:3 -
+e 5 1796281066492 3 walk:7,walk:7,walk:8 1796281128153
+e 7 1796281213842 2 walk:8 1796281232573
+e 8 1796281263593 2 walk:9 1796281305120
+e 9 1796281312684 3 walk:10 1796281382992
+e: 7 shelters, most cycles at one shelter 3, first Sentinel of Winter engage 1796281422218
+g 1 1796281058415 2 walk:3,walk:3 1796281094033
+g 3 1796281157832 4 pull:3,walk:6,walk:6,walk:6 1796281321731
+g 7 1796281357301 2 walk:8,walk:7,walk:8 1796281392439
+g 8 1796281457840 1 - -
+g: 4 shelters, most cycles at one shelter 4, first Sentinel of Winter engage none

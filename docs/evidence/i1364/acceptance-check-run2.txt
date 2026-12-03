@@ -1,0 +1,5 @@
+PASS  2  log  66 >= 10  Glacial Tomb summon 1241468 from .*: cast result 0, tomb Cre
+PASS  3  log  0 == 0  Glacial Tomb summon 1241468 from .*tomb none
+PASS  4  log  0 == 0  Glacial Tomb 1241464 on .* has no living tomb
+PASS  5  log  66 >= 10  Glacial Tomb Creature-\S+ destroyed by .* freed
+check: 4 passed, 0 failed
