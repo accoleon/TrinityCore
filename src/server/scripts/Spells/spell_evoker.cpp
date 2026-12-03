@@ -72,6 +72,7 @@ enum EvokerSpells
     SPELL_EVOKER_PRESERVATION_ESSENCE_BURST     = 369297,
     SPELL_EVOKER_PRESERVATION_ESSENCE_BURST_BUFF = 369299,
     SPELL_EVOKER_REVERSION                      = 366155,
+    SPELL_EVOKER_MERITHRAS_BLESSING_BUFF        = 1256579,
     SPELL_EVOKER_REVERSION_ECHO                 = 367364,
     SPELL_EVOKER_SPIRITBLOOM_HEAL               = 367230,
     SPELL_EVOKER_SPIRITBLOOM_BOUNCE_HEAL        = 367231,
@@ -397,6 +398,43 @@ class spell_evo_preservation_essence_burst_buff : public AuraScript
     void Register() override
     {
         AfterEffectRemove += AuraEffectRemoveFn(spell_evo_preservation_essence_burst_buff::AfterRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1256577 - Merithra's Blessing
+// Only an Essence ability (a spell with an Essence power cost) rolls the talent's chance; the spell_proc row
+// (cast phase) gives one roll per cast.
+class spell_evo_merithras_blessing : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& procInfo)
+    {
+        SpellInfo const* spellInfo = procInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+        for (SpellPowerEntry const* power : spellInfo->PowerCosts)
+            if (power && power->PowerType == POWER_ESSENCE)
+                return true;
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_evo_merithras_blessing::CheckProc);
+    }
+};
+
+// 1256581 - Merithra's Blessing (Reversion upgraded)
+// The cast uses up the infused Reversion: the override buff is removed from the caster.
+class spell_evo_merithras_blessing_cast : public SpellScript
+{
+    void ConsumeBuff() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_EVOKER_MERITHRAS_BLESSING_BUFF);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_evo_merithras_blessing_cast::ConsumeBuff);
     }
 };
 
@@ -1430,6 +1468,8 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_dream_breath_heal);
     RegisterSpellAndAuraScriptPair(spell_evo_dream_breath_echo, spell_evo_dream_breath_echo_aura);
     RegisterSpellScript(spell_evo_echo);
+    RegisterSpellScript(spell_evo_merithras_blessing);
+    RegisterSpellScript(spell_evo_merithras_blessing_cast);
     RegisterSpellScript(spell_evo_echo_consume);
     RegisterSpellScript(spell_evo_preservation_essence_burst_buff);
     RegisterSpellScript(spell_evo_reversion);
