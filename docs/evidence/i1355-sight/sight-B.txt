@@ -1,0 +1,18 @@
+# B: binary ff3e806276 (fixed), staged at t=1796258782203
+== Satank (Party-0-000000000001)
+  lead.sight eyes_meet=false rows: 1
+    t=1796258785046 member=Saheal at (4429.88,-5503.13,98.21) tank (4439.91,-5500.57,100.60)
+  regroup gave_up rows: 0
+  hold t=1796258808694 straggler=Samagec hold=walk standing=False ended=gathered after 0.009 s; straggler stop rows in it: 2
+    stop t=1796258808119 (+-0.57 s) phase=none from=None last_fail=None anchor_los=None at (4445.57,-5488.51,98.05)
+    stop t=1796258808119 (+-0.57 s) phase=arrived from=keep last_fail=ray anchor_los=True at (4445.57,-5488.51,98.05)
+  sight holds: 1
+== Sbtank (Party-0-000000000002)
+  lead.sight eyes_meet=false rows: 1
+    t=1796258791768 member=Sbmageb at (4428.04,-5503.50,98.15) tank (4435.30,-5501.80,99.33)
+  regroup gave_up rows: 0
+  sight holds: 0
+== Sctank (Party-0-000000000003)
+  lead.sight eyes_meet=false rows: 0
+  regroup gave_up rows: 0
+  sight holds: 0
