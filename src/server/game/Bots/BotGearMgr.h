@@ -32,6 +32,8 @@ class Item;
 class ItemTemplate;
 class Player;
 
+namespace ItemBonusMgr { struct ItemBonusGenerationParams; }
+
 /// One Zygor gear ruleset: the stat weights and the usable item types for a
 /// class/spec (same spec ids as `bot_rotation_strategies`, `100000 + class` = pre-spec).
 struct BotGearRuleset
@@ -229,10 +231,14 @@ public:
     uint32 ProvisionRoleSet(Player* bot, uint8 lfgRole);
 
     /// The GM command's provisioning: the whole set for \a bot's own spec (\a lfgRole 0) or for the spec
-    /// `BotRotationMgr::GetRoleSpec` resolves for \a lfgRole, with \a maxQuality as the quality ceiling
-    /// (0 = `Bot.AutoGear.RoleSets.MaxQuality`). Refused with \a error set when a `GearChangeBlocker` holds.
+    /// `BotRotationMgr::GetRoleSpec` resolves for \a lfgRole. With \a dropParams, every piece is generated as
+    /// a drop of that context (and keystone level) would be: the pool is the items whose bonus tree gives them an
+    /// upgrade-track bonus list for it, no PvP item, and each piece carries those bonus lists. Without, the
+    /// configured `Bot.AutoGear.RoleSets.MaxQuality` level-band pool. Refused with \a error set when a
+    /// `GearChangeBlocker` holds.
     /// @return the number of items equipped.
-    uint32 ProvisionOnCommand(Player* bot, uint8 lfgRole, uint32 maxQuality, std::string& error);
+    uint32 ProvisionOnCommand(Player* bot, uint8 lfgRole, ItemBonusMgr::ItemBonusGenerationParams const* dropParams,
+        std::string& error);
 
     /// The weapon slots \a bot's \a specId has to fill and cannot: the main hand
     /// when the ruleset carries any weapon type and the hand is empty or holds a
@@ -346,10 +352,10 @@ private:
     /// conjures the whole set (a seat); otherwise only picks
     /// whose *equip* candidates include one of \a slots (a spec that cannot fill
     /// a weapon slot). \a lfgRole is the seat for the log line,
-    /// 0 when the bot's own spec is the reason. \a maxQualityOverride, when non-zero, replaces the
-    /// configured quality ceiling.
+    /// 0 when the bot's own spec is the reason. \a dropParams, when set, generates each piece as a drop of
+    /// that item context (`ProvisionOnCommand`).
     uint32 ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots,
-        uint32 maxQualityOverride = 0);
+        ItemBonusMgr::ItemBonusGenerationParams const* dropParams = nullptr);
 
     /// Whether \a proto's Zygor type key is one the \a specId ruleset can wear
     /// at the bot's level (the same two gates `Evaluate` applies first).
