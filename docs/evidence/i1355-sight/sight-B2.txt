@@ -1,0 +1,14 @@
+# B2: binary d4573fed9b (fix ff3e806276), episodes episode 1 1796259991324;episode 2 1796260041826;episode 3 1796260092415;episode 4 1796260143002;
+== Satank (Party-0-000000000005)
+  lead.sight eyes_meet=false rows: 2
+    t=1796260057870 member=Sbmageb at (4426.03,-5505.70,98.02) tank (4434.01,-5502.08,98.52)
+    t=1796260073017 member=Sbmagea at (4430.92,-5502.47,98.16) tank (4435.15,-5502.30,99.16)
+  regroup gave_up rows: 0
+  hold t=1796260071535 straggler=Sbmagec hold=walk standing=True ended=gathered after 0.19 s; straggler stop rows in it: 2
+    stop t=1796260071695 (+0.16 s) phase=none from=None last_fail=None anchor_los=None at (4429.66,-5502.89,98.24)
+    stop t=1796260071725 (+0.19 s) phase=arrived from=keep last_fail=ray anchor_los=True at (4429.80,-5502.86,98.23)
+  sight holds: 1
+== Scheal (Party-0-000000000004)
+  lead.sight eyes_meet=false rows: 0
+  regroup gave_up rows: 0
+  sight holds: 0
