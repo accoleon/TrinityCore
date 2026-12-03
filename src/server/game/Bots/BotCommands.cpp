@@ -3907,8 +3907,18 @@ public:
             }
             handler->SendSysMessage(line);
         }
-        float const heights[] = { 0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, eye };
-        handler->SendSysMessage("  EyesMeetAt by eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye");
+        // The eye heights unscaled and scaled up by 30% (Avatar's SPELL_AURA_MOD_SCALE): the raw eye (z + height) and the
+        // clear eye (BotSteer::EyeZ) at each end.
+        for (float scale : { 1.0f, 1.3f })
+        {
+            float const h = eye * scale;
+            float const ea = BotSteer::EyeZ(map, *phase, ax, ay, az, h), eb = BotSteer::EyeZ(map, *phase, bx, by, bz, h);
+            handler->PSendSysMessage("  height %.3f (x%.1f): raw eyes z %.3f / %.3f meet %u; EyeZ %.3f / %.3f meet %u",
+                h, scale, az + h, bz + h, uint32(BotSteer::EyesMeetAt(map, *phase, ax, ay, az + h, bx, by, bz + h)),
+                ea, eb, uint32(BotSteer::EyesMeetAt(map, *phase, ax, ay, ea, bx, by, eb)));
+        }
+        float const heights[] = { 0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, eye, eye * 1.3f };
+        handler->SendSysMessage("  EyesMeetAt by raw eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye eye*1.3");
         for (float ha : heights)
         {
             std::string row = Trinity::StringFormat("   A {:.2f}:", ha);

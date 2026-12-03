@@ -8206,7 +8206,8 @@ namespace
             if (std::hypot(px - x, py - y) > BOT_DUNGEON_SIGHT_RANGE_YD)
                 return false;
             return map->isInLineOfSight(phase, px, py, pz + casterEye, x, y, z + eye, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2)
-                || BotSteer::EyesMeetAt(map, phase, x, y, z + eye, px, py, pz + casterEye);
+                || BotSteer::EyesMeetAt(map, phase, x, y, BotSteer::EyeZ(map, phase, x, y, z, eye), px, py,
+                    BotSteer::EyeZ(map, phase, px, py, pz, casterEye));
         };
         walked = 0.0f;
         stop = G3D::Vector3(caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ());
