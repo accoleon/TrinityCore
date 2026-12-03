@@ -85,7 +85,8 @@ uint32 GetLastJournalDungeonEncounter(uint32 mapId)
 }
 
 LFGDungeonData::LFGDungeonData() : id(0), name(), map(0), type(0), expansion(0), group(0), contentTuningId(0),
-    difficulty(DIFFICULTY_NONE), seasonal(false), x(0.0f), y(0.0f), z(0.0f), o(0.0f), requiredItemLevel(0), finalDungeonEncounterId(0),
+    difficulty(DIFFICULTY_NONE), seasonal(false), x(0.0f), y(0.0f), z(0.0f), o(0.0f), requiredItemLevel(0), minGear(0),
+    requiredPlayerConditionId(0), finalDungeonEncounterId(0),
     tanksNeeded(LFG_TANKS_NEEDED), healersNeeded(LFG_HEALERS_NEEDED), dpsNeeded(LFG_DPS_NEEDED), raid(false)
 {
 }
@@ -94,8 +95,8 @@ LFGDungeonData::LFGDungeonData(LFGDungeonsEntry const* dbc) : id(dbc->ID), name(
     type(uint8(dbc->TypeID)), expansion(uint8(dbc->ExpansionLevel)), group(uint8(dbc->GroupID)),
     contentTuningId(uint32(dbc->ContentTuningID)), difficulty(Difficulty(dbc->DifficultyID)),
     seasonal((dbc->Flags[0] & LFG_FLAG_SEASONAL) != 0), x(0.0f), y(0.0f), z(0.0f), o(0.0f),
-    requiredItemLevel(0), finalDungeonEncounterId(0),
-    tanksNeeded(LFG_TANKS_NEEDED), healersNeeded(LFG_HEALERS_NEEDED), dpsNeeded(LFG_DPS_NEEDED), raid(false)
+    requiredItemLevel(0), minGear(uint16(std::max(dbc->MinGear, 0.0f))), requiredPlayerConditionId(dbc->RequiredPlayerConditionId),
+    finalDungeonEncounterId(0), tanksNeeded(LFG_TANKS_NEEDED), healersNeeded(LFG_HEALERS_NEEDED), dpsNeeded(LFG_DPS_NEEDED), raid(false)
 {
     // The composition is the row's own: a raid finder wing asks for 2/5/18 (Arcing Aqueducts), a
     // 5-player dungeon for 1/1/3. A row with no counts (some random and legacy entries) keeps 1/1/3.
@@ -650,14 +651,30 @@ void LFGMgr::JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons)
         // it could be changed
         if (joinData.result == LFG_JOIN_OK)
         {
-            // Expand random dungeons and check restrictions
+            // The random entry carries its own locks (its season's PlayerCondition, the season's Heroic
+            // item level): a random a member is locked out of is refused before it is expanded.
             if (rDungeonId)
+            {
+                LfgDungeonSet randomOnly = { rDungeonId };
+                GetCompatibleDungeons(&randomOnly, players, &joinData.lockmap, &joinData.playersMissingRequirement, isContinue);
+                if (randomOnly.empty())
+                {
+                    joinData.result = LFG_JOIN_NO_SLOTS;
+                    dungeons.clear();
+                }
+            }
+
+            // Expand random dungeons and check restrictions
+            if (rDungeonId && joinData.result == LFG_JOIN_OK)
                 dungeons = GetDungeonsByRandom(rDungeonId);
 
             // if we have lockmap then there are no compatible dungeons
-            GetCompatibleDungeons(&dungeons, players, &joinData.lockmap, &joinData.playersMissingRequirement, isContinue);
-            if (dungeons.empty())
-                joinData.result = LFG_JOIN_NO_SLOTS;
+            if (joinData.result == LFG_JOIN_OK)
+            {
+                GetCompatibleDungeons(&dungeons, players, &joinData.lockmap, &joinData.playersMissingRequirement, isContinue);
+                if (dungeons.empty())
+                    joinData.result = LFG_JOIN_NO_SLOTS;
+            }
         }
     }
 
@@ -2458,6 +2475,7 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
         if (!dungeon) // should never happen - We provide a list from sLfgDungeonsStore
             continue;
 
+        uint16 const requiredItemLevel = GetRequiredItemLevel(dungeon->id);
         uint32 lockStatus = [&]() -> uint32
         {
             if (denyJoin)
@@ -2497,6 +2515,16 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
                                 return LFG_LOCKSTATUS_HAS_RESTRICTION;
             }
 
+            // The row's own PlayerCondition: the seasonal split of a Heroic queue (a Season 1 row and its
+            // Season 2 copy over the same map, each gated by a time-event WorldStateExpression) and the
+            // Mythic rows' condition. A row the player does not meet is not offered.
+            if (dungeon->requiredPlayerConditionId && !ConditionMgr::IsPlayerMeetingCondition(player, dungeon->requiredPlayerConditionId))
+            {
+                TC_LOG_DEBUG("lfg.data.player.dungeons.locked.get", "Player: {} (level {}), dungeon {} ({}, difficulty {}) locked by its RequiredPlayerConditionId {}",
+                    guid.ToString(), uint32(level), dungeon->id, dungeon->name, uint32(dungeon->difficulty), dungeon->requiredPlayerConditionId);
+                return LFG_LOCKSTATUS_NOT_IN_SEASON;
+            }
+
             // A Chromie Time timeline restricts the finder to the eras it covers.
             if (uint32 chromieTimeExpansionMask = uint32(player->m_playerData->CtrOptions->ChromieTimeExpansionMask))
                 if (!(chromieTimeExpansionMask & (1u << dungeon->expansion)))
@@ -2511,7 +2539,7 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
             }
             if (dungeon->seasonal && !IsSeasonActive(dungeon->id))
                 return LFG_LOCKSTATUS_NOT_IN_SEASON;
-            if (dungeon->requiredItemLevel > player->GetAverageItemLevel())
+            if (requiredItemLevel && float(requiredItemLevel) > player->GetAverageItemLevel())
                 return LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE;
             if (AccessRequirement const* ar = sObjectMgr->GetAccessRequirement(dungeon->map, Difficulty(dungeon->difficulty)))
             {
@@ -2540,10 +2568,31 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
         }();
 
         if (lockStatus)
-            lock[dungeon->Entry()] = LfgLockInfoData(lockStatus, dungeon->requiredItemLevel, player->GetAverageItemLevel());
+            lock[dungeon->Entry()] = LfgLockInfoData(lockStatus, requiredItemLevel, player->GetAverageItemLevel());
     }
 
     return lock;
+}
+
+uint16 LFGMgr::GetRequiredItemLevel(uint32 dungeonId)
+{
+    LFGDungeonData const* dungeon = GetLFGDungeon(dungeonId);
+    if (!dungeon)
+        return 0;
+
+    uint16 required = std::max(dungeon->minGear, dungeon->requiredItemLevel);
+    if (dungeon->difficulty == DIFFICULTY_HEROIC)
+        if (MythicPlusSeasonEntry const* season = sDB2Manager.GetActiveMythicPlusSeason())
+            if (season->ExpansionLevel == int32(dungeon->expansion) && season->HeroicLFGDungeonMinGear > 0)
+                required = std::max<uint16>(required, uint16(season->HeroicLFGDungeonMinGear));
+
+    return required;
+}
+
+uint32 LFGMgr::GetRequiredPlayerCondition(uint32 dungeonId)
+{
+    LFGDungeonData const* dungeon = GetLFGDungeon(dungeonId);
+    return dungeon ? dungeon->requiredPlayerConditionId : 0;
 }
 
 uint8 LFGMgr::GetKicksLeft(ObjectGuid guid)
@@ -2996,7 +3045,7 @@ Optional<uint8> LFGMgr::GetLFGDungeonExpansion(uint32 id)
     return {};
 }
 
-LfgDungeonSet LFGMgr::GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask /*= 0*/)
+LfgDungeonSet LFGMgr::GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask /*= 0*/, Player const* player /*= nullptr*/)
 {
     LfgDungeonSet randomDungeons;
     for (lfg::LFGDungeonContainer::const_iterator itr = LfgDungeonStore.begin(); itr != LfgDungeonStore.end(); ++itr)
@@ -3016,6 +3065,10 @@ LfgDungeonSet LFGMgr::GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion,
         if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(dungeon.contentTuningId, contentTuningReplacementConditionMask))
             if (std::max<int32>(levels->MinLevel, LFG_MIN_PLAYER_LEVEL) > int32(level) || level > levels->MaxLevel)
                 continue;
+
+        // A random entry of another season (its RequiredPlayerConditionId) is not offered.
+        if (player && dungeon.requiredPlayerConditionId && !ConditionMgr::IsPlayerMeetingCondition(player, dungeon.requiredPlayerConditionId))
+            continue;
 
         randomDungeons.insert(dungeon.Entry());
     }

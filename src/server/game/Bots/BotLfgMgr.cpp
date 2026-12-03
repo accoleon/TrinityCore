@@ -26,6 +26,7 @@
 #include "BotRotationMgr.h"
 #include "BotGroupStuckMgr.h"
 #include "CharacterCache.h"
+#include "ConditionMgr.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
@@ -303,7 +304,7 @@ namespace
             case lfg::LFG_LOCKSTATUS_ATTUNEMENT_TOO_HIGH_LEVEL:return "attunement level is too high";
             case lfg::LFG_LOCKSTATUS_QUEST_NOT_COMPLETED:      return "a required quest is not completed";
             case lfg::LFG_LOCKSTATUS_MISSING_ITEM:             return "a required item is missing";
-            case lfg::LFG_LOCKSTATUS_NOT_IN_SEASON:            return "it is out of season or disabled";
+            case lfg::LFG_LOCKSTATUS_NOT_IN_SEASON:            return "it is out of season, disabled, or its RequiredPlayerConditionId does not hold";
             case lfg::LFG_LOCKSTATUS_MISSING_ACHIEVEMENT:      return "a required achievement is missing";
             default:                                           return "locked";
         }
@@ -602,6 +603,73 @@ namespace
     /// each condition `LFGMgr::GetLockedDungeons` checks (`GetDownscaledMapDifficultyData` of the dungeon's
     /// map and difficulty). `UseEffectiveLevel` uses the plain level: an offline member has no effective level and a
     /// bot's equals its level.
+    bool LevelFitsMapDifficulty(uint8 level, std::span<uint32 const> conditionalFlags, LFGDungeonsEntry const* entry, std::string& why);
+
+    /// The level part of one PlayerCondition over a plain level: `IsAtMaxExpansionLevel` and the `ContentTuningID`
+    /// band, as `ConditionMgr::IsPlayerMeetingCondition` tests them.
+    bool LevelFailsCondition(uint8 level, std::span<uint32 const> conditionalFlags, PlayerConditionEntry const* condition)
+    {
+        if (condition->GetFlags().HasFlag(PlayerConditionFlags::IsAtMaxExpansionLevel)
+            && level < GetMaxLevelForExpansion(sWorld->getIntConfig(CONFIG_EXPANSION)))
+            return true;
+
+        if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(condition->ContentTuningID, conditionalFlags))
+        {
+            bool const delta = condition->GetFlags().HasFlag(PlayerConditionFlags::IncludeLevelDelta);
+            uint8 const minLevel = delta ? levels->MinLevelWithDelta : levels->MinLevel;
+            uint8 maxLevel = 0;
+            if (!condition->GetFlags().HasFlag(PlayerConditionFlags::WithinOrAboveRecord))
+                maxLevel = delta ? levels->MaxLevelWithDelta : levels->MaxLevel;
+
+            if (condition->GetFlags().HasFlag(PlayerConditionFlags::InvertContentTuning))
+                return (minLevel && level >= minLevel && (!maxLevel || level <= maxLevel))
+                    || (maxLevel && level <= maxLevel && (!minLevel || level >= minLevel));
+            return (minLevel && level < minLevel) || (maxLevel && level > maxLevel);
+        }
+        return false;
+    }
+
+    /// The dungeon row's own gates an offline member is held to before it is woken, over what the fill knows
+    /// without a `Player`: `LFGDungeons.RequiredPlayerConditionId`'s WorldStateExpression (the season split of
+    /// the Heroic queues reads only time events) and its level part, and the dungeon's required average item
+    /// level (`LFGMgr::GetRequiredItemLevel`) against the item level saved at the member's last logout. A
+    /// member whose item level is not known yet (0) is not refused here: the finder's own lock map refuses it
+    /// at its join after the login.
+    bool SeasonAndGearFit(uint8 level, std::span<uint32 const> conditionalFlags, float averageItemLevel, uint32 dungeonId, std::string& why)
+    {
+        LFGDungeonsEntry const* entry = sLFGDungeonsStore.LookupEntry(dungeonId);
+        if (!entry)
+            return true;
+
+        if (PlayerConditionEntry const* condition = sPlayerConditionStore.LookupEntry(entry->RequiredPlayerConditionId))
+        {
+            if (!condition->GetFlags().HasFlag(PlayerConditionFlags::Disabled))
+            {
+                bool meets = true;
+                if (WorldStateExpressionEntry const* expression = sWorldStateExpressionStore.LookupEntry(condition->WorldStateExpressionID))
+                    meets = ConditionMgr::IsMeetingWorldStateExpression(nullptr, expression);
+                if (meets && LevelFailsCondition(level, conditionalFlags, condition))
+                    meets = false;
+                if (meets == condition->GetFlags().HasFlag(PlayerConditionFlags::Invert))
+                {
+                    why = Trinity::StringFormat("dungeon {} is not offered to it: its RequiredPlayerConditionId {} does not hold "
+                        "(the season's world-state expression or its level band)", dungeonId, uint32(condition->ID));
+                    return false;
+                }
+            }
+        }
+
+        uint16 const required = sLFGMgr->GetRequiredItemLevel(dungeonId);
+        if (required && averageItemLevel > 0.0f && averageItemLevel < float(required))
+        {
+            why = Trinity::StringFormat("its average item level {:.1f} (saved at its last logout) is below dungeon {}'s required item level {}",
+                averageItemLevel, dungeonId, uint32(required));
+            return false;
+        }
+
+        return true;
+    }
+
     bool LevelFitsMapDifficulty(uint8 level, std::span<uint32 const> conditionalFlags, LFGDungeonsEntry const* entry, std::string& why)
     {
         MapDifficultyEntry const* mapDiff = sDB2Manager.GetDownscaledMapDifficultyData(entry->MapID, Difficulty(entry->DifficultyID));
@@ -617,28 +685,7 @@ namespace
             if (!condition || condition->GetFlags().HasFlag(PlayerConditionFlags::Disabled))
                 continue;
 
-            bool fails = false;
-            if (condition->GetFlags().HasFlag(PlayerConditionFlags::IsAtMaxExpansionLevel)
-                && level < GetMaxLevelForExpansion(sWorld->getIntConfig(CONFIG_EXPANSION)))
-                fails = true;
-
-            if (!fails)
-                if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(condition->ContentTuningID, conditionalFlags))
-                {
-                    bool const delta = condition->GetFlags().HasFlag(PlayerConditionFlags::IncludeLevelDelta);
-                    uint8 const minLevel = delta ? levels->MinLevelWithDelta : levels->MinLevel;
-                    uint8 maxLevel = 0;
-                    if (!condition->GetFlags().HasFlag(PlayerConditionFlags::WithinOrAboveRecord))
-                        maxLevel = delta ? levels->MaxLevelWithDelta : levels->MaxLevel;
-
-                    if (condition->GetFlags().HasFlag(PlayerConditionFlags::InvertContentTuning))
-                        fails = (minLevel && level >= minLevel && (!maxLevel || level <= maxLevel))
-                            || (maxLevel && level <= maxLevel && (!minLevel || level >= minLevel));
-                    else
-                        fails = (minLevel && level < minLevel) || (maxLevel && level > maxLevel);
-                }
-
-            if (fails)
+            if (LevelFailsCondition(level, conditionalFlags, condition))
             {
                 why = Trinity::StringFormat("it is level {} and dungeon {}'s map difficulty {} requires a level it does not meet (PlayerCondition {})",
                     uint32(level), uint32(entry->ID), uint32(mapDiff->ID), uint32(condition->ID));
@@ -3609,6 +3656,13 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
 
         Optional<uint8> const dungeonExpansion = sLFGMgr->GetLFGDungeonExpansion(dungeonId);
         uint32 const expansion = dungeonExpansion ? uint32(*dungeonExpansion) : 0;
+        if (locked->second.lockStatus == lfg::LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE)
+        {
+            fit.Why = Trinity::StringFormat("locked for dungeon {} (its average item level {:.1f} is below the required item level {})",
+                dungeonId, locked->second.currentItemLevel, uint32(locked->second.requiredItemLevel));
+            return fit;
+        }
+
         if (locked->second.lockStatus != lfg::LFG_LOCKSTATUS_HAS_RESTRICTION)
         {
             fit.Why = Trinity::StringFormat("locked for dungeon {} ({})", dungeonId,
@@ -4048,6 +4102,8 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
 
     bool matchedClassLevel = false;
     bool eraSkipped = false;
+    bool gearSkipped = false;
+    std::string lastGearWhy;
     uint32 bestCount = 0;
     bool bestSpecMatch = false;
     for (BotPoolIdleMember const& member : idle)
@@ -4077,6 +4133,15 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
         if (!LevelFitsDungeonAndHuman(member.Level, human->m_playerData->CtrOptions->ConditionalFlags,
             human->GetLevel(), dungeonId, levelWhy))
             continue;
+
+        std::string gearWhy;
+        if (!SeasonAndGearFit(member.Level, human->m_playerData->CtrOptions->ConditionalFlags, member.AverageItemLevel, dungeonId, gearWhy))
+        {
+            gearSkipped = true;
+            if (lastGearWhy.empty())
+                lastGearWhy = Trinity::StringFormat("{}: {}", member.Name, gearWhy);
+            continue;
+        }
 
         // The era gate. The member logs in with its saved timeline, or the policy's, and a
         // timeline that does not cover the dungeon's expansion locks it out of the finder; a member the
@@ -4110,7 +4175,10 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
 
     if (out.Guid.IsEmpty())
     {
-        if (eraSkipped && !matchedClassLevel)
+        if (gearSkipped && !matchedClassLevel)
+            why = Trinity::StringFormat("every offline pool member that fits the class, faction and level is held out by the dungeon's "
+                "season condition or item level (first: {})", lastGearWhy);
+        else if (eraSkipped && !matchedClassLevel)
             why = "every offline pool member that fits the class, faction and level is held out by the Chromie Time era gate (its timeline does not cover the dungeon's expansion and cannot be moved)";
         else
         {
@@ -4233,6 +4301,20 @@ void BotLfgMgr::PlanGeneration(BotLfgFillPlan& plan, Player const* human, uint32
 
             plan.Passed.push_back(Trinity::StringFormat("no offline pool member for the {} slot: {}",
                 lfg::GetRolesString(role), reuseWhy));
+
+            // A created bot wears the base role set (`BotGearMgr::ProvisionRoleSet`), which is not shown to reach
+            // a Heroic dungeon's required item level (the active season's Heroic floor); the finder would refuse it
+            // at the join, so none is created for a Heroic dungeon with an item level requirement.
+            LFGDungeonsEntry const* targetEntry = sLFGDungeonsStore.LookupEntry(plan.TargetDungeonId);
+            uint16 const requiredItemLevel = sLFGMgr->GetRequiredItemLevel(plan.TargetDungeonId);
+            if (targetEntry && targetEntry->DifficultyID == DIFFICULTY_HEROIC && requiredItemLevel)
+            {
+                if (plan.GenerateBlocked.empty())
+                    plan.GenerateBlocked = Trinity::StringFormat("dungeon {} requires average item level {}, and a created bot's "
+                        "base role set is not shown to reach it, so no bot is created for the {} slot",
+                        plan.TargetDungeonId, uint32(requiredItemLevel), lfg::GetRolesString(role));
+                return;
+            }
 
             uint8 const charClass = GenerationClassFor(role, census, team);
             if (!charClass)

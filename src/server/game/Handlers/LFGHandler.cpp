@@ -145,7 +145,7 @@ void WorldSession::SendLfgPlayerLockInfo()
     uint8 level = GetPlayer()->GetLevel();
     std::span<uint32 const> contentTuningReplacementConditionMask = GetPlayer()->m_playerData->CtrOptions->ConditionalFlags;
     lfg::LfgDungeonSet const& randomDungeons = sLFGMgr->GetRandomAndSeasonalDungeons(level, GetExpansion(), contentTuningReplacementConditionMask,
-        uint32(GetPlayer()->m_playerData->CtrOptions->ChromieTimeExpansionMask));
+        uint32(GetPlayer()->m_playerData->CtrOptions->ChromieTimeExpansionMask), GetPlayer());
 
     WorldPackets::LFG::LfgPlayerInfo lfgPlayerInfo;
 
