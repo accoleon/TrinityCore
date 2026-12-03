@@ -1334,7 +1334,12 @@ char const* BotAI::StopFails(Player* anchor, float x, float y, float z, float hi
             rx, ry, rz, hit, 0.0f)
         && hit && std::hypot(rx - x, ry - y) > BOT_STOP_ARRIVED_YD)
         return "ray";
-    if (!BotEyesMeet(me->GetMap(), me->GetPhaseShift(), x, y, z + me->GetCollisionHeight(), anchor))
+    // The sight test looks from the eye of a follower standing there: z is the navmesh polygon's height, the
+    // follower stands on the ground the core's own position fix gives (`UpdateAllowedPositionZ`), the z the gather
+    // test (`BotSteer::UnitsEyesMeet`) reads.
+    float sz = z;
+    me->UpdateAllowedPositionZ(x, y, sz);
+    if (!BotEyesMeet(me->GetMap(), me->GetPhaseShift(), x, y, sz + me->GetCollisionHeight(), anchor))
         return "sight";
     if (!sBotDungeonMgr->MemberMoveAllowed(me, x, y, z, "follow", 0.0f, false))
         return "aggro";
@@ -1466,6 +1471,10 @@ void BotAI::UpdateStopFollow(Player* anchor, uint32 now)
             if (!StopReached(_stop.X, _stop.Y, _stop.Z, paths))
                 fail = "reach";
         }
+        // A follower standing on its stop also asks the gather hold's own question from where it stands (within
+        // BOT_STOP_ARRIVED_YD of the stop): an eye line that grazes geometry passes at the stop and fails here.
+        if (!fail && _stop.Arrived && me->movespline->Finalized() && !BotSteer::UnitsEyesMeet(anchor, me))
+            fail = "sight_here";
         if (!fail)
         {
             WalkToStop(anchor, now);
