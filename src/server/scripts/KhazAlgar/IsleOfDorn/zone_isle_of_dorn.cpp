@@ -573,7 +573,7 @@ struct go_explorers_league_supplies : public GameObjectAI
 };
 
 // 218113 - Invisible Bunny (Burrow 01, DNT), the credit points of chapter 2 that a client resolves with its own
-// action buttons and the Earthcrawl Mines scenario (map 2680, item 1351), neither of which this server carries. A
+// action buttons and the Earthcrawl Mines scenario (map 2680), neither of which this server carries. A
 // player standing within range of the point on its quest is credited, in the order the quest's objectives are
 // sequenced; the spawn's StringId names the point.
 //  - earthcrawl_entrance (Isle of Dorn 38.55,73.93): the stand-in for the missing Earthcrawl Mines delve (78464): once

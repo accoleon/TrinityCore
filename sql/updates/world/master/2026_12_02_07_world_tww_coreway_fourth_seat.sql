@@ -1,13 +1,13 @@
--- Roadmap item 1333: the War Within, Isle of Dorn chapter 2 "Coreway and the Fourth Seat", Zygor
+-- The War Within, Isle of Dorn chapter 2 "Coreway and the Fourth Seat", Zygor
 -- 'Leveling Guides\The War Within (70-80)\Story Campaigns\Intro & Isle of Dorn (Story Only)' steps 104-172
 -- (ZygorLevelingCommonTWW.lua:3777-4036): 78460 Hypocenter, 78468 The Archive, 78457 Stones of Dornogal,
 -- 78459 State of the Union, 78461 The Fourth Seat, 78464 Delve into the Earth, 79553 A Natural Remedy,
 -- 78463 Building Blocks, 78462 Echoes of Compassion, 78470 The Proscenium, 79701 The Cavalry is Here,
 -- 79721 Fire in the Hole and the offer of 78471 Convergence.
 -- Positions: the guide points through UiMapAssignment (UiMap 2339 Dornogal, 2248 Isle of Dorn -> map 2552), as the
--- guide table's world_x/world_y; z = the `.bots floors` surface probed on slice-i1333 at (x, y).
+-- guide table's world_x/world_y; z = the `.bots floors` surface probed at (x, y).
 -- Gossip option ids are the guide's `|gossip` ids; menus 91320-91331 are private (retail's menu ids are not known).
--- The Earthcrawl Mines (map 2680) is not on this server (item 1351): its four in-delve objectives are credited by the
+-- The Earthcrawl Mines (map 2680) is not on this server: its four in-delve objectives are credited by the
 -- stand-in in zone_isle_of_dorn.cpp.
 
 SET @CGUID := 99313330;
