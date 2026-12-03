@@ -20,7 +20,15 @@
 #include "Chat.h"
 #include "ChatCommand.h"
 #include "ChallengeModeRun.h"
+#include "MythicPlusPackets.h"
+#include "PacketOperators.h"
+#include "WorldPacket.h"
+#include "WorldSession.h"
 #include "Creature.h"
+#include "GameTime.h"
+#include "Group.h"
+#include "StringConvert.h"
+#include "Util.h"
 #include "InstanceScenario.h"
 #include "Map.h"
 #include "DB2Stores.h"
@@ -63,6 +71,7 @@ public:
             { "status", HandleMythicPlusStatusCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "timer", HandleMythicPlusTimerCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
             { "forces", HandleMythicPlusForcesCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
+            { "probecomplete", HandleMythicPlusProbeCompleteCommand, rbac::RBAC_PERM_COMMAND_MYTHICPLUS, Console::Yes },
         };
         static ChatCommandTable commandTable =
         {
@@ -242,6 +251,16 @@ public:
             if (creature->IsAlive() && weights.contains(creature->GetEntry()) && !creature->IsDungeonBoss())
                 candidates.push_back(creature);
 
+        // creatures without a spawn (.npc add temp) near the player
+        for (auto const& [entry, weight] : weights)
+        {
+            std::list<Creature*> nearby;
+            player->GetCreatureListWithEntryInGrid(nearby, entry, 100.0f);
+            for (Creature* creature : nearby)
+                if (!creature->GetSpawnId() && creature->IsAlive() && !creature->IsDungeonBoss())
+                    candidates.push_back(creature);
+        }
+
         uint32 killed = 0;
         for (Creature* creature : candidates)
         {
@@ -259,6 +278,70 @@ public:
         }
 
         handler->SendSysMessage(Trinity::StringFormat("Mythic+ forces: {} killed {} creatures, {}", player->GetName(), killed, DescribeForces(map)));
+        return true;
+    }
+
+    // .mythicplus probecomplete <player> <tail>: sends the player an SMSG_CHALLENGE_MODE_COMPLETE whose MythicPlusRun is
+    // map 249 level 7, 123456 ms, completed, followed by the tail tokens: i<n> int32, u<n> uint32, f<n> float,
+    // b<n> one bit, F flush bits, M one member per party member (guid, 6-bit name length, eligible bit, flush, name),
+    // N one member per party member without the eligible bit. Reads the client's packet layout through GetChallengeCompletionInfo().
+    static bool HandleMythicPlusProbeCompleteCommand(ChatHandler* handler, PlayerIdentifier target, Tail tail)
+    {
+        Player* player = target.GetConnectedPlayer();
+        if (!player)
+            return false;
+
+        WorldPackets::MythicPlus::MythicPlusRun run;
+        run.MapChallengeModeID = 249;
+        run.Completed = true;
+        run.Level = 7;
+        run.DurationMs = 123456;
+        run.StartDate = GameTime::GetGameTime() - 124;
+        run.CompletionDate = GameTime::GetGameTime();
+        run.Season = sMythicPlusMgr->GetSeasonNumber();
+        run.KeystoneAffixIDs = { 162, 0, 0, 0 };
+
+        std::vector<Player*> members = { player };
+        if (Group* group = player->GetGroup())
+        {
+            members.clear();
+            for (GroupReference const& itr : group->GetMembers())
+                members.push_back(itr.GetSource());
+        }
+
+        WorldPacket packet(SMSG_CHALLENGE_MODE_COMPLETE, 200);
+        packet << run;
+        for (std::string_view token : Trinity::Tokenize(tail, ' ', false))
+        {
+            char kind = token[0];
+            std::string_view value = token.substr(1);
+            switch (kind)
+            {
+                case 'i': packet << int32(Trinity::StringTo<int32>(value).value_or(0)); break;
+                case 'u': packet << uint32(Trinity::StringTo<uint32>(value).value_or(0)); break;
+                case 'f': packet << float(Trinity::StringTo<float>(value).value_or(0.0f)); break;
+                case 'b': packet.WriteBit(Trinity::StringTo<uint32>(value).value_or(0) != 0); break;
+                case 'F': packet.FlushBits(); break;
+                case 'M':
+                case 'N':
+                    for (Player* member : members)
+                    {
+                        packet << member->GetGUID();
+                        packet.WriteBits(member->GetName().size(), 6);
+                        if (kind == 'M')
+                            packet.WriteBit(true);
+                        packet.FlushBits();
+                        packet.WriteString(member->GetName());
+                    }
+                    break;
+                default:
+                    handler->SendSysMessage(Trinity::StringFormat("unknown token {}", token));
+                    return false;
+            }
+        }
+        packet.FlushBits();
+        player->SendDirectMessage(&packet);
+        handler->SendSysMessage(Trinity::StringFormat("probecomplete: sent {} bytes, {} members", packet.size(), members.size()));
         return true;
     }
 

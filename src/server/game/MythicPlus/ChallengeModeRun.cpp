@@ -128,8 +128,8 @@ void ChallengeModeRun::OnScenarioCompleted()
     if (_state != ChallengeModeRunState::Running)
         return;
 
-    _state = ChallengeModeRunState::Completed;
     _finalDurationMs = GetElapsedMs();
+    _state = ChallengeModeRunState::Completed;
 
     uint32 upgradeLevels = ComputeUpgradeLevels(_finalDurationMs);
     bool inTime = upgradeLevels > 0;
