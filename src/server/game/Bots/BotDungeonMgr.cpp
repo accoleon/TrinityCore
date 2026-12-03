@@ -226,6 +226,7 @@ namespace
     /// A walk hold, once begun, ends only when every member is within this fraction of the gather radius
     /// (12 yd -> 8 yd). Released at the radius itself, the anchor stepped on the tick a trailing follower crossed back
     /// inside it, the shape flipped to strung out again, and the party crept along with one member at the radius edge.
+    /// A member standing on its arrived follow stop (`BotAI::StandsOnFollowStop`) releases at the full gather radius.
     constexpr float BOT_DUNGEON_WALK_RELEASE_FRACTION = 2.0f / 3.0f;
     /// The yards an area spell's radius is widened by when a non-tank's area spell is tested against the
     /// creatures that are not fighting the party (the caster or its pet moves between two tests).
@@ -7142,6 +7143,8 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
     float const radius = radiusOverride > 0.0f ? radiusOverride
         : std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
 
+    float const fullRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+
     outRecovering = false;
     if (outCrossing)
         *outCrossing = 0;
@@ -7227,7 +7230,13 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
                 }
             }
         }
-        if (distance <= radius && sight)
+        bool near = distance <= radius && sight;
+        // A member standing on its arrived follow stop is as close as the follow layer puts it: a running walk hold's
+        // tighter release radius does not apply to it, the full gather radius does.
+        if (!near && radiusOverride > 0.0f && sight && member->IsAlive() && distance <= fullRadius)
+            if (BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()))
+                near = ai->StandsOnFollowStop(bot->GetGUID(), now);
+        if (near)
             ++outNear;
         else if (std::max(distance, 0.1f) > outWorstDistance)
         {
@@ -8830,7 +8839,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::GatherHold(Player* bot, Run& run
     uint32 crossing = 0;
     Player* worst = nullptr;
 
-    // A walk hold already running releases at the tighter radius (BOT_DUNGEON_WALK_RELEASE_FRACTION).
+    // A walk hold already running releases at the tighter radius (BOT_DUNGEON_WALK_RELEASE_FRACTION); a member standing
+    // on its arrived follow stop releases at the full gather radius (`PartyGathered`).
     float const releaseRadius = beforeWalk && clock.SinceMs
         ? std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS)) * BOT_DUNGEON_WALK_RELEASE_FRACTION
         : 0.0f;

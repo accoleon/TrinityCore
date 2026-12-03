@@ -259,6 +259,10 @@ public:
         y = _claim.Y;
         return true;
     }
+    /// True when the follow layer follows \a anchor and the bot stands still on a follow stop it has arrived at: the
+    /// layer ran within `BOT_STOP_RESUME_MS` of \a now, no spline is in flight, the bot is within `BOT_STOP_ARRIVED_YD`
+    /// (2D) of the stop.
+    bool StandsOnFollowStop(ObjectGuid anchor, uint32 now) const;
     void ClaimSpot(float x, float y) { _claim.Has = true; _claim.X = x; _claim.Y = y; }
     /// (x, y) lies within \a minYd (2D) of another party member on \a me's map, or of the spot another member
     /// claimed (`GetClaimedSpot`). \a ownSpot: (x, y) is where \a me stands now; a member standing there yields only when
