@@ -103,6 +103,7 @@ TC_GAME_API extern DB2Storage<DifficultyEntry>                      sDifficultyS
 TC_GAME_API extern DB2Storage<DriveCapabilityEntry>                 sDriveCapabilityStore;
 TC_GAME_API extern DB2Storage<DriveCapabilityTierEntry>             sDriveCapabilityTierStore;
 TC_GAME_API extern DB2Storage<EncounterEventEntry>                  sEncounterEventStore;
+TC_GAME_API extern DB2Storage<DisplaySeasonEntry>                   sDisplaySeasonStore;
 TC_GAME_API extern DB2Storage<DungeonEncounterEntry>                sDungeonEncounterStore;
 TC_GAME_API extern DB2Storage<DurabilityCostsEntry>                 sDurabilityCostsStore;
 TC_GAME_API extern DB2Storage<DurabilityQualityEntry>               sDurabilityQualityStore;
@@ -521,10 +522,10 @@ public:
     float GetCurveValueAt(CurveInterpolationMode mode, std::span<DBCPosition2D const> points, float x) const;
     static std::string_view GetDifficultyName(Difficulty difficulty);
     EmotesTextSoundEntry const* GetTextSoundEmoteFor(uint32 emote, uint8 race, uint8 gender, uint8 class_) const;
-    void InitializeActiveMythicPlusSeason(int32 milestoneSeasonOverride, int32 displaySeason);
+    void InitializeActiveMythicPlusSeason(int32 milestoneSeasonOverride, int32 displaySeasonOverride);
     MythicPlusSeasonEntry const* GetActiveMythicPlusSeason() const;
     int32 GetActiveMythicPlusMilestoneSeason() const;
-    int32 GetActiveMythicPlusDisplaySeason() const;
+    DisplaySeasonEntry const* GetActiveDisplaySeason() const;
     PvpSeasonEntry const* GetActivePvpSeason() const;
     float EvaluateExpectedStat(ExpectedStatType stat, uint32 level, int32 expansion, uint32 contentTuningId, Classes unitClass, int32 mythicPlusMilestoneSeason) const;
     std::vector<uint32> const* GetFactionTeamList(uint32 faction) const;

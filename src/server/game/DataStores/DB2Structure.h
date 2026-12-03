@@ -1623,6 +1623,17 @@ struct DriveCapabilityTierEntry
     int32 OrderIndex;
 };
 
+struct DisplaySeasonEntry
+{
+    LocalizedString Name;
+    uint32 ID;
+    int32 Season;                                                   // Mythic+ display season number (ModifierTree type 250)
+    int32 ExpansionSeason;                                          // season number within its expansion
+    int32 Expansion;
+    int32 Unknown5;
+    int32 Unknown6;
+};
+
 struct DungeonEncounterEntry
 {
     LocalizedString Name;

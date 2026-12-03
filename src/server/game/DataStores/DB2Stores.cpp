@@ -135,6 +135,7 @@ DB2Storage<DestructibleModelDataEntry>          sDestructibleModelDataStore("Des
 DB2Storage<DifficultyEntry>                     sDifficultyStore("Difficulty.db2", &DifficultyLoadInfo::Instance);
 DB2Storage<DriveCapabilityEntry>                sDriveCapabilityStore("DriveCapability.db2", &DriveCapabilityLoadInfo::Instance);
 DB2Storage<DriveCapabilityTierEntry>            sDriveCapabilityTierStore("DriveCapabilityTier.db2", &DriveCapabilityTierLoadInfo::Instance);
+DB2Storage<DisplaySeasonEntry>                  sDisplaySeasonStore("DisplaySeason.db2", &DisplaySeasonLoadInfo::Instance);
 DB2Storage<DungeonEncounterEntry>               sDungeonEncounterStore("DungeonEncounter.db2", &DungeonEncounterLoadInfo::Instance);
 DB2Storage<DurabilityCostsEntry>                sDurabilityCostsStore("DurabilityCosts.db2", &DurabilityCostsLoadInfo::Instance);
 DB2Storage<DurabilityQualityEntry>              sDurabilityQualityStore("DurabilityQuality.db2", &DurabilityQualityLoadInfo::Instance);
@@ -526,7 +527,7 @@ namespace
     std::unordered_map<std::pair<uint32 /*level*/, int32 /*expansion*/>, ExpectedStatEntry const*> _expectedStatsByLevel;
     MythicPlusSeasonEntry const* _activeMythicPlusSeason = nullptr;
     int32 _activeMythicPlusMilestoneSeason = 0;
-    int32 _activeMythicPlusDisplaySeason = 0;
+    DisplaySeasonEntry const* _activeDisplaySeason = nullptr;
     PvpSeasonEntry const* _activePvpSeason = nullptr;
     std::unordered_map<uint32 /*contentTuningId*/, std::vector<ContentTuningXExpectedEntry const*>> _expectedStatModsByContentTuning;
     FactionTeamContainer _factionTeams;
@@ -797,6 +798,7 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, LocaleConstant defaul
     LOAD_DB2(sDifficultyStore);
     LOAD_DB2(sDriveCapabilityStore);
     LOAD_DB2(sDriveCapabilityTierStore);
+    LOAD_DB2(sDisplaySeasonStore);
     LOAD_DB2(sDungeonEncounterStore);
     LOAD_DB2(sDurabilityCostsStore);
     LOAD_DB2(sDurabilityQualityStore);
@@ -2570,9 +2572,9 @@ int32 DB2Manager::GetActiveMythicPlusMilestoneSeason() const
     return _activeMythicPlusMilestoneSeason;
 }
 
-int32 DB2Manager::GetActiveMythicPlusDisplaySeason() const
+DisplaySeasonEntry const* DB2Manager::GetActiveDisplaySeason() const
 {
-    return _activeMythicPlusDisplaySeason;
+    return _activeDisplaySeason;
 }
 
 PvpSeasonEntry const* DB2Manager::GetActivePvpSeason() const
@@ -2580,7 +2582,7 @@ PvpSeasonEntry const* DB2Manager::GetActivePvpSeason() const
     return _activePvpSeason;
 }
 
-void DB2Manager::InitializeActiveMythicPlusSeason(int32 milestoneSeasonOverride, int32 displaySeason)
+void DB2Manager::InitializeActiveMythicPlusSeason(int32 milestoneSeasonOverride, int32 displaySeasonOverride)
 {
     MythicPlusSeasonEntry const* active = nullptr;
     for (MythicPlusSeasonEntry const* season : sMythicPlusSeasonStore)
@@ -2600,16 +2602,27 @@ void DB2Manager::InitializeActiveMythicPlusSeason(int32 milestoneSeasonOverride,
     else
         _activeMythicPlusMilestoneSeason = active ? active->MilestoneSeason : 0;
 
-    // DisplaySeason.db2 (the source of the display season number) is not loaded, so the number comes from configuration
-    _activeMythicPlusDisplaySeason = displaySeason;
+    _activeDisplaySeason = nullptr;
+    for (DisplaySeasonEntry const* season : sDisplaySeasonStore)
+    {
+        if (displaySeasonOverride)
+        {
+            if (season->Season == displaySeasonOverride)
+                _activeDisplaySeason = season;
+        }
+        else if (season->Expansion == CURRENT_EXPANSION && (!_activeDisplaySeason || season->Season > _activeDisplaySeason->Season))
+            _activeDisplaySeason = season;
+    }
 
     _activePvpSeason = nullptr;
     for (PvpSeasonEntry const* pvpSeason : sPvpSeasonStore)
         if (pvpSeason->MilestoneSeason == _activeMythicPlusMilestoneSeason)
             _activePvpSeason = pvpSeason;
 
-    TC_LOG_INFO("server.loading", "Active Mythic+ season: id {} milestone season {}{} display season {}, PvpSeason id {}", active ? active->ID : 0, _activeMythicPlusMilestoneSeason,
-        milestoneSeasonOverride ? " (MythicPlus.MilestoneSeason override)" : "", _activeMythicPlusDisplaySeason, _activePvpSeason ? _activePvpSeason->ID : 0);
+    TC_LOG_INFO("server.loading", "Active Mythic+ season: id {} milestone season {}{}, DisplaySeason id {} display season {}{}, PvpSeason id {}",
+        active ? active->ID : 0, _activeMythicPlusMilestoneSeason, milestoneSeasonOverride ? " (MythicPlus.MilestoneSeason override)" : "",
+        _activeDisplaySeason ? _activeDisplaySeason->ID : 0, _activeDisplaySeason ? _activeDisplaySeason->Season : 0,
+        displaySeasonOverride ? " (MythicPlus.DisplaySeason override)" : "", _activePvpSeason ? _activePvpSeason->ID : 0);
 }
 
 float DB2Manager::EvaluateExpectedStat(ExpectedStatType stat, uint32 level, int32 expansion, uint32 contentTuningId, Classes unitClass, int32 mythicPlusMilestoneSeason) const

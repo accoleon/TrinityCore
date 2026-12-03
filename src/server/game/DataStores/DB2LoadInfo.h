@@ -1836,6 +1836,22 @@ struct DriveCapabilityTierLoadInfo
     static constexpr DB2LoadInfo Instance{ Fields, 5, &DriveCapabilityTierMeta::Instance, HOTFIX_SEL_DRIVE_CAPABILITY_TIER };
 };
 
+struct DisplaySeasonLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[7] =
+    {
+        { .IsSigned = false, .Type = FT_STRING, .Name = "Name" },
+        { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Season" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "ExpansionSeason" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Expansion" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Unknown5" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Unknown6" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 7, &DisplaySeasonMeta::Instance, HOTFIX_SEL_DISPLAY_SEASON };
+};
+
 struct DungeonEncounterLoadInfo
 {
     static constexpr DB2FieldMeta Fields[11] =
