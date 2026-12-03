@@ -1,0 +1,19 @@
+# d2) Windrunner Spire (map 2805) at the lfg_dungeon_template 2740 position as a non-GM, out of any group:
+# Mythic refused by PlayerCondition 128902, Heroic by PlayerCondition 128899; the client's own error text is read back
+type .gm off
+type .tele SilvermoonCityMidnight
+expect 'eval return {g=IsInGroup(),map=select(8,GetInstanceInfo())}' 'results[0].map' == 0 60
+expect 'eval E={} F=F or CreateFrame("Frame") F:SetScript("OnEvent",function(_,e,a,b) table.insert(E,e.."|"..tostring(a).."|"..tostring(b)) end) return {ok=true}' 'results[0].ok' == true
+expect 'eval F:RegisterEvent("UI_ERROR_MESSAGE") local ok=pcall(F.RegisterEvent,F,"TRANSFER_ABORTED") return {ok=true,t=ok}' 'results[0].ok' == true
+expect 'eval SetDungeonDifficultyID(23) return {ok=true}' 'results[0].ok' == true
+expect 'eval return {d=GetDungeonDifficultyID()}' 'results[0].d' == 23 20
+type .go xyz 5345.56 -3277.4 86.74 2805
+sleep 3
+expect 'eval local f=DEFAULT_CHAT_FRAME return {m=tostring((f:GetMessageInfo(f:GetNumMessages())))}' 'results[0].m' ~= 'This dungeon is not currently available on Mythic difficulty' 20
+expect 'eval return {map=select(8,GetInstanceInfo())}' 'results[0].map' == 0
+expect 'eval E={} SetDungeonDifficultyID(2) return {ok=true}' 'results[0].ok' == true
+expect 'eval return {d=GetDungeonDifficultyID()}' 'results[0].d' == 2 20
+type .go xyz 5345.56 -3277.4 86.74 2805
+sleep 3
+expect 'eval local f=DEFAULT_CHAT_FRAME return {m=tostring((f:GetMessageInfo(f:GetNumMessages())))}' 'results[0].m' ~= 'This dungeon is not currently available on Heroic difficulty' 20
+expect 'eval return {map=select(8,GetInstanceInfo())}' 'results[0].map' == 0
