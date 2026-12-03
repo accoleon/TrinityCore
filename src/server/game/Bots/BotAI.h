@@ -333,7 +333,8 @@ private:
     /// The follow in an instance (true: this owns the tick's movement).
     void UpdateStopFollow(Player* anchor, uint32 now);
     void NoteAnchorTrail(Player* anchor);
-    /// Why a stop at (x, y, z) fails for \a anchor ("band", "z", "ray", "sight", "aggro"), nullptr when it passes.
+    /// Why a stop at (x, y, z) fails for \a anchor ("band", "z", "ray", "sight", "aggro"), nullptr when it passes; the
+    /// sight test looks from the eye of a follower standing on the ground at (x, y).
     /// \a hi is the band's far edge.
     char const* StopFails(Player* anchor, float x, float y, float z, float hi);
     /// A PathGenerator path from the follower reaches (x, y, z): its type has neither PATHFIND_NOPATH nor
