@@ -1,0 +1,83 @@
+events before mplus: max id 7199
+> .bots gear Stank provision tank mplus 6
+Stank provisioned 16 item(s); equipped: 16 slot(s), avg ilvl 305.0, lowest head 305 (Tempered Horns of the Jade Warlord), bot level 90
+> .bots gear Stank
+equipped: 16 slot(s), avg ilvl 305.0, lowest head 305 (Tempered Horns of the Jade Warlord), bot level 90
+> .bots gear Shealer provision healer mplus 6
+Shealer provisioned 15 item(s); equipped: 15 slot(s), avg ilvl 305.0, lowest head 305 (Headdress of the First Empire), bot level 90
+> .bots gear Shealer
+equipped: 15 slot(s), avg ilvl 305.0, lowest head 305 (Headdress of the First Empire), bot level 90
+== inventory after mplus 6
+name	bag	slot	itemEntry	bonusListIDs	context
+Shealer	0	0	159236	12841 13440 12699 	16
+Shealer	0	1	251096	12841 13440 13668 12699 	16
+Shealer	0	2	158344	12841 13440 12699 	16
+Shealer	0	4	159257	12841 13440 12699 	16
+Shealer	0	5	251102	12841 13440 12699 	16
+Shealer	0	6	271554	13693 12841 13440 13698 	16
+Shealer	0	7	271557	12841 13440 	16
+Shealer	0	8	251127	12841 13440 12699 	16
+Shealer	0	9	251172	12841 13440 12699 	16
+Shealer	0	10	159459	12841 13440 13668 12699 	16
+Shealer	0	11	273792	12841 13440 13668 12699 	16
+Shealer	0	12	273794	12841 13440 12699 	16
+Shealer	0	13	250223	12841 13440 12699 	16
+Shealer	0	14	193763	12841 13440 12699 	16
+Shealer	0	15	251156	12841 13440 12701 	16
+Shealer	0	35	6948		75
+Stank	0	0	271456	13692 12841 13440 13698 	16
+Stank	0	1	251234	12841 13440 13668 12699 	16
+Stank	0	2	251157	12841 13440 12699 	16
+Stank	0	4	273787	12841 13440 12699 	16
+Stank	0	5	251112	12841 13440 12699 	16
+Stank	0	6	251182	12841 13440 12699 	16
+Stank	0	7	251091	12841 13440 12699 	16
+Stank	0	8	251203	12841 13440 12699 	16
+Stank	0	9	271457	13691 12841 13440 13697 	16
+Stank	0	10	251148	12841 13440 13668 12699 	16
+Stank	0	11	251217	12841 13440 13668 12699 	16
+Stank	0	12	273795	12841 13440 12699 	16
+Stank	0	13	250238	12841 13440 12699 	16
+Stank	0	14	251161	12841 13440 12699 	16
+Stank	0	15	251088	12841 13440 12701 	16
+Stank	0	16	251196	12841 13440 12699 	16
+Stank	0	35	6948		75
+events after mplus: max id 7301
+> .bots gear Stank provision tank mplus 6
+Stank provisioned 0 item(s); equipped: 16 slot(s), avg ilvl 305.0, lowest head 305 (Tempered Horns of the Jade Warlord), bot level 90
+== role_set/role_piece/equipped rows, guid 96 Stank / 97 Shealer, id > 7199
+7224|96|equipped|{"item":271456,"type_key":"PLATE","slot":0,"score":305.1869812011719,"replaced_score":273.60333251953125,"replaced_item":251229,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7225|96|equipped|{"item":251234,"type_key":"NECK","slot":1,"score":203.08726501464844,"replaced_score":179.91937255859375,"replaced_item":251234,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7226|96|equipped|{"item":251157,"type_key":"PLATE","slot":2,"score":245.30662536621094,"replaced_score":220.99334716796875,"replaced_item":251157,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7227|96|equipped|{"item":273787,"type_key":"PLATE","slot":4,"score":345.9752197265625,"replaced_score":311.6885681152344,"replaced_item":273787,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7228|96|equipped|{"item":251112,"type_key":"PLATE","slot":5,"score":224.9976043701172,"replaced_score":202.14773559570312,"replaced_item":251112,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7229|96|equipped|{"item":251182,"type_key":"PLATE","slot":6,"score":328.46783447265625,"replaced_score":295.7249755859375,"replaced_item":251182,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7230|96|equipped|{"item":251091,"type_key":"PLATE","slot":7,"score":241.65850830078125,"replaced_score":217.51190185546875,"replaced_item":251091,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7231|96|equipped|{"item":251203,"type_key":"PLATE","slot":8,"score":185.2819061279297,"replaced_score":166.75888061523438,"replaced_item":251203,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7232|96|equipped|{"item":271457,"type_key":"PLATE","slot":9,"score":228.47262573242188,"replaced_score":204.193359375,"replaced_item":251081,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7233|96|equipped|{"item":251148,"type_key":"FINGER","slot":10,"score":210.74549865722656,"replaced_score":186.70396423339844,"replaced_item":251148,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7234|96|equipped|{"item":251217,"type_key":"FINGER","slot":11,"score":205.08840942382812,"replaced_score":181.69223022460938,"replaced_item":251217,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7235|96|equipped|{"item":273795,"type_key":"TRINKET","slot":12,"score":203.85723876953125,"replaced_score":180.6015167236328,"replaced_item":273795,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7236|96|equipped|{"item":250238,"type_key":"TRINKET","slot":13,"score":203.85723876953125,"replaced_score":180.6015167236328,"replaced_item":250238,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7237|96|equipped|{"item":251161,"type_key":"CLOAK","slot":14,"score":139.35116577148438,"replaced_score":124.42024230957031,"replaced_item":251161,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7238|96|equipped|{"item":251088,"type_key":"AXE","slot":15,"score":936.6910400390625,"replaced_score":829.834716796875,"replaced_item":251088,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7239|96|equipped|{"item":251196,"type_key":"SHIELD","slot":16,"score":655.5348510742188,"replaced_score":596.3565673828125,"replaced_item":251196,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7240|96|role_set|{"role":"Tank","spec":73,"shield_tank":true,"result":"provisioned","picks":16,"scanned":131939,"scored":169,"carried":16,"scaled_up":0,"level_scaling":0,"worn_better":0,"conjured":16,"equipped":16,"dropped":0,"below_band":0}
+7261|97|role_piece|{"role":"Healer","item":159667,"slot":16,"outcome":"skipped","usable":false,"upgrade":false,"best_slot":255,"score":0,"worn_score":0,"reason":"the main hand takes the two-hander 251156"}
+7262|97|role_piece|{"role":"Healer","item":251188,"slot":17,"outcome":"skipped","usable":true,"upgrade":false,"best_slot":15,"score":580.9417114257812,"worn_score":809.400390625,"reason":"not better than the equipped item (580.9 <= 809.4)"}
+7263|97|equipped|{"item":159236,"type_key":"CLOTH","slot":0,"score":354.14349365234375,"replaced_score":313.7643127441406,"replaced_item":159236,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7264|97|equipped|{"item":251096,"type_key":"NECK","slot":1,"score":129.98056030273438,"replaced_score":115.15257263183594,"replaced_item":251096,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7265|97|equipped|{"item":158344,"type_key":"CLOTH","slot":2,"score":265.7251281738281,"replaced_score":235.4357452392578,"replaced_item":158344,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7266|97|equipped|{"item":159257,"type_key":"CLOTH","slot":4,"score":354.3735046386719,"replaced_score":313.98431396484375,"replaced_item":159257,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7267|97|equipped|{"item":251102,"type_key":"CLOTH","slot":5,"score":208.96568298339844,"replaced_score":185.1476287841797,"replaced_item":251102,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7268|97|equipped|{"item":271554,"type_key":"CLOTH","slot":6,"score":279.94708251953125,"replaced_score":246.50953674316406,"replaced_item":251160,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7269|97|equipped|{"item":271557,"type_key":"CLOTH","slot":7,"score":209.8257293701172,"replaced_score":185.08853149414062,"replaced_item":159243,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7270|97|equipped|{"item":251127,"type_key":"CLOTH","slot":8,"score":156.4119110107422,"replaced_score":138.58229064941406,"replaced_item":251127,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7271|97|equipped|{"item":251172,"type_key":"CLOTH","slot":9,"score":207.22109985351562,"replaced_score":183.60206604003906,"replaced_item":251172,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7272|97|equipped|{"item":159459,"type_key":"FINGER","slot":10,"score":131.365966796875,"replaced_score":116.37992858886719,"replaced_item":159459,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7273|97|equipped|{"item":273792,"type_key":"FINGER","slot":11,"score":129.30325317382812,"replaced_score":114.55252075195312,"replaced_item":273792,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7274|97|equipped|{"item":273794,"type_key":"TRINKET","slot":12,"score":175.1256866455078,"replaced_score":155.14759826660156,"replaced_item":273794,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7275|97|equipped|{"item":250223,"type_key":"TRINKET","slot":13,"score":175.1256866455078,"replaced_score":155.14759826660156,"replaced_item":250223,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7276|97|equipped|{"item":193763,"type_key":"CLOAK","slot":14,"score":53.062992095947266,"replaced_score":47.033790588378906,"replaced_item":193763,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7277|97|equipped|{"item":251156,"type_key":"TH_STAFF","slot":15,"score":913.6254272460938,"replaced_score":809.400390625,"replaced_item":251156,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":256}
+7278|97|role_set|{"role":"Healer","spec":256,"shield_tank":false,"result":"provisioned","picks":15,"scanned":132374,"scored":181,"carried":15,"scaled_up":0,"level_scaling":0,"worn_better":2,"conjured":15,"equipped":15,"dropped":0,"below_band":0}

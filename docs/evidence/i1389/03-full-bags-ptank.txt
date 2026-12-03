@@ -1,0 +1,45 @@
+Ptank: unpatched mythic + unpatched mplus 6 (7/16 equipped, backpack full of displaced pieces), then the patched mplus 6. events before: max id 7437
+Ptank provisioned 8 item(s); equipped: 16 slot(s), avg ilvl 304.1, lowest mainhand 292 (Warworn Cleaver), bot level 90
+bag	slot	itemEntry	bonusListIDs	context
+0	0	271456	13692 12841 13440 13698 	16
+0	1	251234	12841 13440 13668 12699 	16
+0	2	251157	12841 13440 12699 	16
+0	4	273787	12841 13440 12699 	16
+0	5	251112	12841 13440 12699 	16
+0	6	251182	12841 13440 12699 	16
+0	7	251091	12841 13440 12699 	16
+0	8	251203	12841 13440 12699 	16
+0	9	271457	13691 12841 13440 13697 	16
+0	10	251148	12841 13440 13668 12699 	16
+0	11	251217	12841 13440 13668 12699 	16
+0	12	273795	12841 13440 12699 	16
+0	13	250238	12841 13440 12699 	16
+0	14	251161	12841 13440 12699 	16
+0	15	251088	12833 13439 12701 	23
+0	16	251196	12841 13440 12699 	16
+0	35	6948		75
+0	36	187748		75
+0	37	187745		75
+0	38	187744		75
+0	39	187743		75
+0	40	187747		75
+0	41	187746		75
+0	42	25		75
+0	43	2362		75
+0	44	251229	12833 13439 12699 	23
+0	45	251234	12833 13439 13668 12699 	23
+0	46	251157	12833 13439 12699 	23
+0	47	273787	12833 13439 12699 	23
+0	48	251112	12833 13439 12699 	23
+0	49	251182	12833 13439 12699 	23
+0	50	251091	12833 13439 12699 	23
+7468|role_piece|{"role":"Tank","item":251088,"slot":15,"outcome":"skipped","usable":false,"upgrade":false,"best_slot":255,"score":936.6910400390625,"worn_score":0,"reason":"no free/eligible equipment slot"}
+7469|equipped|{"item":251203,"type_key":"PLATE","slot":8,"score":185.2819061279297,"replaced_score":166.75888061523438,"replaced_item":251203,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7470|equipped|{"item":271457,"type_key":"PLATE","slot":9,"score":228.47262573242188,"replaced_score":204.193359375,"replaced_item":251081,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7471|equipped|{"item":251148,"type_key":"FINGER","slot":10,"score":210.74549865722656,"replaced_score":186.70396423339844,"replaced_item":251148,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7472|equipped|{"item":251217,"type_key":"FINGER","slot":11,"score":205.08840942382812,"replaced_score":181.69223022460938,"replaced_item":251217,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7473|equipped|{"item":273795,"type_key":"TRINKET","slot":12,"score":203.85723876953125,"replaced_score":180.6015167236328,"replaced_item":273795,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7474|equipped|{"item":250238,"type_key":"TRINKET","slot":13,"score":203.85723876953125,"replaced_score":180.6015167236328,"replaced_item":250238,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7475|equipped|{"item":251161,"type_key":"CLOAK","slot":14,"score":139.35116577148438,"replaced_score":124.42024230957031,"replaced_item":251161,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7476|equipped|{"item":251196,"type_key":"SHIELD","slot":16,"score":655.5348510742188,"replaced_score":596.3565673828125,"replaced_item":251196,"replaced_ilvl":292,"ilvl":305,"in_place":true,"spec":73}
+7477|role_set|{"role":"Tank","spec":73,"shield_tank":true,"result":"provisioned","picks":8,"scanned":131939,"scored":162,"carried":17,"scaled_up":0,"level_scaling":0,"worn_better":1,"conjured":8,"equipped":8,"dropped":0,"below_band":0}
