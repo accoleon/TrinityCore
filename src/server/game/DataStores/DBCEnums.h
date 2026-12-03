@@ -2029,8 +2029,8 @@ enum class ModifierTreeType : int32
     MythicPlusKeystoneLevelEqualOrGreaterThan                           = 247, /*NYI*/ // Mythic Plus Keystone Level Atleast {#Level}
     MythicPlusCompletedInTime                                           = 248, /*NYI*/ // Mythic Plus Completed In Time
     MythicPlusMapChallengeMode                                          = 249, /*NYI*/ // Mythic Plus Map Challenge Mode {MapChallengeMode}
-    MythicPlusDisplaySeason                                             = 250, /*NYI*/ // Mythic Plus Display Season {#Season}
-    MythicPlusMilestoneSeason                                           = 251, /*NYI*/ // Mythic Plus Milestone Season {#Season}
+    MythicPlusDisplaySeason                                             = 250, // Mythic Plus Display Season {#Season}
+    MythicPlusMilestoneSeason                                           = 251, // Mythic Plus Milestone Season {#Season}
     PlayerVisibleRace                                                   = 252, // Player visible race is "{ChrRaces}"
     TargetVisibleRace                                                   = 253, // Target visible race is "{ChrRaces}"
     FriendshipRepReactionEqual                                          = 254, // Friendship rep reaction is exactly "{FriendshipRepReaction}"
