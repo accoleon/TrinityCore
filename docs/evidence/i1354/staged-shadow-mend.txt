@@ -1,0 +1,28 @@
+# GM-staged Shadow Mend check (Qzdisc, Discipline 256, Protective Light 193063 known; binary baf2ac7a0a)
+# console: bots enemycast Qzdisc 241809 0 ; (8 s) bots cast Qzdisc 186263 self ; (6 s) bots cast Qzdisc 186263 self
+# t | feature | type | source | spell | kind | original | damage | heal amount | target | cast result | hp | killed
+1796256880547 | test | enemycast |  | 0 |  |  |  |  |  | 0 |  | 
+1796256880552 | damage | taken | Curious Yearling | 0 | melee | 0 | 0 |  |  |  | 97500 | 0
+1796256882560 | damage | taken | Curious Yearling | 0 | melee | 22445 | 19513 |  |  |  | 77987 | 0
+1796256886597 | damage | taken | Qzdisc | 32409 | spell | 4715 | 2755 |  |  |  | 93696 | 0
+1796256886878 | damage | taken | Curious Yearling | 0 | melee | 15256 | 13263 |  |  |  | 81965 | 0
+1796256888883 | damage | taken | Curious Yearling | 0 | melee | 22012 | 19137 |  |  |  | 62828 | 0
+1796256889826 | test | cast |  | 186263 |  |  |  |  | Qzdisc | 91 |  | 
+1796256890890 | damage | taken | Curious Yearling | 0 | melee | 21509 | 6889 |  |  |  | 55939 | 0
+1796256894711 | damage | taken | Curious Yearling | 0 | melee | 15931 | 12113 |  |  |  | 60326 | 0
+1796256894904 | heal | done |  | 186263 |  |  |  | 59408 | Qzdisc |  |  | 
+1796256895907 | damage | taken | Qzdisc | 186439 | spell | 2102 | 0 |  |  |  | 102380 | 0
+1796256895957 | damage | taken | Curious Yearling | 0 | melee | 0 | 0 |  |  |  | 102380 | 0
+1796256896904 | damage | taken | Qzdisc | 186439 | spell | 2102 | 0 |  |  |  | 102380 | 0
+1796256897110 | test | cast |  | 186263 |  |  |  |  | Qzdisc | 126 |  | 
+1796256897909 | damage | taken | Qzdisc | 186439 | spell | 2102 | 0 |  |  |  | 102380 | 0
+1796256897959 | damage | taken | Curious Yearling | 0 | melee | 15456 | 3425 |  |  |  | 98955 | 0
+1796256898911 | damage | taken | Qzdisc | 186439 | spell | 2102 | 2102 |  |  |  | 96853 | 0
+1796256899907 | damage | taken | Qzdisc | 186439 | spell | 2102 | 2102 |  |  |  | 97036 | 0
+1796256899967 | damage | taken | Curious Yearling | 0 | melee | 13725 | 11932 |  |  |  | 86272 | 0
+1796256900911 | damage | taken | Qzdisc | 186439 | spell | 2102 | 2102 |  |  |  | 84170 | 0
+1796256901906 | damage | taken | Qzdisc | 186439 | spell | 2102 | 2102 |  |  |  | 85667 | 0
+1796256901967 | damage | taken | Curious Yearling | 0 | melee | 19616 | 17054 |  |  |  | 69781 | 0
+1796256903972 | damage | taken | Curious Yearling | 0 | melee | 15003 | 0 |  |  |  | 70302 | 0
+1796256905976 | damage | taken | Curious Yearling | 0 | melee | 15898 | 3243 |  |  |  | 67969 | 0
+1796256907982 | damage | taken | Curious Yearling | 0 | melee | 18127 | 15759 |  |  |  | 53318 | 0
