@@ -25,6 +25,7 @@
 #include <string>
 #include <vector>
 
+class Creature;
 class InstanceMap;
 class Item;
 class Player;
@@ -41,6 +42,8 @@ enum class ChallengeModeRunState : uint8
 // the world elapsed timer id the client's scenario tracker reads as the challenge mode timer (Enum.WorldElapsedTimerTypes.ChallengeMode)
 static constexpr int32 CHALLENGE_MODE_ELAPSED_TIMER_ID = 1;
 static constexpr uint32 CHALLENGE_MODE_COUNTDOWN_SECONDS = 10;
+// Challenger's Might: effect 0 SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, effect 1 SPELL_AURA_MOD_DAMAGE_PERCENT_DONE (all schools)
+static constexpr uint32 SPELL_CHALLENGERS_MIGHT = 206150;
 
 /**
  * One keystone run in an instance that a Font of Power switched to Mythic Keystone difficulty.
@@ -50,6 +53,7 @@ static constexpr uint32 CHALLENGE_MODE_COUNTDOWN_SECONDS = 10;
  * carries the season's final affix). On completion the keystone owner's Mythic Keystone is upgraded by the levels the
  * time earned (MapChallengeMode CriteriaCount1-3) and moved to another season pool dungeon, or lowered by one level
  * when the run is over time; every party member in the instance gets a character_mythic_plus_run row.
+ * Every hostile creature of the instance carries Challenger's Might for the run's level and affixes.
  */
 class TC_GAME_API ChallengeModeRun
 {
@@ -78,6 +82,15 @@ public:
     // moves the timer so that GetElapsedMs() returns elapsedMs (GM staging of over-time runs)
     void SetElapsedMs(uint32 elapsedMs);
     std::string GetDebugInfo() const;
+
+    // the health and damage multiplier of a keystone level: 7% per level compounding up to +10, 10% per level above
+    static double GetLevelMultiplier(uint32 level);
+    bool HasAffix(int32 affixId) const;
+    // gives a hostile creature of the instance Challenger's Might with the run's level scaling, Fortified on non-boss
+    // and Tyrannical on boss creatures folded into its health (effect 0) and damage (effect 1) percentages
+    void ApplyScaling(Creature* creature) const;
+    // ApplyScaling through the creature's map when that map holds a keystone run
+    static void ApplyScalingInRun(Creature* creature);
 
 private:
     void BeginTimer();

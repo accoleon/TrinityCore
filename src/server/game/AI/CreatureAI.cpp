@@ -17,6 +17,7 @@
 
 #include "CreatureAI.h"
 #include "AreaBoundary.h"
+#include "ChallengeModeRun.h"
 #include "Creature.h"
 #include "CreatureAIImpl.h"
 #include "CreatureTextMgr.h"
@@ -307,7 +308,10 @@ bool CreatureAI::_EnterEvadeMode(EvadeReason /*why*/)
     }
 
     if (me->IsStateRestoredOnEvade())
+    {
         me->RemoveAurasOnEvade();
+        ChallengeModeRun::ApplyScalingInRun(me);
+    }
 
     me->CombatStop(true);
     if (!me->IsTapListNotClearedOnEvade())

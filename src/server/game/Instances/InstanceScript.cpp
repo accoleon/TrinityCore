@@ -795,6 +795,18 @@ DungeonEncounterEntry const* InstanceScript::GetBossDungeonEncounter(Creature co
     return nullptr;
 }
 
+bool InstanceScript::IsEncounterCreature(Creature const* creature) const
+{
+    if (GetBossDungeonEncounter(creature))
+        return true;
+
+    auto creatureInfo = _creatureInfo.find(creature->GetEntry());
+    if (creatureInfo != _creatureInfo.end() && creatureInfo->second < bosses.size())
+        return true;
+
+    return minions.contains(creature->GetEntry());
+}
+
 bool InstanceScript::CheckAchievementCriteriaMeet(uint32 criteria_id, Player const* /*source*/, Unit const* /*target*/ /*= nullptr*/, uint32 /*miscvalue1*/ /*= 0*/)
 {
     TC_LOG_ERROR("misc", "Achievement system call InstanceScript::CheckAchievementCriteriaMeet but instance script for map {} not have implementation for achievement criteria {}",

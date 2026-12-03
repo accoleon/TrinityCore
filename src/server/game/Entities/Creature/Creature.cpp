@@ -17,6 +17,7 @@
 
 #include "Creature.h"
 #include "BattlegroundMgr.h"
+#include "ChallengeModeRun.h"
 #include "CellImpl.h"
 #include "CharmInfo.h"
 #include "CombatPackets.h"
@@ -350,6 +351,8 @@ void Creature::AddToWorld()
 
         if (GetZoneScript())
             GetZoneScript()->OnCreatureCreate(this);
+
+        ChallengeModeRun::ApplyScalingInRun(this);
     }
 }
 
@@ -1607,6 +1610,12 @@ void Creature::SelectLevel()
     UpdateLevelDependantStats();
 }
 
+void Creature::RefreshDifficultyStats()
+{
+    m_creatureDifficulty = GetCreatureTemplate()->GetDifficulty(!IsPet() ? GetMap()->GetDifficultyID() : DIFFICULTY_NONE);
+    SelectLevel();
+}
+
 void Creature::UpdateLevelDependantStats()
 {
     CreatureTemplate const* cInfo = GetCreatureTemplate();
@@ -2340,6 +2349,8 @@ void Creature::Respawn(bool force)
             SelectLevel();
 
             setDeathState(JUST_RESPAWNED);
+
+            ChallengeModeRun::ApplyScalingInRun(this);
 
             CreatureModel display(GetNativeDisplayId(), GetNativeDisplayScale(), 1.0f);
             if (sObjectMgr->GetCreatureModelRandomGender(&display, GetCreatureTemplate()))

@@ -58,11 +58,11 @@ void MythicPlusMgr::Initialize()
     _alternatingAffixes = { };
     _finalAffix = 0;
 
-    std::vector<uint32> levels = ParseList<uint32>(sConfigMgr->GetStringDefault("MythicPlus.AffixLevels", "2 4 7 10"));
+    std::vector<uint32> levels = ParseList<uint32>(sConfigMgr->GetStringDefault("MythicPlus.AffixLevels", "4 7 10 12"));
     if (levels.size() == MAX_KEYSTONE_AFFIXES)
         std::copy(levels.begin(), levels.end(), _affixLevels.begin());
     else
-        TC_LOG_ERROR("server.loading", "MythicPlus.AffixLevels needs {} keystone levels, using 2 4 7 10", MAX_KEYSTONE_AFFIXES);
+        TC_LOG_ERROR("server.loading", "MythicPlus.AffixLevels needs {} keystone levels, using 4 7 10 12", MAX_KEYSTONE_AFFIXES);
 
     _affixOverride = { };
     std::vector<int32> affixOverride = ParseList<int32>(sConfigMgr->GetStringDefault("MythicPlus.Affixes", ""));
@@ -185,9 +185,15 @@ KeystoneAffixes MythicPlusMgr::GetKeystoneAffixes(uint32 keystoneLevel) const
     KeystoneAffixes weekly = GetWeeklyAffixes();
     KeystoneAffixes affixes = { };
     std::size_t count = 0;
+    // the final affix (slot 4) replaces the rotating affix (slot 1) on a keystone that reaches its level
+    bool finalAffixActive = weekly[3] && keystoneLevel >= _affixLevels[3];
     for (std::size_t i = 0; i < MAX_KEYSTONE_AFFIXES; ++i)
+    {
+        if (i == 0 && finalAffixActive)
+            continue;
         if (weekly[i] && keystoneLevel >= _affixLevels[i])
             affixes[count++] = weekly[i];
+    }
     return affixes;
 }
 

@@ -308,6 +308,9 @@ class TC_GAME_API InstanceScript : public ZoneScript
         CreatureBoundary const* GetBossBoundary(uint32 id) const { return id < bosses.size() ? &bosses[id].boundary : nullptr; }
         DungeonEncounterEntry const* GetBossDungeonEncounter(uint32 id) const;
         DungeonEncounterEntry const* GetBossDungeonEncounter(Creature const* creature) const;
+        // a creature that is one of the instance's encounter bosses: a BossAI with a DungeonEncounter, a creature whose
+        // object data names a boss id, or a minion of a boss
+        bool IsEncounterCreature(Creature const* creature) const;
 
         // Achievement criteria additional requirements check
         // NOTE: not use this if same can be checked existed requirement types from AchievementCriteriaRequirementType
