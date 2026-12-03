@@ -1,0 +1,13 @@
+# a) average item level below 256: Season 2 Heroic random 3226 and Den of Nalorakk Heroic 3235 locked with too-low gear score (4), required 256; Normal 3051 open
+expect 'eval return {il=GetAverageItemLevel()}' 'results[0].il' < 256
+expect 'eval local _,r,q,c=GetLFDLockInfo(3226,1) return {r=r,q=q,c=c}' 'results[0].r' == 4
+expect 'eval local _,r,q,c=GetLFDLockInfo(3226,1) return {r=r,q=q,c=c}' 'results[0].q' == 256
+expect 'eval local _,r,q,c=GetLFDLockInfo(3235,1) return {r=r,q=q,c=c}' 'results[0].r' == 4
+expect 'eval local _,r,q,c=GetLFDLockInfo(3235,1) return {r=r,q=q,c=c}' 'results[0].q' == 256
+expect 'eval local l,r=GetLFDLockInfo(3051,1) return {l=l,r=r}' 'results[0].r' == 0
+# Season 1 rows: not in season (1031); Windrunner Spire Heroic: map-difficulty restriction (15)
+expect 'eval local _,r=GetLFDLockInfo(2747,1) return {r=r}' 'results[0].r' == 1031
+expect 'eval local _,r=GetLFDLockInfo(2748,1) return {r=r}' 'results[0].r' == 1031
+expect 'eval local _,r=GetLFDLockInfo(3052,1) return {r=r}' 'results[0].r' == 1031
+expect 'eval local _,r=GetLFDLockInfo(2740,1) return {r=r}' 'results[0].r' == 15
+expect 'eval local _,r=GetLFDLockInfo(3120,1) return {r=r}' 'results[0].r' == 15
