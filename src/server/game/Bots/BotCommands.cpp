@@ -670,6 +670,8 @@ public:
             // The surfaces at a point, top-down, with what the core reads on each (read-only).
             { "floors", HandleBotsFloorsCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             { "wmoscan", HandleBotsWmoScanCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
+            // The two-way eye-height sight test between two points, per direction and per collision kind (read-only).
+            { "eyes", HandleBotsEyesCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             // The under-the-world scan of the roster (read-only) and the exact-point staging teleport.
             { "underworld", HandleBotsUnderworldCommand, rbac::RBAC_PERM_COMMAND_BOTS_UNDERWORLD, Console::Yes },
             // Staging - drive the routed hop's mount + MoveToArriving to a point, with a collision sample.
@@ -3812,6 +3814,107 @@ public:
                 st.areaId, uint32(st.outdoors), st.wmoLocation ? st.wmoLocation->RootId : -1, st.wmoLocation ? st.wmoLocation->GroupId : -1,
                 Z_OFFSET_FIND_HEIGHT, raw.areaId, uint32(raw.outdoors), raw.wmoLocation ? raw.wmoLocation->GroupId : -1);
             above = h;
+        }
+        return true;
+    }
+
+    /// `.bots eyes <map> <ax> <ay> <az> <bx> <by> <bz> [instanceId|botName]`: the two-way eye-height sight test
+    /// (BotSteer::EyesMeetAt) between two feet points, split per direction into the static (vmap, M2 ignored) and the
+    /// dynamic (gameobject) test, with each blocked ray's first hit point, the clear height over each foot and the eye
+    /// heights at which the eyes meet (read-only). The eye height is the named bot's collision height, else 2.0.
+    static bool HandleBotsEyesCommand(ChatHandler* handler, uint32 mapId, float ax, float ay, float az, float bx, float by, float bz, Optional<std::string_view> where)
+    {
+        std::string error;
+        Map* map = ResolveCommandMap(handler, mapId, where, error);
+        if (!map)
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        float eye = 2.0f;
+        PhaseShift const* phase = &PhasingHandler::GetEmptyPhaseShift();
+        if (where && !where->empty() && std::string(*where).find_first_not_of("0123456789") != std::string::npos)
+            if (Player* p = ObjectAccessor::FindConnectedPlayerByName(std::string(*where)))
+            {
+                eye = p->GetCollisionHeight();
+                phase = &p->GetPhaseShift();
+            }
+        auto los = [&](G3D::Vector3 const& s, G3D::Vector3 const& e, LineOfSightChecks checks)
+        {
+            return map->isInLineOfSight(*phase, s.x, s.y, s.z, e.x, e.y, e.z, checks, VMAP::ModelIgnoreFlags::M2);
+        };
+        // The first blocked point along s->e: the shortest prefix of the ray that fails (a longer prefix holds every
+        // surface a shorter one does).
+        auto firstHit = [&](G3D::Vector3 const& s, G3D::Vector3 const& e, LineOfSightChecks checks, G3D::Vector3& hit)
+        {
+            if (los(s, e, checks))
+                return false;
+            float lo = 0.0f, hi = 1.0f;
+            for (int i = 0; i < 30; ++i)
+            {
+                float const mid = 0.5f * (lo + hi);
+                if (los(s, s + (e - s) * mid, checks))
+                    lo = mid;
+                else
+                    hi = mid;
+            }
+            hit = s + (e - s) * hi;
+            return true;
+        };
+        G3D::Vector3 const A(ax, ay, az + eye), B(bx, by, bz + eye);
+        handler->PSendSysMessage("Eyes map %u instance %u eye %.3f: A (%.2f, %.2f, %.2f) eye z %.2f, B (%.2f, %.2f, %.2f) eye z %.2f, dist %.2f; EyesMeetAt %u",
+            mapId, map->GetInstanceId(), eye, ax, ay, az, A.z, bx, by, bz, B.z, (A - B).magnitude(),
+            uint32(BotSteer::EyesMeetAt(map, *phase, A.x, A.y, A.z, B.x, B.y, B.z)));
+        struct Kind { char const* Name; LineOfSightChecks Checks; };
+        Kind const kinds[] = { { "static", LINEOFSIGHT_CHECK_VMAP }, { "dynamic", LINEOFSIGHT_CHECK_GOBJECT } };
+        for (int dir = 0; dir < 2; ++dir)
+        {
+            G3D::Vector3 const& s = dir ? B : A;
+            G3D::Vector3 const& e = dir ? A : B;
+            for (Kind const& k : kinds)
+            {
+                G3D::Vector3 hit;
+                if (firstHit(s, e, k.Checks, hit))
+                    handler->PSendSysMessage("  %s %s: blocked, first hit (%.3f, %.3f, %.3f) %.3f yd from the start",
+                        dir ? "B->A" : "A->B", k.Name, hit.x, hit.y, hit.z, (hit - s).magnitude());
+                else
+                    handler->PSendSysMessage("  %s %s: clear", dir ? "B->A" : "A->B", k.Name);
+            }
+            float rx, ry, rz;
+            bool const vh = VMAP::VMapFactory::createOrGetVMapManager()->getObjectHitPos(PhasingHandler::GetTerrainMapId(*phase, map->GetId(),
+                map->GetTerrain(), s.x, s.y), s.x, s.y, s.z, e.x, e.y, e.z, rx, ry, rz, 0.0f);
+            float dx, dy, dz;
+            bool const dh = map->getObjectHitPos(*phase, s.x, s.y, s.z, e.x, e.y, e.z, dx, dy, dz, 0.0f);
+            handler->PSendSysMessage("  %s getObjectHitPos: vmap (M2 included) %u (%.3f, %.3f, %.3f); dynamic %u (%.3f, %.3f, %.3f)",
+                dir ? "B->A" : "A->B", uint32(vh), rx, ry, rz, uint32(dh), dx, dy, dz);
+        }
+        for (int end = 0; end < 2; ++end)
+        {
+            float const x = end ? bx : ax, y = end ? by : ay, z = end ? bz : az;
+            G3D::Vector3 const s(x, y, z + 0.1f), e(x, y, z + 10.1f);
+            std::string line = Trinity::StringFormat("  {} clear height over the feet (from z+0.1, up to 10):", end ? "B" : "A");
+            for (Kind const& k : kinds)
+            {
+                G3D::Vector3 hit;
+                if (firstHit(s, e, k.Checks, hit))
+                    line += Trinity::StringFormat(" {} {:.3f}", k.Name, hit.z - z);
+                else
+                    line += Trinity::StringFormat(" {} >10", k.Name);
+                G3D::Vector3 down;
+                if (firstHit({ x, y, z + eye }, { x, y, z + 0.1f }, k.Checks, down))
+                    line += Trinity::StringFormat(" (eye->down hit at +{:.3f})", down.z - z);
+            }
+            handler->SendSysMessage(line);
+        }
+        float const heights[] = { 0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, eye };
+        handler->SendSysMessage("  EyesMeetAt by eye height (rows A, columns B): 0.25 0.5 0.75 1.0 1.25 1.5 1.75 eye");
+        for (float ha : heights)
+        {
+            std::string row = Trinity::StringFormat("   A {:.2f}:", ha);
+            for (float hb : heights)
+                row += BotSteer::EyesMeetAt(map, *phase, ax, ay, az + ha, bx, by, bz + hb) ? " 1" : " 0";
+            handler->SendSysMessage(row);
         }
         return true;
     }
