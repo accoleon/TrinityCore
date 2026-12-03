@@ -1,0 +1,33 @@
+Qatank	head	271456	Tempered Horns of the Jade Warlord	ctx=16	group/seq=617/1(min 1)	ilvl=305	pvp=0	primary=yes
+Qatank	neck	273781	Strand of Warding Fangs	ctx=16	group/seq=617/1(min 1)	ilvl=305	pvp=0	primary=none
+Qatank	shoulders	239051	Pauldrons of the Great Unifier	ctx=16	group/seq=617/1(min 1)	ilvl=305	pvp=0	primary=yes
+Qatank	chest	251101	Arcane Guardian's Shell	ctx=16	group/seq=617/1(min 1)	ilvl=305	pvp=0	primary=yes
+Qatank	waist	159442	Sand-Scoured Greatbelt	ctx=16	group/seq=617/1(min 1)	ilvl=305	pvp=0	primary=yes
+Qatank	legs	159435	Legplates of Charged Duality	ctx=16	group/seq=617/1(min 1)	ilvl=305	pvp=0	primary=yes
+Qatank	feet	159412	Auric Puddle Stompers	ctx=16	group/seq=617/1(min 1)	ilvl=305	pvp=0	primary=yes
+Qatank	wrists	251203	Kasreth's Bindings	ctx=23	group/seq=616/1(min 1)	ilvl=292	pvp=0	primary=yes
+Qatank	hands	251081	Embergrove Grasps	ctx=23	group/seq=616/1(min 1)	ilvl=292	pvp=0	primary=yes
+Qatank	finger1	251148	Pilfered Precious Band	ctx=23	group/seq=616/1(min 1)	ilvl=292	pvp=0	primary=none
+Qatank	finger2	251217	Occlusion of Void	ctx=23	group/seq=616/1(min 1)	ilvl=292	pvp=0	primary=none
+Qatank	trinket1	273795	Coiled Fangstone	ctx=23	group/seq=616/1(min 1)	ilvl=292	pvp=0	primary=yes
+Qatank	trinket2	250238	Seed of the Devouring Wild	ctx=23	group/seq=616/1(min 1)	ilvl=292	pvp=0	primary=yes
+Qatank	back	251161	Shroud of the Soulhunter	ctx=23	group/seq=616/1(min 1)	ilvl=292	pvp=0	primary=yes
+Qatank	mainhand	251088	Warworn Cleaver	ctx=23	group/seq=616/1(min 1)	ilvl=292	pvp=0	primary=yes
+Qatank	offhand	251196	Teldrassil's Sacrifice	ctx=23	group/seq=616/1(min 1)	ilvl=292	pvp=0	primary=yes
+
+SUMMARY Qatank: 16 slot(s), avg ilvl 297.7, min 292
+BOTS 1  ITEMS 16  FAILS 14
+FAIL Qatank head 271456: group/seq 617/1(min 1)
+FAIL Qatank head 271456: ilvl 305
+FAIL Qatank neck 273781: group/seq 617/1(min 1)
+FAIL Qatank neck 273781: ilvl 305
+FAIL Qatank shoulders 239051: group/seq 617/1(min 1)
+FAIL Qatank shoulders 239051: ilvl 305
+FAIL Qatank chest 251101: group/seq 617/1(min 1)
+FAIL Qatank chest 251101: ilvl 305
+FAIL Qatank waist 159442: group/seq 617/1(min 1)
+FAIL Qatank waist 159442: ilvl 305
+FAIL Qatank legs 159435: group/seq 617/1(min 1)
+FAIL Qatank legs 159435: ilvl 305
+FAIL Qatank feet 159412: group/seq 617/1(min 1)
+FAIL Qatank feet 159412: ilvl 305

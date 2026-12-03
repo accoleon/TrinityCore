@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM characters c JOIN character_inventory ci ON ci.guid=c.guid AND ci.bag=0 AND ci.slot<19 JOIN item_instance ii ON ii.guid=ci.item WHERE c.name LIKE 'Q%' AND c.name<>'Qatank'" == 518
+db "SELECT COUNT(*) FROM characters c JOIN character_inventory ci ON ci.guid=c.guid AND ci.bag=0 AND ci.slot<19 JOIN item_instance ii ON ii.guid=ci.item WHERE c.name LIKE 'Q%' AND c.name<>'Qatank' AND (ii.context<>23 OR CONCAT(' ',ii.bonusListIDs) NOT LIKE '% 12833 %')" == 0
+db "SELECT COUNT(*) FROM characters c JOIN character_inventory ci ON ci.guid=c.guid AND ci.bag=0 AND ci.slot<19 JOIN item_instance ii ON ii.guid=ci.item WHERE c.name='Qatank' AND ii.context=16 AND CONCAT(' ',ii.bonusListIDs) LIKE '% 12841 %'" == 7
+db "SELECT COUNT(*) FROM characters WHERE name LIKE 'Q%' AND level=90" == 35
