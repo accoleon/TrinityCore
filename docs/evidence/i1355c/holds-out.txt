@@ -1,0 +1,20 @@
+pass 1: gave_up walk blind <=12 yd
+  count 0
+pass 2: walk holds whose why says line of sight
+  Party-0-000000000002 t=1796287507812 why="'Qbmagec' is 5 yd back, out of line of sight" -> gathered after 0.262 s
+  Party-0-000000000002 t=1796287563828 why="'Qbmagea' is 7 yd back, out of line of sight" -> gathered after 0.084 s
+  Party-0-000000000003 t=1796286541746 why="'Qcmagea' is 4 yd back, out of line of sight" -> gathered after 0.101 s
+  Party-0-000000000003 t=1796287484777 why="'Qcmageb' is 7 yd back, out of line of sight" -> gathered after 0.13 s
+  Party-0-000000000003 t=1796287505266 why="'Qcmagec' is 4 yd back, out of line of sight" -> gathered after 0.01 s
+  Party-0-000000000003 t=1796287703655 why="'Qcheal' is 30 yd back, out of line of sight" -> gathered after 2.731 s
+  holds 6 max 2.73 s median 0.12 s; >5 s: 0
+pass 3: follow.stop rows with here_sight or sight_here in fails
+  count 0
+lead.sight eyes_meet=false rows:
+  t=1796287455932 Qctank member=Qcheal yd=7.3 core_los=True
+  t=1796287484777 Qctank member=Qcmageb yd=9.8 core_los=True
+  t=1796287505266 Qctank member=Qcmagec yd=6.9 core_los=True
+  t=1796287507812 Qbtank member=Qbmagec yd=7.8 core_los=True
+  t=1796287523164 Qbtank member=Qbmagea yd=2.1 core_los=True
+  t=1796287563828 Qbtank member=Qbmagea yd=10.4 core_los=True
+  count 6
