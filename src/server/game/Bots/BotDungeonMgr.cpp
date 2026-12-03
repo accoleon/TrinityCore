@@ -3877,7 +3877,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // died since the last tick), not by combat flags: the pull's own
         // Attack / SetInCombatWith made those true from the first tick. It holds
         // while the party assist keeps the puller on a live creature outside the
-        // pack (it is fighting, just not this pack).
+        // pack (it is fighting, just not this pack), and while the party shelters from an instance hazard (it comes
+        // back to the pack when the hazard has passed).
         if (timeoutMs && run.PackStartedMs)
         {
             uint32 const dt = run.PackLastTickMs ? now - run.PackLastTickMs : 0;
@@ -3920,7 +3921,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
                 run.PackEngaged = true;
                 run.PackIdleMs = 0;
             }
-            else if (!elsewhere)
+            else if (!elsewhere && !run.ShelterSeek)
                 run.PackIdleMs += dt;
 
             if (run.PackIdleMs >= timeoutMs)
@@ -9090,9 +9091,11 @@ namespace
         return true;
     }
 
+    /// The walk time over \a yd at the bot's run speed, at least the base run speed: a snare of the moment does not
+    /// stretch the estimate (the party lead would otherwise cover the whole calm).
     uint32 ShelterWalkMs(Player* bot, float yd)
     {
-        float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
+        float const speed = std::max(baseMoveSpeed[MOVE_RUN], bot->GetSpeed(MOVE_RUN));
         return uint32(yd / speed * 1000.0f);
     }
 
