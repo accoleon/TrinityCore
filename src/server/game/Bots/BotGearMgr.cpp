@@ -1831,7 +1831,44 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
     return ProvisionSpecSet(bot, specId, lfgRole, std::vector<uint8>());
 }
 
-uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots)
+uint32 BotGearMgr::ProvisionOnCommand(Player* bot, uint8 lfgRole, uint32 maxQuality, std::string& error)
+{
+    if (!_loaded || !bot || !bot->IsInWorld())
+    {
+        error = "The gear advisor data is not loaded or the bot is not in the world.";
+        return 0;
+    }
+
+    if (char const* blocker = GearChangeBlocker(bot))
+    {
+        error = Trinity::StringFormat("{} cannot change its gear now: {}.", bot->GetName(), blocker);
+        return 0;
+    }
+
+    uint32 specId = 0;
+    if (lfgRole)
+    {
+        specId = sBotRotationMgr->GetRoleSpec(bot->GetClass(), lfgRole);
+        if (!specId)
+        {
+            error = Trinity::StringFormat("{} has no {} spec to provision.", bot->GetName(), lfg::GetRolesString(lfgRole));
+            return 0;
+        }
+    }
+    else
+        specId = GetGearSpec(bot);
+
+    if (!specId)
+    {
+        error = Trinity::StringFormat("{} has no spec to provision.", bot->GetName());
+        return 0;
+    }
+
+    return ProvisionSpecSet(bot, specId, lfgRole, std::vector<uint8>(), maxQuality);
+}
+
+uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots,
+    uint32 maxQualityOverride)
 {
     if (!_loaded || !bot || !bot->IsInWorld())
         return 0;
@@ -1886,7 +1923,9 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     bool const needsShield = ruleset.ItemTypeLimits.find("SHIELD") != ruleset.ItemTypeLimits.end();
 
     uint32 const minQuality = uint32(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
-    uint32 const maxQuality = uint32(sConfigMgr->GetIntDefault("Bot.AutoGear.RoleSets.MaxQuality", ITEM_QUALITY_UNCOMMON));
+    uint32 const maxQuality = maxQualityOverride
+        ? maxQualityOverride
+        : uint32(sConfigMgr->GetIntDefault("Bot.AutoGear.RoleSets.MaxQuality", ITEM_QUALITY_UNCOMMON));
     uint32 const window = uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.AutoGear.RoleSets.LevelWindow", 6)));
 
     // (b) the candidate pool. One walk over the item store, filtered to the
@@ -1901,6 +1940,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         uint32 Entry = 0;
         uint32 RequiredLevel = 0;
         uint32 Quality = 0;
+        uint32 ItemLevel = 0;
         float Score = 0.0f;
         uint32 Band = 0;
         uint32 LimitCategory = 0;
@@ -2086,8 +2126,8 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
 
                 ++scored;
                 ++filled;
-                found.push_back(Pick{ proto->GetId(), uint32(proto->GetBaseRequiredLevel()), proto->GetQuality(), score,
-                    band, proto->GetItemLimitCategory() });
+                found.push_back(Pick{ proto->GetId(), uint32(proto->GetBaseRequiredLevel()), proto->GetQuality(), itemLevel,
+                    score, band, proto->GetItemLimitCategory() });
             }
         }
 
@@ -2128,12 +2168,10 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     }
     belowBandPicks = belowBand;
 
-    // (e) real loot > generated: a generated piece never pushes out worn gear of a
-    // *better* quality (a common piece must not displace an uncommon one - "never
-    // downgrade across quality"). A piece of equal quality may come off only when
-    // the seat actually scores the generated one higher, which the swap itself
-    // enforces (it requires a strictly better score for this spec), so quest and
-    // loot gear is never churned for nothing.
+    // (e) real loot > generated: a generated piece never pushes out a worn piece of a
+    // higher item level. A piece of an equal level may come off only when the seat actually
+    // scores the generated one higher, which the swap itself enforces (it requires a strictly
+    // better score for this spec), so quest and loot gear is never churned for nothing.
     for (auto pickItr = picks.begin(); pickItr != picks.end(); )
     {
         Item* worn = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, pickItr->first);
@@ -2145,13 +2183,14 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
 
         // Only a piece the role could wear is protected. A worn weapon of
         // another main stat (or a type the spec does not list) is not "real loot" for
-        // this role, whatever its quality: the swap scores it 0 and takes the pick.
+        // this role, whatever its level: the swap scores it 0 and takes the pick.
         ItemTemplate const* wornProto = worn->GetTemplate();
-        if (wornProto && wornProto->GetQuality() > pickItr->second.Quality && IsRoleLegal(wornProto, specId, level))
+        uint32 const wornLevel = worn->GetItemLevel(bot);
+        if (wornProto && wornLevel >= pickItr->second.ItemLevel && IsRoleLegal(wornProto, specId, level))
         {
             emitPiece(worn->GetEntry(), pickItr->first, "worn_kept", nullptr,
-                Trinity::StringFormat("worn quality {} beats the generated item {}'s {}", wornProto->GetQuality(),
-                    pickItr->second.Entry, pickItr->second.Quality));
+                Trinity::StringFormat("worn item level {} is at least the generated item {}'s {}", wornLevel,
+                    pickItr->second.Entry, pickItr->second.ItemLevel));
             pickItr = picks.erase(pickItr);
             continue;
         }
