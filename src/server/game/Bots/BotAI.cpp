@@ -327,13 +327,14 @@ namespace
         /// The bot standing at (x, y, z) and \a unit see each other (`BotEyesMeet`).
         bool Sees(Unit const* unit, float x, float y, float z) const
         {
-            return BotEyesMeet(_map, _phase, x, y, z + _eye, unit);
+            return BotEyesMeet(_map, _phase, x, y, BotSteer::EyeZ(_map, _phase, x, y, z, _eye), unit);
         }
 
         /// The bot standing at (x, y, z) and a unit with eye height \a eye standing at \a at see each other.
         bool SeesPoint(Position const& at, float eye, float x, float y, float z) const
         {
-            return BotEyesMeetAt(_map, _phase, x, y, z + _eye, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ() + eye);
+            return BotEyesMeetAt(_map, _phase, x, y, BotSteer::EyeZ(_map, _phase, x, y, z, _eye), at.GetPositionX(), at.GetPositionY(),
+                BotSteer::EyeZ(_map, _phase, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(), eye));
         }
 
         /// A teleport trigger (an `areatrigger_teleport` row: Shadowfang Keep's 2408 below the entrance is an
@@ -1342,7 +1343,7 @@ char const* BotAI::StopFails(Player* anchor, float x, float y, float z, float hi
     // test (`BotSteer::UnitsEyesMeet`) reads.
     float sz = z;
     me->UpdateAllowedPositionZ(x, y, sz);
-    if (!BotEyesMeet(me->GetMap(), me->GetPhaseShift(), x, y, sz + me->GetCollisionHeight(), anchor))
+    if (!BotEyesMeet(me->GetMap(), me->GetPhaseShift(), x, y, BotSteer::EyeZ(me->GetMap(), me->GetPhaseShift(), x, y, sz, me->GetCollisionHeight()), anchor))
         return "sight";
     if (!sBotDungeonMgr->MemberMoveAllowed(me, x, y, z, "follow", 0.0f, false))
         return "aggro";
@@ -1535,7 +1536,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
                 if (member->GetExactDist(x, y, z) > healRange)
                     return "heal";
         if (next && next->GetExactDist2d(x, y) <= BOT_STOP_NEXT_TARGET_YD
-            && !BotEyesMeet(map, phase, x, y, z + me->GetCollisionHeight(), next))
+            && !BotEyesMeet(map, phase, x, y, BotSteer::EyeZ(map, phase, x, y, z, me->GetCollisionHeight()), next))
             return "next_target";
         return nullptr;
     };
@@ -1749,7 +1750,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         || std::fabs(anchorEnd.z - az) > BOT_STOP_Z_YD);
     _stopPathCut = cut;
     bool const keep = !cut && std::hypot(mx - ax, my - ay) <= followDistance + BOT_STOP_KEEP_FAR_YD
-        && BotEyesMeet(map, phase, mx, my, mz + me->GetCollisionHeight(), anchor)
+        && BotEyesMeet(map, phase, mx, my, BotSteer::EyeZ(map, phase, mx, my, mz, me->GetCollisionHeight()), anchor)
         && sBotDungeonMgr->MemberMoveAllowed(me, mx, my, mz, "follow", 0.0f, false);
     bool const far = !keep;
     if (!_stopNoneLogMs || getMSTimeDiff(_stopNoneLogMs, now) >= BOT_STOP_NONE_RELOG_MS)
@@ -1910,8 +1911,7 @@ void BotAI::WalkToStop(Player* anchor, uint32 now)
                                 nearestName = member->GetName();
                             }
                         }
-            bool const sees = BotEyesMeet(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(),
-                me->GetPositionZ() + me->GetCollisionHeight(), anchor);
+            bool const sees = BotSteer::UnitsEyesMeet(me, anchor);
             Group const* group = me->GetGroup();
             BotEvent ev("Group", "follow", "stop");
             ev.Bot(me);
@@ -5013,7 +5013,7 @@ void BotAI::TrackPartySight(uint32 now)
     Unit* const victim = me->GetVictim();
     Map const* const map = me->GetMap();
     float const x = me->GetPositionX(), y = me->GetPositionY(), z = me->GetPositionZ();
-    float const ez = z + me->GetCollisionHeight();
+    float const ez = BotSteer::EyeZ(map, me->GetPhaseShift(), x, y, z, me->GetCollisionHeight());
     int32 const healerLos = healer ? (BotEyesMeet(map, me->GetPhaseShift(), x, y, ez, healer) ? 1 : 0) : 0;
     int32 const tankLos = tank ? (BotEyesMeet(map, me->GetPhaseShift(), x, y, ez, tank) ? 1 : 0) : 0;
     int32 const victimLos = victim ? (BotEyesMeet(map, me->GetPhaseShift(), x, y, ez, victim) ? 1 : 0) : 0;
@@ -5977,11 +5977,14 @@ void BotAI::PickMeleeDpsAngle(Unit* target, float& angle, float& tolerance)
     char const* lost = "";
     if (!casting && now >= _dpsSpot.NextMs && me->IsWithinMeleeRange(target))
     {
-        float const ez = me->GetPositionZ() + me->GetCollisionHeight();
+        float const ez = BotSteer::EyeZ(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(),
+            me->GetCollisionHeight());
         if (!BotEyesMeet(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), ez, target))
             lost = "victim";
         else if (!BotEyesMeetAt(me->GetMap(), me->GetPhaseShift(), me->GetPositionX(), me->GetPositionY(), ez,
-                     healerAt.GetPositionX(), healerAt.GetPositionY(), healerAt.GetPositionZ() + healerEye))
+                     healerAt.GetPositionX(), healerAt.GetPositionY(),
+                     BotSteer::EyeZ(me->GetMap(), me->GetPhaseShift(), healerAt.GetPositionX(), healerAt.GetPositionY(),
+                         healerAt.GetPositionZ(), healerEye)))
             lost = IsMeleeHealer(me) ? "tank" : "healer";
         if (!*lost)
             _dpsSpot.MissSinceMs = 0;

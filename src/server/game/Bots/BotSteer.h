@@ -268,6 +268,12 @@ namespace BotSteer
     /// for any other unit its hit-sphere point toward the eye (`WorldObject::GetHitSpherePointFor`). The follow stop
     /// test, the spot pickers and the dungeon run's gather hold all ask this one test.
     TC_GAME_API bool EyesMeetAt(Map const* map, PhaseShift const& phase, float x, float y, float ez, float ux, float uy, float uz);
+    constexpr float EYE_FEET_YD = 0.1f;      // the ceiling probe starts this far over the feet
+    constexpr float EYE_CEILING_YD = 0.1f;   // an eye under a low ceiling sits this far under it
+    /// The eye z of a unit with eye height \a height standing at (x, y, z), for EyesMeetAt: z + height, or, where a
+    /// model surface (M2s ignored) is lower than that over the feet - a rock overhang over a slope, a unit scaled up by an
+    /// aura - EYE_CEILING_YD under that surface (never under z + EYE_FEET_YD), so the eye is never inside geometry.
+    TC_GAME_API float EyeZ(Map const* map, PhaseShift const& phase, float x, float y, float z, float height);
     TC_GAME_API bool EyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit);
     /// EyesMeet from \a viewer's own eye (its position plus its collision height) to \a unit.
     TC_GAME_API bool UnitsEyesMeet(Unit const* viewer, Unit const* unit);

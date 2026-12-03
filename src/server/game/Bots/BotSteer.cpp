@@ -3203,6 +3203,26 @@ bool BotSteer::EyesMeetAt(Map const* map, PhaseShift const& phase, float x, floa
         && map->isInLineOfSight(phase, ux, uy, uz, x, y, ez, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
 }
 
+float BotSteer::EyeZ(Map const* map, PhaseShift const& phase, float x, float y, float z, float height)
+{
+    float const low = z + EYE_FEET_YD;
+    float const top = z + height;
+    if (top <= low || map->isInLineOfSight(phase, x, y, low, x, y, top, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
+        return top;
+    // The first surface over the feet: the shortest upward probe that is blocked (a longer one holds every surface a
+    // shorter one does), to a hundredth of a yard.
+    float clear = low, blocked = top;
+    while (blocked - clear > 0.01f)
+    {
+        float const mid = 0.5f * (clear + blocked);
+        if (map->isInLineOfSight(phase, x, y, low, x, y, mid, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2))
+            clear = mid;
+        else
+            blocked = mid;
+    }
+    return std::max(low, clear - EYE_CEILING_YD);
+}
+
 bool BotSteer::EyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit)
 {
     float ux, uy, uz;
@@ -3210,7 +3230,7 @@ bool BotSteer::EyesMeet(Map const* map, PhaseShift const& phase, float x, float 
     {
         ux = unit->GetPositionX();
         uy = unit->GetPositionY();
-        uz = unit->GetPositionZ() + unit->GetCollisionHeight();
+        uz = EyeZ(map, phase, ux, uy, unit->GetPositionZ(), unit->GetCollisionHeight());
     }
     else
         unit->GetHitSpherePointFor({ x, y, ez }, ux, uy, uz);
@@ -3220,7 +3240,8 @@ bool BotSteer::EyesMeet(Map const* map, PhaseShift const& phase, float x, float 
 bool BotSteer::UnitsEyesMeet(Unit const* viewer, Unit const* unit)
 {
     return EyesMeet(viewer->GetMap(), viewer->GetPhaseShift(), viewer->GetPositionX(), viewer->GetPositionY(),
-        viewer->GetPositionZ() + viewer->GetCollisionHeight(), unit);
+        EyeZ(viewer->GetMap(), viewer->GetPhaseShift(), viewer->GetPositionX(), viewer->GetPositionY(), viewer->GetPositionZ(),
+            viewer->GetCollisionHeight()), unit);
 }
 
 bool BotSteer::MeshRay(Map* map, PhaseShift const& phaseShift, float ax, float ay, float az, float& x, float& y, float& z,
