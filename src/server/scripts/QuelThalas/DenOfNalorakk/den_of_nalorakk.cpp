@@ -382,10 +382,10 @@ class spell_den_of_nalorakk_glacial_tomb_aura : public AuraScript
         SpellCastResult const result = target->CastSpell(target, SPELL_GLACIAL_TOMB_SUMMON,
             CastSpellExtraArgs(aurEff).SetCastDifficulty(GetAura()->GetCastDifficulty()));
         Creature const* tomb = FindTomb(target);
-        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb summon {} from {} at {:.1f} {:.1f} {:.1f}: cast result {}, tomb {} (casting {}, unit state 0x{:X}, form {})",
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb summon {} from {} at {:.1f} {:.1f} {:.1f}: cast result {}, tomb {} (casting {}, rooted {}, stunned {}, form {})",
             uint32(SPELL_GLACIAL_TOMB_SUMMON), target->GetName(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(),
             uint32(result), tomb ? tomb->GetGUID().ToString() : std::string("none"), target->HasUnitState(UNIT_STATE_CASTING),
-            uint32(target->GetUnitState()), uint32(target->GetShapeshiftForm()));
+            target->HasUnitState(UNIT_STATE_ROOT), target->HasUnitState(UNIT_STATE_STUNNED), uint32(target->GetShapeshiftForm()));
     }
 
     void HandlePeriodic(AuraEffect const* aurEff)
