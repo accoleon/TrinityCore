@@ -635,8 +635,9 @@ namespace
     /// the Heroic queues reads only time events) and its level part, and the dungeon's required average item
     /// level (`LFGMgr::GetRequiredItemLevel`) against the item level saved at the member's last logout. A
     /// member whose item level is not known yet (0) is not refused here: the finder's own lock map refuses it
-    /// at its join after the login.
-    bool SeasonAndGearFit(uint8 level, std::span<uint32 const> conditionalFlags, float averageItemLevel, uint32 dungeonId, std::string& why)
+    /// at its join after the login. The expression is evaluated on the queuing player's map: some
+    /// WorldStateExpression functions read the map's difficulty and take no null map.
+    bool SeasonAndGearFit(Map const* map, uint8 level, std::span<uint32 const> conditionalFlags, float averageItemLevel, uint32 dungeonId, std::string& why)
     {
         LFGDungeonsEntry const* entry = sLFGDungeonsStore.LookupEntry(dungeonId);
         if (!entry)
@@ -648,7 +649,7 @@ namespace
             {
                 bool meets = true;
                 if (WorldStateExpressionEntry const* expression = sWorldStateExpressionStore.LookupEntry(condition->WorldStateExpressionID))
-                    meets = ConditionMgr::IsMeetingWorldStateExpression(nullptr, expression);
+                    meets = ConditionMgr::IsMeetingWorldStateExpression(map, expression);
                 if (meets && LevelFailsCondition(level, conditionalFlags, condition))
                     meets = false;
                 if (meets == condition->GetFlags().HasFlag(PlayerConditionFlags::Invert))
@@ -4136,7 +4137,7 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
             continue;
 
         std::string gearWhy;
-        if (!SeasonAndGearFit(member.Level, human->m_playerData->CtrOptions->ConditionalFlags, member.AverageItemLevel, dungeonId, gearWhy))
+        if (!SeasonAndGearFit(human->GetMap(), member.Level, human->m_playerData->CtrOptions->ConditionalFlags, member.AverageItemLevel, dungeonId, gearWhy))
         {
             gearSkipped = true;
             if (lastGearWhy.empty())
