@@ -275,7 +275,7 @@ namespace BotSteer
     /// aura - EYE_CEILING_YD under that surface (never under z + EYE_FEET_YD), so the eye is never inside geometry.
     TC_GAME_API float EyeZ(Map const* map, PhaseShift const& phase, float x, float y, float z, float height);
     TC_GAME_API bool EyesMeet(Map const* map, PhaseShift const& phase, float x, float y, float ez, Unit const* unit);
-    /// EyesMeet from \a viewer's own eye (its position plus its collision height) to \a unit.
+    /// EyesMeet from \a viewer's own eye (EyeZ at its position with its collision height) to \a unit.
     TC_GAME_API bool UnitsEyesMeet(Unit const* viewer, Unit const* unit);
 
     /// The navmesh query for (x, y) on `map` (the phase's terrain map); null when the mmaps are not loaded.
