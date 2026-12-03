@@ -155,7 +155,7 @@ namespace WorldPackets
             int32 MapID = 0;
             int32 ChallengeID = 0;
             int32 ChallengeLevel = 0;
-            std::array<int32, 4> Affixes = { };
+            std::vector<int32> Affixes;
             int32 DeathCount = 0;
             bool WasActiveKeystoneCharged = false;
         };
@@ -210,7 +210,7 @@ namespace WorldPackets
             WorldPacket const* Write() override;
 
             int32 TimerID = 0;
-            int32 CurrentDuration = 0;                      // seconds
+            int64 CurrentDuration = 0;                      // seconds
         };
 
         class StopElapsedTimer final : public ServerPacket

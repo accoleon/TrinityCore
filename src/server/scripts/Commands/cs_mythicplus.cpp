@@ -251,6 +251,8 @@ public:
             if (!creature->IsAlive())
                 continue;
 
+            // the kill is the player's (and the party's) kill credit only when the player has tapped the creature
+            creature->SetTappedBy(player);
             Unit::Kill(player, creature);
             ++killed;
             scenario->GetProgressBar(progress, required);
