@@ -1,0 +1,32 @@
+# Andra at level 80 (.character level Andra 80, 292) queued for Random Heroic (The War Within) 2517 (MinGear 90) at 19:02 UTC; the staged level-80 measurement bots Ilvtia/Ilvhia/Ilvdia were online and idle, so the fill queued them; one damage slot was created (Garth).
+18583|2026-12-03 19:02:22|102|queue|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"result":"queued","role":"Tank","roles":2,"lfg_state":"queued","by_queue":"wait_fill","wait_of":"Andra"}
+18584|2026-12-03 19:02:22|103|queue|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"result":"queued","role":"Healer","roles":4,"lfg_state":"queued","by_queue":"wait_fill","wait_of":"Andra"}
+18585|2026-12-03 19:02:22|104|queue|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"result":"queued","role":"Dps","roles":8,"lfg_state":"queued","by_queue":"wait_fill","wait_of":"Andra"}
+18586|2026-12-03 19:02:22||fill|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"wait_of":"Player-1-00000004","wait_of_name":"Andra","role":"Dps","class":9,"level":80,"name":"","reused":false,"result":"creating","race":1,"census":2}
+18587|2026-12-03 19:02:24|102|queue|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"result":"kept","why":"entry_in_live_wait"}
+18588|2026-12-03 19:02:24|103|queue|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"result":"kept","why":"entry_in_live_wait"}
+18589|2026-12-03 19:02:24|104|queue|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"result":"kept","why":"entry_in_live_wait"}
+18596|2026-12-03 19:02:26|108|fill|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"wait_of":"Player-1-00000004","wait_of_name":"Andra","role":"Dps","class":9,"level":80,"name":"Garth","reused":false,"result":"created","account":"2#44","held_beyond_max":true,"pool_max":4}
+18681|2026-12-03 19:02:28|108|fill|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"wait_of":"Player-1-00000004","wait_of_name":"Andra","role":"Dps","class":9,"level":80,"name":"Garth","reused":false,"result":"ready","spec":265,"spec_name":"affliction","gear_pieces":14,"role_set_item_level":103.5999984741211,"item_level":103.5999984741211,"required_item_level":90,"top_up_context":"none"}
+18682|2026-12-03 19:02:28||queue|{"lfg_dungeon":2517,"map":4294967295,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"result":"none","wait_of":"Player-1-00000004","wait_of_name":"Andra","lfg_state":"queued","why":"queued 0 of 1 missing slot(s): still 1 damage short (see the per-bot lines)"}
+18709|2026-12-03 19:03:30|108|fill|{"lfg_dungeon":2519,"map":2651,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"wait_of":"Player-1-00000004","wait_of_name":"Andra","role":"Dps","class":9,"level":80,"name":"Garth","reused":false,"result":"not_seated","timeout_s":60}
+18726|2026-12-03 19:03:34||queue|{"lfg_dungeon":2517,"map":4294967295,"difficulty":2,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"result":"none","wait_of":"Player-1-00000004","wait_of_name":"Andra","lfg_state":"queued","why":"queued 0 of 1 missing slot(s): still 1 damage short (see the per-bot lines); nothing is created for them (see the generation blocked line)"}
+# Garth's Chromie Time selection and role set
+18661|2026-12-03 19:02:28|Guide|selection|chromie|{"what":"entered","expansion":16,"era":"df","level":80}
+18662|2026-12-03 19:02:28|Combat|spec|spec_set|{"from":1454,"to":265,"to_name":"affliction","why":"lfg_role"}
+18680|2026-12-03 19:02:28|Items|gear|role_set|{"role":"Dps","spec":265,"shield_tank":false,"result":"provisioned","picks":14,"scanned":1804,"scored":538,"carried":0,"scaled_up":0,"level_scaling":0,"worn_better":3,"conjured":14,"equipped":14,"dropped":0,"below_band":0}
+# .bots dungeon plan Andra at 19:05 UTC
+Bot dungeon queue: Bot.Dungeon.Enabled = 1, QueueWithoutPlayer = 0, DungeonId = 0 (0 = follow the waiting player's own queue), PartySize = 0 (0 = the dungeon's own size: 5, or 25 for a raid finder wing).
+Dungeon fill for 'Andra' (without applying the fill):
+| Andra          | Player-1-00000004        | queued         | Dps        | selected 2517 (random) |
+    the wait resolved to 9 dungeon(s): 2519, 2524, 2605, 2643, 2658, 2690, 2694, 2696, 2988
+    fill target: dungeon 2519, expansion 10 (the resolved dungeon the most candidates can queue for)
+    still missing: 0 tank, 0 healer, 1 damage (a 5-man needs 1/1/3 minus the wait and the bots already queued for it)
+    note: the pool is at or above Bot.AutoLogin.Max; the bot(s) above are held online for this wait and the cap takes them back once it is served.
+    generation blocked: a bot was created for the Dps slot but the fill never seated it (the finder refused it, its gear stayed below the dungeon's required item level, or it never fitted the wait's dungeon), so this wait does not create another one for that slot
+    queued for it by this manager: Ilvtia as Tank, Ilvhia as Healer, Ilvdia as Dps
+    would queue now: none
+    why: queued 0 of 1 missing slot(s): still 1 damage short (see the per-bot lines); nothing is created for them (see the generation blocked line)
+    passed: Ilvtia: already using the finder (state queued)
+    passed: Ilvhia: already using the finder (state queued)
+    passed: Ilvdia: already using the finder (state queued)
