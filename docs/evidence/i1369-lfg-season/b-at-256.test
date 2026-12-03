@@ -1,0 +1,16 @@
+# b) average item level >= 256 after `.bots gear Andra provision mythic`: 3226 and 3235 open; Season 1 rows locked; Windrunner Spire Heroic refused by its map difficulty
+expect 'eval RequestLFDPlayerLockInfo() return {il=GetAverageItemLevel()}' 'results[0].il' >= 256
+expect 'eval local l,r=GetLFDLockInfo(3226,1) return {l=l,r=r}' 'results[0].r' == 0
+expect 'eval local l,r=GetLFDLockInfo(3235,1) return {l=l,r=r}' 'results[0].r' == 0
+expect 'eval local l,r=GetLFDLockInfo(3051,1) return {l=l,r=r}' 'results[0].r' == 0
+expect 'eval local _,r=GetLFDLockInfo(2747,1) return {r=r}' 'results[0].r' == 1031
+expect 'eval local _,r=GetLFDLockInfo(2748,1) return {r=r}' 'results[0].r' == 1031
+expect 'eval local _,r=GetLFDLockInfo(3052,1) return {r=r}' 'results[0].r' == 1031
+expect 'eval local _,r=GetLFDLockInfo(2740,1) return {r=r}' 'results[0].r' == 15
+expect 'eval local _,r=GetLFDLockInfo(3120,1) return {r=r}' 'results[0].r' == 15
+# the client's own joinable test for the Season 2 and Season 1 random entries (GetLFGRandomDungeonInfo lists every random of the client's table, offered or not)
+expect 'eval return {j=IsLFGDungeonJoinable(3226)}' 'results[0].j' == true
+expect 'eval return {j=IsLFGDungeonJoinable(3235)}' 'results[0].j' == true
+expect 'eval return {j=IsLFGDungeonJoinable(2747)}' 'results[0].j' == false
+expect 'eval return {j=IsLFGDungeonJoinable(2748)}' 'results[0].j' == false
+expect 'eval return {j=IsLFGDungeonJoinable(3052)}' 'results[0].j' == false

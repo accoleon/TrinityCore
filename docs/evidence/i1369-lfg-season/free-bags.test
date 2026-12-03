@@ -1,0 +1,18 @@
+# free Andra's backpack (16 slots, full) so the gear provision can store its set
+type .target Andra
+type .additem 2070 -100
+type .additem 268211 -100
+type .additem 268262 -100
+type .additem 271465 -100
+type .additem 12223 -100
+type .additem 27669 -100
+type .additem 251147 -100
+type .additem 268265 -100
+type .additem 271463 -100
+type .additem 2775 -100
+type .additem 1205 -100
+type .additem 271468 -100
+type .additem 118 -100
+type .additem 3385 -100
+type .additem 23381 -100
+expect 'eval return {f=C_Container.GetContainerNumFreeSlots(0)}' 'results[0].f' >= 14
