@@ -124,6 +124,105 @@ namespace WorldPackets
             Timestamp<> LastGuildUpdate;
             Timestamp<> LastRealmUpdate;
         };
+
+        class StartChallengeMode final : public ClientPacket
+        {
+        public:
+            explicit StartChallengeMode(WorldPacket&& packet) : ClientPacket(CMSG_START_CHALLENGE_MODE, std::move(packet)) { }
+
+            void Read() override;
+
+            uint8 Bag = 0;
+            int32 Slot = 0;
+            ObjectGuid GameObjectGUID;
+        };
+
+        class ResetChallengeMode final : public ClientPacket
+        {
+        public:
+            explicit ResetChallengeMode(WorldPacket&& packet) : ClientPacket(CMSG_RESET_CHALLENGE_MODE, std::move(packet)) { }
+
+            void Read() override { }
+        };
+
+        class ChallengeModeStart final : public ServerPacket
+        {
+        public:
+            explicit ChallengeModeStart() : ServerPacket(SMSG_CHALLENGE_MODE_START, 4 + 4 + 4 + 4 * 4 + 4 + 4 + 1) { }
+
+            WorldPacket const* Write() override;
+
+            int32 MapID = 0;
+            int32 ChallengeID = 0;
+            int32 ChallengeLevel = 0;
+            std::array<int32, 4> Affixes = { };
+            int32 DeathCount = 0;
+            bool WasActiveKeystoneCharged = false;
+        };
+
+        class ChallengeModeUpdateDeathCount final : public ServerPacket
+        {
+        public:
+            explicit ChallengeModeUpdateDeathCount() : ServerPacket(SMSG_CHALLENGE_MODE_UPDATE_DEATH_COUNT, 4) { }
+
+            WorldPacket const* Write() override;
+
+            int32 NewDeathCount = 0;
+        };
+
+        class ChallengeModeReset final : public ServerPacket
+        {
+        public:
+            explicit ChallengeModeReset() : ServerPacket(SMSG_CHALLENGE_MODE_RESET, 4) { }
+
+            WorldPacket const* Write() override;
+
+            int32 MapID = 0;
+        };
+
+        struct ChallengeModeCompletionMember
+        {
+            ObjectGuid GUID;
+            std::string Name;
+            bool IsEligibleForScore = true;
+        };
+
+        class ChallengeModeComplete final : public ServerPacket
+        {
+        public:
+            explicit ChallengeModeComplete() : ServerPacket(SMSG_CHALLENGE_MODE_COMPLETE, 200) { }
+
+            WorldPacket const* Write() override;
+
+            MythicPlusRun Run;
+            float NewDungeonScore = 0.0f;
+            std::vector<ChallengeModeCompletionMember> Members;
+            bool IsPracticeRun = false;
+            bool IsAffixRecord = false;
+            bool IsMapRecord = false;
+        };
+
+        class StartElapsedTimer final : public ServerPacket
+        {
+        public:
+            explicit StartElapsedTimer() : ServerPacket(SMSG_START_ELAPSED_TIMER, 4 + 4) { }
+
+            WorldPacket const* Write() override;
+
+            int32 TimerID = 0;
+            int32 CurrentDuration = 0;                      // seconds
+        };
+
+        class StopElapsedTimer final : public ServerPacket
+        {
+        public:
+            explicit StopElapsedTimer() : ServerPacket(SMSG_STOP_ELAPSED_TIMER, 4 + 1) { }
+
+            WorldPacket const* Write() override;
+
+            int32 TimerID = 0;
+            bool KeepTimer = false;
+        };
     }
 }
 

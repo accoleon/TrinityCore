@@ -56,6 +56,7 @@ class InstanceLock;
 class InstanceMap;
 class InstanceScript;
 class InstanceScenario;
+class ChallengeModeRun;
 class Object;
 class PhaseShift;
 class Player;
@@ -920,6 +921,10 @@ class TC_GAME_API InstanceMap : public Map
         InstanceScenario const* GetInstanceScenario() const { return i_scenario.get(); }
         EncounterTimeline* GetEncounterTimeline() { return i_timeline.get(); }
         void SetInstanceScenario(InstanceScenario* scenario);
+        ChallengeModeRun* GetChallengeModeRun() { return i_challengeModeRun.get(); }
+        ChallengeModeRun const* GetChallengeModeRun() const { return i_challengeModeRun.get(); }
+        // switches the instance to Mythic Keystone difficulty with its challenge scenario, ports the players to the entrance and starts the run
+        void StartChallengeMode(std::unique_ptr<ChallengeModeRun> run);
         InstanceLock const* GetInstanceLock() const { return i_instanceLock; }
         void UpdateInstanceLock(UpdateBossStateSaveDataEvent const& updateSaveDataEvent);
         void UpdateInstanceLock(UpdateAdditionalSaveDataEvent const& updateSaveDataEvent);
@@ -942,6 +947,7 @@ class TC_GAME_API InstanceMap : public Map
         InstanceScript* i_data;
         uint32 i_script_id;
         std::unique_ptr<InstanceScenario> i_scenario;
+        std::unique_ptr<ChallengeModeRun> i_challengeModeRun;
         std::unique_ptr<EncounterTimeline> i_timeline;
         InstanceLock* i_instanceLock;
         GroupInstanceReference i_owningGroupRef;

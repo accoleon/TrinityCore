@@ -16,10 +16,20 @@
  */
 
 #include "WorldSession.h"
+#include "ChallengeModeRun.h"
 #include "CharacterDatabase.h"
+#include "Chat.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
+#include "GameObject.h"
 #include "GameTime.h"
+#include "Group.h"
+#include "InstanceLockMgr.h"
+#include "InstanceScript.h"
+#include "Item.h"
+#include "ItemDefines.h"
+#include "Log.h"
+#include "Map.h"
 #include "MythicPlusMgr.h"
 #include "MythicPlusPackets.h"
 #include "Player.h"
@@ -126,4 +136,96 @@ void WorldSession::HandleChallengeModeRequestLeaders(WorldPackets::MythicPlus::C
     result.LastGuildUpdate = GameTime::GetGameTime();
     result.LastRealmUpdate = GameTime::GetGameTime();
     SendPacket(result.Write());
+}
+
+void WorldSession::HandleStartChallengeMode(WorldPackets::MythicPlus::StartChallengeMode& startChallengeMode)
+{
+    Player* player = GetPlayer();
+    TC_LOG_INFO("server.mythicplus", "CMSG_START_CHALLENGE_MODE from {}: bag {} slot {} gameobject {}", player->GetName(),
+        startChallengeMode.Bag, startChallengeMode.Slot, startChallengeMode.GameObjectGUID.ToString());
+
+    auto refuse = [&](std::string const& reason)
+    {
+        TC_LOG_INFO("server.mythicplus", "Mythic+: {} cannot start a keystone: {}", player->GetName(), reason);
+        ChatHandler(this).SendSysMessage(reason);
+    };
+
+    if (!sMythicPlusMgr->IsActive())
+        return refuse("Mythic+ is not active.");
+
+    if (!player->GetGameObjectIfCanInteractWith(startChallengeMode.GameObjectGUID, GAMEOBJECT_TYPE_KEYSTONE_RECEPTACLE))
+        return refuse("You are not at a Font of Power.");
+
+    InstanceMap* map = player->GetMap()->ToInstanceMap();
+    if (!map || !map->IsDungeon())
+        return refuse("A keystone starts only inside a dungeon.");
+
+    if (map->GetChallengeModeRun())
+        return refuse("A keystone was already started in this instance.");
+
+    if (map->GetDifficultyID() != DIFFICULTY_MYTHIC)
+        return refuse("The dungeon must be on Mythic difficulty.");
+
+    Item* keystone = nullptr;
+    if (startChallengeMode.Slot >= 0 && startChallengeMode.Slot < 256)
+        keystone = player->GetItemByPos(startChallengeMode.Bag, uint8(startChallengeMode.Slot));
+    if (!keystone || keystone->GetEntry() != MYTHIC_KEYSTONE_ITEM_ID)
+        return refuse(Trinity::StringFormat("No Mythic Keystone in bag {} slot {}.", startChallengeMode.Bag, startChallengeMode.Slot));
+
+    if (keystone->GetOwnerGUID() != player->GetGUID())
+        return refuse("That keystone is not yours.");
+
+    MapChallengeModeEntry const* challengeMode = sMapChallengeModeStore.LookupEntry(keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_MAP_CHALLENGE_MODE_ID));
+    if (!challengeMode || uint32(challengeMode->MapID) != map->GetId())
+        return refuse("This keystone is for another dungeon.");
+
+    uint32 level = keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_LEVEL);
+    if (level < 2)
+        return refuse("This keystone has no level.");
+
+    if (InstanceScript const* instanceScript = map->GetInstanceScript())
+        for (uint32 i = 0; i < instanceScript->GetEncounterCount(); ++i)
+            if (instanceScript->GetBossState(i) == DONE)
+                return refuse("A boss of this instance is already defeated; reset the dungeon first.");
+
+    if (InstanceLock const* instanceLock = map->GetInstanceLock())
+        if (instanceLock->GetData()->CompletedEncountersMask)
+            return refuse("A boss of this instance is already defeated; reset the dungeon first.");
+
+    if (Group const* group = player->GetGroup())
+    {
+        if (group->GetMembersCount() > 5)
+            return refuse("A keystone party has at most 5 members.");
+
+        for (GroupReference const& itr : group->GetMembers())
+        {
+            Player const* member = itr.GetSource();
+            if (!member->IsInWorld() || member->GetMap() != map)
+                return refuse(Trinity::StringFormat("{} is not in the instance.", member->GetName()));
+        }
+    }
+
+    KeystoneAffixes affixes = { };
+    affixes[0] = keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_1);
+    affixes[1] = keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_2);
+    affixes[2] = keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_3);
+    affixes[3] = keystone->GetModifier(ITEM_MODIFIER_CHALLENGE_KEYSTONE_AFFIX_ID_4);
+
+    map->StartChallengeMode(std::make_unique<ChallengeModeRun>(map, challengeMode, level, affixes, player->GetGUID(), keystone->GetGUID()));
+}
+
+void WorldSession::HandleResetChallengeMode(WorldPackets::MythicPlus::ResetChallengeMode& /*resetChallengeMode*/)
+{
+    Player* player = GetPlayer();
+    InstanceMap* map = player->GetMap()->ToInstanceMap();
+    ChallengeModeRun* run = map ? map->GetChallengeModeRun() : nullptr;
+    TC_LOG_INFO("server.mythicplus", "CMSG_RESET_CHALLENGE_MODE from {}: {}", player->GetName(), run ? run->GetDebugInfo() : std::string("no keystone run"));
+    if (!run || !run->IsActive())
+        return;
+
+    Group const* group = player->GetGroup();
+    if (player->GetGUID() != run->GetKeystoneOwner() && !(group && group->IsLeader(player->GetGUID())))
+        return;
+
+    run->Abandon(player);
 }

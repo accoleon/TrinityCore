@@ -23,6 +23,8 @@
 #include <string>
 #include <vector>
 
+class Item;
+class Player;
 struct DisplaySeasonEntry;
 struct MythicPlusSeasonEntry;
 
@@ -66,6 +68,11 @@ public:
     KeystoneAffixes GetWeeklyAffixes() const;
     KeystoneAffixes GetKeystoneAffixes(uint32 keystoneLevel) const;
     std::array<uint32, MAX_KEYSTONE_AFFIXES> const& GetAffixLevels() const { return _affixLevels; }
+    // the season's highest-BonusRating affix (weekly slot 4)
+    int32 GetFinalAffix() const { return _finalAffix; }
+
+    // writes a Mythic Keystone's dungeon, level and the current week's affixes of that level into its item modifiers
+    static void SetKeystone(Item* keystone, Player* owner, int32 mapChallengeModeId, uint32 level);
 
 private:
     MythicPlusMgr() = default;

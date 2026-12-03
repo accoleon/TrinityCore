@@ -37,6 +37,7 @@
 #include "InstanceLockMgr.h"
 #include "InstancePackets.h"
 #include "InstanceScenario.h"
+#include "ChallengeModeRun.h"
 #include "EncounterTimeline.h"
 #include "InstanceScript.h"
 #include "Log.h"
@@ -50,6 +51,7 @@
 #include "ObjectAccessor.h"
 #include "ObjectGridLoader.h"
 #include "ObjectMgr.h"
+#include "ScenarioMgr.h"
 #include "Pet.h"
 #include "PhasingHandler.h"
 #include "PoolMgr.h"
@@ -3074,6 +3076,9 @@ bool InstanceMap::AddPlayerToMap(Player* player, bool initPlayer /*= true*/)
     if (i_scenario)
         i_scenario->OnPlayerEnter(player);
 
+    if (i_challengeModeRun)
+        i_challengeModeRun->OnPlayerEnter(player);
+
     return true;
 }
 
@@ -3089,6 +3094,9 @@ void InstanceMap::Update(uint32 t_diff)
 
     if (i_scenario)
         i_scenario->Update(t_diff);
+
+    if (i_challengeModeRun)
+        i_challengeModeRun->Update(t_diff);
 
     if (i_timeline && i_data)
         i_timeline->Update(t_diff);
@@ -3250,8 +3258,36 @@ void InstanceMap::SetInstanceScenario(InstanceScenario* scenario)
     }
 }
 
+void InstanceMap::StartChallengeMode(std::unique_ptr<ChallengeModeRun> run)
+{
+    i_spawnMode = DIFFICULTY_MYTHIC_KEYSTONE;
+    i_challengeModeRun = std::move(run);
+
+    SetInstanceScenario(sScenarioMgr->CreateInstanceScenarioForTeam(this, GetTeamIdInInstance()));
+
+    AreaTriggerTeleport const* entrance = sObjectMgr->GetMapEntranceTrigger(GetId());
+    MapDifficultyEntry const* mapDifficulty = GetMapDifficulty();
+    DoOnPlayers([&](Player* player)
+    {
+        WorldPackets::Misc::WorldServerInfo worldServerInfo;
+        if (mapDifficulty)
+            worldServerInfo.InstanceGroupSize = mapDifficulty->MaxPlayers;
+        worldServerInfo.DifficultyID = GetDifficultyID();
+        player->SendDirectMessage(worldServerInfo.Write());
+
+        if (entrance && entrance->Loc.GetMapId() == GetId())
+            player->TeleportTo(entrance->Loc);
+    });
+
+    i_challengeModeRun->Start();
+}
+
 void InstanceMap::UpdateInstanceLock(UpdateBossStateSaveDataEvent const& updateSaveDataEvent)
 {
+    // a keystone run keeps the lock of the difficulty it started from untouched; Mythic Keystone has no lockout
+    if (IsMythicPlus())
+        return;
+
     if (i_instanceLock)
     {
         uint32 instanceCompletedEncounters = i_instanceLock->GetData()->CompletedEncountersMask | (1u << updateSaveDataEvent.DungeonEncounter->Bit);
@@ -3302,6 +3338,9 @@ void InstanceMap::UpdateInstanceLock(UpdateBossStateSaveDataEvent const& updateS
 
 void InstanceMap::UpdateInstanceLock(UpdateAdditionalSaveDataEvent const& updateSaveDataEvent)
 {
+    if (IsMythicPlus())
+        return;
+
     if (i_instanceLock)
     {
         uint32 instanceCompletedEncounters = i_instanceLock->GetData()->CompletedEncountersMask;
@@ -3348,6 +3387,9 @@ void InstanceMap::UpdateInstanceLock(UpdateAdditionalSaveDataEvent const& update
 
 void InstanceMap::CreateInstanceLockForPlayer(Player* player)
 {
+    if (IsMythicPlus())
+        return;
+
     MapDb2Entries entries{ GetEntry(), GetMapDifficulty() };
     InstanceLock const* playerLock = sInstanceLockMgr.FindActiveInstanceLock(player->GetGUID(), entries);
 

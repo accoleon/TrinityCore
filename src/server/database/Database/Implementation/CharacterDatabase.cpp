@@ -203,6 +203,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_CHARACTER_MYTHIC_PLUS_RUNS_BY_SEASON, "SELECT mapChallengeModeId, level, durationMs, startTime, completionTime, completedInTime, "
         "affix1, affix2, affix3, affix4, runScore, season FROM character_mythic_plus_run WHERE guid = ? AND season = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_CHARACTER_MYTHIC_PLUS_RUNS, "DELETE FROM character_mythic_plus_run WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_INS_CHARACTER_MYTHIC_PLUS_RUN, "INSERT INTO character_mythic_plus_run (guid, runId, season, mapChallengeModeId, level, durationMs, startTime, "
+        "completionTime, completedInTime, affix1, affix2, affix3, affix4, runScore) SELECT ?, COALESCE(MAX(runId), 0) + 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? "
+        "FROM character_mythic_plus_run WHERE guid = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_ACCOUNT_INSTANCELOCKTIMES, "SELECT instanceId, releaseTime FROM account_instance_times WHERE accountId = ?", CONNECTION_ASYNC);
 
     PrepareStatement(CHAR_SEL_CHARACTER_ACTIONS_SPEC, "SELECT button, action, type FROM character_action WHERE guid = ? AND spec = ? AND traitConfigId = ? ORDER BY button", CONNECTION_ASYNC);

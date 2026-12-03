@@ -39,6 +39,7 @@
 #include "CellImpl.h"
 #include "Channel.h"
 #include "ChannelMgr.h"
+#include "ChallengeModeRun.h"
 #include "CharacterCache.h"
 #include "CharacterDatabaseCleaner.h"
 #include "CharacterTemplateDataStore.h"
@@ -1147,6 +1148,10 @@ void Player::setDeathState(DeathState s)
         RemovePet(nullptr, PET_SAVE_NOT_IN_SLOT, true);
 
         InitializeSelfResurrectionSpells();
+
+        if (InstanceMap* instanceMap = GetMap()->ToInstanceMap())
+            if (ChallengeModeRun* challengeModeRun = instanceMap->GetChallengeModeRun())
+                challengeModeRun->OnPlayerDeath(this);
 
         UpdateCriteria(CriteriaType::DieOnMap, 1);
         UpdateCriteria(CriteriaType::DieAnywhere, 1);
