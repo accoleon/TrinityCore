@@ -593,6 +593,17 @@ PacketLogFile = ""
 MythicPlus.MilestoneSeason = 0
 
 #
+#    MythicPlus.DisplaySeason
+#        Description: Mythic+ display season number sent to the client (SMSG_SEASON_INFO) and
+#                     compared by ModifierTree type 250. DisplaySeason.db2 holds the number per
+#                     season (Midnight Season 1 = 17, Midnight Season 2 = 18).
+#        Default:     0  - (no display season: the client shows none, type 250 never matches)
+#                     N  - (use N as-is)
+#
+
+MythicPlus.DisplaySeason = 0
+
+#
 #    ItemBonus.PassedTimeEvents
 #        Description: Extra TimeEvent ids treated as passed when ChallengeModeItemBonusOverride rows
 #                     replace an item's bonus tree. The StartTimeEvent of every MythicPlusSeason up to

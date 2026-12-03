@@ -1327,7 +1327,7 @@ bool World::SetInitialWorldSettings()
         return false;
     }
 
-    sDB2Manager.InitializeActiveMythicPlusSeason(sConfigMgr->GetIntDefault("MythicPlus.MilestoneSeason"sv, 0));
+    sDB2Manager.InitializeActiveMythicPlusSeason(sConfigMgr->GetIntDefault("MythicPlus.MilestoneSeason"sv, 0), sConfigMgr->GetIntDefault("MythicPlus.DisplaySeason"sv, 0));
 
     TC_LOG_INFO("server.loading", "Loading hotfix blobs...");
     sDB2Manager.LoadHotfixBlob(m_availableDbcLocaleMask);

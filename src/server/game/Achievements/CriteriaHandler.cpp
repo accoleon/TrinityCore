@@ -3381,9 +3381,15 @@ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint6
         case ModifierTreeType::MythicPlusKeystoneLevelEqualOrGreaterThan: // 247 NYI
         case ModifierTreeType::MythicPlusCompletedInTime: // 248 NYI
         case ModifierTreeType::MythicPlusMapChallengeMode: // 249 NYI
-        case ModifierTreeType::MythicPlusDisplaySeason: // 250 NYI
-        case ModifierTreeType::MythicPlusMilestoneSeason: // 251 NYI
             return false;
+        case ModifierTreeType::MythicPlusDisplaySeason: // 250
+            if (sDB2Manager.GetActiveMythicPlusDisplaySeason() != int32(reqValue))
+                return false;
+            break;
+        case ModifierTreeType::MythicPlusMilestoneSeason: // 251
+            if (sDB2Manager.GetActiveMythicPlusMilestoneSeason() != int32(reqValue))
+                return false;
+            break;
         case ModifierTreeType::PlayerVisibleRace: // 252
         {
             CreatureDisplayInfoEntry const* creatureDisplayInfo = sCreatureDisplayInfoStore.LookupEntry(referencePlayer->GetDisplayId());
