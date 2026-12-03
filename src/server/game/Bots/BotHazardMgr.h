@@ -58,6 +58,9 @@ namespace BotHazard
 {
     // How far around the bot to look for hazards.
     constexpr float SEARCH_RANGE = 35.0f;
+    // How much farther than the search range the creature scan looks for a front-arc caster: an arc's
+    // radius (50 yd for some boss slams) reaches a bot standing past the search range from its caster.
+    constexpr float CONE_EXTRA_REACH = 25.0f;
     // Extra clearance beyond the effect radius before the bot is "safe".
     constexpr float MARGIN = 4.0f;
     // Extra distance past the safe ring to aim for, so pathing noise / the
@@ -302,7 +305,8 @@ namespace BotHazard
     };
 
     /// Whether a spot is outside effective radius + clearance of every ground shape and outside every front
-    /// arc (a front arc also counts the caster's own body: inside CONE_MIN_DISTANCE is never safe), and keeps
+    /// arc by the clearance, across the arc's edge as well as past its radius (a front arc also counts the
+    /// caster's own body: inside CONE_MIN_DISTANCE is never safe), and keeps
     /// the victim (within HoldLimit of it).
     bool IsEscapeSpotSafe(EscapeQuery const& query, float x, float y);
 
