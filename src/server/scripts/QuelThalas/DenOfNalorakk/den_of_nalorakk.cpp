@@ -313,6 +313,8 @@ namespace DenOfNalorakkStretchTrash
 enum
 {
     SPELL_GLACIAL_TOMB_AURA         = 1241464, // periodic Frost, linked summon 1241468 (Glacial Tomb 246591), root
+    SPELL_GLACIAL_TOMB_SUMMON       = 1241468, // summon Glacial Tomb 246591, SummonProperties 64
+    NPC_GLACIAL_TOMB                = 246591,
     SPELL_CRYO_SURGE_DAMAGE         = 1239871, // UNIT_DEST_AREA_ENEMY, 4 yd
     SPELL_SNOWDRIFT_SLOW            = 1266193, // 40% slow, immune to forced movement
     SPELL_HARSH_WINTER_DAMAGE       = 1309964, // periodic Frost every 2 s
@@ -349,6 +351,59 @@ class spell_den_of_nalorakk_glacial_tomb : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_den_of_nalorakk_glacial_tomb::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1241464 - Glacial Tomb (aura on the player): the linked summon (effect 1) casts 1241468 from the player, which summons
+// the player's Glacial Tomb 246591; the tomb's death ends the aura. The script casts the summon itself so its cast result
+// is known, and the aura ends on a periodic tick when the player has no living tomb of its own: nothing else frees it.
+class spell_den_of_nalorakk_glacial_tomb_aura : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_GLACIAL_TOMB_SUMMON });
+    }
+
+    static Creature* FindTomb(Unit* target)
+    {
+        std::list<Creature*> tombs;
+        target->GetCreatureListWithEntryInGrid(tombs, NPC_GLACIAL_TOMB, 30.0f);
+        for (Creature* tomb : tombs)
+            if (tomb->IsAlive())
+                if (TempSummon const* summon = tomb->ToTempSummon(); summon && summon->GetSummonerGUID() == target->GetGUID())
+                    return tomb;
+        return nullptr;
+    }
+
+    void HandleLinkedSummon(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        SpellCastResult const result = target->CastSpell(target, SPELL_GLACIAL_TOMB_SUMMON,
+            CastSpellExtraArgs(aurEff).SetCastDifficulty(GetAura()->GetCastDifficulty()));
+        Creature const* tomb = FindTomb(target);
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb summon {} from {} at {:.1f} {:.1f} {:.1f}: cast result {}, tomb {} (casting {}, unit state 0x{:X}, form {})",
+            uint32(SPELL_GLACIAL_TOMB_SUMMON), target->GetName(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(),
+            uint32(result), tomb ? tomb->GetGUID().ToString() : std::string("none"), target->HasUnitState(UNIT_STATE_CASTING),
+            uint32(target->GetUnitState()), uint32(target->GetShapeshiftForm()));
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Unit* target = GetTarget();
+        if (FindTomb(target))
+            return;
+
+        PreventDefaultAction();
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb {} on {} has no living tomb at tick {}, aura removed",
+            uint32(SPELL_GLACIAL_TOMB_AURA), target->GetName(), aurEff->GetTickNumber());
+        Remove();
+    }
+
+    void Register() override
+    {
+        OnEffectApply += AuraEffectApplyFn(spell_den_of_nalorakk_glacial_tomb_aura::HandleLinkedSummon, EFFECT_1, SPELL_AURA_LINKED_SUMMON, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_den_of_nalorakk_glacial_tomb_aura::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
     }
 };
 
@@ -639,6 +694,7 @@ void AddSC_den_of_nalorakk()
     RegisterSpellScript(spell_den_of_nalorakk_placing_offering);
     RegisterSpellScript(spell_den_of_nalorakk_bestial_wrath);
     RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb);
+    RegisterSpellScript(spell_den_of_nalorakk_glacial_tomb_aura);
     RegisterSpellScript(spell_den_of_nalorakk_cryo_surge);
     RegisterSpellScript(spell_den_of_nalorakk_snowdrift);
     RegisterSpellScript(spell_den_of_nalorakk_poison_spear_volley);
