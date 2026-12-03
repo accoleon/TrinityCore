@@ -1,0 +1,13 @@
+# During the +2 run: the client's view of Challenger's Might on one trash creature, one boss and a creature spawned after
+# the run started, recorded by /wth mplus into the addon's probes (read with ./client.sh <slice> addon dump).
+type .go creature 7001057
+type /targetexact Animated Guardian
+type /wth mplus
+type .go creature 7001138
+type /targetexact Mchimba the Embalmer
+type /wth mplus
+type .npc add temp 135231
+type /targetexact Ghostly Brute
+type /wth mplus
+assert-log 'Challenger.s Might on Ghostly Brute .*keystone \+2 ' >= 1
+shot plus2-ghostly-brute
