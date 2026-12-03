@@ -1,0 +1,5 @@
+click 1088 210 left
+click 1088 210 left
+enter-world --wait 180
+wait-db "SELECT COUNT(*) FROM characters WHERE guid=4 AND online=1" == 1 120
+wait-bar 120

@@ -630,7 +630,8 @@ namespace
     }
 
     /// The dungeon row's own gates an offline member is held to before it is woken, over what the fill knows
-    /// without a `Player`: `LFGDungeons.RequiredPlayerConditionId`'s WorldStateExpression (the season split of
+    /// without a `Player`: the row's PlayerCondition as the finder applies it (`LFGMgr::GetRequiredPlayerCondition`):
+    /// its WorldStateExpression (the season split of
     /// the Heroic queues reads only time events) and its level part, and the dungeon's required average item
     /// level (`LFGMgr::GetRequiredItemLevel`) against the item level saved at the member's last logout. A
     /// member whose item level is not known yet (0) is not refused here: the finder's own lock map refuses it
@@ -641,7 +642,7 @@ namespace
         if (!entry)
             return true;
 
-        if (PlayerConditionEntry const* condition = sPlayerConditionStore.LookupEntry(entry->RequiredPlayerConditionId))
+        if (PlayerConditionEntry const* condition = sPlayerConditionStore.LookupEntry(sLFGMgr->GetRequiredPlayerCondition(dungeonId)))
         {
             if (!condition->GetFlags().HasFlag(PlayerConditionFlags::Disabled))
             {

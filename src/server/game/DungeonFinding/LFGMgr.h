@@ -318,8 +318,9 @@ struct LFGDungeonData
     uint16 requiredItemLevel;
     /// `LFGDungeons.db2` `MinGear`: the average item level the row itself requires.
     uint16 minGear;
-    /// `LFGDungeons.db2` `RequiredPlayerConditionId`: the row is offered only to a player meeting it
-    /// (the seasonal split of the Heroic queues, the Mythic rows' client-only condition).
+    /// `LFGDungeons.db2` `RequiredPlayerConditionId` of a row of the current expansion (`CONFIG_EXPANSION`), 0 for
+    /// an older row: the row is offered only to a player meeting it (the seasonal split of the Heroic queues,
+    /// the Mythic rows' condition).
     uint32 requiredPlayerConditionId;
     uint32 finalDungeonEncounterId;
     /// The run's own composition, from `LFGDungeons.db2` `CountTank/CountHealer/CountDamage`
@@ -457,7 +458,7 @@ class TC_GAME_API LFGMgr
         /// `lfg_dungeon_template.requiredItemLevel`, raised to the active Mythic+ season's
         /// `HeroicLFGDungeonMinGear` for a Heroic row of that season's expansion. 0 for an unknown dungeon.
         uint16 GetRequiredItemLevel(uint32 dungeonId);
-        /// \a dungeonId's `LFGDungeons.db2` `RequiredPlayerConditionId`, 0 when the row has none.
+        /// The PlayerCondition the finder applies to \a dungeonId (`LFGDungeonData::requiredPlayerConditionId`), 0 for none.
         uint32 GetRequiredPlayerCondition(uint32 dungeonId);
         /// Returns current lfg status
         LfgUpdateData GetLfgStatus(ObjectGuid guid);
