@@ -1,0 +1,5 @@
+# Item 1364 run 2 (this boot): every Glacial Tomb linked summon makes a tomb, no aura is left without one.
+log Server.log "Glacial Tomb summon 1241468 from .*: cast result 0, tomb Creature" >= 10
+log Server.log "Glacial Tomb summon 1241468 from .*tomb none" == 0
+log Server.log "Glacial Tomb 1241464 on .* has no living tomb" == 0
+log Server.log "Glacial Tomb Creature-\S+ destroyed by .* freed" >= 10

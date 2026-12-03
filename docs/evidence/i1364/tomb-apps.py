@@ -7,7 +7,7 @@ before its first tick and ends at its last tick. How it ended: the member's tomb
 no living tomb, or it is still on at the end of the window. `after_fight_s` is the end minus the last kill of a
 non-tomb creature by the party before the end (0 when the application ended before that kill).
 
-usage: tomb-apps.py EVENTS.sqlite SERVER.log
+usage: tomb-apps.py EVENTS.sqlite SERVER.log [MIN_T_MS]   (events before MIN_T_MS are left out)
 """
 import json
 import re
@@ -41,18 +41,19 @@ def main():
         if "Glacial Tomb summon 1241468" in line:
             summon_lines.append(line)
 
+    min_t = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     names = dict(db.execute("SELECT guid, name FROM bot"))
     ticks = {}
     for guid, t in db.execute(
             "SELECT guid, t FROM event WHERE subsystem='Combat' AND feature='damage' AND type='taken' "
-            "AND json_extract(payload,'$.spell')=? AND json_extract(payload,'$.kind')='periodic' ORDER BY t", (TOMB_AURA,)):
+            "AND json_extract(payload,'$.spell')=? AND json_extract(payload,'$.kind')='periodic' AND t >= ? ORDER BY t", (TOMB_AURA, min_t)):
         ticks.setdefault(names.get(guid, str(guid)), []).append(t)
 
     tomb_kill = {}    # (party, tomb guid) -> kill time
     nontomb_kills = {}  # party letter -> [t]
     for guid, t, payload in db.execute(
             "SELECT guid, t, payload FROM event WHERE subsystem='Combat' AND feature='damage' AND type='done' "
-            "AND json_extract(payload,'$.killed')=1"):
+            "AND json_extract(payload,'$.killed')=1 AND t >= ?", (min_t,)):
         p = json.loads(payload)
         if p.get("target_entry") == TOMB_ENTRY:
             tomb_kill.setdefault((names.get(guid, "?")[1:2], p.get("target_guid")), t)
@@ -61,7 +62,7 @@ def main():
 
     deaths = {}
     for guid, t in db.execute(
-            "SELECT guid, t FROM event WHERE (feature='death' OR type='death' OR type='died') ORDER BY t"):
+            "SELECT guid, t FROM event WHERE (feature='death' OR type='death' OR type='died') AND t >= ? ORDER BY t", (min_t,)):
         deaths.setdefault(names.get(guid, str(guid)), []).append(t)
 
     last_t = db.execute("SELECT max(t) FROM event").fetchone()[0]
