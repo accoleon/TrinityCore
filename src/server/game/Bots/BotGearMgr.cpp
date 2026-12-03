@@ -80,6 +80,26 @@ namespace
         return probe;
     }
 
+    /// A probe carrying exactly \a bonusListIDs, the lists a drop of \a context generates.
+    std::unique_ptr<Item> MakeDropProbe(uint32 entry, ItemContext context, std::vector<int32> const& bonusListIDs,
+        Player const* bot)
+    {
+        std::unique_ptr<Item> probe = MakeScoreProbe(entry, context, bot, false);
+        if (probe)
+            probe->SetBonuses(bonusListIDs);
+        return probe;
+    }
+
+    /// Whether any of \a bonusListIDs holds a bonus of \a type.
+    bool BonusListsCarry(std::vector<int32> const& bonusListIDs, ItemBonusType type)
+    {
+        for (int32 bonusListId : bonusListIDs)
+            for (ItemBonusEntry const* bonus : ItemBonusMgr::GetItemBonuses(bonusListId))
+                if (bonus->Type == type)
+                    return true;
+        return false;
+    }
+
     /// InventoryType -> the slot an upgrade would take (weapons handled separately).
     uint8 SlotForInventoryType(InventoryType inventoryType)
     {
@@ -1831,7 +1851,8 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
     return ProvisionSpecSet(bot, specId, lfgRole, std::vector<uint8>());
 }
 
-uint32 BotGearMgr::ProvisionOnCommand(Player* bot, uint8 lfgRole, uint32 maxQuality, std::string& error)
+uint32 BotGearMgr::ProvisionOnCommand(Player* bot, uint8 lfgRole, ItemBonusMgr::ItemBonusGenerationParams const* dropParams,
+    std::string& error)
 {
     if (!_loaded || !bot || !bot->IsInWorld())
     {
@@ -1864,11 +1885,11 @@ uint32 BotGearMgr::ProvisionOnCommand(Player* bot, uint8 lfgRole, uint32 maxQual
         return 0;
     }
 
-    return ProvisionSpecSet(bot, specId, lfgRole, std::vector<uint8>(), maxQuality);
+    return ProvisionSpecSet(bot, specId, lfgRole, std::vector<uint8>(), dropParams);
 }
 
 uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots,
-    uint32 maxQualityOverride)
+    ItemBonusMgr::ItemBonusGenerationParams const* dropParams)
 {
     if (!_loaded || !bot || !bot->IsInWorld())
         return 0;
@@ -1923,9 +1944,8 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     bool const needsShield = ruleset.ItemTypeLimits.find("SHIELD") != ruleset.ItemTypeLimits.end();
 
     uint32 const minQuality = uint32(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
-    uint32 const maxQuality = maxQualityOverride
-        ? maxQualityOverride
-        : uint32(sConfigMgr->GetIntDefault("Bot.AutoGear.RoleSets.MaxQuality", ITEM_QUALITY_UNCOMMON));
+    uint32 const maxQuality = uint32(sConfigMgr->GetIntDefault("Bot.AutoGear.RoleSets.MaxQuality", ITEM_QUALITY_UNCOMMON));
+    ItemContext const dropContext = dropParams ? dropParams->Context : ItemContext::NONE;
     uint32 const window = uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.AutoGear.RoleSets.LevelWindow", 6)));
 
     // (b) the candidate pool. One walk over the item store, filtered to the
@@ -1944,6 +1964,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         float Score = 0.0f;
         uint32 Band = 0;
         uint32 LimitCategory = 0;
+        std::vector<int32> BonusListIDs;
     };
     std::map<uint8, Pick> picks;
 
@@ -1954,9 +1975,16 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     // profession) takes the best piece of the nearest lower band instead
     // (band n holds required levels (level - (n+1) * window, level - n * window]).
     // A special-mode piece is never in any band.
+    //
+    // A drop context replaces the band and the quality ceiling: its pool is every item whose bonus tree
+    // gives it an upgrade-track list (`ITEM_BONUS_ITEM_BONUS_LIST_GROUP`) for that context, which is the
+    // season's loot at the context's track rank, with its required level and quality set by those lists.
     auto qualifies = [&](ItemTemplate const* proto)
     {
         int32 const requiredLevel = proto->GetBaseRequiredLevel();
+        if (dropParams)
+            return requiredLevel <= int32(level) && !HasSpecialTuning(proto);
+
         if (requiredLevel <= 0 || requiredLevel > int32(level))
             return false;
 
@@ -1976,6 +2004,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         ItemTemplate const* Proto;
         uint32 Band;
         bool Carried;
+        std::vector<int32> BonusListIDs;
     };
     std::map<uint8, std::vector<Candidate>> pool;
 
@@ -1986,7 +2015,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             continue;
 
         int32 const requiredLevel = proto->GetBaseRequiredLevel();
-        uint32 const band = uint32(int32(level) - requiredLevel) / window;
+        uint32 const band = dropParams ? 0 : uint32(int32(level) - requiredLevel) / window;
 
         // Class restriction (a warrior-only plate piece for a warrior) and the
         // profession-gated items (an item with a skill requirement is not loot).
@@ -2049,6 +2078,21 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
                 continue;
         }
 
+        // A drop context's candidate carries the lists that drop generates: an upgrade-track list is
+        // the proof the item drops in that context this season. A PvP item (its lists set a PvP item
+        // level, `ITEM_BONUS_PVP_ITEM_LEVEL_BASE`, as every Gladiator's and Aspirant's piece does) is
+        // not dungeon or raid loot.
+        std::vector<int32> bonusListIDs;
+        if (dropParams)
+        {
+            bonusListIDs = ItemBonusMgr::GetBonusListsForItem(proto->GetId(), *dropParams);
+            if (!BonusListsCarry(bonusListIDs, ITEM_BONUS_ITEM_BONUS_LIST_GROUP))
+                continue;
+            if (BonusListsCarry(bonusListIDs, ITEM_BONUS_PVP_ITEM_LEVEL_BASE)
+                || BonusListsCarry(bonusListIDs, ITEM_BONUS_PVP_ITEM_LEVEL_INCREMENT))
+                continue;
+        }
+
         // A piece the bot already carries is never conjured: the pass is
         // idempotent, and a re-provision cannot litter the bags. It still fills
         // its band, so a carried piece is not answered with a lower-band one.
@@ -2056,7 +2100,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (isCarried && band == 0)
             ++carried;
 
-        pool[slot].push_back(Candidate{ proto, band, isCarried });
+        pool[slot].push_back(Candidate{ proto, band, isCarried, std::move(bonusListIDs) });
     }
 
     // Score the pool one band at a time per slot, starting with the bot's own
@@ -2086,9 +2130,12 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
 
                 ItemTemplate const* proto = cand.Proto;
 
-                // Score it exactly as the stored item will score: the same default bonus
-                // lists and the same fixed level `Player::StoreNewItem` applies.
-                std::unique_ptr<Item> const candidate = MakeScoreProbe(proto->GetId(), ItemContext::NONE, bot, true);
+                // Score it exactly as the stored item will score: the same bonus lists (the
+                // default ones, or the drop context's) and the same fixed level
+                // `Player::StoreNewItem` applies.
+                std::unique_ptr<Item> const candidate = dropParams
+                    ? MakeDropProbe(proto->GetId(), dropContext, cand.BonusListIDs, bot)
+                    : MakeScoreProbe(proto->GetId(), ItemContext::NONE, bot, true);
                 if (!candidate)
                     continue;
 
@@ -2112,8 +2159,9 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
                 }
 
                 // The band is chosen by the template's level; a piece the core stores at a
-                // higher one (a scaling curve, a bonus list) would out-gear it.
-                if (itemLevel > proto->GetBaseItemLevel())
+                // higher one (a scaling curve, a bonus list) would out-gear it. A drop
+                // context's level is its bonus lists' by design.
+                if (!dropParams && itemLevel > proto->GetBaseItemLevel())
                 {
                     ++scaledUp;
                     continue;
@@ -2124,17 +2172,25 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
                 if (score <= 0.0f)
                     continue;
 
+                // The drop's required level comes from its lists, not the template.
+                if (dropParams && candidate->GetRequiredLevel() > int32(level))
+                    continue;
+
                 ++scored;
                 ++filled;
                 found.push_back(Pick{ proto->GetId(), uint32(proto->GetBaseRequiredLevel()), proto->GetQuality(), itemLevel,
-                    score, band, proto->GetItemLimitCategory() });
+                    score, band, proto->GetItemLimitCategory(), cand.BonusListIDs });
             }
         }
 
-        std::sort(found.begin(), found.end(), [](Pick const& a, Pick const& b)
+        // A drop context ranks by the level its lists give first: the pool is the context's
+        // track rank, and a piece left at a lower one is not the drop the context names.
+        std::sort(found.begin(), found.end(), [&](Pick const& a, Pick const& b)
         {
             if (a.Band != b.Band)
                 return a.Band < b.Band;
+            if (dropParams && a.ItemLevel != b.ItemLevel)
+                return a.ItemLevel > b.ItemLevel;
             if (a.Score != b.Score)
                 return a.Score > b.Score;
             if (a.RequiredLevel != b.RequiredLevel)
@@ -2230,7 +2286,9 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     uint32 wornBetter = 0;
     auto swapWouldTake = [&](uint8 slot, Pick const& pick)
     {
-        std::unique_ptr<Item> const probe = MakeScoreProbe(pick.Entry, ItemContext::NONE, bot, true);
+        std::unique_ptr<Item> const probe = dropParams
+            ? MakeDropProbe(pick.Entry, dropContext, pick.BonusListIDs, bot)
+            : MakeScoreProbe(pick.Entry, ItemContext::NONE, bot, true);
         if (probe)
             probe->SetFixedLevel(bot);
 
@@ -2281,7 +2339,11 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         }
 
         ObjectGuid itemGuid;
-        if (Item* newItem = bot->StoreNewItem(dest, pick.second.Entry, true))
+        Item* newItem = dropParams
+            ? bot->StoreNewItem(dest, pick.second.Entry, true, {}, GuidSet(), dropContext,
+                pick.second.BonusListIDs.empty() ? nullptr : &pick.second.BonusListIDs)
+            : bot->StoreNewItem(dest, pick.second.Entry, true);
+        if (newItem)
             itemGuid = newItem->GetGUID();
         if (itemGuid.IsEmpty())
             continue;

@@ -2121,32 +2121,50 @@ public:
         return true;
     }
 
-    /// `.bots gear <bot|all> provision [tank|healer|dps] [uncommon|rare|epic]` - provisions the spec set now
-    /// (the bot's own spec, or the spec the role resolves to) and prints the equipped summary.
+    /// `.bots gear <bot|all> provision [tank|healer|dps] [normal|heroic|mythic|mplus <N>|raid]` - provisions the
+    /// spec set now (the bot's own spec, or the spec the role resolves to) and prints the equipped summary. A context
+    /// word generates each piece as a drop of that ItemContext (Dungeon_Normal, Dungeon_Heroic, Dungeon_Mythic,
+    /// MythicPlus_End_of_Run at keystone level N, Raid_Normal); without one, the configured level-band set.
     static bool HandleBotsGearProvision(ChatHandler* handler, std::vector<Player*> const& bots,
-        Optional<std::string_view> arg1, Optional<std::string_view> arg2)
+        std::vector<std::string_view> const& args)
     {
+        static char const* const usage =
+            "Usage: .bots gear <bot|all> provision [tank|healer|dps] [normal|heroic|mythic|mplus <N>|raid]";
         uint8 role = 0;
-        uint32 quality = 0;
-        for (std::string_view const* arg : { arg1 ? &*arg1 : nullptr, arg2 ? &*arg2 : nullptr })
+        Optional<ItemBonusMgr::ItemBonusGenerationParams> drop;
+        for (size_t i = 0; i < args.size(); ++i)
         {
-            if (!arg)
-                continue;
-            if (StringEqualI(*arg, "tank"))
+            std::string_view const arg = args[i];
+            if (StringEqualI(arg, "tank"))
                 role = lfg::PLAYER_ROLE_TANK;
-            else if (StringEqualI(*arg, "healer"))
+            else if (StringEqualI(arg, "healer"))
                 role = lfg::PLAYER_ROLE_HEALER;
-            else if (StringEqualI(*arg, "dps"))
+            else if (StringEqualI(arg, "dps"))
                 role = lfg::PLAYER_ROLE_DAMAGE;
-            else if (StringEqualI(*arg, "uncommon"))
-                quality = ITEM_QUALITY_UNCOMMON;
-            else if (StringEqualI(*arg, "rare"))
-                quality = ITEM_QUALITY_RARE;
-            else if (StringEqualI(*arg, "epic"))
-                quality = ITEM_QUALITY_EPIC;
+            else if (!drop && StringEqualI(arg, "normal"))
+                drop.emplace(ItemContext::Dungeon_Normal);
+            else if (!drop && StringEqualI(arg, "heroic"))
+                drop.emplace(ItemContext::Dungeon_Heroic);
+            else if (!drop && StringEqualI(arg, "mythic"))
+                drop.emplace(ItemContext::Dungeon_Mythic);
+            else if (!drop && StringEqualI(arg, "raid"))
+                drop.emplace(ItemContext::Raid_Normal);
+            else if (!drop && StringEqualI(arg, "mplus") && i + 1 < args.size())
+            {
+                int32 keystone = 0;
+                std::string_view const n = args[++i];
+                auto const [ptr, ec] = std::from_chars(n.data(), n.data() + n.size(), keystone);
+                if (ec != std::errc() || ptr != n.data() + n.size() || keystone < 2)
+                {
+                    handler->SendSysMessage("mplus takes a keystone level of 2 or more.");
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+                drop.emplace(ItemContext::MythicPlus_End_of_Run, keystone);
+            }
             else
             {
-                handler->SendSysMessage("Usage: .bots gear <bot|all> provision [tank|healer|dps] [uncommon|rare|epic]");
+                handler->SendSysMessage(usage);
                 handler->SetSentErrorMessage(true);
                 return false;
             }
@@ -2155,7 +2173,7 @@ public:
         for (Player* bot : bots)
         {
             std::string error;
-            uint32 const equipped = sBotGearMgr->ProvisionOnCommand(bot, role, quality, error);
+            uint32 const equipped = sBotGearMgr->ProvisionOnCommand(bot, role, drop ? &*drop : nullptr, error);
             if (!error.empty())
             {
                 handler->SendSysMessage(error);
@@ -2174,7 +2192,7 @@ public:
     /// items the bot is carrying (usability, score, the slot it would take and
     /// whether it beats what is equipped there).
     static bool HandleBotsGearCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> arg1,
-        Optional<std::string_view> arg2, Optional<std::string_view> arg3)
+        Optional<std::string_view> arg2, Optional<std::string_view> arg3, Optional<std::string_view> arg4)
     {
         if (arg1 && StringEqualI(*arg1, "provision"))
         {
@@ -2194,7 +2212,11 @@ public:
                 handler->SetSentErrorMessage(true);
                 return false;
             }
-            return HandleBotsGearProvision(handler, bots, arg2, arg3);
+            std::vector<std::string_view> args;
+            for (Optional<std::string_view> const* arg : { &arg2, &arg3, &arg4 })
+                if (*arg)
+                    args.push_back(**arg);
+            return HandleBotsGearProvision(handler, bots, args);
         }
 
         Optional<uint32> limitArg;
@@ -2204,7 +2226,7 @@ public:
             auto const [ptr, ec] = std::from_chars(arg1->data(), arg1->data() + arg1->size(), value);
             if (ec != std::errc() || ptr != arg1->data() + arg1->size())
             {
-                handler->SendSysMessage("Usage: .bots gear <bot|all> [<limit>] | .bots gear <bot|all> provision [tank|healer|dps] [uncommon|rare|epic]");
+                handler->SendSysMessage("Usage: .bots gear <bot|all> [<limit>] | .bots gear <bot|all> provision [tank|healer|dps] [normal|heroic|mythic|mplus <N>|raid]");
                 handler->SetSentErrorMessage(true);
                 return false;
             }
