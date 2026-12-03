@@ -1,0 +1,6 @@
+# The client's view after the in-time run (the run's end lifts the chat messaging lockdown, so .wth answers again).
+assert-log 'keystone 249 \+2 completed in instance' >= 1
+expect 'eval local c=C_ChallengeMode.GetChallengeCompletionInfo() return {m=c.mapChallengeModeID,l=c.level,o=c.onTime,u=c.keystoneUpgradeLevels,t=c.time}' 'results[0].o' == true
+expect 'eval local c=C_ChallengeMode.GetChallengeCompletionInfo() return {u=c.keystoneUpgradeLevels}' 'results[0].u' >= 1
+expect 'eval return {k=C_MythicPlus.GetOwnedKeystoneLevel(),m=C_MythicPlus.GetOwnedKeystoneChallengeMapID()}' 'results[0].k' >= 3
+expect 'eval local b=C_MythicPlus.GetSeasonBestForMap(249) return {l=b and b.level,d=b and b.durationSec}' 'results[0].l' == 2
