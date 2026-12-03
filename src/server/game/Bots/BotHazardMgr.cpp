@@ -1085,6 +1085,16 @@ namespace
         }
     };
 
+    /// A creature casting a front-arc spell right now, with the spell it casts.
+    void PushCone(SharedScan& scan, Creature* creature, float coneRadius, float halfAngle)
+    {
+        Spell const* const coneSpell = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+            ? creature->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+            : creature->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        scan.Cones.push_back({ creature, coneRadius, halfAngle,
+            coneSpell && coneSpell->GetSpellInfo() ? coneSpell->GetSpellInfo()->Id : 0 });
+    }
+
     /// The three grid visits, centred on `centre`, with every bot-independent judgement made once. The
     /// hostility of a dynamic object's or trigger's caster is asked of `reference` (the first asker: a party's members are
     /// hostile to the same things).
@@ -1133,16 +1143,27 @@ namespace
         }
 
         // 3) Creatures carrying a harmful periodic-trigger aura (a fire that is a creature rather than a
-        //    dynamic object), and the creatures casting a front-arc spell right now.
+        //    dynamic object), and the creatures casting a front-arc spell right now. The visit reaches
+        //    CONE_EXTRA_REACH farther so a front-arc caster whose arc reaches a bot past the search range is seen;
+        //    every other creature hazard counts only within `range` of the centre.
         std::vector<Creature*> creatures;
         AnyCreatureCheck creatureCheck;
         Trinity::CreatureListSearcher creatureSearcher(centre, creatures, creatureCheck);
-        Cell::VisitGridObjects(centre, creatureSearcher, range);
+        Cell::VisitGridObjects(centre, creatureSearcher, range + BotHazard::CONE_EXTRA_REACH);
 
         for (Creature* creature : creatures)
         {
             if (!creature->IsAlive())
                 continue;
+
+            if (centre->GetExactDist2d(creature) > range)
+            {
+                float coneRadius = 0.0f;
+                float halfAngle = 0.0f;
+                if (BotHazard::GetUnitConeGeometry(creature, coneRadius, halfAngle))
+                    PushCone(scan, creature, coneRadius, halfAngle);
+                continue;
+            }
 
             float radius = 0.0f;
             if (BotHazard::GetCreatureHazardRadius(creature, radius))
@@ -1175,11 +1196,7 @@ namespace
             if (!BotHazard::GetUnitConeGeometry(creature, coneRadius, halfAngle))
                 continue;
 
-            Spell const* const coneSpell = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL)
-                ? creature->GetCurrentSpell(CURRENT_GENERIC_SPELL)
-                : creature->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
-            scan.Cones.push_back({ creature, coneRadius, halfAngle,
-                coneSpell && coneSpell->GetSpellInfo() ? coneSpell->GetSpellInfo()->Id : 0 });
+            PushCone(scan, creature, coneRadius, halfAngle);
         }
 
         // 4) The cast_spots snapshots of this map instance: each spot is a ground hazard of the area's radius at the
@@ -1252,10 +1269,10 @@ namespace
         // A front arc the caster is *holding* on us: the spell is in flight (a 0 s cast has no window, a
         // cast time has), so the bot can still leave the arc before it lands. Collected whenever the bot is
         // within reach of the arc - not only while it is inside, so an escape already under way is not
-        // mistaken for the arc ending.
+        // mistaken for the arc ending. The arc's own reach is the test, not `range`: an arc reaches past it.
         for (SharedCone const& cone : scan.Cones)
         {
-            if (!near(cone.Caster) || cone.Caster->IsFriendlyTo(bot))
+            if (cone.Caster->IsFriendlyTo(bot))
                 continue;
             if (bot->GetDistance(cone.Caster) > cone.Radius + BotHazard::MARGIN)
                 continue;
@@ -1517,6 +1534,22 @@ namespace
             angle += float(2.0 * M_PI);
         return angle;
     }
+
+    /// Whether a point (dx, dy) from a front arc's caster, `distance` yards away, lies inside the arc grown by
+    /// `clearance`: within the arc's radius plus the clearance, and inside the caster's own body, inside the arc's
+    /// angle, or within `clearance` yards of the arc's straight edge measured across it. A spot on the edge itself
+    /// is inside, so a bot that arrives a little short of its spot is not left in the arc.
+    bool InsideFrontArcShape(BotHazard::EscapeShape const& shape, float dx, float dy, float distance, float clearance)
+    {
+        if (distance > shape.Radius + clearance)
+            return false;
+        if (distance < BotHazard::CONE_MIN_DISTANCE)
+            return true;
+        float const off = std::fabs(WrapAngle(std::atan2(dy, dx) - shape.Facing)) - shape.HalfAngle;
+        if (off <= 0.0f)
+            return true;
+        return off < float(M_PI / 2.0) && distance * std::sin(off) <= clearance;
+    }
 }
 
 bool BotHazard::IsEscapeSpotSafe(EscapeQuery const& query, float x, float y)
@@ -1539,13 +1572,9 @@ bool BotHazard::IsEscapeSpotSafe(EscapeQuery const& query, float x, float y)
             continue;
         }
 
-        // A front arc is dangerous only inside its radius and its angle; the caster's own body counts
-        // whatever the bearing.
-        if (distance > shape.Radius)
-            continue;
-        if (distance < CONE_MIN_DISTANCE)
-            return false;
-        if (std::fabs(WrapAngle(std::atan2(dy, dx) - shape.Facing)) <= shape.HalfAngle)
+        // A front arc is dangerous only inside its radius and its angle (each grown by the clearance); the
+        // caster's own body counts whatever the bearing.
+        if (InsideFrontArcShape(shape, dx, dy, distance, query.Clearance))
             return false;
     }
 
@@ -1586,12 +1615,10 @@ float BotHazard::ScoreSpotDepth(EscapeQuery const& query, float x, float y)
             }
             continue;
         }
-        if (distance > shape.Radius)
-            continue;
-        if (distance < CONE_MIN_DISTANCE || std::fabs(WrapAngle(std::atan2(dy, dx) - shape.Facing)) <= shape.HalfAngle)
+        if (InsideFrontArcShape(shape, dx, dy, distance, query.Clearance))
         {
             ++inside;
-            depth += shape.Radius - distance;
+            depth += shape.Radius + query.Clearance - distance;
         }
     }
     return float(inside) * 1000.0f + depth;
