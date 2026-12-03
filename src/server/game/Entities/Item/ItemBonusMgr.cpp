@@ -16,11 +16,17 @@
  */
 
 #include "ItemBonusMgr.h"
+#include "Config.h"
 #include "ConditionMgr.h"
 #include "DB2Stores.h"
+#include "Log.h"
 #include "MapUtils.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "StringConvert.h"
+#include "Util.h"
+#include <fmt/ranges.h>
+#include <algorithm>
 
 namespace
 {
@@ -34,6 +40,7 @@ using ItemLevelSelectorQualities = std::set<ItemLevelSelectorQualityEntry const*
 
 std::unordered_multimap<int32 /*azeriteUnlockMappingSetId*/, AzeriteUnlockMappingEntry const*> _azeriteUnlockMappings;
 std::unordered_multimap<uint32 /*itemBonusTreeId*/, ChallengeModeItemBonusOverrideEntry const*> _challengeModeItemBonusOverrides;
+std::vector<int32> _passedTimeEvents; // ordered by date: season starts by MilestoneSeason, then configured extras
 std::unordered_map<uint32 /*itemBonusListId*/, std::vector<ItemBonusEntry const*>> _itemBonusLists;
 std::unordered_multimap<uint32, ItemBonusListGroupEntryEntry const*> _itemBonusListGroupEntries;
 std::unordered_map<uint32 /*itemCreationContextGroupId*/, std::vector<ItemContext>> _itemContextByGroup;
@@ -41,6 +48,40 @@ std::unordered_map<int16 /*itemLevelDelta*/, uint32 /*itemBonusListId*/> _itemLe
 std::unordered_map<uint32 /*itemLevelSelectorQualitySetId*/, ItemLevelSelectorQualities> _itemLevelQualitySelectorQualities;
 std::unordered_map<uint32 /*itemBonusTreeId*/, std::set<ItemBonusTreeNodeEntry const*>> _itemBonusTrees;
 std::unordered_multimap<uint32 /*itemId*/, uint32 /*itemBonusTreeId*/> _itemToBonusTree;
+
+void LoadPassedTimeEvents()
+{
+    _passedTimeEvents.clear();
+
+    int32 activeSeason = sDB2Manager.GetActiveMythicPlusMilestoneSeason();
+    std::vector<MythicPlusSeasonEntry const*> seasons;
+    for (MythicPlusSeasonEntry const* season : sMythicPlusSeasonStore)
+        if (season->StartTimeEvent && season->MilestoneSeason <= activeSeason)
+            seasons.push_back(season);
+
+    std::ranges::stable_sort(seasons, {}, &MythicPlusSeasonEntry::MilestoneSeason);
+    for (MythicPlusSeasonEntry const* season : seasons)
+        if (std::ranges::find(_passedTimeEvents, season->StartTimeEvent) == _passedTimeEvents.end())
+            _passedTimeEvents.push_back(season->StartTimeEvent);
+
+    std::string extra = sConfigMgr->GetStringDefault("ItemBonus.PassedTimeEvents"sv, "1867"sv);
+    for (std::string_view token : Trinity::Tokenize(extra, ',', false))
+    {
+        for (std::string_view part : Trinity::Tokenize(token, ' ', false))
+        {
+            Optional<int32> eventId = Trinity::StringTo<int32>(part);
+            if (!eventId)
+            {
+                TC_LOG_ERROR("server.loading", "ItemBonus.PassedTimeEvents: invalid value '{}' ignored", part);
+                continue;
+            }
+            if (std::ranges::find(_passedTimeEvents, *eventId) == _passedTimeEvents.end())
+                _passedTimeEvents.push_back(*eventId);
+        }
+    }
+
+    TC_LOG_INFO("server.loading", "Item bonus tree overrides: {} passed time events ({})", _passedTimeEvents.size(), fmt::join(_passedTimeEvents, ", "));
+}
 }
 
 namespace ItemBonusMgr
@@ -52,6 +93,8 @@ void Load()
 
     for (ChallengeModeItemBonusOverrideEntry const* challengeModeItemBonusOverride : sChallengeModeItemBonusOverrideStore)
         _challengeModeItemBonusOverrides.emplace(challengeModeItemBonusOverride->SrcItemBonusTreeID, challengeModeItemBonusOverride);
+
+    LoadPassedTimeEvents();
 
     for (ItemBonusEntry const* bonus : sItemBonusStore)
         _itemBonusLists[bonus->ParentItemBonusListID].push_back(bonus);
@@ -193,7 +236,7 @@ bool CanApplyBonusTreeToItem(ItemTemplate const* itemTemplate, uint32 itemBonusT
 
 uint32 GetBonusTreeIdOverride(uint32 itemBonusTreeId, ItemBonusGenerationParams const& params)
 {
-    std::vector<int32> passedTimeEvents; // sorted by date TODO: configure globally
+    std::vector<int32> const& passedTimeEvents = _passedTimeEvents;
 
     if (!passedTimeEvents.empty())
     {
@@ -207,6 +250,10 @@ uint32 GetBonusTreeIdOverride(uint32 itemBonusTreeId, ItemBonusGenerationParams 
 
             if (params.PvpTier && itemBonusOverride->Value > *params.PvpTier)
                 continue;
+
+            if (itemBonusOverride->RequiredTimeEventNotPassed
+                && std::ranges::find(passedTimeEvents, itemBonusOverride->RequiredTimeEventNotPassed) != passedTimeEvents.end())
+                continue;       // replaced by a newer season
 
             if (itemBonusOverride->RequiredTimeEventPassed)
             {
