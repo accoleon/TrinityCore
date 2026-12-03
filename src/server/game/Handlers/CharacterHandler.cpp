@@ -1604,7 +1604,8 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
         if (sWorld->getBoolConfig(CONFIG_ARENA_SEASON_IN_PROGRESS))
             seasonInfo.CurrentArenaSeason = sWorld->getIntConfig(CONFIG_ARENA_SEASON_ID);
 
-        seasonInfo.MythicPlusDisplaySeasonID = sDB2Manager.GetActiveMythicPlusDisplaySeason();
+        if (DisplaySeasonEntry const* displaySeason = sDB2Manager.GetActiveDisplaySeason())
+            seasonInfo.MythicPlusDisplaySeasonID = displaySeason->ID;
         seasonInfo.MythicPlusMilestoneSeasonID = sDB2Manager.GetActiveMythicPlusMilestoneSeason();
         if (PvpSeasonEntry const* pvpSeason = sDB2Manager.GetActivePvpSeason())
             seasonInfo.PvpSeasonID = pvpSeason->ID;

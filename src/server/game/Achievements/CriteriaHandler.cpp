@@ -3383,9 +3383,12 @@ bool CriteriaHandler::ModifierSatisfied(ModifierTreeEntry const* modifier, uint6
         case ModifierTreeType::MythicPlusMapChallengeMode: // 249 NYI
             return false;
         case ModifierTreeType::MythicPlusDisplaySeason: // 250
-            if (sDB2Manager.GetActiveMythicPlusDisplaySeason() != int32(reqValue))
+        {
+            DisplaySeasonEntry const* displaySeason = sDB2Manager.GetActiveDisplaySeason();
+            if (!displaySeason || displaySeason->Season != int32(reqValue))
                 return false;
             break;
+        }
         case ModifierTreeType::MythicPlusMilestoneSeason: // 251
             if (sDB2Manager.GetActiveMythicPlusMilestoneSeason() != int32(reqValue))
                 return false;

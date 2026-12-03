@@ -594,11 +594,10 @@ MythicPlus.MilestoneSeason = 0
 
 #
 #    MythicPlus.DisplaySeason
-#        Description: Mythic+ display season number sent to the client (SMSG_SEASON_INFO) and
-#                     compared by ModifierTree type 250. DisplaySeason.db2 holds the number per
-#                     season (Midnight Season 1 = 17, Midnight Season 2 = 18).
-#        Default:     0  - (no display season: the client shows none, type 250 never matches)
-#                     N  - (use N as-is)
+#        Description: Mythic+ display season number (the Season column of DisplaySeason.db2) whose
+#                     row is sent to the client (SMSG_SEASON_INFO) and compared by ModifierTree type 250.
+#        Default:     0  - (auto: the highest Season of the current expansion in DisplaySeason.db2)
+#                     N  - (use the DisplaySeason.db2 row whose Season is N)
 #
 
 MythicPlus.DisplaySeason = 0
