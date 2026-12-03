@@ -1,0 +1,4 @@
+# The client's view after the reset of run-reset.test.
+assert-log 'reset keystone 249 \+3 in instance' >= 1
+expect 'eval return {k=C_MythicPlus.GetOwnedKeystoneLevel(),m=C_MythicPlus.GetOwnedKeystoneChallengeMapID(),lock=C_ChatInfo.InChatMessagingLockdown()}' 'results[0].k' == 2
+expect 'eval return {m=C_MythicPlus.GetOwnedKeystoneChallengeMapID()}' 'results[0].m' == 249

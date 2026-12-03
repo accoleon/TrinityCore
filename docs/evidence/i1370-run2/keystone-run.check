@@ -1,0 +1,19 @@
+# Item 1370 run 2: keystone run acceptance (DB after saveall, the current boot's Server.log = the reset run).
+# world: the Font of Power spawn and the Mythic Keystone challenge scenario row
+db world "SELECT COUNT(*) FROM gameobject WHERE id = 246779 AND map = 1762 AND spawnDifficulties = '8,23'" == 1
+db world "SELECT scenario_A FROM scenarios WHERE map = 1762 AND difficulty = 8" == 1560
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_12_03_04_world_kings_rest_font_of_power_challenge_scenario.sql'" == 1
+# the in-time run (+2, 85110 ms): one row per party member (client + 4 bots)
+db "SELECT COUNT(*) FROM character_mythic_plus_run WHERE mapChallengeModeId = 249 AND level = 2 AND completedInTime = 1 AND durationMs = 85110 AND season = 18" == 5
+db "SELECT COUNT(DISTINCT guid) FROM character_mythic_plus_run WHERE durationMs = 85110 AND guid IN (8, 15, 19, 82, 83)" == 5
+# the over-time run (+4, 2025359 ms): completedInTime 0 for every member
+db "SELECT COUNT(*) FROM character_mythic_plus_run WHERE mapChallengeModeId = 249 AND level = 4 AND completedInTime = 0 AND durationMs > 1980000" == 5
+# the keystone after the reset run: Kings' Rest +2 (reset depletes +3 by one level, same dungeon)
+db "SELECT m.challengeMapID FROM item_instance_modifiers m JOIN item_instance i ON i.guid = m.itemGuid WHERE i.itemEntry = 180653 AND i.owner_guid = 8" == 249
+db "SELECT m.challengeKeystoneLevel FROM item_instance_modifiers m JOIN item_instance i ON i.guid = m.itemGuid WHERE i.itemEntry = 180653 AND i.owner_guid = 8" == 2
+# the current boot: start and reset handled, no unhandled opcode, no ByteBuffer error
+log "CMSG_START_CHALLENGE_MODE from Rayna: bag 255 slot 41 gameobject GameObject-0-1-1762-0-246779" >= 1
+log "CMSG_RESET_CHALLENGE_MODE from Rayna: keystone 249 \+3" == 1
+log "Rayna's keystone 249 \+3 -> 249 \+2 \(reset\)" == 1
+log "not handled opcode \[CMSG_(START|RESET)_CHALLENGE_MODE" == 0
+log "ByteBuffer" == 0
