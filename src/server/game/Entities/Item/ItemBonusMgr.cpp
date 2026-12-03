@@ -413,14 +413,28 @@ void ApplyBonusTreeHelper(ItemTemplate const* itemTemplate, uint32 itemBonusTree
                     break;
             }
 
+            // without a sequence level the lowest accepted sequence is the group's first rank
+            ItemBonusListGroupEntryEntry const* selectedEntry = nullptr;
             for (auto const& [_, bonusListGroupEntry] : Trinity::Containers::MapEqualRange(_itemBonusListGroupEntries, bonusTreeNode->ChildItemBonusListGroupID))
             {
                 if ((resolvedSequenceLevel > 0 || bonusListGroupEntry->SequenceValue <= 0) && resolvedSequenceLevel != bonusListGroupEntry->SequenceValue)
                     continue;
 
-                *itemLevelSelectorId = bonusListGroupEntry->ItemLevelSelectorID;
-                bonusListIDs->push_back(bonusListGroupEntry->ItemBonusListID);
+                if (resolvedSequenceLevel <= 0)
+                {
+                    if (!selectedEntry || bonusListGroupEntry->SequenceValue < selectedEntry->SequenceValue)
+                        selectedEntry = bonusListGroupEntry;
+                    continue;
+                }
+
+                selectedEntry = bonusListGroupEntry;
                 break;
+            }
+
+            if (selectedEntry)
+            {
+                *itemLevelSelectorId = selectedEntry->ItemLevelSelectorID;
+                bonusListIDs->push_back(selectedEntry->ItemBonusListID);
             }
         }
     }

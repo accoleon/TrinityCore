@@ -22,6 +22,7 @@ Comment: Server-side player bot commands (.bots login/logout)
 Category: commandscripts
 EndScriptData */
 
+#include "ItemBonusMgr.h"
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
@@ -2915,14 +2916,15 @@ public:
         return true;
     }
 
-    /// `.bots give <botname> <itemId> [count]` - staged-acceptance helper: hand an online bot an
-    /// item through the normal bag path (Player::StoreNewItem), the way a GM `.additem` does.
-    static bool HandleBotsGiveCommand(ChatHandler* handler, std::string_view botName, uint32 itemId, Optional<uint32> count)
+    /// `.bots give <botname> <itemId> [count] [context]` - staged-acceptance helper: hand an online bot an
+    /// item through the normal bag path (Player::StoreNewItem), the way a GM `.additem` does. A context
+    /// creates the item with that ItemContext and the bonus lists the item's bonus trees give for it.
+    static bool HandleBotsGiveCommand(ChatHandler* handler, std::string_view botName, uint32 itemId, Optional<uint32> count, Optional<uint8> context)
     {
         std::string normalized(botName);
         if (!normalizePlayerName(normalized))
         {
-            handler->SendSysMessage("Usage: .bots give <botname> <itemId> [count]");
+            handler->SendSysMessage("Usage: .bots give <botname> <itemId> [count] [context]");
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -2941,6 +2943,19 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
+        ItemContext itemContext = ItemContext::NONE;
+        std::vector<int32> bonusListIDs;
+        if (context)
+        {
+            itemContext = ItemContext(*context);
+            if (itemContext >= ItemContext::Max)
+            {
+                handler->PSendSysMessage("Context %u is out of range (max %u).", uint32(*context), uint32(ItemContext::Max) - 1);
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, itemContext);
+        }
         uint32 const wanted = std::max<uint32>(count.value_or(1), 1);
         ItemPosCountVec dest;
         uint32 noSpace = 0;
@@ -2954,7 +2969,7 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
-        Item* item = bot->StoreNewItem(dest, itemId, true);
+        Item* item = bot->StoreNewItem(dest, itemId, true, {}, GuidSet(), itemContext, bonusListIDs.empty() ? nullptr : &bonusListIDs);
         if (!item)
         {
             handler->SendSysMessage("StoreNewItem failed.");
