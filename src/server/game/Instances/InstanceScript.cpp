@@ -16,6 +16,7 @@
  */
 
 #include "InstanceScript.h"
+#include "WeeklyRewards.h"
 #include "AreaBoundary.h"
 #include "Creature.h"
 #include "CreatureAI.h"
@@ -486,6 +487,12 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
             bossInfo->state = state;
             if (dungeonEncounter)
                 instance->UpdateInstanceLock({ dungeonEncounter, id, state });
+
+            if (state == DONE && dungeonEncounter)
+            {
+                bool allBossesDone = std::ranges::all_of(bosses, [](BossInfo const& boss) { return boss.state == DONE; });
+                sWeeklyRewardMgr->OnDungeonEncounterDone(instance, dungeonEncounter, allBossesDone);
+            }
         }
 
         for (GuidSet const& doorSet : bossInfo->door)

@@ -59,6 +59,7 @@
 #include "MiscPackets.h"
 #include "MovementPackets.h"
 #include "MythicPlusPackets.h"
+#include "WeeklyRewardsPackets.h"
 #include "NPCPackets.h"
 #include "PacketUtilities.h"
 #include "PartyPackets.h"

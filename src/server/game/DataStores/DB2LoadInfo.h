@@ -3667,6 +3667,23 @@ struct JournalEncounterLoadInfo
     static constexpr DB2LoadInfo Instance{ Fields, 13, &JournalEncounterMeta::Instance, HOTFIX_SEL_JOURNAL_ENCOUNTER };
 };
 
+struct JournalEncounterItemLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[8] =
+    {
+        { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        { .IsSigned = false, .Type = FT_SHORT, .Name = "JournalEncounterID" },
+        { .IsSigned = false, .Type = FT_INT, .Name = "ItemID" },
+        { .IsSigned = true, .Type = FT_BYTE, .Name = "FactionMask" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Flags" },
+        { .IsSigned = true, .Type = FT_BYTE, .Name = "DifficultyMask" },
+        { .IsSigned = false, .Type = FT_SHORT, .Name = "Unknown1" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Unknown2" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 8, &JournalEncounterItemMeta::Instance, HOTFIX_SEL_JOURNAL_ENCOUNTER_ITEM };
+};
+
 struct JournalEncounterSectionLoadInfo
 {
     static constexpr DB2FieldMeta Fields[16] =
@@ -4290,6 +4307,21 @@ struct MythicPlusSeasonLoadInfo
     };
 
     static constexpr DB2LoadInfo Instance{ Fields, 5, &MythicPlusSeasonMeta::Instance, HOTFIX_SEL_MYTHIC_PLUS_SEASON };
+};
+
+struct MythicPlusSeasonRewardLevelsLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[6] =
+    {
+        { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "MythicPlusSeasonID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "ActivityTierID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Level" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "ItemLevel" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Unknown1" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 6, &MythicPlusSeasonRewardLevelsMeta::Instance, HOTFIX_SEL_MYTHIC_PLUS_SEASON_REWARD_LEVELS };
 };
 
 struct MythicPlusSeasonTrackedAffixLoadInfo
@@ -7387,6 +7419,31 @@ struct WarbandSceneLoadInfo
     };
 
     static constexpr DB2LoadInfo Instance{ Fields, 17, &WarbandSceneMeta::Instance, HOTFIX_SEL_WARBAND_SCENE };
+};
+
+struct WeeklyRewardChestActivityTierLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[3] =
+    {
+        { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "TierIndex" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "DifficultyID" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 3, &WeeklyRewardChestActivityTierMeta::Instance, HOTFIX_SEL_WEEKLY_REWARD_CHEST_ACTIVITY_TIER };
+};
+
+struct WeeklyRewardChestThresholdLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[4] =
+    {
+        { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        { .IsSigned = true, .Type = FT_BYTE, .Name = "Type" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Threshold" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "SlotIndex" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 4, &WeeklyRewardChestThresholdMeta::Instance, HOTFIX_SEL_WEEKLY_REWARD_CHEST_THRESHOLD };
 };
 
 struct WmoAreaTableLoadInfo

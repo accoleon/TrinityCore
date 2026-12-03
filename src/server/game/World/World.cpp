@@ -20,6 +20,7 @@
 */
 
 #include "World.h"
+#include "WeeklyRewards.h"
 #include "AccountMgr.h"
 #include "AchievementMgr.h"
 #include "ArchaeologyMgr.h"
@@ -2093,6 +2094,9 @@ bool World::SetInitialWorldSettings()
     TC_LOG_INFO("server.loading", "Initializing the Mythic+ season pool and affixes...");
     sMythicPlusMgr->Initialize();
 
+    TC_LOG_INFO("server.loading", "Loading the Great Vault season slots and dungeon loot...");
+    sWeeklyRewardMgr->LoadFromDB();
+
     TC_LOG_INFO("server.loading", "Calculate random battleground reset time...");
     InitRandomBGResetTime();
 
@@ -3194,6 +3198,12 @@ void World::ResetWeeklyQuests()
 
     m_NextWeeklyQuestReset = next;
     SetPersistentWorldVariable(NextWeeklyQuestResetTimeVarId, uint64(next));
+
+    // the Great Vault: the week that ended becomes the online characters' rewards; an offline character gets them at login
+    for (SessionMap::const_iterator itr = m_sessions.begin(); itr != m_sessions.end(); ++itr)
+        if (Player* player = itr->second->GetPlayer())
+            if (player->IsInWorld())
+                player->GetWeeklyRewards()->GenerateRewards(false);
 
     TC_LOG_INFO("misc", "Weekly quests for all characters have been reset.");
 }

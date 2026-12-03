@@ -17,6 +17,7 @@
 
 #include "BotEventLog.h"
 #include "WorldSession.h"
+#include "WeeklyRewards.h"
 #include "AccountMgr.h"
 #include "ArenaTeam.h"
 #include "ArenaTeamMgr.h"
@@ -403,6 +404,14 @@ bool LoginQueryHolder::Initialize()
     stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_PERKS_MILESTONES);
     stmt->setUInt64(0, lowGuid);
     res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_PERKS_MILESTONES, stmt);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_WEEKLY_REWARD_PROGRESS);
+    stmt->setUInt64(0, lowGuid);
+    res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_PROGRESS, stmt);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_WEEKLY_REWARD_CHOICES);
+    stmt->setUInt64(0, lowGuid);
+    res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_WEEKLY_REWARD_CHOICES, stmt);
 
     return res;
 }
@@ -1609,11 +1618,14 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
         seasonInfo.MythicPlusMilestoneSeasonID = sDB2Manager.GetActiveMythicPlusMilestoneSeason();
         if (PvpSeasonEntry const* pvpSeason = sDB2Manager.GetActivePvpSeason())
             seasonInfo.PvpSeasonID = pvpSeason->ID;
+        seasonInfo.WeeklyRewardChestsEnabled = sWeeklyRewardMgr->IsEnabled();
 
         SendPacket(seasonInfo.Write());
     }
 
     SendMythicPlusAllMapStats();
+
+    pCurrChar->GetWeeklyRewards()->OnLogin();
 
     // send server info
     {
