@@ -355,8 +355,12 @@ class spell_den_of_nalorakk_glacial_tomb : public SpellScript
 };
 
 // 1241464 - Glacial Tomb (aura on the player): the linked summon (effect 1) casts 1241468 from the player, which summons
-// the player's Glacial Tomb 246591; the tomb's death ends the aura. The script casts the summon itself so its cast result
-// is known, and the aura ends on a periodic tick when the player has no living tomb of its own: nothing else frees it.
+// the player's Glacial Tomb 246591; the tomb's death ends the aura. The default linked summon casts with TRIGGERED_FULL_MASK,
+// which still checks the caster's aura state: a player under SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES (a Protection
+// Warrior channelling Demolish 436358) has the summon refused with SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW (Spell::CheckCast)
+// and stays rooted with no tomb to break. The tomb is the encounter's, not the player's cast, so the script casts it
+// ignoring the caster's aura state too. The aura also ends on a periodic tick when the player has no living tomb of its
+// own, since nothing else would free the player.
 class spell_den_of_nalorakk_glacial_tomb_aura : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -380,12 +384,14 @@ class spell_den_of_nalorakk_glacial_tomb_aura : public AuraScript
         PreventDefaultAction();
         Unit* target = GetTarget();
         SpellCastResult const result = target->CastSpell(target, SPELL_GLACIAL_TOMB_SUMMON,
-            CastSpellExtraArgs(aurEff).SetCastDifficulty(GetAura()->GetCastDifficulty()));
+            CastSpellExtraArgs(aurEff).SetTriggerFlags(TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE))
+                .SetCastDifficulty(GetAura()->GetCastDifficulty()));
         Creature const* tomb = FindTomb(target);
-        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb summon {} from {} at {:.1f} {:.1f} {:.1f}: cast result {}, tomb {} (casting {}, rooted {}, stunned {}, form {})",
+        TC_LOG_DEBUG("scripts", "Den of Nalorakk: Glacial Tomb summon {} from {} at {:.1f} {:.1f} {:.1f}: cast result {}, tomb {} (casting {}, rooted {}, stunned {}, form {}, casting disabled {})",
             uint32(SPELL_GLACIAL_TOMB_SUMMON), target->GetName(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(),
             uint32(result), tomb ? tomb->GetGUID().ToString() : std::string("none"), target->HasUnitState(UNIT_STATE_CASTING),
-            target->HasUnitState(UNIT_STATE_ROOT), target->HasUnitState(UNIT_STATE_STUNNED), uint32(target->GetShapeshiftForm()));
+            target->HasUnitState(UNIT_STATE_ROOT), target->HasUnitState(UNIT_STATE_STUNNED), uint32(target->GetShapeshiftForm()),
+            target->HasAuraType(SPELL_AURA_DISABLE_CASTING_EXCEPT_ABILITIES));
     }
 
     void HandlePeriodic(AuraEffect const* aurEff)

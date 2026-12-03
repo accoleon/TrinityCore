@@ -1,0 +1,42 @@
+party member start_ms end_ms dur_s ticks how after_fight_s
+c Qcheal 1796281034822 1796281060829 26.0 13 'tomb 0186 died (Qcmagec)' 0.0
+c Qcheal 1796281445895 1796281463893 18.0 9 'open at window end' 14.6
+c Qcmagea 1796281034822 1796281036822 2.0 1 'tomb 0185 died (Qctank)' 0.0
+c Qcmagea 1796281055276 1796281057276 2.0 1 'tomb 018B died (Qcmagea)' 0.0
+c Qcmagea 1796281445895 1796281463893 18.0 9 'open at window end' 14.6
+c Qcmageb 1796281055276 1796281057276 2.0 1 'tomb 018A died (Qcmagea)' 0.0
+c Qcmageb 1796281445895 1796281463892 18.0 9 'open at window end' 14.6
+c Qcmagec 1796281034831 1796281044834 10.0 5 'tomb 0183 died (Qctank)' 0.0
+c Qcmagec 1796281055286 1796281061284 6.0 3 'tomb 0189 died (Qctank)' 0.3
+c Qcmagec 1796281445904 1796281463903 18.0 9 'open at window end' 14.6
+c Qctank 1796281034822 1796281036822 2.0 1 'tomb 0187 died (Qcmageb)' 0.0
+d Qdheal 1796281145072 1796281159078 14.0 7 'tomb 01AE died (Qdtank)' 0.0
+d Qdmagea 1796281145072 1796281157078 12.0 6 'tomb 01AC died (Qdtank)' 0.0
+d Qdmageb 1796281145072 1796281159077 14.0 7 'tomb 01AD died (Qdtank)' 0.0
+e Qeheal 1796280952226 1796280954226 2.0 1 'tomb 0325 died (Qeheal)' 0.0
+e Qeheal 1796281337600 1796281367596 30.0 15 'tomb 03B1 died (Qemagec)' 1.1
+e Qemagea 1796280930873 1796280932873 2.0 1 'tomb 0317 died (Qemagec)' 0.0
+e Qemagea 1796280952226 1796280954226 2.0 1 'tomb 0324 died (Qeheal)' 0.0
+e Qemagea 1796281317939 1796281319939 2.0 1 'tomb 039B died (Qetank)' 0.0
+e Qemageb 1796280930873 1796280932873 2.0 1 'tomb 0316 died (Qetank)' 0.0
+e Qemageb 1796280952226 1796280954226 2.0 1 'tomb 0323 died (Qemagea)' 0.0
+e Qemageb 1796281337600 1796281341599 4.0 2 'tomb 03B2 died (Qeheal)' 0.0
+e Qemageb 1796281363673 1796281365673 2.0 1 'tomb 03C3 died (Qemageb)' 0.2
+e Qemagec 1796280930883 1796280932883 2.0 1 'tomb 0315 died (Qemagea)' 0.0
+e Qemagec 1796280952236 1796280954236 2.0 1 'tomb 0322 died (Qemageb)' 0.0
+e Qemagec 1796281317948 1796281371950 54.0 27 'tomb 039C died (Qemagec)' 5.4
+e Qetank 1796281317939 1796281319939 2.0 1 'tomb 039D died (Qetank)' 0.0
+e Qetank 1796281337600 1796281339600 2.0 1 'tomb 03B4 died (Qetank)' 0.0
+g Qgheal 1796281254633 1796281256633 2.0 1 'tomb 0182 died (Qgmageb)' 0.0
+g Qgmagea 1796281233655 1796281237654 4.0 2 'tomb 0172 died (Qgmageb)' 0.0
+g Qgmagea 1796281254633 1796281256633 2.0 1 'tomb 0180 died (Qgmagea)' 0.0
+g Qgmageb 1796281233655 1796281237654 4.0 2 'tomb 0173 died (Qgmageb)' 0.0
+g Qgmageb 1796281254633 1796281256633 2.0 1 'tomb 0181 died (Qgmagec)' 0.0
+g Qgmagec 1796281233666 1796281237663 4.0 2 'tomb 0171 died (Qgmageb)' 0.0
+g Qgmagec 1796281254643 1796281256643 2.0 1 'tomb 017F died (Qgmagea)' 0.0
+g Qgtank 1796281233656 1796281235656 2.0 1 'tomb 0174 died (Qgtank)' 0.0
+g Qgtank 1796281254633 1796281256633 2.0 1 'tomb 0183 died (Qgtank)' 0.0
+worst after_fight_s 14.6
+removals with no living tomb per member: {'Qetank': 1}
+summon lines: 50
+  NO TOMB: DEBUGDen of Nalorakk: Glacial Tomb summon 1241468 from Qetank at 4505.5 -5344.8 81.4: cast result 215, tomb none (casting true, rooted false, stunned false, form 0)
