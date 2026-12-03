@@ -58,6 +58,7 @@
 #include "MailPackets.h"
 #include "MiscPackets.h"
 #include "MovementPackets.h"
+#include "MythicPlusPackets.h"
 #include "NPCPackets.h"
 #include "PacketUtilities.h"
 #include "PartyPackets.h"
