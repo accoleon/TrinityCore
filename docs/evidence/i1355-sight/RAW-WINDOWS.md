@@ -27,3 +27,11 @@ teleports the party to the shelter interior (4425.3,-5505.3,97.99), waits 6 s, t
 - f333ebe1909813c10e1ef611880a3543  Server-A2.log
 - 9ff0bcd11f8dd1efbae65276e87a8825  Bots-A2.log
 - efe65b3eea75fd2868a1873774daac6d  walk-A2.txt
+
+Regression pass R3 (binary 4dceb6cdf2, the here pick also asks UnitsEyesMeet): one organic Den of Nalorakk run,
+three finder parties in new instances - Party-0-3 (Sbtank, Saheal, Scmagea/b, Sbmagea; instance 4), Party-0-4
+(Sctank, Sbheal, Samagea/b/c; instance 5), Party-0-5 (Satank, Scheal, Sbmageb/c, Scmagec; instance 3),
+t=1796260876523..1796261903942; reader output r3-R3.txt (r3.py and sight.py).
+- 8ca21b489579911f5c003e516ee21ece  bots-events-R3.sqlite
+- 5d4992db46d159d5e8703e0fb59e8f86  Server-R3.log
+- bc61ccffff7c86f8328e392283388186  Bots-R3.log
