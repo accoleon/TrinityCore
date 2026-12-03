@@ -50,7 +50,7 @@ DEALLOCATE PREPARE stmt;
 CREATE TABLE IF NOT EXISTS `character_mythic_plus_run` (
   `guid` bigint unsigned NOT NULL COMMENT 'characters.guid',
   `runId` int unsigned NOT NULL COMMENT 'per-character run counter',
-  `season` int NOT NULL DEFAULT '0' COMMENT 'MythicPlusSeason.db2 id of the run',
+  `season` int NOT NULL DEFAULT '0' COMMENT 'DisplaySeason.db2 Season of the run (the season number the Mythic+ run packets carry)',
   `mapChallengeModeId` int NOT NULL DEFAULT '0' COMMENT 'MapChallengeMode.db2 id',
   `level` int unsigned NOT NULL DEFAULT '0' COMMENT 'keystone level',
   `durationMs` int NOT NULL DEFAULT '0',
