@@ -316,6 +316,11 @@ struct LFGDungeonData
     bool seasonal;
     float x, y, z, o;
     uint16 requiredItemLevel;
+    /// `LFGDungeons.db2` `MinGear`: the average item level the row itself requires.
+    uint16 minGear;
+    /// `LFGDungeons.db2` `RequiredPlayerConditionId`: the row is offered only to a player meeting it
+    /// (the seasonal split of the Heroic queues, the Mythic rows' client-only condition).
+    uint32 requiredPlayerConditionId;
     uint32 finalDungeonEncounterId;
     /// The run's own composition, from `LFGDungeons.db2` `CountTank/CountHealer/CountDamage`
     /// (a 5-player dungeon is 1/1/3, a raid finder wing 2/5/18); a row that carries none keeps 1/1/3.
@@ -448,6 +453,12 @@ class TC_GAME_API LFGMgr
         // LFGHandler
         /// Get locked dungeons
         LfgLockMap GetLockedDungeons(ObjectGuid guid);
+        /// The average item level a member needs for \a dungeonId: the larger of `LFGDungeons.MinGear` and
+        /// `lfg_dungeon_template.requiredItemLevel`, raised to the active Mythic+ season's
+        /// `HeroicLFGDungeonMinGear` for a Heroic row of that season's expansion. 0 for an unknown dungeon.
+        uint16 GetRequiredItemLevel(uint32 dungeonId);
+        /// \a dungeonId's `LFGDungeons.db2` `RequiredPlayerConditionId`, 0 when the row has none.
+        uint32 GetRequiredPlayerCondition(uint32 dungeonId);
         /// Returns current lfg status
         LfgUpdateData GetLfgStatus(ObjectGuid guid);
         /// Checks if Seasonal dungeon is active
@@ -455,7 +466,7 @@ class TC_GAME_API LFGMgr
         /// Gets the random dungeon reward corresponding to given dungeon and player level
         LfgReward const* GetRandomDungeonReward(uint32 dungeon, uint8 level);
         /// Returns all random and seasonal dungeons for given level and expansion
-        LfgDungeonSet GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask = 0);
+        LfgDungeonSet GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask = 0, Player const* player = nullptr);
         /// Teleport a player to/from selected dungeon
         void TeleportPlayer(Player* player, bool out, bool fromOpcode = false);
         /// Inits new proposal to boot a player

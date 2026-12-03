@@ -47,6 +47,9 @@ struct BotRosterEntry
     /// the roster and refreshed at logout and by an offline `.bots chromietime`, so the offline reuse can
     /// predict the era the member logs in with.
     uint32 ChromieTimeExpansionId = 0;
+    /// The average equipped item level saved at the bot's last logout (`character_bot_roster.avg_item_level`),
+    /// 0 = not known.
+    float AverageItemLevel = 0.0f;
 };
 
 /// Alliance race/class coverage of the roster (`Bot.AutoLogin.CoverCombinations`).
@@ -84,6 +87,8 @@ struct BotPoolIdleMember
     uint32 PrimarySpecialization = 0;
     /// The saved Chromie Time record (`BotRosterEntry::ChromieTimeExpansionId`), 0 = none.
     uint32 ChromieTimeExpansionId = 0;
+    /// The saved average equipped item level (`BotRosterEntry::AverageItemLevel`), 0 = not known.
+    float AverageItemLevel = 0.0f;
 };
 
 /// Persisted bot roster + auto-login pool.
@@ -197,9 +202,9 @@ public:
     /// Record the login/logout timestamp of a bot in the roster (no-op for a
     /// character the roster does not know).
     void MarkBotLogin(ObjectGuid guid);
-    /// `primarySpecialization` is the bot's spec at the logout, kept for the offline
-    /// pool reuse.
-    void MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, uint32 chromieTimeExpansionId);
+    /// `primarySpecialization`, `chromieTimeExpansionId` and `averageItemLevel` are the bot's
+    /// spec, timeline and average equipped item level at the logout, kept for the offline pool reuse.
+    void MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization, uint32 chromieTimeExpansionId, float averageItemLevel);
     /// Refresh a roster member's saved Chromie Time record after an offline write.
     void SetRosterChromieTime(ObjectGuid guid, uint32 chromieTimeExpansionId);
     /// The Pool entry of BotMgr::LogoutBot's teardown list counts 0 teardown-tagged members; \a kept

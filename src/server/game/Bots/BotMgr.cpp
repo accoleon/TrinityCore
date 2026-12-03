@@ -2134,7 +2134,8 @@ namespace
             [](BotTeardownContext const& ctx)
             {
                 sBotPoolMgr->MarkBotLogout(ctx.Guid, ctx.Bot ? uint32(ctx.Bot->GetPrimarySpecialization()) : 0,
-                    ctx.Bot ? uint32(ctx.Bot->m_activePlayerData->UiChromieTimeExpansionID) : 0);
+                    ctx.Bot ? uint32(ctx.Bot->m_activePlayerData->UiChromieTimeExpansionID) : 0,
+                    ctx.Bot ? ctx.Bot->GetAverageItemLevel() : 0.0f);
             },
             [](ObjectGuid guid, std::size_t& kept) { return sBotPoolMgr->CountBotState(guid, kept); } },
     };
