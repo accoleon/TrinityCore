@@ -1,0 +1,13 @@
+# Keystone affix slots from the client's own keystone link (item modifiers): +2 none, +7 slots 1+2, +12 slots 2,3,4 (slot 1 gone).
+# This week's slots: 162 Xal'atath's Bargain: Pulsar, 9 Tyrannical, 10 Fortified, 147 Xal'atath's Guile; AffixLevels "4 7 10 12".
+# The link reads keystone:item:map:level:affix1:affix2:affix3:affix4:<one more client field>.
+console '.mythicplus key 249 2 Rayna'
+expect 'eval for b=0,4 do for s=1,36 do local l=C_Container.GetContainerItemLink(b,s) if l and l:find("keystone:") then K=l:match("keystone:[%d:]+") end end end return {K}' 'results[0][0]' ~= '^keystone:180653:249:2:0:0:0:0:'
+console '.mythicplus key 249 7 Rayna'
+expect 'eval for b=0,4 do for s=1,36 do local l=C_Container.GetContainerItemLink(b,s) if l and l:find("keystone:") then K=l:match("keystone:[%d:]+") end end end return {K}' 'results[0][0]' ~= '^keystone:180653:249:7:162:9:0:0:'
+console '.mythicplus key 249 12 Rayna'
+expect 'eval for b=0,4 do for s=1,36 do local l=C_Container.GetContainerItemLink(b,s) if l and l:find("keystone:") then K=l:match("keystone:[%d:]+") end end end return {K}' 'results[0][0]' ~= '^keystone:180653:249:12:9:10:147:0:'
+expect 'eval return {C_MythicPlus.GetOwnedKeystoneLevel()}' 'results[0][0]' == 12
+# the weekly packet (SMSG_MYTHIC_PLUS_CURRENT_AFFIXES) stays the week's four affixes
+expect 'eval C_MythicPlus.RequestCurrentAffixes() return {1}' 'results[0][0]' == 1
+expect 'eval local a=C_MythicPlus.GetCurrentAffixes() local t={} for i,x in ipairs(a or {}) do t[i]=x.id end return {table.concat(t,",")}' 'results[0][0]' == '162,9,10,147'

@@ -1,0 +1,16 @@
+# Kings' Rest +2 started at the Font of Power on Mythic (difficulty 23): the switch to Mythic Keystone (8) re-reads every
+# spawned creature's difficulty stats and gives each hostile creature Challenger's Might 206150 (+7% health/damage at +2).
+# The client records its target's view of the aura with /wth mplus (the run's chat lockdown blocks .wth replies).
+console '.mythicplus key 249 2 Rayna'
+expect 'eval SetDungeonDifficultyID(23) return {GetDungeonDifficultyID()}' '$ok' == 1
+type .cheat god on
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {d=select(3,GetInstanceInfo())}' 'results[0].d' == 23
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+2' 1 60
+assert-log 'Challenger.s Might on Animated Guardian .*keystone \+2 ' >= 1
+assert-log 'Challenger.s Might on Mchimba the Embalmer .*boss 1: keystone \+2 ' >= 1
