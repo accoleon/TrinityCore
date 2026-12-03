@@ -9028,7 +9028,7 @@ namespace
     constexpr uint32 SHELTER_MIN_LEAD_MS = 6000;    // the seek starts at least this long before the hazard
     constexpr uint32 SHELTER_RELOG_MS = 5000;       // a held leave decision is written again after this
     constexpr float SHELTER_SEARCH_YD = 120.0f;     // shelters farther than this in a straight line are not path-tested
-    constexpr float SHELTER_SPOT_FRACTION = 0.45f;  // a non-tank member's spot lies this far from the centre to the rim
+    constexpr float SHELTER_STACK_YD = 2.5f;        // a non-tank member stands this far from the tank's spot at the centre
     constexpr float SHELTER_INSIDE_MARGIN_YD = 1.0f; // a member this far inside the rim has arrived
 
     char const* ShelterPhaseName(BotShelterState::Phase phase)
@@ -9350,9 +9350,12 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
             float spotY = e.Y;
             if (!isTank)
             {
+                // The party stacks on the tank at the shelter's centre: the pack, the tank and every member (and any
+                // Glacial Tomb summoned on one) stand inside one area spell's radius.
                 float const angle = float(ShelterSlot(bot)) * float(2.0 * M_PI / 5.0);
-                spotX += e.RadiusX * SHELTER_SPOT_FRACTION * std::cos(angle);
-                spotY += e.RadiusY * SHELTER_SPOT_FRACTION * std::sin(angle);
+                float const stack = std::min(SHELTER_STACK_YD, 0.5f * std::min(e.RadiusX, e.RadiusY));
+                spotX += stack * std::cos(angle);
+                spotY += stack * std::sin(angle);
             }
             float spotZ = ShelterGroundZ(bot, spotX, spotY, bot->GetPositionZ());
             float spotYd = 0.0f;
