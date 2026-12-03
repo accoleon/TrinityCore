@@ -4314,7 +4314,7 @@ struct MythicPlusSeasonRewardLevelsLoadInfo
     static constexpr DB2FieldMeta Fields[6] =
     {
         { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
-        { .IsSigned = true, .Type = FT_INT, .Name = "MythicPlusSeasonID" },
+        { .IsSigned = false, .Type = FT_INT, .Name = "MythicPlusSeasonID" },
         { .IsSigned = true, .Type = FT_INT, .Name = "ActivityTierID" },
         { .IsSigned = true, .Type = FT_INT, .Name = "Level" },
         { .IsSigned = true, .Type = FT_INT, .Name = "ItemLevel" },

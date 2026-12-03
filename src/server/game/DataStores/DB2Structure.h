@@ -3245,7 +3245,7 @@ struct MythicPlusSeasonEntry
 struct MythicPlusSeasonRewardLevelsEntry
 {
     uint32 ID;
-    int32 MythicPlusSeasonID;
+    uint32 MythicPlusSeasonID;
     int32 ActivityTierID;
     int32 Level;
     int32 ItemLevel;
