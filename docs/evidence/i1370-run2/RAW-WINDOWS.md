@@ -1,6 +1,6 @@
 # i1370-run2 raw windows
 
-Slice i1370b, binary e65e11117281 plus the forces/probe commit, character Rayna (guid 8, level 90) with framework bots Agdem 15,
+Slice i1370b, binary e65e11117281 (the in-time, over-time and reset runs; the first runs on 01053c368f and 4d6d4799c1), character Rayna (guid 8, level 90) with framework bots Agdem 15,
 Sarsam 19, Vpdkrune 82, Vpdkrunf 83 in one party in Kings' Rest. The tests and the check in this set ran against those
 boots; the raw output is archived outside the tree under stacks/evidence-archive-2026-12-03/docs/evidence/i1370-run2/:
 
