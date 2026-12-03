@@ -1575,6 +1575,10 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
         char const* why = d < nearYd ? "near" : nullptr;
         if (!why)
             why = StopFails(anchor, mx, my, mz, followDistance + BOT_STOP_HERE_FAR_YD);
+        // The spot the follower stands on is judged from its real position, the question the held stop's
+        // `sight_here` test asks: a spot that passed here and failed there would be taken and dropped every test.
+        if (!why && !BotSteer::UnitsEyesMeet(anchor, me))
+            why = "sight";
         if (!why && SpotCrowded(me, mx, my, BOT_STOP_SPREAD_YD, true))
             why = "crowded";
         if (!why)
