@@ -6940,6 +6940,11 @@ namespace
     constexpr float BOT_HAZARD_SPOT_PATH_RATIO = 1.6f;
     constexpr float BOT_HAZARD_SPOT_PATH_SLACK = 3.0f;
     constexpr uint32 BOT_HAZARD_SPOT_QUERIES = 6;
+    // The time a bot spends before it moves once a front arc's cast is seen: a spot whose path the bot cannot run
+    // in the cast's remaining time less this is late.
+    constexpr int32 BOT_HAZARD_REACTION_MS = 500;
+    // A relaxed front-arc escape straight out reaches this far past the arc's clearance edge.
+    constexpr float BOT_HAZARD_ARC_EXIT_YD = 1.0f;
     // How far above the bot an escape spot's floor is searched from (EscapeSpotUsable), at most.
     constexpr float BOT_HAZARD_SPOT_MAX_RISE_YD = 12.0f;
     // How long an escape spot the steering refused stays out of the pick, and how near another spot must be to count as it.
@@ -7017,6 +7022,7 @@ namespace
         uint32 Path = 0;    // no complete path
         uint32 Long = 0;    // the path is much longer than the straight line
         uint32 Los = 0;     // no line of sight to the victim from the spot (ranged)
+        uint32 Late = 0;    // a usable spot the bot cannot reach before the cast lands
         // The first path rejection: the spot, its floor, the path type and where the path ended.
         bool HasPath = false;
         float PathX = 0.0f, PathY = 0.0f, PathZ = 0.0f, EndX = 0.0f, EndY = 0.0f, EndZ = 0.0f;
@@ -7049,7 +7055,7 @@ namespace
             BotEvent("Combat", "avoid", "hazard").Bot(bot).Str("what", "no_spot").Str("source", source).Str("spell", spell)
                 .Real("radius", hazard.Radius).UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
             .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long)
-            .UInt("rejected_los", rejects.Los).Emit();
+            .UInt("rejected_los", rejects.Los).UInt("rejected_late", rejects.Late).Emit();
             return;
         }
 
@@ -7058,7 +7064,7 @@ namespace
             .Real("limit_yd", hold.Limit).Bool("in_melee", hold.InMelee).Str("chosen", "refused")
             .UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
             .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long)
-            .UInt("rejected_los", rejects.Los).Bool("point", hazard.HasPoint).Real("bot_z", bot->GetPositionZ())
+            .UInt("rejected_los", rejects.Los).UInt("rejected_late", rejects.Late).Bool("point", hazard.HasPoint).Real("bot_z", bot->GetPositionZ())
             .UInt("path_type", rejects.PathType).Real("path_x", rejects.PathX).Real("path_y", rejects.PathY).Real("path_z", rejects.PathZ)
             .Real("path_end_x", rejects.EndX).Real("path_end_y", rejects.EndY).Real("path_end_z", rejects.EndZ).Emit();
     }
@@ -7068,7 +7074,8 @@ namespace
     /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,
     /// kind `hazard`): with the tank fighting the Shadowy Attendants at their spawn, its dodges out of a Haunted
     /// Servitor's ground effect and a Rain of Fire walked it 14-16 yd from Baron Silverlaine and pulled him.
-    bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects = nullptr)
+    bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects = nullptr,
+        float* pathYd = nullptr)
     {
         // The floor is searched downward from the bot's height (`Map::GetHeight` ignores terrain more than a couple of
         // yards above the start), so a spot up a slope resolves to whatever lies below the terrain there - a cave floor
@@ -7133,6 +7140,8 @@ namespace
             return false;
         }
 
+        if (pathYd)
+            *pathYd = path.GetPathLength();
         return true;
     }
 }
@@ -7536,6 +7545,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
     float chosenVictimYd = 0.0f;
     bool chosenKeepsPosture = true;
     bool chosenHoldRelaxed = false;
+    bool chosenLate = false;
+    float chosenPathYd = -1.0f;
+    int32 castLeftMs = -1;
+    float budgetYd = -1.0f;
     bool const bossFight = hold.Has && InBossEncounter(me, hold.Victim);
     std::set<std::pair<ObjectGuid, uint32>> refusedNow;
     std::erase_if(_hazardBlockedSpots, [nowMs](BlockedEscapeSpot const& spot) { return getMSTimeDiff(spot.Ms, nowMs) > BOT_HAZARD_BLOCKED_SPOT_MS; });
@@ -7608,24 +7621,73 @@ bool BotAI::UpdateCombatHazardAvoidance()
         query.PrimaryX = escapeX;
         query.PrimaryY = escapeY;
 
+        // A front arc cast by a creature that is not turning with this bot (the bot is not its victim) lands when the
+        // cast ends: a spot is in time only when the bot runs its path within the cast's remaining time.
+        castLeftMs = -1;
+        budgetYd = -1.0f;
+        if (candidate->Frontal)
+            if (Unit* const caster = candidate->Source->ToUnit())
+                if (caster->GetVictim() != me)
+                    if (Spell const* const castSpell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                    {
+                        castLeftMs = castSpell->GetTimer();
+                        budgetYd = me->GetSpeed(MOVE_RUN) * float(std::max(castLeftMs - BOT_HAZARD_REACTION_MS, 0)) / 1000.0f;
+                    }
+
         BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(query);
         SpotRejects rejects;
         uint32 relaxedSafe = 0;
         uint32 queries = 0;
         BotHazard::EscapeSpot const* picked = nullptr;
         float pickedZ = 0.0f;
+        float pickedPathYd = 0.0f;
+        // The first usable spot that is too far for the cast: taken when no spot is in time.
+        bool hasLate = false;
+        BotHazard::EscapeSpot lateSpot;
+        float latePathYd = 0.0f;
         for (BotHazard::EscapeSpot const& spot : choice.Safe)
         {
             if (blockedSpot(spot.X, spot.Y))
                 continue;
             if (queries++ >= BOT_HAZARD_SPOT_QUERIES)
                 break;
-            if (EscapeSpotUsable(me, hold, spot.X, spot.Y, pickedZ, &rejects))
+            float spotPathYd = 0.0f;
+            if (EscapeSpotUsable(me, hold, spot.X, spot.Y, pickedZ, &rejects, &spotPathYd))
             {
+                if (budgetYd >= 0.0f && spotPathYd > budgetYd)
+                {
+                    ++rejects.Late;
+                    if (!hasLate)
+                    {
+                        hasLate = true;
+                        lateSpot = spot;
+                        latePathYd = spotPathYd;
+                    }
+                    continue;
+                }
                 picked = &spot;
+                pickedPathYd = spotPathYd;
                 break;
             }
         }
+        // No spot in time: the late in-hold spot is the choice (what a bot that cannot make it anywhere does).
+        auto const takeLate = [&]() -> bool
+        {
+            if (threat || !hasLate)
+                return false;
+            threat = candidate;
+            x = lateSpot.X;
+            y = lateSpot.Y;
+            chosenKind = lateSpot.Kind;
+            chosenCandidates = choice.Candidates;
+            chosenSafe = uint32(choice.Safe.size());
+            chosenVictimYd = lateSpot.VictimYd;
+            chosenKeepsPosture = lateSpot.KeepsPosture;
+            chosenLate = true;
+            chosenPathYd = latePathYd;
+            _hazardHoldLimit = query.HoldLimit;
+            return true;
+        };
 
         if (picked)
         {
@@ -7637,6 +7699,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             chosenSafe = uint32(choice.Safe.size());
             chosenVictimYd = picked->VictimYd;
             chosenKeepsPosture = picked->KeepsPosture;
+            chosenPathYd = pickedPathYd;
             _hazardHoldLimit = query.HoldLimit;
             break;
         }
@@ -7667,6 +7730,36 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 relaxedHold.Limit = relaxed.HoldLimit;
                 relaxedHold.InMelee = false;
             }
+            // A front arc that lands before the bot can walk out of its angle: the hold also reaches to just past the
+            // arc's radius, and the step straight out along the caster's bearing to the bot competes with the rings.
+            if (budgetYd >= 0.0f && relaxed.HasVictim)
+            {
+                float sourceX = 0.0f;
+                float sourceY = 0.0f;
+                BotHazard::GetCentre(*candidate, sourceX, sourceY);
+                float const arcRadius = candidate->Radius + me->GetCombatReach() + candidate->Source->GetCombatReach();
+                float const exitYd = arcRadius + relaxed.Clearance + BOT_HAZARD_ARC_EXIT_YD;
+                float dx = query.BotX - sourceX;
+                float dy = query.BotY - sourceY;
+                float const distance = std::hypot(dx, dy);
+                if (distance < 0.5f)
+                {
+                    dx = std::cos(candidate->Facing);
+                    dy = std::sin(candidate->Facing);
+                }
+                else
+                {
+                    dx /= distance;
+                    dy /= distance;
+                }
+                relaxed.HasPrimary = true;
+                relaxed.PrimaryKind = BotHazard::EscapeKind::Straight;
+                relaxed.PrimaryX = sourceX + dx * exitYd;
+                relaxed.PrimaryY = sourceY + dy * exitYd;
+                float const victimToCentre = std::hypot(sourceX - relaxed.VictimX, sourceY - relaxed.VictimY);
+                relaxed.HoldLimit = std::max(relaxed.HoldLimit, victimToCentre + exitYd + 0.5f);
+                relaxedHold.Limit = relaxed.HoldLimit;
+            }
             // A point hazard (a cast_spots spot) lands when the cast ends: the shortest step off it wins, not a spot
             // that keeps the posture band, which can be 20 yd away and is not reached in time.
             if (candidate->HasPoint)
@@ -7686,8 +7779,15 @@ bool BotAI::UpdateCombatHazardAvoidance()
                     continue;
                 if (relaxedQueries++ >= BOT_HAZARD_SPOT_QUERIES * (candidate->HasPoint ? 4 : 2))
                     break;
-                if (EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ, &rejects))
+                float spotPathYd = 0.0f;
+                if (EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ, &rejects, &spotPathYd))
                 {
+                    if (budgetYd >= 0.0f && spotPathYd > budgetYd)
+                    {
+                        ++rejects.Late;
+                        continue;
+                    }
+                    chosenPathYd = spotPathYd;
                     threat = candidate;
                     x = spot.X;
                     y = spot.Y;
@@ -7703,6 +7803,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 }
             }
             if (threat)
+                break;
+            if (takeLate())
                 break;
 
             // In a boss encounter a hazard with no fully safe spot is still left, to the spot with the most
@@ -7787,6 +7889,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
             }
         }
 
+        if (takeLate())
+            break;
+
         // This one cannot be left: drop it and ask the next candidate.
         LogEscapeRefused(me, *candidate, hold, choice.Candidates, uint32(choice.Safe.size()), _hazardRefusedLogged, refusedNow,
             rejects, relaxedSafe);
@@ -7837,7 +7942,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .Real("arc_deg", threat->HalfAngle * 2.0f * (180.0f / float(M_PI))).Real("radius", threat->Radius)
                 .Str("chosen", BotHazard::GetEscapeKindName(chosenKind)).UInt("candidates", chosenCandidates).UInt("safe", chosenSafe)
                 .Real("spot_x", x).Real("spot_y", y).Real("victim_yd", chosenVictimYd).Real("limit_yd", hold.Has ? hold.Limit : 0.0f)
-                .Bool("keeps_posture", chosenKeepsPosture).Emit();
+                .Bool("keeps_posture", chosenKeepsPosture).Bool("hold_relaxed", chosenHoldRelaxed).Bool("late", chosenLate)
+                .Int("cast_left_ms", castLeftMs).Real("path_yd", chosenPathYd).Real("budget_yd", budgetYd).Emit();
         else
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "ground").Str("source", source).Str("spell", spell)
                 .UInt("spell_id", threat->SpellId).UInt("trigger_spell_id", threat->TriggerSpellId).UInt("reach_entry", threat->ReachEntry)
