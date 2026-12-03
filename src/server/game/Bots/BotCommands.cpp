@@ -2121,11 +2121,96 @@ public:
         return true;
     }
 
+    /// `.bots gear <bot|all> provision [tank|healer|dps] [uncommon|rare|epic]` - provisions the spec set now
+    /// (the bot's own spec, or the spec the role resolves to) and prints the equipped summary.
+    static bool HandleBotsGearProvision(ChatHandler* handler, std::vector<Player*> const& bots,
+        Optional<std::string_view> arg1, Optional<std::string_view> arg2)
+    {
+        uint8 role = 0;
+        uint32 quality = 0;
+        for (std::string_view const* arg : { arg1 ? &*arg1 : nullptr, arg2 ? &*arg2 : nullptr })
+        {
+            if (!arg)
+                continue;
+            if (StringEqualI(*arg, "tank"))
+                role = lfg::PLAYER_ROLE_TANK;
+            else if (StringEqualI(*arg, "healer"))
+                role = lfg::PLAYER_ROLE_HEALER;
+            else if (StringEqualI(*arg, "dps"))
+                role = lfg::PLAYER_ROLE_DAMAGE;
+            else if (StringEqualI(*arg, "uncommon"))
+                quality = ITEM_QUALITY_UNCOMMON;
+            else if (StringEqualI(*arg, "rare"))
+                quality = ITEM_QUALITY_RARE;
+            else if (StringEqualI(*arg, "epic"))
+                quality = ITEM_QUALITY_EPIC;
+            else
+            {
+                handler->SendSysMessage("Usage: .bots gear <bot|all> provision [tank|healer|dps] [uncommon|rare|epic]");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+        }
+
+        for (Player* bot : bots)
+        {
+            std::string error;
+            uint32 const equipped = sBotGearMgr->ProvisionOnCommand(bot, role, quality, error);
+            if (!error.empty())
+            {
+                handler->SendSysMessage(error);
+                continue;
+            }
+
+            GearIlvl const g = SummarizeEquipped(bot);
+            handler->PSendSysMessage("%s provisioned %u item(s); equipped: %u slot(s), avg ilvl %.1f, lowest %s %u (%s), bot level %u",
+                bot->GetName().c_str(), equipped, g.Slots, g.Avg, g.LowestSlot, g.LowestIlvl, g.LowestItem.c_str(),
+                uint32(bot->GetLevel()));
+        }
+        return true;
+    }
+
     /// `.bots gear <botname> [<limit>]` - what the autogear advisor thinks of the
     /// items the bot is carrying (usability, score, the slot it would take and
     /// whether it beats what is equipped there).
-    static bool HandleBotsGearCommand(ChatHandler* handler, std::string_view botName, Optional<uint32> limitArg)
+    static bool HandleBotsGearCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> arg1,
+        Optional<std::string_view> arg2, Optional<std::string_view> arg3)
     {
+        if (arg1 && StringEqualI(*arg1, "provision"))
+        {
+            std::vector<Player*> bots;
+            if (StringEqualI(botName, "all"))
+            {
+                for (BotInfo const& info : sBotMgr->GetBotInfos())
+                    if (WorldSession* session = sBotMgr->GetBotSession(info.Guid))
+                        if (Player* p = session->GetPlayer())
+                            bots.push_back(p);
+            }
+            else if (Player* p = ObjectAccessor::FindConnectedPlayerByName(std::string(botName)))
+                bots.push_back(p);
+            else
+            {
+                handler->SendSysMessage("No such bot is logged in.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            return HandleBotsGearProvision(handler, bots, arg2, arg3);
+        }
+
+        Optional<uint32> limitArg;
+        if (arg1)
+        {
+            uint32 value = 0;
+            auto const [ptr, ec] = std::from_chars(arg1->data(), arg1->data() + arg1->size(), value);
+            if (ec != std::errc() || ptr != arg1->data() + arg1->size())
+            {
+                handler->SendSysMessage("Usage: .bots gear <bot|all> [<limit>] | .bots gear <bot|all> provision [tank|healer|dps] [uncommon|rare|epic]");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            limitArg = value;
+        }
+
         if (StringEqualI(botName, "all"))
             return HandleBotsGearAll(handler);
 

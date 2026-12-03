@@ -223,10 +223,16 @@ public:
     ///
     /// Guarded so real loot is never churned: an item the bot already carries is
     /// never conjured, and a generated piece never replaces a worn piece of
-    /// equal-or-better quality that the role could wear. Idempotent - a bot
+    /// an equal-or-higher item level that the role could wear. Idempotent - a bot
     /// already holding the set gets nothing.
     /// @return the number of items equipped.
     uint32 ProvisionRoleSet(Player* bot, uint8 lfgRole);
+
+    /// The GM command's provisioning: the whole set for \a bot's own spec (\a lfgRole 0) or for the spec
+    /// `BotRotationMgr::GetRoleSpec` resolves for \a lfgRole, with \a maxQuality as the quality ceiling
+    /// (0 = `Bot.AutoGear.RoleSets.MaxQuality`). Refused with \a error set when a `GearChangeBlocker` holds.
+    /// @return the number of items equipped.
+    uint32 ProvisionOnCommand(Player* bot, uint8 lfgRole, uint32 maxQuality, std::string& error);
 
     /// The weapon slots \a bot's \a specId has to fill and cannot: the main hand
     /// when the ruleset carries any weapon type and the hand is empty or holds a
@@ -340,8 +346,10 @@ private:
     /// conjures the whole set (a seat); otherwise only picks
     /// whose *equip* candidates include one of \a slots (a spec that cannot fill
     /// a weapon slot). \a lfgRole is the seat for the log line,
-    /// 0 when the bot's own spec is the reason.
-    uint32 ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots);
+    /// 0 when the bot's own spec is the reason. \a maxQualityOverride, when non-zero, replaces the
+    /// configured quality ceiling.
+    uint32 ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots,
+        uint32 maxQualityOverride = 0);
 
     /// Whether \a proto's Zygor type key is one the \a specId ruleset can wear
     /// at the bot's level (the same two gates `Evaluate` applies first).
