@@ -1,0 +1,14 @@
+# after .bots gear <bot> provision mythic: Anders 291.1, Argyll 262.9, Joel 291.1; the group formed and teleported
+The last column is the bot's live Chromie Time record; "back to N" is the timeline a wait fill moved it off, which it returns to when it leaves the finder.
+| Anders         | Player-1-00000054        | dungeon          | Healer                 | 3223    | -        | Healer  | 3223 (wait fill) | 0 |
+| Argyll         | Player-1-00000057        | dungeon          | Dps                    | 3223    | -        | Dps     | 3223 (wait fill) | 0 |
+| Joel           | Player-1-00000058        | dungeon          | Dps                    | 3223    | -        | Dps     | 3223 (wait fill) | 0 |
+| Gunnar         | Player-1-0000005A        | dungeon          | Tank                   | 3223    | -        | Tank    | 3223 (wait fill) | 0 |
+No join proposal is waiting to be answered.
+Instance runs driven by Bot.Dungeon.Goal.Enabled = 1: 1 (compiled dungeon guides keyed by instance map: 215).
+| Party-0-000000000001     | dungeon 3223  map 1877   | puller Gunnar         | 5 member(s) | pack -                              | 0 pull(s), 0 kill(s), 0 death(s) |
+DEBUGPlayer Andra is being teleported in to map 1877 (x: 3199.21, y: 3151.17, z: 121.316) Result: 0
+DEBUGPlayer Anders is being teleported in to map 1877 (x: 3199.21, y: 3151.17, z: 121.316) Result: 0
+DEBUGPlayer Argyll is being teleported in to map 1877 (x: 3199.21, y: 3151.17, z: 121.316) Result: 0
+DEBUGPlayer Joel is being teleported in to map 1877 (x: 3199.21, y: 3151.17, z: 121.316) Result: 0
+DEBUGPlayer Gunnar is being teleported in to map 1877 (x: 3199.21, y: 3151.17, z: 121.316) Result: 0
