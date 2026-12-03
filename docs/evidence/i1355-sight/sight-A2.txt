@@ -1,0 +1,12 @@
+# A2: binary 21284c9c34 (unfixed), episodes episode 1 1796260242025;episode 2 1796260292587;episode 3 1796260343172;episode 4 1796260393777;
+== Satank (Party-0-000000000002)
+  lead.sight eyes_meet=false rows: 1
+    t=1796260270215 member=Sbmageb at (4429.80,-5503.40,98.20) tank (4435.35,-5501.74,99.34)
+  regroup gave_up rows: 0
+  sight holds: 0
+== Scheal (Party-0-000000000001)
+  lead.sight eyes_meet=false rows: 0
+  regroup gave_up rows: 0
+  hold t=1796260312466 straggler=Samagec hold=walk standing=True ended=gathered after 0.091 s; straggler stop rows in it: 1
+    stop t=1796260312476 (+0.01 s) phase=none from=None last_fail=None anchor_los=None at (4428.61,-5503.14,98.21)
+  sight holds: 1
