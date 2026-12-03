@@ -23,6 +23,7 @@
 #include "BotRotationMgr.h"
 #include "BotSpecMgr.h"
 #include "CharacterDatabase.h"
+#include "CollectionMgr.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "Item.h"
@@ -37,6 +38,7 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include "World.h"
+#include "WorldSession.h"
 #include <algorithm>
 #include <memory>
 
@@ -539,6 +541,11 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
 
     if (legal[0] == NULL_SLOT && legal[1] == NULL_SLOT)
         return NO_SLOT;
+
+    // Only the second candidate is legal: a unique-equipped piece whose twin is
+    // worn in the other ring / trinket slot may only replace that twin.
+    if (legal[0] == NULL_SLOT)
+        return legal[1];
 
     if (legal[1] == NULL_SLOT || legal[0] == legal[1])
         return legal[0];
@@ -2320,6 +2327,25 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         return false;
     };
 
+    // A two-hander the bot cannot hold beside an off hand (the main-hand pick, or the worn one when the
+    // pass keeps it) leaves no off hand to fill.
+    if (auto offItr = picks.find(EQUIPMENT_SLOT_OFFHAND); offItr != picks.end() && !bot->CanTitanGrip())
+    {
+        ItemTemplate const* mainProto = nullptr;
+        if (auto mainItr = picks.find(EQUIPMENT_SLOT_MAINHAND); mainItr != picks.end())
+            mainProto = sObjectMgr->GetItemTemplate(mainItr->second.Entry);
+        else if (Item* wornMain = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND))
+            mainProto = wornMain->GetTemplate();
+
+        if (mainProto && mainProto->GetInventoryType() == INVTYPE_2HWEAPON)
+        {
+            emitPiece(offItr->second.Entry, EQUIPMENT_SLOT_OFFHAND, "skipped", nullptr,
+                Trinity::StringFormat("the main hand takes the two-hander {}", mainProto->GetId()));
+            ++wornBetter;
+            picks.erase(offItr);
+        }
+    }
+
     for (auto pickItr = picks.begin(); pickItr != picks.end(); )
     {
         if (!swapWouldTake(pickItr->first, pickItr->second))
@@ -2334,7 +2360,85 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         return 0;
     }
 
-    // (f) the effect happens: each piece appears in the bags and the existing swap
+    // A drop context (the GM command) replaces the worn piece in place: the worn piece in the slot the swap
+    // would take is destroyed and the generated one is created straight into that slot, with the drop's
+    // context and bonus lists, as `Player::StoreNewItem` would make it. No displaced piece reaches the
+    // bags, so a full backpack does not stop the pass, and a unique-equipped pick replaces its own
+    // lower-track twin instead of meeting it in the other slot.
+    auto replaceInPlace = [&](uint8 pickSlot, Pick const& pick) -> bool
+    {
+        std::unique_ptr<Item> const probe = MakeDropProbe(pick.Entry, dropContext, pick.BonusListIDs, bot);
+        if (!probe)
+            return false;
+        probe->SetFixedLevel(bot);
+
+        BotGearVerdict const verdict = Evaluate(probe.get(), bot, specId);
+        uint8 const slot = verdict.BestSlot;
+
+        // (g) a shield spec's off hand is its shield: the hand plan of a bot that can dual wield may
+        // offer the off hand to a one-hander, which would destroy the shield.
+        if (needsShield && slot == EQUIPMENT_SLOT_OFFHAND && GetTypeKey(probe->GetTemplate()) != "SHIELD")
+        {
+            emitPiece(pick.Entry, pickSlot, "skipped", &verdict, "a shield spec's off hand is its shield");
+            return false;
+        }
+
+        uint16 dest = 0;
+        InventoryResult const canEquip = slot < EQUIPMENT_SLOT_END
+            ? bot->CanEquipItem(slot, dest, probe.get(), true) : EQUIP_ERR_NOT_EQUIPPABLE;
+        if (canEquip != EQUIP_ERR_OK)
+        {
+            emitPiece(pick.Entry, pickSlot, "cannot_equip", &verdict, Trinity::StringFormat("equip result {}", uint32(canEquip)));
+            return false;
+        }
+
+        // A two-hander the bot cannot hold beside an off hand takes the off hand with it.
+        bool const clearsOffHand = slot == EQUIPMENT_SLOT_MAINHAND
+            && probe->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON && !bot->CanTitanGrip(probe.get());
+        Item* worn = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        Item* wornOff = clearsOffHand ? bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND) : nullptr;
+        for (Item* old : { worn, wornOff })
+        {
+            if (!old)
+                continue;
+            if (InventoryResult const unequip = bot->CanUnequipItem(old->GetPos(), true); unequip != EQUIP_ERR_OK)
+            {
+                emitPiece(pick.Entry, pickSlot, "slot_locked", &verdict, Trinity::StringFormat("unequip result {}", uint32(unequip)));
+                return false;
+            }
+        }
+
+        Item* item = Item::CreateItem(pick.Entry, 1, dropContext, bot, pick.BonusListIDs.empty());
+        if (!item)
+            return false;
+        if (!pick.BonusListIDs.empty())
+            item->SetBonuses(pick.BonusListIDs);
+        item->SetFixedLevel(bot);
+        item->SetItemFlag(ITEM_FIELD_FLAG_NEW_ITEM);
+        item->SetCreatePlayedTime(bot->GetTotalPlayedTime());
+
+        uint32 const replacedEntry = worn ? worn->GetEntry() : 0;
+        uint32 const replacedLevel = worn ? worn->GetItemLevel(bot) : 0;
+        if (worn)
+            bot->DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
+        if (wornOff)
+            bot->DestroyItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND, true);
+
+        item = bot->EquipItem(dest, item, true);
+        bot->AutoUnequipOffhandIfNeed();
+        bot->ItemAddedQuestCheck(pick.Entry, 1);
+        bot->UpdateCriteria(CriteriaType::ObtainAnyItem, pick.Entry, 1);
+        bot->UpdateCriteria(CriteriaType::AcquireItem, pick.Entry, 1);
+        bot->GetSession()->GetCollectionMgr()->OnItemAdded(item);
+
+        BotEvent("Items", "gear", "equipped").Bot(bot).UInt("item", pick.Entry).Str("type_key", verdict.TypeKey)
+            .UInt("slot", slot).Real("score", verdict.Score).Real("replaced_score", verdict.EquippedScore)
+            .UInt("replaced_item", replacedEntry).UInt("replaced_ilvl", replacedLevel).UInt("ilvl", pick.ItemLevel)
+            .Bool("in_place", true).UInt("spec", specId).Emit();
+        return true;
+    };
+
+    // (f) the effect happens. Without a drop context each piece appears in the bags and the existing swap
     // (`TryEquipUpgrades`) takes it from there - one equip path, one place the
     // replace sequence lives. The swap runs *per piece*, not once at the end: the
     // bag slot a piece lands in is free again the moment it goes on, so a bot
@@ -2349,6 +2453,16 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     {
         if (!swapWouldTake(pick.first, pick.second))
             continue;
+
+        if (dropParams)
+        {
+            if (replaceInPlace(pick.first, pick.second))
+            {
+                ++stored;
+                ++equipped;
+            }
+            continue;
+        }
 
         ItemPosCountVec dest;
         if (bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, pick.second.Entry, 1) != EQUIP_ERR_OK)
