@@ -103,6 +103,7 @@ namespace WorldPackets
 
         ByteBuffer& operator<<(ByteBuffer& data, DungeonScoreSummary const& dungeonScoreSummary);
         ByteBuffer& operator<<(ByteBuffer& data, DungeonScoreData const& dungeonScoreData);
+        ByteBuffer& operator<<(ByteBuffer& data, MythicPlusRun const& mythicPlusRun);
     }
 }
 

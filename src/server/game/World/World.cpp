@@ -78,6 +78,7 @@
 #include "MapUtils.h"
 #include "Metric.h"
 #include "MiscPackets.h"
+#include "MythicPlusMgr.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "OutdoorPvPMgr.h"
@@ -2088,6 +2089,9 @@ bool World::SetInitialWorldSettings()
     TC_LOG_INFO("server.loading", "Initializing quest reset times...");
     InitQuestResetTimes();
     CheckScheduledResetTimes();
+
+    TC_LOG_INFO("server.loading", "Initializing the Mythic+ season pool and affixes...");
+    sMythicPlusMgr->Initialize();
 
     TC_LOG_INFO("server.loading", "Calculate random battleground reset time...");
     InitRandomBGResetTime();

@@ -537,6 +537,14 @@ namespace WorldPackets
         class SendMail;
     }
 
+    namespace MythicPlus
+    {
+        class RequestMythicPlusSeasonData;
+        class RequestMythicPlusAffixes;
+        class MythicPlusRequestMapStats;
+        class ChallengeModeRequestLeaders;
+    }
+
     namespace Misc
     {
         class SetSelection;
@@ -2023,6 +2031,12 @@ class TC_GAME_API WorldSession
         void SendAzeriteRespecNPC(ObjectGuid npc);
 
         void HandleRequestLatestSplashScreen(WorldPackets::Misc::RequestLatestSplashScreen& requestLatestSplashScreen);
+
+        // Mythic+
+        void HandleRequestMythicPlusSeasonData(WorldPackets::MythicPlus::RequestMythicPlusSeasonData& requestMythicPlusSeasonData);
+        void HandleRequestMythicPlusAffixes(WorldPackets::MythicPlus::RequestMythicPlusAffixes& requestMythicPlusAffixes);
+        void HandleMythicPlusRequestMapStats(WorldPackets::MythicPlus::MythicPlusRequestMapStats& mythicPlusRequestMapStats);
+        void HandleChallengeModeRequestLeaders(WorldPackets::MythicPlus::ChallengeModeRequestLeaders& challengeModeRequestLeaders);
 
         void HandleSocialContractRequest(WorldPackets::Social::SocialContractRequest& socialContractRequest);
 

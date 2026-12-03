@@ -3230,6 +3230,22 @@ struct MythicPlusSeasonEntry
     int32 HeroicLFGDungeonMinGear;
 };
 
+struct MythicPlusSeasonTrackedAffixEntry
+{
+    uint32 ID;
+    int32 KeystoneAffixID;
+    int32 BonusRating;
+    int32 Unknown910;
+    uint32 DisplaySeasonID;
+};
+
+struct MythicPlusSeasonTrackedMapEntry
+{
+    uint32 ID;
+    int32 MapChallengeModeID;
+    uint32 DisplaySeasonID;
+};
+
 struct NameGenEntry
 {
     uint32 ID;

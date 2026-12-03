@@ -108,6 +108,7 @@ DumpTable const DumpTables[] =
     { "character_glyphs",                 DTT_CHAR_TABLE },
     { "character_homebind",               DTT_CHAR_TABLE },
     { "character_inventory",              DTT_INVENTORY  },
+    { "character_mythic_plus_run",        DTT_CHAR_TABLE },
     { "character_pet",                    DTT_PET        },
     { "character_pet_declinedname",       DTT_PET        },
     { "character_pvp_talent",             DTT_CHAR_TABLE },
