@@ -1,0 +1,29 @@
+# d1) Den of Nalorakk (map 2825) Mythic: out of any group, dungeon difficulty Mythic (23), enter at the entrance
+# (world_safe_locs 912190, the lfg_dungeon_template 3235 position) as a non-GM, kill The Hoardmonger, read the lock
+expect 'eval C_PartyInfo.LeaveParty() return {ok=true}' 'results[0].ok' == true
+type .gm off
+expect 'eval return {g=IsInGroup()}' 'results[0].g' == false 30
+type .tele SilvermoonCityMidnight
+expect 'eval return {g=IsInGroup(),map=select(8,GetInstanceInfo())}' 'results[0].g' == false 30
+expect 'eval return {map=select(8,GetInstanceInfo())}' 'results[0].map' == 0 60
+expect 'eval SetDungeonDifficultyID(23) return {ok=true}' 'results[0].ok' == true
+expect 'eval return {d=GetDungeonDifficultyID()}' 'results[0].d' == 23 20
+expect 'eval E=E or {} F=F or CreateFrame("Frame") F:SetScript("OnEvent",function(_,e,a,b) table.insert(E,e.."|"..tostring(a).."|"..tostring(b)) end) return {ok=true}' 'results[0].ok' == true
+expect 'eval F:RegisterEvent("UI_ERROR_MESSAGE") local ok=pcall(F.RegisterEvent,F,"TRANSFER_ABORTED") return {ok=true,t=ok}' 'results[0].ok' == true
+expect 'eval return {gm=IsGMClient and IsGMClient() or false, il=GetAverageItemLevel()}' 'results[0].il' >= 256
+type .go xyz 4410.67 -4919.94 18.71 2825
+expect 'eval local _,_,d,_,_,_,_,m=GetInstanceInfo() return {m=m,d=d}' 'results[0].m' == 2825 60
+expect 'eval local _,_,d,_,_,_,_,m=GetInstanceInfo() return {m=m,d=d}' 'results[0].d' == 23
+type .cheat god
+type .go xyz 4242.39 -5245.65 109.04 2825
+sleep 3
+type /tar The Hoardmonger
+sleep 2
+type .die
+wait-db "SELECT COUNT(*) FROM character_instance_lock WHERE guid=4 AND mapId=2825 AND lockId=275 AND completedEncountersMask<>0" == 1 60
+type .instance listbinds
+sleep 2
+expect 'eval local f=DEFAULT_CHAT_FRAME local n=f:GetNumMessages() return {a=tostring((f:GetMessageInfo(n-1))),b=tostring((f:GetMessageInfo(n)))}' 'results[0].a' ~= 'Map: 2825-Den of Nalorakk'
+expect 'eval RequestRaidInfo() return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval local n,_,r,d,l,_,_,_,_,dn=GetSavedInstanceInfo(1) return {n=n,r=r,d=d,l=l,dn=dn,st=GetServerTime()}' 'results[0].d' == 23
