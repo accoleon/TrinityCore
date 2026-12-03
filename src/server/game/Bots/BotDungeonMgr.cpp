@@ -7679,11 +7679,13 @@ bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
     if (direct(target))
         return true;
 
-    // A summon of a creature that fights the party (a passive add with a combat reference but no victim or threat).
+    // A summon of a creature that fights the party (a passive add with a combat reference but no victim or threat), and
+    // a hostile summon whose summoner is a party member (a prison such as an ice tomb around the member, which the
+    // fight already includes).
     if (target->IsSummon())
         if (TempSummon const* const summon = target->ToTempSummon())
             if (Unit const* const summoner = summon->GetSummonerUnit())
-                if (summoner != target && summoner->GetTypeId() == TYPEID_UNIT && direct(summoner))
+                if (summoner != target && (partyUnit(summoner) || (summoner->GetTypeId() == TYPEID_UNIT && direct(summoner))))
                     return true;
     return false;
 }
@@ -9317,11 +9319,15 @@ bool BotDungeonMgr::UpdateShelter(Player* bot, Run& run, uint32 now, bool moveme
 
     // A member outside the hazard's area as the seek runs holds outside it until the hazard has passed: one that
     // stepped back out to its point on the tank's trail, one that was still outside where it stands. The tank alone
-    // keeps the hazard's cycle running inside. A member holding a target fights it from there (`ShelterSpot`).
+    // keeps the hazard's cycle running inside. A member holding a target fights it from there (`ShelterSpot`). A member
+    // far from the tank (one walking back after a death) is not held and walks on.
     if (!inArea)
     {
         auto out = run.ShelterMembers.find(bot->GetGUID());
-        if (out == run.ShelterMembers.end() && !isTank)
+        Player* const tank = isTank ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
+        bool const nearTank = tank && tank->IsInWorld() && tank->GetMap() == bot->GetMap()
+            && bot->GetExactDist2d(tank) <= SHELTER_SEARCH_YD;
+        if (out == run.ShelterMembers.end() && !isTank && nearTank)
         {
             Run::ShelterMember& held = run.ShelterMembers[bot->GetGUID()];
             held.Index = SHELTER_LEAVE_AREA;
