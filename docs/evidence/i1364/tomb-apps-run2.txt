@@ -1,0 +1,48 @@
+party member start_ms end_ms dur_s ticks how after_fight_s
+c Qcheal 1796283165641 1796283183646 18.0 9 'tomb 0190 died (Qcmagec)' 0.5
+c Qcheal 1796283502466 1796283518468 16.0 8 'tomb 01B4 died (Qctank)' 4.0
+c Qcheal 1796283520178 1796283554180 34.0 17 'tomb 01B6 died (Qctank)' 26.7
+c Qcmagea 1796283165641 1796283167641 2.0 1 'tomb 0191 died (Qcmagec)' 0.0
+c Qcmagea 1796283502466 1796283522468 20.0 10 'tomb 01B1 died (Qctank)' 8.0
+c Qcmagea 1796283538154 1796283540154 2.0 1 'tomb 01B9 died (Qcmagea)' 0.0
+c Qcmageb 1796283165641 1796283167641 2.0 1 'tomb 0192 died (Qcmagec)' 0.0
+c Qcmageb 1796283502466 1796283554459 52.0 26 'tomb 01B2 died (Qcheal)' 27.0
+c Qcmagec 1796283165650 1796283167650 2.0 1 'tomb 0193 died (Qcmagea)' 0.0
+c Qcmagec 1796283502475 1796283522478 20.0 10 'tomb 01B3 died (Qctank)' 8.0
+c Qctank 1796283165641 1796283167641 2.0 1 'tomb 0194 died (Qcmageb)' 0.0
+d Qdheal 1796283094417 1796283096417 2.0 1 'tomb 01A7 died (Qdtank)' 0.0
+d Qdheal 1796283470878 1796283482872 12.0 6 'tomb 01D3 died (Qdtank)' 0.0
+d Qdmagea 1796283094417 1796283096417 2.0 1 'tomb 01A6 died (Qdtank)' 0.0
+d Qdmagea 1796283470878 1796283522869 52.0 26 'tomb 01D1 died (Qdtank)' 26.9
+d Qdmageb 1796283094416 1796283096416 2.0 1 'tomb 01A4 died (Qdmagea)' 0.0
+d Qdmageb 1796283113593 1796283115593 2.0 1 'tomb 01A9 died (Qdmagea)' 0.2
+d Qdmageb 1796283470877 1796283484876 14.0 7 'tomb 01D0 died (Qdtank)' 0.7
+d Qdmagec 1796283094425 1796283096425 2.0 1 'tomb 01A5 died (Qdmageb)' 0.0
+d Qdmagec 1796283470888 1796283482881 12.0 6 'tomb 01D2 died (Qdtank)' 0.0
+d Qdmagec 1796283516639 1796283518639 2.0 1 'tomb 01D9 died (Qdmagea)' 0.0
+d Qdtank 1796283094417 1796283096417 2.0 1 'tomb 01A8 died (Qdtank)' 0.0
+e Qeheal 1796282992180 1796282994180 2.0 1 'tomb 0403 died (Qeheal)' 0.0
+e Qeheal 1796283297720 1796283301724 4.0 2 'tomb 0480 died (Qetank)' 0.0
+e Qemagea 1796282992180 1796282994180 2.0 1 'tomb 0404 died (Qetank)' 0.0
+e Qemagea 1796283297720 1796283299720 2.0 1 'tomb 0481 died (Qetank)' 0.0
+e Qemageb 1796282992179 1796282994179 2.0 1 'tomb 0405 died (Qeheal)' 0.0
+e Qemageb 1796283297720 1796283301723 4.0 2 'tomb 0482 died (Qetank)' 0.0
+e Qemagec 1796282992188 1796282994188 2.0 1 'tomb 0406 died (Qemagea)' 0.0
+e Qemagec 1796283297730 1796283301734 4.0 2 'tomb 0483 died (Qetank)' 0.0
+e Qetank 1796282992180 1796282994180 2.0 1 'tomb 0407 died (Qetank)' 0.0
+g Qgheal 1796283117084 1796283137078 20.0 10 'tomb 016F died (Qgtank)' 0.0
+g Qgheal 1796283502076 1796283554070 52.0 26 'tomb 018C died (Qgmagea)' 27.0
+g Qgmagea 1796283117084 1796283131078 14.0 7 'tomb 016E died (Qgtank)' 0.0
+g Qgmagea 1796283136243 1796283138243 2.0 1 'tomb 0173 died (Qgtank)' 0.0
+g Qgmagea 1796283502076 1796283556076 54.0 27 'tomb 018A died (Qgtank)' 1.7
+g Qgmageb 1796283136243 1796283138243 2.0 1 'tomb 0171 died (Qgmagea)' 0.0
+g Qgmageb 1796283502076 1796283554070 52.0 26 'tomb 0189 died (Qgmagec)' 27.0
+g Qgmagec 1796283117093 1796283119093 2.0 1 'tomb 016D died (Qgmagec)' 0.0
+g Qgmagec 1796283523774 1796283553779 30.0 15 'tomb 018D died (Qgmageb)' 26.8
+g Qgtank 1796283117084 1796283119084 2.0 1 'tomb 0170 died (Qgmageb)' 0.0
+g Qgtank 1796283136243 1796283138243 2.0 1 'tomb 0174 died (Qgmagea)' 0.0
+g Qgtank 1796283502076 1796283504076 2.0 1 'tomb 018B died (Qgtank)' 0.0
+g Qgtank 1796283550900 1796283552900 2.0 1 'tomb 018F died (Qgtank)' 0.0
+worst after_fight_s 27.0
+removals with no living tomb per member: {}
+summon lines: 66
