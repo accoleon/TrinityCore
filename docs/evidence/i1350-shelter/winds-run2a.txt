@@ -1,0 +1,38 @@
+instance 1: cycle starts [(1540522, 1)], winds 1, Squall dead at None
+  exposure (gains..loses) 29500 ms, script account 29484 ms, eligible 30246 ms -> 97.5% FAIL
+  wind cycle 1 [1544543..1554627]: exposed 29484 / eligible 30246 ms (Maheal 5041/5041, Mamagea 5041/5041, Mamageb 5041/5041, Mamagec 5041/5041, Matank 9320/10082)
+  gains 1544543 Matank at (4358.3, -5599.9)
+  gains 1549584 Mamagec at (4334.7, -5616.3)
+  gains 1549584 Mamageb at (4334.7, -5616.6)
+  gains 1549584 Mamagea at (4334.7, -5615.8)
+  gains 1549584 Maheal at (4334.7, -5616.9)
+instance 2: cycle starts [(1334585, 1)], winds 5, Squall dead at None
+  exposure (gains..loses) 30155 ms, script account 30143 ms, eligible 223911 ms -> 13.5% FAIL
+  wind cycle 1 [1338603..1348653]: exposed 22606 / eligible 22606 ms (Mbheal 3765/3765, Mbmagea 3015/3015, Mbmageb 2764/2764, Mbmagec 3015/3015, Mbtank 10047/10047)
+  wind cycle 2 [1388623..1398706]: exposed 5275 / eligible 50295 ms (Mbheal 0/10059, Mbmagea 1508/10059, Mbmageb 1758/10059, Mbmagec 2009/10059, Mbtank 0/10059)
+  wind cycle 3 [1438690..1448759]: exposed 753 / eligible 50335 ms (Mbheal 0/10067, Mbmagea 0/10067, Mbmageb 0/10067, Mbmagec 0/10067, Mbtank 753/10067)
+  wind cycle 4 [1488729..1498801]: exposed 1509 / eligible 50350 ms (Mbheal 1509/10070, Mbmagea 0/10070, Mbmageb 0/10070, Mbmagec 0/10070, Mbtank 0/10070)
+  wind cycle 5 [1538762..1548830]: exposed 0 / eligible 50325 ms (Mbheal 0/10065, Mbmagea 0/10065, Mbmageb 0/10065, Mbmagec 0/10065, Mbtank 0/10065)
+  gains 1338603 Mbtank at (4354.3, -5613.2)
+  gains 1344884 Mbheal at (4334.8, -5609.3)
+  gains 1345635 Mbmagec at (4333.4, -5607.2)
+  gains 1345635 Mbmagea at (4334.6, -5606.9)
+  gains 1345888 Mbmageb at (4334.9, -5606.8)
+  gains 1388623 Mbmagec at (4410.8, -5580.0)
+  gains 1388623 Mbmageb at (4408.9, -5582.0)
+  gains 1388623 Mbmagea at (4408.4, -5574.9)
+  gains 1438690 Mbtank at (4417.6, -5516.9)
+  gains 1488729 Mbheal at (4428.9, -5514.9)
+instance 3: cycle starts [(1381091, 1)], winds 4, Squall dead at None
+  exposure (gains..loses) 47769 ms, script account 47768 ms, eligible 190647 ms -> 25.1% FAIL
+  wind cycle 1 [1385109..1395162]: exposed 36703 / eligible 39727 ms (Mcheal 8546/8546, Mcmagea 7042/7042, Mcmageb 7042/7042, Mcmagec 7042/7042, Mctank 7031/10055)
+  wind cycle 2 [1435183..1445239]: exposed 0 / eligible 50290 ms (Mcheal 0/10058, Mcmagea 0/10058, Mcmageb 0/10058, Mcmagec 0/10058, Mctank 0/10058)
+  wind cycle 3 [1485208..1495276]: exposed 1763 / eligible 50345 ms (Mcheal 0/10069, Mcmagea 1763/10069, Mcmageb 0/10069, Mcmagec 0/10069, Mctank 0/10069)
+  wind cycle 4 [1535240..1545297]: exposed 9302 / eligible 50285 ms (Mcheal 9302/10057, Mcmagea 0/10057, Mcmageb 0/10057, Mcmagec 0/10057, Mctank 0/10057)
+  gains 1385109 Mctank at (4368.5, -5591.1)
+  gains 1386616 Mcheal at (4334.4, -5605.1)
+  gains 1388120 Mcmagec at (4334.2, -5604.9)
+  gains 1388120 Mcmageb at (4334.3, -5605.8)
+  gains 1388120 Mcmagea at (4334.3, -5604.6)
+  gains 1491750 Mcmagea at (4423.0, -5566.6)
+  gains 1535994 Mcheal at (4451.1, -5525.1)
