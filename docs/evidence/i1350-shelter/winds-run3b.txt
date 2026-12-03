@@ -1,0 +1,85 @@
+instance 1: cycle starts [(1350192, 1)], winds 13, Squall dead at 1970602
+  wind 1 (cycle 1) [1354210..1364258]: per member Pcheal 9796 ms, Pcmagea 10047 ms, Pcmageb 10047 ms, Pcmagec 10047 ms, Pctank 10047 ms; worst 10047 ms FAIL
+  winds 2+ (12): exposed 96140 ms of 597495 ms eligible -> 16.1% FAIL; Squall dead -> party FAIL
+  wind cycle 1 [1354210..1364258]: exposed 49984 / eligible 50235 ms; exposed members: Pcheal 9796, Pcmagea 10047, Pcmageb 10047, Pcmagec 10047, Pctank 10047
+  wind cycle 2 [1404227..1414280]: exposed 0 / eligible 50250 ms; exposed members: -
+  wind cycle 3 [1454400..1464209]: exposed 0 / eligible 49030 ms; exposed members: -
+  wind cycle 4 [1504410..1514321]: exposed 9903 / eligible 49515 ms; exposed members: Pcheal 9903
+  wind cycle 5 [1554320..1564391]: exposed 9819 / eligible 50380 ms; exposed members: Pcheal 9819
+  wind cycle 6 [1604411..1614220]: exposed 754 / eligible 49020 ms; exposed members: Pcheal 754
+  wind cycle 7 [1654352..1664410]: exposed 8051 / eligible 50295 ms; exposed members: Pcheal 8051
+  wind cycle 8 [1704443..1714241]: exposed 9798 / eligible 48990 ms; exposed members: Pcheal 9798
+  wind cycle 9 [1754320..1764364]: exposed 10046 / eligible 50230 ms; exposed members: Pcheal 10046
+  wind cycle 10 [1804328..1814374]: exposed 0 / eligible 50250 ms; exposed members: -
+  wind cycle 11 [1854324..1864367]: exposed 8541 / eligible 50250 ms; exposed members: Pcheal 8541
+  wind cycle 12 [1904346..1914213]: exposed 39228 / eligible 49035 ms; exposed members: Pcheal 9807, Pcmagea 9807, Pcmageb 9807, Pcmagec 9807
+  wind cycle 13 [1954234..1964287]: exposed 0 / eligible 50250 ms; exposed members: -
+  gains 1354210 Pcmagec at (4349.6, -5598.8)
+  gains 1354210 Pcmageb at (4348.3, -5599.1)
+  gains 1354210 Pctank at (4368.9, -5590.9)
+  gains 1354210 Pcheal at (4349.9, -5599.2)
+  gains 1354210 Pcmagea at (4348.6, -5599.3)
+  gains 1504410 Pcheal at (4430.6, -5499.0)
+  gains 1554572 Pcheal at (4433.4, -5502.4)
+  gains 1613461 Pcheal at (4434.3, -5504.7)
+  gains 1654352 Pcheal at (4433.4, -5501.7)
+  gains 1704443 Pcheal at (4466.0, -5449.6)
+  gains 1754320 Pcheal at (4490.1, -5401.7)
+  gains 1854324 Pcheal at (4496.9, -5388.2)
+  gains 1904346 Pcmagec at (4499.5, -5372.6)
+  gains 1904346 Pcmageb at (4499.3, -5370.5)
+  gains 1904346 Pcheal at (4505.7, -5354.1)
+  gains 1904346 Pcmagea at (4499.1, -5373.2)
+instance 2: cycle starts [(13653, 1), (1641029, 7)], winds 17, Squall dead at 2164031
+  wind 1 (cycle 1) [17656..27743]: per member Pbheal 6037 ms, Pbmagea 0 ms, Pbmageb 0 ms, Pbtank 0 ms; worst 6037 ms PASS
+  winds 2+ (16): exposed 68682 ms of 661060 ms eligible -> 10.4% FAIL; Squall dead -> party FAIL
+  wind cycle 1 [17656..27743]: exposed 6037 / eligible 55360 ms; exposed members: Pbheal 6037
+  wind cycle 2 [67767..77827]: exposed 0 / eligible 40244 ms; exposed members: -
+  wind cycle 3 [117799..127871]: exposed 0 / eligible 30210 ms; exposed members: -
+  wind cycle 4 [167672..177739]: exposed 0 / eligible 30201 ms; exposed members: -
+  wind cycle 5 [217788..227860]: exposed 29200 / eligible 29958 ms; exposed members: Pbmagea 9816, Pbmageb 10071, Pbtank 9313
+  wind cycle 6 [267757..271783]: exposed 4026 / eligible 4026 ms; exposed members: Pbtank 4026
+  wind cycle 7 [1645053..1655106]: exposed 25401 / eligible 25401 ms; exposed members: Pbheal 5283, Pbmagea 3523, Pbmageb 3019, Pbmagec 3523, Pbtank 10053
+  wind cycle 8 [1695152..1705200]: exposed 0 / eligible 53140 ms; exposed members: -
+  wind cycle 9 [1745271..1755072]: exposed 0 / eligible 49010 ms; exposed members: -
+  wind cycle 10 [1795266..1805080]: exposed 0 / eligible 49070 ms; exposed members: -
+  wind cycle 11 [1845274..1855078]: exposed 0 / eligible 49015 ms; exposed members: -
+  wind cycle 12 [1895276..1905100]: exposed 0 / eligible 49120 ms; exposed members: -
+  wind cycle 13 [1945129..1955246]: exposed 0 / eligible 50590 ms; exposed members: -
+  wind cycle 14 [1995082..2005150]: exposed 0 / eligible 50335 ms; exposed members: -
+  wind cycle 15 [2045127..2055170]: exposed 0 / eligible 50210 ms; exposed members: -
+  wind cycle 16 [2095113..2105167]: exposed 10055 / eligible 50275 ms; exposed members: Pbheal 10055
+  wind cycle 17 [2145119..2155169]: exposed 0 / eligible 50255 ms; exposed members: -
+  gains 17656 Pbheal at (4497.4, -5365.4)
+  gains 217788 Pbtank at (4451.0, -5492.1)
+  gains 217788 Pbmagea at (4470.5, -5460.6)
+  gains 217788 Pbmageb at (4458.9, -5493.4)
+  gains 227352 Pbtank at (4426.9, -5515.0)
+  gains 267757 Pbtank at (4362.8, -5576.1)
+  gains 1645053 Pbtank at (4354.8, -5612.9)
+  gains 1649823 Pbheal at (4334.8, -5607.0)
+  gains 1651584 Pbmagea at (4333.6, -5607.7)
+  gains 1651584 Pbmagec at (4334.5, -5607.1)
+  gains 1652089 Pbmageb at (4334.8, -5607.0)
+  gains 2095113 Pbheal at (4499.2, -5370.5)
+instance 3: cycle starts [(1462445, 1)], winds 12, Squall dead at 2051513
+  wind 1 (cycle 1) [1466469..1476512]: per member Paheal 10043 ms, Pamagea 10043 ms, Pamageb 10043 ms, Pamagec 10043 ms, Patank 10043 ms; worst 10043 ms FAIL
+  winds 2+ (11): exposed 2259 ms of 549670 ms eligible -> 0.4% PASS; Squall dead -> party FAIL
+  wind cycle 1 [1466469..1476512]: exposed 50215 / eligible 50215 ms; exposed members: Paheal 10043, Pamagea 10043, Pamageb 10043, Pamagec 10043, Patank 10043
+  wind cycle 2 [1516584..1526639]: exposed 0 / eligible 50285 ms; exposed members: -
+  wind cycle 3 [1566650..1576471]: exposed 2259 / eligible 49105 ms; exposed members: Patank 2259
+  wind cycle 4 [1616646..1626446]: exposed 0 / eligible 49000 ms; exposed members: -
+  wind cycle 5 [1666668..1676479]: exposed 0 / eligible 49055 ms; exposed members: -
+  wind cycle 6 [1716501..1726633]: exposed 0 / eligible 50660 ms; exposed members: -
+  wind cycle 7 [1766618..1776675]: exposed 0 / eligible 50285 ms; exposed members: -
+  wind cycle 8 [1816630..1826680]: exposed 0 / eligible 50250 ms; exposed members: -
+  wind cycle 9 [1866624..1876668]: exposed 0 / eligible 50225 ms; exposed members: -
+  wind cycle 10 [1916475..1926529]: exposed 0 / eligible 50270 ms; exposed members: -
+  wind cycle 11 [1966545..1976592]: exposed 0 / eligible 50235 ms; exposed members: -
+  wind cycle 12 [2016465..2026524]: exposed 0 / eligible 50300 ms; exposed members: -
+  gains 1466469 Patank at (4368.0, -5590.9)
+  gains 1466469 Paheal at (4346.0, -5599.6)
+  gains 1466469 Pamagea at (4347.7, -5599.0)
+  gains 1466469 Pamageb at (4347.1, -5597.5)
+  gains 1466469 Pamagec at (4347.4, -5597.7)
+  gains 1566650 Patank at (4416.8, -5561.6)

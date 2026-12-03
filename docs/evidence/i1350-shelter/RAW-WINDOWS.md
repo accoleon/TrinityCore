@@ -19,3 +19,14 @@ finder members hold the `Bot.Dungeon.PartiesPerDungeon` quota):
 - 3b3cbc1afbfe5c9778c96b6067e2d180  Server-run2b.log  - binary 9562bf5128 (out-of-area hold), parties Nc/Na/Nb (instances 1/2/3)
   (winds-run2b.txt, shelter-rows-run2b.tsv, acceptance-run2b.txt)
 - c466cc55939375c07a782d95897f316f  bots-events-run2.sqlite - both sub-runs (Ma.. guids 121-135, Na.. guids 151-165)
+
+Run 3 (P parties, guids 181-195; `./stack.sh party` P set, saveall, restart; finder parties Pa/Pb/Pc):
+- 83ce88b6a9b92e3c3d34b2bff7dd7eb7  Server-run3a.log - binary 63c9bf4af1 (no step-out), from the entrance; instances
+  1/2/3 = Pa/Pb/Pc. Every Squall pull gave up (`pull gave_up reason disengaged`), so no Squall died
+  (winds-run3a.txt, shelter-rows-run3a.tsv, tombs-run3a.txt).
+- 919eed0a5e372b08ae1c0973cfc46023  Server-run3b.log - binary 04bcd1be93 (walk time at least the base run speed, the pull's
+  idle clock paused while the party shelters), the boot after that fix: the same bots back in their instances, the
+  guides restarted at The Hoardmonger and the trash respawned; instances 1/2/3 = Pc/Pb/Pa. All three Squalls died.
+  Instance 2's cycles 1-6 are the restart's leftover (Pb logged in inside Enduring Winter, then wiped); its first
+  wind after walking back in is cycle 7 (winds-run3b.txt, shelter-rows-run3b.tsv, tombs-run3b.txt, acceptance-run3b.txt).
+- d06b77f3fb3dc94642432a9d0a5944c8  bots-events-run3.sqlite - both halves (3a rows before t 1796266100000, 3b after).
