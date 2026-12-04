@@ -1,0 +1,9 @@
+# Task 4, reset path without resilience: overtime-plus12-no-resilience.test set the four encounters DONE before Enemy Forces
+# reached 100%, and the scenario did not complete when the forces later passed 608 (see the run-4 report), so the same +12
+# run is reset by the keystone owner (CMSG_RESET_CHALLENGE_MODE). Resilient level 0: +12 -> +11, same dungeon.
+type /run C_ChallengeMode.Reset()
+console '.mythicplus resilience Rayna'
+assert-log 'reset keystone 249 \+12 in instance' >= 1
+assert-log 'Rayna.s resilient keystone level is \+0 \(8 pool dungeons\): keystone \+12 not resilient -> \+11 \(reset\)' >= 1
+assert-log 'Rayna.s keystone 249 \+12 -> 249 \+11 \(reset\)' >= 1
+expect 'eval return {k=C_MythicPlus.GetOwnedKeystoneLevel(),m=C_MythicPlus.GetOwnedKeystoneChallengeMapID()}' 'results[0].k' == 11
