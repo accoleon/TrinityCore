@@ -89,6 +89,7 @@ namespace
         float WideX = 0.0f, WideY = 0.0f, WideZ = 0.0f;  // count, and its straight path when it reached the target's
         uint32 WideMs = 0;              // floor (empty when it did not)
         int32 WideSearched = 0;
+        bool WideClosed = false;        // that search covered the bot's whole navmesh island without reaching the target
         Movement::PointsArray WidePath;
         bool WideActive = false;        // a leg on that way was issued for this target
         bool LegWatch = false;          // the current leg is a launched surface/path spline or its MovePoint
@@ -164,6 +165,12 @@ namespace
     constexpr uint32 CAPPED_WAY_KEEP_MS = 10000;
     constexpr float CAPPED_WAY_KEEP_YD = 5.0f;
     constexpr float WIDE_KEEP_TARGET_YD = 10.0f;   // a target moved this little keeps the wide way
+    // A wider search that runs out of CAPPED_WAY_SEARCH_NODES is asked once more with the island test's budget: the way
+    // from the Quaking Cavern (area 14099) at (3244.3, -1394.7, 78.1), west of Wingrest Embassy, to the Restless Wetlands
+    // at (3105, -1813, 18) is 235 polygons and 1369 yd back east and round by the coast, found after 9444 nodes, while
+    // the production query's corridor ends in the cavern.
+    constexpr uint32 WIDE_WAY_LONG_NODES = 65535;
+    constexpr uint32 WIDE_WAY_LONG_POLYS = 8192;
     constexpr float WALKABLE_GRADE = 2.75f;     // tan 70 deg, the steepest slope the mmaps generator keeps walkable
     // A direct leg whose path PathGenerator cut at its point limit (PATHFIND_SHORT: a detour far longer than the target's
     // distance - the stairs and floors of Greymane Manor around Queen Mia 36606) is planned again from where the bot
@@ -583,15 +590,20 @@ namespace
         {
             searched = true;
             Movement::PointsArray pts;
-            PathGenerator::LongPathResult const r = direct.SearchLongPath(
-                G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), G3D::Vector3(x, y, z),
-                CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS, nullptr, 0, &pts);
+            G3D::Vector3 const from(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()), to(x, y, z);
+            PathGenerator::LongPathResult r = direct.SearchLongPath(from, to, CAPPED_WAY_SEARCH_NODES, CAPPED_WAY_SEARCH_POLYS, nullptr, 0, &pts);
+            if (!r.Reached && (r.OutOfNodes || r.BufferTooSmall))
+            {
+                pts.clear();
+                r = direct.SearchLongPath(from, to, WIDE_WAY_LONG_NODES, WIDE_WAY_LONG_POLYS, nullptr, 0, &pts);
+            }
             st.WideHas = true;
             st.WideX = bot->GetPositionX();
             st.WideY = bot->GetPositionY();
             st.WideZ = bot->GetPositionZ();
             st.WideMs = now;
             st.WideSearched = r.Searched;
+            st.WideClosed = r.OffIsland();
             st.WidePath.clear();
             if (r.Reached && pts.size() >= 2 && std::hypot(pts.back().x - x, pts.back().y - y) <= arriveYd
                 && BotTravelMgr::PointOnTargetFloor(bot->GetMap(), bot->GetPhaseShift(), pts.back().z, x, y, z))
@@ -1085,6 +1097,12 @@ namespace
     constexpr float FLOOR_EXIT_SAMPLE_YD = 2.0f;
     // A player's fall takes damage from 14.57 yd (Player::HandleFall); the drop stays under it.
     constexpr float FLOOR_EXIT_DROP_MAX_YD = 12.0f;
+    // A bot on a closed navmesh island the target is off (the wider search covered it, SteerState::WideClosed) takes a
+    // drop up to FLOOR_EXIT_ISLAND_DROP_MAX_YD (a player's fall from it costs about a fifth of his health) while its
+    // health is at least FLOOR_EXIT_ISLAND_DROP_HP_PCT: the 98-polygon rock ledge at (3092.5, -1854.1, 35.7) over the
+    // Restless Wetlands is left by a 15 yd drop to the ground the target stands on; the other way off it is the Hearthstone.
+    constexpr float FLOOR_EXIT_ISLAND_DROP_MAX_YD = 25.0f;
+    constexpr float FLOOR_EXIT_ISLAND_DROP_HP_PCT = 50.0f;
     constexpr float FLOOR_EXIT_GAIN_YD = 2.0f;
     constexpr float FLOOR_EXIT_ISLAND_YD = 20.0f;
     constexpr int FLOOR_EXIT_ISLAND_POLYS = 6;
@@ -1175,9 +1193,9 @@ namespace
         return FloorExitMesh(query, x, y, z, FLOOR_EXIT_ON_BOX_YD, FLOOR_EXIT_ON_VERT_YD) == FloorMesh::Usable;
     }
 
-    // The bot stands off the navmesh (no polygon within FLOOR_EXIT_OFF_BOX_YD x FLOOR_EXIT_OFF_VERT_YD) or on a scrap of it
-    // (FloorExitMesh's Island).
-    bool FloorExitApplies(Player* bot, dtNavMeshQuery const*& query, bool& onIsland)
+    // The bot stands off the navmesh (no polygon within FLOOR_EXIT_OFF_BOX_YD x FLOOR_EXIT_OFF_VERT_YD), on a scrap of it
+    // (FloorExitMesh's Island), or - \a closedIsland - on a closed island the target is off, whatever its size.
+    bool FloorExitApplies(Player* bot, dtNavMeshQuery const*& query, bool& onIsland, bool closedIsland)
     {
         if (bot->GetTransport() || bot->GetVehicle() || bot->IsFlying() || bot->IsInWater()
             || BotWalkValidator::CurrentMode() != BotWalkValidator::Mode::Enforce || !BotWalkValidator::AppliesTo(bot))
@@ -1187,8 +1205,8 @@ namespace
             return false;
         FloorMesh const mesh = FloorExitMesh(query, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
             FLOOR_EXIT_OFF_BOX_YD, FLOOR_EXIT_OFF_VERT_YD);
-        onIsland = mesh == FloorMesh::Island;
-        return mesh != FloorMesh::Usable;
+        onIsland = mesh == FloorMesh::Island || (mesh == FloorMesh::Usable && closedIsland);
+        return mesh != FloorMesh::Usable || closedIsland;
     }
 
     // DestNormal - the navmesh path from the bot to (x, y, z) was PATHFIND_NORMAL (the bot's own floor reaches the
@@ -1197,8 +1215,11 @@ namespace
     // point (-158.66, 2176.63, 102.19) lands on the z 91.9 floor below, whose every path toward the next point is
     // INCOMPLETE. Off a floor the navmesh has no polygon on every
     // landing is judged as before.
+    // ClosedIsland - the bot stands on a closed navmesh island the target is off (SteerState::WideClosed): no walk along
+    // it leaves it, so only a drop is planned, of up to FLOOR_EXIT_ISLAND_DROP_MAX_YD, onto the navmesh, and only to a
+    // landing whose navmesh connects to (x, y, z).
     bool PlanFloorExit(Player* bot, dtNavMeshQuery const* query, bool onIsland, float x, float y, float z, bool destNormal, FloorExitPlan& plan,
-        float& botPolyDist, std::string& tries)
+        float& botPolyDist, std::string& tries, bool closedIsland)
     {
         Map* const map = bot->GetMap();
         PhaseShift const& ps = bot->GetPhaseShift();
@@ -1222,6 +1243,8 @@ namespace
             }
         }
         float const toTarget = std::atan2(y - by, x - bx);
+        float const dropMax = closedIsland && bot->GetHealthPct() >= FLOOR_EXIT_ISLAND_DROP_HP_PCT
+            ? FLOOR_EXIT_ISLAND_DROP_MAX_YD : FLOOR_EXIT_DROP_MAX_YD;
         bool found = false;
         FloorExitPlan best;
         for (uint32 k = 0; k < FLOOR_EXIT_BEARINGS; ++k)
@@ -1243,8 +1266,8 @@ namespace
             float const walked = std::hypot(r.EndX - bx, r.EndY - by);
             tries += Trinity::StringFormat("{}{}:{}@{:.1f}", tries.empty() ? "" : " ", deg, BotWalkValidator::ReasonName(r.Why), walked);
 
-            // A point of the walked part on the navmesh.
-            for (float s = FLOOR_EXIT_SAMPLE_YD; s <= walked + 0.01f; s += FLOOR_EXIT_SAMPLE_YD)
+            // A point of the walked part on the navmesh (on a closed island every such point is the island's own).
+            for (float s = FLOOR_EXIT_SAMPLE_YD; !closedIsland && s <= walked + 0.01f; s += FLOOR_EXIT_SAMPLE_YD)
             {
                 float const f = std::min(s, walked) / std::max(walked, 0.01f);
                 float const px = bx + (r.EndX - bx) * f, py = by + (r.EndY - by) * f;
@@ -1280,7 +1303,7 @@ namespace
                 lz = r.GroundZ;
             }
             float const drop = r.EndZ - lz;
-            if (drop > FLOOR_EXIT_DROP_MAX_YD)
+            if (drop > dropMax)
             {
                 tries += Trinity::StringFormat("[drop:{:.1f}]", drop);
                 continue;
@@ -1294,6 +1317,11 @@ namespace
                 continue;
             }
             bool const onMesh = landMesh == FloorMesh::Usable;
+            if (closedIsland && !onMesh)
+            {
+                tries += "[land:off_mesh]";
+                continue;
+            }
             float const landDist = onMesh ? 0.0f : FloorExitPolyDist(query, lx, ly, lz);
             // Off the navmesh, a landing off it too is progress when it lies nearer a polygon; from a scrap of navmesh any
             // drop is (each one lands lower), the landing nearest a polygon first.
@@ -1325,7 +1353,23 @@ namespace
                 tries += Trinity::StringFormat("[drop_line:{}@{}]", BotWalkValidator::ReasonName(j.Why), j.Segment);
                 continue;
             }
-            if (destNormal)
+            if (closedIsland)
+            {
+                // The landing lies on navmesh that reaches the target: not a lower part of the same island, nor another one.
+                PathGenerator landPath(bot);
+                landPath.CalculatePath(lx, ly, lz, x, y, z, false);
+                if (landPath.GetPathType() != PATHFIND_NORMAL)
+                {
+                    PathGenerator::LongPathResult const lr = landPath.SearchLongPath(G3D::Vector3(lx, ly, lz), G3D::Vector3(x, y, z),
+                        WIDE_WAY_LONG_NODES, WIDE_WAY_LONG_POLYS);
+                    if (!lr.Reached)
+                    {
+                        tries += Trinity::StringFormat("[land_unreached:{}:{:.1f}]", lr.Searched, drop);
+                        continue;
+                    }
+                }
+            }
+            else if (destNormal)
             {
                 PathGenerator landPath(bot);
                 landPath.CalculatePath(lx, ly, lz, x, y, z, false);
@@ -1610,6 +1654,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             st.WideZ = old.WideZ;
             st.WideMs = old.WideMs;
             st.WideSearched = old.WideSearched;
+            st.WideClosed = old.WideClosed;
             st.WidePath = old.WidePath;
         }
     }
@@ -2596,9 +2641,13 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     // (PlanFloorExit).
     dtNavMeshQuery const* floorQuery = nullptr;
     bool floorIsland = false;
+    // This call's wider search (or the one kept from where the bot stands) covered the bot's whole island without
+    // reaching the target.
+    bool const closedIsland = st.WideHas && st.WideClosed && st.WidePath.empty()
+        && bot->GetExactDist(st.WideX, st.WideY, st.WideZ) <= CAPPED_WAY_KEEP_YD;
     // A cast that movement would break holds the exit, as it holds a walk (point_held): the spline would break it.
     if (!accepted && !bot->HasUnitState(UNIT_STATE_NOT_MOVE) && !bot->IsMovementPreventedByCasting()
-        && FloorExitApplies(bot, floorQuery, floorIsland))
+        && FloorExitApplies(bot, floorQuery, floorIsland, closedIsland))
     {
         bool retryHeld = false;
         {
@@ -2618,12 +2667,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         std::string exitTries;
         uint32 const planStart = getMSTime();
         bool const planned = !retryHeld && PlanFloorExit(bot, floorQuery, floorIsland, x, y, z, directType == uint32(PATHFIND_NORMAL), plan,
-            botPolyDist, exitTries);
+            botPolyDist, exitTries, closedIsland);
         uint32 const planMs = getMSTimeDiff(planStart, getMSTime());
         if (!retryHeld && events)
             BotEvent("Travel", "steer", "floor_exit").Bot(bot).Str("caller", caller).Str("result", planned ? plan.Kind : "refused")
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("x", bx).Real("y", by).Real("z", bz)
-                .Bool("on_island", floorIsland).Real("poly_dist", botPolyDist).Real("end_poly_dist", planned ? plan.PolyDist : -1.0f).Bool("on_mesh", planned && plan.OnMesh)
+                .Bool("on_island", floorIsland).Bool("closed_island", closedIsland).Real("poly_dist", botPolyDist).Real("end_poly_dist", planned ? plan.PolyDist : -1.0f).Bool("on_mesh", planned && plan.OnMesh)
                 .Int("bearing_deg", planned ? plan.BearingDeg : 0).Real("drop", planned ? plan.DropYd : 0.0f)
                 .Real("end_x", planned ? plan.Path.back().x : 0.0f).Real("end_y", planned ? plan.Path.back().y : 0.0f)
                 .Real("end_z", planned ? plan.Path.back().z : 0.0f).UInt("points", planned ? uint32(plan.Path.size()) : 0)
