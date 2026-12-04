@@ -6655,6 +6655,17 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         || step->Action == BotGuideAction::Click || step->Action == BotGuideAction::Talk
         || step->Action == BotGuideAction::Target))
         hints.Protected.push_back(step->NpcId);
+    // A `use` row of an item without a creature, whose own quest objective is an open MONSTER one: that creature is
+    // what the item is used on (Ruby Spear 192436 on Jadzigeth 188447, quest 66123's kill), so the approach lane does
+    // not hold off it as an elite blocker and the step's item use (TryUseQuestItemOnObjective) walks to it instead.
+    if (step && !step->NpcId && step->ItemId && step->Action == BotGuideAction::Use && step->QuestId
+        && step->ObjectiveIndex >= 1 && bot->GetQuestStatus(step->QuestId) == QUEST_STATUS_INCOMPLETE)
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step->QuestId))
+            if (QuestObjective const* objective = GetGuideQuestObjective(quest, step->ObjectiveIndex))
+                if (objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
+                    && bot->GetQuestObjectiveData(*objective) < objective->Amount
+                    && std::find(hints.Protected.begin(), hints.Protected.end(), uint32(objective->ObjectID)) == hints.Protected.end())
+                    hints.Protected.push_back(uint32(objective->ObjectID));
     // A `use` row without a creature whose item spell's conditions name the creatures it works on
     // (46716 Ireroot Seeds -> 65455 -> the 2002-2005 sprites of quest 13946): those are the step's own targets too,
     // not trash for the layer to pull - the step's every tick went to fighting them and none to the seeds.
