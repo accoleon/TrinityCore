@@ -1,0 +1,9 @@
+# GM damage help on the next enemy Tab selects (an Echo of Jawae the name search does not reach): one 50,000,000 chunk.
+key Escape
+sleep 1
+key Tab
+sleep 1
+type /s .damage 50000000
+sleep 1
+key Return
+sleep 1

@@ -1,0 +1,20 @@
+# The kill, after the berserk: Blood of Ula'tek, then Breath of Ula'tek, each one .damage 2000000000.
+key Escape
+sleep 1
+type /target Blood of Ula
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 2
+type /target Breath of Ula
+sleep 1
+key Return
+sleep 1
+type /s .damage 2000000000
+sleep 1
+key Return
+sleep 5
+assert-log 'encounter 1 \(DungeonEncounter 3445\) IN_PROGRESS -> DONE' >= 1

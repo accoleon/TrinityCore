@@ -204,14 +204,13 @@ struct VenomousAbyssBossAI : public BossAI
         me->CastSpell(pos, spellId, Triggered());
     }
 
-    // An event with a cast time waits for the cast in progress instead of interrupting it.
+    // An event with a cast time waits for the boss's own cast in progress instead of interrupting it; a triggered
+    // channel (Essence Rend's line 1287427) does not hold the timeline.
     bool DelayWhileCasting(uint32 eventId)
     {
-        if (!me->HasUnitState(UNIT_STATE_CASTING))
-            return false;
         Spell const* current = me->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-        if (!current)
-            current = me->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        if (!current || current->IsTriggered())
+            return false;
         TC_LOG_DEBUG("scripts.venomous_abyss", "The Venomous Abyss: {} event {} waits for the cast of {}", me->GetName(), eventId,
             current ? current->GetSpellInfo()->Id : 0);
         events.ScheduleEvent(eventId, 500ms);
