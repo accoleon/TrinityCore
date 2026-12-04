@@ -27,7 +27,7 @@ void WorldSession::HandleRequestWeeklyRewards(WorldPackets::WeeklyRewards::Reque
     weeklyRewards->SendProgress();
     weeklyRewards->SendRewards();
 
-    TC_LOG_DEBUG("server.weeklyrewards", "CMSG_REQUEST_WEEKLY_REWARDS from {}: {} activities this week, {} rewards{}", GetPlayer()->GetName(),
+    TC_LOG_INFO("server.weeklyrewards", "CMSG_REQUEST_WEEKLY_REWARDS from {}: {} activities this week, {} rewards{}", GetPlayer()->GetName(),
         weeklyRewards->GetActivities().size(), weeklyRewards->GetChoices().size(), weeklyRewards->HasUnclaimedRewards() ? " unclaimed" : "");
 }
 

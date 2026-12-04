@@ -1,0 +1,9 @@
+# Rayna (guid 8) to level 90; the vault answers before any run: three dungeon slots (thresholds 1/4/8) with no
+# progress, no rewards available.
+console '.levelup Rayna 78'
+expect 'eval return {l=UnitLevel("player")}' 'results[0].l' == 90 20
+expect 'eval C_WeeklyRewards.OnUIInteract() return {ok=true}' 'results[0].ok' == true
+wait-log 'CMSG_REQUEST_WEEKLY_REWARDS from Rayna' 1 30
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) local t={} for i,x in ipairs(a) do t[i]={id=x.id,th=x.threshold,p=x.progress,l=x.level,ti=x.activityTierID,idx=x.index} end return {n=#a,t=t}' 'results[0].n' == 3 20
+expect 'eval local a=C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Activities) local t={} for i,x in ipairs(a) do t[i]=x.threshold end return {t=t}' 'results[0].t[2]' == 4
+expect 'eval return {h=C_WeeklyRewards.HasAvailableRewards()}' 'results[0].h' == false
