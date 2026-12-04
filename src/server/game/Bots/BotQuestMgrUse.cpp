@@ -2318,14 +2318,16 @@ namespace
 
     /// The area a vehicle spell hits around or in front of \a caster: the largest radius of an area or cone it selects
     /// from the caster, its own or that of the spell it triggers on the caster (Call of Life 383133: a periodic trigger
-    /// of 383135, a 35 yd cone, every 250 ms), and whether that is a cone (the caster must face the target).
-    void SelfAreaOf(SpellInfo const* spellInfo, Unit const* caster, float& reach, bool& cone, bool triggered = false)
+    /// of 383135, a 35 yd cone, every 250 ms), whether that is a cone (the caster must face the target), and whether a
+    /// harmful spell hits that area (a self aura that only triggers it reads as a helpful spell).
+    void SelfAreaOf(SpellInfo const* spellInfo, Unit const* caster, float& reach, bool& cone, bool& harmful, bool triggered = false)
     {
         for (SpellEffectInfo const& effect : spellInfo->GetEffects())
         {
             if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE)
             {
                 cone = true;
+                harmful = harmful || !spellInfo->IsPositive();
                 reach = std::max(reach, effect.CalcRadius(caster, SpellTargetIndex::TargetA).Max);
             }
             Targets const a = effect.TargetA.GetTarget();
@@ -2335,6 +2337,7 @@ namespace
                 if (b == TARGET_SELECT_CATEGORY_AREA || b == TARGET_SELECT_CATEGORY_CONE)
                 {
                     cone = cone || b == TARGET_SELECT_CATEGORY_CONE;
+                    harmful = harmful || !spellInfo->IsPositive();
                     reach = std::max(reach, effect.CalcRadius(caster, SpellTargetIndex::TargetB).Max);
                 }
                 else if (effect.TargetA.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA)
@@ -2343,9 +2346,22 @@ namespace
                 if (!triggered && a == TARGET_UNIT_CASTER && effect.TriggerSpell
                     && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL)))
                     if (SpellInfo const* const next = sSpellMgr->GetSpellInfo(effect.TriggerSpell, caster->GetMap()->GetDifficultyID()))
-                        SelfAreaOf(next, caster, reach, cone, true);
+                        SelfAreaOf(next, caster, reach, cone, harmful, true);
             }
         }
+    }
+
+    /// \a spellInfo wears its target down (damage, a damaging missile, or a harmful area it triggers): a target it hit stays
+    /// its target until it dies. A spell whose hit is the credit (Throw Torch 67063) is not aimed at the same target again.
+    bool WearsTargetDown(SpellInfo const* spellInfo, bool harmfulArea)
+    {
+        if (harmfulArea)
+            return true;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_TRIGGER_MISSILE)
+                || effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE))
+                return true;
+        return false;
     }
 
     /// A cone spell hits what is in front of the vehicle: one that does not face \a target is turned to it first (the
@@ -2406,8 +2422,14 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
     for (uint32 spellId : vehicle->m_spells)
     {
         SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, vehicle->GetMap()->GetDifficultyID()) : nullptr;
+        if (!spellInfo)
+            continue;
+        float selfReach = 0.0f;
+        bool cone = false;
+        bool harmfulArea = false;
+        SelfAreaOf(spellInfo, vehicle, selfReach, cone, harmfulArea);
         // A launcher (TARGET_DEST_TRAJ) throws the rider itself; it is never a defence.
-        if (!spellInfo || spellInfo->IsPositive() || IsRiderLaunch(spellInfo))
+        if ((spellInfo->IsPositive() && !harmfulArea) || IsRiderLaunch(spellInfo))
             continue;
 
         // What the spell is for, as EngageFromQuestVehicle reads it: the creatures its implicit-target conditions let
@@ -2432,9 +2454,6 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
 
         bool const traj = HasTrajDestEffect(spellInfo);
         bool const aimed = traj || (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
-        float selfReach = 0.0f;
-        bool cone = false;
-        SelfAreaOf(spellInfo, vehicle, selfReach, cone);
         float const castReach = !aimed && selfReach > 0.0f ? std::max(2.0f, selfReach - 2.0f) : std::max(spellInfo->GetMaxRange(false), 50.0f);
         // An area spell (Throw Torch: TARGET_UNIT_DEST_AREA_ENTRY, 5 yd) hits every listed creature around its point: the
         // attacker whose area covers the most attackers is aimed at, the nearest of those first.
@@ -2487,7 +2506,8 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
                                             : vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
         if (result == SPELL_FAILED_NOT_READY)
             continue;
-        if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
+        if ((result == SPELL_CAST_OK && !WearsTargetDown(spellInfo, harmfulArea)) || result == SPELL_FAILED_OUT_OF_RANGE
+            || result == SPELL_FAILED_LINE_OF_SIGHT)
             state.VehicleTargetSkip[target->GetGUID()] = nowMs;
         InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
             .Str("kind", "vehicle_attacker").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
@@ -2574,7 +2594,12 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // A helpful spell that is neither aimed nor named by target conditions acts on the vehicle itself (Speed of
             // Light 1227878 of the Empowered Dragonhawk 240226): it serves no creature objective, and a cast "at" one would
             // only hold that creature back from the spell that does (Grappling Rope 1227927).
-            bool const selfOnly = spellInfo->IsPositive() && conditionEntries.empty() && nearDist.empty()
+            // A self aura that triggers a harmful area (Call of Life 383133) is aimed by facing the target from its reach.
+            float selfReach = 0.0f;
+            bool cone = false;
+            bool harmfulArea = false;
+            SelfAreaOf(spellInfo, vehicle, selfReach, cone, harmfulArea);
+            bool const selfOnly = spellInfo->IsPositive() && !harmfulArea && conditionEntries.empty() && nearDist.empty()
                 && !(spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION));
             if (selfOnly)
             {
@@ -2589,9 +2614,6 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             float castReach = launch ? BOT_VEHICLE_LAUNCH_REACH : std::max(spellInfo->GetMaxRange(false), 50.0f);
             // A spell aimed at a unit is measured the server's way; a self spell (Reaping Blows) keeps its reach.
             bool const aimed = traj || (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
-            float selfReach = 0.0f;
-            bool cone = false;
-            SelfAreaOf(spellInfo, vehicle, selfReach, cone);
             // A spell that is not aimed and hits an area around the vehicle (Grappling Rope 1227927: TARGET_DEST_CASTER
             // then TARGET_UNIT_DEST_AREA_ENTRY, 40 yd) reaches only that far, whatever its range: cast from farther, it hits nothing.
             if (!aimed && !launch && selfReach > 0.0f)
@@ -2618,7 +2640,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                     if (candidate == vehicle || !candidate->IsAlive()
                         || (drive && !launch && !nearTarget && candidate->GetAreaId() != vehicle->GetAreaId()))
                         continue;
-                    if (!spellInfo->IsPositive() && !nearTarget
+                    if ((!spellInfo->IsPositive() || harmfulArea) && !nearTarget
                         && std::find(conditionEntries.begin(), conditionEntries.end(), candidate->GetEntry()) == conditionEntries.end()
                         && !vehicle->IsValidAttackTarget(candidate, spellInfo))
                         continue;
@@ -2661,8 +2683,10 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                 : vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
             if (result == SPELL_FAILED_NOT_READY)
                 continue;
-            // Hit or refused (out of range, out of sight), the target is not aimed at again for a while.
-            if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
+            // Hit by a spell whose hit is the credit, or refused (out of range, out of sight), the target is not aimed at
+            // again for a while; one a damage spell hit stays the target until it dies.
+            if ((result == SPELL_CAST_OK && !WearsTargetDown(spellInfo, harmfulArea)) || result == SPELL_FAILED_OUT_OF_RANGE
+                || result == SPELL_FAILED_LINE_OF_SIGHT)
                 state.VehicleTargetSkip[target->GetGUID()] = nowMs;
             InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
                 .Str("kind", "vehicle_target").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
