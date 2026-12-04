@@ -5779,12 +5779,16 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 }
         }
     }
-    if (!target && state.UnreachableSkipStep == state.Step && !state.UnreachableSkipped.empty())
+    // Every objective creature within the search is one the step passed over (held unreachable, or hovering out of
+    // reach) and the guide point is inside the same search: its spawns and the guide point are where those same
+    // creatures are, so a walk there ends under them again. The bot holds where it stands; the target layer engages
+    // one that comes within reach, and the step's interaction budget bounds the wait. A bot still far from the guide
+    // point walks on to it (its camp may hold walkable ones).
+    float pointX = 0.0f, pointY = 0.0f, pointZ = 0.0f;
+    if (!target && state.UnreachableSkipStep == state.Step && !state.UnreachableSkipped.empty()
+        && (!step.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, pointX, pointY, pointZ)
+            || bot->GetExactDist2d(pointX, pointY) <= BOT_CREATURE_SEARCH_RANGE))
     {
-        // Every objective creature within the search is one the step passed over (held unreachable, or hovering
-        // out of reach): their spawns and the guide point are where those same creatures are, so a walk there
-        // ends under them again. The bot holds where it stands; the target layer engages one that comes within
-        // reach, and the step's interaction budget bounds the wait.
         uint32 const live = uint32(std::count_if(state.UnreachableSkipped.begin(), state.UnreachableSkipped.end(),
             [bot](ObjectGuid const& guid) { Creature const* c = ObjectAccessor::GetCreature(*bot, guid); return c && c->IsAlive(); }));
         if (bot->isMoving() && !bot->IsFlying())
