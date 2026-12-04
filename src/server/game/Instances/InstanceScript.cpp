@@ -795,15 +795,17 @@ DungeonEncounterEntry const* InstanceScript::GetBossDungeonEncounter(Creature co
     return nullptr;
 }
 
-bool InstanceScript::IsEncounterCreature(Creature const* creature) const
+bool InstanceScript::IsEncounterBoss(Creature const* creature) const
 {
     if (GetBossDungeonEncounter(creature))
         return true;
 
     auto creatureInfo = _creatureInfo.find(creature->GetEntry());
-    if (creatureInfo != _creatureInfo.end() && creatureInfo->second < bosses.size())
-        return true;
+    return creatureInfo != _creatureInfo.end() && creatureInfo->second < bosses.size();
+}
 
+bool InstanceScript::IsBossMinion(Creature const* creature) const
+{
     return minions.contains(creature->GetEntry());
 }
 
