@@ -3,7 +3,7 @@
 -- Objective 427121 is a kill of Jadzigeth 188447, but Jadzigeth has no spawn and a friendly (faction 35) template with
 -- no AI, so the quest cannot be completed. The rows below come from the LoreWalker TDB:
 --   creature 707674        -> spawn at (959.71, 370.104, 103.788) on map 2444, area 13730, phase 20360, respawn 120 s
---   creature_template      -> faction 14, unit_flags 67108864, unit_flags2 2048, speed_run 1.57143, AIName SmartAI
+--   creature_template      -> faction 14, unit_flags 67108864, unit_flags2 2048, speed_run = 1.57143, AIName SmartAI
 --   creature_template_difficulty -> StaticFlags1 268435456 (CREATURE_STATIC_FLAG_CAN_SWIM)
 --   creature_template_addon -> aura 391254 (Hearty)
 --   smart_scripts          -> in combat every 27-30 s (first after 5-20 s) cast 392724 Frigid Spit on the victim
