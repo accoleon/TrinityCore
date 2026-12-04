@@ -351,7 +351,10 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
         if (summon->GetEntry() == NPC_ECHO_OF_JAWAE && _stage == STAGE_INTERMISSION)
         {
             _echoes.push_back(summon->GetGUID());
-            me->CastSpell(me, SPELL_TETHER_OF_AWAKENING, Triggered());
+            if (Aura* tether = me->GetAura(SPELL_TETHER_OF_AWAKENING))
+                tether->ModStackAmount(1);
+            else
+                me->AddAura(SPELL_TETHER_OF_AWAKENING, me);
             TC_LOG_INFO("scripts.venomous_abyss", "The Venomous Abyss: [3470 t={:.1f}s] {} ({}) Echo of Jawae {} joins, Tether of Awakening stacks {}",
                 instance->GetData(DATA_ENCOUNTER_ELAPSED + DATA_NEKZALI) / 1000.0f, me->GetName(), me->GetEntry(), summon->GetGUID().ToString(),
                 me->GetAuraCount(SPELL_TETHER_OF_AWAKENING));
@@ -470,10 +473,10 @@ struct boss_nekzali_the_soulcoiler : public VenomousAbyssBossAI
                 case EVENT_SOUL_TRANSFER:
                     for (uint32 i = 0; i < EchoCount; ++i)
                     {
+                        // The Echoes stand on the floor at the rim of the well, on the side the raid enters from.
                         Position pos = WellPosition();
-                        float const a = me->GetOrientation() + (i ? -1.0f : 1.0f) * float(M_PI) / 2.0f;
-                        pos.m_positionX += 8.0f * std::cos(a);
-                        pos.m_positionY += 8.0f * std::sin(a);
+                        pos.m_positionX -= 14.0f;
+                        pos.m_positionY += i ? -8.0f : 8.0f;
                         me->UpdateAllowedPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
                         // 1289902's summon range does not reach the well's edge: the Echo is summoned directly.
                         LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER_SUMMON, nullptr, "Echo of Jawae");
@@ -568,6 +571,9 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
 
     void DoAction(int32 /*action*/) override
     {
+        if (_boss.IsEmpty())
+            if (TempSummon const* summon = me->ToTempSummon())
+                _boss = summon->GetSummonerGUID();
         Unit* boss = ObjectAccessor::GetUnit(*me, _boss);
         LogAbility(me, DATA_NEKZALI, SPELL_SOUL_TRANSFER, boss);
         me->CastSpell(boss ? boss : me, SPELL_SOUL_TRANSFER, CastSpellExtraArgs());
@@ -581,6 +587,13 @@ struct npc_venomous_abyss_echo_of_jawae : public ScriptedAI
             return;
 
         Unit* target = SelectTarget(SelectTargetMethod::Random, 0, 100.0f, true);
+        if (!target)
+        {
+            std::list<Player*> players;
+            me->GetPlayerListInGrid(players, 100.0f);
+            if (!players.empty())
+                target = Trinity::Containers::SelectRandomContainerElement(players);
+        }
         if (Creature* boss = ObjectAccessor::GetCreature(*me, _boss))
             boss->AI()->DoAction(1);
         LogAbility(me, DATA_NEKZALI, SPELL_HUNGERING_PYRE_MARK, target);
