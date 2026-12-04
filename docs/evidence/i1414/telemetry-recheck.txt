@@ -1,0 +1,21 @@
+# telemetry run 4 = build b08e0dea38dd (entry-keyed spawn wait), measured bot Lumthirteen
+2026-12-03 22:51:10|Lumthirteen|Guide.step.bound|{"step":47,"kind":"complete","guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","quest":88,"objective":1,"action":"kill","group_first":47,"group_end":47}
+2026-12-03 22:51:29|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"walking to objective 'Princess' (entry 330) the target layer has not engaged (travelling)","detail":"49 yd away"}
+2026-12-03 22:51:29|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"walking to objective 'Princess' (entry 330) the target layer has not engaged (grab_and_go)","detail":"47 yd away"}
+2026-12-03 22:51:31|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"bound group: walking to hunt point 1/2 (guide)","detail":""}
+2026-12-03 22:51:34|Lumthirteen|Guide.step.bound|{"step":47,"kind":"hunt_point","quest":88,"point":2,"points":2,"source":"spawns","x":-9946.830078125,"y":408.50299072265625,"z":34.891998291015625}
+2026-12-03 22:51:34|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"bound group: walking to hunt point 2/2 (spawns)","detail":""}
+2026-12-03 22:51:39|Lumthirteen|Guide.step.bound|{"step":47,"kind":"hunt_all_empty","quest":88,"points":2}
+2026-12-03 22:51:39|Lumthirteen|Guide.step.bound|{"step":47,"kind":"wait_respawn","action":"kill","quest":88,"entry":330,"respawn_s":120,"budget_ms":240000}
+2026-12-03 22:51:39|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"no creature 330 within 120 yd for quest 88; walking to the guide point","detail":""}
+2026-12-03 22:51:45|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"no creature 330 within 120 yd of the guide point for quest 88; walking to the nearest spawn of 330","detail":"44 yd away"}
+2026-12-03 22:51:45|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"no creature 330 within 120 yd for quest 88; waiting at the nearest spawn of 330 to the guide point","detail":"42 yd away"}
+2026-12-03 22:53:13|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"waiting beside objective 'Princess' (entry 330): it is not the bot's to fight yet (tapped, or in another fight)","detail":"0 yd away"}
+2026-12-03 22:53:13|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"'Princess' (entry 330) is not a kill objective of quest 88","detail":""}
+2026-12-03 22:53:13|Lumthirteen|Combat.rotation.engage|{"entry":330,"guid":"Creature-0-1-0-0-330-0000001627","name":"Princess","started_by":"bot","distance":0,"bot_hp":95.72649383544922,"target_hp":95.9237289428711}
+2026-12-03 22:53:37|Lumthirteen|Combat.rotation.fight_end|{"ms":23434,"kills":1,"result":"won","hp_from":95.72649383544922,"hp_to":72.86325073242188,"entry":330}
+2026-12-03 22:53:37|Lumthirteen|Guide.step.diag|{"step":47,"kind":"reason","action":"kill","quest":88,"reason":"resting before the next fight","detail":"health 72.9%, mana 100.0%, until ready_for_combat, out of combat"}
+2026-12-03 22:53:37|Lumthirteen|Guide.step.bound|{"step":47,"kind":"complete","guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","quest":88,"objective":1,"action":"kill","group_first":47,"group_end":47}
+2026-12-03 22:53:37|Lumthirteen|Guide.step.done|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","step":47,"zygor_step":22,"ms":146149}
+2026-12-03 22:54:00|Lumthirteen|Guide.quest.turned_in|{"step":50,"quest":88,"quest_level":7,"to":"npc","entry":244,"xp":1000,"reward_item":1182}
+2026-12-03 22:54:00|Lumthirteen|Guide.step.done|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Elwynn Forest (1-70)","step":50,"zygor_step":23,"ms":0}
