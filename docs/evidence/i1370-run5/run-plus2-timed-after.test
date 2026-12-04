@@ -1,0 +1,15 @@
+# The checks of run-plus2-timed.test after its completion (the run completed through run-plus2-timed-from-font.test, whose
+# first score wait-log looked for an elapsed time of 1500 s; the commands between the timer step and the last boss took 4 s).
+assert-log 'score of Rayna for keystone 249 \+2: in time, elapsed [0-9]+ ms / limit 1980000 ms, run score 164\.[0-9]' >= 1
+assert-log 'end-of-run item 2 of 2 for keystone 249 \+2 \(in time\)' >= 1
+assert-log 'end-of-run item [12] of 2 for keystone 249 \+2 .* item level 295 at keystone level 2' >= 2
+assert-log 'saved 5 character_mythic_plus_run rows for keystone 249 \+2' >= 1
+expect 'eval local i=C_ChallengeMode.GetChallengeCompletionInfo() return {o=i.oldOverallDungeonScore,n=i.newOverallDungeonScore,e=i.isEligibleForScore,l=i.level}' 'results[0].l' == 2
+expect 'eval return {C_ChallengeMode.GetOverallDungeonScore()}' 'results[0][0]' >= 164
+expect 'eval local a,b=C_MythicPlus.GetSeasonBestForMap(249) return {s=a and a.dungeonScore,l=a and a.level}' 'results[0].l' == 2
+expect 'eval local a,b=C_MythicPlus.GetSeasonBestAffixScoreInfoForMap(249) return {a=a,b=b}' '$ok' == 1
+expect 'eval local r=C_PlayerInfo.GetPlayerMythicPlusRatingSummary("player") return {r=r}' '$ok' == 1
+console '.mythicplus score Rayna'
+# the item level in Rayna's bags: one more end-of-run item of the +2 for her
+console '.mythicplus loot 249 2 Rayna'
+expect 'eval local n=0 for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do local l=C_Container.GetContainerItemLink(b,s) if l and C_Item.GetDetailedItemLevelInfo(l)==295 then n=n+1 end end end return {n}' 'results[0][0]' >= 1

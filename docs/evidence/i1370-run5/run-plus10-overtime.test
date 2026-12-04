@@ -1,0 +1,74 @@
+# Over-time Kings' Rest +10: timer 2200 s of the 1980 s limit (11.1% over). Expected run score 320 - 15 - 37.5 * 0.111 = 300.8,
+# one end-of-run item (item level 311: the keystone level, not the time, sets it); the dungeon best stays the timed +10.
+# Fresh Kings' Rest instance: the party leaves, every member's Kings' Rest lock is removed (.instance unbind; a completed run
+# saves the party with its four encounters done), ResetInstances and the difficulty flip, then the run-4b Font of Power start.
+type .gm off
+console '.bots teleport Sarsam -1601 1000 9 1642'
+console '.bots teleport Vpdkrunf -1601 1000 9 1642'
+console '.bots teleport Vpdkrune -1601 1000 9 1642'
+console '.bots teleport Agdem -1601 1000 9 1642'
+type .go xyz -1601 1000 9 1642
+expect 'eval return {select(3,GetInstanceInfo())}' '$ok' == 1
+type /target Sarsam
+type .instance unbind 1762
+type /target Vpdkrunf
+type .instance unbind 1762
+type /target Vpdkrune
+type .instance unbind 1762
+type /target Agdem
+type .instance unbind 1762
+type /cleartarget
+type .instance unbind 1762
+expect 'eval ResetInstances() return {select(3,GetInstanceInfo())}' '$ok' == 1
+console '.mythicplus key 249 10 Rayna'
+expect 'eval SetDungeonDifficultyID(1) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 1
+expect 'eval SetDungeonDifficultyID(23) return {GetDungeonDifficultyID()}' '$ok' == 1
+expect 'eval return {GetDungeonDifficultyID()}' 'results[0][0]' == 23
+type .go xyz -941 2550 833.1 1762 1.5708
+type .cheat god on
+console '.bots teleport Sarsam -941 2546 833.1 1762'
+console '.bots teleport Vpdkrunf -941 2546 833.1 1762'
+console '.bots teleport Vpdkrune -941 2546 833.1 1762'
+console '.bots teleport Agdem -941 2546 833.1 1762'
+console '.revive Agdem'
+expect 'eval local n=0 for i=1,4 do if UnitExists("party"..i) and UnitIsVisible("party"..i) then n=n+1 end end return {n, select(3,GetInstanceInfo())}' 'results[0][0]' == 4
+expect 'eval SetCVar("SoftTargetInteract",3) SetBinding("F","INTERACTTARGET") return {d=select(3,GetInstanceInfo())}' 'results[0].d' == 23
+expect 'eval if GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end return {1}' '$ok' == 1
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval return {UnitName("softinteract") or "none"}' '$ok' == 1
+type .go xyz -941 2550 833.1 1762 1.5708
+expect 'eval local e=ChatEdit_GetActiveWindow() if e then e:SetText("") ChatEdit_DeactivateChat(e) end if AchievementFrame and AchievementFrame:IsShown() then AchievementFrame:Hide() end return {UnitName("softinteract") or "none"}' '$ok' == 1
+key f
+expect 'eval return {s=ChallengesKeystoneFrame and ChallengesKeystoneFrame:IsShown() or false}' 'results[0].s' == true
+expect 'eval for b=0,4 do for s=1,C_Container.GetContainerNumSlots(b) do if C_Container.GetContainerItemID(b,s)==180653 then WTHB={b,s} end end end return {b=WTHB}' '$ok' == 1
+expect 'eval C_Container.PickupContainerItem(WTHB[1],WTHB[2]) C_ChallengeMode.SlotKeystone() return {C_ChallengeMode.GetSlottedKeystoneInfo()}' 'results[0][0]' == 249
+expect 'eval return {C_ChallengeMode.StartChallengeMode()}' 'results[0][0]' == true
+wait-log 'timer started for keystone 249 \+10' 1 60
+# Kings' Rest spawns 422 of the 608 Enemy Forces: Ghostly Brutes added at Rayna make up the rest
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+type .npc add temp 135231
+console '.mythicplus forces 100 Rayna'
+console '.mythicplus timer 2200 Rayna'
+console '.instance setbossstate 0 3 Rayna'
+console '.instance setbossstate 1 3 Rayna'
+console '.instance setbossstate 2 3 Rayna'
+console '.instance setbossstate 3 3 Rayna'
+console '.mythicplus status Rayna'
+assert-log 'score of Rayna for keystone 249 \+10: over time, elapsed [0-9]+ ms / limit 1980000 ms, run score 300\.[0-9]' >= 1
+assert-log 'end-of-run item 1 of 1 for keystone 249 \+10 \(over time\)' >= 1
+assert-log 'saved 5 character_mythic_plus_run rows for keystone 249 \+10 .*completedInTime 0' >= 1
+expect 'eval local i=C_ChallengeMode.GetChallengeCompletionInfo() return {o=i.oldOverallDungeonScore,n=i.newOverallDungeonScore,e=i.isEligibleForScore,l=i.level,t=i.onTime}' 'results[0].t' == false
+expect 'eval return {C_ChallengeMode.GetOverallDungeonScore()}' 'results[0][0]' >= 321
+expect 'eval local a,b=C_MythicPlus.GetSeasonBestForMap(249) return {s=a and a.dungeonScore,l=a and a.level,os=b and b.dungeonScore}' 'results[0].l' == 10
+console '.mythicplus score Rayna'
